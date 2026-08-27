@@ -22,3 +22,9 @@
 *.gif binary
 *.woff binary
 *.woff2 binary
+
+# Shell scripts must keep LF in the working tree. A .sh checked out with CRLF
+# fails in bash with an unhelpful "\r: command not found" -- and the annotation
+# runbook these cover exists because CRLF corruption silently broke a set of
+# ML checkpoints, so this file is not the place to repeat the lesson.
+*.sh text eol=lf
