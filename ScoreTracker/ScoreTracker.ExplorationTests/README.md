@@ -96,3 +96,16 @@ page mock was drawn from. Read-only.
 ```sh
 dotnet test ScoreTracker/ScoreTracker.ExplorationTests/ScoreTracker.ExplorationTests.csproj   --filter "FullyQualifiedName~PumbilityPeerPool"
 ```
+
+`SeasonFormulaProbeTests` is the season-formula sanity check (`docs/design/seasons.md` §14, riding
+slice 1c): every Phoenix 2 player's all-time pool priced under the candidate season formula — the
+official one with the continuous grade scale on and a Perfect Game at 1.505 — against the official
+number: the rank under each, how many places moved and the largest move, the rank correlation, the
+gain per player, what share of a full pool its SSS+-or-better entries hold and what the extension past
+SSS+ alone is worth (the "SSS+s become the meta" number), with the same summary for one, five and ten
+rungs beside the chosen half. The candidate is built inside the probe until slice 1c ships the
+factory. Same gate. Read-only.
+
+```sh
+dotnet test ScoreTracker/ScoreTracker.ExplorationTests/ScoreTracker.ExplorationTests.csproj   --filter "FullyQualifiedName~SeasonFormulaProbe"
+```
