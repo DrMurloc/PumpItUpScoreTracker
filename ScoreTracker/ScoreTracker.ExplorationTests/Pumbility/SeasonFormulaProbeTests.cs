@@ -6,7 +6,9 @@ using ScoreTracker.ChartIntelligence.Wiring;
 using ScoreTracker.CompositionRoot;
 using ScoreTracker.Data.Configuration;
 using ScoreTracker.Domain.Models;
+using ScoreTracker.Domain.Models.Titles.Phoenix2;
 using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.Domain.Services;
 using ScoreTracker.ExplorationTests.Catalog;
 using ScoreTracker.Identity.Wiring;
 using ScoreTracker.OfficialMirror.Wiring;
@@ -140,7 +142,38 @@ public sealed class SeasonFormulaProbeTests
                 $"    SSS+-or-better share of a full pool: mean {fullRanked.Average(r => r.Row.SssPlusShare):P1}, max {fullRanked.Max(r => r.Row.SssPlusShare):P1}; the extension past SSS+ alone (the meta number): mean {fullRanked.Average(r => r.Row.ExtensionShare):P3}, max {fullRanked.Max(r => r.Row.ExtensionShare):P3}");
             _output.WriteLine(
                 $"    full pools with a Perfect Game in them: {fullRanked.Count(r => r.Row.PerfectGames > 0)}; fifties that changed membership: {fullRanked.Count(r => r.Row.PoolMoved)}");
+
+            // The ladders, read as if the season total were the all-time one — seasonal titles do
+            // not exist (D18); this is what the same players would gain if they did. Every pool,
+            // not only the full ones: a gem is worn on the merged total whatever its size.
+            var gemLevelUps = ranked.Where(r => Rung(r.Row.SeasonTotal).Index > Rung(r.Row.OfficialTotal).Index).ToArray();
+            var gemTitleUps = gemLevelUps.Count(r => !Equals(Rung(r.Row.SeasonTotal).Gem, Rung(r.Row.OfficialTotal).Gem));
+            var singlesUps = ranked.Count(r => Floor(PumbilityPool.Singles, r.Row.SinglesSeason) > Floor(PumbilityPool.Singles, r.Row.SinglesOfficial));
+            var doublesUps = ranked.Count(r => Floor(PumbilityPool.Doubles, r.Row.DoublesSeason) > Floor(PumbilityPool.Doubles, r.Row.DoublesOfficial));
+            var downs = ranked.Count(r => Rung(r.Row.SeasonTotal).Index < Rung(r.Row.OfficialTotal).Index);
+            _output.WriteLine(
+                $"    ladders, all {ranked.Length} pools: gem LEVEL up {gemLevelUps.Length} (a whole new gem title for {gemTitleUps} of them); [S] rung up {singlesUps}; [D] rung up {doublesUps}; any rung down {downs}");
+            if (perfectGame != Candidates[0].PerfectGame) continue;
+            foreach (var r in gemLevelUps.OrderByDescending(r => r.Row.SeasonTotal))
+                _output.WriteLine(
+                    $"      {Short(r.Row.UserId)}  {r.Row.OfficialTotal,10:N2} -> {r.Row.SeasonTotal,10:N2}   {Label(Rung(r.Row.OfficialTotal))} -> {Label(Rung(r.Row.SeasonTotal))}");
         }
+    }
+
+    private static Phoenix2PumbilityLevel Rung(double total)
+    {
+        return Phoenix2PumbilityLevel.From(total);
+    }
+
+    private static double Floor(PumbilityPool pool, double value)
+    {
+        return PumbilityBand.LevelOf(pool, value)?.Floor ?? -1;
+    }
+
+    private static string Label(Phoenix2PumbilityLevel rung)
+    {
+        if (!rung.IsRanked) return "under BRONZE";
+        return rung.Level is { } level ? $"{rung.Gem} LV.{level}" : rung.Gem.ToString()!;
     }
 
     /// <summary>
@@ -176,12 +209,18 @@ public sealed class SeasonFormulaProbeTests
                 .GroupBy(p => Band(p.Score))
                 .ToDictionary(g => g.Key, g => g.Sum(p => p.Price - OfficialPrice(p, officialByChart, official, charts)));
 
+            // The typed pools behind the [S] and [D] title ladders: fifty of one type each.
+            var singles = bests.Where(b => charts[b.ChartId].Type == ChartType.Single).ToArray();
+            var doubles = bests.Where(b => charts[b.ChartId].Type == ChartType.Double).ToArray();
+
             rows.Add(new Row(userId, seasonPool.Length, officialTotal, seasonTotal,
                 seasonTotal > 0 ? topBand.Sum(p => p.Price) / seasonTotal : 0,
                 seasonTotal > 0 ? extension / seasonTotal : 0,
                 seasonPool.Count(p => p.Score == 1_000_000),
                 !officialPool.Select(p => p.ChartId).ToHashSet().SetEquals(seasonPool.Select(p => p.ChartId)),
-                gainByBand));
+                gainByBand,
+                Pool(singles, official, charts).Sum(p => p.Price), Pool(singles, season, charts).Sum(p => p.Price),
+                Pool(doubles, official, charts).Sum(p => p.Price), Pool(doubles, season, charts).Sum(p => p.Price)));
         }
 
         // Ranks among full pools only — the way every board ranks — and among everyone otherwise.
@@ -275,7 +314,8 @@ public sealed class SeasonFormulaProbeTests
     private sealed record Priced(Guid ChartId, PhoenixScore Score, PhoenixPlate Plate, double Price);
 
     private sealed record Row(Guid UserId, int Held, double OfficialTotal, double SeasonTotal, double SssPlusShare,
-        double ExtensionShare, int PerfectGames, bool PoolMoved, IReadOnlyDictionary<string, double> GainByBand);
+        double ExtensionShare, int PerfectGames, bool PoolMoved, IReadOnlyDictionary<string, double> GainByBand,
+        double SinglesOfficial, double SinglesSeason, double DoublesOfficial, double DoublesSeason);
 
     private sealed record RankedRow(Row Row, int OfficialRank, int SeasonRank);
 
