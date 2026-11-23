@@ -4617,7 +4617,7 @@ html.sheet-open .more-sheet-scrim {
     border: 1px solid color-mix(in srgb, var(--mix-primary) 40%, transparent);
 }
 
-/* Daily Step widget (docs/design/daily-step.md): the shared daily chart as a leaderboard card. */
+/* Daily Step widget (docs/specs/weekly-challenge/daily-step.md): the shared daily chart as a leaderboard card. */
 
 /* Row-highlight tokens, global so the leaderboard dialog can glow too: you (blue), community
    (green), rival (red). Mix-invariant like the judgment and lifebar groups — a rival reads as a
@@ -6974,7 +6974,7 @@ button.chart-card-art {
 }
 
 /* ============================================================================
-   Weekly Charts — the challenges hub (docs/design/weekly-charts-overhaul.md).
+   Weekly Charts — the challenges hub (docs/specs/weekly-challenge/weekly-charts.md).
    A static-SSR page: --mix-* / semantic tokens only, no --mud-* (static-shell.md
    D5). The one island is the dialog host; these classes are pure layout + the
    two semantic ramps.

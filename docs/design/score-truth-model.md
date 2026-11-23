@@ -258,7 +258,7 @@ Docs to update in the same PR:
 | [import-scores-refresh.md](import-scores-refresh.md) | the checkbox copy deck, and the CSV confirm promise |
 | [DOMAIN.md](../DOMAIN.md) | glossary entries for *personal best* and *broken* |
 | [API.md](../API.md) | `RecordScore`'s `KeepBestStats` semantics; `ScoreDto.Plate` nullable on the weekly-charts endpoint |
-| [daily-step.md](daily-step.md) | broken entries carry no plate |
+| [the Daily Step spec](../specs/weekly-challenge/daily-step.md) | broken entries carry no plate |
 
 ## 8. Test plan
 

@@ -28,7 +28,7 @@ public sealed class RenderModeDeclarationTests
         // The unmatched-route catch-all: renders nothing itself, it routes into NotFound.
         "NotFoundCatchAll.razor",
         // The challenges hub: real HTML for crawlers, its dialogs islanded
-        // (docs/design/weekly-charts-overhaul.md).
+        // (docs/specs/weekly-challenge/weekly-charts.md).
         "Competition/WeeklyCharts.razor",
         // The PUMBILITY formula page: the formula, constants and tables are real HTML; the
         // three interactions are a vanilla script, so it runs no circuit at all

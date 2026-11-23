@@ -6,7 +6,7 @@ namespace ScoreTracker.Web.Controllers;
 
 /// <summary>
 ///     Persists a per-page presentation preference for the signed-in user (density today —
-///     weekly-charts-overhaul.md §8, the /Mix/Set and /Culture/Set lineage). The static
+///     WEEKLY-010, the /Mix/Set and /Culture/Set lineage). The static
 ///     challenges page swaps the view instantly in JS and fires this in the background, so it
 ///     returns 204 and never redirects. Keys are allowlisted by prefix; anonymous visitors get
 ///     the in-page toggle without persistence (this simply 401s for them, harmlessly).

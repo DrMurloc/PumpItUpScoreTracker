@@ -45,7 +45,7 @@ namespace ScoreTracker.Web.Controllers
                     .Select(chart => $"https://piuscores.arroweclip.se{chart.CanonicalPath()}"));
             pages.Add("https://piuscores.arroweclip.se/TierLists");
             // The challenges hub — a fresh weekly chart set + a daily chart, now real HTML
-            // (weekly-charts-overhaul.md §3.4). Absent before the static rebuild.
+            // (WEEKLY-020). Absent before the static rebuild.
             pages.Add("https://piuscores.arroweclip.se/WeeklyCharts");
             // March of Murlocs: the live season at its bare route, every past season at its own
             // page — each a real crawlable board (march-of-murlocs.md §11.2, §11.8). Seasons are

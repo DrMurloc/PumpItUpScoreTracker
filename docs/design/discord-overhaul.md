@@ -138,7 +138,7 @@ only the F7 cross-mix reclear marker.
 | 7 | `/piu random` gains a **`preset`** option for linked users, autocompleting their saved randomizer settings and running the full weighted config. |
 | 8 | Feed board cards **glow community members** (green row tint) when the posting channel is also community-registered. |
 
-Superseded lock: [daily-step.md](daily-step.md) **L7** ("no standalone daily Discord post")
+Superseded lock: the retired Daily Step design's **L7** ("no standalone daily Discord post")
 was about not spamming community session channels; the Daily Step feed is a channel's own
 opt-in and coexists with the session card's personal Daily Step line.
 
@@ -408,7 +408,7 @@ app for lab testing (no production impact either way).
   digest composition from highlights + WhatItTakes. Tests.
 - **C11 — Legacy trim + canary + docs.** Delete the legacy `RegisterSlashCommand`
   overloads; canary feed samples + registration smoke; ARCHITECTURE.md eventing note,
-  daily-step.md L7 pointer, doc status flips, final tripwire sweep.
+  the Daily Step design's L7 pointer, doc status flips, final tripwire sweep.
 
 ## 8. Build-time verifications (expected-fine, confirm while coding)
 

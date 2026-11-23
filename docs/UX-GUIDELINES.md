@@ -380,7 +380,7 @@ The widget home page ([design doc](design/HomePageWidgets/README.md)) adds a voc
   the caller passes the entries and a sort direction, so an inverted board — Daily Step's weekly
   **Limbo Day**, where the lowest *passing* score wins — ranks ascending without a second component.
   Rows wear the **trust ladder** when the caller tracks provenance: ✔ officially imported > 📷 photo
-  attached (the icon opens the proof) > nothing for a bare self-report (weekly-charts-overhaul.md M5).
+  attached (the icon opens the proof) > nothing for a bare self-report (WEEKLY-010).
 - **Drag is swap, not insertion**: dropping widget A on widget B trades their places; bystanders
   never move. The arrows remain the accessible and mobile reorder path.
 - **Quiet scrolling**: widget inner scrollers use `dash-scroll` — no scrollbar at rest, a thin themed
@@ -407,7 +407,7 @@ The widget home page ([design doc](design/HomePageWidgets/README.md)) adds a voc
 
 ## 5. Challenge boards (Weekly Charts + Daily Step)
 
-The `/WeeklyCharts` challenges hub ([design](design/weekly-charts-overhaul.md)) is the first page
+The `/WeeklyCharts` challenges hub ([spec](specs/weekly-challenge/weekly-charts.md)) is the first page
 rebuilt as **static SSR + one island**, and it adds a small vocabulary of its own:
 
 - **The page is a static region** (static-shell.md rules): `--mix-*` and semantic tokens only, no

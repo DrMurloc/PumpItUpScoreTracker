@@ -76,7 +76,7 @@ public sealed class DesignDocCitationTests
     [InlineData("see docs/design/rivals.md §2.4", "docs/design/rivals.md")]
     [InlineData("(docs/design/HomePageWidgets/README.md §2.2)", "docs/design/HomePageWidgets/README.md")]
     [InlineData("/// The rule (docs/design/seasons.md D27).", "docs/design/seasons.md")]
-    [InlineData("[the doc](../../docs/design/daily-step.md#scope)", "docs/design/daily-step.md")]
+    [InlineData("[the doc](../../docs/design/rivals.md#scope)", "docs/design/rivals.md")]
     [InlineData("docs/design/step-chart-comments", null)]
     [InlineData("every docs/design/*.md file", null)]
     [InlineData("docs/DESIGN-SYSTEM.md", null)]

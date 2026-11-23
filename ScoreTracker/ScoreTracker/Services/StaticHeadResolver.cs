@@ -304,7 +304,7 @@ public sealed class StaticHeadResolver
     }
 
     /// <summary>
-    ///     The challenges hub's head (weekly-charts-overhaul.md §3.4): the concept copy the
+    ///     The challenges hub's head (WEEKLY-020, DAILY-015): the concept copy the
     ///     fold no longer holds rides the description, the daily jacket (or the week's first)
     ///     is the unfurl art, and every filter/week variant folds into the clean URL. Mixes
     ///     without weekly boards read Phoenix, mirroring the page.
