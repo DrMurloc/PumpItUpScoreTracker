@@ -1,0 +1,271 @@
+---
+prefix: DAILY
+claims:
+  jobs: [rotate-daily-step]
+  events: [DailyStepRotatedEvent]
+---
+# Daily Step - one chart a day, its board and the weekly Limbo Day
+
+## Purpose
+
+Phoenix and Phoenix 2 each run a Daily Step beside their weekly board: one singles or doubles chart drawn every
+day at 05:00 UTC, a board holding everyone's entry on it, and once a week a Limbo Day, when an easy chart is
+drawn and the lowest passing score wins. Entries come from official imports and from scores signed-in players
+record on the board; when the day ends, its placements are kept as each player's Daily Step history. The board
+shows on `/WeeklyCharts`, whose other parts are Weekly Charts' spec, and on the home dashboard's Daily Step
+widget, whose display is the home dashboard's. What the official PIU site and the official import do is not
+described here, nor are the Discord posts and session-card lines that read this board. Deleting a player's
+Daily Step entries and placements follows Weekly Charts (see WEEKLY-023).
+
+## Requirements
+
+### Requirement: DAILY-001 Phoenix and Phoenix 2 each run a board
+Phoenix and Phoenix 2 MUST each run their own Daily Step board, holding at most one chart at a time, with their
+own entries and history, and no other mix SHALL have one.
+
+#### Scenario: two boards on the same day
+- **GIVEN** today's Phoenix board and today's Phoenix 2 board are both drawn
+- **WHEN** PlayerOne records 950,000 on the Phoenix 2 board
+- **THEN** PlayerOne is on the Phoenix 2 board
+- **AND** the Phoenix board does not list PlayerOne
+
+### Requirement: DAILY-002 The board rotates at 05:00 UTC once its day has ended
+Where recurring jobs are not parked (`PreventRecurringJobs`), `rotate-daily-step` MUST run every day at 05:00 UTC
+for Phoenix and for Phoenix 2. A run MUST rotate a mix's board only once its expiration has passed, or when the mix
+has no board, and a mix with no charts in its catalog MUST be skipped, its board left as it was. A rotation MUST
+record the finished day (see DAILY-011), clear the board and its entries, draw the day's chart (see DAILY-003) and
+set it to expire at the first 05:00 UTC after the rotation. Until a rotation replaces it, a board MUST keep taking
+entries, its expiration passed or not. When no chart of the mix fits the day's band, the finished day MUST still be
+recorded and the board cleared, and the mix MUST have no board until a later rotation draws one.
+
+#### Scenario: the daily rotation
+- **GIVEN** the Phoenix board expires at 05:00 UTC on 2026-11-24
+- **WHEN** `rotate-daily-step` runs at 05:00 UTC on 2026-11-24
+- **THEN** the finished day's placements are recorded
+- **AND** the board holds a newly drawn chart that expires at 05:00 UTC on 2026-11-25
+
+#### Scenario: a run while the day is live
+- **GIVEN** the Phoenix board expires at 05:00 UTC on 2026-11-25
+- **WHEN** `rotate-daily-step` runs again at 12:00 UTC on 2026-11-24
+- **THEN** the board keeps its chart and its entries
+
+### Requirement: DAILY-003 One singles or doubles chart from the day's band
+A rotation MUST draw one chart at random, every candidate equally likely, from the mix's singles and doubles
+whose level is in the day's band; co-op and performance charts MUST NOT be drawn. A chart MUST be able to be
+drawn again on any later day, the next day included.
+
+| Day | Its band |
+|---|---|
+| A normal day | levels 16 to 24 |
+| Limbo Day (see DAILY-004) | levels 1 to 15 |
+
+#### Scenario: a Limbo Day draw
+- **GIVEN** today is its week's Limbo Day, and Phoenix's singles and doubles are an S20 and an S8
+- **WHEN** the rotation draws
+- **THEN** the S8 is drawn
+- **AND** the board is a Limbo Day board
+
+### Requirement: DAILY-004 One Limbo Day each week
+Exactly one day of each week, Monday to Sunday by the UTC date of the rotation, MUST be Limbo Day, the same day
+for Phoenix and Phoenix 2, and it MUST NOT fall on the same weekday every week. A board MUST stay a Limbo Day
+board or a normal one for its whole day, as its rotation drew it.
+
+#### Scenario: a week of boards
+- **GIVEN** a week runs from Monday 2026-11-23 to Sunday 2026-11-29
+- **WHEN** the seven rotations of that week draw Phoenix's and Phoenix 2's boards
+- **THEN** exactly one of each mix's seven boards is a Limbo Day board
+- **AND** the two mixes' Limbo Day boards are drawn on the same date
+
+### Requirement: DAILY-005 Places on the board
+A normal day's places MUST go as a weekly chart's do (see WEEKLY-009): by score, highest first, equal scores
+sharing a place, the next place skipping one for each player tied, and a broken entry ranking by its score like
+a pass. On a Limbo Day only passing entries MUST place, lowest score first, with ties shared the same way, and a
+broken entry MUST NOT place. How many are on the board MUST be the number of entries that place. These are the
+places the Daily Step card, the finished day's placements and a player's standing show; the full board orders its
+rows as DAILY-010 says.
+
+#### Scenario: a Limbo Day board
+- **GIVEN** today is Limbo Day, and the entries are PlayerOne 720,000, PlayerTwo 650,000, PlayerThree 650,000 and PlayerFour 600,000 broken
+- **WHEN** a visitor opens `/WeeklyCharts`
+- **THEN** the Daily Step card reads "3 on board", with these places:
+
+| Player | Score | Place |
+|---|---|---|
+| PlayerTwo | 650,000 | 1 |
+| PlayerThree | 650,000 | 1 |
+| PlayerOne | 720,000 | 3 |
+
+### Requirement: DAILY-006 An official import enters today's board
+When an official import reports what a player played on a mix's current Daily Step chart, the Daily Step MUST
+enter it for the player as the table says, marked as imported, and meeting any entry they already hold as
+DAILY-008 says; a report on any other chart MUST be ignored.
+
+| `DailyStepScoreObservedEvent` field | On a normal day | On a Limbo Day |
+|---|---|---|
+| `UserId`, `Mix` | the player and the board | the player and the board |
+| `ChartId` | must be the board's current chart, or nothing is entered | must be the board's current chart, or nothing is entered |
+| `BestScore` | the entry's score | not used |
+| `BestPlate` | the entry's plate; empty, or not a plate's name, is no plate | not used |
+| `BestIsBroken` | whether the entry is broken | not used |
+| `LowestPassScore` | not used | the entry's score; when empty, nothing is entered |
+| `LowestPassPlate` | not used | the entry's plate; empty, or not a plate's name, is no plate |
+| (none) | - | the entry is a pass |
+
+#### Scenario: an import on Limbo Day
+- **GIVEN** today is Limbo Day, and PlayerTwo holds no entry on today's S8
+- **WHEN** an import reports `BestScore` 980,000 and `LowestPassScore` 690,000 with `LowestPassPlate` `FairGame` on that S8
+- **THEN** PlayerTwo's entry is 690,000, a Fair Game pass, marked imported
+
+#### Scenario: no passing run on Limbo Day
+- **GIVEN** today is Limbo Day on an S8
+- **WHEN** an import reports PlayerThree's broken `BestScore` 540,000 and an empty `LowestPassScore` on that S8
+- **THEN** nothing is entered for PlayerThree
+
+### Requirement: DAILY-007 A signed-in player records a score on today's board
+A signed-in player MUST find Record on the Daily Step card on `/WeeklyCharts` and on the home dashboard's Daily Step
+widget while a board is drawn, and a visitor who is not signed in MUST NOT. Record MUST take a score from 0 to
+1,000,000 and a plate, with Submit off until a score is given, and MUST enter the score on the board of the
+mix it was recorded from - on whichever chart is that board's current one when it is submitted - marked as
+recorded by hand, meeting the player's entry as DAILY-008 says. A recorded score MUST NOT be saved as the
+player's score anywhere else, MUST be dropped when the mix has no board, and MUST show on the board from the
+next time it is read.
+
+| | Record on `/WeeklyCharts` | Record on the widget |
+|---|---|---|
+| Opens with | the player's entry when it places - no plate for a broken entry - or else no score and Superb Game | never the player's entry: no score and Superb Game at first, then what was last chosen in that widget |
+| The plate | may be left empty ("Leave empty if broken."), which records a broken run with Rough Game as its plate | must be chosen; the run is a pass |
+| A photo | not taken | not taken |
+| After Submit | "Recorded", then the page reloads | the dialog closes and the widget's board reloads |
+| Recording fails | "There was an error while recording the score." | no message of its own |
+| No board when submitted | "Recorded", and nothing is kept | the dialog closes, and nothing is kept |
+
+#### Scenario: a deliberate low run on Limbo Day
+- **GIVEN** today is Limbo Day on an S8, and PlayerTwo's best score on that S8 is 990,000
+- **WHEN** they record 650,000 with Fair Game from the Daily Step card
+- **THEN** their Daily Step entry is 650,000, a Fair Game pass, recorded by hand
+- **AND** their best score on that S8 stays 990,000
+
+#### Scenario: a score submitted after the reset
+- **GIVEN** PlayerThree opens Record at 04:59 UTC on 2026-11-24, while the board drawn on 2026-11-23 is live
+- **WHEN** they submit 940,000 after the 05:00 UTC rotation has drawn the 2026-11-24 chart
+- **THEN** 940,000 is entered on the 2026-11-24 chart
+
+### Requirement: DAILY-008 One entry per player, replaced only by a better submission
+A player MUST hold at most one entry on a board, and a submission - imported or recorded - MUST replace it only
+when its score is better by the day's rule, as the table says, taking the submission's score, plate, broken flag
+and source whole; any other submission, an equal score with a higher plate included, MUST leave the entry as it
+was. An entry MUST carry the player's competitive level from when it was last replaced: their singles level on a
+single, their doubles level on a double.
+
+| Day | A submission replaces the entry when its score is |
+|---|---|
+| A normal day | higher, broken or not |
+| Limbo Day | lower, broken or not |
+
+#### Scenario: a higher broken run on a normal day
+- **GIVEN** PlayerOne's entry on today's S20 is a 900,000 Superb Game pass
+- **WHEN** an import reports their broken `BestScore` 930,000 on that S20
+- **THEN** their entry is 930,000, broken, marked imported
+
+#### Scenario: a broken low run on Limbo Day
+- **GIVEN** today is Limbo Day, and PlayerFour's entry is a 610,000 pass
+- **WHEN** they record 550,000 from the Daily Step card with the plate left empty
+- **THEN** their entry is 550,000, broken
+- **AND** they no longer place on the board
+
+### Requirement: DAILY-009 The Daily Step card on /WeeklyCharts
+Every view of `/WeeklyCharts` that shows a board - the current week or a finished one - MUST carry a Daily Step
+card showing today's board for the selected mix as the tables say, and the list of charts not yet featured MUST
+NOT carry it; the page's mobile dock MUST show the same "resets in" time.
+
+| Part | What it shows |
+|---|---|
+| The head | "Daily Step", Record for a signed-in player (see DAILY-007), and a trophy that opens the full board (see DAILY-010) for anyone |
+| The chart | its jacket and name, each linking to the chart's page, its difficulty bubble, and "resets in …" |
+| On Limbo Day | "Limbo — lowest pass wins" |
+| The rows | the first five rows of the board's places (see DAILY-005), each with player, score and plate, then the signed-in player's own row under "Your standing" when its place is below fifth |
+| The foot | "{n} on board" and "Full board" |
+| No entries | "No entries yet." |
+| No board | "Today's Step posts at midnight.", with no chart, rows or Record |
+
+| Time left before the board expires | "resets in" reads |
+|---|---|
+| a day or more | days and hours, as "1d 2h" |
+| an hour or more | hours and minutes, as "3h 15m" |
+| under an hour | minutes, at least 1, as "4m" |
+| none | nothing |
+
+#### Scenario: a player below the top five
+- **GIVEN** PlayerFive is signed in and places 7th of 9 on today's board
+- **WHEN** they open `/WeeklyCharts`
+- **THEN** the card shows places 1 to 5, then PlayerFive's row under "Your standing"
+- **AND** its foot reads "9 on board"
+
+### Requirement: DAILY-010 The full board
+Anyone MUST be able to open the full board of today's Daily Step from the Daily Step card, and a signed-in player
+from the widget too, listing its entries with their place, player, score and plate, a ✔ ("Verified from official
+import") beside an entry whose score came from an official import, and "✔ Imported · 📷 Photo proof" as its legend;
+it MUST NOT offer Relevant players. On a Limbo Day it MUST list only passing entries, lowest score first; on a
+normal day it MUST order and number its rows as a weekly chart's full leaderboard does (see WEEKLY-009): the passes
+before the broken entries, each group highest score first, equal scores sharing a place only when both are passes or
+both broken.
+
+#### Scenario: a broken entry above a pass on a normal day
+- **GIVEN** today's normal-day board holds PlayerOne 960,000 broken and PlayerTwo 940,000, a pass
+- **WHEN** a visitor opens the full board
+- **THEN** PlayerTwo's row is placed first and PlayerOne's second
+
+### Requirement: DAILY-011 A finished day's placements are kept
+A rotation MUST keep, for every entry that places on the finishing board (see DAILY-005), the player, the chart,
+the mix, the board's date, whether it was Limbo Day, the place, score, plate, broken flag and competitive level,
+before the board's entries are cleared; an entry that does not place - a Limbo Day's broken entry - MUST NOT be
+kept.
+
+#### Scenario: a Limbo Day ends
+- **GIVEN** today's Limbo Day board holds PlayerOne's 640,000 pass and PlayerTwo's 590,000 broken entry
+- **WHEN** the next rotation runs
+- **THEN** PlayerOne's placement is kept as 1st of 1, on a Limbo Day
+- **AND** no placement is kept for PlayerTwo
+
+### Requirement: DAILY-012 Your Daily Step History
+On the current week's `/WeeklyCharts`, a signed-in player MUST see "Your Daily Step History", labelled "last 14
+days", listing their 14 most recent kept placements on the selected mix, newest first, each with the board's
+date (as "Nov 23"), the chart linked to its page, "Limbo" on a Limbo Day, "#{place} / {how many placed}" and the
+score with its plate; with none it MUST say "Play today's Step to start your streak.". A visitor who is not
+signed in MUST see "Sign in to record scores, track your standings and keep your Daily Step history." with a
+link to sign in instead, and a finished week's view MUST NOT show the section.
+
+#### Scenario: a player who skipped days
+- **GIVEN** PlayerThree placed on 20 days, the last of them Nov 2
+- **WHEN** they open `/WeeklyCharts` on Nov 23
+- **THEN** their history lists their 14 most recent placements, Nov 2 first
+
+### Requirement: DAILY-013 What the rotation announces
+A rotation that draws a board MUST publish `DailyStepRotatedEvent` for its mix, carrying the finished board's
+chart, its date, whether it was a Limbo Day, and its placements in place order, each with the place, player,
+score, plate and broken flag; when the mix had no board, the chart MUST be empty, the date the rotation's, the
+Limbo flag off and the placements none. A rotation that draws no board MUST NOT publish it.
+
+#### Scenario: the first board of a mix
+- **GIVEN** Phoenix 2 has never had a Daily Step board
+- **WHEN** the rotation draws Phoenix 2's first board
+- **THEN** `DailyStepRotatedEvent` is published for Phoenix 2 with an empty chart and no placements
+
+### Requirement: DAILY-014 A player's standing on today's board
+A player's standing on a mix's current board MUST be their place (see DAILY-005), how many place, and whether it is
+Limbo Day, and MUST be none while they hold no entry that places.
+
+#### Scenario: a broken entry on Limbo Day
+- **GIVEN** today is Limbo Day, and PlayerFour's only entry is 580,000, broken
+- **WHEN** PlayerFour's standing on today's board is read
+- **THEN** there is none
+
+### Requirement: DAILY-015 Today's chart is the page's preview image
+The link preview image of `/WeeklyCharts` MUST be the jacket of today's Daily Step chart on the selected mix - on
+Phoenix when the selected mix runs no board - and, while that mix has no Daily Step board, the jacket of the first
+chart of its weekly board in board order (see WEEKLY-004), with no image when it has neither.
+
+#### Scenario: a shared link
+- **GIVEN** today's Phoenix 2 Daily Step chart is drawn, and a visitor's selected mix is Phoenix 2
+- **WHEN** that visitor's request for `/WeeklyCharts` is answered
+- **THEN** its preview image is that chart's jacket
