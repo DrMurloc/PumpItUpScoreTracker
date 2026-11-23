@@ -71,6 +71,7 @@ public sealed class AccountPurgeTests : IAsyncLifetime
     ///     covered the moment it joins a manifest.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "WEEKLY-023")]
     public async Task EveryVerticalsPurgeRunsAgainstTheRealSchema()
     {
         var userId = await new TestDataSeeder(_fixture.DbContextFactory).SeedUserAsync();
@@ -96,6 +97,7 @@ public sealed class AccountPurgeTests : IAsyncLifetime
     ///     table is covered the moment it joins a manifest.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "WEEKLY-023")]
     public async Task APurgeTakesEveryRowItOwnsAndNoRowItDoesNot()
     {
         var seeder = new TestDataSeeder(_fixture.DbContextFactory);

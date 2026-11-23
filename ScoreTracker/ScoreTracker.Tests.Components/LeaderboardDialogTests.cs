@@ -70,6 +70,7 @@ public sealed class LeaderboardDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-010")]
     public void EveryEntryRendersNoCapAnywhere()
     {
         // 14 entries — the pre-overhaul dialog would have stopped at ten.
@@ -82,6 +83,8 @@ public sealed class LeaderboardDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DAILY-010")]
+    [Trait("Verifies", "WEEKLY-010")]
     public void OfficialRowsWearTheVerifiedTagAndBareSelfReportsWearNothing()
     {
         var official = Entry(990_000);
@@ -97,6 +100,7 @@ public sealed class LeaderboardDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-010")]
     public void PhotoBackedSelfReportsLinkToTheirProof()
     {
         var photo = new Uri("https://images.example/proof.png");
@@ -113,6 +117,8 @@ public sealed class LeaderboardDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DAILY-010")]
+    [Trait("Verifies", "WEEKLY-010")]
     public void TrustLegendShowsOnlyWhenTheBoardTracksProvenance()
     {
         var entries = new[] { Entry(990_000) };
@@ -126,6 +132,7 @@ public sealed class LeaderboardDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DAILY-010")]
     public void AscendingBoardsRankPassingRunsLowestFirst()
     {
         var lowest = Entry(650_000);
@@ -158,6 +165,7 @@ public sealed class LeaderboardDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-009")]
     public void TiedScoresShareAPlaceAndItsColorAndTheNextPlaceSkipsThem()
     {
         var cut = RenderDialog([Entry(1_000_000), Entry(1_000_000), Entry(990_000)]);
@@ -172,6 +180,8 @@ public sealed class LeaderboardDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DAILY-010")]
+    [Trait("Verifies", "WEEKLY-009")]
     public void APassAndABrokenRunOnTheSameScoreDoNotTie()
     {
         var cut = RenderDialog([Entry(950_000), Entry(950_000, isBroken: true)]);
@@ -182,6 +192,7 @@ public sealed class LeaderboardDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-011")]
     public void RelevantSwitchFiltersOutOfBandRowsAndRenumbers()
     {
         // Top score from out of band; two in-band rows behind it. The switch drops the
@@ -205,6 +216,7 @@ public sealed class LeaderboardDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DAILY-010")]
     public void RelevantSwitchOnlyAppearsWhenTheBoardTracksTheBand()
     {
         var cut = RenderDialog(new[] { Entry(990_000) });

@@ -49,6 +49,7 @@ public sealed class WeeklyChartsTests : IAsyncLifetime
     ///     raw body, since that is exactly what a crawler and a link unfurler receive.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "WEEKLY-020")]
     public async Task TheWeekAndItsSeoAreInTheHtmlBeforeAnyCircuit()
     {
         var response = await _page.APIRequest.GetAsync($"{_fixture.BaseUrl}/WeeklyCharts");
@@ -70,6 +71,7 @@ public sealed class WeeklyChartsTests : IAsyncLifetime
     ///     the round-trip end to end.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "WEEKLY-005")]
     public async Task RecordingThroughTheIslandLandsOnTheBoard()
     {
         // DevAuth backdoor (the fixture enables it): drop the sign-in cookie into this context.
@@ -108,6 +110,7 @@ public sealed class WeeklyChartsTests : IAsyncLifetime
     ///     a reload through /Preferences/Set and the page's server-side read.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "WEEKLY-011")]
     public async Task RelevantPlayersSwitchHidesSandbaggersRenumbersAndPersists()
     {
         var sandbagger = await _fixture.Seed.SeedUserAsync("SANDBAG");

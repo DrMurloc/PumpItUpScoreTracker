@@ -26,12 +26,14 @@ public sealed class WeeklyBoardOrderTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-004")]
     public void HardestFirstDescendingByLevel()
     {
         Assert.Equal("D26 S24 S20", Order((ChartType.Single, 20), (ChartType.Double, 26), (ChartType.Single, 24)));
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-004")]
     public void SinglesComeBeforeDoublesWithinALevel()
     {
         // The correction: single of level N reads before the double of level N.
@@ -41,6 +43,7 @@ public sealed class WeeklyBoardOrderTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-004")]
     public void CoOpsSortLastAndTheTwoPlayerDuetIsLastOfAll()
     {
         Assert.Equal("S15 C3 C4 C5 C2", Order(
@@ -49,6 +52,7 @@ public sealed class WeeklyBoardOrderTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-004")]
     public void SparseTopDoublesLeadThenTheFirstSharedLevel()
     {
         // D28/D27 have no single peers (singles cap at 26), so they lead; then S26 before D26.

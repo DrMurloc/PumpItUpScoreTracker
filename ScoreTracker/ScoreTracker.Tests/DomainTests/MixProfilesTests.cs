@@ -48,6 +48,7 @@ public sealed class MixProfilesTests
 
     [Theory]
     [MemberData(nameof(EveryPreProfileMix))]
+    [Trait("Verifies", "WEEKLY-001")]
     public void APreProfileMixAnswersExactlyAsTheLegacyBooleanDid(MixEnum mix)
     {
         var phoenixGeneration = mix is MixEnum.Phoenix or MixEnum.Phoenix2;
@@ -75,6 +76,7 @@ public sealed class MixProfilesTests
     [Theory]
     [InlineData(MixEnum.Rise)]
     [InlineData(MixEnum.RiseArcade)]
+    [Trait("Verifies", "WEEKLY-001")]
     public void ARiseMixIsPhoenixScoredOnAKeyboardWithNoSiteAndNoPhoenixFeatureButPumbility(MixEnum mix)
     {
         var profile = MixProfiles.For(mix);

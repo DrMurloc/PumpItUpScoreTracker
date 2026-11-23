@@ -57,6 +57,7 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     // ---- DailyStepRailCard --------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "DAILY-009")]
     public void DailyRailCardShowsTheMidnightEmptyStateWithoutABoard()
     {
         var cut = RenderComponent<DailyStepRailCard>(p => p
@@ -68,6 +69,7 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DAILY-009")]
     public void DailyRailCardWearsTheLimboTreatmentOnLimboDays()
     {
         var chart = MakeChart("Butterfly", ChartType.Single, 3);
@@ -86,6 +88,7 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
             PhoenixPlate.SuperbGame, false, 18, ChallengeEntrySource.Official));
 
     [Fact]
+    [Trait("Verifies", "DAILY-009")]
     public void DailyRailCardShowsTopFiveAndPinsYourStandingPastThem()
     {
         var chart = MakeChart();
@@ -106,6 +109,8 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DAILY-007")]
+    [Trait("Verifies", "DAILY-009")]
     public void DailyRailCardWearsTheWidgetIconPair()
     {
         var chart = MakeChart();
@@ -158,6 +163,8 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-015")]
+    [Trait("Verifies", "WEEKLY-020")]
     public void MonthlyRailCardRendersAllFourBoardsWithOnlyTheActiveVisible()
     {
         var view = new MonthlyLeaderboardView(new[] { MonthlyRow(1, MakeUser(), 3137) }, 1, 4, null, null);
@@ -180,6 +187,7 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-015")]
     public void MonthlyRailRowsCarryAvatarCompetitiveLevelAndTotal()
     {
         var me = MakeUser("ME");
@@ -202,6 +210,7 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     // ---- MonthlyBoardDialog -------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-015")]
     public void MonthlyDialogStickersCarryNoSongNamesOnlyTooltips()
     {
         // The counted expansion is the official-leaderboards compact pattern (M21): jacket +
@@ -249,6 +258,7 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-010")]
     public void WeeklyGridRendersTheDensityVariantItIsGiven()
     {
         var chart = MakeChart();
@@ -263,6 +273,8 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-010")]
+    [Trait("Verifies", "WEEKLY-013")]
     public void WeeklyCardMarksSuggestedWithTheBorderAttributeAndShowsTheUnplayedDash()
     {
         var chart = MakeChart();
@@ -278,6 +290,7 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-011")]
     public void WeeklyCardShipsBothWorldsOnItsRows()
     {
         // Overall top-3: sandbagger (out of band, no in-range place), then two in-band rows
@@ -315,6 +328,7 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-010")]
     public void WeeklyGridEmptyStateNamesTheMondayRotation()
     {
         var cut = RenderComponent<WeeklyBoardGrid>(p => p
@@ -327,6 +341,7 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     // ---- MonthlyRailCard: empty state ---------------------------------------
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-015")]
     public void MonthlyEmptyStateShowsWhenNoRows()
     {
         var view = new MonthlyLeaderboardView(Array.Empty<MonthlyLeaderboardRow>(), 1, 4, null, null);
@@ -346,6 +361,7 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     // ---- DailyStepHistory ---------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "DAILY-012")]
     public void HistoryEmptyStateNamesTheAction()
     {
         var cut = RenderComponent<DailyStepHistory>(p => p
@@ -356,6 +372,7 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DAILY-012")]
     public void HistoryTagsLimboDays()
     {
         var chart = MakeChart();

@@ -71,6 +71,7 @@ public sealed class EFWeeklyTourneyRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-010")]
     public async Task SaveEntryRoundTripsTheTrustSource()
     {
         var manual = new WeeklyTournamentEntry(Guid.NewGuid(), Guid.NewGuid(), 900000,
@@ -91,6 +92,7 @@ public sealed class EFWeeklyTourneyRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-008")]
     public async Task SaveEntryUpdatesExistingForSameUserAndChart()
     {
         var userId = Guid.NewGuid();
@@ -128,6 +130,7 @@ public sealed class EFWeeklyTourneyRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-002")]
     public async Task ClearTheBoardRemovesBothWeeklyChartsAndUserEntries()
     {
         var userId = Guid.NewGuid();
@@ -147,6 +150,7 @@ public sealed class EFWeeklyTourneyRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-003")]
     public async Task WriteAlreadyPlayedChartsAddsOnlyChartsNotAlreadyTracked()
     {
         var existing = Guid.NewGuid();
@@ -163,6 +167,7 @@ public sealed class EFWeeklyTourneyRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-001")]
     public async Task BoardsAreIsolatedPerMix()
     {
         // Parallel boards per mix (locked decision): clearing or reading one mix's board
@@ -194,6 +199,7 @@ public sealed class EFWeeklyTourneyRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-012")]
     public async Task WriteHistoriesAndGetPastEntriesRoundTrip()
     {
         // Weekly cycle rollover archives current placings into UserWeeklyPlacing. GetPastEntries(date)
@@ -236,6 +242,7 @@ public sealed class EFWeeklyTourneyRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-012")]
     public async Task WriteHistoriesCarriesTheRangeVerdictIntoPlacings()
     {
         var date = new DateTimeOffset(2026, 6, 1, 0, 0, 0, TimeSpan.Zero);

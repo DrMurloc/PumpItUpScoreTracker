@@ -43,6 +43,7 @@ public sealed class DailyStepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "DAILY-002")]
     public async Task RotationExitsEarlyWhenTodaysBoardIsStillLive()
     {
         var daily = new Mock<IDailyStepRepository>();
@@ -58,6 +59,7 @@ public sealed class DailyStepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "DAILY-002")]
     public async Task RotationSkipsWhenTheMixHasNoCharts()
     {
         var daily = new Mock<IDailyStepRepository>();
@@ -74,6 +76,8 @@ public sealed class DailyStepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "DAILY-002")]
+    [Trait("Verifies", "DAILY-003")]
     public async Task RotationOnANormalDayDrawsAStandardBandSingleOrDouble()
     {
         var s20 = ChartAt(ChartType.Single, 20);
@@ -93,6 +97,7 @@ public sealed class DailyStepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "DAILY-003")]
     public async Task RotationOnALimboDayDrawsAnEasyChartFlaggedLimbo()
     {
         var s20 = ChartAt(ChartType.Single, 20);   // standard band — excluded on Limbo day
@@ -108,6 +113,8 @@ public sealed class DailyStepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "DAILY-002")]
+    [Trait("Verifies", "DAILY-011")]
     public async Task RotationSnapshotsTheFinishingBoardThenClears()
     {
         var finishingChart = Guid.NewGuid();
@@ -128,6 +135,7 @@ public sealed class DailyStepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "DAILY-006")]
     public async Task IntakeSavesTheBestScoreForANewEntryOnANormalDay()
     {
         var chart = ChartAt(ChartType.Single, 20);
@@ -143,6 +151,7 @@ public sealed class DailyStepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "DAILY-008")]
     public async Task IntakeKeepsAHigherExistingScoreWhenALowerBestIsObservedOnANormalDay()
     {
         var chart = ChartAt(ChartType.Single, 20);
@@ -157,6 +166,8 @@ public sealed class DailyStepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "DAILY-006")]
+    [Trait("Verifies", "DAILY-008")]
     public async Task IntakeSavesTheLowestPassingScoreOnALimboDay()
     {
         var chart = ChartAt(ChartType.Single, 10);
@@ -174,6 +185,7 @@ public sealed class DailyStepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "DAILY-006")]
     public async Task IntakeSkipsOnALimboDayWhenNoRunPassed()
     {
         var chart = ChartAt(ChartType.Single, 10);
@@ -188,6 +200,7 @@ public sealed class DailyStepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "DAILY-006")]
     public async Task IntakeSkipsWhenTheObservedChartIsNotTodaysBoard()
     {
         var boardChart = ChartAt(ChartType.Single, 20);
@@ -200,6 +213,7 @@ public sealed class DailyStepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "DAILY-014")]
     public async Task PlacementQueryRanksTheCallerAndCountsTheBoard()
     {
         var chart = ChartAt(ChartType.Single, 20);
@@ -225,6 +239,7 @@ public sealed class DailyStepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "DAILY-007")]
     public async Task ManualRecordSavesTheSubmittedScoreStampedManual()
     {
         var chart = ChartAt(ChartType.Single, 20);
@@ -244,6 +259,7 @@ public sealed class DailyStepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "DAILY-008")]
     public async Task ManualLimboLowReplacesAHigherOfficialEntry()
     {
         var chart = ChartAt(ChartType.Single, 10);
@@ -289,6 +305,7 @@ public sealed class DailyStepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "DAILY-005")]
     public async Task DailyBoardRanksByScoreAndCarriesSourceBearingEntries()
     {
         var chartId = Guid.NewGuid();
@@ -315,6 +332,7 @@ public sealed class DailyStepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "DAILY-005")]
     public async Task DailyBoardOnLimboRanksAscendingAndDropsBrokenRuns()
     {
         var chartId = Guid.NewGuid();
@@ -352,6 +370,7 @@ public sealed class DailyStepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "DAILY-012")]
     public async Task DailyHistoryReadsThePlacingsSnapshot()
     {
         var me = Guid.NewGuid();

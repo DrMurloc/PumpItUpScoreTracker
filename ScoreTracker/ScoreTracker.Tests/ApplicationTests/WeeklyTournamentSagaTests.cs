@@ -32,6 +32,7 @@ public sealed class WeeklyTournamentSagaTests
     private static readonly DateTimeOffset Now = new(2026, 5, 1, 12, 0, 0, TimeSpan.Zero);
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-002")]
     public async Task UpdateWeeklyChartsExitsEarlyWhenAnyCurrentWeekIsStillActive()
     {
         var weeklyTournies = new Mock<IWeeklyTournamentRepository>();
@@ -53,6 +54,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-002")]
     public async Task UpdateWeeklyChartsSkipsRotationEntirelyWhenTheMixHasNoCharts()
     {
         // Parallel boards per mix: a rotation message for a mix with no chart catalog yet
@@ -76,6 +78,8 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-002")]
+    [Trait("Verifies", "WEEKLY-012")]
     public async Task UpdateWeeklyChartsWritesHistoriesAndClearsBoardWhenWeekExpired()
     {
         // Now is 2026-05-01 12:00 UTC; an expired chart (ExpirationDate < Now) lets the
@@ -100,6 +104,8 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-002")]
+    [Trait("Verifies", "WEEKLY-003")]
     public async Task UpdateWeeklyChartsRegistersExactlyOneChartPerMergedBucket()
     {
         // Required-bucket fixture has 8 charts; after merging CoOp 4-5 → 3,
@@ -116,6 +122,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-003")]
     public async Task UpdateWeeklyChartsExcludesAlreadyPlayedChartsWhenPicking()
     {
         // Two CoOp 3 charts; one is in alreadyPlayed, so only the unplayed one can be picked.
@@ -137,6 +144,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-003")]
     public async Task UpdateWeeklyChartsResetsAlreadyPlayedListWhenAllChartsInBucketAreExhausted()
     {
         // All 3 charts in the merged CoOp 3 bucket are in alreadyPlayed → no valid
@@ -162,6 +170,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-003")]
     public async Task UpdateWeeklyChartsMergesCoOpFourAndFiveIntoCoOpThreeBucket()
     {
         // Mark the CoOp 3 and CoOp 5 charts as already played. After the merge moves
@@ -181,6 +190,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-007")]
     public async Task RegisterWeeklyChartScoreSkipsWhenChartNotInCurrentWeek()
     {
         var someOtherChartId = Guid.NewGuid();
@@ -199,6 +209,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-008")]
     public async Task RegisterWeeklyChartScoreSavesEntryWithComputedCompetitiveLevelWhenNew()
     {
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -239,6 +250,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-008")]
     public async Task RegisterWeeklyChartScoreKeepsHigherExistingScoreWhenLowerSubmitted()
     {
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -260,6 +272,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-008")]
     public async Task RegisterWeeklyChartScoreReplacesScoreWhenHigherSubmitted()
     {
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -281,6 +294,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-008")]
     public async Task RegisterWeeklyChartScoreClearsBrokenWhenSubmissionIsUnbroken()
     {
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -302,6 +316,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-019")]
     public async Task RegisterWeeklyChartScorePublishesEventWhenPlaceChanges()
     {
         // No existing entry → existingPlace == null → place change → publish.
@@ -325,6 +340,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-019")]
     public async Task RegisterWeeklyChartScoreDoesNotPublishWhenPlaceUnchanged()
     {
         // Solo player improving their own (already 1st) score keeps place = 1 → no publish.
@@ -346,6 +362,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-006")]
     public async Task ScoreImportRegistersOnlyScoresOnTheCurrentWeeklyBoard()
     {
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -374,6 +391,8 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-001")]
+    [Trait("Verifies", "WEEKLY-006")]
     public async Task ScoreImportRegistersEntriesOntoTheImportingMixesBoard()
     {
         // Parallel boards per mix: a Phoenix 2 import consults the Phoenix 2 board and
@@ -515,6 +534,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-009")]
     public async Task WeeklyBoardRanksTopThreeAndFindsTheCallersRow()
     {
         var chartId = Guid.NewGuid();
@@ -542,6 +562,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-011")]
     public async Task WeeklyBoardShipsBothLaddersSoTheRelevantSwitchRenumbers()
     {
         // A CL-24 player tops an S20 board (out of the [19, 22] band); two in-band players
@@ -586,6 +607,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-004")]
     public async Task WeeklyBoardComesBackInCanonicalOrderNotTheOrderItWasWritten()
     {
         // The week's rows arrive in whatever order they were drawn. The board reads top-down in
@@ -612,6 +634,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-013")]
     public async Task WeeklyBoardFlagsSuggestedChartsOnlyForCalibratedPlayers()
     {
         var inBand = new ChartBuilder().WithType(ChartType.Single).WithLevel(18).WithSongName("in").Build();
@@ -637,6 +660,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-013")]
     public async Task WeeklyBoardSkipsSuggestionsWhenStatsAreUncalibrated()
     {
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(18).Build();
@@ -677,6 +701,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-012")]
     public async Task WeeklyBoardReadsAFinishedWeekFromItsHistories()
     {
         var week = Now.AddDays(-14);
@@ -698,6 +723,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-014")]
     public async Task MonthlyTotalsPriceWithTheMixOwnPumbility()
     {
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -718,6 +744,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-014")]
     public async Task MonthlyBrokenPlaysPriceAtZero()
     {
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -735,6 +762,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-014")]
     public async Task MonthlyCombinedViewExcludesCoOpCharts()
     {
         var coOp = new ChartBuilder().WithType(ChartType.CoOp).WithLevel(3).Build();
@@ -750,6 +778,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-014")]
     public async Task MonthlyCoOpViewRanksByRawScore()
     {
         var coOp = new ChartBuilder().WithType(ChartType.CoOp).WithLevel(3).Build();
@@ -769,6 +798,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-014")]
     public async Task MonthlyCountsBestFourPerWeekOfTheWindow()
     {
         // Two finished weeks in the month plus the live board → 3 weeks, best 12 count.
@@ -801,6 +831,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-014")]
     public async Task MonthlyAttributesWeeksToTheMonthTheirBoardStartedIn()
     {
         // 2026-05-04's board ran Apr 27 – May 4: it belongs to April and must stay out of May.
@@ -822,6 +853,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-014")]
     public async Task MonthlyTieBreaksEqualTotalsByRawScoreSum()
     {
         // Same grade band → identical PUMBILITY points; the higher raw score must rank first.
@@ -843,6 +875,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-014")]
     public async Task MonthlyPastMonthNeverReadsTheLiveBoard()
     {
         var now = new DateTimeOffset(2026, 5, 20, 12, 0, 0, TimeSpan.Zero);
@@ -869,6 +902,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-010")]
     public async Task WeeklyBoardRowsCarryTheirTrustSource()
     {
         var chartId = Guid.NewGuid();
@@ -893,6 +927,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-006")]
     public async Task RegisterStampsManualByDefaultAndOfficialFromTheImport()
     {
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -914,6 +949,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-008")]
     public async Task RegisterNeverDemotesAVerifiedScoreOrWipesItsPhoto()
     {
         // A weaker manual submit with no photo: the verified score keeps its tag AND its proof.
@@ -935,6 +971,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-008")]
     public async Task RegisterTakesTheManualSourceWhenTheManualScoreWins()
     {
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -962,6 +999,7 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-010")]
     public async Task ChartBoardReturnsEveryRowRankedWithItsSource()
     {
         var chartId = Guid.NewGuid();

@@ -17,6 +17,7 @@ public sealed class WeeklyChartSuggestionPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "DAILY-005")]
     public void ProcessIntoPlacesAscendingRanksLowestPassingFirst()
     {
         var low = Entry(720_000);
@@ -32,6 +33,7 @@ public sealed class WeeklyChartSuggestionPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "DAILY-005")]
     public void ProcessIntoPlacesAscendingExcludesBrokenRuns()
     {
         var brokenLower = Entry(600_000, isBroken: true);
@@ -45,6 +47,7 @@ public sealed class WeeklyChartSuggestionPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "DAILY-005")]
     public void ProcessIntoPlacesAscendingSharesPlaceOnTiesThenJumps()
     {
         var tieA = Entry(800_000);
@@ -75,6 +78,7 @@ public sealed class WeeklyChartSuggestionPolicyTests
     [InlineData(22.9, true)] // floor 22 = level + 2: the band's top edge
     [InlineData(23.0, false)] // floor 23, one above the top edge
     [InlineData(20.0, true)] // dead center
+    [Trait("Verifies", "WEEKLY-011")]
     public void WithinRangeBandIsFloorOfLevelMinusOneToPlusTwo(double competitiveLevel, bool expected)
     {
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -83,6 +87,7 @@ public sealed class WeeklyChartSuggestionPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-011")]
     public void CoOpChartsAreAlwaysWithinRange()
     {
         var coOp = new ChartBuilder().WithType(ChartType.CoOp).WithLevel(2).Build();
@@ -91,6 +96,7 @@ public sealed class WeeklyChartSuggestionPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-013")]
     public void SuggestedChartsUseTheSameBandPerChartType()
     {
         var single18 = new ChartBuilder().WithType(ChartType.Single).WithLevel(18).Build();
