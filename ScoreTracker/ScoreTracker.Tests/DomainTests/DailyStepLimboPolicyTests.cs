@@ -34,8 +34,6 @@ public sealed class DailyStepLimboPolicyTests
             .Distinct()
             .Count();
 
-        // A fixed weekday — or a slow one-day-a-week march — would collapse this; a healthy
-        // spread hits most of the seven days across a year.
         Assert.True(distinctDays >= 5, $"Expected a spread of Limbo weekdays, saw {distinctDays}");
     }
 

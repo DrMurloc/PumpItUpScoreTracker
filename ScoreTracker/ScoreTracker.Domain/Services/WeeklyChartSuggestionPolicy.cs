@@ -5,12 +5,6 @@ using ScoreTracker.Domain.Records;
 
 namespace ScoreTracker.Domain.Services;
 
-/// <summary>
-///     Which charts sit in a player's "worth attempting this week" band, and how weekly
-///     entries turn into placements. Shared between the Weekly Challenge rotation, the
-///     recommendations flow, and the weekly board page — domain policies, deliberately
-///     outside any vertical.
-/// </summary>
 public static class WeeklyChartSuggestionPolicy
 {
     public static IEnumerable<(int, WeeklyTournamentEntry)> ProcessIntoPlaces(
@@ -24,9 +18,6 @@ public static class WeeklyChartSuggestionPolicy
         }
     }
 
-    // Limbo Day inverts the board (Daily Step): only passing (non-broken) runs qualify, and the
-    // LOWEST score wins. Ties share a place and the next place jumps by the tie count — the same
-    // laddering as ProcessIntoPlaces, just ascending.
     public static IEnumerable<(int, WeeklyTournamentEntry)> ProcessIntoPlacesAscending(
         IEnumerable<WeeklyTournamentEntry> entries)
     {
@@ -45,12 +36,6 @@ public static class WeeklyChartSuggestionPolicy
             c.Type == ChartType.Single ? singlesCompetitive : doublesCompetitive));
     }
 
-    /// <summary>
-    ///     Whether a competitive level sits in a chart's "worth attempting" band:
-    ///     floor(level) within [chart level − 1, chart level + 2]; co-op charts are always in.
-    ///     One definition for suggestions and the relevant-players board filter — the two
-    ///     must never disagree on what "in range" means.
-    /// </summary>
     public static bool IsWithinRange(Chart chart, double competitiveLevel)
     {
         if (chart.Type == ChartType.CoOp) return true;

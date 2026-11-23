@@ -26,7 +26,6 @@ public sealed class EFWeeklyTourneyRepositoryTests : IAsyncLifetime
     public Task InitializeAsync() => _fixture.ResetAsync();
     public Task DisposeAsync() => Task.CompletedTask;
 
-    // GetWeeklyCharts caches; fresh cache on read forces DB.
     private EFWeeklyTourneyRepository BuildRepository() =>
         new(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()));
 
@@ -170,8 +169,6 @@ public sealed class EFWeeklyTourneyRepositoryTests : IAsyncLifetime
     [Trait("Verifies", "WEEKLY-001")]
     public async Task BoardsAreIsolatedPerMix()
     {
-        // Parallel boards per mix (locked decision): clearing or reading one mix's board
-        // never touches the other's charts or entries.
         var userId = Guid.NewGuid();
         var phoenixChart = Guid.NewGuid();
         var phoenix2Chart = Guid.NewGuid();
@@ -202,8 +199,6 @@ public sealed class EFWeeklyTourneyRepositoryTests : IAsyncLifetime
     [Trait("Verifies", "WEEKLY-012")]
     public async Task WriteHistoriesAndGetPastEntriesRoundTrip()
     {
-        // Weekly cycle rollover archives current placings into UserWeeklyPlacing. GetPastEntries(date)
-        // is how the saga reads them back for the historical leaderboard view. Pin the round-trip.
         var date = new DateTimeOffset(2026, 5, 1, 0, 0, 0, TimeSpan.Zero);
         var userId = Guid.NewGuid();
         var chartId = Guid.NewGuid();

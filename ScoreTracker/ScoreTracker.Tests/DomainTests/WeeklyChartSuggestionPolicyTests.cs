@@ -59,7 +59,6 @@ public sealed class WeeklyChartSuggestionPolicyTests
 
         Assert.Equal(1, places.Single(p => p.Item2 == tieA).Item1);
         Assert.Equal(1, places.Single(p => p.Item2 == tieB).Item1);
-        // Two entries tie at place 1, so the next jumps to place 3.
         Assert.Equal(3, places.Single(p => p.Item2 == higher).Item1);
     }
 
@@ -73,11 +72,11 @@ public sealed class WeeklyChartSuggestionPolicyTests
     }
 
     [Theory]
-    [InlineData(19.0, true)] // floor 19 = level − 1: the band's bottom edge
-    [InlineData(18.99, false)] // floor 18, one below the bottom edge
-    [InlineData(22.9, true)] // floor 22 = level + 2: the band's top edge
-    [InlineData(23.0, false)] // floor 23, one above the top edge
-    [InlineData(20.0, true)] // dead center
+    [InlineData(19.0, true)]
+    [InlineData(18.99, false)]
+    [InlineData(22.9, true)]
+    [InlineData(23.0, false)]
+    [InlineData(20.0, true)]
     [Trait("Verifies", "WEEKLY-011")]
     public void WithinRangeBandIsFloorOfLevelMinusOneToPlusTwo(double competitiveLevel, bool expected)
     {
@@ -103,7 +102,6 @@ public sealed class WeeklyChartSuggestionPolicyTests
         var double18 = new ChartBuilder().WithType(ChartType.Double).WithLevel(18).Build();
         var single24 = new ChartBuilder().WithType(ChartType.Single).WithLevel(24).Build();
 
-        // Singles CL 19 covers a S18; doubles CL 16 leaves a D18 out of reach.
         var suggested = WeeklyChartSuggestionPolicy.GetSuggestedCharts(
             new[] { single18, double18, single24 }, doublesCompetitive: 16.0, singlesCompetitive: 19.0).ToArray();
 

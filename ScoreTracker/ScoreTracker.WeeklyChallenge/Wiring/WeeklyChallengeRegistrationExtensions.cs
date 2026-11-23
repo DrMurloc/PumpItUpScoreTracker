@@ -10,13 +10,6 @@ namespace ScoreTracker.WeeklyChallenge.Wiring;
 
 public static class WeeklyChallengeRegistrationExtensions
 {
-    /// <summary>
-    ///     Wires the Weekly Challenge vertical. IWeeklyTournamentRepository stays a shared
-    ///     Domain port transitionally (RecommendedChartsSaga still reads it); the
-    ///     implementation is vertical-internal. Handlers are discovered by the host's
-    ///     MediatR assembly scan; bus consumers are NOT — see
-    ///     <see cref="AddWeeklyChallengeConsumers" />.
-    /// </summary>
     public static IServiceCollection AddWeeklyChallenge(this IServiceCollection services)
     {
         services.AddTransient<IWeeklyTournamentRepository, EFWeeklyTourneyRepository>();
@@ -29,11 +22,6 @@ public static class WeeklyChallengeRegistrationExtensions
         return services;
     }
 
-    /// <summary>
-    ///     MassTransit's AddConsumers assembly scan skips internal types, so the vertical
-    ///     registers its internal consumers explicitly through this hook — call it inside
-    ///     the host's AddMassTransit block. Guarded by the tripwire in VerticalBoundaryTests.
-    /// </summary>
     public static void AddWeeklyChallengeConsumers(this IRegistrationConfigurator configurator)
     {
         configurator.AddConsumer<ContributionsDeletionConsumer>();

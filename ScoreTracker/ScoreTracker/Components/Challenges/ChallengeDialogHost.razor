@@ -17,13 +17,6 @@
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 @implements IDisposable
 
-@* The challenges page's one island (weekly-charts-overhaul.md §3.3): a single interactive root
-   hosting the Record dialog, the shared board + chart-details dialogs, and the admin rotate
-   confirm. The static page's data-challenge-* buttons and chart links reach it through
-   challenge-board.js, which forwards clicks to the JSInvokable openers below. Everything
-   self-loads by chart id — nothing rich crosses the static→interactive boundary. *@
-
-@* ---- Record (Quick Record vocabulary: live grade, plate, prefill, optional weekly photo) ---- *@
 <MudDialog @bind-Visible="_recordOpen" Options="_dialogOptions">
     <TitleContent>
         <MudText Typo="Typo.h6">@L["Record"]@(_recordChart == null ? "" : " — " + _recordChart.Song.Name)</MudText>
@@ -44,7 +37,6 @@
                     @L["Importing with your PIUGAME login records scores automatically — manual entry is the fallback."]
                 </MudText>
             }
-            @* Score and plate share a row; the row wraps back to stacked on narrow phones. *@
             <div class="challenge-record-row">
                 <MudNumericField @ref="_scoreField" T="int?" @bind-Value="_recordScore" Label="@L["Score"]"
                                  Min="0" Max="1000000" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense"
@@ -108,22 +100,18 @@
     </DialogActions>
 </MudDialog>
 
-@* ---- Full board (the shared dialog: full list, trust ladder, relevant filter) ---- *@
 <LeaderboardDialog @bind-Visible="_boardOpen" Chart="_boardChart" Entries="_boardEntries"
                    Ascending="_boardAscending" OfficialUserIds="_boardOfficialIds"
                    CommunityUserIds="_communityIds" RivalUserIds="_rivalIds"
                    InRangeUserIds="_boardInRangeIds"/>
 
-@* ---- The monthly full board (§12.4) ---- *@
 <MonthlyBoardDialog @bind-Visible="_monthlyOpen" View="_monthlyView" Charts="_monthlyCharts"
                     ActiveType="_monthlyType" UserId="@(CurrentUser.IsLoggedIn ? CurrentUser.User.Id : null)"
                     Loading="_monthlyLoading" Subtitle="@_monthlySubtitle"
                     CommunityUserIds="_communityIds" RivalUserIds="_rivalIds" TypeChanged="LoadMonthly"/>
 
-@* ---- Chart details (the shared dialog, video and all) ---- *@
 <ChartDetailsDialog @bind-Visible="_chartOpen" Chart="_detailsChart" Mix="Mix"/>
 
-@* ---- Admin: rotate the week ---- *@
 <MudDialog @bind-Visible="_rotateOpen" Options="_dialogOptions">
     <TitleContent><MudText Typo="Typo.h6">@L["Process Weekly Charts"]</MudText></TitleContent>
     <DialogContent>
@@ -159,7 +147,6 @@
     private IReadOnlySet<Guid> _communityIds = new HashSet<Guid>();
     private IReadOnlySet<Guid> _rivalIds = new HashSet<Guid>();
 
-    // Record dialog
     private bool _recordOpen;
     private bool _recordIsDaily;
     private Chart? _recordChart;
@@ -171,12 +158,9 @@
     private bool _savedFlash;
     private MudNumericField<int?>? _scoreField;
 
-    // Mix-aware: Phoenix 2 moved the A+/AA/AA+ floors, so the live grade must match the
-    // board's mix, not Phoenix 1's table.
     private PhoenixLetterGrade? _derivedGrade =>
         _recordScore is { } v && PhoenixScore.TryParse(v, out var s) ? s.LetterGradeFor(Mix) : null;
 
-    // Board dialog
     private bool _boardOpen;
     private Chart? _boardChart;
     private WeeklyTournamentEntry[] _boardEntries = Array.Empty<WeeklyTournamentEntry>();
@@ -184,7 +168,6 @@
     private IReadOnlySet<Guid>? _boardInRangeIds;
     private bool _boardAscending;
 
-    // Monthly dialog
     private bool _monthlyOpen;
     private bool _monthlyLoading;
     private ChartType? _monthlyType;
@@ -192,7 +175,6 @@
     private IReadOnlyDictionary<Guid, Chart> _monthlyCharts = new Dictionary<Guid, Chart>();
     private string _monthlySubtitle = string.Empty;
 
-    // Chart-details dialog
     private bool _chartOpen;
     private Chart? _detailsChart;
 
@@ -225,8 +207,6 @@
         await InvokeAsync(StateHasChanged);
     }
 
-    // Prefill from the caller's current entry — an edit, not a blank. A broken entry
-    // prefills the empty plate, matching how it would be re-entered.
     private async Task<(int?, PhoenixPlate?)> CurrentEntry(Guid chartId, bool isDaily)
     {
         var me = CurrentUser.User.Id;
@@ -264,7 +244,6 @@
                 ? new HashSet<Guid>()
                 : board.Rows.Where(r => r.Entry.Source == ChallengeEntrySource.Official)
                     .Select(r => r.Entry.UserId).ToHashSet();
-            // No band stamp on daily entries — the relevant switch stays weekly-only (M20).
             _boardInRangeIds = null;
         }
         else
@@ -358,8 +337,6 @@
         _submitting = true;
         try
         {
-            // No plate = the run broke (M4 revised at field-test): the score still competes,
-            // ranked by the boards' existing broken policies.
             var isBroken = _recordPlate == null;
             var plate = _recordPlate ?? PhoenixPlate.RoughGame;
             if (_recordIsDaily)
@@ -376,7 +353,6 @@
             _savedFlash = true;
             await InvokeAsync(StateHasChanged);
             await Task.Delay(900);
-            // Reload the static page so the new score shows on the board and your standing.
             NavManager.Refresh(forceReload: true);
         }
         catch (Exception e)

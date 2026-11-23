@@ -7,11 +7,6 @@
 @using ScoreTracker.Web.Services.Theming
 @using ScoreTracker.Web.Services.HomeDashboard
 
-@* Daily Step as a rail card (weekly-charts-overhaul.md §12.2): the homepage widget's card
-   grammar — kicker head with the ⊕/🏆 icon pair (M15), chart identity, the top five, your
-   standing pinned when you sit past them. Limbo flips the card's edge and chip. Static: every
-   control is inert markup here; the island wires the clicks (§3.3). *@
-
 <div class="challenge-railcard @(View?.Board.IsLimbo == true ? "limbo" : "")" id="daily">
     <div class="challenge-railhead">
         <span class="challenge-kicker">@L["Daily Step"]</span>
@@ -89,21 +84,16 @@
 
     [Parameter] public DailyStepBoardView? View { get; set; }
 
-    /// <summary>The board's chart, resolved from the catalog by the page; null renders the empty state.</summary>
     [Parameter] public Chart? Chart { get; set; }
 
-    /// <summary>Server-computed "resets in …" text (the page owns the clock seam); null omits it.</summary>
     [Parameter] public string? ResetsIn { get; set; }
 
     [Parameter] public bool IsLoggedIn { get; set; }
 
-    /// <summary>The caller — their row wears the you-glow wherever it renders.</summary>
     [Parameter] public Guid? UserId { get; set; }
 
-    /// <summary>User ids in a community you share — their rows glow green.</summary>
     [Parameter] public IReadOnlySet<Guid>? CommunityUserIds { get; set; }
 
-    /// <summary>Site-user rivals — their rows glow red, or segmented if they are also clubmates.</summary>
     [Parameter] public IReadOnlySet<Guid>? RivalUserIds { get; set; }
 
     private string RowClass(DailyStepBoardRow row) =>

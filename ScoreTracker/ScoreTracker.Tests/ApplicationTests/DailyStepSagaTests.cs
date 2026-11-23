@@ -28,8 +28,6 @@ namespace ScoreTracker.Tests.ApplicationTests;
 
 public sealed class DailyStepSagaTests
 {
-    // The Limbo weekday is deterministic per ISO week, so find a concrete normal/limbo day to
-    // clock the saga to (each week has exactly one of each within any 14-day span).
     private static readonly DateTimeOffset NormalDay = FindDay(limbo: false);
     private static readonly DateTimeOffset LimboDay = FindDay(limbo: true);
 
@@ -82,8 +80,8 @@ public sealed class DailyStepSagaTests
     {
         var s20 = ChartAt(ChartType.Single, 20);
         var d22 = ChartAt(ChartType.Double, 22);
-        var easy = ChartAt(ChartType.Single, 10);   // Limbo band — must not be picked on a normal day
-        var coop = ChartAt(ChartType.CoOp, 20);      // co-op excluded
+        var easy = ChartAt(ChartType.Single, 10);
+        var coop = ChartAt(ChartType.CoOp, 20);
         var daily = FreshBoard();
         var saga = BuildSaga(daily, ChartsReturning(new[] { s20, d22, easy, coop }), now: NormalDay);
 
@@ -100,8 +98,8 @@ public sealed class DailyStepSagaTests
     [Trait("Verifies", "DAILY-003")]
     public async Task RotationOnALimboDayDrawsAnEasyChartFlaggedLimbo()
     {
-        var s20 = ChartAt(ChartType.Single, 20);   // standard band — excluded on Limbo day
-        var easy = ChartAt(ChartType.Single, 8);   // 1–15 band, singles allowed
+        var s20 = ChartAt(ChartType.Single, 20);
+        var easy = ChartAt(ChartType.Single, 8);
         var daily = FreshBoard();
         var saga = BuildSaga(daily, ChartsReturning(new[] { s20, easy }), now: LimboDay);
 
@@ -172,7 +170,6 @@ public sealed class DailyStepSagaTests
     {
         var chart = ChartAt(ChartType.Single, 10);
         var userId = Guid.NewGuid();
-        // Existing high score should be REPLACED by the lower passing run on Limbo day.
         var (daily, saga) = IntakeContext(Board(chart.Id, isLimbo: true), chart, LimboDay,
             existing: new[] { Entry(chart.Id, 990_000, userId) });
 
@@ -265,7 +262,6 @@ public sealed class DailyStepSagaTests
         var chart = ChartAt(ChartType.Single, 10);
         var me = new UserBuilder().Build();
         var meId = me.Id;
-        // A deliberate low pass typed into the widget beats the player's official best on Limbo day.
         var (daily, saga) = IntakeContext(Board(chart.Id, isLimbo: true), chart, LimboDay,
             existing: new[] { Entry(chart.Id, 970_000, meId) },
             currentUser: CurrentUserReturning(me));
@@ -278,8 +274,6 @@ public sealed class DailyStepSagaTests
                                        && e.Source == ChallengeEntrySource.Manual),
             It.IsAny<CancellationToken>()), Times.Once);
     }
-
-    // --- fixtures ---------------------------------------------------------------------------
 
     private static Mock<IDailyStepRepository> FreshBoard()
     {
@@ -345,7 +339,6 @@ public sealed class DailyStepSagaTests
             {
                 Entry(chartId, 900_000, Guid.NewGuid()),
                 Entry(chartId, 850_000, lowest),
-                // The lowest score of all, but broken — Limbo only ranks passes.
                 Entry(chartId, 800_000, Guid.NewGuid(), isBroken: true)
             });
         var saga = BuildSaga(daily);
@@ -439,8 +432,6 @@ public sealed class DailyStepSagaTests
             NullLogger<DailyStepSaga>.Instance);
     }
 
-    // Display enrichment defaults to echoing whatever ids the handler asks for, so ranking
-    // tests never have to pre-register their players.
     private static Mock<IUserReader> UsersReturning(params User[] known)
     {
         var mock = new Mock<IUserReader>();

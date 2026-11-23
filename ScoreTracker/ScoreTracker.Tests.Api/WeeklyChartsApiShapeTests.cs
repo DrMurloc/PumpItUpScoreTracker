@@ -129,9 +129,6 @@ public sealed class WeeklyChartsApiShapeTests
             """, result);
     }
 
-    // --- Mix parameter (additive, Phoenix 2): each mix runs its own weekly board; the API
-    // --- default is Phoenix permanently, never the caller's current on-site mix.
-
     private void SetupBoard()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetWeeklyChartsQuery>(), It.IsAny<CancellationToken>()))

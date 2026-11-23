@@ -7,10 +7,6 @@
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 @using ScoreTracker.Web.Services.HomeDashboard
 
-@* The monthly full board (weekly-charts-overhaul.md §12.4): the depth that left the rail —
-   every row, avatar + CL, the top-4 stickers, and the counted-scores expansion in the
-   official-leaderboards compact pattern (M21): jacket + bubble + grade/score + points,
-   song names in the tooltip only. Lives in the island; the segment row here re-queries. *@
 <MudDialog Visible="Visible" VisibleChanged="VisibleChanged" Options="DialogSizing" Class="challenge-monthly-dialog">
     <TitleContent>
         <div class="weekly-lb-title">
@@ -56,8 +52,6 @@
                         <td class="challenge-mono-place" style="@ThemeScales.PlaceStyle(row.Place, View.Rows.Count)">@row.Place</td>
                         <td>
                             <span class="challenge-mrow-who">
-                                @* The label draws the avatar so the country wash covers both;
-                                   a row whose account is gone still gets the fallback face. *@
                                 @if (row.Player == null)
                                 {
                                     <ChallengeAvatar Player="null"></ChallengeAvatar>
@@ -117,10 +111,8 @@
     [Parameter] public ChartType? ActiveType { get; set; }
     [Parameter] public Guid? UserId { get; set; }
 
-    /// <summary>User ids in a community you share — their rows glow green.</summary>
     [Parameter] public IReadOnlySet<Guid>? CommunityUserIds { get; set; }
 
-    /// <summary>Site-user rivals — their rows glow red, or segmented if they are also clubmates.</summary>
     [Parameter] public IReadOnlySet<Guid>? RivalUserIds { get; set; }
 
     private string RowClass(MonthlyLeaderboardRow row) =>
@@ -130,7 +122,6 @@
     [Parameter] public bool Loading { get; set; }
     [Parameter] public string Subtitle { get; set; } = string.Empty;
 
-    /// <summary>Segment taps re-query through the host — the dialog stays data-dumb.</summary>
     [Parameter] public EventCallback<ChartType?> TypeChanged { get; set; }
 
     private static readonly DialogOptions DialogSizing = new()
@@ -144,8 +135,6 @@
         _ => L["Combined"]
     };
 
-    // The official-leaderboards compact card, board-sized (M21): jacket, bubble, grade + score
-    // strip, points badge — the song name lives in the tooltip.
     private RenderFragment Sticker(MonthlyEntry entry) =>@<text>
         @{ var chart = Charts.GetValueOrDefault(entry.ChartId); }
         @if (chart != null)

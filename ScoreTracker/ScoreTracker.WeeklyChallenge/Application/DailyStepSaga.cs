@@ -16,10 +16,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.WeeklyChallenge.Application;
 
-// Daily Step: the site-run daily challenge board (sibling of the weekly tournament, same bounded
-// context). Rotates once a day at midnight ET, registers imported scores that land on the live
-// chart (marked Official), accepts manual widget submissions (marked Manual — the only path to a
-// deliberate Limbo low-pass), and flips to "lowest passing wins" on the deterministic weekly Limbo day.
 internal sealed class DailyStepSaga(
     IDailyStepRepository dailySteps,
     IChartRepository charts,
@@ -39,8 +35,6 @@ internal sealed class DailyStepSaga(
     IRequestHandler<GetDailyStepBoardQuery, DailyStepBoardView?>,
     IRequestHandler<GetUserDailyStepHistoryQuery, IEnumerable<DailyStepHistoryRecord>>
 {
-    // Normal days draw a challenge-worthy chart; Limbo days drop to something almost anyone can
-    // pass (levels 1–15, owner). Singles/doubles only — a shared solo daily, no co-op.
     private const int NormalMinLevel = 16;
     private const int NormalMaxLevel = 24;
     private const int LimboMinLevel = 1;
@@ -54,12 +48,11 @@ internal sealed class DailyStepSaga(
 
         var current = await dailySteps.GetCurrentChart(mix, ct);
         if (current != null && current.ExpirationDate > now)
-            return; // today's board is still live — idempotent no-op (the daily cron is a retry envelope)
+            return;
 
         var chartDict = (await charts.GetCharts(mix, cancellationToken: ct)).ToDictionary(c => c.Id);
         if (chartDict.Count == 0)
         {
-            // A mix without a chart catalog yet (Phoenix 2 pre-seed) has no board to draw.
             logger.LogInformation("No charts exist for mix {Mix}; skipping daily step rotation", mix);
             return;
         }
@@ -84,13 +77,10 @@ internal sealed class DailyStepSaga(
             return;
         }
 
-        // Dupes across days are acceptable (owner: no already-played tracking), so a plain draw.
         var chosen = candidates[random.Next(candidates.Length)];
         await dailySteps.RegisterDailyChart(mix,
             new DailyStepBoard(chosen.Id, now, isLimbo, NextResetAfter(now)), ct);
 
-        // The feed reads today's chart from GetDailyStepQuery; the just-finished board's
-        // placements ride the event since nothing else reads the placement history.
         await bus.Publish(new DailyStepRotatedEvent(mix, current?.ChartId ?? Guid.Empty,
             current?.ForDate ?? now, current?.IsLimbo ?? false, finishedPlacements), ct);
     }
@@ -121,15 +111,13 @@ internal sealed class DailyStepSaga(
 
         var board = await dailySteps.GetCurrentChart(msg.Mix, ct);
         if (board == null || board.ChartId != msg.ChartId)
-            return; // the play doesn't match today's live chart (e.g. the board rotated mid-import)
+            return;
 
         int score;
-        // Null on a broken best — the game awards no plate for a failed stage.
         PhoenixPlate? plate;
         bool isBroken;
         if (board.IsLimbo)
         {
-            // Limbo needs a passing run; a broken "best" doesn't qualify.
             if (msg.LowestPassScore == null) return;
             score = msg.LowestPassScore.Value;
             plate = ParsePlate(msg.LowestPassPlate);
@@ -145,9 +133,6 @@ internal sealed class DailyStepSaga(
         await UpsertEntry(msg.Mix, board, msg.UserId, score, plate, isBroken, ChallengeEntrySource.Official, ct);
     }
 
-    // A manual submission from the widget's Record popover: daily-board-only (never the ledger, so a
-    // deliberate Limbo low never pollutes a PB), stamped Manual. The caller is resolved
-    // server-side; an empty plate in the dialog records the run as broken.
     public async Task Handle(RecordDailyStepScoreCommand request, CancellationToken cancellationToken)
     {
         var board = await dailySteps.GetCurrentChart(request.Mix, cancellationToken);
@@ -156,10 +141,6 @@ internal sealed class DailyStepSaga(
             request.IsBroken, ChallengeEntrySource.Manual, cancellationToken);
     }
 
-    // The single intake seam for both sources: keep the board-appropriate extreme — lowest passing on
-    // Limbo, highest otherwise — and stamp the winning score's source. So a manual Limbo low naturally
-    // beats an official best on a Limbo day (and reads Manual), while a higher official best wins a
-    // normal day (and reads Official).
     private static PhoenixPlate? ParsePlate(string? plate)
     {
         return Enum.TryParse<PhoenixPlate>(plate, out var parsed) ? parsed : null;
@@ -212,16 +193,12 @@ internal sealed class DailyStepSaga(
         return mine == null ? null : new DailyStepPlacement(mine.Value, ranked.Length, board.IsLimbo);
     }
 
-    // The challenges page's board read: ranked, display-enriched rows in one dispatch. Ranking is
-    // the same policy the rotation snapshots and the placement query report — one truth for places.
     public async Task<DailyStepBoardView?> Handle(GetDailyStepBoardQuery request,
         CancellationToken cancellationToken)
     {
         var board = await dailySteps.GetCurrentChart(request.Mix, cancellationToken);
         if (board == null) return null;
         var entries = (await dailySteps.GetEntries(request.Mix, board.ChartId, cancellationToken)).ToArray();
-        // Entries are unique per user on one chart, so ranked rows map back to their Source-bearing
-        // originals by user id.
         var byUser = entries.ToDictionary(e => e.UserId);
         var ranked = (board.IsLimbo
             ? WeeklyChartSuggestionPolicy.ProcessIntoPlacesAscending(entries.Select(ToRanked))
@@ -242,14 +219,9 @@ internal sealed class DailyStepSaga(
         return await dailySteps.GetUserHistory(request.Mix, request.UserId, request.Take, cancellationToken);
     }
 
-    // The placement policy (shared with Weekly) ranks WeeklyTournamentEntry; Daily entries carry an
-    // extra Source that ordering ignores, so map across for the ranking only.
     private static WeeklyTournamentEntry ToRanked(DailyStepEntry e) =>
         new(e.UserId, e.ChartId, e.Score, e.Plate, e.IsBroken, null, e.CompetitiveLevel);
 
-    // The board resets at 05:00 UTC — midnight ET on the codebase's EST reference (the
-    // rotate-daily-step cron slot). ExpirationDate is that exact moment so the widget countdown is
-    // honest. Rotation fires at ~05:00 UTC, so the next reset is the following day.
     private static DateTimeOffset NextResetAfter(DateTimeOffset now)
     {
         var todayReset = new DateTimeOffset(now.Year, now.Month, now.Day, 5, 0, 0, TimeSpan.Zero);

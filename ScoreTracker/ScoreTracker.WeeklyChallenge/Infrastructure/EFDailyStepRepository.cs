@@ -10,8 +10,6 @@ using ScoreTracker.Domain.SecondaryPorts;
 
 namespace ScoreTracker.WeeklyChallenge.Infrastructure
 {
-    // One EF adapter serving both the vertical-internal write/read port and the published
-    // reader slice — same shape as EFWeeklyTourneyRepository doubling as IWeeklyPlacingReader.
     internal sealed class EFDailyStepRepository
         (IDbContextFactory<ChartAttemptDbContext> factory, IMemoryCache cache)
         : IDailyStepRepository, IDailyStepReader
@@ -21,7 +19,6 @@ namespace ScoreTracker.WeeklyChallenge.Infrastructure
             return CacheKeys.Mix(nameof(EFDailyStepRepository), mix, "CurrentChart");
         }
 
-        // 0–1 boards per mix; cached like the weekly board so N widget reads share one query.
         private async Task<DailyStepBoard[]> GetBoards(MixEnum mix, CancellationToken cancellationToken)
         {
             var boards = await cache.GetOrCreateAsync(CurrentChartKey(mix), async o =>

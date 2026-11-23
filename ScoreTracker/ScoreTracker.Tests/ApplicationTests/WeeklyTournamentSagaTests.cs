@@ -39,7 +39,6 @@ public sealed class WeeklyTournamentSagaTests
         weeklyTournies.Setup(w => w.GetWeeklyCharts(MixEnum.Phoenix, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
             {
-                // Expiration date in the future relative to `Now` → week still active.
                 new WeeklyTournamentChart(Guid.NewGuid(), Now.AddDays(2))
             });
         var saga = BuildSaga(weeklyTournies: weeklyTournies);
@@ -57,8 +56,6 @@ public sealed class WeeklyTournamentSagaTests
     [Trait("Verifies", "WEEKLY-002")]
     public async Task UpdateWeeklyChartsSkipsRotationEntirelyWhenTheMixHasNoCharts()
     {
-        // Parallel boards per mix: a rotation message for a mix with no chart catalog yet
-        // (Phoenix 2 before its seed) no-ops without touching histories or the board.
         var weeklyTournies = new Mock<IWeeklyTournamentRepository>();
         weeklyTournies.Setup(w => w.GetWeeklyCharts(MixEnum.Phoenix2, It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<WeeklyTournamentChart>());
@@ -82,8 +79,6 @@ public sealed class WeeklyTournamentSagaTests
     [Trait("Verifies", "WEEKLY-012")]
     public async Task UpdateWeeklyChartsWritesHistoriesAndClearsBoardWhenWeekExpired()
     {
-        // Now is 2026-05-01 12:00 UTC; an expired chart (ExpirationDate < Now) lets the
-        // chart-picker run end-to-end with a complete required-bucket fixture.
         var ctx = ExpiredWeekContext();
         var entryUser = Guid.NewGuid();
         var entryChart = Guid.NewGuid();
@@ -108,10 +103,7 @@ public sealed class WeeklyTournamentSagaTests
     [Trait("Verifies", "WEEKLY-003")]
     public async Task UpdateWeeklyChartsRegistersExactlyOneChartPerMergedBucket()
     {
-        // Required-bucket fixture has 8 charts; after merging CoOp 4-5 → 3,
-        // S26 → S25, and D28+D29 → D27, only 3 buckets remain. Each gets one chart.
         var ctx = ExpiredWeekContext();
-        // 05:00 UTC = midnight ET on the EST reference — the corrected Monday reset (was 03:00).
         var nextMondayReset = new DateTimeOffset(2026, 5, 4, 5, 0, 0, TimeSpan.Zero);
 
         await ctx.Saga.Consume(BuildContext(new RotateWeeklyChartsCommand()));
@@ -125,7 +117,6 @@ public sealed class WeeklyTournamentSagaTests
     [Trait("Verifies", "WEEKLY-003")]
     public async Task UpdateWeeklyChartsExcludesAlreadyPlayedChartsWhenPicking()
     {
-        // Two CoOp 3 charts; one is in alreadyPlayed, so only the unplayed one can be picked.
         var ctx = ExpiredWeekContext();
         var unplayed = ctx.Charts["coop3"];
         var played = new ChartBuilder().WithType(ChartType.CoOp).WithLevel(3).WithSongName("played").Build();
@@ -147,9 +138,6 @@ public sealed class WeeklyTournamentSagaTests
     [Trait("Verifies", "WEEKLY-003")]
     public async Task UpdateWeeklyChartsResetsAlreadyPlayedListWhenAllChartsInBucketAreExhausted()
     {
-        // All 3 charts in the merged CoOp 3 bucket are in alreadyPlayed → no valid
-        // candidates remain after filtering, so the algorithm clears the already-played
-        // list for that bucket and falls back to picking from the full set.
         var ctx = ExpiredWeekContext();
         var coop3 = ctx.Charts["coop3"];
         var coop4 = ctx.Charts["coop4"];
@@ -173,10 +161,6 @@ public sealed class WeeklyTournamentSagaTests
     [Trait("Verifies", "WEEKLY-003")]
     public async Task UpdateWeeklyChartsMergesCoOpFourAndFiveIntoCoOpThreeBucket()
     {
-        // Mark the CoOp 3 and CoOp 5 charts as already played. After the merge moves
-        // levels 4 and 5 into the level-3 bucket, only the CoOp-4 chart is unplayed
-        // — and the algorithm only iterates the merged (3, CoOp) bucket, so this
-        // chart can ONLY be picked if the merge actually happened.
         var ctx = ExpiredWeekContext();
         var coop4 = ctx.Charts["coop4"];
         ctx.WeeklyTournies.Setup(w => w.GetAlreadyPlayedCharts(MixEnum.Phoenix, It.IsAny<CancellationToken>()))
@@ -222,7 +206,6 @@ public sealed class WeeklyTournamentSagaTests
             new RegisterWeeklyChartScoreCommand(Entry(chart.Id, score: 950000, userId: userId)),
             CancellationToken.None);
 
-        // Single chart → uses SinglesCompetitiveLevel.
         ctx.WeeklyTournies.Verify(w => w.SaveEntry(MixEnum.Phoenix,
             It.Is<WeeklyTournamentEntry>(e => e.UserId == userId && e.Score == (PhoenixScore)950000
                                               && e.CompetitiveLevel == 18.5),
@@ -230,8 +213,8 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Theory]
-    [InlineData(19.2, true)] // floor 19 sits in a S20's [19, 22] band
-    [InlineData(18.5, false)] // floor 18 sits below it — sandbag-tier for this chart
+    [InlineData(19.2, true)]
+    [InlineData(18.5, false)]
     public async Task RegisterWeeklyChartScoreStampsTheBandVerdictOnTheEntry(
         double singlesCompetitive, bool expectedInRange)
     {
@@ -319,7 +302,6 @@ public sealed class WeeklyTournamentSagaTests
     [Trait("Verifies", "WEEKLY-019")]
     public async Task RegisterWeeklyChartScorePublishesEventWhenPlaceChanges()
     {
-        // No existing entry → existingPlace == null → place change → publish.
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var userId = Guid.NewGuid();
         var ctx = new HandlerContext(chart);
@@ -343,7 +325,6 @@ public sealed class WeeklyTournamentSagaTests
     [Trait("Verifies", "WEEKLY-019")]
     public async Task RegisterWeeklyChartScoreDoesNotPublishWhenPlaceUnchanged()
     {
-        // Solo player improving their own (already 1st) score keeps place = 1 → no publish.
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var userId = Guid.NewGuid();
         var ctx = new HandlerContext(chart);
@@ -395,8 +376,6 @@ public sealed class WeeklyTournamentSagaTests
     [Trait("Verifies", "WEEKLY-006")]
     public async Task ScoreImportRegistersEntriesOntoTheImportingMixesBoard()
     {
-        // Parallel boards per mix: a Phoenix 2 import consults the Phoenix 2 board and
-        // writes its entry there — never onto the Phoenix board.
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var ctx = new HandlerContext(chart, MixEnum.Phoenix2);
         ctx.GivenStats(singlesCompetitive: 18.5, doublesCompetitive: 12.0);
@@ -422,9 +401,6 @@ public sealed class WeeklyTournamentSagaTests
     [Fact]
     public async Task PlacementsQueryAnswersOnlyForChartsOnTheBoardWithAnEntry()
     {
-        // The snapshot card's weekly read: the player's current place on whichever of
-        // the batch's charts sit on this week's board — nothing for off-board charts,
-        // nothing when the player has no entry.
         var weeklyChart = new ChartBuilder().WithType(ChartType.Double).WithLevel(21).Build();
         var offBoardChart = Guid.NewGuid();
         var userId = Guid.NewGuid();
@@ -497,8 +473,6 @@ public sealed class WeeklyTournamentSagaTests
             GivenExistingEntries(chartId, Array.Empty<WeeklyTournamentEntry>());
         }
 
-        // Register reads the source-bearing view; the placements query reads the plain one —
-        // stub both so either path sees the same board.
         public void GivenExistingEntries(Guid chartId, IEnumerable<WeeklyTournamentEntry> entries,
             ChallengeEntrySource source = ChallengeEntrySource.Official)
         {
@@ -513,8 +487,6 @@ public sealed class WeeklyTournamentSagaTests
     private static ChartPickerContext ExpiredWeekContext()
     {
         var ctx = new ChartPickerContext();
-        // GetWeeklyCharts is checked twice (early-return guard, then reused). Return
-        // an expired chart so the chart-picker proceeds.
         ctx.WeeklyTournies.Setup(w => w.GetWeeklyCharts(MixEnum.Phoenix, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
             {
@@ -565,9 +537,6 @@ public sealed class WeeklyTournamentSagaTests
     [Trait("Verifies", "WEEKLY-011")]
     public async Task WeeklyBoardShipsBothLaddersSoTheRelevantSwitchRenumbers()
     {
-        // A CL-24 player tops an S20 board (out of the [19, 22] band); two in-band players
-        // trail. The overall ladder ranks all three; the in-range ladder drops the
-        // sandbagger and renumbers, and every row says which world it belongs to.
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var sandbagger = Guid.NewGuid();
         var second = Guid.NewGuid();
@@ -599,9 +568,6 @@ public sealed class WeeklyTournamentSagaTests
         Assert.Equal(1, topSecond.InRangePlace);
 
         Assert.Equal(new[] { second, third }, summary.InRangeTopPlaces.Select(r => r.Entry.UserId).ToArray());
-        // Place stays the OVERALL rank (2, 3) even in the in-range head; the renumbered ladder lives
-        // in InRangePlace (1, 2). The grid merges both heads and orders by Place, so a row carrying
-        // its renumbered place there would interleave the two ladders (goldenmule's 1,2,2,3,3 board).
         Assert.Equal(new[] { 2, 3 }, summary.InRangeTopPlaces.Select(r => r.Place).ToArray());
         Assert.Equal(new int?[] { 1, 2 }, summary.InRangeTopPlaces.Select(r => r.InRangePlace).ToArray());
     }
@@ -610,9 +576,6 @@ public sealed class WeeklyTournamentSagaTests
     [Trait("Verifies", "WEEKLY-004")]
     public async Task WeeklyBoardComesBackInCanonicalOrderNotTheOrderItWasWritten()
     {
-        // The week's rows arrive in whatever order they were drawn. The board reads top-down in
-        // the Phoenix 1 order: hardest first, and within a level SINGLES before doubles; co-ops
-        // last, the 2-player duet last of all.
         var s18 = new ChartBuilder().WithType(ChartType.Single).WithLevel(18).WithSongName("s18").Build();
         var s21 = new ChartBuilder().WithType(ChartType.Single).WithLevel(21).WithSongName("s21").Build();
         var d21 = new ChartBuilder().WithType(ChartType.Double).WithLevel(21).WithSongName("d21").Build();
@@ -627,8 +590,6 @@ public sealed class WeeklyTournamentSagaTests
 
         var view = await saga.Handle(new GetWeeklyBoardQuery(MixEnum.Phoenix), CancellationToken.None);
 
-        // S21 before D21 (singles first within the 21s); then S18; then co-ops with the 5-player
-        // ahead of the 2-player.
         Assert.Equal(new[] { s21.Id, d21.Id, s18.Id, coOp5.Id, coOp2.Id },
             view.Charts.Select(c => c.ChartId).ToArray());
     }
@@ -801,7 +762,6 @@ public sealed class WeeklyTournamentSagaTests
     [Trait("Verifies", "WEEKLY-014")]
     public async Task MonthlyCountsBestFourPerWeekOfTheWindow()
     {
-        // Two finished weeks in the month plus the live board → 3 weeks, best 12 count.
         var now = new DateTimeOffset(2026, 5, 20, 12, 0, 0, TimeSpan.Zero);
         var me = Guid.NewGuid();
         var charts = Enumerable.Range(0, 14)
@@ -812,8 +772,6 @@ public sealed class WeeklyTournamentSagaTests
             new DateTimeOffset(2026, 5, 11, 5, 0, 0, TimeSpan.Zero),
             new DateTimeOffset(2026, 5, 18, 5, 0, 0, TimeSpan.Zero)
         };
-        // Every entry the same grade on same-level charts → equal points each, so the counted
-        // cap is the only thing shaping the total.
         var weeklyTournies = MonthlyRepo(pastDates,
             liveCharts: new[] { new WeeklyTournamentChart(charts[0].Id, now.AddDays(3)) },
             liveEntries: charts.Take(7).Select(c => Entry(c.Id, 995_000, me)).ToArray(),
@@ -834,7 +792,6 @@ public sealed class WeeklyTournamentSagaTests
     [Trait("Verifies", "WEEKLY-014")]
     public async Task MonthlyAttributesWeeksToTheMonthTheirBoardStartedIn()
     {
-        // 2026-05-04's board ran Apr 27 – May 4: it belongs to April and must stay out of May.
         var now = new DateTimeOffset(2026, 5, 20, 12, 0, 0, TimeSpan.Zero);
         var aprilsWeek = new DateTimeOffset(2026, 5, 4, 5, 0, 0, TimeSpan.Zero);
         var maysWeek = new DateTimeOffset(2026, 5, 11, 5, 0, 0, TimeSpan.Zero);
@@ -856,7 +813,6 @@ public sealed class WeeklyTournamentSagaTests
     [Trait("Verifies", "WEEKLY-014")]
     public async Task MonthlyTieBreaksEqualTotalsByRawScoreSum()
     {
-        // Same grade band → identical PUMBILITY points; the higher raw score must rank first.
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var bandFloor = (int)PhoenixLetterGrade.AA.GetMinimumScoreFor(MixEnum.Phoenix);
         var higherRaw = Guid.NewGuid();
@@ -880,7 +836,6 @@ public sealed class WeeklyTournamentSagaTests
     {
         var now = new DateTimeOffset(2026, 5, 20, 12, 0, 0, TimeSpan.Zero);
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
-        // April's board: anchor 2026-04-13 started Apr 6.
         var anchor = new DateTimeOffset(2026, 4, 13, 5, 0, 0, TimeSpan.Zero);
         var aprilDates = new[] { anchor, new DateTimeOffset(2026, 4, 20, 5, 0, 0, TimeSpan.Zero) };
         var weeklyTournies = MonthlyRepo(aprilDates,
@@ -952,7 +907,6 @@ public sealed class WeeklyTournamentSagaTests
     [Trait("Verifies", "WEEKLY-008")]
     public async Task RegisterNeverDemotesAVerifiedScoreOrWipesItsPhoto()
     {
-        // A weaker manual submit with no photo: the verified score keeps its tag AND its proof.
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var userId = Guid.NewGuid();
         var photo = new Uri("https://images.example/proof.png");
@@ -1023,8 +977,6 @@ public sealed class WeeklyTournamentSagaTests
         Assert.All(rows, r => Assert.NotNull(r.Player));
     }
 
-    // Display enrichment defaults to echoing whatever ids the handler asks for, so board tests
-    // never pre-register players.
     private static Mock<IUserReader> UsersEcho(params User[] known)
     {
         var mock = new Mock<IUserReader>();
@@ -1104,8 +1056,6 @@ public sealed class WeeklyTournamentSagaTests
                 .ReturnsAsync(charts);
         }
 
-        // The chart-picker hard-codes lookups for these (level, type) buckets; a mix
-        // missing one simply skips that merge now (per-mix rotation robustness).
         private static IDictionary<string, Chart> BuildRequiredChartFixture() =>
             new Dictionary<string, Chart>
             {
@@ -1131,8 +1081,6 @@ public sealed class WeeklyTournamentSagaTests
     {
         if (charts == null)
         {
-            // The board read fetches the catalog unconditionally now (the in-range ladder);
-            // a bare context answers with an empty catalog, which filters nothing.
             charts = new Mock<IChartRepository>();
             charts.Setup(c => c.GetCharts(It.IsAny<MixEnum>(), It.IsAny<DifficultyLevel?>(),
                     It.IsAny<ChartType?>(), It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))

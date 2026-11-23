@@ -4,8 +4,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ScoreTracker.WeeklyChallenge.Infrastructure.Entities
 {
-    // The one live Daily Step chart per mix (0–1 rows). Cleared and re-drawn each midnight-ET
-    // rotation; ForDate is the day it represents, IsLimbo flips the scoring direction.
     [Index(nameof(MixId))]
     internal sealed class DailyStepChartEntity
     {
