@@ -13,9 +13,12 @@ apply  Adds `[Trait("Verifies", "<ID>")]` to each resolved test, one trait per I
 gaps   Reads every `[Trait("Verifies", "...")]` in the CI suites and every requirement in docs/specs. Writes
        <wd>/untagged.md (the requirements no test names, by spec) and <wd>/tags/held.json (the specs whose every
        requirement is named: the coverage check's starting set). Exit 1 when a trait names no live requirement or
-       a Verifies trait is not written as a plain string literal.
+       a Verifies trait is not written as a plain string literal. Comments are never read.
 """
 import json, os, re, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import comments as _comments  # noqa: E402  (the same lexer comments.py strips with)
 
 SUITES = ("ScoreTracker/ScoreTracker.Tests/", "ScoreTracker/ScoreTracker.Tests.Api/", "ScoreTracker/ScoreTracker.Tests.Components/",
           "ScoreTracker/ScoreTracker.Tests.Integration/", "ScoreTracker/ScoreTracker.Tests.E2E/")
@@ -154,13 +157,23 @@ def suite_files(repo):
     return out
 
 
+def without_comments(rel, text):
+    """The text with its comments blanked, so prose that mentions a trait never counts as one."""
+    chars = list(text)
+    for a, b, _ in _comments.spans_for(rel, text):
+        for k in range(a, b):
+            if chars[k] != "\n":
+                chars[k] = " "
+    return "".join(chars)
+
+
 def gaps(wd):
     g = general(wd)
     repo = g["codebase"]["repo"]
     tagged, bad = {}, []
     for f in suite_files(repo):
-        text = open(f, encoding="utf-8-sig", errors="replace").read()
         rel = os.path.relpath(f, repo).replace("\\", "/")
+        text = without_comments(rel, open(f, encoding="utf-8-sig", errors="replace").read())
         for m in TRAIT_RE.finditer(text):
             tagged.setdefault(m.group(1), set()).add(rel)
         for m in ANY_VERIFIES_RE.finditer(text):

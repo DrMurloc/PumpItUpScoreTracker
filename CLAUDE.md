@@ -52,7 +52,9 @@ These skills are the owner's workflow; an outside contributor's session doesn't 
 | the other codebase's solution file, test projects and test filters | this file's Commands and Test categorization: the five suites CI runs, and the exploration workbench |
 | `[Verifies("<ID>")]` | `[Trait("Verifies", "<ID>")]` ([docs/SPECS.md](docs/SPECS.md#tests-name-what-they-verify)); never add a local `Verifies` attribute |
 | a spec's `paths`, `Implements <ID>` tags, `RulesArePureTests`, `Rules/` folders | not used here; skip the step. A spec's `claims` are optional; when none claims the surface, use the index |
-| `spec-trace.ps1`, the spec ratchets, `RequirementGapInventory.cs` | none yet ([docs/SPECS.md](docs/SPECS.md#what-holds-it)) |
+| the spec ratchets | the classes in `ScoreTracker.Tests/ArchitectureTests/Specs/` ([docs/SPECS.md](docs/SPECS.md#what-holds-it)) |
+| `RequirementGapInventory.cs` | none: the coverage check holds the specs in `RequirementCoverageTests`' held set |
+| `spec-trace.ps1` | none yet |
 | a ticket key, Jira, an MCP tool | none yet — the owner hasn't picked a tracker; ask |
 
 ## Commands
@@ -153,6 +155,10 @@ Adding a package outside its allowed layer is a violation. Adding a project refe
 - New tables get a row in [docs/DATABASE-SCHEMA.md](docs/DATABASE-SCHEMA.md).
 - **Tables are never dropped — they are archived** (owner standard, 2026-07-27). When a feature is deleted, its EF entity and `ToTable` line go, but the rows stay queryable: the scaffolded migration's `DropTable` is hand-replaced with `ALTER SCHEMA archive TRANSFER scores.<Table>`. A revived feature then starts from real data instead of nothing. `archive` is the **only** sanctioned destination — the `back` / `bup` / `books` / `smx` schemas are unrelated legacy artifacts, and the older `*_archived`-suffix-in-`scores` convention is superseded. Archived tables move to the "Archived" section of [docs/DATABASE-SCHEMA.md](docs/DATABASE-SCHEMA.md) rather than being deleted from it.
 - **Never edit an applied migration** (or its `.Designer.cs`). `__EFMigrationsHistory` says it already ran, so an edit changes nothing in production while silently altering every build-from-scratch environment (Testcontainers integration, E2E, fresh dev DBs) that replays the chain. Schema changes are always a **new** migration; hand-editing that new, unapplied migration is normal. `ChartAttemptDbContextModelSnapshot.cs` is the one snapshot that regenerates.
+
+### Comments
+
+- **The code carries no comments** (owner, 2026-11-23; arch-test enforced, `CodeCarriesNoCommentsTests`). What a feature must do is its spec in `docs/specs/`, and the test that proves a rule names it with `[Trait("Verifies", "<ID>")]` ([docs/SPECS.md](docs/SPECS.md)); a comment beside the code is a third copy that nothing checks, and it drifts. Two kinds stay because something reads them: the `///` docs Swagger prints for the public API (Web's `Controllers/`, `Dtos/` and `Swagger/`) and the architecture tests' class docs, which state each ratchet's rule. A rule worth writing down goes in the spec; a hazard worth guarding goes in a test. The spec extraction removes the comments one vertical at a time and the ratchet's scope grows with it, so add none anywhere. EF migrations, generated files and vendored libraries are out of its reach.
 
 ## UI conventions
 

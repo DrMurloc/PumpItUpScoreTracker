@@ -1,0 +1,39 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Xunit;
+
+namespace ScoreTracker.Tests.ArchitectureTests.Specs;
+
+/// <summary>
+///     Every requirement of a held spec is named by a test. docs/SPECS.md: every requirement has a test, and a
+///     test that proves one names it with <c>[Trait("Verifies", "&lt;ID&gt;")]</c>. The specs were extracted from
+///     code that predates them, so many requirements had no naming test on the day they were written;
+///     <see cref="HeldSpecs" /> is the check's scope, the specs whose every requirement a test names. It only
+///     grows: a spec joins in the pull request that names its last requirement, and a new spec joins in the
+///     pull request that adds it. Nothing on it is waiting to be fixed, so it is not a list of offenders.
+/// </summary>
+public sealed class RequirementCoverageTests
+{
+    private static readonly HashSet<string> HeldSpecs = new(StringComparer.Ordinal)
+    {
+    };
+
+    [Fact]
+    public void EveryRequirementOfAHeldSpecIsNamedByATest()
+    {
+        var tree = SpecTree.OnDisk();
+        var onDisk = tree.Specs.Select(s => s.Path).ToHashSet(StringComparer.Ordinal);
+        var missing = HeldSpecs.Where(s => !onDisk.Contains(s)).ToList();
+        Assert.True(missing.Count == 0, "HeldSpecs names a spec that is not on disk: " + string.Join(", ", missing));
+
+        var named = VerifiesTraits.Scan(VerifiesTraits.TestFiles().Select(f => (f, SourceTree.ReadAllText(f))))
+            .Named.Select(n => n.Id).ToHashSet(StringComparer.Ordinal);
+        var unnamed = tree.Specs.Where(s => HeldSpecs.Contains(s.Path))
+            .SelectMany(s => s.Requirements.Where(r => !named.Contains(r.Id)).Select(r => $"{s.Path}: {r.Id} {r.Name}"))
+            .ToList();
+        Assert.True(unnamed.Count == 0,
+            "A held spec's requirement has no test naming it. Add the test that proves it, with [Trait(\"Verifies\", \"<ID>\")]:\n" +
+            string.Join("\n", unnamed));
+    }
+}

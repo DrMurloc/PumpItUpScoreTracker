@@ -117,8 +117,8 @@ A test that proves a requirement names it with xUnit's built-in trait: `[Trait("
   `Tests.Integration` or `Tests.E2E`. An end-to-end journey proves how the parts tie together rather than
   any one rule, so it need not name one. An exploration test never counts: no gate runs it.
 - **Run one requirement's tests** with `dotnet test --filter "Verifies=WEEKLY-001"`.
-- **Code that decides a requirement may cite its ID in a comment,** as code cites a design doc's D-rows
-  today.
+- **The code carries no comments** ([CLAUDE.md](../CLAUDE.md#comments)): a requirement reaches its code through
+  the tests that name it, never through a comment beside the code.
 
 The traits are the map from requirements to their tests; nobody keeps one by hand.
 
@@ -127,6 +127,10 @@ The traits are the map from requirements to their tests; nobody keeps one by han
 Each requirement has at least one test that names it. The pull request that adds or changes a
 requirement brings the test that proves it, and one that removes a requirement drops every `Verifies`
 trait naming it.
+
+The coverage check holds the specs whose every requirement a test names, in `RequirementCoverageTests`' held
+set: a new spec joins it in the pull request that adds it, and an extracted spec joins it in the pull request
+that names its last requirement. The set only grows.
 
 ## Changing, replacing or removing a requirement
 
@@ -152,5 +156,14 @@ rejected. The spec never holds the finding's number.
 
 ## What holds it
 
-**Nothing yet.** No check runs over `docs/specs/` today: the shape above, unique prefixes and IDs, the
-Removed register, and a test for every requirement are held by review until the checks are built.
+The architecture tests in `ScoreTracker.Tests/ArchitectureTests/Specs/`, each explaining its rule in its XML
+doc:
+
+- **`SpecRatchetTests`** - the shape above; nothing a public repo must not carry (real hosts, addresses, keys,
+  Discord ids, pull request numbers); every ID unique and on its spec's prefix; every prefix declared once and
+  never reserved or retired; no removed ID used again; every surface claimed by one spec; every ID a spec
+  mentions live; every `Verifies` trait naming a live requirement; the index listing exactly the specs on disk.
+- **`RequirementCoverageTests`** - every requirement of a held spec has a test that names it.
+- **`SpecLintTests`** - pins the reader on a made-up spec, so the checks cannot go green over nothing.
+
+The spec-extraction skill's `speclint.py` holds the same rules for a run in progress.
