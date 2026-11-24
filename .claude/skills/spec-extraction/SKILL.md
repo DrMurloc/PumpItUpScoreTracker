@@ -124,7 +124,8 @@ ratchet's `SourceTree` walk skips `.claude/`, so nothing in it is committed or s
 | `tags/`, `untagged.md` | the tag plan, the held set, the requirements no test names yet |
 | `tooling/` | copies of this skill's tooling, the baked scripts and their args |
 
-The private findings folder (outside the repo) holds `security-triage.md`, `Security.md` and `Bugs.md`. **Bugs and
+The private findings folder (outside the repo) holds `security-triage.md`, `Security.md`, `Bugs/<folder>.md` (one
+file per spec folder) and `Comment traps/<vertical>.md`. **Bugs and
 security findings never go into a commit, a spec, the pull request or an issue**: the owner decides what becomes
 public and how (SECURITY.md).
 
@@ -144,7 +145,7 @@ its usage when run bare.
 | `gen_index.py` | the spec list in `docs/specs/README.md` |
 | `tags.py` | `plan`, `apply` and `gaps` for the `Verifies` traits |
 | `design_cites.py` | `inventory`, `map`, `merge` and `check` for the design-doc citations |
-| `findings_md.py` | the private `Bugs.md` and `Security.md` |
+| `findings_md.py` | the private `Security.md` and `Bugs/<folder>.md` |
 | `comments.py` | `list`, `strip` and `check` for the code comments in a scope file (stage 5b) |
 | `sum_usage.py` | the cost, from the transcripts |
 | `rules.md` | the numbered rules every writer and reviewer reads |

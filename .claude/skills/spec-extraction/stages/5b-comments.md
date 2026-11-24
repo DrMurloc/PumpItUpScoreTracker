@@ -17,7 +17,7 @@ design docs are retired (most of their citations are comments, and go with them)
 2. **The trap list:** `python -I <wd>/tooling/comments.py list . <scope> <wd>/comments/<vertical>-comments.md`, then
    one agent on `--model sonnet` reads that list, the vertical's specs and its tests, and returns the comments that
    warn of a hazard no test and no requirement guards, each with the guard it suggests. It edits nothing. Save its
-   answer as `<findingsDir>/comment-traps-<vertical>.md`: private, for the owner to turn into tests or rules.
+   answer as `<findingsDir>/Comment traps/<vertical>.md`: private, for the owner to turn into tests or rules.
 3. **Strip:** `python -I <wd>/tooling/comments.py strip . <scope>`; read every "look again" line it prints and the
    diff (`git diff --stat`, then the rewritten lines). Then `comments.py check . <scope>` exits 0.
 4. **The ratchet's scope:** the scope file's entries join `CodeCarriesNoCommentsTests.CommentFree`, in the same
