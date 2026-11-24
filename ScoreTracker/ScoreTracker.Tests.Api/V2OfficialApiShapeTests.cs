@@ -267,6 +267,7 @@ public sealed class V2OfficialApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-003")]
     public async Task MixIsRequiredOnEveryOfficialRead()
     {
         foreach (var result in new[]

@@ -35,6 +35,7 @@ public sealed class CultureControllerTests
     }
 
     [Fact]
+    [Trait("Verifies", "LANG-008")]
     public void SetWritesTheChoiceAndReturnsToThePageItCameFrom()
     {
         var controller = Controller(out var context);
@@ -46,6 +47,7 @@ public sealed class CultureControllerTests
     }
 
     [Fact]
+    [Trait("Verifies", "LANG-008")]
     public void SetIgnoresACultureWeDoNotShip()
     {
         var controller = Controller(out var context);
@@ -57,6 +59,8 @@ public sealed class CultureControllerTests
 
     /// <summary>Expiring the cookie is how the browser is told to decide for itself again.</summary>
     [Fact]
+    [Trait("Verifies", "LANG-005")]
+    [Trait("Verifies", "LANG-008")]
     public void ClearExpiresTheCookieSoTheBrowserDecidesAgain()
     {
         var controller = Controller(out var context);
@@ -76,6 +80,7 @@ public sealed class CultureControllerTests
     [InlineData("")]
     [InlineData("https://example.com/phish")]
     [InlineData("//example.com/phish")]
+    [Trait("Verifies", "LANG-008")]
     public void ARedirectTargetThatIsNotOursLandsHome(string? redirectUrl)
     {
         var controller = Controller(out _);
@@ -86,6 +91,7 @@ public sealed class CultureControllerTests
 
     /// <summary>The sentinel is a picker value, never a culture — Set must not write it.</summary>
     [Fact]
+    [Trait("Verifies", "LANG-008")]
     public void SetRefusesTheAutomaticSentinel()
     {
         var controller = Controller(out var context);

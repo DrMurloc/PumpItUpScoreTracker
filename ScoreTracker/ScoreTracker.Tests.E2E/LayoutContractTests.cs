@@ -51,6 +51,7 @@ public sealed class LayoutContractTests : IAsyncLifetime
     ///     mobile-only via CSS, but present in the DOM at any width.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "NAV-016")]
     public async Task TheRandomizerDockRegistersAndReachesTheShell()
     {
         await _page.GotoAsync("/ChartRandomizer");
@@ -83,6 +84,7 @@ public sealed class LayoutContractTests : IAsyncLifetime
     ///     to be unreachable for the players the feature was built for.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "NAV-004")]
     public async Task ALegacyMixReachesThePageItAskedFor()
     {
         await SetMixCookieAsync("Prime");
@@ -100,6 +102,8 @@ public sealed class LayoutContractTests : IAsyncLifetime
     ///     this renders Phoenix instead.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CURMIX-005")]
+    [Trait("Verifies", "CURMIX-007")]
     public async Task AnAnonymousMixCookieReachesPageContent()
     {
         await _fixture.Seed.SeedXXChartAsync("Love is a Danger Zone", 16, "Single");

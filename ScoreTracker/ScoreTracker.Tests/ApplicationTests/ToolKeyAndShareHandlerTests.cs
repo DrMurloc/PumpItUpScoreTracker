@@ -145,6 +145,7 @@ public sealed class ToolKeyAndShareHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "APIAUTH-003")]
     public async Task AMalformedBearerTokenNeverReachesTheDatabase()
     {
         var resolved = await KeySaga().Handle(new GetToolByApiKeyQuery("not-a-key"), CancellationToken.None);
@@ -287,6 +288,8 @@ public sealed class ToolKeyAndShareHandlerTests
 
     /// <summary>The repository names an expired key so the console can; the caller still gets nothing.</summary>
     [Fact]
+    [Trait("Verifies", "APIAUTH-003")]
+    [Trait("Verifies", "APIAUTH-004")]
     public async Task AnExpiredKeyResolvesToNothing()
     {
         var (key, hash, _) = ApiKeyMint.Mint();

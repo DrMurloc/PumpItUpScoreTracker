@@ -64,6 +64,8 @@ public sealed class CultureResolutionTests : IAsyncLifetime
     ///     this rendered Spanish.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "LANG-002")]
+    [Trait("Verifies", "LANG-004")]
     public async Task ASavedLanguageOutranksTheBrowser()
     {
         var userId = await _fixture.Seed.SeedUserAsync("CultureSaved");
@@ -81,6 +83,7 @@ public sealed class CultureResolutionTests : IAsyncLifetime
     ///     state — only the stored setting differs. Without one, the browser still decides.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "LANG-002")]
     public async Task WithoutASavedLanguageTheBrowserStillDecides()
     {
         var userId = await _fixture.Seed.SeedUserAsync("CultureUnset");
@@ -96,6 +99,8 @@ public sealed class CultureResolutionTests : IAsyncLifetime
     ///     is how a shared "?culture=" link used to change the recipient's language for good.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "LANG-003")]
+    [Trait("Verifies", "LANG-005")]
     public async Task AQueryStringPreviewWinsOnceAndIsNotWrittenDown()
     {
         var userId = await _fixture.Seed.SeedUserAsync("CulturePreview");
@@ -121,6 +126,7 @@ public sealed class CultureResolutionTests : IAsyncLifetime
     ///     language on another device — it must lose to what the account says.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "LANG-002")]
     public async Task ASavedLanguageOutranksACookieLeftBehind()
     {
         var userId = await _fixture.Seed.SeedUserAsync("CultureStaleCookie");
@@ -140,6 +146,7 @@ public sealed class CultureResolutionTests : IAsyncLifetime
     ///     look fixed until the cookie answered in the browser's place.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "LANG-007")]
     public async Task AutomaticHandsTheLanguageBackToTheBrowser()
     {
         var userId = await _fixture.Seed.SeedUserAsync("CultureAutomatic");

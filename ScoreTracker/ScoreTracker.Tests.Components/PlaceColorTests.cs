@@ -19,6 +19,7 @@ public sealed class PlaceColorTests
     [InlineData(99)]
     [InlineData(100)]
     [InlineData(500)]
+    [Trait("Verifies", "THEME-007")]
     public void FirstPlaceIsPrismOnABoardOfAnySize(int fieldSize)
     {
         Assert.Equal(1.0, ThemeScales.PlaceFraction(1, fieldSize));
@@ -26,6 +27,7 @@ public sealed class PlaceColorTests
     }
 
     [Fact]
+    [Trait("Verifies", "THEME-007")]
     public void LastOfAHundredIsCommon()
     {
         Assert.Equal("color:var(--rarity-common);", ThemeScales.PlaceStyle(100, 100));
@@ -35,6 +37,7 @@ public sealed class PlaceColorTests
     [InlineData(2, 4, "color:var(--rarity-gold);")]
     [InlineData(3, 4, "color:var(--rarity-emerald);")]
     [InlineData(4, 4, "color:var(--rarity-silver);")]
+    [Trait("Verifies", "THEME-007")]
     public void PlacesUnderFirstSpreadByTheirShareOfTheField(int place, int fieldSize, string expected)
     {
         Assert.Equal(expected, ThemeScales.PlaceStyle(place, fieldSize));
@@ -45,6 +48,7 @@ public sealed class PlaceColorTests
     [InlineData(40, 8)]
     [InlineData(1, 0)]
     [InlineData(0, 8)]
+    [Trait("Verifies", "THEME-007")]
     public void APlaceOutsideTheFieldOrAnEmptyFieldIsCommon(int place, int fieldSize)
     {
         Assert.Equal(0.0, ThemeScales.PlaceFraction(place, fieldSize));

@@ -23,6 +23,7 @@ public sealed class ShellMoreSheetTests : ComponentTestBase
     [Theory]
     [InlineData(MixEnum.Rise)]
     [InlineData(MixEnum.RiseArcade)]
+    [Trait("Verifies", "NAV-004")]
     public void ARiseMixOffersPumbilityAndTitlesAndNothingElseItCannotAnswerYet(MixEnum mix)
     {
         // Every feature the profile answers false for stays off the sheet (docs/design/rise.md
@@ -90,6 +91,7 @@ public sealed class ShellMoreSheetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "NAV-013")]
     public void GroupsRenderInTheSameOrderAsTheDesktopMenus()
     {
         var sheet = Render(Model());
@@ -152,6 +154,7 @@ public sealed class ShellMoreSheetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "NAV-014")]
     public void TheDrillAffordancesShipInertForNavJsToPromote()
     {
         // Grid viewports never promote them, so they must carry no role or tab stop out of
@@ -179,6 +182,7 @@ public sealed class ShellMoreSheetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "NAV-007")]
     public void RecapRowAppearsOnlyWhenThereIsARecap()
     {
         Assert.DoesNotContain(AllHrefs(Render(Model())), h => h.EndsWith("/PhoenixRecap"));
@@ -193,6 +197,7 @@ public sealed class ShellMoreSheetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "NAV-006")]
     public void HighlightedTournamentsJoinCompete()
     {
         var stamina = new TournamentRecord(Guid.NewGuid(), Name.From("Storm 2026"), 12,
@@ -331,6 +336,7 @@ public sealed class ShellMoreSheetTests : ComponentTestBase
     [InlineData(MixEnum.Phoenix2, "/UploadPhoenixScores")]
     [InlineData(MixEnum.XX, "/UploadXXScores")]
     [InlineData(MixEnum.Prime2, "/UploadXXScores")]
+    [Trait("Verifies", "NAV-005")]
     public void ImportPointsAtTheImporterThatMixUses(MixEnum mix, string expected)
     {
         Assert.Contains(expected, AllHrefs(Render(Model(mix: mix))));

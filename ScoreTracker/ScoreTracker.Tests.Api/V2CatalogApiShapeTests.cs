@@ -52,6 +52,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-006")]
     public async Task MixListCarriesTheScoringModelDiscriminator()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetMixesQuery>(), It.IsAny<CancellationToken>()))
@@ -89,6 +90,8 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-006")]
+    [Trait("Verifies", "APICONV-007")]
     public async Task SongsExposeArtistDurationAndBpm()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetSongsQuery>(), It.IsAny<CancellationToken>()))
@@ -212,6 +215,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-006")]
     public async Task SimilarChartsPublishTheFloorAndTheComparedCountRatherThanFiltering()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetFilteredSimilarChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -360,6 +364,8 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-003")]
+    [Trait("Verifies", "APICONV-004")]
     public async Task MissingMixIsAProblemDocumentListingTheValidValues()
     {
         var result = await WithContext(new ChartsController(_mediator.Object)).Get();
@@ -446,6 +452,8 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-004")]
+    [Trait("Verifies", "APICONV-008")]
     public async Task StaleCursorIsRejectedRatherThanSilentlyRepaged()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -462,6 +470,7 @@ public sealed class V2CatalogApiShapeTests
 
     // The catalog is re-pulled in full by every tool on every run; the ETag is what makes that free.
     [Fact]
+    [Trait("Verifies", "APICONV-011")]
     public async Task RepeatedCatalogReadWithTheSameETagIs304()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -626,6 +635,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-003")]
     public async Task VersionsRequireAMixLikeEveryOtherCatalogRead()
     {
         var result = await WithContext(new VersionsController(_mediator.Object)).Get();
@@ -896,6 +906,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-003")]
     public async Task ChannelsRequireAMixLikeEveryOtherCatalogRead()
     {
         var result = await WithContext(new ChannelsController(_mediator.Object)).Get();
@@ -915,6 +926,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-009")]
     public async Task ChannelFilterKeepsThePickedChannelsAndTakesACommaListOrARepeatedParameter()
     {
         SeedPhoenix2Channels();
@@ -928,6 +940,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-009")]
     public async Task AChannelTheMixDoesNotOfferIsAProblemPointingAtTheChannelsList()
     {
         SeedPhoenix2Channels();
@@ -1044,6 +1057,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-009")]
     public async Task SongTypeFilterKeepsThePickedCutsAndTakesACommaListOrARepeatedParameter()
     {
         SeedOneChartPerCut();
@@ -1058,6 +1072,7 @@ public sealed class V2CatalogApiShapeTests
 
     // MVC binds ?songType= and a bare ?songType as one null element rather than an empty array.
     [Fact]
+    [Trait("Verifies", "APICONV-009")]
     public async Task AnEmptyFilterValueIsNoFilter()
     {
         SeedOneChartPerCut();
@@ -1075,6 +1090,7 @@ public sealed class V2CatalogApiShapeTests
     [InlineData("Short Cut")]
     [InlineData("1")]
     [InlineData("Single")]
+    [Trait("Verifies", "APICONV-009")]
     public async Task AnythingButACutsTokenIsAProblemListingTheCuts(string songType)
     {
         SeedOneChartPerCut();
@@ -1100,6 +1116,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-008")]
     public async Task ACursorMintedForOneCutDoesNotPageAnother()
     {
         SeedOneChartPerCut();
@@ -1168,6 +1185,7 @@ public sealed class V2CatalogApiShapeTests
 
     // Enum.TryParse merges a comma list into one bitwise value: Single | Double is Double.
     [Fact]
+    [Trait("Verifies", "APICONV-009")]
     public async Task TheTypeFilterIsAUnionOfACommaListOrARepeatedParameter()
     {
         SeedOneChartPerType();
@@ -1184,6 +1202,7 @@ public sealed class V2CatalogApiShapeTests
     [Theory]
     [InlineData("1")]
     [InlineData("Single,Singles")]
+    [Trait("Verifies", "APICONV-009")]
     public async Task AChartTypeThatIsNotANameIsAProblem(string type)
     {
         SeedOneChartPerType();
@@ -1196,6 +1215,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-009")]
     public async Task ChartSkillsReadTheTypeFilterAsAUnion()
     {
         SeedOneChartPerType();
@@ -1210,6 +1230,7 @@ public sealed class V2CatalogApiShapeTests
 
     // Single | Double is Double, so the draw filled only the doubles bucket.
     [Fact]
+    [Trait("Verifies", "APICONV-009")]
     public async Task ARandomDrawReadsChartTypesAsAUnion()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetRandomChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -1227,6 +1248,7 @@ public sealed class V2CatalogApiShapeTests
 
     // ShortCut | FullSong is Remix, so the draw came back nothing but remixes.
     [Fact]
+    [Trait("Verifies", "APICONV-009")]
     public async Task ARandomDrawReadsSongTypesAsAUnion()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetRandomChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -1246,6 +1268,7 @@ public sealed class V2CatalogApiShapeTests
     // An unknown chart type is a 400 rather than a name the draw silently drops, and a number is
     // never a song type.
     [Fact]
+    [Trait("Verifies", "APICONV-009")]
     public async Task ARandomDrawRefusesAListValueThatIsNotAName()
     {
         var controller = WithContext(new ChartsController(_mediator.Object));

@@ -223,6 +223,7 @@ public sealed class V2PlaysApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APIAUTH-005")]
     public async Task AToolCredentialCannotRecordPlays()
     {
         var result = await Controller(ToolId).RecordPlays(Request(PerfectPlay(ApiTestData.ChartId1)));
@@ -236,6 +237,7 @@ public sealed class V2PlaysApiShapeTests
     [InlineData("Prime2", "/legacy-mix")]
     [InlineData("Phoenix 2", "/mix-required")]
     [InlineData(null, "/mix-required")]
+    [Trait("Verifies", "APICONV-003")]
     public async Task OnlyAPhoenixScoredMixTakesPlays(string? mix, string problem)
     {
         var result = await Controller().RecordPlays(new RecordPlaysRequestDto(mix, "capture",

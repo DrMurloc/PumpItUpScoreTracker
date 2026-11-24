@@ -23,6 +23,7 @@ public sealed class V2ConventionTests
     [InlineData("  FiestaEx  ", MixEnum.FiestaEx)]
     [InlineData("prime2", MixEnum.Prime2)]
     [InlineData("FirstDanceFloor", MixEnum.FirstDanceFloor)]
+    [Trait("Verifies", "APICONV-003")]
     public void EveryMixIsReachableByEnumName(string raw, MixEnum expected)
     {
         Assert.True(V2MixParser.TryParse(raw, out var mix));
@@ -30,6 +31,7 @@ public sealed class V2ConventionTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-003")]
     public void AllThirtyMixesParse()
     {
         foreach (var mix in Enum.GetValues<MixEnum>())
@@ -43,6 +45,7 @@ public sealed class V2ConventionTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]
+    [Trait("Verifies", "APICONV-003")]
     public void MixIsRequired(string? raw)
     {
         Assert.False(V2MixParser.TryParse(raw, out _));
@@ -55,12 +58,14 @@ public sealed class V2ConventionTests
     [InlineData("0")]
     [InlineData("Phoenix 2")]
     [InlineData("NotAMix")]
+    [Trait("Verifies", "APICONV-003")]
     public void NumericAndDisplayFormsAreRejected(string raw)
     {
         Assert.False(V2MixParser.TryParse(raw, out _));
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-008")]
     public void OffsetCursorRoundTrips()
     {
         var fingerprint = ContinuationToken.FingerprintOf("Phoenix", 20);
@@ -72,6 +77,7 @@ public sealed class V2ConventionTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-008")]
     public void KeysetCursorRoundTripsWithItsTiebreaker()
     {
         var id = Guid.Parse("11111111-1111-1111-1111-111111111111");
@@ -86,6 +92,7 @@ public sealed class V2ConventionTests
     // The whole point of the fingerprint: replaying a cursor against different filters would
     // otherwise return quietly wrong rows.
     [Fact]
+    [Trait("Verifies", "APICONV-008")]
     public void CursorFromDifferentFiltersIsRejected()
     {
         var token = ContinuationToken.FromOffset(200, ContinuationToken.FingerprintOf("Phoenix", 20));
@@ -99,6 +106,7 @@ public sealed class V2ConventionTests
     [InlineData("")]
     [InlineData("not-base64!!")]
     [InlineData("YWJj")]
+    [Trait("Verifies", "APICONV-008")]
     public void MalformedCursorsAreRejectedRatherThanThrowing(string? raw)
     {
         Assert.False(ContinuationToken.TryDecode(raw, 0, out _));
@@ -122,6 +130,7 @@ public sealed class V2ConventionTests
     ///     Additive: a new action fails here until it declares one.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "APICONV-012")]
     public void EveryV2ActionDeclaresItsSuccessShape()
     {
         var offenders = V2Actions()
@@ -162,6 +171,8 @@ public sealed class V2ConventionTests
     ///     the JSON content type on its own 200 declaration instead, which carries no filter.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "APICONV-004")]
+    [Trait("Verifies", "APICONV-012")]
     public void NoV2ControllerCarriesAProducesFilterAndEach200NamesJsonItself()
     {
         var controllers = typeof(ApiV2ControllerBase).Assembly.GetTypes()

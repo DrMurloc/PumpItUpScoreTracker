@@ -14,6 +14,7 @@ public sealed class MixThemesTests
     [Theory]
     [InlineData(MixEnum.Rise, "theme-rise", "#FFC61A")]
     [InlineData(MixEnum.RiseArcade, "theme-rise-arcade", "#5AC5DE")]
+    [Trait("Verifies", "THEME-001")]
     public void TheRiseMixesCarryTheirOwnPalettes(MixEnum mix, string cssClass, string primary)
     {
         Assert.Contains(mix, MixThemes.ThemedMixes);
@@ -25,6 +26,7 @@ public sealed class MixThemesTests
     }
 
     [Fact]
+    [Trait("Verifies", "THEME-003")]
     public void TheAccountOverrideAcceptsARiseMix()
     {
         Assert.Equal(MixEnum.RiseArcade, MixThemes.ResolveThemeMix("RiseArcade", MixEnum.Phoenix));
@@ -32,6 +34,7 @@ public sealed class MixThemesTests
     }
 
     [Fact]
+    [Trait("Verifies", "THEME-001")]
     public void AnUnthemedLegacyMixStillFallsBackToPhoenix()
     {
         Assert.Same(MixThemes.PaletteFor(MixEnum.Phoenix), MixThemes.PaletteFor(MixEnum.Prime2));

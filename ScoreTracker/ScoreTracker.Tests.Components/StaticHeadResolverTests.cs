@@ -53,6 +53,8 @@ public sealed class StaticHeadResolverTests
     [InlineData("/PumbilityCalculator", MixEnum.Phoenix2, "Phoenix 2", "phoenix-2")]
     [InlineData("/PumbilityCalculator", MixEnum.Phoenix, "Phoenix", "phoenix")]
     [InlineData("/PumbilityCalculator", MixEnum.XX, "Phoenix 2", "phoenix-2")]
+    [Trait("Verifies", "SEO-003")]
+    [Trait("Verifies", "SEO-008")]
     public async Task ThePumbilityCalculatorHeadIsOnePerMixAndSelfCanonical(string path, MixEnum viewerMix,
         string mixName, string canonicalSlug)
     {
@@ -78,6 +80,7 @@ public sealed class StaticHeadResolverTests
     [InlineData("/PhoenixCalculator", MixEnum.Phoenix2, "Phoenix 2", "phoenix-2")]
     [InlineData("/PhoenixCalculator", MixEnum.Phoenix, "Phoenix", "phoenix")]
     [InlineData("/PhoenixCalculator", MixEnum.XX, "Phoenix 2", "phoenix-2")]
+    [Trait("Verifies", "SEO-008")]
     public async Task ThePhoenixCalculatorHeadIsOnePerMixAndSelfCanonical(string path, MixEnum viewerMix,
         string mixName, string canonicalSlug)
     {
@@ -99,6 +102,7 @@ public sealed class StaticHeadResolverTests
     [InlineData("/PhoenixCalculator/xx")]
     [InlineData("/PhoenixCalculator/nonsense")]
     [InlineData("/PhoenixCalculator/phoenix-2/extra")]
+    [Trait("Verifies", "SEO-004")]
     public async Task AMixWithoutPhoenixScoringOrAnUnknownSlugHasNoScoreCalculatorHead(string path)
     {
         Assert.Null(await Build().Resolve(path, MixEnum.Phoenix2, CancellationToken.None));
@@ -108,6 +112,7 @@ public sealed class StaticHeadResolverTests
     [InlineData("/PumbilityCalculator/xx")]
     [InlineData("/PumbilityCalculator/nonsense")]
     [InlineData("/PumbilityCalculator/phoenix-2/doubles")]
+    [Trait("Verifies", "SEO-004")]
     public async Task AMixWithoutAFormulaOrAnUnknownSlugHasNoCalculatorHead(string path)
     {
         Assert.Null(await Build().Resolve(path, MixEnum.Phoenix2, CancellationToken.None));
@@ -142,6 +147,7 @@ public sealed class StaticHeadResolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEO-006")]
     public async Task ARerateIsNamedInTheDescriptionWithTheMixItMovedFrom()
     {
         EmptyCatalogs();
@@ -160,6 +166,7 @@ public sealed class StaticHeadResolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEO-006")]
     public async Task TheRerateComparesAgainstThePreviousMixNotTheDebut()
     {
         // A chart that moved twice must not report its debut level — the page is answering
@@ -180,6 +187,7 @@ public sealed class StaticHeadResolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEO-006")]
     public async Task AChartThatHeldItsLevelSaysNothingAboutRerates()
     {
         EmptyCatalogs();
@@ -197,6 +205,7 @@ public sealed class StaticHeadResolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEO-006")]
     public async Task ADebutingChartHasNoPreviousMixToCompareAgainst()
     {
         EmptyCatalogs();
@@ -212,6 +221,7 @@ public sealed class StaticHeadResolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEO-006")]
     public async Task AChartWithNoHistoryFacetStillGetsItsOrdinaryDescription()
     {
         EmptyCatalogs();
@@ -226,6 +236,7 @@ public sealed class StaticHeadResolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEO-006")]
     public async Task TheRerateClauseSitsBeforeThePopulationStatsSoASnippetKeepsIt()
     {
         EmptyCatalogs();

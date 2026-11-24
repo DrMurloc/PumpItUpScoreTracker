@@ -80,6 +80,7 @@ public sealed class FrontDoorDispatcherTests : IAsyncLifetime
     ///     crawler they are one page — and that "/Welcome" is the URL that owns the result.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SEO-011")]
     public async Task BothFrontDoorRoutesCanonicalizeToWelcome()
     {
         foreach (var route in new[] { "/Welcome", "/Login" })

@@ -44,6 +44,7 @@ public sealed class DiagnosticExposureTests
     }
 
     [Fact]
+    [Trait("Verifies", "PAGE-014")]
     public void UiCodeNeverRendersAStackTrace()
     {
         var violations = UiFiles()

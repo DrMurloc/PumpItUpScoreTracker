@@ -31,6 +31,7 @@ public sealed class ShellMixMenuTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CURMIX-002")]
     public void ThePrimaryRowsRunPhoenix2RiseRiseArcadePhoenixXx()
     {
         var cut = RenderComponent<ShellMixMenu>(p => p.Add(c => c.Model, Model()));
@@ -43,6 +44,7 @@ public sealed class ShellMixMenuTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CURMIX-002")]
     public void EveryPrimaryRowLeadsWithItsWordmarkAndTheArcadeStationWearsRises()
     {
         var cut = RenderComponent<ShellMixMenu>(p => p.Add(c => c.Model, Model()));
@@ -57,6 +59,7 @@ public sealed class ShellMixMenuTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CURMIX-002")]
     public void LegacyRowsStayText()
     {
         var cut = RenderComponent<ShellMixMenu>(p => p.Add(c => c.Model, Model()));

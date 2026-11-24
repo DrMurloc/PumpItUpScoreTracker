@@ -97,6 +97,7 @@ public sealed class V2PlayerApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-006")]
     public async Task LegacyMixReportsTheLegacyScoringModel()
     {
         SetupScores();
@@ -183,6 +184,7 @@ public sealed class V2PlayerApiShapeTests
 
     // Enum.TryParse merges a comma list into one bitwise value: Single | Double is Double.
     [Fact]
+    [Trait("Verifies", "APICONV-009")]
     public async Task TheChartTypeFilterIsAUnion()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -202,6 +204,7 @@ public sealed class V2PlayerApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-009")]
     public async Task AChartTypeThatIsNotANameIs400()
     {
         var result = await _controller.GetScores("me", "Phoenix", chartTypeValues: new[] { "1" });
@@ -211,6 +214,7 @@ public sealed class V2PlayerApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APIAUTH-006")]
     public async Task AnotherPlayersIdIs404NotForbidden()
     {
         var result = await _controller.GetScores(ApiTestData.PrivateUserId.ToString(), "Phoenix");

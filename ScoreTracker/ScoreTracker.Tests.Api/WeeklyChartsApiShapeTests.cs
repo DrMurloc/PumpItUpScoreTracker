@@ -153,6 +153,7 @@ public sealed class WeeklyChartsApiShapeTests
 
     [Fact]
     [Trait("Verifies", "WEEKLY-021")]
+    [Trait("Verifies", "APICONV-001")]
     public async Task GetWeeklyChartsOmittingMixReadsPhoenixBoard()
     {
         SetupBoard();
@@ -203,6 +204,7 @@ public sealed class WeeklyChartsApiShapeTests
     [InlineData("XX")]
     [InlineData("banana")]
     [Trait("Verifies", "WEEKLY-021")]
+    [Trait("Verifies", "APICONV-001")]
     public async Task GetWeeklyChartsRejectsUnsupportedMixWithOptionsMessage(string mix)
     {
         var result = await _controller.GetWeeklyCharts(mixString: mix);
@@ -215,6 +217,7 @@ public sealed class WeeklyChartsApiShapeTests
 
     [Fact]
     [Trait("Verifies", "WEEKLY-021")]
+    [Trait("Verifies", "APICONV-001")]
     public async Task GetWeeklyChartScoresOmittingMixReadsPhoenixEntries()
     {
         SetupEntries();
@@ -268,6 +271,7 @@ public sealed class WeeklyChartsApiShapeTests
     [InlineData("XX")]
     [InlineData("banana")]
     [Trait("Verifies", "WEEKLY-021")]
+    [Trait("Verifies", "APICONV-001")]
     public async Task GetWeeklyChartScoresRejectsUnsupportedMixWithOptionsMessage(string mix)
     {
         var result = await _controller.GetWeeklyChartScores(null, mix);

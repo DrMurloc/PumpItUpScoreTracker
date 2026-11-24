@@ -30,6 +30,9 @@ public sealed class UiSettingCacheEvictionTests
     }
 
     [Fact]
+    [Trait("Verifies", "CURMIX-006")]
+    [Trait("Verifies", "LANG-004")]
+    [Trait("Verifies", "NAV-009")]
     public async Task Saving_a_setting_through_the_mediator_evicts_the_shell_settings_cache()
     {
         var currentUser = new Mock<ICurrentUserAccessor>();
@@ -71,6 +74,7 @@ public sealed class UiSettingCacheEvictionTests
     ///     of the TTL, which reads exactly like the bug the language work set out to fix.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "LANG-004")]
     public async Task Clearing_a_setting_through_the_mediator_evicts_the_shell_settings_cache()
     {
         var currentUser = new Mock<ICurrentUserAccessor>();

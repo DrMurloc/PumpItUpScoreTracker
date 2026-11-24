@@ -95,6 +95,7 @@ public sealed class ProfilePanelTests : ComponentTestBase
     ///     written and the account keeps following whatever browser it is opened in.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "LANG-007")]
     public void ShowsAutomaticWhenNoLanguageHasEverBeenChosen()
     {
         var panel = RenderWithStoredLanguage(null);
@@ -103,6 +104,7 @@ public sealed class ProfilePanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "LANG-007")]
     public void ShowsTheSavedLanguage()
     {
         var panel = RenderWithStoredLanguage("ja-JP");
@@ -115,6 +117,7 @@ public sealed class ProfilePanelTests : ComponentTestBase
     ///     the field would render blank and the player would think nothing was set.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "LANG-007")]
     public void ResolvesALegacyStoredCodeToTheEntryThatRepresentsIt()
     {
         var panel = RenderWithStoredLanguage("es");
@@ -123,6 +126,7 @@ public sealed class ProfilePanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "LANG-007")]
     public async Task ChoosingALanguageSavesItAndReloadsThroughTheCultureEndpoint()
     {
         var panel = RenderWithStoredLanguage(null);
@@ -138,6 +142,7 @@ public sealed class ProfilePanelTests : ComponentTestBase
     ///     the cookie too, or the cached choice answers in place of the browser.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "LANG-007")]
     public async Task ChoosingAutomaticClearsTheSettingAndTheCookie()
     {
         var panel = RenderWithStoredLanguage("ja-JP");
@@ -152,6 +157,7 @@ public sealed class ProfilePanelTests : ComponentTestBase
 
     /// <summary>The sentinel is a picker value — it must never reach the culture endpoint as one.</summary>
     [Fact]
+    [Trait("Verifies", "LANG-007")]
     public async Task NeverSendsTheSentinelToTheCultureEndpoint()
     {
         var panel = RenderWithStoredLanguage("ja-JP");

@@ -35,6 +35,7 @@ public sealed class SearchPlayersHandlerTests
     private SearchPlayersHandler Handler() => new(_users.Object, _visibility.Object, _currentUser.Object);
 
     [Fact]
+    [Trait("Verifies", "SEARCH-003")]
     public async Task ABlankTermAsksNothingOfTheDatabase()
     {
         var hits = await Handler().Handle(new SearchPlayersQuery("   "), CancellationToken.None);
@@ -45,6 +46,7 @@ public sealed class SearchPlayersHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEARCH-007")]
     public async Task TheAudienceIsTheRepositorysPrivateAllowance()
     {
         var mate = Guid.NewGuid();
@@ -63,6 +65,7 @@ public sealed class SearchPlayersHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEARCH-008")]
     public async Task EachHitCarriesTheBasisItWasSeenOn()
     {
         var mate = Guid.NewGuid();
@@ -87,6 +90,7 @@ public sealed class SearchPlayersHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEARCH-007")]
     public async Task AnonymousSearchesWithNoAllowance()
     {
         _currentUser.Setup(c => c.IsLoggedIn).Returns(false);

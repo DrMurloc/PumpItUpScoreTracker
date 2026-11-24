@@ -30,6 +30,7 @@ public sealed class StaticAssetVersioningTests
     private static readonly string[] FrameworkOwned = { "_framework/blazor.web.js" };
 
     [Fact]
+    [Trait("Verifies", "PAGE-015")]
     public void ShippedStylesheetsAndScriptsAreContentHashed()
     {
         var web = WebProjectRoot();
@@ -66,6 +67,7 @@ public sealed class StaticAssetVersioningTests
     ///     with nothing to notice it. This is that notice.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PAGE-015")]
     public void StaticAssetsAreServedFromTheBuildManifest()
     {
         var program = File.ReadAllText(Path.Combine(WebProjectRoot(), "Program.cs"));
@@ -83,6 +85,7 @@ public sealed class StaticAssetVersioningTests
     ///     the browser; without it those three quietly become the only stale-able assets left.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PAGE-015")]
     public void ModuleImportsResolveThroughAnImportMap()
     {
         var app = File.ReadAllText(Path.Combine(WebProjectRoot(), "App.razor"));

@@ -98,6 +98,7 @@ public sealed class V2ChartScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-006")]
     public async Task RowIsThePlayerScoreRowWithIdentityInFront()
     {
         SetupPool(ApiTestData.PublicUserId);
@@ -173,6 +174,7 @@ public sealed class V2ChartScoresApiShapeTests
     ///     Nobody outside it is ever asked for, so nobody outside it can be on the page.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "APIAUTH-007")]
     public async Task AToolAsksForItsPoolAndAPersonalTokenForItselfAlone()
     {
         SetupPool(ApiTestData.PrivateUserId, ThirdUserId);
@@ -205,6 +207,7 @@ public sealed class V2ChartScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-006")]
     public async Task LegacyMixRowsCarryTheLegacyModelAndNoPumbility()
     {
         SetupPool(ApiTestData.PublicUserId);
@@ -218,6 +221,8 @@ public sealed class V2ChartScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-003")]
+    [Trait("Verifies", "APICONV-004")]
     public async Task AChartNotInTheMixIs404AndMixIsRequired()
     {
         SetupPool(ApiTestData.PublicUserId);
@@ -232,6 +237,7 @@ public sealed class V2ChartScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-008")]
     public async Task PagesWalkTheWholeListAndACursorFromAnotherChartIsRejected()
     {
         SetupPool(ApiTestData.PublicUserId, ApiTestData.PrivateUserId, ThirdUserId);

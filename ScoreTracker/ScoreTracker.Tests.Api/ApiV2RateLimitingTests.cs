@@ -29,6 +29,7 @@ public sealed class ApiV2RateLimitingTests
     ///     one credential. The raw header gave them three buckets of 600 a minute each.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "APIAUTH-008")]
     public void OneKeyIsOneBucketHoweverItIsPresented()
     {
         var bearer = Partition($"Bearer {Key}");
@@ -48,6 +49,7 @@ public sealed class ApiV2RateLimitingTests
     }
 
     [Fact]
+    [Trait("Verifies", "APIAUTH-008")]
     public void APersonalTokenIsItsOwnBucket()
     {
         var token = Guid.NewGuid().ToString();

@@ -16,6 +16,7 @@ namespace ScoreTracker.Tests.Components;
 public sealed class CultureResolutionTests
 {
     [Fact]
+    [Trait("Verifies", "LANG-002")]
     public void RanksTheSavedSettingAboveTheCookieAndBelowAnExplicitQueryString()
     {
         var providers = CultureResolution.BuildOptions().RequestCultureProviders;
@@ -29,6 +30,7 @@ public sealed class CultureResolutionTests
     }
 
     [Fact]
+    [Trait("Verifies", "LANG-001")]
     public void OffersEveryShippedCatalogueAndFallsBackToEnglish()
     {
         var options = CultureResolution.BuildOptions();
@@ -43,6 +45,7 @@ public sealed class CultureResolutionTests
     ///     catalogue for — Chile, Peru and Argentina could never match before it existed.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "LANG-006")]
     public async Task PlacesABrowserRegionWeShipNoCatalogueFor()
     {
         var fallback = CultureResolution.BuildOptions().RequestCultureProviders.Last();
@@ -55,6 +58,7 @@ public sealed class CultureResolutionTests
     }
 
     [Fact]
+    [Trait("Verifies", "LANG-006")]
     public async Task DeclinesWhenTheBrowserAsksForNothingWeCanPlace()
     {
         var fallback = CultureResolution.BuildOptions().RequestCultureProviders.Last();

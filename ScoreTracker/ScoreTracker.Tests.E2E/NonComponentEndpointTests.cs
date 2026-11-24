@@ -47,6 +47,7 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
     ///     it would break while every suite stayed green.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "APIAUTH-003")]
     public async Task TheChartsApiIsStillTheApiAndNotTheApp()
     {
         var response = await _client.GetAsync("/api/charts?mix=Phoenix");
@@ -59,6 +60,7 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
 
     /// <summary>Swagger is how integrators discover that contract.</summary>
     [Fact]
+    [Trait("Verifies", "APICONV-012")]
     public async Task SwaggerStillServes()
     {
         var response = await _client.GetAsync("/swagger/index.html");
@@ -72,6 +74,9 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
     ///     invalid — this parses the document and holds each element to the namespace.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SEO-013")]
+    [Trait("Verifies", "SEO-014")]
+    [Trait("Verifies", "SEO-015")]
     public async Task TheSitemapIsNamespaceValidXml()
     {
         var response = await _client.GetAsync("/sitemap.xml");
@@ -99,6 +104,7 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
     ///     inside the shell for a human.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PAGE-009")]
     public async Task UnknownRoutesAnswer404WithTheMissPage()
     {
         var response = await _client.GetAsync("/this-route-does-not-exist");
@@ -111,6 +117,7 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
 
     /// <summary>Crawlers discover the sitemap through robots.txt, not Search Console alone.</summary>
     [Fact]
+    [Trait("Verifies", "SEO-016")]
     public async Task RobotsTxtPointsCrawlersAtTheSitemap()
     {
         var response = await _client.GetAsync("/robots.txt");
@@ -128,6 +135,7 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
     ///     case-sensitively.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SEO-016")]
     public async Task RobotsTxtKeepsCrawlersOffTheMixSwitchEndpoint()
     {
         var response = await _client.GetAsync("/robots.txt");
@@ -143,6 +151,12 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
     ///     document exactly as a crawler does, no browser.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PAGE-002")]
+    [Trait("Verifies", "SEO-001")]
+    [Trait("Verifies", "SEO-003")]
+    [Trait("Verifies", "SEO-005")]
+    [Trait("Verifies", "SEO-006")]
+    [Trait("Verifies", "SEO-010")]
     public async Task TheChartPageServesItsHeadWithoutACircuit()
     {
         // One clean score makes the description verdict-flavored — the population stats
@@ -176,6 +190,10 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
     ///     element silently, and a browser would never show that regression. Read as a crawler reads.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PAGE-002")]
+    [Trait("Verifies", "SEO-003")]
+    [Trait("Verifies", "SEO-008")]
+    [Trait("Verifies", "SEO-010")]
     public async Task ThePumbilityCalculatorServesItsFormulaTablesAndHeadWithoutACircuit()
     {
         var response = await _client.GetAsync("/PumbilityCalculator/phoenix-2");
@@ -205,6 +223,10 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
     [Theory]
     [InlineData("/PhoenixCalculator/phoenix-2", "Phoenix 2", "920,000")]
     [InlineData("/PhoenixCalculator/phoenix", "Phoenix", "900,000")]
+    [Trait("Verifies", "PAGE-002")]
+    [Trait("Verifies", "SEO-003")]
+    [Trait("Verifies", "SEO-008")]
+    [Trait("Verifies", "SEO-010")]
     public async Task ThePhoenixScorePageServesItsFormulaLadderAndHeadWithoutACircuit(string path,
         string mixName, string aaFloor)
     {
@@ -253,6 +275,9 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
     ///     the sign-in buttons and mocked-up card numbers out of search snippets.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SEO-010")]
+    [Trait("Verifies", "SEO-011")]
+    [Trait("Verifies", "SEO-012")]
     public async Task TheFrontDoorNamesTheSiteForSearchEngines()
     {
         var response = await _client.GetAsync("/Welcome");
@@ -279,6 +304,7 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
     [InlineData("es-CL")]
     [InlineData("es-PE,es;q=0.9,en;q=0.8")]
     [InlineData("es")]
+    [Trait("Verifies", "LANG-006")]
     public async Task TheFrontDoorSpeaksSpanishToSpanishBrowsersWeHaveNoCatalogueFor(string acceptLanguage)
     {
         var body = await GetFrontDoorWithLanguage(acceptLanguage);
@@ -301,6 +327,8 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
     [InlineData("---")]
     [InlineData("!!!;q=notanumber")]
     [InlineData("en-US;q=0.9,,,;;;")]
+    [Trait("Verifies", "LANG-001")]
+    [Trait("Verifies", "LANG-006")]
     public async Task AnUnplaceableAcceptLanguageStillRendersTheFrontDoor(string acceptLanguage)
     {
         var body = await GetFrontDoorWithLanguage(acceptLanguage);
@@ -349,6 +377,8 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
     ///     a shared description on every URL would read as sitewide duplicate content.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SEO-001")]
+    [Trait("Verifies", "SEO-002")]
     public async Task UnmatchedRoutesFallBackToTheSiteTitle()
     {
         var response = await _client.GetAsync("/TierLists");
@@ -364,6 +394,7 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
     ///     app, which is what a shadowed route would do.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "JOBS-006")]
     public async Task TheHangfireDashboardDoesNotServeTheAppToAnonymous()
     {
         var response = await _client.GetAsync("/hangfire");

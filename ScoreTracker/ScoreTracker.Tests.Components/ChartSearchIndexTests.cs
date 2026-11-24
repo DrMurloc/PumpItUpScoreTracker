@@ -23,6 +23,7 @@ public sealed class ChartSearchIndexTests
         ChartSearchIndex.Build(new[] { RockD22, GargoyleFullD22, GargoyleD22, GargoyleS19 });
 
     [Fact]
+    [Trait("Verifies", "SEARCH-004")]
     public void ADisplayNameIsSongThenDifficulty()
     {
         Assert.Equal("Gargoyle D22", ChartSearchIndex.NameOf(GargoyleD22));
@@ -31,12 +32,14 @@ public sealed class ChartSearchIndexTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEARCH-005")]
     public void AnExactSongNameLeadsThenTypeThenLevel()
     {
         Assert.Equal(new[] { GargoyleS19, GargoyleD22, GargoyleFullD22 }, Index.Search("gargoyle"));
     }
 
     [Fact]
+    [Trait("Verifies", "SEARCH-004")]
     public void ATrailingShorthandNarrowsToThatDifficulty()
     {
         // Still a contains-match on the name inside the folder; the exact song name leads.
@@ -45,12 +48,14 @@ public sealed class ChartSearchIndexTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEARCH-004")]
     public void AShorthandAloneListsTheFolder()
     {
         Assert.Equal(new[] { GargoyleD22, GargoyleFullD22, RockD22 }, Index.Search(" d22"));
     }
 
     [Fact]
+    [Trait("Verifies", "SEARCH-005")]
     public void AnEmptyTermIsTheCatalogAlphabetical()
     {
         Assert.Equal(new[] { GargoyleS19, GargoyleD22, GargoyleFullD22, RockD22 }, Index.Search(""));
@@ -58,6 +63,7 @@ public sealed class ChartSearchIndexTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEARCH-004")]
     public void NothingMatchingIsEmptyNotAThrow()
     {
         Assert.Empty(Index.Search("zzz"));

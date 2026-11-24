@@ -69,6 +69,7 @@ public sealed class V2ShareGatingTests
     }
 
     [Fact]
+    [Trait("Verifies", "APIAUTH-006")]
     public async Task AToolReachesAPlayerThatSharedWithIt()
     {
         SetupShare(true, ApiTestData.PublicUserId);
@@ -82,6 +83,7 @@ public sealed class V2ShareGatingTests
     // 404, not 403. A 403 confirms the account exists, which turns the endpoint into an
     // enumeration oracle for anyone holding any key.
     [Fact]
+    [Trait("Verifies", "APIAUTH-006")]
     public async Task APlayerThatDidNotShareIsNotFoundRatherThanForbidden()
     {
         SetupShare(false);
@@ -94,6 +96,7 @@ public sealed class V2ShareGatingTests
     }
 
     [Fact]
+    [Trait("Verifies", "APIAUTH-006")]
     public async Task TheShareGateGuardsScoresAndJournalToNotJustTheProfile()
     {
         SetupShare(false);
@@ -114,6 +117,7 @@ public sealed class V2ShareGatingTests
     // A tool is not a player, so "me" has no referent — better to say so than to resolve it to
     // something surprising.
     [Fact]
+    [Trait("Verifies", "APIAUTH-005")]
     public async Task AToolCannotAddressItselfAsMe()
     {
         SetupShare(true, ApiTestData.PublicUserId);
@@ -125,6 +129,7 @@ public sealed class V2ShareGatingTests
     }
 
     [Fact]
+    [Trait("Verifies", "APIAUTH-006")]
     public async Task APersonalTokenStillReachesOnlyItself()
     {
         var controller = Controller(null);
@@ -139,6 +144,7 @@ public sealed class V2ShareGatingTests
 
     // Without this a tool has no way to learn who consented.
     [Fact]
+    [Trait("Verifies", "APIAUTH-007")]
     public async Task ToolListsExactlyThePlayersThatSharedWithIt()
     {
         SetupShare(true, ApiTestData.PublicUserId);
@@ -150,6 +156,7 @@ public sealed class V2ShareGatingTests
     }
 
     [Fact]
+    [Trait("Verifies", "APIAUTH-007")]
     public async Task APersonalTokenListsOnlyItself()
     {
         var result = await Controller(null).GetPlayers();

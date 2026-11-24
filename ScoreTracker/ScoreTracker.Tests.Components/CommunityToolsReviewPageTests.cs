@@ -84,6 +84,7 @@ public sealed class CommunityToolsReviewPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "NAV-017")]
     public void ANonAdminSeesNothingAndTheQueueIsNeverQueried()
     {
         GivenAdmin(false);

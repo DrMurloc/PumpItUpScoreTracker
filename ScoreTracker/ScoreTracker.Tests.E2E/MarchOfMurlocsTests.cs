@@ -55,6 +55,7 @@ public sealed class MarchOfMurlocsTests : IAsyncLifetime
     ///     before any JS — what a crawler and a link unfurler receive. The old routes land here too.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SEO-009")]
     public async Task TheSeasonAndItsBoardAreInTheHtmlBeforeAnyCircuitAndTheOldRoutesRedirectHere()
     {
         var response = await _page.APIRequest.GetAsync($"{_fixture.BaseUrl}/MarchOfMurlocs");
@@ -90,6 +91,8 @@ public sealed class MarchOfMurlocsTests : IAsyncLifetime
     ///     and the season page's two rules links land there (D42).
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SEO-009")]
+    [Trait("Verifies", "SEO-014")]
     public async Task TheRulesPageIsHtmlBeforeAnyCircuitAndTheSeasonLinksToIt()
     {
         var rules = await _page.APIRequest.GetAsync($"{_fixture.BaseUrl}/MarchOfMurlocs/Rules");

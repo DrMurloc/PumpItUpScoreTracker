@@ -48,6 +48,7 @@ public sealed class RenderModeDeclarationTests
     };
 
     [Fact]
+    [Trait("Verifies", "PAGE-002")]
     public void EveryRoutablePageDeclaresItsRenderMode()
     {
         var pagesRoot = Path.Combine(FindSolutionRoot(), "ScoreTracker", "Pages");

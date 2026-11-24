@@ -86,6 +86,7 @@ public sealed class V2AuthenticationTests
     }
 
     [Fact]
+    [Trait("Verifies", "APIAUTH-001")]
     public async Task ABearerToolKeyResolvesToTheTool()
     {
         var result = await Authenticate($"Bearer {ToolKey}");
@@ -102,6 +103,7 @@ public sealed class V2AuthenticationTests
     ///     and rejecting it taught them only that the key was broken.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "APIAUTH-002")]
     public async Task AToolKeyInTheBasicPasswordPositionAlsoResolvesToTheTool()
     {
         var result = await Authenticate(Basic("anything", ToolKey));
@@ -124,6 +126,7 @@ public sealed class V2AuthenticationTests
     }
 
     [Fact]
+    [Trait("Verifies", "APIAUTH-001")]
     public async Task APersonalTokenResolvesToItsUserAndNeverToATool()
     {
         var result = await Authenticate(Basic("anything", APersonalToken.ToString()));
@@ -136,6 +139,7 @@ public sealed class V2AuthenticationTests
 
     /// <summary>The mark is a token's, never a tool's — the trace keys its tiers on it.</summary>
     [Fact]
+    [Trait("Verifies", "APIAUTH-001")]
     public async Task AToolNeverCarriesThePersonalTokenMark()
     {
         var result = await Authenticate($"Bearer {ToolKey}");
@@ -148,12 +152,16 @@ public sealed class V2AuthenticationTests
     [InlineData("")]
     [InlineData("Bearer not-a-key")]
     [InlineData("Digest whatever")]
+    [Trait("Verifies", "APIAUTH-002")]
+    [Trait("Verifies", "APIAUTH-003")]
     public async Task NothingElseAuthenticates(string? header)
     {
         Assert.False((await Authenticate(header)).Succeeded);
     }
 
     [Fact]
+    [Trait("Verifies", "APIAUTH-002")]
+    [Trait("Verifies", "APIAUTH-003")]
     public async Task AnUnknownPasswordIsRejectedRatherThanTreatedAsEither()
     {
         Assert.False((await Authenticate(Basic("user", "hunter2"))).Succeeded);

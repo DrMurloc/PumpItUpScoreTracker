@@ -19,6 +19,7 @@ public sealed class ApiCredentialTests
     }
 
     [Fact]
+    [Trait("Verifies", "APIAUTH-002")]
     public void ABearerHeaderYieldsItsTokenTrimmed()
     {
         var credential = ApiCredential.Parse("Bearer   piu_scores_live_abc  ");
@@ -29,6 +30,7 @@ public sealed class ApiCredentialTests
     }
 
     [Fact]
+    [Trait("Verifies", "APIAUTH-002")]
     public void ABasicHeaderYieldsThePasswordAndIgnoresTheUsername()
     {
         var credential = ApiCredential.Parse(Basic("anything", "hunter2"));
@@ -53,6 +55,7 @@ public sealed class ApiCredentialTests
     [InlineData("   ")]
     [InlineData("Digest whatever")]
     [InlineData("Basic not-base64!")]
+    [Trait("Verifies", "APIAUTH-002")]
     public void AnythingElseFailsWithAReason(string? header)
     {
         var credential = ApiCredential.Parse(header);
@@ -63,6 +66,7 @@ public sealed class ApiCredentialTests
 
     /// <summary>Two colons is not a username and a password; neither is none.</summary>
     [Fact]
+    [Trait("Verifies", "APIAUTH-002")]
     public void BasicCredentialsMustSplitIntoExactlyTwo()
     {
         Assert.NotNull(ApiCredential.Parse(Basic("a:b", "c")).Failure);

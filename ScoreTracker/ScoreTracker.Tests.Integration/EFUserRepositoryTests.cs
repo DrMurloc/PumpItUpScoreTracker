@@ -115,6 +115,7 @@ public sealed class EFUserRepositoryTests : IAsyncLifetime
     ///     player called "D" reachable from a single "d".
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SEARCH-007")]
     public async Task SearchVisibleUsersRanksExactThenPrefixThenContains()
     {
         await Player("Andy");
@@ -129,6 +130,7 @@ public sealed class EFUserRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SEARCH-007")]
     public async Task SearchVisibleUsersMatchesTheGameTagToo()
     {
         await Player("Zed", gameTag: "ROXY#3");
@@ -140,6 +142,7 @@ public sealed class EFUserRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SEARCH-007")]
     public async Task SearchVisibleUsersFindsAPlayerNamedWithASingleSymbolOrEmoji()
     {
         await Player("!");
@@ -154,6 +157,7 @@ public sealed class EFUserRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SEARCH-007")]
     public async Task SearchVisibleUsersHidesAPrivatePlayerUnlessTheyAreInTheAllowance()
     {
         var hidden = await Player("Private Pete", isPublic: false);

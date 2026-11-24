@@ -43,6 +43,8 @@ public sealed class TitlesPageMixTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CURMIX-008")]
+    [Trait("Verifies", "CURMIX-009")]
     public void APrePrime2MixSaysTitlesNeverExistedThere()
     {
         var cut = RenderAt(MixEnum.Prex3);
@@ -56,6 +58,8 @@ public sealed class TitlesPageMixTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CURMIX-008")]
+    [Trait("Verifies", "CURMIX-009")]
     public void Prime2SaysTheLadderIsNotBuiltYet()
     {
         var cut = RenderAt(MixEnum.Prime2);

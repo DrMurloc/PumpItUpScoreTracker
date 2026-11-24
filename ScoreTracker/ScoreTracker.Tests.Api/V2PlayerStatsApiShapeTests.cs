@@ -152,6 +152,7 @@ public sealed class V2PlayerStatsApiShapeTests
     ///     that the account exists, let alone its number.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "APIAUTH-006")]
     public async Task AnUnsharedPlayerIs404AndTheirStatsAreNeverRead()
     {
         SetupStats(Stats(ThirdUserId, 19000));
@@ -180,6 +181,7 @@ public sealed class V2PlayerStatsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APIAUTH-007")]
     public async Task TheBulkAppliesTheCommunityFilterBeforeItReadsAnyStats()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetCommunityMembersForViewerQuery>(), It.IsAny<CancellationToken>()))
@@ -201,6 +203,7 @@ public sealed class V2PlayerStatsApiShapeTests
     ///     the page boundary. The cursor is bound to the filters it was issued under.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "APICONV-008")]
     public async Task TheBulkPagesByKeysetAndACursorFromAnotherCommunityIsRejected()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetCommunityMembersForViewerQuery>(), It.IsAny<CancellationToken>()))

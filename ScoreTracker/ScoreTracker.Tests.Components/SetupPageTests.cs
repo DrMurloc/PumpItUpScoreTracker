@@ -468,6 +468,7 @@ public sealed class SetupPageTests : ComponentTestBase
 
     /// <summary>A language change reloads the page; the way back keeps the address or Continue forgets it.</summary>
     [Fact]
+    [Trait("Verifies", "LANG-007")]
     public async Task ChangingLanguageKeepsTheReturnAddress()
     {
         var page = RenderReturningTo("/CommunityTools", from: "Google");
@@ -482,6 +483,7 @@ public sealed class SetupPageTests : ComponentTestBase
     ///     provider carries through, or the username chip would vanish on the way back (D8).
     /// </summary>
     [Fact]
+    [Trait("Verifies", "LANG-007")]
     public async Task ChangingLanguageNavigatesThroughCultureSetAndComesBackToSetup()
     {
         var page = RenderArrivingFrom("Google");
@@ -499,6 +501,7 @@ public sealed class SetupPageTests : ComponentTestBase
     ///     whichever browser they happened to sign up on onto the account for good.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "LANG-007")]
     public void StartsOnAutomaticBecauseANewAccountHasChosenNothing()
     {
         var page = Render();
@@ -511,6 +514,7 @@ public sealed class SetupPageTests : ComponentTestBase
     ///     cookie too, or a choice made a moment ago answers in the browser's place.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "LANG-007")]
     public async Task ChoosingAutomaticClearsTheSettingAndTheCookie()
     {
         _uiSettings.Setup(u => u.GetSetting("Culture", It.IsAny<CancellationToken>(), null))
@@ -528,6 +532,7 @@ public sealed class SetupPageTests : ComponentTestBase
 
     /// <summary>An unsupported culture is not persisted and does not navigate.</summary>
     [Fact]
+    [Trait("Verifies", "LANG-007")]
     public async Task IgnoresAnUnsupportedLanguage()
     {
         var page = Render();

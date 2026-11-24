@@ -117,6 +117,7 @@ public sealed class EFToolKeyRepositoryTests : IAsyncLifetime
     ///     stored hash covers the whole string, so both shapes have to reach the database.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "APIAUTH-004")]
     public async Task AKeyOnEitherPrefixResolvesToItsTool()
     {
         var minted = ApiKeyMint.Mint();
@@ -142,6 +143,7 @@ public sealed class EFToolKeyRepositoryTests : IAsyncLifetime
     ///     never existed.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "APIAUTH-004")]
     public async Task ALiveKeyIsNamedAndStampedAndARevokedOneIsNothing()
     {
         var live = ApiKeyMint.Mint();
@@ -164,6 +166,7 @@ public sealed class EFToolKeyRepositoryTests : IAsyncLifetime
 
     /// <summary>Named so the console can say which key bounced, but never stamped: it carried nothing.</summary>
     [Fact]
+    [Trait("Verifies", "APIAUTH-004")]
     public async Task AnExpiredKeyIsNamedButNotStamped()
     {
         var minted = ApiKeyMint.Mint();

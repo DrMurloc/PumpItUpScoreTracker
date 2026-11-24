@@ -40,12 +40,14 @@ public sealed class ResxLocalizedTextAccessorTests
     [Theory]
     [InlineData(null)]
     [InlineData("xx-YY")]
+    [Trait("Verifies", "LANG-011")]
     public void UnknownOrMissingCultureFallsBackToEnglish(string? culture)
     {
         Assert.Equal("Weekly Charts", Accessor().Get(culture, "Weekly Charts"));
     }
 
     [Fact]
+    [Trait("Verifies", "LANG-011")]
     public void MissingKeyFallsBackToTheKeyItself()
     {
         Assert.Equal("Not A Real Key 123", Accessor().Get("ko-KR", "Not A Real Key 123"));
@@ -73,6 +75,7 @@ public sealed class ResxLocalizedTextAccessorTests
     }
 
     [Fact]
+    [Trait("Verifies", "LANG-001")]
     public void EveryCatalogueHasASupportedCulturesEntryAndViceVersa()
     {
         // The canonical list drives the request-localization setup, the picker, and the

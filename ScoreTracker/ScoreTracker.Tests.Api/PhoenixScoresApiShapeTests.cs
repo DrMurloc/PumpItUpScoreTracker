@@ -240,6 +240,7 @@ public sealed class PhoenixScoresApiShapeTests
     [InlineData("ChartType", "Quad")]
     [InlineData("MinLetterGrade", "Z")]
     [InlineData("MinPlate", "Wooden Game")]
+    [Trait("Verifies", "APICONV-002")]
     public async Task GetRejectsInvalidParametersWithBadRequest(string parameter, string value)
     {
         var controller = BuildController(ScoredS20);
@@ -262,6 +263,7 @@ public sealed class PhoenixScoresApiShapeTests
     // --- untouched golden tests above pin that); these pin the threading and the option gate.
 
     [Fact]
+    [Trait("Verifies", "APICONV-001")]
     public async Task GetOmittingMixRequestsPhoenixRecordsAndCharts()
     {
         var (controller, mediator) = BuildVerifiableController(ScoredS20);
@@ -330,6 +332,7 @@ public sealed class PhoenixScoresApiShapeTests
     [InlineData("phoenix", MixEnum.Phoenix)]
     [InlineData("phoenix2", MixEnum.Phoenix2)]
     [InlineData("PHOENIX2", MixEnum.Phoenix2)]
+    [Trait("Verifies", "APICONV-001")]
     public async Task GetParsesMixCaseInsensitively(string raw, MixEnum expected)
     {
         var (controller, mediator) = BuildVerifiableController(ScoredS20);
@@ -347,6 +350,7 @@ public sealed class PhoenixScoresApiShapeTests
     [InlineData("Phoenix 2")]
     [InlineData("banana")]
     [InlineData("1")]
+    [Trait("Verifies", "APICONV-001")]
     public async Task GetRejectsUnsupportedMixWithOptionsMessage(string mix)
     {
         var (controller, mediator) = BuildVerifiableController(ScoredS20);
@@ -374,6 +378,7 @@ public sealed class PhoenixScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-001")]
     public async Task RecordScoreOmittingMixLooksUpChartAndRecordsAgainstPhoenix()
     {
         var (controller, mediator) = BuildVerifiableController();
@@ -416,6 +421,7 @@ public sealed class PhoenixScoresApiShapeTests
     [Theory]
     [InlineData("XX")]
     [InlineData("banana")]
+    [Trait("Verifies", "APICONV-001")]
     public async Task RecordScoreRejectsUnsupportedMixWithOptionsMessage(string mix)
     {
         var (controller, mediator) = BuildVerifiableController();

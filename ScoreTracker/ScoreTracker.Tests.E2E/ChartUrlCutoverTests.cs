@@ -45,6 +45,7 @@ public sealed class ChartUrlCutoverTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "PAGE-002")]
     public async Task TheCanonicalVanityUrlServesRealHtmlPreCircuit()
     {
         var response = await _client.GetAsync(Canonical);
@@ -116,6 +117,7 @@ public sealed class ChartUrlCutoverTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CURMIX-003")]
     public async Task SwitchingMixOnANonAsciiTitleReturnsToTheEscapedPath()
     {
         // The mix switcher sends you back through /Mix/Set's LocalRedirect, so the shell has to hand it
@@ -133,6 +135,7 @@ public sealed class ChartUrlCutoverTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "PAGE-012")]
     public async Task AnUnknownChartTripleAnswers404()
     {
         var response = await _client.GetAsync("/Charts/phoenix/no-such-song/s20");

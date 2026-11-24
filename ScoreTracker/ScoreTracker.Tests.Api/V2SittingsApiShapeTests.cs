@@ -77,6 +77,7 @@ public sealed class V2SittingsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APIAUTH-005")]
     public async Task AToolCredentialCannotCloseSittings()
     {
         var result = await Controller(ToolId).CloseSittings(new CloseSittingsRequestDto("Rise"));
@@ -103,6 +104,7 @@ public sealed class V2SittingsApiShapeTests
     [InlineData("7", "/mix-required")]
     [InlineData("XX", "/legacy-mix")]
     [InlineData("Prime2", "/legacy-mix")]
+    [Trait("Verifies", "APICONV-003")]
     public async Task OnlyAPhoenixScoredMixHasSittingsToClose(string? mix, string problem)
     {
         var result = await Controller().CloseSittings(new CloseSittingsRequestDto(mix));

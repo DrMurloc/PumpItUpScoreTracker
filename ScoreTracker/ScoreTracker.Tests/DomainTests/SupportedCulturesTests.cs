@@ -26,6 +26,7 @@ public sealed class SupportedCulturesTests
     [InlineData("fr-FR")]
     [InlineData("it-IT")]
     [InlineData("en-ZW")]
+    [Trait("Verifies", "LANG-006")]
     public void ExactlySupportedTagsResolveToThemselves(string tag)
     {
         Assert.Equal(tag, SupportedCultures.ResolveClosest(tag));
@@ -35,6 +36,7 @@ public sealed class SupportedCulturesTests
     [InlineData("EN-us", "en-US")]
     [InlineData("ko-kr", "ko-KR")]
     [InlineData("  ja-JP  ", "ja-JP")]
+    [Trait("Verifies", "LANG-006")]
     public void MatchingIgnoresCasingAndSurroundingWhitespace(string tag, string expected)
     {
         Assert.Equal(expected, SupportedCultures.ResolveClosest(tag));
@@ -49,6 +51,7 @@ public sealed class SupportedCulturesTests
     [InlineData("ja", "ja-JP")]
     [InlineData("fr", "fr-FR")]
     [InlineData("it", "it-IT")]
+    [Trait("Verifies", "LANG-006")]
     public void BareLanguageSubtagsResolveToTheirCatalogue(string tag, string expected)
     {
         Assert.Equal(expected, SupportedCultures.ResolveClosest(tag));
@@ -69,6 +72,7 @@ public sealed class SupportedCulturesTests
     [InlineData("en-GB", "en-US")]
     [InlineData("en-AU", "en-US")]
     [InlineData("ja-Latn-JP", "ja-JP")]
+    [Trait("Verifies", "LANG-006")]
     public void UnlistedRegionsResolveToTheirLanguagesCatalogue(string tag, string expected)
     {
         Assert.Equal(expected, SupportedCultures.ResolveClosest(tag));
@@ -92,6 +96,7 @@ public sealed class SupportedCulturesTests
     [InlineData("!!!")]
     [InlineData("1234")]
     [InlineData("a-very-long-nonsense-tag-that-is-not-a-language")]
+    [Trait("Verifies", "LANG-006")]
     public void UnplaceableTagsResolveToNullWithoutThrowing(string? tag)
     {
         Assert.Null(SupportedCultures.ResolveClosest(tag));
@@ -107,6 +112,7 @@ public sealed class SupportedCulturesTests
     [InlineData("en-GB")]
     [InlineData("en-AU")]
     [InlineData("zw")]
+    [Trait("Verifies", "LANG-006")]
     public void MurlocIsNeverAFallback(string tag)
     {
         Assert.NotEqual("en-ZW", SupportedCultures.ResolveClosest(tag));

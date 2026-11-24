@@ -47,6 +47,7 @@ public sealed class UserSettingRequestCultureProviderTests
     }
 
     [Fact]
+    [Trait("Verifies", "LANG-004")]
     public async Task AnswersWithTheLanguageTheAccountSaved()
     {
         var context = Context(SignedIn(Guid.NewGuid()),
@@ -62,6 +63,7 @@ public sealed class UserSettingRequestCultureProviderTests
     ///     a Spanish browser and a missing cookie no longer get a vote.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "LANG-004")]
     public async Task OutranksTheBrowserForASignedInPlayer()
     {
         var context = Context(SignedIn(Guid.NewGuid()),
@@ -74,6 +76,7 @@ public sealed class UserSettingRequestCultureProviderTests
     }
 
     [Fact]
+    [Trait("Verifies", "LANG-004")]
     public async Task DeclinesForAnAnonymousVisitor()
     {
         var context = Context(null, new Dictionary<string, string> { ["Culture"] = "en-US" });
@@ -84,6 +87,7 @@ public sealed class UserSettingRequestCultureProviderTests
     }
 
     [Fact]
+    [Trait("Verifies", "LANG-004")]
     public async Task DeclinesWhenThePlayerHasNeverChosenALanguage()
     {
         var context = Context(SignedIn(Guid.NewGuid()),
@@ -94,6 +98,7 @@ public sealed class UserSettingRequestCultureProviderTests
 
     /// <summary>A retired or mistyped code is not a language — decline rather than force English.</summary>
     [Fact]
+    [Trait("Verifies", "LANG-004")]
     public async Task DeclinesOnAnUnsupportedStoredCode()
     {
         var context = Context(SignedIn(Guid.NewGuid()),
@@ -103,6 +108,7 @@ public sealed class UserSettingRequestCultureProviderTests
     }
 
     [Fact]
+    [Trait("Verifies", "LANG-004")]
     public async Task NormalizesStoredCasingToTheCanonicalCode()
     {
         var context = Context(SignedIn(Guid.NewGuid()),
@@ -122,6 +128,7 @@ public sealed class UserSettingRequestCultureProviderTests
     [InlineData("es", "es-ES")]
     [InlineData(" es-ES ", "es-ES")]
     [InlineData("pt-PT", "pt-BR")]
+    [Trait("Verifies", "LANG-004")]
     public async Task PlacesALegacyOrUnlistedStoredCode(string stored, string expected)
     {
         var context = Context(SignedIn(Guid.NewGuid()),
@@ -155,6 +162,7 @@ public sealed class UserSettingRequestCultureProviderTests
     ///     browser answer instead.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "LANG-004")]
     public async Task DeclinesRatherThanThrowingWhenTheSettingsCannotBeRead()
     {
         var context = Context(SignedIn(Guid.NewGuid()));

@@ -90,6 +90,7 @@ public sealed class TierListsApiShapeTests
     [InlineData("passcount", "Pass Count")]
     [InlineData("popularity", "Popularity")]
     [InlineData("scores", "Scores")]
+    [Trait("Verifies", "APICONV-001")]
     public async Task TierListEndpointsOmittingMixRequestPhoenix(string endpoint, string tierListName)
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -185,6 +186,7 @@ public sealed class TierListsApiShapeTests
     [Theory]
     [InlineData("XX")]
     [InlineData("banana")]
+    [Trait("Verifies", "APICONV-001")]
     public async Task TierListEndpointsRejectUnsupportedMixWithOptionsMessage(string mix)
     {
         foreach (var endpoint in new[] { "officialscores", "passcount", "popularity", "scores" })
