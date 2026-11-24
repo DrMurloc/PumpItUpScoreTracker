@@ -1,0 +1,339 @@
+---
+prefix: SEO
+claims:
+  api: [GET sitemap.xml]
+---
+# SEO - the head every page serves, the sitemap and robots.txt
+
+## Purpose
+
+Search engines, link previews (a link pasted into Discord, for one) and other readers that run no scripts see only
+what a page's first response carries. This spec says what that head holds on every page - its title, description,
+preview tags, canonical address and structured data - which text is kept out of search snippets, which pages
+`sitemap.xml` lists, and what `robots.txt` asks crawlers to leave alone. The examples below write the site's public
+address as `https://example.com`. What a page shows its reader is in that page's own spec; what search engines and
+preview services do with the head is theirs and is not described here.
+
+## Requirements
+
+### Requirement: SEO-001 Every page's first response carries a head
+Every page the app shell serves MUST carry a head in its first response. A route of SEO-004 MUST carry the tags
+below; any other route, and a route of SEO-004 in one of its fallback cases, MUST carry only the title "PIU Scores",
+written in the page's language (see LANG-002), with no description and no preview tags. Every language MUST share
+each page's one address: no head names another address for the page in another language. When what a head of its
+own is built from cannot be read, the page MUST fail as PAGE-013 describes rather than fall back to the bare title.
+
+| Tag | Value |
+|---|---|
+| document title | the route's title followed by " \| PIU Scores", the suffix the same in every language |
+| `description` | the route's description |
+| `og:site_name` | PIU Scores, in every language |
+| `og:title` | the route's title, without the suffix |
+| `og:description` | the route's description |
+| `og:type` | website |
+
+#### Scenario: a chart page
+- **GIVEN** Conflict S20 is in Phoenix's catalog and a crawler's mix in view is Phoenix
+- **WHEN** the crawler requests the chart's page
+- **THEN** the document title is "Conflict S20 | PIU Scores"
+- **AND** `og:title` is "Conflict S20" and `og:site_name` is "PIU Scores"
+
+#### Scenario: a page with no head of its own
+- **GIVEN** a crawler's request is answered in English
+- **WHEN** the crawler requests `/Charts`
+- **THEN** the document title is "PIU Scores"
+- **AND** the response carries no description and no preview tags
+
+### Requirement: SEO-002 What a page sets once its live connection is up stays out of the first response
+A title, description or preview tag a page sets for itself once its live connection is up MUST NOT be part of its
+first response, so a reader that runs no scripts MUST see only the head of SEO-001.
+
+#### Scenario: the tier list's own title
+- **GIVEN** `/TierLists` sets its own title, "PIU Tier List", and a description once its live connection is up
+- **AND** a crawler's request is answered in English
+- **WHEN** the crawler requests `/TierLists`
+- **THEN** the document title is "PIU Scores"
+- **AND** neither the page's own title nor its description is in the response
+
+### Requirement: SEO-003 A head of its own names its canonical address, and its preview image where it has one
+Every head of its own MUST carry its canonical address (see SEO-004) as both `<link rel="canonical">` and `og:url`, a
+full address on the site's public address whatever address the request came in on. Where SEO-004 gives a route a
+preview image, the head MUST carry the image's own address as `og:image`, with `og:image:alt` "{name} jacket art" -
+the song's name on a chart page, the route's title otherwise, " jacket art" the same in every language - and
+`twitter:card` `summary_large_image`; a head without a preview image MUST carry none of those three tags.
+
+#### Scenario: a chart's jacket
+- **GIVEN** the chart page of Conflict S20
+- **WHEN** a crawler requests it
+- **THEN** `og:image` is the song's jacket and `og:image:alt` is "Conflict jacket art"
+- **AND** `twitter:card` is `summary_large_image`
+
+#### Scenario: a calculator has no preview image
+- **GIVEN** the PUMBILITY Calculator's Phoenix 2 page
+- **WHEN** a crawler requests `/PumbilityCalculator/phoenix-2`
+- **THEN** its canonical address and `og:url` are `https://example.com/PumbilityCalculator/phoenix-2`
+- **AND** it carries no `og:image`, `og:image:alt` or `twitter:card`
+
+### Requirement: SEO-004 The routes that carry a head of their own
+The routes in the first table MUST carry a head of their own, chosen from the address's path alone, in any letter
+case - a query string never changes it - with the title, preview image and canonical address the table gives, the
+canonical address written as the table gives it whatever the letter case or query string of the request. Each route
+MUST fall back to the bare head of SEO-001 in the cases of the second table.
+
+| Route | Title and description | Preview image | Canonical address |
+|---|---|---|---|
+| `/Charts/{mix}/{song}/{difficulty}` | SEO-005, SEO-006 | the song's jacket | the chart's canonical address |
+| `/MixChanges`, `/MixChanges/{from}/{to}` | SEO-007 | none | `/MixChanges/{from}/{to}` |
+| `/PumbilityCalculator`, `/PumbilityCalculator/{mix}` | SEO-008 | none | `/PumbilityCalculator/{mix}` |
+| `/PhoenixCalculator`, `/PhoenixCalculator/{mix}` | SEO-008 | none | `/PhoenixCalculator/{mix}` |
+| `/MarchOfMurlocs`, `/MarchOfMurlocs/{season id}` | SEO-009 | none | SEO-009 |
+| `/MarchOfMurlocs/Rules` | SEO-009 | none | `/MarchOfMurlocs/Rules` |
+| `/WeeklyCharts` | see WEEKLY-020 | see DAILY-015 | `/WeeklyCharts` |
+
+| Route | Falls back to the bare head when |
+|---|---|
+| a chart page | the path has other than three segments after `/Charts`, or the three name no chart on the mix they name |
+| Mix Changes | the path has one segment, or more than two, after `/MixChanges`; a slug names no mix; or both slugs name the same mix |
+| either calculator | the path has more than one segment after the calculator's route, or the slug names no mix the calculator serves |
+| a March of Murlocs season | what follows `/MarchOfMurlocs/` is not an id, or is an id no season has; or there is no season for the bare route to show |
+| `/WeeklyCharts`, `/MarchOfMurlocs`, `/MarchOfMurlocs/Rules` | the path ends in a slash |
+
+#### Scenario: a calculator for a mix without a formula
+- **GIVEN** XX has no PUMBILITY formula
+- **WHEN** a crawler requests `/PumbilityCalculator/xx`
+- **THEN** the response carries the bare title and no description
+
+#### Scenario: an address in another letter case, with a query
+- **GIVEN** the PUMBILITY Calculator's Phoenix 2 page
+- **WHEN** a crawler requests `/pumbilitycalculator/PHOENIX-2?ref=forum`
+- **THEN** the canonical address is `https://example.com/PumbilityCalculator/phoenix-2`
+
+### Requirement: SEO-005 A chart page's head names the chart on the mix in view
+A chart page's head MUST name the chart by its song's name and its difficulty in shorthand, the type's letters then
+the level ("Iolite Sky D21", "Conflict S20"), read from the chart's copy on the visitor's mix in view (see CURMIX-005)
+when that mix carries it, and otherwise from the newest mix on the timeline that carries it. Its preview image MUST
+be the song's jacket, and its canonical address MUST be the chart's canonical address whichever copy the head was
+read from.
+
+#### Scenario: a rerated chart seen from Phoenix 2
+- **GIVEN** Iolite Sky's double is D20 on Phoenix and D21 on Phoenix 2, and a visitor's mix in view is Phoenix 2
+- **WHEN** that visitor's request for the chart's page is answered
+- **THEN** the head's title is "Iolite Sky D21"
+- **AND** its canonical address is the one a Phoenix visitor is given
+
+#### Scenario: a mix in view that does not carry the chart
+- **GIVEN** a chart is carried only by Phoenix, at D20, and Phoenix 2, at D21
+- **AND** a visitor's mix in view is XX
+- **WHEN** that visitor's request for the chart's page is answered
+- **THEN** the head names the chart at D21, read from Phoenix 2
+
+### Requirement: SEO-006 A chart page's description carries the chart's numbers
+A chart page's description MUST be the parts below, in this order, written in English in every language, for the
+mix the head was read from (see SEO-005): its count grouped in thousands the way the page's language writes numbers
+(see LANG-010), its pass rate a whole percent with a half rounding to the even percent, and its rerate read against
+the chart's level on the mix just before that one on the timeline, among the mixes that carry the chart - Rise
+Arcade and Rise sit between Phoenix and Phoenix 2 on that timeline.
+
+| Part | Text | When |
+|---|---|---|
+| 1 | "Statistics and leaderboards for {song} {difficulty} by {artist}." | always, {difficulty} as SEO-005 writes it |
+| 2 | " Rerated from {type}{level} in {mix}." - the chart's type letters, its level on that earlier mix, and that mix | the chart's level differs from its level on the mix just before |
+| 3 | " {n} scores tracked, {p}% pass rate.", "score" when {n} is 1 | the chart has at least one tracked score on the mix |
+| 4 | " Difficulty verdict, skill breakdown, and the full leaderboard on PIU Scores." | always |
+
+#### Scenario: a chart that moved twice
+- **GIVEN** a chart is D19 on XX, D21 on Phoenix and D22 on Phoenix 2, no other mix carries it, and on Phoenix 2 it has 1,204 tracked scores and a 71% pass rate
+- **AND** a visitor's mix in view is Phoenix 2 and their page is in English
+- **WHEN** that visitor's request for the chart's page is answered
+- **THEN** the description carries " Rerated from D21 in Phoenix." and not D19
+- **AND** " 1,204 scores tracked, 71% pass rate." follows that clause
+
+#### Scenario: a chart Rise Arcade carries at Phoenix 2's level
+- **GIVEN** a chart is D20 on Phoenix and D21 on both Rise Arcade and Phoenix 2, and Rise does not carry it
+- **AND** a visitor's mix in view is Phoenix 2
+- **WHEN** that visitor's request for the chart's page is answered
+- **THEN** the description names no rerate
+
+#### Scenario: a chart nobody has scored
+- **GIVEN** a chart that has held its level on every mix and has no tracked scores
+- **WHEN** a crawler requests its page
+- **THEN** the description is the opening sentence followed straight by the closing one
+
+### Requirement: SEO-007 Mix Changes carries its pair's counts
+A Mix Changes head MUST be for the pair the path names, and on the bare `/MixChanges` for the visitor's mix in view
+against the mix before it on the timeline - the oldest mix against the one after it. Its title MUST be "Mix Changes:
+{from} to {to}", its canonical address `/MixChanges/{from}/{to}` in the two mixes' lowercase slugs (`phoenix-2`), and
+its description the sentence the table gives, either one followed by " {r} charts were re-stepped." whenever any
+chart was re-stepped, all in the page's language.
+
+| The pair | Description |
+|---|---|
+| no chart was rerated, and no song and no chart arrived or left | "No chart levels, songs or charts changed between {from} and {to} in Pump It Up." |
+| anything else | "{to} changed {n} chart levels from {from} — {h} harder, {e} easier — added {a} songs and removed {d}.", where {a} and {d} count whole songs only, never a chart that came or went while its song stayed |
+
+#### Scenario: the bare route on Phoenix 2
+- **GIVEN** a visitor's mix in view is Phoenix 2 and their page is in English
+- **AND** Rise is the mix before Phoenix 2 on the timeline
+- **WHEN** that visitor's request for `/MixChanges` is answered
+- **THEN** the title is "Mix Changes: Rise to Phoenix 2"
+- **AND** the canonical address is `https://example.com/MixChanges/rise/phoenix-2`
+
+### Requirement: SEO-008 Each calculator has one head per mix
+The PUMBILITY Calculator and the Phoenix Score Calculator MUST each carry one head per mix they serve, Phoenix 2 and
+Phoenix, titled "PUMBILITY Calculator — {mix}" and "Phoenix Score Calculator — {mix}" and described as the table
+says, in the page's language, with that mix's page `/PumbilityCalculator/{mix}` or `/PhoenixCalculator/{mix}` as the
+canonical address. The bare route MUST carry the head of the visitor's mix in view when it is one of the two, and
+Phoenix 2's otherwise.
+
+| Page | Mix | Description |
+|---|---|---|
+| PUMBILITY Calculator | Phoenix 2 | "The Pump It Up Phoenix 2 PUMBILITY formula: Base(level) × (grade + plate), Base = 130 + 5 × level, singles priced one level up. Every grade multiplier and plate bonus, what any level and grade is worth, and how much scoring buys against passing." |
+| PUMBILITY Calculator | Phoenix | "The Pump It Up Phoenix PUMBILITY formula: Base(level) × grade, Base = 100 + 5 × (level − 10) × (level − 9), plates ×1.0. Every grade multiplier, what any level and grade was worth, and how much scoring bought against passing." |
+| Phoenix Score Calculator | Phoenix 2 | "The Pump It Up Phoenix 2 score formula and letter grades: judgement-weighted accuracy out of 1,000,000, floors A 800k · A+ 900k · AA 920k · AA+ 940k, what each judgement costs, and what real scores look like at every level." |
+| Phoenix Score Calculator | Phoenix | "The Pump It Up Phoenix score formula and letter grades: judgement-weighted accuracy out of 1,000,000, floors A 750k · A+ 825k · AA 900k · AA+ 925k, what each judgement costs, and what real scores look like at every level." |
+
+#### Scenario: an XX visitor on the bare route
+- **GIVEN** a visitor's mix in view is XX and their page is in English
+- **WHEN** that visitor's request for `/PhoenixCalculator` is answered
+- **THEN** the title is "Phoenix Score Calculator — Phoenix 2"
+- **AND** the canonical address is `https://example.com/PhoenixCalculator/phoenix-2`
+
+### Requirement: SEO-009 March of Murlocs names its season
+A March of Murlocs season head MUST be titled "March of Murlocs · {season}", its "March of Murlocs · " the same in
+every language, for the season the bare `/MarchOfMurlocs` shows and for the season the id names otherwise, and
+described "The quarterly Pump It Up stamina ladder: 1 hour 45 minutes to bank as many points as you can. {n} sessions
+on the {season} boards." in the page's language, {n} counting the season's published sessions on the mix in view's
+boards, on Phoenix's when the mix in view runs no March of Murlocs. Its canonical address MUST be `/MarchOfMurlocs`
+while the season is live, even when the id names it, and `/MarchOfMurlocs/{season id}` otherwise. `/MarchOfMurlocs/Rules`
+MUST be titled "March of Murlocs · How March of Murlocs works" and described "One session of 1 hour 45 minutes. Play
+as many charts as you can and bank points for how hard each one is and how well you played it. The board ranks
+sessions, so every attempt is its own shot.", its "How March of Murlocs works" and its description in the page's
+language. Which season is live, and which season the bare route shows, are March of Murlocs' own rules.
+
+#### Scenario: the live season by its id
+- **GIVEN** the live season is Winter 2099, with 12 published sessions on its Phoenix boards
+- **AND** a visitor's mix in view is Phoenix and their page is in English
+- **WHEN** that visitor requests `/MarchOfMurlocs/{Winter 2099's id}`
+- **THEN** the title is "March of Murlocs · Winter 2099"
+- **AND** the description ends "12 sessions on the Winter 2099 boards."
+- **AND** the canonical address is `https://example.com/MarchOfMurlocs`
+
+### Requirement: SEO-010 Structured data describes what each page is
+The head MUST carry structured data for search engines on the routes below, each as one graph in the standard
+structured-data vocabulary whose text values are escaped so that no song name can end it early, and MUST carry none
+in the head of any other route; `/WeeklyCharts` carries its own in the page itself (see WEEKLY-020). Each trail MUST
+be two steps: the first as the table gives it, the same in every language, and the second the page's title at its
+canonical address.
+
+| Route | Describes it as | First step of its trail |
+|---|---|---|
+| a chart page | a music recording: the song's name, the description, the canonical address, the jacket, and the artist as a music group | "Charts", `/Charts` |
+| Mix Changes | a dataset by PIU Scores: the title, the description, the canonical address, and the counts named "Charts re-rated", "Songs added" and "Songs removed", with "Charts re-stepped" only when the pair records note counts, about the two mixes as the video games "Pump It Up {mix}" | "Charts", `/Charts` |
+| PUMBILITY Calculator | a technical article by PIU Scores: the title, the description, the canonical address and the page's two-letter language code, about the mix as the video game "Pump It Up {mix}" | "Tools", `/PumbilityCalculator` |
+| Phoenix Score Calculator | the same as the PUMBILITY Calculator | "Tools", `/PhoenixCalculator` |
+| `/Welcome`, `/Login` | a website named "PIU Scores" at the site's address | no trail |
+
+#### Scenario: a song name with markup in it
+- **GIVEN** a song whose name contains "</script>"
+- **WHEN** a crawler reads its chart page
+- **THEN** the structured data stays one element and still names the song
+
+### Requirement: SEO-011 The front door is one page at `/Welcome`
+`/Welcome` and `/Login` MUST carry the same head: `/Welcome` as both the canonical address and `og:url`; the title
+"PIU Scores — Pump It Up score tracker & tier lists" as both the document title and `og:title`; the description "PIU
+Scores keeps your whole Pump It Up history, imported straight from your PIUGAME account, and turns it into tier lists,
+rankings, and recommendations tuned to how you actually play." as both `description` and `og:description`; `og:type`
+website; `og:site_name` PIU Scores; and no preview image. The title and the description MUST be in the page's
+language.
+
+#### Scenario: the sign-in route
+- **GIVEN** a visitor who is not signed in
+- **WHEN** they open `/Login`
+- **THEN** the head's canonical address is `https://example.com/Welcome`
+
+### Requirement: SEO-012 Text that reads badly out of context is kept out of search snippets
+The parts below MUST be marked so that search engines leave them out of a result's snippet.
+
+| Page | Kept out |
+|---|---|
+| every page the app shell serves | the reconnect card (see PAGE-006) |
+| a chart page | the fact tiles under the chart's name: BPM, Notes, Scores tracked, Pass rate and the rest |
+| `/Welcome`, `/Login` | the sign-in column; on the showcase cards, the sample score rows, the import meter, the highlight line, the PUMBILITY figure with its rarity chip and the title progress; and the sample Discord message |
+
+#### Scenario: a chart page's tiles
+- **GIVEN** a chart page showing its tracked scores and pass rate as tiles
+- **WHEN** a crawler requests it
+- **THEN** the tiles are marked to be left out of snippets
+- **AND** the chart's name above them is not
+
+### Requirement: SEO-013 `sitemap.xml` is one standard sitemap
+`sitemap.xml` MUST answer anyone, signed in or not, with any request method, as `application/xml; charset=utf-8`
+starting with an XML declaration naming UTF-8: one `urlset` in the standard sitemap namespace (version 0.9), every
+element in that namespace, holding one `url` per page with only its `loc`, a full address on the site's public
+address. It MUST NOT appear in the API's Swagger document, and when what it lists cannot be read, the request MUST
+fail as PAGE-013 describes.
+
+#### Scenario: a crawler fetches the sitemap
+- **GIVEN** the catalog holds Conflict S20 on Phoenix
+- **WHEN** a crawler requests `sitemap.xml`
+- **THEN** every element in the document is in the standard sitemap namespace
+- **AND** one `loc` is `https://example.com/Charts/phoenix/conflict/s20`
+
+### Requirement: SEO-014 Which pages the sitemap lists
+The sitemap MUST list these pages, in this order, and no others, its chart pages and tier list folders being those
+the chart catalog serves at the time it is read.
+
+| Order | Pages |
+|---|---|
+| 1 | `/Welcome` |
+| 2 | every chart page of SEO-015 |
+| 3 | `/TierLists` |
+| 4 | `/WeeklyCharts` |
+| 5 | `/MarchOfMurlocs` and `/MarchOfMurlocs/Rules` |
+| 6 | `/MarchOfMurlocs/{season id}` for every season that is not live and has a board on Phoenix, the latest to start first |
+| 7 | `/TierLists/Single/{level}` for each of Phoenix's Singles folders, lowest level first, then `/TierLists/Double/{level}` for each of its Doubles folders |
+| 8 | `/MixChanges/{from}/{to}` for each mix and the one after it on the timeline, oldest pair first |
+| 9 | `/ChartRandomizer` |
+| 10 | `/PhoenixCalculator/phoenix-2`, `/PhoenixCalculator/phoenix` |
+| 11 | `/PumbilityCalculator/phoenix-2`, `/PumbilityCalculator/phoenix` |
+| 12 | `/LifeCalculator`, `/PhoenixToXXCalculator` |
+
+#### Scenario: the Rules page
+- **GIVEN** the site is running
+- **WHEN** a crawler reads `sitemap.xml`
+- **THEN** it lists `https://example.com/MarchOfMurlocs/Rules`
+
+#### Scenario: the pairs around Rise
+- **GIVEN** Rise Arcade and Rise sit between Phoenix and Phoenix 2 on the timeline
+- **WHEN** a crawler reads `sitemap.xml`
+- **THEN** it lists `https://example.com/MixChanges/phoenix/rise-arcade`, `https://example.com/MixChanges/rise-arcade/rise` and `https://example.com/MixChanges/rise/phoenix-2`
+- **AND** it does not list `https://example.com/MixChanges/phoenix/phoenix-2`
+
+### Requirement: SEO-015 The sitemap lists every chart once, at its canonical address
+The sitemap MUST list every chart in Phoenix's catalog at its Phoenix address, and every other chart at the address
+of the mix it debuted on when that mix's catalog carries it, each by its song and difficulty slugs rather than its
+id, so that each chart is listed once; a chart that neither Phoenix's catalog nor its debut mix's carries MUST NOT
+be listed.
+
+#### Scenario: a chart Phoenix dropped
+- **GIVEN** a chart that debuted on XX, is in XX's catalog and is not in Phoenix's
+- **WHEN** a crawler reads `sitemap.xml`
+- **THEN** it lists the chart at its `https://example.com/Charts/xx/...` address and at no other
+
+### Requirement: SEO-016 `robots.txt` keeps crawlers off what is not content
+`robots.txt` MUST address every crawler (`User-agent: *`), disallow exactly the paths below, each written in the
+letter case shown, and point crawlers at `sitemap.xml` on the site's public address.
+
+| Disallowed | What it is |
+|---|---|
+| `/hangfire` | the job dashboard (see JOBS-006) |
+| `/api/` | the API |
+| `/Dev/` | development pages |
+| `/Admin` | the maintainer's admin pages (see NAV-017) |
+| `/Mix/Set` | the link the mix pill offers on every page for each mix (see CURMIX-003) |
+
+#### Scenario: a crawler reads robots.txt
+- **GIVEN** the site is running
+- **WHEN** a crawler requests `robots.txt`
+- **THEN** it reads `Sitemap: https://example.com/sitemap.xml`
+- **AND** `Disallow: /Mix/Set`
