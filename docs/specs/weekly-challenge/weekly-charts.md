@@ -24,7 +24,7 @@ Phoenix and Phoenix 2 MUST each run a weekly board with its own charts, entries 
 `/WeeklyCharts` MUST say the mix has no rotation of its own yet and show no board.
 
 #### Scenario: a Rise viewer
-- **GIVEN** a visitor's selected mix is Rise
+- **GIVEN** a visitor's mix in view is Rise
 - **WHEN** they open `/WeeklyCharts`
 - **THEN** the page says "Boards run per mix, and this one doesn't have its own rotation yet."
 - **AND** no charts or leaderboards are shown
@@ -399,3 +399,19 @@ leaderboard no later than 60 seconds after the deletion (see WEEKLY-016).
 - **GIVEN** PlayerTwo holds this week's S21 entry
 - **WHEN** they delete only their "Chart difficulty ratings"
 - **THEN** their S21 entry stays on the board
+
+### Requirement: WEEKLY-024 On a phone the page docks its jump links
+Below 960 pixels wide, `/WeeklyCharts` MUST dock a bar above the bottom nav (see NAV-016) holding "Daily", "Weekly"
+and "Monthly", which MUST jump to the Daily Step card, this week's charts and the monthly leaderboard on the same
+page; while the mix in view runs a Daily Step board the bar MUST also show its "resets in" time (see DAILY-009). At
+960 pixels and wider the bar MUST NOT show.
+
+#### Scenario: jumping to the monthly leaderboard on a phone
+- **GIVEN** a visitor reads `/WeeklyCharts` on a screen 390 pixels wide
+- **WHEN** they tap "Monthly" in the docked bar
+- **THEN** the page scrolls to the monthly leaderboard
+
+#### Scenario: no docked bar on a wide screen
+- **GIVEN** a visitor reads `/WeeklyCharts` on a screen 1280 pixels wide
+- **WHEN** the page opens
+- **THEN** no bar with "Daily", "Weekly" and "Monthly" shows at the foot of the screen

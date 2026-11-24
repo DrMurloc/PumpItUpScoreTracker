@@ -175,7 +175,7 @@ single, their doubles level on a double.
 
 ### Requirement: DAILY-009 The Daily Step card on /WeeklyCharts
 Every view of `/WeeklyCharts` that shows a board - the current week or a finished one - MUST carry a Daily Step
-card showing today's board for the selected mix as the tables say, and the list of charts not yet featured MUST
+card showing today's board for the mix in view as the tables say, and the list of charts not yet featured MUST
 NOT carry it; the page's mobile dock MUST show the same "resets in" time.
 
 | Part | What it shows |
@@ -229,7 +229,7 @@ kept.
 
 ### Requirement: DAILY-012 Your Daily Step History
 On the current week's `/WeeklyCharts`, a signed-in player MUST see "Your Daily Step History", labelled "last 14
-days", listing their 14 most recent kept placements on the selected mix, newest first, each with the board's
+days", listing their 14 most recent kept placements on the mix in view, newest first, each with the board's
 date (as "Nov 23"), the chart linked to its page, "Limbo" on a Limbo Day, "#{place} / {how many placed}" and the
 score with its plate; with none it MUST say "Play today's Step to start your streak.". A visitor who is not
 signed in MUST see "Sign in to record scores, track your standings and keep your Daily Step history." with a
@@ -261,11 +261,11 @@ Limbo Day, and MUST be none while they hold no entry that places.
 - **THEN** there is none
 
 ### Requirement: DAILY-015 Today's chart is the page's preview image
-The link preview image of `/WeeklyCharts` MUST be the jacket of today's Daily Step chart on the selected mix - on
-Phoenix when the selected mix runs no board - and, while that mix has no Daily Step board, the jacket of the first
+The link preview image of `/WeeklyCharts` MUST be the jacket of today's Daily Step chart on the mix in view - on
+Phoenix when the mix in view runs no board - and, while that mix has no Daily Step board, the jacket of the first
 chart of its weekly board in board order (see WEEKLY-004), with no image when it has neither.
 
 #### Scenario: a shared link
-- **GIVEN** today's Phoenix 2 Daily Step chart is drawn, and a visitor's selected mix is Phoenix 2
+- **GIVEN** today's Phoenix 2 Daily Step chart is drawn, and a visitor's mix in view is Phoenix 2
 - **WHEN** that visitor's request for `/WeeklyCharts` is answered
 - **THEN** its preview image is that chart's jacket
