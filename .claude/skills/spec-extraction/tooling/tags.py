@@ -92,6 +92,8 @@ def plan(wd):
     resolved, problems = [], []
     for r in evidence_refs(wd):
         path = r["file"].replace("\\", "/")
+        if not path.startswith(SUITES) and ("ScoreTracker/" + path).startswith(SUITES):
+            path = "ScoreTracker/" + path
         if not path.startswith(SUITES):
             problems.append(f"{r['spec']} {r['id']}: {path} is not in a suite CI runs")
             continue
