@@ -31,7 +31,8 @@ NOT be drawn a second time when its live connection opens.
 
 ### Requirement: PAGE-002 A few pages arrive whole, the rest fill in when the connection is up
 The pages in the table MUST arrive with their content in the first response and MUST NOT need the live connection
-to show it; every other page under the app bar MUST show its content only once its live connection is up. Every
+to show it, apart from the parts a page's own spec names as waiting for it (the chart page's are in CPAGE-008);
+every other page under the app bar MUST show its content only once its live connection is up. Every
 page under the app bar MUST open a live connection, the pages in the table included.
 
 | Page | Address |
@@ -167,7 +168,8 @@ found without the 404 page; what the API answers there is stated by the API conv
 
 ### Requirement: PAGE-012 A page that cannot find what its address names answers with the 404 page
 A page whose address names a chart, a mix or another subject that does not exist MUST answer as not found with the
-404 page, as PAGE-009 describes; each page's own spec says which addresses it cannot answer.
+404 page, as PAGE-009 describes, except `/MixChanges/{from}/{to}`, which shows its default pair when a slug names no
+mix (see MIXDIFF-002); each page's own spec says which addresses it cannot answer.
 
 #### Scenario: an unknown chart
 - **GIVEN** no song named "no-such-song" is in the Phoenix catalog

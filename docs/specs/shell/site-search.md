@@ -153,7 +153,7 @@ Picking a row MUST open the row's page in a full page load, as the table says; p
 
 | Row | Opens |
 |---|---|
-| a chart | the chart's own page at its canonical address |
+| a chart | the chart's page at its address on the mix in view, which redirects to the canonical address when that is another (see CPAGE-001, CPAGE-004) |
 | a site player | `/Player/{id}`, the player's page |
 | a board player | `/OfficialLeaderboards/Players?player=<tag>`, the official Players page for that tag, the tag URL-escaped (`ROXY%234471`) |
 

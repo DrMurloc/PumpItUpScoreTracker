@@ -122,8 +122,8 @@ and Prism MUST be bold, so the bands read in order whatever the hue.
 - **THEN** it is colored Sapphire
 
 ### Requirement: THEME-007 A place on a board is colored by its share of the field
-A printed place on a board - the weekly and Daily Step boards, their monthly standings and the Hardmode
-board - MUST be colored on the rarity scale (see THEME-006) by the share of the field at or below it:
+A printed place on a board - the weekly and Daily Step boards, their monthly standings, the Hardmode
+board and a chart's leaderboard (see CHARTLB-008) - MUST be colored on the rarity scale (see THEME-006) by the share of the field at or below it:
 (field size - place + 1) / field size. First place MUST be Prism on a board of any size, tied rows sharing
 a place MUST share a color, and a place outside the field or on an empty board MUST be Common.
 
@@ -298,20 +298,19 @@ blue and Perfectionist the Perfect Game ice blue.
 - **THEN** it is silver
 
 ### Requirement: THEME-019 The step chart keeps one set of colors
-The step chart MUST use the same colors in every theme, as the table says, for each of its three ways of
+The step chart MUST use the same colors in every theme, as the table says, for each of its two ways of
 coloring arrows and for the marks on its rail.
 
 | Colored by | Colors |
 |---|---|
 | panel | upper diagonals red, lower diagonals blue, center yellow |
 | foot | left teal, right pink |
-| timing | 4ths red, 8ths blue, 12ths purple, 16ths yellow, any other green |
 | the rail's marks | where a run lost its life, the Miss red; a walk-off, amber; a proven pass, lavender; the viewer's own broken runs, yellow |
 
-#### Scenario: timing colors
-- **GIVEN** a step chart is colored by timing
-- **WHEN** it draws an 8th note
-- **THEN** the arrow is blue, in every theme
+#### Scenario: foot colors
+- **GIVEN** a step chart is colored by foot
+- **WHEN** it draws a note for the left foot
+- **THEN** the arrow is teal, in every theme
 
 ### Requirement: THEME-020 Sign-in brand marks keep their brands' colors
 The Discord, Google and PIUGAME sign-in marks MUST wear their brands' own colors - Discord blurple, Google

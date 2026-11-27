@@ -339,7 +339,7 @@ lock and Update Chart MUST finish their work before the page answers.
 | Button | Confirmed with | Announces | Also run by | Stated by |
 |---|---|---|---|---|
 | Clear Cache | no message | nothing | no job | the chart catalog spec |
-| Rebuild Latest Sessions | "Rebuilding the latest session for every player." | each player's latest session again, as when its scores were saved: its session card in their communities' Discord channels, and a delivery to each tool that receives their scores | no job | the score batches spec |
+| Rebuild Latest Sessions | "Rebuilding the latest session for every player." | each player's latest session again, as BATCH-014 says, which is not quite how it was first announced: its session card in their communities' Discord channels, and a delivery to each tool that receives their scores | no job | the score batches spec |
 | Flush Stuck Score Batches | "Announcing score batches that never fired, and replaying sessions whose batch is gone." | each score batch, sitting and import session it finds unannounced, as it would have been | `flush-overdue-score-batches` | the score batches spec |
 | Backfill Highlights | "Copying existing highlights into the new feed store." | nothing | no job | the big wins spec |
 | Backfill max combos | "Re-solving max combos from every judged score. Nothing is announced." | nothing | no job | the score history spec |
@@ -378,13 +378,10 @@ running, and Cancel MUST put the first button back without changing anything.
 ### Requirement: NAV-021 Update Chart picks a chart of the mix in view
 Update Chart MUST let the maintainer pick a song from the mix in view by typing part of its name, letter case
 ignored - a name that matches exactly listed first, at most 100 offered - then one of that song's charts on that mix,
-and MUST then show the chart's current video address and channel name for editing. Save MUST refuse a video address
-that is not an absolute address, with its scheme (`https://`), or a blank channel name, with "Video info is not
-formatted correctly", and otherwise save both and say "Chart saved". What a chart's video is, and where it shows, is
-stated by the chart videos spec.
+and MUST then show the chart's current video and channel name for editing; Save MUST set the chart's video and say
+"Chart saved". What a chart's video is, and where it plays, is stated by the chart videos spec (see VIDEO-002).
 
-#### Scenario: a malformed address
-- **GIVEN** the maintainer has picked a chart under Update Chart
-- **WHEN** they save the video address "not a link"
-- **THEN** the page says "Video info is not formatted correctly"
-- **AND** the chart's video is unchanged
+#### Scenario: saving a chart's video
+- **GIVEN** the maintainer has picked Iolite Sky D21 under Update Chart
+- **WHEN** they save a video and a channel name for it
+- **THEN** the page says "Chart saved"

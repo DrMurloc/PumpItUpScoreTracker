@@ -138,6 +138,7 @@ MUST show another mix instead, as the table says, while the mix pill still names
 | the Official Leaderboards pages, when the mix in view has no official boards | Phoenix's boards |
 | the PUMBILITY section, when the mix in view has no PUMBILITY | Phoenix's PUMBILITY |
 | a tier list's Personalized Breakdown, when the mix in view has no PUMBILITY | nothing: the visitor is sent to `/TierLists` |
+| Mix Changes | the two mixes its address names, or its default pair (see MIXDIFF-002) |
 
 #### Scenario: an XX visitor on the chart list
 - **GIVEN** a visitor's browser last picked XX
