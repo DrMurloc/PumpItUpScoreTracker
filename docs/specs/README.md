@@ -50,6 +50,20 @@ bounded-context folder: the spec, its prefix, and what it covers.
 
 - [Recurring jobs](jobs/recurring-jobs.md) (JOBS): how they are scheduled, parked and run by hand
 
+### official-mirror
+
+- [Import history](official-mirror/import-history.md) (IMPHIST): Recent imports, the Last import line and imports a restart cut short
+- [Imported scores](official-mirror/imported-scores.md) (IMPMAP): what an official import reads and keeps
+- [Import Scores](official-mirror/official-import.md) (IMPORT): importing from your PIUGAME account, and how each mix's scores arrive
+- [Official Leaderboards](official-mirror/official-leaderboards.md) (OFFICIAL): the section, This Week and the weekly digest
+- [Official players and chart boards](official-mirror/official-players.md) (OPLAYER): a board player's standing and a chart's board
+- [Popularity](official-mirror/official-popularity.md) (POPULAR): the official play ranking, week by week
+- [Rankings and What It Takes](official-mirror/official-rankings.md) (RANKINGS): the official PUMBILITY boards and their cutlines
+- [Score check](official-mirror/score-check.md) (CHECK): Import and check, and the deep scan
+- [PIU Scores Supplemented](official-mirror/supplemented-leaderboards.md) (SUPPL): the official boards with PIU Scores players folded in
+- [Tags that left the boards](official-mirror/tag-renames.md) (RENAME): renamed official players and the history merge
+- [Weekly import](official-mirror/weekly-import.md) (SWEEP): the official boards, read into weekly snapshots
+
 ### player-progress
 
 - [Big wins](player-progress/big-wins.md) (BIGWIN): what reaches the highlight feeds, and for how long
@@ -65,6 +79,13 @@ bounded-context folder: the spec, its prefix, and what it covers.
 - [Session highlights](player-progress/session-highlights.md) (HILITE): what a session's scores and milestones are flagged with
 - [Sessions](player-progress/sessions.md) (SESSION): a player's latest session in full, and every one before it
 - [Titles](player-progress/titles.md) (TITLE): every title a mix awards, how it is earned and who holds it
+
+### rivals
+
+- [You vs](rivals/head-to-head.md) (H2H): comparing your scores with another player's on the charts you share
+- [Peers and score colors](rivals/peers-and-score-colors.md) (PEERS): who your scores are measured against and how they are painted
+- [Public and private profiles](rivals/player-visibility.md) (VISIBLE): who can see a player
+- [Rivals](rivals/rivals.md) (RIVAL): the players you measure yourself against, blocks and invite codes
 
 ### score-ledger
 
