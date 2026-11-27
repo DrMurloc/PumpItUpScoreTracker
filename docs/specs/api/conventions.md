@@ -60,7 +60,8 @@ query parameter, and the two v2 writes a required `mix` body field, and a call t
 rather than read as Phoenix. `mix` MUST accept every mix by the `name` `GET api/v2/mixes` lists, Rise and the legacy
 mixes included, and MUST be read as the table says; a refusal is the `mix-required` problem (see APICONV-004), whose
 detail lists every mix name. A read that names a player or a tier list in its path MUST answer for that first, so an
-unknown one is a 404 even when `mix` is missing. `api/v2/mixes`, `api/v2/charts/{chartId}/skills`, `api/v2/players`
+unknown one is a 404 even when `mix` is missing, except `GET api/v2/official/players/{gameTag}`, which reads `mix`
+first (see OPLAYER-017). `api/v2/mixes`, `api/v2/charts/{chartId}/skills`, `api/v2/players`
 and `api/v2/players/{playerId}` take no `mix`.
 
 | `mix` value | Read as |

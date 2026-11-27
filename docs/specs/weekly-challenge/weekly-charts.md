@@ -103,8 +103,9 @@ there MUST NOT be saved as the player's score anywhere else.
 - **AND** it carries the Rough Game plate
 
 ### Requirement: WEEKLY-006 An official import enters the board on its own
-When an official import of a player's scores completes, every imported score on a chart on that mix's current
-board MUST be entered for the player as a submission (see WEEKLY-008) marked as imported, as the table says, and
+When an official import has read a player's recent plays - before it saves any score, so an import that fails
+afterwards still enters the board (see IMPMAP-013) - every imported score on a chart on that mix's current board
+MUST be entered for the player as a submission (see WEEKLY-008) marked as imported, as the table says, and
 imported scores on other charts MUST NOT be entered.
 
 | `ScoreImportCompletedEvent` field | On the weekly board |
