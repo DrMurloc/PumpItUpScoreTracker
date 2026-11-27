@@ -32,11 +32,39 @@ bounded-context folder: the spec, its prefix, and what it covers.
 - [Channels](catalog/song-channels.md) (CHANNEL): the folder a song sits in on each mix
 - [Step chart](catalog/step-chart.md) (STEPS): a chart's arrows, sections and where runs ended
 
+### identity
+
+- [Account purge](identity/account-purge.md) (PURGE): permanently deleting merged-away and deleted accounts
+- [Account](identity/account.md) (ACCOUNT): your profile, preferences, Your Data downloads and personal API token
+- [Avatar](identity/avatar.md) (AVATAR): wearing your PIUGAME avatar or one you choose
+- [Your Data: Delete](identity/delete-my-data.md) (DELDATA): deleting chosen data now, or your account after seven days
+- [Merge Accounts](identity/merge-accounts.md) (MERGE): keeping one account when you have two
+- [Set up your account](identity/setup.md) (SETUP): between first sign-in and your home page
+- [Sign-in methods](identity/sign-in-methods.md) (SIGNMETH): connecting and disconnecting the ways you sign in
+- [Sign-in](identity/sign-in.md) (SIGNIN): signing in with Discord, Google or PIUGAME, and signing out
+- [Welcome, About and Privacy](identity/welcome-page.md) (WELCOME): what visitors read before they sign in
+
 ### jobs
 
 *The rules every recurring job shares: the schedule, parking and recovery.*
 
 - [Recurring jobs](jobs/recurring-jobs.md) (JOBS): how they are scheduled, parked and run by hand
+
+### player-progress
+
+- [Big wins](player-progress/big-wins.md) (BIGWIN): what reaches the highlight feeds, and for how long
+- [Folder levels](player-progress/folder-levels.md) (FOLDER): how much of a folder you passed, and at what grade
+- [Hardmode](player-progress/hardmode.md) (HARDMODE): PUMBILITY over the charts almost nobody holds
+- [Phoenix Recap](player-progress/phoenix-recap.md) (RECAP): a player's Phoenix story, slide by slide
+- [Player page](player-progress/player-page.md) (PLAYER): one player's numbers and folders
+- [PUMBILITY Breakdown](player-progress/pumbility-breakdown.md) (PMBBRK): what your number is worth and what it is made of
+- [PUMBILITY Calculator](player-progress/pumbility-calculator.md) (PMBCALC): the formula behind the number and what scoring buys
+- [PUMBILITY Phoenix 1](player-progress/pumbility-phoenix1.md) (PMBP1): your Phoenix 1 record priced under Phoenix 2's rules
+- [PUMBILITY Play](player-progress/pumbility-play.md) (PMBPLAY): your peers, what they hold, and what to play next
+- [Ratings](player-progress/ratings.md) (RATING): a player's PUMBILITY, CO-OP Rating and competitive level
+- [Session highlights](player-progress/session-highlights.md) (HILITE): what a session's scores and milestones are flagged with
+- [Sessions](player-progress/sessions.md) (SESSION): a player's latest session in full, and every one before it
+- [Titles](player-progress/titles.md) (TITLE): every title a mix awards, how it is earned and who holds it
 
 ### score-ledger
 
