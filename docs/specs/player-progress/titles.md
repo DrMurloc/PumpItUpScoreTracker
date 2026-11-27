@@ -292,7 +292,8 @@ only those titles.
 Each save of a player's titles MUST record, when they hold a folder title of the mix's list, the one of the highest
 level and, of those, the highest requirement as their highest difficulty title, with its level; a save with no folder
 title held MUST leave the recorded one as it was. Wherever a player's title level is read, a player with none recorded
-MUST read as level 10. Only Phoenix's list holds folder titles that are kept.
+MUST read as level 10, except where Phoenix's Pass Difficulty list and its PUMBILITY title groups count players, which
+count only players with one recorded. Only Phoenix's list holds folder titles that are kept.
 
 #### Scenario: a new folder
 - **GIVEN** PlayerFourteen's highest difficulty title on Phoenix is `Advanced Lv. 10`

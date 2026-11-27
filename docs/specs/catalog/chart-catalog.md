@@ -364,7 +364,7 @@ fields below, each as the mix the request names holds it.
 | `playerCount` | how many players the chart is for |
 | `stepArtist` | the credited step artist, `null` where the catalog has none |
 | `legacySlot` | the chart's pre-Exceed slot written as one word (`Crazy`, `AnotherCrazy`), `null` on a chart without one |
-| `scoringLevel` | the chart's scoring level on the mix, `null` where there is none, as the scoring levels spec says |
+| `scoringLevel` | the chart's scoring level on the mix, which every chart carries (see SCLVL-008) |
 
 #### Scenario: a modern chart
 - **GIVEN** Conflict S20 on Phoenix, stepped by ANDAMIRO, with 731 notes

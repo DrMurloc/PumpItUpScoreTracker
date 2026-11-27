@@ -221,8 +221,8 @@ row as it is and the rest of the capture going on (see HILITE-003).
 ### Requirement: RATING-014 A player's playstyle archetype
 A player's playstyle archetype MUST be banded from the average score of their PUMBILITY pool on the mix, by the table;
 Phoenix 2 bands on its own floors, every other mix on Phoenix's. The archetype MUST be shown only where the surface's
-guard holds, as its name, shortened to its initials at widths of 500 pixels or less on every surface but the season recap, which
-always prints the name.
+guard holds, as its name, shortened to its initials at widths of 500 pixels or less, except that the season recap always prints the name and a
+community's leaderboard drops its Playstyle column at those widths.
 
 | Archetype | Initials | Phoenix 2, from an average of | Every other mix, from |
 |---|---|---|---|
@@ -251,10 +251,10 @@ written larger than it was.
 | Figure | Where | Written as |
 |---|---|---|
 | a pool total, and each chart's value in a pool list | the PUMBILITY section's pages | two decimals |
-| a pool total, and the CO-OP Rating on a community's leaderboard | the player page, the home page's PUMBILITY widget and a community's leaderboard | rounded to a whole number |
-| a gain of 10 or more | wherever a gain is shown | whole, cut, never rounded up |
-| a gain from 1 to under 10 | wherever a gain is shown | one decimal, cut |
-| a gain under 1 | wherever a gain is shown | two decimals, cut |
+| a pool total, and the CO-OP Rating on a community's leaderboard | the player page, the home page's PUMBILITY widget, a community's leaderboard and the Communities directory's World card | rounded to a whole number |
+| a gain of 10 or more | wherever a gain is shown but the Discord session card (see CARD-005) | whole, cut, never rounded up |
+| a gain from 1 to under 10 | wherever a gain is shown but the Discord session card | one decimal, cut |
+| a gain under 1 | wherever a gain is shown but the Discord session card | two decimals, cut |
 | a pool, the CO-OP Rating, a competitive level | the v2 stats answers | to the nearest hundredth |
 
 #### Scenario: gains on a session row

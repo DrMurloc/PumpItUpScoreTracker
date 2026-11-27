@@ -202,7 +202,7 @@ highest-valued best non-broken scores on the pool's chart types, a chart worth n
 | the board read | the latest sealed week's; the combined board for the merged ladder, the singles or doubles board for those ladders; none for a mix that has never swept it |
 | the rows | official rows only, of the players whose whole fifty the mirror can rebuild, as the Rankings and What It Takes spec says |
 | `AccountId` | a row any PIU Scores account claims, public or private, MUST be left out: that player is counted from their account |
-| `BoardPlayerIds` | the rows one person owns MUST count as one holder |
+| `BoardPlayerIds` | one board player each, since the band holds only board players no account claims (see RANKINGS-019) |
 | `Pool` | the holder is in the band when it is at or above the band's threshold and under the next band's |
 | `Tag` | not shown |
 | `Score`, by `ChartId` | the holder's score on that chart: the highest across the rows they own |

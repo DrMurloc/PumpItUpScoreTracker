@@ -201,7 +201,8 @@ MUST be marked to stay out of search snippets (see SEO-012).
 Under the fact tiles the hero MUST show, in this order: the chart's difficulty verdict, at most two sentences; every
 skill chip the chart wears on the mix, never cut to a few, in its Core Skills and Features groups with the Speed band
 in place of the speed chip (see SKILLS-001, SKILLS-021); the "Pass Difficulty · {tier}" and "Score Difficulty · {tier}"
-chips in their tiers' colors where the chart holds both tiers on the community tier lists, unless both are Medium,
+chips in their tiers' colors where the chart holds a tier on both the stored Pass Count and Scores lists, read alone
+with no Official Scores blend and no Phoenix 2 stand-in (see CSTATS-012), unless both are Medium,
 Overrated written "1+ Level Easier" and Underrated "1+ Level Harder"; "Plates · spiky" or "Plates · smooth" where the plates the
 chart's clears earn run at least one plate below or above what their scores would earn; and the chart's place in the
 PUMBILITY top 50s by title, which says nothing on a mix without one. What each of these says is owned by its own spec.
@@ -296,8 +297,8 @@ on World for every visitor, signed in or not.
 - **THEN** the leaderboard opens on World
 
 ### Requirement: CPAGE-019 Charts like this lists the similar charts as links
-Charts like this MUST list the similar charts the shelf opens on, those at or above its match floor in match order (see
-the similar charts spec), each a link to that chart's address on the mix, as plain links in the first response, and the
+Charts like this MUST list the similar charts at or above the match floor, in match order (see SIMILAR-004,
+SIMILAR-005), each a link to that chart's address on the mix, as plain links in the first response, and the
 interactive shelf MUST take their place once the page's live connection is up.
 
 #### Scenario: before and after the connection

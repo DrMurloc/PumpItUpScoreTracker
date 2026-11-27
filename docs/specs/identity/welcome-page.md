@@ -128,12 +128,12 @@ they are counted again.
 The showcase's first card MUST be headed "Tier lists, backed by data" beside an S21 difficulty bubble, with a tag
 "From {0} scores" giving Scores tracked (see WELCOME-005) shortened as the table says, and the line "Difficulty bands
 computed from the community's real pass and score data — recalculated as scores come in, not argued into a wiki."
-It MUST show Phoenix's Singles 21 charts as they stand on Phoenix's community Pass Difficulty tier list, in the bands
+It MUST show Phoenix's Singles 21 charts as they stand on the stored tier list named `Pass`, in the bands
 Easy, Medium, Hard and Very Hard in that order, leaving out a band with no chart and every other band of the list;
 each band MUST show its first two charts in the list's own order, with their jackets and song names, then "+ {0}
 more" when it holds more. The card MUST end with "Every level, Singles and Doubles" linking to `/TierLists`, and
-MUST be held for up to an hour before it is read again. The list itself is rebuilt by `process-pass-tier-list` (see
-JOBS-001); when that runs and how the list is worked out are the community tier lists' own.
+MUST be held for up to an hour before it is read again. No job writes a list named `Pass` (the community Pass
+Difficulty list is kept as `Pass Count`), so the card shows only what an older release left under that name, if anything.
 
 | Scores tracked | The tag shows |
 |---|---|
@@ -141,7 +141,7 @@ JOBS-001); when that runs and how the list is worked out are the community tier 
 | 1,000,000 and over | the millions, rounded to one decimal place with a trailing .0 dropped and the page language's decimal mark (see LANG-010), then `M+`: 1,013,507 shows "From 1M+ scores", 1,540,000 shows "From 1.5M+ scores", 1,960,000 shows "From 2M+ scores" |
 
 #### Scenario: a band with three charts
-- **GIVEN** Phoenix's Singles 21 Hard band holds three charts, Gargoyle first
+- **GIVEN** the stored `Pass` list's Singles 21 Hard band holds three charts, Gargoyle first
 - **WHEN** a visitor opens `/Welcome`
 - **THEN** the Hard row names Gargoyle and the next chart, then "+ 1 more"
 
