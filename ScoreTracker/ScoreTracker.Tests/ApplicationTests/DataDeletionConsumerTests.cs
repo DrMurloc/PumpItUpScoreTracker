@@ -29,6 +29,7 @@ public sealed class DataDeletionConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "DELDATA-009")]
     public async Task ContributionsAreOnlyAskedForWhenSomethingWasChosen()
     {
         var bus = new Mock<IBus>();
@@ -42,6 +43,7 @@ public sealed class DataDeletionConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "DELDATA-009")]
     public async Task ChosenContributionsRideOneEventForEveryVertical()
     {
         var bus = new Mock<IBus>();
@@ -55,6 +57,8 @@ public sealed class DataDeletionConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-020")]
+    [Trait("Verifies", "RATING-018")]
     public async Task ProgressionStoresRemoveOnlyWhatTheDeleteNamed()
     {
         // Rating history, highlights and milestones are independently choosable; a consumer that
@@ -74,6 +78,7 @@ public sealed class DataDeletionConsumerTests
 
     [Fact]
     [Trait("Verifies", "UNDO-012")]
+    [Trait("Verifies", "HILITE-020")]
     public async Task AnUndoneSessionTakesItsHighlightsAndMilestones()
     {
         // Neither is recomputed from scores, so an undo that left them behind would keep

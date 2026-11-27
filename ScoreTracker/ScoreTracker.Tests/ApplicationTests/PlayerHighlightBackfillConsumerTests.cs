@@ -46,6 +46,7 @@ public sealed class PlayerHighlightBackfillConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-014")]
     public async Task CopiesEachLegacyPayloadIntoTheLedger()
     {
         var row = Row();
@@ -64,6 +65,7 @@ public sealed class PlayerHighlightBackfillConsumerTests
     ///     complete. The reader refuses to render it, so copying it forward buys nothing.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "BIGWIN-014")]
     public async Task SkipsPayloadsStampedWithAnOlderSchema()
     {
         LegacyRowsAre(Row(schemaVersion: PlayerHighlightSchema.CurrentVersion - 1));
@@ -79,6 +81,7 @@ public sealed class PlayerHighlightBackfillConsumerTests
     ///     press into a failed run that copies less than the first.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "BIGWIN-014")]
     public async Task SurvivesAnUnreadablePayloadAndKeepsGoing()
     {
         var good = Row();
@@ -92,6 +95,7 @@ public sealed class PlayerHighlightBackfillConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-014")]
     public async Task SendsNothingForAnEmptyWinList()
     {
         LegacyRowsAre(Row("[]"));

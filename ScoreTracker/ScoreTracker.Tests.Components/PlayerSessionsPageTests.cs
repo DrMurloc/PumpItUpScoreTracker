@@ -59,6 +59,7 @@ public sealed class PlayerSessionsPageTests : ComponentTestBase
         RenderComponent<PlayerSessions>(p => p.Add(x => x.UserIdParam, TargetId));
 
     [Fact]
+    [Trait("Verifies", "SESSION-003")]
     public async Task TheFirstReadShowsThePatienceCardUnderTheHeader()
     {
         // Both reads are held: the player read is a real database read, so the page draws once
@@ -80,6 +81,7 @@ public sealed class PlayerSessionsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-003")]
     public async Task TheCardGivesWayToTheAnswerWhenTheReadLands()
     {
         GivenUserRead(Task.FromResult<User?>(Player(true)));
@@ -97,6 +99,7 @@ public sealed class PlayerSessionsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-001")]
     public void APrivatePlayerGoesHomeWithoutPaintingTheirName()
     {
         CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(true);

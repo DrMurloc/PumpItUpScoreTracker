@@ -35,6 +35,7 @@ public sealed class PumbilityComponentTests : ComponentTestBase
     // ------------------------------------------------------------------ hero
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-004")]
     public void TheHeroLeadsWithTheNumberAndTheBarUnderIt()
     {
         var page = Page(poolSize: 50);
@@ -50,6 +51,7 @@ public sealed class PumbilityComponentTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-004")]
     public void AnUnfilledPoolExplainsWhyThereIsNoBarRatherThanPrintingZero()
     {
         var page = Page(poolSize: 12);
@@ -63,6 +65,7 @@ public sealed class PumbilityComponentTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-005")]
     public void ThePoolSelectorOnlyAppearsWhenThereIsMoreThanOnePool()
     {
         var page = Page(poolSize: 50);
@@ -85,6 +88,7 @@ public sealed class PumbilityComponentTests : ComponentTestBase
     // ------------------------------------------------------------------ breakdown
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-006")]
     public void TheBreakdownDrawsThePlateSegmentTrueToScale()
     {
         // A hairline, because it is a hairline. Widening it to be visible would argue the
@@ -101,6 +105,7 @@ public sealed class PumbilityComponentTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-007")]
     public void APlatelessMixSaysSoRatherThanDrawingAnEmptyRail()
     {
         // Phoenix 1: every plate modifier is exactly 1.0, so there is no span to magnify and a
@@ -114,6 +119,7 @@ public sealed class PumbilityComponentTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-006")]
     public void AnEmptyPoolRendersNoBandAtAll()
     {
         var cut = RenderComponent<PumbilityBreakdown>(p => p
@@ -126,6 +132,7 @@ public sealed class PumbilityComponentTests : ComponentTestBase
     // ------------------------------------------------------------------ curve
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-016")]
     public void TheCurveDrawsThePoolAndGhostsTheWaitingRoom()
     {
         var page = Page(poolSize: 50, waiting: 6);
@@ -140,6 +147,7 @@ public sealed class PumbilityComponentTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-016")]
     public void TheCurveSaysWhatItsShapeMeans()
     {
         var page = Page(poolSize: 50, waiting: 6);
@@ -154,6 +162,7 @@ public sealed class PumbilityComponentTests : ComponentTestBase
     // ------------------------------------------------------------------ carryover
 
     [Fact]
+    [Trait("Verifies", "PMBP1-005")]
     public void TheCarryoverNamesTheFlipOnlyWhenThePoolActuallyChangedHands()
     {
         var flipped = new Phoenix2CarryoverRecord(18041, 358, 15, 49, Array.Empty<ProjectedTitle>(),
@@ -170,6 +179,7 @@ public sealed class PumbilityComponentTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBP1-006")]
     public void TheCarryoverChipsSayWouldRatherThanClaimingATitleHeld()
     {
         // These and the rails on PUMBILITY Breakdown say opposite things about the same three ladders at
@@ -237,6 +247,7 @@ public sealed class PumbilityComponentTests : ComponentTestBase
             .Add(x => x.Page, page).Add(x => x.Charts, charts));
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-011")]
     public void TheCardSplitsYourFiftyByTypeAndSetsTheCohortsAverageBeneath()
     {
         SignIn();
@@ -272,6 +283,7 @@ public sealed class PumbilityComponentTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-008")]
     public void TheBandLineNamesTheTitleAndCountsWhoHoldsIt()
     {
         SignIn();
@@ -291,6 +303,7 @@ public sealed class PumbilityComponentTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-009")]
     public async Task PickingABandReadsThatOneAndNeverWritesItDown()
     {
         SignIn();
@@ -315,6 +328,7 @@ public sealed class PumbilityComponentTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-009")]
     public void TheCardOpensOnYourOwnBandEveryVisit()
     {
         // It describes where you stand, so it opens on where you stand — the query's own answer,
@@ -334,6 +348,7 @@ public sealed class PumbilityComponentTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-009")]
     public async Task ABandFromAnotherLadderReadsAsNoChoiceAtAll()
     {
         // A [P.B] gem picked on the merged pool is not a rung of the singles ladder, so switching
@@ -357,6 +372,7 @@ public sealed class PumbilityComponentTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-011")]
     public void ATypePoolKeepsTheLevelsAndDropsTheSplit()
     {
         // A singles or doubles pool is one type by definition: nothing to split, still a level to sit at.
@@ -374,6 +390,7 @@ public sealed class PumbilityComponentTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-011")]
     public void YourBarStandsAloneWhileNobodyHoldsAFullFifty()
     {
         SignIn();
@@ -419,6 +436,7 @@ public sealed class PumbilityComponentTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-012")]
     public void TheArchetypeSpectrumSizesEachBandByTheShareOfTheCohortStandingInIt()
     {
         SignIn();
@@ -463,6 +481,7 @@ public sealed class PumbilityComponentTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-012")]
     public void TheLineNamesTheBandAndTheShareHoldingItAndNeverAStanding()
     {
         SignIn();
@@ -484,6 +503,7 @@ public sealed class PumbilityComponentTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-012")]
     public void TooShortAFiftyDrawsTheCohortAndSaysSoInsteadOfPlacingYou()
     {
         SignIn();
@@ -501,6 +521,7 @@ public sealed class PumbilityComponentTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-012")]
     public void ABandTooNarrowForItsLabelDropsTheLabelRatherThanClippingIt()
     {
         SignIn();
@@ -568,6 +589,7 @@ public sealed class PumbilityComponentTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-012")]
     public void ATypedPoolDrawsNoArchetypeSection()
     {
         SignIn();

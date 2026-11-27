@@ -194,6 +194,7 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
     [Trait("Verifies", "SEO-003")]
     [Trait("Verifies", "SEO-008")]
     [Trait("Verifies", "SEO-010")]
+    [Trait("Verifies", "PMBCALC-020")]
     public async Task ThePumbilityCalculatorServesItsFormulaTablesAndHeadWithoutACircuit()
     {
         var response = await _client.GetAsync("/PumbilityCalculator/phoenix-2");
@@ -258,6 +259,7 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-005")]
     public async Task TheOldRatingCalculatorNameRedirectsPermanently()
     {
         using var handler = new HttpClientHandler { AllowAutoRedirect = false };
@@ -306,6 +308,7 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
     [InlineData("es-PE,es;q=0.9,en;q=0.8")]
     [InlineData("es")]
     [Trait("Verifies", "LANG-006")]
+    [Trait("Verifies", "WELCOME-012")]
     public async Task TheFrontDoorSpeaksSpanishToSpanishBrowsersWeHaveNoCatalogueFor(string acceptLanguage)
     {
         var body = await GetFrontDoorWithLanguage(acceptLanguage);

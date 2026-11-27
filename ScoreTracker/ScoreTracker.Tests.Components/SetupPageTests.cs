@@ -118,6 +118,7 @@ public sealed class SetupPageTests : ComponentTestBase
     ///     reason this page exists — Google and Facebook hand over a real name.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SETUP-003")]
     public void PrefillsTheUsernameFromTheAccount()
     {
         var page = Render();
@@ -134,6 +135,7 @@ public sealed class SetupPageTests : ComponentTestBase
     [InlineData("Google", "filled in from Google")]
     [InlineData("Discord", "filled in from Discord")]
     [InlineData("PiuGame", "filled in from PIUGAME")]
+    [Trait("Verifies", "SETUP-003")]
     public void NamesTheProviderThatFilledTheUsernameIn(string from, string expected)
     {
         var page = RenderArrivingFrom(from);
@@ -145,6 +147,7 @@ public sealed class SetupPageTests : ComponentTestBase
     [InlineData("Myspace")]
     [InlineData("<script>alert(1)</script>")]
     [InlineData("")]
+    [Trait("Verifies", "SETUP-003")]
     public void ShowsNoProviderChipForAnythingUnrecognised(string from)
     {
         var page = RenderArrivingFrom(from);
@@ -156,6 +159,7 @@ public sealed class SetupPageTests : ComponentTestBase
 
     /// <summary>Phoenix 2 is the opening choice — GetSelectedMix answers Phoenix for "unset" (D5).</summary>
     [Fact]
+    [Trait("Verifies", "SETUP-006")]
     public void PreselectsPhoenix2ForAnAccountThatHasNeverChosenAMix()
     {
         var page = Render();
@@ -166,6 +170,7 @@ public sealed class SetupPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SETUP-006")]
     public void KeepsAMixTheAccountAlreadyChose()
     {
         _uiSettings.Setup(u => u.GetSetting(IUiSettingsAccessor.MixSettingKey, It.IsAny<CancellationToken>(), null))
@@ -178,6 +183,7 @@ public sealed class SetupPageTests : ComponentTestBase
 
     /// <summary>Public is off on arrival and stays a decision the player makes (D4).</summary>
     [Fact]
+    [Trait("Verifies", "SETUP-007")]
     public void StartsPrivate()
     {
         var page = Render();
@@ -186,6 +192,7 @@ public sealed class SetupPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SETUP-004")]
     public async Task SavesTheUsernameOnChange()
     {
         var page = Render();
@@ -204,6 +211,7 @@ public sealed class SetupPageTests : ComponentTestBase
     [Theory]
     [InlineData("")]
     [InlineData("   ")]
+    [Trait("Verifies", "SETUP-004")]
     public async Task RefusesAnEmptyUsernameAndRestoresTheLastGoodOne(string entered)
     {
         var page = Render();
@@ -216,6 +224,8 @@ public sealed class SetupPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SETUP-002")]
+    [Trait("Verifies", "SETUP-005")]
     public async Task SavesTheCountryOnChange()
     {
         var page = Render();
@@ -229,6 +239,7 @@ public sealed class SetupPageTests : ComponentTestBase
 
     /// <summary>Clearing sends null rather than an empty Name, which would not construct.</summary>
     [Fact]
+    [Trait("Verifies", "SETUP-005")]
     public async Task ClearingTheCountrySendsNull()
     {
         CurrentUser.Setup(c => c.User).Returns(new User(UserId, Name.From("Jordan Alvarez"), false, null,
@@ -243,6 +254,8 @@ public sealed class SetupPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SETUP-002")]
+    [Trait("Verifies", "SETUP-007")]
     public async Task TogglingPublicSavesImmediately()
     {
         var page = Render();
@@ -260,6 +273,7 @@ public sealed class SetupPageTests : ComponentTestBase
     ///     re-emits the token block rather than reloading (D9/D10).
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SETUP-006")]
     public async Task PickingAMixPersistsItAndRepaintsTheTokensWithoutNavigating()
     {
         var page = Render();
@@ -282,6 +296,7 @@ public sealed class SetupPageTests : ComponentTestBase
     ///     compare against and the way back to setup.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SETUP-008")]
     public void AGameTagAnotherAccountCarriesOffersTheMerge()
     {
         var other = AccountNamed("Cassandra Vex");
@@ -299,6 +314,7 @@ public sealed class SetupPageTests : ComponentTestBase
     ///     it exists and who it belongs to.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SETUP-008")]
     public void TheInvitationNeverNamesTheMatchedAccount()
     {
         var page = RenderCarryingGameTag("ERRLENA", AccountNamed("Cassandra Vex"));
@@ -313,6 +329,7 @@ public sealed class SetupPageTests : ComponentTestBase
     ///     tag, so every player who uses this banner arrived through it.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SETUP-008")]
     public void TheWayBackFromTheWizardKeepsTheProvider()
     {
         Services.GetRequiredService<FakeNavigationManager>().NavigateTo("/Setup?from=PiuGame");
@@ -329,6 +346,7 @@ public sealed class SetupPageTests : ComponentTestBase
     ///     them on a dead screen over a stranger's bad data.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SETUP-008")]
     public void AFailingLookupCostsTheInvitationAndNothingElse()
     {
         CurrentUser.Setup(c => c.User).Returns(new User(UserId, Name.From("Jordan Alvarez"), false,
@@ -348,6 +366,7 @@ public sealed class SetupPageTests : ComponentTestBase
     ///     could name a different stranger on the way back.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SETUP-008")]
     public void TheSameTagOffersTheSameAccountEveryRender()
     {
         var accounts = new[]
@@ -365,6 +384,7 @@ public sealed class SetupPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SETUP-008")]
     public void AGameTagNobodyElseCarriesAsksNothing()
     {
         var page = RenderCarryingGameTag("ERRLENA");
@@ -377,6 +397,7 @@ public sealed class SetupPageTests : ComponentTestBase
     ///     with and the lookup never runs.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SETUP-008")]
     public void AnAccountWithNoGameTagIsNeverAsked()
     {
         var page = Render();
@@ -392,6 +413,7 @@ public sealed class SetupPageTests : ComponentTestBase
     ///     otherwise sit outside the pool every other public account belongs to.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SETUP-007")]
     public async Task OpeningTheProfileGrantsTheAllToolsShare()
     {
         var page = Render();
@@ -404,6 +426,7 @@ public sealed class SetupPageTests : ComponentTestBase
 
     /// <summary>…and closing it again withdraws the grant, so the two never disagree.</summary>
     [Fact]
+    [Trait("Verifies", "SETUP-007")]
     public async Task ClosingTheProfileWithdrawsTheAllToolsShare()
     {
         CurrentUser.Setup(c => c.User).Returns(new User(UserId, Name.From("Jordan Alvarez"), true, null,
@@ -421,6 +444,7 @@ public sealed class SetupPageTests : ComponentTestBase
     ///     anonymous-fallback cookie — which a circuit cannot write — lands on the way home.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SETUP-009")]
     public async Task ContinueMarksSetupDoneAndHandsOffThroughMixSet()
     {
         var page = Render();
@@ -437,6 +461,7 @@ public sealed class SetupPageTests : ComponentTestBase
     ///     to it once setup is done, and the page stops promising the home page (D13).
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SETUP-009")]
     public async Task ContinueGoesBackToThePageTheAccountSignedUpFrom()
     {
         const string invite = "/CommunityTools/Invite/5f0c3c47-7b5e-4a33-9c56-0d1e2f3a4b5c";
@@ -456,6 +481,7 @@ public sealed class SetupPageTests : ComponentTestBase
     [InlineData("https://evil.example/")]
     [InlineData("//evil.example/")]
     [InlineData("/Setup")]
+    [Trait("Verifies", "SETUP-009")]
     public async Task ContinueGoesHomeWhenTheReturnAddressIsNotOneToFollow(string returnUrl)
     {
         var page = RenderReturningTo(returnUrl);
@@ -546,6 +572,7 @@ public sealed class SetupPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SETUP-001")]
     public void SendsAnAnonymousVisitorToTheFrontDoor()
     {
         CurrentUser.Setup(c => c.IsLoggedIn).Returns(false);

@@ -20,6 +20,7 @@ public sealed class HardmodeOptInTests
     private readonly Mock<IMediator> _mediator = new();
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-014")]
     public async Task ASettingWithAValueIsOn()
     {
         _mediator.Setup(m => m.Send(It.Is<GetUserUiSettingsQuery>(q => q.UserId == Player),
@@ -33,6 +34,7 @@ public sealed class HardmodeOptInTests
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-015")]
     public async Task AFailedReadCountsAsOff()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetUserUiSettingsQuery>(), It.IsAny<CancellationToken>()))

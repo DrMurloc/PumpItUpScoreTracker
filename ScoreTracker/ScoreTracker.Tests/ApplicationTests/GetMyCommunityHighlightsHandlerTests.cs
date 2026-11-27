@@ -78,6 +78,7 @@ public sealed class GetMyCommunityHighlightsHandlerTests
     ///     all — so the handler has to re-impose it rather than trust what comes back.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "BIGWIN-011")]
     public async Task KeepsTheIndexsOrderRatherThanThePayloadQuerys()
     {
         var me = Guid.NewGuid();

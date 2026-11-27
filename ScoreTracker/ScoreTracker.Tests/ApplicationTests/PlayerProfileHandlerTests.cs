@@ -62,6 +62,7 @@ public sealed class PlayerProfileHandlerTests
                 new HashSet<Guid>()));
 
     [Fact]
+    [Trait("Verifies", "PLAYER-002")]
     public async Task APrivateStrangerReadsAsNothing()
     {
         TargetIs(isPublic: false);
@@ -74,6 +75,7 @@ public sealed class PlayerProfileHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYER-002")]
     public async Task APrivatePlayerYouShareACommunityWithReadsAndNamesTheCommunity()
     {
         TargetIs(isPublic: false);
@@ -87,6 +89,7 @@ public sealed class PlayerProfileHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYER-002")]
     public async Task AnonymousSeesAPublicPlayer()
     {
         TargetIs(isPublic: true);
@@ -101,6 +104,8 @@ public sealed class PlayerProfileHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYER-009")]
+    [Trait("Verifies", "PLAYER-010")]
     public async Task ProfileProjectsStatsAndFolderCompletion()
     {
         TargetIs(isPublic: true);
@@ -132,6 +137,7 @@ public sealed class PlayerProfileHandlerTests
     // A folder is a category, so a half-double counts in the doubles folder the way Double
     // Performance always has (docs/design/rise.md 3.1).
     [Fact]
+    [Trait("Verifies", "PLAYER-009")]
     public async Task HalfDoublesCountInTheDoublesFolder()
     {
         TargetIs(isPublic: true);
@@ -153,6 +159,7 @@ public sealed class PlayerProfileHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYER-010")]
     public async Task ALegacyMixReadsPassesFromTheLegacyStore()
     {
         TargetIs(isPublic: true);

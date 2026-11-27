@@ -36,6 +36,7 @@ public sealed class PlayerRatingSagaTests
     private static readonly DateTimeOffset Now = new(2026, 5, 1, 12, 0, 0, TimeSpan.Zero);
 
     [Fact]
+    [Trait("Verifies", "RATING-001")]
     public async Task UserCreatedSavesZeroedStatsRecord()
     {
         var stats = new Mock<IPlayerStatsRepository>();
@@ -51,6 +52,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RATING-003")]
     public async Task GetTop50ForPlayerExcludesCoOpCharts()
     {
         var single = new ChartBuilder().WithType(ChartType.Single).WithLevel(15).Build();
@@ -76,6 +78,7 @@ public sealed class PlayerRatingSagaTests
     // slot is the bar every projected gain on /Pumbility is measured against, so one of them
     // sitting there prints every suggestion's whole value as if it displaced nothing.
     [Fact]
+    [Trait("Verifies", "RATING-003")]
     public async Task GetTop50ForPlayerExcludesChartsBelowLevelTen()
     {
         var counting = new ChartBuilder().WithType(ChartType.Single).WithLevel(15).Build();
@@ -161,6 +164,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RATING-004")]
     public async Task GetTop50ForPlayerRespectsCountLimitAndOrdersByRatingDescending()
     {
         var c1 = new ChartBuilder().WithType(ChartType.Single).WithLevel(15).Build();
@@ -189,6 +193,7 @@ public sealed class PlayerRatingSagaTests
     [InlineData(null, 100)]
     [InlineData(ChartType.Single, 50)]
     [InlineData(ChartType.Double, 50)]
+    [Trait("Verifies", "RATING-008")]
     public async Task GetTop50CompetitiveTakesOneHundredForAllAndFiftyForFilteredType(
         ChartType? requestType, int expectedTakeCount)
     {
@@ -213,6 +218,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RATING-002")]
     public async Task RecalculateStatsCommandSavesNewStatsAndAlwaysPublishesStatsUpdatedEvent()
     {
         var userId = Guid.NewGuid();
@@ -237,6 +243,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RATING-011")]
     public async Task RecalculateStatsCommandPublishesRatingsImprovedWhenSkillRatingIncreases()
     {
         var userId = Guid.NewGuid();
@@ -258,6 +265,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-012")]
     public async Task CompetitiveGainFlagsTheScoresThatDroveIt()
     {
         // Singles competitive improved and the changed single's Fung score meets the
@@ -285,6 +293,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-012")]
     public async Task AnImproverRowCarriesTheLevelItWasMeasuredAgainst()
     {
         // The flag compares each score against the level as the BATCH opened, then throws that
@@ -314,6 +323,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-013")]
     public async Task APumbilityGainIsCapturedForTheChartThatEarnedIt()
     {
         // A first score on an empty pool: nothing was displaced, so the chart is worth every
@@ -374,6 +384,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-013")]
     public async Task AnAdminRecalculationClaimsNoPumbilityGain()
     {
         // No change set means no old scores, and pricing every chart as if it had just arrived
@@ -400,6 +411,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-015")]
     public async Task RatingGainsBecomeSessionMilestones()
     {
         // Pumbility + Singles competitive gains capture; Doubles didn't gain and the
@@ -428,6 +440,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RATING-012")]
     public async Task RepricingSweepStoresEveryPlayerAndAnnouncesNothing()
     {
         // The sweep's whole purpose is the stored numbers, and its whole risk is the
@@ -478,6 +491,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RATING-012")]
     public async Task RepricingSweepKeepsGoingWhenOnePlayerFails()
     {
         // A mix-wide sweep that aborts on one bad account leaves the mix half re-priced with
@@ -508,6 +522,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-012")]
     public async Task AdminRecalculationWithoutASessionWritesNoImproverFlags()
     {
         var userId = Guid.NewGuid();
@@ -528,6 +543,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-016")]
     public async Task ClimbingTheOfficialBoardMintsARankMilestone()
     {
         var userId = Guid.NewGuid();
@@ -549,6 +565,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-016")]
     public async Task ARankThatDidNotImproveMintsNothing()
     {
         // The guard that keeps an undo quiet: it republishes an empty score event through
@@ -572,6 +589,8 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-016")]
+    [Trait("Verifies", "RATING-010")]
     public async Task APoolBelowTheBoardIsNotRankedAtAll()
     {
         // Outside the top N is not a seat at N+1, and a player who was never on the board
@@ -635,6 +654,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RATING-011")]
     public async Task RecalculateStatsCommandDoesNotPublishRatingsImprovedWhenNothingImproves()
     {
         var userId = Guid.NewGuid();
@@ -696,6 +716,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RATING-002")]
     public async Task CaptureSessionStatsRecalculatesStatsAndPumbilityAndReturnsTheHarvest()
     {
         // The session-snapshot rating step: one dispatch recalculates stats + Pumbility
@@ -730,6 +751,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-016")]
     public async Task CompetitiveMicroGainsUnderAHundredthAreNotMilestones()
     {
         // Revision-2 noise floor: the +0.002-style lines were the poster child of the
@@ -761,6 +783,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-016")]
     public async Task Phoenix2SessionsMintSinglesAndDoublesPumbilityMilestones()
     {
         // P2's title ladder gates on the per-type pools, so pool gains are milestones
@@ -791,6 +814,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RATING-006")]
     public async Task Phoenix2CoOpRatingSumsEveryCoOpChartAtEightyTimesGradePlusPlate()
     {
         // The CO-OP Rating is what the [CO-OP] title ladder gates on: every co-op chart's best
@@ -826,6 +850,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-016")]
     public async Task PhoenixSessionsNeverMintPerTypePumbilityMilestones()
     {
         // Phoenix stays total-only: its S/D ratings exist too, but pre-P2 sessions never
@@ -852,6 +877,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RATING-003")]
     public async Task Phoenix2SkillRatingIsTheMergedTop50AcrossSinglesAndDoubles()
     {
         // Phoenix 2's official overall PUMBILITY is ONE merged top-50; each chart is
@@ -887,6 +913,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RATING-003")]
     public async Task Phoenix2SkillRatingIsAMergedTop50NotTwoPoolsSummed()
     {
         // 30 singles (level 23) outrate 30 doubles (level 20), all clean SG plays. Each
@@ -932,6 +959,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RATING-005")]
     public async Task Phoenix2BrokenPlaysNeverEnterThePools()
     {
         // A broken 995k would top the singles pool if counted; Phoenix 2 excludes it, so
@@ -1011,6 +1039,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RATING-005")]
     public async Task Top50CompetitiveLeavesOutBrokenRuns()
     {
         // A deep partial on a chart well above the player's level would otherwise farm
@@ -1034,6 +1063,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RATING-013")]
     public async Task TheSeasonPassPricesTheSeasonsPoolIntoTheSeasonsRowAndSaysNothing()
     {
         // The same arithmetic a second time over a different pool (docs/design/seasons.md §4.2):
@@ -1168,6 +1198,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RATING-001")]
     public async Task RecalculatingStatsOnAMixWithoutAFormulaReadsAndWritesNothing()
     {
         var stats = new Mock<IPlayerStatsRepository>();
@@ -1182,6 +1213,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RATING-003")]
     public async Task ARiseSessionPricesItsHalfDoublesIntoTheDoublesPoolBesideItsCompetitiveLevel()
     {
         var single = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).WithMix(MixEnum.Rise).Build();
@@ -1226,6 +1258,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-016")]
     public async Task ARisePlayersFirstPumbilityCardReadsFromZeroWhateverTheStoredNumberSays()
     {
         var (saga, userId, chartIds, milestones, stored) = RiseDebutSaga(hasAnnouncedPumbility: false);
@@ -1244,6 +1277,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-016")]
     public async Task ARisePlayerAlreadyAnnouncedMeasuresAgainstTheStoredNumber()
     {
         var (saga, userId, chartIds, _, _) = RiseDebutSaga(hasAnnouncedPumbility: true);
@@ -1256,6 +1290,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-016")]
     public async Task AMixWithAnOfficialSiteNeverReadsItsPumbilityFromZero()
     {
         var single = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).WithMix(MixEnum.Phoenix2).Build();
@@ -1365,6 +1400,8 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RATING-005")]
+    [Trait("Verifies", "RATING-007")]
     public async Task RecalculateStatsIgnoresBrokenScoresEverywhere()
     {
         // A walkoff must not move any stat: competitive level (partial scores deflate small

@@ -71,6 +71,7 @@ public sealed class WipeUserScoresHandlerTests
 
     [Fact]
     [Trait("Verifies", "BEST-013")]
+    [Trait("Verifies", "RATING-018")]
     public async Task AMixScopedWipeOnlyResetsThatMix()
     {
         var (handler, ctx) = Build();
@@ -91,6 +92,7 @@ public sealed class WipeUserScoresHandlerTests
 
     [Fact]
     [Trait("Verifies", "BEST-013")]
+    [Trait("Verifies", "RATING-018")]
     public async Task EveryMixResetsBothParallelPipelines()
     {
         var (handler, ctx) = Build();

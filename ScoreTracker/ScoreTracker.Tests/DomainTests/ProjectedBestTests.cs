@@ -18,6 +18,7 @@ public sealed class ProjectedBestTests
         .WithMix(MixEnum.Phoenix2).WithType(ChartType.Single).WithLevel(22).Build();
 
     [Fact]
+    [Trait("Verifies", "PMBP1-010")]
     public void AHigherScoreKeepsTheBetterPlateYouAlreadyHold()
     {
         // Held 985,708 Superb Game; the projected play is 991,632 Marvelous Game. The best card would

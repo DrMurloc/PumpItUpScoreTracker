@@ -23,6 +23,7 @@ public sealed class PumbilityPoolListTests : ComponentTestBase
     public PumbilityPoolListTests() => this.RenderInteractive();
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-017")]
     public void ThePoolIsBandedByWhatEachChartIsWorthInThePoolVocabularyWithNothingFolded()
     {
         var f = new Fixture().InPool("Mine", place: 1, value: 460).InPool("Shared", place: 2, value: 300);
@@ -52,6 +53,7 @@ public sealed class PumbilityPoolListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-018")]
     public void CompactPutsYourGradeOnOneCornerAndWhatItIsWorthOnTheOther()
     {
         var f = new Fixture().InPool("Shared", place: 1, value: 398.25);
@@ -76,6 +78,7 @@ public sealed class PumbilityPoolListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-018")]
     public void TableCarriesPlaceScoreAndValueAndNoPeersColumns()
     {
         var f = new Fixture().InPool("Shared", place: 7, value: 351.5);
@@ -98,6 +101,7 @@ public sealed class PumbilityPoolListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-020")]
     public void TheShareSectionsCarryThePoolsOwnValueOnEveryTile()
     {
         // The download prices the PUMBILITY chip off the tile's pool value, so the picture and the
@@ -112,6 +116,7 @@ public sealed class PumbilityPoolListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-015")]
     public void AnEmptyPoolSaysSo()
     {
         var f = new Fixture();
@@ -124,6 +129,7 @@ public sealed class PumbilityPoolListTests : ComponentTestBase
     // ------------------------------------------------------------------ fixture
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-018")]
     public void AStandingColoursTheScoreWithoutPuttingPeersInTheBody()
     {
         // Both halves matter. The score is the viewer’s own, so it wears where it stands among
@@ -157,6 +163,7 @@ public sealed class PumbilityPoolListTests : ComponentTestBase
     ///     2026-09-06). The delegate has to reach the score itself, which is what draws them.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PMBBRK-018")]
     public void ThePagesBoardHandlerReachesTheScoreThatDrawsTheSourceRows()
     {
         var f = new Fixture().InPool("Mine", place: 1, value: 460);

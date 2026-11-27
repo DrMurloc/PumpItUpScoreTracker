@@ -93,6 +93,7 @@ public sealed class V2PlayerStatsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "RATING-016")]
     public async Task StatsAreThePumbilityPageNumbersRoundedForPresentation()
     {
         SetupStats(Stats(ApiTestData.PublicUserId, 17173.291));
@@ -122,6 +123,7 @@ public sealed class V2PlayerStatsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "RATING-017")]
     public async Task TheBulkRanksByPumbilityCarriesTheTotalAndSkipsPlayersWithoutARecord()
     {
         // The third user shared but has no record in the mix.
@@ -139,6 +141,7 @@ public sealed class V2PlayerStatsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "RATING-016")]
     public async Task ASharedPlayerWithoutARecordIs404OnTheSingleRead()
     {
         var result = await Controller(ToolId).GetPlayerStats(ApiTestData.PrivateUserId.ToString(), "Phoenix2");
@@ -153,6 +156,7 @@ public sealed class V2PlayerStatsApiShapeTests
     /// </summary>
     [Fact]
     [Trait("Verifies", "APIAUTH-006")]
+    [Trait("Verifies", "RATING-016")]
     public async Task AnUnsharedPlayerIs404AndTheirStatsAreNeverRead()
     {
         SetupStats(Stats(ThirdUserId, 19000));
@@ -165,6 +169,7 @@ public sealed class V2PlayerStatsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "RATING-016")]
     public async Task ALegacyMixIs404OnBothReadsBeforeAnythingIsRead()
     {
         var single = await Controller(null).GetPlayerStats("me", "FiestaEx");
@@ -182,6 +187,7 @@ public sealed class V2PlayerStatsApiShapeTests
 
     [Fact]
     [Trait("Verifies", "APIAUTH-007")]
+    [Trait("Verifies", "RATING-017")]
     public async Task TheBulkAppliesTheCommunityFilterBeforeItReadsAnyStats()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetCommunityMembersForViewerQuery>(), It.IsAny<CancellationToken>()))
@@ -204,6 +210,7 @@ public sealed class V2PlayerStatsApiShapeTests
     /// </summary>
     [Fact]
     [Trait("Verifies", "APICONV-008")]
+    [Trait("Verifies", "RATING-017")]
     public async Task TheBulkPagesByKeysetAndACursorFromAnotherCommunityIsRejected()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetCommunityMembersForViewerQuery>(), It.IsAny<CancellationToken>()))
@@ -234,6 +241,7 @@ public sealed class V2PlayerStatsApiShapeTests
     ///     template stays a literal. This pins the templates the precedence rests on.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "RATING-017")]
     public void TheBulkStatsRouteIsALiteralBesideThePlayerIdRoute()
     {
         static string Template(string action) => typeof(PlayersController).GetMethod(action)!

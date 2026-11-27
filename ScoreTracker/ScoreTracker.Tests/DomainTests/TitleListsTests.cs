@@ -13,12 +13,14 @@ namespace ScoreTracker.Tests.DomainTests;
 public sealed class TitleListsTests
 {
     [Fact]
+    [Trait("Verifies", "TITLE-001")]
     public void PhoenixHasDifficultyTitlesToHunt()
     {
         Assert.True(TitleLists.HasDifficultyTitles(MixEnum.Phoenix));
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-001")]
     public void Phoenix2HasNoneWhichIsWhatTriggersTheTitleHuntFallback()
     {
         // P2's 272 titles are pumbility ladders, grade badges and play counts — none are

@@ -9,6 +9,8 @@ namespace ScoreTracker.Tests.DomainTests;
 public sealed class RecapPlayerTypeCalculatorTests
 {
     [Fact]
+    [Trait("Verifies", "RATING-014")]
+    [Trait("Verifies", "RECAP-011")]
     public void FewerThanTenScoresProducesNoType()
     {
         var scores = Enumerable.Repeat((PhoenixScore)999_000, 9).ToArray();
@@ -33,6 +35,7 @@ public sealed class RecapPlayerTypeCalculatorTests
     [InlineData(980_000, RecapPlayerType.Competitive)]
     [InlineData(994_999, RecapPlayerType.Competitive)]
     [InlineData(995_000, RecapPlayerType.Perfectionist)]
+    [Trait("Verifies", "RATING-014")]
     public void PhoenixBandsOnItsOwnAaaToSssPlusFloors(int score, RecapPlayerType expected)
     {
         var scores = Enumerable.Repeat((PhoenixScore)score, 10).ToArray();
@@ -51,6 +54,7 @@ public sealed class RecapPlayerTypeCalculatorTests
     [InlineData(980_000, RecapPlayerType.Competitive)]
     [InlineData(984_999, RecapPlayerType.Competitive)]
     [InlineData(985_000, RecapPlayerType.Perfectionist)]
+    [Trait("Verifies", "RATING-014")]
     public void Phoenix2BandsOnItsOwnSToSsPlusFloors(int score, RecapPlayerType expected)
     {
         var scores = Enumerable.Repeat((PhoenixScore)score, 10).ToArray();
@@ -77,6 +81,7 @@ public sealed class RecapPlayerTypeCalculatorTests
     [Theory]
     [InlineData(MixEnum.Phoenix)]
     [InlineData(MixEnum.XX)]
+    [Trait("Verifies", "RATING-014")]
     public void AnyMixButPhoenix2ReadsPhoenixsFloors(MixEnum mix)
     {
         Assert.Equal(RecapPlayerType.PassRefiner, RecapPlayerTypeCalculator.FromAverage(950_000, mix));

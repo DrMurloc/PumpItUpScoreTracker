@@ -16,6 +16,7 @@ namespace ScoreTracker.Tests.ApplicationTests;
 public sealed class GetLedgerActivityStatsHandlerTests
 {
     [Fact]
+    [Trait("Verifies", "WELCOME-006")]
     public async Task ClipsThePulseToTheFirstDayWithActivity()
     {
         var stats = new Mock<ILedgerStatsRepository>();
@@ -45,6 +46,7 @@ public sealed class GetLedgerActivityStatsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "WELCOME-006")]
     public async Task UsesTheFullWindowOnceActivityReachesTheFloor()
     {
         var stats = new Mock<ILedgerStatsRepository>();
@@ -67,6 +69,7 @@ public sealed class GetLedgerActivityStatsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "WELCOME-006")]
     public async Task RequestsExactlyThirtyDaysEndingTodayUtc()
     {
         var stats = new Mock<ILedgerStatsRepository>();
@@ -85,6 +88,7 @@ public sealed class GetLedgerActivityStatsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "WELCOME-005")]
     public async Task SumsBothScoreModelsIntoTheHeadlineTotal()
     {
         var stats = new Mock<ILedgerStatsRepository>();

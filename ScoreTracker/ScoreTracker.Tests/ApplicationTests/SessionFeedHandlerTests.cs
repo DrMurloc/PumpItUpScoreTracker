@@ -41,6 +41,7 @@ public sealed class SessionFeedHandlerTests
 
     [Fact]
     [Trait("Verifies", "SCOREAPI-009")]
+    [Trait("Verifies", "SESSION-001")]
     public async Task NonPublicPlayersReadAsAnEmptyPageToOtherPlayers()
     {
         var ctx = new HandlerContext(isPublic: false, viewerId: Guid.NewGuid());
@@ -56,6 +57,7 @@ public sealed class SessionFeedHandlerTests
 
     [Fact]
     [Trait("Verifies", "SCOREAPI-009")]
+    [Trait("Verifies", "SESSION-001")]
     public async Task NonPublicPlayersStillReadTheirOwnSessions()
     {
         var ctx = new HandlerContext(isPublic: false, viewerId: UserId);
@@ -331,6 +333,7 @@ public sealed class SessionFeedHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-006")]
     public async Task GroupsCarryDominantSourceAndTimeSpan()
     {
         var sessionId = Guid.NewGuid();
@@ -399,6 +402,7 @@ public sealed class SessionFeedHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-004")]
     public async Task ALinkToAnyImportOfANightOpensTheWholeNightClassified()
     {
         // Each import still sends its own Discord card, and each card links its own import.
@@ -424,6 +428,7 @@ public sealed class SessionFeedHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-005")]
     public async Task ALinkToAnImportWithNoPlaysLeftFindsNothing()
     {
         // Only an undo removes a stored session's plays, and the page says so rather than guess.

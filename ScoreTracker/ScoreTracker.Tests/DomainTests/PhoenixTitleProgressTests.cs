@@ -19,6 +19,7 @@ public sealed class PhoenixTitleProgressTests
         new(Guid.NewGuid(), score, PhoenixPlate.PerfectGame, isBroken, DateTimeOffset.UtcNow);
 
     [Fact]
+    [Trait("Verifies", "TITLE-007")]
     public void RequiredAaCountForDifficultyTitleIsCeilingOfRequiredRatingOverBaseRating()
     {
         var level = DifficultyLevel.From(20);
@@ -68,6 +69,7 @@ public sealed class PhoenixTitleProgressTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-007")]
     public void ParagonLevelIsNoneForNonDifficultyTitlesEvenAfterAttempts()
     {
         var basicTitle = new PhoenixBasicTitle(Name.From("Welcome"), "Welcome");
@@ -80,6 +82,7 @@ public sealed class PhoenixTitleProgressTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-007")]
     public void ParagonLevelClimbsAsAaPlusAttemptsAccumulate()
     {
         // RequiredRating = BaseRating * 1 → RequiredAaCount = 1, so a single AA attempt
@@ -154,6 +157,7 @@ public sealed class PhoenixTitleProgressTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-017")]
     public void AdditionalNoteReportsPassRangeForIncompleteDifficultyTitle()
     {
         var level = DifficultyLevel.From(20);
@@ -173,6 +177,7 @@ public sealed class PhoenixTitleProgressTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-017")]
     public void AdditionalNoteReportsPassRangeForAPhoenix2CoOpTitleOnItsOwnScale()
     {
         // 1,000 to go: 9 perfects (121.60 each) at best, 10 bare AAs (109.60) at most —

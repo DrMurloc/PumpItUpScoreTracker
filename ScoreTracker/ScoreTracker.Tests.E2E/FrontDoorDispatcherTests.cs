@@ -49,6 +49,8 @@ public sealed class FrontDoorDispatcherTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "WELCOME-001")]
+    [Trait("Verifies", "WELCOME-002")]
     public async Task AnonymousRootServesTheCircuitFreeFrontDoor()
     {
         await _page.GotoAsync("/");
@@ -68,6 +70,7 @@ public sealed class FrontDoorDispatcherTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "WELCOME-001")]
     public async Task AnonymousLoginRouteAlsoServesTheFrontDoor()
     {
         await _page.GotoAsync("/Login");
@@ -93,6 +96,7 @@ public sealed class FrontDoorDispatcherTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "WELCOME-001")]
     public async Task SignedInRootServesTheHomeDashboard()
     {
         await SignInAsync();
@@ -104,6 +108,7 @@ public sealed class FrontDoorDispatcherTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "WELCOME-001")]
     public async Task SignedInLoginRouteRedirectsHome()
     {
         await SignInAsync();

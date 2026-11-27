@@ -47,6 +47,7 @@ public sealed class PumbilityPageSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-016")]
     public async Task TheWaitingRoomIsWhatHasToCrossTheLine()
     {
         var ctx = new PageContext().WithPool(60, ChartType.Single, 20);
@@ -60,6 +61,7 @@ public sealed class PumbilityPageSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-016")]
     public async Task ThePoolReportsHowFlatItIs()
     {
         var ctx = new PageContext().WithPool(55, ChartType.Single, 20);
@@ -119,6 +121,7 @@ public sealed class PumbilityPageSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBP1-010")]
     public async Task InPhoenix2YourOwnPhoenix1ScoresBecomeTargets()
     {
         // The point of the feature: charts from your Phoenix 1 pool you have not scored here
@@ -133,6 +136,7 @@ public sealed class PumbilityPageSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBP1-011")]
     public async Task AScoreYouAlreadyHitBeatsAnEstimateOfWhatYouMight()
     {
         // Both sources have an opinion on the same chart. There is no better evidence than a
@@ -150,6 +154,7 @@ public sealed class PumbilityPageSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBP1-010")]
     public async Task CarryoverSuggestionsReachPastTheFiftiethScore()
     {
         // The gap this closes: capping suggestions at the pool hid rows carrying the best
@@ -166,6 +171,7 @@ public sealed class PumbilityPageSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBP1-003")]
     public async Task ThePoolFiguresStillMeanTheTopFiftyAfterReadingDeeper()
     {
         // Reading past the fiftieth is for suggestions only. PUMBILITY IS the top fifty, so
@@ -196,6 +202,7 @@ public sealed class PumbilityPageSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBP1-011")]
     public async Task AChartBothSourcesNameSpendsOneSlotNotTwo()
     {
         // The merge dedups by chart before the cut. A duplicate would eat one of the hundred
@@ -211,6 +218,7 @@ public sealed class PumbilityPageSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBP1-010")]
     public async Task OnPhoenix1NothingClaimsToBeCarriedOver()
     {
         var ctx = new PageContext().WithPool(55, ChartType.Single, 20);
@@ -222,6 +230,7 @@ public sealed class PumbilityPageSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBP1-004")]
     public async Task TheCarryoverShowsWhichPoolPhoenix2WouldGiveYou()
     {
         // Phoenix 2 pays a Singles chart one level up, so a pool of S22s and D23s
@@ -238,6 +247,8 @@ public sealed class PumbilityPageSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBP1-003")]
+    [Trait("Verifies", "PMBP1-010")]
     public async Task AChartWithNoPhoenix2AppearanceIsNeverATarget()
     {
         // You cannot go and play it. It used to be counted in a fact tile as well, which the
@@ -253,6 +264,7 @@ public sealed class PumbilityPageSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBP1-003")]
     public async Task ARepricedScoreIsPricedAtThePhoenix2LevelNotThePhoenix1One()
     {
         // Phoenix 2 rerated the charts it inherited rather than restepping them, so the level
@@ -276,6 +288,7 @@ public sealed class PumbilityPageSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBP1-006")]
     public async Task TheCarryoverSaysWhereTheRecordWouldLandOnAllThreeLadders()
     {
         var ctx = new PageContext().WithPhoenixScores(ChartType.Single, 24, 55, 995_000);
@@ -293,6 +306,7 @@ public sealed class PumbilityPageSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBP1-010")]
     public async Task AChartYouDidBetterOnInPhoenix1IsATargetPricedAtTheDifference()
     {
         // 985k there against 900k here is a gain worth playing for. It used to be dropped
@@ -314,6 +328,7 @@ public sealed class PumbilityPageSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBP1-010")]
     public async Task ACarriedScoreKeepsTheBetterPlateYouHoldHere()
     {
         // Clematis Rapsodia S22: 991,632 Marvelous Game in Phoenix 1, 985,708 Superb Game here. The
@@ -333,6 +348,7 @@ public sealed class PumbilityPageSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBP1-010")]
     public async Task ACarriedPlateYouHitInPhoenix1IsPricedAtYourScoreHere()
     {
         // A lower Phoenix 1 score with a better plate. On its own it is worth less than what is held
@@ -356,6 +372,7 @@ public sealed class PumbilityPageSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-004")]
     public async Task TheProjectedAverageUsesTheSamePlateRuleAsTheGains()
     {
         // The Phoenix 1 plate is the better one here. Priced at the plate held, the rail would read
@@ -379,6 +396,7 @@ public sealed class PumbilityPageSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBP1-011")]
     public async Task APlateOnlyCarriedRowLeavesALargerPeerEstimateStanding()
     {
         // S22: 982,000 Superb Game in Phoenix 1, 988,000 Marvelous Game here, and the peers project
@@ -406,6 +424,7 @@ public sealed class PumbilityPageSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBP1-011")]
     public async Task APlateOnlyCarriedRowOutweighsASmallerPeerEstimate()
     {
         // The same Phoenix 1 plate against peers who barely clear the score held: the plate pays
@@ -429,6 +448,7 @@ public sealed class PumbilityPageSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBP1-011")]
     public async Task ACarriedScoreAboveTheOneHeldReplacesEvenABiggerEstimate()
     {
         // A Phoenix 1 score that beats the hold is a number the player has hit, so it wins whatever
@@ -485,6 +505,8 @@ public sealed class PumbilityPageSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBP1-009")]
+    [Trait("Verifies", "PMBP1-010")]
     public async Task ABrokenRunHereDoesNotCountAsHavingScoredTheChart()
     {
         // A stage break rates zero, so it displaces nothing — and a chart you broke on is
@@ -504,6 +526,7 @@ public sealed class PumbilityPageSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBP1-007")]
     public async Task TheCarryoverCountsWhatYouHaveNotScoredHereYet()
     {
         var ctx = new PageContext().WithPhoenixScores(ChartType.Single, 22, 55, 985_000);
@@ -515,6 +538,7 @@ public sealed class PumbilityPageSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-002")]
     public async Task PhoenixHasNoTitleRailsBecauseItHasNoPumbilityLadders()
     {
         // Phoenix2PumbilityTitle is the only PUMBILITY-threshold title that exists, so there is
@@ -529,6 +553,8 @@ public sealed class PumbilityPageSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-003")]
+    [Trait("Verifies", "PMBBRK-004")]
     public async Task TheAskIsTheNextRungSpreadOverAFullPool()
     {
         // The device the whole section turns on: a pool is fifty charts, so a threshold is a
@@ -547,6 +573,7 @@ public sealed class PumbilityPageSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-004")]
     public async Task TheAverageIsOverTheChartsYouHoldNotAFullFifty()
     {
         // A ten-chart pool averaging ~400 must read ~400. Spread over fifty it read ~80 — a
@@ -565,6 +592,8 @@ public sealed class PumbilityPageSagaTests
     [InlineData(null, PumbilityPool.Total)]
     [InlineData(ChartType.Single, PumbilityPool.Singles)]
     [InlineData(ChartType.Double, PumbilityPool.Doubles)]
+    [Trait("Verifies", "PMBBRK-002")]
+    [Trait("Verifies", "PMBBRK-021")]
     public async Task TheRailFollowsThePoolSelector(ChartType? scope, PumbilityPool expected)
     {
         // The selector already re-ranks the total, the bar, the curve, the board and the
@@ -579,6 +608,7 @@ public sealed class PumbilityPageSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-002")]
     public async Task AnEmptyPoolStillGetsItsRailRatherThanNone()
     {
         // Nothing scored in Doubles yet is the not-started shape, not an absent section — the
@@ -598,6 +628,7 @@ public sealed class PumbilityPageSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-005")]
     public async Task TheAskNamesAChartThatWouldMeetIt()
     {
         // A per-chart value is only useful once you can picture the chart, so the rail resolves
@@ -623,6 +654,7 @@ public sealed class PumbilityPageSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-004")]
     public async Task TheProjectedPoolSaysWhetherTheSuggestionsCanReachTheRung()
     {
         // The realism check: what the fifty would average if every suggestion landed. Read
@@ -661,6 +693,7 @@ public sealed class PumbilityPageSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-007")]
     public async Task OnPhoenixTheBreakdownAttributesNothingToPlates()
     {
         // The whole reason the band exists: Phoenix 1's plate modifiers are all 1.0, so there
@@ -677,6 +710,7 @@ public sealed class PumbilityPageSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-006")]
     public async Task TheBreakdownIsTheTotalItSplitsAndTheChartsAreMostOfIt()
     {
         var ctx = new PageContext().WithPool(50, ChartType.Single, 21);
@@ -695,6 +729,7 @@ public sealed class PumbilityPageSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-007")]
     public async Task ThePlateCeilingIsWhatPerfectPlatesOnEveryChartWouldAdd()
     {
         var ctx = new PageContext().WithPool(50, ChartType.Single, 21);
@@ -709,6 +744,8 @@ public sealed class PumbilityPageSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBP1-003")]
+    [Trait("Verifies", "PMBP1-004")]
     public async Task AChartWorthNothingTakesNoSlotInTheRepricedPool()
     {
         // Forty-five charts that pay and ten that cannot: below level 10 the base rating is

@@ -37,6 +37,7 @@ public sealed class PhoenixDifficultyTitleTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-002")]
     public void CompletionProgressReturnsZeroWhenAttemptIsBroken()
     {
         var title = Title(level: 20);
@@ -55,6 +56,7 @@ public sealed class PhoenixDifficultyTitleTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-003")]
     public void CompletionProgressIsBaseRatingTimesLetterGradeModifier()
     {
         var level = DifficultyLevel.From(20);

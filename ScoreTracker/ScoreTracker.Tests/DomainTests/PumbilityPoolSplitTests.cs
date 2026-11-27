@@ -49,6 +49,7 @@ public sealed class PumbilityPoolSplitTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-011")]
     public void TheAverageIsTheMeanOverThePeersHoldingAFullFifty()
     {
         var thirtySingles = Fifty(singles: 30);
@@ -66,6 +67,7 @@ public sealed class PumbilityPoolSplitTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-011")]
     public void NobodyHoldingAFullFiftyMeansNoAverage()
     {
         var short_ = Enumerable.Range(0, 49).Select(i => new PricedRecord(ChartType.Double, 350 - i)).ToArray();

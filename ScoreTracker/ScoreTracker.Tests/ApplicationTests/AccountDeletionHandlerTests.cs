@@ -38,6 +38,7 @@ public sealed class AccountDeletionHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "DELDATA-010")]
     public async Task TheAdminAccountCannotDeleteItself()
     {
         // It administers the site and owns the World community. No self-serve flow should be
@@ -53,6 +54,7 @@ public sealed class AccountDeletionHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "DELDATA-011")]
     public async Task OwningACommunityRefusesAndSaysWhich()
     {
         var userId = Guid.NewGuid();
@@ -69,6 +71,7 @@ public sealed class AccountDeletionHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "DELDATA-013")]
     public async Task SchedulingHidesTheAccountAndSnapshotsWhatToRestore()
     {
         var userId = Guid.NewGuid();
@@ -90,6 +93,7 @@ public sealed class AccountDeletionHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "DELDATA-016")]
     public async Task CancellingRestoresTheSnapshot()
     {
         var userId = Guid.NewGuid();

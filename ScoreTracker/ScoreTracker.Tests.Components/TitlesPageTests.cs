@@ -70,6 +70,7 @@ public sealed class TitlesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-010")]
     public void DrawsOneRailPerLadderRatherThanOneRowPerTitle()
     {
         var page = Render();
@@ -92,6 +93,7 @@ public sealed class TitlesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-011")]
     public void ATitleOnlyTheImportCanAwardIsMarkedAndCarriesNoFill()
     {
         var page = Render();
@@ -104,6 +106,7 @@ public sealed class TitlesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-011")]
     public void AnUnearnedComputedRungIsNeverMarkedOfficial()
     {
         var page = Render();
@@ -113,6 +116,7 @@ public sealed class TitlesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-009")]
     public void TheStandingBarNamesTheTitleYouWearAndCountsWhatYouHold()
     {
         WithTitles(new HashSet<Name> { "Intermediate Lv. 1", "Intermediate Lv. 2", "GOLD MEMBER" });
@@ -123,6 +127,7 @@ public sealed class TitlesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-008")]
     public void ASignedOutVisitorSeesTheCatalogueAndAnInvitationRatherThanProgress()
     {
         CurrentUser.Setup(c => c.IsLoggedIn).Returns(false);
@@ -135,6 +140,7 @@ public sealed class TitlesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-016")]
     public void FilteringToEarnedHidesEveryRailWithNothingEarnedOnIt()
     {
         WithTitles(new HashSet<Name> { "Intermediate Lv. 1" });
@@ -150,6 +156,7 @@ public sealed class TitlesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-016")]
     public void SearchingMatchesTheChartATitleAsksForNotJustItsName()
     {
         var page = Render();
@@ -166,6 +173,7 @@ public sealed class TitlesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-016")]
     public void ASearchThatMatchesNothingSaysSoInsteadOfRenderingEmptySections()
     {
         var page = Render();
@@ -181,6 +189,7 @@ public sealed class TitlesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-017")]
     public void ClickingARungOpensItsDetailAndAsksForItsHolders()
     {
         var page = Render();
@@ -194,6 +203,7 @@ public sealed class TitlesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-017")]
     public void ClosingTheDrawerStaysClosedWhenTheRestOfThePageRerenders()
     {
         // Field test: dismissing the drawer left the selected rung set, so the next render of
@@ -212,6 +222,7 @@ public sealed class TitlesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-017")]
     public void DismissingTheDrawerAnyOtherWayAlsoClearsTheSelection()
     {
         // The scrim and Escape come back through MudDrawer's OpenChanged rather than through
@@ -226,6 +237,7 @@ public sealed class TitlesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-017")]
     public void TheDetailOfAnImportOnlyTitleExplainsItselfInsteadOfShowingABar()
     {
         var page = Render();
@@ -237,6 +249,7 @@ public sealed class TitlesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-017")]
     public void TheDetailOfAComputedTitleShowsTheClimbFromTheRungBelowIt()
     {
         var page = Render();
@@ -250,6 +263,7 @@ public sealed class TitlesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-018")]
     public void RarityIsPrintedBesideItsColourRatherThanBeingColourAlone()
     {
         WithRarity(new Dictionary<Name, int> { [(Name)"The Master"] = 8 }, 1562);
@@ -262,6 +276,7 @@ public sealed class TitlesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-020")]
     public void PhoenixHasNoSuggestedLevelBecauseThatReadIsPhoenixTwoOnly()
     {
         var page = Render();
@@ -301,6 +316,7 @@ public sealed class TitlesPageTests : ComponentTestBase
     ///     could never move past either end of.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "TITLE-019")]
     public async Task AChartTitleShowsItsChartAsACardInsteadOfASentence()
     {
         WithCharts(XxSingleBoss);
@@ -315,6 +331,7 @@ public sealed class TitlesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-019")]
     public async Task TheCardCarriesYourScoreTheWayEveryChartCardDoes()
     {
         WithCharts(XxSingleBoss);
@@ -335,6 +352,7 @@ public sealed class TitlesPageTests : ComponentTestBase
     ///     to 990,000 is a climb the bar actually measures.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "TITLE-019")]
     public async Task ASkillRungAsksForItsGradeAndKeepsItsClimb()
     {
         WithCharts(DrillSeven);
@@ -354,6 +372,7 @@ public sealed class TitlesPageTests : ComponentTestBase
     /// </summary>
     [Fact]
     [Trait("Verifies", "DETAILS-001")]
+    [Trait("Verifies", "TITLE-019")]
     public async Task TappingTheCardOpensChartDetailsOverTheDrawer()
     {
         WithCharts(XxSingleBoss);
@@ -370,6 +389,7 @@ public sealed class TitlesPageTests : ComponentTestBase
 
     /// <summary>A song that has not imported yet leaves the title as it was: its sentence, no card.</summary>
     [Fact]
+    [Trait("Verifies", "TITLE-019")]
     public async Task ATitleWhoseChartIsNotInTheCatalogKeepsItsSentence()
     {
         var page = Render();
@@ -385,6 +405,7 @@ public sealed class TitlesPageTests : ComponentTestBase
     ///     two it is in one word. A numbered skill rail stays numbered.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "TITLE-010")]
     public void BossCellsCarryTheirChartAndSkillRailsStayNumbered()
     {
         WithCharts(XxSingleBoss, DrillSeven);

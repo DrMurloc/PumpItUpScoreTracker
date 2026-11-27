@@ -35,6 +35,8 @@ public sealed class PiuGameLoginTests : IAsyncLifetime
     ///     comes straight back; a brand-new one goes through setup first (the next test).
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SIGNIN-008")]
+    [Trait("Verifies", "WELCOME-004")]
     public async Task SigningInFromAPageReturnsTheVisitorToIt()
     {
         await PiuGameLoginFlow.LogInAsNewUserAsync(_page);
@@ -69,6 +71,8 @@ public sealed class PiuGameLoginTests : IAsyncLifetime
     ///     signing up from a tool's invite link takes.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SETUP-009")]
+    [Trait("Verifies", "SIGNIN-008")]
     public async Task ANewAccountGoesBackToThePageItStartedFromAfterSetup()
     {
         await _page.GotoAsync("/Login?returnUrl=%2FCommunityTools");
@@ -88,6 +92,7 @@ public sealed class PiuGameLoginTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SIGNIN-004")]
     public async Task FirstPiuGameLoginCreatesTheAccountAndSignsTheBrowserIn()
     {
         await PiuGameLoginFlow.LogInAsNewUserAsync(_page);
@@ -113,6 +118,9 @@ public sealed class PiuGameLoginTests : IAsyncLifetime
     ///     carrying its own provenance.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SETUP-003")]
+    [Trait("Verifies", "SETUP-006")]
+    [Trait("Verifies", "SIGNIN-005")]
     public async Task ANewAccountIsTakenToSetupBeforeTheDashboard()
     {
         await PiuGameLoginFlow.SignUpAsync(_page);
@@ -135,6 +143,7 @@ public sealed class PiuGameLoginTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SIGNIN-006")]
     public async Task InvalidPiuGameCredentialsBounceBackToTheFormWithAnError()
     {
         // Take the login stubs down to the "wrong password" shape: piugame still answers,

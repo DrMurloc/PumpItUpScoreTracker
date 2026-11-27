@@ -28,6 +28,7 @@ public sealed class Phoenix2ProjectionCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-021")]
     public void NothingCarriesOverMeansNoProjection()
     {
         var record = Record(new ChartBuilder().Build(), 950_000);
@@ -37,6 +38,7 @@ public sealed class Phoenix2ProjectionCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-021")]
     public void PoolsSplitSinglesAndDoublesAndTotalIsAMergedTop50()
     {
         // Two charts fit inside one merged top-50, so the total here coincides with
@@ -56,6 +58,7 @@ public sealed class Phoenix2ProjectionCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-021")]
     public void TotalIsAMergedTop50NotTwoPoolsSummed()
     {
         // 30 singles (level 22) outrate 30 doubles (level 20). Each per-type pool holds all
@@ -83,6 +86,7 @@ public sealed class Phoenix2ProjectionCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-021")]
     public void ChartsCutFromPhoenix2AreRescoredAtTheirNewLevels()
     {
         // The same chart id carries a different level in Phoenix 2 — the projection must
@@ -101,6 +105,7 @@ public sealed class Phoenix2ProjectionCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-021")]
     public void PoolsCapAtTheTopFifty()
     {
         var charts = Enumerable.Range(0, 55)
@@ -115,6 +120,7 @@ public sealed class Phoenix2ProjectionCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-021")]
     public void ProjectedTitlesPickTheHighestReachedRung()
     {
         Assert.Equal("[S] INTERMEDIATE LV.1",

@@ -177,6 +177,8 @@ public sealed class ProfilePanelTests : ComponentTestBase
     ///     writes the setting, switching off clears it, and neither reloads the page.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ACCOUNT-007")]
+    [Trait("Verifies", "HARDMODE-014")]
     public async Task HardmodeStartsOffAndItsSwitchWritesAndClearsTheOptIn()
     {
         var panel = RenderWithStoredLanguage(null);
@@ -211,6 +213,7 @@ public sealed class ProfilePanelTests : ComponentTestBase
     [InlineData(MixEnum.Phoenix2)]
     [InlineData(MixEnum.Rise)]
     [Trait("Verifies", "SHEET-012")]
+    [Trait("Verifies", "ACCOUNT-010")]
     public async Task DownloadScoresHandsBackAFileTheUploadReads(MixEnum mix)
     {
         var passed = ScoreFileRoundTrip.CatalogChart(mix, "Conflict", ChartType.Single, 17);
@@ -239,6 +242,7 @@ public sealed class ProfilePanelTests : ComponentTestBase
 
     /// <summary>Every mix before Phoenix keeps its records under its own name, and only XX's used to be read.</summary>
     [Fact]
+    [Trait("Verifies", "ACCOUNT-010")]
     public async Task DownloadScoresOnAnOlderMixReadsThatMixsRecords()
     {
         _uiSettings.Setup(u => u.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(MixEnum.Prime2);

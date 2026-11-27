@@ -49,6 +49,7 @@ public sealed class PumbilityPoolSectionTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-015")]
     public void TheBlockIsTheCurveThenTheControlsThenTheFifty()
     {
         var f = new Fixture(poolSize: 3);
@@ -71,6 +72,7 @@ public sealed class PumbilityPoolSectionTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-019")]
     public async Task ADensityPickIsRememberedForThisPage()
     {
         var f = new Fixture(poolSize: 2);
@@ -99,6 +101,7 @@ public sealed class PumbilityPoolSectionTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-015")]
     public void AnEmptyPoolShowsTheEmptyStateAndNoControls()
     {
         var f = new Fixture(poolSize: 0);
@@ -111,6 +114,7 @@ public sealed class PumbilityPoolSectionTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-019")]
     public void ASavedFoldAppliesEvenWhenTheSettingLandsAfterTheFirstPaint()
     {
         // The settings accessor is a database round trip, so the block paints once before it

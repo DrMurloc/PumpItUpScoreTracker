@@ -27,6 +27,8 @@ public sealed class FolderLevelCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-002")]
+    [Trait("Verifies", "FOLDER-004")]
     public void AveragesOnlyThePlayedChartsSoUnplayedNeverDragTheGradeDown()
     {
         var (charts, scores) = Folder(ChartType.Single, 22, 10, 950_000, 930_000, 910_000);
@@ -40,6 +42,7 @@ public sealed class FolderLevelCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-004")]
     public void AnUntouchedFolderHasNoGradeRatherThanAnF()
     {
         var (charts, scores) = Folder(ChartType.Double, 20, 8);
@@ -53,6 +56,7 @@ public sealed class FolderLevelCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-003")]
     public void CompletionFloorsSoAlmostCompleteNeverReadsAsALamp()
     {
         var (charts, scores) = Folder(ChartType.Single, 22, 97,
@@ -66,6 +70,7 @@ public sealed class FolderLevelCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-003")]
     public void EveryChartPlayedIsALampAtOneHundredPercent()
     {
         var (charts, scores) = Folder(ChartType.Single, 24, 4, 900_000, 880_000, 870_000, 890_000);
@@ -78,6 +83,7 @@ public sealed class FolderLevelCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-003")]
     public void GrowingTheFolderMovesCompletionButNeverTheGrade()
     {
         var (charts, scores) = Folder(ChartType.Single, 22, 50, Enumerable.Repeat(940_000, 45).ToArray());
@@ -95,6 +101,7 @@ public sealed class FolderLevelCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-001")]
     public void FoldersAreSplitByChartTypeSoS18AndD18AreSeparate()
     {
         var singles = Folder(ChartType.Single, 18, 4, 990_000, 990_000);
@@ -111,6 +118,7 @@ public sealed class FolderLevelCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-001")]
     public void CoOpFoldersKeyOnPlayerCountAndBehaveLikeAnyOtherFolder()
     {
         var (charts, scores) = Folder(ChartType.CoOp, 2, 5, 980_000, 970_000);
@@ -124,6 +132,7 @@ public sealed class FolderLevelCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-004")]
     public void TheSameAverageGradesLowerInPhoenix2WhereTheFloorsAreHigher()
     {
         var (charts, scores) = Folder(ChartType.Single, 22, 2, 930_000, 930_000);
@@ -153,6 +162,7 @@ public sealed class FolderLevelCalculatorTests
         new(mix, ChartType.Single, DifficultyLevel.From(22), size, played, tierScore, tierScore);
 
     [Fact]
+    [Trait("Verifies", "FOLDER-009")]
     public void AFolderSeenForTheFirstTimeAnnouncesNothing()
     {
         // The seed-silently rule: without it a first import of a few thousand scores would emit a
@@ -162,6 +172,7 @@ public sealed class FolderLevelCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-009")]
     public void CrossingATierAnnouncesTheCrossingAndCarriesTheCurrentGrade()
     {
         var before = Standing(100, 59, 940_000);
@@ -180,6 +191,7 @@ public sealed class FolderLevelCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-009")]
     public void ImprovingTheGradeInsideOneTierAnnouncesOnlyTheGrade()
     {
         var before = Standing(100, 90, 930_000);
@@ -197,6 +209,7 @@ public sealed class FolderLevelCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-009")]
     public void AFolderGainingChartsIsNotAMilestoneEvenThoughCompletionMoved()
     {
         var before = Standing(50, 45, 940_000);
@@ -206,6 +219,7 @@ public sealed class FolderLevelCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-009")]
     public void AWeakNewPassThatDropsTheAverageIsNotAnnounced()
     {
         var before = Standing(100, 90, 940_000);
@@ -215,6 +229,7 @@ public sealed class FolderLevelCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-009")]
     public void ALampCarriesTheHundredPercentTier()
     {
         var before = Standing(10, 9, 900_000);
@@ -256,6 +271,7 @@ public sealed class FolderLevelCalculatorTests
     [InlineData(60, 60)]
     [InlineData(99, 80)]
     [InlineData(100, 100)]
+    [Trait("Verifies", "FOLDER-003")]
     public void TierIsTheHighestThresholdReached(int completionPercent, int expectedTier)
     {
         Assert.Equal(expectedTier, FolderCompletionTier.For(completionPercent));

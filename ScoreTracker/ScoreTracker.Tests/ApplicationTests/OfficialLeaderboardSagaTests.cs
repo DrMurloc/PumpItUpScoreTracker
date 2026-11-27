@@ -465,6 +465,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "AVATAR-003")]
     public async Task ImportUpdatesGameTagAndAvatarPreservingOtherProfileFields()
     {
         var f = ArrangeImport();
@@ -633,6 +634,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIGNMETH-013")]
     public async Task Phoenix2ImportBackfillsUnclaimedCardAliasesAndNeverRepointsOwnedOnes()
     {
         // Locked decision: /Login/PiuGame stays pinned to Phoenix 1 as the identity source,
@@ -662,6 +664,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIGNMETH-013")]
     public async Task PhoenixImportDoesNotTouchCardAliases()
     {
         // P1 aliases already backfill on /Login/PiuGame (the identity source); the import

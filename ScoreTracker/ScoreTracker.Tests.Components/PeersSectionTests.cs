@@ -68,6 +68,7 @@ public sealed class PeersSectionTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-015")]
     public void TheFirstPaintShowsThePatienceCardAndNoControls()
     {
         // Nothing is on screen yet to hold a shape, so the card stands in for the whole block.
@@ -81,6 +82,7 @@ public sealed class PeersSectionTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-015")]
     public void AnEnergyChangeKeepsTheControlsAndPulsesThePreviousListInPlace()
     {
         var second = new TaskCompletionSource<PumbilityPeersPageRecord>();
@@ -122,6 +124,7 @@ public sealed class PeersSectionTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-022")]
     public void TheChartIdentityChipsAreReadOncePerPageNotPerEnergy()
     {
         Mediator.Setup(m => m.Send(It.IsAny<GetPumbilityPeersPageQuery>(), It.IsAny<CancellationToken>()))
@@ -145,6 +148,7 @@ public sealed class PeersSectionTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-015")]
     public void APoolChangeWhosePeersLandBeforeTheFramesRecordStillFlipsToThatRecord()
     {
         // The frame re-renders twice on a pool change: once with the new pool beside the record
@@ -207,6 +211,7 @@ public sealed class PeersSectionTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-015")]
     public void AQuickerSecondChangeSupersedesTheFirstReadsPeers()
     {
         // Singles, then Doubles before the Singles peers land. The Doubles record and peers flip
@@ -244,6 +249,8 @@ public sealed class PeersSectionTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-012")]
+    [Trait("Verifies", "PMBPLAY-013")]
     public void RarityIsOfferedWithNoSwitchAndItsLedeNamesTheLevelsInReach()
     {
         Mediator.Setup(m => m.Send(It.IsAny<GetPumbilityPeersPageQuery>(), It.IsAny<CancellationToken>()))
@@ -269,6 +276,7 @@ public sealed class PeersSectionTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-011")]
     public void ARiseListReadOffFewerThanFivePeersSaysSoUnderTheLede()
     {
         // RISE plays by Phoenix 2's rules, so its peers are PUMBILITY peers, and a run that fell

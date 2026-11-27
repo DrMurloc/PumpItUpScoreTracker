@@ -23,6 +23,7 @@ public sealed class ScoreHighlightRepositoryTests : IAsyncLifetime
     public Task DisposeAsync() => Task.CompletedTask;
 
     [Fact]
+    [Trait("Verifies", "HILITE-018")]
     public async Task HighlightsReadBySessionRegardlessOfTheDrainSkewedTimestamp()
     {
         // A highlight is stamped at batch-drain — minutes past its journal rows — so the old
@@ -50,6 +51,7 @@ public sealed class ScoreHighlightRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-018")]
     public async Task HighlightsBySessionScopeToTheRequestedSessionsAndUser()
     {
         var userId = Guid.NewGuid();
@@ -76,6 +78,7 @@ public sealed class ScoreHighlightRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-018")]
     public async Task SessionMilestonesReadBySession()
     {
         var userId = Guid.NewGuid();
@@ -115,6 +118,7 @@ public sealed class ScoreHighlightRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-004")]
     public async Task TheCompetitiveBaselineAndPumbilityGainSurviveTheRoundTrip()
     {
         // A mocked repository cannot catch a column that never reached the model, and these two
@@ -137,6 +141,7 @@ public sealed class ScoreHighlightRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-004")]
     public async Task ASecondWriteForTheSameScoreKeepsTheDetailTheFirstOneBrought()
     {
         // Capture writes a row per pass — the quality pass, then the rating pass — and each

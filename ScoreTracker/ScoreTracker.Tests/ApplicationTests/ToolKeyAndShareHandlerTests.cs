@@ -409,6 +409,7 @@ public sealed class ToolKeyAndShareHandlerTests
     // Same guard owning a community carries. Without it: request deletion owning nothing, register
     // a tool on day three, and it evaporates on day seven taking its connected players with it.
     [Fact]
+    [Trait("Verifies", "DELDATA-014")]
     public async Task AnAccountScheduledForDeletionCannotRegisterATool()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetPendingAccountDeletionQuery>(), It.IsAny<CancellationToken>()))
@@ -421,6 +422,7 @@ public sealed class ToolKeyAndShareHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "DELDATA-016")]
     public async Task CancellingTheDeletionLetsThemRegisterAgain()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetPendingAccountDeletionQuery>(), It.IsAny<CancellationToken>()))

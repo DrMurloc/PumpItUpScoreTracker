@@ -28,6 +28,7 @@ public sealed class PeerRosterTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-025")]
     public void TheRosterListsPeersStrongestFirstPlacesTheViewerAndCountsThePrivateOnes()
     {
         var rows = new[]
@@ -58,6 +59,7 @@ public sealed class PeerRosterTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-025")]
     public void ThePeerForColumnAppearsOnlyWhenAskedAndSaysWhichTypes()
     {
         var both = Row("Both", 18_000, 26, 22, 22, 3, ChartType.Single, ChartType.Double);
@@ -73,6 +75,7 @@ public sealed class PeerRosterTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-025")]
     public void ABandSizedRosterKeepsTheFiftyAroundYouAndCountsTheRest()
     {
         // D43: a competitive band is several hundred players. The window is the fifty nearest the
@@ -94,6 +97,7 @@ public sealed class PeerRosterTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-025")]
     public void FiftyOrFewerRowsIsTheWholeRosterWithNoWindowNotes()
     {
         var rows = Enumerable.Range(0, 49).Select(i => Row($"Peer {i}", 20_000 - i * 10, 24, 21, 21, 2)).ToArray();
@@ -108,6 +112,7 @@ public sealed class PeerRosterTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-025")]
     public void ACrewmateGlowsGreenARivalRedAndBothCarriesBothEnds()
     {
         // Owner, field test round one: the site's own row vocabulary, through the shared ladder.
@@ -140,6 +145,7 @@ public sealed class PeerRosterTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-025")]
     public void ABoardPeerIsNamedByItsTagAndMarkedAndCarriesNoCompetitiveLevels()
     {
         var rows = new[]

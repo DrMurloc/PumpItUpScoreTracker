@@ -18,6 +18,7 @@ public sealed class PumbilityPoolCompositionHandlerTests
     private static readonly DateTimeOffset At = new(2026, 8, 16, 10, 30, 0, TimeSpan.Zero);
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-019")]
     public async Task ReadsTheMixOnceAndAnswersFromCacheAfterThat()
     {
         var record = new PumbilityPoolCompositionRecord(MixEnum.Phoenix2, At, 67, Array.Empty<PumbilityPoolBandRecord>());
@@ -34,6 +35,7 @@ public sealed class PumbilityPoolCompositionHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-019")]
     public async Task EachMixIsItsOwnEntry()
     {
         var repository = new Mock<IPumbilityPoolCompositionRepository>();
@@ -50,6 +52,7 @@ public sealed class PumbilityPoolCompositionHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-019")]
     public async Task ANeverBuiltMixReadsAsNullAndIsAskedAgainSoon()
     {
         // Null is cached for a minute, not an hour: "not built yet" is the state the owner is about

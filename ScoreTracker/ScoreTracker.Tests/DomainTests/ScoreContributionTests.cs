@@ -29,6 +29,7 @@ public sealed class ScoreContributionTests
 
     [Theory]
     [MemberData(nameof(Cases))]
+    [Trait("Verifies", "PMBCALC-013")]
     public void TheThreePartsSumToTheScoreTheySplit(MixEnum mix, int level, ChartType type, int score,
         PhoenixPlate plate)
     {
@@ -61,6 +62,7 @@ public sealed class ScoreContributionTests
     [InlineData(PhoenixPlate.RoughGame)]
     [InlineData(PhoenixPlate.TalentedGame)]
     [InlineData(PhoenixPlate.PerfectGame)]
+    [Trait("Verifies", "PMBCALC-003")]
     public void OnPhoenixThePlateContributesExactlyNothing(PhoenixPlate plate)
     {
         // The point the band exists to make: Phoenix 1's plate modifiers are all 1.0, so the
@@ -118,6 +120,7 @@ public sealed class ScoreContributionTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-013")]
     public void APassingFDecomposesWithANegativeGradePart()
     {
         // Asserted ZERO until 2026-08-14 — a passing F turned out to be the ladder's real

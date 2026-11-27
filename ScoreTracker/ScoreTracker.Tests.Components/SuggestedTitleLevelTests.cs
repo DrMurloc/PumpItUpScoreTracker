@@ -50,6 +50,7 @@ public sealed class SuggestedTitleLevelTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-020")]
     public void OnlyPumbilityTitlesHaveAFolderToSuggest()
     {
         // A skill title already names its chart, and a boss breaker is a single clear.
@@ -66,6 +67,7 @@ public sealed class SuggestedTitleLevelTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-020")]
     public void AMergedPoolTitleNamesBothTypesBecauseEitherCanFillIt()
     {
         var rung = RungAt("[P.B] GOLD", PhoenixLetterGrade.AAA);
@@ -96,6 +98,7 @@ public sealed class SuggestedTitleLevelTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-020")]
     public void TheEasiestTitlesBottomOutAtTenRatherThanBelowIt()
     {
         // Phoenix 2 prices a sub-10 chart at zero, so no folder under 10 ever serves.
@@ -104,6 +107,7 @@ public sealed class SuggestedTitleLevelTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-020")]
     public void TheAnswerNamesThePlateItAssumed()
     {
         Assert.Equal(PhoenixPlate.TalentedGame, Suggestion("[S] ADVANCED LV.5").Plate);
@@ -155,6 +159,7 @@ public sealed class SuggestedTitleLevelTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-020")]
     public void GradesThatLandOnTheSameFolderMergeIntoOneRung()
     {
         // SSS+ and SS are 2% apart and a level costs more than that here, so both answer S11;
@@ -172,6 +177,7 @@ public sealed class SuggestedTitleLevelTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-020")]
     public void ATitleTheFloorFlattensCollapsesToASingleRung()
     {
         var rungs = Suggestion("[S] INTERMEDIATE LV.1").Rungs;

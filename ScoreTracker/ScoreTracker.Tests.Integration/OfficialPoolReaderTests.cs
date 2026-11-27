@@ -62,6 +62,7 @@ public sealed class OfficialPoolReaderTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-007")]
     public async Task BoardPlayersArePricedFromTheLatestSealedWeekAlone()
     {
         var s21 = await Phoenix2Chart(21);
@@ -108,6 +109,7 @@ public sealed class OfficialPoolReaderTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-007")]
     public async Task APlayerLinkedToAnAccountIsLeftToTheirOwnRecords()
     {
         var s21 = await Phoenix2Chart(21);

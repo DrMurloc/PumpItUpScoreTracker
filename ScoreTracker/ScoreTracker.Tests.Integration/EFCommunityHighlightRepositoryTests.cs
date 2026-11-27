@@ -44,6 +44,7 @@ public sealed class EFCommunityHighlightRepositoryTests : IAsyncLifetime
                 CancellationToken.None);
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-009")]
     public async Task IndexesAndReadsBackAnEventForACommunityMember()
     {
         var winner = Guid.NewGuid();
@@ -60,6 +61,7 @@ public sealed class EFCommunityHighlightRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-009")]
     public async Task ExcludesTheFeedForANonMemberRequester()
     {
         var winner = Guid.NewGuid();
@@ -76,6 +78,7 @@ public sealed class EFCommunityHighlightRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-009")]
     public async Task DedupesAnEventFannedAcrossSeveralSharedCommunities()
     {
         var winner = Guid.NewGuid();
@@ -95,6 +98,7 @@ public sealed class EFCommunityHighlightRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-009")]
     public async Task IndexingTheSameEventTwiceWritesNothingNew()
     {
         var winner = Guid.NewGuid();
@@ -112,6 +116,7 @@ public sealed class EFCommunityHighlightRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-012")]
     public async Task PurgeBeforeRemovesRowsOlderThanTheCutoff()
     {
         var winner = Guid.NewGuid();
@@ -131,6 +136,7 @@ public sealed class EFCommunityHighlightRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-009")]
     public async Task ScopesTheFeedToTheRequestedMix()
     {
         var winner = Guid.NewGuid();

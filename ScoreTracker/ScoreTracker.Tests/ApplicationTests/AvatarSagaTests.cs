@@ -32,6 +32,7 @@ public sealed class AvatarSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "AVATAR-009")]
     public async Task PinningWritesTheChoiceToBothPlacesTheAvatarIsStored()
     {
         var user = new UserBuilder().WithProfileImage(Imported).WithImportedProfileImage(Imported).Build();
@@ -51,6 +52,7 @@ public sealed class AvatarSagaTests
     ///     that makes unpinning instant instead of a wait for the next import.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "AVATAR-011")]
     public async Task PinningKeepsWhatTheImporterLastSaw()
     {
         var user = new UserBuilder().WithProfileImage(Imported).WithImportedProfileImage(Imported).Build();
@@ -63,6 +65,7 @@ public sealed class AvatarSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "AVATAR-011")]
     public async Task UnpinningRestoresTheImportedAvatarStraightAwayInBothPlaces()
     {
         var user = new UserBuilder().WithPinnedAvatar(Chosen).WithImportedProfileImage(Imported).Build();
@@ -82,6 +85,7 @@ public sealed class AvatarSagaTests
     ///     beats swapping in stock art the player never asked for.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "AVATAR-011")]
     public async Task UnpinningWithNothingRecordedKeepsTheCurrentPicture()
     {
         var user = new UserBuilder().WithPinnedAvatar(Chosen).WithImportedProfileImage(null).Build();
@@ -102,6 +106,7 @@ public sealed class AvatarSagaTests
     [InlineData("https://piuimages.arroweclip.se/songs/not-an-avatar.png")]
     [InlineData("http://piuimages.arroweclip.se/avatars/downgraded.png")]
     [InlineData("https://piuimages.arroweclip.se.evil.test/avatars/lookalike.png")]
+    [Trait("Verifies", "AVATAR-010")]
     public async Task PinningRejectsAnythingOutsideTheAvatarCdn(string url)
     {
         var user = new UserBuilder().WithProfileImage(Imported).Build();
@@ -116,6 +121,7 @@ public sealed class AvatarSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "AVATAR-004")]
     public async Task ReadingBackReportsWhichStateTheAccountIsIn()
     {
         var user = new UserBuilder().WithPinnedAvatar(Chosen).WithImportedProfileImage(Imported).Build();

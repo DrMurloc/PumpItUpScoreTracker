@@ -33,6 +33,7 @@ public sealed class UiSettingCacheEvictionTests
     [Trait("Verifies", "CURMIX-006")]
     [Trait("Verifies", "LANG-004")]
     [Trait("Verifies", "NAV-009")]
+    [Trait("Verifies", "ACCOUNT-014")]
     public async Task Saving_a_setting_through_the_mediator_evicts_the_shell_settings_cache()
     {
         var currentUser = new Mock<ICurrentUserAccessor>();

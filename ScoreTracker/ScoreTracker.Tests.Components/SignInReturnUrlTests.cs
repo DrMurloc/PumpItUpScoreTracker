@@ -16,6 +16,7 @@ public sealed class SignInReturnUrlTests
     [InlineData("/CommunityTools")]
     [InlineData("/CommunityTools/Invite/5f0c3c47-7b5e-4a33-9c56-0d1e2f3a4b5c")]
     [InlineData("/Account?tab=signin")]
+    [Trait("Verifies", "SIGNIN-008")]
     public void KeepsAPathOnThisSite(string url)
     {
         Assert.Equal(url, SignInReturnUrl.Sanitize(url));
@@ -30,6 +31,7 @@ public sealed class SignInReturnUrlTests
     [InlineData("javascript:alert(1)")]
     [InlineData("CommunityTools")]
     [InlineData("/Account\n")]
+    [Trait("Verifies", "SIGNIN-008")]
     public void RefusesAnythingThatLeavesThisSite(string? url)
     {
         Assert.Null(SignInReturnUrl.Sanitize(url));
@@ -45,12 +47,14 @@ public sealed class SignInReturnUrlTests
     [InlineData("/Welcome")]
     [InlineData("/PiuGameLogin?returnUrl=%2F")]
     [InlineData("/Setup?from=Discord")]
+    [Trait("Verifies", "SIGNIN-008")]
     public void RefusesTheSignInPagesAndSetup(string url)
     {
         Assert.Null(SignInReturnUrl.Sanitize(url));
     }
 
     [Fact]
+    [Trait("Verifies", "SIGNIN-008")]
     public void AppendsTheAddressEscapedAndLeavesAPathBareWithoutOne()
     {
         Assert.Equal("/Setup?from=Discord&returnUrl=%2FCommunityTools",

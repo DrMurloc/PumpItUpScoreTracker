@@ -181,6 +181,7 @@ public sealed class EFRivalRepositoryTests : IAsyncLifetime
     ///     the near end would leave a deleted player on somebody else's roster forever.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PURGE-004")]
     public async Task PurgingAnAccountErasesItFromBothEndsOfEveryRelationship()
     {
         var doomed = Guid.NewGuid();

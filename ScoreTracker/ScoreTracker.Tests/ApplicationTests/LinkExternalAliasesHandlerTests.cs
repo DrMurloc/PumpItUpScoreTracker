@@ -28,6 +28,7 @@ public sealed class LinkExternalAliasesHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIGNMETH-008")]
     public async Task LinksUnclaimedAliasesToTheCurrentAccount()
     {
         _users.Setup(u => u.GetUserByExternalLogin(Provider, It.IsAny<string>(), It.IsAny<CancellationToken>()))
@@ -44,6 +45,7 @@ public sealed class LinkExternalAliasesHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIGNMETH-008")]
     public async Task ReportsAlreadyLinkedWhenEveryAliasIsMine()
     {
         _users.Setup(u => u.GetUserByExternalLogin(Provider, It.IsAny<string>(), It.IsAny<CancellationToken>()))
@@ -59,6 +61,7 @@ public sealed class LinkExternalAliasesHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIGNMETH-008")]
     public async Task LinksNothingWhenAnyAliasBelongsToAnotherAccount()
     {
         var somebodyElse = new UserBuilder().Build();

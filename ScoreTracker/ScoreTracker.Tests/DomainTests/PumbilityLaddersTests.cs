@@ -52,6 +52,7 @@ public sealed class PumbilityLaddersTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-004")]
     public void RiseRaisesTheTopOfEachLadderAndKeepsEveryOtherRung()
     {
         var phoenix2 = PumbilityLadders.For(MixEnum.Phoenix2).ToDictionary(t => t.Name.ToString());
@@ -71,6 +72,7 @@ public sealed class PumbilityLaddersTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-004")]
     public void RiseArcadeKeepsEveryPhoenix2Number()
     {
         Assert.Equal(PumbilityLadders.For(MixEnum.Phoenix2).Select(t => (t.Name, t.Pool, t.CompletionRequired)),
@@ -79,6 +81,7 @@ public sealed class PumbilityLaddersTests
 
     [Theory]
     [MemberData(nameof(LadderMixes))]
+    [Trait("Verifies", "TITLE-004")]
     public void EachPoolClimbsAndEveryRungStartsWhereTheOneBelowFinished(MixEnum mix)
     {
         foreach (var pool in new[] { PumbilityPool.Singles, PumbilityPool.Doubles, PumbilityPool.Total })
@@ -104,6 +107,7 @@ public sealed class PumbilityLaddersTests
     [Theory]
     [InlineData(MixEnum.Rise, 19800)]
     [InlineData(MixEnum.RiseArcade, 19500)]
+    [Trait("Verifies", "TITLE-001")]
     public void TheRiseMixesKeepTheirTitlesAgainstTheLaddersAlone(MixEnum mix, int doubleMaster)
     {
         var list = TitleLists.For(mix);
@@ -116,6 +120,7 @@ public sealed class PumbilityLaddersTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-001")]
     public void AMixThatKeepsNoTitlesHasNoList()
     {
         Assert.Null(TitleLists.For(MixEnum.XX));

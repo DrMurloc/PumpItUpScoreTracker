@@ -21,6 +21,7 @@ public sealed class RisePumbilityScoringTests
 
     [Theory]
     [MemberData(nameof(EveryMix))]
+    [Trait("Verifies", "PMBCALC-001")]
     public void AMixHasAFormulaExactlyWhenItsProfileHasPumbilityRules(MixEnum mix)
     {
         if (mix.HasPumbility())
@@ -30,6 +31,7 @@ public sealed class RisePumbilityScoringTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-001")]
     public void BothRiseMixesPlayByPhoenix2sRulesAndPhoenixKeepsItsOwn()
     {
         Assert.Equal(PumbilityRules.Phoenix2, MixProfiles.For(MixEnum.Rise).Pumbility);
@@ -47,6 +49,7 @@ public sealed class RisePumbilityScoringTests
     [InlineData(23, 991_234, PhoenixPlate.UltimateGame)]
     [InlineData(26, 1_000_000, PhoenixPlate.PerfectGame)]
     [InlineData(21, 812_000, PhoenixPlate.FairGame)]
+    [Trait("Verifies", "PMBCALC-004")]
     public void ARiseHalfDoublePricesAsAPhoenix2DoubleAtItsPrintedLevel(int level, int score, PhoenixPlate plate)
     {
         var rise = ScoringConfiguration.PumbilityScoring(MixEnum.Rise, false);
@@ -75,6 +78,7 @@ public sealed class RisePumbilityScoringTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-004")]
     public void ABrokenRiseHalfDoubleAndASubTenOnePriceAtNothing()
     {
         var rise = ScoringConfiguration.PumbilityScoring(MixEnum.Rise, false);

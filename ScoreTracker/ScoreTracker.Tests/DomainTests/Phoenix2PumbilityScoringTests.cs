@@ -169,6 +169,7 @@ public sealed class Phoenix2PumbilityScoringTests
     // 181.44 = Base(10) 180 × (1.00 + 0.008) — the last grade cell in either ladder to be
     // measured, landing exactly on the value its neighbours predicted.
     [InlineData(ChartType.Double, 10, PhoenixLetterGrade.F, PhoenixPlate.SuperbGame, 181.44)]
+    [Trait("Verifies", "PMBCALC-001")]
     public void MatchesRealPerChartPumbilityObservedOnTheLiveSite(ChartType type, int level,
         PhoenixLetterGrade grade, PhoenixPlate plate, double expected)
     {
@@ -192,6 +193,8 @@ public sealed class Phoenix2PumbilityScoringTests
     [InlineData(PhoenixLetterGrade.C, PhoenixPlate.RoughGame, -0.10)]
     [InlineData(PhoenixLetterGrade.D, PhoenixPlate.RoughGame, -0.10)]
     [InlineData(PhoenixLetterGrade.F, PhoenixPlate.RoughGame, -0.10)]
+    [Trait("Verifies", "PMBCALC-002")]
+    [Trait("Verifies", "PMBCALC-003")]
     public void SinglesAndDoublesPriceTheSplitCellsDifferently(PhoenixLetterGrade grade, PhoenixPlate plate,
         double expectedGapPerBasePoint)
     {
@@ -209,6 +212,7 @@ public sealed class Phoenix2PumbilityScoringTests
     [Theory]
     [InlineData(ChartType.Single)]
     [InlineData(ChartType.Double)]
+    [Trait("Verifies", "PMBCALC-001")]
     public void ThePricedBaseAgreesWithWhatTheFormulaActuallyCharges(ChartType type)
     {
         // The folder projections and the rating table price a whole folder without going through
@@ -235,12 +239,14 @@ public sealed class Phoenix2PumbilityScoringTests
     [InlineData(26, 270)]
     [InlineData(28, 290)]
     [InlineData(29, 300)]
+    [Trait("Verifies", "PMBCALC-001")]
     public void BaseValueGrowsFivePerLevelAndDoublesAboveTwentyFour(int level, int expectedBase)
     {
         Assert.Equal(expectedBase, ScoringConfiguration.Phoenix2BaseRating(DifficultyLevel.From(level)));
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-002")]
     public void PerfectGameKeepsTheGradeMultiplierAndAddsThePlateBonus()
     {
         // 1,000,000 = SSS+ grade (1.50) + PG plate (+0.020) → Base × 1.52, nothing more —
@@ -254,6 +260,7 @@ public sealed class Phoenix2PumbilityScoringTests
     [InlineData(ChartType.Single, 9)]
     [InlineData(ChartType.Single, 5)]
     [InlineData(ChartType.Double, 9)]
+    [Trait("Verifies", "PMBCALC-004")]
     public void ChartsBelowLevelTenNeverContribute(ChartType type, int level)
     {
         // Observed live 2026-07-19: an S9 SSS+ UG renders 0.00 on my_page/pumbility.php.
@@ -268,6 +275,7 @@ public sealed class Phoenix2PumbilityScoringTests
     [InlineData(ChartType.Single, 24, PhoenixPlate.MarvelousGame, 0.906)]
     [InlineData(ChartType.Double, 20, PhoenixPlate.UltimateGame, 1.016)]
     [InlineData(ChartType.Double, 12, PhoenixPlate.FairGame, 1.002)]
+    [Trait("Verifies", "PMBCALC-002")]
     public void PassingFsPriceAsTheBottomRungNotAnExclusion(ChartType type, int level,
         PhoenixPlate plate, double expectedMultiplier)
     {
@@ -314,6 +322,7 @@ public sealed class Phoenix2PumbilityScoringTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-004")]
     public void BrokenPlaysNeverContribute()
     {
         var result = Scoring().GetScore(ChartType.Single, DifficultyLevel.From(24),
@@ -325,6 +334,7 @@ public sealed class Phoenix2PumbilityScoringTests
     [InlineData(ChartType.CoOp)]
     [InlineData(ChartType.SinglePerformance)]
     [InlineData(ChartType.DoublePerformance)]
+    [Trait("Verifies", "PMBCALC-004")]
     public void ExcludedChartTypesNeverContribute(ChartType type)
     {
         var result = Scoring().GetScore(type, DifficultyLevel.From(20),
@@ -402,6 +412,7 @@ public sealed class Phoenix2PumbilityScoringTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-004")]
     public void CoOpStaysOutOfThePoolsWhenTheCallerDoesNotAskForIt()
     {
         // The pool configuration is what every top-50 caller holds; a co-op never enters one.
@@ -422,6 +433,7 @@ public sealed class Phoenix2PumbilityScoringTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-001")]
     public void MixesWithoutAPumbilityFormulaThrow()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() =>
@@ -429,6 +441,7 @@ public sealed class Phoenix2PumbilityScoringTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-001")]
     public void PhoenixArmKeepsTheHistoricalFormulaByteIdentical()
     {
         // The Phoenix arm must stay the historical configuration: BaseRating(level) x the

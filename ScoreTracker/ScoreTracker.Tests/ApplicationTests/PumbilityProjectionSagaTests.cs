@@ -195,6 +195,7 @@ public sealed partial class PumbilityProjectionSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-020")]
     public async Task AGainIsWhatTheChartAddsOverTheChartItWouldDisplace()
     {
         var ctx = new ProjectionContext().WithChart(out var chart, ChartType.Single, 20);
@@ -215,6 +216,7 @@ public sealed partial class PumbilityProjectionSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-020")]
     public async Task AScoredChartOutsideThePoolIsPricedAgainstTheBarNotItsOwnValue()
     {
         // A chart you have played but that sits below your 50th displaces the BAR when it
@@ -257,6 +259,7 @@ public sealed partial class PumbilityProjectionSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-020")]
     public async Task APeerProjectionAtOrBelowYourScoreOffersNothing()
     {
         // Held SSS Talented Game; the peers' median is a lower SSS. The curve's Marvelous Game at that
@@ -298,6 +301,7 @@ public sealed partial class PumbilityProjectionSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-020")]
     public async Task AChartThatCannotClearTheBarIsNotOffered()
     {
         // A weak 15 against a pool of 22s. Its value at a PERFECT game is still under the bar,
@@ -314,6 +318,7 @@ public sealed partial class PumbilityProjectionSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-020")]
     public async Task TheAdviceStopsAtAHundredAndKeepsTheBestOnes()
     {
         // A full window clears the bar on well over a thousand charts. Nobody plans past the
@@ -340,6 +345,7 @@ public sealed partial class PumbilityProjectionSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-009")]
     public async Task ARepeatVisitDoesNotSweepTheCohortAgain()
     {
         // The cohort sweep and the history read are sized by the player population, not by
@@ -361,6 +367,7 @@ public sealed partial class PumbilityProjectionSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-009")]
     public async Task AnImportDropsTheCachedProjection()
     {
         // Serving a projection that predates your own import reads as the page ignoring the
@@ -442,6 +449,7 @@ public sealed partial class PumbilityProjectionSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-009")]
     public async Task AFailedSweepIsNotHandedToEverybodyForADay()
     {
         // A cached failure would outlive its cause by the whole lifetime, and nothing short
@@ -575,6 +583,7 @@ public sealed partial class PumbilityProjectionSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-007")]
     public async Task AShortPoolIsPlacedByItsExtrapolatedFinishAndSaysSo()
     {
         // Twenty-five singles: too few for a settled pool, enough to extrapolate one. The pool's
@@ -601,6 +610,7 @@ public sealed partial class PumbilityProjectionSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-007")]
     public async Task AnUnevenShortPoolFillsItsEmptySlotsAtTheWeakestChartHeld()
     {
         // The case a uniform pool cannot tell apart. Twenty strong charts and five weak ones: an
@@ -631,6 +641,7 @@ public sealed partial class PumbilityProjectionSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-007")]
     public async Task AShortPoolOfOneTypeIsPlacedByItsOwnFinishWhateverTheOtherTypeHolds()
     {
         // Fifty singles and twenty-nine doubles. The doubles peers are drawn around the DOUBLES

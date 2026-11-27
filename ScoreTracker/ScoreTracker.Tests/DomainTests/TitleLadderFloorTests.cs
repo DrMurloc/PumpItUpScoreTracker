@@ -19,6 +19,7 @@ public sealed class TitleLadderFloorTests
     private static PhoenixTitle Phoenix2(string name) => Phoenix2TitleList.GetTitleByName(name);
 
     [Fact]
+    [Trait("Verifies", "TITLE-006")]
     public void FirstRungOfAPhoenixFolderStartsAtZero()
     {
         // 13,000 rating on 20s is the entry point for that folder — nothing precedes it.
@@ -30,12 +31,14 @@ public sealed class TitleLadderFloorTests
     [InlineData("Advanced Lv. 3", 26000)]
     [InlineData("Expert Lv. 2", 40000)]
     [InlineData("Expert Lv. 10", 3500)]
+    [Trait("Verifies", "TITLE-006")]
     public void LaterRungsOfAPhoenixFolderStartAtTheRungBelow(string title, int expectedFloor)
     {
         Assert.Equal(expectedFloor, Phoenix(title).CompletionFloor);
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-006")]
     public void PhoenixFoldersDoNotLinkToEachOther()
     {
         // Advanced Lv. 4 is the first 21s title; Advanced Lv. 3's 39,000 was on 20s and
@@ -44,6 +47,7 @@ public sealed class TitleLadderFloorTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-006")]
     public void PhoenixCoOpTitlesAreOneLadder()
     {
         Assert.Equal(0, Phoenix("[CO-OP] Lv.1").CompletionFloor);
@@ -52,6 +56,7 @@ public sealed class TitleLadderFloorTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-006")]
     public void EveryPhoenix2PumbilityRungStartsAtTheOneBelowItInItsOwnPool()
     {
         Assert.Equal(0, Phoenix2("[S] INTERMEDIATE LV.1").CompletionFloor);
@@ -63,6 +68,7 @@ public sealed class TitleLadderFloorTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-006")]
     public void Phoenix2CoOpTitlesAreOneLadder()
     {
         // One CO-OP Rating read at rising thresholds, like Phoenix's — ADVANCED measures the
@@ -81,6 +87,7 @@ public sealed class TitleLadderFloorTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-006")]
     public void XxFoldersLinkOnTheirLevelRange()
     {
         var titles = XXTitleList.BuildProgress(Enumerable.Empty<BestXXChartAttempt>())
@@ -96,6 +103,7 @@ public sealed class TitleLadderFloorTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-006")]
     public void ProgressMeasuresTheClimbBetweenRungs()
     {
         // Half of the 13,000 that separates Advanced Lv. 1 from Lv. 2, not half of 26,000.

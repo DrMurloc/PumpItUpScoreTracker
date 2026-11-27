@@ -42,6 +42,7 @@ public sealed class RecapSagaTests
             Array.Empty<ScoreHighlightsCapturedEvent.HighlightedChange>());
 
     [Fact]
+    [Trait("Verifies", "RECAP-001")]
     public async Task PlayersWithFewerThanTenPassesGetNoRecap()
     {
         var ctx = new HandlerContext();
@@ -67,6 +68,7 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-011")]
     public async Task PlayerTypeComesFromTheTopFiftyPumbilityAverage()
     {
         var ctx = new HandlerContext();
@@ -80,6 +82,7 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-012")]
     public async Task TitleLadderBadgeCarriesShareAndCount()
     {
         var ctx = new HandlerContext();
@@ -95,6 +98,7 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-012")]
     public async Task SnowflakeBadgeNamesTheRarestTitle()
     {
         var ctx = new HandlerContext();
@@ -110,6 +114,7 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-012")]
     public async Task BigFeetRidesTheUhHeungSingles22Chart()
     {
         var uhHeung = new ChartBuilder().WithSongName("Uh-Heung").WithType(ChartType.Single).WithLevel(22).Build();
@@ -123,6 +128,7 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-012")]
     public async Task DoveIsGrantedByExactGameTag()
     {
         var ctx = new HandlerContext(gameTag: "DULKI #2827");
@@ -134,6 +140,7 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-014")]
     public async Task ImpressivePgsRankByFewestSitewideHolders()
     {
         var common = new ChartBuilder().WithType(ChartType.Single).WithLevel(18).WithSongName("Common PG").Build();
@@ -156,6 +163,7 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-014")]
     public async Task ImpressivePgPoolIsTheTopFiftyByLevel()
     {
         // Fifty level-20 PGs fill the pool; a level-1 PG with the rarest holder count
@@ -181,6 +189,7 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-015")]
     public async Task ImpressiveScoresSkipPgsAndRequireNinetyPercentVsPeers()
     {
         var pgChart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).WithSongName("PG Chart").Build();
@@ -204,6 +213,7 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-010")]
     public async Task RollupRanksAgainstAllActivePlayers()
     {
         var better = Guid.NewGuid();
@@ -223,6 +233,7 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-008")]
     public async Task ArcSpansFirstToLatestHistorySnapshot()
     {
         var ctx = new HandlerContext();
@@ -242,6 +253,7 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-001")]
     public async Task SessionSettleRecomputesThatPlayersRecap()
     {
         var ctx = new HandlerContext();
@@ -255,6 +267,7 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-001")]
     public async Task NonPhoenixSessionsDoNotTouchTheRecap()
     {
         var ctx = new HandlerContext();
@@ -268,6 +281,7 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-013")]
     public async Task CommunityRivalsOutrankBetterMatchedStrangers()
     {
         var communityFriend = Guid.NewGuid();
@@ -293,6 +307,8 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-019")]
+    [Trait("Verifies", "RECAP-020")]
     public async Task TrophiesCarryHighestTitleAndCollapsedGrades()
     {
         var ctx = new HandlerContext();
@@ -311,6 +327,7 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-013")]
     public async Task WorldNeverCountsAsAUserCommunity()
     {
         // Production data carries World with IsRegional = 0 — trusting the flag folds
@@ -337,6 +354,7 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-013")]
     public async Task CommunityMatesQualifyAtTheWiderRange()
     {
         var communityFriend = Guid.NewGuid();
@@ -359,6 +377,7 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-016")]
     public async Task RarestPassesRankByFewestSitewidePassersAboveTheLevelFloor()
     {
         // Fixture stats put singles competitive at 20.0 — the floor is level 14.
@@ -390,6 +409,7 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-009")]
     public async Task FirstRecordedDateRidesTheRollup()
     {
         var ctx = new HandlerContext();
@@ -401,6 +421,7 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-009")]
     public async Task PlayDaysComeFromTheJournal()
     {
         var ctx = new HandlerContext();

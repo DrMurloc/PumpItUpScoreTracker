@@ -29,6 +29,7 @@ public sealed class XXDifficultyLevelTitleTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-002")]
     public void DoesAttemptApplyReturnsFalseWhenAttemptIsBroken()
     {
         var title = new XXDifficultyLevelTitle(Name.From("Lv.20"), DifficultyLevel.From(20), 100);

@@ -60,6 +60,7 @@ public sealed class CommunityToolsAnnouncementTests : ComponentTestBase
             times);
 
     [Fact]
+    [Trait("Verifies", "SETUP-010")]
     public void StaysQuietForANewAccountOnTheSetupPage()
     {
         ArriveAt("/Setup?from=Discord");
@@ -74,6 +75,7 @@ public sealed class CommunityToolsAnnouncementTests : ComponentTestBase
     ///     player a rollout notice about a change that was never made to their account.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SETUP-010")]
     public void RetiresTheNoticeForANewAccount()
     {
         ArriveAt("/Setup?from=Discord");

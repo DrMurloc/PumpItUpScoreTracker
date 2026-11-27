@@ -16,6 +16,7 @@ public sealed class PumbilityAttributionTests
     private const int Pool = 3;
 
     [Fact]
+    [Trait("Verifies", "HILITE-013")]
     public void AChartThatKeptItsSeatIsWorthItsWholeImprovement()
     {
         // Nothing had to leave to make room, so every point it gained reached the total.
@@ -31,6 +32,7 @@ public sealed class PumbilityAttributionTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-013")]
     public void AChartThatTookASeatIsWorthOnlyWhatItBeatTheDepartureBy()
     {
         // The naive reading credits the entrant its whole 640. It displaced a 600, so the
@@ -50,6 +52,7 @@ public sealed class PumbilityAttributionTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-013")]
     public void TheStrongestEntrantDisplacesTheWeakestSeat()
     {
         // Two charts arrive at once, so two seats go. Adding the best one first is what pushes
@@ -70,6 +73,7 @@ public sealed class PumbilityAttributionTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-013")]
     public void AnUnfilledPoolCreditsAnEntrantEverythingItBrought()
     {
         var entrant = Guid.NewGuid();

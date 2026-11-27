@@ -19,6 +19,7 @@ public sealed class PumbilityProjectionCacheConsumerTests
     ///     is empty — and without this eviction it would stand for a day.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PMBPLAY-009")]
     public async Task RecalculatedStatsDropTheProjectionBuiltBeforeThem()
     {
         using var cache = new PumbilityProjectionCache();
@@ -38,6 +39,7 @@ public sealed class PumbilityProjectionCacheConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-009")]
     public async Task StatsOnOneMixLeaveTheOthersProjectionAlone()
     {
         using var cache = new PumbilityProjectionCache();

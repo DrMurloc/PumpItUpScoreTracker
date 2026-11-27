@@ -25,6 +25,7 @@ public sealed class CrowdedRankingTests
     [InlineData(ChartType.Double, 26, 960_000)]
     [InlineData(ChartType.Single, 23, 960_000)]
     [InlineData(ChartType.Single, 25, 960_000)]
+    [Trait("Verifies", "PMBPLAY-019")]
     public void AFullRankingHidesHoldersFromItsFoldersBarUp(ChartType type, int level, int bar)
     {
         var chart = Chart(type, level);
@@ -35,6 +36,7 @@ public sealed class CrowdedRankingTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-019")]
     public void ARankingWithPlacesLeftHidesNobodyHoweverHighItsLowestScore()
     {
         Assert.False(CrowdedRanking.HidesHolders(Chart(ChartType.Double, 23), new OfficialChartRanking(299, 999_000)));

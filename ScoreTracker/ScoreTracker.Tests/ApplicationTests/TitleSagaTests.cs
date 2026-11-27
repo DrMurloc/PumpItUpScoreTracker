@@ -27,6 +27,7 @@ namespace ScoreTracker.Tests.ApplicationTests;
 public sealed class TitleSagaTests
 {
     [Fact]
+    [Trait("Verifies", "TITLE-001")]
     public async Task TitleProgressForPhoenix2BuildsFromThePhoenix2List()
     {
         // The real Phoenix 2 catalog (crawled from the live title.php) — its own list,
@@ -43,6 +44,7 @@ public sealed class TitleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-013")]
     public async Task TitleProgressForPhoenixStillBuildsFromThePhoenixList()
     {
         // Contrast case: the same setup under Phoenix produces the real (non-empty) list.
@@ -65,6 +67,7 @@ public sealed class TitleSagaTests
     [InlineData(MixEnum.Prime2)]
     [InlineData(MixEnum.Prex3)]
     [InlineData((MixEnum)999)]
+    [Trait("Verifies", "TITLE-001")]
     public async Task TitleProgressForAMixWithNoLadderIsEmptyAndNeverPhoenix(MixEnum mix)
     {
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -86,12 +89,14 @@ public sealed class TitleSagaTests
     [InlineData(MixEnum.Prime2, TitleLadderAvailability.NotYetBuilt)]
     [InlineData(MixEnum.Prime, TitleLadderAvailability.NeverExisted)]
     [InlineData(MixEnum.FirstDanceFloor, TitleLadderAvailability.NeverExisted)]
+    [Trait("Verifies", "TITLE-001")]
     public void ATitleLadderSaysWhyItIsMissing(MixEnum mix, TitleLadderAvailability expected)
     {
         Assert.Equal(expected, TitleLadders.For(mix));
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-013")]
     public async Task Phoenix2ScoreCaptureBelowEveryThresholdCompletesNothingButReportsPoolProgress()
     {
         // One 999k on an unremarkable L20 single: no P2 title completes (the pool value is
@@ -143,6 +148,7 @@ public sealed class TitleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-021")]
     public async Task ProgressDeltasReportTitlesThatMovedTowardCompletion()
     {
         // Real per-title deltas (owner call): the before-state reconstructs from the
@@ -164,6 +170,7 @@ public sealed class TitleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-021")]
     public async Task ContiguousLadderFloorsKeepAllButTheActiveRungOffTheProgressList()
     {
         // The reported bug: one single score reported progress on EVERY [S] pumbility rung at
@@ -193,6 +200,7 @@ public sealed class TitleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-021")]
     public async Task BatchCompletionsAreOrderedByLadderThenRung()
     {
         // A big batch crosses many rungs at once. They must arrive grouped by ladder with the
@@ -233,6 +241,7 @@ public sealed class TitleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-021")]
     public async Task ARisePlayersFirstTitleCardNamesTheHighestRungOfEachLadderTheyHold()
     {
         // Fifty level-20 half-doubles at 990,000 hold [D] ADVANCED LV.8 and [P.B] DIAMOND. The batch
@@ -257,6 +266,7 @@ public sealed class TitleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-021")]
     public async Task AfterTheFirstRiseTitleCardOnlyTheRungsTheBatchCrossesAnnounce()
     {
         // The batch lifts every chart from 990,000 to a Perfect Game: [D] ADVANCED LV.9 crosses at
@@ -285,6 +295,7 @@ public sealed class TitleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-021")]
     public async Task APhoenix2CardStillAnnouncesOnlyWhatTheBatchCrossed()
     {
         // Phoenix 2's titles come from piugame first, so a held rung missing from the saved set says
@@ -361,6 +372,7 @@ public sealed class TitleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-014")]
     public async Task DetectedBasicBadgesAreCapturedAsMilestonesAndAnnounced()
     {
         // The route for site-only badges (CompletionRequired == 0: events, play/plate counts) when
@@ -380,6 +392,8 @@ public sealed class TitleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-012")]
+    [Trait("Verifies", "TITLE-014")]
     public async Task DetectedComputableTitlesAreSavedButLeftToTheScorePath()
     {
         // A difficulty title the site reports (CompletionRequired > 0) is score-computable,
@@ -401,6 +415,7 @@ public sealed class TitleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-014")]
     public async Task ABadgeFromAnImportThatChangedNoScoreBelongsToItsSessionAndGetsItsOwnCard()
     {
         // No score event means no snapshot card, so the badge takes a card of its own — and it is
@@ -421,6 +436,7 @@ public sealed class TitleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-021")]
     public async Task TitlesOnAnImportsAnnouncementRideItsCardAfterTheLadders()
     {
         // The site-only badges the import reported are minted in the title step itself, against the
@@ -470,6 +486,7 @@ public sealed class TitleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-021")]
     public async Task CaptureReturnsOnlyThisBatchsCompletionsNotTheWholeSessions()
     {
         // A session envelope lasts 8 hours and a score batch drains after 2 minutes, so one

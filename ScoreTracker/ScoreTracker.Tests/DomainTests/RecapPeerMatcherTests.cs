@@ -14,6 +14,7 @@ public sealed class RecapPeerMatcherTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-013")]
     public void PeersOrderByTopFiftyOverlapThenLevelDistance()
     {
         var shared = Enumerable.Range(0, 50).Select(_ => Guid.NewGuid()).ToArray();
@@ -31,6 +32,7 @@ public sealed class RecapPeerMatcherTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-013")]
     public void PickCountIsRespected()
     {
         var pool = Enumerable.Range(0, 6).Select(_ => Candidate(21.0)).ToArray();

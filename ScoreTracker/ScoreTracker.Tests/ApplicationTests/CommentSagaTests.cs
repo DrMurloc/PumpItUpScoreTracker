@@ -480,6 +480,7 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "ACCOUNT-017")]
     public async Task ALockedAccountCannotPostAnywherePublic()
     {
         Locked();
@@ -495,6 +496,7 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "ACCOUNT-017")]
     public async Task ALockedAccountStillKeepsNotes()
     {
         Locked();
@@ -507,6 +509,7 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "ACCOUNT-017")]
     public async Task ALockedAccountCannotEditButCanStillDelete()
     {
         Locked();

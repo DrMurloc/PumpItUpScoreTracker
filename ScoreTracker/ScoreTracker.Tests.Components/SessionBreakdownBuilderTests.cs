@@ -30,6 +30,7 @@ public sealed class SessionBreakdownBuilderTests
     private static readonly DateTimeOffset Start = new(2026, 8, 1, 20, 0, 0, TimeSpan.Zero);
 
     [Fact]
+    [Trait("Verifies", "SESSION-017")]
     public async Task AChartPlayedSeveralTimesInOneSessionBuildsEveryRow()
     {
         // The shape a session with attempts always has: six losing plays and the clear that
@@ -48,6 +49,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-016")]
     public async Task EachRowWearsTheLiveStandingOfItsOwnScore()
     {
         // The standing is read per (chart, score), so a chart played twice does not hand the
@@ -71,6 +73,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-023")]
     public async Task PagingTheHistoryLeavesTheHeroExactlyWhereItWas()
     {
         // The hero is not what you paged. Rebuilding it is both wasted work and the reason the
@@ -85,6 +88,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-004")]
     public async Task PromotingACardLeavesTheHistoryExactlyWhereItWas()
     {
         var chart = ChartAt(ChartType.Single, 21);
@@ -98,6 +102,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-008")]
     public async Task AFreshSessionWithNothingCapturedYetIsPending()
     {
         var chart = ChartAt(ChartType.Single, 21);
@@ -110,6 +115,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-008")]
     public async Task ASessionOlderThanTheWindowStopsClaimingToBeCalculating()
     {
         // A session that genuinely earned nothing looks identical to one still being worked out.
@@ -142,6 +148,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-008")]
     public async Task ASittingThatHasNotClosedShowsItsPlaysWithoutThePatienceCard()
     {
         // A sitting's capture starts when it closes, which on RISE can be hours after its plays
@@ -178,6 +185,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-008")]
     public async Task ASessionPredatingTheSessionTableIsNeverPending()
     {
         // No ScoreSession row means no wall clock to test against — and those sessions are
@@ -191,6 +199,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-015")]
     public async Task APhoenix2ScorePastYourPhoenix1BestReportsHowFarPast()
     {
         var chart = ChartAt(ChartType.Single, 21);
@@ -203,6 +212,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-015")]
     public async Task AnEarlierPhoenix2ScoreAlreadyPastPhoenix1SpendsTheMark()
     {
         // The mark is the moment you passed your old self, so it must not ride every later
@@ -217,6 +227,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-015")]
     public async Task APhoenixSessionNeverComparesAgainstPhoenix1()
     {
         var chart = ChartAt(ChartType.Single, 21);
@@ -229,6 +240,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-015")]
     public async Task ABrokenPhoenix1RecordIsNotABestToHavePassed()
     {
         var chart = ChartAt(ChartType.Single, 21);
@@ -258,6 +270,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-015")]
     public async Task MatchingYourPhoenix1BestIsNotPassingIt()
     {
         var chart = ChartAt(ChartType.Single, 21);
@@ -270,6 +283,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-013")]
     public async Task AHighlightPinsToTheRowThatEarnedItNotToEveryAttempt()
     {
         // The repeated-play bug: four stage breaks before the clear each wore the pass's
@@ -293,6 +307,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-013")]
     public async Task TwoCapturesForOneChartPinInOrderOntoItsRecordRows()
     {
         // A pass in one batch and an upscore in a later one are two captures; each belongs to
@@ -319,6 +334,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-013")]
     public async Task MoreCapturesThanRecordRowsMergeOntoTheLast()
     {
         // One batch's capture describes its final state, so when captures outnumber record
@@ -342,6 +358,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-013")]
     public async Task ACaptureWhoseChartHasNoRecordRowShowsNowhere()
     {
         // Better no medal than a medal on a stage break — the one wrong place it used to go.
@@ -355,6 +372,8 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-015")]
+    [Trait("Verifies", "SESSION-020")]
     public async Task WithHardmodeOffTheOwnersSessionShowsNoHardmode()
     {
         // Every account starts off (hardmode-leaderboard.md D30). The facts were captured all the
@@ -376,6 +395,8 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-015")]
+    [Trait("Verifies", "SESSION-020")]
     public async Task WithHardmodeOnTheSameSessionShowsItAll()
     {
         // The switch works backwards: the same captured rows, and the session fills back in.
@@ -394,6 +415,8 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-015")]
+    [Trait("Verifies", "SESSION-020")]
     public async Task AFailedSettingsReadStillRendersTheSessionWithHardmodeOff()
     {
         // The switch only decides whether Hardmode rides on top: a transient failure reading it
@@ -410,6 +433,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-004")]
     public async Task ALinkToAnEarlierImportOfTheNightOpensTheWholeNight()
     {
         // Each import sends its own Discord card and links its own id; the night holds both.
@@ -425,6 +449,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-004")]
     public async Task ALinkOffThePageOnShowIsLookedUpRatherThanCalledUndone()
     {
         // A card from last week is several pages back. Searching only the cards on show is what
@@ -450,6 +475,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-005")]
     public async Task ALinkNothingHoldsAnyMoreShowsTheNewestAndSaysItWasUndone()
     {
         var chart = ChartAt(ChartType.Single, 21);
@@ -463,6 +489,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-002")]
     public async Task EveryImportInTheNightLoadsItsHighlightsAndMilestones()
     {
         var chart = ChartAt(ChartType.Single, 21);
@@ -483,6 +510,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-011")]
     public async Task APoolThatRoseInThreeImportsIsOneMovementOnTheHeroAndTheCard()
     {
         // Rendered as stored, the hero printed a PUMBILITY strip per import and the card a headline
@@ -515,6 +543,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-008")]
     public async Task TheNightStaysWatchableWhileItsNewestImportIsStillBeingCaptured()
     {
         // The earlier import captured long ago; the one that just landed is still inside the
@@ -540,6 +569,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-006")]
     public async Task PlaysCountsEveryPlayRatherThanTheRecordChanges()
     {
         // The session row counts what each batch changed: one new pass here. The night held three

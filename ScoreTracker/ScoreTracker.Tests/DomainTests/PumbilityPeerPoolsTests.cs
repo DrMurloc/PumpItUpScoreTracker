@@ -26,6 +26,7 @@ public sealed class PumbilityPeerPoolsTests
     private static readonly ScoringConfiguration Scoring = ScoringConfiguration.PumbilityScoring(MixEnum.Phoenix2, false);
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-016")]
     public void AChartAtTheTopOfAPoolScoresFiftyAndAtTheBottomScoresOne()
     {
         // One peer, fifty-two priced charts spread over levels and grades. The pool is the fifty
@@ -52,6 +53,7 @@ public sealed class PumbilityPeerPoolsTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-016")]
     public void PointsAndHoldersSumAcrossPeersAndEveryPeerCastsTheSameVote()
     {
         var shared = Chart(22);
@@ -100,6 +102,7 @@ public sealed class PumbilityPeerPoolsTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-022")]
     public void AProjectedGradeNeedsFiveScoresAndReadsEveryScorerNotJustHolders()
     {
         var chart = Chart(22);
@@ -133,6 +136,7 @@ public sealed class PumbilityPeerPoolsTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-018")]
     public void AChartNobodyHoldsAppearsOnlyOnceFiveHaveScoredIt()
     {
         // A level-9 chart prices at zero on Phoenix 2 and can hold no pool slot, so it is a chart
@@ -152,6 +156,7 @@ public sealed class PumbilityPeerPoolsTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-018")]
     public void ALevelIsInReachWhenAtLeastHalfThePeersHoldingAnythingKeepAChartOfIt()
     {
         var s20 = Chart(20);

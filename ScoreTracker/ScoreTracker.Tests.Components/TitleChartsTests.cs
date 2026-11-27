@@ -24,6 +24,7 @@ public sealed class TitleChartsTests
             type, level, MixEnum.Phoenix, null, 900);
 
     [Fact]
+    [Trait("Verifies", "TITLE-019")]
     public void AChartTitleResolvesToExactlyTheChartItIsEarnedOn()
     {
         var single = Chart("ERRORCODE: 0", ChartType.Single, 25);
@@ -39,6 +40,7 @@ public sealed class TitleChartsTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-019")]
     public void TheSameSongAtAnotherLevelIsNotTheChart()
     {
         var resolved = TitleCharts.Resolve(new Title[] { XxSingle },
@@ -58,6 +60,7 @@ public sealed class TitleChartsTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-002")]
     public void ASongNameMatchesWhateverItsCase()
     {
         var chart = Chart("errorcode: 0", ChartType.Single, 25);

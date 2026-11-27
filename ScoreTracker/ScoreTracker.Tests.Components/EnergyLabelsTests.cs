@@ -12,12 +12,14 @@ namespace ScoreTracker.Tests.Components;
 public sealed class EnergyLabelsTests
 {
     [Fact]
+    [Trait("Verifies", "PMBPLAY-013")]
     public void TheOptionsAreOfferedSafeReadFirst()
     {
         Assert.Equal(new[] { Energy.Good, Energy.Great, Energy.TopOfMyGame }, EnergyLabels.Options);
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-014")]
     public void GoodAndGreatAreKeyedApartFromTheJudgementsWithTheSameName()
     {
         // "Good" and "Great" are the judgement names' resx keys; a key shared across two meanings

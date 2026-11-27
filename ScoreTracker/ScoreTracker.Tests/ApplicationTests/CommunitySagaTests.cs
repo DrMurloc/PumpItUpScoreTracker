@@ -105,6 +105,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-015")]
     public async Task WithHardmodeOffTheCardAnnouncesNoHardmode()
     {
         // Every account starts off (D30). The crown and the PUMBILITY line stay; every skull goes,
@@ -130,6 +131,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-015")]
     public async Task WithHardmodeOffASkullOnlyScoreDoesNotTakeAnArtRow()
     {
         // Any flag promotes a score to an art row, so the strip has to happen before the rows are
@@ -224,6 +226,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-015")]
     public async Task AFailedSettingsReadAnnouncesNoHardmodeAndStillSendsTheCard()
     {
         var userId = Guid.NewGuid();

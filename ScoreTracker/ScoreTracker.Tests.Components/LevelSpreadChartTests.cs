@@ -17,6 +17,7 @@ namespace ScoreTracker.Tests.Components;
 public sealed class LevelSpreadChartTests : ComponentTestBase
 {
     [Fact]
+    [Trait("Verifies", "PMBBRK-013")]
     public void AMixedPoolDrawsATileEachSinglesFirstAndNeverOnePlotStripingBoth()
     {
         var cut = Render(Spread(12, 0,
@@ -33,6 +34,7 @@ public sealed class LevelSpreadChartTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-013")]
     public void AOneTypePoolDrawsOneTileWithNoTypeHeadingToRead()
     {
         var cut = Render(Spread(4, 0, Column(20, ChartType.Double, 0, (0, 4))));
@@ -62,6 +64,7 @@ public sealed class LevelSpreadChartTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-013")]
     public void OneScaleServesEveryColumnAndStopsAtTheNinetyNinthPercentile()
     {
         // Two hundred holders: one holds forty-nine 22s, the rest eight, and everyone keeps up to twelve 23s.
@@ -78,6 +81,7 @@ public sealed class LevelSpreadChartTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-013")]
     public void EachColumnCarriesItsTooltipLines()
     {
         var cut = Render(Spread(4, 0,
@@ -96,6 +100,7 @@ public sealed class LevelSpreadChartTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-013")]
     public void HoldingNoneReadsAlongsideTheHoldersWhoHoldNone()
     {
         var cut = Render(Spread(4, 0, Column(24, ChartType.Double, 0, (0, 1), (1, 3))));
@@ -128,6 +133,7 @@ public sealed class LevelSpreadChartTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-013")]
     public void AColumnWhoseHoldersAllHoldMoreThanTheCapStillDrawsItsWhiskerAndCaret()
     {
         // Twelve hundred counts of one set the scale; the six holders of thirty are too few to move it, and

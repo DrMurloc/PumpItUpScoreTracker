@@ -68,6 +68,7 @@ public sealed class PumbilityBandTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-008")]
     public void EveryLadderIsContiguousFromItsFloorToItsRoof()
     {
         foreach (var pool in new[] { PumbilityPool.Total, PumbilityPool.Singles, PumbilityPool.Doubles })
@@ -104,6 +105,7 @@ public sealed class PumbilityBandTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-008")]
     public void TwentyFiveIsWhatALevelOwesBeforeItIsReadOverItsGem()
     {
         Assert.Equal(25, PumbilityBand.MinimumForLevel);

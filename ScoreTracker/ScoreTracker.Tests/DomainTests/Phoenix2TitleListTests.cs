@@ -22,6 +22,7 @@ public sealed class Phoenix2TitleListTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-001")]
     public void CatalogCarriesAllTitlesFromTheOfficialPageWithUniqueNames()
     {
         var titles = Phoenix2TitleList.BuildList().ToArray();
@@ -32,6 +33,7 @@ public sealed class Phoenix2TitleListTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-004")]
     public void SinglesLadderProgressIsTheSinglesPoolValue()
     {
         // Two L24 SSS+ SG singles, priced one level up: Base(25)=260 x 1.508 = 392.08 each ->
@@ -60,6 +62,7 @@ public sealed class Phoenix2TitleListTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-004")]
     public void SinglesLadderCompletesAtItsThreshold()
     {
         // Fifteen L24 SSS+ SG singles = 15 x 392.08 = 5881 >= the LV.1 threshold of 5000
@@ -76,6 +79,7 @@ public sealed class Phoenix2TitleListTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-004")]
     public void PoolsCapAtTheirTopFifty()
     {
         // 55 identical singles: only 50 count -> 50 x 392.08 = 19604, not 55 x 392.08.
@@ -90,6 +94,7 @@ public sealed class Phoenix2TitleListTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-002")]
     public void CoOpLadderProgressIsTheCoOpRatingAndNothingElseFeedsIt()
     {
         // An S RG duo (116.00) and an SSS+ UG trio (121.28) — the flat base pays a x3 the same
@@ -116,6 +121,7 @@ public sealed class Phoenix2TitleListTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-002")]
     public void CoOpLadderSumsEveryChartWithNoTopFiftyCut()
     {
         // 87 charts at 121.60 apiece = 10,579.20: LV.10 (10,000) earned, ADVANCED (12,000) not — a
@@ -139,6 +145,7 @@ public sealed class Phoenix2TitleListTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-012")]
     public void ASiteDetectedCoOpTitleStillCompletesWithoutTheScoresBehindIt()
     {
         // The site awards these itself; an account whose co-op plays never imported keeps what
@@ -154,6 +161,7 @@ public sealed class Phoenix2TitleListTests
     [InlineData(990000, false, true)] // SSS meets the bar
     [InlineData(985000, false, false)] // SS+ does not
     [InlineData(990000, true, false)] // broken never counts
+    [Trait("Verifies", "TITLE-002")]
     public void SkillTitlesRequireTheGradeOnTheExactChart(int score, bool isBroken, bool expectComplete)
     {
         // [TWIST S] LV.1 = Scorpion King S15, SSS or more.
@@ -168,6 +176,7 @@ public sealed class Phoenix2TitleListTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-002")]
     public void BossBreakersCompleteOnAnyUnbrokenPass()
     {
         var chart = new ChartBuilder().WithSongName("1948").WithType(ChartType.Single).WithLevel(26).Build();
@@ -186,6 +195,7 @@ public sealed class Phoenix2TitleListTests
     [InlineData(29, true)]
     [InlineData(27, false)]
     [InlineData(24, false)]
+    [Trait("Verifies", "TITLE-002")]
     public void ThePhoenixDoubleBossIsThe1948D29Alone(int level, bool completes)
     {
         // The "??" stepball on the official page is how 1948 D29's level renders, not a wildcard:
@@ -202,6 +212,7 @@ public sealed class Phoenix2TitleListTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-002")]
     public void LadderExpertCountsItsTenMembers()
     {
         // Completing all ten [TWIST S] charts completes [TWIST S] EXPERT; nine does not. The song
@@ -243,6 +254,7 @@ public sealed class Phoenix2TitleListTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-012")]
     public void SiteCompletionsApplyEvenWithoutAnyAttempts()
     {
         var progress = Phoenix2TitleList.BuildProgress(new Dictionary<Guid, Chart>(),
@@ -252,6 +264,7 @@ public sealed class Phoenix2TitleListTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-002")]
     public void SpecialistRequiresAllNinetySkillTitles()
     {
         var specialist = Phoenix2TitleList.GetTitleByName("SPECIALIST");

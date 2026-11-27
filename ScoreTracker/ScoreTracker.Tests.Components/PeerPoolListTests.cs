@@ -26,6 +26,8 @@ public sealed class PeerPoolListTests : ComponentTestBase
     public PeerPoolListTests() => this.RenderInteractive();
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-013")]
+    [Trait("Verifies", "PMBPLAY-017")]
     public void PrevalenceGroupsIntoTheLensTiersWithSlimAndPoorFolded()
     {
         var f = new Fixture()
@@ -50,6 +52,7 @@ public sealed class PeerPoolListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-022")]
     public void TheJacketCarriesTheGainOnlyWhenTheChartPaysAndTheProjectedGradeInCompact()
     {
         var f = new Fixture()
@@ -72,6 +75,7 @@ public sealed class PeerPoolListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-021")]
     public void ProjectedGainsBandsThePayingChartsAndInterleavesCarriedRows()
     {
         var f = new Fixture()
@@ -96,6 +100,7 @@ public sealed class PeerPoolListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-017")]
     public void TheGainsCutUnderPrevalenceKeepsTheTiersAndHidesYoursAloneAndTheCarriedRows()
     {
         var f = new Fixture()
@@ -120,6 +125,7 @@ public sealed class PeerPoolListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-023")]
     public void TheBorderPrecedenceIsTheTierListsPassedThenToDoThenCarried()
     {
         var f = new Fixture()
@@ -140,6 +146,7 @@ public sealed class PeerPoolListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-022")]
     public void TableCarriesTheColumnsAndTheWeightedSumInTheTooltip()
     {
         var f = new Fixture()
@@ -165,6 +172,7 @@ public sealed class PeerPoolListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-018")]
     public void RarityBandsEveryChartInReachByHowFewPeersKeepItAndFoldsTheMostKept()
     {
         // 23 peers. Nobody keeps the two unheld charts (their own section); two keep Few (1–10%), five keep
@@ -191,6 +199,7 @@ public sealed class PeerPoolListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-018")]
     public void ChartsNobodyKeepsAreAlwaysASectionApartFromTheRarestBand()
     {
         // Two hundred peers: one keeper is half a percent, which is the rarest band — and still not the
@@ -209,6 +218,7 @@ public sealed class PeerPoolListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-018")]
     public void UnderRarityTheCaptionSaysHowManyKeepAndPlayedIt()
     {
         var f = new Fixture()
@@ -224,6 +234,7 @@ public sealed class PeerPoolListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-022")]
     public void UnderRarityTheTableCarriesKeptAndPlayedInsteadOfPeersAndBetterThan()
     {
         var f = new Fixture()
@@ -247,6 +258,7 @@ public sealed class PeerPoolListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-019")]
     public void UnderPrevalenceTheChartsACrowdedRankingUndercountsLeaveTheirTierAndLeadTheList()
     {
         var f = new Fixture()
@@ -268,6 +280,7 @@ public sealed class PeerPoolListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-019")]
     public void UnderRarityTheChartsACrowdedRankingUndercountsCloseTheListFolded()
     {
         var f = new Fixture()
@@ -286,6 +299,7 @@ public sealed class PeerPoolListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-019")]
     public void ProjectedGainsHasNoSectionForUndercountedCharts()
     {
         var f = new Fixture()
@@ -308,6 +322,7 @@ public sealed class PeerPoolListTests : ComponentTestBase
     ///     2026-09-06). The delegate has to reach the score itself, which is what draws them.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PMBPLAY-023")]
     public void ThePagesBoardHandlerReachesTheScoreThatDrawsTheSourceRows()
     {
         var f = new Fixture().Held("Mine", TierListCategory.Easy, holders: 8, points: 200, mine: 966_887,

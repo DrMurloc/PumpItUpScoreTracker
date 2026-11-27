@@ -85,6 +85,7 @@ public sealed class FolderLevelsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-005")]
     public void OneByOneGivesASingleFolderTheWholeCell()
     {
         GivenFolder(ChartTypeCategory.Single, 22, 10, 930000, 930000, 930000, 930000, 930000);
@@ -178,6 +179,7 @@ public sealed class FolderLevelsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-005")]
     public void ALampedFolderSaysSoInsteadOfShowingAHundredPercent()
     {
         GivenFolder(ChartTypeCategory.Single, 24, 3, 880000, 890000, 900000);
@@ -208,6 +210,7 @@ public sealed class FolderLevelsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-005")]
     public void AnUntouchedFolderShowsNoGradeRatherThanAnF()
     {
         GivenFolder(ChartTypeCategory.Single, 25, 8);

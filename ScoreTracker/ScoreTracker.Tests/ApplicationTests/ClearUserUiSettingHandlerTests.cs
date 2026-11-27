@@ -14,6 +14,7 @@ namespace ScoreTracker.Tests.ApplicationTests;
 public sealed class ClearUserUiSettingHandlerTests
 {
     [Fact]
+    [Trait("Verifies", "ACCOUNT-014")]
     public async Task RemovesOnlyTheNamedSetting()
     {
         var user = new UserBuilder().Build();

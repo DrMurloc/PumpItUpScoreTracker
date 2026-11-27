@@ -38,6 +38,7 @@ public sealed class ScoreProjectorTests
     // ------------------------------------------------------------------ Phoenix 2
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-007")]
     public async Task Phoenix2PeersAreTheWindowOnThePoolOfTheType()
     {
         // A singles pool of 17,600 reaches 500 down and 250 up (D53): the range asked of the stats
@@ -51,6 +52,7 @@ public sealed class ScoreProjectorTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-007")]
     public async Task ADoublesChartDrawsItsPeersOnTheDoublesPool()
     {
         // The two pools sit a thousand apart. The doubles chart asks for the doubles window and
@@ -66,6 +68,7 @@ public sealed class ScoreProjectorTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-007")]
     public async Task APeerNeedsAFullPoolOfTheTypeToCount()
     {
         var ctx = new Context(viewerPool: 17_500, viewerPoolSize: 50);
@@ -89,6 +92,7 @@ public sealed class ScoreProjectorTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-007")]
     public async Task TheViewerNeedsAFullPoolOfTheTypeOrTheTypeIsDark()
     {
         var ctx = new Context(viewerPool: 17_500, viewerPoolSize: 29);
@@ -169,6 +173,7 @@ public sealed class ScoreProjectorTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-011")]
     public async Task ABandTooThinForTheFloorAnswersOnWhatItHasWhenAskedTo()
     {
         // Two peers can never put five voices on a chart, so the floor takes the whole run to
@@ -209,6 +214,7 @@ public sealed class ScoreProjectorTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-011")]
     public async Task ARunTheFloorAnsweredIsNotMarkedBelowIt()
     {
         var ctx = new Context(viewerPool: 17_500, viewerPoolSize: 50);
@@ -247,6 +253,7 @@ public sealed class ScoreProjectorTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-007")]
     public async Task ATwentyChartPoolProjectsWhenTheCallerSaysWhereItFinishes()
     {
         // The viewer's own gate drops to twenty; a PEER's stays at fifty, because their pool is
@@ -266,6 +273,7 @@ public sealed class ScoreProjectorTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-007")]
     public async Task WithoutAFinishTheGateIsStillTheFullFiftyAndTheGroupSaysSo()
     {
         // The tier list's own call supplies no finish, so a short pool stays dark rather than
@@ -284,6 +292,7 @@ public sealed class ScoreProjectorTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-010")]
     public async Task UnderTwentyChartsAFinishChangesNothingAndTheChipCountsToTwenty()
     {
         var ctx = new Context(viewerPool: 2_000, viewerPoolSize: 12);
@@ -407,6 +416,7 @@ public sealed class ScoreProjectorTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-007")]
     public async Task TheViewerIsNotInTheirOwnPeersPools()
     {
         var ctx = new Context(viewerPool: 17_609.59, viewerPoolSize: 50);
@@ -483,6 +493,7 @@ public sealed class ScoreProjectorTests
     // ------------------------------------------------------------------ Phoenix 1
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-008")]
     public async Task Phoenix1ReadsOnlyPhoenix1AndNamesItsCompetitiveBand()
     {
         var ctx = new Context(viewerPool: 0, viewerPoolSize: 0, phoenix1SinglesLevel: 21.4);
@@ -524,6 +535,7 @@ public sealed class ScoreProjectorTests
 
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-007")]
     public async Task ABoardPlayerInTheWindowIsAPeerAndTheirScoreCounts()
     {
         // Four site peers is one short of the floor; the board's fifth is what answers the chart.
@@ -546,6 +558,7 @@ public sealed class ScoreProjectorTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-007")]
     public async Task ABoardRowThatBelongsToAnAccountIsNotAlsoABoardPeer()
     {
         // The site read already answered for that person — counting the mirror's copy of them

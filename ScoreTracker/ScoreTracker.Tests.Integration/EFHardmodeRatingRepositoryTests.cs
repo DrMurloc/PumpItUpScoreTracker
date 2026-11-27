@@ -51,6 +51,7 @@ public sealed class EFHardmodeRatingRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-005")]
     public async Task APrivateAccountIsOffAStrangersBoardAndIsCountedInstead()
     {
         var top = await SeedRated(true, 17_000);
@@ -70,6 +71,7 @@ public sealed class EFHardmodeRatingRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-005")]
     public async Task APrivateAccountIsOnItsOwnBoardAndNobodyElseIsHiddenFromIt()
     {
         var top = await SeedRated(true, 17_000);
@@ -103,6 +105,7 @@ public sealed class EFHardmodeRatingRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-006")]
     public async Task TheStandingIsCountedOverTheSameFieldTheBoardShows()
     {
         await SeedRated(true, 17_000);
@@ -125,6 +128,7 @@ public sealed class EFHardmodeRatingRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-006")]
     public async Task APrivateViewerKeepsTheirOwnStandingInTheFieldTheySee()
     {
         await SeedRated(true, 17_000);
@@ -145,6 +149,7 @@ public sealed class EFHardmodeRatingRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-005")]
     public async Task EachPoolFiltersOnItsOwnTotal()
     {
         var doublesOnly = await SeedRated(true, 9_000, 0, 9_000);

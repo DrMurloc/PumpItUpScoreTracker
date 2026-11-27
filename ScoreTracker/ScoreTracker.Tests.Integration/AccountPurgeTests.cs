@@ -72,6 +72,7 @@ public sealed class AccountPurgeTests : IAsyncLifetime
     /// </summary>
     [Fact]
     [Trait("Verifies", "WEEKLY-023")]
+    [Trait("Verifies", "PURGE-004")]
     public async Task EveryVerticalsPurgeRunsAgainstTheRealSchema()
     {
         var userId = await new TestDataSeeder(_fixture.DbContextFactory).SeedUserAsync();
@@ -99,6 +100,8 @@ public sealed class AccountPurgeTests : IAsyncLifetime
     [Fact]
     [Trait("Verifies", "WEEKLY-023")]
     [Trait("Verifies", "CHARTS-021")]
+    [Trait("Verifies", "BIGWIN-013")]
+    [Trait("Verifies", "PURGE-004")]
     public async Task APurgeTakesEveryRowItOwnsAndNoRowItDoesNot()
     {
         var seeder = new TestDataSeeder(_fixture.DbContextFactory);
@@ -293,6 +296,7 @@ public sealed class AccountPurgeTests : IAsyncLifetime
     ///     account that promoted them left.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PURGE-005")]
     public async Task PurgingAnAccountTakesItsOwnSeatAndLeavesTheSeatsItGranted()
     {
         var seeder = new TestDataSeeder(_fixture.DbContextFactory);

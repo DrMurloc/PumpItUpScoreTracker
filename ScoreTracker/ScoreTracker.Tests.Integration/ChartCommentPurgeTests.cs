@@ -52,6 +52,7 @@ public sealed class ChartCommentPurgeTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "PURGE-005")]
     public async Task ARootSomebodyAnsweredSurvivesAsAnAnonymousStub()
     {
         var root = Comment.Post(Chart, _leaver, CommentAudience.Public, "the drill at 2:01", Now);
@@ -77,6 +78,7 @@ public sealed class ChartCommentPurgeTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "PURGE-004")]
     public async Task RenderingsDieWithThePurgeAndTheTouchedIdsComeBack()
     {
         var renderings = new EFCommentRenderingRepository(_fixture.DbContextFactory);
@@ -104,6 +106,7 @@ public sealed class ChartCommentPurgeTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "PURGE-004")]
     public async Task EverythingElseGoesOutright()
     {
         var lonely = Comment.Post(Chart, _leaver, CommentAudience.Public, "nobody answered this", Now);
@@ -127,6 +130,7 @@ public sealed class ChartCommentPurgeTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "PURGE-004")]
     public async Task VotesGoBothWays()
     {
         var theirs = Comment.Post(Chart, _bystander, CommentAudience.Public, "theirs", Now);
@@ -146,6 +150,7 @@ public sealed class ChartCommentPurgeTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "PURGE-007")]
     public async Task PurgingATwiceLeavesTheSameResultAsPurgingItOnce()
     {
         // The purge event re-fires daily for a week, so a second pass must be a no-op rather than
@@ -177,6 +182,7 @@ public sealed class ChartCommentPurgeTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "PURGE-004")]
     public async Task AStrangersPurgeTakesNothingOfYours()
     {
         var root = Comment.Post(Chart, _bystander, CommentAudience.Public, "mine", Now);
@@ -190,6 +196,7 @@ public sealed class ChartCommentPurgeTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "PURGE-004")]
     public async Task ReportsVanishWithTheCommentsTheyNameAndWithTheirReporter()
     {
         var lonely = Comment.Post(Chart, _leaver, CommentAudience.Public, "reported words", Now);

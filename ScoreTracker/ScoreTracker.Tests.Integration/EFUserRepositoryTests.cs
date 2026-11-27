@@ -84,6 +84,7 @@ public sealed class EFUserRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "ACCOUNT-016")]
     public async Task SearchForUsersByNameMatchesSubstringsCaseInsensitive()
     {
         var writer = BuildRepository();

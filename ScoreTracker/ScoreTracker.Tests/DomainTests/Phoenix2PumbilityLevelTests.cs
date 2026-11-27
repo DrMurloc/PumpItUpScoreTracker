@@ -22,6 +22,7 @@ public sealed class Phoenix2PumbilityLevelTests
     ///     fails when Andamiro re-prices a gem and only one of the two is updated.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "TITLE-005")]
     public void EveryGemStartsWhereItsTitleSays()
     {
         var titles = Phoenix2TitleList.BuildList()
@@ -44,6 +45,7 @@ public sealed class Phoenix2PumbilityLevelTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-005")]
     public void TheLadderRunsZeroToThirtySixWithoutAGap()
     {
         Assert.Equal(37, Phoenix2PumbilityLevel.All(MixEnum.Phoenix2).Count);
@@ -51,6 +53,7 @@ public sealed class Phoenix2PumbilityLevelTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-005")]
     public void EveryGemHasFiveLevelsExceptTheCapstone()
     {
         var byGem = Phoenix2PumbilityLevel.All(MixEnum.Phoenix2)
@@ -106,6 +109,7 @@ public sealed class Phoenix2PumbilityLevelTests
     [InlineData(17599.999999, 3)]
     [InlineData(17600.0, 4)]
     [InlineData(17602.69, 4)] // the account this ladder was decoded from
+    [Trait("Verifies", "TITLE-005")]
     public void APoolIsNeverRoundedIntoTheRungAbove(double pool, int expectedLevel)
     {
         var rung = Phoenix2PumbilityLevel.From(MixEnum.Phoenix2, pool);
@@ -117,6 +121,7 @@ public sealed class Phoenix2PumbilityLevelTests
     [InlineData(0)]
     [InlineData(4_000)]
     [InlineData(9_999.99)]
+    [Trait("Verifies", "TITLE-005")]
     public void ABelowBronzePoolIsUnrankedAndHoldsNoGem(double pool)
     {
         var rung = Phoenix2PumbilityLevel.From(MixEnum.Phoenix2, pool);
@@ -139,6 +144,7 @@ public sealed class Phoenix2PumbilityLevelTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-005")]
     public void ToNextCountsDownToTheNextRungAndNeverBelowZero()
     {
         var rung = Phoenix2PumbilityLevel.From(MixEnum.Phoenix2, 17_602.69);
@@ -163,6 +169,7 @@ public sealed class Phoenix2PumbilityLevelTests
     ///     spelled out rather than left to the general shape tests.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "TITLE-005")]
     public void TheWideGemsStepFiveHundred()
     {
         Assert.Equal(new[] { 10_000, 10_500, 11_000, 11_500, 12_000 },
@@ -173,6 +180,7 @@ public sealed class Phoenix2PumbilityLevelTests
 
     /// <summary>Rise's raised ALEXANDRITE and ABYSS ABSOLUTE widen the gems below them (rise.md D27).</summary>
     [Fact]
+    [Trait("Verifies", "TITLE-005")]
     public void RisesRaisedGemsMoveItsLevelsWithThem()
     {
         Assert.Equal(new[] { 18_000, 18_240, 18_480, 18_720, 18_960 },
@@ -184,6 +192,7 @@ public sealed class Phoenix2PumbilityLevelTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-005")]
     public void OnePoolStandsOnDifferentRungsOnRiseAndPhoenix2()
     {
         var rise = Phoenix2PumbilityLevel.From(MixEnum.Rise, 19_100);
@@ -197,6 +206,7 @@ public sealed class Phoenix2PumbilityLevelTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-005")]
     public void RiseArcadesLadderIsPhoenix2s()
     {
         Assert.Equal(Phoenix2PumbilityLevel.All(MixEnum.Phoenix2).Select(r => (r.Index, r.Threshold)),

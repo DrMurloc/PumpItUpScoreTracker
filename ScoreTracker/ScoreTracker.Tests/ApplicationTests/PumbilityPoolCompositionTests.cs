@@ -20,6 +20,7 @@ public sealed class PumbilityPoolCompositionTests
     private static readonly DateTimeOffset At = new(2026, 8, 16, 10, 30, 0, TimeSpan.Zero);
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-014")]
     public void PhoenixTwoBandsAreTheGemsOfTheTitleLadder()
     {
         var bands = PumbilityPoolBands.For(MixEnum.Phoenix2);
@@ -36,6 +37,7 @@ public sealed class PumbilityPoolCompositionTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-014")]
     public void PhoenixBandsAreEightUnevenTotals()
     {
         var bands = PumbilityPoolBands.For(MixEnum.Phoenix);
@@ -57,6 +59,7 @@ public sealed class PumbilityPoolCompositionTests
     [InlineData(MixEnum.Phoenix, 20_000, "20k")]
     [InlineData(MixEnum.Phoenix, 64_466.9, "60k")]
     [InlineData(MixEnum.Phoenix, 96_000, "80k+")]
+    [Trait("Verifies", "PMBCALC-014")]
     public void ATotalLandsInExactlyOneBand(MixEnum mix, double total, string expected)
     {
         // Floors are inclusive, ceilings exclusive — the raw double is compared, never a rounded
@@ -72,6 +75,7 @@ public sealed class PumbilityPoolCompositionTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-013")]
     public void ThePartsSumToThePoolAndTheBandIsChosenByThatTotal()
     {
         // Two Phoenix 2 pools built from real Decompose parts: the sums the builder writes must be
@@ -112,6 +116,7 @@ public sealed class PumbilityPoolCompositionTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-013")]
     public void OnPhoenixThePlatePartIsExactlyZero()
     {
         // Not a rounding argument: every Phoenix plate carries ×1.0, so the part is 0 and the page

@@ -16,6 +16,7 @@ public sealed class HardmodeVisibilityTests
     private static readonly DateTimeOffset When = new(2026, 9, 15, 11, 14, 0, TimeSpan.Zero);
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-015")]
     public void TheSkullComesOffAndTheCrownStays()
     {
         var flags = HighlightFlags.PumbilityTop50 | HighlightFlags.HardmodeTop50 | HighlightFlags.OfficialBoardPlacement;
@@ -25,12 +26,14 @@ public sealed class HardmodeVisibilityTests
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-015")]
     public void AScoreWhoseOnlyFlagWasTheSkullComesBackUnflagged()
     {
         Assert.Equal(HighlightFlags.None, HardmodeVisibility.Strip(HighlightFlags.HardmodeTop50));
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-015")]
     public void TheHardmodeRankAndGainGoAndEveryOtherDetailStays()
     {
         var detail = new HighlightDetail(PumbilityRank: 28, OfficialPlace: 6, PumbilityGain: 2.68,
@@ -44,6 +47,7 @@ public sealed class HardmodeVisibilityTests
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-015")]
     public void OnlyTheThreeHardmodeMilestonesAreRemoved()
     {
         var milestones = Enum.GetValues<MilestoneKind>()

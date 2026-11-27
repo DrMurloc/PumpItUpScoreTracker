@@ -94,6 +94,7 @@ public sealed class ArchetypeSpreadTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-012")]
     public void TooShortAPoolLeavesTheMarkerOffAndTheCohortDrawn()
     {
         var cohort = CohortArchetypeSpread.Of(Summary((982_000, false), (983_000, false)), Mix);

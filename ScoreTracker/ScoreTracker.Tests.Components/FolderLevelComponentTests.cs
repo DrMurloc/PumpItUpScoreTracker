@@ -91,6 +91,7 @@ public sealed class FolderLevelComponentTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-006")]
     public void TheSpectrumEndsInGreyForWhateverIsUnplayed()
     {
         // Half a ten-chart folder played: the fill runs to 50%, grey covers the rest.
@@ -117,6 +118,7 @@ public sealed class FolderLevelComponentTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-006")]
     public void ALampedSpectrumHasNoGreyTailAndGlows()
     {
         var lamped = RenderComponent<FolderSpectrum>(p => p
@@ -133,6 +135,7 @@ public sealed class FolderLevelComponentTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-006")]
     public void TheLampGlowTakesTheFoldersOwnGradeMetal()
     {
         // A folder lamped at AA burns copper; one lamped at SSS+ burns ice-blue. The glow says
@@ -150,6 +153,7 @@ public sealed class FolderLevelComponentTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-006")]
     public void APartialFolderCarriesNoGlowColourAtAll()
     {
         var cut = RenderComponent<FolderSpectrum>(p => p
@@ -160,6 +164,7 @@ public sealed class FolderLevelComponentTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-006")]
     public void TierTicksSitAtTheLadderAndCanBeTurnedOff()
     {
         var withTicks = RenderComponent<FolderSpectrum>(p => p
@@ -176,6 +181,7 @@ public sealed class FolderLevelComponentTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-006")]
     public void AnEmptyFolderRendersGreyRatherThanThrowing()
     {
         var cut = RenderComponent<FolderSpectrum>(p => p

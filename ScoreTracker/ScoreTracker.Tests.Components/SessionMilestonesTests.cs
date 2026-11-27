@@ -12,6 +12,7 @@ public sealed class SessionMilestonesTests
     private static readonly DateTimeOffset Start = new(2026, 9, 23, 18, 0, 0, TimeSpan.Zero);
 
     [Fact]
+    [Trait("Verifies", "SESSION-011")]
     public void AnEstimatedPlaceCollapsesPerBoard()
     {
         var milestones = new[]
@@ -45,6 +46,7 @@ public sealed class SessionMilestonesTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-011")]
     public void AFolderThatMovedInTwoImportsReadsAsOneMove()
     {
         // The tier crossed in the first import, the grade in the second: one line, from where the
@@ -107,6 +109,7 @@ public sealed class SessionMilestonesTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-011")]
     public void EventsPassThroughEachOnItsOwn()
     {
         var milestones = new[]

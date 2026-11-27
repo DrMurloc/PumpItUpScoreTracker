@@ -41,6 +41,7 @@ public sealed class PumbilityHardmodePageTests : ComponentTestBase
     private static readonly Guid Me = Guid.NewGuid();
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-001")]
     public async Task ThePagePricesItsRecordOnceTheFrameHasResolved()
     {
         var cut = Render(pool: null);
@@ -53,6 +54,8 @@ public sealed class PumbilityHardmodePageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-003")]
+    [Trait("Verifies", "PMBPLAY-005")]
     public async Task ThePageAsksForTheFramesSavedPoolNotTheCombinedOne()
     {
         // The frame resolves Doubles from settings after its own first render. A page that
@@ -69,6 +72,7 @@ public sealed class PumbilityHardmodePageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-005")]
     public async Task TheBoardIsAskedForTheViewerAndSaysNothingAboutWhoIsMissing()
     {
         // D17 stands: a private account is on its own board and nobody else's, and the page

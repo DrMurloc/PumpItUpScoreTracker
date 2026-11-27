@@ -33,6 +33,8 @@ public sealed class PumbilityCohortSagaTests
     private const double Diamond = 17_200;
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-008")]
+    [Trait("Verifies", "PMBBRK-010")]
     public async Task TheCohortIsEveryoneStandingOnYourBandAndYourFiftyLiesOverIt()
     {
         var ctx = new CohortContext()
@@ -64,6 +66,7 @@ public sealed class PumbilityCohortSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-010")]
     public async Task ABoardPlayerStandsInTheCohortBesideTheSiteAccounts()
     {
         var gem = PumbilityBand.GemOf(MixEnum.Phoenix2, Diamond)!;
@@ -82,6 +85,7 @@ public sealed class PumbilityCohortSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-008")]
     public async Task ALevelTooThinToReadGivesWayToTheGemAroundIt()
     {
         var ctx = new CohortContext()
@@ -103,6 +107,7 @@ public sealed class PumbilityCohortSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-008")]
     public async Task ATypedRungIsTheCohortHoweverFewStandOnIt()
     {
         // There is nothing coarser inside a [S] ladder to fall back to, so a rung of six reads as a
@@ -123,6 +128,7 @@ public sealed class PumbilityCohortSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-008")]
     public async Task PhoenixOneReadsTheDifficultyTitleAlreadyStoredForYou()
     {
         var ctx = new CohortContext()
@@ -143,6 +149,7 @@ public sealed class PumbilityCohortSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-011")]
     public async Task TheMergedPoolCarriesTheCohortsFiftySplitByType()
     {
         // One holder with a full merged fifty — twenty-eight singles and twenty-two doubles, drawn
@@ -175,6 +182,7 @@ public sealed class PumbilityCohortSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-008")]
     public async Task AViewerUnderTheLadderHasNoBandToCompareAgainst()
     {
         var ctx = new CohortContext().WithChart(out _, ChartType.Single, 21).WithOwnPool(1_000);
@@ -187,6 +195,7 @@ public sealed class PumbilityCohortSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-009")]
     public async Task PickingABandReadsThatOneInsteadOfYourOwn()
     {
         var ctx = new CohortContext()
@@ -239,6 +248,7 @@ public sealed class PumbilityCohortSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-012")]
     public async Task AHolderTooShortToBandIsCountedOnTheBandButNotOnTheSpectrum()
     {
         // The band is a census and counts everybody; the spectrum bands only the fifties long
@@ -278,6 +288,7 @@ public sealed class PumbilityCohortSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-012")]
     public async Task ATypedPoolHasNoArchetypeBecauseTheChipIsTheMergedFifty()
     {
         var ctx = new CohortContext()

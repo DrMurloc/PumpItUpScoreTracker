@@ -110,6 +110,7 @@ public sealed class TitleDetailDrawerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-020")]
     public void ThePlateIsStatedOnceBeneathTheRowsRatherThanOnEveryOne()
     {
         var drawer = Open("[S] ADVANCED LV.1");
@@ -146,6 +147,7 @@ public sealed class TitleDetailDrawerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-021")]
     public void AGemRungGroupsItsHoldersByLevelStrongestFirst()
     {
         var drawer = OpenWithHolders("[P.B] DIAMOND", new TitleHoldersRecord(new[]
@@ -171,6 +173,7 @@ public sealed class TitleDetailDrawerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-021")]
     public void AHolderWhoOutranTheStandingSetClampsIntoTheGem()
     {
         // Stats already say ALEXANDRITE while the standing set still says DIAMOND — the holder
@@ -188,6 +191,7 @@ public sealed class TitleDetailDrawerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-021")]
     public void ThePoolPrintsWholeBesideEachName()
     {
         var drawer = OpenWithHolders("[P.B] DIAMOND", new TitleHoldersRecord(new[]
@@ -201,6 +205,7 @@ public sealed class TitleDetailDrawerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-018")]
     public void OnlyTheViewersOwnRowIsMarked()
     {
         var meId = Guid.NewGuid();
@@ -222,6 +227,7 @@ public sealed class TitleDetailDrawerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-021")]
     public void AGemRungsProgressBarWearsTheRungsItClimbsThrough()
     {
         // The DIAMOND bar spans 16,000 → 17,000 — PLATINUM's four interior levels tick it.

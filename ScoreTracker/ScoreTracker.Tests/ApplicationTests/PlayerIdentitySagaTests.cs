@@ -154,6 +154,7 @@ public sealed class PlayerIdentitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "MERGE-010")]
     public async Task AccountMergesRelinkMirrorPlayersToTheSurvivor()
     {
         var (identity, saga) = Arrange();

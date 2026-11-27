@@ -68,6 +68,7 @@ public sealed class PlayerHighlightPolicyTests
         PlayerHighlightPolicy.Classify(e, charts, snapshot, stats ?? Stats());
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-003")]
     public void ADeepCompletionTierIsACommunityWin()
     {
         var wins = Classify(
@@ -84,6 +85,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-003")]
     public void AShallowTierStaysOffTheFeedEvenThoughDiscordCarriesIt()
     {
         var wins = Classify(
@@ -95,6 +97,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-003")]
     public void AGradeClimbCountsOnlyFromSUpward()
     {
         var below = Classify(
@@ -112,6 +115,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-003")]
     public void ALampDoesNotDoubleUpAsProgressAndACompletion()
     {
         // FolderPassLamp and FolderProgress both fire at 100% — the feed shows one row.
@@ -126,6 +130,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-004")]
     public void DifficultyTitleCompletionIsABigTitle()
     {
         var wins = Classify(
@@ -139,6 +144,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-004")]
     public void AnyEarnedTitleIsAWinWithNoRarityClaim()
     {
         // "All titles are big titles" (owner, 2026-08-14) — no rarity gate, no population read.
@@ -154,6 +160,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-004")]
     public void TheDefaultTitleNeverAnnounces()
     {
         // A first import "earns" the account's default title; that is noise, not news.
@@ -171,6 +178,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-002")]
     public void APgFewerThanOnePercentHoldOnAHardChartIsNotable()
     {
         var chartId = Guid.NewGuid();
@@ -185,6 +193,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-002")]
     public void APgBelowTheLevelFloorIsNotNotable()
     {
         var chartId = Guid.NewGuid();
@@ -196,6 +205,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-002")]
     public void ACommonPgIsNotNotable()
     {
         var chartId = Guid.NewGuid();
@@ -207,6 +217,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-002")]
     public void ATopTenPumbilityScoreIsAWin()
     {
         var chartId = Guid.NewGuid();
@@ -221,6 +232,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-002")]
     public void APumbilityRankPastTenIsNotAWin()
     {
         var chartId = Guid.NewGuid();
@@ -233,6 +245,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-002")]
     public void TheBestScoreAmongPeersIsPeerEliteAtPositionOne()
     {
         var chartId = Guid.NewGuid();
@@ -247,6 +260,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-002")]
     public void ATopFivePercentButNotFirstScoreCarriesItsPositionAndFraction()
     {
         var chartId = Guid.NewGuid();
@@ -262,6 +276,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-002")]
     public void AScoreOutsideTheTopFivePercentIsNotPeerElite()
     {
         var chartId = Guid.NewGuid();
@@ -274,6 +289,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-002")]
     public void ASmallCohortIsNotPeerElite()
     {
         var chartId = Guid.NewGuid();
@@ -286,6 +302,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-002")]
     public void OneOfTheFirstThreePassesInAFolderIsAWin()
     {
         var chartId = Guid.NewGuid();
@@ -300,6 +317,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-002")]
     public void TheFourthPassInAFolderIsNotAWin()
     {
         var chartId = Guid.NewGuid();
@@ -312,6 +330,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-002")]
     public void APerfectGameIsNeverAlsoCountedAsPeerElite()
     {
         // A PG flagged ScoreQuality90 but common sitewide must produce NO win (not a peer-elite line).
@@ -328,6 +347,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-003")]
     public void AFullFolderClearIsAFolderCompleteWin()
     {
         var wins = Classify(
@@ -341,6 +361,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-002")]
     public void AChartWinCarriesTheScore()
     {
         var chartId = Guid.NewGuid();
@@ -359,6 +380,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-007")]
     public void TheSummaryIsCappedAtFourWins()
     {
         var wins = Classify(
@@ -371,6 +393,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-001")]
     public void ABatchWithNoBigWinsYieldsNothing()
     {
         var chartId = Guid.NewGuid();
@@ -382,6 +405,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-002")]
     public void AFolderDebutBelowFlooredCompetitiveLevelIsNotAWin()
     {
         var chartId = Guid.NewGuid();
@@ -395,6 +419,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-002")]
     public void AFolderDebutAtTheFlooredCompetitiveLevelIsAWin()
     {
         var chartId = Guid.NewGuid();
@@ -410,6 +435,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-002")]
     public void AFolderDebutIsGatedByTheCompetitiveLevelForItsOwnType()
     {
         // A Singles folder gates on Singles competitive level, not the higher Doubles one.
@@ -427,6 +453,7 @@ public sealed class PlayerHighlightPolicyTests
     // ---- pumbility ladder roll-up (owner, 2026-08-14; feeds only, the card stays loud) ----
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-004")]
     public void SeveralRungsOfOnePumbilityLadderRollIntoOneSpan()
     {
         var wins = Classify(
@@ -442,6 +469,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-004")]
     public void EachPumbilityPoolRollsUpSeparately()
     {
         var wins = Classify(
@@ -457,6 +485,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-004")]
     public void ALonePumbilityRungStaysAPlainTitleRow()
     {
         var wins = Classify(
@@ -470,6 +499,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-004")]
     public void PhoenixDifficultyChainsDoNotRollUp()
     {
         // Only the pumbility pool ladders roll (owner: "specifically only the pumbility titles") —
@@ -486,6 +516,7 @@ public sealed class PlayerHighlightPolicyTests
     // ---- the PUMBILITY level crossing (docs/design/pumbility-levels.md §5) ----
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-005")]
     public void ALevelCrossingWithoutItsGemTitleIsAWin()
     {
         var wins = Classify(
@@ -501,6 +532,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-005")]
     public void AGainInsideOneRungSaysNothing()
     {
         var wins = Classify(
@@ -512,6 +544,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-005")]
     public void AGemTitleInTheSameBatchOutranksTheLevelRow()
     {
         // Crossing into RED BERYL LV.1 IS the [P.B] RED BERYL title; when the batch completed it,
@@ -527,6 +560,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-005")]
     public void ASinglesLadderTitleNeverSuppressesTheLevel()
     {
         // The [S]/[D] ladders have no levels — completing one says nothing about the gem ladder.
@@ -539,6 +573,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-005")]
     public void PhoenixHasNoGemLadderAndMintsNoLevel()
     {
         var wins = Classify(
@@ -550,6 +585,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-006")]
     public void ATopHardmodePlaceIsAWinAndAnOrdinaryOneIsNot()
     {
         // Gated like TopPumbility: a place nobody would mention is not a significant win.
@@ -561,6 +597,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-006")]
     public void CrossingAHardmodeRungIsAWinWithoutARankGate()
     {
         // Roughly a tenth of rated accounts clear BRONZE at all, so crossing one is already
@@ -571,6 +608,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-006")]
     public void MovingInsideOneRungIsNotATitleWin()
     {
         var wins = ClassifyHardmode(HardmodeGain(2999, 3339, "140|301"));
@@ -579,6 +617,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-006")]
     public void HardmodeSaysNothingOnAMixWithoutACensus()
     {
         var wins = ClassifyHardmode(HardmodeGain(2999, 3339, "1|301"), MixEnum.Phoenix);
@@ -587,6 +626,7 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-006")]
     public void OnlyTheCombinedPoolReachesTheFeeds()
     {
         // The per-type pools announce on the session page and in Discord, where the reader

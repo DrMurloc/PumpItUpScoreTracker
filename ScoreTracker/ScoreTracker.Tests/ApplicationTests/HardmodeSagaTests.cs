@@ -31,6 +31,7 @@ public sealed class HardmodeSagaTests
     private static readonly DateTimeOffset At = new(2026, 9, 13, 18, 0, 0, TimeSpan.Zero);
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-004")]
     public async Task ZeroesTheMixBeforeWritingSoALostScoreCannotLeaveAStaleTotal()
     {
         var chart = Qualifying(21, ChartType.Single);
@@ -48,6 +49,7 @@ public sealed class HardmodeSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-002")]
     public async Task PricesOnlyQualifyingChartsIntoTheThreePools()
     {
         var single = Qualifying(21, ChartType.Single);
@@ -73,6 +75,7 @@ public sealed class HardmodeSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-004")]
     public async Task AnEmptyListWritesNothing()
     {
         var ratings = new Mock<IHardmodeRatingRepository>();
@@ -87,6 +90,7 @@ public sealed class HardmodeSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-003")]
     public async Task ThePageReadsThePoolFromTheViewersOwnRecords()
     {
         var charts = Enumerable.Range(0, 3).Select(_ => Qualifying(21, ChartType.Single)).ToArray();
@@ -106,6 +110,7 @@ public sealed class HardmodeSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-009")]
     public async Task ThePageRailsAskAPerChartValueAndReportThePoolsOwnAverage()
     {
         var charts = Enumerable.Range(0, 4).Select(_ => Qualifying(24, ChartType.Single)).ToArray();
@@ -126,6 +131,7 @@ public sealed class HardmodeSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-003")]
     public async Task ThePageIsEmptyBeforeTheCensusHasRun()
     {
         var ratings = new Mock<IHardmodeRatingRepository>();
@@ -142,6 +148,7 @@ public sealed class HardmodeSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-002")]
     public async Task TheBoardTotalIsTheBestFiftyAndAgreesWithThePage()
     {
         // Sixty qualifying charts, so ten of them are surplus to a fifty-chart pool.
@@ -169,6 +176,7 @@ public sealed class HardmodeSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-002")]
     public async Task EachPoolCarriesItsOwnHeldCount()
     {
         var singles = Enumerable.Range(0, 60).Select(_ => Qualifying(21, ChartType.Single)).ToArray();
@@ -208,6 +216,7 @@ public sealed class HardmodeSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-004")]
     public async Task AnImportRepricesThatOneAccountAndClearsNothing()
     {
         // The chart list is weekly so the board does not move under players day to day, but a
@@ -232,6 +241,7 @@ public sealed class HardmodeSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-004")]
     public async Task AnImportBeforeTheFirstCensusWritesNothing()
     {
         var ratings = new Mock<IHardmodeRatingRepository>();
@@ -246,6 +256,7 @@ public sealed class HardmodeSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-004")]
     public async Task TheRepricedTotalIsTheSameNumberThePageShows()
     {
         // The page reads live and the board reads stored, so they are two pricings of one pool.
@@ -424,6 +435,7 @@ public sealed class HardmodeSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-016")]
     public async Task TheStandingIsTheViewersOwnRowOnTheirOwnBoard()
     {
         // The banner's "#N of M" (D31) is read off the board the viewer's own Hardmode tab draws,
@@ -450,6 +462,7 @@ public sealed class HardmodeSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-016")]
     public async Task AViewerWithNoHardmodeNumberGetsTheFieldAndNoPlace()
     {
         var viewer = Guid.NewGuid();

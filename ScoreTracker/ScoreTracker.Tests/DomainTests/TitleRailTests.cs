@@ -69,6 +69,7 @@ public sealed class TitleRailTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-001")]
     public void PhoenixDrawsFortySevenRailsOverAllButTwentyOfItsTitles()
     {
         var rails = RailsOf(Phoenix);
@@ -147,6 +148,7 @@ public sealed class TitleRailTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-010")]
     public void ABossBreakerRailIsOneMixWithItsSingleAheadOfItsDouble()
     {
         var phoenix = Phoenix.OfType<PhoenixBossBreakerTitle>()
@@ -172,6 +174,7 @@ public sealed class TitleRailTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-010")]
     public void PhoenixPlateFamiliesClimbBronzeToPlatinum()
     {
         var rails = RailsOf(Phoenix.Where(t => t.Category == (Name)"Plates"));
@@ -188,6 +191,7 @@ public sealed class TitleRailTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-010")]
     public void RungOrderIsNotRequirementOrder()
     {
         // The reason Rung exists at all. Advanced asks for more rating at Lv.3 (39,000, on

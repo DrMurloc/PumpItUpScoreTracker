@@ -27,6 +27,7 @@ public sealed class PumbilityLevelEquivalenceTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-008")]
     public void TheAnchorIsTheGradeWhoseFloorIs900kOnEachMix()
     {
         // Resolved from the floors, never stated: 900,000 is where AA starts on Phoenix and where A+
@@ -39,6 +40,7 @@ public sealed class PumbilityLevelEquivalenceTests
 
     [Theory]
     [MemberData(nameof(BothMixesBothTypes))]
+    [Trait("Verifies", "PMBCALC-008")]
     public void TheAnchorGradeSitsExactlyOnItsOwnLevelEverywhere(MixEnum mix, ChartType type)
     {
         var config = ScoringConfiguration.PumbilityScoring(mix, false);
@@ -89,6 +91,7 @@ public sealed class PumbilityLevelEquivalenceTests
     [InlineData(MixEnum.Phoenix2, ChartType.Single, 16, 5.5)]
     [InlineData(MixEnum.Phoenix2, ChartType.Single, 20, 4.5)]
     [InlineData(MixEnum.Phoenix2, ChartType.Single, 24, 3.3)]
+    [Trait("Verifies", "PMBCALC-008")]
     public void AnSssPlusBuysThisManyLevelsOfPassPushing(MixEnum mix, ChartType type, int level, double expected)
     {
         // The page's headline exchange rates. Phoenix grows with level (quadratic base); Phoenix 2
@@ -99,6 +102,7 @@ public sealed class PumbilityLevelEquivalenceTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-018")]
     public void ScoringBuysMoreLevelsOnPhoenix2ThanPhoenixBelowTheKink()
     {
         for (var level = 16; level <= 21; level++)
@@ -118,6 +122,7 @@ public sealed class PumbilityLevelEquivalenceTests
     [InlineData(MixEnum.Phoenix, ChartType.Single, PhoenixLetterGrade.S)]
     [InlineData(MixEnum.Phoenix2, ChartType.Single, PhoenixLetterGrade.AA)]
     [InlineData(MixEnum.Phoenix2, ChartType.Double, PhoenixLetterGrade.AAPlus)]
+    [Trait("Verifies", "PMBCALC-018")]
     public void PassingOneLevelHigherIsMatchedByThisGradeAtTwenty(MixEnum mix, ChartType type,
         PhoenixLetterGrade expected)
     {
@@ -151,6 +156,7 @@ public sealed class PumbilityLevelEquivalenceTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-009")]
     public void TheValueTableReadsTheLowestPlate()
     {
         // The table prints base × grade at Rough Game; a plate would put a Phoenix 2 bonus into

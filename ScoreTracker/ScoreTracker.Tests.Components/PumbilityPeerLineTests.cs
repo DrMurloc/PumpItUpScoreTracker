@@ -17,6 +17,7 @@ namespace ScoreTracker.Tests.Components;
 public sealed class PumbilityPeerLineTests : ComponentTestBase
 {
     [Fact]
+    [Trait("Verifies", "PMBPLAY-010")]
     public void ALitTypePrintsNothingBecauseTheRosterSaysIt()
     {
         var cut = RenderComponent<PumbilityPeerLine>(p => p
@@ -30,6 +31,7 @@ public sealed class PumbilityPeerLineTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-010")]
     public void ADarkTypeSaysHowFarThePoolIsFromLightingUp()
     {
         var cut = RenderComponent<PumbilityPeerLine>(p => p
@@ -47,6 +49,7 @@ public sealed class PumbilityPeerLineTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-010")]
     public void TheAllPoolNamesEachDarkTypeAndSkipsTheLitOne()
     {
         var cut = RenderComponent<PumbilityPeerLine>(p => p
@@ -64,6 +67,7 @@ public sealed class PumbilityPeerLineTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-010")]
     public void ACompetitiveBandRendersNothing()
     {
         // Phoenix 1's peers are the competitive band, which is lit at any pool size (D43) — so

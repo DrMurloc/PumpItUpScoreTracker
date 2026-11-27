@@ -15,6 +15,7 @@ namespace ScoreTracker.Tests.DomainTests;
 public sealed class ChartTitleRequirementTests
 {
     [Fact]
+    [Trait("Verifies", "TITLE-002")]
     public void EveryPhoenix2SkillRungAsksForSssAndTheTwoChartBadgesForSssPlus()
     {
         var titles = Phoenix2TitleList.BuildList().OfType<Phoenix2ChartGradeTitle>().ToArray();

@@ -23,6 +23,7 @@ namespace ScoreTracker.Tests.ApplicationTests;
 public sealed partial class PumbilityProjectionSagaTests
 {
     [Fact]
+    [Trait("Verifies", "PMBPLAY-016")]
     public async Task ThePeersPageTiersWhatThePeersHoldAndLaysTheViewerOverIt()
     {
         var ctx = new ProjectionContext().WithPhoenix2Pool(50, 17_609.59)
@@ -72,6 +73,7 @@ public sealed partial class PumbilityProjectionSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-014")]
     public async Task ThePeersPageReadsTheProjectedGradeAtTheEnergyAskedForOffOneSweep()
     {
         var ctx = new ProjectionContext().WithPhoenix2Pool(50, 17_609.59)
@@ -95,6 +97,7 @@ public sealed partial class PumbilityProjectionSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-025")]
     public async Task TheRosterListsPublicPeersStrongestFirstCountsPrivateOnesAndPlacesTheViewer()
     {
         var ctx = new ProjectionContext().WithPhoenix2Pool(50, 17_609.59)
@@ -140,6 +143,7 @@ public sealed partial class PumbilityProjectionSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-008")]
     public async Task Phoenix1AnswersFromTheCompetitiveBandWithNoRungAndNoGate()
     {
         // D43: the band is the peer group. The viewer's pool is nowhere near fifty and it does not
@@ -175,6 +179,7 @@ public sealed partial class PumbilityProjectionSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-018")]
     public async Task RarityReachesTheLevelsHalfThePeersKeepAndListsTheChartsThereNobodyHolds()
     {
         var ctx = new ProjectionContext().WithPhoenix2Pool(50, 17_609.59)
@@ -214,6 +219,7 @@ public sealed partial class PumbilityProjectionSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-019")]
     public async Task AChartIsUndercountedWhereItsRankingIsCrowdedAndARankingPlayerIsAPeer()
     {
         var ctx = new ProjectionContext().WithPhoenix2Pool(50, 17_609.59)
@@ -237,6 +243,7 @@ public sealed partial class PumbilityProjectionSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-019")]
     public async Task NoChartIsUndercountedWhereEveryPeerIsAnAccount()
     {
         var ctx = new ProjectionContext().WithPhoenix2Pool(50, 17_609.59)

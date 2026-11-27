@@ -41,6 +41,7 @@ public sealed class SessionHeroTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-010")]
     public void TheHeroRendersEverySectionItHasDataFor()
     {
         var hero = RenderComponent<SessionHero>(p => p.Add(h => h.Breakdown, FullBreakdown()));
@@ -55,6 +56,7 @@ public sealed class SessionHeroTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-012")]
     public void AnUnflaggedSessionKeepsTheCompactRowsAndNeverPadsWithCards()
     {
         // The pre-capture back catalogue: nothing flagged, so the hardest rows carry the
@@ -73,6 +75,7 @@ public sealed class SessionHeroTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-012")]
     public void APassAndItsLaterUpscoreMergeIntoOneCard()
     {
         // One chart, two captures across two batches: the card shows the final score and
@@ -108,6 +111,7 @@ public sealed class SessionHeroTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-018")]
     public async Task TheJacketIsTheCardsOnlyWayIntoChartDetails()
     {
         // A whole-card target made the judgement strip a near-miss away from a navigation —
@@ -129,6 +133,7 @@ public sealed class SessionHeroTests : ComponentTestBase
     ///     board — and the details dialogue now holds the board itself.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SESSION-018")]
     public void TheChartNameOpensTheDetailsDialogueAndNoTrophyRemains()
     {
         Chart? opened = null;
@@ -160,6 +165,7 @@ public sealed class SessionHeroTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-012")]
     public void ABreakIsNeverAScoreThatMattered()
     {
         // The section tops itself up with unflagged rows to fill six, so on a thin session the
@@ -187,6 +193,7 @@ public sealed class SessionHeroTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "HISTORY-012")]
+    [Trait("Verifies", "SESSION-017")]
     public void EveryPlayInARunCarriesItsLifetimeAttemptNumber()
     {
         // The rail joins the run, and every play from the fifth on prints its number among every
@@ -251,6 +258,7 @@ public sealed class SessionHeroTests : ComponentTestBase
         };
 
     [Fact]
+    [Trait("Verifies", "SESSION-008")]
     public void APendingCaptureStandsInForEverythingItWouldHaveFilled()
     {
         // Capture runs on the bus behind the import, so the page can beat it there. One card
@@ -270,6 +278,7 @@ public sealed class SessionHeroTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-008")]
     public void APendingCaptureKeepsTheNumbersThatDoNotComeFromIt()
     {
         // The band reads your stats row and All plays reads the journal — both true the moment
@@ -283,6 +292,7 @@ public sealed class SessionHeroTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-007")]
     public void AQuietSessionStillRendersTheCeremonyBand()
     {
         // The band is the anchor: a session that moved nothing keeps the shape rather than
@@ -305,6 +315,7 @@ public sealed class SessionHeroTests : ComponentTestBase
     ///     the sub-line (docs/design/pumbility-levels.md §5).
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SESSION-011")]
     public void APumbilityGainThatCrossedARungReadsAsALevelUp()
     {
         var breakdown = FullBreakdown();
@@ -328,6 +339,7 @@ public sealed class SessionHeroTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-011")]
     public void TheGemTitleOutranksTheLevelStripInItsOwnBatch()
     {
         // Crossing into RED BERYL LV.1 IS the [P.B] RED BERYL title. When the batch completed it,
@@ -360,6 +372,7 @@ public sealed class SessionHeroTests : ComponentTestBase
     ///     Lamp" with only the board name for text.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SESSION-011")]
     public void AnOfficialRankImprovementReadsAsABoardMoveNotALamp()
     {
         var breakdown = FullBreakdown();

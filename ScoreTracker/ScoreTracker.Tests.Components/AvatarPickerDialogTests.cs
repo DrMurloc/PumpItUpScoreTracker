@@ -84,6 +84,7 @@ public sealed class AvatarPickerDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "AVATAR-005")]
     public void ListsEveryAvatarInCatalogOrder()
     {
         var tiles = RenderDialog().FindAll(".av-tile .av-tname").Select(t => t.TextContent.Trim()).ToArray();
@@ -92,6 +93,7 @@ public sealed class AvatarPickerDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "AVATAR-006")]
     public void OpensOnTheAvatarAlreadyWorn()
     {
         // Never an empty panel: the first click should be a change, not an orientation step.
@@ -102,6 +104,7 @@ public sealed class AvatarPickerDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "AVATAR-008")]
     public async Task SearchNarrowsByNameCaseInsensitively()
     {
         var cut = RenderDialog();
@@ -114,6 +117,7 @@ public sealed class AvatarPickerDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "AVATAR-008")]
     public async Task SearchWithNoMatchSaysSoRatherThanRenderingAnEmptyGrid()
     {
         var cut = RenderDialog();
@@ -125,6 +129,7 @@ public sealed class AvatarPickerDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "AVATAR-007")]
     public async Task OnlyAnAvatarWithASecondPictureOffersTheChooser()
     {
         var cut = RenderDialog();
@@ -139,6 +144,7 @@ public sealed class AvatarPickerDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "AVATAR-009")]
     public async Task PickingReportsTheSelectedPicture()
     {
         Uri? picked = null;
@@ -151,6 +157,7 @@ public sealed class AvatarPickerDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "AVATAR-009")]
     public async Task PickingASecondVersionReportsThatPictureNotTheFirst()
     {
         // The whole point of the chooser: a player who wants Phoenix's Jeanne must not silently
@@ -166,6 +173,7 @@ public sealed class AvatarPickerDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "AVATAR-007")]
     public async Task SelectingAnotherAvatarResetsToItsFirstPicture()
     {
         // Variant index is positional, so carrying it across a selection would show avatar B's
@@ -182,6 +190,7 @@ public sealed class AvatarPickerDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "AVATAR-007")]
     public void AvailabilityShowsEveryMixWithTheAbsentOnesMarkedOff()
     {
         // Azura is Phoenix and Phoenix 2 only, so XX renders present-but-off rather than absent:
@@ -195,6 +204,7 @@ public sealed class AvatarPickerDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "AVATAR-006")]
     public void RecognisesTheMirrorPathTheOtherMixServesTheSamePictureAt()
     {
         // The catalog stores one canonical url per picture, but each mix mirrors that picture
@@ -209,6 +219,7 @@ public sealed class AvatarPickerDialogTests : ComponentTestBase
     [Theory]
     [InlineData("https://piuimages.arroweclip.se/avatars%2fteddy-p1.png")]
     [InlineData("https://piuimages.arroweclip.se//avatars/teddy-p1.png")]
+    [Trait("Verifies", "AVATAR-006")]
     public void RecognisesTheMalformedUrlsOlderWritesLeftBehind(string worn)
     {
         // A percent-encoded slash and a doubled slash both exist in production. The CDN serves
@@ -220,6 +231,7 @@ public sealed class AvatarPickerDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "AVATAR-006")]
     public void AnUncataloguedAvatarSelectsNothingRatherThanBadgingTheWrongTile()
     {
         var cut = RenderDialog(current: new Uri("https://piuimages.arroweclip.se/avatars/unknown.png"));
@@ -229,6 +241,7 @@ public sealed class AvatarPickerDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "AVATAR-009")]
     public async Task PickingTwiceInOneSessionWorks()
     {
         // The parent closes the dialog but never reloads the page, so this instance survives to
@@ -247,6 +260,7 @@ public sealed class AvatarPickerDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "AVATAR-006")]
     public void ChangingWhatIsWornMovesTheSelection()
     {
         // Current is a live parameter the parent rewrites after every pin and every Back to Auto.
@@ -261,6 +275,7 @@ public sealed class AvatarPickerDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "AVATAR-006")]
     public void TheWornTileShowsTheArtYouAreWearingNotTheCanonicalCopy()
     {
         // Jeanne is one of the twelve with two genuinely different pictures. Badging the tile

@@ -28,6 +28,7 @@ public sealed class HardmodeQualifyingSectionTests : ComponentTestBase
     private static readonly Guid NotPlayed = Guid.NewGuid();
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-013")]
     public void GoldMarksTheChartsInYourPoolAndGreenTheOnesThatDoNotCount()
     {
         var cut = Render(21);
@@ -41,6 +42,7 @@ public sealed class HardmodeQualifyingSectionTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-013")]
     public void EveryStatePrintsItsWordSoTheHueNeverTravelsAlone()
     {
         var cut = Render(21);
@@ -51,6 +53,7 @@ public sealed class HardmodeQualifyingSectionTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-013")]
     public void AChartNoPoolHoldsSaysSoAtTheTopOfTheRarityRamp()
     {
         var cut = Render(21);
@@ -62,6 +65,7 @@ public sealed class HardmodeQualifyingSectionTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-012")]
     public void TheVolatilityWarningAppearsAtSeventeenAndBelow()
     {
         Assert.Contains("Level 17 and below moves a lot", Render(17).Markup);
@@ -69,6 +73,7 @@ public sealed class HardmodeQualifyingSectionTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-012")]
     public void TheVolatilityWarningIsAbsentWhereTheCensusHasARealElectorate()
     {
         Assert.DoesNotContain("Level 17 and below moves a lot", Render(21).Markup);
@@ -76,6 +81,7 @@ public sealed class HardmodeQualifyingSectionTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-012")]
     public void TheFolderSaysHowManyOfItQualifies()
     {
         Assert.Contains("3 of 170 charts in this folder qualify", Render(21).Markup);

@@ -71,6 +71,7 @@ public sealed class PumbilityCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-007")]
     public void Phoenix2RendersBothTypesWithTheSecondHidden()
     {
         var page = RenderPhoenix2();
@@ -86,6 +87,7 @@ public sealed class PumbilityCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-007")]
     public void TheTypeToggleSitsDirectlyAboveTheFirstSectionItChanges()
     {
         // The formula reads the same for both types, so a toggle up in the hero flipped nothing
@@ -108,6 +110,7 @@ public sealed class PumbilityCalculatorPageTests : ComponentTestBase
     ///     exactly the reader who arrived here from a search result.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PMBCALC-005")]
     public void TheEyebrowLinksBackToYourOwnPumbilityOnlyWhenSignedIn()
     {
         Assert.Null(RenderPhoenix2().Find(".pc-eyebrow").QuerySelector("a.pc-mine"));
@@ -120,6 +123,7 @@ public sealed class PumbilityCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-009")]
     public void EveryValueCellIsExactlyWhatTheConfigurationSays()
     {
         var page = RenderPhoenix2();
@@ -144,6 +148,7 @@ public sealed class PumbilityCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-009")]
     public void Phoenix2RowsRunFromTheCatalogsTopLevelDownToTen()
     {
         var page = RenderPhoenix2();
@@ -164,6 +169,7 @@ public sealed class PumbilityCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-009")]
     public void Phoenix2FootnotesTheExtrapolatedLevelsAndHasNoCoOpRow()
     {
         var page = RenderPhoenix2();
@@ -179,6 +185,8 @@ public sealed class PumbilityCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-007")]
+    [Trait("Verifies", "PMBCALC-009")]
     public void PhoenixRendersOneTableWithTheCoOpRowAndNoTypeToggle()
     {
         var page = RenderPhoenix();
@@ -207,6 +215,7 @@ public sealed class PumbilityCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-012")]
     public void TheConstantsTablesSpellOutOnlyTheCellsWhereSinglesDiffer()
     {
         var page = RenderPhoenix2();
@@ -224,6 +233,7 @@ public sealed class PumbilityCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-012")]
     public void PhoenixConstantsSayEveryPlateIsOne()
     {
         var page = RenderPhoenix();
@@ -234,6 +244,8 @@ public sealed class PumbilityCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-001")]
+    [Trait("Verifies", "PMBCALC-006")]
     public void TheWorkedExamplesAreRealArithmetic()
     {
         var page = RenderPhoenix2();
@@ -246,6 +258,7 @@ public sealed class PumbilityCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-006")]
     public void Phoenix2FootnotesTheCoOpBaseItPricesButNeverCounts()
     {
         // CO-OP is worth zero PUMBILITY on Phoenix 2 — but it is priced, at the engine's flat 80,
@@ -266,6 +279,7 @@ public sealed class PumbilityCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-005")]
     public void TheBareRouteServesTheViewersMix()
     {
         Catalog(MixEnum.Phoenix2, Make(ChartType.Single, 20, MixEnum.Phoenix2));
@@ -275,6 +289,7 @@ public sealed class PumbilityCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-008")]
     public void TheRulerAnchorsEveryRowOnItsOwnLevelAndReadsLevelsBought()
     {
         var page = RenderPhoenix2();
@@ -295,6 +310,7 @@ public sealed class PumbilityCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-008")]
     public void TheRulerLegendNamesBandsByTheGradesTheyCover()
     {
         var phoenix2 = RenderPhoenix2().FindAll("[data-pc-type='Single'] .pc-legend").First().TextContent;
@@ -310,6 +326,7 @@ public sealed class PumbilityCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-018")]
     public void TheComparisonStatesTheRatioNotJustTheGradeSpan()
     {
         var page = RenderPhoenix2();
@@ -342,6 +359,7 @@ public sealed class PumbilityCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-018")]
     public void TheSinglesComparisonFlipsAtTheSameLevel()
     {
         // Singles are priced a level up and wobble around the kink, but the crossing is 23 there
@@ -353,6 +371,7 @@ public sealed class PumbilityCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-018")]
     public void ThePhoenixPageComparesAgainstPhoenix2Singles()
     {
         var page = RenderPhoenix();
@@ -367,6 +386,8 @@ public sealed class PumbilityCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-011")]
+    [Trait("Verifies", "PMBCALC-020")]
     public void TheScriptsConstantsAreExactlyTheConfiguration()
     {
         // The calculator multiplies what this block says, so it must be the same numbers the
@@ -395,6 +416,8 @@ public sealed class PumbilityCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-011")]
+    [Trait("Verifies", "PMBCALC-020")]
     public void TheCalculatorRendersItsDefaultWorkedOutBeforeAnyScriptRuns()
     {
         var page = RenderPhoenix2();
@@ -434,6 +457,8 @@ public sealed class PumbilityCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-015")]
+    [Trait("Verifies", "PMBCALC-017")]
     public void WithoutASweepThePopulationSectionSaysSoAndThePlateAnswerStaysFormulaOnly()
     {
         Population(null);
@@ -449,6 +474,7 @@ public sealed class PumbilityCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-017")]
     public void ThePlateBarPricesEveryPlateOnAD23InItsOwnColour()
     {
         // Seven segments (every plate above Rough Game), each sized by its bonus, wearing its
@@ -491,6 +517,8 @@ public sealed class PumbilityCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-015")]
+    [Trait("Verifies", "PMBCALC-016")]
     public void ThePopulationSectionDrawsOneAverageSplitAndNamesTheBandsItCameFrom()
     {
         // Two drawable gems and one too thin: the split is one bar over the drawable pools, the
@@ -531,6 +559,7 @@ public sealed class PumbilityCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBCALC-016")]
     public void WhenTheSplitMovesBetweenBandsTheSentenceSaysSoInstead()
     {
         // Phoenix-shaped data: 11% score at the bottom, 27% at the top — "barely moves" would be a lie.

@@ -32,6 +32,7 @@ public sealed class HardmodeOptInRowTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-014")]
     public async Task EveryAccountStartsOffAndOneClickSwitchesItOn()
     {
         var cut = RenderComponent<HardmodeOptInRow>();
@@ -47,6 +48,7 @@ public sealed class HardmodeOptInRowTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-014")]
     public async Task SwitchingOffClearsTheSettingRatherThanWritingOne()
     {
         _stored = "true";
@@ -61,6 +63,7 @@ public sealed class HardmodeOptInRowTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-014")]
     public void ASignedOutVisitorHasNoSwitch()
     {
         CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(false);

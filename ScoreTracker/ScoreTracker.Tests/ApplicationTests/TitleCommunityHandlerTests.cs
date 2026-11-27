@@ -46,6 +46,7 @@ public sealed class TitleCommunityHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-018")]
     public async Task RarityReportsHolderCountsAgainstTheTrackedPopulation()
     {
         _titles.Setup(t => t.GetTitleAggregations(MixEnum.Phoenix, It.IsAny<CancellationToken>()))
@@ -65,6 +66,7 @@ public sealed class TitleCommunityHandlerTests
 
     /// <summary>A title's rarity is out of the players holding a title in its own mix.</summary>
     [Fact]
+    [Trait("Verifies", "TITLE-018")]
     public async Task RarityIsOutOfThePlayersHoldingATitleInThatMix()
     {
         _titles.Setup(t => t.GetTitleAggregations(MixEnum.Phoenix2, It.IsAny<CancellationToken>()))
@@ -79,6 +81,7 @@ public sealed class TitleCommunityHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-018")]
     public void ATitleNobodyHoldsSharesZeroRatherThanThrowing()
     {
         var result = new TitleRarityRecord(new Dictionary<Name, int>(), 1562);
@@ -96,6 +99,7 @@ public sealed class TitleCommunityHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-018")]
     public async Task HoldersComeBackByName()
     {
         HasHolders(
@@ -124,6 +128,7 @@ public sealed class TitleCommunityHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-021")]
     public async Task AGemRungCarriesEachHoldersPoolStrongestFirst()
     {
         var mid = Player("Mid");
@@ -145,6 +150,7 @@ public sealed class TitleCommunityHandlerTests
     ///     stays listed, just without a number, and sorts after everyone who has one.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "TITLE-021")]
     public async Task AHolderWithoutAStatsRowStaysListedWithoutAPool()
     {
         var known = Player("Known");
@@ -160,6 +166,7 @@ public sealed class TitleCommunityHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-018")]
     public async Task APrivateHolderIsCountedButNeverNamed()
     {
         HasHolders(
@@ -175,6 +182,7 @@ public sealed class TitleCommunityHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-018")]
     public async Task OnALadderOnlyThePlayersStandingOnTheRungAreListed()
     {
         // Intermediate Lv.1 is held by nearly everyone, so listing every holder says nothing.
@@ -202,6 +210,7 @@ public sealed class TitleCommunityHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-018")]
     public async Task ClimbingPastCountsOnceHoweverManyRungsAbovePlayerHolds()
     {
         var climber = Player("Climber");

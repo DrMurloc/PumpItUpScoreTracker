@@ -24,12 +24,14 @@ public sealed class PumbilityDeltaTests : ComponentTestBase
     [InlineData(0.42, "0.42")]
     [InlineData(0.999, "0.99")]
     [InlineData(0.004, "0.00")]
+    [Trait("Verifies", "RATING-015")]
     public void AGainShowsOnlyThePrecisionItsSizeNeeds(double value, string expected)
     {
         Assert.Equal(expected, PumbilityFormat.Gain(value));
     }
 
     [Fact]
+    [Trait("Verifies", "RATING-015")]
     public void FloatNoiseDoesNotCostTheLastDigit()
     {
         // A 0.4 gain arrives from a chain of double arithmetic looking like this. Truncating
@@ -62,6 +64,7 @@ public sealed class PumbilityDeltaTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RATING-015")]
     public void TruncationIsAppliedToTheMagnitudeSoALossIsNotOverstated()
     {
         // Math.Floor(-0.5) is -1. Flooring the signed value would report a bigger drop than

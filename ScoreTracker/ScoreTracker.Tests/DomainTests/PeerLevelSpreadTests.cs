@@ -44,6 +44,7 @@ public sealed class PeerLevelSpreadTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-013")]
     public void ALevelEarnsAColumnAtOneHolderInFiftyOrWhenYouHoldOne()
     {
         // A hundred holders. Two hold a 25, which is one in fifty; one holds a 27, which is not. The viewer
@@ -62,6 +63,7 @@ public sealed class PeerLevelSpreadTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-013")]
     public void AMixedPoolDrawsEachLevelTwice()
     {
         // A pool holding both types: every level draws a singles column beside a doubles one, and nothing is
@@ -83,6 +85,7 @@ public sealed class PeerLevelSpreadTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-013")]
     public void WhereYouSitCountsTheHoldersBelowYouAndLevelWithYou()
     {
         var pools = new[] { Pool((22, 1)), Pool((22, 4)), Pool((22, 4)), Pool((22, 7)), Pool() };

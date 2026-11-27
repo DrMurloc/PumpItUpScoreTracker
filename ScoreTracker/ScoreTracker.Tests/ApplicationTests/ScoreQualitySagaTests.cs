@@ -39,6 +39,7 @@ public sealed class ScoreQualitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RATING-009")]
     public async Task GetCompetitivePlayersDelegatesToPlayerStatsRepositoryWithCompetitiveBand()
     {
         var (accessor, userId) = UserAccessor();
@@ -67,6 +68,7 @@ public sealed class ScoreQualitySagaTests
     ///     subject and the stats read is theirs, not the viewer's.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "RATING-009")]
     public async Task TheBandIsTheSubjectsWhenAHostNamesOne()
     {
         var (accessor, viewer) = UserAccessor();
@@ -91,6 +93,7 @@ public sealed class ScoreQualitySagaTests
 
     /// <summary>Logged out and no subject named: no band, and no reach for a user that is not there.</summary>
     [Fact]
+    [Trait("Verifies", "RATING-009")]
     public async Task LoggedOutWithNoSubjectThereIsNoBand()
     {
         var accessor = new Mock<ICurrentUserAccessor>();

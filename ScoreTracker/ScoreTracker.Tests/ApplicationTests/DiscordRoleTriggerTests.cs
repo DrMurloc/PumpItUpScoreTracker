@@ -78,6 +78,7 @@ public sealed class DiscordRoleTriggerTests
     ///     nothing left that knows which Discord account to take them from.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PURGE-006")]
     public async Task PurgingTakesTheRolesBackBeforeItDeletesTheRowThatNamesThem()
     {
         var order = new List<string>();
@@ -99,6 +100,7 @@ public sealed class DiscordRoleTriggerTests
     ///     either way, and the event re-fires daily for a week while the grant row still exists.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PURGE-006")]
     public async Task APurgeStillDeletesTheDataWhenDiscordIsUnreachable()
     {
         var purge = new Mock<IAccountPurgeRepository>();

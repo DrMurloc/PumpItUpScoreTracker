@@ -19,6 +19,7 @@ public sealed class SessionHistoryCardsTests : ComponentTestBase
     public SessionHistoryCardsTests() => this.RenderInteractive();
 
     [Fact]
+    [Trait("Verifies", "SESSION-022")]
     public void ASessionWithNoMilestonesStillCarriesItsArtAndCounts()
     {
         // Most of a real history predates capture. The card has to read on counts and jackets
@@ -32,6 +33,7 @@ public sealed class SessionHistoryCardsTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-022")]
     public void AHeadlineReplacesTheQuietLineWhenTheSessionEarnedOne()
     {
         var cards = Render(new[]
@@ -48,6 +50,7 @@ public sealed class SessionHistoryCardsTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-022")]
     public void PagingHidesItselfOnASinglePage()
     {
         var one = Render(new[] { RowFor(Array.Empty<PlayerMilestoneRecord>()) }, pageCount: 1);
@@ -55,6 +58,7 @@ public sealed class SessionHistoryCardsTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-023")]
     public void AFilterThatMatchesNothingSaysSoRatherThanRenderingAnEmptyGrid()
     {
         var none = Render(Array.Empty<SessionHistoryRow>());

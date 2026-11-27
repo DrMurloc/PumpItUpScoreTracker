@@ -42,6 +42,7 @@ public sealed class PhoenixSkillTitleTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-002")]
     public void CompletionProgressReturnsScoreValueWhenChartMatchesAndScoreRecorded()
     {
         var title = Title();
@@ -75,18 +76,21 @@ public sealed class PhoenixSkillTitleTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-002")]
     public void RequiresSssScoreToComplete()
     {
         Assert.Equal(990000, Title().CompletionRequired);
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-006")]
     public void CompletionFloorIsAtNineHundredThousand()
     {
         Assert.Equal(900_000, Title().CompletionFloor);
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-006")]
     public void PercentCompleteRebasesFromTheFloorNotZero()
     {
         // 945k on a skill chart is halfway from the 900k floor to the 990k target — not ~95%.

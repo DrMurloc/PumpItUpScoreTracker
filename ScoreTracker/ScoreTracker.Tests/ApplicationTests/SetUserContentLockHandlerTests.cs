@@ -43,6 +43,7 @@ public sealed class SetUserContentLockHandlerTests
     ///     the importer.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "AVATAR-012")]
     public async Task LockingContentKeepsAPinnedAvatar()
     {
         var pinned = new Uri("https://piuimages.arroweclip.se/avatars/p2/pinned.png");
@@ -66,6 +67,7 @@ public sealed class SetUserContentLockHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "ACCOUNT-016")]
     public async Task ThrowsWhenActorIsNotAdmin()
     {
         var (handler, _, _) = Build(new UserBuilder().WithId(Guid.NewGuid()));
@@ -86,6 +88,8 @@ public sealed class SetUserContentLockHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "ACCOUNT-017")]
+    [Trait("Verifies", "SIGNIN-010")]
     public async Task LockingWithGameTagRenamesToGameTagAndSetsFlag()
     {
         var (handler, users, bus) = Build(new UserBuilder().WithId(AdminId));
@@ -109,6 +113,7 @@ public sealed class SetUserContentLockHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "ACCOUNT-016")]
     public async Task LockingWithoutGameTagUsesOverrideName()
     {
         var (handler, users, _) = Build(new UserBuilder().WithId(AdminId));
@@ -126,6 +131,7 @@ public sealed class SetUserContentLockHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "ACCOUNT-016")]
     public async Task LockingWithoutGameTagOrOverrideThrows()
     {
         var (handler, users, _) = Build(new UserBuilder().WithId(AdminId));
@@ -152,6 +158,8 @@ public sealed class SetUserContentLockHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "ACCOUNT-017")]
+    [Trait("Verifies", "SIGNIN-010")]
     public async Task UnlockingFlipsFlagAndPreservesName()
     {
         var (handler, users, bus) = Build(new UserBuilder().WithId(AdminId));

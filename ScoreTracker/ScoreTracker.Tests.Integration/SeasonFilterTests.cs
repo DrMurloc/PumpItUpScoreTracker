@@ -288,6 +288,7 @@ public sealed class SeasonFilterTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-011")]
     public async Task AFolderWriteThatNamesTheSeasonLandsBesideTheAllTimeRowAndReadsBackAlone()
     {
         var userId = Guid.NewGuid();

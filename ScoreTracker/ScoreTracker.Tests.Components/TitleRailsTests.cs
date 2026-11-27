@@ -44,6 +44,7 @@ public sealed class TitleRailsTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-010")]
     public void EveryPhoenixTitleLandsInExactlyOneSection()
     {
         var sections = Phoenix();
@@ -58,6 +59,7 @@ public sealed class TitleRailsTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-010")]
     public void SectionsRenderInDeclaredOrderAndEmptyOnesDoNotRender()
     {
         var sections = Phoenix().Select(s => s.Section).ToArray();
@@ -68,6 +70,7 @@ public sealed class TitleRailsTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-010")]
     public void ARailKeepsItsRungOrderRatherThanItsRequirementOrder()
     {
         // Advanced Lv.3 asks 39,000 and Lv.4 asks 15,000. Sorting by requirement would put
@@ -87,6 +90,7 @@ public sealed class TitleRailsTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-011")]
     public void ATitleWithNoRequirementIsOfficialAndNeverPartlyDone()
     {
         // Plates, play counts and step-artist titles are counts of things we never see.
@@ -113,6 +117,7 @@ public sealed class TitleRailsTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-011")]
     public void AnEarnedTitleReadsEarnedEvenThoughOnlyTheImportKnowsIt()
     {
         var sections = Phoenix(new HashSet<Name> { "GOLD MEMBER" });
@@ -123,6 +128,7 @@ public sealed class TitleRailsTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-018")]
     public void RarityReadsAsThePercentileOfPlayersWhoDoNotHoldIt()
     {
         var rarity = new TitleRarityRecord(
@@ -154,6 +160,7 @@ public sealed class TitleRailsTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-009")]
     public void TheWornTitleIsTheFurthestFolderNotTheBiggestRequirement()
     {
         // Field test: a player holding Expert Lv.5 was shown Expert Lv.2, because Lv.2 asks
@@ -169,6 +176,7 @@ public sealed class TitleRailsTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-009")]
     public void TheWornTitleClimbsThroughTheTiersRatherThanStickingOnTheRichestRail()
     {
         var sections = Phoenix(new HashSet<Name> { "Intermediate Lv. 10", "Advanced Lv. 1" });
@@ -179,6 +187,7 @@ public sealed class TitleRailsTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-009")]
     public void APlayerWithNoProgressionTitleWearsNothingRatherThanTheFirstRung()
     {
         // Plates and play counts are not a progression; holding them is not a title to wear.
@@ -188,6 +197,7 @@ public sealed class TitleRailsTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-009")]
     public void PhoenixTwoWearsItsMergedPoolRungOverEitherPerTypeLadder()
     {
         // [S] EXPERT LV.10 asks 18,900 against [P.B] BRONZE's 10,000, so requirement alone
@@ -198,6 +208,7 @@ public sealed class TitleRailsTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-009")]
     public void PhoenixTwoFallsBackToThePerTypeLaddersUntilAMergedRungIsHeld()
     {
         var sections = Phoenix2(new HashSet<Name> { "[S] ADVANCED LV.1", "[D] INTERMEDIATE LV.4" });
@@ -206,6 +217,7 @@ public sealed class TitleRailsTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-010")]
     public void PhoenixTwoPoolsSplitIntoABandPerRailUnderProgression()
     {
         var progression = Phoenix2().Single(s => s.Section == TitleSection.Progression);
@@ -218,6 +230,7 @@ public sealed class TitleRailsTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-010")]
     public void PhoenixTwoSkillTracksAllLandUnderOneSection()
     {
         var skill = Phoenix2().Single(s => s.Section == TitleSection.Skill);

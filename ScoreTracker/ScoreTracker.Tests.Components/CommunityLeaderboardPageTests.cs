@@ -143,6 +143,7 @@ public sealed class CommunityLeaderboardPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-022")]
     public void RecapFlameOnlyRendersOnPhoenix()
     {
         var cut = Render();

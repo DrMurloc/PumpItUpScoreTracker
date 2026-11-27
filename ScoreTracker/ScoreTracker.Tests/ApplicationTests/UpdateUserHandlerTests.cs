@@ -28,6 +28,7 @@ public sealed class UpdateUserHandlerTests
     ///     the importer. The bug is invisible on this page and only shows up on your next import.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "AVATAR-012")]
     public async Task EditingTheProfileKeepsAPinnedAvatarAndWhatTheImporterLastSaw()
     {
         var pinned = new Uri("https://piuimages.arroweclip.se/avatars/p2/pinned.png");
@@ -57,6 +58,7 @@ public sealed class UpdateUserHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "ACCOUNT-006")]
     public async Task SavesNewUserAndPublishesUpdatedEvent()
     {
         var existingUser = new UserBuilder()
@@ -92,6 +94,7 @@ public sealed class UpdateUserHandlerTests
     // pick the regional community. Publishing the snapshot means turning your profile public
     // announces IsPublic=false and removes you from World instead of adding you.
     [Fact]
+    [Trait("Verifies", "ACCOUNT-006")]
     public async Task PublishesTheSavedFlagsRatherThanTheStaleClaimsSnapshot()
     {
         var signedIn = new UserBuilder().WithIsPublic(false).WithCountry("US").Build();
@@ -110,6 +113,8 @@ public sealed class UpdateUserHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "ACCOUNT-005")]
+    [Trait("Verifies", "ACCOUNT-006")]
     public async Task PublishesClearedCountryWhenTheProfileDropsIt()
     {
         var signedIn = new UserBuilder().WithIsPublic(true).WithCountry("US").Build();
@@ -146,6 +151,7 @@ public sealed class UpdateUserHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "ACCOUNT-004")]
     public async Task LockedUserCannotChangeName()
     {
         var actor = new UserBuilder().Build();
@@ -166,6 +172,7 @@ public sealed class UpdateUserHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "ACCOUNT-004")]
     public async Task LockedUserCanStillUpdateOtherSettings()
     {
         var actor = new UserBuilder().Build();

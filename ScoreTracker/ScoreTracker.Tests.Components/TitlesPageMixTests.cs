@@ -45,6 +45,7 @@ public sealed class TitlesPageMixTests : ComponentTestBase
     [Fact]
     [Trait("Verifies", "CURMIX-008")]
     [Trait("Verifies", "CURMIX-009")]
+    [Trait("Verifies", "TITLE-001")]
     public void APrePrime2MixSaysTitlesNeverExistedThere()
     {
         var cut = RenderAt(MixEnum.Prex3);
@@ -60,6 +61,7 @@ public sealed class TitlesPageMixTests : ComponentTestBase
     [Fact]
     [Trait("Verifies", "CURMIX-008")]
     [Trait("Verifies", "CURMIX-009")]
+    [Trait("Verifies", "TITLE-001")]
     public void Prime2SaysTheLadderIsNotBuiltYet()
     {
         var cut = RenderAt(MixEnum.Prime2);
@@ -88,6 +90,7 @@ public sealed class TitlesPageMixTests : ComponentTestBase
 
     /// <summary>XX has a real ladder and must keep loading it — the branch cuts both ways.</summary>
     [Fact]
+    [Trait("Verifies", "TITLE-001")]
     public void XXStillLoadsItsLadder()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetTitleProgressQuery>(), It.IsAny<CancellationToken>()))

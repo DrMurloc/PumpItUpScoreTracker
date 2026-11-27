@@ -151,6 +151,7 @@ public sealed class SupplementedPlacementTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "PURGE-005")]
     public async Task DeletingAnAccountTakesItsSupplementedRowsAndLeavesTheOfficialOnes()
     {
         // Nothing in the four-way purge ratchet can reach this: placements key on PlayerId, so
@@ -166,6 +167,7 @@ public sealed class SupplementedPlacementTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "PURGE-004")]
     public async Task DeletingAnAccountLeavesAStrangersSupplementedRowsAlone()
     {
         var s = await SeedBothReadings(Guid.NewGuid());

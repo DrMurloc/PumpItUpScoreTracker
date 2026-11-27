@@ -37,6 +37,7 @@ public sealed class UpdateUserGameProfileHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "AVATAR-003")]
     public async Task AnImportWritesTheScrapedAvatarToBothPlacesItIsStored()
     {
         var existing = new UserBuilder().WithProfileImage(ExistingAvatar).Build();
@@ -58,6 +59,7 @@ public sealed class UpdateUserGameProfileHandlerTests
     ///     chose. Both stores stay on the pinned picture.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "AVATAR-003")]
     public async Task AnImportLeavesAPinnedAvatarAlone()
     {
         var pinned = new Uri("https://piuimages.arroweclip.se/avatars/p2/pinned.png");
@@ -81,6 +83,7 @@ public sealed class UpdateUserGameProfileHandlerTests
     ///     change their avatar in the game — the exact wait the separate column exists to avoid.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "AVATAR-003")]
     public async Task AnImportKeepsRecordingWhatItSawEvenWhilePinned()
     {
         var pinned = new Uri("https://piuimages.arroweclip.se/avatars/p2/pinned.png");
@@ -102,6 +105,7 @@ public sealed class UpdateUserGameProfileHandlerTests
     ///     it wiped good avatars sporadically. A null means "keep what you have", in both stores.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "AVATAR-003")]
     public async Task AScrapeThatFoundNoAvatarChangesNeitherStore()
     {
         var existing = new UserBuilder().WithProfileImage(ExistingAvatar).Build();

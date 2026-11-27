@@ -31,6 +31,7 @@ public sealed class PlayerFolderLevelRepositoryTests : IAsyncLifetime
         new(mix, type, DifficultyLevel.From(level), size, played, average, average);
 
     [Fact]
+    [Trait("Verifies", "FOLDER-008")]
     public async Task SavingTheSameFolderTwiceUpsertsRatherThanDuplicating()
     {
         var userId = Guid.NewGuid();
@@ -51,6 +52,7 @@ public sealed class PlayerFolderLevelRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-001")]
     public async Task SinglesAndDoublesAtTheSameLevelAreSeparateRows()
     {
         var userId = Guid.NewGuid();
@@ -73,6 +75,7 @@ public sealed class PlayerFolderLevelRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-001")]
     public async Task FolderLevelsAreScopedPerMix()
     {
         var userId = Guid.NewGuid();

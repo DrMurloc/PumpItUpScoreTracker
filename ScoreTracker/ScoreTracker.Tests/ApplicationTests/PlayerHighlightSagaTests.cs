@@ -78,6 +78,8 @@ public sealed class PlayerHighlightSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-001")]
+    [Trait("Verifies", "BIGWIN-008")]
     public async Task CapturerPersistsANotablePgAndAnnouncesIt()
     {
         var chart = new ChartBuilder().WithLevel(24).WithType(ChartType.Double).WithSongName("Bee").Build();
@@ -96,6 +98,8 @@ public sealed class PlayerHighlightSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-006")]
+    [Trait("Verifies", "HARDMODE-015")]
     public async Task AHardmodeRungIsNotAWinForAPlayerWithHardmodeOff()
     {
         // Every account starts off (D30), and the feeds follow the switch from the moment it
@@ -111,6 +115,8 @@ public sealed class PlayerHighlightSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-006")]
+    [Trait("Verifies", "HARDMODE-015")]
     public async Task AHardmodeRungIsAWinForAPlayerWithHardmodeOn()
     {
         var chart = new ChartBuilder().WithLevel(24).WithType(ChartType.Double).Build();
@@ -131,6 +137,7 @@ public sealed class PlayerHighlightSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-006")]
     public async Task AFailedSettingsReadDropsOnlyTheHardmodeWins()
     {
         // The switch decides whether Hardmode is announced, not whether the batch is: a transient
@@ -174,6 +181,7 @@ public sealed class PlayerHighlightSagaTests
             });
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-001")]
     public async Task CapturerWritesNothingWhenThereAreNoBigWins()
     {
         var chart = new ChartBuilder().WithLevel(18).WithType(ChartType.Single).Build();
@@ -187,6 +195,7 @@ public sealed class PlayerHighlightSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-001")]
     public async Task CapturerWritesNothingForAnEmptyEvent()
     {
         var e = ScoreHighlightsCapturedEvent.Create(When, Guid.NewGuid(), MixEnum.Phoenix, sessionId: null,
@@ -206,6 +215,7 @@ public sealed class PlayerHighlightSagaTests
     ///     audience re-index the same win.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "BIGWIN-008")]
     public async Task CapturerDoesNotAnnounceAnEventItHadAlreadyStored()
     {
         var chart = new ChartBuilder().WithLevel(24).WithType(ChartType.Double).WithSongName("Bee").Build();
@@ -223,6 +233,7 @@ public sealed class PlayerHighlightSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-001")]
     public async Task SagaSwallowsCapturerFailuresSoImportsAreNeverDisrupted()
     {
         var capturer = new Mock<IPlayerHighlightCapturer>();

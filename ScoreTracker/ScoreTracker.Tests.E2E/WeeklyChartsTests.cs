@@ -80,6 +80,7 @@ public sealed class WeeklyChartsTests : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "WEEKLY-011")]
+    [Trait("Verifies", "ACCOUNT-015")]
     public async Task RelevantPlayersSwitchHidesSandbaggersRenumbersAndPersists()
     {
         var sandbagger = await _fixture.Seed.SeedUserAsync("SANDBAG");

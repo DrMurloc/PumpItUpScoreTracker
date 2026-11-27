@@ -28,6 +28,7 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     public SessionScoreRowTests() => this.RenderInteractive();
 
     [Fact]
+    [Trait("Verifies", "SESSION-016")]
     public void StandingIsAPlaceInsideTheWholeCohort()
     {
         // Twelve peers scored higher, so you are thirteenth. The denominator keeps everyone,
@@ -47,6 +48,7 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-016")]
     public void APerfectGameCountsWhoElseHoldsItRatherThanRankingEveryoneFirst()
     {
         // Four hold the PG including you, out of a 94-strong cohort. Both numbers drop one:
@@ -57,6 +59,7 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-016")]
     public void ALonePerfectGameFallsBackToThePlace()
     {
         // "0 of 93 peers have it" is a worse way of saying first, so the place says it instead.
@@ -67,6 +70,7 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-016")]
     public void AScoreWithNoCohortSaysNothingAboutStanding()
     {
         // Plain ink and no standing line; the popover is where the absence gets explained.
@@ -77,6 +81,7 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-014")]
     public void TheScoreQualityBadgeIsGoneNowThatThePlacePrintsBeneathIt()
     {
         // The flag still exists and still rides the Discord card; the glyph said "top 10% among
@@ -88,6 +93,7 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-015")]
     public void PassingYourPhoenix1BestPrintsHowFarPast()
     {
         var row = Render(Score(981450, null) with { Phoenix1Gain = 27450 });
@@ -104,6 +110,7 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-014")]
     public void TheImproverReadoutCarriesWhatTheScoreRatedAndHowFarOverAndTheArrowIsGone()
     {
         // A Single at level 21 scoring 985,000 rates 21 + (985000-965000)/17500 = 22.14, then
@@ -118,6 +125,7 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-014")]
     public void MovementUnderATwentiethOfALevelIsNotWorthSaying()
     {
         // "+0.0" is recomputation noise wearing a plus sign.
@@ -128,6 +136,7 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-014")]
     public void WithoutACapturedBaselineTheImproverShowsNothing()
     {
         // Pre-baseline rows used to render a bare ⬆; with the glyph retired (D47) the flag has
@@ -139,6 +148,7 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-019")]
     public async Task ObservedJudgementsRenderAsTheStripAndOpenTheBreakdown()
     {
         SessionScore? opened = null;
@@ -155,6 +165,7 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-019")]
     public void APlayWithoutObservedJudgementsSaysNothingAboutThem()
     {
         var row = Render(Score(985000, null));
@@ -163,6 +174,7 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-019")]
     public void AStageBreaksStripIsAReadoutNotAWayIn()
     {
         // The counts are real and render; the breakdown is a story against 1,000,000 that a
@@ -202,6 +214,7 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-016")]
     public void ABrokenRowNeverPrintsAStanding()
     {
         // Whatever detail reaches a broken row describes a score the run never achieved —
@@ -227,6 +240,7 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-014")]
     public void APumbilityGainRidesBesideTheCrownItExplains()
     {
         var row = Render(Score(972000, new HighlightDetail(PumbilityRank: 12, PumbilityGain: 112),
@@ -237,6 +251,7 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-014")]
     public void AChartInThePoolThatGainedNothingWearsNoBadge()
     {
         // The crown is a standing fact — a chart can sit in your top 50 all night having added
@@ -388,6 +403,7 @@ public sealed class SessionScoreRowTests : ComponentTestBase
         return new SessionScore(row, chart, flags, detail, Standing: standing);
     }
     [Fact]
+    [Trait("Verifies", "SESSION-017")]
     public void TheBubbleComesBeforeTheJacketAndTheScoreIsStacked()
     {
         // UX rule 3 (owner, 2026-09-05): bubble, then jacket, then the words; and a score is the
