@@ -30,6 +30,7 @@ public sealed class CsvTextTests : TestContext
     };
 
     [Fact]
+    [Trait("Verifies", "SHEET-016")]
     public async Task ARecordFileStartsWithTheByteOrderMarkAndThenItsHeader()
     {
         var bytes = await CsvText.ToBytesAsync(Rows());
@@ -40,6 +41,7 @@ public sealed class CsvTextTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "SHEET-016")]
     public async Task ANonAsciiTitleWithACommaReadsBackIntact()
     {
         var bytes = await CsvText.ToBytesAsync(Rows());
@@ -53,6 +55,7 @@ public sealed class CsvTextTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "SHEET-016")]
     public async Task ADownloadHandsTheBrowserTheNamedFileWithItsMark()
     {
         var module = JSInterop.SetupModule("./js/helpers.js");

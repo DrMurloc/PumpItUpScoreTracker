@@ -35,6 +35,7 @@ public sealed class EFMixVersionRepositoryTests : IAsyncLifetime
         new(new MemoryCache(new MemoryCacheOptions()), _fixture.DbContextFactory);
 
     [Fact]
+    [Trait("Verifies", "VERSION-001")]
     public async Task GetVersionsReturnsTheMixesPatchesInReleaseOrder()
     {
         await _seed.SeedMixVersionAsync(TestDataSeeder.PhoenixMixId, "2.00.0", new DateOnly(2024, 5, 27), 100);
@@ -50,6 +51,7 @@ public sealed class EFMixVersionRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-001")]
     public async Task GetVersionsReadsOneMixOnly()
     {
         await _seed.SeedMixVersionAsync(TestDataSeeder.PhoenixMixId, "1.00.0", new DateOnly(2023, 7, 4), 10);
@@ -63,6 +65,8 @@ public sealed class EFMixVersionRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "BULKADD-010")]
+    [Trait("Verifies", "VERSION-001")]
     public async Task CreateAppendsAtTheEndOfTheOrder()
     {
         await _seed.SeedMixVersionAsync(TestDataSeeder.Phoenix2MixId, "1.00.0", new DateOnly(2026, 7, 9), 10);
@@ -77,6 +81,7 @@ public sealed class EFMixVersionRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-001")]
     public async Task CreateOnAnEmptyMixStartsTheOrder()
     {
         await _seed.EnsureMixAsync(TestDataSeeder.Phoenix2MixId);
@@ -89,6 +94,7 @@ public sealed class EFMixVersionRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "BULKADD-010")]
     public async Task CreateReturnsTheExistingRowForANameTheMixAlreadyHas()
     {
         var existing = await _seed.SeedMixVersionAsync(TestDataSeeder.Phoenix2MixId, "1.01.0", new DateOnly(2026, 9, 3), 20);
@@ -101,6 +107,7 @@ public sealed class EFMixVersionRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-012")]
     public async Task CreateEvictsTheCachedList()
     {
         await _seed.SeedMixVersionAsync(TestDataSeeder.Phoenix2MixId, "1.00.0", new DateOnly(2026, 7, 9), 10);

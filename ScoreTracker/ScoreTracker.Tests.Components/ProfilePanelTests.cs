@@ -210,6 +210,7 @@ public sealed class ProfilePanelTests : ComponentTestBase
     [Theory]
     [InlineData(MixEnum.Phoenix2)]
     [InlineData(MixEnum.Rise)]
+    [Trait("Verifies", "SHEET-012")]
     public async Task DownloadScoresHandsBackAFileTheUploadReads(MixEnum mix)
     {
         var passed = ScoreFileRoundTrip.CatalogChart(mix, "Conflict", ChartType.Single, 17);

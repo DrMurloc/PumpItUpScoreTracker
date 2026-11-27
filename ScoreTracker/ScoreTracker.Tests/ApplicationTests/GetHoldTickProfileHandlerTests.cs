@@ -52,6 +52,7 @@ public sealed class GetHoldTickProfileHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-019")]
     public async Task SharesDeriveFromNoteCountMinusTapRowsPerLevel()
     {
         // Six S18 charts at an even spread of tick shares — enough to clear the per-level
@@ -76,6 +77,7 @@ public sealed class GetHoldTickProfileHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-019")]
     public async Task ReSteppedChartsAreGatedOut()
     {
         // One chart with more taps than judgements (negative ticks) and one whose simfile has
@@ -98,6 +100,8 @@ public sealed class GetHoldTickProfileHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CATALOG-011")]
+    [Trait("Verifies", "PSCALC-019")]
     public async Task PhoenixTwoFallsBackToThePhoenixNoteCountWhereItsOwnIsNull()
     {
         var chart = new ChartBuilder().WithLevel(20).Build();
@@ -116,6 +120,7 @@ public sealed class GetHoldTickProfileHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-021")]
     public async Task AnEmptyProfileIsNeverCachedSoTheSnapshotUploadShowsUpImmediately()
     {
         // The admin upload is what fills the metrics. A cached "nothing there" would swallow
@@ -146,6 +151,7 @@ public sealed class GetHoldTickProfileHandlerTests
     ///     while its chart page refused it the chip (owner, 2026-08-30).
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PSCALC-019")]
     public async Task AFileThatCannotAccountForItsInferredTicksIsGatedOut()
     {
         var destination = new ChartBuilder().WithLevel(20).WithNoteCount(803).Build();
@@ -162,6 +168,7 @@ public sealed class GetHoldTickProfileHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-019")]
     public async Task ChartsWithoutBankedTapRowsAreAbsentNotZero()
     {
         var unbanked = new ChartBuilder().WithLevel(18).WithNoteCount(1000).Build();

@@ -249,6 +249,7 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-009")]
     public void AStageBreakSaysSoAndHowFarTheRunGot()
     {
         // 362 notes judged of 1,163: the row prints the phrase and the share where a grade, plate
@@ -262,6 +263,7 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-009")]
     public void AStageBreakWithNoBreakdownOrNoNoteCountKeepsThePlainPhrase()
     {
         // A best-list stage break carries no breakdown; a chart nobody has passed carries no count.
@@ -276,6 +278,7 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-009")]
     public void ANamedPassCommandReplacesThePhraseWithItsOwnArt()
     {
         // The badge already says the run was cut short and by what, so the words go and the line
@@ -289,6 +292,7 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-009")]
     public void ARunThatPutBothAPlateAndAGradeOutOfReachWearsBoth()
     {
         var row = Render(StageBreak(judgedNotes: 887, chartNoteCount: 1000, isNonLifebarBreak: true,
@@ -299,6 +303,7 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-009")]
     public void AnUnnamedBreakOnSinglesBlamesTheOtherPad()
     {
         // A Pass command applies to both sides of the cabinet and cannot be set per side, so
@@ -311,6 +316,7 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-009")]
     public void AnUnnamedBreakOnSinglePerformanceBlamesTheOtherPadToo()
     {
         // SP is one pad, like a Single — the other pad can hold another player whose Pass
@@ -322,6 +328,7 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-009")]
     public void AnUnnamedBreakOnDoublesAdmitsItDoesNotKnow()
     {
         // Both pads are the player's own, so the other-pad explanation is off the table.
@@ -332,6 +339,7 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-009")]
     public void ABreakTheLifebarExplainsKeepsTheOriginalPhrase()
     {
         var row = Render(StageBreak(judgedNotes: 520, chartNoteCount: 1100));

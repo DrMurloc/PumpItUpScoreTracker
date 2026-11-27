@@ -371,6 +371,7 @@ public sealed class PhoenixRecordsRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-001")]
     public async Task UpdateBestAttemptKeepsSeparateRowsPerMixForTheSameUserAndChart()
     {
         // Phoenix 2 parallel-mix invariant: the same (user, chart) pair holds one best attempt

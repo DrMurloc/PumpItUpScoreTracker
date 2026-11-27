@@ -40,6 +40,7 @@ public sealed class SessionFeedHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "SCOREAPI-009")]
     public async Task NonPublicPlayersReadAsAnEmptyPageToOtherPlayers()
     {
         var ctx = new HandlerContext(isPublic: false, viewerId: Guid.NewGuid());
@@ -54,6 +55,7 @@ public sealed class SessionFeedHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "SCOREAPI-009")]
     public async Task NonPublicPlayersStillReadTheirOwnSessions()
     {
         var ctx = new HandlerContext(isPublic: false, viewerId: UserId);
@@ -70,6 +72,7 @@ public sealed class SessionFeedHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-011")]
     public async Task RowsClassifyAgainstTheChartsPriorJournalState()
     {
         // One chart's story: broken backfill -> first pass -> upscore -> legacy no-op.
@@ -97,6 +100,7 @@ public sealed class SessionFeedHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-011")]
     public async Task AFailedAttemptThatScoredHigherIsNotTheBarALaterUpscoreClears()
     {
         // A pass outranks any break whatever the numbers, so once the chart is passed the record is
@@ -120,6 +124,7 @@ public sealed class SessionFeedHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-011")]
     public async Task APlayThatNeverBecameTheRecordStillCarriesTheBestPassBeforeIt()
     {
         // "+N over P1" reads this on every row. A play the recently-played list reported, scoring
@@ -141,6 +146,7 @@ public sealed class SessionFeedHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-011")]
     public async Task AStageBreakReadsAsPlayedAndCarriesTheFlagAndHowManyNotesItJudged()
     {
         // History and nothing else: it moved no record, so it classifies like any observation,
@@ -172,6 +178,7 @@ public sealed class SessionFeedHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-011")]
     public async Task FirstPlayInANewMixIsANewPassDespitePriorHistoryInAnotherMix()
     {
         // Phoenix and Phoenix 2 share chart ids, so a returning song's Phoenix 1 journal
@@ -194,6 +201,7 @@ public sealed class SessionFeedHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-011")]
     public async Task FirstPlayInANewMixThatBeatsAnotherMixsBestIsStillANewPass()
     {
         // The headline symptom: a first Phoenix 2 play that happens to edge out the
@@ -214,6 +222,7 @@ public sealed class SessionFeedHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-011")]
     public async Task AFirstPassOnAChartClearedInAnotherMixIsFlaggedAsAReclear()
     {
         // Yog-Sothoth: cleared in Phoenix 1, first play in Phoenix 2 -> New Pass + reclear,
@@ -233,6 +242,7 @@ public sealed class SessionFeedHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-011")]
     public async Task AFirstEverPassWithNoHistoryElsewhereIsNotAReclear()
     {
         // A Phoenix 2-debut song, never cleared in any other mix -> plain New Pass, no badge.
@@ -250,6 +260,7 @@ public sealed class SessionFeedHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-012")]
     public async Task EveryRowCarriesItsNumberAmongEveryPlayOfTheChartInItsMix()
     {
         // "Attempt N" is lifetime: plays from earlier sessions count, and so do the plays that never
@@ -281,6 +292,7 @@ public sealed class SessionFeedHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-012")]
     public async Task AStageBreakIsAPlayTheNumberCounts()
     {
         var ctx = new HandlerContext();
@@ -298,6 +310,7 @@ public sealed class SessionFeedHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-011")]
     public async Task PlateOnlyImprovementsClassifyAsUpscores()
     {
         var ctx = new HandlerContext();

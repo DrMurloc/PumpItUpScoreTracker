@@ -44,6 +44,7 @@ public sealed class GetChartStepChartHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-018")]
     public async Task ProjectsTheAskingMixesView()
     {
         SetupPayload((MixEnum.Phoenix, StepChartVisibility.Full),
@@ -76,6 +77,7 @@ public sealed class GetChartStepChartHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-001")]
     public async Task AnExcludedMixAnswersNullWhileTheOtherMixStillRenders()
     {
         SetupPayload((MixEnum.Phoenix, StepChartVisibility.Excluded),
@@ -88,6 +90,7 @@ public sealed class GetChartStepChartHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-001")]
     public async Task AMixWithoutAVerdictAnswersNull()
     {
         SetupPayload((MixEnum.Phoenix, StepChartVisibility.Full));
@@ -97,6 +100,7 @@ public sealed class GetChartStepChartHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-001")]
     public async Task NothingBankedAndGarbageBothAnswerNull()
     {
         Assert.Null(await Build().Handle(new GetChartStepChartQuery(ChartId, MixEnum.Phoenix),

@@ -73,6 +73,7 @@ public sealed class DataDeletionConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-012")]
     public async Task AnUndoneSessionTakesItsHighlightsAndMilestones()
     {
         // Neither is recomputed from scores, so an undo that left them behind would keep

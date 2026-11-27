@@ -533,6 +533,7 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-008")]
     public async Task BrokenBestsHonorTheIncludeBrokenOptIn()
     {
         var h = new ImportHarness();
@@ -597,6 +598,7 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-011")]
     public async Task TheProducingPlaysOwnTimeBeatsTheBestCardsStamp()
     {
         // The card's date is stamped when the chart first reaches the list and never moves, so a
@@ -620,6 +622,7 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-011")]
     public async Task ABestTheWindowNoLongerReachesKeepsTheCardsStamp()
     {
         // Nothing better is available: the window has moved on, so the card's date is all there is.
@@ -638,6 +641,7 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-008")]
     public async Task AHigherBrokenRecentPlayNeverBecomesAPassingRecord()
     {
         // The franken-record: Max(score) with All(broken) for the flag used to save the break's
@@ -661,6 +665,7 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-008")]
     public async Task ABrokenOnlyChartIsFilledInFromRecentPlaysWithoutAPlate()
     {
         // The chart never reached the best list, so the recent window is the only place it
@@ -689,6 +694,7 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-007")]
     public async Task AStageBreakInTheWindowIsAnObservationAndNeverTheBest()
     {
         // The site said the stage broke. Under the opt-in the chart's best is the finished fail
@@ -718,6 +724,7 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-007")]
     public async Task AWindowOfNothingButStageBreaksSeatsNothingAndAnnouncesNoDailyStep()
     {
         var h = new ImportHarness();
@@ -744,6 +751,7 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-007")]
     public async Task AStageBrokenBestListCardIsJournaledAtItsDateAndSavedNowhere()
     {
         // The redesigned list keeps a stage break as an unpassed chart's first attempt, printing
@@ -770,6 +778,7 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-006")]
     public async Task AWalkOffCardIsNeitherSavedNorJournaled()
     {
         var h = new ImportHarness();
@@ -942,6 +951,7 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "CATALOG-010")]
     public async Task ANoteCountIsOnlyLearnedFromAPassingPlay()
     {
         // The catalog learns a note count once and never revisits it (D13), and only a pass is

@@ -227,6 +227,7 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
     [Trait("Verifies", "SEO-003")]
     [Trait("Verifies", "SEO-008")]
     [Trait("Verifies", "SEO-010")]
+    [Trait("Verifies", "PSCALC-006")]
     public async Task ThePhoenixScorePageServesItsFormulaLadderAndHeadWithoutACircuit(string path,
         string mixName, string aaFloor)
     {
@@ -359,6 +360,7 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
     ///     has siblings is what proves the hero's static sibling row renders without throwing.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CPAGE-009")]
     public async Task AChartWithSiblingsRendersStaticallyWithoutThrowing()
     {
         await _fixture.Seed.SeedPhoenixChartAsync("Conflict", 24, "Double");

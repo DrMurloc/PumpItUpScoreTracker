@@ -35,6 +35,7 @@ public sealed class GetChartStageBreaksHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-016")]
     public async Task RowsComeBackAnonymizedWithTheViewersOwnFlagged()
     {
         SetupRows(
@@ -64,6 +65,7 @@ public sealed class GetChartStageBreaksHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-019")]
     public async Task TheAnonymousReadCachesWhileTheViewerFlagStaysPerRequest()
     {
         SetupRows(new ChartStageBreakRow(Viewer, new JudgementCounts(10, 0, 0, 0, 0), false));
@@ -81,6 +83,7 @@ public sealed class GetChartStageBreaksHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-019")]
     public async Task AChartWithNoBreaksAnswersEmpty()
     {
         SetupRows();

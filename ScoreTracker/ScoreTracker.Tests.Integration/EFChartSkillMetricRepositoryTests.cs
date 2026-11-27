@@ -50,6 +50,7 @@ public sealed class EFChartSkillMetricRepositoryTests : IAsyncLifetime
     ///     contract the snapshot upload now depends on instead of ~4,500 per-chart writes.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PIUC-014")]
     public async Task ABatchReplaceSwapsEveryListedChartAndOnlyThose()
     {
         var first = await _seed.SeedChartAsync();
@@ -103,6 +104,7 @@ public sealed class EFChartSkillMetricRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "PIUC-014")]
     public async Task AWriteIsVisibleToTheNextRead()
     {
         // The cache holds for 14 days, so the expiry is not the mechanism — ReplaceChartMetrics

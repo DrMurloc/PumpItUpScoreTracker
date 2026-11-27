@@ -79,6 +79,7 @@ public sealed class ChartsExportControllerTests
     }
 
     [Fact]
+    [Trait("Verifies", "EXPORT-005")]
     public async Task TheFilteredSetExportsUnpagedWithStableHeaders()
     {
         var result = await BuildController("?LevelMin=19&Columns=Song,Level,Mix").Export(CancellationToken.None);
@@ -90,6 +91,7 @@ public sealed class ChartsExportControllerTests
     }
 
     [Fact]
+    [Trait("Verifies", "EXPORT-011")]
     public async Task FormulaInjectionAndQuotingAreEscaped()
     {
         var result = await BuildController("?Columns=Song").Export(CancellationToken.None);
@@ -105,6 +107,7 @@ public sealed class ChartsExportControllerTests
     ///     and a downloaded file has lost the response headers by the time Excel sees it.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "EXPORT-012")]
     public async Task TheFileIsUtf8WithAByteOrderMark()
     {
         _mediator.Setup(m => m.Send(It.IsAny<SearchChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -121,6 +124,8 @@ public sealed class ChartsExportControllerTests
     }
 
     [Fact]
+    [Trait("Verifies", "EXPORT-008")]
+    [Trait("Verifies", "EXPORT-011")]
     public async Task ASongNameWithACommaReadsBackAsOneField()
     {
         _mediator.Setup(m => m.Send(It.IsAny<SearchChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -140,6 +145,7 @@ public sealed class ChartsExportControllerTests
     }
 
     [Fact]
+    [Trait("Verifies", "EXPORT-007")]
     public async Task AnonymousCallersHaveMyColumnsSilentlyDropped()
     {
         var result = await BuildController("?Columns=Song,MyPhoenixScore").Export(CancellationToken.None);
@@ -148,6 +154,7 @@ public sealed class ChartsExportControllerTests
     }
 
     [Fact]
+    [Trait("Verifies", "EXPORT-009")]
     public async Task SignedInCallersExportTheirLinkedMixState()
     {
         _currentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
@@ -163,6 +170,7 @@ public sealed class ChartsExportControllerTests
     }
 
     [Fact]
+    [Trait("Verifies", "EXPORT-007")]
     public async Task ColumnsWriteInRegistryOrderRegardlessOfRequestOrder()
     {
         _currentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
@@ -185,6 +193,7 @@ public sealed class ChartsExportControllerTests
     ///     /Pumbility pool would give the same record.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "EXPORT-009")]
     public async Task PumbilityPricesTheRecordWithTheMixFormula()
     {
         _currentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
@@ -201,6 +210,7 @@ public sealed class ChartsExportControllerTests
     }
 
     [Fact]
+    [Trait("Verifies", "EXPORT-009")]
     public async Task PlayCountReadsTheJournalOnPhoenix2Only()
     {
         var user = Guid.NewGuid();
@@ -226,6 +236,7 @@ public sealed class ChartsExportControllerTests
     ///     the journal is not read at all.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "EXPORT-007")]
     public async Task PlayCountIsNotOfferedOnPhoenixAndCostsNoRead()
     {
         _currentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
@@ -246,6 +257,7 @@ public sealed class ChartsExportControllerTests
     ///     rather than shifting the row.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "EXPORT-010")]
     public async Task APiuCenterBundleExpandsToItsWholeFamilyFromTheCatalog()
     {
         var chartId = Guid.NewGuid();
@@ -286,6 +298,7 @@ public sealed class ChartsExportControllerTests
     }
 
     [Fact]
+    [Trait("Verifies", "EXPORT-007")]
     public async Task PumbilityIsNotOfferedOnALegacyMixWhereItHasNoFormula()
     {
         _currentUser.SetupGet(c => c.IsLoggedIn).Returns(true);

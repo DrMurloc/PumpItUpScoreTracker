@@ -44,6 +44,8 @@ public sealed class BulkChartJsonParserTests
         """;
 
     [Fact]
+    [Trait("Verifies", "BULKADD-002")]
+    [Trait("Verifies", "BULKADD-003")]
     public void ValidBlobProducesFullyPopulatedSpecs()
     {
         var result = _parser.Parse(ValidBlob);
@@ -77,6 +79,7 @@ public sealed class BulkChartJsonParserTests
     }
 
     [Fact]
+    [Trait("Verifies", "BULKADD-003")]
     public void OmittedChannelNameDefaultsToPumpItUpOfficial()
     {
         var result = _parser.Parse(ValidBlob);
@@ -86,6 +89,7 @@ public sealed class BulkChartJsonParserTests
     }
 
     [Fact]
+    [Trait("Verifies", "BULKADD-002")]
     public void UnknownSongTypeIsAnErrorListingValidValues()
     {
         var blob = ValidBlob.Replace("\"type\": \"Arcade\"", "\"type\": \"Boss\"");
@@ -103,6 +107,7 @@ public sealed class BulkChartJsonParserTests
     }
 
     [Fact]
+    [Trait("Verifies", "BULKADD-002")]
     public void SongTypeParsesCaseInsensitively()
     {
         var blob = ValidBlob.Replace("\"type\": \"Arcade\"", "\"type\": \"fullsong\"");
@@ -113,6 +118,7 @@ public sealed class BulkChartJsonParserTests
     }
 
     [Fact]
+    [Trait("Verifies", "BULKADD-003")]
     public void OutOfRangeChartLevelIsAnError()
     {
         var blob = ValidBlob.Replace("\"level\": 22", "\"level\": 30");
@@ -127,6 +133,7 @@ public sealed class BulkChartJsonParserTests
     }
 
     [Fact]
+    [Trait("Verifies", "BULKADD-003")]
     public void UnknownChartTypeIsAnError()
     {
         var blob = ValidBlob.Replace("\"type\": \"Single\"", "\"type\": \"Triple\"");
@@ -141,6 +148,7 @@ public sealed class BulkChartJsonParserTests
     }
 
     [Fact]
+    [Trait("Verifies", "BULKADD-002")]
     public void MissingKoreanNameIsAnError()
     {
         var blob = ValidBlob.Replace("\"koreanName\": \"디스트릭트 1\",", string.Empty);
@@ -154,6 +162,7 @@ public sealed class BulkChartJsonParserTests
     }
 
     [Fact]
+    [Trait("Verifies", "BULKADD-005")]
     public void DuplicateSongNameWithinBlobIsAnErrorOnTheSecondOccurrence()
     {
         var songObject = ValidBlob.Split("\"songs\": [")[1].TrimEnd().TrimEnd('}').TrimEnd().TrimEnd(']');
@@ -171,6 +180,7 @@ public sealed class BulkChartJsonParserTests
     }
 
     [Fact]
+    [Trait("Verifies", "BULKADD-005")]
     public void DuplicateDetectionIsCaseInsensitive()
     {
         var second = ValidBlob.Split("\"songs\": [")[1].TrimEnd().TrimEnd('}').TrimEnd().TrimEnd(']')
@@ -185,6 +195,7 @@ public sealed class BulkChartJsonParserTests
     }
 
     [Fact]
+    [Trait("Verifies", "BULKADD-004")]
     public void MalformedJsonIsAGlobalError()
     {
         var result = _parser.Parse("{ not json");
@@ -194,6 +205,7 @@ public sealed class BulkChartJsonParserTests
     }
 
     [Fact]
+    [Trait("Verifies", "BULKADD-004")]
     public void EmptyInputIsAGlobalError()
     {
         var result = _parser.Parse("   ");
@@ -203,6 +215,7 @@ public sealed class BulkChartJsonParserTests
     }
 
     [Fact]
+    [Trait("Verifies", "BULKADD-004")]
     public void MissingSongsArrayIsAGlobalError()
     {
         var result = _parser.Parse("{ \"tracks\": [] }");
@@ -212,6 +225,7 @@ public sealed class BulkChartJsonParserTests
     }
 
     [Fact]
+    [Trait("Verifies", "BULKADD-004")]
     public void EmptySongsArrayIsAGlobalError()
     {
         var result = _parser.Parse("{ \"songs\": [] }");
@@ -221,6 +235,7 @@ public sealed class BulkChartJsonParserTests
     }
 
     [Fact]
+    [Trait("Verifies", "BULKADD-002")]
     public void InvertedBpmRangeIsAnError()
     {
         var blob = ValidBlob.Replace("\"minBpm\": 195", "\"minBpm\": 200");
@@ -233,6 +248,7 @@ public sealed class BulkChartJsonParserTests
     }
 
     [Fact]
+    [Trait("Verifies", "BULKADD-002")]
     public void MissingBpmIsASingleCombinedError()
     {
         var blob = ValidBlob.Replace("\"minBpm\": 195,", string.Empty);
@@ -244,6 +260,7 @@ public sealed class BulkChartJsonParserTests
     }
 
     [Fact]
+    [Trait("Verifies", "BULKADD-002")]
     public void NonPositiveDurationIsAnError()
     {
         var blob = ValidBlob.Replace("\"durationSeconds\": 105", "\"durationSeconds\": 0");
@@ -255,6 +272,7 @@ public sealed class BulkChartJsonParserTests
     }
 
     [Fact]
+    [Trait("Verifies", "BULKADD-002")]
     public void RelativeImageUrlIsAnError()
     {
         var blob = ValidBlob.Replace("https://example.com/district1.png", "/songs/district1.png");
@@ -266,6 +284,7 @@ public sealed class BulkChartJsonParserTests
     }
 
     [Fact]
+    [Trait("Verifies", "BULKADD-003")]
     public void YoutubeHashRejectsFullUrls()
     {
         var blob = ValidBlob.Replace("dQw4w9WgXcQ", "https://youtu.be/dQw4w9WgXcQ");
@@ -278,6 +297,7 @@ public sealed class BulkChartJsonParserTests
     }
 
     [Fact]
+    [Trait("Verifies", "BULKADD-002")]
     public void SongWithoutChartsIsAnError()
     {
         var start = ValidBlob.IndexOf("\"charts\"", StringComparison.Ordinal);
@@ -291,6 +311,7 @@ public sealed class BulkChartJsonParserTests
     }
 
     [Fact]
+    [Trait("Verifies", "BULKADD-005")]
     public void OneInvalidSongDoesNotBlockParsingTheOthers()
     {
         var invalid = ValidBlob.Split("\"songs\": [")[1].TrimEnd().TrimEnd('}').TrimEnd().TrimEnd(']')
@@ -311,6 +332,8 @@ public sealed class BulkChartJsonParserTests
     // ── The channel (docs/design/song-channels.md §5): a warning, never an error ───────────
 
     [Fact]
+    [Trait("Verifies", "BULKADD-002")]
+    [Trait("Verifies", "CHANNEL-004")]
     public void ChannelParsesByEnumNameCaseInsensitively()
     {
         var result = _parser.Parse(ValidBlob.Replace("\"channel\": \"Original\"", "\"channel\": \"kpop\""));
@@ -322,6 +345,8 @@ public sealed class BulkChartJsonParserTests
     }
 
     [Fact]
+    [Trait("Verifies", "BULKADD-002")]
+    [Trait("Verifies", "CHANNEL-004")]
     public void AMissingChannelIsAWarningAndTheSongStillImportsWithNone()
     {
         var result = _parser.Parse(ValidBlob.Replace("\"channel\": \"Original\",", ""));
@@ -334,6 +359,8 @@ public sealed class BulkChartJsonParserTests
     }
 
     [Fact]
+    [Trait("Verifies", "BULKADD-002")]
+    [Trait("Verifies", "CHANNEL-004")]
     public void AnUnknownChannelIsAWarningListingTheValidTokens()
     {
         var result = _parser.Parse(ValidBlob.Replace("\"channel\": \"Original\"", "\"channel\": \"K-Pop\""));

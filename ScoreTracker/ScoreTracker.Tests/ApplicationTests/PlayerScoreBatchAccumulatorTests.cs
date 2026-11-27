@@ -13,6 +13,7 @@ public sealed class PlayerScoreBatchAccumulatorTests
     private static readonly Guid UserId = Guid.NewGuid();
 
     [Fact]
+    [Trait("Verifies", "UNDO-002")]
     public void SubmissionsWithinTheGapShareOneSession()
     {
         var batcher = new PlayerScoreBatchAccumulator();
@@ -27,6 +28,7 @@ public sealed class PlayerScoreBatchAccumulatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-002")]
     public void ActivityKeepsExtendingTheWindowPastTheOriginalGap()
     {
         // The gap is measured from the LAST activity, not the session start — a long
@@ -44,6 +46,7 @@ public sealed class PlayerScoreBatchAccumulatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-002")]
     public void GapElapsedMintsANewSession()
     {
         var batcher = new PlayerScoreBatchAccumulator();
@@ -59,6 +62,7 @@ public sealed class PlayerScoreBatchAccumulatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-002")]
     public void SourcesAndMixesTrackSeparateSessions()
     {
         var batcher = new PlayerScoreBatchAccumulator();
@@ -90,6 +94,7 @@ public sealed class PlayerScoreBatchAccumulatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-005")]
     public void TakenBatchCarriesTheMostRecentSessionId()
     {
         var batcher = new PlayerScoreBatchAccumulator();
@@ -107,6 +112,7 @@ public sealed class PlayerScoreBatchAccumulatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-012")]
     public void TakeDueBatchesTakesOnlyWhatIsDueAndRemovesIt()
     {
         var batcher = new PlayerScoreBatchAccumulator();
@@ -133,6 +139,7 @@ public sealed class PlayerScoreBatchAccumulatorTests
     ///     announces one score mid-set, debounce defeated.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "BATCH-012")]
     public void ABatchWithNoDeadlineYetIsNotDue()
     {
         var batcher = new PlayerScoreBatchAccumulator();
@@ -143,6 +150,7 @@ public sealed class PlayerScoreBatchAccumulatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-003")]
     public void TakeDueBatchesKeepsEachMixSeparate()
     {
         var batcher = new PlayerScoreBatchAccumulator();
@@ -157,6 +165,7 @@ public sealed class PlayerScoreBatchAccumulatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-004")]
     public void AChartThatUpscoredAndThenPassedInOneBatchIsANewPass()
     {
         // A break raised to a higher break, then passed: without dropping the upscore the chart sat in
@@ -173,6 +182,7 @@ public sealed class PlayerScoreBatchAccumulatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-004")]
     public void AChartTypedInTwiceKeepsTheScoreItHadBeforeTheBatch()
     {
         var batcher = new PlayerScoreBatchAccumulator();
@@ -197,6 +207,7 @@ public sealed class PlayerScoreBatchAccumulatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-006")]
     public void MakingABatchDueNeverPushesItsDeadlineLater()
     {
         var batcher = new PlayerScoreBatchAccumulator();
@@ -214,6 +225,7 @@ public sealed class PlayerScoreBatchAccumulatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-012")]
     public void AForgottenSessionIsNeverHandedOutAgain()
     {
         // An undone upload's id must not be handed to the next upload inside the eight hours: its row is
@@ -230,6 +242,7 @@ public sealed class PlayerScoreBatchAccumulatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-012")]
     public void ForgettingASessionLeavesEveryOtherEnvelopeAlone()
     {
         var batcher = new PlayerScoreBatchAccumulator();
@@ -245,6 +258,8 @@ public sealed class PlayerScoreBatchAccumulatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-015")]
+    [Trait("Verifies", "UNDO-012")]
     public void AnUndoneSessionsBatchNeverAnnouncesTheChartsTheUndoRebuilt()
     {
         // Undone inside its two minutes: without this the timer announced the undone charts anyway, and a
@@ -261,6 +276,8 @@ public sealed class PlayerScoreBatchAccumulatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-015")]
+    [Trait("Verifies", "UNDO-012")]
     public void WhatAnUndoLeavesInTheBatchIsAnnouncedUnderNoSession()
     {
         var batcher = new PlayerScoreBatchAccumulator();
@@ -278,6 +295,7 @@ public sealed class PlayerScoreBatchAccumulatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-015")]
     public void ABatchTheNextSubmissionAlreadyOwnsIsLeftAlone()
     {
         var batcher = new PlayerScoreBatchAccumulator();

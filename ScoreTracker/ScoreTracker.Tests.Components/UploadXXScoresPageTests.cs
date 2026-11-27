@@ -24,6 +24,7 @@ public sealed class UploadXXScoresPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "XXUP-015")]
     public async Task TheExampleDownloadsFromTheCardWithoutOpeningSupportedFormats()
     {
         var helpers = JSInterop.SetupModule("./js/helpers.js");

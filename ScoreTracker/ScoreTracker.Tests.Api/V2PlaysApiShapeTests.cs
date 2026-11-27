@@ -72,6 +72,7 @@ public sealed class V2PlaysApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-013")]
     public async Task ARecordedPlayAnswersWithTheCountAndTheMix()
     {
         var result = await Controller().RecordPlays(Request(PerfectPlay(ApiTestData.ChartId1)));
@@ -87,6 +88,8 @@ public sealed class V2PlaysApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-011")]
+    [Trait("Verifies", "PLAYAPI-001")]
     public async Task ThePlayGoesToTheLedgerDatedByThePlayWithItsJudgments()
     {
         await Controller().RecordPlays(Request(PerfectPlay(ApiTestData.ChartId1)));
@@ -101,6 +104,8 @@ public sealed class V2PlaysApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-003")]
+    [Trait("Verifies", "PLAYAPI-006")]
     public async Task AScoreTheJudgmentsDoNotProduceRefusesTheWholeRequest()
     {
         // 900 Perfects and 100 Misses with the combo at 900 is a 900,000, not a million.
@@ -117,6 +122,7 @@ public sealed class V2PlaysApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-006")]
     public async Task AScoreOnePointOffStillReconciles()
     {
         // The formula is exact to ±1, so a screen read one point off is the machine's rounding, not a misread.
@@ -126,6 +132,7 @@ public sealed class V2PlaysApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-004")]
     public async Task AChartCanBeNamedBySongTypeAndLevel()
     {
         var result = await Controller().RecordPlays(Request(PerfectPlay(song: "conflict", type: "single", level: 20)));
@@ -136,6 +143,7 @@ public sealed class V2PlaysApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-004")]
     public async Task AChartTheMixDoesNotHaveIs404()
     {
         var result = await Controller().RecordPlays(Request(PerfectPlay(song: "Conflict", type: "Single", level: 99)));
@@ -153,6 +161,7 @@ public sealed class V2PlaysApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-008")]
     public async Task AnAwardTheMixDoesNotHandOutIsRefused()
     {
         var refused = await Controller().RecordPlays(Request(PerfectPlay(ApiTestData.ChartId1, award: "TG")));
@@ -162,6 +171,8 @@ public sealed class V2PlaysApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-008")]
+    [Trait("Verifies", "PSCALC-005")]
     public async Task TheAwardIsDerivedFromTheJudgmentsAndAClaimOnlyHasToAgree()
     {
         // Omitted: derived. A Full Combo run on Rise stores the plate the mark coincides with.
@@ -182,6 +193,9 @@ public sealed class V2PlaysApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-008")]
+    [Trait("Verifies", "PLAYAPI-010")]
+    [Trait("Verifies", "PLAYAPI-014")]
     public async Task ABreakCarriesNoAwardAndTheToolsSeatingChoiceTravelsWithIt()
     {
         var broken = PerfectPlay(ApiTestData.ChartId1) with { IsBroken = true, Award = "PG" };
@@ -211,6 +225,7 @@ public sealed class V2PlaysApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-011")]
     public async Task APlayTimeIsRequiredAndCannotBeInTheFuture()
     {
         var omitted = PerfectPlay(ApiTestData.ChartId1) with { PlayedAt = default };
@@ -238,6 +253,7 @@ public sealed class V2PlaysApiShapeTests
     [InlineData("Phoenix 2", "/mix-required")]
     [InlineData(null, "/mix-required")]
     [Trait("Verifies", "APICONV-003")]
+    [Trait("Verifies", "PLAYAPI-001")]
     public async Task OnlyAPhoenixScoredMixTakesPlays(string? mix, string problem)
     {
         var result = await Controller().RecordPlays(new RecordPlaysRequestDto(mix, "capture",
@@ -254,6 +270,7 @@ public sealed class V2PlaysApiShapeTests
     [InlineData("a-name-that-runs-past-the-thirty-two-limit")]
     // "api:" plus a 29-character name overflows the 32-character source column.
     [InlineData("abcdefghijklmnopqrstuvwxyz123")]
+    [Trait("Verifies", "PLAYAPI-001")]
     public async Task TheSourceNamesTheToolInOneToken(string? source)
     {
         var result = await Controller().RecordPlays(new RecordPlaysRequestDto("Rise", source,
@@ -264,6 +281,7 @@ public sealed class V2PlaysApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-001")]
     public async Task AnEmptyOrOversizedBatchIsRefused()
     {
         var empty = await Controller().RecordPlays(Request());
@@ -284,6 +302,8 @@ public sealed class V2PlaysApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-002")]
+    [Trait("Verifies", "PLAYAPI-007")]
     public async Task APlayCanArriveWithoutItsJudgments()
     {
         // The body as a tool that read only the score sends it: no counts, no max combo, no award.
@@ -322,6 +342,7 @@ public sealed class V2PlaysApiShapeTests
     [InlineData(1000, null, null, null, null, null)]
     [InlineData(1000, 0, 0, 0, 0, null)]
     [InlineData(null, null, null, null, null, 1000)]
+    [Trait("Verifies", "PLAYAPI-005")]
     public async Task TheJudgmentsComeAllSixOrNone(int? perfects, int? greats, int? goods, int? bads, int? misses,
         int? maxCombo)
     {
@@ -339,6 +360,7 @@ public sealed class V2PlaysApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-005")]
     public async Task ZeroesAreJudgmentsNotTheirAbsence()
     {
         var zeroes = PerfectPlay(ApiTestData.ChartId1) with
@@ -352,6 +374,7 @@ public sealed class V2PlaysApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-006")]
     public async Task JudgmentsTheFormulaCannotScoreDoNotReconcile()
     {
         // Ten thousand notes is past any chart. The formula scores such a screen as zero, and a zero
@@ -370,6 +393,7 @@ public sealed class V2PlaysApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-009")]
     public async Task WithoutJudgmentsTheAwardIsTheOneSent()
     {
         // Nothing checks a Full Combo below a million without the counts, so the claim stands.
@@ -386,6 +410,7 @@ public sealed class V2PlaysApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-009")]
     public async Task WithoutJudgmentsOnlyAMillionIsAPerfectGame()
     {
         // A million is a Perfect Game whether or not it says so.
@@ -407,6 +432,7 @@ public sealed class V2PlaysApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-007")]
     public async Task WithoutJudgmentsAPassScoresAboveZero()
     {
         // A score left out of the body reads as zero, and with no judgments nothing else would notice.
@@ -435,6 +461,7 @@ public sealed class V2PlaysApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-012")]
     public async Task PlaysOnAMixThePlayerIsImportingAreRefusedAsAConflict()
     {
         // Owner, 2026-09-27: nothing else saves on a mix while it imports. The request is fine; the
@@ -452,6 +479,7 @@ public sealed class V2PlaysApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-012")]
     public async Task AnImportOnAnotherMixLeavesPlaysRecording()
     {
         _mediator.Setup(m => m.Send(It.Is<GetImportInProgressQuery>(q => q.Mix == MixEnum.Phoenix2),
@@ -463,6 +491,7 @@ public sealed class V2PlaysApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-003")]
     public async Task AMalformedRequestHearsAboutItselfBeforeTheImport()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetImportInProgressQuery>(), It.IsAny<CancellationToken>()))

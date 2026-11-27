@@ -32,6 +32,7 @@ public class SegmentPaceClassifierTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-005")]
     public void StampsPaceByBurstRateAgainstTheFoldersOwnDistribution()
     {
         // One folder, twelve uniform segments whose rates all have exact decimal row gaps
@@ -59,6 +60,7 @@ public class SegmentPaceClassifierTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-005")]
     public void AShortBurstOutranksALongUnbrokenRun()
     {
         // The field case (Horang's runs vs Solve My Hurt's drills): a segment holding one
@@ -86,6 +88,7 @@ public class SegmentPaceClassifierTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-005")]
     public void FoldersJudgeIndependently()
     {
         // 8 rows/s is the fastest thing in the slow folder and the slowest in the fast one.
@@ -104,6 +107,7 @@ public class SegmentPaceClassifierTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-005")]
     public void ATinyFolderStampsNothing()
     {
         // A chart alone in its folder would only ever be fast relative to itself.
@@ -118,6 +122,7 @@ public class SegmentPaceClassifierTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-005")]
     public void ChartsWithoutAFolderPassThroughUntouched()
     {
         var charts = new Dictionary<Guid, EnrichedStepChart>
@@ -131,6 +136,7 @@ public class SegmentPaceClassifierTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-005")]
     public void BurstMeasuresWindowsAndSparseSpansHonestly()
     {
         // Eight rows at 16/s: a full window, (8-1)/0.4375s = 16. Three rows over two

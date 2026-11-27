@@ -33,6 +33,7 @@ public sealed class IdentityChipsTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SKILLS-020")]
     public void EachKindCarriesItsOwnClassSoTheClaimsReadApart()
     {
         var chips = IdentityChips.ToCardChips(Identity(
@@ -76,6 +77,7 @@ public sealed class IdentityChipsTests : ComponentTestBase
     ///     that prints every badge coverage.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-020")]
     public void AHoldChipNeverPrintsItsShareEvenWhenNumbersAreOn()
     {
         var chips = IdentityChips.ToCardChips(
@@ -91,6 +93,7 @@ public sealed class IdentityChipsTests : ComponentTestBase
     ///     pair costs nothing a reader could have used.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-015")]
     public void TheHardSectionChipCarriesItsLengthAndBothBadgesFamilies()
     {
         var chips = IdentityChips.ToCardChips(Identity(
@@ -114,6 +117,7 @@ public sealed class IdentityChipsTests : ComponentTestBase
     ///     one row labelled Identity, one labelled Features.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-001")]
     public void TheTierTravelsToTheCardSoTheGroupsCanBeNamed()
     {
         var chips = IdentityChips.ToCardChips(Identity(
@@ -130,6 +134,7 @@ public sealed class IdentityChipsTests : ComponentTestBase
     ///     and the number IS the chip rather than an annotation on a badge.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-014")]
     public void TheSpikeChipCarriesNoFamilyTintAndPrintsItsSignedOffset()
     {
         var chips = IdentityChips.ToCardChips(
@@ -148,6 +153,7 @@ public sealed class IdentityChipsTests : ComponentTestBase
     ///     existing Show Skill Metric preference rather than shouting a bare percentage.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-020")]
     public void CoverageOnlyPrintsWhenTheReaderAskedForIt()
     {
         var identity = Identity(Chip(IdentityChipKind.Core, "bracket", "Brackets", BadgeCategory.Brackets, 0.42m));
@@ -157,6 +163,7 @@ public sealed class IdentityChipsTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SKILLS-020")]
     public void AWholeChartQualityShowsNoCoverageEvenWhenNumbersAreOn()
     {
         var chips = IdentityChips.ToCardChips(
@@ -183,6 +190,7 @@ public sealed class IdentityChipsTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SKILLS-001")]
     public void AChartWithNoBankedAnalysisShowsNothingRatherThanAnEmptyRow()
     {
         Assert.Empty(IdentityChips.ToCardChips(null, true, Localizer));

@@ -199,6 +199,7 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DETAILS-001")]
     public async Task ClickingAChartOpensItRatherThanPickingIt()
     {
         Plan();

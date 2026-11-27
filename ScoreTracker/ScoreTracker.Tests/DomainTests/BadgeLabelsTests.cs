@@ -16,12 +16,14 @@ public sealed class BadgeLabelsTests
     [InlineData("yog_walk", "Yog Walks")]
     [InlineData("mid6_doubles", "Mid-6 Doubles")]
     [InlineData("co-op_pad_transition", "Co-op Pad Transitions")]
+    [Trait("Verifies", "SKILLS-022")]
     public void KnownBadgesRenderTheirCuratedDisplayNames(string key, string expected)
     {
         Assert.Equal(expected, BadgeLabels.DisplayName(key));
     }
 
     [Fact]
+    [Trait("Verifies", "SKILLS-022")]
     public void UnknownBadgesFallBackToTitleCaseSoNewVocabularyStaysReadable()
     {
         Assert.Equal("Quad Anchor Stomp", BadgeLabels.DisplayName("quad_anchor_stomp"));
@@ -33,12 +35,14 @@ public sealed class BadgeLabelsTests
     ///     nobody uses.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-022")]
     public void AnUnknownBadgesHyphenSurvivesTheHumanizing()
     {
         Assert.Equal("Cross-pad Shuffle", BadgeLabels.DisplayName("cross-pad_shuffle"));
     }
 
     [Fact]
+    [Trait("Verifies", "SKILLS-023")]
     public void EveryNamedBadgeBelongsToExactlyOneFamily()
     {
         // The owner's five families are meant to cover the whole vocabulary. A badge with a
@@ -60,12 +64,14 @@ public sealed class BadgeLabelsTests
     [InlineData("5-stair", BadgeCategory.Tech)]
     [InlineData("drill", BadgeCategory.StaminaAndRuns)]
     [InlineData("bracket_twist", BadgeCategory.Brackets)]
+    [Trait("Verifies", "SKILLS-023")]
     public void TheOwnerSpecifiedFamiliesAreWhatTheySaidTheyAre(string badge, BadgeCategory expected)
     {
         Assert.Equal(expected, BadgeLabels.CategoryFor(badge));
     }
 
     [Fact]
+    [Trait("Verifies", "SKILLS-022")]
     public void TheBadgesTheRollupThrewAwayHaveNamesToo()
     {
         // The rollup mapped these to nothing at all, so they could never be displayed. They

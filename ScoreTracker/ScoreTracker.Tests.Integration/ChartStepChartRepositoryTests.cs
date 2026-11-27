@@ -25,6 +25,7 @@ public sealed class ChartStepChartRepositoryTests : IAsyncLifetime
         new(new MemoryCache(new MemoryCacheOptions()), _fixture.DbContextFactory);
 
     [Fact]
+    [Trait("Verifies", "STEPS-003")]
     public async Task ReplaceBanksAndGetReadsBack()
     {
         var repo = BuildRepository();
@@ -44,6 +45,7 @@ public sealed class ChartStepChartRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-018")]
     public async Task ANewVintageOverwritesAndTheCacheTurnsOver()
     {
         var repo = BuildRepository();

@@ -69,6 +69,7 @@ public sealed class ChartVideoPlayerTests : TestContext
         RenderComponent<ChartVideoPlayer>(p => p.Add(c => c.ChartId, chart.Id));
 
     [Fact]
+    [Trait("Verifies", "VIDEO-002")]
     public void TheJacketItselfIsThePlayButton()
     {
         // Not a captioned button parked under the art — the same gesture as the shelf card,
@@ -80,6 +81,7 @@ public sealed class ChartVideoPlayerTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-002")]
     public void WatchingAutoplaysRatherThanLandingOnAPausedEmbed()
     {
         // A click that loads a stopped video asks for a second click. The card autoplays;
@@ -94,6 +96,7 @@ public sealed class ChartVideoPlayerTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-002")]
     public void TheVideoClosesBackToTheArt()
     {
         // The old hero had no way back: once playing, the jacket was gone for good.
@@ -107,6 +110,7 @@ public sealed class ChartVideoPlayerTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-001")]
     public void NoVideoMeansAnInertJacketRatherThanADeadButton()
     {
         var cut = Render(SetupChart(null));
@@ -117,6 +121,7 @@ public sealed class ChartVideoPlayerTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-002")]
     public void TheBubbleLabelsTheArtAndVanishesWithIt()
     {
         // It names the jacket's difficulty; while the video is playing there is no jacket

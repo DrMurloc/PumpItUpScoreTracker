@@ -20,6 +20,9 @@ namespace ScoreTracker.Tests.ApplicationTests;
 public sealed class UpdateXXBestAttemptHandlerTests
 {
     [Fact]
+    [Trait("Verifies", "BEST-011")]
+    [Trait("Verifies", "XXUP-010")]
+    [Trait("Verifies", "RECORD-005")]
     public async Task PersistsAttemptStampedWithCurrentTime()
     {
         var user = new UserBuilder().Build();
@@ -45,6 +48,7 @@ public sealed class UpdateXXBestAttemptHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "XXUP-010")]
     public async Task RemovesAttemptWhenLetterGradeIsNull()
     {
         var user = new UserBuilder().Build();
@@ -68,6 +72,8 @@ public sealed class UpdateXXBestAttemptHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-001")]
+    [Trait("Verifies", "XXUP-003")]
     public async Task MaterializesTheChartForTheRequestedLegacyMix()
     {
         // Recording on a legacy mix keys the attempt to that mix's chart context —
@@ -100,6 +106,8 @@ public sealed class UpdateXXBestAttemptHandlerTests
     ///     of the scored legacy records in production are above its 1,000,000 ceiling.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "XXUP-011")]
+    [Trait("Verifies", "HISTORY-001")]
     public async Task RecordingJournalsTheLegacyAxes()
     {
         var ctx = new HandlerContext(MixEnum.Prime2);
@@ -121,6 +129,8 @@ public sealed class UpdateXXBestAttemptHandlerTests
     ///     but not the stored grade, so the score moves and the grade stays.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "BEST-010")]
+    [Trait("Verifies", "XXUP-010")]
     public async Task KeepBestStatsRaisesEachAxisOnItsOwn()
     {
         var ctx = new HandlerContext(MixEnum.Prime2);
@@ -139,6 +149,8 @@ public sealed class UpdateXXBestAttemptHandlerTests
 
     /// <summary>A submission that moves neither axis touches nothing — imports re-see plays constantly.</summary>
     [Fact]
+    [Trait("Verifies", "BEST-004")]
+    [Trait("Verifies", "XXUP-011")]
     public async Task KeepBestStatsIgnoresASubmissionThatImprovesNothing()
     {
         var ctx = new HandlerContext(MixEnum.Prime2);
@@ -160,6 +172,9 @@ public sealed class UpdateXXBestAttemptHandlerTests
     ///     their own record. Without KeepBestStats the stored best is never even read.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "BEST-003")]
+    [Trait("Verifies", "XXUP-010")]
+    [Trait("Verifies", "RECORD-005")]
     public async Task TheManualRouteOverwritesAndCanLowerARecord()
     {
         var ctx = new HandlerContext(MixEnum.Prime2);

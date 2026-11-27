@@ -32,6 +32,7 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
         new(new MemoryCache(new MemoryCacheOptions()), _fixture.DbContextFactory);
 
     [Fact]
+    [Trait("Verifies", "CATALOG-004")]
     public async Task GetChartsReturnsOnlyChartsTaggedInTheRequestedMix()
     {
         var inPhoenix = await _seed.SeedPhoenixChartAsync();
@@ -103,6 +104,7 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     // to catch regressions organically, so these tests stand in.
 
     [Fact]
+    [Trait("Verifies", "BULKADD-011")]
     public async Task CreateSongPersistsTheKoreanCultureNameRow()
     {
         // The bulk-add and single-song admin flows both rely on CreateSong writing the ko-KR
@@ -117,6 +119,7 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "BULKADD-011")]
     public async Task CreateChartStoresThePlayerCountForCoOpCharts()
     {
         // Co-ops store the player count in Level, and readers treat the persisted
@@ -151,6 +154,8 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "BULKADD-011")]
+    [Trait("Verifies", "VIDEO-007")]
     public async Task CreateChartRegistersSidesWhenTwoSinglesOfOneSongShareAVideo()
     {
         await _seed.EnsurePhoenixMixAsync();
@@ -172,6 +177,7 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-008")]
     public async Task SetChartVideoMovingOneChartOffASharedVideoClearsTheStrandedPartnerToo()
     {
         await _seed.EnsurePhoenixMixAsync();
@@ -195,6 +201,7 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-008")]
     public async Task ChartsOfDifferentSongsSharingAVideoGetNoSides()
     {
         // The cross-song mislink shape: each song sees a solo row and the URL's total row count
@@ -217,6 +224,7 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-007")]
     public async Task AnUnrelatedRegistrationNeverTouchesHandSetSides()
     {
         // S+SP sides come from watching the video, not from levels — sides are durable data,
@@ -252,6 +260,7 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-007")]
     public async Task HandFlippedSidesSurviveAnotherChartsVideoEdit()
     {
         // The four known videos that film the HIGHER level on the left are hand-flipped by the
@@ -288,6 +297,7 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-007")]
     public async Task ResavingTheSameUrlIsNotARegistrationEvent()
     {
         // A channel fix keeps the URL; the video didn't change, so hand-set sides stay — even
@@ -320,6 +330,7 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-008")]
     public async Task SetChartVideoJoiningASoloChartsVideoFormsThePair()
     {
         await _seed.EnsurePhoenixMixAsync();
@@ -386,6 +397,7 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     // ── The patch a chart entered the mix in, and where it debuted (docs/design/chart-versions.md §2) ─────────────────
 
     [Fact]
+    [Trait("Verifies", "VERSION-002")]
     public async Task GetChartsCarriesTheAddedInPatchAndItsDebutWhenTheRowPointsAtOne()
     {
         var version = await _seed.SeedMixVersionAsync(TestDataSeeder.PhoenixMixId, "2.09.0", new DateOnly(2025, 5, 27), 190);
@@ -414,6 +426,8 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "BULKADD-008")]
+    [Trait("Verifies", "BULKADD-011")]
     public async Task CreateChartStampsThePatchOnTheMixRow()
     {
         var version = await _seed.SeedMixVersionAsync(TestDataSeeder.PhoenixMixId, "2.12.0", new DateOnly(2025, 12, 23), 220);

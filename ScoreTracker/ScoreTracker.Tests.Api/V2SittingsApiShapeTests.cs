@@ -58,6 +58,7 @@ public sealed class V2SittingsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-018")]
     public async Task AClosedSittingAnswersNoContentAndNoBody()
     {
         var result = await Controller().CloseSittings(new CloseSittingsRequestDto("Rise"));
@@ -66,6 +67,7 @@ public sealed class V2SittingsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-018")]
     public async Task TheCloseGoesToTheLedgerForTheCallerOnTheNamedMix()
     {
         // Mix names are enum names in any case, as on every v2 call.
@@ -88,6 +90,7 @@ public sealed class V2SittingsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-018")]
     public async Task ACloseWithoutABodyIsRefused()
     {
         var result = await Controller().CloseSittings(null);
@@ -105,6 +108,7 @@ public sealed class V2SittingsApiShapeTests
     [InlineData("XX", "/legacy-mix")]
     [InlineData("Prime2", "/legacy-mix")]
     [Trait("Verifies", "APICONV-003")]
+    [Trait("Verifies", "PLAYAPI-018")]
     public async Task OnlyAPhoenixScoredMixHasSittingsToClose(string? mix, string problem)
     {
         var result = await Controller().CloseSittings(new CloseSittingsRequestDto(mix));

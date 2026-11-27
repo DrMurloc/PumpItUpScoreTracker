@@ -55,6 +55,8 @@ public sealed class PhoenixScoresApiShapeTests
         PhoenixPlate.SuperbGame, false, ApiTestData.Date1);
 
     [Fact]
+    [Trait("Verifies", "SCOREAPI-012")]
+    [Trait("Verifies", "SCOREAPI-015")]
     public async Task GetPreservesPagedResponseShapeIncludingBrokenScorelessRecords()
     {
         var controller = BuildController(ScoredS20, BrokenScoreless);
@@ -115,6 +117,7 @@ public sealed class PhoenixScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SCOREAPI-014")]
     public async Task GetSortsByPumbilityDescendingWithScorelessRecordsLast()
     {
         var controller = BuildController(ScoredS20, BrokenScoreless, ScoredD22);
@@ -196,6 +199,7 @@ public sealed class PhoenixScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SCOREAPI-013")]
     public async Task GetAppliesLevelAndPlateFiltersBeforePaging()
     {
         var controller = BuildController(ScoredS20, BrokenScoreless, ScoredD22);
@@ -241,6 +245,8 @@ public sealed class PhoenixScoresApiShapeTests
     [InlineData("MinLetterGrade", "Z")]
     [InlineData("MinPlate", "Wooden Game")]
     [Trait("Verifies", "APICONV-002")]
+    [Trait("Verifies", "SCOREAPI-013")]
+    [Trait("Verifies", "SCOREAPI-014")]
     public async Task GetRejectsInvalidParametersWithBadRequest(string parameter, string value)
     {
         var controller = BuildController(ScoredS20);
@@ -279,6 +285,7 @@ public sealed class PhoenixScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SCOREAPI-015")]
     public async Task GetWithPhoenix2MixPreservesWireShapeAndThreadsMixIntoQueries()
     {
         var (controller, mediator) = BuildVerifiableController(ScoredS20);
@@ -379,6 +386,8 @@ public sealed class PhoenixScoresApiShapeTests
 
     [Fact]
     [Trait("Verifies", "APICONV-001")]
+    [Trait("Verifies", "RECORD-010")]
+    [Trait("Verifies", "RECORD-013")]
     public async Task RecordScoreOmittingMixLooksUpChartAndRecordsAgainstPhoenix()
     {
         var (controller, mediator) = BuildVerifiableController();
@@ -399,6 +408,7 @@ public sealed class PhoenixScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECORD-010")]
     public async Task RecordScoreWithPhoenix2MixThreadsMixIntoChartLookupAndCommand()
     {
         var (controller, mediator) = BuildVerifiableController();
@@ -422,6 +432,7 @@ public sealed class PhoenixScoresApiShapeTests
     [InlineData("XX")]
     [InlineData("banana")]
     [Trait("Verifies", "APICONV-001")]
+    [Trait("Verifies", "RECORD-011")]
     public async Task RecordScoreRejectsUnsupportedMixWithOptionsMessage(string mix)
     {
         var (controller, mediator) = BuildVerifiableController();
@@ -436,6 +447,7 @@ public sealed class PhoenixScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECORD-011")]
     public async Task RecordScoreOnAMixThePlayerIsImportingIsAConflict()
     {
         var (controller, mediator) = BuildVerifiableController();

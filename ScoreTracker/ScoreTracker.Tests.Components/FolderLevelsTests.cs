@@ -8,6 +8,7 @@ namespace ScoreTracker.Tests.Components;
 public sealed class FolderLevelsTests
 {
     [Fact]
+    [Trait("Verifies", "CATALOG-009")]
     public void SinglesStopAt26_NoHarderSingleExistsYet()
     {
         var levels = FolderLevels.LevelsFor(ChartTypeCategory.Single).ToArray();
@@ -19,6 +20,7 @@ public sealed class FolderLevelsTests
     }
 
     [Fact]
+    [Trait("Verifies", "CATALOG-009")]
     public void DoublesRunToTheGameCeiling()
     {
         var levels = FolderLevels.LevelsFor(ChartTypeCategory.Double).ToArray();
@@ -28,6 +30,7 @@ public sealed class FolderLevelsTests
     }
 
     [Fact]
+    [Trait("Verifies", "CATALOG-009")]
     public void CoOpLevelsArePlayerCountsTwoThroughFive()
     {
         var levels = FolderLevels.LevelsFor(ChartTypeCategory.CoOp).ToArray();

@@ -32,6 +32,7 @@ public sealed class WipeUserScoresHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-013")]
     public async Task DeletingBestScoresAloneLeavesTheJournalStanding()
     {
         var (handler, ctx) = Build();
@@ -51,6 +52,7 @@ public sealed class WipeUserScoresHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-013")]
     public async Task PlayHistoryDeletesTheJournal()
     {
         // The journal used to survive every wipe, which made "delete my scores" untrue: the
@@ -68,6 +70,7 @@ public sealed class WipeUserScoresHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-013")]
     public async Task AMixScopedWipeOnlyResetsThatMix()
     {
         var (handler, ctx) = Build();
@@ -87,6 +90,7 @@ public sealed class WipeUserScoresHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-013")]
     public async Task EveryMixResetsBothParallelPipelines()
     {
         var (handler, ctx) = Build();
@@ -106,6 +110,7 @@ public sealed class WipeUserScoresHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-013")]
     public async Task ProgressionStoresAreToldOnlyWhenSomethingOfTheirsWasChosen()
     {
         // Rating history, highlights and milestones are PlayerProgress's, and none of them are
@@ -122,6 +127,7 @@ public sealed class WipeUserScoresHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-013")]
     public async Task ScoreOnlyWipesDoNotDisturbProgressionStores()
     {
         var (handler, ctx) = Build();
@@ -134,6 +140,7 @@ public sealed class WipeUserScoresHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-013")]
     public async Task ChoosingNoMixDeletesNothingEvenWithItemsTicked()
     {
         // Scores need a mix to delete from. An empty set is "nothing selected", never "all".
@@ -148,6 +155,7 @@ public sealed class WipeUserScoresHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-013")]
     public async Task ChoosingNothingDoesNothing()
     {
         var (handler, ctx) = Build();

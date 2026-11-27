@@ -8,12 +8,14 @@ namespace ScoreTracker.Tests.DomainTests;
 public sealed class DifficultyLevelTests
 {
     [Fact]
+    [Trait("Verifies", "CATALOG-006")]
     public void DifficultyLowerThan1ThrowsException()
     {
         Assert.Throws<InvalidDifficultyLevelException>(() => DifficultyLevel.From(0));
     }
 
     [Fact]
+    [Trait("Verifies", "CATALOG-006")]
     public void DifficultyGreaterThan29ThrowsException()
     {
         Assert.Throws<InvalidDifficultyLevelException>(() => DifficultyLevel.From(30));
@@ -67,6 +69,8 @@ public sealed class DifficultyLevelTests
     [InlineData("D15", ChartType.Double, 15)]
     [InlineData("CoOp3", ChartType.CoOp, 3)]
     [InlineData("  S20  ", ChartType.Single, 20)] // regex tolerates whitespace
+    [Trait("Verifies", "CATALOG-007")]
+    [Trait("Verifies", "XXUP-005")]
     public void ParseShortHandReturnsChartTypeAndLevel(string input, ChartType expectedType, int expectedLevel)
     {
         var (type, level) = DifficultyLevel.ParseShortHand(input);
@@ -79,12 +83,15 @@ public sealed class DifficultyLevelTests
     [InlineData("not-a-shorthand")] // fails the regex entirely
     [InlineData("12")]               // matches no letter group
     [InlineData("")]                 // empty input
+    [Trait("Verifies", "CATALOG-007")]
+    [Trait("Verifies", "XXUP-005")]
     public void ParseShortHandThrowsForMalformedInput(string input)
     {
         Assert.Throws<InvalidDifficultyLevelException>(() => DifficultyLevel.ParseShortHand(input));
     }
 
     [Fact]
+    [Trait("Verifies", "CATALOG-007")]
     public void ParseShortHandThrowsWhenLevelIsOutOfRange()
     {
         // 30 is past Max; the regex matches but TryParse fails.
@@ -115,6 +122,7 @@ public sealed class DifficultyLevelTests
     [InlineData(ChartType.Single, 20, "S20")]
     [InlineData(ChartType.Double, 15, "D15")]
     [InlineData(ChartType.CoOp, 3, "CoOp3")]
+    [Trait("Verifies", "CATALOG-006")]
     public void ToShorthandFormatsChartTypeAndLevel(ChartType type, int level, string expected)
     {
         Assert.Equal(expected, DifficultyLevel.ToShorthand(type, DifficultyLevel.From(level)));
@@ -131,6 +139,7 @@ public sealed class DifficultyLevelTests
     }
 
     [Fact]
+    [Trait("Verifies", "CATALOG-006")]
     public void HalfDoublesPrintAsHd()
     {
         Assert.Equal("HD23", DifficultyLevel.ToShorthand(ChartType.HalfDouble, DifficultyLevel.From(23)));
@@ -142,6 +151,8 @@ public sealed class DifficultyLevelTests
     [InlineData("HD23")]
     [InlineData("HDB23")]
     [InlineData("hdb23")]
+    [Trait("Verifies", "CATALOG-007")]
+    [Trait("Verifies", "XXUP-005")]
     public void BothHalfDoubleSpellingsParse(string shortHand)
     {
         var (type, level) = DifficultyLevel.ParseShortHand(shortHand);

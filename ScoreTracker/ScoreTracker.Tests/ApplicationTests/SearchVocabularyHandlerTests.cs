@@ -48,6 +48,7 @@ public sealed class SearchVocabularyHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-009")]
     public async Task TheBadgeCloudIsTheDistinctTopThreeVocabularyDisplayNamed()
     {
         var a = Guid.NewGuid();
@@ -78,6 +79,7 @@ public sealed class SearchVocabularyHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-009")]
     public async Task ArtistDictionariesAreDistinctAcrossTheScope()
     {
         _charts.Setup(c => c.GetCharts(MixEnum.Phoenix, null, null, null, It.IsAny<CancellationToken>()))

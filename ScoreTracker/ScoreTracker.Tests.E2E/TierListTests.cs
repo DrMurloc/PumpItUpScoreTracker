@@ -158,6 +158,7 @@ public sealed class TierListTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-004")]
     public async Task ChartCardOpensTheDetailsDialogVideoFirst()
     {
         await _page.GotoAsync("/TierLists/Double/20");

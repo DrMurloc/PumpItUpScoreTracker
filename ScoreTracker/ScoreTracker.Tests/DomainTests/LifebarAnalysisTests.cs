@@ -21,6 +21,7 @@ public sealed class LifebarAnalysisTests
     [InlineData(0, 18)]
     [InlineData(HalfBar, 38)]
     [InlineData(FullBar, 47)]
+    [Trait("Verifies", "LIFECALC-012")]
     public void PerfectFilledMissesBreakEvenAtTheseCombos(int threshold, int expected)
     {
         var combo = LifebarAnalysis.BreakEvenCombo(DifficultyLevel.From(23), Judgment.Perfect, Judgment.Miss,
@@ -33,6 +34,7 @@ public sealed class LifebarAnalysisTests
     [InlineData(0, 22)]
     [InlineData(HalfBar, 47)]
     [InlineData(FullBar, 56)]
+    [Trait("Verifies", "LIFECALC-014")]
     public void GreatFilledMissesCostMoreComboThanPerfectFilledOnes(int threshold, int expected)
     {
         var combo = LifebarAnalysis.BreakEvenCombo(DifficultyLevel.From(23), Judgment.Great, Judgment.Miss, threshold);
@@ -46,6 +48,7 @@ public sealed class LifebarAnalysisTests
     ///     is thinner than one miss (see the next test).
     /// </summary>
     [Fact]
+    [Trait("Verifies", "LIFECALC-014")]
     public void BreakEvenCombosAreIdenticalAtEveryLevel()
     {
         foreach (var level in DifficultyLevel.All)
@@ -60,6 +63,7 @@ public sealed class LifebarAnalysisTests
     }
 
     [Fact]
+    [Trait("Verifies", "LIFECALC-014")]
     public void HoldingAFullBarIsImpossibleWhileTheOverflowIsThinnerThanOneMiss()
     {
         // A miss at 1000+ life costs 270, so the bar can only stay full once the overflow
@@ -70,6 +74,7 @@ public sealed class LifebarAnalysisTests
     }
 
     [Fact]
+    [Trait("Verifies", "LIFECALC-014")]
     public void ClearingTheCliffOnBadsRecoversTheWholeBar()
     {
         // A bad is a flat -50, so any combo that rebuilds the multiplier climbs back to max.
@@ -85,6 +90,7 @@ public sealed class LifebarAnalysisTests
     ///     settling somewhere slightly lower. Under the line the multiplier never rebuilds.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "LIFECALC-012")]
     public void OneNoteBelowBreakEvenTheRunDies()
     {
         var level = DifficultyLevel.From(23);
@@ -94,6 +100,7 @@ public sealed class LifebarAnalysisTests
     }
 
     [Fact]
+    [Trait("Verifies", "LIFECALC-007")]
     public void OneMissEndsTheRunOnlyAtTwentySixLifeOrLessAtEveryLevel()
     {
         // What "One miss from out" means. The 120 red zone is where a miss gets cheaper than a bad,
@@ -109,6 +116,7 @@ public sealed class LifebarAnalysisTests
     }
 
     [Fact]
+    [Trait("Verifies", "LIFECALC-014")]
     public void SevenStraightMissesEndARunFromSongStartAtEveryLevel()
     {
         foreach (var level in DifficultyLevel.All)
@@ -119,6 +127,7 @@ public sealed class LifebarAnalysisTests
     }
 
     [Fact]
+    [Trait("Verifies", "LIFECALC-014")]
     public void AFullBarBuysMoreMissesAndThatDoesScaleWithLevel()
     {
         Assert.Equal(15, LifebarAnalysis.ConsecutiveBreaksToFail(DifficultyLevel.From(23), Judgment.Miss, true));
@@ -133,6 +142,7 @@ public sealed class LifebarAnalysisTests
     }
 
     [Fact]
+    [Trait("Verifies", "LIFECALC-001")]
     public void OverflowIsThreeTimesLevelSquared()
     {
         foreach (var level in DifficultyLevel.All)
@@ -140,6 +150,7 @@ public sealed class LifebarAnalysisTests
     }
 
     [Fact]
+    [Trait("Verifies", "LIFECALC-016")]
     public void NotesToThresholdReportsSurvivalAsNullAboveTheCliff()
     {
         var level = DifficultyLevel.From(23);
@@ -159,6 +170,8 @@ public sealed class LifebarAnalysisTests
     }
 
     [Fact]
+    [Trait("Verifies", "LIFECALC-002")]
+    [Trait("Verifies", "LIFECALC-008")]
     public void PreviewDeltaLeavesTheLiveSimulatorAlone()
     {
         var sim = new LifebarSimulator(DifficultyLevel.From(23), true);
@@ -174,6 +187,7 @@ public sealed class LifebarAnalysisTests
     ///     once the multiplier is capped than they do straight after a miss.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "LIFECALC-002")]
     public void AMissTaxesTheNextFiftyNotes()
     {
         var capped = new LifebarSimulator(DifficultyLevel.From(23));
@@ -194,6 +208,7 @@ public sealed class LifebarAnalysisTests
     ///     life on every tick of the Life Calculator's level slider.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "LIFECALC-005")]
     public void AtResumesExactlyWithNoDrift()
     {
         var sim = LifebarSimulator.At(DifficultyLevel.From(23), 1234, .42);
@@ -211,6 +226,7 @@ public sealed class LifebarAnalysisTests
     }
 
     [Fact]
+    [Trait("Verifies", "LIFECALC-005")]
     public void AtClampsToTheNewLevelsCeiling()
     {
         var dropped = LifebarSimulator.At(DifficultyLevel.From(1), 2587, LifebarSimulator.MaxLifeMultiplier);

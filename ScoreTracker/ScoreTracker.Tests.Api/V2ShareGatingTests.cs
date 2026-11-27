@@ -97,6 +97,7 @@ public sealed class V2ShareGatingTests
 
     [Fact]
     [Trait("Verifies", "APIAUTH-006")]
+    [Trait("Verifies", "SCOREAPI-005")]
     public async Task TheShareGateGuardsScoresAndJournalToNotJustTheProfile()
     {
         SetupShare(false);

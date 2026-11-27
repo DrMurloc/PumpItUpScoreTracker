@@ -82,6 +82,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     private Guid ChartId { get; }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-001")]
     public void AnEmptyBoardNamesWhatWouldFillItRatherThanRenderingNothing()
     {
         var dialog = RenderDialog();
@@ -93,6 +94,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-007")]
     public void TiedScoresShareAPlaceAndTheNextPlaceSkipsTheTieBlock()
     {
         // Five perfect games are five #1s, and the best score under them is #6 — not #2.
@@ -113,6 +115,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-007")]
     public void ATieOrdersOldestFirst()
     {
         // Whoever got there first reads first — the only ordering a tie has a claim to.
@@ -134,6 +137,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-009")]
     public void RowsRenderTheAvatarAndTheCountryWashWhenTheUserResolves()
     {
         // Every other fact here mocks zero users, so an empty map reads as correct and a
@@ -161,6 +165,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-006")]
     public void TheCommunityPickerStaysHiddenWithoutTwoCommunities()
     {
         // A control with one choice is furniture, not a control (D19). Signed out here, so
@@ -174,6 +179,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-019")]
     public void EveryBoardReadCarriesTheMixItWasGiven()
     {
         // Phoenix and Phoenix 2 share chart ids, so a board that drops the mix reads as a
@@ -191,6 +197,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-019")]
     public void ChangingMixOnTheSameChartRebuildsTheBoard()
     {
         // A host can keep one board and swap its mix — the details dialogue does exactly that as
@@ -256,6 +263,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     ///     nothing below piugame's own rows reads as piugame's.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CHARTLB-011")]
     public void TheOfficialBoardAsksForTheSupplementedTailAndRailsIt()
     {
         GivenTheOfficialBoard(BoardEntry(1, "BOARD#1", 999_000),
@@ -276,6 +284,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-011")]
     public void WithoutTheFlagTheOfficialBoardIsPiugamesAlone()
     {
         GivenTheOfficialBoard(BoardEntry(1, "BOARD#1", 999_000));
@@ -290,6 +299,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
 
     /// <summary>A rival with no site account is a board tag, and the board is where they show up.</summary>
     [Fact]
+    [Trait("Verifies", "CHARTLB-010")]
     public void TheOfficialBoardGlowsAGhostRivalByTag()
     {
         SignIn(Guid.NewGuid());
@@ -346,6 +356,8 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
 
     /// <summary>Your own link is yours to see, private or not, and it is what puts you on the standing line.</summary>
     [Fact]
+    [Trait("Verifies", "CHARTLB-008")]
+    [Trait("Verifies", "CHARTLB-010")]
     public void YourOwnRowGlowsOnTheOfficialBoardEvenWhenYourAccountIsPrivate()
     {
         var me = Guid.NewGuid();
@@ -375,6 +387,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     ///     subject and the competitive read is theirs, signed in or not.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CHARTLB-002")]
     public void TheCompetitiveBoardIsTheSubjectsBandWhenAHostNamesOne()
     {
         var subject = Guid.NewGuid();
@@ -403,6 +416,8 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     ///     reaches for a user who is not there.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CHARTLB-001")]
+    [Trait("Verifies", "CHARTLB-003")]
     public void LoggedOutWithNoSubjectTheCompetitiveChipIsOff()
     {
         var dialog = RenderDialog(MixEnum.Phoenix, ChartLeaderboardScopes.LeaderboardScope.CompetitivePeers);
@@ -421,6 +436,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     ///     on, not the presence of a row.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CHARTLB-010")]
     public void ARivalWhoIsAlsoAClubmateGetsTheSegmentedRow()
     {
         var rivalAndClubmate = Guid.NewGuid();
@@ -464,6 +480,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     ///     because a glow says "this tag is someone you know" as loudly as a name does.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CHARTLB-010")]
     public void APrivateAccountsLinkIsNotSurfacedOnTheOfficialBoard()
     {
         var publicUser = Guid.NewGuid();
@@ -508,6 +525,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-001")]
     public void AnUnflaggedChartShowsNoLimboChipAtAll()
     {
         var dialog = RenderDialog();
@@ -519,6 +537,8 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-001")]
+    [Trait("Verifies", "CHARTLB-016")]
     public void AFlaggedChartShowsTheLimboChip()
     {
         GivenAFlaggedChart();
@@ -530,6 +550,8 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-007")]
+    [Trait("Verifies", "CHARTLB-017")]
     public async Task TheLimboBoardRanksTheLowestPassFirst()
     {
         GivenAFlaggedChart();
@@ -561,6 +583,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     // ------------------------------------------------------------------ the Peers chip (D40)
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-005")]
     public void OnPhoenix1ThePeersChipIsTheCompetitiveBoardAndNoSubRowAppears()
     {
         SignedIn();
@@ -574,6 +597,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-005")]
     public void OnPhoenix2ThePeersChipOpensOnCompetitiveWithASubRowToSwitchPools()
     {
         SignedIn();
@@ -589,6 +613,8 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-005")]
+    [Trait("Verifies", "CHARTLB-014")]
     public async Task ThePumbilityPeersBoardIsTheWorldBoardCutToYourPeersPrivateOnesKeptAndYouOnIt()
     {
         var me = Guid.NewGuid();
@@ -635,6 +661,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     ///     its asterisk and its date (docs/design/pumbility-overhaul.md D59).
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CHARTLB-012")]
     public void ABoardPeerStandsOnThePumbilityBoardWithTheMirrorsMark()
     {
         var me = Guid.NewGuid();
@@ -665,6 +692,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     ///     rather than a person (owner, 2026-09-06) — and the mirror has had these all along.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CHARTLB-009")]
     public void ABoardPeerWearsTheFaceTheMirrorSwept()
     {
         var me = Guid.NewGuid();
@@ -689,6 +717,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
 
     /// <summary>A board player the sweep saw no face for still gets one, so the row is not half-drawn.</summary>
     [Fact]
+    [Trait("Verifies", "CHARTLB-009")]
     public void ABoardPeerWithNoSweptFaceStillGetsOne()
     {
         var me = Guid.NewGuid();
@@ -707,6 +736,8 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-014")]
+    [Trait("Verifies", "CHARTLB-015")]
     public void NoPumbilityPeersYetSaysWhatLightsThemUp()
     {
         SignedIn();
@@ -734,6 +765,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-007")]
     public void APassRanksAboveABrokenAttemptWhateverTheScore()
     {
         // A broken 990k used to outrank a passing 950k on the World board, which disagreed by a

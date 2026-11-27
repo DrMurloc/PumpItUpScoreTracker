@@ -33,6 +33,7 @@ public sealed class RecordObservedPlaysHandlerTests
     private static readonly DateTimeOffset PlayedAt = new(2026, 8, 15, 2, 17, 51, TimeSpan.FromHours(9));
 
     [Fact]
+    [Trait("Verifies", "HISTORY-004")]
     public async Task AStageBreakIsJournaledBrokenScorelessFlaggedAndNeverBest()
     {
         var ctx = new HandlerContext();
@@ -69,6 +70,8 @@ public sealed class RecordObservedPlaysHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-006")]
+    [Trait("Verifies", "HISTORY-001")]
     public async Task AStageBreakWithNothingHitIsAWalkOffAndIsNotWritten()
     {
         var ctx = new HandlerContext();
@@ -81,6 +84,7 @@ public sealed class RecordObservedPlaysHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-004")]
     public async Task AFinishedFailKeepsItsScoreAndGetsNoPlate()
     {
         var ctx = new HandlerContext();
@@ -115,6 +119,7 @@ public sealed class RecordObservedPlaysHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-006")]
     public async Task APassOnAChartWithNoCountIsSolvedAgainstItsOwnTotalAndABreakIsNot()
     {
         // The catalog has no count for the chart. A pass judges every note, so its own 1,078 is
@@ -135,6 +140,7 @@ public sealed class RecordObservedPlaysHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-005")]
     public async Task ADisagreementWithTheCatalogLogsOnceAndChangesNothing()
     {
         var ctx = new HandlerContext();
@@ -232,6 +238,7 @@ public sealed class RecordObservedPlaysHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-007")]
     public async Task AStageBreakTheLifebarCannotExplainCarriesItsPassCommand()
     {
         // Iolite Sky D21, the owner's own Pass SSS+ run: 806 perfects, one great, four misses,
@@ -248,6 +255,7 @@ public sealed class RecordObservedPlaysHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-007")]
     public async Task AStageBreakTheLifebarExplainsMakesNoClaim()
     {
         var ctx = new HandlerContext();
@@ -263,6 +271,7 @@ public sealed class RecordObservedPlaysHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-007")]
     public async Task ACoOpStageBreakIsNeverClassified()
     {
         // A co-op chart's Level is the player count, so the life bar the solver would size from
@@ -279,6 +288,7 @@ public sealed class RecordObservedPlaysHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-007")]
     public async Task AFinishedPlayNeverCarriesAStageBreakCause()
     {
         var ctx = new HandlerContext();
@@ -294,6 +304,7 @@ public sealed class RecordObservedPlaysHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-008")]
     public async Task ReplaysOfAChartInOneImportAreSolvedTogether()
     {
         // Two runs of one chart in the same window. Alone, the six-miss run guesses SSS and matches
@@ -315,6 +326,7 @@ public sealed class RecordObservedPlaysHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-008")]
     public async Task AReplayResolvesARunTheSessionRecordedEarlier()
     {
         // The session already holds a run of this chart from an earlier window, solved alone as SSS
@@ -336,6 +348,7 @@ public sealed class RecordObservedPlaysHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-008")]
     public async Task ASessionlessImportLeavesEachRunItsOwnAnswer()
     {
         var ctx = new HandlerContext();

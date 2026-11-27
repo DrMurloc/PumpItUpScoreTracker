@@ -143,6 +143,7 @@ public sealed class QuickRecordWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RECORD-002")]
     public async Task PickingAChartWithABestPrefillsTheScore()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordQuery>(), It.IsAny<CancellationToken>()))
@@ -158,6 +159,7 @@ public sealed class QuickRecordWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RECORD-003")]
     public async Task SavingDispatchesTheUpdateCommandWithTheCurrentEntryOnce()
     {
         // Drive the entry through the prefill path (a chart with an existing best) rather
@@ -180,6 +182,7 @@ public sealed class QuickRecordWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RECORD-006")]
     public async Task ASaveWhileTheMixIsImportingSavesNothingAndSaysWhy()
     {
         // Owner, 2026-09-27: nothing else saves on a mix while it imports. Every record form in the
@@ -202,6 +205,7 @@ public sealed class QuickRecordWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RECORD-006")]
     public async Task AnImportOnAnotherMixLeavesThisOneSaving()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordQuery>(), It.IsAny<CancellationToken>()))
@@ -219,6 +223,7 @@ public sealed class QuickRecordWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RECORD-003")]
     public async Task SaveIsDisabledUntilAScoreIsEntered()
     {
         var cut = Render();
@@ -261,6 +266,7 @@ public sealed class QuickRecordWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RECORD-004")]
     public async Task PickingALegacyMixThenSavingUsesTheXxCommand()
     {
         var xxChart = MakeXxChart();
@@ -289,6 +295,7 @@ public sealed class QuickRecordWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RECORD-004")]
     public async Task LegacyGradeStripPicksAGradeThenTogglesBroken()
     {
         var xxChart = MakeXxChart();
@@ -315,6 +322,7 @@ public sealed class QuickRecordWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RECORD-003")]
     public async Task ClickingTheGradeIconRecordsAPlatedBrokenGrade()
     {
         // A plated broken: the grade-icon toggle flips broken but keeps the plate.
@@ -334,6 +342,7 @@ public sealed class QuickRecordWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RECORD-003")]
     public async Task SelectingBrokenInTheResultDropdownClearsThePlate()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordQuery>(), It.IsAny<CancellationToken>()))

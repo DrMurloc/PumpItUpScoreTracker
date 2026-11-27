@@ -34,6 +34,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     private static readonly Guid ChartId = Guid.NewGuid();
 
     [Fact]
+    [Trait("Verifies", "BATCH-003")]
     public async Task NewClearSavesRecordSchedulesFireAndAddsBatch()
     {
         var ctx = new HandlerContext();
@@ -80,6 +81,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-002")]
     public async Task ABestWhoseTimeAnotherPlayHoldsIsJournaledWhenTheImportFoundIt()
     {
         // A Phoenix 2 best-list card keeps its chart's first-play date as the score improves, so a
@@ -107,6 +109,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-002")]
     public async Task ABestWrittenAtItsOwnTimeIsJournaledOnce()
     {
         var ctx = new HandlerContext();
@@ -124,6 +127,8 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-002")]
+    [Trait("Verifies", "RECORD-012")]
     public async Task AnImprovedPlateAtALowerScoreIsNotAPersonalBest()
     {
         // The plate leak: this used to write the better plate AND drag the record's score down
@@ -143,6 +148,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-002")]
     public async Task AnImprovedPlateAtTheSameScoreWinsAsATiebreak()
     {
         var ctx = new HandlerContext();
@@ -160,6 +166,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-002")]
     public async Task AHigherScoreWinsEvenWithAWorsePlate()
     {
         // The whole submission travels together — no axis is preserved from the old record.
@@ -180,6 +187,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-002")]
     public async Task AHigherBrokenScoreNeverDisplacesAPassingRecord()
     {
         var ctx = new HandlerContext();
@@ -195,6 +203,8 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-005")]
+    [Trait("Verifies", "RECORD-005")]
     public async Task ABrokenSubmissionIsStoredWithoutAPlate()
     {
         // The game awards no plate for a failed stage, whatever the caller supplied.
@@ -214,6 +224,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-006")]
     public async Task AWalkOffIsNeverStored()
     {
         // Someone started the song and let it fail out. Nothing judged, nothing kept.
@@ -233,6 +244,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
+    [Trait("Verifies", "HISTORY-004")]
     public async Task AStageBreakIsJournaledAsAPlayAndNeverRecordedWhateverTheOptIn(bool keepBestStats)
     {
         // The site said the stage broke. Whatever the opt-in and whatever the number on the
@@ -266,6 +278,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-006")]
     public async Task AStageBreakNeverCarriesACallerSuppliedCombo()
     {
         // The combo is a function of the score, and a stage break has none — so a value a caller
@@ -287,6 +300,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-001")]
     public async Task AnUndatedStageBreakHasNoPlayKeyAndIsDropped()
     {
         var ctx = new HandlerContext();
@@ -318,6 +332,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-006")]
     public async Task TheComboIsSolvedAgainstTheCatalogAndStoredWithTheJudgements()
     {
         var ctx = new HandlerContext();
@@ -341,6 +356,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-005")]
     public async Task AJudgedPlayThatDisagreesWithTheCatalogIsWrittenUnchangedAndLogsOnce()
     {
         // The catalog says 1,000 notes; a pass judged 950. The catalog is write-once and the
@@ -365,6 +381,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-011")]
     public async Task SiteSuppliedRecordedAtAndJudgementsFlowToRecordAndJournal()
     {
         var ctx = new HandlerContext();
@@ -405,6 +422,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-005")]
     public async Task TheWinningPlaysJudgementsAreTheOnesStored()
     {
         // Judgements decompose one play's score, and the whole submission travels together,
@@ -426,6 +444,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-005")]
     public async Task ScoreChangeWithoutObservedJudgementsClearsTheOldOnes()
     {
         // A manual up-score has no breakdown; keeping the previous play's counts would
@@ -445,6 +464,9 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-003")]
+    [Trait("Verifies", "RECORD-005")]
+    [Trait("Verifies", "RECORD-012")]
     public async Task WithoutKeepBestStatsOverwritesWithRequestValues()
     {
         // Manual input is authoritative: a deliberate downward correction rewrites the
@@ -470,6 +492,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-001")]
     public async Task SessionIdFlowsFromTheBatcherToJournalRecordAndBatch()
     {
         var ctx = new HandlerContext();
@@ -511,6 +534,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-002")]
     public async Task NoOpSubmissionStillExtendsTheSessionEnvelope()
     {
         // Activity keeps the session alive even when nothing lands.
@@ -527,6 +551,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-001")]
     public async Task AMintedSessionIsRecordedOnce()
     {
         var ctx = new HandlerContext();
@@ -563,6 +588,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-005")]
     public async Task PublishedEventCarriesTheBatchSessionId()
     {
         var ctx = new HandlerContext();
@@ -582,6 +608,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-002")]
     public async Task NewClearWhenExistingWasBrokenAddsAsNewClearOnly()
     {
         var ctx = new HandlerContext();
@@ -621,6 +648,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-002")]
     public async Task UpscoreAddsAsUpscoreOnly()
     {
         var ctx = new HandlerContext();
@@ -638,6 +666,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-004")]
     public async Task NoOpSubmissionTouchesNothing()
     {
         // Progress only (owner call): a worse-on-every-axis submission with KeepBestStats
@@ -660,6 +689,8 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-004")]
+    [Trait("Verifies", "RECORD-005")]
     public async Task IdenticalResubmissionTouchesNothing()
     {
         // Re-typing the exact stored values (or an import re-scrape past the cutoff)
@@ -679,6 +710,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-001")]
     public async Task FirstEntryJournalsEvenWhenBroken()
     {
         var ctx = new HandlerContext();
@@ -724,6 +756,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-001")]
     public async Task JournalsSubmissionWithItsDeclaredSource()
     {
         var ctx = new HandlerContext();
@@ -773,6 +806,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-002")]
     public async Task NoNewClearAndNoUpscoreDoesNotScheduleOrBatch()
     {
         var ctx = new HandlerContext();
@@ -793,6 +827,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-003")]
     public async Task SkipsSchedulingWhenBatchAlreadyActiveButStillAdds()
     {
         var ctx = new HandlerContext();
@@ -815,6 +850,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-003")]
     public async Task ReschedulesAndDoesNotPublishWhenFireAtIsInTheFuture()
     {
         var ctx = new HandlerContext();
@@ -837,6 +873,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-003")]
     public async Task TakesBatchAndPublishesWhenFireAtHasBeenReached()
     {
         var ctx = new HandlerContext();
@@ -863,6 +900,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-005")]
     public async Task DualPublishesFatContractEventCarryingScoreFacts()
     {
         var ctx = new HandlerContext();
@@ -938,6 +976,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-003")]
     public async Task PhoenixAndPhoenix2SubmissionsBatchSeparatelyAndEventsCarryTheirMix()
     {
         var ctx = new HandlerContext();
@@ -1007,6 +1046,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     [InlineData(MixEnum.XX)]
     [InlineData(MixEnum.Prime2)]
     [InlineData(MixEnum.FirstDanceFloor)]
+    [Trait("Verifies", "BATCH-001")]
     public async Task ALegacyMixIsRefusedByThePhoenixRecordPath(MixEnum mix)
     {
         var ctx = new HandlerContext();
@@ -1026,6 +1066,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     ///     session behind for a play that was never recorded.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "UNDO-002")]
     public async Task ARefusedLegacySubmissionOpensNoSession()
     {
         var ctx = new HandlerContext();
@@ -1043,6 +1084,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-008")]
     public async Task AJudgedStageBreakResolvesTheSessionsEarlierRunOfTheChart()
     {
         // The session already holds a six-miss run of this chart, solved alone as SSS with Marvelous
@@ -1070,6 +1112,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-002")]
     public async Task AFirstPassHandsBackANewPass()
     {
         var ctx = new HandlerContext();
@@ -1096,6 +1139,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-002")]
     public async Task APassOverAHigherScoringBreakIsANewPassNotAnUpscore()
     {
         var ctx = new HandlerContext();
@@ -1125,6 +1169,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-002")]
     public async Task AScoreThatOnlyMovedThePlateHandsBackNothing()
     {
         // Journaled, and deliberately never announced — the batch never carried it either.
@@ -1141,6 +1186,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-001")]
     public async Task ASaveTheCallerAnnouncesHandsBackItsChangeAndStaysOutOfTheBatch()
     {
         var ctx = new HandlerContext();
@@ -1157,6 +1203,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-007")]
     public async Task AnImportsAnnouncementIsOneEventCarryingItsChangesAndTheTitlesItFound()
     {
         var ctx = new HandlerContext();
@@ -1182,6 +1229,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-007")]
     public async Task AScoreTypedInWhileTheImportSavedRidesTheImportsAnnouncement()
     {
         // Two announcements for one player at once would each read the other's charts as already held,
@@ -1205,6 +1253,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-008")]
     public async Task AnImportThatChangedNothingSendsItsTitlesOnTheirOwnAndIsDone()
     {
         var ctx = new HandlerContext();
@@ -1223,6 +1272,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-008")]
     public async Task AnImportWithNothingNewAndNoTitlesPublishesNothing()
     {
         var ctx = new HandlerContext();
@@ -1238,6 +1288,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-006")]
     public async Task DrainingAnUploadsBatchMakesItDueAndHandsTheDrainToTheBus()
     {
         var ctx = new HandlerContext();
@@ -1346,6 +1397,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     ///     announces each. Which batches qualify is the accumulator's decision, under its own gate.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "BATCH-012")]
     public async Task FlushDrainsDueBatchesAndPublishesPlayerScoreUpdated()
     {
         var ctx = new HandlerContext();
@@ -1380,6 +1432,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     ///     so a batch inside that slack is left to the drain that is already on its way.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "BATCH-012")]
     public async Task FlushAsksForBatchesDueBeforeTheDrainBuffer()
     {
         var ctx = new HandlerContext();
@@ -1397,6 +1450,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     ///     its capture chain ends — so a concurrent replay would announce the batch a second time.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "BATCH-012")]
     public async Task FlushPublishesTheFlushedEventSoTheReplayHalfRunsAfterIt()
     {
         var ctx = new HandlerContext();
@@ -1410,6 +1464,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-012")]
     public async Task FlushAnnouncesNothingWhenNoBatchesAreDue()
     {
         var ctx = new HandlerContext();
@@ -1423,6 +1478,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-007")]
     public async Task ARunClaimsTheOpenTypedBatchAsSaveResults()
     {
         // A score typed in just before an import began: claimed, it is announced with the run rather than

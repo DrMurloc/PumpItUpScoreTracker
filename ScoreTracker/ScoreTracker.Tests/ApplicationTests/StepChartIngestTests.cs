@@ -106,6 +106,8 @@ public sealed class StepChartIngestTests
     }
 
     [Fact]
+    [Trait("Verifies", "CATALOG-011")]
+    [Trait("Verifies", "STEPS-002")]
     public async Task BanksAnAlignedPayloadWithBorrowedPhoenix2Counts()
     {
         var captured = CaptureBanked();
@@ -128,6 +130,7 @@ public sealed class StepChartIngestTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-006")]
     public async Task ArchivesTheStepTreeOnlyWhenAStoreIsConfigured()
     {
         CaptureBanked();
@@ -142,6 +145,7 @@ public sealed class StepChartIngestTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-008")]
     public async Task AMissingStoreSkipsTheArchiveAndBanksAllTheSame()
     {
         var captured = CaptureBanked();
@@ -157,6 +161,7 @@ public sealed class StepChartIngestTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-004")]
     public async Task AMissingSscStillBanksSecondsOnly()
     {
         var captured = CaptureBanked();
@@ -171,6 +176,7 @@ public sealed class StepChartIngestTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-003")]
     public async Task NothingToBankNeverTouchesTheRepository()
     {
         using var zip = Zip();
@@ -188,6 +194,7 @@ public sealed class StepChartIngestTests
     [InlineData("C:/Users/x/repos/PiuScoresStepfiles/simfiles/17 - PHOENIX 2/C/U.ssc", "17 - PHOENIX 2/C/U.ssc")]
     [InlineData("C:/elsewhere/steps/S.ssc", null)]
     [InlineData(null, null)]
+    [Trait("Verifies", "STEPS-004")]
     public void TheGeneratorsPathCutsDownToTheCorpusRelativeOne(string? sscFile, string? expected)
     {
         Assert.Equal(expected, StepChartIngest.RelativeSscPath(sscFile));

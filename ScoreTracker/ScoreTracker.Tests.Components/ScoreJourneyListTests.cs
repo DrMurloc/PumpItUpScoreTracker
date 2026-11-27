@@ -23,6 +23,7 @@ public sealed class ScoreJourneyListTests : ComponentTestBase
     public ScoreJourneyListTests() => this.RenderInteractive();
 
     [Fact]
+    [Trait("Verifies", "HISTORY-010")]
     public void AStageBreakRowSaysSoAndHowFarWhenTheRowIsInThePagesMix()
     {
         var entries = new[]
@@ -44,6 +45,7 @@ public sealed class ScoreJourneyListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-010")]
     public void AStageBreakFromAnotherMixOrWithoutACountKeepsThePlainPhrase()
     {
         // The note count is the page mix's; a Phoenix row on a Phoenix 2 page cannot borrow it.

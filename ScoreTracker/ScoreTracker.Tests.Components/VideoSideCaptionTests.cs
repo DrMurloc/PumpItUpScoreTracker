@@ -33,6 +33,7 @@ public sealed class VideoSideCaptionTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-006")]
     public void TheViewedChartsHalfCarriesTheEmphasisAndThePartnerStaysMuted()
     {
         var cut = Render(VideoSide.Right, "S22", "S17");
@@ -45,6 +46,7 @@ public sealed class VideoSideCaptionTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-006")]
     public void ViewingTheLeftChartEmphasizesTheLeftHalf()
     {
         var cut = Render(VideoSide.Left, "S17", "S22");
@@ -56,6 +58,7 @@ public sealed class VideoSideCaptionTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-006")]
     public void APartnerMissingFromTheSelectedMixLeavesItsHalfEmpty()
     {
         var cut = Render(VideoSide.Right, "S22", null);
@@ -66,6 +69,7 @@ public sealed class VideoSideCaptionTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-006")]
     public void TheSideReadsAsASentenceToScreenReadersWhileTheRowStaysArrowsOnly()
     {
         var cut = Render(VideoSide.Right, "S22", "S17");

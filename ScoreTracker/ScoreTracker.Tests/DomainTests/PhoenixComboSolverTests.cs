@@ -25,6 +25,7 @@ public sealed class PhoenixComboSolverTests
     [InlineData(742, 118, 30, 12, 44, 800)]
     [InlineData(2400, 60, 20, 10, 10, 2100)]
     [InlineData(300, 20, 10, 5, 40, 120)]
+    [Trait("Verifies", "HISTORY-006")]
     public void TheSolvedComboIsTheComboThatProducedTheScore(int perfects, int greats, int goods, int bads,
         int misses, int maxCombo)
     {
@@ -41,6 +42,7 @@ public sealed class PhoenixComboSolverTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
+    [Trait("Verifies", "HISTORY-006")]
     public void JudgementsThatDoNotCoverTheChartAnswerNothing(bool isBroken)
     {
         var counts = new JudgementCounts(400, 10, 2, 1, 5);
@@ -68,6 +70,7 @@ public sealed class PhoenixComboSolverTests
     [InlineData(900, 40, 5, 2, 3, 947)]
     [InlineData(1028, 30, 12, 6, 2, 410)]
     [InlineData(446, 0, 0, 0, 0, 446)]
+    [Trait("Verifies", "HISTORY-006")]
     public void APassOnAChartWithNoCountSolvesAgainstItsOwnTotal(int perfects, int greats, int goods, int bads,
         int misses, int maxCombo)
     {
@@ -79,6 +82,7 @@ public sealed class PhoenixComboSolverTests
 
     /// <summary>A break may have stopped short of the chart's end, so its total proves nothing.</summary>
     [Fact]
+    [Trait("Verifies", "HISTORY-006")]
     public void ABreakOnAChartWithNoCountAnswersNothing()
     {
         var counts = new JudgementCounts(900, 40, 5, 2, 3);
@@ -88,6 +92,7 @@ public sealed class PhoenixComboSolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-006")]
     public void AComboTheNoteCountCannotSupportAnswersNothing()
     {
         var counts = new JudgementCounts(900, 40, 5, 2, 3);
@@ -122,6 +127,7 @@ public sealed class PhoenixComboSolverTests
     ///     whatever it arrived with.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "HISTORY-006")]
     public void ReSolvingReplacesAStaleCarriedCombo()
     {
         var counts = new JudgementCounts(400, 10, 2, 1, 5, 410);

@@ -36,6 +36,7 @@ public class StepChartEnricherTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-002")]
     public void MoreTapRowsThanTheGameJudgesIsExcluded()
     {
         var enriched = StepChartEnricher.Enrich(Snapshot(Taps(1m, 2m, 3m)), null, Counts(2));
@@ -44,6 +45,7 @@ public class StepChartEnricherTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-002")]
     public void FewerDerivedTicksThanHoldRowsIsExcluded()
     {
         // 3 tap rows + 2 hold rows against a judged total of 4: one derived tick for two holds.
@@ -56,6 +58,7 @@ public class StepChartEnricherTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-002")]
     public void AHoldlessFileAgainstAHoldyGameIsExcluded()
     {
         // 90 tap rows, no holds, judged 100: the game demands 10% of itself in ticks the file
@@ -67,6 +70,7 @@ public class StepChartEnricherTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-002")]
     public void WildlyDisagreeingTotalsAreExcluded()
     {
         // The Conflict D26 shape: implied miles past judged.
@@ -80,6 +84,7 @@ public class StepChartEnricherTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-002")]
     public void WithinTheGateIsFullAndPastItIsStepsOnly()
     {
         // 98 rows + 1 hold + 1 tick = implied 99 against judged 100: inside 2%. Against 120 the
@@ -95,6 +100,7 @@ public class StepChartEnricherTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-002")]
     public void NoJudgedTotalLicensesTheStripAndNothingMore()
     {
         var enriched = StepChartEnricher.Enrich(Snapshot(), null, Counts());
@@ -104,6 +110,7 @@ public class StepChartEnricherTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-003")]
     public void AJumpIsOneRowAndTheLeftFootRidesItsOwnMask()
     {
         var taps = new[]
@@ -122,6 +129,7 @@ public class StepChartEnricherTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-003")]
     public void PanelsFollowTheStepsTypeAndTheEvidence()
     {
         Assert.Equal(5, StepChartEnricher.Enrich(Snapshot(), null, Counts(1)).Panels);
@@ -132,6 +140,7 @@ public class StepChartEnricherTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-004")]
     public void AlignedRowsCarryBeatsAndQuantization()
     {
         var snapshot = Snapshot(Taps(0.0m, 0.25m, 0.5m));
@@ -167,6 +176,7 @@ public class StepChartEnricherTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-004")]
     public void ARowCountMismatchRefusesTheBeats()
     {
         var snapshot = Snapshot(Taps(0.0m, 0.5m));
@@ -181,6 +191,7 @@ public class StepChartEnricherTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-004")]
     public void ATimeDriftRefusesTheBeats()
     {
         var snapshot = Snapshot(Taps(0.0m, 0.5m));
@@ -196,6 +207,7 @@ public class StepChartEnricherTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-004")]
     public void SscTicksAdoptOnlyWhenTheyReproduceTheAuthoredSum()
     {
         var snapshot = Snapshot(Taps(0.0m, 0.5m),
@@ -225,6 +237,7 @@ public class StepChartEnricherTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-003")]
     public void SpreadTicksSitEvenlyAndALoneTickSitsMidSpan()
     {
         var snapshot = Snapshot(Taps(0.0m),

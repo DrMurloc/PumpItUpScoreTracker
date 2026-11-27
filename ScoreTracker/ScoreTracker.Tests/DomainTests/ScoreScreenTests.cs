@@ -20,6 +20,7 @@ public sealed class ScoreScreenTests
     [InlineData(915, 9, 3, 0, 5, 466, 985_756)]
     [InlineData(996, 23, 5, 2, 4, 475, 978_951)]
     [InlineData(1004, 9, 0, 0, 10, 415, 983_800)]
+    [Trait("Verifies", "PSCALC-001")]
     public void ScoresFloorTheWayTheMachineDoes(int perfects, int greats, int goods, int bads, int misses,
         int maxCombo, int machineScore)
     {
@@ -29,6 +30,7 @@ public sealed class ScoreScreenTests
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-001")]
     public void APerfectPlayIsExactlyOneMillion()
     {
         var screen = new ScoreScreen(1200, 0, 0, 0, 0, 1200);
@@ -37,6 +39,7 @@ public sealed class ScoreScreenTests
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-001")]
     public void AnAllGoodPlayScoresJustUnderTwoHundredThousand()
     {
         // The good-spam floor: goods keep the run alive without advancing the combo, so the
@@ -47,6 +50,7 @@ public sealed class ScoreScreenTests
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-001")]
     public void AnEmptyScreenIsInvalidAndScoresZero()
     {
         var screen = new ScoreScreen(0, 0, 0, 0, 0, 0);

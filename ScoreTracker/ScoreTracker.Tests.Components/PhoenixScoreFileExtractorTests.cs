@@ -44,6 +44,7 @@ public sealed class PhoenixScoreFileExtractorTests
     }
 
     [Fact]
+    [Trait("Verifies", "SHEET-003")]
     public async Task ABrokenRowNeedsNoPlateAndKeepsNone()
     {
         // A failed stage is awarded no plate — the Phoenix 2 best list prints an empty slot.
@@ -59,6 +60,7 @@ public sealed class PhoenixScoreFileExtractorTests
     [Theory]
     [InlineData(MixEnum.Phoenix2)]
     [InlineData(MixEnum.RiseArcade)]
+    [Trait("Verifies", "SHEET-003")]
     public async Task APassingRowOnAPlateMixStillNeedsAPlate(MixEnum mix)
     {
         // Where the plates are handed out, every pass earns at least a Rough Game.
@@ -69,6 +71,7 @@ public sealed class PhoenixScoreFileExtractorTests
     }
 
     [Fact]
+    [Trait("Verifies", "SHEET-003")]
     public async Task ARiseClearWithNoMarkImportsWithNone()
     {
         // Rise's marks start at No Miss, so a clear with a miss carries none and its cell is blank.
@@ -81,6 +84,7 @@ public sealed class PhoenixScoreFileExtractorTests
     }
 
     [Fact]
+    [Trait("Verifies", "SHEET-003")]
     public async Task ARiseMarkImportsAsThePlateItIsStoredUnder()
     {
         var (scores, errors) = await Extract(Header + "\"Arcana Force\",HD16,990032,ss,NM,false\r\n", MixEnum.Rise);
@@ -90,6 +94,7 @@ public sealed class PhoenixScoreFileExtractorTests
     }
 
     [Fact]
+    [Trait("Verifies", "SHEET-002")]
     public async Task AFileWithoutTheIsBrokenColumnReadsEveryRowAsAPass()
     {
         // Every CSV the script wrote before the column existed, and every hand-kept spreadsheet.
@@ -103,6 +108,7 @@ public sealed class PhoenixScoreFileExtractorTests
     }
 
     [Fact]
+    [Trait("Verifies", "SHEET-003")]
     public async Task ABlankIsBrokenCellReadsAsAPass()
     {
         // A hand-kept sheet marks only its broken rows and leaves the rest empty.
@@ -114,6 +120,7 @@ public sealed class PhoenixScoreFileExtractorTests
     }
 
     [Fact]
+    [Trait("Verifies", "SHEET-003")]
     public async Task AnUnreadableIsBrokenCellFailsItsOwnRowAndTheRestStillImport()
     {
         // CsvHelper used to throw converting the cell outside the per-row catch, and the page then
@@ -127,6 +134,7 @@ public sealed class PhoenixScoreFileExtractorTests
     }
 
     [Fact]
+    [Trait("Verifies", "SHEET-003")]
     public async Task ChartsResolveInTheMixTheFileIsUploadedTo()
     {
         await Extract(Header + "\"Arcana Force\",D20,990032,sss,fg,false\r\n", MixEnum.Phoenix2);
@@ -137,6 +145,7 @@ public sealed class PhoenixScoreFileExtractorTests
     }
 
     [Fact]
+    [Trait("Verifies", "SHEET-003")]
     public async Task AQuotedTitleWithACommaReadsAsOneSong()
     {
         var (scores, errors) = await Extract(Header + "\"Dizzy Dance, Street Light\",D24,990032,sss,fg,false\r\n");
@@ -149,6 +158,7 @@ public sealed class PhoenixScoreFileExtractorTests
     }
 
     [Fact]
+    [Trait("Verifies", "SHEET-002")]
     public async Task AFileStartingWithAByteOrderMarkStillFindsItsColumns()
     {
         // Every CSV download the site and the console script hand out starts with the UTF-8 mark,

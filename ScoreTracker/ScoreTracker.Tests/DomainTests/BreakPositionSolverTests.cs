@@ -8,6 +8,7 @@ namespace ScoreTracker.Tests.DomainTests;
 public class BreakPositionSolverTests
 {
     [Fact]
+    [Trait("Verifies", "STEPS-015")]
     public void PlacesAtTheJthEventWhenTheFileMatchesTheGame()
     {
         var events = new decimal[] { 1.0m, 2.0m, 3.0m, 4.0m, 5.0m };
@@ -16,6 +17,7 @@ public class BreakPositionSolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-015")]
     public void FollowsDensityInsteadOfTheClock()
     {
         // Nine of ten judgements land in the first two seconds; the tenth waits until t=60.
@@ -26,6 +28,7 @@ public class BreakPositionSolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-015")]
     public void RescalesThroughTheImpliedTotalWhenTheFileOverCounts()
     {
         // File implies 12 events against a judged total of 10 (within the gate): a full run
@@ -37,6 +40,7 @@ public class BreakPositionSolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-015")]
     public void ClampsAJudgedCountPastTheTotalToTheFinalEvent()
     {
         var events = new decimal[] { 1m, 2m, 3m };
@@ -47,6 +51,7 @@ public class BreakPositionSolverTests
     [Theory]
     [InlineData(0)]
     [InlineData(-4)]
+    [Trait("Verifies", "STEPS-015")]
     public void RefusesAJudgedCountThatSaysNothing(int judged)
     {
         Assert.Null(BreakPositionSolver.Place(judged, new decimal[] { 1m }, 10));
@@ -60,6 +65,7 @@ public class BreakPositionSolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-015")]
     public void StacksRunsThatDiedOnTheSameNoteIntoOnePin()
     {
         // Three runs placed on the same judgement event share the pin; the loner keeps its own.
@@ -74,6 +80,7 @@ public class BreakPositionSolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-015")]
     public void NeighbouringNotesNeverShareAPin()
     {
         // A second is a long time in a rhythm game (owner, 2026-08-31): deaths on adjacent

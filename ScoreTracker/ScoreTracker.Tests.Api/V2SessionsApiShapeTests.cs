@@ -44,6 +44,7 @@ public sealed class V2SessionsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SCOREAPI-008")]
     public async Task ANightOfImportsIsOneSessionListingEveryImport()
     {
         // The golden: a partner tool joins the sessionId on a journal entry or a score-push webhook
@@ -82,6 +83,7 @@ public sealed class V2SessionsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SCOREAPI-008")]
     public async Task ActivityFromBeforeSessionCaptureHasNoIdsAtAll()
     {
         GivenSessions(new RecentSessionsPage.SessionGroup(null, Array.Empty<Guid>(),
@@ -97,6 +99,7 @@ public sealed class V2SessionsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SCOREAPI-008")]
     public async Task TheListReachesPastAPlayersNewestFiftySessions()
     {
         // The read returns at most fifty sessions a page. The walk used to ask for 500 and step by
@@ -119,6 +122,7 @@ public sealed class V2SessionsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SCOREAPI-008")]
     public async Task TheMixFilterHoldsAcrossTheReadsPages()
     {
         // The read pages every mix together, newest first; the endpoint answers for one.

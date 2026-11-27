@@ -73,6 +73,7 @@ public sealed class StepChartReprocessConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-007")]
     public async Task RefreshesFromTheNewestArchivedVintage()
     {
         _store.SetupGet(s => s.IsConfigured).Returns(true);
@@ -106,6 +107,7 @@ public sealed class StepChartReprocessConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-008")]
     public async Task AnUnconfiguredStoreLeavesEverythingAlone()
     {
         _store.SetupGet(s => s.IsConfigured).Returns(false);
@@ -117,6 +119,7 @@ public sealed class StepChartReprocessConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-007")]
     public async Task AnEmptyArchiveLeavesEverythingAlone()
     {
         _store.SetupGet(s => s.IsConfigured).Returns(true);

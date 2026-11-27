@@ -98,6 +98,7 @@ public sealed class AccountPurgeTests : IAsyncLifetime
     /// </summary>
     [Fact]
     [Trait("Verifies", "WEEKLY-023")]
+    [Trait("Verifies", "CHARTS-021")]
     public async Task APurgeTakesEveryRowItOwnsAndNoRowItDoesNot()
     {
         var seeder = new TestDataSeeder(_fixture.DbContextFactory);

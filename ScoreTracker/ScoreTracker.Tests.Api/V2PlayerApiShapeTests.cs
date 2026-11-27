@@ -46,6 +46,8 @@ public sealed class V2PlayerApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SCOREAPI-001")]
+    [Trait("Verifies", "SCOREAPI-002")]
     public async Task ScorePageCarriesTheScoringModelAndJudgmentCounts()
     {
         SetupScores(new RecordedPhoenixScore(ApiTestData.ChartId1, PhoenixScore.From(978210),
@@ -69,6 +71,7 @@ public sealed class V2PlayerApiShapeTests
     // The combo is solved, not reported: where the inputs cannot support one it is null, and the
     // five counts still travel.
     [Fact]
+    [Trait("Verifies", "SCOREAPI-002")]
     public async Task AnUnsolvableComboReportsNullBesideTheCounts()
     {
         SetupScores(new RecordedPhoenixScore(ApiTestData.ChartId1, PhoenixScore.From(978210),
@@ -85,6 +88,7 @@ public sealed class V2PlayerApiShapeTests
 
     // Zeros would read as a perfect game, so a source that never carried judgments reports none.
     [Fact]
+    [Trait("Verifies", "SCOREAPI-002")]
     public async Task ScoreWithoutJudgmentsReportsNullRatherThanZeros()
     {
         SetupScores(new RecordedPhoenixScore(ApiTestData.ChartId1, PhoenixScore.From(978210),
@@ -111,6 +115,7 @@ public sealed class V2PlayerApiShapeTests
     // PUMBILITY has no formula outside the Phoenix mixes; asking for one throws. A legacy row
     // reports no rating rather than a fabricated number.
     [Fact]
+    [Trait("Verifies", "SCOREAPI-002")]
     public async Task LegacyMixScoresCarryNoPumbilityRatherThanThrowing()
     {
         SetupScores(new RecordedPhoenixScore(ApiTestData.ChartId1, PhoenixScore.From(874350),
@@ -125,6 +130,8 @@ public sealed class V2PlayerApiShapeTests
     // A filter on the score's own date, which is when the play happened rather than when it was
     // saved: only rows dated after the instant come back.
     [Fact]
+    [Trait("Verifies", "SCOREAPI-003")]
+    [Trait("Verifies", "SCOREAPI-004")]
     public async Task RecordedAfterExcludesOlderRecords()
     {
         SetupScores(
@@ -145,6 +152,7 @@ public sealed class V2PlayerApiShapeTests
     ///     record. A trailing comma is tolerated so a list built by joining is not an error.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SCOREAPI-003")]
     public async Task ChartIdsNarrowsToTheListedCharts()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -162,6 +170,7 @@ public sealed class V2PlayerApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SCOREAPI-003")]
     public async Task AChartIdThatIsNotAGuidIs400()
     {
         var result = await _controller.GetScores("me", "Phoenix", chartIdsValue: $"{ApiTestData.ChartId1},not-a-chart");
@@ -172,6 +181,7 @@ public sealed class V2PlayerApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SCOREAPI-003")]
     public async Task MoreThanFiftyChartIdsIs400()
     {
         var ids = string.Join(",", Enumerable.Range(0, PlayersController.MaxChartIds + 1).Select(_ => Guid.NewGuid()));
@@ -185,6 +195,7 @@ public sealed class V2PlayerApiShapeTests
     // Enum.TryParse merges a comma list into one bitwise value: Single | Double is Double.
     [Fact]
     [Trait("Verifies", "APICONV-009")]
+    [Trait("Verifies", "SCOREAPI-003")]
     public async Task TheChartTypeFilterIsAUnion()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -261,6 +272,8 @@ public sealed class V2PlayerApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SCOREAPI-006")]
+    [Trait("Verifies", "SCOREAPI-007")]
     public async Task JournalCarriesEveryPlayNotJustRecords()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetPlayerJournalQuery>(), It.IsAny<CancellationToken>()))
@@ -286,6 +299,7 @@ public sealed class V2PlayerApiShapeTests
     // Additive 2026-08-17: a stage break is a journal entry too — flagged, never best, no score,
     // the judgments up to where the song stopped.
     [Fact]
+    [Trait("Verifies", "SCOREAPI-007")]
     public async Task JournalCarriesAStageBreakFlaggedAndScoreless()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetPlayerJournalQuery>(), It.IsAny<CancellationToken>()))

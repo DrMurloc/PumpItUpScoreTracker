@@ -51,6 +51,7 @@ public sealed class ChartPageIslandTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CPAGE-008")]
     public async Task TheIslandsConnectAndRenderOnTheStaticPage()
     {
         await _page.GotoAsync(Canonical);

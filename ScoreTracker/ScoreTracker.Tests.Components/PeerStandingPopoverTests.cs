@@ -113,6 +113,7 @@ public sealed class PeerStandingPopoverTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-004")]
     public async Task ASourceLineAsksTheHostForThatSourcesOwnBoard()
     {
         PeerBoardRequest? asked = null;

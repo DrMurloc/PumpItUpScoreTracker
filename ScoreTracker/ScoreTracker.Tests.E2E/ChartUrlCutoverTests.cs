@@ -46,6 +46,8 @@ public sealed class ChartUrlCutoverTests : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "PAGE-002")]
+    [Trait("Verifies", "CPAGE-004")]
+    [Trait("Verifies", "CPAGE-008")]
     public async Task TheCanonicalVanityUrlServesRealHtmlPreCircuit()
     {
         var response = await _client.GetAsync(Canonical);
@@ -58,6 +60,7 @@ public sealed class ChartUrlCutoverTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CPAGE-005")]
     public async Task TheGuidPermalink301sToCanonical()
     {
         var response = await _client.GetAsync($"/Chart/{_chartId}");
@@ -67,6 +70,7 @@ public sealed class ChartUrlCutoverTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-003")]
     public async Task RetiredRouteAliases301ToTheCatalog()
     {
         // /StepArtists was a whole page (charts grouped under one panel per step artist);
@@ -80,6 +84,7 @@ public sealed class ChartUrlCutoverTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CPAGE-004")]
     public async Task ANonCanonicalCasing301sToTheLowercaseCanonical()
     {
         // The page issues this one itself (a historical/stale slug shares the canonical
@@ -92,6 +97,8 @@ public sealed class ChartUrlCutoverTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CPAGE-002")]
+    [Trait("Verifies", "CPAGE-004")]
     public async Task ARedirectOntoANonAsciiTitleCarriesAnEscapedLocationThatResolves()
     {
         // Slugs keep unicode, so the Location header has to carry the path percent-encoded — a raw
@@ -106,6 +113,7 @@ public sealed class ChartUrlCutoverTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CPAGE-005")]
     public async Task TheGuidPermalinkOfANonAsciiTitle301sToTheEscapedCanonical()
     {
         var chartId = await _fixture.Seed.SeedPhoenixChartAsync("Allegro Più Mosso", 19, "Single");
@@ -136,6 +144,7 @@ public sealed class ChartUrlCutoverTests : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "PAGE-012")]
+    [Trait("Verifies", "CPAGE-003")]
     public async Task AnUnknownChartTripleAnswers404()
     {
         var response = await _client.GetAsync("/Charts/phoenix/no-such-song/s20");

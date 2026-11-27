@@ -165,6 +165,7 @@ public sealed class ModerationQueueTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "DETAILS-010")]
     public async Task OpenFromTheSitePageHandsTheDialogTheClubScopeAndTheComment()
     {
         // The dialog's own dependency set is ChartDetailsDialogTests' business; here the page's

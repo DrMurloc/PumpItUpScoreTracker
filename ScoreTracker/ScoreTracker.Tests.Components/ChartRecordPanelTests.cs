@@ -66,6 +66,7 @@ public sealed class ChartRecordPanelTests : ComponentTestBase
     ///     "No score yet" on the page that had just saved it.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "RECORD-009")]
     public void ALegacyMixReadsItsBestFromTheLegacyStore()
     {
         _mediator.Setup(m => m.Send(It.Is<GetXXBestChartAttemptQuery>(q => q.Mix == MixEnum.Prime2),
@@ -109,6 +110,7 @@ public sealed class ChartRecordPanelTests : ComponentTestBase
     ///     store no legacy read path consults.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "RECORD-004")]
     public async Task RecordingOnALegacyMixWritesALetterGradeNotAPhoenixScore()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetXXBestChartAttemptQuery>(), It.IsAny<CancellationToken>()))
@@ -136,6 +138,7 @@ public sealed class ChartRecordPanelTests : ComponentTestBase
 
     /// <summary>Phoenix keeps the score box and the Phoenix store — the branch cuts both ways.</summary>
     [Fact]
+    [Trait("Verifies", "RECORD-001")]
     public async Task RecordingOnPhoenixStillWritesAPhoenixScore()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))

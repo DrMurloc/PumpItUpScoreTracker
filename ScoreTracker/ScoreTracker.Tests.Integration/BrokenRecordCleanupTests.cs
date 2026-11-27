@@ -52,6 +52,7 @@ public sealed class BrokenRecordCleanupTests : IAsyncLifetime
             new PeerScoreStore(_fixture.DbContextFactory));
 
     [Fact]
+    [Trait("Verifies", "BEST-012")]
     public async Task TheCleanupTakesEveryBrokenRecordAndNothingElse()
     {
         var userId = await _seed.SeedUserAsync();
@@ -79,6 +80,7 @@ public sealed class BrokenRecordCleanupTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-012")]
     public async Task AnotherMixesBrokenRecordsAreLeftStanding()
     {
         var userId = await _seed.SeedUserAsync();
@@ -97,6 +99,7 @@ public sealed class BrokenRecordCleanupTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-012")]
     public async Task TheJournalKeepsEveryPlayTheCleanupWithdrew()
     {
         // The whole point of the design: the run happened, so it stays in the chart's history —
@@ -118,6 +121,7 @@ public sealed class BrokenRecordCleanupTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-012")]
     public async Task APerScoreStatsRowGoesWithItsRecordAndNoOtherDoes()
     {
         // The stats row is keyed by chart, not by brokenness — read after the records are gone
@@ -141,6 +145,7 @@ public sealed class BrokenRecordCleanupTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-012")]
     public async Task CountingAgreesWithWhatTheCleanupThenRemoves()
     {
         var userId = await _seed.SeedUserAsync();
@@ -158,6 +163,7 @@ public sealed class BrokenRecordCleanupTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-012")]
     public async Task AHandEnteredBreakIsNeverTouched()
     {
         // Manual data is the player's own submission, and the card's promise — turn the setting
@@ -185,6 +191,7 @@ public sealed class BrokenRecordCleanupTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-012")]
     public async Task ABreakThatPredatesSourceCaptureIsLeftAlone()
     {
         // A null Source could be anything, including something a human typed years ago. Unknown

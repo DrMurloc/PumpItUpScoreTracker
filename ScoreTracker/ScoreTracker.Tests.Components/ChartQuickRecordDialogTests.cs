@@ -50,6 +50,7 @@ public sealed class ChartQuickRecordDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RECORD-001")]
     public void SavingAScoreDispatchesTheLedgerCommandAndReturnsTheResult()
     {
         var cut = RenderDialog();

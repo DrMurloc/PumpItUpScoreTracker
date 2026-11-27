@@ -68,6 +68,9 @@ public sealed class ChartIdentityHandlerTests
     ///     judged 1,087 is a 0.674 hold share, over the folder's 0.61 bar.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CATALOG-011")]
+    [Trait("Verifies", "SKILLS-002")]
+    [Trait("Verifies", "SKILLS-009")]
     public async Task APhoenix2ChartWithoutItsOwnCountBorrowsPhoenix1sForTheHoldShare()
     {
         var chartId = Guid.NewGuid();
@@ -88,6 +91,7 @@ public sealed class ChartIdentityHandlerTests
     ///     catalog is only fetched when a Phoenix 2 chart actually needs it.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-002")]
     public async Task AChartCarryingItsOwnCountNeverTriggersTheFallbackRead()
     {
         var chartId = Guid.NewGuid();

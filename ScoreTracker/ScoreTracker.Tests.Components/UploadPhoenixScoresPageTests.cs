@@ -140,6 +140,8 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SHEET-001")]
+    [Trait("Verifies", "SHEET-009")]
     public async Task ASiteLessMixConfirmsAndSavesTheFileOnItsOwnCard()
     {
         // The card is the whole page there, so the confirm, the save and the outcome follow the
@@ -215,6 +217,7 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     [Theory]
     [InlineData(MixEnum.Phoenix, false)]
     [InlineData(MixEnum.Phoenix2, true)]
+    [Trait("Verifies", "BEST-009")]
     public void RecordBrokenAsBestDefaultsOnOnlyForPhoenix2(MixEnum mix, bool expectedChecked)
     {
         // With no stored choice the box mirrors the official site: Phoenix 2 keeps a personal
@@ -229,6 +232,7 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     [Theory]
     [InlineData(MixEnum.Phoenix, "True", true)]
     [InlineData(MixEnum.Phoenix2, "False", false)]
+    [Trait("Verifies", "BEST-009")]
     public void AStoredBrokenScoreChoiceOutranksTheMixDefault(MixEnum mix, string stored, bool expectedChecked)
     {
         // The bug this page had: the box was re-derived from the mix on every load and never
@@ -243,6 +247,7 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-009")]
     public async Task TickingTheBrokenScoreBoxRecordsTheChoiceOnTheAccount()
     {
         _uiSettings.Setup(u => u.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(MixEnum.Phoenix);
@@ -279,6 +284,7 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SHEET-001")]
     public void ManualImportIsCollapsedByDefault()
     {
         var cut = RenderComponent<UploadPhoenixScores>();
@@ -290,6 +296,7 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     [Theory]
     [InlineData(MixEnum.Phoenix, "phoenix.piugame.com")]
     [InlineData(MixEnum.Phoenix2, "piugame.com")]
+    [Trait("Verifies", "SHEET-013")]
     public async Task CopyScriptHandsOutTheSelectedMixesSite(MixEnum mix, string site)
     {
         // The script used to read phoenix.piugame.com whatever the mix, so a Phoenix 2 player's copy
@@ -305,6 +312,7 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SHEET-008")]
     public async Task ABrokenCsvRowSavesAsBroken()
     {
         // The save used to send every row as a pass, so a failed stage in the file would have
@@ -323,6 +331,8 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-008")]
+    [Trait("Verifies", "SHEET-008")]
     public async Task BrokenCsvRowsStayOutWhileTheBrokenScoreBoxIsUnticked()
     {
         // Phoenix leaves the box unticked. The passing row is the proof the save ran at all.
@@ -343,6 +353,8 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-003")]
+    [Trait("Verifies", "SHEET-008")]
     public async Task ABrokenCsvRowOnlyRaisesARecord()
     {
         // The Phoenix 2 best list keeps a chart's first failed attempt until it is passed, so a script
@@ -374,6 +386,7 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SHEET-010")]
     public async Task DownloadFailuresHandsBackAUtf8FileWithTheTitlesIntact()
     {
         // Players fix these rows in Excel and upload the file again, which only works if Excel
@@ -405,6 +418,7 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     [InlineData(MixEnum.Phoenix2)]
     [InlineData(MixEnum.Rise)]
     [InlineData(MixEnum.RiseArcade)]
+    [Trait("Verifies", "SHEET-011")]
     public async Task TheExampleUploadsAsItIs(MixEnum mix)
     {
         // A player who downloads the example and uploads it straight back gets every row in: each
@@ -441,6 +455,8 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-003")]
+    [Trait("Verifies", "SHEET-007")]
     public async Task APassingCsvRowStillLowersARecord()
     {
         // The file is what the player wants shown, so a passing row overwrites, lower or not (D9).
@@ -457,6 +473,8 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-006")]
+    [Trait("Verifies", "SHEET-009")]
     public async Task AnUploadSavesIntoTheLedgersCsvSessionAndAnnouncesTheMomentItEnds()
     {
         // The page used to mint its own session id, which the Ledger treats as a caller that opened its
@@ -488,6 +506,8 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-006")]
+    [Trait("Verifies", "SHEET-009")]
     public async Task AnUploadThatFailsPartWayStillAnnouncesWhatItSaved()
     {
         var saved = Guid.NewGuid();
@@ -684,6 +704,7 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SHEET-009")]
     public async Task ACsvUploadWhileTheMixIsImportingSavesNothingAndSaysWhy()
     {
         // Owner, 2026-09-27: nothing else saves on a mix while it imports.

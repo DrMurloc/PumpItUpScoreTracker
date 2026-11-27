@@ -37,6 +37,7 @@ public sealed class SongChannelTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CHANNEL-013")]
     public async Task TheChartPageShowsTheChannelFact()
     {
         await _page.GotoAsync("/Charts/phoenix/nostalgia/d21");
@@ -48,6 +49,7 @@ public sealed class SongChannelTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CHANNEL-013")]
     public async Task TheDetailsDialogShowsTheChannelRowOnChartStats()
     {
         await _page.GotoAsync("/Charts");

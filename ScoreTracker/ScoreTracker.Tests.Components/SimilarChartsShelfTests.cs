@@ -584,6 +584,7 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-003")]
     public void TheJacketPlaysAndTheLinkIsNowhereNearIt()
     {
         // Two disjoint targets, which is what dissolved the old problem: the play control
@@ -596,6 +597,7 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-001")]
     public void NoVideoMeansAnInertJacketRatherThanADeadButton()
     {
         var cut = RenderCard(badges: Badge("bracket", 0.5));
@@ -605,6 +607,7 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-003")]
     public void NothingLoadsUntilAsked()
     {
         // Six embeds on page load would outweigh the rest of the page.
@@ -619,6 +622,7 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-003")]
     public void TheShelfHandsTheCardARealVideoUrl()
     {
         // Regression: the shelf passed VideoUrl unprefixed. It is a STRING parameter, so
@@ -668,6 +672,7 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-003")]
     public void WatchingReplacesTheArtRatherThanGrowingTheCard()
     {
         // The video takes the art's exact 16:9 box, so the grid never jumps.

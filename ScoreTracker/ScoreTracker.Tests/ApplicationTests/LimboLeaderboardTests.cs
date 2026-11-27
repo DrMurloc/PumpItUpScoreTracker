@@ -27,6 +27,7 @@ public sealed class LimboLeaderboardTests
     private static readonly Guid Unflagged = Guid.NewGuid();
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-016")]
     public async Task FlaggedChartsAreReadOnceAndThenServedFromCache()
     {
         var charts = new Mock<ILimboChartRepository>();
@@ -43,6 +44,7 @@ public sealed class LimboLeaderboardTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-016")]
     public async Task EachMixKeepsItsOwnFlagSet()
     {
         var charts = new Mock<ILimboChartRepository>();
@@ -59,6 +61,7 @@ public sealed class LimboLeaderboardTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-017")]
     public async Task AnUnflaggedChartHasNoBoardAndIsNeverQueried()
     {
         var journal = new Mock<IScoreJournalRepository>();
@@ -74,6 +77,7 @@ public sealed class LimboLeaderboardTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-018")]
     public async Task AFlaggedChartServesItsBoardAndCachesIt()
     {
         var journal = new Mock<IScoreJournalRepository>();
@@ -94,6 +98,7 @@ public sealed class LimboLeaderboardTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-018")]
     public async Task AnObservedPlayEvictsItsChartsBoard()
     {
         var cache = NewCache();
@@ -109,6 +114,7 @@ public sealed class LimboLeaderboardTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-018")]
     public async Task AnObservedPlayLeavesOtherChartsAlone()
     {
         var cache = NewCache();

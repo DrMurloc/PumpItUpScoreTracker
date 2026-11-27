@@ -94,6 +94,7 @@ public sealed class TierListChartCardTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-001")]
     public void TheJacketOpensTheChartAndNothingElse()
     {
         // The jacket USED to carry a full-bleed play button (inset: 0) that opened the details

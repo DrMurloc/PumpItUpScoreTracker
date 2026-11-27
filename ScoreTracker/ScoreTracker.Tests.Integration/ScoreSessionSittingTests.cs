@@ -94,6 +94,7 @@ public sealed class ScoreSessionSittingTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-016")]
     public async Task OnlyAnUnannouncedPlaysEndpointSessionStillArrivingIsOpen()
     {
         var userId = await _seed.SeedUserAsync();
@@ -111,6 +112,7 @@ public sealed class ScoreSessionSittingTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-017")]
     public async Task ASittingBeingAnnouncedIsNotOpenEvenThoughItsReplayJustTouchedIt()
     {
         var userId = await _seed.SeedUserAsync();
@@ -136,6 +138,7 @@ public sealed class ScoreSessionSittingTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-020")]
     public async Task TheSweepListsOnlyQuietSittingsNeitherReplayedNorAnnounced()
     {
         var userId = await _seed.SeedUserAsync();

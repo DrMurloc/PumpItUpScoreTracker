@@ -66,6 +66,7 @@ public sealed class ChartsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "CATALOG-015")]
     public async Task GetPreservesPagedResponseShape()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -155,6 +156,7 @@ public sealed class ChartsApiShapeTests
     [Fact]
     [Trait("Verifies", "APICONV-001")]
     [Trait("Verifies", "APICONV-002")]
+    [Trait("Verifies", "CATALOG-014")]
     public async Task GetRejectsUnknownMixListingFullCatalogOptions()
     {
         var result = await _controller.Get("banana", page: 1, count: 50);

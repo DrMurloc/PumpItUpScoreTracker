@@ -186,6 +186,7 @@ public sealed class SessionHeroTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-012")]
     public void EveryPlayInARunCarriesItsLifetimeAttemptNumber()
     {
         // The rail joins the run, and every play from the fifth on prints its number among every
@@ -209,6 +210,7 @@ public sealed class SessionHeroTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-012")]
     public void PlaysBeforeTheFifthCarryNoNumber()
     {
         // The rail is cheap annotation; "Attempt 3" is noise, so numbers start at the chart's
@@ -227,6 +229,7 @@ public sealed class SessionHeroTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-012")]
     public void AChartPlayedOnceInASessionCarriesItsNumberToo()
     {
         // A lone play is its own run's newest row, and the newest row carries the number (D51).

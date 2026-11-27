@@ -99,6 +99,7 @@ public sealed class V2ChartScoresApiShapeTests
 
     [Fact]
     [Trait("Verifies", "APICONV-006")]
+    [Trait("Verifies", "SCOREAPI-011")]
     public async Task RowIsThePlayerScoreRowWithIdentityInFront()
     {
         SetupPool(ApiTestData.PublicUserId);
@@ -151,6 +152,7 @@ public sealed class V2ChartScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SCOREAPI-010")]
     public async Task PassesRankAboveFailedBestsThenByScoreThenByPlayer()
     {
         SetupPool(ApiTestData.PublicUserId, ApiTestData.PrivateUserId, ThirdUserId);
@@ -175,6 +177,7 @@ public sealed class V2ChartScoresApiShapeTests
     /// </summary>
     [Fact]
     [Trait("Verifies", "APIAUTH-007")]
+    [Trait("Verifies", "SCOREAPI-010")]
     public async Task AToolAsksForItsPoolAndAPersonalTokenForItselfAlone()
     {
         SetupPool(ApiTestData.PrivateUserId, ThirdUserId);
@@ -193,6 +196,7 @@ public sealed class V2ChartScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SCOREAPI-011")]
     public async Task GameTagFallsBackToThePhoenixLinkWhenPhoenix2HasNone()
     {
         SetupPool(ApiTestData.PrivateUserId);
@@ -208,6 +212,7 @@ public sealed class V2ChartScoresApiShapeTests
 
     [Fact]
     [Trait("Verifies", "APICONV-006")]
+    [Trait("Verifies", "SCOREAPI-002")]
     public async Task LegacyMixRowsCarryTheLegacyModelAndNoPumbility()
     {
         SetupPool(ApiTestData.PublicUserId);
@@ -223,6 +228,7 @@ public sealed class V2ChartScoresApiShapeTests
     [Fact]
     [Trait("Verifies", "APICONV-003")]
     [Trait("Verifies", "APICONV-004")]
+    [Trait("Verifies", "SCOREAPI-010")]
     public async Task AChartNotInTheMixIs404AndMixIsRequired()
     {
         SetupPool(ApiTestData.PublicUserId);

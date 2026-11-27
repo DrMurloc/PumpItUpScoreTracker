@@ -81,6 +81,7 @@ public sealed class UndoScoreSessionHandlerTests
     private static readonly SeasonId Summer = SeasonId.From(2026, 3);
 
     [Fact]
+    [Trait("Verifies", "UNDO-011")]
     public async Task TheSeasonsRowIsRebuiltFromTheSurvivingPlaysInsideItsWindow()
     {
         GivenSession(Session(AfterFloor, MixEnum.Phoenix2));
@@ -96,6 +97,7 @@ public sealed class UndoScoreSessionHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-011")]
     public async Task AChartWithNothingLeftInTheWindowLosesItsSeasonRowToo()
     {
         GivenSession(Session(AfterFloor, MixEnum.Phoenix2));
@@ -110,6 +112,7 @@ public sealed class UndoScoreSessionHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-011")]
     public async Task UndoingAPhoenixOneSessionTouchesNoSeasonAtAll()
     {
         // Phoenix 1 has no seasons and never will (§1); the replay must not invent rows for it.
@@ -127,6 +130,7 @@ public sealed class UndoScoreSessionHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-011")]
     public async Task TheReplayNeverSeatsAHandTypedScoreInASeasonsPool()
     {
         // D4 is an owner ruling: official imports only. It bites hardest here, because
@@ -152,6 +156,7 @@ public sealed class UndoScoreSessionHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-011")]
     public async Task ARowTheWindowCouldNotHaveProducedIsLeftStandingRatherThanDeleted()
     {
         // A seasonal best seated by the raise clause carries a card date OUTSIDE the season by
@@ -173,6 +178,7 @@ public sealed class UndoScoreSessionHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-011")]
     public async Task AnUndoNeverReachesBackPastASeal()
     {
         // Nothing writes a sealed season (D13) — not an import, and not an undo either.
@@ -190,6 +196,7 @@ public sealed class UndoScoreSessionHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-010")]
     public async Task AChartWithAnEarlierPlayIsRestoredToIt()
     {
         GivenSession(Session(AfterFloor));
@@ -207,6 +214,7 @@ public sealed class UndoScoreSessionHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-010")]
     public async Task TheOtherMixesScoreIsNeverReplayedIntoThisMixsRecord()
     {
         // A returning song carries ONE ChartId across Phoenix and Phoenix 2, so the chart's
@@ -230,6 +238,7 @@ public sealed class UndoScoreSessionHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-010")]
     public async Task AChartTheSessionWasFirstToTouchIsRemovedEntirely()
     {
         // Nothing came before, so there is nothing to put back — the chart returns to never
@@ -248,6 +257,8 @@ public sealed class UndoScoreSessionHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-012")]
+    [Trait("Verifies", "UNDO-013")]
     public async Task TheSessionRowAndItsProgressionRecordsGoToo()
     {
         GivenSession(Session(AfterFloor));
@@ -273,6 +284,7 @@ public sealed class UndoScoreSessionHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-007")]
     public async Task ASessionBelongingToSomebodyElseIsNotFound()
     {
         // The session id is a bare Guid on a public contract, so ownership is checked here
@@ -287,6 +299,7 @@ public sealed class UndoScoreSessionHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-007")]
     public async Task AMissingSessionIsNotFound()
     {
         _sessions.Setup(s => s.Get(SessionId, It.IsAny<CancellationToken>()))
@@ -298,6 +311,7 @@ public sealed class UndoScoreSessionHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-007")]
     public async Task ASessionOlderThanTheFloorRefusesRatherThanGuessing()
     {
         // Before the floor we did not record when scores arrived, only when they were played,
@@ -313,6 +327,7 @@ public sealed class UndoScoreSessionHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-010")]
     public async Task PlaysFromOtherSessionsSurviveAndCanWin()
     {
         // The independence guarantee at handler level: a chart a later session also improved

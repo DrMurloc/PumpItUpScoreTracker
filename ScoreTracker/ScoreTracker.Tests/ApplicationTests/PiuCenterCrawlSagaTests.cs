@@ -91,6 +91,8 @@ public sealed class PiuCenterCrawlSagaTests
     ///     measured hold_share row.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CATALOG-011")]
+    [Trait("Verifies", "PIUC-015")]
     public async Task TheBaselineSweepDerivesHoldSharePerMixWithThePhoenixFallback()
     {
         var chartId = Guid.NewGuid();
@@ -130,6 +132,8 @@ public sealed class PiuCenterCrawlSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PIUC-006")]
+    [Trait("Verifies", "PIUC-007")]
     public async Task NewTableKeysAutoMatchByNormalizedIdentityOrParkForAdminResolution()
     {
         var chart = new ChartBuilder().WithSongName("Allegro Più Mosso").WithArtist("DM Ashura").WithLevel(17)
@@ -153,6 +157,7 @@ public sealed class PiuCenterCrawlSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PIUC-007")]
     public async Task CaseTwinKeysAreNotTreatedAsNewAliases()
     {
         // piucenter's table carries case-twin junk rows ("..._s19_ARCADE" next to
@@ -185,6 +190,7 @@ public sealed class PiuCenterCrawlSagaTests
     ///     2026-08-26).
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PIUC-008")]
     public async Task AParkedAliasIsRetriedAgainstTheCatalogOnEveryRun()
     {
         var chart = new ChartBuilder().WithSongName("Bad Apple!!").WithArtist("Masayoshi Minoshima")
@@ -227,6 +233,8 @@ public sealed class PiuCenterCrawlSagaTests
     ///     chart the rejected key had already reserved.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PIUC-006")]
+    [Trait("Verifies", "PIUC-007")]
     public async Task ARejectedKeyNeitherBindsNorBlocksTheChartItNamed()
     {
         var chart = new ChartBuilder().WithSongName("Gargoyle - FULL SONG -").WithArtist("Sanxion7")
@@ -254,6 +262,7 @@ public sealed class PiuCenterCrawlSagaTests
     ///     survive the fold and "IVE (아이브)" never meets "IVE".
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PIUC-007")]
     public async Task AnArtistsLocalizedParentheticalDoesNotBlockTheMatch()
     {
         var chart = new ChartBuilder().WithSongName("BANG BANG").WithArtist("IVE (아이브)").WithLevel(15).Build();
@@ -272,6 +281,7 @@ public sealed class PiuCenterCrawlSagaTests
     ///     key, a stripped one must not be able to take it.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PIUC-007")]
     public async Task AnExactArtistBeatsTheStrippedFallback()
     {
         var exact = new ChartBuilder().WithSongName("Cover Me").WithArtist("AKB48").WithLevel(15).Build();
@@ -304,6 +314,8 @@ public sealed class PiuCenterCrawlSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PIUC-004")]
+    [Trait("Verifies", "PIUC-010")]
     public async Task GapChartsGetTheirPageFetchedAndMetricsBanked()
     {
         var chart = new ChartBuilder().WithType(ChartType.Double).WithLevel(20).Build();
@@ -337,6 +349,7 @@ public sealed class PiuCenterCrawlSagaTests
     ///     away. However many pages a crawl fetches, the metrics land as ONE replace.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PIUC-014")]
     public async Task ACrawlBanksEveryFetchedChartInOneWrite()
     {
         var first = new ChartBuilder().WithSongName("Repentance").WithLevel(20).Build();
@@ -370,6 +383,7 @@ public sealed class PiuCenterCrawlSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PIUC-004")]
     public async Task ChartsAlreadyOnTheCurrentDataReleaseAreNotRefetched()
     {
         var chart = new ChartBuilder().Build();
@@ -384,6 +398,8 @@ public sealed class PiuCenterCrawlSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PIUC-001")]
+    [Trait("Verifies", "PIUC-017")]
     public async Task SnapshotImportBanksMetricsAndFlipsFromTheZipWithoutAnyHttp()
     {
         // The zero-crawl bootstrap: a zipped data release runs the same pipeline —

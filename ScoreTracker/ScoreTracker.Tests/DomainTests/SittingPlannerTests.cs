@@ -27,6 +27,7 @@ public sealed class SittingPlannerTests
     [Theory]
     [InlineData(3)]
     [InlineData(15)]
+    [Trait("Verifies", "PLAYAPI-016")]
     public void APlayWithinTheGapOfTheOpenSittingJoinsIt(int minutesAfterLastPlay)
     {
         var open = new OpenSitting(Guid.NewGuid(), At(0), At(40));
@@ -38,6 +39,7 @@ public sealed class SittingPlannerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-016")]
     public void APlayMoreThanTheGapAfterTheOpenSittingStartsANewOne()
     {
         var open = new OpenSitting(Guid.NewGuid(), At(0), At(40));
@@ -50,6 +52,7 @@ public sealed class SittingPlannerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-016")]
     public void APlayFromBeforeTheOpenSittingJoinsItOnlyWithinTheGap()
     {
         var open = new OpenSitting(Guid.NewGuid(), At(60), At(90));
@@ -61,6 +64,7 @@ public sealed class SittingPlannerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-016")]
     public void ABacklogSplitsIntoSittingsWhereverThePlaysAreMoreThanTheGapApart()
     {
         // Two sittings a day apart, sent together and out of order.
@@ -113,6 +117,7 @@ public sealed class SittingPlannerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-016")]
     public void EachOpenSittingTakesThePlaysNearestIt()
     {
         var first = new OpenSitting(Guid.NewGuid(), At(0), At(10));

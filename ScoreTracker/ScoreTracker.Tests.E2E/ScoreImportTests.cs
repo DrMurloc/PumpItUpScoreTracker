@@ -64,6 +64,8 @@ public sealed class ScoreImportTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SHEET-014")]
+    [Trait("Verifies", "SHEET-015")]
     public async Task TheConsoleScriptReadsAPhoenix2BestListIntoPhoenix2Records()
     {
         // The manual import end to end on the redesigned best list: the script the page hands out

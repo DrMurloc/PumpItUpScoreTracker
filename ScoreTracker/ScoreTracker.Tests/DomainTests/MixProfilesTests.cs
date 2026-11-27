@@ -66,6 +66,7 @@ public sealed class MixProfilesTests
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-003")]
     public void OnlyPhoenix2ReadsTheRecutGradeLadder()
     {
         foreach (var mix in PreProfileMixes)
@@ -77,6 +78,7 @@ public sealed class MixProfilesTests
     [InlineData(MixEnum.Rise)]
     [InlineData(MixEnum.RiseArcade)]
     [Trait("Verifies", "WEEKLY-001")]
+    [Trait("Verifies", "CATALOG-002")]
     public void ARiseMixIsPhoenixScoredOnAKeyboardWithNoSiteAndNoPhoenixFeatureButPumbility(MixEnum mix)
     {
         var profile = MixProfiles.For(mix);
@@ -108,6 +110,7 @@ public sealed class MixProfilesTests
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-003")]
     public void RiseGradesOnItsOwnLadderWithMarksAndItsOwnLetters()
     {
         var rise = MixProfiles.For(MixEnum.Rise);
@@ -117,6 +120,7 @@ public sealed class MixProfilesTests
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-003")]
     public void RiseArcadeIsPhoenix2InEverythingButThePlatform()
     {
         var arcade = MixProfiles.For(MixEnum.RiseArcade);
@@ -128,6 +132,7 @@ public sealed class MixProfilesTests
     }
 
     [Fact]
+    [Trait("Verifies", "CATALOG-001")]
     public void TheRiseMixesSitBetweenTheTwoPhoenixGenerations()
     {
         // The picker lists DisplayOrder descending, newest first: Phoenix 2, Rise, Rise Arcade, Phoenix, XX
@@ -155,6 +160,7 @@ public sealed class MixProfilesTests
     }
 
     [Fact]
+    [Trait("Verifies", "CATALOG-008")]
     public void RiseIsSinglesAndHalfDoublesAndTheArcadeIsSinglesAndDoubles()
     {
         Assert.Equal(new[] { ChartType.Single, ChartType.HalfDouble }, MixProfiles.For(MixEnum.Rise).ChartTypes);
@@ -162,6 +168,7 @@ public sealed class MixProfilesTests
     }
 
     [Fact]
+    [Trait("Verifies", "CATALOG-008")]
     public void RiseOffersSinglesAndDoublesAndNoCoOpFolder()
     {
         Assert.Equal(new[] { ChartTypeCategory.Single, ChartTypeCategory.Double },
@@ -185,6 +192,7 @@ public sealed class MixProfilesTests
     [Theory]
     [InlineData(MixEnum.Phoenix)]
     [InlineData(MixEnum.Phoenix2)]
+    [Trait("Verifies", "PLAYAPI-016")]
     public void APadMixSitsOnFifteenMinutes(MixEnum mix)
     {
         Assert.Equal(TimeSpan.FromMinutes(15), MixProfiles.For(mix).SittingWindow);
@@ -195,6 +203,7 @@ public sealed class MixProfilesTests
     [Theory]
     [InlineData(MixEnum.Rise)]
     [InlineData(MixEnum.RiseArcade)]
+    [Trait("Verifies", "PLAYAPI-016")]
     public void ARiseSittingWaitsOutFourHours(MixEnum mix)
     {
         Assert.Equal(TimeSpan.FromHours(4), MixProfiles.For(mix).SittingWindow);
@@ -203,6 +212,7 @@ public sealed class MixProfilesTests
     // The legacy line is declared as the superset rather than guessed per mix; the picker hides
     // a folder with no charts in it.
     [Fact]
+    [Trait("Verifies", "CATALOG-008")]
     public void TheLegacyLineDeclaresEveryTypeTheSeriesHasHad()
     {
         Assert.Contains(ChartType.HalfDouble, MixProfiles.For(MixEnum.Infinity).ChartTypes);

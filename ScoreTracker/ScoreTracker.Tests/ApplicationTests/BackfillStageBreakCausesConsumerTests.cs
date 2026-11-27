@@ -31,6 +31,7 @@ public sealed class BackfillStageBreakCausesConsumerTests
     private static readonly DateTimeOffset At = new(2026, 8, 27, 9, 23, 32, TimeSpan.FromHours(9));
 
     [Fact]
+    [Trait("Verifies", "HISTORY-014")]
     public async Task AStageBreakTheLifebarCannotExplainIsWrittenBackWithItsCommand()
     {
         // Iolite Sky D21 under Pass SSS+.
@@ -48,6 +49,7 @@ public sealed class BackfillStageBreakCausesConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-014")]
     public async Task ARunTheLifebarExplainsIsWrittenBackWithNoClaim()
     {
         var ctx = new ConsumerContext();
@@ -79,6 +81,7 @@ public sealed class BackfillStageBreakCausesConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-014")]
     public async Task LegacyMixesAreNeverWalked()
     {
         // A cause is read against a mix's grade floors and its life bar. XX has neither.
@@ -92,6 +95,7 @@ public sealed class BackfillStageBreakCausesConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-014")]
     public async Task ASessionsReplaysOfAChartAreSolvedTogether()
     {
         // Alone, the six-miss run guesses SSS and matches Marvelous Game; its replay in the same
@@ -114,6 +118,7 @@ public sealed class BackfillStageBreakCausesConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-014")]
     public async Task BreaksInDifferentSessionsAreSolvedApart()
     {
         var ctx = new ConsumerContext();
@@ -130,6 +135,7 @@ public sealed class BackfillStageBreakCausesConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-014")]
     public async Task RowsFromBeforeSessionCaptureShareACalendarDay()
     {
         var ctx = new ConsumerContext();

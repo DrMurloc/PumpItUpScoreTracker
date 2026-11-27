@@ -85,6 +85,7 @@ public sealed class ImportCredentialHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-009")]
     public async Task ForgetAllDeletesEveryKeyForTheCurrentUser()
     {
         var userId = Guid.NewGuid();

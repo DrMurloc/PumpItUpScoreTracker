@@ -30,6 +30,8 @@ public sealed class EFSongMixRepositoryTests : IAsyncLifetime
     public Task DisposeAsync() => Task.CompletedTask;
 
     [Fact]
+    [Trait("Verifies", "BULKADD-011")]
+    [Trait("Verifies", "CHANNEL-004")]
     public async Task SetChannelInsertsTheRowForTheSongOnThatMix()
     {
         var chartId = await _seed.SeedPhoenixChartAsync();
@@ -46,6 +48,7 @@ public sealed class EFSongMixRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CHANNEL-004")]
     public async Task SetChannelOverwritesRatherThanDuplicating()
     {
         var chartId = await _seed.SeedPhoenixChartAsync();
@@ -61,6 +64,7 @@ public sealed class EFSongMixRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CHANNEL-005")]
     public async Task TheChartDictionaryCarriesTheChannelOfTheMixInView()
     {
         var chartId = await _seed.SeedPhoenixChartAsync();
@@ -84,6 +88,7 @@ public sealed class EFSongMixRepositoryTests : IAsyncLifetime
     ///     of the per-mix chart dictionary, so one bad row would take the mix down, not one song.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CHANNEL-002")]
     public async Task AHandWrittenRowIsCaseInsensitiveAndAnUnknownSpellingReadsAsNoChannel()
     {
         var oddCase = await _seed.SeedPhoenixChartAsync();
@@ -107,6 +112,7 @@ public sealed class EFSongMixRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CHANNEL-002")]
     public async Task AMixWithNoRowForTheSongReadsNoChannel()
     {
         await _seed.EnsureMixAsync(TestDataSeeder.Phoenix2MixId);

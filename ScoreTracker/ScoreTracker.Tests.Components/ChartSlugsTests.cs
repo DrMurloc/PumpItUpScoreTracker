@@ -26,6 +26,7 @@ public sealed class ChartSlugsTests
     [InlineData("다시 만난 세계", "다시-만난-세계")] // unicode preserved — Korean titles stay Korean
     [InlineData("A__B  C", "a-b-c")]
     [InlineData("  Trailing -- Punct!!  ", "trailing-punct")]
+    [Trait("Verifies", "CPAGE-002")]
     public void SongSlugsAreLowercaseHyphenatedAndUnicodePreserving(string song, string expected)
     {
         Assert.Equal(expected, ChartSlugs.SlugifySong(Name.From(song)));
@@ -36,12 +37,14 @@ public sealed class ChartSlugsTests
     [InlineData(MixEnum.Phoenix2, "phoenix-2")]
     [InlineData(MixEnum.XX, "xx")]
     [InlineData(MixEnum.ThirdObg, "3rd-obg")] // dots strip: "3rd O.B.G"
+    [Trait("Verifies", "CPAGE-002")]
     public void MixSlugsComeFromTheMixDisplayName(MixEnum mix, string expected)
     {
         Assert.Equal(expected, ChartSlugs.MixSlug(mix));
     }
 
     [Fact]
+    [Trait("Verifies", "CPAGE-002")]
     public void DifficultySlugIsTheLoweredDifficultyString()
     {
         Assert.Equal("d20", ChartSlugs.DifficultySlug(BuildChart()));
@@ -49,6 +52,7 @@ public sealed class ChartSlugsTests
     }
 
     [Fact]
+    [Trait("Verifies", "CPAGE-002")]
     public void SlottedChartsSlugTheirSlotBecauseTheShorthandIsAmbiguous()
     {
         // Pre-Exceed, the same song carries Hard 6 AND Crazy 6 — "s6" names two charts.
@@ -59,6 +63,7 @@ public sealed class ChartSlugsTests
     }
 
     [Fact]
+    [Trait("Verifies", "CPAGE-002")]
     public void UnslugifiableNamesFallBackToStableSlugs()
     {
         // "!" (Infinity) is all punctuation — Slugify drops every character.
@@ -67,6 +72,7 @@ public sealed class ChartSlugsTests
     }
 
     [Fact]
+    [Trait("Verifies", "CPAGE-001")]
     public void CanonicalPathMountsUnderChartsAndComposesMixSongAndDifficulty()
     {
         Assert.Equal("/Charts/phoenix/baroque-virus-full-song/d20", BuildChart().CanonicalPath());

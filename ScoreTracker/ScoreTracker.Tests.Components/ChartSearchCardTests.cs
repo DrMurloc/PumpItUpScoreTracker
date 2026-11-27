@@ -22,6 +22,7 @@ public sealed class ChartSearchCardTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-016")]
     public void BadgesAreNamedInFullAndTintedByTheirFamily()
     {
         // "doublestep" is one of the two badges the retired rollup dropped entirely, so it
@@ -41,6 +42,7 @@ public sealed class ChartSearchCardTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-016")]
     public void LegacyResultsWearTheCommunityVoteChipModernOnesThePassChip()
     {
         var legacy = ChartsPageTests.MakeResult("Turkey March", 6, MixEnum.Prex3,
@@ -58,6 +60,7 @@ public sealed class ChartSearchCardTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-016")]
     public void SignedInVisitorsSeeUnplayedUntilARecordExists()
     {
         var unplayed = ChartsPageTests.MakeResult("Bee", 23);
@@ -76,6 +79,7 @@ public sealed class ChartSearchCardTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-016")]
     public void ALegacyGradeRendersAsLetterArtNotBareText()
     {
         // "D ⨯" read as "D x" and meant nothing. XX grades borrow the Phoenix letter art
@@ -93,6 +97,7 @@ public sealed class ChartSearchCardTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-014")]
     public void TheLeadFactRendersAheadOfTheStandingFacts()
     {
         var result = ChartsPageTests.MakeResult("District 1", 21);
@@ -104,6 +109,7 @@ public sealed class ChartSearchCardTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-023")]
     public void TheStateBorderLanguagePutsPassedAheadOfToDo()
     {
         var passed = ChartsPageTests.MakeResult("Passed", 19,
@@ -123,6 +129,7 @@ public sealed class ChartSearchCardTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-019")]
     public void TheWholeCardIsOneLinkToTheChartPage()
     {
         var result = ChartsPageTests.MakeResult("District 1", 21);

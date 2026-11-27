@@ -25,6 +25,8 @@ public sealed class MixVersionHandlersTests
     private static readonly Guid Patch = Guid.NewGuid();
 
     [Fact]
+    [Trait("Verifies", "BULKADD-008")]
+    [Trait("Verifies", "VERSION-004")]
     public async Task VersionsComeBackInReleaseOrderWithTheChartsEachOneAdded()
     {
         _versions.Setup(v => v.GetVersions(MixEnum.Phoenix2, It.IsAny<CancellationToken>()))
@@ -54,6 +56,7 @@ public sealed class MixVersionHandlersTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-004")]
     public async Task AMixWithNoPatchesAnswersEmptyWithoutReadingTheCatalog()
     {
         _versions.Setup(v => v.GetVersions(MixEnum.Pro, It.IsAny<CancellationToken>()))
@@ -67,6 +70,7 @@ public sealed class MixVersionHandlersTests
     }
 
     [Fact]
+    [Trait("Verifies", "BULKADD-008")]
     public async Task CreatingAVersionTrimsTheNameAndReturnsTheRepositoryId()
     {
         var id = Guid.NewGuid();

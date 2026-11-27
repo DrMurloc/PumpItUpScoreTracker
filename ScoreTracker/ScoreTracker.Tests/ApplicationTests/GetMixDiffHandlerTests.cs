@@ -46,6 +46,7 @@ public sealed class GetMixDiffHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-005")]
     public async Task AChartThatKeptItsIdAndChangedLevelIsReRated()
     {
         var id = Guid.NewGuid();
@@ -63,6 +64,7 @@ public sealed class GetMixDiffHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-005")]
     public async Task AChartAtTheSameLevelInBothMixesIsNotReported()
     {
         var id = Guid.NewGuid();
@@ -75,6 +77,7 @@ public sealed class GetMixDiffHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-005")]
     public async Task ADroppedLevelCountsAsEasier()
     {
         var id = Guid.NewGuid();
@@ -89,6 +92,7 @@ public sealed class GetMixDiffHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-005")]
     public async Task ASongPresentOnlyInTheLaterMixArrivesWithAllOfItsCharts()
     {
         var id = Guid.NewGuid();
@@ -109,6 +113,7 @@ public sealed class GetMixDiffHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-005")]
     public async Task ASongPresentOnlyInTheEarlierMixDepartsWithAllOfItsCharts()
     {
         Catalog(MixEnum.Phoenix,
@@ -126,6 +131,7 @@ public sealed class GetMixDiffHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-005")]
     public async Task AChartAddedToASongThatAlreadyExistedIsItsOwnArrival()
     {
         var kept = Guid.NewGuid();
@@ -143,6 +149,7 @@ public sealed class GetMixDiffHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-005")]
     public async Task AChartRemovedFromASongThatSurvivedIsItsOwnDeparture()
     {
         var kept = Guid.NewGuid();
@@ -159,6 +166,7 @@ public sealed class GetMixDiffHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-004")]
     public async Task ComparingAMixToItselfReadsAsNoChangeAndTouchesNoCatalog()
     {
         var diff = await Diff(MixEnum.Phoenix, MixEnum.Phoenix);
@@ -170,6 +178,7 @@ public sealed class GetMixDiffHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-005")]
     public async Task SongNamesMatchWithoutRegardToCase()
     {
         var id = Guid.NewGuid();
@@ -207,6 +216,7 @@ public sealed class GetMixDiffHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-005")]
     public async Task AChangedNoteCountIsReportedAsARestep()
     {
         var id = Guid.NewGuid();
@@ -224,6 +234,7 @@ public sealed class GetMixDiffHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-005")]
     public async Task AChartCanBeBothReRatedAndRestepped()
     {
         var id = Guid.NewGuid();
@@ -237,6 +248,7 @@ public sealed class GetMixDiffHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-005")]
     public async Task AChartMissingANoteCountOnEitherSideIsCountedAsUnknownNotUnchanged()
     {
         var known = Guid.NewGuid();
@@ -256,6 +268,7 @@ public sealed class GetMixDiffHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-006")]
     public async Task APairThatRecordsNoNoteCountsAtAllIsNotTracked()
     {
         // Pre-Phoenix catalogs have no note counts, so the question is unanswerable rather
@@ -271,6 +284,7 @@ public sealed class GetMixDiffHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-010")]
     public async Task RestepsAreOrderedByHowMuchTheChartChanged()
     {
         var small = Guid.NewGuid();
@@ -289,6 +303,7 @@ public sealed class GetMixDiffHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-005")]
     public async Task TheDiffRunsInEitherDirection()
     {
         var id = Guid.NewGuid();

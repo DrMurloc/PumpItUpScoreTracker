@@ -53,6 +53,7 @@ public sealed class ChartsExportDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "EXPORT-001")]
     public void TheDownloadUrlCarriesTheFiltersAndColumns()
     {
         var cut = RenderDialog(signedIn: false);
@@ -69,6 +70,7 @@ public sealed class ChartsExportDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "EXPORT-004")]
     public void ColumnPicksPersistAndReorderToRegistryOrder()
     {
         var cut = RenderDialog(signedIn: false);
@@ -88,6 +90,7 @@ public sealed class ChartsExportDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "EXPORT-002")]
     public void MyColumnsAreHiddenFromSignedOutVisitors()
     {
         var cut = RenderDialog(signedIn: false);
@@ -97,6 +100,7 @@ public sealed class ChartsExportDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "EXPORT-002")]
     public void MyColumnsRenderForSignedInVisitors()
     {
         var cut = RenderDialog(signedIn: true);
@@ -105,6 +109,7 @@ public sealed class ChartsExportDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "EXPORT-003")]
     public async Task AGroupHeaderCountsWhatItOffersAndTicksAllOfIt()
     {
         var cut = RenderDialog(signedIn: false);
@@ -125,6 +130,7 @@ public sealed class ChartsExportDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "EXPORT-003")]
     public async Task PressingAFullGroupAgainClearsIt()
     {
         var cut = RenderDialog(signedIn: false);
@@ -154,6 +160,8 @@ public sealed class ChartsExportDialogTests : ComponentTestBase
     ///     file by thirty-two columns.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "EXPORT-001")]
+    [Trait("Verifies", "EXPORT-002")]
     public async Task PiuCenterBundlesPrintTheirSizeAndCountIntoTheFooter()
     {
         Mediator.Setup(m => m.Send(It.IsAny<GetChartMetricNamesQuery>(), It.IsAny<CancellationToken>()))
@@ -184,6 +192,7 @@ public sealed class ChartsExportDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "EXPORT-002")]
     public void MyColumnsAreScopedToTheSearchedMixScoringFamily()
     {
         var phoenix = RenderDialog(signedIn: true);

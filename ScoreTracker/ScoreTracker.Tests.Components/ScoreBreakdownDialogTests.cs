@@ -49,6 +49,7 @@ public sealed class ScoreBreakdownDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-022")]
     public void AFilledPlayRendersItsIdentityCountsAndTheModuleContainers()
     {
         var cut = RenderDialog(923166, new JudgementCounts(731, 74, 11, 4, 18, 214), "Official Import");
@@ -65,6 +66,7 @@ public sealed class ScoreBreakdownDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-022")]
     public void TheCalculatorLinkCarriesThePlaysCounts()
     {
         var cut = RenderDialog(923166, new JudgementCounts(731, 74, 11, 4, 18, 214));
@@ -83,6 +85,7 @@ public sealed class ScoreBreakdownDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-022")]
     public void APlayWithoutAScoreRendersNothing()
     {
         // Belt to the caller's braces: stage breaks and score-less rows never open this, and

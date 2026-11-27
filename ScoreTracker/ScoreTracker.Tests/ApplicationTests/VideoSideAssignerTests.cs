@@ -25,6 +25,7 @@ public sealed class VideoSideAssignerTests
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-008")]
     public void TwoSinglesWithDistinctLevelsGetLowerLeftHigherRight()
     {
         var lower = Chart(ChartType.Single, 17);
@@ -37,6 +38,7 @@ public sealed class VideoSideAssignerTests
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-008")]
     public void TwoPerformanceChartsWithDistinctLevelsOrderByLevelLikeAnySameTypePair()
     {
         var lower = Chart(ChartType.SinglePerformance, 2);
@@ -49,12 +51,14 @@ public sealed class VideoSideAssignerTests
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-008")]
     public void TiedLevelsDecideNothing()
     {
         Assert.Empty(Decide(Chart(ChartType.Single, 8), Chart(ChartType.Single, 8)));
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-008")]
     public void SinglePlusPerformanceDecidesNothingBecauseLevelsCannotOrderIt()
     {
         // These sides come from watching the video; the caller writes nothing here, which is
@@ -63,12 +67,14 @@ public sealed class VideoSideAssignerTests
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-008")]
     public void ASoloChartDecidesNothing()
     {
         Assert.Empty(Decide(Chart(ChartType.Single, 20)));
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-008")]
     public void APairSharingItsUrlWithAThirdChartElsewhereDecidesNothing()
     {
         // The cross-song mislink shape: the song sees two of its own charts, the URL holds a
@@ -79,6 +85,7 @@ public sealed class VideoSideAssignerTests
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-008")]
     public void ThreeChartsOfOneSongOnOneUrlDecideNothing()
     {
         Assert.Empty(Decide(Chart(ChartType.Single, 2), Chart(ChartType.Single, 6),
@@ -90,6 +97,7 @@ public sealed class VideoSideAssignerTests
     [InlineData(ChartType.DoublePerformance)]
     [InlineData(ChartType.CoOp)]
     [InlineData(ChartType.HalfDouble)]
+    [Trait("Verifies", "VIDEO-008")]
     public void APairContainingANonSinglesChartDecidesNothing(ChartType other)
     {
         Assert.Empty(Decide(Chart(ChartType.Single, 10), Chart(other, 12)));

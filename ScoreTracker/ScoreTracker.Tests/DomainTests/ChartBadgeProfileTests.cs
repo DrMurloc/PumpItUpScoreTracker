@@ -77,6 +77,7 @@ public sealed class ChartBadgeProfileTests
     ///     its exemption list, and these are the ones a future exemption must not quietly cover.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-008")]
     public void SpeedAndTheLongestRunReadTheMetricsTheyAreMeasuredFrom()
     {
         var chartId = Guid.NewGuid();
@@ -98,6 +99,7 @@ public sealed class ChartBadgeProfileTests
     ///     list (848) comfortably accounts for the 844 inferred, so the reading is believed.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-009")]
     public void TheNoteCountDerivesTheHoldShareFromTheBankedStepCount()
     {
         var chartId = Guid.NewGuid();
@@ -119,6 +121,7 @@ public sealed class ChartBadgeProfileTests
     ///     ticks.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-009")]
     public void AFileThatCannotAccountForTheInferredHoldsIsNotBelieved()
     {
         var chartId = Guid.NewGuid();
@@ -138,6 +141,7 @@ public sealed class ChartBadgeProfileTests
     ///     extreme. And with no note count at all, the profile is untouched.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-009")]
     public void AnImpossibleOrAbsentNoteCountSaysNothingAboutHolds()
     {
         var chartId = Guid.NewGuid();

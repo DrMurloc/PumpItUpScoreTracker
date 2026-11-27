@@ -30,6 +30,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     private EFScoreJournalRepository BuildRepository() => new(_fixture.DbContextFactory);
 
     [Fact]
+    [Trait("Verifies", "UNDO-003")]
     public async Task SessionGroupsPageNewestFirstWithPreCaptureRowsGroupedByDay()
     {
         var userId = await _seed.SeedUserAsync();
@@ -65,6 +66,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-005")]
     public async Task AppendRoundTripsTheJudgementBreakdown()
     {
         var userId = await _seed.SeedUserAsync();
@@ -83,6 +85,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-010")]
     public async Task ChartHistoriesReturnRowsOldestFirstForTheRequestedChartsOnly()
     {
         var userId = await _seed.SeedUserAsync();
@@ -138,6 +141,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-004")]
     public async Task ImportsRunWithinEightHoursOfEachOtherPageAsOneSessionCarryingEveryId()
     {
         // The owner's case: an import per hour is one night, and a page of one session holds all
@@ -204,6 +208,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-004")]
     public async Task AStoredSessionWithNoImportTimeIsNeverGrouped()
     {
         // A CSV upload, an API request, anything from before the session table: no import time, so
@@ -224,6 +229,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-004")]
     public async Task APreCaptureDayNeverGroupsWithTheImportAfterIt()
     {
         var userId = await _seed.SeedUserAsync();
@@ -310,6 +316,8 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-014")]
+    [Trait("Verifies", "HISTORY-001")]
     public async Task ReimportingTheSameWindowLeavesOneRowPerPlay()
     {
         // A journal row is one play, keyed by the site's stamped play time. The import
@@ -333,6 +341,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-002")]
     public async Task TheBestRaisesTheObservationOfTheSamePlayInsteadOfDuplicatingIt()
     {
         // One import sees the play twice — once in recently-played, once on the best list as
@@ -355,6 +364,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-002")]
     public async Task ABestLandingOnAnotherPlaysKeyLeavesThatPlayAlone()
     {
         // The Phoenix 2 case that started this: a chart failed on the 12th and passed on the 14th
@@ -374,6 +384,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-002")]
     public async Task ABestLandingOnAStageBreaksKeyLeavesTheStageBreakAlone()
     {
         var userId = await _seed.SeedUserAsync();
@@ -391,6 +402,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-002")]
     public async Task AppendReportsWhenAnotherPlayHoldsTheTime()
     {
         // The record handler journals the best at a time of its own when told, so the report has to
@@ -412,6 +424,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-002")]
     public async Task AnObservationNeverDemotesAPlayAlreadyRecordedAsTheBest()
     {
         var userId = await _seed.SeedUserAsync();
@@ -429,6 +442,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-004")]
     public async Task AStageBreakRoundTripsFlaggedScorelessAndNeverBest()
     {
         var userId = await _seed.SeedUserAsync();
@@ -449,6 +463,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-003")]
     public async Task TheJudgedTwinOfAStageBreakWinsWhicheverOrderTheTwoArrive()
     {
         // The same play reaches us twice: the best list keeps a stage break as a chart's first
@@ -476,6 +491,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-003")]
     public async Task AStageBreaksJudgementsNeverFillAnUnjudgedBestAtTheSameKey()
     {
         // The Phoenix 2 first-play stamp again, from the other side: an unjudged passing best
@@ -504,6 +520,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-003")]
     public async Task TheCauseRoundTripsWithTheJudgementsOnTheFillIn()
     {
         // The legitimate fill — best-list stage break first, judged twin later — carries the
@@ -551,6 +568,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-006")]
     public async Task TheComboRoundTripsWithTheBreakdownOnBothWritePaths()
     {
         var userId = await _seed.SeedUserAsync();
@@ -584,6 +602,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     // caller walks it — these tests pin the page boundary, which is where an offset would repeat or
     // skip a row.
     [Fact]
+    [Trait("Verifies", "SCOREAPI-006")]
     public async Task JournalPageWalksNewestFirstWithoutRepeatingAcrossTheBoundary()
     {
         var userId = await _seed.SeedUserAsync();
@@ -608,6 +627,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     // Two plays can share an instant across charts; without the chart-id tiebreaker the cursor
     // would either drop one or loop on it forever.
     [Fact]
+    [Trait("Verifies", "SCOREAPI-006")]
     public async Task RowsSharingAnInstantAreSeparatedByTheChartIdTiebreaker()
     {
         var userId = await _seed.SeedUserAsync();
@@ -627,6 +647,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SCOREAPI-006")]
     public async Task JournalPageIsScopedToOneMixAndHonoursSince()
     {
         var userId = await _seed.SeedUserAsync();
@@ -644,6 +665,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-017")]
     public async Task TheLimboBoardTakesEachPlayersLowestPassAscending()
     {
         var low = await _seed.SeedUserAsync("LOWBALLER");
@@ -665,6 +687,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-017")]
     public async Task TheLimboBoardExcludesBreaksAndPrivatePlayers()
     {
         var hidden = await _seed.SeedUserAsync("HIDDEN", isPublic: false);
@@ -685,6 +708,8 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-017")]
+    [Trait("Verifies", "CHARTLB-019")]
     public async Task TheLimboBoardIsMixScopedAndCapped()
     {
         var chart = await _seed.SeedChartAsync();

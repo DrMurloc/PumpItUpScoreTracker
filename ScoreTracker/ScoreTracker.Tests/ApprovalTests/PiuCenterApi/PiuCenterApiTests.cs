@@ -65,6 +65,7 @@ public sealed class PiuCenterApiTests
     }
 
     [Fact]
+    [Trait("Verifies", "PIUC-005")]
     public async Task ChartTableParsesRowsAcrossAllPacksAndKeyVariants()
     {
         var api = BuildApi(routes: ("page-content/chart-table.json", Fixture("chart-table.sample.json")));
@@ -95,6 +96,7 @@ public sealed class PiuCenterApiTests
     }
 
     [Fact]
+    [Trait("Verifies", "PIUC-010")]
     public async Task ChartPageParsesSkillSummaryAndSegmentBadgeTallies()
     {
         var api = BuildApi(routes: ("Repentance_-_Abel_D20_ARCADE.json", Fixture("chart-page_Repentance_D20.json")));
@@ -129,6 +131,7 @@ public sealed class PiuCenterApiTests
     // The all-hold degenerate: Ugly Dee has not a single tap, and its long overlapping holds
     // put 67 hold arrows on 53 rows.
     [InlineData("chart-page_UglyDee_D17.json", "Ugly_Dee_-_Banya_Production_D17_ARCADE", 0, 53, 74)]
+    [Trait("Verifies", "PIUC-010")]
     public async Task ChartPageCountsTapRowsHoldRowsAndTheirTickSum(string fixture, string key,
         int tapRows, int holdRows, int holdTickSum)
     {
@@ -150,6 +153,7 @@ public sealed class PiuCenterApiTests
     ///     way in, a quarter-level over what the game prints.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PIUC-011")]
     public async Task ChartPageReadsTheCruxSegmentAndPlacesItInTheChart()
     {
         var api = BuildApi(routes: ("Repentance_-_Abel_D20_ARCADE.json", Fixture("chart-page_Repentance_D20.json")));
@@ -190,6 +194,7 @@ public sealed class PiuCenterApiTests
     }
 
     [Fact]
+    [Trait("Verifies", "PIUC-004")]
     public async Task MissingChartPageReturnsNullWhenTheShellComesBack()
     {
         // Static host quirk: unknown files return HTTP 200 with the SPA shell. The
@@ -203,6 +208,7 @@ public sealed class PiuCenterApiTests
     }
 
     [Fact]
+    [Trait("Verifies", "PIUC-013")]
     public async Task PracticeListsParseRankedEntriesPerSkillAndLevel()
     {
         var api = BuildApi(routes: ("page-content/stepchart-skills.json", Fixture("stepchart-skills.sample.json")));
@@ -219,6 +225,7 @@ public sealed class PiuCenterApiTests
     }
 
     [Fact]
+    [Trait("Verifies", "PIUC-013")]
     public async Task DifficultyPredictionsFlattenFolderClusters()
     {
         var api = BuildApi(routes: ("page-content/tierlists.json", Fixture("tierlists.sample.json")));
@@ -231,6 +238,7 @@ public sealed class PiuCenterApiTests
     }
 
     [Fact]
+    [Trait("Verifies", "PIUC-003")]
     public async Task DataVersionIsResolvedFromTheAppShellAndDataBundle()
     {
         // The chart-jsons version is hardcoded in the site's data-*.js bundle; the
@@ -253,6 +261,7 @@ public sealed class PiuCenterApiTests
     ///     which .ssc it read.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "STEPS-003")]
     public void ChartPageStepsReadTheRawArrays()
     {
         var steps = PiuCenterDataParser.ParseChartPageSteps(Fixture("chart-page_Repentance_D20.json"));
@@ -279,6 +288,7 @@ public sealed class PiuCenterApiTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-003")]
     public void ChartPageStepsRefuseNonJson()
     {
         Assert.Null(PiuCenterDataParser.ParseChartPageSteps("<html>the SPA shell</html>"));

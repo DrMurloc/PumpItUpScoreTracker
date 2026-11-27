@@ -532,6 +532,7 @@ public sealed class BotCommandSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-005")]
     public async Task RandomDrawRendersACardWithVideoLinksForTheDrawnCharts()
     {
         var charts = SampleCharts();

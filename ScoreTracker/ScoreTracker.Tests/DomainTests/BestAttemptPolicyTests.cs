@@ -40,6 +40,7 @@ public sealed class BestAttemptPolicyTests
 
     [Theory]
     [MemberData(nameof(Comparisons))]
+    [Trait("Verifies", "BEST-002")]
     public void BeatsFollowsPassThenScoreThenPlate(string because, int? storedScore,
         PhoenixPlate? storedPlate, bool storedIsBroken, int? incomingScore, PhoenixPlate? incomingPlate,
         bool incomingIsBroken, bool expected)
@@ -56,6 +57,7 @@ public sealed class BestAttemptPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-002")]
     public void AnythingBeatsNoRecordAtAll()
     {
         Assert.True(BestAttemptPolicy.Beats(null, 0, null, true));
@@ -65,6 +67,7 @@ public sealed class BestAttemptPolicyTests
     [Theory]
     [InlineData(false, true)]
     [InlineData(true, false)]
+    [Trait("Verifies", "BEST-005")]
     public void PlateSurvivesOnlyOnAPass(bool isBroken, bool expectPlate)
     {
         Assert.Equal(expectPlate ? PhoenixPlate.SuperbGame : null,
@@ -72,6 +75,7 @@ public sealed class BestAttemptPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-006")]
     public void AWalkOffIsABreakWithNothingHit()
     {
         // The play the owner described as "started a song and let it fail out". Its card reads
@@ -84,6 +88,7 @@ public sealed class BestAttemptPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-007")]
     public void AStageBreakCanNeverBeARecordAndAFinishedFailCan()
     {
         // The rule the ledger refuses on and the importer pages by. A finished fail is broken
@@ -93,6 +98,8 @@ public sealed class BestAttemptPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-006")]
+    [Trait("Verifies", "RECORD-005")]
     public void AZeroScoringBreakWithNoBreakdownIsAWalkOff()
     {
         // The redesigned best list carries no judgement table, so a zero score is the only
@@ -102,6 +109,7 @@ public sealed class BestAttemptPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-006")]
     public void APassIsNeverAWalkOffEvenAtZero()
     {
         Assert.False(BestAttemptPolicy.IsWalkOff(false, 0, new JudgementCounts(0, 0, 0, 0, 0)));

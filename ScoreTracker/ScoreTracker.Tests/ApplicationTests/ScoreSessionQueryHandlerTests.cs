@@ -53,6 +53,7 @@ public sealed class ScoreSessionQueryHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-008")]
     public async Task ThePreviewSplitsChartsIntoRestoredAndRemoved()
     {
         // The second count is the one that matters: a chart with no earlier play cannot be put
@@ -76,6 +77,7 @@ public sealed class ScoreSessionQueryHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-008")]
     public async Task AChartTouchedOnlyByAStageBreakIsNeitherRestoredNorRemoved()
     {
         // Undoing the session deletes the stage break's row, but no record ever came from it —
@@ -96,6 +98,7 @@ public sealed class ScoreSessionQueryHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-008")]
     public async Task AChartWhoseOnlySurvivorIsAStageBreakReadsAsRemovedRatherThanRestored()
     {
         // The replay seats no record from a stage break (SessionUndoReplay.BestOf), so the chart
@@ -115,6 +118,7 @@ public sealed class ScoreSessionQueryHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-007")]
     public async Task ThePreviewRefusesSomebodyElsesSession()
     {
         _sessions.Setup(s => s.Get(SessionId, It.IsAny<CancellationToken>()))
@@ -162,6 +166,7 @@ public sealed class BeginScoreSessionHandlerTests
     private static readonly DateTimeOffset Now = new(2026, 8, 3, 12, 0, 0, TimeSpan.Zero);
 
     [Fact]
+    [Trait("Verifies", "UNDO-001")]
     public async Task OpeningASessionRecordsWhoAndWhichCard()
     {
         // The tag and card are what make "I imported the wrong card" answerable, and they are
@@ -182,6 +187,7 @@ public sealed class BeginScoreSessionHandlerTests
     [InlineData("", "")]
     [InlineData("  ", "  ")]
     [InlineData(null, null)]
+    [Trait("Verifies", "UNDO-001")]
     public async Task ARunThatNamedNoCardOpensASessionWithNoTag(string? tag, string? cardId)
     {
         // The sessions page prints "imported from {tag}" whenever a tag is present, so a blank

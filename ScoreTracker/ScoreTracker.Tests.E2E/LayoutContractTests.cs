@@ -85,6 +85,7 @@ public sealed class LayoutContractTests : IAsyncLifetime
     /// </summary>
     [Fact]
     [Trait("Verifies", "NAV-004")]
+    [Trait("Verifies", "LIFECALC-003")]
     public async Task ALegacyMixReachesThePageItAskedFor()
     {
         await SetMixCookieAsync("Prime");

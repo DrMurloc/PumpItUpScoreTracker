@@ -144,6 +144,8 @@ public sealed class ChartDetailsDialogTests : TestContext
     ///     one shows it above the title regardless of which tab is open.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "DETAILS-003")]
+    [Trait("Verifies", "VIDEO-004")]
     public void AChartWithAVideoLeadsWithIt()
     {
         var cut = RenderDialog(SetupChart("https://www.youtube.com/embed/abc"));
@@ -172,6 +174,7 @@ public sealed class ChartDetailsDialogTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-006")]
     public void ASharedVideoCaptionsTheSidesWithTheViewedChartEmphasized()
     {
         var cut = RenderDialog(SetupPairedChart(partnerInMix: true));
@@ -182,6 +185,7 @@ public sealed class ChartDetailsDialogTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-006")]
     public void ASoloVideoShowsNoSideCaption()
     {
         var cut = RenderDialog(SetupChart("https://www.youtube.com/embed/abc"));
@@ -191,6 +195,7 @@ public sealed class ChartDetailsDialogTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-006")]
     public void APartnerAbsentFromTheSelectedMixCaptionsTheViewedHalfAlone()
     {
         var cut = RenderDialog(SetupPairedChart(partnerInMix: false));
@@ -201,6 +206,8 @@ public sealed class ChartDetailsDialogTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "DETAILS-002")]
+    [Trait("Verifies", "VIDEO-006")]
     public void ReopeningTheSameChartUnderAnotherMixReloadsThePartner()
     {
         // The partner's caption label carries the selected mix's level, so the id-only reload
@@ -225,6 +232,7 @@ public sealed class ChartDetailsDialogTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-004")]
     public void AChartWithNoVideoRendersTheRestOfTheDialog()
     {
         var cut = RenderDialog(SetupChart(null), ChartDetailsDialog.DetailsTab.Stats);
@@ -239,6 +247,7 @@ public sealed class ChartDetailsDialogTests : TestContext
     ///     worse than an absent one, so the affordance follows the delegate.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "DETAILS-006")]
     public void TheToDoBookmarkIsAbsentWhereNoHostHandlesIt()
     {
         SignIn();
@@ -249,6 +258,7 @@ public sealed class ChartDetailsDialogTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "DETAILS-006")]
     public void TheToDoBookmarkAppearsWhereAHostHandlesIt()
     {
         SignIn();
@@ -273,6 +283,7 @@ public sealed class ChartDetailsDialogTests : TestContext
     ///     on the board the last line picked.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "DETAILS-005")]
     public async Task ThePopoverLinesBoardDoesNotOutliveTheOpening()
     {
         SignIn();
@@ -318,6 +329,7 @@ public sealed class ChartDetailsDialogTests : TestContext
     ///     It is also the default tab, so this doubles as the check that the dialog opens on it.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "DETAILS-010")]
     public void TheSharedBoardRendersInsideTheDialogAndIsTheDefaultTab()
     {
         var cut = RenderDialog(SetupChart(null));
@@ -349,6 +361,7 @@ public sealed class ChartDetailsDialogTests : TestContext
     ///     what keeps recording a score one tap away from the widgets that exist to record.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "DETAILS-010")]
     public void InitialTabDecidesWhereTheDialogOpens()
     {
         var cut = RenderDialog(SetupChart(null), ChartDetailsDialog.DetailsTab.Stats);
@@ -366,6 +379,7 @@ public sealed class ChartDetailsDialogTests : TestContext
     ///     so the tab is not offered at all rather than opening onto nothing.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "DETAILS-007")]
     public void SignedOutThereIsNoScoreHistoryTab()
     {
         var cut = RenderDialog(SetupChart(null));
@@ -380,6 +394,7 @@ public sealed class ChartDetailsDialogTests : TestContext
     ///     disabled — which is the state everyone but the owner sees on the day this merges.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "DETAILS-009")]
     public void TheCommentsTabIsGatedOffByDefault()
     {
         var cut = RenderDialog(SetupChart(null));
@@ -393,6 +408,7 @@ public sealed class ChartDetailsDialogTests : TestContext
     ///     rather than merely quiet. User.IsAdmin is a computed Guid, so this needs no flag.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "DETAILS-009")]
     public void TheSiteAdminSeesCommentsWithTheGateStillClosed()
     {
         _currentUser.Setup(u => u.IsLoggedIn).Returns(true);
@@ -434,6 +450,7 @@ public sealed class ChartDetailsDialogTests : TestContext
     ///     chart-change callback for what is one piece of state in here.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "DETAILS-012")]
     public void TappingASimilarChartSwapsTheDialogAndLeavesACrumbBack()
     {
         var anchor = SetupChart(null);
@@ -486,6 +503,8 @@ public sealed class ChartDetailsDialogTests : TestContext
     ///     answers null, so every other test in this file doubles as the absent case.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "DETAILS-007")]
+    [Trait("Verifies", "STEPS-001")]
     public void StepsTabAppearsOnlyWhenATimelineIsBanked()
     {
         SetupStepChart();
@@ -496,6 +515,8 @@ public sealed class ChartDetailsDialogTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "DETAILS-007")]
+    [Trait("Verifies", "STEPS-001")]
     public void NoTimelineMeansNoStepsTab()
     {
         var cut = RenderDialog(SetupChart(null));
@@ -541,6 +562,7 @@ public sealed class ChartDetailsDialogTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "DETAILS-008")]
     public async Task TheStepsTabHostsTheCommentPanelWhenCommentsAreOn()
     {
         CommentsOn();
@@ -553,6 +575,7 @@ public sealed class ChartDetailsDialogTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "DETAILS-009")]
     public async Task WithCommentsOffTheStepsTabCarriesNoPanel()
     {
         SetupStepChart();
@@ -564,6 +587,7 @@ public sealed class ChartDetailsDialogTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "DETAILS-013")]
     public async Task OpenThreadFromTheStripLandsOnTheCommentsTabFocused()
     {
         var comment = Anchored(33.45m);
@@ -579,6 +603,7 @@ public sealed class ChartDetailsDialogTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "DETAILS-013")]
     public async Task AStripHandoffDoesNotOutliveTheOpening()
     {
         var comment = Anchored(33.45m);
@@ -605,6 +630,7 @@ public sealed class ChartDetailsDialogTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "DETAILS-013")]
     public async Task ATimeChipInTheCommentsTabLandsOnTheStepsTab()
     {
         var comment = Anchored(33.45m);
@@ -618,6 +644,7 @@ public sealed class ChartDetailsDialogTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "DETAILS-013")]
     public void WithoutABankedTimelineTheChipIsALabel()
     {
         var comment = Anchored(33.45m);
@@ -634,6 +661,8 @@ public sealed class ChartDetailsDialogTests : TestContext
     ///     steps by, BPM, notes — and it reads on every tab, not only Chart Stats.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "DETAILS-003")]
+    [Trait("Verifies", "DETAILS-004")]
     public void TheHeaderCarriesTheIdentityLineOnEveryTab()
     {
         var chart = SetupChart(null) with { StepArtist = Name.From("SPHAM"), NoteCount = 1111 };
@@ -649,6 +678,7 @@ public sealed class ChartDetailsDialogTests : TestContext
 
     /// <summary>A chart the catalog knows less about drops the missing pieces rather than printing blanks.</summary>
     [Fact]
+    [Trait("Verifies", "DETAILS-004")]
     public void TheIdentityLineDropsWhatTheCatalogLacks()
     {
         var cut = RenderDialog(SetupChart(null), ChartDetailsDialog.DetailsTab.Leaderboard);
@@ -734,6 +764,7 @@ public sealed class ChartDetailsDialogTests : TestContext
     ///     catalog only names prints nothing, the day standing for it. No channel, no row.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CHANNEL-013")]
     public void ADebutWithNoRerateShowsOneEventAndNoChannelRow()
     {
         var stamp = new VersionStamp(MixEnum.Exceed2, "Release", new DateOnly(2004, 11, 30), 1);

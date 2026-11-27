@@ -17,6 +17,7 @@ public sealed class ScoreChangeFoldTests
     private static readonly Guid Chart = Guid.NewGuid();
 
     [Fact]
+    [Trait("Verifies", "BATCH-004")]
     public void AChartThatBecameAPassIsANewPassEvenIfItWentUpFirst()
     {
         // A break raised to a higher break, then passed: the pass is what happened to the chart.
@@ -31,6 +32,7 @@ public sealed class ScoreChangeFoldTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-004")]
     public void AnUpscoreAfterANewPassDoesNotTurnItBackIntoAnUpscore()
     {
         var fold = new ScoreChangeFold();
@@ -44,6 +46,7 @@ public sealed class ScoreChangeFoldTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-004")]
     public void AChartRaisedTwiceReadsAsOneStepFromWhereThePlayerStarted()
     {
         // The walk raised it to 960k and the re-read raised it again to 980k: the announcement says

@@ -39,6 +39,7 @@ public sealed class ChartsSrpTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-002")]
     public async Task AFilteredUrlLandsFilteredRefiltersInPlaceAndCardsLinkToTheChartPage()
     {
         // Landing from a shared link: the query string IS the filter state.
@@ -103,6 +104,7 @@ public sealed class ChartsSrpTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-003")]
     public async Task TheOldPagesParameterNamesStillLandFiltered()
     {
         // Pre-redesign shared links keep working as read-time aliases.

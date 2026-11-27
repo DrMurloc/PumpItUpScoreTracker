@@ -25,6 +25,7 @@ public sealed class FolderBaselineBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SKILLS-004")]
     public void ABadgeMostOfTheFolderLacksCountsAsUniqueAndOneEverybodyHasDoesNot()
     {
         // Ten charts: one carries splits, nine carry mid-6.
@@ -80,6 +81,7 @@ public sealed class FolderBaselineBuilderTests
     ///     covered as its judged note counts are.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-004")]
     public void TheHoldShareRowStoresTheFolderOuterDeciles()
     {
         var charts = Enumerable.Range(1, 10)
@@ -108,6 +110,7 @@ public sealed class FolderBaselineBuilderTests
     ///     they still get a prevalence, which is what the ✦ rule reads.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-005")]
     public void WholeChartBadgesCarryNoPrevalenceBecauseTheyCarryNoCoverage()
     {
         var sustained = new ChartBadgeProfile(Guid.NewGuid(),
@@ -161,6 +164,7 @@ public sealed class FolderBaselineBuilderTests
     ///     and not one chart could say it had brackets.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-005")]
     public void ACommonTechniqueIsHarderToClaimThanARareOne()
     {
         // Twenty charts. Brackets are everywhere at a middling share; splits are on two.
@@ -187,6 +191,7 @@ public sealed class FolderBaselineBuilderTests
     ///     hold piucenter's own #1 and #2 picks and show neither.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-005")]
     public void ATechniqueWhoseFolderMaximumIsTinyIsStillClaimable()
     {
         var charts = Enumerable.Range(0, 19).Select(_ => Chart(("run", 0.5m)))

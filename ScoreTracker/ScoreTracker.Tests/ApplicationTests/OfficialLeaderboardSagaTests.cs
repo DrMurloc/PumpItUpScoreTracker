@@ -194,6 +194,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-007")]
     public async Task AnImportAnnouncesOnceWithTheTitlesItFound()
     {
         // The account's titles ride the run's one announcement; the Ledger decides whether that is a
@@ -212,6 +213,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-007")]
     public async Task TheAnnouncementCarriesWhatEverySaveChangedUnderTheRunsSession()
     {
         var chartA = new ChartBuilder().Build();
@@ -243,6 +245,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-007")]
     public async Task AScoreTypedJustBeforeTheRunIsAnnouncedWithIt()
     {
         // Its two-minute batch would otherwise announce mid-run, beside the run's capture: two cards for
@@ -278,6 +281,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-001")]
     public async Task EverySaveAnImportMakesIsLeftForTheRunToAnnounce()
     {
         var f = ArrangeImport(
@@ -294,6 +298,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-007")]
     public async Task TheRunAnnouncesBeforeItReportsThatChartsFinishedSaving()
     {
         // "Charts finished saving" is what the page and the nav pulse treat as done; by then the
@@ -315,6 +320,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-009")]
     public async Task AnImportThatFailsAfterSavingAnnouncesWhatItSavedOnceAndStillFails()
     {
         // The saved score is real and a later import will never bring it back (the record already
@@ -341,6 +347,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-009")]
     public async Task AFailureAfterTheAnnouncementNeverAnnouncesASecondTime()
     {
         var f = ArrangeImport(
@@ -357,6 +364,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-009")]
     public async Task AShutdownMidImportLeavesTheAnnouncementToStartupRecovery()
     {
         // The token is cancelled: the process is going away, and the startup pass replays the whole
@@ -386,6 +394,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-009")]
     public async Task APageBookmarkFailureStillAnnouncesWhatTheRunSaved()
     {
         var f = ArrangeImport(
@@ -827,6 +836,7 @@ public sealed class OfficialLeaderboardSagaTests
     [InlineData(ImportKind.Check, false)]
     [InlineData(ImportKind.DeepScan, true)]
     [InlineData(ImportKind.DeepScan, false)]
+    [Trait("Verifies", "BEST-008")]
     public async Task BothPassesReadBrokenBestsExactlyWhenThePlayerChose(ImportKind kind, bool includeBroken)
     {
         // The check told the player their account was complete while walking past every broken best a
@@ -844,6 +854,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-007")]
     public async Task ACheckAnnouncesBothPassesOnceAndFinishesOnce()
     {
         // The import used to announce and report "Charts finished saving" after its own pass, then the

@@ -36,6 +36,8 @@ public sealed class ChartUrlResolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "CPAGE-001")]
+    [Trait("Verifies", "CPAGE-003")]
     public async Task HistoricalTripleResolvesAgainstThatMixAndRedirectsToTheCurrentCanonical()
     {
         // The workshop scenario: the chart was D19 in XX, rerated D20 in Phoenix. /xx/…/d19
@@ -54,6 +56,7 @@ public sealed class ChartUrlResolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "CPAGE-003")]
     public async Task SlottedTriplesResolveTheirOwnChartAndDuplicateRowsResolveDeterministically()
     {
         // Hard 6 and Crazy 6 share a song and a level — the slot-aware slug splits them.
@@ -84,6 +87,7 @@ public sealed class ChartUrlResolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "CPAGE-003")]
     public async Task UnknownMixSongOrDifficultyResolvesToNothing()
     {
         SetupEmptyCatalogs();
@@ -99,6 +103,7 @@ public sealed class ChartUrlResolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "CPAGE-001")]
     public async Task ChartsAbsentFromTheDefaultMixFallBackToTheNewestMixCarryingThem()
     {
         // Removed content keeps a canonical: the newest catalog that still carries it.
@@ -113,6 +118,7 @@ public sealed class ChartUrlResolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "CPAGE-003")]
     public async Task CatalogReadsAreCachedPerMix()
     {
         var chartId = Guid.NewGuid();

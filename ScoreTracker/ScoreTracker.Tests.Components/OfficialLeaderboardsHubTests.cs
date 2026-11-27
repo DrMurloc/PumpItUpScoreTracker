@@ -475,6 +475,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
             Array.Empty<OfficialFloorMarkRecord>());
 
     [Fact]
+    [Trait("Verifies", "DETAILS-010")]
     public async Task ThisWeekWorldFirstOpensChartDetailsOnTheOfficialBoard()
     {
         var chart = MakeChart("1948", ChartType.Double, 29);
@@ -498,6 +499,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DETAILS-001")]
     public async Task ThisWeekHeroFirstOpensChartDetails()
     {
         var chart = MakeChart("1948", ChartType.Double, 29);
@@ -518,6 +520,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
 
     /// <summary>The jacket is the tap target on a phone, where the song name is the first thing to go.</summary>
     [Fact]
+    [Trait("Verifies", "DETAILS-001")]
     public async Task ThisWeekNewNumberOneJacketOpensChartDetails()
     {
         var chart = MakeChart("1948", ChartType.Double, 29);
@@ -633,6 +636,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DETAILS-010")]
     public async Task APlayersTop50CardOpensChartDetailsOnTheOfficialBoard()
     {
         var chart = MakeChart("1948", ChartType.Double, 29);
@@ -650,6 +654,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DETAILS-010")]
     public async Task APlayersPlacementOpensChartDetailsOnTheOfficialBoard()
     {
         var chart = MakeChart("1948", ChartType.Double, 29);
@@ -846,6 +851,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     ///     chip still reads the section's Supplemented switch, as it does from every other page.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "DETAILS-010")]
     public async Task APopularityCardOpensChartDetailsOnTheWorldBoard()
     {
         var hottest = MakeChart("Papasito", ChartType.Single, 14);

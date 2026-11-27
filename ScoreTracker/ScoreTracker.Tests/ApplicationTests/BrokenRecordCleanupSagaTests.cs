@@ -34,6 +34,7 @@ public sealed class BrokenRecordCleanupSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-012")]
     public async Task TheCountCoversEveryPhoenixScoringMixAndNoLegacyOne()
     {
         // Shown at zero rather than hidden, so the card can say "nothing to clean up" instead of
@@ -84,6 +85,7 @@ public sealed class BrokenRecordCleanupSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-012")]
     public async Task EachMixThatLostRowsAnnouncesItSoDerivedStateRecomputes()
     {
         // Pumbility, titles and folder lamps are computed from the records that just went, so the
@@ -102,6 +104,7 @@ public sealed class BrokenRecordCleanupSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-012")]
     public async Task AMixWithNothingToCleanUpAnnouncesNothing()
     {
         // The announcement ends in a rating and title recompute, so firing it for a mix that lost

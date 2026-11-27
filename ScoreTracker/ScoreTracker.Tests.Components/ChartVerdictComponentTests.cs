@@ -58,6 +58,7 @@ public sealed class ChartVerdictComponentTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CPAGE-011")]
     public void VerdictCardLeadsWithTheFirstHeadlineFacetAndRendersTierChips()
     {
         IReadOnlyList<ChartVerdictFacet> facets = new ChartVerdictFacet[]
@@ -79,6 +80,7 @@ public sealed class ChartVerdictComponentTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CPAGE-017")]
     public void HistoryTimelineRendersDebutReratesAndDeltas()
     {
         var history = new HistoryVerdict(MixEnum.XX, new[]

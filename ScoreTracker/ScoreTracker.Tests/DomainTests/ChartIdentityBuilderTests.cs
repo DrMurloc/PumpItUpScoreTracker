@@ -113,6 +113,7 @@ public sealed class ChartIdentityBuilderTests
     ///     Headless Chicken S21 (15.8%) and Hi-Bi D21 (16.8%) are the real ones.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-019")]
     public void ALimbPredictedBadgeNeedsTheNotePatternItIsMadeOf()
     {
         var folder = new Folder().AddCharts(20, Geometry(), ("run", 0.5m));
@@ -139,6 +140,7 @@ public sealed class ChartIdentityBuilderTests
     [InlineData(22.5, true)]
     [InlineData(14.3, false)]
     [InlineData(11.2, false)]
+    [Trait("Verifies", "SKILLS-010")]
     public void TheLongestRunIsAClaimWhenItIsMostOfTheChart(double sharePercent, bool expected)
     {
         var folder = new Folder().AddCharts(20, Geometry(), ("run", 0.5m));
@@ -159,6 +161,8 @@ public sealed class ChartIdentityBuilderTests
     ///     keeps a bracket pick off a chart that does not bracket.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-005")]
+    [Trait("Verifies", "SKILLS-016")]
     public void ADominanceOnlyPickIsCarriedAsTheirOpinionButNeverAsOurMeasurement()
     {
         var folder = new Folder().AddCharts(20, Geometry(), ("bracket", 0.45m), ("mid6_doubles", 0.5m));
@@ -190,6 +194,7 @@ public sealed class ChartIdentityBuilderTests
     ///     chart holding the folder record still failed. A percentile always exists.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-012")]
     public void TheChartWithTheMostOfABadgeInItsFolderClaimsIt()
     {
         // A folder whose doublestep coverages top out at exactly the subject's own value.
@@ -211,6 +216,7 @@ public sealed class ChartIdentityBuilderTests
     ///     Kitty is actually in.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-012")]
     public void ACommonTechniqueTakesMoreThanAFewSegmentsToClaim()
     {
         var folder = new Folder()
@@ -233,6 +239,7 @@ public sealed class ChartIdentityBuilderTests
     ///     door that badge had left.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-019")]
     public void BracketBadgesAreVetoedOnAChartThatBarelyBrackets()
     {
         var folder = new Folder().AddCharts(20, Geometry(), ("run", 0.5m));
@@ -256,6 +263,7 @@ public sealed class ChartIdentityBuilderTests
     ///     owner's line for BSPower was "Hardest 10s: Drills 90 degree twists", which is this.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-015")]
     public void TheHardestStretchIsOneChipCarryingItsLengthAndItsBadges()
     {
         var folder = new Folder().AddCharts(20, Geometry(), ("run", 0.5m));
@@ -283,6 +291,8 @@ public sealed class ChartIdentityBuilderTests
     [InlineData(0.29, false, IdentityTier.Feature)]
     [InlineData(0.62, false, IdentityTier.Identity)]
     [InlineData(0.80, true, IdentityTier.Identity)]
+    [Trait("Verifies", "SKILLS-014")]
+    [Trait("Verifies", "SKILLS-015")]
     public void AHardStretchIsNamedLongBeforeItIsCalledASpike(double peakiness, bool expectSpike,
         IdentityTier? expectedTier)
     {
@@ -306,6 +316,7 @@ public sealed class ChartIdentityBuilderTests
     [Theory]
     [InlineData(1.0, true)]
     [InlineData(0.9948, false)]
+    [Trait("Verifies", "SKILLS-006")]
     public void HalfDoubleMeansTheChartNeverLeavesTheMiddleSix(double mid6, bool expected)
     {
         var folder = new Folder().AddCharts(20, Geometry(), ("run", 0.5m));
@@ -323,6 +334,7 @@ public sealed class ChartIdentityBuilderTests
     ///     and calling it that would be the measure lying about its one job.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-007")]
     public void AChartThatCrossesHardIsNotTwistlessNoMatterHowRarelyItTurns()
     {
         var folder = new Folder().AddCharts(20, Geometry(), ("run", 0.5m));
@@ -342,6 +354,7 @@ public sealed class ChartIdentityBuilderTests
     ///     true if the constant moves.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-008")]
     public void SpeedOnlyClaimsAChartAtTheExtremes()
     {
         var folder = new Folder();
@@ -375,6 +388,7 @@ public sealed class ChartIdentityBuilderTests
     ///     chart is actually long.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-013")]
     public void SustainedNeedsTheFolderToAgreeTheChartIsLong()
     {
         var folder = new Folder().AddCharts(20, Geometry(tension: 30m), ("run", 0.5m));
@@ -391,6 +405,7 @@ public sealed class ChartIdentityBuilderTests
     ///     measurement, not a claim, exactly like the Speed bands.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-009")]
     public void HoldShareClaimsAChartOnlyAtTheOuterDeciles()
     {
         var folder = new Folder();
@@ -407,6 +422,7 @@ public sealed class ChartIdentityBuilderTests
     ///     something where holds are what is normal.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-009")]
     public void FewHoldsSaysNothingWhereHoldsAreNotTheNorm()
     {
         var folder = new Folder();
@@ -425,6 +441,7 @@ public sealed class ChartIdentityBuilderTests
     ///     folder that appears later the day it exists.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-009")]
     public void HoldClaimsNeedFifteenMeasuredPeers()
     {
         var thin = new Folder();
@@ -444,6 +461,7 @@ public sealed class ChartIdentityBuilderTests
     ///     either way. Destination SHORT CUT D20 is the calibration case.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-009")]
     public void AHighHoldClaimNeedsAFileThatCanAccountForIt()
     {
         var folder = new Folder();
@@ -475,6 +493,7 @@ public sealed class ChartIdentityBuilderTests
     ///     jacks stay exactly as refused as they were.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-009")]
     public void ThatKittyClaimsHoldHeavyOnceTheNoteCountArrives()
     {
         var folder = new Folder();
@@ -506,6 +525,7 @@ public sealed class ChartIdentityBuilderTests
     ///     models it as it stood WITHOUT hold data: every other axis still has to stay silent.)
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-003")]
     public void AChartThatEarnsNothingClaimsNothing()
     {
         // The real D22 numbers: its 28.6% side-on sits under the folder's p90 of 32.3%, and its
@@ -529,6 +549,7 @@ public sealed class ChartIdentityBuilderTests
     ///     twist-heavy, and naming only the first describes a different chart.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-003")]
     public void GeometryClaimsStackWhenAChartEarnsBoth()
     {
         var folder = new Folder().AddCharts(20, Geometry(sideOn: 0.20m), ("run", 0.5m));
@@ -547,6 +568,7 @@ public sealed class ChartIdentityBuilderTests
     ///     than as a muted fallback, because a second opinion is still an opinion.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-016")]
     public void AChartThatStandsOutNowhereSaysWhatPiucenterSaid()
     {
         var folder = new Folder().AddCharts(20, Geometry(), ("mid6_doubles", 0.6m), ("run", 0.5m));
@@ -569,6 +591,7 @@ public sealed class ChartIdentityBuilderTests
     ///     up in — no per-level table anywhere.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-011")]
     public void TheFirstChartInAFolderToCarryABadgeAtAllIsMarkedUnique()
     {
         var folder = new Folder().AddCharts(30, Geometry(), ("jack", 0.5m), ("doublestep", 0.4m));
@@ -585,6 +608,7 @@ public sealed class ChartIdentityBuilderTests
     ///     quality and nothing else, where a measured badge carries its number.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-020")]
     public void WholeChartQualitiesRenderWithoutACoverageNumber()
     {
         var folder = new Folder().AddCharts(20, Geometry(tension: 20m), ("run", 0.5m));

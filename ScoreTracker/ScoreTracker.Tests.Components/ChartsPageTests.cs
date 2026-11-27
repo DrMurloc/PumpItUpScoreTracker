@@ -111,6 +111,7 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-001")]
     public void TheStackRendersHeaderCountAndCards()
     {
         var cut = RenderComponent<Charts>();
@@ -126,6 +127,7 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-019")]
     public void CardsKeepTheirHrefSoANewTabStillReachesTheChartPage()
     {
         // Clicking opens the dialog, but the anchor stays real: the status bar previews the
@@ -141,6 +143,8 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DETAILS-001")]
+    [Trait("Verifies", "CHARTS-019")]
     public void ClickingACardOpensTheDetailsDialogInsteadOfNavigating()
     {
         var cut = RenderComponent<Charts>();
@@ -162,6 +166,8 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-002")]
+    [Trait("Verifies", "CHARTS-004")]
     public void ASongNameFilterBecomesAChipCountsOnTheFunnelAndRequeries()
     {
         var cut = RenderComponent<Charts>();
@@ -181,6 +187,7 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-005")]
     public void TheFilterDrawerClosesFromItsFootAsWellAsItsHead()
     {
         // On a phone the drawer is taller than the screen, so the header's ✕ has scrolled
@@ -196,6 +203,7 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-004")]
     public void ClearAllReturnsToTheBareQuery()
     {
         var cut = RenderComponent<Charts>();
@@ -250,6 +258,7 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-007")]
     public void ChartTypeChipsSpellTypesOutCarryCountsAndHideWhatTheMixLacks()
     {
         _mediator.Setup(m => m.Send(It.IsAny<SearchChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -277,6 +286,7 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-005")]
     public void ScoreStateChipsAreMultiSelect()
     {
         SignIn();
@@ -297,6 +307,7 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-005")]
     public void TheDrawerOpensOnTheBasicsUntilTheLongTailIsPicked()
     {
         var cut = RenderComponent<Charts>();
@@ -311,6 +322,7 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-006")]
     public void APickedFilterRendersAndTheChoiceIsRemembered()
     {
         ShowEveryFilter();
@@ -327,6 +339,7 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-006")]
     public void DroppingAFilterFromThePickListClearsWhatItWasFiltering()
     {
         // The rule that makes the pick list safe: a filter you stop showing stops applying.
@@ -350,6 +363,7 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-006")]
     public void AFilterArrivingByUrlShowsItselfWithoutBeingPicked()
     {
         // The saved pick list does not include song type, but this link filters by it. If the
@@ -365,6 +379,7 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-012")]
     public void EveryRangeFacetOffersTwoDraggableThumbsThatFilter()
     {
         // Field-test round 3: every range facet was dead. They were written as
@@ -395,6 +410,7 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-011")]
     public void AnonymousVisitorsGetNoScoreStateFilterOrMyOverlay()
     {
         var cut = RenderComponent<Charts>();
@@ -408,6 +424,7 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-011")]
     public void SignedInVisitorsSearchAsThemselves()
     {
         SignIn();
@@ -422,6 +439,7 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-009")]
     public void TheBadgeCloudTogglesGranularBadgesWithResultCounts()
     {
         ShowEveryFilter();
@@ -462,6 +480,8 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-006")]
+    [Trait("Verifies", "CHARTS-010")]
     public void TheVoteFacetStaysOutOfAPhoenixFamilyMix()
     {
         ShowEveryFilter();
@@ -477,6 +497,7 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-016")]
     public void TheStepArtistIsAlwaysOnTheCard()
     {
         // It used to hide behind a Display switch. It is part of what a chart is, so it just
@@ -491,6 +512,8 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DETAILS-007")]
+    [Trait("Verifies", "CHARTS-019")]
     public void OfficialPlacesDecorateCardsWithoutTouchingLegacyMixes()
     {
         var modern = MakeResult("District 1", 21);
@@ -526,6 +549,8 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-015")]
+    [Trait("Verifies", "CHARTS-017")]
     public void DensityCyclesCardsStickersAndTableAndPersists()
     {
         var cut = RenderComponent<Charts>();
@@ -551,6 +576,7 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-018")]
     public void TableHeadersCarryTheSortAndTheSortChipRetires()
     {
         var cut = RenderComponent<Charts>();
@@ -572,6 +598,7 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-001")]
     public void ThePageSearchesTheSelectedMix()
     {
         var cut = RenderComponent<Charts>();
@@ -610,6 +637,8 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-008")]
+    [Trait("Verifies", "CHARTS-006")]
     public async Task VersionFacetHidesOnAMixWithASinglePatch()
     {
         ShowEveryFilter();
@@ -627,6 +656,7 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-009")]
     public async Task VersionChipsCarryCountsAndTheThroughSelectPicksEverythingUpToTheChoice()
     {
         ShowEveryFilter();
@@ -649,6 +679,7 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-009")]
     public async Task DebutsOnlyToggleNarrowsTheQueryAndReadsAsAChip()
     {
         ShowEveryFilter();
@@ -667,6 +698,7 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-010")]
     public void ADebutFlagInTheUrlNarrowsTheQueryAndReadsAsAChip()
     {
         SeedVersions(("1.00.0", 10), ("1.01.0", 20));
@@ -679,6 +711,8 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-010")]
+    [Trait("Verifies", "CHARTS-002")]
     public void AVersionInTheUrlFiltersTheQueryAndReadsAsAChip()
     {
         SeedVersions(("1.00.0", 10), ("1.01.0", 20));
@@ -691,6 +725,7 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-010")]
     public void ASharedLinkWithAThroughSelectionReadsAsOneChipBeforeTheDrawerEverOpens()
     {
         SeedVersions(("1.00.0", 10), ("1.01.0", 20), ("2.00.0", 30));
@@ -705,6 +740,7 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-009")]
     public async Task NonNumericVersionNamesNeverBecomeHeaders()
     {
         ShowEveryFilter();
@@ -722,6 +758,7 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-009")]
     public async Task TwoMajorsGetHeadersAndAnUnnumberedNameRidesUnlabelled()
     {
         ShowEveryFilter();
@@ -739,6 +776,8 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-008")]
+    [Trait("Verifies", "CHARTS-006")]
     public async Task VersionFacetHidesUntilSomeChartCarriesAPatch()
     {
         ShowEveryFilter();
@@ -776,6 +815,7 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHANNEL-010")]
     public async Task ChannelChipsCarryCountsInTheGamesOrderAndAPickNarrowsTheQuery()
     {
         ShowEveryFilter();
@@ -800,6 +840,8 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHANNEL-003")]
+    [Trait("Verifies", "CHARTS-006")]
     public async Task ChannelFacetHidesOnAMixWhoseSongsCarryNoChannel()
     {
         ShowEveryFilter();
@@ -816,6 +858,8 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHANNEL-011")]
+    [Trait("Verifies", "CHARTS-002")]
     public void AChannelInTheUrlFiltersTheQueryAndReadsAsAChip()
     {
         SeedChannels(Channel.Original, Channel.KPop, Channel.Xross);

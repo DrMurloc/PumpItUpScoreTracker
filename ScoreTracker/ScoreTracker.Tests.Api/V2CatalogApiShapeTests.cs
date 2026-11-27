@@ -53,6 +53,7 @@ public sealed class V2CatalogApiShapeTests
 
     [Fact]
     [Trait("Verifies", "APICONV-006")]
+    [Trait("Verifies", "CATALOG-003")]
     public async Task MixListCarriesTheScoringModelDiscriminator()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetMixesQuery>(), It.IsAny<CancellationToken>()))
@@ -92,6 +93,7 @@ public sealed class V2CatalogApiShapeTests
     [Fact]
     [Trait("Verifies", "APICONV-006")]
     [Trait("Verifies", "APICONV-007")]
+    [Trait("Verifies", "CATALOG-016")]
     public async Task SongsExposeArtistDurationAndBpm()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetSongsQuery>(), It.IsAny<CancellationToken>()))
@@ -128,6 +130,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "CATALOG-018")]
     public async Task ChartCarriesPerMixLevelAndTheSlotAwareDifficulty()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -171,6 +174,7 @@ public sealed class V2CatalogApiShapeTests
     // Arcade is the enum's zero value, so the golden above would pass on a row that never read the
     // song at all. A cut that is not the default is what shows the field is the song's.
     [Fact]
+    [Trait("Verifies", "CATALOG-018")]
     public async Task ChartCarriesTheSongsCutBesideItsOwnType()
     {
         var shortCut = ApiTestData.Chart1 with { Song = ApiTestData.Chart1.Song with { Type = SongType.ShortCut } };
@@ -203,6 +207,7 @@ public sealed class V2CatalogApiShapeTests
     // Null, not zero and not the listed level. Every mix but Phoenix and XX has no measurement at
     // all, and a tool reading a missing value as 0 would rank them as the easiest charts in the game.
     [Fact]
+    [Trait("Verifies", "CATALOG-018")]
     public async Task AChartWithNoMeasurementReportsNullRatherThanZero()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -263,6 +268,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PIUC-022")]
     public async Task ChartSkillsCarryNpsAndTheJoinedSkillFamilies()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartSkillProfilesQuery>(), It.IsAny<CancellationToken>()))
@@ -507,6 +513,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PIUC-021")]
     public async Task AnUnanalysedChartIs404WithAnExplanation()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartSkillProfilesQuery>(), It.IsAny<CancellationToken>()))
@@ -574,6 +581,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-003")]
     public async Task ChartCarriesBothTimelinesAndTheirDates()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -590,6 +598,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-004")]
     public async Task VersionsListCarriesTheDateTheOrderAndWhatEachPatchAdded()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetMixVersionsQuery>(), It.IsAny<CancellationToken>()))
@@ -645,6 +654,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-005")]
     public async Task AddedByVersionKeepsEverythingUpToAndIncludingItAndNeverAnUnknownPatch()
     {
         SeedPhoenixVersions();
@@ -655,6 +665,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-005")]
     public async Task AddedAfterVersionIsStrictlyAfter()
     {
         SeedPhoenixVersions();
@@ -665,6 +676,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-006")]
     public async Task AddedInVersionTakesACommaListOrARepeatedParameter()
     {
         SeedPhoenixVersions();
@@ -678,6 +690,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-005")]
     public async Task AddedAfterADateIsExclusiveOfTheDay()
     {
         SeedPhoenixVersions();
@@ -689,6 +702,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-005")]
     public async Task DebutedInVersionKeepsOnlyChartsThatFirstAppearedInThatPatchOfThisMix()
     {
         SeedPhoenixVersions();
@@ -699,6 +713,8 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-003")]
+    [Trait("Verifies", "VERSION-005")]
     public async Task DebutFalseKeepsTheCarryOversWhoseRowsNameTheOlderMixesPatch()
     {
         SeedPhoenixVersions();
@@ -714,6 +730,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-005")]
     public async Task ARandomDrawWithDebutedInNarrowsThePicksAndSetsTheFlag()
     {
         SeedPhoenixVersions();
@@ -780,6 +797,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-006")]
     public async Task AnUnknownVersionIsAProblemPointingAtTheVersionsList()
     {
         SeedPhoenixVersions();
@@ -794,6 +812,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-005")]
     public async Task ARandomDrawCarriesThePickedPatchesIntoItsSettings()
     {
         SeedPhoenixVersions();
@@ -807,6 +826,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-007")]
     public async Task ARandomDrawWhoseFilterReachesNoPatchIsEmptyRatherThanUnfiltered()
     {
         SeedPhoenixVersions();
@@ -860,6 +880,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHANNEL-006")]
     public async Task ChannelsListCarriesTheTokenTheDisplayNameTheOrderAndTheCounts()
     {
         SeedPhoenix2Channels();
@@ -916,6 +937,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHANNEL-007")]
     public async Task ChartCarriesTheSongsChannelOnTheMix()
     {
         SeedPhoenix2Channels();
@@ -927,6 +949,7 @@ public sealed class V2CatalogApiShapeTests
 
     [Fact]
     [Trait("Verifies", "APICONV-009")]
+    [Trait("Verifies", "CHANNEL-008")]
     public async Task ChannelFilterKeepsThePickedChannelsAndTakesACommaListOrARepeatedParameter()
     {
         SeedPhoenix2Channels();
@@ -941,6 +964,7 @@ public sealed class V2CatalogApiShapeTests
 
     [Fact]
     [Trait("Verifies", "APICONV-009")]
+    [Trait("Verifies", "CHANNEL-009")]
     public async Task AChannelTheMixDoesNotOfferIsAProblemPointingAtTheChannelsList()
     {
         SeedPhoenix2Channels();
@@ -965,6 +989,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHANNEL-008")]
     public async Task SongsTakeTheChannelFilterAndNeverMatchASongWithNone()
     {
         SeedPhoenix2Channels();
@@ -988,6 +1013,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHANNEL-008")]
     public async Task ARandomDrawPassesThePickedChannelsToTheSettings()
     {
         SeedPhoenix2Channels();
@@ -1058,6 +1084,7 @@ public sealed class V2CatalogApiShapeTests
 
     [Fact]
     [Trait("Verifies", "APICONV-009")]
+    [Trait("Verifies", "CATALOG-017")]
     public async Task SongTypeFilterKeepsThePickedCutsAndTakesACommaListOrARepeatedParameter()
     {
         SeedOneChartPerCut();
@@ -1186,6 +1213,7 @@ public sealed class V2CatalogApiShapeTests
     // Enum.TryParse merges a comma list into one bitwise value: Single | Double is Double.
     [Fact]
     [Trait("Verifies", "APICONV-009")]
+    [Trait("Verifies", "CATALOG-017")]
     public async Task TheTypeFilterIsAUnionOfACommaListOrARepeatedParameter()
     {
         SeedOneChartPerType();

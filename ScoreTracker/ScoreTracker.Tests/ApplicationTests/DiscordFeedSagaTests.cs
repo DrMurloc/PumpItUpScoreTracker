@@ -77,6 +77,7 @@ public sealed class DiscordFeedSagaTests
             .Where(x => x != null));
 
     [Fact]
+    [Trait("Verifies", "VIDEO-005")]
     public async Task WeeklyFeedPostsAResultCardPerChartPlusTheLineup()
     {
         var chart = new ChartBuilder().WithSongName("District 1").WithType(ChartType.Double).WithLevel(24)

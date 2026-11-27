@@ -282,6 +282,7 @@ public sealed class RandomizerSagaTests
     // ── The patches a draw may pull from (docs/design/chart-versions.md §4) ─────────────────
 
     [Fact]
+    [Trait("Verifies", "VERSION-005")]
     public async Task GetIncludedRandomChartsKeepsOnlyThePickedPatchesAndDropsChartsWithNoKnownPatch()
     {
         var (accessor, userId) = UserAccessor();
@@ -302,6 +303,7 @@ public sealed class RandomizerSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-005")]
     public async Task GetIncludedRandomChartsWithDebutTrueKeepsOnlyChartsThatFirstAppearedInTheMix()
     {
         var (accessor, userId) = UserAccessor();
@@ -322,6 +324,7 @@ public sealed class RandomizerSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-008")]
     public async Task GetIncludedRandomChartsWithNoPatchPickedDrawsFromEveryPatchIncludingUnknown()
     {
         var (accessor, userId) = UserAccessor();
@@ -341,6 +344,7 @@ public sealed class RandomizerSagaTests
     // ── The channels a draw may pull from (docs/design/song-channels.md §5) ────────────────
 
     [Fact]
+    [Trait("Verifies", "CHANNEL-014")]
     public async Task GetIncludedRandomChartsKeepsOnlyThePickedChannelsAndDropsSongsWithNoChannel()
     {
         var (accessor, userId) = UserAccessor();
@@ -361,6 +365,7 @@ public sealed class RandomizerSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHANNEL-014")]
     public async Task GetIncludedRandomChartsWithNoChannelPickedDrawsFromEveryChannelIncludingUnknown()
     {
         var (accessor, userId) = UserAccessor();

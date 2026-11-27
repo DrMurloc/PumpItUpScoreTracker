@@ -33,6 +33,7 @@ public sealed class StageBreakCauseSolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-007")]
     public void ARunEndingOnItsFirstGreatNamesPerfectGame()
     {
         // The End of the World ft. Skizzo S20, 77% of the way in on a single great. Nothing but
@@ -45,6 +46,7 @@ public sealed class StageBreakCauseSolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-007")]
     public void ARunCanNameBothAPlateAndAGrade()
     {
         // Antique Serenade D23: the first good/bad/miss took Ultimate Game, and the same
@@ -56,6 +58,7 @@ public sealed class StageBreakCauseSolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-007")]
     public void AFirstMissWithNoBadsBeforeItNamesExtremeGameRatherThanSuperbGame()
     {
         // Both would have fired. Extreme is the higher target, and the highest match wins.
@@ -76,6 +79,7 @@ public sealed class StageBreakCauseSolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-007")]
     public void AMessyRunWithBadsAndMissesIsLeftAlone()
     {
         var cause = StageBreakCauseSolver.Solve(666, 62, 39, 27, 61, 1000, 21, MixEnum.Phoenix2);
@@ -84,6 +88,7 @@ public sealed class StageBreakCauseSolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-007")]
     public void ARunThatEndedSevenPerfectNotesInIsFlaggedButNotNamed()
     {
         // RexBmxTwo's Pavane: his partner was off-pad, the command fired on the other side and
@@ -95,6 +100,7 @@ public sealed class StageBreakCauseSolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-007")]
     public void AChartWithNoKnownLevelMakesNoClaimAtAll()
     {
         var cause = StageBreakCauseSolver.Solve(806, 1, 0, 0, 4, 1000, null, MixEnum.Phoenix2);
@@ -104,6 +110,7 @@ public sealed class StageBreakCauseSolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-007")]
     public void AChartWithNoNoteCountStillNamesAPlateButNeverAGrade()
     {
         // The plate rule reads judgements alone; the grade rule cannot run without the count.
@@ -141,6 +148,7 @@ public sealed class StageBreakCauseSolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-007")]
     public void SixMissesThatLeaveLifeUnderTheCruellestOrderingAreNotALifebarDeath()
     {
         // 115 perfects and 6 misses at level 24. The cruellest ordering of those judgements still
@@ -224,6 +232,7 @@ public sealed class StageBreakCauseSolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-007")]
     public void TwoCrossableLinesAreSettledByEvenlySpreadBreaks()
     {
         // Six misses 90% of the way in could have left SSS or SSS+ just gone. Spread evenly, they
@@ -313,6 +322,7 @@ public sealed class StageBreakCauseSolverTests
     ///     level or note count is unknown, because the rule needs only the miss count.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "HISTORY-007")]
     public void FiftyOneMissesIsAWalkOffEvenWithNothingElseKnown()
     {
         var cause = StageBreakCauseSolver.Solve(500, 10, 5, 3, 51, null, null, MixEnum.Phoenix2);
@@ -324,6 +334,7 @@ public sealed class StageBreakCauseSolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-007")]
     public void FiftyMissesStaysBelowTheWall()
     {
         var cause = StageBreakCauseSolver.Solve(500, 10, 5, 3, 50, null, null, MixEnum.Phoenix2);
@@ -373,12 +384,14 @@ public sealed class StageBreakCauseSolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-007")]
     public void JudgementsThatOutnumberTheChartCrossNothing()
     {
         Assert.Empty(StageBreakCauseSolver.CrossableGrades(900, 0, 0, 0, 6, 800, MixEnum.Phoenix2));
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-007")]
     public void EveryPlateOneJudgementBrokeIsListedStrictestFirst()
     {
         // A lone bad is at once the first non-perfect, the first good/bad/miss and the first
@@ -396,6 +409,7 @@ public sealed class StageBreakCauseSolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-008")]
     public void ReplaysOfOneChartShareTheGradeEveryRunCouldHaveCrossed()
     {
         // Two runs on one chart. Six misses could have left SSS or SSS+ just gone, and alone the
@@ -411,6 +425,7 @@ public sealed class StageBreakCauseSolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-008")]
     public void AStreakWithNoGradeInCommonLeavesEachRunItsOwnAnswer()
     {
         // Ugly Dee S17 twice: the first run could only have crossed SSS and the second only SSS+, so
@@ -426,6 +441,7 @@ public sealed class StageBreakCauseSolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-008")]
     public void TwoGradesInCommonTakeTheLineMostRunsGuess()
     {
         // Eleven misses twice: either run could have left SS+ or SSS just gone, and spread evenly
@@ -465,6 +481,7 @@ public sealed class StageBreakCauseSolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-008")]
     public void AStreakDropsThePlatesItsReplaysRuleOut()
     {
         // Caprice of DJ Otada S21, six runs in one session. Every run could have crossed SSS. Two also
@@ -507,6 +524,7 @@ public sealed class StageBreakCauseSolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-008")]
     public void ARunThatFitsNoTargetSitsOutTheStreak()
     {
         // Seven straight perfects fit no plate and no grade, so the player's own command could not

@@ -353,6 +353,7 @@ public sealed class TitlesPageTests : ComponentTestBase
     ///     the dialog lands back on the title the player was reading.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "DETAILS-001")]
     public async Task TappingTheCardOpensChartDetailsOverTheDrawer()
     {
         WithCharts(XxSingleBoss);

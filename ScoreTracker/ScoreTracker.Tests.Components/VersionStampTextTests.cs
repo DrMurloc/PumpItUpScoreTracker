@@ -14,6 +14,7 @@ namespace ScoreTracker.Tests.Components;
 public sealed class VersionStampTextTests
 {
     [Fact]
+    [Trait("Verifies", "VERSION-011")]
     public void ANumberedPatchWithADatePrintsBoth()
     {
         var stamp = new VersionStamp(MixEnum.Phoenix, "2.06.0", new DateOnly(2024, 12, 26), 160);
@@ -23,6 +24,7 @@ public sealed class VersionStampTextTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-011")]
     public void ANumberedPatchWithoutADatePrintsTheVersionAlone()
     {
         Assert.Equal("v1.06.0", VersionStampText.Short(new VersionStamp(MixEnum.Prime, "1.06.0", null, 60)));
@@ -31,6 +33,7 @@ public sealed class VersionStampTextTests
     [Theory]
     [InlineData("Release")]
     [InlineData("Pre-v1.10")]
+    [Trait("Verifies", "VERSION-011")]
     public void ANamedVersionIsNoPatchAndLeavesTheDayAlone(string name)
     {
         var stamp = new VersionStamp(MixEnum.ObgSeasonEvolution, name, new DateOnly(2000, 9, 3), 1);
@@ -40,6 +43,7 @@ public sealed class VersionStampTextTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-011")]
     public void ANamedVersionWithNoDayNamesItselfRatherThanNothing()
     {
         Assert.Equal("Release", VersionStampText.Short(new VersionStamp(MixEnum.Extra, "Release", null, 1)));

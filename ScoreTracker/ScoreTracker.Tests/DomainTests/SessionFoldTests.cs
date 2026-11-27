@@ -11,6 +11,7 @@ public sealed class SessionFoldTests
     private static readonly DateTimeOffset Evening = new(2026, 9, 23, 18, 0, 0, TimeSpan.Zero);
 
     [Fact]
+    [Trait("Verifies", "UNDO-004")]
     public void FiveImportsInAnHourAreOneSession()
     {
         // The owner's case: each import stores its own session, and each one fired its own
@@ -25,6 +26,7 @@ public sealed class SessionFoldTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-004")]
     public void EightHoursWithoutAnImportEndASession()
     {
         var night = Import(Evening, Evening.AddHours(2));
@@ -34,6 +36,7 @@ public sealed class SessionFoldTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-004")]
     public void ExactlyEightHoursApartIsStillOneSession()
     {
         // The envelope extends at exactly eight hours too; the two sides must end sessions alike.
@@ -44,6 +47,7 @@ public sealed class SessionFoldTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-004")]
     public void TheGapIsMeasuredFromTheLatestImportActivityTheSessionHolds()
     {
         // A long import that runs past a short one: the third starts more than eight hours after
@@ -58,6 +62,7 @@ public sealed class SessionFoldTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-004")]
     public void AnOldDatedPlayInAnImportPullsNoOtherNightIn()
     {
         // The bug check's shape: an import run on Sep 5 carrying a stage break the site dated to
@@ -75,6 +80,7 @@ public sealed class SessionFoldTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-004")]
     public void ImportsGroupByWhenTheyRanWhateverTheirPlaysSay()
     {
         // Monday night's plays imported Tuesday at 09:00, then Tuesday's at 12:00: two imports three
@@ -93,6 +99,7 @@ public sealed class SessionFoldTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-004")]
     public void AStoredSessionWithNoImportTimeIsNeverGrouped()
     {
         // No import time recorded — a CSV upload, an API request, anything before the table shipped
@@ -110,6 +117,7 @@ public sealed class SessionFoldTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-003")]
     public void APreCaptureDayStandsAloneAndKeepsNoId()
     {
         var day = new StoredSessionKey(null, new DateOnly(2026, 6, 10), MixEnum.Phoenix,
@@ -124,6 +132,7 @@ public sealed class SessionFoldTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-004")]
     public void AMixIsItsOwnTimeline()
     {
         // Phoenix and Phoenix 2 imported minutes apart are two sessions: mix is the one thing that

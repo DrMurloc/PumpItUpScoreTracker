@@ -23,6 +23,7 @@ public sealed class LegacyBestAttemptPolicyTests
         new(grade, broken, score == null ? null : (XXScore?)score.Value, on ?? Then);
 
     [Fact]
+    [Trait("Verifies", "BEST-010")]
     public void ABetterScoreRaisesTheScoreAndLeavesTheGradeAlone()
     {
         var stored = Attempt(XXLetterGrade.SS, 900_000);
@@ -34,6 +35,7 @@ public sealed class LegacyBestAttemptPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-010")]
     public void ABetterGradeRaisesTheGradeAndLeavesTheScoreAlone()
     {
         var stored = Attempt(XXLetterGrade.A, 950_000);
@@ -49,6 +51,7 @@ public sealed class LegacyBestAttemptPolicyTests
     ///     Phoenix forbids and legacy requires.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "BEST-010")]
     public void TheBestCanBeAGradeAndAScoreFromDifferentRuns()
     {
         var first = Attempt(XXLetterGrade.SSS, 700_000);
@@ -63,6 +66,7 @@ public sealed class LegacyBestAttemptPolicyTests
     ///     grade-only submission has to mean "leave the score alone", never "the score is gone".
     /// </summary>
     [Fact]
+    [Trait("Verifies", "BEST-010")]
     public void AGradeOnlySubmissionNeverClearsAStoredScore()
     {
         var stored = Attempt(XXLetterGrade.A, 900_000);
@@ -84,6 +88,7 @@ public sealed class LegacyBestAttemptPolicyTests
 
     /// <summary>A pass outranks a break whatever the letters — the same call Phoenix makes.</summary>
     [Fact]
+    [Trait("Verifies", "BEST-010")]
     public void APassOutranksABreakEvenWithAWorseLetter()
     {
         var stored = Attempt(XXLetterGrade.SSS, 900_000, broken: true);
@@ -97,6 +102,7 @@ public sealed class LegacyBestAttemptPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-010")]
     public void ABrokenRunNeverDisplacesAPassingGrade()
     {
         var stored = Attempt(XXLetterGrade.B, 700_000);
@@ -119,6 +125,7 @@ public sealed class LegacyBestAttemptPolicyTests
 
     /// <summary>The date marks the last real improvement, so a no-op re-import cannot restamp it.</summary>
     [Fact]
+    [Trait("Verifies", "BEST-010")]
     public void TheDateMovesOnlyWhenSomethingImproved()
     {
         var stored = Attempt(XXLetterGrade.SS, 900_000);

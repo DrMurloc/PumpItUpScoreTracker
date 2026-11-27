@@ -77,6 +77,7 @@ public sealed class SearchChartsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-013")]
     public async Task DefaultSortIsLevelDescendingWithScoringLevelTiebreak()
     {
         var easy21 = Guid.NewGuid();
@@ -96,6 +97,7 @@ public sealed class SearchChartsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-013")]
     public async Task ScoringLevelSortUsesCommunityVoteForLegacyResults()
     {
         var mild = Guid.NewGuid();
@@ -124,6 +126,7 @@ public sealed class SearchChartsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-010")]
     public async Task TierSourceSplitsByScoringFamily()
     {
         var phoenixChart = Guid.NewGuid();
@@ -157,6 +160,7 @@ public sealed class SearchChartsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-008")]
     public async Task LevelRangeMatchesTheChartsLevelInThisMix()
     {
         var inRange = Guid.NewGuid();
@@ -176,6 +180,7 @@ public sealed class SearchChartsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-008")]
     public async Task BadgeFilterMatchesHighlightedTopThreeOnly()
     {
         var dominant = Guid.NewGuid();
@@ -202,6 +207,7 @@ public sealed class SearchChartsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-008")]
     public async Task NpsFilterSilentlyExcludesUnmatchedCharts()
     {
         var matched = Guid.NewGuid();
@@ -225,6 +231,7 @@ public sealed class SearchChartsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-001")]
     public async Task PagingSlicesAfterTheTotalIsCounted()
     {
         SeedMix(MixEnum.Phoenix,
@@ -244,6 +251,7 @@ public sealed class SearchChartsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-008")]
     public async Task SongNameContainsIsACaseInsensitiveSubstringMatch()
     {
         SeedMix(MixEnum.Phoenix,
@@ -305,6 +313,7 @@ public sealed class SearchChartsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-011")]
     public async Task ScoreStateFiltersJudgeTheRecordInThisMix()
     {
         var played = Guid.NewGuid();
@@ -331,6 +340,7 @@ public sealed class SearchChartsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-011")]
     public async Task FamilyScoreFiltersJudgeEachRowByItsOwnFamilyOnly()
     {
         var modern = Guid.NewGuid();
@@ -367,6 +377,7 @@ public sealed class SearchChartsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-011")]
     public async Task RecordedDateRangeReadsTheLinkedRecord()
     {
         var recent = Guid.NewGuid();
@@ -391,6 +402,7 @@ public sealed class SearchChartsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-007")]
     public async Task FacetCountsDescribeTheFilteredSetForEnumFacets()
     {
         var single = Guid.NewGuid();
@@ -433,6 +445,7 @@ public sealed class SearchChartsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-024")]
     public async Task CommunityBundlesAreCachedBetweenSearches()
     {
         SeedMix(MixEnum.Phoenix, MakeChart(Guid.NewGuid(), MixEnum.Phoenix, "Cached", 20));
@@ -456,6 +469,8 @@ public sealed class SearchChartsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-008")]
+    [Trait("Verifies", "CHARTS-008")]
     public async Task VersionFilterKeepsThePickedPatchesAndDropsChartsWithNoKnownPatch()
     {
         var launch = Guid.NewGuid();
@@ -475,6 +490,8 @@ public sealed class SearchChartsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-009")]
+    [Trait("Verifies", "CHARTS-007")]
     public async Task VersionFacetCountsWithItsOwnFilterLiftedAndNeverCountsAnUnknownPatch()
     {
         SeedMix(MixEnum.Phoenix2,
@@ -495,6 +512,8 @@ public sealed class SearchChartsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-009")]
+    [Trait("Verifies", "CHARTS-008")]
     public async Task DebutsOnlyKeepsChartsThatFirstAppearedInTheMixInViewAndCountsChipsTheSameWay()
     {
         var native = Guid.NewGuid();
@@ -513,6 +532,7 @@ public sealed class SearchChartsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-013")]
     public async Task NewestContentSortsByDebutMixEraThenDebutPatchWithAnUnknownPatchAtItsMixTail()
     {
         var launchNative = Guid.NewGuid();
@@ -545,6 +565,8 @@ public sealed class SearchChartsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHANNEL-010")]
+    [Trait("Verifies", "CHARTS-008")]
     public async Task ChannelFilterKeepsThePickedChannelsAndDropsSongsWithNoneOnThisMix()
     {
         var kpop = Guid.NewGuid();
@@ -566,6 +588,8 @@ public sealed class SearchChartsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHANNEL-010")]
+    [Trait("Verifies", "CHARTS-007")]
     public async Task ChannelFacetCountsWithItsOwnFilterLiftedAndNeverCountsASongWithNoChannel()
     {
         SeedMix(MixEnum.Phoenix2,

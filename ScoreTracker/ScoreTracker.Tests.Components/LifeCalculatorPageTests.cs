@@ -64,6 +64,7 @@ public sealed class LifeCalculatorPageTests : ComponentTestBase
     ///     — the bar is already clamped at max — which reads as a broken page.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "LIFECALC-004")]
     public void OpensAtSongStartNotOnAFullBar()
     {
         var page = RenderComponent<LifeCalculator>();
@@ -74,6 +75,8 @@ public sealed class LifeCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "LIFECALC-006")]
+    [Trait("Verifies", "LIFECALC-007")]
     public async Task OneMissFromOutWaitsUntilTheNextMissWouldEndTheRun()
     {
         // Four misses from song start leave 105 life: inside the red zone, three misses from out.
@@ -93,6 +96,7 @@ public sealed class LifeCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "LIFECALC-002")]
     public async Task APerfectAtSongStartActuallyMovesTheBar()
     {
         var page = RenderComponent<LifeCalculator>();
@@ -103,6 +107,8 @@ public sealed class LifeCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "LIFECALC-001")]
+    [Trait("Verifies", "LIFECALC-009")]
     public async Task AMissFromAFullBarCosts270()
     {
         var page = RenderComponent<LifeCalculator>();
@@ -116,6 +122,8 @@ public sealed class LifeCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "LIFECALC-008")]
+    [Trait("Verifies", "LIFECALC-010")]
     public async Task TheStepToggleMultipliesTheWholePress()
     {
         var page = RenderComponent<LifeCalculator>();
@@ -134,6 +142,7 @@ public sealed class LifeCalculatorPageTests : ComponentTestBase
     ///     which overshoots in steps of 50 — so every tick of the drag quietly bled life.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "LIFECALC-005")]
     public async Task DraggingTheLevelSliderDoesNotChangeLife()
     {
         var page = RenderComponent<LifeCalculator>();
@@ -156,6 +165,7 @@ public sealed class LifeCalculatorPageTests : ComponentTestBase
     ///     finger; now the circuit hears the release, and the script paints the number in between.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "LIFECALC-005")]
     public void TheLevelSliderIsHeardOnlyOnRelease()
     {
         var page = RenderComponent<LifeCalculator>();
@@ -167,6 +177,7 @@ public sealed class LifeCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "LIFECALC-005")]
     public async Task DroppingToALowerLevelClampsLifeToTheNewMaximum()
     {
         var page = RenderComponent<LifeCalculator>();
@@ -180,6 +191,7 @@ public sealed class LifeCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "LIFECALC-008")]
     public async Task TheStepBadgeOnlyShowsWhenTheStepIsMoreThanOne()
     {
         var page = RenderComponent<LifeCalculator>();
@@ -196,6 +208,8 @@ public sealed class LifeCalculatorPageTests : ComponentTestBase
     ///     next perfect pays nothing at all.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "LIFECALC-002")]
+    [Trait("Verifies", "LIFECALC-010")]
     public async Task AMissLeavesTheNextPerfectPayingNothing()
     {
         var page = RenderComponent<LifeCalculator>();
@@ -212,6 +226,7 @@ public sealed class LifeCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "LIFECALC-002")]
     public async Task GoodsMoveNeitherLifeNorMultiplier()
     {
         var page = RenderComponent<LifeCalculator>();
@@ -225,6 +240,8 @@ public sealed class LifeCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "LIFECALC-007")]
+    [Trait("Verifies", "LIFECALC-011")]
     public async Task ThePhoenix2NoteLightsUpOnlyAtFullOverflow()
     {
         var page = RenderComponent<LifeCalculator>();
@@ -241,6 +258,7 @@ public sealed class LifeCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "LIFECALC-015")]
     public async Task TheLadderRowsPickTheLevel()
     {
         var page = RenderComponent<LifeCalculator>();
@@ -252,6 +270,7 @@ public sealed class LifeCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "LIFECALC-013")]
     public async Task TheBudgetLeadsWithTheCliffAndSaysWhenAThresholdCannotBeBought()
     {
         var page = RenderComponent<LifeCalculator>();
@@ -269,6 +288,7 @@ public sealed class LifeCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "LIFECALC-016")]
     public async Task SwitchingChartViewsMovesThePressedState()
     {
         var page = RenderComponent<LifeCalculator>();
@@ -284,6 +304,8 @@ public sealed class LifeCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "LIFECALC-004")]
+    [Trait("Verifies", "LIFECALC-015")]
     public void TheLadderListsEveryLevelAndMarksTheCurrentOne()
     {
         var page = RenderComponent<LifeCalculator>();
@@ -295,6 +317,7 @@ public sealed class LifeCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "LIFECALC-018")]
     public async Task TheProvenanceNoteIsCollapsedUntilAskedFor()
     {
         var page = RenderComponent<LifeCalculator>();

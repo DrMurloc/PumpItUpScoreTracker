@@ -20,6 +20,7 @@ public sealed class PhoenixScoreFileExampleTests
     private static readonly IStringLocalizer Localizer = PassThroughLocalizer();
 
     [Fact]
+    [Trait("Verifies", "SHEET-011")]
     public void ARowWhoseSongTheMixLacksTakesTheClosestChartOfItsType()
     {
         // No Switronic here: the stage-break row lands on the Doubles chart nearest its level, and not on the
@@ -43,6 +44,7 @@ public sealed class PhoenixScoreFileExampleTests
     }
 
     [Fact]
+    [Trait("Verifies", "SHEET-011")]
     public void NoTwoRowsShareAChart()
     {
         // Two charts cannot fill five rows; a repeated chart would only overwrite itself on the way back in,
@@ -60,6 +62,7 @@ public sealed class PhoenixScoreFileExampleTests
     }
 
     [Fact]
+    [Trait("Verifies", "SHEET-011")]
     public void ARiseExampleWritesItsThreeMarksAClearWithNoMarkAndHalfDoubles()
     {
         var catalog = new[]
@@ -86,6 +89,7 @@ public sealed class PhoenixScoreFileExampleTests
     [InlineData(MixEnum.Phoenix2, "piu-scores-example-phoenix-2.csv")]
     [InlineData(MixEnum.Rise, "piu-scores-example-rise.csv")]
     [InlineData(MixEnum.RiseArcade, "piu-scores-example-rise-arcade.csv")]
+    [Trait("Verifies", "SHEET-011")]
     public void TheFileIsNamedForItsMix(MixEnum mix, string fileName)
     {
         Assert.Equal(fileName, PhoenixScoreFileExample.FileName(mix));

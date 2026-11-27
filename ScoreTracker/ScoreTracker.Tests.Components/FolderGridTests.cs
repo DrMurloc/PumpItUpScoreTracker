@@ -21,6 +21,7 @@ public sealed class FolderGridTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CATALOG-009")]
     public void SinglesTabStopsAt26_NoHarderSingleChartExistsYet()
     {
         var cut = RenderComponent<FolderGrid>(p => p.Add(x => x.InitialCategory, ChartTypeCategory.Single));
@@ -40,6 +41,7 @@ public sealed class FolderGridTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CATALOG-009")]
     public void CoOpTabShowsPlayerCountsOnly()
     {
         var cut = RenderComponent<FolderGrid>(p => p.Add(x => x.InitialCategory, ChartTypeCategory.CoOp));
@@ -51,6 +53,7 @@ public sealed class FolderGridTests : ComponentTestBase
     // RISE is singles and half-doubles: two tabs, the second named for the one chart type its
     // doubles folder holds, and no CoOp tab at all (docs/design/rise.md §3.1).
     [Fact]
+    [Trait("Verifies", "CATALOG-008")]
     public void RiseOffersHalfDoublesInsteadOfDoublesAndHasNoCoOpTab()
     {
         var cut = RenderComponent<FolderGrid>(p => p
@@ -65,6 +68,7 @@ public sealed class FolderGridTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CATALOG-008")]
     public void AMixWithOrdinaryDoublesStillSaysDoubles()
     {
         var cut = RenderComponent<FolderGrid>(p => p

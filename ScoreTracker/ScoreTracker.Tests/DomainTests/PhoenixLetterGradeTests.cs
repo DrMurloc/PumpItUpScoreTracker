@@ -20,6 +20,7 @@ public sealed class PhoenixLetterGradeTests
     [InlineData(919999, PhoenixLetterGrade.AA, PhoenixLetterGrade.APlus)]
     [InlineData(925000, PhoenixLetterGrade.AAPlus, PhoenixLetterGrade.AA)]
     [InlineData(939999, PhoenixLetterGrade.AAPlus, PhoenixLetterGrade.AA)]
+    [Trait("Verifies", "PSCALC-002")]
     public void ATierBoundariesGradeOneRungLowerOnPhoenix2(int score, PhoenixLetterGrade phoenix,
         PhoenixLetterGrade phoenix2)
     {
@@ -34,6 +35,7 @@ public sealed class PhoenixLetterGradeTests
     [InlineData(970000, PhoenixLetterGrade.S)]
     [InlineData(990000, PhoenixLetterGrade.SSS)]
     [InlineData(1000000, PhoenixLetterGrade.SSSPlus)]
+    [Trait("Verifies", "PSCALC-002")]
     public void AaaAndAboveAreIdenticalAcrossMixes(int score, PhoenixLetterGrade expected)
     {
         Assert.Equal(expected, PhoenixScore.From(score).LetterGradeFor(MixEnum.Phoenix));
@@ -41,6 +43,7 @@ public sealed class PhoenixLetterGradeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-002")]
     public void TheSubAaaRecutSplitsNineHundredThousandByMix()
     {
         // 900k is AA on the Phoenix table and A+ on Phoenix 2 — there is no mix-less
@@ -67,6 +70,7 @@ public sealed class PhoenixLetterGradeTests
     [InlineData(500000, PhoenixLetterGrade.D)]
     [InlineData(499999, PhoenixLetterGrade.F)]
     [InlineData(0, PhoenixLetterGrade.F)]
+    [Trait("Verifies", "PSCALC-002")]
     public void RiseGradesOnNineRungsWithNoPlusTiers(int score, PhoenixLetterGrade expected)
     {
         Assert.Equal(expected, PhoenixScore.From(score).LetterGradeFor(MixEnum.Rise));
@@ -78,6 +82,7 @@ public sealed class PhoenixLetterGradeTests
     [InlineData(608610, PhoenixLetterGrade.C)]
     [InlineData(678406, PhoenixLetterGrade.B)]
     [InlineData(777366, PhoenixLetterGrade.A)]
+    [Trait("Verifies", "PSCALC-002")]
     public void TheRiseLowFloorsReadEveryRecordedResultScreenTheWayTheGameDid(int score, PhoenixLetterGrade shown)
     {
         // The owner's 2026-09-22 Warm Up screens (1948 S26; docs/design/rise.md §5.2) bracket the
@@ -87,6 +92,7 @@ public sealed class PhoenixLetterGradeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-003")]
     public void TheRiseLadderHasExactlyTheNineGradesTheGameShows()
     {
         Assert.Equal(new[]
@@ -101,6 +107,7 @@ public sealed class PhoenixLetterGradeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-002")]
     public void AGradeOffTheRiseLadderHasNoFloorThere()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => PhoenixLetterGrade.SSSPlus.GetMinimumScoreFor(MixEnum.Rise));
@@ -110,6 +117,7 @@ public sealed class PhoenixLetterGradeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-002")]
     public void Phoenix2FloorForAGradeResolvesBackToThatGrade()
     {
         foreach (var grade in System.Enum.GetValues<PhoenixLetterGrade>())

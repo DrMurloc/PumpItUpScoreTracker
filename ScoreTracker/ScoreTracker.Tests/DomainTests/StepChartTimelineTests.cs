@@ -132,6 +132,7 @@ public class StepChartTimelineTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-004")]
     public void ChartLevelTimingOverridesTheSongs()
     {
         var data = Build(Wrap("10000\n10000\n10000\n10000",
@@ -141,6 +142,7 @@ public class StepChartTimelineTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-004")]
     public void AnUnsupportedEncodingKeepsBeatsAndDropsTheTimeline()
     {
         var data = Build(Wrap("10000\n10000", "#OFFSET:0;\n#BPMS:0=120,1=-120;"));

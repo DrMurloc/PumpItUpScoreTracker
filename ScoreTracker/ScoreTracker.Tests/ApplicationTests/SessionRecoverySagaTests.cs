@@ -80,6 +80,7 @@ public sealed class SessionRecoverySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-011")]
     public async Task ReplayingAnUnprocessedSessionRepublishesItsBatch()
     {
         var ctx = new SagaContext();
@@ -125,6 +126,7 @@ public sealed class SessionRecoverySagaTests
     ///     announcing a session twice.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "BATCH-011")]
     public async Task AnAlreadyProcessedSessionIsNotReplayed()
     {
         var ctx = new SagaContext();
@@ -145,6 +147,7 @@ public sealed class SessionRecoverySagaTests
     [Theory]
     [InlineData(3, 0)]
     [InlineData(0, 2)]
+    [Trait("Verifies", "BATCH-011")]
     public async Task AnAlreadyAnnouncedSessionIsNotReplayed(int newCount, int upscoreCount)
     {
         var ctx = new SagaContext();
@@ -178,6 +181,7 @@ public sealed class SessionRecoverySagaTests
     ///     marked, or it stays a candidate on every boot from here on.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "BATCH-011")]
     public async Task ASessionWithNothingToAnnounceIsMarkedProcessedAnyway()
     {
         var ctx = new SagaContext();
@@ -228,6 +232,7 @@ public sealed class SessionRecoverySagaTests
     ///     if this process dies again before capture finishes.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "BATCH-011")]
     public async Task ReplayDoesNotStampTheMarkerItself()
     {
         var ctx = new SagaContext();
@@ -243,6 +248,7 @@ public sealed class SessionRecoverySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-011")]
     public async Task CapturingHighlightsStampsTheSessionProcessed()
     {
         var ctx = new SagaContext();

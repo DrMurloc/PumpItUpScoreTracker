@@ -38,6 +38,7 @@ public sealed class BackfillMaxCombosConsumerTests
     private static readonly PhoenixScore Score = new ScoreScreen(900, 40, 5, 2, 3, 947).CalculatePhoenixScore;
 
     [Fact]
+    [Trait("Verifies", "HISTORY-013")]
     public async Task EveryPlayerWithAJudgedRowInEitherStoreIsVisitedAndBothStoresAreWritten()
     {
         var ctx = new ConsumerContext();
@@ -61,6 +62,7 @@ public sealed class BackfillMaxCombosConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-013")]
     public async Task ACorrectedNoteCountChangesTheAnswerOnTheNextPress()
     {
         // The row's stored combo is irrelevant: everything is re-derived from the catalog as it
@@ -83,6 +85,7 @@ public sealed class BackfillMaxCombosConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-013")]
     public async Task APassOnAChartWithNoCountIsSolvedAgainstItsOwnTotal()
     {
         // A RISE chart the catalog has learned no count for: the pass judged all 950 of its notes,
@@ -103,6 +106,7 @@ public sealed class BackfillMaxCombosConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-013")]
     public async Task AStageBreakRowSolvesToNothingAndUnjudgedRowsAreNeverRead()
     {
         var ctx = new ConsumerContext();

@@ -14,6 +14,7 @@ public sealed class ChartTypeCategoryTests
     [InlineData(ChartType.DoublePerformance, ChartTypeCategory.Double)]
     [InlineData(ChartType.HalfDouble, ChartTypeCategory.Double)]
     [InlineData(ChartType.CoOp, ChartTypeCategory.CoOp)]
+    [Trait("Verifies", "CATALOG-008")]
     public void EveryTypeCountsInOneFolder(ChartType type, ChartTypeCategory expected)
     {
         Assert.Equal(expected, type.Category());

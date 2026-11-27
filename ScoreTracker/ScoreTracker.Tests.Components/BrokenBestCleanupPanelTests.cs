@@ -43,6 +43,7 @@ public sealed class BrokenBestCleanupPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-012")]
     public void TheButtonNamesHowManyRecordsAreAboutToGo()
     {
         // The count IS the guard here, the same way the scoped delete's blast-radius label is.
@@ -54,6 +55,7 @@ public sealed class BrokenBestCleanupPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-012")]
     public void EveryPhoenixScoringMixIsListedEvenAtZero()
     {
         // Rendering only what it found would be indistinguishable from forgetting to look.
@@ -66,6 +68,7 @@ public sealed class BrokenBestCleanupPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-012")]
     public void WithNothingBrokenTheCardSaysSoAndCannotBePressed()
     {
         var cut = RenderComponent<BrokenBestCleanupPanel>();
@@ -77,6 +80,7 @@ public sealed class BrokenBestCleanupPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-012")]
     public void OneMixWithBrokenRecordsGetsNoRedundantPerMixShortcut()
     {
         Counts((MixEnum.Phoenix, 0), (MixEnum.Phoenix2, 268));
@@ -104,6 +108,7 @@ public sealed class BrokenBestCleanupPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-012")]
     public async Task ThePerMixShortcutScopesToThatMixAlone()
     {
         Counts((MixEnum.Phoenix, 3), (MixEnum.Phoenix2, 268));
@@ -120,6 +125,7 @@ public sealed class BrokenBestCleanupPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-012")]
     public async Task TheCardRereadsItsCountsAfterCleaningUp()
     {
         // Leaving the old number standing would invite a second press against rows already gone.
