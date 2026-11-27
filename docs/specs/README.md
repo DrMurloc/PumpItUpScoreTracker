@@ -32,6 +32,32 @@ bounded-context folder: the spec, its prefix, and what it covers.
 - [Channels](catalog/song-channels.md) (CHANNEL): the folder a song sits in on each mix
 - [Step chart](catalog/step-chart.md) (STEPS): a chart's arrows, sections and where runs ended
 
+### chart-intelligence
+
+- [Chart Stats](chart-intelligence/chart-stats.md) (CSTATS): a chart's difficulty, passes, scores, letters, plates and history
+- [Community tier lists](chart-intelligence/community-tier-lists.md) (CTIER): Pass Difficulty, Score Difficulty, PG and Chabala
+- [Download image](chart-intelligence/download-image.md) (DLIMG): a picture of the list you are looking at
+- [Folder Stats](chart-intelligence/folder-stats.md) (FSTATS): where you stand in a tier list folder
+- [Hardmode charts](chart-intelligence/hardmode-charts.md) (HMLIST): the week's rarest charts and the difficulty glow
+- [Personalized Breakdown](chart-intelligence/personalized-breakdown.md) (PERSBRK): how your personalized list was built
+- [Personalized](chart-intelligence/personalized-tier-list.md) (PERSTL): a folder ranked against players like you
+- [PUMBILITY top 50s by title](chart-intelligence/pumbility-presence.md) (PRESENCE): where a chart sits on the PUMBILITY ladder
+- [PUMBILITY tier lists](chart-intelligence/pumbility-tier-list.md) (PMBTL): which charts players keep in their top 50
+- [Scoring levels and Difficulty By Letter](chart-intelligence/scoring-levels.md) (SCLVL): how hard a chart is to score
+- [Similar charts](chart-intelligence/similar-charts.md) (SIMILAR): the charts that play like this one
+- [Speed](chart-intelligence/speed-tier-list.md) (SPEED): a folder banded by notes per second
+- [Tier Lists](chart-intelligence/tier-lists.md) (TIERS): a folder's charts in sections by how hard they are
+
+### communities
+
+- [Communities](communities/communities.md) (CMTY): the directory, joining, leaving, invites, World and regions
+- [Community leaderboard](communities/community-leaderboard.md) (CBOARD): a community's rankings
+- [Community members](communities/community-members.md) (MEMBERS): roles, permissions, bans and the creator's settings
+- [The PIU Scores bot](communities/discord-bot.md) (BOT): /piu commands, how posts render, and the gateway watchdog
+- [Discord feeds](communities/discord-feeds.md) (FEEDS): registering a channel, and the Weekly Charts and Daily Step posts
+- [Discord title roles](communities/discord-roles.md) (ROLES): a community's server, its role table and the nightly check
+- [Discord session cards](communities/session-cards.md) (CARD): a community channel's card per session, and the titles card
+
 ### identity
 
 - [Account purge](identity/account-purge.md) (PURGE): permanently deleting merged-away and deleted accounts
