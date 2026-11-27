@@ -177,7 +177,9 @@ past the left edge.
 A signed-in player MUST see their avatar at the right of the app bar, and clicking it MUST open a menu headed by
 their name - followed by their GameTag in parentheses when they have one - and holding Import Scores, Account (to
 `/Account`) and Logout, which signs them out. A visitor MUST see a sign-in icon there instead, titled "Login" and
-linking to `/Login`. A change to the player's GameTag or avatar MUST show in the app bar from the next page they open.
+linking to `/Login`. A new avatar, and a GameTag an official import brings, MUST show in the app bar from the next page they open; a
+GameTag changed any other way - a deletion request, its cancel, a merge undone - MUST leave the old one showing until
+the next official import.
 Which avatar a player wears is stated by the avatar spec, signing in and out by the sign-in spec, and the pulse the
 avatar shows during an import by the Import Scores spec.
 

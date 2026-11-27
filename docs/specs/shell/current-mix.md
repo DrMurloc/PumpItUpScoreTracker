@@ -139,6 +139,9 @@ MUST show another mix instead, as the table says, while the mix pill still names
 | the PUMBILITY section, when the mix in view has no PUMBILITY | Phoenix's PUMBILITY |
 | a tier list's Personalized Breakdown, when the mix in view has no PUMBILITY | nothing: the visitor is sent to `/TierLists` |
 | Mix Changes | the two mixes its address names, or its default pair (see MIXDIFF-002) |
+| the Sessions page | every mix's sessions, whatever the mix in view (see SESSION-002) |
+| `/Pumbility/Phoenix1` | Phoenix 2's, shown only when Phoenix 2 is the mix in view (see PMBP1-001) |
+| the Phoenix recap | Phoenix's (see RECAP-001) |
 
 #### Scenario: an XX visitor on the chart list
 - **GIVEN** a visitor's browser last picked XX

@@ -44,7 +44,8 @@ characters falling back to the system's own Korean or Japanese face.
 ### Requirement: THEME-002 The theme follows the mix in view
 Unless Site Theme pins one (see THEME-003), a page MUST wear the theme of the mix in view (see CURMIX-005),
 read when the page loads - also on a page that shows another mix's content (see CURMIX-007) - and a visitor who
-is not signed in MUST always wear it. Switching the mix reloads the page, and the reloaded page MUST wear the new
+is not signed in MUST always wear it; the Phoenix recap's deck alone covers its page in its own palette whatever
+the theme (see RECAP-006). Switching the mix reloads the page, and the reloaded page MUST wear the new
 mix's theme.
 
 #### Scenario: switching from Phoenix to Phoenix 2
@@ -192,16 +193,20 @@ than the difficulty colors, as the table says, so none of them is ever red.
 - **THEN** its tier wears the Prism color, not a difficulty color
 
 ### Requirement: THEME-011 Plates and letter grades wear the plate metals
-Plates MUST be colored on a four-metal ladder and letter grades MUST wear the metal of their tier, as the
-table says, the same in every theme. A grade below A MUST be green, a chart with no plate (unplayed) MUST
+Each plate MUST wear its own color, two shades of each of four metals, and each letter grade MUST wear the
+color of the plate the table pairs it with, the same in every theme. A grade below A MUST be green, a chart with no plate (unplayed) MUST
 be purple, and a grade that is not on the ladder MUST be grey.
 
-| Metal | Plates | Letter grades |
+| Metal | Plate | Letter grades in its color |
 |---|---|---|
-| ice blue | Perfect Game, Ultimate Game | SSS+, SSS |
-| gold | Extreme Game, Superb Game | SS+, SS, S+, S |
-| silver | Marvelous Game, Talented Game | AAA+, AAA |
-| copper | Fair Game, Rough Game | AA+, AA, A+, A |
+| ice blue | Perfect Game | SSS+ |
+| ice blue | Ultimate Game | SSS |
+| gold | Extreme Game | SS+, SS |
+| gold | Superb Game | S+, S |
+| silver | Marvelous Game | AAA+ |
+| silver | Talented Game | AAA |
+| copper | Fair Game | AA+, AA |
+| copper | Rough Game | A+, A |
 | green | - | B, C, D, F |
 
 #### Scenario: an AAA+ on the By-Level Breakdown
