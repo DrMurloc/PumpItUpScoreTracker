@@ -72,6 +72,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     // ── This Week ────────────────────────────────────────────────────────────
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-004")]
     public void ThisWeekShowsTheFirstSnapshotEmptyStateBeforeAnySeal()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetWeeklyHighlightsQuery>(), It.IsAny<CancellationToken>()))
@@ -121,6 +122,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-016")]
     public void ThisWeekRendersTheHypeHeroWhenThePulseIsStored()
     {
         var chart = MakeChart();
@@ -166,6 +168,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-016")]
     public void ThisWeekDebutStripPlopsOutEveryDebutOnClick()
     {
         var record = new WeeklyHighlightsRecord(Week2, Week1,
@@ -198,6 +201,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-016")]
     public void ThisWeekDebutStripStillCountsALegacyCappedTail()
     {
         // Weeks materialized before the storage cap was lifted hold fewer rows than the
@@ -224,6 +228,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-004")]
     public void ThisWeekLabelsAGapWiderThanOneWeek()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetWeeklyHighlightsQuery>(), It.IsAny<CancellationToken>()))
@@ -239,6 +244,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-013")]
     public void ThisWeekDrawsWorldFirstBandsAsGradeArt()
     {
         // A band is a picture everywhere else on the site; the world-first rows read the
@@ -267,6 +273,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     // ── What It Takes ────────────────────────────────────────────────────────
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-012")]
     public void WhatItTakesDrawsItsGradeLadderAsArtAndHidesAOneBoardPicker()
     {
         // Phoenix publishes one PUMBILITY board, so there is nothing to pick between — the
@@ -286,6 +293,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-012")]
     public void WhatItTakesOffersThePickerWhenTheMixSplitsItsBoard()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetWhatItTakesQuery>(), It.IsAny<CancellationToken>()))
@@ -308,6 +316,8 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     // ── Rankings ─────────────────────────────────────────────────────────────
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-003")]
+    [Trait("Verifies", "RANKINGS-004")]
     public void RankingsShowOfficialCaptionDeltasAndArchetypes()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetOfficialRankingsQuery>(), It.IsAny<CancellationToken>()))
@@ -329,6 +339,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-006")]
     public void RankingsAreCompactCardsWithTheArchetypeAndNoBoardCount()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetOfficialRankingsQuery>(), It.IsAny<CancellationToken>()))
@@ -351,6 +362,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-006")]
     public void RankingsGlowYourOwnLinkedRow()
     {
         var me = Guid.NewGuid();
@@ -386,6 +398,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     ///     does split, and keeps all four.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "RANKINGS-002")]
     public void PhoenixOffersOnlyTheBoardAndTheCoOpEstimate()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetOfficialRankingsQuery>(), It.IsAny<CancellationToken>()))
@@ -407,6 +420,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-006")]
     public void RankingsPlayerNameLinksIntoThePlayersView()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetOfficialRankingsQuery>(), It.IsAny<CancellationToken>()))
@@ -426,6 +440,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-009")]
     public void PlayersAutoSelectYourLinkedTagWhenNothingIsPicked()
     {
         var me = Guid.NewGuid();
@@ -476,6 +491,8 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "DETAILS-010")]
+    [Trait("Verifies", "OFFICIAL-015")]
+    [Trait("Verifies", "SUPPL-002")]
     public async Task ThisWeekWorldFirstOpensChartDetailsOnTheOfficialBoard()
     {
         var chart = MakeChart("1948", ChartType.Double, 29);
@@ -500,6 +517,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "DETAILS-001")]
+    [Trait("Verifies", "OFFICIAL-015")]
     public async Task ThisWeekHeroFirstOpensChartDetails()
     {
         var chart = MakeChart("1948", ChartType.Double, 29);
@@ -521,6 +539,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     /// <summary>The jacket is the tap target on a phone, where the song name is the first thing to go.</summary>
     [Fact]
     [Trait("Verifies", "DETAILS-001")]
+    [Trait("Verifies", "OFFICIAL-015")]
     public async Task ThisWeekNewNumberOneJacketOpensChartDetails()
     {
         var chart = MakeChart("1948", ChartType.Double, 29);
@@ -566,6 +585,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-012")]
     public async Task PlayersShowTheTop50WithABoardSelectWhereTheSnapshotSplitsItsBoard()
     {
         var single = MakeChart("Single Song", ChartType.Single, 24);
@@ -584,6 +604,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-012")]
     public async Task PlayersOnAOneBoardMixOfferNoBoardSelect()
     {
         var chart = MakeChart("Single Song", ChartType.Single, 24);
@@ -600,6 +621,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     ///     show: no heading, no board select, no empty grid. Their placements still list.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "OPLAYER-012")]
     public async Task APlayerWithOnlyCoOpRowsHasNoTop50Section()
     {
         var coop = MakeChart("Co-op Song", ChartType.CoOp, 3);
@@ -616,6 +638,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-012")]
     public async Task ABoardThePlayerHoldsNoChartsOnIsGreyedOut()
     {
         var doubles = MakeChart("Double Song", ChartType.Double, 24);
@@ -637,6 +660,8 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "DETAILS-010")]
+    [Trait("Verifies", "OPLAYER-014")]
+    [Trait("Verifies", "RANKINGS-008")]
     public async Task APlayersTop50CardOpensChartDetailsOnTheOfficialBoard()
     {
         var chart = MakeChart("1948", ChartType.Double, 29);
@@ -655,6 +680,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "DETAILS-010")]
+    [Trait("Verifies", "OPLAYER-014")]
     public async Task APlayersPlacementOpensChartDetailsOnTheOfficialBoard()
     {
         var chart = MakeChart("1948", ChartType.Double, 29);
@@ -672,6 +698,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-008")]
     public void TheTop50IsTheBoardsOwnPoolByComputedRating()
     {
         var single = MakeChart("Single Song", ChartType.Single, 24);
@@ -703,6 +730,8 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-013")]
+    [Trait("Verifies", "RANKINGS-009")]
     public void TheTop50SaysWhenTheChartBoardsCannotBeThePlayersWholeFifty()
     {
         var single = MakeChart("Single Song", ChartType.Single, 24);
@@ -735,6 +764,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
             .Add(x => x.Charts, charts));
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-008")]
     public void TheTop50IsCompactCardsWithTheGradeInOneCornerAndTheValueInTheOther()
     {
         var chart = MakeChart("1948", ChartType.Double, 29);
@@ -757,6 +787,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-008")]
     public void TheTop50IsBandedByValueIntoNamedSectionsThatDoNotFold()
     {
         var single = MakeChart("Single Song", ChartType.Single, 24);
@@ -781,6 +812,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-008")]
     public void AChartPricedAtZeroTakesNoPlaceInTheFifty()
     {
         var single = MakeChart("Single Song", ChartType.Single, 24);
@@ -803,6 +835,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     ///     same compact cards and corners in one grid, with no PUMBILITY band names over them.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "RANKINGS-008")]
     public void TheCoOpTop50IsOneGridOfCompactCardsWithNoSections()
     {
         var perfect = MakeChart("Co-op Perfect", ChartType.CoOp, 3);
@@ -821,6 +854,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     // ── Popularity ───────────────────────────────────────────────────────────
 
     [Fact]
+    [Trait("Verifies", "POPULAR-010")]
     public void PopularityRendersTrendArrowsAndNewEntrants()
     {
         var climbing = MakeChart("Papasito", ChartType.Single, 20);
@@ -852,6 +886,8 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     /// </summary>
     [Fact]
     [Trait("Verifies", "DETAILS-010")]
+    [Trait("Verifies", "POPULAR-009")]
+    [Trait("Verifies", "SUPPL-002")]
     public async Task APopularityCardOpensChartDetailsOnTheWorldBoard()
     {
         var hottest = MakeChart("Papasito", ChartType.Single, 14);
@@ -871,6 +907,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "POPULAR-014")]
     public void PopularitySongsViewAggregatesByBestChart()
     {
         var single = MakeChart("Papasito", ChartType.Single, 20);
@@ -895,6 +932,8 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "POPULAR-008")]
+    [Trait("Verifies", "POPULAR-012")]
     public void PopularityHighlightsShowExtremesMoversAndTheRankedCount()
     {
         // One folder keeps the heat graph unrendered (a single point per series) — chart
@@ -927,6 +966,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "POPULAR-012")]
     public void PopularityHighlightsOnlyRenderOnTheUnfilteredChartsView()
     {
         var s20 = MakeChart("Papasito", ChartType.Single, 20);
@@ -948,6 +988,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "POPULAR-013")]
     public void FolderWeightSumsBoardSizeMinusPlacePerFolder()
     {
         var ranked = new[]
@@ -985,6 +1026,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "POPULAR-013")]
     public void FolderHeatIsTheMedianBoardPercentilePerLevelAndType()
     {
         var ranked = new[]
@@ -1008,6 +1050,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "POPULAR-011")]
     public void PopularityFolderFilterNarrowsTheBoardAndClearsBack()
     {
         var s20 = MakeChart("Papasito", ChartType.Single, 20);
@@ -1037,6 +1080,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     // ── Players ──────────────────────────────────────────────────────────────
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-010")]
     public void PlayersViewRendersProfileTilesAfterSelection()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetOfficialPlayerNamesQuery>(), It.IsAny<CancellationToken>()))

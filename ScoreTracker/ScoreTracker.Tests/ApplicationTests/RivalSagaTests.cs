@@ -67,6 +67,7 @@ public sealed class RivalSagaTests
             .ReturnsAsync(new OfficialPlayerResolution(tag, linkedUserId, null, true));
 
     [Fact]
+    [Trait("Verifies", "RIVAL-007")]
     public async Task AddingAPublicPlayerWritesTheEdge()
     {
         var target = Guid.NewGuid();
@@ -79,6 +80,7 @@ public sealed class RivalSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RIVAL-007")]
     public async Task AddingAPrivateStrangerIsRefused()
     {
         var target = Guid.NewGuid();
@@ -89,6 +91,7 @@ public sealed class RivalSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RIVAL-007")]
     public async Task AddingAPrivateClubmateIsAllowed()
     {
         var target = Guid.NewGuid();
@@ -130,6 +133,7 @@ public sealed class RivalSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RIVAL-002")]
     public async Task AnUnlinkedTagIsStoredAsTheTag()
     {
         TagResolvesTo("FRANKEZA#9606", null);
@@ -141,6 +145,7 @@ public sealed class RivalSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RIVAL-007")]
     public async Task AnUnknownTagIsRefused()
     {
         _mediator.Setup(m => m.Send(It.IsAny<ResolveOfficialPlayerQuery>(), It.IsAny<CancellationToken>()))
@@ -151,6 +156,7 @@ public sealed class RivalSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RIVAL-007")]
     public async Task ABlockRefusesTheAddInEitherDirection()
     {
         var target = Guid.NewGuid();
@@ -162,6 +168,7 @@ public sealed class RivalSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RIVAL-007")]
     public async Task YouCannotRivalYourself()
     {
         TargetIs(_me, isPublic: true);
@@ -172,6 +179,7 @@ public sealed class RivalSagaTests
 
     /// <summary>Pressing Add twice is a double click, not an error.</summary>
     [Fact]
+    [Trait("Verifies", "RIVAL-002")]
     public async Task AddingSomebodyYouAlreadyRivalReturnsTheExistingEdge()
     {
         var target = Guid.NewGuid();
@@ -187,6 +195,7 @@ public sealed class RivalSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RIVAL-005")]
     public async Task RemovingWorksFromEitherEndOfTheArrow()
     {
         var theirs = new RivalEdge(Guid.NewGuid(), Guid.NewGuid(), _me, null, Now);
@@ -198,6 +207,7 @@ public sealed class RivalSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RIVAL-005")]
     public async Task RemovingSomebodyElsesEdgeIsRefused()
     {
         var strangers = new RivalEdge(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), null, Now);
@@ -208,6 +218,7 @@ public sealed class RivalSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RIVAL-010")]
     public async Task BlockingWritesTheBlock()
     {
         var them = Guid.NewGuid();
@@ -218,6 +229,7 @@ public sealed class RivalSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RIVAL-010")]
     public async Task BlockingYourselfIsRefused()
     {
         await Assert.ThrowsAsync<RivalNotAvailableException>(() =>

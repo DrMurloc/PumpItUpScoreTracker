@@ -38,6 +38,7 @@ public sealed class FailureTextTests
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-014")]
     public void EveryExceptionIsNamedBeforeAnyFrame()
     {
         var lines = FailureText.Of(Caught(ParseThenWrap)).Split('\n');
@@ -47,6 +48,7 @@ public sealed class FailureTextTests
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-014")]
     public void OnlyThisCodebasesFramesAreKept()
     {
         var frames = FailureText.Of(Caught(ParseThenWrap)).Split('\n').Skip(2).ToArray();

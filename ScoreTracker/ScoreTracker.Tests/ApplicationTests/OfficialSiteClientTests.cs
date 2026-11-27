@@ -70,6 +70,7 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-003")]
     public async Task GetAccountDataThrowsNoGameAccountAssociatedWhenAuthenticatedButProfileless()
     {
         // The import path's first site call — a launch-week P2 import attempt must not be
@@ -122,6 +123,7 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-003")]
     public async Task ThePersonalImportMirrorsThePhoenix2Avatar()
     {
         // The import path reads the same mirror. Its failure mode was quieter than the
@@ -151,6 +153,7 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-003")]
     public async Task AnUnrecognizableAvatarUrlKeepsWhateverThePlayerHas()
     {
         // A miss must never write the bare directory URL over a good avatar.
@@ -184,6 +187,7 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-004")]
     public async Task Phoenix2RatingBoardsComeFromTheThreePumbilityTabsWithCentsIntact()
     {
         // The P2 site's daily PUMBILITY board (All/Single/Double tabs) IS its rating
@@ -218,6 +222,7 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-009")]
     public async Task Phoenix2RatingBoardsWithoutServiceCredentialsFailLoudly()
     {
         // The P2 boards serve no anonymous traffic — a misconfigured import must say
@@ -234,6 +239,8 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "POPULAR-002")]
+    [Trait("Verifies", "SWEEP-009")]
     public async Task Phoenix2PopularityRidesTheServiceSession()
     {
         // top_steps.php is login-gated on Phoenix 2 like every other ranking page — an
@@ -258,6 +265,8 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "POPULAR-002")]
+    [Trait("Verifies", "SWEEP-009")]
     public async Task PhoenixPopularityStaysAnonymous()
     {
         var piuGame = new Mock<IPiuGameApi>();
@@ -278,6 +287,7 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "POPULAR-002")]
     public async Task PopularityWalkContinuesPastUnparseableTilesAndStopsOnAShortPage()
     {
         // A full page whose tiles all failed parsing must keep the walk alive — the site
@@ -309,6 +319,7 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-004")]
     public async Task PhoenixRatingBoardsAreThePumbilityBoardPlusThePerLevelLists()
     {
         // Phoenix publishes a PUMBILITY board of its own — the mirror takes it alongside the
@@ -326,6 +337,7 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-004")]
     public async Task PhoenixAsksForTheAllTabOnly()
     {
         // Phoenix's board ignores the tab parameter and serves the same list for every one,
@@ -397,6 +409,8 @@ public sealed class OfficialSiteClientTests
     // the active one.
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-002")]
+    [Trait("Verifies", "IMPORT-006")]
     public async Task AScrapeThatNamesAnotherCardSwitchesToItFirst()
     {
         var h = new ImportHarness();
@@ -413,6 +427,8 @@ public sealed class OfficialSiteClientTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData("  ")]
+    [Trait("Verifies", "IMPMAP-002")]
+    [Trait("Verifies", "IMPORT-006")]
     public async Task AScrapeThatNamesNoCardReadsTheActiveOneAndSwitchesNothing(string? cardId)
     {
         // The widget, a saved password and the Score check send a blank card for an account that
@@ -432,6 +448,7 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-002")]
     public async Task AccountDataForANamedCardSwitchesToItFirst()
     {
         var h = new ImportHarness();
@@ -446,6 +463,7 @@ public sealed class OfficialSiteClientTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData("  ")]
+    [Trait("Verifies", "IMPMAP-002")]
     public async Task AccountDataThatNamesNoCardReadsTheActiveOneAndSwitchesNothing(string? cardId)
     {
         var h = new ImportHarness();
@@ -458,6 +476,7 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-009")]
     public async Task DatedWalkPagesPastAlreadyHeldChartsToReachABuriedUpscore()
     {
         // The redesign sorts by last-played and dates each card by FIRST play, so a replayed
@@ -487,6 +506,7 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-009")]
     public async Task DatedWalkStopsAfterAWindowOfPagesWithNoNewBest()
     {
         // Every card on these pages is already held at an equal result: after five no-work
@@ -514,6 +534,7 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-009")]
     public async Task DatedWalkStopsWhenTheSiteClampsToTheSamePage()
     {
         // Out-of-range page numbers serve the last page again — repetition is the end
@@ -534,6 +555,7 @@ public sealed class OfficialSiteClientTests
 
     [Fact]
     [Trait("Verifies", "BEST-008")]
+    [Trait("Verifies", "IMPMAP-008")]
     public async Task BrokenBestsHonorTheIncludeBrokenOptIn()
     {
         var h = new ImportHarness();
@@ -557,6 +579,7 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-008")]
     public async Task AZeroScoringBrokenBestIsDroppedEvenWhenBrokenBestsAreOptedIn()
     {
         // Someone started the song and let it fail out. The redesigned best list carries those;
@@ -576,6 +599,7 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-011")]
     public async Task RecentPlayMatchingTheSavedBestAttributesItsJudgements()
     {
         var h = new ImportHarness();
@@ -599,6 +623,7 @@ public sealed class OfficialSiteClientTests
 
     [Fact]
     [Trait("Verifies", "BEST-011")]
+    [Trait("Verifies", "IMPMAP-011")]
     public async Task TheProducingPlaysOwnTimeBeatsTheBestCardsStamp()
     {
         // The card's date is stamped when the chart first reaches the list and never moves, so a
@@ -623,6 +648,7 @@ public sealed class OfficialSiteClientTests
 
     [Fact]
     [Trait("Verifies", "BEST-011")]
+    [Trait("Verifies", "IMPMAP-011")]
     public async Task ABestTheWindowNoLongerReachesKeepsTheCardsStamp()
     {
         // Nothing better is available: the window has moved on, so the card's date is all there is.
@@ -642,6 +668,7 @@ public sealed class OfficialSiteClientTests
 
     [Fact]
     [Trait("Verifies", "BEST-008")]
+    [Trait("Verifies", "IMPMAP-011")]
     public async Task AHigherBrokenRecentPlayNeverBecomesAPassingRecord()
     {
         // The franken-record: Max(score) with All(broken) for the flag used to save the break's
@@ -666,6 +693,7 @@ public sealed class OfficialSiteClientTests
 
     [Fact]
     [Trait("Verifies", "BEST-008")]
+    [Trait("Verifies", "IMPMAP-011")]
     public async Task ABrokenOnlyChartIsFilledInFromRecentPlaysWithoutAPlate()
     {
         // The chart never reached the best list, so the recent window is the only place it
@@ -695,6 +723,7 @@ public sealed class OfficialSiteClientTests
 
     [Fact]
     [Trait("Verifies", "BEST-007")]
+    [Trait("Verifies", "IMPMAP-011")]
     public async Task AStageBreakInTheWindowIsAnObservationAndNeverTheBest()
     {
         // The site said the stage broke. Under the opt-in the chart's best is the finished fail
@@ -725,6 +754,7 @@ public sealed class OfficialSiteClientTests
 
     [Fact]
     [Trait("Verifies", "BEST-007")]
+    [Trait("Verifies", "IMPMAP-014")]
     public async Task AWindowOfNothingButStageBreaksSeatsNothingAndAnnouncesNoDailyStep()
     {
         var h = new ImportHarness();
@@ -752,6 +782,7 @@ public sealed class OfficialSiteClientTests
 
     [Fact]
     [Trait("Verifies", "BEST-007")]
+    [Trait("Verifies", "IMPMAP-008")]
     public async Task AStageBrokenBestListCardIsJournaledAtItsDateAndSavedNowhere()
     {
         // The redesigned list keeps a stage break as an unpassed chart's first attempt, printing
@@ -779,6 +810,7 @@ public sealed class OfficialSiteClientTests
 
     [Fact]
     [Trait("Verifies", "BEST-006")]
+    [Trait("Verifies", "IMPMAP-008")]
     public async Task AWalkOffCardIsNeitherSavedNorJournaled()
     {
         var h = new ImportHarness();
@@ -796,6 +828,7 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-011")]
     public async Task AHigherFinishedFailInTheWindowReplacesABrokenCard()
     {
         // D17: the list freezes an unpassed chart's first attempt, so a better finished fail sits
@@ -821,6 +854,7 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-011")]
     public async Task ALowerFinishedFailInTheWindowLeavesTheBrokenCard()
     {
         var h = new ImportHarness();
@@ -839,6 +873,7 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-011")]
     public async Task APassingCardIsNeverReplacedFromTheWindow()
     {
         // The list is the truth for a pass (D3): whatever the window holds, a passing card stays.
@@ -860,6 +895,7 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-009")]
     public async Task StageBrokenCardsDoNotKeepTheDatedWalkGoing()
     {
         // Five pages of stage breaks on charts we do not hold: each would read as "new" if a stage
@@ -910,6 +946,7 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-009")]
     public async Task ClassicWalkReadsLimitPagesThenHuntsUpscoresReusingTheFirstFetch()
     {
         var h = new ImportHarness();
@@ -952,6 +989,7 @@ public sealed class OfficialSiteClientTests
 
     [Fact]
     [Trait("Verifies", "CATALOG-010")]
+    [Trait("Verifies", "IMPMAP-012")]
     public async Task ANoteCountIsOnlyLearnedFromAPassingPlay()
     {
         // The catalog learns a note count once and never revisits it (D13), and only a pass is
@@ -972,6 +1010,7 @@ public sealed class OfficialSiteClientTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-012")]
     public async Task NoPassingPlayMeansTheNoteCountIsLeftForALaterImport()
     {
         var h = new ImportHarness();

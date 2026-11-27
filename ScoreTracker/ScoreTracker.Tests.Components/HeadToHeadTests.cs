@@ -49,6 +49,8 @@ public sealed class HeadToHeadTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "H2H-007")]
+    [Trait("Verifies", "H2H-008")]
     public void OneSidedRowsAreOffTheTableUntilAsked()
     {
         var cut = Render(WithUnshared());
@@ -61,6 +63,8 @@ public sealed class HeadToHeadTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "H2H-005")]
+    [Trait("Verifies", "H2H-007")]
     public async Task TheSwitchRevealsTheOneSidedRowsAndTheirTiles()
     {
         var cut = Render(WithUnshared());
@@ -76,6 +80,7 @@ public sealed class HeadToHeadTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "H2H-007")]
     public void NoSwitchWhenEveryRowIsShared()
     {
         var cut = Render(SharedOnly());

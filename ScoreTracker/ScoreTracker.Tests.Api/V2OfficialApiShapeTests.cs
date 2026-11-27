@@ -34,6 +34,8 @@ public sealed class V2OfficialApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-019")]
+    [Trait("Verifies", "RANKINGS-011")]
     public async Task RankingsCarryWeekDeltasAndArchetypeButNoSiteUserId()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetOfficialRankingsQuery>(), It.IsAny<CancellationToken>()))
@@ -68,6 +70,8 @@ public sealed class V2OfficialApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-018")]
+    [Trait("Verifies", "OPLAYER-019")]
     public async Task ChartBoardIsPlaceTagAndScore()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetOfficialChartBoardQuery>(), It.IsAny<CancellationToken>()))
@@ -98,6 +102,7 @@ public sealed class V2OfficialApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "POPULAR-018")]
     public async Task PopularityCarriesTheTrendWindow()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetOfficialPopularityQuery>(), It.IsAny<CancellationToken>()))
@@ -135,6 +140,7 @@ public sealed class V2OfficialApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-018")]
     public async Task UnmirroredChartBoardIs404()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetOfficialChartBoardQuery>(), It.IsAny<CancellationToken>()))
@@ -147,6 +153,7 @@ public sealed class V2OfficialApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-017")]
     public async Task PlayerProfileTagIsTheOnlyIdentityReturned()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetOfficialPlayerProfileQuery>(), It.IsAny<CancellationToken>()))
@@ -168,6 +175,8 @@ public sealed class V2OfficialApiShapeTests
     ///     so a maker can tell a real board row from a folded-in one at every level of the payload.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "OPLAYER-017")]
+    [Trait("Verifies", "SUPPL-012")]
     public async Task SupplementedProfileMarksTheValueThePlayerAndEachPlacement()
     {
         var offBoard = new OfficialPlayerRecord(88213, "MURLOC#1",
@@ -218,6 +227,11 @@ public sealed class V2OfficialApiShapeTests
     ///     existed keeps getting byte-identical answers.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "OFFICIAL-022")]
+    [Trait("Verifies", "OPLAYER-017")]
+    [Trait("Verifies", "OPLAYER-018")]
+    [Trait("Verifies", "RANKINGS-007")]
+    [Trait("Verifies", "SUPPL-012")]
     public async Task TheDefaultReadingIsOfficialAndTheFlagReachesTheFourReadsTheSwitchCovers()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetOfficialRankingsQuery>(), It.IsAny<CancellationToken>()))
@@ -252,6 +266,9 @@ public sealed class V2OfficialApiShapeTests
     ///     id — a new one added later fails here rather than leaking quietly.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "OFFICIAL-022")]
+    [Trait("Verifies", "OPLAYER-019")]
+    [Trait("Verifies", "RANKINGS-011")]
     public void NoOfficialDtoExposesASiteAccountId()
     {
         var offenders = typeof(OfficialPlayerDto).Assembly.GetTypes()
@@ -268,6 +285,11 @@ public sealed class V2OfficialApiShapeTests
 
     [Fact]
     [Trait("Verifies", "APICONV-003")]
+    [Trait("Verifies", "OPLAYER-017")]
+    [Trait("Verifies", "OPLAYER-018")]
+    [Trait("Verifies", "POPULAR-018")]
+    [Trait("Verifies", "RANKINGS-011")]
+    [Trait("Verifies", "RANKINGS-016")]
     public async Task MixIsRequiredOnEveryOfficialRead()
     {
         foreach (var result in new[]

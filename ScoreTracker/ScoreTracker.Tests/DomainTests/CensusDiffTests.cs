@@ -32,12 +32,14 @@ public sealed class CensusDiffTests
     [InlineData(ChartType.CoOp, 18, "coop")]
     [InlineData(ChartType.Single, 28, "27over")]
     [InlineData(ChartType.Single, 5, "sub10")]
+    [Trait("Verifies", "CHECK-009")]
     public void ChartsFallIntoTheBucketPhoenixWouldCountThemIn(ChartType type, int level, string expected)
     {
         Assert.Equal(expected, CensusBuckets.For(type, DifficultyLevel.From(level), PhoenixBuckets));
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-009")]
     public void Phoenix2BucketsSubTenLevelsProperlyBecauseItsPageOffersThem()
     {
         // Phoenix's play-data page starts at level 10 and says so; Phoenix 2's reaches level 1, so
@@ -47,6 +49,7 @@ public sealed class CensusDiffTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-008")]
     public void AggregateBucketsAreNotPartOfThePartition()
     {
         // "" is the whole page and "10over" is every numeric bucket summed — counting either as a
@@ -62,6 +65,7 @@ public sealed class CensusDiffTests
     // ---- our side ----
 
     [Fact]
+    [Trait("Verifies", "CHECK-009")]
     public void OurCensusCountsPassesOnlySoABreakImporterIsNotPermanentlyAhead()
     {
         var charts = Charts(("a", ChartType.Single, 18), ("b", ChartType.Single, 18), ("c", ChartType.Single, 18));
@@ -80,6 +84,7 @@ public sealed class CensusDiffTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-009")]
     public void OurCensusReDerivesGradesForTheMixBeingChecked()
     {
         // 905,000 is an A+ under Phoenix's floors and an A under Phoenix 2's — the stored
@@ -136,6 +141,7 @@ public sealed class CensusDiffTests
     // ---- the diff ----
 
     [Fact]
+    [Trait("Verifies", "CHECK-010")]
     public void ABucketPiuGameHasMorePassesInReadsAsMissingScores()
     {
         var official = Census(("18", 366), ("21", 227));
@@ -150,6 +156,7 @@ public sealed class CensusDiffTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-010")]
     public void HoldingMoreThanPiuGameIsReportedButIsNotAnError()
     {
         var findings = CensusDiff.Compare(Census(("18", 10)), Census(("18", 12)));
@@ -162,6 +169,7 @@ public sealed class CensusDiffTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-010")]
     public void MatchingTotalsAcrossDifferentBucketsIsStillAFinding()
     {
         // The result that shaped the design: on a real 2,851-chart Phoenix account the whole
@@ -177,6 +185,7 @@ public sealed class CensusDiffTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-010")]
     public void AShiftedGradeSpreadAtMatchingTotalsReadsAsOutOfDateScores()
     {
         var official = Census(("18", 3, Grades(("AA", 2), ("A_PLUS", 1))));
@@ -191,6 +200,7 @@ public sealed class CensusDiffTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-010")]
     public void PhoenixFallsBackToPlateBandsBecauseItPublishesNoGrades()
     {
         var official = Census(("18", 2, Grades(), Plates(("mg", 2))));
@@ -203,6 +213,7 @@ public sealed class CensusDiffTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-010")]
     public void AShortBucketDoesNotAlsoReportItsBandsAsOutOfDate()
     {
         // While a bucket is missing charts its bands are short too. Reporting both would count the
@@ -217,6 +228,7 @@ public sealed class CensusDiffTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-010")]
     public void AnAgreeingCensusFindsNothing()
     {
         var census = Census(("18", 366, Grades(("AA", 366))));
@@ -228,6 +240,8 @@ public sealed class CensusDiffTests
     // ---- what a repair re-reads ----
 
     [Fact]
+    [Trait("Verifies", "CHECK-010")]
+    [Trait("Verifies", "CHECK-011")]
     public void OnlyTheBucketsThatCouldGainSomethingAreReRead()
     {
         var findings = new[]
@@ -242,6 +256,7 @@ public sealed class CensusDiffTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-011")]
     public void ABucketWithTwoFindingsIsOnlyReadOnce()
     {
         var findings = new[]
@@ -257,6 +272,7 @@ public sealed class CensusDiffTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-011")]
     public void TheSubTenResidualIsNotRepairable()
     {
         var findings = new[] { new CensusFinding("sub10", CensusFindingKind.Missing, 1) };

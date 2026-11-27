@@ -36,6 +36,7 @@ public sealed class ImportResultRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-012")]
     public async Task AnInterruptedRunIsOfferedOnceAndThenNeverAgain()
     {
         var userId = Guid.NewGuid();
@@ -59,6 +60,7 @@ public sealed class ImportResultRepositoryTests : IAsyncLifetime
     ///     did.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "IMPHIST-012")]
     public async Task AnInterruptedRunIsDroppedOnceTheyHaveImportedAgain()
     {
         var userId = Guid.NewGuid();
@@ -74,6 +76,7 @@ public sealed class ImportResultRepositoryTests : IAsyncLifetime
 
     /// <summary>A later run that ALSO died is still worth telling them about — it is the newest.</summary>
     [Fact]
+    [Trait("Verifies", "IMPHIST-012")]
     public async Task TheNewestInterruptedRunWinsWhenTwoInARowDied()
     {
         var userId = Guid.NewGuid();
@@ -89,6 +92,7 @@ public sealed class ImportResultRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-012")]
     public async Task AnotherPlayersInterruptedRunIsNeverOffered()
     {
         var mine = Guid.NewGuid();
@@ -105,6 +109,7 @@ public sealed class ImportResultRepositoryTests : IAsyncLifetime
     ///     that verdict — the recovery pass reaching it later must not overwrite it.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "IMPHIST-002")]
     public async Task MarkInterruptedNeverOverwritesARunsOwnVerdict()
     {
         var userId = Guid.NewGuid();
@@ -124,6 +129,7 @@ public sealed class ImportResultRepositoryTests : IAsyncLifetime
     ///     leaves every other row alone.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "IMPHIST-007")]
     public async Task AbandonedRunsCloseSilentlyAndNothingElseMoves()
     {
         var userId = Guid.NewGuid();
@@ -148,6 +154,7 @@ public sealed class ImportResultRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-008")]
     public async Task TheStartupPassGetsEveryUnfinishedRunInsideItsWindowNewestFirst()
     {
         // A run that reported an ending announced before it did, so the pass never sees it.
@@ -168,6 +175,7 @@ public sealed class ImportResultRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-009")]
     public async Task TheTickGetsOnlyRunsThatSavedAndThenFailed()
     {
         var repo = Repo();
@@ -203,6 +211,7 @@ public sealed class ImportResultRepositoryTests : IAsyncLifetime
     /// </summary>
     [Theory]
     [MemberData(nameof(EveryOutcome))]
+    [Trait("Verifies", "IMPHIST-002")]
     public async Task EveryOutcomeCanActuallyBeStored(ImportOutcome outcome)
     {
         var userId = Guid.NewGuid();

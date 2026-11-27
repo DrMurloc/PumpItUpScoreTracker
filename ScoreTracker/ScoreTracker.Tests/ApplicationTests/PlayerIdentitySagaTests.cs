@@ -36,6 +36,8 @@ public sealed class PlayerIdentitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-008")]
+    [Trait("Verifies", "RENAME-010")]
     public async Task AcceptMergesTheOldPlayerIntoTheNewAndMarksAccepted()
     {
         var (identity, saga) = Arrange(Pending);
@@ -53,6 +55,7 @@ public sealed class PlayerIdentitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-010")]
     public async Task DismissAnnouncesNoRename()
     {
         var (_, saga) = Arrange(Pending);
@@ -64,6 +67,7 @@ public sealed class PlayerIdentitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-013")]
     public async Task AcceptOnANonPendingProposalMergesNothing()
     {
         var (identity, saga) = Arrange(Pending with { Status = ProposalStatuses.Dismissed });
@@ -77,6 +81,7 @@ public sealed class PlayerIdentitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-013")]
     public async Task DismissOnlyChangesTheStatus()
     {
         var (identity, saga) = Arrange(Pending);
@@ -90,6 +95,7 @@ public sealed class PlayerIdentitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-007")]
     public async Task AnUnattendedMergeIsRecordedAsOne()
     {
         // Same merge, different signature in the audit trail. The desk has to be able to say
@@ -106,6 +112,8 @@ public sealed class PlayerIdentitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-010")]
+    [Trait("Verifies", "RENAME-013")]
     public async Task AFindingWithNoCandidateMergesNothing()
     {
         // A tag that simply dropped off the boards is recorded, never merged — there is
@@ -121,6 +129,7 @@ public sealed class PlayerIdentitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-012")]
     public async Task FindingsProjectToTheAdminRecordShape()
     {
         var (identity, saga) = Arrange();
@@ -139,6 +148,7 @@ public sealed class PlayerIdentitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-011")]
     public async Task TheDeskCanAskForTheWholePopulation()
     {
         // Not just what needs deciding: a rule that has quietly stopped detecting renames

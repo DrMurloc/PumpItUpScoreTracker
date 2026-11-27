@@ -97,6 +97,7 @@ public sealed class AddRivalPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RIVAL-006")]
     public async Task AnEmptyTermAsksNothingOfTheDatabase()
     {
         var cut = RenderPanel();

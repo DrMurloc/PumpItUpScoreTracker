@@ -44,6 +44,7 @@ public sealed class RivalScoreReaderTests
             .ReturnsAsync(new OfficialTagScores(asOf, scores));
 
     [Fact]
+    [Trait("Verifies", "RIVAL-017")]
     public async Task MergesLiveAndBoardScoresOntoOneChartRankedTogether()
     {
         var siteUser = Guid.NewGuid();
@@ -66,6 +67,7 @@ public sealed class RivalScoreReaderTests
     ///     say when would be asserting a standing it does not have.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "RIVAL-017")]
     public async Task CarriesTheSnapshotInstantWheneverABoardScoreIsIncluded()
     {
         OfficialScoresAre(Sealed, new OfficialTagScore("FRANKEZA#9606", Chart, 1, 998_440));
@@ -79,6 +81,7 @@ public sealed class RivalScoreReaderTests
 
     /// <summary>No ghosts, no snapshot read — and nothing to footnote.</summary>
     [Fact]
+    [Trait("Verifies", "RIVAL-017")]
     public async Task SkipsTheMirrorEntirelyWhenEveryRivalIsASiteUser()
     {
         var siteUser = Guid.NewGuid();

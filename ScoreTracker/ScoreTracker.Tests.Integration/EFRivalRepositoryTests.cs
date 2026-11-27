@@ -51,6 +51,7 @@ public sealed class EFRivalRepositoryTests : IAsyncLifetime
     ///     not constrain a tag edge at all, because in SQL Server a NULL never equals a NULL.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "RIVAL-002")]
     public async Task TheSameOwnerCannotStoreTheSameTagTwice()
     {
         var me = Guid.NewGuid();
@@ -61,6 +62,7 @@ public sealed class EFRivalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "RIVAL-002")]
     public async Task TheSameOwnerCannotStoreTheSameUserTwice()
     {
         var me = Guid.NewGuid();
@@ -87,6 +89,7 @@ public sealed class EFRivalRepositoryTests : IAsyncLifetime
     ///     row and the deletes have to land together.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "RIVAL-010")]
     public async Task BlockingDeletesBothArrowsAndIsReadableFromEitherSide()
     {
         var me = Guid.NewGuid();
@@ -103,6 +106,7 @@ public sealed class EFRivalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "RIVAL-010")]
     public async Task BlockingTwiceIsTheSameAsBlockingOnce()
     {
         var me = Guid.NewGuid();
@@ -160,6 +164,7 @@ public sealed class EFRivalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "RIVAL-016")]
     public async Task RenamingRewritesTheTagAndCollapsesADuplicate()
     {
         var one = Guid.NewGuid();
@@ -182,6 +187,7 @@ public sealed class EFRivalRepositoryTests : IAsyncLifetime
     /// </summary>
     [Fact]
     [Trait("Verifies", "PURGE-004")]
+    [Trait("Verifies", "RIVAL-019")]
     public async Task PurgingAnAccountErasesItFromBothEndsOfEveryRelationship()
     {
         var doomed = Guid.NewGuid();
@@ -200,6 +206,8 @@ public sealed class EFRivalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "RIVAL-013")]
+    [Trait("Verifies", "RIVAL-014")]
     public async Task InviteCodesAreUniqueAndReplaceableInPlace()
     {
         var invites = new EFRivalInviteCodeRepository(_fixture.DbContextFactory);

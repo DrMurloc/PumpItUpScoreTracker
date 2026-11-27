@@ -14,6 +14,7 @@ public sealed class CutlineCalculatorTests
         ScoringConfiguration.PumbilityScoring(MixEnum.Phoenix2, false);
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-013")]
     public void TheTierLadderIsEveryHundredThenEveryTenThenEverySeat()
     {
         Assert.Equal(28, CutlineCalculator.TierLadder.Length);
@@ -30,6 +31,7 @@ public sealed class CutlineCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-013")]
     public void ValueAtRankIsPositionalAndNullBeyondTheBoard()
     {
         var board = new[]
@@ -47,6 +49,7 @@ public sealed class CutlineCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-013")]
     public void LevelForMatchesTheGoldenFormulaExactly()
     {
         // The inversion must agree with GetScore: the found level clears the per-chart
@@ -80,6 +83,7 @@ public sealed class CutlineCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-013")]
     public void AnUnreachableTierReturnsNull()
     {
         // Beyond what 50 maxed charts can produce at this grade — no level clears it.

@@ -79,6 +79,7 @@ public sealed class LeaderboardHubSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-005")]
     public async Task ChartBoardServesTheLatestSealedBoardInPlaceOrder()
     {
         var fixture = Arrange(Run(4, Week2));
@@ -105,6 +106,7 @@ public sealed class LeaderboardHubSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-005")]
     public async Task ChartBoardIsNullWhenTheChartHasNoBoard()
     {
         var fixture = Arrange(Run(4, Week2));
@@ -130,6 +132,7 @@ public sealed class LeaderboardHubSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-004")]
     public async Task HighlightsAreNullBeforeTheFirstSeal()
     {
         var f = Arrange(latest: null);
@@ -177,6 +180,8 @@ public sealed class LeaderboardHubSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-003")]
+    [Trait("Verifies", "RANKINGS-004")]
     public async Task Phoenix2RankingsFollowTheOfficialBoardWithDeltas()
     {
         var f = Arrange(Run(2, Week2), Run(1, Week1));
@@ -215,6 +220,7 @@ public sealed class LeaderboardHubSagaTests
     ///     are not the rankings.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "RANKINGS-003")]
     public async Task AMixWithNoMirroredPumbilityBoardRanksNobody()
     {
         var f = Arrange(Run(2, Week2));
@@ -232,6 +238,7 @@ public sealed class LeaderboardHubSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-005")]
     public async Task CoOpRankingsComputeFromCoOpBoardsWithInferredPlates()
     {
         var f = Arrange(Run(2, Week2));
@@ -262,6 +269,7 @@ public sealed class LeaderboardHubSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-005")]
     public async Task CoOpRankingsSumEveryMirroredChartWithNoTopFiftyCut()
     {
         // The CO-OP Rating is an all-charts sum — the [CO-OP] LV.10 title sits at 10,000, which
@@ -279,6 +287,7 @@ public sealed class LeaderboardHubSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-010")]
     public async Task StandardRankingsNeverCountCoOpBoards()
     {
         var f = Arrange(Run(2, Week2));
@@ -299,6 +308,7 @@ public sealed class LeaderboardHubSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-008")]
     public async Task ProfileBuildsTilesHistoryAndPlacementDeltas()
     {
         var f = Arrange(Run(2, Week2), Run(1, Week1));
@@ -334,6 +344,7 @@ public sealed class LeaderboardHubSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-008")]
     public async Task AProfileListsMirroredBoardRowsOnlyEvenForALinkedAccount()
     {
         // The hub reads the mirror, never the site ledger: a linked player with one
@@ -358,6 +369,7 @@ public sealed class LeaderboardHubSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "POPULAR-005")]
     public async Task PopularityCarriesPreviousPlaceAndTrend()
     {
         var f = Arrange(Run(3, Week2));
@@ -380,6 +392,8 @@ public sealed class LeaderboardHubSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-013")]
+    [Trait("Verifies", "RANKINGS-014")]
     public async Task WhatItTakesBuildsTheLadderFromAFullBoard()
     {
         var f = Arrange(Run(2, Week2), Run(1, Week1));
@@ -415,6 +429,7 @@ public sealed class LeaderboardHubSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-012")]
     public async Task WhatItTakesOnlyComparesBoardsTheMixPublishes()
     {
         // Phoenix serves one PUMBILITY list with no per-type split; Phoenix 2 splits it in
@@ -439,6 +454,8 @@ public sealed class LeaderboardHubSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-014")]
+    [Trait("Verifies", "RANKINGS-016")]
     public async Task WhatItTakesOnAnUnfullBoardHasNoEntryButStillLaddersWhatExists()
     {
         var f = Arrange(Run(2, Week2));
@@ -511,6 +528,8 @@ public sealed class LeaderboardHubSagaTests
     ///     merged row read as official, and the Rankings rail had nothing to draw.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "RANKINGS-007")]
+    [Trait("Verifies", "SUPPL-004")]
     public async Task SupplementedRankingRowsCarryTheMarkAndOfficialRowsDoNot()
     {
         var f = Arrange(Run(2, Week2));
@@ -540,6 +559,8 @@ public sealed class LeaderboardHubSagaTests
     ///     on a chart board officially and still be absent from piugame's PUMBILITY ranking.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "OPLAYER-008")]
+    [Trait("Verifies", "SUPPL-012")]
     public async Task ProfileSaysWhenItsPumbilityCameFromTheSupplementedRow()
     {
         var f = Arrange(Run(2, Week2));
@@ -584,6 +605,8 @@ public sealed class LeaderboardHubSagaTests
     ///     the co-op ranking because of PIU Scores, whatever their singles say.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "RANKINGS-007")]
+    [Trait("Verifies", "SUPPL-004")]
     public async Task SupplementedCoOpRankingMarksAPlayerByTheirCoOpRowsOnly()
     {
         var f = Arrange(Run(2, Week2));
@@ -658,6 +681,7 @@ public sealed class LeaderboardHubSagaTests
     ///     one its score most plausibly carries: a Marvelous Game at 990,000.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "RANKINGS-010")]
     public async Task AProfilePricesEachMirroredChartByItsOwnTypeAndInferredPlate()
     {
         var f = ArrangeProfile(MixEnum.Phoenix2, new[]
@@ -698,6 +722,7 @@ public sealed class LeaderboardHubSagaTests
     ///     has to drop out of it rather than take the whole section down with it.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "RANKINGS-010")]
     public async Task AChartRowWhoseTypeDoesNotParseIsSkippedAndTheProfileStillBuilds()
     {
         var f = ArrangeProfile(MixEnum.Phoenix2, new[]
@@ -721,6 +746,8 @@ public sealed class LeaderboardHubSagaTests
     ///     band means charts are missing, and a pool with no published number needs a full fifty.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "OPLAYER-008")]
+    [Trait("Verifies", "RANKINGS-009")]
     public async Task AProfileSaysWhichPublishedPoolsTheChartBoardsAccountFor()
     {
         // One D24 at 990,000 and nothing else: 374.00 rebuilt in every pool it belongs to.
@@ -749,6 +776,8 @@ public sealed class LeaderboardHubSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-008")]
+    [Trait("Verifies", "RANKINGS-009")]
     public async Task AMixWithOneBoardHasOnePool()
     {
         var f = ArrangeProfile(MixEnum.Phoenix, new[]
@@ -771,6 +800,7 @@ public sealed class LeaderboardHubSagaTests
     ///     with no published value needs.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "RANKINGS-010")]
     public async Task APerformanceChartIsWorthNothingAndDoesNotFillThePool()
     {
         var singles = Enumerable.Range(0, 49).Select(_ => Guid.NewGuid()).ToArray();

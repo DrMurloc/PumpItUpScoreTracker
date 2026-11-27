@@ -35,6 +35,7 @@ public sealed class RivalsOfMeListTests : ComponentTestBase
         cut.FindAll("button").Select(b => b.TextContent.Trim());
 
     [Fact]
+    [Trait("Verifies", "RIVAL-009")]
     public void APublicPlayerWhoRivalsYouCanBeRivalledBackFromTheRow()
     {
         var cut = Render(new[] { Rival(PublicStranger, "ALICE") });
@@ -58,6 +59,7 @@ public sealed class RivalsOfMeListTests : ComponentTestBase
     ///     edge that sentence is describing.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "RIVAL-009")]
     public void SomebodyYouAlreadyRivalIsNotOfferedAgain()
     {
         var cut = Render(new[] { Rival(PublicStranger, "ALICE", isMutual: true) });
@@ -70,6 +72,8 @@ public sealed class RivalsOfMeListTests : ComponentTestBase
     ///     has no basis, and a button that comes back "not available" is worse than none.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "RIVAL-008")]
+    [Trait("Verifies", "RIVAL-009")]
     public void APrivateStrangerIsListedButNotOffered()
     {
         var cut = Render(new[] { Rival(Guid.NewGuid(), "GHOSTLY", false) });
@@ -80,6 +84,7 @@ public sealed class RivalsOfMeListTests : ComponentTestBase
 
     /// <summary>A shared community is a basis of its own, private account or not (D9c).</summary>
     [Fact]
+    [Trait("Verifies", "RIVAL-009")]
     public void APrivateClubmateIsOffered()
     {
         var cut = Render(new[] { Rival(Guid.NewGuid(), "CLUBMATE", false, true) });
@@ -89,6 +94,7 @@ public sealed class RivalsOfMeListTests : ComponentTestBase
 
     /// <summary>Revocation is the point of this list and stays on every row regardless.</summary>
     [Fact]
+    [Trait("Verifies", "RIVAL-008")]
     public void EveryRowKeepsRemoveAndBlock()
     {
         var cut = Render(new[]

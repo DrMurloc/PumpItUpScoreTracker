@@ -13,6 +13,7 @@ public sealed class RivalVisibilityPolicyTests
         new(targetUserId, isPublic, sharesCommunity, redeemedInvite, blocked, isSelf);
 
     [Fact]
+    [Trait("Verifies", "RIVAL-007")]
     public void APublicPlayerIsAddableOnTheirPublicityAlone()
     {
         var verdict = RivalVisibilityPolicy.CanAdd(Candidate(Target, isPublic: true));
@@ -22,6 +23,7 @@ public sealed class RivalVisibilityPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "RIVAL-007")]
     public void APrivatePlayerInOneOfYourCommunitiesIsAddable()
     {
         var verdict = RivalVisibilityPolicy.CanAdd(Candidate(Target, sharesCommunity: true));
@@ -31,6 +33,7 @@ public sealed class RivalVisibilityPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "RIVAL-007")]
     public void APrivatePlayerWhoseCodeYouRedeemedIsAddable()
     {
         var verdict = RivalVisibilityPolicy.CanAdd(Candidate(Target, redeemedInvite: true));
@@ -40,6 +43,7 @@ public sealed class RivalVisibilityPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "RIVAL-007")]
     public void APrivateStrangerIsNotAddable()
     {
         var verdict = RivalVisibilityPolicy.CanAdd(Candidate(Target));
@@ -71,6 +75,7 @@ public sealed class RivalVisibilityPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "RIVAL-007")]
     public void ABlockOutranksEveryBasis()
     {
         var verdict = RivalVisibilityPolicy.CanAdd(
@@ -81,6 +86,7 @@ public sealed class RivalVisibilityPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "RIVAL-007")]
     public void YouCannotRivalYourself()
     {
         var verdict = RivalVisibilityPolicy.CanAdd(Candidate(Target, isPublic: true, isSelf: true));

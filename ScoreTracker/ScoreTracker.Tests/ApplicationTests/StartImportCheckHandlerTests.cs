@@ -31,6 +31,7 @@ public sealed class StartImportCheckHandlerTests
     private static readonly DateTimeOffset Now = new(2026, 9, 27, 12, 0, 0, TimeSpan.Zero);
 
     [Fact]
+    [Trait("Verifies", "CHECK-003")]
     public async Task StartingHandsTheScrapeToTheBusAndKeepsThePasswordOnTheCircuit()
     {
         var bus = new Mock<IBus>();
@@ -44,6 +45,8 @@ public sealed class StartImportCheckHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-004")]
+    [Trait("Verifies", "CHECK-005")]
     public async Task ABadPasswordIsCaughtOnTheCircuitBeforeAnythingIsQueuedOrSpent()
     {
         var bus = new Mock<IBus>();
@@ -62,6 +65,7 @@ public sealed class StartImportCheckHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-004")]
     public async Task ASecondCheckIsRefusedWhileOneIsInFlight()
     {
         var result = await Build(guard: Guard(userSlot: false)).Handle(Start(), CancellationToken.None);
@@ -70,6 +74,7 @@ public sealed class StartImportCheckHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-004")]
     public async Task APreFlightFailureHandsTheUsersSlotBack()
     {
         var guard = Guard();
@@ -84,6 +89,7 @@ public sealed class StartImportCheckHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-005")]
     public async Task ADeepScanSpendsOneOfTheMonthsAllowanceAndAPlainCheckSpendsNothing()
     {
         var mediator = Mediator();
@@ -99,6 +105,7 @@ public sealed class StartImportCheckHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-004")]
     public async Task AnEmptyAllowanceRefusesTheDeepScanButNotTheCensus()
     {
         var mediator = Mediator(scansLeft: 0);
@@ -113,6 +120,8 @@ public sealed class StartImportCheckHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-004")]
+    [Trait("Verifies", "CHECK-005")]
     public async Task LosingTheAllowanceRaceRefusesRatherThanRunningForFree()
     {
         // The balance read said one was left, but another tab spent it before this one asked.
@@ -124,6 +133,7 @@ public sealed class StartImportCheckHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-003")]
     public async Task ADeepScanIsQueuedAsTheImportAtItsDeepestDepth()
     {
         var bus = new Mock<IBus>();
@@ -138,6 +148,7 @@ public sealed class StartImportCheckHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-004")]
     public async Task ACheckWaitsOutTheCooldownLikeTheImportButton()
     {
         var guard = Guard();
@@ -157,6 +168,7 @@ public sealed class StartImportCheckHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-004")]
     public async Task ADeepScanNeverWaitsOutTheCooldown()
     {
         // The monthly allowance already rations deep scans (owner, 2026-09-27). It still starts the
@@ -170,6 +182,7 @@ public sealed class StartImportCheckHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-004")]
     public async Task APlainCheckWaitsOutTheCooldown()
     {
         var guard = Guard();

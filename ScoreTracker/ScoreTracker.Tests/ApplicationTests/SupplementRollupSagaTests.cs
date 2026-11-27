@@ -152,6 +152,7 @@ public sealed class SupplementRollupSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUPPL-007")]
     public async Task ALinkedPublicPlayerLandsOnTheBoardBelowTheOfficialRows()
     {
         var f = Arrange(official: new[] { new PlacementRow(BoardId, 90, 1, 990_000) });
@@ -165,6 +166,7 @@ public sealed class SupplementRollupSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUPPL-006")]
     public async Task APrivateAccountContributesNothing()
     {
         var f = Arrange(
@@ -180,6 +182,7 @@ public sealed class SupplementRollupSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUPPL-006")]
     public async Task AnAccountWithNoGameTagContributesNothing()
     {
         // The join is on the game tag: with none there is no name to publish the scores under.
@@ -196,6 +199,7 @@ public sealed class SupplementRollupSagaTests
     ///     so the roll-up creates their mirror row rather than requiring one to exist.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SUPPL-006")]
     public async Task APlayerTheMirrorHasNeverSeenIsGivenARowAndPublished()
     {
         var f = Arrange();
@@ -210,6 +214,7 @@ public sealed class SupplementRollupSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUPPL-009")]
     public async Task TheRunClearsItsOwnPreviousOutputBeforeWritingAgain()
     {
         var f = Arrange();
@@ -222,6 +227,7 @@ public sealed class SupplementRollupSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUPPL-005")]
     public async Task NothingHappensBeforeTheFirstSealedSnapshot()
     {
         var f = Arrange(hasSealed: false);
@@ -234,6 +240,7 @@ public sealed class SupplementRollupSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUPPL-009")]
     public async Task TheHighlightsPassIsMarkedSupplementedAndNeverTouchesTheRecordBooks()
     {
         var f = Arrange();
@@ -249,6 +256,7 @@ public sealed class SupplementRollupSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUPPL-010")]
     public async Task TheFirstEverRollUpIsItsOwnBaselineAndStaysSilent()
     {
         var f = Arrange(official: new[] { new PlacementRow(BoardId, 90, 1, 990_000) });
@@ -267,6 +275,7 @@ public sealed class SupplementRollupSagaTests
     ///     and it is whoever scored most recently — the rule the import link already applies.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SUPPL-006")]
     public async Task AContestedGameTagGoesToTheMostRecentlyScoringAccount()
     {
         var other = Guid.Parse("44444444-4444-4444-4444-444444444444");
@@ -294,6 +303,7 @@ public sealed class SupplementRollupSagaTests
     ///     rather than falling back to whoever else claims it.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SUPPL-006")]
     public async Task APrivateAccountDoesNotYieldItsTagToAnotherClaimant()
     {
         var other = Guid.Parse("55555555-5555-5555-5555-555555555555");
@@ -316,6 +326,7 @@ public sealed class SupplementRollupSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUPPL-007")]
     public async Task TwoBoardsForOneChartResolveToTheNewestRow()
     {
         // The board dimension is unique on NAME, so a song renamed on piugame leaves two rows
@@ -332,6 +343,7 @@ public sealed class SupplementRollupSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUPPL-007")]
     public async Task AScoreOnAChartWithNoMirroredBoardIsDropped()
     {
         var elsewhere = Guid.Parse("99999999-9999-9999-9999-999999999999");

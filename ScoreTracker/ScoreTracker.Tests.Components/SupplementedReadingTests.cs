@@ -54,6 +54,8 @@ public sealed class SupplementedReadingTests : ComponentTestBase
             .ReturnsAsync(new OfficialRankingsRecord(Week, true, rows));
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-007")]
+    [Trait("Verifies", "SUPPL-004")]
     public void ASupplementedRowWearsTheRailAndTheChip()
     {
         SetRankings(new OfficialRankingRecord(1, null, Player(1, "HHARDDOG#3706", true), 1014.02m, 12, null));
@@ -67,6 +69,8 @@ public sealed class SupplementedReadingTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-007")]
+    [Trait("Verifies", "SUPPL-004")]
     public void AnOfficialRowWearsNeither()
     {
         SetRankings(new OfficialRankingRecord(1, null, Player(1, "SUNNY#1", false), 1043.87m, 40, null));
@@ -84,6 +88,7 @@ public sealed class SupplementedReadingTests : ComponentTestBase
     ///     be yours at the same time, and losing either fact would be wrong.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SUPPL-004")]
     public void YourOwnSupplementedRowKeepsBothTheGlowAndTheRail()
     {
         CurrentUser.SetupGet(u => u.IsLoggedIn).Returns(true);
@@ -101,6 +106,8 @@ public sealed class SupplementedReadingTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-007")]
+    [Trait("Verifies", "SUPPL-001")]
     public void TheReadingReachesTheQuery()
     {
         SetRankings(new OfficialRankingRecord(1, null, Player(1, "SUNNY#1", false), 1043.87m, 40, null));
@@ -114,6 +121,7 @@ public sealed class SupplementedReadingTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "POPULAR-015")]
     public void PopularitySaysWhyItCannotBeSupplemented()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetOfficialPopularityQuery>(), It.IsAny<CancellationToken>()))
@@ -131,6 +139,7 @@ public sealed class SupplementedReadingTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "POPULAR-015")]
     public void PopularityStaysQuietInTheOfficialReading()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetOfficialPopularityQuery>(), It.IsAny<CancellationToken>()))

@@ -51,6 +51,7 @@ public sealed class HighlightVocabularyTests
     ///     both.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "VISIBLE-005")]
     public void EveryBoardThatHighlightsClubmatesAlsoHighlightsRivals()
     {
         var root = Path.Combine(FindSolutionRoot(), "ScoreTracker");
@@ -77,6 +78,7 @@ public sealed class HighlightVocabularyTests
     ///     Emitting "is-both" outside the reader means someone wrote the ladder again.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "VISIBLE-005")]
     public void OnlyOneImplementationOfThePrecedenceLadder()
     {
         var root = Path.Combine(FindSolutionRoot(), "ScoreTracker");
@@ -107,6 +109,7 @@ public sealed class HighlightVocabularyTests
     [InlineData("is-rival")]
     [InlineData("is-community")]
     [InlineData("is-both")]
+    [Trait("Verifies", "VISIBLE-005")]
     public void HighlightStatesUseEdgeBarsRatherThanARing(string className)
     {
         var block = BlockFor(SiteCss(), $".{className} {{");

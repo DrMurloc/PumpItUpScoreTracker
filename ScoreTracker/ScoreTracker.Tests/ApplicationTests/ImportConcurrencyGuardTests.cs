@@ -17,6 +17,7 @@ public sealed class ImportConcurrencyGuardTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPORT-010")]
     public void SecondBeginForTheSameUserIsRefusedUntilTheFirstEnds()
     {
         var guard = new ImportConcurrencyGuard();
@@ -30,6 +31,8 @@ public sealed class ImportConcurrencyGuardTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-004")]
+    [Trait("Verifies", "IMPORT-010")]
     public void OneImportAtATimeWhateverTheMix()
     {
         var guard = new ImportConcurrencyGuard();
@@ -58,6 +61,7 @@ public sealed class ImportConcurrencyGuardTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPORT-010")]
     public void AnImportOnTheSameMixWaitsFiveMinutesFromTheLastStart()
     {
         var guard = new ImportConcurrencyGuard();
@@ -88,6 +92,7 @@ public sealed class ImportConcurrencyGuardTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPORT-010")]
     public void EachMixHasItsOwnClock()
     {
         var guard = new ImportConcurrencyGuard();
@@ -98,6 +103,8 @@ public sealed class ImportConcurrencyGuardTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-004")]
+    [Trait("Verifies", "IMPORT-010")]
     public void ADeepScanIsNeverHeldBackByTheClock()
     {
         var guard = new ImportConcurrencyGuard();

@@ -30,6 +30,7 @@ public sealed class ImportHistoryPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-003")]
     public void NamesTheActionThatWouldFillItWhenEmpty()
     {
         var panel = Render();
@@ -39,6 +40,7 @@ public sealed class ImportHistoryPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-003")]
     public void RendersOneRowPerAttempt()
     {
         var panel = Render(Attempt(), Attempt(), Attempt());
@@ -51,6 +53,7 @@ public sealed class ImportHistoryPanelTests : ComponentTestBase
     ///     "piugame says you have nothing new" — a different and wrong claim.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "IMPHIST-003")]
     public void AnUnknownScoreCountPrintsAnEmDashRatherThanZero()
     {
         var row = Render(Attempt(ImportOutcome.PiuGameError, took: TimeSpan.FromMinutes(2)))
@@ -61,6 +64,7 @@ public sealed class ImportHistoryPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-003")]
     public void AnUnfinishedRunHasNoDurationAndSaysSo()
     {
         var row = Render(Attempt(null)).Find("[data-testid=import-history-row]");
@@ -69,6 +73,7 @@ public sealed class ImportHistoryPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-003")]
     public void EachKindIsNamedDistinctly()
     {
         var rows = Render(
@@ -83,6 +88,7 @@ public sealed class ImportHistoryPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-003")]
     public void ARemoteFailureAndOurOwnAreLabelledDifferently()
     {
         var rows = Render(
@@ -95,6 +101,7 @@ public sealed class ImportHistoryPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-003")]
     public void ASuccessfulRunPrintsItsScoreCount()
     {
         var row = Render(Attempt(took: TimeSpan.FromMinutes(2), scoreCount: 37))

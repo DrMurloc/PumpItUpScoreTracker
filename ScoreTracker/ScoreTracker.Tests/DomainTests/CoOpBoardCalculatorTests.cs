@@ -14,12 +14,14 @@ public sealed class CoOpBoardCalculatorTests
     [InlineData(995_000, PhoenixPlate.UltimateGame)]
     [InlineData(999_999, PhoenixPlate.UltimateGame)]
     [InlineData(1_000_000, PhoenixPlate.PerfectGame)]
+    [Trait("Verifies", "RANKINGS-005")]
     public void PlatesInferFromScoreAlone(int score, PhoenixPlate expected)
     {
         Assert.Equal(expected, CoOpBoardCalculator.InferredPlate(PhoenixScore.From(score)));
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-005")]
     public void TheBoardPricesAtTheMixesRealCoOpRatingScale()
     {
         var estimate = CoOpBoardCalculator.EstimateScoring(MixEnum.Phoenix2);
@@ -35,6 +37,7 @@ public sealed class CoOpBoardCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-005")]
     public void TheGradeAndPlateStepTogetherAcrossTheInferenceBoundary()
     {
         var estimate = CoOpBoardCalculator.EstimateScoring(MixEnum.Phoenix2);

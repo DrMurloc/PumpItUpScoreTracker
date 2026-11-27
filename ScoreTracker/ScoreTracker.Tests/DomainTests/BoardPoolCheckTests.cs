@@ -32,6 +32,7 @@ public sealed class BoardPoolCheckTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-020")]
     public void APoolShortByLessThanThePlateBandIsBelieved()
     {
         var rebuilt = BoardPoolCheck.Rebuild(ChartType.Double, Fifty(25, 1_000_000));
@@ -40,6 +41,7 @@ public sealed class BoardPoolCheckTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-020")]
     public void APoolShortByMoreThanThePlateBandIsNot()
     {
         var rebuilt = BoardPoolCheck.Rebuild(ChartType.Double, Fifty(25, 1_000_000));
@@ -48,6 +50,7 @@ public sealed class BoardPoolCheckTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-020")]
     public void ARebuildThatOvershootsIsBelieved()
     {
         // It can only mean the plate expectation ran rich. Charts cannot be invented.
@@ -63,6 +66,7 @@ public sealed class BoardPoolCheckTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-020")]
     public void OnlyTheBestFiftyCount()
     {
         var fifty = BoardPoolCheck.Rebuild(ChartType.Single, Fifty(25, 1_000_000));
@@ -73,6 +77,7 @@ public sealed class BoardPoolCheckTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-020")]
     public void AChartWorthNothingNeverOccupiesASlot()
     {
         // Below level 10 nothing prices, so a player padded with them still has no pool.

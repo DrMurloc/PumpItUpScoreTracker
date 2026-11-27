@@ -13,6 +13,7 @@ namespace ScoreTracker.Tests.DomainTests;
 public sealed class ImportOutcomeClassifierTests
 {
     [Fact]
+    [Trait("Verifies", "IMPHIST-002")]
     public void AResetConnectionIsPiuGamesFault()
     {
         Assert.Equal(ImportOutcome.PiuGameError,
@@ -33,6 +34,7 @@ public sealed class ImportOutcomeClassifierTests
     ///     why the consumer rules ours out before asking this question.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "IMPHIST-002")]
     public void AnHttpClientTimeoutIsPiuGamesFault()
     {
         var timeout = new TaskCanceledException("The request was canceled due to the configured HttpClient.Timeout",
@@ -55,6 +57,7 @@ public sealed class ImportOutcomeClassifierTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-002")]
     public void AStreamThatDiedMidResponseIsPiuGamesFault()
     {
         Assert.Equal(ImportOutcome.PiuGameError,
@@ -62,6 +65,7 @@ public sealed class ImportOutcomeClassifierTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-002")]
     public void ABugInOurOwnCodeIsOurs()
     {
         Assert.Equal(ImportOutcome.PiuScoresError,

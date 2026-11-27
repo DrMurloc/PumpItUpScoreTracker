@@ -56,6 +56,8 @@ public sealed class PeerScoreTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-011")]
+    [Trait("Verifies", "PEERS-021")]
     public void PaintsTheScoreAndPrintsThePlaceFromTheSameStanding()
     {
         var cut = Render(972_000, Standing(better: 5));
@@ -66,6 +68,7 @@ public sealed class PeerScoreTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-011")]
     public void AChartNobodyMeasuredRendersPlainAndPrintsNoStanding()
     {
         var cut = Render(972_000, null);
@@ -75,6 +78,7 @@ public sealed class PeerScoreTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-011")]
     public void ABrokenRunIsNeitherPaintedNorATarget()
     {
         var cut = Render(812_000, Standing(better: 5), broken: true);
@@ -85,6 +89,7 @@ public sealed class PeerScoreTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-012")]
     public async Task ATapOpensThePopoverAndDoesNotReachTheHost()
     {
         var hostClicks = 0;
@@ -120,6 +125,7 @@ public sealed class PeerScoreTests : ComponentTestBase
     ///     standing's to declare, and the setting's only when nothing measured the score.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PEERS-012")]
     public async Task AMeasuredScoreNeverSaysTheViewerChoseNothing()
     {
         _settings.Setup(s => s.GetSetting(PeerSourceSelection.SettingKey, default, null))
@@ -134,6 +140,7 @@ public sealed class PeerScoreTests : ComponentTestBase
 
     /// <summary>The setting decides only for a score nothing measured: that one still says why it is plain.</summary>
     [Fact]
+    [Trait("Verifies", "PEERS-012")]
     public async Task AnUnmeasuredScoreWithNothingTickedSaysSo()
     {
         _settings.Setup(s => s.GetSetting(PeerSourceSelection.SettingKey, default, null))
@@ -175,6 +182,7 @@ public sealed class PeerScoreTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-014")]
     public void TheSavedColorSystemIsWhatPaintsIt()
     {
         _settings.Setup(s => s.GetSetting(ScoreColorSettings.SettingKey, default, null))
@@ -187,6 +195,7 @@ public sealed class PeerScoreTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-011")]
     public void ThePerfectGameLinePrintsWhoElseHoldsIt()
     {
         var pg = new PeerStanding(120, 93, 0, 3, 0, Array.Empty<PeerStandingSource>(), null);
@@ -197,6 +206,7 @@ public sealed class PeerScoreTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-016")]
     public void AGradeRuleLightsAScoreNoPeerHasMeasured()
     {
         _settings.Setup(s => s.GetSetting(ScoreColorSettings.SettingKey, default, null))
@@ -210,6 +220,7 @@ public sealed class PeerScoreTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-017")]
     public async Task BrighterTheCloserGlowsOnTheScoreAndNeverOnThePopoversHeadline()
     {
         _settings.Setup(s => s.GetSetting(ScoreColorSettings.SettingKey, default, null))
@@ -229,6 +240,7 @@ public sealed class PeerScoreTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-019")]
     public async Task UnderAGradeRuleThePopoverIsToldToSayHowFar()
     {
         _settings.Setup(s => s.GetSetting(ScoreColorSettings.SettingKey, default, null))
@@ -247,6 +259,7 @@ public sealed class PeerScoreTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-017")]
     public void TheGlowIsOneClassAndOffIsOff()
     {
         _settings.Setup(s => s.GetSetting(ScoreColorSettings.SettingKey, default, null))

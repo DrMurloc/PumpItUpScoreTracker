@@ -36,6 +36,7 @@ public sealed class DeepScanAllowanceTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-005")]
     public async Task ANewAccountStartsWithTheAllowanceTheMigrationDefaults()
     {
         var userId = await new TestDataSeeder(_fixture.DbContextFactory).SeedUserAsync();
@@ -45,6 +46,7 @@ public sealed class DeepScanAllowanceTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-005")]
     public async Task SpendingDrawsTheBalanceDownAndStopsAtZero()
     {
         var users = Users();
@@ -60,6 +62,7 @@ public sealed class DeepScanAllowanceTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-005")]
     public async Task ConcurrentSpendsNeverOversellTheBalance()
     {
         var users = Users();
@@ -75,6 +78,7 @@ public sealed class DeepScanAllowanceTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-006")]
     public async Task TheResetRefillsEveryAccountAndDoesNotRollOver()
     {
         var users = Users();

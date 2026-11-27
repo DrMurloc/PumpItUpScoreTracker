@@ -294,6 +294,7 @@ public sealed class EFCommunitiesRepositoryTests : IAsyncLifetime
     ///     seats out on both sides.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "VISIBLE-002")]
     public async Task GetUserCommunityMembersReadsYourUserCreatedCommunitiesInOneGoWithoutBansOrWorld()
     {
         var me = Guid.NewGuid();

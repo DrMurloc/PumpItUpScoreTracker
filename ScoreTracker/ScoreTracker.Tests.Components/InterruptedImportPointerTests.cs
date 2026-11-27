@@ -61,6 +61,7 @@ public sealed class InterruptedImportPointerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-012")]
     public void ShowsNothingWhenThereIsNoInterruptedRun()
     {
         GivenUnacknowledged(null);
@@ -71,6 +72,7 @@ public sealed class InterruptedImportPointerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-012")]
     public void ShowsNothingToAVisitorWhoIsNotSignedIn()
     {
         CurrentUser.SetupGet(u => u.IsLoggedIn).Returns(false);
@@ -84,6 +86,7 @@ public sealed class InterruptedImportPointerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-012")]
     public void AnInterruptedRunRaisesTheNoticeAndOffersARetry()
     {
         GivenUnacknowledged(InterruptedRun());
@@ -115,6 +118,7 @@ public sealed class InterruptedImportPointerTests : ComponentTestBase
     ///     one would be lying.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "IMPHIST-011")]
     public void ImportAgainLinksToTheImportPageRatherThanStartingARun()
     {
         GivenUnacknowledged(InterruptedRun());
@@ -129,6 +133,7 @@ public sealed class InterruptedImportPointerTests : ComponentTestBase
     ///     the tab, navigating away — must not bring the same notice back next page load.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "IMPHIST-012")]
     public void OpeningTheNoticeAcknowledgesTheRun()
     {
         var run = InterruptedRun();

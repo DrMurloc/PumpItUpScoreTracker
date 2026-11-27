@@ -98,6 +98,7 @@ public sealed class RecoverInterruptedImportsConsumerTests
     // ---- the startup pass ----
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-006")]
     public async Task TheStartupPassAsksForTheDayOfRunsBeforeTheBootNotBeforeItRuns()
     {
         // The pass runs minutes after the boot, and an import pressed in between is live.
@@ -110,6 +111,7 @@ public sealed class RecoverInterruptedImportsConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-008")]
     public async Task ARunThatNeverReportedBackIsReplayedAndThenClosed()
     {
         // Replay first: closing it raises the notice that says its scores are already in.
@@ -124,6 +126,7 @@ public sealed class RecoverInterruptedImportsConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-008")]
     public async Task ARunThatDiedBeforeItsSessionOpenedIsClosedWithNothingToReplay()
     {
         var ctx = new PassContext();
@@ -138,6 +141,7 @@ public sealed class RecoverInterruptedImportsConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-007")]
     public async Task RunsOlderThanADayAreClosedWithoutANotice()
     {
         var ctx = new PassContext();
@@ -148,6 +152,7 @@ public sealed class RecoverInterruptedImportsConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-008")]
     public async Task EveryRunIsTakenWhateverTheCount()
     {
         // The old pass took the 25 oldest unprocessed sessions before skipping any, so 25 typed
@@ -162,6 +167,7 @@ public sealed class RecoverInterruptedImportsConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-008")]
     public async Task OneRunsFailureCostsNoOtherRunItsRecovery()
     {
         var ctx = new PassContext();
@@ -183,6 +189,7 @@ public sealed class RecoverInterruptedImportsConsumerTests
     // ---- the five-minute tick ----
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-009")]
     public async Task TheTickReplaysEveryRunThatFailedInTheLastDay()
     {
         var ctx = new PassContext();
@@ -198,6 +205,7 @@ public sealed class RecoverInterruptedImportsConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-009")]
     public async Task TheTickNeverClosesARun()
     {
         // A run with no ending mid-life is still working, or belongs to the startup pass.
@@ -215,6 +223,7 @@ public sealed class RecoverInterruptedImportsConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-009")]
     public async Task TheTickKeepsGoingPastAReplayThatThrows()
     {
         var ctx = new PassContext();

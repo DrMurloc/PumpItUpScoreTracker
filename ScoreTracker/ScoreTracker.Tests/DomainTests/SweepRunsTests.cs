@@ -24,6 +24,7 @@ public sealed class SweepRunsTests
         new(id, startedAt, startedAt.AddMinutes(55), false, "Sealed", 0, 0, 0, null, startedAt.AddMinutes(52));
 
     [Fact]
+    [Trait("Verifies", "SWEEP-015")]
     public void ACompleteDownloadAWeekAfterTheLatestFinishedWeekIsNext()
     {
         var next = SweepRuns.NextToFinish(new[] { Failed(27, Sunday) }, Finished(26, LastSunday), Now);
@@ -32,12 +33,14 @@ public sealed class SweepRunsTests
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-015")]
     public void AMixWithNoFinishedWeekFinishesItsFirst()
     {
         Assert.Equal(27, SweepRuns.NextToFinish(new[] { Failed(27, Sunday) }, null, Now)?.Id);
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-015")]
     public void ARunThatDiedBeforeItsDownloadFinishedIsNotFinished()
     {
         var next = SweepRuns.NextToFinish(new[] { Failed(27, Sunday, "ChartBoards") }, Finished(26, LastSunday),
@@ -53,6 +56,7 @@ public sealed class SweepRunsTests
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-015")]
     public void TheSundayGoesBeforeItsReTrigger()
     {
         // Finishing Tuesday's re-trigger first would make it the week and strand Sunday behind it.
@@ -63,6 +67,7 @@ public sealed class SweepRunsTests
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-015")]
     public void OnceSundayIsFinishedTheReTriggerIsTooSoonAndTheNextSundayIsNext()
     {
         var next = SweepRuns.NextToFinish(new[] { Failed(28, Tuesday), Failed(29, NextSunday) },
@@ -72,6 +77,7 @@ public sealed class SweepRunsTests
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-015")]
     public void ARunStillWorkingOnItsWeekIsNotFinished()
     {
         var working = Failed(30, Now.AddHours(-1), error: null, lastProgressAt: Now.AddMinutes(-3));
@@ -80,6 +86,7 @@ public sealed class SweepRunsTests
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-015")]
     public void ARunWhoseProcessDiedIsFinishedOnceItStopsBeating()
     {
         // A deploy kills the process mid-week: no error is ever written, the heartbeat just stops.

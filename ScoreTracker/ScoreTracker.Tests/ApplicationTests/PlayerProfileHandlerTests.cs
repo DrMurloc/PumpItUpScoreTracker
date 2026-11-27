@@ -63,6 +63,7 @@ public sealed class PlayerProfileHandlerTests
 
     [Fact]
     [Trait("Verifies", "PLAYER-002")]
+    [Trait("Verifies", "VISIBLE-003")]
     public async Task APrivateStrangerReadsAsNothing()
     {
         TargetIs(isPublic: false);
@@ -76,6 +77,7 @@ public sealed class PlayerProfileHandlerTests
 
     [Fact]
     [Trait("Verifies", "PLAYER-002")]
+    [Trait("Verifies", "VISIBLE-003")]
     public async Task APrivatePlayerYouShareACommunityWithReadsAndNamesTheCommunity()
     {
         TargetIs(isPublic: false);
@@ -90,6 +92,7 @@ public sealed class PlayerProfileHandlerTests
 
     [Fact]
     [Trait("Verifies", "PLAYER-002")]
+    [Trait("Verifies", "VISIBLE-003")]
     public async Task AnonymousSeesAPublicPlayer()
     {
         TargetIs(isPublic: true);

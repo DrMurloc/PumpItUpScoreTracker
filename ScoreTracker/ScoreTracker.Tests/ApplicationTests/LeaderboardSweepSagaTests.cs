@@ -234,6 +234,8 @@ public sealed class LeaderboardSweepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-007")]
+    [Trait("Verifies", "SWEEP-003")]
     public async Task AConclusiveRenameMergesWithinTheSweep()
     {
         var f = ArrangeRename();
@@ -248,6 +250,7 @@ public sealed class LeaderboardSweepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-007")]
     public async Task OneFailedMergeCostsNeitherTheOthersNorTheSeal()
     {
         var f = ArrangeRename(mergeCount: 3);
@@ -266,6 +269,7 @@ public sealed class LeaderboardSweepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-007")]
     public async Task AConclusiveFindingStrandedByAnEarlierFailureMergesOnTheNextSweep()
     {
         // The replay re-derives the same pair, which WriteFindings dedupes away — so a sweep
@@ -282,6 +286,7 @@ public sealed class LeaderboardSweepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-007")]
     public async Task ATagWithNothingToMergeIntoIsRecordedAndLeftAlone()
     {
         var f = ArrangeRename();
@@ -302,6 +307,9 @@ public sealed class LeaderboardSweepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-001")]
+    [Trait("Verifies", "SWEEP-003")]
+    [Trait("Verifies", "SWEEP-013")]
     public async Task ABaselineSweepExplainsNothing()
     {
         // Nothing to diff against, so every tag on the boards would read as having appeared.
@@ -359,6 +367,8 @@ public sealed class LeaderboardSweepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-012")]
+    [Trait("Verifies", "SWEEP-015")]
     public async Task FinishingAFailedRunPublishesItsWeekDatedToWhenItsDownloadEnded()
     {
         var f = ArrangeFinish(FailedRun());
@@ -379,6 +389,7 @@ public sealed class LeaderboardSweepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-015")]
     public async Task ARunWhoseDownloadNeverFinishedIsNotFinished()
     {
         var f = ArrangeFinish(FailedRun(stage: "ChartBoards"));
@@ -392,6 +403,7 @@ public sealed class LeaderboardSweepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-015")]
     public async Task AReTriggerCannotJumpTheSundayBeforeIt()
     {
         var sunday = FailedRun();
@@ -405,6 +417,7 @@ public sealed class LeaderboardSweepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-016")]
     public async Task AFinishThatFailsLeavesTheRunUnsealedWithTheNewError()
     {
         var f = ArrangeFinish(FailedRun());
@@ -422,6 +435,7 @@ public sealed class LeaderboardSweepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-003")]
     public async Task SweepSealsTheSnapshotAfterAllStages()
     {
         var f = Arrange();
@@ -434,6 +448,8 @@ public sealed class LeaderboardSweepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-007")]
+    [Trait("Verifies", "SWEEP-014")]
     public async Task SweepMarksTheRunFailedAndNeverSealsWhenAStageThrows()
     {
         var f = Arrange();
@@ -449,6 +465,7 @@ public sealed class LeaderboardSweepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-002")]
     public async Task SweepSkipsEntirelyWhenARunIsAlreadyInFlight()
     {
         var f = Arrange(unsealedInFlight: true);
@@ -464,6 +481,7 @@ public sealed class LeaderboardSweepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-013")]
     public async Task FirstSweepForAMixRunsAsBaseline()
     {
         var f = Arrange(hasSealed: false);
@@ -475,6 +493,7 @@ public sealed class LeaderboardSweepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-006")]
     public async Task RatingBoardsWriteOlympicPlacementsWithDecimalValues()
     {
         var f = Arrange(ratingBoards: new[]
@@ -498,6 +517,7 @@ public sealed class LeaderboardSweepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-005")]
     public async Task ChartBoardsWritePlacementsCarryTheChartOnTheBoardDimension()
     {
         var chart = new ChartBuilder().WithLevel(26).WithType(ChartType.Double).Build();
@@ -524,6 +544,7 @@ public sealed class LeaderboardSweepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-007")]
     public async Task SkippedBoardsCountWithoutKillingTheSweep()
     {
         var chart = new ChartBuilder().WithLevel(24).WithType(ChartType.Single).Build();
@@ -547,6 +568,9 @@ public sealed class LeaderboardSweepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "POPULAR-001")]
+    [Trait("Verifies", "POPULAR-003")]
+    [Trait("Verifies", "POPULAR-006")]
     public async Task PopularityWritesRankedRowsOnlyButCategorizesEverything()
     {
         var ranked = new ChartBuilder().WithLevel(20).WithType(ChartType.Single).Build();
@@ -590,6 +614,7 @@ public sealed class LeaderboardSweepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-012")]
     public async Task LastImportTimestampReadsTheLatestSeal()
     {
         var f = Arrange();
@@ -603,6 +628,8 @@ public sealed class LeaderboardSweepSagaTests
         Assert.Equal(Now.AddDays(-7).AddMinutes(40), result);
     }
     [Fact]
+    [Trait("Verifies", "SWEEP-007")]
+    [Trait("Verifies", "SWEEP-020")]
     public async Task UnmappedChartsLandInTheMissingChartsInbox()
     {
         var chart = new ChartBuilder().WithLevel(24).WithType(ChartType.Single).Build();
@@ -627,6 +654,7 @@ public sealed class LeaderboardSweepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-021")]
     public async Task MissingChartsResolveByDeletingTheRow()
     {
         var f = Arrange();
@@ -645,6 +673,7 @@ public sealed class LeaderboardSweepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "POPULAR-004")]
     public async Task PopularityRefreshReattachesToTheLatestSealedSnapshot()
     {
         var ranked = new ChartBuilder().WithLevel(20).WithType(ChartType.Single).Build();
@@ -678,6 +707,7 @@ public sealed class LeaderboardSweepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "POPULAR-004")]
     public async Task PopularityRefreshWithoutASealedSnapshotDoesNothing()
     {
         var f = Arrange();

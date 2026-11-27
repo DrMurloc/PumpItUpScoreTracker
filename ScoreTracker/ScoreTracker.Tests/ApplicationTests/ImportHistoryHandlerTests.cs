@@ -86,6 +86,7 @@ public sealed class ImportHistoryHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-003")]
     public async Task PassesTheRequestedTakeThrough()
     {
         var results = new Mock<IImportResultRepository>();

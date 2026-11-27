@@ -135,6 +135,7 @@ public sealed class RunOfficialImportConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-001")]
     public async Task OpensAResultBeforeTheRunAndClosesItCompleted()
     {
         var results = new Mock<IImportResultRepository>();
@@ -154,6 +155,7 @@ public sealed class RunOfficialImportConsumerTests
     ///     session for the run and a second for the body.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "IMPHIST-001")]
     public async Task OpensOneSessionAndHandsItToTheImportBody()
     {
         var sessionId = Guid.NewGuid();
@@ -179,6 +181,7 @@ public sealed class RunOfficialImportConsumerTests
     ///     no event and no record — the player's import pulse simply spun forever.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "IMPHIST-002")]
     public async Task APiuGameTimeoutIsRecordedAsTheirsAndTellsThePlayer()
     {
         var mediator = new Mock<IMediator>();
@@ -198,6 +201,7 @@ public sealed class RunOfficialImportConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-002")]
     public async Task ABugOnOurSideIsRecordedAsOurs()
     {
         var mediator = new Mock<IMediator>();
@@ -212,6 +216,7 @@ public sealed class RunOfficialImportConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-002")]
     public async Task ARejectedCredentialIsItsOwnOutcomeRatherThanASiteOutage()
     {
         var mediator = new Mock<IMediator>();
@@ -233,6 +238,7 @@ public sealed class RunOfficialImportConsumerTests
     ///     and the one a boolean outcome could not have expressed.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "IMPHIST-002")]
     public async Task AShutdownLeavesTheRunUnfinishedRatherThanClaimingAnOutcome()
     {
         using var cancelled = new CancellationTokenSource();
@@ -252,6 +258,7 @@ public sealed class RunOfficialImportConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-002")]
     public async Task AnAccountWithNoGameProfileSurfacesAsAStatusError()
     {
         var mediator = new Mock<IMediator>();
@@ -278,6 +285,8 @@ public sealed class RunOfficialImportConsumerTests
     [InlineData(ImportKind.Standard)]
     [InlineData(ImportKind.Check)]
     [InlineData(ImportKind.DeepScan)]
+    [Trait("Verifies", "CHECK-003")]
+    [Trait("Verifies", "IMPHIST-001")]
     public async Task TheRunIsRecordedUnderItsKindAndRunsAtThatDepth(ImportKind kind)
     {
         var mediator = new Mock<IMediator>();
@@ -295,6 +304,7 @@ public sealed class RunOfficialImportConsumerTests
     [Theory]
     [InlineData(ImportKind.Standard)]
     [InlineData(ImportKind.Check)]
+    [Trait("Verifies", "CHECK-007")]
     public async Task OnlyADeepScanTakesTheSiteWideSlot(ImportKind kind)
     {
         var guard = Guard();
@@ -311,6 +321,7 @@ public sealed class RunOfficialImportConsumerTests
     ///     session, so the player's list gains no empty row.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CHECK-007")]
     public async Task ADeepScanWaitsRatherThanPilingOntoTheOnesAlreadyWalkingTheSite()
     {
         var mediator = new Mock<IMediator>();
@@ -338,6 +349,7 @@ public sealed class RunOfficialImportConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-007")]
     public async Task TheSiteWideDeepScanSlotIsAlwaysReturned()
     {
         var mediator = new Mock<IMediator>();
@@ -380,6 +392,7 @@ public sealed class RunOfficialImportConsumerTests
     ///     so the row stays unfinished for startup recovery rather than being closed as our bug.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "IMPHIST-002")]
     public async Task AShutdownInAnyShapeLeavesTheRunUnfinished()
     {
         using var cancelled = new CancellationTokenSource();

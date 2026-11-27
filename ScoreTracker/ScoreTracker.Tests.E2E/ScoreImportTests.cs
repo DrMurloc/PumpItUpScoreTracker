@@ -32,6 +32,8 @@ public sealed class ScoreImportTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "IMPORT-006")]
+    [Trait("Verifies", "IMPORT-011")]
     public async Task ImportingFromPiuGameStreamsProgressAndPersistsTheSnapshotScores()
     {
         // The seeded charts and the captured snapshot are Phoenix, and the import runs against

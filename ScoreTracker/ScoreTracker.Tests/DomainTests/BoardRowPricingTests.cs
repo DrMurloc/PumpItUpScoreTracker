@@ -12,6 +12,7 @@ namespace ScoreTracker.Tests.DomainTests;
 public sealed class BoardRowPricingTests
 {
     [Fact]
+    [Trait("Verifies", "RANKINGS-010")]
     public void Phoenix2PricesASingleOneLevelUpTheCurveAtTheInferredPlate()
     {
         var scoring = ScoringConfiguration.PumbilityScoring(MixEnum.Phoenix2, false);
@@ -23,6 +24,7 @@ public sealed class BoardRowPricingTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-010")]
     public void PhoenixPricesBothTypesAlike()
     {
         var scoring = ScoringConfiguration.PumbilityScoring(MixEnum.Phoenix, false);
@@ -45,6 +47,7 @@ public sealed class BoardRowPricingTests
     [InlineData("")]
     [InlineData("Triple")]
     [InlineData("7")]
+    [Trait("Verifies", "RANKINGS-010")]
     public void ARowThatNamesNoTypeHasNone(string? written)
     {
         Assert.Null(BoardRowPricing.TypeOf(written));

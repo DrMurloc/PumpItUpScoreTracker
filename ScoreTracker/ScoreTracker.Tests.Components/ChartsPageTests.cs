@@ -514,6 +514,7 @@ public sealed class ChartsPageTests : ComponentTestBase
     [Fact]
     [Trait("Verifies", "DETAILS-007")]
     [Trait("Verifies", "CHARTS-019")]
+    [Trait("Verifies", "POPULAR-017")]
     public void OfficialPlacesDecorateCardsWithoutTouchingLegacyMixes()
     {
         var modern = MakeResult("District 1", 21);

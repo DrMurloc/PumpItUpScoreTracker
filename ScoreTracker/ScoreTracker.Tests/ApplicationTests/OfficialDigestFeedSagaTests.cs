@@ -61,6 +61,7 @@ public sealed class OfficialDigestFeedSagaTests
     private static OfficialPlayerRecord Player(string name) => new(1, name + "#1489", null, null);
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-019")]
     public async Task BaselineSealSkipsTheDigestEntirely()
     {
         await Saga().Consume(Context(new OfficialSnapshotSealedEvent(MixEnum.Phoenix2, IsBaseline: true)));
@@ -71,6 +72,7 @@ public sealed class OfficialDigestFeedSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-019")]
     public async Task SkipsWhenNoChannelSubscribes()
     {
         _feeds.Setup(f => f.GetSubscribedChannels(DiscordFeedKinds.OfficialLeaderboards, MixEnum.Phoenix2,
@@ -83,6 +85,7 @@ public sealed class OfficialDigestFeedSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-019")]
     public async Task ChannelsGroupByLanguageAndEachGroupGetsItsOwnComposition()
     {
         // Two Korean channels share one composed card and one send; the English channel
@@ -116,6 +119,7 @@ public sealed class OfficialDigestFeedSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-020")]
     public async Task LeadsWithTheWeeksPulseAndWearsTheTopFirstsJacket()
     {
         _feeds.Setup(f => f.GetSubscribedChannels(DiscordFeedKinds.OfficialLeaderboards, MixEnum.Phoenix2,
@@ -157,6 +161,7 @@ public sealed class OfficialDigestFeedSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-020")]
     public async Task PostsADigestWithOneMarqueeNamePerCategory()
     {
         _feeds.Setup(f => f.GetSubscribedChannels(DiscordFeedKinds.OfficialLeaderboards, MixEnum.Phoenix2,
@@ -214,6 +219,7 @@ public sealed class OfficialDigestFeedSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-020")]
     public async Task DrawsBothFloorsInAAAWithLastWeeksLevelBesideThem()
     {
         _feeds.Setup(f => f.GetSubscribedChannels(DiscordFeedKinds.OfficialLeaderboards, MixEnum.Phoenix2,
@@ -251,6 +257,7 @@ public sealed class OfficialDigestFeedSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-020")]
     public async Task AFirstlessWeekLosesTheSectionAndThePictureWithIt()
     {
         // Late in a mix's life the firsts dry up. The jacket belongs to the top first, so with
@@ -279,6 +286,7 @@ public sealed class OfficialDigestFeedSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-020")]
     public async Task WorldFirstsCloseTheCardOrderedByLevel()
     {
         _feeds.Setup(f => f.GetSubscribedChannels(DiscordFeedKinds.OfficialLeaderboards, MixEnum.Phoenix2,

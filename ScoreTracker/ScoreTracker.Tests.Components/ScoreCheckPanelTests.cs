@@ -78,6 +78,8 @@ public sealed class ScoreCheckPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-001")]
+    [Trait("Verifies", "CHECK-005")]
     public void BothActionsAreOfferedFromTheStartWithTheDeepScanBudgetOnItsOwnButton()
     {
         var markup = Render().Markup;
@@ -90,6 +92,7 @@ public sealed class ScoreCheckPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-015")]
     public async Task AFinishedRunReportsWhatItAddedAndPointsAtTheSession()
     {
         var panel = Render();
@@ -103,6 +106,7 @@ public sealed class ScoreCheckPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-015")]
     public async Task ACleanAccountSaysSoAndOffersNoSessionLink()
     {
         var panel = Render();
@@ -115,6 +119,7 @@ public sealed class ScoreCheckPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-015")]
     public async Task BothButtonsStayAvailableAfterARun()
     {
         var panel = Render();
@@ -127,6 +132,8 @@ public sealed class ScoreCheckPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-002")]
+    [Trait("Verifies", "CHECK-005")]
     public void AnExhaustedAllowanceDisablesTheDeepScanAndNamesTheUnlock()
     {
         Scans(0);
@@ -139,6 +146,7 @@ public sealed class ScoreCheckPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-014")]
     public void TheRunningStateSaysLeavingIsFine()
     {
         _mediator.Setup(m => m.Send(It.IsAny<StartImportCheckCommand>(), It.IsAny<CancellationToken>()))
@@ -152,6 +160,7 @@ public sealed class ScoreCheckPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-003")]
     public void TheDeepScanButtonAsksForADeepScan()
     {
         var started = new List<StartImportCheckCommand>();
@@ -166,6 +175,7 @@ public sealed class ScoreCheckPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-002")]
     public void EveryActionIsBlockedWithoutACredential()
     {
         var buttons = Render(credentials: false).FindAll("button");
@@ -175,6 +185,7 @@ public sealed class ScoreCheckPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-002")]
     public void EveryActionIsBlockedWhileTheImportItselfIsRunning()
     {
         var buttons = Render(busy: true).FindAll("button");
@@ -184,6 +195,7 @@ public sealed class ScoreCheckPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-004")]
     public async Task ACheckInsideTheCooldownSaysHowLongIsLeft()
     {
         // Owner, 2026-09-27: five minutes between imports on a mix, told as an error toast.
@@ -200,6 +212,7 @@ public sealed class ScoreCheckPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-004")]
     public async Task ARefusedCheckLeavesTheLastResultOnScreen()
     {
         // Pressed again inside the five minutes, the check is refused; the result it just reported

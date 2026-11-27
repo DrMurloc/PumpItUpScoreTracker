@@ -104,6 +104,9 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     [Theory]
     [InlineData(MixEnum.Rise)]
     [InlineData(MixEnum.RiseArcade)]
+    [Trait("Verifies", "IMPORT-002")]
+    [Trait("Verifies", "IMPORT-003")]
+    [Trait("Verifies", "IMPORT-004")]
     public void ARiseMixOffersTheCaptureAppBesideTheSpreadsheetUpload(MixEnum mix)
     {
         _uiSettings.Setup(u => u.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(mix);
@@ -128,6 +131,8 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     [Theory]
     [InlineData(MixEnum.Phoenix)]
     [InlineData(MixEnum.Phoenix2)]
+    [Trait("Verifies", "IMPORT-002")]
+    [Trait("Verifies", "IMPORT-004")]
     public void AMixWithAnOfficialSiteOffersNoCaptureApp(MixEnum mix)
     {
         _uiSettings.Setup(u => u.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(mix);
@@ -179,6 +184,8 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
         cut.FindAll("button").Where(b => b.TextContent.Trim() == "Import").ToArray();
 
     [Fact]
+    [Trait("Verifies", "IMPORT-003")]
+    [Trait("Verifies", "IMPORT-005")]
     public void TheFormIsThePage()
     {
         var cut = RenderComponent<UploadPhoenixScores>();
@@ -196,6 +203,7 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "IMPORT-005")]
     public void SavedCredentialSwapsOnlyTheCredentialFields()
     {
         StoreCredential();
@@ -269,6 +277,7 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "IMPORT-005")]
     public void CredentialFieldsCarryPasswordManagerAttributes()
     {
         var cut = RenderComponent<UploadPhoenixScores>();
@@ -285,6 +294,7 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "SHEET-001")]
+    [Trait("Verifies", "IMPORT-003")]
     public void ManualImportIsCollapsedByDefault()
     {
         var cut = RenderComponent<UploadPhoenixScores>();
@@ -558,6 +568,7 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "IMPORT-005")]
     public void ImportRegistersOnThePageDock()
     {
         var cut = RenderComponent<UploadPhoenixScores>();
@@ -568,6 +579,8 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "IMPORT-005")]
+    [Trait("Verifies", "IMPORT-008")]
     public void StartingAnImportDisablesTheFormAndShapesTheIncomingResults()
     {
         StoreCredential();
@@ -592,6 +605,8 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "IMPORT-006")]
+    [Trait("Verifies", "IMPORT-015")]
     public async Task RememberingAPasswordKeepsTheActiveCardOnTheAccount()
     {
         // Once a password is saved, Import takes the saved-password path and never lists the
@@ -614,6 +629,8 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "IMPORT-006")]
+    [Trait("Verifies", "IMPORT-016")]
     public async Task ASavedPasswordImportSendsAndKeepsTheCardChosenOnThePage()
     {
         // The typed import has always written the card it used back to the account; the
@@ -676,6 +693,7 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     [Theory]
     [InlineData(MixEnum.Phoenix)]
     [InlineData(MixEnum.Phoenix2)]
+    [Trait("Verifies", "IMPORT-006")]
     public async Task ChangeCardListsTheSelectedMixesCards(MixEnum mix)
     {
         // Each official site lists only the cards registered in its own game, so asking Phoenix 1
@@ -705,6 +723,7 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "SHEET-009")]
+    [Trait("Verifies", "IMPORT-013")]
     public async Task ACsvUploadWhileTheMixIsImportingSavesNothingAndSaysWhy()
     {
         // Owner, 2026-09-27: nothing else saves on a mix while it imports.
@@ -725,6 +744,7 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "IMPORT-010")]
     public async Task AnImportInsideTheCooldownSaysHowLongIsLeftAndFreesTheButtons()
     {
         var snackbar = new Mock<ISnackbar>();
@@ -743,6 +763,7 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "IMPORT-010")]
     public async Task ATypedImportInsideTheCooldownSaysHowLongIsLeftAndFreesTheButtons()
     {
         // The typed-password path has its own refusal handling; most presses come through it.
@@ -767,6 +788,9 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-005")]
+    [Trait("Verifies", "IMPORT-010")]
+    [Trait("Verifies", "IMPORT-011")]
     public async Task ARefusedImportLeavesTheRunThatJustFinishedOnScreen()
     {
         // The page and the check panel inside it both listen; the hub delivers to each.
@@ -793,6 +817,8 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-005")]
+    [Trait("Verifies", "IMPORT-010")]
     public async Task ARefusedRetryKeepsTheLineSayingWhyTheLastRunFailed()
     {
         // The failure text invites a retry; inside the cooldown that retry is refused, and the page must

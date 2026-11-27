@@ -18,6 +18,7 @@ public sealed class SupplementMergeTests
         new(Board, playerId, place, score);
 
     [Fact]
+    [Trait("Verifies", "SUPPL-007")]
     public void APlayerAbsentFromTheOfficialBoardIsStoredBelowIt()
     {
         var official = new[] { Official(1, 1, 990_000), Official(2, 2, 985_000), Official(3, 3, 980_000) };
@@ -31,6 +32,7 @@ public sealed class SupplementMergeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUPPL-007")]
     public void APlayerTheBoardAlreadyListsIsNeverStored()
     {
         var official = new[] { Official(1, 1, 990_000), Official(2, 2, 985_000) };
@@ -83,6 +85,7 @@ public sealed class SupplementMergeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUPPL-007")]
     public void TiesTakeTheSamePlaceAndTheNextPlaceSkips()
     {
         var official = new[] { Official(1, 1, 990_000), Official(2, 1, 990_000) };
@@ -93,6 +96,7 @@ public sealed class SupplementMergeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUPPL-007")]
     public void AtAnEqualScoreTheOfficialRowIsListedFirst()
     {
         var official = new[] { Official(4, 1, 990_000) };
@@ -124,6 +128,7 @@ public sealed class SupplementMergeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUPPL-007")]
     public void ASkippedOfficialBoardLeavesOurPlayersAloneOnItAndSaysSo()
     {
         var stored = SupplementMerge.RowsToStore(Board, Array.Empty<PlacementRow>(),
@@ -134,6 +139,7 @@ public sealed class SupplementMergeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUPPL-008")]
     public void ARatingBoardInterleavesBecauseTheTwoSidesAreDifferentMeasurements()
     {
         // The PUMBILITY board is the one place a supplemented row can land mid-board: the

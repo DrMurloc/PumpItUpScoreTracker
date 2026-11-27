@@ -544,6 +544,7 @@ public sealed class PlayerRatingSagaTests
 
     [Fact]
     [Trait("Verifies", "HILITE-016")]
+    [Trait("Verifies", "RANKINGS-018")]
     public async Task ClimbingTheOfficialBoardMintsARankMilestone()
     {
         var userId = Guid.NewGuid();
@@ -591,6 +592,7 @@ public sealed class PlayerRatingSagaTests
     [Fact]
     [Trait("Verifies", "HILITE-016")]
     [Trait("Verifies", "RATING-010")]
+    [Trait("Verifies", "RANKINGS-018")]
     public async Task APoolBelowTheBoardIsNotRankedAtAll()
     {
         // Outside the top N is not a seat at N+1, and a player who was never on the board

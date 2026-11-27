@@ -448,6 +448,7 @@ public sealed class PhoenixScoresApiShapeTests
 
     [Fact]
     [Trait("Verifies", "RECORD-011")]
+    [Trait("Verifies", "IMPORT-013")]
     public async Task RecordScoreOnAMixThePlayerIsImportingIsAConflict()
     {
         var (controller, mediator) = BuildVerifiableController();
@@ -477,6 +478,7 @@ public sealed class PhoenixScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPORT-019")]
     public async Task AnImportRunsOffTheCredentialsAndTheNamedTag()
     {
         var (controller, mediator) = BuildVerifiableController();
@@ -492,6 +494,7 @@ public sealed class PhoenixScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPORT-020")]
     public async Task AnImportNamingATagTheAccountLacksIsABadRequest()
     {
         var (controller, mediator) = BuildVerifiableController();
@@ -504,6 +507,7 @@ public sealed class PhoenixScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPORT-020")]
     public async Task AnImportWhileOneIsRunningIsAConflict()
     {
         var (controller, mediator) = BuildVerifiableController();
@@ -517,6 +521,7 @@ public sealed class PhoenixScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPORT-020")]
     public async Task AnImportInsideTheCooldownIsTooManyRequestsWithTheWaitInSeconds()
     {
         // Owner, 2026-09-27: five minutes between imports on a mix — a script gets the button's answer.

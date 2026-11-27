@@ -43,6 +43,7 @@ public sealed class VanishedTagAnalyzerTests
         Assert.Single(VanishedTagAnalyzer.Analyze(SnapshotId, players, Boards, current, previous));
 
     [Fact]
+    [Trait("Verifies", "RENAME-005")]
     public void ExactScoresUnderANewTagMergeWithoutAnAdmin()
     {
         var finding = Single(Rows(NewId, 1, 8), Rows(OldId, 1, 8),
@@ -58,6 +59,7 @@ public sealed class VanishedTagAnalyzerTests
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-004")]
     public void ANewAvatarDoesNotHideARename()
     {
         // The single most common shape this has to catch: a player changes their name and
@@ -70,6 +72,7 @@ public sealed class VanishedTagAnalyzerTests
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-004")]
     public void AMatchingAvatarIsRecordedAsEvidence()
     {
         var finding = Single(Rows(NewId, 1, 8), Rows(OldId, 1, 8),
@@ -79,6 +82,7 @@ public sealed class VanishedTagAnalyzerTests
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-003")]
     public void ALowerScoreOnAnySingleBoardDisqualifiesTheCandidate()
     {
         // Mirrored bests only ever improve, so one board going backwards means this is a
@@ -94,6 +98,8 @@ public sealed class VanishedTagAnalyzerTests
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-004")]
+    [Trait("Verifies", "RENAME-005")]
     public void PerfectGamesAloneIdentifyNobody()
     {
         var previous = Enumerable.Range(1, 6)
@@ -109,6 +115,7 @@ public sealed class VanishedTagAnalyzerTests
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-005")]
     public void AScoreThatShouldStillBeRankingGoesToAnAdmin()
     {
         // Board 1 is 60 deep and the old tag's score would still place eleventh. Nobody is
@@ -123,6 +130,7 @@ public sealed class VanishedTagAnalyzerTests
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-005")]
     public void AnAbsenceAtTheTailOfABoardIsJitterAndIsIgnored()
     {
         // Same shape, except the old score would now rank fiftieth of sixty. Boards are paged
@@ -138,6 +146,7 @@ public sealed class VanishedTagAnalyzerTests
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-005")]
     public void TwoComparableCandidatesAreNeverGuessedBetween()
     {
         var current = Rows(NewId, 1, 8).Concat(Rows(3, 1, 6)).ToArray();
@@ -151,6 +160,7 @@ public sealed class VanishedTagAnalyzerTests
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-005")]
     public void AnOverwhelmingLeaderSettlesItAlone()
     {
         // Five against twenty-five is not a contest worth an admin's afternoon.
@@ -165,6 +175,7 @@ public sealed class VanishedTagAnalyzerTests
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-005")]
     public void AFittingButThinCandidateIsProposedRatherThanMerged()
     {
         // Present on three boards, one of them an exact match, nothing contradicting: worth
@@ -184,6 +195,7 @@ public sealed class VanishedTagAnalyzerTests
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-005")]
     public void ATagThatSimplyGotPassedIsRecordedNotActioned()
     {
         var finding = Single(Array.Empty<PlacementRow>(), Rows(OldId, 1, 6), Player(OldId, "OLDTAG"));
@@ -195,6 +207,7 @@ public sealed class VanishedTagAnalyzerTests
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-002")]
     public void ATagStillHoldingARatingRowHasNotLeft()
     {
         var current = Rows(NewId, 1, 8).Append(new PlacementRow(RatingBoardId, OldId, 40, 15000)).ToArray();
@@ -204,6 +217,7 @@ public sealed class VanishedTagAnalyzerTests
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-002")]
     public void ATagWithTooLittleHistoryIsNotWorthExplaining()
     {
         Assert.Empty(VanishedTagAnalyzer.Analyze(SnapshotId,
@@ -212,6 +226,7 @@ public sealed class VanishedTagAnalyzerTests
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-003")]
     public void ATagAlreadyOnTheBoardsLastWeekIsNotACandidate()
     {
         // The new tag was already placing before the old one left, so it is somebody else
@@ -225,6 +240,7 @@ public sealed class VanishedTagAnalyzerTests
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-005")]
     public void ExactlyTheThresholdMerges()
     {
         var finding = Single(Rows(NewId, 1, VanishedTagAnalyzer.ExactMatchesToMerge),

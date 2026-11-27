@@ -59,6 +59,8 @@ public sealed class SupplementedPlacementTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-005")]
+    [Trait("Verifies", "SUPPL-011")]
     public async Task EveryOfficialReadPathIgnoresSupplementedRows()
     {
         var s = await SeedBothReadings();
@@ -84,6 +86,7 @@ public sealed class SupplementedPlacementTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-005")]
     public async Task TheSupplementedReadingSeesBoth()
     {
         var s = await SeedBothReadings();
@@ -111,6 +114,7 @@ public sealed class SupplementedPlacementTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SUPPL-009")]
     public async Task ARollUpReplacesItsOwnRowsRatherThanDoublingThem()
     {
         var s = await SeedBothReadings();
@@ -180,6 +184,7 @@ public sealed class SupplementedPlacementTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SUPPL-010")]
     public async Task HighlightsAreStoredAndReadPerReading()
     {
         var s = await SeedBothReadings();
@@ -213,6 +218,7 @@ public sealed class SupplementedPlacementTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SUPPL-010")]
     public async Task AnySupplementedAnswersTheBaselineQuestion()
     {
         var ct = CancellationToken.None;

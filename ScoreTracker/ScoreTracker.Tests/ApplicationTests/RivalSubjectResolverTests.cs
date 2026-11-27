@@ -63,6 +63,7 @@ public sealed class RivalSubjectResolverTests
     ///     a component handed this subject renders standings and nothing it cannot fill.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "RIVAL-003")]
     public async Task AGhostRivalAnswersForStandingsOnly()
     {
         UsersAre();
@@ -105,6 +106,7 @@ public sealed class RivalSubjectResolverTests
     ///     silently vanished.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "RIVAL-003")]
     public async Task AnUnresolvableTagStillRendersWithNoCapabilities()
     {
         UsersAre();
@@ -120,6 +122,7 @@ public sealed class RivalSubjectResolverTests
 
     /// <summary>A user deleted between the add and this read has nobody left to name.</summary>
     [Fact]
+    [Trait("Verifies", "RIVAL-003")]
     public async Task ASiteRivalWhoseAccountIsGoneDrops()
     {
         UsersAre();
@@ -168,6 +171,7 @@ public sealed class RivalSubjectResolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "RIVAL-016")]
     public async Task RenameRewritesEveryEdgeHoldingTheOldTag()
     {
         var rivals = new Mock<IRivalRepository>();

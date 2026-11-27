@@ -44,6 +44,8 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-001")]
+    [Trait("Verifies", "SWEEP-011")]
     public async Task UnsealedRunsAreInvisibleToLatestSealed()
     {
         var snapshots = Snapshots();
@@ -57,6 +59,8 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-001")]
+    [Trait("Verifies", "SWEEP-011")]
     public async Task LatestSealedTracksTheNewestCompletedRunPerMix()
     {
         var first = await SeedSealedSnapshot(Week1);
@@ -84,6 +88,7 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-015")]
     public async Task AFailedRunFinishedLaterTakesItsPlaceAmongTheWeeks()
     {
         var snapshots = Snapshots();
@@ -159,6 +164,7 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-002")]
     public async Task OnlyAFreshHeartbeatCountsAsALiveRun()
     {
         var snapshots = Snapshots();
@@ -195,6 +201,7 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-010")]
     public async Task EnsurePlayersKeepsStoredAvatarWhenIncomingIsNull()
     {
         var snapshots = Snapshots();
@@ -253,6 +260,7 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-005")]
     public async Task LinkPlayerOverwritesThePreviousLink()
     {
         var identity = Identity();
@@ -267,6 +275,7 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-008")]
     public async Task MergePlayersRepointsHistoryDropsCollisionsAndDeletesTheOldRow()
     {
         var snapshots = Snapshots();
@@ -297,6 +306,7 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-008")]
     public async Task MergePlayersKeepsThePublishedRowWhenASupplementedOneCollides()
     {
         var snapshots = Snapshots();
@@ -332,6 +342,7 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
             CreatedSnapshotId: 1);
 
     [Fact]
+    [Trait("Verifies", "RENAME-009")]
     public async Task MergingIntoADeletedPlayerMovesNothing()
     {
         // A finding can sit on the desk for weeks while other merges delete its candidate out
@@ -353,6 +364,7 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-009")]
     public async Task TwoTagsHeldByDifferentAccountsNeverMerge()
     {
         // A link is either proved by logging into the account or inferred from the game tag an
@@ -373,6 +385,7 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-011")]
     public async Task ResolvedHistoryIsCappedButUnresolvedWorkIsNot()
     {
         var identity = Identity();
@@ -393,6 +406,7 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-006")]
     public async Task WriteFindingsDeduplicatesRedetectedPairs()
     {
         var identity = Identity();
@@ -419,6 +433,7 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-006")]
     public async Task EvidenceSurvivesTheRoundTrip()
     {
         var written = await WriteOneFinding();
@@ -430,6 +445,7 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-006")]
     public async Task ATagWithNoCandidateStoresWithoutOne()
     {
         var identity = Identity();
@@ -444,6 +460,7 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-011")]
     public async Task ResolvedFindingsLeaveTheQueueButStayOnTheDesk()
     {
         var identity = Identity();
@@ -462,6 +479,8 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
         (await Identity().WriteFindings(MixEnum.Phoenix2, new[] { Finding() }, CancellationToken.None)).Single();
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-008")]
+    [Trait("Verifies", "SWEEP-011")]
     public async Task PlayerTimelineSpansSealedSnapshotsInOrderAndSkipsUnsealed()
     {
         var snapshots = Snapshots();
@@ -486,6 +505,7 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-020")]
     public async Task MissingChartsUpsertOncePerIdentityAndRefreshLastIdentified()
     {
         var snapshots = Snapshots();
@@ -524,6 +544,7 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-004")]
     public async Task TagSearchMatchesPartOfATagAndCapsWhatItReturns()
     {
         var (snapshotId, _, _, _) = await SeedSealedSnapshot(Week1);
@@ -538,6 +559,7 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-004")]
     public async Task TagSearchRanksAnExactTagThenAPrefixThenAnythingContainingTheTerm()
     {
         var snapshots = Snapshots();
@@ -557,6 +579,8 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-003")]
+    [Trait("Verifies", "OPLAYER-004")]
     public async Task TagSearchExcludesATagThatLeftTheBoards()
     {
         // The dimension keeps every tag ever seen; this snapshot is the population a PICKER may
@@ -572,6 +596,7 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-003")]
     public async Task FilterNamesKeepsOnlyTheTagsThatPlacedInTheSnapshot()
     {
         var (snapshotId, _, _, _) = await SeedSealedSnapshot(Week1);
@@ -585,6 +610,7 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-004")]
     public async Task TagSearchAsksTheDatabaseForNothingWhenThereIsNothingToAskFor()
     {
         var (snapshotId, _, _, _) = await SeedSealedSnapshot(Week1);

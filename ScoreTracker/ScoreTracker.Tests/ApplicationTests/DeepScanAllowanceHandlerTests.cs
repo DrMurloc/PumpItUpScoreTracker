@@ -29,6 +29,7 @@ public sealed class DeepScanAllowanceHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-005")]
     public async Task SpendingAScanAsksTheRepositoryToTakeOneFromTheBalance()
     {
         var (handlers, users) = Build();
@@ -39,6 +40,7 @@ public sealed class DeepScanAllowanceHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-005")]
     public async Task AnEmptyBalanceRefusesRatherThanGoingNegative()
     {
         var (handlers, users) = Build();
@@ -57,6 +59,7 @@ public sealed class DeepScanAllowanceHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-006")]
     public async Task TheMonthlyJobRefillsEveryAccountToTheAllowance()
     {
         var (handlers, users) = Build();

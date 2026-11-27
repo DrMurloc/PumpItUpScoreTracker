@@ -79,6 +79,8 @@ public sealed class PeersAndColorsPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-004")]
+    [Trait("Verifies", "PEERS-005")]
     public void ListsEverySourceWithItsCountAndGreysAnEmptyOne()
     {
         var cut = RenderPanel();
@@ -95,6 +97,7 @@ public sealed class PeersAndColorsPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-005")]
     public async Task TheTallyIsTheUnionOfWhatIsTicked()
     {
         var cut = RenderPanel();
@@ -109,6 +112,7 @@ public sealed class PeersAndColorsPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-001")]
     public async Task SaveWritesBothSettingsUnderTheirKeys()
     {
         var cut = RenderPanel();
@@ -130,6 +134,7 @@ public sealed class PeersAndColorsPanelTests : ComponentTestBase
     ///     opt-out, and like everything else on the tab it writes nothing until Save.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PEERS-001")]
     public async Task TheDifficultyGlowSwitchReadsTheOptOutAndSavesWithTheTab()
     {
         _settings.Setup(s => s.GetSetting(DifficultyGlow.SettingKey, It.IsAny<CancellationToken>(), It.IsAny<Guid?>()))
@@ -174,6 +179,7 @@ public sealed class PeersAndColorsPanelTests : ComponentTestBase
     ///     offer, so the stale id neither ticks a phantom nor survives the next Save.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PEERS-006")]
     public async Task ACommunityYouLeftIsDroppedFromTheDraftAndFromSave()
     {
         var gone = Guid.NewGuid();
@@ -190,6 +196,7 @@ public sealed class PeersAndColorsPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-020")]
     public void ThePreviewPaintsSevenSamplesWithTheDraft()
     {
         var cut = RenderPanel();
@@ -211,6 +218,7 @@ public sealed class PeersAndColorsPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-018")]
     public async Task AChipSetsItsNumberAndSelectsItsRule()
     {
         var cut = RenderLoadedPanel();
@@ -232,6 +240,7 @@ public sealed class PeersAndColorsPanelTests : ComponentTestBase
     [Theory]
     [InlineData("pcd-glow-UnderPointsToNextGrade", GlowRule.UnderPointsToNextGrade, 1000)]
     [InlineData("pcd-glow-LastPercentOfGrade", GlowRule.LastPercentOfGrade, 20)]
+    [Trait("Verifies", "PEERS-018")]
     public async Task AChipAlreadyShowingItsRulesNumberStillSelectsTheRule(string option, GlowRule rule, int threshold)
     {
         var cut = RenderLoadedPanel();
@@ -246,6 +255,7 @@ public sealed class PeersAndColorsPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-017")]
     public async Task TheStrengthChoiceSitsBeneathTheSelectedGradeRuleOnly()
     {
         var cut = RenderLoadedPanel();
@@ -263,6 +273,7 @@ public sealed class PeersAndColorsPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-017")]
     public async Task BrighterTheCloserAtAHundredPercentSaysItSpansTheWholeGradeAndSaves()
     {
         var cut = RenderLoadedPanel();

@@ -113,6 +113,7 @@ public sealed class PeerRosterTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "PMBPLAY-025")]
+    [Trait("Verifies", "VISIBLE-005")]
     public void ACrewmateGlowsGreenARivalRedAndBothCarriesBothEnds()
     {
         // Owner, field test round one: the site's own row vocabulary, through the shared ladder.

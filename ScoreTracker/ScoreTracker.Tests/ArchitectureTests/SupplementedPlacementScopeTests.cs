@@ -57,6 +57,7 @@ public sealed class SupplementedPlacementScopeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUPPL-011")]
     public void EveryPlacementReadOnThePortTakesAScope()
     {
         var port = File.ReadAllText(Path.Combine(VerticalRoot(), "Domain", "IOfficialSnapshotRepository.cs"));
@@ -92,6 +93,7 @@ public sealed class SupplementedPlacementScopeTests
     ///     and a new read would silently inherit whichever reading the author never considered.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SUPPL-011")]
     public void ThePlacementScopeParameterHasNoDefault()
     {
         var port = File.ReadAllText(Path.Combine(VerticalRoot(), "Domain", "IOfficialSnapshotRepository.cs"));

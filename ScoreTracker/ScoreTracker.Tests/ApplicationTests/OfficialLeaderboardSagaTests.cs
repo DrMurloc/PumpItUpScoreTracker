@@ -135,6 +135,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-008")]
     public async Task ImportSavesOnlyNewOrImprovedScores()
     {
         var chartSame = new ChartBuilder().Build();
@@ -411,6 +412,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-005")]
     public async Task ImportLinksTheGameTagToTheImportingAccount()
     {
         // The import knows the tag authoritatively — it upserts the mirror-player link,
@@ -451,6 +453,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-005")]
     public async Task AFailedLoginNeverLinksATag()
     {
         var f = ArrangeImport(accountName: "INVALID");
@@ -482,6 +485,7 @@ public sealed class OfficialLeaderboardSagaTests
     // Every import offers the session; who actually receives it is a share, resolved inside the
     // port. There is no per-import flag left to pass.
     [Fact]
+    [Trait("Verifies", "IMPMAP-001")]
     public async Task ImportOffersTheSessionToTheToolsThePlayerGrantedIt()
     {
         var f = ArrangeImport();
@@ -496,6 +500,8 @@ public sealed class OfficialLeaderboardSagaTests
     // A maker's endpoint being down is the maker's problem. It must not become the player's
     // failed import, and it must not stop the scores landing.
     [Fact]
+    [Trait("Verifies", "IMPMAP-001")]
+    [Trait("Verifies", "IMPMAP-017")]
     public async Task AFailedSessionDeliveryNeitherAbortsTheImportNorSurfacesToThePlayer()
     {
         var f = ArrangeImport();
@@ -513,6 +519,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-009")]
     public async Task ImportRequestsOnlyPagesNewerThanLastImport()
     {
         var f = ArrangeImport(maxPages: 5,
@@ -527,6 +534,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-001")]
     public async Task ImportStoresPageCountForNextImport()
     {
         var f = ArrangeImport(maxPages: 5);
@@ -600,6 +608,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-009")]
     public async Task Phoenix2ImportIgnoresPageCountsEntirely()
     {
         // The dated (redesigned) best list paginates by its own up-score window inside the
@@ -635,6 +644,7 @@ public sealed class OfficialLeaderboardSagaTests
 
     [Fact]
     [Trait("Verifies", "SIGNMETH-013")]
+    [Trait("Verifies", "IMPMAP-001")]
     public async Task Phoenix2ImportBackfillsUnclaimedCardAliasesAndNeverRepointsOwnedOnes()
     {
         // Locked decision: /Login/PiuGame stays pinned to Phoenix 1 as the identity source,
@@ -665,6 +675,7 @@ public sealed class OfficialLeaderboardSagaTests
 
     [Fact]
     [Trait("Verifies", "SIGNMETH-013")]
+    [Trait("Verifies", "IMPMAP-001")]
     public async Task PhoenixImportDoesNotTouchCardAliases()
     {
         // P1 aliases already backfill on /Login/PiuGame (the identity source); the import
@@ -736,6 +747,9 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-003")]
+    [Trait("Verifies", "IMPMAP-001")]
+    [Trait("Verifies", "IMPMAP-016")]
     public async Task ACheckImportsBeforeItCounts()
     {
         // Counting an account that played twenty minutes ago against scores we have not fetched yet
@@ -759,6 +773,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-003")]
     public async Task AStandardImportNeverCountsOrReReads()
     {
         var f = ArrangeCheck();
@@ -775,6 +790,9 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-011")]
+    [Trait("Verifies", "CHECK-015")]
+    [Trait("Verifies", "IMPMAP-016")]
     public async Task ACleanAccountIsCountedAndNothingMoreIsRead()
     {
         var f = ArrangeCheck();
@@ -792,6 +810,10 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-003")]
+    [Trait("Verifies", "CHECK-011")]
+    [Trait("Verifies", "CHECK-015")]
+    [Trait("Verifies", "IMPMAP-016")]
     public async Task AShortLevelIsReReadAndWhatItYieldsIsSavedIntoTheRunsSession()
     {
         var f = ArrangeCheck();
@@ -815,6 +837,9 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-012")]
+    [Trait("Verifies", "CHECK-015")]
+    [Trait("Verifies", "IMPMAP-016")]
     public async Task ADeepScanWalksEverythingWithoutCountingFirst()
     {
         var f = ArrangeCheck();
@@ -840,6 +865,9 @@ public sealed class OfficialLeaderboardSagaTests
     [InlineData(ImportKind.DeepScan, true)]
     [InlineData(ImportKind.DeepScan, false)]
     [Trait("Verifies", "BEST-008")]
+    [Trait("Verifies", "CHECK-003")]
+    [Trait("Verifies", "CHECK-013")]
+    [Trait("Verifies", "IMPMAP-016")]
     public async Task BothPassesReadBrokenBestsExactlyWhenThePlayerChose(ImportKind kind, bool includeBroken)
     {
         // The check told the player their account was complete while walking past every broken best a
@@ -858,6 +886,7 @@ public sealed class OfficialLeaderboardSagaTests
 
     [Fact]
     [Trait("Verifies", "BATCH-007")]
+    [Trait("Verifies", "CHECK-003")]
     public async Task ACheckAnnouncesBothPassesOnceAndFinishesOnce()
     {
         // The import used to announce and report "Charts finished saving" after its own pass, then the
@@ -983,6 +1012,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-002")]
     public async Task AV1ImportPicksTheNamedCardOffItsOwnSignIn()
     {
         var f = ArrangeImport(cardId: "card2");
@@ -1002,6 +1032,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-002")]
     public async Task AV1ImportNamingNoCardTakesTheAccountsFirst()
     {
         // The DTO's GameTag defaults to empty, so most scripts name no card at all.
@@ -1023,6 +1054,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-002")]
     public async Task AV1ImportNamingACardTheAccountLacksImportsNothing()
     {
         var f = ArrangeImport();

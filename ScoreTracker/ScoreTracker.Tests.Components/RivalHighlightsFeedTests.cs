@@ -95,6 +95,7 @@ public sealed class RivalHighlightsFeedTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RIVAL-018")]
     public async Task AChartRowOpensTheDialogWhenThePageWiresIt()
     {
         var chart = MakeChart("Bee");

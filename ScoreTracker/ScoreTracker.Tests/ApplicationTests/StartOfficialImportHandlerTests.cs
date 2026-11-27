@@ -43,6 +43,8 @@ public sealed class StartOfficialImportHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPORT-008")]
+    [Trait("Verifies", "IMPORT-014")]
     public async Task TypedCredentialSignsInAndPublishesTheBackgroundImportCarryingTheSid()
     {
         var (handler, site, _, bus, _, userId) = Build();
@@ -76,6 +78,7 @@ public sealed class StartOfficialImportHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPORT-010")]
     public async Task SecondConcurrentImportReturnsAlreadyRunningAndPublishesNothing()
     {
         var (handler, site, _, bus, guard, _) = Build();
@@ -93,6 +96,7 @@ public sealed class StartOfficialImportHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPORT-016")]
     public async Task StoredCredentialThatCannotUnlockReturnsUnlockFailedAndReleasesTheSlot()
     {
         var (handler, _, mediator, bus, guard, userId) = Build();
@@ -112,6 +116,7 @@ public sealed class StartOfficialImportHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPORT-016")]
     public async Task StoredCredentialUnlocksThenSignsInAndPublishes()
     {
         var (handler, site, mediator, bus, _, _) = Build();
@@ -132,6 +137,7 @@ public sealed class StartOfficialImportHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPORT-009")]
     public async Task InvalidCredentialsReturnsInvalidAndReleasesTheSlot()
     {
         var (handler, site, _, bus, guard, userId) = Build();
@@ -149,6 +155,7 @@ public sealed class StartOfficialImportHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPORT-010")]
     public async Task AnImportInsideTheCooldownIsRefusedBeforePiugameIsTouched()
     {
         // Owner, 2026-09-27: five minutes between imports on a mix, to stop button spam overloading piugame.

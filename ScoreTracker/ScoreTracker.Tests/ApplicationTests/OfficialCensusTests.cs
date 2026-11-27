@@ -33,6 +33,8 @@ public sealed class OfficialCensusTests
     private static readonly Guid UserId = Guid.NewGuid();
 
     [Fact]
+    [Trait("Verifies", "CHECK-008")]
+    [Trait("Verifies", "IMPMAP-016")]
     public async Task EveryBucketTheSiteOffersIsReadAndTheAggregatesAreNot()
     {
         var api = Api(MixEnum.Phoenix2,
@@ -50,6 +52,8 @@ public sealed class OfficialCensusTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-008")]
+    [Trait("Verifies", "IMPMAP-016")]
     public async Task PhoenixRecoversSubTenFromTheBestScoreTotalItsPlayDataPageRefusesToBreakDown()
     {
         // Its level filter starts at 10 ("Levels 1~9 are not included and are not shown"), so the
@@ -67,6 +71,8 @@ public sealed class OfficialCensusTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-008")]
+    [Trait("Verifies", "IMPMAP-016")]
     public async Task Phoenix2SkipsTheBestScoreRequestBecauseItBucketsEveryLevel()
     {
         // Its filter reaches level 1, so there is no residual to recover — and its best list
@@ -83,6 +89,7 @@ public sealed class OfficialCensusTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-008")]
     public async Task ABestScoreTotalThatDoesNotExceedTheBucketsAddsNoResidual()
     {
         // Phoenix's own Total. equalled its buckets exactly on an account with no sub-10 clears;
@@ -98,6 +105,7 @@ public sealed class OfficialCensusTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-016")]
     public async Task ThePumbilityHeadlineComesFromTheLivePoolPageNotTheRankingBoard()
     {
         var api = Api(MixEnum.Phoenix, Buckets("", "18"),
@@ -113,6 +121,7 @@ public sealed class OfficialCensusTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-014")]
     public async Task ProgressIsReportedSoALongCensusDoesNotLookStalled()
     {
         var mediator = new Mock<IMediator>();
@@ -143,6 +152,7 @@ public sealed class OfficialCensusTests
     // ---- the badge mirror riding the pumbility read (docs/design/pumbility-levels.md §6) ----
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-015")]
     public async Task AnUnknownBadgeOnThePumbilityPageMirrorsItselfHome()
     {
         var api = Api(MixEnum.Phoenix2, Buckets("", "17"),
@@ -161,6 +171,7 @@ public sealed class OfficialCensusTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-015")]
     public async Task ABadgeAlreadyMirroredIsLeftAlone()
     {
         var api = Api(MixEnum.Phoenix2, Buckets("", "17"),
@@ -181,6 +192,7 @@ public sealed class OfficialCensusTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-015")]
     public async Task APageWithNoBadgeMirrorsNothing()
     {
         // The Phoenix page draws no badge; the parse reports null and the mirror never wakes.

@@ -123,6 +123,7 @@ public sealed class BoardPeerReaderTests
     ///     and told a peer had beaten them by their own score (bug check 2026-09-06).
     /// </summary>
     [Fact]
+    [Trait("Verifies", "RANKINGS-020")]
     public async Task YourOwnRowIsNeverOfferedBackToYouEvenWhenYourAccountIsPrivate()
     {
         var me = Guid.NewGuid();
@@ -138,6 +139,7 @@ public sealed class BoardPeerReaderTests
 
     /// <summary>And a public account of the viewer's is refused by the same rule, not by luck.</summary>
     [Fact]
+    [Trait("Verifies", "RANKINGS-020")]
     public async Task YourOwnRowIsNeverOfferedBackToYouWhenYourAccountIsPublicEither()
     {
         var me = Guid.NewGuid();
@@ -153,6 +155,7 @@ public sealed class BoardPeerReaderTests
 
     /// <summary>Nobody asking means nobody excluded: the read still answers for a caller with no viewer.</summary>
     [Fact]
+    [Trait("Verifies", "RANKINGS-020")]
     public async Task NoViewerMeansNobodyIsFilteredOut()
     {
         var someone = Guid.NewGuid();
@@ -173,6 +176,8 @@ public sealed class BoardPeerReaderTests
     ///     2026-09-06).
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PEERS-008")]
+    [Trait("Verifies", "RANKINGS-020")]
     public async Task APassUnderAnOldTagCountsForThePersonWhoSetIt()
     {
         var chartId = Guid.NewGuid();
@@ -197,6 +202,7 @@ public sealed class BoardPeerReaderTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-020")]
     public async Task PeersAreJudgedOnTheLatestSealedWeekAlone()
     {
         Board(Row(1, 18_900m));
@@ -249,6 +255,7 @@ public sealed class BoardPeerReaderTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-019")]
     public async Task APlayerWithNoAccountIsABoardPeer()
     {
         Board(Row(1, 18_900m));
@@ -265,6 +272,7 @@ public sealed class BoardPeerReaderTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-019")]
     public async Task ALinkedPublicAccountIsReportedAsThatAccount()
     {
         var userId = Guid.NewGuid();
@@ -278,6 +286,7 @@ public sealed class BoardPeerReaderTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-019")]
     public async Task AGameTagFindsAnAccountTheLinkColumnNeverCaught()
     {
         // The site writes NAME #1234 and the board writes NAME#1234, so an exact compare finds
@@ -293,6 +302,7 @@ public sealed class BoardPeerReaderTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-019")]
     public async Task APrivateAccountIsReportedAsABoardPlayer()
     {
         var userId = Guid.NewGuid();
@@ -308,6 +318,7 @@ public sealed class BoardPeerReaderTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-019")]
     public async Task TwoRowsForOneAccountAreOnePeerCarryingBothIds()
     {
         var userId = Guid.NewGuid();
@@ -324,6 +335,7 @@ public sealed class BoardPeerReaderTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-019")]
     public async Task ATagTwoAccountsClaimResolvesToNeither()
     {
         Board(Row(1, 18_900m));
@@ -337,6 +349,7 @@ public sealed class BoardPeerReaderTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-020")]
     public async Task PoolsOutsideTheWindowAreNotPeers()
     {
         Board(Row(1, 18_600m), Row(2, 18_900m), Row(3, 19_600m));
@@ -349,6 +362,7 @@ public sealed class BoardPeerReaderTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-020")]
     public async Task APlayerWhoseFiftyWeCannotRebuildIsNotAPeer()
     {
         Board(Row(1, 18_900m), Row(2, 18_950m));
@@ -368,6 +382,7 @@ public sealed class BoardPeerReaderTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-020")]
     public async Task AMixWithNoPerTypeBoardHasNoBoardPeersRatherThanNoAnswer()
     {
         _snapshots.Setup(s => s.GetLatestSealed(MixEnum.Phoenix, It.IsAny<CancellationToken>()))
@@ -436,6 +451,7 @@ public sealed class BoardPeerReaderTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-020")]
     public async Task AMixThatHasNeverBeenSweptHasNoAnswerAtAll()
     {
         _snapshots.Setup(s => s.GetLatestSealed(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
@@ -476,6 +492,7 @@ public sealed class BoardPeerReaderTests
     ///     which is a distance from a pool and takes both ends.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "RANKINGS-020")]
     public async Task ABandIsHalfOpenSoARowOnTheNextRungIsNotInIt()
     {
         Board(Row(1, 18_700m), Row(2, 18_899.99m), Row(3, 18_900m));
@@ -496,6 +513,7 @@ public sealed class BoardPeerReaderTests
     ///     count — and would have counted against a singles-only rebuild.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "RANKINGS-020")]
     public async Task TheMergedBandCountsOnlyPlayersWhoseBothTypesRebuildToTheCombinedNumber()
     {
         CombinedBoard(Row(1, 17_650m), Row(2, 17_650m));
@@ -521,6 +539,7 @@ public sealed class BoardPeerReaderTests
     ///     would count that player once as themselves and again as a board player.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "RANKINGS-020")]
     public async Task ABandLeavesOutEveryRowAnAccountClaims()
     {
         var publicAccount = Guid.NewGuid();

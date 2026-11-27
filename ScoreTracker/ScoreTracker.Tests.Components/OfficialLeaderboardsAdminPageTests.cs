@@ -50,6 +50,8 @@ public sealed class OfficialLeaderboardsAdminPageTests : ComponentTestBase
         new(id, startedAt, null, false, "Highlights", 0, 0, 0, "Execution Timeout Expired", canFinish);
 
     [Fact]
+    [Trait("Verifies", "SWEEP-015")]
+    [Trait("Verifies", "SWEEP-019")]
     public void OnlyTheRunToFinishNextOffersFinish()
     {
         GivenRuns(Failed(28, Sunday.AddDays(2), false), Failed(27, Sunday, true));
@@ -60,6 +62,8 @@ public sealed class OfficialLeaderboardsAdminPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-015")]
+    [Trait("Verifies", "SWEEP-017")]
     public async Task FinishSendsThatRunToBeFinished()
     {
         GivenRuns(Failed(27, Sunday, true));

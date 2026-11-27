@@ -38,6 +38,7 @@ public sealed class OfficialLeaderboardsHubTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-001")]
     public async Task ThisWeekRendersTheSeededWorldFirstFromTheSealedSnapshot()
     {
         await _page.GotoAsync("/OfficialLeaderboards");
@@ -58,6 +59,7 @@ public sealed class OfficialLeaderboardsHubTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-001")]
     public async Task RankingsDeepLinkOpensTheMirroredBoardWithTheSeededPlayers()
     {
         await _page.GotoAsync("/OfficialLeaderboards/Rankings");

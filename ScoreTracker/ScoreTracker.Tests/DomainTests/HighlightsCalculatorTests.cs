@@ -47,6 +47,7 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-008")]
     public void TheWeeklyPulseCountsCausedMovementOnly()
     {
         // Player 1 is new to the board, 2 upscored, 3 merely got pushed down a place,
@@ -78,6 +79,7 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-009")]
     public void DebutsAreFirstEverChartBoardAppearancesOrderedByBestPlace()
     {
         // Players 7 and 9 have never been on any board; 9's best place is better so they
@@ -103,6 +105,7 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-009")]
     public void EveryDebutGetsAStoredRowNoMatterHowMany()
     {
         // A first-real-week class of forty rookies stores forty rows — the strip expands
@@ -124,6 +127,7 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-010")]
     public void GainersRankByPumbilityValueGained()
     {
         var result = HighlightsCalculator.Calculate(Input(
@@ -149,6 +153,7 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-006")]
     public void EnteringThePumbilityBoardIsCreditedAsAClimbFromOffIt()
     {
         // Player 9 was not on last week's five-deep board, so the board puts them 6th at
@@ -178,6 +183,7 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-006")]
     public void EnteringBelowWhereLastWeeksBoardEndedIsNoClimbAtAll()
     {
         // The board grew from three rows to five. The two arrivals below the old floor rose
@@ -203,6 +209,7 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-010")]
     public void AGainerNewToTheBoardIsPricedFromLastWeeksFloor()
     {
         // Player 9 arrives at 18,400 on a board whose floor was 16,000 — a 2,400 gain, which
@@ -231,6 +238,7 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-011")]
     public void FloorMarksCarryBothWeeksValuesAndFiftySsLevels()
     {
         // A 1,200-deep board: each landmark rank stores its floor, last week's floor, and
@@ -261,6 +269,7 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-005")]
     public void BaselineEmitsNoHeroRows()
     {
         var result = HighlightsCalculator.Calculate(Input(
@@ -273,6 +282,7 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-013")]
     public void BandAlreadyClaimedInAnotherMixDowngradesTheFirstToANewNumberOne()
     {
         // The chart carried an SS on another mix's boards, so this mix's first SS is a
@@ -296,6 +306,8 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-012")]
+    [Trait("Verifies", "SUPPL-010")]
     public void TheSupplementedReadingClaimsNoRecordKindsAndTouchesNoRecordBook()
     {
         // The same week that would fire a new #1 on the official reading. Supplemented, it
@@ -319,6 +331,8 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-017")]
+    [Trait("Verifies", "SUPPL-010")]
     public void TheSupplementedReadingStillProducesTheDiffBasedKinds()
     {
         // Everything that only needs this snapshot against the previous one keeps working —
@@ -344,6 +358,8 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-017")]
+    [Trait("Verifies", "SUPPL-010")]
     public void TheSupplementedSeriesOwnFirstWeekIsSilent()
     {
         // The official snapshot is long past its baseline, but the supplemented reading of it
@@ -360,6 +376,7 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-013")]
     public void ABandAboveTheCrossMixHighStillFiresAsAWorldFirst()
     {
         var board = ChartBoard(level: 26);
@@ -380,6 +397,7 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-013")]
     public void FolderFirstsRespectTheOtherMixesFolderRecordAndFallThroughToTheChart()
     {
         // Another mix's D26 folder already held an SS, so no folder banner — but THIS chart
@@ -403,6 +421,7 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-006")]
     public void MoversRankByPumbilityRankImprovement()
     {
         var result = HighlightsCalculator.Calculate(Input(
@@ -430,6 +449,7 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-006")]
     public void MoversNeedBothWeeksAndAPositiveDelta()
     {
         var result = HighlightsCalculator.Calculate(Input(
@@ -447,6 +467,7 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-006")]
     public void MixWithoutAPumbilityBoardGetsNoMovers()
     {
         var board = ChartBoard();
@@ -461,6 +482,7 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-007")]
     public void BoardsClimbedCountsImprovementsAndNewEntries()
     {
         var boards = Enumerable.Range(100, 6).Select(id => ChartBoard(id, name: $"Board {id}")).ToArray();
@@ -494,6 +516,7 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-007")]
     public void ClimbersRankByNetPlacesNotBoardCount()
     {
         // Player 1 tiptoes up six boards (+1 each); player 2 climbs five boards hard
@@ -517,6 +540,7 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-007")]
     public void EnteringABoardCreditsTheClimbFromOffTheBoard()
     {
         // Fifty players hold the board; the newcomer lands #1 and is credited all fifty —
@@ -543,6 +567,7 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-013")]
     public void SubSsBandsAreWorldFirstsToo()
     {
         // First AAA on a hard chart is huge: the standing Phoenix 2 record was an AA+
@@ -566,6 +591,7 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-014")]
     public void TyingThePerfectCeilingNeverListsAsANewNumberOne()
     {
         // The chart's PG lives on the other mix, so this week's PG is no world first — and
@@ -590,6 +616,7 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-014")]
     public void NewNumberOneRequiresBeatingTheStandingRecordNotMatchingIt()
     {
         var board = ChartBoard();
@@ -616,6 +643,7 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-013")]
     public void SameWeekRecordTiesCoCreditEveryClaimant()
     {
         var board = ChartBoard(level: 24, type: "Single", name: "Sudden Romance S24");
@@ -638,6 +666,7 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-014")]
     public void DethronedCarriesThePreviousTopPlayerButNeverYourself()
     {
         var board = ChartBoard();
@@ -661,6 +690,7 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-014")]
     public void AGradeFirstAbsorbsItsNewNumberOne()
     {
         var board = ChartBoard();
@@ -676,6 +706,7 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-013")]
     public void AMultiBandJumpClaimsOnlyTheHighestNewBand()
     {
         var board = ChartBoard();
@@ -691,6 +722,7 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-013")]
     public void AFolderFirstAbsorbsTheChartFirstThatAchievedIt()
     {
         var achiever = ChartBoard();
@@ -720,6 +752,7 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-013")]
     public void HighlightsBelowLevel24NeverFire()
     {
         var board = ChartBoard(level: 23, name: "Mid Boss S23", type: "Single");
@@ -738,6 +771,7 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-005")]
     public void CoOpBoardsAreInvisibleToHighlightsAndRecords()
     {
         var board = new BoardDimension(ChartBoardId, LeaderboardTypes.Chart, "Coop Party CoOpx4",
@@ -756,6 +790,7 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-005")]
     public void BaselineEmitsNothingButPrimesBothRecordBooks()
     {
         var board = ChartBoard();
@@ -775,6 +810,7 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-012")]
     public void ABoardWithNoRecordYetPrimesSilentlyEvenOffBaseline()
     {
         // A brand-new board (or folder) gets the per-board baseline treatment: its first
@@ -793,6 +829,7 @@ public sealed class HighlightsCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-012")]
     public void RecordsOnlyAdvanceAndStampTheAchievingSnapshot()
     {
         var board = ChartBoard();

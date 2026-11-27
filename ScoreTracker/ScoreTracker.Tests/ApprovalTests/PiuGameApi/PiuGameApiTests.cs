@@ -32,6 +32,7 @@ public sealed class PiuGameApiTests
         AppContext.BaseDirectory, "ApprovalTests", "PiuGameApi", "Fixtures");
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-007")]
     public async Task GetBestScoresParsesScoresAndMaxPageFromHappyPathFixture()
     {
         var html = await File.ReadAllTextAsync(Path.Combine(FixtureRoot, "GetBestScores_HappyPath.html"));
@@ -64,6 +65,7 @@ public sealed class PiuGameApiTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-007")]
     public async Task GetBestScoresParsesIdenticallyWhenImagesComeFromThePhoenixHost()
     {
         // 2026-07-03 incident: with the Phoenix 2 site rollout, PIU moved the stepball/plate
@@ -98,6 +100,7 @@ public sealed class PiuGameApiTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-007")]
     public async Task GetBestScoresParsesTheRedesignedPhoenix2PageWithDatesAndBrokenBests()
     {
         // Phoenix 2 redesigned my_best_score.php (captured 2026-07-17): the my_best_scoreList
@@ -164,6 +167,7 @@ public sealed class PiuGameApiTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-010")]
     public async Task GetRecentScoresParsesJudgementCountsAndSavedDates()
     {
         // Both sites now stamp recently-played cards with a saved datetime; the judgement
@@ -206,6 +210,7 @@ public sealed class PiuGameApiTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-010")]
     public async Task GetRecentScoresParsesSavedDatesAndJudgementsOnTheClassicCapture()
     {
         // The Phoenix 1 site has stamped recently-played cards with recently_date_tt since at
@@ -275,6 +280,7 @@ public sealed class PiuGameApiTests
     [InlineData("pt-BR")]
     [InlineData("fr-FR")]
     [InlineData("it-IT")]
+    [Trait("Verifies", "IMPMAP-010")]
     public async Task GetRecentScoresParsesAllValidEntriesAcrossCultures(string cultureName)
     {
         // PIU formats note counts with "," as the thousand separator (e.g. "1,144"). Before the
@@ -371,6 +377,7 @@ public sealed class PiuGameApiTests
     [InlineData("pt-BR")]
     [InlineData("fr-FR")]
     [InlineData("it-IT")]
+    [Trait("Verifies", "SWEEP-005")]
     public async Task GetSongLeaderboardParsesEntriesAcrossCultures(string cultureName)
     {
         // Same culture-sensitivity as GetRecentScores: leaderboard scores come back with "," as
@@ -416,6 +423,7 @@ public sealed class PiuGameApiTests
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-004")]
     public async Task GetLeaderboardsParsesAllAvailableRatingLeaderboardOptionsFromDropdown()
     {
         // The page's <select> dropdown lists every available rating leaderboard PIU offers.
@@ -475,6 +483,7 @@ public sealed class PiuGameApiTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-010")]
     public async Task GetRecentScoresParsesPhoenix2StepballPathsIdentically()
     {
         // The Phoenix 2 site serves stepball images from /l_img/p2/stepball/full/ (extra
@@ -506,6 +515,7 @@ public sealed class PiuGameApiTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-007")]
     public async Task GetBestScoresParsesPhoenix2PathsAndReadsTheUnknownLevelStepballAs29()
     {
         // Two P2-specific behaviors in one fixture (the PhoenixHost capture rewritten onto
@@ -541,6 +551,7 @@ public sealed class PiuGameApiTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-003")]
     public async Task GetAccountDataReportsTheLoginPageAsInvalidRequiringLogin()
     {
         // Wrong-password shape: the site still deposits a session cookie but serves its
@@ -556,6 +567,7 @@ public sealed class PiuGameApiTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-003")]
     public async Task GetAccountDataReportsAnAuthenticatedProfilelessPageAsInvalidWithoutLogin()
     {
         // Phoenix 2 launch-week state: authenticated fine, but no game profile/card is
@@ -576,6 +588,7 @@ public sealed class PiuGameApiTests
     [InlineData("pt-BR")]
     [InlineData("fr-FR")]
     [InlineData("it-IT")]
+    [Trait("Verifies", "SWEEP-004")]
     public async Task GetPumbilityRankingsParsesEntriesAcrossCultures(string cultureName)
     {
         // PUMBILITY values render as "17,418<span>.45</span>" — "," thousands, "." decimals,
@@ -731,6 +744,7 @@ public sealed class PiuGameApiTests
     }
 
     [Fact]
+    [Trait("Verifies", "POPULAR-002")]
     public async Task GetChartPopularityReportsRawTilesSeparatelyFromParsedEntries()
     {
         // Three tiles: one clean, one with no song-name node, one whose stepball art moved
@@ -753,6 +767,7 @@ public sealed class PiuGameApiTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-017")]
     public async Task ATransientConnectionFailureIsRetriedRatherThanFailingTheFetch()
     {
         // 2026-07-26 incident: the Phoenix 2 sweep died at its first stage on a single reset TLS
@@ -772,6 +787,7 @@ public sealed class PiuGameApiTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-017")]
     public async Task AConnectionThatNeverRecoversGivesUpAfterFourAttempts()
     {
         var api = BuildApi("<html></html>");
@@ -785,6 +801,7 @@ public sealed class PiuGameApiTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-017")]
     public async Task ACancelledSweepIsNotRetried()
     {
         // Cancellation is a decision, not a transient fault — the old bare catch treated it as
@@ -823,6 +840,7 @@ public sealed class PiuGameApiTests
     // ---- play_data.php: the completeness check's census surface ----
 
     [Fact]
+    [Trait("Verifies", "CHECK-008")]
     public async Task GetPlayDataReadsPhoenixClearHeadlineAndExactPlateCounts()
     {
         var html = await File.ReadAllTextAsync(Path.Combine(FixtureRoot, "GetPlayData_Phoenix.html"));
@@ -852,6 +870,7 @@ public sealed class PiuGameApiTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-008")]
     public async Task GetPlayDataReadsPhoenixPerLevelBucket()
     {
         var html = await File.ReadAllTextAsync(Path.Combine(FixtureRoot, "GetPlayData_PhoenixLevel.html"));
@@ -868,6 +887,7 @@ public sealed class PiuGameApiTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-008")]
     public async Task GetPlayDataDeCumulatesPhoenix2GradeAndPlateTiles()
     {
         var html = await File.ReadAllTextAsync(Path.Combine(FixtureRoot, "GetPlayData_Phoenix2.html"));
@@ -896,6 +916,7 @@ public sealed class PiuGameApiTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-008")]
     public async Task GetPlayDataDeCumulatesCorrectlyWhenTheSiteOmitsEmptyTopBands()
     {
         // The site drops a tile whose count is zero. Because the counts are cumulative and

@@ -264,6 +264,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     /// </summary>
     [Fact]
     [Trait("Verifies", "CHARTLB-011")]
+    [Trait("Verifies", "SUPPL-004")]
     public void TheOfficialBoardAsksForTheSupplementedTailAndRailsIt()
     {
         GivenTheOfficialBoard(BoardEntry(1, "BOARD#1", 999_000),

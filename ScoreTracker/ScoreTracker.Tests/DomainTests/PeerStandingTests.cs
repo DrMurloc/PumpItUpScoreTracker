@@ -9,6 +9,7 @@ public sealed class PeerStandingTests
     private static PeerStandingSource[] NoSources => Array.Empty<PeerStandingSource>();
 
     [Fact]
+    [Trait("Verifies", "PEERS-007")]
     public void APlaceIsReadInsideAPopulationThatIncludesYou()
     {
         // 93 peers passed it, 5 of them scored higher: you are #6 of 94.
@@ -20,6 +21,7 @@ public sealed class PeerStandingTests
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-007")]
     public void ThePercentileIsTheTieInclusiveShareAtOrBelowYou()
     {
         var standing = new PeerStanding(100, 93, 5, 0, 0, NoSources, null);
@@ -28,6 +30,7 @@ public sealed class PeerStandingTests
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-007")]
     public void FirstPlaceIsAFullPercentile()
     {
         var standing = new PeerStanding(50, 40, 0, 0, 0, NoSources, null);
@@ -37,6 +40,7 @@ public sealed class PeerStandingTests
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-007")]
     public void AChartNoPeerHasPassedHasNoPercentileRatherThanAFlatteringOne()
     {
         var standing = PeerStanding.NoCohort(12, broke: 3, NoSources);

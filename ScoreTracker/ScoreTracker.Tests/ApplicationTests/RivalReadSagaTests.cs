@@ -96,6 +96,7 @@ public sealed class RivalReadSagaTests
     ///     that either of you has scored, not just the ones you both hold.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "H2H-003")]
     public async Task NamingAFolderComparesOnlyThatFolder()
     {
         MyBestsAre(Score(ChartA, 990_000), Score(ChartB, 900_000));
@@ -131,6 +132,7 @@ public sealed class RivalReadSagaTests
     ///     becomes a row only they have, and it is emphatically not a loss.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "H2H-002")]
     public async Task AScorelessBreakIsNotAComparableResult()
     {
         MyBestsAre(Score(ChartA, null), Score(ChartB, 980_000));
@@ -155,6 +157,7 @@ public sealed class RivalReadSagaTests
     ///     out would hand every ghost comparison a free win.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "H2H-002")]
     public async Task ABrokenRunCountsForNeitherSide()
     {
         MyBestsAre(Score(ChartA, 999_000, broken: true), Score(ChartB, 900_000));
@@ -175,6 +178,7 @@ public sealed class RivalReadSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "H2H-004")]
     public async Task TheTallyCountsOnlyChartsBothOfYouHaveScored()
     {
         MyBestsAre(Score(ChartA, 990_000), Score(ChartB, 900_000));
@@ -190,6 +194,7 @@ public sealed class RivalReadSagaTests
 
     /// <summary>The shared rows lead, deficit first; then theirs alone; then yours alone.</summary>
     [Fact]
+    [Trait("Verifies", "H2H-006")]
     public async Task SharedRowsLeadAndOneSidedRowsTrail()
     {
         var chartC = Guid.NewGuid();
@@ -204,6 +209,7 @@ public sealed class RivalReadSagaTests
 
     /// <summary>A rival with nothing you both hold is a table of one-sided rows, not a crash and not a loss.</summary>
     [Fact]
+    [Trait("Verifies", "H2H-003")]
     public async Task NothingComparableYieldsNoSharedRows()
     {
         MyBestsAre(Score(ChartA, null), Score(ChartB, null));
@@ -218,6 +224,7 @@ public sealed class RivalReadSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "H2H-001")]
     public async Task ThePlayerKeyedReadComparesAPublicPlayerWithoutAnEdge()
     {
         MyBestsAre(Score(ChartA, 990_000));
@@ -232,6 +239,8 @@ public sealed class RivalReadSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "H2H-001")]
+    [Trait("Verifies", "VISIBLE-003")]
     public async Task ThePlayerKeyedReadIsNullForAPrivateStranger()
     {
         _users.Setup(u => u.GetUser(_rival, It.IsAny<CancellationToken>()))
@@ -243,6 +252,8 @@ public sealed class RivalReadSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "H2H-001")]
+    [Trait("Verifies", "VISIBLE-003")]
     public async Task ThePlayerKeyedReadSeesAPrivatePlayerYouShareACommunityWith()
     {
         _users.Setup(u => u.GetUser(_rival, It.IsAny<CancellationToken>()))
@@ -259,6 +270,7 @@ public sealed class RivalReadSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "H2H-001")]
     public async Task YouAreNotYourOwnOpponent()
     {
         Assert.Null(await Saga().Handle(new GetPlayerHeadToHeadQuery(MixEnum.Phoenix, _me), CancellationToken.None));
@@ -270,6 +282,8 @@ public sealed class RivalReadSagaTests
     ///     from. You are never a candidate; someone already on the roster is flagged, not hidden.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "RIVAL-006")]
+    [Trait("Verifies", "VISIBLE-003")]
     public async Task ThePickerOffersTheVisiblePoolMinusYourself()
     {
         var mate = Guid.NewGuid();

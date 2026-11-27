@@ -232,6 +232,7 @@ public sealed class LeaderboardDialogTests : ComponentTestBase
     ///     — assert the class the stylesheet actually keys on.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "VISIBLE-005")]
     public void ARivalWhoIsAlsoAClubmateGetsTheSegmentedRow()
     {
         var both = Entry(990_000);

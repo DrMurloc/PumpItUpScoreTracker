@@ -47,6 +47,7 @@ public sealed class SearchPlayersHandlerTests
 
     [Fact]
     [Trait("Verifies", "SEARCH-007")]
+    [Trait("Verifies", "VISIBLE-003")]
     public async Task TheAudienceIsTheRepositorysPrivateAllowance()
     {
         var mate = Guid.NewGuid();
@@ -91,6 +92,7 @@ public sealed class SearchPlayersHandlerTests
 
     [Fact]
     [Trait("Verifies", "SEARCH-007")]
+    [Trait("Verifies", "VISIBLE-003")]
     public async Task AnonymousSearchesWithNoAllowance()
     {
         _currentUser.Setup(c => c.IsLoggedIn).Returns(false);

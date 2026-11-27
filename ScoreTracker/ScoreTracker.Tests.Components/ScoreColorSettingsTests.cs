@@ -6,6 +6,7 @@ namespace ScoreTracker.Tests.Components;
 public sealed class ScoreColorSettingsTests
 {
     [Fact]
+    [Trait("Verifies", "PEERS-014")]
     public void ANeverSavedSettingIsTheJudgementSpectrumGlowingFromTheTopTenPercent()
     {
         var settings = ScoreColorSettings.Parse(null);
@@ -42,6 +43,7 @@ public sealed class ScoreColorSettingsTests
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-016")]
     public void ThresholdsStayInsideOneToFiftyAndDefaultPerRule()
     {
         Assert.Equal(50, ScoreColorSettings.Clamp(GlowRule.TopPercent, 900));
@@ -61,6 +63,7 @@ public sealed class ScoreColorSettingsTests
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-016")]
     public void GradeRuleLimitsAndDefaults()
     {
         Assert.Equal(5000, ScoreColorSettings.Clamp(GlowRule.UnderPointsToNextGrade, 9000));

@@ -19,6 +19,8 @@ public sealed class RequirementCoverageTests
     {
         "docs/specs/catalog/chart-versions.md",
         "docs/specs/identity/setup.md",
+        "docs/specs/official-mirror/score-check.md",
+        "docs/specs/official-mirror/tag-renames.md",
         "docs/specs/player-progress/ratings.md",
         "docs/specs/score-ledger/personal-bests.md",
         "docs/specs/score-ledger/plays-api.md",

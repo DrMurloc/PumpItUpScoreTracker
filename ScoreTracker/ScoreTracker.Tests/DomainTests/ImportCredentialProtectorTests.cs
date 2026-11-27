@@ -40,6 +40,7 @@ public sealed class ImportCredentialProtectorTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPORT-017")]
     public async Task UnprotectWithNoStoredKeyThrows()
     {
         var protector = Build();
@@ -49,6 +50,7 @@ public sealed class ImportCredentialProtectorTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPORT-015")]
     public async Task AnotherUserCannotUnprotectYourCredential()
     {
         var protector = Build();
