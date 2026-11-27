@@ -21,6 +21,7 @@ public sealed class DiscordRichMessageRendererTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-017")]
     public void RendersContainerWithReplacedTokensAndAccent()
     {
         var message = Message(
@@ -53,6 +54,7 @@ public sealed class DiscordRichMessageRendererTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-021")]
     public void FallbackKeepsRawTokensForTheLegacyPipeline()
     {
         var message = Message(
@@ -69,6 +71,7 @@ public sealed class DiscordRichMessageRendererTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-017")]
     public void ComponentBudgetDropsArtBeforeContent()
     {
         // 30 thumbnailed sections would cost ~91 components; the clamp degrades the
@@ -86,6 +89,7 @@ public sealed class DiscordRichMessageRendererTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-017")]
     public void TextBudgetTruncatesInsteadOfOverflowing()
     {
         var blocks = Enumerable.Range(0, 5)

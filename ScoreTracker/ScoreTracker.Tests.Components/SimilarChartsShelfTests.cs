@@ -105,6 +105,7 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-007")]
     public void ChipsNameTheBadgesThePairSharesAtTheirSharedCoverage()
     {
         var anchor = Guid.NewGuid();
@@ -120,6 +121,7 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-007")]
     public void ATraceOfABadgeIsNotAReason()
     {
         var anchor = Guid.NewGuid();
@@ -133,6 +135,7 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-007")]
     public void AtMostThreeChipsRender()
     {
         var anchor = Guid.NewGuid();
@@ -148,6 +151,7 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-007")]
     public void AnUnmappedBadgeIsHumanizedRatherThanDumpedRaw()
     {
         // A badge piucenter adds after us degrades to readable jargon, never to a key with
@@ -162,6 +166,8 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-004")]
+    [Trait("Verifies", "SIMILAR-006")]
     public void EdgesUnderTheRenderFloorAreNotMatchesButAreStillOffered()
     {
         var anchor = Guid.NewGuid();
@@ -178,6 +184,8 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-004")]
+    [Trait("Verifies", "SIMILAR-006")]
     public void MatchesAndNearMissesAreSeparatedRatherThanBlended()
     {
         var anchor = Guid.NewGuid();
@@ -215,6 +223,7 @@ public sealed class SimilarChartsShelfTests : TestContext
     private const int Nps = 3;
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-011")]
     public void NoFilterIsOnUntilOneIsSwitchedOn()
     {
         // An unfiltered shelf already answers "what plays like this". Opening with four
@@ -229,6 +238,7 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-011")]
     public void SwitchingOnAFilterOpensItOnTheAnchorsOwnNeighbourhood()
     {
         // "Near this chart" is the only range anyone starts from, so the toggle seeds it
@@ -244,6 +254,7 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-011")]
     public void TheCountIsWhatApplyWillActuallyCompare()
     {
         // The count is the honest half of Apply: it is computed from the same numbers the
@@ -262,6 +273,7 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-011")]
     public void ADimensionTheAnchorHasNoValueForCannotBeSwitchedOn()
     {
         // There is nothing to open a range around. Offering the toggle anyway would seed it
@@ -280,6 +292,7 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-011")]
     public void AnUnmeasuredChartFiltersAtItsListedLevel()
     {
         // GetChartScoringLevelsQuery reports the listed level for a chart nothing has
@@ -298,6 +311,7 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-013")]
     public void ApplyNarrowsTheTargetListAndSaysWhatItSearched()
     {
         // The filter reduces what we COMPARE AGAINST and rescores — it never sieves the
@@ -323,6 +337,7 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-013")]
     public void ClearingAFilterGoesBackToThePrecalculatedGraph()
     {
         var anchor = Guid.NewGuid();
@@ -341,6 +356,7 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-014")]
     public void TheOppositeIsShownRatherThanFiledUnderDidntQuiteMakeTheCut()
     {
         // It is the furthest chart in reach, so it scores under any floor worth having and
@@ -365,6 +381,7 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-014")]
     public void TheOppositeNeedsNoRangesAndSilencesTheOnesItCannotHonour()
     {
         // It is picked from everything in reach, so a range cannot apply to it. The toggles
@@ -381,6 +398,7 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-014")]
     public void ClearingTheOppositeGoesBackToThePrecalculatedGraph()
     {
         var anchor = Guid.NewGuid();
@@ -401,6 +419,7 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-013")]
     public void AFilterThatFindsNothingStillSaysWhatItLookedThrough()
     {
         // A narrow filter is not a broken feature, and the difference is whether the shelf
@@ -419,6 +438,7 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-006")]
     public void AnEmptyGraphExplainsItselfInsteadOfRenderingNothing()
     {
         var anchor = Guid.NewGuid();
@@ -443,6 +463,7 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-010")]
     public void PersonalizingNeedsASignInButTheLensesNeverDo()
     {
         var anchor = Guid.NewGuid();
@@ -458,6 +479,7 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-010")]
     public void SigningInUnlocksPersonalization()
     {
         var anchor = Guid.NewGuid();
@@ -470,6 +492,7 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-008")]
     public void NoSortingShowsTheMatchOrderItself()
     {
         // Every difficulty sort reorders away from the true match order — this is the only
@@ -487,6 +510,7 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-008")]
     public void ScoreDifficultyOrdersByScoringLevelEasiestFirst()
     {
         var anchor = Guid.NewGuid();
@@ -508,6 +532,7 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-009")]
     public void PassDifficultyProjectsTheFolderRelativeTierOntoTheLevelScale()
     {
         // The whole cross-folder problem in one case: a D21 the list calls Underrated
@@ -530,6 +555,8 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-008")]
+    [Trait("Verifies", "SIMILAR-009")]
     public void AChartTheTierListCannotPlaceSortsLastRatherThanReadingAsEasy()
     {
         var anchor = Guid.NewGuid();
@@ -557,6 +584,7 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-007")]
     public void TheNameCarriesARealLinkSoCrawlersFollowIt()
     {
         // The shelf IS the internal-link mesh. The link is small now — an icon beside the
@@ -571,6 +599,7 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-007")]
     public void TheNameIsItsOwnElementSoItCanTruncateAndKeepsItsTextInATooltip()
     {
         // A "…" never draws on the flex title row itself; the name needs an element of its own to
@@ -687,6 +716,7 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-007")]
     public void IntensityChipsNameAllThreeDimensionsWithBothSides()
     {
         // "NPS" alone is a label; "10.7 → 11.9" is a fact the reader can judge — and the
@@ -702,6 +732,7 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-007")]
     public void AnIntensityDimensionWithOnlyOneSideSaysNothing()
     {
         // A dimension needs both ends to be a comparison at all.
@@ -715,6 +746,7 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-007")]
     public void NoStepAnalysisMeansNoIntensityChips()
     {
         var cut = RenderCard(badges: Badge("bracket", 0.5));

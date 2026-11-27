@@ -205,6 +205,7 @@ public sealed class PumbilityPeerPoolsTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-004")]
     public void AFiftyIsInPoolOrderWithWhatEachChartIsWorthAndHoldsTheChartsTheCountHolds()
     {
         var charts = Enumerable.Range(0, 52).Select(i => Chart(24 - i / 4)).ToArray();
@@ -225,6 +226,7 @@ public sealed class PumbilityPeerPoolsTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-003")]
     public void ABoardPeersChartIsPricedAtItsScoresPlateAndAPeerWithNothingPriceableHasAnEmptyFifty()
     {
         var s22 = Chart(22);

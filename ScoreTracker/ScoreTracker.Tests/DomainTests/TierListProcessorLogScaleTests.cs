@@ -56,6 +56,7 @@ public sealed class TierListProcessorLogScaleTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBTL-004")]
     public void EveryTierIsReachableOnTheLogScale()
     {
         var counts = MeasuredFolder(out _, out _);
@@ -80,6 +81,7 @@ public sealed class TierListProcessorLogScaleTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBTL-004")]
     public void TheMostPooledChartOutranksTheLeastPooledOne()
     {
         var counts = MeasuredFolder(out var mostPooled, out var leastPooled);
@@ -94,6 +96,7 @@ public sealed class TierListProcessorLogScaleTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBTL-004")]
     public void ChartsNoPoolHoldsAreUnrecordedAndDoNotMoveTheOtherBands()
     {
         var counts = MeasuredFolder(out _, out _);
@@ -110,6 +113,7 @@ public sealed class TierListProcessorLogScaleTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBTL-004")]
     public void AFolderNobodyPoolsIsEntirelyUnrecorded()
     {
         var counts = new Dictionary<Guid, int>
@@ -121,6 +125,7 @@ public sealed class TierListProcessorLogScaleTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBTL-004")]
     public void TwoChartsWithTheSameCountBothLandInTheTopTier()
     {
         // The above-range folder (design doc §6): for a cohort well below it, S22 has exactly
@@ -139,6 +144,7 @@ public sealed class TierListProcessorLogScaleTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBTL-004")]
     public void AnEmptyFolderProducesNoEntries()
     {
         Assert.Empty(TierListProcessor.ProcessIntoLogScaledTierList("Logged", new Dictionary<Guid, int>()));

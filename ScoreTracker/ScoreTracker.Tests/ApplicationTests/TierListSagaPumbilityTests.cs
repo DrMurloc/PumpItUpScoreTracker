@@ -31,6 +31,7 @@ public sealed class TierListSagaPumbilityTests
     private static readonly DateTimeOffset Recorded = new(2026, 6, 1, 0, 0, 0, TimeSpan.Zero);
 
     [Fact]
+    [Trait("Verifies", "PMBTL-003")]
     public async Task ChartsInMorePoolsBandBetterThanChartsInFewer()
     {
         var everyone = Enumerable.Range(0, 8).Select(_ => Guid.NewGuid()).ToArray();
@@ -70,6 +71,7 @@ public sealed class TierListSagaPumbilityTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBTL-006")]
     public async Task APeerGroupCountsOnlyItsOwnMembers()
     {
         var titled = Guid.NewGuid();
@@ -96,6 +98,7 @@ public sealed class TierListSagaPumbilityTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBTL-006")]
     public async Task APeerGroupWhosePoolsReachNothingHereIsNotWritten()
     {
         var lowPlayer = Guid.NewGuid();
@@ -119,6 +122,7 @@ public sealed class TierListSagaPumbilityTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBTL-002")]
     public async Task APartialPoolIsNotCountedAtAll()
     {
         // The Phoenix 2 shape: a player who has imported a handful of charts has a low pool
@@ -146,6 +150,7 @@ public sealed class TierListSagaPumbilityTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBTL-002")]
     public async Task OnlyTheTopFiftyChartsCount()
     {
         var user = Guid.NewGuid();
@@ -167,6 +172,7 @@ public sealed class TierListSagaPumbilityTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBTL-002")]
     public async Task TheCommandsMixReachesEveryReadAndTheWrite()
     {
         // The stubs answer only for Phoenix 2 here, so a consumer that hardcodes Phoenix at any
@@ -189,6 +195,7 @@ public sealed class TierListSagaPumbilityTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBTL-006")]
     public async Task PhoenixTwoWritesTheCommunityListAloneAndConsultsNoLadder()
     {
         // D55: a Phoenix 2 viewer's peers are the projector's — a window around their own pool of
@@ -283,6 +290,7 @@ public sealed class TierListSagaPumbilityTests
     ///     without displacing the charts the test is about.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PMBTL-002")]
     public async Task RiseCountsItsHalfDoublesAsItsDoublesAndWritesTheCommunityListAlone()
     {
         // Rise plays by Phoenix 2's rules: its doubles pool is its half-doubles, and its

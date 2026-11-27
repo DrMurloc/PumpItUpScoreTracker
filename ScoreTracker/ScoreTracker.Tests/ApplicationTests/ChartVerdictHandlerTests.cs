@@ -84,6 +84,8 @@ public sealed class ChartVerdictHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-001")]
+    [Trait("Verifies", "CSTATS-012")]
     public async Task HandleAssemblesTheEvidenceIntoFacets()
     {
         var chartId = Guid.NewGuid();
@@ -120,6 +122,7 @@ public sealed class ChartVerdictHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-015")]
     public async Task SecondCallServesFromTheCacheWithoutRereadingPorts()
     {
         var chartId = Guid.NewGuid();

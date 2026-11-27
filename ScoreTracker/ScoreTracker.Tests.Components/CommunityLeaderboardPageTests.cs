@@ -99,6 +99,8 @@ public sealed class CommunityLeaderboardPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CBOARD-003")]
+    [Trait("Verifies", "CBOARD-005")]
     public void CombinedBoardShowsPumbilityCompetitiveAndPlayCountOnCompactRows()
     {
         // The board wears the rankings row look — figures in columns, labels in tooltips,
@@ -118,6 +120,7 @@ public sealed class CommunityLeaderboardPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CBOARD-005")]
     public void RankingsRenderThePlayerRowWithPlayCount()
     {
         var cut = Render();
@@ -127,6 +130,7 @@ public sealed class CommunityLeaderboardPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CBOARD-006")]
     public async Task CoOpBoardRanksOnTheCoOpRatingWithCompletionBesideIt()
     {
         // The CoOp board is its own board, so it carries both figures: the CO-OP Rating (300 in
@@ -173,6 +177,8 @@ public sealed class CommunityLeaderboardPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CBOARD-001")]
+    [Trait("Verifies", "CBOARD-009")]
     public void MembersWithoutScoresRollCallBelowTheTableWithoutBans()
     {
         var cut = Render();

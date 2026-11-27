@@ -53,6 +53,7 @@ public sealed class ShareCardComposerTests
     // --- The boundary ladder -----------------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "DLIMG-009")]
     public void ToDoOverridesEveryOtherBoundary()
     {
         var facts = Facts(score: PhoenixScore.From(957_320), plate: PhoenixPlate.SuperbGame,
@@ -65,6 +66,7 @@ public sealed class ShareCardComposerTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-009")]
     public void Top50CombinedOutranksTop50TypeOutranksPass()
     {
         var both = Compose(Facts(passed: true, top50Type: true, top50Combined: true), AllBoundaries);
@@ -81,6 +83,7 @@ public sealed class ShareCardComposerTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-009")]
     public void PassOutranksOtherMixOutranksBroken()
     {
         var otherMix = Compose(Facts(other: true, broken: true), AllBoundaries);
@@ -93,6 +96,7 @@ public sealed class ShareCardComposerTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-009")]
     public void ALegacyPassWithNoPhoenixNumberStillWearsThePassBorder()
     {
         var tile = Compose(Facts(passed: true), ShareCardOptions.Default);
@@ -103,6 +107,7 @@ public sealed class ShareCardComposerTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-009")]
     public void DisabledBoundariesLeaveTheTileBare()
     {
         var options = ShareCardOptions.Default with
@@ -119,6 +124,7 @@ public sealed class ShareCardComposerTests
     // --- The color modes ----------------------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "DLIMG-009")]
     public void ColorByLetterGradeTakesTheGradesOwnHexAndOnlyAPerfectGameGlows()
     {
         var options = ShareCardOptions.Default with { ColorByLetterGrade = true };
@@ -135,6 +141,7 @@ public sealed class ShareCardComposerTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-009")]
     public void ColorByPlateTakesThePlatesOwnHex()
     {
         var options = ShareCardOptions.Default with { ColorByPlate = true };
@@ -147,6 +154,7 @@ public sealed class ShareCardComposerTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-009")]
     public void APlainPassNeverGlowsEvenOnAPerfectGame()
     {
         var tile = Compose(Facts(score: PhoenixScore.From(1_000_000), plate: PhoenixPlate.PerfectGame, passed: true),
@@ -159,6 +167,7 @@ public sealed class ShareCardComposerTests
     // --- Scores -------------------------------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "DLIMG-008")]
     public void TheScorePrintsPlainAndBrokenPrintsMuted()
     {
         var options = ShareCardOptions.Default with { Scores = true };
@@ -173,6 +182,7 @@ public sealed class ShareCardComposerTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-008")]
     public void ExcludingBrokenRunsDropsOnlyTheBrokenScore()
     {
         var options = ShareCardOptions.Default with { Scores = true, IncludeBrokenScores = false };
@@ -185,6 +195,7 @@ public sealed class ShareCardComposerTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-008")]
     public void ScoresOffPrintsNothingEvenWithAScore()
     {
         var tile = Compose(Facts(score: PhoenixScore.From(957_320), passed: true), ShareCardOptions.Default);
@@ -195,6 +206,7 @@ public sealed class ShareCardComposerTests
     // --- The PUMBILITY corner -----------------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "DLIMG-008")]
     public void PumbilityAlonePrintsTheCurrentValueAtPoolPrecision()
     {
         var options = ShareCardOptions.Default with { Pumbility = true };
@@ -207,6 +219,7 @@ public sealed class ShareCardComposerTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-008")]
     public void AZeroValueChartSaysNothing()
     {
         var options = ShareCardOptions.Default with { Pumbility = true };
@@ -217,6 +230,7 @@ public sealed class ShareCardComposerTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-008")]
     public void ExpectedGainsSwitchesTheChipToTheGainAndItsGrade()
     {
         var options = ShareCardOptions.Default with { Pumbility = true, ExpectedGains = true };
@@ -230,6 +244,7 @@ public sealed class ShareCardComposerTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-008")]
     public void ExpectedGainsSaysNothingWhereThereIsNoGain()
     {
         var options = ShareCardOptions.Default with { Pumbility = true, ExpectedGains = true };
@@ -249,6 +264,7 @@ public sealed class ShareCardComposerTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-008")]
     public void SongNamesRideTheCaptionAndGradeArtFollowsTheToggles()
     {
         var options = ShareCardOptions.Default with { SongNames = true };
@@ -267,6 +283,7 @@ public sealed class ShareCardComposerTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-008")]
     public void SkillChipsKeepIdentityClaimsOnlyAndResolveTheirFamilyHex()
     {
         var options = ShareCardOptions.Default with { Skills = true };
@@ -295,6 +312,7 @@ public sealed class ShareCardComposerTests
     // --- The legend ---------------------------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "DLIMG-010")]
     public void TheLegendPrintsExactlyTheEnabledBoundaries()
     {
         var legend = ShareCardComposer.Legend(AllBoundaries, Mix, Palette, s => s)!;
@@ -309,6 +327,7 @@ public sealed class ShareCardComposerTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-010")]
     public void TheColorModesCollapseToOneLegendEntry()
     {
         var byGrade = ShareCardComposer.Legend(
@@ -319,6 +338,7 @@ public sealed class ShareCardComposerTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-010")]
     public void NoBoundariesMeansNoLegend()
     {
         var options = ShareCardOptions.Default with

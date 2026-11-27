@@ -12,6 +12,7 @@ namespace ScoreTracker.Tests.ApplicationTests;
 public sealed class TierListSagaStaticsTests
 {
     [Fact]
+    [Trait("Verifies", "CTIER-013")]
     public void ProcessIntoTierListReturnsEmptyForEmptyInput()
     {
         var result = TierListProcessor.ProcessIntoTierList("Pass Count", new Dictionary<Guid, int>());
@@ -40,6 +41,8 @@ public sealed class TierListSagaStaticsTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-013")]
+    [Trait("Verifies", "TIERS-007")]
     public void ZeroWeightedChartIsCategorisedAsUnrecorded()
     {
         var weights = MakeWeights(20, i => i + 1);
@@ -53,6 +56,8 @@ public sealed class TierListSagaStaticsTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-013")]
+    [Trait("Verifies", "TIERS-007")]
     public void HighestNonZeroWeightFallsAtOrAboveOverrated()
     {
         var weights = MakeWeights(20, _ => 1);
@@ -120,6 +125,7 @@ public sealed class TierListSagaStaticsTests
         };
 
     [Fact]
+    [Trait("Verifies", "CTIER-009")]
     public void MultiUserProcessIntoTierListClassifiesUnanimouslyHighScoresAsVeryEasyAndLowAsVeryHard()
     {
         var easy = Guid.NewGuid();
@@ -137,6 +143,7 @@ public sealed class TierListSagaStaticsTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-009")]
     public void MultiUserProcessIntoTierListSkipsUsersWhoScoredFewerThanFiveCharts()
     {
         // Each user has only 2 charts (< 5), so every group is skipped, chartCount stays 0,
@@ -157,6 +164,7 @@ public sealed class TierListSagaStaticsTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-009")]
     public void MultiUserProcessIntoTierListWeightsHeavyGroupsHigherThanLightGroups()
     {
         // 5 light users + 5 heavy users with reversed score profiles. The heavy group's 100x

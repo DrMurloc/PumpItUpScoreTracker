@@ -7,6 +7,7 @@ namespace ScoreTracker.Tests.ApplicationTests;
 public sealed class DiscordMessageSplitterTests
 {
     [Fact]
+    [Trait("Verifies", "BOT-021")]
     public void MessagesWithinTheLimitPassThroughUntouched()
     {
         var message = "short message\nwith lines";
@@ -17,6 +18,7 @@ public sealed class DiscordMessageSplitterTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-021")]
     public void OversizedMessagesSplitOnLineBoundariesWithNoPartOverTheLimit()
     {
         var lines = Enumerable.Range(0, 60).Select(i => $"line {i:00} " + new string('x', 50)).ToArray();
@@ -32,6 +34,7 @@ public sealed class DiscordMessageSplitterTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-021")]
     public void PathologicalSingleLineIsHardWrappedRatherThanDropped()
     {
         var message = new string('x', 4500);

@@ -60,6 +60,7 @@ public sealed class CommunityInvitePageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-011")]
     public void InvalidCodeShowsTheDeadLinkState()
     {
         GivenUser(isPublic: true);
@@ -69,6 +70,7 @@ public sealed class CommunityInvitePageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-011")]
     public void PreviewShowsCommunityNameAndMemberCount()
     {
         GivenUser(isPublic: true);
@@ -79,6 +81,7 @@ public sealed class CommunityInvitePageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-011")]
     public void BannedCallerSeesTheBannedStateWithNoAcceptButton()
     {
         GivenUser(isPublic: true);
@@ -116,6 +119,7 @@ public sealed class CommunityInvitePageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-011")]
     public void ConsentConfirmationSendsTheJoin()
     {
         GivenUser(isPublic: false);

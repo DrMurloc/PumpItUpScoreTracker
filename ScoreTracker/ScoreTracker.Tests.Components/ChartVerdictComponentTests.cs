@@ -16,6 +16,7 @@ namespace ScoreTracker.Tests.Components;
 public sealed class ChartVerdictComponentTests : ComponentTestBase
 {
     [Fact]
+    [Trait("Verifies", "CSTATS-012")]
     public void PassVsScoreSentenceComposesThePassAndScorePhrases()
     {
         var cut = RenderComponent<VerdictSentence>(p => p.Add(s => s.Facet,
@@ -26,6 +27,7 @@ public sealed class ChartVerdictComponentTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-011")]
     public void LetterWallSentenceNamesTheWallGrade()
     {
         var cut = RenderComponent<VerdictSentence>(p => p.Add(s => s.Facet,
@@ -59,6 +61,7 @@ public sealed class ChartVerdictComponentTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "CPAGE-011")]
+    [Trait("Verifies", "CSTATS-013")]
     public void VerdictCardLeadsWithTheFirstHeadlineFacetAndRendersTierChips()
     {
         IReadOnlyList<ChartVerdictFacet> facets = new ChartVerdictFacet[]

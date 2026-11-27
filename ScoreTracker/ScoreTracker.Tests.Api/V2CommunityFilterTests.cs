@@ -107,6 +107,7 @@ public sealed class V2CommunityFilterTests
     /// </summary>
     [Fact]
     [Trait("Verifies", "APIAUTH-007")]
+    [Trait("Verifies", "CMTY-006")]
     public async Task AHiddenOrUnknownCommunityIs404()
     {
         SetupMembers(null);

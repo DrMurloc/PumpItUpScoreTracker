@@ -22,6 +22,7 @@ public sealed class TierListChartCardTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PERSTL-013")]
     public void TheProjectedLineNamesWhoseNumberItIs()
     {
         // A bare score beside the player's own reads as a target somebody set for them.
@@ -32,6 +33,7 @@ public sealed class TierListChartCardTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PERSTL-013")]
     public void AChartNobodyAtYourLevelHasPlayedSaysSoRatherThanGoingBlank()
     {
         // The absence has to be stated. A line that simply vanishes reads as the chart having
@@ -43,6 +45,7 @@ public sealed class TierListChartCardTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PERSTL-013")]
     public void TheLineStaysOffWhenTheSwitchIsOff()
     {
         var cut = Render(showProjected: false, projected: 962_400);
@@ -61,6 +64,7 @@ public sealed class TierListChartCardTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TIERS-017")]
     public async Task TappingTheScoreDoesNotOpenDetails()
     {
         // The head strip opens details and the score sits inside it; the score stops the tap so
@@ -127,6 +131,7 @@ public sealed class TierListChartCardTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TIERS-015")]
     public void ToDoOutranksAPassOnTheBorder()
     {
         // Every other border state REPORTS something about the chart; To-Do is the one the
@@ -142,6 +147,7 @@ public sealed class TierListChartCardTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TIERS-015")]
     public void ToDoOutranksACustomStateBorderToo()
     {
         // The Hardmode pool paints its fifty gold through CustomStateClass. A To-Do on one of
@@ -156,6 +162,7 @@ public sealed class TierListChartCardTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TIERS-015")]
     public void ACustomStateStillWinsWhenNothingIsFlagged()
     {
         var cut = RenderComponent<TierListChartCard>(p => p

@@ -37,6 +37,7 @@ public sealed class TierListsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-017")]
     public async Task PassCountTierListPreservesResponseShapeAndFiltersUnknownCharts()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -91,6 +92,7 @@ public sealed class TierListsApiShapeTests
     [InlineData("popularity", "Popularity")]
     [InlineData("scores", "Scores")]
     [Trait("Verifies", "APICONV-001")]
+    [Trait("Verifies", "CTIER-017")]
     public async Task TierListEndpointsOmittingMixRequestPhoenix(string endpoint, string tierListName)
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -114,6 +116,7 @@ public sealed class TierListsApiShapeTests
     [InlineData("passcount", "Pass Count")]
     [InlineData("popularity", "Popularity")]
     [InlineData("scores", "Scores")]
+    [Trait("Verifies", "CTIER-017")]
     public async Task TierListEndpointsThreadPhoenix2MixIntoQueries(string endpoint, string tierListName)
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -167,6 +170,7 @@ public sealed class TierListsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-017")]
     public async Task Phoenix2ProvisionalFallbackIsServedAsEmptyRawList()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -187,6 +191,7 @@ public sealed class TierListsApiShapeTests
     [InlineData("XX")]
     [InlineData("banana")]
     [Trait("Verifies", "APICONV-001")]
+    [Trait("Verifies", "CTIER-017")]
     public async Task TierListEndpointsRejectUnsupportedMixWithOptionsMessage(string mix)
     {
         foreach (var endpoint in new[] { "officialscores", "passcount", "popularity", "scores" })

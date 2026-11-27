@@ -19,6 +19,7 @@ public sealed class PassPeerWeightsTests
     [InlineData(2, 2)]
     [InlineData(3, 3)]
     [InlineData(4, 0)]
+    [Trait("Verifies", "CTIER-014")]
     public void AnActivePlayerCountsByTheirOffsetFromTheFolder(int offset, int expected)
     {
         Assert.Equal(expected, PassPeerWeights.For(20, 20 + offset + .5, isActive: true));
@@ -34,12 +35,14 @@ public sealed class PassPeerWeightsTests
     [InlineData(2, 2)]
     [InlineData(3, 3)]
     [InlineData(4, 0)]
+    [Trait("Verifies", "CTIER-014")]
     public void AnInactivePlayerCountsOnlyAboveTheFolder(int offset, int expected)
     {
         Assert.Equal(expected, PassPeerWeights.For(20, 20 + offset + .5, isActive: false));
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-014")]
     public void AFractionalLevelFloorsToTheLevelBelow()
     {
         Assert.Equal(5, PassPeerWeights.For(20, 19.9, isActive: true));

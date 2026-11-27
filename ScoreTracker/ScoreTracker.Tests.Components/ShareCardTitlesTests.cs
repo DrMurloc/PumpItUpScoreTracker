@@ -13,6 +13,7 @@ public sealed class ShareCardTitlesTests
     private static string L(string key) => key;
 
     [Fact]
+    [Trait("Verifies", "DLIMG-013")]
     public void ATierViewNamesTheLensAndStampsWhoseReadingItIs()
     {
         var crowd = ShareCardTitles.TierList("Singles 20", ShareCardTitles.TierListView.Tier, "Pass Difficulty",
@@ -28,6 +29,7 @@ public sealed class ShareCardTitlesTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-013")]
     public void MyScoresLetsTheTitleOwnWhoseScoresAndDemotesTheLens()
     {
         var header = ShareCardTitles.TierList("Doubles 22", ShareCardTitles.TierListView.MyScores, "Pass Difficulty",
@@ -39,6 +41,7 @@ public sealed class ShareCardTitlesTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-013")]
     public void SpeedIsItsOwnSubject()
     {
         var header = ShareCardTitles.TierList("Singles 20", ShareCardTitles.TierListView.Speed, "Score Difficulty",
@@ -79,6 +82,7 @@ public sealed class ShareCardTitlesTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-013")]
     public void FileNamesCarryTheSubjectSoDownloadsOfOneFolderNeverCollide()
     {
         Assert.Equal("TierList_Phoenix_Single20_Pass_2026-09-02.png",

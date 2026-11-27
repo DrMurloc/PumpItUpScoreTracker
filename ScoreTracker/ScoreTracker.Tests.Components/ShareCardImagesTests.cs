@@ -35,6 +35,7 @@ public sealed class ShareCardImagesTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-011")]
     public void AChartThePageDrawsAsALegacyChipHasNoBubble()
     {
         // Pre-Exceed slots, Half-Double and levelled legacy co-ops have no bubble art in any
@@ -45,6 +46,7 @@ public sealed class ShareCardImagesTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-011")]
     public void AModernChartCarriesItsOwnBubble()
     {
         Assert.Equal("https://piuimages.arroweclip.se/difficulty/Phoenix2/d26.png",

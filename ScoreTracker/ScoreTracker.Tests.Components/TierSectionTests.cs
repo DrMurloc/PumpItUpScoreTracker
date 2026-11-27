@@ -14,6 +14,7 @@ namespace ScoreTracker.Tests.Components;
 public sealed class TierSectionTests : ComponentTestBase
 {
     [Fact]
+    [Trait("Verifies", "TIERS-009")]
     public async Task ASectionIsAButtonThatFoldsByDefault()
     {
         bool? folded = null;

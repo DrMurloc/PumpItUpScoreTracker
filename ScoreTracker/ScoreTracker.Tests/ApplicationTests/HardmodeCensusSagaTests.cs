@@ -35,6 +35,7 @@ public sealed class HardmodeCensusSagaTests
     private static readonly DateTimeOffset At = new(2026, 9, 13, 18, 0, 0, TimeSpan.Zero);
 
     [Fact]
+    [Trait("Verifies", "HMLIST-007")]
     public async Task WritesTheRarestChartsOfEveryFolderAndAnnouncesTheRebuild()
     {
         // One folder of 52 singles and one voter whose fifty never reaches the first two, so
@@ -63,6 +64,7 @@ public sealed class HardmodeCensusSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-003")]
     public async Task AChartHeldAtTheTopOfAPoolOutweighsOneHeldAtTheBottom()
     {
         // Fifty-one charts in one folder, one voter. The chart left out of the fifty is the
@@ -83,6 +85,7 @@ public sealed class HardmodeCensusSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-003")]
     public async Task ThreePoolsOfOnePlayerCountAsOneHolder()
     {
         // A singles chart sits in that player's combined pool and their singles pool, so it
@@ -99,6 +102,7 @@ public sealed class HardmodeCensusSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-002")]
     public async Task APartialPoolDoesNotVote()
     {
         // Three charts in a fifty-slot pool would hand slot 1 fifty points off nothing.
@@ -117,6 +121,7 @@ public sealed class HardmodeCensusSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-002")]
     public async Task BoardPlayersVoteAlongsideAccounts()
     {
         var charts = Folder(60, ChartType.Single, 21);
@@ -137,6 +142,7 @@ public sealed class HardmodeCensusSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-008")]
     public async Task AMixWithNoCatalogWritesNothing()
     {
         var repository = new Mock<IHardmodeChartRepository>();
@@ -150,6 +156,7 @@ public sealed class HardmodeCensusSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-002")]
     public async Task ChartsPumbilityPricesAtZeroAreNotCandidates()
     {
         // Phoenix 2 pays nothing below level 10, so nobody can be credited with holding one -
@@ -190,6 +197,7 @@ public sealed class HardmodeCensusSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-007")]
     public async Task WritesTheMostHeldEndBesideTheListInTheSameReplace()
     {
         // The folder of the first test: 52 singles, one voter holding the last fifty. The list
@@ -226,6 +234,7 @@ public sealed class HardmodeCensusSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-004")]
     public async Task FoldersBelowFourteenAreNotOfferedButTheirChartsStillFillPools()
     {
         // A voter whose fifty is 45 S21s and five S13s. The floor is on the cut (D29): the S13s
@@ -251,6 +260,7 @@ public sealed class HardmodeCensusSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-009")]
     public async Task EvictsBothCachedListsBeforeAnnouncing()
     {
         var charts = Folder(52, ChartType.Single, 21);

@@ -159,6 +159,7 @@ public sealed class DiscordRoleSagaTests
     // ---- all four true ----------------------------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "ROLES-010")]
     public async Task AMemberWhoQualifiesGetsTheRoleAndIsRemembered()
     {
         await Saga().ReconcileOne(CommunityId, UserId, CancellationToken.None);
@@ -171,6 +172,7 @@ public sealed class DiscordRoleSagaTests
     // ---- each fact knocked down -------------------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "ROLES-010")]
     public async Task LeavingTheCommunityTakesTheRoleBack()
     {
         InCommunity(null);
@@ -183,6 +185,7 @@ public sealed class DiscordRoleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-010")]
     public async Task ABannedMemberIsNotAMember()
     {
         InCommunity(CommunityRole.Banned);
@@ -220,6 +223,7 @@ public sealed class DiscordRoleSagaTests
     ///     knows which account to take the role off. Without it the role stands forever.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-013")]
     public async Task UnlinkingDiscordStripsTheRoleUsingTheRememberedAccount()
     {
         HasDiscordLinked(false);
@@ -234,6 +238,7 @@ public sealed class DiscordRoleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-010")]
     public async Task LosingNothingButTheTitleStillTakesTheRole()
     {
         Holds();
@@ -247,6 +252,7 @@ public sealed class DiscordRoleSagaTests
     // ---- exclusivity ------------------------------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "ROLES-011")]
     public async Task ClimbingAPumbilityLadderSwapsTheRoleRatherThanStacking()
     {
         Holds("[P.B] BRONZE", "[P.B] GOLD");
@@ -260,6 +266,7 @@ public sealed class DiscordRoleSagaTests
 
     /// <summary>Only pumbility competes — a boss breaker sits alongside a gem, not instead of it.</summary>
     [Fact]
+    [Trait("Verifies", "ROLES-011")]
     public async Task TitlesOffALadderStackWithTheGem()
     {
         Holds("[P.B] GOLD", "[PHOENIX] SINGLE BOSS BREAKER");
@@ -278,6 +285,7 @@ public sealed class DiscordRoleSagaTests
     ///     spent: it would turn a configuration problem the page can show into a silent one.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-012")]
     public async Task ARoleTheBotCannotAssignIsSkippedRatherThanAttempted()
     {
         _roles.Setup(r => r.GetMappings(CommunityId, It.IsAny<CancellationToken>()))
@@ -294,6 +302,7 @@ public sealed class DiscordRoleSagaTests
     ///     Discord refuses the removal too, which used to end the pass for everyone behind them.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-012")]
     public async Task ARoleThatBecameUnassignableIsKeptNotStripped()
     {
         _bot.Setup(b => b.GetGuildRoles(Guild, It.IsAny<CancellationToken>()))
@@ -316,6 +325,7 @@ public sealed class DiscordRoleSagaTests
     ///     isolation the same people are stranded on every pass, forever, behind whoever failed.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-016")]
     public async Task OneMemberDiscordRefusesDoesNotEndTheCommunityPass()
     {
         var second = Guid.Parse("99999999-9999-9999-9999-999999999999");
@@ -361,6 +371,7 @@ public sealed class DiscordRoleSagaTests
     ///     stops at the first one instead of asking once per member (D28).
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-016")]
     public async Task ARefusalTheWholeServerSharesIsReportedAndStopsThePass()
     {
         TwoEligibleMembers();
@@ -379,6 +390,7 @@ public sealed class DiscordRoleSagaTests
     ///     the next one, so it is counted and the pass carries on.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-016")]
     public async Task ARefusalAboutOneMemberIsCountedAndThePassGoesOn()
     {
         TwoEligibleMembers();
@@ -430,6 +442,7 @@ public sealed class DiscordRoleSagaTests
     ///     mapping was then deleted, leaving exactly the orphan D13 was reversed to prevent.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-009")]
     public async Task RevokingARoleRefusesWhenTheServerCannotBeRead()
     {
         _roles.Setup(r => r.GetGrants(CommunityId, It.IsAny<CancellationToken>()))
@@ -447,6 +460,7 @@ public sealed class DiscordRoleSagaTests
     ///     instead gave a row to everyone who had never been in the server.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-013")]
     public async Task SomebodyInTheCommunityHoldingNothingIsNotRememberedAsAHolder()
     {
         Holds();
@@ -458,6 +472,7 @@ public sealed class DiscordRoleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-013")]
     public async Task SomebodyNotInTheServerIsNotRememberedAsAHolder()
     {
         NotInTheServer();
@@ -488,6 +503,7 @@ public sealed class DiscordRoleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-012")]
     public async Task AnUnmanagedRoleTheMemberHoldsIsLeftAlone()
     {
         const ulong somebodyElses = 777;
@@ -510,6 +526,7 @@ public sealed class DiscordRoleSagaTests
 
     /// <summary>A mapping naming a title the game retired stops handing out its role, quietly.</summary>
     [Fact]
+    [Trait("Verifies", "ROLES-012")]
     public async Task AMappingForAnUnknownTitleIsIgnored()
     {
         _roles.Setup(r => r.GetMappings(CommunityId, It.IsAny<CancellationToken>()))
@@ -551,6 +568,7 @@ public sealed class DiscordRoleSagaTests
     ///     record of whom to take roles back from once somebody leaves or unlinks (D30).
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-016")]
     public async Task AGuildTheBotCannotSeeStripsNobodyAndForgetsNobody()
     {
         _bot.Setup(b => b.GetGuildRoles(Guild, It.IsAny<CancellationToken>()))
@@ -574,6 +592,7 @@ public sealed class DiscordRoleSagaTests
 
     /// <summary>A mapping pointing at a deleted role must not be asked for — it no longer exists.</summary>
     [Fact]
+    [Trait("Verifies", "ROLES-012")]
     public async Task AMappingPointingAtADeletedRoleIsSkipped()
     {
         _bot.Setup(b => b.GetGuildRoles(Guild, It.IsAny<CancellationToken>()))
@@ -592,6 +611,7 @@ public sealed class DiscordRoleSagaTests
     ///     forever. The grants are the other half of the work list.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-013")]
     public async Task TheSweepVisitsPeopleWhoAreNoLongerMembers()
     {
         InCommunity(null);
@@ -651,6 +671,7 @@ public sealed class DiscordRoleSagaTests
     ///     on it.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-018")]
     public async Task ASweepReportsItsWholeWorkListBeforeItStarts()
     {
         InCommunity(CommunityRole.Member);
@@ -673,6 +694,7 @@ public sealed class DiscordRoleSagaTests
     ///     ever granted for" finishes instantly and tells you nothing.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-009")]
     public async Task RevokingOneRoleCountsOnlyItsHoldersAndReadsTheRosterOnce()
     {
         var other = Guid.Parse("88888888-8888-8888-8888-888888888888");
@@ -709,6 +731,7 @@ public sealed class DiscordRoleSagaTests
     ///     progress bar read "12 of 14,000" while it did almost nothing.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-012")]
     public async Task TheWorkListSkipsMembersAPassCouldNotPossiblyChange()
     {
         var unlinked = Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
@@ -732,6 +755,7 @@ public sealed class DiscordRoleSagaTests
     ///     the community is reached through their grant row, not the roster.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-013")]
     public async Task SomebodyWhoLeftIsStillOnTheWorkList()
     {
         InCommunity(null);
@@ -745,6 +769,7 @@ public sealed class DiscordRoleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-019")]
     public async Task RevokingAllTakesEveryManagedRoleAndForgetsTheCommunity()
     {
         AlreadyHolds(BronzeRole, GoldRole);
@@ -778,6 +803,7 @@ public sealed class DiscordRoleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-014")]
     public async Task SomebodyJoiningTheServerIsSettledInEveryCommunityThatUsesIt()
     {
         _roles.Setup(r => r.GetServersByGuild(Guild, It.IsAny<CancellationToken>()))
@@ -797,6 +823,7 @@ public sealed class DiscordRoleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-014")]
     public async Task SomebodyJoiningWithNoSiteAccountIsIgnored()
     {
         _roles.Setup(r => r.GetServersByGuild(Guild, It.IsAny<CancellationToken>()))
@@ -819,6 +846,7 @@ public sealed class DiscordRoleSagaTests
     ///     every other fact earns nothing while the row stands.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-010")]
     public async Task AMemberWhoOptedOutEarnsNothing()
     {
         OptedOut();
@@ -831,6 +859,7 @@ public sealed class DiscordRoleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-020")]
     public async Task OptingOutTakesEveryManagedRoleOffAndForgetsTheGrant()
     {
         OptedOut();
@@ -849,6 +878,7 @@ public sealed class DiscordRoleSagaTests
     ///     moment somebody walks in — so it has to go through the same fact as everything else.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-020")]
     public async Task WalkingIntoTheServerAfterOptingOutHandsNothingBack()
     {
         OptedOut();
@@ -867,6 +897,7 @@ public sealed class DiscordRoleSagaTests
     ///     Check now does it — and never sees it described as anything else.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-023")]
     public async Task TheDryRunListsWhatOptingOutWillTakeOff()
     {
         OptedOut();
@@ -886,6 +917,7 @@ public sealed class DiscordRoleSagaTests
     ///     still surfaces, and the grant row stays, because they are still wearing something.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-016")]
     public async Task ARefusedRevokeDoesNotStopTheOthersComingOff()
     {
         InCommunity(null);
@@ -911,6 +943,7 @@ public sealed class DiscordRoleSagaTests
     ///     external login — so a role skipped here is a role nothing can ever take back.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-019")]
     public async Task RevokingEverythingAttemptsEveryRolePastOneDiscordRefuses()
     {
         AlreadyHolds(BronzeRole, GoldRole, BreakerRole);

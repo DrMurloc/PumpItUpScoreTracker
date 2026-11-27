@@ -52,6 +52,7 @@ public sealed class SupportedCulturesTests
     [InlineData("fr", "fr-FR")]
     [InlineData("it", "it-IT")]
     [Trait("Verifies", "LANG-006")]
+    [Trait("Verifies", "BOT-007")]
     public void BareLanguageSubtagsResolveToTheirCatalogue(string tag, string expected)
     {
         Assert.Equal(expected, SupportedCultures.ResolveClosest(tag));
@@ -73,6 +74,7 @@ public sealed class SupportedCulturesTests
     [InlineData("en-AU", "en-US")]
     [InlineData("ja-Latn-JP", "ja-JP")]
     [Trait("Verifies", "LANG-006")]
+    [Trait("Verifies", "BOT-007")]
     public void UnlistedRegionsResolveToTheirLanguagesCatalogue(string tag, string expected)
     {
         Assert.Equal(expected, SupportedCultures.ResolveClosest(tag));
@@ -97,6 +99,7 @@ public sealed class SupportedCulturesTests
     [InlineData("1234")]
     [InlineData("a-very-long-nonsense-tag-that-is-not-a-language")]
     [Trait("Verifies", "LANG-006")]
+    [Trait("Verifies", "BOT-007")]
     public void UnplaceableTagsResolveToNullWithoutThrowing(string? tag)
     {
         Assert.Null(SupportedCultures.ResolveClosest(tag));

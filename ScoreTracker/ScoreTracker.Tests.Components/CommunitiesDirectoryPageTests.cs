@@ -76,6 +76,7 @@ public sealed class CommunitiesDirectoryPageTests : ComponentTestBase
     private IRenderedComponent<CommunitiesPage> Render() => RenderComponent<CommunitiesPage>();
 
     [Fact]
+    [Trait("Verifies", "CMTY-001")]
     public void RegionalCommunitiesLandInTheRailNotThePlayerLists()
     {
         GivenLoggedIn();
@@ -97,6 +98,7 @@ public sealed class CommunitiesDirectoryPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-001")]
     public void YourCommunitiesSplitFromExploreByMembership()
     {
         GivenLoggedIn();
@@ -111,6 +113,7 @@ public sealed class CommunitiesDirectoryPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-004")]
     public void ManageAndInviteLiveOnTheCommunityPageNotTheDirectory()
     {
         GivenLoggedIn();
@@ -126,6 +129,8 @@ public sealed class CommunitiesDirectoryPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-001")]
+    [Trait("Verifies", "CMTY-003")]
     public void LegacyWorldWithoutTheRegionalFlagStillLandsInTheRail()
     {
         // System communities created before the IsRegional migration carry a false flag;
@@ -143,6 +148,7 @@ public sealed class CommunitiesDirectoryPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-002")]
     public void CompetitiveRangesRenderOnCards()
     {
         GivenLoggedIn();
@@ -160,6 +166,7 @@ public sealed class CommunitiesDirectoryPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-004")]
     public void CreatorGetsNoLeaveButtonButMembersDo()
     {
         GivenLoggedIn();

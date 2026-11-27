@@ -36,6 +36,7 @@ public sealed class DiscordReinvitePointerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-022")]
     public void ItShowsWhileThePermissionIsActuallyMissing()
     {
         var pointer = Render();
@@ -57,6 +58,7 @@ public sealed class DiscordReinvitePointerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-022")]
     public void ADismissedPointerStaysGoneAndNeverFlashes()
     {
         _settings.Setup(s => s.GetSetting(DiscordReinvitePointer.KeyFor(CommunityId),
@@ -71,6 +73,7 @@ public sealed class DiscordReinvitePointerTests : ComponentTestBase
     ///     run several are exactly who this is for.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-022")]
     public void DismissingItForOneCommunityLeavesItShowingForAnother()
     {
         _settings.Setup(s => s.GetSetting(DiscordReinvitePointer.KeyFor(Guid.NewGuid()),
@@ -80,6 +83,7 @@ public sealed class DiscordReinvitePointerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-022")]
     public async Task DismissingWritesTheSettingAndHidesIt()
     {
         var pointer = Render();

@@ -44,6 +44,7 @@ public sealed class FolderTitleTrackTests
     }
 
     [Fact]
+    [Trait("Verifies", "TIERS-020")]
     public void OffPhoenix2ThereIsNothingToPointAt()
     {
         var (charts, scores) = Folder(ChartType.Single, 20, 50, 55, 925_000, PhoenixPlate.FairGame);
@@ -51,6 +52,7 @@ public sealed class FolderTitleTrackTests
     }
 
     [Fact]
+    [Trait("Verifies", "TIERS-020")]
     public void CoOpFoldersHaveNoPool()
     {
         var (charts, scores) = Folder(ChartType.Single, 20, 50, 55, 925_000, PhoenixPlate.FairGame);
@@ -58,6 +60,7 @@ public sealed class FolderTitleTrackTests
     }
 
     [Fact]
+    [Trait("Verifies", "TIERS-020")]
     public void BelowLevel10ChartsScoreZeroSoThereIsNothingToPointAt()
     {
         // Phoenix 2 prices charts below level 10 at zero — a sub-10 folder can't touch the pool, so
@@ -67,6 +70,7 @@ public sealed class FolderTitleTrackTests
     }
 
     [Fact]
+    [Trait("Verifies", "TIERS-020")]
     public void ALivePoolWithARungStillAboveItShowsThePointer()
     {
         var (charts, scores) = Folder(ChartType.Single, 22, 50, 55, 925_000, PhoenixPlate.FairGame);
@@ -74,6 +78,7 @@ public sealed class FolderTitleTrackTests
     }
 
     [Fact]
+    [Trait("Verifies", "TIERS-020")]
     public void AFolderBeneathYourTop50HidesThePointer()
     {
         // A strong S24 pool, then look at the 12s — even a perfect 12 can't crack the top 50. The
@@ -85,6 +90,7 @@ public sealed class FolderTitleTrackTests
     }
 
     [Fact]
+    [Trait("Verifies", "TIERS-020")]
     public void AThinFolderFarAboveYourLevelStaysVisible()
     {
         // A low doubles pool (D10s, ~11.5k → chasing INTERMEDIATE LV.8), then a sky-high D28 folder
@@ -99,6 +105,7 @@ public sealed class FolderTitleTrackTests
     }
 
     [Fact]
+    [Trait("Verifies", "TIERS-020")]
     public void PastTheTopRungThereIsNothingLeftToChase()
     {
         // Fifty perfect S28s price far past the singles ladder's top rung (19,000): no title is

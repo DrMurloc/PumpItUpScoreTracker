@@ -151,6 +151,7 @@ public sealed class EFCommunitiesRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-001")]
     public async Task GetCommunitiesReturnsCommunitiesTheUserIsMemberOf()
     {
         var user = Guid.NewGuid();
@@ -175,6 +176,7 @@ public sealed class EFCommunitiesRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-009")]
     public async Task ABanEndsBelongingButNotTheRowTheUnbanMachineryNeeds()
     {
         // The ban RETAINS its membership row to block rejoin, so the two reads deliberately
@@ -245,6 +247,7 @@ public sealed class EFCommunitiesRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-001")]
     public async Task GetPublicCommunitiesReturnsOnlyPublicAndPublicWithCodeCommunities()
     {
         var owner = Guid.NewGuid();
@@ -271,6 +274,7 @@ public sealed class EFCommunitiesRepositoryTests : IAsyncLifetime
     // the community at the same time each save a set missing the other's row. World is the
     // busiest community on the site and the most exposed to it.
     [Fact]
+    [Trait("Verifies", "CMTY-007")]
     public async Task ConcurrentJoinsAllSurvive()
     {
         var owner = Guid.NewGuid();
@@ -330,6 +334,8 @@ public sealed class EFCommunitiesRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-007")]
+    [Trait("Verifies", "MEMBERS-009")]
     public async Task AddMembershipIsANoOpForAnExistingMemberOrABannedUser()
     {
         var owner = Guid.NewGuid();
@@ -351,6 +357,7 @@ public sealed class EFCommunitiesRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-008")]
     public async Task RemoveMembershipDropsTheMemberButKeepsBansAndTheCreatorSeat()
     {
         var owner = Guid.NewGuid();

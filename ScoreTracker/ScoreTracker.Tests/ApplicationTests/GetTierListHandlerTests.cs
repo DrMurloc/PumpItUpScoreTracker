@@ -44,6 +44,7 @@ public sealed class GetTierListHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-005")]
     public async Task Phoenix2WithNoEntriesFallsBackToPhoenixEntriesMarkedProvisional()
     {
         // Locked decision: an empty Phoenix2 tier list serves the Phoenix list, flagged
@@ -64,6 +65,7 @@ public sealed class GetTierListHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-005")]
     public async Task Phoenix2WithItsOwnEntriesReturnsThemUnmarked()
     {
         var phoenix2Entries = new List<SongTierListEntry> { Entry() };
@@ -82,6 +84,7 @@ public sealed class GetTierListHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-005")]
     public async Task PhoenixWithNoEntriesDoesNotFallBackAnywhere()
     {
         // The fallback is a Phoenix2-only affordance; an empty Phoenix list is just empty.

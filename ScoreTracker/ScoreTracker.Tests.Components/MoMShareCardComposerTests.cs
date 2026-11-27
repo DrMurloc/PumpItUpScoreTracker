@@ -29,6 +29,7 @@ public sealed class MoMShareCardComposerTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-016")]
     public void RowsAreTheSessionsTwentyMinuteSectionsAndTheCornerPrintsPoints()
     {
         var view = MoMComponentData.Session();
@@ -53,6 +54,7 @@ public sealed class MoMShareCardComposerTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-016")]
     public void TheListBoundariesAreForcedOffWhateverWasRemembered()
     {
         var remembered = ShareCardOptions.Default with { BoundaryTodo = true, BoundaryOtherMixes = true, BoundaryTop50 = true, Pumbility = true, ExpectedGains = true };
@@ -72,6 +74,7 @@ public sealed class MoMShareCardComposerTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-006")]
     public void WithoutThePointsSwitchTheCornerStaysEmptyAndTheSampleIsOneExampleRow()
     {
         var view = MoMComponentData.Session();

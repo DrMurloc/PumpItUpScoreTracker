@@ -126,6 +126,7 @@ public sealed class EFDiscordRoleRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-021")]
     public async Task LiftingAnOptOutReportsWhetherThereWasOneToLift()
     {
         var communityId = await SeedCommunity("Arrow Eclipse");
@@ -142,6 +143,7 @@ public sealed class EFDiscordRoleRepositoryTests : IAsyncLifetime
     ///     with it — none of it cascades, so without this the rows outlive the club.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-024")]
     public async Task DeletingEverythingForACommunityTakesTheOptOutsToo()
     {
         var communityId = await SeedCommunity("Arrow Eclipse");

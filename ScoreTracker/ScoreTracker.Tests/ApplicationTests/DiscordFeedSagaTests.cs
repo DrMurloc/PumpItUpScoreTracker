@@ -78,6 +78,9 @@ public sealed class DiscordFeedSagaTests
 
     [Fact]
     [Trait("Verifies", "VIDEO-005")]
+    [Trait("Verifies", "FEEDS-011")]
+    [Trait("Verifies", "FEEDS-012")]
+    [Trait("Verifies", "FEEDS-013")]
     public async Task WeeklyFeedPostsAResultCardPerChartPlusTheLineup()
     {
         var chart = new ChartBuilder().WithSongName("District 1").WithType(ChartType.Double).WithLevel(24)
@@ -113,6 +116,7 @@ public sealed class DiscordFeedSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FEEDS-009")]
     public async Task EachChannelsCardsComposeInItsRegisteredLanguage()
     {
         // Two subscriptions, two languages: data is read once, rendering repeats per
@@ -152,6 +156,7 @@ public sealed class DiscordFeedSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FEEDS-011")]
     public async Task WeeklyFeedSkipsEntirelyWhenNoChannelSubscribes()
     {
         _feeds.Setup(f => f.GetSubscribedChannels(DiscordFeedKind.WeeklyCharts, It.IsAny<MixEnum>(),
@@ -164,6 +169,7 @@ public sealed class DiscordFeedSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FEEDS-014")]
     public async Task DailyFeedPostsYesterdayResultsAndTodaysChart()
     {
         var yesterday = new ChartBuilder().WithSongName("Trashy Innocence").WithType(ChartType.Single).WithLevel(19)
@@ -207,6 +213,7 @@ public sealed class DiscordFeedSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FEEDS-015")]
     public async Task DailyFeedLabelsCommunityMembersWithTheirCommunityName()
     {
         var memberId = Guid.NewGuid();
@@ -223,6 +230,7 @@ public sealed class DiscordFeedSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FEEDS-015")]
     public async Task DailyFeedDoesNotLabelRegionalCommunityMembers()
     {
         var memberId = Guid.NewGuid();

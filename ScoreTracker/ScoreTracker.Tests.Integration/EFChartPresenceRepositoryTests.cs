@@ -68,6 +68,7 @@ public sealed class EFChartPresenceRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-002")]
     public async Task ACensusReplacesItsOwnMixWholeAndLeavesAnotherAlone()
     {
         var seeder = new TestDataSeeder(_fixture.DbContextFactory);
@@ -89,6 +90,7 @@ public sealed class EFChartPresenceRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-002")]
     public async Task ACensusWhoseWriteFailsLeavesThePreviousCensusInPlace()
     {
         // The write's deletes run ahead of its inserts, so a failed insert is only harmless when both

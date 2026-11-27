@@ -80,6 +80,7 @@ public sealed class ShareCardSettingsDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-004")]
     public async Task SubTogglesRideTheirParents()
     {
         var cut = RenderDialog();
@@ -96,6 +97,7 @@ public sealed class ShareCardSettingsDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-003")]
     public async Task EveryChangePersistsUnderTheSharedKey()
     {
         var cut = RenderDialog();
@@ -112,6 +114,7 @@ public sealed class ShareCardSettingsDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-005")]
     public async Task TheExclusiveTrioResolvesLastPressWins()
     {
         var cut = RenderDialog();
@@ -138,6 +141,7 @@ public sealed class ShareCardSettingsDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-004")]
     public async Task TurningPassOffTakesTheColorModesWithIt()
     {
         var cut = RenderDialog();
@@ -156,6 +160,7 @@ public sealed class ShareCardSettingsDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-002")]
     public void SignedOutVisitorsSeeOnlyTheImpersonalOptions()
     {
         var cut = RenderDialog(signedIn: false);
@@ -167,6 +172,7 @@ public sealed class ShareCardSettingsDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-002")]
     public void FoldersWithoutPumbilityOfferNeitherTheChipNorTheGoldBoundary()
     {
         var cut = RenderDialog(offersPumbility: false);
@@ -177,6 +183,7 @@ public sealed class ShareCardSettingsDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-006")]
     public void TheExampleIsTheRenderersOwnBytes()
     {
         ShareCardOptions? sampled = null;
@@ -195,6 +202,7 @@ public sealed class ShareCardSettingsDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-003")]
     public async Task DownloadHandsTheHostTheOptionsTheExampleShowed()
     {
         ShareCardDownloadRequest? request = null;
@@ -229,6 +237,7 @@ public sealed class ShareCardSettingsDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-007")]
     public async Task EverythingDisablesTheMomentTheDownloadStarts()
     {
         var (cut, _, finished) = RenderMidDownload();
@@ -248,6 +257,7 @@ public sealed class ShareCardSettingsDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-007")]
     public async Task CancelStopsTheLoopAndReturnsTheDialogEditable()
     {
         var (cut, request, finished) = RenderMidDownload();
@@ -266,6 +276,7 @@ public sealed class ShareCardSettingsDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-007")]
     public async Task ClosingTheDialogCancelsTheDownload()
     {
         var (cut, request, finished) = RenderMidDownload();
@@ -294,6 +305,7 @@ public sealed class ShareCardSettingsDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-002")]
     public void ASessionCardHidesTheListBoundariesAndRelabelsTheCorner()
     {
         // march-of-murlocs.md D25: To Do, Passed in other mixes and Top 50 mean nothing on a session,
@@ -312,6 +324,7 @@ public sealed class ShareCardSettingsDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-002")]
     public async Task ExpectedGainsNeverShowsUnderARelabelledCorner()
     {
         var cut = RenderSessionDialog();

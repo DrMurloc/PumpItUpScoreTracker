@@ -28,6 +28,7 @@ public sealed class EFChartSimilarityRepositoryTests : IAsyncLifetime
     private EFChartSimilarityRepository BuildRepository() => new(_fixture.DbContextFactory);
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-017")]
     public async Task ReplaceEdgesAndGetEdgesRoundTripPreservesTheSignalBreakdown()
     {
         var seeder = new TestDataSeeder(_fixture.DbContextFactory);
@@ -59,6 +60,7 @@ public sealed class EFChartSimilarityRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-003")]
     public async Task ReplaceEdgesIsWholesalePerChart()
     {
         // The nightly job recomputes the full top-K — a neighbor absent from the new set is
@@ -82,6 +84,7 @@ public sealed class EFChartSimilarityRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-017")]
     public async Task GetEdgesReturnsBestMatchFirstAndOnlyTheRequestedMix()
     {
         var seeder = new TestDataSeeder(_fixture.DbContextFactory);

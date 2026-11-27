@@ -91,6 +91,7 @@ public sealed class TitleRolesCommandTests
     ///     roles are off before the reply lands (D18, D23) — nothing waits on a nightly pass.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-020")]
     public async Task TurningOffRecordsTheOptOutAndSettlesThePlayerOnTheSpot()
     {
         var reply = await Saga().Handle(Invoke("off"), CancellationToken.None);
@@ -108,6 +109,7 @@ public sealed class TitleRolesCommandTests
     ///     know which site community is behind the roles: one command covers all of them (D22).
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-020")]
     public async Task TurningOffCoversEveryCommunityThatDesignatesTheServer()
     {
         Designated(new CommunityDiscordServerRecord(CommunityId, Guild, "Arrow Eclipse", Now, "Korea"),
@@ -129,6 +131,7 @@ public sealed class TitleRolesCommandTests
     ///     must not depend on that — the row stands, and the reply says what is left for an admin.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-020")]
     public async Task TurningOffStillStandsWhenARoleCannotComeOff()
     {
         _discordRoles.Setup(d => d.ReconcileOne(CommunityId, UserId, It.IsAny<CancellationToken>()))
@@ -145,6 +148,7 @@ public sealed class TitleRolesCommandTests
     // ---- on ---------------------------------------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "ROLES-021")]
     public async Task TurningOnLiftsTheOptOutAndHandsTheRolesBack()
     {
         var reply = await Saga().Handle(Invoke("on"), CancellationToken.None);
@@ -157,6 +161,7 @@ public sealed class TitleRolesCommandTests
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-021")]
     public async Task TurningOnWithNothingToLiftSaysSo()
     {
         _roleConfiguration.Setup(r => r.DeleteOptOut(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
@@ -170,6 +175,7 @@ public sealed class TitleRolesCommandTests
     // ---- refusals ---------------------------------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "ROLES-020")]
     public async Task OutsideAServerNothingIsRecorded()
     {
         var reply = await Saga().Handle(Invoke("off", guildId: null), CancellationToken.None);
@@ -179,6 +185,7 @@ public sealed class TitleRolesCommandTests
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-020")]
     public async Task AServerNoCommunityDesignatesIsRefused()
     {
         Designated();
@@ -190,6 +197,7 @@ public sealed class TitleRolesCommandTests
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-020")]
     public async Task AnUnlinkedDiscordAccountIsToldToLinkFirst()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetUserByExternalLoginQuery>(), It.IsAny<CancellationToken>()))
@@ -223,6 +231,7 @@ public sealed class TitleRolesCommandTests
     ///     handed them a reassurance for a pass that had just thrown.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-021")]
     public async Task TurningOnReportsAFailedPassRatherThanSayingRolesWereAlreadyOn()
     {
         _roleConfiguration.Setup(r => r.DeleteOptOut(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
@@ -241,6 +250,7 @@ public sealed class TitleRolesCommandTests
     ///     second never written, and the player was told nothing about either.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-020")]
     public async Task OneCommunitysWriteFailingStillRecordsTheRest()
     {
         Designated(new CommunityDiscordServerRecord(CommunityId, Guild, "Arrow Eclipse", Now, "Korea"),

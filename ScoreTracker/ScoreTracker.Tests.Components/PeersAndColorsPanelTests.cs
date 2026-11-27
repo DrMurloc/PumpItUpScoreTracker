@@ -135,6 +135,7 @@ public sealed class PeersAndColorsPanelTests : ComponentTestBase
     /// </summary>
     [Fact]
     [Trait("Verifies", "PEERS-001")]
+    [Trait("Verifies", "HMLIST-011")]
     public async Task TheDifficultyGlowSwitchReadsTheOptOutAndSavesWithTheTab()
     {
         _settings.Setup(s => s.GetSetting(DifficultyGlow.SettingKey, It.IsAny<CancellationToken>(), It.IsAny<Guid?>()))
@@ -154,6 +155,7 @@ public sealed class PeersAndColorsPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-011")]
     public async Task SwitchingTheDifficultyGlowOffWritesTheOptOutOnSave()
     {
         var cut = RenderPanel();

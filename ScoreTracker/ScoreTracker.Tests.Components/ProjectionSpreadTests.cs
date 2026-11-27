@@ -18,6 +18,7 @@ public sealed class ProjectionSpreadTests : ComponentTestBase
         { 913_500, 928_700, 935_200, 944_100, 951_600, 962_400, 971_200, 984_900 };
 
     [Fact]
+    [Trait("Verifies", "PERSBRK-010")]
     public void TheBandsAreCutWhereTheTierListCutsThem()
     {
         // The point of the object: a band edge here can never sit somewhere the bucketing
@@ -39,6 +40,7 @@ public sealed class ProjectionSpreadTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PERSBRK-011")]
     public void AnUnplayedChartKeepsItsPositionAndLosesOnlyItsFill()
     {
         // The projection is exactly as real for a chart nobody has touched — what is missing is
@@ -68,6 +70,7 @@ public sealed class ProjectionSpreadTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PERSBRK-010")]
     public void AScoreBelowTheFolderIsPinnedToTheEdgeRatherThanStretchingTheAxis()
     {
         // The axis is the spread of the PROJECTIONS — that is the thing being explained. One
@@ -92,6 +95,7 @@ public sealed class ProjectionSpreadTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PERSBRK-011")]
     public async Task TheNumbersLiveOnTheMarkersRatherThanInAColumn()
     {
         // The value column was most of the track's width. Its removal is the reason the markers
@@ -120,6 +124,7 @@ public sealed class ProjectionSpreadTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PERSBRK-011")]
     public async Task ATapHoldsAReadoutOpenUntilSomethingElseIsTapped()
     {
         // On touch the sequence is enter, up, leave — all three within one tap. A readout that
@@ -150,6 +155,7 @@ public sealed class ProjectionSpreadTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PERSBRK-011")]
     public async Task AReadoutNamesItsSongAndDoesNotStealThePagesScrollbar()
     {
         var cut = RenderWithPopovers(new[] { (913_500, (PhoenixScore?)902_100) });
@@ -177,6 +183,7 @@ public sealed class ProjectionSpreadTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PERSBRK-011")]
     public async Task HoveringAwayClosesAReadoutThatWasNeverPinned()
     {
         var cut = RenderWithPopovers(new[] { (913_500, (PhoenixScore?)902_100) });
@@ -196,6 +203,7 @@ public sealed class ProjectionSpreadTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PERSBRK-010")]
     public void OneLowOutlierCannotHandTheOuterBandHalfTheTrack()
     {
         // The bands past ±1.5σ are open-ended, so an axis drawn to the furthest projection gives
@@ -269,6 +277,7 @@ public sealed class ProjectionSpreadTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PERSBRK-010")]
     public void AFolderWhosePeersAllScoredTheSameGetsOneBandRatherThanNone()
     {
         // Reachable at a mix launch: one peer with the same score on three charts is the whole
@@ -303,6 +312,7 @@ public sealed class ProjectionSpreadTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PERSBRK-011")]
     public void TheFirstMarkerToReachAGradeCarriesItsBadge()
     {
         // The rail is the scale the value column used to be. One badge per grade, on the row
@@ -323,6 +333,7 @@ public sealed class ProjectionSpreadTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PERSBRK-011")]
     public void TheRailFollowsWhicheverFieldTheListIsSortedBy()
     {
         // Reading down the projections labels the projections; reading down your own scores

@@ -40,6 +40,7 @@ public sealed class ChartPresenceSagaTests
     private readonly Mock<IPlayerStatsReader> _stats = new();
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-003")]
     public async Task AccountsStandOnTheirOwnPumbilityAndRankingPlayersOnTheNumberTheRankingPublishes()
     {
         var first = Chart(22);
@@ -75,6 +76,7 @@ public sealed class ChartPresenceSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-002")]
     public async Task NothingIsWrittenWhenNobodyStandsOnTheLadder()
     {
         Catalog(Chart(22));
@@ -90,6 +92,7 @@ public sealed class ChartPresenceSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-011")]
     public async Task TheReadPlacesTheViewerOnTheirTitleWithTheChartsSpotInTheirOwnTopFifty()
     {
         var chart = Chart(22);
@@ -114,6 +117,7 @@ public sealed class ChartPresenceSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-012")]
     public async Task TheReadCarriesTheChartsOfficialRankingOnlyWhenItIsCrowded()
     {
         // Two S22s whose rankings end on the same score, over the S22 bar of 970,000: one full, one with places left.
@@ -140,6 +144,7 @@ public sealed class ChartPresenceSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-001")]
     public async Task TheReadAnswersNothingBeforeTheFirstCensus()
     {
         _repository.Setup(r => r.GetColumns(MixEnum.Phoenix2, It.IsAny<CancellationToken>()))

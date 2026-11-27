@@ -15,6 +15,7 @@ namespace ScoreTracker.Tests.ApplicationTests;
 public sealed class PiuCommandCatalogTests
 {
     [Fact]
+    [Trait("Verifies", "FEEDS-001")]
     public void EveryDeclaredChoiceListSurvivesWithItsEntries()
     {
         var root = PiuCommandCatalog.Commands.Single();
@@ -35,6 +36,7 @@ public sealed class PiuCommandCatalogTests
     ///     no options, since the server the command runs in is the whole input.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "BOT-004")]
     public void TheRolesGroupHasTwoPrivateLeavesWithNoOptions()
     {
         var roles = PiuCommandCatalog.Commands.Single().SubCommandGroups.Single(g => g.Name == "roles");
@@ -45,6 +47,7 @@ public sealed class PiuCommandCatalogTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-010")]
     public void CalcTakesCaloriesAsADecimalAndEveryJudgmentCountAsAnInteger()
     {
         // The result screen's kcal readout carries a fraction, so the option must be the

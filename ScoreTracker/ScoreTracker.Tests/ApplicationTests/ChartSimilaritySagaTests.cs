@@ -72,6 +72,7 @@ public sealed class ChartSimilaritySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-017")]
     public async Task GetSimilarChartsReturnsStoredEdgesInStoredOrder()
     {
         var chartId = Guid.NewGuid();
@@ -100,6 +101,8 @@ public sealed class ChartSimilaritySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-001")]
+    [Trait("Verifies", "SIMILAR-003")]
     public async Task ConsumeRebuildsEdgesWholesaleForEverySimilarityChartAndSkipsCoOp()
     {
         var chartA = new ChartBuilder().WithSongName("Song A").WithType(ChartType.Single).WithLevel(20).Build();
@@ -137,6 +140,7 @@ public sealed class ChartSimilaritySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-002")]
     public async Task TheSpikesAreTheTensionThatIsNotGrind()
     {
         // Two 120-second charts spending the identical 60 seconds under tension, composed
@@ -199,6 +203,7 @@ public sealed class ChartSimilaritySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-012")]
     public async Task AFilteredSearchDefaultsToTheSameFolderReachTheGraphPrecalculates()
     {
         var (anchor, targets) = SetupLivePool();
@@ -215,6 +220,7 @@ public sealed class ChartSimilaritySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-012")]
     public async Task AFilteredSearchReachesOutsideThePrecalculatedWindowWhenAsked()
     {
         // "I liked this D18, what D23s play like it" — the level range is the reader's,
@@ -231,6 +237,7 @@ public sealed class ChartSimilaritySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-012")]
     public async Task AFilteredSearchReportsWhatItComparedEvenWhenItNarrowsToNothingWorthShowing()
     {
         // Compared is what the filter selected, not what scored — it is what turns
@@ -246,6 +253,7 @@ public sealed class ChartSimilaritySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-012")]
     public async Task AnUnmeasuredChartFiltersAtItsListedLevelRatherThanFallingOutOfTheRange()
     {
         // The rest of the app reports the listed level for a chart nothing has measured, so
@@ -267,6 +275,7 @@ public sealed class ChartSimilaritySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-012")]
     public async Task AChartWithNoNpsCannotAnswerAnNpsFilter()
     {
         // There is no listed value to fall back to the way a scoring level has its folder,
@@ -290,6 +299,7 @@ public sealed class ChartSimilaritySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-012")]
     public async Task AFilteredSearchOnAChartTheCrawlNeverCoveredComparesNothing()
     {
         var missing = new ChartBuilder().WithSongName("Ghost").WithType(ChartType.Double).WithLevel(21).Build();
@@ -307,6 +317,7 @@ public sealed class ChartSimilaritySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-014")]
     public async Task TheLeastSimilarChartsAreWorstFirstRatherThanBest()
     {
         // The graph banks the twenty nearest, so the furthest are what ranking never keeps
@@ -336,6 +347,7 @@ public sealed class ChartSimilaritySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-014")]
     public async Task TheLeastSimilarChartsRespectTheScoringLevelHalfOfTheReachToo()
     {
         // The pairs the scoring-level gate throws out are the ones furthest apart in
@@ -370,6 +382,7 @@ public sealed class ChartSimilaritySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-014")]
     public async Task TheLeastSimilarChartsStopAtTheCountAsked()
     {
         var (anchor, _) = SetupLivePool();
@@ -394,6 +407,7 @@ public sealed class ChartSimilaritySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-001")]
     public async Task ConsumeWritesEmptyEdgeSetsForChartsTheCrawlNeverCovered()
     {
         // No badges, no step analysis — nothing to compare, so no pair earns an edge. The

@@ -38,6 +38,7 @@ public sealed class DiscordRoleTriggerTests
     private readonly Mock<IDiscordRoleService> _roles = new();
 
     [Fact]
+    [Trait("Verifies", "ROLES-014")]
     public async Task ATriggerForOneMemberSettlesOnlyThatMember()
     {
         var consumer = new DiscordRoleConsumer(_roles.Object, NullLogger<DiscordRoleConsumer>.Instance);
@@ -49,6 +50,7 @@ public sealed class DiscordRoleTriggerTests
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-014")]
     public async Task ATriggerWithNoMemberSettlesTheWholeCommunity()
     {
         var consumer = new DiscordRoleConsumer(_roles.Object, NullLogger<DiscordRoleConsumer>.Instance);
@@ -63,6 +65,7 @@ public sealed class DiscordRoleTriggerTests
     ///     sweep re-settles anyone this dropped.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-014")]
     public async Task ADiscordFailureDoesNotEscapeTheConsumer()
     {
         _roles.Setup(r => r.ReconcileOne(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
@@ -115,6 +118,7 @@ public sealed class DiscordRoleTriggerTests
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-014")]
     public async Task EarningAPhoenix2TitleSettlesEveryCommunityThePlayerIsIn()
     {
         var consumer = new DiscordRoleConsumer(_roles.Object, NullLogger<DiscordRoleConsumer>.Instance);
@@ -128,6 +132,7 @@ public sealed class DiscordRoleTriggerTests
     [Theory]
     [InlineData(MixEnum.Phoenix)]
     [InlineData(MixEnum.XX)]
+    [Trait("Verifies", "ROLES-014")]
     public async Task ATitleOnAnotherMixIsIgnored(MixEnum mix)
     {
         var consumer = new DiscordRoleConsumer(_roles.Object, NullLogger<DiscordRoleConsumer>.Instance);
@@ -139,6 +144,7 @@ public sealed class DiscordRoleTriggerTests
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-014")]
     public async Task SomebodyJoiningAServerIsSettledThere()
     {
         var consumer = new DiscordRoleConsumer(_roles.Object, NullLogger<DiscordRoleConsumer>.Instance);
@@ -149,6 +155,7 @@ public sealed class DiscordRoleTriggerTests
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-014")]
     public async Task AFailureSettlingANewArrivalDoesNotEscape()
     {
         _roles.Setup(r => r.ReconcileGuildMember(It.IsAny<ulong>(), It.IsAny<ulong>(),
@@ -159,6 +166,7 @@ public sealed class DiscordRoleTriggerTests
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-015")]
     public async Task TheSweepSettlesEveryConfiguredCommunity()
     {
         var consumer = new DiscordRoleConsumer(_roles.Object, NullLogger<DiscordRoleConsumer>.Instance);
@@ -175,6 +183,7 @@ public sealed class DiscordRoleTriggerTests
     ///     cannot trigger: Check now is admin-only.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-014")]
     public async Task LinkingDiscordSettlesTheAccountAtOnce()
     {
         var consumer = new DiscordRoleConsumer(_roles.Object, NullLogger<DiscordRoleConsumer>.Instance);
@@ -185,6 +194,7 @@ public sealed class DiscordRoleTriggerTests
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-014")]
     public async Task LinkingAnotherProviderIsIgnored()
     {
         var consumer = new DiscordRoleConsumer(_roles.Object, NullLogger<DiscordRoleConsumer>.Instance);
@@ -200,6 +210,7 @@ public sealed class DiscordRoleTriggerTests
     ///     must not outlive the link — before this, the roles stood until the next sweep.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-014")]
     public async Task UnlinkingDiscordSettlesTheAccountAtOnce()
     {
         var consumer = new DiscordRoleConsumer(_roles.Object, NullLogger<DiscordRoleConsumer>.Instance);
@@ -213,6 +224,7 @@ public sealed class DiscordRoleTriggerTests
     [Theory]
     [InlineData("Google")]
     [InlineData("PiuGame")]
+    [Trait("Verifies", "ROLES-014")]
     public async Task UnlinkingAnotherProviderIsIgnored(string provider)
     {
         var consumer = new DiscordRoleConsumer(_roles.Object, NullLogger<DiscordRoleConsumer>.Instance);
@@ -228,6 +240,7 @@ public sealed class DiscordRoleTriggerTests
     ///     left an admin looking at a page where nothing had happened, reaching for Check now.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-007")]
     public async Task MappingATitleHandsTheRoleOutImmediately()
     {
         var communities = new Mock<ICommunityRepository>();

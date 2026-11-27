@@ -13,6 +13,7 @@ public sealed class PumbilityEarlyDaysTests
     [InlineData(1)]
     [InlineData(8)]
     [InlineData(99)]
+    [Trait("Verifies", "PMBTL-009")]
     public void ACommunityPumbilityListOfFewPoolsSaysSo(int pools)
     {
         Assert.True(PumbilityEarlyDays.Applies(false, "PUMBILITY", pools));
@@ -21,12 +22,14 @@ public sealed class PumbilityEarlyDaysTests
     [Theory]
     [InlineData(100)]
     [InlineData(2_400)]
+    [Trait("Verifies", "PMBTL-009")]
     public void APopulationAtTheCutoffOrAboveSaysNothing(int pools)
     {
         Assert.False(PumbilityEarlyDays.Applies(false, "PUMBILITY", pools));
     }
 
     [Fact]
+    [Trait("Verifies", "PMBTL-009")]
     public void NoPoolsAtAllIsAnEmptyListNotAThinOne()
     {
         Assert.False(PumbilityEarlyDays.Applies(false, "PUMBILITY", 0));

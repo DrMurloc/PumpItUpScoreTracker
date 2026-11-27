@@ -451,6 +451,7 @@ public sealed class ChartDetailsDialogTests : TestContext
     /// </summary>
     [Fact]
     [Trait("Verifies", "DETAILS-012")]
+    [Trait("Verifies", "SIMILAR-015")]
     public void TappingASimilarChartSwapsTheDialogAndLeavesACrumbBack()
     {
         var anchor = SetupChart(null);
@@ -479,6 +480,7 @@ public sealed class ChartDetailsDialogTests : TestContext
     ///     once, so the panel says "not yet" rather than rendering an empty grid.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SIMILAR-015")]
     public void AChartWithNoSimilarityEdgesSaysSoRatherThanShowingAnEmptyGrid()
     {
         var cut = RenderDialog(SetupChart(null), ChartDetailsDialog.DetailsTab.Stats);
@@ -693,6 +695,7 @@ public sealed class ChartDetailsDialogTests : TestContext
     ///     can head each group with the mix. The channel is a chip that opens the chart search on it.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CSTATS-018")]
     public void TheStatsTabListsTheChartsLifeAsEvents()
     {
         var chart = SetupChart(null) with
@@ -765,6 +768,7 @@ public sealed class ChartDetailsDialogTests : TestContext
     /// </summary>
     [Fact]
     [Trait("Verifies", "CHANNEL-013")]
+    [Trait("Verifies", "CSTATS-018")]
     public void ADebutWithNoRerateShowsOneEventAndNoChannelRow()
     {
         var stamp = new VersionStamp(MixEnum.Exceed2, "Release", new DateOnly(2004, 11, 30), 1);

@@ -26,6 +26,7 @@ public sealed class ChartSimilarityCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-002")]
     public void BothSignalsRideTheEdgeAndTheScoreIsTheirWeightedGeometricMean()
     {
         // Skill: the shared twist and jack coverage match exactly, so only B's bracket
@@ -53,6 +54,7 @@ public sealed class ChartSimilarityCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-001")]
     public void AChartWithoutStepAnalysisGetsNoEdges()
     {
         // Both signals are mandatory. Badges and step analysis come from the same crawl,
@@ -69,6 +71,7 @@ public sealed class ChartSimilarityCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-001")]
     public void AChartWithoutBankedBadgesGetsNoEdges()
     {
         var a = Features(Guid.NewGuid(), "Song A", nps: 10);
@@ -81,6 +84,7 @@ public sealed class ChartSimilarityCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-001")]
     public void SameSongChartsAreNeverNeighbors()
     {
         var a = Features(Guid.NewGuid(), "Same Song",
@@ -95,6 +99,7 @@ public sealed class ChartSimilarityCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-003")]
     public void LevelsMoreThanOneApartAreNeverNeighbors()
     {
         var a = Features(Guid.NewGuid(), "Song A", level: 20,
@@ -108,6 +113,7 @@ public sealed class ChartSimilarityCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-003")]
     public void LevelDistanceInsideTheWindowCostsNothing()
     {
         // B (same level) and C (one folder up) present identical evidence. The folder
@@ -129,6 +135,7 @@ public sealed class ChartSimilarityCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-003")]
     public void TheFolderAloneIsNotEnoughReachLimiterWhenTheScoresDisagreeWithIt()
     {
         // Two D21s the folder calls identical, which the scores put 2.4 levels apart. The
@@ -146,6 +153,7 @@ public sealed class ChartSimilarityCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-003")]
     public void AChartWithNoScoringLevelIsGatedOnTheFolderAlone()
     {
         // ~13% of charts in the competitive range have no scoring level. A missing
@@ -161,6 +169,7 @@ public sealed class ChartSimilarityCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-003")]
     public void ScoringLevelInsideItsWindowCostsNothingEither()
     {
         // Both halves of the gate are reach limiters, not difficulty statements: a chart
@@ -180,6 +189,7 @@ public sealed class ChartSimilarityCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-003")]
     public void APoorPairIsStoredRatherThanDropped()
     {
         // Gamma-shaped 1.0 vs (0.36, 0.64): skill = 1 − 1.28/2.0 = 0.36, intensity a
@@ -199,6 +209,7 @@ public sealed class ChartSimilarityCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-003")]
     public void OnlyTheTopTwentyNeighborsSurvive()
     {
         // Twenty-one candidates, scores strictly decreasing via a bracket-coverage
@@ -219,6 +230,7 @@ public sealed class ChartSimilarityCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-002")]
     public void TheSharedBadgesAreTheOverlapBestFirstAndReadAsRawCoverage()
     {
         // What the two charts have in common is min(a, b) per badge, on raw coverage: the
@@ -241,6 +253,7 @@ public sealed class ChartSimilarityCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-002")]
     public void OnlyTheTopFiveSharedBadgesRideTheEdge()
     {
         var badges = new Dictionary<string, double>
@@ -258,6 +271,7 @@ public sealed class ChartSimilarityCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-002")]
     public void AMatchingNpsAndSustainCannotRescueAMismatchedBurstProfile()
     {
         // Eight charts cluster at a 0.10 burst fraction; the ninth spends half its length
@@ -286,6 +300,7 @@ public sealed class ChartSimilarityCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-002")]
     public void IntensityRenormalizesOverTheDimensionsThePairActuallyHas()
     {
         // A song with no duration banked has no sustain or burst fraction, so NPS carries
@@ -303,6 +318,7 @@ public sealed class ChartSimilarityCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-002")]
     public void IntensityZScoresEachScalarWithinTheLevelCohort()
     {
         // NPS 8 and 12 → cohort mean 10, std 2 → z −1 and +1 → |Δz| = 2 → 1 − 2/3 =
@@ -330,6 +346,7 @@ public sealed class ChartSimilarityCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-002")]
     public void ATraceOfABadgeIsFarFromAChartBuiltOnIt()
     {
         // Gamma-shaped: 0.10 → 0.01 against 0.95 → 0.9025, so the trace contributes almost
@@ -343,6 +360,7 @@ public sealed class ChartSimilarityCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-002")]
     public void ABadgeOneChartNeverCarriesCostsItsWholeMagnitude()
     {
         // Union, not intersection: a badge absent from A is A carrying none of it, not

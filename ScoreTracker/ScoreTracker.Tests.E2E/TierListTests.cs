@@ -49,6 +49,7 @@ public sealed class TierListTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "TIERS-006")]
     public async Task FolderRouteRendersTheSeededTierSectionsWithChartCards()
     {
         await _page.GotoAsync("/TierLists/Double/20");
@@ -71,6 +72,7 @@ public sealed class TierListTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "TIERS-002")]
     public async Task LegacyUrlsRedirectToTheCanonicalFolderRoute()
     {
         // The C3 301 middleware: the query-param form becomes the path route...
@@ -90,6 +92,7 @@ public sealed class TierListTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "TIERS-001")]
     public async Task BareTierListsCanonicalizesInPlaceWithoutReloading()
     {
         // The bare route resolves a folder at the end of its init and rewrites the URL bar
@@ -135,6 +138,7 @@ public sealed class TierListTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "TIERS-003")]
     public async Task FolderPickerSwitchesTypeAndLevelInOneGesture()
     {
         // The headline perf fix of the overhaul: D20 → S18 is one popover interaction,
@@ -159,6 +163,7 @@ public sealed class TierListTests : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "VIDEO-004")]
+    [Trait("Verifies", "TIERS-017")]
     public async Task ChartCardOpensTheDetailsDialogVideoFirst()
     {
         await _page.GotoAsync("/TierLists/Double/20");
@@ -174,6 +179,7 @@ public sealed class TierListTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-001")]
     public async Task DownloadProducesTheShareCardPng()
     {
         // Exercises the whole share pipeline — GetTierListShareCardQuery through the

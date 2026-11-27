@@ -54,6 +54,7 @@ public sealed class CommunityManagementSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-006")]
     public async Task PromoteMemberSavesTheTargetAsAdmin()
     {
         var creator = Guid.NewGuid();
@@ -71,6 +72,7 @@ public sealed class CommunityManagementSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-006")]
     public async Task PromoteByAPlainMemberIsRejectedByTheAggregate()
     {
         var creator = Guid.NewGuid();
@@ -87,6 +89,7 @@ public sealed class CommunityManagementSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-009")]
     public async Task BanMemberSavesTheTargetBanned()
     {
         var creator = Guid.NewGuid();
@@ -101,6 +104,7 @@ public sealed class CommunityManagementSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-010")]
     public async Task TransferOwnershipSavesTheNewCreator()
     {
         var creator = Guid.NewGuid();
@@ -116,6 +120,7 @@ public sealed class CommunityManagementSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-015")]
     public async Task DeleteCommunityByTheCreatorDeletesAndAnnouncesTheFact()
     {
         var creator = Guid.NewGuid();
@@ -137,6 +142,7 @@ public sealed class CommunityManagementSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-015")]
     public async Task DeletingNothingAnnouncesNothing()
     {
         // The repository returns null when no row matched — a race with another delete. A fact
@@ -153,6 +159,7 @@ public sealed class CommunityManagementSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-015")]
     public async Task DeleteCommunityByANonCreatorThrows()
     {
         var creator = Guid.NewGuid();
@@ -253,6 +260,8 @@ public sealed class CommunityManagementSagaTests
     [Theory]
     [InlineData("World", false)]
     [InlineData("Japan", true)]
+    [Trait("Verifies", "CMTY-014")]
+    [Trait("Verifies", "MEMBERS-015")]
     public async Task ASystemCommunityCannotBeDeletedEvenByItsOwner(string name, bool isRegional)
     {
         var creator = Guid.NewGuid();

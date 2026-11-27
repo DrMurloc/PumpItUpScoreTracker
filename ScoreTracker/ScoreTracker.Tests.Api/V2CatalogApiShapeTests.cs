@@ -221,6 +221,7 @@ public sealed class V2CatalogApiShapeTests
 
     [Fact]
     [Trait("Verifies", "APICONV-006")]
+    [Trait("Verifies", "SIMILAR-016")]
     public async Task SimilarChartsPublishTheFloorAndTheComparedCountRatherThanFiltering()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetFilteredSimilarChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -320,6 +321,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-018")]
     public async Task TierListReturnsChartIdsAndNeverAnotherMixesFallback()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetTierListWithFallbackQuery>(), It.IsAny<CancellationToken>()))
@@ -348,6 +350,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-018")]
     public async Task ProvisionalFallbackIsDiscardedRatherThanServedAsThisMixesData()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetTierListWithFallbackQuery>(), It.IsAny<CancellationToken>()))
@@ -384,6 +387,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-018")]
     public async Task UnknownTierListIs404NotAnEmptyList()
     {
         var result = await WithContext(new TierListsController(_mediator.Object)).Get("nope", "Phoenix");
@@ -398,6 +402,7 @@ public sealed class V2CatalogApiShapeTests
     [InlineData("score-difficulty", "Scores")]
     [InlineData("pass-difficulty", "Pass Count")]
     [InlineData("pg-difficulty", "PG")]
+    [Trait("Verifies", "CTIER-018")]
     public async Task EachPhoenixRouteReadsItsOwnStoredList(string route, string storedName)
     {
         Name? asked = null;
@@ -415,6 +420,7 @@ public sealed class V2CatalogApiShapeTests
     [Theory]
     [InlineData("XX")]
     [InlineData("Prime2")]
+    [Trait("Verifies", "CTIER-018")]
     public async Task PassDifficultyReadsTheLegacyDifficultyListBeforePhoenix(string mix)
     {
         Name? asked = null;
@@ -432,6 +438,7 @@ public sealed class V2CatalogApiShapeTests
     [Theory]
     [InlineData("score-difficulty")]
     [InlineData("pg-difficulty")]
+    [Trait("Verifies", "CTIER-018")]
     public async Task ScoreAndPgDifficultyAre404BeforePhoenix(string route)
     {
         var result = await WithContext(new TierListsController(_mediator.Object)).Get(route, "XX");
@@ -449,6 +456,7 @@ public sealed class V2CatalogApiShapeTests
     [InlineData("popularity")]
     [InlineData("chabala")]
     [InlineData("difficulty")]
+    [Trait("Verifies", "CTIER-018")]
     public async Task TheUnpublishedListsAreNotRoutes(string route)
     {
         var result = await WithContext(new TierListsController(_mediator.Object)).Get(route, "Phoenix");

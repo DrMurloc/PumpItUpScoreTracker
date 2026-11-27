@@ -103,6 +103,7 @@ public sealed class DiscordCommandTranslatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-009")]
     public void DescriptionLocalizationsMapCultureCodesToDiscordLocales()
     {
         // ko-KR flattens to Discord's "ko"; en-ZW and es-MX have no carryable Discord
@@ -131,6 +132,7 @@ public sealed class DiscordCommandTranslatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-009")]
     public void ChoiceNameLocalizationsRideIntoTheBuiltChoices()
     {
         var tree = new BotCommandDefinition("piu", "PIU Scores tools",
@@ -155,6 +157,7 @@ public sealed class DiscordCommandTranslatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-004")]
     public void IsEphemeralReadsTheSubcommandFlagByPath()
     {
         var tree = SampleTree();

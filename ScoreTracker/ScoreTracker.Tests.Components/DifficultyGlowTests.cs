@@ -20,6 +20,7 @@ public sealed class DifficultyGlowTests
     private static readonly Guid Neither = Guid.NewGuid();
 
     [Fact]
+    [Trait("Verifies", "HMLIST-010")]
     public async Task EachEndOfTheFolderGetsItsOwnGlow()
     {
         var glow = Build(Settings(null), loggedIn: true);
@@ -30,6 +31,7 @@ public sealed class DifficultyGlowTests
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-010")]
     public async Task AChartInBothListsGlowsRed()
     {
         // The census keeps the ends apart; if a chart ever reached both, calling a Hardmode chart
@@ -43,6 +45,7 @@ public sealed class DifficultyGlowTests
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-011")]
     public async Task ASignedOutViewerGetsTheDefaultWithoutTouchingSettings()
     {
         // ⚠ The bug this pins cost a 500 on every statically-rendered chart page: the settings
@@ -62,6 +65,7 @@ public sealed class DifficultyGlowTests
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-011")]
     public async Task ASignedInViewerWhoTurnedTheGlowOffSeesNeitherEnd()
     {
         // The stored key is still the one "Mark Hardmode charts" wrote, so an old opt-out carries.
@@ -78,6 +82,7 @@ public sealed class DifficultyGlowTests
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-009")]
     public async Task TheSettingAndBothListsAreReadOnceHoweverManyBubblesAsk()
     {
         // Forty bubbles on a page, one read of each - the whole reason this is a service rather
@@ -118,6 +123,7 @@ public sealed class DifficultyGlowTests
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-010")]
     public async Task AMixWithNoCensusGlowsNothing()
     {
         var glow = Build(Settings(null), loggedIn: true);

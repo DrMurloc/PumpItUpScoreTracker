@@ -22,6 +22,7 @@ public sealed class ChartPresenceCensusTests
     private static int _boardPlayers;
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-006")]
     public void AGemOpensIntoItsLevelsOnceItHoldsTwentyFivePlayersALevel()
     {
         var diamond = Enumerable.Repeat(17_500.0, 124).ToArray();
@@ -36,6 +37,7 @@ public sealed class ChartPresenceCensusTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-004")]
     public void ChartsWorthTheSameShareTheMiddleOfTheSpotsTheyFill()
     {
         var charts = Enumerable.Range(0, 5).Select(_ => Guid.NewGuid()).ToArray();
@@ -53,6 +55,7 @@ public sealed class ChartPresenceCensusTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-003")]
     public void ATitleCountsEveryoneOnItAndThePiuScoresAccountsAmongThem()
     {
         var chart = Chart(22);
@@ -72,6 +75,7 @@ public sealed class ChartPresenceCensusTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-007")]
     public void AChartsRowCarriesItsHoldersSpotsAndTheRestOfItsFolderWithoutItself()
     {
         var chart = Chart(22);
@@ -95,6 +99,7 @@ public sealed class ChartPresenceCensusTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-007")]
     public void UnderFiveHoldersTheSpotsAreKeptOneByOne()
     {
         var chart = Chart(22);
@@ -112,6 +117,7 @@ public sealed class ChartPresenceCensusTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-001")]
     public void AChartNobodyHoldsHasARowOnlyWhereTheRestOfItsFolderIsHeld()
     {
         var held = Chart(22);
@@ -127,6 +133,7 @@ public sealed class ChartPresenceCensusTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-005")]
     public void AChartWithoutAnOfficialRankingIsMarkedSo()
     {
         var ranked = Chart(22);
@@ -140,6 +147,7 @@ public sealed class ChartPresenceCensusTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-005")]
     public void AChartWithoutAnOfficialRankingOpensItsGemsByThePiuScoresAccountsAlone()
     {
         // 125 ranking players open DIAMOND into its levels for everyone. The 30 PIU Scores accounts on it are

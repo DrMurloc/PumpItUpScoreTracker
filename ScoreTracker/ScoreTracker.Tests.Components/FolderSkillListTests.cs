@@ -53,6 +53,7 @@ public sealed class FolderSkillListTests : ComponentTestBase
     ///     reader can see the one they are actually bad at.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "FSTATS-005")]
     public void EachBadgeGetsItsOwnRowRatherThanBeingAveragedIntoAFamily()
     {
         var weak = Guid.NewGuid();
@@ -83,6 +84,7 @@ public sealed class FolderSkillListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "FSTATS-005")]
     public void RowsWearTheirBadgeFamilysTintAndTheWiderBadgeLayout()
     {
         var chartId = Guid.NewGuid();
@@ -105,6 +107,7 @@ public sealed class FolderSkillListTests : ComponentTestBase
     ///     touched it" — the product the owner's workshop settled on.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "FSTATS-005")]
     public void TheWeakestBadgeLeadsTheList()
     {
         var badTwist = Guid.NewGuid();
@@ -134,6 +137,7 @@ public sealed class FolderSkillListTests : ComponentTestBase
 
     /// <summary>One chart is not a reading — a badge needs company before it earns a row.</summary>
     [Fact]
+    [Trait("Verifies", "FSTATS-005")]
     public void ABadgeOnASingleChartIsTooLittleToRow()
     {
         var chartId = Guid.NewGuid();
@@ -148,6 +152,7 @@ public sealed class FolderSkillListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "FSTATS-005")]
     public void AFolderWithNoBankedAnalysisRendersNothingAtAll()
     {
         var cut = Render(new Dictionary<Guid, IReadOnlyList<ChartBadgePresenceRecord>>(),

@@ -41,6 +41,7 @@ public sealed class TitleExclusivityTests
     ///     band's top rung standing under the next band's bottom one.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-011")]
     public void BandsOfOnePoolAreOneGroupEvenThoughTheyAreDifferentRails()
     {
         var advanced = Get("[S] ADVANCED LV.10");
@@ -54,6 +55,7 @@ public sealed class TitleExclusivityTests
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-011")]
     public void HighestOnlyKeepsOneRungPerPoolAndEverythingElse()
     {
         var held = new[]

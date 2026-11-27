@@ -37,6 +37,7 @@ public sealed class PersonalizedBreakdownPageTests : ComponentTestBase
     };
 
     [Fact]
+    [Trait("Verifies", "PERSBRK-009")]
     public void TheSpreadSortsByProjectionUntilToldOtherwise()
     {
         var cut = RenderPage();
@@ -47,6 +48,7 @@ public sealed class PersonalizedBreakdownPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PERSBRK-009")]
     public void SortingByMyScoresOrdersOnWhatYouDidAndParksTheUnplayedAtTheEnd()
     {
         // Ascending either way, so the top stays the hard end — by what this level scores, or by
@@ -60,6 +62,7 @@ public sealed class PersonalizedBreakdownPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PERSBRK-009")]
     public async Task ChoosingASortReordersTheSpreadAndRemembersIt()
     {
         var cut = RenderPage();
@@ -81,6 +84,7 @@ public sealed class PersonalizedBreakdownPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PERSBRK-009")]
     public void AnUnrecognisedSavedSortFallsBackToTheProjection()
     {
         // A stored value naming a sort that no longer exists would otherwise leave the menu
@@ -93,6 +97,7 @@ public sealed class PersonalizedBreakdownPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PERSBRK-006")]
     public void TheVerdictCountsTheProjectionsGapsNotTheRetiredSourcesSilence()
     {
         // Skill and Similar Players are not in the Score recipe at all, so the handler returns
@@ -122,6 +127,7 @@ public sealed class PersonalizedBreakdownPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PERSBRK-007")]
     public void OnPhoenix2TheStatsNameThePumbilityPeersAndTheirPoolWindow()
     {
         // The projection was drawn from PUMBILITY peers (docs/design/personalized-breakdown.md):
@@ -139,6 +145,7 @@ public sealed class PersonalizedBreakdownPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PERSBRK-008")]
     public void OnPhoenix2AShortPoolSaysSoRatherThanBlamingThePeers()
     {
         // D28: the viewer holds 29 of the 50 doubles a pool takes, so there is no peer group for
@@ -152,6 +159,7 @@ public sealed class PersonalizedBreakdownPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PERSBRK-007")]
     public void OnACompetitiveBandTheStatsKeepTheLevelFigures()
     {
         var cut = RenderPage(peers: PeerGroup.Competitive(18.4, 0.5, 148));

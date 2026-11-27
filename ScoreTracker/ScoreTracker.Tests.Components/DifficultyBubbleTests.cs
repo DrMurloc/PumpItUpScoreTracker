@@ -98,6 +98,7 @@ public sealed class DifficultyBubbleTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-010")]
     public void AHardmodeGlowNamesItsEndInTheTitleSoTheRedIsNotTheOnlySignal()
     {
         var chart = MakeChart(MixEnum.Phoenix2, ChartType.Double, 22);
@@ -115,6 +116,7 @@ public sealed class DifficultyBubbleTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-010")]
     public void AMostHeldGlowNamesItsEndInTheTitleSoTheMintIsNotTheOnlySignal()
     {
         var chart = MakeChart(MixEnum.Phoenix2, ChartType.Single, 18);

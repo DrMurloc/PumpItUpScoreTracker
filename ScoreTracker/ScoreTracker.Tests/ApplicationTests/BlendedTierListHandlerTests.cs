@@ -26,6 +26,7 @@ namespace ScoreTracker.Tests.ApplicationTests;
 public sealed class BlendedTierListHandlerTests
 {
     [Fact]
+    [Trait("Verifies", "CTIER-002")]
     public async Task PopularityLensMapsCategoriesAndLeavesUnrankedChartsUnrecorded()
     {
         var ranked = new ChartBuilder().WithLevel(17).WithType(ChartType.Double).Build();
@@ -44,6 +45,7 @@ public sealed class BlendedTierListHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-005")]
     public async Task ProvisionalFallbackFromAnySourcePropagates()
     {
         var chart = new ChartBuilder().WithLevel(17).WithType(ChartType.Double).Build();
@@ -60,6 +62,7 @@ public sealed class BlendedTierListHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-001")]
     public async Task CommunityPassLensReadsNoPersonalData()
     {
         var chart = new ChartBuilder().WithLevel(17).WithType(ChartType.Double).Build();
@@ -93,6 +96,7 @@ public sealed class BlendedTierListHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PERSTL-003")]
     public async Task ScoreLensRanksTheFolderByWhatPeersAtYourLevelActuallyScore()
     {
         var comfortable = new ChartBuilder().WithLevel(17).WithType(ChartType.Double).Build();
@@ -144,6 +148,7 @@ public sealed class BlendedTierListHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PERSTL-003")]
     public async Task TooFewProjectedChartsToHaveASpreadStaySilent()
     {
         // One projection has no spread, so it sits at its own mean and would come out stamped
@@ -192,6 +197,7 @@ public sealed class BlendedTierListHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBTL-011")]
     public async Task Phoenix2PumbilityLensCountsTheProjectorsPeersPools()
     {
         // D55: a signed-in Phoenix 2 viewer's lens is the projector's peers — the players whose pool
@@ -235,6 +241,7 @@ public sealed class BlendedTierListHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBTL-010")]
     public async Task TheViewerIsNeverOneOfTheirOwnPeers()
     {
         // The window's read returns the viewer too — their own pool sits inside it by definition —
@@ -287,6 +294,7 @@ public sealed class BlendedTierListHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBTL-011")]
     public async Task Phoenix2PumbilityLensIsSilentWithoutAFullPoolOfTheType()
     {
         // Forty-nine doubles is not a doubles pool (D28): the viewer has no peers for the type —

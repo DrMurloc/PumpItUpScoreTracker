@@ -23,6 +23,7 @@ public sealed class PiuCommandCatalogLocalizationTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-009")]
     public void TheRootDescriptionCarriesEveryTranslatedCulture()
     {
         var root = PiuCommandCatalog.Localized(Accessor()).Single();
@@ -34,6 +35,7 @@ public sealed class PiuCommandCatalogLocalizationTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-009")]
     public void GoalChoiceNamesLocalizeButMixBrandsAndNativeLanguageNamesDoNot()
     {
         var root = PiuCommandCatalog.Localized(Accessor()).Single();
@@ -53,6 +55,7 @@ public sealed class PiuCommandCatalogLocalizationTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-009")]
     public void EverySubcommandDescriptionIsTranslatedInKorean()
     {
         var root = PiuCommandCatalog.Localized(Accessor()).Single();

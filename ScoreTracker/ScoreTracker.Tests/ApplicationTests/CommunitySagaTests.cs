@@ -39,6 +39,7 @@ public sealed class CommunitySagaTests
     private static readonly DateTimeOffset Now = new(2026, 5, 1, 12, 0, 0, TimeSpan.Zero);
 
     [Fact]
+    [Trait("Verifies", "CARD-005")]
     public async Task HardmodeTakesThreeStatsLinesBesideTheThreePumbilityOnes()
     {
         // All three pools, because PUMBILITY does all three (D20). The skull replaces the chart
@@ -75,6 +76,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-012")]
     public async Task TheSkullRidesTheScoreRowBesideTheCrown()
     {
         // Both facts about one score, on one caption line - the crown's own rule applied to the
@@ -106,6 +108,7 @@ public sealed class CommunitySagaTests
 
     [Fact]
     [Trait("Verifies", "HARDMODE-015")]
+    [Trait("Verifies", "CARD-018")]
     public async Task WithHardmodeOffTheCardAnnouncesNoHardmode()
     {
         // Every account starts off (D30). The crown and the PUMBILITY line stay; every skull goes,
@@ -132,6 +135,7 @@ public sealed class CommunitySagaTests
 
     [Fact]
     [Trait("Verifies", "HARDMODE-015")]
+    [Trait("Verifies", "CARD-018")]
     public async Task WithHardmodeOffASkullOnlyScoreDoesNotTakeAnArtRow()
     {
         // Any flag promotes a score to an art row, so the strip has to happen before the rows are
@@ -171,6 +175,8 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-005")]
+    [Trait("Verifies", "CARD-006")]
     public async Task EveryHardmodeRungCrossedGetsALineAndEachPoolItsProgress()
     {
         // DrMurloc's real 2026-09-15 session (D33): combined crossed BRONZE, singles five
@@ -202,6 +208,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-005")]
     public async Task AHardmodeLevelCrossingInsideAGemRidesTheCombinedLine()
     {
         var userId = Guid.NewGuid();
@@ -227,6 +234,7 @@ public sealed class CommunitySagaTests
 
     [Fact]
     [Trait("Verifies", "HARDMODE-015")]
+    [Trait("Verifies", "CARD-018")]
     public async Task AFailedSettingsReadAnnouncesNoHardmodeAndStillSendsTheCard()
     {
         var userId = Guid.NewGuid();
@@ -269,6 +277,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-005")]
     public async Task CreateCommunityThrowsWhenCommunityNameAlreadyExists()
     {
         var ctx = new HandlerContext();
@@ -282,6 +291,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-005")]
     public async Task CreateCommunitySavesNewCommunityWithCurrentUserAsOwnerAndMember()
     {
         var userId = Guid.NewGuid();
@@ -297,6 +307,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-007")]
     public async Task JoinCommunityIsIdempotentForExistingMembers()
     {
         var userId = Guid.NewGuid();
@@ -314,6 +325,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-007")]
     public async Task JoinCommunityAddsMemberToPublicCommunity()
     {
         var userId = Guid.NewGuid();
@@ -333,6 +345,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-007")]
     public async Task JoinCommunityThrowsWhenPrivateAndNoInviteCodeProvided()
     {
         var ctx = new HandlerContext();
@@ -346,6 +359,8 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-007")]
+    [Trait("Verifies", "MEMBERS-009")]
     public async Task JoinCommunityRejectsABannedUser()
     {
         var userId = Guid.NewGuid();
@@ -401,6 +416,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-011")]
     public async Task InvitePreviewReturnsNullForAnUnknownCode()
     {
         var ctx = new HandlerContext();
@@ -414,6 +430,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-011")]
     public async Task InvitePreviewReturnsCommunityShapeAndCallerStanding()
     {
         var userId = Guid.NewGuid();
@@ -438,6 +455,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-010")]
     public async Task InvitePreviewFlagsAnExpiredCodeAndABannedCaller()
     {
         var userId = Guid.NewGuid();
@@ -461,6 +479,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-008")]
     public async Task LeaveCommunityRemovesMemberFromTheSet()
     {
         var userId = Guid.NewGuid();
@@ -480,6 +499,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-014")]
     public async Task CreateInviteLinkThrowsWhenCallerIsNotAMember()
     {
         var callerId = Guid.NewGuid();
@@ -494,6 +514,8 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-010")]
+    [Trait("Verifies", "MEMBERS-014")]
     public async Task CreateInviteLinkPersistsTheCodeForAHolderOfTheInvitePermission()
     {
         var ownerId = Guid.NewGuid();
@@ -514,6 +536,8 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-003")]
+    [Trait("Verifies", "MEMBERS-014")]
     public async Task CreateInviteLinkThrowsForAPlainMemberWithoutThePermission()
     {
         var memberId = Guid.NewGuid();
@@ -553,6 +577,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-006")]
     public async Task GetCommunityHidesPrivateCommunityFromNonMembers()
     {
         var ctx = new HandlerContext(currentUserId: Guid.NewGuid(), isLoggedIn: true);
@@ -566,6 +591,9 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-001")]
+    [Trait("Verifies", "FEEDS-009")]
+    [Trait("Verifies", "FEEDS-010")]
     public async Task SessionCardsRenderOncePerChannelLanguage()
     {
         // Two communities, two channel languages: the card data is gathered once, the card
@@ -606,6 +634,8 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-001")]
+    [Trait("Verifies", "FEEDS-009")]
     public async Task ACommunityDefaultLanguageBacksChannelsThatRegisteredWithoutOne()
     {
         // The channel registered with no language, but the creator set a community default:
@@ -639,6 +669,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FEEDS-005")]
     public async Task AddingADiscordChannelStoresItsCultureAndConfirmsInThatLanguage()
     {
         var ctx = new HandlerContext();
@@ -657,6 +688,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FEEDS-005")]
     public async Task AnUnsupportedChannelCultureIsStoredAsTheEnglishDefault()
     {
         var ctx = new HandlerContext();
@@ -673,6 +705,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FEEDS-007")]
     public async Task RemovingADiscordChannelSaysGoodbyeInItsRegisteredLanguage()
     {
         var ctx = new HandlerContext();
@@ -692,6 +725,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-019")]
     public async Task NewTitlesWithNoSessionRenderAsARichTitlesCard()
     {
         // Zero-score imports (and admin recomputes) still surface title completions — now as
@@ -738,6 +772,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-019")]
     public async Task Phoenix2TitlesCardCarriesTheMixPrefix()
     {
         var userId = Guid.NewGuid();
@@ -757,6 +792,8 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-003")]
+    [Trait("Verifies", "CARD-004")]
     public async Task Phoenix2ScoreCardIsPrefixedWithTheMixName()
     {
         // Locked decision (plan doc): Discord posts get a "[Phoenix 2]" prefix while
@@ -782,6 +819,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-004")]
     public async Task PhoenixScoreCardStaysUnprefixedAndCarriesFlagsAndArt()
     {
         // Phoenix is today's default context — its cards must NOT gain a prefix. The
@@ -805,6 +843,8 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-001")]
+    [Trait("Verifies", "CARD-004")]
     public async Task ImportSizedEventsCollapseToOneDigestCard()
     {
         // Above the digest threshold, one calm card per event — never a message wall.
@@ -828,6 +868,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-017")]
     public async Task DeepLinkButtonRendersOnlyForPublicPlayers()
     {
         var publicUser = Guid.NewGuid();
@@ -862,6 +903,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-009")]
     public async Task AHandfulOfUnflaggedScoresAllBecomeArtRows()
     {
         // Owner call: with nothing flagged, every score becomes a jacket art row (up to the cap) —
@@ -889,6 +931,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-009")]
     public async Task OneFlaggedScoreStillFillsTheArtRowsFromTheUnflaggedRest()
     {
         // The highlights section fills to the art cap regardless of how many scores earned a flag:
@@ -919,6 +962,9 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-004")]
+    [Trait("Verifies", "CARD-013")]
+    [Trait("Verifies", "CARD-014")]
     public async Task PromotedArtRowsLeadThenMoreScoresBucketThenOverflow()
     {
         // The promoted top 5 lead with art; the next 10 fill the compact "More scores" bucket, the
@@ -946,6 +992,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-013")]
     public async Task MoreScoresStayDescendingByLevelWhenNotableOverflows()
     {
         // Bug: when the notable bucket overflows its cap, the extra flagged (low-level) rows
@@ -987,6 +1034,8 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-011")]
+    [Trait("Verifies", "CARD-013")]
     public async Task CompactBucketUpscoresCarryTheGainAndTheGradeTheyCrossed()
     {
         // An upscore that falls to a compact bucket reads like one that won an art row — the
@@ -1051,6 +1100,8 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-005")]
+    [Trait("Verifies", "CARD-006")]
     public async Task StatsAndAchievementsOpenTheCardAsTheirOwnSections()
     {
         var userId = Guid.NewGuid();
@@ -1083,6 +1134,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-005")]
     public async Task ALevelCrossingRidesThePumbilityLine()
     {
         // The crossing is the PUMBILITY line's headline, not a second stats row — the block is
@@ -1111,6 +1163,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-005")]
     public async Task TheGemTitleKeepsTheCardsLevelLineQuiet()
     {
         // Crossing into RED BERYL LV.1 IS the [P.B] RED BERYL title, and the achievements block
@@ -1144,6 +1197,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-006")]
     public async Task FolderMovementRidesTheCardAsOneLineShowingOnlyWhatMoved()
     {
         // Discord gets the full spectrum, unlike the homepage widget: a shallow tier and a
@@ -1185,6 +1239,7 @@ public sealed class CommunitySagaTests
             new FolderProgressDetail(folder, tier, grade, fromTier, fromGrade).Format());
 
     [Fact]
+    [Trait("Verifies", "CARD-006")]
     public async Task EveryTitleCompletionIsListedWithNoNameCap()
     {
         // Owner call: titles are the card's top priority — list them ALL (the 4000-char
@@ -1214,6 +1269,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-006")]
     public async Task GenericProgressDeltasAlwaysRideTheTopSectionAlongsideCompletions()
     {
         // Owner call (D3): generic title progress shows up top ALWAYS, not only as a
@@ -1243,6 +1299,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-007")]
     public async Task WeeklyPlacementsFlexOnTheCardCappedAtFour()
     {
         var userId = Guid.NewGuid();
@@ -1268,6 +1325,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-007")]
     public async Task WeeklyPlacementsBelowCompetitiveMinusFiveAreDropped()
     {
         // Owner call: weekly inclusion follows the same competitive − 5 gate as the peer
@@ -1297,6 +1355,10 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-004")]
+    [Trait("Verifies", "CARD-009")]
+    [Trait("Verifies", "CARD-013")]
+    [Trait("Verifies", "CARD-014")]
     public async Task CoOpsShowAsACompactBucketCappedAtFive()
     {
         var userId = Guid.NewGuid();
@@ -1325,6 +1387,8 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-010")]
+    [Trait("Verifies", "CARD-012")]
     public async Task OnlyTheSessionsBiggestGainCarriesTheBigGainCaption()
     {
         var userId = Guid.NewGuid();
@@ -1361,6 +1425,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-012")]
     public async Task EnrichedCaptionsRenderRankPeersAndOrdinal()
     {
         // The per-row caption renders the captured detail — pumbility rank, peer standing,
@@ -1395,6 +1460,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-003")]
     public async Task TheAccentStripeIsTheMixBrandColor()
     {
         // Owner call (2026-07-05, reversing the earlier grade-accent decision): with
@@ -1426,6 +1492,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-006")]
     public async Task MilestoneBannerLeadsTheCardAsItsOwnBand()
     {
         // Folder lamps arrive ON the captured event and render as a banner band between
@@ -1456,6 +1523,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-002")]
     public async Task AQuietSnapshotPostsNoCard()
     {
         var userId = Guid.NewGuid();
@@ -1473,6 +1541,9 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-003")]
+    [Trait("Verifies", "CARD-006")]
+    [Trait("Verifies", "CARD-011")]
     public async Task ARiseCardWritesItsGradeMarkAndLampInRisesOwnArt()
     {
         var userId = Guid.NewGuid();
@@ -1501,6 +1572,9 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-009")]
+    [Trait("Verifies", "CARD-011")]
+    [Trait("Verifies", "CARD-012")]
     public async Task FlaggedRowsLeadTheCardAndSpellOutTheirFlags()
     {
         // A flagged pass outranks a higher-level unflagged one for the art slots, its
@@ -1531,6 +1605,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-006")]
     public async Task DigestCardCarriesTheMilestoneBannerToo()
     {
         var userId = Guid.NewGuid();
@@ -1556,6 +1631,8 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-014")]
+    [Trait("Verifies", "CARD-016")]
     public async Task TheFolderBreakdownSurvivesAScoreHeavyCard()
     {
         // Owner call: the folder line is reserved before scores fill in, so a card packed
@@ -1580,6 +1657,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-015")]
     public async Task ACrossMixReclearGetsAnAsteriskAndAFootnote()
     {
         // A new pass on a chart the player already cleared in another mix is a reclear: its
@@ -1615,6 +1693,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-015")]
     public async Task ABrokenClearInAnotherMixDoesNotCountAsAReclear()
     {
         // The cross-mix clear must be a genuine pass — a broken (failed) attempt in the other
@@ -1640,6 +1719,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-015")]
     public async Task AReclearFromLegacyXxIsMarkedToo()
     {
         // "Any other mix" includes legacy XX: a non-broken XX clear of the same chart marks the
@@ -1673,6 +1753,8 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-011")]
+    [Trait("Verifies", "CARD-015")]
     public async Task AFlaggedReclearKeepsItsBoldLinkThenTrailsTheAsterisk()
     {
         // A reclear that is also flagged leads as an art row with a bold song link; the escaped
@@ -1720,6 +1802,8 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-012")]
+    [Trait("Verifies", "CMTY-013")]
     public async Task UserUpdatedJoinsWorldAndCountryWhenPublic()
     {
         var userId = Guid.NewGuid();
@@ -1738,6 +1822,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-012")]
     public async Task UserUpdatedLeavesWorldWhenNoLongerPublic()
     {
         var userId = Guid.NewGuid();
@@ -1754,6 +1839,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-012")]
     public async Task UserUpdatedSkipsLeaveWhenWorldDoesNotExist()
     {
         // A fresh database has no World community — leaving it must be a no-op, not a throw.
@@ -1767,6 +1853,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-014")]
     public async Task UserUpdatedCreatesWorldCommunityOnFirstJoin()
     {
         // Nothing seeds system communities — they create themselves: public, regional, unowned.
@@ -1786,6 +1873,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-014")]
     public async Task UserUpdatedCreatesCountryCommunityOnFirstJoin()
     {
         var userId = Guid.NewGuid();
@@ -1803,6 +1891,7 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-014")]
     public async Task UserUpdatedDoesNotRecreateExistingSystemCommunities()
     {
         var userId = Guid.NewGuid();
@@ -1884,6 +1973,7 @@ public sealed class CommunitySagaTests
     [Theory]
     [InlineData(CommunityPrivacyType.Public)]
     [InlineData(CommunityPrivacyType.PublicWithCode)]
+    [Trait("Verifies", "CMTY-006")]
     public async Task MembersForViewerAnswerAnyoneOnAListedCommunity(CommunityPrivacyType privacy)
     {
         var ctx = new HandlerContext();
@@ -1906,6 +1996,7 @@ public sealed class CommunitySagaTests
     ///     which private community names exist.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CMTY-006")]
     public async Task MembersForViewerOnAPrivateCommunityAnswerOnlyAMemberAndHideLikeAnUnknownName()
     {
         var ctx = new HandlerContext();

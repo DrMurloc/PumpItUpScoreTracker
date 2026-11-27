@@ -18,6 +18,7 @@ public sealed class HardmodeCutTests
     [InlineData(66, 0, 16)] // S23 — a quarter, because it is fewer than 25
     [InlineData(27, 0, 6)] // S24
     [InlineData(13, 0, 3)] // S25
+    [Trait("Verifies", "HMLIST-005")]
     public void TheCutIsTwentyFiveOrAQuarterWhicheverIsFewer(int folderSize, int unheld, int expected)
     {
         Assert.Equal(expected, HardmodeCut.CutSize(folderSize, unheld));
@@ -27,6 +28,7 @@ public sealed class HardmodeCutTests
     [InlineData(2)] // S26 — 1948 and Paradoxx
     [InlineData(4)] // D28
     [InlineData(1)] // D29
+    [Trait("Verifies", "HMLIST-005")]
     public void AFolderOfFourOrFewerGivesUpAtLeastOne(int folderSize)
     {
         // Without this a quarter of two is zero, and S26 left the list silently — which is to
@@ -40,6 +42,7 @@ public sealed class HardmodeCutTests
     [InlineData(4, 0, 1)] // all held - the floor still sends the rarest one
     [InlineData(2, 2, 2)] // S26, IF nobody held either. Paradoxx has 151 scorers, so it cannot.
     [InlineData(1, 1, 1)]
+    [Trait("Verifies", "HMLIST-005")]
     public void ATinyFolderNobodyHoldsIsNotCappedAtOne(int folderSize, int unheld, int expected)
     {
         // The floor exists so a tiny folder is never dropped entirely; it was also capping one
@@ -49,6 +52,7 @@ public sealed class HardmodeCutTests
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-005")]
     public void EveryUnheldChartQualifiesEvenWhenThereAreMoreThanTheCut()
     {
         // A low folder where nobody's fifty can reach: the cut opens to take all of them.
@@ -56,6 +60,7 @@ public sealed class HardmodeCutTests
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-005")]
     public void TheCutNeverExceedsTheFolder()
     {
         // Defensive: an unheld count can only come from the same folder, but a cut wider than
@@ -64,12 +69,14 @@ public sealed class HardmodeCutTests
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-005")]
     public void AnEmptyFolderGivesUpNothing()
     {
         Assert.Equal(0, HardmodeCut.CutSize(0, 0));
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-003")]
     public void SlotOneIsWorthFiftyAndSlotFiftyIsWorthOne()
     {
         Assert.Equal(50, HardmodeCut.SlotWeight(1));
@@ -78,6 +85,7 @@ public sealed class HardmodeCutTests
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-004")]
     public void TheRarestChartComesFirst()
     {
         var ordered = HardmodeCut.InCutOrder(new[]
@@ -91,6 +99,7 @@ public sealed class HardmodeCutTests
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-004")]
     public void TiedChartsBreakOnScoringLevelDescendingThenName()
     {
         var ordered = HardmodeCut.InCutOrder(new[]
@@ -105,6 +114,7 @@ public sealed class HardmodeCutTests
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-004")]
     public void AMissingScoringLevelFallsBackToTheChartLevelRatherThanSortingLast()
     {
         // 94 doubles charts and 19 singles at level 20+ carry no usable scoring level. Treating
@@ -119,6 +129,7 @@ public sealed class HardmodeCutTests
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-005")]
     public void QualifyingTakesTheCutFromTheOrderedFolder()
     {
         var folder = Enumerable.Range(0, 8)
@@ -132,6 +143,7 @@ public sealed class HardmodeCutTests
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-005")]
     public void QualifyingOpensTheCutWhenMostOfTheFolderIsUnheld()
     {
         var folder = Enumerable.Range(0, 8)
@@ -149,6 +161,7 @@ public sealed class HardmodeCutTests
     [InlineData(10, false)]
     [InlineData(14, true)]
     [InlineData(26, true)]
+    [Trait("Verifies", "HMLIST-004")]
     public void TheCensusOffersFoldersFromLevelFourteenUp(int level, bool offered)
     {
         // Below 14 the list recorded which charts nobody had played, not which were hard (D29).
@@ -162,12 +175,14 @@ public sealed class HardmodeCutTests
     [InlineData(4, 1)] // D28
     [InlineData(2, 0)] // S26 — no floor: nothing is priced against this end
     [InlineData(0, 0)]
+    [Trait("Verifies", "HMLIST-006")]
     public void TheMostHeldEndIsTwentyFiveOrAQuarterWhicheverIsFewer(int folderSize, int expected)
     {
         Assert.Equal(expected, HardmodeCut.MostHeldSize(folderSize));
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-006")]
     public void TheMostHeldEndTakesTheMostHeldChartsFirst()
     {
         var folder = Enumerable.Range(0, 8)
@@ -181,6 +196,7 @@ public sealed class HardmodeCutTests
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-006")]
     public void TheMostHeldEndNeverTakesAChartTheHardmodeCutTook()
     {
         // Five of eight nobody holds, so the Hardmode cut opens to all five; the most-held end
@@ -197,6 +213,7 @@ public sealed class HardmodeCutTests
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-006")]
     public void TheMostHeldEndNeverTakesAChartNobodyHolds()
     {
         // Seven of eight nobody holds: the Hardmode cut takes all seven, and one held chart is
@@ -211,6 +228,7 @@ public sealed class HardmodeCutTests
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-006")]
     public void TiedMostHeldChartsBreakOnScoringLevelAscendingThenName()
     {
         var folder = new[]

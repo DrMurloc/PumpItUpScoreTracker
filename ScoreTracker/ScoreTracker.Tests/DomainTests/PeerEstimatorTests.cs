@@ -11,12 +11,14 @@ public sealed class PeerEstimatorTests
     private static PeerScore Peer(int score, double growth = 0) => new(score, 20.0, 20.0 - growth);
 
     [Fact]
+    [Trait("Verifies", "PERSTL-009")]
     public void NoPeersMeansNoOpinion()
     {
         Assert.Null(PeerEstimator.Estimate(Array.Empty<PeerScore>()));
     }
 
     [Fact]
+    [Trait("Verifies", "PERSTL-012")]
     public void ASinglePeerIsTheEstimateAtEveryQuantile()
     {
         var one = new[] { Peer(950_000) };
@@ -46,6 +48,7 @@ public sealed class PeerEstimatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "PERSTL-012")]
     public void TheDefaultReadIsTheMedian()
     {
         // D54: one default on both mixes, and it is the median — Great on the page's select; the
@@ -63,6 +66,7 @@ public sealed class PeerEstimatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "PERSTL-012")]
     public void ALadderReadsEveryRungOverTheSameVoicesAndInterpolatesBetweenThem()
     {
         var peers = new[] { Peer(940_000), Peer(962_000), Peer(975_000), Peer(985_000), Peer(990_000) };
@@ -107,12 +111,14 @@ public sealed class PeerEstimatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "PERSTL-010")]
     public void APlayerWhoNeverLevelledCountsAtFullVoice()
     {
         Assert.Equal(1.0, PeerEstimator.GrowthWeight(0), 6);
     }
 
     [Fact]
+    [Trait("Verifies", "PERSTL-010")]
     public void GrowthWeightFallsAsTheOwnerOutgrowsTheScore()
     {
         var flat = PeerEstimator.GrowthWeight(0);
@@ -125,6 +131,7 @@ public sealed class PeerEstimatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "PERSTL-010")]
     public void ALevelDropDoesNotDiscountAScore()
     {
         // Falling below where you were does not make a past score less representative;
@@ -135,6 +142,7 @@ public sealed class PeerEstimatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "PERSTL-010")]
     public void GrownPeersPullTheEstimateTowardTheCurrentOnes()
     {
         // Two populations: stale low scorers and current high scorers. Discounting the
@@ -173,6 +181,7 @@ public sealed class PeerEstimatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "PERSTL-012")]
     public void TheEstimateNeverLeavesTheObservedRange()
     {
         var peers = new[] { Peer(880_000), Peer(915_000, growth: 2), Peer(1_000_000, growth: 0.5) };
@@ -183,6 +192,7 @@ public sealed class PeerEstimatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "PERSTL-009")]
     public void FewerPeersThanTheFloorIsNoOpinion()
     {
         // Phoenix 2 asks for five (§4.8, D24). Four peers, however confident, is nothing;
@@ -195,6 +205,7 @@ public sealed class PeerEstimatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "PERSTL-009")]
     public void TheDefaultFloorIsOnePeerSoPhoenixOneIsUnchanged()
     {
         Assert.Equal(950_000, PeerEstimator.Estimate(new[] { Peer(950_000) }));
@@ -203,6 +214,7 @@ public sealed class PeerEstimatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "PERSTL-012")]
     public void TheMedianOfAnOddPeerCountIsTheMiddleScore()
     {
         // The Phoenix 2 quantile with the growth weighting off: five equal voices, so the

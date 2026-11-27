@@ -77,6 +77,7 @@ public sealed class ScoringDifficultySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SCLVL-009")]
     public async Task CalculateChartLetterDifficultiesUpdatesNothingWhenNoChartsExist()
     {
         var charts = new Mock<IChartRepository>();
@@ -93,6 +94,7 @@ public sealed class ScoringDifficultySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SCLVL-006")]
     public async Task CalculateScoringDifficultyDoesNotUpdateScoreLevelsWhenNoScoresExist()
     {
         var charts = new Mock<IChartRepository>();
@@ -110,6 +112,7 @@ public sealed class ScoringDifficultySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SCLVL-008")]
     public async Task AnUnmeasuredChartScoresAtItsListedLevel()
     {
         // ~13% of the competitive range has no measured scoring level. Returning nothing made

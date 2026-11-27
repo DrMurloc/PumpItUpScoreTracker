@@ -24,6 +24,7 @@ public sealed class CommunityTests
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-002")]
     public void CreatorHoldsEveryPermission()
     {
         var community = WithMembers();
@@ -33,6 +34,7 @@ public sealed class CommunityTests
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-002")]
     public void PlainMemberHoldsNoPermission()
     {
         var community = WithMembers(Member);
@@ -41,6 +43,7 @@ public sealed class CommunityTests
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-006")]
     public void CreatorCanPromoteMemberToAdmin()
     {
         var community = WithMembers(Member);
@@ -50,6 +53,7 @@ public sealed class CommunityTests
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-006")]
     public void PromotingANonMemberThrows()
     {
         var community = WithMembers();
@@ -58,6 +62,7 @@ public sealed class CommunityTests
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-006")]
     public void MemberWithoutPromotePermissionCannotPromote()
     {
         var community = WithMembers(Admin, Member);
@@ -67,6 +72,7 @@ public sealed class CommunityTests
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-006")]
     public void AdminCanOnlyGrantPermissionsItHolds()
     {
         var community = WithMembers(Admin, Member);
@@ -80,6 +86,7 @@ public sealed class CommunityTests
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-008")]
     public void DemoteReturnsAdminToMember()
     {
         var community = WithMembers(Admin);
@@ -89,6 +96,7 @@ public sealed class CommunityTests
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-009")]
     public void BanRemovesMembershipAndBlocksRejoin()
     {
         var community = WithMembers(Member);
@@ -100,6 +108,7 @@ public sealed class CommunityTests
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-009")]
     public void CreatorCannotBeBanned()
     {
         var community = WithMembers(Admin);
@@ -108,6 +117,8 @@ public sealed class CommunityTests
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-003")]
+    [Trait("Verifies", "MEMBERS-009")]
     public void BanRequiresManageUsers()
     {
         var community = WithMembers(Admin, Member);
@@ -116,6 +127,7 @@ public sealed class CommunityTests
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-009")]
     public void UnbanLiftsTheBlock()
     {
         var community = WithMembers(Member);
@@ -126,6 +138,7 @@ public sealed class CommunityTests
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-010")]
     public void TransferCreatorIsASingleSeatSwap()
     {
         var community = WithMembers(Member);
@@ -138,6 +151,7 @@ public sealed class CommunityTests
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-010")]
     public void OnlyCreatorCanTransfer()
     {
         var community = WithMembers(Admin, Member);
@@ -146,6 +160,7 @@ public sealed class CommunityTests
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-010")]
     public void TransferToANonMemberThrows()
     {
         var community = WithMembers();
@@ -153,6 +168,9 @@ public sealed class CommunityTests
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-011")]
+    [Trait("Verifies", "MEMBERS-012")]
+    [Trait("Verifies", "MEMBERS-013")]
     public void CreatorOnlySettingsRejectNonCreators()
     {
         var community = WithMembers(Admin);
@@ -169,6 +187,7 @@ public sealed class CommunityTests
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-002")]
     public void RegionalCommunityRejectsAllManagement()
     {
         // Regional communities are ownerless (Guid.Empty) — no creator to authorize anything.
@@ -181,6 +200,7 @@ public sealed class CommunityTests
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-011")]
     public void DefaultAdminPermissionsSeedExcludesPromote()
     {
         var community = WithMembers();
@@ -191,6 +211,7 @@ public sealed class CommunityTests
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-011")]
     public void PermissionValuesMatchTheModerationBackfill()
     {
         // The ChartCommentModeration migration rewrites stored permission ints 13 -> 29 and

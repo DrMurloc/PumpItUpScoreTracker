@@ -593,6 +593,7 @@ public sealed class LeaderboardSweepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-011")]
     public async Task ChartBoardScoresStillFeedTheOfficialScoresTierList()
     {
         var chart = new ChartBuilder().WithLevel(22).WithType(ChartType.Single).Build();

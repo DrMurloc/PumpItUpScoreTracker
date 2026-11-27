@@ -45,6 +45,7 @@ public sealed class ChartVerdictServiceTests
     private const int PopulatedBucket = 40;
 
     [Fact]
+    [Trait("Verifies", "CSTATS-012")]
     public void PassVsScoreFiresWhenEitherTierLeavesMedium()
     {
         var facets = ChartVerdictService.ComputeFacets(
@@ -56,6 +57,7 @@ public sealed class ChartVerdictServiceTests
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-012")]
     public void PassVsScoreStaysSilentWhenBothMediumOrEitherUnrecorded()
     {
         Assert.Empty(ChartVerdictService
@@ -70,6 +72,7 @@ public sealed class ChartVerdictServiceTests
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-011")]
     public void LetterWallPicksTheSteepestAdjacentJump()
     {
         var facets = ChartVerdictService.ComputeFacets(Inputs(letters: new Dictionary<ParagonLevel, double>
@@ -85,6 +88,7 @@ public sealed class ChartVerdictServiceTests
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-011")]
     public void LetterWallStaysSilentBelowTheJumpThreshold()
     {
         var facets = ChartVerdictService.ComputeFacets(Inputs(letters: new Dictionary<ParagonLevel, double>
@@ -98,6 +102,7 @@ public sealed class ChartVerdictServiceTests
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-010")]
     public void YieldKneeFindsTheFirstLevelAveragingSsPlus()
     {
         var facets = ChartVerdictService.ComputeFacets(Inputs(averages: new[]
@@ -112,6 +117,7 @@ public sealed class ChartVerdictServiceTests
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-010")]
     public void OneStrayPasserFarBelowTheFolderIsNotWhereScoresOpenUp()
     {
         // A real S20 reported that scores open up at competitive level 12, on the strength
@@ -141,6 +147,7 @@ public sealed class ChartVerdictServiceTests
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-010")]
     public void AThinBucketCanDelayTheKneeButNeverInventOne()
     {
         // The guard only ever declines to believe a level — it cannot manufacture a
@@ -153,6 +160,7 @@ public sealed class ChartVerdictServiceTests
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-010")]
     public void YieldKneeStaysSilentWhenTheCurveStartsAboveOrNeverArrives()
     {
         Assert.Empty(ChartVerdictService.ComputeFacets(Inputs(averages: new[]
@@ -168,6 +176,7 @@ public sealed class ChartVerdictServiceTests
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-009")]
     public void PassBandReportsTheInterquartileLevels()
     {
         var facets = ChartVerdictService.ComputeFacets(Inputs(passes: new[]
@@ -183,6 +192,7 @@ public sealed class ChartVerdictServiceTests
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-009")]
     public void PassBandStaysSilentUnderTwentyPasses()
     {
         var facets = ChartVerdictService.ComputeFacets(Inputs(passes: new[] { new LevelPasses(20, 19) }));
@@ -191,6 +201,7 @@ public sealed class ChartVerdictServiceTests
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-014")]
     public void PlateResidualReportsStepsAgainstTheExpectedPlate()
     {
         // Median clear 975k predicts Marvelous Game; a Rough-Game median is three steps
@@ -203,6 +214,7 @@ public sealed class ChartVerdictServiceTests
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-014")]
     public void PlateResidualStaysSilentBelowFiftyClearsOrWithinOneStep()
     {
         Assert.Empty(ChartVerdictService.ComputeFacets(Inputs(
@@ -298,6 +310,7 @@ public sealed class ChartVerdictServiceTests
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-016")]
     public void HistoryFiresOnAForeignDebutOrALevelChange()
     {
         var foreignDebut = ChartVerdictService.ComputeFacets(Inputs(debutMix: MixEnum.XX,
@@ -320,6 +333,7 @@ public sealed class ChartVerdictServiceTests
     ///     evidence to the facet untouched, and a mix the catalog has no patch for carries none.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CSTATS-017")]
     public void HistoryCarriesEachMixsPatchStamp()
     {
         var stamp = new VersionStamp(MixEnum.Phoenix2, "1.00.0", new DateOnly(2026, 7, 9), 10);
@@ -334,6 +348,7 @@ public sealed class ChartVerdictServiceTests
     // ── The life as events (docs/design/song-channels.md D11) ──
 
     [Fact]
+    [Trait("Verifies", "CSTATS-017")]
     public void HistoryEventsAreTheDebutAndEveryRerateAndNothingElse()
     {
         var facets = ChartVerdictService.ComputeFacets(Inputs(currentMix: MixEnum.Phoenix2, debutMix: MixEnum.XX,
@@ -356,6 +371,7 @@ public sealed class ChartVerdictServiceTests
     ///     where it returns, marked against the level it held before.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CSTATS-017")]
     public void AMissingRemovalEraMixIsARemovalAtItsReleaseAndTheReturnIsARevival()
     {
         var xxRelease = new VersionStamp(MixEnum.XX, "1.00.0", new DateOnly(2019, 1, 7), 1);
@@ -379,6 +395,7 @@ public sealed class ChartVerdictServiceTests
     ///     release and a revival at the patch.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CSTATS-017")]
     public void ARowThatArrivedInAPatchIsARemovalAtTheReleaseAndARevivalAtThePatch()
     {
         var launch = new VersionStamp(MixEnum.Phoenix, "1.00.0", new DateOnly(2023, 7, 4), 100);
@@ -409,6 +426,7 @@ public sealed class ChartVerdictServiceTests
     ///     silence, not a removal.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CSTATS-017")]
     public void AGapInALegacyCatalogIsSilence()
     {
         var facets = ChartVerdictService.ComputeFacets(Inputs(currentMix: MixEnum.Phoenix2, debutMix: MixEnum.Exceed2,
@@ -426,6 +444,7 @@ public sealed class ChartVerdictServiceTests
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-001")]
     public void PopulationIsAlwaysPresentAndAlwaysLast()
     {
         var sparse = ChartVerdictService.ComputeFacets(Inputs());
@@ -440,6 +459,7 @@ public sealed class ChartVerdictServiceTests
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-013")]
     public void FacetsArriveInSalienceOrder()
     {
         var facets = ChartVerdictService.ComputeFacets(Inputs(

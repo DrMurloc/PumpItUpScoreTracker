@@ -60,6 +60,7 @@ public sealed class EFTierListRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-007")]
     public async Task SaveEntryUpdatesExistingRowForSameTierListNameAndChartId()
     {
         var chartId = Guid.NewGuid();
@@ -98,6 +99,7 @@ public sealed class EFTierListRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-007")]
     public async Task SaveEntriesBulkHandlesMixedInsertsAndUpdatesInOnePass()
     {
         // SaveEntries is the recurring-job hot path (TierListSaga calls it after computing weights).
@@ -213,6 +215,7 @@ public sealed class EFTierListRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "PMBTL-007")]
     public async Task SavePumbilityTierListsAndGetPumbilityTierListRoundTripPreservesAllFields()
     {
         // The PUMBILITY tier lists ride the same repository as the stored lists (one owner for
@@ -254,6 +257,7 @@ public sealed class EFTierListRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "PMBTL-007")]
     public async Task SavePumbilityTierListsReplacesTheFolderWholesale()
     {
         // The nightly rebuild recomputes each folder from scratch: a cohort absent from the new
@@ -282,6 +286,7 @@ public sealed class EFTierListRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "PMBTL-013")]
     public async Task GetPumbilityTierListFoldersSkipsAllZeroFoldersAndOtherMixes()
     {
         // A folder is offered to a cohort only where at least one of its pools reaches a chart;

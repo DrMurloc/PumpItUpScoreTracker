@@ -80,6 +80,7 @@ public sealed class ChartTypeCategoryTests
     [InlineData("HalfDouble")]
     [InlineData("")]
     [InlineData(null)]
+    [Trait("Verifies", "TIERS-001")]
     public void AnUndefinedFolderDoesNotParse(string? text)
     {
         Assert.False(ChartTypeCategories.TryParse(text, out _));
@@ -88,6 +89,7 @@ public sealed class ChartTypeCategoryTests
     [Theory]
     [InlineData("Double", ChartTypeCategory.Double)]
     [InlineData("coop", ChartTypeCategory.CoOp)]
+    [Trait("Verifies", "TIERS-001")]
     public void ADefinedFolderStillParsesCaseInsensitively(string text, ChartTypeCategory expected)
     {
         Assert.True(ChartTypeCategories.TryParse(text, out var parsed));

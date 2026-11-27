@@ -27,6 +27,7 @@ public sealed class PersonalizedBreakdownHandlerTests
 {
 
     [Fact]
+    [Trait("Verifies", "PERSBRK-005")]
     public async Task ScoreLensPersonalizesThroughTheProjectionAlone()
     {
         var chart = new ChartBuilder().WithLevel(17).WithType(ChartType.Double).Build();
@@ -44,6 +45,7 @@ public sealed class PersonalizedBreakdownHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PERSBRK-005")]
     public async Task AProjectionNoPeerCanAnswerReportsSilenceRatherThanAgreement()
     {
         // The default fixture parks every player at the competitive-level-1 no-data floor, so the
@@ -64,6 +66,7 @@ public sealed class PersonalizedBreakdownHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PERSBRK-007")]
     public async Task TheCohortBehindTheNumbersTravelsWithThem()
     {
         // The page states these instead of describing the cohort in a sentence, so each has to be
@@ -130,6 +133,7 @@ public sealed class PersonalizedBreakdownHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PERSBRK-002")]
     public async Task NonPersonalizingLensThrows()
     {
         var handler = BuildHandler();

@@ -24,6 +24,7 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
         ChartType.Double, 23, MixEnum.Phoenix2, null, null);
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-001")]
     public void NothingDrawsWithoutACensusReading()
     {
         var cut = Render(null, true);
@@ -32,6 +33,9 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-006")]
+    [Trait("Verifies", "PRESENCE-009")]
+    [Trait("Verifies", "PRESENCE-014")]
     public void TheHeadlineNamesTheMostHeldTitleItsShareAndWhereItTypicallySits()
     {
         var cut = Render(Presence(1));
@@ -41,6 +45,8 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-009")]
+    [Trait("Verifies", "PRESENCE-014")]
     public void AMostHeldTitleWithTooFewHoldersForABoxNamesEachHoldersSpot()
     {
         var cut = Render(Presence(0));
@@ -50,6 +56,7 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-009")]
     public void AChartNobodyHoldsSaysSoAndHasNoRatingOrYouLine()
     {
         var cut = Render(Presence(null));
@@ -61,6 +68,7 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-010")]
     public void TheRatingLineReadsEachRunInLadderOrderAgainstTheChartsOwnFolder()
     {
         var cut = Render(Presence(1) with
@@ -80,6 +88,9 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-011")]
+    [Trait("Verifies", "PRESENCE-013")]
+    [Trait("Verifies", "PRESENCE-016")]
     public void YourLineSaysWhereItSitsInYourTopFiftyAndYourRowCarriesIt()
     {
         var cut = Render(Presence(1) with { Viewer = new PumbilityPresenceViewer(1, 7) });
@@ -97,6 +108,7 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-011")]
     public void YourColumnCarriesAFlagWithTheDiamondWhenTitlesRunAcross()
     {
         var cut = Render(Presence(1) with { Viewer = new PumbilityPresenceViewer(2, 7) }, true);
@@ -110,6 +122,8 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-011")]
+    [Trait("Verifies", "PRESENCE-016")]
     public void AChartOutsideYourTopFiftyDrawsNoDiamondAnywhere()
     {
         var cut = Render(Presence(1) with { Viewer = new PumbilityPresenceViewer(2, null) }, true);
@@ -125,6 +139,7 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-011")]
     public void NoFlagWithoutAViewer()
     {
         var cut = Render(Presence(1), true);
@@ -133,6 +148,8 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-011")]
+    [Trait("Verifies", "PRESENCE-013")]
     public void YourLineSaysSoWhenTheChartIsNotInYourTopFifty()
     {
         var cut = Render(Presence(1) with { Viewer = new PumbilityPresenceViewer(1, null) });
@@ -144,6 +161,7 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-015")]
     public void TheDialogDrawsTitlesDownAndNeverRendersTheAcrossPlot()
     {
         var cut = Render(Presence(1));
@@ -154,6 +172,7 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-015")]
     public void TheChartPageRendersBothLayoutsAndLetsTheStylesheetChoose()
     {
         var cut = Render(Presence(1), true);
@@ -168,6 +187,7 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-015")]
     public void TitlesDownRunFiftyOnTheLeftToOneOnTheRight()
     {
         var cut = Render(Presence(1));
@@ -187,6 +207,7 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-013")]
     public void ATitlesTooltipSaysTheShareTheTypicalSpotsAndTheRating()
     {
         var cut = Render(Presence(1));
@@ -201,6 +222,8 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-006")]
+    [Trait("Verifies", "PRESENCE-013")]
     public void AThinTitleSaysToReadItLooselyAndAnEmptyTitleSaysNobodyIsOnIt()
     {
         var cut = Render(Presence(1));
@@ -216,6 +239,7 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-015")]
     public void AFadedTitleNeverSetsTheShareScaleWhileASolidTitleHoldsTheChart()
     {
         // DIAMOND LV.2 is faded at 90%; the solid titles top out at 40%, so the panel stays at half scale
@@ -228,6 +252,7 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-015")]
     public void ASolidTitlePastFortyFivePercentOpensTheFullShareScale()
     {
         var presence = Presence(1);
@@ -241,6 +266,7 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-015")]
     public void WhenOnlyFadedTitlesHoldTheChartTheirShareSetsTheScale()
     {
         var presence = Presence(2);
@@ -256,6 +282,8 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-012")]
+    [Trait("Verifies", "PRESENCE-016")]
     public void ACrowdedRankingsChartSaysItIsLikelyMoreCommonFromTheFirstTitleItUndercounts()
     {
         var cut = Render(Crowded(), true);
@@ -272,6 +300,8 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-012")]
+    [Trait("Verifies", "PRESENCE-013")]
     public void EveryTitleACrowdedRankingUndercountsDrawsADashedBoxPastItsBarAndSaysSo()
     {
         var cut = Render(Crowded(), true);
@@ -292,6 +322,8 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-012")]
+    [Trait("Verifies", "PRESENCE-016")]
     public void AChartWhoseRankingIsNotCrowdedHasNoNoteNoMarksAndNoKey()
     {
         var cut = Render(Presence(1), true);

@@ -19,6 +19,7 @@ public sealed class ChartPresenceReadingTests
     private static readonly Guid ChartId = Guid.NewGuid();
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-001")]
     public void NothingDrawsWithoutColumnsOrRows()
     {
         Assert.Null(ChartPresenceReading.Read(Array.Empty<ChartPresenceColumnRow>(), new[] { Row(0, 1) }, At, null,
@@ -28,6 +29,7 @@ public sealed class ChartPresenceReadingTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-005")]
     public void AChartWithoutAnOfficialRankingReadsTheColumnsCountedOverPiuScoresAccountsAlone()
     {
         // Everyone opens DIAMOND into its levels; the 80 PIU Scores accounts on it read DIAMOND whole.
@@ -55,6 +57,7 @@ public sealed class ChartPresenceReadingTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-012")]
     public void ACrowdedRankingUndercountsOnlyTheTitlesThatCountRankingPlayers()
     {
         // PLATINUM is PIU Scores accounts alone; DIAMOND LV.1 counts 155 ranking players beside its 45 accounts.
@@ -71,6 +74,7 @@ public sealed class ChartPresenceReadingTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-009")]
     public void TheMostHeldTitleIsTheHighestShareAmongTitlesWithEnoughPlayers()
     {
         var columns = new[]
@@ -85,6 +89,7 @@ public sealed class ChartPresenceReadingTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-008")]
     public void ItRatesHigherOrLowerOnlyFiveSpotsClearOfTheRestOfItsFolder()
     {
         var columns = new[] { Column(0, "[P.B] GOLD", 40), Column(1, "[P.B] PLATINUM", 40), Column(2, "[P.B] DIAMOND", 40) };
@@ -99,6 +104,7 @@ public sealed class ChartPresenceReadingTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-008")]
     public void ThereIsNoRatingWithoutEnoughPlayersHoldersOrFolderSpots()
     {
         var columns = new[]
@@ -115,6 +121,7 @@ public sealed class ChartPresenceReadingTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-007")]
     public void TheFolderShadowNeedsFiveSpotsToDraw()
     {
         var reading = Read(new[] { Column(0, "[P.B] GOLD", 40), Column(1, "[P.B] PLATINUM", 40) },
@@ -125,6 +132,7 @@ public sealed class ChartPresenceReadingTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-010")]
     public void EachGemTakesTheRatingMostOfItsHoldersSitUnderAndNeighboursThatAgreeShareARun()
     {
         var columns = new[]
@@ -155,6 +163,7 @@ public sealed class ChartPresenceReadingTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-011")]
     public void TheViewerStandsOnTheirOwnTitleWithTheChartsSpotInTheirTopFifty()
     {
         var columns = new[]

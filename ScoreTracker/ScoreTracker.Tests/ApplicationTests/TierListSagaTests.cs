@@ -184,6 +184,7 @@ public sealed class TierListSagaTests
     [InlineData(28, true)]
     [InlineData(29, true)]
     [InlineData(9, false)]   // excluded
+    [Trait("Verifies", "CTIER-012")]
     public async Task ProcessPassTierListIteratesLevelsTenThroughTwentyNineInclusive(int level, bool expected)
     {
         var charts = new Mock<IChartRepository>();
@@ -211,6 +212,7 @@ public sealed class TierListSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-014")]
     public async Task PassTierListGroupsPhoenixPassersByDifficultyTitleNotCompetitiveLevel()
     {
         var passedTwiceFromThreeBelow = new ChartBuilder().WithLevel(20).WithType(ChartType.Single).Build();
@@ -328,6 +330,7 @@ public sealed class TierListSagaTests
     [InlineData(MixEnum.Phoenix2)]
     [InlineData(MixEnum.Rise)]
     [InlineData(MixEnum.RiseArcade)]
+    [Trait("Verifies", "CTIER-014")]
     public async Task PassTierListNeverReadsDifficultyTitlesOnAMixWithoutThem(MixEnum mix)
     {
         var scores = new Mock<IScoreReader>();
@@ -347,6 +350,7 @@ public sealed class TierListSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-014")]
     public async Task PassTierListRanksAPhoenix2FolderFromItsPlayersCompetitiveLevels()
     {
         var mostPassed = new ChartBuilder().WithLevel(20).WithType(ChartType.Single).Build();
@@ -387,6 +391,7 @@ public sealed class TierListSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-014")]
     public async Task PassTierListIgnoresBrokenAttempts()
     {
         var passed = new ChartBuilder().WithLevel(20).WithType(ChartType.Single).Build();
@@ -409,6 +414,7 @@ public sealed class TierListSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-014")]
     public async Task PassTierListReadsTheDoublesLevelForAHalfDoubleFolder()
     {
         var doublesPlayersChart = new ChartBuilder().WithLevel(20).WithType(ChartType.HalfDouble).Build();
@@ -436,6 +442,7 @@ public sealed class TierListSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-014")]
     public async Task PassTierListCountsInactivePlayersOnlyAboveTheFolder()
     {
         var passedBelow = new ChartBuilder().WithLevel(20).WithType(ChartType.Single).Build();
@@ -463,6 +470,7 @@ public sealed class TierListSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-014")]
     public async Task PassTierListSkipsAPasserWithNoStatsRow()
     {
         var passedWithoutStats = new ChartBuilder().WithLevel(20).WithType(ChartType.Single).Build();
@@ -486,6 +494,7 @@ public sealed class TierListSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-016")]
     public async Task APgHolderWithNoStatsRowDoesNotStopThePassList()
     {
         var chart = new ChartBuilder().WithLevel(20).WithType(ChartType.Single).Build();
@@ -503,6 +512,7 @@ public sealed class TierListSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-014")]
     public async Task PassTierListLeavesAChartPassedOnlyByPlayersFourLevelsAboveUnrated()
     {
         var passedFromFarAbove = new ChartBuilder().WithLevel(10).WithType(ChartType.Single).Build();
@@ -530,6 +540,7 @@ public sealed class TierListSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-014")]
     public async Task PassTierListReadsActivityOnceAcrossTheLast120DaysOfTheClock()
     {
         var scores = new Mock<IScoreReader>();
@@ -668,6 +679,8 @@ public sealed class TierListSagaTests
     // TierListSagaStaticsTests).
 
     [Fact]
+    [Trait("Verifies", "CTIER-008")]
+    [Trait("Verifies", "CTIER-010")]
     public async Task ProcessScoresTierListWeighsPlayersByStatsAndSavesUnderScoresTierList()
     {
         var chart = new ChartBuilder().WithLevel(20).WithType(ChartType.Single).Build();
@@ -756,6 +769,8 @@ public sealed class TierListSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-008")]
+    [Trait("Verifies", "FSTATS-004")]
     public async Task ProcessScoresTierListPersistsFolderPassHistogramsByCompetitiveBucket()
     {
         var chart1 = new ChartBuilder().WithLevel(20).WithType(ChartType.Single).Build();
@@ -802,6 +817,7 @@ public sealed class TierListSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FSTATS-004")]
     public async Task FolderCohortQueryMergesBucketsInsideTheSimilarPlayersWindow()
     {
         var cohortStats = new Mock<IFolderCohortStatsRepository>();
@@ -825,6 +841,7 @@ public sealed class TierListSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FSTATS-004")]
     public async Task FolderCohortQueryReturnsNullWhenNoBucketsFallInTheWindow()
     {
         var cohortStats = new Mock<IFolderCohortStatsRepository>();

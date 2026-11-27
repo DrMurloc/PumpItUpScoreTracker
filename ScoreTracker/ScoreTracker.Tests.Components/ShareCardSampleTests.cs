@@ -27,6 +27,7 @@ public sealed class ShareCardSampleTests
         Enumerable.Range(1, count).Select(i => BuildChart($"Chart {i}")).ToArray();
 
     [Fact]
+    [Trait("Verifies", "DLIMG-006")]
     public void SixChartsWearTheSixScriptedStatesInOrder()
     {
         var facts = ShareCardSample.Facts(Charts(6), MixEnum.Phoenix, _ => null, _ => null);
@@ -65,6 +66,7 @@ public sealed class ShareCardSampleTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-006")]
     public void FewerChartsTakeTheFirstStatesAndNeverMoreThanSix()
     {
         var two = ShareCardSample.Facts(Charts(2), MixEnum.Phoenix, _ => null, _ => null);
@@ -77,6 +79,7 @@ public sealed class ShareCardSampleTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-006")]
     public void ALegacyMixKeepsTheStatesAndDropsTheNumbers()
     {
         var facts = ShareCardSample.Facts(Charts(6), MixEnum.XX, _ => null, _ => null);

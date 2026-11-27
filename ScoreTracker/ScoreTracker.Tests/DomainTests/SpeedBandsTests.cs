@@ -29,6 +29,7 @@ public sealed class SpeedBandsTests
     ///     An absolute cutoff could not do this, and it is why the list is stored per folder.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SPEED-003")]
     public void TheSameSpeedBandsDifferentlyInDifferentFolders()
     {
         var slowFolder = Folder(8, 8, 8.5m, 9, 9, 9.5m, 10, 10, 10, 12);
@@ -41,6 +42,7 @@ public sealed class SpeedBandsTests
     }
 
     [Fact]
+    [Trait("Verifies", "SPEED-003")]
     public void BandsRunSlowestToFastestAcrossTheFolder()
     {
         var folder = Folder(6, 8, 9, 10, 10.5m, 11, 11.5m, 12, 13, 15);
@@ -57,6 +59,7 @@ public sealed class SpeedBandsTests
     ///     its charts in a section of two (D24's Very Fast, the case that produced the rule).
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SPEED-004")]
     public void AThinTailFoldsIntoItsNeighbourInsteadOfStandingAlone()
     {
         // Twenty charts packed tight, then two far out — the outliers alone in the top band.
@@ -73,12 +76,14 @@ public sealed class SpeedBandsTests
     }
 
     [Fact]
+    [Trait("Verifies", "SPEED-002")]
     public void AFolderWithNoSpreadIsNotBandedAtAll()
     {
         Assert.Empty(SpeedBands.Band(Folder(11, 11, 11, 11, 11)));
     }
 
     [Fact]
+    [Trait("Verifies", "SPEED-002")]
     public void AFolderTooSmallToHaveADistributionIsNotBanded()
     {
         Assert.Empty(SpeedBands.Band(Folder(11)));
@@ -90,6 +95,7 @@ public sealed class SpeedBandsTests
     ///     name without going back for the metric.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SPEED-005")]
     public void TheOrderCarriesTheMeasuredNpsSoTheNumberSurvives()
     {
         var folder = Folder(6.5m, 9, 11, 12, 13.25m, 15);

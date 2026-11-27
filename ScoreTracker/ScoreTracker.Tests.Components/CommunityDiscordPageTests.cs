@@ -71,6 +71,7 @@ public sealed class CommunityDiscordPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-005")]
     public void ALinkedServerShowsItsNameAndTheMappings()
     {
         Given(Linked());
@@ -87,6 +88,7 @@ public sealed class CommunityDiscordPageTests : ComponentTestBase
     ///     A pumbility ladder hands out one role; the chip is the only place the page says so.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-008")]
     public void APumbilityGroupIsMarkedHighestOnlyAndOtherTitlesAreNot()
     {
         Given(Linked());
@@ -104,6 +106,8 @@ public sealed class CommunityDiscordPageTests : ComponentTestBase
     ///     row itself.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-005")]
+    [Trait("Verifies", "ROLES-006")]
     public void ARoleAboveTheBotIsCalledOutWithTheFix()
     {
         Given(Linked(new[]
@@ -124,6 +128,7 @@ public sealed class CommunityDiscordPageTests : ComponentTestBase
     ///     off to reorder roles — nothing there can fix a permission the bot was never given.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-005")]
     public void ABotWithNoManageRolesIsToldToReAddRatherThanReorder()
     {
         Given(_view with
@@ -150,6 +155,7 @@ public sealed class CommunityDiscordPageTests : ComponentTestBase
     [Theory]
     [InlineData(true, true)]
     [InlineData(false, false)]
+    [Trait("Verifies", "ROLES-022")]
     public void TheReinvitePointerIsOnlyShownToSomebodyWhoCanFixIt(bool canManage, bool expected)
     {
         Given(Linked(canManage: canManage) with { BotCanManageRoles = false });
@@ -160,6 +166,7 @@ public sealed class CommunityDiscordPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-022")]
     public void TheReinvitePointerIsAbsentOnceTheBotCanManageRoles()
     {
         Given(Linked());
@@ -168,6 +175,7 @@ public sealed class CommunityDiscordPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-008")]
     public void AMappingPointingAtADeletedRoleSaysSo()
     {
         Given(Linked(new[]
@@ -181,6 +189,7 @@ public sealed class CommunityDiscordPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-005")]
     public void WithNoServerAnAdminIsToldWhichCommandToRun()
     {
         Given(_view with { Server = null, BotIsInServer = false, Mappings = Array.Empty<CommunityTitleRoleView>() });
@@ -196,6 +205,7 @@ public sealed class CommunityDiscordPageTests : ComponentTestBase
     ///     on the list — otherwise an admin chasing a missing role is chasing a silent condition.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-010")]
     public void ThePlayersOwnOptOutIsListedAmongTheFacts()
     {
         Given(_view);
@@ -211,6 +221,7 @@ public sealed class CommunityDiscordPageTests : ComponentTestBase
     ///     than letting an admin discover it mid-command.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-005")]
     public void AnAdminWithNoDiscordLinkedIsSentToTheirAccountFirst()
     {
         Given(_view with
@@ -226,6 +237,7 @@ public sealed class CommunityDiscordPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-004")]
     public void AMemberSeesNoControls()
     {
         Given(Linked(canManage: false));
@@ -238,6 +250,7 @@ public sealed class CommunityDiscordPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-023")]
     public void ThePreviewNamesWhoChangesAndWhy()
     {
         Given(Linked(), new[]
@@ -255,6 +268,7 @@ public sealed class CommunityDiscordPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-023")]
     public void AnEmptyPreviewSaysNothingIsChanging()
     {
         Given(Linked());
@@ -271,6 +285,8 @@ public sealed class CommunityDiscordPageTests : ComponentTestBase
     ///     the bot's own view would have drawn stays away (D27).
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-005")]
+    [Trait("Verifies", "ROLES-017")]
     public async Task ACheckDiscordRefusedSaysSoInsteadOfAllIsWell()
     {
         Given(Linked());
@@ -295,6 +311,7 @@ public sealed class CommunityDiscordPageTests : ComponentTestBase
     ///     unlinks nothing.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-019")]
     public async Task ChangingTheServerDoesNotUnlinkOnTheFirstClick()
     {
         Given(Linked());

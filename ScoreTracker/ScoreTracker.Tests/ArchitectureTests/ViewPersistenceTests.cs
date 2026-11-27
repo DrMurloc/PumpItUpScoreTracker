@@ -20,6 +20,8 @@ public sealed class ViewPersistenceTests
     private const string Page = @"ScoreTracker\Pages\TierLists\ChartSkills.razor";
 
     [Fact]
+    [Trait("Verifies", "PERSTL-008")]
+    [Trait("Verifies", "TIERS-025")]
     public void EveryViewTheTierListOffersSurvivesAReload()
     {
         var source = File.ReadAllText(Path.Combine(FindSolutionRoot(), Page));

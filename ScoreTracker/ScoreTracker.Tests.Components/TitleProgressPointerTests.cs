@@ -34,6 +34,7 @@ public sealed class TitleProgressPointerTests : ComponentTestBase
         RenderComponent<TitleProgressPointer>(p => p.Add(c => c.Show, show));
 
     [Fact]
+    [Trait("Verifies", "TIERS-020")]
     public void PointsAtThePumbilityPageWhereTheFolderHasTitleProgress()
     {
         var cut = RenderPointer(show: true);
@@ -48,6 +49,7 @@ public sealed class TitleProgressPointerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TIERS-020")]
     public void RendersNothingWhereTheFolderHasNoTitleProgress()
     {
         var cut = RenderPointer(show: false);
@@ -58,6 +60,7 @@ public sealed class TitleProgressPointerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TIERS-020")]
     public async Task TheCloseWritesTheFlagAndHidesTheLine()
     {
         var cut = RenderPointer(show: true);
@@ -71,6 +74,7 @@ public sealed class TitleProgressPointerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TIERS-020")]
     public void StaysGoneOnceDismissed()
     {
         _stored = "true";

@@ -87,6 +87,7 @@ public sealed class LinkServerCommandTests
             InvokerCanManageChannels: true, UserLocale: null, InvokerCanManageGuild: canManageGuild));
 
     [Fact]
+    [Trait("Verifies", "ROLES-001")]
     public async Task LinkingRecordsTheServerAndSettlesEverybody()
     {
         await Saga().Handle(Invoke(), CancellationToken.None);
@@ -99,6 +100,7 @@ public sealed class LinkServerCommandTests
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-001")]
     public async Task WithoutManageServerNothingIsRecorded()
     {
         await Saga().Handle(Invoke(canManageGuild: false), CancellationToken.None);
@@ -108,6 +110,7 @@ public sealed class LinkServerCommandTests
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-001")]
     public async Task WithoutTheSitePermissionNothingIsRecorded()
     {
         GivenPermission(CommunityPermission.ManageUsers);
@@ -119,6 +122,7 @@ public sealed class LinkServerCommandTests
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-001")]
     public async Task RunningItOutsideAServerIsRefused()
     {
         await Saga().Handle(Invoke(guildId: null), CancellationToken.None);
@@ -128,6 +132,7 @@ public sealed class LinkServerCommandTests
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-001")]
     public async Task AnUnlinkedDiscordAccountIsToldToLinkFirst()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetUserByExternalLoginQuery>(), It.IsAny<CancellationToken>()))
@@ -147,6 +152,7 @@ public sealed class LinkServerCommandTests
     ///     Each names the account the invocation resolved to, which is the whole diagnosis.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-001")]
     public async Task AnAccountWithNoStandingIsToldWhichAccountItLandedOn()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetUserByExternalLoginQuery>(), It.IsAny<CancellationToken>()))
@@ -163,6 +169,7 @@ public sealed class LinkServerCommandTests
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-001")]
     public async Task AnAdminWithoutTheFlagIsPointedAtTheCreatorRatherThanAtLinking()
     {
         GivenPermission(CommunityPermission.ManageUsers);
@@ -174,6 +181,7 @@ public sealed class LinkServerCommandTests
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-001")]
     public async Task AnUnknownCommunityIsNotReportedAsAPermissionProblem()
     {
         _communities.Setup(c => c.GetCommunityId(It.IsAny<Name>(), It.IsAny<CancellationToken>()))
@@ -189,6 +197,7 @@ public sealed class LinkServerCommandTests
     ///     a role must not outlive the reason it was granted (D14).
     /// </summary>
     [Fact]
+    [Trait("Verifies", "ROLES-002")]
     public async Task RepointingToADifferentServerRevokesTheOldOneFirst()
     {
         _roleConfiguration.Setup(r => r.GetServer(CommunityId, It.IsAny<CancellationToken>()))
@@ -200,6 +209,7 @@ public sealed class LinkServerCommandTests
     }
 
     [Fact]
+    [Trait("Verifies", "ROLES-002")]
     public async Task RelinkingTheSameServerRevokesNothing()
     {
         _roleConfiguration.Setup(r => r.GetServer(CommunityId, It.IsAny<CancellationToken>()))

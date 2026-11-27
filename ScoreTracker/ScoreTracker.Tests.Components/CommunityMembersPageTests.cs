@@ -81,6 +81,7 @@ public sealed class CommunityMembersPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-004")]
     public void RosterRendersEveryMemberIncludingBans()
     {
         GivenMyRole(CommunityRole.Member, CommunityPermission.None);
@@ -92,6 +93,8 @@ public sealed class CommunityMembersPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-002")]
+    [Trait("Verifies", "MEMBERS-005")]
     public void PlainMemberSeesNoManagementControls()
     {
         GivenMyRole(CommunityRole.Member, CommunityPermission.None);
@@ -102,6 +105,7 @@ public sealed class CommunityMembersPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-005")]
     public void CreatorSeesFullManagementSurface()
     {
         GivenMyRole(CommunityRole.Creator, CommunityPermission.All);
@@ -114,6 +118,8 @@ public sealed class CommunityMembersPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-003")]
+    [Trait("Verifies", "MEMBERS-005")]
     public void AdminWithManageUsersOnlySeesBanButNotPromoteOrSettings()
     {
         GivenMyRole(CommunityRole.Admin, CommunityPermission.ManageUsers);
@@ -125,6 +131,7 @@ public sealed class CommunityMembersPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-005")]
     public void AdminWithPromoteSeesPromoteAndEditPermissions()
     {
         GivenMyRole(CommunityRole.Admin, CommunityPermission.PromoteAdmins);
@@ -141,6 +148,7 @@ public sealed class CommunityMembersPageTests : ComponentTestBase
     ///     had no way to grant.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "MEMBERS-003")]
     public void EveryDelegablePermissionIsOfferedToTheCreator()
     {
         GivenMyRole(CommunityRole.Creator, CommunityPermission.All);
@@ -158,6 +166,7 @@ public sealed class CommunityMembersPageTests : ComponentTestBase
     ///     the array is what is under test either way.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "MEMBERS-011")]
     public async Task TickingManageDiscordSendsTheFlagToTheCommand()
     {
         GivenMyRole(CommunityRole.Creator, CommunityPermission.All);
