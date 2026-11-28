@@ -32,6 +32,15 @@ bounded-context folder: the spec, its prefix, and what it covers.
 - [Channels](catalog/song-channels.md) (CHANNEL): the folder a song sits in on each mix
 - [Step chart](catalog/step-chart.md) (STEPS): a chart's arrows, sections and where runs ended
 
+### chart-comments
+
+- [Chart comments](chart-comments/chart-comments.md) (COMMENT): public and community threads on a chart
+- [Links in comments](chart-comments/comment-links.md) (CLINK): what links, which sites are trusted, and the warning
+- [Comment moderation](chart-comments/comment-moderation.md) (CMOD): reports, removal, mutes and Reported comments
+- [Comment translation](chart-comments/comment-translation.md) (CXLATE): reading comments in your language
+- [Personal notes](chart-comments/personal-notes.md) (NOTE): notes on a chart only you can read
+- [Step chart comments](chart-comments/step-chart-comments.md) (STEPCMT): comments on a second of the step chart
+
 ### chart-intelligence
 
 - [Chart Stats](chart-intelligence/chart-stats.md) (CSTATS): a chart's difficulty, passes, scores, letters, plates and history
@@ -77,6 +86,15 @@ bounded-context folder: the spec, its prefix, and what it covers.
 - [March of Murlocs](event-competition/march-of-murlocs.md) (MOM): the quarterly stamina ladder, its boards and scoring
 - [Qualifiers](event-competition/qualifiers.md) (QUAL): a tournament's qualifier board, submissions and organizer screen
 - [Tournaments](event-competition/tournaments.md) (TOURN): listed tournaments, running one, and its staff
+
+### home-page
+
+- [By-Level Breakdown](home-page/by-level-breakdown.md) (BYLEVEL): one graph of your scores by level
+- [Compete widgets](home-page/compete-widgets.md) (COMPWID): Weekly Charts, Daily Step and the highlights feeds
+- [Home page](home-page/home-page.md) (HOME): your own pages of widgets
+- [Progress widgets](home-page/progress-widgets.md) (PROGWID): Account Stats, Competitive Level and Folder Levels
+- [Quick Record and Import Scores](home-page/quick-record-and-import-scores.md) (QUICKREC): the two widgets that bring scores in
+- [Suggested Charts](home-page/suggested-charts.md) (SUGGEST): charts picked for you, by goal
 
 ### identity
 
@@ -172,6 +190,10 @@ bounded-context folder: the spec, its prefix, and what it covers.
 - [SEO](shell/seo.md) (SEO): the head every page serves, the sitemap and robots.txt
 - [Site search](shell/site-search.md) (SEARCH): finding a chart or a player from the app bar
 - [Themes](shell/themes.md) (THEME): each mix's look, Site Theme, and the colors that carry meaning
+
+### translations
+
+- [Translation pipeline](translations/translation-pipeline.md) (XLATE): nightly batches, the spend ceiling and the Translations page
 
 ### weekly-challenge
 
