@@ -13,16 +13,17 @@ namespace ScoreTracker.Tests.ArchitectureTests;
 ///     for the public API (the Web host's <c>Controllers/</c>, <c>Dtos/</c> and <c>Swagger/</c>) and the
 ///     architecture tests' own docs, which state each ratchet's rule.
 ///     <para>
-///         <see cref="CommentFree" /> is the whole tree: every source file under <c>ScoreTracker/</c>. EF migrations
-///         (never edited), generated files and vendored libraries are never read. What counts as a comment is
-///         <see cref="CommentLexer" />'s rule.
+///         <see cref="CommentFree" /> is the whole tree: every source file under <c>ScoreTracker/</c> and
+///         <c>tools/</c>. EF migrations (never edited), generated files and vendored libraries are never read. What
+///         counts as a comment is <see cref="CommentLexer" />'s rule.
 ///     </para>
 /// </summary>
 public sealed class CodeCarriesNoCommentsTests
 {
     private static readonly string[] CommentFree =
     {
-        "ScoreTracker/"
+        "ScoreTracker/",
+        "tools/"
     };
 
     public static IEnumerable<object[]> Snippets()

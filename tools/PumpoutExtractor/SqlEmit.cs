@@ -3,12 +3,6 @@ using System.Text;
 
 namespace PumpoutExtractor;
 
-/// <summary>
-///     Emits the three idempotent SQL scripts. Bulk data deliberately never enters
-///     the repo — these files go to the owner's Downloads folder and are run by hand
-///     (owner decision 2026-07-11). All scripts are single-transaction
-///     (SET XACT_ABORT ON) and safe to re-run.
-/// </summary>
 public static class SqlEmit
 {
     private const int MaxNameLength = 128;
@@ -30,14 +24,12 @@ public static class SqlEmit
         return sql;
     }
 
-    /// <summary>Stable Guid for a pumpout entity so re-generated scripts stay idempotent across runs.</summary>
     public static Guid DeterministicGuid(string kind, long pumpoutId)
     {
         var bytes = MD5.HashData(Encoding.UTF8.GetBytes($"piuscores-pumpout-{kind}-{pumpoutId}"));
         return new Guid(bytes);
     }
 
-    // ---- S1: catalog corrections (pumpout wins) --------------------------------
     public static string Corrections(Matcher matcher, List<string> skipped)
     {
         var sql = Header("S1 — catalog corrections: song artists, BPM, step artists (pumpout wins)");
@@ -57,8 +49,6 @@ public static class SqlEmit
                 }
             }
 
-            // Pumpout stores "unknown" BPM as 0; the site's Bpm value type rejects
-            // non-positive values, so only genuine readings are worth filling.
             if (m.Prod.MinBpm is null && m.Pumpout.BpmMin is > 0)
             {
                 sql.AppendLine($"-- {Esc(m.Prod.Name)} BPM");
@@ -88,7 +78,6 @@ public static class SqlEmit
         return sql.ToString();
     }
 
-    // ---- S2: OriginalMix backfill ------------------------------------------------
     public static string OriginalMixBackfill(Matcher matcher, IReadOnlyDictionary<long, PumpoutDump.Debut> debuts)
     {
         var sql = Header("S2 — Chart.OriginalMixId backfill from pumpout debut attribution (run AFTER the Mix-seeding migration is live)");
@@ -108,11 +97,9 @@ public static class SqlEmit
         return sql.ToString();
     }
 
-    /// <summary>A ChartMix row S3 emits — S4's vote backfill votes on exactly these.</summary>
     public sealed record BackfillRow(Guid ChartGuid, MixMap.MixDef Mix, long Level, string Mode, string? Slot,
         int PlayerCount, long PumpoutChartId, bool MatchedProd);
 
-    // ---- S3: membership backfill + cut content ------------------------------------
     public static string MembershipBackfill(
         Matcher matcher,
         PumpoutDump dump,
@@ -126,7 +113,6 @@ public static class SqlEmit
         var prodSongIdByPump = matcher.SongMatches.ToDictionary(m => m.Pumpout.Id, m => m.Prod.Id);
         var prodChartIdByPump = matcher.ChartMatches.ToDictionary(m => m.PumpoutChartId, m => m.Prod.Id);
 
-        // memberships across every pumpout-backed mix (incl. XX gap-fill; Phoenix+ is prod's own domain)
         var memberships = MixMap.All
             .Where(m => m.PumpoutMixId is not null)
             .SelectMany(m => dump.MembershipsOf(m).Select(mem => (Mix: m, mem.ChartId, mem.LastState)))
@@ -140,7 +126,6 @@ public static class SqlEmit
             .Where(id => !prodSongIdByPump.ContainsKey(id) && !matcher.QuarantinedPumpoutSongIds.Contains(id))
             .ToList();
 
-        // ---- new songs ------------------------------------------------------------
         sql.AppendLine($"-- ============ Cut-content songs ({neededSongs.Count}) ============");
         foreach (var songId in neededSongs.OrderBy(id => dump.Songs[id].Title, StringComparer.Ordinal))
         {
@@ -155,11 +140,9 @@ public static class SqlEmit
             };
             if (name.Length > MaxNameLength) { report.Add($"SKIPPED song (name too long): {name}"); continue; }
             var imageName = new string(name.Where(char.IsLetterOrDigit).ToArray());
-            if (imageName.Length == 0) imageName = $"song{songId}"; // "!" sanitizes to nothing
+            if (imageName.Length == 0) imageName = $"song{songId}";
             var imagePath = $"https://piuimages.arroweclip.se/songs/{imageName}.png";
             artNeeded.Add($"{imageName}.png <= https://pumpout2020.anyhowstep.com{song.CardPaths.FirstOrDefault() ?? "(no card)"} ({Esc(song.Title)})");
-            // Pumpout stores "unknown" BPM as 0, but the site's Bpm value type
-            // (correctly) rejects non-positive values — import unknowns as NULL.
             var bpmMin = song.BpmMin is > 0 ? song.BpmMin.ToString() : "NULL";
             var bpmMax = song.BpmMax is > 0 ? song.BpmMax.ToString() : "NULL";
             var artist = song.ArtistDisplay is null ? "NULL" : $"N'{Esc(song.ArtistDisplay)}'";
@@ -168,7 +151,6 @@ public static class SqlEmit
                 $"    INSERT INTO [scores].[Song] ([Id], [Name], [ImagePath], [Type], [Duration], [Artist], [MinBpm], [MaxBpm]) VALUES ('{guid}', N'{Esc(name)}', N'{imagePath}', '{song.Cut}', 0, {artist}, {bpmMin}, {bpmMax});");
         }
 
-        // ---- new charts -------------------------------------------------------------
         sql.AppendLine();
         sql.AppendLine($"-- ============ Cut-content charts ({neededCharts.Count}) ============");
         var insertedCharts = new HashSet<long>();
@@ -196,7 +178,6 @@ public static class SqlEmit
                 $"    INSERT INTO [scores].[Chart] ([Id], [SongId], [Level], [Type], [StepArtist], [OriginalMixId], [PlayerCount]) VALUES ('{guid}', '{songGuid}', {level}, '{type}', {stepArtist}, '{debutGuid}', {last.PlayerCount});");
         }
 
-        // ---- membership rows -----------------------------------------------------------
         sql.AppendLine();
         var rows = 0;
         foreach (var mixGroup in memberships.GroupBy(x => x.Mix).OrderBy(g => g.Key.SortOrder))
@@ -233,13 +214,6 @@ public static class SqlEmit
         return sql.ToString();
     }
 
-    // ---- S6: the patch each chart was released in, per mix ----
-    // One statement per (mix, version) with the chart ids in batches, stamping only rows that
-    // are still unknown so the script is idempotent and never overwrites a hand fix. The seed
-    // names live in scores.MixVersion; pumpout's titles map onto them here — the launch build
-    // pumpout calls v1.00.1 is the seed's 1.00.0, a single-version mix's "default" is Release,
-    // Prime JE's versions are the JE pseudo-version. A title the seed does not carry (a hotfix
-    // build) is reported and skipped rather than guessed.
     private static string SeedVersionName(MixMap.MixDef mix, string pumpoutTitle, bool isPrimeJe)
     {
         if (isPrimeJe) return "JE";
@@ -263,8 +237,6 @@ public static class SqlEmit
             foreach (var (chartId, title, isJe) in dump.FirstPresenceOf(mix))
             {
                 if (matcher.QuarantinedPumpoutChartIds.Contains(chartId)) continue;
-                // S3 inserted every cut chart under its deterministic id, so a chart pumpout knows
-                // and prod never matched still resolves.
                 var guid = prodChartIdByPump.TryGetValue(chartId, out var matched) ? matched : DeterministicGuid("chart", chartId);
                 var name = SeedVersionName(mix, title, isJe);
                 if (UnseededTitles.Contains(name))
@@ -301,12 +273,6 @@ public static class SqlEmit
         return sql.ToString();
     }
 
-    // ---- S4: hindsight difficulty votes (owner decision: vote-based legacy tier data) ---
-    // One PumpoutBackfill vote per S3 ChartMix row, scaled by where the chart's rating
-    // ended up (prod's current level for still-alive charts, pumpout's last-known state
-    // for cut ones). Pre-Exceed rows and player-count co-ops vote Medium — their scales
-    // don't compare. Aggregates are recomputed set-based with the exact
-    // ReCalculateChartRatingHandler math (level + .5 + adjustment; population stddev).
     public static readonly Guid BackfillUserId = DeterministicGuid("backfill-user", 0);
 
     public static string VoteBackfill(
@@ -371,8 +337,6 @@ WHEN NOT MATCHED THEN INSERT ([ChartId], [MixId], [Difficulty], [Count], [Standa
 
         int ScaleFor(BackfillRow row)
         {
-            // Cross-scale comparisons are lies: pre-Exceed eras rate 1-10 on their own
-            // ladder, and mainline co-ops store player count in Level.
             if (row.Mix.PreExceedSlots || row.Mode == "C") return 0;
 
             long? final = null;
@@ -387,24 +351,20 @@ WHEN NOT MATCHED THEN INSERT ([ChartId], [MixId], [Difficulty], [Count], [Standa
             }
 
             if (final is null) return 0;
-            // A 1-level move is the tier list's mild "Hard"/"Easy" band; the extreme
-            // "1+ level harder/easier" (Underrated/Overrated) is reserved for 3+ levels,
-            // so the common single-level re-rate doesn't read as the top bucket (owner call).
             return (final.Value - row.Level) switch
             {
-                <= -3 => -3, // 3+ levels easier  → Overrated  ("1+ level easier")
-                -2 => -2, // Very Easy
-                -1 => -1, // Easy
-                1 => 1, // Hard
-                2 => 2, // Very Hard
-                >= 3 => 3, // 3+ levels harder  → Underrated ("1+ level harder")
-                _ => 0 // Medium — "landed where it was rated"
+                <= -3 => -3,
+                -2 => -2,
+                -1 => -1,
+                1 => 1,
+                2 => 2,
+                >= 3 => 3,
+                _ => 0
             };
         }
     }
 }
 
-/// <summary>Step-artist lookup shared with S1 emission without threading the dump through every call.</summary>
 public static class MatcherContext
 {
     private static IReadOnlyDictionary<long, PumpoutDump.ChartInfo>? _charts;
