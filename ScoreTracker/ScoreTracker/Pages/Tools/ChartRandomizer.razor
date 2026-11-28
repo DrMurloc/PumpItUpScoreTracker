@@ -27,12 +27,6 @@
 @using ScoreTracker.Web.Services
 @using ScoreTracker.Web.Services.Contracts
 
-@* Draw-first (docs/design/randomizer-overhaul.md): the cards are the answer and they
-   render at the top; settings live behind the drawer; the dock keeps Randomize on the
-   thumb. Card order is frozen — protect/veto restyle in place, Clear Vetoed is the only
-   compaction. Contexts: personal (default) or a tournament the user holds a role in
-   (?tournament=): draws and the settings library swap to the tournament's, and draft
-   mode takes the shell over (focus mode) for the staff tablet players tap. *@
 <PageTitle>@(_contextTournamentId == null ? (string)L["Chart Randomizer"] : ContextName)</PageTitle>
 <HeadContent>
     <meta name="description" content="Randomize and protect/veto Pump It Up charts"/>
@@ -40,9 +34,6 @@
     <meta property="og:description" content="Randomize and protect/veto Pump It Up charts">
 </HeadContent>
 
-@* New match panel body, shared by all three triggers (desktop header, empty state,
-   dock) so the fields never duplicate — each trigger just anchors a popover around it
-   (round 12). *@
 @{
     RenderFragment newMatchBody =
         @<text>
@@ -100,13 +91,9 @@ else
     <div class="rand-header">
         @if (_contextTournamentId != null)
         {
-            @* The tournament IS the page while you're in it (round 8) — no switcher back
-               to personal; a fresh /ChartRandomizer visit is the way out. The gear is the
-               tournament's control room. *@
             <MudText Typo="Typo.h5">@ContextName</MudText>
             @if (CanOperate)
             {
-                @* Phone widths carry the cog on the dock — no duplicate (round 9). *@
                 <MudHidden Breakpoint="Breakpoint.SmAndDown">
                     <MudIconButton Icon="@Icons.Material.Filled.Settings" Color="Color.Primary"
                                    OnClick="OpenManage" aria-label="@L["Manage tournament"]"></MudIconButton>
@@ -114,9 +101,6 @@ else
             }
             @if (_matches.Any())
             {
-                @* Match picker rides the header, right-aligned (round 9) — a full row of
-                   vertical space back. New match joins it on desktop; the dock CTA covers
-                   phones. *@
                 <div class="rand-header-match">
                     <MudAutocomplete T="DrawDto" Value="SelectedMatch" ValueChanged="OnMatchPicked"
                                      SearchFunc="@((s, c) => SearchMatches(s))" ToStringFunc="@(m => m?.Name ?? string.Empty)"
@@ -125,7 +109,6 @@ else
                                      Class="rand-match-select"></MudAutocomplete>
                     @if (CanOperate)
                     {
-                        @* Desktop New match opens a popover below the top-right button (round 12). *@
                         <MudHidden Breakpoint="Breakpoint.SmAndDown">
                             <div class="folder-picker-anchor rand-newmatch-anchor">
                                 <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small"
@@ -156,8 +139,6 @@ else
                 </MudSelect>
             }
         }
-        @* Preset selection lives in the settings drawer for both contexts (owner call,
-           round 6) — the header carries only identity and context. *@
     </div>
     @if (!CurrentUser.IsLoggedIn)
     {
@@ -167,9 +148,6 @@ else
     @if (_contextTournamentId == null)
     {
         <div class="rand-chipbar">
-            @* Actions only up top — the draw-settings reference strip lives below the
-               cards (round 7: important to reference, not part of the live decision). *@
-            @* Phone widths reach settings through the dock gear — no duplicate chip. *@
             <MudHidden Breakpoint="Breakpoint.SmAndDown">
                 <MudChip T="string" Size="Size.Small" Color="Color.Primary" Variant="Variant.Outlined"
                          Icon="@Icons.Material.Filled.Tune" OnClick="() => _showSettings = true">@L["Edit settings"]</MudChip>
@@ -182,9 +160,6 @@ else
             }
         </div>
     }
-
-    @* New match is a popover now (round 12), anchored to whichever trigger you used —
-       the desktop header button, the empty-state button, or the dock. *@
 
     @if (_showCreateTournament)
     {
@@ -201,8 +176,6 @@ else
         <MudSpacer></MudSpacer>
         @if (_contextTournamentId != null && CanOperate)
         {
-            @* Full screen is the staff-tablet flow — no desktop meaning (round 8).
-               Redraw moved into the manage drawer with the rest of match management. *@
             <MudHidden Breakpoint="Breakpoint.MdAndUp">
                 <MudButton Variant="Variant.Outlined" Color="Color.Secondary" Size="Size.Small"
                            StartIcon="@Icons.Material.Filled.Fullscreen" OnClick="() => _draftMode = true"
@@ -216,7 +189,6 @@ else
                            Disabled="_busy" OnClick="Randomize" Class="mr-2">@L["Randomize"]</MudButton>
             </MudHidden>
         }
-        @* Phone widths carry copy on the dock — no duplicate icon (round 8). *@
         <MudHidden Breakpoint="Breakpoint.SmAndDown">
             <MudMenu AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" Dense="true">
                 <ActivatorContent>
@@ -288,7 +260,6 @@ else if (!_cards.Any())
             @if (CanOperate)
             {
                 <MudText Typo="Typo.body2">@L["A match is a named draw — create one and it fills from a tournament preset."]</MudText>
-                @* Popover below on desktop; on phones the dock CTA (popover above) drives it (round 12). *@
                 <div class="folder-picker-anchor rand-newmatch-anchor">
                     <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add"
                                Disabled="_busy" OnClick="ToggleNewMatch">@L["New match"]</MudButton>
@@ -361,8 +332,6 @@ else
         }
         @if (_contextTournamentId == null || CanOperate)
         {
-            @* Option C (owner-picked): the popup belongs to the slot you tapped — same
-               anchor/popover/click-away vocabulary as the level selector. *@
             <div class="folder-picker-anchor rand-add-anchor">
                 <button type="button" class="rand-add-tile" @onclick="ToggleAddChart"
                         aria-haspopup="true" aria-expanded="@(_showAddChart ? "true" : "false")"
@@ -370,8 +339,6 @@ else
                     <span class="rand-add-tile-plus">+</span>
                     <span class="rand-add-tile-label">@L["Add Chart"]</span>
                 </button>
-                @* Opens upward from the tile's top-left (round 9) — the ghost card sits at
-                   the bottom of the grid, so downward would run off-screen. *@
                 <MudPopover Open="_showAddChart" AnchorOrigin="Origin.TopLeft" TransformOrigin="Origin.BottomLeft">
                     <div class="folder-picker-pop rand-add-pop">
                         <MudText Typo="Typo.subtitle2">@L["Add a chart to the draw"]</MudText>
@@ -388,8 +355,6 @@ else
 
 @if (!_draftMode && !_loading)
 {
-    @* Reference strip: what this draw was configured with — below the cards, out of
-       the decision area (round 7). *@
     <div class="rand-draw-settings">
         <span class="rand-draw-settings-label">@L["Draw settings"]</span>
         @foreach (var chip in ConstraintChips)
@@ -399,8 +364,6 @@ else
     </div>
 }
 
-@* Settings drawer: panel + live-count footer. Bottom-anchored (thumb reach).
-   MudLayout is the drawer's container, not chrome — each drawer brings its own. *@
 <MudLayout>
 <MudDrawer @bind-Open="_showSettings" Anchor="Anchor.Bottom" Variant="@DrawerVariant.Temporary"
            Height="86vh" Elevation="4" Class="rand-drawer">
@@ -446,7 +409,6 @@ else
         <div class="rand-footer-row">
             <MudButton Variant="Variant.Text" Color="Color.Default" StartIcon="@Icons.Material.Filled.RestartAlt"
                        OnClick="ResetSettings">@L["Reset"]</MudButton>
-            @* Reset is the odd one out — keep the save cluster visually away from it. *@
             <MudSpacer></MudSpacer>
             @if (CurrentUser.IsLoggedIn && _contextTournamentId == null && !string.IsNullOrWhiteSpace(_currentSettingsName))
             {
@@ -474,10 +436,6 @@ else
 </MudDrawer>
 </MudLayout>
 
-@* Manage-tournament drawer (round 8): the tournament's control room. Match rename/
-   delete/redraw for organizers (redraw for every staff role — assistants included),
-   the settings hop for TOs, and the staff roster + invites for the Head TO. Same
-   frame as the settings drawer, so "Edit settings" reads as switching drawers. *@
 @if (_contextTournamentId != null)
 {
     <MudLayout>
@@ -605,10 +563,8 @@ else
     </MudLayout>
 }
 
-@* The tier lists' chart details surface — one concept, one component. *@
 <ChartDetailsDialog @bind-Visible="_detailsOpen" Chart="_detailsChart" Mix="@(_detailsChart?.Mix ?? _mix)"></ChartDetailsDialog>
 
-@* Click-away for the New match popover (round 12) — mirrors the Add Chart overlay. *@
 <MudOverlay Visible="_showNewMatch" OnClick="CloseNewMatch" ZIndex="1199"></MudOverlay>
 
 <PageDock FocusMode="_draftMode">
@@ -627,13 +583,10 @@ else
     {
         @if (_contextTournamentId != null)
         {
-            @* Tournament gear = the manage drawer (round 8); thumb action = the next
-               match. Non-staff visitors only get the copy menu. *@
             @if (CanOperate)
             {
                 <MudIconButton Icon="@Icons.Material.Filled.Settings" Class="dock-side" OnClick="OpenManage"
                                aria-label="@L["Manage tournament"]"></MudIconButton>
-                @* Dock New match opens a popover above the bottom bar (round 12). *@
                 <div class="folder-picker-anchor dock-cta-anchor">
                     <MudButton Class="dock-cta" Disabled="_busy" OnClick="ToggleNewMatch"
                                StartIcon="@Icons.Material.Filled.Add">@L["New match"]</MudButton>
@@ -705,8 +658,6 @@ else
         public DrawCardState State { get; set; }
     }
 
-    // Working config persisted verbatim (the old hand-copied DTO dropped Count/Ordering/
-    // co-op bounds on the floor — serializing RandomSettings itself is the fix).
     private sealed class SavedWorkingConfig
     {
         public RandomSettings Settings { get; set; } = new();
@@ -742,7 +693,6 @@ else
     private int? _matchCount;
     private CancellationTokenSource? _countCts;
 
-    // Tournament context (docs/design/randomizer-overhaul.md C9).
     private bool _baseLoaded;
     private bool _contextLoaded;
     private Guid? _contextTournamentId;
@@ -757,16 +707,12 @@ else
     private bool _confirmingClear;
     private bool _confirmingRedraw;
 
-    // Matches (field-test round 6): a match is a named draw, many per tournament.
     private List<DrawDto> _matches = new();
     private Guid? _selectedMatchId;
     private bool _showNewMatch;
     private string _newMatchName = string.Empty;
     private string _newMatchPreset = string.Empty;
 
-    // Manage-tournament drawer (round 8): its match selection is drawer-local state,
-    // seeded from the playing field on open — a TO can re-roll match B while the
-    // field displays match A.
     private bool _showManage;
     private Guid? _manageMatchId;
     private string _manageRenameText = string.Empty;
@@ -776,8 +722,6 @@ else
     private IReadOnlyList<StaffMember> _staff = Array.Empty<StaffMember>();
     private string? _contextTournamentName;
 
-    // Push to Discord (round 10): Head TO points the tournament at a channel; any staff
-    // pushes the current draw from the copy menu. Manual only, fresh message per push.
     private ulong? _discordChannelId;
     private string _discordChannelText = string.Empty;
 
@@ -788,8 +732,6 @@ else
     private string? ManagedMatchName => _matches.FirstOrDefault(m => m.Id == _manageMatchId)?.Name;
     private string ManageMatchValue => _manageMatchId?.ToString() ?? string.Empty;
 
-    // Renaming in the name field never renames the loaded preset — it saves a new one
-    // (round 7: the button says so instead of surprising people).
     private bool SaveIsNew => !string.IsNullOrWhiteSpace(_saveName)
                               && !CurrentSettingsMap.ContainsKey(_saveName);
 
@@ -878,7 +820,6 @@ else
                 }
                 catch (JsonException)
                 {
-                    // A malformed working config never blocks the page; defaults stand in.
                 }
         }
 
@@ -929,8 +870,6 @@ else
             {
                 var roles = await Mediator.Send(new GetTournamentRolesQuery(tournamentId.Value));
                 _myRole = roles.FirstOrDefault(r => r.UserId == CurrentUser.User.Id)?.Role;
-                // The header carries the tournament's name (round 8); staff get it from
-                // GetMyTournamentsQuery, anyone else from the tournament itself.
                 if (_myTournaments.All(t => t.TournamentId != tournamentId.Value))
                     try
                     {
@@ -939,7 +878,6 @@ else
                     }
                     catch (Exception)
                     {
-                        // A garbage ?tournament= id never blocks the page.
                     }
 
                 if (CanOperate)
@@ -986,8 +924,6 @@ else
         _busy = true;
         try
         {
-            // The preset becomes the working settings — what the match draws from is
-            // what the drawer then shows.
             _settings = JsonSerializer.Deserialize<RandomSettings>(
                 JsonSerializer.Serialize(preset.Settings, JsonOptions.Value), JsonOptions.Value) ?? new RandomSettings();
             NormalizeEmptyPool(_settings);
@@ -1061,7 +997,6 @@ else
 
         var roles = await Mediator.Send(new GetTournamentRolesQuery(_contextTournamentId.Value));
         var members = new List<StaffMember>();
-        // Staff lists are a handful of people; per-user lookups beat a new bulk query.
         foreach (var role in roles.OrderBy(r => r.Role))
         {
             var user = await Mediator.Send(new GetUserByIdQuery(role.UserId));
@@ -1109,7 +1044,6 @@ else
     {
         if (_manageMatchId == null) return;
 
-        // Destructive-ish on a live match: second tap confirms (owner call, round 8).
         if (!_confirmingManageRedraw)
         {
             _confirmingManageRedraw = true;
@@ -1137,8 +1071,6 @@ else
                 charts.Select(c => c.Id).ToArray()));
             var index = _matches.FindIndex(m => m.Id == draw.Id);
             if (index >= 0) _matches[index] = draw;
-            // If the playing field shows this match, it updates in place — locally, not
-            // just via the event bridge (owner call, round 8).
             if (_selectedMatchId == draw.Id) await LoadDraw(draw);
         }
         catch (RandomizerException e)
@@ -1159,7 +1091,6 @@ else
     {
         if (_manageMatchId == null) return;
 
-        // Destructive: second tap confirms.
         if (!_confirmingManageDelete)
         {
             _confirmingManageDelete = true;
@@ -1207,7 +1138,6 @@ else
     {
         if (_contextTournamentId == null) return;
 
-        // Destructive: second tap confirms, per row.
         if (_confirmingRemoveStaffId != userId)
         {
             _confirmingRemoveStaffId = userId;
@@ -1305,13 +1235,6 @@ else
         NavManager.NavigateTo(target);
     }
 
-    /// <summary>
-    ///     A fresh RandomSettings defines an empty pool twice over: every level weight AND
-    ///     every song-type weight is zero — and the engine excludes any chart whose song
-    ///     type is 0 (the old page relied on users discovering the Song Types panel).
-    ///     All-zero song types mean "no filter" here, and an all-zero level selection
-    ///     seeds S15–18. Also rescues working configs saved during the zero-pool window.
-    /// </summary>
     private static void NormalizeEmptyPool(RandomSettings settings)
     {
         if (settings.SongTypeWeights.All(kv => kv.Value == 0))
@@ -1357,7 +1280,6 @@ else
         {
             await SaveWorkingConfig();
             var charts = (await Mediator.Send(new GetRandomChartsQuery(_settings, _mix))).ToArray();
-            // Never fail silently: an empty pool keeps the previous draw and says why.
             if (!charts.Any())
             {
                 Snackbar.Add(L["No charts match your filters — open Settings and widen the range"],
@@ -1370,8 +1292,6 @@ else
 
             if (CurrentUser.IsLoggedIn && _contextTournamentId != null)
             {
-                // Tournament context: Redraw refills the SELECTED match under its slug —
-                // new matches only come from the New match flow.
                 if (_selectedMatchId == null)
                 {
                     Snackbar.Add(L["Create a match first"], Severity.Info);
@@ -1435,8 +1355,6 @@ else
 
     private Task ApplyArmedAction(CardVm card)
     {
-        // Tap applies the armed action; tapping the card again undoes it. Details live
-        // on the comfortable/table views (round 7).
         var target = _armedAction == ArmedAction.Protect ? DrawCardState.Protected : DrawCardState.Vetoed;
         return SetState(card, card.State == target ? DrawCardState.None : target);
     }
@@ -1469,14 +1387,12 @@ else
     private void ToggleAddChart()
     {
         _showAddChart = !_showAddChart;
-        // Focus lands after the popover content has rendered (OnAfterRenderAsync).
         _focusAddChart = _showAddChart;
     }
 
     private void ToggleNewMatch()
     {
         _showNewMatch = !_showNewMatch;
-        // The name field autofocuses once the popover content renders (round 12).
         _focusNewMatch = _showNewMatch;
     }
 
@@ -1516,12 +1432,9 @@ else
         }
 
         Snackbar.Add(L["{0} added to the draw", chart.Song.Name.ToString()], Severity.Success);
-        // ChartSelector's callback is a plain delegate (no EventCallback auto-render),
-        // and this fires from the popover's render scope — poke the page explicitly.
         StateHasChanged();
     }
 
-    // Draft-mode staff actions: confirm-on-second-tap — the tablet is in player hands.
     private async Task DraftClearVetoed()
     {
         if (!_confirmingClear)
@@ -1623,7 +1536,6 @@ else
         var cts = _countCts = new CancellationTokenSource();
         try
         {
-            // Debounced: slider drags shouldn't machine-gun the pool query.
             await Task.Delay(300, cts.Token);
             await RefreshMatchCount(cts.Token);
             StateHasChanged();
@@ -1669,7 +1581,6 @@ else
         }
 
         var saved = CurrentSettingsMap[name];
-        // Deep copy so edits never mutate the saved snapshot until Save.
         _settings = JsonSerializer.Deserialize<RandomSettings>(
             JsonSerializer.Serialize(saved.Settings, JsonOptions.Value), JsonOptions.Value) ?? new RandomSettings();
         NormalizeEmptyPool(_settings);
@@ -1710,7 +1621,6 @@ else
     {
         if (string.IsNullOrWhiteSpace(_saveName)) return;
 
-        // Destructive: second tap confirms (owner-locked fix — no silent DeleteForever).
         if (!_confirmingDelete)
         {
             _confirmingDelete = true;
@@ -1729,9 +1639,6 @@ else
         _busy = false;
     }
 
-    // Staff multi-device sync: another operator's action re-loads this device's match
-    // list and selected match. Own actions re-fire it too — the reload agrees with
-    // local state, so it's harmless.
     private Task OnDrawUpdated(DrawUpdatedEvent e)
     {
         if (_contextTournamentId == null) return Task.CompletedTask;
@@ -1752,8 +1659,6 @@ else
                 _drawSlug = null;
             }
 
-            // If another device deleted the match this drawer was managing, roll to the
-            // newest sibling; an in-flight rename edit is left alone otherwise.
             if (_manageMatchId != null && _matches.All(m => m.Id != _manageMatchId))
             {
                 _manageMatchId = _matches.FirstOrDefault()?.Id;

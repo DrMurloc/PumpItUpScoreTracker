@@ -17,7 +17,6 @@ namespace ScoreTracker.Randomizer.Domain
 
         Task DeleteTournamentSettings(Guid tournamentId, Name settingsName, CancellationToken cancellationToken);
 
-        /// <summary>Mints the settings' share token, or returns the existing one.</summary>
         Task<Guid> EnsureShareToken(Guid userId, Name settingsName, CancellationToken cancellationToken);
     }
 }

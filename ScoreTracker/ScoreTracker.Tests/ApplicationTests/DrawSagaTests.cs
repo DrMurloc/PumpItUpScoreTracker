@@ -164,7 +164,6 @@ public sealed class DrawSagaTests
     [Fact]
     public async Task AssistantsCannotDeleteTournamentMatches()
     {
-        // Round 8: delete is organizer territory — assistants only run the tablet.
         LogIn();
         var tournamentId = Guid.NewGuid();
         var draw = Draw(tournamentId);
@@ -346,8 +345,6 @@ public sealed class DrawSagaTests
         Assert.Contains("Bumble Bee Brawl", sent!.Header!.Markdown);
         Assert.Contains("R1 - Ada vs Kei", sent.Header.Markdown);
 
-        // Played charts lead in play order with jackets and their original badge numbers;
-        // the veto strip trails them, struck and art-free.
         var blocks = sent.Blocks.ToList();
         var sections = blocks.OfType<RichBotSection>().ToArray();
         Assert.Equal(2, sections.Length);

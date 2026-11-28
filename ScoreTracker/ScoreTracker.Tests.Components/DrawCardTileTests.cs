@@ -12,8 +12,6 @@ namespace ScoreTracker.Tests.Components;
 
 public sealed class DrawCardTileTests : ComponentTestBase
 {
-    // The tile's DifficultyBubble gates its tooltip on RendererInfo; render it interactive.
-    // Last after the base's registrations — reading the renderer locks the service collection.
     public DrawCardTileTests() => this.RenderInteractive();
 
     private static Chart TestChart()
@@ -67,7 +65,6 @@ public sealed class DrawCardTileTests : ComponentTestBase
 
         Assert.NotNull(cut.Find(".draw-card-vetoed"));
         Assert.Equal("Vetoed", cut.Find(".draw-card-state-vetoed-chip").TextContent);
-        // The tile still renders — vetoed cards stay put until Clear Vetoed.
         Assert.Contains("Nxde", cut.Find(".draw-card-name").TextContent);
     }
 
