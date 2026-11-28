@@ -20,7 +20,6 @@ public sealed class PlayerHighlightBackfillConsumerTests
 {
     private static readonly DateTimeOffset When = new(2026, 7, 12, 0, 0, 0, TimeSpan.Zero);
 
-    // Exactly what the writer produced: enums as strings.
     private const string PgPayload =
         """[{"Kind":"NotablePg","ChartName":"Bee","RarityShare":0.004}]""";
 
@@ -60,10 +59,6 @@ public sealed class PlayerHighlightBackfillConsumerTests
             && c.Wins[0].ChartName == "Bee"), It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     A stale-schema payload describes a moment summarised before the vocabulary was
-    ///     complete. The reader refuses to render it, so copying it forward buys nothing.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "BIGWIN-014")]
     public async Task SkipsPayloadsStampedWithAnOlderSchema()
@@ -76,10 +71,6 @@ public sealed class PlayerHighlightBackfillConsumerTests
             Times.Never);
     }
 
-    /// <summary>
-    ///     A one-shot admin button gets pressed twice. An unreadable row must not turn the second
-    ///     press into a failed run that copies less than the first.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "BIGWIN-014")]
     public async Task SurvivesAnUnreadablePayloadAndKeepsGoing()

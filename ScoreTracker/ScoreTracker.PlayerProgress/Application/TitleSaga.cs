@@ -26,16 +26,6 @@ internal sealed class TitleSaga : IRequestHandler<GetTitleProgressQuery, IEnumer
     IRequestHandler<TitleSaga.ProcessTitles>,
     IRequestHandler<TitleSaga.CaptureSessionTitles, TitleSaga.SessionTitlesResult>
 {
-    /// <summary>
-    ///     The title step of the session-snapshot pipeline: processes completions and
-    ///     paragon gains for the batch (WITHOUT the legacy Discord announcement — the
-    ///     snapshot card carries them) and computes the per-title progress deltas from
-    ///     the batch's old→new scores. Dispatched in-process by the capture
-    ///     orchestrator; this saga no longer consumes the raw score event.
-    ///     <paramref name="TitlesFound" /> is what piugame showed on the account when an official
-    ///     import announced — the badges no score can compute ride the same card. An import that
-    ///     changed no score has no card, so its titles come through <see cref="TitlesDetectedEvent" />.
-    /// </summary>
     public sealed record CaptureSessionTitles(Guid UserId, MixEnum Mix, Guid? SessionId,
         IReadOnlyList<PlayerScoresUpdatedEvent.ScoreChange> Changes, IReadOnlyList<string>? TitlesFound = null)
         : IRequest<SessionTitlesResult>;
@@ -73,8 +63,6 @@ internal sealed class TitleSaga : IRequestHandler<GetTitleProgressQuery, IEnumer
     public async Task<IEnumerable<TitleProgress>> Handle(GetTitleProgressQuery request,
         CancellationToken cancellationToken)
     {
-        // XX computes its own list on read; every other mix keeps its titles against the list
-        // TitleLists names for it, and never borrows another mix's (plan doc).
         switch (request.Mix)
         {
             case MixEnum.XX:
@@ -94,10 +82,6 @@ internal sealed class TitleSaga : IRequestHandler<GetTitleProgressQuery, IEnumer
             }
             default:
             {
-                // No ladder for this mix, which is a state the reader has to be able to
-                // render rather than a programming error: every mix is browsable now, and
-                // most of them never awarded a title at all. TitleLadders says which case
-                // this is so the page can tell "not built yet" from "never existed".
                 if (TitleLists.For(request.Mix) is not { } list) return Array.Empty<TitleProgress>();
 
                 ISet<Name> completedTitles;
@@ -142,12 +126,6 @@ internal sealed class TitleSaga : IRequestHandler<GetTitleProgressQuery, IEnumer
             "Title persistence only exists for a mix with a title list");
     }
 
-    /// <summary>
-    ///     The titles of an official import that changed no score. With no score event there is no
-    ///     snapshot card for them to ride, so the badges this run earned — the ones no score can
-    ///     compute: events, play and plate counts, staff — get a card of their own. An import that did
-    ///     change scores carries its titles on that announcement instead (<see cref="CaptureSessionTitles" />).
-    /// </summary>
     public async Task Consume(ConsumeContext<TitlesDetectedEvent> context)
     {
         var e = context.Message;
@@ -155,7 +133,6 @@ internal sealed class TitleSaga : IRequestHandler<GetTitleProgressQuery, IEnumer
             sessionId: e.SessionId, announceLegacy: false, siteOnlyAnnounce: true);
         if (minted.Count == 0) return;
 
-        // Paragon levels are retired, so the event's upgrade map is always empty now.
         await _bus.Publish(
             new NewTitlesAcquiredEvent(e.UserId,
                 minted.Where(m => m.Kind == MilestoneKind.TitleCompleted).Select(m => m.Title!).ToArray(),
@@ -163,10 +140,6 @@ internal sealed class TitleSaga : IRequestHandler<GetTitleProgressQuery, IEnumer
             context.CancellationToken);
     }
 
-    /// <summary>
-    ///     The site's title strings as names. A blank or unparseable one is dropped rather than allowed
-    ///     to throw — it would cost the whole title step, and with it the card's ladder crossings.
-    /// </summary>
     private static IEnumerable<Name> SiteTitles(IEnumerable<string>? titles)
     {
         foreach (var title in titles ?? Array.Empty<string>())
@@ -196,10 +169,6 @@ internal sealed class TitleSaga : IRequestHandler<GetTitleProgressQuery, IEnumer
 
         await _titles.SaveTitles(mix, userId, allCompleted, cancellationToken);
 
-        // Fired on BOTH paths — the score path persists through here with mint:false and returns
-        // before the announcements below, so publishing after that check would miss every title
-        // earned by playing. Only when the set actually moved: a re-save of the same badges is
-        // most of the traffic through this method.
         if (allCompleted.Length != existingTitles.Count ||
             allCompleted.Any(c => !existingTitles.ContainsKey(c.Title)))
             await _bus.Publish(new PlayerTitlesChangedEvent(userId, mix), cancellationToken);
@@ -212,8 +181,6 @@ internal sealed class TitleSaga : IRequestHandler<GetTitleProgressQuery, IEnumer
         if (highest != null)
             await _titles.SetHighestDifficultyTitle(mix, userId, highest.Name, highest.Level, cancellationToken);
 
-        // The score path (CaptureSessionTitles) persists through here but mints its own
-        // milestones from the batch's before→after crossing, so it skips this tail.
         if (!mint) return Array.Empty<PlayerMilestoneRecord>();
 
         var newCompleted = allCompleted.Where(c => !existingTitles.ContainsKey(c.Title))
@@ -221,7 +188,6 @@ internal sealed class TitleSaga : IRequestHandler<GetTitleProgressQuery, IEnumer
         var upgraded = allCompleted.Where(c =>
             existingTitles.ContainsKey(c.Title) && existingTitles[c.Title].ParagonLevel != c.ParagonLevel).ToArray();
 
-        // The site path announces only the badges the score pipeline can't compute.
         if (siteOnlyAnnounce)
         {
             newCompleted = newCompleted.Where(n => GetTitleByName(mix, Name.From(n)).CompletionRequired == 0)
@@ -231,11 +197,6 @@ internal sealed class TitleSaga : IRequestHandler<GetTitleProgressQuery, IEnumer
 
         if (newCompleted.Length == 0 && upgraded.Length == 0) return Array.Empty<PlayerMilestoneRecord>();
 
-        // Title completions become timestamped milestones — UserTitle rows have no acquisition
-        // date, so this is the only record of WHEN. Paragon upgrades no longer produce one:
-        // per-level progress is folder standings now, which every player has rather than only
-        // those who already finished a title (docs/design/folder-level-progression.md §5.2).
-        // The legacy NewTitlesAcquiredEvent below still carries them, unchanged.
         var writes = newCompleted
             .Select(t => new PlayerMilestoneWrite(MilestoneKind.TitleCompleted, sessionId, _dateTime.Now,
                 Title: t))
@@ -261,53 +222,26 @@ internal sealed class TitleSaga : IRequestHandler<GetTitleProgressQuery, IEnumer
     public async Task<SessionTitlesResult> Handle(CaptureSessionTitles request,
         CancellationToken cancellationToken)
     {
-        // A mix without a title list keeps no titles — an empty result, not a throw
-        // (the old raw-event consumer would have faulted on an XX score event).
         if (TitleLists.For(request.Mix) == null)
             return new SessionTitlesResult(Array.Empty<PlayerMilestoneRecord>(), Array.Empty<TitleProgressDelta>());
 
-        // On a mix with no official site the saved set is exactly what this site has awarded, so
-        // it is read before this batch saves over it: a held rung missing from it has never been
-        // announced (docs/design/rise.md D32). A site's mix leaves it null — piugame showed those
-        // titles first, and its imports save them before any score batch runs.
         var awarded = request.Mix.HasOfficialSite()
             ? null
             : (await _titles.GetCompletedTitles(request.Mix, request.UserId, cancellationToken))
             .Select(t => t.Title).ToHashSet();
 
-        // Persist the up-to-date title set (SaveTitles + highest) first, with the titles the official
-        // site reported when an import announced — so everything below reads the set as it now
-        // stands. Only those site-only badges (no score can compute them) are minted here; the score
-        // ladders' completions come from this batch's before→after crossing below, which surfaces a
-        // completion whatever the saved set already says.
         var siteTitles = SiteTitles(request.TitlesFound).ToArray();
         var badges = await ProcessCharts(request.Mix, request.UserId, siteTitles, cancellationToken,
             request.SessionId, announceLegacy: false, mint: siteTitles.Length > 0, siteOnlyAnnounce: true);
 
-        // The card shows the completions THIS BATCH crossed, and only those. Reading the whole
-        // session back out of the milestone table instead made every card in a session repeat
-        // the ones before it: a session envelope lasts 8 hours while a score batch drains after
-        // 2 minutes, so one session emits many batches — and each card re-announced every title
-        // earned since the session opened.
         var crossings = await ComputeBatchCompletions(request, awarded, cancellationToken);
 
         var progress = await ComputeProgressDeltas(request, cancellationToken);
         await PersistProgress(request, progress, cancellationToken);
-        // Site badges carry no requirement to climb, so they trail the ladders, alphabetically.
         return new SessionTitlesResult(
             crossings.Concat(badges.OrderBy(b => b.Title, StringComparer.OrdinalIgnoreCase)).ToArray(), progress);
     }
 
-    /// <summary>
-    ///     Per-title progress movement across the batch (design doc revision 2, owner
-    ///     call: real deltas, not a summary line). The before-state is reconstructed
-    ///     from the changes' old scores — a chart with no prior score drops out, an
-    ///     upscored chart reverts to its old score (old plate isn't on the event, so
-    ///     plate-based progress is approximated by the current plate). Only titles
-    ///     whose ROUNDED percent actually moved make the list, nearest-to-complete
-    ///     first, capped at 5 — the card shows at most 3. Chart-specific titles (skill,
-    ///     boss-breaker) are excluded: they ride the per-row caption, not the top deltas.
-    /// </summary>
     private async Task<IReadOnlyList<TitleProgressDelta>> ComputeProgressDeltas(CaptureSessionTitles request,
         CancellationToken cancellationToken)
     {
@@ -323,9 +257,6 @@ internal sealed class TitleSaga : IRequestHandler<GetTitleProgressQuery, IEnumer
             .ToDictionary(t => t.Title.Name);
         return BuildProgress(request.Mix, charts, current, completed)
             .Where(t => !t.IsComplete && t.Title.CompletionRequired > 0 && t.Title is not ISpecificChartTitle)
-            // Floor-aware percent (PercentComplete), so a ladder rung the player hasn't reached
-            // reads 0% instead of raw count/required — otherwise every rung above the active one
-            // shows spurious progress and the whole ladder appears to move at once.
             .Select(t => new TitleProgressDelta(t.Title.Name,
                 beforeByTitle.TryGetValue(t.Title.Name, out var b) ? b.PercentComplete : 0,
                 t.PercentComplete, ScopeOf(t), t.CompletionCount, t.Title.CompletionRequired))
@@ -335,12 +266,6 @@ internal sealed class TitleSaga : IRequestHandler<GetTitleProgressQuery, IEnumer
             .ToArray();
     }
 
-    /// <summary>
-    ///     What a progress bar gets drawn per. Phoenix difficulty titles are keyed on the LEVEL
-    ///     alone — <c>CompletionProgress</c> accepts any chart at that level, single or double —
-    ///     so "21" is the scope and there is no S21/D21 split to make. Phoenix 2 titles gate on
-    ///     a pool instead, which is not a folder at all.
-    /// </summary>
     private static string ScopeOf(TitleProgress progress)
     {
         return (progress as PhoenixTitleProgress)?.PhoenixTitle switch
@@ -351,12 +276,6 @@ internal sealed class TitleSaga : IRequestHandler<GetTitleProgressQuery, IEnumer
         };
     }
 
-    /// <summary>
-    ///     Persists the batch's progress movements so the Sessions page can draw them — the
-    ///     event payload dies with the message, and the page renders long after. Only scoped
-    ///     deltas are stored: a title with no level or pool has no bar to draw, so a row for it
-    ///     would be weight the page never reads.
-    /// </summary>
     private async Task PersistProgress(CaptureSessionTitles request, IReadOnlyList<TitleProgressDelta> deltas,
         CancellationToken cancellationToken)
     {
@@ -370,9 +289,6 @@ internal sealed class TitleSaga : IRequestHandler<GetTitleProgressQuery, IEnumer
         await _milestones.Append(request.Mix, request.UserId, writes, cancellationToken);
     }
 
-    // The batch's before-state: current scores with the changed charts reverted to their
-    // old score (a chart with no prior score drops out; an upscored chart reverts, its plate
-    // approximated by the current one).
     private static RecordedPhoenixScore[] BeforeScores(IReadOnlyList<RecordedPhoenixScore> current,
         IReadOnlyList<PlayerScoresUpdatedEvent.ScoreChange> changes)
     {
@@ -385,20 +301,6 @@ internal sealed class TitleSaga : IRequestHandler<GetTitleProgressQuery, IEnumer
             .ToArray();
     }
 
-    /// <summary>
-    ///     Title completions and paragon gains this batch crossed, from the changes' old→new
-    ///     scores against a SCORE-ONLY completion state (empty completed set) — so a fresh
-    ///     crossing surfaces even when the site-detection path already persisted the title
-    ///     (it fires first during imports). Mints the milestones the snapshot card renders,
-    ///     chart-specific titles (skill, boss-breaker) included.
-    ///     <para>
-    ///         <paramref name="awarded" />, on a mix with no official site, is what the site had
-    ///         awarded before this batch: any held rung missing from it is announced too, however
-    ///         long ago its scores were set. When it was empty, this is the player's first title
-    ///         card on the mix, and each ladder names only its highest rung — the rest were earned
-    ///         on the way, and listing every one would bury the card.
-    ///     </para>
-    /// </summary>
     private async Task<IReadOnlyList<PlayerMilestoneRecord>> ComputeBatchCompletions(CaptureSessionTitles request,
         IReadOnlySet<Name>? awarded, CancellationToken cancellationToken)
     {
@@ -437,12 +339,6 @@ internal sealed class TitleSaga : IRequestHandler<GetTitleProgressQuery, IEnumer
             w.NewValue, w.Title, w.Detail)).ToList();
     }
 
-    /// <summary>
-    ///     Which ladder a title belongs to, for grouping a batch's completions. Completions are
-    ///     minted ladder-by-ladder with the lowest rung first, so a card reads like the climb it
-    ///     was — five [D] rungs in a row rather than SQL's arbitrary order. The PUMBILITY pools
-    ///     lead in the same order as the stat lines above them (total, then singles, doubles).
-    /// </summary>
     private static int LadderOrder(TitleProgress progress)
     {
         return (progress as PhoenixTitleProgress)?.PhoenixTitle switch
@@ -456,10 +352,6 @@ internal sealed class TitleSaga : IRequestHandler<GetTitleProgressQuery, IEnumer
         };
     }
 
-    /// <summary>
-    ///     The ladder a rung climbs: a PUMBILITY pool, or the title itself for anything that is not
-    ///     a pool's rung — a ladder of one, never folded into another.
-    /// </summary>
     private static object LadderOf(TitleProgress progress)
     {
         return (progress as PhoenixTitleProgress)?.PhoenixTitle is Phoenix2PumbilityTitle pumbility

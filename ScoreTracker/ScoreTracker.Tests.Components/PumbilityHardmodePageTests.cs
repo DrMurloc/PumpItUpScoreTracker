@@ -31,11 +31,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The Hardmode tab's load path. It had none, which is how a change that left the page on its
-///     loading card forever went out under a green suite: the page prices its OWN record, unlike
-///     every other tab in the section, and nothing rendered it.
-/// </summary>
 public sealed class PumbilityHardmodePageTests : ComponentTestBase
 {
     private static readonly Guid Me = Guid.NewGuid();
@@ -47,8 +42,6 @@ public sealed class PumbilityHardmodePageTests : ComponentTestBase
         var cut = Render(pool: null);
         await WaitForLoad(cut);
 
-        // The patience card is what shows while _page is null. If it is still here, the page
-        // never priced anything.
         Assert.DoesNotContain("pmb-frame-waiting", cut.Markup);
         Assert.Contains("pmb-poolsplit", cut.Markup);
     }
@@ -58,8 +51,6 @@ public sealed class PumbilityHardmodePageTests : ComponentTestBase
     [Trait("Verifies", "PMBPLAY-005")]
     public async Task ThePageAsksForTheFramesSavedPoolNotTheCombinedOne()
     {
-        // The frame resolves Doubles from settings after its own first render. A page that
-        // seeded once on ITS first render asked for the combined fifty and labelled it Doubles.
         var cut = Render(pool: ChartType.Double);
         await WaitForLoad(cut);
 
@@ -75,9 +66,6 @@ public sealed class PumbilityHardmodePageTests : ComponentTestBase
     [Trait("Verifies", "HARDMODE-005")]
     public async Task TheBoardIsAskedForTheViewerAndSaysNothingAboutWhoIsMissing()
     {
-        // D17 stands: a private account is on its own board and nobody else's, and the page
-        // cannot apply that rule - the read does - so what it still owes is the viewer id.
-        // The line saying how many were left out is gone (D25).
         var cut = Render(pool: null, board: new HardmodeBoardRecord(
             new[] { new HardmodeBoardRow(1, Guid.NewGuid(), 14_000, 30) }));
         await WaitForLoad(cut);
@@ -89,7 +77,6 @@ public sealed class PumbilityHardmodePageTests : ComponentTestBase
 
     private static async Task WaitForLoad(IRenderedFragment cut)
     {
-        // The record is queued from the body's render, so it lands a pass or two later.
         cut.WaitForState(() => !cut.Markup.Contains("pmb-frame-waiting"), TimeSpan.FromSeconds(5));
         await Task.CompletedTask;
     }
@@ -113,8 +100,6 @@ public sealed class PumbilityHardmodePageTests : ComponentTestBase
         Mediator.Setup(m => m.Send(It.IsAny<GetHardmodePageQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((GetHardmodePageQuery q, CancellationToken _) => HardmodePage(q.Pool));
 
-        // The board section resolves the shared glow reader, which is a real service rather
-        // than a port - registering it is cheaper than stubbing what it would have told us.
         Mediator.Setup(m => m.Send(It.IsAny<GetMyCommunitiesQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<CommunityOverviewRecord>());
         Mediator.Setup(m => m.Send(It.IsAny<GetMyRivalsQuery>(), It.IsAny<CancellationToken>()))
@@ -123,9 +108,6 @@ public sealed class PumbilityHardmodePageTests : ComponentTestBase
             .ReturnsAsync(board ?? HardmodeBoardRecord.Empty);
         Mediator.Setup(m => m.Send(It.IsAny<GetOfficialHardmodeBoardQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<OfficialHardmodeRow>());
-        // Everything the page's children ask for. None of them is what this test is about - the
-        // page's own load path is - but an unstubbed Moq Send returns null and takes the render
-        // down before the assertion.
         Mediator.Setup(m => m.Send(It.IsAny<GetPlayersStatsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<PlayerStatsRecord>());
         Mediator.Setup(m => m.Send(It.IsAny<GetHardmodeChartsQuery>(), It.IsAny<CancellationToken>()))

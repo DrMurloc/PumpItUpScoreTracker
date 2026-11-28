@@ -9,23 +9,12 @@
 @rendermode RenderModes.Interactive
 @namespace ScoreTracker.Web.Pages.Progress
 
-@* The section's front page. The number and the bar it has to beat come from the frame, because
-   every other page measures from them too (docs/design/pumbility-overhaul.md §3.1).
-
-   Your peers, on both mixes (D32, D43): what the players the projection draws from build their
-   number from — grouped by prevalence or by projected gain — and who they are (§3.10), with
-   the projection's own gains on every jacket. Your own fifty are the Breakdown page's (D57). Who a peer is differs by mix and
-   the block's lede says so; the page does not branch. *@
-
 <PumbilitySectionFrame Active="play">
     <Body Context="ctx">
         <PeersSection Page="ctx.Page" Charts="ctx.Charts" Pool="ctx.Pool" Energy="ctx.Energy" OnEnergyChanged="ctx.ChangeEnergy"
                       ToDos="_todos" OnToDo="ToggleToDo" OnOpen="ShowChartDetails"
                       OnOpenBoard="@(r => OpenBoard(r, ctx.Charts))"></PeersSection>
 
-        @* A card is a peers card, so its board opens on the pool its numbers came from — the
-           PUMBILITY peers on Phoenix 2, the competitive band on Phoenix 1 — auditable rather than
-           asserted (D40, D43). *@
         <ChartDetailsDialog @bind-Visible="_detailsOpen" Chart="_detailsChart" Mix="ctx.Mix"
                             BoardScope="@(_detailsBoardScope ?? (ctx.Mix.UsesPhoenix2Pumbility() ? ChartLeaderboardScopes.LeaderboardScope.PumbilityPeers : ChartLeaderboardScopes.LeaderboardScope.CompetitivePeers))"
                             BoardCommunity="_detailsBoardCommunity" InitialTab="_detailsTab"
@@ -56,7 +45,6 @@
         _detailsOpen = true;
     }
 
-    /// <summary>Forgets the last board request, so opening a card plainly falls back to the mix’s own board.</summary>
     private void Plain()
     {
         _detailsBoardScope = null;
@@ -64,18 +52,12 @@
         _detailsTab = null;
     }
 
-    /// <summary>The board the dialog opens on: a popover line’s, until the next plain open.</summary>
     private ChartLeaderboardScopes.LeaderboardScope? _detailsBoardScope;
 
     private Name? _detailsBoardCommunity;
 
-    /// <summary>Null lets the dialog open on the tab the player remembers; a board request forces Leaderboard.</summary>
     private ChartDetailsDialog.DetailsTab? _detailsTab;
 
-    /// <summary>
-    ///     A card’s popover asked for one source’s board (peers-abstraction.md D12): details, on
-    ///     that scope, on the Leaderboard tab whatever tab the player last left it on.
-    /// </summary>
     private void OpenBoard(PeerBoardRequest request, IReadOnlyDictionary<Guid, Chart> charts)
     {
         if (!charts.TryGetValue(request.ChartId, out var chart)) return;

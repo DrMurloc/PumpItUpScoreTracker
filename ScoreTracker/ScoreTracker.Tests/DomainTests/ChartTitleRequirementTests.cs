@@ -6,12 +6,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     What a chart title asks of its chart, read from the title rather than parsed out of its
-///     sentence — the titles page prints it on the chart's card (docs/design/titles-overhaul.md,
-///     chart titles). Pinned against the shipped lists, because a constructor argument silently
-///     dropped on the way to the property is exactly the failure this would otherwise hide.
-/// </summary>
 public sealed class ChartTitleRequirementTests
 {
     [Fact]

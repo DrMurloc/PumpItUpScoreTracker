@@ -7,10 +7,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     Whether a chart's official ranking can hide the players who hold it (docs/design/chart-presence-graph.md
-///     §8): all 300 places taken, and the lowest score on it at or above the folder's bar.
-/// </summary>
 public sealed class CrowdedRankingTests
 {
     [Theory]

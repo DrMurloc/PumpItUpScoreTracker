@@ -35,7 +35,6 @@ public sealed class PlayerHighlightSagaTests
     private readonly Mock<IMediator> _mediator = new();
     private IDictionary<string, string> _settings = new Dictionary<string, string>();
 
-    // The capture logic lives in the capturer now; the saga just delegates + isolates failures.
     private PlayerHighlightCapturer Capturer()
     {
         _playerStats.Setup(p => p.GetStats(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
@@ -92,7 +91,6 @@ public sealed class PlayerHighlightSagaTests
         _highlights.Verify(h => h.Add(e.EventId, userId, MixEnum.Phoenix, When, null,
             It.Is<IReadOnlyList<SignificantWin>>(w => w.Any(x => x.Kind == WinKind.NotablePg && x.ChartId == chart.Id)),
             It.IsAny<CancellationToken>()), Times.Once);
-        // The announcement is what every audience acts on, so it rides with the write.
         _bus.Verify(b => b.Publish(It.Is<PlayerHighlightsStoredEvent>(p => p.EventId == e.EventId
             && p.UserId == userId && p.Mix == MixEnum.Phoenix), It.IsAny<CancellationToken>()), Times.Once);
     }
@@ -102,8 +100,6 @@ public sealed class PlayerHighlightSagaTests
     [Trait("Verifies", "HARDMODE-015")]
     public async Task AHardmodeRungIsNotAWinForAPlayerWithHardmodeOff()
     {
-        // Every account starts off (D30), and the feeds follow the switch from the moment it
-        // changes: the win is never written, rather than written and hidden on read.
         var chart = new ChartBuilder().WithLevel(24).WithType(ChartType.Double).Build();
         SetupPopulation(chart, pgHolders: 500, activePlayers: 1000);
 
@@ -140,8 +136,6 @@ public sealed class PlayerHighlightSagaTests
     [Trait("Verifies", "BIGWIN-006")]
     public async Task AFailedSettingsReadDropsOnlyTheHardmodeWins()
     {
-        // The switch decides whether Hardmode is announced, not whether the batch is: a transient
-        // failure reading it costs the Hardmode rung and keeps the rare PG beside it.
         var chart = new ChartBuilder().WithLevel(24).WithType(ChartType.Double).WithSongName("Bee").Build();
         SetupPopulation(chart, pgHolders: 5, activePlayers: 1000);
         var userId = Guid.NewGuid();
@@ -210,10 +204,6 @@ public sealed class PlayerHighlightSagaTests
             It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    /// <summary>
-    ///     A redelivered event finds the row already there. Re-announcing it would have every
-    ///     audience re-index the same win.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "BIGWIN-008")]
     public async Task CapturerDoesNotAnnounceAnEventItHadAlreadyStored()

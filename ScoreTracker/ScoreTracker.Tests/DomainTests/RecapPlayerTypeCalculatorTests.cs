@@ -43,8 +43,6 @@ public sealed class RecapPlayerTypeCalculatorTests
         Assert.Equal(expected, RecapPlayerTypeCalculator.Calculate(scores, MixEnum.Phoenix));
     }
 
-    // Phoenix 2 re-cut its grade table and packed the live range into four rungs, so its
-    // archetypes are one grade each: S / S+ / SS / SS+ (docs/design/pumbility-overhaul.md D69).
     [Theory]
     [InlineData(969_999, RecapPlayerType.PassPusher)]
     [InlineData(970_000, RecapPlayerType.PassRefiner)]
@@ -62,8 +60,6 @@ public sealed class RecapPlayerTypeCalculatorTests
         Assert.Equal(expected, RecapPlayerTypeCalculator.Calculate(scores, MixEnum.Phoenix2));
     }
 
-    // The two tables really do disagree across most of the live band, which is the whole reason
-    // the mix has to be named: the same fifty is two archetypes apart at 985,000.
     [Theory]
     [InlineData(960_000, RecapPlayerType.PassRefiner, RecapPlayerType.PassPusher)]
     [InlineData(972_000, RecapPlayerType.BalancedPlayer, RecapPlayerType.PassRefiner)]
@@ -76,8 +72,6 @@ public sealed class RecapPlayerTypeCalculatorTests
         Assert.Equal(onPhoenix2, RecapPlayerTypeCalculator.FromAverage(score, MixEnum.Phoenix2));
     }
 
-    // Every mix that is not Phoenix 2 bands on Phoenix's table. There is no third PUMBILITY
-    // formula, so a caller reading an older mix is reading Phoenix's numbers by design.
     [Theory]
     [InlineData(MixEnum.Phoenix)]
     [InlineData(MixEnum.XX)]
@@ -112,8 +106,6 @@ public sealed class RecapPlayerTypeCalculatorTests
         Assert.Null(RecapPlayerTypeCalculator.FloorFor(RecapPlayerType.PassPusher, MixEnum.Phoenix2));
     }
 
-    // The floors a mix bands on are that mix's own grade floors — the coincidence the constants
-    // are chosen for, checked rather than assumed so a grade re-cut shows up here first.
     [Theory]
     [InlineData(MixEnum.Phoenix, RecapPlayerType.PassRefiner, PhoenixLetterGrade.AAA)]
     [InlineData(MixEnum.Phoenix, RecapPlayerType.BalancedPlayer, PhoenixLetterGrade.S)]

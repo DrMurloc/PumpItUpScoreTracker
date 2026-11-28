@@ -93,7 +93,6 @@ public sealed class PhoenixSkillTitleTests
     [Trait("Verifies", "TITLE-006")]
     public void PercentCompleteRebasesFromTheFloorNotZero()
     {
-        // 945k on a skill chart is halfway from the 900k floor to the 990k target — not ~95%.
         var progress = new PhoenixTitleProgress(Title());
         var chart = new ChartBuilder().WithSongName(Song).WithType(ChartType.Single).WithLevel(26).Build();
         progress.ApplyAttempt(chart, Attempt(945000));

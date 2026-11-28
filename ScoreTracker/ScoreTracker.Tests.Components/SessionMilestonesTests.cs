@@ -49,8 +49,6 @@ public sealed class SessionMilestonesTests
     [Trait("Verifies", "SESSION-011")]
     public void AFolderThatMovedInTwoImportsReadsAsOneMove()
     {
-        // The tier crossed in the first import, the grade in the second: one line, from where the
-        // folder stood before either.
         var milestones = new[]
         {
             Folder(0, new FolderProgressDetail("S22", 80, PhoenixLetterGrade.AAPlus, 60, null)),
@@ -72,8 +70,6 @@ public sealed class SessionMilestonesTests
     [Fact]
     public void AFolderWhoseGradeFellBackStatesWhereItEndedWithoutAnArrow()
     {
-        // The grade rose in one import and a weak new pass carried it back in the next. "AA → AA"
-        // would print a standstill as progress; the line states where the folder ended instead.
         var milestones = new[]
         {
             Folder(0, new FolderProgressDetail("S22", 80, PhoenixLetterGrade.AAA, null, PhoenixLetterGrade.AA)),
@@ -91,8 +87,6 @@ public sealed class SessionMilestonesTests
     [Fact]
     public void HardmodeCollapsesWhateverStandingEachImportReached()
     {
-        // Hardmode's detail is the standing the pool reached, which moves every batch; it must not
-        // split the night back into a strip per import.
         var milestones = new[]
         {
             new PlayerMilestoneRecord(MilestoneKind.HardmodePumbilityGain, Guid.NewGuid(), Start, 3300, 3350, null,

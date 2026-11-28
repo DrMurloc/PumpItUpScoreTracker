@@ -6,12 +6,6 @@ using ScoreTracker.SharedKernel.Models;
 
 namespace ScoreTracker.PlayerProgress.Domain.Recap;
 
-/// <summary>
-///     Projects Phoenix scores onto Phoenix 2: carried-over charts are rescored at their
-///     P2 levels with the P2 formula (plate-priced, break-zeroing). Singles and Doubles are
-///     each a top-50 pool; the overall total is the top 50 across both types. The [S]/[D]
-///     ladder titles come from the per-type pools.
-/// </summary>
 internal static class Phoenix2ProjectionCalculator
 {
     public static RecapPhoenix2Projection? Calculate(IReadOnlyCollection<RecordedPhoenixScore> phoenixBests,
@@ -27,7 +21,6 @@ internal static class Phoenix2ProjectionCalculator
         var scoring = ScoringConfiguration.PumbilityScoring(MixEnum.Phoenix2, false);
         var singles = PoolTotal(ChartType.Single);
         var doubles = PoolTotal(ChartType.Double);
-        // Overall total: the top 50 across both types.
         var total = (int)carried
             .Select(x => scoring.GetScore(x.Chart.Type, x.Chart.Level, x.Record.Score!.Value,
                 x.Record.Plate ?? PhoenixPlate.RoughGame, x.Record.IsBroken))

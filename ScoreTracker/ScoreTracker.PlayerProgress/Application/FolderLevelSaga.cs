@@ -5,11 +5,6 @@ using ScoreTracker.PlayerProgress.Domain;
 
 namespace ScoreTracker.PlayerProgress.Application;
 
-/// <summary>
-///     The folder standings' read entry point, which every surface goes through
-///     (docs/design/folder-level-progression.md §4). The write lives in
-///     <see cref="HighlightCaptureSaga" />, where the charts and bests are already loaded.
-/// </summary>
 internal sealed class FolderLevelSaga :
     IRequestHandler<GetPlayerFolderLevelsQuery, IEnumerable<FolderLevelRecord>>
 {

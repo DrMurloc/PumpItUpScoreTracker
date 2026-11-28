@@ -12,11 +12,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     The PUMBILITY ladders per mix (docs/design/rise.md D27, D28): Rise keeps Phoenix 2's rungs and
-///     raises the top of each ladder, Rise Arcade keeps Phoenix 2's numbers, and both keep their
-///     titles against a list that holds those ladders and nothing else.
-/// </summary>
 public sealed class PumbilityLaddersTests
 {
     private static readonly IReadOnlyDictionary<string, (int Phoenix2, int Rise)> Raised =
@@ -132,7 +127,6 @@ public sealed class PumbilityLaddersTests
     [Fact]
     public void RisesHalfDoublesFillTheDoublesLadderWhereTheyPayNothingOnPhoenix2()
     {
-        // Twenty level-20 half-double Perfect Games: about 7,000 of doubles pool on Rise.
         var charts = Enumerable.Range(0, 20)
             .Select(_ => (Chart)new ChartBuilder().WithType(ChartType.HalfDouble).WithLevel(20).WithMix(MixEnum.Rise))
             .ToDictionary(c => c.Id);

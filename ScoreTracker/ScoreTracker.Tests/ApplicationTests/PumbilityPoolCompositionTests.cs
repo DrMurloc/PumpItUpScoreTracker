@@ -10,11 +10,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     The population section's two pure pieces (docs/design/pumbility-calculator.md D9/D10): which
-///     band a merged pool total lands in, and how full pools accumulate into per-band sums that agree
-///     with the PUMBILITY page's own split.
-/// </summary>
 public sealed class PumbilityPoolCompositionTests
 {
     private static readonly DateTimeOffset At = new(2026, 8, 16, 10, 30, 0, TimeSpan.Zero);
@@ -30,7 +25,6 @@ public sealed class PumbilityPoolCompositionTests
         Assert.Equal(10_000, bands.Single(b => b.Key == "[P.B] BRONZE").Floor);
         Assert.Equal(20_000, bands.Single(b => b.Key == "ABYSS ABSOLUTE").Floor);
         Assert.Null(bands.Last().Ceiling);
-        // Every ceiling is the next floor: the bands tile the line with no gap and no overlap.
         for (var i = 0; i + 1 < bands.Count; i++) Assert.Equal(bands[i + 1].Floor, bands[i].Ceiling);
         Assert.All(bands.Skip(1), b => Assert.Equal(b.Key, b.Title));
         Assert.Null(bands[0].Title);
@@ -62,8 +56,6 @@ public sealed class PumbilityPoolCompositionTests
     [Trait("Verifies", "PMBCALC-014")]
     public void ATotalLandsInExactlyOneBand(MixEnum mix, double total, string expected)
     {
-        // Floors are inclusive, ceilings exclusive — the raw double is compared, never a rounded
-        // one, so 17,999.99 does not get promoted to the rung it has not reached.
         Assert.Equal(expected, PumbilityPoolBands.BandFor(mix, total)!.Key);
     }
 
@@ -78,9 +70,6 @@ public sealed class PumbilityPoolCompositionTests
     [Trait("Verifies", "PMBCALC-013")]
     public void ThePartsSumToThePoolAndTheBandIsChosenByThatTotal()
     {
-        // Two Phoenix 2 pools built from real Decompose parts: the sums the builder writes must be
-        // exactly what the PUMBILITY page would show for the same pool, and the total that picks the
-        // band must be the sum of the parts — not a re-priced or rounded stand-in.
         var scoring = ScoringConfiguration.PumbilityScoring(MixEnum.Phoenix2, false);
         var builder = new PumbilityPoolCompositionBuilder(MixEnum.Phoenix2);
         var pool = Pool(scoring, ChartType.Double, level: 24, score: 972_000, PhoenixPlate.MarvelousGame);
@@ -119,8 +108,6 @@ public sealed class PumbilityPoolCompositionTests
     [Trait("Verifies", "PMBCALC-013")]
     public void OnPhoenixThePlatePartIsExactlyZero()
     {
-        // Not a rounding argument: every Phoenix plate carries ×1.0, so the part is 0 and the page
-        // says the formula has no plate term rather than drawing a hairline.
         var scoring = ScoringConfiguration.PumbilityScoring(MixEnum.Phoenix, false);
         var builder = new PumbilityPoolCompositionBuilder(MixEnum.Phoenix);
         builder.Add(Pool(scoring, ChartType.Single, level: 20, score: 985_000, PhoenixPlate.PerfectGame));

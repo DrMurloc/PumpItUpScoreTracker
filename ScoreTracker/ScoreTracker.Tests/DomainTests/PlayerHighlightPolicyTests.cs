@@ -18,7 +18,6 @@ public sealed class PlayerHighlightPolicyTests
 {
     private static readonly DateTimeOffset When = new(2026, 7, 12, 0, 0, 0, TimeSpan.Zero);
 
-    // "Expert Lv. 4" is a shipped Phoenix difficulty title (Category "Difficulty").
     private const string DifficultyTitle = "Expert Lv. 4";
 
     private static ScoreHighlightsCapturedEvent Event(MixEnum mix,
@@ -58,8 +57,6 @@ public sealed class PlayerHighlightPolicyTests
         return new RaritySnapshot(pgs, activePlayers);
     }
 
-    // Default player: zero competitive level, so the folder-debut gate never blocks unless a test
-    // supplies one. Field order mirrors PlayerStatsRecord; only the competitive levels vary.
     private static PlayerStatsRecord Stats(double singles = 0, double doubles = 0, double overall = 0) =>
         new(Guid.NewGuid(), 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, overall, singles, doubles);
 
@@ -80,7 +77,6 @@ public sealed class PlayerHighlightPolicyTests
         Assert.Equal(WinKind.FolderProgress, win.Kind);
         Assert.Equal("S22", win.Difficulty);
         Assert.Equal(80, win.Rank);
-        // Detail is null when the tier is the news, so the row reads "80% of S22".
         Assert.Null(win.Detail);
     }
 
@@ -110,7 +106,6 @@ public sealed class PlayerHighlightPolicyTests
             Charts(), Snapshot());
 
         Assert.Empty(below);
-        // Detail carries the grade when the grade is the news, so the row reads "S22 now S".
         Assert.Equal("S", Assert.Single(atS).Detail);
     }
 
@@ -118,7 +113,6 @@ public sealed class PlayerHighlightPolicyTests
     [Trait("Verifies", "BIGWIN-003")]
     public void ALampDoesNotDoubleUpAsProgressAndACompletion()
     {
-        // FolderPassLamp and FolderProgress both fire at 100% — the feed shows one row.
         var wins = Classify(
             Event(MixEnum.Phoenix, Array.Empty<ScoreHighlightsCapturedEvent.HighlightedChange>(),
                 FolderPassLamp("S24"),
@@ -147,7 +141,6 @@ public sealed class PlayerHighlightPolicyTests
     [Trait("Verifies", "BIGWIN-004")]
     public void AnyEarnedTitleIsAWinWithNoRarityClaim()
     {
-        // "All titles are big titles" (owner, 2026-08-14) — no rarity gate, no population read.
         var wins = Classify(
             Event(MixEnum.Phoenix, Array.Empty<ScoreHighlightsCapturedEvent.HighlightedChange>(),
                 TitleCompleted("SCROOGE")),
@@ -163,7 +156,6 @@ public sealed class PlayerHighlightPolicyTests
     [Trait("Verifies", "BIGWIN-004")]
     public void TheDefaultTitleNeverAnnounces()
     {
-        // A first import "earns" the account's default title; that is noise, not news.
         var phoenix = Classify(
             Event(MixEnum.Phoenix, Array.Empty<ScoreHighlightsCapturedEvent.HighlightedChange>(),
                 TitleCompleted("Beginner")),
@@ -256,7 +248,7 @@ public sealed class PlayerHighlightPolicyTests
 
         var win = Assert.Single(wins);
         Assert.Equal(WinKind.PeerElite, win.Kind);
-        Assert.Equal(1, win.Rank); // #1 — nobody beat you; the widget renders "#1 of all peers"
+        Assert.Equal(1, win.Rank);
     }
 
     [Fact]
@@ -271,8 +263,8 @@ public sealed class PlayerHighlightPolicyTests
 
         var win = Assert.Single(wins);
         Assert.Equal(WinKind.PeerElite, win.Kind);
-        Assert.Equal(4, win.Rank);           // 3 beat you → position #4
-        Assert.Equal(0.04, win.RarityShare); // 4/100 → widget shows "top 4%"
+        Assert.Equal(4, win.Rank);
+        Assert.Equal(0.04, win.RarityShare);
     }
 
     [Fact]
@@ -333,7 +325,6 @@ public sealed class PlayerHighlightPolicyTests
     [Trait("Verifies", "BIGWIN-002")]
     public void APerfectGameIsNeverAlsoCountedAsPeerElite()
     {
-        // A PG flagged ScoreQuality90 but common sitewide must produce NO win (not a peer-elite line).
         var chartId = Guid.NewGuid();
         var wins = Classify(
             Event(MixEnum.Phoenix, new[]
@@ -438,7 +429,6 @@ public sealed class PlayerHighlightPolicyTests
     [Trait("Verifies", "BIGWIN-002")]
     public void AFolderDebutIsGatedByTheCompetitiveLevelForItsOwnType()
     {
-        // A Singles folder gates on Singles competitive level, not the higher Doubles one.
         var chartId = Guid.NewGuid();
         var wins = Classify(
             Event(MixEnum.Phoenix,
@@ -449,8 +439,6 @@ public sealed class PlayerHighlightPolicyTests
         var win = Assert.Single(wins);
         Assert.Equal(WinKind.FolderFirst, win.Kind);
     }
-
-    // ---- pumbility ladder roll-up (owner, 2026-08-14; feeds only, the card stays loud) ----
 
     [Fact]
     [Trait("Verifies", "BIGWIN-004")]
@@ -464,8 +452,8 @@ public sealed class PlayerHighlightPolicyTests
 
         var win = Assert.Single(wins);
         Assert.Equal(WinKind.PumbilityTitleSpan, win.Kind);
-        Assert.Equal("[S] ADVANCED LV.9", win.TitleName); // the rung reached
-        Assert.Equal("[S] ADVANCED LV.6", win.Detail);    // the first rung crossed
+        Assert.Equal("[S] ADVANCED LV.9", win.TitleName);
+        Assert.Equal("[S] ADVANCED LV.6", win.Detail);
     }
 
     [Fact]
@@ -502,8 +490,6 @@ public sealed class PlayerHighlightPolicyTests
     [Trait("Verifies", "BIGWIN-004")]
     public void PhoenixDifficultyChainsDoNotRollUp()
     {
-        // Only the pumbility pool ladders roll (owner: "specifically only the pumbility titles") —
-        // a Phoenix difficulty chain prints one row per rung.
         var wins = Classify(
             Event(MixEnum.Phoenix, Array.Empty<ScoreHighlightsCapturedEvent.HighlightedChange>(),
                 TitleCompleted("Expert Lv. 1"), TitleCompleted("Expert Lv. 2")),
@@ -512,8 +498,6 @@ public sealed class PlayerHighlightPolicyTests
         Assert.Equal(2, wins.Count);
         Assert.All(wins, w => Assert.Equal(WinKind.BigTitle, w.Kind));
     }
-
-    // ---- the PUMBILITY level crossing (docs/design/pumbility-levels.md §5) ----
 
     [Fact]
     [Trait("Verifies", "BIGWIN-005")]
@@ -526,7 +510,6 @@ public sealed class PlayerHighlightPolicyTests
 
         var win = Assert.Single(wins);
         Assert.Equal(WinKind.PumbilityLevelUp, win.Kind);
-        // Rank carries the badge index reached — DIAMOND LV.4 — and PoolValue the raw pool.
         Assert.Equal(24, win.Rank);
         Assert.Equal(17_602.69, win.PoolValue);
     }
@@ -547,9 +530,6 @@ public sealed class PlayerHighlightPolicyTests
     [Trait("Verifies", "BIGWIN-005")]
     public void AGemTitleInTheSameBatchOutranksTheLevelRow()
     {
-        // Crossing into RED BERYL LV.1 IS the [P.B] RED BERYL title; when the batch completed it,
-        // the title is the sentence and the level row stands down. This is the owner's "didn't
-        // change titles but changed levels", stated from the other side.
         var wins = Classify(
             Event(MixEnum.Phoenix2, Array.Empty<ScoreHighlightsCapturedEvent.HighlightedChange>(),
                 PumbilityGain(17_950, 18_010), TitleCompleted("[P.B] RED BERYL")),
@@ -563,7 +543,6 @@ public sealed class PlayerHighlightPolicyTests
     [Trait("Verifies", "BIGWIN-005")]
     public void ASinglesLadderTitleNeverSuppressesTheLevel()
     {
-        // The [S]/[D] ladders have no levels — completing one says nothing about the gem ladder.
         var wins = Classify(
             Event(MixEnum.Phoenix2, Array.Empty<ScoreHighlightsCapturedEvent.HighlightedChange>(),
                 PumbilityGain(17_410.38, 17_602.69), TitleCompleted("[S] ADVANCED LV.2")),
@@ -588,7 +567,6 @@ public sealed class PlayerHighlightPolicyTests
     [Trait("Verifies", "BIGWIN-006")]
     public void ATopHardmodePlaceIsAWinAndAnOrdinaryOneIsNot()
     {
-        // Gated like TopPumbility: a place nobody would mention is not a significant win.
         var top = ClassifyHardmode(HardmodeGain(2999, 3339, "3|301"));
         var ordinary = ClassifyHardmode(HardmodeGain(2999, 3339, "102|301"));
 
@@ -600,8 +578,6 @@ public sealed class PlayerHighlightPolicyTests
     [Trait("Verifies", "BIGWIN-006")]
     public void CrossingAHardmodeRungIsAWinWithoutARankGate()
     {
-        // Roughly a tenth of rated accounts clear BRONZE at all, so crossing one is already
-        // uncommon - which is what a significant win is meant to be.
         var wins = ClassifyHardmode(HardmodeGain(9800, 10200, "140|301"));
 
         Assert.Contains(wins, w => w.Kind == WinKind.HardmodeTitle);
@@ -629,9 +605,6 @@ public sealed class PlayerHighlightPolicyTests
     [Trait("Verifies", "BIGWIN-006")]
     public void OnlyTheCombinedPoolReachesTheFeeds()
     {
-        // The per-type pools announce on the session page and in Discord, where the reader
-        // asked for this player. A feed is other people's moments, and three rows for one
-        // batch would crowd out two other players.
         var wins = ClassifyHardmode(new PlayerMilestoneRecord(
             MilestoneKind.HardmodeSinglesPumbilityGain, null, When, 1995, 2244, null, "1|257"));
 

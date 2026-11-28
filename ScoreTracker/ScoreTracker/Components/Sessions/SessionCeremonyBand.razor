@@ -1,8 +1,6 @@
 ﻿@using ScoreTracker.Web.Services
 @namespace ScoreTracker.Web.Components
 
-@* The answer, above the fold. A session that moved nothing still renders the band — the
-   current numbers are the anchor — so the shape never changes under a quiet session. *@
 <div class="sbd-ceremony" data-testid="session-ceremony">
     <div class="sbd-pumb">
         <div class="sbd-eyebrow">PUMBILITY</div>
@@ -22,8 +20,6 @@
         {
             <div class="sbd-rank">
                 <span class="sbd-eyebrow">@L["World"]</span>
-                @* The tilde is not decoration: this is our pool placed on a board swept weekly,
-                   not a rank read back from it, so the date rides alongside. *@
                 <span class="sbd-rank-value">~#@Ceremony.OfficialRank</span>
                 @if (Ceremony.OfficialRankOld is { } was && was > Ceremony.OfficialRank)
                 {

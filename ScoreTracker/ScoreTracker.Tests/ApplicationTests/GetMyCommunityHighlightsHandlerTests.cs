@@ -73,10 +73,6 @@ public sealed class GetMyCommunityHighlightsHandlerTests
         Assert.Equal(WinKind.NotablePg, record.Wins.Single().Kind);
     }
 
-    /// <summary>
-    ///     The index decides the order, and the payload query is free to answer in any order at
-    ///     all — so the handler has to re-impose it rather than trust what comes back.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "BIGWIN-011")]
     public async Task KeepsTheIndexsOrderRatherThanThePayloadQuerys()
@@ -93,10 +89,6 @@ public sealed class GetMyCommunityHighlightsHandlerTests
         Assert.Equal(new[] { first, second }, feed.Select(r => r.EventId));
     }
 
-    /// <summary>
-    ///     Retention lives on the payload, so an index row can outlive the wins it points at for
-    ///     as long as it takes the next purge to run. That row is a gap, not a crash.
-    /// </summary>
     [Fact]
     public async Task DropsEventsWhosePayloadHasAgedOut()
     {

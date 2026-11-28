@@ -17,10 +17,6 @@
 @using Chart = ScoreTracker.SharedKernel.Models.Chart
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 
-@* The one page for looking at a player (docs/design/player-page-and-site-search.md). The root of a
-   family that already existed — /Player/{id}/Sessions and /Player/{id}/PhoenixRecap — and the page
-   the community leaderboard and the rivals roster both land on. Who may look is the profile read's
-   business: it answers null to anyone the player is hidden from, and the page goes home. *@
 <PageTitle>@(_profile == null ? L["Player"] : (string)_profile.PlayerName)</PageTitle>
 
 <div class="ph-page">
@@ -35,8 +31,6 @@ else if (_profile != null)
             @if (HasRatings)
             {
                 <div class="ph-pum">
-                    @* The level gem belongs to a mix with the gem ladder; on Phoenix the number stands
-                       by itself. It self-hides on a 404 until the art is mirrored. *@
                     @if (_currentMix.UsesPhoenix2Pumbility())
                     {
                         <PumbilityLevelBadge Level="Phoenix2PumbilityLevel.From(_currentMix, _profile.Pumbility)" Height="60"/>
@@ -55,8 +49,6 @@ else if (_profile != null)
                     {
                         <MudText Typo="Typo.body2" Class="mud-text-secondary">@((string)_profile.Country.Value)</MudText>
                     }
-                    @* Why you can see a private player: the tags name the basis — your rival, and
-                       each user-created community you share, by its own name. *@
                     @if (_profile.Visibility.IsYourRival || _profile.Visibility.SharedCommunities.Count > 0)
                     {
                         <div class="d-flex flex-wrap gap-2 mt-2">
@@ -81,8 +73,6 @@ else if (_profile != null)
                 }
             </div>
         </div>
-        @* Ratings are Phoenix-lineage and come back empty on a legacy mix; the page hides what they
-           feed rather than printing zeros as if they were measurements. *@
         @if (HasRatings)
         {
             <div class="cmp-tiles">
@@ -94,7 +84,6 @@ else if (_profile != null)
         }
     </MudPaper>
 
-    @* Official tiles are strictly if-applicable: no import-stamped link → no card. *@
     @if (_standing != null)
     {
         <MudPaper Class="pa-4 mb-4" data-testid="official-boards">
@@ -135,9 +124,6 @@ else if (_profile != null)
         </MudPaper>
     }
 
-    @* Singles and doubles are separate folders with separate standings, so they get separate
-       graphs (docs/design/folder-level-progression.md §6). Column height is the folder's real
-       chart count; the fill is the folder's grade spectrum. *@
     <MudPaper Class="pa-4 mb-4">
         <MudText Typo="Typo.h6" Class="mb-1">@L["Folder Completion"]</MudText>
         <div class="cmp-folder-pair">
@@ -146,8 +132,6 @@ else if (_profile != null)
         </div>
     </MudPaper>
 
-    @* You against them — signed in, and not looking at yourself. The component takes the resolved
-       subject; a folder is picked to open on, All folders is a click away. *@
     @if (ShowsHeadToHead)
     {
         <MudPaper Class="pa-4 mb-4" data-testid="head-to-head">
@@ -158,8 +142,6 @@ else if (_profile != null)
         <ChartDetailsDialog @bind-Visible="_detailsOpen" Chart="_detailsChart" Mix="_currentMix"></ChartDetailsDialog>
     }
 
-    @* Sessions and the recap keep their own gate — public or you — so the links appear only where
-       they would open. *@
     @if (_profile.Visibility.IsPublic || _profile.Visibility.IsYou)
     {
         <MudPaper Class="pa-4">
@@ -189,17 +171,11 @@ else if (_profile != null)
     private IReadOnlyDictionary<Guid, Chart> _charts = new Dictionary<Guid, Chart>();
     private MixEnum _currentMix = MixEnum.Phoenix;
 
-    // PUMBILITY and the rating tiles exist only where a formula does — a Phoenix-scored mix
-    // without one (Rise) hides them rather than printing zeros. Competitive level exists on
-    // every Phoenix-scored mix.
     private bool HasRatings => _currentMix.HasPumbility();
     private bool HasCompetitive => !_currentMix.UsesLegacyScoring();
 
-    // The doubles folder's own type labels its level: D, or HD on RISE.
     private string DoublesShortHand => ChartTypeCategory.Double.TypeOn(_currentMix).GetShortHand();
 
-    // piugame publishes each chart board 300 deep on Phoenix 2 and 100 deep on Phoenix, so a
-    // placement is a "Top 300" or a "Top 100" by mix.
     private int BoardDepth => _currentMix == MixEnum.Phoenix2 ? 300 : 100;
 
     private ChartTypeCategory _compareFolder = ChartTypeCategory.Double;
@@ -212,11 +188,8 @@ else if (_profile != null)
 
     private string MyAvatar => CurrentUser.IsLoggedIn ? CurrentUser.User.ProfileImage.ToString() : string.Empty;
 
-    // Low folders exist but tell little at a glance — the graph starts where content does.
     private const int MinFolderLevel = 6;
 
-    // Both graphs share one height scale so the two disciplines stay visually comparable —
-    // a level's column means the same thing whichever half of the pair it sits in.
     private RenderFragment RenderFolderGraph(ChartType type, string title, string headClass) =>@<div>
         <div class="cmp-folder-head @headClass">@title</div>
         <div class="cmp-folders">
@@ -241,8 +214,6 @@ else if (_profile != null)
         </div>
     </div>;
 
-    // The payload carries a grade histogram rather than a chart-by-chart list; the spectrum
-    // wants the list, and best-first is the order it draws in.
     private static IReadOnlyList<PhoenixLetterGrade> Expand(PlayerFolderCompletionRecord folder) =>
         folder.GradeCounts
             .OrderByDescending(kv => kv.Key)
@@ -259,8 +230,6 @@ else if (_profile != null)
     {
         _currentMix = await UiSettings.GetSelectedMix();
 
-        // Null is "no such player" and "not yours to look at" alike; both go home, the way the
-        // Sessions page does. The read is what gates — this is presentation.
         _profile = await Mediator.Send(new GetPlayerProfileQuery(UserIdParam, _currentMix));
         if (_profile == null)
         {
@@ -268,17 +237,12 @@ else if (_profile != null)
             return;
         }
 
-        // The official site publishes boards for the current generation only, so an older mix
-        // has no standing to ask about.
         _standing = _currentMix.HasOfficialBoards()
             ? await Mediator.Send(new GetOfficialPlayerStandingQuery(_currentMix, UserIdParam))
             : null;
         _charts = await ChartCatalog.GetCharts(_currentMix);
         _loading = false;
 
-        // The comparison opens on the pairing that means the most: the chart type where the
-        // two competitive levels sit closest, at the folder between them. A legacy mix has no
-        // competitive level to centre on, so it opens unfiltered.
         if (ShowsHeadToHead)
         {
             _compareLevel = null;
@@ -298,7 +262,6 @@ else if (_profile != null)
         }
     }
 
-    /// <summary>Null level is "All folders" — the query treats a missing folder as unfiltered.</summary>
     private async Task OnFolderChanged((ChartTypeCategory Category, int? Level) folder)
     {
         _compareFolder = folder.Category;

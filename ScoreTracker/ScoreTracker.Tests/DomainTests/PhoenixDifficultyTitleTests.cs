@@ -63,7 +63,6 @@ public sealed class PhoenixDifficultyTitleTests
         var title = Title(level: 20);
         var chart = new ChartBuilder().WithLevel(20).Build();
 
-        // 950000 falls in the AAA bracket; modifier is the static value the enum reports.
         var attempt = Attempt(950000);
         var expected = level.BaseRating * PhoenixLetterGrade.AAA.GetModifier();
 

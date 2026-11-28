@@ -21,11 +21,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The Breakdown page's last block (docs/design/pumbility-overhaul.md §3.11, D57): the curve,
-///     then the control row, then the fifty; the density and the folds are this page's own
-///     settings; the identity chips are read for the fifty on screen and nothing more.
-/// </summary>
 public sealed class PumbilityPoolSectionTests : ComponentTestBase
 {
     private static readonly Guid Me = Guid.NewGuid();
@@ -39,12 +34,8 @@ public sealed class PumbilityPoolSectionTests : ComponentTestBase
             c.Now == new DateTimeOffset(2026, 9, 5, 0, 0, 0, TimeSpan.Zero)));
         Mediator.Setup(m => m.Send(It.IsAny<GetChartIdentityQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, ChartIdentityRecord>());
-        // Every card on this list carries the viewer's own score, and a score on this site is
-        // coloured by where it stands among their peers. Empty, not absent: the handler answers
-        // only for charts they hold, and never returns null.
         Mediator.Setup(m => m.Send(It.IsAny<GetPeerStandingsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((IReadOnlyDictionary<Guid, PeerStanding>)new Dictionary<Guid, PeerStanding>());
-        // The cards gate their tooltips on RendererInfo; declare the render world so bUnit can supply it.
         this.RenderInteractive();
     }
 
@@ -62,8 +53,6 @@ public sealed class PumbilityPoolSectionTests : ComponentTestBase
         var card = cut.Markup.IndexOf("tier-chart-card", StringComparison.Ordinal);
         Assert.True(curve >= 0 && curve < controls && controls < card, "curve, then controls, then the fifty");
         Assert.Equal(3, cut.FindAll(".tier-chart-card").Count);
-        // Download and the density trio at the row's end; nothing on its left — no grouping to
-        // choose, no energy to read, no switch.
         Assert.NotNull(cut.Find("[data-testid=pool-download]"));
         foreach (var density in new[] { "Comfortable", "Compact", "Table" })
             Assert.NotNull(cut.Find($"[data-testid=pool-controls] button[aria-label={density}]"));
@@ -81,7 +70,6 @@ public sealed class PumbilityPoolSectionTests : ComponentTestBase
         await cut.Find("[data-testid=pool-controls] button[aria-label=Compact]").ClickAsync(new MouseEventArgs());
 
         Assert.NotEmpty(cut.FindAll(".tier-chart-card-compact"));
-        // Per page (UX rule 5): the Breakdown page's own key, never Play's.
         Mock.Get(Services.GetRequiredService<IUiSettingsAccessor>())
             .Verify(s => s.SetSetting(PumbilityPoolSection.DensitySettingKey, "Compact", It.IsAny<CancellationToken>()),
                 Times.Once);
@@ -90,7 +78,6 @@ public sealed class PumbilityPoolSectionTests : ComponentTestBase
     [Fact]
     public void TheIdentityChipsAreReadForTheFiftyOnScreenOnly()
     {
-        // Seven charts in the catalog, three in the pool: the read names the three.
         var f = new Fixture(poolSize: 3, extraCharts: 4);
 
         var cut = RenderComponent<PumbilityPoolSection>(p => p.Add(x => x.Page, f.Page).Add(x => x.Charts, f.Charts));
@@ -117,9 +104,6 @@ public sealed class PumbilityPoolSectionTests : ComponentTestBase
     [Trait("Verifies", "PMBBRK-019")]
     public void ASavedFoldAppliesEvenWhenTheSettingLandsAfterTheFirstPaint()
     {
-        // The settings accessor is a database round trip, so the block paints once before it
-        // answers; the list has to take the folds when they arrive rather than keep its first
-        // copy (bug check, 2026-09-05). Two charts a sigma apart band into two sections.
         var folds = new TaskCompletionSource<string?>();
         Mock.Get(Services.GetRequiredService<IUiSettingsAccessor>())
             .Setup(s => s.GetSetting(PumbilityPoolSection.CollapsedSettingKey, It.IsAny<CancellationToken>(), It.IsAny<Guid?>()))
@@ -134,8 +118,6 @@ public sealed class PumbilityPoolSectionTests : ComponentTestBase
         Assert.Empty(cut.FindAll("[data-testid=ppl-section-VeryEasy] .tier-section-body"));
         Assert.NotEmpty(cut.FindAll("[data-testid=ppl-section-Hard] .tier-section-body"));
     }
-
-    // ------------------------------------------------------------------ fixture
 
     private sealed class Fixture
     {

@@ -5,11 +5,6 @@
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 @namespace ScoreTracker.Web.Components
 
-@* What a Phoenix 1 record is worth under Phoenix 2's rules. The headline is the two pools'
-   singles/doubles split side by side: Phoenix 2 pays a Singles chart one level up the base
-   curve, so a doubles pool can become a singles pool and a player's whole grind priority
-   inverts. Nothing else on the site can tell them that
-   (docs/design/pumbility-overhaul.md §5). *@
 <div class="pmb-flip">
     <div class="pmb-flip-grid">
         <div>
@@ -56,11 +51,6 @@
         </p>
     }
 
-    @* Where the record lands on all three ladders, not just the selected pool -- the argument
-       is what the whole Phoenix 1 account is worth here. The wording is conditional and every
-       chip carries the pool value behind it, because these are emphatically NOT titles held:
-       at a launch these and the rails on PUMBILITY Breakdown say opposite things about the same three
-       ladders, and that contrast is the point (§8.2). *@
     @if (Carryover.ProjectedTitles.Any(t => t.Title != null))
     {
         <div class="pmb-lands">
@@ -107,7 +97,6 @@
     [Parameter] [EditorRequired] public IReadOnlyDictionary<Guid, Chart> Charts { get; set; } =
         new Dictionary<Guid, Chart>();
 
-    /// <summary>Did the pool actually change hands between types? Only then is the sentence true.</summary>
     private bool Flipped =>
         Carryover.Phoenix1SinglesInPool < Carryover.Phoenix1DoublesInPool &&
         Carryover.SinglesInPool > Carryover.DoublesInPool;

@@ -28,17 +28,11 @@ namespace ScoreTracker.PlayerProgress.Infrastructure
             _factory = factory;
         }
 
-        // A Viewer key: the season's stats row is a different row, and this is where that lands.
         private static string CacheKey(MixEnum mix, Guid userId, SeasonId season)
         {
             return CacheKeys.Viewer(nameof(EFPlayerStatsRepository), mix, season, userId);
         }
 
-        /// <summary>
-        ///     The stats table as one season sees it: the AllTime filter's rows, or — that filter
-        ///     dropped by name, never wholesale — the rows carrying <paramref name="season" />
-        ///     (docs/design/seasons.md D12).
-        /// </summary>
         private static IQueryable<PlayerStatsEntity> Stats(ChartAttemptDbContext database, SeasonId season)
         {
             if (season.IsAllTime) return database.Set<PlayerStatsEntity>();
@@ -148,8 +142,6 @@ namespace ScoreTracker.PlayerProgress.Infrastructure
             return await _cache.GetOrCreateAsync(CacheKey(mix, userId, season), async o =>
             {
                 await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-                // A season's entry is short-lived instead of evicted: the wipe cannot enumerate
-                // seasons from here, and the nightly rollup rewrites every season row anyway.
                 o.AbsoluteExpiration = DateTimeOffset.Now +
                                        (season.IsAllTime ? TimeSpan.FromMinutes(30) : TimeSpan.FromMinutes(5));
 
@@ -207,8 +199,6 @@ namespace ScoreTracker.PlayerProgress.Infrastructure
             var query = database.Set<PlayerStatsEntity>().Where(p => p.MixId == mixId);
             var min = competitiveLevel - range;
             var max = competitiveLevel + range;
-            // The mix says which of its types fills the Singles and Doubles folders, so RISE's
-            // half-doubles read the doubles level.
             if (chartType == null)
                 query = query.Where(p => p.CompetitiveLevel >= min && p.CompetitiveLevel <= max);
             else if (chartType == ChartTypeCategory.Single.TypeOn(mix))
@@ -224,10 +214,6 @@ namespace ScoreTracker.PlayerProgress.Infrastructure
         {
             await using var database = await _factory.CreateDbContextAsync(cancellationToken);
             var mixId = MixIds.For(mix);
-            // SinglesRating and DoublesRating ARE the per-type pools — each type's top fifty summed,
-            // stored unrounded (docs/UX-GUIDELINES.md, the PUMBILITY precision rule) — and
-            // SkillRating the merged one. The window is inclusive at both ends (D53). The mix says which
-            // of its types fills each pool, so RISE's half-doubles read the doubles pool.
             var query = database.Set<PlayerStatsEntity>().Where(p => p.MixId == mixId);
             if (chartType == ChartTypeCategory.Single.TypeOn(mix))
                 query = query.Where(p => p.SinglesRating >= minimumPool && p.SinglesRating <= maximumPool);
@@ -238,10 +224,6 @@ namespace ScoreTracker.PlayerProgress.Infrastructure
             return await query.Select(p => p.UserId).Distinct().ToArrayAsync(cancellationToken);
         }
 
-        /// <summary>
-        ///     One band of a ladder (D68). Half-open on purpose: the peer window above is a distance
-        ///     from a pool and takes both ends, while a band ends where the next rung's title begins.
-        /// </summary>
         public async Task<IEnumerable<Guid>> GetPlayersInPoolBand(MixEnum mix, PumbilityPool pool, double floor,
             double? ceiling, CancellationToken cancellationToken)
         {
@@ -273,9 +255,6 @@ namespace ScoreTracker.PlayerProgress.Infrastructure
         {
             await using var database = await _factory.CreateDbContextAsync(cancellationToken);
             var mixId = MixIds.For(mix);
-            // The mix wipe crosses seasons (docs/design/seasons.md D12): every filter dropped, so a
-            // player's season rows go with the all-time one they were computed beside. Only the
-            // all-time cache entry is addressable from here; a season's runs on a short TTL.
             await database.Set<PlayerStatsEntity>().IgnoreQueryFilters()
                 .Where(p => p.UserId == userId && p.MixId == mixId)
                 .ExecuteDeleteAsync(cancellationToken);

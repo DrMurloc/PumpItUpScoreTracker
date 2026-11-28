@@ -13,11 +13,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The one-time Hardmode advert at the top of the Sessions page
-///     (docs/design/hardmode-leaderboard.md D31): the owner's page, Phoenix 2, Hardmode off, not
-///     dismissed — and nothing otherwise.
-/// </summary>
 public sealed class HardmodeBannerTests : ComponentTestBase
 {
     private static readonly Guid Owner = Guid.NewGuid();

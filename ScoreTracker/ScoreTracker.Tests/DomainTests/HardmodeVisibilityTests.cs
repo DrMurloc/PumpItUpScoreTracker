@@ -7,10 +7,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     What "Hardmode off" strips (docs/design/hardmode-leaderboard.md D30) — exactly the Hardmode
-///     facts, and never a neighbour that shares a row with them.
-/// </summary>
 public sealed class HardmodeVisibilityTests
 {
     private static readonly DateTimeOffset When = new(2026, 9, 15, 11, 14, 0, TimeSpan.Zero);

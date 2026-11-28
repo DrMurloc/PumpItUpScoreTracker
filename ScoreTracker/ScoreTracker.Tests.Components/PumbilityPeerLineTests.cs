@@ -7,13 +7,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The peer line above the Play list (docs/design/pumbility-overhaul.md §3.3, D28): the dark
-///     state and only the dark state — "N/50 charts" for a Phoenix 2 type whose pool is not yet
-///     full, with the gate in the tooltip. A lit type says nothing here: its count is what the
-///     roster below the list says (owner, field test round two), and a competitive band is always
-///     lit, so Phoenix 1 never renders a line at all.
-/// </summary>
 public sealed class PumbilityPeerLineTests : ComponentTestBase
 {
     [Fact]
@@ -70,8 +63,6 @@ public sealed class PumbilityPeerLineTests : ComponentTestBase
     [Trait("Verifies", "PMBPLAY-010")]
     public void ACompetitiveBandRendersNothing()
     {
-        // Phoenix 1's peers are the competitive band, which is lit at any pool size (D43) — so
-        // there is no dark state to explain and no line.
         var cut = RenderComponent<PumbilityPeerLine>(p => p
             .Add(x => x.Peers, new Dictionary<ChartType, PeerGroup>
             {

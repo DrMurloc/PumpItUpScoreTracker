@@ -19,9 +19,6 @@ internal sealed class EFScoreHighlightRepository : IScoreHighlightRepository
     public async Task UpsertFlags(MixEnum mix, Guid userId, IEnumerable<ScoreHighlightWrite> highlights,
         CancellationToken cancellationToken)
     {
-        // Flagless rows are real: a score's peer percentile is captured whether or not it
-        // cleared any flag, because the page colours every row by it. Rows carrying neither a
-        // flag nor detail are the only ones with nothing to say.
         var writes = highlights.Where(h => h.Flags != HighlightFlags.None || h.Detail != null).ToArray();
         if (!writes.Any()) return;
 
@@ -36,10 +33,6 @@ internal sealed class EFScoreHighlightRepository : IScoreHighlightRepository
 
         foreach (var write in writes)
         {
-            // Capture and the rating saga's competitive-improver pass race in either
-            // order — OR-ing into whichever row exists keeps both writers additive.
-            // (A simultaneous first-write can still duplicate a row; readers group by
-            // chart, so a duplicate is cosmetic rather than corrupting.)
             var row = existing.FirstOrDefault(e => e.ChartId == write.ChartId && e.SessionId == write.SessionId);
             if (row != null)
             {
@@ -69,7 +62,6 @@ internal sealed class EFScoreHighlightRepository : IScoreHighlightRepository
         await database.SaveChangesAsync(cancellationToken);
     }
 
-    // Detail is set once by capture; the improver pass carries none, so fill only nulls.
     private static void MergeDetail(ScoreHighlightEntity row, HighlightDetail? detail)
     {
         if (detail == null) return;

@@ -10,10 +10,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     Reading the Hardmode switch (docs/design/hardmode-leaderboard.md D30) — the one read the session
-///     page, the Discord card and the feed capture all go through.
-/// </summary>
 public sealed class HardmodeOptInTests
 {
     private static readonly Guid Player = Guid.NewGuid();
@@ -46,8 +42,6 @@ public sealed class HardmodeOptInTests
     [Fact]
     public async Task ACancelledReadIsNotSwallowed()
     {
-        // Off is the answer to a failure, not to the caller giving up: a cancelled circuit or
-        // consumer has to stop, not carry on as if the player had switched Hardmode off.
         using var cancelled = new CancellationTokenSource();
         await cancelled.CancelAsync();
         _mediator.Setup(m => m.Send(It.IsAny<GetUserUiSettingsQuery>(), It.IsAny<CancellationToken>()))

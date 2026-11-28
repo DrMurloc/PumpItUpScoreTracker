@@ -12,12 +12,6 @@ public sealed class PumbilityProjectionCacheConsumerTests
 {
     private static readonly Guid UserId = Guid.NewGuid();
 
-    /// <summary>
-    ///     The projection prices its targets off the player's competitive level, which lives in the
-    ///     stats the rating step writes after the score event. An import announces the moment it has
-    ///     saved, so a page loaded in between caches a projection on the old level — a first import's
-    ///     is empty — and without this eviction it would stand for a day.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "PMBPLAY-009")]
     public async Task RecalculatedStatsDropTheProjectionBuiltBeforeThem()

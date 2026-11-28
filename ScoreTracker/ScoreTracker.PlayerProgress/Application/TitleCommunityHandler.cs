@@ -8,18 +8,10 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.PlayerProgress.Application;
 
-/// <summary>
-///     The community side of titles: how rare each one is, and who holds a given one. Reads
-///     only — the titles page used to reach for the repositories itself,
-///     which is what these two queries exist to stop.
-/// </summary>
 internal sealed class TitleCommunityHandler :
     IRequestHandler<GetTitleRarityQuery, TitleRarityRecord>,
     IRequestHandler<GetTitleHoldersQuery, TitleHoldersRecord>
 {
-    // The eight total-pool [P.B] rungs are the only titles whose holders subdivide by level.
-    // Resolved from the shipped taxonomy rather than spelled out, so a renamed gem cannot leave
-    // a stale name behind here.
     private static readonly IReadOnlySet<Name> TotalPumbilityGems = Phoenix2TitleList.BuildList()
         .OfType<Phoenix2PumbilityTitle>()
         .Where(t => t.Pool == PumbilityPool.Total)
@@ -53,7 +45,6 @@ internal sealed class TitleCommunityHandler :
 
         var users = (await _users.GetUsers(standing, cancellationToken)).ToDictionary(u => u.Id);
 
-        // A private profile stays out of the list entirely; the drawer only learns how many.
         var holders = standing
             .Where(id => users.TryGetValue(id, out var user) && user.IsPublic)
             .Select(id => new TitleHolder(users[id]))
@@ -61,8 +52,6 @@ internal sealed class TitleCommunityHandler :
 
         holders = await AttachPools(request, holders, cancellationToken);
 
-        // Pool-less titles all sort by name (every pool is null); the gem rungs read strongest
-        // first, which is the order their level groups render in.
         return new TitleHoldersRecord(
             holders
                 .OrderByDescending(h => h.TotalPumbility ?? double.MinValue)
@@ -71,11 +60,6 @@ internal sealed class TitleCommunityHandler :
             standing.Length - holders.Length, climbedPast);
     }
 
-    /// <summary>
-    ///     On the eight total-PUMBILITY gems the drawer subdivides holders by level, and the level
-    ///     is a function of the pool — so those rungs, and only those, pay one extra batch read.
-    ///     The pool rides the record raw; presentation is the only thing that rounds one.
-    /// </summary>
     private async Task<TitleHolder[]> AttachPools(GetTitleHoldersQuery request, TitleHolder[] holders,
         CancellationToken cancellationToken)
     {
@@ -90,12 +74,6 @@ internal sealed class TitleCommunityHandler :
             .ToArray();
     }
 
-    /// <summary>
-    ///     Splits a rung's holders into the ones standing on it and the ones who have climbed
-    ///     past. Off a ladder every holder is standing on it, and one read answers that. On a
-    ///     ladder it takes the whole rail in one read instead — the rungs above this one are
-    ///     what say whether a holder has moved on, and asking per rung would be N queries.
-    /// </summary>
     private async Task<(Guid[] Standing, int ClimbedPast)> WhoIsStandingHere(GetTitleHoldersQuery request,
         CancellationToken cancellationToken)
     {

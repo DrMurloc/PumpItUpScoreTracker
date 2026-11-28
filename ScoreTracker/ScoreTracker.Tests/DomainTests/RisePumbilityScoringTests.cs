@@ -7,11 +7,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     Both RISE mixes price PUMBILITY with Phoenix 2's formula, read by Phoenix 2's rules
-///     (docs/design/rise.md D29, D30). Rise's half-doubles are its doubles, so one prices at its
-///     printed level the way a Phoenix 2 Double does; everything else matches Phoenix 2 cell for cell.
-/// </summary>
 public sealed class RisePumbilityScoringTests
 {
     public static TheoryData<MixEnum> EveryMix()

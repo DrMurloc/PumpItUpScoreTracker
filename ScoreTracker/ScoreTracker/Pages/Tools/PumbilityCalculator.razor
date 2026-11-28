@@ -14,13 +14,6 @@
 @inject NavigationManager Nav
 @inject ICurrentUserAccessor CurrentUser
 
-@* The PUMBILITY formula page (docs/design/pumbility-calculator.md). Static SSR — no
-   @rendermode — so the formula, every constant, both chart types' tables and the ruler are
-   real HTML a crawler reads; the head is StaticHeadResolver's, keyed off the route. What
-   moves (the type toggle, the table's contour click, the quick calculator) is
-   pumbility-calculator.js working on this markup and on the constants block each type block
-   emits. One URL per mix; the bare route serves the viewer's mix. *@
-
 @if (_model != null)
 {
     <div class="pc-page" data-pc-page data-pc-default-type="@ChartType.Single">
@@ -32,10 +25,6 @@
                     {
                         <span class="pc-sep">·</span><a href="@PumbilityCalculatorMixes.PathFor(other)">@other.GetName() →</a>
                     }
-                    @* The way back to the number this page is the formula for, and the return
-                       trip for the link on the section's own eyebrow (D49). Signed in only: the
-                       PUMBILITY section sends an anonymous visitor to the front door, so an
-                       always-on link would be a dead end for the readers this page exists for. *@
                     @if (CurrentUser.IsLoggedIn)
                     {
                         <span class="pc-sep">·</span><a class="pc-mine" href="/Pumbility">@L["Your PUMBILITY"] →</a>
@@ -59,8 +48,6 @@
 
         <PumbilityFormulaCard Model="_model" />
 
-        @* The type toggle sits directly above the first section it changes — the formula above
-           it reads the same for both types, so a toggle up in the hero looked like it did nothing. *@
         @if (_model.HasTypes)
         {
             <div class="pc-typebar">
@@ -72,8 +59,6 @@
             </div>
         }
 
-        @* Every type-specific section carries data-pc-type; the script shows one type's set at a
-           time. Both are in the HTML for a reader that runs no script. *@
         @foreach (var type in _model.Types)
         {
             <div class="pc-type-block" data-pc-type="@type.Type" hidden="@(type.Type != ChartType.Single)">
@@ -110,7 +95,6 @@
         MixEnum mix;
         if (MixSlug != null)
         {
-            // Only mixes with a PUMBILITY formula have a page; anything else is a real 404.
             if (!ChartSlugs.TryParseMixSlug(MixSlug, out mix) || !PumbilityCalculatorMixes.All.Contains(mix))
             {
                 _model = null;
@@ -120,8 +104,6 @@
         }
         else
         {
-            // The bare route serves the viewer's mix; a mix without a formula falls back to the
-            // newest one that has one.
             var selected = await UiSettings.GetSelectedMix();
             mix = PumbilityCalculatorMixes.All.Contains(selected) ? selected : PumbilityCalculatorMixes.All[0];
         }
@@ -131,7 +113,6 @@
         var counts = charts.GroupBy(c => (c.Type, (int)c.Level))
             .ToDictionary(g => g.Key, g => g.Count());
         _model = PumbilityCalculatorModel.For(mix, counts);
-        // Null until the nightly sweep has written the mix; the population sections say so.
         _composition = await Mediator.Send(new GetPumbilityPoolCompositionQuery(mix), cancellation);
     }
 }

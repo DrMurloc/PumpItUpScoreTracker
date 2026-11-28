@@ -8,19 +8,8 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     The PUMBILITY level ladder, and the ratchet that keeps it honest. Two things can rot here and
-///     neither would throw: the gem thresholds could move on the title list without moving here, and
-///     a rung could drift a fraction off its round number. Both put a player on a badge they do not
-///     wear, silently, so both are pinned.
-/// </summary>
 public sealed class Phoenix2PumbilityLevelTests
 {
-    /// <summary>
-    ///     The drift ratchet. Every [P.B] gem's threshold is authored twice — once as a title, once
-    ///     as the start of that gem's five levels — and the two must agree. This is the test that
-    ///     fails when Andamiro re-prices a gem and only one of the two is updated.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "TITLE-005")]
     public void EveryGemStartsWhereItsTitleSays()
@@ -69,10 +58,6 @@ public sealed class Phoenix2PumbilityLevelTests
         }
     }
 
-    /// <summary>
-    ///     Thresholds are authored round numbers, not measurements. A gem whose span did not divide
-    ///     by five would produce fractional rungs, which is a shape error rather than an off-by-one.
-    /// </summary>
     [Fact]
     public void EveryRungLandsOnAWholeStepOfItsGem()
     {
@@ -93,10 +78,6 @@ public sealed class Phoenix2PumbilityLevelTests
             Assert.Equal(rung.Index, Phoenix2PumbilityLevel.From(MixEnum.Phoenix2, rung.Threshold).Index);
     }
 
-    /// <summary>
-    ///     The boundary is inclusive from below and nothing rounds across it. A hundredth under a
-    ///     threshold is the rung beneath, which is exactly the case a rounded pool gets wrong.
-    /// </summary>
     [Fact]
     public void AHairUnderAThresholdIsStillTheRungBeneath()
     {
@@ -105,10 +86,10 @@ public sealed class Phoenix2PumbilityLevelTests
     }
 
     [Theory]
-    [InlineData(17599.996, 3)] // would read LV.4 if the pool were rounded to the nearest whole
+    [InlineData(17599.996, 3)]
     [InlineData(17599.999999, 3)]
     [InlineData(17600.0, 4)]
-    [InlineData(17602.69, 4)] // the account this ladder was decoded from
+    [InlineData(17602.69, 4)]
     [Trait("Verifies", "TITLE-005")]
     public void APoolIsNeverRoundedIntoTheRungAbove(double pool, int expectedLevel)
     {
@@ -135,7 +116,7 @@ public sealed class Phoenix2PumbilityLevelTests
     [Fact]
     public void TheCapstoneIsTheTopAndHasNothingAbove()
     {
-        var rung = Phoenix2PumbilityLevel.From(MixEnum.Phoenix2, 20_039.72); // the ladder's only holder when this was decoded
+        var rung = Phoenix2PumbilityLevel.From(MixEnum.Phoenix2, 20_039.72);
         Assert.True(rung.IsCapstone);
         Assert.Equal("ABYSS ABSOLUTE", rung.Gem!.Value.ToString());
         Assert.Null(rung.Level);
@@ -150,8 +131,6 @@ public sealed class Phoenix2PumbilityLevelTests
         var rung = Phoenix2PumbilityLevel.From(MixEnum.Phoenix2, 17_602.69);
         Assert.Equal(17_800, rung.NextThreshold);
         Assert.Equal(197.31, rung.ToNext(17_602.69)!.Value, 2);
-        // A pool past this rung's own ceiling belongs to the rung above; asked anyway, it owes zero
-        // rather than a negative distance.
         Assert.Equal(0, rung.ToNext(17_900));
     }
 
@@ -164,10 +143,6 @@ public sealed class Phoenix2PumbilityLevelTests
         Assert.Equal(Enumerable.Range(21, 5), diamond.Select(r => r.Index));
     }
 
-    /// <summary>
-    ///     The two gems the board cannot see are the ones most likely to be wrong, so their rungs are
-    ///     spelled out rather than left to the general shape tests.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "TITLE-005")]
     public void TheWideGemsStepFiveHundred()
@@ -178,7 +153,6 @@ public sealed class Phoenix2PumbilityLevelTests
             Phoenix2PumbilityLevel.LevelsOf(MixEnum.Phoenix2, Name.From("[P.B] SILVER")).Select(r => r.Threshold));
     }
 
-    /// <summary>Rise's raised ALEXANDRITE and ABYSS ABSOLUTE widen the gems below them (rise.md D27).</summary>
     [Fact]
     [Trait("Verifies", "TITLE-005")]
     public void RisesRaisedGemsMoveItsLevelsWithThem()

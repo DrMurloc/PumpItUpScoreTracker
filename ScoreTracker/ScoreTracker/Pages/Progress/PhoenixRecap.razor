@@ -25,10 +25,8 @@ else if (_user != null && _recap != null)
 {
     <div class="precap-deck" id="precap-deck">
 
-        @* The deck overlays the whole app shell — this is the way out besides browser back. *@
         <button class="precap-close" title="@L["Close"]" @onclick="@(() => NavManager.NavigateTo("/"))">&#10005;</button>
 
-        @* ============ Cover ============ *@
         <section class="precap-slide" style="--gx:50%;--gy:12%">
             <div class="precap-inner">
                 <div class="precap-eyebrow">@L["PIUScores presents"]</div>
@@ -42,7 +40,6 @@ else if (_user != null && _recap != null)
             @Brand()
         </section>
 
-        @* ============ The Arc ============ *@
         @if (_recap.Arc is { } arc)
         {
             <section class="precap-slide" style="--gx:20%;--gy:0%">
@@ -51,7 +48,6 @@ else if (_user != null && _recap != null)
                     <h2 class="precap-h2">@arc.StartCompetitive.ToString("F1") <span class="precap-hl">&#8599;</span> @arc.EndCompetitive.ToString("F1")</h2>
                     <p class="precap-lede">@L["You walked in a {0}. You're walking out a {1}.", WholeLevel(arc.StartCompetitive).ToString(), WholeLevel(arc.EndCompetitive).ToString()]</p>
                     <div class="precap-panel">
-                        @* Rendered as one markup string: Razor treats lowercase <text> (SVG) as its own construct. *@
                         @((MarkupString)ArcSvg())
                     </div>
                 </div>
@@ -59,14 +55,11 @@ else if (_user != null && _recap != null)
             </section>
         }
 
-        @* ============ The grind ============ *@
         <section class="precap-slide" style="--gx:80%;--gy:0%">
             <div class="precap-inner">
                 <div class="precap-eyebrow">@L["The grind"]</div>
                 @if (IsFreshImporter)
                 {
-                    @* Sub-week importers have no history to flex yet — greet them instead
-                       of showing "1 days on the pad". *@
                     <h2 class="precap-h2">@L["Welcome to PIUScores"]</h2>
                     <p class="precap-lede">@L["Your Phoenix story starts here — {0} charts already on the books.", _recap.Rollup.ChartsPassed.ToString("N0")]</p>
                 }
@@ -127,7 +120,6 @@ else if (_user != null && _recap != null)
             @Brand()
         </section>
 
-        @* ============ Player type ============ *@
         @if (_recap.PlayerType is { } playerType)
         {
             <section class="precap-slide precap-center" style="--gx:50%;--gy:100%">
@@ -152,7 +144,6 @@ else if (_user != null && _recap != null)
             </section>
         }
 
-        @* ============ Badges ============ *@
         @if (_recap.Badges.Any())
         {
             <section class="precap-slide" style="--gx:15%;--gy:20%">
@@ -176,7 +167,6 @@ else if (_user != null && _recap != null)
             </section>
         }
 
-        @* ============ Rivals ============ *@
         @if (_recap.Rivals is { } rivals && (rivals.Singles.Any() || rivals.Doubles.Any()))
         {
             <section class="precap-slide" style="--gx:85%;--gy:80%">
@@ -205,7 +195,6 @@ else if (_user != null && _recap != null)
             </section>
         }
 
-        @* ============ Highlights ============ *@
         @if (_recap.ImpressivePgs.Any() || _recap.ImpressiveScores.Any() || _recap.RarestPasses.Any())
         {
             <section class="precap-slide" style="--gx:50%;--gy:0%">
@@ -249,7 +238,6 @@ else if (_user != null && _recap != null)
             </section>
         }
 
-        @* ============ Weekly ============ *@
         @if (_recap.Weekly is { } weekly)
         {
             <section class="precap-slide" style="--gx:20%;--gy:100%">
@@ -287,7 +275,6 @@ else if (_user != null && _recap != null)
             </section>
         }
 
-        @* ============ Trophy shelf ============ *@
         <section class="precap-slide" style="--gx:75%;--gy:15%">
             <div class="precap-inner">
                 <div class="precap-eyebrow">@L["Trophy shelf"]</div>
@@ -310,7 +297,6 @@ else if (_user != null && _recap != null)
                             <span class="precap-cat precap-cat-gold">@L["Rarest titles"]</span>
                             @foreach (var title in _recap.Trophies.RarestTitles)
                             {
-                                @* Title names run long — stack the rarity under a wrapping title. *@
                                 <div class="precap-row precap-row-block">
                                     <span class="precap-song precap-song-wrap">[@title.Title]</span>
                                     <span class="precap-meta precap-hot">@L["held by {0} of titled players", RareShare(title.HolderShare)]</span>
@@ -348,7 +334,6 @@ else if (_user != null && _recap != null)
             @Brand()
         </section>
 
-        @* ============ Phoenix 2 finale ============ *@
         @if (_recap.Projection is { } projection)
         {
             <section class="precap-slide precap-p2 precap-center">
@@ -552,8 +537,6 @@ else if (_user != null && _recap != null)
 
     protected override async Task OnInitializedAsync()
     {
-        // Public players only — except the owner, whose recap is always theirs to see.
-        // Same gate as the Sessions page.
         _user = await Mediator.Send(new GetUserByIdQuery(UserIdParam));
         var isOwner = CurrentUser.IsLoggedIn && CurrentUser.User.Id == UserIdParam;
         if (_user == null || (!_user.IsPublic && !isOwner))
@@ -600,22 +583,16 @@ else if (_user != null && _recap != null)
     private string TopShare(double? percentile, int? rank = null)
     {
         if (percentile == null) return string.Empty;
-        // Below .05% the share renders "Top 0.0%", which reads as a bug. That deep in the
-        // tail it's first place in practice — say so; clamp the rare non-first case instead.
         if (percentile.Value < .0005)
             return rank is > 1 ? L["Top {0}", 0.001.ToString("P1")] : L["1st"];
         return L["Top {0}", percentile.Value.ToString("P1")];
     }
 
-    // The arc headline rounds to one decimal (25.96 → "26.0"), so the whole-level callout
-    // must floor that displayed value, not the raw one — or "26.0" reads as "a 25".
     private static int WholeLevel(double competitive)
     {
         return (int)Math.Floor(Math.Round(competitive, 1));
     }
 
-    // Rarity shares can drop below the 0.1% display grain (one PG holder sitewide);
-    // add a decimal there instead of rendering "only 0.0% have it".
     private static string RareShare(double share)
     {
         return share.ToString(share < .0005 ? "P2" : "P1");
@@ -696,7 +673,6 @@ else if (_user != null && _recap != null)
         };
     }
 
-    // Arc chart geometry: x spreads 70..850, y maps the level range (padded) onto 260..40.
     private const double ArcLeft = 70, ArcRight = 850, ArcTop = 40, ArcBottom = 260;
 
     private (double Min, double Max) ArcRange()

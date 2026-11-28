@@ -14,21 +14,8 @@
 @inject ICurrentUserAccessor CurrentUser
 @inject IUiSettingsAccessor UiSettings
 
-@* The PUMBILITY section chrome, shared by every page in it: the number, the pool selector,
-   the bar, and the nav. Those three ride the frame rather than a page because all three
-   pages measure from them — the targets clear the bar, the pool board draws it, and the
-   title rails divide the total by fifty (docs/design/pumbility-overhaul.md D14, D15).
-
-   Each page is its own route and circuit; the nav links are real document loads, which is
-   the site's navigation model anyway. That is also why the pool selection is a UiSetting
-   and not circuit state — anything held in a circuit dies on the way to the next tab. *@
-
 <PageTitle>@Title</PageTitle>
 
-@* The right of the eyebrow is the way out of the section: everything under it is your own
-   number, and the formula behind it lives on the calculator (D49). The link waits for the
-   mix so it points at that mix's page from its first paint rather than flipping under the
-   reader, and it carries the primary because it is the only thing on the line that leaves. *@
 <p class="pmb-eyebrow">
     <span>@MixName · @L["PUMBILITY"]</span>
     @if (_mixKnown)
@@ -48,9 +35,6 @@ else if (!HeroFromBody)
     <div class="pmb-frame pmb-frame-waiting" aria-hidden="true"></div>
 }
 
-@* The nav renders as soon as the mix is known, which is one settings read — so a tab is
-   reachable while the number behind it is still arriving, rather than the whole section
-   sitting inert. *@
 @if (_mixKnown)
 {
     <nav class="pmb-frame-nav" aria-label="@L["PUMBILITY"]">
@@ -70,34 +54,16 @@ else if (!HeroFromBody)
 }
 else if (_mixKnown)
 {
-    @* One card across the section rather than a card beside a pulsing block. Half a hero is
-       not the shape of what arrives, so it was not doing rule 9's job. *@
     <PatienceCard Explanation="@L["Working out your projections. This reads a few hundred players at your level, so it takes a moment."]"></PatienceCard>
 }
 
 @code {
-    /// <summary>
-    ///     Everything a page in this section renders from, resolved once by the frame — including the
-    ///     Energy the record was priced at (D51) and the way to change it, which reloads the record
-    ///     the way a pool change does.
-    /// </summary>
     public sealed record SectionContext(PumbilityPageRecord Page, IReadOnlyDictionary<Guid, Chart> Charts,
         MixEnum Mix, ChartType? Pool, Energy Energy, Func<Energy, Task> ChangeEnergy,
         Func<ChartType?, Task> ChangePool);
 
-    /// <summary>
-    ///     Which pool the whole section is scoped to. A setting rather than circuit state
-    ///     because every tab link is a real navigation; it persists between visits too, which
-    ///     the in-circuit selector never did.
-    /// </summary>
     public const string PoolSettingKey = "Pumbility__Pool";
 
-    /// <summary>
-    ///     How the player says they are playing today (D51): the rung of their peers every projected
-    ///     score and gain on the Play page reads. A setting for the same reason the pool is — the
-    ///     select lives on a page whose tabs are real navigations — and per player, because it is a
-    ///     statement about the player, not about a page. Great when unset (D54).
-    /// </summary>
     public const string EnergySettingKey = "Pumbility__Energy";
 
     private const string Phoenix1Key = "phoenix1";
@@ -118,17 +84,8 @@ else if (_mixKnown)
 
     [Parameter] [EditorRequired] public RenderFragment<SectionContext> Body { get; set; } = null!;
 
-    /// <summary>
-    ///     Set by a tab whose headline figure is not the PUMBILITY pool — Hardmode prices a
-    ///     different chart set, and handing the shared hero a record it did not compute would
-    ///     be a lie-shaped object. The frame still owns the eyebrow, the nav and the one pool
-    ///     setting; the body draws the band.
-    /// </summary>
     [Parameter] public bool HeroFromBody { get; set; }
 
-    // PUMBILITY is a Phoenix-lineage stat: it prices a 1,000,000-scale score against a
-    // chart's level, and no older mix has one of those. Every legacy viewer keeps seeing
-    // Phoenix, which is what XX has always done here.
     private MixEnum _currentMix = MixEnum.Phoenix;
 
     private bool _mixKnown;
@@ -142,11 +99,8 @@ else if (_mixKnown)
 
     private string ActiveLabel => AllLinks.First(l => l.Key == Active).Label;
 
-    // "<page> · PUMBILITY", except where the page's own name already says PUMBILITY (D45).
     private string Title => Active == BreakdownKey ? L[ActiveLabel] : $"{L[ActiveLabel]} · {L["PUMBILITY"]}";
 
-    // Phoenix 1 has no carryover to show, so it is a two-page section. The chip comes out
-    // rather than rendering inert — the same move the official frame makes for What It Takes.
     private IEnumerable<(string Key, string Href, string Label)> Links =>
         AllLinks.Where(l => l.Key is not (Phoenix1Key or HardmodeKey) || _currentMix == MixEnum.Phoenix2);
 
@@ -161,17 +115,12 @@ else if (_mixKnown)
         var selected = await UiSettings.GetSelectedMix();
         _currentMix = selected.HasPumbility() ? selected : MixEnum.Phoenix;
 
-        // Reached by URL on a mix that has no such page — send them somewhere that means
-        // something rather than rendering an empty argument.
         if (Active is Phoenix1Key or HardmodeKey && _currentMix != MixEnum.Phoenix2)
         {
             NavManager.NavigateTo("/Pumbility");
             return;
         }
 
-        // Phoenix 2's rules keep Singles and Doubles as independent pools alongside the merged one,
-        // so the selector is real there and would invent a stat on Phoenix 1. A saved pool is read
-        // as its folder on this mix, so a Doubles choice made on Phoenix 2 reads RISE's half-doubles.
         if (_currentMix.UsesPhoenix2Pumbility() &&
             Enum.TryParse<ChartType>(await UiSettings.GetSetting(PoolSettingKey), out var stored))
             _pool = stored.Category() switch
@@ -194,8 +143,6 @@ else if (_mixKnown)
     {
         _page = await Mediator.Send(new GetPumbilityPageQuery(CurrentUser.User.Id, _currentMix, _pool, _energy));
 
-        // All three totals come back on the record. Filling the selector used to mean running
-        // the whole read twice more from here, for two pools the page was not looking at.
         _pools = _page.Totals == null
             ? Array.Empty<PumbilityPoolPicker.PoolOption>()
             : new[]
@@ -216,11 +163,6 @@ else if (_mixKnown)
         await Load();
     }
 
-    /// <summary>
-    ///     The Energy select's pick (D51): remembered, then the record re-priced at it. The targets
-    ///     come off the cached sweep, so this costs the two reads a pool change already does and no
-    ///     second sweep.
-    /// </summary>
     private async Task ChangeEnergy(Energy energy)
     {
         if (_energy == energy) return;

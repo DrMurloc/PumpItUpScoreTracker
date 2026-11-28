@@ -24,8 +24,6 @@ public sealed class PlayerFolderLevelRepositoryTests : IAsyncLifetime
     public Task InitializeAsync() => _fixture.ResetAsync();
     public Task DisposeAsync() => Task.CompletedTask;
 
-    // The grade reads off the score at the tier's position; these rows carry the same value as
-    // both so the round-trip assertions can talk about either.
     private static FolderLevelRecord Folder(ChartType type, int level, int size, int played, int average,
         MixEnum mix = MixEnum.Phoenix) =>
         new(mix, type, DifficultyLevel.From(level), size, played, average, average);
@@ -84,7 +82,6 @@ public sealed class PlayerFolderLevelRepositoryTests : IAsyncLifetime
         await repo.Save(userId, new[]
         {
             Folder(ChartType.Single, 22, 97, 90, 934_245),
-            // Both past the first tier, so both actually hold a grade to compare.
             Folder(ChartType.Single, 22, 40, 30, 934_245, MixEnum.Phoenix2)
         }, Now, CancellationToken.None);
 
@@ -94,7 +91,6 @@ public sealed class PlayerFolderLevelRepositoryTests : IAsyncLifetime
         Assert.Equal(90, Assert.Single(phoenix).Played);
         Assert.Equal(30, Assert.Single(phoenix2).Played);
 
-        // The same average sits either side of the Phoenix 2 AA+ floor, which moved to 940k.
         Assert.Equal(PhoenixLetterGrade.AAPlus, phoenix[0].Grade);
         Assert.Equal(PhoenixLetterGrade.AA, phoenix2[0].Grade);
     }

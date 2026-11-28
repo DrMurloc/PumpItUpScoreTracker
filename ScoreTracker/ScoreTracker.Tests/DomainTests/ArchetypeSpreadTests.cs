@@ -14,11 +14,6 @@ public sealed class ArchetypeSpreadTests
 {
     private const MixEnum Mix = MixEnum.Phoenix2;
 
-    /// <summary>
-    ///     A cohort of holders at given averages. Each gets a pool of <paramref name="poolSize" />
-    ///     charts — a real one by default, since a holder under the sample-size guard is deliberately
-    ///     not banded at all.
-    /// </summary>
     private static PeerPoolSummary Summary(int poolSize, params (double Average, bool FromBoard)[] holders)
     {
         var peers = new HashSet<PeerVoice>();
@@ -64,8 +59,6 @@ public sealed class ArchetypeSpreadTests
         var onPhoenix = CohortArchetypeSpread.Of(Summary(holders), MixEnum.Phoenix);
 
         Assert.Equal(new[] { 1, 1, 1, 1, 1 }, Counts(onPhoenix2));
-        // The same five on Phoenix's floors: nobody is a Pusher and nobody reaches SSS+, so the
-        // spread the archetypes are meant to describe collapses into the middle three.
         Assert.Equal(new[] { 0, 1, 2, 2, 0 }, Counts(onPhoenix));
     }
 
@@ -151,8 +144,6 @@ public sealed class ArchetypeSpreadTests
         Assert.Null(spread.Ahead);
     }
 
-    // The marker has to land inside the band it belongs to, or the drawing says one archetype and
-    // outlines another — which is the whole failure the section exists to avoid.
     [Theory]
     [InlineData(968_000, RecapPlayerType.PassPusher)]
     [InlineData(970_000, RecapPlayerType.PassRefiner)]
@@ -186,8 +177,6 @@ public sealed class ArchetypeSpreadTests
     [Fact]
     public void AHolderUnderTheSampleSizeGuardIsNotBanded()
     {
-        // The same guard the chip and the viewer's own marker apply: below it an average says more
-        // about how much has been played than about how it was played.
         var cohort = CohortArchetypeSpread.Of(
             Summary(RecapPlayerTypeCalculator.MinimumScores - 1, (982_000, false), (983_000, false)), Mix);
 
@@ -198,9 +187,6 @@ public sealed class ArchetypeSpreadTests
     [Fact]
     public void TheMarkerNeverSitsOnEitherEndOfTheStrip()
     {
-        // Nobody shares the viewer's archetype and everyone sits below them — a low gem's
-        // Perfectionist, which §4.15 measured four of. Unclamped that is exactly 1.0, and the
-        // marker is centred on its position, so half the diamond would hang off the strip.
         var cohort = CohortArchetypeSpread.Of(Summary((972_000, false), (973_000, false)), Mix);
 
         var spread = ArchetypeSpread.Of(cohort, Pool(988_000), Mix);

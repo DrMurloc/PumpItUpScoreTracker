@@ -12,11 +12,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The page's rail assembly. Built against the real title lists rather than fixtures: the
-///     shapes that break layout — a rail whose rungs are not in requirement order, a capstone of
-///     a different class from its rungs, a title with no formula behind it — only exist there.
-/// </summary>
 public sealed class TitleRailsTests
 {
     private static readonly TitleRarityRecord NoRarity =
@@ -64,8 +59,6 @@ public sealed class TitleRailsTests
     {
         var sections = Phoenix().Select(s => s.Section).ToArray();
         Assert.Equal(sections.OrderBy(s => s), sections);
-        // Phoenix has no PUMBILITY-only section and Phoenix 2 has no plates; neither mix
-        // should ever render a section header with nothing under it.
         Assert.DoesNotContain(TitleSection.Plates, Phoenix2().Select(s => s.Section));
     }
 
@@ -73,8 +66,6 @@ public sealed class TitleRailsTests
     [Trait("Verifies", "TITLE-010")]
     public void ARailKeepsItsRungOrderRatherThanItsRequirementOrder()
     {
-        // Advanced Lv.3 asks 39,000 and Lv.4 asks 15,000. Sorting by requirement would put
-        // Lv.4 third; the rail has to read 1 through 10.
         var advanced = Rail(Phoenix(), "ADVANCED");
         Assert.Equal(Enumerable.Range(1, 10), advanced.Rungs.Select(r => r.Rung));
         Assert.Equal("Advanced Lv. 4", advanced.Rungs[3].Title.Name.ToString());
@@ -93,7 +84,6 @@ public sealed class TitleRailsTests
     [Trait("Verifies", "TITLE-011")]
     public void ATitleWithNoRequirementIsOfficialAndNeverPartlyDone()
     {
-        // Plates, play counts and step-artist titles are counts of things we never see.
         var plates = Phoenix().Single(s => s.Section == TitleSection.Plates);
         Assert.All(plates.Rails, rail =>
         {
@@ -110,8 +100,6 @@ public sealed class TitleRailsTests
     [Fact]
     public void PhoenixLeavesSkillCapstonesToTheImportWhilePhoenixTwoComputesThem()
     {
-        // The same title in the two mixes, backed by different classes — the marking has to
-        // follow the model, not the name.
         Assert.True(Rail(Phoenix(), "BRACKET").Rungs[10].Official);
         Assert.False(Rail(Phoenix2(), "BRACKET").Rungs[10].Official);
     }
@@ -143,7 +131,6 @@ public sealed class TitleRailsTests
 
         Assert.Equal(0.008, master.Share, 3);
         Assert.Equal(RarityBand.Prism, master.Band);
-        // Everyone holds Beginner, so it is the commonest thing on the page.
         Assert.Equal(RarityBand.Common, beginner.Band);
     }
 
@@ -163,10 +150,6 @@ public sealed class TitleRailsTests
     [Trait("Verifies", "TITLE-009")]
     public void TheWornTitleIsTheFurthestFolderNotTheBiggestRequirement()
     {
-        // Field test: a player holding Expert Lv.5 was shown Expert Lv.2, because Lv.2 asks
-        // 80,000 on the 23s while Lv.5 asks 20,000 on the 25s. Requirement order is not
-        // progression order — the folder level decides, matching what TitleSaga writes as
-        // your highest difficulty title.
         var sections = Phoenix(new HashSet<Name>
         {
             "Intermediate Lv. 10", "Advanced Lv. 10", "Expert Lv. 1", "Expert Lv. 2", "Expert Lv. 5"
@@ -181,8 +164,6 @@ public sealed class TitleRailsTests
     {
         var sections = Phoenix(new HashSet<Name> { "Intermediate Lv. 10", "Advanced Lv. 1" });
 
-        // Intermediate Lv. 10 asks 11,000 and Advanced Lv. 1 asks 13,000, but the point is
-        // the 20s outrank the 19s regardless of what either costs.
         Assert.Equal("Advanced Lv. 1", TitleRails.WornTitle(sections)!.Title.Name.ToString());
     }
 
@@ -190,7 +171,6 @@ public sealed class TitleRailsTests
     [Trait("Verifies", "TITLE-009")]
     public void APlayerWithNoProgressionTitleWearsNothingRatherThanTheFirstRung()
     {
-        // Plates and play counts are not a progression; holding them is not a title to wear.
         var sections = Phoenix(new HashSet<Name> { "GOLD MEMBER", "ROUGH GAMER (Bronze)" });
 
         Assert.Null(TitleRails.WornTitle(sections));
@@ -200,8 +180,6 @@ public sealed class TitleRailsTests
     [Trait("Verifies", "TITLE-009")]
     public void PhoenixTwoWearsItsMergedPoolRungOverEitherPerTypeLadder()
     {
-        // [S] EXPERT LV.10 asks 18,900 against [P.B] BRONZE's 10,000, so requirement alone
-        // would pick the singles ladder. The merged pool is the one you wear.
         var sections = Phoenix2(new HashSet<Name> { "[S] EXPERT LV.10", "[D] ADVANCED LV.1", "[P.B] BRONZE" });
 
         Assert.Equal("[P.B] BRONZE", TitleRails.WornTitle(sections)!.Title.Name.ToString());
@@ -222,7 +200,6 @@ public sealed class TitleRailsTests
     {
         var progression = Phoenix2().Single(s => s.Section == TitleSection.Progression);
 
-        // Two pools of three bands plus a capstone, and the merged gem ladder.
         Assert.Equal(9, progression.Rails.Count);
         Assert.Equal(70, progression.Total);
         Assert.All(progression.Rails.Where(r => r.Name.ToString().EndsWith("EXPERT")),
@@ -234,7 +211,6 @@ public sealed class TitleRailsTests
     public void PhoenixTwoSkillTracksAllLandUnderOneSection()
     {
         var skill = Phoenix2().Single(s => s.Section == TitleSection.Skill);
-        // Nine tracks of eleven, plus SPECIALIST which spans them all and rails to nothing.
         Assert.Equal(9, skill.Rails.Count);
         Assert.Single(skill.OneOffs);
         Assert.Equal("SPECIALIST", skill.OneOffs[0].Title.Name.ToString());

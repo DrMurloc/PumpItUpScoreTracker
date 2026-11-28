@@ -41,7 +41,6 @@ namespace ScoreTracker.PlayerProgress.Infrastructure
                 await database.Set<UserTitleEntity>().Where(u => u.UserId == userId && u.MixId == mixId)
                     .ToArrayAsync(cancellationToken);
             var titleSet = acquiredTitles.Distinct().ToDictionary(t => t.Title);
-            //Add
             var newEntities = titleSet.Where(t => existingEntities.All(e => e.Title != t.Key))
                 .Select(t => new UserTitleEntity
                 {
@@ -51,10 +50,8 @@ namespace ScoreTracker.PlayerProgress.Infrastructure
                     UserId = userId,
                     MixId = mixId
                 });
-            //Update
             foreach (var entity in existingEntities.Where(e => titleSet.ContainsKey(e.Title)))
                 entity.ParagonLevel = titleSet[entity.Title].ParagonLevel.ToString();
-            //Delete
             var deleteEntities = existingEntities.Where(e => !titleSet.ContainsKey(e.Title)).ToArray();
 
             database.Set<UserTitleEntity>().RemoveRange(deleteEntities);
@@ -202,8 +199,6 @@ namespace ScoreTracker.PlayerProgress.Infrastructure
                 .Where(u => u.UserId == userId && u.MixId == mixId)
                 .Select(u => u.TitleName)
                 .FirstOrDefaultAsync(cancellationToken);
-            // A null cast, not a ternary: Name's implicit conversion would turn the null branch into
-            // a From(null) and throw before the ternary ever produced one.
             return name == null ? (Name?)null : Name.From(name);
         }
 

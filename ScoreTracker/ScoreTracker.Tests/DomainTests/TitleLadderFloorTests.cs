@@ -7,11 +7,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     Titles that read the same pool at rising thresholds are one ladder, and each rung
-///     measures the climb from the rung below it. Earning Advanced Lv. 1 must not read as
-///     a third of the way to Lv. 2 when the player has not touched a chart since.
-/// </summary>
 public sealed class TitleLadderFloorTests
 {
     private static PhoenixTitle Phoenix(string name) => PhoenixTitleList.GetTitleByName(name);
@@ -22,7 +17,6 @@ public sealed class TitleLadderFloorTests
     [Trait("Verifies", "TITLE-006")]
     public void FirstRungOfAPhoenixFolderStartsAtZero()
     {
-        // 13,000 rating on 20s is the entry point for that folder — nothing precedes it.
         Assert.Equal(0, Phoenix("Advanced Lv. 1").CompletionFloor);
     }
 
@@ -41,8 +35,6 @@ public sealed class TitleLadderFloorTests
     [Trait("Verifies", "TITLE-006")]
     public void PhoenixFoldersDoNotLinkToEachOther()
     {
-        // Advanced Lv. 4 is the first 21s title; Advanced Lv. 3's 39,000 was on 20s and
-        // counts for nothing here.
         Assert.Equal(0, Phoenix("Advanced Lv. 4").CompletionFloor);
     }
 
@@ -62,7 +54,6 @@ public sealed class TitleLadderFloorTests
         Assert.Equal(0, Phoenix2("[S] INTERMEDIATE LV.1").CompletionFloor);
         Assert.Equal(5000, Phoenix2("[S] INTERMEDIATE LV.2").CompletionFloor);
         Assert.Equal(18900, Phoenix2("SINGLE MASTER").CompletionFloor);
-        // The doubles ladder is its own pool — its Lv.2 floors on the doubles Lv.1.
         Assert.Equal(5000, Phoenix2("[D] INTERMEDIATE LV.2").CompletionFloor);
         Assert.Equal(10000, Phoenix2("[P.B] SILVER").CompletionFloor);
     }
@@ -71,8 +62,6 @@ public sealed class TitleLadderFloorTests
     [Trait("Verifies", "TITLE-006")]
     public void Phoenix2CoOpTitlesAreOneLadder()
     {
-        // One CO-OP Rating read at rising thresholds, like Phoenix's — ADVANCED measures the
-        // climb from LV.10's 10,000, not from nothing.
         Assert.Equal(0, Phoenix2("[CO-OP] LV.1").CompletionFloor);
         Assert.Equal(1000, Phoenix2("[CO-OP] LV.2").CompletionFloor);
         Assert.Equal(10000, Phoenix2("[CO-OP] ADVANCED").CompletionFloor);
@@ -82,7 +71,6 @@ public sealed class TitleLadderFloorTests
     [Fact]
     public void Phoenix2SkillTitlesAreNotALadder()
     {
-        // Each rung is a different chart at a fixed grade — a pass/fail, not an accumulation.
         Assert.Equal(0, Phoenix2("[TWIST S] LV.5").CompletionFloor);
     }
 
@@ -98,7 +86,6 @@ public sealed class TitleLadderFloorTests
         Assert.Equal(0, titles["Advanced LV.5"].CompletionFloor);
         Assert.Equal(20, titles["Advanced LV.6"].CompletionFloor);
         Assert.Equal(40, titles["Advanced LV.7"].CompletionFloor);
-        // A new level range restarts the count.
         Assert.Equal(0, titles["Advanced LV.8"].CompletionFloor);
     }
 
@@ -106,7 +93,6 @@ public sealed class TitleLadderFloorTests
     [Trait("Verifies", "TITLE-006")]
     public void ProgressMeasuresTheClimbBetweenRungs()
     {
-        // Half of the 13,000 that separates Advanced Lv. 1 from Lv. 2, not half of 26,000.
         var progress = new PhoenixTitleProgress(Phoenix("Advanced Lv. 2"));
         progress.ApplyDirectProgress(19500);
 

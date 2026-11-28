@@ -10,15 +10,8 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The two ways a folder standing renders. The chip pins hue-is-grade / glow-is-completion,
-///     the spectrum pins that length is completion and the grey tail is what is left
-///     (docs/design/folder-level-progression.md §3).
-/// </summary>
 public sealed class FolderLevelComponentTests : ComponentTestBase
 {
-    // The grade reads off the score at the tier's position, so these standings name that
-    // directly; the average rides along as the display number it is.
     private static FolderLevelRecord Folder(int size, int played, int tierScore,
         ChartType type = ChartType.Single, int level = 22, MixEnum mix = MixEnum.Phoenix) =>
         new(mix, type, DifficultyLevel.From(level), size, played, tierScore, tierScore);
@@ -94,7 +87,6 @@ public sealed class FolderLevelComponentTests : ComponentTestBase
     [Trait("Verifies", "FOLDER-006")]
     public void TheSpectrumEndsInGreyForWhateverIsUnplayed()
     {
-        // Half a ten-chart folder played: the fill runs to 50%, grey covers the rest.
         var cut = RenderComponent<FolderSpectrum>(p => p
             .Add(s => s.GradesDescending, Grades((PhoenixLetterGrade.SSS, 5)))
             .Add(s => s.Size, 10));
@@ -107,7 +99,6 @@ public sealed class FolderLevelComponentTests : ComponentTestBase
     [Fact]
     public void AdjacentGradesSharingAMetalCollapseIntoOneBand()
     {
-        // AA+ and AA are one rung of the eight-metal ladder, so they must not draw two slivers.
         var cut = RenderComponent<FolderSpectrum>(p => p
             .Add(s => s.GradesDescending, Grades((PhoenixLetterGrade.AAPlus, 2), (PhoenixLetterGrade.AA, 2)))
             .Add(s => s.Size, 4));
@@ -138,8 +129,6 @@ public sealed class FolderLevelComponentTests : ComponentTestBase
     [Trait("Verifies", "FOLDER-006")]
     public void TheLampGlowTakesTheFoldersOwnGradeMetal()
     {
-        // A folder lamped at AA burns copper; one lamped at SSS+ burns ice-blue. The glow says
-        // how well it was lamped, not only that it was.
         var copper = RenderComponent<FolderSpectrum>(p => p
             .Add(s => s.GradesDescending, Grades((PhoenixLetterGrade.SSSPlus, 2), (PhoenixLetterGrade.AA, 2)))
             .Add(s => s.Size, 4));
@@ -147,7 +136,6 @@ public sealed class FolderLevelComponentTests : ComponentTestBase
             .Add(s => s.GradesDescending, Grades((PhoenixLetterGrade.SSSPlus, 4)))
             .Add(s => s.Size, 4));
 
-        // The worst score in the folder is what the whole thing is held at, so that is the hue.
         Assert.Contains("var(--grade-aa)", copper.Find(".fl-track").GetAttribute("style") ?? string.Empty);
         Assert.Contains("var(--grade-sssplus)", ice.Find(".fl-track").GetAttribute("style") ?? string.Empty);
     }
@@ -175,7 +163,6 @@ public sealed class FolderLevelComponentTests : ComponentTestBase
             .Add(s => s.Size, 10)
             .Add(s => s.ShowTicks, false));
 
-        // Four ticks: 20/40/60/80. 100 is the track's own end, so it never gets one.
         Assert.Equal(4, withTicks.FindAll(".fl-tick").Count);
         Assert.Empty(without.FindAll(".fl-tick"));
     }

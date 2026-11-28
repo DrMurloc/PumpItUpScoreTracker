@@ -41,8 +41,6 @@ public sealed class Phoenix2ProjectionCalculatorTests
     [Trait("Verifies", "RECAP-021")]
     public void PoolsSplitSinglesAndDoublesAndTotalIsAMergedTop50()
     {
-        // Two charts fit inside one merged top-50, so the total here coincides with
-        // Singles + Doubles; TotalIsAMergedTop50NotTwoPoolsSummed covers where they diverge.
         var single = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var dbl = new ChartBuilder().WithType(ChartType.Double).WithLevel(22).Build();
         var p2Charts = new Dictionary<Guid, Chart> { [single.Id] = single, [dbl.Id] = dbl };
@@ -52,8 +50,6 @@ public sealed class Phoenix2ProjectionCalculatorTests
 
         Assert.Equal((int)P2Rating(single, 975_000), projection!.SinglesPumbility);
         Assert.Equal((int)P2Rating(dbl, 960_000), projection.DoublesPumbility);
-        // The merged total floors the EXACT sum — the per-pool ints can land one below it
-        // when the two fractional parts add past 1.
         Assert.Equal((int)(P2Rating(single, 975_000) + P2Rating(dbl, 960_000)), projection.TotalPumbility);
     }
 
@@ -61,9 +57,6 @@ public sealed class Phoenix2ProjectionCalculatorTests
     [Trait("Verifies", "RECAP-021")]
     public void TotalIsAMergedTop50NotTwoPoolsSummed()
     {
-        // 30 singles (level 22) outrate 30 doubles (level 20). Each per-type pool holds all
-        // 30 of its type, but the merged total keeps only the 50 best of the 60 — the 30
-        // singles plus the 20 best doubles — so Total < Singles + Doubles.
         var singles = Enumerable.Range(0, 30)
             .Select(_ => new ChartBuilder().WithType(ChartType.Single).WithLevel(22).Build()).ToArray();
         var doubles = Enumerable.Range(0, 30)
@@ -78,7 +71,6 @@ public sealed class Phoenix2ProjectionCalculatorTests
 
         var projection = Phoenix2ProjectionCalculator.Calculate(records, p2Charts)!;
 
-        // Accumulate exactly as the calculator's LINQ Sum does (order + flooring).
         var expectedTotal = (int)Enumerable.Repeat(vs, 30).Concat(Enumerable.Repeat(vd, 20)).Sum();
         Assert.Equal(expectedTotal, projection.TotalPumbility);
         Assert.True(projection.TotalPumbility < projection.SinglesPumbility + projection.DoublesPumbility);
@@ -89,8 +81,6 @@ public sealed class Phoenix2ProjectionCalculatorTests
     [Trait("Verifies", "RECAP-021")]
     public void ChartsCutFromPhoenix2AreRescoredAtTheirNewLevels()
     {
-        // The same chart id carries a different level in Phoenix 2 — the projection must
-        // use the P2 chart's level, not the P1 one.
         var chartId = Guid.NewGuid();
         var p2Chart = new ChartBuilder().WithId(chartId).WithType(ChartType.Single).WithLevel(21).Build();
         var cutChart = new ChartBuilder().WithType(ChartType.Single).WithLevel(26).Build();

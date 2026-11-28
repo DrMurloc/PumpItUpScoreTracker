@@ -55,8 +55,6 @@ public sealed class PumbilityPoolCompositionHandlerTests
     [Trait("Verifies", "PMBCALC-019")]
     public async Task ANeverBuiltMixReadsAsNullAndIsAskedAgainSoon()
     {
-        // Null is cached for a minute, not an hour: "not built yet" is the state the owner is about
-        // to fix by pressing Rebuild, and the page should notice within a minute of that.
         var repository = new Mock<IPumbilityPoolCompositionRepository>();
         repository.Setup(r => r.Get(MixEnum.Phoenix2, It.IsAny<CancellationToken>()))
             .ReturnsAsync((PumbilityPoolCompositionRecord?)null);
@@ -65,7 +63,6 @@ public sealed class PumbilityPoolCompositionHandlerTests
 
         Assert.Null(await handler.Handle(new GetPumbilityPoolCompositionQuery(MixEnum.Phoenix2), CancellationToken.None));
 
-        // A cached null is still a cache hit — the repository is not hammered on every render.
         Assert.Null(await handler.Handle(new GetPumbilityPoolCompositionQuery(MixEnum.Phoenix2), CancellationToken.None));
         repository.Verify(r => r.Get(MixEnum.Phoenix2, It.IsAny<CancellationToken>()), Times.Once);
     }

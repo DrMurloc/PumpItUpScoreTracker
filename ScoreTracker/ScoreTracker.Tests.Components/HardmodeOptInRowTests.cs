@@ -10,10 +10,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The Hardmode switch under the Hardmode tab's number (docs/design/hardmode-leaderboard.md D30).
-///     Absence of the setting is off, so switching on writes it and switching off clears it.
-/// </summary>
 public sealed class HardmodeOptInRowTests : ComponentTestBase
 {
     private string? _stored;

@@ -9,11 +9,6 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     Where the levels sit, as the spread of everyone holding your title
-///     (docs/design/pumbility-overhaul.md D68): a column per level — two where the pool holds both types —
-///     on one shared scale, the diamond at your count, and the tooltip each column carries.
-/// </summary>
 public sealed class LevelSpreadChartTests : ComponentTestBase
 {
     [Fact]
@@ -28,7 +23,6 @@ public sealed class LevelSpreadChartTests : ComponentTestBase
         Assert.Equal(2, tiles.Count);
         Assert.Equal("Singles", tiles[0].QuerySelector(".pmb-spread-label")!.TextContent.Trim());
         Assert.Equal("Doubles", tiles[1].QuerySelector(".pmb-spread-label")!.TextContent.Trim());
-        // One column per tile, each in its own type's tone.
         Assert.Contains("is-s", Assert.Single(tiles[0].QuerySelectorAll(".pmb-spread-col")).ClassName);
         Assert.Contains("is-d", Assert.Single(tiles[1].QuerySelectorAll(".pmb-spread-col")).ClassName);
     }
@@ -41,7 +35,6 @@ public sealed class LevelSpreadChartTests : ComponentTestBase
 
         Assert.Single(cut.FindAll(".pmb-spread-tile"));
         Assert.Contains("is-d", Assert.Single(cut.FindAll(".pmb-spread-col")).ClassName);
-        // Nothing to tell apart, so the tile carries no label.
         Assert.Empty(cut.FindAll(".pmb-spread-label"));
     }
 
@@ -53,13 +46,10 @@ public sealed class LevelSpreadChartTests : ComponentTestBase
 
         Assert.Equal(new[] { "20", "21" },
             cut.FindAll(".pmb-spread-level").Select(c => c.TextContent.Trim()));
-        // Nobody holds more than nine, so the scale is the shortest one: ten, eleven counts tall. Two charts
-        // sit two and a half counts up it.
         Assert.Equal("10", cut.Find(".pmb-spread-plot").GetAttribute("data-top"));
         var columns = cut.FindAll(".pmb-spread-col");
         Assert.Contains($"calc({2.5 / 11 * 100:0.###}% - 4.5px)",
             columns[1].QuerySelector(".pmb-spread-you")!.GetAttribute("style"));
-        // Every count a holder holds is a bar, zero included.
         Assert.Equal(4, columns[1].QuerySelectorAll(".pmb-spread-bin").Length);
     }
 
@@ -67,9 +57,6 @@ public sealed class LevelSpreadChartTests : ComponentTestBase
     [Trait("Verifies", "PMBBRK-013")]
     public void OneScaleServesEveryColumnAndStopsAtTheNinetyNinthPercentile()
     {
-        // Two hundred holders: one holds forty-nine 22s, the rest eight, and everyone keeps up to twelve 23s.
-        // The scale is shared and rounds the 99th percentile up to fifteen, so the forty-nine runs off the
-        // top — clipped, marked, and never drawn as a bar.
         var cut = Render(Spread(200, 0, Column(22, ChartType.Single, 3, (8, 199), (49, 1)),
             Column(23, ChartType.Single, 0, (12, 200))));
 
@@ -95,7 +82,6 @@ public sealed class LevelSpreadChartTests : ComponentTestBase
         Assert.Contains("0–9", text);
         Assert.Contains("75%", text);
         Assert.Contains("You 5", text);
-        // Two of four holders hold fewer than five.
         Assert.Contains("· more than 50% of them", text);
     }
 
@@ -136,14 +122,11 @@ public sealed class LevelSpreadChartTests : ComponentTestBase
     [Trait("Verifies", "PMBBRK-013")]
     public void AColumnWhoseHoldersAllHoldMoreThanTheCapStillDrawsItsWhiskerAndCaret()
     {
-        // Twelve hundred counts of one set the scale; the six holders of thirty are too few to move it, and
-        // every one of them is off the top of it.
         var cut = Render(Spread(600, 0, Column(21, ChartType.Single, 2, (1, 600)),
             Column(22, ChartType.Single, 0, (1, 594), (30, 6))));
 
         var tall = cut.FindAll(".pmb-spread-col")[1];
         var whisker = tall.QuerySelector(".pmb-spread-whisker")!.GetAttribute("style")!;
-        // The top end clips to the cap, so a whisker running past it never draws a negative height.
         Assert.DoesNotContain("-", whisker);
         Assert.NotNull(tall.QuerySelector(".pmb-spread-clip"));
     }
@@ -151,8 +134,6 @@ public sealed class LevelSpreadChartTests : ComponentTestBase
     [Fact]
     public void TheTopGridlineLandsOnTheCap()
     {
-        // Your own thirty-three sets the reach. The axis steps by ten above thirty, so the cap rounds to
-        // forty rather than thirty-five, where the top gridline would have had nowhere to land.
         var cut = Render(Spread(4, 0, Column(21, ChartType.Single, 33, (1, 2), (2, 2))));
 
         Assert.Equal("40", cut.Find(".pmb-spread-plot").GetAttribute("data-top"));
@@ -170,7 +151,6 @@ public sealed class LevelSpreadChartTests : ComponentTestBase
         return new PeerLevelSpread(holders, board, columns);
     }
 
-    /// <summary>A column from how many holders hold each count, with the viewer holding <paramref name="mine" />.</summary>
     private static LevelSpreadColumn Column(int level, ChartType type, int mine, params (int Count, int Holders)[] bins)
     {
         var counts = bins.SelectMany(b => Enumerable.Repeat(b.Count, b.Holders)).OrderBy(c => c).ToArray();

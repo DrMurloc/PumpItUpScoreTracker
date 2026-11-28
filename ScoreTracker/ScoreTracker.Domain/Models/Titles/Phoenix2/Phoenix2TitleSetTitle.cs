@@ -3,12 +3,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Domain.Models.Titles.Phoenix2;
 
-/// <summary>
-///     A Phoenix 2 meta-title earned by completing other titles: each skill ladder's EXPERT
-///     ("earn 10 titles") and SPECIALIST ("earn all skill titles"). Progress is the count of
-///     completed member titles, applied by <see cref="Phoenix2TitleList.BuildProgress" />
-///     after completions resolve — membership is by category over the chart-grade titles.
-/// </summary>
 public sealed class Phoenix2TitleSetTitle : PhoenixTitle
 {
     private readonly HashSet<Name> _memberCategories;

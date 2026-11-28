@@ -4,13 +4,6 @@ using ScoreTracker.PlayerProgress.Domain;
 
 namespace ScoreTracker.PlayerProgress.Application;
 
-/// <summary>
-///     Removes the progression-side stores that hang off scores a player just deleted: rating
-///     history, session highlights, and milestones.
-///     None of the three are recomputed, which is the whole reason they need telling — deleting
-///     the scores behind a "you reached Expert" milestone leaves the milestone standing for a
-///     title the player no longer holds.
-/// </summary>
 internal sealed class PlayerScoreDataDeletedConsumer : IConsumer<PlayerScoreDataDeletedEvent>
 {
     private readonly IPlayerScoreDataRepository _data;
