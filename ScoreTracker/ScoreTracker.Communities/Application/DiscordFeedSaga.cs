@@ -17,12 +17,6 @@ using ScoreTracker.WeeklyChallenge.Contracts.Queries;
 
 namespace ScoreTracker.Communities.Application
 {
-    /// <summary>
-    ///     Posts the opt-in broadcast feeds (weekly charts, daily step) to their subscribed
-    ///     channels when a board rotates. Reads results through the owning verticals'
-    ///     published contracts and fans out via IBotClient; a channel that is also
-    ///     community-registered glows its members' rows.
-    /// </summary>
     internal sealed class DiscordFeedSaga :
         IConsumer<WeeklyChartsRotatedEvent>,
         IConsumer<DailyStepRotatedEvent>
@@ -78,8 +72,6 @@ namespace ScoreTracker.Communities.Application
             var lineup = (await _mediator.Send(new GetWeeklyChartsQuery(mix), ct)).ToList();
             var lineupVideos = await VideoLinks(lineup.Select(w => w.ChartId), ct);
 
-            // Data is gathered once; only the rendering repeats per channel, in each
-            // channel's registered language.
             foreach (var channel in channels)
             {
                 var labels = await CommunityLabelsFor(channel.ChannelId, ct);
@@ -127,8 +119,6 @@ namespace ScoreTracker.Communities.Application
                 ? $"#MIX|{mix}# {cardTag} · {_localizer.Get(culture, "{0} more charts had entries", moreCharts)}"
                 : $"#MIX|{mix}# {cardTag} · {mix.GetName()} · PIU Scores";
 
-            // "m" is the culture's month-day pattern, so the week label reads naturally
-            // in each language ("July 7", "7 juillet", "7月7日").
             var weekLabel = week.ToString("m", FormatCulture(culture));
             return new RichBotMessage(
                 new RichBotSection(
@@ -143,7 +133,6 @@ namespace ScoreTracker.Communities.Application
         private RichBotMessage LineupCard(MixEnum mix, IReadOnlyList<WeeklyTournamentChart> lineup,
             IReadOnlyDictionary<Guid, Chart> charts, IReadOnlyDictionary<Guid, Uri> videos, string? culture)
         {
-            // Co-ops first; then by level low to high, singles before doubles at a tie.
             var resolved = lineup.Where(w => charts.ContainsKey(w.ChartId)).Select(w => charts[w.ChartId])
                 .OrderBy(c => c.Type == ChartType.CoOp ? 0 : 1)
                 .ThenBy(c => (int)c.Level)
@@ -214,14 +203,9 @@ namespace ScoreTracker.Communities.Application
                 new[] { new RichBotLink(_localizer.Get(culture, "Daily Step board"), new Uri(SiteBase)) });
         }
 
-        // The formatting culture for dates composed outside a localizer template.
         private static CultureInfo FormatCulture(string? culture) =>
             CultureInfo.GetCultureInfo(SupportedCultures.Normalize(culture));
 
-        // The community name (when the row's player is in one of the channel's non-regional
-        // communities) trails the row, e.g. "…SSS SG (Arrow Eclipse)".
-        // A broken entry carries no plate, so its token is omitted rather than emitted empty —
-        // the adapter would render "#PLATE||#" as a stray literal.
         private static string LeaderRow(MixEnum mix, int place, string name, PhoenixScore score, PhoenixPlate? plate,
             bool isBroken, string? community) =>
             $"`{place,2}` **{name}** — {(int)score:N0} #LETTERGRADE|{score.LetterGradeFor(mix)}|{isBroken}#"
@@ -242,7 +226,6 @@ namespace ScoreTracker.Communities.Application
             return videos.GroupBy(v => v.ChartId).ToDictionary(g => g.Key, g => g.First().VideoUrl);
         }
 
-        // Phoenix is the default context and stays unprefixed; the tag marks the other mix.
         private static string MixTag(MixEnum mix) => mix == MixEnum.Phoenix ? "" : $"[{mix.GetName()}] ";
 
         private async Task<IReadOnlyDictionary<Guid, string>> ResolveNames(IEnumerable<Guid> userIds,
@@ -254,8 +237,6 @@ namespace ScoreTracker.Communities.Application
             return users.ToDictionary(u => u.Id, u => (string)u.Name);
         }
 
-        // Maps a member to the community name shown beside their row. Regional (country)
-        // communities are excluded — everyone shares those, so they'd label every row.
         private async Task<IReadOnlyDictionary<Guid, string>> CommunityLabelsFor(ulong channelId, CancellationToken ct)
         {
             var communities = await _communities.GetChannelCommunities(channelId, ct);

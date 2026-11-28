@@ -9,13 +9,6 @@ using ScoreTracker.Tests.Integration.Fixtures;
 
 namespace ScoreTracker.Tests.Integration;
 
-/// <summary>
-///     The Discord-role tables against a real provider. This class exists because the repository
-///     had none: a shared <c>IQueryable&lt;TRecord&gt;</c> helper whose callers filtered the
-///     PROJECTION shipped green through 4,734 mocked tests and threw "could not be translated" on
-///     every read — the same trap as EFHardmodeRatingRepository one day earlier. The reads below
-///     are here to be EXECUTED; what they return matters less than that they translate at all.
-/// </summary>
 [Collection(IntegrationTestCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class EFDiscordRoleRepositoryTests : IAsyncLifetime
@@ -35,7 +28,6 @@ public sealed class EFDiscordRoleRepositoryTests : IAsyncLifetime
 
     private EFDiscordRoleRepository Roles() => new(_fixture.DbContextFactory);
 
-    /// <summary>A real Community row, which the designation reads join to for its name.</summary>
     private async Task<Guid> SeedCommunity(string name)
     {
         var owner = Guid.NewGuid();
@@ -67,8 +59,6 @@ public sealed class EFDiscordRoleRepositoryTests : IAsyncLifetime
         Assert.NotNull(byCommunity);
         Assert.Equal(Guild, byCommunity!.GuildId);
         Assert.Equal("The Murloc Den", byCommunity.GuildName);
-        // The name the /piu roles reply prints. A designation with no community row is nothing to
-        // sweep, so the join is inner and this is never empty for a row that comes back.
         Assert.Equal("Arrow Eclipse", byCommunity.CommunityName);
         Assert.Equal("Arrow Eclipse", Assert.Single(byGuild).CommunityName);
         Assert.Equal("Arrow Eclipse", Assert.Single(all).CommunityName);
@@ -95,8 +85,6 @@ public sealed class EFDiscordRoleRepositoryTests : IAsyncLifetime
             servers.Select(s => s.CommunityName).OrderBy(n => n).ToArray());
     }
 
-    // ---- opt-outs ------------------------------------------------------------------------------
-
     [Fact]
     public async Task AnOptOutIsReadBackForItsCommunityAndNobodyElses()
     {
@@ -109,10 +97,6 @@ public sealed class EFDiscordRoleRepositoryTests : IAsyncLifetime
         Assert.Empty(await Roles().GetOptedOutUsers(other, CancellationToken.None));
     }
 
-    /// <summary>
-    ///     Running the command twice is the player pressing once and the client retrying. The
-    ///     unique index refuses the second insert; saying "done" twice is the honest answer.
-    /// </summary>
     [Fact]
     public async Task OptingOutTwiceIsNotAnError()
     {
@@ -138,10 +122,6 @@ public sealed class EFDiscordRoleRepositoryTests : IAsyncLifetime
         Assert.Empty(await Roles().GetOptedOutUsers(communityId, CancellationToken.None));
     }
 
-    /// <summary>
-    ///     A community that stops existing takes its designation, mappings, grants and opt-outs
-    ///     with it — none of it cascades, so without this the rows outlive the club.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "ROLES-024")]
     public async Task DeletingEverythingForACommunityTakesTheOptOutsToo()

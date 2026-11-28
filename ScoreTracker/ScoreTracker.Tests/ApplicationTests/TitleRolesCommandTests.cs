@@ -20,11 +20,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     <c>/piu roles off</c> and <c>/piu roles on</c>: the player's own say-so on a community's
-///     title roles (docs/design/discord-role-management.md D22–D25). The command writes a fact and
-///     runs the ordinary reconcile; these pin what it writes, whom it settles, and what it says.
-/// </summary>
 public sealed class TitleRolesCommandTests
 {
     private const ulong Guild = 200;
@@ -84,12 +79,6 @@ public sealed class TitleRolesCommandTests
             It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    // ---- off --------------------------------------------------------------------------------
-
-    /// <summary>
-    ///     The command writes the fact and then runs the same reconcile the sweep runs, so the
-    ///     roles are off before the reply lands (D18, D23) — nothing waits on a nightly pass.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "ROLES-020")]
     public async Task TurningOffRecordsTheOptOutAndSettlesThePlayerOnTheSpot()
@@ -104,10 +93,6 @@ public sealed class TitleRolesCommandTests
         Assert.Contains("/piu roles on", reply.Text);
     }
 
-    /// <summary>
-    ///     Two communities pointing at one Discord is allowed, and the player should not have to
-    ///     know which site community is behind the roles: one command covers all of them (D22).
-    /// </summary>
     [Fact]
     [Trait("Verifies", "ROLES-020")]
     public async Task TurningOffCoversEveryCommunityThatDesignatesTheServer()
@@ -126,10 +111,6 @@ public sealed class TitleRolesCommandTests
         Assert.Contains("Korea, World", reply.Text);
     }
 
-    /// <summary>
-    ///     A role above the bot cannot come off, and Discord says so by throwing. The preference
-    ///     must not depend on that — the row stands, and the reply says what is left for an admin.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "ROLES-020")]
     public async Task TurningOffStillStandsWhenARoleCannotComeOff()
@@ -144,8 +125,6 @@ public sealed class TitleRolesCommandTests
         Assert.Contains("couldn't come off", reply.Text);
         Assert.Contains("Jon", reply.Text);
     }
-
-    // ---- on ---------------------------------------------------------------------------------
 
     [Fact]
     [Trait("Verifies", "ROLES-021")]
@@ -171,8 +150,6 @@ public sealed class TitleRolesCommandTests
 
         Assert.Contains("already on", reply.Text);
     }
-
-    // ---- refusals ---------------------------------------------------------------------------
 
     [Fact]
     [Trait("Verifies", "ROLES-020")]
@@ -209,13 +186,6 @@ public sealed class TitleRolesCommandTests
         VerifyNothingRecorded();
     }
 
-    // ---- the bug check's findings -----------------------------------------------------------
-
-    /// <summary>
-    ///     A privacy preference fails closed. "off or else on" meant any unrecognized leaf — a
-    ///     third one added later, a truncated path — fell through to the branch that DELETES the
-    ///     opt-out, turning roles back on for somebody who never asked.
-    /// </summary>
     [Fact]
     public async Task AnUnrecognizedLeafIsRefusedRatherThanTurningRolesBackOn()
     {
@@ -225,11 +195,6 @@ public sealed class TitleRolesCommandTests
         VerifyNothingRecorded();
     }
 
-    /// <summary>
-    ///     The realistic caller of /piu roles on is somebody whose role is missing and who was
-    ///     never opted out, so nothing is lifted. Reporting "already on" ahead of the failure
-    ///     handed them a reassurance for a pass that had just thrown.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "ROLES-021")]
     public async Task TurningOnReportsAFailedPassRatherThanSayingRolesWereAlreadyOn()
@@ -245,10 +210,6 @@ public sealed class TitleRolesCommandTests
         Assert.DoesNotContain("already on", reply.Text);
     }
 
-    /// <summary>
-    ///     Two communities on one server: a write that throws for the first used to leave the
-    ///     second never written, and the player was told nothing about either.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "ROLES-020")]
     public async Task OneCommunitysWriteFailingStillRecordsTheRest()

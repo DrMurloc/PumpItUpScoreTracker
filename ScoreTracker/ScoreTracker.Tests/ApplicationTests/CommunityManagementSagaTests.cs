@@ -133,9 +133,6 @@ public sealed class CommunityManagementSagaTests
 
         _communities.Verify(c => c.DeleteCommunity(It.Is<Name>(n => (string)n == "Acme"),
             It.IsAny<CancellationToken>()), Times.Once);
-        // The event is how other verticals settle what THEY hold against the club — ChartComments
-        // archives its comments off this fact. Id and name both ride, because this is the last
-        // moment the pair exists.
         _bus.Verify(b => b.Publish(It.Is<CommunityDeletedEvent>(e =>
                 e.CommunityId == communityId && (string)e.CommunityName == "Acme"),
             It.IsAny<CancellationToken>()), Times.Once);
@@ -145,8 +142,6 @@ public sealed class CommunityManagementSagaTests
     [Trait("Verifies", "MEMBERS-015")]
     public async Task DeletingNothingAnnouncesNothing()
     {
-        // The repository returns null when no row matched — a race with another delete. A fact
-        // that did not happen is not published.
         var creator = Guid.NewGuid();
         GivenCommunity(Community(creator));
         _communities.Setup(c => c.DeleteCommunity(It.IsAny<Name>(), It.IsAny<CancellationToken>()))
@@ -251,12 +246,6 @@ public sealed class CommunityManagementSagaTests
         Assert.Equal(Name.From("Acme"), names[communityId]);
     }
 
-    /// <summary>
-    ///     World and the country communities are the site's. Nothing used to guard this because
-    ///     they had no owner and so had no Creator — but naming somebody on the row is now a
-    ///     legitimate thing to do (it is how the official Discord gets its title roles), which put
-    ///     a delete button on a community holding every account on the site.
-    /// </summary>
     [Theory]
     [InlineData("World", false)]
     [InlineData("Japan", true)]

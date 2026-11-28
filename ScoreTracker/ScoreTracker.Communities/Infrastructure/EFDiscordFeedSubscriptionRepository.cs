@@ -27,7 +27,6 @@ namespace ScoreTracker.Communities.Infrastructure
                 s => s.ChannelId == channelId && s.FeedKind == kindName && s.Mix == mixValue, cancellationToken);
             if (existing != null)
             {
-                // Re-registering the same feed updates the language it posts in.
                 if (existing.Culture == culture) return;
                 existing.Culture = culture;
                 await database.SaveChangesAsync(cancellationToken);
@@ -79,9 +78,6 @@ namespace ScoreTracker.Communities.Infrastructure
             CancellationToken cancellationToken) =>
             await GetSubscribedChannels(kind.ToString(), mix, cancellationToken);
 
-        // IDiscordFeedReader (published): the feed-kind string is the DiscordFeedKind enum name,
-        // which is exactly how it is stored, so producing verticals can read subscriptions
-        // without referencing Communities.
         public async Task<IReadOnlyList<DiscordFeedChannel>> GetSubscribedChannels(string feedKind, MixEnum mix,
             CancellationToken cancellationToken)
         {

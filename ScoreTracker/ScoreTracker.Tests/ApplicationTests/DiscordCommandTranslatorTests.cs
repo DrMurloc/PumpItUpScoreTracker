@@ -81,8 +81,6 @@ public sealed class DiscordCommandTranslatorTests
         Assert.Equal(ApplicationCommandOptionType.Integer, count.Type);
         Assert.Equal(1, count.MinValue);
         Assert.Equal(10, count.MaxValue);
-        // A decimal option registers as Discord's Number kind — Integer would make the
-        // client reject a fractional value before it ever reached the handler.
         Assert.Equal(ApplicationCommandOptionType.Number, calories.Type);
         Assert.Equal(0, calories.MinValue);
         Assert.False(calories.IsRequired);
@@ -106,8 +104,6 @@ public sealed class DiscordCommandTranslatorTests
     [Trait("Verifies", "BOT-009")]
     public void DescriptionLocalizationsMapCultureCodesToDiscordLocales()
     {
-        // ko-KR flattens to Discord's "ko"; en-ZW and es-MX have no carryable Discord
-        // locale (es-419 fails Discord.Net's validation) and drop out.
         var tree = new BotCommandDefinition("piu", "PIU Scores tools",
             new[]
             {

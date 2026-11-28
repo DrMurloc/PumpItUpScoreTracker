@@ -29,7 +29,6 @@ public sealed class DiscordMessageSplitterTests
 
         Assert.True(parts.Count > 1);
         Assert.All(parts, p => Assert.True(p.Length <= DiscordMessageSplitter.MaxContentLength));
-        // No line is torn apart and none are lost.
         Assert.Equal(lines, parts.SelectMany(p => p.Split('\n')).ToArray());
     }
 

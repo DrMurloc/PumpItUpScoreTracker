@@ -66,7 +66,6 @@ public sealed class CommunityPlayerSagaTests
         var completion = await Build().Handle(
             new GetCommunityCoOpCompletionQuery(Name.From("Acme"), MixEnum.Phoenix), CancellationToken.None);
 
-        // One of the two co-op charts passed, ×2–×5 pooled into a single figure.
         Assert.Equal(0.5, completion[Target]);
     }
 

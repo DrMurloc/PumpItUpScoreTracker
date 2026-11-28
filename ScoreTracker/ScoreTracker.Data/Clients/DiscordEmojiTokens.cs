@@ -3,16 +3,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Data.Clients;
 
-/// <summary>
-///     Swaps the emoji-token vocabulary a Discord message is written in (#LETTERGRADE|…#, #PLATE|…#,
-///     #DIFFICULTY|…#, #MIX|…#) for the guild emojis, for the plain and rich send paths alike.
-///     <para>
-///         A grade or plate token may name an art set ahead of its value
-///         (<c>#LETTERGRADE|Rise/SS|False#</c>) and draws that set's emoji; without one it draws the
-///         Phoenix set. A difficulty token draws its folder's stepball, so a half-double wears the
-///         Doubles one. A token nothing resolves is dropped rather than shown as text.
-///     </para>
-/// </summary>
 public static class DiscordEmojiTokens
 {
     private sealed record ArtSet(
@@ -81,8 +71,6 @@ public static class DiscordEmojiTokens
             { PhoenixPlate.PerfectGame, "<:piu_pg:1238540780017025185>" }
         };
 
-    // RISE's nine-grade ladder and its three marks, stored as the Phoenix plates they match:
-    // Perfect Game, Full Combo (Ultimate Game) and No Miss (Superb Game).
     private static readonly IReadOnlyDictionary<PhoenixLetterGrade, string> RiseLetterGradeEmojis =
         new Dictionary<PhoenixLetterGrade, string>
         {
@@ -119,7 +107,6 @@ public static class DiscordEmojiTokens
             { PhoenixPlate.SuperbGame, "<:rise_nm:1552390727974260796>" }
         };
 
-    // Keyed by the set name a token carries; the unnamed set is the Phoenix one.
     private static readonly IReadOnlyDictionary<string, ArtSet> ArtSets =
         new Dictionary<string, ArtSet>(StringComparer.OrdinalIgnoreCase)
         {
@@ -127,8 +114,6 @@ public static class DiscordEmojiTokens
             { "Rise", new ArtSet(RiseLetterGradeEmojis, RiseBrokenLetterGradeEmojis, RisePlateEmojis) }
         };
 
-    // Color is the mix signal at inline size: Phoenix = blue, Phoenix 2 = green, XX = pink. Both RISE
-    // mixes wear the RISE wordmark.
     private static readonly IReadOnlyDictionary<string, string> MixEmojis =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -139,7 +124,6 @@ public static class DiscordEmojiTokens
             { "RiseArcade", "<:rise_logo:1552390373316235364>" }
         };
 
-    // One stepball per folder: Singles, Doubles and the co-op party sizes.
     private static readonly IReadOnlyDictionary<string, string> StepballEmojis =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -240,7 +224,6 @@ public static class DiscordEmojiTokens
         return art.Plates.GetValueOrDefault(plate);
     }
 
-    // The folder decides the stepball: SP and DP draw S and D, and a half-double draws D.
     private static string? Difficulty(string value)
     {
         var match = TypeAndLevel.Match(value);

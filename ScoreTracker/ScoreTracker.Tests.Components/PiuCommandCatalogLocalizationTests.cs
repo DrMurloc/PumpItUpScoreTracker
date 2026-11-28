@@ -8,11 +8,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     Pins the localized command tree against the real catalogues: descriptions carry
-///     per-culture entries, translatable choice names localize, and untranslatable
-///     names (mix brands, native language names) carry none.
-/// </summary>
 public sealed class PiuCommandCatalogLocalizationTests
 {
     private static ResxLocalizedTextAccessor Accessor()
@@ -31,7 +26,7 @@ public sealed class PiuCommandCatalogLocalizationTests
         Assert.NotNull(root.DescriptionLocalizations);
         Assert.Equal("PIU Scores 도구", root.DescriptionLocalizations!["ko-KR"]);
         Assert.Equal("Outils PIU Scores", root.DescriptionLocalizations["fr-FR"]);
-        Assert.False(root.DescriptionLocalizations.ContainsKey("en-US")); // the default text itself
+        Assert.False(root.DescriptionLocalizations.ContainsKey("en-US"));
     }
 
     [Fact]
@@ -48,8 +43,6 @@ public sealed class PiuCommandCatalogLocalizationTests
 
         Assert.Equal("칭호 사냥",
             goal.Choices!.Single(c => c.Value == "TitleHunt").NameLocalizations!["ko-KR"]);
-        // "Phoenix" and "한국어" have no catalogue entries, so they localize to themselves
-        // and the decorator omits them entirely.
         Assert.All(mix.Choices!, c => Assert.Null(c.NameLocalizations));
         Assert.All(language.Choices!, c => Assert.Null(c.NameLocalizations));
     }

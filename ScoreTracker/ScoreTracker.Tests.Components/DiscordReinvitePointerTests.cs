@@ -11,11 +11,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The re-invite pointer. What matters is that it is driven by the REAL state rather than by
-///     "have you seen this yet" — an admin who never re-adds keeps being told — and that a
-///     dismissal never flashes on the way in.
-/// </summary>
 public sealed class DiscordReinvitePointerTests : ComponentTestBase
 {
     private const string Invite = "https://discord.com/oauth2/authorize?client_id=1&permissions=268782592";
@@ -42,15 +37,10 @@ public sealed class DiscordReinvitePointerTests : ComponentTestBase
         var pointer = Render();
 
         Assert.Contains("can't hand out roles", pointer.Markup);
-        // The ampersands are HTML-escaped in the href, so match the part that has none.
         Assert.Contains("oauth2/authorize?client_id=1", pointer.Markup);
         Assert.Contains("permissions=268782592", pointer.Markup);
     }
 
-    /// <summary>
-    ///     The whole point of driving it from state: a server that has been re-added stops showing
-    ///     it, with nothing stored and nothing for the admin to do.
-    /// </summary>
     [Fact]
     public void ItDisappearsOnceTheBotCanManageRoles()
     {
@@ -67,11 +57,6 @@ public sealed class DiscordReinvitePointerTests : ComponentTestBase
         Assert.Empty(Render().Markup.Trim());
     }
 
-    /// <summary>
-    ///     The dismissal is per community, because what it reports is per-server state. An admin
-    ///     who fixed one community by hand must still be told about the others — and the people who
-    ///     run several are exactly who this is for.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "ROLES-022")]
     public void DismissingItForOneCommunityLeavesItShowingForAnother()

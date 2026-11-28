@@ -20,7 +20,6 @@ internal sealed class EFCommunityHighlightRepository : ICommunityHighlightReposi
         CancellationToken cancellationToken)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        // Idempotent by event: a redelivered bus event, or a re-run backfill, writes nothing new.
         if (await database.Set<CommunityHighlightEntity>().AnyAsync(h => h.EventId == eventId, cancellationToken))
             return;
         var communityIds = await database.Set<CommunityMembershipEntity>()
@@ -52,10 +51,6 @@ internal sealed class EFCommunityHighlightRepository : ICommunityHighlightReposi
         var mixId = MixIds.For(mix);
         var nameStrings = communityNames.Select(n => n.ToString()).ToArray();
 
-        // Rows in the requested communities where the requester is themselves a member (the consent
-        // gate, CH2). One row per (event × community), so a win in several of the requester's shared
-        // crews returns several rows — deduped below. Over-fetch a bounded multiple, then dedupe
-        // and take: keeps a World-scoped feed from pulling the whole 30-day table.
         var fetched = await (
                 from highlight in database.Set<CommunityHighlightEntity>()
                 where highlight.MixId == mixId
@@ -84,9 +79,6 @@ internal sealed class EFCommunityHighlightRepository : ICommunityHighlightReposi
         CancellationToken cancellationToken)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        // Bounded by the 30-day retention the purge already enforces, so this is a small scan
-        // however many communities the fan-out hit. Grouping by event drops the duplicate copies
-        // the fan-out made; any one of them carries the same payload.
         var rows = await database.Set<CommunityHighlightEntity>()
             .AsNoTracking()
             .Where(h => h.Payload != "")

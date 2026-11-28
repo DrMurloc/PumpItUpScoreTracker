@@ -23,10 +23,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     Designating a server hands out standing in somebody's Discord, so it needs BOTH
-///     authorities: Manage Server there, and ManageDiscord here. Each test removes one of them.
-/// </summary>
 public sealed class LinkServerCommandTests
 {
     private const ulong Guild = 200;
@@ -145,12 +141,6 @@ public sealed class LinkServerCommandTests
             It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    /// <summary>
-    ///     The commonest refusal is not a permission problem: a Discord linked to a second PIU
-    ///     Scores login refuses exactly like a missing flag does, and one sentence for both sent
-    ///     people to /Account when the answer was on the Members page and the other way round.
-    ///     Each names the account the invocation resolved to, which is the whole diagnosis.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "ROLES-001")]
     public async Task AnAccountWithNoStandingIsToldWhichAccountItLandedOn()
@@ -192,10 +182,6 @@ public sealed class LinkServerCommandTests
         Assert.Contains("wasn't found", reply.Text);
     }
 
-    /// <summary>
-    ///     Moving a community to a different Discord hands back everything the old one gave out —
-    ///     a role must not outlive the reason it was granted (D14).
-    /// </summary>
     [Fact]
     [Trait("Verifies", "ROLES-002")]
     public async Task RepointingToADifferentServerRevokesTheOldOneFirst()

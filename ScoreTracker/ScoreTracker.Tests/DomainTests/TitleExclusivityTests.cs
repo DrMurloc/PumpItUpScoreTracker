@@ -35,11 +35,6 @@ public sealed class TitleExclusivityTests
         Assert.Null(TitleExclusivity.GroupOf(Get("BEGINNER")));
     }
 
-    /// <summary>
-    ///     The regression this whole type exists for. Title.Ladder rails a pool as bands —
-    ///     [S] ADVANCED and [S] EXPERT are different rails — so grouping on it would leave a
-    ///     band's top rung standing under the next band's bottom one.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "ROLES-011")]
     public void BandsOfOnePoolAreOneGroupEvenThoughTheyAreDifferentRails()
@@ -90,10 +85,6 @@ public sealed class TitleExclusivityTests
         Assert.Equal("gold-role", Assert.Single(worn).Item1);
     }
 
-    /// <summary>
-    ///     The rank has to be the number the title itself gates on, or a rung could move on the
-    ///     ladder without moving in the ordering.
-    /// </summary>
     [Fact]
     public void RankIsTheTitlesOwnThreshold()
     {
@@ -102,7 +93,6 @@ public sealed class TitleExclusivityTests
         Assert.Equal(0, TitleExclusivity.RankIn(Get("[TWIST S] EXPERT")));
     }
 
-    /// <summary>Every pumbility rung is in a group, and nothing else in the list is.</summary>
     [Fact]
     public void OnlyPumbilityTitlesAreGrouped()
     {

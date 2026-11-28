@@ -18,10 +18,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The three server states the page has to draw, and the two failures Discord itself reports
-///     to nobody — a role above the bot and a role that no longer exists.
-/// </summary>
 public sealed class CommunityDiscordPageTests : ComponentTestBase
 {
     private const ulong Guild = 900;
@@ -62,8 +58,6 @@ public sealed class CommunityDiscordPageTests : ComponentTestBase
 
     private IRenderedComponent<CommunityDiscord> Render()
     {
-        // A SupplyParameterFromQuery parameter cannot be handed in directly; the page reads it
-        // off the URL like the real one does.
         this.RenderInteractive();
         Services.GetRequiredService<FakeNavigationManager>()
             .NavigateTo("/Community/Discord?CommunityName=Arrow%20Eclipse");
@@ -84,9 +78,6 @@ public sealed class CommunityDiscordPageTests : ComponentTestBase
         Assert.Contains("4 members", markup);
     }
 
-    /// <summary>
-    ///     A pumbility ladder hands out one role; the chip is the only place the page says so.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "ROLES-008")]
     public void APumbilityGroupIsMarkedHighestOnlyAndOtherTitlesAreNot()
@@ -100,11 +91,6 @@ public sealed class CommunityDiscordPageTests : ComponentTestBase
         Assert.Contains("Everything else", markup);
     }
 
-    /// <summary>
-    ///     The failure that generates every support message: Discord refuses a role above the bot
-    ///     and tells the player nothing, so the page has to say it twice — the health list and the
-    ///     row itself.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "ROLES-005")]
     [Trait("Verifies", "ROLES-006")]
@@ -122,11 +108,6 @@ public sealed class CommunityDiscordPageTests : ComponentTestBase
         Assert.Contains("drag the PIU Scores role above them", markup);
     }
 
-    /// <summary>
-    ///     The state every server invited before this feature is in, and the one the canary caught
-    ///     on its first real run. It is NOT a hierarchy problem, so the page must not send an admin
-    ///     off to reorder roles — nothing there can fix a permission the bot was never given.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "ROLES-005")]
     public void ABotWithNoManageRolesIsToldToReAddRatherThanReorder()
@@ -148,10 +129,6 @@ public sealed class CommunityDiscordPageTests : ComponentTestBase
         Assert.DoesNotContain("drag the PIU Scores role above them", markup);
     }
 
-    /// <summary>
-    ///     The pointer is only for somebody who can act on it — re-adding the bot is an admin's
-    ///     job, and a member being nagged about it could do nothing with the information.
-    /// </summary>
     [Theory]
     [InlineData(true, true)]
     [InlineData(false, false)]
@@ -200,10 +177,6 @@ public sealed class CommunityDiscordPageTests : ComponentTestBase
         Assert.Contains("isn't the same as this community's server", markup);
     }
 
-    /// <summary>
-    ///     The page promises "all of these have to be true", so the player's own opt-out has to be
-    ///     on the list — otherwise an admin chasing a missing role is chasing a silent condition.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "ROLES-010")]
     public void ThePlayersOwnOptOutIsListedAmongTheFacts()
@@ -216,10 +189,6 @@ public sealed class CommunityDiscordPageTests : ComponentTestBase
         Assert.Contains("/piu roles off", markup);
     }
 
-    /// <summary>
-    ///     Designating a server is done as yourself in Discord, so the page checks up front rather
-    ///     than letting an admin discover it mid-command.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "ROLES-005")]
     public void AnAdminWithNoDiscordLinkedIsSentToTheirAccountFirst()
@@ -278,12 +247,6 @@ public sealed class CommunityDiscordPageTests : ComponentTestBase
         Assert.Contains("Nothing to change", markup);
     }
 
-    /// <summary>
-    ///     Pump United (2026-10-18): Discord refused every write in the server, and Check now said
-    ///     "Everyone already has the right roles" — the pass only counted what changed. A refused pass
-    ///     names the refusal in the server's health list, where the fix is, and the all-clear line
-    ///     the bot's own view would have drawn stays away (D27).
-    /// </summary>
     [Fact]
     [Trait("Verifies", "ROLES-005")]
     [Trait("Verifies", "ROLES-017")]
@@ -304,12 +267,6 @@ public sealed class CommunityDiscordPageTests : ComponentTestBase
         Assert.DoesNotContain("The bot can hand out every role below.", page.Markup);
     }
 
-    /// <summary>
-    ///     Changing the server takes every role back first, so it asks rather than doing it on one
-    ///     click (owner call). The confirmation body lives in a MudDialog, which needs a provider
-    ///     this tree has none of — so what is asserted is the half that matters: the click alone
-    ///     unlinks nothing.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "ROLES-019")]
     public async Task ChangingTheServerDoesNotUnlinkOnTheFirstClick()

@@ -10,21 +10,8 @@ using ScoreTracker.PlayerProgress.Contracts.Commands;
 
 namespace ScoreTracker.Communities.Application;
 
-/// <summary>
-///     Copies pre-move win payloads into PlayerProgress's ledger (docs/design/rivals.md §4.3), so
-///     the cutover doesn't blank every highlights feed for 30 days while new rows accumulate.
-///     <para>
-///         Reads from this vertical because this vertical owns the source rows. Writes through a
-///         published command because it does not own the destination — and PlayerProgress cannot
-///         reach back here without closing a reference cycle.
-///     </para>
-///     One-shot and idempotent: the destination collides on the event id, so a second run costs a
-///     scan and changes nothing.
-/// </summary>
 internal sealed class PlayerHighlightBackfillConsumer : IConsumer<BackfillPlayerHighlightsCommand>
 {
-    // Must match the writer's options exactly — enums rode out as strings, so they must ride
-    // back in as strings or every WinKind lands on whatever member happens to be zero.
     private static readonly JsonSerializerOptions SerializerOptions = new()
     {
         Converters = { new JsonStringEnumConverter() }
@@ -50,9 +37,6 @@ internal sealed class PlayerHighlightBackfillConsumer : IConsumer<BackfillPlayer
 
         foreach (var row in legacy)
         {
-            // A stale-schema payload is a summary of a moment described before the vocabulary
-            // was complete. The reader would refuse to render it anyway, so it is not worth
-            // copying forward.
             if (row.SchemaVersion != PlayerHighlightSchema.CurrentVersion)
             {
                 skipped++;

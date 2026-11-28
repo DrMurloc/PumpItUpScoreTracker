@@ -16,11 +16,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The invite landing page previews the community and gates acceptance: private-profile
-///     players get the score-visibility consent dialog before the join is sent; public players
-///     join straight through; banned players see a terminal state.
-/// </summary>
 public sealed class CommunityInvitePageTests : ComponentTestBase
 {
     private static readonly Guid Code = Guid.NewGuid();
@@ -46,7 +41,6 @@ public sealed class CommunityInvitePageTests : ComponentTestBase
         bool expired = false) =>
         new(Name.From("Acme"), CommunityPrivacyType.PublicWithCode, 48, null, expired, banned, member);
 
-    /// <summary>Inline MudDialogs render through the provider, so the fragment hosts both.</summary>
     private IRenderedFragment Render()
     {
         return Render(builder =>

@@ -60,7 +60,6 @@ public sealed class GatewayStateTrackerTests
         tracker.Connected();
         tracker.Disconnected();
         _now += Ticks(TimeSpan.FromMinutes(3));
-        // Discord.Net's reconnect loop raises Disconnected on every failed cycle.
         tracker.Disconnected();
         _now += Ticks(TimeSpan.FromMinutes(2));
 
