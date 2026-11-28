@@ -56,12 +56,9 @@ internal sealed class EFToolKeyRepository : IToolKeyRepository
             .FirstOrDefaultAsync(k => k.KeyHash == hash, cancellationToken);
 
         if (key is null || key.RevokedAt is not null) return null;
-        // Named but not stamped: an expired key carried no traffic, it bounced some.
         if (key.ExpiresAt is not null && key.ExpiresAt <= now)
             return new ToolKeyResolution(key.ToolId, key.Name, IsExpired: true);
 
-        // Last-used is the only signal a maker has that a key is still carrying traffic, so it is
-        // written on every call rather than sampled.
         key.LastUsedAt = now;
         await database.SaveChangesAsync(cancellationToken);
         return new ToolKeyResolution(key.ToolId, key.Name, IsExpired: false);

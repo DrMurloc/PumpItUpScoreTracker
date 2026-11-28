@@ -11,10 +11,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     The handle behind a maker's linked Discord account: asked of the bot by id, remembered, and
-///     never allowed to fail the page that wanted it.
-/// </summary>
 public sealed class DiscordNamesTests
 {
     private const ulong DiscordId = 123456789012345678;
@@ -41,8 +37,6 @@ public sealed class DiscordNamesTests
         _bot.Verify(b => b.GetUser(DiscordId, It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    // The bot being down or never started costs the page a name, not the page — and the failure is
-    // not remembered, so the next render asks again.
     [Fact]
     [Trait("Verifies", "CONSOLE-014")]
     public async Task ABotThatCannotAnswerGivesNoHandleAndIsAskedAgainNextTime()

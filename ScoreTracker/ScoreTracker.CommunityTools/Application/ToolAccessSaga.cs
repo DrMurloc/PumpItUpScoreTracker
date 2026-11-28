@@ -7,10 +7,6 @@ using ScoreTracker.Domain.SecondaryPorts;
 
 namespace ScoreTracker.CommunityTools.Application;
 
-/// <summary>
-///     Who may read whose scores: a player's connections, their all-tools preference, blocks, and
-///     the resolution the API's authorization filter asks.
-/// </summary>
 internal sealed class ToolAccessSaga :
     IRequestHandler<ConnectToolCommand>,
     IRequestHandler<DisconnectToolCommand>,
@@ -43,16 +39,9 @@ internal sealed class ToolAccessSaga :
         var tool = await _tools.GetTool(request.ToolId, cancellationToken)
                    ?? throw new ToolNotFoundException();
 
-        // The tool may have entered session mode after the dialog rendered — a maker can do that the
-        // moment the last player disconnects. Consent to read scores is not consent to hand over a
-        // piugame.com session, so a mismatch is refused and the player sees the real warning next
-        // time. The reverse direction needs no gate: a session-mode consent landing on a tool that
-        // has since dropped to score reads got strictly less than it agreed to.
         if (tool.RequiresExplicitShare && !request.AcceptedSessionSharing)
             throw new ToolConsentMismatchException();
 
-        // The maker is connected to their own tool at registration and stays connected — the gate
-        // is on acquiring a second player, not on the tool working at all.
         if (tool.OwnerUserId != _currentUser.User.Id && !await _reach.CanTakePlayers(tool, cancellationToken))
             throw ToolDiscordRequiredException.ForPlayer(tool.Name.ToString());
 
@@ -67,8 +56,6 @@ internal sealed class ToolAccessSaga :
 
     public async Task Handle(BlockToolCommand request, CancellationToken cancellationToken)
     {
-        // Blocking also drops a direct grant: a player saying "not this one" means it, whichever
-        // route the tool arrived by.
         await _tools.RevokeShare(request.ToolId, _currentUser.User.Id, _dateTime.Now, cancellationToken);
         await _tools.BlockTool(request.ToolId, _currentUser.User.Id, _dateTime.Now, cancellationToken);
     }
@@ -112,8 +99,6 @@ internal sealed class ToolAccessSaga :
     public async Task<IReadOnlyList<PublicToolRecord>> Handle(GetPublicToolsQuery request,
         CancellationToken cancellationToken)
     {
-        // A listed tool whose maker has since unlinked Discord is a row nobody can connect to, so it
-        // leaves the directory rather than sitting there refusing everyone.
         var listed = await _tools.GetToolsByVisibility(ToolVisibility.Public, cancellationToken);
         var linked = await _reach.DiscordAccounts(listed.Select(t => t.OwnerUserId), cancellationToken);
         var tools = listed.Where(t => t.CanTakePlayers(linked.ContainsKey(t.OwnerUserId)));

@@ -11,11 +11,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The Community Tools pages are about the visitor's own tools and connections. A visitor who
-///     is not signed in is sent to sign in, carrying the page they asked for, and nothing that
-///     needs an account is asked for on the way.
-/// </summary>
 public sealed class CommunityToolsSignInRedirectTests : ComponentTestBase
 {
     public CommunityToolsSignInRedirectTests()
@@ -74,11 +69,6 @@ public sealed class CommunityToolsSignInRedirectTests : ComponentTestBase
         Mediator.Verify(m => m.Send(It.IsAny<GetMyToolsQuery>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    /// <summary>
-    ///     A console section that reads its own data does so before the frame inside it renders, so
-    ///     that read must wait for a signed-in visitor too — or it refuses them before the frame can
-    ///     send them anywhere.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "CONSOLE-001")]
     public void AConsoleSectionThatLoadsItsOwnDataStillSendsALoggedOutVisitorToSignIn()

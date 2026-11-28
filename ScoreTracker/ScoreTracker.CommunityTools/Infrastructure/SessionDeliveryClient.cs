@@ -9,16 +9,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.CommunityTools.Infrastructure;
 
-/// <summary>
-///     Forwards a piugame.com session to the tools entitled to it.
-///     <para>
-///         <b>Nothing here is written down.</b> No delivery row, no body, no signature sample — the
-///         payload carries a live credential, and <c>RedactedString</c> is not protection at the
-///         persistence boundary: it masks <c>ToString()</c> but its JSON converter round-trips the
-///         real value, so serialising one into a table stores the sid in plaintext past a type that
-///         looks like it is guarding you. Only the metadata reaches the console.
-///     </para>
-/// </summary>
 internal sealed class SessionDeliveryClient : ISessionDeliveryClient
 {
     private static readonly JsonSerializerOptions Wire = new(JsonSerializerDefaults.Web);
@@ -45,16 +35,12 @@ internal sealed class SessionDeliveryClient : ISessionDeliveryClient
     public async Task DeliverSession(Guid userId, MixEnum mix, RedactedString sid, string gameTag,
         CancellationToken cancellationToken = default)
     {
-        // Direct grants only. GetSharesForUser returns exactly those — a tool in session mode is
-        // excluded from the all-tools pool by construction, so blanket consent can never reach here.
         var shares = await _tools.GetSharesForUser(userId, cancellationToken);
 
         foreach (var share in shares.Where(s => s.Source == ShareSource.Direct))
         {
             var tool = await _tools.GetTool(share.ToolId, cancellationToken);
             if (tool is null || tool.WebhookMode != WebhookMode.PiuGameSession) continue;
-            // The mode that hands over a live piugame credential is the last place to trust an
-            // unproven URL.
             if (!tool.CanDeliver) continue;
             if (tool.Mixes.Count > 0 && !tool.Mixes.Contains(mix)) continue;
 
@@ -64,8 +50,6 @@ internal sealed class SessionDeliveryClient : ISessionDeliveryClient
             }
             catch (Exception e)
             {
-                // A tool's endpoint must never fail a player's import. The sid is not logged —
-                // RedactedString masks it in the message, and nothing else here carries it.
                 _logger.LogWarning(e, "Session delivery failed for tool {ToolId}", tool.Id);
             }
         }
@@ -78,7 +62,6 @@ internal sealed class SessionDeliveryClient : ISessionDeliveryClient
         var deliveryId = "s-" + Guid.NewGuid().ToString("N")[..12];
         var legacy = PiuTrackerSessionShape.Applies(tool.Id);
 
-        // Built, signed and sent without ever being handed to the delivery repository.
         var body = legacy
             ? PiuTrackerSessionShape.Body(sid.Reveal())
             : JsonSerializer.Serialize(new
@@ -100,8 +83,6 @@ internal sealed class SessionDeliveryClient : ISessionDeliveryClient
         var outcome = await _client.Post(endpoint, body, deliveryId, headerName, headerValue,
             cancellationToken);
 
-        // Metadata only. The console shows delivered or failed and nothing behind it, which is why
-        // the debug page tells a session-mode maker there is no replay and no echo.
         await _activity.Record(tool.Id,
             outcome.Succeeded ? ToolActivityKind.DeliverySucceeded : ToolActivityKind.DeliveryRejected,
             now, outcome.Succeeded ? null : outcome.Reason.ToString(), cancellationToken);

@@ -13,11 +13,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     What the console tells a maker about their linked Discord account — the one thing that lets
-///     anyone but them connect. The settings card offers the link or shows the account; the invite
-///     links say plainly when nobody can use them yet.
-/// </summary>
 public sealed class ToolConsoleDiscordTests : ComponentTestBase
 {
     private static readonly Guid ToolId = Guid.Parse("dddddddd-4444-4444-4444-444444444444");
@@ -101,8 +96,6 @@ public sealed class ToolConsoleDiscordTests : ComponentTestBase
         Assert.DoesNotContain("Only you can use this tool right now.", page.Markup);
     }
 
-    // The id is stored and the handle is asked of Discord, so a lookup that fails still leaves a way
-    // to the account.
     [Fact]
     [Trait("Verifies", "CONSOLE-014")]
     public void ALinkedAccountDiscordCouldNotNameStillLinksToItsProfile()
@@ -129,8 +122,6 @@ public sealed class ToolConsoleDiscordTests : ComponentTestBase
         Assert.DoesNotContain("Your Discord handle", page.Markup);
     }
 
-    // Linking attaches an account to whoever is signed in, so an admin on someone else's console is
-    // not offered it.
     [Fact]
     [Trait("Verifies", "CONSOLE-002")]
     public void AnAdminOnSomeoneElsesToolIsNotOfferedTheLink()

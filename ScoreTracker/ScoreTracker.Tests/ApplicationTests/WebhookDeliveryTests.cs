@@ -18,7 +18,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>The fan-out, the payload shape, and the rules about what may be written down.</summary>
 public sealed class WebhookDeliveryTests
 {
     private static readonly DateTimeOffset Now = new(2026, 8, 1, 12, 0, 0, TimeSpan.Zero);
@@ -34,8 +33,6 @@ public sealed class WebhookDeliveryTests
     {
         var tool = Tool.Create(ToolId, Guid.NewGuid(), Name.From("Planner"), Now);
         tool.SetWebhook(mode, mode == WebhookMode.None ? null : Hook, 0, hasOutboundHeader: true);
-        // Verified, because these tests are about the fan-out. The gate itself is pinned separately
-        // by AnUnverifiedEndpointIsSkippedEntirely below.
         if (mode != WebhookMode.None) tool.MarkWebhookVerified(Now);
         tool.SetMixes(mixes);
         return tool;
@@ -70,10 +67,6 @@ public sealed class WebhookDeliveryTests
         _tools.Setup(t => t.GetTool(ToolId, It.IsAny<CancellationToken>())).ReturnsAsync(tool);
     }
 
-    /// <summary>
-    ///     The tool reaches the player only through "share with all tools", so whether it hears about
-    ///     their scores depends on its maker being reachable.
-    /// </summary>
     private void SetupPooledTool(Tool tool, bool makerHasDiscord)
     {
         _tools.Setup(t => t.GetToolsReaching(UserId, It.IsAny<CancellationToken>()))
@@ -108,10 +101,6 @@ public sealed class WebhookDeliveryTests
     [Trait("Verifies", "DELIVERY-001")]
     public async Task APlayerRemovingTheirOwnDataTellsNobody(WebhookMode mode)
     {
-        // Owner, 2026-08-11. Every publisher of an empty change set is a removal — the scoped
-        // wipe, an undone session, the broken-best cleanup — and every path that adds or raises a
-        // score refuses to publish one, so this is exactly the deletion guard and nothing wider.
-        // The event still goes out: Pumbility and titles have to recompute from what is left.
         SetupTool(ToolWith(mode));
 
         await Saga().Consume(Batch(MixEnum.Phoenix, 0));
@@ -140,8 +129,6 @@ public sealed class WebhookDeliveryTests
             false, false, It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    // A first-time import is thousands of scores; pushing them all would be thirty POSTs for one
-    // player. Page one plus a link caps what we send by construction.
     [Fact]
     [Trait("Verifies", "DELIVERY-004")]
     public async Task ABatchOverTheChunkSizeSendsOnePageAndFlagsMore()
@@ -167,8 +154,6 @@ public sealed class WebhookDeliveryTests
         _dispatcher.VerifyNoOtherCalls();
     }
 
-    // Session mode is delivered inline during the import, where the sid exists. This consumer runs
-    // after the fact and has no credential to forward.
     [Fact]
     [Trait("Verifies", "DELIVERY-001")]
     [Trait("Verifies", "PGSESS-009")]
@@ -181,8 +166,6 @@ public sealed class WebhookDeliveryTests
         _dispatcher.VerifyNoOtherCalls();
     }
 
-    // A Fiesta EX number is era-scale and does not compare to a Phoenix score, so the score slots
-    // stay empty and the letter grade carries the meaning.
     [Fact]
     public async Task ALegacyMixSendsLetterGradesRatherThanScores()
     {
@@ -221,11 +204,6 @@ public sealed class WebhookDeliveryTests
         Assert.Equal("MURLOC#1", captured.GameTag);
     }
 
-    /// <summary>
-    ///     The rule where a mistake leaks a live piugame.com credential. RedactedString masks
-    ///     ToString() but its JSON converter round-trips the real value, so "it's redacted" is not
-    ///     protection at the persistence boundary — this is.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "DELIVERY-015")]
     [Trait("Verifies", "PGSESS-008")]
@@ -242,7 +220,6 @@ public sealed class WebhookDeliveryTests
         Assert.True(WebhookRetention.ShouldPersistBody(WebhookMode.ScorePush, DeliveryStatus.Pending));
         Assert.True(WebhookRetention.ShouldPersistBody(WebhookMode.ScorePush, DeliveryStatus.Failed));
         Assert.True(WebhookRetention.ShouldPersistBody(WebhookMode.ScorePush, DeliveryStatus.Abandoned));
-        // A success nobody will replay does not need to exist.
         Assert.False(WebhookRetention.ShouldPersistBody(WebhookMode.ScorePush, DeliveryStatus.Succeeded));
     }
 
@@ -255,8 +232,6 @@ public sealed class WebhookDeliveryTests
         Assert.Null(WebhookRetry.NextAttemptAfter(WebhookRetry.MaxAttempts, Now));
     }
 
-    // The whole point of the handshake: a URL nobody proved is not a destination. Skipped rather
-    // than failed, so the console stays clean — nothing was attempted, so nothing failed.
     [Fact]
     [Trait("Verifies", "DELIVERY-001")]
     public async Task AnUnverifiedEndpointIsSkippedEntirely()

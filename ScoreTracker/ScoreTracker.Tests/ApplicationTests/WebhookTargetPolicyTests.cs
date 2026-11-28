@@ -18,15 +18,8 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     Where a webhook may be sent from THIS instance. A local run is a copy of production, with
-///     real tools, real endpoints and deliveries still queued, so it keeps its webhooks on the
-///     machine: public targets are refused at the one client every POST goes through, before a byte
-///     leaves, and loopback still delivers for the maker developing locally.
-/// </summary>
 public sealed class WebhookTargetPolicyTests
 {
-    /// <summary>Answers 200 and remembers every request, so a refusal can be proven by absence.</summary>
     private sealed class RecordingHandler : HttpMessageHandler
     {
         public List<Uri> Sent { get; } = new();
@@ -86,7 +79,6 @@ public sealed class WebhookTargetPolicyTests
         Assert.Equal(new Uri(url), Assert.Single(wire.Sent));
     }
 
-    /// <summary>The default: a server delivers to the public internet, which is where makers live.</summary>
     [Fact]
     [Trait("Verifies", "DELIVERY-009")]
     public async Task AServerDeliversToPublicTargets()
@@ -99,10 +91,6 @@ public sealed class WebhookTargetPolicyTests
         Assert.Equal(PublicHook, Assert.Single(wire.Sent));
     }
 
-    /// <summary>
-    ///     Verification is a POST to whatever the maker typed, so it obeys the same gate — a local
-    ///     run must not probe a public host on a maker's behalf any more than deliver to it.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "DELIVERY-009")]
     [Trait("Verifies", "HOOKS-006")]
@@ -117,11 +105,6 @@ public sealed class WebhookTargetPolicyTests
         Assert.Empty(wire.Sent);
     }
 
-    /// <summary>
-    ///     A refusal is final. Backed off like a timeout, every delivery a production copy arrived
-    ///     with would cycle through the retry sweep five times over an hour, on every local boot;
-    ///     abandoned on the spot, the row records why and the sweep never picks it up again.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "DELIVERY-009")]
     public async Task ARefusedDeliveryIsAbandonedOnTheSpotNotRetried()

@@ -6,7 +6,6 @@ using ScoreTracker.Domain.SecondaryPorts;
 
 namespace ScoreTracker.CommunityTools.Application;
 
-/// <summary>What a maker sees on their tool's console: the event log and its rollup summary.</summary>
 internal sealed class ToolConsoleSaga :
     IRequestHandler<GetToolActivityQuery, IReadOnlyList<ToolActivityRecord>>,
     IRequestHandler<GetToolActivitySummaryQuery, ToolActivitySummary>
@@ -49,24 +48,11 @@ internal sealed class ToolConsoleSaga :
                 or ToolActivityKind.DeliveryRejected or ToolActivityKind.DeliveryUnreachable),
             rows.Where(r => r.Kind == ToolActivityKind.RateLimited).Sum(r => r.Count),
             await _reach.CountConnectedPlayers(request.ToolId, cancellationToken),
-            // Roll-ups carry a count per hour, so this is a sum rather than a row count.
             rows.Where(r => r.Kind == ToolActivityKind.KeyUsed).Sum(r => r.Count),
-            // Clicks are all-time. It is the only number a listing-only tool ever gets, and a
-            // window would show a maker zero on a quiet week for a tool that has done well.
             await _activity.SumAllTime(request.ToolId, ToolActivityKind.DirectoryClicked,
                 cancellationToken));
     }
 
-    /// <summary>
-    ///     The maker, or an admin — the same grant <c>ToolManagementSaga.Manageable</c> carries.
-    ///     <para>
-    ///         Widened when the activity log moved into the console proper: an admin reaching a tool
-    ///         through Manage would otherwise land on a section that renders empty, and the ban
-    ///         dialog promises "you can look at what happened". Reading a log is inspection.
-    ///         <c>ToolDebugSaga</c> stays owner-only, because firing a real delivery at someone's
-    ///         production endpoint is not.
-    ///     </para>
-    /// </summary>
     private async Task<bool> Owns(Guid toolId, CancellationToken cancellationToken)
     {
         var tool = await _tools.GetTool(toolId, cancellationToken);

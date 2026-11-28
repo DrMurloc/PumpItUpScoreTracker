@@ -7,18 +7,6 @@ using ScoreTracker.Domain.SecondaryPorts;
 
 namespace ScoreTracker.CommunityTools.Application;
 
-/// <summary>
-///     Barring a maker from making tools, and letting them back.
-///     <para>
-///         Rule 2 threatens this and nothing in the software could do it: deleting a tool never
-///         stopped its maker registering another thirty seconds later.
-///     </para>
-///     <para>
-///         Admin-only, and deliberately without a bus event. A ban has no downstream consumer — its
-///         entire effect is computed from the row at read time — and publishing a fact nobody
-///         subscribes to would invite someone to react to it later by deleting something.
-///     </para>
-/// </summary>
 internal sealed class ToolMakerBanSaga :
     IRequestHandler<BanToolMakerCommand>,
     IRequestHandler<LiftToolMakerBanCommand>,
@@ -44,7 +32,6 @@ internal sealed class ToolMakerBanSaga :
     {
         RequireAdmin();
 
-        // Banning yourself would lock the only account that can lift it.
         if (request.UserId == _currentUser.User.Id)
             throw new ToolListingException("You can't ban yourself from making tools.");
 
@@ -81,10 +68,6 @@ internal sealed class ToolMakerBanSaga :
         return records;
     }
 
-    /// <summary>
-    ///     Not admin-gated: the create path asks this about the caller, and a maker being told why
-    ///     they cannot register is the whole point of it being answerable.
-    /// </summary>
     public async Task<bool> Handle(IsToolMakerBannedQuery request, CancellationToken cancellationToken)
     {
         return await _bans.GetBan(request.UserId, cancellationToken) is not null;

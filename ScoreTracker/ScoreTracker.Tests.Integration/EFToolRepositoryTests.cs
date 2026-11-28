@@ -12,16 +12,6 @@ using ScoreTracker.Tests.Integration.TestData;
 
 namespace ScoreTracker.Tests.Integration;
 
-/// <summary>
-///     Who a tool may read, resolved against a real database.
-///     <para>
-///         The resolution is three sets combined in SQL — direct grants, the all-tools pool, and
-///         blocks — with the pool gated on the maker's linked Discord account, and every rule in it
-///         is a privacy rule. A mocked repository would only prove the handler asked; these prove the
-///         queries and the Discord lookup answer, through the same <see cref="ToolReach" /> every
-///         caller goes through.
-///     </para>
-/// </summary>
 [Collection(IntegrationTestCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class EFToolRepositoryTests : IAsyncLifetime
@@ -56,7 +46,6 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
             new EFUserRepository(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions())));
     }
 
-    /// <summary>A maker's account, with or without a Discord sign-in linked to it.</summary>
     private async Task<Guid> SeedMaker(bool discordLinked)
     {
         var maker = await new TestDataSeeder(_fixture.DbContextFactory).SeedUserAsync();
@@ -99,11 +88,6 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
         tool.SetAcceptsAllToolsShare(true);
     }
 
-    /// <summary>
-    ///     The rule that matters most in the whole vertical. A session-mode tool is handed the key we
-    ///     sign in to piugame.com with; blanket consent must never be a route to it, however public
-    ///     and however approved the tool is.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "PGSESS-002")]
     [Trait("Verifies", "SHARE-001")]
@@ -133,11 +117,6 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
         Assert.DoesNotContain(player, await reach.ReadablePlayerIds(session.Id, CancellationToken.None));
     }
 
-    /// <summary>
-    ///     The maker gate, asserted where it is actually enforced: nothing routes through a handler
-    ///     to grant the pool, so only the real resolution can catch an over-permissive answer — the
-    ///     same reason <c>AccountPurgeTests</c> exists.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "SHARE-003")]
     public async Task AToolWhoseMakerHasNoDiscordIsNeverReachedByBlanketConsent()
@@ -158,10 +137,6 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
         Assert.DoesNotContain(player, await reach.ReadablePlayerIds(unlinked.Id, CancellationToken.None));
     }
 
-    /// <summary>
-    ///     An account merge hands the retired account's tools to the one kept. Only a real update can
-    ///     show it moved that account's tools and nobody else's.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "SHARE-011")]
     public async Task MovingToolsHandsOverThatAccountsToolsAndNoOneElses()
@@ -183,11 +158,6 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
         Assert.Equal(strangers.OwnerUserId, await repository.GetOwnerId(strangers.Id));
     }
 
-    /// <summary>
-    ///     A listing-only tool is a link in the directory: no key, no endpoint, nobody it can read. It
-    ///     is created accepting the pool like every tool, so the query has to leave it out, or a
-    ///     sharing player is told it is one of the tools reading their scores.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "SHARE-001")]
     public async Task AListingOnlyToolIsNeverReachedByBlanketConsent()
@@ -212,11 +182,6 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
         Assert.Equal(0, await reach.CountConnectedPlayers(listing.Id, CancellationToken.None));
     }
 
-    /// <summary>
-    ///     A ban disables rather than deletes, so its effect has to be computed at read time — which
-    ///     means only a real query can prove it happened. The shares stay in the table untouched,
-    ///     which is what makes the ban liftable.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "REVIEW-012")]
     [Trait("Verifies", "REVIEW-013")]
@@ -241,18 +206,12 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
         Assert.False(await reach.CanRead(tool.Id, deliberate, CancellationToken.None));
         Assert.DoesNotContain(tool.Id, await reach.ToolIdsReading(player, CancellationToken.None));
 
-        // And the grant was never touched, so lifting restores a working tool.
         await bans.Lift(tool.OwnerUserId);
 
         Assert.True(await reach.CanRead(tool.Id, deliberate, CancellationToken.None));
         Assert.Contains(tool.Id, await reach.ToolIdsReading(player, CancellationToken.None));
     }
 
-    /// <summary>
-    ///     The site's own rule: losing the blanket grant never takes a deliberate named one with it.
-    ///     Cutting off players who chose a tool because its maker unlinked an account would punish the
-    ///     wrong people.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "SHARE-003")]
     public async Task ADeliberateGrantSurvivesTheMakerUnlinkingDiscord()
@@ -273,10 +232,6 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
         Assert.False(await reach.CanRead(tool.Id, pooled, CancellationToken.None));
     }
 
-    /// <summary>
-    ///     The other half: excluding session mode from the pool must not exclude it from the grants a
-    ///     player made deliberately. That is the only route it has.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "PGSESS-002")]
     [Trait("Verifies", "SHARE-001")]
@@ -318,10 +273,6 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
         Assert.DoesNotContain(blocked.Id, reading);
     }
 
-    /// <summary>
-    ///     A tool that opted out of the pool keeps the players who chose it. Opting out is a maker
-    ///     saying "I don't want strangers' data", not "drop the users I have".
-    /// </summary>
     [Fact]
     [Trait("Verifies", "SHARE-005")]
     public async Task OptingOutOfThePoolKeepsDirectGrants()
@@ -345,10 +296,6 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
         Assert.DoesNotContain(pooled, readable);
     }
 
-    /// <summary>
-    ///     Listing is a directory concern and never an access one: a private tool whose maker has
-    ///     Discord linked is in the pool on the same terms as a listed one — with no source published.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "SHARE-001")]
     public async Task APrivateToolIsInThePoolOnTheSameTermsAsAListedOne()
@@ -367,10 +314,6 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
         Assert.Contains(unlisted.Id, await reach.ToolIdsReading(player, CancellationToken.None));
     }
 
-    /// <summary>
-    ///     The other half, and the reason leaving visibility out is safe: what holds the line is a
-    ///     reachable maker, and an unlisted tool is held to it exactly as a listed one is.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "SHARE-003")]
     public async Task APrivateToolWhoseMakerHasNoDiscordIsNotInThePool()
@@ -386,10 +329,6 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
         Assert.DoesNotContain(tool.Id, await reach.ToolIdsReading(player, CancellationToken.None));
     }
 
-    /// <summary>
-    ///     Revoking must actually stop reads rather than only hiding the row, and re-connecting must
-    ///     work — a player who changes their mind twice is ordinary.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "SHARE-006")]
     [Trait("Verifies", "SHARE-008")]
@@ -408,10 +347,6 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
         Assert.True(await reach.CanRead(tool.Id, player, CancellationToken.None));
     }
 
-    /// <summary>
-    ///     The count the session-mode gate reads. It has to include the pool, or a public tool with
-    ///     two hundred pooled players could flip into session mode and inherit every one of them.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "CONSOLE-023")]
     [Trait("Verifies", "PGSESS-006")]

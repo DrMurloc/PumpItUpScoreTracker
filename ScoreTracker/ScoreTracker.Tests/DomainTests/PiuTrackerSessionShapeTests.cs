@@ -6,18 +6,8 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     The one tool that keeps its own wire shape. PIU Tracker's integration predates this vertical
-///     and 653 players were relying on it, so the seeded tool sends exactly what it always sent.
-/// </summary>
 public sealed class PiuTrackerSessionShapeTests
 {
-    /// <summary>
-    ///     The id is written twice — in the seed migration's SQL and in the shape class — and only
-    ///     one of them is compiled. If they drift, the tool exists but every delivery silently uses
-    ///     the generic envelope, which PIU Tracker's endpoint does not understand. Nothing else would
-    ///     catch that until a player noticed their sync had stopped.
-    /// </summary>
     [Fact]
     public void TheWellKnownIdMatchesTheOneTheMigrationSeeds()
     {
@@ -29,11 +19,7 @@ public sealed class PiuTrackerSessionShapeTests
 
     [Theory]
     [InlineData("TUSA #1234", "https://piutracker.app:3002/api/sync/TUSA/1234")]
-    // The space around the discriminator is not reliable in stored tags.
     [InlineData("TUSA#1234", "https://piutracker.app:3002/api/sync/TUSA/1234")]
-    // Tags contain spaces; the path segments are escaped, not concatenated raw. AbsoluteUri rather
-    // than ToString because ToString decodes the escapes back — what goes on the wire is
-    // AbsoluteUri's PathAndQuery.
     [InlineData("DR MURLOC #7", "https://piutracker.app:3002/api/sync/DR%20MURLOC/7")]
     [Trait("Verifies", "PGSESS-007")]
     public void TheEndpointIsTheGameTagSplitIntoPathSegments(string gameTag, string expected)
@@ -43,7 +29,6 @@ public sealed class PiuTrackerSessionShapeTests
         Assert.Equal(expected, url.AbsoluteUri);
     }
 
-    /// <summary>A tag with no discriminator must not throw — it produces an empty last segment.</summary>
     [Fact]
     [Trait("Verifies", "PGSESS-007")]
     public void ATagWithoutADiscriminatorStillProducesAUrl()

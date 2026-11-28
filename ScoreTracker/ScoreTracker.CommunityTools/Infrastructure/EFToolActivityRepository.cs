@@ -32,7 +32,6 @@ internal sealed class EFToolActivityRepository : IToolActivityRepository
     {
         var window = new DateTimeOffset(at.Year, at.Month, at.Day, at.Hour, 0, 0, at.Offset);
         var type = kind.ToString();
-        // Truncated before it becomes part of the match, so the row found is the row written.
         var detailKey = Truncate(detail);
 
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
@@ -57,8 +56,6 @@ internal sealed class EFToolActivityRepository : IToolActivityRepository
         }
         catch (DbUpdateException)
         {
-            // Two requests can open the same hour at once. Losing the race is not an error — the
-            // other insert already created the row, so fold into it.
             await database.Set<ToolActivityEntity>()
                 .Where(a => a.ToolId == toolId && a.EventType == type && a.WindowStart == window
                             && a.Detail == detailKey)
@@ -77,9 +74,6 @@ internal sealed class EFToolActivityRepository : IToolActivityRepository
             .Take(limit)
             .ToArrayAsync(cancellationToken);
 
-        // Deliveries are the other half of the log and live in their own table, so the console's
-        // single stream is a merge rather than a join — cheaper, and it keeps the delivery row the
-        // one source of truth about a delivery.
         var deliveries = await database.Set<WebhookDeliveryEntity>()
             .Where(d => d.ToolId == toolId)
             .OrderByDescending(d => d.QueuedAt)
@@ -97,8 +91,6 @@ internal sealed class EFToolActivityRepository : IToolActivityRepository
         CancellationToken cancellationToken = default)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        // Summed in SQL rather than read and added up: this is every row of one kind for the tool's
-        // whole life, and the point of a roll-up is not to carry them all back.
         return await database.Set<ToolActivityEntity>()
             .Where(a => a.ToolId == toolId && a.EventType == kind.ToString())
             .SumAsync(a => a.Count, cancellationToken);
@@ -139,7 +131,6 @@ internal sealed class EFToolActivityRepository : IToolActivityRepository
 
         return new ToolActivityRecord(d.Id, kind, d.QueuedAt, null, 1, d.RemoteBodySnippet,
             d.RemoteStatusCode, d.DeliveryId, d.Id,
-            // Replayable only while we still hold the body — which a session-mode delivery never has.
             d.Body is not null && status != DeliveryStatus.Succeeded);
     }
 }

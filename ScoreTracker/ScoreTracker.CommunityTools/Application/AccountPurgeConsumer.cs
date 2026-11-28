@@ -4,10 +4,6 @@ using ScoreTracker.Domain.Events;
 
 namespace ScoreTracker.CommunityTools.Application;
 
-/// <summary>
-///     Deletes a purged account's tools, shares and sharing preference. Idempotent — the purge event
-///     re-fires daily for a week so a process death mid-purge self-heals.
-/// </summary>
 internal sealed class AccountPurgeConsumer : IConsumer<AccountPurgeStartedEvent>
 {
     private readonly IAccountPurgeRepository _purge;

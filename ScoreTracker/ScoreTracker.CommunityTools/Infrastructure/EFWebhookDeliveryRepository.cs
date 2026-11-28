@@ -29,7 +29,6 @@ internal sealed class EFWebhookDeliveryRepository : IWebhookDeliveryRepository
             MixId = MixIds.For(mix),
             Mode = mode.ToString(),
             DeliveryId = deliveryId,
-            // Never for session mode: that body carries a live piugame.com credential.
             Body = WebhookRetention.ShouldPersistBody(mode, DeliveryStatus.Pending) ? body : null,
             QueuedAt = queuedAt,
             Attempt = 0,
@@ -48,9 +47,6 @@ internal sealed class EFWebhookDeliveryRepository : IWebhookDeliveryRepository
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
         var query = database.Set<WebhookDeliveryEntity>().Where(d => d.Id == id);
 
-        // The attempt it succeeded on, not the count of failures before it. A console row reading
-        // "delivered, attempt 1" for something that took three tries is telling a maker their
-        // endpoint is fine when it is flaky.
         await query.ExecuteUpdateAsync(s => s
             .SetProperty(d => d.Attempt, attempt)
             .SetProperty(d => d.Status, DeliveryStatus.Succeeded.ToString())
@@ -58,8 +54,6 @@ internal sealed class EFWebhookDeliveryRepository : IWebhookDeliveryRepository
             .SetProperty(d => d.LatencyMs, latencyMs)
             .SetProperty(d => d.NextAttemptAt, (DateTimeOffset?)null), cancellationToken);
 
-        // A success nobody will replay does not need to exist; one per tool is kept as the
-        // console's sample of what we sent.
         if (!keepBody)
             await query.ExecuteUpdateAsync(s => s.SetProperty(d => d.Body, (string?)null),
                 cancellationToken);
@@ -98,9 +92,6 @@ internal sealed class EFWebhookDeliveryRepository : IWebhookDeliveryRepository
             .ToArrayAsync(cancellationToken);
         if (due.Length == 0) return Array.Empty<WebhookDeliveryRecord>();
 
-        // Claimed by pushing the next attempt out. Not a lease table and not a status column: this
-        // is one UPDATE on rows we already selected, and a claim that expires on its own means a
-        // process dying mid-sweep costs one delayed retry rather than a stuck row.
         var ids = due.Select(d => d.Id).ToArray();
         await database.Set<WebhookDeliveryEntity>()
             .Where(d => ids.Contains(d.Id))

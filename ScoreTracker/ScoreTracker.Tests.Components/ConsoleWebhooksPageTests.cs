@@ -17,17 +17,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The Webhooks section, as a whole page.
-///     <para>
-///         The panel inside it is covered on its own; what only exists here is the wiring between
-///         them. The panel saves through commands rather than a page load, so the record on screen
-///         is whatever the frame last read — and the frame reads once, on parameters. Miss the
-///         callback and every control gated on what was just saved stays gated on what it replaced,
-///         with nothing on screen to say why. Which is how it shipped: Verify never lit up after a
-///         save, and no suite noticed, because the panel was behaving perfectly on its own.
-///     </para>
-/// </summary>
 public sealed class ConsoleWebhooksPageTests : ComponentTestBase
 {
     private static readonly Guid ToolId = Guid.Parse("eeeeeeee-5555-5555-5555-555555555555");
@@ -35,7 +24,6 @@ public sealed class ConsoleWebhooksPageTests : ComponentTestBase
 
     private readonly Mock<IMediator> _mediator = new();
 
-    /// <summary>What the next read of the tool returns. Mutated to model a save landing.</summary>
     private ToolRecord _stored = Tool();
 
     public ConsoleWebhooksPageTests()
@@ -76,23 +64,16 @@ public sealed class ConsoleWebhooksPageTests : ComponentTestBase
     {
         var page = Render();
 
-        // Delivering somewhere, typed but not yet saved: nothing to verify against.
         Button(page, "Score Push").Click();
         page.FindAll("input").First().Input("https://planner.example/score");
         Assert.True(Button(page, "Verify").HasAttribute("disabled"));
 
-        // The save landing, from the page's point of view: the next read returns the new record.
-        // Nothing else tells the page anything happened.
         _stored = Tool("https://planner.example/score");
         Button(page, "Save").Click();
 
         Assert.False(Button(page, "Verify").HasAttribute("disabled"));
     }
 
-    /// <summary>
-    ///     The same seam from the other side: the panel reports a secret is registered only from the
-    ///     record, so a stale record leaves the "save one first" nudge on screen after they did.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "HOOKS-010")]
     public void TheSaveANullSecretNudgeClearsOnceOneIsStored()

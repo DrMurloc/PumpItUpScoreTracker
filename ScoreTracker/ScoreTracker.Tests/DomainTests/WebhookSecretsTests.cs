@@ -5,15 +5,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     What counts as an endpoint proving it is the maker's.
-///     <para>
-///         Generous on shape, exact on content — a maker who returns the secret wrapped in their
-///         framework's json helper has done the thing we asked, and being pedantic about it buys
-///         nothing but support messages. What it is <b>not</b> generous about is knowledge: the
-///         secret never leaves our side, so answering with it is the whole proof.
-///     </para>
-/// </summary>
 public sealed class WebhookSecretsTests
 {
     private const string Secret = "vfy_abc123";
@@ -38,8 +29,6 @@ public sealed class WebhookSecretsTests
     [InlineData("   ")]
     [InlineData("OK")]
     [InlineData("vfy_somethingelse")]
-    // The prefix of the real secret is not the secret — a substring match on the bare value would
-    // accept a truncated answer, which is the one way a lazy handler could pass by accident.
     [InlineData("vfy_abc")]
     [Trait("Verifies", "HOOKS-012")]
     public void TheseDoNot(string? body)
@@ -47,12 +36,6 @@ public sealed class WebhookSecretsTests
         Assert.False(WebhookSecrets.Answers(body, Hash));
     }
 
-    /// <summary>
-    ///     The hole the old scheme had, written down as a test. We used to POST a challenge and
-    ///     accept it echoed back, so anything that could receive our request could pass — including
-    ///     whatever a hijacked DNS record pointed at. Now the request carries nothing to echo, and a
-    ///     handler that mirrors its own request body proves only that it can mirror.
-    /// </summary>
     [Theory]
     [InlineData("{\"type\":\"url_verification\"}")]
     [InlineData("url_verification")]
@@ -63,11 +46,6 @@ public sealed class WebhookSecretsTests
         Assert.False(WebhookSecrets.Answers(body, Hash));
     }
 
-    /// <summary>
-    ///     The console offers to generate one, and it must come from here rather than be assembled
-    ///     at the call site — a secret whose strength nobody reasoned about is the whole failure
-    ///     this scheme exists to avoid.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "HOOKS-008")]
     public void AGeneratedSecretIsPrefixedLongAndUnique()
@@ -80,10 +58,6 @@ public sealed class WebhookSecretsTests
         Assert.Equal(WebhookVerificationSecret.Prefix.Length + 48, first.Length);
     }
 
-    /// <summary>
-    ///     Trimmed on both sides of the comparison, so a maker who registers a secret with a stray
-    ///     space and returns it without one is not left staring at a failure they cannot see.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "HOOKS-008")]
     public void SurroundingWhitespaceIsNotPartOfTheSecret()
@@ -100,10 +74,6 @@ public sealed class WebhookSecretsTests
     }
 }
 
-/// <summary>
-///     Where a webhook may point. Verification POSTs from our server, inside our network, so an
-///     unguarded target turns the feature into an internal-network probe with a status-code oracle.
-/// </summary>
 public sealed class WebhookTargetTests
 {
     [Theory]
@@ -123,7 +93,6 @@ public sealed class WebhookTargetTests
     [InlineData("172.16.0.1")]
     [InlineData("172.31.255.254")]
     [InlineData("192.168.1.1")]
-    // The cloud metadata range. On some providers this hands out credentials.
     [InlineData("169.254.169.254")]
     [InlineData("::1")]
     [InlineData("fd00::1")]

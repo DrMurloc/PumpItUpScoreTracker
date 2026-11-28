@@ -17,14 +17,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The first-tool wizard.
-///     <para>
-///         The behaviour worth pinning is the pacing: what a maker can skip, what they cannot, when
-///         they are allowed to leave, and that each screen commits its own work rather than batching
-///         to the end — a maker who closes the tab after the key keeps the key.
-///     </para>
-/// </summary>
 public sealed class ToolSetupWizardTests : ComponentTestBase
 {
     private static readonly Guid ToolId = Guid.Parse("aaaaaaaa-1111-1111-1111-111111111111");
@@ -54,14 +46,6 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
         return page.FindAll(".ct-wiz-foot button").Last();
     }
 
-    /// <summary>
-    ///     Input, not Change: the name box is Immediate, so it binds on oninput. A Change here
-    ///     silently does nothing and every assertion after it reads the previous screen.
-    ///     <para>
-    ///         Checkboxes and radios are excluded rather than taking "the first input": the rules
-    ///         card owns a checkbox and the kind fork owns two radios.
-    ///     </para>
-    /// </summary>
     private static void TypeName(IRenderedComponent<ToolSetupWizard> page, string value)
     {
         Boxes(page).First().Input(value);
@@ -73,16 +57,11 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
         return page.FindAll("input:not([type=radio]):not([type=checkbox])");
     }
 
-    /// <summary>Screen one is the rules and nothing else; the checkbox is its only control.</summary>
     private static void AcceptRules(IRenderedComponent<ToolSetupWizard> page)
     {
         page.FindAll(".ct-rules-agree input[type=checkbox]").First().Change(true);
     }
 
-    /// <summary>
-    ///     Through both registration screens: accept, continue, name. Everything past registration
-    ///     goes through here.
-    /// </summary>
     private static void RegisterAs(IRenderedComponent<ToolSetupWizard> page, string name)
     {
         AcceptRules(page);
@@ -90,7 +69,6 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
         TypeName(page, name);
     }
 
-    /// <summary>Crumbs, not counts — the owner's words: a step count reads as work to endure.</summary>
     [Fact]
     [Trait("Verifies", "CONSOLE-006")]
     public void TheStepsAreNamedCrumbsAndThereIsNoStepCount()
@@ -123,11 +101,6 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
         Assert.False(PrimaryButton(page).HasAttribute("disabled"));
     }
 
-    /// <summary>
-    ///     The rules are the first thing on the screen and accepting them is not optional. A name
-    ///     alone does not open the button, and the footer says which half is missing rather than
-    ///     leaving a maker to guess between two disabled reasons.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "CONSOLE-007")]
     public void TheFirstScreenCannotAdvanceWithoutAcceptingTheRules()
@@ -142,10 +115,6 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
         Assert.False(PrimaryButton(page).HasAttribute("disabled"));
     }
 
-    /// <summary>
-    ///     The rules are the whole first screen. A maker decides whether to build this at all from
-    ///     them, so the form does not share the page with them.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "CONSOLE-007")]
     public void TheFirstScreenIsTheRulesAndNothingElse()
@@ -162,18 +131,12 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
         Assert.NotEmpty(Boxes(page));
     }
 
-    /// <summary>
-    ///     Not required to register — a maker building against their own scores needs none — but
-    ///     it travels when supplied.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "CONSOLE-008")]
     public async Task TheSourceTravelsWithRegistration()
     {
         var page = await AtNameScreenAsync();
 
-        // Only the name box is Immediate; the source binds on change, and an Input on it silently
-        // does nothing.
         var boxes = Boxes(page);
         await boxes[0].InputAsync(new ChangeEventArgs { Value = "Murloc Planner" });
         await boxes[1].ChangeAsync(new ChangeEventArgs { Value = "https://github.com/errlena/planner" });
@@ -194,10 +157,6 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
         return page;
     }
 
-    /// <summary>
-    ///     Linking leaves for Discord, which would lose everything typed in the wizard, so a maker
-    ///     with no link is told where to do it rather than handed a button.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "CONSOLE-008")]
     public async Task AMakerWithNoDiscordIsToldWhereToLinkIt()
@@ -223,10 +182,6 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
         Assert.DoesNotContain("Not linked", page.Markup);
     }
 
-    /// <summary>
-    ///     The description is saved on its own screen, and the source typed at registration has to
-    ///     survive that save — or asking to be listed would be refused for a link the maker gave.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "CONSOLE-010")]
     public async Task SavingTheDescriptionKeepsTheSourceLink()
@@ -236,7 +191,6 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
         await Boxes(page)[1].ChangeAsync(new ChangeEventArgs { Value = "https://github.com/errlena/planner" });
         await PrimaryButton(page).ClickAsync(new MouseEventArgs());
         await Boxes(page).First().InputAsync(new ChangeEventArgs { Value = "Production" });
-        // Create the key, then past the reveal, the invite screen and the webhook screen.
         for (var screen = 0; screen < 4; screen++) await PrimaryButton(page).ClickAsync(new MouseEventArgs());
 
         await page.FindAll("textarea").First().InputAsync(new ChangeEventArgs { Value = "Plans your sessions." });
@@ -248,10 +202,6 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     Committed per screen rather than at the end. A maker who names a tool and wanders off has
-    ///     a tool.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "CONSOLE-008")]
     public void NamingCreatesTheToolImmediately()
@@ -265,10 +215,6 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     There is nothing to leave with before the key exists, so the exit is not offered. Once it
-    ///     does, it is.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "CONSOLE-009")]
     public void TheExitAppearsOnlyOnceTheKeyExists()
@@ -306,16 +252,6 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
         Assert.DoesNotContain("piu_scores_live_abc", page.Markup);
     }
 
-    /// <summary>
-    ///     Session mode is offered here and enabled, which it is not on the console once players
-    ///     connect. A brand-new tool has none, so this is the one moment it is freely choosable —
-    ///     and copying the console's Disabled binding across would take that away.
-    ///     <para>
-    ///         Asserts the option's availability rather than driving a selection: MudRadio registers
-    ///         its handler as <c>onclick:stoppropagation</c>, which bUnit's dispatcher will not match
-    ///         under either spelling.
-    ///     </para>
-    /// </summary>
     [Fact]
     [Trait("Verifies", "CONSOLE-010")]
     [Trait("Verifies", "PGSESS-006")]
@@ -330,7 +266,6 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
         Assert.All(radios, r => Assert.False(r.HasAttribute("disabled")));
     }
 
-    /// <summary>Nothing is the default, and choosing it saves no webhook at all.</summary>
     [Fact]
     [Trait("Verifies", "CONSOLE-010")]
     public void ChoosingNothingSavesNoWebhook()
@@ -343,10 +278,6 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
             Times.Never);
     }
 
-    /// <summary>
-    ///     The listing screen is skippable, and skipping it must not send a tool with no description
-    ///     into a review queue it would fail out of.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "CONSOLE-010")]
     public void SkippingTheListingScreenAsksForNothing()
@@ -362,10 +293,6 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
         Assert.Contains("You're set up", page.Markup);
     }
 
-    /// <summary>
-    ///     Describing your tool and asking to be listed are two decisions. Coupling them submitted
-    ///     people who were only writing, so the request now needs its own button.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "CONSOLE-010")]
     public void ADescriptionAloneDoesNotAskToBeListed()
@@ -377,7 +304,6 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
 
         _mediator.Verify(m => m.Send(It.IsAny<RequestToolListingCommand>(), It.IsAny<CancellationToken>()),
             Times.Never);
-        // Kept even so: it is worth having whether or not they asked.
         _mediator.Verify(m => m.Send(It.Is<UpdateToolCommand>(c => c.Description == "Plans your sessions."),
             It.IsAny<CancellationToken>()), Times.Once);
     }
@@ -422,9 +348,7 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
         PrimaryButton(page).Click();
         TypeName(page, "Production");
         PrimaryButton(page).Click();
-        // Past the reveal.
         PrimaryButton(page).Click();
-        // Past the invite screen, which offers a link rather than making one.
         PrimaryButton(page).Click();
         return page;
     }

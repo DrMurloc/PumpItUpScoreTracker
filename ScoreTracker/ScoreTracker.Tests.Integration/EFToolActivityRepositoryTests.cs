@@ -4,14 +4,6 @@ using ScoreTracker.Tests.Integration.Fixtures;
 
 namespace ScoreTracker.Tests.Integration;
 
-/// <summary>
-///     The hourly roll-up against a real database.
-///     <para>
-///         The upsert's identity is tool, kind, hour and detail. Whether a null detail matches a
-///         null column, and whether two details in one hour stay two rows, is decided by the SQL
-///         the provider generates — which is exactly what a mocked repository cannot say.
-///     </para>
-/// </summary>
 [Collection(IntegrationTestCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class EFToolActivityRepositoryTests : IAsyncLifetime
@@ -40,10 +32,6 @@ public sealed class EFToolActivityRepositoryTests : IAsyncLifetime
 
     private Task<IReadOnlyList<ToolActivityRecord>> Rows => Repository.GetRecent(AToolId, 10);
 
-    /// <summary>
-    ///     Two live keys per tool is the rotation story, so a maker rolling keys in the same hour
-    ///     must see each one's traffic under its own name.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "INSIGHT-004")]
     public async Task TwoKeysInOneHourAreTwoRows()
@@ -73,7 +61,6 @@ public sealed class EFToolActivityRepositoryTests : IAsyncLifetime
         Assert.Equal(Now.AddMinutes(10), row.OccurredAt);
     }
 
-    /// <summary>The directory-click roll-up carries no detail and must keep folding as it always has.</summary>
     [Fact]
     [Trait("Verifies", "INSIGHT-004")]
     public async Task ANullDetailStillFoldsIntoTheHour()
@@ -97,7 +84,6 @@ public sealed class EFToolActivityRepositoryTests : IAsyncLifetime
         Assert.Equal(2, (await Rows).Count);
     }
 
-    /// <summary>A different kind under the same name is a different tally.</summary>
     [Fact]
     [Trait("Verifies", "INSIGHT-004")]
     public async Task KindsDoNotShareARow()

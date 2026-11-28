@@ -20,16 +20,6 @@ using WireMock.Server;
 
 namespace ScoreTracker.Tests.Integration;
 
-/// <summary>
-///     The delivery pipeline end to end: a real database underneath, a real HTTP listener standing
-///     in for the maker, and every link in between running for real.
-///     <para>
-///         Each link is covered in isolation elsewhere. What nothing covered is the wiring — the
-///         dispatcher writing a queue row before it attempts, the client posting it, the outcome
-///         landing back on that row, and the retry sweep picking up what failed. Those are the seams
-///         where a mocked port proves only that we called something.
-///     </para>
-/// </summary>
 [Collection(IntegrationTestCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class WebhookDeliveryChainTests : IAsyncLifetime, IDisposable
@@ -67,12 +57,6 @@ public sealed class WebhookDeliveryChainTests : IAsyncLifetime, IDisposable
 
     private EFWebhookDeliveryRepository Deliveries => new(_fixture.DbContextFactory);
 
-    /// <summary>
-    ///     The real protector over a local-key envelope, not a stub: the header is written encrypted
-    ///     and read back decrypted, so these tests prove the round trip survives the database as
-    ///     well as the wire. One key for the whole class, because a fresh one per call could not
-    ///     decrypt what the previous one wrote.
-    /// </summary>
     private readonly ToolSecretProtector _protector = new(new KeyEnvelope(
         Options.Create(new KeyVaultConfiguration
         {
@@ -88,7 +72,6 @@ public sealed class WebhookDeliveryChainTests : IAsyncLifetime, IDisposable
             Mock.Of<IDateTimeOffsetAccessor>(d => d.Now == Now));
     }
 
-    /// <summary>A verified score-push tool with the maker's header configured.</summary>
     private async Task<Tool> GivenAConnectedTool()
     {
         var tool = Tool.Create(ToolId, Guid.NewGuid(), Name.From("Planner"), Now);
@@ -126,7 +109,6 @@ public sealed class WebhookDeliveryChainTests : IAsyncLifetime, IDisposable
             CancellationToken.None);
 
         var sent = _maker.LogEntries.Single().RequestMessage;
-        // The maker's own header, verbatim — the whole of how they know it is us.
         Assert.Equal("s3cret", sent.Headers!["X-Planner-Token"].Single());
         Assert.Contains("MURLOC#1", sent.Body);
         Assert.Contains("999231", sent.Body);
@@ -136,10 +118,6 @@ public sealed class WebhookDeliveryChainTests : IAsyncLifetime, IDisposable
         Assert.Equal(200, row.RemoteStatusCode);
     }
 
-    /// <summary>
-    ///     Written before it is attempted. The bus is in-memory, so a delivery that is only in
-    ///     flight is a delivery that dies with the process, with no trace and no retry.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "DELIVERY-008")]
     [Trait("Verifies", "DELIVERY-013")]
@@ -157,14 +135,9 @@ public sealed class WebhookDeliveryChainTests : IAsyncLifetime, IDisposable
         Assert.Equal(WebhookFailureReason.ServerError, row.FailureReason);
         Assert.Equal("boom", row.RemoteBodySnippet);
         Assert.NotNull(row.NextAttemptAt);
-        // Kept, because it is the thing a retry re-sends.
         Assert.NotNull(row.Body);
     }
 
-    /// <summary>
-    ///     The sweep is what makes the queue durable rather than decorative: a maker who deploys
-    ///     over a delivery gets it on the next pass instead of losing it.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "DELIVERY-010")]
     public async Task TheRetrySweepReDeliversWhatFailed()
@@ -175,7 +148,6 @@ public sealed class WebhookDeliveryChainTests : IAsyncLifetime, IDisposable
         await Dispatcher().Dispatch(tool, Player(), null, OneChange(), false, false,
             CancellationToken.None);
 
-        // Their deploy finishes.
         _maker.Reset();
         _maker.Given(Request.Create().WithPath("/hook").UsingPost())
             .RespondWith(Response.Create().WithStatusCode(200));
@@ -189,10 +161,6 @@ public sealed class WebhookDeliveryChainTests : IAsyncLifetime, IDisposable
         Assert.Equal(2, row.Attempt);
     }
 
-    /// <summary>
-    ///     A maker who repoints their URL mid-backoff has un-verified it. The queued body must not
-    ///     follow them somewhere nobody has proven they own.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "DELIVERY-012")]
     public async Task ARetryStopsIfTheUrlChangedAndWasNotReVerified()
@@ -211,10 +179,6 @@ public sealed class WebhookDeliveryChainTests : IAsyncLifetime, IDisposable
         Assert.False(await Dispatcher().Attempt(delivery.Id, CancellationToken.None));
     }
 
-    /// <summary>
-    ///     The rule with the worst failure mode in the vertical, exercised against a real database
-    ///     and a real socket: a session delivery goes out and leaves nothing behind.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "DELIVERY-013")]
     [Trait("Verifies", "PGSESS-001")]
@@ -239,18 +203,10 @@ public sealed class WebhookDeliveryChainTests : IAsyncLifetime, IDisposable
         await client.DeliverSession(PlayerId, MixEnum.Phoenix, RedactedString.From("sid-live-abc"),
             "MURLOC#1");
 
-        // It went.
         Assert.Contains("sid-live-abc", _maker.LogEntries.Single().RequestMessage.Body);
-        // And nothing about it is in the queue — no row, so no body, so nothing to leak.
         Assert.Empty(await Deliveries.GetForTool(ToolId, 10));
     }
 
-    /// <summary>
-    ///     The sweep claims what it takes. Without it, a sweep that runs longer than its 5-minute
-    ///     cadence — which is exactly what happens when endpoints are dead and each burns the ten
-    ///     second timeout — overlaps the next one on the same rows and we generate the duplicates
-    ///     ourselves.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "DELIVERY-011")]
     public async Task ASecondSweepFindsNothingWhileTheFirstStillHoldsTheRows()
