@@ -3,12 +3,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     Pins the forward score formula to the machine's own answers. Every golden row below is a
-///     real judgement-carrying record imported from the official site, chosen so the raw value
-///     falls between two integers — the rows that distinguish flooring from ceiling. The game
-///     floors: each of these scores is exactly the floored value and one below the ceiled one.
-/// </summary>
 public sealed class ScoreScreenTests
 {
     [Theory]
@@ -42,8 +36,6 @@ public sealed class ScoreScreenTests
     [Trait("Verifies", "PSCALC-001")]
     public void AnAllGoodPlayScoresJustUnderTwoHundredThousand()
     {
-        // The good-spam floor: goods keep the run alive without advancing the combo, so the
-        // combo term contributes nothing and the score is 0.995 x 0.2 of a million, floored.
         var screen = new ScoreScreen(0, 0, 500, 0, 0, 0);
 
         Assert.Equal(199_000, (int)screen.CalculatePhoenixScore);

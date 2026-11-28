@@ -6,12 +6,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     The Life Calculator prints these as claims about the game, so they are pinned here.
-///     Before this existed the same math lived in the page's code-behind and the page's prose
-///     stated a level range that was really the perfect-vs-great spread
-///     (docs/design/life-calculator-redesign.md).
-/// </summary>
 public sealed class LifebarAnalysisTests
 {
     private const int HalfBar = LifebarAnalysis.VisibleLife / 2;
@@ -42,11 +36,6 @@ public sealed class LifebarAnalysisTests
         Assert.Equal(expected, combo);
     }
 
-    /// <summary>
-    ///     The headline correction: the page used to imply these move with level. Only the
-    ///     overflow does. Levels 1-9 are excluded from the full-bar row because their overflow
-    ///     is thinner than one miss (see the next test).
-    /// </summary>
     [Fact]
     [Trait("Verifies", "LIFECALC-014")]
     public void BreakEvenCombosAreIdenticalAtEveryLevel()
@@ -66,8 +55,6 @@ public sealed class LifebarAnalysisTests
     [Trait("Verifies", "LIFECALC-014")]
     public void HoldingAFullBarIsImpossibleWhileTheOverflowIsThinnerThanOneMiss()
     {
-        // A miss at 1000+ life costs 270, so the bar can only stay full once the overflow
-        // can absorb one. Level 9 buys 243; level 10 buys 300.
         Assert.Null(LifebarAnalysis.BreakEvenCombo(DifficultyLevel.From(9), Judgment.Perfect, Judgment.Miss, FullBar));
         Assert.NotNull(LifebarAnalysis.BreakEvenCombo(DifficultyLevel.From(10), Judgment.Perfect, Judgment.Miss,
             FullBar));
@@ -77,7 +64,6 @@ public sealed class LifebarAnalysisTests
     [Trait("Verifies", "LIFECALC-014")]
     public void ClearingTheCliffOnBadsRecoversTheWholeBar()
     {
-        // A bad is a flat -50, so any combo that rebuilds the multiplier climbs back to max.
         var level = DifficultyLevel.From(23);
 
         Assert.Equal(18, LifebarAnalysis.BreakEvenCombo(level, Judgment.Perfect, Judgment.Bad, FullBar));
@@ -85,10 +71,6 @@ public sealed class LifebarAnalysisTests
                     > LifebarAnalysis.VisibleLife);
     }
 
-    /// <summary>
-    ///     The cliff is a cliff: one note below break-even the run dies outright, rather than
-    ///     settling somewhere slightly lower. Under the line the multiplier never rebuilds.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "LIFECALC-012")]
     public void OneNoteBelowBreakEvenTheRunDies()
@@ -103,8 +85,6 @@ public sealed class LifebarAnalysisTests
     [Trait("Verifies", "LIFECALC-007")]
     public void OneMissEndsTheRunOnlyAtTwentySixLifeOrLessAtEveryLevel()
     {
-        // What "One miss from out" means. The 120 red zone is where a miss gets cheaper than a bad,
-        // not where it kills: at 105 life three misses are still left.
         foreach (var level in DifficultyLevel.All)
         {
             Assert.Equal(1, LifebarAnalysis.MissesToFail(LifebarSimulator.At(level, 26, 0)));
@@ -182,10 +162,6 @@ public sealed class LifebarAnalysisTests
         Assert.Equal(sim.MaxLife, sim.CurrentLife);
     }
 
-    /// <summary>
-    ///     The insight the step toggle exists to show: the same fifty perfects pay far more
-    ///     once the multiplier is capped than they do straight after a miss.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "LIFECALC-002")]
     public void AMissTaxesTheNextFiftyNotes()
@@ -202,11 +178,6 @@ public sealed class LifebarAnalysisTests
         Assert.Equal(303, wipedGain);
     }
 
-    /// <summary>
-    ///     Carrying a run across a level change has to be exact. Rebuilding by replaying
-    ///     judgments back down to the old life drifts — bads move in steps of 50 — which bled
-    ///     life on every tick of the Life Calculator's level slider.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "LIFECALC-005")]
     public void AtResumesExactlyWithNoDrift()
@@ -216,7 +187,6 @@ public sealed class LifebarAnalysisTests
         Assert.Equal(1234, sim.CurrentLife);
         Assert.Equal(.42, sim.LifeMultiplier);
 
-        // Round-tripping through every level must not move a thing.
         var carried = sim;
         foreach (var level in new[] { 24, 25, 26, 25, 24, 23 })
             carried = LifebarSimulator.At(DifficultyLevel.From(level), carried.CurrentLife, carried.LifeMultiplier);

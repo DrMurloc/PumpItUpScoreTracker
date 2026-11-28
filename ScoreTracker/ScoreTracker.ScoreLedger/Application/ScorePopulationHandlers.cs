@@ -9,11 +9,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.ScoreLedger.Application;
 
-/// <summary>
-///     The score calculator's population census (docs/design/phoenix-score-calculator.md D9).
-///     One grouped read, cached for hours — the section it feeds moves at the pace of the
-///     whole population, not of any one import.
-/// </summary>
 internal sealed class GetScorePopulationHandler(IScorePopulationRepository repository, IMemoryCache cache)
     : IRequestHandler<GetScorePopulationQuery, IReadOnlyList<LevelScorePopulation>>
 {
@@ -28,12 +23,6 @@ internal sealed class GetScorePopulationHandler(IScorePopulationRepository repos
     }
 }
 
-/// <summary>
-///     The measured per-grade judgement spreads (design doc D8). The repository hands back raw
-///     judged bests; the grade resolves here from the queried mix's floor table, so a Phoenix 2
-///     read bands its 800–950k stretch by its own letters. Per-1,000 figures are means of each
-///     play's own per-1,000 mix, which weights every play equally regardless of chart length.
-/// </summary>
 internal sealed class GetJudgementSpreadsHandler(IScorePopulationRepository repository, IMemoryCache cache)
     : IRequestHandler<GetJudgementSpreadsQuery, IReadOnlyList<GradeJudgementSpread>>
 {
@@ -79,7 +68,6 @@ internal sealed class GetJudgementSpreadsHandler(IScorePopulationRepository repo
     }
 }
 
-/// <summary>The plays dialog's list (design doc D7) — a straight repository pass-through.</summary>
 internal sealed class GetJudgedPlaysHandler(IScoreJournalRepository journal)
     : IRequestHandler<GetJudgedPlaysQuery, IReadOnlyList<ScoreJournalEntry>>
 {

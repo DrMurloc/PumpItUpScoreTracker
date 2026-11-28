@@ -20,15 +20,10 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The manual import's CSV reader (docs/design/import-scores-refresh.md): what a row must
-///     carry to become a score, and what a broken row may leave out.
-/// </summary>
 public sealed class PhoenixScoreFileExtractorTests
 {
     private const string Header = "Song,Difficulty,Score,LetterGrade,Plate,IsBroken\r\n";
 
-    /// <summary>U+FEFF, the character a UTF-8 file's byte-order mark decodes to when a reader keeps it.</summary>
     private const char ByteOrderMark = (char)0xFEFF;
 
     private readonly Mock<IMediator> _mediator = new();
@@ -47,7 +42,6 @@ public sealed class PhoenixScoreFileExtractorTests
     [Trait("Verifies", "SHEET-003")]
     public async Task ABrokenRowNeedsNoPlateAndKeepsNone()
     {
-        // A failed stage is awarded no plate — the Phoenix 2 best list prints an empty slot.
         var (scores, errors) = await Extract(Header + "\"Arcana Force\",D20,590032,x_d,,true\r\n");
 
         var score = Assert.Single(scores);
@@ -63,7 +57,6 @@ public sealed class PhoenixScoreFileExtractorTests
     [Trait("Verifies", "SHEET-003")]
     public async Task APassingRowOnAPlateMixStillNeedsAPlate(MixEnum mix)
     {
-        // Where the plates are handed out, every pass earns at least a Rough Game.
         var (scores, errors) = await Extract(Header + "\"Arcana Force\",D20,990032,sss,,false\r\n", mix);
 
         Assert.Empty(scores);
@@ -74,7 +67,6 @@ public sealed class PhoenixScoreFileExtractorTests
     [Trait("Verifies", "SHEET-003")]
     public async Task ARiseClearWithNoMarkImportsWithNone()
     {
-        // Rise's marks start at No Miss, so a clear with a miss carries none and its cell is blank.
         var (scores, errors) = await Extract(Header + "\"Arcana Force\",S16,950032,aa,,false\r\n", MixEnum.Rise);
 
         var score = Assert.Single(scores);
@@ -97,7 +89,6 @@ public sealed class PhoenixScoreFileExtractorTests
     [Trait("Verifies", "SHEET-002")]
     public async Task AFileWithoutTheIsBrokenColumnReadsEveryRowAsAPass()
     {
-        // Every CSV the script wrote before the column existed, and every hand-kept spreadsheet.
         var (scores, errors) = await Extract(
             "Song,Difficulty,Score,LetterGrade,Plate\r\n\"Arcana Force\",D20,990032,sss,fg\r\n");
 
@@ -111,7 +102,6 @@ public sealed class PhoenixScoreFileExtractorTests
     [Trait("Verifies", "SHEET-003")]
     public async Task ABlankIsBrokenCellReadsAsAPass()
     {
-        // A hand-kept sheet marks only its broken rows and leaves the rest empty.
         var (scores, errors) = await Extract(Header + "\"Arcana Force\",D20,990032,sss,fg,\r\n");
 
         var score = Assert.Single(scores);
@@ -123,8 +113,6 @@ public sealed class PhoenixScoreFileExtractorTests
     [Trait("Verifies", "SHEET-003")]
     public async Task AnUnreadableIsBrokenCellFailsItsOwnRowAndTheRestStillImport()
     {
-        // CsvHelper used to throw converting the cell outside the per-row catch, and the page then
-        // rejected the whole file without naming a row.
         var (scores, errors) = await Extract(Header
                                              + "\"Arcana Force\",D20,990032,sss,fg,FALSO\r\n"
                                              + "\"Arcana Force\",D20,590032,x_d,,true\r\n");
@@ -161,8 +149,6 @@ public sealed class PhoenixScoreFileExtractorTests
     [Trait("Verifies", "SHEET-002")]
     public async Task AFileStartingWithAByteOrderMarkStillFindsItsColumns()
     {
-        // Every CSV download the site and the console script hand out starts with the UTF-8 mark,
-        // and Excel keeps it when a player saves an edited copy.
         var (scores, errors) = await Extract(ByteOrderMark + Header + "\"Arcana Force\",D20,990032,sss,fg,false\r\n");
 
         Assert.Single(scores);

@@ -20,12 +20,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     The backfill re-solves what the write path would have stored, over what is already there.
-///     The arithmetic is PhoenixComboSolver's and is pinned in its own tests; these pin the walk —
-///     who is visited, which rows, what is written back — and that a corrected note count changes
-///     the answer on the next press.
-/// </summary>
 public sealed class BackfillMaxCombosConsumerTests
 {
     private static readonly Guid Alice = Guid.NewGuid();
@@ -33,7 +27,6 @@ public sealed class BackfillMaxCombosConsumerTests
     private static readonly Guid Chart = Guid.NewGuid();
     private static readonly DateTimeOffset At = new(2026, 8, 1, 12, 0, 0, TimeSpan.Zero);
 
-    // 900/40/5/2/3 at combo 947 on a 950-note chart.
     private static readonly JudgementCounts Counts = new(900, 40, 5, 2, 3);
     private static readonly PhoenixScore Score = new ScoreScreen(900, 40, 5, 2, 3, 947).CalculatePhoenixScore;
 
@@ -55,7 +48,6 @@ public sealed class BackfillMaxCombosConsumerTests
             It.Is<IReadOnlyList<(Guid ChartId, DateTimeOffset OccurredAt, int? MaxCombo)>>(c =>
                 c.Count == 1 && c[0].ChartId == Chart && c[0].OccurredAt == At && c[0].MaxCombo == 947),
             It.IsAny<CancellationToken>()), Times.Once);
-        // Alice has no journal rows and Bob no records: the other store gets an empty write, not a skip.
         ctx.Journal.Verify(j => j.SetMaxCombos(Alice, MixEnum.Phoenix,
             It.Is<IReadOnlyList<(Guid ChartId, DateTimeOffset OccurredAt, int? MaxCombo)>>(c => c.Count == 0),
             It.IsAny<CancellationToken>()), Times.Once);
@@ -65,9 +57,6 @@ public sealed class BackfillMaxCombosConsumerTests
     [Trait("Verifies", "HISTORY-013")]
     public async Task ACorrectedNoteCountChangesTheAnswerOnTheNextPress()
     {
-        // The row's stored combo is irrelevant: everything is re-derived from the catalog as it
-        // stands now. Against a stale count the play does not cover the chart and the answer is
-        // null; once the count is fixed the same rows solve.
         var ctx = new ConsumerContext();
         ctx.GivenJudgedRecord(MixEnum.Phoenix, Alice, storedCombo: 947);
         ctx.GivenNoteCount(MixEnum.Phoenix, Chart, 1000);
@@ -88,8 +77,6 @@ public sealed class BackfillMaxCombosConsumerTests
     [Trait("Verifies", "HISTORY-013")]
     public async Task APassOnAChartWithNoCountIsSolvedAgainstItsOwnTotal()
     {
-        // A RISE chart the catalog has learned no count for: the pass judged all 950 of its notes,
-        // so the press solves it the way the write path does.
         var ctx = new ConsumerContext();
         ctx.GivenJudgedRecord(MixEnum.Rise, Alice);
         ctx.GivenJudgedEntry(MixEnum.Rise, Alice);
@@ -190,7 +177,6 @@ public sealed class BackfillMaxCombosConsumerTests
                 {
                     new RecordedPhoenixScore(Chart, Score, PhoenixPlate.FairGame, false, At,
                         ScoreJournalEntry.OfficialImportSource, Counts with { MaxCombo = storedCombo }),
-                    // An unjudged record is not the backfill's business.
                     new RecordedPhoenixScore(Guid.NewGuid(), 900000, PhoenixPlate.RoughGame, false, At)
                 });
         }

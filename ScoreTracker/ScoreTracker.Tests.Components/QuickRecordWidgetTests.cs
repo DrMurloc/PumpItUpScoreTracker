@@ -29,11 +29,6 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     Quick Record widget (§4.2). Picking is exercised by invoking ChartSelector's
-///     ChartIdSelected delegate directly — driving the live MudAutocomplete popup in
-///     bUnit buys nothing the widget owns. The record row is what we assert on.
-/// </summary>
 public sealed class QuickRecordWidgetTests : ComponentTestBase
 {
     private readonly Mock<IMediator> _mediator = new();
@@ -48,7 +43,6 @@ public sealed class QuickRecordWidgetTests : ComponentTestBase
         _uiSettings.Setup(u => u.SetSetting(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
         Services.AddSingleton(_uiSettings.Object);
-        // DifficultyBubble's scoring-level cache resolves through the last-registered mediator.
         _mediator.Setup(m => m.Send(It.IsAny<GetChartScoringLevelsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, double>());
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -61,8 +55,6 @@ public sealed class QuickRecordWidgetTests : ComponentTestBase
         Services.AddScoped<ChartCatalogCache>();
         CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
         CurrentUser.SetupGet(c => c.User).Returns(new User(_me, "Tester", true, null, new Uri("https://piu.test/avatar.png"), null));
-        // Last: reading the renderer locks the service collection. The widget's bubble gates
-        // its tooltip on RendererInfo; render it interactive.
         this.RenderInteractive();
     }
 
@@ -99,7 +91,6 @@ public sealed class QuickRecordWidgetTests : ComponentTestBase
         return cut.InvokeAsync(() => selector.Instance.ChartIdSelected(chart));
     }
 
-    // Renders the widget under a host-style header slot (a WidgetHost cascades one in prod).
     private IRenderedComponent<QuickRecordWidget> RenderWithSlot(WidgetHeaderSlot slot)
     {
         var widget = new HomePageWidgetRecord(Guid.NewGuid(), "quick-record", null, 0, "1x1", "{}", 1);
@@ -139,7 +130,6 @@ public sealed class QuickRecordWidgetTests : ComponentTestBase
         var cut = RenderWithSlot(slot);
 
         Assert.NotEmpty(cut.FindComponents<ChartSelector>());
-        // Single-mix resolves immediately, so the mix chip rides the header even before a chart.
         Assert.NotNull(slot.Content);
     }
 
@@ -155,7 +145,6 @@ public sealed class QuickRecordWidgetTests : ComponentTestBase
 
         await Pick(cut, _chart);
 
-        // The record row is up with the existing best filled in.
         Assert.NotEmpty(cut.FindAll(".qr-save-btn"));
         Assert.Contains("981200", cut.Markup);
     }
@@ -164,9 +153,6 @@ public sealed class QuickRecordWidgetTests : ComponentTestBase
     [Trait("Verifies", "RECORD-003")]
     public async Task SavingDispatchesTheUpdateCommandWithTheCurrentEntryOnce()
     {
-        // Drive the entry through the prefill path (a chart with an existing best) rather
-        // than the MudNumericField UI — the assertion is that Save posts the current score,
-        // plate, and broken flag as one command.
         _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new RecordedPhoenixScore(_chart.Id, 985320, PhoenixPlate.MarvelousGame, false,
                 new DateTimeOffset(2026, 7, 12, 0, 0, 0, TimeSpan.Zero)));
@@ -187,8 +173,6 @@ public sealed class QuickRecordWidgetTests : ComponentTestBase
     [Trait("Verifies", "RECORD-006")]
     public async Task ASaveWhileTheMixIsImportingSavesNothingAndSaysWhy()
     {
-        // Owner, 2026-09-27: nothing else saves on a mix while it imports. Every record form in the
-        // site is this one component, so this is the check for all of them.
         _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new RecordedPhoenixScore(_chart.Id, 985320, PhoenixPlate.MarvelousGame, false,
                 new DateTimeOffset(2026, 7, 12, 0, 0, 0, TimeSpan.Zero)));
@@ -229,7 +213,7 @@ public sealed class QuickRecordWidgetTests : ComponentTestBase
     public async Task SaveIsDisabledUntilAScoreIsEntered()
     {
         var cut = Render();
-        await Pick(cut, _chart);   // no existing best → score is null
+        await Pick(cut, _chart);
 
         Assert.True(cut.Find(".qr-save-btn").HasAttribute("disabled"));
     }
@@ -249,7 +233,6 @@ public sealed class QuickRecordWidgetTests : ComponentTestBase
     {
         var cut = Render(configJson: "{\"allMixes\":true}");
 
-        // Only the picker — no chart selector yet (owner, 2026-07-13).
         Assert.NotEmpty(cut.FindComponents<MudSelect<MixEnum?>>());
         Assert.Empty(cut.FindComponents<ChartSelector>());
     }
@@ -265,7 +248,6 @@ public sealed class QuickRecordWidgetTests : ComponentTestBase
 
         var cut = Render(configJson: "{\"allMixes\":true,\"rememberLastMix\":true}");
 
-        // Jumped straight to the remembered mix's chart selector — no picker.
         Assert.Empty(cut.FindComponents<MudSelect<MixEnum?>>());
         Assert.NotEmpty(cut.FindComponents<ChartSelector>());
     }
@@ -288,7 +270,7 @@ public sealed class QuickRecordWidgetTests : ComponentTestBase
         var cut = Render(configJson: "{\"allMixes\":true}");
         await cut.InvokeAsync(() =>
             cut.FindComponent<MudSelect<MixEnum?>>().Instance.ValueChanged.InvokeAsync(MixEnum.XX));
-        await Pick(cut, xxChart); // legacy prefill sets the letter grade → Save enabled
+        await Pick(cut, xxChart);
 
         await cut.Find(".qr-save-btn").ClickAsync(new MouseEventArgs());
 
@@ -312,11 +294,9 @@ public sealed class QuickRecordWidgetTests : ComponentTestBase
         _mediator.Setup(m => m.Send(It.IsAny<UpdateXXBestAttemptCommand>(), It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
 
-        // A directly-pinned legacy mix (no picker) — the record row is the grade strip.
         var cut = Render(configJson: "{\"mix\":\"XX\"}");
         await Pick(cut, xxChart);
 
-        // Descending strip → the first image is SSS. Tap it (passing), then again (broken).
         await cut.FindAll(".qr-grade-opt")[0].ClickAsync(new MouseEventArgs());
         await cut.FindAll(".qr-grade-opt")[0].ClickAsync(new MouseEventArgs());
         await cut.Find(".qr-save-btn").ClickAsync(new MouseEventArgs());
@@ -331,7 +311,6 @@ public sealed class QuickRecordWidgetTests : ComponentTestBase
     [Trait("Verifies", "RECORD-003")]
     public async Task ClickingTheGradeIconRecordsAPlatedBrokenGrade()
     {
-        // A plated broken: the grade-icon toggle flips broken but keeps the plate.
         _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new RecordedPhoenixScore(_chart.Id, 991000, PhoenixPlate.MarvelousGame, false,
                 new DateTimeOffset(2026, 7, 12, 0, 0, 0, TimeSpan.Zero)));
@@ -376,10 +355,8 @@ public sealed class QuickRecordWidgetTests : ComponentTestBase
 
         await Pick(cut, _chart);
 
-        // The chart identity is pushed to the title bar; the in-body header is gone.
         Assert.NotNull(slot.Content);
         Assert.Empty(cut.FindAll(".qr-selected"));
-        // The inputs still render in the body.
         Assert.NotEmpty(cut.FindAll(".qr-save-btn"));
     }
 }

@@ -5,16 +5,9 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     Pins the mix-aware score→grade resolution. Phoenix 2 rebalanced the sub-AAA cutoffs upward
-///     (verified from live piugame.com boards 2026-07-18); Phoenix keeps the original table. The
-///     A-tier boundaries below are the crawl-verified ones — a score sitting on a moved boundary
-///     must grade one rung lower under Phoenix 2 than under Phoenix.
-/// </summary>
 public sealed class PhoenixLetterGradeTests
 {
     [Theory]
-    // Scores in the rebalanced band grade one rung lower on Phoenix 2 (P1 grade, P2 grade).
     [InlineData(899999, PhoenixLetterGrade.APlus, PhoenixLetterGrade.A)]
     [InlineData(900000, PhoenixLetterGrade.AA, PhoenixLetterGrade.APlus)]
     [InlineData(919999, PhoenixLetterGrade.AA, PhoenixLetterGrade.APlus)]
@@ -29,7 +22,6 @@ public sealed class PhoenixLetterGradeTests
     }
 
     [Theory]
-    // AAA and up are identical across mixes — the rebalance stopped at 950k.
     [InlineData(950000, PhoenixLetterGrade.AAA)]
     [InlineData(960000, PhoenixLetterGrade.AAAPlus)]
     [InlineData(970000, PhoenixLetterGrade.S)]
@@ -46,8 +38,6 @@ public sealed class PhoenixLetterGradeTests
     [Trait("Verifies", "PSCALC-002")]
     public void TheSubAaaRecutSplitsNineHundredThousandByMix()
     {
-        // 900k is AA on the Phoenix table and A+ on Phoenix 2 — there is no mix-less
-        // resolution anymore, so every caller states which table it means.
         Assert.Equal(PhoenixLetterGrade.AA, PhoenixScore.From(900000).LetterGradeFor(MixEnum.Phoenix));
         Assert.Equal(PhoenixLetterGrade.APlus, PhoenixScore.From(900000).LetterGradeFor(MixEnum.Phoenix2));
     }
@@ -85,9 +75,6 @@ public sealed class PhoenixLetterGradeTests
     [Trait("Verifies", "PSCALC-002")]
     public void TheRiseLowFloorsReadEveryRecordedResultScreenTheWayTheGameDid(int score, PhoenixLetterGrade shown)
     {
-        // The owner's 2026-09-22 Warm Up screens (1948 S26; docs/design/rise.md §5.2) bracket the
-        // placeholder low floors of D11. The F at 469,066 disproved D at 450,000; a floor that moves
-        // must keep reading each of these screens as the grade the game showed.
         Assert.Equal(shown, PhoenixScore.From(score).LetterGradeFor(MixEnum.Rise));
     }
 

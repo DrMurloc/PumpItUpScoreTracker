@@ -12,12 +12,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The one path every record download on the site writes through: Account's scores.csv, the
-///     upload pages' failedUploads.csv and the XX example file. Excel opens a CSV in the system
-///     codepage unless it starts with the UTF-8 mark, and players edit these files there and
-///     upload them again.
-/// </summary>
 public sealed class CsvTextTests : TestContext
 {
     private const string Title = "Simon Says, EURODANCE!! (feat. Sara☆M)";
@@ -36,7 +30,6 @@ public sealed class CsvTextTests : TestContext
         var bytes = await CsvText.ToBytesAsync(Rows());
 
         Assert.Equal(ByteOrderMark, bytes.Take(3).ToArray());
-        // One mark, not two: the header follows it directly.
         Assert.StartsWith("Difficulty,Song,", Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3));
     }
 

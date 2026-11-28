@@ -16,12 +16,6 @@ using ScoreTracker.Tests.Integration.TestData;
 
 namespace ScoreTracker.Tests.Integration;
 
-/// <summary>
-///     The Your Data cleanup, against a real database. The handler suite can prove the cleanup
-///     asks for the right thing; only this can prove it removes the right rows — a mock has no
-///     way to over-delete, which is the one failure that matters here (same reasoning as
-///     <see cref="AccountPurgeTests" />).
-/// </summary>
 [Collection(IntegrationTestCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class BrokenRecordCleanupTests : IAsyncLifetime
@@ -40,9 +34,6 @@ public sealed class BrokenRecordCleanupTests : IAsyncLifetime
     public Task InitializeAsync() => _fixture.ResetAsync();
     public Task DisposeAsync() => Task.CompletedTask;
 
-    // A fresh MemoryCache per call, so a read after the delete goes to the database rather than
-    // seeing the writer's in-process copy of the scores it just removed. The peer
-    // store is fresh for the same reason: it holds a player's scores whole.
     private EFPhoenixRecordsRepository BuildRepository() =>
         new(_fixture.DbContextFactory,
             new MemoryCache(new MemoryCacheOptions()),
@@ -65,8 +56,6 @@ public sealed class BrokenRecordCleanupTests : IAsyncLifetime
         await Record(writer, userId, brokenChart, 812_345, isBroken: true);
         await Record(writer, userId, secondBrokenChart, 654_321, isBroken: true);
         await Record(writer, userId, passedChart, 963_210, isBroken: false);
-        // The decoy: a stranger's broken record on the same chart. Purging one player must not
-        // move another's row, and no mocked repository can catch that.
         await Record(writer, stranger, brokenChart, 700_000, isBroken: true);
 
         var removed = await BuildRepository().DeleteBrokenRecords(MixEnum.Phoenix, userId);
@@ -102,8 +91,6 @@ public sealed class BrokenRecordCleanupTests : IAsyncLifetime
     [Trait("Verifies", "BEST-012")]
     public async Task TheJournalKeepsEveryPlayTheCleanupWithdrew()
     {
-        // The whole point of the design: the run happened, so it stays in the chart's history —
-        // only its standing as the record is withdrawn.
         var userId = await _seed.SeedUserAsync();
         var chartId = await _seed.SeedPhoenixChartAsync(20);
         var journal = new EFScoreJournalRepository(_fixture.DbContextFactory);
@@ -124,8 +111,6 @@ public sealed class BrokenRecordCleanupTests : IAsyncLifetime
     [Trait("Verifies", "BEST-012")]
     public async Task APerScoreStatsRowGoesWithItsRecordAndNoOtherDoes()
     {
-        // The stats row is keyed by chart, not by brokenness — read after the records are gone
-        // and there is nothing left to say which rows belonged to them.
         var userId = await _seed.SeedUserAsync();
         var brokenChart = await _seed.SeedPhoenixChartAsync(20);
         var passedChart = await _seed.SeedPhoenixChartAsync(19);
@@ -166,9 +151,6 @@ public sealed class BrokenRecordCleanupTests : IAsyncLifetime
     [Trait("Verifies", "BEST-012")]
     public async Task AHandEnteredBreakIsNeverTouched()
     {
-        // Manual data is the player's own submission, and the card's promise — turn the setting
-        // back on, import again, they come back — is true of nothing a human typed. A CSV upload
-        // counts as manual for the same reason (score-truth-model.md D9).
         var userId = await _seed.SeedUserAsync();
         var typed = await _seed.SeedPhoenixChartAsync(20);
         var uploaded = await _seed.SeedPhoenixChartAsync(21);
@@ -183,7 +165,6 @@ public sealed class BrokenRecordCleanupTests : IAsyncLifetime
         var counted = await BuildRepository().CountBrokenRecords(MixEnum.Phoenix, userId);
         var removed = await BuildRepository().DeleteBrokenRecords(MixEnum.Phoenix, userId);
 
-        // The count is what the button prints, so it has to agree with the delete.
         Assert.Equal(1, counted);
         Assert.Equal(1, removed);
         var left = (await BuildRepository().GetRecordedScores(MixEnum.Phoenix, userId)).ToArray();
@@ -194,8 +175,6 @@ public sealed class BrokenRecordCleanupTests : IAsyncLifetime
     [Trait("Verifies", "BEST-012")]
     public async Task ABreakThatPredatesSourceCaptureIsLeftAlone()
     {
-        // A null Source could be anything, including something a human typed years ago. Unknown
-        // origin gets the same benefit of the doubt as a known-manual one.
         var userId = await _seed.SeedUserAsync();
         var chartId = await _seed.SeedPhoenixChartAsync(20);
         await Record(BuildRepository(), userId, chartId, 812_345, isBroken: true, source: null);
@@ -220,7 +199,6 @@ public sealed class BrokenRecordCleanupTests : IAsyncLifetime
     private static Task Record(EFPhoenixRecordsRepository repository, Guid userId, Guid chartId, int score,
         bool isBroken, MixEnum mix = MixEnum.Phoenix, string? source = ScoreJournalEntry.OfficialImportSource)
     {
-        // Plate is null on anything that is not a pass (score-truth-model.md D8).
         return repository.UpdateBestAttempt(mix, userId, new RecordedPhoenixScore(chartId,
             PhoenixScore.From(score), isBroken ? null : PhoenixPlate.SuperbGame, isBroken, RecordedAt, source));
     }

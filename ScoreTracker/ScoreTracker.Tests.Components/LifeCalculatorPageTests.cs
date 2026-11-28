@@ -12,11 +12,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The Life Calculator bench: the bar, the judgment keys, the step toggle and the
-///     Phoenix 2 overflow note. The arithmetic itself is pinned in LifebarAnalysisTests —
-///     these are the wiring facts (docs/design/life-calculator-redesign.md).
-/// </summary>
 public sealed class LifeCalculatorPageTests : ComponentTestBase
 {
     private readonly BunitJSModuleInterop _module;
@@ -25,7 +20,6 @@ public sealed class LifeCalculatorPageTests : ComponentTestBase
     {
         var settings = new Mock<IUiSettingsAccessor>();
         settings.Setup(s => s.GetSelectedMix()).ReturnsAsync(MixEnum.Phoenix);
-        // No theme override: the page falls through to the selected mix for its chart palette.
         settings.Setup(s => s.GetSetting(It.IsAny<string>(), It.IsAny<CancellationToken>(), It.IsAny<Guid?>()))
             .ReturnsAsync((string?)null);
         Services.AddSingleton(settings.Object);
@@ -35,12 +29,6 @@ public sealed class LifeCalculatorPageTests : ComponentTestBase
         this.RenderInteractive();
     }
 
-    /// <summary>
-    ///     The page hosts an ApexChart, whose own JS interop leaves work parked on the
-    ///     renderer's dispatcher under bUnit. A bare <c>Click()</c> queues behind it and the
-    ///     handler never runs inside the test; going through <see cref="IRenderedFragment.InvokeAsync" />
-    ///     pumps the dispatcher, so the click actually lands.
-    /// </summary>
     private static Task Click(IRenderedComponent<LifeCalculator> page, string selector) =>
         page.InvokeAsync(() => page.Find(selector).Click());
 
@@ -59,10 +47,6 @@ public sealed class LifeCalculatorPageTests : ComponentTestBase
     private static string Tele(IRenderedComponent<LifeCalculator> page, int index) =>
         page.FindAll(".lc-tele-value")[index].TextContent.Trim();
 
-    /// <summary>
-    ///     Opens where a run opens. On a full bar the first perfect anyone tries does nothing
-    ///     — the bar is already clamped at max — which reads as a broken page.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "LIFECALC-004")]
     public void OpensAtSongStartNotOnAFullBar()
@@ -79,8 +63,6 @@ public sealed class LifeCalculatorPageTests : ComponentTestBase
     [Trait("Verifies", "LIFECALC-007")]
     public async Task OneMissFromOutWaitsUntilTheNextMissWouldEndTheRun()
     {
-        // Four misses from song start leave 105 life: inside the red zone, three misses from out.
-        // Two more leave 25, where the next miss is the last.
         var page = RenderComponent<LifeCalculator>();
         for (var i = 0; i < 4; i++) await Press(page, "miss");
 
@@ -113,7 +95,6 @@ public sealed class LifeCalculatorPageTests : ComponentTestBase
     {
         var page = RenderComponent<LifeCalculator>();
         await ClickWithText(page, ".lc-ghost", "Fill");
-        // Level 23 tops out at 1000 + 23*23*3.
         Assert.Equal(2587, Life(page));
 
         await Press(page, "miss");
@@ -132,15 +113,10 @@ public sealed class LifeCalculatorPageTests : ComponentTestBase
 
         await Press(page, "bad");
 
-        // Twenty bads at a flat -50 each.
         Assert.Equal(2587 - 20 * 50, Life(page));
         Assert.Equal("0", Tele(page, 0));
     }
 
-    /// <summary>
-    ///     Dragging the slider rebuilt the simulator by replaying bads down to the old life,
-    ///     which overshoots in steps of 50 — so every tick of the drag quietly bled life.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "LIFECALC-005")]
     public async Task DraggingTheLevelSliderDoesNotChangeLife()
@@ -150,8 +126,6 @@ public sealed class LifeCalculatorPageTests : ComponentTestBase
         var before = Life(page);
         var multiplier = Tele(page, 1);
 
-        // A release per level, the way arrow keys step it — each one carries the run across the
-        // rescale, which is the path that used to bleed life on every step.
         foreach (var level in new[] { 24, 25, 26, 25, 24, 23, 22, 21 })
             await page.InvokeAsync(() => page.Find("#lc-level").Change(level.ToString()));
 
@@ -159,11 +133,6 @@ public sealed class LifeCalculatorPageTests : ComponentTestBase
         Assert.Equal(multiplier, Tele(page, 1));
     }
 
-    /// <summary>
-    ///     The drag belongs to the browser (UX rule 12). Heard on every <c>input</c>, the server
-    ///     wrote a one-round-trip-old level back onto the thumb and pulled it backwards under the
-    ///     finger; now the circuit hears the release, and the script paints the number in between.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "LIFECALC-005")]
     public void TheLevelSliderIsHeardOnlyOnRelease()
@@ -184,7 +153,6 @@ public sealed class LifeCalculatorPageTests : ComponentTestBase
         await ClickWithText(page, ".lc-ghost", "Fill");
         Assert.Equal(2587, Life(page));
 
-        // Level 1 tops out at 1003.
         await ClickAt(page, ".lc-ladder-row", 0);
 
         Assert.Equal(1003, Life(page));
@@ -203,10 +171,6 @@ public sealed class LifeCalculatorPageTests : ComponentTestBase
         Assert.All(page.FindAll(".lc-key-step"), el => Assert.Contains("50", el.TextContent));
     }
 
-    /// <summary>
-    ///     The insight the whole bench exists for: a miss zeroes the multiplier, so the very
-    ///     next perfect pays nothing at all.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "LIFECALC-002")]
     [Trait("Verifies", "LIFECALC-010")]
@@ -220,7 +184,6 @@ public sealed class LifeCalculatorPageTests : ComponentTestBase
 
         await Press(page, "perfect");
 
-        // The perfect pays no life at all — it only buys back 0.02 of the multiplier.
         Assert.Equal(afterMiss, Life(page));
         Assert.Equal("0.02", Tele(page, 1));
     }
@@ -279,7 +242,6 @@ public sealed class LifeCalculatorPageTests : ComponentTestBase
         Assert.Equal(4, tiles.Count);
         Assert.Contains("18", tiles[0].QuerySelector(".lc-bud-value")!.TextContent);
 
-        // Level 3's overflow (27) is thinner than one miss, so the rainbow can't be held.
         await ClickAt(page, ".lc-ladder-row", 2);
 
         var lowTiles = page.FindAll(".lc-bud");

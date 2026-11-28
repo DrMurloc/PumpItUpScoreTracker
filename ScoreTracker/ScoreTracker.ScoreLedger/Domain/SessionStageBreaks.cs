@@ -3,11 +3,6 @@ using ScoreTracker.SharedKernel.Models;
 
 namespace ScoreTracker.ScoreLedger.Domain;
 
-/// <summary>
-///     Re-solves a session's judged stage breaks on the given charts together once a write has
-///     landed, so a replay recorded now can settle a run the same session recorded earlier. Only the
-///     rows whose cause changes are written back.
-/// </summary>
 internal static class SessionStageBreaks
 {
     public static async Task Resolve(IScoreJournalRepository journal, Guid userId, MixEnum mix, Guid sessionId,

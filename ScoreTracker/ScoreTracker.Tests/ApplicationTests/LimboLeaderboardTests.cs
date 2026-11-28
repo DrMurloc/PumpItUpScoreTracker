@@ -56,7 +56,6 @@ public sealed class LimboLeaderboardTests
 
         Assert.Contains(Gargoyle,
             await handler.Handle(new GetLimboChartsQuery(MixEnum.Phoenix2), CancellationToken.None));
-        // The same chart id exists on both mixes; flagging it on one must not light it on the other.
         Assert.Empty(await handler.Handle(new GetLimboChartsQuery(MixEnum.Phoenix), CancellationToken.None));
     }
 
@@ -138,7 +137,6 @@ public sealed class LimboLeaderboardTests
 
         var handler = new RecordObservedPlaysHandler(Mock.Of<IScoreJournalRepository>(), cache, Mock.Of<IChartRepository>(),
             SeasonalBests.Inert(), NullLogger<RecordObservedPlaysHandler>.Instance);
-        // Broken, nothing judged: never journaled (score-truth-model D7), so the board did not move.
         await handler.Handle(new RecordObservedPlaysCommand(Guid.NewGuid(), MixEnum.Phoenix2, "officialImport",
                 Guid.NewGuid(),
                 new[]

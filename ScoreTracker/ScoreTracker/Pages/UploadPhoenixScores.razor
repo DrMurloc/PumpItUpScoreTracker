@@ -33,10 +33,6 @@
 
 @if (_currentMix.UsesLegacyScoring())
 {
-    @* Every write on this page goes through UpdatePhoenixBestAttemptCommand, which refuses a
-       legacy mix outright — so without this the page threw out of an event handler and took
-       the circuit with it. The nav already points legacy players at the spreadsheet importer;
-       this is for a bookmark or a mix switched after the page loaded. *@
     <MixUnavailableNotice Mix="_currentMix" Subject="@L["Import Scores"]">
         @L["{0} scores import from a spreadsheet.", _currentMix.GetName()]
     </MixUnavailableNotice>
@@ -47,13 +43,6 @@
 
 @if (!_currentMix.HasOfficialSite())
 {
-    @* A Phoenix-scored mix with no site to pull from (Rise keeps its records inside the game).
-       The credential card and the console-script steps would ask for a site that does not exist —
-       ManualSiteHost throws on one — so the card offers what does: the capture app, where the mix
-       has one (docs/design/rise.md §6.4), beside the spreadsheet upload. The upload is the same
-       UploadFile path and steps the expander uses, so a row reads in the mix's own vocabulary
-       (S16 / HD23, PG / FC / NM) and the file is confirmed and saved right here. Upload CSV is
-       outlined so the download stays the card's one filled button. *@
     var offersWatcher = _currentMix.HasScoresWatcher();
     <MudCard Class="mt-4">
         <MudCardHeader><h2>@L["Import Scores"]</h2></MudCardHeader>
@@ -106,33 +95,17 @@
     return;
 }
 
-@* The form is the page (design doc D1/D2): credentials, options and Import sit above the fold;
-   the script/CSV flow lives in the manual-import expander below. *@
 <MudCard Class="mt-4">
     <MudCardHeader><h2>@L["Import Scores"]</h2></MudCardHeader>
     <MudCardContent>
         <MudText Typo="Typo.body2" Class="mb-4">@L["Import Lede"]</MudText>
-        @* Above the form, not below it: the page's job is importing, and the first thing it
-           owes somebody arriving is whether the last one worked (UX rule 1).
 
-           Hidden while a run is in flight, and deliberately NOT refreshed when one ends: the
-           consumer closes its row in a finally, after the status event that would trigger the
-           reload, so refreshing on that event races the close and would flash "never reported
-           back" at somebody whose import had in fact just succeeded. A live run narrates itself
-           through the status line and the score table right below this. *@
-        @* Hidden while a run is in flight AND once one has finished on this page. The row is
-           closed by the consumer's finally, AFTER the status event that would trigger a reload,
-           so refreshing on that event races the close; not refreshing leaves the PREVIOUS run on
-           screen. Either way somebody whose import just succeeded gets told the last one failed,
-           so the strip simply stands down until the next page load has the truth. *@
         <ImportResultStrip Attempt="@(_isImporting || _importCompleted ? null : _lastImport)" CanRetry="@(!ImportDisabled)"
                            OnRetry="ImportScores"/>
         <MudGrid Spacing="3">
             <MudItem xs="12" sm="6">
                 @if (_hasStoredCredential)
                 {
-                    @* Saved credential replaces the username/password fields — the rest of the
-                       import (options, game card) proceeds normally against it. *@
                     <MudAlert Severity="Severity.Success" Icon="@Icons.Material.Filled.Lock" Dense="true">
                         <div class="d-flex align-center flex-wrap" style="gap:.5rem">
                             <span>@L["Saved on this device"]</span>
@@ -148,9 +121,6 @@
                     <MudTextField InputType="InputType.Password" Disabled="_isImporting" Label="@L["PIUGame.com Password"]"
                                   HelperText="@L["Import Password Helper"]" @bind-Value="_password"
                                   UserAttributes="@PasswordManagerHints.PiuGamePassword"></MudTextField>
-                    @* Remembering is its own action, sitting with the fields it acts on — as a
-                       checkbox in the options column it read as an import option and left people
-                       unsure which of the page's two credential surfaces it belonged to. *@
                     <MudButton Class="mt-2" Size="Size.Small" Variant="Variant.Outlined"
                                StartIcon="@(_savingCredential ? null : Icons.Material.Filled.Lock)"
                                Disabled="@(_isImporting || _savingCredential
@@ -183,18 +153,9 @@
                 }
             </MudItem>
             <MudItem xs="12" sm="6">
-                @* Not @bind-Value: ticking this is a preference the account keeps, so the write
-                   has to happen on change rather than being read back off the field at import. *@
                 <MudCheckBox T="bool" Label="@L["Record broken scores as your best"]" Value="_includeBroken"
                              ValueChanged="ChooseIncludeBroken" Disabled="_isImporting"></MudCheckBox>
-                @* The mix-specific copy explains a DEFAULT, so it only tells the truth while the
-                   player is still on one. Once they have chosen, an explicit tick outranks the
-                   mix — and a ticked box over "Phoenix keeps no personal best for broken scores,
-                   so this defaults to off" reads as a bug in the page. The mix-agnostic key
-                   asserts no default.
 
-                   Both keys spelled out rather than composed: a key built at run time is
-                   invisible to an L["…"] grep, which is how live keys get deleted as orphans. *@
                 <MudText Typo="Typo.caption" Class="ml-10 d-block">
                     @(_brokenChoice != null
                         ? L["Import Broken Helper"]
@@ -202,8 +163,6 @@
                             ? L["Import Broken Helper Phoenix 2"]
                             : L["Import Broken Helper Phoenix"])
                 </MudText>
-                @* Sending your session to another site is a consent decision, not an import
-                   option, so it lives with every other tool rather than as a checkbox here. *@
                 <MudText Typo="Typo.caption" Class="d-block mt-1" Style="opacity:.75;">
                     @ToolsSentence
                 </MudText>
@@ -250,8 +209,6 @@
             }
             @if (_isImporting && !_scores.Any())
             {
-                @* The incoming results, shaped before they arrive (UX rule 9) — named, so the
-                   empty shimmer reads as "results pending", not a broken render. *@
                 <MudItem xs="12">
                     <MudText Typo="Typo.caption" Class="d-block mb-1">@L["Imported scores will appear here as they come in."]</MudText>
                     @for (var i = 0; i < 3; i++)
@@ -295,8 +252,6 @@
     </MudCardContent>
     <MudCardActions>
         <MudSpacer></MudSpacer>
-        @* Card switching needs the typed password (a saved credential stays sealed), so it's
-           only offered on the typed path. *@
         @if (!_cards.Any() && !string.IsNullOrWhiteSpace(_selectedId) && !_hasStoredCredential)
         {
             <MudButton Variant="Variant.Outlined"
@@ -305,7 +260,6 @@
                        StartIcon="@Icons.Material.Filled.ChangeCircle"
                        OnClick="LoadCards">@L["Change Card"]</MudButton>
         }
-        @* The phone-width Import lives in the page dock; this is its desktop seat. *@
         <MudButton Variant="Variant.Filled"
                    Class="shell-desktop-only"
                    Disabled="@ImportDisabled"
@@ -321,23 +275,16 @@
     </MudCardActions>
 </MudCard>
 
-@* Sits below the import controls because it needs the same session and the same credential;
-   pressed, never automatic (docs/design/import-completeness-check.md §6). *@
 <ScoreCheckPanel Mix="_currentMix" CardId="@_selectedId" GameTag="@_selectedGameTag"
                  Busy="_isImporting" Credentials="ResolveCheckCredentials"/>
 
-@* Collapsed, and below the controls: somebody who just wants to import never has to see it,
-   and somebody comparing notes about a bad week can open it. *@
 <ImportHistoryPanel Attempts="_importHistory"/>
 
-@* The technical fallback (design doc D3): everything the script/CSV flow could do, collapsed. *@
 <MudExpansionPanels Class="mt-4">
     <MudExpansionPanel Text="@L["Manual import — console script + CSV"]">
         <MudText Typo="Typo.caption" Class="d-block mb-3">@L["For re-importing older scores"]</MudText>
         @if (_csvStep == CsvStep.Idle)
         {
-            @* Page range comes first — the copied script embeds it, so copying before
-               picking pages would hand out a stale script. *@
             <ol class="import-manual-steps">
                 <li>
                     <MudText Typo="Typo.body2">@L["Import Manual Step 1"]</MudText>
@@ -411,7 +358,6 @@
 @inject IOptions<PiuGameConfiguration> PiuGameSites;
 @code
 {
-    // The spreadsheet pipeline's own states — the password form is not a step, it is the page.
     private enum CsvStep
     {
         Idle,
@@ -423,11 +369,6 @@
 
     private CsvStep _csvStep = CsvStep.Idle;
 
-    /// <summary>
-    ///     Every spreadsheet step after a file is picked: the parse, the confirm, the save and how
-    ///     it ended. The site-less card and the manual-import panel both render it beneath their
-    ///     own Idle step.
-    /// </summary>
     private RenderFragment CsvProgress => @<text>
         @switch (_csvStep)
         {
@@ -490,35 +431,17 @@
     private string _password = "";
     private bool _includeBroken = false;
 
-    // Null while the player is still following the mix. Kept so the caption knows whether it may
-    // talk about a default.
     private bool? _brokenChoice;
 
-    /// <summary>
-    ///     One localized sentence carrying two links. Composed as markup rather than split into
-    ///     three fragments because word order is not ours to assume — ja-JP puts the destination
-    ///     first and the verb last, and a hand-assembled sentence would read as machine output in
-    ///     half the locales. Nothing here is user input; both hrefs are ours.
-    /// </summary>
     private MarkupString ToolsSentence => (MarkupString)L[
         "Sending your scores to {0} or another community tool is managed from {1}.",
         CommunityToolLinks.Anchor(CommunityToolLinks.PiuTracker, "PIU Tracker"),
         CommunityToolLinks.InternalAnchor("/CommunityTools", L["Community Tools"].Value)].Value;
 
-    /// <summary>
-    ///     Where the capture app's token comes from, as one localized sentence carrying the link —
-    ///     markup for the same reason as <see cref="ToolsSentence" />. The link text is the Account
-    ///     page's own two labels, so it names the tab the player will actually find.
-    /// </summary>
     private MarkupString ScoresWatcherTokenHint => (MarkupString)L[
         "Windows 10 or 11. When it asks for your token, get it from {0}.",
         CommunityToolLinks.InternalAnchor("/Account?tab=api", $"{L["Account"].Value} → {L["API"].Value}")].Value;
 
-    /// <summary>
-    ///     Ticking the box IS the choice — it is kept on the account and outranks the mix default
-    ///     everywhere afterwards, which is why this page offers two states where the widget's
-    ///     configurator offers three. Coming back to "follow the mix" is that select's job.
-    /// </summary>
     private async Task ChooseIncludeBroken(bool value)
     {
         _includeBroken = value;
@@ -533,15 +456,8 @@
     private bool ImportDisabled =>
         _isImporting || (!_hasStoredCredential && (string.IsNullOrWhiteSpace(_username) || string.IsNullOrWhiteSpace(_password)));
 
-    // The blob is read once on load so the Score check panel can offer its buttons without a
-    // round trip on every render; the saved path never re-types a password either way.
     private StoredCredentialBlob? _storedBlob;
 
-    /// <summary>
-    ///     Which credential the Score check should use: the saved blob when this device has one,
-    ///     otherwise whatever is typed above. Null while neither exists, which leaves the panel's
-    ///     buttons disabled rather than failing at the site.
-    /// </summary>
     private ImportCredentialSource? ResolveCheckCredentials()
     {
         if (_storedBlob != null) return new StoredCredentialSource(_storedBlob.KeyId, _storedBlob.Ciphertext);
@@ -550,9 +466,6 @@
             : new TypedCredentialSource(_username, _password);
     }
 
-    // Import using the credential saved on this device — the Import button routes here when one is
-    // stored. Reuses the background path (StoredCredentialSource), so the password is never re-typed
-    // and never leaves the encrypted blob. Options (broken scores, PIU Tracker, game card) apply.
     private async Task ImportWithSavedCredentials()
     {
         var blob = await ClientStore.Read();
@@ -572,7 +485,6 @@
         switch (result.Outcome)
         {
             case ImportStartOutcome.Started:
-                // Status and completion arrive over the hub (StatusUpdate).
                 break;
             case ImportStartOutcome.CredentialUnlockFailed:
                 _hasStoredCredential = false;
@@ -598,9 +510,6 @@
         }
     }
 
-    // What the page showed before a press, cleared for the run's own results and handed back if the
-    // press is refused: a refusal changes nothing, so the run that just finished — or the error saying
-    // why it failed — stays on screen rather than giving way to the strip's older, stale verdict.
     private (RecordedPhoenixScore[] Scores, bool Completed, string? Status, string[] Errors) ClearForImport()
     {
         var shown = (_scores.ToArray(), _importCompleted, _importStatus, _errors.ToArray());
@@ -628,11 +537,6 @@
 
     private bool _savingCredential;
 
-    /// <summary>
-    ///     Consent, then validate at piugame, then store — one press. Storing a password we have
-    ///     not proved works would leave the player with a saved credential that fails on their
-    ///     next import and no idea why, so the sign-in is not optional.
-    /// </summary>
     private async Task SaveCredentials()
     {
         if (_savingCredential) return;
@@ -648,20 +552,13 @@
             await UiSettings.SetSetting(RememberConsentKey, RememberConsentVersion);
         }
 
-        // Paint the spinner before the slow sign-in: Blazor renders an async handler only after
-        // its synchronous portion, so flipping this afterwards leaves the button inert.
         _savingCredential = true;
         StateHasChanged();
         try
         {
-            // Signs in as a side effect of listing the cards, so a bad password is caught here —
-            // and the card picker fills in, which the player needed anyway.
             _cards = (await Mediator.Send(new GetGameCardsQuery(_username, _password, _currentMix))).ToArray();
             if (_cards.Any() && string.IsNullOrWhiteSpace(_selectedId))
             {
-                // The active card, matching what an import that names no card reads. Kept on the
-                // account here because from now on Import takes the saved-password path, which
-                // never lists the cards again.
                 await SelectId((_cards.FirstOrDefault(c => c.IsActive) ?? _cards.First()).Id);
                 await RememberSelectedCard();
             }
@@ -697,8 +594,6 @@
         await CheckMergeInvite();
     }
 
-    // The widget, the Score check and the next visit to this page all read the card from the
-    // account, so every path that imports with a card writes it back first.
     private async Task RememberSelectedCard()
     {
         if (string.IsNullOrWhiteSpace(_selectedId)) return;
@@ -709,8 +604,6 @@
     private Guid? _mergeInviteUserId;
     private string _mergeInviteTag = "";
 
-    // Requirement: an import that surfaces a game tag another account already carries offers
-    // a merge. Invitation only — the wizard's prove step is the security gate.
     private async Task CheckMergeInvite()
     {
         _mergeInviteUserId = null;
@@ -728,9 +621,6 @@
 
         try
         {
-            // Cards are listed per mix — each official site knows only the cards registered in
-            // its own game. Omitting the mix reads Phoenix 1's list, so a card that exists only
-            // on Phoenix 2 can never be picked.
             _cards = (await Mediator.Send(new GetGameCardsQuery(_username, _password, _currentMix))).ToArray();
         }
         catch (InvalidCredentialException)
@@ -749,12 +639,9 @@
     private async Task ImportScores()
     {
         if (_isImporting) return;
-        // Flip to importing and render before the slow sign-in so the button disables and shows a
-        // spinner immediately, instead of looking inert and staying spammable while SignIn runs.
         _isImporting = true;
         StateHasChanged();
 
-        // A saved credential takes the sealed-blob path; typing takes the credential path below.
         if (_hasStoredCredential)
         {
             await ImportWithSavedCredentials();
@@ -765,8 +652,6 @@
         {
             if (string.IsNullOrWhiteSpace(_selectedId))
             {
-                // Per mix, for the same reason as LoadCards: the card being imported has to come
-                // from the site being imported.
                 _cards = (await Mediator.Send(new GetGameCardsQuery(_username, _password, _currentMix))).ToArray();
                 if (_cards.Count() > 1)
                 {
@@ -784,18 +669,12 @@
             await RememberSelectedCard();
 
             var shown = ClearForImport();
-            // Hand the scrape to the background job: SignIn runs now (a bad password is caught
-            // immediately), then status + completion arrive over the hub while the page stays
-            // usable — the user can leave. Terminal state is flipped by StatusUpdate/ImportError.
             var result = await Mediator.Send(new StartOfficialImportCommand(
                 new TypedCredentialSource(_username, _password), _currentMix, _selectedId, _selectedGameTag,
                 _includeBroken));
             switch (result.Outcome)
             {
                 case ImportStartOutcome.Started:
-                    // Remembering is the "Remember my password" button's job alone. Importing used
-                    // to store as a side effect of a checkbox, which is what made two parts of this
-                    // page look like they both owned the saved credential.
                     break;
                 case ImportStartOutcome.InvalidCredentials:
                 case ImportStartOutcome.CredentialUnlockFailed:
@@ -833,7 +712,6 @@
     private bool _importCompleted = false;
     private int? _endPage = null;
     private TimeSpan _remainingTime = TimeSpan.Zero;
-    // No estimate until at least one save has landed.
     private string RemainingTimeString => _currentSaved > 0 ? _remainingTime.ToString(@"m\:ss") : "-:--";
     private IDictionary<Guid,Chart> _charts = new Dictionary<Guid, Chart>();
     private readonly ICollection<RecordedPhoenixScore>_scores = new List<RecordedPhoenixScore>();
@@ -852,18 +730,13 @@
             NavManager.NavigateTo("/Login");
             return;
         }
-        // Below the redirect: signed out, the preference reads through browser storage, and
-        // spending a JS round trip on a page we are about to leave buys nothing.
         _brokenChoice = await BrokenScores.GetChoice();
         _includeBroken = _brokenChoice ?? BrokenScorePreference.DefaultFor(_currentMix);
         _userId = CurrentUser.User.Id;
-        // This user's import feed, routed by user topic (no cross-user status/culture leak).
         _subscriptions.Add(UiHub.Subscribe<ImportStatusUpdatedEvent>(UiTopics.User(_userId), StatusUpdate));
         _subscriptions.Add(UiHub.Subscribe<ImportStatusErrorEvent>(UiTopics.User(_userId), ImportError));
         _selectedId = await UiSettings.GetSetting("PhoenixScoreUpload__LastGameId") ?? "";
         _selectedGameTag = await UiSettings.GetSetting("PhoenixScoreUpload__LastGameTag") ?? "";
-        // Detect a credential already saved on this device so we can offer a one-click import
-        // instead of asking for the password again; the checkbox reflects the saved state.
         _storedBlob = await ClientStore.Read();
         _hasStoredCredential = _storedBlob != null;
         await LoadLastImport();
@@ -874,22 +747,16 @@
 
     private async Task LoadLastImport()
     {
-        // One read serves both surfaces: the strip takes the newest row, the collapsed panel
-        // below takes the lot. Ten is what fits a glance without paging.
         _importHistory = await Mediator.Send(new GetImportHistoryQuery(_userId, 10));
         _lastImport = _importHistory.FirstOrDefault();
     }
 
     private List<string> _errors = new List<string>();
-    // The hub already routed by user; only mix labelling remains. Marshal onto the circuit.
     private Task ImportError(ImportStatusErrorEvent e)
     {
         return InvokeAsync(() =>
         {
-            // Events arrive per mix now — name the mix when it isn't the Phoenix default.
             _errors.Add(e.Mix != MixEnum.Phoenix ? $"[{e.Mix.GetName()}] {e.Error}" : e.Error);
-            // A background (saved-credential) import reports failure here, not through a return
-            // value — release the importing state so the page is usable again.
             _isImporting = false;
             StateHasChanged();
         });
@@ -903,8 +770,6 @@
                 _scores.Add(score);
             }
             _importStatus = e.Mix != MixEnum.Phoenix ? $"[{e.Mix.GetName()}] {e.Status}" : e.Status;
-            // Terminal status for a background (saved-credential) import — the synchronous typed
-            // path already flips these itself, so setting them again is harmless.
             if (e.Status == "Charts finished saving")
             {
                 _isImporting = false;
@@ -940,8 +805,6 @@
 
     private async Task SaveScores()
     {
-        // Nothing else saves on a mix while it imports (docs/design/import-restart-recovery.md §0). Asked
-        // once, at the press: an import started mid-upload lets the upload finish.
         if (await Mediator.Send(new GetImportInProgressQuery(_userId, _currentMix)))
         {
             Snackbar.Add(L["An import is running on this mix. Save again once it finishes."].Value, Severity.Error);
@@ -960,11 +823,6 @@
         }
         finally
         {
-            // The rows ride the Ledger's CSV session and its two-minute batch, like typed entries, so
-            // the Ledger opens the session Undo lists. But a file is the whole burst — nobody uploads a
-            // second one a minute later — so the batch is announced the moment the upload ends:
-            // finished, cancelled or failed. Not the page's token: a cancelled upload still announces
-            // what it saved. If the circuit is gone before this runs, the batch's own timer does it.
             try
             {
                 await Mediator.Send(new DrainScoreBatchCommand(_userId, mix), CancellationToken.None);
@@ -979,13 +837,6 @@
     private async Task SaveRows(DateTimeOffset startTime, CancellationToken cancellationToken)
     {
         var myScores = (await Mediator.Send(new GetPhoenixRecordsQuery(_userId, _currentMix), cancellationToken)).ToDictionary(s => s.ChartId);
-        // A CSV is a manual submission: a passing row is what the player wants shown, so it is
-        // authoritative and may lower a record (docs/design/score-truth-model.md D9). A broken row is
-        // not. The Phoenix 2 best list keeps a chart's first failed attempt until it is passed, so a
-        // script CSV can carry a broken card below a better fail the import already recorded. A
-        // broken row becomes a record only while the broken-scores box is ticked, and only where the
-        // published policy says it beats what is stored — the official import's rule for broken
-        // scores. Rows that would change nothing are skipped, so a re-upload never walks every chart.
         var toSaveScores = _spreadSheetScores
             .Where(s => !s.IsBroken || _includeBroken)
             .Where(s =>
@@ -1063,7 +914,6 @@
         Snackbar.Add(L["Copied to clipboard!"].Value, Severity.Success);
     }
 
-    /// <summary>The selected mix's official site: what the copied script reads, and what step 3 names.</summary>
     private string ManualSiteHost => new Uri(PiuGameSites.Value.BaseUrlFor(_currentMix)).Host;
 
     public void Dispose()

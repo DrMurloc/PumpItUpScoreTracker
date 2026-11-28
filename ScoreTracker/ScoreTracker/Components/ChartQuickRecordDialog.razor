@@ -2,9 +2,6 @@
 @using ScoreTracker.SharedKernel.Enums
 @namespace ScoreTracker.Web.Components
 
-@* The SRP's ✎ dialog: the Quick Record widget's record body with the chart pre-filled —
-   the selector step is skipped because the card already chose. Saving hands the result
-   back to the page, which updates the card's overlay in place. *@
 <MudDialog Visible="Visible" VisibleChanged="VisibleChanged"
            Options="new DialogOptions { MaxWidth = MaxWidth.ExtraSmall, FullWidth = true }">
     <TitleContent>

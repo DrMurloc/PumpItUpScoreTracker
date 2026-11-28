@@ -18,12 +18,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     The backfill re-solves what the write path would have stored, over what is already there.
-///     The arithmetic is StageBreakCauseSolver's and is pinned in its own tests; these pin the
-///     walk — who is visited, which rows, what is written back — and that only stage breaks are
-///     touched.
-/// </summary>
 public sealed class BackfillStageBreakCausesConsumerTests
 {
     private static readonly Guid Alice = Guid.NewGuid();
@@ -34,7 +28,6 @@ public sealed class BackfillStageBreakCausesConsumerTests
     [Trait("Verifies", "HISTORY-014")]
     public async Task AStageBreakTheLifebarCannotExplainIsWrittenBackWithItsCommand()
     {
-        // Iolite Sky D21 under Pass SSS+.
         var ctx = new ConsumerContext();
         ctx.GivenChart(MixEnum.Phoenix2, Chart, 1000, 21);
         ctx.GivenStageBreak(MixEnum.Phoenix2, Alice, new JudgementCounts(806, 1, 0, 0, 4));
@@ -67,8 +60,6 @@ public sealed class BackfillStageBreakCausesConsumerTests
     [Fact]
     public async Task APlayerWithJudgedRowsButNoStageBreaksWritesNothing()
     {
-        // The read is stage breaks only — the repository filters in SQL, so a player whose
-        // judged rows are all passes and finished fails costs one empty query and no write.
         var ctx = new ConsumerContext();
         ctx.GivenChart(MixEnum.Phoenix2, Chart, 1000, 21);
         ctx.GivenPlayerWithNoStageBreaks(MixEnum.Phoenix2, Alice);
@@ -84,7 +75,6 @@ public sealed class BackfillStageBreakCausesConsumerTests
     [Trait("Verifies", "HISTORY-014")]
     public async Task LegacyMixesAreNeverWalked()
     {
-        // A cause is read against a mix's grade floors and its life bar. XX has neither.
         var ctx = new ConsumerContext();
 
         await ctx.Consumer.Consume(Context());
@@ -98,8 +88,6 @@ public sealed class BackfillStageBreakCausesConsumerTests
     [Trait("Verifies", "HISTORY-014")]
     public async Task ASessionsReplaysOfAChartAreSolvedTogether()
     {
-        // Alone, the six-miss run guesses SSS and matches Marvelous Game; its replay in the same
-        // session could only have crossed SSS+ and matches no plate, so both are written back SSS+.
         var ctx = new ConsumerContext();
         var session = Guid.NewGuid();
         ctx.GivenChart(MixEnum.Phoenix2, Chart, 1000, 26);

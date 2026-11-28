@@ -24,10 +24,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     Restart recovery: rebuilding a session's lost announcement, and the marker that decides
-///     whether it needs rebuilding at all (docs/design/import-restart-recovery.md).
-/// </summary>
 public sealed class SessionRecoverySagaTests
 {
     private static readonly DateTimeOffset Now = new(2026, 8, 9, 12, 0, 0, TimeSpan.Zero);
@@ -120,11 +116,6 @@ public sealed class SessionRecoverySagaTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     The pass that sends this reads candidates from one vertical and gates them in another,
-    ///     so a live drain can land in between. The handler is the last line of defence against
-    ///     announcing a session twice.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "BATCH-011")]
     public async Task AnAlreadyProcessedSessionIsNotReplayed()
@@ -139,11 +130,6 @@ public sealed class SessionRecoverySagaTests
             Times.Never);
     }
 
-    /// <summary>
-    ///     The counts are written at the moment of announcement, and the processed stamp only when
-    ///     capture ends — so a session with counts and no stamp was announced and is still being
-    ///     captured, or lost its capture. Replaying it would post a second card.
-    /// </summary>
     [Theory]
     [InlineData(3, 0)]
     [InlineData(0, 2)]
@@ -176,10 +162,6 @@ public sealed class SessionRecoverySagaTests
             Times.Never);
     }
 
-    /// <summary>
-    ///     A session with nothing announceable in it — all plate-only changes, say — must still be
-    ///     marked, or it stays a candidate on every boot from here on.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "BATCH-011")]
     public async Task ASessionWithNothingToAnnounceIsMarkedProcessedAnyway()
@@ -196,10 +178,6 @@ public sealed class SessionRecoverySagaTests
             Times.Never);
     }
 
-    /// <summary>
-    ///     Counts are SET, not added. Touch already ran for any batch that drained before the
-    ///     interruption, and the replay recomputes the session's whole totals from the journal.
-    /// </summary>
     [Fact]
     public async Task ReplaySetsSessionCountsRatherThanAddingToThem()
     {
@@ -226,11 +204,6 @@ public sealed class SessionRecoverySagaTests
             It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    /// <summary>
-    ///     The marker belongs to the capture chain, not to the publish. Stamping it here would
-    ///     mark a session processed whose derived work is still in flight — and lose it for good
-    ///     if this process dies again before capture finishes.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "BATCH-011")]
     public async Task ReplayDoesNotStampTheMarkerItself()
@@ -262,10 +235,6 @@ public sealed class SessionRecoverySagaTests
         ctx.Sessions.Verify(s => s.MarkProcessed(SessionId, Now, It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     Weekly-placement captures carry no session, so there is nothing to stamp — and stamping
-    ///     the wrong thing would silently retire a real recovery candidate.
-    /// </summary>
     [Fact]
     public async Task ACaptureWithNoSessionStampsNothing()
     {

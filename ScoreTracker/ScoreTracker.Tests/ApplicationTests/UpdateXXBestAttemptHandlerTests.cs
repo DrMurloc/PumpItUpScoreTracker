@@ -76,8 +76,6 @@ public sealed class UpdateXXBestAttemptHandlerTests
     [Trait("Verifies", "XXUP-003")]
     public async Task MaterializesTheChartForTheRequestedLegacyMix()
     {
-        // Recording on a legacy mix keys the attempt to that mix's chart context —
-        // the repository derives MixId from Chart.Mix (docs/design/legacy-mixes.md).
         var user = new UserBuilder().Build();
         var chart = new ChartBuilder().WithMix(MixEnum.Prime).WithLevel(18).Build();
         var charts = new Mock<IChartRepository>();
@@ -100,11 +98,6 @@ public sealed class UpdateXXBestAttemptHandlerTests
         charts.Verify(c => c.GetChart(MixEnum.XX, It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    /// <summary>
-    ///     Legacy records have a history now. The number and the letter ride the journal's
-    ///     legacy fields, never the Phoenix ones: an era score is not a PhoenixScore, and 76%
-    ///     of the scored legacy records in production are above its 1,000,000 ceiling.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "XXUP-011")]
     [Trait("Verifies", "HISTORY-001")]
@@ -124,10 +117,6 @@ public sealed class UpdateXXBestAttemptHandlerTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     An acquisition source raises the axes independently: this run beat the stored score
-    ///     but not the stored grade, so the score moves and the grade stays.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "BEST-010")]
     [Trait("Verifies", "XXUP-010")]
@@ -147,7 +136,6 @@ public sealed class UpdateXXBestAttemptHandlerTests
             It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>A submission that moves neither axis touches nothing — imports re-see plays constantly.</summary>
     [Fact]
     [Trait("Verifies", "BEST-004")]
     [Trait("Verifies", "XXUP-011")]
@@ -167,10 +155,6 @@ public sealed class UpdateXXBestAttemptHandlerTests
             Times.Never);
     }
 
-    /// <summary>
-    ///     The manual route overwrites, because a player fixing a typo has to be able to lower
-    ///     their own record. Without KeepBestStats the stored best is never even read.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "BEST-003")]
     [Trait("Verifies", "XXUP-010")]

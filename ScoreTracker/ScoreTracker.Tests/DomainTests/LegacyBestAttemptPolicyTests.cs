@@ -7,12 +7,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     XX and older track score and grade as separate measurements, so a best is a composite
-///     that no single run necessarily produced. This is deliberately the opposite of
-///     BestAttemptPolicy, which moves Phoenix's axes together to stop a plate dragging a score
-///     down — the tests below exist so a future unification attempt fails loudly.
-/// </summary>
 public sealed class LegacyBestAttemptPolicyTests
 {
     private static readonly DateTimeOffset Then = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
@@ -46,10 +40,6 @@ public sealed class LegacyBestAttemptPolicyTests
         Assert.Equal(950_000, (int)merged.Score!.Value);
     }
 
-    /// <summary>
-    ///     The composite: neither axis came from the same run, which is exactly the shape
-    ///     Phoenix forbids and legacy requires.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "BEST-010")]
     public void TheBestCanBeAGradeAndAScoreFromDifferentRuns()
@@ -61,10 +51,6 @@ public sealed class LegacyBestAttemptPolicyTests
         Assert.Equal(990_000, (int)merged.Score!.Value);
     }
 
-    /// <summary>
-    ///     Most legacy records carry no number at all (4.8% of production rows have one), so a
-    ///     grade-only submission has to mean "leave the score alone", never "the score is gone".
-    /// </summary>
     [Fact]
     [Trait("Verifies", "BEST-010")]
     public void AGradeOnlySubmissionNeverClearsAStoredScore()
@@ -86,7 +72,6 @@ public sealed class LegacyBestAttemptPolicyTests
         Assert.Equal(500_000, (int)merged.Score!.Value);
     }
 
-    /// <summary>A pass outranks a break whatever the letters — the same call Phoenix makes.</summary>
     [Fact]
     [Trait("Verifies", "BEST-010")]
     public void APassOutranksABreakEvenWithAWorseLetter()
@@ -97,7 +82,6 @@ public sealed class LegacyBestAttemptPolicyTests
 
         Assert.Equal(XXLetterGrade.C, merged.LetterGrade);
         Assert.False(merged.IsBroken);
-        // The score axis did not improve, so it stays where it was.
         Assert.Equal(900_000, (int)merged.Score!.Value);
     }
 
@@ -123,7 +107,6 @@ public sealed class LegacyBestAttemptPolicyTests
         Assert.Same(stored, LegacyBestAttemptPolicy.Merge(stored, Attempt(XXLetterGrade.A, 800_000), Now));
     }
 
-    /// <summary>The date marks the last real improvement, so a no-op re-import cannot restamp it.</summary>
     [Fact]
     [Trait("Verifies", "BEST-010")]
     public void TheDateMovesOnlyWhenSomethingImproved()

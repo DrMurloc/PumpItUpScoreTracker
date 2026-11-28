@@ -14,12 +14,6 @@
 @inject IDateTimeOffsetAccessor Clock
 @inject ISnackbar Snackbar
 
-@* Your best + the cross-mix journey, with recording folded in behind an edit toggle
-   (mock R2, the dialog's round-11 pattern — never EditChartGrid). It sits in the hero's
-   nook under the jacket: your score is the first thing you look for, and a page-bottom
-   form plus two "Record score" buttons that only scrolled you to it was three affordances
-   for one job. Becomes the record island at Stage 3; everything here is personal, so none
-   of it belongs in cached anonymous HTML anyway. *@
 @if (CurrentUser.IsLoggedIn && Chart != null)
 {
     <div class="chart-record" id="chart-record">
@@ -38,10 +32,6 @@
         {
             @if (_isLegacy && _legacyBest != null)
             {
-                @* A legacy best leads with its grade: the letter IS the score in every mix
-                   before Phoenix. The era number rides along when the player supplied one,
-                   and stays a plain figure — it is not out of 1,000,000 and there is no
-                   plate or ranking to hang off it. *@
                 <div class="chart-record-score">
                     <LetterGradeIcon LegacyGrade="_legacyBest.LetterGrade" IsBroken="_legacyBest.IsBroken"
                                      Height="26"></LetterGradeIcon>
@@ -54,7 +44,6 @@
             else if (!_isLegacy && _best?.Score != null)
             {
                 <div class="chart-record-score">
-                    @* No board callback: the chart page's own board sits further down this page. *@
                     <PeerScore Score="_best.Score.Value" IsBroken="_best.IsBroken" Mix="Mix" Plate="_best.Plate"
                                Standing="_standing" Chart="Chart"></PeerScore>
                 </div>
@@ -63,8 +52,6 @@
             {
                 <MudText Typo="Typo.body2" Class="chart-record-empty">@L["No score yet — record your first attempt and this lights up."]</MudText>
             }
-            @* Only ever under a score. A Phoenix record can exist with a null score, and the age
-               was rendering beneath "No score yet" for those. *@
             @if (_ageDays != null && (_legacyBest != null || _best?.Score != null))
             {
                 <MudText Typo="Typo.caption" Class="chart-record-age">@L["Recorded {0} days ago", _ageDays]</MudText>
@@ -75,8 +62,6 @@
 }
 
 @code {
-    // Serializable parameters only: a Chart record faults the circuit if passed to an island,
-    // so the island takes the id and self-loads (docs/design/chart-details-overhaul.md).
     [Parameter]
     public Guid ChartId { get; set; }
 
@@ -96,7 +81,6 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        // Everything here is personal, so anonymous renders nothing and skips the load.
         if (!CurrentUser.IsLoggedIn || ChartId == _loadedFor) return;
         _loadedFor = ChartId;
         Chart = (await Mediator.Send(new GetChartsQuery(Mix, ChartIds: new[] { ChartId }))).FirstOrDefault();
@@ -105,12 +89,6 @@
         _journey = (await Mediator.Send(new GetChartScoreJourneyQuery(Chart.Id))).ToArray();
     }
 
-    /// <summary>
-    ///     Reads the best from the store that mix actually uses. A legacy record lives in
-    ///     BestAttempt as a letter grade; only Phoenix-generation records live in the Phoenix
-    ///     store. Asking the Phoenix store about a legacy mix is what made a real record read
-    ///     as "No score yet" on this very panel.
-    /// </summary>
     private async Task LoadBest()
     {
         if (Chart == null) return;
@@ -118,8 +96,6 @@
         {
             _legacyBest = (await Mediator.Send(new GetXXBestChartAttemptQuery(Chart.Id, Mix))).BestAttempt;
             _best = null;
-            // Standings are built from Phoenix scores, so there is no legacy percentile to
-            // quote — era scores are note-count dependent and do not compare across charts.
             _standing = null;
             _ageDays = _legacyBest == null ? null : (int)(Clock.Now - _legacyBest.RecordedOn).TotalDays;
             return;
@@ -134,10 +110,6 @@
         _ageDays = _best == null ? null : (int)(Clock.Now - _best.RecordedDate).TotalDays;
     }
 
-    /// <summary>
-    ///     The form owns the write and its own error reporting; the panel re-reads what
-    ///     landed and returns to the score, which is the thing that just changed.
-    /// </summary>
     private async Task OnRecordSaved(RecordScoreForm.Result result)
     {
         if (Chart == null) return;

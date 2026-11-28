@@ -19,14 +19,6 @@
 @using ScoreTracker.Web.Services.Theming
 @namespace ScoreTracker.Web.Components
 
-@* One chart's boards at several scopes. Rows, glows and place colouring are LeaderboardDialog's
-   vocabulary (.weekly-lb-*), so the challenges board and this one read as one thing. The scope
-   rail is the only new furniture, and its precedent is that dialog's own relevant-players switch:
-   it re-ranks whatever it shows rather than filtering a fixed board.
-
-   Extracted from ChartLeaderboardDialog so the same board can sit in a dialog, on the chart
-   details page, and in the details dialog without three implementations of it. The dialog is now
-   a MudDialog wrapper around this. *@
 <div class="cld-scopes">
     @foreach (var scope in VisibleScopes)
     {
@@ -38,9 +30,6 @@
     }
 </div>
 
-@* Two peer pools behind one chip (docs/design/pumbility-overhaul.md D40, peers-abstraction.md):
-   the competitive band and, on Phoenix 2, the PUMBILITY peers. The sub-row only earns its place
-   where both exist — on Phoenix 1 the chip IS the competitive board and no row appears. *@
 @if (IsPeerScope(_scope) && IsAvailable(LeaderboardScope.PumbilityPeers))
 {
     <div class="cld-sub" data-testid="cld-peer-picker">
@@ -51,8 +40,6 @@
     </div>
 }
 
-@* The picker is a control with one choice below two communities, so it only earns its
-   row when there is actually something to pick. *@
 @if (_scope == LeaderboardScope.Community && _myCommunities.Count > 1)
 {
     <div class="cld-sub" data-testid="cld-community-picker">
@@ -91,9 +78,6 @@ else
                     #@row.Place
                 </span>
                 @{
-                    // A row we can name is drawn by the label, avatar included, so the country
-                    // wash covers both. An Official-scope row is piugame's board tag beside
-                    // piugame's mirrored face — not a site account — and keeps its own avatar.
                     User? labelled = null;
                     if (ShowsSiteIdentity(row) && _users.TryGetValue(row.Score.UserId, out var resolved))
                         labelled = resolved;
@@ -119,9 +103,6 @@ else
                     }
                 </span>
                 <span class="sbd-score-stack">
-                    @* The mirror records no plates, so a PG here would be this site asserting
-                       something the official board never said. Everywhere else a million is a
-                       Perfect Game by definition and the inference stands. *@
                     <ScoreBreakdown Score="row.Score.Score" Plate="row.Score.Plate" Mix="Mix"
                                     InferPlate="@(_scope != LeaderboardScope.Official)"
                                     IsBroken="row.Score.IsBroken" OneLine="true" ShowScore="true" Tooltip="false">
@@ -129,8 +110,6 @@ else
                 </span>
             </div>
         }
-        @* The rail is the one mark on this board that needs a key, so the key appears only
-           when a railed row does. *@
         @if (_rows.Any(r => r.IsSupplemented))
         {
             <div class="cld-supp-legend" data-testid="cld-supp-legend">
@@ -158,34 +137,13 @@ else
         Rivals,
         CompetitivePeers,
 
-        /// <summary>
-        ///     Phoenix 2 only: your PUMBILITY peers — the players within three levels of you on the
-        ///     PUMBILITY ladder holding a full pool of the chart's type — the other peer pool the
-        ///     site draws (docs/design/pumbility-overhaul.md D22, D40). Shares the Peers chip with
-        ///     CompetitivePeers; the sub-row under it picks between the two.
-        /// </summary>
         PumbilityPeers,
 
-        /// <summary>
-        ///     The mirrored piugame board at the latest sealed snapshot. Not a live board and
-        ///     not this site's players: it is what the official game says about this chart, up
-        ///     to a week old, which is why it is its own scope rather than rows mixed into
-        ///     another one (D28).
-        /// </summary>
         Official,
 
-        /// <summary>
-        ///     How low can you clear it — the limbo board, ranked ASCENDING on each player's lowest
-        ///     observed pass. Only exists on charts flagged by hand, so unlike every scope above it
-        ///     is hidden rather than greyed when it does not apply: a permanently disabled chip on
-        ///     every chart in the game is furniture nobody asked for
-        ///     (docs/design/limbo-leaderboard.md).
-        /// </summary>
         LowestPassing
     }
 
-    // The chip row. CompetitivePeers stands for the Peers chip; PumbilityPeers is never a chip
-    // of its own — it is the second choice of the sub-row that chip opens on Phoenix 2 (D40).
     private static readonly LeaderboardScope[] Scopes =
     {
         LeaderboardScope.World, LeaderboardScope.Region, LeaderboardScope.Community,
@@ -193,7 +151,6 @@ else
         LeaderboardScope.LowestPassing
     };
 
-    /// <summary>Limbo is the one scope that vanishes rather than greying — see the enum member.</summary>
     private IEnumerable<LeaderboardScope> VisibleScopes =>
         Scopes.Where(s => s != LeaderboardScope.LowestPassing || _isLimboChart);
 
@@ -202,49 +159,19 @@ else
 
     [Parameter] public Guid ChartId { get; set; }
 
-    /// <summary>
-    ///     Set false by a host that renders lazily (a dialog that has not been opened), so the
-    ///     board does not fetch for a chart nobody is looking at.
-    /// </summary>
     [Parameter] public bool Active { get; set; } = true;
 
-    /// <summary>Raised once the chart is known, so a host can title itself from it.</summary>
     [Parameter] public EventCallback<Chart?> ChartLoaded { get; set; }
     [Parameter] public MixEnum Mix { get; set; } = MixEnum.Phoenix;
 
-    /// <summary>
-    ///     Which board to open on. A session score row passes CompetitivePeers — that is the
-    ///     cohort its colour came from, so opening there makes the colour auditable instead of
-    ///     asserted. A chart page would pass World.
-    /// </summary>
     [Parameter] public LeaderboardScope InitialScope { get; set; } = LeaderboardScope.World;
 
-    /// <summary>
-    ///     Which club the Community scope opens on — a popover source line names the club it counted
-    ///     (peers-abstraction.md D12). Null keeps the first of yours, as before.
-    /// </summary>
     [Parameter] public Name? InitialCommunity { get; set; }
 
-    /// <summary>
-    ///     Whose band the Competitive scope shows. A host that shows another player's scores names
-    ///     them, so the board a source line opens is the band that line counted (D31); null is
-    ///     the viewer, and logged out with no subject the scope has nobody to be the band of.
-    /// </summary>
     [Parameter] public Guid? Subject { get; set; }
 
-    /// <summary>
-    ///     Whether the Official scope appends the PIU Scores rows below the mirrored board's own —
-    ///     the Official Leaderboards section's Supplemented reading. Those rows carry the rail and
-    ///     its key. The board is fetched once per chart, so a host that changes this on a mounted
-    ///     board re-keys it.
-    /// </summary>
     [Parameter] public bool OfficialSupplemented { get; set; }
 
-    /// <summary>
-    ///     What the last parameter set asked to open on. A host that keeps one board mounted and
-    ///     changes its mind — the details dialog, when a popover line asks for another scope on the
-    ///     same chart — re-applies without reloading the chart.
-    /// </summary>
     private (LeaderboardScope Scope, Name? Community, Guid? Subject)? _appliedInitial;
 
     private sealed record Row(int Place, double Percentile, UserPhoenixScore Score, bool IsMe,
@@ -252,12 +179,6 @@ else
 
     private Chart? _chart;
     private bool _loading = true;
-    /// <summary>
-    ///     The chart AND the mix: Phoenix and Phoenix 2 share chart ids, and the sessions page
-    ///     keeps one board whose mix follows the hero session. Keyed on the chart alone, the same
-    ///     song opened under the other mix serves the previous mix's board back — a full,
-    ///     plausible leaderboard of the wrong game (origin/main f00dd27e).
-    /// </summary>
     private (Guid Chart, MixEnum Mix)? _loadedFor;
     private LeaderboardScope _scope;
     private Name? _community;
@@ -269,28 +190,15 @@ else
     private IReadOnlySet<Guid> _rivalUserIds = new HashSet<Guid>();
     private IReadOnlySet<string> _rivalGhostNames = new HashSet<string>();
     private bool _isLimboChart;
-    /// <summary>
-    ///     Fetched on first selection and kept, like the Official board: knowing who your PUMBILITY
-    ///     peers are can mean running the projection sweep for a viewer who has not opened the
-    ///     PUMBILITY page today, and that is not a cost to pay on every chart view.
-    /// </summary>
     private IReadOnlySet<PeerVoice>? _pumbilityPeers;
 
-    /// <summary>The board peers on this chart, by tag — they have no account to be known by.</summary>
     private IReadOnlySet<string> _pumbilityBoardNames = new HashSet<string>();
 
-    /// <summary>When the mirror those rows came from was swept. Null while none are on the board.</summary>
     private DateTimeOffset? _pumbilityBoardAsOf;
     private OfficialChartBoardRecord? _officialBoard;
     private IReadOnlySet<Guid> _officialPublicLinks = new HashSet<Guid>();
 
-    /// <summary>The Official board's PIU Scores rows, by tag — the only identity every board row has.</summary>
     private IReadOnlySet<string> _officialSupplementedTags = new HashSet<string>();
-    /// <summary>
-    ///     Every board player on screen, by tag, with the face the mirror swept. Board rows have
-    ///     no account to be known by, so the tag is the key — and the map is filled by whichever
-    ///     scope drew them: the official board, the PUMBILITY peers read, or a ghost rival.
-    /// </summary>
     private Dictionary<string, Uri?> _boardAvatars = new(StringComparer.OrdinalIgnoreCase);
     private DateTimeOffset? _officialAsOf => _officialBoard?.AsOf;
     private IReadOnlySet<Guid> _officialRivalEdges = new HashSet<Guid>();
@@ -323,7 +231,6 @@ else
         await LoadChartAsync();
     }
 
-    /// <summary>The host asked for another board on the chart already loaded: switch, do not reload.</summary>
     private async Task ApplyInitialAsync()
     {
         if (InitialCommunity is { } community && _myCommunities.Contains(community)) _community = community;
@@ -336,28 +243,15 @@ else
         _loading = true;
         _chart = (await Mediator.Send(new GetChartsQuery(Mix, ChartIds: new[] { ChartId }))).FirstOrDefault();
         await ChartLoaded.InvokeAsync(_chart);
-        // The World COMMUNITY, not every score on the chart. Every account joins it, and a
-        // private player does not — so reading the board through it is what keeps a name that
-        // its owner hid off every scope in this dialog, World and Competitive Peers included.
         _world = (await Mediator.Send(new GetPhoenixRecordsForCommunityQuery(WorldCommunity, ChartId, Mix)))
             .OrderByDescending(s => (int)s.Score)
             .ToArray();
-        // NOT read here. Greying the Official chip honestly would mean asking the mirror on
-        // every chart view, and this component opens inside the details dialogue — that one extra
-        // query measurably delayed everything else the dialogue renders, deterministically enough
-        // to fail the video assertion in the E2E suite. The chip is always enabled and the read
-        // happens on selection instead, cached for the rest of the chart's life.
 
-        // The limbo flag IS read here, and affordably: it answers from a five-minute cache over a
-        // two-column table, so after the first chart view of the window it is a set lookup. The
-        // Official chip's problem was a mirror query per view, which this is not.
         _isLimboChart = (await Mediator.Send(new GetLimboChartsQuery(Mix))).Contains(ChartId);
 
         if (CurrentUser.IsLoggedIn)
         {
             var communities = (await Mediator.Send(new GetMyCommunitiesQuery())).ToArray();
-            // World is a system community that carries IsRegional = 0, so the name check is
-            // load-bearing: without it "your communities" means everybody.
             _myCommunities = communities
                 .Where(c => !c.IsRegional && c.CommunityName != WorldCommunity)
                 .Select(c => c.CommunityName).ToArray();
@@ -366,17 +260,12 @@ else
                 ? asked
                 : _myCommunities.FirstOrDefault();
 
-            // Who to glow green on the scopes that mix clubmates in with everyone else.
             var clubmates = new HashSet<Guid>();
             foreach (var community in _myCommunities)
                 clubmates.UnionWith(await Mediator.Send(new GetCommunityMembersQuery(community)));
             _clubmates = clubmates;
 
-            // Loaded up front so the chip can grey itself: a scope with nothing behind it is
-            // exactly what the disabled state is for.
             _rivals = await Mediator.Send(new GetMyRivalsQuery(Mix)) ?? Array.Empty<RivalSubject>();
-            // Site-user rivals only: a board-only rival has no account, so no row here is theirs.
-            // Resolved once per chart rather than per row — this runs inside the ranking loop.
             _rivalUserIds = _rivals.Where(r => r.UserId != null).Select(r => r.UserId!.Value).ToHashSet();
         }
 
@@ -384,12 +273,6 @@ else
         await BuildRowsAsync();
     }
 
-    /// <summary>
-    ///     A chip in the top row. The Peers chip is one control over two pools: clicked cold it
-    ///     opens on Competitive (owner, 2026-08-18 — "do competitive for now"), and while either
-    ///     peer scope is showing it is already on, so a click does nothing; the sub-row is what
-    ///     switches pools. Hosts that want the PUMBILITY board pass it as the initial scope.
-    /// </summary>
     private Task SelectChip(LeaderboardScope scope)
     {
         if (scope == LeaderboardScope.CompetitivePeers && IsPeerScope(_scope)) return Task.CompletedTask;
@@ -410,29 +293,12 @@ else
         await BuildRowsAsync();
     }
 
-    /// <summary>
-    ///     Ranks whatever the scope contains. Places renumber per scope by design — a board of
-    ///     seven clubmates is its own board, not a filtered view of the world one.
-    /// </summary>
     private async Task BuildRowsAsync()
     {
         _loading = true;
         var scores = await ScoresForScopeAsync();
         var myId = CurrentUser.IsLoggedIn ? CurrentUser.User.Id : (Guid?)null;
 
-        // Olympic placement: everyone on the same score shares a place and the next place
-        // skips the tie block, so five perfect games are five #1s and the best score under
-        // them is #6. Within a tie the oldest record leads — whoever got there first reads
-        // first, which is the only ordering a tie has any claim to.
-        //
-        // Limbo runs the other way: #1 is the LOWEST pass. The percentile below is derived from
-        // place rather than score, so it needs no arm of its own — the top of the rarity ramp
-        // follows #1 in either direction, which on this board is the point and not a bug.
-        //
-        // Passes rank first, broken attempts after them, still drawn with the broken grade
-        // (docs/design/peers-abstraction.md D21): a broken 990k used to sit above a passing 950k,
-        // which disagreed by a row with the pass-only standing the popover prints for the same
-        // group. Limbo rows are passes by construction, so its ascending order is untouched.
         _rows = new List<Row>();
         var total = scores.Count;
         var place = 1;
@@ -452,7 +318,6 @@ else
             }
         }
 
-        // UserLabel needs the whole user for its flag, and the avatar comes off the same read.
         _users = (await Users.GetUsers(_rows.Select(r => r.Score.UserId).Distinct()))
             .ToDictionary(u => u.Id);
         _myPlace = _rows.FirstOrDefault(r => r.IsMe)?.Place;
@@ -472,21 +337,12 @@ else
             }
             case LeaderboardScope.PumbilityPeers:
             {
-                // A cohort rather than a roster, exactly like Competitive Peers: private peers
-                // stay on the board as Anonymous rows, because dropping them would disagree
-                // with every count the PUMBILITY page prints for the same group. You are on it
-                // too: never one of your own peers (D31), so the peer read leaves you out, but
-                // the board's question is where you sit among them, and a board without your
-                // own row cannot answer it (owner, 2026-09-01).
                 if (_chart == null) return Array.Empty<UserPhoenixScore>();
                 _pumbilityPeers ??= (await Mediator.Send(new GetPumbilityPeersQuery(_chart.Type, Mix))).ToHashSet();
                 _communityUserIds = _clubmates;
                 var me = CurrentUser.IsLoggedIn ? CurrentUser.User.Id : (Guid?)null;
                 var siteRows = _world.Where(s => _pumbilityPeers.Contains(PeerVoice.Account(s.UserId)) || s.UserId == me);
 
-                // The peers the official board is the only record of are not in _world at all — no
-                // account, no site score — so they are read off the mirror by their tag and put on
-                // the board beside everyone else, carrying its asterisk and its date (D59, D37).
                 var boardTags = _pumbilityPeers.Where(p => p.IsFromBoard && p.Tag != null)
                     .Select(p => p.Tag!).ToArray();
                 if (boardTags.Length == 0) return siteRows.ToArray();
@@ -495,8 +351,6 @@ else
                     new[] { ChartId }));
                 _pumbilityBoardAsOf = mirrored.AsOf;
                 _pumbilityBoardNames = mirrored.Scores.Select(r => r.Tag).ToHashSet(StringComparer.OrdinalIgnoreCase);
-                // The same faces the Official scope draws: a board peer sits among site players
-                // here, and the one row without a picture reads as a placeholder, not a person.
                 foreach (var mirroredScore in mirrored.Scores)
                     _boardAvatars[mirroredScore.Tag] = mirroredScore.Avatar;
                 return siteRows
@@ -506,17 +360,11 @@ else
             }
             case LeaderboardScope.LowestPassing:
             {
-                // NOT a filter over _world either — that array is best attempts, and a best is the
-                // one thing a limbo run never is. These rows come off the journal, where the low
-                // pass survives whatever the player scored afterwards.
                 _communityUserIds = _clubmates;
                 return (await Mediator.Send(new GetLowestPassingScoresQuery(ChartId, Mix))).ToArray();
             }
             case LeaderboardScope.Rivals:
             {
-                // NOT a filter over _world. That array is the World COMMUNITY's breakdown and a
-                // private player is not in it, so filtering would silently drop the private rival
-                // who handed you their invite code - the one person most likely to be here.
                 var rivalScores = await Mediator.Send(new GetRivalScoresForChartsQuery(Mix, new[] { ChartId }));
                 _rivalOfficialAsOf = rivalScores.OfficialAsOf;
                 var rivalRows = rivalScores.ByChart.TryGetValue(ChartId, out var found)
@@ -526,18 +374,9 @@ else
                 _officialRivalEdges = rivalRows.Where(r => r.Source == RivalScoreSource.Official)
                     .Select(r => r.EdgeId).ToHashSet();
 
-                // Highlight normally here. The argument for blanking it was that every row is a
-                // rival so red marks nothing — but a board that drops the glow its neighbours all
-                // carry just reads as broken, and the segmented state still says something these
-                // rows do not: which of your rivals you also share a club with (owner, field test).
                 _communityUserIds = _clubmates;
-                // A ghost has no account, so every one of them collapses to Guid.Empty and can
-                // never match the rival id set. Their tag is the identity here, as it is
-                // everywhere else in this feature.
                 _rivalGhostNames = rivalRows.Where(r => r.UserId == null).Select(r => r.DisplayName)
                     .ToHashSet(StringComparer.OrdinalIgnoreCase);
-                // A ghost rival is a board player too, and the rival read has always carried
-                // their face — nothing on this board had ever asked for it.
                 foreach (var ghost in rivalRows.Where(r => r.UserId == null))
                     _boardAvatars[ghost.DisplayName] = ghost.Avatar;
                 var mine = CurrentUser.IsLoggedIn
@@ -551,29 +390,16 @@ else
             }
             case LeaderboardScope.Official:
             {
-                // Fetched on first selection and kept for the rest of this chart's life, so
-                // switching away and back is free.
                 _officialBoard ??= await Mediator.Send(new GetOfficialChartBoardQuery(Mix, ChartId,
                     OfficialSupplemented));
                 if (_officialBoard is not { Entries.Count: > 0 }) return Array.Empty<UserPhoenixScore>();
-                // The glows still apply through a link — this is the one scope where a rival can
-                // show up who has never shared a site with you.
                 _communityUserIds = _clubmates;
 
-                // A board-only rival has no account, so their tag is how a row is theirs. Ghosts
-                // only: matching a site rival by tag would light a row their account may keep
-                // private, the same disclosure the link rule below exists to prevent.
                 _rivalGhostNames = _rivals.Where(r => r.IsGhost && r.Tag != null).Select(r => r.Tag!)
                     .ToHashSet(StringComparer.OrdinalIgnoreCase);
                 _officialSupplementedTags = _officialBoard.Entries.Where(e => e.IsSupplemented)
                     .Select(e => e.Player.Username).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-                // A private account's link is mirrored data they never published, so it is not
-                // surfaced: their row keeps the board tag and nothing else, which is exactly what
-                // the official site shows. Dropping the id also drops every glow, because a glow
-                // would say "this tag is someone you know" just as loudly as a name would. Your
-                // own link is the exception — it is yours to see, and it is what puts you on the
-                // standing line.
                 var linked = _officialBoard.Entries.Where(e => e.Player.UserId != null)
                     .Select(e => e.Player.UserId!.Value).Distinct().ToArray();
                 _officialPublicLinks = linked.Length == 0
@@ -581,8 +407,6 @@ else
                     : (await Users.GetUsers(linked)).Where(u => u.IsPublic).Select(u => u.Id).ToHashSet();
                 var viewer = CurrentUser.IsLoggedIn ? CurrentUser.User.Id : (Guid?)null;
 
-                // The mirror has an avatar for every board player, and it is the same source a
-                // site avatar comes from — keyed by tag, since unlinked rows share Guid.Empty.
                 foreach (var entry in _officialBoard.Entries)
                     _boardAvatars[entry.Player.Username] = entry.Player.AvatarUrl;
 
@@ -597,25 +421,16 @@ else
             case LeaderboardScope.Region:
             {
                 if (_regionalCommunities.Count == 0) return Array.Empty<UserPhoenixScore>();
-                // A country board is not one of your clubs, so a clubmate on it is still worth
-                // marking — the glow only stops meaning something on the club's OWN board.
                 _communityUserIds = _clubmates;
                 return await CommunityScoresAsync(_regionalCommunities.First());
             }
             case LeaderboardScope.Community:
-                // Same call as the Rivals scope: the glow stays. A club board where a clubmate
-                // is unmarked reads as a bug, and it is the only place a rival among them shows
-                // up as one.
                 _communityUserIds = _clubmates;
                 return _community == null
                     ? Array.Empty<UserPhoenixScore>()
                     : await CommunityScoresAsync(_community.Value);
             default:
                 _communityUserIds = _clubmates;
-                // The World board IS the World community's breakdown, so a player who hid
-                // their profile is not on it. Competitive Peers deliberately keeps them: that
-                // scope is a cohort rather than a roster, and dropping people would disagree
-                // with the percentile the score row already printed.
                 return _world.Where(s => s.IsPublic).ToArray();
         }
     }
@@ -625,46 +440,27 @@ else
         return (await Mediator.Send(new GetPhoenixRecordsForCommunityQuery(community, ChartId, Mix))).ToArray();
     }
 
-    /// <summary>
-    ///     Every account joins this on creation, and unlike the country communities it is not
-    ///     flagged regional — so "clubs you chose" has to name it, and the world board reads
-    ///     through it to inherit its membership rather than the whole ledger.
-    /// </summary>
     private const string WorldCommunity = "World";
 
     private bool IsAvailable(LeaderboardScope scope) => scope switch
     {
         LeaderboardScope.Region => _regionalCommunities.Count > 0,
         LeaderboardScope.Community => _myCommunities.Count > 0,
-        // Only lit when you have somebody to compare against (D44).
         LeaderboardScope.Rivals => _rivals.Count > 0,
-        // Competitive cohorts have no co-op side. The chip greys and says nothing further —
-        // a sentence about cohorts costs more confusion than it buys (owner call). And a band
-        // is somebody's: logged out with no subject named, there is nobody to be within half
-        // a level of (the handler would otherwise reach for a user that is not there).
         LeaderboardScope.CompetitivePeers => _chart is { Type: not ScoreTracker.SharedKernel.Enums.ChartType.CoOp }
                                              && (CurrentUser.IsLoggedIn || Subject != null),
-        // Phoenix 2, signed in, not co-op. Whether the viewer actually HAS peers of the type
-        // is learned on selection, not on every chart view (see _pumbilityPeers) — a viewer
-        // whose pool is short gets the empty state naming what lights it up.
         LeaderboardScope.PumbilityPeers => Mix.UsesPhoenix2Pumbility() && CurrentUser.IsLoggedIn &&
                                            _chart is { Type: not ScoreTracker.SharedKernel.Enums.ChartType.CoOp },
-        // Always lit: knowing whether a board exists costs a query, and paying it on every
-        // chart view to grey one chip is not a trade worth making (see LoadChartAsync). A chart
-        // the mirror does not cover says so in the empty state instead.
         LeaderboardScope.Official => true,
-        // Never greyed, because it is never shown unless the chart is flagged (VisibleScopes).
         LeaderboardScope.LowestPassing => _isLimboChart,
         _ => true
     };
 
-    // The Peers chip lights for either peer scope; the sub-row says which.
     private string ScopeClass(LeaderboardScope scope) =>
         _scope == scope || (scope == LeaderboardScope.CompetitivePeers && IsPeerScope(_scope))
             ? "cld-chip cld-chip-on"
             : IsAvailable(scope) ? "cld-chip" : "cld-chip cld-chip-off";
 
-    /// <summary>The scope's own name for the standing line — "Competitive Peers" under a competitive board even when the chip reads "Peers".</summary>
     private string StandingLabel(LeaderboardScope scope) =>
         scope == LeaderboardScope.CompetitivePeers ? L["Competitive Peers"] : ScopeLabel(scope);
 
@@ -674,30 +470,14 @@ else
     private string CommunityClass(Name community) =>
         _community == community ? "cld-chip cld-chip-on" : "cld-chip";
 
-    // A board-only rival has no account, so its score row carries Guid.Empty and its name is
-    // the tag. Only ever marked on the Rivals scope, which is the only one ghosts appear on.
-    /// <summary>
-    ///     A site rival matches on id; a ghost cannot, because every ghost row carries
-    ///     Guid.Empty. Their tag is the identity, which is what the rest of the feature keys on.
-    /// </summary>
-    /// <summary>
-    ///     The official board names people by their GAME TAG, always. A linked player's site
-    ///     username is a different name for the same person, and swapping it in makes the row
-    ///     disagree with the board it is mirroring.
-    /// </summary>
     private bool ShowsSiteIdentity(Row row) => _scope != LeaderboardScope.Official;
 
     private string? AvatarFor(Row row)
     {
-        // Every row on the official board is a board player, named even when the mirror swept
-        // no face for them.
         if (_scope == LeaderboardScope.Official)
             return _boardAvatars.TryGetValue(row.Score.UserName.ToString(), out var mirrored)
                 ? mirrored?.ToString() ?? DefaultAvatar
                 : DefaultAvatar;
-        // Elsewhere a row with no account is a board row IF the mirror drew it. A private
-        // player's Anonymous row has no account either and is deliberately not in that map:
-        // giving it a face would be inventing one.
         if (row.Score.UserId == Guid.Empty)
             return _boardAvatars.TryGetValue(row.Score.UserName.ToString(), out var board)
                 ? board?.ToString() ?? DefaultAvatar
@@ -708,8 +488,6 @@ else
     private const string DefaultAvatar =
         "https://piuimages.arroweclip.se/avatars/4f617606e7751b2dc2559d80f09c40bf.png";
 
-    // A row with an account is matched by it and nothing else; only an accountless row can be a
-    // ghost, so a tag left over from another scope never lights a site player whose name reads alike.
     private bool IsRivalRow(UserPhoenixScore score) =>
         score.UserId != Guid.Empty
             ? _rivalUserIds.Contains(score.UserId)
@@ -718,18 +496,12 @@ else
     private bool IsSupplementedRow(UserPhoenixScore score) =>
         _scope == LeaderboardScope.Official && _officialSupplementedTags.Contains(score.UserName.ToString());
 
-    // A board row has no account, which is what separates it from a site peer whose username
-    // happens to read like somebody's board tag — that peer used to collect the mirror's asterisk
-    // on a score the mirror never saw (bug check 2026-09-06).
     private bool IsOfficialRow(UserPhoenixScore score) =>
         score.UserId == Guid.Empty
         && ((_scope == LeaderboardScope.Rivals && _officialRivalEdges.Count > 0)
             || (_scope == LeaderboardScope.PumbilityPeers
                 && _pumbilityBoardNames.Contains(score.UserName.ToString())));
 
-    // The shared ladder, not a private copy of it. This board carried its own you/clubmate
-    // ternary with no rival arm at all, so a rival read as a plain clubmate on every scope —
-    // including the two surfaces this component was just lifted onto.
     private string RowClass(Row row) =>
         CommunityGlowReader.RowClass(row.IsMe, row.IsRival, row.IsCommunity,
             "weekly-lb-me", "weekly-lb-community");
@@ -742,8 +514,6 @@ else
         LeaderboardScope.Region => L["Region"],
         LeaderboardScope.Community => L["Community"],
         LeaderboardScope.Rivals => L["Rivals"],
-        // The chip reads "Peers" once two pools share it (Phoenix 2); the standing line under a
-        // board still names the pool it was ranked in — see StandingLabel.
         LeaderboardScope.CompetitivePeers => IsAvailable(LeaderboardScope.PumbilityPeers)
             ? L["Peers"]
             : L["Competitive Peers"],
@@ -755,30 +525,17 @@ else
 
     private string EmptyText => _scope switch
     {
-        // The mirror covers a scattering of boards rather than every chart, so "nobody has played
-        // this" would be a lie about a chart plenty of people have played.
         LeaderboardScope.Official => L["The official site doesn't publish a board for this chart."],
-        // No peers at all is a pool short of the projection gate (D28, D48), not a chart nobody
-        // played. Named off the constant rather than spelled out: this board reads the same sweep
-        // the page does, so it lights at the same count.
         LeaderboardScope.PumbilityPeers when _pumbilityPeers is { Count: 0 } =>
             L["You have no PUMBILITY peers for this type yet — a pool of {0} charts lights them up.",
                 PeerGroup.PumbilityProjectionGate],
         _ => L["Nobody here has played this yet."]
     };
 
-    /// <summary>
-    ///     One line under the board rather than a marker on every row: the asterisk beside a
-    ///     score is the whole disclaimer, and this says what it means plus how much of the roster
-    ///     is missing. Silently dropping rivals would make a six-row board look like the whole
-    ///     list.
-    /// </summary>
     private string? RivalFootnote
     {
         get
         {
-            // The Official board is entirely snapshot data, so the date is the whole footnote
-            // and no row needs an asterisk to say what every row is.
             if (_scope == LeaderboardScope.Official)
                 return _officialAsOf is { } officialAsOf
                     ? L["Official board data, as of {0}.", officialAsOf.ToString("d MMM")].Value

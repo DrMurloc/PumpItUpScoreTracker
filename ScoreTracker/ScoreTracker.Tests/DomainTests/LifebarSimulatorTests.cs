@@ -9,9 +9,9 @@ namespace ScoreTracker.Tests.DomainTests;
 public sealed class LifebarSimulatorTests
 {
     [Theory]
-    [InlineData(15, 1675)]   // 1000 + 15*15*3
-    [InlineData(20, 2200)]   // 1000 + 20*20*3
-    [InlineData(29, 3523)]   // 1000 + 29*29*3
+    [InlineData(15, 1675)]
+    [InlineData(20, 2200)]
+    [InlineData(29, 3523)]
     [Trait("Verifies", "LIFECALC-001")]
     public void MaxLifeFollowsLevelFormula(int level, int expectedMax)
     {

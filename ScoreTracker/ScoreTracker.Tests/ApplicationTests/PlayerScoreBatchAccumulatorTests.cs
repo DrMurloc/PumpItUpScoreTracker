@@ -31,8 +31,6 @@ public sealed class PlayerScoreBatchAccumulatorTests
     [Trait("Verifies", "UNDO-002")]
     public void ActivityKeepsExtendingTheWindowPastTheOriginalGap()
     {
-        // The gap is measured from the LAST activity, not the session start — a long
-        // arcade session with steady entries stays one session.
         var batcher = new PlayerScoreBatchAccumulator();
 
         var first = batcher.GetOrExtendSession(MixEnum.Phoenix, UserId, ScoreJournalEntry.ManualSource, Now);
@@ -56,7 +54,6 @@ public sealed class PlayerScoreBatchAccumulatorTests
             Now + TimeSpan.FromHours(9));
 
         Assert.NotEqual(first.Id, second.Id);
-        // Both minted an id, so both report it — that is what makes the session recordable.
         Assert.True(first.IsNew);
         Assert.True(second.IsNew);
     }
@@ -89,7 +86,6 @@ public sealed class PlayerScoreBatchAccumulatorTests
 
         Assert.Equal(runId, explicitId.Id);
         Assert.Equal(runId, implicitFollowUp.Id);
-        // An explicit id belongs to a caller that already recorded the session itself.
         Assert.False(explicitId.IsNew);
     }
 
@@ -126,18 +122,11 @@ public sealed class PlayerScoreBatchAccumulatorTests
         var taken = batcher.TakeDueBatches(Now.UtcDateTime);
 
         Assert.Equal(new[] { dueUser }, taken.Select(t => t.UserId));
-        // Taken means gone: a second sweep, or the scheduled drain arriving late, finds nothing.
         Assert.Empty(batcher.TakeDueBatches(Now.UtcDateTime));
         Assert.Null(batcher.TakeBatch(MixEnum.Phoenix, dueUser));
         Assert.NotNull(batcher.GetFireAt(MixEnum.Phoenix, waitingUser));
     }
 
-    /// <summary>
-    ///     ⚠ AddToBatch publishes the state into the dictionary before it takes the gate that
-    ///     stamps FireAt, so a sweep can observe a batch that has no deadline yet. Treating
-    ///     default(DateTime) as a date in the past seizes a batch that is microseconds old and
-    ///     announces one score mid-set, debounce defeated.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "BATCH-012")]
     public void ABatchWithNoDeadlineYetIsNotDue()
@@ -168,8 +157,6 @@ public sealed class PlayerScoreBatchAccumulatorTests
     [Trait("Verifies", "BATCH-004")]
     public void AChartThatUpscoredAndThenPassedInOneBatchIsANewPass()
     {
-        // A break raised to a higher break, then passed: without dropping the upscore the chart sat in
-        // both sets and was announced as an upscore.
         var batcher = new PlayerScoreBatchAccumulator();
         var chart = Guid.NewGuid();
         batcher.AddToBatch(MixEnum.Phoenix, UserId, Now.UtcDateTime, chart, false, 900000, Guid.NewGuid());
@@ -228,8 +215,6 @@ public sealed class PlayerScoreBatchAccumulatorTests
     [Trait("Verifies", "UNDO-012")]
     public void AForgottenSessionIsNeverHandedOutAgain()
     {
-        // An undone upload's id must not be handed to the next upload inside the eight hours: its row is
-        // gone, so the next upload would save under a session nothing lists.
         var batcher = new PlayerScoreBatchAccumulator();
         var undone = batcher.GetOrExtendSession(MixEnum.Phoenix2, UserId, ScoreJournalEntry.CsvSource, Now);
 
@@ -262,8 +247,6 @@ public sealed class PlayerScoreBatchAccumulatorTests
     [Trait("Verifies", "UNDO-012")]
     public void AnUndoneSessionsBatchNeverAnnouncesTheChartsTheUndoRebuilt()
     {
-        // Undone inside its two minutes: without this the timer announced the undone charts anyway, and a
-        // score typed afterwards relabelled the batch and counted them on its own new session.
         var batcher = new PlayerScoreBatchAccumulator();
         var session = Guid.NewGuid();
         var chart = Guid.NewGuid();

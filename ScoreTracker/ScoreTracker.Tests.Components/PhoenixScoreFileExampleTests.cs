@@ -10,11 +10,6 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The example spreadsheet the import page hands out (docs/design/import-scores-refresh.md, amended
-///     2026-10-18): which charts its rows land on, and the mix's own words in its cells. That the whole file
-///     uploads is the page suite's TheExampleUploadsAsItIs.
-/// </summary>
 public sealed class PhoenixScoreFileExampleTests
 {
     private static readonly IStringLocalizer Localizer = PassThroughLocalizer();
@@ -23,8 +18,6 @@ public sealed class PhoenixScoreFileExampleTests
     [Trait("Verifies", "SHEET-011")]
     public void ARowWhoseSongTheMixLacksTakesTheClosestChartOfItsType()
     {
-        // No Switronic here: the stage-break row lands on the Doubles chart nearest its level, and not on the
-        // Final Audition 2 chart the row before it already took.
         var catalog = new[]
         {
             CatalogChart(MixEnum.Phoenix2, "BRAIN POWER", ChartType.Single, 16),
@@ -47,8 +40,6 @@ public sealed class PhoenixScoreFileExampleTests
     [Trait("Verifies", "SHEET-011")]
     public void NoTwoRowsShareAChart()
     {
-        // Two charts cannot fill five rows; a repeated chart would only overwrite itself on the way back in,
-        // so the rows that find nothing left are dropped.
         var catalog = new[]
         {
             CatalogChart(MixEnum.Phoenix2, "Conflict", ChartType.Single, 17),

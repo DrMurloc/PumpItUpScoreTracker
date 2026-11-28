@@ -56,8 +56,6 @@ public sealed class ScoreSessionQueryHandlerTests
     [Trait("Verifies", "UNDO-008")]
     public async Task ThePreviewSplitsChartsIntoRestoredAndRemoved()
     {
-        // The second count is the one that matters: a chart with no earlier play cannot be put
-        // back, only removed.
         _sessions.Setup(s => s.Get(SessionId, It.IsAny<CancellationToken>())).ReturnsAsync(Session());
         _journal.Setup(j => j.GetSessionEntries(UserId, SessionId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { Play(Restored, SessionId, 10), Play(Removed, SessionId, 11) });
@@ -80,8 +78,6 @@ public sealed class ScoreSessionQueryHandlerTests
     [Trait("Verifies", "UNDO-008")]
     public async Task AChartTouchedOnlyByAStageBreakIsNeitherRestoredNorRemoved()
     {
-        // Undoing the session deletes the stage break's row, but no record ever came from it —
-        // so the chart numbers must not claim one moved. The play still counts as removed.
         _sessions.Setup(s => s.Get(SessionId, It.IsAny<CancellationToken>())).ReturnsAsync(Session());
         _journal.Setup(j => j.GetSessionEntries(UserId, SessionId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { StageBreak(Removed, SessionId, 11) });
@@ -101,8 +97,6 @@ public sealed class ScoreSessionQueryHandlerTests
     [Trait("Verifies", "UNDO-008")]
     public async Task AChartWhoseOnlySurvivorIsAStageBreakReadsAsRemovedRatherThanRestored()
     {
-        // The replay seats no record from a stage break (SessionUndoReplay.BestOf), so the chart
-        // loses its record entirely — the preview has to say the same thing the undo will do.
         _sessions.Setup(s => s.Get(SessionId, It.IsAny<CancellationToken>())).ReturnsAsync(Session());
         _journal.Setup(j => j.GetSessionEntries(UserId, SessionId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { Play(Removed, SessionId, 11) });
@@ -145,8 +139,6 @@ public sealed class ScoreSessionQueryHandlerTests
     [Fact]
     public async Task TheMixListIsWhateverTheLedgerReports()
     {
-        // Every mix, not only the ones with scores — a picker that hides the empty ones is
-        // indistinguishable from one that has forgotten they exist.
         _records.Setup(r => r.GetMixesWithScores(UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
             {
@@ -169,8 +161,6 @@ public sealed class BeginScoreSessionHandlerTests
     [Trait("Verifies", "UNDO-001")]
     public async Task OpeningASessionRecordsWhoAndWhichCard()
     {
-        // The tag and card are what make "I imported the wrong card" answerable, and they are
-        // recorded once here rather than riding every score submission.
         var sessions = new Mock<IScoreSessionRepository>();
         var handler = new BeginScoreSessionHandler(sessions.Object, FakeDateTime.At(Now).Object);
         var userId = Guid.NewGuid();
@@ -190,8 +180,6 @@ public sealed class BeginScoreSessionHandlerTests
     [Trait("Verifies", "UNDO-001")]
     public async Task ARunThatNamedNoCardOpensASessionWithNoTag(string? tag, string? cardId)
     {
-        // The sessions page prints "imported from {tag}" whenever a tag is present, so a blank
-        // one has to be stored as absent rather than as an empty string.
         var sessions = new Mock<IScoreSessionRepository>();
         var handler = new BeginScoreSessionHandler(sessions.Object, FakeDateTime.At(Now).Object);
         var userId = Guid.NewGuid();

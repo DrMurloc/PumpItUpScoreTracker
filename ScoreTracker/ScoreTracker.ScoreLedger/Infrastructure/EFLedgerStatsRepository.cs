@@ -10,9 +10,6 @@ namespace ScoreTracker.ScoreLedger.Infrastructure;
 
 internal sealed class EFLedgerStatsRepository : ILedgerStatsRepository
 {
-    // Both reads serve the anonymous front door, so they cache in-process (the
-    // EFChartRepository precedent). Six hours keeps the pulse's newest bar honest
-    // enough while drive-by traffic costs zero DB.
     private static readonly TimeSpan CacheFor = TimeSpan.FromHours(6);
     private const string TotalsCacheKey = $"{nameof(EFLedgerStatsRepository)}_Totals";
     private const string DailyCacheKeyPrefix = $"{nameof(EFLedgerStatsRepository)}_Daily_";
@@ -41,15 +38,11 @@ internal sealed class EFLedgerStatsRepository : ILedgerStatsRepository
     public async Task<IReadOnlyList<LedgerDayVolume>> GetDailyVolumes(DateTimeOffset sinceUtc,
         CancellationToken cancellationToken)
     {
-        // The window start is part of the key; it advances once a day, so stale keys
-        // just age out with the TTL.
         var cacheKey = DailyCacheKeyPrefix + sinceUtc.UtcDateTime.ToString("yyyyMMdd");
         return (await _cache.GetOrCreateAsync(cacheKey, async entry =>
         {
             entry.AbsoluteExpirationRelativeToNow = CacheFor;
             await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-            // Backfill rows are seeded history dated at each record's last update —
-            // not activity, so they never count toward the pulse.
             var buckets = await database.Set<ScoreEventJournalEntity>()
                 .Where(e => e.OccurredAt >= sinceUtc && e.Source != ScoreJournalEntry.BackfillSource)
                 .GroupBy(e => e.OccurredAt.Date)

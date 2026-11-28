@@ -16,11 +16,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     The Your Data cleanup for records made while "Record broken scores as your best" was on.
-///     The real-database proof that it removes those rows and only those rows lives in
-///     Tests.Integration — a mock cannot catch an over-delete.
-/// </summary>
 public sealed class BrokenRecordCleanupSagaTests
 {
     private static readonly DateTimeOffset Now = new(2026, 8, 10, 12, 0, 0, TimeSpan.Zero);
@@ -37,9 +32,6 @@ public sealed class BrokenRecordCleanupSagaTests
     [Trait("Verifies", "BEST-012")]
     public async Task TheCountCoversEveryPhoenixScoringMixAndNoLegacyOne()
     {
-        // Shown at zero rather than hidden, so the card can say "nothing to clean up" instead of
-        // looking like it forgot to check. A legacy mix records a letter grade with no broken
-        // flag, so it is never asked.
         var (saga, records, _) = Build();
         records.Setup(r => r.CountBrokenRecords(It.IsAny<MixEnum>(), UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(0);
@@ -88,8 +80,6 @@ public sealed class BrokenRecordCleanupSagaTests
     [Trait("Verifies", "BEST-012")]
     public async Task EachMixThatLostRowsAnnouncesItSoDerivedStateRecomputes()
     {
-        // Pumbility, titles and folder lamps are computed from the records that just went, so the
-        // empty-change announcement is how they are told to recompute from what is left.
         var (saga, records, bus) = Build();
         records.Setup(r => r.DeleteBrokenRecords(It.IsAny<MixEnum>(), UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(5);
@@ -107,8 +97,6 @@ public sealed class BrokenRecordCleanupSagaTests
     [Trait("Verifies", "BEST-012")]
     public async Task AMixWithNothingToCleanUpAnnouncesNothing()
     {
-        // The announcement ends in a rating and title recompute, so firing it for a mix that lost
-        // no rows would spend that work — and risk a milestone — on a no-op.
         var (saga, records, bus) = Build();
         records.Setup(r => r.DeleteBrokenRecords(It.IsAny<MixEnum>(), UserId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(0);
@@ -124,8 +112,6 @@ public sealed class BrokenRecordCleanupSagaTests
     [Fact]
     public async Task ALegacyMixIsNeverTouched()
     {
-        // XX records a letter grade in BestAttempt, which carries no failed-stage flag — there is
-        // nothing there to withdraw, so the request is dropped rather than run against it.
         var (saga, records, bus) = Build();
 
         var removed = await saga.Handle(new DeleteBrokenRecordsCommand(UserId, new[] { MixEnum.XX }),

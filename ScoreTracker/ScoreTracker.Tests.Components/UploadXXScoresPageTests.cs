@@ -10,11 +10,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     /UploadXXScores, the spreadsheet upload for XX and the older mixes. Its example used to sit inside the
-///     Supported Formats dialog, where players did not find it (docs/design/import-scores-refresh.md, amended
-///     2026-10-18).
-/// </summary>
 public sealed class UploadXXScoresPageTests : ComponentTestBase
 {
     public UploadXXScoresPageTests()

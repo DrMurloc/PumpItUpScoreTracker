@@ -5,10 +5,6 @@ using ScoreTracker.ScoreLedger.Domain;
 
 namespace ScoreTracker.ScoreLedger.Application;
 
-/// <summary>
-///     Answers "does this chart carry a limbo leaderboard" from a five-minute cache. Every chart
-///     view asks, and the answer is a two-column table nobody but a person at a SQL prompt writes.
-/// </summary>
 internal sealed class GetLimboChartsHandler(ILimboChartRepository charts, IMemoryCache cache)
     : IRequestHandler<GetLimboChartsQuery, IReadOnlySet<Guid>>
 {

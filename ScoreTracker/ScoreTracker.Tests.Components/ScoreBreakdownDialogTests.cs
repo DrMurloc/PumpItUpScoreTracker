@@ -10,12 +10,6 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The Score Breakdown Dialog's frame (D44): the play's identity, its counts, and the two
-///     containers score-breakdown.js fills. The bars themselves are the calculator's shared
-///     module and are not renderable under bUnit's loose JS runtime — what these facts pin is
-///     everything the server side owns.
-/// </summary>
 public sealed class ScoreBreakdownDialogTests : ComponentTestBase
 {
     private readonly Chart _chart = new(Guid.NewGuid(), MixEnum.Phoenix2,
@@ -88,8 +82,6 @@ public sealed class ScoreBreakdownDialogTests : ComponentTestBase
     [Trait("Verifies", "PSCALC-022")]
     public void APlayWithoutAScoreRendersNothing()
     {
-        // Belt to the caller's braces: stage breaks and score-less rows never open this, and
-        // a dialog that reached here anyway shows an empty frame rather than a wrong story.
         var cut = RenderDialog(null, new JudgementCounts(500, 40, 9, 6, 22));
 
         cut.WaitForAssertion(() =>

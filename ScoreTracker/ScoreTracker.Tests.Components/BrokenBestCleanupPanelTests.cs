@@ -18,10 +18,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The Your Data cleanup card (docs/design/delete-my-data.md §18). What it removes is
-///     re-derivable, so it sits above the arm gate and leans on the count as its guard.
-/// </summary>
 public sealed class BrokenBestCleanupPanelTests : ComponentTestBase
 {
     private readonly Mock<IMediator> _mediator = new();
@@ -46,7 +42,6 @@ public sealed class BrokenBestCleanupPanelTests : ComponentTestBase
     [Trait("Verifies", "BEST-012")]
     public void TheButtonNamesHowManyRecordsAreAboutToGo()
     {
-        // The count IS the guard here, the same way the scoped delete's blast-radius label is.
         Counts((MixEnum.Phoenix, 3), (MixEnum.Phoenix2, 268));
 
         var cut = RenderComponent<BrokenBestCleanupPanel>();
@@ -58,7 +53,6 @@ public sealed class BrokenBestCleanupPanelTests : ComponentTestBase
     [Trait("Verifies", "BEST-012")]
     public void EveryPhoenixScoringMixIsListedEvenAtZero()
     {
-        // Rendering only what it found would be indistinguishable from forgetting to look.
         Counts((MixEnum.Phoenix, 0), (MixEnum.Phoenix2, 268));
 
         var cut = RenderComponent<BrokenBestCleanupPanel>();
@@ -74,7 +68,6 @@ public sealed class BrokenBestCleanupPanelTests : ComponentTestBase
         var cut = RenderComponent<BrokenBestCleanupPanel>();
 
         Assert.Contains("Broken Best Cleanup Empty", cut.Markup);
-        // No promise of reversibility either — there is nothing to reverse.
         Assert.DoesNotContain("Broken Best Cleanup Reversible", cut.Markup);
         Assert.All(cut.FindAll("button"), b => Assert.True(b.HasAttribute("disabled")));
     }
@@ -87,7 +80,6 @@ public sealed class BrokenBestCleanupPanelTests : ComponentTestBase
 
         var cut = RenderComponent<BrokenBestCleanupPanel>();
 
-        // "Phoenix 2 only" would do exactly what the one button already does.
         Assert.DoesNotContain("only", cut.Markup);
     }
 
@@ -128,7 +120,6 @@ public sealed class BrokenBestCleanupPanelTests : ComponentTestBase
     [Trait("Verifies", "BEST-012")]
     public async Task TheCardRereadsItsCountsAfterCleaningUp()
     {
-        // Leaving the old number standing would invite a second press against rows already gone.
         Counts((MixEnum.Phoenix, 0), (MixEnum.Phoenix2, 268));
         _mediator.Setup(m => m.Send(It.IsAny<DeleteBrokenRecordsCommand>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(268)

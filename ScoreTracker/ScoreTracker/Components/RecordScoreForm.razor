@@ -11,11 +11,6 @@
 @inject ISnackbar Snackbar
 @inject ICurrentUserAccessor CurrentUser
 
-@* The record inputs, extracted from the Quick Record widget so the SRP's ✎ dialog and the
-   widget share one behavior: the row adapts by scoring model — Phoenix/Phoenix 2 keep
-   score + plate + derived grade; XX and older lead with the letter-grade strip (tap to
-   pick, tap the selected one again to mark broken) and Score drops to optional. Prefills
-   the current best so a save is an edit, not a blank. *@
 @if (_isLegacy)
 {
     <div class="qr-graderow @(Disabled || _isSaving ? "qr-graderow-disabled" : "")">
@@ -63,9 +58,6 @@
 }
 else
 {
-    @* Phoenix / Phoenix 2: score → derived grade + a compact plate dropdown (shorthand)
-       that carries a Broken shortcut. Clicking the grade icon toggles broken WITHOUT
-       clearing the plate — the subtle path to a plated broken grade. *@
     <div class="qr-scorerow">
         <MudNumericField T="int?" @bind-Value="_score" Immediate="true" Label="@L["Score"]"
                          Min="0" Max="1000000" HideSpinButtons="true" Clearable="true"
@@ -95,7 +87,6 @@ else
 
 @code {
 
-    /// <summary>What a save recorded, family-shaped — the host renders its own confirmation.</summary>
     public sealed record Result(PhoenixScore? PhoenixScore, PhoenixLetterGrade? PhoenixGrade, PhoenixPlate? Plate,
         XXLetterGrade? LegacyGrade, int? LegacyScore, bool IsBroken);
 
@@ -113,18 +104,11 @@ else
 
     private bool _isLegacy => Mix.UsesLegacyScoring();
 
-    // Phoenix needs a score; legacy needs a letter grade (its primary datum).
     private bool CanSave => _isLegacy ? _letterGrade != null : _score != null;
 
-    // Live letter grade off the typed score (Phoenix only) — display only; the domain
-    // derives the grade from the score on save, we never send it. Resolved against the
-    // target mix: Phoenix 2 moved the A/A+/AA/AA+ floors.
     private PhoenixLetterGrade? _derivedGrade =>
         !_isLegacy && _score is { } v && PhoenixScore.TryParse(v, out var s) ? s.LetterGradeFor(Mix) : null;
 
-    // The plate dropdown doubles as the result picker: a plate shorthand, "Broken", or empty.
-    // Selecting a plate is a pass; "Broken" is the clean fail (no plate). The grade-icon
-    // toggle is the only thing that sets broken WITHOUT clearing the plate (plated broken).
     private const string BrokenResult = "Broken";
 
     private string _resultValue =>
@@ -155,9 +139,6 @@ else
         _broken = !_broken;
     }
 
-    // Legacy grade strip (owner, 2026-07-13): tap to pick (passing), tap the selected one
-    // again to mark it broken (its image goes cracked). Only the common grades ride the
-    // strip; B and lower live behind the "more" menu so the strip + Save fit one row.
     private static readonly XXLetterGrade[] LegacyPrimaryGrades =
         { XXLetterGrade.SSS, XXLetterGrade.SS, XXLetterGrade.S, XXLetterGrade.A };
 
@@ -172,7 +153,7 @@ else
         if (Disabled || _isSaving) return;
         if (_letterGrade == grade)
         {
-            _broken = !_broken; // tap the selected grade again → toggle broken
+            _broken = !_broken;
         }
         else
         {
@@ -187,7 +168,6 @@ else
         if (signature == _loadedFor) return;
         _loadedFor = signature;
 
-        // Prefill the current best so it's an edit, not a blank — per scoring model.
         if (_isLegacy)
         {
             var best = await Mediator.Send(new GetXXBestChartAttemptQuery(Chart.Id, Mix));
@@ -222,7 +202,6 @@ else
             }
             else
             {
-                // Nothing else saves on a mix while it imports (docs/design/import-restart-recovery.md §0).
                 if (CurrentUser.IsLoggedIn &&
                     await Mediator.Send(new GetImportInProgressQuery(CurrentUser.User.Id, Mix)))
                 {

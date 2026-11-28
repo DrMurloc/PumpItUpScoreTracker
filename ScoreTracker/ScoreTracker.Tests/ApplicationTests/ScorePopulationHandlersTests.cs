@@ -41,8 +41,6 @@ public sealed class ScorePopulationHandlersTests
     [Trait("Verifies", "PSCALC-016")]
     public async Task SpreadsBandEachPlayByTheQueriedMixesOwnFloors()
     {
-        // 905,000 is an AA on Phoenix and an A+ on Phoenix 2 — the same play must land in a
-        // different band per mix, resolved from the score rather than any stored letter.
         var judged = new[] { new JudgedBest(905_000, 950, 30, 10, 5, 5, 400) };
         _repository.Setup(r => r.GetJudgedBests(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(judged);
@@ -60,8 +58,6 @@ public sealed class ScorePopulationHandlersTests
     [Trait("Verifies", "PSCALC-016")]
     public async Task SpreadsScaleEveryPlayToItsOwnThousandNotes()
     {
-        // A 500-note play with 10 greats reads 20 per 1,000; combo averages only the row
-        // that has one and says how many that was.
         var judged = new[]
         {
             new JudgedBest(985_000, 480, 10, 5, 3, 2, 250),

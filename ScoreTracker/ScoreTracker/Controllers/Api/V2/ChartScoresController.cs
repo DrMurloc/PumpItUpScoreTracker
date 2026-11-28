@@ -67,7 +67,6 @@ public sealed class ChartScoresController : ApiV2ControllerBase
 
         var readable = await ReadablePlayerIds(_mediator, _currentUser);
         var rows = (await _mediator.Send(new GetChartRecordsForPlayersQuery(mix, chartId, readable)))
-            // Passes above failed bests, then by score, then by player so a page never reshuffles.
             .OrderBy(r => r.Record.IsBroken || r.Record.Score is null ? 1 : 0)
             .ThenByDescending(r => r.Record.Score is null ? -1 : (int)r.Record.Score.Value)
             .ThenBy(r => r.UserId)
@@ -76,7 +75,6 @@ public sealed class ChartScoresController : ApiV2ControllerBase
         var page = rows.Skip(offset).Take(pageSize).ToArray();
         var identities = await PlayerIdentities.Resolve(_mediator, page.Select(r => r.UserId).ToArray());
 
-        // Only a mix with a PUMBILITY formula can price a row — asking for one elsewhere throws.
         var scoring = mix.HasPumbility() ? ScoringConfiguration.PumbilityScoring(mix, true) : null;
         var data = new List<ChartScoreDto>(page.Length);
         foreach (var row in page)

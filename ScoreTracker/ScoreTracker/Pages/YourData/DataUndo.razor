@@ -13,9 +13,6 @@
 @using ScoreTracker.Web.Services.Contracts
 <PageTitle>@L["Undo"]</PageTitle>
 
-@* Undo removes ONE session and rebuilds the charts it touched from what remains. It is not a
-   rewind to a point in time, and the copy must never let anyone read it that way — no
-   "restore to", no "roll back to". See docs/design/delete-my-data.md §6. *@
 <YourDataFrame Active="YourDataFrame.YourDataTab.Undo">
     <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Class="mb-4">
         @L["Undoing a session removes only the scores it added and puts back what you had before it. Other sessions aren't affected, including newer ones, and you can undo them in any order."]
@@ -95,9 +92,6 @@
                 </MudText>
                 @if (_preview.Session.Source == ScoreJournalEntry.OfficialImportSource)
                 {
-                    @* The journal keys a play by its site timestamp, so a re-import collapses onto
-                       the same rows and brings all of this straight back. A fix that lasts until
-                       the next click of Import is not a fix. *@
                     <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true">
                         <MudText Typo="Typo.body2">@L["Importing again will bring these scores straight back."]</MudText>
                         <MudCheckBox T="bool" @bind-Value="_forgetCredential" Dense="true">
@@ -117,7 +111,6 @@
 </MudDialog>
 
 <style>
-    /* The game tag is the "whose card is this" answer, so it gets the accent. */
     .undo-tag { font-weight: 700; color: var(--mix-accent); margin-left: .4rem; }
 </style>
 
@@ -125,8 +118,6 @@
 @inject ICurrentUserAccessor CurrentUser
 @inject ISnackbar Snackbar
 @code {
-    // MaxWidth.Small is dead site-wide: charts.scss forces .mud-dialog-width-sm max-width to
-    // none, so a Small dialog renders near-viewport-width. False keeps the cap ours.
     private readonly DialogOptions _dialogOptions = new() { MaxWidth = MaxWidth.False, FullWidth = true };
 
     private IReadOnlyList<ScoreSessionRecord> _sessions = Array.Empty<ScoreSessionRecord>();
@@ -150,8 +141,6 @@
 
     private string KindOf(ScoreSessionRecord session)
     {
-        // Named for what a player recognizes, not for the Source enum. "Played" was the first
-        // draft and it is wrong — nobody plays on this site.
         return session.Source switch
         {
             ScoreJournalEntry.OfficialImportSource => L["PIUGAME"],
