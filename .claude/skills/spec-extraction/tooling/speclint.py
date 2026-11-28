@@ -280,7 +280,10 @@ def lint_file(path, rel, rep, ctx):
 
     body = strip_fences(lines[end + 1:])
     base = end + 2
-    titles = [i for i, ln in enumerate(body) if re.match(r"^# \S", ln)]
+    for i, ln in enumerate(body):
+        for m2 in ANY_ID_RE.finditer(ln):
+            ctx["mentions"].append((f"{rel}:{base + i}", m2.group(0), m2.group(1)))
+    titles =[i for i, ln in enumerate(body) if re.match(r"^# \S", ln)]
     if len(titles) != 1:
         rep.err(rel, f"exactly one '# ' title, found {len(titles)}")
     h2 = [(i, ln[3:].strip()) for i, ln in enumerate(body) if ln.startswith("## ")]
@@ -410,9 +413,6 @@ def lint_file(path, rel, rep, ctx):
                 rep.err(swhere, f"{rid} scenario '{sc['name']}' has no THEN")
             if steps > 6:
                 rep.warn(swhere, f"{rid} scenario '{sc['name']}' has {steps} steps")
-        for ln_no, ln in r["lines"]:
-            for m2 in ANY_ID_RE.finditer(ln):
-                ctx["mentions"].append((f"{rel}:{ln_no}", m2.group(0), m2.group(1)))
 
 
 def lint_layout(root, rep):

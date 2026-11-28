@@ -11,7 +11,7 @@ namespace ScoreTracker.Tests.ArchitectureTests.Specs;
 ///     Pins the spec checks' reader and rules on one made-up spec: clean in every encoding a checkout can
 ///     produce (LF on the Linux agents, CRLF on Windows, CRLF with a BOM from some editors), and one broken rule
 ///     per row, each found. A reader that quietly stops matching would otherwise turn every spec check green
-///     over nothing. The same rows are <c>speclint.py</c>'s synthetic cases; keep the two in step. Key-shaped
+///     over nothing. <c>speclint.py</c> applies the same rules; keep the two in step. Key-shaped
 ///     and number-shaped rows are assembled from pieces so no scanner reads the source as a secret.
 /// </summary>
 public sealed class SpecLintTests
@@ -105,6 +105,8 @@ public sealed class SpecLintTests
         yield return Row("a reserved prefix", "prefix: SAMPLE", "prefix: ADR", "prefixes", "is reserved");
         yield return Row("a mention of no live requirement", "cite SAMPLE-001", "cite SAMPLE-009", "mentions",
             "SAMPLE-009 names no live requirement");
+        yield return Row("a mention of no live requirement in the Purpose", purpose, purpose + " See SAMPLE-009.",
+            "mentions", "SAMPLE-009 names no live requirement");
         yield return Row("a real email", purpose, purpose + " Write to player@" + "gmail.com.", "safety",
             "email address outside the example domains");
         yield return Row("a hostname", purpose, purpose + " It mirrors scores.contoso" + ".com.", "safety",

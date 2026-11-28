@@ -280,10 +280,11 @@ internal static class SpecLint
                 if (ids.TryGetValue(requirement.Id, out var first))
                     violations.Add(new SpecViolation("ids", where, $"{requirement.Id} is already used at {first}"));
                 ids[requirement.Id] = where;
-                foreach (var (number, line) in requirement.Lines)
-                foreach (Match m in AnyId.Matches(line))
-                    mentions.Add(($"{spec.Path}:{number}", m.Value, m.Groups[1].Value));
             }
+
+            foreach (var (number, line) in spec.Body)
+            foreach (Match m in AnyId.Matches(line))
+                mentions.Add(($"{spec.Path}:{number}", m.Value, m.Groups[1].Value));
         }
 
         foreach (var (where, token, prefix) in mentions)

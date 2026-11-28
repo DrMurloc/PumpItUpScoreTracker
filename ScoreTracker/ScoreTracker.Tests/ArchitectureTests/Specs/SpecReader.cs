@@ -18,13 +18,17 @@ internal sealed record SpecViolation(string Rule, string Where, string Message)
 /// <summary>One requirement: its heading's ID, name and line, and the lines under it.</summary>
 internal sealed record SpecRequirement(string Id, string Name, int Line, IReadOnlyList<(int Line, string Text)> Lines);
 
-/// <summary>A spec as the reader found it, with what the reading itself could not accept.</summary>
+/// <summary>
+///     A spec as the reader found it: its body after the front matter, fenced code blanked, each line with its
+///     number, and what the reading itself could not accept.
+/// </summary>
 internal sealed record SpecFile(
     string Path,
     string[] Lines,
     string? Prefix,
     IReadOnlyDictionary<string, IReadOnlyList<string>> Claims,
     IReadOnlyList<SpecRequirement> Requirements,
+    IReadOnlyList<(int Line, string Text)> Body,
     IReadOnlyList<SpecViolation> Problems);
 
 /// <summary>
@@ -56,19 +60,23 @@ internal static class SpecReader
         if (lines[0] != "---")
         {
             problems.Add(new SpecViolation("shape", path, "front matter opens with --- on the first line"));
-            return new SpecFile(path, lines, null, empty, Array.Empty<SpecRequirement>(), problems);
+            return new SpecFile(path, lines, null, empty, Array.Empty<SpecRequirement>(),
+                Array.Empty<(int, string)>(), problems);
         }
 
         var end = Array.IndexOf(lines, "---", 1);
         if (end < 0)
         {
             problems.Add(new SpecViolation("shape", path, "front matter never closes"));
-            return new SpecFile(path, lines, null, empty, Array.Empty<SpecRequirement>(), problems);
+            return new SpecFile(path, lines, null, empty, Array.Empty<SpecRequirement>(),
+                Array.Empty<(int, string)>(), problems);
         }
 
         var (prefix, claims) = FrontMatter(path, lines[1..end], problems);
-        var requirements = Body(path, lines, end, problems);
-        return new SpecFile(path, lines, prefix, claims, requirements, problems);
+        var body = StripFences(lines[(end + 1)..]);
+        var requirements = Body(path, body, end + 2, problems);
+        return new SpecFile(path, lines, prefix, claims, requirements,
+            body.Select((text, i) => (end + 2 + i, text)).ToArray(), problems);
     }
 
     private static (string? Prefix, Dictionary<string, IReadOnlyList<string>> Claims) FrontMatter(string path,
@@ -178,10 +186,8 @@ internal static class SpecReader
         return (prefix, claims);
     }
 
-    private static List<SpecRequirement> Body(string path, string[] lines, int end, List<SpecViolation> problems)
+    private static List<SpecRequirement> Body(string path, string[] body, int bodyBase, List<SpecViolation> problems)
     {
-        var body = StripFences(lines[(end + 1)..]);
-        var bodyBase = end + 2;
         var titles = body.Count(l => Title.IsMatch(l));
         if (titles != 1)
             problems.Add(new SpecViolation("shape", path, $"exactly one '# ' title, found {titles}"));
