@@ -31,7 +31,7 @@ Reader-facing docs live in `docs/` (README.md stays at the root). Keep them curr
 
 The design docs are retired, so no tracked text may cite the retired design-docs folder, and a relative `.md` link inside `docs/` must name a file that exists (arch-test enforced, `DesignDocCitationTests`; EF migrations, never edited, keep their old comments). Code and docs cite the requirement that holds a rule ([docs/SPECS.md](docs/SPECS.md)).
 
-Decision rationale for the vertical architecture is [docs/adr/ADR-001-subdomain-verticals.md](docs/adr/ADR-001-subdomain-verticals.md) — code comments cite it as `ADR-001 D2/D3/D4/Q8`. The maintainer is redoing product/roadmap docs post-Phoenix-2-announcement; until they exist, feature-fit and priority questions go to the owner, not a doc.
+Decision rationale for the vertical architecture is [docs/adr/ADR-001-subdomain-verticals.md](docs/adr/ADR-001-subdomain-verticals.md). The maintainer is redoing product/roadmap docs post-Phoenix-2-announcement; until they exist, feature-fit and priority questions go to the owner, not a doc.
 
 ### Ticket skills (copied, not adapted yet)
 

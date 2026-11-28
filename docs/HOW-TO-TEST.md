@@ -20,7 +20,7 @@ Two hard rules on dependency realism:
 - **SQL Server is never faked.** No EF in-memory provider, no SQLite substitute — those can't validate migrations, real SQL, indexes, or concurrency, and tests using them must not be called integration tests. Repository-level logic in the fast suite mocks the port instead.
 - **Don't test through the browser what a lower rung covers.** The E2E suite exists for whole-workflow wiring (page → controller/circuit → handlers → bus → SQL → render), not for logic edge cases — a new scoring rule gets a unit test, not a browser test.
 
-Tests are classified by **folder-as-tag**: the project/folder a test lives in *is* its classification — no per-test trait attributes to maintain.
+Tests are classified by **folder-as-tag**: the project/folder a test lives in *is* its classification — no per-test trait attributes to maintain, except `[Trait("Verifies", "<ID>")]`, which names the spec requirement a test proves ([SPECS.md](SPECS.md#tests-name-what-they-verify)).
 
 ## Running the tests
 
