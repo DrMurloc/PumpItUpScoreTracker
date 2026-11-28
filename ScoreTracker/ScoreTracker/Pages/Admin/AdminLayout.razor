@@ -1,0 +1,21 @@
+@using ScoreTracker.Domain.SecondaryPorts
+@using ScoreTracker.Web.Shared
+@inherits LayoutComponentBase
+@layout MainLayout
+@inject ICurrentUserAccessor CurrentUser
+@inject NavigationManager NavManager
+
+@if (_isAdmin)
+{
+    @Body
+}
+
+@code {
+    private bool _isAdmin;
+
+    protected override void OnInitialized()
+    {
+        _isAdmin = CurrentUser.IsLoggedInAsAdmin;
+        if (!_isAdmin) NavManager.NavigateTo("/");
+    }
+}
