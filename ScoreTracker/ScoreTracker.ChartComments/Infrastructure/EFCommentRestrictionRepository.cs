@@ -34,7 +34,6 @@ internal sealed class EFCommentRestrictionRepository : ICommentRestrictionReposi
             await database.Set<CommentRestrictionEntity>().AddAsync(entity, cancellationToken);
         }
 
-        // Only the lift mutates after the fact; who muted whom and why are history, not state.
         entity.LiftedAt = restriction.LiftedAt;
 
         await database.SaveChangesAsync(cancellationToken);

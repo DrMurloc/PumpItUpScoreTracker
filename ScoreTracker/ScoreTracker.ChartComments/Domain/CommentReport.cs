@@ -3,13 +3,6 @@ using ScoreTracker.Domain.Exceptions;
 
 namespace ScoreTracker.ChartComments.Domain;
 
-/// <summary>
-///     One player's report of one comment. Resolution is per-queue, and that is the point of the
-///     two stamp pairs: a community admin's dismissal clears their panel and only theirs, while an
-///     escalated report stays on the site admin's desk until the site admin acts — escalation
-///     exists precisely for the club that won't. Removal resolves every open slot at once, because
-///     a removed comment leaves nothing to act on in either queue.
-/// </summary>
 internal sealed class CommentReport
 {
     private CommentReport(CommentReportState state)
@@ -31,12 +24,6 @@ internal sealed class CommentReport
     public Guid ReporterUserId { get; }
     public CommentReportReason Reason { get; }
 
-    /// <summary>
-    ///     The rendering the reporter was reading — null until the translation pipeline exists,
-    ///     and null forever for a reader of the original. Stored because translation launders the
-    ///     thing being detected: a moderator reading ko-KR cannot evaluate a report filed against
-    ///     the es-ES rendering without knowing that is what was read.
-    /// </summary>
     public string? RenderingLocale { get; }
 
     public DateTimeOffset CreatedAt { get; }
@@ -58,16 +45,11 @@ internal sealed class CommentReport
             reason, renderingLocale, now));
     }
 
-    /// <summary>Rehydration from storage — trusts what it is given, like <see cref="Comment.FromStorage" />.</summary>
     public static CommentReport FromStorage(CommentReportState state)
     {
         return new CommentReport(state);
     }
 
-    /// <summary>
-    ///     A community moderator's dismissal. Idempotent — two moderators racing on the same row
-    ///     leaves the first stamp standing, which is the answer to "was this handled" either way.
-    /// </summary>
     public void ResolveForCommunity(Guid moderatorId, DateTimeOffset now)
     {
         RequireResolver(moderatorId);
@@ -77,7 +59,6 @@ internal sealed class CommentReport
         CommunityResolvedByUserId = moderatorId;
     }
 
-    /// <summary>The site admin's dismissal — their slot and only theirs.</summary>
     public void ResolveForSite(Guid adminId, DateTimeOffset now)
     {
         RequireResolver(adminId);
@@ -87,10 +68,6 @@ internal sealed class CommentReport
         SiteResolvedByUserId = adminId;
     }
 
-    /// <summary>
-    ///     What removal does: closes every still-open slot at once, keeping whichever stamps
-    ///     already exist. A removed comment leaves nothing to act on in any queue.
-    /// </summary>
     public void ResolveEverywhere(Guid actorId, DateTimeOffset now)
     {
         ResolveForCommunity(actorId, now);

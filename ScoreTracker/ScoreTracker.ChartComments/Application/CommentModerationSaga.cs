@@ -12,11 +12,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.ChartComments.Application;
 
-/// <summary>
-///     Reporting, dismissal, mutes, and the two queues. The hierarchy is
-///     <see cref="CommentModerationAuthority" />'s to answer; this saga only gathers the roles it
-///     asks about — through Communities' published contracts, never its tables.
-/// </summary>
 internal sealed class CommentModerationSaga :
     IRequestHandler<ReportCommentCommand>,
     IRequestHandler<DismissCommentReportCommand>,
@@ -52,16 +47,12 @@ internal sealed class CommentModerationSaga :
         _cache = cache;
     }
 
-    // ----- reporting ---------------------------------------------------------------------------
-
     public async Task Handle(ReportCommentCommand request, CancellationToken cancellationToken)
     {
         var reporter = RequireSignedIn();
         var comment = await _comments.GetById(request.CommentId, cancellationToken)
                       ?? throw new CommentNotAllowedException("That comment is no longer there.");
 
-        // Defence in depth, like RemoveByModerator's own guard: nobody can see a note but its
-        // author, and its author cannot report themselves either way.
         if (comment.Audience.IsPrivate)
             throw new CommentNotAllowedException("Personal notes are not reported.");
         if (comment.IsDeleted)
@@ -69,13 +60,8 @@ internal sealed class CommentModerationSaga :
         if (comment.UserId == reporter)
             throw new CommentNotAllowedException("You cannot report your own comment.");
 
-        // One open report per reporter per comment — reporting again while yours is open
-        // changes nothing, and says so by succeeding.
         if (await _reports.HasOpenFrom(comment.Id, reporter, cancellationToken)) return;
 
-        // What the reporter was reading. Translation launders the thing being detected, and the
-        // language-asymmetry case is only a moderation problem — so the locale rides the report,
-        // and null keeps meaning "the original". Length-guarded because the column is.
         var viewed = request.ViewedLocale is { Length: > 0 and <= 20 } ? request.ViewedLocale : null;
         var report = CommentReport.File(comment.Id, reporter, request.Reason, viewed, _clock.Now);
         await _reports.Save(report, cancellationToken);
@@ -95,17 +81,11 @@ internal sealed class CommentModerationSaga :
         }
         else
         {
-            // A site-only report was never on any community's desk, so there is nothing there
-            // to dismiss — refusing here keeps the community slot from being stamped by a queue
-            // the report never entered.
             if (CommentReportRouting.IsSiteOnly(report.Reason))
                 throw new CommentNotAllowedException("That report is not on your desk.");
 
             var comment = await _comments.GetById(report.CommentId, cancellationToken)
                           ?? throw new CommentNotAllowedException("That comment is no longer there.");
-            // Dismissal takes the same standing as removal: you can only close what you could
-            // have acted on. The site admin's desk is the Site queue — being the site admin
-            // grants nothing here.
             await EnsureMayModerateInCommunity(comment, cancellationToken);
             report.ResolveForCommunity(actor, _clock.Now);
         }
@@ -113,14 +93,11 @@ internal sealed class CommentModerationSaga :
         await _reports.Save(report, cancellationToken);
     }
 
-    // ----- mutes -------------------------------------------------------------------------------
-
     public async Task Handle(RestrictCommentingCommand request, CancellationToken cancellationToken)
     {
         var actor = RequireSignedIn();
         await EnsureMayMute(request.CommunityId, request.UserId, cancellationToken);
 
-        // Already muted is not an error — two moderators racing land on one mute.
         if (await _restrictions.GetActive(request.UserId, request.CommunityId, cancellationToken) != null)
             return;
 
@@ -141,8 +118,6 @@ internal sealed class CommentModerationSaga :
         await _restrictions.Save(active, cancellationToken);
     }
 
-    // ----- queues ------------------------------------------------------------------------------
-
     public async Task<IReadOnlyList<ReportedCommentRecord>> Handle(GetOpenCommentReportsQuery request,
         CancellationToken cancellationToken)
     {
@@ -158,9 +133,6 @@ internal sealed class CommentModerationSaga :
 
         var rows = await _reports.GetOpenForCommunities(moderated.Keys.ToArray(), cancellationToken);
 
-        // The hierarchy filter: an admin never sees a report they could not act on, so a report
-        // against a fellow admin's comment waits for the creator rather than dangling in a panel
-        // with no buttons.
         var kept = new List<ReportQueueRow>();
         foreach (var byCommunity in rows.GroupBy(row => row.CommunityId!.Value))
         {
@@ -193,9 +165,6 @@ internal sealed class CommentModerationSaga :
         var names = await NamesFor(rows.Where(row => row.CommunityId != null)
             .Select(row => row.CommunityId!.Value), cancellationToken);
         var users = await UsersFor(rows, cancellationToken);
-        // The moderation view shows the original AND what the reporter saw: an admin reading
-        // ko-KR cannot evaluate a report filed against the es-ES rendering. Best effort — a
-        // rendering replaced since the report simply is not there any more.
         var reportedRenderings = (await _renderings.GetFor(
                 rows.Where(row => row.RenderingLocale != null).Select(row => row.CommentId).Distinct()
                     .ToArray(), cancellationToken))
@@ -209,8 +178,6 @@ internal sealed class CommentModerationSaga :
                 row.AuthorUserId, users.TryGetValue(row.AuthorUserId, out var author) ? author : (Name?)null,
                 users.TryGetValue(row.ReporterUserId, out var reporter) ? reporter : (Name?)null,
                 row.Reason, row.ReportedAt,
-                // The read grant: the reported words, parsed like any other body — spans, never a
-                // string, so this page renders through the same components as the tab.
                 CommentText.Parse(row.CommentText, trust),
                 row.RenderingLocale,
                 row.RenderingLocale != null &&
@@ -246,8 +213,6 @@ internal sealed class CommentModerationSaga :
             .ToArray();
     }
 
-    // ----- helpers -----------------------------------------------------------------------------
-
     private Guid RequireSignedIn()
     {
         if (!_currentUser.IsLoggedIn) throw new CommentNotAllowedException("Sign in first.");
@@ -255,10 +220,6 @@ internal sealed class CommentModerationSaga :
         return _currentUser.User.Id;
     }
 
-    /// <summary>
-    ///     Removal-equivalent standing over one community comment, for actors who are not the site
-    ///     admin — the community queue's authorization.
-    /// </summary>
     private async Task EnsureMayModerateInCommunity(Comment comment, CancellationToken cancellationToken)
     {
         if (comment.Audience.Kind != CommentAudienceKind.Community || comment.Audience.CommunityId == null)

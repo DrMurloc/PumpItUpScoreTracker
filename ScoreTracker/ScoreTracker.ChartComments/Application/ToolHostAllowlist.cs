@@ -5,11 +5,6 @@ using ScoreTracker.CommunityTools.Contracts.Queries;
 
 namespace ScoreTracker.ChartComments.Application;
 
-/// <summary>
-///     The public-tool link allowlist, shared by every saga that parses a body. Short cache on
-///     purpose: the allowlist is data — a tool approved this afternoon should be trusted by this
-///     evening — but it is read on every comment render, so it cannot be a query each time.
-/// </summary>
 internal static class ToolHostAllowlist
 {
     private const string CacheKey = $"{nameof(ToolHostAllowlist)}__TrustedToolHosts";
