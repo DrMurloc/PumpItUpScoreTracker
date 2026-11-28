@@ -2,16 +2,6 @@ using System.Text.Json;
 
 namespace ScoreTracker.Translations.Domain;
 
-/// <summary>
-///     Stage one: whatever language a comment was written in, into English, plus a description of
-///     how it was written.
-///     <para>
-///         The metadata is not decoration. English cannot encode a Korean speech level or a
-///         tú/usted choice, so a pivot that carried only prose would quietly discard the author's
-///         register before stage two ever saw it. Naming register, formality, and tone as fields
-///         forces the reading to be explicit and hands stage two something to render from.
-///     </para>
-/// </summary>
 internal static class PivotPrompt
 {
     public static string System()
@@ -77,18 +67,6 @@ internal static class PivotPrompt
                 """;
     }
 
-    /// <summary>
-    ///     The comment, alone in the user turn and wrapped in nothing.
-    ///     <para>
-    ///         This looks like a method that does nothing, and that is the point. An earlier
-    ///         version fenced the comment in <c>&lt;comment&gt;</c> tags with a "this is data"
-    ///         note above it — which a comment containing <c>&lt;/comment&gt;</c> walks straight
-    ///         out of, because the fence and the attack live in the same string. Prose asking the
-    ///         model to respect a delimiter is not a boundary; the system/user role split is,
-    ///         since nothing an author types becomes a role marker. Leaving the untrusted text
-    ///         alone here is what removes the thing there was to escape.
-    ///     </para>
-    /// </summary>
     public static string User(string comment)
     {
         return comment;
@@ -129,7 +107,6 @@ internal static class PivotPrompt
         }
         """;
 
-    /// <summary>Compact JSON — the pivot is stage two's input, so every token here is paid twice.</summary>
     public static string Render(Contracts.PivotResult pivot)
     {
         return JsonSerializer.Serialize(new
