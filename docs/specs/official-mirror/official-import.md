@@ -198,8 +198,8 @@ check says its own (see CHECK-004).
 ### Requirement: IMPORT-011 The page follows the import live
 While an import the player started is running, the page MUST show its progress as the table says, and MUST stop
 showing the import as running when it reports "Charts finished saving" or an error. The status lines and error lines
-the import reports MUST be in English in every language, each starting with the mix's name in brackets on a mix other
-than Phoenix. Whether a finished or failed import shows in Recent imports, and what a failure means for the scores it
+the import reports MUST be in English in every language, and on this page each starts with the mix's name in brackets on a
+mix other than Phoenix; the Import Scores widget shows them without it (see QUICKREC-011, QUICKREC-012). Whether a finished or failed import shows in Recent imports, and what a failure means for the scores it
 saved, are the import history spec's (see IMPHIST-002).
 
 | Part | What it shows |

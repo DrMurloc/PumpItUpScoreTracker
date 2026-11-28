@@ -112,7 +112,7 @@ A purge MUST leave in place, or change as the table says, each thing in the tabl
 |---|---|
 | a community the account created | nothing; the community and its other members stay |
 | an official board player the account was linked to | the link to the account is removed; the board player and the official boards' own rows stay |
-| a comment of the account's that somebody replied to | it stays in its thread as a deleted comment with no author and no words, with the votes cast on it, and every reply stays |
+| a comment of the account's that has any reply, its own replies included | it stays in its thread as a deleted comment with no author and no words, with the votes cast on it; every other account's reply stays and the account's own replies go, so a comment answered only by its author is kept but shows nowhere |
 | a community seat the purged account granted to another member | that member keeps it; only the record of who granted it is cleared |
 | a mute the account imposed as a community moderator | it stays on the muted player |
 | a ban that keeps the account from making tools | it stays |

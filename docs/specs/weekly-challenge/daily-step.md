@@ -81,7 +81,8 @@ A normal day's places MUST go as a weekly chart's do (see WEEKLY-009): by score,
 sharing a place, the next place skipping one for each player tied, and a broken entry ranking by its score like
 a pass. On a Limbo Day only passing entries MUST place, lowest score first, with ties shared the same way, and a
 broken entry MUST NOT place. How many are on the board MUST be the number of entries that place. These are the
-places the Daily Step card, the finished day's placements and a player's standing show; the full board orders its
+places the Daily Step card, the finished day's placements and a player's standing show, except the home page's Daily
+Step widget, whose "You #n" and "Your standing" rows number by the full board's order (see COMPWID-009); the full board orders its
 rows as DAILY-010 says.
 
 #### Scenario: a Limbo Day board

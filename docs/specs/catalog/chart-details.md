@@ -234,7 +234,7 @@ the step.
 
 ### Requirement: DETAILS-013 Comments and Steps hand off to each other
 When the dialog offers both the `Comments` and `Steps` tabs, choosing a comment's time chip on `Comments` MUST switch
-to `Steps` at that second of the step chart, and choosing `Open thread` on the `Steps` tab's comment panel MUST switch
+to `Steps` at that second of the step chart, and choosing `Open in Comments` on the `Steps` tab's comment panel MUST switch
 to `Comments` standing in that comment's audience with the comment focused; on a chart with no step chart a time chip
 MUST be a label that does nothing. A thread opened this way MUST be for that opening only.
 

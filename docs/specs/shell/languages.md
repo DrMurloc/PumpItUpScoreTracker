@@ -206,7 +206,9 @@ page MUST declare `en` whatever the language, and `/Privacy` MUST declare none.
 - **THEN** the page declares its language as `ko`
 
 ### Requirement: LANG-010 Numbers and dates follow the page's language
-Numbers and dates on a page MUST be written in the format of the language the page is written in.
+Numbers and dates on a page MUST be written in the format of the language the page is written in, except a date 30
+days old or more on a comment row or the step chart's comment panel, which is written yyyy-MM-dd in every language
+(see COMMENT-012, STEPCMT-009).
 
 #### Scenario: a score in Spanish
 - **GIVEN** PlayerTen's saved Language is Español (España)

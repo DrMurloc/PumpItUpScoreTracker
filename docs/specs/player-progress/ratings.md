@@ -251,10 +251,10 @@ written larger than it was.
 | Figure | Where | Written as |
 |---|---|---|
 | a pool total, and each chart's value in a pool list | the PUMBILITY section's pages | two decimals |
-| a pool total, and the CO-OP Rating on a community's leaderboard | the player page, the home page's PUMBILITY widget, a community's leaderboard and the Communities directory's World card | rounded to a whole number |
+| a pool total, and the CO-OP Rating on a community's leaderboard | the player page, the home page's Account Stats widget, a community's leaderboard and the Communities directory's World card | rounded to a whole number |
 | a gain of 10 or more | wherever a gain is shown but the Discord session card (see CARD-005) | whole, cut, never rounded up |
-| a gain from 1 to under 10 | wherever a gain is shown but the Discord session card | one decimal, cut |
-| a gain under 1 | wherever a gain is shown but the Discord session card | two decimals, cut |
+| a gain from 1 to under 10 | wherever a gain is shown but the Discord session card and Suggested Charts' Pumbility Push stamp, which writes every gain whole and cut (see SUGGEST-013) | one decimal, cut |
+| a gain under 1 | wherever a gain is shown but the Discord session card and the Pumbility Push stamp | two decimals, cut |
 | a pool, the CO-OP Rating, a competitive level | the v2 stats answers | to the nearest hundredth |
 
 #### Scenario: gains on a session row

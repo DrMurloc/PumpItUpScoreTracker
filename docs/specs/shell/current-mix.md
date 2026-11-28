@@ -144,6 +144,7 @@ MUST show another mix instead, as the table says, while the mix pill still names
 | the Phoenix recap | Phoenix's (see RECAP-001) |
 | `/ChartRandomizer` | the Mix its settings panel names, a remembered or a preset one (see RAND-002, DRAWSET-002) |
 | March of Murlocs' season and Rules pages | Phoenix's on every mix but Phoenix 2 (see MOM-001); the Planner does not fall back |
+| the home page | the mix its page is set to (see HOME-006) |
 
 #### Scenario: an XX visitor on the chart list
 - **GIVEN** a visitor's browser last picked XX
