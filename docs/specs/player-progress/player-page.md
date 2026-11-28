@@ -11,8 +11,9 @@ claims:
 standing on the official boards when their account is linked to a board tag, how much of each Singles and Doubles
 folder they have passed, and links to their sessions and Phoenix Recap. A signed-in player looking at someone else
 also gets the You vs comparison against them. The page shows the mix in view, and hides the numbers a mix does not
-have rather than printing zeros. Only viewers allowed to see the player see the page; who that is, the ratings
-themselves, the official standing, the comparison and the Sessions and Phoenix Recap pages have their own specs.
+have rather than printing zeros. Only viewers allowed to see the player see the page; who that is (see VISIBLE-002),
+the ratings themselves, the official standing (see OPLAYER-007), the comparison (see H2H-001) and the Sessions and
+Phoenix Recap pages have their own specs.
 
 ## Requirements
 
@@ -37,10 +38,8 @@ player's name.
 - **AND** the browser tab reads "PlayerOne"
 
 ### Requirement: PLAYER-002 Only a viewer who may see the player sees the page
-The page MUST show a player only to a viewer allowed to see them: themselves, anyone when the player is public,
-including a visitor who is not signed in, a player who shares one of the communities that let members see each
-other, and a player who holds them as a rival (the rule for who may see a player has its own spec). Any other viewer,
-and every viewer of an address naming no player, MUST be sent to the home page `/` without being told which of the
+The page MUST show a player only to a viewer allowed to see them (see VISIBLE-002). Any other viewer, and every
+viewer of an address naming no player, MUST be sent to the home page `/` without being told which of the
 two it was, and MUST NOT be shown any of the player's numbers.
 
 #### Scenario: a private stranger
@@ -56,8 +55,8 @@ two it was, and MUST NOT be shown any of the player's numbers.
 
 ### Requirement: PLAYER-003 The tags under the name say how you know the player
 Under the player's name the page MUST show a `Rival` tag when the viewer holds the player as a rival, and one tag per
-community the viewer shares with the player that lets them see each other, bearing that community's own name; the
-tags MUST show whether or not the player is public, and a viewer with neither MUST see no tags.
+community the viewer shares with the player that lets them see each other (see VISIBLE-002), bearing that community's
+own name; the tags MUST show whether or not the player is public, and a viewer with neither MUST see no tags.
 
 #### Scenario: a rival in a shared community
 - **GIVEN** PlayerFour holds PlayerFive as a rival, and both are members of Example Crew
@@ -123,8 +122,8 @@ its picture cannot be loaded.
 ### Requirement: PLAYER-007 The Official Boards card is for a linked account on a mix with official boards
 On every mix but Phoenix and Phoenix 2, and for an account linked to no board tag on the mix in view whose official
 standing can be read, the page MUST show no `Official Boards` card and no official numbers; for a public player
-linked to such a tag on Phoenix or Phoenix 2, the page MUST show the card (see PLAYER-008). The linking and the
-standing have their own specs.
+linked to such a tag on Phoenix or Phoenix 2, the page MUST show the card (see PLAYER-008). The linking (see
+IMPMAP-005) and the standing (see OPLAYER-007) have their own specs.
 
 #### Scenario: an unlinked account
 - **GIVEN** PlayerNine has never linked a board tag on Phoenix 2
@@ -140,8 +139,8 @@ standing have their own specs.
 The card MUST carry a chip reading "{count} Official Top {depth}s", the count being how many charts' official boards
 the player's board tag is on, the depth 300 on Phoenix 2 and 100 on Phoenix, linking to the Official Leaderboards'
 `Players` page for that tag; and the tiles in the table,
-each only when the table says. The numbers MUST be the account's standing on the official boards, whose spec says how
-each is worked out.
+each only when the table says. The numbers MUST be the account's standing on the official boards (see
+OPLAYER-007).
 
 | Tile | Shows | Shown when |
 |---|---|---|
@@ -213,10 +212,10 @@ number.
 - **THEN** it says "2 of 3 charts (66%)"
 
 ### Requirement: PLAYER-012 A signed-in player sees You vs on someone else's page
-The page MUST show the You vs comparison of the viewer's scores against the player's on the mix in view to a
-signed-in player looking at someone else's page, and MUST NOT show it on a player's own page or to a visitor who is
-not signed in; what the comparison holds has its own spec. Choosing a chart in it MUST open the chart details dialog
-(see DETAILS-001).
+The page MUST show the You vs comparison of the viewer's scores against the player's on the mix in view to a signed-in
+player looking at someone else's page, and MUST NOT show it on a player's own page or to a visitor who is not signed in;
+what the comparison holds is You vs's own (see H2H-001). Choosing a chart in it MUST open the chart details dialog (see
+DETAILS-001).
 
 #### Scenario: your own page
 - **GIVEN** PlayerFourteen is signed in
@@ -233,7 +232,7 @@ On Phoenix, Phoenix 2, Rise and Rise Arcade, the You vs comparison MUST open on 
 and the player's Singles competitive levels are no further apart than their Doubles levels, Doubles otherwise, at the
 level halfway between the two players' levels of that kind, rounded to the nearest whole level with a half going to
 the even level, and kept between 1 and 29. On XX and every older mix it MUST open on `All Folders`. The viewer MUST be
-able to step to another folder from there.
+able to step to another folder from there (see H2H-011).
 
 | Viewer's level | Player's level | Opens on |
 |---|---|---|

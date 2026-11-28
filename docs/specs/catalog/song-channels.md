@@ -10,12 +10,12 @@ claims:
 A song's **channel** is the folder it sits in on a mix's song select: Original, K-Pop, World Music, J-Music or Xross.
 (This is the song's channel; a Discord channel that receives posts is another thing, with its own spec.) PIU Scores
 keeps a song's channel per mix, because the set of channels a mix offers changes - Phoenix 2 folded J-Music into World
-Music, so one song can read J-Music on Phoenix and World Music on Phoenix 2. This spec says which channels exist and
-how they are named, what a song's channel on a mix is and when it is unknown, how the maintainer gives a new song its
+Music, so one song can read J-Music on Phoenix and World Music on Phoenix 2. This spec says which channels exist and how
+they are named, what a song's channel on a mix is and when it is unknown, how the maintainer gives a new song its
 channel, and where players and tools meet it: the Channel filter and fact on the chart pages, the export, the
-randomizer's Channels row, and the API's `GET api/v2/channels`, `channel` fields and `channel` filter. How the API
-reads a list parameter and answers a conditional request, how a draw picks charts, and the rest of the chart search
-(see CHARTS-006), the export and the Bulk Add Charts page (see BULKADD-002) have their own specs.
+randomizer's Channels row, and the API's `GET api/v2/channels`, `channel` fields and `channel` filter. How the API reads
+a list parameter and answers a conditional request, how a draw picks charts (see DRAWSET-009), and the rest of the chart
+search (see CHARTS-006), the export and the Bulk Add Charts page (see BULKADD-002) have their own specs.
 
 ## Requirements
 
@@ -169,11 +169,11 @@ MUST be refused this way. A value that is no token at all is refused as APICONV-
 ### Requirement: CHANNEL-010 The Channel filter on `/Charts`
 The chart search on `/Charts` MUST offer Channel among its More filters only while the mix in view offers channels (see
 CHANNEL-003, CHARTS-006). The Channel filter MUST show one chip per channel in the game's order, labelled with its name
-and, once the counts have loaded, the number of charts in that channel in brackets - counted under every other filter
-in force but not the channel picks (see CHARTS-007) - and from then on MUST hide a chip whose count is 0 unless it is
+and, once the counts have loaded, the number of charts in that channel in brackets - counted under every other filter in
+force but not the channel picks (see CHARTS-007) - and from then on MUST hide a chip whose count is 0 unless it is
 picked. Picking chips MUST keep only the charts whose song sits on the mix in one of the picked channels, a song with no
-channel never among them; picking none MUST keep every chart. Each pick MUST show as its own applied-filter chip, and Clear all
-MUST drop the picks with the other filters.
+channel never among them; picking none MUST keep every chart. Each pick MUST show as its own applied-filter chip, and
+Clear all MUST drop the picks with the other filters.
 
 #### Scenario: picking K-Pop
 - **GIVEN** a visitor's mix in view is Phoenix 2, and 219 of the charts in view are K-Pop
@@ -227,7 +227,7 @@ The randomizer's settings panel MUST show a Channels row only while its mix offe
 chip per channel the mix offers in the game's order and the buttons All, which picks every one, and Clear, which picks
 none. A draw with no channel picked MUST leave every chart the other settings allow in the draw, those whose song has no
 channel included; a draw with picks MUST draw only from charts whose song sits on the mix in a picked channel. Changing
-the panel's Mix MUST clear the picks. The row's hint MUST read as the table says.
+the panel's Mix clears the picks (see DRAWSET-002). The row's hint MUST read as the table says.
 
 | Picks | Hint |
 |---|---|

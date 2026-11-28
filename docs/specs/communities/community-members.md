@@ -14,7 +14,8 @@ each may do, banning and unbanning, handing the creator seat to someone else, cr
 creator alone - the community's default admin permissions, its privacy, its notification language and deleting it.
 Anyone the community lets read its member list can open the page; the controls appear by the viewer's role. Who may
 read a community and how players join it belong to the communities spec (see CMTY-006, CMTY-007), the Discord title
-roles to the Discord roles spec (see ROLES-010), and mutes and reported comments to the comment moderation spec.
+roles to the Discord roles spec (see ROLES-010), and mutes and reported comments to the comment moderation spec (see CMOD-008,
+CMOD-013).
 Discord's own behavior is not described here. A
 creator cannot schedule their account for deletion until each community they created is handed on or deleted (see
 DELDATA-011), an account scheduled for deletion cannot be made a creator (see DELDATA-014), and a community outlives
@@ -63,7 +64,7 @@ the table says. The creator MUST hold all six.
 | "Promote other admins" | promote members, edit admins' permissions and demote admins (see MEMBERS-006 to MEMBERS-008) |
 | "Manage users (ban/unban)" | ban and unban (see MEMBERS-009) |
 | "Manage channel subscriptions" | offered as a switch; how a Discord channel subscribes to a community is the Discord feeds spec's (see FEEDS-005) |
-| "Moderate comments (remove/mute)" | the Reported comments section and the Mute buttons (see MEMBERS-016); what they do is the comment moderation spec's |
+| "Moderate comments (remove/mute)" | the Reported comments section and the Mute buttons (see MEMBERS-016), removing and muting as CMOD-004 and CMOD-013 allow |
 | "Manage Discord roles" | the Discord section (see MEMBERS-016); what it configures is the Discord roles spec's (see ROLES-001, ROLES-004) |
 
 #### Scenario: an admin with one permission
@@ -238,7 +239,7 @@ be refused for World and the country communities. A deletion that finds the comm
 | its registered Discord channels | they receive nothing more from it |
 | its community feed highlights | all of them |
 | its Discord title roles setup | as ROLES-024 says |
-| its chart comments | settled by the chart comments spec from `CommunityDeletedEvent` |
+| its chart comments | settled from `CommunityDeletedEvent` (see COMMENT-021) |
 
 #### Scenario: a solo creator deletes their community
 - **GIVEN** PlayerNineteen created Bracket Night and is its only member
@@ -250,7 +251,7 @@ be refused for World and the country communities. A deletion that finds the comm
 The creator and every admin holding "Moderate comments (remove/mute)" MUST see the community's Reported comments section,
 and "Mute" MUST open "Mute {name}" reading "They stay in the community and can read everything, but can't post, reply
 or edit comments here until the mute is lifted. Existing comments stay.", with "Reason (optional)" of up to 500
-characters, "Cancel" and "Mute"; what reports and mutes do is the comment moderation spec's. Every holder of "Manage
+characters, "Cancel" and "Mute"; the section and a mute work as CMOD-008 and CMOD-014 say. Every holder of "Manage
 Discord roles" MUST see "Discord" with "Give members a Discord role when they earn a Phoenix 2 title." and "Manage
 Discord roles", opening `/Community/Discord` for the community.
 

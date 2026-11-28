@@ -22,10 +22,10 @@ only on the surfaces below.
 | Surface | What it offers |
 |---|---|
 | The chart page's jacket | a play button over the jacket (VIDEO-002) |
-| A card on the chart page's similar-charts shelf | a play button over the card's art (VIDEO-003) |
+| A card on the chart page's similar-charts shelf (see SIMILAR-006) | a play button over the card's art (VIDEO-003) |
 | The chart details dialog | the video at the top of the dialog (VIDEO-004) |
 | The Discord card for `/piu random`, `/piu suggest`, and the Weekly Charts lineup posted when a board rotates | a "Video" link after each chart that has one (VIDEO-005) |
-| A tier list chart card, the similar charts on the chart details dialog's `Chart Stats` tab, `/piu chart`, the Daily Step posts, the API | nothing |
+| A tier list chart card, the similar charts on the chart details dialog's `Chart Stats` tab (see SIMILAR-015), `/piu chart`, the Daily Step posts, the API | nothing |
 
 #### Scenario: a chart with no video
 - **GIVEN** a chart has no video
@@ -50,11 +50,11 @@ up (see CPAGE-008), and the video MUST NOT load until the button is chosen.
 - **THEN** the jacket and its difficulty bubble are back, and no video is shown
 
 ### Requirement: VIDEO-003 A similar-chart card plays its chart's video in place
-A card on the chart page's similar-charts shelf (see CPAGE-019) whose chart has a video MUST show its art as a play
-button, labelled "Watch {song}" for screen readers, and choosing it MUST replace the art with that chart's video, set
-to start at once, in the art's own place, with a ✕ button labelled "Close video" that puts the art back. The card's
-link to its chart MUST stay a separate control, and a card's video MUST NOT load until its button is chosen. The play
-button MUST work only once the page's live connection is up: until then the cards are the plain links the first
+A card on the chart page's similar-charts shelf (see CPAGE-019, SIMILAR-006) whose chart has a video MUST show its art
+as a play button, labelled "Watch {song}" for screen readers, and choosing it MUST replace the art with that chart's
+video, set to start at once, in the art's own place, with a ✕ button labelled "Close video" that puts the art back. The
+card's link to its chart MUST stay a separate control, and a card's video MUST NOT load until its button is chosen. The
+play button MUST work only once the page's live connection is up: until then the cards are the plain links the first
 response carries (see CPAGE-008), and choosing a card's art MUST do nothing.
 
 #### Scenario: watching a neighbour
@@ -81,8 +81,8 @@ else, it MUST NOT start one. A chart with no video MUST show the rest of the dia
 
 ### Requirement: VIDEO-005 Discord posts link the video
 In the Discord posts VIDEO-001 names, each chart that has a video MUST be followed by a link labelled "Video", in the
-post's language, to that chart's video, and a chart with none MUST carry no link. How the rest of each post reads is
-stated by the Discord bot and Discord feeds specs.
+post's language (see BOT-007, FEEDS-009), to that chart's video, and a chart with none MUST carry no link. How the rest
+of each post reads is stated elsewhere (see RANDAPI-010, BOT-016, FEEDS-013).
 
 #### Scenario: a random draw
 - **GIVEN** PlayerTwo's `/piu random` draws three charts, two of which have a video

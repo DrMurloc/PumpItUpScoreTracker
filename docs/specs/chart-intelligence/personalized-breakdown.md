@@ -26,7 +26,7 @@ letter case, a type the page does not know MUST read as Doubles, and a level out
 |---|---|
 | the mix in view has no PUMBILITY | the visitor is sent to `/TierLists` (see CURMIX-007) |
 | the address names the CoOp folder | the visitor is sent to that folder's tier list, `/TierLists/CoOp/{level}` |
-| the visitor is not signed in | the page shows "Import your scores to light this folder up" with a `Login` button, which leads to sign-in, and an `Import Scores` button, which leads to `/UploadPhoenixScores`, and nothing else |
+| the visitor is not signed in | the page shows the import card "Import your scores to light this folder up" (see TIERS-019) and nothing else |
 | a signed-in player, a Singles or Doubles folder | the breakdown for that folder on the mix in view |
 
 #### Scenario: a visitor who is not signed in

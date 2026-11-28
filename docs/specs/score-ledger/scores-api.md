@@ -32,9 +32,9 @@ and a page's `next` MUST continue after the last row's date and chart (see APICO
 
 ### Requirement: SCOREAPI-002 What a score row carries
 A row on `api/v2/players/{playerId}/scores` and on `api/v2/charts/{chartId}/scores` MUST carry the fields in the
-table, and MUST NOT carry a PUMBILITY+ value. `pumbility` MUST be the score's value under the mix's per-chart PUMBILITY
-formula with co-op charts priced, a record with no plate priced as a Rough Game, rounded to two decimals; it MUST be
-null on a mix with no PUMBILITY formula and on a record with no score.
+table, and MUST NOT carry a PUMBILITY+ value. `pumbility` MUST be the score's value under the mix's per-chart
+PUMBILITY formula (see PMBCALC-001) with co-op charts priced, a record with no plate priced as a Rough Game, rounded
+to two decimals; it MUST be null on a mix with no PUMBILITY formula and on a record with no score.
 
 | Field | Holds |
 |---|---|
@@ -46,7 +46,7 @@ null on a mix with no PUMBILITY formula and on a record with no score.
 | `plate` | the plate by its name (`Superb Game`), or null; on Rise, the name of the plate a mark is kept as (see PSCALC-005), so a Full Combo reads `Ultimate Game` |
 | `isBroken` | whether the record is broken |
 | `pumbility` | as above |
-| `judgments` | `perfects`, `greats`, `goods`, `bads`, `misses` and `maxCombo`, where the source carried them; null otherwise, never zeros. `maxCombo` alone may be null beside the five counts |
+| `judgments` | `perfects`, `greats`, `goods`, `bads`, `misses` and `maxCombo`, where the source carried them (see HISTORY-005, HISTORY-006); null otherwise, never zeros. `maxCombo` alone may be null beside the five counts |
 
 #### Scenario: a score typed in by hand
 - **GIVEN** PlayerTwo typed a 978,210 Marvelous Game on a Phoenix chart into the Record Score form
@@ -86,10 +86,10 @@ keeps nothing.
 `recordedAfter` on a player's scores and `since` on their journal MUST compare the date each row carries, which is
 when its play happened wherever the source says so (see BEST-011), and never the time PIU Scores saved it, and the
 reads in this spec MUST NOT offer the time a row was saved. A score saved after a tool's last check can therefore be
-dated before it, and a filter set to that check does not return it: an import run today can bring plays from days
-ago, and a Phoenix 2 best read off the official best list can carry the date of the chart's first play (see BEST-011),
-even when it was played after the check. A tool that must see every new score re-reads its players' scores or hears
-of them through its webhooks.
+dated before it, and a filter set to that check does not return it: an import run today can bring plays from days ago,
+and a Phoenix 2 best read off the official best list can carry the date of the chart's first play (see BEST-011), even
+when it was played after the check. A tool that must see every new score re-reads its players' scores or hears of them
+through its webhooks (see HOOKS-002, DELIVERY-001).
 
 #### Scenario: a weekend play imported on Monday
 - **GIVEN** a tool last read PlayerFour's scores on Sunday 2026-11-22
@@ -137,7 +137,7 @@ A journal row MUST carry the fields in the table.
 | `isBest` | whether the play became the record when it was saved |
 | `score`, `letterGrade`, `plate` | as on a score row (see SCOREAPI-002); all null for a stage break |
 | `isBroken` | whether the play is broken; always true for a stage break |
-| `isStageBroken` | whether the stage broke before the song's last note; such a play is never the best |
+| `isStageBroken` | whether the play is a stage break (see BEST-007, HISTORY-004); such a play is never the best |
 | `judgments` | as on a score row; a stage break's counts stop where the song did |
 
 #### Scenario: a stage break in the journal
@@ -171,9 +171,10 @@ as UNDO-004 says, every one of them however long the history, ordered by their l
 - **THEN** the two pages hold all 130 sessions
 
 ### Requirement: SCOREAPI-009 A private player's sessions are empty to everyone but themselves
-Where the player's profile is not public, `GET api/v2/players/{playerId}/sessions` MUST answer an empty list to every
-credential but the player's own personal token, a tool they shared with included, while the scores and journal reads
-(see SCOREAPI-001, SCOREAPI-006) answer for every player the credential may address (see APIAUTH-006).
+Where the player's profile is not public (see VISIBLE-001), `GET api/v2/players/{playerId}/sessions` MUST answer an
+empty list to every credential but the player's own personal token, a tool they shared with included, while the scores
+and journal reads (see SCOREAPI-001, SCOREAPI-006) answer for every player the credential may address (see
+APIAUTH-006).
 
 #### Scenario: a tool reads a private player who shared with it
 - **GIVEN** PlayerEight's profile is private and they have shared with "Example Tracker"
@@ -196,7 +197,8 @@ every such record. A chart the mix does not hold MUST be answered 404 with the p
 ### Requirement: SCOREAPI-011 A chart score row names its player first
 A row on `api/v2/charts/{chartId}/scores` MUST carry `userId`, the player's PIU Scores `username` and `gameTag`, and
 then the fields of a score row (see SCOREAPI-002), in the same order and meaning. `gameTag` MUST be the tag the
-player's Phoenix 2 link carries, else the one their Phoenix link carries, a blank tag counting as none, else null.
+player's Phoenix 2 link carries (see IMPMAP-005), else the one their Phoenix link carries, a blank tag counting as
+none, else null.
 
 #### Scenario: a player linked only on Phoenix
 - **GIVEN** PlayerNine shared with "Example Tracker" and is linked to the tag EXAMPL on Phoenix alone
@@ -252,10 +254,10 @@ no value to sort by MUST come last in either direction, and ties MUST fall newes
 ### Requirement: SCOREAPI-015 What a v1 score row carries
 A v1 row MUST carry `plate` by its name, `letterGrade` as the site writes it under the mix's cutoffs, `score`,
 `pumbility`, `pumbilityPlus`, `isBroken`, `recordedDate` (see BEST-011) and `chart`, the chart's `id`, `type`,
-`shorthand`, `level`, `noteCount` and its `song`'s `name`, `type` and `imagePath`, written as a `GET api/charts` row is
-(see CATALOG-015). `pumbility` MUST be the score's
-value under the mix's per-chart PUMBILITY formula with co-op charts priced, and `pumbilityPlus` its PUMBILITY+ value,
-each pricing a record with no plate as a Rough Game, rounded to two decimals, and null on a record with no score.
+`shorthand`, `level`, `noteCount` and its `song`'s `name`, `type` and `imagePath`, written as a `GET api/charts` row
+is (see CATALOG-015). `pumbility` MUST be the score's value under the mix's per-chart PUMBILITY formula (see
+PMBCALC-001) with co-op charts priced, and `pumbilityPlus` its PUMBILITY+ value (see MOM-008), each pricing a record
+with no plate as a Rough Game, rounded to two decimals, and null on a record with no score.
 
 #### Scenario: a broken record with no score
 - **GIVEN** PlayerTen holds a broken record with no score on District 1 D22

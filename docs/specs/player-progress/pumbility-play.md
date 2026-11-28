@@ -13,9 +13,10 @@ tabs, and the first tab, Play, at `/Pumbility`: who the player's peers are, the 
 read three ways - by Prevalence, by Rarity or by Projected gains - and the roster of the peers themselves. On a mix
 that plays by Phoenix 2's PUMBILITY rules (Phoenix 2, Rise and Rise Arcade) a player's peers are their PUMBILITY peers;
 on Phoenix they are the players around their competitive level. The other tabs - PUMBILITY Breakdown, Hardmode and
-Phoenix 1 - have their own specs, as do which charts make up a pool and how its numbers are rounded, the score a player
-is projected to land on a chart, the PUMBILITY tier list's tier names, the Download image dialog and the official
-board players who can be peers. The official PIU site's chart rankings are read here only through the official
+Phoenix 1 - have their own specs, as do which charts make up a pool and how its numbers are rounded (see RATING-003,
+RATING-015), the score a player is projected to land on a chart (see PERSTL-009), the PUMBILITY tier list's tier names
+(see PMBTL-004), the Download image dialog (see DLIMG-001) and the official board players who can be peers (see
+RANKINGS-020). The official PIU site's chart rankings are read here only through the official
 mirror; how the official site behaves is not described here.
 
 ## Requirements
@@ -125,8 +126,8 @@ bring up the error bar (see PAGE-008).
 Under Phoenix 2's PUMBILITY rules a player's PUMBILITY peers on a chart type MUST be, on the mix in view, every other
 player whose PUMBILITY pool of that type sits from 500 below to 250 above the player's own, both ends included, and who
 holds a full pool of the type - 50 charts of the type at level 10 or above with a passing best - together with the
-official board players in the same window whom no PIU Scores account claims, read from the latest sealed weekly import
-(the official rankings say how a board player's pool is read). The player MUST never be one of their own peers, so
+official board players in the same window whom no PIU Scores account claims, read from the latest sealed week (see
+SWEEP-011, RANKINGS-020). The player MUST never be one of their own peers, so
 their own scores never count among what their peers hold or in what they are projected to score. A peer's pool is the
 one their row of ratings holds for the type (see RATING-003), Singles for a single and Doubles for the mix's doubles
 type.
@@ -283,12 +284,12 @@ of `Grouped by`, a switch, a density or a fold MUST re-sort the list in place wi
 - **THEN** the previous list stays on screen, blanked, with the controls disabled
 
 ### Requirement: PMBPLAY-016 What a chart's prevalence is
-For each chart type in view with peers, `Play` MUST count, per chart, the peers who keep it in their top 50 of the
-type - their 50 highest-valued passing bests, ties broken by chart - and its prevalence, which MUST give 50 points for
-the first slot of a peer's top 50, 49 for the second and so on down to 1 for the fiftieth, summed over the peers who keep it. A peer's broken
-best, and a chart worth nothing, MUST NOT hold a slot. The charts MUST be banded into the PUMBILITY tier list's seven
-tiers, `Staple` to `Poor`, over their prevalence, one type at a time, by that tier list's own banding; under `All` the
-two types MUST be banded apart and then read as one list.
+For each chart type in view with peers, `Play` MUST count, per chart, the peers who keep it in their top 50 of the type
+- their 50 highest-valued passing bests, ties broken by chart - and its prevalence, which MUST give 50 points for the
+first slot of a peer's top 50, 49 for the second and so on down to 1 for the fiftieth, summed over the peers who keep
+it. A peer's broken best, and a chart worth nothing, MUST NOT hold a slot. The charts MUST be banded into the PUMBILITY
+tier list's seven tiers, `Staple` to `Poor`, over their prevalence, one type at a time, by that tier list's own banding
+(see PMBTL-004); under `All` the two types MUST be banded apart and then read as one list.
 
 #### Scenario: a Borda count
 - **GIVEN** PlayerTwo keeps a D23 in their first slot and PlayerThree in their fiftieth, both PlayerOne's peers
@@ -334,11 +335,12 @@ types joined by "and".
 - **THEN** Pumping Jumping S22 sits under "Not in anyone's PUMBILITY", ahead of "Kept by 1% or fewer"
 
 ### Requirement: PMBPLAY-019 Charts the official rankings undercount
-Where the peers of a chart type include an official board player, a chart of that type whose official chart ranking is
-crowded, as the table reads it, MUST leave its tier or band for a "Held by more than shown" section headed "{n} charts
-the official rankings undercount" ("1 chart the official rankings undercount" for one): first under `Prevalence`,
-keeping that grouping's order, and last under `Rarity`, keeping Rarity's. `Projected gains` MUST NOT show the section.
-A type whose peers are all PIU Scores accounts MUST NOT mark any chart.
+Where the peers of a chart type include an official board player, a chart of that type whose official chart ranking,
+from the latest sealed week (see SWEEP-011), is crowded, as the table reads it, MUST leave its tier or band for a "Held
+by more than shown" section headed "{n} charts the official rankings undercount" ("1 chart the official rankings
+undercount" for one): first under `Prevalence`, keeping that grouping's order, and last under `Rarity`, keeping
+Rarity's. `Projected gains` MUST NOT show the section. A type whose peers are all PIU Scores accounts MUST NOT mark any
+chart.
 
 | The latest sealed weekly import's chart ranking | Read as |
 |---|---|
@@ -387,16 +389,16 @@ projection alone.
 
 ### Requirement: PMBPLAY-022 What a chart card shows
 Every chart in the list MUST show, in each density, what the table gives, the gain printed as a PUMBILITY gain, the
-projected grade as the peers' score at the chosen `Energy` - a carried row's its Phoenix 1 score repriced - and the
-chart's skill chips always shown. A projected grade MUST need five peers' scores on the chart; without them the card
-MUST read "Fewer than 5 peers scored it". Where a pool slot is shown it MUST read "In your pool #{rank}", "Played, not in
-your pool" or "Not yet played".
+projected grade as the peers' score at the chosen `Energy` (see PERSTL-012) - a carried row's its Phoenix 1 score
+repriced - and the chart's skill chips always shown (see SKILLS-001). A projected grade MUST need five peers' scores on
+the chart (see PERSTL-009); without them the card MUST read "Fewer than 5 peers scored it". Where a pool slot is shown
+it MUST read "In your pool #{rank}", "Played, not in your pool" or "Not yet played".
 
 | Density | What it shows |
 |---|---|
 | `Comfortable` | the gain in the jacket's corner when the chart clears the bar; a caption - "{n} of {m} peers" under Prevalence, "{tier} · {n} of {m} peers" under Projected gains, "Kept by {n} of {m} · played by {k}" under Rarity, "No peer holds it" in `Yours alone`; "Projected" and the grade; a carried row's "Phoenix 1:" line with its score, grade and "repriced here"; the pool slot |
 | `Compact` | the gain in one corner and, when the chart clears the bar, the projected grade in the other, the rest in the jacket's tooltip; a legend naming `Passed`, `To Do`, "Carried from Phoenix 1" (only when carried rows show), `Not yet played` and "projected gain" |
-| `Table` | Song Name, Chart, `Peers` (`Kept` and `Played` under Rarity) with the prevalence as "Weighted sum: {n}" in its title, `Projected`, `Gain`, `My Score`, `Better Than` (not under Rarity) as the share of the peers' scores strictly below the player's, `Your pool`, and the To Do and Details buttons |
+| `Table` | Song Name, Chart, `Peers` (`Kept` and `Played` under Rarity) with the prevalence as "Weighted sum: {n}" in its title, `Projected`, `Gain`, `My Score` (see PEERS-021), `Better Than` (not under Rarity) as the share of the peers' scores strictly below the player's, `Your pool`, and the To Do and Details buttons |
 
 #### Scenario: too few voices
 - **GIVEN** four of PlayerOne's peers scored a D25 that two of them keep
@@ -406,7 +408,7 @@ your pool" or "Not yet played".
 ### Requirement: PMBPLAY-023 A card opens the chart, and keeps the To Do list
 Choosing a card MUST open the chart details dialog (see DETAILS-010), and a card's To Do bookmark MUST add the chart to
 or remove it from the player's To Do list (see CHARTS-021), saying "Added to ToDo List!" or "Removed from ToDo List!". A
-card's border MUST say passed, then To Do, then carried from Phoenix 1, the first that applies.
+card's border (see TIERS-015) MUST say passed, then To Do, then carried from Phoenix 1, the first that applies.
 
 #### Scenario: bookmarking a target
 - **GIVEN** PlayerOne has not bookmarked a D23 in the list
@@ -431,13 +433,13 @@ When the player has peers, `Play` MUST close with a "Who your peers are" table o
 strongest PUMBILITY first, with the player's own row placed where it would sit, unnumbered and marked `You`, under the
 lede "Players whose pool of the type sits within 500 below and 250 above yours, each holding a full pool of it. You are
 never one of your own peers; the highlighted row is where you would sit." on Phoenix 2's rules, or "Players within one
-competitive level of you for the type. You are never one of your own peers; the highlighted row is where you would
-sit." on Phoenix. Past 50 rows the table MUST show the 50 around the player's row and say "{n} more peers above" and
-"{n} more peers below" ("1 more peer above" for one). A peer whose account is private MUST be counted and never named,
-under "{n} private accounts are peers but are not shown." ("1 private account is a peer but is not shown."), and board
-players MUST be counted under "{n} peers are from the official board, as of {date}." ("1 peer is from the official
-board, as of {date}."). A row MUST be marked as the player's rival or community member the way a leaderboard row is; a
-board player's row never is.
+competitive level of you for the type. You are never one of your own peers; the highlighted row is where you would sit."
+on Phoenix. Past 50 rows the table MUST show the 50 around the player's row and say "{n} more peers above" and "{n} more
+peers below" ("1 more peer above" for one). A peer whose account is private MUST be counted and never named, under "{n}
+private accounts are peers but are not shown." ("1 private account is a peer but is not shown."), and board players MUST
+be counted under "{n} peers are from the official board, as of {date}." ("1 peer is from the official board, as of
+{date}."). A row MUST be marked as the player's rival or community member the way a leaderboard row is (see
+VISIBLE-005); a board player's row never is.
 
 | Column | A PIU Scores player | An official board player |
 |---|---|---|
@@ -462,12 +464,12 @@ board player's row never is.
 - **AND** it says "95 more peers above" and "156 more peers below"
 
 ### Requirement: PMBPLAY-026 Download takes a picture of the list
-The block's `Download` MUST open the Download image dialog on the list as it is grouped, folded sections included, and
-deliver nothing when the list is empty. The picture MUST be titled "PUMBILITY Targets — {grouping}", with a subtitle
-of "Energy: {energy}", the pool on Phoenix 2's rules ("All pools", "Singles pool" or "Doubles pool"), "Only projected
-PUMBILITY gains" when that cut is on under `Prevalence`, "Phoenix 1 projected" when carried rows show under `Projected
-gains`, the mix and the date, each joined by " · ", and "Personalized for {game tag, or name without one}". The file MUST be named
-`PumbilityTargets_{mix}_{grouping}_{energy}_{pool}_{date}.png`.
+The block's `Download` MUST open the Download image dialog (see DLIMG-015) on the list as it is grouped, folded sections
+included, and deliver nothing when the list is empty. The picture MUST be titled "PUMBILITY Targets — {grouping}", with
+a subtitle of "Energy: {energy}", the pool on Phoenix 2's rules ("All pools", "Singles pool" or "Doubles pool"), "Only
+projected PUMBILITY gains" when that cut is on under `Prevalence`, "Phoenix 1 projected" when carried rows show under
+`Projected gains`, the mix and the date, each joined by " · ", and "Personalized for {game tag, or name without one}".
+The file MUST be named `PumbilityTargets_{mix}_{grouping}_{energy}_{pool}_{date}.png`.
 
 #### Scenario: a Prevalence picture
 - **GIVEN** PlayerOne's list is grouped by `Prevalence` at `Great` on Phoenix 2's `All` pool, gains only, on 2026-11-27

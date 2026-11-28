@@ -68,8 +68,8 @@ in the group is already ticked MUST untick them all, leaving the other groups as
 - **AND** Pass Difficulty is still ticked
 
 ### Requirement: EXPORT-004 The ticked columns are remembered
-Every change to the ticked columns MUST be remembered for the viewer (`Charts__Export__Columns`), on their account when
-they are signed in and in this browser when they are not, and the dialog MUST open with the remembered columns ticked.
+Every change to the ticked columns MUST be remembered for the viewer as `Charts__Export__Columns` (see ACCOUNT-014),
+and the dialog MUST open with the remembered columns ticked.
 When none is remembered, or the remembered set is empty, the dialog MUST open with Song, Type, Level, NPS, Badges and
 Pass Difficulty ticked.
 
@@ -168,12 +168,12 @@ every number but the BPM written with a `.` for the decimal point, and blank whe
 | `NoteCount` | Note Count | the chart's note count on the file's mix, its own and never a borrowed one (see CATALOG-011) |
 | `NPS` | NPS | the chart's `nps` from its banked PIU Center analysis (see PIUC-010), to at most two decimals |
 | `Badges` | Badges | the chart's top-3 PIU Center badges, each by its display name (see SKILLS-022) in English, in the order of their PIU Center names, separated by `; ` |
-| `PassDifficulty` | Pass Difficulty | the chart's Pass Difficulty tier by its one-word name: `Overrated`, `VeryEasy`, `Easy`, `Medium`, `Hard`, `VeryHard`, `Underrated` or `Unrecorded` |
-| `ScoreDifficulty` | Score Difficulty | the chart's Score Difficulty tier, written the same way |
-| `CommunityVote` | Community Vote | the chart's Community Vote tier, written the same way |
-| `ScoringLevel` | Scoring level | the chart's scoring level, to at most two decimals |
+| `PassDifficulty` | Pass Difficulty | the chart's Pass Difficulty tier (see CTIER-001) by its one-word name: `Overrated`, `VeryEasy`, `Easy`, `Medium`, `Hard`, `VeryHard`, `Underrated` or `Unrecorded` |
+| `ScoreDifficulty` | Score Difficulty | the chart's Score Difficulty tier (see CTIER-001), written the same way |
+| `CommunityVote` | Community Vote | the chart's Community Vote tier (see CHARTS-010), written the same way |
+| `ScoringLevel` | Scoring level | the chart's scoring level (see SCLVL-008), to at most two decimals |
 | `CommunityVoteRating` | Community Vote rating | the chart's Community Vote rating, to at most two decimals |
-| `ScoreCount` | Score count | how many scores are tracked on the chart |
+| `ScoreCount` | Score count | how many scores are tracked on the chart (see CSTATS-001) |
 | `PgCount` | PG count | how many of them are Perfect Games |
 
 #### Scenario: a CO-OP chart's row
@@ -188,7 +188,7 @@ the value. The judgment and max combo columns MUST carry the play that set the r
 
 | Key | Chip | Offered on | Carries |
 |---|---|---|---|
-| `Pumbility` | PUMBILITY | Phoenix, Phoenix 2, Rise, Rise Arcade | what the record is worth under the mix's PUMBILITY formula, to two decimals, whether or not it is in the player's top 50: a broken record priced as broken, a record with no plate priced as Rough Game, CO-OP charts priced too, and `0.00` where the formula prices it at nothing |
+| `Pumbility` | PUMBILITY | Phoenix, Phoenix 2, Rise, Rise Arcade | what the record is worth under the mix's PUMBILITY formula (see PMBCALC-001), to two decimals (see RATING-015), whether or not it is in the player's top 50: a broken record priced as broken, a record with no plate priced as Rough Game, CO-OP charts priced too, and `0.00` where the formula prices it at nothing |
 | `MyPhoenixScore` | My Phoenix score | Phoenix, Phoenix 2, Rise, Rise Arcade | the score, a whole number |
 | `MyPhoenixGrade` | My Phoenix grade | Phoenix, Phoenix 2, Rise, Rise Arcade | the score's letter grade on the file's mix |
 | `MyPhoenixPlate` | My Phoenix plate | Phoenix, Phoenix 2, Rise, Rise Arcade | the plate's shorthand (`RG`, `FG`, `TG`, `MG`, `SG`, `EG`, `UG`, `PG`) |

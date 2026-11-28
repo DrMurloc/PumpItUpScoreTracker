@@ -69,7 +69,7 @@ PURGE-004).
 | its personal API token |
 | the choices kept on the account (see ACCOUNT-014) |
 | its Favorites and To Do lists (see CHARTS-021) |
-| what PIU Scores needs to unlock a PIUGAME login a device remembers for the account, so no device can use one again |
+| what PIU Scores needs to unlock a PIUGAME login a device remembers for the account (see IMPORT-015), so no device can use one again |
 
 #### Scenario: the first pass
 - **GIVEN** PlayerEight's account is taken on its first pass, and it signs in with Discord and holds a personal API token
@@ -93,7 +93,7 @@ relationships it deletes from both ends, and what other players left on the acco
 | Communities | every membership, every highlight the account put in a community's feed, the record of its Discord title roles, and its choice to take no title roles from a community |
 | Rivals | every rival the account holds and every rival holding it, every block it made and every block made against it, and its invite code |
 | Chart comments | the account's comments, replies and personal notes with every edit and translation of them, every vote it cast and every vote cast on what it wrote except a comment PURGE-005 keeps, every report it filed and every report on what it wrote, its mutes, its comments kept from a deleted community and its agreement to the comment rules; queued translations of its words are discarded |
-| Community Tools | every tool the account made, whole, with its keys, invite codes, shares, deliveries and activity; its shares with tools and its blocks of tools, its choice of sharing with all tools, and every webhook delivery carrying its data |
+| Community Tools | every tool the account made, whole, with its keys, invite codes, shares, deliveries and activity (see SHARE-012); its shares with tools and its blocks of tools, its choice of sharing with all tools, and every webhook delivery carrying its data |
 | Tournaments and March of Murlocs | every tournament session, registration, staff role, photo verification and qualifier entry, and every March of Murlocs session with its charts |
 | Official imports | every import in the account's import history, and every row the account added to a PIU Scores Supplemented board |
 | Chart Randomizer | its draws and its saved settings |
@@ -112,7 +112,7 @@ A purge MUST leave in place, or change as the table says, each thing in the tabl
 |---|---|
 | a community the account created | nothing; the community and its other members stay |
 | an official board player the account was linked to | the link to the account is removed; the board player and the official boards' own rows stay |
-| a comment of the account's that has any reply, its own replies included | it stays in its thread as a deleted comment with no author and no words, with the votes cast on it; every other account's reply stays and the account's own replies go, so a comment answered only by its author is kept but shows nowhere |
+| a comment of the account's that has any reply, its own replies included | it stays in its thread as a deleted comment (see COMMENT-017) with no author and no words, with the votes cast on it; every other account's reply stays and the account's own replies go |
 | a community seat the purged account granted to another member | that member keeps it; only the record of who granted it is cleared |
 | a mute the account imposed as a community moderator | it stays on the muted player |
 | a ban that keeps the account from making tools | it stays |

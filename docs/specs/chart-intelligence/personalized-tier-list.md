@@ -5,16 +5,17 @@ prefix: PERSTL
 
 ## Purpose
 
-On the tier list page a signed-in player can switch a folder from the community's list to their own: Personalized
-ranks the folder by Score Difficulty from what players like them actually score on each chart, or by PUMBILITY from
-what those players keep in their top 50. The community lists are read over everyone (see CTIER-001); the personalized
-list is read over the player's peers alone, so a chart can sit easier or harder here than the community puts it, and
-for Score Difficulty the Personalized Breakdown shows which charts moved and why (see PERSBRK-012). The page says how many players the
-list was ranked against, greys Personalized out when too few of them have played the folder, and can print a
+On the tier list page a signed-in player can switch a folder from the community's list to their own: Personalized ranks
+the folder by Score Difficulty from what players like them actually score on each chart, or by PUMBILITY from what those
+players keep in their top 50. The community lists are read over everyone (see CTIER-001); the personalized list is read
+over the player's peers alone, so a chart can sit easier or harder here than the community puts it, and for Score
+Difficulty the Personalized Breakdown shows which charts moved and why (see PERSBRK-012). The page says how many players
+the list was ranked against, greys Personalized out when too few of them have played the folder, and can print a
 projected score on every card. This spec owns what a player is projected to score on a chart, which the PUMBILITY page
-and the March of Murlocs Planner read too. The tier list page itself, its tier names, the PUMBILITY tier list and who a
-player's PUMBILITY peers are have their own specs. Players from the official PIU site's PUMBILITY rankings can be peers,
-read only through the official mirror's weekly import; how the official site behaves is not described here.
+and the March of Murlocs Planner (see MOMPLAN-005) read too. The tier list page itself, its tier names, the PUMBILITY
+tier list and who a player's PUMBILITY peers are have their own specs. Players from the official PIU site's PUMBILITY
+rankings can be peers, read only through the official mirror's weekly import; how the official site behaves is not
+described here.
 
 ## Requirements
 

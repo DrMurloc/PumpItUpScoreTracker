@@ -15,41 +15,41 @@ a restart does to the jobs themselves, and the ways the maintainer runs a job by
 `/hangfire`, or with the buttons some pages carry for one job's work. When each job runs, what it does, the mixes it
 covers and what happens when its work fails belong to its own feature's spec, as does each button; the admin home's
 own actions are indexed with the admin home (see NAV-019). The pass that recovers imports a restart cut short is not
-a recurring job; import history describes it.
+a recurring job (see IMPHIST-006).
 
 ## Requirements
 
 ### Requirement: JOBS-001 The recurring jobs, and the spec that states each one
 PIU Scores' recurring jobs MUST be exactly those in the table, and no others; each job's schedule, the mixes it
-covers and its work MUST be as the spec named beside it states.
+covers and its work MUST be as the requirements cited beside it state.
 
 | Job | What it keeps current | Stated in |
 |---|---|---|
-| `process-scores-tier-list` | the Score Difficulty tier lists, and each folder's pass counts among similar players | Community tier lists |
-| `process-pass-tier-list` | the Pass Difficulty and PG tier lists | Community tier lists |
-| `calculate-scoring-difficulty` | each chart's scoring level | Scoring levels and Difficulty By Letter |
-| `calculate-chart-letter-difficulties` | each chart's Difficulty By Letter | Scoring levels and Difficulty By Letter |
-| `process-pumbility-tier-list` | the PUMBILITY tier lists, and the average pool the PUMBILITY Calculator shows | PUMBILITY tier lists |
-| `recalculate-chart-similarity` | each chart's similar charts | Similar charts |
-| `rebuild-chart-pumbility-presence` | where each chart sits in the PUMBILITY top 50s by title | PUMBILITY top 50s by title |
-| `rebuild-hardmode-charts` | the week's Hardmode charts, and every Hardmode pool priced against them | Hardmode charts |
+| `process-scores-tier-list` | the Score Difficulty tier lists, and each folder's pass counts among similar players | Community tier lists (see CTIER-008) |
+| `process-pass-tier-list` | the Pass Difficulty and PG tier lists | Community tier lists (see CTIER-012) |
+| `calculate-scoring-difficulty` | each chart's scoring level | Scoring levels (see SCLVL-002) |
+| `calculate-chart-letter-difficulties` | each chart's Difficulty By Letter | Difficulty By Letter (see SCLVL-009) |
+| `process-pumbility-tier-list` | the PUMBILITY tier lists, and the average pool the PUMBILITY Calculator shows | PUMBILITY tier lists (see PMBTL-007, PMBCALC-013) |
+| `recalculate-chart-similarity` | each chart's similar charts | Similar charts (see SIMILAR-003) |
+| `rebuild-chart-pumbility-presence` | where each chart sits in the PUMBILITY top 50s by title | PUMBILITY top 50s by title (see PRESENCE-002) |
+| `rebuild-hardmode-charts` | the week's Hardmode charts, and every Hardmode pool priced against them | Hardmode charts (see HMLIST-001, HARDMODE-004) |
 | `update-weekly-charts` | the weekly boards | Weekly Charts (see WEEKLY-002) |
 | `rotate-daily-step` | the Daily Step boards | Daily Step (see DAILY-002) |
-| `start-phoenix2-leaderboard-import` | the weekly snapshot of the Phoenix 2 official boards | Weekly import |
-| `reset-deep-scans` | each account's deep scans for the month | Score check |
-| `try-schedule-mom` | the next March of Murlocs season | March of Murlocs |
-| `roll-season` | which Phoenix 2 season is open and which are sealed | Phoenix 2 seasons |
-| `rollup-season-stats` | each player's ratings in every season not yet sealed | Phoenix 2 seasons |
-| `process-account-purges` | the purge of merged-away and deleted accounts | Account purge |
-| `crawl-piucenter` | the banked PIU Center analysis | PIU Center analysis |
-| `purge-player-highlights` | how long big wins are kept | Big wins |
-| `retry-webhook-deliveries` | webhook deliveries waiting for another try | Webhook deliveries |
-| `prune-webhook-deliveries` | how long delivery records are kept; tool activity tallies are never pruned | Webhook deliveries |
-| `flush-overdue-score-batches` | saved scores whose announcement never came: overdue score batches and sittings, and imports that failed after saving | Score batches |
-| `check-discord-gateway` | the bot's connection to Discord | The PIU Scores bot |
-| `sweep-discord-roles` | every community's Discord title roles | Discord title roles |
-| `submit-translation-batches` | the night's translation batches | Translation pipeline |
-| `collect-translation-batches` | finished translation batches | Translation pipeline |
+| `start-phoenix2-leaderboard-import` | the weekly snapshot of the Phoenix 2 official boards | Weekly import (see SWEEP-001) |
+| `reset-deep-scans` | each account's deep scans for the month | Score check (see CHECK-006) |
+| `try-schedule-mom` | the next March of Murlocs season | March of Murlocs (see MOM-003) |
+| `roll-season` | which Phoenix 2 season is open and which are sealed | Phoenix 2 seasons (see SEASON-003) |
+| `rollup-season-stats` | each player's ratings in every season not yet sealed | Phoenix 2 seasons (see SEASON-009) |
+| `process-account-purges` | the purge of merged-away and deleted accounts | Account purge (see PURGE-002) |
+| `crawl-piucenter` | the banked PIU Center analysis | PIU Center analysis (see PIUC-002) |
+| `purge-player-highlights` | how long big wins are kept | Big wins (see BIGWIN-012) |
+| `retry-webhook-deliveries` | webhook deliveries waiting for another try | Webhook deliveries (see DELIVERY-011) |
+| `prune-webhook-deliveries` | how long delivery records are kept; tool activity tallies are never pruned | Webhook deliveries (see DELIVERY-015, INSIGHT-009) |
+| `flush-overdue-score-batches` | saved scores whose announcement never came: overdue score batches and sittings, and imports that failed after saving | Score batches (see BATCH-012, PLAYAPI-020, IMPHIST-009) |
+| `check-discord-gateway` | the bot's connection to Discord | The PIU Scores bot (see BOT-023) |
+| `sweep-discord-roles` | every community's Discord title roles | Discord title roles (see ROLES-015) |
+| `submit-translation-batches` | the night's translation batches | Translation pipeline (see XLATE-004) |
+| `collect-translation-batches` | finished translation batches | Translation pipeline (see XLATE-007) |
 
 #### Scenario: the jobs the dashboard lists
 - **GIVEN** the site has started
@@ -160,19 +160,19 @@ run by hand MUST do exactly what that job's scheduled run does, for the same mix
 
 ### Requirement: JOBS-008 The buttons that start a job's work outside the dashboard
 Besides the job dashboard, each button in the table MUST start a recurring job's work by hand from the page named
-beside it, parked or not; when the page offers the button, and what it runs for which mixes, MUST be as the spec
-named beside it states. Who each page is for is stated with the page (see NAV-017 and WEEKLY-018).
+beside it, parked or not; when the page offers the button, and what it runs for which mixes, MUST be as the
+requirement cited beside it states. Who each page is for is stated with the page (see NAV-017 and WEEKLY-018).
 
 | Button | Page | Runs the work of | Stated in |
 |---|---|---|---|
-| Flush Stuck Score Batches | `/Admin` (see NAV-019) | `flush-overdue-score-batches` | Score batches |
-| Rebuild {mix} PUMBILITY tier lists | `/Admin` (see NAV-019) | `process-pumbility-tier-list`, for that one mix | PUMBILITY tier lists |
-| Rebuild Hardmode charts | `/Admin` (see NAV-019) | `rebuild-hardmode-charts` | Hardmode charts |
+| Flush Stuck Score Batches | `/Admin` (see NAV-019) | `flush-overdue-score-batches` | Score batches (see BATCH-013) |
+| Rebuild {mix} PUMBILITY tier lists | `/Admin` (see NAV-019) | `process-pumbility-tier-list`, for that one mix | PUMBILITY tier lists (see PMBTL-008) |
+| Rebuild Hardmode charts | `/Admin` (see NAV-019) | `rebuild-hardmode-charts` | Hardmode charts (see HMLIST-001) |
 | Process Weekly Charts | `/WeeklyCharts` | `update-weekly-charts`, for the viewed mix | Weekly Charts (see WEEKLY-018) |
-| Run PIU Center Crawl | `/Admin/PiuCenter` | `crawl-piucenter` | PIU Center analysis |
-| Roll now | `/Admin/Seasons` | `roll-season` | Phoenix 2 seasons |
-| Drain now | `/Admin/Translations` | `submit-translation-batches` and `collect-translation-batches`, both at once | Translation pipeline |
-| Run import now | `/Admin/OfficialLeaderboards` | `start-phoenix2-leaderboard-import`, when Phoenix 2 is the page's mix | Weekly import |
+| Run PIU Center Crawl | `/Admin/PiuCenter` | `crawl-piucenter` | PIU Center analysis (see PIUC-002) |
+| Roll now | `/Admin/Seasons` | `roll-season` | Phoenix 2 seasons (see SEASON-013) |
+| Drain now | `/Admin/Translations` | `submit-translation-batches` and `collect-translation-batches`, both at once | Translation pipeline (see XLATE-016) |
+| Run import now | `/Admin/OfficialLeaderboards` | `start-phoenix2-leaderboard-import`, when Phoenix 2 is the page's mix | Weekly import (see SWEEP-018) |
 
 #### Scenario: rolling the season by hand
 - **GIVEN** recurring jobs are parked, and the maintainer is on `/Admin/Seasons`

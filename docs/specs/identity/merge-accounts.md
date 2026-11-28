@@ -52,7 +52,7 @@ private account is never offered by the search.
 | Merge another account (see SIGNMETH-003) | the Account page's Sign-In Methods tab | the Account page |
 | Review and merge, on the notice that a sign-in method belongs to another account (see MERGE-003) | the top of the Account page | the Account page |
 | Review and merge, on the notice "An account with game tag {0} already exists, is that you?" (see SETUP-008) | `/Setup` | `/Setup` |
-| Review and merge, on the same notice | Import Scores (`/UploadPhoenixScores`) | Import Scores |
+| Review and merge, on the same notice (see IMPORT-018) | Import Scores (`/UploadPhoenixScores`) | Import Scores |
 
 #### Scenario: searching for a second account
 - **GIVEN** PlayerOne is signed in, and the public accounts "PlayerOneAlt" and "PlayerOneThree" exist
@@ -119,7 +119,7 @@ Both MUST answer as the table says.
 ### Requirement: MERGE-006 A PIUGAME sign-in method is proven on the page
 When the other account holds a PIUGAME sign-in method, the Prove step MUST offer a PIUGAME username field, a PIUGAME
 password field and a "Log In With PIUGAME" button, under the notice that the username and password go to
-PIUGAME and are never stored (what PIU Scores does with a PIUGAME password is stated by the official import spec).
+PIUGAME and are never stored (see IMPORT-014).
 The button MUST be disabled until both fields hold text and while a check runs, and the Password field MUST be
 emptied after every check. A failed merge proof MUST show a message and go no further.
 
@@ -185,8 +185,8 @@ record - with that account until the account purge deletes it (see MERGE-013).
 | What the account not kept has | After the merge |
 |---|---|
 | every sign-in method it holds | held by the account kept, which they now sign in to |
-| the community tools it made | moved to the account kept, as the sharing spec states, which also says which stay behind |
-| the official board players linked to it | linked to the account kept, as the imported scores spec states |
+| the community tools it made | moved to the account kept, but for those that stay behind (see SHARE-011) |
+| the official board players linked to it | linked to the account kept |
 
 #### Scenario: signing in with the merged-away method
 - **GIVEN** PlayerOne kept their Discord account in a merge with their PIUGAME account

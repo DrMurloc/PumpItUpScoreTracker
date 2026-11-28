@@ -64,8 +64,8 @@ sign no one in.
 `/PiuGameLogin`, titled "PIUGAME Login", MUST show a username field, a password field and a Log In button, with a
 notice that the username and password are sent directly to the official PIU site and never stored, and MUST post what
 is typed to `POST Login/PiuGame` with the visitor's return address (see SIGNIN-008). Pressing Log In MUST disable the
-fields and the button and show a working indicator while the sign-in runs. What PIU Scores does with a PIUGAME
-password is stated by the import spec, and is the same here.
+fields and the button and show a working indicator while the sign-in runs. PIU Scores treats the PIUGAME password
+here as it does at an import (see IMPORT-014).
 
 #### Scenario: the form while it signs in
 - **GIVEN** a visitor on `/PiuGameLogin` has typed a PIUGAME username and password
@@ -97,7 +97,7 @@ there is none.
 A sign-in whose identity no account holds MUST create a new account, MUST publish `UserCreatedEvent` naming it, and
 MUST send the new player to `/Setup` with `from` naming the method they signed in with and carrying their return
 address (see SIGNIN-008). The new account MUST start as the table says; everything else about it is asked on
-`/Setup` (see SETUP-002). What a private account hides is stated by the profile visibility spec.
+`/Setup` (see SETUP-002). Being private limits who may see the new player (see VISIBLE-002).
 
 | | A new Discord, Google or Facebook account | A new PIUGAME account |
 |---|---|---|

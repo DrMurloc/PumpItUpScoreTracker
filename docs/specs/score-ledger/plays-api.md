@@ -7,20 +7,20 @@ claims:
 
 ## Purpose
 
-A tool holding a player's personal token posts the plays it saw that player make to
-`POST api/v2/players/me/plays`, on any Phoenix-scored mix. It is how RISE scores arrive as they are played: RISE and
-Rise Arcade have no official site to import from, and the PIU Scores Watcher, a separate Windows app, reads each
-result screen and posts it here; any other tool may post the same way, and the spreadsheet upload and the Record Score
-form take RISE scores too (see SHEET-001, RECORD-001). Each request is checked whole, and one bad play refuses all of
-it. An accepted play goes into the player's play history and raises their record where it beats it. The API gathers a
-player's plays into **sittings**: a sitting is one stored session (see UNDO-001), which the site's sessions fold
-together with the player's other stored sessions (see UNDO-004); a play joins a sitting by its own play time, and a
-sitting closes by when plays last arrived. A sitting is announced once, when the tool closes it with
-`POST api/v2/players/me/sittings/close` or when the mix's quiet window passes with nothing arriving. A judged
-pass also fills in a chart's note count where PIU Scores has none. This spec says what the two endpoints take and
-refuse, what an accepted play leaves behind, and how sittings open, close and are announced. Which credential may
-call them, the problem document every refusal is, what makes a record, the score formula and the awards, what an
-announcement sets off, and the other ways scores reach PIU Scores have their own specs; the PIU Scores Watcher and
+A tool holding a player's personal token posts the plays it saw that player make to `POST api/v2/players/me/plays`, on
+any Phoenix-scored mix. It is how RISE scores arrive as they are played: RISE and Rise Arcade have no official site to
+import from, and the PIU Scores Watcher, a separate Windows app (see IMPORT-004), reads each result screen and posts
+it here; any other tool may post the same way, and the spreadsheet upload and the Record Score form take RISE scores
+too (see SHEET-001, RECORD-001). Each request is checked whole, and one bad play refuses all of it. An accepted play
+goes into the player's play history and raises their record where it beats it. The API gathers a player's plays into
+**sittings**: a sitting is one stored session (see UNDO-001), which the site's sessions fold together with the
+player's other stored sessions (see UNDO-004); a play joins a sitting by its own play time, and a sitting closes by
+when plays last arrived. A sitting is announced once, when the tool closes it with
+`POST api/v2/players/me/sittings/close` or when the mix's quiet window passes with nothing arriving. A judged pass
+also fills in a chart's note count where PIU Scores has none. This spec says what the two endpoints take and refuse,
+what an accepted play leaves behind, and how sittings open, close and are announced. Which credential may call them,
+the problem document every refusal is, what makes a record, the score formula and the awards, what an announcement
+sets off, and the other ways scores reach PIU Scores (see IMPORT-002) have their own specs; the PIU Scores Watcher and
 any other tool are not described here.
 
 ## Requirements
@@ -236,10 +236,10 @@ accepted, however long ago.
 - **THEN** the play is recorded
 
 ### Requirement: PLAYAPI-012 No plays while an official import runs on the mix
-A request that passes every other check MUST be refused `409` `import-running`, "An import is running for this
-mix.", with the detail "The player's official import is saving scores on this mix. Nothing was recorded; send the
-plays again once it finishes.", while the player's official import is running on the request's mix, and MUST record
-nothing. An import on another mix MUST NOT refuse it.
+A request that passes every other check MUST be refused `409` `import-running`, "An import is running for this mix.",
+with the detail "The player's official import is saving scores on this mix. Nothing was recorded; send the plays again
+once it finishes.", while the player's official import is running on the request's mix (see IMPORT-013), and MUST
+record nothing. An import on another mix MUST NOT refuse it.
 
 #### Scenario: an import on the other mix
 - **GIVEN** PlayerSeven's official import is running on Phoenix 2
@@ -262,8 +262,8 @@ An accepted request MUST answer `200` with a JSON body holding `recorded`, the n
 - **THEN** the answer is 200 with `recorded` 2, `mix` `RiseArcade` and `scoringModel` `phoenix`
 
 ### Requirement: PLAYAPI-014 What an accepted play leaves behind
-Every play of an accepted request MUST be handled as the table says, by the rules the Personal bests spec states for
-every way in. Each play MUST keep its request's `source` as `api:` followed by the name sent, and the same play sent
+Every play of an accepted request MUST be handled as the table says, by the rules every way in follows (see BEST-002,
+BEST-003). Each play MUST keep its request's `source` as `api:` followed by the name sent, and the same play sent
 again - the same chart, mix and `playedAt` - MUST NOT add a second play to the player's play history (see
 HISTORY-001).
 

@@ -78,9 +78,9 @@ the player's own scores or lists MUST be ignored for a visitor who is not signed
 - **AND** the chip row reads "Song Name: “wire”", "Level 20" and "Double"
 
 ### Requirement: CHARTS-003 Older addresses still land on the chart list
-`GET StepArtists`, in any letter case, `GET Chart` with no chart id, and `GET Record` MUST answer a permanent redirect to `/Charts`,
-without their query string, and `/Charts` MUST read the old page's query keys as the table says when the new key is
-absent; the page MUST write only the new keys back.
+`GET StepArtists`, in any letter case, `GET Chart` with no chart id, and `GET Record` MUST answer a permanent redirect
+to `/Charts`, without their query string, and `/Charts` MUST read the old page's query keys as the table says when the
+new key is absent; the page MUST write only the new keys back.
 
 | Old key | Read as |
 |---|---|
@@ -143,10 +143,9 @@ its header's ✕ and from the Close button at its foot.
 
 ### Requirement: CHARTS-006 More filters keeps the ones you pick
 The drawer's More filters list MUST offer the filters below that the mix in view and the viewer can use, and the drawer
-MUST show the filters picked there, under the headings Content, Mix scope, Community intelligence and My data. The
-picks MUST be remembered for the viewer, on the account for a signed-in player and in the browser otherwise (the
-`Charts__ShownFilters` choice). Unpicking a filter that is narrowing the search MUST clear it, and a filter the
-address carries MUST show whether or not it was picked.
+MUST show the filters picked there, under the headings Content, Mix scope, Community intelligence and My data. The picks
+MUST be remembered for the viewer as the `Charts__ShownFilters` choice (see ACCOUNT-014). Unpicking a filter that is
+narrowing the search MUST clear it, and a filter the address carries MUST show whether or not it was picked.
 
 | Filter | Offered |
 |---|---|
@@ -239,13 +238,13 @@ says; no group holds Rise or Rise Arcade.
 - **THEN** one entry is offered, counting 5 charts
 
 ### Requirement: CHARTS-010 How the community filters match
-On a mix with Phoenix scoring the community filters MUST read each chart's Pass Difficulty, Score Difficulty and
-scoring level on the mix in view, and on a mix with legacy scoring its Community Vote rung; each MUST keep a chart whose
-value is in the chosen range, and leave out a chart with no value while it is set. Pass Difficulty and Score
+On a mix with Phoenix scoring the community filters MUST read each chart's Pass Difficulty, Score Difficulty and scoring
+level on the mix in view, and on a mix with legacy scoring its Community Vote rung (see TIERS-023); each MUST keep a
+chart whose value is in the chosen range, and leave out a chart with no value while it is set. Pass Difficulty and Score
 Difficulty are offered on every mix, but no chart on a mix with legacy scoring carries either, so on such a mix either
-one, once set, MUST keep no chart. A tier range MUST run over the seven rungs Overrated, Very Easy, Easy, Medium, Hard, Very Hard and
-Underrated, and spanning all seven MUST be no filter. Each chart's tier and scoring level are the community tier lists'
-and the scoring levels' own (see their specs).
+one, once set, MUST keep no chart. A tier range MUST run over the seven rungs Overrated, Very Easy, Easy, Medium, Hard,
+Very Hard and Underrated, and spanning all seven MUST be no filter. Each chart's tier and scoring level are its
+community tier lists' and its scoring level's own (see CTIER-001, SCLVL-008).
 
 #### Scenario: an unranked chart
 - **GIVEN** a Phoenix chart has no Pass Difficulty yet
@@ -314,8 +313,8 @@ direction where the table says so. The page MUST open on Level, highest first.
 | Sort | Orders by | First direction |
 |---|---|---|
 | Level | level, then within a level its scoring level on a mix with Phoenix scoring or its Community Vote rating on a mix with legacy scoring, a chart with neither counting as the middle of its level | highest first |
-| Scoring level | scoring level, or on a mix with legacy scoring the Community Vote rating; none last | highest first |
-| Popularity | how many players have a score on the chart on the mix in view | most first |
+| Scoring level | scoring level (see SCLVL-008), or on a mix with legacy scoring the Community Vote rating; none last | highest first |
+| Popularity | how many players have a score on the chart on the mix in view (see CSTATS-001) | most first |
 | Pass Difficulty | the Pass Difficulty rung, none last, so on a mix with legacy scoring song name alone (see CHARTS-010) | Underrated first |
 | Newest content | the mix the chart first appeared in, then its first version there; an unknown version last within its mix | oldest first |
 | Name | song name | A to Z |
@@ -351,8 +350,7 @@ sort prints nothing extra, its value being on the card already.
 
 ### Requirement: CHARTS-015 Three densities, remembered
 The page MUST offer the Comfortable cards, the default, the Compact sheet of jackets and the Table, and the density
-chosen MUST be remembered for the viewer, on the account for a signed-in player and in the browser otherwise (the
-`Density__Charts` choice).
+chosen MUST be remembered for the viewer as the `Density__Charts` choice (see ACCOUNT-014).
 
 #### Scenario: coming back to the Table
 - **GIVEN** PlayerOne switched `/Charts` to Table yesterday
@@ -368,7 +366,7 @@ player.
 | Jacket, bubble and name | the song's jacket, the chart's difficulty bubble and the song name, with "Full Song", "Remix" or "Short Cut" for those song types |
 | Artists | the song artist, then " · " and the step artist when the chart has one |
 | Chips | PIU Center's own picks for the chart, by name in their family's color (see SKILLS-022, SKILLS-023), then "Community Vote · {rung}" when it has one, otherwise "Pass · {rung}" when it has one |
-| Facts | the printed sort value (see CHARTS-014), "NPS 7.3", "BPM 180" - a changing BPM printed as its slowest twice, "BPM 120 ~ 120" - the length as m:ss, and "{n} scores" when anyone has a score on it |
+| Facts | the printed sort value (see CHARTS-014), "NPS 7.3", "BPM 180" - a changing BPM printed as its slowest twice, "BPM 120 ~ 120" - the length as m:ss, and "{n} scores" when anyone has a score on it (see CSTATS-001) |
 | My state | "Unplayed" with no best on the mix in view; otherwise the best's letter grade, plate shorthand and score |
 | Actions | Quick Record, Favorites and To Do |
 
@@ -416,9 +414,9 @@ chip MUST NOT show in this density.
 
 ### Requirement: CHARTS-019 A result opens the chart's details
 Clicking a card or a Compact jacket MUST open the chart's details in a dialog (see DETAILS-001) and keep the search on
-screen, while the card stays a link to the chart's address on the mix in view for opening in a new tab. For a chart on
-a mix with Phoenix scoring the page MUST hand the dialog the chart's place on the official play ranking of its mix, when it has
-one, and its place among the ranked charts of its own type and level (see the Popularity spec); a chart on a mix with
+screen, while the card stays a link to the chart's address on the mix in view for opening in a new tab. For a chart on a
+mix with Phoenix scoring the page MUST hand the dialog the chart's place on the official play ranking of its mix, when
+it has one, and its place among the ranked charts of its own type and level (see POPULAR-017); a chart on a mix with
 legacy scoring gets neither.
 
 #### Scenario: opening a result
@@ -443,15 +441,15 @@ changeable only by that player; a chart is kept by its identity, so it MUST stay
 (see CATALOG-005). The surfaces in the table MUST add a chart to a list and take it off again, and every other page
 MUST only read them. An add or a removal MUST say so - "Added to Favorites!", "Removed from Favorites!", "Added to ToDo
 List!" or "Removed from ToDo List!" - on every page but the home page, which says nothing. A merge MUST NOT move a
-merged-away account's lists to the account kept, and an account's lists MUST be deleted when it is purged (see the
-Account purge spec); Your Data offers no way to delete them alone.
+merged-away account's lists to the account kept (see MERGE-010), and an account's lists MUST be deleted when it is
+purged (see PURGE-004); Your Data offers no way to delete them alone.
 
 | Surface | Toggles |
 |---|---|
 | a `/Charts` card's heart and bookmark | Favorites and To Do |
 | the chart details dialog's bookmark, on the pages that show it (see DETAILS-006) | To Do |
-| a tier list's chart cards | To Do |
-| the chart lists of `/Pumbility`, `/Pumbility/Breakdown` and `/Pumbility/Pool` | To Do |
+| a tier list's chart cards (see TIERS-016) | To Do |
+| the chart lists of `/Pumbility`, `/Pumbility/Breakdown` and `/Pumbility/Pool` (see PMBPLAY-023, PMBBRK-018) | To Do |
 
 #### Scenario: marking a chart To Do
 - **GIVEN** PlayerOne is signed in and Conflict S20 is not on their To Do list
@@ -466,9 +464,9 @@ Account purge spec); Your Data offers no way to delete them alone.
 
 ### Requirement: CHARTS-022 Narrowing to your lists
 A signed-in player's Favorites / To Do filter MUST narrow the search to the charts on the lists picked, both together
-meaning a chart on either; with a list picked that holds no chart, the filter MUST NOT narrow the search at all. The lists
-MUST combine with every other filter, so To Do with the Score State chips Unplayed and Failed lists the To Do charts the
-player has not passed on the mix in view.
+meaning a chart on either; with a list picked that holds no chart, the filter MUST NOT narrow the search at all. The
+lists MUST combine with every other filter, so To Do with the Score State chips Unplayed and Failed lists the To Do
+charts the player has not passed on the mix in view.
 
 #### Scenario: the To Do charts still to pass
 - **GIVEN** PlayerThree has eight Phoenix charts on their To Do list and has passed three of them

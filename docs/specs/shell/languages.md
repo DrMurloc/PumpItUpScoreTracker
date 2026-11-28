@@ -98,10 +98,10 @@ request: the remembered and browser languages decide the language instead.
 ### Requirement: LANG-005 The browser remembers a visitor's language for 400 days
 When a page other than `/Welcome`, `/Login`, `/Privacy` and the error page is served to a visitor who is not
 signed in, and not under a `?culture=` preview, the language it was written in MUST be remembered in their browser
-whenever the browser remembers none or a different one, and those four pages MUST NOT write it; the
+(see ACCOUNT-014) whenever the browser remembers none or a different one, and those four pages MUST NOT write it; the
 remembered language MUST last 400 days from when it was last written, renewed by nothing, and while it lasts it
 MUST outrank the browser's own languages (see LANG-002). A page served to a signed-in player MUST NOT write it.
-Signing in and signing out MUST each forget it.
+Signing in and signing out (see SIGNIN-007, SIGNIN-011) MUST each forget it.
 
 | Event | The remembered language |
 |---|---|
@@ -161,8 +161,8 @@ and MUST show the saved Language as LANG-004 reads it, or `Automatic` when none 
 MUST save it and reload the page through `GET Culture/Set`, so the page comes back in it; choosing `Automatic`
 MUST remove the saved Language and reload through `GET Culture/Clear`, so the browser's languages decide again.
 `/Account` MUST come back to `/Account`, and `/Setup` to the same `/Setup` address it was on, its sign-in return
-address kept, and a page's language MUST NOT change without that reload. These two are the only Language pickers,
-and both are for signed-in players: a visitor who is not signed in MUST NOT be offered one.
+address (see SETUP-009) kept, and a page's language MUST NOT change without that reload. These two are the only
+Language pickers, and both are for signed-in players: a visitor who is not signed in MUST NOT be offered one.
 
 #### Scenario: choosing a language
 - **GIVEN** PlayerSeven is on `/Account` with no saved Language
@@ -226,7 +226,7 @@ that has no entry for it, and every text written outside the catalogues MUST sho
 
 ### Requirement: LANG-012 The bot answers in the saved Language
 A saved Language that is a code of LANG-001 MUST be the language the PIU Scores bot answers its player's `/piu`
-commands in, when their Discord account is linked to PIU Scores; otherwise the bot's own rules decide.
+commands in, when their Discord account is linked to PIU Scores; otherwise the bot's own rules decide (see BOT-007).
 
 #### Scenario: a reply to a linked player
 - **GIVEN** PlayerTwelve's saved Language is Português and their Discord is set to English
@@ -253,5 +253,5 @@ PAGE-009).
 
 #### Scenario: the judgment headers in French
 - **GIVEN** PlayerThirteen's saved Language is Français
-- **WHEN** they open the Phoenix Score Calculator's grade spreads
+- **WHEN** they open the Phoenix Score Calculator's grade spreads (see PSCALC-016)
 - **THEN** the judgment headers read Perfect, Great, Bon, Bad and Miss

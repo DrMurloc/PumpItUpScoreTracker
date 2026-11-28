@@ -14,7 +14,7 @@ show where runs on the chart ended and how. The step chart is a section of the c
 Chart Details dialog; anyone can read it, and a signed-in player also sees their own runs marked. It is built from the
 PIU Center snapshot the maintainer uploads, with the simfiles inside it, and the maintainer can rebuild every step
 chart from the archived simfiles with Reprocess step files. PIU Center's own behavior is not described here, nor are
-the comments that can sit on a second of the step chart, which have their own spec.
+the comments that can sit on a second of the step chart (see STEPCMT-001).
 
 ## Requirements
 
@@ -86,14 +86,14 @@ step chart as it was.
 - **AND** in Feet the panel 0 arrow wears the left foot's color and the panel 4 arrow the right foot's
 
 ### Requirement: STEPS-004 The simfile adds the authored hold ticks when it matches
-A banking MUST look for each chart's simfile in the snapshot's `stepfiles/` folder at the path `ssc_file` names after its
-last `simfiles/`, letter case aside, and MUST read the first chart in it whose `STEPSTYPE` matches, letter case aside,
-and whose `METER` is the page's, with chart-level timing tags overriding the song's. When that chart's rows match the
-page's rows in number and each within 0.02 seconds, the step chart MUST be marked aligned and its beats banked, and
+A banking MUST look for each chart's simfile in the snapshot's `stepfiles/` folder at the path `ssc_file` names after
+its last `simfiles/`, letter case aside, and MUST read the first chart in it whose `STEPSTYPE` matches, letter case
+aside, and whose `METER` is the page's, with chart-level timing tags overriding the song's. When that chart's rows match
+the page's rows in number and each within 0.02 seconds, the step chart MUST be marked aligned and its beats banked, and
 when the simfile's `TICKCOUNTS` grid then yields exactly the page's number of hold ticks, those tick times MUST replace
-the evenly spread ones. A missing path, file or chart, or a mismatch, MUST leave the
-step chart in seconds only, with the spread ticks. A timing the simfile reader does not follow - no `BPMS`, a BPM at
-or below zero, or a negative stop, delay or warp - counts as a mismatch.
+the evenly spread ones. A missing path, file or chart, or a mismatch, MUST leave the step chart in seconds only, with
+the spread ticks. A timing the simfile reader does not follow - no `BPMS`, a BPM at or below zero, or a negative stop,
+delay or warp - counts as a mismatch.
 
 #### Scenario: a simfile that drifted
 - **GIVEN** a chart page names its simfile, and that simfile's rows sit 0.05 seconds later than the page's from the chorus on
@@ -158,8 +158,8 @@ nothing.
 ### Requirement: STEPS-009 The strip draws the chart from its first note down
 The strip MUST draw the chart's arrows and holds top to bottom as time runs, in five or ten columns, a doubles chart
 split down its middle, starting one second before its first note and ending two seconds after its last, with a
-minutes-and-seconds time every five seconds in the gutter and a dashed line at the start of each section that does
-not start at 0:00. It MUST open at the top of the chart. It MUST NOT scroll sideways: where it does not fit, the times turn
+minutes-and-seconds time every five seconds in the gutter and a dashed line at the start of each section that does not
+start at 0:00. It MUST open at the top of the chart. It MUST NOT scroll sideways: where it does not fit, the times turn
 sideways in a slimmer gutter, the markers move into that gutter and the rail gives its width to the arrows, and when it
 still does not fit, everything shrinks together. The dialog's Steps tab MUST draw the same strip at a smaller scale.
 
@@ -202,9 +202,9 @@ ignore a remembered speed outside 200 to 900, and forget it on Auto.
 ### Requirement: STEPS-012 Section chips mark the notable sections
 A section MUST be notable when its level is no more than 1.5 below the lower of the chart's highest section level and
 the listed level, or when its pace is Very Fast, and each notable section MUST get one chip, never merged with its
-neighbor, in the sections' order, labeled as the table says and ending in the section's start time. Choosing a chip MUST scroll
-the strip to just above that section, and a chip MUST light while the strip shows any of its section. A step chart
-whose sections carry no levels MUST show no chips.
+neighbor, in the sections' order, labeled as the table says and ending in the section's start time. Choosing a chip MUST
+scroll the strip to just above that section, and a chip MUST light while the strip shows any of its section. A step
+chart whose sections carry no levels MUST show no chips.
 
 | Section | Chip label |
 |---|---|
@@ -219,9 +219,9 @@ whose sections carry no levels MUST show no chips.
 
 ### Requirement: STEPS-013 The whole-chart map shows density and difficulty, and moves the strip
 Beside the strip a map MUST draw the whole chart's arrow density second by second and, when its sections carry levels,
-color each second by its section: the Difficulty Spike red, a section at or above the notable level's yellow, a section within 3 levels below it
-green, and any other uncolored. It MUST outline the part the strip shows, follow the strip as it scrolls, and
-choosing a point on it MUST center the strip there.
+color each second by its section: the Difficulty Spike red, a section at or above the notable level's yellow, a section
+within 3 levels below it green, and any other uncolored. It MUST outline the part the strip shows, follow the strip as
+it scrolls, and choosing a point on it MUST center the strip there.
 
 #### Scenario: jumping down the chart
 - **GIVEN** a visitor is at the top of a chart's step chart

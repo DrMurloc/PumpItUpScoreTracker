@@ -96,13 +96,14 @@ song.
 - **AND** no song is previewed
 
 ### Requirement: BULKADD-005 One bad song never hides the others
-Every entry of `songs` MUST get its own card listing all of its own errors, so a song with errors never stops the
-others being checked. An entry that cannot be read as a song - one that is not an object, or that holds a value of the
-wrong kind, such as a bare number where text belongs, text that is no number where a number belongs, or a fraction
-where a whole number does - MUST carry one error and no other: "Entry must be a JSON object." for a `null`, and "Entry could not be read: " with the reader's
-own message for anything else. A song whose `name` repeats an earlier song's in the same file, ignoring case and
-surrounding spaces, MUST carry a duplicate error naming the place of the first song of that name, the first carrying
-none. The one exception is a `null` among a song's `charts`, which MUST stop the whole preview, no song previewed.
+Every entry of `songs` MUST get its own card listing all of its own errors, so a song with errors never stops the others
+being checked. An entry that cannot be read as a song - one that is not an object, or that holds a value of the wrong
+kind, such as a bare number where text belongs, text that is no number where a number belongs, or a fraction where a
+whole number does - MUST carry one error and no other: "Entry must be a JSON object." for a `null`, and "Entry could not
+be read: " with the reader's own message for anything else. A song whose `name` repeats an earlier song's in the same
+file, ignoring case and surrounding spaces, MUST carry a duplicate error naming the place of the first song of that
+name, the first carrying none. The one exception is a `null` among a song's `charts`, which MUST stop the whole preview,
+no song previewed.
 
 #### Scenario: the same song twice
 - **GIVEN** a file of three new, otherwise valid songs, songs 1 and 3 both named "District 1", the second spelled "district 1"
@@ -264,10 +265,10 @@ and its other charts MUST NOT be created.
 
 ### Requirement: BULKADD-015 When the new songs show
 When a batch ends it MUST refresh what Clear Cache refreshes (see CATALOG-013), so Phoenix 2's chart list and every
-chart's video show the batch's songs, charts and videos from the next time they are read, as does the version list
-(see VERSION-012). A new chart's own page, by its address or its id permalink, MUST answer within an hour (see
-CPAGE-003), and an official import MUST map a song title written in Korean to the batch's song within 48 hours, since
-PIU Scores keeps its Korean song names in copies a batch does not refresh.
+chart's video show the batch's songs, charts and videos from the next time they are read, as does the version list (see
+VERSION-012). A new chart's own page, by its address or its id permalink, MUST answer within an hour (see CPAGE-003),
+and an official import MUST map a song title written in Korean to the batch's song (see IMPMAP-006) within 48 hours,
+since PIU Scores keeps its Korean song names in copies a batch does not refresh.
 
 #### Scenario: the chart list right after a batch
 - **GIVEN** a batch has just created "District 1" with an S22
@@ -280,7 +281,7 @@ MUST arrive as the table says, never from the batch.
 
 | After the batch | Until |
 |---|---|
-| a weekly import's row for the chart under Missing charts on `/Admin/OfficialLeaderboards` stays | the maintainer resolves it there |
+| a weekly import's row for the chart under Missing charts on `/Admin/OfficialLeaderboards` stays | the maintainer resolves it there (see SWEEP-021) |
 | the chart has no PIU Center analysis | a PIU Center crawl or snapshot upload binds its key and banks it (see PIUC-007, PIUC-008) |
 | the chart has no note count | one is learned (see CATALOG-010) |
 | the chart has no step chart | one is banked (see STEPS-001) |

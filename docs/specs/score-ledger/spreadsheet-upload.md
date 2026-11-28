@@ -8,13 +8,13 @@ prefix: SHEET
 A signed-in player on a Phoenix-scored mix - Phoenix, Phoenix 2, Rise or Rise Arcade - can bring scores in as a
 spreadsheet on the Import Scores page: a CSV the console script wrote from their own best scores on the official PIU
 site, a spreadsheet they keep themselves on the page's example, or the Account page's Download Scores file edited and
-sent back. The page
-reads the file against the mix in view, shows what parsed and what failed, and saves on the player's word: a passing
-row becomes the record on its chart even when it is lower, and a broken row can only raise one. Rows that fail come
-back as a file to fix and upload again. This spec also says how every CSV download the site writes this way is
-encoded. The console script runs on the official PIU site in the player's own browser tab; that site's behavior is
-not described here. The official import, the Scores Watcher and the other ways a mix's scores arrive, the record a
-score becomes (see BEST-003), and the older mixes' letter-grade upload (see XXUP-001) have their own specs.
+sent back. The page reads the file against the mix in view, shows what parsed and what failed, and saves on the
+player's word: a passing row becomes the record on its chart even when it is lower, and a broken row can only raise
+one. Rows that fail come back as a file to fix and upload again. This spec also says how every CSV download the site
+writes this way is encoded. The console script runs on the official PIU site in the player's own browser tab; that
+site's behavior is not described here. The official import, the Scores Watcher and the other ways a mix's scores
+arrive (see IMPORT-002, IMPORT-004), the record a score becomes (see BEST-003), and the older mixes' letter-grade
+upload (see XXUP-001) have their own specs.
 
 ## Requirements
 
@@ -63,8 +63,8 @@ the table's order, with that check's reason, and the rows after it MUST still be
 | `Score` | blank: no score; a whole number from 0 to 1,000,000 written as digits, spaces around it ignored, with no grouping marks: that score | "Could not parse Score Column" |
 | `IsBroken` | blank, or no such column: a pass; `true` or `false` in any capitals, spaces around it ignored: broken or not | "Could not parse IsBroken Column" |
 | `Plate` on a broken row | ignored; the row carries no plate | - |
-| `Plate` on a passing row, Phoenix, Phoenix 2 or Rise Arcade | a plate's shorthand (`PG` `UG` `EG` `SG` `MG` `TG` `FG` `RG`) in any capitals, spaces around it ignored; blank is not accepted | "Could not parse row" |
-| `Plate` on a passing row, Rise | `PG`, `FC` or `NM` in any capitals, or the plate code each is stored under (`PG`, `UG`, `SG`); blank: a clear with no mark | "Could not parse row" |
+| `Plate` on a passing row, Phoenix, Phoenix 2 or Rise Arcade | a plate's shorthand (`PG` `UG` `EG` `SG` `MG` `TG` `FG` `RG`, see PSCALC-003) in any capitals, spaces around it ignored; blank is not accepted | "Could not parse row" |
+| `Plate` on a passing row, Rise | `PG`, `FC` or `NM` in any capitals, or the plate code each is stored under (`PG`, `UG`, `SG`, see PSCALC-005); blank: a clear with no mark | "Could not parse row" |
 | `Song` | corrected as SHEET-004 says, then matched with spaces around it ignored and in any capitals; a quoted name may hold commas | "Could not parse row" |
 | `Difficulty` | a chart's difficulty shorthand, read as CATALOG-007 says | "Could not parse row" |
 | the chart | the mix in view's chart of that song, type and level; none is a failure | "Could not parse row" |
@@ -163,15 +163,15 @@ written to the failures file.
 - **AND** the broken row is not saved
 
 ### Requirement: SHEET-009 Saving shows its progress and ends in one of three ways
-Save Scores MUST save nothing while an official import is running for the player on the mix in view, saying "An
-import is running on this mix. Save again once it finishes." and staying on the confirm step; it MUST ask once, when
-pressed, so an import that starts while rows save lets the save finish. While rows save the page MUST say "Leaving
-or cancelling stops the upload; scores already saved stay." and "{saved}/{to save} Uploaded. {time left}
-Remaining. {parse failures} Failed to record", the time left in minutes and seconds, or "-:--" until the first row
-is saved, with a Cancel button. The saves MUST go in file order, into the player's stored session for spreadsheet
-uploads (see UNDO-002), and the upload MUST end as the table says; however it ends, the rows already saved MUST stay
-saved, and the page MUST then ask for the upload's saved scores to be announced without waiting out the batch's
-timer (see BATCH-006).
+Save Scores MUST save nothing while an official import is running for the player on the mix in view (see IMPORT-013),
+saying "An import is running on this mix. Save again once it finishes." and staying on the confirm step; it MUST ask
+once, when pressed, so an import that starts while rows save lets the save finish. While rows save the page MUST say
+"Leaving or cancelling stops the upload; scores already saved stay." and "{saved}/{to save} Uploaded. {time left}
+Remaining. {parse failures} Failed to record", the time left in minutes and seconds, or "-:--" until the first row is
+saved, with a Cancel button. The saves MUST go in file order, into the player's stored session for spreadsheet uploads
+(see UNDO-002), and the upload MUST end as the table says; however it ends, the rows already saved MUST stay saved,
+and the page MUST then ask for the upload's saved scores to be announced without waiting out the batch's timer (see
+BATCH-006).
 
 | How it ends | What the page shows |
 |---|---|
@@ -231,12 +231,12 @@ the mix has no chart of MUST be left out, a mix without Doubles MUST take Half-D
 - **THEN** the page counts five scores parsed and no parse failures
 
 ### Requirement: SHEET-012 Download Scores writes a file the upload reads back
-On a Phoenix-scored mix, the Account page's Download Scores MUST download `scores.csv` (see SHEET-016) with one row
-per record on the mix in view, ordered by level and then chart type, under the columns `Difficulty`, `RecordedDate`,
-`Song`, `IsBroken`, `LetterGrade`, `Score` and `Plate`: the score as plain digits, the plate as the mix's own
-shorthand, `IsBroken` as `True` or `False`, and the date in the page's language (see LANG-010). Uploaded again
-unchanged, every record MUST read back as the same score, plate and pass, except a pass with no plate on a mix
-that hands out plates, which fails as SHEET-003 says.
+On a Phoenix-scored mix, the Account page's Download Scores (see ACCOUNT-010) MUST download `scores.csv` (see
+SHEET-016) with one row per record on the mix in view, ordered by level and then chart type, under the columns
+`Difficulty`, `RecordedDate`, `Song`, `IsBroken`, `LetterGrade`, `Score` and `Plate`: the score as plain digits, the
+plate as the mix's own shorthand, `IsBroken` as `True` or `False`, and the date in the page's language (see LANG-010).
+Uploaded again unchanged, every record MUST read back as the same score, plate and pass, except a pass with no plate
+on a mix that hands out plates, which fails as SHEET-003 says.
 
 #### Scenario: a round trip on Phoenix 2
 - **GIVEN** PlayerThirteen's Phoenix 2 records are 991,250 with an Ultimate Game on Conflict S17 and a broken 702,300 on Switronic S18
@@ -303,7 +303,7 @@ in a spreadsheet program, and each MUST be written as the table says.
 |---|---|
 | Download Example (SHEET-011), Download Failures (SHEET-010) and Download Scores (SHEET-012) | a header row of its column names, then one row per record, quoting a value where it needs it |
 | The letter-grade upload's example and failures files (see XXUP-014, XXUP-015) | a header row of its column names, then one row per record, quoting a value where it needs it |
-| Export CSV | its own columns, served as `text/csv; charset=utf-8` |
+| Export CSV (see EXPORT-012) | its own columns (see EXPORT-007), served as `text/csv; charset=utf-8` |
 | The March of Murlocs Planner's Download CSV | as MOMPLAN-022 says: only a value holding a comma or a double quote is quoted |
 
 #### Scenario: a title with a comma and Japanese characters

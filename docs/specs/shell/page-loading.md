@@ -39,8 +39,8 @@ page under the app bar MUST open a live connection, the pages in the table inclu
 |---|---|
 | The chart page | `/Charts/{MixSlug}/{SongSlug}/{DifficultySlug}` |
 | Weekly Charts | `/WeeklyCharts` |
-| PUMBILITY Calculator | `/PumbilityCalculator`, `/PumbilityCalculator/{MixSlug}` |
-| Phoenix Score Calculator | `/PhoenixCalculator`, `/PhoenixCalculator/{MixSlug}` |
+| PUMBILITY Calculator | `/PumbilityCalculator`, `/PumbilityCalculator/{MixSlug}` (see PMBCALC-005) |
+| Phoenix Score Calculator | `/PhoenixCalculator`, `/PhoenixCalculator/{MixSlug}` (see PSCALC-006) |
 | March of Murlocs season | `/MarchOfMurlocs`, `/MarchOfMurlocs/{SeasonId}` |
 | March of Murlocs rules | `/MarchOfMurlocs/Rules` |
 | The 404 page | any address no page answers (see PAGE-009) |
@@ -135,7 +135,7 @@ success.
 | The picture | the "Why Don't You Get Up and Dance, Man?" title screen with a MISS judgment over it |
 | The line under it | "There's nothing at this address — it may have moved with a mix, or it never existed. The search knows every chart." |
 | "Find a chart" | opens the search (see PAGE-010) |
-| "Home" | a link to `/` |
+| "Home" | a link to `/` (see WELCOME-001) |
 | "Tier Lists" | a link to `/TierLists` |
 | The foot | "CREDIT(S) 404 [4/0]" |
 
@@ -169,7 +169,7 @@ found without the 404 page; what the API answers there is stated by the API conv
 ### Requirement: PAGE-012 A page that cannot find what its address names answers with the 404 page
 A page whose address names a chart, a mix or another subject that does not exist MUST answer as not found with the
 404 page, as PAGE-009 describes, except the addresses in the table; each page's own spec says which addresses it
-cannot answer.
+cannot answer (the chart page's: see CPAGE-003).
 
 | Address | Answers instead |
 |---|---|

@@ -9,10 +9,10 @@ A player's folder level says two things about one folder of one mix: how much of
 percent that climbs five tiers to the Folder Lamp, and the folder grade they hold across that much of it. The two are
 never multiplied into one number, so an unplayed chart lowers the completion and is never read as a score. A signed-in
 player sees their folder level above a tier list's charts, drawn as one bar of grade colors; the Folder Levels widget
-and the player page draw the same bar under their own specs. Each announced score batch also keeps the folder levels
-it moved, so that a folder that climbs a tier or a grade earns a milestone, and a folder passed in full earns its
-Folder Lamps. How those milestones show on the Sessions page (see SESSION-011) and the session cards, and which reach
-the highlight feeds (see BIGWIN-003), are their own specs' to say.
+(see PROGWID-013) and the player page (see PLAYER-011) draw the same bar. Each announced score batch also keeps the
+folder levels it moved, so that a folder that climbs a tier or a grade earns a milestone, and a folder passed in full
+earns its Folder Lamps. How those milestones show on the Sessions page (see SESSION-011) and the session cards (see
+CARD-006), and which reach the highlight feeds (see BIGWIN-003), are their own specs' to say.
 
 ## Requirements
 
@@ -204,10 +204,10 @@ batch that lifts the folder's lowest chart above another chart's grade or plate 
 - **THEN** no Folder Lamp for every S24 chart at a grade is earned, though every chart is now at S
 
 ### Requirement: FOLDER-011 Phoenix 2 seasons keep their own folder levels
-On Phoenix 2, while a season is running and not sealed, every folder a batch touches (see FOLDER-008) MUST also be kept
-for that season, worked out by the same rules from the player's seasonal personal bests in place of their all-time records. A
-season's folder levels MUST NOT earn a milestone or a Folder Lamp, and no page or API shows them. No other mix keeps a
-season's folder levels.
+On Phoenix 2, while a season is running (see SEASON-005), every folder a batch touches (see FOLDER-008) MUST also be
+kept for that season, worked out by the same rules from the player's seasonal personal bests in place of their all-time
+records. A season's folder levels MUST NOT earn a milestone or a Folder Lamp, and no page or API shows them (see
+SEASON-011). No other mix keeps a season's folder levels.
 
 #### Scenario: a batch in the running season
 - **GIVEN** a Phoenix 2 season is running, and PlayerFive's seasonal personal bests hold two passes in the S21 folder

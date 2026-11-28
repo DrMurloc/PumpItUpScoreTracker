@@ -65,7 +65,7 @@ complete, and MUST be sealed only once Highlights completes.
 | `RatingBoards` | reads the mix's PUMBILITY rankings (see SWEEP-004) |
 | `ChartBoards` | reads every chart board the official site lists (see SWEEP-005) |
 | `Popularity` | reads the official play ranking into the Popularity tier list and the week's popularity places (see POPULAR-001) |
-| `TierLists` | writes the Official Scores tier list from the week's chart boards, as the community tier lists spec states |
+| `TierLists` | writes the Official Scores tier list from the week's chart boards (see CTIER-011) |
 | `Highlights` | settles the tags that left the boards (see RENAME-007), then works out the week's highlights against the previous sealed week (see OFFICIAL-005) |
 | `Sealed` | the week is sealed (see SWEEP-012) |
 

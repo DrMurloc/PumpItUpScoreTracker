@@ -12,9 +12,9 @@ the app bar names it, and picking another mix from the pill reloads the page und
 pick is saved on their account and follows them to every device; everyone's pick is also remembered in the browser.
 A visitor who has never picked sees Phoenix. The site's colors change with the mix because the theme a page wears
 follows the mix in view, unless a signed-in player chose a Site Theme on `/Account` (see THEME-002, THEME-003).
-Which mixes exist and how each is scored belong to the chart catalog's spec, and which menu links a mix shows belong
-to the navigation spec (see NAV-004). A few pages show another mix than the one in view, and a page that cannot answer
-for the mix in view says so with one shared notice; both are described here.
+Which mixes exist and how each is scored (see CATALOG-001, CATALOG-002) and which menu links a mix shows (see
+NAV-004) are stated elsewhere. A few pages show another mix than the one in view, and a page that cannot answer for
+the mix in view says so with one shared notice; both are described here.
 
 ## Requirements
 
@@ -51,8 +51,8 @@ page's live connection is up (see PAGE-003).
 
 ### Requirement: CURMIX-003 Picking a mix remembers it and reloads the same page
 Picking a mix from the pill MUST make it the mix in view through `GET Mix/Set` and reload the page it was picked on,
-at the same address and with the same query. A signed-in player's pick MUST be saved on their account, and every
-visitor's pick, signed in or not, MUST be remembered in the browser for 30 days from that pick.
+at the same address and with the same query. A signed-in player's pick MUST be saved on their account (see
+ACCOUNT-014), and every visitor's pick, signed in or not, MUST be remembered in the browser for 30 days from that pick.
 
 #### Scenario: switching on a filtered chart list
 - **GIVEN** a signed-in player is on `/Charts?LevelMin=20` with Phoenix in view
@@ -63,7 +63,7 @@ visitor's pick, signed in or not, MUST be remembered in the browser for 30 days 
 #### Scenario: a chart whose name is not plain ASCII
 - **GIVEN** a visitor is on the chart page of Allegro Più Mosso S19
 - **WHEN** they pick Phoenix 2 from the mix pill
-- **THEN** they return to that same chart page's address rather than a page that is not found
+- **THEN** they return to that same chart page's address (see CPAGE-001) rather than a page that is not found
 
 ### Requirement: CURMIX-004 What `GET Mix/Set` accepts
 `GET Mix/Set` MUST take the mix in `mix` and the address to return to in `redirectUrl`, MUST read the mix before the
@@ -132,12 +132,12 @@ MUST show another mix instead, as the table says, while the mix pill still names
 
 | Page | Shows |
 |---|---|
-| the chart page | the chart on the mix in view when that mix holds it, otherwise on the mix its address names |
-| `/PumbilityCalculator/{MixSlug}` and `/PhoenixCalculator/{MixSlug}` | the mix their address names |
+| the chart page | the chart on the mix in view when that mix holds it, otherwise on the mix its address names (see CPAGE-006) |
+| `/PumbilityCalculator/{MixSlug}` and `/PhoenixCalculator/{MixSlug}` | the mix their address names (see PMBCALC-005, PSCALC-006) |
 | `/PumbilityCalculator` and `/PhoenixCalculator`, when the mix in view has no such page | Phoenix 2's |
-| the Official Leaderboards pages, when the mix in view has no official boards | Phoenix's boards |
-| the PUMBILITY section, when the mix in view has no PUMBILITY | Phoenix's PUMBILITY |
-| a tier list's Personalized Breakdown, when the mix in view has no PUMBILITY | nothing: the visitor is sent to `/TierLists` |
+| the Official Leaderboards pages, when the mix in view has no official boards (see SWEEP-001) | Phoenix's boards |
+| the PUMBILITY section, when the mix in view has no PUMBILITY (see PMBPLAY-001) | Phoenix's PUMBILITY |
+| a tier list's Personalized Breakdown, when the mix in view has no PUMBILITY | nothing: the visitor is sent to `/TierLists` (see PERSBRK-001) |
 | Mix Changes | the two mixes its address names, or its default pair (see MIXDIFF-002) |
 | the Sessions page | every mix's sessions, whatever the mix in view (see SESSION-002) |
 | `/Pumbility/Phoenix1` | Phoenix 2's, shown only when Phoenix 2 is the mix in view (see PMBP1-001) |
@@ -181,9 +181,9 @@ view is one they cannot answer for; each page's own spec says which mixes those 
 | Page | Shape | Its reason sentence |
 |---|---|---|
 | `/WeeklyCharts` (see WEEKLY-001) | Not built yet | "Boards run per mix, and this one doesn't have its own rotation yet." |
-| `/Titles`, on Prime 2, which awarded titles PIU Scores has not built | Not built yet | none |
-| `/Titles`, on a mix that never awarded them | Never had it | "Pump It Up didn't award titles until Prime 2." |
-| `/UploadPhoenixScores`, on a mix with letter-grade scoring | Never had it | "{mix} scores import from a spreadsheet.", followed by an `Upload file` button |
+| `/Titles`, on Prime 2, which awarded titles PIU Scores has not built (see TITLE-001) | Not built yet | none |
+| `/Titles`, on a mix that never awarded them (see TITLE-001) | Never had it | "Pump It Up didn't award titles until Prime 2." |
+| `/UploadPhoenixScores`, on a mix with letter-grade scoring (see IMPORT-003) | Never had it | "{mix} scores import from a spreadsheet.", followed by an `Upload file` button |
 
 #### Scenario: Import Scores on Prime
 - **GIVEN** a signed-in player's mix in view is Prime

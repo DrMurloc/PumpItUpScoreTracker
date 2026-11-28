@@ -136,7 +136,7 @@ landing, and a PIUGAME connection another account holds (see SIGNMETH-008), MUST
 the username and password are sent directly to the official PIU site and never stored, and `Cancel` and `Connect`
 buttons. `Connect` MUST be unavailable while either field is blank or only spaces. While a connection runs, both
 fields and both buttons MUST be unavailable. The password MUST be emptied after every attempt, whatever its outcome.
-What PIU Scores does with a PIUGAME password is stated by the import spec, and is the same here.
+PIU Scores treats the PIUGAME password here as it does at an import (see IMPORT-014).
 
 #### Scenario: a password left blank
 - **GIVEN** PlayerOne has typed a PIUGAME username in the Connect PIUGAME dialog
@@ -204,8 +204,8 @@ it (see SIGNIN-009).
 ### Requirement: SIGNMETH-012 What PIU Scores publishes when a method is connected or removed
 PIU Scores MUST publish the events in the table, each naming the account and the method, and MUST NOT publish either
 anywhere else: not for a PIUGAME sign-in, not for a PIUGAME connection made on the Sign-In Methods tab, and not when
-a merge, its undo or the account purge moves or deletes sign-in methods. What a Discord connection or disconnection
-does to the account's Discord title roles is stated by the Discord roles spec.
+a merge, its undo or the account purge moves or deletes sign-in methods. A Discord connection or disconnection
+settles the account's Discord title roles (see ROLES-014).
 
 | Event | Published when |
 |---|---|

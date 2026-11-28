@@ -238,9 +238,8 @@ none picked about every mix (see DELIVERY-001, PGSESS-001).
 
 ### Requirement: HOOKS-015 Send a test fires a marked delivery about the maker
 Once a tool's delivery mode is not Nothing and its webhook URL is verified, its maker MUST be offered "Send a test",
-which MUST send one test delivery, as DELIVERY-006 states, on one of the tool's picked mixes or on Phoenix 2 when none
-is picked, and say "Test sent — what came back is on Insights." In PIUGame session mode the button MUST still be
-offered, and pressing it MUST be refused with DELIVERY-006's message, sending nothing.
+which MUST send one test delivery (see DELIVERY-006) and say "Test sent — what came back is on Insights." In PIUGame
+session mode the button MUST still be offered, and pressing it MUST be refused with DELIVERY-006's message, sending nothing.
 
 #### Scenario: a Score Push test
 - **GIVEN** Planner is in Score Push mode with a verified webhook URL and only Phoenix picked
@@ -252,8 +251,8 @@ offered, and pressing it MUST be refused with DELIVERY-006's message, sending no
 While the selected mode is not Nothing, the Delivery card MUST say "A delivery can arrive twice. If PIU Scores
 restarts mid-import, that import is sent again once it comes back — key your handler on the chart and the score's
 recorded time rather than on each delivery being unique. PIUGame session deliveries are the exception: those are never
-re-sent, because the session is gone by then."; when the same scores do arrive again is stated in DELIVERY-014, and a restart mid-import is not one of those
-times.
+re-sent, because the session is gone by then." (see PGSESS-009); when the same scores do arrive again is stated in
+DELIVERY-014, and a restart mid-import is not one of those times.
 
 #### Scenario: choosing Player ping
 - **GIVEN** Planner's mode is Nothing

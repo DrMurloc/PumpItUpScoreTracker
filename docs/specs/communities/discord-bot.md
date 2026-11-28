@@ -64,7 +64,7 @@ SIGNMETH-005).
 | `/piu calc` | this spec (BOT-010, BOT-011) | anyone | the channel |
 | `/piu chart` | this spec (BOT-012 to BOT-014) | anyone | the channel |
 | `/piu suggest` | this spec (BOT-015, BOT-016) | a player whose Discord account is linked | only the invoker |
-| `/piu random` | the random charts spec | anyone; with its `preset` option, a player whose Discord account is linked | the channel |
+| `/piu random` | RANDAPI-009 to RANDAPI-012 | anyone; with its `preset` option, a player whose Discord account is linked | the channel |
 | `/piu register community`, `/piu register weekly`, `/piu register daily`, `/piu register official` | the Discord feeds spec | anyone with Discord's Manage Channels permission in the channel | only the invoker |
 | `/piu unregister` | the Discord feeds spec | anyone with Discord's Manage Channels permission in the channel | only the invoker |
 | `/piu feeds` | the Discord feeds spec | anyone | only the invoker |
@@ -152,7 +152,7 @@ and a request whose choices cannot be worked out MUST be answered with none.
 | Option | Choices stated by |
 |---|---|
 | `song` on `/piu chart` | BOT-012 |
-| `preset` on `/piu random` | the random charts spec |
+| `preset` on `/piu random` | RANDAPI-012 |
 | `name` on `/piu register community`, `feed` on `/piu unregister` | the Discord feeds spec |
 | `community` on `/piu link-server` | ROLES-003 |
 
@@ -276,10 +276,10 @@ site's home page.
 
 | Goal | Picks, on every mix |
 |---|---|
-| Title Hunt | Title Hunt's picks: charts toward the player's next difficulty title and its skill titles, never switched for Pumbility Push's |
-| Score Push | Score Push's picks |
-| Fill Gaps | Fill Gaps' picks |
-| Pumbility Push | Pumbility Push's picks |
+| Title Hunt | Title Hunt's picks (see SUGGEST-007, SUGGEST-008), never switched for Pumbility Push's |
+| Score Push | Score Push's picks (see SUGGEST-009 to SUGGEST-011) |
+| Fill Gaps | Fill Gaps' picks (see SUGGEST-012) |
+| Pumbility Push | Pumbility Push's picks (see SUGGEST-013) |
 
 #### Scenario: a player with nothing left to suggest
 - **GIVEN** PlayerFive's linked account has no Fill Gaps suggestions on Phoenix 2

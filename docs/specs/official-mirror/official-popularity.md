@@ -9,12 +9,13 @@ claims:
 ## Purpose
 
 The official PIU site ranks every chart of Phoenix and Phoenix 2 by how much it was played in the month. PIU Scores
-reads that ranking with each weekly import of the official boards and keeps it with that week, so a chart's place can
-be followed from week to week. The ranking is shown on `/OfficialLeaderboards/Popularity`, by chart or by song, to
-anyone, signed in or not; it feeds the Popularity tier list, which bands each folder's charts by how played they are;
-it gives a chart's details on `/Charts` its two popularity places; and partner tools read it through the API. The
-official site's own behavior is not described here, nor are the weekly import itself (see SWEEP-003), the Official
-Leaderboards header and tabs (see OFFICIAL-001), or the PIU Scores Supplemented reading, which have specs of their own.
+reads that ranking with each weekly import of the official boards and keeps it with that week, so a chart's place can be
+followed from week to week. The ranking is shown on `/OfficialLeaderboards/Popularity`, by chart or by song, to anyone,
+signed in or not; it feeds the Popularity tier list, which bands each folder's charts by how played they are and which
+`GET api/tierlist/popularity` serves (see CTIER-017); it gives a chart's details on `/Charts` its two popularity places;
+and partner tools read it through the API. The official site's own behavior is not described here, nor are the weekly
+import itself (see SWEEP-003), the Official Leaderboards header and tabs (see OFFICIAL-001), or the PIU Scores
+Supplemented reading, which have specs of their own.
 
 ## Requirements
 
@@ -106,10 +107,10 @@ A read MUST show a change from the next time it is read.
 - **THEN** Papasito S20 is at place 2
 
 ### Requirement: POPULAR-006 The Popularity tier list bands each folder by its places
-Each read of the ranking MUST band every chart it matched into the mix's Popularity tier list as it reads them,
-before the week is sealed (see SWEEP-011), keeping its place as the chart's order, against the mean and the sample
-standard deviation of the places read for the charts of its type and level, a place of -1 included in both. The band
-MUST be the first row of the table the chart's place fits, written with the tier list's own category names.
+Each read of the ranking MUST band every chart it matched into the mix's Popularity tier list as it reads them, before
+the week is sealed (see SWEEP-011), keeping its place as the chart's order, against the mean and the sample standard
+deviation of the places read for the charts of its type and level, a place of -1 included in both. The band MUST be the
+first row of the table the chart's place fits, written with the tier list's own category names (see TIERS-006).
 
 | A chart's place, against its folder's mean (m) and standard deviation (s) | Its band |
 |---|---|

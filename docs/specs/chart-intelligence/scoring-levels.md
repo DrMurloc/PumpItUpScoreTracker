@@ -167,15 +167,15 @@ level as the table says; what each does with it, and any copy it keeps, is state
 | The v2 chart API (`GET api/v2/charts`, `GET api/v2/charts/{chartId}`, `GET api/v2/charts/random`) | the kept level, else the listed level |
 | Tier Lists, ordering a section and grouped by Scoring level, on a mix with Phoenix scoring | the kept level, else the listed level |
 | Session highlights and the Discord session cards | the kept level, else the listed level |
-| Suggested Charts, on a scoring level window | the kept level, else the listed level |
+| Suggested Charts, on a scoring level window (see SUGGEST-006) | the kept level, else the listed level |
 | PUMBILITY projections on Phoenix | the kept level, else the listed level |
 | The Discord bot's chart card | the kept level, else the listed level |
 | Similar charts on a chart page | Phoenix's kept level, else Phoenix's listed level, whatever mix is in view; a chart not on Phoenix has none |
 | Charts search, sort and filters | the kept level only |
-| The Chart Randomizer | the kept level only |
+| The Chart Randomizer (see DRAWSET-011) | the kept level only |
 | Similar charts, as they are worked out | the kept level for the reach; a filtered search's Scoring level range falls back to the listed level where there is no kept one |
 | Hardmode charts | the kept level only |
-| March of Murlocs boards | the kept level only |
+| March of Murlocs boards (see MOM-006) | the kept level only |
 
 #### Scenario: a chart with no measurement
 - **GIVEN** a Phoenix S18 has no kept scoring level

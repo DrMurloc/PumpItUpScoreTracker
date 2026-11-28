@@ -27,7 +27,7 @@ left.
 | `/Charts` | the chart search's results |
 | `/TierLists` and `/TierLists/{ChartTypeRoute}/{LevelRoute:int}` | the tier list's chart cards |
 | `/TierLists/{ChartTypeRoute}/{LevelRoute:int}/Breakdown` | the Personalized Breakdown's charts |
-| `/` and `/Home` | the home page's widgets |
+| `/` and `/Home` | the home page's widgets (see HOME-007) |
 | `/WeeklyCharts` | a chart on the page's boards |
 | `/MixChanges` and `/MixChanges/{FromSlug}/{ToSlug}` | the Arrived and Left charts (see MIXDIFF-009) |
 | `/Pumbility`, `/Pumbility/Breakdown`, `/Pumbility/Pool` and `/Pumbility/Hardmode` | the PUMBILITY section's charts |
@@ -57,7 +57,7 @@ pages - except on the pages in the table, and a chart opened again under another
 | `/Tournament/{TournamentId:guid}/Qualifiers` | the tournament's mix |
 | `/MarchOfMurlocs/Planner`, `/MarchOfMurlocs/Planner/{BoardId:guid}` and `/MarchOfMurlocs/Session/{SessionId:guid}` | the plan's or the session's mix |
 | `/Player/{UserIdParam:guid}/Sessions` | the session's mix |
-| `/` and `/Home` | the mix the home page shows |
+| `/` and `/Home` | the mix the home page shows (see HOME-006) |
 | `/MixChanges` | the mix MIXDIFF-009 names |
 
 #### Scenario: a randomizer draw across mixes
@@ -99,7 +99,7 @@ each piece shown only when its condition holds, in the page's language.
 
 ### Requirement: DETAILS-005 The player's own score in the header
 When the page that opened the dialog passes the viewer's best on the chart - the tier lists do - the dialog MUST show
-that score under the identity line, colored and with its standing as the viewer's peer settings say. Choosing one of
+that score under the identity line, colored and with its standing (see PEERS-011, PEERS-021). Choosing one of
 its standing's sources MUST switch the dialog to the `Leaderboard` tab on that source's board, for that opening only:
 the next opening MUST start on the board the page asks for (DETAILS-010).
 
@@ -138,7 +138,7 @@ MUST keep every tab as it was left - a board's scope, say - until the dialog clo
 |---|---|---|
 | `Comments` | as DETAILS-008 and DETAILS-009 say | the chart's comments and the viewer's personal notes |
 | `Leaderboard` | always | the chart's leaderboard |
-| `Chart Stats` | always | the chart's stats and the charts like it; opened from `/Charts`, also the chart's official popularity places where it has them (see CHARTS-019) |
+| `Chart Stats` | always | the chart's stats and the charts like it (see CSTATS-019, SIMILAR-015); opened from `/Charts`, also the chart's official popularity places where it has them (see CHARTS-019, POPULAR-017) |
 | `Steps` | when the chart has a step chart on the mix the dialog shows (see STEPS-001) | the chart's step chart |
 | `Score History` | to a signed-in player | the player's Score History on the chart (see HISTORY-010) and the Record Score form (see RECORD-001); a score saved there from `/TierLists` refreshes the tier list's cards |
 
@@ -181,13 +181,13 @@ until the dialog closes.
 
 | Opened from | Tab | Board |
 |---|---|---|
-| a reported comment's `Open` on `/Admin/Comments` or `/Community/Members`, or `Open thread` on the chart page | `Comments`, standing in the comment's audience with the comment focused | |
+| a reported comment's `Open` on `/Admin/Comments` or `/Community/Members`, or `Open thread` on the chart page | `Comments`, standing in the comment's audience (see COMMENT-002) with the comment focused | |
 | `/MixChanges` | `Chart Stats` (see MIXDIFF-009) | |
 | a standing's source on `/TierLists`, `/Pumbility`, `/Pumbility/Breakdown`, `/Pumbility/Pool` or `/Player/{UserIdParam:guid}/Sessions` | `Leaderboard` | that source's board |
 | any other choice on `/Player/{UserIdParam:guid}/Sessions` | | Competitive Peers, for the player the page belongs to |
 | any other choice on `/Pumbility` | | PUMBILITY peers on a mix that plays by Phoenix 2's PUMBILITY rules, Competitive Peers on any other |
-| `/OfficialLeaderboards`, `/OfficialLeaderboards/Players`, `/OfficialLeaderboards/Rankings` or `/PlayerRankings` | | Official board, with PIU Scores players folded in when the section's `PIU Scores Supplemented` switch is on |
-| `/OfficialLeaderboards/Popularity` | | World, with the Official board folding PIU Scores players in when the section's `PIU Scores Supplemented` switch is on |
+| `/OfficialLeaderboards`, `/OfficialLeaderboards/Players`, `/OfficialLeaderboards/Rankings` or `/PlayerRankings` | | Official board, with PIU Scores players folded in (see SUPPL-007) when the section's `PIU Scores Supplemented` switch is on |
+| `/OfficialLeaderboards/Popularity` | | World, with the Official board folding PIU Scores players in (see SUPPL-007) when the section's `PIU Scores Supplemented` switch is on |
 
 #### Scenario: a remembered tab
 - **GIVEN** PlayerOne last picked `Chart Stats` in the dialog
@@ -205,9 +205,8 @@ until the dialog closes.
 - **THEN** the dialog opens on `Leaderboard` showing the Official board
 
 ### Requirement: DETAILS-011 The last tab picked is remembered
-Every change of tab inside the dialog MUST be remembered as the viewer's last pick under `ChartDetails__Tab` - one
-choice for the dialog wherever it opens, kept where the viewer's other remembered choices are kept - and the tab an
-opening page names MUST NOT be remembered.
+Every change of tab inside the dialog MUST be remembered as the viewer's last pick under `ChartDetails__Tab` (see
+ACCOUNT-014) - one choice for the dialog wherever it opens - and the tab an opening page names MUST NOT be remembered.
 
 #### Scenario: a pick carries to another page
 - **GIVEN** PlayerOne switched the dialog to `Score History` on `/Charts`
@@ -215,11 +214,11 @@ opening page names MUST NOT be remembered.
 - **THEN** the dialog opens on `Score History`
 
 ### Requirement: DETAILS-012 Stepping into a similar chart
-Choosing one of the charts like this one on the `Chart Stats` tab MUST show that chart in the same dialog, on the same
-tab, with a "Back to {song}" link above the video that returns to the chart the page opened. While the dialog shows the
-stepped-into chart it MUST NOT show the To Do bookmark, the player's own score or the official popularity places, and
-its `Comments` tab MUST open with no comment focused. Closing the dialog, or the page opening another chart, MUST end
-the step.
+Choosing one of the charts like this one on the `Chart Stats` tab (see SIMILAR-015) MUST show that chart in the same
+dialog, on the same tab, with a "Back to {song}" link above the video that returns to the chart the page opened. While
+the dialog shows the stepped-into chart it MUST NOT show the To Do bookmark, the player's own score or the official
+popularity places, and its `Comments` tab MUST open with no comment focused. Closing the dialog, or the page opening
+another chart, MUST end the step.
 
 #### Scenario: stepping in
 - **GIVEN** PlayerOne has Anchor's chart open on `Chart Stats`, which lists TRICKL4SH 220 as a chart like it
@@ -233,9 +232,10 @@ the step.
 - **THEN** the dialog shows Anchor's chart with no "Back to" link
 
 ### Requirement: DETAILS-013 Comments and Steps hand off to each other
-When the dialog offers both the `Comments` and `Steps` tabs, choosing a comment's time chip on `Comments` MUST switch
-to `Steps` at that second of the step chart, and choosing `Open in Comments` on the `Steps` tab's comment panel MUST switch
-to `Comments` standing in that comment's audience with the comment focused; on a chart with no step chart a time chip
+When the dialog offers both the `Comments` and `Steps` tabs, choosing a comment's time chip (see STEPCMT-006) on
+`Comments` MUST switch to `Steps` at that second of the step chart, and choosing `Open in Comments` on the `Steps` tab's
+comment panel (see STEPCMT-015) MUST switch to `Comments` standing in that comment's audience (see COMMENT-002) with the
+comment focused; on a chart with no step chart a time chip
 MUST be a label that does nothing. A thread opened this way MUST be for that opening only.
 
 #### Scenario: a time chip

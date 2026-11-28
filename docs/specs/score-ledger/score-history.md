@@ -5,16 +5,16 @@ prefix: HISTORY
 
 ## Purpose
 
-A player's play history keeps every play PIU Scores sees on their charts, whether or not it became their record:
-the plays an official import reads from the official PIU site, plays a tool posts, the stage breaks, and the scores
-a player types or uploads. Each play keeps its score, plate and judgments where its source carried them, a max combo
-solved from them, and, for a stage break, what ended it. A signed-in player reads their own as the Score History on
-a chart; the Sessions page, the API's journal read (see SCOREAPI-006), the step chart's markers (see STEPS-015) and a
-chart's Lowest Passing board (see CHARTLB-017) read the same plays under their own specs. This spec states which plays
-are kept and how, how a play is classified and numbered, what ended a stage break, the Score History list, and the
-maintainer's two re-solves. What becomes a record (see BEST-002), a score's date (see BEST-011), stored sessions (see
-UNDO-001) and deleting a player's history (see BEST-013) have their own specs; the official PIU site's behavior is
-not described here.
+A player's play history keeps every play PIU Scores sees on their charts, whether or not it became their record: the
+plays an official import reads from the official PIU site, plays a tool posts, the stage breaks, and the scores a
+player types or uploads. Each play keeps its score, plate and judgments where its source carried them, a max combo
+solved from them, and, for a stage break, what ended it. A signed-in player reads their own as the Score History on a
+chart; the Sessions page (see SESSION-017, VISIBLE-003), the API's journal read (see SCOREAPI-006), the step chart's
+markers (see STEPS-015) and a chart's Lowest Passing board (see CHARTLB-017) read the same plays under their own
+specs. This spec states which plays are kept and how, how a play is classified and numbered, what ended a stage break,
+the Score History list, and the maintainer's two re-solves. What becomes a record (see BEST-002), a score's date (see
+BEST-011), stored sessions (see UNDO-001) and deleting a player's history (see BEST-013) have their own specs; the
+official PIU site's behavior is not described here.
 
 ## Requirements
 
@@ -191,10 +191,10 @@ when it is kept.
 - **THEN** both stage breaks name SSS+
 
 ### Requirement: HISTORY-009 How a stage break reads on a play
-On a play the Sessions page lists, a stage break MUST show no score, grade or plate, and MUST read as the table says
-for what ended it. {N} MUST be the notes the run judged over the chart's note count on its mix, as a whole percent
-rounded half away from zero and never above 100, and unknown when the stage break has no judgments or the chart has
-no note count; a walk-off's {N} MUST count its judged notes less 51, never fewer than 1.
+On a play the Sessions page lists (see SESSION-017), a stage break MUST show no score, grade or plate, and MUST read
+as the table says for what ended it. {N} MUST be the notes the run judged over the chart's note count on its mix, as a
+whole percent rounded half away from zero and never above 100, and unknown when the stage break has no judgments or
+the chart has no note count; a walk-off's {N} MUST count its judged notes less 51, never fewer than 1.
 
 | What ended it | The play reads |
 |---|---|
@@ -267,11 +267,11 @@ record on another mix in the play history, or a passing XX record, MUST be marke
 - **THEN** that play is an Upscore with a previous best of 900,000
 
 ### Requirement: HISTORY-012 A play's number and the attempts before a clear
-A play's number MUST be how many plays on its chart in its mix the history holds up to and including its time - records,
-plays that never became one, and stage breaks alike - and the All plays list of the session the Sessions page shows
-in full MUST caption a play "Attempt {N}" from its fifth play on. For a New Pass in a stored session, the attempts before the clear MUST be the plays on that chart
-in that session before its first pass with a score, and there MUST be none when that pass was the session's first
-play of the chart.
+A play's number MUST be how many plays on its chart in its mix the history holds up to and including its time -
+records, plays that never became one, and stage breaks alike - and the All plays list (see SESSION-017) of the session
+the Sessions page shows in full MUST caption a play "Attempt {N}" from its fifth play on. For a New Pass in a stored
+session, the attempts before the clear (see HILITE-011) MUST be the plays on that chart in that session before its
+first pass with a score, and there MUST be none when that pass was the session's first play of the chart.
 
 #### Scenario: the fifth attempt
 - **GIVEN** PlayerTwelve's history holds four Phoenix 2 plays on a D24, one of them a stage break

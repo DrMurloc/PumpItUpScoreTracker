@@ -255,3 +255,25 @@ language (see LANG-002). Song, chart, mix, tournament and match names MUST read 
 - **WHEN** they open its settings drawer
 - **THEN** the Reset button reads "Restablecer"
 - **AND** the panel's count row reads "Cards per draw"
+
+### Requirement: RAND-016 On a phone the page docks its actions
+Below 960 pixels wide, `/ChartRandomizer` MUST dock its actions in the bar above the bottom nav (see NAV-016), as the
+table says. Its Copy menu MUST offer "Copy draw results", off while the draw holds no card, "Copy spectate link" once
+the draw has a spectate link (see SPECTATE-001), and "Push to Discord" where the draw can be pushed (see TDRAW-014).
+
+| The page | The bar holds |
+|---|---|
+| a draw in Full screen (see TDRAW-013) | "Clear vetoed ({n})", off while no card is vetoed, and "Redraw"; each reads "Tap again" at the first press and acts at the second |
+| a tournament's draw, for its staff | "Manage tournament" (see TDRAW-007), "New match" and the Copy menu |
+| a tournament's draw, for anyone else | the Copy menu |
+| any other draw | "Edit settings", "Randomize" and the Copy menu |
+
+#### Scenario: a draw on a phone
+- **GIVEN** a visitor has `/ChartRandomizer` open on a screen 390 pixels wide, on no tournament
+- **WHEN** the page opens
+- **THEN** the bar above the bottom nav holds "Edit settings", "Randomize" and the Copy menu
+
+#### Scenario: redrawing in Full screen
+- **GIVEN** a tournament's staff member has its draw in Full screen, 390 pixels wide
+- **WHEN** they press "Redraw" once
+- **THEN** it reads "Tap again" and nothing is drawn yet

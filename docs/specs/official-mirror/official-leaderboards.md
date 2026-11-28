@@ -302,9 +302,9 @@ changes.
 ### Requirement: OFFICIAL-019 The digest posts when a week's import finishes
 When a mix's weekly import finishes, including one the maintainer finishes by hand, and it is not the mix's baseline,
 PIU Scores MUST post one digest card to every Discord channel subscribed to the Official Leaderboards feed for that
-mix, as the Discord feeds spec registers them, composed once for each language those channels use; it MUST post
-nothing when no channel subscribes. The digest MUST read the official highlights, never the supplemented ones. How
-the card renders in Discord is the bot's spec.
+mix (see FEEDS-001), composed once for each language those channels use (see FEEDS-009); it MUST post nothing
+when no channel subscribes. The digest MUST read the official highlights, never the supplemented ones. The card
+renders as every card PIU Scores sends to Discord does (see BOT-017).
 
 #### Scenario: a baseline import
 - **GIVEN** two channels subscribe to the Phoenix 2 Official Leaderboards feed
@@ -352,7 +352,7 @@ APIAUTH-008), read with PIU Scores players folded in
 when `supplemented` is `true` and as the official site published them otherwise; a mix with no finished import MUST
 be refused 404 `not-found` with "No weekly snapshot has been sealed for this mix yet.". Every player MUST carry
 `playerId`, PIU Scores' own number for the board player, `gameTag` in full, `avatarUrl`, the board player's avatar as
-PIU Scores keeps it, or null, and `isSupplemented`, and never a PIU Scores account.
+PIU Scores keeps it, or null, and `isSupplemented`, and never a PIU Scores account (see OPLAYER-019).
 
 | Field | Holds |
 |---|---|

@@ -304,8 +304,7 @@ baselines MUST be left as they are. What the baselines decide is stated by the C
 
 ### Requirement: PIUC-016 The end of a run is announced
 A run that rebuilt the folder baselines MUST then publish `PiuCenterDataIngestedEvent` naming every mix whose baselines
-it rebuilt, and a rebuild of the Speed tier list MUST then start for each of those mixes; what that rebuild does is the
-Speed tier list spec's.
+it rebuilt, and a rebuild of the Speed tier list MUST then start for each of those mixes (see SPEED-001).
 
 #### Scenario: the Monday crawl announces
 - **GIVEN** the banked analysis covers charts on Phoenix and Phoenix 2

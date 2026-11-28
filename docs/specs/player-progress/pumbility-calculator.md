@@ -413,11 +413,11 @@ each mix with its floor: S (970,000) on Phoenix, AA (920,000) for a Phoenix 2 Si
 - **THEN** it says an SSS+ at 24 buys 2.8 levels on Phoenix 2 against 3.5 on Phoenix
 
 ### Requirement: PMBCALC-019 How fresh the average pool is
-Where recurring jobs are not parked (`PreventRecurringJobs`), a mix's average pool MUST be rebuilt by each daily run
-of `process-pumbility-tier-list`, on the schedule the PUMBILITY tier lists spec states, and the page MUST read a mix's
-average pool at most once an hour, or at most once a minute while the mix has never been rebuilt, so a rebuild can take up to
-an hour to show. The maintainer's "Rebuild {mix} PUMBILITY tier lists" on `/Admin` (see NAV-019) MUST rebuild that
-mix's average pool with its tier lists.
+Where recurring jobs are not parked (`PreventRecurringJobs`), a mix's average pool MUST be rebuilt by each daily run of
+`process-pumbility-tier-list` (see PMBTL-007), and the page MUST read a mix's average pool at most once an hour, or at
+most once a minute while the mix has never been rebuilt, so a rebuild can take up to an hour to show. The maintainer's
+"Rebuild {mix} PUMBILITY tier lists" on `/Admin` (see NAV-019) MUST rebuild that mix's average pool with its tier lists
+(see PMBTL-008).
 
 #### Scenario: the first rebuild
 - **GIVEN** Phoenix 2 has never been rebuilt, and the page said so a minute ago

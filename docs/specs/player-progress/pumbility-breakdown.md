@@ -10,9 +10,9 @@ claims:
 The PUMBILITY Breakdown page is the PUMBILITY section's page about what a signed-in player already holds: how close
 their PUMBILITY is to the next title, where the total comes from, how it compares with the players who hold the same
 title, and the fifty charts it is the sum of. It is where a tier list's "Looking for title progress? See the PUMBILITY
-page" lands. It shares the section's header, tabs and pool selector with the other PUMBILITY pages (the PUMBILITY Play
-spec's), and the pools themselves, the per-chart formula, the title ladders and the peers' score colors each have their
-own spec.
+page" lands (see TIERS-020). It shares the section's header, tabs and pool selector with the other PUMBILITY pages (see
+PMBPLAY-001, PMBPLAY-002), and the pools themselves (see RATING-003), the per-chart formula (see PMBCALC-001), the title
+ladders (see TITLE-004) and the peers' score colors (see PEERS-014) each have their own spec.
 Some of the players it compares against come from the official PIU site's PUMBILITY boards as PIU Scores mirrors them
 each week; what the official site does is not described here.
 
@@ -189,18 +189,18 @@ selector moves to MUST give way to the viewer's own.
 - **THEN** the card compares against [P.B] DIAMOND LV.3
 
 ### Requirement: PMBBRK-010 Who holds a band, and the fifty each one holds
-The players holding a band MUST be the PIU Scores players whose PUMBILITY for the pool, on their row of ratings, stands on it - on
-Phoenix, those whose highest difficulty title it is - the viewer among them when they stand on it, and on a mix that
-plays by Phoenix 2's PUMBILITY rules also the official board's players as the table says. Each holder's fifty MUST be
-their fifty highest-valued charts of the pool's chart types at level 10 and above, a chart worth nothing taking no
-place: a PIU Scores player's best non-broken scores with their plates, a board player's published scores priced with
-the plate PIU Scores expects for that score. The viewer's own fifty for PMBBRK-011 to PMBBRK-013 MUST be their fifty
-highest-valued best non-broken scores on the pool's chart types, a chart worth nothing taking no place.
+The players holding a band MUST be the PIU Scores players whose PUMBILITY for the pool, on their row of ratings, stands
+on it - on Phoenix, those whose highest difficulty title it is - the viewer among them when they stand on it, and on a
+mix that plays by Phoenix 2's PUMBILITY rules also the official board's players as the table says. Each holder's fifty
+MUST be their fifty highest-valued charts of the pool's chart types at level 10 and above, a chart worth nothing taking
+no place: a PIU Scores player's best non-broken scores with their plates, a board player's published scores priced with
+the plate PIU Scores expects for that score (see RANKINGS-010). The viewer's own fifty for PMBBRK-011 to PMBBRK-013 MUST
+be their fifty highest-valued best non-broken scores on the pool's chart types, a chart worth nothing taking no place.
 
 | From the mirrored official PUMBILITY board | In the band |
 |---|---|
 | the board read | the latest sealed week's; the combined board for the merged ladder, the singles or doubles board for those ladders; none for a mix that has never swept it |
-| the rows | official rows only, of the players whose whole fifty the mirror can rebuild, as the Rankings and What It Takes spec says |
+| the rows | official rows only, of the players whose whole fifty the mirror can rebuild (see RANKINGS-020) |
 | `AccountId` | a row any PIU Scores account claims, public or private, MUST be left out: that player is counted from their account |
 | `BoardPlayerIds` | one board player each, since the band holds only board players no account claims (see RANKINGS-019) |
 | `Pool` | the holder is in the band when it is at or above the band's threshold and under the next band's |
@@ -310,8 +310,8 @@ chart the fiftieth sits, as a whole percent of the top chart.
 A player's top 50 MUST be grouped into seven bands by what each chart is worth, measured against the mean and the
 population standard deviation of the fifty values, as the table says; a chart on a cut MUST fall in the band above it.
 The bands MUST be listed Highest first, a band holding no chart MUST NOT be listed, and the charts inside a band MUST
-keep their pool order. Each band MUST wear its color from the rarity ramp, Highest prism down to Very Low common, and
-Lowest the grey of an unrecorded chart.
+keep their pool order. Each band MUST wear its color on the rarity scale (see
+THEME-010).
 
 | Band | A chart's value |
 |---|---|
@@ -330,8 +330,8 @@ Lowest the grey of an unrecorded chart.
 
 ### Requirement: PMBBRK-018 What each chart in the top 50 shows
 Each chart MUST show what it is worth in the pool, to two decimals, and MUST wear the passed border; how it reads in
-each density is the table's. A chart's score MUST be colored by where it stands among the viewer's chosen peers, as the
-Peers and score colors spec says, with no peers' figures written on the chart. Choosing a chart MUST open its details
+each density is the table's. A chart's score MUST be colored by where it stands among the viewer's chosen peers (see
+PEERS-021), with no peers' figures written on the chart. Choosing a chart MUST open its details
 dialog (see DETAILS-001), and choosing a source from the score's popover MUST open it on that source's board (see
 DETAILS-010); every chart MUST carry the To Do bookmark (see CHARTS-021).
 
@@ -358,9 +358,9 @@ are kept where every remembered choice is (see ACCOUNT-014).
 - **THEN** the top 50 is shown as the Table
 
 ### Requirement: PMBBRK-020 Download the top 50 as an image
-Download MUST open the Download image dialog for the top 50, and the image MUST hold the same bands, charts and values
-as the list, folded bands included. While the image is built the button MUST give way to a spinner. The image's header
-and file MUST read as the table says, the date being the server's day.
+Download MUST open the Download image dialog (see DLIMG-015) for the top 50, and the image MUST hold the same bands,
+charts and values as the list, folded bands included. While the image is built the button MUST give way to a spinner.
+The image's header and file MUST read as the table says, the date being the server's day.
 
 | Part | Reads |
 |---|---|

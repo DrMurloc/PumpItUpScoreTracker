@@ -19,8 +19,7 @@ the To Do charts still to pass are listed on `/Charts` (see CHARTS-022), and the
 Wherever a tier list shows a folder, a signed-in player MUST find a Folder Stats button, named "Folder Stats" by its
 tooltip, in the bar directly above the charts at every width, and pressing it MUST open a drawer from the right
 headed "Folder Stats" with a Close button, holding the sections below in this order, each shown only as the table
-says. A visitor who is not signed in MUST NOT find the button, and MUST instead see the import card TIERS-019 states,
-its Login button leading to `/Login` and its Import Scores button to `/UploadPhoenixScores`.
+says. A visitor who is not signed in MUST NOT find the button, and MUST instead see the import card (see TIERS-019).
 
 | Section | Shown |
 |---|---|

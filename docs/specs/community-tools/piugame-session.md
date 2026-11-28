@@ -170,9 +170,8 @@ delivery, and MUST NOT end or change the player's import or be shown to the play
 - **AND** PlayerOne's import saves their scores and reports no error
 
 ### Requirement: PGSESS-011 No session goes to a public target where public targets are not allowed
-Where public webhook targets are not allowed (`CommunityTools:AllowPublicWebhookTargets`), a session delivery to a
-target that is not local MUST NOT be sent (see DELIVERY-009), and MUST be recorded as "Delivery rejected" (see
-INSIGHT-007).
+Where public webhook targets are not allowed, a session delivery to a target that is not local MUST NOT be sent (see
+DELIVERY-009), and MUST be recorded as "Delivery rejected" (see INSIGHT-007).
 
 #### Scenario: a public target
 - **GIVEN** public webhook targets are not allowed, and "Example Tracker" in PIUGame session mode posts to `https://tools.example.com/session`

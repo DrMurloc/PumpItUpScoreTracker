@@ -98,12 +98,12 @@ the table gives, and nothing a different item names.
 
 | Item | What goes |
 |---|---|
-| "Chart difficulty ratings" | every difficulty rating the player gave a chart (the tier lists spec states what that does to the lists) |
+| "Chart difficulty ratings" | every difficulty rating the player gave a chart (see TIERS-024) |
 | "Chart preference ratings" | every preference rating the player gave a chart |
 | "Co-op ratings" | every difficulty rating the player gave a player's part of a co-op chart |
 | "Weekly & Daily Step entries" | as WEEKLY-023 says |
-| "Tournament results" | the player's tournament sessions and their photos, qualifier submissions, tournament registrations and tournament roles, but not their March of Murlocs sessions (the qualifiers spec) |
-| "Community memberships" | the player's membership of every community and their highlights in community feeds (the communities spec) |
+| "Tournament results" | the player's tournament sessions and their photos, qualifier submissions, tournament registrations and tournament roles, but not their March of Murlocs sessions (see QUAL-024) |
+| "Community memberships" | the player's membership of every community and their highlights in community feeds (see CMTY-015) |
 
 #### Scenario: deleting one contribution
 - **GIVEN** PlayerFive has rated chart difficulties and holds this week's S21 entry
@@ -184,9 +184,9 @@ admins" and the button the table gives, add "Communities you've only joined are 
 they don't block anything.", and offer only "Close". The communities MUST be read again when the deletion is
 confirmed, and one the player became creator of in between MUST turn the dialog into this list.
 
-| The community | Its button, to the community's Members page |
+| The community | Its button, to the community's Members page (see MEMBERS-001) |
 |---|---|
-| has other members | "Choose a new creator" |
+| has other members | "Choose a new creator" (see MEMBERS-010) |
 | has only the creator | "Delete Community" |
 
 #### Scenario: a creator asks to delete their account
@@ -199,9 +199,9 @@ confirmed, and one the player became creator of in between MUST turn the dialog 
 For a player who is the creator of no community but World and the country communities, "Delete my account" MUST open
 a dialog titled "Delete your account" reading "Everything goes — scores, history, votes, tournament results,
 communities, and the account itself.", then, when they own registered tools, "Your community tools stop working" and
-each tool as "{name} — {n} players lose access", then a field labelled "Type {username} to confirm". Its "Delete my
-account" button MUST stay off until the field holds the username, spaces around it and letter case ignored; "Cancel"
-MUST close the dialog and empty the field.
+each tool as "{name} — {n} players lose access" (see SHARE-012), then a field labelled "Type {username} to
+confirm". Its "Delete my account" button MUST stay off until the field holds the username, spaces around it and
+letter case ignored; "Cancel" MUST close the dialog and empty the field.
 
 #### Scenario: a username typed in lower case
 - **GIVEN** PlayerTen's username is "PlayerTen" and they created no community
@@ -229,8 +229,8 @@ be treated as the table says. It MUST leave World and its country community only
 | The Profile tab of `/Account` | shows the deletion and its "Cancel deletion" (see ACCOUNT-012) |
 | Every page it opens | raises the deletion notice (see DELDATA-015) |
 | Creating a community | refused, and the page fails as a failure inside the live connection does (see PAGE-008) |
-| Being made a community's creator | refused; the Members page says "Could not transfer the community.", in English in every locale |
-| Registering a tool | refused with "Your account is scheduled for deletion, so you can't register a tool right now. Cancel the deletion first if you've changed your mind.", in English in every locale |
+| Being made a community's creator (see MEMBERS-010) | refused; the Members page says "Could not transfer the community.", in English in every locale |
+| Registering a tool (see CONSOLE-005) | refused with "Your account is scheduled for deletion, so you can't register a tool right now. Cancel the deletion first if you've changed your mind.", in English in every locale |
 
 #### Scenario: registering a tool during the window
 - **GIVEN** PlayerTwelve's account is scheduled for deletion and they have signed in again

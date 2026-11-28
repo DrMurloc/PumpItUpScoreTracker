@@ -13,8 +13,9 @@ Passing without signing in, and Competitive Peers where the page names the playe
 boards are about a signed-in viewer's own country, communities, rivals and peers. Which board a host opens on is the
 host's (see CPAGE-018 and DETAILS-010). The Official board and the official rows mixed into the Rivals and PUMBILITY
 peers boards come from PIU Scores' mirror of the official PIU site's chart boards; the official site's own behavior
-is not described here. Who is in a community, who a player's rivals and peers are and how a row is marked as yours, a
-rival's or a clubmate's are their own features' rules, which this board reads.
+is not described here. Who is in a community (see CMTY-007, CMTY-012, CMTY-013), who a player's rivals (see
+RIVAL-017) and peers are (see RATING-009, PMBPLAY-007) and how a row is marked as yours, a rival's or a clubmate's
+(see VISIBLE-005) are their own features' rules, which this board reads.
 
 ## Requirements
 
@@ -54,11 +55,11 @@ CATALOG-002) they hold no rows.
 
 | Board | A public player's best is on it when they are |
 |---|---|
-| World | in World (the communities spec says who World holds) |
-| Region | a member of the viewer's country community |
+| World | in World (see CMTY-012) |
+| Region | a member of the viewer's country community (see CMTY-013) |
 | Community | a member of the community picked (see CHARTLB-006) |
 | Rivals | one of the viewer's rivals, or the viewer (see CHARTLB-013) |
-| Competitive Peers | in World and a competitive peer, on the chart's type, of the player the host names, or of the viewer where it names none |
+| Competitive Peers | in World and a competitive peer on the chart's type (see RATING-009) |
 | PUMBILITY peers | in World and one of the viewer's PUMBILITY peers, or the viewer (see CHARTLB-014) |
 | Official board | (no PIU Scores rows: the chart's mirrored official board, see CHARTLB-011) |
 | Lowest Passing | (their lowest passing score instead, see CHARTLB-017) |
@@ -80,8 +81,8 @@ which is the first of the viewer's communities until another is picked (see CHAR
 - **THEN** the leaderboard shows the World board
 
 ### Requirement: CHARTLB-004 A standing's source opens that source's board
-Where a score's standing names its sources and the viewer chooses one, the board it opens MUST be the one the table
-gives for that source.
+Where a score's standing names its sources (see PEERS-013) and the viewer chooses one, the board it opens MUST be
+the one the table gives for that source.
 
 | Source | Board |
 |---|---|
@@ -169,7 +170,7 @@ MUST show their board tag and the avatar the mirror holds for them, or a placeho
 
 ### Requirement: CHARTLB-010 Marked rows
 Every board MUST mark the viewer's own row and the rows of the viewer's rivals and of the members of their
-communities other than World and the country communities, as the player-visibility spec marks a row; a row from a
+communities other than World and the country communities (see VISIBLE-005); a row from a
 PIU Scores account is matched by its account, and a board player's row only by a board-only rival's tag. On the
 Official board, a row whose board player is linked to a public account MUST be marked as that account, the viewer's
 own linked row MUST be marked as theirs, and a row whose board tag is one of the viewer's board-only rivals, in any
@@ -181,13 +182,13 @@ letter case, MUST be marked as a rival.
 - **THEN** that row is marked as a rival's
 
 ### Requirement: CHARTLB-011 The Official board
-The Official board MUST rank the chart's mirrored official board (the official-players spec says which snapshot that
-is), taking each row as the table says, and MUST name every row by its board tag, never by a PIU Scores name. Under
-the rows it MUST read "Official board data, as of {day month}." with the snapshot's date, and its rows MUST NOT carry
-the asterisk (see CHARTLB-012). Where the host asks for PIU Scores players folded in, the folded-in rows MUST carry an
-edge and the board MUST explain it under the rows: "Rows with this edge come from the player's PIU Scores account, not
-the official board." The board MUST be read the first time it is chosen and kept until another chart or mix is
-shown, or the host's choice to fold players in changes.
+The Official board MUST rank the chart's mirrored official board (see OPLAYER-005), taking each row as the table says,
+and MUST name every row by its board tag, never by a PIU Scores name. Under the rows it MUST read "Official board
+data, as of {day month}." with the snapshot's date, and its rows MUST NOT carry the asterisk (see CHARTLB-012). Where
+the host asks for PIU Scores players folded in (see SUPPL-007), the folded-in rows MUST carry an edge and the board
+MUST explain it under the rows: "Rows with this edge come from the player's PIU Scores account, not the official
+board." The board MUST be read the first time it is chosen and kept until another chart or mix is shown, or the host's
+choice to fold players in changes.
 
 | A mirrored row's | On the board |
 |---|---|
@@ -219,7 +220,7 @@ carry the asterisk, whatever its name.
 - **AND** the board reads "* Official board data, as of 14 Nov." under the rows
 
 ### Requirement: CHARTLB-013 The Rivals board
-The Rivals board MUST rank the viewer's rivals' scores on the chart (the rivals spec says which), board-only rivals'
+The Rivals board MUST rank the viewer's rivals' scores on the chart (see RIVAL-017), board-only rivals'
 mirrored scores among them, together with the viewer's own best where the viewer is in World. Where some of the
 viewer's rivals on the mix have no row on the chart, it MUST read "{n} more rivals have not played this." under the
 rows, after the official note (see CHARTLB-012) and joined to it by " · " when both show.
@@ -232,7 +233,7 @@ rows, after the official note (see CHARTLB-012) and joined to it by " · " when 
 
 ### Requirement: CHARTLB-014 The PUMBILITY peers board
 The PUMBILITY peers board MUST rank, among the bests of the players in World, those of the viewer's PUMBILITY peers on
-the chart's type (the PUMBILITY play spec says who they are) and the viewer's own, together with each board-player peer's
+the chart's type (see PMBPLAY-007) and the viewer's own, together with each board-player peer's
 mirrored score on the chart. Who the peers are MUST be read the first time the board is chosen and kept until another
 chart or mix is shown. An empty board for a viewer with no PUMBILITY peers MUST read "You have no PUMBILITY peers for
 this type yet — a pool of 20 charts lights them up."

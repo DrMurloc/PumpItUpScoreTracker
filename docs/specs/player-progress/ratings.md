@@ -8,15 +8,15 @@ claims:
 
 ## Purpose
 
-On each Phoenix-scored mix - Phoenix, Phoenix 2, Rise and Rise Arcade - PIU Scores keeps one row of ratings per
-player: the three PUMBILITY pools, the CO-OP Rating, the Total Rating, the competitive levels, the highest level
-passed, the number of passes, and an estimate of where the player would place on the official PUMBILITY boards. The
-row is worked out again from the player's records after every announced score batch, and the maintainer can re-price
-a whole mix at once. Pages across the site read it, partner tools read it through two v2 endpoints, and it decides
-who a player's competitive peers are and which playstyle archetype they wear. How each chart is priced is the
-PUMBILITY Calculator spec's (see PMBCALC-001), where a pool would rank on an official board is the official rankings
-spec's, and what a season keeps is the Phoenix 2 seasons spec's. The official PIU site publishes the boards the
-estimate is made against; its behavior is not described here.
+On each Phoenix-scored mix - Phoenix, Phoenix 2, Rise and Rise Arcade - PIU Scores keeps one row of ratings per player:
+the three PUMBILITY pools, the CO-OP Rating, the Total Rating, the competitive levels, the highest level passed, the
+number of passes, and an estimate of where the player would place on the official PUMBILITY boards. The row is worked
+out again from the player's records after every announced score batch, and the maintainer can re-price a whole mix at
+once. Pages across the site read it, partner tools read it through two v2 endpoints, and it decides who a player's
+competitive peers are and which playstyle archetype they wear. How each chart is priced is the PUMBILITY Calculator
+spec's (see PMBCALC-001), where a pool would rank on an official board is the official rankings' (see RANKINGS-018), and
+what a season keeps is the seasons' (see SEASON-011). The official PIU site publishes the boards the estimate is made
+against; its behavior is not described here.
 
 ## Requirements
 
@@ -43,9 +43,9 @@ MUST read zeros, the highest level and the competitive levels as 1.
 - **THEN** their PUMBILITY is 0, their highest level 1 and their competitive levels 1
 
 ### Requirement: RATING-002 Ratings are worked out again after every announced batch
-When a score batch is announced for a player on a Phoenix-scored mix (see BATCH-001), PIU Scores MUST work the
-player's row out again from all of their records on that mix, as they stand, and MUST store each changed chart's
-PUMBILITY and PUMBILITY+ value beside its record. A batch on a legacy mix MUST leave ratings alone. If working the row
+When a score batch is announced for a player on a Phoenix-scored mix (see BATCH-001), PIU Scores MUST work the player's
+row out again from all of their records on that mix, as they stand, and MUST store each changed chart's PUMBILITY and
+PUMBILITY+ value (see MOM-008) beside its record. A batch on a legacy mix MUST leave ratings alone. If working the row
 out fails, the rest of the batch's capture MUST still go on (see HILITE-003). A page that reads the row after it is
 saved MUST see the new figures.
 
@@ -148,7 +148,7 @@ level for that type - Singles for the mix's singles type, Doubles for its double
 the player is among them. For a co-op chart the group MUST be every player with a row of ratings on the mix. The
 player is the one a page names, or else the signed-in viewer; a visitor who is not signed in, with no player named,
 has none. The Competitive Peers board of a chart's leaderboard (see CHARTLB-002) and the count of similar players on a
-tier list folder read this group, which MUST be up to an hour old.
+tier list folder (see FSTATS-004) read this group, which MUST be up to an hour old.
 
 #### Scenario: a singles band
 - **GIVEN** PlayerNine's Phoenix 2 Singles competitive level is 21.3, PlayerTen's 21.9 and PlayerEleven's 22.1
@@ -156,10 +156,11 @@ tier list folder read this group, which MUST be up to an hour old.
 - **THEN** PlayerNine and PlayerTen are among their peers, and PlayerEleven is not
 
 ### Requirement: RATING-010 The estimated places on the official PUMBILITY boards
-On a mix with official boards (Phoenix and Phoenix 2), working a row out MUST also estimate where its pools would
-place on the official PUMBILITY boards the official import mirrors, as the table says, placing each pool by the rule
-the official rankings spec states. A pool the board does not rank MUST have no place. When there is no combined board,
-or any of the boards cannot be read, the row MUST be saved with no places and no as-of date. Rise and Rise Arcade rows MUST carry no estimate.
+On a mix with official boards (Phoenix and Phoenix 2), working a row out MUST also estimate where its pools would place
+on the official PUMBILITY boards the official import mirrors, as the table says, each pool placed on the latest sealed
+week (see SWEEP-011) by the official rankings' rule (see RANKINGS-018). A pool the board does not rank MUST have no
+place. When there is no combined board, or any of the boards cannot be read, the row MUST be saved with no places and no
+as-of date. Rise and Rise Arcade rows MUST carry no estimate.
 
 | From the mirrored board | On the row |
 |---|---|
@@ -176,7 +177,7 @@ or any of the boards cannot be read, the row MUST be saved with no places and no
 ### Requirement: RATING-011 Rising ratings are written into the rating history
 When working a row out after an announced batch raises the PUMBILITY, the Singles or Doubles PUMBILITY, the passes or
 the CO-OP Rating, `PlayerRatingsImprovedEvent` MUST be published, as the table says, and a row MUST be added to the
-player's rating history on that mix with the time, the three new competitive levels, the CO-OP Rating, the passes and
+player's rating history on that mix, which the Competitive Level graph plots (see PROGWID-010), with the time, the three new competitive levels, the CO-OP Rating, the passes and
 the new PUMBILITY. A competitive level rising alone MUST NOT publish it.
 
 | `PlayerRatingsImprovedEvent` field | Value |
@@ -208,9 +209,9 @@ HILITE-012, HILITE-016). One player's failure MUST NOT stop the rest.
 
 ### Requirement: RATING-013 A Phoenix 2 season keeps its own row, quietly
 On Phoenix 2, every row worked out after an announced batch MUST also be worked out the same way over the player's
-records in the running season, at that season's chart levels (see the Phoenix 2 seasons spec), into that season's own
-row, which MUST carry no estimated official place and MUST announce nothing; a failure there MUST leave the all-time
-row as it is and the rest of the capture going on (see HILITE-003).
+records in the running season (see SEASON-005), at that season's chart levels (see SEASON-010), into that season's own
+row (see SEASON-011), which MUST carry no estimated official place and MUST announce nothing; a failure there MUST leave
+the all-time row as it is and the rest of the capture going on (see HILITE-003).
 
 #### Scenario: a season row
 - **GIVEN** a Phoenix 2 season is running, and PlayerFifteen's batch raises a D24 record in it
@@ -234,9 +235,9 @@ community's leaderboard drops its Playstyle column at those widths.
 
 | Surface | The average | Shown when |
 |---|---|---|
-| a community's leaderboard | the row's PUMBILITY average score | the player holds 10 or more passes and a PUMBILITY of at least 1 |
+| a community's leaderboard (see CBOARD-005) | the row's PUMBILITY average score | the player holds 10 or more passes and a PUMBILITY of at least 1 |
 | the Hardmode leaderboard (see HARDMODE-005) | the row's PUMBILITY average score | the player holds 10 or more passes and an average above zero |
-| the season recap (see RECAP-011), a board player on the official rankings | the scores of the pool's charts that are worth something | the pool holds 10 or more such charts |
+| the season recap (see RECAP-011), a board player on the official rankings (see RANKINGS-006) | the scores of the pool's charts that are worth something | the pool holds 10 or more such charts |
 
 #### Scenario: an S+ fifty on Phoenix 2
 - **GIVEN** PlayerSixteen holds 600 Phoenix 2 passes and their PUMBILITY pool averages 977,000
@@ -251,11 +252,12 @@ written larger than it was.
 | Figure | Where | Written as |
 |---|---|---|
 | a pool total, and each chart's value in a pool list | the PUMBILITY section's pages | two decimals |
-| a pool total, and the CO-OP Rating on a community's leaderboard | the player page, the home page's Account Stats widget, a community's leaderboard and the Communities directory's World card | rounded to a whole number |
+| a pool total, and the CO-OP Rating on a community's leaderboard | the player page, the home page's Account Stats widget (see PROGWID-004), a community's leaderboard and the Communities directory's World card | rounded to a whole number |
 | a gain of 10 or more | wherever a gain is shown but the Discord session card (see CARD-005) | whole, cut, never rounded up |
 | a gain from 1 to under 10 | wherever a gain is shown but the Discord session card and Suggested Charts' Pumbility Push stamp, which writes every gain whole and cut (see SUGGEST-013) | one decimal, cut |
 | a gain under 1 | wherever a gain is shown but the Discord session card and the Pumbility Push stamp | two decimals, cut |
 | a pool, the CO-OP Rating, a competitive level | the v2 stats answers | to the nearest hundredth |
+| a record's PUMBILITY value | the `Pumbility` column of the /Charts CSV export (see EXPORT-009) | two decimals |
 
 #### Scenario: gains on a session row
 - **GIVEN** three charts' PUMBILITY gains are 137.9, 9.47 and 0.429

@@ -25,7 +25,7 @@ none have their own specs.
 
 ### Requirement: PSCALC-001 The Phoenix score formula
 Wherever PIU Scores works a score out from a play's judgments - the calculator, the Score Breakdown Dialog and the
-bot's answers among them - the score MUST be
+bot's answers (see BOT-011) among them - the score MUST be
 `floor((0.995 × (Perfects + 0.6 × Greats + 0.2 × Goods + 0.1 × Bads) + 0.005 × max combo) ÷ notes × 1,000,000)`,
 where notes is the sum of the five counts and a Miss adds nothing above the line. The same formula MUST hold on every
 mix scored the Phoenix way: Phoenix, Phoenix 2, Rise and Rise Arcade. A play MUST have no score - 0 where a number
@@ -453,12 +453,12 @@ The measured sections MUST be read as the table says, so a new score can take th
 - **THEN** the hold section is drawn from the banked analysis
 
 ### Requirement: PSCALC-022 The Score Breakdown Dialog
-On the Sessions page, a play's judgment strip MUST open the Score Breakdown Dialog when the play has a score and is
-not a stage break. The dialog MUST show the chart's difficulty bubble and song name, a line of the play's source and
-when it was played, the play's recorded score with its letter and plate, its judgment strip, the two bars of
-PSCALC-009 and the next letter of PSCALC-008, both worked from the recorded score on the session's mix. It MUST offer
-"Open in the Score Calculator", a link to `/PhoenixCalculator/{mix}` for the session's mix carrying the play's counts
-(see PSCALC-011), and "Close"; Escape MUST close it too.
+On the Sessions page (see SESSION-019), a play's judgment strip MUST open the Score Breakdown Dialog when the play has
+a score and is not a stage break. The dialog MUST show the chart's difficulty bubble and song name, a line of the
+play's source and when it was played, the play's recorded score with its letter and plate, its judgment strip, the two
+bars of PSCALC-009 and the next letter of PSCALC-008, both worked from the recorded score on the session's mix. It
+MUST offer "Open in the Score Calculator", a link to `/PhoenixCalculator/{mix}` for the session's mix carrying the
+play's counts (see PSCALC-011), and "Close"; Escape MUST close it too.
 
 #### Scenario: from a session to the calculator
 - **GIVEN** PlayerSeven's Phoenix 2 session holds a pass of 731 Perfects, 74 Greats, 11 Goods, 4 Bads, 18 Misses and a max combo of 214

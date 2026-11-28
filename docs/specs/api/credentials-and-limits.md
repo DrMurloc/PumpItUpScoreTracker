@@ -5,29 +5,30 @@ prefix: APIAUTH
 
 ## Purpose
 
-Every call to a v1 or v2 endpoint carries one credential in its `Authorization` header. There are two kinds: a
-player's **personal token** (the API Token on their Account page), which acts as that player on both surfaces, and a
-**tool key** (an API key a toolmaker issues on their tool's console), which acts as the tool on `api/v2/*` alone and
-reads only the players the tool may read. A tool that reads the players who shared with it uses a tool key; anything
-that records a player's scores uses that player's personal token. Here v1 means the partner endpoints under
-`api/charts`, `api/phoenixScores`, `api/tierlist`, `api/tournaments` and `api/weeklyCharts`. This spec says how each
-credential is presented, what each reaches, which player a v2 request may address, how many requests v2 takes from
-one credential, and which web pages may call the API from a browser. Which players have shared with a tool, the
-console that issues and revokes keys and its activity tallies, and the conventions every answer follows have their
-own specs. The tools and scripts that hold the credentials are not described here.
+Every call to a v1 or v2 endpoint carries one credential in its `Authorization` header. There are two kinds: a player's
+**personal token** (the API Token on their Account page), which acts as that player on both surfaces, and a **tool key**
+(an API key a toolmaker issues on their tool's console), which acts as the tool on `api/v2/*` alone and reads only the
+players the tool may read. A tool that reads the players who shared with it uses a tool key; anything that records a
+player's scores uses that player's personal token. Here v1 means the partner endpoints under `api/charts`,
+`api/phoenixScores`, `api/tierlist`, `api/tournaments` and `api/weeklyCharts`. This spec says how each credential is
+presented, what each reaches, which player a v2 request may address, how many requests v2 takes from one credential, and
+which web pages may call the API from a browser. Which players have shared with a tool (see SHARE-001), the console that
+issues and revokes keys (see CONSOLE-020, CONSOLE-021) and counts their activity (see INSIGHT-003), and the conventions
+every answer follows (see APICONV-004) have their own specs. The tools and scripts that hold the credentials are not
+described here.
 
 ## Requirements
 
 ### Requirement: APIAUTH-001 Two credentials, and what each reaches
 The API MUST accept the two credentials below, each reaching what the table gives, and every call MUST act as the
-subject its credential names. A player's personal token MUST be shown on their Account page, where New Token issues a
-fresh one; a tool key MUST be one issued for a registered tool on its console.
+subject its credential names. A personal token MUST be one its player's Account page issued (see ACCOUNT-013); a
+tool key MUST be one issued for a registered tool on its console (see CONSOLE-020).
 
 | | Personal token | Tool key |
 |---|---|---|
 | Acts as | the token's own player | the tool, never a player |
 | `api/*` (v1) | every endpoint | refused, `401` |
-| `api/v2/players/*` and `api/v2/charts/{chartId}/scores` | the token's own player alone (see APIAUTH-006, APIAUTH-007) | the players the tool may read |
+| `api/v2/players/*` and `api/v2/charts/{chartId}/scores` | the token's own player alone (see APIAUTH-006, APIAUTH-007) | the players the tool may read (see SHARE-001) |
 | every other `api/v2/*` read, the catalog and the official boards among them | answered | answered, the same as for a personal token |
 | writes, on either surface | made as the token's player | never (see APIAUTH-005) |
 
@@ -82,9 +83,9 @@ credential: a request that carries only the site's sign-in cookie MUST be answer
 - **THEN** the answer is `401` with no body
 
 ### Requirement: APIAUTH-004 A tool key works until it is revoked, expires or its tool is deleted
-A tool key MUST authenticate from the moment it is issued until it is revoked, its expiry passes or its tool is
-deleted, and from the next request after any of these it MUST be refused (see APIAUTH-003); nothing else ends it, and
-a key issued with no expiry MUST NOT expire.
+A tool key MUST authenticate from the moment it is issued until it is revoked (see CONSOLE-021), its expiry passes or
+its tool is deleted (see CONSOLE-017, PURGE-004), and from the next request after any of these it MUST be refused (see
+APIAUTH-003); nothing else ends it, and a key issued with no expiry MUST NOT expire.
 
 #### Scenario: a revoked key
 - **GIVEN** the maker of "Example Tracker" revokes the key named "nightly-sync"
@@ -127,7 +128,7 @@ id is readable with this credential.", the same answer an id no account holds ge
 | Personal token | the token's own player's id | the token's own player |
 | Personal token | any other id, or text that is not an id | `404` |
 | Tool key | `me`, in any letter case | `400` `tool-has-no-self` (see APIAUTH-005) |
-| Tool key | the id of a player the tool may read | that player |
+| Tool key | the id of a player the tool may read (see SHARE-001) | that player |
 | Tool key | any other id, or text that is not an id | `404` |
 
 #### Scenario: a personal token asks for someone else
@@ -142,11 +143,11 @@ id is readable with this credential.", the same answer an id no account holds ge
 
 ### Requirement: APIAUTH-007 The v2 player lists hold only the players the credential may read
 `GET api/v2/players`, `GET api/v2/players/stats` and `GET api/v2/charts/{chartId}/scores` MUST start from the players
-the credential may read: a personal token's own player alone, or the players a tool may read. A `community` filter on
-the first two MUST only narrow that set, to the community's members as the reader sees them - the tool's maker for a
-tool key, the token's player for a personal token; an empty `community` MUST be no filter, and a community the reader
-may not see MUST be answered `404`, "No community by that name is readable with this credential.", as an unknown name
-is.
+the credential may read: a personal token's own player alone, or the players a tool may read (see SHARE-001). A
+`community` filter on the first two MUST only narrow that set, to the community's members as the reader sees them - the
+tool's maker for a tool key, the token's player for a personal token (see CMTY-006); an empty `community` MUST be no
+filter, and a community the reader may not see MUST be answered `404`, "No community by that name is readable with this
+credential.", as an unknown name is.
 
 #### Scenario: a personal token lists players
 - **GIVEN** PlayerOne's personal token

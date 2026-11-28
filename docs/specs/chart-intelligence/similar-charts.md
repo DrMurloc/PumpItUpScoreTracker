@@ -91,7 +91,7 @@ every surface MUST leave out a similar chart that mix does not hold.
 | Charts like this in the chart page's first response | the matches, best first, as links (see CPAGE-019) |
 | Charts like this on the chart details dialog's `Chart Stats` tab | the matches, best first (see SIMILAR-015) |
 | The `/piu chart` card's "Similar charts" (see BOT-013) | the first five similar charts, best first, whatever their score, each with its match percentage |
-| Suggested Charts' Hot Streak goal | matches only |
+| Suggested Charts' Hot Streak goal (see SUGGEST-016) | matches only |
 | `GET api/v2/charts/{chartId}/similar` | worked out when asked, never read from the graph (see SIMILAR-016) |
 
 #### Scenario: the Discord card

@@ -6,15 +6,15 @@ prefix: PEERS
 ## Purpose
 
 A signed-in player chooses on the Peers & score colors tab of `/Account` who their peers are - their rivals, their
-competitive level, their PUMBILITY peers and any of their communities, together - which color system paints their
-own scores, and what makes a score glow. Wherever the site shows a player's own Phoenix-scored score - the tier
-lists, Chart Details, the chart page, the Import Scores results, the PUMBILITY pages and the Sessions page - that score is
-measured against those peers: its standing is printed as a place, tapping the score explains it source by source,
-and its color and glow follow the player's choices. This spec owns that standing and its color. Who is in each
-source is the source's own spec's (the competitive band, the PUMBILITY peers, a player's rivals, World and the
-country communities), as is the difficulty glow switch that shares the tab, and which boards a standing's sources
-open. Board players and board-only rivals are counted from PIU Scores' copy of the official PIU site's weekly
-boards; the official site's own behavior is not described here.
+competitive level, their PUMBILITY peers and any of their communities, together - which color system paints their own
+scores, and what makes a score glow. Wherever the site shows a player's own Phoenix-scored score - the tier lists,
+Chart Details, the chart page, the Import Scores results, the PUMBILITY pages and the Sessions page - that score is
+measured against those peers: its standing is printed as a place, tapping the score explains it source by source, and
+its color and glow follow the player's choices. This spec owns that standing and its color. Who is in each source is
+the source's own spec's (the competitive band, the PUMBILITY peers, a player's rivals, World and the country
+communities, see CMTY-012, CMTY-013), as is the difficulty glow switch that shares the tab (see HMLIST-011), and
+which boards a standing's sources open. Board players and board-only rivals are counted from PIU Scores' copy of the
+official PIU site's weekly boards; the official site's own behavior is not described here.
 
 ## Requirements
 
@@ -29,7 +29,7 @@ saved"; leaving the tab without saving MUST discard every change made on it.
 | (lede) | "Who your scores are measured against on this site, and how that measurement paints them. Projections, personalized tier lists and Discord cards keep the peer groups they are calibrated on." |
 | Who are your peers | "Pick any of these. Your peers are everyone in the groups you tick, together. You are never one of your own peers.", the peer sources (PEERS-003) and the tally (PEERS-005) |
 | Color your scores by | the nine color systems (PEERS-014), under "The standing ("#6 of 94 peers") always prints beside the score, whatever you pick here." |
-| Glow | "One rule. The glow says a score crossed the line you set; the two grade options can also brighten as a score closes in.", the glow rules (PEERS-016) and Show difficulty glow, whose meaning is the Hardmode charts spec's |
+| Glow | "One rule. The glow says a score crossed the line you set; the two grade options can also brighten as a score closes in.", the glow rules (PEERS-016) and Show difficulty glow (see HMLIST-011) |
 | Preview | the sample scores of PEERS-020 |
 | Save | the button that writes the tab |
 
@@ -40,9 +40,9 @@ saved"; leaving the tab without saving MUST discard every change made on it.
 
 ### Requirement: PEERS-002 The choice paints scores, and calibrates nothing
 A player's peer choice MUST change only where their own scores stand and how they are painted, together with two
-readers that are their own specs': Suggested Charts' reading of that standing and the Account Stats widget's list of
-the player's peers. It MUST NOT change projected scores, the personalized tier lists, the PUMBILITY pages' own peers
-or any Discord card, which keep the peer groups they are built on.
+readers: Suggested Charts' reading of that standing (see SUGGEST-015) and the Account Stats widget's list of the
+player's peers (see PROGWID-006). It MUST NOT change projected scores, the personalized tier lists, the PUMBILITY
+pages' own peers or any Discord card, which keep the peer groups they are built on.
 
 #### Scenario: rivals as peers
 - **GIVEN** PlayerTwo ticks Rivals alone and saves
@@ -60,7 +60,7 @@ being measured; a source with nobody in it on that mix or type MUST count nobody
 | Rivals | "Everyone on your rivals roster, board-only rivals included — their standings come from the weekly official board, so they only count on the charts it publishes." | every rival the player holds (see RIVAL-002), board-only rivals included (see PEERS-008) |
 | Competitive level | "Players within half a level of you, per chart type — today's definition." | the player's competitive peers for the chart's type (see RATING-009), on the mix's singles and doubles types only (see RATING-003) |
 | PUMBILITY peers | "Players whose pool of the type sits within 500 below and 250 above yours. On Phoenix 1 this group is empty." | the player's PUMBILITY peers for the chart's type (see PMBPLAY-007), board players included, on the mix's singles and doubles types only, on a mix that plays by Phoenix 2's PUMBILITY rules, and only when the player measured is the viewer |
-| each community, under Communities ("Members of the communities you tick. Your country and World are communities too.") | none | the community's members other than those it has banned, while the player is still a member of it |
+| each community, under Communities ("Members of the communities you tick. Your country and World are communities too.") | none | the community's members other than those it has banned (see MEMBERS-009), while the player is still a member of it (see CMTY-008) |
 
 #### Scenario: one player in two sources
 - **GIVEN** PlayerThree ticks Rivals and the community Night Owls, and PlayerFour is both their rival and a Night Owls member

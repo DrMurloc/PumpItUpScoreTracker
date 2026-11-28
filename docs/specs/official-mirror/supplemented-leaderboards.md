@@ -192,7 +192,7 @@ Every read in the table MUST use the official rows only, whatever the switch say
 | a board player's PUMBILITY pool, board players as peers, and a chart's official board depth | RANKINGS-020, PEERS-008 |
 | the official highlights, the record books behind World firsts and New #1s, and the weekly digest posted to Discord | OFFICIAL-005, OFFICIAL-019 |
 | the tags that left the boards | RENAME-001 |
-| the Official Scores tier list | the community tier lists spec |
+| the Official Scores tier list | CTIER-011 |
 | Hardmode's Official Boards tab, its rows and its playstyles | HARDMODE-007, RANKINGS-021 |
 | a chart's Official board in the chart details dialog opened anywhere outside This Week, Rankings, Players and Popularity | DETAILS-010 |
 | every `api/v2/official/*` read that is not asked for the supplemented reading | SUPPL-012 |

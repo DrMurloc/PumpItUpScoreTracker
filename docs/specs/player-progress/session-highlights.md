@@ -7,17 +7,17 @@ claims:
 
 ## Purpose
 
-Every announcement of saved scores (see BATCH-001) is captured once: each score it names is checked for the
-highlights it earned - a chart in the player's PUMBILITY top 50, a top score among peers, a folder debut and the rest -
-and the milestones the announcement reached are recorded: a PUMBILITY gain, a raised competitive level, a title
-completed, a Folder Lamp, a better estimated place on an official PUMBILITY board. Both are written when the
+Every announcement of saved scores (see BATCH-001) is captured once: each score it names is checked for the highlights
+it earned - a chart in the player's PUMBILITY top 50, a top score among peers, a folder debut and the rest - and the
+milestones the announcement reached are recorded: a PUMBILITY gain, a raised competitive level, a title completed, a
+Folder Lamp, a better estimated place on an official PUMBILITY board (see RANKINGS-018). Both are written when the
 announcement is captured and kept as they were, so a session still says what it earned after the player's top 50 has
-moved on. The capture then publishes one event that the Sessions page, the Discord session card, the highlight feeds,
-the Phoenix Recap and the score batches read. This spec says which highlights and milestones exist, what earns each,
-what each carries, what a failure costs and what deletes them. How the Sessions page and the session card draw them,
-what the Hardmode switch hides from them, and the ratings, titles, folder standings, Hardmode pools and seasons themselves, each
-have their own spec. The official PIU site's boards are read only through the official-mirror specs; their behavior is
-not described here.
+moved on. The capture then publishes one event that the Sessions page, the Discord session card, the highlight feeds
+(see BIGWIN-001), the Phoenix Recap and the score batches read. This spec says which highlights and milestones exist,
+what earns each, what each carries, what a failure costs and what deletes them. How the Sessions page and the session
+card (see CARD-006, CARD-012) draw them, what the Hardmode switch hides from them, and the ratings, titles, folder
+standings, Hardmode pools and seasons themselves, each have their own spec. The official PIU site's boards are read only
+through the official-mirror specs; their behavior is not described here.
 
 ## Requirements
 
@@ -34,7 +34,7 @@ Lamps a second time, so the Sessions page lists each twice, and keeps its big wi
 | Ratings | the player's row of ratings (see RATING-002), the Raised competitive level highlight (HILITE-012), the PUMBILITY gains (HILITE-013) and the rating milestones (HILITE-016) | the mix uses legacy scoring |
 | Titles | the player's saved titles (see TITLE-013), and the title milestones and title progress of HILITE-021 | the mix has no title list it keeps |
 | Hardmode | the player's Hardmode pools (see HARDMODE-004), the Hardmode fifty highlight (HILITE-014) and the Hardmode milestones (HILITE-015) | never |
-| Season | the running season's row of ratings (see RATING-013) | the mix has no seasons, or no open season holds the present moment |
+| Season | the running season's row of ratings (see RATING-013) | the mix has no seasons, or no open season holds the present moment (see SEASON-005) |
 
 #### Scenario: a session with nothing of note
 - **GIVEN** PlayerOne's announcement on Phoenix 2 names one Upscore on an S12 far below their level, outside their top 50
@@ -163,13 +163,13 @@ level, co-op folders included.
 - **THEN** that D23 earns the Nearly complete folder highlight
 
 ### Requirement: HILITE-009 Folder debut
-A New Pass whose record is a pass MUST earn the Folder debut highlight when it is one of the player's first three
-passes ever of that chart type and level and the level is at or above their competitive level for that type as it
-stood before the announcement, rounded down - singles and doubles reading their own levels, every other type the
-overall level, so a co-op chart, whose level is its player count, debuts only for a player whose overall level is
-below its count plus one. When one announcement holds more new passes than first-three places are left, the places
-MUST go to the charts with the highest scoring level, then the highest score. Each MUST carry which of the first three
-it was, counting the passes the player held there before.
+A New Pass whose record is a pass MUST earn the Folder debut highlight when it is one of the player's first three passes
+ever of that chart type and level and the level is at or above their competitive level for that type as it stood before
+the announcement, rounded down - singles and doubles reading their own levels, every other type the overall level, so a
+co-op chart, whose level is its player count, debuts only for a player whose overall level is below its count plus one.
+When one announcement holds more new passes than first-three places are left, the places MUST go to the charts with the
+highest scoring level (see SCLVL-001, SCLVL-008), then the highest score. Each MUST carry which of the first three it
+was, counting the passes the player held there before.
 
 #### Scenario: three new passes, two places left
 - **GIVEN** PlayerNine, Doubles competitive level 22.6, holds one D22 pass
@@ -180,7 +180,7 @@ it was, counting the passes the player held there before.
 ### Requirement: HILITE-010 Official board placement
 On Phoenix and Phoenix 2, the mixes with official boards, a score whose record is a pass with a score MUST earn the
 Official board placement highlight when its estimated place on the chart's mirrored official board falls inside that
-board's depth, as the official players spec estimates it, and MUST carry what the table gives.
+board's depth, as it is estimated (see OPLAYER-006), and MUST carry what the table gives.
 
 | From the official placement estimate | On the highlight |
 |---|---|

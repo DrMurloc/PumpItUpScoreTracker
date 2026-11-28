@@ -8,15 +8,15 @@ claims:
 ## Purpose
 
 The PUMBILITY tier list is the PUMBILITY choice under Ranked by and Shown Difficulty on the tier list page (see
-TIERS-005): it ranks a folder's charts by how many players keep each one in their top 50 of the folder's chart type,
-so its tiers say what a chart is worth to a player's PUMBILITY rather than how hard it is. The other lists - Pass
+TIERS-005): it ranks a folder's charts by how many players keep each one in their top 50 of the folder's chart type, so
+its tiers say what a chart is worth to a player's PUMBILITY rather than how hard it is. The other lists - Pass
 Difficulty, Score Difficulty, PG and Chabala - rank how hard a chart is to pass or to score (see CTIER-001); the page,
 its views and its folders are the Tier Lists spec's. This spec owns the PUMBILITY tier list's seven tier names, from
 `Staple` to `Poor`, and the banding that puts a chart in one of them, which the PUMBILITY Play page's prevalence (see
-PMBPLAY-016) and Suggested Charts read too. A nightly job, `process-pumbility-tier-list`, counts every player's full
-pools for each mix with PUMBILITY; anyone may read the community list, and a signed-in player may read it against
-their own peers. Which charts make up a player's pools, what a chart is worth, who a player's PUMBILITY peers are and
-the colors the tiers wear are other specs' rules, cited where they are relied on.
+PMBPLAY-016) and Suggested Charts (see SUGGEST-019, SUGGEST-020) read too. A nightly job, `process-pumbility-tier-list`,
+counts every player's full pools for each mix with PUMBILITY; anyone may read the community list, and a signed-in player
+may read it against their own peers. Which charts make up a player's pools, what a chart is worth, who a player's
+PUMBILITY peers are and the colors the tiers wear are other specs' rules, cited where they are relied on.
 
 ## Requirements
 

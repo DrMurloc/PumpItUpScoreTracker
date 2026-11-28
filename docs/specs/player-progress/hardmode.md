@@ -8,15 +8,15 @@ claims:
 ## Purpose
 
 Hardmode is a second PUMBILITY number on Phoenix 2: the same per-chart formula, summed over a player's best scores on
-the week's Hardmode charts - the rarest slice of every folder, rebuilt each Sunday by the Hardmode charts spec -
+the week's Hardmode charts - the rarest slice of every folder, rebuilt each Sunday (see HMLIST-001) -
 instead of over the whole record book. Every signed-in player has three Hardmode pools (All, Singles and Doubles), a
 place on the Hardmode leaderboard beside the other PIU Scores players, and a list of which charts qualify, all on the
 Hardmode tab of the PUMBILITY section at `/Pumbility/Hardmode`. The leaderboard has a second tab for players on the
 official boards, priced from the mirrored chart boards. A per-player Hardmode switch, off for every account until the
 player turns it on, decides whether Hardmode also shows on their sessions, their Discord session cards and the
 highlight feeds; the number and the place are kept either way, and the Sessions page advertises Hardmode to a player
-who has it off. The PUMBILITY section's header and tabs, the week's chart list, the Discord card's lines and the
-highlights a session carries each have their own spec.
+who has it off. The PUMBILITY section's header and tabs (see PMBPLAY-001), the week's chart list (see HMLIST-004),
+the Discord card's lines (see CARD-018) and the highlights a session carries (see HILITE-014) each have their own spec.
 
 ## Requirements
 
@@ -34,12 +34,12 @@ charts." in their place.
 - **THEN** it reads, top to bottom, the number, the Hardmode switch row, the Hardmode leaderboard, "Titles, on Hardmode", "Your Hardmode pool" and "Which charts qualify"
 
 ### Requirement: HARDMODE-002 A Hardmode pool is the best fifty qualifying charts
-A player's three Hardmode pools on a mix MUST each be the sum of the fifty highest values among the player's
-personal bests on the week's Hardmode charts that the pool takes, each best priced by the mix's PUMBILITY per-chart
-formula (see PMBCALC-001) at its plate, or at the plate its score is expected to carry when it has none. A broken best, a best with no
-score and a best priced at zero MUST NOT count. A pool MUST have no minimum size: a pool holding three charts is the
-sum of those three. Each pool's held count MUST be the number of charts it sums, at most 50, counted in that pool's
-own charts. A total MUST NOT be rounded before a page shows it.
+A player's three Hardmode pools on a mix MUST each be the sum of the fifty highest values among the player's personal
+bests on the week's Hardmode charts (see HMLIST-004) that the pool takes, each best priced by the mix's PUMBILITY
+per-chart formula (see PMBCALC-001) at its plate, or at the plate its score is expected to carry when it has none. A
+broken best, a best with no score and a best priced at zero MUST NOT count. A pool MUST have no minimum size: a pool
+holding three charts is the sum of those three. Each pool's held count MUST be the number of charts it sums, at most 50,
+counted in that pool's own charts. A total MUST NOT be rounded before a page shows it.
 
 | Pool | The charts it takes |
 |---|---|
@@ -91,11 +91,11 @@ only as the table says; the PIU Scores leaderboard and every place on it MUST re
 - **AND** they are no longer on the PIU Scores leaderboard
 
 ### Requirement: HARDMODE-005 The PIU Scores leaderboard lists the players the viewer may see
-The Hardmode leaderboard MUST open on its PIU Scores tab, over the pool selected on the tab, and MUST list every
-account whose stored total on that pool is above zero, highest first, among public accounts and the viewer's own
-account, whether or not the viewer's is public. Places MUST be numbered over the rows listed, from 1, and MUST be
-colored as a place on a board is (see THEME-007). Each row MUST read as the table says, and the rows MUST mark the
-viewer, their rivals and members of their communities the way every leaderboard row does. The board MUST NOT show a
+The Hardmode leaderboard MUST open on its PIU Scores tab, over the pool selected on the tab, and MUST list every account
+whose stored total on that pool is above zero, highest first, among public accounts and the viewer's own account,
+whether or not the viewer's is public. Places MUST be numbered over the rows listed, from 1, and MUST be colored as a
+place on a board is (see THEME-007). Each row MUST read as the table says, and the rows MUST mark the viewer, their
+rivals and members of their communities the way every leaderboard row does (see VISIBLE-005). The board MUST NOT show a
 player's ordinary PUMBILITY.
 
 | Column | What it shows |
@@ -125,16 +125,15 @@ pool.
 - **THEN** no standing line is shown above the leaderboard
 
 ### Requirement: HARDMODE-007 The Official Boards tab lists board players
-The Official Boards tab MUST list, over the selected pool, every board player not linked to a PIU Scores account at
-the last rebuild of the week's Hardmode charts whose Hardmode total on that pool is above zero, highest first, with
-places numbered from 1. A board player's three pools MUST be built as HARDMODE-002 builds them, from the charts their
-PUMBILITY pool holds, as the official rankings price it, that are on the week's Hardmode charts, and MUST be written
-again, all at once, only when the week's Hardmode charts are rebuilt. Each row MUST show the board player's tag in
-place of a player, the playstyle the official rankings give them, and the same held and PUMBILITY columns as the
-PIU Scores tab, and a board player whose
-tag has since been linked to an account MUST carry the linked mark only when that account is public. A rival's tag
-MUST mark its row as a rival's. The tab MUST say "Official-board players. Their pools are rebuilt from the mirrored
-chart boards, which only exist at level 20 and up — so a board player's Hardmode pool is level-20-plus by
+The Official Boards tab MUST list, over the selected pool, every board player not linked to a PIU Scores account at the
+last rebuild of the week's Hardmode charts whose Hardmode total on that pool is above zero, highest first, with places
+numbered from 1. A board player's three pools MUST be built as HARDMODE-002 builds them, from the board player's priced
+charts (see RANKINGS-021) that are on the week's Hardmode charts, and MUST be written again, all at once, only when the
+week's Hardmode charts are rebuilt. Each row MUST show the board player's tag in place of a player, the playstyle the
+official rankings give them (see RANKINGS-006), and the same held and PUMBILITY columns as the PIU Scores tab, and a
+board player whose tag has since been linked to an account MUST carry the linked mark only when that account is public.
+A rival's tag MUST mark its row as a rival's. The tab MUST say "Official-board players. Their pools are rebuilt from the
+mirrored chart boards, which only exist at level 20 and up — so a board player's Hardmode pool is level-20-plus by
 construction."
 
 #### Scenario: a board player who links between rebuilds
@@ -176,10 +175,10 @@ example charts, and MUST NOT show before the Hardmode charts have ever been buil
 "Your Hardmode pool" MUST list the selected pool's charts - the ones HARDMODE-002 sums - grouped in the bands below by
 how far each chart's value stands from the pool's mean, measured in the pool's standard deviations, a band with no
 charts left out, highest value first within a band. Each chart MUST show its value with two decimals: in the card's
-corner in Comfortable and Compact, where Compact also shows its letter grade in the other corner, and in a Value
-column in Table, beside #, Song Name, Chart and My Score. The density MUST be remembered (`Density__HardmodePool`), as
-MUST the collapsed bands (`HardmodePool__CollapsedTiers`). An empty pool MUST say "Nothing in your Hardmode pool yet —
-every non-broken pass on a qualifying chart takes a slot."
+corner in Comfortable and Compact, where Compact also shows its letter grade in the other corner, and in a Value column
+in Table, beside #, Song Name, Chart and My Score (see PEERS-021). The density MUST be remembered
+(`Density__HardmodePool`), as MUST the collapsed bands (`HardmodePool__CollapsedTiers`). An empty pool MUST say "Nothing
+in your Hardmode pool yet — every non-broken pass on a qualifying chart takes a slot."
 
 | Band | Its charts' distance from the mean |
 |---|---|
@@ -196,7 +195,7 @@ every non-broken pass on a qualifying chart takes a slot."
 
 ### Requirement: HARDMODE-011 The pool downloads as a picture
 While "Your Hardmode pool" holds at least one chart, a Download button beside its densities MUST open the Download
-image dialog for the pool's bands, each chart's tile carrying its value, under the header in the table.
+image dialog (see DLIMG-001) for the pool's bands, each chart's tile carrying its value, under the header in the table.
 
 | Part | It reads |
 |---|---|
@@ -235,11 +234,11 @@ list MUST say "This folder has nothing in the Hardmode list." The density MUST b
 - **THEN** "Which charts qualify" opens on Singles 21
 
 ### Requirement: HARDMODE-013 A qualifying chart is not played, outside your 50, or in your pool
-Each chart of the folder MUST be in one of three sections, in the order of the table, a section with no charts left
-out. The folder's charts MUST be numbered from 1 rarest first - fewest weighted holds first, then by song name
-ignoring letter case - and each section MUST list its charts in that order. Each card MUST say "held by nobody" or
-"held by {players}", the number of players whose PUMBILITY pools hold it as the week's Hardmode charts count them, and its state, and the Table density MUST show the same as #rarity, Song Name, Chart, My
-Score and held ("nobody" for none).
+Each chart of the folder MUST be in one of three sections, in the order of the table, a section with no charts left out.
+The folder's charts MUST be numbered from 1 rarest first - fewest weighted holds (see HMLIST-003) first, then by song
+name ignoring letter case - and each section MUST list its charts in that order. Each card MUST say "held by nobody" or
+"held by {players}", the chart's holders (see HMLIST-003), and its state, and the Table density MUST show the same as
+#rarity, Song Name, Chart, My Score and held ("nobody" for none).
 
 | Section | Its charts | Card border | State word |
 |---|---|---|---|
@@ -282,9 +281,9 @@ whichever way it is set.
 | Surface | Read | So a switch flipped later |
 |---|---|---|
 | The player's Sessions page, `/Player/{id}/Sessions` - the latest session in full and the cards of every one before it (see SESSION-020) | each time the page is shown | changes sessions already there, both ways |
-| Their Discord session card | when the card is posted | leaves cards already posted as they went |
+| Their Discord session card (see CARD-018) | when the card is posted | leaves cards already posted as they went |
 | The highlight feeds (see BIGWIN-006) | when the session's wins are kept | leaves wins already kept as they were |
-| The Hardmode tab, the leaderboard, Suggested Charts' Hardmode filter, the difficulty glow | never | - |
+| The Hardmode tab, the leaderboard, Suggested Charts' Hardmode filter (see SUGGEST-018), the difficulty glow | never | - |
 
 #### Scenario: a visitor sees what the owner chose
 - **GIVEN** public PlayerSeventeen has Hardmode off, and their latest session moved their All pool

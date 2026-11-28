@@ -9,8 +9,8 @@ Every account wears one avatar, and it is the picture PIU Scores shows for that 
 player page, leaderboards, search and the Discord cards. While the avatar is on Auto it follows the player's PIUGAME
 profile, and each official import picks up whatever picture the profile wears; a player can instead pin an avatar of
 their own choice from the catalog of avatars the official site publishes, and Back to Auto returns them to the picture
-their last import found. The avatar is managed on the Account page's Profile tab. How an import reads the avatar off
-the official PIU site is the official import's own rule, and the official site's behavior is not described here.
+their last import found. The avatar is managed on the Account page's Profile tab. An import reads the avatar off the
+official PIU site (see IMPMAP-003), and the official site's behavior is not described here.
 
 ## Requirements
 

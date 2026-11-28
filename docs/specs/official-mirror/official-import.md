@@ -22,7 +22,7 @@ import reads from the official site and which board tag it links (see IMPMAP-001
 (see CHECK-001), Recent imports and imports a restart cuts short (see IMPHIST-003), the spreadsheet upload (see
 SHEET-001), Upload XX Scores (see XXUP-001), the Record Score form (see RECORD-001), what becomes a record (see
 BEST-003), how an import is announced (see BATCH-007), the session it opens (see UNDO-001), the Import Scores widget's
-own steps and Mix Changes (see MIXDIFF-001) have their own specs.
+own steps (see QUICKREC-006) and Mix Changes (see MIXDIFF-001) have their own specs.
 
 ## Requirements
 
@@ -42,7 +42,7 @@ rule (see CATALOG-002).
 
 | Way in | Phoenix, Phoenix 2 | Rise, Rise Arcade | XX and the older mixes |
 |---|---|---|---|
-| An official import: Import on the page, the Import Scores widget, or `POST api/phoenixScores/import` (Phoenix only, see IMPORT-019) | yes, on the page | no | no |
+| An official import: Import on the page, the Import Scores widget (see QUICKREC-006), or `POST api/phoenixScores/import` (Phoenix only, see IMPORT-019) | yes, on the page | no | no |
 | Import and check, and the deep scan, from the page's Score check (see CHECK-003) | yes, on the page | no | no |
 | The console script and its CSV, in "Manual import — console script + CSV" (see SHEET-001) | yes, on the page | no | no |
 | A spreadsheet of scores (see SHEET-001) | yes, on the page, in the same panel | yes, on the page | no |
@@ -101,7 +101,7 @@ above the bottom nav (see NAV-016).
 | "Saved on this device", with Forget here | in place of the fields and Remember while the device holds a remembered password (see IMPORT-016) |
 | Game Card | the account's game cards, or the card kept on the account, as IMPORT-006 says |
 | Record broken scores as your best | the player's choice and its help (see BEST-009) |
-| "Sending your scores to {0} or another community tool is managed from {1}." | names PIU Tracker, linking out in a new tab, and Community Tools, linking `/CommunityTools`; the form holds no option that sends the player's session anywhere, and an import hands it only to the tools the player shares it with |
+| "Sending your scores to {0} or another community tool is managed from {1}." | names PIU Tracker, linking out in a new tab, and Community Tools, linking `/CommunityTools`; the form holds no option that sends the player's session anywhere, and an import hands it only to the tools that receive it (see PGSESS-001) |
 | Import | starts an import (see IMPORT-008) |
 
 #### Scenario: nothing typed yet
@@ -171,10 +171,10 @@ player typed MUST stay in their fields.
 - **AND** nothing is imported
 
 ### Requirement: IMPORT-010 When an official import may start
-An official import MUST start only as the table says, whichever way it is started: Import on the page, the Import
-Scores widget, Import and check or the deep scan, or `POST api/phoenixScores/import`. A refused start MUST import
-nothing. A refused Import on the page MUST say what the table gives and MUST leave the page showing what it showed
-before the press - the last run's scores, or the line saying why it failed - with Import usable again; the Score
+An official import MUST start only as the table says, whichever way it is started: Import on the page, the Import Scores
+widget (see QUICKREC-010), Import and check or the deep scan, or `POST api/phoenixScores/import`. A refused start MUST
+import nothing. A refused Import on the page MUST say what the table gives and MUST leave the page showing what it
+showed before the press - the last run's scores, or the line saying why it failed - with Import usable again; the Score
 check says its own (see CHECK-004).
 
 | When | A start | Import on the page says |
@@ -298,7 +298,7 @@ but cannot be unlocked (see IMPORT-016).
 | Control | Forgets |
 |---|---|
 | Forget here, beside "Saved on this device" | the copy on this device |
-| Forget everywhere, in the Import Scores widget's settings | every copy the player's devices hold |
+| Forget everywhere, in the Import Scores widget's settings (see QUICKREC-014) | every copy the player's devices hold |
 | "Also forget my saved PIUGAME password", when an official import is undone (see UNDO-009) | every copy the player's devices hold |
 | Cycle all credential keys, on the admin home (see NAV-020) | every copy every player's devices hold |
 

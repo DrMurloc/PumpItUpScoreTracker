@@ -51,7 +51,7 @@ Whether a batch posts its session card MUST be as the table says; any other anno
 | the player's account cannot be found, or a read the card is built from fails: the player's records, the batch's charts or their scoring levels, the co-op ratings, the player's records on other mixes, the folder counts, or the player's communities and their channels | none for that batch |
 | the weekly board, the Daily Step board or the Hardmode switch cannot be read | the card posts without what it could not read (CARD-007, CARD-008, CARD-018) |
 | capture failed to write and published no event (see HILITE-003) | none |
-| a channel that cannot be reached | that channel alone goes without (see FEEDS-016) |
+| a channel that cannot be reached | that channel alone goes without (see BOT-022, FEEDS-016) |
 | where the bot's token is not set (`Discord:BotToken`, see BOT-002) | none |
 | typed scores still waiting in their score batch | posts once the batch is announced (see BATCH-003) |
 | a save that is neither a New Pass nor an Upscore, or a letter grade on a mix with legacy scoring | none, as it is never announced (see BATCH-001, BATCH-002) |

@@ -7,15 +7,16 @@ claims:
 
 ## Purpose
 
-A signed-in player types a score in one form, the Record Score form, wherever the site offers it: the chart page,
-the Score History tab of a chart's details dialog, the Quick Record button on a chart card on `/Charts`, and the
-Quick Record widget on the home page. A tool does the same for a player with `POST api/phoenixScores`, using that
-player's personal token (see APIAUTH-001). A typed score is the player's own word: it replaces their record on the
-chart, lower or not (see BEST-003), and it is announced the way every typed score is (see BATCH-003). Typing is one of
-the ways scores reach PIU Scores; importing from a PIUGAME account, uploading a spreadsheet, uploading XX letter
-grades and the Plays API each have their own spec, as do what becomes a player's record on a chart, a score's date,
-the grades and awards each mix hands out, saving while an official import runs, the Quick Record widget's own steps,
-Score History, and the API's credentials and conventions. The tools that call the API are not described here.
+A signed-in player types a score in one form, the Record Score form, wherever the site offers it: the chart page, the
+Score History tab of a chart's details dialog, the Quick Record button on a chart card on `/Charts`, and the Quick
+Record widget on the home page. A tool does the same for a player with `POST api/phoenixScores`, using that player's
+personal token (see APIAUTH-001). A typed score is the player's own word: it replaces their record on the chart, lower
+or not (see BEST-003), and it is announced the way every typed score is (see BATCH-003). Typing is one of the ways
+scores reach PIU Scores (see IMPORT-002); importing from a PIUGAME account, uploading a spreadsheet, uploading XX
+letter grades and the Plays API each have their own spec, as do what becomes a player's record on a chart, a score's
+date, the grades and awards each mix hands out, saving while an official import runs (see IMPORT-013), the Quick
+Record widget's own steps (see QUICKREC-004), Score History, and the API's credentials and conventions. The tools that
+call the API are not described here.
 
 ## Requirements
 
@@ -29,7 +30,7 @@ Step record dialogs are not this form and do not set the player's record (see WE
 | The chart page | the pencil beside "Your best" (see RECORD-009) | the chart page's mix |
 | A chart's details dialog | the Score History tab (see DETAILS-007), under "Manual score edit" | the dialog's mix |
 | `/Charts` | the Quick Record button (a pencil) on a chart card, in the Comfortable density only; it opens a dialog naming the mix, the song's jacket, the difficulty and the song | the chart's mix on the page |
-| The home page | the Quick Record widget, after a chart is picked (the widget has its own spec) | the widget's mix |
+| The home page | the Quick Record widget, after a chart is picked (see QUICKREC-004) | the widget's mix (see QUICKREC-002) |
 
 #### Scenario: a visitor on the chart list
 - **GIVEN** a visitor who is not signed in opens `/Charts` in the Comfortable density
@@ -110,9 +111,10 @@ The cases in the table MUST hold.
 - **THEN** their record on that chart is 800,000, Fair Game
 
 ### Requirement: RECORD-006 The form will not save on a mix that is importing
-While an official import is running for the player on the form's mix, a save on a Phoenix-scored mix MUST save
-nothing and MUST say "An import is running on this mix. Save again once it finishes."; an import on another mix MUST
-NOT stop it. When a save may happen during an import is the official import's rule; this is what the form shows.
+While an official import is running for the player on the form's mix, a save on a Phoenix-scored mix MUST save nothing
+and MUST say "An import is running on this mix. Save again once it finishes."; an import on another mix MUST NOT stop
+it. When a save may happen during an import is the official import's rule (see IMPORT-013); this is what the form
+shows.
 
 #### Scenario: an import on another mix
 - **GIVEN** PlayerOne's Phoenix 2 import is running
@@ -137,7 +139,7 @@ After a save, each place MUST confirm it as the table says, whether or not the r
 | The chart page | "Score recorded for {song}"; the panel goes back to "Your best", showing the saved record and the chart's Score History again |
 | A chart's details dialog | "Score recorded for {song}"; the Score History above the form shows the save |
 | `/Charts` | the dialog closes, "Recorded {song} {difficulty}" shows, and the chart's card shows the saved score, grade, plate and broken at once, as the form sent them |
-| The Quick Record widget | its own confirmation (the widget has its own spec) |
+| The Quick Record widget | its own confirmation (see QUICKREC-005) |
 
 #### Scenario: a quick record from the chart list
 - **GIVEN** PlayerOne opens Quick Record on Kugutsu S25 on `/Charts`
@@ -153,7 +155,7 @@ player's Score History on the chart (see HISTORY-010), {N} being the whole days 
 
 | The player's record on the chart | The panel shows |
 |---|---|
-| a Phoenix-scored record with a score | the score, colored and marked as the player's peers choose (see the peers spec), and "Recorded {N} days ago" |
+| a Phoenix-scored record with a score | the score, colored and marked as the player's peers choose (see PEERS-014, PEERS-016), and "Recorded {N} days ago" |
 | an older mix's record | the letter grade as a picture, broken or not, the score beside it when one was given, and "Recorded {N} days ago" |
 | none, or a Phoenix-scored record with no score | "No score yet — record your first attempt and this lights up." and no age |
 
@@ -201,7 +203,7 @@ read MUST NOT be refused this way: it fails (see APICONV-005).
 | 5 | `Score`, when given, is from 0 to 1,000,000 | `400` "Score is invalid" |
 | 6 | `Mix` is one it reads | `400` "Mix is invalid, valid values: Phoenix, Phoenix2" |
 | 7 | the mix holds the chart | `404` "Chart not found" |
-| 8 | no official import is running for the player on the mix | `409` "An import is running for this mix. Try again when it finishes." |
+| 8 | no official import is running for the player on the mix (see IMPORT-013) | `409` "An import is running for this mix. Try again when it finishes." |
 
 #### Scenario: a misspelled plate on a mix the tool also got wrong
 - **GIVEN** a tool holds PlayerOne's personal token

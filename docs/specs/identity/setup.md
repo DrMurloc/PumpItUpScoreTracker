@@ -13,8 +13,9 @@ things - username, Language, country, mix and whether the profile is public - ea
 and asks a player whose game tag another account carries whether that account is theirs. Continue then takes the
 player to their home page, or back to the page they signed up from. This spec says what the page shows, what each
 field saves and where Continue goes; how the language and the mix in view are decided, how the page is themed, what
-the sign-in carries, who may see a public player, which tools may read a player and what a profile save does to the
-player's World and country community memberships are stated by their own specs.
+the sign-in carries, who may see a public player (see VISIBLE-002), which tools may read a player (see SHARE-001)
+and what a profile save does to the player's World and country community memberships (see CMTY-012, CMTY-013) are
+stated by their own specs.
 
 ## Requirements
 
@@ -136,8 +137,8 @@ set to {0}" with the mix's name and MUST NOT reload the page; how the page's col
 The Public profile switch MUST show whether the profile is public, starting as SETUP-002 says, with the line "On —
 your scores show on leaderboards and in communities" or "Off — only you can see your scores". A press MUST save the other setting at once, with no
 dialog, and MUST say "Your profile is public" or "Your profile is private". Making the profile public on `/Setup`
-MUST turn sharing with all tools on, and making it private there MUST turn it off; which tools that lets read the
-player is stated by the sharing spec, and who may see a public or a private player by the player visibility spec.
+MUST turn sharing with all tools on, and making it private there MUST turn it off, which decides which tools may read
+the player (see SHARE-001); the profile decides who may see the player (see VISIBLE-002).
 
 #### Scenario: going public during setup
 - **GIVEN** PlayerSeven's new account is private and not shared with all tools
@@ -189,8 +190,8 @@ page says in each case.
 - **THEN** they land on the home page with Phoenix 2 as the mix in view
 
 ### Requirement: SETUP-010 Opening `/Setup` retires the community tools notice
-Opening `/Setup` signed in MUST mark the notice "Community tools can now use your scores" as seen for that player, so
-the notice MUST NOT be shown on `/Setup` nor on any page after it.
+Opening `/Setup` signed in MUST mark the notice "Community tools can now use your scores" (see SHARE-013) as seen
+for that player, so the notice MUST NOT be shown on `/Setup` nor on any page after it.
 
 #### Scenario: a new account never sees the notice
 - **GIVEN** a new account that has never seen the notice "Community tools can now use your scores" landed on `/Setup`

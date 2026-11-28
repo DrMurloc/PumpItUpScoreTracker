@@ -56,13 +56,13 @@ ignored (see APICONV-010), and a v1 write whose body is missing or is not JSON i
 
 ### Requirement: APICONV-003 v2 makes the caller name the mix
 v2 answers for every mix, so it MUST NOT assume one: every v2 read that answers for one mix MUST take a required `mix`
-query parameter, and the two v2 writes a required `mix` body field, and a call that leaves it out MUST be refused
-rather than read as Phoenix. `mix` MUST accept every mix by the `name` `GET api/v2/mixes` lists, Rise and the legacy
-mixes included, and MUST be read as the table says; a refusal is the `mix-required` problem (see APICONV-004), whose
-detail lists every mix name. A read that names a player or a tier list in its path MUST answer for that first, so an
-unknown one is a 404 even when `mix` is missing, except `GET api/v2/official/players/{gameTag}`, which reads `mix`
-first (see OPLAYER-017). `api/v2/mixes`, `api/v2/charts/{chartId}/skills`, `api/v2/players`
-and `api/v2/players/{playerId}` take no `mix`.
+query parameter, and the two v2 writes a required `mix` body field, and a call that leaves it out MUST be refused rather
+than read as Phoenix. `mix` MUST accept every mix by the `name` `GET api/v2/mixes` lists (see CATALOG-003), Rise and the
+legacy mixes included, and MUST be read as the table says; a refusal is the `mix-required` problem (see APICONV-004),
+whose detail lists every mix name. A read that names a player or a tier list in its path MUST answer for that first, so
+an unknown one is a 404 even when `mix` is missing, except `GET api/v2/official/players/{gameTag}`, which reads `mix`
+first (see OPLAYER-017). `api/v2/mixes`, `api/v2/charts/{chartId}/skills`, `api/v2/players` and
+`api/v2/players/{playerId}` take no `mix`.
 
 | `mix` value | Read as |
 |---|---|
@@ -131,8 +131,8 @@ a plain sentence on v1.
 The v2 lists in the first table MUST arrive as an object whose `data` holds the rows, `limit` the page size the read
 used, `total` the number of matching rows or null where the table says, and `next` the address of the next page or
 null on the last; the lists in the second table MUST carry their rows in `data` beside fields of their own, with no
-`limit`, `total` or `next`. A score page MUST also carry the `mix` it answered for and its `scoringModel`, `phoenix` or
-`legacy`, so a reader knows how to read the scores before it reads one. Every v2 field name MUST be written in
+`limit`, `total` or `next`. A score page MUST also carry the `mix` it answered for and its `scoringModel` (see
+CATALOG-002), so a reader knows how to read the scores before it reads one. Every v2 field name MUST be written in
 camelCase.
 
 | Read | `limit` | `total` | Also carries |
@@ -185,7 +185,7 @@ same names in another letter case, or reordered inside one comma list, are refus
 
 | Read | A cursor is bound to | The next page starts |
 |---|---|---|
-| `api/v2/charts`, `api/v2/charts/skills` | `mix`, `level`, `type`, the version parameters, `channel`, `songType`, `limit` | at the next position in the list |
+| `api/v2/charts`, `api/v2/charts/skills` | `mix`, `level`, `type`, the version parameters (see VERSION-005), `channel`, `songType`, `limit` | at the next position in the list |
 | `api/v2/songs` | `mix`, `channel`, `limit` | at the next position in the list |
 | `api/v2/players` | the caller, `community`, `limit` | at the next position in the list |
 | `api/v2/players/stats` | the caller, `mix`, `community`, `limit` | after the last row's PUMBILITY and player |
@@ -225,7 +225,7 @@ is one comma list of chart ids, so only its first value counts when it is repeat
 | `chartType` | `api/v2/players/{playerId}/scores` | chart type | `invalid-chart-type` |
 | `songType` | `api/v2/charts`, `api/v2/charts/skills` | song type | `invalid-song-type` |
 | `songTypes` | `api/v2/charts/random` | song type | `invalid-song-type` |
-| `channel` | `api/v2/charts`, `api/v2/charts/skills`, `api/v2/charts/random`, `api/v2/songs` | channel; a channel the mix does not offer is refused too, titled "'<channel>' is not a channel of this mix." | `invalid-channel` |
+| `channel` | `api/v2/charts`, `api/v2/charts/skills`, `api/v2/charts/random`, `api/v2/songs` | channel; a channel the mix does not offer is refused too (see CHANNEL-009) | `invalid-channel` |
 
 #### Scenario: two chart types at once
 - **GIVEN** the Phoenix catalog holds singles, doubles and co-op charts

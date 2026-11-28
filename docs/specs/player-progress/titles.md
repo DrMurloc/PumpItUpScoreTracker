@@ -10,11 +10,12 @@ claims:
 
 Pump It Up awards titles: folder titles for rating earned on a level, PUMBILITY ladders, skill tracks on named charts,
 boss breakers, plates, play counts and one-off badges. PIU Scores keeps each mix's list of titles, works out from a
-player's records which of them they have earned and how far they are toward the rest, and keeps what the official
-import reports for the titles no score can show. `/Titles` draws a mix's titles as ladders, one rail per ladder, for
-anyone, with or without an account; a signed-in player also sees their own standing, and every title shows how rare it
-is and who holds it. Other pages read a player's progress toward a title and their highest difficulty title from
-here. The official PIU site is where most titles are awarded; its behavior is not described here.
+player's records which of them they have earned and how far they are toward the rest, and keeps what the official import
+reports for the titles no score can show. `/Titles` draws a mix's titles as ladders, one rail per ladder, for anyone,
+with or without an account; a signed-in player also sees their own standing, and every title shows how rare it is and
+who holds it. Other pages read a player's progress toward a title and their highest difficulty title from here, and a
+community's Discord title roles (see ROLES-014) and titles card (see CARD-019) follow its announcements. The official
+PIU site is where most titles are awarded; its behavior is not described here.
 
 ## Requirements
 
@@ -235,7 +236,8 @@ and a badge MUST carry the title's rarity color (see TITLE-018).
 - **THEN** its rung shows not yet, with a dashed edge and no fill
 
 ### Requirement: TITLE-012 What the official import's titles mean
-An official import MUST report the titles the official site showed on the account (see BATCH-005, BATCH-008), and
+An official import MUST report the titles the official site showed on the account (see IMPMAP-004, BATCH-005,
+BATCH-008), and
 PIU Scores MUST take them onto the player's titles as the table says.
 
 | What the import reports | What PIU Scores does |
@@ -332,16 +334,17 @@ table says; the detail MUST close from its close button, from Escape or from out
 - **THEN** "Your progress" reads "From 13,000" and "20,000 / 26,000"
 
 ### Requirement: TITLE-018 How rare a title is, and who has it
-A title's rarity MUST be its holders over the mix's tracked players: the accounts with a game tag that hold at least
-one title on that mix, a title's holders counted only among them. The detail MUST print it as a percentage, whole
-from 10% up and to one decimal below, with "{0} of {1} tracked players", and its color MUST be the rarity scale read at
-the share of tracked players who do not hold it (see THEME-006). The two counts MUST be at most an hour old. "Who has it" MUST list, by name, the public holders standing on the rung: holders of the title who hold no higher rung
-of the same rail, so a holder who has climbed into the next band of a PUMBILITY ladder still stands on the band they
-left. It MUST then say "{0} more keep their profile private." for private holders standing there, who are
-counted and never named, and "+{0} others have climbed higher on this ladder." for those who hold a higher rung. Public
-holders MUST be listed by name, and on a [P.B] rung of Phoenix 2 strongest pool first (TITLE-021). With no
-public holder standing there it MUST say "Everyone who holds this keeps their profile private." when some are private,
-and otherwise "Nobody here holds this title yet." The viewer's own row MUST be marked.
+A title's rarity MUST be its holders over the mix's tracked players: the accounts with a game tag (see IMPMAP-001) that
+hold at least one title on that mix, a title's holders counted only among them. The detail MUST print it as a
+percentage, whole from 10% up and to one decimal below, with "{0} of {1} tracked players", and its color MUST be the
+rarity scale read at the share of tracked players who do not hold it (see THEME-006). The two counts MUST be at most an
+hour old. "Who has it" MUST list, by name, the public holders (see VISIBLE-001) standing on the rung: holders of the
+title who hold no higher rung of the same rail, so a holder who has climbed into the next band of a PUMBILITY ladder
+still stands on the band they left. It MUST then say "{0} more keep their profile private." for private holders standing
+there, who are counted and never named, and "+{0} others have climbed higher on this ladder." for those who hold a
+higher rung. Public holders MUST be listed by name, and on a [P.B] rung of Phoenix 2 strongest pool first (TITLE-021).
+With no public holder standing there it MUST say "Everyone who holds this keeps their profile private." when some are
+private, and otherwise "Nobody here holds this title yet." The viewer's own row MUST be marked.
 
 #### Scenario: the climbers are counted, not listed
 - **GIVEN** on Phoenix PlayerOne holds `Intermediate Lv. 1` alone, and PlayerTwo holds it and `Intermediate Lv. 2`, both with public profiles

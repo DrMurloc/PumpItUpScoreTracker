@@ -13,9 +13,10 @@ claims:
 Each mix that runs a weekly board has one of its own: a set of charts drawn every Monday, one from each difficulty
 bucket, a leaderboard on every chart, and a monthly leaderboard built from each player's best entries of the month.
 Players find it on `/WeeklyCharts` and record scores there, and an official import enters their scores on its own.
-Anyone can read the boards without signing in, and partner tools read them through the API. The Daily Step shares
-the page and has its own spec (see DAILY-009), as do the official import, the API's keys and limits, and the Discord
-posts and milestones that react to the board.
+The home dashboard's Weekly Charts widget shows it too (see COMPWID-004). Anyone can read the boards without signing
+in, and partner tools read them through the API. The Daily Step shares the page and has its own spec (see
+DAILY-009), as do the official import (see IMPMAP-013), the API's keys and limits (see APIAUTH-001, APIAUTH-008),
+and the Discord posts (see FEEDS-011, CARD-007) and milestones (see HILITE-017) that react to the board.
 
 ## Requirements
 
@@ -30,7 +31,7 @@ Phoenix and Phoenix 2 MUST each run a weekly board with its own charts, entries 
 - **AND** no charts or leaderboards are shown
 
 ### Requirement: WEEKLY-002 The board rotates on the first daily run after its week ends
-Where recurring jobs are not parked (`PreventRecurringJobs`), `update-weekly-charts` MUST run every day at 05:00 UTC
+Where recurring jobs are not parked (see JOBS-003), `update-weekly-charts` MUST run every day at 05:00 UTC
 for Phoenix and for Phoenix 2. A run MUST rotate a mix's board only once none of its charts is live, and a mix with no
 charts in its catalog MUST be skipped. A rotation MUST record the finished week (see WEEKLY-012), clear the board, draw
 the next charts (see WEEKLY-003) and set them to expire at 05:00 UTC on the following Monday, which the page words as
@@ -184,8 +185,8 @@ sharing a place only when they have the same score and both are passes or both b
 - **THEN** PlayerTwo is 1st and PlayerOne 2nd
 
 ### Requirement: WEEKLY-010 What a chart's card and leaderboard show
-Each chart card MUST show its entries as the density the viewer picked says, the signed-in player's own row as "You"
-wherever it ranks, and how many players entered, and a chart's jacket or name MUST open the chart's details in a
+Each chart card MUST show its entries as the density the viewer picked says, each row marked as VISIBLE-005 says,
+the signed-in player's own row as "You" wherever it ranks, and how many players entered, and a chart's jacket or name MUST open the chart's details in a
 dialog. Each card MUST open, for anyone, the full leaderboard of the chart's current-week entries - from a finished
 week's card too - which says "No entries yet." when there are none and gives each row the trust mark of its entry,
 under the legend "✔ Imported · 📷 Photo proof". A board with no charts MUST say "This week's charts post Monday at
@@ -375,8 +376,8 @@ none on an imported broken entry and Rough Game on a broken run recorded by hand
 `GET api/v2/weekly-charts` MUST return the ids of the charts on a mix's current board, and
 `GET api/v2/weekly-charts/scores` the board's entries, each with its chart id, the player, score, plate (as in
 WEEKLY-021, but written as it reads, `Superb Game`) and broken flag, each as a single page; `mix` MUST be given, and
-a request without a mix the v2 API knows MUST be refused the way every v2 endpoint refuses one, while a mix that runs
-no board MUST answer an empty page.
+a request without a mix the v2 API knows MUST be refused (see APICONV-003), while a mix that runs no board MUST
+answer an empty page.
 
 #### Scenario: no mix
 - **GIVEN** a toolmaker with a v2 key

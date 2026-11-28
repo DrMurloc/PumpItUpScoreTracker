@@ -14,8 +14,9 @@ score, a folder cleared, a title earned. PIU Scores picks out a batch's big wins
 the player, and offers them to two feeds: a community's feed, read by its members, and a rivals feed, read by the
 players who rival the winner. Big wins are kept for 30 days and then deleted by `purge-player-highlights`. This spec
 holds what counts as a big win, how a batch's big wins are kept and offered to each feed, how long they stay, and the
-maintainer's Backfill Highlights action. How each feed lays a win out and in which language belongs to the feeds'
-own specs; what a session's highlights and milestones are belongs to session highlights.
+maintainer's Backfill Highlights action. How each feed lays a win out and in which language belongs to the feeds
+(see COMPWID-013 to COMPWID-015, RIVAL-018); what a session's highlights and milestones are belongs to session
+highlights.
 
 ## Requirements
 
@@ -204,12 +205,12 @@ MUST NOT carry the big wins themselves.
 - **THEN** `PlayerHighlightsStoredEvent` is published once with that batch, PlayerOne and Phoenix 2
 
 ### Requirement: BIGWIN-009 A community's feed holds the wins of its members at the time
-When `PlayerHighlightsStoredEvent` is published, the batch's big wins MUST be offered to every community the winner is
-a member of at that moment, on that mix, and to no community they join later. A community's feed MUST be read only by
-its members, and a win offered to several communities a reader shares with the winner MUST reach that reader once.
-A winner who leaves a community MUST NOT take back the wins already offered to it; deleting a community MUST remove
-everything offered to it. A failure while offering a win MUST NOT affect anything else: the win is then missing from
-the community feeds.
+When `PlayerHighlightsStoredEvent` is published, the batch's big wins MUST be offered to every community the winner is a
+member of at that moment, on that mix, and to no community they join later. A community's feed MUST be read only by its
+members, and a win offered to several communities a reader shares with the winner MUST reach that reader once. A winner
+who leaves a community MUST NOT take back the wins already offered to it; deleting a community MUST remove everything
+offered to it (see MEMBERS-015). A failure while offering a win MUST NOT affect anything else: the win is then missing
+from the community feeds.
 
 #### Scenario: joining after the win
 - **GIVEN** PlayerTwelve's big win was kept on Monday, and on Tuesday they join the community Example Crew
@@ -228,8 +229,8 @@ the community feeds.
 
 ### Requirement: BIGWIN-010 A rivals feed holds the kept wins of the players you rival
 A rivals feed MUST hold the kept big wins, on the mix asked for, of every PIU Scores player the reader rivals, read
-when the feed is read, so a rival added today brings at once every big win they still have kept (see BIGWIN-012). A rival
-who is a board tag and not a PIU Scores player MUST bring no big wins. A visitor who is not signed in MUST receive an
+when the feed is read, so a rival added today brings at once every big win they still have kept (see BIGWIN-012). A
+board-only rival (see RIVAL-002) MUST bring no big wins. A visitor who is not signed in MUST receive an
 empty rivals feed.
 
 #### Scenario: a rival added today
@@ -270,10 +271,10 @@ A kept big win MUST leave the feeds before its 30 days only as the table says.
 
 | What happens | Effect on the player's kept big wins |
 |---|---|
-| the player's account is purged | every one is deleted, from both feeds |
-| the player deletes "Community memberships" on Your Data: Delete | every one leaves every community feed, and stays in rivals feeds |
+| the player's account is purged (see PURGE-004) | every one is deleted, from both feeds |
+| the player deletes "Community memberships" on Your Data: Delete (see CMTY-015) | every one leaves every community feed, and stays in rivals feeds |
 | the player undoes the session a big win came from | none: it stays in both feeds |
-| the player deletes "Best scores", "Play history" or "Session roundups & highlights" on Your Data: Delete | none: they stay in both feeds |
+| the player deletes "Best scores", "Play history" or "Session roundups & highlights" on Your Data: Delete (see DELDATA-005) | none: they stay in both feeds |
 
 #### Scenario: an undone session
 - **GIVEN** PlayerNineteen's session yielded a rare Perfect Game big win yesterday

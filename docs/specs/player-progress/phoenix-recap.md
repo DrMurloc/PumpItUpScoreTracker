@@ -56,7 +56,7 @@ table says when the recap is worked out, and MUST be read again once it is older
 | What the recap reads about other players | At most this old |
 |---|---|
 | every player's ratings, passes and names, how many players pass or hold a Perfect Game on each chart, and the Phoenix Weekly Charts placements | 30 minutes |
-| who belongs to each of the player's communities, a banned player being no member | 30 minutes |
+| who belongs to each of the player's communities, a banned player being no member (see MEMBERS-009) | 30 minutes |
 | how many players hold each Phoenix title, and how many hold any | an hour and a half |
 | another player's top 50 competitive charts, for the rivals | 6 hours |
 | the peers' scores on a chart, for the scores vs your level | 1 hour, read from a peer group up to an hour old (see RATING-009) |
@@ -264,7 +264,7 @@ decimals and "{0} shared top-50 charts", under "Singles" or "Doubles".
 
 | Order | Group | Competitive level within |
 |---|---|---|
-| 1 | members of the player's communities other than World and the country communities | 0.5 of the player's |
+| 1 | members of the player's communities other than World and the country communities (see CMTY-012, CMTY-013) | 0.5 of the player's |
 | 2 | members of the player's country community not in group 1 | 0.25 of the player's |
 | 3 | every other public player | 0.25 of the player's |
 
@@ -392,7 +392,7 @@ view is Phoenix.
 |---|---|---|
 | a player's page | "Phoenix Recap →", beside Sessions | as PLAYER-014 says, whether or not the player holds a recap |
 | the menus and the More sheet | My Recap | as NAV-007 says, to a signed-in player who holds a recap |
-| a community's leaderboard | a flame button titled "Phoenix Recap" on a member's row | when the member is public, whether or not they hold a recap |
+| a community's leaderboard (see CBOARD-005) | a flame button titled "Phoenix Recap" on a member's row | when the member is public, whether or not they hold a recap |
 
 #### Scenario: a private member on a community leaderboard
 - **GIVEN** PlayerFour is a private member of Example Crew, and PlayerOne is a public one

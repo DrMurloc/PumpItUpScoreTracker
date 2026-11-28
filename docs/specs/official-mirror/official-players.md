@@ -124,7 +124,8 @@ chart's official board in the official reading (see OPLAYER-005): one more than 
 higher, leaving out the board player linked to that player's account (the one IMPMAP-005 shows as the account's). A
 chart with no official board, or with an empty one, MUST get no estimate, and so MUST a score whose place would fall
 below the board's last row. An estimate MUST carry the place, the board's depth (its number of rows) and the time the
-week it was measured against was sealed; the session highlights read it (see HILITE-010).
+week it was measured against was sealed; the session highlights read it (see HILITE-010),
+and the session card prints it (see CARD-012).
 
 #### Scenario: a score between two rows
 - **GIVEN** a D24's official board on Phoenix 2 holds 300 rows, 86 of them above 991,000, and PlayerTen's account is linked to none of them

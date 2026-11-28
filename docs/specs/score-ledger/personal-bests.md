@@ -13,9 +13,9 @@ v1 record endpoint - goes through the rules here to decide whether it becomes th
 wins, which ways in may lower a record, what a broken run, a walk-off and a stage break may and may not become, what
 "Record broken scores as your best" decides on each surface and what it starts at on each mix, which date a record
 carries, and what the broken-best cleanup and the score deletions on Your Data remove. How each surface takes a score
-in, what an official import reads from the official PIU site, a play's history, when saved scores are announced, an
-undo's rebuild, the season rows and the account purge have their own specs; the official PIU site's behavior is not
-described here.
+in, what an official import reads from the official PIU site (see IMPMAP-001), a play's history, when saved scores are
+announced, an undo's rebuild, the season rows (see SEASON-006, SEASON-011) and the account purge (see PURGE-004) have
+their own specs; the official PIU site's behavior is not described here.
 
 ## Requirements
 
@@ -144,7 +144,7 @@ come as the table says, where the player's choice is the one BEST-009 keeps.
 | Way in | Whether it applies |
 |---|---|
 | An import from Import Scores, and Import and check or a deep scan from its Score check | the player's choice, else the mix's default |
-| The Import Scores widget on the home page | the player's choice, else the mix's default, read when Import is pressed |
+| The Import Scores widget on the home page | the player's choice, else the mix's default, read when Import is pressed (see QUICKREC-009) |
 | The spreadsheet upload on Import Scores | the player's choice, else the mix's default; a broken row is skipped while it does not apply (see SHEET-008) |
 | `POST api/v2/players/me/plays` | the request's `recordBrokenAsBest` (see PLAYAPI-001), else the mix's default; the player's choice is not read |
 | `POST api/phoenixScores/import` | the request's `IncludeBroken`, else off; the player's choice is not read |
@@ -162,16 +162,16 @@ come as the table says, where the player's choice is the one BEST-009 keeps.
 - **THEN** the record stays the passing 790,000
 
 ### Requirement: BEST-009 One choice for the account, and following the mix
-A player's choice for "Record broken scores as your best" MUST be one value for the whole account, read the same on
-every mix and by every surface in BEST-008 that reads it, and a player who has never chosen - or who picked Follow
-current mix - MUST follow the mix: on for Phoenix 2, off for every other mix. The controls and the help beside them
-MUST be as the tables say; the box on Import Scores MUST show only on a mix with an official site, and MUST be
-disabled while an import runs.
+A player's choice for "Record broken scores as your best" MUST be one value for the whole account (see ACCOUNT-014),
+read the same on every mix and by every surface in BEST-008 that reads it, and a player who has never chosen - or who
+picked Follow current mix - MUST follow the mix: on for Phoenix 2, off for every other mix. The controls and the help
+beside them MUST be as the tables say; the box on Import Scores MUST show only on a mix with an official site, and
+MUST be disabled while an import runs.
 
 | Control | What it offers | What it writes |
 |---|---|---|
 | The box on Import Scores, "Record broken scores as your best" | ticked or not, starting from the choice, else the mix's default | the ticked state, as the player's choice, the moment it changes |
-| The Import Scores widget's settings, "Record broken scores as your best" | Follow current mix, Always, Never | on save: no choice, on, or off |
+| The Import Scores widget's settings (see QUICKREC-013), "Record broken scores as your best" | Follow current mix, Always, Never | on save: no choice, on, or off |
 
 | The help under the box | When it shows |
 |---|---|
@@ -208,7 +208,7 @@ player's scores by date reads these dates (see SCOREAPI-004).
 
 | Way in | The record's date |
 |---|---|
-| An official import | the time of the recent play that produced the best, when the official site's recent plays still hold it; else the date the best list gives the chart's card, which need not be when that score was played; else, where the list gives no date, the time it was saved |
+| An official import | the time of the recent play that produced the best, when the official site's recent plays still hold it (see IMPMAP-011); else the date the best list gives the chart's card, which need not be when that score was played; else, where the list gives no date, the time it was saved |
 | `POST api/v2/players/me/plays` | the play's `playedAt` |
 | The Record Score form, `POST api/phoenixScores`, the spreadsheet upload, Upload XX Scores | the time it was saved |
 | A record an undo rebuilds | the time of the play that wins the rebuild (see UNDO-010) |
@@ -220,14 +220,14 @@ player's scores by date reads these dates (see SCOREAPI-004).
 - **AND** reading their scores with `recordedAfter` set to Sunday 2026-11-22 does not return it
 
 ### Requirement: BEST-012 Broken personal bests can be withdrawn on Your Data
-The Your Data: Delete page MUST show a "Broken personal bests" card above the "No — I want to permanently delete
-data." box, usable without ticking it, listing every Phoenix-scored mix with how many of the player's records on it
-are broken and came from an official import, zero included, each season's broken seasonal personal bests counting as
-records of their own so that one broken run can count twice, and its remove action MUST delete exactly those records,
-on every season, with the per-score stats of the charts whose record went, leaving the play history, every other
-record and every other player's records as they were. After a removal, an announcement with no score changes MUST be
-published for each mix that lost records (see BATCH-001), so the player's stats, PUMBILITY and titles there are worked
-out again from the records left, and the card MUST read its counts again.
+The Your Data: Delete page's "Broken personal bests" card (see DELDATA-002) MUST be usable without ticking the page's
+box (see DELDATA-003) and MUST list every Phoenix-scored mix with how many of the player's records on it are broken
+and came from an official import, zero included, each season's broken seasonal personal bests counting as records of
+their own so that one broken run can count twice, and its remove action MUST delete exactly those records, on every
+season, with the per-score stats of the charts whose record went, leaving the play history, every other record and
+every other player's records as they were. After a removal, an announcement with no score changes MUST be published
+for each mix that lost records (see BATCH-001), so the player's stats, PUMBILITY and titles there are worked out again
+from the records left, and the card MUST read its counts again.
 
 | Case | The card |
 |---|---|
@@ -244,17 +244,17 @@ out again from the records left, and the card MUST read its counts again.
 - **AND** the runs behind them are still in their play history
 
 ### Requirement: BEST-013 Deleting best scores and play history
-A delete on Your Data: Delete MUST remove, for each mix the player chose and nothing else, what the table gives for
-each item they ticked, and with no mix or no item chosen MUST remove nothing. On a mix with PUMBILITY, deleting
-"Best scores" MUST also clear the player's stats and highest title there and publish an announcement with no score
-changes (see BATCH-001), so they are worked out again from what is left. For each chosen mix where any of the last
-three items is ticked, `PlayerScoreDataDeletedEvent` MUST be published once, as the second table says.
+A delete on Your Data: Delete (see DELDATA-009) MUST remove, for each mix the player chose and nothing else, what the
+table gives for each item they ticked, and with no mix or no item chosen MUST remove nothing. On a mix with PUMBILITY,
+deleting "Best scores" MUST also clear the player's stats and highest title there and publish an announcement with no
+score changes (see BATCH-001), so they are worked out again from what is left. For each chosen mix where any of the
+last three items is ticked, `PlayerScoreDataDeletedEvent` MUST be published once, as the second table says.
 
 | Item | What goes, on each chosen mix |
 |---|---|
 | "Best scores" | every record, on every season, and its per-score stats; on a legacy mix, the legacy records |
 | "Play history" | every play in the player's history |
-| "Rating history", "Session roundups & highlights", "Milestones" | told to the specs that own them, through the event below |
+| "Rating history", "Session roundups & highlights", "Milestones" | told through the event below (see RATING-018, HILITE-020) |
 
 | `PlayerScoreDataDeletedEvent` field | Value |
 |---|---|

@@ -15,9 +15,9 @@ data; its API tab holds their personal API token. The Language field is stated b
 Site Theme by the themes spec (see THEME-003), the Hardmode switch by the Hardmode spec (see HARDMODE-014), the avatar
 at the top of the Profile tab by the avatar spec (see AVATAR-004), the Sign-In Methods tab by the sign-in methods spec
 (see SIGNMETH-001), the merge notices above the tabs by the merge spec (see MERGE-003, MERGE-014), and the Peers &
-score colors tab by the peers spec. This spec also owns where every remembered choice on the site is kept, the
-background endpoint the Weekly Charts page saves its choices through, and the content lock the maintainer sets on
-`/Admin`.
+score colors tab by the peers spec (see PEERS-001). This spec also owns where every remembered choice on the site is
+kept, the background endpoint the Weekly Charts page saves its choices through, and the content lock the maintainer
+sets on `/Admin`.
 
 ## Requirements
 
@@ -42,7 +42,7 @@ case, and on Profile when the address names none or a value the table does not l
 | Profile | no `tab`, or any value not below | this spec |
 | Sign-In Methods | `tab=signin` | the sign-in methods spec (see SIGNMETH-001) |
 | API | `tab=api` | this spec (see ACCOUNT-013) |
-| Peers & score colors | `tab=peers` | the peers spec |
+| Peers & score colors | `tab=peers` | the peers spec (see PEERS-001) |
 
 #### Scenario: a link to the API tab
 - **GIVEN** PlayerOne is signed in
@@ -95,8 +95,8 @@ nothing, and save a pick, or a cleared field as no country, as soon as it is mad
 ### Requirement: ACCOUNT-006 Each profile save announces the saved account
 Every save of the username, the country or Public - on the Profile tab or on `/Setup` - and every lock and unlock
 (see ACCOUNT-016) MUST publish `UserUpdatedEvent` carrying the account as it was just saved, as the table says; a
-merge and its undo publish it too (see MERGE-011, MERGE-015). The communities spec states what it does to World and
-the country communities.
+merge and its undo publish it too (see MERGE-011, MERGE-015). World and the country communities answer it (see
+CMTY-012, CMTY-013).
 
 | `UserUpdatedEvent` field | Carries |
 |---|---|
@@ -122,8 +122,8 @@ tab's number; how it saves is HARDMODE-014's, and what it shows and hides HARDMO
 ### Requirement: ACCOUNT-008 The Public switch asks first
 The Public switch MUST show whether the account is public, and pressing it MUST open a dialog that changes nothing
 until confirmed, its text and button as the table says; Cancel MUST close it with the account as it was, and
-confirming MUST save the change and say "Account made Public" or "Account made Private". Who may see a public or a
-private player is stated by the player visibility spec.
+confirming MUST save the change and say "Account made Public" or "Account made Private". The switch decides who may
+see the player (see VISIBLE-002).
 
 | The account is | The dialog says | Its button |
 |---|---|---|
@@ -138,7 +138,7 @@ private player is stated by the player visibility spec.
 
 ### Requirement: ACCOUNT-009 Sharing with all tools follows the Public switch
 Making the profile public on `/Account` MUST turn sharing with all tools on, and making it private there MUST turn it
-off; which tools that lets read the player is stated by the sharing spec. A public account's Profile tab MUST show the
+off, which decides which tools may read the player (see SHARE-001). A public account's Profile tab MUST show the
 "Share my scores with community tools" switch, which saves at once and says "Community tools can read your scores" or
 "Community tools can no longer read your scores", with a chip "{n} tools reading now", n counting every tool that reads the player's scores, their own tools included
 (see SHARE-007), though the directory's strip leaves those out (see TOOLDIR-003), and a "See which" link to

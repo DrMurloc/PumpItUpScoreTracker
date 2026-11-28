@@ -194,7 +194,7 @@ holds on the mix, or `S` or `D` when it holds several - and a co-op folder as "C
 ### Requirement: CATALOG-010 A chart's note count is learned once and then kept
 A chart MUST carry, on each mix that holds it, the number of notes that mix judges on it, or none until one is
 learned. A chart newly added to the catalog MUST start with none. A count MUST be learned only where the mix holds none,
-from an official import or from plays a tool posts (see PLAYAPI-015), as their own specs say, and it MUST show from the
+from an official import (see IMPMAP-012) or from plays a tool posts (see PLAYAPI-015), and it MUST show from the
 next read of the mix's charts; once a mix holds a count for a chart, PIU Scores MUST NOT change it.
 
 #### Scenario: a count already held
@@ -246,7 +246,7 @@ same refresh (see VIDEO-011, BULKADD-015). Who may open the admin home is NAV-01
 | every chart's video | refreshed |
 | the levels and note counts every chart holds on every mix, read together | refreshed |
 | Rise's, Rise Arcade's and every older mix's chart lists | not refreshed: kept until 14 days old |
-| a season's view of a mix | a chart newly added to the lists above shows in it at once; an existing chart's changed details wait up to an hour |
+| a season's view of a mix (see SEASON-010) | a chart newly added to the lists above shows in it at once; an existing chart's changed details wait up to an hour |
 | everything else PIU Scores keeps, such as tier lists and ratings | not refreshed |
 
 #### Scenario: a Phoenix 2 correction

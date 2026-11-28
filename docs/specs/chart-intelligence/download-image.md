@@ -5,15 +5,14 @@ prefix: DLIMG
 
 ## Purpose
 
-The Download image dialog turns the list a player is looking at into one PNG they can save and share: the chart
-jackets in the list's own sections, under a header that says what the list is, with a legend for its borders and a
-link and QR code back to the page. The same dialog serves the tier lists, the three PUMBILITY lists and a March of
-Murlocs session page, so every picture is made the same way: the player chooses what each chart card wears and which
-boundaries draw, sees a small example made by the same renderer, and downloads. The choices are remembered for the
-next download on every surface. Anyone may download a tier list; the PUMBILITY pages are a signed-in player's own. The
-header and file name of each PUMBILITY picture, and of the March of Murlocs session picture, are their own pages'
-specs; the tier list's sections, their colors and the borders its page draws are the Tier Lists spec's (see TIERS-006,
-TIERS-015).
+The Download image dialog turns the list a player is looking at into one PNG they can save and share: the chart jackets
+in the list's own sections, under a header that says what the list is, with a legend for its borders and a link and QR
+code back to the page. The same dialog serves the tier lists, the three PUMBILITY lists and a March of Murlocs session
+page, so every picture is made the same way: the player chooses what each chart card wears and which boundaries draw,
+sees a small example made by the same renderer, and downloads. The choices are remembered for the next download on every
+surface. Anyone may download a tier list; the PUMBILITY pages are a signed-in player's own. The header and file name of
+each PUMBILITY picture, and of the March of Murlocs session picture (see MOMBRK-021), are their own pages' specs; the
+tier list's sections, their colors and the borders its page draws are the Tier Lists spec's (see TIERS-006, TIERS-015).
 
 ## Requirements
 
@@ -27,7 +26,7 @@ download until the dialog's Download button is pressed.
 | The PUMBILITY Play list on `/Pumbility` | the list's Download icon | see PMBPLAY-026 |
 | The top 50 on `/Pumbility/Breakdown` | the list's Download icon | see PMBBRK-020 |
 | "Your Hardmode pool" on `/Pumbility/Hardmode` | the pool's Download icon | see HARDMODE-011 |
-| A published March of Murlocs session's page | the "Download image" button; a draft has none | the March of Murlocs session breakdown spec |
+| A published March of Murlocs session's page | the "Download image" button; a draft has none | see MOMBRK-021 |
 
 #### Scenario: a tier list's download
 - **GIVEN** a visitor is on `/TierLists/Double/20`
@@ -294,8 +293,8 @@ the player's top 50 combined and their top 50 of each chart type the list holds.
 ### Requirement: DLIMG-016 A March of Murlocs session's picture
 On a March of Murlocs session the image MUST be drawn as if To Do, Passed in other mixes, Top 50 PUMBILITY and Expected
 gains were off, whatever is remembered, without changing what is remembered. Its PUMBILITY switch, labelled "Session
-points", MUST print each chart's session points, whole, in the mix's primary color, and each card's grade, plate,
-score and borders MUST come from the session's own play of the chart; Skills MUST add no chips there.
+points", MUST print each chart's session points (see MOM-011), whole, in the mix's primary color, and each card's grade,
+plate, score and borders MUST come from the session's own play of the chart; Skills MUST add no chips there.
 
 #### Scenario: Session points on
 - **GIVEN** a session's first chart earned 1,240 session points and "Session points" is on

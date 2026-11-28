@@ -351,8 +351,8 @@ opening in a new tab. Every other list MUST show the chart's own skill chips (se
 
 ### Requirement: TIERS-019 What a visitor who is not signed in sees
 A visitor who is not signed in MUST see the lists and their sections in full, and in place of the player's own
-material a card saying "Import your scores to light this folder up" with "Login" and "Import Scores" buttons; they
-MUST NOT see scores, borders, bookmarks, the folder level, Folder Stats, the cleared counts or the signed-in filters
+material a card saying "Import your scores to light this folder up" with a "Login" button leading to `/Login` and an
+"Import Scores" button leading to `/UploadPhoenixScores`; they MUST NOT see scores, borders, bookmarks, the folder level, Folder Stats, the cleared counts or the signed-in filters
 and switches.
 
 #### Scenario: a visitor on Doubles 18

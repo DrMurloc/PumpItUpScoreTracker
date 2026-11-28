@@ -27,7 +27,7 @@ what its earlier steps wrote.
 |---|---|---|
 | 1 | the account page | ends the import when the account cannot be read (see IMPMAP-003); otherwise links the board tag and publishes `OfficialPlayerLinkedEvent` (see IMPMAP-005) |
 | 2 | on Phoenix 2 only, the game ID page | each game card it lists is connected to the importing account's PIUGAME sign-in unless another account already holds it (see SIGNMETH-013) |
-| 3 | - | the player's PIUGAME session is handed to the tools they shared it with; a tool that fails never ends the import |
+| 3 | - | the player's PIUGAME session is handed to the tools that receive it (see PGSESS-001); a tool that fails never ends the import |
 | 4 | - | the game tag and the avatar read in step 1 are saved on the account (see AVATAR-003) |
 | 5 | on Phoenix only, the best list's page count | - |
 | 6 | the game ID page, switching to the card started for where it is not the active one (see IMPMAP-002), the account page again, then the best list, as far as IMPMAP-009 says | - |
@@ -262,7 +262,8 @@ After the recent plays are read and before any score is saved, each official imp
 `ScoreImportCompletedEvent` as the table says, with one entry for each chart in the recent plays that has a best recent
 play (see IMPMAP-011), whether or not that play becomes the record and whatever "Record broken scores as your best"
 says; a chart whose recent plays are all stage breaks MUST have no entry, and an import with no entries MUST still
-publish the event. The best list MUST NOT add an entry. What the weekly board does with it is WEEKLY-006's.
+publish the event. The best list MUST NOT add an entry. What the weekly board does with it is WEEKLY-006's, and what
+auto-submit does QUAL-015's.
 
 | Field | Value |
 |---|---|
@@ -336,7 +337,7 @@ Each request an import sends to the official site MUST be tried up to four times
 run does (see SWEEP-008), an error answer to a page request counting as a failure, and a cancelled import MUST NOT
 retry. A request that still fails MUST end the import, keeping what its earlier steps wrote (see IMPMAP-001),
 announcing what it saved (see BATCH-009) and telling the player as IMPHIST-002 says; a failure handing the session to
-tools, or reading the PUMBILITY page on a Phoenix 2 import (see IMPMAP-015), MUST NOT end it.
+tools (see PGSESS-001), or reading the PUMBILITY page on a Phoenix 2 import (see IMPMAP-015), MUST NOT end it.
 
 #### Scenario: one dropped connection
 - **GIVEN** the official site drops PlayerSeven's first request for their recent plays and answers the second

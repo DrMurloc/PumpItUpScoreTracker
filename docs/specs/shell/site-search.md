@@ -9,9 +9,9 @@ Every page with the app bar carries one search box, "Find a chart or player". It
 the players on PIU Scores the viewer may see, and the board players of that mix on the official boards, and picking a
 row opens its page. Anonymous visitors and signed-in players search alike; what differs is which players they may see.
 This spec also owns how a chart-name search matches and orders, which every chart picker on the site uses as well.
-Which charts a mix holds, who may see a player, which board players a search finds and how a board tag is shown belong
-to their own specs, as do the sheet that holds the box on a phone (see NAV-015) and the 404 page's "Find a chart",
-which opens it (see PAGE-010).
+Which charts a mix holds (see CATALOG-004), who may see a player (see VISIBLE-002), which board players a search finds
+(see OPLAYER-004) and how a board tag is shown (see OPLAYER-002) are stated elsewhere, as are the sheet that holds the
+box on a phone (see NAV-015) and the 404 page's "Find a chart", which opens it (see PAGE-010).
 
 ## Requirements
 
@@ -32,7 +32,7 @@ its label. A label row MUST NOT be selectable, by pointer or by the arrow keys.
 
 | Section | Label | Rows at most | What it finds |
 |---|---|---|---|
-| Charts | `Charts` | 8 | the charts of the mix in view, matched and ordered as SEARCH-004 and SEARCH-005 say |
+| Charts | `Charts` | 8 | the charts of the mix in view (see CATALOG-004), matched and ordered as SEARCH-004 and SEARCH-005 say |
 | Site players | `Players` | 4 | the players the viewer may see, as SEARCH-007 says |
 | Board players | `Board players` | 4 | the board players of the mix in view, as SEARCH-009 says |
 
@@ -99,11 +99,10 @@ the Chart Randomizer's add-a-chart box and the maintainer's PIU Center alias pag
 - **THEN** the one suggestion is Gargoyle S19
 
 ### Requirement: SEARCH-007 A player matches on site name or game tag, best match first
-The `Players` section MUST search only the players the viewer may see, a visitor who is not signed in seeing public
-players only, and MUST find a player whose site name or game tag contains the term, letter case ignored, after the
-term's leading and trailing spaces are dropped, with no minimum length: one character finds a player named with that
-character alone, an emoji included. Matches MUST be ordered by the rungs below, and alphabetically by site name within
-a rung.
+The `Players` section MUST search only the players the viewer may see (see VISIBLE-002), and MUST find a player whose
+site name or game tag contains the term, letter case ignored, after the term's leading and trailing spaces are
+dropped, with no minimum length: one character finds a player named with that character alone, an emoji included.
+Matches MUST be ordered by the rungs below, and alphabetically by site name within a rung.
 
 | Rung | The term is |
 |---|---|
@@ -125,8 +124,8 @@ a rung.
 
 ### Requirement: SEARCH-008 A player row shows who it is and how they relate to you
 A `Players` row MUST show the player's avatar and site name, their game tag beside it when the tag differs from the
-name (letter case ignored), and "You" when the row is the viewer. The row MUST be marked the way every board marks
-your communities' members and your rivals: a member of a community you share, a rival, or both.
+name (letter case ignored), and "You" when the row is the viewer. The row MUST carry the mark a site player's row
+carries (see VISIBLE-005).
 
 #### Scenario: a game tag that is the name
 - **GIVEN** a public player named Roxy whose game tag is ROXY
@@ -134,13 +133,13 @@ your communities' members and your rivals: a member of a community you share, a 
 - **THEN** the row shows Roxy and no game tag
 
 ### Requirement: SEARCH-009 A board player row shows the tag's name and its link
-The `Board players` section MUST list the board players of the mix in view that the official-players rules let a
-search find, and a mix with none lists no section. A row MUST show the tag's avatar, or the site's default avatar when
-the tag has none, the part of the tag before its `#` as the name and the `#` and digits beside it, and "You" when the
-tag is linked to the viewer's account. A board tag linked to a public account MUST carry the mark "Linked to a site
-account". A linked tag's row MUST be marked on its account's bases the way SEARCH-008 marks a player row, and an
-unlinked tag's row MUST NOT be marked. The two sections MUST never be merged: a player found as a site player and
-through a board tag linked to them keeps a row in each.
+The `Board players` section MUST list the board players of the mix in view that a search finds (see OPLAYER-004), and
+a mix with none lists no section. A row MUST show the tag's avatar, or the site's default avatar when the tag has
+none, the tag's name (see OPLAYER-002) with the `#` and digits beside it, and "You" when the tag is linked to the
+viewer's account. A board tag linked to a public account MUST carry the mark "Linked to a site account". A linked
+tag's row MUST be marked on its account's bases the way SEARCH-008 marks a player row, and an unlinked tag's row MUST
+NOT be marked. The two sections MUST never be merged: a player found as a site player and through a board tag linked
+to them keeps a row in each.
 
 #### Scenario: a linked board tag
 - **GIVEN** the public player Roxy, who shares the community Example Crew with the viewer, is linked to the board tag ROXY#4471

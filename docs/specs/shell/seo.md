@@ -82,7 +82,7 @@ MUST fall back to the bare head of SEO-001 in the cases of the second table.
 
 | Route | Title and description | Preview image | Canonical address |
 |---|---|---|---|
-| `/Charts/{mix}/{song}/{difficulty}` | SEO-005, SEO-006 | the song's jacket | the chart's canonical address |
+| `/Charts/{mix}/{song}/{difficulty}` | SEO-005, SEO-006 | the song's jacket | the chart's canonical address (see CPAGE-001) |
 | `/MixChanges`, `/MixChanges/{from}/{to}` | SEO-007 | none | `/MixChanges/{from}/{to}` |
 | `/PumbilityCalculator`, `/PumbilityCalculator/{mix}` | SEO-008 | none | `/PumbilityCalculator/{mix}` |
 | `/PhoenixCalculator`, `/PhoenixCalculator/{mix}` | SEO-008 | none | `/PhoenixCalculator/{mix}` |
@@ -109,11 +109,11 @@ MUST fall back to the bare head of SEO-001 in the cases of the second table.
 - **THEN** the canonical address is `https://example.com/PumbilityCalculator/phoenix-2`
 
 ### Requirement: SEO-005 A chart page's head names the chart on the mix in view
-A chart page's head MUST name the chart by its song's name and its difficulty in shorthand, the type's letters then
-the level ("Iolite Sky D21", "Conflict S20"), read from the chart's copy on the visitor's mix in view (see CURMIX-005)
-when that mix carries it, and otherwise from the newest mix on the timeline that carries it. Its preview image MUST
-be the song's jacket, and its canonical address MUST be the chart's canonical address whichever copy the head was
-read from.
+A chart page's head MUST name the chart by its song's name and its difficulty in shorthand (see CATALOG-006), as in
+"Iolite Sky D21" and "Conflict S20", read from the chart's copy on the visitor's mix in view (see CURMIX-005) when that
+mix carries it (see CATALOG-004), and otherwise from the newest mix on the timeline that carries it. Its preview image
+MUST be the song's jacket, and its canonical address MUST be the chart's canonical address (see CPAGE-001) whichever
+copy the head was read from.
 
 #### Scenario: a rerated chart seen from Phoenix 2
 - **GIVEN** Iolite Sky's double is D20 on Phoenix and D21 on Phoenix 2, and a visitor's mix in view is Phoenix 2
@@ -129,10 +129,10 @@ read from.
 
 ### Requirement: SEO-006 A chart page's description carries the chart's numbers
 A chart page's description MUST be the parts below, in this order, written in English in every language, for the
-mix the head was read from (see SEO-005): its count grouped in thousands the way the page's language writes numbers
-(see LANG-010), its pass rate a whole percent with a half rounding to the even percent, and its rerate read against
-the chart's level on the mix just before that one on the timeline, among the mixes that carry the chart - Rise
-Arcade and Rise sit between Phoenix and Phoenix 2 on that timeline.
+mix the head was read from (see SEO-005): its count of tracked scores grouped in thousands the way the page's language
+writes numbers (see LANG-010), its pass rate written as CSTATS-001 writes it, and its rerate read against the chart's
+level on the mix just before that one among the mixes that carry the chart, in the order of its levels across mixes
+(see CSTATS-016).
 
 | Part | Text | When |
 |---|---|---|
@@ -160,11 +160,11 @@ Arcade and Rise sit between Phoenix and Phoenix 2 on that timeline.
 - **THEN** the description is the opening sentence followed straight by the closing one
 
 ### Requirement: SEO-007 Mix Changes carries its pair's counts
-A Mix Changes head MUST be for the pair the path names, and on the bare `/MixChanges` for the visitor's mix in view
-against the mix before it on the timeline - the oldest mix against the one after it. Its title MUST be "Mix Changes:
-{from} to {to}", its canonical address `/MixChanges/{from}/{to}` in the two mixes' lowercase slugs (`phoenix-2`), and
-its description the sentence the table gives, either one followed by " {r} charts were re-stepped." whenever any
-chart was re-stepped, all in the page's language.
+A Mix Changes head MUST be for the pair the path names, and on the bare `/MixChanges` for the pair MIXDIFF-002 gives.
+Its title MUST be "Mix Changes: {from} to {to}", its canonical address `/MixChanges/{from}/{to}` in the two mixes'
+lowercase slugs (`phoenix-2`), and its description the sentence the table gives, its charts counted as MIXDIFF-005
+counts them, either one followed by " {r} charts were re-stepped." whenever any chart was re-stepped, all in the
+page's language.
 
 | The pair | Description |
 |---|---|
@@ -180,10 +180,10 @@ chart was re-stepped, all in the page's language.
 
 ### Requirement: SEO-008 Each calculator has one head per mix
 The PUMBILITY Calculator and the Phoenix Score Calculator MUST each carry one head per mix they serve, Phoenix 2 and
-Phoenix, titled "PUMBILITY Calculator — {mix}" and "Phoenix Score Calculator — {mix}" and described as the table
-says, in the page's language, with that mix's page `/PumbilityCalculator/{mix}` or `/PhoenixCalculator/{mix}` as the
-canonical address. The bare route MUST carry the head of the visitor's mix in view when it is one of the two, and
-Phoenix 2's otherwise.
+Phoenix, titled "PUMBILITY Calculator — {mix}" and "Phoenix Score Calculator — {mix}" and described as the table says
+(the formulas and floors it quotes: see PMBCALC-001, PSCALC-001, PSCALC-002), in the page's language, with that mix's
+page `/PumbilityCalculator/{mix}` or `/PhoenixCalculator/{mix}` as the canonical address. The bare route MUST carry
+the head of the visitor's mix in view when it is one of the two, and Phoenix 2's otherwise.
 
 | Page | Mix | Description |
 |---|---|---|
@@ -203,12 +203,13 @@ A March of Murlocs season head MUST be titled "March of Murlocs · {season}", it
 every language, for the season the bare `/MarchOfMurlocs` shows and for the season the id names otherwise, and
 described "The quarterly Pump It Up stamina ladder: 1 hour 45 minutes to bank as many points as you can. {n} sessions
 on the {season} boards." in the page's language, {n} counting the season's published sessions on the mix in view's
-boards, on Phoenix's when the mix in view runs no March of Murlocs. Its canonical address MUST be `/MarchOfMurlocs`
-while the season is live, even when the id names it, and `/MarchOfMurlocs/{season id}` otherwise. `/MarchOfMurlocs/Rules`
-MUST be titled "March of Murlocs · How March of Murlocs works" and described "One session of 1 hour 45 minutes. Play
-as many charts as you can and bank points for how hard each one is and how well you played it. The board ranks
-sessions, so every attempt is its own shot.", its "How March of Murlocs works" and its description in the page's
-language. Which season is live, and which season the bare route shows, are March of Murlocs' own rules.
+boards, on Phoenix's when the mix in view runs no March of Murlocs (see MOM-001). Its canonical address MUST be
+`/MarchOfMurlocs` while the season is live, even when the id names it, and `/MarchOfMurlocs/{season id}` otherwise.
+`/MarchOfMurlocs/Rules` MUST be titled "March of Murlocs · How March of Murlocs works" and described "One session of 1
+hour 45 minutes. Play as many charts as you can and bank points for how hard each one is and how well you played it.
+The board ranks sessions, so every attempt is its own shot.", its "How March of Murlocs works" and its description in
+the page's language. Which season is live, and which season the bare route shows, are not described here (see
+MOM-014).
 
 #### Scenario: the live season by its id
 - **GIVEN** the live season is Winter 2099, with 12 published sessions on its Phoenix boards
@@ -239,12 +240,12 @@ canonical address.
 - **THEN** the structured data stays one element and still names the song
 
 ### Requirement: SEO-011 The front door is one page at `/Welcome`
-`/Welcome` and `/Login` MUST carry the same head: `/Welcome` as both the canonical address and `og:url`; the title
-"PIU Scores — Pump It Up score tracker & tier lists" as both the document title and `og:title`; the description "PIU
-Scores keeps your whole Pump It Up history, imported straight from your PIUGAME account, and turns it into tier lists,
-rankings, and recommendations tuned to how you actually play." as both `description` and `og:description`; `og:type`
-website; `og:site_name` PIU Scores; and no preview image. The title and the description MUST be in the page's
-language.
+`/Welcome` and `/Login` (see WELCOME-001) MUST carry the same head: `/Welcome` as both the canonical address and
+`og:url`; the title "PIU Scores — Pump It Up score tracker & tier lists" as both the document title and `og:title`;
+the description "PIU Scores keeps your whole Pump It Up history, imported straight from your PIUGAME account, and
+turns it into tier lists, rankings, and recommendations tuned to how you actually play." as both `description` and
+`og:description`; `og:type` website; `og:site_name` PIU Scores; and no preview image. The title and the description
+MUST be in the page's language.
 
 #### Scenario: the sign-in route
 - **GIVEN** a visitor who is not signed in
@@ -281,7 +282,8 @@ fail as PAGE-013 describes.
 
 ### Requirement: SEO-014 Which pages the sitemap lists
 The sitemap MUST list these pages, in this order, and no others, its chart pages and tier list folders being those
-the chart catalog serves at the time it is read.
+the chart catalog serves at the time it is read (see CATALOG-004, CATALOG-008), and its mixes in timeline order (see
+CATALOG-001).
 
 | Order | Pages |
 |---|---|
@@ -310,10 +312,10 @@ the chart catalog serves at the time it is read.
 - **AND** it does not list `https://example.com/MixChanges/phoenix/phoenix-2`
 
 ### Requirement: SEO-015 The sitemap lists every chart once, at its canonical address
-The sitemap MUST list every chart in Phoenix's catalog at its Phoenix address, and every other chart at the address
-of the mix it debuted on when that mix's catalog carries it, each by its song and difficulty slugs rather than its
-id, so that each chart is listed once; a chart that neither Phoenix's catalog nor its debut mix's carries MUST NOT
-be listed.
+The sitemap MUST list every chart in Phoenix's catalog at its Phoenix address, and every other chart at the address of
+the mix it debuted on when that mix's catalog carries it, each by its song and difficulty slugs rather than its id, so
+that each chart is listed once, at its canonical address (see CPAGE-001); a chart that neither Phoenix's catalog nor
+its debut mix's carries MUST NOT be listed.
 
 #### Scenario: a chart Phoenix dropped
 - **GIVEN** a chart that debuted on XX, is in XX's catalog and is not in Phoenix's

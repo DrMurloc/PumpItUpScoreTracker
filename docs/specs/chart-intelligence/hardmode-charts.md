@@ -8,17 +8,17 @@ claims:
 
 ## Purpose
 
-Once a week PIU Scores counts which Phoenix 2 charts players actually keep in their PUMBILITY top 50s: every full
-fifty of every PIU Scores account and of every board player on the official boards votes, and each folder from level
-14 up gives up its least-held charts as the week's Hardmode charts and names its most-held charts as the other end.
-The week's Hardmode charts are what Hardmode is priced over: the Hardmode pools, the Hardmode tab and leaderboard,
-the Hardmode highlights and milestones on a session, and Suggested Charts' Hardmode filter all read them, and each
-has its own spec. Both ends light the difficulty glow: a chart's difficulty bubble glows red when the chart is one of
-the week's Hardmode charts and mint when it is one of its folder's most held, for every visitor, until a signed-in
-player switches "Show difficulty glow" off. The glow is not Hardmode: the Hardmode switch, which keeps Hardmode off a
-player's sessions, Discord cards and the highlight feeds, has its own spec (see HARDMODE-014, HARDMODE-015) and never
-touches the glow. The board players are read from PIU Scores' copy of the official boards; the official site's own
-behavior is not described here.
+Once a week PIU Scores counts which Phoenix 2 charts players actually keep in their PUMBILITY top 50s: every full fifty
+of every PIU Scores account and of every board player on the official boards votes, and each folder from level 14 up
+gives up its least-held charts as the week's Hardmode charts and names its most-held charts as the other end. The week's
+Hardmode charts are what Hardmode is priced over: the Hardmode pools, the Hardmode tab and leaderboard, the Hardmode
+highlights and milestones on a session (see HILITE-014), and Suggested Charts' Hardmode filter (see SUGGEST-018) all
+read them, and each has its own spec. Both ends light the difficulty glow: a chart's difficulty bubble glows red when
+the chart is one of the week's Hardmode charts and mint when it is one of its folder's most held, for every visitor,
+until a signed-in player switches "Show difficulty glow" off. The glow is not Hardmode: the Hardmode switch, which keeps
+Hardmode off a player's sessions, Discord cards and the highlight feeds, has its own spec (see HARDMODE-014,
+HARDMODE-015) and never touches the glow. The board players are read from PIU Scores' copy of the official boards; the
+official site's own behavior is not described here.
 
 ## Requirements
 

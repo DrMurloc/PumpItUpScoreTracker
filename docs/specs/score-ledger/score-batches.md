@@ -10,15 +10,16 @@ claims:
 ## Purpose
 
 A score is saved the moment it comes in, but everything that reacts to it waits for its announcement: the session's
-highlights and folder lamps, the player's ratings and titles, the session card in their communities' Discord
-channels, and a delivery to each tool that receives their scores. This spec says when saved scores are announced,
-by each way they come in: typed scores, the v1 record API and the spreadsheet upload wait in a short score batch; an
-official import announces once, when its last score is saved; a sitting of plays from the Plays API announces when it
-closes. It also says what an announcement carries, what a restart costs a batch still waiting, how a session is
-replayed without being announced twice, the five-minute job and the maintainer's Flush Stuck Score Batches and
-Rebuild Latest Sessions that recover announcements that never came, and the maintainer's view of the batches still
-waiting. What becomes a record, what a session is, the sittings themselves, imports a restart cut short, the session
-card, the titles and the tool deliveries each have their own spec.
+highlights and folder lamps, the player's ratings and titles, the session card in their communities' Discord channels,
+and a delivery to each tool that receives their scores. This spec says when saved scores are announced, by each way
+they come in: typed scores, the v1 record API and the spreadsheet upload wait in a short score batch; an official
+import announces once, when its last score is saved; a sitting of plays from the Plays API announces when it closes.
+It also says what an announcement carries, what a restart costs a batch still waiting, how a session is replayed
+without being announced twice, the five-minute job and the maintainer's Flush Stuck Score Batches and Rebuild Latest
+Sessions that recover announcements that never came, and the maintainer's view of the batches still waiting. What
+becomes a record, what a session is, the sittings themselves, imports a restart cut short (see IMPHIST-008), the
+session card (see CARD-001), the titles card (see CARD-019) and the tool deliveries (see DELIVERY-001) each have their
+own spec.
 
 ## Requirements
 
@@ -140,9 +141,9 @@ MUST still be announced on its own deadline (see BATCH-003).
 ### Requirement: BATCH-007 An official import announces once, when its last score is saved
 An official import's saves MUST NOT join a score batch. Once its last score is saved - both passes of an Import and
 check or a deep scan included - the import MUST send one announcement of everything it changed, carrying the titles
-the official site showed on the account, and MUST send it before it reports that its charts finished saving. A score
-batch the player had waiting on the mix when the import began, and any opened on the mix while it ran, MUST be
-announced inside the import's announcement and not on their own.
+the official site showed on the account (see IMPMAP-003), and MUST send it before it reports that its charts finished
+saving. A score batch the player had waiting on the mix when the import began, and any opened on the mix while it ran
+(see IMPORT-013), MUST be announced inside the import's announcement and not on their own.
 
 #### Scenario: a score typed just before an import
 - **GIVEN** PlayerSeven typed a New Pass on Phoenix 2 at 19:59 UTC, and its batch is waiting
@@ -171,7 +172,7 @@ stored session.
 An official import that fails after saving at least one score MUST announce what it saved, once, before it ends as
 failed, and an import that fails after its announcement MUST NOT announce again. An import that fails before saving
 any score MUST announce nothing, its titles included. An import whose work was cancelled because the site was shutting
-down MUST announce nothing then; what happens to it next is the import history spec's.
+down MUST announce nothing then; what happens to it next is the import history's (see IMPHIST-008).
 
 #### Scenario: the official site fails part way
 - **GIVEN** PlayerNine's import has saved five New Passes
@@ -183,7 +184,7 @@ down MUST announce nothing then; what happens to it next is the import history s
 Score batches and their drains MUST be kept in memory only. When the site restarts, every score batch still waiting
 MUST be lost: its scores MUST stay saved, and they MUST NOT be announced, by the next drain, by
 `flush-overdue-score-batches` or by the next startup. A sitting MUST still be announced after a restart (see
-PLAYAPI-020), and an import a restart cut short is recovered as the import history spec states.
+PLAYAPI-020), and an import a restart cut short is recovered (see IMPHIST-008).
 
 #### Scenario: a deploy inside the two minutes
 - **GIVEN** PlayerTen typed three New Passes on Phoenix and their batch is waiting
@@ -210,7 +211,7 @@ Where recurring jobs are not parked (`PreventRecurringJobs`), `flush-overdue-sco
 minutes, on the minutes 00, 05, 10 and so on of every hour in UTC (see JOBS-002). Each run MUST first announce every
 score batch whose deadline passed at least five seconds before it ran, leaving every other batch waiting, and only
 once that is done MUST close the sittings whose own close was lost (see PLAYAPI-020), and replay the imports that
-failed after saving, as the import history spec states. A run that finds nothing MUST change nothing.
+failed after saving (see IMPHIST-009). A run that finds nothing MUST change nothing.
 
 #### Scenario: a drain that never arrived
 - **GIVEN** PlayerTwelve's Phoenix 2 batch was due at 20:01:00 UTC, and its drain never ran

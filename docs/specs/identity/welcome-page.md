@@ -75,8 +75,8 @@ Google (`/Login/Google`) and Log In With PIUGAME (`/PiuGameLogin`). Each button 
 visitor arrived with, when SIGNIN-008 keeps it. Under the buttons the card MUST say that the PIUGAME sign-in goes
 directly to the official PIU site and that the password is never stored or logged here; then "Already have an
 account? Any sign-in method you've linked works — and you can link more from your Account page." with a "Full Privacy
-Policy" link; and below the card "Just browsing?" with "Explore the tier lists" linking to `/TierLists`. What PIU
-Scores does with a PIUGAME password is stated by the import spec.
+Policy" link; and below the card "Just browsing?" with "Explore the tier lists" linking to `/TierLists`. PIU Scores
+treats the PIUGAME password as an import does (see IMPORT-014).
 
 #### Scenario: a visitor sent here by a page
 - **GIVEN** a visitor who is not signed in opens `/Login?returnUrl=/Developers`
@@ -133,7 +133,8 @@ Easy, Medium, Hard and Very Hard in that order, leaving out a band with no chart
 each band MUST show its first two charts in the list's own order, with their jackets and song names, then "+ {0}
 more" when it holds more. The card MUST end with "Every level, Singles and Doubles" linking to `/TierLists`, and
 MUST be held for up to an hour before it is read again. No job writes a list named `Pass` (the community Pass
-Difficulty list is kept as `Pass Count`), so the card shows only what an older release left under that name, if anything.
+Difficulty list is kept as `Pass Count`, see CTIER-001, CTIER-012), so the card shows only what an older release left
+under that name, if anything.
 
 | Scores tracked | The tag shows |
 |---|---|

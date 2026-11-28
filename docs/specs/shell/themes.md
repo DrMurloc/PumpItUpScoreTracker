@@ -12,7 +12,7 @@ CURMIX-003) - changes the site's colors along with its content. A signed-in play
 Site Theme on `/Account`. On top of the theme sit the colors that carry meaning - rarity, difficulty,
 plates and grades, chart types, judgments, lifebar zones and the rest - which keep their meaning in every
 theme, so a red Miss or a gold plate reads the same whichever mix is in view. How a player's own score is
-painted against their chosen peers is described in its own spec.
+painted against their chosen peers is not described here (see PEERS-014).
 
 ## Requirements
 
@@ -54,12 +54,12 @@ mix's theme.
 - **THEN** `/TierLists` reloads in the Phoenix 2 theme
 
 ### Requirement: THEME-003 Site Theme pins one theme for every mix
-A signed-in player's Site Theme field on `/Account` MUST offer "Match Current Mix", first and chosen until
-the player picks another, followed by XX, Phoenix, Phoenix 2, Rise and Rise Arcade. Picking a mix MUST
-save the choice with the account and reload `/Account` in that theme, and from then on every page the
-player loads MUST wear it whatever mix is in view; picking "Match Current Mix" MUST return the theme to the
-mix in view. A saved choice that is not one of the five mixes MUST be read as "Match Current Mix". Site
-Theme changes only the colors: the mix every page shows MUST stay the mix in view.
+A signed-in player's Site Theme field on `/Account` MUST offer "Match Current Mix", first and chosen until the player
+picks another, followed by XX, Phoenix, Phoenix 2, Rise and Rise Arcade. Picking a mix MUST save the choice with the
+account (see ACCOUNT-014) and reload `/Account` in that theme, and from then on every page the player loads MUST wear
+it whatever mix is in view; picking "Match Current Mix" MUST return the theme to the mix in view. A saved choice that
+is not one of the five mixes MUST be read as "Match Current Mix". Site Theme changes only the colors: the mix every
+page shows MUST stay the mix in view.
 
 #### Scenario: pinning the XX theme
 - **GIVEN** PlayerOne is signed in with Phoenix 2 in view and Site Theme on "Match Current Mix"
@@ -102,10 +102,10 @@ amber warning, the success and warning colors carrying dark text.
 - **THEN** it is the same green with dark text both times
 
 ### Requirement: THEME-006 The rarity scale ranks against the field
-A standing against a field - a percentile, where 1 is the top of the field - MUST be colored on the rarity
-scale's six bands, as the table says. Each theme MUST tune the bands' hues, but never their order or
-cutoffs, and a band MUST NOT be red in any theme. Where a title's rarity, or a tier list folder's Score in Folder and
-Passes in Folder, is shown, Gold, Sapphire and Prism MUST also glow, each more strongly than the band below it,
+A standing against a field - a percentile, where 1 is the top of the field - MUST be colored on the rarity scale's six
+bands, as the table says. Each theme MUST tune the bands' hues, but never their order or cutoffs, and a band MUST NOT
+be red in any theme. Where a title's rarity, or a tier list folder's Score in Folder and Passes in Folder (see
+FSTATS-003, FSTATS-004), is shown, Gold, Sapphire and Prism MUST also glow, each more strongly than the band below it,
 and Prism MUST be bold, so the bands read in order whatever the hue.
 
 | Band | Percentile | Its color | Glow, where the scale glows |
@@ -123,10 +123,10 @@ and Prism MUST be bold, so the bands read in order whatever the hue.
 - **THEN** it is colored Sapphire
 
 ### Requirement: THEME-007 A place on a board is colored by its share of the field
-A printed place on a board - the weekly and Daily Step boards, their monthly standings, the Hardmode
-board and a chart's leaderboard (see CHARTLB-008) - MUST be colored on the rarity scale (see THEME-006) by the share of the field at or below it:
-(field size - place + 1) / field size. First place MUST be Prism on a board of any size, tied rows sharing
-a place MUST share a color, and a place outside the field or on an empty board MUST be Common.
+A printed place on a board - the weekly and Daily Step boards, their monthly standings, the Hardmode board and a
+chart's leaderboard (see CHARTLB-008) - MUST be colored on the rarity scale (see THEME-006) by the share of the field
+at or below it: (field size - place + 1) / field size. First place MUST be Prism on a board of any size, tied rows
+sharing a place MUST share a color, and a place outside the field or on an empty board MUST be Common.
 
 #### Scenario: fifth of twenty
 - **GIVEN** a board holds 20 entries
@@ -151,8 +151,8 @@ and a zero rating MUST be Common.
 - **AND** the rating is colored Emerald, while both zero ratings are Common
 
 ### Requirement: THEME-009 Difficulty colors run green to red in every theme
-A chart's place on a difficulty tier list MUST be colored as the table says, the same in every theme. The
-difficulty colors MUST NOT be drawn from the rarity scale, nor the rarity scale from them.
+A chart's place on a difficulty tier list (see TIERS-006) MUST be colored as the table says, the same in every theme.
+The difficulty colors MUST NOT be drawn from the rarity scale, nor the rarity scale from them.
 
 | Tier | Its color |
 |---|---|
@@ -171,10 +171,10 @@ difficulty colors MUST NOT be drawn from the rarity scale, nor the rarity scale 
 - **THEN** the chart's tier is the same red both times
 
 ### Requirement: THEME-010 PUMBILITY's tiers and value bands are colored on the rarity scale
-Wherever charts are grouped into PUMBILITY's seven tiers - the PUMBILITY tier lists, the Prevalence tiers of the
-PUMBILITY Play page and Suggested Charts' PUMBILITY tiers - or into the value bands of a top 50 - PUMBILITY
-Breakdown's and the Rankings' top charts - each group MUST be colored on the rarity scale (see THEME-006) rather
-than the difficulty colors, as the table says, so none of them is ever red.
+Wherever charts are grouped into PUMBILITY's seven tiers - the PUMBILITY tier lists (see PMBTL-004), the Prevalence
+tiers of the PUMBILITY Play page (see PMBPLAY-017) and Suggested Charts' PUMBILITY tiers - or into the value bands of
+a top 50 (see PMBBRK-017) - PUMBILITY Breakdown's and the Rankings' top charts - each group MUST be colored on the
+rarity scale (see THEME-006) rather than the difficulty colors, as the table says, so none of them is ever red.
 
 | Tier | Value band | Its color |
 |---|---|---|
@@ -193,9 +193,10 @@ than the difficulty colors, as the table says, so none of them is ever red.
 - **THEN** its tier wears the Prism color, not a difficulty color
 
 ### Requirement: THEME-011 Plates and letter grades wear the plate metals
-Each plate MUST wear its own color, two shades of each of four metals, and each letter grade MUST wear the
-color of the plate the table pairs it with, the same in every theme. A grade below A MUST be green, a chart with no plate (unplayed) MUST
-be purple, and a grade that is not on the ladder MUST be grey.
+Each plate MUST wear its own color, two shades of each of four metals, and each letter grade MUST wear the color of
+the plate the table pairs it with (the grades and plates each mix hands out: see PSCALC-003, PSCALC-004), the same in
+every theme. A grade below A MUST be green, a chart with no plate (unplayed) MUST be purple, and a grade that is not
+on the ladder MUST be grey.
 
 | Metal | Plate | Letter grades in its color |
 |---|---|---|
@@ -227,12 +228,11 @@ color the Singles and Doubles lines and numbers of a player's graphs and standin
 - **THEN** the band is green, in the Phoenix 2 theme and the XX theme alike
 
 ### Requirement: THEME-013 Judgments and lifebar zones keep the game's colors
-Judgments MUST be colored as the game colors them, the same in every theme: Perfect ice blue, Great green,
-Good amber, Bad violet and Miss red. The lifebar MUST be painted as a seven-color rainbow across the
-visible bar - red, orange, yellow, green, cyan, blue and violet, placed at 0, 17, 33, 52, 70, 85 and 100
-percent so a low bar reads plainly red - and life above the visible bar MUST be a cool steel blue that
-belongs to no rainbow stop; danger on the lifebar MUST wear the Miss red. All of these MUST be the same in
-every theme.
+Judgments MUST be colored as the game colors them, the same in every theme: Perfect ice blue, Great green, Good amber,
+Bad violet and Miss red. The lifebar (see LIFECALC-001) MUST be painted as a seven-color rainbow across the visible
+bar - red, orange, yellow, green, cyan, blue and violet, placed at 0, 17, 33, 52, 70, 85 and 100 percent so a low bar
+reads plainly red - and life above the visible bar MUST be a cool steel blue that belongs to no rainbow stop; danger
+on the lifebar MUST wear the Miss red. All of these MUST be the same in every theme.
 
 #### Scenario: a play's judgments
 - **GIVEN** a play has 3 Misses
@@ -240,9 +240,9 @@ every theme.
 - **THEN** the Miss count is red, as it is in every theme
 
 ### Requirement: THEME-014 Older mixes' difficulty chips wear the classic slot colors
-A chart drawn as a lettered difficulty chip rather than a ball - an older mix's slot chart, a Half-Double
-with no ball on its mix, an older mix's co-op with a real difficulty - MUST be outlined and lettered in its
-slot's classic song-wheel color, the same in every theme, as the table says. These colors MUST NOT be the
+A chart drawn as a lettered difficulty chip rather than a ball - an older mix's slot chart (see CATALOG-006), a
+Half-Double with no ball on its mix, an older mix's co-op with a real difficulty - MUST be outlined and lettered in
+its slot's classic song-wheel color, the same in every theme, as the table says. These colors MUST NOT be the
 difficulty colors (see THEME-009), because an older mix's levels are on a different scale.
 
 | Slot | Its color |
@@ -263,9 +263,9 @@ difficulty colors (see THEME-009), because an older mix's levels are on a differ
 - **THEN** its chip is red, like a Crazy chart's
 
 ### Requirement: THEME-015 Speed bands run cool to hot
-A chart's Speed band MUST be colored from slowest to fastest violet, blue, green, orange and red, the
-same in every theme, and the Speed colors MUST NOT be the difficulty colors. Where a chart's skill chips
-name its speed, a slow chip MUST be violet, a middling one green and a fast one red.
+A chart's Speed band (see SPEED-003) MUST be colored from slowest to fastest violet, blue, green, orange and red, the
+same in every theme, and the Speed colors MUST NOT be the difficulty colors. Where a chart's skill chips name its
+speed, a slow chip MUST be violet, a middling one green and a fast one red.
 
 #### Scenario: the fastest band
 - **GIVEN** a chart sits in its folder's fastest Speed band
@@ -273,10 +273,10 @@ name its speed, a slow chip MUST be violet, a middling one green and a fast one 
 - **THEN** its band is red
 
 ### Requirement: THEME-016 Skill chips wear their family's color
-A skill chip MUST wear its family's color, the same in every theme: brackets blue, twists orange, stamina and
-runs red, tech purple and doubles tech green - filled, with bold white lettering, for one of a chart's Core
-Skills, and as a tint for one of its Features. A spike chip MUST be filled orange with bold white lettering, and
-a chip about how a chart uses the pad MUST be cyan-tinted.
+A skill chip MUST wear its family's color (see SKILLS-023), the same in every theme: brackets blue, twists orange,
+stamina and runs red, tech purple and doubles tech green - filled, with bold white lettering, for one of a chart's
+Core Skills (see SKILLS-016), and as a tint for one of its Features (see SKILLS-017). A spike chip MUST be filled
+orange with bold white lettering, and a chip about how a chart uses the pad MUST be cyan-tinted.
 
 #### Scenario: a twist chip
 - **GIVEN** a chart's skill chips include one from the twists family
@@ -284,8 +284,8 @@ a chip about how a chart uses the pad MUST be cyan-tinted.
 - **THEN** that chip is tinted orange, in every theme
 
 ### Requirement: THEME-017 The Hardmode mark and the difficulty glow are one color each
-Every surface that marks a chart or a number as Hardmode MUST use one bright red, and the most-held end of
-the difficulty glow MUST be one mint green; both MUST be the same in every theme.
+Every surface that marks a chart or a number as Hardmode (see HMLIST-001) MUST use one bright red, and the most-held
+end of the difficulty glow (see HMLIST-010) MUST be one mint green; both MUST be the same in every theme.
 
 #### Scenario: Hardmode on two themes
 - **GIVEN** a chart is in the week's Hardmode charts
@@ -293,9 +293,9 @@ the difficulty glow MUST be one mint green; both MUST be the same in every theme
 - **THEN** it is the same red both times
 
 ### Requirement: THEME-018 Playstyle archetypes wear the grade metals
-A player's playstyle archetype MUST wear a metal from the plate ladder (see THEME-011), the same in every
-theme: Pass Pusher copper, Pass Refiner silver, Balanced Player gold, Competitive the Ultimate Game ice
-blue and Perfectionist the Perfect Game ice blue.
+A player's playstyle archetype (see RATING-014) MUST wear a metal from the plate ladder (see THEME-011), the same in
+every theme: Pass Pusher copper, Pass Refiner silver, Balanced Player gold, Competitive the Ultimate Game ice blue and
+Perfectionist the Perfect Game ice blue.
 
 #### Scenario: a Pass Refiner
 - **GIVEN** PlayerEight's archetype is Pass Refiner

@@ -14,17 +14,18 @@ card shows that session in full instead. A link can name the session to show, wh
 the home page's highlights feeds and an import's "View your session" land on the night they describe. Anyone may read
 a public player's page; a private player's page is their own alone. What a session is (see UNDO-004), how a play is
 classified and numbered (see HISTORY-011, HISTORY-012), what a session's highlights and milestones are (see
-HILITE-015), where a score stands among peers, the Score Breakdown Dialog (see PSCALC-022), the chart details dialog,
-the Hardmode switch and its banner (see HARDMODE-015, HARDMODE-016), and the March of Murlocs prompt each have their
-own specs; this one says how the page puts them together.
+HILITE-015), where a score stands among peers (see PEERS-009, PEERS-011), the Score Breakdown Dialog (see PSCALC-022),
+the chart details dialog, the Hardmode switch and its banner (see HARDMODE-015, HARDMODE-016), and the March of Murlocs
+prompt (see MOMREC-015) each have their own specs; this one says how the page puts them together.
 
 ## Requirements
 
 ### Requirement: SESSION-001 Who may open the page
-`/Player/{UserIdParam:guid}/Sessions` MUST show a public player's sessions to anyone, signed in or not, and a private
-player's sessions to that player alone. Anyone else opening a private player's page, and anyone opening an address
-whose id names no player, MUST be sent to `/` without the player's name or anything of theirs being shown. The page
-MUST be headed by the player's avatar and "{name} — Sessions", captioned "Your most recent session, in full".
+`/Player/{UserIdParam:guid}/Sessions` MUST show a public player's sessions (see VISIBLE-001) to anyone, signed in or
+not, and a private player's sessions to that player alone. Anyone else opening a private player's page, and anyone
+opening an address whose id names no player, MUST be sent to `/` without the player's name or anything of theirs being
+shown. The page MUST be headed by the player's avatar and "{name} — Sessions", captioned "Your most recent session, in
+full".
 
 #### Scenario: a private player's page
 - **GIVEN** PlayerTwo's profile is private
@@ -115,7 +116,7 @@ still be shown the band, reading PUMBILITY 0 and both competitive levels 1.00.
 | Part | Shows |
 |---|---|
 | "PUMBILITY" | the combined pool's latest value the session reached, or the player's current pool when the session moved none, as a whole number; the gain beside it when above 0, written as RATING-015 writes a gain; "From {old}" when the session moved it |
-| "World" | the player's current estimated place on the official PUMBILITY board as "~#{place}", when they have one; "▲ {n}" when the earliest place the session's combined-board milestones started from is n places below it; "official board · as of {date}" with the board's date |
+| "World" | the player's current estimated place on the official PUMBILITY board (see RANKINGS-018) as "~#{place}", when they have one; "▲ {n}" when the earliest place the session's combined-board milestones started from is n places below it; "official board · as of {date}" with the board's date |
 | "Competitive" | "Singles" and "Doubles", each the player's current competitive level to two decimals, with "▲ {gain}" to two decimals when the session moved it |
 
 #### Scenario: a session that moved the pool
@@ -278,9 +279,8 @@ Phoenix session's plays never are.
 
 ### Requirement: SESSION-016 Scores are colored by their standing among peers
 A play's score that is not broken MUST be colored by where it stands, as the page reads it, among the peers of the
-player whose page it is: the peers that player chose when they are the viewer, and the competitive default for
-everyone else. Beside it the page MUST print the standing as "#{place} of {cohort} peers", or "PG · {n} of {m} peers
-have it" for a Perfect Game other peers also hold, and nothing when no standing was measured or the play is broken.
+player whose page it is (see PEERS-009). Beside it the page MUST print the standing (see PEERS-011), and nothing when
+no standing was measured or the play is broken.
 Where the viewer's score colors are "Peer standing · judgement spectrum" (`Universal__ScoreColors`), a Highlights card
 MUST also wear the rarity ring of its standing's band.
 
@@ -336,9 +336,9 @@ is read, and when, is HARDMODE-015's.
 - **THEN** no Hardmode strip or mark is shown
 
 ### Requirement: SESSION-021 Two offers on your own page alone
-On their own Sessions page a signed-in player MUST be shown the March of Murlocs prompt for the session shown in full
-and, when the mix in view is Phoenix 2, the Hardmode banner (see HARDMODE-016), each as its own spec describes; anyone
-else viewing the page MUST be shown neither.
+On their own Sessions page a signed-in player MUST be shown the March of Murlocs prompt (see MOMREC-015) for the session
+shown in full and, when the mix in view is Phoenix 2, the Hardmode banner (see HARDMODE-016); anyone else viewing the
+page MUST be shown neither.
 
 #### Scenario: a visitor
 - **GIVEN** PlayerOne opens PlayerTwentyOne's public Sessions page

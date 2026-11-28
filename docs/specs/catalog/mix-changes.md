@@ -87,11 +87,11 @@ Below the song lookup the page MUST show the first case of the table that applie
 - **AND** no tabs are shown
 
 ### Requirement: MIXDIFF-005 How each chart is counted
-The page MUST match charts across the two mixes by their one chart identity, and songs by name without regard to
-letter case, a song being in a mix exactly when at least one of its charts is (see CATALOG-004). Each chart's level
-MUST be its level on that mix, never a season's rating of it. Every chart in either mix MUST be counted as the table
-says, a chart in both mixes under each of the first two rows that applies to it: a chart whose level and note count
-both changed is in both.
+The page MUST match charts across the two mixes by their one chart identity, and songs by name without regard to letter
+case, a song being in a mix exactly when at least one of its charts is (see CATALOG-004). Each chart's level MUST be its
+level on that mix, never a season's rating of it (see SEASON-010). Every chart in either mix MUST be counted as the
+table says, a chart in both mixes under each of the first two rows that applies to it: a chart whose level and note
+count both changed is in both.
 
 | The chart | Counted as |
 |---|---|

@@ -100,10 +100,11 @@ show it on its own.
 - **AND** the app bar shows no Tier Lists link of its own
 
 ### Requirement: NAV-004 What each mix offers
-A menu entry tied to a feature MUST be offered only on the mixes that have that feature, as the table says, and
-every other entry MUST be offered on every mix. Leaving an entry out MUST NOT stop its page from opening by address:
-which mix such a page then shows, and what it says for a mix that cannot answer it, is stated by the current mix spec
-(see CURMIX-007, CURMIX-008). The same table MUST hold for the More sheet and the bottom nav (see NAV-011, NAV-013).
+A menu entry tied to a feature MUST be offered only on the mixes (see CATALOG-001) that have that feature, as the
+table says, Titles on the mixes with titles (see TITLE-001), and every other entry MUST be offered on every mix.
+Leaving an entry out MUST NOT stop its page from opening by address: which mix such a page then shows, and what it
+says for a mix that cannot answer it, is stated by the current mix spec (see CURMIX-007, CURMIX-008). The same table
+MUST hold for the More sheet and the bottom nav (see NAV-011, NAV-013).
 
 | Mix in view | PUMBILITY | My Recap | Titles | Weekly Charts | March of Murlocs | Leaderboards | Phoenix Score Calculator, PUMBILITY Calculator | Import Scores goes to |
 |---|---|---|---|---|---|---|---|---|
@@ -126,9 +127,9 @@ which mix such a page then shows, and what it says for a mix that cannot answer 
 
 ### Requirement: NAV-005 Import Scores in the menus goes to the mix's importer, in the avatar menu always to the Phoenix one
 Import Scores in the Play menu and in the More sheet MUST go to `/UploadXXScores` on a mix that keeps letter-grade
-scores and to `/UploadPhoenixScores` on every other mix, and Import Scores in the avatar menu MUST go to
-`/UploadPhoenixScores` on every mix. What `/UploadPhoenixScores` shows on a mix that keeps letter-grade scores is
-stated by the current mix spec (see CURMIX-009).
+scores (see CATALOG-002) and to `/UploadPhoenixScores` on every other mix, and Import Scores in the avatar menu MUST
+go to `/UploadPhoenixScores` on every mix. What `/UploadPhoenixScores` shows on a mix that keeps letter-grade scores
+is stated by the current mix spec (see CURMIX-009).
 
 #### Scenario: the avatar menu on XX
 - **GIVEN** PlayerThree is signed in and viewing XX
@@ -137,9 +138,9 @@ stated by the current mix spec (see CURMIX-009).
 
 ### Requirement: NAV-006 Highlighted tournaments join Compete
 Compete and the More sheet's Compete group MUST list, after their fixed entries, each tournament that is highlighted
-and is not a March of Murlocs board, by its name, linking as the table says; which tournaments are highlighted is
-stated by the tournaments spec. A change to which tournaments are highlighted MUST reach the menus within 75 minutes: the menus hold their list up to
-15 minutes, over a tournament list held up to an hour.
+and is not a March of Murlocs board, by its name, linking as the table says (which tournaments are highlighted: see
+TOURN-003). A change to which tournaments are highlighted MUST reach the menus within 75 minutes: the menus hold their
+list up to 15 minutes, over a tournament list held up to an hour.
 
 | The tournament | Its entry links to |
 |---|---|
@@ -155,7 +156,7 @@ stated by the tournaments spec. A change to which tournaments are highlighted MU
 
 ### Requirement: NAV-007 My Recap appears for a player who has a recap
 My Recap MUST be offered only to a signed-in player who has a Phoenix Recap, and only on Phoenix. A recap a player has
-newly been given MUST reach the menus within 30 minutes. What a recap holds is stated by the Phoenix Recap spec.
+newly been given MUST reach the menus within 30 minutes. What a recap holds is not described here (see RECAP-006).
 
 #### Scenario: a player without a recap
 - **GIVEN** PlayerFour is signed in, viewing Phoenix, and has no Phoenix Recap
@@ -175,14 +176,13 @@ past the left edge.
 - **THEN** Tools is the only menu open
 
 ### Requirement: NAV-009 The avatar menu, or the sign-in link
-A signed-in player MUST see their avatar at the right of the app bar, and clicking it MUST open a menu headed by
-their name - followed by their GameTag in parentheses when they have one - and holding Import Scores, Account (to
+A signed-in player MUST see their avatar at the right of the app bar, and clicking it MUST open a menu headed by their
+name - followed by their GameTag in parentheses when they have one - and holding Import Scores, Account (to
 `/Account`) and Logout, which signs them out. A visitor MUST see a sign-in icon there instead, titled "Login" and
-linking to `/Login`. A new avatar, and a GameTag an official import brings, MUST show in the app bar from the next page they open; a
-GameTag changed any other way - a deletion request, its cancel, a merge undone - MUST leave the old one showing until
-the next official import.
-Which avatar a player wears is stated by the avatar spec, signing in and out by the sign-in spec, and the pulse the
-avatar shows during an import by the Import Scores spec.
+linking to `/Login`. A new avatar, and a GameTag an official import brings, MUST show in the app bar from the next
+page they open; a GameTag changed any other way - a deletion request, its cancel, a merge undone - MUST leave the old
+one showing until the next official import. Which avatar a player wears (see AVATAR-002), signing in and out (see
+SIGNIN-001, SIGNIN-011) and the pulse the avatar shows during an import (see IMPORT-012) are not described here.
 
 #### Scenario: a player with a GameTag
 - **GIVEN** PlayerFive is signed in and their GameTag is EXAMPLE
@@ -281,8 +281,9 @@ up more than 8 pixels or reaching the top MUST bring it back; every page MUST op
 MUST be able to put its own actions in a bar just above the bottom nav, which takes the foot of the screen while the
 bottom nav is away, and MUST NOT add anything to the menus or the bottom nav. While a page takes the whole screen the
 app bar and the bottom nav MUST be hidden at every width, and the page's own way back is the only way out. Import
-Scores, Weekly Charts and the Chart Randomizer dock a bar there, and the Chart Randomizer's Full screen, left by its
-"Exit full screen", is the one view that takes the whole screen; what each puts there is stated by its own spec.
+Scores (see IMPORT-005), Weekly Charts (see WEEKLY-024) and the Chart Randomizer dock a bar there, and the Chart
+Randomizer's Full screen (see TDRAW-013), left by its "Exit full screen", is the one view that takes the whole screen;
+what the Chart Randomizer puts in its bar is stated in RAND-016.
 
 #### Scenario: scrolling a long page
 - **GIVEN** a player on a phone is at the top of `/ChartRandomizer`
@@ -312,17 +313,17 @@ the maintainer opens the admin home by its address. Another viewer who opens one
 
 ### Requirement: NAV-018 The admin home links every admin page
 The admin home, titled "Admin", MUST link each admin page by the button below; what each page does is stated by the
-spec named beside it.
+requirement named beside it.
 
 | Button | Opens | Stated by |
 |---|---|---|
-| PIU Center | `/Admin/PiuCenter` | the PIU Center analysis spec |
-| Official Leaderboards | `/Admin/OfficialLeaderboards` | the weekly import spec |
-| Community Tools | `/Admin/CommunityTools` | the Tool Review spec |
-| Reported comments | `/Admin/Comments` | the comment moderation spec |
-| Translations | `/Admin/Translations` | the translation pipeline spec |
-| Seasons | `/Admin/Seasons` | the Phoenix 2 seasons spec |
-| Bulk Add Charts, under Create Song | `/Admin/BulkAddCharts` | the Bulk Add Charts spec |
+| PIU Center | `/Admin/PiuCenter` | PIUC-001 |
+| Official Leaderboards | `/Admin/OfficialLeaderboards` | SWEEP-017 |
+| Community Tools | `/Admin/CommunityTools` | REVIEW-001 |
+| Reported comments | `/Admin/Comments` | CMOD-009 |
+| Translations | `/Admin/Translations` | XLATE-015 |
+| Seasons | `/Admin/Seasons` | SEASON-012 |
+| Bulk Add Charts, under Create Song | `/Admin/BulkAddCharts` | BULKADD-001 |
 
 #### Scenario: opening the moderation queue
 - **GIVEN** the maintainer is on `/Admin`
@@ -334,27 +335,27 @@ The admin home MUST offer the maintainer the actions below, each started by its 
 message the table gives. Rebuild Latest Sessions and Flush Stuck Score Batches MUST announce what they replay as the
 table says, and every other action MUST announce nothing: no Discord post, no milestone and no delivery to a tool.
 Three of the actions also run on their own as a recurring job, named in the table; when that job runs is stated by
-the spec JOBS-001 names for it, and whether it is parked by JOBS-003. What each action changes is stated by the spec
-named beside it. The actions from Rebuild Latest Sessions down to Rebuild {mix} Speed tier list MUST start their work
-in the background and confirm at once, before the work is done; Clear Cache, Cycle all credential keys, the content
-lock and Update Chart MUST finish their work before the page answers.
+the spec JOBS-001 names for it, and whether it is parked by JOBS-003. What each action changes is stated by the
+requirement named beside it. The actions from Rebuild Latest Sessions down to Rebuild {mix} Speed tier list MUST
+start their work in the background and confirm at once, before the work is done; Clear Cache, Cycle all credential
+keys, the content lock and Update Chart MUST finish their work before the page answers.
 
 | Button | Confirmed with | Announces | Also run by | Stated by |
 |---|---|---|---|---|
-| Clear Cache | no message | nothing | no job | the chart catalog spec |
-| Rebuild Latest Sessions | "Rebuilding the latest session for every player." | each player's latest session again, as BATCH-014 says, which is not quite how it was first announced: its session card in their communities' Discord channels, and a delivery to each tool that receives their scores | no job | the score batches spec |
-| Flush Stuck Score Batches | "Announcing score batches that never fired, and replaying sessions whose batch is gone." | each score batch, sitting and import session it finds unannounced, as it would have been | `flush-overdue-score-batches` | the score batches spec |
-| Backfill Highlights | "Copying existing highlights into the new feed store." | nothing | no job | the big wins spec |
-| Backfill max combos | "Re-solving max combos from every judged score. Nothing is announced." | nothing | no job | the score history spec |
-| Backfill stage break causes | "Re-solving what ended every judged stage break. Nothing is announced." | nothing | no job | the score history spec |
-| Reprocess step files | "Re-running step-chart enrichment from the archived corpus." | nothing | no job | the step chart spec |
-| Re-price {mix} ratings, one button per mix with PUMBILITY: Phoenix, Phoenix 2, Rise, Rise Arcade | "Re-pricing stored {mix} ratings. Nothing is announced." | nothing | no job | the ratings spec |
-| Rebuild {mix} PUMBILITY tier lists, one button per mix with PUMBILITY | "Rebuilding the {mix} PUMBILITY tier lists. It takes a few minutes." | nothing | `process-pumbility-tier-list` | the PUMBILITY tier lists spec |
-| Rebuild Hardmode charts, for Phoenix 2 | "Rebuilding the Hardmode charts, then every pool priced against them. It takes a few minutes." | nothing | `rebuild-hardmode-charts` | the Hardmode charts spec |
-| Rebuild {mix} Speed tier list, for Phoenix and Phoenix 2 | "Rebuilding the {mix} Speed tier list. It takes a few minutes." | nothing | no job | the Speed tier list spec |
-| Cycle all credential keys, under Credential security | "All saved credentials have been cleared." | nothing | no job | the Import Scores spec |
-| Lock User and Unlock User, under Content Lock | "User locked" or "User unlocked" | nothing | no job | the account spec |
-| Save, under Update Chart | "Chart saved" | nothing | no job | the chart videos spec |
+| Clear Cache | no message | nothing | no job | CATALOG-013 |
+| Rebuild Latest Sessions | "Rebuilding the latest session for every player." | each player's latest session again, as BATCH-014 says, which is not quite how it was first announced: its session card in their communities' Discord channels, and a delivery to each tool that receives their scores | no job | BATCH-014 |
+| Flush Stuck Score Batches | "Announcing score batches that never fired, and replaying sessions whose batch is gone." | each score batch, sitting and import session it finds unannounced, as it would have been | `flush-overdue-score-batches` | BATCH-013 |
+| Backfill Highlights | "Copying existing highlights into the new feed store." | nothing | no job | BIGWIN-014 |
+| Backfill max combos | "Re-solving max combos from every judged score. Nothing is announced." | nothing | no job | HISTORY-013 |
+| Backfill stage break causes | "Re-solving what ended every judged stage break. Nothing is announced." | nothing | no job | HISTORY-014 |
+| Reprocess step files | "Re-running step-chart enrichment from the archived corpus." | nothing | no job | STEPS-007 |
+| Re-price {mix} ratings, one button per mix with PUMBILITY: Phoenix, Phoenix 2, Rise, Rise Arcade | "Re-pricing stored {mix} ratings. Nothing is announced." | nothing | no job | RATING-012 |
+| Rebuild {mix} PUMBILITY tier lists, one button per mix with PUMBILITY | "Rebuilding the {mix} PUMBILITY tier lists. It takes a few minutes." | nothing | `process-pumbility-tier-list` | PMBTL-008 |
+| Rebuild Hardmode charts, for Phoenix 2 | "Rebuilding the Hardmode charts, then every pool priced against them. It takes a few minutes." | nothing | `rebuild-hardmode-charts` | HMLIST-001 |
+| Rebuild {mix} Speed tier list, for Phoenix and Phoenix 2 | "Rebuilding the {mix} Speed tier list. It takes a few minutes." | nothing | no job | SPEED-001 |
+| Cycle all credential keys, under Credential security | "All saved credentials have been cleared." | nothing | no job | IMPORT-017 |
+| Lock User and Unlock User, under Content Lock | "User locked" or "User unlocked" | nothing | no job | ACCOUNT-016, ACCOUNT-017 |
+| Save, under Update Chart | "Chart saved" | nothing | no job | VIDEO-011 |
 
 #### Scenario: re-pricing Rise
 - **GIVEN** the maintainer is on `/Admin`
@@ -362,7 +363,7 @@ lock and Update Chart MUST finish their work before the page answers.
 - **THEN** the page says "Re-pricing stored Rise ratings. Nothing is announced."
 
 #### Scenario: rebuilding the latest sessions
-- **GIVEN** PlayerOne's latest session raised three scores, and their community Example Crew has a Discord channel that receives session cards
+- **GIVEN** PlayerOne's latest session raised three scores, and their community Example Crew has a Discord channel that receives session cards (see FEEDS-010)
 - **WHEN** the maintainer chooses Rebuild Latest Sessions
 - **THEN** that channel receives PlayerOne's session card for those three scores again
 

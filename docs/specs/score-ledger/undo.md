@@ -10,12 +10,13 @@ claims:
 
 Every way scores reach PIU Scores on a Phoenix-scored mix - an official import, a sitting from a partner tool, a burst
 of typed scores, a spreadsheet upload - is kept as a stored session: a row saying when the scores arrived, by the
-server's clock, which the plays' own dates cannot say. A player's Sessions page and the sessions API join a mix's stored sessions back
-together on an eight-hour rule, so five imports in one evening read as one session. Undo, on Your Data, works one
-stored session at a time: a signed-in player picks one, sees what it will do, and confirms; PIU Scores removes that
-session's plays and rebuilds every chart it touched from the plays that remain, so a wrong-card import goes and
-everything else stays. Deleting a whole mix's scores is Your Data's Delete (see BEST-013), not Undo. What a record is
-and which way in may lower one is BEST-002 and BEST-003.
+server's clock, which the plays' own dates cannot say. A player's Sessions page (see SESSION-002) and the sessions API
+(see SCOREAPI-008) join a mix's stored sessions back together on an eight-hour rule, so five imports in one evening
+read as one session. Undo, on Your Data (see DELDATA-001), works one stored session at a time: a signed-in player
+picks one, sees what it will do, and confirms; PIU Scores removes that session's plays and rebuilds every chart it
+touched from the plays that remain, so a wrong-card import goes and everything else stays. Deleting a whole mix's
+scores is Your Data's Delete (see BEST-013), not Undo. What a record is and which way in may lower one is BEST-002 and
+BEST-003.
 
 ## Requirements
 
@@ -65,14 +66,13 @@ session; on reads such plays MUST be grouped by mix and calendar day of their pl
 - **THEN** no session for that upload is listed
 
 ### Requirement: UNDO-004 A session is a mix's stored sessions until eight hours pass without one
-Every read that shows a player's sessions - the Sessions page and `GET api/v2/players/{playerId}/sessions` (see
-SCOREAPI-008) - MUST fold that
-player's stored sessions into sessions, one mix at a time and whatever way their scores arrived: taken in the order
-they began, a stored session MUST join the session before it when it began no more than eight hours after that
-session's latest recorded activity, an overlap included, and MUST start a new session otherwise. The fold MUST go by
-when the scores arrived, never by the plays' own dates. A stored session with no recorded arrival time and a
-calendar-day group of older plays (see UNDO-003) MUST each stand alone. A session MUST span its first to its last play
-by the plays' own dates, and the fold MUST store nothing.
+Every read that shows a player's sessions - the Sessions page (see SESSION-002) and
+`GET api/v2/players/{playerId}/sessions` (see SCOREAPI-008) - MUST fold that player's stored sessions into sessions,
+one mix at a time and whatever way their scores arrived: taken in the order they began, a stored session MUST join the
+session before it when it began no more than eight hours after that session's latest recorded activity, an overlap
+included, and MUST start a new session otherwise. The fold MUST go by when the scores arrived, never by the plays' own
+dates. A stored session with no recorded arrival time and a calendar-day group of older plays (see UNDO-003) MUST each
+stand alone. A session MUST span its first to its last play by the plays' own dates, and the fold MUST store nothing.
 
 #### Scenario: five imports in an hour
 - **GIVEN** PlayerFour ran five Phoenix 2 imports between 20:00 and 21:00 UTC
@@ -118,7 +118,7 @@ played. You can still delete them."
 ### Requirement: UNDO-006 With nothing to undo the page says so
 A player with no stored session MUST see "Nothing to undo yet" and "From now on, every import and play session shows
 up here and you can undo any of them. Scores you already had can still be deleted." with a "Go to Delete" button that
-opens `/Account/Data/Delete`.
+opens `/Account/Data/Delete` (see DELDATA-001).
 
 #### Scenario: a player with only older scores
 - **GIVEN** PlayerSix's scores all predate stored sessions
@@ -160,7 +160,7 @@ button MUST be off.
 ### Requirement: UNDO-009 Undoing an official import warns that importing brings it back
 For an official import the dialog MUST also say "Importing again will bring these scores straight back." with "Also
 forget my saved PIUGAME password", ticked each time the dialog opens; when the undo succeeds with it ticked, every
-PIUGAME password the player saved MUST be forgotten. For any other kind the dialog MUST show neither.
+PIUGAME password the player saved MUST be forgotten (see IMPORT-017). For any other kind the dialog MUST show neither.
 
 #### Scenario: undo and forget
 - **GIVEN** PlayerNine saved their PIUGAME password and imported from the wrong card
@@ -208,11 +208,11 @@ undoing several sessions MUST leave the same records whatever order they are und
 - **THEN** their Phoenix 2 record on that S21 is the broken 700,000
 
 ### Requirement: UNDO-011 The running season is rebuilt the same way
-Where the session's mix has seasons (Phoenix 2) and the season running when the undo happens is not sealed, the undo
-MUST also set the seasonal personal best of that season on each chart the session's plays were on, from the remaining official-import plays
-on that mix whose play dates fall inside the season, by UNDO-010's ranking. With none left, that seasonal personal best MUST be
-removed, unless its date lies outside the season, which keeps it. A sealed season, any earlier season and a mix
-without seasons MUST NOT change.
+Where the session's mix has seasons (Phoenix 2) and the season running when the undo happens is not sealed (see
+SEASON-004), the undo MUST also set the seasonal personal best (see SEASON-006) of that season on each chart the
+session's plays were on, from the remaining official-import plays on that mix whose play dates fall inside the season,
+by UNDO-010's ranking. With none left, that seasonal personal best MUST be removed, unless its date lies outside the
+season, which keeps it. A sealed season, any earlier season and a mix without seasons MUST NOT change.
 
 #### Scenario: a typed score never seats a season
 - **GIVEN** PlayerEleven's seasonal personal best on a D21 came from an import dated inside this season, and their only other play of it this season is one they typed
@@ -223,9 +223,9 @@ without seasons MUST NOT change.
 ### Requirement: UNDO-012 After an undo the session is gone and everything built on it catches up
 A successful undo MUST delete the stored session itself, so it leaves Undo and every session read; the next typed
 score or upload MUST open a new stored session (see UNDO-002) rather than join the undone one, and charts the undo
-rebuilt MUST drop out of an announcement still waiting to go (see BATCH-015). The player's
-stats, PUMBILITY and titles on that mix MUST then be worked out again from the rebuilt records, and the session's
-highlights and milestones MUST be removed.
+rebuilt MUST drop out of an announcement still waiting to go (see BATCH-015). The player's stats, PUMBILITY and titles
+on that mix MUST then be worked out again from the rebuilt records (see RATING-002, TITLE-013), and the session's
+highlights and milestones MUST be removed (see HILITE-020).
 
 #### Scenario: typing right after an undo
 - **GIVEN** PlayerTwelve typed scores on Phoenix an hour ago and has just undone that session

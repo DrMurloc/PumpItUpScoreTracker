@@ -13,9 +13,10 @@ day at 05:00 UTC, a board holding everyone's entry on it, and once a week a Limb
 drawn and the lowest passing score wins. Entries come from official imports and from scores signed-in players
 record on the board; when the day ends, its placements are kept as each player's Daily Step history. The board
 shows on `/WeeklyCharts`, whose other parts are Weekly Charts' spec, and on the home dashboard's Daily Step
-widget, whose display is the home dashboard's. What the official PIU site and the official import do is not
-described here, nor are the Discord posts and session-card lines that read this board. Deleting a player's
-Daily Step entries and placements follows Weekly Charts (see WEEKLY-023).
+widget, whose display is the home dashboard's (see COMPWID-008, COMPWID-009). What the official PIU site and the
+official import do is not described here (see IMPMAP-014), nor are the Discord posts (see FEEDS-014) and
+session-card lines (see CARD-008) that read this board. Deleting a player's Daily Step entries and placements
+follows Weekly Charts (see WEEKLY-023).
 
 ## Requirements
 
@@ -30,7 +31,7 @@ own entries and history, and no other mix SHALL have one.
 - **AND** the Phoenix board does not list PlayerOne
 
 ### Requirement: DAILY-002 The board rotates at 05:00 UTC once its day has ended
-Where recurring jobs are not parked (`PreventRecurringJobs`), `rotate-daily-step` MUST run every day at 05:00 UTC
+Where recurring jobs are not parked (see JOBS-003), `rotate-daily-step` MUST run every day at 05:00 UTC
 for Phoenix and for Phoenix 2. A run MUST rotate a mix's board only once its expiration has passed, or when the mix
 has no board, and a mix with no charts in its catalog MUST be skipped, its board left as it was. A rotation MUST
 record the finished day (see DAILY-011), clear the board and its entries, draw the day's chart (see DAILY-003) and
@@ -97,8 +98,8 @@ rows as DAILY-010 says.
 | PlayerOne | 720,000 | 3 |
 
 ### Requirement: DAILY-006 An official import enters today's board
-When an official import reports what a player played on a mix's current Daily Step chart, the Daily Step MUST
-enter it for the player as the table says, marked as imported, and meeting any entry they already hold as
+When an official import reports what a player played on a mix's current Daily Step chart (see IMPMAP-014), the
+Daily Step MUST enter it for the player as the table says, marked as imported, and meeting any entry they already hold as
 DAILY-008 says; a report on any other chart MUST be ignored.
 
 | `DailyStepScoreObservedEvent` field | On a normal day | On a Limbo Day |

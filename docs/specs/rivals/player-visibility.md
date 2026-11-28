@@ -8,12 +8,12 @@ prefix: VISIBLE
 Every PIU Scores account is public or private, and a new account starts private. A public player can be seen by
 anyone, a visitor who is not signed in included. A private player can be seen by themselves, by the members of the
 user-created communities they belong to, and by the players who hold them as a rival. This spec states that rule, the
-pages and reads that apply it, what a private player is told before a community makes them visible, and how a row on a
-leaderboard, a feed, a roster or the site search marks you, your rivals and the members of your communities. Some
-surfaces show a player on terms of their own, stated in their own specs: a public chart comment shows its author
-whatever their profile, a tool reads the players its sharing rules allow, and a Discord post renders as the bot's rules
-say. Adding, removing and blocking rivals, and what becomes of a rival when its target goes private, are the rivals
-spec's (see RIVAL-007, RIVAL-012); communities, their members and World have their own spec.
+pages and reads that apply it, what a private player is told before a community makes them visible, and how a row on
+a leaderboard, a feed, a roster or the site search marks you, your rivals and the members of your communities. Some
+surfaces show a player on terms of their own: a public chart comment shows its author whatever their profile (see
+COMMENT-012), a tool reads the players its sharing rules allow (see SHARE-001), and a Discord post renders as the
+bot's rules say (see BOT-017). Adding, removing and blocking rivals, and what becomes of a rival when its target goes
+private, are the rivals spec's (see RIVAL-007, RIVAL-012); communities, their members and World have their own spec.
 
 ## Requirements
 
@@ -26,7 +26,7 @@ be able to change it with the Public switch on `/Account` (see ACCOUNT-008) or t
 |---|---|---|---|
 | who may see the player | everyone | the viewers VISIBLE-002 names | VISIBLE-002 |
 | sharing with all tools | turned on | turned off | ACCOUNT-009, SETUP-007 |
-| the World community | the player joins it | the player leaves it | the communities spec |
+| the World community | the player joins it | the player leaves it | CMTY-012 |
 | the players who hold the player as a rival | they keep the rival | they keep the rival | RIVAL-012 |
 
 | Other ways an account becomes private | Its rule |
@@ -79,7 +79,7 @@ community's members or that rival there from the next time.
 | the site search's `Players` section | everyone | the viewers VISIBLE-002 names | SEARCH-007 |
 | the You vs comparison on a player page | every signed-in player but themselves | the signed-in viewers VISIBLE-002 names, but themselves | H2H-001 |
 | the player search under the add form on `/Rivals` | every signed-in player but themselves | the signed-in viewers VISIBLE-002 names, but themselves | RIVAL-006 |
-| the peer list of the `Account Stats` home widget | the signed-in player whose peer they are | the signed-in player whose peer they are, when VISIBLE-002 names them | the progress widgets spec |
+| the peer list of the `Account Stats` home widget | the signed-in player whose peer they are | the signed-in player whose peer they are, when VISIBLE-002 names them | PROGWID-006 |
 | the player's `Sessions` page | everyone | the player themselves | SESSION-001 |
 | the player's `Phoenix Recap` | everyone | the player themselves, signed in | RECAP-004 |
 | `GET api/v2/players/{playerId}/sessions` | every credential that may address the player | the player's own personal token | SCOREAPI-009 |
@@ -119,7 +119,7 @@ the viewer's rivals too. Four lists mark less, as their own rules say: the `/Riv
 you` list mark only the members of the viewer's communities, green (see RIVAL-008, RIVAL-018); the home page's
 highlights feed follows the table only while it shows both communities and rivals, and then marks green every winner
 its community half brought, World members included (see COMPWID-016); and the `Account Stats` home
-widget's peer list follows it only for the sources of peers the viewer picked (see PEERS-003). A community MUST mark
+widget's peer list follows it only for the sources of peers the viewer picked (see PEERS-003, PROGWID-007). A community MUST mark
 its members only when it is one the viewer belongs to, World and the country communities aside. The marks MUST be the
 same colors in every theme, the rival, community and split marks each a tint across the row with a bar down each edge.
 The site search MUST mark the viewer's own row with the word "You" instead of a tint.

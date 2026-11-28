@@ -192,8 +192,8 @@ PUMBILITY pool. A co-op row MUST be priced only for the CO-OP board (see RANKING
 ### Requirement: RANKINGS-011 `GET api/v2/official/rankings`
 The endpoint MUST take a required `mix` (see APICONV-003), a `type` read as the table says, and `supplemented` (see
 RANKINGS-007), `false` when not sent, and MUST answer with `snapshotAt`, the time the last sealed week was sealed,
-`ratingIsOfficial`, and `data`, every row of the ranking in place order, with no paging. The answer MUST NOT carry a PIU
-Scores account id in any field.
+`ratingIsOfficial`, and `data`, every row of the ranking in place order, with no paging, and never a PIU Scores account
+id (see OPLAYER-019).
 
 | `type` | Reads |
 |---|---|
@@ -251,12 +251,12 @@ none when that week's board did not reach the rank.
 - **THEN** it takes D25 at AAA, D24 at S, D23 at SS and D23 at SSS
 
 ### Requirement: RANKINGS-014 The entry bar
-A board MUST be full when it holds 1,000 rows or more, and its entry bar MUST be its tier #1000 cutline. With the board full,
-the page MUST lead with "To get on the board · #1000", the entry bar to two decimals, its week change when it rose, the
-caption "50 charts at, SG plates assumed" and the level the bar takes at each of AAA, S, SS and SSS; with the board not
-full it MUST say "The board isn't full - any top 50 gets you on it." and the board's row count out of 1000. Beside the
-`Board` picker the page MUST list the "entry cutlines" of every board the week holds - All, Singles, Doubles - each as
-its entry bar to two decimals, or "not full", and its week change when it rose.
+A board MUST be full when it holds 1,000 rows or more, and its entry bar MUST be its tier #1000 cutline. With the board
+full, the page MUST lead with "To get on the board · #1000", the entry bar to two decimals, its week change when it rose
+(see RATING-015), the caption "50 charts at, SG plates assumed" and the level the bar takes at each of AAA, S, SS and
+SSS; with the board not full it MUST say "The board isn't full - any top 50 gets you on it." and the board's row count
+out of 1000. Beside the `Board` picker the page MUST list the "entry cutlines" of every board the week holds - All,
+Singles, Doubles - each as its entry bar to two decimals, or "not full", and its week change when it rose.
 
 #### Scenario: a board short of a thousand
 - **GIVEN** the last sealed Phoenix 2 Singles board holds 912 rows
@@ -265,13 +265,13 @@ its entry bar to two decimals, or "not full", and its week change when it rose.
 - **AND** the entry cutlines read Singles "not full"
 
 ### Requirement: RANKINGS-015 The ladder's two charts and its table
-What It Takes MUST draw "Level required, by ranking tier", one line per grade across the tiers from #1000 to #1, and "The
-entry bar over time", one line per grade across the sealed weeks in which the board was full, each week's bar its
+What It Takes MUST draw "Level required, by ranking tier", one line per grade across the tiers from #1000 to #1, and
+"The entry bar over time", one line per grade across the sealed weeks in which the board was full, each week's bar its
 lowest row, oldest first; a chart MUST be drawn only when one of its lines has two points. "The exact numbers" MUST list
 the tiers #1000, #500, #100, #10 and #1 the board reaches, and every tier with `Full ladder` on, each as its rank, its
-cutline to two decimals, `▲` and its week change when it rose, and its level at AAA, S, SS and SSS, written with an `S`
-in front on the Singles board, a `D` on the Doubles board, nothing on `All`, and "—" where no level reaches it, under
-"All equivalents assume SG plates on all 50 - a dash means no single level clears it at that grade."
+cutline to two decimals, `▲` and its week change when it rose (see RATING-015), and its level at AAA, S, SS and SSS,
+written with an `S` in front on the Singles board, a `D` on the Doubles board, nothing on `All`, and "—" where no level
+reaches it, under "All equivalents assume SG plates on all 50 - a dash means no single level clears it at that grade."
 
 #### Scenario: the landmark rows
 - **GIVEN** the last sealed Phoenix 2 combined board holds 1,000 rows

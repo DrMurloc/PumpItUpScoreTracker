@@ -19,14 +19,14 @@ and how it is published are not described here.
 
 ### Requirement: SKILLS-001 Where a chart's chips are shown
 A chart's skill chips MUST be shown on the surfaces below, read for the mix each surface shows, and a chart with no
-chips MUST show no chip row and no group label. While a tier list is ranked by Chabala its cards show what the Tier
-Lists spec says instead.
+chips MUST show no chip row and no group label. While a tier list is ranked by Chabala its cards show no chips of
+their own (see TIERS-018).
 
 | Surface | Shows |
 |---|---|
-| A tier list's chart cards, while its Show Skills switch is on | every Core Skill, in one row with no label and no cap; no Features |
-| A tier list grouped by Speed | the same, without the Very Fast or Very Slow chip |
-| The PUMBILITY section's chart lists (the pools, peers and Hardmode lists) | every Core Skill, in one row with no label and no cap; no Features |
+| A tier list's chart cards, while its Show Skills switch is on (see TIERS-012) | every Core Skill, in one row with no label and no cap; no Features |
+| A tier list grouped by Speed (see SPEED-007) | the same, without the Very Fast or Very Slow chip |
+| The PUMBILITY section's chart lists (the pools, peers and Hardmode lists; see PMBPLAY-022, HARDMODE-010) | every Core Skill, in one row with no label and no cap; no Features |
 | The chart page `/Charts/{MixSlug}/{SongSlug}/{DifficultySlug}`, under its verdict | every chip, Core Skills then Features, each group labelled "Core Skills" or "Features" and shown only when it has a chip |
 | The Stats tab of Chart Details | the same as the chart page |
 
@@ -232,11 +232,11 @@ A chart MUST earn **Difficulty Spike** as a Core Skill when its crux runs at lea
 
 ### Requirement: SKILLS-015 The hardest stretch
 A chart whose `crux_peakiness` is at least 0.25 MUST earn one chip for its crux, reading "Hardest {N}s:" with N the
-crux's length rounded to whole seconds, followed by up to two of the crux's badges in PIU Center's order. A crux badge MUST be
-left out when it is a middle-pad badge, a bracket badge the chart's bracket rows do not bear out (see SKILLS-019), or
-already one of the chart's rare, made-of or Sustained chips, and a crux with no badge left MUST earn no chip. The chip
-MUST be a Core Skill at a `crux_peakiness` of 0.5 or more and a Feature below it, and a badge it carries MUST NOT
-also be shown as a Feature.
+crux's length rounded to whole seconds, followed by up to two of the crux's badges in PIU Center's order. A crux badge
+MUST be left out when it is a middle-pad badge, a bracket badge the chart's bracket rows do not bear out (see
+SKILLS-019), or already one of the chart's rare, made-of or Sustained chips, and a crux with no badge left MUST earn no
+chip. The chip MUST be a Core Skill at a `crux_peakiness` of 0.5 or more and a Feature below it, and a badge it carries
+MUST NOT also be shown as a Feature.
 
 #### Scenario: a hard coda on a flat chart
 - **GIVEN** a D23 whose `crux_peakiness` is 0.29 and whose 23-second crux carries `run` and `anchor_run`, neither of them a rare or made-of chip
@@ -292,7 +292,7 @@ arrows bear it out as the table says, a chart with no banked share keeping the b
 
 ### Requirement: SKILLS-020 How each chip reads
 Each chip MUST read, show its number and take its family as the table says, in the page's language; the number a
-badge chip may show MUST appear only on a tier list's cards while its Show Skill Metric switch is on.
+badge chip may show MUST appear only on a tier list's cards while its Show Skill Metric switch is on (see TIERS-012).
 
 | Chip | Reads | Number | Family |
 |---|---|---|---|
@@ -312,10 +312,10 @@ badge chip may show MUST appear only on a tier list's cards while its Show Skill
 - **THEN** the chip reads "Doublesteps 42%"
 
 ### Requirement: SKILLS-021 The chart page and Chart Details name the Speed band
-The chart page and the Stats tab of Chart Details MUST show the chart's Speed band from the mix's Speed tier list in
-place of its speed chip: Very Slow and Very Fast first among its Core Skills, and Slow, Mid Tempo and Fast last among
-its Features. Where the mix has no Speed tier list of its own, or the list does not hold the chart, its speed chip
-MUST stay as SKILLS-008 earned it.
+The chart page and the Stats tab of Chart Details MUST show the chart's Speed band from the mix's Speed tier list (see
+SPEED-003) in place of its speed chip: Very Slow and Very Fast first among its Core Skills, and Slow, Mid Tempo and Fast
+last among its Features. Where the mix has no Speed tier list of its own, or the list does not hold the chart, its speed
+chip MUST stay as SKILLS-008 earned it.
 
 #### Scenario: a middle band
 - **GIVEN** a chart in its folder's Fast Speed band, with Half-Double and Twist-heavy as its Core Skills

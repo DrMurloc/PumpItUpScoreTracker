@@ -132,7 +132,7 @@ The page MUST hold the sections below, in this order, and leave out a section on
 | Section | Heading and caption | Shown |
 |---|---|---|
 | the hero | the song's name (see CPAGE-009 to CPAGE-013) | always |
-| Chart Stats | "Chart Stats" | always |
+| Chart Stats (see CSTATS-003) | "Chart Stats" | always |
 | the step chart, at the anchor `#step-chart` | "Step chart", "Time runs downward — arrows colored by panel, feet, or timing." | only where the chart has a step chart on the mix (see CPAGE-014) |
 | History | "History", "Level changes across mixes, from the catalog record." | except where CPAGE-017 leaves it out |
 | Leaderboard | "Leaderboard" | always (see CPAGE-018) |
@@ -186,11 +186,11 @@ MUST be marked to stay out of search snippets (see SEO-012).
 |---|---|---|
 | BPM | the song's BPM, to two decimals at most, or "{min}–{max}" when it varies | where the song has a BPM |
 | Notes | the chart's note count on the mix, grouped in thousands as the page's language writes numbers (see LANG-010) | where the note count is above 0 |
-| Notes per Second | the chart's notes per second from its PIU Center analysis, to one decimal at most | where the chart has one |
+| Notes per Second | the chart's notes per second from its PIU Center analysis (see PIUC-010), to one decimal at most | where the chart has one |
 | Debuted in {mix} or Debuted in, then Added in {mix} | the chart's debut, and the version it entered the mix it is shown on, written as VERSION-011 says | as VERSION-012 says |
 | Channel | the song's channel on the mix | as CHANNEL-013 says |
-| Scores tracked | the chart's tracked scores on the mix, grouped in thousands | always, 0 included |
-| Pass rate | the share of those scores that pass, a whole percent with a half rounding to the even percent | always, 0% where there are no scores |
+| Scores tracked | the chart's tracked scores on the mix (see CSTATS-001), grouped in thousands | always, 0 included |
+| Pass rate | the chart's pass rate (see CSTATS-001) | always, 0% where there are no scores |
 
 #### Scenario: a chart nobody has scored
 - **GIVEN** a chart on Phoenix with no tracked scores
@@ -198,14 +198,13 @@ MUST be marked to stay out of search snippets (see SEO-012).
 - **THEN** the tiles read 0 Scores tracked and 0% Pass rate
 
 ### Requirement: CPAGE-011 The verdict, the chips and the PUMBILITY presence
-Under the fact tiles the hero MUST show, in this order: the chart's difficulty verdict, at most two sentences; every
-skill chip the chart wears on the mix, never cut to a few, in its Core Skills and Features groups with the Speed band
-in place of the speed chip (see SKILLS-001, SKILLS-021); the "Pass Difficulty · {tier}" and "Score Difficulty · {tier}"
-chips in their tiers' colors where the chart holds a tier on both the stored Pass Count and Scores lists, read alone
-with no Official Scores blend and no Phoenix 2 stand-in (see CSTATS-012), unless both are Medium,
-Overrated written "1+ Level Easier" and Underrated "1+ Level Harder"; "Plates · spiky" or "Plates · smooth" where the plates the
-chart's clears earn run at least one plate below or above what their scores would earn; and the chart's place in the
-PUMBILITY top 50s by title, which says nothing on a mix without one. What each of these says is owned by its own spec.
+Under the fact tiles the hero MUST show, in this order: the chart's difficulty verdict (see CSTATS-013); every skill
+chip the chart wears on the mix, never cut to a few, in its Core Skills and Features groups with the Speed band (see
+SPEED-003) in place of the speed chip (see SKILLS-001, SKILLS-021); the "Pass Difficulty · {tier}" and "Score
+Difficulty · {tier}" chips in their tiers' colors where the chart holds a tier on both the stored Pass Count and Scores
+lists (see CTIER-001), read alone with no Official Scores blend and no Phoenix 2 stand-in (see CSTATS-012), unless both
+are Medium, Overrated written "1+ Level Easier" and Underrated "1+ Level Harder"; "Plates · spiky" or "Plates · smooth"
+(see CSTATS-014); and the chart's place in the PUMBILITY top 50s by title (see PRESENCE-001, PRESENCE-004).
 
 #### Scenario: a chart hard to pass and easy to score
 - **GIVEN** a chart whose pass tier is Very Hard and whose score tier is Easy
@@ -254,8 +253,9 @@ STEPS-001), and its arrows MUST be drawn by the page's own script once the page 
 
 ### Requirement: CPAGE-015 Where chart comments are on, the step chart carries them
 Where chart comments are switched on (`ChartComments:Enabled`), the Step chart section MUST carry the step chart's
-comment panel, and its "Open thread" MUST open the chart details dialog on its Comments tab (see DETAILS-010). The chart
-page MUST carry no comments anywhere else, so a chart without a step chart on the mix MUST show none on its page.
+comment panel (see STEPCMT-009), and its "Open thread" MUST open the chart details dialog on its Comments tab (see
+DETAILS-010). The chart page MUST carry no comments anywhere else, so a chart without a step chart on the mix MUST show
+none on its page.
 
 #### Scenario: a chart with no step chart
 - **GIVEN** chart comments are switched on and a chart has no step chart on Phoenix
@@ -272,9 +272,9 @@ for the signed-in maintainer alone, and for no one else.
 - **THEN** the Step chart section carries no comment panel
 
 ### Requirement: CPAGE-017 History lists the chart's level on every mix that carries it
-History MUST list every mix whose catalog carries the chart, oldest first on the timeline, each with the line the
-table gives, its levels written as type letters and level, and every line but the last dimmed. History MUST be left
-out where the chart debuted on the mix it is shown on and holds one level on every mix that carries it.
+History MUST list the chart's levels across mixes (see CSTATS-016), each mix with the line the table gives, its
+levels written as type letters and level, and every line but the last dimmed. History MUST be left out where the chart
+has no life across mixes (see CSTATS-016).
 
 | The mix | Its line |
 |---|---|

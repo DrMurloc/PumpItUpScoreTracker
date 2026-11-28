@@ -15,7 +15,8 @@ chart page and filter by them on `/Charts` and in the Chart Randomizer; partner 
 patch my cab runs". This spec says what a version is, what each version filter keeps, and how a version is written.
 Adding a version and the charts a patch brings is the Bulk Add Charts page's own spec (see BULKADD-008, BULKADD-010);
 the chart page's fact tiles (see CPAGE-010), the Newest content sort (see CHARTS-013), the export's columns (see
-EXPORT-008), the randomizer's other settings and a chart's history across mixes have theirs.
+EXPORT-008), the randomizer's other settings (see DRAWSET-001) and a chart's history across mixes (see CSTATS-017)
+have theirs.
 
 ## Requirements
 
@@ -166,10 +167,11 @@ draw from every version instead.
 
 ### Requirement: VERSION-008 Version picks on the site mean the same everywhere
 The `/Charts` Version facet, among its More filters, and the Chart Randomizer's Added in row MUST be offered only when
-their mix - the mix in view on `/Charts`, the mix the randomizer draws from - has more than one version and at least
-one of them has a chart added in it, and both MUST pick versions with the controls below. With nothing picked they MUST NOT filter; with versions picked they MUST keep only
-the charts added in one of them, never a chart whose version is unknown. A pick MUST be the exact set of versions
-named, so a version added later is not in it. Changing the randomizer's mix MUST clear its picks.
+their mix - the mix in view on `/Charts`, the mix the randomizer draws from - has more than one version and at least one
+of them has a chart added in it, and both MUST pick versions with the controls below. With nothing picked they MUST NOT
+filter; with versions picked they MUST keep only the charts added in one of them, never a chart whose version is
+unknown. A pick MUST be the exact set of versions named, so a version added later is not in it. Changing the
+randomizer's mix MUST clear its picks.
 
 | Control | Picks |
 |---|---|
@@ -189,13 +191,13 @@ named, so a version added later is not in it. Changing the randomizer's mix MUST
 - **THEN** no Version facet is offered
 
 ### Requirement: VERSION-009 The `/Charts` Version facet's chips
-The `/Charts` Version facet MUST show a chip per version of the mix in view, written `v<name>` with the number of
-charts that match every other filter in force, and once the counts have loaded MUST hide a chip with none unless it
-is picked. A chart whose version is unknown MUST NOT be counted. The chips MUST be grouped under `v<major>.x` headings when the mix's versions
-carry two or more different majors (the digits before a name's first dot), with every version whose name has no such
-major (`JE`, `Pre-v1.10`, `Release`) in an unheaded group after them, and MUST show no headings otherwise. The
-`Debuts only` chip in the facet's head MUST keep only the debuts on the mix in view, and the version chips' counts MUST
-then count debuts alone, so a chip reads as what that version introduced.
+The `/Charts` Version facet MUST show a chip per version of the mix in view, written `v<name>` with the number of charts
+that match every other filter in force, and once the counts have loaded MUST hide a chip with none unless it is picked.
+A chart whose version is unknown MUST NOT be counted. The chips MUST be grouped under `v<major>.x` headings when the
+mix's versions carry two or more different majors (the digits before a name's first dot), with every version whose name
+has no such major (`JE`, `Pre-v1.10`, `Release`) in an unheaded group after them, and MUST show no headings otherwise.
+The `Debuts only` chip in the facet's head MUST keep only the debuts on the mix in view, and the version chips' counts
+MUST then count debuts alone, so a chip reads as what that version introduced.
 
 #### Scenario: Phoenix's chips
 - **GIVEN** a player's mix in view is Phoenix, with 53 charts added in `1.01.0` and versions numbered `1.` and `2.`

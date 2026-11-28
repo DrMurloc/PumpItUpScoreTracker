@@ -21,10 +21,10 @@ MIXDIFF-001).
 ## Requirements
 
 ### Requirement: XXUP-001 A signed-in player uploads, from three places
-`/UploadXXScores` MUST be open to every signed-in player, and a visitor who is not signed in MUST be sent to
-`/Login`. A player MUST reach it from Import Scores in the menus on a legacy mix (see NAV-005), from the `Upload file`
-button `/UploadPhoenixScores` shows on a legacy mix (see CURMIX-009), and from the `Upload XX Scores` button under
-Your Data on `/Account`, which is there on every mix.
+`/UploadXXScores` MUST be open to every signed-in player, and a visitor who is not signed in MUST be sent to `/Login`
+(see SIGNIN-008). A player MUST reach it from Import Scores in the menus on a legacy mix (see NAV-005), from the
+`Upload file` button `/UploadPhoenixScores` shows on a legacy mix (see CURMIX-009), and from the `Upload XX Scores`
+button under Your Data on `/Account`, which is there on every mix (see ACCOUNT-010).
 
 #### Scenario: a visitor follows a link to the page
 - **GIVEN** a visitor is not signed in
