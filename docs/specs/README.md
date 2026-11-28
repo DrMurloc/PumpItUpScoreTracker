@@ -58,6 +58,26 @@ bounded-context folder: the spec, its prefix, and what it covers.
 - [Discord title roles](communities/discord-roles.md) (ROLES): a community's server, its role table and the nightly check
 - [Discord session cards](communities/session-cards.md) (CARD): a community channel's card per session, and the titles card
 
+### community-tools
+
+- [Developers](community-tools/developer-console.md) (CONSOLE): registering a tool and running its console
+- [Community Tools](community-tools/directory.md) (TOOLDIR): the directory of tools and the invite page
+- [PIUGame session (Session mode)](community-tools/piugame-session.md) (PGSESS): handing a player's piugame session to a trusted tool
+- [Sharing](community-tools/sharing.md) (SHARE): which players a tool can read, and how players share with it
+- [Insights](community-tools/tool-insights.md) (INSIGHT): what a tool's keys, deliveries and listing are doing
+- [Tool Review](community-tools/tool-review.md) (REVIEW): listing approvals, every tool and maker bans
+- [Webhook deliveries](community-tools/webhook-deliveries.md) (DELIVERY): what a tool's server receives and how retries work
+- [Webhooks](community-tools/webhooks.md) (HOOKS): setting up how a tool hears about new scores
+
+### event-competition
+
+- [March of Murlocs session breakdown](event-competition/march-of-murlocs-breakdown.md) (MOMBRK): one session in full
+- [March of Murlocs Planner](event-competition/march-of-murlocs-planner.md) (MOMPLAN): a set built from your record book
+- [March of Murlocs recording](event-competition/march-of-murlocs-recording.md) (MOMREC): drafting, importing and publishing a session
+- [March of Murlocs](event-competition/march-of-murlocs.md) (MOM): the quarterly stamina ladder, its boards and scoring
+- [Qualifiers](event-competition/qualifiers.md) (QUAL): a tournament's qualifier board, submissions and organizer screen
+- [Tournaments](event-competition/tournaments.md) (TOURN): listed tournaments, running one, and its staff
+
 ### identity
 
 - [Account purge](identity/account-purge.md) (PURGE): permanently deleting merged-away and deleted accounts
@@ -106,6 +126,15 @@ bounded-context folder: the spec, its prefix, and what it covers.
 - [Sessions](player-progress/sessions.md) (SESSION): a player's latest session in full, and every one before it
 - [Titles](player-progress/titles.md) (TITLE): every title a mix awards, how it is earned and who holds it
 
+### randomizer
+
+- [Chart Randomizer](randomizer/chart-randomizer.md) (RAND): draw charts, then protect and veto them
+- [Draw settings](randomizer/draw-settings.md) (DRAWSET): what a draw can pick and how it picks
+- [Live Draw](randomizer/live-draw.md) (SPECTATE): following a draw from its spectate link
+- [Random charts](randomizer/random-charts.md) (RANDAPI): the API's random draws and /piu random
+- [Saved settings](randomizer/saved-settings.md) (PRESET): a player's randomizer presets and their share links
+- [Tournament draws](randomizer/tournament-draws.md) (TDRAW): matches, presets, Full screen and Push to Discord
+
 ### rivals
 
 - [You vs](rivals/head-to-head.md) (H2H): comparing your scores with another player's on the charts you share
@@ -127,6 +156,10 @@ bounded-context folder: the spec, its prefix, and what it covers.
 - [Spreadsheet upload](score-ledger/spreadsheet-upload.md) (SHEET): a CSV of scores on the Import Scores page
 - [Undo](score-ledger/undo.md) (UNDO): what a session is, and taking one import or play session back
 - [Upload XX Scores](score-ledger/xx-score-upload.md) (XXUP): a spreadsheet of letter grades for older mixes
+
+### seasons
+
+- [Phoenix 2 seasons](seasons/seasons.md) (SEASON): the quarterly calendar, the daily roll, what each season keeps and the Seasons console
 
 ### shell
 
