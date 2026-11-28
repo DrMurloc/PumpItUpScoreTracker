@@ -96,6 +96,7 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-003")]
     public void TheRailIsTheAudiencePicker()
     {
         var chips = Render().FindAll(".cld-chip");
@@ -104,6 +105,7 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "NOTE-004")]
     public async Task TheNotesScopeDropsTheAvatarAndEveryConversationControl()
     {
         Page(Comment("left foot leads the drill"), Comment("bpm ramps at 1:40"));
@@ -121,6 +123,7 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "NOTE-002")]
     public async Task ANoteComposerPromisesPrivacyRatherThanNamingYou()
     {
         var page = Render();
@@ -133,6 +136,7 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "NOTE-002")]
     public async Task ANoteComposerDropsTheAvatarColumnAndNotJustTheAvatar()
     {
         // Shipped broken: the grid declares two columns, the avatar was suppressed, and the field
@@ -147,6 +151,7 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-008")]
     public void ThePublicComposerKeepsItsAvatarColumn()
     {
         var composer = Render().Find(".cmt-compose");
@@ -156,6 +161,7 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-008")]
     public void ThePublicComposerSaysWhereItIsGoingAndUnderWhoseName()
     {
         var page = Render();
@@ -166,6 +172,7 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-005")]
     public void TheAdminIsToldWhyTheTabIsThereWhileTheFlagIsOff()
     {
         // Seeing the tab on a local run reads as "the flag is on" — it usually is not, it is the
@@ -178,6 +185,7 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-005")]
     public void OnceTheFlagIsOnNobodyIsToldAnything()
     {
         Assert.Empty(Render().FindAll("[data-testid='cmt-admin-preview']"));
@@ -190,6 +198,8 @@ public sealed class ChartCommentsTabTests : TestContext
     // on the row is a way into a moderation action.
 
     [Fact]
+    [Trait("Verifies", "CMOD-001")]
+    [Trait("Verifies", "COMMENT-018")]
     public void SomebodyElsesCommentCarriesReportAndOnlyReport()
     {
         // The flag-day counterpart of SomebodyElsesCommentCarriesNoMenuAtAll: moderation exists
@@ -206,6 +216,7 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-001")]
     public async Task ReportingAsksInPlaceAndSendsTheReasonPicked()
     {
         var theirs = Comment("hostile words");
@@ -232,6 +243,9 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-014")]
+    [Trait("Verifies", "COMMENT-014")]
+    [Trait("Verifies", "COMMENT-015")]
     public async Task AScopeYouCannotPostToAlsoHidesReplyAndEdit()
     {
         // The composer-is-a-sentence treatment reaches the rows too: no Reply on anybody's
@@ -256,6 +270,9 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-012")]
+    [Trait("Verifies", "COMMENT-003")]
+    [Trait("Verifies", "COMMENT-007")]
     public async Task TheModerationHandoffOpensStandingInTheRightScopeWithAFocusSizedPage()
     {
         // The queue's whole promise: Open lands ON the reported comment. That takes the scope
@@ -311,6 +328,9 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-012")]
+    [Trait("Verifies", "COMMENT-002")]
+    [Trait("Verifies", "COMMENT-003")]
     public void TheSiteAdminHandedAForeignClubGetsAReadOnlyModeratorChip()
     {
         // /Admin/Comments opens the site admin into a club they may not belong to. The rail has
@@ -338,6 +358,7 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-002")]
     public void AnOrdinaryReaderHandedAForeignClubGetsNoExtraChip()
     {
         // The chip is the site admin's; anyone else handed a foreign audience gets nothing extra,
@@ -358,6 +379,9 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-014")]
+    [Trait("Verifies", "COMMENT-002")]
+    [Trait("Verifies", "COMMENT-010")]
     public async Task AScopeYouCannotPostToGetsASentenceInsteadOfAComposer()
     {
         // A mute (or the lock) drops CanPost; the chip stays because reading is never revoked.
@@ -383,6 +407,8 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-005")]
+    [Trait("Verifies", "COMMENT-018")]
     public void TheShieldRendersOnlyWhenTheRecordSaysSo()
     {
         Page(Comment("moderatable", mayModerate: true), Comment("not moderatable"));
@@ -396,6 +422,8 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-004")]
+    [Trait("Verifies", "COMMENT-018")]
     public void ASignedOutReaderIsOfferedNoActionOnAnybodysComment()
     {
         _currentUser.Setup(u => u.IsLoggedIn).Returns(false);
@@ -410,6 +438,8 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-005")]
+    [Trait("Verifies", "NOTE-005")]
     public void ANoteRowOffersNoModerationEvenWhenTheRecordIsWrong()
     {
         // Defence in depth against a projection bug: notes are unmoderated by anybody, so the row
@@ -430,6 +460,7 @@ public sealed class ChartCommentsTabTests : TestContext
     // ----- destructive actions confirm ----------------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "CMOD-005")]
     public async Task RemovalAsksBeforeItSendsAnything()
     {
         var theirs = Comment("someone else's words", mayModerate: true);
@@ -452,6 +483,7 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-005")]
     public async Task CancellingAConfirmSendsNothing()
     {
         var theirs = Comment("someone else's words", mayModerate: true);
@@ -468,6 +500,7 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-016")]
     public async Task DeletingYourOwnAsksTheSameWay()
     {
         var mine = Comment("mine", isAuthor: true);
@@ -483,6 +516,7 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-004")]
     public void ASignedOutReaderStillReadsButGetsNoComposer()
     {
         _currentUser.Setup(u => u.IsLoggedIn).Returns(false);
@@ -495,6 +529,7 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-010")]
     public void TheRulesCardTakesTheComposersPlaceUntilItIsAccepted()
     {
         Consent(true, false);
@@ -508,6 +543,7 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CLINK-007")]
     public async Task AnUnknownHostIsWarnedAboutBeforeItIsOpened()
     {
         Page(Comment("look here", untrustedLink: true));
@@ -523,6 +559,7 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-015")]
     public async Task EditOpensAComposerHoldingTheWordsAsTheyStand()
     {
         // The text arrives through its own author-gated query rather than riding on the render
@@ -543,6 +580,7 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-007")]
     public void AFocusedCommentIsMarkedRatherThanScrolledTo()
     {
         var comment = Comment("the reported one");
@@ -556,6 +594,7 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-017")]
     public void AStubKeepsTheThreadsShapeAndSaysWhoTookItDown()
     {
         Page(Comment("gone", deletion: CommentDeletion.ByModerator, replies: Comment("still here")));
@@ -567,6 +606,7 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-017")]
     public void ATombstonedRootSaysTheAccountIsGoneRatherThanNamingAnybody()
     {
         Page(Comment("gone", deletion: CommentDeletion.ByDeletedAccount, replies: Comment("still here")));
@@ -591,6 +631,7 @@ public sealed class ChartCommentsTabTests : TestContext
     // ----- the time chip (docs/design/step-chart-comments §3) ----------------------------------
 
     [Fact]
+    [Trait("Verifies", "STEPCMT-006")]
     public async Task ARootThatPointsAtASecondWearsTheChipAndTheChipAimsTheStrip()
     {
         Page(Comment("This quad is a bracket.") with { AnchorAt = 33.45m }, Comment("Great chart."));

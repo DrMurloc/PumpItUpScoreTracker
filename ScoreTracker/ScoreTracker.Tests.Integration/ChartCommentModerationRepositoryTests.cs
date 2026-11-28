@@ -95,6 +95,7 @@ public sealed class ChartCommentModerationRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-015")]
     public async Task LiftingPersistsThroughSave()
     {
         var mute = CommentRestriction.Impose(_author, Club, _moderator, null, Now);
@@ -110,6 +111,7 @@ public sealed class ChartCommentModerationRepositoryTests : IAsyncLifetime
     // ----- report queues -----------------------------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "CMOD-002")]
     public async Task TheCommunityQueueSeesItsOwnClubsOpenReportsOnly()
     {
         var clubComment = await SavedComment(CommentAudience.Community(Club));
@@ -134,6 +136,7 @@ public sealed class ChartCommentModerationRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-002")]
     public async Task TheSiteQueueSeesPublicReportsAndEscalatedCommunityOnes()
     {
         var publicComment = await SavedComment(CommentAudience.Public);
@@ -159,6 +162,7 @@ public sealed class ChartCommentModerationRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-006")]
     public async Task DismissalIsPerQueueAndRemovalClearsBoth()
     {
         var hateInClub = await SavedComment(CommentAudience.Community(Club));
@@ -188,6 +192,7 @@ public sealed class ChartCommentModerationRepositoryTests : IAsyncLifetime
     [Theory]
     [InlineData(CommentReportReason.OffTopic)]
     [InlineData(CommentReportReason.HateOrDiscrimination)]
+    [Trait("Verifies", "CMOD-003")]
     public async Task ASiteDismissalOnAPublicReportFreesTheReporter(CommentReportReason reason)
     {
         // A public report has no community desk — nothing can ever stamp that slot short of
@@ -206,6 +211,7 @@ public sealed class ChartCommentModerationRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-003")]
     public async Task ACommunityDismissalFreesTheReporterUnlessTheReportEscalated()
     {
         // Non-escalating community report: the community desk is its only desk, so dismissal
@@ -229,6 +235,7 @@ public sealed class ChartCommentModerationRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-015")]
     public async Task TwoRacingMutesLandOnOneRowAndALiftedMuteDoesNotBlockANewOne()
     {
         // The saga's check-then-insert is the polite path; the filtered unique index is the
@@ -248,6 +255,7 @@ public sealed class ChartCommentModerationRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-002")]
     public async Task AHelloReachesTheSiteDeskAloneAndItsOpennessIsTheSiteSlot()
     {
         // "I just want attention" on a community comment: never on the club's desk, on the site
@@ -270,6 +278,7 @@ public sealed class ChartCommentModerationRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-016")]
     public async Task ADeletedCommentsReportsAppearInNoQueue()
     {
         var reported = await SavedComment(CommentAudience.Community(Club));

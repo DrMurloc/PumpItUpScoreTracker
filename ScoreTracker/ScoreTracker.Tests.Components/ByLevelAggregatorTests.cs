@@ -28,6 +28,7 @@ public sealed class ByLevelAggregatorTests
     // ---- stat helpers ----
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-008")]
     public void PercentileLinearlyInterpolates()
     {
         var data = new double[] { 10, 20, 30, 40 };
@@ -38,6 +39,7 @@ public sealed class ByLevelAggregatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-008")]
     public void StdDevIsPopulationStandardDeviation()
     {
         var data = new double[] { 2, 4, 4, 4, 5, 5, 7, 9 };
@@ -47,6 +49,7 @@ public sealed class ByLevelAggregatorTests
     // ---- Distribution ----
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-010")]
     public void DistributionSeparatesSinglesAndDoublesByLineStyle()
     {
         var records = new[]
@@ -78,6 +81,8 @@ public sealed class ByLevelAggregatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-007")]
+    [Trait("Verifies", "BYLEVEL-008")]
     public void DistributionCountsClearedChartsOnlyNotFails()
     {
         var records = new[]
@@ -101,6 +106,7 @@ public sealed class ByLevelAggregatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-009")]
     public void DistributionEmitsBandWhenRequested()
     {
         var records = new[]
@@ -129,6 +135,7 @@ public sealed class ByLevelAggregatorTests
     // ---- Completion ----
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-012")]
     public void CompletionStacksTiersOverTheWholeFolder()
     {
         var records = new[]
@@ -155,6 +162,7 @@ public sealed class ByLevelAggregatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-012")]
     public void CompletionStacksDisjointThresholdTiers()
     {
         var records = new[]
@@ -186,6 +194,7 @@ public sealed class ByLevelAggregatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-012")]
     public void CompletionPassStacksClearedVsNotCleared()
     {
         var records = new[]
@@ -211,6 +220,7 @@ public sealed class ByLevelAggregatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-013")]
     public void AveragePlateByLevelShipsThePlateLadderAsItsAxis()
     {
         // "Average Plate by Level" averages plate RANKS — 3.5 means "between MG and UG".
@@ -240,6 +250,7 @@ public sealed class ByLevelAggregatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-013")]
     public void AFolderWithOneFlatPlateStillGetsARungEitherSide()
     {
         // Everything plated the same: floor and ceiling would collapse onto one value and
@@ -261,6 +272,7 @@ public sealed class ByLevelAggregatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-013")]
     public void AScoreAxisCarriesNoRungLabels()
     {
         var records = new[] { Passed(ChartType.Single, 20, 950_000, 5), Passed(ChartType.Single, 20, 990_000, 6) };
@@ -281,6 +293,7 @@ public sealed class ByLevelAggregatorTests
     // ---- Breakdown ----
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-011")]
     public void BreakdownCountsGradesAndTheUnplayedRemainder()
     {
         var records = new[]
@@ -311,6 +324,7 @@ public sealed class ByLevelAggregatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-011")]
     public void BreakdownNormalizesToFolderPercentWhenAsked()
     {
         var records = new[]
@@ -339,6 +353,7 @@ public sealed class ByLevelAggregatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-011")]
     public void BreakdownPassSplitsPassedFromUnpassed()
     {
         var records = new[]
@@ -365,6 +380,7 @@ public sealed class ByLevelAggregatorTests
     // ---- scope ----
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-006")]
     public void CoOpBucketsArePlayerCountsOnAPlayersAxis()
     {
         var records = new[]
@@ -388,6 +404,7 @@ public sealed class ByLevelAggregatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-015")]
     public void NoRecordsYieldsEmpty()
     {
         var result = ByLevelAggregator.Aggregate(new ByLevelBreakdownConfig(), Array.Empty<BreakdownRecord>(), Scales);
@@ -397,6 +414,7 @@ public sealed class ByLevelAggregatorTests
     // ---- round 2: scope, separate range, chart age, plate-tier colors ----
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-006")]
     public void SinglesScopeCoversOnlySingles()
     {
         var records = new[]
@@ -428,6 +446,7 @@ public sealed class ByLevelAggregatorTests
     [InlineData(BreakdownChartScope.Singles, ChartType.Single, 1, 2)]
     [InlineData(BreakdownChartScope.Doubles, ChartType.Double, 3, 1)]
     [InlineData(BreakdownChartScope.SinglesDoubles, null, 4, 3)]
+    [Trait("Verifies", "BYLEVEL-006")]
     public void BreakdownScopeFiltersChartType(
         BreakdownChartScope scope, ChartType? expectedType, double expectedPassed, double expectedUnpassed)
     {
@@ -460,6 +479,7 @@ public sealed class ByLevelAggregatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-011")]
     public void BreakdownGradeSegmentsHonorTheDoublesScope()
     {
         var records = new[]
@@ -485,6 +505,7 @@ public sealed class ByLevelAggregatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-006")]
     public void BreakdownCoOpScopeStillCoversOnlyCoOp()
     {
         var records = new[]
@@ -510,6 +531,7 @@ public sealed class ByLevelAggregatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-010")]
     public void SeparateMinMaxRangeEmitsOneBandPerType()
     {
         var records = new[]
@@ -542,6 +564,7 @@ public sealed class ByLevelAggregatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-010")]
     public void SeparateIqrRangeAlsoDrawsDottedMinMax()
     {
         var records = new[]
@@ -569,6 +592,7 @@ public sealed class ByLevelAggregatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-008")]
     public void ChartAgeDistributesDaysOverPlayedCharts()
     {
         var records = new[]
@@ -591,6 +615,7 @@ public sealed class ByLevelAggregatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-012")]
     public void ChartAgeCompletionStacksRecencyTiersOverTheWholeFolder()
     {
         var records = new[]
@@ -623,6 +648,7 @@ public sealed class ByLevelAggregatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-014")]
     public void PlateCompletionTiersWearPlateIdentityColors()
     {
         var records = new[]

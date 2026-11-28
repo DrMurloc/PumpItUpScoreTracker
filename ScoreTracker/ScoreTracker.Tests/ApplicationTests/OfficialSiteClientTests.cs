@@ -429,6 +429,7 @@ public sealed class OfficialSiteClientTests
     [InlineData("  ")]
     [Trait("Verifies", "IMPMAP-002")]
     [Trait("Verifies", "IMPORT-006")]
+    [Trait("Verifies", "QUICKREC-009")]
     public async Task AScrapeThatNamesNoCardReadsTheActiveOneAndSwitchesNothing(string? cardId)
     {
         // The widget, a saved password and the Score check send a blank card for an account that

@@ -55,6 +55,7 @@ public sealed class FolderLevelsConfigPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PROGWID-014")]
     public void TheGridHidesBehindASelectFoldersButtonRatherThanSittingOnThePanel()
     {
         var cut = Render("2x2", (ChartTypeCategory.Single, 22));
@@ -69,6 +70,7 @@ public sealed class FolderLevelsConfigPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PROGWID-014")]
     public void ThePanelSaysHowManySlotsTheSizeHolds()
     {
         Assert.Contains("1 of 7 folders", Render("2x3", (ChartTypeCategory.Single, 22)).Markup);
@@ -76,6 +78,7 @@ public sealed class FolderLevelsConfigPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PROGWID-014")]
     public void PicksShowAsChipsSoTheChoiceIsVisibleWithTheGridClosed()
     {
         var cut = Render("2x2", (ChartTypeCategory.Single, 22), (ChartTypeCategory.Double, 18));
@@ -85,6 +88,7 @@ public sealed class FolderLevelsConfigPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PROGWID-014")]
     public void AFullGridGreysTheCellsItCannotTakeAndKeepsThePickedOnesLive()
     {
         // FolderGrid's own contract: a host at its cap greys the rest rather than looking live
@@ -104,6 +108,7 @@ public sealed class FolderLevelsConfigPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PROGWID-014")]
     public void RoomLeftMeansEveryCellStaysLive()
     {
         var cut = RenderComponent<FolderGrid>(p => p
@@ -114,6 +119,7 @@ public sealed class FolderLevelsConfigPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PROGWID-014")]
     public void ADisabledCellDoesNotRaiseAPick()
     {
         var picks = new List<int>();

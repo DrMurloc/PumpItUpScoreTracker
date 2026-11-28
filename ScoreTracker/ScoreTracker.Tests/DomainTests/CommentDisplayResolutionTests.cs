@@ -17,6 +17,7 @@ public sealed class CommentDisplayResolutionTests
     [InlineData("es-ES", "es")]
     [InlineData("en-ZW", "en")]
     [InlineData("ko-KR", "ko")]
+    [Trait("Verifies", "CXLATE-007")]
     public void OwnLanguageMeansTheOriginalWhateverTheRegion(string reader, string source)
     {
         var resolution = CommentDisplayResolution.Resolve(reader, null, source, FullSet, false);
@@ -26,6 +27,7 @@ public sealed class CommentDisplayResolutionTests
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-007")]
     public void APickIsTotalAndReadsEvenYourOwnLanguageComments()
     {
         // "Read in English" from a Spanish reader means everything reads English — the pick
@@ -35,6 +37,7 @@ public sealed class CommentDisplayResolutionTests
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-007")]
     public void ACommentAlreadyInThePickedLanguageIsTheOriginalUnbadged()
     {
         // "Read in español" over a Spanish comment: the original IS the Spanish asked for.
@@ -47,6 +50,7 @@ public sealed class CommentDisplayResolutionTests
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-009")]
     public void APickedLanguageStillPendingShowsQueuedNotTheReadersMapping()
     {
         // Reader is English, picked Spanish, comment is Korean and untranslated: the promise is
@@ -65,6 +69,7 @@ public sealed class CommentDisplayResolutionTests
     [InlineData("en-US", "en-US")]
     [InlineData("en-ZW", "en-US")]
     [InlineData("pt-BR", "pt-BR")]
+    [Trait("Verifies", "CXLATE-007")]
     public void AForeignCommentMapsToTheReadersLanguage(string reader, string expected)
     {
         Assert.Equal(expected,
@@ -75,6 +80,7 @@ public sealed class CommentDisplayResolutionTests
     // No rendering for the reader's language means the original — never forced English.
     [InlineData("ja-JP")]
     [InlineData("it-IT")]
+    [Trait("Verifies", "CXLATE-007")]
     public void NoMatchMeansTheOriginalNotEnglish(string reader)
     {
         var resolution = CommentDisplayResolution.Resolve(reader, null, "ko", FullSet, false);
@@ -84,6 +90,7 @@ public sealed class CommentDisplayResolutionTests
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-007")]
     public void TheStoredPickIsHowAJapaneseReaderOptsIntoEnglish()
     {
         Assert.Equal("en-US",
@@ -91,6 +98,7 @@ public sealed class CommentDisplayResolutionTests
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-009")]
     public void PendingBelongsOnlyToAReaderWhoseRenderingIsComing()
     {
         var none = System.Array.Empty<string>();

@@ -79,6 +79,7 @@ public sealed class DailyStepWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "COMPWID-009")]
     public void ATieForFirstReadsFirstTwiceInTheTopColor()
     {
         var cut = Render(
@@ -97,6 +98,7 @@ public sealed class DailyStepWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "COMPWID-009")]
     public void ASoleEntrantIsFirstInTheTopColor()
     {
         var cut = Render(Entry(_me, 950_000));

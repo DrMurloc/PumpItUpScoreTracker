@@ -42,6 +42,8 @@ public sealed class CommentArchiveTests : IAsyncLifetime
     public Task DisposeAsync() => Task.CompletedTask;
 
     [Fact]
+    [Trait("Verifies", "COMMENT-021")]
+    [Trait("Verifies", "CXLATE-006")]
     public async Task ADeletedClubsWholeFootprintMovesOrDiesAndBystandersStand()
     {
         // The doomed club: a root with a reply, a vote, a revision, one resolved and one open
@@ -134,6 +136,7 @@ public sealed class CommentArchiveTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-021")]
     public async Task ARefiredEventFindsNothingToMove()
     {
         var root = Comment.Post(Chart, _author, CommentAudience.Community(DoomedClub), "once", Now);

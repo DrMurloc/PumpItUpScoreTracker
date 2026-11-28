@@ -109,6 +109,7 @@ public sealed class WeeklyWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "COMPWID-006")]
     public void PlacedChartReadsPlaceOverTotal()
     {
         var cut = Render();
@@ -117,6 +118,7 @@ public sealed class WeeklyWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "COMPWID-006")]
     public void FirstPlaceIsTheTopOfTheRampWhateverTheBoardSize()
     {
         var cut = Render();
@@ -126,6 +128,7 @@ public sealed class WeeklyWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "COMPWID-006")]
     public void AliveBoardYouAreAbsentFromStillShowsItsCount()
     {
         var cut = Render();
@@ -134,6 +137,7 @@ public sealed class WeeklyWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "COMPWID-006")]
     public void EmptyBoardIsABareDash()
     {
         var cut = Render();

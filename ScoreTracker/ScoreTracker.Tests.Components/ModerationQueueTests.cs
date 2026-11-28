@@ -103,6 +103,7 @@ public sealed class ModerationQueueTests : TestContext
     // ----- the community panel -----------------------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "CMOD-008")]
     public void ThePanelRendersNothingAtAllWithoutOpenReports()
     {
         // An empty moderation panel is furniture; its absence is the empty state.
@@ -112,6 +113,7 @@ public sealed class ModerationQueueTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-008")]
     public async Task DismissSendsThePerQueueCommandAndReloads()
     {
         var reportId = Guid.NewGuid();
@@ -128,6 +130,7 @@ public sealed class ModerationQueueTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-008")]
     public void TheRowNamesTheClubTheChartAndBothSides()
     {
         var reportId = Guid.NewGuid();
@@ -145,6 +148,7 @@ public sealed class ModerationQueueTests : TestContext
     // ----- the site admin's page ---------------------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "CMOD-010")]
     public void TheSitePageCarriesTheWordsOnThePage()
     {
         var reportId = Guid.NewGuid();
@@ -166,6 +170,7 @@ public sealed class ModerationQueueTests : TestContext
 
     [Fact]
     [Trait("Verifies", "DETAILS-010")]
+    [Trait("Verifies", "CMOD-012")]
     public async Task OpenFromTheSitePageHandsTheDialogTheClubScopeAndTheComment()
     {
         // The dialog's own dependency set is ChartDetailsDialogTests' business; here the page's
@@ -187,6 +192,7 @@ public sealed class ModerationQueueTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-009")]
     public void HellosSitInTheirOwnSectionUnderTheRealReports()
     {
         var real = SiteRow(Guid.NewGuid(), escalated: false);
@@ -210,6 +216,7 @@ public sealed class ModerationQueueTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-010")]
     public void APublicRowSaysPublicWhereTheClubWouldBe()
     {
         var reportId = Guid.NewGuid();
@@ -220,6 +227,7 @@ public sealed class ModerationQueueTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-010")]
     public async Task RemoveAndDismissSendTheirCommands()
     {
         var reportId = Guid.NewGuid();

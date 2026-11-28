@@ -40,6 +40,8 @@ public sealed class ChartCommentRenderingRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-002")]
+    [Trait("Verifies", "CXLATE-003")]
     public async Task ATranslationReplacesTheSetAndStampsTheSourceLanguage()
     {
         var comment = Comment.Post(Chart, Guid.NewGuid(), CommentAudience.Public, "안녕", Now);
@@ -60,6 +62,7 @@ public sealed class ChartCommentRenderingRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-006")]
     public async Task DeleteForClearsOneCommentAndOnlyThatOne()
     {
         var mine = Comment.Post(Chart, Guid.NewGuid(), CommentAudience.Public, "mine", Now);

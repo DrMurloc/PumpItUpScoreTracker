@@ -24,6 +24,7 @@ public sealed class LinkTrustTests
     [InlineData("https://piucenter.com/chart/baroque-virus-s20")]
     [InlineData("https://piuscores.arroweclip.se/Charts")]
     [InlineData("https://pumpout2020.anyhowstep.com/")]
+    [Trait("Verifies", "CLINK-004")]
     public void KnownDomainsAndTheirSubdomainsAreTrusted(string url)
     {
         Assert.True(Trusted(url));
@@ -37,12 +38,14 @@ public sealed class LinkTrustTests
     // A sibling of the pattern archive is not the pattern archive.
     [InlineData("https://anyhowstep.com/")]
     [InlineData("https://stepcharts.example.net/pattern/2201")]
+    [Trait("Verifies", "CLINK-004")]
     public void LookalikeHostsAreNotTrusted(string url)
     {
         Assert.False(Trusted(url));
     }
 
     [Fact]
+    [Trait("Verifies", "CLINK-004")]
     public void APublicToolIsTrustedOnItsExactHostOnly()
     {
         Assert.True(Trusted("https://tools.example.com/piu", "tools.example.com"));
@@ -52,6 +55,7 @@ public sealed class LinkTrustTests
     }
 
     [Fact]
+    [Trait("Verifies", "CLINK-004")]
     public void ATrailingDotDoesNotDodgeTheComparison()
     {
         Assert.True(Trusted("https://youtu.be./abc"));
@@ -63,6 +67,7 @@ public sealed class LinkTrustTests
     [InlineData("file:///etc/passwd")]
     [InlineData("/relative/path")]
     [InlineData("not a url at all")]
+    [Trait("Verifies", "CLINK-002")]
     public void OnlyAbsoluteHttpAndHttpsParse(string candidate)
     {
         Assert.Null(LinkTrust.TryParse(candidate));

@@ -7,12 +7,14 @@ namespace ScoreTracker.Tests.DomainTests;
 public sealed class TranslationBudgetTests
 {
     [Fact]
+    [Trait("Verifies", "XLATE-005")]
     public void AQuietMonthAllowsTheFullNightlyCount()
     {
         Assert.Equal(50, TranslationBudget.Allowance(30m, 0.50m, 0.10m, 0.016m, 50));
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-005")]
     public void HeadroomBoundsTheTakeWhenItIsTighterThanTheCount()
     {
         // $0.10 of headroom at $0.016 a text is six texts, floored.
@@ -20,6 +22,7 @@ public sealed class TranslationBudgetTests
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-005")]
     public void ABlownCeilingParksTheNight()
     {
         Assert.Equal(0, TranslationBudget.Allowance(30m, 30m, 0m, 0.016m, 50));
@@ -34,6 +37,7 @@ public sealed class TranslationBudgetTests
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-014")]
     public void CostPricesTheFourKindsOfTokenAtTheirOwnRates()
     {
         // 1M input at $1.50, 1M output at $7.50, 1M cache reads at a tenth of input,

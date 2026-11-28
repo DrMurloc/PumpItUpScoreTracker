@@ -15,6 +15,8 @@ public sealed class WidgetRefreshOnImportTests
     [InlineData("folder-levels")]
     [InlineData("suggested-charts")]
     [InlineData("by-level-breakdown")]
+    [Trait("Verifies", "HOME-019")]
+    [Trait("Verifies", "SUGGEST-024")]
     public void ScoreReadingWidgetsRefreshWhenTheImportFinishesSaving(string typeId)
     {
         Assert.True(WidgetRegistry.TryGet(typeId)!.RefreshOnScoreImport);
@@ -25,6 +27,8 @@ public sealed class WidgetRefreshOnImportTests
     [InlineData("pumbility")]
     // The straddler: most goals read scores, but Pumbility Push gains ride the projections.
     [InlineData("suggested-charts")]
+    [Trait("Verifies", "HOME-019")]
+    [Trait("Verifies", "SUGGEST-024")]
     public void AnalysisReadingWidgetsRefreshWhenRecalculatedStatsLand(string typeId)
     {
         Assert.True(WidgetRegistry.TryGet(typeId)!.RefreshOnStatsUpdate);
@@ -33,6 +37,7 @@ public sealed class WidgetRefreshOnImportTests
     [Theory]
     [InlineData("competitive-level")]
     [InlineData("pumbility")]
+    [Trait("Verifies", "HOME-019")]
     public void AnalysisOnlyWidgetsDoNotReloadAtImportTime(string typeId)
     {
         // Their data (level history, stored ratings) doesn't exist until the analysis runs —
@@ -45,6 +50,7 @@ public sealed class WidgetRefreshOnImportTests
     [InlineData("daily-step")]
     [InlineData("folder-levels")]
     [InlineData("by-level-breakdown")]
+    [Trait("Verifies", "HOME-019")]
     public void ScoreOnlyWidgetsDoNotAlsoReloadWhenStatsLand(string typeId)
     {
         Assert.False(WidgetRegistry.TryGet(typeId)!.RefreshOnStatsUpdate);
@@ -54,6 +60,8 @@ public sealed class WidgetRefreshOnImportTests
     [InlineData("import-scores")]
     [InlineData("quick-record")]
     [InlineData("community-highlights")]
+    [Trait("Verifies", "COMPWID-003")]
+    [Trait("Verifies", "HOME-019")]
     public void OtherWidgetsSubscribeToNeitherSignal(string typeId)
     {
         var descriptor = WidgetRegistry.TryGet(typeId)!;

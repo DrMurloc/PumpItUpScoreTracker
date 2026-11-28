@@ -37,6 +37,7 @@ public sealed class TranslationPipelineRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-003")]
     public async Task AReQueueReplacesTheRowInsteadOfGrowingAHistory()
     {
         await Requests.Upsert("chart-comment:a", "first words", Now);
@@ -68,6 +69,8 @@ public sealed class TranslationPipelineRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-008")]
+    [Trait("Verifies", "XLATE-018")]
     public async Task TheStateWalkRoundTripsThroughABatch()
     {
         await Requests.Upsert("chart-comment:a", "hola ⟦1⟧", Now);
@@ -94,6 +97,8 @@ public sealed class TranslationPipelineRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-012")]
+    [Trait("Verifies", "XLATE-017")]
     public async Task FailureKeepsItsReasonAndSurfacesInRecentFailures()
     {
         await Requests.Upsert("chart-comment:a", "text", Now);
@@ -106,6 +111,7 @@ public sealed class TranslationPipelineRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-003")]
     public async Task DiscardRemovesWhateverStateTheRowsWereIn()
     {
         await Requests.Upsert("chart-comment:a", "queued", Now);
@@ -120,6 +126,7 @@ public sealed class TranslationPipelineRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-003")]
     public async Task AMidSubmitEditKeepsItsFresherRowUnmarked()
     {
         await Requests.Upsert("chart-comment:a", "first words", Now);
@@ -136,6 +143,7 @@ public sealed class TranslationPipelineRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-006")]
     public async Task TheSubmitCooldownHoldsARecentlySubmittedTextBack()
     {
         await Requests.Upsert("chart-comment:a", "words", Now);
@@ -151,6 +159,8 @@ public sealed class TranslationPipelineRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-012")]
+    [Trait("Verifies", "XLATE-017")]
     public async Task RetryFailedRequeuesOnlyTheFailed()
     {
         await Requests.Upsert("chart-comment:a", "broke", Now);
@@ -168,6 +178,8 @@ public sealed class TranslationPipelineRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-014")]
+    [Trait("Verifies", "XLATE-015")]
     public async Task TheBatchLedgerPricesTheRollingWindowFromRecordedFact()
     {
         var open = new TranslationBatchInfo(Guid.NewGuid(), "pb-open", TranslationState.PivotSubmitted, Now);

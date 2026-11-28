@@ -95,6 +95,8 @@ public sealed class StepChartCommentPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "STEPCMT-007")]
+    [Trait("Verifies", "STEPCMT-009")]
     public void TheBarTeachesTheGestureAndTheEmptyPanelIsOneLine()
     {
         var panel = Render();
@@ -108,6 +110,7 @@ public sealed class StepChartCommentPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "STEPCMT-007")]
     public void ASignedOutReaderGetsNoBarAndTheQuietEmptyState()
     {
         CurrentUser.Setup(u => u.IsLoggedIn).Returns(false);
@@ -119,6 +122,7 @@ public sealed class StepChartCommentPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "STEPCMT-008")]
     public async Task TheBarChipSwitchesTheScopeEvenWhenTheNewScopeIsEmpty()
     {
         MarksByScope(Mark(29m, "The drills start here.", "ERRLENA"));
@@ -141,6 +145,8 @@ public sealed class StepChartCommentPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "NOTE-008")]
+    [Trait("Verifies", "STEPCMT-007")]
     public async Task TheFilterListsOnlyTheScopesThatHaveCommentsAndTheComposerListsThemAll()
     {
         Counts((CommentAudience.Public, 1), (CommentAudience.Private, 0));
@@ -164,6 +170,7 @@ public sealed class StepChartCommentPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "STEPCMT-007")]
     public void AChartWithNoCommentsAnywhereHasNoFilter()
     {
         Counts((CommentAudience.Public, 0), (CommentAudience.Private, 0));
@@ -175,6 +182,9 @@ public sealed class StepChartCommentPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "NOTE-008")]
+    [Trait("Verifies", "STEPCMT-006")]
+    [Trait("Verifies", "STEPCMT-008")]
     public void WhenPublicIsQuietThePanelOpensOnTheFirstScopeThatHasSomething()
     {
         Counts((CommentAudience.Public, 0), (CommentAudience.Private, 1));
@@ -190,6 +200,7 @@ public sealed class StepChartCommentPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "STEPCMT-009")]
     public void TheFirstMarkShowsUntilTheStripSaysOtherwise()
     {
         Marks(Mark(29m, "The drills start here.", "ERRLENA", 14, 2), Mark(33.45m, "This quad is a bracket."));
@@ -209,6 +220,7 @@ public sealed class StepChartCommentPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "STEPCMT-009")]
     public async Task FollowMovesThePanelAndTheStepperPagesAStack()
     {
         var first = Mark(29m, "The drills start here.", "ERRLENA");
@@ -230,6 +242,9 @@ public sealed class StepChartCommentPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "NOTE-008")]
+    [Trait("Verifies", "STEPCMT-009")]
+    [Trait("Verifies", "STEPCMT-014")]
     public void ANoteReadsOnlyYouAndCarriesNoVote()
     {
         Marks(Mark(66.2m, "Breathe before the hold.", note: true, isAuthor: true));
@@ -242,6 +257,9 @@ public sealed class StepChartCommentPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "STEPCMT-001")]
+    [Trait("Verifies", "STEPCMT-011")]
+    [Trait("Verifies", "STEPCMT-012")]
     public async Task APickTurnsThePanelIntoTheComposerAndThePostCarriesTheSecond()
     {
         Mediator.Setup(m => m.Send(It.IsAny<PostCommentCommand>(), It.IsAny<CancellationToken>()))
@@ -271,6 +289,8 @@ public sealed class StepChartCommentPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "STEPCMT-008")]
+    [Trait("Verifies", "STEPCMT-011")]
     public async Task SwitchingTheScopeWhileWritingKeepsThePickAndRetargetsThePost()
     {
         Mediator.Setup(m => m.Send(It.IsAny<PostCommentCommand>(), It.IsAny<CancellationToken>()))
@@ -299,6 +319,7 @@ public sealed class StepChartCommentPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "STEPCMT-011")]
     public async Task CancellingAPickReturnsToBrowsing()
     {
         Marks(Mark(29m, "The drills start here.", "ERRLENA"));
@@ -312,6 +333,7 @@ public sealed class StepChartCommentPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "STEPCMT-013")]
     public async Task SignedOutAPickAsksToSignInInsteadOfOfferingAComposer()
     {
         CurrentUser.Setup(u => u.IsLoggedIn).Returns(false);
@@ -325,6 +347,8 @@ public sealed class StepChartCommentPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "NOTE-008")]
+    [Trait("Verifies", "STEPCMT-015")]
     public async Task OpenThreadHandsTheHostTheCommentAndItsScope()
     {
         var note = Mark(66.2m, "Breathe before the hold.", note: true, isAuthor: true);

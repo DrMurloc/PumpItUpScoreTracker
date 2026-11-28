@@ -79,6 +79,7 @@ public sealed class ChartCommentPurgeTests : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "PURGE-004")]
+    [Trait("Verifies", "CXLATE-006")]
     public async Task RenderingsDieWithThePurgeAndTheTouchedIdsComeBack()
     {
         var renderings = new EFCommentRenderingRepository(_fixture.DbContextFactory);
@@ -107,6 +108,7 @@ public sealed class ChartCommentPurgeTests : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "PURGE-004")]
+    [Trait("Verifies", "NOTE-009")]
     public async Task EverythingElseGoesOutright()
     {
         var lonely = Comment.Post(Chart, _leaver, CommentAudience.Public, "nobody answered this", Now);

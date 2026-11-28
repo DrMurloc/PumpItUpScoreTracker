@@ -20,6 +20,7 @@ public sealed class CommentModerationAuthorityTests
     [InlineData(CommunityRole.Banned, true)]
     [InlineData(null, true)] // author left the club; moderated like a member
     [InlineData(CommunityRole.Creator, false)] // nobody touches the creator
+    [Trait("Verifies", "CMOD-004")]
     public void TheCreatorModeratesEveryoneBelowThemselves(CommunityRole? authorRole, bool expected)
     {
         Assert.Equal(expected, CommentModerationAuthority.MayRemove(false, CommunityRole.Creator,
@@ -32,6 +33,7 @@ public sealed class CommentModerationAuthorityTests
     [InlineData(null, true)]
     [InlineData(CommunityRole.Admin, false)] // admins never act on each other
     [InlineData(CommunityRole.Creator, false)]
+    [Trait("Verifies", "CMOD-004")]
     public void AnAdminWithTheFlagModeratesMembersOnly(CommunityRole? authorRole, bool expected)
     {
         Assert.Equal(expected, CommentModerationAuthority.MayRemove(false, CommunityRole.Admin, Kit,
@@ -39,6 +41,7 @@ public sealed class CommentModerationAuthorityTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-004")]
     public void AnAdminWithoutTheFlagModeratesNobody()
     {
         Assert.False(CommentModerationAuthority.MayRemove(false, CommunityRole.Admin, NoKit,
@@ -49,6 +52,7 @@ public sealed class CommentModerationAuthorityTests
     [InlineData(CommunityRole.Member)]
     [InlineData(CommunityRole.Banned)]
     [InlineData(null)]
+    [Trait("Verifies", "CMOD-004")]
     public void MembersAndOutsidersModerateNobodyWhateverFlagsTheyCarry(CommunityRole? actorRole)
     {
         // Permissions are only meaningful for admins; a stray flag on a member row grants nothing.
@@ -61,6 +65,7 @@ public sealed class CommentModerationAuthorityTests
     [InlineData(CommunityRole.Admin)]
     [InlineData(CommunityRole.Member)]
     [InlineData(null)]
+    [Trait("Verifies", "CMOD-004")]
     public void TheSiteAdminRemovesEverything(CommunityRole? authorRole)
     {
         // Outside the hierarchy: public comments are the site admin's, and escalation reaches
@@ -76,6 +81,7 @@ public sealed class CommentModerationAuthorityTests
     [InlineData(CommunityRole.Member, true)]
     [InlineData(CommunityRole.Banned, true)]
     [InlineData(CommunityRole.Creator, false)]
+    [Trait("Verifies", "CMOD-013")]
     public void TheCreatorMutesEveryoneBelowThemselves(CommunityRole? targetRole, bool expected)
     {
         Assert.Equal(expected, CommentModerationAuthority.MayMute(CommunityRole.Creator,
@@ -86,12 +92,14 @@ public sealed class CommentModerationAuthorityTests
     [InlineData(CommunityRole.Member, true)]
     [InlineData(CommunityRole.Admin, false)] // admins cannot mute admins
     [InlineData(CommunityRole.Creator, false)]
+    [Trait("Verifies", "CMOD-013")]
     public void AnAdminWithTheFlagMutesMembersOnly(CommunityRole? targetRole, bool expected)
     {
         Assert.Equal(expected, CommentModerationAuthority.MayMute(CommunityRole.Admin, Kit, targetRole));
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-013")]
     public void NobodyMutesSomeoneWithNoMembershipRow()
     {
         // You cannot take the mic from someone who is not in the room.
@@ -100,6 +108,7 @@ public sealed class CommentModerationAuthorityTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-013")]
     public void MuteAuthorityHasNoSiteAdminPath()
     {
         // The method takes no site-admin flag at all: the site admin's tools are removal and the
@@ -118,12 +127,14 @@ public sealed class CommentModerationAuthorityTests
     [InlineData(CommentReportReason.OffTopic, false)]
     [InlineData(CommentReportReason.WrongInformation, false)]
     [InlineData(CommentReportReason.JustWantAttention, false)] // site-ONLY is not "escalates" — it never had a community desk
+    [Trait("Verifies", "CMOD-002")]
     public void HateAndThreatsEscalateAndNothingElseDoes(CommentReportReason reason, bool escalates)
     {
         Assert.Equal(escalates, CommentReportRouting.EscalatesToSite(reason));
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-002")]
     public void JustWantAttentionIsTheSiteAdminsAloneAndEveryOtherReasonReachesTheClub()
     {
         // The one reason outside the deal: a hello goes to the site admin and never fills a

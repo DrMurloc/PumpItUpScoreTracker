@@ -14,6 +14,7 @@ public sealed class ByLevelBreakdownConfigPanelTests : ComponentTestBase
     // ---- adaptive rules (pure) ----
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-005")]
     public void LegacyMixesDropScoreAndPlate()
     {
         // Phoenix mixes: Score, Letter Grade, Plate, Pass, Chart Age.
@@ -28,6 +29,7 @@ public sealed class ByLevelBreakdownConfigPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-005")]
     public void MetricRestrictsAggregations()
     {
         Assert.DoesNotContain(BreakdownAggregation.Breakdown,
@@ -55,6 +57,7 @@ public sealed class ByLevelBreakdownConfigPanelTests : ComponentTestBase
     // renderer's dispatcher and returns without waiting for it, so on a busy thread pool
     // OnSave has not fired yet when the next line reads `saved`.
     [Fact]
+    [Trait("Verifies", "BYLEVEL-016")]
     public async Task SaveEmitsTheDefaultConfig()
     {
         (string Json, int Version)? saved = null;
@@ -71,6 +74,7 @@ public sealed class ByLevelBreakdownConfigPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-005")]
     public async Task PinningALegacyMixCoercesAScoreMetricToGrade()
     {
         var pinnedXxWithScore = WidgetConfigJson.Write(new ByLevelBreakdownConfig

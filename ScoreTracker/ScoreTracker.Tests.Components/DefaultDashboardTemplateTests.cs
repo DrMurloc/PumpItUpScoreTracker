@@ -38,6 +38,7 @@ public sealed class DefaultDashboardTemplateTests
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-003")]
     public void IsTheAgreedLayoutInOrder()
     {
         // Order is the Tetris packing — a change here is a deliberate layout change.
@@ -57,6 +58,7 @@ public sealed class DefaultDashboardTemplateTests
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-003")]
     public void NoWidgetPinsAMix()
     {
         // "Default Mix" = leave Mix null so every widget follows the page/current mix.
@@ -75,6 +77,7 @@ public sealed class DefaultDashboardTemplateTests
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-003")]
     public void SuggestedGoalsAreTitleHuntAndPumbilityPush()
     {
         var goals = DefaultDashboardTemplate.Entries
@@ -85,6 +88,7 @@ public sealed class DefaultDashboardTemplateTests
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-003")]
     public void FolderCompletionIsCombinedClearsAcrossEveryLevel()
     {
         var folder = DefaultDashboardTemplate.Entries.Single(e => e.TypeId == "by-level-breakdown");

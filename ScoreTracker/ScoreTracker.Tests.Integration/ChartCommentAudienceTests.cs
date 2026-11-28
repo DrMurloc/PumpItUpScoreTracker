@@ -54,6 +54,7 @@ public sealed class ChartCommentAudienceTests : IAsyncLifetime
     [Theory]
     [InlineData(CommentSort.Top)]
     [InlineData(CommentSort.Newest)]
+    [Trait("Verifies", "NOTE-001")]
     public async Task AStrangersQueryNeverReturnsANoteOnAnyScopeOrSort(CommentSort sort)
     {
         foreach (var audience in new[]
@@ -69,6 +70,7 @@ public sealed class ChartCommentAudienceTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "NOTE-001")]
     public async Task TheNotesScopeReturnsOnlyYourOwn()
     {
         await Save(Comment.Post(Chart, _stranger, CommentAudience.Private, "my own note", Now));
@@ -81,6 +83,7 @@ public sealed class ChartCommentAudienceTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "NOTE-001")]
     public async Task ASignedOutReaderGetsNothingRatherThanEverybodysNotes()
     {
         // Guid.Empty is what a signed-out reader arrives as. If the predicate were written as
@@ -91,6 +94,7 @@ public sealed class ChartCommentAudienceTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-002")]
     public async Task ACommunityScopeDoesNotBleedBetweenClubs()
     {
         var here = await Repository.GetForChart(Chart, CommentAudience.Community(Club), _stranger,
@@ -103,6 +107,7 @@ public sealed class ChartCommentAudienceTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "NOTE-001")]
     public async Task CountRootsCountsWithTheSameGateTheReadUses()
     {
         // A count that ignored the audience would tell a stranger there are notes to open — which
@@ -112,6 +117,7 @@ public sealed class ChartCommentAudienceTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-006")]
     public async Task RepliesComeBackWholeAndOrderedOldestFirst()
     {
         var root = Comment.Post(Chart, _stranger, CommentAudience.Public, "root", Now);
@@ -126,6 +132,8 @@ public sealed class ChartCommentAudienceTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-006")]
+    [Trait("Verifies", "COMMENT-007")]
     public async Task TopOrdersByVotesAndPagingBoundsRootsWithoutTruncatingAThread()
     {
         var quiet = Comment.Post(Chart, _stranger, CommentAudience.Public, "quiet", Now);
@@ -145,6 +153,7 @@ public sealed class ChartCommentAudienceTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-014")]
     public async Task AVoteIsCountedOnceHoweverManyTimesItArrives()
     {
         var comment = Comment.Post(Chart, _stranger, CommentAudience.Public, "voted", Now);

@@ -8,6 +8,7 @@ namespace ScoreTracker.Tests.DomainTests;
 public sealed class HotStreakPolicyTests
 {
     [Fact]
+    [Trait("Verifies", "SUGGEST-016")]
     public void EmptyPoolMeansNoGate()
     {
         Assert.Equal(1, HotStreakPolicy.PushFloor(Array.Empty<int>()));
@@ -20,6 +21,7 @@ public sealed class HotStreakPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-016")]
     public void QuarterRankIsNearestRankNotInterpolated()
     {
         // Four levels → rank ceil(1) = the lowest; the floor is a member of the pool,
@@ -28,6 +30,7 @@ public sealed class HotStreakPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-016")]
     public void AQuarterOfLowOutliersDoesNotDragTheFloorBelowTheBulk()
     {
         // 12 charts at 18 among 38 at 22: rank ceil(12.5) = 13 lands past the outliers.
@@ -37,6 +40,7 @@ public sealed class HotStreakPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-016")]
     public void UnsortedInputIsSortedBeforeRanking()
     {
         Assert.Equal(18, HotStreakPolicy.PushFloor(new[] { 22, 18, 20, 19 }));

@@ -41,12 +41,15 @@ public sealed class HomePageDocumentContractTests
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-016")]
     public void ExportDocumentWireShapeIsPinned()
     {
         AssertMatchesGolden("page-export.json", PageExportService.Export(SamplePage()));
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-009")]
+    [Trait("Verifies", "HOME-018")]
     public void CapabilitySchemaIsPinned()
     {
         AssertMatchesGolden("capability-schema.json", CapabilitySchemaService.Build());
@@ -73,6 +76,8 @@ public sealed class HomePageDocumentContractTests
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-016")]
+    [Trait("Verifies", "HOME-017")]
     public void ImportRoundTripsExport()
     {
         var result = PageExportService.Parse(PageExportService.Export(SamplePage()));

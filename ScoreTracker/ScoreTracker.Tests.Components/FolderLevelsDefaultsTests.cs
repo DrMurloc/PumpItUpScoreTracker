@@ -27,6 +27,7 @@ public sealed class FolderLevelsDefaultsTests
     }
 
     [Fact]
+    [Trait("Verifies", "PROGWID-012")]
     public void SuggestionsAlternateSinglesAndDoublesFromEachDisciplinesOwnLevel()
     {
         var picks = FolderLevelsDefaults.Suggest(6, 21.34, 19.87).Select(Name).ToArray();
@@ -36,12 +37,14 @@ public sealed class FolderLevelsDefaultsTests
     }
 
     [Fact]
+    [Trait("Verifies", "PROGWID-012")]
     public void ASingleFolderWidgetLeadsWithSingles()
     {
         Assert.Equal("S21", Name(Assert.Single(FolderLevelsDefaults.Suggest(1, 21.34, 19.87))));
     }
 
     [Fact]
+    [Trait("Verifies", "PROGWID-012")]
     public void SuggestionsNeverLeaveTheLevelsATypeActuallyHas()
     {
         // Singles stop at 26 and doubles at 29, so a ceiling player's walk goes down, not past.
@@ -56,6 +59,7 @@ public sealed class FolderLevelsDefaultsTests
     }
 
     [Fact]
+    [Trait("Verifies", "PROGWID-012")]
     public void ACellIsFilledEvenWhenOneDisciplineRunsOutOfLevels()
     {
         // A brand-new account sits at level 1 in both, where the walk can only climb.
@@ -66,6 +70,7 @@ public sealed class FolderLevelsDefaultsTests
     }
 
     [Fact]
+    [Trait("Verifies", "PROGWID-012")]
     public void SuggestionsDoNotRepeatAFolder()
     {
         var picks = FolderLevelsDefaults.Suggest(7, 21.34, 19.87).Select(Name).ToArray();

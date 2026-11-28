@@ -65,6 +65,7 @@ public sealed class CompetitiveLevelWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PROGWID-009")]
     public void ANeverPlayedPoolDrawsNoSeriesInsteadOfAFloorFlatline()
     {
         SetUpHistory((17.4, 1.0), (17.6, 1.0), (17.9, 1.0));
@@ -77,6 +78,7 @@ public sealed class CompetitiveLevelWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PROGWID-010")]
     public void FloorPointsDropOutOfASeriesThatLaterComesAlive()
     {
         // The doubles pool starts existing on the third row — the first two are the no-data
@@ -92,6 +94,7 @@ public sealed class CompetitiveLevelWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PROGWID-010")]
     public void ReadingsBeforeTwentyPassesAreEstimatorChaosAndDoNotPlot()
     {
         // The first-session estimate swings wildly on a tiny pool (owner field test: a dip
@@ -109,6 +112,7 @@ public sealed class CompetitiveLevelWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PROGWID-010")]
     public void HistoryEntirelyAtTheFloorShowsTheEmptyState()
     {
         SetUpHistory((1.0, 1.0), (1.0, 1.0), (1.0, 1.0));

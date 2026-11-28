@@ -51,6 +51,7 @@ public sealed class ImportScoresWidgetTests : ComponentTestBase
     [Theory]
     [InlineData(MixEnum.Rise)]
     [InlineData(MixEnum.RiseArcade)]
+    [Trait("Verifies", "QUICKREC-006")]
     public void ARiseMixOffersTheCaptureAppInsteadOfTheSpreadsheet(MixEnum mix)
     {
         var cut = Render(mix);
@@ -63,6 +64,7 @@ public sealed class ImportScoresWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUICKREC-006")]
     public void ALegacyMixStillImportsFromASpreadsheet()
     {
         var cut = Render(MixEnum.XX);
@@ -72,6 +74,7 @@ public sealed class ImportScoresWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUICKREC-015")]
     public void EditModeLeavesTheDownloadWithNowhereToGo()
     {
         var cut = Render(MixEnum.Rise, editMode: true);
@@ -83,6 +86,7 @@ public sealed class ImportScoresWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUICKREC-010")]
     public async Task AnImportInsideTheCooldownSaysHowLongIsLeftAndOffersTheButtonAgain()
     {
         // Owner, 2026-09-27: five minutes between imports on a mix, told as an error toast.
@@ -100,6 +104,7 @@ public sealed class ImportScoresWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUICKREC-010")]
     public async Task ARefusedRetryKeepsTheLineSayingWhyTheLastRunFailed()
     {
         Mediator.Setup(m => m.Send(It.IsAny<StartOfficialImportCommand>(), It.IsAny<CancellationToken>()))
@@ -119,6 +124,7 @@ public sealed class ImportScoresWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUICKREC-010")]
     public async Task AnAlreadyRunningRefusalIsAToastAndKeepsTheLastLine()
     {
         Mediator.Setup(m => m.Send(It.IsAny<StartOfficialImportCommand>(), It.IsAny<CancellationToken>()))

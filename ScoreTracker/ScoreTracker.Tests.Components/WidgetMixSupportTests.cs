@@ -41,6 +41,9 @@ public sealed class WidgetMixSupportTests : ComponentTestBase
     [InlineData("quick-record")]
     [InlineData("import-scores")]
     [InlineData("by-level-breakdown")]
+    [Trait("Verifies", "BYLEVEL-001")]
+    [Trait("Verifies", "HOME-009")]
+    [Trait("Verifies", "QUICKREC-001")]
     public void TheEveryMixWidgetsSupportLegacyMixes(string typeId)
     {
         var descriptor = WidgetRegistry.TryGet(typeId);
@@ -53,6 +56,7 @@ public sealed class WidgetMixSupportTests : ComponentTestBase
 
     /// <summary>Phoenix keeps everything — the filter must not cost the mixes that work.</summary>
     [Fact]
+    [Trait("Verifies", "HOME-009")]
     public void EveryWidgetIsAvailableOnPhoenix()
     {
         Assert.All(WidgetRegistry.All, d => Assert.Contains(MixEnum.Phoenix, d.SupportedMixes));
@@ -64,6 +68,7 @@ public sealed class WidgetMixSupportTests : ComponentTestBase
     ///     on the next mix switch — which reads as a bug rather than a rule.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "HOME-012")]
     public void AnUnsupportedWidgetKeepsItsSlotAndSaysWhyItIsEmpty()
     {
         var cut = RenderHost("pumbility", MixEnum.Prime2);
@@ -82,6 +87,7 @@ public sealed class WidgetMixSupportTests : ComponentTestBase
     ///     (Account Stats used to be the probe; its peers roster needs nothing this context lacks.)
     /// </summary>
     [Fact]
+    [Trait("Verifies", "HOME-012")]
     public void AnUnsupportedWidgetIsNeverConstructed()
     {
         Assert.Throws<InvalidOperationException>(() => RenderHost("daily-step", MixEnum.Phoenix));

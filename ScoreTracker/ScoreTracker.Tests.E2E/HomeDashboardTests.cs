@@ -46,6 +46,8 @@ public sealed class HomeDashboardTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-002")]
+    [Trait("Verifies", "HOME-011")]
     public async Task CreatesTheCuratedDefaultAndDragReordersPersistently()
     {
         var timeout = new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 };

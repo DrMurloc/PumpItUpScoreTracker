@@ -42,6 +42,7 @@ public sealed class CompetitiveLevelConfigPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PROGWID-011")]
     public void AFollowCurrentConfigShowsTheMixTheWidgetIsActuallyDrawing()
     {
         var cut = RenderPanel("{}", MixEnum.Phoenix2);
@@ -52,6 +53,7 @@ public sealed class CompetitiveLevelConfigPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PROGWID-011")]
     public void AFollowCurrentConfigOnALegacyMixFallsToPhoenixLikeTheWidgetDoes()
     {
         var cut = RenderPanel("{}", MixEnum.XX);
@@ -62,6 +64,7 @@ public sealed class CompetitiveLevelConfigPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PROGWID-011")]
     public void AnExplicitMixListStillWinsOverTheCascade()
     {
         var cut = RenderPanel("{\"mixes\":[\"Phoenix\"]}", MixEnum.Phoenix2);

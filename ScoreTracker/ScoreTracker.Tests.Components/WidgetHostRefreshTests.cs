@@ -119,6 +119,7 @@ public sealed class WidgetHostRefreshTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-019")]
     public void AnalysisWidgetsSubscribeToTheStatsSignalOnly()
     {
         RenderHost("pumbility");
@@ -129,6 +130,7 @@ public sealed class WidgetHostRefreshTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-019")]
     public void ScoreWidgetsSubscribeToTheImportSignalOnly()
     {
         RenderHost("weekly-challenge");
@@ -139,6 +141,7 @@ public sealed class WidgetHostRefreshTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-019")]
     public async Task ABurstOfStatsEventsCoalescesIntoOneReload()
     {
         var cut = RenderHost("pumbility");
@@ -160,6 +163,7 @@ public sealed class WidgetHostRefreshTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-019")]
     public async Task ProgressTicksDoNotReloadOnlyTheTerminalStatusDoes()
     {
         var cut = RenderHost("weekly-challenge");
@@ -179,6 +183,7 @@ public sealed class WidgetHostRefreshTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-019")]
     public async Task ARefreshLandingMidEditWaitsForDone()
     {
         var cut = RenderHost("pumbility", editMode: true);

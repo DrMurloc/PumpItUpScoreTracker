@@ -113,6 +113,7 @@ public sealed class GetMyCommunityHighlightsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "COMPWID-012")]
     public async Task KeepsOwnWinsWhenTheToggleIsOn()
     {
         var me = Guid.NewGuid();
@@ -130,6 +131,7 @@ public sealed class GetMyCommunityHighlightsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "COMPWID-012")]
     public async Task DropsOwnWinsWhenTheToggleIsOff()
     {
         var me = Guid.NewGuid();

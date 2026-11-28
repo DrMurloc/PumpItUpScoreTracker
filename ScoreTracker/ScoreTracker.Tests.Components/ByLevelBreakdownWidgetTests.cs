@@ -113,6 +113,7 @@ public sealed class ByLevelBreakdownWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-015")]
     public void LoggedInWithNoClearedScoresFallsBackToEmptyState()
     {
         var user = new User(Guid.NewGuid(), "Test", true, null, new Uri("https://x/y.png"), null);

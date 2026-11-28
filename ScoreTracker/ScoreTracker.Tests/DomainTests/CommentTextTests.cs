@@ -14,6 +14,7 @@ public sealed class CommentTextTests
     }
 
     [Fact]
+    [Trait("Verifies", "CLINK-001")]
     public void PlainTextIsOneSpanAndNothingElse()
     {
         var spans = Parse("The drill at 2:01 is the whole chart.");
@@ -32,6 +33,7 @@ public sealed class CommentTextTests
     [InlineData("# not a heading")]
     [InlineData("use `2:01` as the marker")]
     [InlineData("[label](https://example.com)")]
+    [Trait("Verifies", "CLINK-001")]
     public void MarkdownIsNotInterpreted(string text)
     {
         var spans = Parse(text);
@@ -42,6 +44,7 @@ public sealed class CommentTextTests
     }
 
     [Fact]
+    [Trait("Verifies", "CLINK-002")]
     public void ABareUrlBecomesALinkAndKeepsTheTextAroundIt()
     {
         var spans = Parse("Best run: https://youtu.be/kQw8ZmVn4rE — copy the footwork.");
@@ -58,6 +61,7 @@ public sealed class CommentTextTests
     }
 
     [Fact]
+    [Trait("Verifies", "CLINK-004")]
     public void AnUnknownHostStillLinksButIsNotTrusted()
     {
         var link = Assert.Single(Parse("https://stepcharts.example.net/x"),
@@ -67,6 +71,7 @@ public sealed class CommentTextTests
     }
 
     [Fact]
+    [Trait("Verifies", "CLINK-002")]
     public void SentencePunctuationAfterAUrlIsNotPartOfIt()
     {
         var spans = Parse("Watch https://youtu.be/abc.");
@@ -76,6 +81,7 @@ public sealed class CommentTextTests
     }
 
     [Fact]
+    [Trait("Verifies", "CLINK-002")]
     public void ABracketTheUrlOpenedItselfIsKept()
     {
         var link = Assert.Single(Parse("https://example.com/a_(b)"),
@@ -85,6 +91,7 @@ public sealed class CommentTextTests
     }
 
     [Fact]
+    [Trait("Verifies", "CLINK-002")]
     public void AJavascriptUrlIsNeverALink()
     {
         Assert.DoesNotContain(Parse("javascript:alert(1) and data:text/html,x"),
@@ -92,6 +99,7 @@ public sealed class CommentTextTests
     }
 
     [Fact]
+    [Trait("Verifies", "CLINK-001")]
     public void NewlinesSurviveAsBreaks()
     {
         var spans = Parse("one\ntwo");
@@ -103,6 +111,7 @@ public sealed class CommentTextTests
     }
 
     [Fact]
+    [Trait("Verifies", "CLINK-001")]
     public void RunsOfBlankLinesCollapseToOne()
     {
         // Forty newlines is forty lines of somebody else's screen.
@@ -117,6 +126,7 @@ public sealed class CommentTextTests
     [InlineData("old\rmac", "old\nmac")]
     [InlineData(null, "")]
     [InlineData("   ", "")]
+    [Trait("Verifies", "CLINK-001")]
     public void NormalizeProducesTheStoredForm(string? input, string expected)
     {
         Assert.Equal(expected, CommentText.Normalize(input));

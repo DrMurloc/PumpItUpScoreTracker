@@ -100,6 +100,7 @@ public sealed class CommentModerationSagaTests
     // ----- reporting ---------------------------------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "CMOD-001")]
     public async Task AReportIsFiledOpenOnBothDesks()
     {
         var comment = SavedComment(CommentAudience.Community(ClubId));
@@ -114,6 +115,7 @@ public sealed class CommentModerationSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-003")]
     public async Task ReportingAgainWhileYoursIsOpenChangesNothing()
     {
         var comment = SavedComment(CommentAudience.Public);
@@ -128,6 +130,9 @@ public sealed class CommentModerationSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-003")]
+    [Trait("Verifies", "CMOD-017")]
+    [Trait("Verifies", "NOTE-005")]
     public async Task YourOwnCommentAndANoteAndAGhostAreUnreportable()
     {
         var mine = SavedComment(CommentAudience.Public, _viewer.Id);
@@ -146,6 +151,7 @@ public sealed class CommentModerationSagaTests
     // ----- dismissal ---------------------------------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "CMOD-007")]
     public async Task ASiteDismissalNeedsTheSiteAdminAndClearsOnlyTheSiteSlot()
     {
         var report = CommentReport.File(Guid.NewGuid(), Guid.NewGuid(),
@@ -165,6 +171,7 @@ public sealed class CommentModerationSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-007")]
     public async Task ACommunityDismissalTakesRemovalStandingAndClearsOnlyTheirSlot()
     {
         var author = Guid.NewGuid();
@@ -186,6 +193,7 @@ public sealed class CommentModerationSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-007")]
     public async Task BeingTheSiteAdminGrantsNothingOnTheCommunityQueue()
     {
         // Their desk is the Site queue; the club's desk follows the club's hierarchy.
@@ -201,6 +209,8 @@ public sealed class CommentModerationSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-007")]
+    [Trait("Verifies", "CMOD-017")]
     public async Task AHelloWasNeverOnTheClubsDeskSoTheClubCannotDismissIt()
     {
         // Even the creator, with every power the club can grant: a site-only report has no
@@ -225,6 +235,8 @@ public sealed class CommentModerationSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-007")]
+    [Trait("Verifies", "CMOD-017")]
     public async Task AnAdminCannotDismissAReportAgainstAFellowAdmin()
     {
         var author = Guid.NewGuid();
@@ -248,6 +260,7 @@ public sealed class CommentModerationSagaTests
     [InlineData(CommunityRole.Creator, CommunityRole.Admin, true)]  // owners moderate admins
     [InlineData(CommunityRole.Creator, CommunityRole.Creator, false)]
     [InlineData(CommunityRole.Member, CommunityRole.Member, false)]
+    [Trait("Verifies", "CMOD-013")]
     public async Task MutingFollowsTheHierarchy(CommunityRole mine, CommunityRole theirs, bool allowed)
     {
         var target = Guid.NewGuid();
@@ -272,6 +285,7 @@ public sealed class CommentModerationSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-013")]
     public async Task NobodyMutesSomeoneWithNoSeat()
     {
         StandingInClub(CommunityRole.Creator, CommunityPermission.All);
@@ -281,6 +295,7 @@ public sealed class CommentModerationSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-015")]
     public async Task MutingTwiceLandsOnOneMute()
     {
         var target = Guid.NewGuid();
@@ -296,6 +311,7 @@ public sealed class CommentModerationSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-013")]
     public async Task LiftingFollowsTheSameLadderAndStampsTheLift()
     {
         var target = Guid.NewGuid();
@@ -314,6 +330,7 @@ public sealed class CommentModerationSagaTests
     // ----- the community queue -----------------------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "CMOD-008")]
     public async Task TheQueueShowsOnlyReportsTheModeratorCouldActOn()
     {
         var member = Guid.NewGuid();
@@ -339,6 +356,7 @@ public sealed class CommentModerationSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-008")]
     public async Task WithoutTheFlagThereIsNoQueueAtAll()
     {
         StandingInClub(CommunityRole.Admin, CommunityPermission.ManageUsers);
@@ -351,6 +369,7 @@ public sealed class CommentModerationSagaTests
     // ----- the site queue ----------------------------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "CMOD-009")]
     public async Task TheSiteQueueIsTheSiteAdminsAlone()
     {
         await Assert.ThrowsAsync<CommentNotAllowedException>(() => Subject().Handle(
@@ -358,6 +377,7 @@ public sealed class CommentModerationSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-010")]
     public async Task TheSiteQueueCarriesTheParsedWords()
     {
         _currentUser.SetupGet(c => c.User).Returns(Admin);
@@ -376,6 +396,7 @@ public sealed class CommentModerationSagaTests
     // ----- the restriction list ----------------------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "CMOD-013")]
     public async Task TheMuteListIsForModeratorsOfThatClubOnly()
     {
         StandingInClub(CommunityRole.Member, CommunityPermission.None);

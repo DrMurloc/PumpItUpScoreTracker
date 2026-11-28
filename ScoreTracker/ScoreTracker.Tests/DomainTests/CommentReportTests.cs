@@ -36,6 +36,7 @@ public sealed class CommentReportTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-007")]
     public void ACommunityDismissalClearsOnlyTheCommunitySlot()
     {
         var report = Filed();
@@ -50,6 +51,7 @@ public sealed class CommentReportTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-007")]
     public void ASiteDismissalClearsOnlyTheSiteSlot()
     {
         var report = Filed();
@@ -62,6 +64,7 @@ public sealed class CommentReportTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-007")]
     public void ResolutionIsIdempotentAndTheFirstStampStands()
     {
         var report = Filed();
@@ -74,6 +77,7 @@ public sealed class CommentReportTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-006")]
     public void RemovalResolvesEveryOpenSlotAndKeepsExistingStamps()
     {
         var report = Filed();

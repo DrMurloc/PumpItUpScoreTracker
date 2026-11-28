@@ -91,6 +91,7 @@ public sealed class AccountStatsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PROGWID-004")]
     public void OneByOneRendersTheGlowyTotalPoolsAndCompetitiveLevel()
     {
         var cut = Render("1x1");
@@ -111,6 +112,7 @@ public sealed class AccountStatsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PROGWID-004")]
     public void Phoenix2WearsTheLevelGemBesideTheTotal()
     {
         // 868 total sits below the 10,000 BRONZE floor → the UNRANKED rung, index 0.
@@ -121,6 +123,7 @@ public sealed class AccountStatsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PROGWID-004")]
     public void PhoenixHasNoLadderAndWearsNoGem()
     {
         var cut = Render("1x1");
@@ -134,6 +137,7 @@ public sealed class AccountStatsWidgetTests : ComponentTestBase
     ///     not the edge.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PROGWID-007")]
     public void ACountrymanWearsTheTagButNotTheClubmateEdge()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetMyPeerRosterQuery>(), It.IsAny<CancellationToken>()))
@@ -152,6 +156,8 @@ public sealed class AccountStatsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PROGWID-006")]
+    [Trait("Verifies", "PROGWID-007")]
     public void OneByTwoListsYourPeersWithWhyTheyArePeersAndBoardOnlyRivalsLast()
     {
         SetUpRoster();
@@ -176,6 +182,7 @@ public sealed class AccountStatsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PROGWID-005")]
     public void TheConfiguredDimensionIsWhatTheRosterIsSortedOn()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetMyPeerRosterQuery>(), It.IsAny<CancellationToken>()))

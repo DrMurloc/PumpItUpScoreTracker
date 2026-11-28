@@ -33,6 +33,7 @@ public sealed class ByLevelDataSourceTests
         new(mediator.Object, new ChartCatalogCache(mediator.Object), Clock);
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-007")]
     public async Task PhoenixMapsScoreGradePlateAndIncludesUnplayedCharts()
     {
         var singles = Guid.NewGuid();
@@ -80,6 +81,7 @@ public sealed class ByLevelDataSourceTests
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-007")]
     public async Task LegacyMixMapsGradeAndPassOnlyNoScoreNoPlates()
     {
         var chartId = Guid.NewGuid();

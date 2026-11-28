@@ -130,6 +130,7 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
             SeedChartId: _seed.Id, SeedPeerRanking: ranking, SeedIsFallback: fallback);
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-003")]
     public void TitleHuntFallsBackToPumbilityPushOnPhoenix2()
     {
         // P2 has no difficulty or skill titles, so the goal's own categories are structurally
@@ -144,6 +145,7 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-003")]
     public void TitleHuntKeepsItsTitleCategoriesOnPhoenix()
     {
         Render(new SuggestedChartsConfig { Goal = SuggestedGoal.TitleHunt });
@@ -155,6 +157,7 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-019")]
     public void GroupedModeCaptionsTheSeedEvenForASingleSectionWithThePeersBarInTheTooltip()
     {
         SetUpRecommendations(HotStreakRec(_easyMatch.Id));
@@ -166,6 +169,7 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-019")]
     public void TargetRowsAlwaysEmitTheSongNameSoWideCellsCanFillTheGap()
     {
         // The name span is always in the DOM now (a container query hides it only when
@@ -179,6 +183,7 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-019")]
     public void GroupedRowsOrderBestTierFirstAndSpeakThePumbilityVocabulary()
     {
         SetUpRecommendations(HotStreakRec(_hardMatch.Id), HotStreakRec(_easyMatch.Id));
@@ -200,6 +205,7 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-019")]
     public void FlatModeCarriesTheSeedInEachRowsDetailInstead()
     {
         SetUpRecommendations(HotStreakRec(_easyMatch.Id));
@@ -211,6 +217,7 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-019")]
     public void OutdatedTargetsKeepTheirStaleScoreAndAge()
     {
         SetUpRecommendations(HotStreakRec(_easyMatch.Id));
@@ -231,6 +238,7 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-019")]
     public void FallbackSeedsRaiseTheHeaderGlyphAndTheTooltipSaysAllTimeBest()
     {
         SetUpRecommendations(HotStreakRec(_easyMatch.Id, fallback: true));
@@ -245,6 +253,7 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-019")]
     public void FlagSeededLoadLeavesTheHeaderGlyphEmpty()
     {
         SetUpRecommendations(HotStreakRec(_easyMatch.Id));
@@ -257,6 +266,7 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-023")]
     public void HotStreakEmptyStateSpeaksToTheGoalNotToMissingScores()
     {
         var cut = Render();
@@ -266,6 +276,7 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-002")]
     public void ConfigPanelShowsTheHotStreakKnobsAndHidesLevels()
     {
         var widget = new HomePageWidgetRecord(Guid.NewGuid(), "suggested-charts", null, 0, "1x2",
@@ -287,6 +298,7 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-019")]
     public void FirstLoadShowsTheSpinnerBecauseThereIsNothingToKeep()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetRecommendedChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -301,6 +313,7 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-019")]
     public void RefreshKeepsTheCurrentListDimmedInsteadOfTheSpinner()
     {
         // The stale-while-revalidate contract (§2.3): a reload renders what is already on

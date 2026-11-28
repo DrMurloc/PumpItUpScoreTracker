@@ -47,6 +47,9 @@ public sealed class CommentTranslationSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CLINK-009")]
+    [Trait("Verifies", "CXLATE-002")]
+    [Trait("Verifies", "CXLATE-003")]
     public async Task RenderingsLandWithTheirLinksSubstitutedBack()
     {
         var comment = StoredComment("proof: https://youtu.be/abc");
@@ -63,6 +66,8 @@ public sealed class CommentTranslationSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CLINK-009")]
+    [Trait("Verifies", "CXLATE-003")]
     public async Task ARenderingWhoseLinksDifferIsNeverStored()
     {
         var comment = StoredComment("proof: https://youtu.be/abc");
@@ -83,6 +88,7 @@ public sealed class CommentTranslationSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-003")]
     public async Task AnEventForAnEditedCommentIsStaleAndIgnored()
     {
         var comment = StoredComment("the new words");
@@ -97,6 +103,7 @@ public sealed class CommentTranslationSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-003")]
     public async Task SomebodyElsesSourceKeysAreNotOursToActOn()
     {
         await Saga().Consume(ContextFor(new TextTranslatedEvent("community-blurb:abc", "hello", "en",
@@ -106,6 +113,7 @@ public sealed class CommentTranslationSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-004")]
     public async Task AFailureClearsTheStampSoTheBadgeStopsPromising()
     {
         var commentId = Guid.NewGuid();
@@ -121,6 +129,7 @@ public sealed class CommentTranslationSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-003")]
     public async Task AnOversizeRenderingIsDiscardedNeverTruncated()
     {
         // A cut rendering's link set was never the one verified; mid-URL is exactly where a cut
@@ -142,6 +151,8 @@ public sealed class CommentTranslationSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-003")]
+    [Trait("Verifies", "NOTE-006")]
     public async Task ANoteNeverGainsRenderingsEvenIfOneWasSomehowQueued()
     {
         var note = StoredComment("just for me", CommentAudience.Private);

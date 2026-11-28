@@ -17,6 +17,7 @@ public sealed class CommunityDeletionConsumerTests
     private static readonly DateTimeOffset Now = new(2026, 8, 14, 12, 0, 0, TimeSpan.Zero);
 
     [Fact]
+    [Trait("Verifies", "COMMENT-021")]
     public async Task TheDeletedClubsCommentsAreArchivedUnderItsLastKnownName()
     {
         var communityId = Guid.NewGuid();

@@ -41,6 +41,7 @@ public sealed class RecommendedChartsSagaTests
     private static readonly DateTimeOffset Now = new(2026, 5, 1, 12, 0, 0, TimeSpan.Zero);
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-021")]
     public async Task SubmitFeedbackPersistsFeedbackForCurrentUser()
     {
         var userId = Guid.NewGuid();
@@ -60,6 +61,7 @@ public sealed class RecommendedChartsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-009")]
     public async Task GetRecommendedChartsIncludesSSSPlusButNotPGScoresUnderPushPGs()
     {
         // GetPGPushes selects scores where score is non-null, != 1,000,000 (PG),
@@ -82,6 +84,7 @@ public sealed class RecommendedChartsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-021")]
     public async Task GetRecommendedChartsExcludesPushPGsChartsThatHaveShouldHideFeedback()
     {
         var hiddenChart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -107,6 +110,7 @@ public sealed class RecommendedChartsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-018")]
     public async Task HardmodeOnlyNarrowsWhicheverGoalWasPicked()
     {
         // A filter, not a sixth goal (D23): Score Push still runs Score Push, over the week's
@@ -127,6 +131,7 @@ public sealed class RecommendedChartsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-018")]
     public async Task HardmodeOnlyNarrowsTheLevelBandRatherThanReplacingIt()
     {
         // ⚠ The regression this pins: `window` is a SENTINEL in Revisit Old Scores and Fill Gaps
@@ -157,6 +162,7 @@ public sealed class RecommendedChartsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-018")]
     public async Task WithoutTheFilterEveryChartStaysEligible()
     {
         var qualifying = new ChartBuilder().WithType(ChartType.Single).WithLevel(21).Build();
@@ -174,6 +180,7 @@ public sealed class RecommendedChartsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-018")]
     public async Task HardmodeOnlyOnAMixWithNoCensusSuggestsNothingRatherThanEverything()
     {
         // The failure mode worth pinning: an empty list must narrow to nothing, not fall open.
@@ -190,6 +197,8 @@ public sealed class RecommendedChartsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-006")]
+    [Trait("Verifies", "SUGGEST-011")]
     public async Task GetRecommendedChartsClampsCompetitiveLevelToTenWhenStatsAreLower()
     {
         // PlayerStats.CompetitiveLevel = 5 → clamped to 10. GetOldScores then iterates
@@ -214,6 +223,7 @@ public sealed class RecommendedChartsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-003")]
     public async Task CategoriesFilterOnlyRunsRequestedBuilders()
     {
         var ctx = new RecommendedChartsContext();
@@ -233,6 +243,7 @@ public sealed class RecommendedChartsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-006")]
     public async Task StaticLevelWindowFiltersPushPGsByChartLevel()
     {
         var inWindow = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -251,6 +262,7 @@ public sealed class RecommendedChartsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-006")]
     public async Task DynamicLevelWindowFollowsCompetitiveLevel()
     {
         // CL 18, 1 below / 1 above → window 17–19; the level-20 SSS+ falls outside it.
@@ -271,6 +283,7 @@ public sealed class RecommendedChartsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-006")]
     public async Task DynamicLevelWindowSpreadsAreAsymmetric()
     {
         // 3 below / 0 above at CL 18 → 15–18: relaxed picks below, nothing above.
@@ -291,6 +304,7 @@ public sealed class RecommendedChartsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-006")]
     public async Task ScoringLevelBasisRatesChartsByCalibratedDifficulty()
     {
         // A printed 15 that scores like a 19.7 belongs in an 18–22 window; a printed 20
@@ -317,6 +331,8 @@ public sealed class RecommendedChartsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-006")]
+    [Trait("Verifies", "SUGGEST-012")]
     public async Task StaticLevelWindowReplacesFillScoresLegacyBand()
     {
         // Legacy fills = CL−3..CL−1 (17–19 at CL 20). A pinned 15–16 window replaces
@@ -344,6 +360,8 @@ public sealed class RecommendedChartsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-006")]
+    [Trait("Verifies", "SUGGEST-011")]
     public async Task StaticLevelWindowReplacesRevisitOldScoresLegacyBand()
     {
         // CL 20 legacy band = CL−2..CL (18–20); a 15–16 window pulls the old level-16
@@ -367,6 +385,8 @@ public sealed class RecommendedChartsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-006")]
+    [Trait("Verifies", "SUGGEST-010")]
     public async Task StaticLevelWindowFiltersImproveTop50()
     {
         var inWindow = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -386,6 +406,7 @@ public sealed class RecommendedChartsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-013")]
     public async Task PumbilityPushRanksChartsByProjectedGainAndStampsTheGain()
     {
         var big = new ChartBuilder().WithType(ChartType.Single).WithLevel(21).Build();
@@ -404,6 +425,8 @@ public sealed class RecommendedChartsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-013")]
+    [Trait("Verifies", "SUGGEST-024")]
     public async Task PumbilityPushDealsAFreshHandFromTheTopPoolNotAlwaysTheSameTwelve()
     {
         // Thirteen candidates; the mocked RNG hands out descending keys, so the ascending
@@ -431,6 +454,7 @@ public sealed class RecommendedChartsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-013")]
     public async Task PumbilityPushTruncatesTheStampedGainSoItIsNeverOverstated()
     {
         // The PUMBILITY precision rule: a gain truncates — 36.7 stamps +36, never +37.
@@ -447,6 +471,7 @@ public sealed class RecommendedChartsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-013")]
     public async Task PumbilityPushExcludesHiddenChartsAndNonPositiveGains()
     {
         var gainer = new ChartBuilder().WithType(ChartType.Single).WithLevel(21).Build();
@@ -477,6 +502,7 @@ public sealed class RecommendedChartsSagaTests
         new(chartId, score, score, score, Array.Empty<ChartSharedBadgeRecord>());
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-016")]
     public async Task HotStreakExpandsSeedsThroughSimilarityWithSeedProvenance()
     {
         var seed = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -500,6 +526,7 @@ public sealed class RecommendedChartsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-015")]
     public async Task HotStreakSeedsBelowThePeersBarAreDropped()
     {
         var seed = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -518,6 +545,7 @@ public sealed class RecommendedChartsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-015")]
     public async Task HotStreakZeroBarSkipsCohortReadsAndCarriesNoRanking()
     {
         var seed = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -544,6 +572,7 @@ public sealed class RecommendedChartsSagaTests
     ///     the fallback pool for no reason.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SUGGEST-015")]
     public async Task HotStreakWithNoPeersAtAllAppliesNoBar()
     {
         var seed = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -565,6 +594,7 @@ public sealed class RecommendedChartsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-016")]
     public async Task HotStreakPushFloorDropsTargetsBelowThePoolsTwentyFifthPercentile()
     {
         // Competitive pool folders 20/20/21/22 → nearest-rank 25th percentile = 20.
@@ -592,6 +622,7 @@ public sealed class RecommendedChartsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-016")]
     public async Task HotStreakPassedTargetsOnlyReturnWhenTheOutdatedToggleAdmitsThem()
     {
         var seed = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -627,6 +658,7 @@ public sealed class RecommendedChartsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-016")]
     public async Task HotStreakAttributesASharedTargetToTheNewestSeedOnly()
     {
         var newerSeed = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -648,6 +680,8 @@ public sealed class RecommendedChartsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-016")]
+    [Trait("Verifies", "SUGGEST-021")]
     public async Task HotStreakHonorsItsVetoCategoryAndPassesTheWindowThrough()
     {
         var seed = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -671,6 +705,7 @@ public sealed class RecommendedChartsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-014")]
     public async Task HotStreakFallsBackToTheCompetitivePoolWhenNoFlagSeedSurvives()
     {
         // No highlights at all: the standing competitive top-50 seeds instead, newest
@@ -696,6 +731,7 @@ public sealed class RecommendedChartsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-015")]
     public async Task HotStreakFallbackStillRespectsThePeersBar()
     {
         var seed = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -714,6 +750,7 @@ public sealed class RecommendedChartsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-014")]
     public async Task HotStreakFlagSeedsSuppressTheFallback()
     {
         var flaggedSeed = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -732,6 +769,7 @@ public sealed class RecommendedChartsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-016")]
     public async Task HotStreakSeedsNeverAppearAsAnotherSeedsTarget()
     {
         // Both pool charts seed; the older one's stale score would qualify it as a
@@ -762,6 +800,7 @@ public sealed class RecommendedChartsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-014")]
     public async Task HotStreakNeverRunsForNullCategoriesCallers()
     {
         var ctx = new RecommendedChartsContext();

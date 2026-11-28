@@ -112,6 +112,9 @@ public sealed class CommentSagaTests
     // ----- the scope rail ----------------------------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "COMMENT-002")]
+    [Trait("Verifies", "COMMENT-003")]
+    [Trait("Verifies", "NOTE-002")]
     public async Task TheRailIsPublicThenNotesThenYourClubs()
     {
         Communities(("Murloc Lab", ClubId, false));
@@ -129,6 +132,7 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-002")]
     public async Task OwnerlessBoardsAreNotAudiences()
     {
         // Regional communities carry no roles, so a comment there would have no moderator — and
@@ -143,6 +147,9 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-002")]
+    [Trait("Verifies", "COMMENT-004")]
+    [Trait("Verifies", "NOTE-002")]
     public async Task SignedOutThereIsNowhereToPost()
     {
         _currentUser.SetupGet(c => c.IsLoggedIn).Returns(false);
@@ -153,6 +160,8 @@ public sealed class CommentSagaTests
     // ----- posting -----------------------------------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "COMMENT-002")]
+    [Trait("Verifies", "COMMENT-019")]
     public async Task PostingToACommunityYouAreNotInIsRefused()
     {
         Communities(("Murloc Lab", ClubId, false));
@@ -178,6 +187,8 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-010")]
+    [Trait("Verifies", "NOTE-003")]
     public async Task ANoteNeedsNoMembershipAndNoAgreement()
     {
         await Subject().Handle(new PostCommentCommand(ChartId, CommentAudience.Private, "left foot"),
@@ -194,6 +205,7 @@ public sealed class CommentSagaTests
     // ----- replies -----------------------------------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "COMMENT-013")]
     public async Task ReplyingToAReplyTargetsTheRoot()
     {
         var root = Comment.Post(ChartId, Guid.NewGuid(), CommentAudience.Public, "root", Now);
@@ -210,6 +222,7 @@ public sealed class CommentSagaTests
     // ----- editing -----------------------------------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "COMMENT-015")]
     public async Task AnEditWritesTheRevisionBeforeTheComment()
     {
         var comment = Comment.Post(ChartId, _viewer.Id, CommentAudience.Public, "before", Now);
@@ -230,6 +243,7 @@ public sealed class CommentSagaTests
     // honours the flag; nothing below the saga sets it.
 
     [Fact]
+    [Trait("Verifies", "CMOD-004")]
     public async Task PublicCommentsAreTheSiteAdminsAlone()
     {
         // Even standing in a club with the flag grants nothing over a PUBLIC comment.
@@ -249,6 +263,7 @@ public sealed class CommentSagaTests
     [InlineData(CommunityRole.Admin, CommunityRole.Creator, false)] // nobody touches the creator
     [InlineData(CommunityRole.Creator, CommunityRole.Admin, true)]  // creators moderate admins
     [InlineData(CommunityRole.Member, CommunityRole.Member, false)] // members moderate nobody
+    [Trait("Verifies", "CMOD-004")]
     public async Task CommunityRemovalFollowsTheHierarchy(CommunityRole mine, CommunityRole theirs,
         bool allowed)
     {
@@ -274,6 +289,7 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-004")]
     public async Task AnAdminWithoutTheFlagRemovesNothing()
     {
         var author = Guid.NewGuid();
@@ -286,6 +302,7 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-006")]
     public async Task RemovalResolvesEveryOpenReportOnTheComment()
     {
         _currentUser.SetupGet(c => c.User).Returns(Admin);
@@ -306,6 +323,7 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-004")]
     public async Task SignedOutRemovesNothing()
     {
         _currentUser.SetupGet(c => c.IsLoggedIn).Returns(false);
@@ -319,6 +337,7 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-006")]
     public async Task TheSiteAdminRemovesAndTheRowNamesThem()
     {
         _currentUser.SetupGet(c => c.User).Returns(Admin);
@@ -334,6 +353,7 @@ public sealed class CommentSagaTests
     [Theory]
     [InlineData(false, false)] // an ordinary reader, on a public comment
     [InlineData(true, true)]   // the site admin, on the same one
+    [Trait("Verifies", "CMOD-005")]
     public async Task TheShieldIsDrawnForTheSiteAdminAndNobodyElse(bool asAdmin, bool expected)
     {
         if (asAdmin) _currentUser.SetupGet(c => c.User).Returns(Admin);
@@ -350,6 +370,7 @@ public sealed class CommentSagaTests
     [InlineData(CommunityRole.Admin, CommunityRole.Admin, false)]
     [InlineData(CommunityRole.Creator, CommunityRole.Admin, true)]
     [InlineData(CommunityRole.Member, CommunityRole.Member, false)]
+    [Trait("Verifies", "CMOD-005")]
     public async Task TheCommunityShieldFollowsTheHierarchy(CommunityRole mine, CommunityRole theirs,
         bool expected)
     {
@@ -367,6 +388,7 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-005")]
     public async Task AnAdminWithoutTheFlagHoldsNoShield()
     {
         var author = Guid.NewGuid();
@@ -381,6 +403,8 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-005")]
+    [Trait("Verifies", "COMMENT-018")]
     public async Task NoShieldOnYourOwnComment()
     {
         // Your own row carries Edit and Delete; a shield there would be a second delete button.
@@ -395,6 +419,7 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-005")]
     public async Task SignedOutNobodyHoldsAShield()
     {
         _currentUser.SetupGet(c => c.IsLoggedIn).Returns(false);
@@ -408,6 +433,8 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-005")]
+    [Trait("Verifies", "NOTE-005")]
     public async Task EvenTheSiteAdminHoldsNoShieldOnTheirOwnNotes()
     {
         // Notes are unmoderated by anybody, including the person who owns the site. The aggregate
@@ -422,6 +449,8 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-004")]
+    [Trait("Verifies", "NOTE-005")]
     public async Task ANoteIsRefusedToAModeratorEvenIfOneIsSomehowReached()
     {
         // Belt to the query filter's braces: if a note ever did reach a moderator's hand, the
@@ -435,6 +464,8 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-005")]
+    [Trait("Verifies", "COMMENT-015")]
     public async Task AModeratorStillCannotEditSomebodyElsesWords()
     {
         _currentUser.SetupGet(c => c.User).Returns(Admin);
@@ -446,6 +477,7 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-015")]
     public async Task AModeratorCannotReadSomebodyElsesDraftText()
     {
         // The edit query is the one place raw comment text leaves the vertical. Holding the
@@ -497,6 +529,7 @@ public sealed class CommentSagaTests
 
     [Fact]
     [Trait("Verifies", "ACCOUNT-017")]
+    [Trait("Verifies", "NOTE-003")]
     public async Task ALockedAccountStillKeepsNotes()
     {
         Locked();
@@ -510,6 +543,7 @@ public sealed class CommentSagaTests
 
     [Fact]
     [Trait("Verifies", "ACCOUNT-017")]
+    [Trait("Verifies", "COMMENT-016")]
     public async Task ALockedAccountCannotEditButCanStillDelete()
     {
         Locked();
@@ -526,6 +560,10 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-014")]
+    [Trait("Verifies", "COMMENT-002")]
+    [Trait("Verifies", "COMMENT-016")]
+    [Trait("Verifies", "COMMENT-019")]
     public async Task AMuteReachesPostReplyAndEditInItsClubAndNothingElse()
     {
         MutedInClub();
@@ -556,6 +594,8 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-014")]
+    [Trait("Verifies", "COMMENT-002")]
     public async Task TheRailSaysWhereYouCannotPost()
     {
         MutedInClub();
@@ -572,6 +612,8 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-002")]
+    [Trait("Verifies", "NOTE-003")]
     public async Task TheRailUnderALockKeepsOnlyNotes()
     {
         Locked();
@@ -588,6 +630,7 @@ public sealed class CommentSagaTests
     // ----- consent ------------------------------------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "COMMENT-010")]
     public async Task TheTermsAreAskedOnceAndAgainWhenTheyChange()
     {
         _consents.Setup(c => c.GetFor(_viewer.Id, It.IsAny<CancellationToken>()))
@@ -607,6 +650,7 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-011")]
     public async Task TheIdentityConsentIsCollectedWhenItBecomesTrueAndNotBefore()
     {
         var privateProfile = _viewer with { IsPublic = false };
@@ -622,6 +666,7 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-011")]
     public async Task APublicProfileIsNeverAskedAboutItsIdentity()
     {
         _consents.Setup(c => c.GetFor(_viewer.Id, It.IsAny<CancellationToken>()))
@@ -634,6 +679,7 @@ public sealed class CommentSagaTests
     // ----- reading ------------------------------------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "NOTE-001")]
     public async Task SignedOutTheNotesScopeIsEmptyRatherThanEverybodys()
     {
         _currentUser.SetupGet(c => c.IsLoggedIn).Returns(false);
@@ -648,6 +694,7 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-017")]
     public async Task ADeletedRootNobodyAnsweredIsNotAHeadstone()
     {
         var kept = Row(Guid.NewGuid(), deleted: true);
@@ -666,6 +713,7 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-017")]
     public async Task ADeletedReplyRendersNothingAtAll()
     {
         // It is holding nothing open, so a stub for it would be a headstone in the middle of
@@ -682,6 +730,7 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-017")]
     public async Task AThreadWhoseEveryCommentIsDeletedDisappearsEntirely()
     {
         // The stub exists to hold a surviving reply somewhere. Once the last one goes there is
@@ -698,6 +747,7 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-017")]
     public async Task ATombstonedRootSaysTheAccountIsGone()
     {
         var tombstoned = Row(Guid.NewGuid(), deleted: true) with { UserId = Guid.Empty, Text = "" };
@@ -712,6 +762,8 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-005")]
+    [Trait("Verifies", "NOTE-005")]
     public async Task ANoteNeverCarriesAShieldEvenForTheAdmin()
     {
         var admin = new User(Guid.Parse("E38954C4-B1B1-418A-93F6-C4B25C98B713"), Name.From("DrMurloc"),
@@ -730,6 +782,7 @@ public sealed class CommentSagaTests
     // ----- the marks the step chart draws (docs/design/step-chart-comments) --------------------
 
     [Fact]
+    [Trait("Verifies", "STEPCMT-001")]
     public async Task PostingWithASecondCarriesItToTheAggregate()
     {
         await Subject().Handle(
@@ -741,6 +794,8 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "NOTE-008")]
+    [Trait("Verifies", "STEPCMT-003")]
     public async Task TheMarksCarryTheirSecondsAndANoteStaysANoteAmongPublicRows()
     {
         // Read as the site admin, so the shield question is live: it must land on the stranger's
@@ -767,6 +822,9 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "NOTE-001")]
+    [Trait("Verifies", "NOTE-008")]
+    [Trait("Verifies", "STEPCMT-003")]
     public async Task ASignedOutReaderGetsNoMarksForTheNotesScopeAndTheRepositoryIsNeverAsked()
     {
         _currentUser.SetupGet(c => c.IsLoggedIn).Returns(false);
@@ -780,6 +838,7 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPCMT-007")]
     public async Task TheScopeCountsFollowTheReadersScopesAndZeroFillTheQuietOnes()
     {
         Communities(("Murloc Lab", ClubId, false));
@@ -796,6 +855,7 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPCMT-007")]
     public async Task SignedOutTheScopeCountsAskAboutPublicAlone()
     {
         _currentUser.SetupGet(c => c.IsLoggedIn).Returns(false);
@@ -841,6 +901,8 @@ public sealed class CommentSagaTests
     // ----- translation queueing ----------------------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "CXLATE-001")]
+    [Trait("Verifies", "XLATE-001")]
     public async Task PostingQueuesTheMarkedTextForTranslation()
     {
         await Subject().Handle(
@@ -858,6 +920,9 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-001")]
+    [Trait("Verifies", "NOTE-006")]
+    [Trait("Verifies", "XLATE-001")]
     public async Task ANoteNeverQueuesForTranslation()
     {
         await Subject().Handle(new PostCommentCommand(ChartId, CommentAudience.Private, "just for me"),
@@ -871,6 +936,8 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-001")]
+    [Trait("Verifies", "CXLATE-005")]
     public async Task AnEditDropsStaleRenderingsAndRequeues()
     {
         var comment = Comment.Post(ChartId, _viewer.Id, CommentAudience.Public, "before", Now.AddDays(-2));
@@ -887,6 +954,7 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-005")]
     public async Task AnEditMinutesAfterTranslationStillRequeues()
     {
         // The once-per-24h cost cap lives in the pipeline's submit step, where waiting cannot
@@ -908,6 +976,7 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-009")]
     public async Task AStalePromiseStopsShowingQueued()
     {
         // Something silently lost this text — the badge must not promise forever. Failures are
@@ -924,6 +993,7 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-012")]
     public async Task AParkedPipelineNeverShowsTheQueuedBadge()
     {
         // Comments on, translation unarmed is a legitimate long-lived state. The queued badge
@@ -943,6 +1013,7 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-009")]
     public async Task AQueuedCommentShowsPendingToAMappedReaderWhileArmed()
     {
         SetupRows(new CommentRow(Guid.NewGuid(), ChartId, Guid.NewGuid(), null, "algo en español",
@@ -957,6 +1028,7 @@ public sealed class CommentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-006")]
     public async Task DeletingDiscardsWhatThePipelineHolds()
     {
         var comment = Comment.Post(ChartId, _viewer.Id, CommentAudience.Public, "gone soon", Now.AddDays(-1));

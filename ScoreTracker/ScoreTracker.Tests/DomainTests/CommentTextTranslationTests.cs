@@ -17,6 +17,7 @@ public sealed class CommentTextTranslationTests
     [InlineData("https://example.com/p?utm_source=x&utm_medium=y&q=drill", "https://example.com/p?q=drill")]
     [InlineData("https://example.com/p?fbclid=abc#section", "https://example.com/p#section")]
     [InlineData("https://example.com/p?gclid=1&mc_cid=2&mc_eid=3", "https://example.com/p")]
+    [Trait("Verifies", "CLINK-003")]
     public void KnownTrackersAreStrippedFromALink(string dirty, string clean)
     {
         Assert.Equal($"watch {clean} now", CommentText.StripTrackingParameters($"watch {dirty} now"));
@@ -27,12 +28,14 @@ public sealed class CommentTextTranslationTests
     [InlineData("https://youtu.be/abc?t=95")]
     [InlineData("https://example.com/search?q=utm_source")]
     [InlineData("https://example.com/p?ref=nav&size=20")]
+    [Trait("Verifies", "CLINK-003")]
     public void UnlistedParametersSurvive(string url)
     {
         Assert.Equal(url, CommentText.StripTrackingParameters(url));
     }
 
     [Fact]
+    [Trait("Verifies", "CLINK-003")]
     public void TextWithoutLinksComesBackUntouched()
     {
         Assert.Equal("no links, just ⟦1⟧ vibes and si=fake",
@@ -40,6 +43,8 @@ public sealed class CommentTextTranslationTests
     }
 
     [Fact]
+    [Trait("Verifies", "CLINK-009")]
+    [Trait("Verifies", "CXLATE-001")]
     public void ExtractionLiftsEveryLinkToAMarkerInOrder()
     {
         var marked = CommentText.ExtractLinks(
@@ -50,6 +55,7 @@ public sealed class CommentTextTranslationTests
     }
 
     [Fact]
+    [Trait("Verifies", "CLINK-009")]
     public void AnAuthorTypedMarkerPushesTheRealOnesToAHigherLevel()
     {
         var marked = CommentText.ExtractLinks("I typed ⟦1⟧ myself: https://youtu.be/abc");
@@ -69,6 +75,7 @@ public sealed class CommentTextTranslationTests
     }
 
     [Fact]
+    [Trait("Verifies", "CLINK-002")]
     public void TheTrailingNoiseRuleIsSharedSoAPeriodNeverEntersAMarker()
     {
         var marked = CommentText.ExtractLinks("watch https://youtu.be/abc.");
@@ -78,6 +85,7 @@ public sealed class CommentTextTranslationTests
     }
 
     [Fact]
+    [Trait("Verifies", "CLINK-009")]
     public void LinkSetsMatchIsSetEqualityOnWhatWouldActuallyLink()
     {
         Assert.True(CommentText.LinkSetsMatch(
@@ -92,6 +100,7 @@ public sealed class CommentTextTranslationTests
     }
 
     [Fact]
+    [Trait("Verifies", "CLINK-009")]
     public void ASmuggledLinkFailsTheMatchEvenAfterCleanSubstitution()
     {
         var marked = CommentText.ExtractLinks("see https://youtu.be/abc");
@@ -106,12 +115,14 @@ public sealed class CommentTranslationPolicyTests
     private static readonly DateTimeOffset Now = new(2026, 8, 24, 12, 0, 0, TimeSpan.Zero);
 
     [Fact]
+    [Trait("Verifies", "CXLATE-009")]
     public void AFreshStampKeepsThePromiseStanding()
     {
         Assert.True(CommentTranslationPolicy.PromiseStands(Now.AddDays(-1), Now));
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-009")]
     public void AStalePromiseExpiresInsteadOfLyingForever()
     {
         // Whatever silently lost this text — a dropped in-memory message, a crash between
@@ -121,6 +132,7 @@ public sealed class CommentTranslationPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-004")]
     public void NoStampNoPromise()
     {
         Assert.False(CommentTranslationPolicy.PromiseStands(null, Now));

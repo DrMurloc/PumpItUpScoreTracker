@@ -590,6 +590,7 @@ public sealed class ChartDetailsDialogTests : TestContext
 
     [Fact]
     [Trait("Verifies", "DETAILS-013")]
+    [Trait("Verifies", "STEPCMT-015")]
     public async Task OpenThreadFromTheStripLandsOnTheCommentsTabFocused()
     {
         var comment = Anchored(33.45m);

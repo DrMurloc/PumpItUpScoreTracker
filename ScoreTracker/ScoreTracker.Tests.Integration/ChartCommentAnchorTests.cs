@@ -38,6 +38,7 @@ public sealed class ChartCommentAnchorTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "STEPCMT-001")]
     public async Task TheSecondRoundTripsWithItsDecimals()
     {
         // Three decimals is what the step payload's row times carry; a column that rounded them
@@ -54,6 +55,7 @@ public sealed class ChartCommentAnchorTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "STEPCMT-001")]
     public async Task AReplyStoresNoSecondAndAnEditKeepsTheRoots()
     {
         var root = Comment.Post(Chart, _author, CommentAudience.Public, "The drills start here.", Now, 29m);
@@ -70,6 +72,7 @@ public sealed class ChartCommentAnchorTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "STEPCMT-001")]
     public async Task ACommentAboutTheWholeChartStoresNull()
     {
         var comment = Comment.Post(Chart, _author, CommentAudience.Public, "Best S21 in the folder.", Now);
@@ -85,6 +88,9 @@ public sealed class ChartCommentAnchorTests : IAsyncLifetime
     ///     scope's rows, or the deleted one, for any reader including a signed-out one.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "NOTE-001")]
+    [Trait("Verifies", "NOTE-008")]
+    [Trait("Verifies", "STEPCMT-003")]
     public async Task TheMarksReadReturnsTheScopesAnchoredRootsPlusYourOwnNotesAndNobodyElses()
     {
         var decoy = Guid.NewGuid();
@@ -117,6 +123,8 @@ public sealed class ChartCommentAnchorTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "NOTE-001")]
+    [Trait("Verifies", "STEPCMT-007")]
     public async Task TheScopeCountsSeeOnlyLivingAnchoredRootsAndOnlyYourOwnNotes()
     {
         var decoy = Guid.NewGuid();

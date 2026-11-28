@@ -132,6 +132,7 @@ public sealed class QuickRecordWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUICKREC-004")]
     public void SearchStateShowsTheChartSelectorAndPutsTheMixInTheHeader()
     {
         var slot = new WidgetHeaderSlot(() => { });
@@ -144,6 +145,7 @@ public sealed class QuickRecordWidgetTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "RECORD-002")]
+    [Trait("Verifies", "QUICKREC-004")]
     public async Task PickingAChartWithABestPrefillsTheScore()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordQuery>(), It.IsAny<CancellationToken>()))
@@ -233,6 +235,7 @@ public sealed class QuickRecordWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUICKREC-015")]
     public void EditModeDisablesTheSelector()
     {
         var cut = Render(editMode: true);
@@ -241,6 +244,7 @@ public sealed class QuickRecordWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUICKREC-002")]
     public void AllMixesModeShowsOnlyTheMixPickerUntilAMixIsChosen()
     {
         var cut = Render(configJson: "{\"allMixes\":true}");
@@ -251,6 +255,7 @@ public sealed class QuickRecordWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUICKREC-003")]
     public async Task RememberLastMixAutoJumpsPastThePicker()
     {
         _uiSettings.Setup(u => u.GetSetting(It.IsAny<string>(), It.IsAny<CancellationToken>(), It.IsAny<Guid?>()))
@@ -267,6 +272,7 @@ public sealed class QuickRecordWidgetTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "RECORD-004")]
+    [Trait("Verifies", "QUICKREC-002")]
     public async Task PickingALegacyMixThenSavingUsesTheXxCommand()
     {
         var xxChart = MakeXxChart();
@@ -362,6 +368,7 @@ public sealed class QuickRecordWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUICKREC-004")]
     public async Task AHostHeaderSlotPullsTheChartOutOfTheBody()
     {
         var slot = new WidgetHeaderSlot(() => { });

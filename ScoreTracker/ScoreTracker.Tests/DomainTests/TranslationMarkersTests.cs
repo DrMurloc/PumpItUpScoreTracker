@@ -43,30 +43,35 @@ public sealed class TranslationMarkersTests
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-010")]
     public void ACleanRoundTripHasNoViolationWhateverTheWordOrder()
     {
         Assert.Null(TranslationMarkers.Violation("proof: ⟦1⟧ and ⟦2⟧", "⟦2⟧ y también ⟦1⟧ como prueba"));
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-010")]
     public void ALostMarkerIsAViolation()
     {
         Assert.NotNull(TranslationMarkers.Violation("see ⟦1⟧ and ⟦2⟧", "mira ⟦1⟧"));
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-010")]
     public void AnInventedMarkerIsAViolation()
     {
         Assert.NotNull(TranslationMarkers.Violation("see ⟦1⟧", "mira ⟦1⟧ y ⟦2⟧"));
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-010")]
     public void ARepeatedMarkerIsAViolationEvenWhenTheCountLooksRight()
     {
         Assert.NotNull(TranslationMarkers.Violation("see ⟦1⟧ then ⟦2⟧", "mira ⟦1⟧ y ⟦1⟧"));
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-010")]
     public void LinkShapedTextGrowingInARenderingIsAViolation()
     {
         Assert.NotNull(TranslationMarkers.Violation("see ⟦1⟧", "mira ⟦1⟧ en https://evil.example"));
@@ -74,6 +79,7 @@ public sealed class TranslationMarkersTests
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-010")]
     public void ASourceThatAlreadyReadsLikeALinkMayEchoIt()
     {
         // A bare host the caller's parser never lifted (no scheme) rides through as ordinary

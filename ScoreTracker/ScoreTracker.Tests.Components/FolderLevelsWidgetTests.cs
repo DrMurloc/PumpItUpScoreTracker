@@ -86,6 +86,7 @@ public sealed class FolderLevelsWidgetTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "FOLDER-005")]
+    [Trait("Verifies", "PROGWID-013")]
     public void OneByOneGivesASingleFolderTheWholeCell()
     {
         GivenFolder(ChartTypeCategory.Single, 22, 10, 930000, 930000, 930000, 930000, 930000);
@@ -102,6 +103,7 @@ public sealed class FolderLevelsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PROGWID-013")]
     public void TwoByOneStacksARowPerFolderWithoutTicks()
     {
         GivenFolder(ChartTypeCategory.Single, 22, 10, 930000, 930000, 930000, 930000, 930000, 930000);
@@ -114,6 +116,7 @@ public sealed class FolderLevelsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PROGWID-013")]
     public void TwoRowsAreEnoughToCutTheTierTicksIn()
     {
         GivenFolder(ChartTypeCategory.Single, 22, 10, 930000);
@@ -125,6 +128,7 @@ public sealed class FolderLevelsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PROGWID-013")]
     public void TheCompactSizeDropsChartCountsAndEverythingTallerKeepsThem()
     {
         // A row is the same height at every stacked size, so detail splits on one line rather
@@ -143,6 +147,7 @@ public sealed class FolderLevelsWidgetTests : ComponentTestBase
     [InlineData("2x1", 2)]
     [InlineData("2x2", 4)]
     [InlineData("2x3", 7)]
+    [Trait("Verifies", "PROGWID-012")]
     public void EachSizeShowsExactlyAsManyFoldersAsItHoldsRoomFor(string sizePreset, int capacity)
     {
         // Ten configured folders, so every size is asked for more than it can hold.
@@ -159,6 +164,7 @@ public sealed class FolderLevelsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PROGWID-012")]
     public void AFreshWidgetFillsItselfAroundYourCompetitiveLevel()
     {
         // Nothing configured: the widget picks folders rather than showing an empty prompt.
@@ -180,6 +186,7 @@ public sealed class FolderLevelsWidgetTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "FOLDER-005")]
+    [Trait("Verifies", "PROGWID-013")]
     public void ALampedFolderSaysSoInsteadOfShowingAHundredPercent()
     {
         GivenFolder(ChartTypeCategory.Single, 24, 3, 880000, 890000, 900000);
@@ -191,6 +198,7 @@ public sealed class FolderLevelsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PROGWID-012")]
     public void AFolderWithNoChartsInTheMixIsDroppedRatherThanRenderedEmpty()
     {
         GivenFolder(ChartTypeCategory.Single, 22, 4, 930000);
@@ -201,6 +209,7 @@ public sealed class FolderLevelsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PROGWID-012")]
     public void AMixWithNoChartsAtAllStillAsksForFolders()
     {
         // Nothing to suggest from, so the empty prompt is the honest state.
@@ -211,6 +220,7 @@ public sealed class FolderLevelsWidgetTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "FOLDER-005")]
+    [Trait("Verifies", "PROGWID-013")]
     public void AnUntouchedFolderShowsNoGradeRatherThanAnF()
     {
         GivenFolder(ChartTypeCategory.Single, 25, 8);

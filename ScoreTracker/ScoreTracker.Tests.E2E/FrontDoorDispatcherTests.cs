@@ -97,6 +97,7 @@ public sealed class FrontDoorDispatcherTests : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "WELCOME-001")]
+    [Trait("Verifies", "HOME-001")]
     public async Task SignedInRootServesTheHomeDashboard()
     {
         await SignInAsync();

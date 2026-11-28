@@ -76,6 +76,7 @@ public sealed class CommentTranslationDisplayTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-008")]
     public async Task ATranslatedBodyIsBadgedAndFlipsToTheOriginalTransiently()
     {
         var row = RenderRow(Translated(out _));
@@ -95,6 +96,7 @@ public sealed class CommentTranslationDisplayTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-009")]
     public void AQueuedCommentShowsTheAuthorsWordsWithTheBadge()
     {
         var pending = new CommentRecord(Guid.NewGuid(), Chart, Guid.NewGuid(), Name.From("rafa_pump"),
@@ -112,6 +114,7 @@ public sealed class CommentTranslationDisplayTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-008")]
     public void AnUntranslatedRowCarriesNoBadgeAndNoFlip()
     {
         var plain = new CommentRecord(Guid.NewGuid(), Chart, Guid.NewGuid(), Name.From("TUSA"),
@@ -146,6 +149,7 @@ public sealed class CommentTranslationDisplayTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-010")]
     public async Task PickingALocalizationIsRememberedAndPickingOriginalClearsIt()
     {
         var page = new CommentPageRecord(new[] { Translated(out _) }, 1, false, TranslationOffered: true);
@@ -170,6 +174,7 @@ public sealed class CommentTranslationDisplayTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-010")]
     public async Task AnArmedPageOffersTheFullLanguageSetBeforeAnythingIsTranslated()
     {
         // The picker's whole audience is the reader whose language never renders — they state
@@ -195,6 +200,7 @@ public sealed class CommentTranslationDisplayTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-012")]
     public void AParkedPageWithNoRenderingsOffersNoPicker()
     {
         var plain = new CommentRecord(Guid.NewGuid(), Chart, Guid.NewGuid(), Name.From("TUSA"),
@@ -212,6 +218,7 @@ public sealed class CommentTranslationDisplayTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-001")]
     public async Task AReportStampsTheRenderingTheReporterWasReading()
     {
         var translated = Translated(out _);
@@ -233,6 +240,7 @@ public sealed class CommentTranslationDisplayTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-001")]
     public async Task AReportFiledAfterFlippingToTheOriginalStampsNoLocale()
     {
         var translated = Translated(out _);
