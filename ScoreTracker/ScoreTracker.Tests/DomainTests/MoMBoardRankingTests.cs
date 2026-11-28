@@ -42,6 +42,7 @@ public sealed class MoMBoardRankingTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-007")]
     public void ALeverPlaceIsOneMoreThanTheSessionsThatBeatIt()
     {
         var board = new[] { 39.0, 36, 31, 31, 36, 30 };
@@ -54,6 +55,7 @@ public sealed class MoMBoardRankingTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-020")]
     public void SharedChartsAreTheOnesBothSessionsPlayedWorstGapFirst()
     {
         var mine = MoMRealSessions.Winter2025();
@@ -79,6 +81,7 @@ public sealed class MoMBoardRankingTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-020")]
     public void TheSevenChartsInBothOfHisSeasonsJoinOnChartIdentity()
     {
         var now = MoMRealSessions.Winter2025();

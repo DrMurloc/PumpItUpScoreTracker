@@ -39,6 +39,11 @@ public sealed class MoMSessionBreakdownPageTests : ComponentTestBase
         RenderComponent<SessionBreakdown>(p => p.Add(s => s.SessionId, id ?? _view.SessionId));
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-002")]
+    [Trait("Verifies", "MOMBRK-003")]
+    [Trait("Verifies", "MOMBRK-004")]
+    [Trait("Verifies", "MOMBRK-005")]
+    [Trait("Verifies", "MOMBRK-015")]
     public void TheHeroThenTheNumbersThenTheSessionThenCompare()
     {
         var cut = Render();
@@ -65,6 +70,7 @@ public sealed class MoMSessionBreakdownPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-011")]
     public async Task TheDensityButtonsSwapTheListInPlace()
     {
         var cut = Render();
@@ -78,6 +84,7 @@ public sealed class MoMSessionBreakdownPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-001")]
     public void AnUnknownSessionIsOneCalmLineWithTheWayBack()
     {
         var cut = Render(Guid.NewGuid());
@@ -86,6 +93,7 @@ public sealed class MoMSessionBreakdownPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-003")]
     public void ADraftWearsAChipInsteadOfAPlace()
     {
         var draft = MoMComponentData.Session(draft: true);

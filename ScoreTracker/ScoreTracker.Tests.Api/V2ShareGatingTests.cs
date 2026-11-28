@@ -70,6 +70,7 @@ public sealed class V2ShareGatingTests
 
     [Fact]
     [Trait("Verifies", "APIAUTH-006")]
+    [Trait("Verifies", "SHARE-001")]
     public async Task AToolReachesAPlayerThatSharedWithIt()
     {
         SetupShare(true, ApiTestData.PublicUserId);
@@ -146,6 +147,7 @@ public sealed class V2ShareGatingTests
     // Without this a tool has no way to learn who consented.
     [Fact]
     [Trait("Verifies", "APIAUTH-007")]
+    [Trait("Verifies", "SHARE-009")]
     public async Task ToolListsExactlyThePlayersThatSharedWithIt()
     {
         SetupShare(true, ApiTestData.PublicUserId);

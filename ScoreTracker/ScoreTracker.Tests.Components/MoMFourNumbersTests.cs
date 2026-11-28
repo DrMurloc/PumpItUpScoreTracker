@@ -28,6 +28,8 @@ public sealed class MoMFourNumbersTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-006")]
+    [Trait("Verifies", "MOMBRK-007")]
     public void FourCellsWithTheirPlacesAndTheFolderFigureBesideTheBalancedOne()
     {
         var view = MoMComponentData.Session();
@@ -48,6 +50,7 @@ public sealed class MoMFourNumbersTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-008")]
     public void EveryStripCarriesOneMarkPerSessionWithYouAndTheTargetLit()
     {
         var view = MoMComponentData.Session();
@@ -67,6 +70,8 @@ public sealed class MoMFourNumbersTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-007")]
+    [Trait("Verifies", "MOMBRK-008")]
     public void ADraftOffTheBoardSaysSoInsteadOfRanking()
     {
         var view = MoMComponentData.Session(draft: true) with { SessionId = Guid.NewGuid() };

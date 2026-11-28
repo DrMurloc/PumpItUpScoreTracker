@@ -51,6 +51,10 @@ public sealed class MoMCompareSectionTests : ComponentTestBase
         RenderComponent<MoMCompareSection>(p => p.Add(c => c.Session, _view).Add(c => c.IsOwn, own));
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-016")]
+    [Trait("Verifies", "MOMBRK-017")]
+    [Trait("Verifies", "MOMBRK-018")]
+    [Trait("Verifies", "MOMBRK-020")]
     public void TheDefaultTargetIsTheSessionNextToYoursAndTheGridShowsTheDeltas()
     {
         var cut = Render();
@@ -76,6 +80,7 @@ public sealed class MoMCompareSectionTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-019")]
     public async Task APastSeasonShowsTheRepricingLedgerAndItsMultiplyNote()
     {
         var cut = Render();
@@ -97,6 +102,7 @@ public sealed class MoMCompareSectionTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-016")]
     public void AVisitorReadsTheirPastSeasons()
     {
         var cut = Render(own: false);

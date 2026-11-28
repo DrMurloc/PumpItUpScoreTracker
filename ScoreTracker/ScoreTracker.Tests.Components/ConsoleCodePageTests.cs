@@ -62,6 +62,7 @@ public sealed class ConsoleCodePageTests : ComponentTestBase
     [InlineData("Java")]
     [InlineData("Python")]
     [InlineData("TypeScript")]
+    [Trait("Verifies", "CONSOLE-024")]
     public async Task TheApiSnippetListsTheToolsPlayersAndReadsEachOneById(string language)
     {
         var snippet = await ApiSnippetIn(language);
@@ -78,6 +79,7 @@ public sealed class ConsoleCodePageTests : ComponentTestBase
     [InlineData("Java")]
     [InlineData("Python")]
     [InlineData("TypeScript")]
+    [Trait("Verifies", "CONSOLE-024")]
     public async Task TheApiSnippetFollowsNextAsTheUrlItAlreadyIs(string language)
     {
         var snippet = await ApiSnippetIn(language);
@@ -103,6 +105,7 @@ public sealed class ConsoleCodePageTests : ComponentTestBase
     [InlineData("Java", "statusCode() == 429", "firstValue(\"Retry-After\")", "statusCode() != 200")]
     [InlineData("Python", "status_code == 429", "headers.get(\"Retry-After\"", "raise_for_status()")]
     [InlineData("TypeScript", "status === 429", "headers.get(\"Retry-After\")", "!res.ok")]
+    [Trait("Verifies", "CONSOLE-024")]
     public async Task TheApiSnippetWaitsOutA429AndStopsOnAnyOtherFailure(string language, string tooMany,
         string retryAfter, string otherFailure)
     {

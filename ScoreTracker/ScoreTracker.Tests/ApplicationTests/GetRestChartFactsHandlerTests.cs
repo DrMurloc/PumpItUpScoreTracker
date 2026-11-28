@@ -75,6 +75,7 @@ public sealed class GetRestChartFactsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-015")]
     public void ARestfulChartInABusyFolderIsARestChartAndSaysWhy()
     {
         Folder(24, ChartType.Double);
@@ -97,6 +98,7 @@ public sealed class GetRestChartFactsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-015")]
     public void TheSameMeasurementsInAQuieterFolderAreNotRestAtAll()
     {
         // Nine charts every bit as restful: now the candidate is ordinary rather than restful.
@@ -117,6 +119,7 @@ public sealed class GetRestChartFactsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-015")]
     public void AFolderIsMixTypeAndLevelSoNeighbouringLevelsDoNotDiluteIt()
     {
         // A busy D24 folder, and a D23 folder full of restful charts. The D24 candidate must be
@@ -135,6 +138,7 @@ public sealed class GetRestChartFactsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-015")]
     public void SinglesAndDoublesAtTheSameLevelAreDifferentFolders()
     {
         Folder(20, ChartType.Single, busyCharts: 9);
@@ -146,6 +150,7 @@ public sealed class GetRestChartFactsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-015")]
     public void AChartWithNoStepAnalysisIsAbsentRatherThanReportedAsBusy()
     {
         Folder(24, ChartType.Double);
@@ -157,6 +162,7 @@ public sealed class GetRestChartFactsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-015")]
     public void AChartWithNothingToDivideByIsAbsentToo()
     {
         Folder(24, ChartType.Double);

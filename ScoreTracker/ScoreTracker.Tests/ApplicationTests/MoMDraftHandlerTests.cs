@@ -141,6 +141,7 @@ public sealed class MoMDraftHandlerTests
     // ---- opening and owning a draft -----------------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "MOMREC-002")]
     public async Task OpeningADraftTwiceResumesTheOneAlreadyOpen()
     {
         var board = Board();
@@ -155,6 +156,7 @@ public sealed class MoMDraftHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-002")]
     public async Task APublishedSessionDoesNotCountAsAnOpenDraft()
     {
         var board = Board();
@@ -171,6 +173,7 @@ public sealed class MoMDraftHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-001")]
     public async Task SomeoneElsesDraftIsNotReadableAndNotEditable()
     {
         var board = Board();
@@ -190,6 +193,7 @@ public sealed class MoMDraftHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-001")]
     public async Task ASignedOutVisitorSeesNoDraftAtAll()
     {
         var board = Board();
@@ -204,6 +208,7 @@ public sealed class MoMDraftHandlerTests
     // ---- entering plays by hand (D45) ---------------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "MOMREC-005")]
     public async Task ARepeatKeepsTheBetterPlayAndNamesTheScoreItDisplaced()
     {
         var board = Board();
@@ -234,6 +239,7 @@ public sealed class MoMDraftHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-006")]
     public async Task AChartIsRemovedByItsPositionAndAStrayPositionIsIgnored()
     {
         var board = Board();
@@ -254,6 +260,7 @@ public sealed class MoMDraftHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-003")]
     public async Task TheBudgetIsSongTimeAndOnlyTheTimeBeforeTheClosingChartCanFillIt()
     {
         var board = Board();
@@ -302,6 +309,7 @@ public sealed class MoMDraftHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-012")]
     public async Task AnEmptyDraftIsNotPublishable()
     {
         var board = Board();
@@ -315,6 +323,8 @@ public sealed class MoMDraftHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-013")]
+    [Trait("Verifies", "MOMREC-014")]
     public async Task APublishedSessionIsFrozenButStillReadableAndStillDeletable()
     {
         var board = Board();
@@ -336,6 +346,7 @@ public sealed class MoMDraftHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-012")]
     public async Task PublishingTwiceDoesNotMoveTheBoardPlacement()
     {
         var board = Board();
@@ -354,6 +365,7 @@ public sealed class MoMDraftHandlerTests
     // ---- importing from the journal -----------------------------------------------------------
 
     [Fact]
+    [Trait("Verifies", "MOMREC-009")]
     public async Task TheDialogSplitsTheNightAndOpensOnTheBlockWorthMost()
     {
         var board = Board();
@@ -375,6 +387,7 @@ public sealed class MoMDraftHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-011")]
     public async Task TheImportKeepsTheBetterPlayOfARepeatAndReportsWhatItDisplaced()
     {
         var board = Board();
@@ -403,6 +416,7 @@ public sealed class MoMDraftHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-011")]
     public async Task TheImportSkipsStageBreaksTheOtherBoardsChartsAndPlaysOutsideTheRange()
     {
         var board = Board();
@@ -425,6 +439,7 @@ public sealed class MoMDraftHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-011")]
     public async Task AnImportedPlayCarriesTheJournalsTimestampOntoTheSession()
     {
         var board = Board();
@@ -441,6 +456,8 @@ public sealed class MoMDraftHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-008")]
+    [Trait("Verifies", "MOMREC-011")]
     public async Task ImportingNothingLeavesTheDraftUntouched()
     {
         var board = Board();
@@ -458,6 +475,7 @@ public sealed class MoMDraftHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-002")]
     public async Task ARecordLinkForABoardThatIsGoneAnswersWithNoDraft()
     {
         Board();
@@ -472,6 +490,7 @@ public sealed class MoMDraftHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-005")]
     public async Task AChartOfTheOtherTypeCannotBeEnteredOnThisBoard()
     {
         var board = Board();
@@ -489,6 +508,7 @@ public sealed class MoMDraftHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-007")]
     public async Task ALinkThatIsNotAnAddressIsRefusedRatherThanStoredAsNoVideo()
     {
         var board = Board();

@@ -28,6 +28,7 @@ public sealed class ChartsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANDAPI-008")]
     public async Task GetRandomPreservesResponseShape()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetRandomChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -167,6 +168,7 @@ public sealed class ChartsApiShapeTests
 
     [Fact]
     [Trait("Verifies", "APICONV-001")]
+    [Trait("Verifies", "RANDAPI-001")]
     public async Task GetRandomOmittingMixDefaultsToPhoenix()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetRandomChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -180,6 +182,7 @@ public sealed class ChartsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANDAPI-008")]
     public async Task GetRandomWithPhoenix2MixPreservesWireShapeAndThreadsMix()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetRandomChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -212,6 +215,7 @@ public sealed class ChartsApiShapeTests
     [InlineData("XX")]
     [InlineData("banana")]
     [Trait("Verifies", "APICONV-001")]
+    [Trait("Verifies", "RANDAPI-004")]
     public async Task GetRandomRejectsUnsupportedMixWithOptionsMessage(string mix)
     {
         var result = await _controller.GetRandom(count: 2, mixString: mix);

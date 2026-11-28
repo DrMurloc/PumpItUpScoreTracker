@@ -98,6 +98,7 @@ public sealed class EFMoMReadRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-006")]
     public async Task BoardsCarryTheFrozenConfigurationOverTheSeasonsSnapshot()
     {
         var seeder = new TestDataSeeder(_fixture.DbContextFactory);
@@ -135,6 +136,8 @@ public sealed class EFMoMReadRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-012")]
+    [Trait("Verifies", "MOM-013")]
     public async Task PublishedSessionsLeaveTheDraftsBehindAndCarryTheDerivedColumns()
     {
         var seeder = new TestDataSeeder(_fixture.DbContextFactory);

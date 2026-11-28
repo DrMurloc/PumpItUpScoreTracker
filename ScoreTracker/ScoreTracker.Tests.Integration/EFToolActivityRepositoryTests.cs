@@ -45,6 +45,7 @@ public sealed class EFToolActivityRepositoryTests : IAsyncLifetime
     ///     must see each one's traffic under its own name.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "INSIGHT-004")]
     public async Task TwoKeysInOneHourAreTwoRows()
     {
         await Repository.Increment(AToolId, ToolActivityKind.KeyUsed, Now, "production");
@@ -58,6 +59,7 @@ public sealed class EFToolActivityRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "INSIGHT-004")]
     public async Task OneKeyTwiceInOneHourIsOneRowCountingTwo()
     {
         await Repository.Increment(AToolId, ToolActivityKind.KeyUsed, Now, "production");
@@ -73,6 +75,7 @@ public sealed class EFToolActivityRepositoryTests : IAsyncLifetime
 
     /// <summary>The directory-click roll-up carries no detail and must keep folding as it always has.</summary>
     [Fact]
+    [Trait("Verifies", "INSIGHT-004")]
     public async Task ANullDetailStillFoldsIntoTheHour()
     {
         await Repository.Increment(AToolId, ToolActivityKind.DirectoryClicked, Now);
@@ -85,6 +88,7 @@ public sealed class EFToolActivityRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "INSIGHT-004")]
     public async Task TheNextHourStartsANewRow()
     {
         await Repository.Increment(AToolId, ToolActivityKind.KeyUsed, Now, "production");
@@ -95,6 +99,7 @@ public sealed class EFToolActivityRepositoryTests : IAsyncLifetime
 
     /// <summary>A different kind under the same name is a different tally.</summary>
     [Fact]
+    [Trait("Verifies", "INSIGHT-004")]
     public async Task KindsDoNotShareARow()
     {
         await Repository.Increment(AToolId, ToolActivityKind.KeyUsed, Now, "production");

@@ -70,6 +70,7 @@ public sealed class SeasonalBestBackfillConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-008")]
     public async Task EachPlayersWindowIsReplayedIntoTheirSeasonalBestAndTheRollupIsAskedFor()
     {
         GivenPlayers(Alice, Bob);
@@ -92,6 +93,7 @@ public sealed class SeasonalBestBackfillConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-008")]
     public async Task OnePlayersUnresolvableHistoryDoesNotAbortTheSeason()
     {
         GivenPlayers(Alice, Bob);
@@ -120,6 +122,7 @@ public sealed class SeasonalBestBackfillConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-008")]
     public async Task AClosedSeasonIsStillRebuilt()
     {
         // The whole point of a backfill, and the one thing the counting rule cannot do for it: there
@@ -144,6 +147,7 @@ public sealed class SeasonalBestBackfillConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-008")]
     public async Task PhoenixOneIsNeverBackfilled()
     {
         // Phoenix 1 has no seasons and never will (§1), so the consumer never asks about it.

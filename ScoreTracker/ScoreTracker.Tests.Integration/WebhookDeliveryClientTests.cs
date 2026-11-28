@@ -60,6 +60,7 @@ public sealed class WebhookDeliveryClientTests : IDisposable
     ///     classification holds for the address WireMock actually binds.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "DELIVERY-009")]
     public async Task ALocalRunStillDeliversToTheLoopbackMakerWhenPublicTargetsAreRefused()
     {
         _maker.Given(Request.Create().WithPath("/local").UsingPost())
@@ -77,6 +78,7 @@ public sealed class WebhookDeliveryClientTests : IDisposable
     }
 
     [Fact]
+    [Trait("Verifies", "DELIVERY-002")]
     public async Task ASuccessCarriesTheStatusCodeAndTheHeadersArriveOnTheWire()
     {
         _maker.Given(Request.Create().WithPath("/hook").UsingPost())
@@ -97,6 +99,7 @@ public sealed class WebhookDeliveryClientTests : IDisposable
     // A maker who configured no header must still get the delivery — the header is only mandatory
     // in session mode, and an empty header name must not become an empty header.
     [Fact]
+    [Trait("Verifies", "DELIVERY-002")]
     public async Task NoConfiguredHeaderSendsNoExtraHeader()
     {
         _maker.Given(Request.Create().WithPath("/hook").UsingPost())
@@ -113,6 +116,7 @@ public sealed class WebhookDeliveryClientTests : IDisposable
     [InlineData(404, WebhookFailureReason.ClientError)]
     [InlineData(500, WebhookFailureReason.ServerError)]
     [InlineData(502, WebhookFailureReason.ServerError)]
+    [Trait("Verifies", "DELIVERY-008")]
     public async Task TheStatusCodeDecidesWhoseFaultItWas(int status, WebhookFailureReason expected)
     {
         _maker.Given(Request.Create().WithPath("/hook").UsingPost())
@@ -148,6 +152,7 @@ public sealed class WebhookDeliveryClientTests : IDisposable
     ///     it as anything else sends a maker looking at the wrong problem.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "DELIVERY-008")]
     public async Task AHangingEndpointIsATimeoutNotAnUnclassifiedFailure()
     {
         _maker.Given(Request.Create().WithPath("/hook").UsingPost())
@@ -161,6 +166,7 @@ public sealed class WebhookDeliveryClientTests : IDisposable
     }
 
     [Fact]
+    [Trait("Verifies", "DELIVERY-008")]
     public async Task AHostThatDoesNotResolveIsADnsFailure()
     {
         var outcome = await Build().Post(
@@ -174,6 +180,7 @@ public sealed class WebhookDeliveryClientTests : IDisposable
     // The caller's own cancellation is not a timeout — a shutdown mid-delivery must not be logged
     // to a maker as their endpoint being slow.
     [Fact]
+    [Trait("Verifies", "DELIVERY-008")]
     public async Task TheCallersCancellationIsNotReportedAsATimeout()
     {
         _maker.Given(Request.Create().WithPath("/hook").UsingPost())
@@ -185,6 +192,7 @@ public sealed class WebhookDeliveryClientTests : IDisposable
     }
 
     [Fact]
+    [Trait("Verifies", "HOOKS-012")]
     public async Task AnEndpointThatAnswersWithTheSecretVerifies()
     {
         _maker.Given(Request.Create().WithPath("/verify").UsingPost())
@@ -202,6 +210,7 @@ public sealed class WebhookDeliveryClientTests : IDisposable
     ///     into a fix.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "HOOKS-012")]
     public async Task A200WithoutTheSecretIsAnInvalidResponseWithTheBody()
     {
         _maker.Given(Request.Create().WithPath("/verify").UsingPost())
@@ -218,6 +227,7 @@ public sealed class WebhookDeliveryClientTests : IDisposable
     // Verification sends the header too, so a handler that rejects unauthenticated calls can be
     // verified at all — without this, requiring the header would make verification impossible.
     [Fact]
+    [Trait("Verifies", "HOOKS-007")]
     public async Task VerificationCarriesTheOutboundHeader()
     {
         _maker.Given(Request.Create().WithPath("/verify").UsingPost())
@@ -231,6 +241,7 @@ public sealed class WebhookDeliveryClientTests : IDisposable
     }
 
     [Fact]
+    [Trait("Verifies", "HOOKS-012")]
     public async Task AVerificationAgainstADeadHostFailsWithoutThrowing()
     {
         var outcome = await Build().Verify(

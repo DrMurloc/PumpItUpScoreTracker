@@ -25,6 +25,7 @@ public sealed class MoMRedirectControllerTests
     private MoMRedirectController Controller() => new(_mediator.Object);
 
     [Fact]
+    [Trait("Verifies", "MOM-025")]
     public void TheDirectoryIsTheSeasonPageNow()
     {
         var result = Assert.IsType<RedirectResult>(Controller().Directory());
@@ -33,6 +34,7 @@ public sealed class MoMRedirectControllerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-025")]
     public async Task ALiveBoardLandsOnTheLiveSeasonWithItsBoardSelected()
     {
         var board = Guid.NewGuid();
@@ -46,6 +48,7 @@ public sealed class MoMRedirectControllerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-025")]
     public async Task APastBoardLandsOnItsOwnSeasonPage()
     {
         var board = Guid.NewGuid();
@@ -59,6 +62,7 @@ public sealed class MoMRedirectControllerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-025")]
     public async Task AStaminaIdThatIsNotAMoMBoardLandsOnThatTournamentsPage()
     {
         var id = Guid.NewGuid();

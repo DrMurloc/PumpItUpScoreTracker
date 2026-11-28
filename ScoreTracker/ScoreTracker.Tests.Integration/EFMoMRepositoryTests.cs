@@ -49,6 +49,7 @@ public sealed class EFMoMRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-003")]
     public async Task AddBoardsSeatsTheMissingBoardsWithTheirSnapshotBesideTheExistingOnes()
     {
         var repo = Repo();
@@ -95,6 +96,7 @@ public sealed class EFMoMRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-003")]
     public async Task AddBoardsNeverDoublesASnapshotRowTheSeasonAlreadyHolds()
     {
         var repo = Repo();

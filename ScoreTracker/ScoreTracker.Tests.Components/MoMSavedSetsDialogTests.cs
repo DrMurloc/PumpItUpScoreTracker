@@ -45,6 +45,7 @@ public sealed class MoMSavedSetsDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-020")]
     public void TheNameFieldOpensOnTheGeneratedDescription()
     {
         var cut = RenderDialog(Array.Empty<string>());
@@ -55,6 +56,7 @@ public sealed class MoMSavedSetsDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-020")]
     public async Task SavingReportsTheNameThatWasTyped()
     {
         string? saved = null;
@@ -68,6 +70,7 @@ public sealed class MoMSavedSetsDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-020")]
     public async Task ANameAlreadyInUseSaysItWillReplaceThatSet()
     {
         var cut = RenderDialog(new[] { "Thursday grind" });
@@ -80,6 +83,7 @@ public sealed class MoMSavedSetsDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-021")]
     public async Task EverySavedSetCanBeOpened()
     {
         var opened = new List<int>();
@@ -92,6 +96,7 @@ public sealed class MoMSavedSetsDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-021")]
     public async Task ASetCanBeDeletedFromTheList()
     {
         var removed = new List<int>();
@@ -103,6 +108,7 @@ public sealed class MoMSavedSetsDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-020")]
     public void WithNothingTickedThereIsAListButNothingToAddToIt()
     {
         var cut = RenderDialog(new[] { "Thursday grind" }, canSave: false);

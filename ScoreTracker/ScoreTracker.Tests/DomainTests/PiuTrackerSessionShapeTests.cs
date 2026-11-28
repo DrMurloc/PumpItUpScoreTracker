@@ -35,6 +35,7 @@ public sealed class PiuTrackerSessionShapeTests
     // than ToString because ToString decodes the escapes back — what goes on the wire is
     // AbsoluteUri's PathAndQuery.
     [InlineData("DR MURLOC #7", "https://piutracker.app:3002/api/sync/DR%20MURLOC/7")]
+    [Trait("Verifies", "PGSESS-007")]
     public void TheEndpointIsTheGameTagSplitIntoPathSegments(string gameTag, string expected)
     {
         var url = PiuTrackerSessionShape.Endpoint(new Uri("https://piutracker.app:3002/api/sync"), gameTag);
@@ -44,6 +45,7 @@ public sealed class PiuTrackerSessionShapeTests
 
     /// <summary>A tag with no discriminator must not throw — it produces an empty last segment.</summary>
     [Fact]
+    [Trait("Verifies", "PGSESS-007")]
     public void ATagWithoutADiscriminatorStillProducesAUrl()
     {
         var url = PiuTrackerSessionShape.Endpoint(new Uri("https://piutracker.app:3002/api/sync"), "TUSA");
@@ -52,12 +54,14 @@ public sealed class PiuTrackerSessionShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PGSESS-007")]
     public void TheBodyIsTheSessionAndNothingElse()
     {
         Assert.Equal("{\"sid\":\"abc123\"}", PiuTrackerSessionShape.Body("abc123"));
     }
 
     [Fact]
+    [Trait("Verifies", "PGSESS-007")]
     public void EveryOtherToolGetsTheGenericEnvelope()
     {
         Assert.False(PiuTrackerSessionShape.Applies(Guid.NewGuid()));

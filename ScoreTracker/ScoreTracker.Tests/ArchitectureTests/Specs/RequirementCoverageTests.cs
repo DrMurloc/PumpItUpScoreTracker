@@ -20,6 +20,8 @@ public sealed class RequirementCoverageTests
         "docs/specs/catalog/chart-versions.md",
         "docs/specs/chart-intelligence/pumbility-presence.md",
         "docs/specs/chart-intelligence/similar-charts.md",
+        "docs/specs/event-competition/march-of-murlocs-breakdown.md",
+        "docs/specs/event-competition/tournaments.md",
         "docs/specs/identity/setup.md",
         "docs/specs/official-mirror/score-check.md",
         "docs/specs/official-mirror/tag-renames.md",

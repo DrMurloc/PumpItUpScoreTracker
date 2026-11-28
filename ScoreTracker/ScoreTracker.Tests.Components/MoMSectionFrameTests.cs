@@ -17,6 +17,7 @@ public sealed class MoMSectionFrameTests : ComponentTestBase
     public MoMSectionFrameTests() => SetRendererInfo(new RendererInfo("Static", false));
 
     [Fact]
+    [Trait("Verifies", "MOM-020")]
     public void TheChipsAreLinksAndPastSeasonsIsTheBridgeButton()
     {
         var board = Guid.NewGuid();
@@ -43,6 +44,7 @@ public sealed class MoMSectionFrameTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-020")]
     public void OnTheRulesPageTheHowItWorksChipIsTheFilledOne()
     {
         var cut = RenderComponent<MoMSectionFrame>(p => p
@@ -54,6 +56,8 @@ public sealed class MoMSectionFrameTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-020")]
+    [Trait("Verifies", "MOMPLAN-002")]
     public void WithoutABoardThereIsNoRecordChip()
     {
         var cut = RenderComponent<MoMSectionFrame>(p => p

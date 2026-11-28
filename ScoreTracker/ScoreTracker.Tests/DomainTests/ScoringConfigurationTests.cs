@@ -257,6 +257,7 @@ public sealed class ScoringConfigurationTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-010")]
     public void GetBaseRatingIgnoresSnapshotForLevelTwentyNineAndAbove()
     {
         // The override does not apply when chart.Level >= 29, so the level-29 LevelRating is used directly.

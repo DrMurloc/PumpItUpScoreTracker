@@ -80,6 +80,7 @@ public sealed class WebhookVerificationTests : IAsyncLifetime, IDisposable
     }
 
     [Fact]
+    [Trait("Verifies", "HOOKS-012")]
     public async Task AnEndpointThatKnowsTheSecretVerifies()
     {
         EndpointAnswers(Secret);
@@ -88,6 +89,7 @@ public sealed class WebhookVerificationTests : IAsyncLifetime, IDisposable
     }
 
     [Fact]
+    [Trait("Verifies", "HOOKS-012")]
     public async Task SoDoesOneThatWrapsItInJson()
     {
         EndpointAnswers($"{{\"secret\":\"{Secret}\"}}");
@@ -101,6 +103,7 @@ public sealed class WebhookVerificationTests : IAsyncLifetime, IDisposable
     ///     answer any more, so mirroring proves only that it can mirror.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "HOOKS-012")]
     public async Task AnEndpointThatMirrorsOurRequestDoesNotVerify()
     {
         _maker.Given(Request.Create().WithPath("/hook").UsingPost())
@@ -124,6 +127,7 @@ public sealed class WebhookVerificationTests : IAsyncLifetime, IDisposable
     [InlineData("s3cret")]
     [InlineData("OK")]
     [InlineData("")]
+    [Trait("Verifies", "HOOKS-012")]
     public async Task NothingWeSendIsAnAcceptableAnswer(string body)
     {
         EndpointAnswers(body);
@@ -133,6 +137,8 @@ public sealed class WebhookVerificationTests : IAsyncLifetime, IDisposable
 
     /// <summary>The header still goes, so the maker's server can tell our call from anyone else's.</summary>
     [Fact]
+    [Trait("Verifies", "HOOKS-007")]
+    [Trait("Verifies", "HOOKS-011")]
     public async Task TheVerificationCallCarriesTheOutboundHeaderAndNoChallenge()
     {
         EndpointAnswers(Secret);
@@ -150,6 +156,7 @@ public sealed class WebhookVerificationTests : IAsyncLifetime, IDisposable
     ///     decrypted; the verification secret is written hashed and never comes back at all.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "HOOKS-008")]
     public async Task TheHeaderSurvivesEncryptionAndTheSecretNeverComesBack()
     {
         await new EFToolRepository(_fixture.DbContextFactory).Save(

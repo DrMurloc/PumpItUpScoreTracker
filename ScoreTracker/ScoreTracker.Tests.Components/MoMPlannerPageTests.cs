@@ -88,6 +88,9 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
     private IRenderedComponent<Planner> Render() => RenderComponent<Planner>();
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-011")]
+    [Trait("Verifies", "MOMPLAN-017")]
+    [Trait("Verifies", "MOMPLAN-022")]
     public void ItOpensOnYourRecordBookWithAnEmptySet()
     {
         Plan();
@@ -102,6 +105,8 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-010")]
+    [Trait("Verifies", "MOMPLAN-012")]
     public async Task SuggestingASetFillsTheNumbersFromWhatTheSolverPicked()
     {
         Plan();
@@ -116,6 +121,8 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-011")]
+    [Trait("Verifies", "MOMPLAN-012")]
     public async Task AHandTickTakesTheSetOffAutopilotAndEveryNumberFollowsIt()
     {
         Plan();
@@ -129,6 +136,7 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-014")]
     public void APhoenixPlannerSaysWhoseGradeTableItIsPricingOn()
     {
         Plan();
@@ -139,6 +147,7 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-014")]
     public void APhoenixTwoPlannerHasNothingToDisclaim()
     {
         Plan(mix: MixEnum.Phoenix2);
@@ -149,6 +158,7 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-013")]
     public async Task TheConversionAppearsOnlyOnceThereIsASetToCompare()
     {
         Plan(banked: 1050);
@@ -161,6 +171,7 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-015")]
     public void TheRestShelfListsOnlyChartsCatalogCallsRestCharts()
     {
         var slam = Chart("Slam", 24, 128);
@@ -182,6 +193,7 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-016")]
     public void AFinisherIsThreeMinutesOrMore()
     {
         Plan(new[]
@@ -200,6 +212,7 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "DETAILS-001")]
+    [Trait("Verifies", "MOMPLAN-019")]
     public async Task ClickingAChartOpensItRatherThanPickingIt()
     {
         Plan();
@@ -214,6 +227,8 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-004")]
+    [Trait("Verifies", "MOMPLAN-007")]
     public void ProjectedScoresAreOffUntilAskedFor()
     {
         Plan();
@@ -229,6 +244,7 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-005")]
     public void AProjectedChartSaysSoOnItsSticker()
     {
         var chart = Chart("Never played", 22, 120);
@@ -240,6 +256,7 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-009")]
     public void ADifficultyIsWrittenTheWayTheSiteWritesIt()
     {
         Plan();
@@ -267,6 +284,7 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-001")]
     public void ASignedOutVisitorIsAskedToSignInRatherThanShownAnEmptyBook()
     {
         CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(false);
@@ -278,6 +296,7 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-008")]
     public async Task EnergyAppearsWithTheProjectionsItDrivesAndNotBefore()
     {
         Plan();
@@ -298,6 +317,7 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-020")]
     public async Task SavingASetOpensTheNamingDialogOnTheDescriptionItWouldHaveGenerated()
     {
         Plan();

@@ -26,6 +26,7 @@ public sealed class WebhookSecretsTests
     [InlineData("\"vfy_abc123\"")]
     [InlineData("{\"secret\":\"vfy_abc123\"}")]
     [InlineData("{\"ok\":true,\"challenge\":\"vfy_abc123\"}")]
+    [Trait("Verifies", "HOOKS-012")]
     public void TheseAllCountAsAnAnswer(string body)
     {
         Assert.True(WebhookSecrets.Answers(body, Hash));
@@ -40,6 +41,7 @@ public sealed class WebhookSecretsTests
     // The prefix of the real secret is not the secret — a substring match on the bare value would
     // accept a truncated answer, which is the one way a lazy handler could pass by accident.
     [InlineData("vfy_abc")]
+    [Trait("Verifies", "HOOKS-012")]
     public void TheseDoNot(string? body)
     {
         Assert.False(WebhookSecrets.Answers(body, Hash));
@@ -55,6 +57,7 @@ public sealed class WebhookSecretsTests
     [InlineData("{\"type\":\"url_verification\"}")]
     [InlineData("url_verification")]
     [InlineData("{\"type\":\"url_verification\",\"challenge\":\"vfy_whatever\"}")]
+    [Trait("Verifies", "HOOKS-012")]
     public void EchoingOurOwnRequestBackProvesNothing(string body)
     {
         Assert.False(WebhookSecrets.Answers(body, Hash));
@@ -66,6 +69,7 @@ public sealed class WebhookSecretsTests
     ///     this scheme exists to avoid.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "HOOKS-008")]
     public void AGeneratedSecretIsPrefixedLongAndUnique()
     {
         var first = WebhookVerificationSecret.New();
@@ -81,12 +85,14 @@ public sealed class WebhookSecretsTests
     ///     space and returns it without one is not left staring at a failure they cannot see.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "HOOKS-008")]
     public void SurroundingWhitespaceIsNotPartOfTheSecret()
     {
         Assert.Equal(WebhookSecrets.HashOf(Secret), WebhookSecrets.HashOf("  " + Secret + "  "));
     }
 
     [Fact]
+    [Trait("Verifies", "HOOKS-008")]
     public void TheHashIsNotTheSecret()
     {
         Assert.DoesNotContain(Secret, Hash, StringComparison.OrdinalIgnoreCase);
@@ -105,6 +111,7 @@ public sealed class WebhookTargetTests
     [InlineData("http://planner.example/hook", true)]
     [InlineData("ftp://planner.example/hook", false)]
     [InlineData("file:///etc/passwd", false)]
+    [Trait("Verifies", "HOOKS-004")]
     public void OnlyHttpSchemesAreUsable(string url, bool expected)
     {
         Assert.Equal(expected, WebhookTarget.HasUsableScheme(new Uri(url)));
@@ -120,6 +127,7 @@ public sealed class WebhookTargetTests
     [InlineData("169.254.169.254")]
     [InlineData("::1")]
     [InlineData("fd00::1")]
+    [Trait("Verifies", "HOOKS-005")]
     public void PrivateAddressesAreRefused(string address)
     {
         Assert.True(WebhookTarget.IsPrivate(System.Net.IPAddress.Parse(address)));
@@ -131,6 +139,7 @@ public sealed class WebhookTargetTests
     [InlineData("172.32.0.1")]
     [InlineData("192.169.0.1")]
     [InlineData("2001:4860:4860::8888")]
+    [Trait("Verifies", "HOOKS-005")]
     public void PublicAddressesAreFine(string address)
     {
         Assert.False(WebhookTarget.IsPrivate(System.Net.IPAddress.Parse(address)));
@@ -141,6 +150,7 @@ public sealed class WebhookTargetTests
     [InlineData("http://api.localhost/hook")]
     [InlineData("http://box.local/hook")]
     [InlineData("http://svc.internal/hook")]
+    [Trait("Verifies", "HOOKS-005")]
     public void PrivateSoundingNamesAreRefusedWithoutResolving(string url)
     {
         Assert.True(WebhookTarget.HasPrivateHostname(new Uri(url)));

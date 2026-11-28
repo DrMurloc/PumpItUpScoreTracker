@@ -66,6 +66,7 @@ public sealed class MoMSubmitPageTests : ComponentTestBase
         RenderComponent<Submit>(p => p.Add(x => x.SessionId, SessionId));
 
     [Fact]
+    [Trait("Verifies", "MOMREC-003")]
     public void TheDraftLeadsWithTheBudgetAndSaysWhoCanSeeIt()
     {
         Draft();
@@ -83,6 +84,7 @@ public sealed class MoMSubmitPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-003")]
     public void ASessionWhoseChartsBeforeTheLastFillTheWindowCannotTakeAnother()
     {
         // 1:46 of song before the closing chart: the window governs when a chart may START.
@@ -97,6 +99,8 @@ public sealed class MoMSubmitPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-003")]
+    [Trait("Verifies", "MOMREC-006")]
     public void TheClosingChartOverhangsAndTheWindowIsFullBehindIt()
     {
         // 1:47 of song, of which 1:43 came before the closing chart: that chart started inside the
@@ -113,6 +117,7 @@ public sealed class MoMSubmitPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-006")]
     public void EveryChartIsARowWithItsPositionAndItsPoints()
     {
         Draft(new[]
@@ -133,6 +138,7 @@ public sealed class MoMSubmitPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-012")]
     public void AnEmptyDraftSaysSoAndCannotBePublished()
     {
         Draft(Array.Empty<MoMSessionChart>());
@@ -144,6 +150,7 @@ public sealed class MoMSubmitPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-013")]
     public void ThePublishedStateReplacesTheFormAndOffersTheImageFirst()
     {
         Draft(published: true);
@@ -162,6 +169,7 @@ public sealed class MoMSubmitPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-001")]
     public void SomeoneElsesSessionIsNotDrawnAtAll()
     {
         Mediator.Setup(m => m.Send(It.IsAny<GetMoMDraftQuery>(), It.IsAny<CancellationToken>()))
@@ -174,6 +182,7 @@ public sealed class MoMSubmitPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-001")]
     public void ASignedOutVisitorIsToldNothingAboutTheSession()
     {
         CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(false);
@@ -186,6 +195,7 @@ public sealed class MoMSubmitPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-014")]
     public void APublishedSessionCanBeTakenOffTheBoard()
     {
         Draft(published: true);
@@ -199,6 +209,7 @@ public sealed class MoMSubmitPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-013")]
     public void DownloadImageLandsWhereTheImageIsMade()
     {
         Draft(published: true);

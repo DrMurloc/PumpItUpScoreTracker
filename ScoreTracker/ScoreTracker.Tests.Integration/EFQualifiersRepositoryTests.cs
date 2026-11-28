@@ -52,6 +52,7 @@ public sealed class EFQualifiersRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-001")]
     public async Task GetQualifiersConfigurationReadsThePinnedPhoenix2MixAndFetchesItsCharts()
     {
         var tournamentId = Guid.NewGuid();
@@ -74,6 +75,7 @@ public sealed class EFQualifiersRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-001")]
     public async Task GetQualifiersConfigurationDefaultsBackfilledRowsToPhoenix()
     {
         var tournamentId = Guid.NewGuid();
@@ -163,6 +165,7 @@ public sealed class EFQualifiersRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-022")]
     public async Task DeleteQualifiersRemovesTheEntryButKeepsItsHistory()
     {
         var tournamentId = Guid.NewGuid();
@@ -182,6 +185,7 @@ public sealed class EFQualifiersRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-022")]
     public async Task RemovingOneSubmissionLeavesTheRestOfTheEntryIntact()
     {
         var tournamentId = Guid.NewGuid();
@@ -230,6 +234,7 @@ public sealed class EFQualifiersRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-014")]
     public async Task UnregisterUserFromTournamentTurnsAutoSubmitBackOff()
     {
         var tournamentId = Guid.NewGuid();

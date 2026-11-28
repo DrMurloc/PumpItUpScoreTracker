@@ -79,6 +79,7 @@ public sealed class MixProfilesTests
     [InlineData(MixEnum.RiseArcade)]
     [Trait("Verifies", "WEEKLY-001")]
     [Trait("Verifies", "CATALOG-002")]
+    [Trait("Verifies", "SEASON-001")]
     public void ARiseMixIsPhoenixScoredOnAKeyboardWithNoSiteAndNoPhoenixFeatureButPumbility(MixEnum mix)
     {
         var profile = MixProfiles.For(mix);

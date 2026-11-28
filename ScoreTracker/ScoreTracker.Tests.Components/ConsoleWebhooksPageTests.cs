@@ -71,6 +71,7 @@ public sealed class ConsoleWebhooksPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HOOKS-009")]
     public void VerifyLightsUpOnceTheSavedRecordHasTheUrl()
     {
         var page = Render();
@@ -93,6 +94,7 @@ public sealed class ConsoleWebhooksPageTests : ComponentTestBase
     ///     record, so a stale record leaves the "save one first" nudge on screen after they did.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "HOOKS-010")]
     public void TheSaveANullSecretNudgeClearsOnceOneIsStored()
     {
         _stored = Tool("https://planner.example/score", hasSecret: false);

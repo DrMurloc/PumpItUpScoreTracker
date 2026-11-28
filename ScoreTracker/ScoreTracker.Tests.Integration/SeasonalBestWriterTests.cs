@@ -69,6 +69,7 @@ public sealed class SeasonalBestWriterTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-006")]
     public async Task AnInWindowRunLandsASeasonRowBesideTheAllTimeOneAndLaterRunsRaiseIt()
     {
         var userId = await _seed.SeedUserAsync();
@@ -96,6 +97,7 @@ public sealed class SeasonalBestWriterTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-007")]
     public async Task AnOldCardFromAFirstEverImporterWritesNoSeasonRow()
     {
         var userId = await _seed.SeedUserAsync();
@@ -109,6 +111,7 @@ public sealed class SeasonalBestWriterTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-011")]
     public async Task AWipedSeasonStaysWipedOnceTheCachedDictionaryExpires()
     {
         // The seasonal score dictionary cannot be evicted by key — the wipe has no way to enumerate

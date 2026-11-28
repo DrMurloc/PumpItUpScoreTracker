@@ -28,6 +28,7 @@ public sealed class SeasonRollSagaTests
     private static readonly DateTimeOffset SealDue = new(2026, 10, 1, 5, 0, 0, TimeSpan.Zero);
 
     [Fact]
+    [Trait("Verifies", "SEASON-003")]
     public async Task TheFirstRollOfAQuarterOpensItWithMoMsWindowAndAnnouncesIt()
     {
         var seasons = new Mock<ISeasonRepository>();
@@ -45,6 +46,7 @@ public sealed class SeasonRollSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-003")]
     public async Task ASecondRollTheSameDayChangesNothing()
     {
         var seasons = new Mock<ISeasonRepository>();
@@ -61,6 +63,7 @@ public sealed class SeasonRollSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-004")]
     public async Task AnEndedSeasonIsSealedTheSecondItsWindowClosesAndNotBefore()
     {
         var seasons = new Mock<ISeasonRepository>();
@@ -82,6 +85,7 @@ public sealed class SeasonRollSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-004")]
     public async Task ASealedSeasonIsNeverSealedAgain()
     {
         var seasons = new Mock<ISeasonRepository>();
@@ -100,6 +104,7 @@ public sealed class SeasonRollSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-008")]
     public async Task TheBackfillCreatesEveryQuarterSinceSummer2026AndAsksEachForItsReplay()
     {
         var seasons = new Mock<ISeasonRepository>();
@@ -122,6 +127,7 @@ public sealed class SeasonRollSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-008")]
     public async Task RunningTheBackfillTwiceCreatesNothingASecondTimeAndSkipsWhatIsSealed()
     {
         var seasons = new Mock<ISeasonRepository>();
@@ -151,6 +157,7 @@ public sealed class SeasonRollSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-012")]
     public async Task TheConsoleReadsTheCalendarStraightFromTheRepository()
     {
         var seasons = new Mock<ISeasonRepository>();

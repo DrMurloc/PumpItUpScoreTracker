@@ -66,6 +66,7 @@ public sealed class MarchOfMurlocsHandlerTests
     };
 
     [Fact]
+    [Trait("Verifies", "MOM-003")]
     public async Task TryScheduleCyclesImmediatelyWhenTheCurrentQuarterHasNoSeason()
     {
         var mom = new Mock<IMoMRepository>();
@@ -87,6 +88,7 @@ public sealed class MarchOfMurlocsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-003")]
     public async Task TrySchedulePostponesTheCycleUntilTheCurrentSeasonEnds()
     {
         var mom = new Mock<IMoMRepository>();
@@ -111,6 +113,7 @@ public sealed class MarchOfMurlocsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-002")]
     public async Task CycleDoesNothingWhenTheCurrentQuarterAlreadyHasItsSeason()
     {
         // Idempotency for a duplicated CycleMoMCommand (in-memory transport replay, double
@@ -130,6 +133,8 @@ public sealed class MarchOfMurlocsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-003")]
+    [Trait("Verifies", "MOM-005")]
     public async Task CycleCreatesTheCurrentQuarterSeasonWithABoardPerMixAndChartType()
     {
         var (season, boards) = await Cycle(new DateTimeOffset(2026, 7, 1, 11, 0, 0, TimeSpan.Zero));
@@ -162,6 +167,7 @@ public sealed class MarchOfMurlocsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-006")]
     public async Task CycleStoresOnlyTheSnapshotRowsThatDifferFromTheFolderFloor()
     {
         // §9.3: a chart at folder level + 0.5 gets NO row — the fallback produces the same
@@ -210,6 +216,7 @@ public sealed class MarchOfMurlocsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-004")]
     public async Task CyclePrunesEndedEmptySeasonsWhenItCreatesTheNext()
     {
         var mom = new Mock<IMoMRepository>();
@@ -240,6 +247,7 @@ public sealed class MarchOfMurlocsHandlerTests
     [InlineData(10, 4, "Fall", 12)]
     [InlineData(11, 4, "Fall", 12)]
     [InlineData(12, 4, "Fall", 12)]
+    [Trait("Verifies", "MOM-002")]
     public async Task CycleCreatesTheSeasonOfTheQuarterItRunsIn(int month, int expectedQuarter,
         string expectedName, int expectedEndMonth)
     {
@@ -252,6 +260,7 @@ public sealed class MarchOfMurlocsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-002")]
     public async Task CycleNeverCreatesASeasonThatHasAlreadyEnded()
     {
         // The invariant the runaway violated, stated directly: whenever the cycle runs, the
@@ -271,6 +280,7 @@ public sealed class MarchOfMurlocsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-002")]
     public async Task CycleUsesTheSeasonClockNotUtcAtTheYearBoundary()
     {
         // Midnight UTC on January 1st is still December 31st evening in UTC-5: the cycle must
@@ -282,6 +292,7 @@ public sealed class MarchOfMurlocsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-002")]
     public async Task CycleRollsIntoWinterOnceTheNewYearStartsOnTheSeasonClock()
     {
         var (season, _) = await Cycle(new DateTimeOffset(2027, 1, 1, 11, 0, 0, TimeSpan.Zero));
@@ -291,6 +302,7 @@ public sealed class MarchOfMurlocsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-003")]
     public async Task TryScheduleSeatsTheBoardsALiveSeasonIsMissing()
     {
         // Summer 2026 was created with Phoenix boards only (before D38); the daily run adds the
@@ -328,6 +340,7 @@ public sealed class MarchOfMurlocsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-003")]
     public async Task TryScheduleAddsNothingToASeasonThatHoldsAllFourBoards()
     {
         var mom = new Mock<IMoMRepository>();

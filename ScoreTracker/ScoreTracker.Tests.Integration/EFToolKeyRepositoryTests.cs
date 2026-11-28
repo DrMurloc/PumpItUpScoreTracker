@@ -39,6 +39,7 @@ public sealed class EFToolKeyRepositoryTests : IAsyncLifetime
     private EFToolKeyRepository Repository => new(_fixture.DbContextFactory);
 
     [Fact]
+    [Trait("Verifies", "CONSOLE-022")]
     public async Task AnInviteLinkStartsWithNoNoteAndKeepsOneOnceSet()
     {
         var code = Guid.NewGuid();
@@ -55,6 +56,7 @@ public sealed class EFToolKeyRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CONSOLE-022")]
     public async Task ANoteCanBeClearedAgain()
     {
         var code = Guid.NewGuid();
@@ -71,6 +73,7 @@ public sealed class EFToolKeyRepositoryTests : IAsyncLifetime
     ///     onto someone else's link by knowing its code.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CONSOLE-022")]
     public async Task ANoteIsNotWrittenThroughTheWrongTool()
     {
         var code = Guid.NewGuid();
@@ -83,6 +86,7 @@ public sealed class EFToolKeyRepositoryTests : IAsyncLifetime
 
     /// <summary>A revoked link is gone from the console, note and all.</summary>
     [Fact]
+    [Trait("Verifies", "CONSOLE-022")]
     public async Task ARevokedLinkIsNoLongerListed()
     {
         var code = Guid.NewGuid();
@@ -100,6 +104,7 @@ public sealed class EFToolKeyRepositoryTests : IAsyncLifetime
     ///     which is exactly when they are reading the row above it.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CONSOLE-022")]
     public async Task LinksComeBackOldestFirst()
     {
         var first = Guid.NewGuid();
@@ -144,6 +149,7 @@ public sealed class EFToolKeyRepositoryTests : IAsyncLifetime
     /// </summary>
     [Fact]
     [Trait("Verifies", "APIAUTH-004")]
+    [Trait("Verifies", "CONSOLE-018")]
     public async Task ALiveKeyIsNamedAndStampedAndARevokedOneIsNothing()
     {
         var live = ApiKeyMint.Mint();
@@ -167,6 +173,7 @@ public sealed class EFToolKeyRepositoryTests : IAsyncLifetime
     /// <summary>Named so the console can say which key bounced, but never stamped: it carried nothing.</summary>
     [Fact]
     [Trait("Verifies", "APIAUTH-004")]
+    [Trait("Verifies", "CONSOLE-018")]
     public async Task AnExpiredKeyIsNamedButNotStamped()
     {
         var minted = ApiKeyMint.Mint();

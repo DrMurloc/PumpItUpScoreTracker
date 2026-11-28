@@ -37,6 +37,7 @@ public sealed class MoMReadHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-013")]
     public async Task TheLiveSeasonLeadsWithDoublesFirstAndSessionsRankedInScoreOrder()
     {
         var (f, winter, kim, _) = Board();
@@ -62,6 +63,7 @@ public sealed class MoMReadHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-017")]
     public async Task TheViewersStandingIsTheirBestSessionAndHowManyTheyPlayed()
     {
         var (f, _, kim, tieny) = Board();
@@ -101,6 +103,7 @@ public sealed class MoMReadHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-021")]
     public async Task AMixNavigatesOnlyTheSeasonsThatHaveItsBoards()
     {
         // Phoenix 2's history starts with its first boards (D38): Winter 2025 has one, March of
@@ -126,6 +129,8 @@ public sealed class MoMReadHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-014")]
+    [Trait("Verifies", "MOM-021")]
     public async Task APastSeasonByIdCarriesItsNeighboursAndIsNotLive()
     {
         var (f, _, _, _) = Board();
@@ -143,6 +148,7 @@ public sealed class MoMReadHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-014")]
     public async Task BetweenSeasonsTheMostRecentOneStandsIn()
     {
         // The clock sits after every season's end and before the next cycle's tick: there is
@@ -158,6 +164,7 @@ public sealed class MoMReadHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-014")]
     public async Task NoSeasonAtAllIsNull()
     {
         var f = new MoMReadHandlerFixture();
@@ -165,6 +172,7 @@ public sealed class MoMReadHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-025")]
     public async Task TheLocatorNamesTheSeasonAndTypeBehindABoardId()
     {
         var (f, winter, _, _) = Board();
@@ -179,6 +187,7 @@ public sealed class MoMReadHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-023")]
     public async Task TheSeasonsDialogListsEverySeasonNewestFirstWithWinnersAndTheViewersPlace()
     {
         var (f, _, kim, tieny) = Board();

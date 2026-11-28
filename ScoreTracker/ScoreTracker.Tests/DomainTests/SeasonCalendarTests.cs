@@ -11,6 +11,7 @@ public sealed class SeasonCalendarTests
     private static readonly SeasonId Fall2026 = SeasonId.From(2026, 4);
 
     [Fact]
+    [Trait("Verifies", "SEASON-001")]
     public void AQuarterTurnsOverAtMidnightUtcMinusFiveLikeMarchOfMurlocs()
     {
         // 04:59:59Z on 1 October is still 23:59:59 on 30 September in the boundary offset.
@@ -19,6 +20,7 @@ public sealed class SeasonCalendarTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-001")]
     public void AWindowRunsFromTheFirstMidnightToTheLastSecondOfTheQuarter()
     {
         Assert.Equal(new DateTimeOffset(2026, 10, 1, 0, 0, 0, SeasonCalendar.Offset), SeasonCalendar.StartOf(Fall2026));
@@ -34,6 +36,7 @@ public sealed class SeasonCalendarTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-001")]
     public void SeasonsAreNamedTheWayMarchOfMurlocsNamesThem()
     {
         Assert.Equal("Summer 2026", SeasonCalendar.NameOf(Summer2026));
@@ -43,6 +46,7 @@ public sealed class SeasonCalendarTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-004")]
     public void ASeasonHasEndedTheSecondAfterItsBoundaryAndNotAtIt()
     {
         // No grace (D13): the last second of the quarter is still inside it, and the next second is
@@ -55,6 +59,7 @@ public sealed class SeasonCalendarTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-001")]
     public void TheFirstSeasonIsSummer2026()
     {
         Assert.Equal(Summer2026, SeasonCalendar.First);

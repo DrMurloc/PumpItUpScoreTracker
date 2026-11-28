@@ -48,6 +48,7 @@ public sealed class QualifiersTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-023")]
     public async Task TheRetiredSubmitRouteMovesPermanentlyToTheOnePage()
     {
         var response = await _page.APIRequest.GetAsync(
@@ -60,6 +61,7 @@ public sealed class QualifiersTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-023")]
     public async Task TheLongDeadTournamentAdminLinkNowLandsOnTheQualifiersAdmin()
     {
         var response = await _page.APIRequest.GetAsync(
@@ -72,6 +74,7 @@ public sealed class QualifiersTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-002")]
     public async Task AnAnonymousVisitorGetsTheBoardAndTheWholeChartPool()
     {
         await _page.GotoAsync($"{_fixture.BaseUrl}/Tournament/{_tournamentId}/Qualifiers");
@@ -89,6 +92,7 @@ public sealed class QualifiersTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-013")]
     public async Task APlayersResponseNeverCarriesAnotherPlayersPhoto()
     {
         await _page.GotoAsync($"{_fixture.BaseUrl}/Tournament/{_tournamentId}/Qualifiers");
@@ -102,6 +106,7 @@ public sealed class QualifiersTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-019")]
     public async Task TheQualifiersAdminRefusesAVisitorWhoRunsNoTournament()
     {
         await _page.GotoAsync($"{_fixture.BaseUrl}/Tournament/{_tournamentId}/Qualifiers/Admin");

@@ -739,6 +739,7 @@ public sealed class V2CatalogApiShapeTests
 
     [Fact]
     [Trait("Verifies", "VERSION-005")]
+    [Trait("Verifies", "RANDAPI-005")]
     public async Task ARandomDrawWithDebutedInNarrowsThePicksAndSetsTheFlag()
     {
         SeedPhoenixVersions();
@@ -758,6 +759,7 @@ public sealed class V2CatalogApiShapeTests
     ///     return singles.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "RANDAPI-001")]
     public async Task ARiseDrawWeightsItsHalfDoublesAsDoubles()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetRandomChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -772,6 +774,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANDAPI-005")]
     public async Task AskingOnlyForHalfDoublesStillFillsTheDoublesBucket()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetRandomChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -789,6 +792,7 @@ public sealed class V2CatalogApiShapeTests
     // A numbered bucket is a level. 4 is also CoOp's place in the chart type enum, and 22 is no
     // chart type at all.
     [Fact]
+    [Trait("Verifies", "RANDAPI-006")]
     public async Task NumberedBucketsAreLevelMinimumsAndAnEmptyOneIsSkipped()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetRandomChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -821,6 +825,7 @@ public sealed class V2CatalogApiShapeTests
 
     [Fact]
     [Trait("Verifies", "VERSION-005")]
+    [Trait("Verifies", "RANDAPI-005")]
     public async Task ARandomDrawCarriesThePickedPatchesIntoItsSettings()
     {
         SeedPhoenixVersions();
@@ -835,6 +840,7 @@ public sealed class V2CatalogApiShapeTests
 
     [Fact]
     [Trait("Verifies", "VERSION-007")]
+    [Trait("Verifies", "RANDAPI-007")]
     public async Task ARandomDrawWhoseFilterReachesNoPatchIsEmptyRatherThanUnfiltered()
     {
         SeedPhoenixVersions();
@@ -1022,6 +1028,7 @@ public sealed class V2CatalogApiShapeTests
 
     [Fact]
     [Trait("Verifies", "CHANNEL-008")]
+    [Trait("Verifies", "RANDAPI-005")]
     public async Task ARandomDrawPassesThePickedChannelsToTheSettings()
     {
         SeedPhoenix2Channels();
@@ -1267,6 +1274,7 @@ public sealed class V2CatalogApiShapeTests
     // Single | Double is Double, so the draw filled only the doubles bucket.
     [Fact]
     [Trait("Verifies", "APICONV-009")]
+    [Trait("Verifies", "RANDAPI-005")]
     public async Task ARandomDrawReadsChartTypesAsAUnion()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetRandomChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -1285,6 +1293,7 @@ public sealed class V2CatalogApiShapeTests
     // ShortCut | FullSong is Remix, so the draw came back nothing but remixes.
     [Fact]
     [Trait("Verifies", "APICONV-009")]
+    [Trait("Verifies", "RANDAPI-005")]
     public async Task ARandomDrawReadsSongTypesAsAUnion()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetRandomChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -1305,6 +1314,7 @@ public sealed class V2CatalogApiShapeTests
     // never a song type.
     [Fact]
     [Trait("Verifies", "APICONV-009")]
+    [Trait("Verifies", "RANDAPI-007")]
     public async Task ARandomDrawRefusesAListValueThatIsNotAName()
     {
         var controller = WithContext(new ChartsController(_mediator.Object));

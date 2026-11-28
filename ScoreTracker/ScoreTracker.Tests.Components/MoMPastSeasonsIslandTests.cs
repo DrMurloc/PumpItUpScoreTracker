@@ -77,6 +77,7 @@ public sealed class MoMPastSeasonsIslandTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-023")]
     public async Task OpeningListsEverySeasonWithWinnersAndYourResultInWords()
     {
         var cut = RenderIsland();
@@ -103,6 +104,7 @@ public sealed class MoMPastSeasonsIslandTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-023")]
     public async Task AVisitorSeesNoResultLine()
     {
         CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(false);

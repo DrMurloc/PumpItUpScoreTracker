@@ -18,6 +18,7 @@ namespace ScoreTracker.Tests.DomainTests;
 public sealed class MoMScoringTests
 {
     [Fact]
+    [Trait("Verifies", "MOM-007")]
     public void PhoenixIsTheTableWinter2025Froze()
     {
         var built = MoMScoring.ForBoard(MixEnum.Phoenix, ChartType.Double);
@@ -42,6 +43,7 @@ public sealed class MoMScoringTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-007")]
     public void Phoenix2IsTheSameStructureWithItsOwnFourRows()
     {
         var phoenix = MoMScoring.For(MixEnum.Phoenix);
@@ -66,6 +68,7 @@ public sealed class MoMScoringTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-005")]
     public void ABoardPricesItsOwnChartTypeOnly()
     {
         var singles = MoMScoring.ForBoard(MixEnum.Phoenix2, ChartType.Single);
@@ -83,12 +86,14 @@ public sealed class MoMScoringTests
     [InlineData(24, 25.1, 25.1)]
     [InlineData(24, 26.0, 25.5)]
     [InlineData(10, 9.0, 10.5)]
+    [Trait("Verifies", "MOM-006")]
     public void TheBalancedLevelIsTheScoringLevelClampedToOneLevelAboveTheFolder(int folder, double? scoring, double expected)
     {
         Assert.Equal(expected, MoMScoring.BalancedLevel(folder, scoring), 6);
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-007")]
     public void ABrokenPlayAndAPassedPlayAtTheSameScorePayTheSameOnBothMixes()
     {
         var chart = new ChartBuilder().WithLevel(24).WithType(ChartType.Double).Build();

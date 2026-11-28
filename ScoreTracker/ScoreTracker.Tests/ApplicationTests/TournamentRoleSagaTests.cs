@@ -48,6 +48,7 @@ public sealed class TournamentRoleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "TOURN-002")]
     public async Task CreatingAnUnlistedTournamentSavesTheRecordAndGrantsTheCreatorHeadOrganizer()
     {
         LogIn();
@@ -65,6 +66,7 @@ public sealed class TournamentRoleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "TOURN-002")]
     public async Task CreatingAnUnlistedTournamentRequiresLogin()
     {
         _currentUser.SetupGet(c => c.IsLoggedIn).Returns(false);
@@ -77,6 +79,7 @@ public sealed class TournamentRoleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "TOURN-004")]
     public async Task HeadOrganizerRemovesAStaffMembersRole()
     {
         LogIn();
@@ -92,6 +95,7 @@ public sealed class TournamentRoleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "TOURN-004")]
     public async Task RemovingStaffRequiresHeadOrganizer()
     {
         LogIn();
@@ -109,6 +113,7 @@ public sealed class TournamentRoleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "TOURN-004")]
     public async Task HeadOrganizerCannotRemoveThemself()
     {
         // Removing yourself would orphan the tournament — hand off the role first.
@@ -125,6 +130,7 @@ public sealed class TournamentRoleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "TOURN-007")]
     public async Task HeadOrganizerPointsTheTournamentAtADiscordChannel()
     {
         LogIn();
@@ -138,6 +144,7 @@ public sealed class TournamentRoleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "TOURN-007")]
     public async Task SettingTheDiscordChannelRequiresHeadOrganizer()
     {
         LogIn();
@@ -153,6 +160,7 @@ public sealed class TournamentRoleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "TOURN-007")]
     public async Task AnyStaffRoleReadsTheDiscordChannel()
     {
         LogIn();
@@ -168,6 +176,7 @@ public sealed class TournamentRoleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "TOURN-007")]
     public async Task OutsidersCannotReadTheDiscordChannel()
     {
         LogIn();
@@ -179,6 +188,7 @@ public sealed class TournamentRoleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "TOURN-005")]
     public async Task CreatingAnInviteRequiresHeadOrganizerOrAdmin()
     {
         LogIn();
@@ -194,6 +204,7 @@ public sealed class TournamentRoleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "TOURN-001")]
     public async Task SiteAdminCanCreateInvitesWithoutHoldingARole()
     {
         LogIn(asAdmin: true);
@@ -211,6 +222,7 @@ public sealed class TournamentRoleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "TOURN-005")]
     public async Task HeadOrganizerReceivesTheMintedInviteToken()
     {
         LogIn();
@@ -230,6 +242,7 @@ public sealed class TournamentRoleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "TOURN-006")]
     public async Task RedeemingAnUnknownTokenThrows()
     {
         LogIn();
@@ -241,6 +254,7 @@ public sealed class TournamentRoleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "TOURN-006")]
     public async Task RedeemingAnExpiredInviteThrows()
     {
         LogIn();
@@ -258,6 +272,7 @@ public sealed class TournamentRoleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "TOURN-006")]
     public async Task RedeemingGrantsTheInvitesRoleAndReturnsTheTournamentId()
     {
         LogIn();
@@ -277,6 +292,7 @@ public sealed class TournamentRoleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "TOURN-005")]
     public async Task ListingInvitesRequiresHeadOrganizerOrAdmin()
     {
         LogIn();
@@ -290,6 +306,7 @@ public sealed class TournamentRoleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "TOURN-005")]
     public async Task RevokingAnInviteChecksItBelongsToTheAuthorizedTournament()
     {
         LogIn();
@@ -307,6 +324,7 @@ public sealed class TournamentRoleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "TOURN-005")]
     public async Task RevokingAnOwnedInviteDeletesIt()
     {
         LogIn();
@@ -323,6 +341,7 @@ public sealed class TournamentRoleSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "TOURN-001")]
     public async Task RedeemingNeverDowngradesAnExistingRole()
     {
         LogIn();

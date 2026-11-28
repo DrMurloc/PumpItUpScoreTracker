@@ -99,6 +99,7 @@ public sealed class MoMPlanHandlerTests
             CancellationToken.None);
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-001")]
     public async Task ASignedOutVisitorHasNoRecordBookToPlanFrom()
     {
         var board = Board();
@@ -108,6 +109,7 @@ public sealed class MoMPlanHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-003")]
     public async Task ABoardThatDoesNotExistPlansNothing()
     {
         Board();
@@ -116,6 +118,8 @@ public sealed class MoMPlanHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-005")]
+    [Trait("Verifies", "MOMPLAN-017")]
     public async Task TheBookIsPricedUnderTheBoardsOwnConfigurationAndTheSetIsMarkedInIt()
     {
         var board = Board();
@@ -135,6 +139,7 @@ public sealed class MoMPlanHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-005")]
     public async Task AChartYouHaveNeverPlayedIsOnlyInTheBookWhenAskedFor()
     {
         var board = Board();
@@ -168,6 +173,7 @@ public sealed class MoMPlanHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-005")]
     public async Task ThePeerRungsFallBackToYourOwnRecordWhereThePeersHaveNoOpinion()
     {
         var board = Board();
@@ -181,6 +187,7 @@ public sealed class MoMPlanHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-009")]
     public async Task ThePushCapHangsOffYourLastSessionsAverage()
     {
         var board = Board();
@@ -202,6 +209,7 @@ public sealed class MoMPlanHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-009")]
     public async Task WithNoSessionYetTheAnchorIsTheLevelYouHoldMostOf()
     {
         var board = Board();
@@ -216,6 +224,7 @@ public sealed class MoMPlanHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-013")]
     public async Task YourBestPublishedSessionOnTheBoardRidesAlongForTheConversion()
     {
         var board = Board();
@@ -246,6 +255,7 @@ public sealed class MoMPlanHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-005")]
     public async Task AnEmptyRecordBookPlansNothingWithoutFallingOver()
     {
         var board = Board();

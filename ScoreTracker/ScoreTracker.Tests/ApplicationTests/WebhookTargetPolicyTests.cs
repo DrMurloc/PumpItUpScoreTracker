@@ -53,6 +53,7 @@ public sealed class WebhookTargetPolicyTests
     private static readonly Uri PublicHook = new("https://tool.example/hooks/piuscores");
 
     [Fact]
+    [Trait("Verifies", "DELIVERY-009")]
     public async Task ALocalRunRefusesAPublicTargetBeforeAnyByteLeaves()
     {
         var (client, wire) = Client(allowPublicTargets: false);
@@ -74,6 +75,7 @@ public sealed class WebhookTargetPolicyTests
     [InlineData("http://192.168.1.20/hook")]
     [InlineData("http://10.0.0.5:8080/hook")]
     [InlineData("http://tool.local/hook")]
+    [Trait("Verifies", "DELIVERY-009")]
     public async Task ALocalRunStillDeliversToLoopbackAndPrivateAddresses(string url)
     {
         var (client, wire) = Client(allowPublicTargets: false);
@@ -86,6 +88,7 @@ public sealed class WebhookTargetPolicyTests
 
     /// <summary>The default: a server delivers to the public internet, which is where makers live.</summary>
     [Fact]
+    [Trait("Verifies", "DELIVERY-009")]
     public async Task AServerDeliversToPublicTargets()
     {
         var (client, wire) = Client(allowPublicTargets: true);
@@ -101,6 +104,8 @@ public sealed class WebhookTargetPolicyTests
     ///     run must not probe a public host on a maker's behalf any more than deliver to it.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "DELIVERY-009")]
+    [Trait("Verifies", "HOOKS-006")]
     public async Task VerificationObeysTheSameGate()
     {
         var (client, wire) = Client(allowPublicTargets: false);
@@ -118,6 +123,7 @@ public sealed class WebhookTargetPolicyTests
     ///     abandoned on the spot, the row records why and the sweep never picks it up again.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "DELIVERY-009")]
     public async Task ARefusedDeliveryIsAbandonedOnTheSpotNotRetried()
     {
         var now = new DateTimeOffset(2026, 9, 5, 12, 0, 0, TimeSpan.Zero);

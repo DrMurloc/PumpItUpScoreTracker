@@ -92,6 +92,7 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
 
     /// <summary>Crumbs, not counts — the owner's words: a step count reads as work to endure.</summary>
     [Fact]
+    [Trait("Verifies", "CONSOLE-006")]
     public void TheStepsAreNamedCrumbsAndThereIsNoStepCount()
     {
         var page = Render();
@@ -108,6 +109,7 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CONSOLE-008")]
     public void TheSecondScreenCannotAdvanceWithoutAName()
     {
         var page = Render();
@@ -127,6 +129,7 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
     ///     leaving a maker to guess between two disabled reasons.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CONSOLE-007")]
     public void TheFirstScreenCannotAdvanceWithoutAcceptingTheRules()
     {
         var page = Render();
@@ -144,6 +147,7 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
     ///     them, so the form does not share the page with them.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CONSOLE-007")]
     public void TheFirstScreenIsTheRulesAndNothingElse()
     {
         var page = Render();
@@ -163,6 +167,7 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
     ///     it travels when supplied.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CONSOLE-008")]
     public async Task TheSourceTravelsWithRegistration()
     {
         var page = await AtNameScreenAsync();
@@ -194,6 +199,7 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
     ///     with no link is told where to do it rather than handed a button.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CONSOLE-008")]
     public async Task AMakerWithNoDiscordIsToldWhereToLinkIt()
     {
         var page = await AtNameScreenAsync();
@@ -204,6 +210,7 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CONSOLE-008")]
     public async Task AMakerWithDiscordLinkedSeesTheAccount()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetMyDiscordLinkQuery>(), It.IsAny<CancellationToken>()))
@@ -221,6 +228,7 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
     ///     survive that save — or asking to be listed would be refused for a link the maker gave.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CONSOLE-010")]
     public async Task SavingTheDescriptionKeepsTheSourceLink()
     {
         var page = await AtNameScreenAsync();
@@ -245,6 +253,7 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
     ///     a tool.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CONSOLE-008")]
     public void NamingCreatesTheToolImmediately()
     {
         var page = Render();
@@ -261,6 +270,7 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
     ///     does, it is.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CONSOLE-009")]
     public void TheExitAppearsOnlyOnceTheKeyExists()
     {
         var page = Render();
@@ -280,6 +290,7 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CONSOLE-009")]
     public void TheKeyIsShownOnceAndDroppedWhenLeavingThatScreen()
     {
         var page = Render();
@@ -306,6 +317,8 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
     ///     </para>
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CONSOLE-010")]
+    [Trait("Verifies", "PGSESS-006")]
     public void SessionModeIsOfferedAndSelectableOnTheWebhookScreen()
     {
         var page = AtWebhookScreen();
@@ -319,6 +332,7 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
 
     /// <summary>Nothing is the default, and choosing it saves no webhook at all.</summary>
     [Fact]
+    [Trait("Verifies", "CONSOLE-010")]
     public void ChoosingNothingSavesNoWebhook()
     {
         var page = AtWebhookScreen();
@@ -334,6 +348,7 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
     ///     into a review queue it would fail out of.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CONSOLE-010")]
     public void SkippingTheListingScreenAsksForNothing()
     {
         var page = AtWebhookScreen();
@@ -352,6 +367,7 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
     ///     people who were only writing, so the request now needs its own button.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CONSOLE-010")]
     public void ADescriptionAloneDoesNotAskToBeListed()
     {
         var page = AtListingScreen();
@@ -367,6 +383,7 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CONSOLE-010")]
     public void PressingSubmitForApprovalAsks()
     {
         var page = AtListingScreen();
@@ -380,6 +397,7 @@ public sealed class ToolSetupWizardTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CONSOLE-010")]
     public void SubmitForApprovalIsDisabledWithoutADescription()
     {
         var page = AtListingScreen();

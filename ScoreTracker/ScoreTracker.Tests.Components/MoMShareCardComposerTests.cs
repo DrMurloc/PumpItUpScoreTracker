@@ -30,6 +30,7 @@ public sealed class MoMShareCardComposerTests
 
     [Fact]
     [Trait("Verifies", "DLIMG-016")]
+    [Trait("Verifies", "MOMBRK-021")]
     public void RowsAreTheSessionsTwentyMinuteSectionsAndTheCornerPrintsPoints()
     {
         var view = MoMComponentData.Session();
@@ -75,6 +76,7 @@ public sealed class MoMShareCardComposerTests
 
     [Fact]
     [Trait("Verifies", "DLIMG-006")]
+    [Trait("Verifies", "MOMBRK-021")]
     public void WithoutThePointsSwitchTheCornerStaysEmptyAndTheSampleIsOneExampleRow()
     {
         var view = MoMComponentData.Session();
@@ -91,6 +93,7 @@ public sealed class MoMShareCardComposerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-021")]
     public void ADraftIsStampedAsOne()
     {
         var card = MoMShareCardComposer.Compose(MoMComponentData.Session(draft: true), ShareCardOptions.Default,

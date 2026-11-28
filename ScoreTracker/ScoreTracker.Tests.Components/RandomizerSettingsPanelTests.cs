@@ -54,6 +54,7 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DRAWSET-005")]
     public async Task CountPresetWritesTheSettingsCount()
     {
         var settings = new RandomSettings();
@@ -66,6 +67,7 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DRAWSET-006")]
     public async Task TogglingSinglesOnWritesAContiguousDefaultRange()
     {
         var settings = new RandomSettings();
@@ -79,6 +81,7 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DRAWSET-006")]
     public async Task CoOpChipTogglesThePlayerCountWeight()
     {
         var settings = new RandomSettings();
@@ -90,6 +93,7 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DRAWSET-019")]
     public async Task AdvancedShowsSectionsWithoutTogglesAndNoWeightRowsInSliderMode()
     {
         var cut = Render(WithSinglesRange(15, 18));
@@ -103,6 +107,7 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DRAWSET-008")]
     public async Task OpeningTheSelectorHighlightsSliderLevelsWithoutEngagingWeightedMode()
     {
         var settings = WithSinglesRange(15, 18);
@@ -118,6 +123,7 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DRAWSET-008")]
     public async Task TogglingALevelInTheSelectorEngagesWeightedMode()
     {
         var settings = WithSinglesRange(15, 18);
@@ -135,6 +141,7 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DRAWSET-008")]
     public async Task BackToSlidersTakesTwoTapsAndSnapsToTheContiguousRange()
     {
         // Gaps + a weight above 1: weighted mode derives itself on.
@@ -156,6 +163,7 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DRAWSET-007")]
     public async Task SongTypeChipsLiveInBasicAndTheLastActiveTypeCannotBeRemoved()
     {
         var settings = WithSinglesRange(15, 18);
@@ -183,6 +191,8 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DRAWSET-012")]
+    [Trait("Verifies", "DRAWSET-019")]
     public void PersonalScoreFiltersAreGatedOffPhoenixScoring()
     {
         var settings = new RandomSettings { ClearStatus = false };
@@ -195,6 +205,7 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DRAWSET-012")]
     public async Task LoggedOutHidesPersonalScoreFiltersEntirely()
     {
         var cut = Render(new RandomSettings(), loggedIn: false);
@@ -205,6 +216,7 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DRAWSET-019")]
     public async Task AllowRepeatsLivesInAdvancedNow()
     {
         var settings = new RandomSettings();
@@ -357,6 +369,7 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DRAWSET-014")]
     public async Task BucketAddWaitsForALevelAndWritesThePickedLevels()
     {
         var settings = WithSinglesRange(15, 18);
@@ -375,6 +388,7 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DRAWSET-014")]
     public async Task ABucketKeyThatIsNotABucketRendersAsARemovableRow()
     {
         // A minimum derives Advanced open, so the mode buttons are on screen from the start.

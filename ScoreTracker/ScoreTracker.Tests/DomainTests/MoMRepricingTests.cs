@@ -18,6 +18,7 @@ namespace ScoreTracker.Tests.DomainTests;
 public sealed class MoMRepricingTests
 {
     [Fact]
+    [Trait("Verifies", "MOMBRK-019")]
     public void ReRunningTheOldSessionUnderItsOwnSeasonReproducesItsStoredTotal()
     {
         var split = MoMRepricing.Split(MoMRealSessions.August2024(), MoMRealSessions.August2024Total,
@@ -28,6 +29,7 @@ public sealed class MoMRepricingTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-019")]
     public void TheSplitNamesWhatTheBalanceMovedAndWhatTheTablesMoved()
     {
         var split = MoMRepricing.Split(MoMRealSessions.August2024(), MoMRealSessions.August2024Total,
@@ -51,6 +53,7 @@ public sealed class MoMRepricingTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-019")]
     public void TheSameSeasonOnBothSidesMovesNothing()
     {
         var season = MoMRealSessions.Winter2025Season();
@@ -62,6 +65,7 @@ public sealed class MoMRepricingTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-019")]
     public void ACatalogThatMovedUnderTheOldSessionShiftsTheLedgerNotTheStoredTotal()
     {
         // A chart's length changed since 2024: every recomputation moves alike, so the ledger

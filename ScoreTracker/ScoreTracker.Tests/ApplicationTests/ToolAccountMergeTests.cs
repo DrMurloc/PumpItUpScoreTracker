@@ -33,6 +33,7 @@ public sealed class ToolAccountMergeTests
 
     [Fact]
     [Trait("Verifies", "MERGE-010")]
+    [Trait("Verifies", "SHARE-011")]
     public async Task TheRetiredAccountsToolsMoveToTheAccountKeptWithItsMakerConnected()
     {
         var planner = Guid.NewGuid();
@@ -52,6 +53,7 @@ public sealed class ToolAccountMergeTests
     /// <summary>A ban switches a maker's tools off; a merge must not be the way to switch them back on.</summary>
     [Fact]
     [Trait("Verifies", "MERGE-010")]
+    [Trait("Verifies", "SHARE-011")]
     public async Task ABannedMakersToolsStayBehind()
     {
         _bans.Setup(b => b.GetBan(Retired, It.IsAny<CancellationToken>()))

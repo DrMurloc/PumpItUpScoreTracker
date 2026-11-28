@@ -105,6 +105,8 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
     ///     and however approved the tool is.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PGSESS-002")]
+    [Trait("Verifies", "SHARE-001")]
     public async Task ASessionModeToolIsNeverReachedByBlanketConsent()
     {
         var repository = BuildRepository();
@@ -137,6 +139,7 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
     ///     same reason <c>AccountPurgeTests</c> exists.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SHARE-003")]
     public async Task AToolWhoseMakerHasNoDiscordIsNeverReachedByBlanketConsent()
     {
         var repository = BuildRepository();
@@ -160,6 +163,7 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
     ///     show it moved that account's tools and nobody else's.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SHARE-011")]
     public async Task MovingToolsHandsOverThatAccountsToolsAndNoOneElses()
     {
         var repository = BuildRepository();
@@ -185,6 +189,7 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
     ///     sharing player is told it is one of the tools reading their scores.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SHARE-001")]
     public async Task AListingOnlyToolIsNeverReachedByBlanketConsent()
     {
         var repository = BuildRepository();
@@ -213,6 +218,9 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
     ///     which is what makes the ban liftable.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "REVIEW-012")]
+    [Trait("Verifies", "REVIEW-013")]
+    [Trait("Verifies", "SHARE-001")]
     public async Task ABannedMakersToolReadsNobody()
     {
         var repository = BuildRepository();
@@ -246,6 +254,7 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
     ///     wrong people.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SHARE-003")]
     public async Task ADeliberateGrantSurvivesTheMakerUnlinkingDiscord()
     {
         var repository = BuildRepository();
@@ -269,6 +278,8 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
     ///     player made deliberately. That is the only route it has.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PGSESS-002")]
+    [Trait("Verifies", "SHARE-001")]
     public async Task ASessionModeToolStillReadsThePlayersWhoGrantedItDirectly()
     {
         var repository = BuildRepository();
@@ -287,6 +298,9 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SHARE-001")]
+    [Trait("Verifies", "SHARE-007")]
+    [Trait("Verifies", "SHARE-008")]
     public async Task ABlockRemovesOnePooledToolAndLeavesTheRest()
     {
         var repository = BuildRepository();
@@ -309,6 +323,7 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
     ///     saying "I don't want strangers' data", not "drop the users I have".
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SHARE-005")]
     public async Task OptingOutOfThePoolKeepsDirectGrants()
     {
         var repository = BuildRepository();
@@ -335,6 +350,7 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
     ///     Discord linked is in the pool on the same terms as a listed one — with no source published.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SHARE-001")]
     public async Task APrivateToolIsInThePoolOnTheSameTermsAsAListedOne()
     {
         var repository = BuildRepository();
@@ -356,6 +372,7 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
     ///     reachable maker, and an unlisted tool is held to it exactly as a listed one is.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SHARE-003")]
     public async Task APrivateToolWhoseMakerHasNoDiscordIsNotInThePool()
     {
         var repository = BuildRepository();
@@ -374,6 +391,8 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
     ///     work — a player who changes their mind twice is ordinary.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SHARE-006")]
+    [Trait("Verifies", "SHARE-008")]
     public async Task RevokingStopsReadsAndReconnectingResumesThem()
     {
         var repository = BuildRepository();
@@ -394,6 +413,9 @@ public sealed class EFToolRepositoryTests : IAsyncLifetime
     ///     two hundred pooled players could flip into session mode and inherit every one of them.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CONSOLE-023")]
+    [Trait("Verifies", "PGSESS-006")]
+    [Trait("Verifies", "TOOLDIR-005")]
     public async Task ConnectedPlayerCountIncludesThePool()
     {
         var repository = BuildRepository();

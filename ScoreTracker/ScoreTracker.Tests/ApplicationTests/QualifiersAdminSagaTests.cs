@@ -78,6 +78,7 @@ public sealed class QualifiersAdminSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-019")]
     public async Task ANonOrganizerCannotReadTheAdminView()
     {
         var chart = new ChartBuilder().WithLevel(20).Build();
@@ -89,6 +90,7 @@ public sealed class QualifiersAdminSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-019")]
     public async Task AnAssistantIsNotEnoughToReadTheAdminView()
     {
         var chart = new ChartBuilder().WithLevel(20).Build();
@@ -100,6 +102,7 @@ public sealed class QualifiersAdminSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-019")]
     public async Task ANonOrganizerCannotDeleteAnEntry()
     {
         var chart = new ChartBuilder().WithLevel(20).Build();
@@ -115,6 +118,7 @@ public sealed class QualifiersAdminSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-022")]
     public async Task AnOrganizerCanDeleteAnEntry()
     {
         var chart = new ChartBuilder().WithLevel(20).Build();
@@ -129,6 +133,7 @@ public sealed class QualifiersAdminSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-019")]
     public async Task ASiteAdminIsTreatedAsAnOrganizer()
     {
         var chart = new ChartBuilder().WithLevel(20).Build();
@@ -143,6 +148,7 @@ public sealed class QualifiersAdminSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-022")]
     public async Task DeletingOneSubmissionSavesTheEntryWithoutAnnouncingAPlacement()
     {
         var chartA = new ChartBuilder().WithLevel(20).Build();
@@ -165,6 +171,7 @@ public sealed class QualifiersAdminSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-020")]
     public async Task TheAdminViewCarriesPhotosAndSourcesForEverySubmission()
     {
         var chartA = new ChartBuilder().WithLevel(20).Build();
@@ -185,6 +192,7 @@ public sealed class QualifiersAdminSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-020")]
     public async Task EntrantsWithNoScoresAreListedSeparatelyRatherThanRanked()
     {
         var chart = new ChartBuilder().WithLevel(20).Build();
@@ -200,6 +208,7 @@ public sealed class QualifiersAdminSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-021")]
     public async Task AnAnonymousEntryAlongsideTheSamePlayersAccountEntryIsFlagged()
     {
         var chart = new ChartBuilder().WithLevel(20).Build();
@@ -217,6 +226,7 @@ public sealed class QualifiersAdminSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-021")]
     public async Task TwoDistinctPlayersAreNotFlaggedAsDuplicates()
     {
         var chart = new ChartBuilder().WithLevel(20).Build();
@@ -231,6 +241,7 @@ public sealed class QualifiersAdminSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-021")]
     public async Task TwoAnonymousEntriesWithTheSameNameAreNotFlagged()
     {
         var chart = new ChartBuilder().WithLevel(20).Build();

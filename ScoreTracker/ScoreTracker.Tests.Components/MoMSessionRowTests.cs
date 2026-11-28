@@ -37,6 +37,7 @@ public sealed class MoMSessionRowTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-018")]
     public void TheRowIsOneLinkIntoTheSessionWearingTheBoardSkin()
     {
         var cut = RenderComponent<MoMSessionRow>(p => p.Add(r => r.Row, Row()));
@@ -56,6 +57,7 @@ public sealed class MoMSessionRowTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-018")]
     public void ASecondSessionOfOnePlayerSaysSoAndAVideoLightsTheIcon()
     {
         var cut = RenderComponent<MoMSessionRow>(p => p
@@ -67,6 +69,7 @@ public sealed class MoMSessionRowTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-018")]
     public void TheRelationshipRidesTheClassAndTheWords()
     {
         var cut = RenderComponent<MoMSessionRow>(p => p

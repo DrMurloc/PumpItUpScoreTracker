@@ -99,6 +99,7 @@ public sealed class EFMoMSessionWriteTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-002")]
     public async Task AnEmptyDraftIsStoredWithNoPublicationStampAndIsFoundAgainAsTheOpenDraft()
     {
         var repo = Repo();
@@ -166,6 +167,7 @@ public sealed class EFMoMSessionWriteTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-012")]
     public async Task PublishingStampsItOnceAndTheDraftLookupStopsFindingIt()
     {
         var repo = Repo();
@@ -201,6 +203,7 @@ public sealed class EFMoMSessionWriteTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-014")]
     public async Task DeletingTakesTheChartRowsWithIt()
     {
         var repo = Repo();

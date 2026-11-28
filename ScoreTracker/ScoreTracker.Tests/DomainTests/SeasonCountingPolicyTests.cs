@@ -33,6 +33,7 @@ public sealed class SeasonCountingPolicyTests
     private static readonly IReadOnlyList<SeasonRecord> Both = new[] { Season(Fall), Season(Summer) };
 
     [Fact]
+    [Trait("Verifies", "SEASON-007")]
     public void AnInWindowPlayCountsForTheSeasonRunningNow()
     {
         Assert.Equal(Fall, SeasonCountingPolicy.SeasonFor(ScoreJournalEntry.OfficialImportSource, InFall,
@@ -40,6 +41,7 @@ public sealed class SeasonCountingPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-007")]
     public void AnUpscoreWearingAPreSeasonDateCountsForTheSeasonRunningWhenWeSawIt()
     {
         // The Phoenix 2 best-list card carries the chart's FIRST play, so this is what catches an
@@ -49,6 +51,7 @@ public sealed class SeasonCountingPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-007")]
     public void AFirstEverImportersOldCardsCountForNothing()
     {
         // Nothing to raise, and dated before any season: an old score being seen for the first time.
@@ -60,6 +63,7 @@ public sealed class SeasonCountingPolicyTests
     [InlineData(ScoreJournalEntry.ManualSource)]
     [InlineData(ScoreJournalEntry.CsvSource)]
     [InlineData(ScoreJournalEntry.BackfillSource)]
+    [Trait("Verifies", "SEASON-007")]
     public void OnlyAnOfficialImportSeedsASeasonsPool(string source)
     {
         Assert.Null(SeasonCountingPolicy.SeasonFor(source, InFall, raisedExistingRecord: false, Both, InFall));
@@ -67,6 +71,7 @@ public sealed class SeasonCountingPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-005")]
     public void APlayDatedInAnEndedSeasonIsLostRatherThanLanding()
     {
         // No grace (D13, owner 2026-09-14). Summer closed three days ago and the roll has not sealed
@@ -79,6 +84,7 @@ public sealed class SeasonCountingPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-007")]
     public void AnUpscoreImportedAfterTheBoundaryBelongsToTheSeasonRunningNow()
     {
         // The other half of the same rule: the raise is something this import watched happen, so it
@@ -88,6 +94,7 @@ public sealed class SeasonCountingPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-005")]
     public void ASealedSeasonIsNeverWritten()
     {
         // The seal is the one thing that can stop the running season too: an admin sealing early,
@@ -101,6 +108,8 @@ public sealed class SeasonCountingPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-002")]
+    [Trait("Verifies", "SEASON-005")]
     public void BeforeTheFirstRollNothingCounts()
     {
         Assert.Null(SeasonCountingPolicy.SeasonFor(ScoreJournalEntry.OfficialImportSource, InFall,
@@ -108,6 +117,8 @@ public sealed class SeasonCountingPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-002")]
+    [Trait("Verifies", "SEASON-005")]
     public void AnUpscoreWithNoRunningSeasonCountsForNothing()
     {
         // Only the previous season exists — the roll has not opened the quarter we stand in yet.

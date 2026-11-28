@@ -31,6 +31,7 @@ public sealed class CommunityToolsSignInRedirectTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TOOLDIR-001")]
     public void TheDirectorySendsALoggedOutVisitorToSignIn()
     {
         Render(builder =>
@@ -48,6 +49,7 @@ public sealed class CommunityToolsSignInRedirectTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CONSOLE-001")]
     public void TheDeveloperPageSendsALoggedOutVisitorToSignIn()
     {
         RenderComponent<Developers>();
@@ -57,6 +59,7 @@ public sealed class CommunityToolsSignInRedirectTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CONSOLE-001")]
     public void AToolConsoleSendsALoggedOutVisitorToSignInAndBackToTheSameSection()
     {
         var toolId = Guid.NewGuid();
@@ -77,6 +80,7 @@ public sealed class CommunityToolsSignInRedirectTests : ComponentTestBase
     ///     send them anywhere.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "CONSOLE-001")]
     public void AConsoleSectionThatLoadsItsOwnDataStillSendsALoggedOutVisitorToSignIn()
     {
         var toolId = Guid.NewGuid();

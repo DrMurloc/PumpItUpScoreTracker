@@ -35,6 +35,7 @@ public sealed class SaveQualifiersHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-016")]
     public async Task PersistsQualifiersAndAnnouncesFirstSubmissionAsNewChallenger()
     {
         var chart = new ChartBuilder().WithLevel(20).Build();
@@ -67,6 +68,7 @@ public sealed class SaveQualifiersHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-017")]
     public async Task AnnouncesProgressionWhenLeaderboardPlaceImproves()
     {
         var chart = new ChartBuilder().WithLevel(20).Build();
@@ -104,6 +106,7 @@ public sealed class SaveQualifiersHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-017")]
     public async Task DoesNotAnnounceWhenSubmissionCountIsBelowConfiguredPlayCount()
     {
         // PlayCount = 3 but submitter only has 1 submission → progression branch suppressed

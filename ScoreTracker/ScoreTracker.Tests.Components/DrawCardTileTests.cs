@@ -38,6 +38,8 @@ public sealed class DrawCardTileTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RAND-006")]
+    [Trait("Verifies", "SPECTATE-004")]
     public void OrderBadgeShowsTheDrawNumber()
     {
         var cut = Render();
@@ -46,6 +48,8 @@ public sealed class DrawCardTileTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RAND-006")]
+    [Trait("Verifies", "SPECTATE-004")]
     public void ProtectedCardWearsTheHeldRingAndChip()
     {
         var cut = Render(DrawCardState.Protected);
@@ -55,6 +59,8 @@ public sealed class DrawCardTileTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RAND-006")]
+    [Trait("Verifies", "SPECTATE-004")]
     public void VetoedCardDimsInPlaceWithTheVetoChip()
     {
         var cut = Render(DrawCardState.Vetoed);
@@ -66,6 +72,8 @@ public sealed class DrawCardTileTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RAND-007")]
+    [Trait("Verifies", "TDRAW-013")]
     public void CompactTapInvokesTheArmedActionCallbackWithThePullId()
     {
         Guid? tapped = null;
@@ -96,6 +104,7 @@ public sealed class DrawCardTileTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RAND-007")]
     public void ComfortableShowsProtectAndVetoUntilAStateIsSet()
     {
         var neutral = Render(density: UiDensity.Comfortable);

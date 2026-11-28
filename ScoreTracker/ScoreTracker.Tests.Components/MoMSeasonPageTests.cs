@@ -88,6 +88,7 @@ public sealed partial class MoMSeasonPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-018")]
     public void TheLiveSeasonLeadsWithTheDoublesBoardRankedInScoreOrder()
     {
         Page();

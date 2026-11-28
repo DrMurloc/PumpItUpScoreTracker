@@ -57,6 +57,7 @@ public sealed class PhoenixScoresApiShapeTests
     [Fact]
     [Trait("Verifies", "SCOREAPI-012")]
     [Trait("Verifies", "SCOREAPI-015")]
+    [Trait("Verifies", "MOM-008")]
     public async Task GetPreservesPagedResponseShapeIncludingBrokenScorelessRecords()
     {
         var controller = BuildController(ScoredS20, BrokenScoreless);

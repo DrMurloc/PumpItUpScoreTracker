@@ -92,6 +92,7 @@ public sealed class ToolKeyAndShareHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CONSOLE-020")]
     public async Task AMintedKeyIsReturnedOnceAndStoredHashed()
     {
         _keys.Setup(k => k.GetKeys(ToolId, It.IsAny<CancellationToken>()))
@@ -114,6 +115,7 @@ public sealed class ToolKeyAndShareHandlerTests
 
     // Two live keys is the rotation allowance; a third would just be sprawl.
     [Fact]
+    [Trait("Verifies", "CONSOLE-019")]
     public async Task AThirdLiveKeyIsRefused()
     {
         _keys.Setup(k => k.GetKeys(ToolId, It.IsAny<CancellationToken>()))
@@ -129,6 +131,7 @@ public sealed class ToolKeyAndShareHandlerTests
 
     // A revoked or expired key does not count against the allowance, or rotation would deadlock.
     [Fact]
+    [Trait("Verifies", "CONSOLE-019")]
     public async Task RevokedAndExpiredKeysDoNotBlockANewOne()
     {
         _keys.Setup(k => k.GetKeys(ToolId, It.IsAny<CancellationToken>()))
@@ -171,6 +174,7 @@ public sealed class ToolKeyAndShareHandlerTests
 
     /// <summary>Authenticated is used: the hour's tally moves under the key's own name.</summary>
     [Fact]
+    [Trait("Verifies", "INSIGHT-003")]
     public async Task ALiveKeyAddsOneToTheHoursTallyUnderItsName()
     {
         var (key, hash, _) = ApiKeyMint.Mint();
@@ -190,6 +194,7 @@ public sealed class ToolKeyAndShareHandlerTests
     ///     A key that resolved recently is still in the cache, and that is the name it counts under.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "INSIGHT-003")]
     public async Task ARateLimitedRequestCountsUnderTheKeyThatResolvedRecently()
     {
         var (key, hash, _) = ApiKeyMint.Mint();
@@ -216,6 +221,7 @@ public sealed class ToolKeyAndShareHandlerTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
+    [Trait("Verifies", "INSIGHT-003")]
     public async Task AKeyThatStopsResolvingStopsCountingRateLimitsAtOnce(bool expiredRatherThanRevoked)
     {
         var (key, hash, _) = ApiKeyMint.Mint();
@@ -238,6 +244,7 @@ public sealed class ToolKeyAndShareHandlerTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
+    [Trait("Verifies", "INSIGHT-003")]
     public async Task ARateLimitedRequestOnAnUnseenCredentialCountsNothing(bool looksLikeAKey)
     {
         var credential = looksLikeAKey ? ApiKeyMint.Mint().Key : Guid.NewGuid().ToString();
@@ -256,6 +263,7 @@ public sealed class ToolKeyAndShareHandlerTests
     ///     the row must not turn a working call into a 500, on either path.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "INSIGHT-005")]
     public async Task ATallyThatCannotBeWrittenNeverFailsTheCall()
     {
         var (key, hash, _) = ApiKeyMint.Mint();
@@ -275,6 +283,7 @@ public sealed class ToolKeyAndShareHandlerTests
 
     /// <summary>An unknown or revoked key is nobody's: nothing to count it under.</summary>
     [Fact]
+    [Trait("Verifies", "INSIGHT-003")]
     public async Task AnUnknownKeyCountsNothing()
     {
         var (key, hash, _) = ApiKeyMint.Mint();
@@ -290,6 +299,7 @@ public sealed class ToolKeyAndShareHandlerTests
     [Fact]
     [Trait("Verifies", "APIAUTH-003")]
     [Trait("Verifies", "APIAUTH-004")]
+    [Trait("Verifies", "INSIGHT-003")]
     public async Task AnExpiredKeyResolvesToNothing()
     {
         var (key, hash, _) = ApiKeyMint.Mint();
@@ -304,6 +314,7 @@ public sealed class ToolKeyAndShareHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CONSOLE-001")]
     public async Task AnotherMakersToolIsIndistinguishableFromOneThatDoesNotExist()
     {
         _tools.Setup(t => t.GetTool(ToolId, It.IsAny<CancellationToken>()))
@@ -322,6 +333,7 @@ public sealed class ToolKeyAndShareHandlerTests
     // A player saying "not this one" means it whichever route the tool arrived by, so the block
     // drops any direct grant too.
     [Fact]
+    [Trait("Verifies", "SHARE-008")]
     public async Task BlockingATooAlsoRevokesADirectGrant()
     {
         await AccessSaga().Handle(new BlockToolCommand(ToolId), CancellationToken.None);
@@ -331,6 +343,7 @@ public sealed class ToolKeyAndShareHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "SHARE-006")]
     public async Task ConnectingGrantsADirectShare()
     {
         await AccessSaga().Handle(new ConnectToolCommand(ToolId), CancellationToken.None);
@@ -343,6 +356,8 @@ public sealed class ToolKeyAndShareHandlerTests
     // someone has the ordinary connect dialog open. That player agreed to score reads; granting
     // would hand over a piugame.com session instead.
     [Fact]
+    [Trait("Verifies", "PGSESS-005")]
+    [Trait("Verifies", "TOOLDIR-010")]
     public async Task ConnectingToATooThatTurnedSessionModeOnMidDialogIsRefused()
     {
         _tools.Setup(t => t.GetTool(ToolId, It.IsAny<CancellationToken>()))
@@ -356,6 +371,7 @@ public sealed class ToolKeyAndShareHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PGSESS-005")]
     public async Task ConnectingToASessionModeToolWithTheWarningAcknowledgedGrants()
     {
         _tools.Setup(t => t.GetTool(ToolId, It.IsAny<CancellationToken>()))
@@ -370,6 +386,7 @@ public sealed class ToolKeyAndShareHandlerTests
     // The safe direction. Someone who agreed to hand over a session and lands on a tool that has
     // since dropped to score reads got strictly less than they consented to.
     [Fact]
+    [Trait("Verifies", "PGSESS-005")]
     public async Task AcknowledgingASessionThatIsNoLongerAskedForStillConnects()
     {
         await AccessSaga().Handle(new ConnectToolCommand(ToolId, true), CancellationToken.None);
@@ -388,6 +405,7 @@ public sealed class ToolKeyAndShareHandlerTests
     // Without this a maker has no real account to test against, and finding themselves in their
     // own directory would be a silly first step.
     [Fact]
+    [Trait("Verifies", "SHARE-004")]
     public async Task CreatingAToolConnectsItsMakerAsPlayerOne()
     {
         var saga = ManagementSaga();
@@ -410,6 +428,7 @@ public sealed class ToolKeyAndShareHandlerTests
     // a tool on day three, and it evaporates on day seven taking its connected players with it.
     [Fact]
     [Trait("Verifies", "DELDATA-014")]
+    [Trait("Verifies", "CONSOLE-005")]
     public async Task AnAccountScheduledForDeletionCannotRegisterATool()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetPendingAccountDeletionQuery>(), It.IsAny<CancellationToken>()))
@@ -423,6 +442,7 @@ public sealed class ToolKeyAndShareHandlerTests
 
     [Fact]
     [Trait("Verifies", "DELDATA-016")]
+    [Trait("Verifies", "CONSOLE-005")]
     public async Task CancellingTheDeletionLetsThemRegisterAgain()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetPendingAccountDeletionQuery>(), It.IsAny<CancellationToken>()))
@@ -436,6 +456,8 @@ public sealed class ToolKeyAndShareHandlerTests
     // Rule 2's sanction. Deleting a tool never stopped its maker registering another thirty
     // seconds later, which is the entire reason the ban exists.
     [Fact]
+    [Trait("Verifies", "CONSOLE-005")]
+    [Trait("Verifies", "REVIEW-012")]
     public async Task ABannedMakerCannotRegisterATool()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetPendingAccountDeletionQuery>(), It.IsAny<CancellationToken>()))
@@ -461,6 +483,7 @@ public sealed class ToolKeyAndShareHandlerTests
 
     // Banning yourself would lock the only account that can lift it.
     [Fact]
+    [Trait("Verifies", "REVIEW-011")]
     public async Task AnAdminCannotBanThemselves()
     {
         await Assert.ThrowsAsync<ToolListingException>(() => BanSaga()
@@ -470,6 +493,7 @@ public sealed class ToolKeyAndShareHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "REVIEW-011")]
     public async Task ABanRecordsWhoIssuedItAndWhen()
     {
         var target = Guid.NewGuid();
@@ -484,6 +508,7 @@ public sealed class ToolKeyAndShareHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "REVIEW-014")]
     public async Task BanningIsAdminOnly()
     {
         await Assert.ThrowsAsync<ToolNotFoundException>(() => BanSaga(asAdmin: false)
@@ -502,6 +527,8 @@ public sealed class ToolKeyAndShareHandlerTests
     // Incremented into the hour's tally, never a row per click — a maker's own feed must not be
     // buried under traffic they did not generate.
     [Fact]
+    [Trait("Verifies", "INSIGHT-003")]
+    [Trait("Verifies", "TOOLDIR-007")]
     public async Task AClickOnAListedToolIncrementsTheHourlyTally()
     {
         var listed = Tool.Create(ToolId, MakerId, Name.From("Pumpout"), Now,
@@ -521,6 +548,8 @@ public sealed class ToolKeyAndShareHandlerTests
     // A click can only have come from the directory, so an unlisted tool accruing directory traffic
     // would mean something else is calling this.
     [Fact]
+    [Trait("Verifies", "INSIGHT-003")]
+    [Trait("Verifies", "TOOLDIR-007")]
     public async Task AClickOnAnUnlistedToolIsNotCounted()
     {
         await MetricsSaga().Handle(new RecordToolClickCommand(ToolId), CancellationToken.None);
@@ -532,6 +561,8 @@ public sealed class ToolKeyAndShareHandlerTests
     // The gate is on acquiring a second player: a stranger is refused while the maker has no Discord
     // linked, and nothing is granted.
     [Fact]
+    [Trait("Verifies", "SHARE-003")]
+    [Trait("Verifies", "TOOLDIR-010")]
     public async Task AStrangerCannotConnectUntilTheMakerLinksDiscord()
     {
         StrangersTool();
@@ -546,6 +577,7 @@ public sealed class ToolKeyAndShareHandlerTests
     // No source is asked for: the maker's linked Discord is the whole requirement. The tool in
     // StrangersTool has no repository at all.
     [Fact]
+    [Trait("Verifies", "SHARE-003")]
     public async Task AStrangerConnectsOnceTheMakerHasLinkedDiscord()
     {
         StrangersTool();
@@ -558,6 +590,7 @@ public sealed class ToolKeyAndShareHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "TOOLDIR-016")]
     public async Task AnInvitePreviewSaysWhetherTheToolCanTakePlayersYet()
     {
         var code = Guid.NewGuid();
@@ -576,6 +609,8 @@ public sealed class ToolKeyAndShareHandlerTests
     // A listed tool whose maker has no Discord linked would refuse everyone who pressed Connect, so
     // the directory leaves it out.
     [Fact]
+    [Trait("Verifies", "REVIEW-008")]
+    [Trait("Verifies", "TOOLDIR-004")]
     public async Task TheDirectoryListsOnlyToolsWhoseMakersCanBeReached()
     {
         var reachable = ListedTool(OtherMakerId, "Planner");
@@ -603,6 +638,7 @@ public sealed class ToolKeyAndShareHandlerTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
+    [Trait("Verifies", "SHARE-003")]
     public async Task TheApiReadsThePoolOnlyWhileTheMakerHasDiscordLinked(bool linked)
     {
         var direct = Guid.NewGuid();
@@ -626,6 +662,7 @@ public sealed class ToolKeyAndShareHandlerTests
     // "Share with all tools" reaches a pooled tool only through a maker who can be reached; a player's
     // direct grants stand either way.
     [Fact]
+    [Trait("Verifies", "SHARE-007")]
     public async Task APlayerIsReachedOnlyByPooledToolsWhoseMakersCanBeReached()
     {
         var player = Guid.NewGuid();
@@ -645,6 +682,7 @@ public sealed class ToolKeyAndShareHandlerTests
     // The console shows the maker which account DrMurloc will reach them on, so the record carries
     // both the linked id and the handle Discord reports for it.
     [Fact]
+    [Trait("Verifies", "CONSOLE-014")]
     public async Task AToolRecordCarriesTheMakersLinkedDiscordAccount()
     {
         const ulong discordId = 123456789012345678;
@@ -665,6 +703,7 @@ public sealed class ToolKeyAndShareHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "REVIEW-003")]
     public async Task AskingToBeListedNeedsTheMakersDiscordLinked()
     {
         var source = new Uri("https://github.com/errlena/planner");

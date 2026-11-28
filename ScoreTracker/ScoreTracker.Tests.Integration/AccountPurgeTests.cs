@@ -102,6 +102,9 @@ public sealed class AccountPurgeTests : IAsyncLifetime
     [Trait("Verifies", "CHARTS-021")]
     [Trait("Verifies", "BIGWIN-013")]
     [Trait("Verifies", "PURGE-004")]
+    [Trait("Verifies", "PRESET-011")]
+    [Trait("Verifies", "RAND-014")]
+    [Trait("Verifies", "TOURN-009")]
     public async Task APurgeTakesEveryRowItOwnsAndNoRowItDoesNot()
     {
         var seeder = new TestDataSeeder(_fixture.DbContextFactory);

@@ -16,6 +16,7 @@ namespace ScoreTracker.Tests.DomainTests;
 public sealed class MoMLeverMathTests
 {
     [Fact]
+    [Trait("Verifies", "MOMBRK-006")]
     public void TheFourNumbersOfTheWinter2025Session()
     {
         var levers = MoMLeverMath.Levers(MoMRealSessions.Winter2025(), MoMRealSessions.Window, MixEnum.Phoenix);
@@ -32,6 +33,7 @@ public sealed class MoMLeverMathTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-006")]
     public void TheBalancedAverageSitsAboveTheFolderAverageByDesign()
     {
         // A chart with no override sits at nominal + 0.5, so the balanced figure reads about
@@ -41,6 +43,7 @@ public sealed class MoMLeverMathTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-006")]
     public void ASessionThatOverhangsTheWindowHasNoDowntime()
     {
         var charts = new[]
@@ -53,6 +56,7 @@ public sealed class MoMLeverMathTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-006")]
     public void AnEmptySessionIsAllDowntime()
     {
         var levers = MoMLeverMath.Levers(Array.Empty<MoMSessionChart>(), MoMRealSessions.Window, MixEnum.Phoenix);
@@ -62,6 +66,7 @@ public sealed class MoMLeverMathTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-006")]
     public void TheGradeFollowsTheBoardsMix()
     {
         // 951,755 is AAA on Phoenix and, with Phoenix 2's re-cut floors, a different rung —
@@ -74,6 +79,7 @@ public sealed class MoMLeverMathTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-010")]
     public void AHandEnteredSessionSpreadsItsRestEvenlyAndFillsTheWindow()
     {
         var timeline = MoMLeverMath.Timeline(MoMRealSessions.Winter2025(), MoMRealSessions.Window);
@@ -90,6 +96,7 @@ public sealed class MoMLeverMathTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-010")]
     public void PointsPerSecondIsTheChartsPointsOverItsLength()
     {
         var timeline = MoMLeverMath.Timeline(MoMRealSessions.Winter2025(), MoMRealSessions.Window);
@@ -98,6 +105,7 @@ public sealed class MoMLeverMathTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-010")]
     public void AnImportedSessionStartsEachChartWhereItsStampSays()
     {
         // Stamps are recorded at the end of a play; the first chart's start is the zero.
@@ -120,6 +128,7 @@ public sealed class MoMLeverMathTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-010")]
     public void OneStampMissingMeansTheWholeTimelineIsDerived()
     {
         var a = MoMRealSessions.Chart("A", 22, 120);

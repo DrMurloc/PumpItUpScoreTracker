@@ -18,6 +18,7 @@ public sealed class RestChartRuleTests
         new(tps, stepsPct, hold, holdPct, hardTwist, crux, cruxPct, drillOrAnchor);
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-015")]
     public void EveryChartTheOwnerAcceptedPassesAllFiveTests()
     {
         // Slam D24, Queencard D22, 8 6 FULL SONG D23, Pop Sequence D23 -- the four of his list
@@ -36,6 +37,7 @@ public sealed class RestChartRuleTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-015")]
     public void V3IsRejectedForItsTwistsAndNothingElse()
     {
         // Step-light, hold-heavy, no drills, crux mid-folder -- it passes four of five. Its hard
@@ -50,6 +52,7 @@ public sealed class RestChartRuleTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-015")]
     public void FourNTIsRejectedForItsCruxAndNothingElse()
     {
         // Its crux sits at the 73rd percentile of D24 where every accepted chart is at or below
@@ -64,6 +67,7 @@ public sealed class RestChartRuleTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-015")]
     public void HalfTheChartInHardTwistsIsStillRestAndAnythingMoreIsNot()
     {
         // Queencard sits exactly on the line, which is why the test is "at most".
@@ -74,6 +78,7 @@ public sealed class RestChartRuleTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-015")]
     public void ADrillOrAnAnchorRunDisqualifiesOnItsOwn()
     {
         var restful = Measured(2.737, 1, 0.8180, 100, 0.0, 2.4, 3);
@@ -83,6 +88,7 @@ public sealed class RestChartRuleTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-015")]
     public void TheStepAndHoldGatesAreTheQuartersTheyClaimToBe()
     {
         var restful = Measured(2.737, 1, 0.8180, 100, 0.0, 2.4, 3);
@@ -96,6 +102,7 @@ public sealed class RestChartRuleTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-015")]
     public void APercentileIsTheShareOfTheFolderBelowIt()
     {
         var folder = new[] { 1.0, 2.0, 3.0, 4.0 };

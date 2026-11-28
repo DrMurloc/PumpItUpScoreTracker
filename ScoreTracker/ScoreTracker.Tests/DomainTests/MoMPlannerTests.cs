@@ -19,6 +19,7 @@ public sealed class MoMPlannerTests
     private const int Banked = 59319;
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-010")]
     public void RestPerChartIsTheWholeFeature()
     {
         // Every chart played to your best: the ceiling the page says plainly that it is.
@@ -48,6 +49,7 @@ public sealed class MoMPlannerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-010")]
     public void ThePlanClosesOnTheBiggestChartLeftRatherThanOnWhateverTheRatePicked()
     {
         var plan = MoMPlanner.Solve(Book(), Window, TimeSpan.FromSeconds(35));
@@ -59,6 +61,7 @@ public sealed class MoMPlannerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-010")]
     public void TheClosingMoveIsASwapAndNeverAnExtraChart()
     {
         // The greedy already takes one chart past the budget -- that chart IS the overhang §1
@@ -74,6 +77,7 @@ public sealed class MoMPlannerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-009")]
     public void ThePushCapDropsEverythingAboveIt()
     {
         var steady = MoMPlanner.Solve(Book(), Window, TimeSpan.FromSeconds(35), 23);
@@ -98,6 +102,7 @@ public sealed class MoMPlannerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-010")]
     public void AChartWorthNothingOrLastingNoTimeIsNeverPlanned()
     {
         var pool = new[]
@@ -113,6 +118,7 @@ public sealed class MoMPlannerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-010")]
     public void AnEmptyBookPlansNothingAndClosesOnNothing()
     {
         var plan = MoMPlanner.Solve(Array.Empty<MoMPlanChart>(), Window, TimeSpan.FromSeconds(35));

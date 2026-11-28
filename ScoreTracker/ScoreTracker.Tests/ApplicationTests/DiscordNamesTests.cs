@@ -28,6 +28,7 @@ public sealed class DiscordNamesTests
     }
 
     [Fact]
+    [Trait("Verifies", "CONSOLE-014")]
     public async Task TheHandleIsWhatDiscordReportsAndIsRememberedAfterward()
     {
         _bot.Setup(b => b.GetUser(DiscordId, It.IsAny<CancellationToken>()))
@@ -43,6 +44,7 @@ public sealed class DiscordNamesTests
     // The bot being down or never started costs the page a name, not the page — and the failure is
     // not remembered, so the next render asks again.
     [Fact]
+    [Trait("Verifies", "CONSOLE-014")]
     public async Task ABotThatCannotAnswerGivesNoHandleAndIsAskedAgainNextTime()
     {
         _bot.Setup(b => b.GetUser(DiscordId, It.IsAny<CancellationToken>()))
@@ -56,6 +58,7 @@ public sealed class DiscordNamesTests
     }
 
     [Fact]
+    [Trait("Verifies", "CONSOLE-014")]
     public async Task AnIdThatIsNotADiscordIdIsNeverLookedUp()
     {
         Assert.Null(await Names().HandleOf("not-an-id", CancellationToken.None));

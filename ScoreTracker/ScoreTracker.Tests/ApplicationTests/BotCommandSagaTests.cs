@@ -406,6 +406,7 @@ public sealed class BotCommandSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANDAPI-012")]
     public async Task PresetAutocompleteListsSavedSettingsForALinkedUser()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetUserByExternalLoginQuery>(), It.IsAny<CancellationToken>()))
@@ -425,6 +426,7 @@ public sealed class BotCommandSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANDAPI-012")]
     public async Task PresetAutocompleteReturnsNothingForAnUnlinkedUser()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetUserByExternalLoginQuery>(), It.IsAny<CancellationToken>()))
@@ -563,6 +565,7 @@ public sealed class BotCommandSagaTests
 
     [Fact]
     [Trait("Verifies", "VIDEO-005")]
+    [Trait("Verifies", "RANDAPI-010")]
     public async Task RandomDrawRendersACardWithVideoLinksForTheDrawnCharts()
     {
         var charts = SampleCharts();
@@ -586,6 +589,7 @@ public sealed class BotCommandSagaTests
 
     [Fact]
     [Trait("Verifies", "BOT-004")]
+    [Trait("Verifies", "RANDAPI-011")]
     public async Task RandomPresetNudgesAnUnlinkedUserToConnectDiscord()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetUserByExternalLoginQuery>(), It.IsAny<CancellationToken>()))

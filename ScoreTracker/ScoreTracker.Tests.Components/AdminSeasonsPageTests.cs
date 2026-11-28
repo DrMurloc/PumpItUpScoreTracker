@@ -59,6 +59,7 @@ public sealed class AdminSeasonsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-012")]
     public void EachSeasonSaysWhetherItIsRunningEndedOrSealed()
     {
         GivenSeasons(Season(2026, 4), Season(2026, 3, sealedAt: Now.AddDays(-20)), Season(2026, 2));
@@ -73,6 +74,7 @@ public sealed class AdminSeasonsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-012")]
     public void AnEmptyCalendarExplainsWhatTheTwoButtonsDo()
     {
         GivenSeasons();
@@ -84,6 +86,7 @@ public sealed class AdminSeasonsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-013")]
     public async Task RollNowPublishesTheSameMessageTheScheduleDoes()
     {
         GivenSeasons(Season(2026, 4));
@@ -96,6 +99,7 @@ public sealed class AdminSeasonsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-013")]
     public async Task BackfillPublishesItsOwnCommandAndSaysTheWorkIsInTheBackground()
     {
         GivenSeasons(Season(2026, 4));

@@ -89,6 +89,7 @@ public sealed class WebhookDeliveryTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
+    [Trait("Verifies", "DELIVERY-001")]
     public async Task APooledToolHearsAboutScoresOnlyWhileItsMakerHasDiscordLinked(bool makerHasDiscord)
     {
         SetupPooledTool(ToolWith(WebhookMode.ScorePush), makerHasDiscord);
@@ -104,6 +105,7 @@ public sealed class WebhookDeliveryTests
     [Theory]
     [InlineData(WebhookMode.ScorePush)]
     [InlineData(WebhookMode.PlayerPing)]
+    [Trait("Verifies", "DELIVERY-001")]
     public async Task APlayerRemovingTheirOwnDataTellsNobody(WebhookMode mode)
     {
         // Owner, 2026-08-11. Every publisher of an empty change set is a removal — the scoped
@@ -121,6 +123,7 @@ public sealed class WebhookDeliveryTests
     }
 
     [Fact]
+    [Trait("Verifies", "DELIVERY-004")]
     public async Task ScorePushCarriesTheChangesAndPingCarriesNone()
     {
         SetupTool(ToolWith(WebhookMode.ScorePush));
@@ -140,6 +143,7 @@ public sealed class WebhookDeliveryTests
     // A first-time import is thousands of scores; pushing them all would be thirty POSTs for one
     // player. Page one plus a link caps what we send by construction.
     [Fact]
+    [Trait("Verifies", "DELIVERY-004")]
     public async Task ABatchOverTheChunkSizeSendsOnePageAndFlagsMore()
     {
         SetupTool(ToolWith(WebhookMode.ScorePush));
@@ -153,6 +157,7 @@ public sealed class WebhookDeliveryTests
     }
 
     [Fact]
+    [Trait("Verifies", "DELIVERY-001")]
     public async Task AToolOnlySubscribedToOtherMixesIsSkipped()
     {
         SetupTool(ToolWith(WebhookMode.ScorePush, MixEnum.Phoenix2));
@@ -165,6 +170,8 @@ public sealed class WebhookDeliveryTests
     // Session mode is delivered inline during the import, where the sid exists. This consumer runs
     // after the fact and has no credential to forward.
     [Fact]
+    [Trait("Verifies", "DELIVERY-001")]
+    [Trait("Verifies", "PGSESS-009")]
     public async Task SessionModeIsNeverDeliveredFromTheScoreBatch()
     {
         SetupTool(ToolWith(WebhookMode.PiuGameSession));
@@ -196,6 +203,7 @@ public sealed class WebhookDeliveryTests
     }
 
     [Fact]
+    [Trait("Verifies", "DELIVERY-003")]
     public async Task TheScoringModelRidesThePlayerBlock()
     {
         SetupTool(ToolWith(WebhookMode.PlayerPing));
@@ -219,6 +227,8 @@ public sealed class WebhookDeliveryTests
     ///     protection at the persistence boundary — this is.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "DELIVERY-015")]
+    [Trait("Verifies", "PGSESS-008")]
     public void ASessionModeBodyIsNeverPersisted()
     {
         foreach (var status in Enum.GetValues<DeliveryStatus>())
@@ -226,6 +236,7 @@ public sealed class WebhookDeliveryTests
     }
 
     [Fact]
+    [Trait("Verifies", "DELIVERY-015")]
     public void OnlyBodiesThatCanStillBeUsedArePersisted()
     {
         Assert.True(WebhookRetention.ShouldPersistBody(WebhookMode.ScorePush, DeliveryStatus.Pending));
@@ -236,6 +247,7 @@ public sealed class WebhookDeliveryTests
     }
 
     [Fact]
+    [Trait("Verifies", "DELIVERY-010")]
     public void RetryBacksOffAndThenStops()
     {
         Assert.NotNull(WebhookRetry.NextAttemptAfter(1, Now));
@@ -246,6 +258,7 @@ public sealed class WebhookDeliveryTests
     // The whole point of the handshake: a URL nobody proved is not a destination. Skipped rather
     // than failed, so the console stays clean — nothing was attempted, so nothing failed.
     [Fact]
+    [Trait("Verifies", "DELIVERY-001")]
     public async Task AnUnverifiedEndpointIsSkippedEntirely()
     {
         var tool = Tool.Create(ToolId, Guid.NewGuid(), Name.From("Planner"), Now);

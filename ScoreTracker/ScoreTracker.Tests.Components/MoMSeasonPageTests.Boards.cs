@@ -16,6 +16,8 @@ namespace ScoreTracker.Tests.Components;
 public sealed partial class MoMSeasonPageTests
 {
     [Fact]
+    [Trait("Verifies", "MOM-016")]
+    [Trait("Verifies", "MOM-017")]
     public void YourStandingIsYourBestSessionAndTheSegmentsCarryIt()
     {
         SignIn();
@@ -35,6 +37,7 @@ public sealed partial class MoMSeasonPageTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-016")]
     public void TheBoardYouPlayedOpensFirst()
     {
         // Singles only: the page opens on Singles (D33) — Doubles is the default only when both or neither.
@@ -51,6 +54,7 @@ public sealed partial class MoMSeasonPageTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-016")]
     public void TheQueryStringPicksTheBoard()
     {
         Page();
@@ -61,6 +65,7 @@ public sealed partial class MoMSeasonPageTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-001")]
     public void PhoenixTwoShowsItsOwnBoards()
     {
         // D38: the Phoenix 2 boards are live, and the page treats them exactly as Phoenix's.
@@ -77,6 +82,7 @@ public sealed partial class MoMSeasonPageTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-022")]
     public void ASeasonWithoutThisMixBoardsYetSaysSoInOneLine()
     {
         // Between a season's creation and the daily heal (D43) a mix may have no boards.
@@ -95,6 +101,7 @@ public sealed partial class MoMSeasonPageTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-019")]
     public void ANewcomerGetsTheCardAndTheChipAndBothLandOnTheRulesPage()
     {
         // D44: a viewer who has never published a session — the logged-out viewer here — gets
@@ -116,6 +123,7 @@ public sealed partial class MoMSeasonPageTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-019")]
     public void AViewerWhoHasPublishedASessionKeepsOnlyTheChip()
     {
         SignIn();
@@ -128,6 +136,7 @@ public sealed partial class MoMSeasonPageTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-022")]
     public void NoSeasonYetIsOneCalmLine()
     {
         Mediator.Setup(m => m.Send(It.IsAny<GetMoMSeasonPageQuery>(), It.IsAny<CancellationToken>()))

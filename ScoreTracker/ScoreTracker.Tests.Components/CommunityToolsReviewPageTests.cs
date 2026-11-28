@@ -85,6 +85,7 @@ public sealed class CommunityToolsReviewPageTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "NAV-017")]
+    [Trait("Verifies", "REVIEW-001")]
     public void ANonAdminSeesNothingAndTheQueueIsNeverQueried()
     {
         GivenAdmin(false);
@@ -100,6 +101,7 @@ public sealed class CommunityToolsReviewPageTests : ComponentTestBase
 
     /// <summary>The three fields approval is actually about, plus who is asking.</summary>
     [Fact]
+    [Trait("Verifies", "REVIEW-004")]
     public void TheQueueShowsWhatPlayersWillSeeAndWhoRegisteredIt()
     {
         GivenAdmin(true);
@@ -114,6 +116,7 @@ public sealed class CommunityToolsReviewPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "REVIEW-004")]
     public void AnEmptyQueueSaysSoRatherThanRenderingNothing()
     {
         GivenAdmin(true);
@@ -125,6 +128,7 @@ public sealed class CommunityToolsReviewPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "REVIEW-005")]
     public void ApproveSendsTheCommand()
     {
         GivenAdmin(true);
@@ -142,6 +146,7 @@ public sealed class CommunityToolsReviewPageTests : ComponentTestBase
     ///     is the reason, so an empty one cannot be sent.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "REVIEW-006")]
     public void RejectAsksForAReasonBeforeSendingAnything()
     {
         GivenAdmin(true);
@@ -156,6 +161,7 @@ public sealed class CommunityToolsReviewPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "REVIEW-006")]
     public void RejectSendsTheReasonTheAdminTyped()
     {
         GivenAdmin(true);
@@ -180,6 +186,7 @@ public sealed class CommunityToolsReviewPageTests : ComponentTestBase
     ///     decision gets made.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "REVIEW-004")]
     public void ASessionModeToolCarriesTheExtraWarning()
     {
         GivenAdmin(true);
@@ -191,6 +198,7 @@ public sealed class CommunityToolsReviewPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "REVIEW-004")]
     public void AnOrdinaryToolDoesNotCarryTheSessionWarning()
     {
         GivenAdmin(true);
@@ -203,6 +211,7 @@ public sealed class CommunityToolsReviewPageTests : ComponentTestBase
 
     /// <summary>The account DrMurloc messages, and the one click that gets him there.</summary>
     [Fact]
+    [Trait("Verifies", "REVIEW-004")]
     public void TheQueueShowsTheMakersLinkedDiscordAndOpensTheirProfile()
     {
         GivenAdmin(true);
@@ -215,6 +224,7 @@ public sealed class CommunityToolsReviewPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "REVIEW-004")]
     public void AMakerWithNoDiscordLinkedReadsNotLinked()
     {
         GivenAdmin(true);

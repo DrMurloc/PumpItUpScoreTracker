@@ -117,6 +117,7 @@ public sealed class MarchOfMurlocsTests : IAsyncLifetime
 
     /// <summary>A Phoenix 2 visitor sees the season's Phoenix 2 board, live and empty, not a notice (D38).</summary>
     [Fact]
+    [Trait("Verifies", "MOM-001")]
     public async Task APhoenixTwoVisitorSeesThePhoenixTwoBoard()
     {
         await _browser.AddCookiesAsync(new[]

@@ -16,6 +16,8 @@ namespace ScoreTracker.Tests.ApplicationTests;
 public sealed class MoMReadHandlerSessionTests
 {
     [Fact]
+    [Trait("Verifies", "MOMBRK-003")]
+    [Trait("Verifies", "MOMBRK-007")]
     public async Task ASessionCarriesItsPlaceItsFourNumbersAndWhereEachStandsOnTheBoard()
     {
         var w = MoMReadHandlerWorld.Build();
@@ -46,6 +48,7 @@ public sealed class MoMReadHandlerSessionTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-016")]
     public async Task TheOwnersPastSessionsWalkTheBoardLineageOnly()
     {
         var w = MoMReadHandlerWorld.Build();
@@ -59,6 +62,7 @@ public sealed class MoMReadHandlerSessionTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-001")]
     public async Task ADraftIsItsOwnersAlone()
     {
         var w = MoMReadHandlerWorld.Build();
@@ -78,6 +82,7 @@ public sealed class MoMReadHandlerSessionTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-001")]
     public async Task AnUnknownSessionIsNull()
     {
         var w = MoMReadHandlerWorld.Build();
@@ -85,6 +90,7 @@ public sealed class MoMReadHandlerSessionTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-009")]
     public async Task AChartTheCatalogNoLongerKnowsDropsFromTheListNotFromTheTotal()
     {
         var w = MoMReadHandlerWorld.Build();

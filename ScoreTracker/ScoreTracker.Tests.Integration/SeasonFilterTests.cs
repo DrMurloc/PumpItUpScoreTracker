@@ -71,6 +71,7 @@ public sealed class SeasonFilterTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-006")]
     public async Task ARecordReadSeesTheAllTimeBestAndNotTheSeasonsRow()
     {
         var userId = await _seed.SeedUserAsync();
@@ -98,6 +99,7 @@ public sealed class SeasonFilterTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-011")]
     public async Task AStatsReadSeesTheAllTimeRowAndNotTheSeasonsRow()
     {
         var userId = Guid.NewGuid();
@@ -121,6 +123,7 @@ public sealed class SeasonFilterTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-011")]
     public async Task AFolderReadSeesTheAllTimeFolderAndNotTheSeasonsRow()
     {
         var userId = Guid.NewGuid();
@@ -230,6 +233,7 @@ public sealed class SeasonFilterTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-011")]
     public async Task DeletingASeasonsRecordLeavesTheAllTimeOneAndAWipeTakesBoth()
     {
         var userId = await _seed.SeedUserAsync();
@@ -256,6 +260,7 @@ public sealed class SeasonFilterTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-011")]
     public async Task AStatsWriteThatNamesTheSeasonLandsBesideTheAllTimeRowAndReadsBackAlone()
     {
         var userId = Guid.NewGuid();

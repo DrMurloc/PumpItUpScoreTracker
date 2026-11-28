@@ -74,6 +74,7 @@ public sealed class RandomizerSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESET-001")]
     public async Task SaveUserRandomSettingsDelegatesToRepositoryWithCurrentUser()
     {
         var (accessor, userId) = UserAccessor();
@@ -92,6 +93,7 @@ public sealed class RandomizerSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESET-005")]
     public async Task DeleteRandomSettingsDelegatesToRepositoryWithCurrentUser()
     {
         var (accessor, userId) = UserAccessor();
@@ -108,6 +110,8 @@ public sealed class RandomizerSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "DRAWSET-006")]
+    [Trait("Verifies", "DRAWSET-009")]
     public async Task GetIncludedRandomChartsReturnsChartsWithNonZeroLevelWeight()
     {
         var (accessor, userId) = UserAccessor();
@@ -126,6 +130,7 @@ public sealed class RandomizerSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "DRAWSET-011")]
     public async Task GetIncludedRandomChartsExcludesChartsWithoutScoringLevelWhenUseScoringLevelsIsTrue()
     {
         var (accessor, userId) = UserAccessor();
@@ -147,6 +152,7 @@ public sealed class RandomizerSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "DRAWSET-012")]
     public async Task GetIncludedRandomChartsAppliesLetterGradeFilterAgainstUserScores()
     {
         var (accessor, userId) = UserAccessor();
@@ -174,6 +180,7 @@ public sealed class RandomizerSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "DRAWSET-012")]
     public async Task GetIncludedRandomChartsClearStatusTrueRequiresClearedScore()
     {
         var (accessor, userId) = UserAccessor();
@@ -201,6 +208,7 @@ public sealed class RandomizerSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "DRAWSET-013")]
     public async Task GetRandomChartsReturnsRequestedCountUsingWeightedRandomGenerator()
     {
         var (accessor, userId) = UserAccessor();
@@ -228,6 +236,7 @@ public sealed class RandomizerSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "DRAWSET-013")]
     public async Task GetRandomChartsReturnsAllIncludedWhenCountExceedsAvailableAndRepeatsDisallowed()
     {
         var (accessor, userId) = UserAccessor();
@@ -248,6 +257,7 @@ public sealed class RandomizerSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "DRAWSET-017")]
     public async Task GetRandomChartsOrdersByDecreasingLevelWhenRequested()
     {
         var (accessor, userId) = UserAccessor();
@@ -304,6 +314,7 @@ public sealed class RandomizerSagaTests
 
     [Fact]
     [Trait("Verifies", "VERSION-005")]
+    [Trait("Verifies", "DRAWSET-009")]
     public async Task GetIncludedRandomChartsWithDebutTrueKeepsOnlyChartsThatFirstAppearedInTheMix()
     {
         var (accessor, userId) = UserAccessor();
@@ -385,6 +396,7 @@ public sealed class RandomizerSagaTests
     // A half-double is weighted out of the doubles bucket. Before the folder became a category
     // it fell through to the co-op branch and read PlayerCountWeights[1], which is not a key.
     [Fact]
+    [Trait("Verifies", "DRAWSET-006")]
     public async Task HalfDoublesAreWeightedOutOfTheDoublesBucket()
     {
         var (accessor, userId) = UserAccessor();
@@ -423,6 +435,7 @@ public sealed class RandomizerSagaTests
     // The three minimum passes each re-draw with one bucket carried over, and each picked the
     // bucket by matching the chart type exactly before the folder became a category.
     [Fact]
+    [Trait("Verifies", "DRAWSET-015")]
     public async Task AMinimumPerChartTypeDrawsFromEachFoldersOwnWeights()
     {
         var (accessor, userId) = UserAccessor();
@@ -447,6 +460,7 @@ public sealed class RandomizerSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "DRAWSET-015")]
     public async Task AMinimumPerFolderAndLevelReadsHalfDoublesAsDoubles()
     {
         var (accessor, userId) = UserAccessor();
@@ -468,6 +482,7 @@ public sealed class RandomizerSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "DRAWSET-015")]
     public async Task ABucketMinimumFillsEveryFolderTheBucketNames()
     {
         var (accessor, userId) = UserAccessor();
@@ -493,6 +508,7 @@ public sealed class RandomizerSagaTests
     // built: KeyNotFoundException, a 500 on /ChartRandomizer and on api/v2/charts/random.
     // Repeats being on is what got it past the too-small-pool early return.
     [Fact]
+    [Trait("Verifies", "DRAWSET-013")]
     public async Task ADrawThatReachesNoChartComesBackEmptyRatherThanThrowing()
     {
         var (accessor, userId) = UserAccessor();
@@ -511,6 +527,7 @@ public sealed class RandomizerSagaTests
     // The same hole one level down: a minimum pass re-enters the draw with one bucket carried,
     // so a co-op minimum on a mix with no co-op charts was its own empty pool.
     [Fact]
+    [Trait("Verifies", "DRAWSET-016")]
     public async Task AMinimumWhoseOwnLegReachesNothingDoesNotSinkTheDraw()
     {
         var (accessor, userId) = UserAccessor();

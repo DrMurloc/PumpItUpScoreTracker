@@ -45,6 +45,7 @@ public sealed class ToolInvitePageTests : ComponentTestBase
     // A refusal the player cannot see coming is what crashed this page, so a tool that cannot take
     // players says why instead of offering a button that would be refused.
     [Fact]
+    [Trait("Verifies", "TOOLDIR-016")]
     public void AToolThatCannotTakePlayersGivesTheReasonInsteadOfConnect()
     {
         SignedIn();
@@ -59,6 +60,7 @@ public sealed class ToolInvitePageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TOOLDIR-016")]
     public void ALoggedOutVisitorGetsTheSameReasonAndNoSignIn()
     {
         CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(false);
@@ -73,6 +75,7 @@ public sealed class ToolInvitePageTests : ComponentTestBase
     // A direct connection outlives the maker unlinking Discord, so a player who already connected is
     // shown that connection rather than told nothing has been shared.
     [Fact]
+    [Trait("Verifies", "TOOLDIR-016")]
     public void APlayerAlreadyConnectedSeesTheirConnectionWhenTheToolCannotTakePlayers()
     {
         SignedIn();
@@ -92,6 +95,7 @@ public sealed class ToolInvitePageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TOOLDIR-016")]
     public void AToolThatCanTakePlayersStillOffersConnect()
     {
         SignedIn();
@@ -117,6 +121,7 @@ public sealed class ToolInvitePageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TOOLDIR-016")]
     public void SigningInFromTheInviteComesBackToIt()
     {
         CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(false);

@@ -486,6 +486,7 @@ public sealed class OfficialLeaderboardSagaTests
     // port. There is no per-import flag left to pass.
     [Fact]
     [Trait("Verifies", "IMPMAP-001")]
+    [Trait("Verifies", "PGSESS-001")]
     public async Task ImportOffersTheSessionToTheToolsThePlayerGrantedIt()
     {
         var f = ArrangeImport();
@@ -502,6 +503,7 @@ public sealed class OfficialLeaderboardSagaTests
     [Fact]
     [Trait("Verifies", "IMPMAP-001")]
     [Trait("Verifies", "IMPMAP-017")]
+    [Trait("Verifies", "PGSESS-010")]
     public async Task AFailedSessionDeliveryNeitherAbortsTheImportNorSurfacesToThePlayer()
     {
         var f = ArrangeImport();

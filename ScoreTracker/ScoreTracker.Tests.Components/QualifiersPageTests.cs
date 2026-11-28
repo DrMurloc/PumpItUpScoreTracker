@@ -81,6 +81,7 @@ public sealed class QualifiersPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-002")]
     public void TheChartPoolRendersWhenSignedOut()
     {
         var charts = new[] { BuildChart("Alpha", 22), BuildChart("Beta", 23) };
@@ -96,6 +97,7 @@ public sealed class QualifiersPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-006")]
     public void SignedOutSeesAPromptToStartRatherThanAStanding()
     {
         var charts = new[] { BuildChart("Alpha", 22) };
@@ -109,6 +111,7 @@ public sealed class QualifiersPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-005")]
     public void TheBoardCarriesAChipPerCountingPlay()
     {
         var chartA = BuildChart("Alpha", 22);
@@ -133,6 +136,7 @@ public sealed class QualifiersPageTests : ComponentTestBase
     ///     thousands separator is the whole point — 996,770, not 996770.00.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "QUAL-005")]
     public void RawScoreScoringPrintsWholeNumbersWithSeparators()
     {
         var chart = BuildChart("Alpha", 22);
@@ -152,6 +156,7 @@ public sealed class QualifiersPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-005")]
     public void RatingScoringKeepsTwoDecimalsBecauseTheySeparatePeople()
     {
         var chart = BuildChart("Alpha", 22);
@@ -169,6 +174,7 @@ public sealed class QualifiersPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-009")]
     public void SignedOutMustNameThemselvesBeforeSubmitting()
     {
         var chart = BuildChart("Alpha", 22);
@@ -184,6 +190,7 @@ public sealed class QualifiersPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-013")]
     public void NoPhotoUrlReachesThePlayerMarkup()
     {
         var chart = BuildChart("Alpha", 22);
@@ -202,6 +209,7 @@ public sealed class QualifiersPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-005")]
     public void EntrantsWithoutScoresSitBelowTheLadderRatherThanHoldingARank()
     {
         var chart = BuildChart("Alpha", 22);
@@ -216,6 +224,7 @@ public sealed class QualifiersPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-007")]
     public void TheLegendOnlyNamesStatesThatAreOnScreen()
     {
         var charts = new[] { BuildChart("Alpha", 22), BuildChart("Beta", 23) };
@@ -236,6 +245,7 @@ public sealed class QualifiersPageTests : ComponentTestBase
     ///     was gated on its negation. A suggested chart must carry the ring AND the caption.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "QUAL-008")]
     public void ASuggestedChartIsPaintedAndAppearsInTheLegend()
     {
         var suggestedChart = BuildChart("Alpha", 22);
@@ -253,6 +263,7 @@ public sealed class QualifiersPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-008")]
     public void ASuggestionNeverOutranksAScoreYouAlreadyPosted()
     {
         var chart = BuildChart("Alpha", 22);
@@ -272,6 +283,7 @@ public sealed class QualifiersPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-003")]
     public void AClosedEventSaysSoInsteadOfHidingTheAction()
     {
         var chart = BuildChart("Alpha", 22);
@@ -312,6 +324,7 @@ public sealed class QualifiersPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-006")]
     public void TheStandingPanelPrintsThePlaceAndTheGapToTheRungAbove()
     {
         var chart = BuildChart("Alpha", 22);

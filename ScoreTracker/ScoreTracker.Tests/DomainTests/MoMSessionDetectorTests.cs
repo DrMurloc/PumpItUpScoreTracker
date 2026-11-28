@@ -22,6 +22,7 @@ public sealed class MoMSessionDetectorTests
     // ---- D32: does this night hold a session-shaped window? ----------------------------------
 
     [Fact]
+    [Trait("Verifies", "MOMREC-016")]
     public void ThePublicPlayersEighthOfAugustNightIsASessionAndDrMurlocsFourteenthIsNot()
     {
         var found = MoMSessionDetector.FindSessionWindow(AugustEighth(), Window, MaxRest);
@@ -37,6 +38,7 @@ public sealed class MoMSessionDetectorTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-016")]
     public void TheWindowSlidesSoANightsOwnStartAndEndDoNotMatter()
     {
         // The same run, with an hour of nothing in front of it and a stray play behind.
@@ -53,6 +55,7 @@ public sealed class MoMSessionDetectorTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-016")]
     public void PlaysOfTheOtherTypeInsideTheWindowBecomeRestRatherThanBeingIgnored()
     {
         // Four Doubles that would fit comfortably, with a Singles set wedged between them: the
@@ -74,6 +77,7 @@ public sealed class MoMSessionDetectorTests
     // ---- §11.4: the import dialog's blocks and checks -----------------------------------------
 
     [Fact]
+    [Trait("Verifies", "MOMREC-009")]
     public void ANightSplitsWhereTheMachineSatIdleLongerThanFifteenMinutes()
     {
         var blocks = MoMSessionDetector.Split(AugustFourteenth());
@@ -85,6 +89,7 @@ public sealed class MoMSessionDetectorTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-009")]
     public void AnUninterruptedNightIsOneBlock()
     {
         Assert.Single(MoMSessionDetector.Split(AugustEighth()));
@@ -92,6 +97,7 @@ public sealed class MoMSessionDetectorTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-009")]
     public void TheDialogOpensOnTheBlockThatWouldPutTheMostChartsOnTheBoard()
     {
         var suggested = MoMSessionDetector.Suggest(AugustFourteenth(), ChartType.Double, Window);
@@ -103,6 +109,7 @@ public sealed class MoMSessionDetectorTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-010")]
     public void TheLateBlockCountsItsChartsOnceAndReportsWhatItLeftOut()
     {
         var checks = MoMSessionDetector.Check(AugustFourteenth(), 14, 23, ChartType.Double, Window);
@@ -122,6 +129,7 @@ public sealed class MoMSessionDetectorTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-010")]
     public void SelectingTwoBlocksWarnsOnTheWallClockAndNamesTheBreakInTheMiddle()
     {
         var night = AugustFourteenth();
@@ -145,6 +153,7 @@ public sealed class MoMSessionDetectorTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-010")]
     public void SongTimeOverTheWindowBeforeTheLastChartIsAHardBlock()
     {
         // Fifty-three two-minute charts: 1:44 before the last one, so it still fits.
@@ -160,6 +169,7 @@ public sealed class MoMSessionDetectorTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-010")]
     public void TheClosingChartMayOverhangTheWindow()
     {
         // 1:44 of song, then a four-minute closer that starts inside and runs past the end.
@@ -173,6 +183,7 @@ public sealed class MoMSessionDetectorTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-009")]
     public void AGapIsMeasuredFromWhenTheEarlierSongEndedAndNeverGoesNegative()
     {
         var plays = new[]
@@ -287,6 +298,7 @@ public sealed class MoMSessionDetectorTests
     });
 
     [Fact]
+    [Trait("Verifies", "MOMREC-010")]
     public void ADraftWithChartsInItSpendsOnlyTheWindowThatIsLeft()
     {
         var night = AugustFourteenth();
@@ -303,6 +315,7 @@ public sealed class MoMSessionDetectorTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-010")]
     public void ChartsTheDraftAlreadyHoldsCostNoneOfTheWindow()
     {
         var night = AugustFourteenth();

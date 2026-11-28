@@ -85,6 +85,7 @@ public sealed class V2PlayersListApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SHARE-009")]
     public async Task EachRowCarriesTheProfileAndOneTagNewestMixFirst()
     {
         var result = await Controller(ThirdUserId, ApiTestData.PrivateUserId, ApiTestData.PublicUserId)
@@ -126,6 +127,7 @@ public sealed class V2PlayersListApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SHARE-009")]
     public async Task AnAccountThatNoLongerExistsIsLeftOutOfThePage()
     {
         var result = await Controller(ApiTestData.PublicUserId, VanishedUserId).GetPlayers();

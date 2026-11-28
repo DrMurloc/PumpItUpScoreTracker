@@ -194,6 +194,7 @@ public sealed class RecordObservedPlaysHandlerTests
     private static readonly SeasonId Season = SeasonId.From(PlayedAt.Year, (PlayedAt.Month - 1) / 3 + 1);
 
     [Fact]
+    [Trait("Verifies", "SEASON-007")]
     public async Task ABrokenRunDoesNotBecomeASeasonalBestForAPlayerWhoOptedOut()
     {
         // Every dated play is journaled either way — a fail is history — but the all-time best list
@@ -217,6 +218,7 @@ public sealed class RecordObservedPlaysHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-007")]
     public async Task ABrokenRunIsASeasonalBestForAPlayerWhoOptedIn()
     {
         var ctx = new HandlerContext();

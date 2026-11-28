@@ -92,6 +92,7 @@ public sealed class CommunityToolsAnnouncementTests : ComponentTestBase
     ///     that predates the page is missing that flag exactly as a brand-new one is.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SHARE-013")]
     public void ConsidersTheNoticeForAnAccountThatNeverWalkedSetup()
     {
         RenderComponent<CommunityToolsAnnouncement>();
@@ -102,6 +103,7 @@ public sealed class CommunityToolsAnnouncementTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SHARE-013")]
     public void StaysQuietForAnAccountThatAlreadySawIt()
     {
         _uiSettings.Setup(u => u.GetSetting(SeenKey, It.IsAny<CancellationToken>(), null))
@@ -113,6 +115,7 @@ public sealed class CommunityToolsAnnouncementTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SHARE-013")]
     public void StaysQuietForAnAnonymousVisitor()
     {
         CurrentUser.Setup(c => c.IsLoggedIn).Returns(false);

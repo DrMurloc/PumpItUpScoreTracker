@@ -93,6 +93,7 @@ public sealed class MoMOnRampHandlerTests
             CancellationToken.None);
 
     [Fact]
+    [Trait("Verifies", "MOMREC-015")]
     public async Task WithNoLiveSeasonThereIsNothingToOffer()
     {
         _fixture.Season("Winter 2025", Now.AddYears(-1), Now.AddMonths(-10));
@@ -101,6 +102,7 @@ public sealed class MoMOnRampHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-017")]
     public async Task ANightTooRestfulToBeASessionStillGetsTheQuietLinksBoard()
     {
         LiveSeason();
@@ -116,6 +118,7 @@ public sealed class MoMOnRampHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-016")]
     public async Task ASessionShapedNightNamesTheBoardAndTheNumbersThatDecidedIt()
     {
         LiveSeason();
@@ -134,6 +137,7 @@ public sealed class MoMOnRampHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-016")]
     public async Task TheCandidateFollowsTheChartTypeThatWasActuallyPlayed()
     {
         LiveSeason();
@@ -146,6 +150,7 @@ public sealed class MoMOnRampHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-015")]
     public async Task ANightAlreadyOnABoardWearsTheChipAndOffersNoCandidate()
     {
         var season = LiveSeason();
@@ -172,6 +177,7 @@ public sealed class MoMOnRampHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-015")]
     public async Task AHandEnteredSessionNeverClaimsANightItMayNotBe()
     {
         var season = LiveSeason();
@@ -189,6 +195,7 @@ public sealed class MoMOnRampHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-015")]
     public async Task SomeoneElsesSessionOnTheSameBoardIsNotYourNight()
     {
         LiveSeason();
@@ -205,6 +212,7 @@ public sealed class MoMOnRampHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-016")]
     public async Task ANightBuriedUnderLaterPlaysIsStillFound()
     {
         LiveSeason();

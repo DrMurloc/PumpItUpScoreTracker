@@ -44,6 +44,7 @@ public sealed class SeasonalBestWriterTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-007")]
     public async Task AnInWindowPlayIsWrittenToTheSeasonThatHoldsIt()
     {
         var records = new Mock<IPhoenixRecordRepository>();
@@ -57,6 +58,7 @@ public sealed class SeasonalBestWriterTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-006")]
     public async Task APlayBelowTheAllTimeBestIsStillTheSeasonsBest()
     {
         // The whole point of the observed-plays path: the season's pool starts empty, so a run the
@@ -74,6 +76,7 @@ public sealed class SeasonalBestWriterTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-007")]
     public async Task AnUpscoreWearingAPreSeasonDateLandsOnTheRunningSeason()
     {
         var records = new Mock<IPhoenixRecordRepository>();
@@ -88,6 +91,7 @@ public sealed class SeasonalBestWriterTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-007")]
     public async Task AFirstEverImportersOldCardsWriteNothing()
     {
         var records = new Mock<IPhoenixRecordRepository>();
@@ -102,6 +106,7 @@ public sealed class SeasonalBestWriterTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-007")]
     public async Task AManualEntryNeverSeedsASeason()
     {
         var records = new Mock<IPhoenixRecordRepository>();
@@ -115,6 +120,7 @@ public sealed class SeasonalBestWriterTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-006")]
     public async Task SeveralRunsOfOneChartCostOneReadAndOneWrite()
     {
         // A recent window holds an evening of the same song. Only the best of them is the season's.
@@ -136,6 +142,7 @@ public sealed class SeasonalBestWriterTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-005")]
     public async Task AnImportThatStraddlesABoundaryWritesOnlyTheRunningSeason()
     {
         // No grace (D13): one import, two plays, and the September one is simply lost. Only Fall is
@@ -156,6 +163,7 @@ public sealed class SeasonalBestWriterTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-006")]
     public async Task ARunThatDoesNotBeatTheSeasonsStandingRowIsLeftAlone()
     {
         var records = new Mock<IPhoenixRecordRepository>();
@@ -171,6 +179,7 @@ public sealed class SeasonalBestWriterTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-006")]
     public async Task AStageBreakIsNeverASeasonsBest()
     {
         var records = new Mock<IPhoenixRecordRepository>();
@@ -185,6 +194,7 @@ public sealed class SeasonalBestWriterTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-001")]
     public async Task PhoenixOneNeverGetsASeasonalRowNoMatterWhatItImports()
     {
         // Phoenix 1 has no seasons and never will (§1). The rollup and the backfill both skip it, so
@@ -200,6 +210,7 @@ public sealed class SeasonalBestWriterTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-005")]
     public async Task BeforeTheFirstRollTheWriterDoesNotEvenReadTheRecordTable()
     {
         var records = new Mock<IPhoenixRecordRepository>();
@@ -212,6 +223,7 @@ public sealed class SeasonalBestWriterTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-008")]
     public async Task ANamedSeasonIsWrittenWhateverTheClockAndTheCalendarSay()
     {
         // The backfill's entry point. A rebuild replays a window that has closed, so the counting
@@ -232,6 +244,7 @@ public sealed class SeasonalBestWriterTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-008")]
     public async Task ANamedSeasonStillRespectsTheStageBreakAndPhoenixOneGates()
     {
         var records = new Mock<IPhoenixRecordRepository>();

@@ -37,6 +37,7 @@ public sealed class MoMRulesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-024")]
     public void TheGradeTableIsReadOffTheContractWithImagesForEveryRung()
     {
         var cut = RenderComponent<Rules>();
@@ -64,6 +65,7 @@ public sealed class MoMRulesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-024")]
     public void TheWorkedExampleAndTheContinuousSentenceCarryTheEngineNumbers()
     {
         var cut = RenderComponent<Rules>();
@@ -80,6 +82,7 @@ public sealed class MoMRulesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-024")]
     public void TheGraphicsAreInlineSvgAndTheLiveQuarterIsLit()
     {
         var cut = RenderComponent<Rules>();
@@ -115,6 +118,7 @@ public sealed class MoMRulesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-001")]
     public void ThePageNamesTheViewerMixInTheEyebrowOnly()
     {
         _mix = MixEnum.Phoenix;

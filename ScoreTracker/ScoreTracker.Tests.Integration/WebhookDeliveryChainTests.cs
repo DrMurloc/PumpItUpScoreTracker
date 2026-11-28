@@ -115,6 +115,7 @@ public sealed class WebhookDeliveryChainTests : IAsyncLifetime, IDisposable
     }
 
     [Fact]
+    [Trait("Verifies", "DELIVERY-002")]
     public async Task ADeliveryReachesTheMakerAndTheQueueRecordsIt()
     {
         _maker.Given(Request.Create().WithPath("/hook").UsingPost())
@@ -140,6 +141,8 @@ public sealed class WebhookDeliveryChainTests : IAsyncLifetime, IDisposable
     ///     flight is a delivery that dies with the process, with no trace and no retry.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "DELIVERY-008")]
+    [Trait("Verifies", "DELIVERY-013")]
     public async Task AFailedDeliveryIsQueuedWithItsBodyAndAnAttemptTime()
     {
         _maker.Given(Request.Create().WithPath("/hook").UsingPost())
@@ -163,6 +166,7 @@ public sealed class WebhookDeliveryChainTests : IAsyncLifetime, IDisposable
     ///     over a delivery gets it on the next pass instead of losing it.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "DELIVERY-010")]
     public async Task TheRetrySweepReDeliversWhatFailed()
     {
         _maker.Given(Request.Create().WithPath("/hook").UsingPost())
@@ -190,6 +194,7 @@ public sealed class WebhookDeliveryChainTests : IAsyncLifetime, IDisposable
     ///     follow them somewhere nobody has proven they own.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "DELIVERY-012")]
     public async Task ARetryStopsIfTheUrlChangedAndWasNotReVerified()
     {
         _maker.Given(Request.Create().WithPath("/hook").UsingPost())
@@ -211,6 +216,9 @@ public sealed class WebhookDeliveryChainTests : IAsyncLifetime, IDisposable
     ///     and a real socket: a session delivery goes out and leaves nothing behind.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "DELIVERY-013")]
+    [Trait("Verifies", "PGSESS-001")]
+    [Trait("Verifies", "PGSESS-008")]
     public async Task ASessionDeliveryIsSentAndNeverWrittenDown()
     {
         _maker.Given(Request.Create().WithPath("/hook").UsingPost())
@@ -244,6 +252,7 @@ public sealed class WebhookDeliveryChainTests : IAsyncLifetime, IDisposable
     ///     ourselves.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "DELIVERY-011")]
     public async Task ASecondSweepFindsNothingWhileTheFirstStillHoldsTheRows()
     {
         _maker.Given(Request.Create().WithPath("/hook").UsingPost())

@@ -60,6 +60,8 @@ public sealed class DrawSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RAND-004")]
+    [Trait("Verifies", "SPECTATE-006")]
     public async Task PersonalDrawIsCreatedForTheCurrentUserAndPublishesDrawUpdated()
     {
         LogIn();
@@ -124,6 +126,7 @@ public sealed class DrawSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SPECTATE-006")]
     public async Task RedrawRefillsTheDrawUnderItsContextAuthorization()
     {
         LogIn();
@@ -175,6 +178,7 @@ public sealed class DrawSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SPECTATE-006")]
     public async Task OrganizersDeleteMatchesAndPublish()
     {
         LogIn();
@@ -191,6 +195,8 @@ public sealed class DrawSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SPECTATE-001")]
+    [Trait("Verifies", "SPECTATE-006")]
     public async Task OrganizersRenameAMatchAndTheSlugNeverMoves()
     {
         LogIn();
@@ -249,6 +255,8 @@ public sealed class DrawSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RAND-012")]
+    [Trait("Verifies", "SPECTATE-006")]
     public async Task SettingACardStateAuthorizesAgainstTheDrawsContextAndPublishes()
     {
         LogIn();
@@ -268,6 +276,7 @@ public sealed class DrawSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SPECTATE-006")]
     public async Task ClearingVetoedCardsReturnsTheCompactedDraw()
     {
         LogIn();
@@ -283,6 +292,7 @@ public sealed class DrawSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RAND-001")]
     public async Task ActiveDrawQueryReturnsNullWhenLoggedOut()
     {
         _currentUser.SetupGet(c => c.IsLoggedIn).Returns(false);
@@ -431,6 +441,7 @@ public sealed class DrawSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESET-006")]
     public async Task ShareLinkMintsThroughTheRepositoryForTheCurrentUser()
     {
         LogIn();

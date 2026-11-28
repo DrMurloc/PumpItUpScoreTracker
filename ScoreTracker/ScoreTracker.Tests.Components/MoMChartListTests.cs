@@ -33,6 +33,8 @@ public sealed class MoMChartListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-012")]
+    [Trait("Verifies", "MOMBRK-014")]
     public void ComfortableIsTheJacketCardWithTheStackedScoreAndThePointsChip()
     {
         var cut = Render(UiDensity.Comfortable);
@@ -50,6 +52,8 @@ public sealed class MoMChartListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-012")]
+    [Trait("Verifies", "MOMBRK-013")]
     public void CompactIsTheStickerWithTheGradeAndThePointsAndASecondLineForAnUnprintedSort()
     {
         var plain = Render(UiDensity.Compact);
@@ -63,6 +67,8 @@ public sealed class MoMChartListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-012")]
+    [Trait("Verifies", "MOMBRK-013")]
     public void TableKeepsThePlayOrderNumberWhateverTheSort()
     {
         var cut = Render(UiDensity.Table, MoMChartList.ChartSort.Points);
@@ -78,6 +84,7 @@ public sealed class MoMChartListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-014")]
     public async Task EveryDensityOpensTheChartFromItsJacket()
     {
         foreach (var (density, selector) in new[]

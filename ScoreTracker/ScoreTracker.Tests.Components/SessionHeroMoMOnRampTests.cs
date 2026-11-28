@@ -43,6 +43,7 @@ public sealed class SessionHeroMoMOnRampTests : ComponentTestBase
             .Add(h => h.MoM, onRamp));
 
     [Fact]
+    [Trait("Verifies", "MOMREC-017")]
     public void ANightWithNothingSpecialAboutItStillOffersTheQuietLink()
     {
         var cut = Render(new MoMOnRamp(Board, null, null));
@@ -55,6 +56,8 @@ public sealed class SessionHeroMoMOnRampTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-015")]
+    [Trait("Verifies", "MOMREC-016")]
     public void ASessionShapedNightGetsTheCalloutWithTheNumbersThatDecidedIt()
     {
         // The 8 August night: 31 Doubles charts, 61.5 minutes of song, 43.5 of rest in 1:45.
@@ -78,6 +81,7 @@ public sealed class SessionHeroMoMOnRampTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-016")]
     public void StageBreaksInsideTheWindowAreCountedInTheCallout()
     {
         var candidate = new MoMSessionCandidate(Board, ChartType.Single, 24,
@@ -91,6 +95,7 @@ public sealed class SessionHeroMoMOnRampTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-015")]
     public void ANightAlreadyOnABoardWearsTheChipAndNothingElse()
     {
         var recorded = new MoMRecordedNight(Guid.NewGuid(), ChartType.Double, 1, 42, 59319);
@@ -106,6 +111,7 @@ public sealed class SessionHeroMoMOnRampTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-015")]
     public void ASessionAskedNothingOfMarchOfMurlocsSaysNothingAboutIt()
     {
         var cut = Render(null);

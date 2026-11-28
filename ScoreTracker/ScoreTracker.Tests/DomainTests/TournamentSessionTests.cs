@@ -44,6 +44,7 @@ public sealed class TournamentSessionTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-012")]
     public void CanAddAllowsAClosingChartThatOverhangsTheWindow()
     {
         // The window governs when a chart may start, not when it must finish (the Gargoyle
@@ -60,6 +61,7 @@ public sealed class TournamentSessionTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-012")]
     public void CanAddReturnsFalseOnceEnteredDurationsFillTheWindow()
     {
         // Every chart is provisionally the last; once the durations already entered reach
@@ -77,6 +79,7 @@ public sealed class TournamentSessionTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-012")]
     public void RestTimeFloorsAtZeroWhenTheClosingChartOverhangs()
     {
         var config = Config();
@@ -105,6 +108,7 @@ public sealed class TournamentSessionTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-012")]
     public void ARepeatedChartMayEnterAgainAndTheBetterPlayStays()
     {
         // D39: play a chart twice and only the better score counts; the other never enters.
@@ -130,6 +134,7 @@ public sealed class TournamentSessionTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-012")]
     public void ATieKeepsThePlayAlreadyHeld()
     {
         var config = Config();
@@ -144,6 +149,7 @@ public sealed class TournamentSessionTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-012")]
     public void ABetterPlayOfAHeldChartEntersEvenWhenTheWindowIsFull()
     {
         // A replacement adds no duration, so the full-window rule does not apply to it.

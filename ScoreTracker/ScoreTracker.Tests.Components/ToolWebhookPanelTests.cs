@@ -73,6 +73,7 @@ public sealed class ToolWebhookPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HOOKS-010")]
     public void VerifyIsOfferedForASavedUrl()
     {
         var panel = Render(Configured());
@@ -86,6 +87,7 @@ public sealed class ToolWebhookPanelTests : ComponentTestBase
     ///     maker has already moved off.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "HOOKS-010")]
     public void VerifyIsWithheldWhileTheBoxHoldsAnUnsavedUrl()
     {
         var panel = Render(Configured());
@@ -102,6 +104,7 @@ public sealed class ToolWebhookPanelTests : ComponentTestBase
     ///     Verify permanently for anyone whose endpoint is a bare host.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "HOOKS-010")]
     public void ATrailingSlashFromTheServerIsNotAnUnsavedEdit()
     {
         var panel = Render(Configured("https://planner.example/"));
@@ -112,6 +115,7 @@ public sealed class ToolWebhookPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HOOKS-010")]
     public void VerifyIsWithheldUntilAVerificationSecretExists()
     {
         var panel = Render(Configured(hasSecret: false));
@@ -125,6 +129,7 @@ public sealed class ToolWebhookPanelTests : ComponentTestBase
     ///     record — Verify above all — stays gated on what it replaced otherwise.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "HOOKS-009")]
     public void SavingAsksTheParentToRereadTheRecord()
     {
         var reloads = 0;
@@ -141,6 +146,7 @@ public sealed class ToolWebhookPanelTests : ComponentTestBase
     ///     new tool failed on a rule about a field the maker cannot see.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "HOOKS-007")]
     public void AFirstHeaderValueSavesWithNoStoredHeaderName()
     {
         var panel = Render(Configured(hasHeader: false));

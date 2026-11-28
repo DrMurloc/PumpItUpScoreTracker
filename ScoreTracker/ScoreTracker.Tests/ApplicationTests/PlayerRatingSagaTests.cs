@@ -1115,6 +1115,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-009")]
     public async Task TheNightlyRollupRePricesEveryOpenSeasonAndNeverASealedOne()
     {
         // The electorate is who holds a seasonal BEST, not who already has a season stats row: a
@@ -1151,6 +1152,7 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-009")]
     public async Task OnePlayersFailureDoesNotCostTheRestOfTheRollup()
     {
         var alice = Guid.NewGuid();

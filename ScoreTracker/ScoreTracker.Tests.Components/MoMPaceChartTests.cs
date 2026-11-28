@@ -13,6 +13,7 @@ public sealed class MoMPaceChartTests : ComponentTestBase
     public MoMPaceChartTests() => SetRendererInfo(new RendererInfo("Server", true));
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-015")]
     public void OneDotAndOneSpanPerChartAndTheAverageLine()
     {
         var view = MoMComponentData.Session();
@@ -34,6 +35,7 @@ public sealed class MoMPaceChartTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-015")]
     public void AnEmptySessionStillDrawsTheFrame()
     {
         var cut = RenderComponent<MoMPaceChart>(p => p

@@ -99,6 +99,7 @@ public sealed class QualifiersAdminPageTests : ComponentTestBase
         new(chart, score, rating, SubmissionSource.OfficialImport, null, FirstSeen);
 
     [Fact]
+    [Trait("Verifies", "QUAL-019")]
     public void ANonOrganizerIsRefusedRatherThanShownTheField()
     {
         GivenRefused();
@@ -111,6 +112,7 @@ public sealed class QualifiersAdminPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-020")]
     public void TheTalliesCountEntriesScoresAndPhotos()
     {
         var chartA = BuildChart("Alpha", 22);
@@ -128,6 +130,7 @@ public sealed class QualifiersAdminPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-020")]
     public void AnImportedScoreShowsAsNeedingNoPhoto()
     {
         var chart = BuildChart("Alpha", 22);
@@ -144,6 +147,7 @@ public sealed class QualifiersAdminPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-020")]
     public void AManualScoreOffersItsPhoto()
     {
         var chart = BuildChart("Alpha", 22);
@@ -159,6 +163,7 @@ public sealed class QualifiersAdminPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-020")]
     public void SubmissionsStayClosedUntilTheRowIsOpened()
     {
         var chart = BuildChart("Alpha", 22);
@@ -172,6 +177,7 @@ public sealed class QualifiersAdminPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-021")]
     public void ADuplicateGroupMarksTheAccountEntryToKeep()
     {
         var chart = BuildChart("Alpha", 22);
@@ -191,6 +197,7 @@ public sealed class QualifiersAdminPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-022")]
     public void DeletingAnEntryConfirmsWithItsContentsFirst()
     {
         var chartA = BuildChart("Alpha", 22);
@@ -210,6 +217,7 @@ public sealed class QualifiersAdminPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-022")]
     public void ConfirmingTheDeleteSendsTheCommand()
     {
         var chart = BuildChart("Alpha", 22);
@@ -228,6 +236,7 @@ public sealed class QualifiersAdminPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-020")]
     public void EntrantsWithNoScoreAreListedButHoldNoRank()
     {
         var chart = BuildChart("Alpha", 22);

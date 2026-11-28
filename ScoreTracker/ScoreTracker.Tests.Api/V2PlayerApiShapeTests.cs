@@ -235,6 +235,7 @@ public sealed class V2PlayerApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SHARE-010")]
     public async Task ProfileCarriesOneGameTagNotOnePerMix()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetUserByIdQuery>(), It.IsAny<CancellationToken>()))
@@ -253,6 +254,7 @@ public sealed class V2PlayerApiShapeTests
     // v1 returns "Anonymous" for a private player. Under v2 the caller reached them through a
     // deliberate grant, so hiding the name would make the tool useless to the person who opted in.
     [Fact]
+    [Trait("Verifies", "SHARE-010")]
     public async Task PrivatePlayerKeepsTheirNameAndIsFlaggedAsPrivate()
     {
         var currentUser = new Mock<ICurrentUserAccessor>();

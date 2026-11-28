@@ -69,6 +69,7 @@ public sealed class ToolConsoleDiscordTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CONSOLE-013")]
     public void AMakerWithNoDiscordIsOfferedTheLinkAndBroughtBackHere()
     {
         SignedInAs(MakerId);
@@ -85,6 +86,7 @@ public sealed class ToolConsoleDiscordTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CONSOLE-013")]
     public void AMakerWithDiscordLinkedSeesTheAccountDrMurlocWillReach()
     {
         SignedInAs(MakerId);
@@ -102,6 +104,7 @@ public sealed class ToolConsoleDiscordTests : ComponentTestBase
     // The id is stored and the handle is asked of Discord, so a lookup that fails still leaves a way
     // to the account.
     [Fact]
+    [Trait("Verifies", "CONSOLE-014")]
     public void ALinkedAccountDiscordCouldNotNameStillLinksToItsProfile()
     {
         SignedInAs(MakerId);
@@ -113,6 +116,7 @@ public sealed class ToolConsoleDiscordTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CONSOLE-012")]
     public void TheSourceLinkIsOptionalAndNothingChecksIt()
     {
         SignedInAs(MakerId);
@@ -128,6 +132,7 @@ public sealed class ToolConsoleDiscordTests : ComponentTestBase
     // Linking attaches an account to whoever is signed in, so an admin on someone else's console is
     // not offered it.
     [Fact]
+    [Trait("Verifies", "CONSOLE-002")]
     public void AnAdminOnSomeoneElsesToolIsNotOfferedTheLink()
     {
         SignedInAs(AdminId);
@@ -140,6 +145,7 @@ public sealed class ToolConsoleDiscordTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CONSOLE-022")]
     public void InviteLinksSayNobodyCanUseThemUntilDiscordIsLinked()
     {
         SignedInAs(MakerId);
@@ -153,6 +159,7 @@ public sealed class ToolConsoleDiscordTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CONSOLE-022")]
     public void InviteLinksCarryNoWarningOnceDiscordIsLinked()
     {
         SignedInAs(MakerId);

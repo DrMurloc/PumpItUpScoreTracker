@@ -15,6 +15,7 @@ namespace ScoreTracker.Tests.DomainTests;
 public sealed class MoMSectionsTests
 {
     [Fact]
+    [Trait("Verifies", "MOMBRK-021")]
     public void TheRealSessionFallsIntoFiveSectionsWithEveryChartPlacedOnce()
     {
         var timeline = MoMLeverMath.Timeline(MoMRealSessions.Winter2025(), MoMRealSessions.Window);
@@ -33,6 +34,7 @@ public sealed class MoMSectionsTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-021")]
     public void AChartStartingAfterHundredMinutesIsTheOpenEndedLastRow()
     {
         Assert.Equal(5, MoMSections.Index(TimeSpan.FromMinutes(100)));

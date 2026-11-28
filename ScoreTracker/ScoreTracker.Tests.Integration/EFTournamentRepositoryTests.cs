@@ -108,6 +108,7 @@ public sealed class EFTournamentRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "TOURN-008")]
     public async Task CreateOrSaveTournamentInsertsAndGetAllTournamentsReturnsIt()
     {
         var id = Guid.NewGuid();
@@ -128,6 +129,7 @@ public sealed class EFTournamentRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "TOURN-003")]
     public async Task CreateOrSaveTournamentUpdatesExistingRowForSameId()
     {
         var id = Guid.NewGuid();
@@ -145,6 +147,7 @@ public sealed class EFTournamentRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "TOURN-008")]
     public async Task GetAllTournamentsListsBoardsAndHidesTheCopiedLegacyMoMRows()
     {
         // A legacy MoM row on the old table: copied to the MoM* tables by the migration, so
@@ -211,6 +214,7 @@ public sealed class EFTournamentRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "TOURN-001")]
     public async Task SetRoleUpdatesExistingRoleForSameTournamentAndUser()
     {
         var tournamentId = Guid.NewGuid();
@@ -228,6 +232,7 @@ public sealed class EFTournamentRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "TOURN-004")]
     public async Task RevokeRoleRemovesTheRoleEntry()
     {
         var tournamentId = Guid.NewGuid();

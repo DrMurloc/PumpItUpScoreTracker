@@ -24,6 +24,7 @@ public sealed class UserQualifiersTests
         new(config, Name.From("player"), Guid.NewGuid(), new Dictionary<Guid, UserQualifiers.Submission>());
 
     [Fact]
+    [Trait("Verifies", "QUAL-012")]
     public void ManualScoreRecordsPhotoSourceAndTimestamp()
     {
         var qualifiers = New(Config(Array.Empty<Chart>(), "Score"));
@@ -40,6 +41,7 @@ public sealed class UserQualifiersTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-010")]
     public void ManualScoreWithoutAPhotoIsRejected()
     {
         var qualifiers = New(Config(Array.Empty<Chart>(), "Score"));
@@ -50,6 +52,7 @@ public sealed class UserQualifiersTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-015")]
     public void ImportedScoreCarriesNoPhotoAndIsMarkedAsSuch()
     {
         var qualifiers = New(Config(Array.Empty<Chart>(), "Score"));
@@ -64,6 +67,7 @@ public sealed class UserQualifiersTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-012")]
     public void ResubmittingAChartReplacesThePreviousSubmission()
     {
         var qualifiers = New(Config(Array.Empty<Chart>(), "Score"));
@@ -78,6 +82,7 @@ public sealed class UserQualifiersTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-004")]
     public void RatingForScoreScoringTypeReturnsRawScore()
     {
         var qualifiers = New(Config(Array.Empty<Chart>(), "Score"));
@@ -90,6 +95,7 @@ public sealed class UserQualifiersTests
     [Theory]
     [InlineData("Fungpapi")]
     [InlineData("Competitive Level")]
+    [Trait("Verifies", "QUAL-004")]
     public void RatingForFungpapiTypesReturnsLevelPlusScoreOffset(string scoringType)
     {
         var qualifiers = New(Config(Array.Empty<Chart>(), scoringType));
@@ -112,6 +118,7 @@ public sealed class UserQualifiersTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-004")]
     public void RatingForChartIdUsesChartDifficultyAndSubmissionScore()
     {
         var chart = new ChartBuilder().WithLevel(20).Build();
@@ -123,6 +130,7 @@ public sealed class UserQualifiersTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-004")]
     public void BestChartsReturnsTopPlayCountOrderedByRatingDescending()
     {
         var chartA = new ChartBuilder().WithLevel(20).Build();
@@ -143,6 +151,7 @@ public sealed class UserQualifiersTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-004")]
     public void CalculateScoreSumsBestChartsForNonFungpapiScoring()
     {
         var chartA = new ChartBuilder().WithLevel(20).Build();
@@ -155,6 +164,7 @@ public sealed class UserQualifiersTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-004")]
     public void CalculateScoreAveragesByPlayCountForFungpapiScoring()
     {
         var chartA = new ChartBuilder().WithLevel(20).Build();
@@ -177,6 +187,7 @@ public sealed class UserQualifiersTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-011")]
     public void AddXXScoreAppliesNoteCountAdjustmentBeforeCalculatingPhoenixScore()
     {
         var chart = new ChartBuilder().WithLevel(20).Build();
@@ -193,6 +204,7 @@ public sealed class UserQualifiersTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-011")]
     public void AddXXScoreIsAManualSubmissionAndStillNeedsAPhoto()
     {
         var chart = new ChartBuilder().WithLevel(20).Build();
