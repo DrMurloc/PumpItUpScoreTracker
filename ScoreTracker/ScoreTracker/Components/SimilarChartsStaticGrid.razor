@@ -7,11 +7,6 @@
 @namespace ScoreTracker.Web.Components
 @inject IMediator Mediator
 
-@* The crawlable half of the similar-charts shelf: the match-order cards as real <a href>s,
-   rendered server-side so the internal link mesh exists before any circuit. SimilarChartsShelf
-   is the interactive twin — when it connects it renders data-island-ready and the wrapper hides
-   this copy (site.css). No sorting, filtering or personalization here: those need a circuit, and
-   the stored match order is the same first view the shelf opens on. *@
 @if (_matches.Count > 0)
 {
     <div class="chart-shelf">
@@ -53,8 +48,6 @@
         _anchorIntensity = anchor == null ? null
             : ChartIntensityFacts.For(anchor, analyses.GetValueOrDefault(ChartId));
 
-        // Match order, floor-split exactly as the shelf's default view — the near-misses and
-        // the reach line are interactive affordances the island owns.
         _matches = edges
             .Where(e => charts.ContainsKey(e.ChartId) && e.Score >= SimilarChartsShelf.ScoreFloor)
             .Select(e => new Entry(e, charts[e.ChartId],

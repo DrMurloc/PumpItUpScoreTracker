@@ -2,10 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ScoreTracker.ChartIntelligence.Infrastructure.Entities
 {
-    // Where PUMBILITY comes from across every full merged pool on a mix, one row per band of the
-    // total (docs/design/pumbility-calculator.md D9). Sums, not averages, so the reader divides as it
-    // needs; the grade histogram rides as JSON. Rewritten wholesale per mix by the nightly PUMBILITY
-    // tier-list sweep. Composite key configured in ChartIntelligenceModelContribution.
     internal class PumbilityPoolCompositionEntity
     {
         public Guid MixId { get; set; }
@@ -32,7 +28,6 @@ namespace ScoreTracker.ChartIntelligence.Infrastructure.Entities
 
         public string GradeCountsJson { get; set; } = string.Empty;
 
-        // Mix-level facts carried on every row, so a read is one keyed range with no second table.
         public int PoolsCounted { get; set; }
 
         public DateTimeOffset ComputedAt { get; set; }

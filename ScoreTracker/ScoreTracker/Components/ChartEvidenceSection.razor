@@ -13,17 +13,9 @@
 @inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
 
-@* The evidence graphs (mock R2): each one led by its verdict caption — the sentence is
-   the answer, the curve is the proof. Themed from ApexChartTheming.BaseOptions (the old
-   raw red/green threshold hack is dead); plates wear their identity metals. Becomes the
-   graphs island at Stage 3; the static wrapper will carry the skeleton. *@
 @if (_loaded)
 {
     <div class="chart-evidence">
-        @* Passes and scores by competitive level lead: they are the two that answer "can I
-           do this, and what will I get". Letters and plates are supporting detail.
-           Each card asks for its OWN data rather than for "any scores at all": a chart can
-           have plenty of scores and still no rung worth drawing, once the unrated are out. *@
         @if (_passes.Any())
         {
             <div class="chart-evidence-card">
@@ -50,10 +42,6 @@
                 </div>
             </div>
         }
-        @* No rung with a real population means no envelope worth drawing — three flat lines
-           through one player each is not a distribution, and an empty box is worse than an
-           absent one. The passes histogram above still stands: it needs no population to be
-           honest, it IS the population. *@
         @if (_averages.Any())
         {
             <div class="chart-evidence-card">
@@ -129,9 +117,6 @@
         }
         @if (_hasScores)
         {
-            @* The caption describes the distribution and asserts nothing: plates mostly
-               restate scores, so a plate cannot tell you why a chart is hard. The shape
-               chip on the verdict card is the whole plate story. *@
             <div class="chart-evidence-card">
                 <span class="chart-overline">@L["Plates earned"]</span>
                 <p class="chart-evidence-caption">@L["Plates earned by this board's clears."]</p>
@@ -157,9 +142,6 @@
 }
 
 @code {
-    // Serializable parameters only. A Chart record and a polymorphic ChartVerdictFacet list
-    // can't cross into an island — they fault the circuit — so the island takes the id and
-    // loads its own chart and verdicts (docs/design/chart-details-overhaul.md).
     [Parameter]
     public Guid ChartId { get; set; }
 
@@ -195,22 +177,11 @@
         return Facets?.OfType<TFacet>().FirstOrDefault();
     }
 
-    /// <summary>
-    ///     Competitive level is a number, so the axis is a scale rather than a row of
-    ///     labels — which is also what lets an annotation land on a level instead of on a
-    ///     category's index.
-    /// </summary>
     private static XAxis LevelAxis()
     {
         return new XAxis { Type = XAxisType.Numeric, DecimalsInFloat = 0 };
     }
 
-    /// <summary>
-    ///     The chart's own folder, drawn where it falls on the competitive-level axis. It
-    ///     is the reference the whole graph is read against — "who clears this, relative to
-    ///     what it claims to be" — and without it the reader has to remember the level and
-    ///     eyeball the axis.
-    /// </summary>
     private Annotations? FolderLevelMarker(MixPalette palette)
     {
         if (Chart == null) return null;
@@ -252,8 +223,6 @@
             : letters.OrderBy(kv => kv.Key).Select(kv => new LetterPoint(kv.Key.GetName(), kv.Value)).ToArray();
         _letterOptions = ApexChartTheming.BaseOptions<LetterPoint>(palette);
         _letterOptions.Colors = new List<string> { palette.Primary };
-        // Percentiles are whole numbers; Apex floats its axis labels by default and prints
-        // them as 0.0000 / 25.0000.
         _letterOptions.Yaxis = new List<YAxis> { new() { Min = 0.0, Max = 100.0, DecimalsInFloat = 0 } };
         _letterOptions.Stroke = new Stroke { Curve = Curve.Smooth };
 
@@ -261,8 +230,6 @@
         _hasScores = scores.Any();
         if (_hasScores)
         {
-            // Plates wear their identity metals (never the rarity ramp) — distributed
-            // bars, one color per plate, ladder order.
             var plateCounts = scores.Where(s => !s.IsBroken && s.Plate != null)
                 .GroupBy(s => s.Plate!.Value)
                 .ToDictionary(g => g.Key, g => g.Count());
@@ -275,10 +242,6 @@
             _plateOptions.PlotOptions = new PlotOptions { Bar = new PlotOptionsBar { Distributed = true } };
             _plateOptions.Legend = new Legend { Show = false };
 
-            // The unrated never make it into a bucket: at or below the floor a competitive
-            // level means "not enough data", not "beginner", so there is no rung to put them
-            // on. Left in, ~900 accounts land on rung 1 and the left tail turns into a claim
-            // that level-1 players clear D23s.
             var buckets = (await Mediator.Send(new GetPlayersStatsQuery(scores.Select(s => s.UserId).Distinct(), Mix)))
                 .Select(s => (s.UserId, Level: Chart.Type == ChartType.Single
                     ? s.SinglesCompetitiveLevel
@@ -290,15 +253,8 @@
                 .OrderBy(g => g.Key)
                 .ToArray();
 
-            // The passes histogram keeps every rung — its left tail is the question it
-            // answers ("who is the lowest level that can clear this"), and gating a
-            // population chart on population would erase exactly that.
             _passes = byLevel.Select(g => new LevelPoint(g.Key, g.Count(s => !s.IsBroken))).ToArray();
 
-            // The score envelope cannot: at a population of one, the minimum, the average
-            // and the maximum are the same number wearing three hats, and the min/max lines
-            // swing on whoever happened to show up. Same bar the knee sentence above it
-            // holds — they are drawn from the same evidence and used to disagree out loud.
             var populated = byLevel
                 .Where(g => g.Count() >= ChartEvidenceThresholds.MinimumPerCompetitiveLevel)
                 .ToArray();
@@ -316,7 +272,6 @@
                     var myLevel = (int)Math.Round(Chart.Type == ChartType.Single
                         ? myStats.SinglesCompetitiveLevel
                         : myStats.DoublesCompetitiveLevel);
-                    // A real point this time — not the old flat-line-between-two-levels hack.
                     _myPoint = new LevelPoint(myLevel, (int)mine.Score.Value);
                 }
             }

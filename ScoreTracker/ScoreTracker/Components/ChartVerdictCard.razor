@@ -3,13 +3,6 @@
 @using ScoreTracker.Web.Services.Theming
 @namespace ScoreTracker.Web.Components
 
-@* The hero's centerpiece (mock R2): the verdict sentences, what the chart IS, and the tier
-   chips. The graphs below are evidence for these, never the other way around. Facets arrive
-   salience-ordered from GetChartVerdictQuery.
-
-   The identity chips live HERE (owner, 2026-08-26) rather than in a section further down the
-   page: this block is what a reader looks at to find out what they are about to play, and it
-   was answering with one sentence built from a different rule than the chips use. *@
 @if (Facets is { Count: > 0 } || Identity is { Count: > 0 })
 {
     <div class="chart-verdict">
@@ -46,17 +39,9 @@
     [Parameter]
     public IReadOnlyList<ChartVerdictFacet>? Facets { get; set; }
 
-    /// <summary>Every chip the chart earned against its folder, in engine order. Never a capped list.</summary>
     [Parameter]
     public IReadOnlyList<TierListChartCard.CardSkillChip>? Identity { get; set; }
 
-    /// <summary>
-    ///     The sentences the chips do not already say. Style fingerprint and crux are both gone:
-    ///     the fingerprint picked its two badges by a different rule than the chips do, so it
-    ///     could contradict the row printed directly beneath it, and the crux line IS the
-    ///     "Hardest Ns" chip in longer words. What is left is about difficulty, which no chip
-    ///     claims.
-    /// </summary>
     private IReadOnlyList<ChartVerdictFacet> Headlines => (Facets ?? Array.Empty<ChartVerdictFacet>())
         .Where(f => f is PassVsScoreVerdict or LetterWallVerdict or YieldKneeVerdict)
         .Take(2)
@@ -65,7 +50,6 @@
     private PassVsScoreVerdict? PassVsScore => Facets?.OfType<PassVsScoreVerdict>().FirstOrDefault();
     private PlateResidualVerdict? PlateResidual => Facets?.OfType<PlateResidualVerdict>().FirstOrDefault();
 
-    // The tier vocabulary the dialog's placement chips established — same keys.
     private static string TierName(TierListCategory category)
     {
         return category switch

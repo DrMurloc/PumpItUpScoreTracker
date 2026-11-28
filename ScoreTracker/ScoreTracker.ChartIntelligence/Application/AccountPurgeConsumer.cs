@@ -4,10 +4,6 @@ using ScoreTracker.Domain.Events;
 
 namespace ScoreTracker.ChartIntelligence.Application;
 
-/// <summary>
-///     Deletes a purged account's difficulty/preference/co-op votes. Idempotent — the purge
-///     event re-fires daily for a week.
-/// </summary>
 internal sealed class AccountPurgeConsumer : IConsumer<AccountPurgeStartedEvent>
 {
     private readonly IAccountPurgeRepository _purge;

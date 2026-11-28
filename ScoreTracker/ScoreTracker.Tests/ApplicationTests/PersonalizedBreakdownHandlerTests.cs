@@ -38,8 +38,6 @@ public sealed class PersonalizedBreakdownHandlerTests
 
         var result = await handler.Handle(Query("Score", Guid.NewGuid()), CancellationToken.None);
 
-        // The projection is the whole recipe: no community share. The two personal sources it
-        // replaced are gone from the contract entirely rather than reporting zero forever.
         Assert.Equal(1, result.ProjectionWeight);
         Assert.Equal(0, result.CommunityWeight);
     }
@@ -48,9 +46,6 @@ public sealed class PersonalizedBreakdownHandlerTests
     [Trait("Verifies", "PERSBRK-005")]
     public async Task AProjectionNoPeerCanAnswerReportsSilenceRatherThanAgreement()
     {
-        // The default fixture parks every player at the competitive-level-1 no-data floor, so the
-        // projector declines. Silence has to be visible AS silence: a personalized column that
-        // simply equals the community one is the failure this count exists to expose.
         var chart = new ChartBuilder().WithLevel(17).WithType(ChartType.Double).Build();
         var charts = ChartsMock(new[] { chart });
         var mediator = new Mock<IMediator>();
@@ -69,9 +64,6 @@ public sealed class PersonalizedBreakdownHandlerTests
     [Trait("Verifies", "PERSBRK-007")]
     public async Task TheCohortBehindTheNumbersTravelsWithThem()
     {
-        // The page states these instead of describing the cohort in a sentence, so each has to be
-        // the figure it claims: players who actually voted, the level they were matched around,
-        // the band's half-width, and how discounted their evidence is.
         var easier = new ChartBuilder().WithLevel(17).WithType(ChartType.Double).Build();
         var middling = new ChartBuilder().WithLevel(17).WithType(ChartType.Double).Build();
         var harder = new ChartBuilder().WithLevel(17).WithType(ChartType.Double).Build();
@@ -107,8 +99,6 @@ public sealed class PersonalizedBreakdownHandlerTests
                 PeerScoreOn(settled, harder, 910_000), PeerScoreOn(improving, harder, 905_000)
             });
 
-        // One peer was a level lower when they set every one of these, so exp(-1) of their voice
-        // survives; the other has not moved and keeps all of theirs.
         var history = new Mock<IPlayerHistoryRepository>();
         history.Setup(h => h.GetHistory(MixEnum.Phoenix, It.IsAny<IEnumerable<Guid>>(),
                 It.IsAny<CancellationToken>()))
@@ -123,12 +113,9 @@ public sealed class PersonalizedBreakdownHandlerTests
 
         var result = await handler.Handle(Query("Score", userId), CancellationToken.None);
 
-        // The requesting player is in the cohort read and must not count as their own peer.
         Assert.Equal(2, result.PeerCount);
         Assert.Equal(17.5, result.CompetitiveLevel);
         Assert.Equal(TierListBlendBuilder.ProjectionCompetitiveWindow, result.CompetitiveWindow);
-        // Six scores: three at full voice, three at exp(-1). Averaged per SCORE, not per player —
-        // a peer who lent three scores lent three pieces of evidence.
         Assert.Equal((1 + Math.Exp(-1)) / 2, result.MeanFreshness, 6);
     }
 

@@ -30,9 +30,6 @@ public sealed class EFTierListRepositoryTests : IAsyncLifetime
     public Task InitializeAsync() => _fixture.ResetAsync();
     public Task DisposeAsync() => Task.CompletedTask;
 
-    // GetAllEntries caches per TierListName for 24 hours; a fresh repo on read forces the DB path.
-    // The activity reader and title repository are the real implementations (both subjects of
-    // GetUsersOnLevel); IChartRepository/IMediator/IPlayerStatsReader are incidental collaborators.
     private EFTierListRepository BuildRepository() =>
         new(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()),
             new EFPhoenixRecordsRepository(_fixture.DbContextFactory,
@@ -102,8 +99,6 @@ public sealed class EFTierListRepositoryTests : IAsyncLifetime
     [Trait("Verifies", "CTIER-007")]
     public async Task SaveEntriesBulkHandlesMixedInsertsAndUpdatesInOnePass()
     {
-        // SaveEntries is the recurring-job hot path (TierListSaga calls it after computing weights).
-        // It batches all (TierListName, ChartId) keys and decides insert vs update per-entry.
         var existingChart = Guid.NewGuid();
         var newChart = Guid.NewGuid();
         var writer = BuildRepository();
@@ -112,8 +107,8 @@ public sealed class EFTierListRepositoryTests : IAsyncLifetime
 
         await writer.SaveEntries(MixEnum.Phoenix, new[]
         {
-            new SongTierListEntry("PassCount", existingChart, TierListCategory.Hard, 5), // update
-            new SongTierListEntry("PassCount", newChart, TierListCategory.Medium, 3) // insert
+            new SongTierListEntry("PassCount", existingChart, TierListCategory.Hard, 5),
+            new SongTierListEntry("PassCount", newChart, TierListCategory.Medium, 3)
         }, CancellationToken.None);
 
         var entries = (await BuildRepository().GetAllEntries(MixEnum.Phoenix, "PassCount", CancellationToken.None))
@@ -129,8 +124,6 @@ public sealed class EFTierListRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task EntriesAreIsolatedPerMixForTheSameTierListAndChart()
     {
-        // Parallel-mix keying: the same (TierListName, ChartId) can hold a different
-        // category per mix, and each mix reads only its own row.
         var chartId = Guid.NewGuid();
         var writer = BuildRepository();
         await writer.SaveEntry(MixEnum.Phoenix, new SongTierListEntry("PassCount", chartId, TierListCategory.Easy, 1),
@@ -151,9 +144,6 @@ public sealed class EFTierListRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task GetUsersOnLevelReturnsOnlyUsersAtTheRequestedHighestTitleLevel()
     {
-        // GetUsersOnLevel feeds TierListSaga's weight buckets — the saga calls it with multiple
-        // levels and combines results. After today's userId-WHERE-clause fix, the saga's downstream
-        // call to GetRecordedScores actually filters by these returned userIds. Pin the source.
         var userL15 = Guid.NewGuid();
         var userL16 = Guid.NewGuid();
         var userL17 = Guid.NewGuid();
@@ -176,9 +166,6 @@ public sealed class EFTierListRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task GetUsersOnLevelWithRequireActiveKeepsOnlyRecentlyActivePlayers()
     {
-        // Activity comes from IScoreReader.GetActiveUserIds (the Ledger read contract) instead
-        // of a SQL join onto the Ledger's PhoenixRecord table (rearch C36) — this pins that the
-        // set-intersection rewrite filters the same way the join did.
         var seeder = new TestDataSeeder(_fixture.DbContextFactory);
         var activeUser = await seeder.SeedUserAsync();
         var staleUser = await seeder.SeedUserAsync();
@@ -189,8 +176,6 @@ public sealed class EFTierListRepositoryTests : IAsyncLifetime
             ctx.Set<UserHighestTitleEntity>().AddRange(
                 new UserHighestTitleEntity { UserId = activeUser, MixId = TestDataSeeder.PhoenixMixId, TitleName = "t16a", Level = 16 },
                 new UserHighestTitleEntity { UserId = staleUser, MixId = TestDataSeeder.PhoenixMixId, TitleName = "t16b", Level = 16 });
-            // The cutoff is now-120d on the repository's own clock (pre-existing seam gap),
-            // so the seed rows anchor to the real clock too.
             ctx.Set<PhoenixRecordEntity>().AddRange(
                 new PhoenixRecordEntity
                 {
@@ -218,9 +203,6 @@ public sealed class EFTierListRepositoryTests : IAsyncLifetime
     [Trait("Verifies", "PMBTL-007")]
     public async Task SavePumbilityTierListsAndGetPumbilityTierListRoundTripPreservesAllFields()
     {
-        // The PUMBILITY tier lists ride the same repository as the stored lists (one owner for
-        // the tier-list family) but their own table — this also exercises the
-        // PumbilityCensusEntry → PumbilityTierListEntry rename migration against a real schema.
         var chartA = Guid.NewGuid();
         var chartB = Guid.NewGuid();
         var byPeerKey = new Dictionary<string, PumbilityTierListFolder>
@@ -260,9 +242,6 @@ public sealed class EFTierListRepositoryTests : IAsyncLifetime
     [Trait("Verifies", "PMBTL-007")]
     public async Task SavePumbilityTierListsReplacesTheFolderWholesale()
     {
-        // The nightly rebuild recomputes each folder from scratch: a cohort absent from the new
-        // write must lose its old rows, or a cohort that stopped reaching the folder would keep
-        // serving yesterday's answer forever.
         var chartId = Guid.NewGuid();
         var writer = BuildRepository();
         await writer.SavePumbilityTierLists(MixEnum.Phoenix, ChartType.Double, 18,
@@ -289,9 +268,6 @@ public sealed class EFTierListRepositoryTests : IAsyncLifetime
     [Trait("Verifies", "PMBTL-013")]
     public async Task GetPumbilityTierListFoldersSkipsAllZeroFoldersAndOtherMixes()
     {
-        // A folder is offered to a cohort only where at least one of its pools reaches a chart;
-        // zero rows are written (so the rebuild needn't remember what it skipped) but never
-        // offered. Other mixes' rows never leak in.
         var chartId = Guid.NewGuid();
         var writer = BuildRepository();
         await writer.SavePumbilityTierLists(MixEnum.Phoenix, ChartType.Single, 20,

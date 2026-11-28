@@ -9,10 +9,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The example's scripted states: one tile per thing the dialog can show, in a fixed order,
-///     so the preview never depends on what the player happens to have played.
-/// </summary>
 public sealed class ShareCardSampleTests
 {
     private static Chart BuildChart(string name)

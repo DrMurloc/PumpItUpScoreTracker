@@ -3,10 +3,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The tier list's early-days line (docs/design/rise.md D33): the community PUMBILITY list says
-///     how few full top 50s it was read off, below the cutoff the PUMBILITY calculator already uses.
-/// </summary>
 public sealed class PumbilityEarlyDaysTests
 {
     [Theory]

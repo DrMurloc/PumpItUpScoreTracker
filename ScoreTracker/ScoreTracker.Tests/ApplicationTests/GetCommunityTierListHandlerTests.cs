@@ -31,7 +31,6 @@ public sealed class GetCommunityTierListHandlerTests
     [Trait("Verifies", "TIERS-022")]
     public async Task BandsVoteAdjustmentsOntoTierListCategories(double adjustment, TierListCategory expected)
     {
-        // The stored aggregate is level + .5 + average adjustment (ReCalculateChartRatingHandler).
         var chart = new ChartBuilder().WithMix(MixEnum.Prime).WithLevel(18).Build();
         var handler = BuildHandler(new[] { chart },
             new[] { new ChartDifficultyRatingRecord(chart.Id, 18.5 + adjustment, 1, 0) });

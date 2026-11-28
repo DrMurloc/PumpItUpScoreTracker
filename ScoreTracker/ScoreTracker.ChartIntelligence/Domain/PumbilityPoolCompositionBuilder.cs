@@ -4,19 +4,8 @@ using ScoreTracker.SharedKernel.Models;
 
 namespace ScoreTracker.ChartIntelligence.Domain;
 
-/// <summary>
-///     One pooled chart as the composition sees it: its printed level, the grade its score earned in
-///     the mix's own cutoffs, and the exact three-way split of what it contributes.
-/// </summary>
 internal readonly record struct PooledChart(int Level, PhoenixLetterGrade Grade, ScoreContribution Parts);
 
-/// <summary>
-///     Accumulates full merged pools into per-band sums (docs/design/pumbility-calculator.md D9/D10).
-///     Pure: the sweep feeds it one pool at a time and asks for the record at the end. Every band the
-///     mix defines is present in the result — thin and empty ones too — so the page can name a rung
-///     it cannot yet draw. The split is exact, not modelled: it sums the same
-///     <see cref="ScoringConfiguration.Decompose" /> parts the PUMBILITY page shows, so the two agree.
-/// </summary>
 internal sealed class PumbilityPoolCompositionBuilder
 {
     private readonly Dictionary<string, Accumulator> _bands;
@@ -29,10 +18,6 @@ internal sealed class PumbilityPoolCompositionBuilder
         _bands = PumbilityPoolBands.For(mix).ToDictionary(b => b.Key, b => new Accumulator(b));
     }
 
-    /// <summary>
-    ///     Adds one full pool. <paramref name="charts" /> is the pool's fifty; the band is chosen by
-    ///     the sum of their contributions, which is the pool total the titles use.
-    /// </summary>
     public void Add(IReadOnlyCollection<PooledChart> charts)
     {
         var total = charts.Sum(c => c.Parts.Base + c.Parts.FromGrade + c.Parts.FromPlate);

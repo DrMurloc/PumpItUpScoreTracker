@@ -5,10 +5,6 @@
 @using ScoreTracker.SharedKernel.Models
 @using ScoreTracker.Web.Services
 
-@* Your ability per BADGE in one folder, weakest first — the granular vocabulary, because
-   "you are 16% on Twists" hides which twists (docs/design/chart-identity.md §7). One
-   component, two homes: the tier page's Folder Stats drawer and the Personalized Breakdown
-   page (styles live in site.css with the other shared-component styles). *@
 @if (_rows.Any())
 {
     <div class="tier-folder-skills">
@@ -32,11 +28,6 @@
 @code {
     [Parameter] public IEnumerable<Chart> Charts { get; set; } = Array.Empty<Chart>();
 
-    /// <summary>
-    ///     Every badge each chart carries and what its evidence weighs
-    ///     (<c>GetChartBadgePresenceQuery</c>) — not the capped display chips, which would
-    ///     silently drop the badges a card had no room for.
-    /// </summary>
     [Parameter]
     public IReadOnlyDictionary<Guid, IReadOnlyList<ChartBadgePresenceRecord>> BadgePresence { get; set; } =
         new Dictionary<Guid, IReadOnlyList<ChartBadgePresenceRecord>>();
@@ -56,16 +47,8 @@
         _rows = BuildRows().ToArray();
     }
 
-    // Skill competence split into its two factors (owner workshop) —
-    // ABILITY = sum(weight × score) / sum(weight × 1,000,000) over PLAYED charts
-    // ("how well does it go when you play them"), COMPLETION = played/total charts
-    // carrying the badge. Displayed separately; sorted by their product (the original
-    // amalgam), so both "bad at it" and "haven't touched it" float to the top.
-    // Score-determined, never pass-determined. <2 charts is noise.
     private IEnumerable<Row> BuildRows()
     {
-        // Proficiency lives in the 900k-1M band (owner): 990,000 = 90%, anything at or
-        // under 900,000 = 0%. Raw score/1M flattened every skill to ~95%.
         const double scoreFloor = 900_000;
         const double scoreRange = 100_000;
         return Charts

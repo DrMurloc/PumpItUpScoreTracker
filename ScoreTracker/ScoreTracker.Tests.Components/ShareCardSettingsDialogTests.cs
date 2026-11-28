@@ -18,11 +18,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The download settings dialog: choices persist under the shared key, the exclusive trio
-///     resolves last-press-wins, sub-toggles ride their parents, and the example is the real
-///     renderer's bytes.
-/// </summary>
 public sealed class ShareCardSettingsDialogTests : ComponentTestBase
 {
     private readonly Mock<IUiSettingsAccessor> _uiSettings = new();
@@ -218,7 +213,6 @@ public sealed class ShareCardSettingsDialogTests : ComponentTestBase
         Assert.False(request.Token.IsCancellationRequested);
     }
 
-    /// <summary>A host stub that holds the download open until its token fires, like the real loop would.</summary>
     private (IRenderedFragment Cut, Func<ShareCardDownloadRequest?> Request, Func<Task> Finished) RenderMidDownload()
     {
         ShareCardDownloadRequest? captured = null;
@@ -308,8 +302,6 @@ public sealed class ShareCardSettingsDialogTests : ComponentTestBase
     [Trait("Verifies", "DLIMG-002")]
     public void ASessionCardHidesTheListBoundariesAndRelabelsTheCorner()
     {
-        // march-of-murlocs.md D25: To Do, Passed in other mixes and Top 50 mean nothing on a session,
-        // and the corner prints session points where the tier-list card prints PUMBILITY.
         var cut = RenderSessionDialog();
 
         Assert.Empty(cut.FindAll("[data-testid=sc-opt-btodo]"));
@@ -317,7 +309,6 @@ public sealed class ShareCardSettingsDialogTests : ComponentTestBase
         Assert.Empty(cut.FindAll("[data-testid=sc-opt-btop50]"));
         Assert.NotEmpty(cut.FindAll("[data-testid=sc-opt-bpass]"));
         Assert.NotEmpty(cut.FindAll("[data-testid=sc-opt-bbroken]"));
-        // MudSwitch puts the test id on the input; the label wraps it.
         var label = cut.Find("input[data-testid=sc-opt-pumbility]").Closest("label")!.TextContent;
         Assert.Contains("Session points", label);
         Assert.DoesNotContain("PUMBILITY", label);

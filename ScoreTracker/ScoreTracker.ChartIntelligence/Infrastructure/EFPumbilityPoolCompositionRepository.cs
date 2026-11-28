@@ -39,8 +39,6 @@ internal sealed class EFPumbilityPoolCompositionRepository : IPumbilityPoolCompo
                 LevelPart = band.LevelPart,
                 ScorePart = band.ScorePart,
                 PlatePart = band.PlatePart,
-                // Grade names rather than enum ordinals: the ladder has been re-ordered before, and
-                // a name still means the same grade after it has.
                 GradeCountsJson = JsonSerializer.Serialize(
                     band.GradeCounts.ToDictionary(kv => kv.Key.ToString(), kv => kv.Value)),
                 PoolsCounted = composition.PoolsCounted,

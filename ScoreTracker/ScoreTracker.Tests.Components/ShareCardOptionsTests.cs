@@ -3,10 +3,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The remembered download choices: today-parity defaults, a round-trip that survives
-///     "everything off", and tolerance for tokens a newer release wrote.
-/// </summary>
 public sealed class ShareCardOptionsTests
 {
     [Fact]

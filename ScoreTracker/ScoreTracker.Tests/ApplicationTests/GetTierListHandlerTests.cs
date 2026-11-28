@@ -47,8 +47,6 @@ public sealed class GetTierListHandlerTests
     [Trait("Verifies", "CTIER-005")]
     public async Task Phoenix2WithNoEntriesFallsBackToPhoenixEntriesMarkedProvisional()
     {
-        // Locked decision: an empty Phoenix2 tier list serves the Phoenix list, flagged
-        // provisional, until Phoenix2 data accumulates.
         var phoenixEntries = new List<SongTierListEntry> { Entry(), Entry() };
         var tierLists = new Mock<ITierListRepository>();
         tierLists.Setup(t => t.GetAllEntries(MixEnum.Phoenix2, ListName, It.IsAny<CancellationToken>()))
@@ -87,7 +85,6 @@ public sealed class GetTierListHandlerTests
     [Trait("Verifies", "CTIER-005")]
     public async Task PhoenixWithNoEntriesDoesNotFallBackAnywhere()
     {
-        // The fallback is a Phoenix2-only affordance; an empty Phoenix list is just empty.
         var tierLists = new Mock<ITierListRepository>();
         tierLists.Setup(t => t.GetAllEntries(MixEnum.Phoenix, ListName, It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<SongTierListEntry>());
@@ -102,7 +99,6 @@ public sealed class GetTierListHandlerTests
     [Fact]
     public async Task GetTierListQueryAppliesTheSameFallbackEntriesWithoutTheFlag()
     {
-        // Existing callers of the plain query transparently see the provisional entries.
         var phoenixEntries = new List<SongTierListEntry> { Entry() };
         var tierLists = new Mock<ITierListRepository>();
         tierLists.Setup(t => t.GetAllEntries(MixEnum.Phoenix2, ListName, It.IsAny<CancellationToken>()))

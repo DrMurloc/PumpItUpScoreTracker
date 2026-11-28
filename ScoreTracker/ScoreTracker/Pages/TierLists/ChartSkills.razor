@@ -39,9 +39,6 @@
 </HeadContent>
 @if (_currentMix.UsesLegacyScoring() && !_hasCommunityData)
 {
-    @* Legacy mixes render the Community Rating lens once vote data exists (S4 backfill
-       seeds it; docs/design/legacy-mixes.md). Until then: the round-5 coming-soon state
-       — the old silent Phoenix-data masquerade (ListMix) stays retired. *@
     <div class="tier-list-cta">
         <MudIcon Icon="@Icons.Material.Filled.Construction"></MudIcon>
         <MudText Typo="Typo.h5">@L["Tier lists for XX and older coming soon"]</MudText>
@@ -50,22 +47,11 @@
 else
 {
     <div class="tier-page">
-    @* 1 — sticky toolbar: the whole "what list am I looking at" choice — folder, view,
-       lens, grouping — in one place at every width. Desktop reads as one line (the row
-       flattens via display:contents); under 960 the view buttons take the second line
-       whole, keeping all four glanceable; under 500 they hand over to the View select
-       and the lens controls take their own line. The presentation tools live in the
-       content bar below. *@
     <div class="tier-toolbar">
         <div class="tier-toolbar-row">
-            @* CoOp folders are never marked missing: the lens is not offered there, so picking
-               one swaps the lens (Chabala precedent) rather than dead-ending on a greyed grid. *@
             <FolderPicker Category="_folder" Mix="_currentMix" Level="_level" Disabled="_isLoading"
                           FolderChanged="ChangeFolder"
                           IsMissing="@((c, l) => c != ChartTypeCategory.CoOp && !PumbilityFolderHasData(c, l))"></FolderPicker>
-            @* Four views, one visible answer to "what am I looking at". Personalized was a
-               switch riding on top of this group until 2026-08-11, which meant the state was
-               spread across two controls and one of them was invisible in screenshots. *@
             <MudButtonGroup OverrideStyles="false" Class="tier-views-group">
                 <MudButton Variant="@(_groupBy == "Difficulty" ? Variant.Filled : Variant.Outlined)" Color="Color.Primary" Size="Size.Small" OnClick="@(() => ChangeGrouping("Difficulty"))">@L["Community"]</MudButton>
                 @if (CanPersonalize)
@@ -81,8 +67,6 @@ else
                     <MudButton Variant="@(_groupBy == "Speed" ? Variant.Filled : Variant.Outlined)" Color="Color.Primary" Size="Size.Small" OnClick="@(() => ChangeGrouping("Speed"))">@L["Speed"]</MudButton>
                 }
             </MudButtonGroup>
-            @* The same four views as one control under 500 — on a portrait phone even a
-               dedicated row can't hold the buttons in every locale (French needs ~460px). *@
             <MudSelect T="string" Class="tier-toolbar-select tier-view-select" Label="@L["View"]" Disabled="_isLoading" Value="ViewValue" ValueChanged="ChangeView">
                 <MudSelectItem T="string" Value="@("Difficulty")">@L["Community"]</MudSelectItem>
                 @if (CanPersonalize)
@@ -96,18 +80,8 @@ else
                 }
             </MudSelect>
             <div class="tier-lens-wrap">
-                @* A legacy mix gets no lens control at all. It has exactly one — Community Rating,
-                   off the vote aggregates — so the picker was a disabled dropdown with a single
-                   option, which is a control that looks broken rather than one that explains itself.
-                   It comes back when voting does; the lens itself is unchanged (owner, 2026-08-10). *@
                 @if (!IsLegacy)
                 {
-                @* Three shapes, because the lens means three different things. On the tier views it
-                   RANKS, so Community offers every community list and Personalized offers only the two
-                   that have a personalized recipe. On My Scores and Skill Breakdown something else does
-                   the sectioning and the lens only annotates each card — so it is labelled for what it
-                   does there, and it can name a personalized reading outright, which is the one place
-                   those are reachable from. *@
                 @if (_groupBy == "Personalized")
                 {
                     <MudSelect T="string" Class="tier-toolbar-select" Label="@L["Ranked by"]" Disabled="_isLoading" Value="_tierListType" ValueChanged="ChangeLens">
@@ -168,9 +142,6 @@ else
             </div>
         </div>
     </div>
-    @* The context caption: the one chip that is a warning, and who the personalized list
-       ranked you against — a note under the controls, not a headline. The lens-naming
-       chips died with the Advanced drawer: the selects are visible at every width now. *@
     @if (_isProvisionalFallback || (PersonalizedActive && _peerCount > 0) || IsEarlyDays)
     {
         <div class="tier-context-line">
@@ -178,11 +149,6 @@ else
             {
                 <MudChip T="string" Color="Color.Warning" Variant="Variant.Outlined" Size="Size.Small" Icon="@Icons.Material.Filled.Construction">@L["Provisional — based on Phoenix data"]</MudChip>
             }
-            @* Same slot on every personalized lens; only the peer group differs. On Phoenix 2
-               both lenses read PUMBILITY peers — the projection behind the Score lens draws them
-               too (D23, D55): the players whose pool of the type sits within the window around
-               yours (D53) — while Phoenix 1 keeps the difficulty-title level on PUMBILITY and the
-               competitive band on Score. *@
             @if (IsEarlyDays)
             {
                 <span data-testid="tier-early-days">
@@ -199,10 +165,6 @@ else
                             ? L["Ranked against {0} players on your difficulty title level", _peerCount]
                             : L["Ranked against {0} players of similar competitive level", _peerCount])
                 </span>
-                @* Score only: the Breakdown page explains the Score projection and coerces any
-                   other lens to it, so linking it from Personalized PUMBILITY would answer a
-                   different question than the one on screen. A PUMBILITY breakdown mode is
-                   deferred (design doc §10) — deferring means no link, not a rerouted one. *@
                 @if (_groupBy == "Personalized" && _tierListType == "Score")
                 {
                     <MudTooltip Text="@L["How is this personalized?"]">
@@ -213,19 +175,10 @@ else
             }
         </div>
     }
-    @* 3 — folder progress (logged in) or the rule-9 import CTA (anonymous).
-       Piucenter round 5: folder progress lives ONLY in the Folder Stats drawer at
-       every width — the fold belongs to the tier sections (rule 1). *@
     @if (CurrentUser.IsLoggedIn)
     {
         RenderFragment folderStatsCore = @<text>
-            @* The "N / M passed" summary that used to head this drawer is gone: the folder bar on
-               the page states it, and repeating it in a drawer you have to open is worse than
-               not saying it twice. What stays here is everything the bar cannot say — the lamp
-               ladder's exact counts, where you sit against similar players, and your skills. *@
             <LampStrip Lamps="_lamps" Total="_charts.Count"></LampStrip>
-            @* Round 7: cohort standing as labeled bars — fill + hue from the rarity ramp,
-               with the percentage always printed beside it (rule 8). *@
             @if (_competitivePlayerCount > 0 && _finalEntries.Any(e => HasStanding(e.ChartId)))
             {
                 var rating = _finalEntries.Where(e => HasStanding(e.ChartId)).Average(e => _standings[e.ChartId].Percentile!.Value);
@@ -249,10 +202,6 @@ else
                     <span class="tier-cohort-bar-note">@L["You: {0} · similar players average {1}", PassedCount, _cohortSummary.AveragePasses.ToString("N1")]</span>
                 </div>
             }
-            @* Piucenter round 3: the personal skill distribution, at a glance — your
-               ability per skill in this folder, weakest first (the By-Skill grouping
-               is this same data rendered as sections). Shared with the Personalized
-               Breakdown page via FolderSkillList. *@
             @if (CurrentUser.IsLoggedIn)
             {
                 <FolderSkillList Charts="_charts.Values" BadgePresence="_badgePresence" Scores="_scores"
@@ -264,11 +213,6 @@ else
             }
         </text>;
 
-        @* Piucenter round 5: the inline desktop strip died — the folder-skills block
-           regrew it past the fold, so the Folder Stats drawer is now folder progress's
-           ONE home at every width (the button shows everywhere). The border legend moved
-           into the content bar (between the lens and density switch). *@
-        @* Each drawer brings its own MudLayout container — the layout stopped hosting one. *@
         <MudLayout>
         <MudDrawer @bind-Open="_statsOpen" Anchor="Anchor.Right" Variant="@DrawerVariant.Temporary" Width="320px">
             <div class="tier-filter-drawer">
@@ -280,9 +224,6 @@ else
                 </div>
                 @folderStatsCore
                 <BorderLegend ShowOtherMix="_settings.ShowOtherMixPasses"></BorderLegend>
-                @* Phoenix's difficulty-title bars, on a mix that has difficulty titles. A mix on
-                   Phoenix 2's rules tracks titles on the PUMBILITY page and the tier list only points
-                   there, so they're skipped for it. *@
                 @if (!IsLegacy && TitleLists.HasDifficultyTitles(_currentMix))
                 {
                     <MudText Typo="Typo.overline">@L["Folder Levels"]</MudText>
@@ -314,18 +255,9 @@ else
     }
     @if (IsSkillView)
     {
-        @* Skill sections sort weakest-first — the radar charts' information, placed
-           where it's actionable (round 4). Attribution per the round-3 agreement. *@
         <MudText Typo="Typo.caption" Class="tier-attribution">@L["Skill data: PIU Center — maintained by aesthete"]</MudText>
     }
-    @* Phoenix 2: where the folder-title track used to draw its bar, one line now points at the
-       PUMBILITY page, which is where titles are tracked (owner, 2026-09-05). Same slot and the
-       same gate the bar had, dismissable for good. Phoenix and legacy keep the difficulty-title
-       bars in the drawer. *@
     <TitleProgressPointer Show="_hasTitleProgress"></TitleProgressPointer>
-    @* Folder standing: one line and the bar, nothing else. No difficulty ball (you are already
-       on this folder's page) and no chart counts — the segments, the tier ticks and the lamp
-       flag carry the rest (docs/design/folder-level-progression.md §3.3). *@
     @if (_folderLevel is { Size: > 0 })
     {
         <div class="fl-header">
@@ -350,20 +282,15 @@ else
                             Height="FolderSpectrumSize.Chunky"></FolderSpectrum>
         </div>
     }
-    @* 2 — content bar: how the list PRESENTS (lens ordering, grouping, density,
-       Download, Filters). Sits with the list it affects, not in the sticky toolbar. *@
     <div class="tier-content-bar">
         @if (CurrentUser.IsLoggedIn)
         {
-            @* One home at every width; the name rides the tooltip and aria-label. *@
             <MudTooltip Text="@L["Folder Stats"]">
                 <MudIconButton Icon="@Icons.Material.Filled.QueryStats" Color="Color.Primary" Variant="Variant.Outlined"
                                OnClick="() => _statsOpen = true" aria-label="@L["Folder Stats"]"></MudIconButton>
             </MudTooltip>
         }
         <MudSpacer></MudSpacer>
-        @* The card-outline legend rides the middle of the bar — it explains the borders
-           on the cards below (desktop only). *@
         <div class="tier-desktop-only">
             <BorderLegend ShowOtherMix="_settings.ShowOtherMixPasses"></BorderLegend>
         </div>
@@ -385,8 +312,6 @@ else
                                OnClick="() => SetDensity(UiDensity.Table)" aria-label="@L["Table"]"></MudIconButton>
             </MudTooltip>
         </MudButtonGroup>
-        @* The Filters icon + drawer are width-independent (round 9 refinement) —
-           filtering always lives here, never inside Advanced. *@
         <MudTooltip Text=@L["Filters and Columns"]>
             <MudBadge Content="ActiveFilterCount" Visible="HasActiveFilters" Color="Color.Primary" Overlap="true">
                 <MudIconButton Icon="@Icons.Material.Filled.FilterList" Color="Color.Primary" Variant="Variant.Outlined"
@@ -405,7 +330,6 @@ else
             </MudTooltip>
         }
     </div>
-    @* Active-filter chips: labeled so it's obvious what the chips are (round 6). *@
     @if (HasActiveFilters)
     {
         <div class="tier-filter-chips">
@@ -448,9 +372,6 @@ else
             }
         </div>
     }
-    @* 5/6/7 — the answer: tier sections, a loading state that says so, honest empty state. One
-       loader for both waits (owner, 2026-08-11) — a page that changes what it shows you while it
-       loads is stranger than either loader on its own. *@
     @if (_isLoading)
     {
         <PatienceCard Explanation="@L["Compiling your personalized tier list."]"></PatienceCard>
@@ -563,8 +484,6 @@ else
                                         <td>
                                             @if (score is { Score: { } rowValue, IsBroken: false } && _standings.TryGetValue(chart.Id, out var rowStanding) && rowStanding.HasCohort)
                                             {
-                                                @* The place in words — the same fact as the percentile, unreadable backwards.
-                                                   Tapping it opens the score's own popover (D17): the standing is the reason to look. *@
                                                 <span class="tier-table-standing peer-standing-open" role="button" tabindex="0"
                                                       data-testid="tier-table-standing"
                                                       @onclick="() => OpenTableStanding(chart.Id)"
@@ -619,9 +538,6 @@ else
             </TierSection>
         }
     }
-    @* Filters drawer — the full panel (rule 6). Round 9: the panel is one shared
-       fragment so the desktop Filters drawer and the compact Advanced drawer can't
-       drift apart. *@
     @{
         RenderFragment filterPanel = @<text>
         <MudAutocomplete T="string" Label=@L["Song Name"] AdornmentIcon="@Icons.Material.Filled.Search" @bind-Value="_songFilter" SearchFunc="(s,c)=>FilterSongName(s)" CoerceText="false" CoerceValue="true"></MudAutocomplete>
@@ -730,10 +646,6 @@ else
     </div>
 }
 <style>
-    /* One clamp for 4K, one 960px breakpoint (matches the shell's bottom nav) where
-       the view buttons take the toolbar's second line, and a 500px line where they
-       hand over to the View select and the lens controls take their own row. Folder
-       progress lives behind the Folder Stats drawer at every width (piucenter round 5). */
     .tier-page {
         max-width: 1680px;
         margin: 0 auto;
@@ -754,8 +666,6 @@ else
         align-items: center;
     }
 
-    /* Desktop: the row (and the lens wrapper inside it) flattens away so the
-       toolbar reads as a single line. */
     .tier-toolbar-row,
     .tier-lens-wrap {
         display: contents;
@@ -770,8 +680,6 @@ else
             display: none;
         }
 
-        /* The view buttons keep their at-a-glance row by taking the toolbar's second
-           line whole — order pushes them behind the folder + lens line. */
         .tier-views-group {
             order: 3;
             flex-basis: 100%;
@@ -790,9 +698,6 @@ else
 
     }
 
-    /* Under 500px the buttons hand over to the View select — even a dedicated row
-       can't hold them in every locale there — and the lens controls take their own
-       full-width line: folder + View above, Ranked-by (and Grouped-by) below. */
     @@media (max-width: 499.98px) {
         .tier-views-group {
             display: none;
@@ -953,8 +858,6 @@ else
         gap: 8px;
     }
 
-    /* Round 12: every drawer gets an explicit close — the click-away overlay is
-       unreliable on mobile. */
     .tier-drawer-head {
         display: flex;
         align-items: center;
@@ -996,41 +899,21 @@ else
     private IDictionary<Guid, RecordedPhoenixScore> _scores = new Dictionary<Guid, RecordedPhoenixScore>();
     private IDictionary<Guid, RecordedPhoenixScore> _folderScores = new Dictionary<Guid, RecordedPhoenixScore>();
 
-    /// <summary>
-    ///     Legacy bests, where the letter grade IS the score. Held beside _scores rather than
-    ///     inside it: _scores carries the pass/clear state (so lamps, borders and filters work
-    ///     unchanged), and this carries the one datum that has no Phoenix equivalent.
-    /// </summary>
     private IDictionary<Guid, XXLetterGrade> _legacyGrades = new Dictionary<Guid, XXLetterGrade>();
     private IDictionary<Guid, Chart> _charts = new Dictionary<Guid, Chart>();
 
     private IReadOnlyDictionary<Guid, ChartIdentityRecord> _identity =
         new Dictionary<Guid, ChartIdentityRecord>();
 
-    /// <summary>
-    ///     The retired hand tags, loaded only while the Chabala lens is showing — the one
-    ///     surface that still speaks his vocabulary (docs/design/nuke-old-skill-categories.md §7).
-    /// </summary>
     private IReadOnlyDictionary<Guid, IReadOnlyList<string>> _archivedTags =
         new Dictionary<Guid, IReadOnlyList<string>>();
 
-    /// <summary>Every badge each chart carries, with its evidence weight — the drawer's input.</summary>
     private IReadOnlyDictionary<Guid, IReadOnlyList<ChartBadgePresenceRecord>> _badgePresence =
         new Dictionary<Guid, IReadOnlyList<ChartBadgePresenceRecord>>();
 
-    /// <summary>
-    ///     The folder's Speed band per chart, from the stored Speed tier list. Empty until an
-    ///     ingestion has built it, which is what makes Group By Speed offer itself only when it
-    ///     can answer.
-    /// </summary>
     private IReadOnlyDictionary<Guid, SongTierListEntry> _speedBands =
         new Dictionary<Guid, SongTierListEntry>();
 
-    /// <summary>
-    ///     What a card wears. Every lens shows the chart's identity chips; the Chabala lens
-    ///     swaps in his archived tags, because on his list his words belong. They map to
-    ///     nothing and are deliberately uncoloured.
-    /// </summary>
     private IReadOnlyList<TierListChartCard.CardSkillChip>? SkillChipsFor(Chart chart)
     {
         if (ChabalaLensActive)
@@ -1040,16 +923,9 @@ else
             return archived.Count > 0 ? archived : null;
         }
 
-        // No NPS chip on a card: the raw number means nothing at a glance (owner, 2026-08-26),
-        // so it lives on the chart page and dialog where there is room to explain it. Speed
-        // still reaches the card as a claim — the Very Fast / Very Slow chip — because a WORD
-        // is readable where a figure is not.
         var chips = IdentityChips.ToCardChips(
             _identity.TryGetValue(chart.Id, out var identity) ? identity : null,
             _settings.ShowSkillMetric, L);
-        // Except when the page is grouped BY speed, where the section heading over the card
-        // already says it — a chip that repeats its own heading spends the card's loudest slot
-        // on the one thing the reader cannot fail to know.
         if (_groupBy == "Speed") chips = chips.Where(c => !IdentityChips.IsSpeedChip(c)).ToArray();
         return chips.Count > 0 ? chips : null;
     }
@@ -1083,7 +959,6 @@ else
         public bool ShowSongName { get; set; } = true;
         public bool ShowSkills { get; set; } = true;
         public bool ShowSkillMetric { get; set; }
-        // Defaults on, so an existing player's folder looks the same until they turn it off.
         public bool ShowOtherMixPasses { get; set; } = true;
         public bool ShowProjectedScore { get; set; }
         public int? MinNoteCount { get; set; }
@@ -1091,18 +966,12 @@ else
         public HashSet<string> StepArtists { get; set; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         public HashSet<string> SongArtists { get; set; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     }
-    // Color is the on-screen CSS token reference; ShareHex is the same hue resolved to a
-    // raw hex for the share-card renderer (which can't read CSS custom properties).
-    // Stat is the section's own note — the Speed bands' real NPS range — printed before the
-    // cleared count so a folder-relative band name never reads as an absolute claim.
     private sealed record TierGroup(string Key, string Name, string Color, string ShareHex,
         IReadOnlyList<SongTierListEntry> Entries, string? Stat = null);
 
     private IEnumerable<TitleProgress> _titleProgress = Array.Empty<TitleProgress>();
     private bool _hasTitleProgress;
 
-    // This folder's standing, computed from the scores the page already holds rather than read
-    // back from the stored projection — the page's own score list is the freshest copy there is.
     private FolderLevelRecord? _folderLevel;
     private IReadOnlyList<PhoenixLetterGrade> _folderGrades = Array.Empty<PhoenixLetterGrade>();
 
@@ -1122,14 +991,11 @@ else
     private decimal _lowestBpm = 0;
     private decimal _highestBpm = 0;
     private ChartTypeCategory _folder = ChartTypeCategory.Double;
-    // Round-2 decision: density persists PER PAGE ("you use different ones based on
-    // your current task"), never a site-wide Universal__ key.
     private const string DensitySettingKey = "Density__TierLists";
     private UiDensity _density = UiDensity.Comfortable;
     private bool _isLoading = true;
     private bool _showAge = false;
     private bool _filtersOpen = false;
-    // Title bars default collapsed (round-6 field test); general progress always shows.
     private bool _titlesCollapsed = true;
     private HashSet<string> _collapsedTiers = new HashSet<string>();
 
@@ -1220,8 +1086,6 @@ else
         await SaveSettings();
     }
 
-    // Turning it off skips the cross-mix query on later folder loads, so turning it back
-    // on inside the same folder has to fetch what that load never asked for.
     private async Task SetShowOtherMixPasses(bool show)
     {
         _settings.ShowOtherMixPasses = show;
@@ -1236,8 +1100,6 @@ else
     {
         _settings.ShowProjectedScore = show;
         await SaveSettings();
-        // Same shape as the cross-mix switch: the folder load skips the read when the switch is
-        // off, so turning it back on inside a folder backfills what that load never fetched.
         if (show && CurrentUser.IsLoggedIn && !IsLegacy && _folder != ChartTypeCategory.CoOp)
         {
             _projectedScores = await Mediator.Send(
@@ -1273,26 +1135,18 @@ else
         _detailsOpen = true;
     }
 
-    /// <summary>A card's popover asked for one source's board: details, opened on that scope (peers-abstraction.md D12).</summary>
     private void OpenBoard(PeerBoardRequest request)
     {
         OpenDetails(request.ChartId);
         _detailsBoardScope = request.Scope;
         _detailsBoardCommunity = request.Community;
-        // The line promised a board: the dialog opens on the Leaderboard tab whatever tab the
-        // player last left it on.
         _detailsTab = ChartDetailsDialog.DetailsTab.Leaderboard;
     }
 
-    /// <summary>Null lets the dialog open on the tab the player remembers; a board request forces Leaderboard.</summary>
     private ChartDetailsDialog.DetailsTab? _detailsTab;
 
     private bool HasStanding(Guid chartId) => _standings.TryGetValue(chartId, out var s) && s.HasCohort;
 
-    /// <summary>
-    ///     Re-reads the viewer's bests after the details dialog records one — from whichever
-    ///     store this mix uses, so a legacy save lights up its card the same way.
-    /// </summary>
     private async Task RefreshScores()
     {
         if (!CurrentUser.IsLoggedIn) return;
@@ -1329,15 +1183,12 @@ else
         await UiSettings.SetSetting("TierLists__ShowAge", newSetting.ToString());
     }
 
-    // --- Active-filter chips ---------------------------------------------------------
-
     private bool HasActiveFilters =>
         !string.IsNullOrWhiteSpace(_songFilter) || _settings.SongTypes.Any() || _settings.ToDo != null ||
         _settings.Completion != null || _settings.MinLetterGrade != null || _settings.MaxLetterGrade != null ||
         _settings.MinBpm != null || _settings.MaxBpm != null || _settings.MinNoteCount != null ||
         _settings.MaxNoteCount != null || _settings.StepArtists.Any() || _settings.SongArtists.Any();
 
-    // Counts one per chip, matching the chips row exactly (min/max pairs are one chip).
     private int ActiveFilterCount =>
         (string.IsNullOrWhiteSpace(_songFilter) ? 0 : 1) +
         (_settings.SongTypes.Any() ? 1 : 0) +
@@ -1423,8 +1274,6 @@ else
         await SaveSettings();
     }
 
-    // --- Share image (SkiaSharp renderer via IShareCardRenderer, C8) --------------------
-
     public string DifficultyBubblePath(ChartType chartType, DifficultyLevel level) =>
         ShareCardImages.DifficultyBubble(_currentMix, chartType, level);
 
@@ -1438,7 +1287,6 @@ else
 
     private bool _downloadOpen;
 
-    /// <summary>What the rows are, as a key: the lens on a tier view, the grouping under My Scores, Speed on its own.</summary>
     private ShareCardTitles.TierListView ShareView => IsTierView ? ShareCardTitles.TierListView.Tier :
         IsSkillView ? ShareCardTitles.TierListView.Speed : ShareCardTitles.TierListView.MyScores;
 
@@ -1449,7 +1297,6 @@ else
         _ => "ScoresBy" + _groupBy
     };
 
-    /// <summary>The lens as the picture names it — the personalized reading where the Shown Difficulty picker chose one.</summary>
     private string ShareLensName => !IsTierView && _shownPersonalized && _tierListType is "Score" or "PUMBILITY"
         ? L[$"Personalized {_tierListType}"]
         : LensDisplayName(_tierListType);
@@ -1466,9 +1313,6 @@ else
     private string DownloadFileName => ShareCardTitles.TierListFileName(_currentMix, _folder.TypeOn(_currentMix), _level,
         ShareSubjectKey, _now.ToString("yyyy-MM-dd"));
 
-    // The share-only reads, fetched when a toggle first asks for them (the page's own
-    // backfill shape) and dropped on every folder change — membership and gains are
-    // per-mix, per-type answers.
     private IReadOnlySet<Guid>? _top50TypeIds;
     private IReadOnlySet<Guid>? _top50CombinedIds;
     private PumbilityProjection? _shareGains;
@@ -1483,7 +1327,6 @@ else
         }
 
         if (_folder == ChartTypeCategory.CoOp) return;
-        // Everything below prices with PUMBILITY; a mix without a formula has no fifty and no gains.
         if (!_currentMix.HasPumbility()) return;
         if (options.BoundaryTop50 && _top50TypeIds == null)
         {
@@ -1523,8 +1366,6 @@ else
             InTop50Combined: _top50CombinedIds?.Contains(chart.Id) ?? false,
             gain, expected, current,
             options.Skills ? SkillChipsFor(chart) : null,
-            // One folder feeds this list, so its bubble rides the header, not the tiles
-            // (design doc §5).
             BubbleUrl: null);
     }
 
@@ -1534,10 +1375,6 @@ else
         var folder = _folder == ChartTypeCategory.CoOp
             ? $"{L["CoOp"]} ×{_level}"
             : $"{FolderLabels.For(L, _folder, _currentMix)} {_level}";
-        // The header rule (design doc §9): the title says what the rows are, the subtitle how
-        // to read them, the stamp whose reading it is. The mix rides the card itself: with 31
-        // selectable mixes, a shared "Singles 18" screenshot is meaningless without it. GetName,
-        // not ToString — "The Perfect Collection", never "PerfectCollection".
         var header = ShareCardTitles.TierList(folder, ShareView, ShareLensName, PersonalizedActive,
             CurrentUser.IsLoggedIn ? CurrentUser.User.GameTag ?? CurrentUser.User.Name : string.Empty,
             ShareGroupingName, _currentMix.GetName(), _now.ToString("yyyy-MM-dd"), key => L[key].Value);
@@ -1554,21 +1391,11 @@ else
             linkUrl,
             DifficultyBubblePath(_folder.TypeOn(_currentMix), _level),
             rows,
-            // Anonymous downloads carry no personal state, so a legend would be
-            // explaining borders that are not in the picture.
             CurrentUser.IsLoggedIn
                 ? ShareCardComposer.Legend(options, _currentMix, palette, key => L[key].Value)
                 : null);
     }
 
-    /// <summary>
-    ///     The dialog's example: the folder's first six jackets wearing the scripted states
-    ///     (design doc §10), composed under the same options the download will use. Stage
-    ///     props rather than the player's record, so every option shows in the example at
-    ///     once — and no personal read runs for a preview. The renderer ingests every jacket
-    ///     it is handed, so the sample stays small (§6) and the full folder is only paid for
-    ///     by Download itself.
-    /// </summary>
     private Task<TierListShareCard?> BuildSampleCard(ShareCardOptions options)
     {
         var charts = _groups
@@ -1611,9 +1438,6 @@ else
                 .ToArray();
             var card = BuildCard(rows, options);
 
-            // The slow phase, driven from here so the dialog's bar counts real images
-            // (design doc §8): warm the card's art in batches, then render against the
-            // warm cache. The token is the dialog's Cancel — and any close of it.
             var urls = ShareCardArt.CollectUrls(card);
             var done = 0;
             request.Progress(new ShareCardFetchProgress(0, urls.Count, false));
@@ -1633,15 +1457,12 @@ else
         }
         catch (OperationCanceledException)
         {
-            // The dialog's Cancel (or its close) stopped the download; nothing to deliver.
         }
         finally
         {
             _isBuildingImage = false;
         }
     }
-
-    // --- Filtering ---------------------------------------------------------------------
 
     private bool ShouldChartShow(SongTierListEntry entry)
     {
@@ -1698,17 +1519,10 @@ else
         return true;
     }
 
-    // --- Page state ----------------------------------------------------------------------
-
     private string _groupBy = "Difficulty";
     private int _level = 18;
     private IReadOnlyDictionary<Guid, PeerStanding> _standings = new Dictionary<Guid, PeerStanding>();
 
-    /// <summary>
-    ///     The Table density's score cells by chart, captured as they render: the Better Than cell
-    ///     opens its row's own popover through the one that rendered beside it (D17). A row that
-    ///     left the table left its cell with it, so a stale capture is never the one tapped.
-    /// </summary>
     private readonly Dictionary<Guid, Web.Components.PeerScore> _tableScores = new();
 
     private void OpenTableStanding(Guid chartId)
@@ -1721,30 +1535,21 @@ else
         if (e.Key is "Enter" or " ") OpenTableStanding(chartId);
     }
     private string _tierListType = "Pass";
-    // Legacy mixes render the Community Rating lens only (docs/design/legacy-mixes.md).
     private bool IsLegacy => _currentMix.UsesLegacyScoring();
     private SongTierListEntry[] _communityEntries = Array.Empty<SongTierListEntry>();
-    private bool _hasCommunityData = true; // true until a legacy init proves otherwise — Phoenix mixes never gate
+    private bool _hasCommunityData = true;
     private string? _songFilter;
     private int _competitivePlayerCount = 0;
     private FolderCohortSummaryRecord? _cohortSummary;
     private double _singlesCompetitive = 1;
     private double _doublesCompetitive = 1;
     private bool _statsOpen = false;
-    /// <summary>
-    ///     Whether the Shown Difficulty picker is on one of its personalized readings. It only
-    ///     applies to My Scores and Skill Breakdown, where the lens annotates cards rather than
-    ///     sectioning them — the tier views carry that choice in the view itself.
-    /// </summary>
     private bool _shownPersonalized;
     private IReadOnlyDictionary<Guid, PhoenixScore> _projectedScores = new Dictionary<Guid, PhoenixScore>();
     private IReadOnlyList<TierGroup> _groups = Array.Empty<TierGroup>();
     private IEnumerable<SongTierListEntry> _finalEntries = Array.Empty<SongTierListEntry>();
-    // PUMBILITY only: how many of the peers' pools hold each chart, and how many peers there are.
     private IReadOnlyDictionary<Guid, int> _appearances = new Dictionary<Guid, int>();
     private int _peerCount;
-    // Folders the PUMBILITY lens can answer for, for whichever peer group is in play. Null while
-    // the lens is not selected, which is also what makes the picker gate a no-op elsewhere.
     private HashSet<(ChartTypeCategory Folder, int Level)>? _pumbilityFolders;
     private bool _isProvisionalFallback = false;
     private MixEnum _currentMix = MixEnum.Phoenix;
@@ -1752,69 +1557,35 @@ else
     private CancellationTokenSource? _reloadCts;
 
     private static readonly string[] LensKeys = { "Pass", "Score", "PUMBILITY", "Chabala", "PG" };
-    /// <summary>
-    ///     Every value <c>_groupBy</c> may hold, and therefore every value that survives a
-    ///     reload: init drops anything not in here back to Community. "Personalized" arrived as
-    ///     the fourth view and did not, so it saved correctly and was discarded on the way back
-    ///     in — the one view whose whole point is being a deliberate choice.
-    /// </summary>
     private static readonly string[] ValidGroupings =
         { "Difficulty", "Personalized", "Score", "Age", "Score Ranking", "Scoring Level", "Speed" };
 
     private bool IsMyProgress => _groupBy is not "Difficulty" and not "Personalized" and not "Speed";
 
-    /// <summary>Community and Personalized both section by the lens; they differ only in data.</summary>
     private bool IsTierView => _groupBy is "Difficulty" or "Personalized";
 
     private bool CanPersonalize => CurrentUser.IsLoggedIn && _folder != ChartTypeCategory.CoOp && _currentMix.HasPumbility();
 
     private bool IsSkillView => _groupBy == "Speed";
 
-    /// <summary>
-    ///     Group By Speed offers itself only where the Speed list can answer — asked of the
-    ///     folder rather than of the mix, so a folder with nothing banked says no on its own
-    ///     and no capability flag has to say it for them.
-    /// </summary>
     private bool FolderHasSpeed => _speedBands.Count > 0;
 
-    // When the grouping isn't the lens itself, each card/row carries its lens tier — word +
-    // color, never color alone (rule 8; round-6 field test). Both tier views section BY the
-    // lens, so there the annotation would only repeat the heading the card already sits under.
     private bool ShowLensAnnotation => !IsTierView;
 
     private bool ChabalaAvailable => _currentMix == MixEnum.Phoenix && _chabalaLinks.ContainsKey((_folder.HeadType(), _level));
 
-    // The PUMBILITY pools price no co-op charts (includeCoOp: false, and CO-OP has no rating),
-    // so the lens has nothing to say on CoOp folders and is not offered there — no explanation,
-    // same as Chabala on folders without links.
     private bool PumbilityAvailable => _folder != ChartTypeCategory.CoOp && _currentMix.HasPumbility();
 
-    // Personalization is a VIEW now, not a switch riding on top of one (owner, 2026-08-11) —
-    // except on the two views that don't section by the lens, where the Shown Difficulty picker
-    // names the personalized reading outright rather than a hidden modifier deciding it.
     private bool PersonalizedActive => CanPersonalize && _tierListType is "Score" or "PUMBILITY"
                                        && (_groupBy == "Personalized"
                                            || ((IsMyProgress || IsSkillView) && _shownPersonalized));
 
-    /// <summary>The Shown Difficulty picker's value: a lens, or a lens read personally.</summary>
     private string ShownDifficultyValue => _shownPersonalized && _tierListType is "Score" or "PUMBILITY"
         ? $"Personalized {_tierListType}"
         : _tierListType;
 
-    /// <summary>
-    ///     Personalized Score has one source, so "the projection said nothing" and "the list is
-    ///     empty" are the same state. Pass still blends, so it can never land here — its
-    ///     community source carries the folder whatever the personal ones do.
-    /// </summary>
-    /// <summary>
-    ///     Players at this level who have actually scored something in this folder, below which
-    ///     the personalized Score list is not offered. Three, excluding the reader: two peers
-    ///     cannot describe a folder, and the standard deviation the tiers are cut from means
-    ///     nothing at that size. Null when the personalized blend has not run or cleared the bar.
-    /// </summary>
     private int? _thinCohort;
 
-    /// <summary>The community PUMBILITY list read off a thin population (docs/design/rise.md D33).</summary>
     private bool IsEarlyDays => PumbilityEarlyDays.Applies(PersonalizedActive, _tierListType, _peerCount);
 
     private const int MinCohortPeers = 3;
@@ -1833,20 +1604,10 @@ else
         return string.Join(" · ", new[] { group.Stat, cleared }.Where(s => !string.IsNullOrEmpty(s)));
     }
 
-    // --- Toolbar interactions --------------------------------------------------------------
-
-    /// <summary>
-    ///     The compact View select's value: the four views, with every My Scores grouping
-    ///     reading as the one entry — the same derivation the desktop buttons use for
-    ///     their filled state.
-    /// </summary>
     private string ViewValue => IsMyProgress ? "MyProgress" : _groupBy;
 
     private Task ChangeView(string view)
     {
-        // "MyProgress" is a select sentinel, not a grouping — it maps to the same default
-        // the My Scores button uses BEFORE reaching ChangeGrouping, so it can never be
-        // saved and the ViewPersistenceTests vocabulary stays real groupings only.
         var grouping = view == "MyProgress"
             ? CurrentUser.IsLoggedIn ? "Score" : "Scoring Level"
             : view;
@@ -1892,34 +1653,19 @@ else
         await Recalculate();
     }
 
-    // Grouping changes re-group in memory. Crossing between Community and Personalized is the
-    // exception: those are different blends, so that one refetches.
     private async Task ChangeGrouping(string newGrouping)
     {
         if (newGrouping == _groupBy)
         {
             return;
         }
-        // Compared on the EFFECTIVE state, not on the button. Personalization has two switches —
-        // the Personalized view, and the saved Shown Difficulty preference that applies on My
-        // Scores and Skill Breakdown — and this only watched the first. Crossing between a tier
-        // view and My Scores with that preference saved on flipped the data personalization
-        // without a refetch, so Community rendered the personalized entries under the
-        // community's label. The saved value seeds the page; after that a switch is what changes
-        // it, and a switch always refetches and saves.
         var wasPersonalized = PersonalizedActive;
         _groupBy = newGrouping;
-        // The Ranked-by list is not the same on every view — Personalized offers only the two
-        // lenses that personalize — so carrying a lens across can leave the picker showing a
-        // value it does not contain, which MudSelect renders as blank. Fall to the view's first
-        // option instead (owner, 2026-08-13).
         if (!LensesFor(_groupBy).Contains(_tierListType))
         {
             _tierListType = LensesFor(_groupBy).First();
             await UiSettings.SetSetting("TierLists__ListType", _tierListType);
             await UiSettings.SetSetting("TierLists__GroupBy", _groupBy);
-            // The URL must follow the coerced lens, or a refresh/share of this page re-applies
-            // the old one through the query override at init and re-breaks the picker.
             await SetQueryString();
             await Recalculate();
             return;
@@ -1942,11 +1688,6 @@ else
         StateHasChanged();
     }
 
-    // C3: the canonical folder URL is path-based; the lens rides as a query param. Written
-    // straight into history rather than navigated to — under the static router, NavigateTo
-    // re-fetches and re-initializes the whole page, and this component already updates itself
-    // in place. Push for a user step (Back walks folders); replace for init canonicalizing
-    // the entry URL (Back leaves the page).
     private async Task SetQueryString(bool replace = false)
     {
         var url = NavManager.GetUriWithQueryParameters(
@@ -1991,8 +1732,6 @@ else
         StateHasChanged();
     }
 
-    // --- Reload pipeline: coalesced + cancel-previous ---------------------------------------
-
     private async Task Recalculate()
     {
         _reloadCts?.Cancel();
@@ -2004,7 +1743,6 @@ else
         }
         catch (OperationCanceledException)
         {
-            // A newer folder/lens selection superseded this load.
         }
     }
 
@@ -2031,17 +1769,11 @@ else
     private async Task LoadFolder(CancellationToken cancellationToken)
     {
         _isLoading = true;
-        // The share-only reads are per-folder answers; a folder (or mix) change makes them
-        // stale, and the next dialog open re-fetches what its toggles actually need.
         _top50TypeIds = null;
         _top50CombinedIds = null;
         _shareGains = null;
         StateHasChanged();
 
-        // The PUMBILITY lens only answers for a band of folders around the peer group, and the
-        // routes for the others still exist and are crawlable. Land on the nearest folder that
-        // has an answer rather than on a dead page — silently, per the owner: an explanation
-        // for a folder the reader may not have chosen deliberately is noise.
         await LoadPumbilityFolders(cancellationToken);
         if (!PumbilityFolderHasData(_folder, _level))
         {
@@ -2049,23 +1781,15 @@ else
             if (nearest != null && nearest.Value.Level != _level)
             {
                 _level = nearest.Value.Level;
-                // Replace, never push: this corrects an address the reader typed or followed,
-                // so Back must return to wherever they came from — a pushed entry leaves the
-                // URL and the rendered folder disagreeing after one Back press, since the
-                // static router handles no popstate.
                 await SetQueryString(replace: true);
             }
         }
 
         await UiSettings.SetSetting("TierLists__Level", _level.ToString(), cancellationToken);
         await UiSettings.SetSetting("TierLists__ChartType", _folder.ToString(), cancellationToken);
-        // The view toggle is a real choice on every mix, so it persists on every mix.
         await UiSettings.SetSetting("TierLists__GroupBy", _groupBy, cancellationToken);
         if (!IsLegacy)
         {
-            // "Community" is forced for legacy mixes, never a saved preference — a later
-            // Phoenix session should restore whatever lens the player actually chose. Same
-            // for personalization, which has no meaning without scoring levels.
             await UiSettings.SetSetting("TierLists__ListType", _tierListType, cancellationToken);
         }
 
@@ -2074,24 +1798,14 @@ else
             .ToDictionary(c => c.Id);
         _folderScores = _scores.Where(kv => _charts.ContainsKey(kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value);
 
-        // The folder's identity chips — read against THIS folder, which is why the mix goes
-        // with the ids. Empty until an ingestion has banked step analysis and baselines.
         _identity = await Mediator.Send(new GetChartIdentityQuery(_charts.Keys.ToArray(), _currentMix),
             cancellationToken);
-        // Per-badge presence for the Folder Stats drawer's ability rows: every badge a chart
-        // really carries, not the handful the cards had room for.
         _badgePresence = await Mediator.Send(new GetChartBadgePresenceQuery(_charts.Keys.ToArray(), _currentMix),
             cancellationToken);
 
         _archivedTags = ChabalaLensActive
             ? await Mediator.Send(new GetArchivedSkillTagsQuery(_charts.Keys.ToArray()), cancellationToken)
             : new Dictionary<Guid, IReadOnlyList<string>>();
-        // The Speed list is stored per mix for every folder at once; this folder's slice is
-        // what Group By Speed sections on.
-        // Read WITH the fallback flag and then refuse the fallback. A band is a chart's speed
-        // relative to the folder it was banded in, and a chart's folder changes between mixes —
-        // so Phoenix's bands standing in for an unbuilt Phoenix 2 list would be measuring
-        // against company the chart does not keep there. Better to offer no Speed view at all.
         var speed = await Mediator.Send(new GetTierListWithFallbackQuery(SpeedBandLabels.ListName, _currentMix), cancellationToken);
         _speedBands = speed.IsProvisionalFallback
             ? new Dictionary<Guid, SongTierListEntry>()
@@ -2100,22 +1814,14 @@ else
                 .GroupBy(e => e.ChartId)
                 .ToDictionary(g => g.Key, g => g.First());
 
-        // Group By Speed answers to the folder, so its fallback runs once the folder's data is
-        // known — the init guard runs before any chart is loaded and would strip a legitimate
-        // saved grouping. Also covers folder-hopping into one with nothing banked.
         if (_groupBy == "Speed" && !FolderHasSpeed)
         {
             _groupBy = "Difficulty";
         }
 
-        // Phoenix 2's title-progress pointer: its gate is recomputed for THIS folder on every
-        // change (the full load runs once, so it can't live there). Off for Phoenix/legacy and
-        // signed-out — exactly where the retired track's bar was off.
         _hasTitleProgress = CurrentUser.IsLoggedIn
                          && FolderTitleTrack.HasTitleProgress(_currentMix, _folder.TypeOn(_currentMix), _level, _allCharts, _scores);
 
-        // Folder standing, recomputed per folder alongside the pointer's gate. Signed-out visitors
-        // have no standing to show.
         if (CurrentUser.IsLoggedIn)
         {
             var passed = FolderLevelRecord.PassedScores(_folderScores.Values);
@@ -2134,8 +1840,6 @@ else
         }
         if (IsLegacy)
         {
-            // Community lens only: entries were fetched whole-mix at init; the folder
-            // just filters. No popularity flags, no personal overlay phases.
             _finalEntries = _communityEntries.Where(e => _charts.ContainsKey(e.ChartId)).ToArray();
             _isProvisionalFallback = false;
             _chartDifficulties = _finalEntries.ToDictionary(e => e.ChartId, e => e.Category);
@@ -2146,20 +1850,10 @@ else
             return;
         }
 
-        // Population phase — works logged-out, renders as soon as it lands.
         var blended = await Mediator.Send(new GetBlendedTierListQuery(_folder.TypeOn(_currentMix), _level, _tierListType,
             PersonalizedActive, Mix: _currentMix), cancellationToken);
         cancellationToken.ThrowIfCancellationRequested();
 
-        // A folder only a couple of players at this level have touched cannot rank anything, so
-        // the personalized view is not offered for it: the button greys with a reason and the
-        // reader lands on the community list rather than on a screen of Not Rated. Only judged
-        // when the personalized blend actually ran — the community path computes no cohort, and
-        // its zero would grey the button on every folder.
-        // Only overwritten when the personalized blend RAN. Clearing it whenever it did not
-        // would un-grey the button on the very reload the fallback triggers, since that reload
-        // is on the community list by definition — the warning would flash and vanish. The
-        // folder and lens changes clear it instead, because those are what make it stale.
         if (PersonalizedActive && _tierListType == "Score")
         {
             _thinCohort = blended.PeerCount < MinCohortPeers ? blended.PeerCount : null;
@@ -2173,14 +1867,10 @@ else
             return;
         }
 
-        // Only when the switch asks for it: this is a peer sweep, and no other part of the page
-        // needs it. SetShowProjectedScore backfills when it comes back on inside a folder.
         _projectedScores = _settings.ShowProjectedScore && CurrentUser.IsLoggedIn && _folder != ChartTypeCategory.CoOp
             ? await Mediator.Send(new GetProjectedScoresQuery(_folder.TypeOn(_currentMix), _level, _currentMix), cancellationToken)
             : new Dictionary<Guid, PhoenixScore>();
 
-        // The blank-page guard is dead (rule 9): render every chart we can resolve and
-        // silently drop entries whose chart no longer exists.
         _finalEntries = blended.Entries.Where(e => _charts.ContainsKey(e.ChartId)).ToArray();
         _appearances = blended.Appearances ?? new Dictionary<Guid, int>();
         _peerCount = blended.PeerCount;
@@ -2198,19 +1888,12 @@ else
             return;
         }
 
-        // Personal phase — the overlay streams in after the population paint.
-        // Where each score stands among the peers the viewer chose (peers-abstraction.md): the
-        // colors, the standing captions and the Score in Folder bar all read this one answer.
         var standingsTask = Mediator.Send(new GetPeerStandingsQuery(_currentMix,
             _finalEntries.Select(e => e.ChartId).ToArray()), cancellationToken);
-        // Nobody's looking at the cross-mix outline when it's switched off, so don't pay
-        // for it; SetShowOtherMixPasses backfills when it comes back on.
         var crossMixTask = _settings.ShowOtherMixPasses
             ? Mediator.Send(new GetCrossMixPassesQuery(_currentMix), cancellationToken)
             : Task.FromResult<IReadOnlySet<Guid>>(new HashSet<Guid>());
         var competitiveTask = Mediator.Send(new GetCompetitivePlayersQuery(_folder.TypeOn(_currentMix), _currentMix), cancellationToken);
-        // Round 7: pass standing among similar players, from the folder's materialized
-        // cohort histograms. CoOp has no cohort data (the rebuild covers S/D only).
         var cohortTask = _folder == ChartTypeCategory.CoOp
             ? Task.FromResult<FolderCohortSummaryRecord?>(null)
             : Mediator.Send(new GetFolderCohortStatsQuery(_currentMix, _folder.TypeOn(_currentMix), _level,
@@ -2252,12 +1935,8 @@ else
         _lamps = lamps;
     }
 
-    // --- Grouping: pure in-memory --------------------------------------------------------
-
     private const string NeutralSectionColor = "var(--mud-palette-text-secondary)";
 
-    // Friendly tier names — raw enum names never render (design doc §3). The unlocalized
-    // string is the stable collapse key; L[...] localizes at group build.
     private static readonly IDictionary<TierListCategory, string> _tierNames = new Dictionary<TierListCategory, string>()
     {
         { TierListCategory.Overrated, "1+ Level Easier" },
@@ -2269,9 +1948,6 @@ else
         { TierListCategory.Underrated, "1+ Level Harder" },
         { TierListCategory.Unrecorded, "Not Rated" }
     };
-    // The PUMBILITY lens counts how many peers keep a chart in their top 50, so its rungs
-    // say what that is worth to you rather than how hard it is (design doc §7). One vocabulary
-    // with the peers page's prevalence tiers: PumbilityTierNames.
     private static readonly IDictionary<TierListCategory, string> _scoreNames = new Dictionary<TierListCategory, string>()
     {
         { TierListCategory.Overrated, "Amazing" },
@@ -2308,24 +1984,10 @@ else
         };
     }
 
-    /// <summary>
-    ///     Whether the PUMBILITY lens has anything to say about a folder. Always true for every
-    ///     other lens, so the picker gate only bites where a folder really is unanswerable —
-    ///     below your range nothing can reach your top 50, above it nobody at your level has
-    ///     played these (design doc §6).
-    /// </summary>
     private bool PumbilityFolderHasData(ChartTypeCategory folder, int level) =>
-        // An EMPTY set means the PUMBILITY lists have not been built for this mix, not that
-        // every folder is unanswerable — gating on it would disable the whole picker and
-        // strand the reader.
         _pumbilityFolders == null || _pumbilityFolders.Count == 0
         || _pumbilityFolders.Contains((folder, level));
 
-    /// <summary>
-    ///     The nearest folder of the same type the lens can answer for, or null when it can
-    ///     answer for none. Ties break downward: a folder below you is one you have outgrown,
-    ///     which is a gentler landing than one you cannot play yet.
-    /// </summary>
     private (ChartTypeCategory Folder, int Level)? NearestPumbilityFolder(ChartTypeCategory folder, int level) =>
         _pumbilityFolders?
             .Where(f => f.Folder == folder)
@@ -2347,10 +2009,6 @@ else
             .Select(f => (f.ChartType.Category(), f.Level)).ToHashSet();
     }
 
-    /// <summary>
-    ///     The Ranked-by options a view actually offers, first one first. Mirrors the markup
-    ///     above; the two must agree or the picker can hold a value it never lists.
-    /// </summary>
     private IReadOnlyList<string> LensesFor(string grouping)
     {
         if (grouping == "Personalized") return new[] { "PUMBILITY", "Score" };
@@ -2368,17 +2026,6 @@ else
         _tierListType == "PUMBILITY" ? PumbilityTierNames.NameOf(category) :
         _tierNames[category];
 
-    /// <summary>
-    ///     What a card prints under its jacket: the lens's word for it, where the section is
-    ///     not already saying it.
-    ///     <para>
-    ///         The peer count used to ride along on the PUMBILITY lens. It went (owner,
-    ///         2026-08-26): the tier name already says where the chart sits, and the raw count
-    ///         beside it was a second way of saying the same thing. A chart no peer pools says
-    ///         nothing at all rather than "Not in anyone's PUMBILITY · 0 peers" — an empty
-    ///         state dressed up as a reading is worse than an empty line.
-    ///     </para>
-    /// </summary>
     private string? TierCardLabel(SongTierListEntry entry)
     {
         if (!ShowLensAnnotation) return null;
@@ -2386,24 +2033,14 @@ else
         return L[TierName(entry.Category)];
     }
 
-    /// <summary>The lens's ramp: rarity for PUMBILITY, difficulty for everything else.</summary>
     private string TierColor(TierListCategory category) =>
         _tierListType == "PUMBILITY" ? ThemeScales.PumbilityColor(category) : ThemeScales.DifficultyColor(category);
 
-    /// <summary>
-    ///     The same ramp resolved to raw hex for the share card, which cannot read CSS custom
-    ///     properties — the two must pick the same ramp or the downloaded image contradicts the
-    ///     page it was downloaded from.
-    /// </summary>
     private string TierShareHex(TierListCategory category) =>
         _tierListType == "PUMBILITY"
             ? MixThemes.PumbilityHex(_currentMix, category)
             : MixThemes.DifficultyHex(category);
 
-    // Round 7: the lens always orders cards within a section, in every view — easiest first,
-    // scoring level as the tiebreaker, blend order as the final stabilizer. Unrecorded sinks
-    // to the bottom. The category enum already runs easiest to hardest, so this is its own
-    // order.
     private IEnumerable<SongTierListEntry> LensOrdered(IEnumerable<SongTierListEntry> entries)
     {
         return entries
@@ -2416,8 +2053,6 @@ else
     {
         var groups = LensOrdered(_finalEntries)
             .GroupBy(e => e.Category);
-        // Easiest first (owner, 2026-08-11), which the popularity lens already read as
-        // most-popular first. Not Rated always sinks to the bottom.
         var ordered = groups
             .OrderBy(g => g.Key == TierListCategory.Unrecorded ? int.MaxValue : (int)g.Key);
         return ordered
@@ -2436,12 +2071,6 @@ else
     private TierGroup ToNeutralGroup(string key, IEnumerable<SongTierListEntry> entries) =>
         new(key, L[key], NeutralSectionColor, MixThemes.PaletteFor(_currentMix).InkMuted, entries.ToArray());
 
-    /// <summary>
-    ///     Sections for a My Scores bucketing, ordered by the bucket's own rank rather than by
-    ///     whichever chart happened to sort first. Both dictionaries run best-to-worst with the
-    ///     enum — Amazing to "Why Don't You Get Up and Dance, Man?", Ancient to Most Recent —
-    ///     so ascending is the order in both cases, with the unrecorded bucket last.
-    /// </summary>
     private IReadOnlyList<TierGroup> ByCategoryBuckets(
         IEnumerable<SongTierListEntry> ordered, Func<SongTierListEntry, TierListCategory> bucket,
         IDictionary<TierListCategory, string> names) =>
@@ -2472,7 +2101,6 @@ else
         var tierList = TierListProcessor
             .ProcessIntoTierList("Score", _folderScores.Where(kv => kv.Value.Score != null).ToDictionary(kv => kv.Key, kv => (_now - kv.Value.RecordedDate).TotalDays))
             .ToDictionary(e => e.ChartId);
-        // Oldest first (owner): the stale end of the folder is the actionable one.
         return ByCategoryBuckets(LensOrdered(_finalEntries),
             e => _scores.ContainsKey(e.ChartId) && tierList.TryGetValue(e.ChartId, out var t)
                 ? t.Category
@@ -2480,9 +2108,6 @@ else
             _ageNames);
     }
 
-    // Best percentile first, unrecorded last. The bands are ordered explicitly because they
-    // are strings — grouping alone emits them in order of first appearance, which followed the
-    // lens and reshuffled the page whenever the lens changed.
     private static readonly string[] RankingBands =
     {
         "The Best", "90% -> 99.9%", "75% -> 90%", "50% -> 75%", "25% -> 50%", "10% -> 25%",
@@ -2498,12 +2123,6 @@ else
             .ToArray();
     }
 
-    /// <summary>
-    ///     "Not Recorded" is for a chart with no score. A pass none of your peers has passed is
-    ///     recorded and unmeasured, and a broken best is recorded too — each has its own shelf
-    ///     rather than a false label (peers-abstraction.md D26). A Rivals-only roster of three
-    ///     used to file most of a folder under "Not Recorded".
-    /// </summary>
     private string RankingBand(Guid chartId)
     {
         if (!_scores.TryGetValue(chartId, out var score) || score.Score == null) return "Not Recorded";
@@ -2529,21 +2148,6 @@ else
             .ToArray();
     }
 
-    // --- By-Skill view (round 4: the radar charts' information, placed where it's
-    // actionable — one section per skill, sorted weakest-first) ---------------------------
-
-    /// <summary>
-    ///     Group By Speed: the folder banded against its own notes-per-second spread, slow to
-    ///     fast (docs/design/chart-identity.md §2). Ordered by the band rather than by pass
-    ///     rate — this is a map of the folder, and its heat is honestly not monotone: slow
-    ///     charts at high levels are hard for reasons that have nothing to do with speed.
-    ///     <para>
-    ///         Its sections wear the SPEED ramp rather than the pass-rate heat every other
-    ///         grouping wears (owner, 2026-08-26). Heat made the whole list one shade of red —
-    ///         a hard folder is hard at every tempo, so the colour said nothing about speed
-    ///         while looking exactly like it did. Cool to hot, matching the chips.
-    ///     </para>
-    /// </summary>
     private IReadOnlyList<TierGroup> GroupBySpeed()
     {
         var entryByChart = _finalEntries.ToDictionary(e => e.ChartId);
@@ -2570,10 +2174,6 @@ else
         return groups;
     }
 
-    /// <summary>
-    ///     A section whose colour is how you do in it — shared by both groupings so the two
-    ///     read alike. Logged out there is no heat to show, and the section stays neutral.
-    /// </summary>
     private (TierGroup Group, IReadOnlyList<SongTierListEntry> Entries, double PassRate, int? Average)
         BuildHeatGroup(string key, string name, IEnumerable<Guid> chartIds,
             IReadOnlyDictionary<Guid, SongTierListEntry> entryByChart, string? stat = null)
@@ -2594,19 +2194,8 @@ else
             entries, stat), entries, passRate, scored.Any() ? (int?)scored.Average() : null);
     }
 
-    /// <summary>
-    ///     Band names are folder-relative labels, and the range beside them is what makes that
-    ///     concrete — "Fast" alone invites reading it as an absolute.
-    /// </summary>
-    /// <remarks>
-    ///     The middle band is keyed "Mid Tempo" rather than the obvious "Moderate": that key is
-    ///     already the comment-moderation button, so the band would have rendered 관리 ("manage")
-    ///     in Korean and its equivalent elsewhere. English is the key text, which is why nothing
-    ///     looked wrong here.
-    /// </remarks>
     private string SpeedBandName(TierListCategory band) => L[SpeedBandLabels.KeyOf(band)].Value;
 
-    /// <summary>The band's real NPS span, recovered from the Order the Speed list stored it in.</summary>
     private string NpsRange(IEnumerable<SongTierListEntry> entries)
     {
         var values = entries.Select(e => e.Order / 100.0).OrderBy(v => v).ToArray();
@@ -2651,9 +2240,6 @@ else
         _currentMix = await UiSettings.GetSelectedMix();
         if (IsLegacy)
         {
-            // Legacy mixes load ONLY the Community lens surface — the Phoenix loads
-            // below range from quietly empty to throwing (TitleSaga has no title list
-            // for old mixes). Coming-soon renders when no vote data exists yet.
             _tierListType = "Community";
             var legacyChartsTask = Mediator.Send(new GetChartsQuery(_currentMix));
             var communityTask = Mediator.Send(new GetCommunityTierListQuery(_currentMix));
@@ -2663,17 +2249,10 @@ else
 
             if (CurrentUser.IsLoggedIn)
             {
-                // Legacy bests live in the XX store, keyed per mix. Nothing read them here, so
-                // a player who had recorded on Prime 2 saw a folder of unplayed charts and a
-                // "0 passed" bar over scores the site already had.
                 var legacyBests = await Mediator.Send(
                     new GetXXBestChartAttemptsQuery(CurrentUser.User.Id, _currentMix));
                 var attempts = legacyBests.Where(b => b.BestAttempt != null).ToArray();
                 _legacyGrades = attempts.ToDictionary(b => b.Chart.Id, b => b.BestAttempt!.LetterGrade);
-                // Projected into the Phoenix-shaped score map WITHOUT a score: everything on
-                // this page that asks "passed?" then works unchanged, and everything that asks
-                // for a number correctly finds none — an era score is not out of 1,000,000 and
-                // would be read as a catastrophic Phoenix result by every consumer here.
                 _scores = attempts.ToDictionary(b => b.Chart.Id,
                     b => new RecordedPhoenixScore(b.Chart.Id, null, null, b.BestAttempt!.IsBroken,
                         b.BestAttempt.RecordedOn));
@@ -2692,12 +2271,7 @@ else
 
             if (ChartTypeCategories.TryParse(await legacyTypeTask, out var savedLegacyType)) _folder = savedLegacyType;
             if (int.TryParse(await legacyLevelTask, out var savedLegacyLevel)) _level = savedLegacyLevel;
-            // The Tier List / My Progress toggle is remembered here too. Only the LENS stays
-            // unremembered on a legacy mix, because it is forced to Community rather than
-            // chosen; the view a player picked is a real preference.
             _groupBy = await legacyGroupByTask ?? "Difficulty";
-            // Old catalogs don't cover every modern folder — land on the mix's
-            // fullest folder when the remembered one doesn't exist here.
             if (!_allCharts.Values.Any(c => c.Type.Category() == _folder && c.Level == _level))
             {
                 var biggest = _allCharts.Values
@@ -2713,8 +2287,6 @@ else
             return;
         }
 
-        // Kick off every independent async fetch in parallel — wall clock is bounded by
-        // the slowest single query, not the sum.
         var chartsTask = Mediator.Send(new GetChartsQuery(_currentMix));
         var scoringLevelsTask = Mediator.Send(new GetChartScoringLevelsQuery(_currentMix));
         var titleProgressTask = Mediator.Send(new GetTitleProgressQuery(_currentMix));
@@ -2764,12 +2336,10 @@ else
         }
 
         _showAge = bool.TryParse(await showAgeSettingTask, out var showAge) && showAge;
-        // One-time migration: Text View retires into its successor, the Table density.
         _density = Enum.TryParse<UiDensity>(await densitySettingTask, out var density) ? density :
             bool.TryParse(await legacyTextViewTask, out var legacyTextView) && legacyTextView
                 ? UiDensity.Table
                 : UiDensity.Comfortable;
-        // Unset (or unparseable) means collapsed — the round-6 default.
         _titlesCollapsed = !bool.TryParse(await titlesCollapsedSettingTask, out var titlesCollapsed) || titlesCollapsed;
         var collapsedTiersJson = await collapsedTiersSettingTask;
         if (!string.IsNullOrWhiteSpace(collapsedTiersJson))
@@ -2784,18 +2354,13 @@ else
             }
         }
 
-        // Saved settings refine the competitive-level smart default; when unset they fall
-        // through to the stats-derived folder instead of clobbering it with 18/Double.
         _level = int.TryParse(await levelSettingTask, out var savedLevel) ? savedLevel : _level;
         _folder = ChartTypeCategories.TryParse(await chartTypeSettingTask, out var savedType) ? savedType : _folder;
         var savedLens = await listTypeSettingTask;
         _tierListType = LensKeys.FirstOrDefault(k => string.Equals(k, savedLens, StringComparison.OrdinalIgnoreCase)) ?? "Pass";
-        // No migration from TierLists__UsePersonalized, which defaulted ON: nobody chose that,
-        // and everyone lands on Community now (owner). The key simply stops being read.
         _shownPersonalized = (await shownPersonalizedTask ?? false.ToString()) == true.ToString();
         _groupBy = await groupBySettingTask ?? "Difficulty";
 
-        // Legacy query params, then the canonical C3 path route, win over saved state.
         if (DifficultyFilter is >= 1 and <= 29)
         {
             _level = DifficultyFilter.Value;
@@ -2820,8 +2385,6 @@ else
             _tierListType = queryLens;
         }
 
-        // Guards: CoOp folders are 2-5 players; folders without Chabala data fall back to
-        // the default lens; retired or login-gated groupings fall back to the tier-list view.
         if (_folder == ChartTypeCategory.CoOp && _level is < 2 or > 5)
         {
             _level = 2;
@@ -2834,21 +2397,12 @@ else
         {
             _tierListType = "Pass";
         }
-        // "Speed" is deliberately not checked here: whether it is available depends on the
-        // folder's charts, which are not loaded yet. Its fallback runs after the folder does.
         if (!ValidGroupings.Contains(_groupBy) || (!CurrentUser.IsLoggedIn && _groupBy is "Score" or "Age" or "Score Ranking")
             || (_groupBy == "Personalized" && !CanPersonalize))
         {
             _groupBy = "Difficulty";
         }
 
-        // The ChangeGrouping guard, applied to restored state too: a saved or bookmarked lens
-        // the restored view no longer offers (every pre-PUMBILITY Personalized-Pass user has
-        // exactly GroupBy=Personalized + ListType=Pass saved) would leave the Ranked-by select
-        // holding a value it does not list — which MudSelect renders blank — over a community
-        // blend wearing the Personalized button. Runs after every groupBy guard above so it
-        // normalizes against the view that will actually render; Recalculate re-saves the
-        // corrected lens and the canonical replace below rewrites the URL that carried it.
         if (!LensesFor(_groupBy).Contains(_tierListType))
         {
             _tierListType = LensesFor(_groupBy).First();

@@ -4,10 +4,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The header rule (design doc §9): title = what the rows are, subtitle = how to read them,
-///     stamp = whose reading — or nothing when the title already said so.
-/// </summary>
 public sealed class ShareCardTitlesTests
 {
     private static string L(string key) => key;
@@ -71,7 +67,6 @@ public sealed class ShareCardTitlesTests
     [Fact]
     public void TheBreakdownPagesFiftyNameThePageAndTheBlockAndCarryNoEnergy()
     {
-        // PUMBILITY doc D57, §3.11: nothing on that page reads an Energy, so none rides the card.
         var pool = ShareCardTitles.Pool("Doubles pool", "Phoenix 2", "2026-09-05", "DrMurloc", L);
         Assert.Equal("PUMBILITY Breakdown — Your top 50", pool.Title);
         Assert.Equal("Doubles pool · Phoenix 2 · 2026-09-05", pool.Subtitle);

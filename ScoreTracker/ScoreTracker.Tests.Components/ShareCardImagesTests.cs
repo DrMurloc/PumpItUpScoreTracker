@@ -6,11 +6,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The one spelling of a share card's image URLs. The bubble rule is the page's own — a
-///     downloaded card that asked for a different picture than DifficultyBubble renders would
-///     print art the player has never seen beside that chart.
-/// </summary>
 public sealed class ShareCardImagesTests
 {
     [Fact]
@@ -25,7 +20,6 @@ public sealed class ShareCardImagesTests
     [Fact]
     public void TheSetsThatPredatePerMixArtAreServedFlat()
     {
-        // Every legacy mix reuses the XX images, and SP/DP were always flat.
         Assert.Equal("https://piuimages.arroweclip.se/difficulty/d21.png",
             ShareCardImages.DifficultyBubble(MixEnum.XX, ChartType.Double, DifficultyLevel.From(21)));
         Assert.Equal("https://piuimages.arroweclip.se/difficulty/s18.png",
@@ -38,8 +32,6 @@ public sealed class ShareCardImagesTests
     [Trait("Verifies", "DLIMG-011")]
     public void AChartThePageDrawsAsALegacyChipHasNoBubble()
     {
-        // Pre-Exceed slots, Half-Double and levelled legacy co-ops have no bubble art in any
-        // set — the page renders a chip instead, so the card prints nothing rather than a guess.
         Assert.Null(ShareCardImages.DifficultyBubble(ChartOf(MixEnum.Nx2, ChartType.Single, 7, LegacySlot.Crazy)));
         Assert.Null(ShareCardImages.DifficultyBubble(ChartOf(MixEnum.Zero, ChartType.HalfDouble, 9)));
         Assert.Null(ShareCardImages.DifficultyBubble(ChartOf(MixEnum.Fiesta2, ChartType.CoOp, 15, players: 2)));

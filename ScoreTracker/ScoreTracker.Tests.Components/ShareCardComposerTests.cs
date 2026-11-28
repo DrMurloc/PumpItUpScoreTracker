@@ -12,11 +12,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The composer is where the download settings become a tile: the boundary ladder, the
-///     broken-score gating, the PUMBILITY chip's two meanings, and the legend. Both Download
-///     buttons ride it, which is why it is pinned here at the lowest rung.
-/// </summary>
 public sealed class ShareCardComposerTests
 {
     private static readonly MixEnum Mix = MixEnum.Phoenix;
@@ -49,8 +44,6 @@ public sealed class ShareCardComposerTests
     {
         return ShareCardComposer.Compose(facts, options, Mix, Palette);
     }
-
-    // --- The boundary ladder -----------------------------------------------------------
 
     [Fact]
     [Trait("Verifies", "DLIMG-009")]
@@ -121,8 +114,6 @@ public sealed class ShareCardComposerTests
         Assert.Equal(TileOutline.Dot, tile.Outline);
     }
 
-    // --- The color modes ----------------------------------------------------------------
-
     [Fact]
     [Trait("Verifies", "DLIMG-009")]
     public void ColorByLetterGradeTakesTheGradesOwnHexAndOnlyAPerfectGameGlows()
@@ -164,8 +155,6 @@ public sealed class ShareCardComposerTests
         Assert.Equal(MixPalette.Success, tile.BadgeHex);
     }
 
-    // --- Scores -------------------------------------------------------------------------
-
     [Fact]
     [Trait("Verifies", "DLIMG-008")]
     public void TheScorePrintsPlainAndBrokenPrintsMuted()
@@ -202,8 +191,6 @@ public sealed class ShareCardComposerTests
 
         Assert.Null(tile.ScoreLabel);
     }
-
-    // --- The PUMBILITY corner -----------------------------------------------------------
 
     [Fact]
     [Trait("Verifies", "DLIMG-008")]
@@ -254,8 +241,6 @@ public sealed class ShareCardComposerTests
         Assert.Null(noGain.CornerLabel);
         Assert.Null(noGain.ExpectedGradeUrl);
     }
-
-    // --- Names, marks and skills --------------------------------------------------------
 
     [Fact]
     public void EveryComposedTileUsesTheCompactMarksLayout()
@@ -309,8 +294,6 @@ public sealed class ShareCardComposerTests
         Assert.Equal(Palette.InkMuted, neutral.SkillChips!.Single().Hex);
     }
 
-    // --- The legend ---------------------------------------------------------------------
-
     [Fact]
     [Trait("Verifies", "DLIMG-010")]
     public void TheLegendPrintsExactlyTheEnabledBoundaries()
@@ -349,8 +332,6 @@ public sealed class ShareCardComposerTests
         Assert.Null(ShareCardComposer.Legend(options, Mix, Palette, s => s));
     }
 
-    // --- The current-value math ---------------------------------------------------------
-
     [Fact]
     public void CurrentPumbilityUsesThePoolPagesOwnArithmetic()
     {
@@ -360,8 +341,6 @@ public sealed class ShareCardComposerTests
 
         Assert.NotNull(value);
         Assert.True(value > 0);
-        // A broken run prices at zero — the pool's own StageBreakModifier — and the chip
-        // then stays silent rather than printing 0.00.
         Assert.Equal(0, ShareCardComposer.CurrentPumbility(chart, PhoenixScore.From(921_540),
             PhoenixPlate.RoughGame, true, Mix));
     }

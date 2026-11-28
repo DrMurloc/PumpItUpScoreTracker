@@ -25,11 +25,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     The weekly Hardmode census (docs/design/hardmode-leaderboard.md §1/§2). The cut rule itself
-///     is pinned by <c>HardmodeCutTests</c>; these cover what the saga does around it — who votes,
-///     how a chart earns its weight, and what it refuses to write.
-/// </summary>
 public sealed class HardmodeCensusSagaTests
 {
     private static readonly DateTimeOffset At = new(2026, 9, 13, 18, 0, 0, TimeSpan.Zero);
@@ -38,10 +33,6 @@ public sealed class HardmodeCensusSagaTests
     [Trait("Verifies", "HMLIST-007")]
     public async Task WritesTheRarestChartsOfEveryFolderAndAnnouncesTheRebuild()
     {
-        // One folder of 52 singles and one voter whose fifty never reaches the first two, so
-        // those two are unheld. A quarter of 52 is 13, which is more than the two unheld, so the
-        // cut is 13 — and the two nobody holds lead it. The count is POOLS, not players: a
-        // voter whose fifty is all singles fills their combined pool and their singles pool.
         var charts = Folder(52, ChartType.Single, 21);
         var pool = FullPool(charts.Skip(2));
         var bus = new Mock<IBus>();
@@ -67,8 +58,6 @@ public sealed class HardmodeCensusSagaTests
     [Trait("Verifies", "HMLIST-003")]
     public async Task AChartHeldAtTheTopOfAPoolOutweighsOneHeldAtTheBottom()
     {
-        // Fifty-one charts in one folder, one voter. The chart left out of the fifty is the
-        // rarest; of the fifty, slot 50 is worth 1 and slot 1 is worth 50.
         var charts = Folder(51, ChartType.Single, 21);
         var pool = FullPool(charts.Take(50));
         var repository = new Mock<IHardmodeChartRepository>();
@@ -77,8 +66,6 @@ public sealed class HardmodeCensusSagaTests
         await saga.Consume(Context(new RebuildHardmodeChartsCommand(MixEnum.Phoenix2)));
 
         repository.Verify(r => r.Replace(MixEnum.Phoenix2, It.Is<IReadOnlyCollection<HardmodeChartRecord>>(w =>
-            // The unheld chart first at zero, then the cheapest slots — 3 points because the
-            // combined pool and the singles pool both count the same slot.
             w.First().Points == 0
             && w.Skip(1).First().Points == 2
             && w.All(r2 => r2.Holders <= 1)), It.IsAny<IReadOnlyCollection<HardmodeChartRecord>>(), At, It.IsAny<CancellationToken>()), Times.Once);
@@ -88,8 +75,6 @@ public sealed class HardmodeCensusSagaTests
     [Trait("Verifies", "HMLIST-003")]
     public async Task ThreePoolsOfOnePlayerCountAsOneHolder()
     {
-        // A singles chart sits in that player's combined pool and their singles pool, so it
-        // carries two slot weights — and one holder, because the holder is the player.
         var charts = Folder(60, ChartType.Single, 21);
         var pool = FullPool(charts.Take(50));
         var repository = new Mock<IHardmodeChartRepository>();
@@ -105,7 +90,6 @@ public sealed class HardmodeCensusSagaTests
     [Trait("Verifies", "HMLIST-002")]
     public async Task APartialPoolDoesNotVote()
     {
-        // Three charts in a fifty-slot pool would hand slot 1 fifty points off nothing.
         var charts = Folder(8, ChartType.Single, 21);
         var repository = new Mock<IHardmodeChartRepository>();
         var bus = new Mock<IBus>();
@@ -113,7 +97,6 @@ public sealed class HardmodeCensusSagaTests
 
         await saga.Consume(Context(new RebuildHardmodeChartsCommand(MixEnum.Phoenix2)));
 
-        // No full pool anywhere, so there is no census to take and last week's list stands.
         repository.Verify(r => r.Replace(It.IsAny<MixEnum>(), It.IsAny<IReadOnlyCollection<HardmodeChartRecord>>(),
             It.IsAny<IReadOnlyCollection<HardmodeChartRecord>>(), It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()), Times.Never);
         bus.Verify(b => b.Publish(It.IsAny<HardmodeChartsRebuiltEvent>(), It.IsAny<CancellationToken>()),
@@ -159,11 +142,6 @@ public sealed class HardmodeCensusSagaTests
     [Trait("Verifies", "HMLIST-002")]
     public async Task ChartsPumbilityPricesAtZeroAreNotCandidates()
     {
-        // Phoenix 2 pays nothing below level 10, so nobody can be credited with holding one -
-        // which made every sub-10 folder read 100% unheld, opened the cut all the way, and put
-        // whole folders on the board as the rarest charts in the game, worth 0.00 a play.
-        // Sixty at 21 so the voter's pool is a real fifty; twelve at 8 that can never be worth
-        // anything to anyone.
         var scoring = Folder(60, ChartType.Single, 21);
         var free = Folder(12, ChartType.Single, 8);
         var repository = new Mock<IHardmodeChartRepository>();
@@ -181,8 +159,6 @@ public sealed class HardmodeCensusSagaTests
     [Fact]
     public async Task AFolderOfUnscorableChartsIsNotTakenWhole()
     {
-        // The specific shape it produced: a folder nobody can hold is a folder nobody holds, and
-        // "take every unheld chart" then takes all of it.
         var free = Folder(40, ChartType.Single, 3);
         var real = Folder(60, ChartType.Single, 21);
         var repository = new Mock<IHardmodeChartRepository>();
@@ -200,9 +176,6 @@ public sealed class HardmodeCensusSagaTests
     [Trait("Verifies", "HMLIST-007")]
     public async Task WritesTheMostHeldEndBesideTheListInTheSameReplace()
     {
-        // The folder of the first test: 52 singles, one voter holding the last fifty. The list
-        // takes 13 (the two nobody holds lead it); the most-held end takes 13 of the 39 left,
-        // the voter's top slots first, and none of them red (D32).
         var charts = Folder(52, ChartType.Single, 21);
         var pool = FullPool(charts.Skip(2));
         var repository = new Mock<IHardmodeChartRepository>();
@@ -226,9 +199,6 @@ public sealed class HardmodeCensusSagaTests
         Assert.Equal(13, mostHeld!.Count);
         Assert.All(mostHeld, m => Assert.True(m.Holders == 1 && m.FolderSize == 52 && m.FolderCut == 13));
         Assert.Empty(mostHeld.Select(m => m.ChartId).Intersect(hard!.Select(h => h.ChartId)));
-        // The voter's top slots are the folder's most held. Scores inside one grade band price the
-        // same, so the band the end stops in splits on chart id rather than on pool order - hence
-        // the first fifteen of the pool rather than exactly the first thirteen.
         var topSlots = pool.Take(15).Select(c => c.Id).ToHashSet();
         Assert.All(mostHeld, m => Assert.Contains(m.ChartId, topSlots));
     }
@@ -237,10 +207,6 @@ public sealed class HardmodeCensusSagaTests
     [Trait("Verifies", "HMLIST-004")]
     public async Task FoldersBelowFourteenAreNotOfferedButTheirChartsStillFillPools()
     {
-        // A voter whose fifty is 45 S21s and five S13s. The floor is on the cut (D29): the S13s
-        // are never offered, but they still fill the last five slots, so the pool is a real
-        // fifty and votes. Filtering them out of the pools instead would leave 45 charts - a
-        // partial pool, no census at all - and would misplace every slot below them.
         var high = Folder(60, ChartType.Single, 21);
         var low = Folder(10, ChartType.Single, 13);
         var repository = new Mock<IHardmodeChartRepository>();
@@ -284,7 +250,6 @@ public sealed class HardmodeCensusSagaTests
             .ToArray();
     }
 
-    /// <summary>Fifty charts, descending in score so the pool order is the order given.</summary>
     private static Chart[] FullPool(IEnumerable<Chart> charts)
     {
         return charts.Take(50).ToArray();
@@ -304,7 +269,6 @@ public sealed class HardmodeCensusSagaTests
             .ReturnsAsync((MixEnum _, ChartType type, DifficultyLevel level, CancellationToken _) =>
                 pools.SelectMany(p => p.Pool
                         .Where(c => c.Type == type && c.Level == level)
-                        // Descending score down the pool, so slot 1 is the first chart given.
                         .Select((c, i) => (p.UserId, Record: new RecordedPhoenixScore(c.Id,
                             PhoenixScore.From(999_000 - i * 1_000), PhoenixPlate.MarvelousGame, false, At))))
                     .ToArray());

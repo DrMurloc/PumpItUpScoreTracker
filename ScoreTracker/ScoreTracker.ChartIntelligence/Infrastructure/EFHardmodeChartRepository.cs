@@ -23,8 +23,6 @@ internal sealed class EFHardmodeChartRepository : IHardmodeChartRepository
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
         var mixId = MixIds.For(mix);
-        // Both reads go through the AllTime filter, so a season's copy of either list is invisible
-        // here and survives the rewrite (docs/design/seasons.md D31).
         database.Set<HardmodeChartEntity>().RemoveRange(await database.Set<HardmodeChartEntity>()
             .Where(e => e.MixId == mixId).ToArrayAsync(cancellationToken));
         database.Set<MostHeldChartEntity>().RemoveRange(await database.Set<MostHeldChartEntity>()
@@ -51,14 +49,9 @@ internal sealed class EFHardmodeChartRepository : IHardmodeChartRepository
             FolderCut = c.FolderCut,
             ComputedAt = computedAt
         }), cancellationToken);
-        // One save for both lists: a glow must never pair this week's red with last week's green.
         await database.SaveChangesAsync(cancellationToken);
     }
 
-    /// <summary>
-    ///     The chart's type comes from the chart, not the row — the list is keyed by chart and the
-    ///     type is already a fact about it, so storing a second copy would be a thing to drift.
-    /// </summary>
     public async Task<IReadOnlyList<HardmodeChartRecord>> Get(MixEnum mix, CancellationToken cancellationToken)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);

@@ -104,12 +104,6 @@ public sealed class TierListSagaStaticsTests
         return dict;
     }
 
-    // ---- Multi-user ProcessIntoTierList(IDictionary<string, IDictionary<Guid, PhoenixScore>>, ...) ----
-    //
-    // Each user's group is skipped when scoresDict.Count < 5, so test users must score
-    // at least 5 distinct charts. Three filler charts at the median bracket the two
-    // charts under examination so per-user mean/stddev is stable.
-
     private static (Guid extreme, Guid mid1, Guid mid2, Guid mid3) FillerChartIds() =>
         (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
 
@@ -146,8 +140,6 @@ public sealed class TierListSagaStaticsTests
     [Trait("Verifies", "CTIER-009")]
     public void MultiUserProcessIntoTierListSkipsUsersWhoScoredFewerThanFiveCharts()
     {
-        // Each user has only 2 charts (< 5), so every group is skipped, chartCount stays 0,
-        // averages are NaN, and every chart falls through to the default Underrated bucket.
         var chartA = Guid.NewGuid();
         var chartB = Guid.NewGuid();
         var userScores = Enumerable.Range(0, 5).ToDictionary(
@@ -167,9 +159,6 @@ public sealed class TierListSagaStaticsTests
     [Trait("Verifies", "CTIER-009")]
     public void MultiUserProcessIntoTierListWeightsHeavyGroupsHigherThanLightGroups()
     {
-        // 5 light users + 5 heavy users with reversed score profiles. The heavy group's 100x
-        // weight should drive the final classification toward what *they* saw — chartA hard,
-        // chartB easy — rather than the opposing light view.
         var chartA = Guid.NewGuid();
         var chartB = Guid.NewGuid();
         var (_, c, d, e) = FillerChartIds();

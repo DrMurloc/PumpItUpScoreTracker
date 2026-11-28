@@ -8,11 +8,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.ChartIntelligence.Application;
 
-/// <summary>
-///     The folder's projected scores on their own, for surfaces that want to print the number
-///     rather than rank by it. Same projector and same competitive window the personalized Score
-///     list uses, so the two can never quote different figures for the same chart.
-/// </summary>
 internal sealed class ProjectedScoresHandler
     : IRequestHandler<GetProjectedScoresQuery, IReadOnlyDictionary<Guid, PhoenixScore>>
 {
@@ -37,11 +32,6 @@ internal sealed class ProjectedScoresHandler
         var userId = request.UserId ?? (_currentUser.IsLoggedIn ? _currentUser.User.Id : (Guid?)null);
         if (userId == null) return none;
 
-        // Its own entry rather than a read of the blend's: this is asked for on views where no
-        // blend has computed a projection, and the alternative is computing the sweep twice for
-        // one folder. Same shape as the blend's cache, for the same reason — peers' play moving
-        // under a six-hour-old answer is not something a reader can tell.
-        // A Viewer key: a projection is computed from the viewer's own pool.
         var cacheKey = CacheKeys.Viewer(nameof(ProjectedScoresHandler), request.Mix, SeasonId.AllTime, request.ChartType, request.Level,
             userId);
         return await _cache.GetOrCreateAsync(cacheKey, async entry =>

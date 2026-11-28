@@ -10,11 +10,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     Which picture a difficulty gets is the mix's profile's answer (docs/design/rise.md D12):
-///     Rise borrows the Phoenix 2 stepballs, half-doubles included, while Infinity's half-doubles
-///     keep the chip because no bubble set of theirs has one.
-/// </summary>
 public sealed class DifficultyBubbleTests : ComponentTestBase
 {
     public DifficultyBubbleTests()

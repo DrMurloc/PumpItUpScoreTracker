@@ -4,11 +4,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The legend prints the card border language, so it has to track what the cards actually
-///     draw: the tier list's per-player switch can turn the cross-mix outline off, and a legend
-///     entry for a border on no card is noise.
-/// </summary>
 public sealed class BorderLegendTests : ComponentTestBase
 {
     [Fact]

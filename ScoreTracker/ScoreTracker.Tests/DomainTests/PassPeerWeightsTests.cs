@@ -3,10 +3,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     The community Pass list's player weights: a pass counts by where the passer's competitive
-///     level sits against the folder (docs/design/pumbility-tier-list.md §10a).
-/// </summary>
 public sealed class PassPeerWeightsTests
 {
     [Theory]

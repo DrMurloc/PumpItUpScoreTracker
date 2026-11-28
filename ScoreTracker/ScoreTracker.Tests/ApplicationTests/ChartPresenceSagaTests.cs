@@ -24,11 +24,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     The PUMBILITY presence census and its read (docs/design/chart-presence-graph.md §2, §7). The
-///     counting rules are pinned by <c>ChartPresenceCensusTests</c> and <c>ChartPresenceReadingTests</c>;
-///     these cover who the saga reads, how each is placed on the ladder, and what it writes.
-/// </summary>
 public sealed class ChartPresenceSagaTests
 {
     private static readonly DateTimeOffset At = new(2026, 9, 16, 12, 30, 0, TimeSpan.Zero);
@@ -51,7 +46,6 @@ public sealed class ChartPresenceSagaTests
         _scores.Setup(s => s.GetPlayerScoresInLevelRange(MixEnum.Phoenix2, It.IsAny<IEnumerable<Guid>>(),
                 ChartType.Single, It.IsAny<DifficultyLevel>(), It.IsAny<DifficultyLevel>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { Score(alice, first, 995_000), Score(alice, second, 990_000) });
-        // One person on the ranking owning two rows, placed on SILVER by the number published for them.
         Ranking(new BoardPeerReading(new[] { 7, 8 }, "BOB#1234", 12_700, null),
             new BoardScoreReading(7, second.Id, 22, 980_000), new BoardScoreReading(8, second.Id, 22, 995_000));
         _official.Setup(o => o.GetChartsWithBoards(MixEnum.Phoenix2, It.IsAny<CancellationToken>()))
@@ -71,7 +65,6 @@ public sealed class ChartPresenceSagaTests
         var bronzeFirst = written.Rows.Single(r => r.ChartId == first.Id && r.Column == 0);
         Assert.Equal((1, false), (bronzeFirst.Holders, bronzeFirst.CountsBoardPlayers));
         Assert.True(written.Rows.Single(r => r.ChartId == second.Id && r.Column == 0).CountsBoardPlayers);
-        // Two rows, one person, one hold.
         Assert.Equal(1, written.Rows.Single(r => r.ChartId == second.Id && r.Column == 1).Holders);
     }
 
@@ -120,7 +113,6 @@ public sealed class ChartPresenceSagaTests
     [Trait("Verifies", "PRESENCE-012")]
     public async Task TheReadCarriesTheChartsOfficialRankingOnlyWhenItIsCrowded()
     {
-        // Two S22s whose rankings end on the same score, over the S22 bar of 970,000: one full, one with places left.
         var full = Chart(22);
         var roomy = Chart(22);
         Census(full.Id);
@@ -192,7 +184,6 @@ public sealed class ChartPresenceSagaTests
             .ReturnsAsync(Array.Empty<BoardScoreReading>());
     }
 
-    /// <summary>A census of one BRONZE column holding the chart, on a mix whose rankings crowd nothing.</summary>
     private void Census(Guid chartId)
     {
         _official.Setup(o => o.GetChartRankings(MixEnum.Phoenix2, It.IsAny<CancellationToken>()))
