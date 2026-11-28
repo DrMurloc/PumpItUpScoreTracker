@@ -44,7 +44,7 @@ covers and its work MUST be as the spec named beside it states.
 | `crawl-piucenter` | the banked PIU Center analysis | PIU Center analysis |
 | `purge-player-highlights` | how long big wins are kept | Big wins |
 | `retry-webhook-deliveries` | webhook deliveries waiting for another try | Webhook deliveries |
-| `prune-webhook-deliveries` | how long delivery bodies and activity are kept | Webhook deliveries |
+| `prune-webhook-deliveries` | how long delivery records are kept; tool activity tallies are never pruned | Webhook deliveries |
 | `flush-overdue-score-batches` | saved scores whose announcement never came: overdue score batches and sittings, and imports that failed after saving | Score batches |
 | `check-discord-gateway` | the bot's connection to Discord | The PIU Scores bot |
 | `sweep-discord-roles` | every community's Discord title roles | Discord title roles |

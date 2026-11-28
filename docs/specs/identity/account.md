@@ -140,7 +140,8 @@ private player is stated by the player visibility spec.
 Making the profile public on `/Account` MUST turn sharing with all tools on, and making it private there MUST turn it
 off; which tools that lets read the player is stated by the sharing spec. A public account's Profile tab MUST show the
 "Share my scores with community tools" switch, which saves at once and says "Community tools can read your scores" or
-"Community tools can no longer read your scores", with a chip "{n} tools reading now" and a "See which" link to
+"Community tools can no longer read your scores", with a chip "{n} tools reading now", n counting every tool that reads the player's scores, their own tools included
+(see SHARE-007), though the directory's strip leaves those out (see TOOLDIR-003), and a "See which" link to
 `/CommunityTools`; a private account's MUST show "Nothing is shared with tools" in its place, with a "Go public" button
 that opens the dialog of ACCOUNT-008 and a "Browse tools" link to `/CommunityTools`.
 
@@ -208,9 +209,10 @@ alone. What a token reaches is stated by APIAUTH-001.
 A choice the site remembers for a viewer - a density, a tab, a filter, the mix, a language, a Site Theme, the Hardmode
 switch - MUST be kept as the table says, and a choice made in a browser while signed out MUST NOT be carried onto
 the account on sign-in. A saved choice MUST answer from the next page load, on any device the player is signed in on.
-Three are kept differently as well, as their own specs say: the mix, which the browser also remembers (see
-CURMIX-003), the language, which the browser remembers for a visitor who is not signed in (see LANG-005), and the
-step chart's choices, which only the browser keeps (see STEPS-010).
+Four are kept differently as well, as their own specs say: the mix, which the browser also remembers (see
+CURMIX-003), the language, which the browser remembers for a visitor who is not signed in (see LANG-005), the
+step chart's choices, which only the browser keeps (see STEPS-010), and the Chart Randomizer's density and remembered
+settings, which it keeps only for a signed-in player (see RAND-005, RAND-007).
 
 | The viewer | Where the choice is kept |
 |---|---|

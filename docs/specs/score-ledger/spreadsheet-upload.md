@@ -304,6 +304,7 @@ in a spreadsheet program, and each MUST be written as the table says.
 | Download Example (SHEET-011), Download Failures (SHEET-010) and Download Scores (SHEET-012) | a header row of its column names, then one row per record, quoting a value where it needs it |
 | The letter-grade upload's example and failures files (see XXUP-014, XXUP-015) | a header row of its column names, then one row per record, quoting a value where it needs it |
 | Export CSV | its own columns, served as `text/csv; charset=utf-8` |
+| The March of Murlocs Planner's Download CSV | as MOMPLAN-022 says: only a value holding a comma or a double quote is quoted |
 
 #### Scenario: a title with a comma and Japanese characters
 - **GIVEN** a failed row's song is "Simon Says, EURODANCE!! (feat. Sara☆M)"

@@ -168,8 +168,14 @@ found without the 404 page; what the API answers there is stated by the API conv
 
 ### Requirement: PAGE-012 A page that cannot find what its address names answers with the 404 page
 A page whose address names a chart, a mix or another subject that does not exist MUST answer as not found with the
-404 page, as PAGE-009 describes, except `/MixChanges/{from}/{to}`, which shows its default pair when a slug names no
-mix (see MIXDIFF-002); each page's own spec says which addresses it cannot answer.
+404 page, as PAGE-009 describes, except the addresses in the table; each page's own spec says which addresses it
+cannot answer.
+
+| Address | Answers instead |
+|---|---|
+| `/MixChanges/{from}/{to}` with a slug that names no mix | its default pair (see MIXDIFF-002) |
+| `/Randomizer/Live/{Slug}` for a draw that does not exist | its own message, as a page that succeeded (see SPECTATE-008) |
+| `/MarchOfMurlocs/{SeasonId}` or `/MarchOfMurlocs/Session/{id}` for one that does not exist | as a page that succeeded (see MOM-022, MOMBRK-001) |
 
 #### Scenario: an unknown chart
 - **GIVEN** no song named "no-such-song" is in the Phoenix catalog

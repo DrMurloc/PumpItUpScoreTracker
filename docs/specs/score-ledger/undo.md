@@ -209,15 +209,15 @@ undoing several sessions MUST leave the same records whatever order they are und
 
 ### Requirement: UNDO-011 The running season is rebuilt the same way
 Where the session's mix has seasons (Phoenix 2) and the season running when the undo happens is not sealed, the undo
-MUST also set that season's best on each chart the session's plays were on, from the remaining official-import plays
-on that mix whose play dates fall inside the season, by UNDO-010's ranking. With none left, the season's best MUST be
+MUST also set the seasonal personal best of that season on each chart the session's plays were on, from the remaining official-import plays
+on that mix whose play dates fall inside the season, by UNDO-010's ranking. With none left, that seasonal personal best MUST be
 removed, unless its date lies outside the season, which keeps it. A sealed season, any earlier season and a mix
 without seasons MUST NOT change.
 
 #### Scenario: a typed score never seats a season
-- **GIVEN** PlayerEleven's season best on a D21 came from an import dated inside this season, and their only other play of it this season is one they typed
+- **GIVEN** PlayerEleven's seasonal personal best on a D21 came from an import dated inside this season, and their only other play of it this season is one they typed
 - **WHEN** they undo that import
-- **THEN** they hold no season best on that D21
+- **THEN** they hold no seasonal personal best on that D21
 - **AND** their all-time record on it is the typed score
 
 ### Requirement: UNDO-012 After an undo the session is gone and everything built on it catches up

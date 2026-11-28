@@ -138,7 +138,8 @@ stated by the current mix spec (see CURMIX-009).
 ### Requirement: NAV-006 Highlighted tournaments join Compete
 Compete and the More sheet's Compete group MUST list, after their fixed entries, each tournament that is highlighted
 and is not a March of Murlocs board, by its name, linking as the table says; which tournaments are highlighted is
-stated by the tournaments spec. A change to which tournaments are highlighted MUST reach the menus within 15 minutes.
+stated by the tournaments spec. A change to which tournaments are highlighted MUST reach the menus within 75 minutes: the menus hold their list up to
+15 minutes, over a tournament list held up to an hour.
 
 | The tournament | Its entry links to |
 |---|---|

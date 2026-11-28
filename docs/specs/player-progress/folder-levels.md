@@ -205,15 +205,15 @@ batch that lifts the folder's lowest chart above another chart's grade or plate 
 
 ### Requirement: FOLDER-011 Phoenix 2 seasons keep their own folder levels
 On Phoenix 2, while a season is running and not sealed, every folder a batch touches (see FOLDER-008) MUST also be kept
-for that season, worked out by the same rules from the player's season bests in place of their all-time records. A
+for that season, worked out by the same rules from the player's seasonal personal bests in place of their all-time records. A
 season's folder levels MUST NOT earn a milestone or a Folder Lamp, and no page or API shows them. No other mix keeps a
 season's folder levels.
 
 #### Scenario: a batch in the running season
-- **GIVEN** a Phoenix 2 season is running, and PlayerFive's season bests hold two passes in the S21 folder
+- **GIVEN** a Phoenix 2 season is running, and PlayerFive's seasonal personal bests hold two passes in the S21 folder
 - **WHEN** a batch announcing a New Pass on an S21 chart arrives
 - **THEN** their all-time S21 folder level is kept
-- **AND** their S21 folder level for the season is kept from their season bests
+- **AND** their S21 folder level for the season is kept from their seasonal personal bests
 
 ### Requirement: FOLDER-012 What a failure costs
 A failure while keeping folder levels MUST cost only what the table says, and the batch's announcement MUST still go

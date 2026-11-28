@@ -222,7 +222,8 @@ player's scores by date reads these dates (see SCOREAPI-004).
 ### Requirement: BEST-012 Broken personal bests can be withdrawn on Your Data
 The Your Data: Delete page MUST show a "Broken personal bests" card above the "No — I want to permanently delete
 data." box, usable without ticking it, listing every Phoenix-scored mix with how many of the player's records on it
-are broken and came from an official import, zero included, and its remove action MUST delete exactly those records,
+are broken and came from an official import, zero included, each season's broken seasonal personal bests counting as
+records of their own so that one broken run can count twice, and its remove action MUST delete exactly those records,
 on every season, with the per-score stats of the charts whose record went, leaving the play history, every other
 record and every other player's records as they were. After a removal, an announcement with no score changes MUST be
 published for each mix that lost records (see BATCH-001), so the player's stats, PUMBILITY and titles there are worked

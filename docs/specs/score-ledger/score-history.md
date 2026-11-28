@@ -287,7 +287,7 @@ play of the chart.
 ### Requirement: HISTORY-013 Backfill max combos re-solves every judged play
 Backfill max combos on the admin home (see NAV-019) MUST re-solve the max combo of every all-time record and every
 kept play that carries judgments, on every Phoenix-scored mix, one player at a time, as HISTORY-006 says, those that
-already have one included, and MUST change nothing else: a season's best keeps the max combo it was written with.
+already have one included, and MUST change nothing else: a seasonal personal best keeps the max combo it was written with.
 
 #### Scenario: a corrected note count
 - **GIVEN** PlayerOne's kept D22 pass scoring 967,647 was judged 950 Perfect, 30 Great, 10 Good, 5 Bad and 5 Miss and has no max combo, because Phoenix 2 then held 1,010 notes for the chart, and the count has since been corrected to 1,000
