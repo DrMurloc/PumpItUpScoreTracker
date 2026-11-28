@@ -1,0 +1,427 @@
+---
+prefix: CONSOLE
+claims:
+  routes: [/Developers, "/Developers/{ToolId:guid}", "/Developers/{ToolId:guid}/api", "/Developers/{ToolId:guid}/players", "/Developers/{ToolId:guid}/code"]
+---
+# Developers - registering a tool and running its console
+
+## Purpose
+
+`/Developers` is where a maker registers a community tool and runs it; a signed-in player reaches it from the
+Community Tools directory's "Dev Console" or "Create a tool" button (see TOOLDIR-002). A first tool is registered
+through a setup wizard that starts with the rules every maker accepts; after that, each tool has a console of its own,
+one section per job: Tool (what players read about it, how its maker is reached, its listing and deletion), API (its
+keys), Players (its invite links and how many players it reaches), Webhooks, Code (samples filled in with the tool's
+own values) and Insights. The maintainer can open any maker's tool from Tool Review. The Webhooks and Insights
+sections, which players a tool may read, the invite page a link opens, listing review and the maker ban, what a key
+reaches on the API, and what deleting or merging an account does to a tool each have their own spec. The maker's
+Discord account name is asked of Discord; Discord's behavior is not described here.
+
+## Requirements
+
+### Requirement: CONSOLE-001 The console is a signed-in maker's own
+`/Developers` and every console page under `/Developers/{toolId}` MUST send a visitor who is not signed in to sign in
+and back to the page they opened (see SIGNIN-008), before reading any tool. A signed-in player MUST reach only the
+tools they registered, and a tool id that is not theirs MUST show none of that tool, the same as an id no tool holds;
+every change made from the console MUST be refused for such a tool with "That tool doesn't exist, or isn't yours.",
+in English in every locale.
+
+#### Scenario: a console link opened while signed out
+- **GIVEN** a visitor who is not signed in
+- **WHEN** they open `/Developers/{toolId}/players` for a tool
+- **THEN** they are sent to sign in, with that console page as the address to come back to
+
+#### Scenario: another maker's tool
+- **GIVEN** PlayerTwo registered "Example Tracker", and PlayerOne is signed in and is not the maintainer
+- **WHEN** PlayerOne opens `/Developers/{Example Tracker's id}`
+- **THEN** nothing of "Example Tracker" is shown
+
+### Requirement: CONSOLE-002 The maintainer may manage any tool
+The maintainer MUST be able to open any tool's console and manage the tool, including minting its keys, with the one
+exception of sending a test delivery (see HOOKS-001). On a tool that is not their own, the console MUST carry the
+banner REVIEW-010 states, MUST NOT offer "Link Discord", and the tool switcher MUST list only the maintainer's own
+tools.
+
+#### Scenario: the maintainer opens a maker's tool
+- **GIVEN** PlayerTwo registered "Example Tracker" and has no Discord linked
+- **WHEN** the maintainer opens `/Developers/{Example Tracker's id}`
+- **THEN** the Tool section offers Save and "Delete tool" for "Example Tracker"
+- **AND** the Contact & source card shows "Not linked" with no "Link Discord" button
+
+### Requirement: CONSOLE-003 /Developers opens on the wizard, the one tool, or the list
+`/Developers` MUST show what the table gives for the number of tools the signed-in player has registered.
+
+| Tools registered | `/Developers` shows |
+|---|---|
+| none | the setup wizard (see CONSOLE-006) |
+| one | that tool's console, `/Developers/{toolId}`, at once |
+| two or more | "Developers", "Your tools, their keys, and how they hear about new scores.", a "New tool" button that opens the wizard, and one row per tool: its name, its chip (see CONSOLE-016), "{0} Players" (or "Listing only" for a listing-only tool) and an "Open" button to its console |
+
+#### Scenario: a maker with one tool
+- **GIVEN** PlayerOne has registered only "Example Tracker"
+- **WHEN** they open `/Developers`
+- **THEN** they land on `/Developers/{Example Tracker's id}`
+
+### Requirement: CONSOLE-004 The list warns of a key about to expire
+When the list of tools is shown (two or more tools), `/Developers` MUST show a warning while any of the maker's
+unrevoked keys expires within the next 14 days, naming one such key as "{tool name} · {key name} expires in {n}
+days", whole days rounded down, followed by "I don't email reminders, so this banner is the reminder. Create a
+replacement now and run both until you've swapped it over." PIU Scores MUST NOT send an email or other message about
+an expiring key.
+
+#### Scenario: a key ten days from expiry
+- **GIVEN** PlayerOne has two tools, and the key "nightly-sync" on "Example Tracker" expires in ten and a half days
+- **WHEN** they open `/Developers`
+- **THEN** the warning reads "Example Tracker · nightly-sync expires in 10 days"
+
+### Requirement: CONSOLE-005 Who may register a tool, and what a new tool starts as
+A signed-in player MUST be able to register a tool unless the table refuses them, the rows checked in the table's
+order. A registered tool MUST belong to its maker and start with delivery mode Nothing, no mixes chosen and no key,
+of the kind the maker chose, which nothing on the console changes afterwards, and the time its maker accepted the
+rules MUST be recorded; it also starts Private (see REVIEW-002), accepting players who share with all tools (see
+SHARE-005), with its maker connected to it (see SHARE-004).
+
+| The player | Registering |
+|---|---|
+| has an account scheduled for deletion | refused (see DELDATA-014) |
+| is banned from making tools | refused (see REVIEW-012) |
+| anyone else | registers the tool |
+
+#### Scenario: banned, and scheduled for deletion
+- **GIVEN** PlayerThree is banned from making tools and their account is scheduled for deletion
+- **WHEN** they press Create on the wizard's name screen
+- **THEN** they are told "Your account is scheduled for deletion, so you can't register a tool right now. Cancel the deletion first if you've changed your mind."
+- **AND** no tool is registered
+
+#### Scenario: a tool registered and left
+- **GIVEN** PlayerOne pressed Create for "Example Tracker" and closed the page before creating a key
+- **WHEN** they open the tool's Webhooks section
+- **THEN** Nothing is the selected delivery mode
+
+### Requirement: CONSOLE-006 The setup wizard's screens
+The setup wizard MUST run the screens below in order, under named crumbs with no step count: "Register", "API Key",
+"Invite Players" and "Advanced" for a tool that reads scores, the last two marked "optional"; "Register" and "Listing"
+for a listing-only tool. A crumb MUST be pressable only once it is behind the maker, and pressing the "API Key" crumb
+MUST return to the key's creation screen, never its reveal. Each screen MUST save its own work when the maker moves
+on, so a maker who closes the page keeps what they finished.
+
+| Screen | Crumb | Moving on |
+|---|---|---|
+| The rules (see CONSOLE-007) | Register | "Continue", once the rules are accepted |
+| Create your tool (see CONSOLE-008) | Register | "Create", once a name is typed |
+| Create an API key | API Key | "Create key", once a key name is typed; not shown for a listing-only tool |
+| Your key | API Key | "Continue"; not shown for a listing-only tool |
+| Invite someone | Invite Players | "Continue", or "Skip" while no invite link was made; not shown for a listing-only tool |
+| Get told when someone plays | Advanced | "Continue", or "Skip" while Nothing is chosen; not shown for a listing-only tool |
+| Ask to be listed | Advanced (Listing for a listing-only tool) | "Continue" once the tool was submitted, "Skip" until then |
+| You're set up | - | "Go to the console" |
+
+#### Scenario: a listing-only tool's crumbs
+- **GIVEN** a maker on the wizard's name screen chooses "Listing only"
+- **WHEN** they look at the crumbs
+- **THEN** they read "Register" and "Listing" alone
+
+### Requirement: CONSOLE-007 The wizard opens on the rules
+The wizard's first screen MUST hold the rules for integrated toolmakers and nothing else, and MUST NOT move on until
+the maker ticks "I have read these, and my tool follows them."; until then it MUST say "Accept the rules above to
+continue." The rules MUST be the four below, each with its text, under a sentence asking toolmakers to connect the
+Pump It Up community.
+
+| Rule | What it says |
+|---|---|
+| No money in it. | free to use and free of ads; a tip jar or community fund covering hosting is fine, a supporter tier that unlocks features is not; anything built to turn a profit gets removed |
+| Built for the community. | tools that help players understand the game; a tool built for one person's edge gets removed, and its maker does not get to make more |
+| Stay reachable. | toolmakers stay in the PIU Scores Discord, so the maintainer can message them |
+| Stay in good standing. | the server's conduct rule covers toolmakers; the maintainer can remove a tool for any reason, including anything discriminatory or aimed at excluding or antagonising any Pump It Up community members |
+
+#### Scenario: the rules not yet accepted
+- **GIVEN** a maker on the wizard's first screen has not ticked the agreement
+- **WHEN** they look at the Continue button
+- **THEN** it is disabled, beside "Accept the rules above to continue."
+
+### Requirement: CONSOLE-008 Naming the tool registers it
+The wizard's "Create your tool" screen MUST ask for a Name (required, up to 64 characters), a Public source repository
+(optional, up to 500 characters), and what the tool is - "It reads player scores" (the default) or "Listing only" -
+and MUST show whether the maker's Discord is "Linked" or "Not linked", saying for an unlinked maker that they will need
+to link it before anyone else can connect, from the console once the tool is created. Pressing "Create" MUST register
+the tool at once, with that name, source link and kind (see CONSOLE-005); coming back to this screen and pressing it
+again MUST NOT register a second tool.
+
+#### Scenario: a tool registered before its key
+- **GIVEN** a maker has typed the name "Example Tracker" and the source link `https://git.example.com/playerone/example-tracker`
+- **WHEN** they press Create
+- **THEN** "Example Tracker" is registered with that source link
+- **AND** the wizard moves to "Create an API key"
+
+### Requirement: CONSOLE-009 The wizard's key is shown once, and is the way out
+For a tool that reads scores, the wizard's "Create an API key" screen MUST offer the Key Name and expiry choices of the
+API section (see CONSOLE-020), without its warning for "Never", and MUST create a key each time "Create key" is
+pressed, a key made by returning there counting against the two of CONSOLE-019. The key MUST be shown once, on "Your
+key", with "Send it like this" giving `Authorization: Bearer` and the key; once the maker moves on from that screen the
+key MUST be gone, and no later screen, Back included, MUST show it again. "Finish later" MUST appear only once the key
+exists (for a listing-only tool, from the Ask to be listed screen on); before that the wizard MUST say "You can leave
+once your key exists." Leaving the wizard, by "Finish later" or "Go to the console", MUST open the new tool's console.
+
+#### Scenario: no way out before the key
+- **GIVEN** a maker has registered "Example Tracker" and is on "Create an API key"
+- **WHEN** they look for a way to leave
+- **THEN** there is no "Finish later" button, and the wizard says "You can leave once your key exists."
+
+### Requirement: CONSOLE-010 The wizard's optional screens
+The wizard's optional screens MUST do what the table says. Skipping "Invite someone" or "Get told when someone plays"
+MUST save nothing; on "Ask to be listed", moving on by "Skip" or "Continue" MUST save a typed description, and only
+"Submit for approval" MUST ask to be listed.
+
+| Screen | What it offers | What moving on saves |
+|---|---|---|
+| Invite someone | "New invite link" makes one invite link, shown in full with a copy control, and a "Note (optional)" of up to 200 characters | the note, when one is typed |
+| Get told when someone plays | the delivery modes Nothing, Score Push, Player ping and PIUGame session, all four open, and for any but Nothing a URL and a header value | the header value, then the mode and URL with no mixes chosen, refused as the Webhooks section refuses them (see HOOKS-003, HOOKS-005); a URL that is not an `http` or `https` address is refused with "\"{0}\" isn't a valid link. Include https://" |
+| Ask to be listed | a Description of up to 500 characters, and "Submit for approval", disabled until a description is typed | the description, with the name and source link typed at registration; "Submit for approval" saves it and then asks to be listed (see CONSOLE-016), after which the screen says "Marked for review" |
+
+#### Scenario: a description is not a listing request
+- **GIVEN** a maker has typed a description on "Ask to be listed" and has not pressed Submit for approval
+- **WHEN** they press Skip
+- **THEN** the description is saved
+- **AND** the tool is not submitted for review
+
+### Requirement: CONSOLE-011 A tool's console has one section per job
+A tool's console MUST show the tool's name, its chip (see CONSOLE-016) and the sections below as links in this order,
+the open one lit; a maker with more than one tool MUST be able to switch to the same section of another of their tools
+from the name. A listing-only tool's console MUST link only Tool and Insights, though its other sections still open at
+their addresses. The console's earlier `Console` and `Debug` addresses lead to Insights and Webhooks (see INSIGHT-010,
+HOOKS-017).
+
+| Section | Address |
+|---|---|
+| Tool | `/Developers/{toolId}` |
+| API | `/Developers/{toolId}/api` |
+| Players | `/Developers/{toolId}/players` |
+| Webhooks | `/Developers/{toolId}/webhooks` |
+| Code | `/Developers/{toolId}/code` |
+| Insights | `/Developers/{toolId}/insights` |
+
+#### Scenario: a listing-only tool's sections
+- **GIVEN** "Example Directory" is a listing-only tool
+- **WHEN** its maker opens its console
+- **THEN** the sections are Tool and Insights
+
+### Requirement: CONSOLE-012 The Tool section saves what players read
+The Tool section MUST let the maker edit the fields in the table, and "Save" MUST save them, each trimmed and a blank
+optional field cleared, then say "Saved" and reload the page. Save MUST refuse, before saving anything, a Tool's URL or
+source link that is not an absolute `http` or `https` address, with "\"{0}\" isn't a valid link. Include https://",
+and MUST refuse a blank name with "Name was empty.", in English in every locale, saving nothing. Saving a listed tool
+returns it to review as REVIEW-007 says, and the source link stays optional until the tool asks to be listed (see
+REVIEW-003).
+
+| Field | Card | Up to |
+|---|---|---|
+| Name (required) | Identity | 64 characters |
+| Tool's URL | Identity | 500 characters |
+| Description | Identity | 500 characters |
+| Public source repository | Contact & source | 500 characters |
+
+#### Scenario: a bare host
+- **GIVEN** the maker of "Example Tracker" types `tracker.example.com` as the Tool's URL
+- **WHEN** they press Save
+- **THEN** they are told "\"tracker.example.com\" isn't a valid link. Include https://"
+- **AND** nothing is saved
+
+#### Scenario: a blank name
+- **GIVEN** the maker of "Example Tracker" has cleared its Name
+- **WHEN** they press Save
+- **THEN** they are told "Name was empty."
+- **AND** the tool is still named "Example Tracker"
+
+### Requirement: CONSOLE-013 Contact & source shows how the maker is reached
+The Tool section's Contact & source card MUST show the maker's Discord as the table says. "Link Discord" MUST be
+offered only to the tool's own maker, and connecting Discord from it MUST bring them back to the console page it was
+pressed on (see SIGNMETH-005).
+
+| The maker's Discord | The card shows |
+|---|---|
+| not linked | "Not linked", "Link your Discord to let other players share their scores with this tool." with the reason that the maintainer can then reach them, the "Link Discord" button and "Discord asks you to confirm, then brings you back here."; and, unless the tool takes players without it (see SHARE-003), "Only you can use this tool right now." |
+| linked | "Linked", the account as CONSOLE-014 shows it, that the maintainer can reach them there, and "To use a different account, change it on your Account page.", linking to `/Account?tab=signin` |
+
+#### Scenario: a maker without Discord
+- **GIVEN** PlayerOne has no Discord linked and opens their tool's console
+- **WHEN** they press "Link Discord" and confirm on Discord
+- **THEN** they are back on `/Developers/{toolId}`
+
+### Requirement: CONSOLE-014 The maker's Discord name is asked of Discord
+The maker's linked Discord account MUST be read from the account's Discord sign-in, and its name asked of Discord, as
+the table says. A name Discord gave MUST be kept for 6 hours; an answer with no name, or a failed one, MUST NOT be kept,
+so the next page asks again. The same name MUST be shown on the console, the wizard and Tool Review.
+
+| Discord's answer for the account | Shown |
+|---|---|
+| a user, with its `Username` | `@` and the username; on the console and the wizard, its first letter beside it |
+| no user, or Discord could not be asked | "View on Discord", linking to the account's Discord profile |
+| (the stored account is not a Discord user id) | nothing is asked; "View on Discord" |
+
+#### Scenario: Discord cannot be reached
+- **GIVEN** PlayerOne's Discord is linked and Discord does not answer
+- **WHEN** they open their tool's console
+- **THEN** Contact & source shows "Linked" and "View on Discord"
+
+### Requirement: CONSOLE-015 The all-tools switch saves with the Tool section
+For a tool that reads scores, the Tool section's "Who can find it" card MUST hold the "Accept players who share with
+all tools" switch SHARE-005 describes, with "Off means only people who connect to you directly.", and "Save" MUST save
+it after the fields of CONSOLE-012, so a Save refused for a link or the name MUST leave the switch as it was; a
+listing-only tool's card MUST NOT hold it.
+
+#### Scenario: a refused save keeps the switch
+- **GIVEN** "Example Tracker" accepts players who share with all tools, and its maker has turned the switch off and cleared the Name
+- **WHEN** they press Save
+- **THEN** they are told "Name was empty."
+- **AND** "Example Tracker" still accepts players who share with all tools
+
+### Requirement: CONSOLE-016 Asking to be listed, and the chip beside a tool's name
+The chip beside a tool's name, on the console and the list of tools, MUST say where its listing stands as the first
+table gives, and the Tool section's "Who can find it" card MUST show what the second table gives. "Ask to be listed"
+MUST ask for the tool as saved, edits not yet saved on the page not counted, and MUST be refused or pass as REVIEW-003
+says, a refusal shown as its message; a request that passes MUST say "Marked for review — now go ask on Discord" and
+reload the page. What takes a listed tool out of the directory again is stated in REVIEW-008.
+
+| Listing state (see REVIEW-002) | Chip |
+|---|---|
+| Public | "Public" |
+| Awaiting review | "Awaiting review" |
+| Rejected | "Listing was turned down" |
+| Private | "Private" |
+
+| The tool is | Who can find it shows |
+|---|---|
+| Public | "Listed in the directory." |
+| Awaiting review | "Waiting on a human — give them a nudge" and "Nothing gets sent when you ask, so post in the PIU Scores Discord and someone will look. Your tool keeps working in the meantime." |
+| Private | "Ask to be listed" |
+| Rejected | "Ask to be listed", and "Listing was turned down: {reason}" |
+
+#### Scenario: a description typed but not saved
+- **GIVEN** "Example Tracker" was saved with no description, has a source link and a maker with Discord linked, and its maker has typed a description without pressing Save
+- **WHEN** its maker presses "Ask to be listed"
+- **THEN** they are told "A listed tool needs a description — it is what players read before they decide to connect."
+- **AND** the chip still reads "Private"
+
+#### Scenario: ready to be listed
+- **GIVEN** "Example Tracker" is saved with a description and a source link, and its maker has Discord linked
+- **WHEN** its maker presses "Ask to be listed"
+- **THEN** the page says "Marked for review — now go ask on Discord"
+- **AND** "Who can find it" shows "Waiting on a human — give them a nudge"
+
+### Requirement: CONSOLE-017 Deleting a tool
+"Delete tool" MUST ask first, under "Delete {0}", with "Its keys stop working, its webhooks stop firing, and the {0}
+players connected to it lose access.", and only "Delete tool" in that dialog MUST delete. Deleting MUST remove the tool
+with its keys, invite links, connections, blocks, mixes, deliveries and activity, none of which can be brought back,
+and MUST return the maker to `/Developers`.
+
+#### Scenario: confirming the delete
+- **GIVEN** "Example Tracker" has a live key
+- **WHEN** its maker confirms "Delete tool"
+- **THEN** the tool is gone from their tools
+- **AND** a request with its key is answered `401`
+
+### Requirement: CONSOLE-018 The API section lists the tool's keys
+The API section MUST list the tool's unrevoked keys, newest first, each with its name, `…` and its last four
+characters, the chip the table gives, "Never expires" or "Expires {date}", and "Never used" or "Last used {date and
+time}" - the last time it authenticated a request. A revoked key MUST NOT be listed.
+
+| The key | Chip |
+|---|---|
+| past its expiry | "Expired" |
+| expiring within 14 days | "Expires in {n} days", whole days rounded down |
+| otherwise | none |
+
+#### Scenario: an expired key
+- **GIVEN** the key "old-laptop" expired yesterday and was never revoked
+- **WHEN** the maker opens the API section
+- **THEN** "old-laptop" is listed with "Expired"
+
+### Requirement: CONSOLE-019 A tool holds at most two live keys
+A tool MUST hold at most two live keys - unrevoked and not expired - so one can be replaced with no downtime. Creating
+a third MUST be refused with "A tool can have 2 keys live at once — enough to roll one without downtime. Revoke the one
+you are replacing first.", in English in every locale; a revoked or expired key MUST NOT count.
+
+#### Scenario: an expired key does not count
+- **GIVEN** "Example Tracker" has one live key and one expired key
+- **WHEN** its maker creates a key
+- **THEN** the key is created
+
+### Requirement: CONSOLE-020 Creating a key, shown once
+The API section's "Create key" MUST open "Create API key", asking for a Key Name (required, up to 64 characters) and an
+expiry from the table, counted from the moment the key is created, and choosing "Never" MUST warn that the key stays
+valid until it is revoked by hand. A new key MUST be `piu_scores_live_` and 64 lowercase hexadecimal characters, shown
+once, under "Copy your key now", with a copy control, "Send it like this" giving `Authorization: Bearer` and the key,
+how to paste it into Swagger, and its expiry; PIU Scores MUST keep only a hash of it, so after "I've saved it" the key
+MUST NOT be readable anywhere again.
+
+| Expiry | The key expires |
+|---|---|
+| "30 days" | 30 days after it is created |
+| "90 days" | 90 days after |
+| "6 months" (the default) | 182 days after |
+| "1 year" | 365 days after |
+| "Never" | never (see APIAUTH-004) |
+
+#### Scenario: the key after the dialog closes
+- **GIVEN** the maker created the key "nightly-sync" and pressed "I've saved it"
+- **WHEN** they open the API section again
+- **THEN** "nightly-sync" shows only its last four characters
+
+### Requirement: CONSOLE-021 Revoking a key
+"Revoke" MUST ask first, under "Revoke {0}?", saying anything still using the key starts getting `401` at once and that
+a revoked key cannot be brought back; "Keep it" MUST change nothing, and "Revoke key" MUST revoke the key at once (see
+APIAUTH-004) and drop it from the list.
+
+#### Scenario: revoked
+- **GIVEN** "Example Tracker" holds the key "nightly-sync"
+- **WHEN** its maker presses Revoke and then "Revoke key"
+- **THEN** "nightly-sync" is no longer listed
+- **AND** a request with it is answered `401`
+
+### Requirement: CONSOLE-022 Invite links on the Players section
+The Players section's "Invite Links" card MUST list the tool's unrevoked invite links, oldest first, each showing its
+code, a copy control that copies the link's whole address (`/CommunityTools/Invite/{code}` on the site), a note and
+"Revoke". "New invite link" MUST add one. A note MUST be saved when the maker leaves its field, trimmed and up to 200
+characters, a blank note clearing it, and MUST NOT be shown to the player who follows the link. "Revoke" MUST revoke a
+link at once, with no confirmation, and drop it from the list, after which the link's page says it doesn't work (see
+TOOLDIR-014).
+While the tool cannot take players beyond its maker (see SHARE-003), the card MUST say "Nobody can connect through
+these links yet." and "Link your Discord first. Links you've already shared start working as soon as you do.", with
+"Link Discord" for the tool's own maker.
+
+#### Scenario: a note on a link
+- **GIVEN** "Example Tracker" has one invite link with no note
+- **WHEN** its maker types "posted in the club chat" as its note and leaves the field
+- **THEN** the note is kept when the page is opened again
+
+### Requirement: CONSOLE-023 The connected count leaves out the maker
+The Players section's "Connected · {n}" card, the "{0} Players" on the list of tools and the count in the delete warning
+MUST count the players the tool may read other than its maker, and the card MUST say "You are connected to your own
+tool, so you always have one real player to build against."
+
+#### Scenario: a brand-new tool
+- **GIVEN** PlayerOne has just registered "Example Tracker"
+- **WHEN** they open its Players section
+- **THEN** the card reads "Connected · 0"
+
+### Requirement: CONSOLE-024 The Code section fills its samples in
+The Code section MUST offer two groups of code sample, "API" and "Webhook", each in C#, Java, Python and TypeScript,
+with a copy control, and MUST fill them in from the tool as the table says. The API sample MUST list the players the
+tool may read and then read each one's best scores by id, follow `next` as the full address it is, wait out a `429`
+for its `Retry-After` and stop on any other failure. The Webhook sample MUST check the request header, answer a
+verification call with the verification secret and skip a delivery id it has already seen. The section MUST link to
+Swagger.
+
+| Value | Filled in with | When the tool has none |
+|---|---|---|
+| the site's address | the address the page is served from | - |
+| the key | `piu_scores_live_`, `…` and the last four characters of the tool's newest unrevoked key, never the whole key | `piu_scores_live_…` |
+| the mix | one of the mixes the tool's webhook takes | `Phoenix2` |
+| the webhook's path | the path of the tool's webhook URL | `/hooks/piu`, and the Webhook group says "Set a delivery URL on the Webhooks section and this fills in with yours." |
+| the request header | `X-PIU-Scores-Token` (see HOOKS-007) | - |
+
+#### Scenario: the Python API sample
+- **GIVEN** "Example Tracker"'s newest key ends `ab12` and its webhook takes Phoenix 2 alone
+- **WHEN** its maker picks API and Python on the Code section
+- **THEN** the sample sends `Bearer` with a key ending `…ab12`
+- **AND** reads each player's scores with `mix=Phoenix2`
