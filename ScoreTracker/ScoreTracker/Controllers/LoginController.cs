@@ -150,6 +150,7 @@ public sealed class LoginController : Controller
     public async Task<IActionResult> PiuGameLogin([FromForm] string? username, [FromForm] string? password,
         [FromForm] string? returnUrl)
     {
+        if (!FormOrigin.IsThisSite(Request.Headers.Origin.ToString(), Request.Host.Value)) return BadRequest();
         returnUrl = SignInReturnUrl.Sanitize(returnUrl);
         var backToForm = SignInReturnUrl.Append("/PiuGameLogin", returnUrl);
         if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
