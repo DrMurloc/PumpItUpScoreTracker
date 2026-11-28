@@ -5,10 +5,6 @@ using ScoreTracker.Seasons.Wiring;
 
 namespace ScoreTracker.Seasons.Application;
 
-/// <summary>
-///     The flag, or the admin. One place, so a surface that forgets the admin bypass or reads the
-///     flag directly has nowhere to do it.
-/// </summary>
 internal sealed class SeasonsUiGate : ISeasonsUiGate
 {
     private readonly IOptions<SeasonsConfiguration> _configuration;

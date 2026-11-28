@@ -14,7 +14,6 @@ public sealed class SeasonCalendarTests
     [Trait("Verifies", "SEASON-001")]
     public void AQuarterTurnsOverAtMidnightUtcMinusFiveLikeMarchOfMurlocs()
     {
-        // 04:59:59Z on 1 October is still 23:59:59 on 30 September in the boundary offset.
         Assert.Equal(Summer2026, SeasonCalendar.QuarterAt(new DateTimeOffset(2026, 10, 1, 4, 59, 59, TimeSpan.Zero)));
         Assert.Equal(Fall2026, SeasonCalendar.QuarterAt(new DateTimeOffset(2026, 10, 1, 5, 0, 0, TimeSpan.Zero)));
     }
@@ -49,8 +48,6 @@ public sealed class SeasonCalendarTests
     [Trait("Verifies", "SEASON-004")]
     public void ASeasonHasEndedTheSecondAfterItsBoundaryAndNotAtIt()
     {
-        // No grace (D13): the last second of the quarter is still inside it, and the next second is
-        // not. The season is closed from there on, and the next roll is what stamps the seal.
         var boundary = SeasonCalendar.EndOf(Summer2026);
 
         Assert.False(SeasonCalendar.HasEnded(Summer2026, boundary));

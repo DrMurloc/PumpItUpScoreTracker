@@ -9,17 +9,9 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Seasons.Infrastructure;
 
-/// <summary>
-///     One EF adapter serving the vertical's write port and the published reader (the
-///     EFDailyStepRepository shape). The whole table is a row per quarter, so it is read once into a
-///     short-lived cache and every question — which season holds this play, is it sealed — is
-///     answered in memory; the writer asks it once per imported score.
-/// </summary>
 internal sealed class EFSeasonRepository(IDbContextFactory<ChartAttemptDbContext> factory, IMemoryCache cache)
     : ISeasonRepository, ISeasonReader
 {
-    // Names no mix, so it is spelled here rather than through CacheKeys; the roll evicts it on
-    // every write and the TTL is the backstop for a second host.
     private const string AllKey = $"{nameof(EFSeasonRepository)}__All";
 
     public async Task<IReadOnlyList<SeasonRecord>> GetAll(CancellationToken cancellationToken)

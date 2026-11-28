@@ -13,17 +13,11 @@ using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Seasons.Contracts.Messages;
 using ScoreTracker.Seasons.Contracts.Queries;
 using ScoreTracker.SharedKernel.ValueTypes;
-// 'Seasons' is a vertical's namespace as well as the page's name, so the page is aliased.
 using SeasonsPage = ScoreTracker.Web.Pages.Admin.Seasons;
 using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The season console (docs/design/seasons.md §12.3): it lists the calendar and its two buttons
-///     publish the same messages the schedule does — the whole point of the page is that a hand-run
-///     catch-up cannot drift from the nightly path.
-/// </summary>
 public sealed class AdminSeasonsPageTests : ComponentTestBase
 {
     private static readonly DateTimeOffset Now = new(2026, 11, 5, 12, 0, 0, TimeSpan.Zero);
@@ -35,7 +29,6 @@ public sealed class AdminSeasonsPageTests : ComponentTestBase
         clock.SetupGet(c => c.Now).Returns(Now);
         Services.AddSingleton(clock.Object);
         Services.AddSingleton(_bus.Object);
-        // User.IsAdmin is a computed Guid, so the admin is that account and needs no flag.
         CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
         CurrentUser.SetupGet(c => c.User).Returns(new User(
             Guid.Parse("E38954C4-B1B1-418A-93F6-C4B25C98B713"), Name.From("DrMurloc"), true, null,

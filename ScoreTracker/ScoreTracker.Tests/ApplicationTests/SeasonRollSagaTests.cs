@@ -22,9 +22,6 @@ public sealed class SeasonRollSagaTests
     private static readonly SeasonId Summer = SeasonId.From(2026, 3);
     private static readonly SeasonId Fall = SeasonId.From(2026, 4);
 
-    // Summer 2026 ends 2026-09-30 23:59:59 UTC-5, which is 04:59:59Z on 1 October. There is no
-    // grace (D13), so the seal falls due the very next second: at this instant the season is over
-    // and owed its stamp, and a second earlier it is still running.
     private static readonly DateTimeOffset SealDue = new(2026, 10, 1, 5, 0, 0, TimeSpan.Zero);
 
     [Fact]
@@ -111,7 +108,6 @@ public sealed class SeasonRollSagaTests
         seasons.Setup(s => s.GetAll(It.IsAny<CancellationToken>())).ReturnsAsync(new List<SeasonRecord>());
         var context = BackfillContext();
 
-        // Standing in Fall 2026: Summer is the first season there has ever been, Fall the second.
         await Saga(seasons, new DateTimeOffset(2026, 11, 5, 12, 0, 0, TimeSpan.Zero)).Consume(context.Object);
 
         seasons.Verify(s => s.Add(It.Is<SeasonRecord>(r => r.Id == Summer), It.IsAny<CancellationToken>()), Times.Once);
@@ -121,7 +117,6 @@ public sealed class SeasonRollSagaTests
             It.IsAny<CancellationToken>()), Times.Once);
         context.Verify(c => c.Publish(It.Is<SeasonBackfillRequestedEvent>(x => x.Season == Fall),
             It.IsAny<CancellationToken>()), Times.Once);
-        // The backfill never seals; the next roll stamps the ended quarters (D37).
         seasons.Verify(s => s.Seal(It.IsAny<SeasonId>(), It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()),
             Times.Never);
     }
@@ -141,7 +136,6 @@ public sealed class SeasonRollSagaTests
         await Saga(seasons, new DateTimeOffset(2026, 11, 5, 12, 0, 0, TimeSpan.Zero)).Consume(context.Object);
 
         seasons.Verify(s => s.Add(It.IsAny<SeasonRecord>(), It.IsAny<CancellationToken>()), Times.Never);
-        // A sealed season is immutable, so there is nothing to replay into it (D13).
         context.Verify(c => c.Publish(It.Is<SeasonBackfillRequestedEvent>(x => x.Season == Summer),
             It.IsAny<CancellationToken>()), Times.Never);
         context.Verify(c => c.Publish(It.Is<SeasonBackfillRequestedEvent>(x => x.Season == Fall),

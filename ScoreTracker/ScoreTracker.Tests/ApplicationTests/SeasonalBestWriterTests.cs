@@ -61,8 +61,6 @@ public sealed class SeasonalBestWriterTests
     [Trait("Verifies", "SEASON-006")]
     public async Task APlayBelowTheAllTimeBestIsStillTheSeasonsBest()
     {
-        // The whole point of the observed-plays path: the season's pool starts empty, so a run the
-        // all-time record would have thrown away is this season's best on the chart.
         var records = new Mock<IPhoenixRecordRepository>();
         records.Setup(r => r.GetRecordedScore(MixEnum.Phoenix2, Player, Chart, Fall, It.IsAny<CancellationToken>()))
             .ReturnsAsync((RecordedPhoenixScore?)null);
@@ -123,7 +121,6 @@ public sealed class SeasonalBestWriterTests
     [Trait("Verifies", "SEASON-006")]
     public async Task SeveralRunsOfOneChartCostOneReadAndOneWrite()
     {
-        // A recent window holds an evening of the same song. Only the best of them is the season's.
         var records = new Mock<IPhoenixRecordRepository>();
         var writer = SeasonalBests.Over(records, Calendar, InFall);
 
@@ -145,8 +142,6 @@ public sealed class SeasonalBestWriterTests
     [Trait("Verifies", "SEASON-005")]
     public async Task AnImportThatStraddlesABoundaryWritesOnlyTheRunningSeason()
     {
-        // No grace (D13): one import, two plays, and the September one is simply lost. Only Fall is
-        // writable, so the only row this can produce is Fall's.
         var records = new Mock<IPhoenixRecordRepository>();
         var writer = SeasonalBests.Over(records, Calendar, InFall);
 
@@ -197,9 +192,6 @@ public sealed class SeasonalBestWriterTests
     [Trait("Verifies", "SEASON-001")]
     public async Task PhoenixOneNeverGetsASeasonalRowNoMatterWhatItImports()
     {
-        // Phoenix 1 has no seasons and never will (§1). The rollup and the backfill both skip it, so
-        // a row written here would be an orphan nothing ever recomputes — and Phoenix 1 is the larger
-        // importing population of the two.
         var records = new Mock<IPhoenixRecordRepository>();
         var writer = SeasonalBests.Over(records, Calendar, InFall);
 
@@ -226,9 +218,6 @@ public sealed class SeasonalBestWriterTests
     [Trait("Verifies", "SEASON-008")]
     public async Task ANamedSeasonIsWrittenWhateverTheClockAndTheCalendarSay()
     {
-        // The backfill's entry point. A rebuild replays a window that has closed, so the counting
-        // rule would refuse every one of these plays — which is right for a live import and wrong
-        // for a replay of a season we are naming outright.
         var records = new Mock<IPhoenixRecordRepository>();
         var writer = SeasonalBests.Over(records, Calendar, InFall);
 
