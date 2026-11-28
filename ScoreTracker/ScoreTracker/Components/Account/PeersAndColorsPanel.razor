@@ -14,12 +14,6 @@
 @inject ScoreColorPreferences Preferences
 @inject ISnackbar Snackbar
 
-@* The one place the three peer settings live (docs/design/peers-abstraction.md D1, D14, D15):
-   who your peers are, which color system paints your scores, and what lights the glow — its own
-   tab on /Account (D35), not a dialog. The difficulty glow's switch sits with the score glows
-   (hardmode-leaderboard.md D34). Every change repaints the preview; nothing is written until
-   Save, and leaving the tab discards the draft. The tally under the sources is the same union the
-   standing reader will compute, because the catalog hands over the member sets. *@
 <div class="pcd" data-testid="peers-panel">
     <MudText Typo="Typo.body2" Class="pcd-lede">@L["Who your scores are measured against on this site, and how that measurement paints them. Projections, personalized tier lists and Discord cards keep the peer groups they are calibrated on."]</MudText>
     <section class="pcd-section">
@@ -150,11 +144,6 @@
                 </span>
                 </MudRadio>
             </div>
-            @* The two grade rules (D39, D43): each carries quick-select chips that set its number and
-               select it, and the one selected carries the One glow / Brighter the closer choice. A chip
-               selects through its own click: its chip set shows the rule's number whichever rule is on,
-               so the chip already showing it reports no change, and a button inside the radio's label
-               never reaches the radio. *@
             <div class="pcd-opt pcd-radio" data-testid="pcd-glow-UnderPointsToNextGrade">
                 <MudRadio T="GlowRule" Value="GlowRule.UnderPointsToNextGrade" Color="Color.Primary" Dense="true">
                 <span class="pcd-opt-body">
@@ -218,8 +207,6 @@
                 </MudRadio>
             </div>
         </MudRadioGroup>
-        @* The chart side's glow, red on a folder's Hardmode charts and mint on its most-held ones, beside the
-           score side's rules. Stored as the opt-out, so the default writes nothing. *@
         <div class="pcd-difficulty-glow" data-testid="pcd-difficulty-glow">
             <MudSwitch T="bool" Label="@L["Show difficulty glow"]" Value="_showDifficultyGlow"
                        ValueChanged="SetDifficultyGlow" Color="Color.Primary"></MudSwitch>
@@ -266,20 +253,15 @@
 
     protected override async Task OnInitializedAsync()
     {
-        // The draft is only ever what Save writes; leaving the tab discards it.
         _sources = await Preferences.GetSources();
         _colors = await Preferences.GetColors();
         _places = _colors.Glow == GlowRule.TopPlaces ? _colors.GlowThreshold : 1;
         _percent = _colors.Glow == GlowRule.TopPercent ? _colors.GlowThreshold : 10;
         _points = _colors.Glow == GlowRule.UnderPointsToNextGrade ? _colors.GlowThreshold : ScoreColorSettings.DefaultPoints;
         _share = _colors.Glow == GlowRule.LastPercentOfGrade ? _colors.GlowThreshold : ScoreColorSettings.DefaultGradePercent;
-        // Absence means on: only the opt-out is ever written.
         _showDifficultyGlow = await UiSettings.GetSetting(DifficultyGlow.SettingKey) is null;
         _catalog = null;
         _catalog = await Mediator.Send(new GetPeerSourceCatalogQuery(await UiSettings.GetSelectedMix()));
-        // A community you left, or were banned from, is still in the saved selection. The catalog
-        // is the truth of what you can tick, so the draft keeps only the ids it lists and Save
-        // writes the stale ones out (D29).
         var offered = _catalog.Options.Where(o => o.CommunityId != null).Select(o => o.CommunityId!.Value).ToHashSet();
         _sources = _sources with { CommunityIds = _sources.CommunityIds.Where(offered.Contains).ToHashSet() };
     }
@@ -299,8 +281,6 @@
             _saving = false;
         }
     }
-
-    // ---------------------------------------------------------------- sources
 
     private bool IsTicked(PeerSourceOption option) => option.Kind switch
     {
@@ -368,8 +348,6 @@
         _ => L["{0} singles · {1} doubles", option.SinglesMembers.Count, option.DoublesMembers.Count]
     };
 
-    // ---------------------------------------------------------------- colors and glow
-
     private void SetSystem(ScoreColorSystem system) => _colors = _colors with { System = system };
 
     private void SetGlow(GlowRule glow) => _colors = _colors with
@@ -412,7 +390,6 @@
 
     private void SetDifficultyGlow(bool shown) => _showDifficultyGlow = shown;
 
-    /// <summary>One glow / Brighter the closer, with a line saying what the choice does at the rule's number.</summary>
     private RenderFragment StrengthChoice => @<text>
         <span class="pcd-strength" data-testid="pcd-glow-strength">
             <MudToggleGroup T="GlowStrength" Value="_colors.Strength" ValueChanged="SetStrength"
@@ -459,7 +436,6 @@
         _ => L["Plain ink. Peers show only as the standing text."]
     };
 
-    /// <summary>The ladder's stops, low to high, as token references — never literals (UiColorTokenTests).</summary>
     private static IEnumerable<string> Swatches(ScoreColorSystem system) => system switch
     {
         ScoreColorSystem.JudgementSpectrum => new[] { "var(--rarity-common)", "var(--rarity-silver)", "var(--rarity-emerald)", "var(--rarity-gold)", "var(--rarity-sapphire)", "var(--rarity-prism)" },
@@ -473,15 +449,8 @@
         _ => new[] { "var(--mix-ink)" }
     };
 
-    // ---------------------------------------------------------------- preview
-
     private sealed record Sample(Chart Chart, PhoenixScore Score, PhoenixPlate? Plate, PeerStanding Standing);
 
-    /// <summary>
-    ///     A fixed spread of standings, so every system shows its whole ladder. Not the player's
-    ///     data — the standing reader is for real charts, and a preview of "your Cleaner would be
-    ///     silver" would be a promise this dialog cannot make.
-    /// </summary>
     private static readonly IReadOnlyList<Sample> Samples = new[]
     {
         SampleOf("Cleaner", 20, 996_204, PhoenixPlate.MarvelousGame, passed: 91, better: 0),

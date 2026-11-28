@@ -103,10 +103,6 @@ public sealed class RivalSagaTests
         _rivals.Verify(r => r.Add(It.IsAny<RivalEdge>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     The normalization rule (D4): a tag that already belongs to an account is stored as the
-    ///     ACCOUNT, so the same human can never occupy both columns.
-    /// </summary>
     [Fact]
     public async Task ATagThatBelongsToAnAccountIsStoredAsTheAccount()
     {
@@ -120,7 +116,6 @@ public sealed class RivalSagaTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>Rule 3's exception, arriving as the ordinary privacy rule.</summary>
     [Fact]
     public async Task ATagBelongingToAPrivateAccountIsRefused()
     {
@@ -177,7 +172,6 @@ public sealed class RivalSagaTests
             Saga().Handle(new AddRivalCommand(_me, null), CancellationToken.None));
     }
 
-    /// <summary>Pressing Add twice is a double click, not an error.</summary>
     [Fact]
     [Trait("Verifies", "RIVAL-002")]
     public async Task AddingSomebodyYouAlreadyRivalReturnsTheExistingEdge()

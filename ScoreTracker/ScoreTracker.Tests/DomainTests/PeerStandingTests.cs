@@ -12,7 +12,6 @@ public sealed class PeerStandingTests
     [Trait("Verifies", "PEERS-007")]
     public void APlaceIsReadInsideAPopulationThatIncludesYou()
     {
-        // 93 peers passed it, 5 of them scored higher: you are #6 of 94.
         var standing = new PeerStanding(120, 93, 5, 0, 4, NoSources, null);
 
         Assert.Equal(6, standing.Place);

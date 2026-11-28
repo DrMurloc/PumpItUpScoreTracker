@@ -37,8 +37,6 @@ public sealed class PeerStandingCalculatorTests
             new[] { Pass(a, 990_000), Pass(b, 940_000), Pass(outsider, 999_000) },
             Broke(), new[] { rivals }, Union(rivals), null);
 
-        // Two rivals passed it, one above you: #2 of 3. The outsider's 999k never counts, and
-        // the rival who has not passed it is the not-passed count.
         Assert.Equal(2, standing.Place);
         Assert.Equal(3, standing.Cohort);
         Assert.Equal(1, standing.NotPassed);

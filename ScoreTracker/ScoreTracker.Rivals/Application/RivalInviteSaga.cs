@@ -8,20 +8,12 @@ using ScoreTracker.Rivals.Domain;
 
 namespace ScoreTracker.Rivals.Application;
 
-/// <summary>
-///     The invite code's whole life: minted on first look, recycled on demand, redeemed by
-///     somebody else (docs/design/rivals.md D23–D25).
-/// </summary>
 internal sealed class RivalInviteSaga :
     IRequestHandler<GetMyRivalInviteCodeQuery, string?>,
     IRequestHandler<RecycleRivalInviteCodeCommand, string>,
     IRequestHandler<GetRivalInvitePreviewQuery, RivalInvitePreviewRecord?>,
     IRequestHandler<RedeemRivalInviteCodeCommand, Guid>
 {
-    /// <summary>
-    ///     32^12 makes a collision a curiosity rather than a risk, but the unique index is the
-    ///     real backstop and this is how many times we humour it before giving up.
-    /// </summary>
     private const int GenerationAttempts = 5;
 
     private readonly RivalAdder _adder;
@@ -45,11 +37,6 @@ internal sealed class RivalInviteSaga :
         _adder = adder;
     }
 
-    /// <summary>
-    ///     Null for a public account. They are findable in the picker, so a code would be a step
-    ///     that changes nothing — and a control that changes nothing reads as one you missed.
-    ///     Minted lazily so a private account that never opens the page never gets a row.
-    /// </summary>
     public async Task<string?> Handle(GetMyRivalInviteCodeQuery request, CancellationToken cancellationToken)
     {
         var me = _currentUser.User;
@@ -75,8 +62,6 @@ internal sealed class RivalInviteSaga :
         var owner = await _users.GetUser(ownerId.Value, cancellationToken);
         if (owner == null) return null;
 
-        // A code you already redeemed should say so rather than offering the same button again —
-        // the landing page is reached by clicking a link, and links get clicked twice.
         var already = _currentUser.IsLoggedIn &&
                       await _rivals.EdgeExists(_currentUser.User.Id, ownerId.Value, null, cancellationToken);
 
@@ -91,8 +76,6 @@ internal sealed class RivalInviteSaga :
         var ownerId = await _invites.GetUserForCode(code, cancellationToken);
         if (ownerId == null) throw new InvalidRivalInviteCodeException("It has expired or been replaced.");
 
-        // The code IS the consent — it is the only thing that makes a private stranger addable,
-        // and it is spent here rather than stored, because the edge it creates is the record.
         return await _adder.Add(_currentUser.User.Id, ownerId.Value, null, viaInviteCode: true,
             cancellationToken);
     }

@@ -11,10 +11,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Rivals.Application;
 
-/// <summary>
-///     The reads that answer "how do I compare": the two pickers, per-chart rival scores, the
-///     head-to-head, and the feed.
-/// </summary>
 internal sealed class RivalReadSaga :
     IRequestHandler<SearchRivalCandidatesQuery, IReadOnlyList<RivalCandidateRecord>>,
     IRequestHandler<SearchRivalTagsQuery, IReadOnlyList<string>>,
@@ -47,12 +43,6 @@ internal sealed class RivalReadSaga :
         _currentUser = currentUser;
     }
 
-    /// <summary>
-    ///     The site-side picker: everyone the visibility port lets you see — public players plus
-    ///     the members of your user-created communities and your rivals — through Identity's
-    ///     player search, minus yourself. The one place a private player can be added from is
-    ///     therefore the same pool the player page opens for.
-    /// </summary>
     public async Task<IReadOnlyList<RivalCandidateRecord>> Handle(SearchRivalCandidatesQuery request,
         CancellationToken cancellationToken)
     {
@@ -60,7 +50,6 @@ internal sealed class RivalReadSaga :
             return Array.Empty<RivalCandidateRecord>();
 
         var me = _currentUser.User.Id;
-        // One extra row covers the caller matching their own name.
         var hits = await _mediator.Send(
             new ScoreTracker.Identity.Contracts.Queries.SearchPlayersQuery(request.Term, request.Take + 1),
             cancellationToken);
@@ -95,10 +84,6 @@ internal sealed class RivalReadSaga :
         return await _rivalScores.Read(rivals, request.Mix, request.ChartIds, cancellationToken);
     }
 
-    /// <summary>
-    ///     The same comparison for anyone the visibility port lets you look at. The gate is the
-    ///     port's, not an edge — a rival is one basis among four — and you are not your own opponent.
-    /// </summary>
     public async Task<RivalHeadToHeadRecord?> Handle(GetPlayerHeadToHeadQuery request,
         CancellationToken cancellationToken)
     {
@@ -116,16 +101,8 @@ internal sealed class RivalReadSaga :
             cancellationToken);
     }
 
-    /// <summary>One side of a comparison: a comparable result a player holds on a chart.</summary>
     private sealed record Side(int? Score, PhoenixPlate? Plate, XXLetterGrade? Grade);
 
-    /// <summary>
-    ///     A record with no score at all, or one set on a run that broke, is not a comparable
-    ///     result. Both halves matter: the ledger holds scoreless break rows, and counting a break
-    ///     as a number would report losses nobody played. Read from whichever store this mix
-    ///     records into. A legacy best has a letter and usually no number, so "comparable result"
-    ///     there means a pass — the score is a tiebreak when both sides happen to have typed one.
-    /// </summary>
     private async Task<IReadOnlyDictionary<Guid, Side>> ComparableBests(MixEnum mix, Guid userId,
         CancellationToken cancellationToken)
     {
@@ -140,13 +117,6 @@ internal sealed class RivalReadSaga :
             .ToDictionary(s => s.ChartId, s => new Side((int)s.Score!.Value, s.Plate, null));
     }
 
-    /// <summary>
-    ///     Two site players, both sides read from the ledger — the only shape a head-to-head has now
-    ///     that a board-only rival is compared on the official Players page instead. The universe is the folder's chart list
-    ///     when a folder is named, otherwise every chart either of you has scored — so a chart only
-    ///     one of you has played is a row with the other side empty, counted in OnlyYou / OnlyThem
-    ///     rather than dropped, while the shared tallies still count only the charts you both hold.
-    /// </summary>
     private async Task<RivalHeadToHeadRecord> SiteHeadToHead(HeadToHeadSubject subject, MixEnum mix, Guid me,
         Guid them, ChartType? chartType, DifficultyLevel? level, CancellationToken cancellationToken)
     {
@@ -171,20 +141,6 @@ internal sealed class RivalReadSaga :
         return Tally(subject, rows, mix.UsesLegacyScoring());
     }
 
-    /// <summary>
-    ///     The score is the comparison, on every mix. Two era scores on the SAME chart are directly
-    ///     comparable — it is only across charts that they mean nothing, and this table never
-    ///     compares across charts. The letter breaks a tie, which on a raw point total is close to
-    ///     a never. A legacy row still counts as comparable when both sides recorded a grade and
-    ///     neither typed a number: only 4.8% of legacy records carry one, so requiring a score
-    ///     would report almost every real rivalry as empty. Those rows tie on 0 and the letter
-    ///     decides them, which is the case the tiebreak actually exists for.
-    ///     <para>
-    ///         Order: the charts you both hold first, biggest deficit first — the table's job is
-    ///         to lead with where you are behind — then the ones only they have, then the ones only
-    ///         you have. Score decides, grade breaks the tie, matching Margin() exactly.
-    ///     </para>
-    /// </summary>
     private static RivalHeadToHeadRecord Tally(HeadToHeadSubject subject, IReadOnlyList<RivalHeadToHeadRow> rows,
         bool isLegacy)
     {
@@ -220,10 +176,6 @@ internal sealed class RivalReadSaga :
             onlyMine.Length, onlyTheirs.Length);
     }
 
-    /// <summary>
-    ///     Ghosts never appear: wins come from imports, and a board-only player has none. Their
-    ///     absence is why the feed's empty state has to name what would fill it (D30).
-    /// </summary>
     public async Task<IEnumerable<PlayerHighlightRecord>> Handle(GetMyRivalHighlightsQuery request,
         CancellationToken cancellationToken)
     {

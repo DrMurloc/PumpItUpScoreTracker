@@ -52,7 +52,6 @@ public sealed class RivalVisibilityPolicyTests
         Assert.Equal(RivalAddRefusal.NotVisible, verdict.Refusal);
     }
 
-    /// <summary>A board tag with no account behind it has nobody whose privacy could refuse.</summary>
     [Fact]
     public void ABoardOnlyPlayerIsAddable()
     {
@@ -62,10 +61,6 @@ public sealed class RivalVisibilityPolicyTests
         Assert.Equal(RivalAddBasis.BoardOnly, verdict.Basis);
     }
 
-    /// <summary>
-    ///     Rule 3's exception, and it needs no rule of its own: a tag that resolves to an account
-    ///     arrives judged as that account, so a private one refuses exactly like any other.
-    /// </summary>
     [Fact]
     public void ABoardTagResolvingToAPrivateAccountIsNotAddable()
     {

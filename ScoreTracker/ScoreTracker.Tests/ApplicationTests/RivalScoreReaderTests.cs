@@ -56,16 +56,11 @@ public sealed class RivalScoreReaderTests
 
         var rows = result.ByChart[Chart];
         Assert.Equal(2, rows.Count);
-        // Ranked together, highest first — a ghost is as close to a real rival as the data allows.
         Assert.Equal("FRANKEZA#9606", rows[0].DisplayName);
         Assert.Equal(RivalScoreSource.Official, rows[0].Source);
         Assert.Equal(RivalScoreSource.Site, rows[1].Source);
     }
 
-    /// <summary>
-    ///     The board half is up to a week old and sits beside live numbers. A caller that cannot
-    ///     say when would be asserting a standing it does not have.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "RIVAL-017")]
     public async Task CarriesTheSnapshotInstantWheneverABoardScoreIsIncluded()
@@ -79,7 +74,6 @@ public sealed class RivalScoreReaderTests
         Assert.Equal(Sealed, result.OfficialAsOf);
     }
 
-    /// <summary>No ghosts, no snapshot read — and nothing to footnote.</summary>
     [Fact]
     [Trait("Verifies", "RIVAL-017")]
     public async Task SkipsTheMirrorEntirelyWhenEveryRivalIsASiteUser()
@@ -95,10 +89,6 @@ public sealed class RivalScoreReaderTests
             Times.Never);
     }
 
-    /// <summary>
-    ///     Three hundred rivals across a session's charts is the shape this gets exercised in, so
-    ///     each source is read once rather than once per rival.
-    /// </summary>
     [Fact]
     public async Task ReadsEachSourceOnceRegardlessOfRivalCount()
     {

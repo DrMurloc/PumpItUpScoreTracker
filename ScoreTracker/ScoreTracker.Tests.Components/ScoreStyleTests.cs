@@ -10,16 +10,8 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The nine color systems' cutoffs and the glow rules live in one place. What is pinned here is
-///     each system's shape at its edges, the glow facts the owner ruled on — one strength for the peer
-///     rules, Off switches off Perfect Games, a Perfect Game is inside any top-N rule — and the two
-///     grade rules: strictly under N points, the last N% inclusive at its edge, no peers needed, and
-///     Brighter the closer growing with closeness.
-/// </summary>
 public sealed class ScoreStyleTests
 {
-    /// <summary>A hundred-strong cohort with <paramref name="better" /> peers above you.</summary>
     private static PeerStanding Standing(int better) =>
         new(99, 99, better, 0, 0, Array.Empty<PeerStandingSource>(), null);
 
@@ -132,10 +124,6 @@ public sealed class ScoreStyleTests
         Assert.Contains("--hue-6", ThemeScales.ScoreStyleFor(Standing(0), null, With(ScoreColorSystem.SingleHue)).Style);
     }
 
-    /// <summary>
-    ///     Every standing system's top color, against cohorts of two and five and a Perfect Game tied
-    ///     with three peers — first place is first however few peers stand behind it.
-    /// </summary>
     public static TheoryData<ScoreColorSystem, string, int, int> FirstOfASmallCohort()
     {
         var tops = new (ScoreColorSystem System, string Token)[]
@@ -221,7 +209,6 @@ public sealed class ScoreStyleTests
 
         Assert.Equal(ThemeScales.ScoreGlowClass, ThemeScales.ScoreStyleFor(Standing(2), null, settings).GlowClass);
         Assert.Equal(string.Empty, ThemeScales.ScoreStyleFor(Standing(3), null, settings).GlowClass);
-        // No peer has passed it, but a million is inside any top three.
         Assert.Equal(ThemeScales.ScoreGlowClass, ThemeScales.ScoreStyleFor(null, Progress(1_000_000), settings).GlowClass);
     }
 
@@ -231,7 +218,6 @@ public sealed class ScoreStyleTests
     {
         var settings = new ScoreColorSettings(ScoreColorSystem.JudgementSpectrum, GlowRule.TopPercent, 10);
 
-        // 90 of 100 at or below you is exactly the top 10%.
         Assert.Equal(ThemeScales.ScoreGlowClass, ThemeScales.ScoreStyleFor(Standing(10), null, settings).GlowClass);
         Assert.Equal(string.Empty, ThemeScales.ScoreStyleFor(Standing(11), null, settings).GlowClass);
         Assert.Equal(ThemeScales.ScoreGlowClass, ThemeScales.ScoreStyleFor(Standing(0), null, settings).GlowClass);
@@ -250,10 +236,10 @@ public sealed class ScoreStyleTests
     }
 
     [Theory]
-    [InlineData(989_050, true)] // 950 short of SSS
-    [InlineData(999_420, true)] // 580 short of a Perfect Game
-    [InlineData(989_000, false)] // exactly 1,000 short: under means under
-    [InlineData(978_700, false)] // 1,300 short of SS
+    [InlineData(989_050, true)]
+    [InlineData(999_420, true)]
+    [InlineData(989_000, false)]
+    [InlineData(978_700, false)]
     [Trait("Verifies", "PEERS-016")]
     public void UnderPointsLightsAScoreStrictlyUnderTheThresholdFromItsNextGrade(int score, bool lit)
     {
@@ -263,11 +249,11 @@ public sealed class ScoreStyleTests
     }
 
     [Theory]
-    [InlineData(974_000, true)] // exactly four fifths through an S: the window's edge is inside it
+    [InlineData(974_000, true)]
     [InlineData(973_999, false)]
-    [InlineData(968_900, true)] // 1,100 short of S, but 89% through a 10,000-wide AAA+
-    [InlineData(884_000, true)] // 16,000 short of A+, 84% through a 100,000-wide Phoenix 2 A
-    [InlineData(987_300, false)] // 46% through SS+
+    [InlineData(968_900, true)]
+    [InlineData(884_000, true)]
+    [InlineData(987_300, false)]
     [Trait("Verifies", "PEERS-016")]
     public void LastPercentLightsTheSameShareOfEveryGrade(int score, bool lit)
     {
@@ -320,7 +306,6 @@ public sealed class ScoreStyleTests
         Assert.StartsWith("text-shadow:", far.GlowStyle);
         Assert.True(OuterBlur(far) < OuterBlur(near));
         Assert.True(OuterBlur(near) <= OuterBlur(perfect));
-        // The color stays its own fragment: a surface borrowing the color never borrows the glow.
         Assert.DoesNotContain("text-shadow", near.Style);
     }
 
@@ -344,7 +329,6 @@ public sealed class ScoreStyleTests
         }
     }
 
-    /// <summary>The outer halo's blur radius, the part of the glow that grows the most.</summary>
     private static double OuterBlur(ScoreStyle style)
     {
         var blurs = Regex.Matches(style.GlowStyle, @"0 0 (\d+\.\d)px");

@@ -15,11 +15,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The feed rows speak in chips (the feeds' short-form rule): a title stands on its name with
-///     no rarity claim, a pumbility ladder span compacts to one label, and the sentence the chip
-///     dropped survives on the row's hover title.
-/// </summary>
 public sealed class RivalHighlightsFeedTests : ComponentTestBase
 {
     public RivalHighlightsFeedTests()
@@ -27,7 +22,6 @@ public sealed class RivalHighlightsFeedTests : ComponentTestBase
         var clock = new Mock<IDateTimeOffsetAccessor>();
         clock.SetupGet(c => c.Now).Returns(new DateTimeOffset(2026, 8, 14, 12, 0, 0, TimeSpan.Zero));
         Services.AddSingleton(clock.Object);
-        // DifficultyBubble gates its tooltip on RendererInfo; declare the render world.
         this.RenderInteractive();
     }
 
@@ -68,7 +62,6 @@ public sealed class RivalHighlightsFeedTests : ComponentTestBase
     [Fact]
     public void AStoredRareTitleRowRendersLikeAnyOtherTitle()
     {
-        // Pre-change rows still carry the retired kind; they read as plain titles now.
         var cut = Render(new SignificantWin(WinKind.RareTitle, TitleName: "SCROOGE", RarityShare: 0.004));
 
         Assert.Equal("🏅 [SCROOGE]", cut.Find(".dash-ch-why").TextContent.Trim());
@@ -125,7 +118,6 @@ public sealed class RivalHighlightsFeedTests : ComponentTestBase
     [Fact]
     public void ALevelUpRowIsTheRungNameWithThePoolOnTheHover()
     {
-        // Index 24 = DIAMOND LV.4 (docs/design/pumbility-levels.md).
         var cut = Render(new SignificantWin(WinKind.PumbilityLevelUp, Rank: 24, PoolValue: 17_641));
 
         var row = cut.Find(".dash-ch-why");

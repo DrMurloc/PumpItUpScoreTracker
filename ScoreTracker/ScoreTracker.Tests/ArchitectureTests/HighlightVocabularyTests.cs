@@ -58,7 +58,6 @@ public sealed class HighlightVocabularyTests
         var offenders = Directory.EnumerateFiles(root, "*.razor", SearchOption.AllDirectories)
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
             .Select(f => (File: f, Text: File.ReadAllText(f)))
-            // The declaring component is where the pair is defined, not passed.
             .Where(x => !x.File.EndsWith("LeaderboardDialog.razor", StringComparison.Ordinal))
             .Where(x => x.Text.Contains("CommunityUserIds=") && !x.Text.Contains("RivalUserIds="))
             .Select(x => Path.GetFileName(x.File))

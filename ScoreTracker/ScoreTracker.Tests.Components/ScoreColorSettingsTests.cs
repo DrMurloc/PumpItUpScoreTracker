@@ -73,10 +73,6 @@ public sealed class ScoreColorSettingsTests
         Assert.Equal(1, ScoreColorSettings.Clamp(GlowRule.LastPercentOfGrade, 0));
     }
 
-    /// <summary>
-    ///     A release from before the grade rules cannot parse the rule and falls back to Top 10%; a
-    ///     2,500 written where it looks for a threshold would have read as the top 50% of peers.
-    /// </summary>
     [Fact]
     public void AGradeRulesNumberIsWrittenWhereAnOlderReleaseDoesNotLookForIt()
     {
