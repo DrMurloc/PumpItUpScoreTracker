@@ -151,8 +151,6 @@ else
             }
             <span class="acr-reason">@ReasonLabel(row.Reason)</span>
             <MudSpacer></MudSpacer>
-            @* A null NAME is not a null COMMUNITY: comments outlive a deleted club, and labeling
-               an escalated one "Public" would misstate the scope the site admin is judging. *@
             <span class="acr-where">@(row.CommunityId == null ? L["Public"].Value : row.CommunityName?.ToString() ?? L["A deleted community"].Value)</span>
         </div>
         <div class="acr-meta">
@@ -164,9 +162,6 @@ else
         </div>
         @if (row.ReporterSawBody != null)
         {
-            @* Translation launders the thing being detected: the original and what the reporter
-               saw, side by side, or an admin reading one language cannot judge a report filed
-               against another. *@
             <div class="acr-saw-label">@L["What the reporter saw ({0})", row.ReporterSawLocale ?? string.Empty]</div>
             <div class="acr-quoted acr-saw" data-testid="@($"saw-{row.ReportId}")">
                 <CommentTextView Body="row.ReporterSawBody"></CommentTextView>
@@ -184,9 +179,6 @@ else
                        OnClick="() => LockAccount(row)">@L["Lock account"]</MudButton>
             @if (_charts.ContainsKey(row.ChartId))
             {
-                @* Into the thread, anchored on the reported comment. A community comment opens
-                   standing in that club — the tab adds a read-only moderator chip for a club the
-                   site admin need not belong to. No chart in the selected mix, no dialog to host it. *@
                 <MudButton Size="Size.Small" Variant="Variant.Outlined" Disabled="_working"
                            data-testid="@($"open-{row.ReportId}")"
                            OnClick="() => Open(row)">@L["Open"]</MudButton>

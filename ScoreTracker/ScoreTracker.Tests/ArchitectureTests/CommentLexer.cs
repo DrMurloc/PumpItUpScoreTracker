@@ -13,7 +13,8 @@ internal readonly record struct CommentSpan(int Start, int End, string Kind);
 ///     <c>comments.py</c>, which removes them: C# and JS are lexed for strings (verbatim, raw, interpolated and
 ///     template literals, char and regex literals), so a <c>//</c> inside a string is never a comment; in Razor,
 ///     <c>@code</c>, <c>@functions</c> and <c>@{ }</c> blocks are read as C#, <c>&lt;script&gt;</c> as JS,
-///     <c>&lt;style&gt;</c> as CSS, and a markup line whose text starts with <c>//</c> is a C# comment in a control
+///     <c>&lt;style&gt;</c> as CSS, a Razor comment <c>@* *@</c> counts inside each of those too (Razor reads one
+///     anywhere in the file), and a markup line whose text starts with <c>//</c> is a C# comment in a control
 ///     block. The two must agree on every file; a difference is a bug on one side.
 /// </summary>
 internal static class CommentLexer
@@ -95,7 +96,7 @@ internal static class CommentLexer
         return j < 0 ? text.Length : j;
     }
 
-    private static List<CommentSpan> CSharp(string text, int i, bool closeBrace, out int end)
+    private static List<CommentSpan> CSharp(string text, int i, bool closeBrace, out int end, bool razor = false)
     {
         var n = text.Length;
         var spans = new List<CommentSpan>();
@@ -103,6 +104,13 @@ internal static class CommentLexer
         while (i < n)
         {
             var c = text[i];
+            if (razor && RazorCommentEnd(text, i, n) is { } razorEnd)
+            {
+                spans.Add(new CommentSpan(i, razorEnd, "razor"));
+                i = razorEnd;
+                continue;
+            }
+
             if (c == '/' && At(text, i, "///") && !At(text, i, "////"))
             {
                 var j = EndOfLine(text, i);
@@ -279,7 +287,7 @@ internal static class CommentLexer
         return close + 1;
     }
 
-    private static List<CommentSpan> Js(string text, int i, bool closeBrace, out int end)
+    private static List<CommentSpan> Js(string text, int i, bool closeBrace, out int end, bool razor = false)
     {
         var n = text.Length;
         var spans = new List<CommentSpan>();
@@ -287,6 +295,13 @@ internal static class CommentLexer
         while (i < n)
         {
             var c = text[i];
+            if (razor && RazorCommentEnd(text, i, n) is { } razorEnd)
+            {
+                spans.Add(new CommentSpan(i, razorEnd, "razor"));
+                i = razorEnd;
+                continue;
+            }
+
             if (At(text, i, "//"))
             {
                 var j = EndOfLine(text, i);
@@ -402,12 +417,19 @@ internal static class CommentLexer
         return word.Length > 0 && !char.IsDigit(word[0]) && RegexKeywords.Contains(word);
     }
 
-    private static List<CommentSpan> Css(string text, int i, int stop)
+    private static List<CommentSpan> Css(string text, int i, int stop, bool razor = false)
     {
         var spans = new List<CommentSpan>();
         while (i < stop)
         {
             var c = text[i];
+            if (razor && RazorCommentEnd(text, i, stop) is { } razorEnd)
+            {
+                spans.Add(new CommentSpan(i, razorEnd, "razor"));
+                i = razorEnd;
+                continue;
+            }
+
             if (At(text, i, "/*"))
             {
                 var j = text.IndexOf("*/", i + 2, StringComparison.Ordinal);
@@ -460,7 +482,7 @@ internal static class CommentLexer
 
             if (c == '@' && CodeBlock.Match(text, i) is { Success: true } block)
             {
-                spans.AddRange(CSharp(text, block.Index + block.Length, true, out var blockEnd));
+                spans.AddRange(CSharp(text, block.Index + block.Length, true, out var blockEnd, razor: true));
                 i = blockEnd + 1;
                 continue;
             }
@@ -475,8 +497,8 @@ internal static class CommentLexer
                 if (openEnd >= 0 && close >= 0 && text[openEnd - 1] != '/')
                 {
                     spans.AddRange(tag == "script"
-                        ? Js(text[..close], openEnd + 1, false, out _)
-                        : Css(text, openEnd + 1, close));
+                        ? Js(text[..close], openEnd + 1, false, out _, razor: true)
+                        : Css(text, openEnd + 1, close, razor: true));
                     i = close;
                     continue;
                 }
@@ -498,6 +520,14 @@ internal static class CommentLexer
         }
 
         return spans;
+    }
+
+    private static int? RazorCommentEnd(string text, int i, int limit)
+    {
+        if (i + 2 > limit || !At(text, i, "@*"))
+            return null;
+        var j = text.IndexOf("*@", i + 2, limit - (i + 2), StringComparison.Ordinal);
+        return j < 0 ? limit : j + 2;
     }
 
     private static bool At(string text, int i, string token)

@@ -588,9 +588,6 @@ else
             </MudSelect>
             <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="ClearFilters">@L["Clear Filters"]</MudButton>
             <MudDivider></MudDivider>
-            @* Columns: extra info on Comfortable cards / as Table columns. Compact is the
-               jacket sticker sheet — nothing fits, so the switches disable there (round 7).
-               "Show Difficulty" retired: the lens annotation is always on since round 6. *@
             <MudText Typo="Typo.subtitle1">@L["Display"]</MudText>
             @if (_density == UiDensity.Compact)
             {
@@ -608,8 +605,6 @@ else
             {
                 <MudSwitch T="bool" Color="Color.Primary" Value="_showAge" ValueChanged="SetShowAge"
                            Disabled="_density == UiDensity.Compact" Label=@L["Show Age"]></MudSwitch>
-                @* A border fits on a jacket where a column never would, so — unlike the
-                   switches above — this one stays live in every density. *@
                 <MudSwitch T="bool" Color="Color.Primary" Value="_settings.ShowOtherMixPasses" ValueChanged="SetShowOtherMixPasses"
                            Label=@L["Show Passed in Other Mixes"]></MudSwitch>
                 @if (!IsLegacy && _folder != ChartTypeCategory.CoOp)
@@ -801,9 +796,6 @@ else
         color: var(--mud-palette-text-secondary);
     }
 
-    @* Section / card / lamp / legend / folder-picker styles live in wwwroot/css/site.css —
-       they belong to the shared components, not this page. The table shell itself moved
-       there too once the chart SRP's table density started borrowing it. *@
     .tier-table-jacket-cell {
         width: 36px;
     }

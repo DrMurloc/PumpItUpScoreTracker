@@ -317,7 +317,6 @@ else
               @onclick="@(() => ShowChart(chart.Chart))">
             <div class="mom-sticker-jacket" style="background-image:url('@chart.Chart.Song.ImagePath')">
                 <span class="mom-sticker-bubble"><DifficultyBubble Chart="chart.Chart" Height="18"/></span>
-                @* The jacket opens the chart; the corner is what picks it. *@
                 <span class="pl-sticker-tick" role="checkbox" aria-checked="@_picked.Contains(chart.Chart.Id)"
                       aria-label="@chart.Chart.Song.Name" data-testid="mom-plan-tick"
                       @onclick:stopPropagation="true" @onclick="@(() => TogglePick(chart.Chart.Id))">

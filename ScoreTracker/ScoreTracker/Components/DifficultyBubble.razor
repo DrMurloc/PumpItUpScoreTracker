@@ -15,15 +15,6 @@
 @code {
     private RenderFragment Bubble => UseLegacyChip
         ? @<span class="legacy-chip difficulty-bubble" title="@GlowReason" style="border-color:@ThemeScales.SlotColor(Chart?.Slot);color:@ThemeScales.SlotColor(Chart?.Slot);font-size:@(Small ? ".62rem" : ".78rem");">@ChipText</span>
-        @* Legacy chips are deliberately rendered, not image bubbles: pre-Exceed slots have no
-           official art, and looking different from the modern bubbles IS the message — these
-           numbers live on a different scale (docs/design/legacy-mixes.md). *@
-        @* The glow is a drop-shadow filter on the image, so it traces the bubble art's own
-           alpha and haloes the shape rather than boxing it (D24). Red for the week's Hardmode
-           charts, mint for each folder's most held (D32). Never suppressed anywhere, the
-           Hardmode page's own qualifying list included - a folder where every chart glows is
-           the point there. The title names which end the glow marks, so the color never
-           carries that meaning alone; it is null, and left off, on a bubble that doesn't glow. *@
         : @<MudImage Src="@DifficultyBubblePath" Height="Height ?? (Small ? 22 : 35)" Alt="@DiffString" ObjectFit="ObjectFit.ScaleDown" Class="@($"difficulty-bubble {GlowClass}".TrimEnd())" title="@GlowReason"></MudImage>;
 
     private DifficultyGlowKind _glow;

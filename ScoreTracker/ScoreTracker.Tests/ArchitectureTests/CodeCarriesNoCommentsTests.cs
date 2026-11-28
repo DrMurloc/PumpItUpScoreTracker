@@ -43,6 +43,10 @@ public sealed class CodeCarriesNoCommentsTests
         yield return Row(".razor", "@* a note *@\n<div>// text in markup</div>", 1);
         yield return Row(".razor", "@if (on)\n{\n    // a note in a control block\n    <b>hi</b>\n}", 1);
         yield return Row(".razor", "@code {\n    private string s = \"//not\"; // a note\n}", 1);
+        yield return Row(".razor", "@code {\n    RenderFragment F => @<b>x</b>\n        @* a note in a code block *@;\n}", 1);
+        yield return Row(".cshtml", "@{\n    @* a note in a page's code block *@\n    var title = \"@*not*@\";\n}", 1);
+        yield return Row(".razor", "<style>\n    .a { color: red; }\n    @* a note in a style block *@\n</style>", 1);
+        yield return Row(".cshtml", "<script>\n    const a = '@*not*@';\n    @* a note in a script block *@\n</script>", 1);
         yield return Row(".razor", "<a href=\"https://example.com//x\">x</a>\n<!-- a note -->", 1);
         yield return Row(".razor", "<script>\n    const u = 'http://x'; // a note\n</script>", 1);
         yield return Row(".js", "const re = /\\/\\//g; // a regex, then a note", 1);

@@ -7,8 +7,6 @@
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 @inject Microsoft.Extensions.Localization.IStringLocalizer<ScoreTracker.Web.App> L
 @{
-    @* The front door renders its own document — no circuit, so crawlers and unfurlers see
-       real content. "/Login" is attached as a second route in Program.cs. *@
     Layout = null;
 }
 <!DOCTYPE html>

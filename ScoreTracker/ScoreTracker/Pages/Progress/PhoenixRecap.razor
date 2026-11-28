@@ -500,8 +500,6 @@ else if (_user != null && _recap != null)
         @@media (max-width: 640px) {
             .precap-brand { letter-spacing: .16em; font-size: 9px; }
             .precap-rival::before { display: none; }
-            @* Stacked single-column slides run taller than a phone viewport — hard
-               snapping fights the scroll there, proximity keeps the feel without traps. *@
             .precap-deck { scroll-snap-type: y proximity; }
         }
     </style>

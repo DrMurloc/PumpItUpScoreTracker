@@ -13,8 +13,8 @@ docs of the architecture tests, whose class docs are the ratchet map (CLAUDE.md)
 read as a comment goes: // and /// lines, /* */ blocks, Razor @* *@ and <!-- -->, in .cs, .razor, .cshtml, .css,
 .scss and .js. C# and JS are lexed for strings, verbatim, raw and interpolated strings, char literals, template
 literals and regex literals, so a "//" inside a string is never a comment. Razor: @code, @functions and @{ } blocks
-are lexed as C#, <script> as JS, <style> as CSS, and in markup a line whose text starts with // is a C# comment in a
-control block. The C# ratchet (CodeCarriesNoCommentsTests) reads with the same rules; keep the two in step.
+are lexed as C#, <script> as JS, <style> as CSS, a Razor @* *@ counts inside each of those too (Razor reads one
+anywhere in the file), and in markup a line whose text starts with // is a C# comment in a control block. The C# ratchet (CodeCarriesNoCommentsTests) reads with the same rules; keep the two in step.
 
 A whole-line comment takes its line with it, and the blank line it leaves beside another blank line, an opening
 brace, a closing brace or the file's edge goes too. A trailing comment takes the spaces before it. BOMs and line
@@ -116,14 +116,20 @@ def skip_char(text, i):
     return end + 1
 
 
-def cs_scan(text, i=0, close_brace=False):
+def cs_scan(text, i=0, close_brace=False, razor=False):
     """Comment spans (start, end, kind) in C# from i. With close_brace, stops at the '}' that closes the brace
-    already open before i and returns its index as the end."""
+    already open before i and returns its index as the end. With razor (a code block inside a Razor file), a Razor
+    comment @* *@ counts too, since Razor reads one anywhere in the file."""
     n = len(text)
     spans = []
     depth = 0
     while i < n:
         c = text[i]
+        if razor and c == "@" and razor_comment_at(text, i, n):
+            j = razor_comment_at(text, i, n)
+            spans.append((i, j, "razor"))
+            i = j
+            continue
         if c == "/" and text.startswith("///", i) and not text.startswith("////", i):
             j = eol(text, i)
             spans.append((i, j, "xmldoc"))
@@ -177,12 +183,25 @@ def js_regex_allowed(text, i):
     return bool(m and m.group(1) in REGEX_KEYWORDS)
 
 
-def js_scan(text, i=0, close_brace=False):
+def razor_comment_at(text, i, n):
+    """The end of a Razor comment @* *@ that starts at i, or None; it never runs past n."""
+    if not text.startswith("@*", i):
+        return None
+    j = text.find("*@", i + 2, n)
+    return n if j < 0 else j + 2
+
+
+def js_scan(text, i=0, close_brace=False, razor=False):
     n = len(text)
     spans = []
     depth = 0
     while i < n:
         c = text[i]
+        if razor and c == "@" and razor_comment_at(text, i, n):
+            j = razor_comment_at(text, i, n)
+            spans.append((i, j, "razor"))
+            i = j
+            continue
         if text.startswith("//", i):
             j = eol(text, i)
             spans.append((i, j, "line"))
@@ -241,11 +260,16 @@ def js_scan(text, i=0, close_brace=False):
     return spans, n
 
 
-def css_scan(text, i=0, stop=None):
+def css_scan(text, i=0, stop=None, razor=False):
     n = len(text) if stop is None else stop
     spans = []
     while i < n:
         c = text[i]
+        if razor and c == "@" and razor_comment_at(text, i, n):
+            j = razor_comment_at(text, i, n)
+            spans.append((i, j, "razor"))
+            i = j
+            continue
         if text.startswith("/*", i):
             j = text.find("*/", i + 2)
             j = n if j < 0 or j + 2 > n else j + 2
@@ -289,7 +313,7 @@ def razor_scan(text):
         if c == "@":
             m = CODE_BLOCK.match(text, i)
             if m:
-                inner, end = cs_scan(text, m.end(), close_brace=True)
+                inner, end = cs_scan(text, m.end(), close_brace=True, razor=True)
                 spans += inner
                 i = end + 1
                 continue
@@ -299,9 +323,9 @@ def razor_scan(text):
             close = low.find("</" + tag, open_end + 1) if open_end >= 0 else -1
             if open_end >= 0 and close >= 0 and text[open_end - 1] != "/":
                 if tag == "script":
-                    inner, _ = js_scan(text[:close], open_end + 1)
+                    inner, _ = js_scan(text[:close], open_end + 1, razor=True)
                 else:
-                    inner = css_scan(text, open_end + 1, close)
+                    inner = css_scan(text, open_end + 1, close, razor=True)
                 spans += inner
                 i = close
                 continue
