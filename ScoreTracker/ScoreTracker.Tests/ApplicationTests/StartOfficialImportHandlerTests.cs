@@ -34,7 +34,6 @@ public sealed class StartOfficialImportHandlerTests
         var mediator = new Mock<IMediator>();
         var bus = new Mock<IBus>();
         var guard = new Mock<IImportConcurrencyGuard>();
-        // No import in flight and no cooldown by default; the refusal tests override this.
         guard.Setup(g => g.TryBegin(It.IsAny<Guid>(), It.IsAny<MixEnum>(), It.IsAny<DateTimeOffset>(),
             It.IsAny<bool>())).Returns(ImportSlot.Taken);
         var handler = new StartOfficialImportHandler(site.Object, mediator.Object, bus.Object, currentUser.Object,
@@ -73,7 +72,6 @@ public sealed class StartOfficialImportHandlerTests
             new TypedCredentialSource("player1", "hunter2"), MixEnum.Phoenix, "card1", "TAG", false),
             CancellationToken.None);
 
-        // The consumer releases it when the scrape finishes — the Start handler must not.
         guard.Verify(g => g.End(userId), Times.Never);
     }
 
@@ -111,7 +109,6 @@ public sealed class StartOfficialImportHandlerTests
 
         Assert.Equal(ImportStartOutcome.CredentialUnlockFailed, result.Outcome);
         bus.Verify(b => b.Publish(It.IsAny<RunOfficialImportCommand>(), It.IsAny<CancellationToken>()), Times.Never);
-        // A pre-flight failure must free the slot so the user can retry immediately.
         guard.Verify(g => g.End(userId), Times.Once);
     }
 
@@ -158,7 +155,6 @@ public sealed class StartOfficialImportHandlerTests
     [Trait("Verifies", "IMPORT-010")]
     public async Task AnImportInsideTheCooldownIsRefusedBeforePiugameIsTouched()
     {
-        // Owner, 2026-09-27: five minutes between imports on a mix, to stop button spam overloading piugame.
         var (handler, site, _, bus, guard, _) = Build();
         guard.Setup(g => g.TryBegin(It.IsAny<Guid>(), MixEnum.Phoenix2, Now, true))
             .Returns(new ImportSlot(ImportSlotOutcome.CoolingDown, TimeSpan.FromSeconds(130)));
@@ -177,8 +173,6 @@ public sealed class StartOfficialImportHandlerTests
     [Fact]
     public async Task TheStartLeavesTheClockToTheRun()
     {
-        // The clock starts where the run begins (RunOfficialImportConsumer), so a run that never
-        // begins starts nothing.
         var (handler, site, _, _, guard, _) = Build();
         site.Setup(s => s.SignIn(MixEnum.Phoenix, "player1", "hunter2", It.IsAny<CancellationToken>()))
             .ReturnsAsync("sid123");

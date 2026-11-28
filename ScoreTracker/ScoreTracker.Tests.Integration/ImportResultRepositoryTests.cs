@@ -5,10 +5,6 @@ using ScoreTracker.Tests.Integration.Fixtures;
 
 namespace ScoreTracker.Tests.Integration;
 
-/// <summary>
-///     The run rows behind restart recovery (docs/design/import-restart-recovery.md). These are
-///     query-shape rules, so they are only really answerable against a real database.
-/// </summary>
 [Collection(IntegrationTestCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class ImportResultRepositoryTests : IAsyncLifetime
@@ -53,12 +49,6 @@ public sealed class ImportResultRepositoryTests : IAsyncLifetime
         Assert.Null(await repo.GetUnacknowledgedInterrupted(userId));
     }
 
-    /// <summary>
-    ///     ⚠ The notice says "import again". A run after the interrupted one means they already
-    ///     did, and a run is only marked Interrupted at the NEXT boot — so a player who reimports
-    ///     before that boot lands exactly here and would otherwise be told to do what they just
-    ///     did.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "IMPHIST-012")]
     public async Task AnInterruptedRunIsDroppedOnceTheyHaveImportedAgain()
@@ -74,7 +64,6 @@ public sealed class ImportResultRepositoryTests : IAsyncLifetime
         Assert.Null(await repo.GetUnacknowledgedInterrupted(userId));
     }
 
-    /// <summary>A later run that ALSO died is still worth telling them about — it is the newest.</summary>
     [Fact]
     [Trait("Verifies", "IMPHIST-012")]
     public async Task TheNewestInterruptedRunWinsWhenTwoInARowDied()
@@ -104,10 +93,6 @@ public sealed class ImportResultRepositoryTests : IAsyncLifetime
         Assert.Null(await repo.GetUnacknowledgedInterrupted(mine));
     }
 
-    /// <summary>
-    ///     MarkInterrupted only ever closes an OPEN row. A run that reported its own ending owns
-    ///     that verdict — the recovery pass reaching it later must not overwrite it.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "IMPHIST-002")]
     public async Task MarkInterruptedNeverOverwritesARunsOwnVerdict()
@@ -123,11 +108,6 @@ public sealed class ImportResultRepositoryTests : IAsyncLifetime
         Assert.Equal(ImportOutcome.CredentialRejected, recent.Single().Outcome);
     }
 
-    /// <summary>
-    ///     The startup pass closes what never finished and began more than a day before the boot, in one
-    ///     statement, as Interrupted and already acknowledged — no notice about a press that old — and
-    ///     leaves every other row alone.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "IMPHIST-007")]
     public async Task AbandonedRunsCloseSilentlyAndNothingElseMoves()
@@ -138,7 +118,6 @@ public sealed class ImportResultRepositoryTests : IAsyncLifetime
         var recent = await OpenRun(userId, Now.AddHours(-2));
         var finished = await OpenRun(userId, Now.AddDays(-4));
         await repo.Close(finished, Now.AddDays(-4).AddMinutes(1), ImportOutcome.PiuGameError, 0);
-        // A player whose latest run is the abandoned one — exactly who a notice would reach.
         var lapsed = Guid.NewGuid();
         await OpenRun(lapsed, Now.AddDays(-2));
 
@@ -157,15 +136,14 @@ public sealed class ImportResultRepositoryTests : IAsyncLifetime
     [Trait("Verifies", "IMPHIST-008")]
     public async Task TheStartupPassGetsEveryUnfinishedRunInsideItsWindowNewestFirst()
     {
-        // A run that reported an ending announced before it did, so the pass never sees it.
         var repo = Repo();
         var session = Guid.NewGuid();
         var older = await OpenRun(Guid.NewGuid(), Now.AddHours(-20), session);
         var newer = await OpenRun(Guid.NewGuid(), Now.AddMinutes(-3));
         var finished = await OpenRun(Guid.NewGuid(), Now.AddMinutes(-2));
         await repo.Close(finished, Now.AddMinutes(-1), ImportOutcome.Completed, 3);
-        await OpenRun(Guid.NewGuid(), Now.AddHours(-30)); // before the window
-        await OpenRun(Guid.NewGuid(), Now); // after the boot — live
+        await OpenRun(Guid.NewGuid(), Now.AddHours(-30));
+        await OpenRun(Guid.NewGuid(), Now);
 
         var found = await repo.GetUnfinishedStartedBetween(Now.AddDays(-1), Now);
 
@@ -187,9 +165,7 @@ public sealed class ImportResultRepositoryTests : IAsyncLifetime
         await repo.Close(noSession, Now.AddHours(-2).AddMinutes(1), ImportOutcome.CredentialRejected, null);
         var stale = await OpenRun(Guid.NewGuid(), Now.AddDays(-3), Guid.NewGuid());
         await repo.Close(stale, Now.AddDays(-3).AddMinutes(1), ImportOutcome.PiuGameError, 0);
-        await OpenRun(Guid.NewGuid(), Now.AddMinutes(-1), Guid.NewGuid()); // still running
-        // Began days ago and was closed a moment ago by the startup pass's silent close: its session is
-        // too old for a card, so the tick must not find it through the fresh ending.
+        await OpenRun(Guid.NewGuid(), Now.AddMinutes(-1), Guid.NewGuid());
         await OpenRun(Guid.NewGuid(), Now.AddDays(-4), Guid.NewGuid());
         await repo.CloseAbandoned(Now.AddDays(-1), Now.AddMinutes(-2));
 
@@ -198,17 +174,6 @@ public sealed class ImportResultRepositoryTests : IAsyncLifetime
         Assert.Equal(failed, Assert.Single(found).Id);
     }
 
-    /// <summary>
-    ///     ⚠ Every outcome must survive being written. Outcomes are stored as their enum NAMES, and
-    ///     the column was `nvarchar(16)` while `CredentialRejected` is 18 characters — so closing a
-    ///     rejected-credential run threw a truncation error from inside the consumer's `finally`,
-    ///     which nothing catches. The run stayed open, and a player who mistyped their password was
-    ///     told their import "never reported back" instead of to check it.
-    ///     <para>
-    ///         Driven off the enum rather than a fixed list: a new member longer than the column is
-    ///         the same bug again, and this is the only place that would notice.
-    ///     </para>
-    /// </summary>
     [Theory]
     [MemberData(nameof(EveryOutcome))]
     [Trait("Verifies", "IMPHIST-002")]

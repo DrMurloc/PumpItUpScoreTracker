@@ -5,11 +5,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     The merge rules behind the supplemented leaderboards: one row per human, the higher
-///     score wins, ties are ordered rather than arbitrary, and on a complete chart board our
-///     players can only append below the official tail.
-/// </summary>
 public sealed class SupplementMergeTests
 {
     private const int Board = 7;
@@ -37,21 +32,12 @@ public sealed class SupplementMergeTests
     {
         var official = new[] { Official(1, 1, 990_000), Official(2, 2, 985_000) };
 
-        // Higher, equal or lower — all three are left as piugame published them. Supplement
-        // fills gaps; it does not refresh a row the official board already carries.
         var stored = SupplementMerge.RowsToStore(Board, official,
             new[] { (PlayerId: 1, Score: 995_000m), (PlayerId: 2, Score: 900_000m) });
 
         Assert.Empty(stored);
     }
 
-    /// <summary>
-    ///     The invariant the placement key depends on. That key is
-    ///     (Snapshot, Leaderboard, Place, Player), so a supplemented row sharing a player with
-    ///     an official one can land on the identical key — which is exactly how a live roll-up
-    ///     died: an improvement too small to move the player past the one above them collided
-    ///     with their own official row.
-    /// </summary>
     [Fact]
     public void NoStoredRowEverSharesAPlayerWithAnOfficialOne()
     {
@@ -59,8 +45,6 @@ public sealed class SupplementMergeTests
             .Select(i => Official(i, i, 1_000_000 - i * 1_000))
             .ToArray();
 
-        // Every listed player, each with a ledger score that would have "upgraded" them, plus
-        // one genuine newcomer.
         var ledger = official.Select(r => (PlayerId: r.PlayerId, Score: r.Score + 500m))
             .Append((PlayerId: 99, Score: 900_000m))
             .ToArray();
@@ -103,7 +87,6 @@ public sealed class SupplementMergeTests
 
         var merged = SupplementMerge.MergedBoard(official.Append(new PlacementRow(Board, 1, 0, 990_000, true)));
 
-        // Same place — but a fixed order within it, so pagination is stable across renders.
         Assert.Equal(new[] { 1, 1 }, merged.Select(r => r.Place));
         Assert.Equal(4, merged[0].PlayerId);
         Assert.False(merged[0].IsSupplemented);
@@ -117,8 +100,6 @@ public sealed class SupplementMergeTests
             .ToArray();
         var floor = official[^1].Score;
 
-        // Every ledger candidate is below the 300th score, which is what "not on the board"
-        // means on a board the sweep read in full.
         var stored = SupplementMerge.RowsToStore(Board, official,
             new[] { (PlayerId: 901, Score: floor - 1), (PlayerId: 902, Score: floor - 5_000) });
 
@@ -142,8 +123,6 @@ public sealed class SupplementMergeTests
     [Trait("Verifies", "SUPPL-008")]
     public void ARatingBoardInterleavesBecauseTheTwoSidesAreDifferentMeasurements()
     {
-        // The PUMBILITY board is the one place a supplemented row can land mid-board: the
-        // official value is piugame's and ours is computed, so ours is not bounded by theirs.
         var official = new[] { Official(1, 1, 1_040m), Official(2, 2, 1_020m), Official(3, 3, 990m) };
 
         var stored = SupplementMerge.RowsToStore(Board, official, new[] { (PlayerId: 9, Score: 1_014m) });

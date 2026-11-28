@@ -10,12 +10,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.OfficialMirror.Application;
 
-/// <summary>
-///     The hub's read side. Everything resolves against the latest sealed snapshot;
-///     per-player aggregates (board counts, #1s, computed ratings, archetypes) compute once
-///     per snapshot from one placement pull and cache until the next seal — snapshots are
-///     immutable, so a snapshot-keyed cache can never stale.
-/// </summary>
 internal sealed class LeaderboardHubSaga :
     IRequestHandler<GetWeeklyHighlightsQuery, WeeklyHighlightsRecord?>,
     IRequestHandler<GetOfficialRankingsQuery, OfficialRankingsRecord>,
@@ -36,17 +30,13 @@ internal sealed class LeaderboardHubSaga :
     IRequestHandler<GetOfficialPumbilityBoardQuery, OfficialPumbilityBoard?>,
     IRequestHandler<GetSupplementedSummaryQuery, SupplementedSummaryRecord>
 {
-    // The board names the sweep writes, published so the estimate callers and the scrape
-    // cannot drift to different spellings of the same board.
     private const string PumbilityAll = PumbilityBoards.Combined;
     private const string PumbilitySingles = PumbilityBoards.Singles;
     private const string PumbilityDoubles = PumbilityBoards.Doubles;
     private const string CoOpType = "CoOp";
 
-    // Never a scraped board name — routing the co-op view here forces the computed path.
     private const string CoOpBoardName = "CO-OP (computed)";
 
-    /// <summary>The fifty a PUMBILITY pool is made of.</summary>
     private const int PoolSize = 50;
 
     private readonly IOfficialSnapshotRepository _snapshots;
@@ -63,12 +53,6 @@ internal sealed class LeaderboardHubSaga :
         _dateTime = dateTime;
     }
 
-    /// <summary>
-    ///     Places a batch of scores on their charts' boards by counting the rows above each —
-    ///     the same arithmetic the sweep would do, run against a board it has not seen these
-    ///     scores on. A score below the board's last entry is omitted rather than reported at
-    ///     depth + 1: "outside the top 100" is not a placement.
-    /// </summary>
     public async Task<IReadOnlyDictionary<Guid, OfficialPlacementEstimate>> Handle(
         GetOfficialChartPlacementsQuery request, CancellationToken cancellationToken)
     {
@@ -85,8 +69,6 @@ internal sealed class LeaderboardHubSaga :
             .ToArray();
         if (boards.Length == 0) return empty;
 
-        // The player's own row would otherwise count itself as competition. Without an import
-        // link there is nothing to exclude and the estimate is off by one — the honest limit.
         var me = await _snapshots.GetPlayerByUserId(request.Mix, request.UserId, cancellationToken);
         var placements = (await _snapshots.GetBoardPlacements(latest.Id, boards.Select(b => b.Id).ToArray(),
                 PlacementScope.OfficialOnly, cancellationToken))
@@ -224,12 +206,6 @@ internal sealed class LeaderboardHubSaga :
         };
         var pumbilityBoard = stats.RatingBoards.TryGetValue(boardName, out var board) ? board : null;
 
-        // The co-op board has no scraped counterpart and never will — it is computed from the
-        // mirrored co-op chart boards and labelled an estimate. Every other board IS the
-        // official PUMBILITY ranking: if the mirror has not got it, the honest answer is an
-        // empty board that fills in on the next sweep. Computing a stand-in used to be the
-        // fallback, and it invented rankings thousands of players deep plus Singles and Doubles
-        // boards for a mix whose site publishes neither.
         if (pumbilityBoard == null && request.Type != CoOpType)
             return new OfficialRankingsRecord(latest.CompletedAt, true, Array.Empty<OfficialRankingRecord>());
 
@@ -246,10 +222,6 @@ internal sealed class LeaderboardHubSaga :
                         : null;
             var previousPlaces = previousBoard?.ToDictionary(p => p.PlayerId, p => p.Place)
                                  ?? new Dictionary<int, int>();
-            // Someone who wasn't on last week's board did not come from nowhere — the board
-            // places them below its last row, so the cell reads the rise from there, the same
-            // credit This Week's movers card gives an entry. Only a week with no board at all
-            // leaves the cell bare, because then there is nothing to have risen from.
             var enteredFrom = previousBoard is { Count: > 0 } ? previousBoard.Count + 1 : (int?)null;
             rankings = pumbilityBoard
                 .OrderBy(p => p.Place)
@@ -275,9 +247,6 @@ internal sealed class LeaderboardHubSaga :
                 .ToArray();
         }
 
-        // The mark rides the placeholder player built from the row, so the dimension lookup must
-        // carry it across rather than start from the dimension's default. It used to start over,
-        // which is how every merged ranking row read as official and the Rankings rail never drew.
         var players = (await _snapshots.GetPlayersByIds(rankings.Select(r => r.Player.PlayerId).ToArray(),
                 cancellationToken))
             .ToDictionary(p => p.Id);
@@ -317,7 +286,6 @@ internal sealed class LeaderboardHubSaga :
             cancellationToken);
         if (profile == null) return null;
 
-        // Per-board placements read the same snapshot-cached stats the rankings view uses.
         async Task<int?> RankOn(string type)
         {
             var rankings = await Handle(new GetOfficialRankingsQuery(request.Mix, type), cancellationToken);
@@ -366,8 +334,6 @@ internal sealed class LeaderboardHubSaga :
                 .Where(r => r.LeaderboardType == LeaderboardTypes.Chart && r.ChartId != null)
                 .GroupBy(r => r.ChartId!.Value)
                 .ToDictionary(g => g.Key, g => g.First().Place);
-            // Not on the board that week means below its last row, not unmeasurable — the
-            // same entry credit the rankings cell and the movers card both give.
             previousPumbilityRank = previousRows.FirstOrDefault(r =>
                     r.LeaderboardType == LeaderboardTypes.Rating && r.BoardName == PumbilityAll)?.Place
                 ?? await RankBelowBoard(request.Mix, previous.Id, PumbilityAll, request.Supplemented,
@@ -405,11 +371,6 @@ internal sealed class LeaderboardHubSaga :
             PoolsFor(stats, playerStats, currentRows));
     }
 
-    /// <summary>
-    ///     Each pool the snapshot publishes a board for, with the player's published value on it
-    ///     and whether the chart rows the mirror holds rebuild that value. Where the player is not
-    ///     on the pool's board there is nothing to check against, so a full fifty is the test.
-    /// </summary>
     private static IReadOnlyList<OfficialPlayerPoolRecord> PoolsFor(SnapshotStats stats,
         PlayerSnapshotStats? player, IReadOnlyList<PlayerTimelineRow> currentRows)
     {
@@ -462,9 +423,6 @@ internal sealed class LeaderboardHubSaga :
         var players = await _snapshots.GetPlayersByUsernames(request.Mix, request.Tags, cancellationToken);
         if (players.Count == 0) return Array.Empty<OfficialPlayerResolution>();
 
-        // "Known" and "currently on the boards" are different facts, and a picker needs the
-        // second while an existing rivalry only needs the first — a tag that dropped off this
-        // week still names the person somebody chose.
         var latest = await _snapshots.GetLatestSealed(request.Mix, cancellationToken);
         var current = latest == null
             ? new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -491,9 +449,6 @@ internal sealed class LeaderboardHubSaga :
 
         var tagById = players.ToDictionary(p => p.Id, p => p.Username);
         var avatarById = players.ToDictionary(p => p.Id, p => p.Avatar);
-        // Official rows only. These sit on a board a player reads as piugame's own, and a
-        // supplemented row is our arithmetic laid over it — offered there it would be indis-
-        // tinguishable from a score the site actually published (D59).
         var placements = await _snapshots.GetChartPlacementsFor(latest.Id, tagById.Keys.ToArray(),
             request.ChartIds, PlacementScope.OfficialOnly, cancellationToken);
 
@@ -539,8 +494,6 @@ internal sealed class LeaderboardHubSaga :
     public async Task<IReadOnlyDictionary<Guid, string>> Handle(GetLinkedOfficialPlayerTagsQuery request,
         CancellationToken cancellationToken)
     {
-        // One tag per account: where an account still owns two mirror rows in a mix, the one the
-        // crawl saw most recently is the tag the player is using now.
         return (await _snapshots.GetPlayersByUserIds(request.Mix, request.UserIds, cancellationToken))
             .Where(p => p.UserId != null)
             .GroupBy(p => p.UserId!.Value)
@@ -554,7 +507,6 @@ internal sealed class LeaderboardHubSaga :
             cancellationToken);
         if (history.Count == 0) return Array.Empty<OfficialPopularityRecord>();
 
-        // Rows arrive newest snapshot first; index 0 is the current board.
         var snapshotOrder = history.Select(h => h.SnapshotId).Distinct().ToArray();
         var current = history.Where(h => h.SnapshotId == snapshotOrder[0]).ToArray();
         var previous = snapshotOrder.Length > 1
@@ -641,8 +593,6 @@ internal sealed class LeaderboardHubSaga :
         var boardFull = board.Count >= CutlineCalculator.BoardCapacity;
         var entry = boardFull ? tiers.FirstOrDefault(t => t.Rank == CutlineCalculator.BoardCapacity) : null;
 
-        // Only boards this mix actually publishes: Phoenix serves one PUMBILITY list with no
-        // per-type split, so offering it empty Singles and Doubles tabs would invent boards.
         var comparisons = new List<BoardCutlineRecord>();
         foreach (var (name, label) in new[]
                  {
@@ -682,18 +632,11 @@ internal sealed class LeaderboardHubSaga :
         return new OfficialPlayerRecord(player.Id, player.Username, player.Avatar, player.UserId, isSupplemented);
     }
 
-    // ── snapshot-scoped stats ────────────────────────────────────────────────
-
     private sealed record PlayerSnapshotStats(int PlayerId, int BoardsInTop, double RatingAll,
         double RatingSingles, double RatingDoubles, double RatingCoOp, int BoardsCoOp, RecapPlayerType? PlayerType,
         IReadOnlyDictionary<Guid, double> ChartRatings, bool IsSupplementedStandard, bool IsSupplementedCoOp,
         int BoardsSingles, int BoardsDoubles)
     {
-        /// <summary>
-        ///     On the ranking of this type only because PIU Scores knows their scores. Per board,
-        ///     because a player can hold official singles rows and only supplemented co-op rows:
-        ///     on the co-op ranking they are there because of us, whatever their singles say.
-        /// </summary>
         public bool IsSupplementedFor(string type)
         {
             return type == CoOpType ? IsSupplementedCoOp : IsSupplementedStandard;
@@ -715,7 +658,6 @@ internal sealed class LeaderboardHubSaga :
             return type == CoOpType ? BoardsCoOp : BoardsInTop;
         }
 
-        /// <summary>How many of the player's chart rows can enter the pool of this type.</summary>
         public int ChartsInPool(string type)
         {
             return type switch
@@ -731,16 +673,6 @@ internal sealed class LeaderboardHubSaga :
         IReadOnlyDictionary<int, PlayerSnapshotStats> ByPlayer,
         IReadOnlyDictionary<string, IReadOnlyList<PlacementRow>> RatingBoards);
 
-    /// <summary>
-    ///     Per-snapshot aggregates for one reading. The supplemented reading re-ranks each board
-    ///     before computing anything, because a merged board's places are not the stored ones —
-    ///     on a rating board an official row's place moves when ours land around it.
-    /// </summary>
-    /// <summary>
-    ///     Where a ranked board says a player stood the week they were not on it: one place
-    ///     below its last row. Null when that week has no such board, which is the only case
-    ///     where "they were not on it" carries no information about where they were.
-    /// </summary>
     private async Task<int?> RankBelowBoard(MixEnum mix, int snapshotId, string boardName, bool supplemented,
         CancellationToken ct)
     {
@@ -805,19 +737,12 @@ internal sealed class LeaderboardHubSaga :
                 : Array.Empty<(PlacementDetail Detail, double Rating)>();
             var singlesPool = contributions.Where(x => x.Detail.ChartType == ChartType.Single.ToString()).ToArray();
             var doublesPool = contributions.Where(x => x.Detail.ChartType == ChartType.Double.ToString()).ToArray();
-            // PUMBILITY counts singles and doubles only. A performance or half-double board is one
-            // the player is on, so it counts toward BoardsInTop, but no pool can hold it.
             var pool = singlesPool.Concat(doublesPool).ToArray();
             var top50 = pool.OrderByDescending(x => x.Rating).Take(50).ToArray();
             var singles = singlesPool.OrderByDescending(x => x.Rating).Take(50).Sum(x => x.Rating);
             var doubles = doublesPool.OrderByDescending(x => x.Rating).Take(50).Sum(x => x.Rating);
             var playerType = RecapPlayerTypeCalculator.Calculate(
                 top50.Select(x => PhoenixScore.From((int)x.Detail.Score)).ToArray(), mix);
-            // The CO-OP Rating is every co-op chart summed, not a top 50 — the mirror only holds
-            // the charts a player is top-300 on, so this reads as a lower bound on the account's
-            // own number rather than a differently-shaped one. Chart ratings merge both pools —
-            // consumers filter by chart type, so the co-op scale never competes with real
-            // PUMBILITY contributions.
             byPlayer[playerId] = new PlayerSnapshotStats(playerId,
                 contributions.Length,
                 top50.Sum(x => x.Rating), singles, doubles,
@@ -827,9 +752,6 @@ internal sealed class LeaderboardHubSaga :
                 contributions.Concat(coop).Where(x => x.Detail.ChartId != null)
                     .GroupBy(x => x.Detail.ChartId!.Value)
                     .ToDictionary(g => g.Key, g => g.Max(x => x.Rating)),
-                // On a ranking only because PIU Scores knows their scores — judged over the rows
-                // that feed THAT ranking, the same rule the profile applies to its own rows. A
-                // player with no rows of a kind is not on that kind's ranking, so false there.
                 pool.Length > 0 && pool.All(x => x.Detail.IsSupplemented),
                 coop.Length > 0 && coop.All(x => x.Detail.IsSupplemented),
                 singlesPool.Length, doublesPool.Length);

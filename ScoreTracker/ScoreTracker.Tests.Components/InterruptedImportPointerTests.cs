@@ -16,12 +16,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The one-time notice for an import a restart cut short
-///     (docs/design/import-restart-recovery.md §7). It has to appear exactly once per interrupted
-///     run — a notice that repeats is worse than none, and one that never fires leaves a player
-///     with silently missing scores.
-/// </summary>
 public sealed class InterruptedImportPointerTests : ComponentTestBase
 {
     private static readonly DateTimeOffset Started = new(2026, 8, 9, 2, 39, 0, TimeSpan.Zero);
@@ -42,7 +36,6 @@ public sealed class InterruptedImportPointerTests : ComponentTestBase
             It.IsAny<CancellationToken>())).ReturnsAsync(run);
     }
 
-    /// <summary>Inline MudDialogs render through the provider, so the fragment hosts both.</summary>
     private IRenderedFragment RenderPointer()
     {
         return Render(builder =>
@@ -98,10 +91,6 @@ public sealed class InterruptedImportPointerTests : ComponentTestBase
         Assert.Contains("Dismiss", pointer.Markup);
     }
 
-    /// <summary>
-    ///     The copy never says "failed". The run was cut short and the scores it saved are real, so
-    ///     the word would send people hunting for damage that is not there.
-    /// </summary>
     [Fact]
     public void TheNoticeDoesNotCallItAFailure()
     {
@@ -112,11 +101,6 @@ public sealed class InterruptedImportPointerTests : ComponentTestBase
         Assert.DoesNotContain("failed", pointer.Markup, StringComparison.OrdinalIgnoreCase);
     }
 
-    /// <summary>
-    ///     Import again NAVIGATES. The PIUGame password lives in the player's browser, so nothing
-    ///     server-side can re-run the import for them — a button that looked like it would start
-    ///     one would be lying.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "IMPHIST-011")]
     public void ImportAgainLinksToTheImportPageRatherThanStartingARun()
@@ -128,10 +112,6 @@ public sealed class InterruptedImportPointerTests : ComponentTestBase
         Assert.Contains("/UploadPhoenixScores", pointer.Markup);
     }
 
-    /// <summary>
-    ///     Acknowledged as it OPENS, not as it closes: a dismissal the player never made — closing
-    ///     the tab, navigating away — must not bring the same notice back next page load.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "IMPHIST-012")]
     public void OpeningTheNoticeAcknowledgesTheRun()

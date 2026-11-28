@@ -8,11 +8,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The collapsed history below the import controls — the half of the record that exists for
-///     working out what has been happening across a bad week rather than for the run in front of
-///     you.
-/// </summary>
 public sealed class ImportHistoryPanelTests : ComponentTestBase
 {
     private static readonly DateTimeOffset Started = new(2026, 8, 8, 2, 39, 0, TimeSpan.Zero);
@@ -48,10 +43,6 @@ public sealed class ImportHistoryPanelTests : ComponentTestBase
         Assert.Equal(3, panel.FindAll("[data-testid=import-history-row]").Count);
     }
 
-    /// <summary>
-    ///     A run that never got far enough to look has no count, and printing "0" would read as
-    ///     "piugame says you have nothing new" — a different and wrong claim.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "IMPHIST-003")]
     public void AnUnknownScoreCountPrintsAnEmDashRatherThanZero()

@@ -23,16 +23,11 @@ public sealed class VanishedTagAnalyzerTests
     private static PlayerDimension Player(int id, string username, Uri? avatar = null) =>
         new(id, username, avatar, null);
 
-    /// <summary>One row per board, each board a different score, so an exact match means something.</summary>
     private static PlacementRow[] Rows(int playerId, int fromBoard, int count, decimal baseScore = 950000) =>
         Enumerable.Range(fromBoard, count)
             .Select(boardId => new PlacementRow(boardId, playerId, 3, baseScore + boardId))
             .ToArray();
 
-    /// <summary>
-    ///     Bystanders holding a board open. They sit in BOTH snapshots so they are never
-    ///     mistaken for tags that appeared this week.
-    /// </summary>
     private static PlacementRow[] Crowd(int boardId, int count, decimal topScore = 999000) =>
         Enumerable.Range(0, count)
             .Select(i => new PlacementRow(boardId, 1000 + i, i + 1, topScore - i * 100))
@@ -62,8 +57,6 @@ public sealed class VanishedTagAnalyzerTests
     [Trait("Verifies", "RENAME-004")]
     public void ANewAvatarDoesNotHideARename()
     {
-        // The single most common shape this has to catch: a player changes their name and
-        // their picture in the same sitting. Gating on the avatar missed most renames.
         var finding = Single(Rows(NewId, 1, 8), Rows(OldId, 1, 8),
             Player(OldId, "OLDTAG", OneAvatar), Player(NewId, "NEWTAG", AnotherAvatar));
 
@@ -85,8 +78,6 @@ public sealed class VanishedTagAnalyzerTests
     [Trait("Verifies", "RENAME-003")]
     public void ALowerScoreOnAnySingleBoardDisqualifiesTheCandidate()
     {
-        // Mirrored bests only ever improve, so one board going backwards means this is a
-        // different human — however well the other seven line up.
         var current = Rows(NewId, 1, 7)
             .Append(new PlacementRow(8, NewId, 3, 1))
             .ToArray();
@@ -118,8 +109,6 @@ public sealed class VanishedTagAnalyzerTests
     [Trait("Verifies", "RENAME-005")]
     public void AScoreThatShouldStillBeRankingGoesToAnAdmin()
     {
-        // Board 1 is 60 deep and the old tag's score would still place eleventh. Nobody is
-        // standing there — that is not a rename, and a ban is the usual answer.
         var previous = Rows(OldId, 2, 6).Append(new PlacementRow(1, OldId, 10, 998050)).ToArray();
         var current = Rows(NewId, 2, 6).Concat(Crowd(1, 60)).ToArray();
 
@@ -133,9 +122,6 @@ public sealed class VanishedTagAnalyzerTests
     [Trait("Verifies", "RENAME-005")]
     public void AnAbsenceAtTheTailOfABoardIsJitterAndIsIgnored()
     {
-        // Same shape, except the old score would now rank fiftieth of sixty. Boards are paged
-        // until the site stops serving rows and the last row moves between runs; every
-        // apparent disappearance on record sat within a few places of the tail.
         var previous = Rows(OldId, 2, 6).Append(new PlacementRow(1, OldId, 50, 994150)).ToArray();
         var current = Rows(NewId, 2, 6).Concat(Crowd(1, 60)).ToArray();
 
@@ -163,7 +149,6 @@ public sealed class VanishedTagAnalyzerTests
     [Trait("Verifies", "RENAME-005")]
     public void AnOverwhelmingLeaderSettlesItAlone()
     {
-        // Five against twenty-five is not a contest worth an admin's afternoon.
         var current = Rows(NewId, 1, 25).Concat(Rows(3, 1, 5)).ToArray();
 
         var finding = Single(current, Rows(OldId, 1, 25),
@@ -178,8 +163,6 @@ public sealed class VanishedTagAnalyzerTests
     [Trait("Verifies", "RENAME-005")]
     public void AFittingButThinCandidateIsProposedRatherThanMerged()
     {
-        // Present on three boards, one of them an exact match, nothing contradicting: worth
-        // a look, not worth a one-way merge.
         var current = new[]
         {
             new PlacementRow(1, NewId, 1, 950001),
@@ -229,8 +212,6 @@ public sealed class VanishedTagAnalyzerTests
     [Trait("Verifies", "RENAME-003")]
     public void ATagAlreadyOnTheBoardsLastWeekIsNotACandidate()
     {
-        // The new tag was already placing before the old one left, so it is somebody else
-        // who happens to share boards — not the same player under a new name.
         var previous = Rows(OldId, 1, 8).Concat(Rows(NewId, 20, 1)).ToArray();
 
         var finding = Single(Rows(NewId, 1, 8), previous, Player(OldId, "OLDTAG"), Player(NewId, "NEWTAG"));

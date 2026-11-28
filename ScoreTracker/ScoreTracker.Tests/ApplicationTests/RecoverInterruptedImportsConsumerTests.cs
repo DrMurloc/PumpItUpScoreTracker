@@ -17,12 +17,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     Import recovery, read from the runs: which sessions the startup pass and the five-minute tick
-///     replay, which runs the startup pass closes, and what neither touches
-///     (docs/design/import-restart-recovery.md §0). Whether a replay announces anything is the
-///     Ledger's call (SessionRecoverySagaTests); this pins what gets offered to it.
-/// </summary>
 public sealed class RecoverInterruptedImportsConsumerTests
 {
     private static readonly DateTimeOffset Now = new(2026, 9, 26, 12, 3, 0, TimeSpan.Zero);
@@ -95,13 +89,10 @@ public sealed class RecoverInterruptedImportsConsumerTests
             startedAt ?? BootedAt - TimeSpan.FromMinutes(1), finishedAt);
     }
 
-    // ---- the startup pass ----
-
     [Fact]
     [Trait("Verifies", "IMPHIST-006")]
     public async Task TheStartupPassAsksForTheDayOfRunsBeforeTheBootNotBeforeItRuns()
     {
-        // The pass runs minutes after the boot, and an import pressed in between is live.
         var ctx = new PassContext();
 
         await ctx.Boot();
@@ -114,7 +105,6 @@ public sealed class RecoverInterruptedImportsConsumerTests
     [Trait("Verifies", "IMPHIST-008")]
     public async Task ARunThatNeverReportedBackIsReplayedAndThenClosed()
     {
-        // Replay first: closing it raises the notice that says its scores are already in.
         var ctx = new PassContext();
         var session = Guid.NewGuid();
         var run = Run(session, finishedAt: null);
@@ -155,8 +145,6 @@ public sealed class RecoverInterruptedImportsConsumerTests
     [Trait("Verifies", "IMPHIST-008")]
     public async Task EveryRunIsTakenWhateverTheCount()
     {
-        // The old pass took the 25 oldest unprocessed sessions before skipping any, so 25 typed
-        // entries that never announced walled every interrupted import off for good.
         var ctx = new PassContext();
         var sessions = Enumerable.Range(0, 40).Select(_ => Guid.NewGuid()).ToArray();
         ctx.WithStarted(sessions.Select(s => Run(s, finishedAt: null)).ToArray());
@@ -181,12 +169,9 @@ public sealed class RecoverInterruptedImportsConsumerTests
 
         ctx.VerifyReplayed(healthy.SessionId!.Value, Times.Once());
         ctx.Results.Verify(r => r.MarkInterrupted(healthy.Id, Now, It.IsAny<CancellationToken>()), Times.Once);
-        // Left open, so the notice never promises scores whose derived work did not run.
         ctx.Results.Verify(r => r.MarkInterrupted(broken.Id, It.IsAny<DateTimeOffset>(),
             It.IsAny<CancellationToken>()), Times.Never);
     }
-
-    // ---- the five-minute tick ----
 
     [Fact]
     [Trait("Verifies", "IMPHIST-009")]
@@ -208,7 +193,6 @@ public sealed class RecoverInterruptedImportsConsumerTests
     [Trait("Verifies", "IMPHIST-009")]
     public async Task TheTickNeverClosesARun()
     {
-        // A run with no ending mid-life is still working, or belongs to the startup pass.
         var ctx = new PassContext();
         ctx.WithFailed(Run(Guid.NewGuid(), Now - TimeSpan.FromHours(1)));
 

@@ -9,10 +9,6 @@
 @using ScoreTracker.Web.Services
 @using ScoreTracker.Web.Services.UiNotifications
 
-@* Finds scores PIUGAME has that never reached us and adds them, as a normal import. Nothing is
-   stored and nothing needs approving, so the panel is a line and two buttons
-   (docs/design/import-completeness-check.md §4). *@
-
 <MudPaper Class="pa-4 mt-4" Outlined="true">
     <MudText Typo="Typo.overline">@L["Score check"]</MudText>
 
@@ -49,8 +45,6 @@
             </MudText>
         }
 
-        @* Two peer actions. The deep scan carries its own budget, so the limit sits on the control
-           it limits rather than in a sentence that only appeared in one state. *@
         <div class="d-flex flex-wrap gap-4 align-start mt-3">
             <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="Disabled"
                        OnClick="@(() => Run())">
@@ -76,18 +70,13 @@
 </MudPaper>
 
 @code {
-    /// <summary>The mix the page is importing. A check is per mix — Phoenix 2 titles read Phoenix 2
-    /// scores only, and so does its census.</summary>
     [Parameter] public MixEnum Mix { get; set; }
 
-    /// <summary>Resolved by the page: the stored blob when there is one, otherwise what was typed.
-    /// Null disables the buttons rather than hiding them — the page explains why.</summary>
     [Parameter] public Func<ImportCredentialSource?>? Credentials { get; set; }
 
     [Parameter] public string CardId { get; set; } = "";
     [Parameter] public string GameTag { get; set; } = "";
 
-    /// <summary>True while the page's own import runs, so the two cannot start at once.</summary>
     [Parameter] public bool Busy { get; set; }
 
     private readonly List<IDisposable> _subscriptions = new();
@@ -117,18 +106,12 @@
         var source = Credentials?.Invoke();
         if (source == null) return;
 
-        // Paint the spinner before the slow sign-in: Blazor renders an async handler only after
-        // its synchronous portion, so flipping this afterwards leaves the button inert for seconds.
         _running = true;
         _status = null;
-        // Handed back if the press is refused: a refusal changes nothing, so the last check's result
-        // stays on screen.
         var shown = _finished;
         _finished = null;
         StateHasChanged();
 
-        // Read here rather than taken as a parameter: the box above this panel writes the account
-        // setting on change, so the panel always repairs on whatever the player last chose.
         var includeBroken = await BrokenScores.AppliesTo(Mix);
         var result = await Mediator.Send(
             new StartImportCheckCommand(source, Mix, CardId, GameTag, deepScan, includeBroken));

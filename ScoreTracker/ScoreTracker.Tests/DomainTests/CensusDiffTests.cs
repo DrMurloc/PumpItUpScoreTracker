@@ -11,11 +11,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     The completeness check's whole detection rule: reduce piugame's play-data census and our
-///     stored records to the same shape, then subtract. Everything here is pure — the network and
-///     the database live on the other side of this boundary.
-/// </summary>
 public sealed class CensusDiffTests
 {
     private static readonly string[] PhoenixBuckets =
@@ -23,8 +18,6 @@ public sealed class CensusDiffTests
 
     private static readonly string[] Phoenix2Buckets =
         { "", "1", "9", "12", "17", "26", "27over", "10over", "coop" };
-
-    // ---- bucketing ----
 
     [Theory]
     [InlineData(ChartType.Single, 18, "18")]
@@ -42,8 +35,6 @@ public sealed class CensusDiffTests
     [Trait("Verifies", "CHECK-009")]
     public void Phoenix2BucketsSubTenLevelsProperlyBecauseItsPageOffersThem()
     {
-        // Phoenix's play-data page starts at level 10 and says so; Phoenix 2's reaches level 1, so
-        // the same chart is a real bucket there and a residual here.
         Assert.Equal("9", CensusBuckets.For(ChartType.Single, DifficultyLevel.From(9), Phoenix2Buckets));
         Assert.Equal("sub10", CensusBuckets.For(ChartType.Single, DifficultyLevel.From(9), PhoenixBuckets));
     }
@@ -52,8 +43,6 @@ public sealed class CensusDiffTests
     [Trait("Verifies", "CHECK-008")]
     public void AggregateBucketsAreNotPartOfThePartition()
     {
-        // "" is the whole page and "10over" is every numeric bucket summed — counting either as a
-        // level would double every chart in the account.
         Assert.True(CensusBuckets.IsAggregate(""));
         Assert.True(CensusBuckets.IsAggregate("10over"));
         Assert.False(CensusBuckets.IsAggregate("27over"));
@@ -61,8 +50,6 @@ public sealed class CensusDiffTests
         Assert.DoesNotContain("10over", CensusBuckets.Partitioning(PhoenixBuckets));
         Assert.Contains("27over", CensusBuckets.Partitioning(PhoenixBuckets));
     }
-
-    // ---- our side ----
 
     [Fact]
     [Trait("Verifies", "CHECK-009")]
@@ -78,8 +65,6 @@ public sealed class CensusDiffTests
 
         var census = LocalCensusBuilder.Build(MixEnum.Phoenix, records, charts, PhoenixBuckets);
 
-        // The play-data page has no notion of a break, and a scoreless row is a manual placeholder
-        // with no counterpart there either.
         Assert.Equal(1, census.For("18").Passes);
     }
 
@@ -87,8 +72,6 @@ public sealed class CensusDiffTests
     [Trait("Verifies", "CHECK-009")]
     public void OurCensusReDerivesGradesForTheMixBeingChecked()
     {
-        // 905,000 is an A+ under Phoenix's floors and an A under Phoenix 2's — the stored
-        // LetterGrade belongs to whichever mix wrote the row, so it is never trusted here.
         var charts = Charts(("a", ChartType.Single, 18));
         var records = new[] { Record(charts, "a", 905000, PhoenixPlate.FairGame) };
 
@@ -117,8 +100,6 @@ public sealed class CensusDiffTests
         var singleOnly = LocalCensusBuilder.Pumbility(MixEnum.Phoenix,
             new[] { records[0] }, charts);
 
-        // CO-OP and broken plays never rate, so four records price as two — mirroring
-        // PlayerRatingSaga, which is why the panel's number agrees with the PUMBILITY page.
         Assert.Equal(singleOnly * 2, all, 3);
     }
 
@@ -129,7 +110,6 @@ public sealed class CensusDiffTests
         var records = new[]
         {
             Record(charts, "a", 990000, PhoenixPlate.MarvelousGame),
-            // A record whose chart is not in this mix's catalog — a cross-mix row, not a zero.
             new RecordedPhoenixScore(Id("ff"), PhoenixScore.From(999000), PhoenixPlate.PerfectGame, false,
                 DateTimeOffset.UnixEpoch)
         };
@@ -137,8 +117,6 @@ public sealed class CensusDiffTests
         Assert.Equal(LocalCensusBuilder.Pumbility(MixEnum.Phoenix, new[] { records[0] }, charts),
             LocalCensusBuilder.Pumbility(MixEnum.Phoenix, records, charts), 3);
     }
-
-    // ---- the diff ----
 
     [Fact]
     [Trait("Verifies", "CHECK-010")]
@@ -164,7 +142,6 @@ public sealed class CensusDiffTests
         var finding = Assert.Single(findings);
         Assert.Equal(CensusFindingKind.Extra, finding.Kind);
         Assert.Equal(2, finding.Count);
-        // A CSV import or a retired chart is never re-read: there is nothing to fetch.
         Assert.Empty(CensusDiff.BucketsToRepair(findings));
     }
 
@@ -172,8 +149,6 @@ public sealed class CensusDiffTests
     [Trait("Verifies", "CHECK-010")]
     public void MatchingTotalsAcrossDifferentBucketsIsStillAFinding()
     {
-        // The result that shaped the design: on a real 2,851-chart Phoenix account the whole
-        // account total matched exactly while level 18 was short one and sub-10 was long one.
         var official = Census(("18", 366), ("sub10", 75));
         var local = Census(("18", 365), ("sub10", 76));
 
@@ -216,8 +191,6 @@ public sealed class CensusDiffTests
     [Trait("Verifies", "CHECK-010")]
     public void AShortBucketDoesNotAlsoReportItsBandsAsOutOfDate()
     {
-        // While a bucket is missing charts its bands are short too. Reporting both would count the
-        // same charts twice under two different names and inflate the repair.
         var official = Census(("18", 3, Grades(("AA", 3))));
         var local = Census(("18", 1, Grades(("AA", 1))));
 
@@ -237,8 +210,6 @@ public sealed class CensusDiffTests
         Assert.Empty(CensusDiff.BucketsToRepair(CensusDiff.Compare(census, census)));
     }
 
-    // ---- what a repair re-reads ----
-
     [Fact]
     [Trait("Verifies", "CHECK-010")]
     [Trait("Verifies", "CHECK-011")]
@@ -251,7 +222,6 @@ public sealed class CensusDiffTests
             new CensusFinding("24", CensusFindingKind.Extra, 3)
         };
 
-        // There is nothing to fetch for a level where we already hold more than piugame.
         Assert.Equal(new[] { "18", "21" }, CensusDiff.BucketsToRepair(findings));
     }
 
@@ -265,9 +235,6 @@ public sealed class CensusDiffTests
             new CensusFinding("18", CensusFindingKind.OutOfDate, 2, "SS", true)
         };
 
-        // A repair reads a whole level, never a band: the count tile's modal names charts but
-        // carries no score, so the best-score list — which filters by level and nothing finer —
-        // is the only surface a repair can save from.
         Assert.Equal(new[] { "18" }, CensusDiff.BucketsToRepair(findings));
     }
 
@@ -277,12 +244,8 @@ public sealed class CensusDiffTests
     {
         var findings = new[] { new CensusFinding("sub10", CensusFindingKind.Missing, 1) };
 
-        // Phoenix will not filter its best list below level 10 either, so those charts can only
-        // be reached by reading the whole list — a deep scan, not a localised repair.
         Assert.Empty(CensusDiff.BucketsToRepair(findings));
     }
-
-    // ---- builders ----
 
     private static Guid Id(string key)
     {

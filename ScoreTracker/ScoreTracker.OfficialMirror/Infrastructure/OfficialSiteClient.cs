@@ -60,11 +60,6 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
         _configuration = configuration.Value;
     }
 
-    /// <summary>
-    ///     Unlike the Phoenix mirror (fully anonymous), piugame.com serves no anonymous
-    ///     ranking traffic — Phoenix 2 sweeps authenticate once per call with the
-    ///     configured service account.
-    /// </summary>
     private async Task<HttpClient> GetServiceClient(MixEnum mix, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(_configuration.ServiceUsername) ||
@@ -81,7 +76,6 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
     public async IAsyncEnumerable<OfficialChartBoardResult> GetOfficialChartBoards(MixEnum mix,
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
-        // The whole Phoenix 2 leaderboard area is login-gated; Phoenix stays anonymous.
         var listClient = mix == MixEnum.Phoenix2 ? await GetServiceClient(mix, cancellationToken) : null;
         var songs = new List<PiuGameGetSongsResult.SongDto>();
         var page = 1;
@@ -95,9 +89,6 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
             await SweepDelay(cancellationToken);
         }
 
-        // One blob-existence check per unique avatar per sweep — boards repeat the same
-        // player art hundreds of times, and at 300-deep boards the per-row check was the
-        // sweep's hidden cost.
         var avatarCache = new Dictionary<string, Uri?>();
         var total = songs.Count;
         var index = 0;
@@ -126,9 +117,6 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
             }
 
             _logger.LogInformation("Board {Index}/{Total}: {Song}", index, total, song.Name);
-            // Boards deeper than one page (Phoenix 2's top 300) walk the same next/last-icon
-            // protocol as the PUMBILITY board; a page that adds nothing new also stops the
-            // walk since the site clamps out-of-range pages to the last one.
             var entries = new List<OfficialChartLeaderboardEntry>();
             string? failure = null;
             try
@@ -143,11 +131,6 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
                     {
                         if (!seen.Add(score.ProfileName)) continue;
 
-                        // Null flows on a parse miss rather than being replaced by the stock
-                        // avatar: EnsurePlayers writes any non-null incoming picture, so
-                        // substituting here overwrote a good mirrored avatar with a placeholder.
-                        // The rating-board path below already let null through; this is the two
-                        // paths agreeing.
                         entries.Add(new OfficialChartLeaderboardEntry(score.ProfileName, chart, score.Score,
                             await MirrorAvatar(score.AvatarUrl, avatarCache, cancellationToken)));
                         added++;
@@ -164,7 +147,6 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
             }
             catch (Exception e)
             {
-                // One unreachable board is a skipped board, never a dead sweep.
                 _logger.LogWarning(e, "Board fetch failed for {Song} {Type} {Level}", song.Name, song.Type,
                     song.Difficulty);
                 failure = $"fetch failed: {e.Message}";
@@ -185,8 +167,6 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
         var result = new List<RatingBoardEntry>(await GetPumbilityRatingBoards(mix, cancellationToken));
         if (mix == MixEnum.Phoenix2) return result;
 
-        // Phoenix kept its per-level rating lists when the PUMBILITY board arrived, so it
-        // publishes both. Phoenix 2 dropped them.
         var leaderboardList = await _piuGame.GetLeaderboards(mix, cancellationToken);
         foreach (var leaderboard in leaderboardList.Entries)
         {
@@ -199,15 +179,6 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
         return result;
     }
 
-    /// <summary>
-    ///     The mix's PUMBILITY board(s). Phoenix 2 splits it into All/Single/Double tabs and
-    ///     keeps decimal cents; Phoenix serves ONE whole-number board that ignores the tab
-    ///     parameter, so asking for its Single and Double tabs would store three copies of
-    ///     the same board under names the rankings view would then read as per-type boards.
-    ///     Paging stops on the end markers or the first page that adds nothing new — the site
-    ///     clamps an out-of-range page to the last one. Phoenix 2's whole leaderboard area is
-    ///     login-gated; Phoenix serves the board to an anonymous session.
-    /// </summary>
     private async Task<IEnumerable<RatingBoardEntry>> GetPumbilityRatingBoards(MixEnum mix,
         CancellationToken cancellationToken)
     {
@@ -221,8 +192,6 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
                 (ChartType.Double, "PUMBILITY Doubles")
             }
             : new (ChartType?, string)[] { (null, "PUMBILITY") };
-        // These pages carry an avatar per row — the only avatar source outside the board
-        // sweep, and far cheaper than it. Mirrored once per unique URL for the whole scrape.
         var avatarCache = new Dictionary<string, Uri?>();
         foreach (var (chartType, boardName) in boards)
         {
@@ -292,8 +261,6 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
         var client = _piuGame.ClientForSid(mix, sid);
         await Status(userId, mix, "Reading your play data", cancellationToken);
 
-        // The landing page states which buckets this mix offers; assuming a set the site did not
-        // serve is how a census silently compares different denominators.
         var landing = await _piuGame.GetPlayData(mix, client, CensusBuckets.All, cancellationToken);
         var buckets = new Dictionary<string, CensusBucket>(StringComparer.Ordinal);
         var offered = CensusBuckets.Partitioning(landing.Buckets);
@@ -309,20 +276,11 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
 
         await AddSubTenResidual(mix, client, landing, buckets, cancellationToken);
 
-        // The pool page is live; the ranking board is a daily 01:00 KST batch and would report a
-        // player who played today as mismatched against their own scores.
         var pumbility = await _piuGame.GetPumbility(mix, client, cancellationToken);
         await MirrorPumbilityBadge(mix, pumbility, cancellationToken);
         return new AccountCensus(mix, buckets, pumbility.Total);
     }
 
-    /// <summary>
-    ///     Mirrors the importer's PUMBILITY badge into <c>pumbility/p2</c> the first time anyone
-    ///     wears an index we do not hold — the same self-heal the avatars use — and logs the
-    ///     (pool, badge) pair either way: importers below the board's floor are the only
-    ///     observations that can ever confirm the derived rungs
-    ///     (docs/design/pumbility-levels.md §6). Never fails the read it rides on.
-    /// </summary>
     private async Task MirrorPumbilityBadge(MixEnum mix, PiuGameGetPumbilityResult pumbility,
         CancellationToken cancellationToken)
     {
@@ -334,8 +292,6 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
             _logger.LogInformation("PumbilityBadgeObservation Index={BadgeIndex} Pool={Pool}", index,
                 pumbility.Total);
 
-            // Ours pad uniformly; the source's padding flips at ten, which is why the copy uses
-            // the page's own URL rather than rebuilding the name.
             var path = $"/pumbility/p2/pumbility_{index:00}.png";
             if (await _fileUpload.DoesFileExist(path, out _, cancellationToken)) return;
 
@@ -349,10 +305,6 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
         }
     }
 
-    // A repair walks a level to its end rather than stopping on an up-score window: the window is
-    // what let the chart go missing, and a level is small enough to read whole. The clamp only
-    // catches a runaway — the site re-serves its last page for an out-of-range number, and a page
-    // that adds nothing new ends the walk.
     private const int MaxRepairPagesPerBucket = 400;
 
     public async Task<IReadOnlyList<OfficialRecordedScore>> GetBestScoresIn(MixEnum mix, Guid userId, string sid,
@@ -393,12 +345,6 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
             : $"Re-reading level {bucket} (page {page})";
     }
 
-    /// <summary>
-    ///     Phoenix's play-data page starts at level 10 and says so, so its sub-10 clears exist only
-    ///     inside the best-score list's total. Phoenix 2 offers a bucket for every level from 1 and
-    ///     needs neither the request nor the arithmetic — and its best list counts stage breaks,
-    ///     which would make the same subtraction wrong there.
-    /// </summary>
     private async Task AddSubTenResidual(MixEnum mix, HttpClient client, PiuGameGetPlayDataResult landing,
         IDictionary<string, CensusBucket> buckets, CancellationToken cancellationToken)
     {
@@ -425,15 +371,6 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
             cancellationToken);
     }
 
-    /// <summary>
-    ///     Mirrors the official site's avatar onto the piuimages CDN. Returns null when
-    ///     the scraped URL doesn't carry a recognizable file — persisting anything in
-    ///     that case wrote the bare /avatars/ directory URL over players' good avatars
-    ///     (the sporadic broken-avatar bug). Callers treat null as "keep what you have".
-    ///     Phoenix 2's avatars mirror one folder down: its ids collide with Phoenix's on
-    ///     entirely different art, and a shared folder would serve whichever mix imported
-    ///     first to both — the same /p2/ split the site itself uses for stepballs.
-    /// </summary>
     private async Task<Uri?> ConvertPiuGameAvatarToPiuScoresAvatar(Uri avatar, CancellationToken cancellationToken)
     {
         var match = ImageRegex.Match(avatar.ToString());
@@ -460,16 +397,12 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
 
         var gameCards = await _piuGame.GetCards(mix, sessionId, cancellationToken);
         var activeCard = gameCards.FirstOrDefault(c => c.IsActive);
-        // A run that named no card reads the active one as it stands.
         if (!string.IsNullOrWhiteSpace(id) && activeCard != null && activeCard.Id != id)
             await _piuGame.SetCard(mix, sessionId, id, cancellationToken);
 
         var accountInfo = await _piuGame.GetAccountData(mix, sessionId, cancellationToken);
 
         var firstPage = await _piuGame.GetBestScores(mix, sessionId, 1, cancellationToken);
-        // The redesigned best list dates every card and sorts newest-first, which carries the
-        // incremental cutoff; the classic list has no dates and keeps the page-count delta +
-        // up-score-window walk. Strategy follows the page shape, never the mix.
         var responses = firstPage.Scores.Any(s => s.RecordedAt != null)
             ? await WalkDatedBestScores(mix, userId, sessionId, firstPage, cancellationToken)
             : await WalkClassicBestScores(mix, userId, sessionId, firstPage, maxPages, cancellationToken);
@@ -482,16 +415,12 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
         await AnnounceDailySteps(mix, userId, recentPlays, cancellationToken);
         EnrichBestsFromRecentPlays(recentPlays, results, includeBroken);
 
-        // A chart whose whole recent window is stage breaks has no best to announce.
         var entries = recentPlays
             .Select(p => (p.Chart, Best: BestOf(p.Plays)))
             .Where(x => x.Best != null)
             .Select(x => new ScoreImportCompletedEvent.ImportedScore(x.Chart.Id, x.Best!.Score!.Value,
                 x.Best.Plate?.ToString(), x.Best.IsBroken))
             .ToArray();
-        // Every dated play is journal history, best or not — stage breaks included, from both
-        // surfaces. Undated ones are skipped: the site's play time IS the row's identity, and
-        // without it a re-import would duplicate the window.
         var observed = recentPlays
             .SelectMany(p => p.Plays.Where(s => s.RecordedAt != null)
                 .Select(s => new RecordObservedPlaysCommand.ObservedPlay(p.Chart.Id, s.Score, s.Plate,
@@ -510,16 +439,8 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
         return new JudgementCounts(play.Perfects, play.Greats, play.Goods, play.Bads, play.Misses);
     }
 
-    /// <summary>One chart's recently-played attempts, walk-offs already removed.</summary>
     private sealed record ChartPlays(Chart Chart, PiuGameGetRecentScoresResult[] Plays);
 
-    /// <summary>
-    ///     ONE play wins a chart's recent window, and its score, plate and broken flag travel
-    ///     together. Taking the best of each column independently produced attempts nobody
-    ///     played — a higher break's score wearing a lower pass's cleared flag. A stage break is
-    ///     never in the running (BestAttemptPolicy.CanBeRecord), so a window that holds nothing
-    ///     else has no best: null.
-    /// </summary>
     private static PiuGameGetRecentScoresResult? BestOf(IEnumerable<PiuGameGetRecentScoresResult> plays)
     {
         PiuGameGetRecentScoresResult? winner = null;
@@ -531,20 +452,9 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
         return winner;
     }
 
-    /// <summary>
-    ///     What the best list maps to: the bests themselves, keyed by chart, and the stage breaks
-    ///     the redesigned list keeps as an unpassed chart's first attempt — history to journal, never
-    ///     a record. Those carry the card's date and nothing else: no judgements (the list prints
-    ///     none) and no score (the number on the card is the running score at the moment the stage
-    ///     broke, which is not a chart score).
-    /// </summary>
     private sealed record MappedBestList(Dictionary<Guid, OfficialRecordedScore> Bests,
         IReadOnlyList<RecordObservedPlaysCommand.ObservedPlay> StageBreaks);
 
-    /// <summary>
-    ///     My Best Scores is the source of truth for the record (score-truth-model.md D3): this
-    ///     maps its cards onto charts, and nothing here consults the recent window.
-    /// </summary>
     private async Task<MappedBestList> MapBestList(MixEnum mix,
         IEnumerable<PiuGameGetBestScoresResult.ScoreDto> responses, bool includeBroken,
         CancellationToken cancellationToken)
@@ -558,15 +468,8 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
                 .FirstOrDefault(c => c.Type == response.ChartType && c.Level == response.Level);
             if (chart == null) continue;
 
-            // Someone started the song and let it fail out. The site lists those; we never
-            // store one.
             if (BestAttemptPolicy.IsWalkOff(response.IsBroken, response.Score, null)) continue;
 
-            // A stage break is never a best, whatever the opt-in says (stage-breaks-and-max-combo.md
-            // D10). The list freezes an unpassed chart's first attempt, so a stage-broken card's
-            // date IS a play's date: it is journaled as one when the card is dated, and it never
-            // reaches the record. Dropping it from the bests is also what lets the recent window
-            // seat a finished fail on the chart under the opt-in.
             if (!BestAttemptPolicy.CanBeRecord(response.IsStageBroken))
             {
                 if (response.RecordedAt is { } playedAt)
@@ -575,12 +478,8 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
                 continue;
             }
 
-            // The redesigned best list includes failed-but-finished bests (no plate, x_ grade,
-            // real score) — they honor the same opt-in as recent-play breaks.
             if (response.IsBroken && !includeBroken) continue;
 
-            // A chart surfacing twice in one walk (its score changed mid-walk) keeps the
-            // newest-dated card; undated cards keep the classic last-wins overwrite.
             if (results.TryGetValue(chart.Id, out var alreadyMapped) &&
                 alreadyMapped.RecordedAt >= response.RecordedAt) continue;
 
@@ -592,11 +491,6 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
         return new MappedBestList(results, stageBreaks);
     }
 
-    /// <summary>
-    ///     Reads the recently-played window and resolves each group onto a catalog chart,
-    ///     dropping walk-offs — a break that judged nothing is neither a storable score nor a
-    ///     usable note-count sample.
-    /// </summary>
     private async Task<IReadOnlyList<ChartPlays>> ResolveRecentPlays(MixEnum mix, HttpClient sessionId,
         CancellationToken cancellationToken)
     {
@@ -612,8 +506,6 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
                     c.Level == chartGroup.Key.Level && c.Type == chartGroup.Key.ChartType);
                 if (chart == null) continue;
 
-                // Stage breaks stay: they are plays, and the journal wants them. Only the
-                // walk-off — a break with nothing hit — goes.
                 var plays = chartGroup
                     .Where(s => !BestAttemptPolicy.IsWalkOff(s.IsBroken, s.Score, JudgementsOf(s)))
                     .ToArray();
@@ -626,12 +518,6 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
         return resolved;
     }
 
-    /// <summary>
-    ///     Only a PASS judges every note — a break's counts stop where the stage did, so they are
-    ///     always short of the chart's real total. The catalog learns a note count once and never
-    ///     revisits it, so a partial one sticks forever; with no passing play in the window we
-    ///     leave it for a later import instead of guessing.
-    /// </summary>
     private async Task LearnNoteCounts(MixEnum mix, IReadOnlyList<ChartPlays> recentPlays,
         CancellationToken cancellationToken)
     {
@@ -646,35 +532,9 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
         }
     }
 
-    /// <summary>
-    ///     Temporary instrumentation (2026-08-08) — see <see cref="ScoringObservations" />. The
-    ///     whole body is guarded because none of what it collects is worth a failed import: by
-    ///     this point the player's scores have already been scraped, and throwing here would
-    ///     lose them.
-    ///     <para>
-    ///         The PUMBILITY read is one extra GET of a page the player can open themselves, on
-    ///         the session this import already holds. It is fetched here rather than reused from
-    ///         the census because the census only runs when someone presses Score Check, which
-    ///         is far too rare to accumulate the cells that are missing.
-    ///     </para>
-    ///     <para>
-    ///         Phoenix 2 only, both halves. Phoenix 1's per-chart PUMBILITY reconciled exactly
-    ///         and prices no plate at all, so a residual there could only restate what is
-    ///         already known, and its grade cutoffs have been settled since launch. Watching
-    ///         Phoenix 1 for a contradicting grade would be a reasonable tripwire in permanent
-    ///         code, but this is not permanent, and two days is far too short a window for a
-    ///         tripwire to earn anything. What it would cost is unbounded: Phoenix 1 carries an
-    ///         order of magnitude more importers, so if it ever did fire it would fire on the
-    ///         majority path — and because sampling is scoped to the whole operation, a flood of
-    ///         Phoenix 1 operations would crowd out the Phoenix 2 rows this exists to collect.
-    ///     </para>
-    /// </summary>
     private async Task ObserveScoring(MixEnum mix, HttpClient sessionId,
         IReadOnlyList<ChartPlays> recentPlays, CancellationToken cancellationToken)
     {
-        // Phoenix 2 and nothing else, so a Phoenix 1 import does literally none of this. Gating
-        // here rather than inside the detector also means PumbilityScoring is never handed a mix
-        // it has no formula for, instead of relying on the catch to absorb it.
         if (mix != MixEnum.Phoenix2) return;
 
         try
@@ -685,28 +545,18 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
             ScoringObservations.ObservePumbility(_logger, mix, pumbility.Entries);
             await MirrorPumbilityBadge(mix, pumbility, cancellationToken);
         }
-        // Filtering on the token rather than the exception type: a cancelled import does not
-        // reliably surface as OperationCanceledException, and swallowing a cancellation here
-        // would let the import carry on as though nothing had been asked of it.
         catch (Exception e) when (!cancellationToken.IsCancellationRequested)
         {
             _logger.LogError(e, "Scoring observation failed; the import continues");
         }
     }
 
-    /// <summary>
-    ///     Daily Step's Limbo Day needs the lowest PASSING recent score — data the best-only
-    ///     ScoreImportCompletedEvent can't carry, but the raw recent plays can. Best feeds a
-    ///     normal-day board, lowest passing feeds a Limbo-day one; the WeeklyChallenge consumer
-    ///     picks which. Null lowest-pass = no recent run passed.
-    /// </summary>
     private async Task AnnounceDailySteps(MixEnum mix, Guid userId, IReadOnlyList<ChartPlays> recentPlays,
         CancellationToken cancellationToken)
     {
         var dailyChartIds = (await _dailyStep.GetCurrentChartIds(mix, cancellationToken)).ToHashSet();
         foreach (var (chart, plays) in recentPlays.Where(p => dailyChartIds.Contains(p.Chart.Id)))
         {
-            // A window of nothing but stage breaks observed no score for the board.
             var best = BestOf(plays);
             if (best == null) continue;
 
@@ -718,15 +568,6 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
         }
     }
 
-    /// <summary>
-    ///     What the recent window contributes to the RECORD, which the best list otherwise owns:
-    ///     a broken best for a chart the best page never listed (opt-in only); a better finished
-    ///     fail than a broken card — the list freezes an unpassed chart's first attempt, so the
-    ///     window often holds a higher one, and broken may replace broken through the ordinary
-    ///     policy while a passing card is never touched from here (stage-breaks-and-max-combo.md
-    ///     D17); and the judgement breakdown — plus the timestamp, when the best list carried none
-    ///     — of the play that produced whatever is being saved.
-    /// </summary>
     private static void EnrichBestsFromRecentPlays(IReadOnlyList<ChartPlays> recentPlays,
         IDictionary<Guid, OfficialRecordedScore> results, bool includeBroken)
     {
@@ -749,22 +590,12 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
 
             if (!results.TryGetValue(chart.Id, out var saved)) continue;
 
-            // A recent play whose chart, score and broken-ness match the best being saved IS the
-            // play that produced it.
             var producing = plays
                 .Where(s => s.Score == saved.Score && s.IsBroken == saved.IsBroken)
                 .OrderByDescending(s => s.RecordedAt ?? DateTimeOffset.MinValue)
                 .FirstOrDefault();
             if (producing == null) continue;
 
-            // The producing play's own time WINS over the best card's stamp. The card's date is
-            // not when that score was set: it is stamped when the chart first reaches the list and
-            // never moves again, so a chart failed on the 12th and passed on the 14th still shows
-            // the 12th beside the passing score (measured against the live site, 2026-08-18 —
-            // docs/design/stage-breaks-and-max-combo.md §6). Taking the card's date made every such
-            // pass collide with the earlier attempt's journal row, which is one play's key holding
-            // another play's result. The card's stamp is the fallback, for a best the recent window
-            // no longer reaches.
             results[chart.Id] = saved with
             {
                 Judgements = JudgementsOf(producing),
@@ -773,22 +604,8 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
         }
     }
 
-    // Five consecutive best pages holding nothing new-or-improved end the dated walk — the
-    // port of the classic "five folders back" up-score window (~12 cards a page, so a
-    // ~60-chart look-back). Any page with even one savable card resets the count.
     private const int MaxDatedPagesWithoutNewBest = 5;
 
-    /// <summary>
-    ///     Walks the redesigned (newest-played-first) best list, collecting every card for the
-    ///     caller to best-filter. Stops on the up-score window — <see cref="MaxDatedPagesWithoutNewBest" />
-    ///     consecutive pages holding nothing we don't already have at an equal-or-better
-    ///     result — never on the card's displayed date. On the redesign that date is the
-    ///     chart's FIRST play, unrelated to the newest-played sort order, so trusting it as a
-    ///     cutoff ended the walk a page in whenever a replayed old chart sat near the top (the
-    ///     bug that truncated every incremental import after the first). A page that adds
-    ///     nothing is also the reliable end-of-list signal, since the site clamps out-of-range
-    ///     page numbers to the last page and its pager markup is never trusted.
-    /// </summary>
     private async Task<List<PiuGameGetBestScoresResult.ScoreDto>> WalkDatedBestScores(MixEnum mix, Guid userId,
         HttpClient sessionId, PiuGameGetBestScoresResult firstPage,
         CancellationToken cancellationToken)
@@ -817,8 +634,6 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
                 if (await IsNewOrImprovedBest(mix, score, storedBests, cancellationToken)) newBests++;
             }
 
-            // A page that adds nothing is the end of the list (or the clamp re-serving a page
-            // we've already read): stop regardless of the window.
             if (added == 0 || page.Scores.Length == 0) break;
 
             pagesWithoutNewBest = newBests == 0 ? pagesWithoutNewBest + 1 : 0;
@@ -830,12 +645,6 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
         return responses;
     }
 
-    /// <summary>
-    ///     Whether a best card would change what we store — a chart we don't hold yet, a
-    ///     stage break we've since cleared, or a better plate/score at the same broken-ness.
-    ///     Mirrors the saga's save filter so the dated walk pages exactly as far as there is
-    ///     new work to save, and no farther. An unmappable card is never "work".
-    /// </summary>
     private async Task<bool> IsNewOrImprovedBest(MixEnum mix, PiuGameGetBestScoresResult.ScoreDto card,
         IReadOnlyDictionary<Guid, RecordedPhoenixScore> storedBests, CancellationToken cancellationToken)
     {
@@ -844,8 +653,6 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
             .FirstOrDefault(c => c.Type == card.ChartType && c.Level == card.Level);
         if (chart == null) return false;
         if (BestAttemptPolicy.IsWalkOff(card.IsBroken, card.Score, null)) return false;
-        // A stage break is history, never a best: it seats nothing, so it is not work — otherwise
-        // every stage break on the list would keep the walk going.
         if (!BestAttemptPolicy.CanBeRecord(card.IsStageBroken)) return false;
 
         return BestAttemptPolicy.Beats(storedBests.GetValueOrDefault(chart.Id), card.Score,
@@ -906,14 +713,6 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
         return responses;
     }
 
-    // Loosened from the pinned "https://piugame.com/.../file.png?v=" form: Phoenix 2's
-    // markup varies the host, extension, and query, and a miss must never fabricate an
-    // empty filename. The optional trailing "2" is load-bearing twice over: Phoenix 2
-    // serves avatars from /data/avatar_img2/, and without it every P2 avatar missed the
-    // match and fell back to the default art; and the two directories REUSE ids for
-    // unrelated pictures (verified 2026-07-26 — avatar_img/9516….png and
-    // avatar_img2/9516….png are different images), so the capture also decides which
-    // mirror folder the file belongs in.
     private readonly Regex ImageRegex =
         new(@"avatar_img(?<p2>2)?\/(?<file>[A-Za-z0-9_\-]+\.[A-Za-z]{3,4})", RegexOptions.Compiled);
 
@@ -922,7 +721,6 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
     {
         var client = _piuGame.ClientForSid(mix, sid);
 
-        // A run that named no card reads the active one as it stands.
         if (!string.IsNullOrWhiteSpace(id)) await _piuGame.SetCard(mix, client, id, cancellationToken);
 
         var importedData = await _piuGame.GetAccountData(mix, client, cancellationToken);
@@ -963,13 +761,6 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
         return new Contracts.PiuGameAccountIdentity(username, account.AccountName, imagePath, cards);
     }
 
-    /// <summary>
-    ///     "INVALID" is the parser's sentinel for a my_page that carries no profile data. Two
-    ///     very different truths produce it: the session isn't authenticated at all (wrong
-    ///     credentials — the site serves its login page), or the login worked but the account
-    ///     has no game profile/card associated yet — everyone's launch-week state on Phoenix 2.
-    ///     Conflating them told P2 users "wrong password" when their password was fine.
-    /// </summary>
     private static void ThrowIfAccountInvalid(PiuGameGetAccountDataResult account)
     {
         if (account.AccountName != "INVALID") return;
@@ -1004,8 +795,6 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
         IReadOnlyList<MissingChartSighting> Missing)> GetOfficialChartLeaderboardEntries(MixEnum mix,
         CancellationToken cancellationToken)
     {
-        // The whole Phoenix 2 leaderboard area is login-gated, the play ranking included;
-        // Phoenix stays anonymous.
         var client = mix == MixEnum.Phoenix2 ? await GetServiceClient(mix, cancellationToken) : null;
         var missingCharts = new List<PiuGameGetChartPopularityLeaderboardResult.Entry>();
         var page = 0;
@@ -1018,8 +807,6 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
                 cancellationToken, client);
             apiResults.AddRange(nextResult.Entries);
             rawRows += nextResult.RawRowCount;
-            // The walk ends when the SITE serves a short page — parsed counts can dip
-            // under 50 on a full page (skipped tiles) without meaning the ranking ended.
             if (nextResult.RawRowCount < 50) break;
 
             page += 50;
@@ -1049,9 +836,6 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
                 new Uri(apiResult.SongImage, UriKind.Absolute)));
         }
 
-        // The counts tell a field test what actually happened: zero scraped means the
-        // page served nothing (auth, date, or markup drift), while a large unmapped tally
-        // means the catalog is missing content.
         _logger.LogInformation("Popularity {Mix}: {Mapped} charts ranked, {Unmapped} unmapped",
             mix, result.Count, missingCharts.Count);
         return (result, missingCharts

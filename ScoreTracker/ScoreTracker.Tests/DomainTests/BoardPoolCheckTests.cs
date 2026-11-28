@@ -6,11 +6,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     Whether the mirror holds a board player's whole fifty
-///     (docs/design/pumbility-overhaul.md D60). The tolerance is the plate, so the arithmetic that
-///     justifies it is asserted here rather than left in a comment.
-/// </summary>
 public sealed class BoardPoolCheckTests
 {
     private static IEnumerable<(int Level, int Score)> Fifty(int level, int score)
@@ -21,9 +16,6 @@ public sealed class BoardPoolCheckTests
     [Fact]
     public void TheToleranceIsTheWholePlateBonusOfAPoolOfPerfectGamedTwentyFives()
     {
-        // Base(25) = 130 + 5*25 + 5*(25-24) = 260 for a Double, and a Perfect Game's plate bonus
-        // is 0.020 — so the plate is worth 5.20 a chart and 260 across fifty. A Single prices one
-        // level up, Base(26) = 270, which is the tolerance itself.
         var pg = BoardPoolCheck.Rebuild(ChartType.Double, Fifty(25, 1_000_000));
         var noPlate = 50 * 260 * 1.50;
 
@@ -53,7 +45,6 @@ public sealed class BoardPoolCheckTests
     [Trait("Verifies", "RANKINGS-020")]
     public void ARebuildThatOvershootsIsBelieved()
     {
-        // It can only mean the plate expectation ran rich. Charts cannot be invented.
         Assert.True(BoardPoolCheck.Confirms(19_000, 18_000));
     }
 
@@ -80,7 +71,6 @@ public sealed class BoardPoolCheckTests
     [Trait("Verifies", "RANKINGS-020")]
     public void AChartWorthNothingNeverOccupiesASlot()
     {
-        // Below level 10 nothing prices, so a player padded with them still has no pool.
         Assert.Equal(0d, BoardPoolCheck.Rebuild(ChartType.Single, Fifty(9, 1_000_000)), 6);
     }
 }

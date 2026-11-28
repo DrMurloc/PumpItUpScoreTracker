@@ -7,10 +7,6 @@ using ScoreTracker.OfficialMirror.Domain;
 
 namespace ScoreTracker.OfficialMirror.Application;
 
-/// <summary>
-///     Reads and clears the one-time notice for a run the process abandoned
-///     (docs/design/import-restart-recovery.md §7).
-/// </summary>
 internal sealed class ImportInterruptionHandler
     : IRequestHandler<GetUnacknowledgedInterruptedImportQuery, ImportAttemptRecord?>,
         IRequestHandler<AcknowledgeImportInterruptionCommand>

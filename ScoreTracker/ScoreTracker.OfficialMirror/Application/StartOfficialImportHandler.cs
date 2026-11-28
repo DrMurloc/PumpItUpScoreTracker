@@ -34,15 +34,12 @@ internal sealed class StartOfficialImportHandler : IRequestHandler<StartOfficial
         CancellationToken cancellationToken)
     {
         var userId = _currentUser.User.Id;
-        // Before the credential and the sign-in, so a press refused here costs piugame nothing.
         var slot = _guard.TryBegin(userId, request.Mix, _dateTime.Now, cooldownApplies: true);
         if (slot.Outcome == ImportSlotOutcome.AlreadyRunning)
             return new ImportStartResult(ImportStartOutcome.AlreadyRunning);
         if (slot.Outcome == ImportSlotOutcome.CoolingDown)
             return new ImportStartResult(ImportStartOutcome.CoolingDown, slot.RetryAfter);
 
-        // The slot is held until the background job releases it; only the pre-flight failure
-        // paths below hand it back, so a second scrape can't start while one is in flight.
         var handedOff = false;
         try
         {

@@ -75,9 +75,6 @@ else
                 }
                 else
                 {
-                    @* No button without at least one identical score. The merge cannot be
-                       undone, and a candidate that shares no score with the vanished tag is
-                       whoever happened to sort first among the players it never contradicted. *@
                     @if (proposal.NewUsername != null && proposal.ExactNonPgMatches > 0)
                     {
                         <MudButton Color="Color.Primary" Variant="Variant.Filled" Size="Size.Small"
@@ -208,14 +205,9 @@ else
         _missingCharts = await Mediator.Send(new GetMissingChartsQuery(_mix));
     }
 
-    // Grouped by what HAPPENED, not by what was concluded. A Merge verdict that never merged
-    // -- a sweep that died partway through its queue -- would otherwise file itself under
-    // "Merged automatically", which is the one lie this page must not tell.
     private static string Grouping(RenameProposalRecord proposal) =>
         proposal is { Verdict: "Merge", Status: "Pending" } ? "MergePending" : proposal.Verdict;
 
-    // Worst-first: what needs a decision, then what merged itself, then the tags that simply
-    // got passed -- the bulk of them, and the least interesting.
     private static int VerdictOrder(string grouping) => grouping switch
     {
         "Suspicious" => 0,
@@ -276,11 +268,6 @@ else
         await Load();
     }
 
-    /// <summary>
-    ///     Finishes a failed run whose download completed: its week is worked out and published,
-    ///     dated to when the download ended. The table offers it only on a run that can take its
-    ///     place as a week.
-    /// </summary>
     private async Task FinishRun(ImportRunRecord run)
     {
         _finishQueued.Add(run.SnapshotId);
@@ -288,11 +275,6 @@ else
         Snackbar.Add(L["Finish queued - watch the runs table"].Value, Severity.Success);
     }
 
-    /// <summary>
-    ///     Rebuilds the supplemented reading of the latest sealed snapshot without waiting for
-    ///     Sunday. The first press on a mix is that reading's baseline, so it lands rows and no
-    ///     highlights; every press after replaces its own previous output.
-    /// </summary>
     private async Task RollUpSupplemented()
     {
         _supplementQueued = true;

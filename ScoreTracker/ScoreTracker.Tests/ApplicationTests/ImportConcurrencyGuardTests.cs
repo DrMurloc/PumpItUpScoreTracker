@@ -80,7 +80,6 @@ public sealed class ImportConcurrencyGuardTests
     [Fact]
     public void ARefusedBeginHoldsNothing()
     {
-        // Refused for the cooldown, the user must not be left looking busy: nothing else could save.
         var guard = new ImportConcurrencyGuard();
         var user = Guid.NewGuid();
         guard.Started(user, MixEnum.Phoenix, Now);
@@ -133,8 +132,6 @@ public sealed class ImportConcurrencyGuardTests
     [Fact]
     public void AStartedClockNeverMakesTheUserLookBusy()
     {
-        // The clock is checked before the slot is taken, so a spammed press during the cooldown never
-        // holds the slot even for the moment a save on the mix would read as an import running.
         var guard = new ImportConcurrencyGuard();
         var user = Guid.NewGuid();
         guard.Started(user, MixEnum.Phoenix, Now);

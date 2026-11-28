@@ -20,11 +20,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     The roll-up's contract with the rest of the mirror: it only ever adds supplemented rows,
-///     it only speaks for linked public players, and re-running it replaces its own output
-///     rather than stacking a second copy on the board.
-/// </summary>
 public sealed class SupplementRollupSagaTests
 {
     private const int SnapshotId = 12;
@@ -71,7 +66,6 @@ public sealed class SupplementRollupSagaTests
         snapshots.Setup(s => s.GetBoardPlacements(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<PlacementScope>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<PlacementRow>());
-        // The highlights pass reads the whole snapshot back; a repository never answers null.
         snapshots.Setup(s => s.GetPlacements(It.IsAny<int>(), It.IsAny<PlacementScope>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<PlacementRow>());
@@ -89,7 +83,6 @@ public sealed class SupplementRollupSagaTests
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync((MixEnum _, IReadOnlyCollection<(string Username, Guid UserId)> pairs,
                     DateTimeOffset _, CancellationToken _) =>
-                // The real one creates a row per distinct tag; the fixture mints ids the same way.
                 (players ?? pairs.Select((p, i) => Linked(i + 1, p.UserId)).ToArray()).ToArray());
 
         var scores = new Mock<IScoreReader>();
@@ -185,7 +178,6 @@ public sealed class SupplementRollupSagaTests
     [Trait("Verifies", "SUPPL-006")]
     public async Task AnAccountWithNoGameTagContributesNothing()
     {
-        // The join is on the game tag: with none there is no name to publish the scores under.
         var f = Arrange(users: new[] { Person(PublicUser, true, null) });
 
         await f.Saga.Consume(Context());
@@ -193,11 +185,6 @@ public sealed class SupplementRollupSagaTests
         Assert.Empty(f.Written);
     }
 
-    /// <summary>
-    ///     A player the crawl has never seen still gets onto the board. That is the whole point
-    ///     of the reading — someone below every board's cut is exactly who it exists to show —
-    ///     so the roll-up creates their mirror row rather than requiring one to exist.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "SUPPL-006")]
     public async Task APlayerTheMirrorHasNeverSeenIsGivenARowAndPublished()
@@ -221,7 +208,6 @@ public sealed class SupplementRollupSagaTests
 
         await f.Saga.Consume(Context());
 
-        // Without this a second press stacks a duplicate board on top of the first.
         f.Snapshots.Verify(s => s.DeleteSupplementedPlacements(SnapshotId, It.IsAny<CancellationToken>()),
             Times.Once);
     }
@@ -265,15 +251,10 @@ public sealed class SupplementRollupSagaTests
 
         await f.Saga.Consume(Context());
 
-        // Rows still land — it is the celebration that is suppressed, not the board.
         Assert.NotEmpty(f.Written);
         Assert.Empty(f.Highlights);
     }
 
-    /// <summary>
-    ///     Two public accounts claiming one game tag. Only one human is playing under it now,
-    ///     and it is whoever scored most recently — the rule the import link already applies.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "SUPPL-006")]
     public async Task AContestedGameTagGoesToTheMostRecentlyScoringAccount()
@@ -290,7 +271,6 @@ public sealed class SupplementRollupSagaTests
 
         await f.Saga.Consume(Context());
 
-        // One claim on the tag, and it is the recent scorer's.
         f.Identity.Verify(i => i.EnsureGameTagLinks(It.IsAny<MixEnum>(),
                 It.Is<IReadOnlyCollection<(string Username, Guid UserId)>>(
                     p => p.Count == 1 && p.Single().UserId == other),
@@ -298,10 +278,6 @@ public sealed class SupplementRollupSagaTests
             Times.Once);
     }
 
-    /// <summary>
-    ///     A private account is dropped before the contest, not after: the tag produces no row
-    ///     rather than falling back to whoever else claims it.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "SUPPL-006")]
     public async Task APrivateAccountDoesNotYieldItsTagToAnotherClaimant()
@@ -329,8 +305,6 @@ public sealed class SupplementRollupSagaTests
     [Trait("Verifies", "SUPPL-007")]
     public async Task TwoBoardsForOneChartResolveToTheNewestRow()
     {
-        // The board dimension is unique on NAME, so a song renamed on piugame leaves two rows
-        // pointing at one chart. Without this the roll-up died building its chart lookup.
         var f = Arrange(boards: new[]
         {
             new BoardDimension(BoardId, LeaderboardTypes.Chart, "Old Name S20", ChartId, "Single", 20),

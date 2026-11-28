@@ -19,8 +19,6 @@ namespace ScoreTracker.OfficialMirror.Infrastructure.Apis;
 
 internal sealed class PiuGameApi : IPiuGameApi
 {
-    // Stay anchored to the two official hosts, but accept the optional "p2/" path segment —
-    // the Phoenix 2 site serves stepballs from /l_img/p2/stepball/full/ (verified 2026-07-04).
     private static readonly Regex LevelRegex =
         new(@"^https\:\/\/(?:phoenix\.)?piugame\.com\/l_img\/(?:p2\/)?stepball\/full\/[a-zA-Z]_num_([0-9])\.png$", RegexOptions.Compiled);
 
@@ -155,9 +153,6 @@ internal sealed class PiuGameApi : IPiuGameApi
                 }
             }
 
-        // A row that fails to parse is a dropped player, not noise — count it so board
-        // skips and site drift are visible in the run log instead of silently shrinking
-        // boards.
         if (failedRows > 0)
             _logger.LogWarning("Board {SongId} page {Page}: {Failed} of {Total} rows failed to parse", songId,
                 page, failedRows, lis?.Count ?? 0);
@@ -189,9 +184,6 @@ internal sealed class PiuGameApi : IPiuGameApi
         var document = new HtmlDocument();
         document.LoadHtml(response);
 
-        // The page renders the viewer's own "MY RANKING DATA" block with the same list
-        // markup as the ranking itself — exclude it or the service account leaks into
-        // every page of results.
         var lis = document.DocumentNode.SelectNodes(
             "//ul[contains(@class,'pumbilitySt') and not(ancestor::div[contains(@class,'my_pumblitiy_wrap')])]/li");
         var entries = new List<PiuGameGetPumbilityRankingResult.Entry>();
@@ -203,9 +195,6 @@ internal sealed class PiuGameApi : IPiuGameApi
                         .Select(n => n.InnerText.Trim()));
                     var title = li.SelectSingleNode(".//div[contains(@class,'profile_title')]")?.InnerText.Trim()
                                 ?? string.Empty;
-                    // The value renders as "17,418<span class=pumbility-point-sub>.45</span>" —
-                    // InnerText flattens to "17,418.45". Invariant parse: PIU always uses ","
-                    // thousands / "." decimals regardless of the request thread's culture.
                     var scoreText = li.SelectSingleNode(".//div[contains(@class,'score')]//i[contains(@class,'tt')]")
                         .InnerText.Replace(",", "").Trim();
                     var avatarNode =
@@ -297,8 +286,6 @@ internal sealed class PiuGameApi : IPiuGameApi
             new Dictionary<string, string>
             {
                 { "page", page.ToString() },
-                // Zero-padded month is mandatory: the endpoint answers "20267" with a redirect
-                // script pointing at "202607" and no data.
                 { "date", $"{target.Year}{target.Month:00}" },
                 { "mode", "full" }
             }, cancellationToken, client);
@@ -411,10 +398,6 @@ internal sealed class PiuGameApi : IPiuGameApi
             {
                 var isBroken = !(card.SelectNodes(".//div[contains(@class,'li_in')]/img")
                     ?.Any(n => n.GetAttributeValue("src", "").Contains("/plate/")) ?? false);
-                // The stage broke: the song ended before its last note. The card says so twice —
-                // "STAGE BREAK" where the score would be, and an empty grade slot, because the
-                // game assigns no grade to an interrupted stage. Either signal is enough. A
-                // failed-but-finished stage prints a number and an x_-prefixed grade instead.
                 var scoreCell = card.SelectSingleNode(".//div[contains(@class,'li_in') and contains(@class,'ac')]");
                 var scoreText = scoreCell?.SelectSingleNode("./i[contains(@class,'tx')]")?.InnerText.Trim() ?? "";
                 var isStageBroken = isBroken && (scoreText == "STAGE BREAK" || GradeSlotIsEmpty(scoreCell));
@@ -444,12 +427,6 @@ internal sealed class PiuGameApi : IPiuGameApi
                 }
 
                 if (level == 0) level = 29;
-                // PIU formats note counts with "," as thousand separator (e.g. "1,414"). Without an
-                // explicit CultureInfo, int.Parse uses the request thread's current culture, which
-                // ASP.NET Core's RequestLocalizationMiddleware sets per-user. For users browsing in
-                // pt-BR / fr-FR / it-IT etc. (where "," is the decimal separator), parsing throws
-                // FormatException and the score entry is silently dropped by the try/catch below.
-                // Force InvariantCulture so PIU's format is parsed the same way for every request.
                 var perfects = int.Parse(card.SelectSingleNode(".//td[contains(@data-th,'PERFECT')]/div").InnerText,
                     NumberStyles.AllowThousands, CultureInfo.InvariantCulture);
                 var greats = int.Parse(card.SelectSingleNode(".//td[contains(@data-th,'GREAT')]/div").InnerText,
@@ -460,10 +437,6 @@ internal sealed class PiuGameApi : IPiuGameApi
                     NumberStyles.AllowThousands, CultureInfo.InvariantCulture);
                 var misses = int.Parse(card.SelectSingleNode(".//td[contains(@data-th,'MISS')]/div").InnerText,
                     NumberStyles.AllowThousands, CultureInfo.InvariantCulture);
-                // The recent-play card shows no plate image, so a passed play's plate is
-                // derived from its judgement counts. A broken play gets none: the game awards
-                // no plate for a failed stage, and PlateText reads all-zero counts (a walk-off)
-                // as a Perfect Game.
                 var plate = isBroken
                     ? (PhoenixPlate?)null
                     : new ScoreScreen(perfects, greats, goods, bads, misses, 0).PlateText;
@@ -519,7 +492,6 @@ internal sealed class PiuGameApi : IPiuGameApi
                 await (client ?? _client).PostAsync(url, new FormUrlEncodedContent(form), cancellationToken);
 
             ThrowIfSsoBounced(response);
-            //response.EnsureSuccessStatusCode();
             return response;
         }, url, cancellationToken);
     }
@@ -532,23 +504,11 @@ internal sealed class PiuGameApi : IPiuGameApi
             var request = new HttpRequestMessage(HttpMethod.Get, url);
             var response = await (client ?? _client).SendAsync(request, cancellationToken);
             ThrowIfSsoBounced(response);
-            // An error page must fail the fetch, not parse as an empty board.
             response.EnsureSuccessStatusCode();
             return await response.Content.ReadAsStringAsync(cancellationToken);
         }, url, cancellationToken);
     }
 
-    /// <summary>
-    ///     Every call into the official site goes through here. The site's SSO bounce makes the
-    ///     FIRST request of a fresh session fail by design (see
-    ///     <see cref="ThrowIfSsoBounced" />), and its edge intermittently resets connections
-    ///     mid-TLS-handshake under sweep load — so a single attempt is never a verdict. Backoff
-    ///     grows between tries: a flat second isn't long enough for an edge that just dropped us,
-    ///     and the weekly sweep can afford seven seconds far more than it can afford a lost week.
-    ///     A cancelled run is a decision, not a fault, and stops here — but only when it is OUR
-    ///     token that fired: HttpClient reports its own request timeout as a cancellation too, and
-    ///     that one is exactly the transient we are here to survive.
-    /// </summary>
     private async Task<T> WithRetries<T>(Func<Task<T>> attempt, string url, CancellationToken cancellationToken)
     {
         for (var retry = 0;; retry++)
@@ -563,8 +523,6 @@ internal sealed class PiuGameApi : IPiuGameApi
             catch (Exception e) when (retry < MaxRetries)
             {
                 var delay = _urls.RetryBaseDelayMilliseconds * (1 << retry);
-                // The SSO bounce is the site working as designed, so it stays out of the warning
-                // stream — otherwise every fresh session cries wolf and buries the real resets.
                 if (e is SsoBounceException)
                     _logger.LogDebug("{Url} bounced through SSO; retrying with session cookies", url);
                 else
@@ -576,14 +534,6 @@ internal sealed class PiuGameApi : IPiuGameApi
 
     private const int MaxRetries = 3;
 
-    /// <summary>
-    ///     Since the Phoenix 2 site rollout, phoenix.piugame.com fronts anonymous traffic with an
-    ///     am-pass SSO handshake: a fresh session's first request redirects through am-pass.net
-    ///     and dead-ends on a broken /ssoc URL (their bug — a browser recovers, HttpClient
-    ///     doesn't). The hop still deposits the anonymous session cookies in this client's
-    ///     cookie container, so an immediate retry of the original URL succeeds. Landing on
-    ///     /ssoc is therefore a transient failure for the retry loops above, not a result.
-    /// </summary>
     private static void ThrowIfSsoBounced(HttpResponseMessage response)
     {
         if (response.RequestMessage?.RequestUri?.AbsolutePath.Contains("ssoc", StringComparison.OrdinalIgnoreCase) ==
@@ -592,7 +542,6 @@ internal sealed class PiuGameApi : IPiuGameApi
                 $"Bounced to the am-pass SSO handshake ({response.RequestMessage.RequestUri}); retrying now that session cookies are set.");
     }
 
-    /// <summary>The expected first-request-of-a-session bounce, told apart from a real fault.</summary>
     private sealed class SsoBounceException : HttpRequestException
     {
         public SsoBounceException(string message) : base(message)
@@ -628,12 +577,6 @@ internal sealed class PiuGameApi : IPiuGameApi
         var client = new HttpClient(webRequestHandler);
         client.DefaultRequestHeaders.Add("origin", baseUrl);
 
-        // The warm-up hop that collects the site's anonymous session cookies, and the am-pass
-        // hop below, run through the same retry policy as everything else. They used to be bare
-        // awaits, which made them the one un-retried pair of requests in the whole client — and
-        // the weekly Phoenix 2 sweep opens with them, so a single reset TLS handshake here
-        // (2026-07-26) killed a run that the retry policy would have absorbed anywhere else.
-        // Phoenix 1's sweep needs no login at all, which is why it sailed through the same window.
         await WithRetries(() => client.GetAsync(baseUrl, cancellationToken), baseUrl, cancellationToken);
 
         var result = await PostForMessageWithRetries($"{baseUrl}/bbs/login_check.php",
@@ -644,9 +587,6 @@ internal sealed class PiuGameApi : IPiuGameApi
                 { "mb_password", password }
             }, cancellationToken, client);
 
-        // No session cookie after the login POST means the site rejected the login outright —
-        // credentials, not profile state. (The usual wrong-password shape still deposits an
-        // anonymous sid and surfaces later as GetAccountData's login-page INVALID.)
         var sid = cookieContainer
             .GetCookies(new Uri(baseUrl))
             .FirstOrDefault(v => v.Name.StartsWith("sid", StringComparison.OrdinalIgnoreCase))?.Value;
@@ -677,10 +617,6 @@ internal sealed class PiuGameApi : IPiuGameApi
         var document = new HtmlDocument();
         document.LoadHtml(response);
 
-        // Two page generations share this URL: the classic my_best_scoreList layout, and the
-        // Phoenix 2 redesign that reuses the recently-played card layout with a saved date on
-        // every best. Sniff the markup instead of keying on mix, so the redesign reaching the
-        // other host changes nothing here.
         var result = document.DocumentNode.SelectSingleNode(".//ul[contains(@class,'my_best_scoreList')]") != null
             ? ParseClassicBestScores(document, page)
             : ParseRedesignedBestScores(document, page);
@@ -688,11 +624,6 @@ internal sealed class PiuGameApi : IPiuGameApi
         return result;
     }
 
-    /// <summary>
-    ///     The list's "Total." header. It is the only place the site states how many charts an
-    ///     account holds BELOW level 10, since neither page's level filter offers a bucket for
-    ///     them — the completeness census recovers those as a residual against this number.
-    /// </summary>
     private static int? ParseTotalCharts(HtmlDocument document)
     {
         var wrap = document.DocumentNode.SelectSingleNode("//*[contains(@class,'total_wrap')]");
@@ -710,20 +641,12 @@ internal sealed class PiuGameApi : IPiuGameApi
         return maxPageStrings.Length > 0 ? int.Parse(maxPageStrings[^1].TrimEnd('\'') ?? "") : page;
     }
 
-    /// <summary>
-    ///     Whether a card's score cell carries no grade art. The game assigns no grade to an
-    ///     interrupted stage, so both the recently-played card and the redesigned best-list card
-    ///     render one with an <c>&lt;img src=""&gt;</c> where a graded play — passed or failed and
-    ///     finished — has a grade file. The one signal the best list gives, since it prints no
-    ///     STAGE BREAK label and no judgement table.
-    /// </summary>
     private static bool GradeSlotIsEmpty(HtmlNode? scoreCell)
     {
         var grade = scoreCell?.SelectSingleNode("./img");
         return grade != null && string.IsNullOrWhiteSpace(grade.GetAttributeValue("src", ""));
     }
 
-    // "2026-07-17 23:16:30 (GMT+9)" — my_page timestamps carry their UTC offset inline.
     private static readonly Regex RecordedAtRegex =
         new(@"(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})\s*\(GMT([+-]\d{1,2})\)", RegexOptions.Compiled);
 
@@ -758,7 +681,6 @@ internal sealed class PiuGameApi : IPiuGameApi
                     .SelectNodes(".//div[contains(@class,'stepBall_img_wrap')]//div[contains(@class,'tw')]//img")
                     .First().GetAttributeValue("src", "");
                 if (typeUrl.Contains("u_text", StringComparison.OrdinalIgnoreCase))
-                    //UCS
                     continue;
 
                 var chartType = GetChartTypeFromUrl(typeUrl);
@@ -784,12 +706,6 @@ internal sealed class PiuGameApi : IPiuGameApi
                     scoreCell.SelectSingleNode("./i[contains(@class,'tx')]").InnerText.Replace(",", ""),
                     NumberStyles.AllowThousands, CultureInfo.InvariantCulture);
 
-                // The plate renders in its own li_in beside the score's (which holds the grade
-                // image); no plate image anywhere on the card means a broken best — the redesign
-                // lists those too. Two kinds hide behind that: a failed-but-finished stage, which
-                // prints an x_-prefixed grade beside a real score, and a stage break — the song
-                // interrupted — which prints an EMPTY grade slot beside the running score at the
-                // moment it broke, a number that reads like a near-pass and is not a chart score.
                 var plateMatch = card
                     .SelectNodes(".//div[contains(@class,'li_in')]/img")
                     ?.Select(i => PlateRegex.Match(i.GetAttributeValue("src", "")))
@@ -841,21 +757,14 @@ internal sealed class PiuGameApi : IPiuGameApi
                 .SelectNodes(".//div[contains(@class,'stepBall_img_wrap')]//div[contains(@class,'tw')]//img")
                 .First().GetAttributeValue("src", "");
             if (typeString.Contains("u_text", StringComparison.OrdinalIgnoreCase))
-                //UCS
                 continue;
             var chartType = GetChartTypeFromUrl(typeString);
 
-            // Match the digit out of each level-image filename instead of a fixed character
-            // offset — the offset broke on 2026-07-03 when PIU moved these images from
-            // piugame.com to phoenix.piugame.com (+8 chars) with the Phoenix 2 site rollout.
             var difficultyDigits = string.Join("",
                 scoreCard.SelectNodes(".//div[contains(@class,'stepBall_img_wrap')]//div[contains(@class,'imG')]//img")
                     .Select(n => ShortLevelRegex.Match(n.GetAttributeValue("src", "")))
                     .Where(m => m.Success)
                     .Select(m => m.Groups[1].Value));
-            // 1948 D29 renders a "??" stepball on the Phoenix 2 site — no parseable digit
-            // images — so the joined digits come back empty (int.Parse used to throw and the
-            // per-score catch silently dropped the card). Owner-confirmed: ?? is functionally a 29.
             var difficulty = difficultyDigits.Length == 0 ? 29 : int.Parse(difficultyDigits);
 
             var scoreList = scoreCard.SelectNodes(".//div[contains(@class,'etc_con')]//ul").First();
@@ -885,11 +794,6 @@ internal sealed class PiuGameApi : IPiuGameApi
         return result;
     }
 
-    // A count tile renders "129" on Phoenix and "2 / 4,476" on Phoenix 2 — the first number is
-    // the count, the second (when present) the mix's chart total for the bucket.
-    // Every pattern below runs against a whole page of markup we do not control, so each carries a
-    // match timeout: a page that changes shape must fail this parse, not hang the thread on
-    // backtracking.
     private static readonly TimeSpan RegexTimeout = TimeSpan.FromSeconds(2);
 
     private static readonly Regex CountRegex = new(@"\d[\d,]*", RegexOptions.Compiled, RegexTimeout);
@@ -897,16 +801,10 @@ internal sealed class PiuGameApi : IPiuGameApi
     private static readonly Regex DecimalRegex =
         new(@"\d[\d,]*(?:\.\d+)?", RegexOptions.Compiled, RegexTimeout);
 
-    // The badge beside the personal page's total — the page's one statement of the player's
-    // PUMBILITY level. The path is captured raw rather than rebuilt: the source's zero-padding
-    // flips at ten, and guessing it is how the bottom of the ladder once looked unpublished
-    // (docs/design/pumbility-levels.md).
     private static readonly Regex PumbilityBadgeRegex = new(
         @"(?<path>(?:https?:)?(?:\/\/[^""']+)?\/l_img\/pumbility\/pumbility_(?<n>\d+)\.png)",
         RegexOptions.Compiled, RegexTimeout);
 
-    // "354<span class="pumbility-point-sub">.24</span>" — the lazy .*? spans arbitrary markup
-    // between the class and the value, which is exactly the shape that backtracks badly.
     private static readonly Regex PumbilityValueRegex = new(
         @"(?s)class=""in score"".*?>\s*([0-9,]+)<span class=""pumbility-point-sub"">\.(\d+)</span>",
         RegexOptions.Compiled, RegexTimeout);
@@ -916,18 +814,9 @@ internal sealed class PiuGameApi : IPiuGameApi
     private static readonly Regex GradeImageRegex =
         new(@"\/grade\/([a-z_]+)\.png", RegexOptions.Compiled | RegexOptions.IgnoreCase, RegexTimeout);
 
-    // The breakdown page prefixes its plate art "s_" (s_mg.png) where the rest of the site serves
-    // it bare, so this accepts either.
     private static readonly Regex PlateImageRegex =
         new(@"\/plate\/(?:s_)?([a-zA-Z]+)\.png", RegexOptions.Compiled, RegexTimeout);
 
-    /// <summary>
-    ///     One bucket of <c>my_page/play_data.php</c> — the cheapest complete statement the site
-    ///     makes about an account, since it counts every PASS at a level in a single request.
-    ///     Phoenix 2's grade and plate tiles are cumulative and Phoenix's plate tiles are exact;
-    ///     both leave out a band the player has none of. This normalises the pair to exact counts
-    ///     so nothing downstream has to know which mix it is reading.
-    /// </summary>
     public async Task<PiuGameGetPlayDataResult> GetPlayData(MixEnum mix, HttpClient client, string bucket,
         CancellationToken cancellationToken)
     {
@@ -953,13 +842,10 @@ internal sealed class PiuGameApi : IPiuGameApi
 
             var type = tile.GetAttributeValue("data-type", "");
             if (type.Length == 0) continue;
-            // Phoenix omits data-division entirely and renders plate tiles only.
             if (tile.GetAttributeValue("data-division", "plate") == "grade") grades.Add((type, numbers[0]));
             else plates.Add((type, numbers[0]));
         }
 
-        // Cumulative counts run best-to-worst, so the worst band present carries the total. Phoenix
-        // states its own total instead, in the clear_w headline ("2,776/3,646").
         var cumulative = mix == MixEnum.Phoenix2;
         var passes = cumulative
             ? grades.Concat(plates).Select(t => t.Count).DefaultIfEmpty(0).Max()
@@ -986,11 +872,6 @@ internal sealed class PiuGameApi : IPiuGameApi
         };
     }
 
-    /// <summary>
-    ///     Turns a best-to-worst cumulative run into per-band counts. A band the player has none of
-    ///     is left out of the page entirely, and because the run is monotonic that can only ever be
-    ///     a leading prefix — so walking what IS present, in document order, is exact.
-    /// </summary>
     private static IReadOnlyDictionary<string, int> DeCumulate(IReadOnlyList<(string Type, int Count)> tiles)
     {
         var result = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -1011,10 +892,6 @@ internal sealed class PiuGameApi : IPiuGameApi
         return result;
     }
 
-    /// <summary>
-    ///     The <c>?lv=</c> options, read off the page — the two mixes do not offer the same set
-    ///     (Phoenix starts at 10, Phoenix 2 at 1) and assuming either one would silently miss levels.
-    /// </summary>
     private static string[] LevelBuckets(HtmlDocument document)
     {
         var select = document.DocumentNode.SelectNodes("//select")
@@ -1025,11 +902,6 @@ internal sealed class PiuGameApi : IPiuGameApi
             .ToArray() ?? Array.Empty<string>();
     }
 
-    /// <summary>
-    ///     The official PUMBILITY pool. Both mixes serve it live at the same path in different
-    ///     grammars, so the parser branches on the page shape rather than the mix — the same rule
-    ///     the best-score walk follows.
-    /// </summary>
     public async Task<PiuGameGetPumbilityResult> GetPumbility(MixEnum mix, HttpClient client,
         CancellationToken cancellationToken)
     {
@@ -1052,8 +924,6 @@ internal sealed class PiuGameApi : IPiuGameApi
             : ParsePumbilityRows(document.DocumentNode.SelectNodes(
                 "//div[contains(@class,'pumblitiySt')]//ul[contains(@class,'list')]/li"));
 
-        // Tolerant on purpose: a page with no badge (Phoenix, a redesign) parses to null rather
-        // than failing the read that carries the pool.
         var badge = PumbilityBadgeRegex.Match(response);
 
         return new PiuGameGetPumbilityResult
@@ -1069,8 +939,6 @@ internal sealed class PiuGameApi : IPiuGameApi
         };
     }
 
-    /// <summary>Phoenix 2's breakdown cards: value in "354&lt;span&gt;.24&lt;/span&gt;", plate art
-    /// prefixed "s_" unlike everywhere else on the site.</summary>
     private PiuGameGetPumbilityResult.Entry[] ParsePumbilityCards(HtmlNodeCollection cards)
     {
         var entries = new List<PiuGameGetPumbilityResult.Entry>();
@@ -1105,8 +973,6 @@ internal sealed class PiuGameApi : IPiuGameApi
         return entries.ToArray();
     }
 
-    /// <summary>Phoenix's classic ranking rows: song in .profile_name .t1, contribution in
-    /// .score i.tt, and no plate — Phoenix PUMBILITY never prices one.</summary>
     private PiuGameGetPumbilityResult.Entry[] ParsePumbilityRows(HtmlNodeCollection? rows)
     {
         var entries = new List<PiuGameGetPumbilityResult.Entry>();
@@ -1141,11 +1007,6 @@ internal sealed class PiuGameApi : IPiuGameApi
         return entries.ToArray();
     }
 
-    /// <summary>
-    ///     The charts behind one count tile. The site reaches them in two hops — a POST that
-    ///     answers with a stub scripting the real GET — and this goes straight to that GET, which
-    ///     is a read either way. Grade cells live on <c>detail2</c>, plate cells on <c>detail</c>.
-    /// </summary>
     public async Task<PiuGameGetPlayLogResult> GetPlayLog(MixEnum mix, HttpClient client, string bucket,
         string type, bool isGrade, int page, CancellationToken cancellationToken)
     {
@@ -1173,8 +1034,6 @@ internal sealed class PiuGameApi : IPiuGameApi
             });
         }
 
-        // The pager rewrites each button's onclick into "?lv=&type=X&&page=N"; the highest N it
-        // offers is the last page (the window always includes it via the last-page button).
         var maxPage = PageNumberRegex.Matches(response)
             .Select(m => int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture))
             .DefaultIfEmpty(1).Max();
@@ -1182,14 +1041,6 @@ internal sealed class PiuGameApi : IPiuGameApi
         return new PiuGameGetPlayLogResult { Entries = entries.ToArray(), MaxPage = maxPage };
     }
 
-    /// <summary>
-    ///     Phoenix 2's breakdown card prints title and artist as one text node joined by " - ",
-    ///     with no element between them, so the title has to be recovered by splitting. Titles
-    ///     contain the separator themselves — "Exceed2 Opening - SHORT CUT -" renders as
-    ///     "Exceed2 Opening - SHORT CUT - - BanYa" — so the split is on the LAST occurrence, which
-    ///     is right for every row on the page. An artist containing " - " would mis-split; the
-    ///     charts are matched on type and level as well, so a bad title costs a match, not a wrong one.
-    /// </summary>
     private static string SongFromLabel(string label)
     {
         var separator = label.LastIndexOf(" - ", StringComparison.Ordinal);
@@ -1211,8 +1062,6 @@ internal sealed class PiuGameApi : IPiuGameApi
         };
     }
 
-    // A missing level reads as 29, matching the best-score parser: the site drops the digits on
-    // its unnumbered top-tier stepballs.
     private static int ShortLevel(string html)
     {
         var digits = string.Join("", ShortLevelRegex.Matches(html).Select(m => m.Groups[1].Value));
@@ -1223,10 +1072,6 @@ internal sealed class PiuGameApi : IPiuGameApi
     {
         var match = GradeImageRegex.Match(html);
         if (!match.Success) return null;
-        // A failed stage renders the same grade art under an "x_" prefix (x_aa_p.png). The
-        // grade underneath is real, and a failed stage is where low scores live — the one
-        // place the site ever prints a grade for a sub-800k score. Without the strip those
-        // stems fall through to null and every broken play's grade is silently discarded.
         var stem = match.Groups[1].Value.ToLowerInvariant();
         if (stem.StartsWith("x_", StringComparison.Ordinal)) stem = stem[2..];
         return stem switch
@@ -1251,8 +1096,6 @@ internal sealed class PiuGameApi : IPiuGameApi
         };
     }
 
-    // The breakdown page prefixes its plate art "s_" (s_mg.png) where the rest of the site
-    // serves it bare, so this accepts either.
     private static PhoenixPlate? PlateFrom(string html)
     {
         var match = PlateImageRegex.Match(html);
@@ -1267,10 +1110,6 @@ internal sealed class PiuGameApi : IPiuGameApi
         }
     }
 
-    // Avatar hosting differs BY LOGIN ERA: Phoenix pages serve /data/avatar_img/, Phoenix 2
-    // pages serve /data/avatar_img2/ (verified 2026-07-09). Accept both — narrowing this to
-    // one variant is the recurring avatar-import bug; both shapes are pinned by approval
-    // fixtures (GetSongLeaderboard_HappyPath vs _Phoenix2Host, GetAccountData_Phoenix2Avatar).
     private static readonly Regex ImageRegex =
         new(
             @"url\(\'(https\:\/\/(?:phoenix\.)?piugame\.com\/data\/(avatar|song)_img2?\/[A-Za-z0-9]+\.[A-Za-z]+\?v\=[0-9]+)\'\)",
@@ -1291,9 +1130,6 @@ internal sealed class PiuGameApi : IPiuGameApi
             {
                 AccountName = "INVALID",
                 ImageUrl = new Uri("/notset", UriKind.Relative),
-                // The wrong-password shape is the site's login page (login_wrap); an
-                // authenticated account with no game profile associated (everyone's
-                // launch-week state on Phoenix 2) renders my_page without the title list.
                 RequiresLogin =
                     document.DocumentNode.SelectSingleNode(".//div[contains(@class,'login_wrap')]") != null
             };
@@ -1386,11 +1222,6 @@ internal sealed class PiuGameApi : IPiuGameApi
     public async Task<IEnumerable<GameCardRecord>> GetCards(MixEnum mix, HttpClient client,
         CancellationToken cancellationToken)
     {
-        // Through the retry policy like every other call: this is the FIRST request an import
-        // makes on a freshly-minted session client, so it meets both of the site's transients
-        // head-on — the am-pass SSO bounce, and the edge resets that time out at 30s. A bare
-        // GetStringAsync had neither guard, so one blip ended the whole import immediately after
-        // the game tag and avatar had already been written (the "tag updated, no scores" report).
         var html = await GetWithRetries($"{_urls.BaseUrlFor(mix)}/my_page/game_id_information.php",
             cancellationToken, client);
         var document = new HtmlDocument();

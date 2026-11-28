@@ -4,10 +4,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     Which failed run is finished next: the earliest complete download nobody is still working on,
-///     at least a week's spacing after the latest finished week.
-/// </summary>
 public sealed class SweepRunsTests
 {
     private static readonly DateTimeOffset Now = new(2026, 10, 26, 12, 0, 0, TimeSpan.Zero);
@@ -59,7 +55,6 @@ public sealed class SweepRunsTests
     [Trait("Verifies", "SWEEP-015")]
     public void TheSundayGoesBeforeItsReTrigger()
     {
-        // Finishing Tuesday's re-trigger first would make it the week and strand Sunday behind it.
         var next = SweepRuns.NextToFinish(new[] { Failed(28, Tuesday), Failed(27, Sunday) },
             Finished(26, LastSunday), Now);
 
@@ -89,7 +84,6 @@ public sealed class SweepRunsTests
     [Trait("Verifies", "SWEEP-015")]
     public void ARunWhoseProcessDiedIsFinishedOnceItStopsBeating()
     {
-        // A deploy kills the process mid-week: no error is ever written, the heartbeat just stops.
         var killed = Failed(30, Now.AddHours(-2), error: null, lastProgressAt: Now.AddMinutes(-90));
 
         Assert.Equal(30, SweepRuns.NextToFinish(new[] { killed }, Finished(29, Now.AddDays(-7)), Now)?.Id);

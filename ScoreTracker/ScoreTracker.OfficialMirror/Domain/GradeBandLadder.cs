@@ -3,12 +3,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.OfficialMirror.Domain;
 
-/// <summary>
-///     One comparable ladder for world-first bands: every letter grade in enum order with
-///     the perfect game one rung above SSS+. A score bands in the table of the mix it was
-///     earned in, so a Phoenix AA and a Phoenix 2 AA rank equal even though their floors
-///     differ — that is what makes cross-mix "was this band ever claimed" answerable.
-/// </summary>
 internal static class GradeBandLadder
 {
     public const string PgBand = "PG";

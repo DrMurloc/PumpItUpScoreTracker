@@ -62,22 +62,13 @@ public sealed class SupplementedPlacementScopeTests
     {
         var port = File.ReadAllText(Path.Combine(VerticalRoot(), "Domain", "IOfficialSnapshotRepository.cs"));
 
-        // A read returning placement-shaped rows must ask which reading it wants. Write and
-        // delete methods are exempt: a write states the flag on the row it writes, and the
-        // supplemented delete names its target in its own name.
         var placementReads = new[]
         {
             "GetPlacements", "GetBoardPlacements", "GetPlacementDetails", "GetPlayerTimeline",
             "GetSeenPlayerIds", "GetBoardFloorHistory",
-            // The chart-shaped reads. GetChartPlacementsFor was missing from this list and took no
-            // scope, which is how supplemented rows reached the chart dialog's PUMBILITY board — a
-            // board a player reads as piugame's own (bug check 2026-09-06).
             "GetChartPlacementsFor", "GetChartScoresIn", "GetChartBoardDepths", "GetChartBoardScoresIn"
         };
 
-        // Split on the statement terminator, not on newlines: a signature wide enough to wrap
-        // would otherwise read as two half-declarations and the scope on the second line would
-        // look missing from the first.
         var violations = port.Split(';')
             .Select(d => string.Join(' ', d.Split('\n').Select(l => l.Trim())).Trim())
             .Where(d => placementReads.Any(m => d.Contains(m + "(", StringComparison.Ordinal)))

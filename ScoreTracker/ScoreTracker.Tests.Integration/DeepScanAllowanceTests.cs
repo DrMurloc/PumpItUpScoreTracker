@@ -5,10 +5,6 @@ using ScoreTracker.Tests.Integration.TestData;
 
 namespace ScoreTracker.Tests.Integration;
 
-/// <summary>
-///     The deep-scan balance against a real database. The spend has to be atomic — a
-///     read-then-write would hand two tabs the same last scan — and only SQL can prove that.
-/// </summary>
 [Collection(IntegrationTestCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class DeepScanAllowanceTests : IAsyncLifetime
@@ -41,7 +37,6 @@ public sealed class DeepScanAllowanceTests : IAsyncLifetime
     {
         var userId = await new TestDataSeeder(_fixture.DbContextFactory).SeedUserAsync();
 
-        // A zero default would silently deny every existing player their scans until the reset.
         Assert.Equal(3, await Users().GetDeepScansRemaining(userId, CancellationToken.None));
     }
 
@@ -57,7 +52,6 @@ public sealed class DeepScanAllowanceTests : IAsyncLifetime
         Assert.True(await users.TrySpendDeepScan(userId, CancellationToken.None));
         Assert.False(await users.TrySpendDeepScan(userId, CancellationToken.None));
 
-        // Refused, not driven negative — the guard is in the WHERE clause.
         Assert.Equal(0, await users.GetDeepScansRemaining(userId, CancellationToken.None));
     }
 
@@ -68,8 +62,6 @@ public sealed class DeepScanAllowanceTests : IAsyncLifetime
         var users = Users();
         var userId = await new TestDataSeeder(_fixture.DbContextFactory).SeedUserAsync();
 
-        // Eight racing requests against a balance of three: exactly three may win. A
-        // read-then-write repository passes every other test in this file and fails this one.
         var attempts = await Task.WhenAll(Enumerable.Range(0, 8)
             .Select(_ => Users().TrySpendDeepScan(userId, CancellationToken.None)));
 
@@ -91,7 +83,6 @@ public sealed class DeepScanAllowanceTests : IAsyncLifetime
         await users.ResetDeepScans(3, CancellationToken.None);
 
         Assert.Equal(3, await users.GetDeepScansRemaining(spender, CancellationToken.None));
-        // Set, not incremented: an unused month does not bank scans for the next one.
         Assert.Equal(3, await users.GetDeepScansRemaining(untouched, CancellationToken.None));
     }
 
@@ -101,7 +92,6 @@ public sealed class DeepScanAllowanceTests : IAsyncLifetime
         var users = Users();
         var userId = await new TestDataSeeder(_fixture.DbContextFactory).SeedUserAsync();
 
-        // The support lever: one UPDATE gives a player more scans.
         await users.ResetDeepScans(3, CancellationToken.None);
         await using (var database = await _fixture.DbContextFactory.CreateDbContextAsync())
         {

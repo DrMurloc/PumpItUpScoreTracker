@@ -5,10 +5,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     What one mirrored chart-board row is worth in PUMBILITY. A row knows its chart's type and
-///     level and its score, and nothing about the plate.
-/// </summary>
 public sealed class BoardRowPricingTests
 {
     [Fact]
@@ -17,8 +13,6 @@ public sealed class BoardRowPricingTests
     {
         var scoring = ScoringConfiguration.PumbilityScoring(MixEnum.Phoenix2, false);
 
-        // 990,000 is an SSS (1.49) whose likeliest plate is a Marvelous Game (+0.006). Base(24) is
-        // 250 for a Double and 260 for a Single.
         Assert.Equal(260 * 1.496, BoardRowPricing.Price(scoring, ChartType.Single, 24, 990_000), 6);
         Assert.Equal(250 * 1.496, BoardRowPricing.Price(scoring, ChartType.Double, 24, 990_000), 6);
     }

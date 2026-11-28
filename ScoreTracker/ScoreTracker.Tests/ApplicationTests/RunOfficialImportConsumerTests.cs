@@ -114,7 +114,6 @@ public sealed class RunOfficialImportConsumerTests
 
         await Build(mediator, currentUser).Consume(Context(Message(userId)));
 
-        // Scope-only (no cookie) so the live circuit that flowed in isn't signed out.
         currentUser.Verify(c => c.SetScopedUser(It.Is<User>(u => u.Id == userId)), Times.Once);
         currentUser.Verify(c => c.SetCurrentUser(It.IsAny<User>()), Times.Never);
     }
@@ -149,11 +148,6 @@ public sealed class RunOfficialImportConsumerTests
             Times.Once);
     }
 
-    /// <summary>
-    ///     The session is opened here rather than inside the import body so the run can point at
-    ///     it, and the body is handed the same id — otherwise a single press would produce one
-    ///     session for the run and a second for the body.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "IMPHIST-001")]
     public async Task OpensOneSessionAndHandsItToTheImportBody()
@@ -175,11 +169,6 @@ public sealed class RunOfficialImportConsumerTests
             Times.Once);
     }
 
-    /// <summary>
-    ///     The failure GODDISH reported on 2026-08-08: a 30s timeout out of the piugame client,
-    ///     after the game tag and avatar had already been written. Before this it produced no log,
-    ///     no event and no record — the player's import pulse simply spun forever.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "IMPHIST-002")]
     public async Task APiuGameTimeoutIsRecordedAsTheirsAndTellsThePlayer()
@@ -226,17 +215,10 @@ public sealed class RunOfficialImportConsumerTests
 
         await Build(mediator, results: results).Consume(Context(Message(Guid.NewGuid())));
 
-        // Folding this into PiuGameError would tell somebody with a mistyped password that the
-        // site was down, and ask them to wait instead of fixing it.
         results.Verify(r => r.Close(It.IsAny<Guid>(), Now, ImportOutcome.CredentialRejected,
             It.IsAny<int?>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     A cancelled token is the process going away, not a fault. Leaving the row open is what
-    ///     preserves the "never reported back" state — the one a deploy landing mid-import creates,
-    ///     and the one a boolean outcome could not have expressed.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "IMPHIST-002")]
     public async Task AShutdownLeavesTheRunUnfinishedRatherThanClaimingAnOutcome()
@@ -276,11 +258,6 @@ public sealed class RunOfficialImportConsumerTests
             It.IsAny<int?>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     One consumer runs all three: the Import button, Import and check, and the deep scan are the
-    ///     same run at different depths, recorded under the kind that was pressed because the three cost
-    ///     the official site wildly different amounts.
-    /// </summary>
     [Theory]
     [InlineData(ImportKind.Standard)]
     [InlineData(ImportKind.Check)]
@@ -315,11 +292,6 @@ public sealed class RunOfficialImportConsumerTests
         guard.Verify(g => g.EndDeepScan(), Times.Never);
     }
 
-    /// <summary>
-    ///     Another deep scan is already walking piugame. This one waits rather than piling on, and says
-    ///     so as an error: a status left the check panel spinning with nothing to stop it. It opens no
-    ///     session, so the player's list gains no empty row.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "CHECK-007")]
     public async Task ADeepScanWaitsRatherThanPilingOntoTheOnesAlreadyWalkingTheSite()
@@ -343,7 +315,6 @@ public sealed class RunOfficialImportConsumerTests
             It.IsAny<CancellationToken>()), Times.Once);
         guard.Verify(g => g.End(userId), Times.Once);
         guard.Verify(g => g.EndDeepScan(), Times.Never);
-        // Nothing ran, so the mix's clock never started and the Import button is not held back.
         guard.Verify(g => g.Started(It.IsAny<Guid>(), It.IsAny<MixEnum>(), It.IsAny<DateTimeOffset>()),
             Times.Never);
     }
@@ -359,15 +330,12 @@ public sealed class RunOfficialImportConsumerTests
 
         await Build(mediator, guard: guard).Consume(Context(Message(Guid.NewGuid(), kind: ImportKind.DeepScan)));
 
-        // A scan that dies mid-walk must not hold a site-wide slot until the process restarts.
         guard.Verify(g => g.EndDeepScan(), Times.Once);
     }
 
     [Fact]
     public async Task ARunWhoseRowCannotBeOpenedStillHandsThePlayersSlotBack()
     {
-        // Opening the row is the run's first database write. Outside the try, a refusal there skipped
-        // the finally and locked the player out of importing until the process restarted.
         var mediator = new Mock<IMediator>();
         var results = new Mock<IImportResultRepository>();
         results.Setup(r => r.Open(It.IsAny<Guid>(), It.IsAny<MixEnum>(), It.IsAny<ImportKind>(),
@@ -386,11 +354,6 @@ public sealed class RunOfficialImportConsumerTests
             It.IsAny<int?>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    /// <summary>
-    ///     A shutdown does not always arrive as an OperationCanceledException — a cancelled SQL command
-    ///     throws its own type. Whatever the shape, a cancelled token means the process is going away,
-    ///     so the row stays unfinished for startup recovery rather than being closed as our bug.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "IMPHIST-002")]
     public async Task AShutdownInAnyShapeLeavesTheRunUnfinished()
@@ -410,10 +373,6 @@ public sealed class RunOfficialImportConsumerTests
             Times.Never);
     }
 
-    /// <summary>
-    ///     Five minutes between imports on a mix start where the run begins — every kind, a deep scan
-    ///     included, since it reads more of piugame than any other run (owner, 2026-09-27).
-    /// </summary>
     [Theory]
     [InlineData(ImportKind.Standard)]
     [InlineData(ImportKind.Check)]
