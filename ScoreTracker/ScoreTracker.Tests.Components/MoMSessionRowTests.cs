@@ -13,11 +13,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     One ranked session on a March of Murlocs board (docs/design/march-of-murlocs.md §11.2):
-///     the Official Leaderboards row skin, the player with avatar, the stored figures, the whole
-///     row a link into the session, and the relationship said in words as well as colour.
-/// </summary>
 public sealed class MoMSessionRowTests : ComponentTestBase
 {
     private static readonly Guid Session = Guid.NewGuid();

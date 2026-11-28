@@ -37,7 +37,6 @@ public sealed class TournamentSessionTests
     public void CanAddReturnsFalseWhenScorelessScoreIsZero()
     {
         var session = new TournamentSession(Guid.NewGuid(), Config());
-        // SinglePerformance has a 0.0 ChartTypeModifier in the default ScoringConfiguration.
         var chart = new ChartBuilder().WithType(ChartType.SinglePerformance).Build();
 
         Assert.False(session.CanAdd(chart));
@@ -47,9 +46,6 @@ public sealed class TournamentSessionTests
     [Trait("Verifies", "MOM-012")]
     public void CanAddAllowsAClosingChartThatOverhangsTheWindow()
     {
-        // The window governs when a chart may start, not when it must finish (the Gargoyle
-        // close): 90s entered of a 120s window leaves the window open, so a 90s closer is
-        // legal even though it finishes past the buzzer.
         var config = Config();
         config.MaxTime = TimeSpan.FromMinutes(2);
         var session = new TournamentSession(Guid.NewGuid(), config);
@@ -64,8 +60,6 @@ public sealed class TournamentSessionTests
     [Trait("Verifies", "MOM-012")]
     public void CanAddReturnsFalseOnceEnteredDurationsFillTheWindow()
     {
-        // Every chart is provisionally the last; once the durations already entered reach
-        // MaxTime the window is spent, and no candidate may start — not even a short one.
         var config = Config();
         config.MaxTime = TimeSpan.FromMinutes(2);
         var session = new TournamentSession(Guid.NewGuid(), config);
@@ -111,12 +105,10 @@ public sealed class TournamentSessionTests
     [Trait("Verifies", "MOM-012")]
     public void ARepeatedChartMayEnterAgainAndTheBetterPlayStays()
     {
-        // D39: play a chart twice and only the better score counts; the other never enters.
         var config = Config();
         config.AllowRepeats = false;
         var session = new TournamentSession(Guid.NewGuid(), config);
         var first = new ChartBuilder().WithSongName("Repeat").WithLevel(15).WithType(ChartType.Single).Build();
-        // Same song name, level, and type but different chart instance.
         var second = new ChartBuilder().WithSongName("Repeat").WithLevel(15).WithType(ChartType.Single).Build();
         session.Add(first, 900000, PhoenixPlate.SuperbGame, isBroken: false);
 
@@ -152,7 +144,6 @@ public sealed class TournamentSessionTests
     [Trait("Verifies", "MOM-012")]
     public void ABetterPlayOfAHeldChartEntersEvenWhenTheWindowIsFull()
     {
-        // A replacement adds no duration, so the full-window rule does not apply to it.
         var config = Config();
         config.AllowRepeats = false;
         config.MaxTime = TimeSpan.FromSeconds(90);
@@ -179,7 +170,6 @@ public sealed class TournamentSessionTests
         session.Add(first, 900000, PhoenixPlate.SuperbGame, isBroken: false);
 
         Assert.True(session.CanAdd(second));
-        // With repeats allowed a second play is its own entry, never a replacement.
         Assert.Equal(TournamentSession.AddOutcome.Added,
             session.Add(second, 950000, PhoenixPlate.SuperbGame, isBroken: false));
         Assert.Equal(2, session.Entries.Count);
@@ -224,9 +214,6 @@ public sealed class TournamentSessionTests
     [Fact]
     public void SwapRecomputesBonusPointsForTheNewScore()
     {
-        // BonusPoints is the chart-level-snapshot bump — the score with the balanced-level
-        // override minus the score without it. It scales with the grade multiplier, so a
-        // swapped entry keeping its old score's bonus is observable data.
         var chart = new ChartBuilder().WithLevel(20).Build();
         var config = Config();
         config.Scoring.ChartLevelSnapshot = new Dictionary<Guid, double> { [chart.Id] = 21.5 };
@@ -283,7 +270,6 @@ public sealed class TournamentSessionTests
 
         Assert.True(afterFirst > 0);
         Assert.True(afterSecond > afterFirst);
-        // CurrentScore is captured only by the entries-overload constructor — Add does not update it.
         Assert.Equal(0, session.CurrentScore);
     }
 
@@ -304,8 +290,6 @@ public sealed class TournamentSessionTests
         Assert.Equal(350, session.TotalScore);
     }
 
-    // PlayedAt (slice 4b): only the score journal knows when a play happened, so an import
-    // carries its stamp and hand entry carries none. It never touches scoring.
     [Fact]
     public void AHandTypedPlayHasNoPlayedAtAndAnImportedOneKeepsTheStampItWasGiven()
     {
@@ -324,7 +308,6 @@ public sealed class TournamentSessionTests
     [Fact]
     public void ABetterRepeatCarriesItsOwnStampOntoTheEntryItReplaces()
     {
-        // His real 14 August night: Ugly Dee D17 at 02:05, then again at 02:07 for more.
         var session = new TournamentSession(Guid.NewGuid(), Config());
         var chart = new ChartBuilder().WithSongName("Ugly Dee").Build();
         var first = new DateTimeOffset(2026, 8, 15, 2, 5, 0, TimeSpan.Zero);

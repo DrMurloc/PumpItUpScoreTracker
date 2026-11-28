@@ -10,18 +10,8 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The Planner's saved sets (docs/design/march-of-murlocs.md D46). Naming is manual because the
-///     generated description collided: two different sets of the same size topping out at the same
-///     level carried one name and replaced each other. A named set is worth opening by name, so the
-///     list opens any of them rather than only the newest.
-/// </summary>
 public sealed class MoMSavedSetsDialogTests : ComponentTestBase
 {
-    /// <summary>
-    ///     A MudDialog renders its content through MudDialogProvider, not in its own place in the
-    ///     tree, so the provider has to be a sibling or the component produces nothing at all.
-    /// </summary>
     private IRenderedFragment RenderDialog(IReadOnlyList<string> names, bool canSave = true,
         Action<string>? onSave = null, Action<int>? onLoad = null, Action<int>? onDelete = null)
     {
@@ -89,7 +79,6 @@ public sealed class MoMSavedSetsDialogTests : ComponentTestBase
         var opened = new List<int>();
         var cut = RenderDialog(new[] { "Newest", "Middle", "Oldest" }, onLoad: opened.Add);
 
-        // Not only the newest: a named set is worth reaching for by name.
         await cut.FindAll("[data-testid=mom-plan-set-load]")[2].ClickAsync(new());
 
         Assert.Equal(new[] { 2 }, opened);

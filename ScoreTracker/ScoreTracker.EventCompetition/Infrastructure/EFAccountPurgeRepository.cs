@@ -7,16 +7,9 @@ namespace ScoreTracker.EventCompetition.Infrastructure;
 
 internal sealed class EFAccountPurgeRepository : IAccountPurgeRepository
 {
-    /// <summary>
-    ///     Every table this vertical keys to a user. AccountPurgeCoverageTests checks this
-    ///     against the assembly, and UserDataPurge executes it — one list, so a table cannot
-    ///     be declared without also being deleted.
-    /// </summary>
     internal static readonly Type[] UserOwned =
     {
         typeof(UserTournamentSessionEntity),
-        // MoMSessionChart rows are not listed: they carry no user key and cascade with
-        // their session's FK.
         typeof(MoMSessionEntity),
         typeof(UserTournamentRegistrationEntity),
         typeof(TournamentRoleEntity),

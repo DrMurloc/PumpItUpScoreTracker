@@ -13,11 +13,6 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The retired March of Murlocs routes keep resolving (§11.1): the directory to the season page,
-///     a board to its season with that board selected, and a stamina id that is not a MoM board to
-///     that tournament's own page.
-/// </summary>
 public sealed class MoMRedirectControllerTests
 {
     private readonly Mock<IMediator> _mediator = new();

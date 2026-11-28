@@ -15,11 +15,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     Rest charts are rest relative to their own folder — mix, chart type and level (D29) — so the
-///     handler's job is building the right distribution for each chart asked about and answering
-///     from it. The rule itself is <see cref="ScoreTracker.Tests.DomainTests.RestChartRuleTests" />.
-/// </summary>
 public sealed class GetRestChartFactsHandlerTests
 {
     private readonly List<Chart> _charts = new();
@@ -64,7 +59,6 @@ public sealed class GetRestChartFactsHandlerTests
         Handler().Handle(new GetRestChartFactsQuery(MixEnum.Phoenix, charts.Select(c => c.Id).ToArray()),
             CancellationToken.None);
 
-    /// <summary>Nine busy charts to sit above the one being asked about, so a folder has a shape.</summary>
     private void Folder(int level, ChartType type, int busyCharts = 9)
     {
         for (var i = 0; i < busyCharts; i++)
@@ -80,7 +74,6 @@ public sealed class GetRestChartFactsHandlerTests
     {
         Folder(24, ChartType.Double);
         var slam = Chart("Slam", 24, ChartType.Double, 120, 1000);
-        // Few steps, most of the notes held, no drills, a soft crux.
         Metrics(slam, tapRows: 400, cruxEnps: 2);
 
         var facts = Ask(slam).Result.Single();
@@ -101,7 +94,6 @@ public sealed class GetRestChartFactsHandlerTests
     [Trait("Verifies", "MOMPLAN-015")]
     public void TheSameMeasurementsInAQuieterFolderAreNotRestAtAll()
     {
-        // Nine charts every bit as restful: now the candidate is ordinary rather than restful.
         for (var i = 0; i < 9; i++)
         {
             var quiet = Chart($"Quiet {i}", 24, ChartType.Double, 120, 1000);
@@ -122,8 +114,6 @@ public sealed class GetRestChartFactsHandlerTests
     [Trait("Verifies", "MOMPLAN-015")]
     public void AFolderIsMixTypeAndLevelSoNeighbouringLevelsDoNotDiluteIt()
     {
-        // A busy D24 folder, and a D23 folder full of restful charts. The D24 candidate must be
-        // measured against D24 alone.
         Folder(24, ChartType.Double);
         for (var i = 0; i < 9; i++)
         {
@@ -145,7 +135,6 @@ public sealed class GetRestChartFactsHandlerTests
         var doublesRest = Chart("Iolite Sky", 20, ChartType.Double, 120, 1000);
         Metrics(doublesRest, tapRows: 400, cruxEnps: 2);
 
-        // Alone in its own folder: no distribution, so nothing can be top-quarter anything.
         Assert.False(Ask(doublesRest).Result.Single().IsRest);
     }
 

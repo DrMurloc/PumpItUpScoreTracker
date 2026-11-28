@@ -12,11 +12,6 @@ using ScoreTracker.EventCompetition.Infrastructure;
 
 namespace ScoreTracker.EventCompetition.Application
 {
-    /// <summary>
-    ///     The organiser surface: the only place photos are read, and the only place an entry can
-    ///     be deleted. Every entry point re-checks the caller's tournament role, because the UI
-    ///     hiding a button is not an authorization boundary.
-    /// </summary>
     internal sealed class QualifiersAdminSaga(
         IQualifiersRepository qualifiers,
         IMediator mediator,
@@ -55,8 +50,6 @@ namespace ScoreTracker.EventCompetition.Application
                     q.UserId != null,
                     q.CalculateScore(),
                     FirstSeenFor(q.UserName, q.Submissions.Values, firstSeen),
-                    // Every submission, not just the counting ones — an organiser reviewing a
-                    // photo needs the play they are looking at, wherever it placed.
                     q.Submissions.Values
                         .Where(s => config.Charts.Any(c => c.Id == s.ChartId))
                         .Select(s => new QualifierAdminPlay(
@@ -87,17 +80,10 @@ namespace ScoreTracker.EventCompetition.Application
         {
             if (history.TryGetValue(userName.ToString(), out var recorded)) return recorded;
 
-            // No history row (or a tournament that predates them): fall back to the earliest
-            // submission that carries a timestamp of its own.
             var stamped = submissions.Where(s => s.SubmittedAt != default).ToArray();
             return stamped.Length == 0 ? default : stamped.Min(s => s.SubmittedAt);
         }
 
-        /// <summary>
-        ///     Names that fold together, where at least one side is signed in and at least one is
-        ///     not. That asymmetry is what makes it worth flagging: it is the trail a player
-        ///     leaves by submitting anonymously and then coming back with an account.
-        /// </summary>
         private static IReadOnlyList<QualifierDuplicateGroup> FindDuplicates(
             IReadOnlyList<QualifierAdminEntry> entries)
         {
@@ -113,7 +99,6 @@ namespace ScoreTracker.EventCompetition.Application
         {
             var lowered = name.ToString().ToLowerInvariant();
             var stripped = NonAlphanumeric.Replace(lowered, string.Empty);
-            // A trailing run of digits is usually a tag suffix rather than a different player.
             return stripped.TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
         }
 
@@ -132,8 +117,6 @@ namespace ScoreTracker.EventCompetition.Application
                 cancellationToken);
             if (entry == null || !entry.Submissions.Remove(request.ChartId)) return;
 
-            // Saved through the repository rather than the command: dropping a score should not
-            // announce a placement change to Discord.
             await qualifiers.SaveQualifiers(request.TournamentId, entry, cancellationToken);
         }
     }

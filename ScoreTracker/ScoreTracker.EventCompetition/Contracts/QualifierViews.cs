@@ -5,7 +5,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.EventCompetition.Contracts;
 
-/// <summary>One counting play on the public board. Carries no photo — the field never sees them.</summary>
 [ExcludeFromCodeCoverage]
 public sealed record QualifierPlay(Chart Chart, PhoenixScore Score, double Rating, SubmissionSource Source);
 
@@ -16,10 +15,6 @@ public sealed record QualifierEntry(
     double Total,
     IReadOnlyList<QualifierPlay> Plays);
 
-/// <summary>
-///     Everything the player page renders. Entrants who have registered but posted nothing sit in
-///     <see cref="WithoutScores" /> rather than holding a rank.
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed record QualifierBoard(
     QualifiersConfiguration Configuration,
@@ -31,7 +26,6 @@ public sealed record QualifierBoard(
     bool IsClosed,
     IReadOnlyList<Guid> SuggestedChartIds);
 
-/// <summary>Where the viewer sits, and what it would take to move up one.</summary>
 [ExcludeFromCodeCoverage]
 public sealed record QualifierStanding(
     Name UserName,
@@ -41,7 +35,6 @@ public sealed record QualifierStanding(
     double? GapToNext,
     Name? NextUp);
 
-/// <summary>The organiser's view of one submission — this is the only place a photo appears.</summary>
 [ExcludeFromCodeCoverage]
 public sealed record QualifierAdminPlay(
     Chart Chart,
@@ -59,11 +52,6 @@ public sealed record QualifierAdminEntry(
     DateTimeOffset FirstSeen,
     IReadOnlyList<QualifierAdminPlay> Plays);
 
-/// <summary>
-///     Entries that look like the same person twice. Flagged when names normalize together and at
-///     least one side is signed in — which is the shape a player leaves behind when they submit
-///     anonymously and then come back with an account.
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed record QualifierDuplicateGroup(IReadOnlyList<QualifierAdminEntry> Entries);
 

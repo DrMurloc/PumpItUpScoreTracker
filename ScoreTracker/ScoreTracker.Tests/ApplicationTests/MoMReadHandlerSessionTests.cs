@@ -8,11 +8,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     One session in full (docs/design/march-of-murlocs.md §11.3): the four numbers with their
-///     places on the board, a draft that is its owner's alone, and the owner's past seasons on
-///     one lineage.
-/// </summary>
 public sealed class MoMReadHandlerSessionTests
 {
     [Fact]
@@ -34,10 +29,9 @@ public sealed class MoMReadHandlerSessionTests
         Assert.False(view.IsDraft);
         Assert.Equal(2, view.Levers.ChartsPlayed);
         Assert.Equal(3000, view.Levers.TotalScore);
-        Assert.Equal(24.0, view.Levers.AverageBalancedLevel, 2); // 24.5 and 23.5, no overrides
-        // Charts: the third session played three, so this one is second of three.
+        Assert.Equal(24.0, view.Levers.AverageBalancedLevel, 2);
         Assert.Equal(2, view.Places.Charts);
-        Assert.Equal(1, view.Places.Grade); // the cleanest average score on the board
+        Assert.Equal(1, view.Places.Grade);
         Assert.Equal(3, view.Places.Of);
         Assert.Equal(2, view.Charts.Count);
         Assert.Equal("Slam", view.Charts[0].Chart.Chart.Song.Name.ToString());
@@ -75,10 +69,10 @@ public sealed class MoMReadHandlerSessionTests
         var mine = await w.F.Handler().Handle(new GetMoMSessionQuery(draft.Id, owner.Id), CancellationToken.None);
         Assert.NotNull(mine);
         Assert.True(mine!.IsDraft);
-        Assert.Equal(0, mine.Place); // not on the board
+        Assert.Equal(0, mine.Place);
         Assert.Equal(3, mine.Of);
         Assert.Equal(1, mine.Levers.ChartsPlayed);
-        Assert.Equal(3, mine.BoardSessions.Count); // the draft is not among them
+        Assert.Equal(3, mine.BoardSessions.Count);
     }
 
     [Fact]

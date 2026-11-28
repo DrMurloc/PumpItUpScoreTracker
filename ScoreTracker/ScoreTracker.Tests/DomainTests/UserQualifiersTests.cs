@@ -100,7 +100,6 @@ public sealed class UserQualifiersTests
     {
         var qualifiers = New(Config(Array.Empty<Chart>(), scoringType));
 
-        // 965,000 is the formula's zero point: level + (965000 - 965000) / 17500 = level
         var atZeroPoint = qualifiers.Rating(DifficultyLevel.From(20), 965000);
         var oneLevelHigher = qualifiers.Rating(DifficultyLevel.From(20), 965000 + 17500);
 
@@ -125,7 +124,6 @@ public sealed class UserQualifiersTests
         var qualifiers = New(Config(new[] { chart }, "Fungpapi"));
         qualifiers.AddImportedScore(chart.Id, 965000, SubmittedAt);
 
-        // Fungpapi at 965,000 → level (20)
         Assert.Equal(20.0, qualifiers.Rating(chart.Id));
     }
 
@@ -170,10 +168,9 @@ public sealed class UserQualifiersTests
         var chartA = new ChartBuilder().WithLevel(20).Build();
         var chartB = new ChartBuilder().WithLevel(20).Build();
         var qualifiers = New(Config(new[] { chartA, chartB }, "Fungpapi", playCount: 4));
-        qualifiers.AddImportedScore(chartA.Id, 965000, SubmittedAt); // → 20
-        qualifiers.AddImportedScore(chartB.Id, 965000 + 17500, SubmittedAt); // → 21
+        qualifiers.AddImportedScore(chartA.Id, 965000, SubmittedAt);
+        qualifiers.AddImportedScore(chartB.Id, 965000 + 17500, SubmittedAt);
 
-        // Fungpapi divides by configured PlayCount (4) even when fewer charts are submitted
         Assert.Equal((20.0 + 21.0) / 4.0, qualifiers.CalculateScore());
     }
 
@@ -195,8 +192,6 @@ public sealed class UserQualifiersTests
         var qualifiers = New(Config(new[] { chart }, "Score", adjustments: adjustments));
         var baseline = New(Config(new[] { chart }, "Score"));
 
-        // Use a step screen with greats so the score is below the 1M ceiling and the
-        // adjustment (which lifts perfects + maxCombo) produces a measurably higher score.
         baseline.AddXXScore(chart.Id, 90, 10, 0, 0, 0, 90, Photo, SubmittedAt);
         qualifiers.AddXXScore(chart.Id, 90, 10, 0, 0, 0, 90, Photo, SubmittedAt);
 

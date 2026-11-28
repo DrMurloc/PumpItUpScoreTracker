@@ -8,10 +8,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     Boards rank sessions, not players (D16), in score order with the earlier publication
-///     winning a tie (§1); and Compare lists the charts two sessions share (§11.3).
-/// </summary>
 public sealed class MoMBoardRankingTests
 {
     private sealed record Row(Guid SessionId, Guid UserId, int Total, DateTimeOffset PublishedAt);
@@ -34,7 +30,7 @@ public sealed class MoMBoardRankingTests
         var ranked = MoMBoardRanking.Order(rows, r => r.Total, r => r.PublishedAt);
 
         Assert.Equal(kim, ranked[0].UserId);
-        Assert.Equal(Feb.AddDays(1), ranked[1].PublishedAt); // the earlier 52,979
+        Assert.Equal(Feb.AddDays(1), ranked[1].PublishedAt);
         Assert.Equal(tieny, ranked[2].UserId);
         Assert.Equal(tieny, ranked[3].UserId);
         Assert.Equal(1, MoMBoardRanking.SessionNumber(rows, ranked[2], r => r.UserId, r => r.PublishedAt));
@@ -47,9 +43,8 @@ public sealed class MoMBoardRankingTests
     {
         var board = new[] { 39.0, 36, 31, 31, 36, 30 };
         Assert.Equal(1, MoMBoardRanking.LeverPlace(39, board, higherIsBetter: true));
-        Assert.Equal(2, MoMBoardRanking.LeverPlace(36, board, higherIsBetter: true)); // both 36s share 2nd
+        Assert.Equal(2, MoMBoardRanking.LeverPlace(36, board, higherIsBetter: true));
         Assert.Equal(4, MoMBoardRanking.LeverPlace(31, board, higherIsBetter: true));
-        // Downtime: less is better, so 1324 seconds against a board of longer rests is first.
         Assert.Equal(1, MoMBoardRanking.LeverPlace(1324, new[] { 1324.0, 1619, 2105, 2235 }, higherIsBetter: false));
         Assert.Equal(4, MoMBoardRanking.LeverPlace(2235, new[] { 1324.0, 1619, 2105, 2235 }, higherIsBetter: false));
     }
@@ -59,7 +54,6 @@ public sealed class MoMBoardRankingTests
     public void SharedChartsAreTheOnesBothSessionsPlayedWorstGapFirst()
     {
         var mine = MoMRealSessions.Winter2025();
-        // yimmythe42's real overlap with 김재현: Gargoyle cost him 1,892 on a board he won by 1,994.
         var gargoyle = MoMRealSessions.Chart("Gargoyle - FULL SONG -", 25, 378);
         var slam = MoMRealSessions.Chart("Slam", 24, 99);
         var theirs = new[]
@@ -90,7 +84,6 @@ public sealed class MoMBoardRankingTests
         var shared = MoMCompare.Shared(now, then, worstFirst: false);
 
         Assert.Equal(7, shared.Count);
-        // Kasou Shinja moved the most: 1,380 then, 1,722 now.
         Assert.Equal("Kasou Shinja", shared[0].Chart.Song.Name.ToString());
         Assert.Equal(1722 - 1380, shared[0].Gap);
         Assert.Contains(shared, s => s.Chart.Song.Name == "MURDOCH");

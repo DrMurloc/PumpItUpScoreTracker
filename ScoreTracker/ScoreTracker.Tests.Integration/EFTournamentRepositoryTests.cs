@@ -22,7 +22,6 @@ namespace ScoreTracker.Tests.Integration;
 [ExcludeFromCodeCoverage]
 public sealed class EFTournamentRepositoryTests : IAsyncLifetime
 {
-    // Inside every seeded season's window, so IsCurrent/highlight derivation is deterministic.
     private static readonly DateTimeOffset Now = new(2026, 8, 14, 12, 0, 0, TimeSpan.Zero);
     private static readonly DateTimeOffset SeasonStart = new(2026, 7, 1, 0, 0, 0, TimeSpan.Zero);
     private static readonly DateTimeOffset SeasonEnd = new(2026, 9, 30, 23, 59, 59, TimeSpan.FromHours(-5));
@@ -37,10 +36,6 @@ public sealed class EFTournamentRepositoryTests : IAsyncLifetime
     public Task InitializeAsync() => _fixture.ResetAsync();
     public Task DisposeAsync() => Task.CompletedTask;
 
-    // Several methods cache (GetAllTournaments, GetTournament, GetScoringLevelSnapshot, roles) — a
-    // fresh repo + MemoryCache on the read side forces the DB path. `IChartRepository` is only used
-    // by the session paths; tests that don't touch sessions use a bare Mock.Of, the session tests
-    // stub it explicitly (chart loading is incidental to the persistence under test).
     private EFTournamentRepository BuildRepository() => BuildRepository(Mock.Of<IChartRepository>());
 
     private EFTournamentRepository BuildRepository(IChartRepository charts) =>
@@ -50,11 +45,6 @@ public sealed class EFTournamentRepositoryTests : IAsyncLifetime
         new(new MemoryCache(new MemoryCacheOptions()), charts, _fixture.DbContextFactory,
             Mock.Of<ICurrentUserAccessor>(), Mock.Of<IDateTimeOffsetAccessor>(d => d.Now == now));
 
-    /// <summary>
-    ///     A season + board pair seeded the way the migration and the cycle write them; the
-    ///     frozen config serializes through the same DTO production uses, so the board path's
-    ///     deserialization is the real one.
-    /// </summary>
     private async Task<(Guid SeasonId, Guid BoardId)> SeedBoard(MixEnum mix, ChartType chartType,
         string seasonName = "Winter 2099", int? year = 2099, byte? quarter = 1,
         DateTimeOffset? startsAt = null, DateTimeOffset? endsAt = null)
@@ -150,14 +140,10 @@ public sealed class EFTournamentRepositoryTests : IAsyncLifetime
     [Trait("Verifies", "TOURN-008")]
     public async Task GetAllTournamentsListsBoardsAndHidesTheCopiedLegacyMoMRows()
     {
-        // A legacy MoM row on the old table: copied to the MoM* tables by the migration, so
-        // listing it again would show every season twice.
         await BuildRepository().CreateOrSaveTournament(new TournamentRecord(Guid.NewGuid(),
             "March of Murlocs Legacy - Doubles", 0, TournamentType.Stamina, "Remote", false,
             null, null, null, IsMoM: true), CancellationToken.None);
 
-        // A quarterly two-board season and an off-grid single-board one — the display names
-        // must reconstruct exactly what the legacy rows carried.
         var (seasonId, singles) = await SeedBoard(MixEnum.Phoenix, ChartType.Single, "Winter 2025");
         var doubles = Guid.NewGuid();
         await SeedBoardOnSeason(seasonId, doubles, MixEnum.Phoenix, ChartType.Double);
@@ -171,11 +157,9 @@ public sealed class EFTournamentRepositoryTests : IAsyncLifetime
         var singlesRecord = Assert.Single(tournaments, t => t.Id == singles);
         Assert.Equal("March of Murlocs Winter 2025 - Singles", (string)singlesRecord.Name);
         Assert.True(singlesRecord.IsMoM);
-        // Now (2026-08-14) is inside the seeded window, so the board is the highlighted one.
         Assert.True(singlesRecord.IsHighlighted);
         Assert.Equal("March of Murlocs Winter 2025 - Doubles",
             (string)Assert.Single(tournaments, t => t.Id == doubles).Name);
-        // A single-board off-grid season never carried a chart-type suffix.
         Assert.Equal("March of Murlocs Practice",
             (string)Assert.Single(tournaments, t => t.Id == practice).Name);
     }
@@ -262,8 +246,6 @@ public sealed class EFTournamentRepositoryTests : IAsyncLifetime
 
         var retrieved = await BuildRepository().GetScoringLevelSnapshot(boardId, CancellationToken.None);
 
-        // Sparse by design (§9.3): only the delta rows come back; a missing chart falls back
-        // to folder level + 0.5 inside the scoring configuration.
         Assert.NotNull(retrieved);
         Assert.Equal(21.5, Assert.Single(retrieved!).Value);
     }
@@ -279,11 +261,6 @@ public sealed class EFTournamentRepositoryTests : IAsyncLifetime
 
 
 
-    /// <summary>
-    ///     Arranges a published session through the port that owns the write since slice 4b. The
-    ///     tournament repository stopped writing sessions with the page that used to; the
-    ///     leaderboard read it still owns is what these facts are about.
-    /// </summary>
     private async Task<Guid> Publish(TournamentSession session, DateTimeOffset? at = null)
     {
         var when = at ?? Now;
@@ -315,7 +292,6 @@ public sealed class EFTournamentRepositoryTests : IAsyncLifetime
         var weakSession = new TournamentSession(weak, configuration);
         weakSession.Add(chartA, 990000, PhoenixPlate.SuperbGame, isBroken: false);
         await Publish(weakSession);
-        // A draft (PublishedAt NULL) must never appear on a board (D17).
         await using (var ctx = await _fixture.DbContextFactory.CreateDbContextAsync())
         {
             await ctx.Database.ExecuteSqlRawAsync(
@@ -341,8 +317,6 @@ public sealed class EFTournamentRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task LeaderboardBreaksAnExactTieByEarliestPublication()
     {
-        // §1: ties never happen in practice, and when they do the earliest submission wins —
-        // so the session published first sits above the one that matched it later.
         var seeder = new TestDataSeeder(_fixture.DbContextFactory);
         var early = await seeder.SeedUserAsync();
         var late = await seeder.SeedUserAsync();

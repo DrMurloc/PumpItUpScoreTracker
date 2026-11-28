@@ -35,17 +35,9 @@ namespace ScoreTracker.EventCompetition.Infrastructure
             _dateTime = dateTime;
         }
 
-        // Internal: EFMoMRepository busts the listing cache when the cycle creates or prunes
-        // a season.
         internal static readonly string TourneyCacheKey = $@"{nameof(EFTournamentRepository)}_Tournies";
         private static string TourneyIdCacheKey(Guid id) => $@"{nameof(EFTournamentRepository)}_Tourney_{id}";
 
-        /// <summary>
-        ///     Reconstructs the display name a legacy tournament row carried: the franchise
-        ///     prefix unless the season name already starts with it, and the chart-type suffix
-        ///     for quarterly or multi-board seasons — the two off-grid single-board seasons
-        ///     ("March of Murlocs Practice", "March of Murlocs") never had one.
-        /// </summary>
         private static string BoardDisplayName(MoMSeasonEntity season, MoMBoardEntity board, int seasonBoardCount)
         {
             var baseName = season.Name.StartsWith("March of Murlocs", StringComparison.OrdinalIgnoreCase)
@@ -74,12 +66,6 @@ namespace ScoreTracker.EventCompetition.Infrastructure
                 o.AbsoluteExpiration = DateTimeOffset.Now + TimeSpan.FromMinutes(60);
                 await using var database = await _factory.CreateDbContextAsync(cancellationToken);
 
-                // Unlisted micro-tournaments are invisible here by design — every existing
-                // consumer (nav, /Tournaments, the API) wants the curated listing. Role
-                // holders reach them through GetMyTournamentsQuery instead. MoM rows on the
-                // legacy table are excluded: they were copied onto the MoM* tables (Slice 2)
-                // and the boards below are their living successors. No live non-MoM
-                // tournament carries sessions, so the count column is MoM-only.
                 var tournaments = (await database.Set<TournamentEntity>()
                         .Where(t => !t.IsUnlisted && !t.IsMoM)
                         .ToArrayAsync(cancellationToken)).Select(t =>
@@ -145,8 +131,6 @@ namespace ScoreTracker.EventCompetition.Infrastructure
                 .SingleAsync(s => s.Id == board.SeasonId, cancellationToken);
             var boardCount = await database.Set<MoMBoardEntity>()
                 .CountAsync(b => b.SeasonId == board.SeasonId, cancellationToken);
-            // Delta rows only (§9.3): a chart with no row scores at folder level + 0.5, which
-            // is exactly what the scoring fallback does for a missing key — sparse is exact.
             var snapshot = await database.Set<MoMChartLevelEntity>()
                 .Where(l => l.SeasonId == board.SeasonId && l.MixId == board.MixId)
                 .ToDictionaryAsync(l => l.ChartId, l => l.Level, cancellationToken);
@@ -154,14 +138,8 @@ namespace ScoreTracker.EventCompetition.Infrastructure
                        ?? throw new InvalidOperationException(
                            $"MoM board {board.Id} has no scoring configuration");
             var frozen = json.To(snapshot);
-            // The board pins the mix, so grading follows the board rather than defaulting to
-            // Phoenix (§2.3) — a no-op for every Phoenix board, load-bearing once P2 boards
-            // exist (Slice 5).
             frozen.Scoring.Mix = MixIds.ToEnum(board.MixId);
 
-            // MaxTime and AllowRepeats come from the frozen config itself — every stored board
-            // carries 1h45m / no-repeats today, and reading them back means a session always
-            // replays under exactly the rules it was recorded under.
             return new TournamentConfiguration(board.Id,
                 BoardDisplayName(season, board, boardCount),
                 frozen.Scoring,
@@ -255,8 +233,6 @@ namespace ScoreTracker.EventCompetition.Infrastructure
             var config = await GetTournament(tournamentId, cancellationToken);
             var mix = config.Scoring.Mix;
 
-            // Boards rank published sessions, not players (D16); the earliest publication
-            // wins a tie (§1). Drafts are never on a board.
             var sessions = await (from s in database.Set<MoMSessionEntity>()
                     join u in database.User on s.UserId equals u.Id
                     where s.BoardId == tournamentId && s.PublishedAt != null
@@ -264,8 +240,6 @@ namespace ScoreTracker.EventCompetition.Infrastructure
                 .ToArrayAsync(cancellationToken);
             if (!sessions.Any()) return Array.Empty<LeaderboardRecord>();
 
-            // One query for every session's chart rows and one catalog read for every chart —
-            // the old shape re-read the config and charts per player, an N+1 on each render.
             var sessionIds = sessions.Select(x => x.Entity.Id).ToArray();
             var chartRows = (await database.Set<MoMSessionChartEntity>()
                     .Where(c => sessionIds.Contains(c.SessionId))
@@ -309,11 +283,8 @@ namespace ScoreTracker.EventCompetition.Infrastructure
                 await using var database = await _factory.CreateDbContextAsync(cancellationToken);
                 var board = await database.Set<MoMBoardEntity>()
                     .FirstOrDefaultAsync(b => b.Id == tournamentId, cancellationToken);
-                // Snapshots were always a MoM concern; a non-board id has none.
                 if (board == null) return (IDictionary<Guid, double>?)null;
 
-                // Delta rows only (§9.3): a missing chart means folder level + 0.5, which the
-                // scoring fallback already produces — sparse is exact, not approximate.
                 return await database.Set<MoMChartLevelEntity>()
                     .Where(l => l.SeasonId == board.SeasonId && l.MixId == board.MixId)
                     .ToDictionaryAsync(l => l.ChartId, l => l.Level, cancellationToken);
@@ -423,7 +394,6 @@ namespace ScoreTracker.EventCompetition.Infrastructure
                 IsUnlisted = true
             }, cancellationToken);
             await database.SaveChangesAsync(cancellationToken);
-            // Not in the listed cache, but clear it anyway in case the flag is ever flipped by hand.
             _memoryCache.Remove(TourneyCacheKey);
         }
 

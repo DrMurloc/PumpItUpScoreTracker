@@ -19,11 +19,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     Submit (docs/design/march-of-murlocs.md §11.4): the budget bar that fills with song time and
-///     only blocks on the charts before the closing one, the session list with its ordinals and
-///     points, and the published state that freezes the page.
-/// </summary>
 public sealed class MoMSubmitPageTests : ComponentTestBase
 {
     private static readonly Guid SessionId = Guid.NewGuid();
@@ -36,7 +31,6 @@ public sealed class MoMSubmitPageTests : ComponentTestBase
         CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
         Mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<Chart>());
-        // Submit is a circuit page: its controls only exist once one is attached.
         SetRendererInfo(new RendererInfo("Server", true));
     }
 
@@ -87,7 +81,6 @@ public sealed class MoMSubmitPageTests : ComponentTestBase
     [Trait("Verifies", "MOMREC-003")]
     public void ASessionWhoseChartsBeforeTheLastFillTheWindowCannotTakeAnother()
     {
-        // 1:46 of song before the closing chart: the window governs when a chart may START.
         Draft(songTime: TimeSpan.FromMinutes(110), beforeLast: TimeSpan.FromMinutes(106));
 
         var cut = Render();
@@ -103,16 +96,12 @@ public sealed class MoMSubmitPageTests : ComponentTestBase
     [Trait("Verifies", "MOMREC-006")]
     public void TheClosingChartOverhangsAndTheWindowIsFullBehindIt()
     {
-        // 1:47 of song, of which 1:43 came before the closing chart: that chart started inside the
-        // window and ran past it, which is what §1 allows. The session is finished, not spoiled.
         Draft(songTime: TimeSpan.FromMinutes(107), beforeLast: TimeSpan.FromMinutes(103));
 
         var cut = Render();
 
         var budget = cut.Find("[data-testid=mom-budget]");
         Assert.Contains("closing chart", cut.Find("[data-testid=mom-session-row]").TextContent);
-        // Nothing else can start, which is what the bar has to say — this is the state every
-        // completed session ends in, and it read "0:00 open" until the predicate was fixed.
         Assert.Contains("Window full", budget.TextContent);
     }
 
@@ -161,7 +150,6 @@ public sealed class MoMSubmitPageTests : ComponentTestBase
         var published = cut.Find("[data-testid=mom-published]");
         Assert.Contains("Frozen: to change it, delete and record again.", published.TextContent);
         Assert.Contains("Download image", published.QuerySelectorAll("a")[0].TextContent);
-        // Nothing to enter, nothing to remove, nothing to publish twice.
         Assert.Empty(cut.FindAll("[data-testid=mom-entry]"));
         Assert.Empty(cut.FindAll("[data-testid=mom-budget]"));
         Assert.Empty(cut.FindAll("[data-testid=mom-session-remove]"));
@@ -202,8 +190,6 @@ public sealed class MoMSubmitPageTests : ComponentTestBase
 
         var cut = Render();
 
-        // The published copy says a correction is delete-and-record-again (D17), so the control it
-        // points at has to be on the same screen.
         Assert.Contains("Frozen", cut.Find("[data-testid=mom-published]").TextContent);
         Assert.Single(cut.FindAll("[data-testid=mom-delete-published]"));
     }
@@ -218,8 +204,6 @@ public sealed class MoMSubmitPageTests : ComponentTestBase
 
         var buttons = cut.FindAll("[data-testid=mom-published] a");
         var download = buttons.Single(b => b.TextContent.Contains("Download image"));
-        // The card is composed in the browser on the breakdown page, so the button opens that
-        // page's dialog rather than landing beside it.
         Assert.EndsWith("?download=1", download.GetAttribute("href"));
     }
 }

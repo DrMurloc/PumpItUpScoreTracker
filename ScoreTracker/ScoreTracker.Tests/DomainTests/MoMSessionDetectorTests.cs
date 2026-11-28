@@ -7,19 +7,11 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     Finding a session inside a night (march-of-murlocs.md §11.4 and D32). Both nights below are
-///     production pulls, and they are the two the rule was written against: a public player's
-///     8 August Doubles run is a session, and DrMurloc's 14 August night is an evening of play that
-///     never becomes one.
-/// </summary>
 public sealed class MoMSessionDetectorTests
 {
     private static readonly TimeSpan Window = TimeSpan.FromMinutes(105);
     private static readonly TimeSpan MaxRest = TimeSpan.FromMinutes(50);
     private static readonly DateTimeOffset Midnight = new(2026, 8, 14, 0, 0, 0, TimeSpan.Zero);
-
-    // ---- D32: does this night hold a session-shaped window? ----------------------------------
 
     [Fact]
     [Trait("Verifies", "MOMREC-016")]
@@ -33,7 +25,6 @@ public sealed class MoMSessionDetectorTests
         Assert.Equal(TimeSpan.FromMinutes(61.5), found.SongTime);
         Assert.Equal(TimeSpan.FromMinutes(43.5), found.Rest);
 
-        // The 14th tops out at 28.2 minutes of song in any 1:45, which is 76.8 of rest.
         Assert.Null(MoMSessionDetector.FindSessionWindow(AugustFourteenth(), Window, MaxRest));
     }
 
@@ -41,7 +32,6 @@ public sealed class MoMSessionDetectorTests
     [Trait("Verifies", "MOMREC-016")]
     public void TheWindowSlidesSoANightsOwnStartAndEndDoNotMatter()
     {
-        // The same run, with an hour of nothing in front of it and a stray play behind.
         var padded = AugustEighth()
             .Select(p => p with { PlayedAt = p.PlayedAt.AddHours(1) })
             .Prepend(Play(0, 120, ChartType.Double, chart: 99))
@@ -58,8 +48,6 @@ public sealed class MoMSessionDetectorTests
     [Trait("Verifies", "MOMREC-016")]
     public void PlaysOfTheOtherTypeInsideTheWindowBecomeRestRatherThanBeingIgnored()
     {
-        // Four Doubles that would fit comfortably, with a Singles set wedged between them: the
-        // Singles time is not counted, so the window's rest grows and the night fails honestly.
         var mixed = new[]
         {
             Play(0, 120, ChartType.Double, chart: 1),
@@ -73,8 +61,6 @@ public sealed class MoMSessionDetectorTests
         Assert.Null(found);
         Assert.Equal(TimeSpan.FromMinutes(6), Sum(mixed.Where(p => p.Type == ChartType.Double)));
     }
-
-    // ---- §11.4: the import dialog's blocks and checks -----------------------------------------
 
     [Fact]
     [Trait("Verifies", "MOMREC-009")]
@@ -102,7 +88,6 @@ public sealed class MoMSessionDetectorTests
     {
         var suggested = MoMSessionDetector.Suggest(AugustFourteenth(), ChartType.Double, Window);
 
-        // The late block carries eight charts against the middle block's seven.
         Assert.NotNull(suggested);
         Assert.Equal(14, suggested!.StartIndex);
         Assert.Equal(23, suggested.EndIndex);
@@ -114,14 +99,10 @@ public sealed class MoMSessionDetectorTests
     {
         var checks = MoMSessionDetector.Check(AugustFourteenth(), 14, 23, ChartType.Double, Window);
 
-        // Nine Doubles plays of eight charts -- he played Ugly Dee D17 twice -- and the stage
-        // break that ended the night.
         Assert.Equal(8, checks.Charts);
         Assert.Equal(1, checks.RepeatPlays);
         Assert.Equal(1, checks.StageBreaksSkipped);
         Assert.Equal(0, checks.WrongTypeSkipped);
-        // Eight charts of song, not nine plays of it: the session this would build holds Ugly Dee
-        // once, so the second play buys none of the window. Counting it again is 16:35.
         Assert.Equal(new TimeSpan(0, 14, 59), checks.SongTime);
         Assert.False(checks.OverWindowBeforeLast);
         Assert.False(checks.SpanOverWindow);
@@ -141,11 +122,8 @@ public sealed class MoMSessionDetectorTests
         Assert.Equal(2, checks.StageBreaksSkipped);
         Assert.Equal(4, checks.WrongTypeSkipped);
         Assert.Equal(new TimeSpan(2, 16, 37), checks.Span);
-        // Song time still fits, so this is a judgement call rather than a block.
         Assert.False(checks.OverWindowBeforeLast);
         Assert.True(checks.SpanOverWindow);
-        // Trimming an end would not help: the 44-minute break is in the middle, before the play
-        // that opens the late block.
         Assert.NotNull(checks.LongestBreak);
         Assert.Equal(new TimeSpan(0, 43, 36), checks.LongestBreak!.Length);
         Assert.Equal(night[14].PlayedAt, checks.LongestBreak.BeforePlayedAt);
@@ -156,7 +134,6 @@ public sealed class MoMSessionDetectorTests
     [Trait("Verifies", "MOMREC-010")]
     public void SongTimeOverTheWindowBeforeTheLastChartIsAHardBlock()
     {
-        // Fifty-three two-minute charts: 1:44 before the last one, so it still fits.
         var fits = Run(53);
         Assert.False(MoMSessionDetector.Check(fits, 0, fits.Count - 1, ChartType.Double, Window)
             .OverWindowBeforeLast);
@@ -164,7 +141,6 @@ public sealed class MoMSessionDetectorTests
         var over = Run(54);
         var checks = MoMSessionDetector.Check(over, 0, over.Count - 1, ChartType.Double, Window);
         Assert.True(checks.OverWindowBeforeLast);
-        // A hard block suppresses the soft warning: there is nothing to weigh up.
         Assert.False(checks.SpanOverWindow);
     }
 
@@ -172,7 +148,6 @@ public sealed class MoMSessionDetectorTests
     [Trait("Verifies", "MOMREC-010")]
     public void TheClosingChartMayOverhangTheWindow()
     {
-        // 1:44 of song, then a four-minute closer that starts inside and runs past the end.
         var run = Run(52).Append(Play(52 * 150, 240, ChartType.Double, chart: 500)).ToArray();
 
         var checks = MoMSessionDetector.Check(run, 0, run.Length - 1, ChartType.Double, Window);
@@ -207,12 +182,9 @@ public sealed class MoMSessionDetectorTests
         Assert.Equal(0, MoMSessionDetector.Check(Array.Empty<MoMPlay>(), 0, 3, ChartType.Double, Window).Charts);
     }
 
-    // ---- fixtures ----------------------------------------------------------------------------
-
     private static TimeSpan Sum(IEnumerable<MoMPlay> plays) =>
         TimeSpan.FromTicks(plays.Sum(p => p.Duration.Ticks));
 
-    /// <summary>A metronome of two-minute charts thirty seconds apart, for the window arithmetic.</summary>
     private static IReadOnlyList<MoMPlay> Run(int charts) =>
         Enumerable.Range(0, charts).Select(i => Play(i * 150, 120, ChartType.Double, chart: i)).ToArray();
 
@@ -226,8 +198,6 @@ public sealed class MoMSessionDetectorTests
     private static IReadOnlyList<MoMPlay> Night(IEnumerable<(int Offset, int Seconds, ChartType Type, bool Broken, int Chart)> rows) =>
         rows.Select(r => Play(r.Offset, r.Seconds, r.Type, r.Broken, r.Chart)).ToArray();
 
-    /// <summary>A public player's real Doubles night, 05:20 to 07:18 on 8 August 2026: 35 plays, one type.</summary>
-    /// <remarks>Offsets are seconds from 2026-08-08 05:20:51 UTC.</remarks>
     private static IReadOnlyList<MoMPlay> AugustEighth() => Night(new (int, int, ChartType, bool, int)[]
     {
         (0, 117, ChartType.Double, false, 0),
@@ -267,8 +237,6 @@ public sealed class MoMSessionDetectorTests
         (7086, 117, ChartType.Double, false, 31),
     });
 
-    /// <summary>DrMurloc's real night of 14 August 2026: 24 plays, Singles and Doubles mixed, two stage breaks.</summary>
-    /// <remarks>Offsets are seconds from 2026-08-14 23:38:29 UTC.</remarks>
     private static IReadOnlyList<MoMPlay> AugustFourteenth() => Night(new (int, int, ChartType, bool, int)[]
     {
         (0, 123, ChartType.Double, false, 0),
@@ -304,8 +272,6 @@ public sealed class MoMSessionDetectorTests
         var night = AugustFourteenth();
         var held = new HashSet<Guid>();
 
-        // An hour and three quarters of the window is already gone, so the eight charts this block
-        // would add no longer fit before its last one.
         var checks = MoMSessionDetector.Check(night, 14, 23, ChartType.Double, Window,
             TimeSpan.FromMinutes(104), held);
 
@@ -321,8 +287,6 @@ public sealed class MoMSessionDetectorTests
         var night = AugustFourteenth();
         var held = night.Skip(14).Take(10).Select(p => p.ChartId).ToHashSet();
 
-        // Every chart in the block is already in the session, so importing it replaces plays in
-        // place and buys no time at all -- however full the session already is.
         var checks = MoMSessionDetector.Check(night, 14, 23, ChartType.Double, Window,
             TimeSpan.FromMinutes(104), held);
 

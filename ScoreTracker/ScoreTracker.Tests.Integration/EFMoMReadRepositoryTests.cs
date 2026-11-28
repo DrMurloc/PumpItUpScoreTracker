@@ -13,11 +13,6 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Integration;
 
-/// <summary>
-///     The MoM read side against a real migrated database (docs/design/march-of-murlocs.md
-///     §12.2): seasons newest first, boards with their frozen configuration over the season's
-///     delta-only snapshot, published sessions without the drafts, and chart rows in ordinal order.
-/// </summary>
 [Collection(IntegrationTestCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class EFMoMReadRepositoryTests : IAsyncLifetime

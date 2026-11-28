@@ -16,13 +16,6 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Integration;
 
-/// <summary>
-///     The session lifecycle against a real migrated database (docs/design/march-of-murlocs.md
-///     §11.4): a draft is created with no publication stamp, its derived cache columns are
-///     recomputed from the chart rows on every save (§6), publishing stamps it once, and deleting
-///     takes the chart rows with it. The mocked handler suite cannot catch a column that never
-///     lands — this can.
-/// </summary>
 [Collection(IntegrationTestCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class EFMoMSessionWriteTests : IAsyncLifetime
@@ -72,7 +65,6 @@ public sealed class EFMoMSessionWriteTests : IAsyncLifetime
         return (boardId, configuration);
     }
 
-    /// <summary>A catalog chart, and the SharedKernel model that matches it, for the aggregate.</summary>
     private async Task<Chart> Chart(string name, int level, int seconds)
     {
         var seeder = new TestDataSeeder(_fixture.DbContextFactory);
@@ -134,7 +126,6 @@ public sealed class EFMoMSessionWriteTests : IAsyncLifetime
         Assert.Equal(2, stored.ChartsPlayed);
         Assert.Equal(session.TotalScore, stored.TotalScore);
         Assert.Equal(session.CurrentRestTime.Ticks, stored.RestTime);
-        // No season snapshot rows, so balanced level is folder + 0.5 for both (§9.3).
         Assert.Equal(19.0, stored.AverageDifficulty, 3);
         Assert.Equal((byte)17, stored.LowestLevel);
         Assert.Equal((byte)20, stored.HighestLevel);
@@ -179,7 +170,6 @@ public sealed class EFMoMSessionWriteTests : IAsyncLifetime
         await repo.PublishSession(sessionId, Now, CancellationToken.None);
         await repo.PublishSession(sessionId, Now.AddDays(1), CancellationToken.None);
 
-        // The earliest publication wins a tie (§1), so publishing twice must not move it.
         Assert.Equal(Now, (await Stored(sessionId)).PublishedAt);
         Assert.Null(await repo.GetDraftId(_boardId, _userId, CancellationToken.None));
     }

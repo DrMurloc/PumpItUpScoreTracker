@@ -10,11 +10,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     The published numbers the Rules page renders (docs/design/march-of-murlocs.md §11.11) are
-///     read off the same configuration the season cycle seats on a board. These pin the figures
-///     the page shows, including its worked example, so a change to either side shows up here.
-/// </summary>
 public sealed class MoMRulesTests
 {
     [Fact]
@@ -97,7 +92,6 @@ public sealed class MoMRulesTests
         Assert.Equal(24.5, MoMRules.BalancedLevel(24, null));
     }
 
-    /// <summary>The page's worked example: a four-minute D23 at 940,000 on Phoenix 2, then at 950,000.</summary>
     [Fact]
     [Trait("Verifies", "MOM-011")]
     [Trait("Verifies", "MOM-024")]

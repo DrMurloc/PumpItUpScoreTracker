@@ -14,11 +14,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The Session Breakdown page (§11.3, D26): hero, then where the points came from, then the
-///     session in a density with its pace, then Compare — in that order — and a jacket that opens
-///     the chart dialog without playing anything (D31).
-/// </summary>
 public sealed class MoMSessionBreakdownPageTests : ComponentTestBase
 {
     private readonly MoMSessionView _view = MoMComponentData.Session();
@@ -54,7 +49,7 @@ public sealed class MoMSessionBreakdownPageTests : ComponentTestBase
         Assert.Contains("김재현", cut.Find(".sbd-hero-title").TextContent);
         Assert.Contains("Doubles · Phoenix", cut.Find(".sbd-hero-tag").TextContent);
         Assert.Contains("3 charts", cut.Find(".mom-formula").TextContent);
-        Assert.Contains("2,129", cut.Find(".mom-formula").TextContent); // per chart
+        Assert.Contains("2,129", cut.Find(".mom-formula").TextContent);
         var markup = cut.Markup;
         var numbers = markup.IndexOf("mom-four", StringComparison.Ordinal);
         var cards = markup.IndexOf("mom-chart-cards", StringComparison.Ordinal);

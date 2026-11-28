@@ -40,7 +40,6 @@ public sealed partial class MoMSeasonPageTests
     [Trait("Verifies", "MOM-016")]
     public void TheBoardYouPlayedOpensFirst()
     {
-        // Singles only: the page opens on Singles (D33) — Doubles is the default only when both or neither.
         SignIn();
         Page(singlesStanding: new MoMStanding(2, 5, Guid.NewGuid(), 42596, 36, TimeSpan.FromMinutes(24), 1));
 
@@ -68,7 +67,6 @@ public sealed partial class MoMSeasonPageTests
     [Trait("Verifies", "MOM-001")]
     public void PhoenixTwoShowsItsOwnBoards()
     {
-        // D38: the Phoenix 2 boards are live, and the page treats them exactly as Phoenix's.
         _mix = MixEnum.Phoenix2;
         Page();
 
@@ -85,7 +83,6 @@ public sealed partial class MoMSeasonPageTests
     [Trait("Verifies", "MOM-022")]
     public void ASeasonWithoutThisMixBoardsYetSaysSoInOneLine()
     {
-        // Between a season's creation and the daily heal (D43) a mix may have no boards.
         _mix = MixEnum.Phoenix2;
         Page();
         Mediator.Setup(m => m.Send(It.IsAny<GetMoMSeasonPageQuery>(), It.IsAny<CancellationToken>()))
@@ -104,9 +101,6 @@ public sealed partial class MoMSeasonPageTests
     [Trait("Verifies", "MOM-019")]
     public void ANewcomerGetsTheCardAndTheChipAndBothLandOnTheRulesPage()
     {
-        // D44: a viewer who has never published a session — the logged-out viewer here — gets
-        // the newcomer card under the standing; the frame's chip is there for everyone. The
-        // 11px eyebrow link and the foot's collapsed summary are gone.
         Page();
 
         var cut = RenderComponent<Season>();

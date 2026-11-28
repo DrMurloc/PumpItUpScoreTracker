@@ -14,20 +14,8 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.EventCompetition.Application;
 
-/// <summary>
-///     The Planner (docs/design/march-of-murlocs.md §11.5): the Season's future tense. Your record
-///     book priced under the board's own frozen configuration, the solver's suggested set inside it,
-///     and the same four numbers a played session is described by.
-///     <para>
-///         Pricing is the board's, never this handler's — a plan that priced charts differently from
-///         the board it plans for would be worse than no plan. Only the score being priced changes
-///         with the energy: your own best at the top rung, and what the peers say you would score at
-///         the other two, through the projector the PUMBILITY page reads.
-///     </para>
-/// </summary>
 internal sealed class MoMPlanHandler : IRequestHandler<BuildMoMPlanQuery, MoMPlanView?>
 {
-    /// <summary>The peer band PUMBILITY reads at; the Planner asks the same question of the same people.</summary>
     private const double CompetitiveWindow = 1.0;
 
     private readonly IMoMReadRepository _mom;
@@ -64,8 +52,6 @@ internal sealed class MoMPlanHandler : IRequestHandler<BuildMoMPlanQuery, MoMPla
             .Where(r => r.Score is not null && charts.ContainsKey(r.ChartId))
             .ToDictionary(r => r.ChartId);
 
-        // The two peer rungs come from the projector; the top rung is your own record and asks it
-        // nothing. Projecting is the expensive half of this read, so it is skipped where unused.
         var projected = request.Energy == MoMEnergy.TopOfMyGame || !request.IncludeProjected
             ? new Dictionary<Guid, PhoenixScore>()
             : await Project(board, userId, charts, request.Energy, cancellationToken);
@@ -78,7 +64,6 @@ internal sealed class MoMPlanHandler : IRequestHandler<BuildMoMPlanQuery, MoMPla
             var held = bests.GetValueOrDefault(chart.Id);
             var (score, plate, isProjected) = Priced(chart, held, projected, request.Energy);
             if (score is not { } value) continue;
-            // A chart you have never passed is only in the book when asked for.
             if (isProjected && !request.IncludeProjected) continue;
 
             var points = (int)scoring.GetScore(chart, value, plate ?? PhoenixPlate.RoughGame, false);
@@ -97,8 +82,6 @@ internal sealed class MoMPlanHandler : IRequestHandler<BuildMoMPlanQuery, MoMPla
         var rest = TimeSpan.FromSeconds(Math.Max(0, request.RestSeconds));
         var plan = MoMPlanner.Solve(solvable, board.Configuration.MaxTime, rest, cap ?? MoMPlanner.NoLevelCap);
         var inSet = plan.Set.ToHashSet();
-        // Where each chart sits in the played order, resolved once: looking it up per comparison
-        // rebuilds the whole set for every chart in the book.
         var setOrder = plan.Set.Select((id, i) => (id, i)).ToDictionary(x => x.id, x => x.i);
 
         var facts = (await _mediator.Send(new GetRestChartFactsQuery(board.Mix,
@@ -112,7 +95,6 @@ internal sealed class MoMPlanHandler : IRequestHandler<BuildMoMPlanQuery, MoMPla
                 IsClosing = p.Chart.Id == plan.ClosingChartId,
                 Rest = facts.GetValueOrDefault(p.Chart.Id)
             })
-            // The set in the order it would be played, then the rest of the book by rate.
             .OrderByDescending(p => p.InSet)
             .ThenBy(p => setOrder.TryGetValue(p.Chart.Id, out var at) ? at : int.MaxValue)
             .ThenByDescending(p => p.PointsPerSecond)
@@ -140,11 +122,6 @@ internal sealed class MoMPlanHandler : IRequestHandler<BuildMoMPlanQuery, MoMPla
             withSet);
     }
 
-    /// <summary>
-    ///     What a chart is priced at. The top rung is the record you hold and nothing else; the peer
-    ///     rungs take the projection where there is one and fall back to your own record, so a chart
-    ///     the peers have no opinion on is still planned at what you actually scored.
-    /// </summary>
     private static (PhoenixScore? Score, PhoenixPlate? Plate, bool IsProjected) Priced(Chart chart,
         RecordedPhoenixScore? held, IReadOnlyDictionary<Guid, PhoenixScore> projected, MoMEnergy energy)
     {
@@ -165,11 +142,6 @@ internal sealed class MoMPlanHandler : IRequestHandler<BuildMoMPlanQuery, MoMPla
         return projection.Scores;
     }
 
-    /// <summary>
-    ///     The level the push cap hangs off: your last published session's average, or — with no
-    ///     session yet — the level you hold most of. Null when neither exists, which uncaps the plan
-    ///     rather than capping it at nothing.
-    /// </summary>
     private async Task<double?> Anchor(MoMBoardInfo board, Guid userId, IReadOnlyList<MoMPlanChartView> book,
         CancellationToken cancellationToken)
     {
@@ -186,10 +158,6 @@ internal sealed class MoMPlanHandler : IRequestHandler<BuildMoMPlanQuery, MoMPla
             : book.GroupBy(p => (int)p.Chart.Level).OrderByDescending(g => g.Count()).First().Key + .5;
     }
 
-    /// <summary>
-    ///     The level the plan stops at. Steady sits a level below the anchor, Push on it, All out
-    ///     nowhere — and an anchorless player is uncapped rather than capped at nothing.
-    /// </summary>
     private static int? Cap(MoMPush push, double? anchor)
     {
         if (push == MoMPush.AllOut || anchor is not { } level) return null;
@@ -198,7 +166,6 @@ internal sealed class MoMPlanHandler : IRequestHandler<BuildMoMPlanQuery, MoMPla
         return push == MoMPush.Push ? floor : floor - 1;
     }
 
-    /// <summary>Your best published session on this board, which is what the conversion is read against.</summary>
     private async Task<int?> Banked(MoMBoardInfo board, Guid userId, CancellationToken cancellationToken)
     {
         var published = await _mom.GetPublishedSessions(new[] { board.Id }, cancellationToken);

@@ -184,7 +184,6 @@ public sealed class QualifiersAdminSagaTests
         var view = await harness.Saga.Handle(new GetQualifiersAdminQuery(TournamentId), CancellationToken.None);
 
         var plays = view.Entries.Single().Plays;
-        // Both submissions, even though only one of them counts toward the total.
         Assert.Equal(2, plays.Count);
         Assert.Contains(plays, p => p.Source == SubmissionSource.Manual && p.PhotoUrl == Photo);
         Assert.Contains(plays, p => p.Source == SubmissionSource.OfficialImport && p.PhotoUrl == null);
@@ -221,7 +220,6 @@ public sealed class QualifiersAdminSagaTests
 
         var group = Assert.Single(view.Duplicates);
         Assert.Equal(2, group.Entries.Count);
-        // The account entry sorts first: it is the one to keep.
         Assert.True(group.Entries[0].HasAccount);
     }
 
@@ -252,8 +250,6 @@ public sealed class QualifiersAdminSagaTests
 
         var view = await harness.Saga.Handle(new GetQualifiersAdminQuery(TournamentId), CancellationToken.None);
 
-        // Without an account on one side there is nothing to reconcile them against, so this is
-        // left alone rather than guessed at.
         Assert.Empty(view.Duplicates);
     }
 }

@@ -11,14 +11,8 @@ namespace ScoreTracker.EventCompetition.Application
     internal sealed class MarchOfMurlocsHandler : IConsumer<TryScheduleMoMCommand>,
         IConsumer<CycleMoMCommand>
     {
-        // Season boundaries are defined in UTC-5 (§1): a quarter ends at 23:59:59 on the last
-        // day of March, June, September or December.
         private static readonly TimeSpan SeasonOffset = TimeSpan.FromHours(-5);
 
-        /// <summary>
-        ///     Every board a season carries (D3, D38): both chart types on every mix that has the
-        ///     section. Doubles first, the order the season page shows them in.
-        /// </summary>
         private static readonly IReadOnlyList<MoMBoardKey> Boards = Enum.GetValues<MixEnum>()
             .Where(mix => mix.HasMarchOfMurlocs())
             .SelectMany(mix => new[] { new MoMBoardKey(mix, ChartType.Double), new MoMBoardKey(mix, ChartType.Single) })
@@ -48,10 +42,6 @@ namespace ScoreTracker.EventCompetition.Application
 
         public async Task Consume(ConsumeContext<TryScheduleMoMCommand> context)
         {
-            // Stateless on purpose (D2): the only question is whether the quarter we are
-            // standing in has its season — history never enters into it, so no backlog of
-            // past seasons can re-trigger anything. A season found here always ends in the
-            // future, because it ends when its own quarter does.
             var (year, quarter) = CurrentQuarter(_dateTime.Now);
             var current = await _mom.GetSeason(year, quarter, context.CancellationToken);
             if (current == null)
@@ -60,18 +50,12 @@ namespace ScoreTracker.EventCompetition.Application
                 return;
             }
 
-            // D43: the live season is healed on every run — any of its four boards that is
-            // missing is seated now, with that mix's snapshot taken today. As stateless as the
-            // rest of this consumer: the only question is which boards exist.
             var held = await _mom.GetBoardKeys(current.Id, context.CancellationToken);
             var missing = Boards.Where(board => !held.Contains(board)).ToArray();
             if (missing.Length > 0)
                 await _mom.AddBoards(current.Id, await SeedBoards(current, missing, context.CancellationToken),
                     context.CancellationToken);
 
-            // UtcDateTime, not DateTime: the season clock runs UTC-5, and the scheduler
-            // compares against UTC — the bare wall-clock time would fire five hours early
-            // (harmlessly, but the real rollover then waits for the next daily tick).
             await _scheduler.SchedulePublish((current.EndsAt + TimeSpan.FromMinutes(1)).UtcDateTime,
                 new CycleMoMCommand(), context.CancellationToken);
         }
@@ -80,13 +64,8 @@ namespace ScoreTracker.EventCompetition.Application
         {
             var now = _dateTime.Now;
             var (year, quarter) = CurrentQuarter(now);
-            // Idempotency for a duplicated CycleMoMCommand; the filtered unique (Year, Quarter)
-            // index is the hard guarantee behind it — a twin season is impossible, not merely
-            // avoided.
             if (await _mom.GetSeason(year, quarter, context.CancellationToken) != null) return;
 
-            // D13: an ended season that never received a session leaves when its successor
-            // arrives. Boards and snapshot rows cascade; sessions block the prune by predicate.
             await _mom.PruneEndedEmptySeasons(now, context.CancellationToken);
 
             var seasonId = Guid.NewGuid();
@@ -98,12 +77,6 @@ namespace ScoreTracker.EventCompetition.Application
             await _mom.CreateSeason(season, boards, context.CancellationToken);
         }
 
-        /// <summary>
-        ///     The boards to seat: one per requested (mix, chart type), priced on that mix's
-        ///     PUMBILITY+ and carrying that mix's snapshot deltas — the balanced level per chart,
-        ///     kept only where it differs from the folder level + 0.5, because the no-row fallback
-        ///     is byte-identical to storing that value (§9.3).
-        /// </summary>
         private async Task<IReadOnlyList<MoMBoardSeed>> SeedBoards(MoMSeason season,
             IEnumerable<MoMBoardKey> wanted, CancellationToken cancellationToken)
         {
@@ -140,14 +113,12 @@ namespace ScoreTracker.EventCompetition.Application
             return boards;
         }
 
-        /// <summary>Phoenix keeps the name the legacy listing always showed; another mix says which it is.</summary>
         private static string BoardName(MoMSeason season, MoMBoardKey board)
         {
             var name = $"March of Murlocs {season.Name} - {board.ChartType}s";
             return board.Mix == MixEnum.Phoenix ? name : $"{name} ({board.Mix.GetName()})";
         }
 
-        /// <summary>The quarter the given instant falls in, on the season clock (UTC-5).</summary>
         private static (int Year, int Quarter) CurrentQuarter(DateTimeOffset now)
         {
             var local = now.ToOffset(SeasonOffset);
@@ -166,10 +137,6 @@ namespace ScoreTracker.EventCompetition.Application
             };
         }
 
-        /// <summary>
-        ///     The instant a season closes: the last moment of the last day of its final month,
-        ///     in UTC-5.
-        /// </summary>
         private static DateTimeOffset EndOfSeason(int year, int month)
         {
             return new DateTimeOffset(

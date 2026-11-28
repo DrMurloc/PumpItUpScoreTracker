@@ -9,12 +9,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     The PUMBILITY+ builder the season cycle seats on a board (docs/design/march-of-murlocs.md
-///     §4, §5). Phoenix is pinned against the table Winter 2025 froze, so extracting the builder
-///     from the cycle handler moved nothing; Phoenix 2 is the same structure with D41's four rows
-///     on its own cutoffs and nothing else different.
-/// </summary>
 public sealed class MoMScoringTests
 {
     [Fact]
@@ -76,7 +70,6 @@ public sealed class MoMScoringTests
         Assert.Equal(1.0, singles.ChartTypeModifiers[ChartType.Single]);
         foreach (var type in Enum.GetValues<ChartType>().Where(t => t != ChartType.Single))
             Assert.Equal(0, singles.ChartTypeModifiers[type]);
-        // Each call is a fresh instance: zeroing one board never leaks into the next.
         Assert.Equal(1.0, MoMScoring.For(MixEnum.Phoenix2).ChartTypeModifiers[ChartType.Double]);
     }
 

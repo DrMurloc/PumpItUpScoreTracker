@@ -9,12 +9,6 @@
 @using ScoreTracker.Web.Services
 @using ScoreTracker.Web.Services.Contracts
 @namespace ScoreTracker.Web.Pages.Competition.MoM
-@* The rules of record (docs/design/march-of-murlocs.md §11.11, D42): the window, the seasons,
-   the charts, the PUMBILITY+ tables, recording, and the FAQ in the owner's voice. Static SSR — no
-   @rendermode (RenderModeDeclarationTests lists it) — so it is real HTML for a crawler and a share
-   card; the section frame's Past-seasons island is its one circuit. Every number is read off
-   MoMRules, the same constants the season cycle builds a board from, so the page cannot drift
-   from the ladder. The graphics are inline SVG built as markup, because Razor reserves <text>. *@
 <div class="pmb-eyebrow">
     <span>@MixName · March of Murlocs</span>
     <a class="pmb-eyebrow-link" href="@MoMText.SeasonRoute">← @L["This season"]</a>
@@ -209,8 +203,6 @@
 @inject IUiSettingsAccessor UiSettings
 @inject IDateTimeOffsetAccessor Clock
 @code {
-    // The page shows the Phoenix 2 tuning under the one name (D41); the Phoenix boards keep their
-    // frozen table, which the Phoenix planner notes (4b).
     private const MixEnum Tuning = MixEnum.Phoenix2;
     private static readonly IReadOnlyList<MoMGradeRow> Rows = MoMRules.GradeRows(Tuning);
     private static readonly double PerfectGame = MoMRules.PerfectGameMultiplier(Tuning);
@@ -250,7 +242,6 @@
     {
         var selected = await UiSettings.GetSelectedMix();
         _mix = selected is MixEnum.Phoenix or MixEnum.Phoenix2 ? selected : MixEnum.Phoenix;
-        // The season clock runs UTC-5 (§1); the tile for the quarter we are standing in is lit.
         var local = Clock.Now.ToOffset(TimeSpan.FromHours(-5));
         _liveQuarter = (local.Month - 1) / 3 + 1;
     }
@@ -262,9 +253,6 @@
     private static string X(double multiplier, bool sign = true) => multiplier.ToString("0.##", CultureInfo.InvariantCulture) + (sign ? "×" : "");
     private static string F(double value) => value.ToString("0.#", CultureInfo.InvariantCulture);
 
-    // ---- the graphics ---------------------------------------------------------------------
-
-    /// <summary>One real-looking session: charts as blocks, gaps as downtime, the closer overhanging the buzzer.</summary>
     private string TimelineSvg()
     {
         const int width = 760, height = 118, x0 = 20, x1 = 720;
@@ -300,7 +288,6 @@
         return s.Append("</svg>").ToString();
     }
 
-    /// <summary>Level value per level, 10 to 29, the stamina bonus stacked on each bar.</summary>
     private string LevelSvg()
     {
         const int width = 760, height = 210, x0 = 34, x1 = 750, top = 20, baseline = 178;
@@ -333,7 +320,6 @@
         return s.Append("</svg>").ToString();
     }
 
-    /// <summary>The multiplier by score: nothing below A, a straight climb between rungs, the perfect game at the top.</summary>
     private string RampSvg()
     {
         const int width = 760, height = 256, x0 = 70, x1 = 735, top = 16, baseline = 196;
