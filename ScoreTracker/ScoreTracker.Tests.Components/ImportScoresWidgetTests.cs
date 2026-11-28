@@ -56,7 +56,6 @@ public sealed class ImportScoresWidgetTests : ComponentTestBase
     {
         var cut = Render(mix);
 
-        // The import page's own download button, and the way to its explanation (docs/design/rise.md §6.4).
         cut.WaitForAssertion(() => Assert.Equal(CommunityToolLinks.ScoresWatcherInstaller,
             cut.Find("[data-testid=scores-watcher-download]").GetAttribute("href")));
         Assert.Single(cut.FindAll("a[href='/UploadPhoenixScores']"));
@@ -79,7 +78,6 @@ public sealed class ImportScoresWidgetTests : ComponentTestBase
     {
         var cut = Render(MixEnum.Rise, editMode: true);
 
-        // Arranging the dashboard must not start a download or leave the page.
         cut.WaitForAssertion(() =>
             Assert.False(cut.Find("[data-testid=scores-watcher-download]").HasAttribute("href")));
         Assert.Empty(cut.FindAll("a[href='/UploadPhoenixScores']"));
@@ -89,7 +87,6 @@ public sealed class ImportScoresWidgetTests : ComponentTestBase
     [Trait("Verifies", "QUICKREC-010")]
     public async Task AnImportInsideTheCooldownSaysHowLongIsLeftAndOffersTheButtonAgain()
     {
-        // Owner, 2026-09-27: five minutes between imports on a mix, told as an error toast.
         Mediator.Setup(m => m.Send(It.Is<StartOfficialImportCommand>(c => c.Mix == MixEnum.Phoenix2),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ImportStartResult(ImportStartOutcome.CoolingDown, TimeSpan.FromSeconds(61)));

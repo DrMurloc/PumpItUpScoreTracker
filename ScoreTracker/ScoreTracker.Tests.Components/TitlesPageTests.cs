@@ -21,12 +21,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The rebuilt /Titles page. Rendered against the real Phoenix title list, because the
-///     shapes worth asserting on — rails that outnumber their section headers, titles the
-///     import owns, a rail whose rungs are not in requirement order — are properties of that
-///     list rather than of a fixture.
-/// </summary>
 public sealed class TitlesPageTests : ComponentTestBase
 {
     private readonly Mock<IMediator> _mediator = new();
@@ -75,7 +69,6 @@ public sealed class TitlesPageTests : ComponentTestBase
     {
         var page = Render();
 
-        // 213 titles, 47 rails. The whole point of the overhaul.
         Assert.Equal(47, page.FindAll(".title-rail").Count);
         Assert.Equal(213, page.FindAll(".title-pip").Count + page.FindAll(".title-badge").Count);
     }
@@ -98,7 +91,6 @@ public sealed class TitlesPageTests : ComponentTestBase
     {
         var page = Render();
 
-        // 77 of Phoenix's titles have no requirement behind them.
         var official = page.FindAll(".title-pip.official").Count + page.FindAll(".title-badge.official").Count;
         Assert.Equal(77, official);
         Assert.All(page.FindAll(".title-pip.official"), pip =>
@@ -110,7 +102,6 @@ public sealed class TitlesPageTests : ComponentTestBase
     public void AnUnearnedComputedRungIsNeverMarkedOfficial()
     {
         var page = Render();
-        // The difficulty ladders compute end to end, so nothing in Progression is dashed.
         var progression = page.FindAll(".title-section")[0];
         Assert.Empty(progression.QuerySelectorAll(".title-pip.official"));
     }
@@ -135,7 +126,6 @@ public sealed class TitlesPageTests : ComponentTestBase
 
         Assert.Empty(page.FindAll(".title-standing"));
         Assert.Single(page.FindAll(".title-anon"));
-        // The rails still render — the list is worth browsing signed out.
         Assert.Equal(47, page.FindAll(".title-rail").Count);
     }
 
@@ -148,8 +138,6 @@ public sealed class TitlesPageTests : ComponentTestBase
 
         page.FindAll(".title-chip")[2].Click();
 
-        // One rail survives, and it keeps its whole ladder — only the rungs that do not
-        // match fade, so you can still see where on the climb your earned rung sits.
         Assert.Single(page.FindAll(".title-rail"));
         Assert.Equal(10, page.FindAll(".title-pip").Count);
         Assert.Equal(9, page.FindAll(".title-pip.dim").Count);
@@ -163,7 +151,6 @@ public sealed class TitlesPageTests : ComponentTestBase
 
         page.Find(".title-search input").Input("Sorceress Elise");
 
-        // The field debounces, so the filter lands a beat after the keystroke.
         page.WaitForAssertion(() =>
         {
             var lit = page.FindAll(".title-pip:not(.dim)");
@@ -206,9 +193,6 @@ public sealed class TitlesPageTests : ComponentTestBase
     [Trait("Verifies", "TITLE-017")]
     public void ClosingTheDrawerStaysClosedWhenTheRestOfThePageRerenders()
     {
-        // Field test: dismissing the drawer left the selected rung set, so the next render of
-        // anything else on the page opened it straight back up. The selection is now the only
-        // open state there is.
         var page = Render();
         page.FindAll(".title-pip")[0].Click();
         Assert.NotEmpty(page.FindAll(".title-drawer"));
@@ -225,8 +209,6 @@ public sealed class TitlesPageTests : ComponentTestBase
     [Trait("Verifies", "TITLE-017")]
     public void DismissingTheDrawerAnyOtherWayAlsoClearsTheSelection()
     {
-        // The scrim and Escape come back through MudDrawer's OpenChanged rather than through
-        // the close button, and that was the path that used to leave the selection behind.
         var page = Render();
         page.FindAll(".title-pip")[0].Click();
 
@@ -254,7 +236,6 @@ public sealed class TitlesPageTests : ComponentTestBase
     {
         var page = Render();
 
-        // Advanced Lv. 2 measures from Lv. 1's 13,000 rather than from zero.
         var pip = page.FindAll(".title-pip").Single(p => p.GetAttribute("title") == "Advanced Lv. 2");
         pip.Click();
 
@@ -286,8 +267,6 @@ public sealed class TitlesPageTests : ComponentTestBase
         Assert.Empty(page.FindAll(".title-suggest"));
     }
 
-    // ---- chart titles (docs/design/titles-overhaul.md, chart titles) -------------------------
-
     private static readonly Chart XxSingleBoss = TitleChart("ERRORCODE: 0", "https://piu.test/errorcode.png",
         ChartType.Single, 25);
 
@@ -310,11 +289,6 @@ public sealed class TitlesPageTests : ComponentTestBase
     private static IElement Pip(IRenderedComponent<Titles> page, string title) =>
         page.FindAll(".title-pip").Single(p => p.GetAttribute("title") == title);
 
-    /// <summary>
-    ///     A boss breaker names one chart, so its drawer draws the chart as the site's card where it
-    ///     used to print a sentence — and drops the 0 / 1 bar, which a title one result decides
-    ///     could never move past either end of.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "TITLE-019")]
     public async Task AChartTitleShowsItsChartAsACardInsteadOfASentence()
@@ -337,7 +311,6 @@ public sealed class TitlesPageTests : ComponentTestBase
         WithCharts(XxSingleBoss);
         WithBest(new RecordedPhoenixScore(XxSingleBoss.Id, 951_207, PhoenixPlate.TalentedGame, false,
             DateTimeOffset.UnixEpoch));
-        // The score line asks which world it renders in; /Titles is a circuit page.
         this.RenderInteractive();
         var page = Render();
 
@@ -347,10 +320,6 @@ public sealed class TitlesPageTests : ComponentTestBase
         Assert.Single(page.FindAll(".title-drawer .tier-chart-card-scoreline"));
     }
 
-    /// <summary>
-    ///     A skill rung asks for a grade, printed as the grade's own picture. Its bar stays: 900,000
-    ///     to 990,000 is a climb the bar actually measures.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "TITLE-019")]
     public async Task ASkillRungAsksForItsGradeAndKeepsItsClimb()
@@ -366,10 +335,6 @@ public sealed class TitlesPageTests : ComponentTestBase
         Assert.Single(page.FindAll(".title-bar"));
     }
 
-    /// <summary>
-    ///     Chart Details opens over the drawer, and the drawer stays where it was underneath — closing
-    ///     the dialog lands back on the title the player was reading.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "DETAILS-001")]
     [Trait("Verifies", "TITLE-019")]
@@ -387,7 +352,6 @@ public sealed class TitlesPageTests : ComponentTestBase
         Assert.NotEmpty(page.FindAll(".title-drawer"));
     }
 
-    /// <summary>A song that has not imported yet leaves the title as it was: its sentence, no card.</summary>
     [Fact]
     [Trait("Verifies", "TITLE-019")]
     public async Task ATitleWhoseChartIsNotInTheCatalogKeepsItsSentence()
@@ -400,10 +364,6 @@ public sealed class TitlesPageTests : ComponentTestBase
         Assert.Empty(page.FindAll(".title-drawer .tier-chart-card"));
     }
 
-    /// <summary>
-    ///     A boss cell IS a chart, so it carries the jacket and stepball and names which of the era's
-    ///     two it is in one word. A numbered skill rail stays numbered.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "TITLE-010")]
     public void BossCellsCarryTheirChartAndSkillRailsStayNumbered()

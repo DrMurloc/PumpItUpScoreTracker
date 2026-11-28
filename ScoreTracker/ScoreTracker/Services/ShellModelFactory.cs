@@ -10,15 +10,10 @@ using ScoreTracker.Web.Services.Theming;
 
 namespace ScoreTracker.Web.Services;
 
-/// <summary>
-///     Builds the static shell's model from the request. Runs while the HttpContext is live, so
-///     it is the one place that reads the anonymous mix cookie — a circuit cannot.
-/// </summary>
 public sealed class ShellModelFactory
 {
     private const string MixSettingKey = "Universal__CurrentMix";
 
-    /// <summary>The anonymous mix selection. Signed-in users keep theirs in UiSettings.</summary>
     public const string MixCookieName = "CurrentMix";
 
     private const string GameTagKey = "GameTag";
@@ -27,12 +22,6 @@ public sealed class ShellModelFactory
     private const string DefaultAvatar =
         "https://piuimages.arroweclip.se/avatars/4f617606e7751b2dc2559d80f09c40bf.png";
 
-    /// <summary>
-    ///     How long a user's settings dictionary is held. Public because
-    ///     <see cref="Localization.UserSettingRequestCultureProvider" /> reads the same entry —
-    ///     one cached dictionary answers both the shell and the language, and both are evicted
-    ///     together by <see cref="UiSettingCacheEviction" />.
-    /// </summary>
     public static readonly TimeSpan SettingsTtl = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan RecapTtl = TimeSpan.FromMinutes(30);
     private static readonly TimeSpan EventsTtl = TimeSpan.FromMinutes(15);
@@ -53,11 +42,6 @@ public sealed class ShellModelFactory
         _shell = shell;
     }
 
-    /// <summary>
-    ///     Memoized for the scope: the host page builds the model to hand the mix to the circuit
-    ///     and the layout builds it to render chrome, and the settings read behind it is a
-    ///     database call.
-    /// </summary>
     public async Task<ShellViewModel> BuildAsync(HttpContext http, CancellationToken cancellationToken = default)
     {
         if (_built is not null) return _built;
@@ -69,11 +53,8 @@ public sealed class ShellModelFactory
             : new Dictionary<string, string>();
 
         var currentMix = ResolveMix(http, settings);
-        // The circuit cannot read the request, so every later read of the anonymous mix serves
-        // this instead of the cookie.
         _shell.CurrentMix = currentMix;
 
-        // Theme override lives behind /Account, so an anonymous visitor can never have one.
         var themeMix = loggedIn
             ? MixThemes.ResolveThemeMix(Setting(settings, MixThemes.OverrideSettingKey), currentMix)
             : currentMix;
@@ -88,9 +69,6 @@ public sealed class ShellModelFactory
             loggedIn && await HasRecap(userId!.Value, cancellationToken),
             await GetHighlightedEvents(cancellationToken),
             http.Request.Path.HasValue ? http.Request.Path.Value! : "/",
-            // Mix switching reloads the page it was invoked from, query and all. Percent-encoded,
-            // because /Mix/Set hands it straight to LocalRedirect: a decoded non-ASCII slug ("più")
-            // written raw into Location reaches the browser mangled into a URL that 404s.
             $"{(http.Request.Path.HasValue ? http.Request.Path.ToUriComponent() : "/")}{http.Request.QueryString}");
     }
 
@@ -111,11 +89,6 @@ public sealed class ShellModelFactory
         return MixEnum.Phoenix;
     }
 
-    /// <summary>
-    ///     Cache key for a user's shell settings. <see cref="UiSettingCacheEviction" />
-    ///     evicts it whenever a UI setting is saved, so a mix switch (or theme/game-tag
-    ///     change) is visible on the very next request instead of after the TTL.
-    /// </summary>
     public static string SettingsCacheKey(Guid userId)
     {
         return $"{nameof(ShellModelFactory)}__Settings__{userId}";

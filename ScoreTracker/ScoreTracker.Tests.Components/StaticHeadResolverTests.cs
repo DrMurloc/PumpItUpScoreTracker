@@ -20,11 +20,6 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The head crawlers, unfurlers and LLM readers actually see. The rerate clause matters
-///     across thousands of already-indexed chart URLs, so it is pinned here rather than left
-///     to a visual check.
-/// </summary>
 public sealed class StaticHeadResolverTests
 {
     private readonly Mock<IMediator> _mediator = new();
@@ -36,7 +31,6 @@ public sealed class StaticHeadResolverTests
         return new StaticHeadResolver(urls, _mediator.Object, PassThroughLocalizer());
     }
 
-    // Keys are English UI text verbatim, so the key IS the display string.
     private static IStringLocalizer<App> PassThroughLocalizer()
     {
         var localizer = new Mock<IStringLocalizer<App>>();
@@ -58,8 +52,6 @@ public sealed class StaticHeadResolverTests
     public async Task ThePumbilityCalculatorHeadIsOnePerMixAndSelfCanonical(string path, MixEnum viewerMix,
         string mixName, string canonicalSlug)
     {
-        // The slug wins; the bare route serves the viewer's mix, or the newest mix with a formula
-        // when the viewer's has none. No query behind it — the formula is a constant.
         var head = await Build().Resolve(path, viewerMix, CancellationToken.None);
 
         Assert.NotNull(head);
@@ -84,8 +76,6 @@ public sealed class StaticHeadResolverTests
     public async Task ThePhoenixCalculatorHeadIsOnePerMixAndSelfCanonical(string path, MixEnum viewerMix,
         string mixName, string canonicalSlug)
     {
-        // Same rules as the PUMBILITY page: the slug wins, the bare route — the pre-rebuild URL —
-        // serves the viewer's mix, and every rendered page is self-canonical.
         var head = await Build().Resolve(path, viewerMix, CancellationToken.None);
 
         Assert.NotNull(head);
@@ -169,8 +159,6 @@ public sealed class StaticHeadResolverTests
     [Trait("Verifies", "SEO-006")]
     public async Task TheRerateComparesAgainstThePreviousMixNotTheDebut()
     {
-        // A chart that moved twice must not report its debut level — the page is answering
-        // "where did it go", and the answer is where it came from last.
         EmptyCatalogs();
         Catalog(MixEnum.Phoenix2, Chart(_chartId, MixEnum.Phoenix2, 22));
         Verdicts(new HistoryVerdict(MixEnum.XX, new[]

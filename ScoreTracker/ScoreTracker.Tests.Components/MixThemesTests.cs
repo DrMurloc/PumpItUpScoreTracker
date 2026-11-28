@@ -4,11 +4,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     A themed mix is one with its own palette, its own theme class and its own hue ramp, and
-///     the account's theme override may name it. The Rise pair joined the three in phase 1
-///     (docs/design/rise.md D15).
-/// </summary>
 public sealed class MixThemesTests
 {
     [Theory]

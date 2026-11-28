@@ -47,8 +47,6 @@ public sealed class PlayerIdentitySagaTests
         identity.Verify(i => i.MergePlayers(11, 22, It.IsAny<CancellationToken>()), Times.Once);
         identity.Verify(i => i.SetProposalStatus(Pending.Id, ProposalStatuses.Accepted,
             It.IsAny<CancellationToken>()), Times.Once);
-        // The merge deletes the old dimension row, so anything holding the old tag has to hear
-        // about it — a rival edge pointing at OLDTAG would otherwise dangle silently.
         _bus.Verify(b => b.Publish(It.Is<OfficialPlayerRenamedEvent>(e =>
                 e.Mix == MixEnum.Phoenix && e.OldTag == "OLDTAG" && e.NewTag == "NEWTAG"),
             It.IsAny<CancellationToken>()), Times.Once);
@@ -98,8 +96,6 @@ public sealed class PlayerIdentitySagaTests
     [Trait("Verifies", "RENAME-007")]
     public async Task AnUnattendedMergeIsRecordedAsOne()
     {
-        // Same merge, different signature in the audit trail. The desk has to be able to say
-        // which of these a human actually looked at, because none of them can be undone.
         var (identity, saga) = Arrange(Pending);
 
         await saga.Handle(new AcceptRenameProposalCommand(Pending.Id, true), CancellationToken.None);
@@ -116,8 +112,6 @@ public sealed class PlayerIdentitySagaTests
     [Trait("Verifies", "RENAME-013")]
     public async Task AFindingWithNoCandidateMergesNothing()
     {
-        // A tag that simply dropped off the boards is recorded, never merged — there is
-        // nothing to merge it into.
         var (identity, saga) = Arrange(Pending with { NewPlayerId = null, NewUsername = null });
 
         await saga.Handle(new AcceptRenameProposalCommand(Pending.Id), CancellationToken.None);
@@ -151,8 +145,6 @@ public sealed class PlayerIdentitySagaTests
     [Trait("Verifies", "RENAME-011")]
     public async Task TheDeskCanAskForTheWholePopulation()
     {
-        // Not just what needs deciding: a rule that has quietly stopped detecting renames
-        // is indistinguishable from a quiet week unless the merges are visible too.
         var (identity, saga) = Arrange();
         identity.Setup(i => i.GetFindings(MixEnum.Phoenix2, false, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { Pending with { Status = ProposalStatuses.AutoAccepted } });

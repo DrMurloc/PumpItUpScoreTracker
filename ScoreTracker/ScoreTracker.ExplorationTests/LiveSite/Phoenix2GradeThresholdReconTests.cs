@@ -7,15 +7,6 @@ using Xunit.Abstractions;
 
 namespace ScoreTracker.ExplorationTests.LiveSite;
 
-/// <summary>
-///     Empirical recon for the Phoenix 2 letter-grade thresholds. The official pages render a
-///     grade image (<c>/l_img/grade/{stem}.png</c>) next to each raw score, so pairing the two
-///     across a busy board (which spans ~700k–1,000,000 in a single page) pins every grade
-///     boundary the site is actually using. For each observed (score, site-grade) pair this
-///     also computes our own code's grade via <see cref="PhoenixLetterGradeHelperMethods.LetterGradeFor" /> and reports
-///     the min/max site score per grade plus every disagreement — that mismatch list is the
-///     answer to "did the thresholds move, and to what". Read-only, login-gated, manual-run.
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed class Phoenix2GradeThresholdReconTests : IClassFixture<PiuGameSessionFixture>
 {
@@ -23,7 +14,6 @@ public sealed class Phoenix2GradeThresholdReconTests : IClassFixture<PiuGameSess
         Environment.GetEnvironmentVariable("PIU_RECON_DUMP_DIR")
         ?? Path.Combine(Path.GetTempPath(), "p2-grade-recon");
 
-    // Grade-image filename stem (lowercased, "_p" = plus) -> our enum value.
     private static readonly IReadOnlyDictionary<string, PhoenixLetterGrade> GradeByStem =
         new Dictionary<string, PhoenixLetterGrade>
         {
@@ -45,7 +35,6 @@ public sealed class Phoenix2GradeThresholdReconTests : IClassFixture<PiuGameSess
             ["sss_p"] = PhoenixLetterGrade.SSSPlus
         };
 
-    // Phoenix 1 serves /l_img/grade/, Phoenix 2 serves /l_img/p2/grade/ — match both.
     private static readonly Regex GradeStemRegex =
         new(@"/grade/([a-z_]+)\.png", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
@@ -62,12 +51,6 @@ public sealed class Phoenix2GradeThresholdReconTests : IClassFixture<PiuGameSess
 
     private readonly record struct Observation(int Score, string Stem, PhoenixLetterGrade SiteGrade, string Source);
 
-    /// <summary>
-    ///     The decisive comparison: Phoenix 1 (phoenix.piugame.com) serves boards anonymously,
-    ///     so we can read its grade-vs-score pairs with no login. If P1 grades still agree with
-    ///     our current thresholds, the new scheme is Phoenix-2-only (per-mix grade resolution
-    ///     needed); if P1 also disagrees, the whole game moved to the new table (edit the enum).
-    /// </summary>
     [LiveSiteFact]
     public async Task Phoenix1_grades_for_comparison_against_our_thresholds()
     {
@@ -119,11 +102,6 @@ public sealed class Phoenix2GradeThresholdReconTests : IClassFixture<PiuGameSess
             : "=> Phoenix 1 ALSO disagrees: the whole game moved to the new grade table.");
     }
 
-    /// <summary>
-    ///     Low-end probe. Hard charts (level 24/25) have players scoring well below 900k, so their
-    ///     boards expose the A / B / C floors that the crowded level-20 boards never reach. Reports
-    ///     every row the site grades below AA so the sub-900k half of the new P2 table can be pinned.
-    /// </summary>
     [LiveSiteFact]
     public async Task Phoenix2_low_end_grades_from_hard_charts()
     {
@@ -131,10 +109,6 @@ public sealed class Phoenix2GradeThresholdReconTests : IClassFixture<PiuGameSess
         var client = await _fixture.GetAuthenticatedPhoenix2Client(ct);
         Directory.CreateDirectory(DumpDir);
 
-        // The sparse HARDEST boards (lv 27/28) are where crawling reaches lowest — their weakest
-        // qualifying scores sit around B (~781k). NOTE: over_ranking boards are top-heavy — popular
-        // mid-level boards stay above ~880k even 40 pages / 15k rows deep — so C/D/F are NOT
-        // reachable by crawling; the sub-B table needs the authoritative in-game/game-info source.
         var boardIds = new List<string>();
         foreach (var lv in new[] { 27, 26, 28, 25 })
         {
@@ -186,8 +160,6 @@ public sealed class Phoenix2GradeThresholdReconTests : IClassFixture<PiuGameSess
 
         var observations = new List<Observation>();
 
-        // Source A — the service account's own best scores. Guaranteed grade+score per card,
-        // but only covers whatever range this account has played.
         for (var page = 1; page <= 3; page++)
         {
             var url = $"https://piugame.com/my_page/my_best_score.php?&&page={page}";
@@ -200,9 +172,6 @@ public sealed class Phoenix2GradeThresholdReconTests : IClassFixture<PiuGameSess
             _output.WriteLine($"best-scores page {page}: {found.Count} graded rows");
         }
 
-        // Source B — busy per-song boards. A crowded level-20 board spans the whole grade
-        // spectrum on one page, so a handful of boards pins every boundary at once — IF the
-        // board rows carry grade images (reported below so we know either way).
         var boardIds = await CollectBoardIds(client, ct);
         _output.WriteLine($"collected {boardIds.Count} board ids");
         foreach (var boardId in boardIds.Take(12))
@@ -215,9 +184,6 @@ public sealed class Phoenix2GradeThresholdReconTests : IClassFixture<PiuGameSess
             _output.WriteLine($"board {boardId}: {found.Count} graded rows");
         }
 
-        // Source C — the authoritative grade table on the login-gated game-info page. Dump it
-        // so the exact official boundary numbers (if the page lists them) can be read straight
-        // from the source instead of inferred from observed score envelopes.
         foreach (var infoUrl in new[]
                  {
                      "https://piugame.com/game_info/basic_mode.php",
@@ -237,9 +203,8 @@ public sealed class Phoenix2GradeThresholdReconTests : IClassFixture<PiuGameSess
             }
 
         _output.WriteLine("");
-        Assert.NotEmpty(observations); // No graded rows anywhere = markup drift; investigate the dumps.
+        Assert.NotEmpty(observations);
 
-        // ---- Per-grade observed score envelope, ordered by grade ----
         _output.WriteLine("=== Observed score range per SITE grade (Phoenix 2) ===");
         _output.WriteLine($"{"grade",-6} {"count",6} {"min",10} {"max",10}   our code's range for that grade");
         foreach (var grade in Enum.GetValues<PhoenixLetterGrade>())
@@ -253,7 +218,6 @@ public sealed class Phoenix2GradeThresholdReconTests : IClassFixture<PiuGameSess
                 $"[{ourMin:N0} .. {ourMax:N0}]");
         }
 
-        // ---- Disagreements: the site says one grade, our thresholds say another ----
         var mismatches = observations
             .Where(o => PhoenixScore.From(o.Score).LetterGradeFor(MixEnum.Phoenix2) != o.SiteGrade)
             .OrderBy(o => o.Score)
@@ -266,7 +230,6 @@ public sealed class Phoenix2GradeThresholdReconTests : IClassFixture<PiuGameSess
                 $"  score {m.Score,10:N0}: site='{m.SiteGrade.GetName()}' ours='{PhoenixScore.From(m.Score).LetterGradeFor(MixEnum.Phoenix2).GetName()}'  ({m.Source})");
         if (mismatches.Count > 60) _output.WriteLine($"  ... and {mismatches.Count - 60} more");
 
-        // ---- Inferred boundaries: lowest score seen at each grade (the grade's floor) ----
         _output.WriteLine("");
         _output.WriteLine("=== Inferred grade FLOOR (lowest score observed at each grade) ===");
         foreach (var grade in Enum.GetValues<PhoenixLetterGrade>())
@@ -286,18 +249,6 @@ public sealed class Phoenix2GradeThresholdReconTests : IClassFixture<PiuGameSess
     private sealed record LowRowTarget(string Player, string Song, string TypeStem, int Level, int MirrorScore,
         int MirrorPlace);
 
-    // The complete set of sub-800k rows in the mirrored 2026-07-19 P2 snapshot (7 B-band, 1
-    // C-band across all 1,434 boards' top-300) — the only live rows that can pin the B and C
-    // floors, and 799,815 brackets the A floor from below.
-    //
-    // Refreshed from snapshot 9 (2026-08-02): the first three are the ONLY sub-500k rows that
-    // have ever appeared in the mirror, all on Gargoyle - FULL SONG - S21 at places 251–253.
-    // ⚠ A chart board holds TOP 300 and EVICTS as it fills — by 2026-08-08 that board had
-    // reached 300 entries and its cutline had risen to 888,407, so these three are already gone
-    // from the live site. They are kept as targets because "not found" is the informative
-    // result: it dates the eviction, and it is why the mirror snapshot is the only durable
-    // record of a low score. Boards still far from the 300 cap (Gargoyle D20 held 86 rows) keep
-    // their low rows visible, which is where the B floor can still be read.
     private static readonly LowRowTarget[] LowRowTargets =
     {
         new("SOUND#1770", "Gargoyle", "s", 21, 448852, 253),
@@ -319,14 +270,6 @@ public sealed class Phoenix2GradeThresholdReconTests : IClassFixture<PiuGameSess
     private static readonly Regex ListLevelDigitRegex =
         new(@"_num_([0-9])\.png", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
-    /// <summary>
-    ///     Reads the site-displayed grade art for the eight known sub-800k board rows (found by
-    ///     SQL over the mirror, which stores score+place but no grade). Each row is a direct
-    ///     (score, official-grade) sample in the range where our floors are still guesses:
-    ///     707,042 sits right on the guessed 700k B floor, and 799,815 brackets the 800k A
-    ///     floor from below. Boards are found via the list's search parameter, and rows are
-    ///     matched by profile name so an improved score still yields a (new) sample.
-    /// </summary>
     [LiveSiteFact]
     public async Task Phoenix2_sub800k_board_rows_pin_the_low_grade_floors()
     {
@@ -350,8 +293,6 @@ public sealed class Phoenix2GradeThresholdReconTests : IClassFixture<PiuGameSess
                 continue;
             }
 
-            // Learn rows-per-page from page 1, then jump to the mirror place's page (+/-1 —
-            // live places drift as new scores land).
             await Task.Delay(300, ct);
             var page1 = await Fetch(client,
                 $"https://piugame.com/leaderboard/over_ranking_view.php?no={boardId}&page=1", ct);
@@ -394,20 +335,6 @@ public sealed class Phoenix2GradeThresholdReconTests : IClassFixture<PiuGameSess
             "shifted too much since the mirror snapshot; re-derive targets from a fresh import.");
     }
 
-    /// <summary>
-    ///     The deepest board in the game, read to the bottom. SQL over the mirror (snapshot 9,
-    ///     2026-08-02) says <c>Gargoyle - FULL SONG - S21</c> is the ONLY Phoenix 2 chart board
-    ///     that reaches below 700k — 255 rows down to 448,852, and every sub-500k row in the
-    ///     entire mirror sits on it. Targeting individual known rows (as the sub800k fact does)
-    ///     wastes that: crawling the whole board yields a dense (score, grade) sample across the
-    ///     one score range where our floors are still guesses.
-    ///     <para>
-    ///         What it can settle: the D floor (500k) and C floor (600k) are owner-ratified
-    ///         working values, unobservable when the deepest row anywhere was 690,647. A row that
-    ///         renders D below 500,000 moves the floor; a row that renders F confirms the floor
-    ///         sits above that score. Anything landing in the 482,128–690,647 gap pins both.
-    ///     </para>
-    /// </summary>
     [LiveSiteFact]
     public async Task Phoenix2_deepest_board_read_to_the_bottom_pins_the_low_floors()
     {
@@ -415,18 +342,12 @@ public sealed class Phoenix2GradeThresholdReconTests : IClassFixture<PiuGameSess
         var client = await _fixture.GetAuthenticatedPhoenix2Client(ct);
         Directory.CreateDirectory(DumpDir);
 
-        // Level 21 has only the FULL SONG cut, so type+level identifies the board unambiguously
-        // among the eight Gargoyle boards.
         var probe = new LowRowTarget("", "Gargoyle", "s", 21, 0, 0);
         var listHtml = await Fetch(client,
             $"https://piugame.com/leaderboard/over_ranking.php?lv=&search={Uri.EscapeDataString(probe.Song)}", ct);
         var boardId = FindBoardId(listHtml, probe);
         Assert.True(boardId != null, "Could not locate the Gargoyle - FULL SONG - S21 board from the list search.");
 
-        // ⚠ over_ranking_view.php IGNORES ?page= — it serves the whole board in one document
-        // ("TOP 300" in its own header, and the markup carries no pagination links at all).
-        // Learned 2026-08-08 by crawling 40 pages and getting the identical 300 rows every time;
-        // stop as soon as a page repeats so this stays one request in practice.
         var observations = new List<Observation>();
         var seenPages = new HashSet<string>();
         for (var page = 1; page <= 40; page++)
@@ -475,7 +396,6 @@ public sealed class Phoenix2GradeThresholdReconTests : IClassFixture<PiuGameSess
                               $"{(int)g.GetMinimumScoreFor(MixEnum.Phoenix2),11:N0}  {band.Count}");
         }
 
-        // The floor a grade's lowest observed score implies, against the value we ship.
         _output.WriteLine("");
         var mismatches = observations
             .Where(o => o.SiteGrade != PhoenixScore.From(o.Score).LetterGradeFor(MixEnum.Phoenix2))
@@ -580,8 +500,6 @@ public sealed class Phoenix2GradeThresholdReconTests : IClassFixture<PiuGameSess
             var stem = gradeMatch.Groups[1].Value.ToLowerInvariant();
             if (!GradeByStem.TryGetValue(stem, out var grade)) continue;
 
-            // The score is the largest 4+ digit number in the row's visible text (avatar urls
-            // and image dimensions are in attributes, not InnerText).
             var text = HtmlEntity.DeEntitize(row.InnerText ?? "");
             var best = 0;
             foreach (Match m in ScoreDigitsRegex.Matches(text))

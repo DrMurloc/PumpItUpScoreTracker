@@ -14,24 +14,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The Community Tools rollout notice reports a change the rollout made to a profile that
-///     already existed, so it is addressed to accounts that predate it and to nobody else. A new
-///     account is recognised by its arrival on <c>/Setup</c>, where the notice retires itself: it
-///     is modal, and a scrim there covers the one screen a first-run player has to use.
-///     <para>
-///         An account that predates <c>/Setup</c> has no completion flag either, so the audience
-///         test cannot be "has this account finished setup?" — that question reads every
-///         long-standing player as brand new, which is the whole point of the pair of facts below.
-///     </para>
-///     <para>
-///         Rendered markup is NOT the observable here: an inline MudDialog portals through
-///         MudDialogProvider, which a component-under-test's tree does not have, so the markup is
-///         empty whether the notice fired or not — an assertion on it passes for the wrong
-///         reason. What separates the two paths is that a notice which decides it is relevant
-///         asks whether the player already opted out; a suppressed one returns before that.
-///     </para>
-/// </summary>
 public sealed class CommunityToolsAnnouncementTests : ComponentTestBase
 {
     private const string SeenKey = "CommunityToolsAnnouncementSeen";
@@ -42,7 +24,6 @@ public sealed class CommunityToolsAnnouncementTests : ComponentTestBase
     public CommunityToolsAnnouncementTests()
     {
         CurrentUser.Setup(c => c.IsLoggedIn).Returns(true);
-        // Public, so the relevance check runs all the way to the opt-out query.
         CurrentUser.Setup(c => c.User).Returns(new User(Guid.NewGuid(), Name.From("Jordan"), true, null,
             new Uri("https://example.invalid/a.png"), null));
         _mediator.Setup(m => m.Send(It.IsAny<GetShareWithAllToolsQuery>(), It.IsAny<CancellationToken>()))
@@ -70,10 +51,6 @@ public sealed class CommunityToolsAnnouncementTests : ComponentTestBase
         AssertConsidered(Times.Never());
     }
 
-    /// <summary>
-    ///     …and retires it there rather than deferring it, so finishing setup does not hand the
-    ///     player a rollout notice about a change that was never made to their account.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "SETUP-010")]
     public void RetiresTheNoticeForANewAccount()
@@ -85,12 +62,6 @@ public sealed class CommunityToolsAnnouncementTests : ComponentTestBase
         _uiSettings.Verify(u => u.SetSetting(SeenKey, "true", It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     The audience test, stated directly: an account old enough to have never seen
-    ///     <c>/Setup</c> still gets the notice. Its completion flag is deliberately left unstubbed
-    ///     — the component must reach this conclusion without consulting it, because every account
-    ///     that predates the page is missing that flag exactly as a brand-new one is.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "SHARE-013")]
     public void ConsidersTheNoticeForAnAccountThatNeverWalkedSetup()

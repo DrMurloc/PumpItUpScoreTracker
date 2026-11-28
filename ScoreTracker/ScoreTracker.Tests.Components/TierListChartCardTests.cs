@@ -14,8 +14,6 @@ namespace ScoreTracker.Tests.Components;
 
 public sealed class TierListChartCardTests : ComponentTestBase
 {
-    // The card nests DifficultyBubble, which gates its tooltip on RendererInfo.IsInteractive
-    // and throws when bUnit leaves that unset.
     public TierListChartCardTests()
     {
         this.RenderInteractive();
@@ -25,7 +23,6 @@ public sealed class TierListChartCardTests : ComponentTestBase
     [Trait("Verifies", "PERSTL-013")]
     public void TheProjectedLineNamesWhoseNumberItIs()
     {
-        // A bare score beside the player's own reads as a target somebody set for them.
         var cut = Render(showProjected: true, projected: 962_400);
 
         Assert.Contains("962,400", cut.Markup);
@@ -36,8 +33,6 @@ public sealed class TierListChartCardTests : ComponentTestBase
     [Trait("Verifies", "PERSTL-013")]
     public void AChartNobodyAtYourLevelHasPlayedSaysSoRatherThanGoingBlank()
     {
-        // The absence has to be stated. A line that simply vanishes reads as the chart having
-        // no data at all, and a zero would be a number nobody produced.
         var cut = Render(showProjected: true, projected: null);
 
         Assert.Contains("projected", cut.Markup);
@@ -67,8 +62,6 @@ public sealed class TierListChartCardTests : ComponentTestBase
     [Trait("Verifies", "TIERS-017")]
     public async Task TappingTheScoreDoesNotOpenDetails()
     {
-        // The head strip opens details and the score sits inside it; the score stops the tap so
-        // the standing popover, not the dialog, is what a tap on the number gets (D17).
         var opened = 0;
         var cut = RenderScored(new PeerStanding(93, 93, 5, 0, 0, Array.Empty<PeerStandingSource>(), null),
             onOpen: EventCallback.Factory.Create<Guid>(this, _ => opened++));
@@ -82,8 +75,6 @@ public sealed class TierListChartCardTests : ComponentTestBase
     [Fact]
     public void APrintedValueSharesTheNamesLineSoALongNameStopsWhereTheValueStarts()
     {
-        // The value takes the end of the name's line, not the jacket corner, so the name is what
-        // gives way when the two do not fit side by side.
         var cut = RenderComponent<TierListChartCard>(p => p
             .Add(x => x.Chart, ProbeChart())
             .Add(x => x.CornerBadge, "+18")
@@ -101,10 +92,6 @@ public sealed class TierListChartCardTests : ComponentTestBase
     [Trait("Verifies", "VIDEO-001")]
     public void TheJacketOpensTheChartAndNothingElse()
     {
-        // The jacket USED to carry a full-bleed play button (inset: 0) that opened the details
-        // dialog with the video autoplaying, so clicking the artwork played a song instead of
-        // opening the chart, and hovering it put a glyph over the art. Both gone (owner,
-        // 2026-09-12) - the jacket is the way in, and the only way in it offers.
         var cut = RenderScored(null);
 
         Assert.DoesNotContain("tier-chart-card-play", cut.Markup);
@@ -114,9 +101,6 @@ public sealed class TierListChartCardTests : ComponentTestBase
     [Fact]
     public void TheNameComesBeforeTheScoreInTheReadingOrder()
     {
-        // The name is lifted out of the head's flow by CSS so it cannot push the score off the
-        // jacket's edge, but it must still be READ first: it says what the card is about, and a
-        // screen reader takes the DOM order, not the painted one.
         var cut = RenderComponent<TierListChartCard>(p => p
             .Add(x => x.Chart, ProbeChart())
             .Add(x => x.ShowName, true)
@@ -134,9 +118,6 @@ public sealed class TierListChartCardTests : ComponentTestBase
     [Trait("Verifies", "TIERS-015")]
     public void ToDoOutranksAPassOnTheBorder()
     {
-        // Every other border state REPORTS something about the chart; To-Do is the one the
-        // player put there (owner, 2026-09-12: it "overwrites other boarder colors"). A flag you
-        // cannot see on a chart you have already passed is a flag that does not work.
         var cut = RenderComponent<TierListChartCard>(p => p
             .Add(x => x.Chart, ProbeChart())
             .Add(x => x.Passed, true)
@@ -150,8 +131,6 @@ public sealed class TierListChartCardTests : ComponentTestBase
     [Trait("Verifies", "TIERS-015")]
     public void ToDoOutranksACustomStateBorderToo()
     {
-        // The Hardmode pool paints its fifty gold through CustomStateClass. A To-Do on one of
-        // those still has to read as a To-Do.
         var cut = RenderComponent<TierListChartCard>(p => p
             .Add(x => x.Chart, ProbeChart())
             .Add(x => x.CustomStateClass, "tier-chart-card-top50")

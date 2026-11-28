@@ -191,8 +191,6 @@ public sealed class HomePageLayoutSagaTests
     [Trait("Verifies", "HOME-011")]
     public async Task SwapTradesOrdinalsAndTouchesNothingElse()
     {
-        // The drag semantic (field-test round 1): A and B trade places; the widget
-        // between them is untouched — no insertion shifting.
         var ctx = new LayoutContext();
         var a = Widget("a", 0);
         var b = Widget("b", 1);

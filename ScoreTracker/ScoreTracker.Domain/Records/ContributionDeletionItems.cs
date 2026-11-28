@@ -1,9 +1,5 @@
 namespace ScoreTracker.Domain.Records;
 
-/// <summary>
-///     What a player asked to remove from the things they have contributed to other people's
-///     views of the game — votes, ratings, challenge entries, tournament results, memberships.
-/// </summary>
 [Flags]
 public enum ContributionDeletionItems
 {

@@ -18,16 +18,6 @@ namespace ScoreTracker.Tests.Components;
 
 public sealed class RandomizerSettingsPanelTests : ComponentTestBase
 {
-    // Every fact here drives the panel through ClickAsync/ChangeAsync rather than the
-    // synchronous Click()/Change(). The synchronous overloads post the event to the
-    // renderer's dispatcher and return without waiting for it, so on a busy thread pool
-    // the assertion on the next line reads the pre-event render — and a tap that depends
-    // on the one before it (open Advanced, then open the selector, then pick a level)
-    // reads a screen the earlier tap has not drawn yet.
-
-    // The selector popup renders through MudPopoverProvider (same as on the live page,
-    // where MainLayout hosts it), so the fragment carries a provider sibling and facts
-    // search the whole fragment.
     private IRenderedFragment Render(RandomSettings settings,
         MixEnum mix = MixEnum.Phoenix, bool loggedIn = true)
     {
@@ -60,7 +50,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
         var settings = new RandomSettings();
         var cut = Render(settings);
 
-        // Presets are 3/5/7/10 in order.
         await cut.FindAll(".rand-count-preset")[2].ClickAsync(new MouseEventArgs());
 
         Assert.Equal(7, settings.Count);
@@ -99,9 +88,7 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
         var cut = Render(WithSinglesRange(15, 18));
         await cut.Find(".rand-advanced-toggle").ClickAsync(new MouseEventArgs());
 
-        // Weighted Levels, Minimum Counts, Personal Scores — all visible, no opt-in toggles.
         Assert.Equal(3, cut.FindAll(".rand-adv-section").Count);
-        // Slider mode: no weight rows yet, just the entry button.
         Assert.Empty(cut.FindAll(".weight-row"));
         Assert.NotEmpty(cut.FindAll(".weight-add-btn"));
     }
@@ -116,7 +103,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
 
         await cut.Find(".weight-add-btn").ClickAsync(new MouseEventArgs());
 
-        // The sliders' range arrives highlighted; looking around changes nothing.
         Assert.Equal(4, cut.FindAll(".folder-picker-current").Count);
         Assert.Empty(cut.FindAll(".weight-row"));
         Assert.Empty(cut.FindAll(".rand-owned-note"));
@@ -135,7 +121,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
             .ClickAsync(new MouseEventArgs());
 
         Assert.Equal(1, settings.LevelWeights[20]);
-        // Weighted mode: rows for 15-18 + 20, and the basic controls hand over.
         Assert.Equal(5, cut.FindAll(".weight-row").Count);
         Assert.NotEmpty(cut.FindAll(".rand-owned-note"));
     }
@@ -144,7 +129,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     [Trait("Verifies", "DRAWSET-008")]
     public async Task BackToSlidersTakesTwoTapsAndSnapsToTheContiguousRange()
     {
-        // Gaps + a weight above 1: weighted mode derives itself on.
         var settings = WithSinglesRange(15, 15);
         settings.LevelWeights[18] = 3;
         var cut = Render(settings);
@@ -169,11 +153,9 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
         var settings = WithSinglesRange(15, 18);
         var cut = Render(settings);
 
-        // Basic filters now — no Advanced expansion needed.
-        await cut.FindAll(".rand-song-chips .rand-grade-chip")[0].ClickAsync(new MouseEventArgs()); // Arcade off
+        await cut.FindAll(".rand-song-chips .rand-grade-chip")[0].ClickAsync(new MouseEventArgs());
         Assert.Equal(0, settings.SongTypeWeights[SongType.Arcade]);
 
-        // Turning the rest off leaves the final type lit.
         await cut.FindAll(".rand-song-chips .rand-grade-chip")[1].ClickAsync(new MouseEventArgs());
         await cut.FindAll(".rand-song-chips .rand-grade-chip")[2].ClickAsync(new MouseEventArgs());
         await cut.FindAll(".rand-song-chips .rand-grade-chip")[3].ClickAsync(new MouseEventArgs());
@@ -199,7 +181,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
         settings.LetterGrades.Add(PhoenixLetterGrade.SSS);
         var cut = Render(settings, MixEnum.XX);
 
-        // Advanced derives itself open from the data; XX shows the reason.
         Assert.NotEmpty(cut.FindAll(".rand-gated-reason"));
         Assert.Empty(cut.FindAll(".rand-personal-segs"));
     }
@@ -228,8 +209,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
 
         Assert.True(settings.AllowRepeats);
     }
-
-    // ── The patches a draw may pull from (docs/design/chart-versions.md §4) ─────────────────
 
     private void SeedVersions(params (string Name, int Order)[] versions)
     {
@@ -302,8 +281,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
         Assert.Empty(settings.Versions);
     }
 
-    // ── The channels a draw may pull from (docs/design/song-channels.md §5) ────────────────
-
     private void SeedChannels(params Channel[] channels)
     {
         Mediator.Setup(m => m.Send(It.IsAny<GetMixChannelsQuery>(), It.IsAny<CancellationToken>()))
@@ -331,7 +308,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
         var cut = Render(settings);
         cut.WaitForAssertion(() => Assert.Equal(4, cut.FindAll(".rand-channel-chips .rand-grade-chip").Count));
         Assert.Contains("Nothing picked draws from every channel.", cut.Markup);
-        // The mix's own set, in the game's order, by display name.
         Assert.Equal(new[] { "Channel: Original", "Channel: K-Pop", "Channel: World Music", "Channel: Xross" },
             cut.FindAll(".rand-channel-chips .rand-grade-chip").Select(c => c.TextContent.Trim()));
 
@@ -359,8 +335,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
             .QuerySelectorAll(".rand-through-btn").First(b => b.TextContent.Trim() == "Clear").ClickAsync(new MouseEventArgs());
         Assert.Empty(settings.Channels);
     }
-
-    // ── Minimum Counts: Buckets ─────────────────────────────────────────────────────────────
 
     private static Task TapBuckets(IRenderedFragment cut)
     {
@@ -391,7 +365,6 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     [Trait("Verifies", "DRAWSET-014")]
     public async Task ABucketKeyThatIsNotABucketRendersAsARemovableRow()
     {
-        // A minimum derives Advanced open, so the mode buttons are on screen from the start.
         var settings = WithSinglesRange(15, 18);
         settings.CustomMinimums[""] = 1;
         var cut = Render(settings);

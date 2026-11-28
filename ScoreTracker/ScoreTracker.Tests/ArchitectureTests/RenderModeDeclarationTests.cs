@@ -20,30 +20,13 @@ public sealed class RenderModeDeclarationTests
     /// <summary>Pages that render static SSR by design (the SSR ladder's PR-4 onward).</summary>
     private static readonly HashSet<string> StaticPages = new(StringComparer.Ordinal)
     {
-        // The chart page: real HTML for crawlers, its circuit-needing sections islanded
-        // (docs/design/chart-details-overhaul.md).
         "ChartDetails.razor",
-        // The branded 404: pure links and a static image — nothing needs a circuit.
         "NotFound.razor",
-        // The unmatched-route catch-all: renders nothing itself, it routes into NotFound.
         "NotFoundCatchAll.razor",
-        // The challenges hub: real HTML for crawlers, its dialogs islanded
-        // (docs/specs/weekly-challenge/weekly-charts.md).
         "Competition/WeeklyCharts.razor",
-        // The PUMBILITY formula page: the formula, constants and tables are real HTML; the
-        // three interactions are a vanilla script, so it runs no circuit at all
-        // (docs/design/pumbility-calculator.md D2).
         "Tools/PumbilityCalculator.razor",
-        // The Phoenix score page: formula, cutoffs and the measured sections are real HTML;
-        // the live calculator, dialog and toggles are a vanilla script
-        // (docs/design/phoenix-score-calculator.md D2).
         "Tools/PhoenixCalculator.razor",
-        // The March of Murlocs season page: the boards are real crawlable HTML and a past season
-        // never changes; the Past-seasons dialog is its one island
-        // (docs/design/march-of-murlocs.md §11.2).
         "Competition/MarchOfMurlocs/Season.razor",
-        // The rules of record: fixed copy and inline SVG from the published tables, one
-        // canonical URL for a crawler and a share card (docs/design/march-of-murlocs.md §11.11).
         "Competition/MarchOfMurlocs/Rules.razor"
     };
 

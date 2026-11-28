@@ -32,7 +32,6 @@ else
 {
     <MudPaper Class="pa-3">
         <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="flex-wrap">
-            @* The one place the full TAG#1234 belongs — this page is that account. *@
             <HubPlayerChip Player="_profile.Player" ShowTag="true"/>
             @if (_profile.PlayerType != null)
             {
@@ -118,15 +117,10 @@ else
             </MudGrid>
         }
 
-        @* Only for a player holding a single or a double the catalog knows: co-op rows alone
-           are no PUMBILITY pool, and would leave the section an empty grid. *@
         @if (HasPool(AllPools))
         {
             <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2" Class="mt-3 flex-wrap">
                 <MudText Typo="Typo.overline">@L["Top 50"]</MudText>
-                @* The board select only where the snapshot publishes per-type PUMBILITY boards.
-                   Co-op is not offered: it is not PUMBILITY. A board the player holds no charts
-                   on is greyed out rather than offered as an empty list. *@
                 @if (SplitsByType)
                 {
                     <MudSelect T="string" Value="_pool" ValueChanged="SetPool" Label="@L["Board"]" Dense="true"
@@ -148,9 +142,6 @@ else
             @L["Chart board placements"] · @_profile.BoardsInTop
         </MudText>
 
-        @* The rail is the only thing on this table that needs explaining, so it explains itself
-           where it appears rather than in a key somewhere else on the page. It shows up only
-           when there is a marked row to explain. *@
         @if (_profile.Placements.Any(r => r.IsSupplemented))
         {
             <div class="olb-supp-legend">
@@ -163,10 +154,6 @@ else
             <MudTextField T="string" @bind-Value="_placementFilter" Label="@L["Find a song"]" Immediate="true"
                           Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"
                           Clearable="true" Style="max-width:260px"/>
-            @* piugame publishes chart boards for level 20 and up, so a lower folder can never
-               hold a placement — the grid greys those out and the ◄ ► steppers skip past them.
-               Co-op is exempt: its folder number is how many players a chart takes, not a
-               difficulty, so every co-op folder is 2 through 5 and all of them have boards. *@
             <FolderPicker Category="_folder" Mix="Mix" Level="_folderLevel" FolderChanged="SetFolder"
                           IsMissing="Unboarded"></FolderPicker>
             @if (_folderLevel != null)
@@ -243,8 +230,6 @@ else
     [Parameter] public bool Supplemented { get; set; }
     [Parameter] public IDictionary<Guid, Chart> Charts { get; set; } = new Dictionary<Guid, Chart>();
 
-    // Two-way selection: the hub preselects (Boards links, ?player= deep links) and hears
-    // every change back, so the choice survives the tab being disposed and re-created.
     [Parameter] public string? Selected { get; set; }
     [Parameter] public EventCallback<string> SelectedChanged { get; set; }
 
@@ -261,8 +246,6 @@ else
     private ApexChartOptions<HistoryPoint> _lineOptions = new();
     private ApexChartOptions<HistoryPoint> _rankOptions = new();
 
-    // Frozen, whisper-grid canvases in the popularity-page vocabulary: no zoom or drag
-    // capture, no vertical gridlines, no crosshair — these charts are glances.
     private ApexChartOptions<HistoryPoint> GlanceOptions()
     {
         var options = ApexChartTheming.BaseOptions<HistoryPoint>(MixThemes.PaletteFor(Mix));
@@ -283,8 +266,6 @@ else
         _rankOptions.Yaxis = new List<YAxis> { new() { Reversed = true, DecimalsInFloat = 0 } };
         _names = (await Mediator.Send(new GetOfficialPlayerNamesQuery(Mix, Supplemented))).ToArray();
 
-        // Nothing picked yet: land on your own board tag when the account is linked,
-        // otherwise on whoever tops the combined ranking board.
         if (string.IsNullOrWhiteSpace(Selected))
         {
             var defaultTag = CurrentUser.IsLoggedIn
@@ -298,13 +279,8 @@ else
 
     private const string AllPools = "All";
 
-    /// <summary>
-    ///     Whether the snapshot publishes PUMBILITY boards per chart type, so the Top 50 can be
-    ///     read pool by pool. The profile says which pools exist; the mix is never asked.
-    /// </summary>
     private bool SplitsByType => _profile?.Pools?.Any(p => p.Type != AllPools) == true;
 
-    /// <summary>Whether the player holds any chart the named board's Top 50 can show.</summary>
     private bool HasPool(string pool) =>
         _profile != null && HubRankingsTopCharts.HasPool(_profile, Charts, pool);
 
@@ -324,8 +300,6 @@ else
 
     protected override async Task OnParametersSetAsync()
     {
-        // Flipping the reading re-reads the same player rather than resetting the page:
-        // the point of the switch is to see what changes about THEM.
         if (_loadedSupplemented != null && _loadedSupplemented != Supplemented)
         {
             _loadedSupplemented = Supplemented;
@@ -341,8 +315,6 @@ else
 
     internal async Task SelectPlayer(string username)
     {
-        // A new player starts on the combined pool: the last one's Singles pick is not a
-        // question this player was asked.
         if (username != _selected) _pool = AllPools;
         _selected = username;
         _profile = null;
@@ -356,8 +328,6 @@ else
 
         _loadingProfile = true;
         _profile = await Mediator.Send(new GetOfficialPlayerProfileQuery(Mix, username, Supplemented));
-        // A re-read can empty the chosen board (switching Supplemented off takes the PIU Scores
-        // rows away), and a greyed-out board cannot stay selected.
         if (!HasPool(_pool)) _pool = AllPools;
         _pumbilityHistory = _profile?.History
                                 .Where(h => h.Pumbility != null)
@@ -380,17 +350,8 @@ else
         return Charts.TryGetValue(record.ChartId, out var chart) ? (string)chart.Song.Name : string.Empty;
     }
 
-    /// <summary>
-    ///     The lowest difficulty piugame ranks. Its chart boards are the "20 and above" window,
-    ///     so nothing below this has a board to place on in either reading.
-    /// </summary>
     private const int FirstBoardedLevel = 20;
 
-    /// <summary>
-    ///     Folders with no board behind them. Co-op is never one: its folder number counts
-    ///     players (2–5), not difficulty, so comparing it against a difficulty floor would
-    ///     disable the whole tab.
-    /// </summary>
     private static bool Unboarded(ScoreTracker.SharedKernel.Enums.ChartTypeCategory category, int level) =>
         category != ScoreTracker.SharedKernel.Enums.ChartTypeCategory.CoOp && level < FirstBoardedLevel;
 
@@ -399,12 +360,6 @@ else
         ScoreTracker.SharedKernel.Enums.ChartTypeCategory.Single;
     private int? _folderLevel;
 
-    /// <summary>
-    ///     Search matches the song, not the chart: a player looking for "Bee" wants both its
-    ///     singles and its doubles rows, and the difficulty is already a column they can sort.
-    ///     A chart the catalog has no entry for keeps its row while the box is empty and drops
-    ///     out of a search rather than matching everything.
-    /// </summary>
     private IEnumerable<OfficialPlayerChartRecord> FilteredPlacements =>
         (_profile?.Placements ?? Array.Empty<OfficialPlayerChartRecord>())
         .Where(r => string.IsNullOrWhiteSpace(_placementFilter)

@@ -3,10 +3,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     The comment link gate. Everything here is a case where a sloppier rule would hand an
-///     attacker the blue "this is fine" treatment on a host nobody vetted.
-/// </summary>
 public sealed class LinkTrustTests
 {
     private static bool Trusted(string url, params string[] toolHosts)
@@ -31,11 +27,9 @@ public sealed class LinkTrustTests
     }
 
     [Theory]
-    // The whole reason the match is on a dot boundary rather than EndsWith.
     [InlineData("https://youtube.com.evil.tld/watch")]
     [InlineData("https://notyoutube.com/watch")]
     [InlineData("https://evilyoutu.be/abc")]
-    // A sibling of the pattern archive is not the pattern archive.
     [InlineData("https://anyhowstep.com/")]
     [InlineData("https://stepcharts.example.net/pattern/2201")]
     [Trait("Verifies", "CLINK-004")]
@@ -49,7 +43,6 @@ public sealed class LinkTrustTests
     public void APublicToolIsTrustedOnItsExactHostOnly()
     {
         Assert.True(Trusted("https://tools.example.com/piu", "tools.example.com"));
-        // A maker who owns one subdomain does not own the apex, let alone its neighbours.
         Assert.False(Trusted("https://evil.example.com/piu", "tools.example.com"));
         Assert.False(Trusted("https://example.com/piu", "tools.example.com"));
     }

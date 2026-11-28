@@ -5,11 +5,6 @@
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 @namespace ScoreTracker.Web.Components
 
-@* Half the chart is holds (design doc D11–D13): hold ticks are perfects for as long as the
-   hold is held, and from level 15 up they are about half of every chart's judgements. Hold
-   density is one of the levers score difficulty is tuned with — and some charts simply are
-   hold songs, which is what the extremes lists show. The numbers are derived estimates and
-   the section says so (owner-required, D7/D12). *@
 <section class="sc-sec" id="sc-holds">
     <div class="sc-sec-head">
         <h2 class="sc-h2">@L["Half the chart is holds"]</h2>
@@ -96,10 +91,6 @@
     private const double MaxShare = .8;
     private const string F = "0.##";
 
-    /// <summary>
-    ///     Good-spam floors at 1e6 × (h + 0.199(1−h)); a passing F needs under 500,000, which
-    ///     solves to a tick share of 37.6%.
-    /// </summary>
     private const double PassingFCeiling = .376;
 
     [Parameter, EditorRequired] public ScoreCalculatorModel Model { get; set; } = default!;
@@ -108,7 +99,6 @@
     private double X(int index) => PadLeft + (index + .5) * Slot;
     private static double Y(double share) => PadTop + (1 - share / MaxShare) * (Height - PadTop - PadBottom);
 
-    /// <summary>Razor reserves the literal &lt;text&gt; tag, so SVG labels render through markup.</summary>
     private static MarkupString SvgLabel(double x, double y, string anchor, string cssClass, string content)
     {
         return (MarkupString)($"<text x=\"{x:0.##}\" y=\"{y:0.##}\" text-anchor=\"{anchor}\" " +

@@ -5,11 +5,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     The top of a ladder reaches for the perfect game: SSS+ on a Phoenix mix, SSS on Rise, whose
-///     ladder has no plus tiers. Asking the enum's top value instead threw for every Rise score at
-///     SSS wherever a score rendered (the bug check's finding).
-/// </summary>
 public sealed class GradeProgressRiseTests
 {
     [Theory]

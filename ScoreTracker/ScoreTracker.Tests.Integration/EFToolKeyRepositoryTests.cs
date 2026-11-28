@@ -4,14 +4,6 @@ using ScoreTracker.Tests.Integration.Fixtures;
 
 namespace ScoreTracker.Tests.Integration;
 
-/// <summary>
-///     Keys and invite links against a real database.
-///     <para>
-///         The note on an invite link is the maker's own reminder of where they posted it, so it has
-///         to survive a round trip through a real column with real collation — an in-memory
-///         repository would prove nothing about a nullable nvarchar that a migration just added.
-///     </para>
-/// </summary>
 [Collection(IntegrationTestCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class EFToolKeyRepositoryTests : IAsyncLifetime
@@ -68,10 +60,6 @@ public sealed class EFToolKeyRepositoryTests : IAsyncLifetime
         Assert.Null(Assert.Single(await Repository.GetInviteCodes(AToolId)).Note);
     }
 
-    /// <summary>
-    ///     The tool id is part of the predicate, not decoration: a maker must not be able to write
-    ///     onto someone else's link by knowing its code.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "CONSOLE-022")]
     public async Task ANoteIsNotWrittenThroughTheWrongTool()
@@ -84,7 +72,6 @@ public sealed class EFToolKeyRepositoryTests : IAsyncLifetime
         Assert.Null(Assert.Single(await Repository.GetInviteCodes(AToolId)).Note);
     }
 
-    /// <summary>A revoked link is gone from the console, note and all.</summary>
     [Fact]
     [Trait("Verifies", "CONSOLE-022")]
     public async Task ARevokedLinkIsNoLongerListed()
@@ -99,10 +86,6 @@ public sealed class EFToolKeyRepositoryTests : IAsyncLifetime
         Assert.Null(await Repository.ResolveToolByInviteCode(code));
     }
 
-    /// <summary>
-    ///     Oldest first, so the list does not reshuffle under the maker when they edit a note —
-    ///     which is exactly when they are reading the row above it.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "CONSOLE-022")]
     public async Task LinksComeBackOldestFirst()
@@ -117,10 +100,6 @@ public sealed class EFToolKeyRepositoryTests : IAsyncLifetime
         Assert.Equal(new[] { first, second }, codes);
     }
 
-    /// <summary>
-    ///     Rotating the minted prefix must not invalidate a key someone is already holding: the
-    ///     stored hash covers the whole string, so both shapes have to reach the database.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "APIAUTH-004")]
     public async Task AKeyOnEitherPrefixResolvesToItsTool()
@@ -142,11 +121,6 @@ public sealed class EFToolKeyRepositoryTests : IAsyncLifetime
         Assert.Equal(AToolId, (await Repository.ResolveToolByKeyHash(ApiKeyMint.HashOf(legacy), Now))?.ToolId);
     }
 
-    /// <summary>
-    ///     A live key is stamped on every resolve — the maker's only proof it carries traffic — and
-    ///     a revoked one resolves to nothing at all, which is indistinguishable from a key that
-    ///     never existed.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "APIAUTH-004")]
     [Trait("Verifies", "CONSOLE-018")]
@@ -170,7 +144,6 @@ public sealed class EFToolKeyRepositoryTests : IAsyncLifetime
         Assert.Null(keys.Single(k => k.Name == "gone").LastUsedAt);
     }
 
-    /// <summary>Named so the console can say which key bounced, but never stamped: it carried nothing.</summary>
     [Fact]
     [Trait("Verifies", "APIAUTH-004")]
     [Trait("Verifies", "CONSOLE-018")]

@@ -21,11 +21,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     The observation path: what the recent window and the best list's stage breaks become in
-///     the journal. Combo and the note-count tripwire are the same code the record path uses,
-///     pinned here for the shape they take on an observation.
-/// </summary>
 public sealed class RecordObservedPlaysHandlerTests
 {
     private static readonly Guid UserId = Guid.NewGuid();
@@ -55,9 +50,6 @@ public sealed class RecordObservedPlaysHandlerTests
     [Fact]
     public async Task ABestListStageBreakArrivesWithNoBreakdownAndIsKeptAsAPlay()
     {
-        // The Phoenix 2 best list holds a stage break as a chart's first attempt: a date, no
-        // judgement table, a running number we do not keep. What survives is that the play
-        // happened.
         var ctx = new HandlerContext();
 
         await ctx.Handler.Handle(Command(new RecordObservedPlaysCommand.ObservedPlay(ChartId, null, null, true,
@@ -122,8 +114,6 @@ public sealed class RecordObservedPlaysHandlerTests
     [Trait("Verifies", "HISTORY-006")]
     public async Task APassOnAChartWithNoCountIsSolvedAgainstItsOwnTotalAndABreakIsNot()
     {
-        // The catalog has no count for the chart. A pass judges every note, so its own 1,078 is
-        // the denominator; the break beside it may have stopped short, so it waits for the catalog.
         var ctx = new HandlerContext();
         var counts = new JudgementCounts(1028, 30, 12, 6, 2);
         var screen = new ScoreScreen(1028, 30, 12, 6, 2, 410);
@@ -161,7 +151,6 @@ public sealed class RecordObservedPlaysHandlerTests
     [Fact]
     public async Task ADriftedChartIsNamedOncePerImportNotOncePerPlay()
     {
-        // A window holds several runs of the same song; the drift is one fact about the chart.
         var ctx = new HandlerContext();
         var counts = new JudgementCounts(900, 40, 5, 2, 3);
         ctx.GivenNoteCount(ChartId, 1000);
@@ -190,18 +179,12 @@ public sealed class RecordObservedPlaysHandlerTests
             It.IsAny<Exception?>(), It.IsAny<Func<It.IsAnyType, Exception?, string>>()), Times.Never);
     }
 
-    // PlayedAt is inside this quarter, so a play judged on its own date lands in it.
     private static readonly SeasonId Season = SeasonId.From(PlayedAt.Year, (PlayedAt.Month - 1) / 3 + 1);
 
     [Fact]
     [Trait("Verifies", "SEASON-007")]
     public async Task ABrokenRunDoesNotBecomeASeasonalBestForAPlayerWhoOptedOut()
     {
-        // Every dated play is journaled either way — a fail is history — but the all-time best list
-        // has always filtered breaks out for a player who unticked "record broken scores as your
-        // best", and a seasonal best is a best. Without this they collect broken seasonal bests on
-        // every chart they have not passed in-window, and each one counts the chart as PLAYED for
-        // their seasonal folder completion (D38).
         var ctx = new HandlerContext();
         ctx.GivenNoteCount(ChartId, 1000);
 
@@ -212,7 +195,6 @@ public sealed class RecordObservedPlaysHandlerTests
 
         ctx.SeasonRecords.Verify(r => r.UpdateBestAttempt(It.IsAny<MixEnum>(), It.IsAny<Guid>(),
             It.IsAny<RecordedPhoenixScore>(), It.IsAny<SeasonId>(), It.IsAny<CancellationToken>()), Times.Never);
-        // Still journaled: the opt-out governs what counts as a best, not what happened.
         ctx.Journal.Verify(j => j.AppendObservations(
             It.Is<IReadOnlyList<ScoreJournalEntry>>(e => e.Count == 1), It.IsAny<CancellationToken>()), Times.Once);
     }
@@ -243,8 +225,6 @@ public sealed class RecordObservedPlaysHandlerTests
     [Trait("Verifies", "HISTORY-007")]
     public async Task AStageBreakTheLifebarCannotExplainCarriesItsPassCommand()
     {
-        // Iolite Sky D21, the owner's own Pass SSS+ run: 806 perfects, one great, four misses,
-        // 81% of the way in. The bar was never close to empty.
         var ctx = new HandlerContext();
         ctx.GivenChart(ChartId, 1000, 21);
 
@@ -276,8 +256,6 @@ public sealed class RecordObservedPlaysHandlerTests
     [Trait("Verifies", "HISTORY-007")]
     public async Task ACoOpStageBreakIsNeverClassified()
     {
-        // A co-op chart's Level is the player count, so the life bar the solver would size from
-        // it is fabricated. Judgements that would flag on any other chart make no claim here.
         var ctx = new HandlerContext();
         ctx.GivenCoOpChart(ChartId, 1000, playerCount: 2);
 
@@ -309,9 +287,6 @@ public sealed class RecordObservedPlaysHandlerTests
     [Trait("Verifies", "HISTORY-008")]
     public async Task ReplaysOfAChartInOneImportAreSolvedTogether()
     {
-        // Two runs of one chart in the same window. Alone, the six-miss run guesses SSS and matches
-        // Marvelous Game; the replay could only have crossed SSS+ and matches no plate, so the first
-        // run is re-solved to the command both share.
         var ctx = new HandlerContext();
         ctx.GivenChart(ChartId, 1000, 26);
 
@@ -331,8 +306,6 @@ public sealed class RecordObservedPlaysHandlerTests
     [Trait("Verifies", "HISTORY-008")]
     public async Task AReplayResolvesARunTheSessionRecordedEarlier()
     {
-        // The session already holds a run of this chart from an earlier window, solved alone as SSS
-        // with Marvelous Game. This window's replay settles it on SSS+.
         var ctx = new HandlerContext();
         ctx.GivenChart(ChartId, 1000, 26);
         var command = Command(new RecordObservedPlaysCommand.ObservedPlay(ChartId, null, null, false,
@@ -377,7 +350,6 @@ public sealed class RecordObservedPlaysHandlerTests
         public Mock<ILogger<RecordObservedPlaysHandler>> Logger { get; } = new();
         public List<ScoreJournalEntry> Written { get; } = new();
 
-        /// <summary>Rows the session already held before the command under test.</summary>
         public List<ScoreJournalEntry> Stored { get; } = new();
 
         public List<(Guid ChartId, DateTimeOffset OccurredAt, StageBreakCause Cause)> Resolved { get; } = new();
@@ -400,8 +372,6 @@ public sealed class RecordObservedPlaysHandlerTests
                 .Returns(Task.CompletedTask);
             Handler = new RecordObservedPlaysHandler(Journal.Object, new MemoryCache(new MemoryCacheOptions()),
                 Charts.Object, SeasonalBests.Inert(), Logger.Object);
-            // A second handler whose seasonal writer sees a real, open season, for the facts about
-            // what does and does not reach a season's pool.
             SeasonalHandler = new RecordObservedPlaysHandler(Journal.Object,
                 new MemoryCache(new MemoryCacheOptions()), Charts.Object,
                 SeasonalBests.Over(SeasonRecords, new[] { FakeSeasons.Quarter(Season) }, PlayedAt),

@@ -31,7 +31,6 @@ public sealed class TranslationPipelineSagaTests
     private readonly Mock<ICurrentUserAccessor> _currentUser = new();
     private readonly TranslationsConfiguration _configuration = new();
 
-    /// <summary>The site admin, whose id User.IsAdmin computes against — no flag, no seed row.</summary>
     private static readonly ScoreTracker.Domain.Models.User Admin = new(
         Guid.Parse("E38954C4-B1B1-418A-93F6-C4B25C98B713"),
         ScoreTracker.SharedKernel.ValueTypes.Name.From("DrMurloc"), true, null,
@@ -177,13 +176,11 @@ public sealed class TranslationPipelineSagaTests
     [Trait("Verifies", "XLATE-006")]
     public async Task TheAllowanceIsHeadroomOverThePerTextEstimate()
     {
-        // $0.20 of headroom at the default $0.016 estimate is twelve texts, floored.
         _batches.Setup(b => b.SpendSince(It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(29.80m);
 
         await Saga().Consume(ContextFor(new SubmitTranslationBatchesCommand()));
 
-        // The cooldown cutoff rides every pivot intake: a text enters a batch at most once per 24h.
         _requests.Verify(r => r.NextIn(TranslationState.Pending, 12,
             Now - TranslationPipelineSaga.SubmitCooldown, It.IsAny<CancellationToken>()), Times.Once);
     }
@@ -199,7 +196,6 @@ public sealed class TranslationPipelineSagaTests
 
         await Saga().Consume(ContextFor(new SubmitTranslationBatchesCommand()));
 
-        // Ten in flight at $0.016 eats $0.16 of the $0.20 headroom, leaving room for two.
         _requests.Verify(r => r.NextIn(TranslationState.Pending, 2,
             It.IsAny<DateTimeOffset?>(), It.IsAny<CancellationToken>()), Times.Once);
     }
@@ -448,8 +444,6 @@ public sealed class TranslationPipelineSagaTests
             It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()), Times.Never);
         _requests.Verify(r => r.Fail(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<DateTimeOffset>(),
             It.IsAny<CancellationToken>()), Times.Never);
-        // Paid for and ignored — but RECORDED: the fuse reads this ledger, and an under-counting
-        // fuse fires late.
         _batches.Verify(b => b.Complete(It.IsAny<Guid>(),
             It.Is<LanguageModelUsage>(u => u.InputTokens == 1 && u.OutputTokens == 1),
             It.IsAny<decimal>(), Now, It.IsAny<CancellationToken>()), Times.Once);

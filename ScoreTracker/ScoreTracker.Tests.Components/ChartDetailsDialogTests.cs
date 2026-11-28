@@ -35,11 +35,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The shared quick-look dialog. These pin the Report Video affordance: it lives with
-///     the video it reports — no video, no report — and a click names the chart to an
-///     admin, so a wrong video gets found by whoever is watching it.
-/// </summary>
 public sealed class ChartDetailsDialogTests : TestContext
 {
     private readonly Mock<ICurrentUserAccessor> _currentUser = new();
@@ -47,10 +42,6 @@ public sealed class ChartDetailsDialogTests : TestContext
     private readonly Mock<IAdminNotificationClient> _notifications = new();
     private readonly Mock<IUiSettingsAccessor> _uiSettings = new();
 
-    /// <summary>
-    ///     The comment launch gate, registered as a live instance so a test can flip it after
-    ///     the constructor has locked the service collection.
-    /// </summary>
     private readonly ChartCommentsConfiguration _comments = new();
 
     public ChartDetailsDialogTests()
@@ -60,44 +51,30 @@ public sealed class ChartDetailsDialogTests : TestContext
         Services.AddSingleton(_mediator.Object);
         Services.AddSingleton(_notifications.Object);
         Services.AddSingleton(_currentUser.Object);
-        // The tab the dialog opens on is remembered per user; nothing stored means the default.
         Services.AddSingleton(_uiSettings.Object);
         _uiSettings.Setup(s => s.GetSetting(It.IsAny<string>(), It.IsAny<CancellationToken>(), It.IsAny<Guid?>()))
             .ReturnsAsync((string?)null);
         _currentUser.Setup(u => u.IsLoggedIn).Returns(false);
-        // The score in the title row is a PeerScore, which reads the viewer's peer and color
-        // settings through this; the loose settings stub makes it answer the defaults.
         Services.AddScoped<ScoreColorPreferences>();
-        // The bubble nested in the title row injects this and reads through it.
         _mediator.Setup(m => m.Send(It.IsAny<GetChartScoringLevelsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, double>());
         Services.AddScoped<ChartScoringLevels>();
-        // DifficultyBubble asks whether the chart is Hardmode on the same render.
         Services.AddHardmodeStub();
         _mediator.Setup(m => m.Send(It.IsAny<GetTierListWithFallbackQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new TierListResult(Array.Empty<SongTierListEntry>(), false));
         _mediator.Setup(m => m.Send(It.IsAny<GetChartIdentityQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, ChartIdentityRecord>());
-        // The dialog hosts the shared leaderboard now, which resolves the user reader to put
-        // names and avatars on its rows.
         Services.AddSingleton(Mock.Of<IUserReader>());
         _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordsForCommunityQuery>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<UserPhoenixScore>());
-        // That board also asks whether the chart carries a limbo leaderboard. Left unstubbed the
-        // mock hands back null and the component dereferences it during load — which fails every
-        // test in this file, none of which is about leaderboards.
         _mediator.Setup(m => m.Send(It.IsAny<ScoreTracker.ScoreLedger.Contracts.Queries.GetLimboChartsQuery>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync((IReadOnlySet<Guid>)new HashSet<Guid>());
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<Chart>());
-        // The similarity graph is empty on a fresh database and until the nightly rebuild has
-        // run once, so that is the default here too — the drill-down test seeds its own.
         _mediator.Setup(m => m.Send(It.IsAny<GetSimilarChartsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<ChartSimilarityRecord>());
-        // No verdict is the fresh-database state too: Chart Stats then says only what the chart's
-        // own row can — the history tests seed a facet of their own.
         _mediator.Setup(m => m.Send(It.IsAny<GetChartVerdictQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<ChartVerdictFacet>());
         var localizer = new Mock<IStringLocalizer<App>>();
@@ -107,8 +84,6 @@ public sealed class ChartDetailsDialogTests : TestContext
             .Returns((string key, object[] args) => new LocalizedString(key, string.Format(key, args)));
         Services.AddSingleton(localizer.Object);
         Services.AddSingleton<IOptions<ChartCommentsConfiguration>>(Options.Create(_comments));
-        // Last: it reads the renderer, locking the service collection. The dialog renders on
-        // its interactive path (RendererInfo gates the nested bubble's tooltip).
         this.RenderInteractive();
     }
 
@@ -122,7 +97,6 @@ public sealed class ChartDetailsDialogTests : TestContext
         return chart;
     }
 
-    /// <summary>Inline MudDialogs render through the provider, so the fragment hosts both.</summary>
     private IRenderedFragment RenderDialog(Chart chart, ChartDetailsDialog.DetailsTab? initialTab = null,
         EventCallback<Guid>? onToDo = null)
     {
@@ -139,10 +113,6 @@ public sealed class ChartDetailsDialogTests : TestContext
         });
     }
 
-    /// <summary>
-    ///     The video leads the dialog and is the one thing outside the tabs, so a chart with
-    ///     one shows it above the title regardless of which tab is open.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "DETAILS-003")]
     [Trait("Verifies", "VIDEO-004")]
@@ -153,9 +123,6 @@ public sealed class ChartDetailsDialogTests : TestContext
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("iframe.chart-details-video")));
     }
 
-    // --- The singles video side caption (docs/design/video-sides.md) ---
-
-    /// <summary>A Single 22 whose stored side is Right, paired with a Single 17 on the mix.</summary>
     private Chart SetupPairedChart(bool partnerInMix)
     {
         var chart = ChartSlugsTests.BuildChart(song: "Uh-Heung",
@@ -210,9 +177,6 @@ public sealed class ChartDetailsDialogTests : TestContext
     [Trait("Verifies", "VIDEO-006")]
     public void ReopeningTheSameChartUnderAnotherMixReloadsThePartner()
     {
-        // The partner's caption label carries the selected mix's level, so the id-only reload
-        // guard would show mix A's partner under mix B (the randomizer surfaces pass a
-        // per-chart mix).
         var chart = SetupPairedChart(partnerInMix: true);
         var partnerMixes = new List<MixEnum>();
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -241,11 +205,6 @@ public sealed class ChartDetailsDialogTests : TestContext
         Assert.Empty(cut.FindAll("iframe.chart-details-video"));
     }
 
-    /// <summary>
-    ///     Ten of the thirteen hosts never wire OnToDo, and every one of them used to render a
-    ///     bookmark whose click invoked an unbound callback. A control that does nothing is
-    ///     worse than an absent one, so the affordance follows the delegate.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "DETAILS-006")]
     public void TheToDoBookmarkIsAbsentWhereNoHostHandlesIt()
@@ -267,7 +226,6 @@ public sealed class ChartDetailsDialogTests : TestContext
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("[aria-label='To Do']")));
     }
 
-    /// <summary>The board reads CurrentUser.User, so IsLoggedIn alone is a half-built user.</summary>
     private void SignIn()
     {
         _currentUser.SetupGet(u => u.IsLoggedIn).Returns(true);
@@ -277,18 +235,12 @@ public sealed class ChartDetailsDialogTests : TestContext
             .ReturnsAsync(Array.Empty<CommunityOverviewRecord>());
     }
 
-    /// <summary>
-    ///     A popover line inside the dialog switches the board for THAT opening. Closing and
-    ///     reopening the same chart from a host that asked for World opens on World again, not
-    ///     on the board the last line picked.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "DETAILS-005")]
     public async Task ThePopoverLinesBoardDoesNotOutliveTheOpening()
     {
         SignIn();
         var chart = SetupChart(null);
-        // The board greys the Competitive chip until it knows the chart is not co-op.
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { chart });
         var standing = new PeerStanding(120, 93, 5, 0, 4,
@@ -323,11 +275,6 @@ public sealed class ChartDetailsDialogTests : TestContext
         cut.WaitForAssertion(() => Assert.Contains("cld-chip-on", cut.Find("[data-testid='cld-scope-World']").ClassName));
     }
 
-    /// <summary>
-    ///     The dialog hosts the shared board rather than growing one of its own. Asserting on
-    ///     the scope rail is what distinguishes the two — a private copy would have no scopes.
-    ///     It is also the default tab, so this doubles as the check that the dialog opens on it.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "DETAILS-010")]
     public void TheSharedBoardRendersInsideTheDialogAndIsTheDefaultTab()
@@ -342,11 +289,6 @@ public sealed class ChartDetailsDialogTests : TestContext
         });
     }
 
-    /// <summary>
-    ///     The point of the tabs. A panel nobody selected must not fetch: the stats panel's
-    ///     identity chips are the cheapest thing to assert on, because the meta grid renders from
-    ///     the Chart itself and would be present either way.
-    /// </summary>
     [Fact]
     public void AnUnselectedTabFetchesNothing()
     {
@@ -356,10 +298,6 @@ public sealed class ChartDetailsDialogTests : TestContext
             Times.Never);
     }
 
-    /// <summary>
-    ///     A caller that opens this dialog for one section says so, and is obeyed — which is
-    ///     what keeps recording a score one tap away from the widgets that exist to record.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "DETAILS-010")]
     public void InitialTabDecidesWhereTheDialogOpens()
@@ -374,10 +312,6 @@ public sealed class ChartDetailsDialogTests : TestContext
         });
     }
 
-    /// <summary>
-    ///     Score History is your journal plus your recording inputs. Signed out both are empty,
-    ///     so the tab is not offered at all rather than opening onto nothing.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "DETAILS-007")]
     public void SignedOutThereIsNoScoreHistoryTab()
@@ -388,11 +322,6 @@ public sealed class ChartDetailsDialogTests : TestContext
         Assert.Empty(cut.FindAll("[data-testid='cdt-tab-History']"));
     }
 
-    /// <summary>
-    ///     Comments ship behind ChartComments:Enabled, which is off in configuration until
-    ///     production cost testing says otherwise. No options registered means the default —
-    ///     disabled — which is the state everyone but the owner sees on the day this merges.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "DETAILS-009")]
     public void TheCommentsTabIsGatedOffByDefault()
@@ -403,10 +332,6 @@ public sealed class ChartDetailsDialogTests : TestContext
         Assert.Empty(cut.FindAll("[data-testid='cdt-tab-Comments']"));
     }
 
-    /// <summary>
-    ///     ...and the site admin sees it anyway, which is what makes the gated period useful
-    ///     rather than merely quiet. User.IsAdmin is a computed Guid, so this needs no flag.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "DETAILS-009")]
     public void TheSiteAdminSeesCommentsWithTheGateStillClosed()
@@ -421,10 +346,6 @@ public sealed class ChartDetailsDialogTests : TestContext
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("[data-testid='cdt-tab-Comments']")));
     }
 
-    /// <summary>
-    ///     Ten call sites render this dialog, so a closed one must cost nothing. Active follows
-    ///     Visible; with it false the board must not reach for a board nobody asked to see.
-    /// </summary>
     [Fact]
     public void AClosedDialogAsksForNoBoard()
     {
@@ -444,11 +365,6 @@ public sealed class ChartDetailsDialogTests : TestContext
             It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    /// <summary>
-    ///     Tapping a similar chart swaps the dialog in place and offers the way back. The host
-    ///     owns Visible, so a second dialog would mean teaching nineteen call sites a
-    ///     chart-change callback for what is one piece of state in here.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "DETAILS-012")]
     [Trait("Verifies", "SIMILAR-015")]
@@ -475,10 +391,6 @@ public sealed class ChartDetailsDialogTests : TestContext
         });
     }
 
-    /// <summary>
-    ///     A chart with no edges is every chart until the nightly rebuild has run at least
-    ///     once, so the panel says "not yet" rather than rendering an empty grid.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "SIMILAR-015")]
     public void AChartWithNoSimilarityEdgesSaysSoRatherThanShowingAnEmptyGrid()
@@ -499,11 +411,6 @@ public sealed class ChartDetailsDialogTests : TestContext
                 Array.Empty<StepChartRangeRecord>()));
     }
 
-    /// <summary>
-    ///     The Steps tab exists exactly where the chart page's section does: when the mix's
-    ///     verdict banked a timeline (step-chart-failure-map.md D14). The default mediator
-    ///     answers null, so every other test in this file doubles as the absent case.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "DETAILS-007")]
     [Trait("Verifies", "STEPS-001")]
@@ -537,14 +444,9 @@ public sealed class ChartDetailsDialogTests : TestContext
         var shell = cut.Find("[data-stepchart]");
         Assert.Equal("1", shell.GetAttribute("data-compact"));
         Assert.Equal("StepsOnly", shell.GetAttribute("data-visibility"));
-        // The dialog carries the whole-chart minimap too (owner, 2026-08-31) — it rides the
-        // dead space right of the rail at compact sizes.
         Assert.Single(cut.FindAll(".stepchart-minicol"));
     }
 
-    // ----- step-chart comments (docs/design/step-chart-comments D4/D6) --------------------------
-
-    /// <summary>Flips the launch gate and answers the reads the panel and the Comments tab issue.</summary>
     private void CommentsOn(params CommentRecord[] anchored)
     {
         _comments.Enabled = true;
@@ -618,13 +520,11 @@ public sealed class ChartDetailsDialogTests : TestContext
         cut.WaitForAssertion(() => _mediator.Verify(m => m.Send(It.Is<GetChartCommentsQuery>(q => q.TakeRoots == 500),
             It.IsAny<CancellationToken>()), Times.Once));
 
-        // Close, reopen the same instance, walk to Comments: the grid's and the dashboard's path.
         var dialog = cut.FindComponent<ChartDetailsDialog>();
         dialog.SetParametersAndRender(p => p.Add(c => c.Visible, false));
         dialog.SetParametersAndRender(p => p.Add(c => c.Visible, true));
         await cut.Find("[data-testid=cdt-tab-Comments]").ClickAsync(new MouseEventArgs());
 
-        // An ordinary first page, nothing focused: the earlier handoff stayed in its opening.
         cut.WaitForAssertion(() => _mediator.Verify(m => m.Send(It.Is<GetChartCommentsQuery>(q => q.TakeRoots < 500),
             It.IsAny<CancellationToken>()), Times.AtLeastOnce));
         _mediator.Verify(m => m.Send(It.Is<GetChartCommentsQuery>(q => q.TakeRoots == 500), It.IsAny<CancellationToken>()),
@@ -657,12 +557,6 @@ public sealed class ChartDetailsDialogTests : TestContext
         Assert.Equal("span", cut.Find($"[data-testid=anchor-{comment.Id}]").TagName.ToLowerInvariant());
     }
 
-    // ── The identity line and the Chart Stats rows (docs/design/song-channels.md D10) ──
-
-    /// <summary>
-    ///     The header's identity line is the chart page's hero sub-line as one run — type, song by,
-    ///     steps by, BPM, notes — and it reads on every tab, not only Chart Stats.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "DETAILS-003")]
     [Trait("Verifies", "DETAILS-004")]
@@ -674,12 +568,10 @@ public sealed class ChartDetailsDialogTests : TestContext
         var cut = RenderDialog(chart, ChartDetailsDialog.DetailsTab.Leaderboard);
 
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".chart-details-sub")));
-        // "Full Song", not the enum's FullSong: the type reads the way /Charts says it, in every locale.
         Assert.Equal("Full Song · song by msgoon · steps by SPHAM · 173 BPM · 1,111 notes",
             cut.Find(".chart-details-sub").TextContent);
     }
 
-    /// <summary>A chart the catalog knows less about drops the missing pieces rather than printing blanks.</summary>
     [Fact]
     [Trait("Verifies", "DETAILS-004")]
     public void TheIdentityLineDropsWhatTheCatalogLacks()
@@ -690,11 +582,6 @@ public sealed class ChartDetailsDialogTests : TestContext
         Assert.Equal("Full Song · song by msgoon", cut.Find(".chart-details-sub").TextContent);
     }
 
-    /// <summary>
-    ///     History is the facet's events, one line each in the owner's grammar — mix, day, patch
-    ///     when numbered, the entry as a tag, the level with its mark — grouped by mix so a phone
-    ///     can head each group with the mix. The channel is a chip that opens the chart search on it.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "CSTATS-018")]
     public void TheStatsTabListsTheChartsLifeAsEvents()
@@ -730,18 +617,15 @@ public sealed class ChartDetailsDialogTests : TestContext
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".chart-details-row-history .chart-details-event")));
         var events = cut.FindAll(".chart-details-row-history .chart-details-event").Select(l => l.TextContent).ToArray();
         Assert.Equal(4, events.Length);
-        // Mix, then the patch (no day known), then the entry and the level.
         Assert.Contains("Prime", events[0]);
         Assert.Contains("v1.06.0", events[0]);
         Assert.Contains("Debuted", events[0]);
         Assert.Contains("D19", events[0]);
-        // A removal is dated by the release and names no level.
         Assert.Contains("Phoenix", events[1]);
         Assert.Contains("Jul 4, 2023", events[1]);
         Assert.Contains("v1.00.0", events[1]);
         Assert.Contains("Removed", events[1]);
         Assert.DoesNotContain("D1", events[1]);
-        // The revival carries its patch, its level, and the move against the level before.
         Assert.Contains("May 27, 2024", events[2]);
         Assert.Contains("v2.00.0", events[2]);
         Assert.Contains("Revived", events[2]);
@@ -751,7 +635,6 @@ public sealed class ChartDetailsDialogTests : TestContext
         Assert.Contains("Rerated", events[3]);
         Assert.Contains("D19", events[3]);
         Assert.Contains("+1", events[3]);
-        // The entry is a tag of its kind, and the two Phoenix events share one mix group.
         Assert.Single(cut.FindAll(".chart-details-tag-removed"));
         Assert.Single(cut.FindAll(".chart-details-tag-revived"));
         Assert.Equal(new[] { "Prime", "Phoenix", "Phoenix 2" },
@@ -762,11 +645,6 @@ public sealed class ChartDetailsDialogTests : TestContext
         Assert.Contains("Channel=WorldMusic", channel.GetAttribute("href"));
     }
 
-    /// <summary>
-    ///     A debut with no rerate has no history facet — the page shows no History section — but
-    ///     the dialog still says when the chart arrived, off the chart's own row; a version the
-    ///     catalog only names prints nothing, the day standing for it. No channel, no row.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "CHANNEL-013")]
     [Trait("Verifies", "CSTATS-018")]

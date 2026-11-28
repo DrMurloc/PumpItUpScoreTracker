@@ -10,8 +10,6 @@
 @inject DifficultyGlow Glow
 @if (Chart != null || (Type != null && Level != null))
 {
-    @* No tooltip and no tab stop: the picture's alt (or the chip's own text) names the
-       difficulty, and a glowing bubble's title is its only hover text. *@
     @Bubble
 }
 @code {
@@ -52,16 +50,12 @@
             return;
         }
 
-        // Memoized per circuit, so forty bubbles on a page cost one read rather than forty.
-        // The chart-less mode has no id to ask about and never glows.
         _glow = await Glow.GlowFor(Chart.Mix, Chart.Id);
     }
 
     [Parameter]
     public Chart? Chart { get; set; }
 
-    // Chart-less mode (owner 2026-07-13): render a modern bubble straight from a type + level
-    // (+ mix) when there's no full Chart — e.g. a folder label. No legacy/slot handling here.
     [Parameter]
     public ChartType? Type { get; set; }
 
@@ -85,10 +79,6 @@
                                      ? $"{Type.Value.GetShortHand()}{(int)Level.Value}"
                                      : string.Empty);
 
-    // Chip cases: pre-Exceed slots, a Half-Double on a mix whose bubble set has no H. DOUBLE
-    // stepball (Infinity's; the Phoenix 2 set has one, docs/design/rise.md D12), and legacy
-    // co-ops that carry a real difficulty next to their player count. The chart-less path
-    // only ever hits the Half-Double case.
     private bool UseLegacyChip =>
         (Chart != null &&
          (Chart.Slot != null ||
@@ -107,10 +97,6 @@
             ? $"HD {(int)Level.Value}"
             : DiffString;
 
-    // Modern mixes keep their per-mix bubble art; every numbered legacy mix
-    // (Exceed → Prime 2, Infinity, Pro) reuses the XX image set — same S/D notation,
-    // zero new assets. SP/DP predate per-mix art and were always served flat. The rule lives
-    // in ShareCardImages so a downloaded card and the page ask for the same picture.
     public string DifficultyBubblePath =>
         ShareCardImages.DifficultyBubble(EffectiveMix, EffectiveType ?? ChartType.Single, DiffString);
 

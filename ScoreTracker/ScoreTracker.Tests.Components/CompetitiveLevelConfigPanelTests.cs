@@ -9,11 +9,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     A null Mixes config means "follow the current mix", and the panel's checkboxes must show
-///     what that resolves to — the owner's field report was a fresh widget drawing Phoenix 2 data
-///     while the panel displayed Phoenix checked.
-/// </summary>
 public sealed class CompetitiveLevelConfigPanelTests : ComponentTestBase
 {
     private IRenderedComponent<CompetitiveLevelConfigPanel> RenderPanel(string configJson, MixEnum? effective)

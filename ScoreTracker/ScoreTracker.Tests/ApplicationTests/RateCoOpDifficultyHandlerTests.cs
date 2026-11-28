@@ -52,7 +52,6 @@ public sealed class RateCoOpDifficultyHandlerTests
         var handler = new RateCoOpDifficultyHandler(charts.Object,
             new Mock<IChartDifficultyRatingRepository>().Object, currentUser.Object);
 
-        // Chart says 3 players but only 2 ratings supplied
         await Assert.ThrowsAsync<ArgumentException>(() => handler.Handle(
             new RateCoOpDifficultyCommand(MixEnum.Phoenix, chart.Id,
                 new Dictionary<int, DifficultyLevel>

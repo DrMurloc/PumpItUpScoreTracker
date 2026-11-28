@@ -9,13 +9,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.ExplorationTests.DiscordCanary;
 
-/// <summary>
-///     Posts the /piu command-reply and feed sample cards to the owner's lab channel and
-///     reads them back over REST — the same posture as <see cref="DiscordCanaryTests" />,
-///     scoped to the Discord overhaul's new surfaces. Each card mirrors what the
-///     BotCommandSaga / DiscordFeedSaga compose, so the lab channel doubles as a live
-///     gallery of the real shapes. Manual runs only.
-/// </summary>
 [Collection(DiscordCanaryCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class PiuCardCanaryTests
@@ -72,9 +65,6 @@ public sealed class PiuCardCanaryTests
         Assert.Contains("<:piu_eg:", texts.Single(t => t.Contains("[Rise Arcade] ")));
     }
 
-    // The RISE session card as CommunitySaga composes it: RISE's own grade and mark emoji, a
-    // half-double wearing its level's Doubles stepball, competitive level and folder lines, and the
-    // RISE wordmark in the footer.
     private static RichBotMessage RiseSessionSnapshotCard(string marker) =>
         new(new RichBotSection("### [Rise] **alice** — passed 2 · upscored 1\n-# S19–HD21", SongArt),
             new IRichBotBlock[]
@@ -104,7 +94,6 @@ public sealed class PiuCardCanaryTests
                     new Uri($"{PlayerBase}/00000000-0000-0000-0000-0000000000e0/Sessions"))
             });
 
-    // Rise Arcade keeps the Phoenix grades, plates and stepballs and wears the RISE wordmark.
     private static RichBotMessage RiseArcadeSessionSnapshotCard(string marker) =>
         new(new RichBotSection("### [Rise Arcade] **alice** — passed 1\n-# D22", SongArt),
             new IRichBotBlock[]
@@ -120,9 +109,6 @@ public sealed class PiuCardCanaryTests
             MixEnum.RiseArcade.GetAccentColor(),
             Array.Empty<RichBotLink>());
 
-    // The L-series localization, sampled in Korean: the session snapshot, the weekly
-    // lineup, and the official digest exactly as a ko-KR-registered channel receives them
-    // (strings verbatim from App.ko-KR.resx).
     private static RichBotMessage KoreanSessionSnapshotCard(string marker) =>
         new(new RichBotSection("### [Phoenix 2] **alice** — 패스 3 · 점수 갱신 1\n-# S18–S21", SongArt),
             new IRichBotBlock[]
@@ -166,8 +152,6 @@ public sealed class PiuCardCanaryTests
             MixEnum.Phoenix2.GetAccentColor(),
             new[] { new RichBotLink("주간 채보", new Uri("https://piuscores.arroweclip.se/WeeklyCharts")) });
 
-    // The same reshaped card in Korean — the locale most likely to expose a length problem,
-    // since CJK glyphs are double-width and the floor rows depend on the rank labels aligning.
     private static RichBotMessage KoreanOfficialDigestCard(string marker) =>
         new(new RichBotSection(
                 "### 이번 주 공식 리더보드\n" +
@@ -200,11 +184,6 @@ public sealed class PiuCardCanaryTests
                 new RichBotLink("필요 조건", new Uri("https://piuscores.arroweclip.se/OfficialLeaderboards/WhatItTakes"))
             });
 
-    // Official digest (D1 reshape) — the week's numbers first, then one marquee name per
-    // category, the two PUMBILITY floors in AAA, and the world firsts closing it out ordered
-    // by level. The header wears the top first's jacket; the hype sentence is its caption.
-    // Sampled from the real Phoenix 2 sweep of 2026-08-02, which is what makes it a useful
-    // canary: these are the lengths and the digit counts a live week actually produces.
     private static readonly Uri FreedomDiveArt =
         new("https://piuimages.arroweclip.se/songs/FreedomDive.png");
 
@@ -245,10 +224,6 @@ public sealed class PiuCardCanaryTests
                 new RichBotLink("What It Takes", new Uri("https://piuscores.arroweclip.se/OfficialLeaderboards/WhatItTakes"))
             });
 
-    // Session snapshot — the score-batch card, here carrying cross-mix reclears (F7): a new
-    // pass the player already cleared in another mix trails an asterisk, and the footer
-    // footnotes it. The flagged art row shows the mark on a bold link; a plain "More scores"
-    // row shows it too. Everything else mirrors the existing card unchanged.
     private const string PlayerBase = "https://piuscores.arroweclip.se/Player";
 
     private static RichBotMessage SessionSnapshotCard(string marker) =>
@@ -279,7 +254,6 @@ public sealed class PiuCardCanaryTests
                     new Uri($"{PlayerBase}/00000000-0000-0000-0000-0000000000d0/Sessions"))
             });
 
-    // Weekly feed — one result card per most-played chart (green rows = community members).
     private static RichBotMessage WeeklyResultCard(string marker) =>
         new(new RichBotSection(
                 "### Weekly Charts — final board\n-# [Phoenix 2] District 1 #DIFFICULTY|D24# · 18 players · week of Jul 7",
@@ -298,7 +272,6 @@ public sealed class PiuCardCanaryTests
             MixEnum.Phoenix2.GetAccentColor(),
             Array.Empty<RichBotLink>());
 
-    // One line per chart, co-ops first then by level, with a video link; one button.
     private static RichBotMessage WeeklyLineupCard(string marker) =>
         new(new RichBotSection("### This week's charts\n-# [Phoenix 2] one per level bucket", null),
             new IRichBotBlock[]
@@ -318,7 +291,6 @@ public sealed class PiuCardCanaryTests
             MixEnum.Phoenix2.GetAccentColor(),
             new[] { new RichBotLink("Weekly Charts", new Uri("https://piuscores.arroweclip.se/WeeklyCharts")) });
 
-    // Daily feed — yesterday's board (Limbo mocked) + today's chart in one card.
     private static RichBotMessage DailyFeedCard(string marker) =>
         new(new RichBotSection("### Daily Step\n-# [Phoenix 2] yesterday's board settled", null),
             new IRichBotBlock[]
@@ -338,8 +310,6 @@ public sealed class PiuCardCanaryTests
             MixEnum.Phoenix2.GetAccentColor(),
             new[] { new RichBotLink("Daily Step board", new Uri("https://piuscores.arroweclip.se")) });
 
-    // /piu chart — the chart-details card: the difficulty breakdown (scoring level + pass
-    // tier), the skill fingerprint, and similar charts by skill, all linked.
     private static RichBotMessage ChartCard(string marker) =>
         new(new RichBotSection("### Witch Doctor — S18\n-# BanYa · 175 BPM · Phoenix 2", SongArt),
             new IRichBotBlock[]
@@ -357,7 +327,6 @@ public sealed class PiuCardCanaryTests
             MixEnum.Phoenix2.GetAccentColor(),
             new[] { new RichBotLink("Open chart page", new Uri($"{ChartBase}/00000000-0000-0000-0000-000000000001")) });
 
-    // /piu random — a titled draw, one art row per chart, each linked with a video.
     private static RichBotMessage RandomCard(string marker) =>
         new(new RichBotSection("### Drew 3 charts\n-# Doubles · levels 20–23 · Phoenix 2", null),
             new IRichBotBlock[]
@@ -377,7 +346,6 @@ public sealed class PiuCardCanaryTests
             MixEnum.Phoenix2.GetAccentColor(),
             Array.Empty<RichBotLink>());
 
-    // /piu suggest — ephemeral in practice; each row carries the engine's explanation.
     private static RichBotMessage SuggestCard(string marker) =>
         new(new RichBotSection("### Suggested for you — Title Hunt\n-# Phoenix 2 · based on your scores", null),
             new IRichBotBlock[]
@@ -397,14 +365,11 @@ public sealed class PiuCardCanaryTests
             MixEnum.Phoenix2.GetAccentColor(),
             new[] { new RichBotLink("Open Suggested Charts", new Uri("https://piuscores.arroweclip.se")) });
 
-    // Starts the real bot, posts the marked card(s), and asserts each landed with V2
-    // components attached (independent REST readback, not just "the send didn't throw").
     private static async Task PostAndVerify(params Func<string, RichBotMessage>[] cardFactories)
     {
         await PostAndRead(cardFactories);
     }
 
-    // Posts the cards to the lab channel, reads them back, and returns each delivered card's text.
     private static async Task<IReadOnlyList<string>> PostAndRead(params Func<string, RichBotMessage>[] cardFactories)
     {
         var token = DiscordCanaryTests.CanaryToken!;

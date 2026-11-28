@@ -68,10 +68,6 @@ public sealed class LayerDependencyTests
     [Fact]
     public void OnlyLedgerInternalTypesInjectThePhoenixRecordRepository()
     {
-        // F1 ratchet (rearch C22, tightened C34): every consumer outside the Score Ledger
-        // reads scores through IScoreReader. The port is internal to the Ledger now, so the
-        // compiler holds most of this; the scan covers Application and every other vertical,
-        // so an InternalsVisibleTo or a public port elsewhere cannot quietly reopen it.
         var ledger = typeof(ScoreLedger.Wiring.ScoreLedgerRegistrationExtensions).Assembly;
         var violations = VerticalAssemblies.All().Where(a => a != ledger).Prepend(ApplicationAssembly)
             .SelectMany(a => a.GetTypes())
@@ -86,9 +82,6 @@ public sealed class LayerDependencyTests
     [Fact]
     public void OnlyIdentityInjectsTheUserRepository()
     {
-        // P6 ratchet (rearch C53): user reads outside Identity go through IUserReader;
-        // writes go through Identity contract commands. Web pages and the auth callback
-        // still inject the port transitionally — this rule covers the verticals.
         var identity = typeof(Identity.Wiring.IdentityRegistrationExtensions).Assembly;
         var verticalAssemblies = VerticalAssemblies.All().Where(a => a != identity);
         var violations = verticalAssemblies.SelectMany(a => a.GetTypes())
@@ -105,9 +98,6 @@ public sealed class LayerDependencyTests
     [Fact]
     public void OnlyProgressionInternalTypesInjectThePlayerStatsRepository()
     {
-        // F5 ratchet (rearch C23-C26): consumers read player stats through
-        // IPlayerStatsReader. The writers are Progression-internal (PlayerRatingSaga)
-        // plus the wipe flow in the Score Ledger; the allowlist shrinks at P5.
         var allowed = new[] { "PlayerRatingSaga", "WipeUserScoresHandler" };
         var injectors = VerticalAssemblies.All().Prepend(ApplicationAssembly)
             .SelectMany(a => a.GetTypes())
@@ -118,7 +108,6 @@ public sealed class LayerDependencyTests
         Assert.True(violations.Length == 0,
             $"Read player stats through IPlayerStatsReader, not IPlayerStatsRepository: {string.Join(", ", violations)}");
 
-        // An allowlisted name that no longer injects the port is an entry guarding nothing.
         var stale = allowed.Where(n => injectors.All(t => t.Name != n)).ToArray();
         Assert.True(stale.Length == 0,
             $"These allowlist entries no longer inject IPlayerStatsRepository; remove them: {string.Join(", ", stale)}");
@@ -141,7 +130,6 @@ public sealed class LayerDependencyTests
         var references = ReferencedNames(ApplicationAssembly);
         var violations = references
             .Where(n => forbiddenPrefixes.Any(p => n.StartsWith(p, StringComparison.Ordinal)))
-            // full MassTransit is infrastructure; only the abstractions package is allowed
             .Concat(references.Where(n => n == "MassTransit"))
             .ToArray();
 

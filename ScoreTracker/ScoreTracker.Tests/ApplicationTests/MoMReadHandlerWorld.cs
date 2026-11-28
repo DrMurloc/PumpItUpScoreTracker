@@ -5,11 +5,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     A small board with real shapes: three published Doubles sessions on Winter 2025 (whose
-///     level-24 rating is 300 higher than the older season's), 김재현's older Doubles session on
-///     March of Murlocs 2, and a Singles session of his that must never be compared with them.
-/// </summary>
 internal sealed record MoMReadHandlerWorld(MoMReadHandlerFixture F, MoMBoardInfo Doubles, MoMBoardInfo OldDoubles,
     MoMStoredSession Kim, MoMStoredSession Tieny, MoMStoredSession Third, MoMStoredSession KimBefore,
     Guid KimId, Guid Slam, Guid Odin)
@@ -43,7 +38,7 @@ internal sealed record MoMReadHandlerWorld(MoMReadHandlerFixture F, MoMBoardInfo
         var kimBefore = f.Session(oldDoubles, kim, 2400, Feb.AddMonths(-7));
         f.Row(kimBefore, slam, 960000, 1300, 0);
         f.Row(kimBefore, odin, 950000, 1100, 1);
-        f.Session(singles, kim, 999, Feb.AddDays(5)); // a Singles session is a different sport
+        f.Session(singles, kim, 999, Feb.AddDays(5));
         return new MoMReadHandlerWorld(f, doubles, oldDoubles, k, t, third3, kimBefore, kim.Id, slam.Id, odin.Id);
     }
 }

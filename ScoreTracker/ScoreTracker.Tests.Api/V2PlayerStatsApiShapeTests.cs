@@ -19,11 +19,6 @@ using ScoreTracker.Web.Security;
 
 namespace ScoreTracker.Tests.Api;
 
-/// <summary>
-///     A player's PUMBILITY numbers — the one thing no <c>/players</c> read carried before. One
-///     object per player, the same on the single read and in the bulk, share-gated like everything
-///     else under <c>/players</c>.
-/// </summary>
 public sealed class V2PlayerStatsApiShapeTests
 {
     private static readonly Guid ToolId = Guid.Parse("cccccccc-3333-3333-3333-333333333333");
@@ -126,7 +121,6 @@ public sealed class V2PlayerStatsApiShapeTests
     [Trait("Verifies", "RATING-017")]
     public async Task TheBulkRanksByPumbilityCarriesTheTotalAndSkipsPlayersWithoutARecord()
     {
-        // The third user shared but has no record in the mix.
         SetupStats(Stats(ApiTestData.PublicUserId, 15000), Stats(ApiTestData.PrivateUserId, 17000, null));
 
         var result = await Controller(ToolId).GetStats("Phoenix2");
@@ -150,10 +144,6 @@ public sealed class V2PlayerStatsApiShapeTests
         Assert.Equal(StatusCodes.Status404NotFound, problem.Status);
     }
 
-    /// <summary>
-    ///     The same 404 an unshared player gets everywhere under /players: the tool must not learn
-    ///     that the account exists, let alone its number.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "APIAUTH-006")]
     [Trait("Verifies", "RATING-016")]
@@ -203,11 +193,6 @@ public sealed class V2PlayerStatsApiShapeTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     The bulk is paged by a keyset on (PUMBILITY, player), not an offset: the ranking moves
-    ///     while a tool crawls it, and an offset over a moving list repeats or skips whoever crossed
-    ///     the page boundary. The cursor is bound to the filters it was issued under.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "APICONV-008")]
     [Trait("Verifies", "RATING-017")]
@@ -235,11 +220,6 @@ public sealed class V2PlayerStatsApiShapeTests
         Assert.Equal("https://piuscores.arroweclip.se/errors/invalid-cursor", problem.Type);
     }
 
-    /// <summary>
-    ///     <c>players/stats</c> lives beside <c>players/{playerId}</c>. Attribute routing prefers a
-    ///     literal segment over a parameter, so the bulk read wins that URL — as long as the
-    ///     template stays a literal. This pins the templates the precedence rests on.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "RATING-017")]
     public void TheBulkStatsRouteIsALiteralBesideThePlayerIdRoute()

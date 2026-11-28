@@ -92,9 +92,7 @@ public sealed class RetiredSkillRollupTests
                         || f.EndsWith(".css", StringComparison.OrdinalIgnoreCase))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")
                         && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
-                        // Applied migrations are history and are never edited (CLAUDE.md).
                         && !f.Contains($"{Path.DirectorySeparatorChar}Migrations{Path.DirectorySeparatorChar}")
-                        // This file names them all on purpose.
                         && !f.EndsWith("RetiredSkillRollupTests.cs", StringComparison.Ordinal));
     }
 }

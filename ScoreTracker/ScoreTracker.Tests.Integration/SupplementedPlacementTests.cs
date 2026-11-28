@@ -5,12 +5,6 @@ using ScoreTracker.Tests.Integration.Fixtures;
 
 namespace ScoreTracker.Tests.Integration;
 
-/// <summary>
-///     The leak test, against real SQL. A snapshot holds two readings in one table, and the
-///     whole design rests on official reads never seeing the supplemented half — a miss there
-///     invents world firsts, moves the tier lists and announces both on Discord. Mocked
-///     repositories cannot catch it, because the predicate under test is the one they replace.
-/// </summary>
 [Collection(IntegrationTestCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class SupplementedPlacementTests : IAsyncLifetime
@@ -33,7 +27,6 @@ public sealed class SupplementedPlacementTests : IAsyncLifetime
     private sealed record Seeded(int SnapshotId, BoardDimension Board, PlayerDimension Official,
         PlayerDimension Ours);
 
-    /// <summary>One official row and one supplemented row below it, on one sealed board.</summary>
     private async Task<Seeded> SeedBothReadings(Guid? ourUserId = null)
     {
         var snapshots = Snapshots();
@@ -75,8 +68,6 @@ public sealed class SupplementedPlacementTests : IAsyncLifetime
         Assert.Single(await snapshots.GetPlayerTimeline(s.Official.Id, official, ct));
         Assert.Empty(await snapshots.GetPlayerTimeline(s.Ours.Id, official, ct));
 
-        // The debut seen-set: a supplemented player must not read as "already seen" to the
-        // official reading, or their real first placement would never register as a debut.
         var seen = await snapshots.GetSeenPlayerIds(MixEnum.Phoenix2, s.SnapshotId + 1, official,
             new[] { s.Official.Id, s.Ours.Id }, ct);
         Assert.Contains(s.Official.Id, seen);
@@ -128,15 +119,9 @@ public sealed class SupplementedPlacementTests : IAsyncLifetime
         var rows = await snapshots.GetPlacements(s.SnapshotId, PlacementScope.IncludingSupplemented, ct);
         Assert.Equal(2, rows.Count);
         Assert.Equal(975_000, rows.Single(r => r.IsSupplemented).Score);
-        // The official row is untouched by a roll-up, however many times it runs.
         Assert.Equal(990_000, rows.Single(r => !r.IsSupplemented).Score);
     }
 
-    /// <summary>
-    ///     The roll-up hands over a whole mix at once — nearly 200,000 rows on Phoenix — where
-    ///     the sweep only ever passes one board. A single tracked transaction that size does not
-    ///     complete, which is why the write batches, and why this covers more than one batch.
-    /// </summary>
     [Fact]
     public async Task AWriteLargerThanOneBatchLandsInFull()
     {
@@ -149,7 +134,6 @@ public sealed class SupplementedPlacementTests : IAsyncLifetime
             .Select((p, i) => new PlacementRow(s.Board.Id, p.Id, 100 + i, 900_000 - i, true))
             .ToArray(), ct);
 
-        // 2,500 written across two batches, plus the one the seed already carries.
         var rows = await Snapshots().GetPlacements(s.SnapshotId, PlacementScope.IncludingSupplemented, ct);
         Assert.Equal(2_501, rows.Count(r => r.IsSupplemented));
     }
@@ -158,8 +142,6 @@ public sealed class SupplementedPlacementTests : IAsyncLifetime
     [Trait("Verifies", "PURGE-005")]
     public async Task DeletingAnAccountTakesItsSupplementedRowsAndLeavesTheOfficialOnes()
     {
-        // Nothing in the four-way purge ratchet can reach this: placements key on PlayerId, so
-        // no manifest names them. This test is the guard.
         var userId = Guid.NewGuid();
         var s = await SeedBothReadings(userId);
         var ct = CancellationToken.None;
@@ -207,7 +189,6 @@ public sealed class SupplementedPlacementTests : IAsyncLifetime
         Assert.Single(await records.GetHighlights(s.SnapshotId, false, ct));
         Assert.Empty(await records.GetHighlights(s.SnapshotId, true, ct));
 
-        // The other direction: finishing a run clears the official reading and leaves ours alone.
         await records.WriteHighlights(s.SnapshotId, MixEnum.Phoenix2, new[]
         {
             new HighlightRow(HighlightKinds.WeeklyPulse, 1, null, null, null, null, null, 0, null, 9, 8, 7)

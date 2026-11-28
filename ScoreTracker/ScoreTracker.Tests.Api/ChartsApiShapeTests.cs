@@ -98,10 +98,6 @@ public sealed class ChartsApiShapeTests
             """, result);
     }
 
-    // --- Mix parameter (additive, Phoenix 2). This endpoint's Mix predates the Phoenix 2 work:
-    // --- it keeps accepting XX (legacy catalog reads) and its own options message, but omission
-    // --- now defaults to Phoenix per the API-wide rule (previously omission was a 400).
-
     [Fact]
     [Trait("Verifies", "APICONV-001")]
     public async Task GetOmittingMixDefaultsToPhoenixCatalog()
@@ -140,7 +136,7 @@ public sealed class ChartsApiShapeTests
     [Theory]
     [InlineData("Phoenix2", MixEnum.Phoenix2)]
     [InlineData("phoenix2", MixEnum.Phoenix2)]
-    [InlineData("XX", MixEnum.XX)] // grandfathered: the catalog endpoint still serves the legacy mix
+    [InlineData("XX", MixEnum.XX)]
     [Trait("Verifies", "APICONV-001")]
     public async Task GetThreadsRequestedMixIntoCatalogQuery(string raw, MixEnum expected)
     {

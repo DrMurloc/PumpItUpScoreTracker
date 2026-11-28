@@ -1,14 +1,6 @@
-// The pointer half of LevelSpreadChart (docs/design/pumbility-overhaul.md D67). The chart draws itself
-// in HTML and CSS; this only reads where the pointer is. Over a column it opens that column's tooltip —
-// whose lines the component rendered hidden inside the column — marks the count under the pointer, and
-// writes the one line that depends on it: how many peers hold exactly that many charts. Keyboard focus
-// opens the same tooltip without that line. Nothing here reaches the server.
-
 const format = (template, ...args) =>
     (template || '').replace(/\{(\d+)\}/g, (match, index) => (args[Number(index)] ?? match));
 
-// Answers the handle the component disposes with: by the time it does, the chart's element may already
-// have left the page, so the listeners cannot be found again through it.
 export function mount(root) {
     const tip = root?.querySelector('.pmb-spread-tip');
     if (!tip) return { dispose() {} };
@@ -26,7 +18,6 @@ export function mount(root) {
         tip.replaceChildren();
     };
 
-    // The count the pointer sits on: the column's scale runs from half a chart below zero to half above the top.
     const countUnder = (column, clientY) => {
         const plot = column.querySelector('.pmb-spread-colplot');
         const top = Number(column.closest('.pmb-spread-plot')?.dataset.top || 0);
@@ -104,7 +95,6 @@ export function mount(root) {
     const onFocusOut = event => {
         if (!(event.relatedTarget instanceof Element) || !root.contains(event.relatedTarget)) hide();
     };
-    // A tap away from the chart closes a tooltip a tap opened.
     const onDocumentDown = event => {
         if (active && !(event.target instanceof Node && root.contains(event.target))) hide();
     };

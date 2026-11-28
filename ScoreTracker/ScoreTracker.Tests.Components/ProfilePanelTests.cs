@@ -32,13 +32,6 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The /Account language picker. The behaviour worth pinning is that the field can always
-///     act on what it shows: it used to display the saved setting while the page rendered
-///     something else, and MudSelect raises nothing for an unchanged value, so re-picking the
-///     language you were already looking at did nothing at all
-///     (docs/design/culture-resolution.md).
-/// </summary>
 public sealed class ProfilePanelTests : ComponentTestBase
 {
     private static readonly Guid UserId = Guid.NewGuid();
@@ -88,12 +81,6 @@ public sealed class ProfilePanelTests : ComponentTestBase
             .Any(h => h.Uri.Contains(fragment, StringComparison.Ordinal));
     }
 
-    /// <summary>
-    ///     A player who has never chosen sits on Automatic — which is what they are already
-    ///     getting. Preselecting their browser's language instead would leave the field unable to
-    ///     act: picking the entry already selected raises nothing, so the setting never gets
-    ///     written and the account keeps following whatever browser it is opened in.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "LANG-007")]
     public void ShowsAutomaticWhenNoLanguageHasEverBeenChosen()
@@ -112,10 +99,6 @@ public sealed class ProfilePanelTests : ComponentTestBase
         Assert.Equal("ja-JP", LanguageField(panel).Value);
     }
 
-    /// <summary>
-    ///     A row written before the es → es-ES split still reads "es", which matches no entry —
-    ///     the field would render blank and the player would think nothing was set.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "LANG-007")]
     public void ResolvesALegacyStoredCodeToTheEntryThatRepresentsIt()
@@ -137,10 +120,6 @@ public sealed class ProfilePanelTests : ComponentTestBase
         Assert.True(NavigatedTo("/Culture/Set?culture=ko-KR"));
     }
 
-    /// <summary>
-    ///     Automatic is stored as absence, so it clears rather than writes — and it has to drop
-    ///     the cookie too, or the cached choice answers in place of the browser.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "LANG-007")]
     public async Task ChoosingAutomaticClearsTheSettingAndTheCookie()
@@ -155,7 +134,6 @@ public sealed class ProfilePanelTests : ComponentTestBase
         Assert.True(NavigatedTo("/Culture/Clear"));
     }
 
-    /// <summary>The sentinel is a picker value — it must never reach the culture endpoint as one.</summary>
     [Fact]
     [Trait("Verifies", "LANG-007")]
     public async Task NeverSendsTheSentinelToTheCultureEndpoint()
@@ -172,10 +150,6 @@ public sealed class ProfilePanelTests : ComponentTestBase
         return panel.FindComponents<MudSwitch<bool>>().Select(s => s.Instance).Single(s => s.Label == label);
     }
 
-    /// <summary>
-    ///     Hardmode is opt-in (hardmode-leaderboard.md D30): every account starts off, switching on
-    ///     writes the setting, switching off clears it, and neither reloads the page.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "ACCOUNT-007")]
     [Trait("Verifies", "HARDMODE-014")]
@@ -204,11 +178,6 @@ public sealed class ProfilePanelTests : ComponentTestBase
         return helpers;
     }
 
-    /// <summary>
-    ///     The export is the file a player edits and uploads again, so every row has to read back in: the
-    ///     score as plain digits and the plate as the mix's own code. It wrote "991,250" and "Ultimate Game",
-    ///     and nearly every row failed on the way back.
-    /// </summary>
     [Theory]
     [InlineData(MixEnum.Phoenix2)]
     [InlineData(MixEnum.Rise)]
@@ -240,7 +209,6 @@ public sealed class ProfilePanelTests : ComponentTestBase
         Assert.True(Assert.Single(scores, s => s.ChartId == broken.Id).IsBroken);
     }
 
-    /// <summary>Every mix before Phoenix keeps its records under its own name, and only XX's used to be read.</summary>
     [Fact]
     [Trait("Verifies", "ACCOUNT-010")]
     public async Task DownloadScoresOnAnOlderMixReadsThatMixsRecords()

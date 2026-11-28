@@ -23,8 +23,6 @@ public sealed class EFUserRepositoryTests : IAsyncLifetime
     public Task InitializeAsync() => _fixture.ResetAsync();
     public Task DisposeAsync() => Task.CompletedTask;
 
-    // Cache is per-instance; building a fresh repo for the read side guarantees we're seeing
-    // database state, not in-process cache state, for ClaimsInvalidatedAt / Feedback / Country lookups.
     private EFUserRepository BuildRepository() =>
         new(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()));
 
@@ -110,11 +108,6 @@ public sealed class EFUserRepositoryTests : IAsyncLifetime
         return id;
     }
 
-    /// <summary>
-    ///     The site search's ordering, all in SQL: an exact name, then a name that starts with the
-    ///     term, then anything containing it, alphabetical inside each rung — which is what makes a
-    ///     player called "D" reachable from a single "d".
-    /// </summary>
     [Fact]
     [Trait("Verifies", "SEARCH-007")]
     public async Task SearchVisibleUsersRanksExactThenPrefixThenContains()

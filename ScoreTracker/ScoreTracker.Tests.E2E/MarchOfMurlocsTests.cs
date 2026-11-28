@@ -7,12 +7,6 @@ using static Microsoft.Playwright.Assertions;
 
 namespace ScoreTracker.Tests.E2E;
 
-/// <summary>
-///     March of Murlocs Slice 4a (docs/design/march-of-murlocs.md §12.2), the one whole-workflow
-///     fact: the season page is real HTML before any circuit — the board, the title, the unfurl card —
-///     and a board row opens the session breakdown, whose circuit then connects and draws the four
-///     numbers. The retired routes 301 into the section.
-/// </summary>
 [Collection("E2E")]
 public sealed class MarchOfMurlocsTests : IAsyncLifetime
 {
@@ -37,7 +31,6 @@ public sealed class MarchOfMurlocsTests : IAsyncLifetime
         var now = DateTimeOffset.UtcNow;
         Guid seasonId;
         (seasonId, _boardId) = await _fixture.Seed.SeedMoMSeasonAsync("Winter 2099", now.AddDays(-20), now.AddDays(60));
-        // The Phoenix 2 Doubles board of the same season, empty (D38): a Phoenix 2 visitor sees it.
         _phoenix2Board = await _fixture.Seed.SeedMoMBoardAsync(seasonId, "Winter 2099", MixIds.Phoenix2);
         _kimSession = await _fixture.Seed.SeedMoMSessionAsync(_boardId, kim, slam, 976489, 59319, now.AddDays(-7));
         await _fixture.Seed.SeedMoMSessionAsync(_boardId, rival, slam, 983047, 57325, now.AddDays(-5));
@@ -50,10 +43,6 @@ public sealed class MarchOfMurlocsTests : IAsyncLifetime
         await _browser.DisposeAsync();
     }
 
-    /// <summary>
-    ///     The static payoff: an anonymous request carries the season, the ranked board and the head
-    ///     before any JS — what a crawler and a link unfurler receive. The old routes land here too.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "SEO-009")]
     public async Task TheSeasonAndItsBoardAreInTheHtmlBeforeAnyCircuitAndTheOldRoutesRedirectHere()
@@ -68,9 +57,7 @@ public sealed class MarchOfMurlocsTests : IAsyncLifetime
         Assert.Contains($"/MarchOfMurlocs/Session/{_kimSession}", html);
         Assert.Contains("<title>March of Murlocs", html);
         Assert.Contains("og:description", html);
-        Assert.Contains("data-mom-seasons", html); // the Past-seasons chip, inert until the island connects
-        // D44: a logged-out visitor has never published, so the newcomer card is in the HTML with
-        // its Read-the-rules button, and the frame carries the How-it-works chip.
+        Assert.Contains("data-mom-seasons", html);
         Assert.Contains("data-testid=\"mom-howto\"", html);
         Assert.Contains("data-testid=\"mom-howto-rules\"", html);
         Assert.Contains("href=\"/MarchOfMurlocs/Rules\"", html);
@@ -86,10 +73,6 @@ public sealed class MarchOfMurlocsTests : IAsyncLifetime
         Assert.Equal("/MarchOfMurlocs?board=Double", board.Headers["location"]);
     }
 
-    /// <summary>
-    ///     The rules of record are real HTML at their own URL, with their head and a sitemap entry,
-    ///     and the season page's two rules links land there (D42).
-    /// </summary>
     [Fact]
     [Trait("Verifies", "SEO-009")]
     [Trait("Verifies", "SEO-014")]
@@ -104,7 +87,7 @@ public sealed class MarchOfMurlocsTests : IAsyncLifetime
         Assert.Contains("data-testid=\"mom-rl-grades\"", html);
         Assert.Contains("data-testid=\"mom-rl-example\"", html);
         Assert.Contains("og:description", html);
-        Assert.Contains("/MarchOfMurlocs/Rules", html); // the canonical link
+        Assert.Contains("/MarchOfMurlocs/Rules", html);
 
         var season = await _page.APIRequest.GetAsync($"{_fixture.BaseUrl}/MarchOfMurlocs");
         var seasonHtml = await season.TextAsync();
@@ -115,7 +98,6 @@ public sealed class MarchOfMurlocsTests : IAsyncLifetime
         Assert.Contains("https://piuscores.arroweclip.se/MarchOfMurlocs/Rules", await sitemap.TextAsync());
     }
 
-    /// <summary>A Phoenix 2 visitor sees the season's Phoenix 2 board, live and empty, not a notice (D38).</summary>
     [Fact]
     [Trait("Verifies", "MOM-001")]
     public async Task APhoenixTwoVisitorSeesThePhoenixTwoBoard()
@@ -134,7 +116,6 @@ public sealed class MarchOfMurlocsTests : IAsyncLifetime
         Assert.DoesNotContain("scoring is settled", await _page.ContentAsync());
     }
 
-    /// <summary>A board row is the way into a session; the breakdown's circuit draws the four numbers.</summary>
     [Fact]
     public async Task ABoardRowOpensTheSessionBreakdown()
     {
@@ -153,12 +134,6 @@ public sealed class MarchOfMurlocsTests : IAsyncLifetime
         await Expect(_page.Locator("[data-testid=mom-compare]")).ToBeVisibleAsync();
     }
 
-    /// <summary>
-    ///     The site's critical March of Murlocs journey (§12.3): open a draft from the season page,
-    ///     fill it from the score journal, publish it, and find it on the board. Every step is a
-    ///     real circuit against a real database — the import re-reads the journal, so what lands is
-    ///     what was played rather than anything the page asserted.
-    /// </summary>
     [Fact]
     public async Task ANightIsDraftedImportedPublishedAndLandsOnTheBoard()
     {
@@ -166,12 +141,9 @@ public sealed class MarchOfMurlocsTests : IAsyncLifetime
         var slam = await _fixture.Seed.SeedPhoenixChartAsync("Slam", 24, "Double");
         var gargoyle = await _fixture.Seed.SeedPhoenixChartAsync("Gargoyle", 20, "Double");
         var now = DateTimeOffset.UtcNow;
-        // Real level ratings on the board: a chart that prices to zero cannot enter a session.
         var (_, board) = await _fixture.Seed.SeedMoMSeasonAsync("Recordable 2099", now.AddDays(-10),
             now.AddDays(50), new Dictionary<int, int> { [20] = 650, [24] = 1450 });
 
-        // A night in the journal, twenty minutes apart, plus a stray play a day earlier that the
-        // fifteen-minute split has to leave in its own block.
         var night = now.AddHours(-3);
         await _fixture.Seed.SeedJournalRowAsync(me, slam, night, 980000, "MarvelousGame", false, null,
             "officialImport");
@@ -185,7 +157,6 @@ public sealed class MarchOfMurlocsTests : IAsyncLifetime
             "id => fetch('/Login/Dev', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'userId=' + id })",
             me.ToString());
 
-        // The season page's Record chip opens a draft and hands over to the session's own URL.
         await _page.GotoAsync($"{_fixture.BaseUrl}/MarchOfMurlocs/Record/{board}");
         await Expect(_page).ToHaveURLAsync(new Regex("/MarchOfMurlocs/Session/.+/Edit$", RegexOptions.IgnoreCase),
             new PageAssertionsToHaveURLOptions { Timeout = 60_000 });
@@ -194,7 +165,6 @@ public sealed class MarchOfMurlocsTests : IAsyncLifetime
 
         await _page.Locator("[data-testid=mom-open-import]").ClickAsync();
 
-        // The dialog opens on the block worth most, which is tonight's two plays, not yesterday's.
         var add = _page.Locator("[data-testid=mom-import-add]");
         await Expect(_page.Locator("[data-testid=mom-import-play]")).ToHaveCountAsync(3,
             new LocatorAssertionsToHaveCountOptions { Timeout = 60_000 });
@@ -206,8 +176,6 @@ public sealed class MarchOfMurlocsTests : IAsyncLifetime
         await Expect(_page.Locator("[data-testid=mom-budget]")).ToContainTextAsync("2 charts");
 
         await _page.Locator("[data-testid=mom-publish]").ClickAsync();
-        // Scoped to the dialog: the page's own Publish button carries the same name and sits
-        // behind the scrim, so an unscoped match resolves to something that cannot be clicked.
         await _page.Locator(".mud-dialog")
             .GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Publish", Exact = true })
             .ClickAsync(new LocatorClickOptions { Timeout = 30_000 });
@@ -216,7 +184,6 @@ public sealed class MarchOfMurlocsTests : IAsyncLifetime
             new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 });
         await Expect(_page.Locator("[data-testid=mom-submit-state]")).ToContainTextAsync("on the board");
 
-        // And it is on the board, which is the whole point.
         var seasonHtml = await (await _page.APIRequest.GetAsync($"{_fixture.BaseUrl}/MarchOfMurlocs")).TextAsync();
         Assert.Contains("DRMURLOC", seasonHtml);
         Assert.Contains("Recordable 2099", seasonHtml);

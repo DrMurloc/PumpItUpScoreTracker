@@ -31,8 +31,6 @@ public sealed class DifficultyLevelTests
         Assert.Equal(level, (int)difficultyLevel);
     }
 
-    // ---- CompareTo(object) ----
-
     [Fact]
     public void CompareToObjectWithDifficultyLevelDelegatesToTypedCompareTo()
     {
@@ -62,13 +60,11 @@ public sealed class DifficultyLevelTests
         Assert.Equal(0, a.CompareTo((object?)null));
     }
 
-    // ---- ParseShortHand / TryParseShortHand / ToShorthand ----
-
     [Theory]
     [InlineData("S20", ChartType.Single, 20)]
     [InlineData("D15", ChartType.Double, 15)]
     [InlineData("CoOp3", ChartType.CoOp, 3)]
-    [InlineData("  S20  ", ChartType.Single, 20)] // regex tolerates whitespace
+    [InlineData("  S20  ", ChartType.Single, 20)]
     [Trait("Verifies", "CATALOG-007")]
     [Trait("Verifies", "XXUP-005")]
     public void ParseShortHandReturnsChartTypeAndLevel(string input, ChartType expectedType, int expectedLevel)
@@ -80,9 +76,9 @@ public sealed class DifficultyLevelTests
     }
 
     [Theory]
-    [InlineData("not-a-shorthand")] // fails the regex entirely
-    [InlineData("12")]               // matches no letter group
-    [InlineData("")]                 // empty input
+    [InlineData("not-a-shorthand")]
+    [InlineData("12")]
+    [InlineData("")]
     [Trait("Verifies", "CATALOG-007")]
     [Trait("Verifies", "XXUP-005")]
     public void ParseShortHandThrowsForMalformedInput(string input)
@@ -94,7 +90,6 @@ public sealed class DifficultyLevelTests
     [Trait("Verifies", "CATALOG-007")]
     public void ParseShortHandThrowsWhenLevelIsOutOfRange()
     {
-        // 30 is past Max; the regex matches but TryParse fails.
         Assert.Throws<InvalidDifficultyLevelException>(() => DifficultyLevel.ParseShortHand("S30"));
     }
 
@@ -145,8 +140,6 @@ public sealed class DifficultyLevelTests
         Assert.Equal("HD23", DifficultyLevel.ToShorthand(ChartType.HalfDouble, DifficultyLevel.From(23)));
     }
 
-    // HD replaced HDB on 2026-09-22; anything written before it — a spreadsheet column, a saved
-    // preset — still has to read, so the old spelling stays a parse-only alias.
     [Theory]
     [InlineData("HD23")]
     [InlineData("HDB23")]

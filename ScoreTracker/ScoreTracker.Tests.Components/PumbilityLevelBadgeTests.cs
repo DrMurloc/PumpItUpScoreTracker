@@ -6,18 +6,11 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The badge is one img whose URL encodes the rung, so what matters is the encoding: uniform
-///     zero-padding (the source's own padding flips at ten — the trap this component exists to
-///     bury), the self-hide on a missing file, and rendering nothing when there is no rung at all.
-/// </summary>
 public sealed class PumbilityLevelBadgeTests : ComponentTestBase
 {
     [Fact]
     public void ALowRungBadgePadsItsFileName()
     {
-        // 11,050 sits on BRONZE LV.3 — badge index 3, which the source spells "pumbility_3.png"
-        // on nothing and "pumbility_03.png" in its own art folder. Ours is always padded.
         var cut = RenderComponent<PumbilityLevelBadge>(p => p
             .Add(x => x.Level, Phoenix2PumbilityLevel.From(MixEnum.Phoenix2, 11_050)));
 
@@ -60,8 +53,6 @@ public sealed class PumbilityLevelBadgeTests : ComponentTestBase
         var cut = RenderComponent<PumbilityLevelBadge>(p => p
             .Add(x => x.Level, Phoenix2PumbilityLevel.From(MixEnum.Phoenix2, 17_602.69)));
 
-        // The graceful-404 contract rides an inline handler, so its presence IS the behavior
-        // a bUnit render can pin — the browser side is just style.display.
         Assert.Equal("this.style.display='none'", cut.Find("img").GetAttribute("onerror"));
     }
 

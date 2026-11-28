@@ -11,28 +11,6 @@ using Xunit.Abstractions;
 
 namespace ScoreTracker.ExplorationTests.Catalog;
 
-/// <summary>
-///     Resolves every chart-specific title against a real catalog: for each title, does exactly one
-///     chart in its mix satisfy <see cref="ISpecificChartTitle.AppliesToChart" />? A title whose song
-///     name, chart type, or level misses the catalog matches nothing, so it never progresses and
-///     never errors — the failure mode that froze seventeen titles (and with them SPECIALIST, which
-///     needs all 90 skill titles) until 2026-07-24. A title matching several charts is the opposite
-///     bug: it grants off an easier chart of the same song.
-///     <para>
-///         This is the check to run after editing a title's song/type/level, and after a mix's chart
-///         levels shift. It needs a populated database, which CI does not have (its schema is
-///         migrated and empty), so it lives here and skips unless configured:
-///         <c>dotnet user-secrets set "CatalogProbe:ConnectionString" "..." --project ScoreTracker/ScoreTracker.AppHost</c>
-///         then
-///         <c>dotnet test ScoreTracker/ScoreTracker.ExplorationTests/... --filter "FullyQualifiedName~TitleChartResolutionProbe"</c>.
-///         Read-only: it SELECTs the catalog and asserts.
-///     </para>
-///     <para>
-///         The offline half of this guard — spelling drift between the two title lists, and the
-///         corrected names pinned against regression — is
-///         <c>ScoreTracker.Tests/DomainTests/TitleSongNameTests</c>, which does run in CI.
-///     </para>
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed class TitleChartResolutionProbeTests
 {
@@ -69,10 +47,6 @@ public sealed class TitleChartResolutionProbeTests
             .ToArray();
 
         var unresolved = resolutions.Where(r => r.Matches.Length == 0).ToArray();
-        // Every title names exactly one chart — even the ones the official page renders with a "??"
-        // stepball, which is a hidden level rather than a wildcard. So more than one match means
-        // either a title that is too loose (it would grant off an easier chart of the same song) or
-        // a duplicated catalog row; both are bugs.
         var ambiguous = resolutions.Where(r => r.Matches.Length > 1).ToArray();
 
         _output.WriteLine($"{mix}: {chartTitles.Length} chart titles against {charts.Count} charts — " +
@@ -89,12 +63,6 @@ public sealed class TitleChartResolutionProbeTests
                 $"{((PhoenixTitle)r.Title).Name} -> {string.Join(", ", r.Matches.Select(c => c.DifficultyString))}")));
     }
 
-    /// <summary>
-    ///     The mix's charts as the domain sees them. Only the fields
-    ///     <see cref="ISpecificChartTitle.AppliesToChart" /> reads — song name, type, level — come from
-    ///     the database; the rest of <see cref="Chart" /> is filled with placeholders, because a probe
-    ///     that hydrated jackets and BPMs would fail on unrelated catalog gaps.
-    /// </summary>
     private static async Task<IReadOnlyList<Chart>> LoadCatalog(MixEnum mix, CancellationToken cancellationToken)
     {
         await using var database = CreateContext();

@@ -5,26 +5,14 @@ using ScoreTracker.OfficialMirror.Infrastructure.Entities;
 
 namespace ScoreTracker.Tests.E2E.Support;
 
-/// <summary>
-///     Seeds the catalog the snapshot fixtures assume, via raw DbContext (no repos) —
-///     same approach as Tests.Integration's TestDataSeeder. The PIU pages served by
-///     WireMock name real songs; the import can only map scores onto charts that exist
-///     here with the same name, type, and level.
-/// </summary>
 public sealed class E2ESeedData
 {
-    // Mirrors ScoreTracker.Data.Persistence.MixIds.Phoenix — MixEnum.Phoenix-typed
-    // queries resolve to this exact ID.
     public static readonly Guid PhoenixMixId = Guid.Parse("1ABB8F5A-BDA3-40F0-9CE7-1C4F9F8F1D3B");
 
-    // Mirrors ScoreTracker.Data.Persistence.MixIds.XX.
     public static readonly Guid XXMixId = Guid.Parse("20F8CCF8-94B1-418D-B923-C375B042BDA8");
 
-    // Mirrors ScoreTracker.Data.Persistence.MixIds.Infinity — a pumpout-era mix, for facts
-    // about charts no modern mix carries.
     public static readonly Guid InfinityMixId = Guid.Parse("363B8D21-2DDE-4CE0-A54E-2AEE2B7280A2");
 
-    // Mirrors ScoreTracker.Data.Persistence.MixIds.Phoenix2.
     public static readonly Guid Phoenix2MixId = Guid.Parse("A9B7D3C1-52E8-4F06-9B1A-2F8C33E01948");
 
     private readonly IDbContextFactory<ChartAttemptDbContext> _factory;
@@ -34,18 +22,10 @@ public sealed class E2ESeedData
         _factory = factory;
     }
 
-    /// <summary>TRICKL4SH 220 Double 20 — 999,231 in BestScores_SinglePage.html.</summary>
     public Guid Tricklash220Double20 { get; private set; }
 
-    /// <summary>Bluish Rose Double 18 — the 1,000,000 in BestScores_SinglePage.html.</summary>
     public Guid BluishRoseDouble18 { get; private set; }
 
-    /// <summary>
-    ///     Every chart on the captured best-scores page (BestScores_SinglePage.html) — the
-    ///     import can only map scores onto charts seeded with the same name, type, and level.
-    ///     Recapturing the fixture means re-deriving this list from the new page. Call after
-    ///     ResetDatabaseAsync in any test that logs in or imports through the WireMock site.
-    /// </summary>
     public async Task SeedSnapshotCatalogAsync(CancellationToken cancellationToken = default)
     {
         await SeedPhoenixChartAsync("Full Moon - FULL SONG -", 20, "Single", cancellationToken);
@@ -75,7 +55,6 @@ public sealed class E2ESeedData
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    /// <summary>An XX-only chart — for facts that pin which mix's catalog a page renders.</summary>
     public async Task<Guid> SeedXXChartAsync(string songName, int level, string type,
         CancellationToken cancellationToken = default)
     {
@@ -83,7 +62,6 @@ public sealed class E2ESeedData
         return await SeedChartAsync(XXMixId, songName, level, type, cancellationToken);
     }
 
-    /// <summary>A chart in one legacy mix and nowhere else — the pumpout-era catalog's shape.</summary>
     public async Task<Guid> SeedLegacyChartAsync(Guid mixId, string mixName, string songName, int level,
         string type, CancellationToken cancellationToken = default)
     {
@@ -117,9 +95,6 @@ public sealed class E2ESeedData
             Name = songName,
             ImagePath = $"https://e2e-files.invalid/songs/{songId:N}.png",
             Type = "Arcade",
-            // A real arcade cut, because a song of no length is not a chart anyone can play: MoM
-            // scales every chart by its duration, so a zero here prices the whole catalog at zero
-            // and nothing can enter a session at all.
             Duration = TimeSpan.FromMinutes(2)
         });
         context.Chart.Add(new ChartEntity
@@ -141,16 +116,6 @@ public sealed class E2ESeedData
         return chartId;
     }
 
-    /// <summary>
-    ///     A signed-in player who has already seen the one-time notices.
-    ///     <para>
-    ///         <paramref name="seenAnnouncements" /> exists because a seeded user is brand new, and a
-    ///         brand-new user is exactly who a rollout announcement fires at. Those are modal, so
-    ///         their scrim sits over whatever page the test just opened and swallows every click —
-    ///         which surfaces as a thirty-second timeout waiting for a button that is right there.
-    ///         Every test but the announcement's own wants a returning player.
-    ///     </para>
-    /// </summary>
     public async Task<Guid> SeedUserAsync(string name, bool isPublic = true,
         bool seenAnnouncements = true, CancellationToken cancellationToken = default)
     {
@@ -175,16 +140,8 @@ public sealed class E2ESeedData
         return userId;
     }
 
-    /// <summary>
-    ///     The UiSettings blob is one JSON object of string to string per user. Adding a notice
-    ///     means adding its key here, or every E2E test starts timing out on a covered page.
-    /// </summary>
     private const string SeenAnnouncements = """{"CommunityToolsAnnouncementSeen":"true"}""";
 
-    /// <summary>
-    ///     The language a player chose on /Account, which outranks their browser on every
-    ///     request. Rewrites the whole blob, so it keeps the announcement key alongside.
-    /// </summary>
     public async Task SeedCultureAsync(Guid userId, string culture, CancellationToken cancellationToken = default)
     {
         var settings = $$"""{"CommunityToolsAnnouncementSeen":"true","Culture":"{{culture}}"}""";
@@ -194,10 +151,6 @@ public sealed class E2ESeedData
             cancellationToken);
     }
 
-    /// <summary>
-    ///     What choosing Automatic leaves behind: no Culture key at all. Absence is how "follow
-    ///     the browser" is stored, so this is the state, not a reset.
-    /// </summary>
     public async Task ClearCultureAsync(Guid userId, CancellationToken cancellationToken = default)
     {
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
@@ -206,7 +159,6 @@ public sealed class E2ESeedData
             cancellationToken);
     }
 
-    /// <summary>The chart's song sits in this channel on this mix — one SongMix row, written raw like every seed.</summary>
     public async Task SeedSongChannelAsync(Guid chartId, Guid mixId, string channel,
         CancellationToken cancellationToken = default)
     {
@@ -216,7 +168,6 @@ public sealed class E2ESeedData
             cancellationToken);
     }
 
-    /// <summary>A Phoenix best-score row (ScoreLedger-internal entity) — seeded with SQL.</summary>
     public async Task SeedPhoenixScoreAsync(Guid userId, Guid chartId, int score, bool isBroken = false,
         CancellationToken cancellationToken = default)
     {
@@ -226,7 +177,6 @@ public sealed class E2ESeedData
             cancellationToken);
     }
 
-    /// <summary>Puts a chart on the live weekly board (WeeklyChallenge-internal table — SQL, per the house rule).</summary>
     public async Task SeedWeeklyChartAsync(Guid chartId, DateTimeOffset expiration,
         CancellationToken cancellationToken = default)
     {
@@ -236,7 +186,6 @@ public sealed class E2ESeedData
             cancellationToken);
     }
 
-    /// <summary>An entry on the live weekly board. <paramref name="source" />: 0 = Official, 1 = Manual.</summary>
     public async Task SeedWeeklyEntryAsync(Guid userId, Guid chartId, int score, string plate = "SuperbGame",
         int source = 0, double competitiveLevel = 18.0, CancellationToken cancellationToken = default)
     {
@@ -246,7 +195,6 @@ public sealed class E2ESeedData
             cancellationToken);
     }
 
-    /// <summary>A tournament row (EventCompetition-internal table — SQL, per the house rule).</summary>
     public async Task<Guid> SeedTournamentAsync(string name, CancellationToken cancellationToken = default)
     {
         var id = Guid.NewGuid();
@@ -257,7 +205,6 @@ public sealed class E2ESeedData
         return id;
     }
 
-    /// <summary>The qualifiers configuration a tournament's board reads from.</summary>
     public async Task SeedQualifiersConfigurationAsync(Guid tournamentId, IEnumerable<Guid> chartIds,
         int playCount = 2, DateTimeOffset? cutoff = null, CancellationToken cancellationToken = default)
     {
@@ -268,10 +215,6 @@ public sealed class E2ESeedData
             cancellationToken);
     }
 
-    /// <summary>
-    ///     An entry on a qualifiers board. Entries is the submission blob; passing a photo URL
-    ///     marks it a manual submission, passing none marks it an official import.
-    /// </summary>
     public async Task SeedQualifierEntryAsync(Guid tournamentId, string name, Guid chartId, int score,
         Guid? userId = null, string? photoUrl = null, CancellationToken cancellationToken = default)
     {
@@ -285,7 +228,6 @@ public sealed class E2ESeedData
             cancellationToken);
     }
 
-    /// <summary>Journal, highlight, and milestone rows belong to vertical-internal entities — seeded with SQL.</summary>
     public async Task SeedJournalRowAsync(Guid userId, Guid chartId, DateTimeOffset occurredAt, int? score,
         string? plate, bool isBroken, Guid? sessionId, string source = "manual",
         CancellationToken cancellationToken = default)
@@ -315,7 +257,6 @@ public sealed class E2ESeedData
             cancellationToken);
     }
 
-    /// <summary>ChartVideo belongs to the Catalog vertical (internal entity) — seeded with SQL.</summary>
     public async Task SeedChartVideoAsync(Guid chartId, string videoUrl,
         CancellationToken cancellationToken = default)
     {
@@ -325,17 +266,6 @@ public sealed class E2ESeedData
             cancellationToken);
     }
 
-    /// <summary>
-    ///     TierListEntry belongs to the ChartIntelligence vertical (internal entity), so it
-    ///     is seeded with SQL rather than an entity type. TierListName is one of the four
-    ///     lists the /TierLists page loads ("Pass Count", "Scores", "Official Scores",
-    ///     "Popularity"); category is a TierListCategory enum name.
-    /// </summary>
-    /// <summary>
-    ///     One sealed official-leaderboard snapshot with a chart board, two players, their
-    ///     placements, one PG world-first highlight, and a popularity row — the smallest
-    ///     dataset that lights up every hub view. Returns the top player's username.
-    /// </summary>
     public async Task<string> SeedOfficialSnapshotAsync(Guid chartId, string chartBoardName,
         DateTimeOffset sealedAt, CancellationToken cancellationToken = default)
     {
@@ -359,8 +289,6 @@ public sealed class E2ESeedData
             ChartType = "Double",
             Level = 26
         };
-        // The rankings read the mirrored PUMBILITY board and nothing else — a snapshot
-        // without one ranks nobody by design, so the seed has to carry it.
         var pumbility = new OfficialLeaderboardEntity
         {
             MixId = PhoenixMixId,
@@ -428,17 +356,6 @@ public sealed class E2ESeedData
             cancellationToken);
     }
 
-    /// <summary>
-    ///     A live March of Murlocs season with one Phoenix Doubles board (EventCompetition-internal
-    ///     tables — SQL, per the house rule). The frozen configuration is the minimal JSON the board
-    ///     reader accepts; the read surfaces print stored figures and never re-score, so no table needs
-    ///     to be complete.
-    /// </summary>
-    /// <param name="levelRatings">
-    ///     Passed to the season's Doubles board. Omit for a board that only has to be read from;
-    ///     supply it when something has to be recorded onto it, because an unrated chart prices to
-    ///     zero and a chart that prices to zero cannot enter a session.
-    /// </param>
     public async Task<(Guid SeasonId, Guid BoardId)> SeedMoMSeasonAsync(string name, DateTimeOffset startsAt,
         DateTimeOffset endsAt, IReadOnlyDictionary<int, int>? levelRatings = null,
         CancellationToken cancellationToken = default)
@@ -456,23 +373,11 @@ public sealed class E2ESeedData
         return (seasonId, boardId);
     }
 
-    /// <summary>
-    ///     One board on an existing season — a mix's Doubles board unless told otherwise — with the
-    ///     minimal frozen configuration the read side deserializes (MoM-internal table — SQL, per the
-    ///     house rule). Chart type 1 is Double, 0 Single.
-    /// </summary>
-    /// <param name="levelRatings">
-    ///     Level to rating, for a board a session can actually be recorded onto: a chart with no
-    ///     rating prices to zero, and a chart that prices to zero cannot enter a session at all.
-    /// </param>
     public async Task<Guid> SeedMoMBoardAsync(Guid seasonId, string seasonName, Guid mixId, byte chartType = 1,
         IReadOnlyDictionary<int, int>? levelRatings = null, CancellationToken cancellationToken = default)
     {
         var boardId = Guid.NewGuid();
         var typeName = chartType == 1 ? "Doubles" : "Singles";
-        // A board that is only read from can carry empty tables; a board something is recorded
-        // onto cannot. Pricing a chart reads ChartTypeModifiers, SongTypeModifiers and the grade
-        // scale by key, and a missing key is a KeyNotFoundException rather than a zero.
         var ratings = levelRatings == null
             ? "{}"
             : "{" + string.Join(",", levelRatings.Select(r => $"\"{r.Key}\":{r.Value}")) + "}";
@@ -483,16 +388,11 @@ public sealed class E2ESeedData
         var songTypes = levelRatings == null
             ? "{}"
             : "{\"Arcade\":1.0,\"ShortCut\":1.0,\"FullSong\":1.0,\"Remix\":1.0}";
-        // PUMBILITY+'s grade table, which is what the live boards freeze. Every grade needs a key,
-        // F and B included: the lookup is an indexer, and the continuous scale reads the rung below
-        // whatever was scored.
         var grades = levelRatings == null
             ? "{}"
             : "{\"F\":0.0,\"D\":0.0,\"C\":0.0,\"B\":0.0,\"A\":0.0,\"APlus\":0.7,\"AA\":0.8," +
               "\"AAPlus\":0.9,\"AAA\":1.0,\"AAAPlus\":1.1,\"S\":1.2,\"SPlus\":1.26,\"SS\":1.32," +
               "\"SSPlus\":1.38,\"SSS\":1.44,\"SSSPlus\":1.5}";
-        // A plate is worth 1.0 under PUMBILITY+ and a Perfect Game 1.6; every plate needs a key,
-        // because the lookup is an indexer and a missing plate throws rather than scoring zero.
         var plates = levelRatings == null
             ? "{}"
             : "{\"RoughGame\":1.0,\"FairGame\":1.0,\"TalentedGame\":1.0,\"MarvelousGame\":1.0," +
@@ -509,7 +409,6 @@ public sealed class E2ESeedData
         return boardId;
     }
 
-    /// <summary>A published session on a MoM board, with one chart row and the derived columns the board prints.</summary>
     public async Task<Guid> SeedMoMSessionAsync(Guid boardId, Guid userId, Guid chartId, int score, int points,
         DateTimeOffset publishedAt, CancellationToken cancellationToken = default)
     {

@@ -10,10 +10,6 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     A small real-shaped March of Murlocs session for the component tests: three Doubles charts
-///     on a 1:45 window, three sessions on the board, one past season for the owner.
-/// </summary>
 internal static class MoMComponentData
 {
     public static readonly Guid SessionId = Guid.NewGuid();

@@ -3,12 +3,6 @@
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 @namespace ScoreTracker.Web.Components
 
-@* Why a chart type has no peers yet (docs/design/pumbility-overhaul.md §3.3, D28): "N/50 charts"
-   for a Phoenix 2 type whose pool is not yet full, with the rule in the chip's title.
-
-   A LIT type prints nothing here any more — its count said what the roster below says, and said it
-   twice for a player with both pools (owner, field test round two). The dark chip stays because
-   there is no roster to be redundant with: it is the only thing that explains the gate. *@
 @if (Chips.Any())
 {
     <p class="pmb-peer-line">
@@ -25,11 +19,9 @@
 }
 
 @code {
-    /// <summary>Who the peer rows were drawn from, per chart type — the page record's Peers.</summary>
     [Parameter, EditorRequired]
     public IReadOnlyDictionary<ChartType, PeerGroup> Peers { get; set; } = new Dictionary<ChartType, PeerGroup>();
 
-    /// <summary>The selected pool: one type, or null for All, which shows a chip per type.</summary>
     [Parameter]
     public ChartType? Pool { get; set; }
 

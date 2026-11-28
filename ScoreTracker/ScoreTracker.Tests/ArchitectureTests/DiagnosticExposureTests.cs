@@ -17,8 +17,6 @@ namespace ScoreTracker.Tests.ArchitectureTests;
 /// </summary>
 public sealed class DiagnosticExposureTests
 {
-    // Contracts whose payload carries raw exception text. A page that touches one of these is
-    // rendering diagnostics; it belongs under Pages/Admin. Add to this list, never remove.
     private static readonly string[] DiagnosticSurfaces =
     {
         "GetImportRunsQuery",

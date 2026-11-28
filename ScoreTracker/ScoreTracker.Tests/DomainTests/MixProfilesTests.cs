@@ -8,11 +8,6 @@ namespace ScoreTracker.Tests.DomainTests;
 
 public sealed class MixProfilesTests
 {
-    /// <summary>
-    ///     The mixes that predate the profile. Their answers are pinned here as the rule the
-    ///     one legacy boolean used to encode, so moving that rule onto the profile cannot change
-    ///     a single one of them. A mix added after the profile lists its own expectations.
-    /// </summary>
     private static readonly MixEnum[] PreProfileMixes =
     {
         MixEnum.XX, MixEnum.Phoenix, MixEnum.Phoenix2, MixEnum.FirstDanceFloor, MixEnum.SecondUltimateRemix,
@@ -106,7 +101,6 @@ public sealed class MixProfilesTests
     [MemberData(nameof(EveryMix))]
     public void OnlyTheRiseMixesOfferTheScoresWatcher(MixEnum mix)
     {
-        // The capture app reads RISE's result screens and nothing else (docs/design/rise.md D26).
         Assert.Equal(mix is MixEnum.Rise or MixEnum.RiseArcade, mix.HasScoresWatcher());
     }
 
@@ -136,8 +130,6 @@ public sealed class MixProfilesTests
     [Trait("Verifies", "CATALOG-001")]
     public void TheRiseMixesSitBetweenTheTwoPhoenixGenerations()
     {
-        // The picker lists DisplayOrder descending, newest first: Phoenix 2, Rise, Rise Arcade, Phoenix, XX
-        // (owner, 2026-09-22) — so Rise outranks its Arcade Station.
         Assert.True(MixEnum.Phoenix.DisplayOrder() < MixEnum.RiseArcade.DisplayOrder());
         Assert.True(MixEnum.RiseArcade.DisplayOrder() < MixEnum.Rise.DisplayOrder());
         Assert.True(MixEnum.Rise.DisplayOrder() < MixEnum.Phoenix2.DisplayOrder());
@@ -178,8 +170,6 @@ public sealed class MixProfilesTests
             ChartTypeCategories.CategoriesFor(MixEnum.Phoenix2));
     }
 
-    // The tab is labeled by the one type when a folder holds exactly one of the mix's types:
-    // RISE's doubles folder is half-doubles and says so, Phoenix 2's is doubles.
     [Fact]
     public void AFolderKnowsWhichOfTheMixesTypesItHolds()
     {
@@ -188,8 +178,6 @@ public sealed class MixProfilesTests
         Assert.Empty(ChartTypeCategory.CoOp.TypesOn(MixEnum.Rise));
     }
 
-    // D21's window: a play more than 15 minutes from a sitting's plays starts a new one, and a
-    // sitting with nothing arriving for 15 minutes closes (docs/design/rise.md §12).
     [Theory]
     [InlineData(MixEnum.Phoenix)]
     [InlineData(MixEnum.Phoenix2)]
@@ -199,8 +187,6 @@ public sealed class MixProfilesTests
         Assert.Equal(TimeSpan.FromMinutes(15), MixProfiles.For(mix).SittingWindow);
     }
 
-    // D25 (owner, 2026-09-26): on RISE the capture app closes a sitting, and 4 quiet hours are only
-    // the fallback for one that never got to.
     [Theory]
     [InlineData(MixEnum.Rise)]
     [InlineData(MixEnum.RiseArcade)]
@@ -210,8 +196,6 @@ public sealed class MixProfilesTests
         Assert.Equal(TimeSpan.FromHours(4), MixProfiles.For(mix).SittingWindow);
     }
 
-    // The legacy line is declared as the superset rather than guessed per mix; the picker hides
-    // a folder with no charts in it.
     [Fact]
     [Trait("Verifies", "CATALOG-008")]
     public void TheLegacyLineDeclaresEveryTypeTheSeriesHasHad()

@@ -9,10 +9,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The endpoint both language pickers navigate through. A circuit cannot touch cookies, so
-///     everything the browser has to be told about a language change happens here.
-/// </summary>
 public sealed class CultureControllerTests
 {
     private static CultureController Controller(out HttpContext context)
@@ -57,7 +53,6 @@ public sealed class CultureControllerTests
         Assert.Null(CookieHeader(context));
     }
 
-    /// <summary>Expiring the cookie is how the browser is told to decide for itself again.</summary>
     [Fact]
     [Trait("Verifies", "LANG-005")]
     [Trait("Verifies", "LANG-008")]
@@ -71,10 +66,6 @@ public sealed class CultureControllerTests
         Assert.Contains("expires=Thu, 01 Jan 1970", CookieHeader(context));
     }
 
-    /// <summary>
-    ///     Both actions take a redirect target straight off the query string, so neither may
-    ///     throw on one that is missing or points somewhere else entirely.
-    /// </summary>
     [Theory]
     [InlineData(null)]
     [InlineData("")]
@@ -89,7 +80,6 @@ public sealed class CultureControllerTests
         Assert.Equal("/", Assert.IsType<LocalRedirectResult>(controller.Clear(redirectUrl)).Url);
     }
 
-    /// <summary>The sentinel is a picker value, never a culture — Set must not write it.</summary>
     [Fact]
     [Trait("Verifies", "LANG-008")]
     public void SetRefusesTheAutomaticSentinel()

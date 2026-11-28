@@ -4,14 +4,6 @@ using ScoreTracker.Tests.E2E.Support;
 
 namespace ScoreTracker.Tests.E2E;
 
-/// <summary>
-///     The chart-page URL cutover (docs/design/chart-details-overhaul.md): pretty vanity URLs
-///     serve real HTML, the GUID permalink and its legacy aliases 301 to canonical forever,
-///     and a non-canonical slug (here, the wrong casing) 301s to the one lowercase URL. These
-///     run through the real host with auto-redirect OFF, so each 301 is asserted directly —
-///     the redirect status is the SEO signal, and a static component that 302'd instead would
-///     silently fail to consolidate.
-/// </summary>
 [Collection("E2E")]
 public sealed class ChartUrlCutoverTests : IAsyncLifetime
 {
@@ -31,7 +23,6 @@ public sealed class ChartUrlCutoverTests : IAsyncLifetime
     {
         await _fixture.ResetDatabaseAsync();
         _chartId = await _fixture.Seed.SeedPhoenixChartAsync("Conflict", 20, "Single");
-        // Auto-redirect off: assert the 301 itself, not where it lands.
         _client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
         {
             BaseAddress = new Uri(_fixture.BaseUrl)
@@ -54,7 +45,6 @@ public sealed class ChartUrlCutoverTests : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await response.Content.ReadAsStringAsync();
-        // The hero rendered server-side — the song is an <h1>, before any circuit.
         Assert.Contains("chart-hero-title", body);
         Assert.Contains("Conflict", body);
     }
@@ -73,8 +63,6 @@ public sealed class ChartUrlCutoverTests : IAsyncLifetime
     [Trait("Verifies", "CHARTS-003")]
     public async Task RetiredRouteAliases301ToTheCatalog()
     {
-        // /StepArtists was a whole page (charts grouped under one panel per step artist);
-        // the catalog filters by step artist instead, so the old URL consolidates into it.
         foreach (var alias in new[] { "/Chart", "/Record", "/StepArtists" })
         {
             var response = await _client.GetAsync(alias);
@@ -87,9 +75,6 @@ public sealed class ChartUrlCutoverTests : IAsyncLifetime
     [Trait("Verifies", "CPAGE-004")]
     public async Task ANonCanonicalCasing301sToTheLowercaseCanonical()
     {
-        // The page issues this one itself (a historical/stale slug shares the canonical
-        // route's shape, so it can't live in the permalink controller) — the proof that a
-        // static SSR page can emit a real 301, not a 302.
         var response = await _client.GetAsync("/Charts/Phoenix/Conflict/S20");
 
         Assert.Equal(HttpStatusCode.MovedPermanently, response.StatusCode);
@@ -101,8 +86,6 @@ public sealed class ChartUrlCutoverTests : IAsyncLifetime
     [Trait("Verifies", "CPAGE-004")]
     public async Task ARedirectOntoANonAsciiTitleCarriesAnEscapedLocationThatResolves()
     {
-        // Slugs keep unicode, so the Location header has to carry the path percent-encoded — a raw
-        // "più" reached the browser mangled, and the redirect it followed matched no chart.
         await _fixture.Seed.SeedPhoenixChartAsync("Allegro Più Mosso", 19, "Single");
 
         var response = await _client.GetAsync("/Charts/Phoenix/Allegro-Pi%C3%B9-Mosso/S19");
@@ -128,8 +111,6 @@ public sealed class ChartUrlCutoverTests : IAsyncLifetime
     [Trait("Verifies", "CURMIX-003")]
     public async Task SwitchingMixOnANonAsciiTitleReturnsToTheEscapedPath()
     {
-        // The mix switcher sends you back through /Mix/Set's LocalRedirect, so the shell has to hand it
-        // the encoded path: a decoded "più" came back out of the redirect mangled, and the page 404'd.
         await _fixture.Seed.SeedPhoenixChartAsync("Allegro Più Mosso", 19, "Single");
 
         var page = await (await _client.GetAsync(EscapedCanonical)).Content.ReadAsStringAsync();

@@ -18,14 +18,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The comment surface of the step chart (docs/design/step-chart-comments D4/D13): the bar
-///     under the chips and the sticky panel. The module's side of the seam is exercised on a
-///     browser harness; these pin what the component renders for each state the module can put
-///     it in — browsing a comment, paging a stack, a note, the composer after a pick, the scope
-///     chip, and the signed-out reader — through the JSInvokable entry points the module calls,
-///     with no JS at all.
-/// </summary>
 public sealed class StepChartCommentPanelTests : ComponentTestBase
 {
     private static readonly Guid Chart = Guid.Parse("cccccccc-0000-0000-0000-00000000000c");
@@ -49,7 +41,6 @@ public sealed class StepChartCommentPanelTests : ComponentTestBase
         Marks();
     }
 
-    /// <summary>What the filter renders from (D18): how many anchored comments each scope holds.</summary>
     private void Counts(params (CommentAudience Audience, int Count)[] counts)
     {
         Mediator.Setup(m => m.Send(It.IsAny<GetChartCommentScopeCountsQuery>(), It.IsAny<CancellationToken>()))
@@ -62,7 +53,6 @@ public sealed class StepChartCommentPanelTests : ComponentTestBase
             .ReturnsAsync(marks);
     }
 
-    /// <summary>Marks that depend on the scope asked for — Public has some, Notes has none.</summary>
     private void MarksByScope(params CommentRecord[] publicMarks)
     {
         Mediator.Setup(m => m.Send(It.IsAny<GetChartCommentMarksQuery>(), It.IsAny<CancellationToken>()))
@@ -105,7 +95,6 @@ public sealed class StepChartCommentPanelTests : ComponentTestBase
         Assert.Contains("Double-click a spot to leave a comment", bar.TextContent);
         Assert.Contains("Double-tap a spot to leave a comment", bar.TextContent);
         Assert.Equal("Nothing here yet.", panel.Find("[data-testid='sc-empty']").TextContent.Trim());
-        // No ＋ anywhere: the gesture is the way in (D13).
         Assert.Empty(panel.FindAll("[data-testid='sc-add']"));
     }
 
@@ -132,7 +121,6 @@ public sealed class StepChartCommentPanelTests : ComponentTestBase
         await panel.Find("[data-testid='sc-scope-bar']").ClickAsync(new MouseEventArgs());
         await panel.Find("[data-testid='sc-scope-item-Notes']").ClickAsync(new MouseEventArgs());
 
-        // Empty scope, and the way back is still there — the redline that started round 3.
         Assert.Equal("Nothing here yet.", panel.Find("[data-testid='sc-empty']").TextContent.Trim());
         var chip = panel.Find("[data-testid='sc-scope-bar']");
         Assert.Contains("Personal Notes", chip.TextContent);
@@ -155,14 +143,12 @@ public sealed class StepChartCommentPanelTests : ComponentTestBase
 
         await panel.Find("[data-testid='sc-scope-bar']").ClickAsync(new MouseEventArgs());
 
-        // Reading: only the scopes with something on this chart, and nothing beside a name (D18).
         var menu = panel.Find(".sc-bar .sc-scope-menu");
         Assert.Single(menu.QuerySelectorAll("[role='menuitem']"));
         Assert.NotEmpty(panel.FindAll("[data-testid='sc-scope-item-Public']"));
         Assert.Empty(panel.FindAll("[data-testid='sc-scope-item-Notes']"));
         Assert.DoesNotContain("Only you", menu.TextContent);
 
-        // Writing is a different question: the first note has to go somewhere.
         await panel.InvokeAsync(() => panel.Instance.OnPick(33.45m));
         await panel.Find("[data-testid='sc-scope-compose']").ClickAsync(new MouseEventArgs());
 
@@ -215,7 +201,6 @@ public sealed class StepChartCommentPanelTests : ComponentTestBase
         Assert.True(panel.Find("[data-testid='sc-prev']").HasAttribute("disabled"));
         Assert.False(panel.Find("[data-testid='sc-next']").HasAttribute("disabled"));
         Assert.Contains("Open in Comments", panel.Find("[data-testid='sc-thread']").TextContent);
-        // The browse head carries no scope menu of its own any more (D13).
         Assert.Empty(panel.FindAll(".sc-panel [data-testid^='sc-scope']"));
     }
 
@@ -268,14 +253,12 @@ public sealed class StepChartCommentPanelTests : ComponentTestBase
 
         await panel.InvokeAsync(() => panel.Instance.OnPick(33.45m));
 
-        // The head is the time chip, the scope chip and the ✕ — and the ✕ is last (D14/D15).
         var head = panel.Find(".sc-panel .sc-panel-head");
         Assert.Equal("0:33", panel.Find("[data-testid='sc-pick']").TextContent.Trim());
         Assert.Contains("Public", panel.Find("[data-testid='sc-scope-compose']").TextContent);
         Assert.Equal("sc-pick-cancel", head.LastElementChild!.GetAttribute("data-testid"));
         var line = panel.Find("[data-testid='sc-composer']");
         Assert.Equal("Comment on 0:33…", line.GetAttribute("placeholder"));
-        // One way out: no Cancel in the foot, and no audience sentence anywhere.
         Assert.DoesNotContain(panel.FindAll(".sc-panel button"), b => b.TextContent.Trim() == "Cancel");
         Assert.DoesNotContain("Posting to", panel.Find(".sc-panel").TextContent);
 
@@ -301,13 +284,11 @@ public sealed class StepChartCommentPanelTests : ComponentTestBase
         await panel.Find("[data-testid='sc-scope-compose']").ClickAsync(new MouseEventArgs());
         await panel.Find("[data-testid='sc-scope-item-Notes']").ClickAsync(new MouseEventArgs());
 
-        // The pick survives the switch; the chip, the placeholder and the button now say note.
         Assert.Equal("0:33", panel.Find("[data-testid='sc-pick']").TextContent.Trim());
         Assert.Contains("sc-scope-chip-you", panel.Find("[data-testid='sc-scope-compose']").ClassName);
         var line = panel.Find("[data-testid='sc-composer']");
         Assert.Equal("Note on 0:33…", line.GetAttribute("placeholder"));
         Assert.Equal("Save note", panel.Find("[data-testid='sc-composer-submit']").TextContent.Trim());
-        // The strip reloaded for the new scope — one setting for bar and composer.
         Mediator.Verify(m => m.Send(It.Is<GetChartCommentMarksQuery>(q => q.Audience.IsPrivate),
             It.IsAny<CancellationToken>()), Times.AtLeastOnce);
 

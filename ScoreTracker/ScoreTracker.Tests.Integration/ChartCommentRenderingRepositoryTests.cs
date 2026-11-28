@@ -7,11 +7,6 @@ using ScoreTracker.Tests.Integration.Fixtures;
 
 namespace ScoreTracker.Tests.Integration;
 
-/// <summary>
-///     StoreTranslation's two-part write — replace the rendering set, stamp the detected source
-///     language — against the real unique key. The display rule reads both together, and a mock
-///     cannot prove the transaction leaves no half-state behind.
-/// </summary>
 [Collection(IntegrationTestCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class ChartCommentRenderingRepositoryTests : IAsyncLifetime
@@ -49,7 +44,6 @@ public sealed class ChartCommentRenderingRepositoryTests : IAsyncLifetime
         await Renderings.StoreTranslation(comment.Id, "ko",
             new Dictionary<string, string> { ["es-ES"] = "hola", ["fr-FR"] = "salut" }, "first-pass", Now);
 
-        // A re-translation lands a different set — the old French must not survive it.
         await Renderings.StoreTranslation(comment.Id, "ko",
             new Dictionary<string, string> { ["es-ES"] = "hola de nuevo" }, "second-pass", Now.AddDays(1));
 

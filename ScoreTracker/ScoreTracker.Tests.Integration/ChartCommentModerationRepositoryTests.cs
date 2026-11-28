@@ -8,12 +8,6 @@ using ScoreTracker.Tests.Integration.Fixtures;
 
 namespace ScoreTracker.Tests.Integration;
 
-/// <summary>
-///     The moderation tables against a real migrated database: the permission backfill's exact
-///     production SQL over seeded rows (the migration itself always runs against empty tables in
-///     fixtures), the restriction lifecycle, and the two queue predicates — per-queue openness,
-///     escalation routing, and deleted comments dropping out.
-/// </summary>
 [Collection(IntegrationTestCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class ChartCommentModerationRepositoryTests : IAsyncLifetime
@@ -40,15 +34,11 @@ public sealed class ChartCommentModerationRepositoryTests : IAsyncLifetime
     public Task InitializeAsync() => _fixture.ResetAsync();
     public Task DisposeAsync() => Task.CompletedTask;
 
-    // ----- the backfill ------------------------------------------------------------------------
-
     [Fact]
     public async Task TheBackfillMovesBothTrackedPopulationsInBothTablesAndNothingElse()
     {
         await using (var database = await _fixture.DbContextFactory.CreateDbContextAsync())
         {
-            // Three memberships and three communities: the seed value, explicit All, and a
-            // hand-picked subset that must come through untouched.
             database.Set<CommunityMembershipEntity>().AddRange(
                 Membership(13), Membership(15), Membership(7));
             database.Set<CommunityEntity>().AddRange(
@@ -71,8 +61,6 @@ public sealed class ChartCommentModerationRepositoryTests : IAsyncLifetime
         }
     }
 
-    // ----- restrictions ------------------------------------------------------------------------
-
     [Fact]
     public async Task AMuteRoundTripsAndOnlyActiveOnesAreRead()
     {
@@ -87,7 +75,6 @@ public sealed class ChartCommentModerationRepositoryTests : IAsyncLifetime
         Assert.Equal("spam streak", active!.Reason);
         Assert.Equal(_moderator, active.RestrictedByUserId);
 
-        // The lifted one is history, not state: invisible to every active read, still a row.
         Assert.Null(await Restrictions.GetActive(_author, OtherClub));
         Assert.Single(await Restrictions.GetActiveForUser(_author));
         Assert.Single(await Restrictions.GetActiveForCommunity(Club));
@@ -107,8 +94,6 @@ public sealed class ChartCommentModerationRepositoryTests : IAsyncLifetime
 
         Assert.Null(await Restrictions.GetActive(_author, Club));
     }
-
-    // ----- report queues -----------------------------------------------------------------------
 
     [Fact]
     [Trait("Verifies", "CMOD-002")]
@@ -152,12 +137,9 @@ public sealed class ChartCommentModerationRepositoryTests : IAsyncLifetime
 
         var rows = await Reports.GetOpenForSite();
 
-        // Public reports of any reason; community ones only when the reason escalates. The
-        // spam-in-club report is the club's own business and never reaches this desk.
         Assert.Equal(2, rows.Count);
         Assert.Contains(rows, r => r.CommentId == publicComment);
         Assert.Contains(rows, r => r.CommentId == hateInClub);
-        // The site queue carries the words — the open report is what grants the read.
         Assert.Equal("the reported words", Assert.Single(rows, r => r.CommentId == hateInClub).CommentText);
     }
 
@@ -170,8 +152,6 @@ public sealed class ChartCommentModerationRepositoryTests : IAsyncLifetime
             CommentReportReason.HateOrDiscrimination, null, Now);
         await Reports.Save(report);
 
-        // The club dismisses. Their panel empties; the escalated copy stays on the site desk —
-        // escalation exists precisely for the club that won't act.
         report.ResolveForCommunity(_moderator, Now);
         await Reports.Save(report);
 
@@ -179,7 +159,6 @@ public sealed class ChartCommentModerationRepositoryTests : IAsyncLifetime
         Assert.Single(await Reports.GetOpenForSite());
         Assert.True(await Reports.HasOpenFrom(hateInClub, _reporter));
 
-        // Removal closes everything that is still open.
         var reloaded = Assert.Single(await Reports.GetOpenForComment(hateInClub));
         reloaded.ResolveEverywhere(_moderator, Now.AddHours(1));
         await Reports.Save(reloaded);
@@ -195,10 +174,6 @@ public sealed class ChartCommentModerationRepositoryTests : IAsyncLifetime
     [Trait("Verifies", "CMOD-003")]
     public async Task ASiteDismissalOnAPublicReportFreesTheReporter(CommentReportReason reason)
     {
-        // A public report has no community desk — nothing can ever stamp that slot short of
-        // removal. Counting it as "still open" after the site admin dismissed would leave the
-        // reporter permanently unable to re-report, with the retry swallowed behind a success
-        // toast. HasOpenFrom is routing-aware for exactly this.
         var publicComment = await SavedComment(CommentAudience.Public);
         var report = CommentReport.File(publicComment, _reporter, reason, null, Now);
         await Reports.Save(report);
@@ -214,8 +189,6 @@ public sealed class ChartCommentModerationRepositoryTests : IAsyncLifetime
     [Trait("Verifies", "CMOD-003")]
     public async Task ACommunityDismissalFreesTheReporterUnlessTheReportEscalated()
     {
-        // Non-escalating community report: the community desk is its only desk, so dismissal
-        // there frees the reporter. An escalated one stays open until the site admin acts too.
         var spam = await SavedComment(CommentAudience.Community(Club));
         var hate = await SavedComment(CommentAudience.Community(Club));
         var spamReport = CommentReport.File(spam, _reporter, CommentReportReason.SpamOrAdvertising,
@@ -238,8 +211,6 @@ public sealed class ChartCommentModerationRepositoryTests : IAsyncLifetime
     [Trait("Verifies", "CMOD-015")]
     public async Task TwoRacingMutesLandOnOneRowAndALiftedMuteDoesNotBlockANewOne()
     {
-        // The saga's check-then-insert is the polite path; the filtered unique index is the
-        // guarantee. Filtered on LiftedAt IS NULL, because lifted rows are history and stack up.
         var first = CommentRestriction.Impose(_author, Club, _moderator, null, Now);
         await Restrictions.Save(first);
 
@@ -258,9 +229,6 @@ public sealed class ChartCommentModerationRepositoryTests : IAsyncLifetime
     [Trait("Verifies", "CMOD-002")]
     public async Task AHelloReachesTheSiteDeskAloneAndItsOpennessIsTheSiteSlot()
     {
-        // "I just want attention" on a community comment: never on the club's desk, on the site
-        // desk regardless of escalation, and the reporter is freed by the SITE dismissal alone —
-        // the community slot was never reachable, so it must not count as open.
         var clubComment = await SavedComment(CommentAudience.Community(Club));
         var hello = CommentReport.File(clubComment, _reporter, CommentReportReason.JustWantAttention,
             null, Now);
@@ -289,8 +257,6 @@ public sealed class ChartCommentModerationRepositoryTests : IAsyncLifetime
         comment!.RemoveByModerator(_moderator, Now);
         await Comments.Save(comment);
 
-        // Nothing to act on in either queue once the comment is gone — the rows stay for the
-        // record, the queues just stop showing them.
         Assert.Empty(await Reports.GetOpenForCommunities(new[] { Club }));
         Assert.Empty(await Reports.GetOpenForSite());
     }

@@ -31,11 +31,6 @@ public sealed class ChartTypeCategoryTests
             Enum.GetValues<ChartTypeCategory>().Sum(c => c.TypesIn().Count));
     }
 
-    /// <summary>
-    ///     The names are the contract: tier-list routes, the TierLists__ChartType UiSetting and
-    ///     API parameters already carry these exact strings, so a category has to round-trip
-    ///     through every value written before it existed.
-    /// </summary>
     [Theory]
     [InlineData("Single", ChartTypeCategory.Single)]
     [InlineData("Double", ChartTypeCategory.Double)]
@@ -47,10 +42,6 @@ public sealed class ChartTypeCategoryTests
         Assert.Equal(stored, expected.ToString());
     }
 
-    /// <summary>
-    ///     A contract that still takes one ChartType has to be handed the type the mix actually
-    ///     has, or it asks for charts that are not there: RISE has no Double rows at all.
-    /// </summary>
     [Theory]
     [InlineData(MixEnum.Rise, ChartType.HalfDouble)]
     [InlineData(MixEnum.Phoenix2, ChartType.Double)]
@@ -62,18 +53,12 @@ public sealed class ChartTypeCategoryTests
         Assert.Equal(ChartType.Single, ChartTypeCategory.Single.TypeOn(mix));
     }
 
-    // A mix without the folder at all still answers something rather than throwing.
     [Fact]
     public void AFolderTheMixDoesNotHaveFallsBackToItsHeadType()
     {
         Assert.Equal(ChartType.CoOp, ChartTypeCategory.CoOp.TypeOn(MixEnum.Rise));
     }
 
-    /// <summary>
-    ///     Enum.TryParse accepts any number, so "/TierLists/7/20" would parse to an undefined
-    ///     category and throw the moment anything asked it for its type or its shorthand. A route
-    ///     segment and a query parameter are reader-supplied data, not a contract.
-    /// </summary>
     [Theory]
     [InlineData("7")]
     [InlineData("-1")]
@@ -96,8 +81,6 @@ public sealed class ChartTypeCategoryTests
         Assert.Equal(expected, parsed);
     }
 
-    // A chart type added without a folder, or a category cast from a number, says so rather
-    // than quietly answering Singles and putting the chart in the wrong folder.
     [Fact]
     public void AnUnknownTypeOrFolderRefusesToGuess()
     {

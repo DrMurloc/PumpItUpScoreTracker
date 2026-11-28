@@ -8,11 +8,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The mix switcher's primary rows: newest first with the Rise pair between the two Phoenix
-///     generations, each led by its game's wordmark; the legacy rows behind "More Mixes" stay text
-///     (owner, 2026-09-22).
-/// </summary>
 public sealed class ShellMixMenuTests : ComponentTestBase
 {
     private static ShellViewModel Model(MixEnum mix = MixEnum.Phoenix2)

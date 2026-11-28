@@ -28,21 +28,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.ExplorationTests.DiscordCanary;
 
-/// <summary>
-///     Replays a real play session from the LOCAL development database through the
-///     production announcement pipeline: picks the best-looking historical day out of
-///     the player's records, computes the honest highlight flags and folder lamps
-///     against today's data (Score Quality is skipped — a local database has no
-///     comparable-player cohort, and an empty cohort would flag everything), stamps the
-///     journal/highlight/milestone tables so the card's deep link resolves on the
-///     Sessions page, and publishes <see cref="ScoreHighlightsCapturedEvent" /> on the
-///     real in-memory bus — the real CommunitySaga builds the cards and the TESTING bot
-///     posts them to the lab channel.
-///     Channel safety: the lab channel is attached to the self-creating World community
-///     for the duration of the run, a hard gate asserts it is the ONLY Discord channel
-///     in the database before anything is published, and the attachment is removed
-///     afterwards.
-/// </summary>
 [Collection(DiscordCanaryCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class RealSessionShowcaseTests
@@ -115,16 +100,6 @@ public sealed class RealSessionShowcaseTests
         }
     }
 
-    // ── Pipeline composition ────────────────────────────────────────────────────
-
-    /// <summary>
-    ///     The production graph, minus the web host: AddInfrastructure (every port +
-    ///     every vertical + the DbContext factory) pointed at the local database, the
-    ///     MediatR scan for the verticals this path dispatches into, and MassTransit's
-    ///     in-memory transport with ONLY the Communities consumers registered — the
-    ///     captured event goes straight to the card saga; capture/rating/title
-    ///     consumers stay out so the replay computes its own honest flags.
-    /// </summary>
     private static ServiceProvider BuildRealPipeline()
     {
         var services = new ServiceCollection();
@@ -137,8 +112,6 @@ public sealed class RealSessionShowcaseTests
         });
         services.AddSingleton<ICurrentUserAccessor>(new NoCurrentUser());
         services.AddSingleton<IDateTimeOffsetAccessor>(new SystemClock());
-        // The resx catalogues live in the Web assembly, which this pipeline deliberately
-        // excludes — the showcase posts in English, so a passthrough localizer suffices.
         services.AddSingleton<ILocalizedTextAccessor>(new EnglishPassthroughLocalizer());
         services.AddMediatR(o => o.RegisterServicesFromAssemblies(
             typeof(CommunitiesRegistrationExtensions).Assembly,
@@ -158,18 +131,11 @@ public sealed class RealSessionShowcaseTests
         return services.BuildServiceProvider();
     }
 
-    // ── Session selection (real history) ────────────────────────────────────────
-
     private sealed record SessionRow(Guid ChartId, int Score, string Plate, bool IsBroken, DateTimeOffset RecordedAt);
 
     private sealed record PickedSession(Guid UserId, string UserName, DateTime Day, Guid PhoenixMixId,
         IReadOnlyList<SessionRow> Rows);
 
-    /// <summary>
-    ///     "A good session": the player with the most records (the owner on a dev
-    ///     database), then their best day — 5–25 changed records, highest max difficulty
-    ///     first, then the fullest, then the most recent.
-    /// </summary>
     private static async Task<PickedSession> PickSession()
     {
         await using var connection = new SqlConnection(DatabaseConnection);
@@ -217,12 +183,8 @@ public sealed class RealSessionShowcaseTests
         return new PickedSession(userId, userName, day, phoenixMixId, rows);
     }
 
-    // ── Channel wiring + the hard safety gate ───────────────────────────────────
-
     private async Task AttachLabChannelToWorld(IBusControl bus, IMediator mediator, Guid userId)
     {
-        // The self-creating system-community path (C0): a profile-updated fact makes
-        // World exist and joins the player — the same consumer production uses.
         await bus.Publish(new UserUpdatedEvent(userId, Country: null, IsPublic: true));
         await WaitFor(async () => await CountAsync(
             """
@@ -234,12 +196,6 @@ public sealed class RealSessionShowcaseTests
         await mediator.Send(new AddDiscordChannelToCommunityCommand(Name.From("World"), null, ChannelId!.Value));
     }
 
-    /// <summary>
-    ///     Nothing publishes until the ONLY Discord channel attached to ANY community in
-    ///     this database is the lab channel. A dev database restored from anywhere else
-    ///     could carry real channel ids — this is the line that keeps a showcase run
-    ///     inside the lab.
-    /// </summary>
     private async Task AssertLabChannelIsTheOnlyChannelAnywhere()
     {
         var foreignChannels = await CountAsync(
@@ -262,8 +218,6 @@ public sealed class RealSessionShowcaseTests
         command.Parameters.AddWithValue("Lab", (decimal)ChannelId!.Value);
         await command.ExecuteNonQueryAsync();
     }
-
-    // ── Honest flags + lamps (mirrors HighlightCaptureSaga, minus Score Quality) ─
 
     private static async Task<(ScoreHighlightsCapturedEvent.HighlightedChange[] Changes,
             PlayerMilestoneRecord[] Lamps, IDictionary<Guid, double> ScoringLevels,
@@ -356,15 +310,6 @@ public sealed class RealSessionShowcaseTests
         return (changes, lamps.ToArray(), scoringLevels, charts);
     }
 
-    // ── Database stamping (the card's deep link lands on a real session) ────────
-
-    /// <summary>
-    ///     Journal, highlight, and milestone rows for the demo session, at the
-    ///     historical timestamps — the "View all recent scores" button then opens the
-    ///     Sessions page with this exact session expanded, flags and lamps included.
-    ///     Re-runnable: previously stamped showcase rows for the day are cleared first
-    ///     (organic journal rows keep a NULL SessionId and are never touched).
-    /// </summary>
     private static async Task<Guid> StampDatabaseForDeepLink(PickedSession picked,
         ScoreHighlightsCapturedEvent.HighlightedChange[] changes, PlayerMilestoneRecord[] lamps,
         IDictionary<Guid, double> scoringLevels, IReadOnlyDictionary<Guid, Chart> charts)
@@ -448,8 +393,6 @@ public sealed class RealSessionShowcaseTests
         return sessionId;
     }
 
-    // ── Readback ────────────────────────────────────────────────────────────────
-
     private static async Task<string[]> AwaitCardsInLabChannel(string userName, DateTimeOffset postedAfter)
     {
         await using var rest = new DiscordRestClient();
@@ -469,8 +412,6 @@ public sealed class RealSessionShowcaseTests
 
         throw new TimeoutException($"No card mentioning {userName} appeared in the lab channel within 90s.");
     }
-
-    // ── Small helpers ───────────────────────────────────────────────────────────
 
     private static async Task<object?> Scalar(SqlConnection connection, string sql,
         params (string Name, object Value)[] parameters)

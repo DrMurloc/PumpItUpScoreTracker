@@ -5,10 +5,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     A peer is an account or a board row, and everything that counts peers counts these. The
-///     cases that matter are the ones where a set would otherwise merge or duplicate somebody.
-/// </summary>
 public sealed class PeerVoiceTests
 {
     [Fact]
@@ -33,8 +29,6 @@ public sealed class PeerVoiceTests
     [Fact]
     public void TwoBoardRowsAreTwoPeers()
     {
-        // Folding a person's several rows into one voice is the mirror's job and happens before
-        // this type sees them; two DIFFERENT rows here really are two people.
         Assert.Equal(2, new HashSet<PeerVoice>
         {
             PeerVoice.FromBoard(1, "AZUL#1041"),

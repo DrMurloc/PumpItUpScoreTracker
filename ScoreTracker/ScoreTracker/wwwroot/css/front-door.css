@@ -1,7 +1,3 @@
-/* The logged-out front door (docs/design/front-door.md). Every color reads a theme
-   token emitted by MixThemes.CssVariablesFor — no palette values live here. The only
-   raw colors below are the white glyphs sitting on provider-brand chips. */
-
 * { box-sizing: border-box; }
 
 body.front-door {
@@ -26,15 +22,11 @@ body.front-door {
     border-radius: 4px;
 }
 
-/* Display face mirrors the Blazor shell's heading stack (MixThemes.DisplayFontStack). */
 .front-door h1, .front-door h2, .front-door .eyebrow, .front-door .wordmark,
 .front-door .stat .n {
     font-family: "Barlow Condensed", "Malgun Gothic", "Yu Gothic UI", "Apple SD Gothic Neo", "Hiragino Sans", "Arial Narrow", sans-serif;
 }
 
-/* ---------- top bar ---------- */
-/* Wraps rather than overflows: a long localized nav label can push the row past the
-   viewport, and a sticky bar that overflows takes the whole document sideways. */
 .front-door .topbar {
     display: flex; align-items: center; flex-wrap: wrap; gap: 26px;
     padding: 10px 28px;
@@ -59,7 +51,6 @@ body.front-door {
     text-decoration: none;
 }
 
-/* ---------- hero ---------- */
 .front-door .hero {
     max-width: 1200px; margin: 0 auto;
     padding: 52px 28px 40px;
@@ -119,7 +110,6 @@ body.front-door {
 }
 .front-door .pulse .cap b { color: var(--mix-ink); font-variant-numeric: tabular-nums; }
 
-/* ---------- sign-in card ---------- */
 .front-door .signin {
     background: var(--mix-surface);
     border: 1px solid color-mix(in srgb, var(--mix-primary) 28%, transparent);
@@ -155,7 +145,6 @@ body.front-door {
 .front-door .badge {
     width: 28px; height: 28px; border-radius: 7px; flex: none;
     display: grid; place-items: center;
-    /* White glyphs on provider-brand chips — brand art, not theme color. */
     color: #FFFFFF;
     font-size: 16px; font-weight: 700;
 }
@@ -179,7 +168,6 @@ body.front-door {
     margin-top: 14px; text-align: center; font-size: 14.5px;
 }
 
-/* ---------- showcase ---------- */
 .front-door .showcase { max-width: 1200px; margin: 0 auto; padding: 36px 28px 8px; }
 .front-door .sec-head h2 {
     font-family: "Barlow Condensed", "Malgun Gothic", "Yu Gothic UI", "Apple SD Gothic Neo", "Hiragino Sans", "Arial Narrow", sans-serif;
@@ -300,7 +288,6 @@ body.front-door {
 .front-door .title-progress .bar { height: 8px; border-radius: 4px; background: var(--mix-surface-muted); overflow: hidden; }
 .front-door .title-progress .fill { width: 73%; height: 100%; background: var(--rarity-gold); border-radius: 4px; }
 
-/* ---------- more than a tracker ---------- */
 .front-door .soon-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .front-door .soon {
     background: linear-gradient(160deg, var(--mix-surface), var(--mix-surface-muted));
@@ -386,7 +373,6 @@ body.front-door {
     padding: 1px 5px; margin-left: 5px; vertical-align: 1px;
 }
 
-/* ---------- stewardship ---------- */
 .front-door .steward-band {
     background: var(--mix-surface);
     border: 1px solid color-mix(in srgb, var(--mix-ink-muted) 14%, transparent);
@@ -419,7 +405,6 @@ body.front-door {
 }
 .front-door .steward-tile p { font-size: 14px; color: var(--mix-ink-muted); margin: 0; }
 
-/* ---------- browse ---------- */
 .front-door .browse-section { padding-bottom: 48px; }
 .front-door .browse-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .front-door .browse-card {
@@ -450,7 +435,6 @@ body.front-door {
 }
 .front-door footer .locales { flex-basis: 100%; }
 
-/* ---------- motion ---------- */
 @media (prefers-reduced-motion: no-preference) {
     .front-door .hero-copy, .front-door .hero-signin, .front-door .hero-stats {
         animation: front-door-rise .5s ease-out both;
@@ -463,11 +447,7 @@ body.front-door {
     }
 }
 
-/* ---------- responsive ---------- */
 @media (max-width: 960px) {
-    /* Wordmark up top, nav spanning underneath. This bar is sticky, so every pixel of it
-       is charged against the hero on a phone; the nav row rides lighter than the first to
-       keep the total down, and wraps within itself if a locale runs long. */
     .front-door .topbar { gap: 6px 12px; padding: 8px 16px; }
     .front-door .wordmark { font-size: 20px; }
     .front-door .topnav { flex-basis: 100%; margin-left: -8px; gap: 2px; }

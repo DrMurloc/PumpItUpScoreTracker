@@ -16,11 +16,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Api;
 
-/// <summary>
-///     Pins <c>POST api/v2/players/me/plays</c>, the first write on v2 (docs/design/rise.md §6.3):
-///     its 201 body, and the refusals a tool has to be able to act on — the judgment checksum
-///     above all, since it is what keeps a misread screen out of a record.
-/// </summary>
 public sealed class V2PlaysApiShapeTests
 {
     private static readonly Guid ToolId = Guid.Parse("cccccccc-3333-3333-3333-333333333333");
@@ -53,7 +48,6 @@ public sealed class V2PlaysApiShapeTests
         };
     }
 
-    // A thousand Perfects with the combo intact: the formula lands on exactly 1,000,000.
     private static ObservedPlayDto PerfectPlay(Guid? chartId = null, string? song = null, string? type = null,
         int? level = null, string? award = "PG", int score = 1_000_000)
     {
@@ -108,7 +102,6 @@ public sealed class V2PlaysApiShapeTests
     [Trait("Verifies", "PLAYAPI-006")]
     public async Task AScoreTheJudgmentsDoNotProduceRefusesTheWholeRequest()
     {
-        // 900 Perfects and 100 Misses with the combo at 900 is a 900,000, not a million.
         var misread = new ObservedPlayDto(ApiTestData.ChartId1, null, null, null, Perfects: 900, Greats: 0,
             Goods: 0, Bads: 0, Misses: 100, MaxCombo: 900, Score: 1_000_000, IsBroken: false, Award: null,
             PlayedAt: ApiTestData.Date1);
@@ -125,7 +118,6 @@ public sealed class V2PlaysApiShapeTests
     [Trait("Verifies", "PLAYAPI-006")]
     public async Task AScoreOnePointOffStillReconciles()
     {
-        // The formula is exact to ±1, so a screen read one point off is the machine's rounding, not a misread.
         var result = await Controller().RecordPlays(Request(PerfectPlay(ApiTestData.ChartId1, score: 999_999)));
 
         Assert.Equal(StatusCodes.Status200OK, ((ObjectResult)result).StatusCode);
@@ -151,8 +143,6 @@ public sealed class V2PlaysApiShapeTests
         Assert.Equal(StatusCodes.Status404NotFound, ((ObjectResult)result).StatusCode);
     }
 
-    // 990 Perfects and 10 Greats with the combo intact: nothing below Great, so a Full Combo on
-    // Rise, and (.995 × 996 + .005 × 1000) / 1000 = 996,020.
     private static ObservedPlayDto FullComboPlay(string? award)
     {
         return new ObservedPlayDto(ApiTestData.ChartId1, null, null, null, Perfects: 990, Greats: 10, Goods: 0,
@@ -175,16 +165,13 @@ public sealed class V2PlaysApiShapeTests
     [Trait("Verifies", "PSCALC-005")]
     public async Task TheAwardIsDerivedFromTheJudgmentsAndAClaimOnlyHasToAgree()
     {
-        // Omitted: derived. A Full Combo run on Rise stores the plate the mark coincides with.
         await Controller().RecordPlays(Request(FullComboPlay(award: null)));
         _mediator.Verify(m => m.Send(It.Is<RecordSittingPlaysCommand>(c => c.Plays[0].Plate == PhoenixPlate.UltimateGame),
             It.IsAny<CancellationToken>()), Times.Once);
 
-        // Claimed in the mix's own shorthand and earned: fine.
         var agreed = await Controller().RecordPlays(Request(FullComboPlay(award: "fc")));
         Assert.Equal(StatusCodes.Status200OK, ((ObjectResult)agreed).StatusCode);
 
-        // Claimed and not earned — ten Greats are not a Perfect Game: refused, nothing written.
         var overclaimed = await Controller().RecordPlays(Request(FullComboPlay(award: "PG")));
         Assert.Equal(StatusCodes.Status400BadRequest, ((ObjectResult)overclaimed).StatusCode);
         Assert.EndsWith("/award-does-not-reconcile", ProblemType(overclaimed));
@@ -200,13 +187,11 @@ public sealed class V2PlaysApiShapeTests
     {
         var broken = PerfectPlay(ApiTestData.ChartId1) with { IsBroken = true, Award = "PG" };
 
-        // Rise's default is Phoenix's — a break is history, never a best.
         await Controller().RecordPlays(Request(broken));
         _mediator.Verify(m => m.Send(It.Is<RecordSittingPlaysCommand>(c =>
                 !c.RecordBrokenAsBest && c.Plays.Count == 1 && c.Plays[0].IsBroken && c.Plays[0].Plate == null),
             It.IsAny<CancellationToken>()), Times.Once);
 
-        // The tool's own choice outranks the default, and a break still carries no award.
         await Controller().RecordPlays(new RecordPlaysRequestDto("Rise", "capture", new[] { broken },
             RecordBrokenAsBest: true));
         _mediator.Verify(m => m.Send(It.Is<RecordSittingPlaysCommand>(c =>
@@ -268,7 +253,6 @@ public sealed class V2PlaysApiShapeTests
     [InlineData("")]
     [InlineData("screen grab")]
     [InlineData("a-name-that-runs-past-the-thirty-two-limit")]
-    // "api:" plus a 29-character name overflows the 32-character source column.
     [InlineData("abcdefghijklmnopqrstuvwxyz123")]
     [Trait("Verifies", "PLAYAPI-001")]
     public async Task TheSourceNamesTheToolInOneToken(string? source)
@@ -293,7 +277,6 @@ public sealed class V2PlaysApiShapeTests
         Assert.EndsWith("/plays-required", ProblemType(oversized));
     }
 
-    // A best read off a song list: the score, and nothing that proves it.
     private static ObservedPlayDto ScoreOnly(int score, string? award = null, bool isBroken = false)
     {
         return new ObservedPlayDto(ApiTestData.ChartId1, null, null, null, Perfects: null, Greats: null, Goods: null,
@@ -306,7 +289,6 @@ public sealed class V2PlaysApiShapeTests
     [Trait("Verifies", "PLAYAPI-007")]
     public async Task APlayCanArriveWithoutItsJudgments()
     {
-        // The body as a tool that read only the score sends it: no counts, no max combo, no award.
         var body = JsonSerializer.Deserialize<RecordPlaysRequestDto>("""
             {
               "mix": "Rise",
@@ -377,8 +359,6 @@ public sealed class V2PlaysApiShapeTests
     [Trait("Verifies", "PLAYAPI-006")]
     public async Task JudgmentsTheFormulaCannotScoreDoNotReconcile()
     {
-        // Ten thousand notes is past any chart. The formula scores such a screen as zero, and a zero
-        // claimed alongside it must not pass as a zero-point Perfect Game.
         var unscorable = PerfectPlay(ApiTestData.ChartId1, award: null, score: 0) with
         {
             Perfects = 10_000, MaxCombo = 10_000
@@ -396,13 +376,11 @@ public sealed class V2PlaysApiShapeTests
     [Trait("Verifies", "PLAYAPI-009")]
     public async Task WithoutJudgmentsTheAwardIsTheOneSent()
     {
-        // Nothing checks a Full Combo below a million without the counts, so the claim stands.
         await Controller().RecordPlays(Request(ScoreOnly(996_020, award: "FC")));
         _mediator.Verify(m => m.Send(It.Is<RecordSittingPlaysCommand>(c =>
                 c.Plays[0].Plate == PhoenixPlate.UltimateGame && c.Plays[0].Judgements == null),
             It.IsAny<CancellationToken>()), Times.Once);
 
-        // And none was sent, so none is recorded.
         await Controller().RecordPlays(Request(ScoreOnly(996_020)));
         _mediator.Verify(m => m.Send(It.Is<RecordSittingPlaysCommand>(c =>
                 c.Plays[0].Plate == null && c.Plays[0].Judgements == null),
@@ -413,7 +391,6 @@ public sealed class V2PlaysApiShapeTests
     [Trait("Verifies", "PLAYAPI-009")]
     public async Task WithoutJudgmentsOnlyAMillionIsAPerfectGame()
     {
-        // A million is a Perfect Game whether or not it says so.
         await Controller().RecordPlays(Request(ScoreOnly(1_000_000)));
         var claimed = await Controller().RecordPlays(Request(ScoreOnly(1_000_000, award: "pg")));
         Assert.Equal(StatusCodes.Status200OK, ((ObjectResult)claimed).StatusCode);
@@ -421,7 +398,6 @@ public sealed class V2PlaysApiShapeTests
                 c.Plays[0].Plate == PhoenixPlate.PerfectGame),
             It.IsAny<CancellationToken>()), Times.Exactly(2));
 
-        // The score disagreeing with the award is refused, the same as judgments disagreeing with it.
         var otherAward = await Controller().RecordPlays(Request(ScoreOnly(1_000_000, award: "FC")));
         Assert.Equal(StatusCodes.Status400BadRequest, ((ObjectResult)otherAward).StatusCode);
         Assert.EndsWith("/award-does-not-reconcile", ProblemType(otherAward));
@@ -435,14 +411,12 @@ public sealed class V2PlaysApiShapeTests
     [Trait("Verifies", "PLAYAPI-007")]
     public async Task WithoutJudgmentsAPassScoresAboveZero()
     {
-        // A score left out of the body reads as zero, and with no judgments nothing else would notice.
         var pass = await Controller().RecordPlays(Request(ScoreOnly(0)));
         Assert.Equal(StatusCodes.Status400BadRequest, ((ObjectResult)pass).StatusCode);
         Assert.EndsWith("/score-invalid", ProblemType(pass));
         _mediator.Verify(m => m.Send(It.IsAny<RecordSittingPlaysCommand>(), It.IsAny<CancellationToken>()),
             Times.Never);
 
-        // A break can score zero; the ledger decides whether anything was hit.
         var broken = await Controller().RecordPlays(Request(ScoreOnly(0, isBroken: true)));
         Assert.Equal(StatusCodes.Status200OK, ((ObjectResult)broken).StatusCode);
     }
@@ -464,8 +438,6 @@ public sealed class V2PlaysApiShapeTests
     [Trait("Verifies", "PLAYAPI-012")]
     public async Task PlaysOnAMixThePlayerIsImportingAreRefusedAsAConflict()
     {
-        // Owner, 2026-09-27: nothing else saves on a mix while it imports. The request is fine; the
-        // account is busy, so it is 409 and the tool sends the plays again later.
         _mediator.Setup(m => m.Send(It.Is<GetImportInProgressQuery>(q =>
                 q.UserId == ApiTestData.PublicUserId && q.Mix == MixEnum.Rise),
             It.IsAny<CancellationToken>())).ReturnsAsync(true);

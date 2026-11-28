@@ -4,13 +4,6 @@
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.Web.Services
 
-@* The level rungs on a one-gem PUMBILITY bar: big ticks with visible LV.n labels
-   (docs/design/pumbility-levels.md §8). Wraps the bar it decorates — every host bar clips its
-   fill with overflow:hidden, so the ticks live on a frame AROUND the bar instead: the frame
-   reserves label headroom above, the labels render into it, and the ticks overshoot the bar's
-   edges while the bar keeps its own rounded clip untouched. A span holding no rungs renders the
-   child bare, so the frame never adds layout where there is nothing to show. *@
-
 @if (Ticks.Count == 0)
 {
     @ChildContent
@@ -31,24 +24,19 @@ else
 
 @code {
 
-    /// <summary>Where the bar starts measuring — the rung below on a ladder, per LinkLadder.</summary>
     [Parameter]
     public double Floor { get; set; }
 
-    /// <summary>Where the bar completes.</summary>
     [Parameter]
     public double Ceiling { get; set; }
 
-    /// <summary>The pool the bar measures — what decides which tick reads as current.</summary>
     [Parameter]
     public double Pool { get; set; }
 
-    /// <summary>The mix whose gem ladder the ticks come from. A mix without one draws none.</summary>
     [Parameter]
     [EditorRequired]
     public MixEnum Mix { get; set; }
 
-    /// <summary>The bar being decorated, rendered unchanged.</summary>
     [Parameter]
     public RenderFragment? ChildContent { get; set; }
 
@@ -60,14 +48,11 @@ else
         return (tick.Fraction * 100).ToString("0.##", CultureInfo.InvariantCulture) + "%";
     }
 
-    // "LV.2" — the game's own notation, so no localizer key. The full-name fallback only fires
-    // if a span ever crosses a gem boundary, where a bare number would be ambiguous.
     private static string LabelText(PumbilityLevelMarkers.Tick tick)
     {
         return tick.Level.Level is { } level ? $"LV.{level}" : PumbilityLevelChange.LabelFor(tick.Level);
     }
 
-    // "PLATINUM LV.2 · 16,200" — the hover names the rung the label abbreviates.
     private static string TitleFor(PumbilityLevelMarkers.Tick tick)
     {
         return $"{PumbilityLevelChange.LabelFor(tick.Level)} · {tick.Level.Threshold:N0}";

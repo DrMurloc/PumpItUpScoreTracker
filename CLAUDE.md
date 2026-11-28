@@ -158,7 +158,7 @@ Adding a package outside its allowed layer is a violation. Adding a project refe
 
 ### Comments
 
-- **The code carries no comments** (owner, 2026-11-23; arch-test enforced, `CodeCarriesNoCommentsTests`). What a feature must do is its spec in `docs/specs/`, and the test that proves a rule names it with `[Trait("Verifies", "<ID>")]` ([docs/SPECS.md](docs/SPECS.md)); a comment beside the code is a third copy that nothing checks, and it drifts. Two kinds stay because something reads them: the `///` docs Swagger prints for the public API (Web's `Controllers/`, `Dtos/` and `Swagger/`) and the architecture tests' class docs, which state each ratchet's rule. A rule worth writing down goes in the spec; a hazard worth guarding goes in a test. The spec extraction removes the comments one vertical at a time and the ratchet's scope grows with it, so add none anywhere. EF migrations, generated files and vendored libraries are out of its reach.
+- **The code carries no comments** (owner, 2026-11-23; arch-test enforced, `CodeCarriesNoCommentsTests`). What a feature must do is its spec in `docs/specs/`, and the test that proves a rule names it with `[Trait("Verifies", "<ID>")]` ([docs/SPECS.md](docs/SPECS.md)); a comment beside the code is a third copy that nothing checks, and it drifts. Two kinds stay because something reads them: the `///` docs Swagger prints for the public API (Web's `Controllers/`, `Dtos/` and `Swagger/`) and the architecture tests' class docs, which state each ratchet's rule. A rule worth writing down goes in the spec; a hazard worth guarding goes in a test. The ratchet reads the whole tree, so add none anywhere; EF migrations, generated files and vendored libraries are out of its reach.
 
 ## UI conventions
 

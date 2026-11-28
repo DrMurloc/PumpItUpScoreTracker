@@ -15,11 +15,6 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The shared board dialog after the challenges-hub overhaul: every entry renders (the
-///     MaxPlaces cap died — M6), and rows wear the trust ladder (M5): ✔ imported, 📷 photo
-///     proof opening the image, nothing for a bare self-report.
-/// </summary>
 public sealed class LeaderboardDialogTests : ComponentTestBase
 {
     private readonly Chart _chart = new(Guid.NewGuid(), MixEnum.Phoenix,
@@ -37,8 +32,6 @@ public sealed class LeaderboardDialogTests : ComponentTestBase
         Services.AddSingleton(users.Object);
         Services.AddSingleton(Mock.Of<IUiSettingsAccessor>());
         CurrentUser.Setup(c => c.IsLoggedIn).Returns(false);
-        // The dialog is an island; its rows render UserLabel/ScoreBreakdown on the live
-        // (tooltip) path, which reads RendererInfo.
         this.RenderInteractive();
     }
 
@@ -73,7 +66,6 @@ public sealed class LeaderboardDialogTests : ComponentTestBase
     [Trait("Verifies", "WEEKLY-010")]
     public void EveryEntryRendersNoCapAnywhere()
     {
-        // 14 entries — the pre-overhaul dialog would have stopped at ten.
         var entries = Enumerable.Range(0, 14).Select(i => Entry(990_000 - i * 1000)).ToArray();
 
         var cut = RenderDialog(entries);
@@ -136,7 +128,7 @@ public sealed class LeaderboardDialogTests : ComponentTestBase
     public void AscendingBoardsRankPassingRunsLowestFirst()
     {
         var lowest = Entry(650_000);
-        var broken = Entry(600_000, isBroken: true); // lower, but Limbo only ranks passes
+        var broken = Entry(600_000, isBroken: true);
         var higher = Entry(700_000);
 
         var cut = RenderDialog(new[] { higher, broken, lowest }, ascending: true);
@@ -195,8 +187,6 @@ public sealed class LeaderboardDialogTests : ComponentTestBase
     [Trait("Verifies", "WEEKLY-011")]
     public void RelevantSwitchFiltersOutOfBandRowsAndRenumbers()
     {
-        // Top score from out of band; two in-band rows behind it. The switch drops the
-        // sandbagger and the survivors renumber from #1 (M20).
         var sandbagger = Entry(995_000);
         var second = Entry(970_000);
         var third = Entry(960_000);
@@ -225,12 +215,6 @@ public sealed class LeaderboardDialogTests : ComponentTestBase
         Assert.Empty(cut.FindAll(".challenge-switch"));
     }
 
-    /// <summary>
-    ///     Someone who is both a rival and a clubmate gets the segmented treatment, not one or
-    ///     the other (docs/design/rivals.md D40/D41). The dialog carried the rival parameter for
-    ///     a while with no caller passing it, so the combined state could never appear on screen
-    ///     — assert the class the stylesheet actually keys on.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "VISIBLE-005")]
     public void ARivalWhoIsAlsoAClubmateGetsTheSegmentedRow()

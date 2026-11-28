@@ -36,21 +36,10 @@ public sealed class RequestHandlerCoverageTests
     /// </summary>
     private static readonly Dictionary<string, string> Exempt = new()
     {
-        // All four were handled by Application/Handlers/MatchSaga.cs, and 406c03e5 "Delete the
-        // Match application layer" removed the saga while leaving the records behind. Their
-        // senders were already gone by then, so nothing constructs or handles them now. Listed
-        // rather than deleted here to keep an unrelated cleanup out of the Score check branch.
-        // (The randomizer overhaul is only where the live replacements landed —
-        // SaveTournamentRandomSettingsCommand, GetTournamentRandomSettingsQuery,
-        // DrawRandomChartsQuery — which is easy to mistake for these being its leftovers.)
         ["DrawChartsCommand"] = "Orphaned by 406c03e5 (Match layer deleted) — no sender, no handler.",
         ["FinishCardDrawCommand"] = "Orphaned by 406c03e5 (Match layer deleted) — no sender, no handler.",
         ["SaveRandomSettingsCommand"] = "Orphaned by 406c03e5 (Match layer deleted) — no sender, no handler.",
         ["GetAllRandomSettingsQuery"] = "Orphaned by 406c03e5 (Match layer deleted) — no sender, no handler.",
-        // The workbench's synchronous probe. Its handler lives in ScoreTracker.ExplorationTests'
-        // own container: the dependency (ILanguageModelClient) deliberately has no shipping
-        // implementation, so a handler in the vertical fails DI validation at app startup — which
-        // is exactly what happened when the vertical joined the host's MediatR scan.
         ["TranslateCommentCommand"] = "Workbench-only sync probe; handled inside ExplorationTests' container, never the app's."
     };
 
@@ -97,8 +86,6 @@ public sealed class RequestHandlerCoverageTests
     [Fact]
     public void AHandleMethodWithoutItsInterfaceIsNotAHandler()
     {
-        // The specific shape that caused the outage: the method is there, the interface is not, so
-        // MediatR's assembly scan never sees it.
         var offenders = new List<string>();
         foreach (var type in AllTypes().Where(t => t is { IsAbstract: false, IsInterface: false }))
         {

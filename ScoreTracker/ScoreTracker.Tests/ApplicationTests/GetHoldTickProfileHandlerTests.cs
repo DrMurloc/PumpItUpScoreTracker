@@ -33,11 +33,6 @@ public sealed class GetHoldTickProfileHandlerTests
             .ReturnsAsync(charts);
     }
 
-    /// <summary>
-    ///     The crawl banks the note-shape trio together, so the fixture speaks it too — the
-    ///     trust check reads the file's tick total, and a fixture without one would test the
-    ///     benefit-of-the-doubt path that no measured chart can reach.
-    /// </summary>
     private void SetupMetrics(params (Guid ChartId, int TapRows, int HoldRows, int HoldTicks)[] rows)
     {
         _metrics.Setup(m => m.GetMetricsByChart(PiuCenterMetrics.Source, It.IsAny<CancellationToken>()))
@@ -55,8 +50,6 @@ public sealed class GetHoldTickProfileHandlerTests
     [Trait("Verifies", "PSCALC-019")]
     public async Task SharesDeriveFromNoteCountMinusTapRowsPerLevel()
     {
-        // Six S18 charts at an even spread of tick shares — enough to clear the per-level
-        // floor — and the profile reads their median and the extremes lists.
         var charts = Enumerable.Range(0, 6)
             .Select(i => new ChartBuilder().WithLevel(18).WithNoteCount(1000).Build())
             .ToArray();
@@ -70,7 +63,6 @@ public sealed class GetHoldTickProfileHandlerTests
         var level = Assert.Single(profile.Levels);
         Assert.Equal(18, level.Level);
         Assert.Equal(6, level.Charts);
-        // Shares run 0, .1, .2, .3, .4, .5 — the rounded median index lands on .3.
         Assert.Equal(.3, level.MedianShare, 3);
         Assert.Equal(.5, profile.MostTicks.First().Share, 3);
         Assert.Equal(0, profile.FewestTicksFifteenPlus.First().Share, 3);
@@ -80,10 +72,6 @@ public sealed class GetHoldTickProfileHandlerTests
     [Trait("Verifies", "PSCALC-019")]
     public async Task ReSteppedChartsAreGatedOut()
     {
-        // One chart with more taps than judgements (negative ticks) and one whose simfile has
-        // no holds yet a total its taps cannot explain — both re-steps, neither measurable.
-        // The second now falls to the trust check: zero file ticks cannot account for any
-        // inferred hold, the ratio-infinite end of the same veto the identity chips run.
         var negative = new ChartBuilder().WithLevel(16).WithNoteCount(500).Build();
         var noHoldOverrun = new ChartBuilder().WithLevel(16).WithNoteCount(830).Build();
         var clean = new ChartBuilder().WithLevel(16).WithNoteCount(1000).Build();
@@ -123,8 +111,6 @@ public sealed class GetHoldTickProfileHandlerTests
     [Trait("Verifies", "PSCALC-021")]
     public async Task AnEmptyProfileIsNeverCachedSoTheSnapshotUploadShowsUpImmediately()
     {
-        // The admin upload is what fills the metrics. A cached "nothing there" would swallow
-        // it for a day — the exact "I reran the import and nothing happened" report.
         var chart = new ChartBuilder().WithLevel(18).WithNoteCount(1000).Build();
         SetupCharts(MixEnum.Phoenix, chart);
         SetupMetrics();
@@ -138,18 +124,11 @@ public sealed class GetHoldTickProfileHandlerTests
             CancellationToken.None);
         Assert.Equal(1, afterUpload.ChartsMeasured);
 
-        // A measured profile caches: the third call never reaches the repository again.
         await handler.Handle(new GetHoldTickProfileQuery(MixEnum.Phoenix), CancellationToken.None);
         _metrics.Verify(m => m.GetMetricsByChart(PiuCenterMetrics.Source, It.IsAny<CancellationToken>()),
             Times.Exactly(2));
     }
 
-    /// <summary>
-    ///     Destination SHORT CUT D20, the identity veto's own calibration case: a holdy file
-    ///     that still cannot account for the ticks the note count implies (525 inferred, 123 in
-    ///     the file). Before the calculator shared the veto it could headline the drenched list
-    ///     while its chart page refused it the chip (owner, 2026-08-30).
-    /// </summary>
     [Fact]
     [Trait("Verifies", "PSCALC-019")]
     public async Task AFileThatCannotAccountForItsInferredTicksIsGatedOut()

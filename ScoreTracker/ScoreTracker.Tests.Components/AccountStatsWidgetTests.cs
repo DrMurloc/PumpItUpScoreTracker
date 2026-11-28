@@ -22,12 +22,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     Account Stats widget (the renamed Pumbility widget, TypeId still "pumbility"). Two
-///     things worth pinning at this level: the glowy total + pools + competitive level
-///     render, and the closest-matches list only admits public players or your non-region
-///     community mates — with the community ones carrying the green glow.
-/// </summary>
 public sealed class AccountStatsWidgetTests : ComponentTestBase
 {
     private readonly Mock<IMediator> _mediator = new();
@@ -52,8 +46,6 @@ public sealed class AccountStatsWidgetTests : ComponentTestBase
         Services.AddSingleton(_mediator.Object);
         Services.AddSingleton(_users.Object);
         Services.AddScoped<CommunityGlowReader>();
-        // The widget nests UserLabel/ScoreBreakdown, which gate their MudTooltip on
-        // RendererInfo; declare the render world so bUnit can supply it.
         this.RenderInteractive();
     }
 
@@ -72,8 +64,6 @@ public sealed class AccountStatsWidgetTests : ComponentTestBase
 
     private void SetUpRoster()
     {
-        // The reader already applied visibility and sorted nearest first; the widget's job is to
-        // say why each row is a peer and to keep board-only rivals at the end.
         _mediator.Setup(m => m.Send(It.IsAny<GetMyPeerRosterQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new PeerList(new[]
                 {
@@ -96,16 +86,13 @@ public sealed class AccountStatsWidgetTests : ComponentTestBase
     {
         var cut = Render("1x1");
 
-        Assert.Contains("rarity-glow-1", cut.Markup); // the glow the total keeps
-        Assert.Contains("868", cut.Markup);           // total Pumbility
-        Assert.Contains("852", cut.Markup);           // singles pool
-        Assert.Contains("774", cut.Markup);           // doubles pool
-        Assert.Contains("21.34", cut.Markup);         // singles competitive level
-        Assert.Contains("19.87", cut.Markup);         // doubles competitive level
-        // 1x1 is stats only — no match list.
+        Assert.Contains("rarity-glow-1", cut.Markup);
+        Assert.Contains("868", cut.Markup);
+        Assert.Contains("852", cut.Markup);
+        Assert.Contains("774", cut.Markup);
+        Assert.Contains("21.34", cut.Markup);
+        Assert.Contains("19.87", cut.Markup);
         Assert.Empty(cut.FindAll(".dash-acct-matches"));
-        // The weekly delta left for the Sessions page (owner, 2026-08-14), and the
-        // history query that existed only to compute it left with it.
         Assert.Empty(cut.FindAll(".dash-stat-delta"));
         _mediator.Verify(m => m.Send(It.IsAny<GetPlayerHistoryQuery>(), It.IsAny<CancellationToken>()),
             Times.Never);
@@ -115,7 +102,6 @@ public sealed class AccountStatsWidgetTests : ComponentTestBase
     [Trait("Verifies", "PROGWID-004")]
     public void Phoenix2WearsTheLevelGemBesideTheTotal()
     {
-        // 868 total sits below the 10,000 BRONZE floor → the UNRANKED rung, index 0.
         var cut = Render("1x1", mix: MixEnum.Phoenix2);
 
         var badge = Assert.Single(cut.FindAll(".pumbility-level-badge"));
@@ -131,11 +117,6 @@ public sealed class AccountStatsWidgetTests : ComponentTestBase
         Assert.Empty(cut.FindAll(".pumbility-level-badge"));
     }
 
-    /// <summary>
-    ///     World and your country are communities: they tag the row. The clubmate edge means a
-    ///     club everywhere on the site, so a peer who shares only your country wears the tag and
-    ///     not the edge.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "PROGWID-007")]
     public void ACountrymanWearsTheTagButNotTheClubmateEdge()
@@ -168,14 +149,11 @@ public sealed class AccountStatsWidgetTests : ComponentTestBase
         Assert.Contains("Your peers · 41", cut.Markup);
         var rows = cut.FindAll("[data-testid='acct-peer']");
         Assert.Equal(2, rows.Count);
-        // The clubmate wears the green edge and the club's initials; the rival wears the red edge
-        // and every reason it is a peer.
         Assert.Contains("dash-lb-community", rows[0].ClassName);
         Assert.Contains("NP", rows[0].TextContent);
         Assert.Contains("is-rival", rows[1].ClassName);
         Assert.Contains("RIVAL", rows[1].TextContent);
         Assert.Contains("PMB", rows[1].TextContent);
-        // The board-only rival closes the list with no level.
         var ghost = Assert.Single(cut.FindAll("[data-testid='acct-peer-ghost']"));
         Assert.Contains("PUMPKING#1", ghost.TextContent);
         Assert.Contains("BOARD", ghost.TextContent);
@@ -190,7 +168,6 @@ public sealed class AccountStatsWidgetTests : ComponentTestBase
 
         Render("1x2", "{\"matchDimension\":null}");
 
-        // Combined dimension → null ChartType, the closest 25 as before.
         _mediator.Verify(m => m.Send(
             It.Is<GetMyPeerRosterQuery>(q => q.Dimension == null && q.Take == 25),
             It.IsAny<CancellationToken>()), Times.Once);

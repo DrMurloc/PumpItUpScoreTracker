@@ -11,13 +11,6 @@
 @inject ISnackbar Snackbar
 @inject IUiSettingsAccessor UiSettings
 
-@* The community moderator's queue, on the page that already holds the role machinery. Renders
-   only while there are open reports — an empty moderation panel is furniture. Open launches the
-   details dialog on the reported comment: moderation happens in the surface the comment lives
-   in, and a community admin is IN the club, so the scope chip is there and the thread reads
-   normally. (The site admin's escalations land on /Admin/Comments instead, where the contents
-   are on the page — they may hold no scope here.) *@
-
 @if (_rows.Count > 0)
 {
     <MudPaper Class="pa-4 mb-4" Outlined="true" data-testid="reported-comments-panel">
@@ -32,9 +25,6 @@
                 }
                 else
                 {
-                    @* Comments are cross-mix; the chart may not exist in the selected mix. The
-                       row must still say SOMETHING about where it lives, or the moderator can
-                       only dismiss blind. *@
                     <span class="rcp-song rcp-meta">@L["From another mix"]</span>
                 }
                 <span class="rcp-who">
@@ -112,7 +102,6 @@
     private Chart? _dialogChart;
     private Guid? _focusCommentId;
 
-    /// <summary>The one community this panel serves — the Members page it sits on.</summary>
     [Parameter] [EditorRequired] public Guid CommunityId { get; set; }
 
     protected override async Task OnInitializedAsync()
@@ -126,9 +115,6 @@
         _rows = await Mediator.Send(new GetOpenCommentReportsQuery(CommunityId));
         if (_rows.Count == 0) return;
 
-        // Chart display data is Web's join to Catalog — ChartComments stores an id and knows
-        // nothing about charts. A chart missing from the selected mix renders without Open;
-        // the dialog could not host it anyway.
         _charts = (await Mediator.Send(new GetChartsQuery(_mix,
                 ChartIds: _rows.Select(row => row.ChartId).Distinct().ToArray())))
             .ToDictionary(chart => chart.Id);
@@ -148,8 +134,6 @@
         }
         finally
         {
-            // Not after the try: an unexpected failure that skipped this would leave every
-            // button in the panel dead until a full page refresh.
             _working = false;
         }
     }

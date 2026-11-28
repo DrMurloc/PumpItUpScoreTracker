@@ -43,8 +43,6 @@ public sealed class CommentReportTests
 
         report.ResolveForCommunity(ClubAdmin, Now);
 
-        // The per-queue rule: an escalated report stays on the site admin's desk even after the
-        // club dismisses it — escalation exists precisely for the club that won't act.
         Assert.False(report.IsOpenForCommunity);
         Assert.True(report.IsOpenForSite);
         Assert.Equal(ClubAdmin, report.CommunityResolvedByUserId);
@@ -87,7 +85,7 @@ public sealed class CommentReportTests
 
         Assert.False(report.IsOpenForCommunity);
         Assert.False(report.IsOpenForSite);
-        Assert.Equal(ClubAdmin, report.CommunityResolvedByUserId); // the earlier dismissal survives
+        Assert.Equal(ClubAdmin, report.CommunityResolvedByUserId);
         Assert.Equal(SiteAdmin, report.SiteResolvedByUserId);
     }
 

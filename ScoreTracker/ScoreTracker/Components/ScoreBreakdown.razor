@@ -3,14 +3,6 @@
 @using ScoreTracker.SharedKernel.ValueTypes
 @using Align = MudBlazor.Align
 @namespace ScoreTracker.Web.Components
-@* MudTooltip renders a popover, which throws in static SSR (no provider in the static tree).
-   The tooltip only carries hover text, so a static render drops it and keeps the grade, plate
-   and score; in a circuit it comes back. *@
-@* The stacked variant (UX rule 3): the grade over the plate at 11px, the number beside them
-   spanning both rows, so the pair is exactly as tall as the score and a row keeps its width for
-   the song name. It emits the .sbd-score-stack wrapper itself and never the tooltip: the grid
-   places img/img/p as direct children, which MudTooltip's wrapper would break. The hover text
-   rides a title attribute instead. *@
 @if (Stacked)
 {
     <span class="sbd-score-stack sbd-score-stack-fixed" title="@(Tooltip && HoverText.Length > 0 ? HoverText : null)">@Body</span>
@@ -60,21 +52,8 @@ else
 
     [Parameter] public PhoenixPlate? Plate { get; set; }
 
-    /// <summary>
-    ///     Set false where a missing plate is the source's silence rather than missing data — the
-    ///     mirrored official board records no plates at all, so drawing one there would be this
-    ///     site asserting something piugame never said.
-    /// </summary>
     [Parameter] public bool InferPlate { get; set; } = true;
 
-    /// <summary>
-    ///     A million is a Perfect Game by definition — every judgement was perfect, there is no
-    ///     other way to reach it — so a stored plate is confirmation, not the source of the fact.
-    ///     Sources that carry a score without one (older imports) would otherwise show the site's
-    ///     best possible result as plateless next to a 994k that has a plate. Never inferred for a
-    ///     broken run: 1,000,000 cannot be broken, so if both are somehow set the stored plate
-    ///     wins and the data speaks for itself.
-    /// </summary>
     private PhoenixPlate? ShownPlate =>
         Plate ?? (InferPlate && !IsBroken && Score == 1_000_000 ? PhoenixPlate.PerfectGame : null);
 
@@ -87,43 +66,26 @@ else
     [Parameter]
     public bool ShowTextAsTooltip { get; set; } = false;
 
-    /// <summary>
-    ///     Set false where the hover text would only repeat what is already on screen — a
-    ///     leaderboard row prints the score right beside the icons. It also flattens the
-    ///     markup to a bare img/img/p, which is what lets a caller lay the three out itself;
-    ///     the tooltip wraps them in a container whose depth is MudBlazor's business, not the
-    ///     caller's.
-    /// </summary>
     [Parameter]
     public bool Tooltip { get; set; } = true;
 
     [Parameter]
     public bool OneLine { get; set; } = false;
 
-    /// <summary>
-    ///     Grade over plate, number beside — the sitewide score (UX rule 3). Replaces OneLine and
-    ///     the tooltip: the stack is its own layout.
-    /// </summary>
     [Parameter]
     public bool Stacked { get; set; } = false;
 
     private string HoverText => ShowTextAsTooltip ? Text : ScoreString;
 
-    // The grade image depends on the mix's score→grade table (Phoenix 2 re-cut sub-AAA),
-    // so every consumer names the mix its score was earned in.
     [Parameter]
     public MixEnum Mix { get; set; } = MixEnum.Phoenix;
 
     private string ScoreString => (Score == null ? "" : ((int)Score).ToString("N0"));
     private string BrokenPiece => IsBroken ? "_broken" : "";
-    // The mix picks the letter set (docs/design/rise.md D12); spelled by ShareCardImages so a
-    // downloaded card and the page ask for the same picture.
     private string LetterGradeImage => Score is { } scored
         ? ScoreTracker.Web.Services.ShareCardImages.LetterGrade(scored.LetterGradeFor(Mix), IsBroken, Mix)
         : string.Empty;
 
-    // The mix picks the plate set (docs/design/rise.md D12): Rise draws its marks, everything
-    // else the flat Phoenix plates. Spelled by ShareCardImages, like every other score picture.
     private string PlateImage => ShownPlate is { } plate
         ? ScoreTracker.Web.Services.ShareCardImages.Plate(plate, Mix)
         : string.Empty;

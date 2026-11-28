@@ -138,7 +138,6 @@ public sealed class LeaderboardSweepSagaTests
         new(id, Now.AddDays(-daysAgo), null, false, stage, 0, 0, 0, "Execution Timeout Expired",
             Now.AddDays(-daysAgo).AddMinutes(57));
 
-    /// <summary>A failed run waiting to be finished, a week after the last finished week.</summary>
     private static Fixture ArrangeFinish(params SnapshotRun[] unfinished)
     {
         var f = Arrange();
@@ -183,15 +182,9 @@ public sealed class LeaderboardSweepSagaTests
         return ctx.Object;
     }
 
-    /// <summary>
-    ///     Points the sweep at a previous snapshot where OLDTAG held six boards and a current
-    ///     one where NEWTAG holds the same six at the same scores — a rename the analyzer
-    ///     settles on its own.
-    /// </summary>
     private static Fixture ArrangeRename(int mergeCount = 1)
     {
         var f = Arrange();
-        // One board group per rename so several can be in flight at once.
         var boards = Enumerable.Range(0, mergeCount)
             .SelectMany(g => Enumerable.Range(1, 6).Select(i => g * 6 + i))
             .Select(id => new BoardDimension(id, LeaderboardTypes.Chart, $"Board {id}", Guid.NewGuid(),
@@ -222,8 +215,6 @@ public sealed class LeaderboardSweepSagaTests
                 It.IsAny<IReadOnlyCollection<RenameProposal>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((MixEnum mix, IReadOnlyCollection<RenameProposal> findings, CancellationToken _) =>
                 findings.Select((p, i) => p with { Id = 700 + i, Mix = mix }).ToArray());
-        // The merge loop reads the queue rather than the write's return value, so the queue is
-        // what has to hold the conclusive findings.
         f.Identity.Setup(i => i.GetFindings(It.IsAny<MixEnum>(), true, It.IsAny<CancellationToken>()))
             .ReturnsAsync(Enumerable.Range(0, mergeCount)
                 .Select(g => new RenameProposal(700 + g, 11 + g, 22 + g, $"OLDTAG{g}", $"NEWTAG{g}",
@@ -242,8 +233,6 @@ public sealed class LeaderboardSweepSagaTests
 
         await f.Saga.Consume(Context());
 
-        // Through the command the admin button sends, flagged as nobody's decision — a second
-        // merge implementation is a second place to get the announce-after-merge order wrong.
         f.Mediator.Verify(m => m.Send(
             It.Is<AcceptRenameProposalCommand>(c => c.ProposalId == 700 && c.Unattended),
             It.IsAny<CancellationToken>()), Times.Once);
@@ -261,8 +250,6 @@ public sealed class LeaderboardSweepSagaTests
 
         f.Mediator.Verify(m => m.Send(It.Is<AcceptRenameProposalCommand>(c => c.ProposalId == 702),
             It.IsAny<CancellationToken>()), Times.Once);
-        // An unsealed snapshot leaves the whole site on last week's data. One row that would
-        // not merge is not worth that.
         f.Snapshots.Verify(s => s.Seal(SnapshotId, Now, It.IsAny<CancellationToken>()), Times.Once);
         f.Snapshots.Verify(s => s.MarkFailed(It.IsAny<int>(), It.IsAny<string>(),
             It.IsAny<CancellationToken>()), Times.Never);
@@ -272,8 +259,6 @@ public sealed class LeaderboardSweepSagaTests
     [Trait("Verifies", "RENAME-007")]
     public async Task AConclusiveFindingStrandedByAnEarlierFailureMergesOnTheNextSweep()
     {
-        // The replay re-derives the same pair, which WriteFindings dedupes away — so a sweep
-        // driven only off what it just wrote would never touch it again.
         var f = ArrangeRename();
         f.Identity.Setup(i => i.WriteFindings(It.IsAny<MixEnum>(),
                 It.IsAny<IReadOnlyCollection<RenameProposal>>(), It.IsAny<CancellationToken>()))
@@ -290,7 +275,6 @@ public sealed class LeaderboardSweepSagaTests
     public async Task ATagWithNothingToMergeIntoIsRecordedAndLeftAlone()
     {
         var f = ArrangeRename();
-        // Nobody appeared to carry the scores forward, so nothing conclusive reaches the queue.
         f.Snapshots.Setup(s => s.GetPlacements(SnapshotId, PlacementScope.OfficialOnly,
             It.IsAny<CancellationToken>())).ReturnsAsync(Array.Empty<PlacementRow>());
         f.Identity.Setup(i => i.GetFindings(It.IsAny<MixEnum>(), true, It.IsAny<CancellationToken>()))
@@ -312,7 +296,6 @@ public sealed class LeaderboardSweepSagaTests
     [Trait("Verifies", "SWEEP-013")]
     public async Task ABaselineSweepExplainsNothing()
     {
-        // Nothing to diff against, so every tag on the boards would read as having appeared.
         var f = ArrangeRename();
         f.Snapshots.Setup(s => s.AnySealed(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);
@@ -347,7 +330,6 @@ public sealed class LeaderboardSweepSagaTests
 
         await f.Saga.Consume(Context());
 
-        // Player 11 was on last week's board, so only 33 goes to the history.
         f.Snapshots.Verify(s => s.GetSeenPlayerIds(MixEnum.Phoenix2, SnapshotId, PlacementScope.OfficialOnly,
             It.Is<IReadOnlyCollection<int>>(ids => ids.SequenceEqual(new[] { 33 })),
             It.IsAny<CancellationToken>()), Times.Once);
@@ -375,14 +357,12 @@ public sealed class LeaderboardSweepSagaTests
 
         await f.Saga.Consume(FinishContext());
 
-        // Whatever the failed attempt wrote goes first, so the week is written once.
         f.Records.Verify(r => r.DeleteHighlights(SnapshotId, false, It.IsAny<CancellationToken>()), Times.Once);
         f.Records.Verify(r => r.WriteHighlights(SnapshotId, MixEnum.Phoenix2,
             It.IsAny<IReadOnlyCollection<HighlightRow>>(), false, It.IsAny<CancellationToken>()), Times.Once);
         f.Snapshots.Verify(s => s.Seal(SnapshotId, DownloadEnded, It.IsAny<CancellationToken>()), Times.Once);
         f.Bus.Verify(b => b.Publish(It.Is<OfficialSnapshotSealedEvent>(e => e.Mix == MixEnum.Phoenix2),
             It.IsAny<CancellationToken>()), Times.Once);
-        // Finishing works from the stored download; nothing is fetched again.
         f.Snapshots.Verify(s => s.CreateRun(It.IsAny<MixEnum>(), It.IsAny<bool>(), It.IsAny<DateTimeOffset>(),
             It.IsAny<CancellationToken>()), Times.Never);
         f.Site.Verify(s => s.GetRatingBoards(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()), Times.Never);
@@ -474,8 +454,6 @@ public sealed class LeaderboardSweepSagaTests
 
         f.Snapshots.Verify(s => s.CreateRun(It.IsAny<MixEnum>(), It.IsAny<bool>(), It.IsAny<DateTimeOffset>(),
             It.IsAny<CancellationToken>()), Times.Never);
-        // The guard only respects runs with a fresh heartbeat — a killed run stops beating
-        // and releases the lock in minutes, so an interrupted sweep can be re-triggered.
         f.Snapshots.Verify(s => s.HasLiveRun(MixEnum.Phoenix2, Now - TimeSpan.FromMinutes(15),
             It.IsAny<CancellationToken>()), Times.Once);
     }
@@ -691,7 +669,6 @@ public sealed class LeaderboardSweepSagaTests
 
         await f.Saga.Consume(refresh.Object);
 
-        // Old rows clear first so a repeat press cannot collide on the placement key.
         f.Snapshots.Verify(s => s.DeletePopularity(41, It.IsAny<CancellationToken>()), Times.Once);
         f.Snapshots.Verify(s => s.WritePopularity(41,
             It.Is<IReadOnlyCollection<(Guid ChartId, int Place)>>(rows =>
@@ -700,7 +677,6 @@ public sealed class LeaderboardSweepSagaTests
         f.TierLists.Verify(t => t.SaveEntry(MixEnum.Phoenix2,
             It.Is<SongTierListEntry>(e => (string)e.TierListName == "Popularity"),
             It.IsAny<CancellationToken>()), Times.Once);
-        // No new run is created and nothing re-seals — the snapshot is only enriched.
         f.Snapshots.Verify(s => s.CreateRun(It.IsAny<MixEnum>(), It.IsAny<bool>(), It.IsAny<DateTimeOffset>(),
             It.IsAny<CancellationToken>()), Times.Never);
         f.Snapshots.Verify(s => s.Seal(It.IsAny<int>(), It.IsAny<DateTimeOffset>(),

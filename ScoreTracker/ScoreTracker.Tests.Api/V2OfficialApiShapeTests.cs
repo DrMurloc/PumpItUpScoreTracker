@@ -10,10 +10,6 @@ using ScoreTracker.Web.Dtos.ApiV2;
 
 namespace ScoreTracker.Tests.Api;
 
-/// <summary>
-///     The official-board reads. Public piugame data, no share required — and no link from a piugame
-///     tag to a PIU Scores account.
-/// </summary>
 public sealed class V2OfficialApiShapeTests
 {
     private readonly Mock<IMediator> _mediator = new();
@@ -168,12 +164,6 @@ public sealed class V2OfficialApiShapeTests
         Assert.Equal(88213, dto.Player.PlayerId);
     }
 
-    /// <summary>
-    ///     The supplemented profile of a player piugame's ranking does not list: the PUMBILITY is
-    ///     PIU Scores' computed number and says so on the value, the player mark says the tag is on
-    ///     the boards only because of PIU Scores, and each appended placement is marked on its own —
-    ///     so a maker can tell a real board row from a folded-in one at every level of the payload.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "OPLAYER-017")]
     [Trait("Verifies", "SUPPL-012")]
@@ -221,11 +211,6 @@ public sealed class V2OfficialApiShapeTests
             """, result);
     }
 
-    /// <summary>
-    ///     The flag is opt-in and reaches exactly the four reads the site's switch reaches. The
-    ///     default is the boards as piugame publishes them — an integration written before the flag
-    ///     existed keeps getting byte-identical answers.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "OFFICIAL-022")]
     [Trait("Verifies", "OPLAYER-017")]
@@ -260,11 +245,6 @@ public sealed class V2OfficialApiShapeTests
         _mediator.Verify(m => m.Send(It.Is<GetWeeklyHighlightsQuery>(q => q.Supplemented), It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     The strong form of the rule, because a shape assertion only covers the DTOs that exist
-    ///     today. Every official DTO is scanned for anything that could carry a PIU Scores account
-    ///     id — a new one added later fails here rather than leaking quietly.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "OFFICIAL-022")]
     [Trait("Verifies", "OPLAYER-019")]

@@ -10,18 +10,12 @@ using ScoreTracker.Web.Security;
 
 namespace ScoreTracker.Tests.Api;
 
-/// <summary>
-///     The one line per API request that App Insights turns into columns. What matters is that
-///     every field is present under its name, the tier follows the claims, the route is the
-///     template rather than the URL, and nothing outside /api/ is logged at all.
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed class ApiRequestLogMiddlewareTests
 {
     private static readonly Guid AToolId = Guid.Parse("aaaaaaaa-0000-0000-0000-00000000000a");
     private static readonly Guid AUserId = Guid.Parse("bbbbbbbb-0000-0000-0000-00000000000b");
 
-    /// <summary>Captures the structured state of every line, by placeholder name.</summary>
     private sealed class CapturingLogger : ILogger<ApiRequestLogMiddleware>
     {
         public List<Dictionary<string, object?>> Lines { get; } = new();
@@ -71,7 +65,6 @@ public sealed class ApiRequestLogMiddlewareTests
         }, "ApiToken"));
     }
 
-    /// <summary>The cookie principal: the same site claims, without the mark a token leaves.</summary>
     private static ClaimsPrincipal Browser()
     {
         return new ClaimsPrincipal(new ClaimsIdentity(new[]
@@ -122,10 +115,6 @@ public sealed class ApiRequestLogMiddlewareTests
         Assert.Equal(AUserId.ToString(), line["UserId"]);
     }
 
-    /// <summary>
-    ///     The admin's own browser on /api/admin, or a signed-in Swagger try-out without a token,
-    ///     is a session: not the personal tier, and never the person's id in the trace.
-    /// </summary>
     [Fact]
     public async Task ASignedInBrowserOnAnApiRouteIsASessionNotAPerson()
     {
@@ -136,7 +125,6 @@ public sealed class ApiRequestLogMiddlewareTests
         Assert.Equal(string.Empty, line["ToolId"]);
     }
 
-    /// <summary>No claims at all — a 401 in flight, or a public endpoint — is still a line.</summary>
     [Fact]
     public async Task AnAnonymousCallIsLoggedWithItsStatus()
     {
@@ -156,10 +144,6 @@ public sealed class ApiRequestLogMiddlewareTests
         Assert.Equal("(unmatched)", line["Route"]);
     }
 
-    /// <summary>
-    ///     A bulk pull against a client with a short timeout ends in an exception here, not a
-    ///     response. Nobody received a 500, so the trace must not say one was sent.
-    /// </summary>
     [Fact]
     public async Task ARequestTheClientAbandonedIsLoggedAsClientClosedNotAsACrash()
     {
@@ -220,7 +204,6 @@ public sealed class ApiRequestLogMiddlewareTests
         Assert.Equal(new object?[] { "tool", "personal", "anonymous" }, logger.Lines.Select(l => l["Tier"]));
         Assert.Equal("production", logger.Lines[0]["KeyName"]);
         Assert.Equal(string.Empty, logger.Lines[1]["UserId"]);
-        // Never a null anywhere in the state: the exporter's rendering of one is nobody's to inspect.
         Assert.All(logger.Lines, l => Assert.DoesNotContain(l.Values, v => v is null));
     }
 }

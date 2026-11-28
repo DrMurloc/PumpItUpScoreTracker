@@ -7,10 +7,6 @@
 @using ScoreTracker.Web.Services.HomeDashboard
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 
-@* Folder picking reuses FolderGrid in the multi-toggle mode the randomizer already drives —
-   one concept, one component. The cell size fixes how many folders fit, so the panel says how
-   many are left and refuses the tap that would overflow rather than silently dropping it. *@
-
 <MudSelect T="MixEnum?" @bind-Value="_mix" Label="@L["Mix"]" Class="mb-3">
     <MudSelectItem T="MixEnum?" Value="null">@L["Follow current mix"]</MudSelectItem>
     <MudSelectItem T="MixEnum?" Value="MixEnum.Phoenix">Phoenix</MudSelectItem>
@@ -35,9 +31,6 @@
     </div>
 }
 
-@* FolderGrid is a popover control, never inline chrome — see its own summary. Owns the
-   popover rather than using MudMenu, because MudMenu closes on any interior click and
-   multi-select needs the panel to survive every tap. *@
 <div class="fl-cfg-anchor">
     <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Folder"
                OnClick="@(() => _open = !_open)"
@@ -52,7 +45,6 @@
         </div>
     </MudPopover>
 </div>
-@* Transparent click-away layer: below the popover (1200), above the dialog's own content. *@
 <MudOverlay Visible="_open" OnClick="() => _open = false" ZIndex="1199"></MudOverlay>
 
 <div class="d-flex justify-end gap-2 mt-4">
@@ -104,13 +96,9 @@
     private bool IsSelected(ChartTypeCategory category, int level) =>
         _folders.Any(f => f.Type == category && f.Level == level);
 
-    // At the cap every unpicked cell greys out, so the grid says "full" instead of going quiet
-    // on a tap. The picked ones stay live — removing is how you make room.
     private bool IsAtCap(ChartTypeCategory category, int level) =>
         _folders.Count >= _capacity && !IsSelected(category, level);
 
-    // Toggle-and-stay: tapping a picked folder drops it, tapping a new one adds it while there
-    // is room. A full widget ignores the tap rather than evicting something the player chose.
     private void Toggle((ChartTypeCategory Category, int Level) folder)
     {
         var existing = _folders.FirstOrDefault(f => f.Type == folder.Category && f.Level == folder.Level);

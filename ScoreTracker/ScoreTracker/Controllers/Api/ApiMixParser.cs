@@ -28,8 +28,6 @@ internal static class ApiMixParser
             return true;
         }
 
-        // Deliberately not Enum.TryParse: that would admit XX, undefined numeric values ("7"),
-        // and future enum members the API hasn't consciously opted into.
         return false;
     }
 }

@@ -30,9 +30,6 @@ else if (_rankings != null && _rankings.RatingIsOfficial)
 <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center" Class="mb-2 flex-wrap">
     <MudSelect T="string" Value="_type" ValueChanged="SetType" Label="@L["Board"]" Dense="true"
                Style="max-width:180px">
-        @* Phoenix 2 splits its PUMBILITY board into All/Single/Double tabs. Phoenix serves
-           one board and ignores the tab parameter, so offering per-type options there would
-           be three names for the same list — it gets the board and the co-op estimate. *@
         <MudSelectItem T="string" Value="@("All")">@(SplitsByType ? L["All"] : (MarkupString)"PUMBILITY")</MudSelectItem>
         @if (SplitsByType)
         {
@@ -107,17 +104,10 @@ else
     [Parameter] public IDictionary<Guid, Chart> Charts { get; set; } = new Dictionary<Guid, Chart>();
     [Parameter] public bool Supplemented { get; set; }
 
-    // Raised by the Boards link — the hub answers by switching to the Players view
-    // with that player selected.
     [Parameter] public EventCallback<string> OnShowPlayer { get; set; }
 
     private const int PageSize = 50;
 
-    /// <summary>
-    ///     Whether this mix's PUMBILITY board has per-type tabs. Only Phoenix 2 does; Phoenix
-    ///     serves one whole-number board and ignores the tab parameter, which is why the sweep
-    ///     only ever asks it for one.
-    /// </summary>
     private bool SplitsByType => Mix == MixEnum.Phoenix2;
 
     private bool _loading = true;
@@ -156,17 +146,9 @@ else
         await Load();
     }
 
-    /// <summary>
-    ///     The rail marks a player who is on this board only because we know their scores.
-    ///     It is a class of its own rather than part of GlowClass because a row can be both,
-    ///     and the glow owns the background while this owns the edge.
-    /// </summary>
     private string SupplementClass(OfficialPlayerRecord player) =>
         player.IsSupplemented ? "olb-row-supp" : string.Empty;
 
-    // These boards are the one place a rival with no site account is a ROW rather than an
-    // absence, so a ghost is matched on its tag. The old shape returned early on a null UserId,
-    // which meant the rivals these boards exist to show could never light up.
     private string GlowClass(OfficialPlayerRecord player) =>
         CommunityGlowReader.RowClass(
             CurrentUser.IsLoggedIn && player.UserId == CurrentUser.User.Id,

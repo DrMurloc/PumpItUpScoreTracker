@@ -5,11 +5,6 @@ using ScoreTracker.Translations.Infrastructure;
 
 namespace ScoreTracker.Tests.Integration;
 
-/// <summary>
-///     The pipeline's two repositories against a real migrated database. The replace-on-upsert
-///     semantics and the state walk are what the saga leans its money controls on, and a mock
-///     records that the right method was called — never that the SQL honoured the unique key.
-/// </summary>
 [Collection(IntegrationTestCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class TranslationPipelineRepositoryTests : IAsyncLifetime
@@ -131,7 +126,6 @@ public sealed class TranslationPipelineRepositoryTests : IAsyncLifetime
     {
         await Requests.Upsert("chart-comment:a", "first words", Now);
         var read = (await Requests.NextIn(TranslationState.Pending, 1)).Single();
-        // The edit lands between the read and the mark — the row's UpdatedAt moves on.
         await Requests.Upsert("chart-comment:a", "second words", Now.AddMinutes(1));
 
         var marked = await Requests.MarkSubmitted(new[] { read }, Guid.NewGuid(),
@@ -149,11 +143,9 @@ public sealed class TranslationPipelineRepositoryTests : IAsyncLifetime
         await Requests.Upsert("chart-comment:a", "words", Now);
         var work = (await Requests.NextIn(TranslationState.Pending, 1)).Single();
         await Requests.MarkSubmitted(new[] { work }, Guid.NewGuid(), TranslationState.PivotSubmitted, Now);
-        // The edit re-queues — free, as always — but the text entered a batch an hour ago.
         await Requests.Upsert("chart-comment:a", "edited words", Now.AddHours(1));
 
         Assert.Empty(await Requests.NextIn(TranslationState.Pending, 10, Now.AddHours(1).AddHours(-24)));
-        // Next night, the window has passed and the newest words go out.
         var eligible = Assert.Single(await Requests.NextIn(TranslationState.Pending, 10, Now.AddHours(25)));
         Assert.Equal("edited words", eligible.Text);
     }
@@ -194,8 +186,6 @@ public sealed class TranslationPipelineRepositoryTests : IAsyncLifetime
         await Batches.Complete(recentDone.Id, new LanguageModelUsage(2000, 900), 0.75m, Now.AddDays(-2));
 
         Assert.Equal(open.ProviderBatchId, Assert.Single(await Batches.Open()).ProviderBatchId);
-        // Only the completed batch inside the window counts — open work is estimated elsewhere,
-        // and the 40-day-old spend has rolled off.
         Assert.Equal(0.75m, await Batches.SpendSince(Now.AddDays(-30)));
         Assert.Equal(Now, await Batches.LastSubmittedAt());
         Assert.Equal(Now.AddDays(-2), await Batches.LastCollectedAt());

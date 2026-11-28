@@ -4,11 +4,6 @@ using ScoreTracker.Web.Security;
 
 namespace ScoreTracker.Tests.Api;
 
-/// <summary>
-///     The one parser behind both API schemes and the rate limiter's rejection hook. The schemes'
-///     own tests prove what a credential means; these prove what was presented is read the same
-///     way by all three.
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed class ApiCredentialTests
 {
@@ -40,7 +35,6 @@ public sealed class ApiCredentialTests
         Assert.Equal("hunter2", credential.Secret);
     }
 
-    /// <summary>v1's decode, kept to the byte: a token with a non-ASCII username still reads.</summary>
     [Fact]
     public void ABasicHeaderDecodesAsLatin1()
     {
@@ -64,7 +58,6 @@ public sealed class ApiCredentialTests
         Assert.Equal(string.Empty, credential.Secret);
     }
 
-    /// <summary>Two colons is not a username and a password; neither is none.</summary>
     [Fact]
     [Trait("Verifies", "APIAUTH-002")]
     public void BasicCredentialsMustSplitIntoExactlyTwo()

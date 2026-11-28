@@ -2,12 +2,6 @@ using ScoreTracker.Domain.SecondaryPorts;
 
 namespace ScoreTracker.Tests.E2E.Support;
 
-/// <summary>
-///     Azure blob is the one external boundary WireMock can't stand in for: the avatar
-///     conversion during a PIUGAME login copies the avatar from the PIU CDN into blob
-///     storage, which would both hit the real CDN and need a live storage account. The
-///     fake answers with stable synthetic URIs and stores nothing.
-/// </summary>
 internal sealed class FakeFileUploadClient : IFileUploadClient
 {
     public Task<Uri> UploadFile(string path, Stream fileStream, CancellationToken cancellationToken = default)

@@ -4,14 +4,6 @@ using Xunit.Abstractions;
 
 namespace ScoreTracker.ExplorationTests.LiveSite;
 
-/// <summary>
-///     Live recon for the play-ranking endpoint (/ajax/top_steps.php — the same call the
-///     site's "+ More" button makes). Answers three structural questions the mirror
-///     depends on: how deep the ranking really serves (raw li counts per offset, walked
-///     to exhaustion), how often a full page carries tiles the strict parser would skip
-///     (the sweep's termination condition conflates the two), and whether the endpoint
-///     has a songs mode. Dumps land in %TEMP%\p2-popularity-recon for markup inspection.
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed class Phoenix2PopularityDepthReconTests : IClassFixture<PiuGameSessionFixture>
 {
@@ -36,7 +28,6 @@ public sealed class Phoenix2PopularityDepthReconTests : IClassFixture<PiuGameSes
         var dumpDir = Path.Combine(Path.GetTempPath(), "p2-popularity-recon");
         Directory.CreateDirectory(dumpDir);
 
-        // 1 — the human page, for the inline JS the More button runs (params, modes).
         foreach (var pageUrl in new[]
                  {
                      "https://piugame.com/leaderboard/top_steps.php",
@@ -53,7 +44,6 @@ public sealed class Phoenix2PopularityDepthReconTests : IClassFixture<PiuGameSes
                 $"mentionsAjax={html.Contains("top_steps", StringComparison.OrdinalIgnoreCase)} → {fileName}");
         }
 
-        // 2 — raw walk of the ajax endpoint to exhaustion.
         var date = $"{DateTimeOffset.UtcNow.AddDays(-1).Year}{DateTimeOffset.UtcNow.AddDays(-1).Month:00}";
         var offset = 0;
         var totalRaw = 0;
@@ -92,7 +82,6 @@ public sealed class Phoenix2PopularityDepthReconTests : IClassFixture<PiuGameSes
             $"deepest place {deepestPlace}, full-but-unparseable pages: {shortPages}");
         Assert.True(totalRaw > 0, "The play ranking served zero rows — auth, date, or markup drift.");
 
-        // 3 — songs-mode probe: the site's song tab looks like the same mechanism.
         foreach (var mode in new[] { "song", "songs", "music", "half", "" })
         {
             var html = await PostAjax(client, 0, date, mode, ct);
@@ -106,11 +95,6 @@ public sealed class Phoenix2PopularityDepthReconTests : IClassFixture<PiuGameSes
         }
     }
 
-    /// <summary>
-    ///     The song ranking is a sibling page (/leaderboard/top_songs.php); this pins whether
-    ///     its ajax twin exists, how its tiles look (no stepball expected), and how deep it
-    ///     serves — the groundwork for mirroring the official song board.
-    /// </summary>
     [LiveSiteFact]
     public async Task SongRankingEndpointShapeIsKnown()
     {
@@ -167,10 +151,6 @@ public sealed class Phoenix2PopularityDepthReconTests : IClassFixture<PiuGameSes
         return await response.Content.ReadAsStringAsync(ct);
     }
 
-    /// <summary>
-    ///     Raw tile count vs how many the sweep's strict parser would keep, plus the
-    ///     deepest place number printed on the page.
-    /// </summary>
     private static (int Raw, int Parseable, int LastPlace) Inspect(string html)
     {
         var document = new HtmlDocument();

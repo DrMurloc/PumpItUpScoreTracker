@@ -5,10 +5,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     The debut seen-set's two halves: last week's players are seen without asking, and only the
-///     rest of this week's players go to the history.
-/// </summary>
 public sealed class SeenPlayersTests
 {
     private static PlacementRow Row(int playerId) => new(7, playerId, 1, 990_000);

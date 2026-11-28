@@ -36,8 +36,6 @@ public sealed class ScoreImportTests : IAsyncLifetime
     [Trait("Verifies", "IMPORT-011")]
     public async Task ImportingFromPiuGameStreamsProgressAndPersistsTheSnapshotScores()
     {
-        // The seeded charts and the captured snapshot are Phoenix, and the import runs against
-        // the account's current mix — so setup picks Phoenix rather than its Phoenix 2 default.
         await PiuGameLoginFlow.LogInAsNewUserAsync(_page, "Phoenix");
 
         await _page.GotoAsync("/UploadPhoenixScores");
@@ -45,22 +43,16 @@ public sealed class ScoreImportTests : IAsyncLifetime
         await FillMudFieldAsync("PIUGame.com Password", PiuGameLoginFlow.Password);
         var import = _page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Import", Exact = true });
 
-        // The captured account has two game cards, so the first click loads the cards,
-        // auto-selects the active one, and asks for confirmation — the real multi-card flow.
         await import.ClickAsync();
         await Expect(_page.Locator("div.mud-input-control", new PageLocatorOptions { HasText = "Game Card" }))
             .ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 });
         await import.ClickAsync();
 
-        // Two of the captured best scores streamed into the results table. The scores are the
-        // completion signal — waiting on the status text instead would tie this to whatever
-        // wording the import happens to report, which is what broke it last time.
         await Expect(_page.GetByText("999,231").First)
             .ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 120_000 });
         await Expect(_page.GetByText("1,000,000").First)
             .ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 120_000 });
 
-        // …and were persisted to the ledger, mapped onto the right charts.
         Assert.Equal(999231, await LedgerScoreFor(_fixture.Seed.Tricklash220Double20));
         Assert.Equal(1000000, await LedgerScoreFor(_fixture.Seed.BluishRoseDouble18));
     }
@@ -70,10 +62,6 @@ public sealed class ScoreImportTests : IAsyncLifetime
     [Trait("Verifies", "SHEET-015")]
     public async Task TheConsoleScriptReadsAPhoenix2BestListIntoPhoenix2Records()
     {
-        // The manual import end to end on the redesigned best list: the script the page hands out
-        // runs in a browser against two trimmed pages of real markup, its CSV goes back through the
-        // upload panel, and the records land in Phoenix 2 — Doubles still Doubles, the finished fail
-        // broken, the stage break nowhere, and page 2 read because page 1's pager said so.
         var iolite = await _fixture.Seed.SeedPhoenix2ChartAsync("Iolite Sky", 21, "Double");
         var comeToMe = await _fixture.Seed.SeedPhoenix2ChartAsync("Come to Me", 18, "Single");
         var kugutsu = await _fixture.Seed.SeedPhoenix2ChartAsync("KUGUTSU", 25, "Single");
@@ -118,8 +106,6 @@ public sealed class ScoreImportTests : IAsyncLifetime
         var input = _page.Locator("div.mud-input-control", new PageLocatorOptions { HasText = label })
             .Locator("input");
         await input.FillAsync(value);
-        // MudTextField's two-way binding commits on the change event (blur) — without it
-        // the Blazor circuit never sees the value and the Import button stays disabled.
         await input.BlurAsync();
     }
 

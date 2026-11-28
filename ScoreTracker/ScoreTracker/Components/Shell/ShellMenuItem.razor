@@ -1,9 +1,5 @@
 @namespace ScoreTracker.Web.Components
 
-@* One row in a shell menu or the More sheet — the static stand-in for MudMenuItem/MudNavLink.
-   Blazor's router intercepts every same-origin anchor on the page, including these, which is
-   what keeps nav clicks a fast in-app navigation. Routes that MVC or Razor Pages own must set
-   FullLoad so the browser handles them instead; without it they resolve to NotFound. *@
 <a class="@ItemClass" href="@Href" target="@Target" rel="@Rel">
     @if (!string.IsNullOrWhiteSpace(Icon))
     {
@@ -17,13 +13,10 @@
 
     [Parameter] public string? Icon { get; set; }
 
-    /// <summary>Opens in a new tab.</summary>
     [Parameter] public bool External { get; set; }
 
-    /// <summary>For routes Blazor has no page for — MVC actions and Razor Pages.</summary>
     [Parameter] public bool FullLoad { get; set; }
 
-    /// <summary>Extra classes on the row — the responsive show/hide toggles use this.</summary>
     [Parameter] public string? Class { get; set; }
 
     [Parameter] public RenderFragment? ChildContent { get; set; }

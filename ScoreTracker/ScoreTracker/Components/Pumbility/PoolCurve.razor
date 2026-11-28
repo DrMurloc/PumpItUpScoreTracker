@@ -4,11 +4,6 @@
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 @namespace ScoreTracker.Web.Components
 
-@* The pool as fifty descending bars with the bar drawn across them and the waiting room
-   ghosted underneath. It answers the one question the pool can answer about itself: how
-   flat is it, which is what decides whether grinding volume pays. It replaces eight
-   rating-band headings that ranked the pool against itself and never said what for
-   (docs/design/pumbility-overhaul.md §3.2). *@
 @if (Page.Pool.Count > 0)
 {
     <div class="pmb-curve">
@@ -68,8 +63,6 @@
 
     private sealed record Bar(double Percent, bool IsDouble, bool Ghost, bool IsBar, string Title);
 
-    // The plot floors a little under the lowest ghost so every bar keeps visible height —
-    // a pool spanning 1,460 to 1,207 would otherwise render as fifty identical full bars.
     private double _floor;
     private double _span;
 
@@ -77,9 +70,6 @@
 
     private IReadOnlyList<Bar> Bars => _bars;
 
-    // Built once per parameter set. As a property it rebuilt the whole list on every read AND
-    // set _floor/_span as a side effect, which is why BarPercent had to discard a second
-    // build (`_ = Bars`) just to make the line land on the same scale as the bars.
     protected override void OnParametersSet()
     {
         var all = Page.Pool.Concat(Page.WaitingRoom).ToArray();
@@ -113,14 +103,10 @@
         get
         {
             if (Page.Bar == null || Page.Pool.Count == 0) return null;
-            // Same _floor/_span the bars were measured against, so the line lands on them.
             return Math.Clamp((Page.Bar.Value - _floor) / _span * 100, 0, 100);
         }
     }
 
-    // What the shape means, in a sentence. A flat pool is the common case at the top of a
-    // level band and it changes the advice: nothing you play moves the number much, so the
-    // answer is volume rather than one hero chart.
     private string ShapeSentence
     {
         get

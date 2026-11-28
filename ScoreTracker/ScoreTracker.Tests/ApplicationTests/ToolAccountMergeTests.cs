@@ -12,11 +12,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     What an account merge does to the tools the retired account made. A merge keeps one account
-///     and purges the other's data after the grace window; tools are the exception, so a maker keeps
-///     every tool whichever account they keep.
-/// </summary>
 public sealed class ToolAccountMergeTests
 {
     private static readonly DateTimeOffset Now = new(2026, 9, 27, 12, 0, 0, TimeSpan.Zero);
@@ -50,7 +45,6 @@ public sealed class ToolAccountMergeTests
             Times.Once);
     }
 
-    /// <summary>A ban switches a maker's tools off; a merge must not be the way to switch them back on.</summary>
     [Fact]
     [Trait("Verifies", "MERGE-010")]
     [Trait("Verifies", "SHARE-011")]

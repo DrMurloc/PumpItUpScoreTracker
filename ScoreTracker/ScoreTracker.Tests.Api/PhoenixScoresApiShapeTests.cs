@@ -265,10 +265,6 @@ public sealed class PhoenixScoresApiShapeTests
         Assert.Contains(parameter, (string)badRequest.Value!);
     }
 
-    // --- Mix parameter (additive, Phoenix 2). The API default is Phoenix permanently — never the
-    // --- caller's current on-site mix — so omitting Mix keeps responses byte-identical (the
-    // --- untouched golden tests above pin that); these pin the threading and the option gate.
-
     [Fact]
     [Trait("Verifies", "APICONV-001")]
     public async Task GetOmittingMixRequestsPhoenixRecordsAndCharts()
@@ -293,11 +289,6 @@ public sealed class PhoenixScoresApiShapeTests
 
         var result = await controller.Get(page: 1, count: 50, mixString: "Phoenix2");
 
-        // Phoenix2-mix pumbility uses the official Phoenix 2 formula (additive
-        // Base x (grade + plate), singles priced one level up): S20 SS+ EG = Base(21)=235 x
-        // (1.48 + 0.014) = 351.09 — Extreme Game pays a Single 0.014 where it pays a Double
-        // 0.012, so the chart type picks the bonus.
-        // Same wire shape as Phoenix; only this mix's formula differs.
         JsonApproval.AssertWireShape("""
             {
               "page": 1,
@@ -525,7 +516,6 @@ public sealed class PhoenixScoresApiShapeTests
     [Trait("Verifies", "IMPORT-020")]
     public async Task AnImportInsideTheCooldownIsTooManyRequestsWithTheWaitInSeconds()
     {
-        // Owner, 2026-09-27: five minutes between imports on a mix — a script gets the button's answer.
         var (controller, mediator) = BuildVerifiableController();
         ImportAnswers(mediator, new OfficialImportResult(OfficialImportOutcome.CoolingDown,
             TimeSpan.FromSeconds(89.2)));

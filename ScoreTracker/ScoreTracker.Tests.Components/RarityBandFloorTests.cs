@@ -3,11 +3,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     A band's floor is exactly where <see cref="ThemeScales.BandFor" /> cuts it, so a section named
-///     for the range a band covers prints the numbers its colour is chosen by
-///     (docs/design/pumbility-overhaul.md D66).
-/// </summary>
 public sealed class RarityBandFloorTests
 {
     [Theory]

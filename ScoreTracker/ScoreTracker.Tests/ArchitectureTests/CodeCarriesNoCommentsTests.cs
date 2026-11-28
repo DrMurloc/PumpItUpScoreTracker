@@ -13,9 +13,8 @@ namespace ScoreTracker.Tests.ArchitectureTests;
 ///     for the public API (the Web host's <c>Controllers/</c>, <c>Dtos/</c> and <c>Swagger/</c>) and the
 ///     architecture tests' own docs, which state each ratchet's rule.
 ///     <para>
-///         The spec extraction removes the comments one vertical at a time, so <see cref="CommentFree" /> names the
-///         code it has reached and grows with each vertical until it is the whole tree. EF migrations (never
-///         edited), generated files and vendored libraries are never read. What counts as a comment is
+///         <see cref="CommentFree" /> is the whole tree: every source file under <c>ScoreTracker/</c>. EF migrations
+///         (never edited), generated files and vendored libraries are never read. What counts as a comment is
 ///         <see cref="CommentLexer" />'s rule.
 ///     </para>
 /// </summary>
@@ -23,36 +22,7 @@ public sealed class CodeCarriesNoCommentsTests
 {
     private static readonly string[] CommentFree =
     {
-        "ScoreTracker/ScoreTracker.WeeklyChallenge/",
-        "ScoreTracker/ScoreTracker/Components/Challenges/",
-        "ScoreTracker/ScoreTracker/Pages/Competition/WeeklyCharts.razor",
-        "ScoreTracker/ScoreTracker/Controllers/Api/WeeklyChartsController.cs",
-        "ScoreTracker/ScoreTracker/Controllers/Api/V2/WeeklyChartsController.cs",
-        "ScoreTracker/ScoreTracker/wwwroot/js/challenge-board.js",
-        "ScoreTracker/ScoreTracker.Domain/Events/DailyStepScoreObservedEvent.cs",
-        "ScoreTracker/ScoreTracker.Domain/Events/UserWeeklyChartsProgressedEvent.cs",
-        "ScoreTracker/ScoreTracker.Domain/Records/ChallengeEntrySource.cs",
-        "ScoreTracker/ScoreTracker.Domain/Records/WeeklyPlacingRow.cs",
-        "ScoreTracker/ScoreTracker.Domain/Records/WeeklyTournamentChart.cs",
-        "ScoreTracker/ScoreTracker.Domain/Records/WeeklyTournamentEntry.cs",
-        "ScoreTracker/ScoreTracker.Domain/SecondaryPorts/IDailyStepReader.cs",
-        "ScoreTracker/ScoreTracker.Domain/SecondaryPorts/IWeeklyPlacingReader.cs",
-        "ScoreTracker/ScoreTracker.Domain/SecondaryPorts/IWeeklyTournamentRepository.cs",
-        "ScoreTracker/ScoreTracker.Domain/Services/DailyStepLimboPolicy.cs",
-        "ScoreTracker/ScoreTracker.Domain/Services/WeeklyChartSuggestionPolicy.cs",
-        "ScoreTracker/ScoreTracker.Tests.Api/WeeklyChartsApiShapeTests.cs",
-        "ScoreTracker/ScoreTracker.Tests.Components/ChallengeComponentsTests.cs",
-        "ScoreTracker/ScoreTracker.Tests.E2E/WeeklyChartsTests.cs",
-        "ScoreTracker/ScoreTracker.Tests.Integration/EFWeeklyTourneyRepositoryTests.cs",
-        "ScoreTracker/ScoreTracker.Tests/ApplicationTests/DailyStepSagaTests.cs",
-        "ScoreTracker/ScoreTracker.Tests/ApplicationTests/WeeklyTournamentSagaStaticsTests.cs",
-        "ScoreTracker/ScoreTracker.Tests/ApplicationTests/WeeklyTournamentSagaTests.cs",
-        "ScoreTracker/ScoreTracker.Tests/DomainTests/DailyStepLimboPolicyTests.cs",
-        "ScoreTracker/ScoreTracker.Tests/DomainTests/WeeklyBoardOrderTests.cs",
-        "ScoreTracker/ScoreTracker.Tests/DomainTests/WeeklyChartSuggestionPolicyTests.cs",
-        "ScoreTracker/ScoreTracker.Tests/ArchitectureTests/Specs/",
-        "ScoreTracker/ScoreTracker.Tests/ArchitectureTests/CommentLexer.cs",
-        "ScoreTracker/ScoreTracker.Tests/ArchitectureTests/CodeCarriesNoCommentsTests.cs"
+        "ScoreTracker/"
     };
 
     public static IEnumerable<object[]> Snippets()
@@ -82,7 +52,7 @@ public sealed class CodeCarriesNoCommentsTests
     }
 
     [Fact]
-    public void TheCodeTheExtractionHasReachedCarriesNoComments()
+    public void NoSourceFileCarriesAComment()
     {
         var files = SourceTree.Files().Where(CommentLexer.IsSource).Where(f => CommentFree.Any(e => Covers(e, f)))
             .ToList();

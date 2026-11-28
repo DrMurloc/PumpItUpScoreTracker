@@ -18,16 +18,6 @@ using ScoreTracker.WeeklyChallenge.Wiring;
 
 namespace ScoreTracker.CompositionRoot;
 
-/// <summary>
-///     Registers every vertical's bus consumers. MassTransit's assembly scan skips internal
-///     types, so each vertical publishes an <c>AddXxxConsumers</c> hook in its <c>Wiring/</c>, and
-///     this is the one list of those hooks. A vertical with consumers adds its hook here.
-///     <para>
-///         Same hazard <see cref="VerticalModelContributions" /> and <see cref="VerticalAssemblies" />
-///         guard: a per-vertical line whose omission is silent. A hook left off this list leaves its
-///         consumers unregistered and their messages dropped, with no exception anywhere.
-///     </para>
-/// </summary>
 public static class VerticalConsumers
 {
     public static void AddAll(IRegistrationConfigurator configurator)

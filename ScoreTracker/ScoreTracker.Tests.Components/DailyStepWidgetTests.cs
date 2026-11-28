@@ -21,10 +21,6 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     Daily Step widget, 1x1: the top three and your standing. Players on the same score share a
-///     place, so a tie for first reads #1 twice in the top color and the next player reads #3.
-/// </summary>
 public sealed class DailyStepWidgetTests : ComponentTestBase
 {
     private readonly Guid _me = Guid.NewGuid();

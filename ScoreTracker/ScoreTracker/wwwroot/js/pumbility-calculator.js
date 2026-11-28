@@ -1,9 +1,3 @@
-// The PUMBILITY calculator's three interactions (docs/design/pumbility-calculator.md D2), on a
-// page that is otherwise static HTML: the Singles/Doubles toggle, the value table's contour
-// click, and the quick calculator. Every number this script multiplies comes from the JSON
-// block each type block emits — the server wrote it from ScoringConfiguration — so nothing here
-// can disagree with the tables it sits under. Without this script the page loses the toggle and
-// the click and the calculator stops at its server-rendered default; it loses no fact.
 (function () {
     'use strict';
 
@@ -20,7 +14,6 @@
         return template.replace(/\{(\d+)\}/g, function (_, i) { return args[+i] === undefined ? '' : args[+i]; });
     }
 
-    // ---- the type toggle: one type's sections at a time, both always in the HTML.
     var buttons = page.querySelectorAll('[data-pc-type-button]');
     var blocks = page.querySelectorAll('[data-pc-type]');
     function setType(type) {
@@ -33,7 +26,6 @@
         b.addEventListener('click', function () { setType(b.getAttribute('data-pc-type-button')); });
     });
 
-    // ---- the contour click: the closest cell on every other row, rows out of reach dimmed.
     page.querySelectorAll('[data-pc-table]').forEach(function (table) {
         var section = table.closest('section');
         var cap = section ? section.querySelector('[data-pc-contour-cap]') : null;
@@ -88,7 +80,6 @@
         });
     });
 
-    // ---- the quick calculator: level · grade · plate → the exact value, and what equals it nearby.
     page.querySelectorAll('[data-pc-calc]').forEach(function (form) {
         var block = form.querySelector('[data-pc-constants]');
         if (!block) return;

@@ -36,8 +36,6 @@ public sealed class CommunityDeletionConsumerTests
 
         archive.Verify(a => a.ArchiveCommunity(communityId,
             It.Is<Name>(name => (string)name == "Murloc Lab"), Now, CancellationToken.None), Times.Once);
-        // The pipeline drops what it held for the archived comments — a queued text for a dead
-        // club is money waiting to be wasted.
         context.Verify(c => c.Publish(It.Is<ScoreTracker.Translations.Contracts.Messages
                 .DiscardTranslationRequestsCommand>(discard =>
                 discard.SourceKeys.Count == 1 && discard.SourceKeys[0].Contains(archivedComment.ToString("N"))),

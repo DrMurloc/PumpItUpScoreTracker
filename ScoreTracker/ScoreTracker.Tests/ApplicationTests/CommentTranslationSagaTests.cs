@@ -11,7 +11,6 @@ using ScoreTracker.ChartComments.Domain;
 using ScoreTracker.Tests.TestHelpers;
 using ScoreTracker.Translations.Contracts.Events;
 using Xunit;
-// The 2000-char rendering limit and the failed-event stamp clearing are both exercised below.
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
@@ -132,8 +131,6 @@ public sealed class CommentTranslationSagaTests
     [Trait("Verifies", "CXLATE-003")]
     public async Task AnOversizeRenderingIsDiscardedNeverTruncated()
     {
-        // A cut rendering's link set was never the one verified; mid-URL is exactly where a cut
-        // would land.
         var comment = StoredComment("short source");
 
         await Saga().Consume(ContextFor(new TextTranslatedEvent(CommentSourceKeys.For(comment.Id),

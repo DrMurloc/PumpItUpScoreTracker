@@ -52,9 +52,6 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
             existingUser.ProfileImage = user.ProfileImage.ToString();
             existingUser.IsContentLocked = user.IsContentLocked;
             existingUser.ClaimsInvalidatedAt = user.ClaimsInvalidatedAt;
-            // Assigned unconditionally like every other column. A caller that means to keep the
-            // pin must carry it forward on the record it hands us; SaveUser is a whole-row write,
-            // not a patch, and quietly preserving these two would hide the bug rather than fix it.
             existingUser.ImportedProfileImage = user.ImportedProfileImage?.ToString();
             existingUser.AvatarIsPinned = user.AvatarIsPinned;
         }
@@ -69,7 +66,6 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
     {
         return (await _cache.GetOrCreateAsync(PlayerbaseCountsCacheKey, async cache =>
         {
-            // Anonymous front-door hot path — six hours matches the ledger stats cadence.
             cache.AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(6);
             await using var database = await _factory.CreateDbContextAsync(cancellationToken);
             return new PlayerbaseCounts(
@@ -84,11 +80,6 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
     private static string ClaimsInvalidatedAtCacheKey(Guid userId) =>
         $"{nameof(EFUserRepository)}_ClaimsInvalidatedAt_{userId}";
 
-    /// <summary>
-    ///     One UPDATE guarded by the balance itself, so concurrency is the database's problem
-    ///     rather than ours: two requests racing the last scan produce one row affected and one
-    ///     zero. Reading then writing would hand both of them a scan.
-    /// </summary>
     public async Task<bool> TrySpendDeepScan(Guid userId, CancellationToken cancellationToken = default)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
@@ -107,7 +98,6 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
             .SingleOrDefaultAsync(cancellationToken);
     }
 
-    // Set, not incremented: an unused allowance does not roll over into next month.
     public async Task ResetDeepScans(int allowance, CancellationToken cancellationToken = default)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
@@ -165,8 +155,6 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
             .Select(e => new { e.UserId, e.ExternalId })
             .ToArrayAsync(cancellationToken);
 
-        // One account is not expected to hold two logins for one provider, but the table does not
-        // forbid it and a throwing ToDictionary would take a sweep down over a data oddity.
         return rows.GroupBy(r => r.UserId)
             .ToDictionary(g => g.Key, g => g.First().ExternalId);
     }
@@ -201,10 +189,6 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
     {
         if (string.IsNullOrWhiteSpace(term) || take <= 0) return Array.Empty<User>();
 
-        // The id set travels as one JSON parameter (EF Core turns a collection parameter into
-        // OPENJSON), so a viewer with a few thousand community members does not hit the
-        // parameter ceiling. Match rank is a CASE in the ORDER BY: exact name, exact tag,
-        // name prefix, tag prefix, then anything containing the term.
         var visible = alsoVisible.ToArray();
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
         var visibleUsers = database.User.Where(u => u.IsPublic || visible.Contains(u.Id));
@@ -226,10 +210,6 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
             .ToArrayAsync(cancellationToken);
     }
 
-    // A supplementary-plane character — an emoji, most often — has no weight in the database's
-    // default collation, so LIKE '%😀%' matches every row and the player literally named with one is
-    // buried in noise. A supplementary-aware collation compares the pair as the character it is.
-    // Only a term carrying one takes this branch: every other search keeps the column's own rules.
     private const string SupplementaryCollation = "Latin1_General_100_CI_AS_SC";
 
     private static IOrderedQueryable<UserEntity> SupplementaryMatches(IQueryable<UserEntity> users, string term)
@@ -261,8 +241,6 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
         CancellationToken cancellationToken = default)
     {
         if (gameTags.Count == 0) return Array.Empty<User>();
-        // Normalised on both sides. Spaces come out in SQL so the comparison happens in the
-        // database rather than over every account with a tag; case is the column's own collation.
         var wanted = gameTags.Select(t => t.Replace(" ", string.Empty)).Distinct().ToArray();
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
         return await database.User
@@ -317,11 +295,6 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
         var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         if (settings == null) return result;
 
-        // Case-insensitive either way. Deserializing straight into a Dictionary gives an ordinal
-        // one, so a key whose casing had drifted resolved for a player with no settings row and
-        // not for a player with one — the same lookup answering differently by population. Copied
-        // key by key rather than through the copy constructor, which throws on a case collision
-        // and would take a player's whole session down with it.
         foreach (var (key, value) in
                  JsonSerializer.Deserialize<Dictionary<string, string>>(settings.UiSettings) ?? new())
             result[key] = value;

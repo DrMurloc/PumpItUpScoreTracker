@@ -14,9 +14,6 @@
 @inject IFileUploadClient FileUpload
 @inject ILogger<QualifierSubmitDialog> Logger
 
-@* Photo, then score, then save. The photo is not optional for a score you type in - it is the
-   only evidence an organiser has - but it never leaves the organiser screen, which is what the
-   hint says out loud. *@
 <MudDialog Visible="Visible" VisibleChanged="VisibleChanged" Options="_options" Class="qual-dialog">
     <DialogContent>
         @if (Chart != null)
@@ -159,13 +156,10 @@
 
     [Parameter] public Name UserName { get; set; }
 
-    /// <summary>The score already recorded for this chart, if any — shown so a replacement is a choice.</summary>
     [Parameter] public PhoenixScore? Existing { get; set; }
 
     [Parameter] public EventCallback Submitted { get; set; }
 
-    // MaxWidth.False on purpose: Small would tag the dialog `mud-dialog-width-sm`, which
-    // charts.css nulls with `max-width: none !important` — no normal rule can beat that.
     private readonly DialogOptions _options = new()
         { CloseOnEscapeKey = true, FullWidth = true, MaxWidth = MaxWidth.False };
 
@@ -184,7 +178,6 @@
 
     private bool CanSubmit => _photoUrl != null && HasScore;
 
-    // The button says what is missing rather than sitting there greyed out with no reason.
     private string SubmitLabel => _photoUrl == null
         ? L["Add A Photo To Submit"]
         : !HasScore

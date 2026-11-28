@@ -15,24 +15,6 @@
 @inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
 
-@* Where the number comes from: the charts, the scores on them, and the plates. The split is
-   exact rather than modelled -- a pool entry is Base(level) x grade x plate and nothing else,
-   so the three parts sum to the real total (docs/design/pumbility-overhaul.md §3.6).
-
-   Two rules the drawing has to keep. The stack is TRUE TO SCALE, so the plate segment renders
-   as the hairline it is and is never widened to be seen -- that sliver is the whole point,
-   because everyone gets hung up on the plate modifiers. And the plate gets its own magnified
-   rail underneath instead, running the full span from the worst plate on all fifty to the
-   best, which is a scale it can be read on without exaggerating it anywhere.
-
-   Since round nine, part two (D58) the card carries two more sections, and since D68 both are
-   against the players holding your title rather than against your projection peers: your real
-   fifty split by chart type over theirs -- the Phoenix 1 card's bar twice, each segment reading
-   what it is worth and how many charts it is, sized by value like every stack here -- and where
-   the levels sit, as their spread with you on it. The split is a statement about the merged
-   fifty, so it shows only for that scope. Both arrive by one read, held by this component
-   because the pool it is scoped to comes from the section frame as a parameter, and the band
-   selector above them is what re-reads it. *@
 @if (Breakdown is { Total: > 0 })
 {
     <div class="pmb-wpc">
@@ -104,18 +86,11 @@
             }
         </div>
 
-        @* Who you are measured against, for both sections below: the players holding your title
-           (D68). The band is your own until you pick another one from the ladder. *@
         @if (_cohort?.Band is { } band)
         {
             <div class="pmb-cohort" data-testid="cohort-band">
                 <div class="pmb-cohort-pick">
                     <label class="pmb-cohort-lbl" for="pmb-cohort-sel">@L["Compared against"]</label>
-                    @* The band that was read is the one selected, so a viewer who has picked nothing
-                       still sees their own. There is no "mine" entry: picking it back IS picking it.
-                       The selected line reads its whole name — a closed select shows only that one, and
-                       "Level 1" alone does not say which gem's (owner, on the PR). The rest keep the
-                       short label their group heading already qualifies. *@
                     <select id="pmb-cohort-sel" class="pmb-cohort-sel" data-testid="cohort-select"
                             value="@band.ToString()" @onchange="PickBand">
                         @foreach (var group in BandOptions)
@@ -146,9 +121,6 @@
             </div>
         }
 
-        @* The merged fifty only: a singles or doubles pool is one type by definition, so the
-           question does not arise there. Your bar draws off the frame's record at once; the
-           cohort's bar waits for the read and the row simply is not there until it lands. *@
         @if (Page is { Pool_: null, Pool.Count: > 0 })
         {
             <div class="pmb-wpc-sub" data-testid="wpc-types">
@@ -178,9 +150,6 @@
             </div>
         }
 
-        @* The merged fifty only, the rule the split bar above follows: an archetype is the whole
-           fifty's statement, and banding a typed one would name a player something the chip they
-           wear everywhere else contradicts (D69). *@
         @if (_cohort is { Band: { } archBand, Archetypes: { Holders: > 0 } archetypes })
         {
             <div class="pmb-wpc-sub" data-testid="wpc-archetypes">
@@ -210,25 +179,14 @@
 
     [Parameter] public int PoolCount { get; set; }
 
-    /// <summary>
-    ///     The frame's record: which pool the card is scoped to, and the fifty the type split is
-    ///     drawn from. Null keeps the card to its three parts — a host with no comparison to make.
-    /// </summary>
     [Parameter] public PumbilityPageRecord? Page { get; set; }
 
     [Parameter] public IReadOnlyDictionary<Guid, Chart> Charts { get; set; } = new Dictionary<Guid, Chart>();
 
     private PumbilityCohortRecord? _cohort;
 
-    /// <summary>
-    ///     The band the viewer picked, for this visit only. Deliberately NOT remembered (owner,
-    ///     2026-09-12): the card describes where you stand, so it opens on where you stand — your
-    ///     own title, or the gem around a level too thin to read. A remembered band quietly turned
-    ///     that into somebody else's, and the page gave no sign it was answering an old question.
-    /// </summary>
     private Name? _band;
 
-    /// <summary>The scope the cohort was read for; the frame hands down a new record on every pool change.</summary>
     private (MixEnum Mix, ChartType? Pool, string Band)? _loaded;
 
     protected override Task OnParametersSetAsync()
@@ -236,11 +194,6 @@
         return Page == null ? Task.CompletedTask : Load();
     }
 
-    /// <summary>
-    ///     The cohort for the pool in scope and the band chosen for it. A band that does not resolve
-    ///     on this ladder — a [P.B] gem still selected when the pool switches to Singles — reads as
-    ///     no choice at all rather than as an empty cohort, which lands back on the viewer's own.
-    /// </summary>
     private async Task Load()
     {
         var pool = PoolOf(Page!.Pool_);
@@ -250,7 +203,6 @@
         _loaded = key;
         _cohort = null;
         var record = await Mediator.Send(new GetPumbilityTitleCohortQuery(CurrentUser.User.Id, Page.Mix, pool, band));
-        // A quicker second change superseded this read; its own read is in flight and will land.
         if (_loaded == key) _cohort = record;
     }
 
@@ -266,7 +218,6 @@
         return Load();
     }
 
-    /// <summary>The ladder a pool reads: the merged one, or the [S] / [D] rungs.</summary>
     private static PumbilityPool PoolOf(ChartType? pool) => pool?.Category() switch
     {
         ChartTypeCategory.Single => PumbilityPool.Singles,
@@ -274,24 +225,12 @@
         _ => PumbilityPool.Total
     };
 
-    /// <summary>Whether a selected band is a band of the ladder in scope at all.</summary>
     private bool Resolves(Name? band) =>
         band is { } name && BandOptions.Any(group => group.Bands.Any(o => o.Value == name.ToString()));
 
-    /// <summary>
-    ///     What a line reads. The selected one spells its band out, because a closed select shows that
-    ///     line alone and <em>Level 1</em> on its own does not say which gem's.
-    /// </summary>
     private static string Shown((string Value, string Label) option, Name band) =>
         option.Value == band.ToString() ? option.Value : option.Label;
 
-    /// <summary>
-    ///     Every band the selector offers, grouped where the ladder has groups: the merged ladder by
-    ///     gem, since forty-four rungs in one list is a scroll rather than a choice. Inside a gem the
-    ///     group heading already says which gem it is, so its lines read <em>All Levels</em> and
-    ///     <em>Level 1</em> rather than spelling the gem out five more times (owner, on the PR).
-    ///     Phoenix 1 offers its difficulty titles, which is the whole ladder it has.
-    /// </summary>
     private IReadOnlyList<(string? Name, IReadOnlyList<(string Value, string Label)> Bands)> BandOptions
     {
         get
@@ -312,7 +251,6 @@
                     (null, levels.Select(b => (b.Name.ToString(), b.Name.ToString())).ToArray())
                 };
 
-            // The capstone is its own gem and its only level, so its group holds the one line.
             return PumbilityBand.Gems(Page.Mix)
                 .Select(gem => ((string?)gem.Name.ToString(),
                     (IReadOnlyList<(string, string)>)new[] { (gem.Name.ToString(), L["All Levels"].Value) }
@@ -323,11 +261,6 @@
         }
     }
 
-    /// <summary>
-    ///     How many hold the band, and how many of those the official board is the only record of —
-    ///     with the sweep date, because a surface that counts a board player says how old that side
-    ///     of it is (docs/design/peers-abstraction.md D37).
-    /// </summary>
     private string HoldersLine
     {
         get
@@ -341,17 +274,10 @@
         }
     }
 
-    /// <summary>
-    ///     Your real fifty split by type, through the same function the peers' average goes
-    ///     through, so the two bars share one arithmetic. The record's pool IS the merged fifty
-    ///     for this scope; the function only re-reads it in its own terms.
-    /// </summary>
     private PoolTypeSplit Mine => PumbilityPoolSplit.Of(Page!.Pool
         .Where(e => Charts.ContainsKey(e.ChartId))
         .Select(e => new PricedRecord(Charts[e.ChartId].Type, e.Value)));
 
-    // The Phoenix 1 card's bar, doubles then singles, sized by value rather than by count — this
-    // card's rule — with each segment reading what it is worth and how many charts it is.
     private RenderFragment SplitBar(PoolTypeSplit split) => @<div class="pmb-flip-bar">
         @if (split.DoublesValue > 0)
         {
@@ -366,16 +292,9 @@
     private static string Flex(double value) =>
         Math.Max(0, value).ToString("0.##", CultureInfo.InvariantCulture);
 
-    // The segment prints whole PUMBILITY — the one whole number on the section (owner,
-    // 2026-09-05: "drop the decimal for the bar"): the segment is narrow, and two decimals
-    // bought nothing at that width. An averaged count prints whole too, since a fraction of a
-    // chart is not a thing a reader can picture.
     private static string Segment(double value, double count) =>
         $"{value.ToString("N0")} ({Math.Round(count).ToString("N0")})";
 
-    // The stack is drawn true to scale, so a part worth nothing takes no width. Negative is
-    // possible on the score part below the reference grade and draws as nothing rather than
-    // as a segment running the wrong way.
     private static string Grow(double part) =>
         Math.Max(0, part).ToString("0.##", CultureInfo.InvariantCulture);
 

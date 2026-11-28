@@ -1,9 +1,6 @@
 @using ScoreTracker.Rivals.Contracts
 @namespace ScoreTracker.Web.Components.Rivals
 
-@* The roster. Ghosts sit INLINE with site rivals rather than in their own section — the tag and
-   the "board only" chip carry the difference, and segregating them would say they are a lesser
-   kind of rival rather than one we know less about (docs/design/rivals.md D27). *@
 @if (Rivals.Count == 0)
 {
     <div class="sbd-empty" data-testid="rivals-empty">
@@ -29,8 +26,6 @@ else
                         }
                         @if (rival.IsGhost && !rival.IsOnCurrentBoards)
                         {
-                            @* An undetected rename, or somebody who stopped placing. Said out loud
-                               so the user can fix it — a silently dead row cannot be acted on. *@
                             <span class="rvl-tag rvl-tag-gone">@L["No longer on the boards"]</span>
                         }
                     </div>
@@ -53,8 +48,6 @@ else
 
     private const string DefaultAvatar = "https://piuimages.arroweclip.se/avatars/4f617606e7751b2dc2559d80f09c40bf.png";
 
-    // Newest arrow first for now — a proper "recent activity" sort needs each rival's last import,
-    // which is a read this list does not otherwise make.
     private IEnumerable<RivalSubject> Sorted => Rivals.OrderByDescending(r => r.AddedAt);
 
     private string Meta(RivalSubject rival) => rival.IsGhost

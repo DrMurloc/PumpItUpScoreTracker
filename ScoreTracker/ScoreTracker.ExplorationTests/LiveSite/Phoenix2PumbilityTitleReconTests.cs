@@ -6,24 +6,9 @@ using Xunit.Abstractions;
 
 namespace ScoreTracker.ExplorationTests.LiveSite;
 
-/// <summary>
-///     Reveals the names behind the masked total-PUMBILITY tiers of
-///     <see cref="ScoreTracker.Domain.Models.Titles.Phoenix2.Phoenix2TitleList" />.
-///     title.php masks a tier the *service account* has not earned, so higher tiers stay "????"
-///     there — but the ranking board renders every top player's *worn* title verbatim, so a
-///     player who earned RED BERYL and wears it spells the name out for us. Crawls the All tab
-///     deep, then aggregates each worn <c>[P.B]</c> title to the PB range of its wearers: the
-///     minimum PB of a tier's wearers approximates that tier's threshold from above. The pair of
-///     facts here is the whole method: the ranking names a tier, title.php prices it, and the
-///     mask length is what pins one onto the other. The ladder was completed 2026-08-04 when
-///     FEFEMZ#1489 became the first and only wearer of the 20,000 capstone, ABYSS ABSOLUTE.
-///     Read-only (GETs of a login-gated ranking). Run on demand:
-///     <c>dotnet test ScoreTracker/ScoreTracker.ExplorationTests/... --filter "FullyQualifiedName~Phoenix2PumbilityTitleRecon"</c>
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed class Phoenix2PumbilityTitleReconTests : IClassFixture<PiuGameSessionFixture>
 {
-    // ~50 rows/page on the board; 25 pages / 1200 rows covers the owner's "top 1000" with slack.
     private const int MaxPages = 25;
     private const int MaxRows = 1200;
 
@@ -51,7 +36,7 @@ public sealed class Phoenix2PumbilityTitleReconTests : IClassFixture<PiuGameSess
             foreach (var e in result.Entries)
                 rows.Add((rows.Count + 1, e.ProfileName.Trim(), e.Title.Trim(), e.Pumbility));
             if (result.IsEnd || result.Entries.Length == 0) break;
-            await Task.Delay(300, ct); // polite to the real site
+            await Task.Delay(300, ct);
         }
 
         Assert.NotEmpty(rows);
@@ -67,8 +52,6 @@ public sealed class Phoenix2PumbilityTitleReconTests : IClassFixture<PiuGameSess
             sb.AppendLine($"  #{r.Rank,-4} {r.Pumbility,10:N2}  {Trunc(r.Title, 30),-30}  {r.Name}");
         sb.AppendLine();
 
-        // A player wears their highest earned tier, so the minimum PB among a tier's wearers
-        // sits just above that tier's threshold — the signal that names the ??? threshold.
         var pb = rows.Where(r => r.Title.StartsWith("[P.B]", StringComparison.OrdinalIgnoreCase)).ToList();
         var byTitle = pb.GroupBy(r => r.Title)
             .Select(g => (Title: g.Key, Count: g.Count(), Min: g.Min(x => x.Pumbility), Max: g.Max(x => x.Pumbility)))
@@ -96,13 +79,6 @@ public sealed class Phoenix2PumbilityTitleReconTests : IClassFixture<PiuGameSess
         _output.WriteLine($"(report written to {path})");
     }
 
-    /// <summary>
-    ///     The other half of the mapping: the ranking names a worn tier but not its threshold,
-    ///     while title.php lists every masked tier next to the requirement text that IS the
-    ///     threshold. Printing each mask with its length, requirement and DOM neighbours pins
-    ///     a revealed name onto the exact rung — a mask is only ambiguous by length, and the
-    ///     requirement disambiguates it.
-    /// </summary>
     [LiveSiteFact]
     public async Task Masked_tiers_on_title_php_carry_the_requirement_that_names_their_rung()
     {
@@ -127,9 +103,6 @@ public sealed class Phoenix2PumbilityTitleReconTests : IClassFixture<PiuGameSess
         }
 
         sb.AppendLine();
-        // The mask runs one character shorter than the names we hold, so data-name and the worn
-        // display string are not the same string. Dump the raw <li> for the ladder's last known
-        // rung and for every gem so the relationship is readable rather than inferred.
         sb.AppendLine("RAW <li> MARKUP (SINGLE MASTER control + the gem rungs):");
         var rawLis = Regex.Matches(Regex.Match(raw, "(?s)data_titleList2.*?</ul>").Value,
             "(?s)<li[^>]*\\bdata-name=\"([^\"]*)\"[^>]*>(.*?)</li>");
@@ -146,9 +119,6 @@ public sealed class Phoenix2PumbilityTitleReconTests : IClassFixture<PiuGameSess
                      .Where(x => x.Item.Requirement.Contains("PUMBILITY", StringComparison.OrdinalIgnoreCase)))
             sb.AppendLine($"  #{i,-4} {Trunc(e.Name, 24),-24}  {e.Requirement}");
 
-        // A mask counts every character; the board's reader trims. Read the top of the ranking
-        // raw and print the worn title code point by code point, so "one character longer than
-        // what we store" resolves to a specific character instead of a guess.
         var board = await client.GetStringAsync(
             "https://piugame.com/leaderboard/pumbility_ranking.php?t=&page=1", ct);
         sb.AppendLine();

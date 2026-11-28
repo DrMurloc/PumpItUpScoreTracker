@@ -51,7 +51,6 @@ public sealed class GetCrossMixPassesHandlerTests
         Assert.Contains(passedP2, result);
         Assert.Contains(xxChart.Id, result);
         Assert.DoesNotContain(brokenP2, result);
-        // The current mix's own records never contribute to "passed in another mix".
         records.Verify(r => r.GetRecordedScores(MixEnum.Phoenix, It.IsAny<Guid>(), It.IsAny<CancellationToken>()),
             Times.Never);
     }
@@ -88,7 +87,6 @@ public sealed class GetCrossMixPassesHandlerTests
 
         var result = await handler.Handle(new GetCrossMixPassesQuery(MixEnum.Rise, UserId), CancellationToken.None);
 
-        // Rise ↔ Rise Arcade cross; a pad clear says nothing about a keyboard one (rise.md D6).
         Assert.Equal(new[] { arcadePass }, result);
         records.Verify(r => r.GetRecordedScores(MixEnum.Phoenix, UserId, It.IsAny<CancellationToken>()), Times.Never);
         records.Verify(r => r.GetRecordedScores(MixEnum.Phoenix2, UserId, It.IsAny<CancellationToken>()), Times.Never);
@@ -115,8 +113,6 @@ public sealed class GetCrossMixPassesHandlerTests
     private static GetCrossMixPassesHandler BuildHandler(Mock<IPhoenixRecordRepository> records,
         Mock<IXXChartAttemptRepository> xxAttempts, bool hasAccess = true)
     {
-        // No default setups here — Moq's last-match-wins would override the tests'
-        // specific setups, and loose mocks already return empty enumerables.
         var access = new Mock<IUserAccessService>();
         access.Setup(a => a.HasAccessTo(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(hasAccess);

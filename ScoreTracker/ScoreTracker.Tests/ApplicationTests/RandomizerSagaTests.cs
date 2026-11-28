@@ -66,9 +66,7 @@ public sealed class RandomizerSagaTests
     private static RandomSettings SinglesAtLevelTwenty(int count = 3)
     {
         var settings = new RandomSettings { Count = count };
-        // Level-20 singles get weight 1; everything else stays 0.
         settings.LevelWeights[20] = 1;
-        // Arcade song-type weight 1 (test charts default to Arcade).
         settings.SongTypeWeights[SongType.Arcade] = 1;
         return settings;
     }
@@ -218,10 +216,8 @@ public sealed class RandomizerSagaTests
         var charts = ChartsReturning(new[] { chartA, chartB, chartC });
 
         var random = new Mock<IRandomNumberGenerator>();
-        // Each chart contributes 1 slot to the distribution; sequential picks 0,1,2 → all three.
         random.SetupSequence(r => r.Next(It.IsAny<int>()))
-            .Returns(0).Returns(0).Returns(0); // index 0 of remaining each time
-        // Final ordering uses NextDouble to randomize; deterministic output keeps order stable.
+            .Returns(0).Returns(0).Returns(0);
         random.Setup(r => r.NextDouble()).Returns(0.5);
 
         var saga = new RandomizerSaga(charts.Object, new Mock<IRandomizerRepository>().Object,
@@ -289,8 +285,6 @@ public sealed class RandomizerSagaTests
         Assert.Equal(new[] { high.Id, mid.Id, low.Id }, result.Select(c => c.Id).ToArray());
     }
 
-    // ── The patches a draw may pull from (docs/design/chart-versions.md §4) ─────────────────
-
     [Fact]
     [Trait("Verifies", "VERSION-005")]
     public async Task GetIncludedRandomChartsKeepsOnlyThePickedPatchesAndDropsChartsWithNoKnownPatch()
@@ -352,8 +346,6 @@ public sealed class RandomizerSagaTests
         Assert.Equal(new[] { released.Id, unknown.Id }.OrderBy(id => id), result.Select(c => c.Id).OrderBy(id => id));
     }
 
-    // ── The channels a draw may pull from (docs/design/song-channels.md §5) ────────────────
-
     [Fact]
     [Trait("Verifies", "CHANNEL-014")]
     public async Task GetIncludedRandomChartsKeepsOnlyThePickedChannelsAndDropsSongsWithNoChannel()
@@ -393,8 +385,6 @@ public sealed class RandomizerSagaTests
         Assert.Equal(new[] { xross.Id, unknown.Id }.OrderBy(id => id), result.Select(c => c.Id).OrderBy(id => id));
     }
 
-    // A half-double is weighted out of the doubles bucket. Before the folder became a category
-    // it fell through to the co-op branch and read PlayerCountWeights[1], which is not a key.
     [Fact]
     [Trait("Verifies", "DRAWSET-006")]
     public async Task HalfDoublesAreWeightedOutOfTheDoublesBucket()
@@ -432,8 +422,6 @@ public sealed class RandomizerSagaTests
             PicksTheFirst().Object, EmptyScoringLevels().Object);
     }
 
-    // The three minimum passes each re-draw with one bucket carried over, and each picked the
-    // bucket by matching the chart type exactly before the folder became a category.
     [Fact]
     [Trait("Verifies", "DRAWSET-015")]
     public async Task AMinimumPerChartTypeDrawsFromEachFoldersOwnWeights()
@@ -453,8 +441,6 @@ public sealed class RandomizerSagaTests
 
         var result = await saga.Handle(new GetRandomChartsQuery(settings, MixEnum.Phoenix), CancellationToken.None);
 
-        // One draw per minimum: the singles pass can only reach the single, the doubles pass
-        // the half-double, and the co-op pass has nothing to reach.
         Assert.Contains(single.Id, result.Select(c => c.Id));
         Assert.Contains(halfDouble.Id, result.Select(c => c.Id));
     }
@@ -494,8 +480,6 @@ public sealed class RandomizerSagaTests
         settings.LevelWeights[20] = 1;
         settings.DoubleLevelWeights[20] = 1;
         settings.SongTypeWeights[SongType.Arcade] = 1;
-        // "sdc20" is singles, doubles and co-op at level 20 — the co-op leg has no chart,
-        // which is the empty sub-draw the pass has to survive.
         settings.CustomMinimums["sdc20"] = 1;
 
         var result = await saga.Handle(new GetRandomChartsQuery(settings, MixEnum.Phoenix), CancellationToken.None);
@@ -504,9 +488,6 @@ public sealed class RandomizerSagaTests
         Assert.All(result, c => Assert.Contains(c.Id, new[] { single.Id, halfDouble.Id }));
     }
 
-    // A pool of nothing used to reach NextRandomGuid, which indexes a distribution it never
-    // built: KeyNotFoundException, a 500 on /ChartRandomizer and on api/v2/charts/random.
-    // Repeats being on is what got it past the too-small-pool early return.
     [Fact]
     [Trait("Verifies", "DRAWSET-013")]
     public async Task ADrawThatReachesNoChartComesBackEmptyRatherThanThrowing()
@@ -524,8 +505,6 @@ public sealed class RandomizerSagaTests
         Assert.Empty(result);
     }
 
-    // The same hole one level down: a minimum pass re-enters the draw with one bucket carried,
-    // so a co-op minimum on a mix with no co-op charts was its own empty pool.
     [Fact]
     [Trait("Verifies", "DRAWSET-016")]
     public async Task AMinimumWhoseOwnLegReachesNothingDoesNotSinkTheDraw()

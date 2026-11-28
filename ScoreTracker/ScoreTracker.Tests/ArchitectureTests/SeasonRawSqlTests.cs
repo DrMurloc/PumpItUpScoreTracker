@@ -18,8 +18,6 @@ namespace ScoreTracker.Tests.ArchitectureTests;
 /// </summary>
 public sealed class SeasonRawSqlTests
 {
-    // scores.PhoenixRecord, [scores].[PhoenixRecord], [{Schema}].[PhoenixRecord] — never the C# entity
-    // names, which carry no schema prefix.
     private static readonly Regex TableMention = new(
         @"(?:scores\]?\.\[?|\]\.\[)(?:PhoenixRecord|PlayerStats|PlayerFolderLevel|HardmodeChart|MostHeldChart)\b",
         RegexOptions.Compiled);
@@ -27,7 +25,6 @@ public sealed class SeasonRawSqlTests
     private static readonly Regex SqlVerb = new(@"\b(?:SELECT|INSERT|UPDATE|MERGE)\b", RegexOptions.Compiled);
     private static readonly Regex Delete = new(@"\bDELETE\b", RegexOptions.Compiled);
 
-    // A C# statement ends at a semicolon and a line break; a SQL literal's own semicolons never do.
     private static readonly Regex StatementBreak = new(@";\r?\n", RegexOptions.Compiled);
 
     private static readonly string[] SkippedFolders = { "bin", "obj", "Migrations", "wwwroot", "node_modules" };
@@ -54,8 +51,6 @@ public sealed class SeasonRawSqlTests
         return flat.Length <= 160 ? flat : flat.Substring(0, 160) + "…";
     }
 
-    // Every production .cs and .razor file: the ScoreTracker.* projects that are not test or
-    // exploration projects, minus build output, migrations and static assets.
     private static IEnumerable<string> ProductionFiles(string root)
     {
         return Directory.EnumerateDirectories(root, "ScoreTracker*", SearchOption.TopDirectoryOnly)

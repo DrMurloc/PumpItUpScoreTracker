@@ -2,10 +2,6 @@
 @using ScoreTracker.Web.Services.ScoreCalculator
 @namespace ScoreTracker.Web.Components
 
-@* What personal bests look like (design doc D9): every tracked best stacked by grade metal
-   per level — server-rendered SVG, so the picture is in the HTML. Sixteen grades share five
-   metal bands on purpose (the folder-spectrum precedent); each mix's legend names the
-   letters its bands cover. Tooltips are the script's; the rects carry their own numbers. *@
 <section class="sc-sec">
     <div class="sc-sec-head">
         <h2 class="sc-h2">@L["What personal bests look like"]</h2>
@@ -77,7 +73,6 @@
     private double BarX(int index) => PadLeft + index * BarSlot + 2;
     private static double Y(double share) => PadTop + (1 - share) * (Height - PadTop - PadBottom);
 
-    /// <summary>Razor reserves the literal &lt;text&gt; tag, so SVG labels render through markup.</summary>
     private static MarkupString SvgLabel(double x, double y, string anchor, string cssClass, string content)
     {
         return (MarkupString)($"<text x=\"{x:0.##}\" y=\"{y:0.##}\" text-anchor=\"{anchor}\" " +

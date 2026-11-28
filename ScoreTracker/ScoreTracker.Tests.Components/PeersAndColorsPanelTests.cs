@@ -22,11 +22,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The one place the peer settings change — its own tab on /Account. Pinned: the catalog's sources render with their
-///     counts, the tally is the union the reader would compute, PUMBILITY greys where it is empty,
-///     and Save writes both settings under their keys.
-/// </summary>
 public sealed class PeersAndColorsPanelTests : ComponentTestBase
 {
     private static IReadOnlySet<PeerVoice> Voices(params Guid[] ids) =>
@@ -59,8 +54,6 @@ public sealed class PeersAndColorsPanelTests : ComponentTestBase
                 new PeerSourceOption(PeerSourceKind.Community, Region, "United States", true, false, true,
                     Voices(Clubmate), Voices(Clubmate), 0)
             }));
-        // The preview's difficulty bubbles read scoring levels through the mediator this test
-        // registers, so the base's stub for that query has to be repeated here.
         _mediator.Setup(m => m.Send(It.IsAny<ScoreTracker.ChartIntelligence.Contracts.Queries.GetChartScoringLevelsQuery>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync((IDictionary<Guid, double>)new Dictionary<Guid, double>());
@@ -102,12 +95,10 @@ public sealed class PeersAndColorsPanelTests : ComponentTestBase
     {
         var cut = RenderPanel();
         cut.WaitForAssertion(() => Assert.NotNull(cut.Find("[data-testid='pcd-tally']")));
-        // The default ticks the competitive band alone: three singles.
         Assert.Contains("3", cut.Find("[data-testid='pcd-tally']").TextContent);
 
         await cut.Find("[data-testid='pcd-source-Rivals'] input").ChangeAsync(new ChangeEventArgs { Value = true });
 
-        // Two rivals join, one of whom is already in the band: four, not five.
         cut.WaitForAssertion(() => Assert.Contains("4", cut.Find("[data-testid='pcd-tally']").TextContent));
     }
 
@@ -118,7 +109,6 @@ public sealed class PeersAndColorsPanelTests : ComponentTestBase
         var cut = RenderPanel();
         cut.WaitForAssertion(() => Assert.NotNull(cut.Find("[data-testid='pcd-tally']")));
         await cut.Find("[data-testid='pcd-source-Rivals'] input").ChangeAsync(new ChangeEventArgs { Value = true });
-        // MudRadio registers a click, not a change, on its input.
         await cut.Find("[data-testid='pcd-system-Podium'] input").ClickAsync(new MouseEventArgs());
 
         await cut.Find("[data-testid='pcd-save']").ClickAsync(new MouseEventArgs());
@@ -129,10 +119,6 @@ public sealed class PeersAndColorsPanelTests : ComponentTestBase
             It.Is<string>(v => v.Contains("system=Podium")), It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     The difficulty glow's switch sits in the Glow section (hardmode-leaderboard.md D34). It reads the stored
-    ///     opt-out, and like everything else on the tab it writes nothing until Save.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "PEERS-001")]
     [Trait("Verifies", "HMLIST-011")]
@@ -161,7 +147,6 @@ public sealed class PeersAndColorsPanelTests : ComponentTestBase
         var cut = RenderPanel();
         cut.WaitForAssertion(() => Assert.NotNull(cut.Find("[data-testid='pcd-tally']")));
         Assert.True(DifficultyGlowSwitch(cut).Value);
-        // In the Glow section, with the score glow rules.
         Assert.NotNull(cut.FindAll("section.pcd-section").Single(s => s.QuerySelector("[data-testid='pcd-glow-Off']") != null)
             .QuerySelector("[data-testid='pcd-difficulty-glow']"));
 
@@ -176,10 +161,6 @@ public sealed class PeersAndColorsPanelTests : ComponentTestBase
         return cut.FindComponents<MudSwitch<bool>>().Select(s => s.Instance).Single(s => s.Label == "Show difficulty glow");
     }
 
-    /// <summary>
-    ///     Leaving a club leaves its id in the setting. The draft keeps only what the catalog can
-    ///     offer, so the stale id neither ticks a phantom nor survives the next Save.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "PEERS-006")]
     public async Task ACommunityYouLeftIsDroppedFromTheDraftAndFromSave()
@@ -235,10 +216,6 @@ public sealed class PeersAndColorsPanelTests : ComponentTestBase
                 GlowRule.UnderPointsToNextGrade, 2500, GlowStrength.One)), It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     On a peer rule the 1,000 and 20% chips already read as selected, because each grade rule's chips show
-    ///     its number. Tapping one still has to select its rule, though the chip set sees no change to report.
-    /// </summary>
     [Theory]
     [InlineData("pcd-glow-UnderPointsToNextGrade", GlowRule.UnderPointsToNextGrade, 1000)]
     [InlineData("pcd-glow-LastPercentOfGrade", GlowRule.LastPercentOfGrade, 20)]

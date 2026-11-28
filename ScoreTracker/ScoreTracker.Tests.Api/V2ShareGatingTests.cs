@@ -15,10 +15,6 @@ using ScoreTracker.Web.Security;
 
 namespace ScoreTracker.Tests.Api;
 
-/// <summary>
-///     The authorization model: who a credential can reach, and what an unreachable player looks
-///     like. Getting this wrong is the difference between a share and a data leak.
-/// </summary>
 public sealed class V2ShareGatingTests
 {
     private static readonly Guid ToolId = Guid.Parse("cccccccc-3333-3333-3333-333333333333");
@@ -41,7 +37,6 @@ public sealed class V2ShareGatingTests
             .ReturnsAsync(new Dictionary<Guid, string>());
     }
 
-    /// <param name="asTool">null builds a personal-token caller; a value builds a tool caller.</param>
     private PlayersController Controller(Guid? asTool)
     {
         var context = new DefaultHttpContext
@@ -81,8 +76,6 @@ public sealed class V2ShareGatingTests
         Assert.Equal(ApiTestData.PublicUserId, dto.UserId);
     }
 
-    // 404, not 403. A 403 confirms the account exists, which turns the endpoint into an
-    // enumeration oracle for anyone holding any key.
     [Fact]
     [Trait("Verifies", "APIAUTH-006")]
     public async Task APlayerThatDidNotShareIsNotFoundRatherThanForbidden()
@@ -116,8 +109,6 @@ public sealed class V2ShareGatingTests
         }
     }
 
-    // A tool is not a player, so "me" has no referent — better to say so than to resolve it to
-    // something surprising.
     [Fact]
     [Trait("Verifies", "APIAUTH-005")]
     public async Task AToolCannotAddressItselfAsMe()
@@ -144,7 +135,6 @@ public sealed class V2ShareGatingTests
             Assert.IsType<ProblemDetails>(Assert.IsType<ObjectResult>(theirs).Value).Status);
     }
 
-    // Without this a tool has no way to learn who consented.
     [Fact]
     [Trait("Verifies", "APIAUTH-007")]
     [Trait("Verifies", "SHARE-009")]

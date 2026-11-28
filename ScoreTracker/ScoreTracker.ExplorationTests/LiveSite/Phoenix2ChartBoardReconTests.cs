@@ -4,13 +4,6 @@ using Xunit.Abstractions;
 
 namespace ScoreTracker.ExplorationTests.LiveSite;
 
-/// <summary>
-///     Live canary for the Phoenix 2 chart boards (over_ranking_view). Pins the structural
-///     facts the sweep parser depends on: the login-gated 20+ song list enumerates, an
-///     individual board parses rows, and the board's depth/pagination shape is what the
-///     scraper implements. The output log carries the raw observations (row count, paging
-///     icons, page-2 behavior) for diagnosing site drift.
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed class Phoenix2ChartBoardReconTests : IClassFixture<PiuGameSessionFixture>
 {
@@ -34,22 +27,15 @@ public sealed class Phoenix2ChartBoardReconTests : IClassFixture<PiuGameSessionF
         var dumpDir = Path.Combine(Path.GetTempPath(), "p2-board-recon");
         Directory.CreateDirectory(dumpDir);
 
-        // Auth sanity: the PUMBILITY board is known to serve this session — zero rows here
-        // means the session died, not that the chart list moved.
         var pumbility = await _fixture.Api.GetPumbilityRankings(MixEnum.Phoenix2, null, 1, client, ct);
         _output.WriteLine($"pumbility sanity: {pumbility.Entries.Length} rows, IsEnd={pumbility.IsEnd}");
 
-        // The play ranking rides the same session (top_steps.php is gated like the rest).
         var popularity = await _fixture.Api.GetChartPopularityLeaderboard(MixEnum.Phoenix2, 0,
             DateTimeOffset.UtcNow, ct, client);
         _output.WriteLine($"popularity page 0: {popularity.Entries.Length} entries");
         Assert.NotEmpty(popularity.Entries);
 
-        // Raw-fetch the 20+ list so the recon still reports when the strict parser's
-        // markup assumptions have drifted; board ids come from the link pattern alone.
         string[] boardIds = Array.Empty<string>();
-        // The unfiltered list leads with the top levels, whose fresh boards are sparse —
-        // the level-20 filter is where the crowded boards (and the depth answer) live.
         foreach (var listUrl in new[]
                  {
                      "https://piugame.com/leaderboard/over_ranking.php?lv=&search=&&page=1",
@@ -73,15 +59,11 @@ public sealed class Phoenix2ChartBoardReconTests : IClassFixture<PiuGameSessionF
                 $"list {listUrl}: HTTP {(int)listResponse.StatusCode}, {listHtml.Length} chars, " +
                 $"strict-parse rows={listRows}, regex ids={ids.Length}, " +
                 $"errorPage={listHtml.Contains("오류안내")} → {fileName}");
-            // The last list that yields ids wins, so the level-filtered (crowded) boards
-            // are the ones probed.
             if (ids.Length > 0) boardIds = ids;
         }
 
         Assert.NotEmpty(boardIds);
 
-        // Probe every collected board; the deepest one answers whether a full board
-        // serves its whole roster (up to the site's 300 cap) on a single page.
         var deepestRows = 0;
         string? deepestHtml = null;
         foreach (var boardId in boardIds)

@@ -18,10 +18,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     Who a board row belongs to, and who therefore counts as one peer
-///     (docs/design/pumbility-overhaul.md D61). Every case here is one the live data holds.
-/// </summary>
 public sealed class BoardPeerReaderTests
 {
     private const int BoardId = 7;
@@ -33,8 +29,6 @@ public sealed class BoardPeerReaderTests
 
     private readonly IMemoryCache _cache = new MemoryCache(new MemoryCacheOptions());
 
-    // A fresh board store per subject: it holds the mirror whole, so one built before a stub
-    // was set would answer from an empty snapshot rather than the rows the test wrote.
     private BoardPeerReader Subject =>
         new(_snapshots.Object, _users.Object, _cache, new BoardScoreStore(_snapshots.Object));
 
@@ -56,16 +50,11 @@ public sealed class BoardPeerReaderTests
     {
         _snapshots.Setup(s => s.GetPlayersByIds(It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(players);
-        // A fifty the mirror can plainly see, so the completeness check (D60) is not what any of
-        // these cases is measuring. The one test that IS measuring it overrides this.
         Scores(players.SelectMany(p => Enumerable.Range(0, 50)
                 .Select(i => new PlayerChartScoreRow(p.Id, Guid.NewGuid(), 26, 1_000_000)))
             .ToArray());
     }
 
-    // The board store reads the sealed week whole and narrows in memory, so the stub is that
-    // week's bulk read, and only that week's; singles because that is the board every case here is
-    // priced against.
     private void Scores(params PlayerChartScoreRow[] rows)
     {
         _snapshots.Setup(s => s.GetChartScoresIn(SealedWeek, PlacementScope.OfficialOnly,
@@ -114,14 +103,6 @@ public sealed class BoardPeerReaderTests
         return Subject.GetBoardPeers(MixEnum.Phoenix2, ChartType.Single, min, max, null, CancellationToken.None);
     }
 
-    /// <summary>
-    ///     You are never one of your own peers (D31), and the board half had no way to honour it:
-    ///     a private account is reported with no account named at all (D61), so a caller holding
-    ///     only the reading cannot tell its own row from a stranger's — and the window is centred
-    ///     on the viewer's own pool, which the board publishes for them, so their row is inside it
-    ///     essentially always. Left alone they were counted as a peer, listed twice on the roster,
-    ///     and told a peer had beaten them by their own score (bug check 2026-09-06).
-    /// </summary>
     [Fact]
     [Trait("Verifies", "RANKINGS-020")]
     public async Task YourOwnRowIsNeverOfferedBackToYouEvenWhenYourAccountIsPrivate()
@@ -137,7 +118,6 @@ public sealed class BoardPeerReaderTests
         Assert.Equal("STRANGER#0002", Assert.Single(group!.Peers).Tag);
     }
 
-    /// <summary>And a public account of the viewer's is refused by the same rule, not by luck.</summary>
     [Fact]
     [Trait("Verifies", "RANKINGS-020")]
     public async Task YourOwnRowIsNeverOfferedBackToYouWhenYourAccountIsPublicEither()
@@ -153,7 +133,6 @@ public sealed class BoardPeerReaderTests
         Assert.Empty(group!.Peers);
     }
 
-    /// <summary>Nobody asking means nobody excluded: the read still answers for a caller with no viewer.</summary>
     [Fact]
     [Trait("Verifies", "RANKINGS-020")]
     public async Task NoViewerMeansNobodyIsFilteredOut()
@@ -168,13 +147,6 @@ public sealed class BoardPeerReaderTests
         Assert.Equal("VIEWER#0001", Assert.Single(group!.Peers).Tag);
     }
 
-    /// <summary>
-    ///     A person who renamed owns two rows, and the caller only ever names one of them — the row
-    ///     their pool was read from. A pass they set under the other tag is theirs too: the
-    ///     projection already counts it, and without this the standing beneath the projection did
-    ///     not, so the two numbers on one card disagreed about who passed the chart (bug check
-    ///     2026-09-06).
-    /// </summary>
     [Fact]
     [Trait("Verifies", "PEERS-008")]
     [Trait("Verifies", "RANKINGS-020")]
@@ -186,7 +158,6 @@ public sealed class BoardPeerReaderTests
         Board(Row(1, 18_900m), Row(2, 18_400m));
         Players(players);
         Accounts(Account(userId, "Renamed", "NEWNAME#0001", true));
-        // Both rows hold a fifty, and only the OLD one holds a pass on the chart under test.
         Scores(players.SelectMany(p => Enumerable.Range(0, 50)
                 .Select(_ => new PlayerChartScoreRow(p.Id, Guid.NewGuid(), 26, 1_000_000)))
             .Append(new PlayerChartScoreRow(2, chartId, 23, 991_000))
@@ -196,7 +167,6 @@ public sealed class BoardPeerReaderTests
             CancellationToken.None);
 
         var row = Assert.Single(scores.Scores);
-        // Answered under the id that was asked about, so the caller can still recognise it.
         Assert.Equal(1, row.BoardPlayerId);
         Assert.Equal(991_000, row.Score);
     }
@@ -217,11 +187,6 @@ public sealed class BoardPeerReaderTests
             It.IsAny<PlacementScope>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    /// <summary>
-    ///     The week a peer is judged on is the week the reader is reading. The store used to trust its
-    ///     own idea of the current week for a minute, so right after a seal it could check the new
-    ///     week's PUMBILITY board against the old week's chart rows and hold the answer for hours.
-    /// </summary>
     [Fact]
     public async Task ANewlySealedWeekIsReadTheMomentTheReaderSeesIt()
     {
@@ -232,7 +197,6 @@ public sealed class BoardPeerReaderTests
         Assert.Single((await new BoardPeerReader(_snapshots.Object, _users.Object, _cache, store)
             .GetBoardPeers(MixEnum.Phoenix2, ChartType.Single, 18_700, 19_450, null, CancellationToken.None))!.Peers);
 
-        // The next week seals. The player's fifty is only in the new week's rows.
         const int nextWeek = SealedWeek + 1;
         _snapshots.Setup(s => s.GetLatestSealed(MixEnum.Phoenix2, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new SnapshotRun(nextWeek, SweptAt.AddDays(7), SweptAt.AddDays(7), false, "Sealed", 0, 0, 0,
@@ -289,8 +253,6 @@ public sealed class BoardPeerReaderTests
     [Trait("Verifies", "RANKINGS-019")]
     public async Task AGameTagFindsAnAccountTheLinkColumnNeverCaught()
     {
-        // The site writes NAME #1234 and the board writes NAME#1234, so an exact compare finds
-        // nothing at all — this is the case that made the tag pass necessary.
         var userId = Guid.NewGuid();
         Board(Row(1, 18_900m));
         Players(Player(1, "HARRYXD#8987"));
@@ -368,8 +330,6 @@ public sealed class BoardPeerReaderTests
         Board(Row(1, 18_900m), Row(2, 18_950m));
         Players(Player(1, "SEEN#1"), Player(2, "THIN#2"));
         Accounts();
-        // Player 2 places on a handful of charts, so a fifty cannot be built from what the mirror
-        // holds and the shortfall against the board's own number is thousands, not hundreds.
         Scores(Enumerable.Range(0, 50)
             .Select(_ => new PlayerChartScoreRow(1, Guid.NewGuid(), 26, 1_000_000))
             .Concat(Enumerable.Range(0, 6)
@@ -428,7 +388,6 @@ public sealed class BoardPeerReaderTests
         _snapshots.Setup(s => s.GetChartBoardDepths(17, PlacementScope.OfficialOnly, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
             {
-                // A chart the sweep saw under a second board name, which holds a few stray rows.
                 new ChartBoardDepth(2, renamed, 4, 999_000.00m), new ChartBoardDepth(3, renamed, 300, 990_893.00m),
                 new ChartBoardDepth(4, single, 155, 823_474.00m)
             });
@@ -474,7 +433,6 @@ public sealed class BoardPeerReaderTests
             .ReturnsAsync(rows);
     }
 
-    /// <summary>The week's scores with the type each row was published under, for the merged rebuild.</summary>
     private void TypedScores(params BoardChartScoreRow[] rows)
     {
         _snapshots.Setup(s => s.GetChartScoresIn(SealedWeek, PlacementScope.OfficialOnly,
@@ -487,10 +445,6 @@ public sealed class BoardPeerReaderTests
         return new BoardChartScoreRow(playerId, Guid.NewGuid(), 25, 995_000, type);
     }
 
-    /// <summary>
-    ///     A band ends where the next rung's title begins (D68) — unlike the peer window beside it,
-    ///     which is a distance from a pool and takes both ends.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "RANKINGS-020")]
     public async Task ABandIsHalfOpenSoARowOnTheNextRungIsNotInIt()
@@ -506,19 +460,12 @@ public sealed class BoardPeerReaderTests
             band!.Peers.Select(p => p.Tag.ToString()).OrderBy(t => t).ToArray());
     }
 
-    /// <summary>
-    ///     The merged ladder reads the combined board, and a player counts there only when both
-    ///     types rebuilt together reach the number it publishes (D60, D68). A mirror holding only
-    ///     half of somebody's fifty falls short of a merged pool, which is the case that must not
-    ///     count — and would have counted against a singles-only rebuild.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "RANKINGS-020")]
     public async Task TheMergedBandCountsOnlyPlayersWhoseBothTypesRebuildToTheCombinedNumber()
     {
         CombinedBoard(Row(1, 17_650m), Row(2, 17_650m));
         Players(Player(1, "WHOLE#0001"), Player(2, "HALF#0002"));
-        // One fifty across both types; the other only the singles half of one.
         TypedScores(Enumerable.Range(0, 25).Select(_ => Typed(1, ChartType.Single))
             .Concat(Enumerable.Range(0, 25).Select(_ => Typed(1, ChartType.Double)))
             .Concat(Enumerable.Range(0, 25).Select(_ => Typed(2, ChartType.Single)))
@@ -531,13 +478,6 @@ public sealed class BoardPeerReaderTests
         Assert.Equal("WHOLE#0001", Assert.Single(band!.Peers).Tag.ToString());
     }
 
-    /// <summary>
-    ///     A band is a census, and everyone with an account is already in the ladder's own read of
-    ///     the site — so a row the mirror can claim is left out, whether or not it may name the
-    ///     account (D61, D68). The private one is the case that matters: the reading names nobody
-    ///     for it, so a caller counting what comes back cannot tell it apart from a stranger and
-    ///     would count that player once as themselves and again as a board player.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "RANKINGS-020")]
     public async Task ABandLeavesOutEveryRowAnAccountClaims()

@@ -7,24 +7,9 @@ using Xunit.Abstractions;
 
 namespace ScoreTracker.ExplorationTests.Pumbility;
 
-/// <summary>
-///     Independent check on the weekly Hardmode census (docs/design/hardmode-leaderboard.md).
-///     <para>
-///         It replicates the rule from raw rows rather than calling the shipped code, on purpose:
-///         the census writes one table a week and nothing downstream can tell a wrong list from a
-///         right one, so the only useful check is a second implementation that agrees. It prices
-///         Phoenix 2 PUMBILITY in SQL, builds every full pool's fifty, weights by slot
-///         (51 − slot), applies the cut, and prints the folder table plus any folder asked for.
-///     </para>
-///     <para>
-///         Configure <c>CatalogProbe:ConnectionString</c> or SCORETRACKER_CATALOG_CONNECTION.
-///         Read-only — every statement is a SELECT.
-///     </para>
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed class HardmodeCensusProbeTests
 {
-    /// <summary>Folders printed in full, as "S21" / "D22". Everything else prints in the summary only.</summary>
     private static readonly string[] Detail = { "S21", "S22", "D21", "D22" };
 
     private readonly ITestOutputHelper _output;
@@ -42,8 +27,6 @@ public sealed class HardmodeCensusProbeTests
         _output.WriteLine($"charts {charts.Count} · pools {pools.Count} " +
                           $"(site {pools.Count(p => !p.Key.StartsWith('B'))} · board {pools.Count(p => p.Key.StartsWith('B'))})");
 
-        // Slot weight, summed across every pool a chart sits in — the three pool kinds each vote,
-        // and the holder count beside it counts a player once (design doc §1).
         var points = new Dictionary<Guid, double>();
         var holders = new Dictionary<Guid, HashSet<string>>();
         foreach (var (key, pool) in pools)
@@ -54,9 +37,6 @@ public sealed class HardmodeCensusProbeTests
                 .Add(key);
         }
 
-        // The floor is on the cut, never on the pools (D29): the fifties above were built from every
-        // chart PUMBILITY pays for, because a level-12 chart still pushes the charts below it down a
-        // slot in the pool of a player who holds one. Only the folders offered start at 14.
         var folders = charts.Values.Where(c => c.Level >= MinimumLevel)
             .GroupBy(c => (c.Type, c.Level)).OrderBy(g => g.Key.Type).ThenBy(g => g.Key.Level);
         var listed = 0;
@@ -72,7 +52,6 @@ public sealed class HardmodeCensusProbeTests
             var unheld = rows.Count(r => r.Holders == 0);
             var cut = Cut(rows.Length, unheld);
             listed += cut;
-            // The green end (D32): the most-held charts the red cut left, never one nobody holds.
             var mostHeld = rows.Skip(cut).Where(r => r.Holders > 0)
                 .OrderByDescending(r => r.Points).ThenBy(r => r.ScoringLevel).ThenBy(r => r.Name)
                 .Take(Math.Min(25, rows.Length / 4))
@@ -92,15 +71,8 @@ public sealed class HardmodeCensusProbeTests
         Assert.True(listed > 0, "The census produced no charts — check the connection points at a populated database.");
     }
 
-    /// <summary>The first folder the census offers (design doc D29). Pools still price everything from 10.</summary>
     private const int MinimumLevel = 14;
 
-    /// <summary>
-    ///     The cut (design doc D1/D2, as revised): 25, or a quarter of the folder if that is fewer, or
-    ///     every unheld chart when there are more of those — and at least one from a folder of four or
-    ///     fewer, so a two-chart folder is not silently excluded. D2 became a floor rather than a cap on
-    ///     2026-09-12; this copy had kept the cap, so it disagreed with the census on tiny folders.
-    /// </summary>
     private static int Cut(int folderSize, int unheld)
     {
         if (folderSize <= 0) return 0;
@@ -134,11 +106,6 @@ public sealed class HardmodeCensusProbeTests
         return result;
     }
 
-    /// <summary>
-    ///     Every full fifty on the mix, keyed "U:&lt;user&gt;|&lt;kind&gt;" for a site account and
-    ///     "B:&lt;player&gt;|&lt;kind&gt;" for a board player, where kind is Combined/Single/Double.
-    ///     A board player already linked to an account is dropped — they vote through their records.
-    /// </summary>
     private static async Task<IReadOnlyDictionary<string, IReadOnlyList<PoolSlot>>> ReadPools(
         IReadOnlyDictionary<Guid, ChartRow> charts)
     {
@@ -165,8 +132,6 @@ public sealed class HardmodeCensusProbeTests
                 Add(reader.GetString(0), reader.GetGuid(1), reader.GetInt32(2),
                     reader.IsDBNull(3) ? null : PhoenixPlateHelperMethods.TryParse(reader.GetString(3)));
 
-        // Board pools: each player's score per chart in the latest sealed week, the week the census
-        // reads, plate inferred from the score because a board row never carries one.
         const string boardSql = """
                                 SELECT 'B:' + CONVERT(varchar(20), p.PlayerId), l.ChartId, MAX(p.Score)
                                 FROM scores.OfficialLeaderboardPlacement p
@@ -194,7 +159,6 @@ public sealed class HardmodeCensusProbeTests
         return pools;
     }
 
-    /// <summary>Only a full fifty votes (D6) — a partial pool's slot 1 would carry 50 points off three charts.</summary>
     private static void AddPool(IDictionary<string, IReadOnlyList<PoolSlot>> into, string key,
         IEnumerable<(Guid ChartId, ChartType Type, double Value)> values)
     {
@@ -212,6 +176,5 @@ public sealed class HardmodeCensusProbeTests
         return await command.ExecuteReaderAsync(System.Data.CommandBehavior.CloseConnection);
     }
 
-    /// <summary>The Phoenix 2 row's id, which the probe reads by value rather than joining scores.Mix.</summary>
     private static readonly Guid MixThemesPhoenix2Id = Guid.Parse("A9B7D3C1-52E8-4F06-9B1A-2F8C33E01948");
 }

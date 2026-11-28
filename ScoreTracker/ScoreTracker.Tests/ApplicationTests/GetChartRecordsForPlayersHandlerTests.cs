@@ -24,10 +24,6 @@ public sealed class GetChartRecordsForPlayersHandlerTests
             "officialImport"));
     }
 
-    /// <summary>
-    ///     The whole point of the read: the caller hands in the accounts its credential may see,
-    ///     and nobody else's best ever leaves the handler — the share gate is the id list.
-    /// </summary>
     [Fact]
     public async Task ReturnsOnlyTheNamedPlayersBests()
     {

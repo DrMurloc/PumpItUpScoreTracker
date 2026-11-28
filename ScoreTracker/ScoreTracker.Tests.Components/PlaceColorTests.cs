@@ -3,11 +3,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     A board colors a printed place by its share of the field at or below it, so first place is
-///     the top of the rarity ramp on a board of any size — a sole entrant included — and the size
-///     of the board only decides how the places under it spread.
-/// </summary>
 public sealed class PlaceColorTests
 {
     [Theory]

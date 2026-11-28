@@ -12,10 +12,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     The fan-out side of a scoped delete: one request, each vertical removing its own rows in
-///     its own consumer. Nothing here knows another vertical exists.
-/// </summary>
 public sealed class DataDeletionConsumerTests
 {
     private static readonly Guid UserId = Guid.NewGuid();
@@ -61,8 +57,6 @@ public sealed class DataDeletionConsumerTests
     [Trait("Verifies", "RATING-018")]
     public async Task ProgressionStoresRemoveOnlyWhatTheDeleteNamed()
     {
-        // Rating history, highlights and milestones are independently choosable; a consumer that
-        // took all three on any event would delete data the player kept.
         var data = new Mock<ScoreTracker.PlayerProgress.Domain.IPlayerScoreDataRepository>();
         var consumer = new ScoreTracker.PlayerProgress.Application.PlayerScoreDataDeletedConsumer(data.Object);
 
@@ -81,8 +75,6 @@ public sealed class DataDeletionConsumerTests
     [Trait("Verifies", "HILITE-020")]
     public async Task AnUndoneSessionTakesItsHighlightsAndMilestones()
     {
-        // Neither is recomputed from scores, so an undo that left them behind would keep
-        // claiming a title the player no longer holds.
         var data = new Mock<ScoreTracker.PlayerProgress.Domain.IPlayerScoreDataRepository>();
         var consumer = new ScoreTracker.PlayerProgress.Application.ScoreSessionUndoneConsumer(data.Object);
         var sessionId = Guid.NewGuid();

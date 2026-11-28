@@ -21,30 +21,9 @@ using Xunit.Abstractions;
 
 namespace ScoreTracker.ExplorationTests.Pumbility;
 
-/// <summary>
-///     The census behind the archetype cutoffs (docs/design/pumbility-overhaul.md §4.15, D69): what a
-///     Phoenix 2 top-50 pool is graded at across every account the site holds one for, what the
-///     per-player average of it looks like, and how a handful of candidate cut sets split that
-///     population — including the shipped one.
-///     <para>
-///         It reads through the published contracts only: <c>GetTop50ForPlayerQuery</c> for the
-///         fifty, so the pool it bands is the one the site itself builds, and
-///         <c>GetPumbilityTitleCohortQuery</c> for the cohort the Breakdown card draws. Board-only
-///         players are outside it — they have no account to ask — so the board half of §4.15 stays
-///         a measurement in the doc rather than something this can regenerate.
-///     </para>
-///     <para>
-///         Configure <c>CatalogProbe:ConnectionString</c> or SCORETRACKER_CATALOG_CONNECTION;
-///         SCORETRACKER_PUMBILITY_PROBE_USER picks whose cohort is read. Read-only.
-///     </para>
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed class PumbilityArchetypeProbeTests
 {
-    /// <summary>
-    ///     The candidate cut sets §4.15 priced, shipped one first. Named rather than generated: the
-    ///     point of the probe is that the rejected sets stay measurable beside the one that won.
-    /// </summary>
     private static readonly (string Name, int[] Cuts)[] CandidateSets =
     {
         ("shipped — grade rungs", new[] { 970_000, 975_000, 980_000, 985_000 }),
@@ -78,9 +57,6 @@ public sealed class PumbilityArchetypeProbeTests
         var userIds = (await stats.GetUserIdsWithStats(mix, CancellationToken.None)).ToArray();
         _output.WriteLine($"accounts with {mix} stats: {userIds.Length}");
 
-        // Every account's fifty, through the query the site builds it with. An account under the
-        // sample-size guard is counted separately rather than dropped silently — the guard is a
-        // real part of who wears a chip.
         var slotGrades = new Dictionary<PhoenixLetterGrade, int>();
         var averages = new List<double>();
         var shortPools = 0;
@@ -146,8 +122,6 @@ public sealed class PumbilityArchetypeProbeTests
             _output.WriteLine($"  {"",-28} {string.Join(" / ", shape.Select(s => $"{s,4:F1}"))}");
         }
 
-        // The shipped set and the calculator must agree, or the section and the chip would cut
-        // differently.
         var shipped = Shape(averages, CandidateSets[0].Cuts);
         var throughCalculator = new double[5];
         foreach (var average in averages) throughCalculator[(int)RecapPlayerTypeCalculator.FromAverage(average, mix)]++;
@@ -156,7 +130,6 @@ public sealed class PumbilityArchetypeProbeTests
         _output.WriteLine($"  through RecapPlayerTypeCalculator: {string.Join(" / ", throughCalculator.Select(s => $"{s,4:F1}"))}");
         _output.WriteLine($"  agrees with the shipped set:       {shipped.Zip(throughCalculator).All(p => Math.Abs(p.First - p.Second) < 0.05)}");
 
-        // And the cohort the card actually draws the spectrum over.
         var viewer = ProbeUserId ?? userIds.First();
         var cohort = await mediator.Send(new GetPumbilityTitleCohortQuery(viewer, mix), CancellationToken.None);
         _output.WriteLine("");
@@ -176,7 +149,6 @@ public sealed class PumbilityArchetypeProbeTests
         return sorted[lower] + (sorted[upper] - sorted[lower]) * (at - lower);
     }
 
-    /// <summary>The five shares a cut set splits these averages into, weakest band first.</summary>
     private static double[] Shape(IReadOnlyCollection<double> averages, IReadOnlyList<int> cuts)
     {
         var counts = new double[5];
@@ -215,7 +187,6 @@ public sealed class PumbilityArchetypeProbeTests
         services.AddScoreLedger();
         services.AddChartIntelligence();
         services.AddPlayerProgress();
-        // The cohort reads the official board for the players no account claims (D68); nothing here scrapes.
         services.AddOfficialMirror();
         services.AddTransient<IScoreProjector, ScoreProjector>();
         services.AddSingleton<IDateTimeOffsetAccessor>(new SystemClock());

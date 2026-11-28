@@ -37,8 +37,6 @@ public sealed class MixController : Controller
             if (_currentUser.IsLoggedIn)
                 await _mediator.Send(new SaveUserUiSettingCommand(MixSettingKey, parsed.ToString()));
 
-            // Written for signed-in users too: it keeps the selection intact through logout, and
-            // it is what a cache key can be built from without knowing who is asking.
             Response.Cookies.Append(ShellModelFactory.MixCookieName, parsed.ToString(), new CookieOptions
             {
                 Expires = DateTimeOffset.UtcNow.Add(CookieLifetime),

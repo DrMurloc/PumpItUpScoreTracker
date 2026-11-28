@@ -12,14 +12,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The shell serves signed-in users their settings (including the current mix) through a
-///     cached read that wins over the anonymous cookie, so a settings save must evict that
-///     cache or the change stays invisible until the TTL — a mix switch that "does nothing"
-///     for five minutes. The pipeline fact sends the real command through MediatR with the
-///     same closed-type registration Program.cs uses, proving the post-processor actually
-///     runs on save.
-/// </summary>
 public sealed class UiSettingCacheEvictionTests
 {
     private static readonly Guid UserId = Guid.NewGuid();
@@ -68,12 +60,6 @@ public sealed class UiSettingCacheEvictionTests
             "The save completed without evicting the shell settings cache — the switch stays stale until the TTL.");
     }
 
-    /// <summary>
-    ///     Clearing is a settings change like any other, and it arrives on its own command — a
-    ///     post-processor is registered per closed type, so the save registration does nothing
-    ///     for it. Miss this and picking Automatic leaves the old language in place for the rest
-    ///     of the TTL, which reads exactly like the bug the language work set out to fix.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "LANG-004")]
     public async Task Clearing_a_setting_through_the_mediator_evicts_the_shell_settings_cache()

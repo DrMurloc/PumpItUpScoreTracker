@@ -18,12 +18,6 @@ public sealed class ChartEntity
     [MaxLength(128)] public string? StepArtist { get; set; }
     [Required] public Guid OriginalMixId { get; set; }
 
-    /// <summary>
-    ///     Explicit player count — historically derived as CoOp-charts-use-Level, but
-    ///     legacy Routine-era co-ops carry a real difficulty in Level AND a player
-    ///     count, so the pun is retired (docs/design/legacy-mixes.md). Backfilled by
-    ///     the LegacyChartSchema migration; 1 for every non-co-op chart.
-    /// </summary>
     [Required]
     public int PlayerCount { get; set; } = 1;
 }

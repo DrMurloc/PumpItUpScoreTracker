@@ -73,16 +73,11 @@ public sealed class PlayerRatingSagaTests
         Assert.Equal(single.Id, result[0].ChartId);
     }
 
-    // A pool slot is worth having only if the chart in it is. These three rate zero PUMBILITY
-    // for three different reasons and all held slots until they were dropped — and the fiftieth
-    // slot is the bar every projected gain on /Pumbility is measured against, so one of them
-    // sitting there prints every suggestion's whole value as if it displaced nothing.
     [Fact]
     [Trait("Verifies", "RATING-003")]
     public async Task GetTop50ForPlayerExcludesChartsBelowLevelTen()
     {
         var counting = new ChartBuilder().WithType(ChartType.Single).WithLevel(15).Build();
-        // DifficultyLevel.BaseRating is zero under level 10, so a perfect run on one pays nothing.
         var subTen = new ChartBuilder().WithType(ChartType.Single).WithLevel(9).Build();
         var charts = ChartsMockReturning(new[] { counting, subTen });
         var scores = ScoresMockReturning(Guid.NewGuid(), new[]
@@ -171,7 +166,6 @@ public sealed class PlayerRatingSagaTests
         var c2 = new ChartBuilder().WithType(ChartType.Single).WithLevel(15).Build();
         var c3 = new ChartBuilder().WithType(ChartType.Single).WithLevel(15).Build();
         var charts = ChartsMockReturning(new[] { c1, c2, c3 });
-        // Higher score = higher Pumbility rating for same chart type/level.
         var scores = ScoresMockReturning(Guid.NewGuid(), new[]
         {
             Score(c1.Id, 800000),
@@ -185,8 +179,8 @@ public sealed class PlayerRatingSagaTests
             CancellationToken.None)).ToArray();
 
         Assert.Equal(2, result.Length);
-        Assert.Equal(c2.Id, result[0].ChartId); // 990000 first
-        Assert.Equal(c3.Id, result[1].ChartId); // 900000 second
+        Assert.Equal(c2.Id, result[0].ChartId);
+        Assert.Equal(c3.Id, result[1].ChartId);
     }
 
     [Theory]
@@ -197,7 +191,6 @@ public sealed class PlayerRatingSagaTests
     public async Task GetTop50CompetitiveTakesOneHundredForAllAndFiftyForFilteredType(
         ChartType? requestType, int expectedTakeCount)
     {
-        // Build 120 charts so the take limit is observable for both 100 (no filter) and 50 (filtered).
         var charts = Enumerable.Range(0, 120)
             .Select(i => new ChartBuilder().WithType(i % 2 == 0 ? ChartType.Single : ChartType.Double)
                 .WithLevel(15 + (i % 5)).Build())
@@ -268,8 +261,6 @@ public sealed class PlayerRatingSagaTests
     [Trait("Verifies", "HILITE-012")]
     public async Task CompetitiveGainFlagsTheScoresThatDroveIt()
     {
-        // Singles competitive improved and the changed single's Fung score meets the
-        // old level -> it gets the CompetitiveImprover highlight in its session.
         var userId = Guid.NewGuid();
         var sessionId = Guid.NewGuid();
         var single = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -296,9 +287,6 @@ public sealed class PlayerRatingSagaTests
     [Trait("Verifies", "HILITE-012")]
     public async Task AnImproverRowCarriesTheLevelItWasMeasuredAgainst()
     {
-        // The flag compares each score against the level as the BATCH opened, then throws that
-        // number away. It is per-batch and nothing downstream can recover it — the stats row
-        // remembers only where the session ended — so the row has to carry it.
         var userId = Guid.NewGuid();
         var sessionId = Guid.NewGuid();
         var single = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -314,8 +302,6 @@ public sealed class PlayerRatingSagaTests
         await saga.Handle(new RecalculateStatsCommand(userId, MixEnum.Phoenix, new[] { single.Id }, sessionId),
             CancellationToken.None);
 
-        // ZeroStats opens at a Singles competitive level of 0, and that is what the row must
-        // report the score against — not the level the session finished on.
         highlights.Verify(h => h.UpsertFlags(MixEnum.Phoenix, userId,
             It.Is<IEnumerable<ScoreHighlightWrite>>(w => w.Any(x =>
                 x.ChartId == single.Id && x.Detail != null && x.Detail.CompetitiveBaseline == 0)),
@@ -326,9 +312,6 @@ public sealed class PlayerRatingSagaTests
     [Trait("Verifies", "HILITE-013")]
     public async Task APumbilityGainIsCapturedForTheChartThatEarnedIt()
     {
-        // A first score on an empty pool: nothing was displaced, so the chart is worth every
-        // point it brought. Only the change set can say the seat was empty — which is why an
-        // admin recalculation, having none, reports no gain at all.
         var userId = Guid.NewGuid();
         var sessionId = Guid.NewGuid();
         var single = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -355,10 +338,6 @@ public sealed class PlayerRatingSagaTests
     [Fact]
     public async Task ANewPassAfterAStageBreakEntersThePoolRatherThanImprovingWithinIt()
     {
-        // The break scored 990,000 and the clear scores 992,445, but the pool counts non-broken
-        // scores only — so the chart held NO seat beforehand and is worth what it displaced, not
-        // the 2,445-point difference between the two scores. Pricing the break as a clean pass
-        // is what made a chart entering at #7 report "+2".
         var userId = Guid.NewGuid();
         var sessionId = Guid.NewGuid();
         var single = new ChartBuilder().WithType(ChartType.Single).WithLevel(21).Build();
@@ -373,7 +352,6 @@ public sealed class PlayerRatingSagaTests
 
         await saga.Handle(new PlayerRatingSaga.CaptureSessionStats(userId, MixEnum.Phoenix,
                 new[] { single.Id }, sessionId,
-                // IsNewPass with a non-null OldScore: the break that came before it.
                 new[] { new PlayerScoresUpdatedEvent.ScoreChange(single.Id, true, 990000, 992445, null, false) }),
             CancellationToken.None);
 
@@ -387,8 +365,6 @@ public sealed class PlayerRatingSagaTests
     [Trait("Verifies", "HILITE-013")]
     public async Task AnAdminRecalculationClaimsNoPumbilityGain()
     {
-        // No change set means no old scores, and pricing every chart as if it had just arrived
-        // would credit the whole pool to a maintenance run.
         var userId = Guid.NewGuid();
         var sessionId = Guid.NewGuid();
         var single = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -414,8 +390,6 @@ public sealed class PlayerRatingSagaTests
     [Trait("Verifies", "HILITE-015")]
     public async Task RatingGainsBecomeSessionMilestones()
     {
-        // Pumbility + Singles competitive gains capture; Doubles didn't gain and the
-        // combined competitive is deliberately never a milestone.
         var userId = Guid.NewGuid();
         var sessionId = Guid.NewGuid();
         var single = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -443,11 +417,6 @@ public sealed class PlayerRatingSagaTests
     [Trait("Verifies", "RATING-012")]
     public async Task RepricingSweepStoresEveryPlayerAndAnnouncesNothing()
     {
-        // The sweep's whole purpose is the stored numbers, and its whole risk is the
-        // announcements. Every player here recomputes UPWARD from zero stored stats — the
-        // exact condition that mints a PUMBILITY-gain milestone, a ratings-improved event
-        // and a history row on the session path — so a sweep that forgot to stay quiet
-        // would tell two players they gained on a day neither of them played.
         const MixEnum mix = MixEnum.Phoenix2;
         var userA = Guid.NewGuid();
         var userB = Guid.NewGuid();
@@ -471,7 +440,6 @@ public sealed class PlayerRatingSagaTests
 
         await saga.Consume(BuildContext(new RecalculateMixRatingsCommand(mix)));
 
-        // Both players re-priced, and their per-chart values with them.
         stats.Verify(s => s.SaveStats(mix, userA, It.IsAny<PlayerStatsRecord>(),
             It.IsAny<CancellationToken>()), Times.Once);
         stats.Verify(s => s.SaveStats(mix, userB, It.IsAny<PlayerStatsRecord>(),
@@ -479,7 +447,6 @@ public sealed class PlayerRatingSagaTests
         recordStats.Verify(r => r.UpdateScoreStats(mix, It.IsAny<Guid>(),
             It.IsAny<IEnumerable<PhoenixRecordStats>>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
 
-        // And nothing said about it.
         milestones.Verify(m => m.Append(It.IsAny<MixEnum>(), It.IsAny<Guid>(),
             It.IsAny<IEnumerable<PlayerMilestoneWrite>>(), It.IsAny<CancellationToken>()), Times.Never);
         bus.Verify(b => b.Publish(It.IsAny<PlayerRatingsImprovedEvent>(),
@@ -494,9 +461,6 @@ public sealed class PlayerRatingSagaTests
     [Trait("Verifies", "RATING-012")]
     public async Task RepricingSweepKeepsGoingWhenOnePlayerFails()
     {
-        // A mix-wide sweep that aborts on one bad account leaves the mix half re-priced with
-        // no record of which half, and the operator's only recourse is to run it again and
-        // hope. The failing player is simply skipped.
         const MixEnum mix = MixEnum.Phoenix2;
         var doomed = Guid.NewGuid();
         var healthy = Guid.NewGuid();
@@ -550,7 +514,6 @@ public sealed class PlayerRatingSagaTests
         var userId = Guid.NewGuid();
         var stats = StatsMockWithRank(userId, 40);
         var milestones = new Mock<IPlayerMilestoneRepository>();
-        // A one-seat board nobody outscores: any pool takes #1, up from the stored #40.
         var saga = BuildSaga(
             charts: ChartsMockReturning(Array.Empty<Chart>()),
             scores: ScoresMockReturning(userId, Array.Empty<RecordedPhoenixScore>()),
@@ -569,9 +532,6 @@ public sealed class PlayerRatingSagaTests
     [Trait("Verifies", "HILITE-016")]
     public async Task ARankThatDidNotImproveMintsNothing()
     {
-        // The guard that keeps an undo quiet: it republishes an empty score event through
-        // this path, recomputing the pool lower. Announcing the seat it just cost the player
-        // is the opposite of a milestone, so anything short of a climb mints nothing.
         var userId = Guid.NewGuid();
         var stats = StatsMockWithRank(userId, 1);
         var milestones = new Mock<IPlayerMilestoneRepository>();
@@ -595,8 +555,6 @@ public sealed class PlayerRatingSagaTests
     [Trait("Verifies", "RANKINGS-018")]
     public async Task APoolBelowTheBoardIsNotRankedAtAll()
     {
-        // Outside the top N is not a seat at N+1, and a player who was never on the board
-        // has nothing to have improved.
         var userId = Guid.NewGuid();
         var stats = StatsMockWithRank(userId, null);
         var milestones = new Mock<IPlayerMilestoneRepository>();
@@ -661,8 +619,6 @@ public sealed class PlayerRatingSagaTests
     {
         var userId = Guid.NewGuid();
         var stats = new Mock<IPlayerStatsRepository>();
-        // Old stats already at high values — with no new scores, new stats are all 0,
-        // so nothing exceeds old stats and no PlayerRatingsImprovedEvent should fire.
         stats.Setup(s => s.GetStats(MixEnum.Phoenix, userId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new PlayerStatsRecord(userId, TotalRating: 999999, HighestLevel: 25,
                 ClearCount: 1000, CoOpRating: 999999, CoOpScore: 1000000, SkillRating: 999999, SkillScore: 1000000,
@@ -721,9 +677,6 @@ public sealed class PlayerRatingSagaTests
     [Trait("Verifies", "RATING-002")]
     public async Task CaptureSessionStatsRecalculatesStatsAndPumbilityAndReturnsTheHarvest()
     {
-        // The session-snapshot rating step: one dispatch recalculates stats + Pumbility
-        // record stats and hands the minted milestones + improver charts back to the
-        // orchestrator for the card.
         var userId = Guid.NewGuid();
         var sessionId = Guid.NewGuid();
         var single = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -756,14 +709,11 @@ public sealed class PlayerRatingSagaTests
     [Trait("Verifies", "HILITE-016")]
     public async Task CompetitiveMicroGainsUnderAHundredthAreNotMilestones()
     {
-        // Revision-2 noise floor: the +0.002-style lines were the poster child of the
-        // old message dump. (Pumbility still captures at any gain — even +1.)
         var userId = Guid.NewGuid();
         var single = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var stats = new Mock<IPlayerStatsRepository>();
         var old = ZeroStats(userId) with
         {
-            // Just under a hundredth below what one 950k S20 recomputes to.
             SinglesCompetitiveLevel = ScoringConfiguration.CalculateFungScore(single.Level, 950000) - 0.009,
             CompetitiveLevel = 0
         };
@@ -788,8 +738,6 @@ public sealed class PlayerRatingSagaTests
     [Trait("Verifies", "HILITE-016")]
     public async Task Phoenix2SessionsMintSinglesAndDoublesPumbilityMilestones()
     {
-        // P2's title ladder gates on the per-type pools, so pool gains are milestones
-        // there — alongside the total PUMBILITY gain.
         var userId = Guid.NewGuid();
         var sessionId = Guid.NewGuid();
         var single = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -819,9 +767,6 @@ public sealed class PlayerRatingSagaTests
     [Trait("Verifies", "RATING-006")]
     public async Task Phoenix2CoOpRatingSumsEveryCoOpChartAtEightyTimesGradePlusPlate()
     {
-        // The CO-OP Rating is what the [CO-OP] title ladder gates on: every co-op chart's best
-        // non-broken score at 80 × (grade + plate), summed — no top-50 cut, and never a
-        // PUMBILITY pool member (the merged/S/D pools stay at the two standard charts).
         var userId = Guid.NewGuid();
         var single = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var dbl = new ChartBuilder().WithType(ChartType.Double).WithLevel(22).Build();
@@ -836,16 +781,15 @@ public sealed class PlayerRatingSagaTests
             scores: ScoresMockReturning(userId, new[]
             {
                 Score(single.Id, 950000), Score(dbl.Id, 960000),
-                Score(duo.Id, 970000, plate: PhoenixPlate.RoughGame), // S RG: 116.00
-                Score(trio.Id, 995000, plate: PhoenixPlate.UltimateGame), // SSS+ UG: 121.28, ×3 pays the same base
-                Score(walkoff.Id, 990000, isBroken: true) // a stage break adds nothing
+                Score(duo.Id, 970000, plate: PhoenixPlate.RoughGame),
+                Score(trio.Id, 995000, plate: PhoenixPlate.UltimateGame),
+                Score(walkoff.Id, 990000, isBroken: true)
             }, MixEnum.Phoenix2),
             stats: stats);
 
         await saga.Handle(new RecalculateStatsCommand(userId, MixEnum.Phoenix2), CancellationToken.None);
 
         stats.Verify(s => s.SaveStats(MixEnum.Phoenix2, userId,
-            // S20 AAA SG = Base(21) 235 × 1.418, D22 AAA+ SG = Base(22) 240 × 1.438.
             It.Is<PlayerStatsRecord>(r => Math.Abs(r.CoOpRating - (116.00 + 121.28)) < 0.005
                                           && Math.Abs(r.SkillRating - (333.23 + 345.12)) < 0.005),
             It.IsAny<CancellationToken>()), Times.Once);
@@ -855,8 +799,6 @@ public sealed class PlayerRatingSagaTests
     [Trait("Verifies", "HILITE-016")]
     public async Task PhoenixSessionsNeverMintPerTypePumbilityMilestones()
     {
-        // Phoenix stays total-only: its S/D ratings exist too, but pre-P2 sessions never
-        // minted them and shouldn't start now.
         var userId = Guid.NewGuid();
         var single = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var stats = new Mock<IPlayerStatsRepository>();
@@ -882,15 +824,11 @@ public sealed class PlayerRatingSagaTests
     [Trait("Verifies", "RATING-003")]
     public async Task Phoenix2SkillRatingIsTheMergedTop50AcrossSinglesAndDoubles()
     {
-        // Phoenix 2's official overall PUMBILITY is ONE merged top-50; each chart is
-        // worth Base(level) x (grade + plate) — additive, with singles priced one level
-        // up the base curve. All four charts carry the SG plate (+0.008) from the Score
-        // helper.
         var userId = Guid.NewGuid();
-        var s1 = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build(); // 995k SSS+ -> 235x1.508
-        var s2 = new ChartBuilder().WithType(ChartType.Single).WithLevel(21).Build(); // 970k S    -> 240x1.458
-        var d1 = new ChartBuilder().WithType(ChartType.Double).WithLevel(24).Build(); // 950k AAA  -> 250x1.418
-        var d2 = new ChartBuilder().WithType(ChartType.Double).WithLevel(23).Build(); // 940k AA+  -> 245x1.398 (P2 AA+ floor)
+        var s1 = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
+        var s2 = new ChartBuilder().WithType(ChartType.Single).WithLevel(21).Build();
+        var d1 = new ChartBuilder().WithType(ChartType.Double).WithLevel(24).Build();
+        var d2 = new ChartBuilder().WithType(ChartType.Double).WithLevel(23).Build();
         var stats = new Mock<IPlayerStatsRepository>();
         stats.Setup(s => s.GetStats(MixEnum.Phoenix2, userId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(ZeroStats(userId));
@@ -905,9 +843,6 @@ public sealed class PlayerRatingSagaTests
 
         await saga.Handle(new RecalculateStatsCommand(userId, MixEnum.Phoenix2), CancellationToken.None);
 
-        // Singles pool: 354.38 + 349.92 = 704.30; Doubles pool: 354.50 + 342.51 = 697.01. Only
-        // four charts, so the merged top-50 holds all of them and Total is their sum here;
-        // Phoenix2SkillRatingIsAMergedTop50NotTwoPoolsSummed covers where they diverge.
         stats.Verify(s => s.SaveStats(MixEnum.Phoenix2, userId,
             It.Is<PlayerStatsRecord>(p => Near(p.SinglesRating, 704.30) && Near(p.DoublesRating, 697.01)
                                           && Near(p.SkillRating, 704.30 + 697.01)),
@@ -918,9 +853,6 @@ public sealed class PlayerRatingSagaTests
     [Trait("Verifies", "RATING-003")]
     public async Task Phoenix2SkillRatingIsAMergedTop50NotTwoPoolsSummed()
     {
-        // 30 singles (level 23) outrate 30 doubles (level 20), all clean SG plays. Each
-        // per-type pool holds all 30 of its type, but the overall top-50 keeps only 50 of
-        // the 60 — the 30 singles plus the 20 best doubles — so Total < Singles + Doubles.
         var userId = Guid.NewGuid();
         var scoring = ScoringConfiguration.PumbilityScoring(MixEnum.Phoenix2, false);
         var vs = scoring.GetScore(ChartType.Single, DifficultyLevel.From(23), PhoenixScore.From(995000),
@@ -946,8 +878,6 @@ public sealed class PlayerRatingSagaTests
 
         await saga.Handle(new RecalculateStatsCommand(userId, MixEnum.Phoenix2), CancellationToken.None);
 
-        // Accumulate the doubles exactly as production's LINQ Sum does (order matters; nothing
-        // rounds on either side any more).
         var expectedSingles = Enumerable.Repeat(vs, 30).Sum();
         var expectedDoubles = Enumerable.Repeat(vd, 30).Sum();
         var expectedTotal = Enumerable.Repeat(vs, 30).Concat(Enumerable.Repeat(vd, 20)).Sum();
@@ -964,9 +894,6 @@ public sealed class PlayerRatingSagaTests
     [Trait("Verifies", "RATING-005")]
     public async Task Phoenix2BrokenPlaysNeverEnterThePools()
     {
-        // A broken 995k would top the singles pool if counted; Phoenix 2 excludes it, so
-        // the pool is only the clean 920k AA (P2 AA floor; singles price one level up:
-        // 235 x (1.36 + 0.008) = 321.48).
         var userId = Guid.NewGuid();
         var broken = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var clean = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -993,8 +920,6 @@ public sealed class PlayerRatingSagaTests
     [Fact]
     public async Task Phoenix2Top50OrdersByPlateWhenScoresTie()
     {
-        // Same chart level, same score — the better plate outranks on Phoenix 2 (plates
-        // are priced into the formula there, unlike Phoenix).
         var userId = Guid.NewGuid();
         var rough = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var ultimate = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -1019,9 +944,6 @@ public sealed class PlayerRatingSagaTests
     [InlineData(MixEnum.Phoenix2)]
     public async Task Top50ForPlayerLeavesOutBrokenRuns(MixEnum mix)
     {
-        // Both mixes, because the two get it wrong differently when the filter is missing:
-        // Phoenix 2 zeroes a stage break and Phoenix rates it as though it passed. Either way
-        // the run occupies a pool slot it has not earned.
         var userId = Guid.NewGuid();
         var passed = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var broke = new ChartBuilder().WithType(ChartType.Single).WithLevel(23).Build();
@@ -1044,8 +966,6 @@ public sealed class PlayerRatingSagaTests
     [Trait("Verifies", "RATING-005")]
     public async Task Top50CompetitiveLeavesOutBrokenRuns()
     {
-        // A deep partial on a chart well above the player's level would otherwise farm
-        // competitive level without ever passing it.
         var userId = Guid.NewGuid();
         var passed = new ChartBuilder().WithType(ChartType.Single).WithLevel(18).Build();
         var broke = new ChartBuilder().WithType(ChartType.Single).WithLevel(25).Build();
@@ -1068,9 +988,6 @@ public sealed class PlayerRatingSagaTests
     [Trait("Verifies", "RATING-013")]
     public async Task TheSeasonPassPricesTheSeasonsPoolIntoTheSeasonsRowAndSaysNothing()
     {
-        // The same arithmetic a second time over a different pool (docs/design/seasons.md §4.2):
-        // the season's row gets the season's numbers, the all-time row is untouched, and the pass
-        // is quiet — no milestone, no event, no announcement of any kind (D18).
         var userId = Guid.NewGuid();
         var season = SeasonId.From(2026, 4);
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -1086,7 +1003,6 @@ public sealed class PlayerRatingSagaTests
         await saga.Handle(new PlayerRatingSaga.CaptureSessionStats(userId, MixEnum.Phoenix,
             new[] { chart.Id }, null, null, season), CancellationToken.None);
 
-        // Written to the season's row, and TOTAL PUMBILITY is the season's whole pool summed.
         stats.Verify(s => s.SaveStats(MixEnum.Phoenix, userId,
             It.Is<PlayerStatsRecord>(r => r.TotalPumbility > 0), season, It.IsAny<CancellationToken>()), Times.Once);
         stats.Verify(s => s.SaveStats(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<PlayerStatsRecord>(),
@@ -1098,7 +1014,6 @@ public sealed class PlayerRatingSagaTests
     [Fact]
     public async Task TheAllTimeRowCarriesNoTotalPumbility()
     {
-        // TotalRating is already the lifetime sum, and a lifetime is not a board anyone climbs.
         var userId = Guid.NewGuid();
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var stats = new Mock<IPlayerStatsRepository>();
@@ -1118,8 +1033,6 @@ public sealed class PlayerRatingSagaTests
     [Trait("Verifies", "SEASON-009")]
     public async Task TheNightlyRollupRePricesEveryOpenSeasonAndNeverASealedOne()
     {
-        // The electorate is who holds a seasonal BEST, not who already has a season stats row: a
-        // player whose import-time pass failed has bests and no row, and is exactly who this is for.
         var alice = Guid.NewGuid();
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var running = SeasonId.From(2026, 4);
@@ -1140,13 +1053,10 @@ public sealed class PlayerRatingSagaTests
 
         stats.Verify(s => s.SaveStats(MixEnum.Phoenix2, alice, It.IsAny<PlayerStatsRecord>(), running,
             It.IsAny<CancellationToken>()), Times.Once);
-        // An ended season the roll has not stamped yet — what a backfill leaves behind (D37) —
-        // is still priced. Only the seal stops the rollup.
         stats.Verify(s => s.SaveStats(MixEnum.Phoenix2, alice, It.IsAny<PlayerStatsRecord>(), ended,
             It.IsAny<CancellationToken>()), Times.Once);
         stats.Verify(s => s.SaveStats(MixEnum.Phoenix2, alice, It.IsAny<PlayerStatsRecord>(), old,
             It.IsAny<CancellationToken>()), Times.Never);
-        // Phoenix 1 has no seasons and never will.
         stats.Verify(s => s.SaveStats(MixEnum.Phoenix, It.IsAny<Guid>(), It.IsAny<PlayerStatsRecord>(),
             It.IsAny<SeasonId>(), It.IsAny<CancellationToken>()), Times.Never);
     }
@@ -1193,7 +1103,6 @@ public sealed class PlayerRatingSagaTests
         var scores = new Mock<IScoreReader>();
         var saga = BuildSaga(scores: scores, stats: stats);
 
-        // PumbilityScoring throws for such a mix, so the handler must stop before asking.
         await saga.Handle(new RecalculatePumbilityCommand(Guid.NewGuid(), Array.Empty<Guid>(), MixEnum.XX),
             CancellationToken.None);
 
@@ -1236,7 +1145,6 @@ public sealed class PlayerRatingSagaTests
         var result = await saga.Handle(new PlayerRatingSaga.CaptureSessionStats(userId, MixEnum.Rise,
             new[] { single.Id, halfDouble.Id }, Guid.NewGuid()), CancellationToken.None);
 
-        // Phoenix 2's formula, with the half-double priced as a Phoenix 2 Double at its printed level.
         var phoenix2 = ScoringConfiguration.PumbilityScoring(MixEnum.Phoenix2, false);
         var singleValue = phoenix2.GetScore(ChartType.Single, DifficultyLevel.From(20), PhoenixScore.From(990000),
             PhoenixPlate.SuperbGame, false);
@@ -1248,14 +1156,12 @@ public sealed class PlayerRatingSagaTests
         Assert.True(Near(saved.SkillRating, singleValue + halfDoubleValue));
         Assert.Equal(2, saved.ClearCount);
         Assert.True(Near(saved.SinglesCompetitiveLevel, 20 + 25000 / 17500.0));
-        // The half-doubles are RISE's doubles.
         Assert.True(Near(saved.DoublesCompetitiveLevel, 21));
         Assert.Contains(result.Milestones, m => m.Kind == MilestoneKind.SinglesCompetitiveGain);
         Assert.Contains(result.Milestones, m => m.Kind == MilestoneKind.DoublesCompetitiveGain);
         Assert.Contains(result.Milestones, m => m.Kind == MilestoneKind.SinglesPumbilityGain);
         Assert.Contains(result.Milestones, m => m.Kind == MilestoneKind.DoublesPumbilityGain);
         Assert.Contains(halfDouble.Id, result.ImproverChartIds);
-        // No official board to place a RISE pool on.
         officialBoards.VerifyNoOtherCalls();
         recordStats.Verify(r => r.UpdateScoreStats(MixEnum.Rise, userId, It.IsAny<IEnumerable<PhoenixRecordStats>>(),
             It.IsAny<CancellationToken>()), Times.Once);
@@ -1270,7 +1176,6 @@ public sealed class PlayerRatingSagaTests
         var result = await saga.Handle(new PlayerRatingSaga.CaptureSessionStats(userId, MixEnum.Rise, chartIds,
             Guid.NewGuid()), CancellationToken.None);
 
-        // A quiet re-price already stored the pool, but nothing the player saw ever said it.
         var total = Assert.Single(result.Milestones, m => m.Kind == MilestoneKind.PumbilityGain);
         Assert.Equal(0, total.OldValue);
         Assert.True(Near(total.NewValue!.Value, stored.SkillRating));
@@ -1320,11 +1225,6 @@ public sealed class PlayerRatingSagaTests
             It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    /// <summary>
-    ///     A RISE player whose stored row already holds the pool their scores price at — what a
-    ///     quiet re-price leaves behind — with the milestone table saying whether PUMBILITY was
-    ///     ever announced to them on the mix.
-    /// </summary>
     private static (PlayerRatingSaga Saga, Guid UserId, Guid[] ChartIds, Mock<IPlayerMilestoneRepository> Milestones,
         PlayerStatsRecord Stored) RiseDebutSaga(bool hasAnnouncedPumbility)
     {
@@ -1396,7 +1296,6 @@ public sealed class PlayerRatingSagaTests
         m.Setup(c => c.GetCharts(mix, It.IsAny<DifficultyLevel?>(), It.IsAny<ChartType?>(),
                 It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(result);
-        // A season prices the same charts through its own overlay; flat until slice 4 writes one.
         m.Setup(c => c.GetCharts(mix, It.IsAny<SeasonId>(), It.IsAny<DifficultyLevel?>(), It.IsAny<ChartType?>(),
                 It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(result);
@@ -1408,10 +1307,6 @@ public sealed class PlayerRatingSagaTests
     [Trait("Verifies", "RATING-007")]
     public async Task RecalculateStatsIgnoresBrokenScoresEverywhere()
     {
-        // A walkoff must not move any stat: competitive level (partial scores deflate small
-        // accounts and deep partials on overrated charts would farm it), co-op rating (the
-        // plate-blind Phoenix formula would happily rate a broken co-op), or total rating.
-        // The stats computed with and without broken rows must be identical.
         var single = new ChartBuilder().WithType(ChartType.Single).WithLevel(15).Build();
         var hardSingle = new ChartBuilder().WithType(ChartType.Single).WithLevel(24).Build();
         var coOp = new ChartBuilder().WithType(ChartType.CoOp).WithLevel(3).Build();
@@ -1460,7 +1355,6 @@ public sealed class PlayerRatingSagaTests
         return m;
     }
 
-    /// <summary>A reader whose all-time and seasonal pools differ, so a pass can be told apart.</summary>
     private static Mock<IScoreReader> ScoresMockReturning(Guid userId, IEnumerable<RecordedPhoenixScore> allTime,
         SeasonId season, IEnumerable<RecordedPhoenixScore> seasonal, MixEnum mix = MixEnum.Phoenix)
     {
@@ -1475,11 +1369,6 @@ public sealed class PlayerRatingSagaTests
         new(chartId, score, plate, isBroken,
             new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero));
 
-    /// <summary>
-    ///     Pool expectations match to the cent, not bit-for-bit. Nothing rounds these any more, and
-    ///     two sums that reach the same value by different accumulation orders are not identical
-    ///     doubles — an == here fails on the last mantissa bit and says nothing useful.
-    /// </summary>
     private static bool Near(double actual, double expected)
     {
         return Math.Abs(actual - expected) < 0.005;

@@ -19,12 +19,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The Folder Levels config panel and the grid it drives. The panel's own job is the popover
-///     trigger and the cap; the greying-out is FolderGrid's, so it is pinned there directly —
-///     MudPopover renders its content into a provider that a component-under-test has no tree for
-///     (docs/design/folder-level-progression.md §6).
-/// </summary>
 public sealed class FolderLevelsConfigPanelTests : ComponentTestBase
 {
     private readonly Mock<IMediator> _mediator = new();
@@ -91,8 +85,6 @@ public sealed class FolderLevelsConfigPanelTests : ComponentTestBase
     [Trait("Verifies", "PROGWID-014")]
     public void AFullGridGreysTheCellsItCannotTakeAndKeepsThePickedOnesLive()
     {
-        // FolderGrid's own contract: a host at its cap greys the rest rather than looking live
-        // and swallowing the tap.
         var picked = new HashSet<int> { 20, 21, 22, 23 };
         var cut = RenderComponent<FolderGrid>(p => p
             .Add(g => g.IsSelected, (c, l) => c == ChartTypeCategory.Single && picked.Contains(l))

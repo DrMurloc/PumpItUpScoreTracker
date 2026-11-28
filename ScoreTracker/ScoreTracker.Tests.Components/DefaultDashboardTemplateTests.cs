@@ -5,13 +5,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The curated default (DefaultDashboardTemplate) is seeded blind by "Create", so a
-///     registry drift — a widget renamed, a size dropped, the cap lowered — would ship a
-///     broken first-run board that no one adds by hand. This pins it: every TypeId
-///     resolves, every size is one the widget actually supports, the configs round-trip
-///     to what we intend, and nothing pins a mix (D13: all follow the current mix).
-/// </summary>
 public sealed class DefaultDashboardTemplateTests
 {
     [Fact]
@@ -41,7 +34,6 @@ public sealed class DefaultDashboardTemplateTests
     [Trait("Verifies", "HOME-003")]
     public void IsTheAgreedLayoutInOrder()
     {
-        // Order is the Tetris packing — a change here is a deliberate layout change.
         var expected = new[]
         {
             ("pumbility", "1x2"),
@@ -61,7 +53,6 @@ public sealed class DefaultDashboardTemplateTests
     [Trait("Verifies", "HOME-003")]
     public void NoWidgetPinsAMix()
     {
-        // "Default Mix" = leave Mix null so every widget follows the page/current mix.
         foreach (var entry in DefaultDashboardTemplate.Entries)
         {
             switch (entry.TypeId)

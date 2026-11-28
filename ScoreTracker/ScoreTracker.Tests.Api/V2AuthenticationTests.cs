@@ -18,14 +18,6 @@ using ScoreTracker.Web.Security;
 
 namespace ScoreTracker.Tests.Api;
 
-/// <summary>
-///     How a caller proves who they are on api/v2. Two credentials, three ways of presenting them,
-///     and the rule that a tool never resolves to a user.
-///     <para>
-///         Field-tested into existence: a freshly minted tool key, put where v1 taught everyone to
-///         put a credential, came back 401 with nothing on screen explaining it.
-///     </para>
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed class V2AuthenticationTests
 {
@@ -97,11 +89,6 @@ public sealed class V2AuthenticationTests
         Assert.Equal("production", result.Principal.FindFirstValue(ToolKeyAuthenticationScheme.KeyNameClaim));
     }
 
-    /// <summary>
-    ///     The reason this file exists. v1 documented "personal token in the password box, anything
-    ///     for the username", so that is the first thing a maker tries with their new tool key —
-    ///     and rejecting it taught them only that the key was broken.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "APIAUTH-002")]
     public async Task AToolKeyInTheBasicPasswordPositionAlsoResolvesToTheTool()
@@ -114,10 +101,6 @@ public sealed class V2AuthenticationTests
         Assert.Equal("production", result.Principal.FindFirstValue(ToolKeyAuthenticationScheme.KeyNameClaim));
     }
 
-    /// <summary>
-    ///     A key minted before the prefix changed is still a key: the stored hash covers the whole
-    ///     string, so rotating what we mint must not 401 anyone holding an older one.
-    /// </summary>
     [Fact]
     public async Task AKeyOnTheOlderPrefixStillAuthenticates()
     {
@@ -137,7 +120,6 @@ public sealed class V2AuthenticationTests
         Assert.True(result.Principal.HasClaim(c => c.Type == ToolKeyAuthenticationScheme.PersonalTokenClaim));
     }
 
-    /// <summary>The mark is a token's, never a tool's — the trace keys its tiers on it.</summary>
     [Fact]
     [Trait("Verifies", "APIAUTH-001")]
     public async Task AToolNeverCarriesThePersonalTokenMark()
@@ -168,7 +150,6 @@ public sealed class V2AuthenticationTests
         Assert.False((await Authenticate(Basic("user", Guid.NewGuid().ToString()))).Succeeded);
     }
 
-    /// <summary>ISystemClock is obsolete but still the handler's constructor parameter.</summary>
 #pragma warning disable CS0618
     private sealed class FrozenClock : ISystemClock
     {

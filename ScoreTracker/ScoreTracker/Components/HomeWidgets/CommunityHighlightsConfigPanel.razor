@@ -34,8 +34,6 @@ else
 }
 
 <MudSwitch T="bool" @bind-Value="_includeOwnWins" Label="@L["Include my own wins"]" Color="Color.Primary" Class="mt-2"/>
-@* Off by default and off for every widget that already exists: an absent field on a dashboard
-   somebody configured months ago has to keep behaving exactly as it did. *@
 <MudSwitch T="bool" @bind-Value="_includeRivals" Label="@L["Include my rivals"]" Color="Color.Primary" Class="mt-2"/>
 
 <div class="d-flex justify-end gap-2 mt-4">

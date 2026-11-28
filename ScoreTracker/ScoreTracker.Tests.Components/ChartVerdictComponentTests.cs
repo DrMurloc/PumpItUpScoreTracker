@@ -8,11 +8,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The facts-to-words boundary: the verdict engine ships typed facets, these pin the
-///     sentences and chips they become. The pass-through localizer means assertions read
-///     the English keys directly.
-/// </summary>
 public sealed class ChartVerdictComponentTests : ComponentTestBase
 {
     [Fact]
@@ -39,10 +34,6 @@ public sealed class ChartVerdictComponentTests : ComponentTestBase
     [Fact]
     public void PlatesAssertNothingInProse()
     {
-        // Plates mostly restate scores, so a plate cannot know why a chart is hard. This
-        // used to read "a kill-spot signature" / "smooth attrition"; the facet now lives
-        // only as the verdict card's shape chip, which describes the distribution and
-        // draws no conclusion from it.
         var spiky = RenderComponent<VerdictSentence>(p => p.Add(s => s.Facet, new PlateResidualVerdict(-2)));
         var smooth = RenderComponent<VerdictSentence>(p => p.Add(s => s.Facet, new PlateResidualVerdict(2)));
 
@@ -56,7 +47,7 @@ public sealed class ChartVerdictComponentTests : ComponentTestBase
         var cut = RenderComponent<VerdictSentence>(p => p.Add(s => s.Facet, new PopulationVerdict(115, 71 / 115.0)));
 
         Assert.Contains("115", cut.Markup);
-        Assert.Contains("62", cut.Markup); // 71/115 rounds to 62%
+        Assert.Contains("62", cut.Markup);
     }
 
     [Fact]
@@ -78,7 +69,7 @@ public sealed class ChartVerdictComponentTests : ComponentTestBase
         Assert.Contains("Very hard to pass for its level", head.TextContent);
         var sub = cut.Find(".chart-verdict-sub");
         Assert.Contains("Most clears stall below SSS", sub.TextContent);
-        Assert.Contains("Very Hard", cut.Markup); // pass tier chip
+        Assert.Contains("Very Hard", cut.Markup);
         Assert.Contains("Plates · spiky", cut.Markup);
     }
 

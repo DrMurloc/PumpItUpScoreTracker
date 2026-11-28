@@ -12,12 +12,6 @@ using ScoreTracker.Tests.Integration.TestData;
 
 namespace ScoreTracker.Tests.Integration;
 
-/// <summary>
-///     The board players' pools the Hardmode census counts, against a real database
-///     (docs/design/hardmode-leaderboard.md §2, D35). The read joins one week's placements to the
-///     board dimension and the catalog, and a mocked repository cannot catch a filter that lets
-///     another week in.
-/// </summary>
 [Collection(IntegrationTestCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class OfficialPoolReaderTests : IAsyncLifetime
@@ -41,7 +35,6 @@ public sealed class OfficialPoolReaderTests : IAsyncLifetime
 
     private OfficialPoolReader Reader() => new(Snapshots(), _fixture.DbContextFactory);
 
-    /// <summary>A Phoenix 2 catalog chart, so the read's join to the mix's own level finds it.</summary>
     private async Task<Guid> Phoenix2Chart(int level)
     {
         var seeder = new TestDataSeeder(_fixture.DbContextFactory);
@@ -86,7 +79,6 @@ public sealed class OfficialPoolReaderTests : IAsyncLifetime
         }, CancellationToken.None);
         await snapshots.Seal(week1, Week1.AddMinutes(40), CancellationToken.None);
 
-        // Alice has been pushed off S21 since; Bob improved on it.
         var week2 = await snapshots.CreateRun(MixEnum.Phoenix2, false, Week2, CancellationToken.None);
         await snapshots.WritePlacements(week2, new[]
         {
@@ -95,7 +87,6 @@ public sealed class OfficialPoolReaderTests : IAsyncLifetime
         }, CancellationToken.None);
         await snapshots.Seal(week2, Week2.AddMinutes(40), CancellationToken.None);
 
-        // A third sweep is under way and has written Alice back onto S21, but it has not sealed.
         var inFlight = await snapshots.CreateRun(MixEnum.Phoenix2, false, Week3, CancellationToken.None);
         await snapshots.WritePlacements(inFlight, new[] { new PlacementRow(board21.Id, alice.Id, 1, 999_000) },
             CancellationToken.None);

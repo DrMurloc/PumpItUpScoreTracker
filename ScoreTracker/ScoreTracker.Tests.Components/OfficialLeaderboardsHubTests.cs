@@ -30,11 +30,6 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The Official Leaderboards hub views (docs/design/official-leaderboards-overhaul.md):
-///     each renders from its snapshot-backed query with honest empty states. The
-///     sweep-to-snapshot path is integration/E2E territory; these pin the rendering rules.
-/// </summary>
 public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
 {
     private readonly Mock<IMediator> _mediator = new();
@@ -45,17 +40,12 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartScoringLevelsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, double>());
-        // Every view mounts ChartDetailsDialog, and opening it reads the chart's video.
         _mediator.Setup(m => m.Send(It.IsAny<ScoreTracker.Catalog.Contracts.Queries.GetChartVideosQuery>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<ChartVideoInformation>());
         Services.AddSingleton(_mediator.Object);
-        // Every view mounts ChartDetailsDialog (closed) — it injects this.
         Services.AddSingleton(Mock.Of<IAdminNotificationClient>());
-        // Rankings and This Week glow you/community rows.
         Services.AddScoped<CommunityGlowReader>();
-        // Last: it reads the renderer, locking the service collection. The hub views run in
-        // an interactive circuit; SongImage/DifficultyBubble gate tooltips on RendererInfo.
         this.RenderInteractive();
     }
 
@@ -68,8 +58,6 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
 
     private static OfficialPlayerRecord Player(int id = 1, string name = "VOLTEDGE", bool linked = false) =>
         new(id, name, null, linked ? Guid.NewGuid() : null);
-
-    // ── This Week ────────────────────────────────────────────────────────────
 
     [Fact]
     [Trait("Verifies", "OFFICIAL-004")]
@@ -111,9 +99,8 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
             .Add(x => x.Mix, MixEnum.Phoenix2)
             .Add(x => x.Charts, new Dictionary<Guid, Chart> { [chart.Id] = chart }));
 
-        Assert.Contains("▲14", cut.Markup); // 31 → 17
+        Assert.Contains("▲14", cut.Markup);
         Assert.Contains("VOLTEDGE", cut.Markup);
-        // Net places leads the climber row; the board count is its context.
         Assert.Contains("+388 places", cut.Markup.Replace("<b>", "").Replace("</b>", ""));
         Assert.Contains("21 chart boards", cut.Markup);
         Assert.Contains("PG", cut.Markup);
@@ -155,15 +142,15 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
             .Add(x => x.Charts, new Dictionary<Guid, Chart> { [chart.Id] = chart }));
 
         var flat = cut.Markup.Replace("<b>", "").Replace("</b>", "");
-        Assert.Contains("1,847", flat); // 612 new + 1,235 upscored
-        Assert.Contains("+512", flat); // the gainer leads with value, not rank
+        Assert.Contains("1,847", flat);
+        Assert.Contains("+512", flat);
         Assert.Contains("#41 → #23", flat);
         Assert.Contains("NEWSTEP", flat);
-        Assert.Contains("+39 more", flat); // 41 debuts, two chips shown
-        Assert.Contains("Lv.21", flat); // #100 floor jumped a level...
+        Assert.Contains("+39 more", flat);
+        Assert.Contains("Lv.21", flat);
         Assert.Contains("Lv.22", flat);
-        Assert.Contains("held", flat); // ...while #1000 held
-        Assert.Contains("fell to its first SSS", flat); // the hype sentence tail
+        Assert.Contains("held", flat);
+        Assert.Contains("fell to its first SSS", flat);
         Assert.Contains("/OfficialLeaderboards/Players?player=NEWSTEP", cut.Markup);
     }
 
@@ -187,14 +174,12 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
 
         var cut = RenderComponent<HubThisWeek>(p => p.Add(x => x.Mix, MixEnum.Phoenix2));
 
-        // Collapsed: six chips and a button counting everything past them.
         Assert.Contains("FRESH6", cut.Markup);
         Assert.DoesNotContain("FRESH7", cut.Markup);
         Assert.Contains("+35 more", cut.Markup);
 
         cut.Find("button.olb-debut-chip").Click();
 
-        // Expanded: the whole class, nothing left to count.
         Assert.Contains("FRESH7", cut.Markup);
         Assert.Contains("FRESH41", cut.Markup);
         Assert.Empty(cut.FindAll(".olb-debut-chip.more"));
@@ -204,8 +189,6 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     [Trait("Verifies", "OFFICIAL-016")]
     public void ThisWeekDebutStripStillCountsALegacyCappedTail()
     {
-        // Weeks materialized before the storage cap was lifted hold fewer rows than the
-        // pulse total; the expansion shows what exists and keeps counting the rest.
         var record = new WeeklyHighlightsRecord(Week2, Week1,
             new[] { new OfficialMoverRecord(Player(), 31, 17, 18204.51m) },
             Array.Empty<OfficialBoardsClimbedRecord>(),
@@ -247,8 +230,6 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     [Trait("Verifies", "OFFICIAL-013")]
     public void ThisWeekDrawsWorldFirstBandsAsGradeArt()
     {
-        // A band is a picture everywhere else on the site; the world-first rows read the
-        // same way. The perfect game is a plate, every letter below it is letter art.
         var chart = MakeChart();
         _mediator.Setup(m => m.Send(It.IsAny<GetWeeklyHighlightsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new WeeklyHighlightsRecord(Week2, Week1,
@@ -270,14 +251,10 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
         Assert.Contains("letters/aaplus.png", cut.Markup);
     }
 
-    // ── What It Takes ────────────────────────────────────────────────────────
-
     [Fact]
     [Trait("Verifies", "RANKINGS-012")]
     public void WhatItTakesDrawsItsGradeLadderAsArtAndHidesAOneBoardPicker()
     {
-        // Phoenix publishes one PUMBILITY board, so there is nothing to pick between — the
-        // Board select would offer tabs the mix does not have.
         _mediator.Setup(m => m.Send(It.IsAny<GetWhatItTakesQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new WhatItTakesRecord(Week2, true, 1000,
                 new CutlineTierRecord(1000, 13000m, 100m, 23, 22, 21, 20),
@@ -312,8 +289,6 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
 
         Assert.NotEmpty(cut.FindAll(".mud-select"));
     }
-
-    // ── Rankings ─────────────────────────────────────────────────────────────
 
     [Fact]
     [Trait("Verifies", "RANKINGS-003")]
@@ -351,14 +326,13 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
 
         var cut = RenderComponent<HubRankings>(p => p.Add(x => x.Mix, MixEnum.Phoenix2));
 
-        // Compact card rows are the only rendering — the table and its density toggle are gone.
         Assert.Empty(cut.FindAll("table"));
         var card = Assert.Single(cut.FindAll(".olb-rank-card"));
         Assert.Contains("STARFORGE", card.TextContent);
         Assert.Contains("19,412.88", card.TextContent);
         Assert.Contains("Perfectionist", card.TextContent);
         Assert.Contains("▲1", card.TextContent);
-        Assert.DoesNotContain("241", card.TextContent); // the boards count came off the rankings view
+        Assert.DoesNotContain("241", card.TextContent);
     }
 
     [Fact]
@@ -371,8 +345,6 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
             .Returns(new User(me, "Me", true, null, new Uri("https://piu.test/me.png"), null));
         _mediator.Setup(m => m.Send(It.IsAny<GetMyCommunitiesQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<CommunityOverviewRecord>());
-        // These boards read rivals now too — by tag as well as by id, since a board-only rival
-        // is a row here rather than an absence. An unstubbed query hands back a null to enumerate.
         _mediator.Setup(m => m.Send(It.IsAny<GetMyRivalsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<RivalSubject>());
         _mediator.Setup(m => m.Send(It.IsAny<GetOfficialRankingsQuery>(), It.IsAny<CancellationToken>()))
@@ -386,17 +358,11 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
         var cut = RenderComponent<HubRankings>(p => p.Add(x => x.Mix, MixEnum.Phoenix2));
 
         var mine = Assert.Single(cut.FindAll(".olb-rank-card.olb-row-me"));
-        // Lists print the human half of the tag; the digits stay in the tooltip.
         Assert.Contains("DRMURLOC", mine.TextContent);
         Assert.DoesNotContain("#7222", mine.TextContent);
         Assert.Contains("DRMURLOC#7222", mine.InnerHtml);
     }
 
-    /// <summary>
-    ///     Phoenix serves one PUMBILITY board and ignores the tab parameter, so offering
-    ///     Singles and Doubles there would be three names for the same list. Phoenix 2 really
-    ///     does split, and keeps all four.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "RANKINGS-002")]
     public void PhoenixOffersOnlyTheBoardAndTheCoOpEstimate()
@@ -407,8 +373,6 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
                 new OfficialRankingRecord(1, null, Player(), 1040.25m, 100, null)
             }));
 
-        // MudSelect renders its items only once the popover opens, so the options are read
-        // off the component tree — asserting on markup here passes whatever the truth is.
         static string[] Options(IRenderedComponent<HubRankings> c) =>
             c.FindComponents<MudSelectItem<string>>().Select(i => i.Instance.Value!).ToArray();
 
@@ -461,18 +425,10 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
         var cut = RenderComponent<HubPlayers>(p => p.Add(x => x.Mix, MixEnum.Phoenix2));
 
         cut.WaitForAssertion(() => Assert.Contains("DRMURLOC#7222", cut.Markup));
-        // Your own tag wins outright — the top-of-the-board fallback never runs.
         _mediator.Verify(m => m.Send(It.IsAny<GetOfficialRankingsQuery>(), It.IsAny<CancellationToken>()),
             Times.Never);
     }
 
-    // ── Chart details ────────────────────────────────────────────────────────
-
-    /// <summary>
-    ///     The dialog is read off the component tree: with no dialog provider in the tree its
-    ///     content never mounts, so these facts pin what the section asks for rather than what the
-    ///     board inside it draws — that is ChartLeaderboardScopesTests' job.
-    /// </summary>
     private static ChartDetailsDialog Details(IRenderedFragment cut) =>
         cut.FindComponent<ChartDetailsDialog>().Instance;
 
@@ -511,7 +467,6 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
         Assert.True(dialog.Visible);
         Assert.Equal(chart.Id, dialog.Chart!.Id);
         Assert.Equal(ChartLeaderboardScopes.LeaderboardScope.Official, dialog.BoardScope);
-        // The section's Supplemented reading carries into the board it opens.
         Assert.True(dialog.BoardSupplemented);
     }
 
@@ -536,7 +491,6 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
         Assert.Equal(ChartLeaderboardScopes.LeaderboardScope.Official, Details(cut).BoardScope);
     }
 
-    /// <summary>The jacket is the tap target on a phone, where the song name is the first thing to go.</summary>
     [Fact]
     [Trait("Verifies", "DETAILS-001")]
     [Trait("Verifies", "OFFICIAL-015")]
@@ -560,8 +514,6 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
         Assert.True(Details(cut).Visible);
         Assert.Equal(chart.Id, Details(cut).Chart!.Id);
     }
-
-    // ── Players: Top 50 and the placement sheet ─────────────────────────────
 
     private static OfficialPlayerChartRecord Placement(Chart chart, double rating, int place = 3) =>
         new(chart.Id, place, null, 990_000, rating);
@@ -598,7 +550,6 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
             new Dictionary<Guid, Chart> { [single.Id] = single, [doubles.Id] = doubles });
 
         cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll(".olb-player-top50 .tier-chart-card").Count));
-        // MudSelect renders its items only once the popover opens, so they are read off the tree.
         Assert.Equal(new[] { "All", "Singles", "Doubles" },
             cut.FindComponents<MudSelectItem<string>>().Select(i => i.Instance.Value!).ToArray());
     }
@@ -616,10 +567,6 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
         Assert.Empty(cut.FindComponents<MudSelect<string>>());
     }
 
-    /// <summary>
-    ///     Co-op is no PUMBILITY pool, so a player whose only board rows are co-op has no Top 50 to
-    ///     show: no heading, no board select, no empty grid. Their placements still list.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "OPLAYER-012")]
     public async Task APlayerWithOnlyCoOpRowsHasNoTop50Section()
@@ -650,7 +597,6 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
             new Dictionary<Guid, Chart> { [doubles.Id] = doubles });
 
         cut.WaitForAssertion(() => Assert.Single(cut.FindAll(".olb-player-top50 .tier-chart-card")));
-        // MudSelect renders its items only once the popover opens, so they are read off the tree.
         var disabled = cut.FindComponents<MudSelectItem<string>>()
             .ToDictionary(i => i.Instance.Value!, i => i.Instance.Disabled);
         Assert.False(disabled["All"]);
@@ -668,7 +614,6 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
         var cut = await RenderPlayer(MixEnum.Phoenix2,
             ProfileWith(new[] { Placement(chart, 400) }, new OfficialPlayerPoolRecord("All", 400m, true)),
             new Dictionary<Guid, Chart> { [chart.Id] = chart });
-        // A compact card is one target: the click handler sits on the card, not on its jacket.
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".olb-player-top50 .tier-chart-card-compact")));
 
         await cut.Find(".olb-player-top50 .tier-chart-card-compact").ClickAsync(new MouseEventArgs());
@@ -704,7 +649,6 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
         var single = MakeChart("Single Song", ChartType.Single, 24);
         var doubles = MakeChart("Double Song", ChartType.Double, 24);
         var coop = MakeChart("Co-op Song", ChartType.CoOp, 3);
-        // PUMBILITY does not count a performance chart, so no board's Top 50 shows one.
         var performance = MakeChart("Performance Song", ChartType.SinglePerformance, 24);
         var profile = ProfileWith(new[]
             {
@@ -749,7 +693,6 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
             new OfficialPlayerPoolRecord("Singles", 9_000m, true));
         Assert.Contains("Only 2 of this player's charts are on the chart boards",
             shortAll.Find("[data-testid='olb-top50-short']").TextContent);
-        // Each board answers for its own pool: the singles fifty is accounted for.
         Assert.Empty(TopCharts("Singles", new OfficialPlayerPoolRecord("All", 18_000m, false),
             new OfficialPlayerPoolRecord("Singles", 9_000m, true)).FindAll("[data-testid='olb-top50-short']"));
         Assert.Empty(TopCharts("All", new OfficialPlayerPoolRecord("All", 770m, true))
@@ -772,17 +715,13 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
         var cut = TopFifty("All", new Dictionary<Guid, Chart> { [chart.Id] = chart }, Placement(chart, 389.62));
 
         var card = cut.Find(".tier-chart-card-compact");
-        // The card prints neither the song nor the score, so its accessible name carries both.
         var label = card.GetAttribute("aria-label");
         Assert.Contains("1948", label);
         Assert.Contains("990,000", label);
         Assert.NotNull(card.QuerySelector(".tier-chart-card-corner-start.pmb-corner-gain img"));
-        // The site's estimate, not a figure quoted from piugame's board, so it prints whole.
         Assert.Equal("390", card.QuerySelector(".tier-chart-card-compact-grade.tier-chart-card-corner")!
             .TextContent.Trim());
-        // Compact draws no score, so the tooltip carries it beside the value.
         Assert.Equal("390 · 990,000", cut.FindComponent<TierListChartCard>().Instance.TooltipNote);
-        // A board player's passes are theirs: no card wears the green frame that means yours.
         Assert.Empty(cut.FindAll(".tier-chart-card-pass"));
     }
 
@@ -796,16 +735,12 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
         var cut = TopFifty("All", new Dictionary<Guid, Chart> { [single.Id] = single, [doubles.Id] = doubles },
             Placement(single, 380), Placement(doubles, 390));
 
-        // The processor's own cuts over 390 and 380 (mean 385, sigma 5), named in the PUMBILITY
-        // Breakdown's vocabulary: these bands are what a chart is worth, best first.
         Assert.Equal(new[] { "Very High", "Low" },
             cut.FindAll(".tier-section-name").Select(n => n.TextContent).ToArray());
-        // Compact prints no song name; the difficulty bubble says which chart sits where.
         Assert.Equal("D24", cut.Find("[data-testid='olb-top50-section-VeryEasy'] img.difficulty-bubble")
             .GetAttribute("alt"));
         Assert.Equal("S24", cut.Find("[data-testid='olb-top50-section-Hard'] img.difficulty-bubble")
             .GetAttribute("alt"));
-        // Named, not folding: every header is a heading with nothing to press.
         Assert.Equal(2, cut.FindAll(".tier-section-header.tier-section-header-static").Count);
         Assert.Empty(cut.FindAll(".tier-section-header[role]"));
         Assert.Equal(2, cut.FindAll(".tier-section-body").Count);
@@ -825,15 +760,10 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
 
         Assert.Equal(2, cut.FindAll(".tier-chart-card-compact").Count);
         Assert.DoesNotContain("Unpriced Song", cut.Markup);
-        // Counted, the zero would have pulled the mean to 257 and filed both charts as High.
         Assert.Equal(new[] { "Very High", "Low" },
             cut.FindAll(".tier-section-name").Select(n => n.TextContent).ToArray());
     }
 
-    /// <summary>
-    ///     The co-op estimate is not PUMBILITY and moves only with the grade, so its fifty get the
-    ///     same compact cards and corners in one grid, with no PUMBILITY band names over them.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "RANKINGS-008")]
     public void TheCoOpTop50IsOneGridOfCompactCardsWithNoSections()
@@ -850,8 +780,6 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
                 .ToArray());
         Assert.Equal(2, cut.FindAll(".tier-chart-card-corner-start img").Count);
     }
-
-    // ── Popularity ───────────────────────────────────────────────────────────
 
     [Fact]
     [Trait("Verifies", "POPULAR-010")]
@@ -876,14 +804,9 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
         Assert.Contains("Papasito", cut.Markup);
         Assert.Contains("▲2", cut.Markup);
         Assert.Contains("olb-spark", cut.Markup);
-        Assert.Contains("＊", cut.Markup); // new-this-week marker
+        Assert.Contains("＊", cut.Markup);
     }
 
-    /// <summary>
-    ///     Most of the popularity board sits below level 20, where piugame keeps no chart board, so
-    ///     its charts open on the site's own board rather than an empty official one. The Official
-    ///     chip still reads the section's Supplemented switch, as it does from every other page.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "DETAILS-010")]
     [Trait("Verifies", "POPULAR-009")]
@@ -927,7 +850,6 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
 
         cut.FindAll("button").First(b => b.TextContent.Contains("Songs")).Click();
 
-        // One row for the song, ranked by its best chart (the D21 at place 2).
         Assert.Single(cut.FindAll(".olb-poprow"));
     }
 
@@ -936,8 +858,6 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
     [Trait("Verifies", "POPULAR-012")]
     public void PopularityHighlightsShowExtremesMoversAndTheRankedCount()
     {
-        // One folder keeps the heat graph unrendered (a single point per series) — chart
-        // internals are a JS concern; these facts pin the sections around it.
         var charts = new[] { "Alpha", "Bravo", "Charlie", "Delta", "Echo" }
             .Select(name => MakeChart(name, ChartType.Single, 20)).ToArray();
         _mediator.Setup(m => m.Send(It.IsAny<GetOfficialPopularityQuery>(), It.IsAny<CancellationToken>()))
@@ -958,9 +878,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
         Assert.Contains("Coldest Charts", cut.Markup);
         Assert.Contains("Biggest Movers", cut.Markup);
         Assert.Contains("5 charts ranked", cut.Markup);
-        // The coldest trio prints its place over the board size.
         Assert.Contains("/ 5", cut.Markup);
-        // Delta's 1 → 4 fall is the biggest move; Charlie debuts with the star marker.
         Assert.Contains("▼3", cut.Markup);
         Assert.Contains("＊ #3", cut.Markup);
     }
@@ -983,7 +901,6 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
         cut.InvokeAsync(() => cut.Instance.ClearFolder());
         cut.FindAll("button").First(b => b.TextContent.Contains("Songs")).Click();
         Assert.DoesNotContain("Hottest Charts", cut.Markup);
-        // The ranked-count caption is a charts-view concept too.
         Assert.DoesNotContain("charts ranked", cut.Markup);
     }
 
@@ -1002,7 +919,6 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
         var singles = HubPopularity.FolderWeight(ranked, ChartType.Single, 100);
         var doubles = HubPopularity.FolderWeight(ranked, ChartType.Double, 100);
 
-        // (100−10)+(100−20)=170 for S20; the lone S29 sums small on its own — no floor.
         Assert.Equal(new[] { (20, 170L), (29, 50L) }, singles);
         var d = Assert.Single(doubles);
         Assert.Equal((20, 70L), d);
@@ -1015,7 +931,6 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
         {
             (MakeChart("A", ChartType.Single, 20), 10),
             (MakeChart("B", ChartType.Single, 20), 20),
-            // D29's lone chart plots wherever it sits — no folder trend to read.
             (MakeChart("Lone", ChartType.Single, 29), 500)
         };
 
@@ -1042,8 +957,6 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
         var singles = HubPopularity.FolderHeat(ranked, ChartType.Single, 1000);
         var doubles = HubPopularity.FolderHeat(ranked, ChartType.Double, 1000);
 
-        // Linear-interpolated quartiles over places [10,20,400] and [100,200], as board
-        // percentiles of 1,000.
         Assert.Equal(new[] { (20, 2.0m, 1.5m, 21.0m), (22, 15.0m, 12.5m, 17.5m) }, singles);
         var d = Assert.Single(doubles);
         Assert.Equal((20, 50.0m, 50.0m, 50.0m), d);
@@ -1077,16 +990,12 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
         Assert.Equal(2, cut.FindAll(".olb-poprow").Count);
     }
 
-    // ── Players ──────────────────────────────────────────────────────────────
-
     [Fact]
     [Trait("Verifies", "OPLAYER-010")]
     public void PlayersViewRendersProfileTilesAfterSelection()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetOfficialPlayerNamesQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { "NIMBUS9" });
-        // A single history point keeps the ApexCharts pair unrendered — chart internals are
-        // a JS concern, not this fact's; the tiles are.
         _mediator.Setup(m => m.Send(It.IsAny<GetOfficialPlayerProfileQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new OfficialPlayerProfileRecord(Player(9, "NIMBUS9"),
                 RecapPlayerType.Competitive, 17903.40m, 8, 1, 182, 4, 1, 61,

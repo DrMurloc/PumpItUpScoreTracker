@@ -13,11 +13,6 @@
 @using ScoreTracker.Web.Services.HomeDashboard
 @using ScoreTracker.Web.Services.Theming
 
-@* Daily Step (docs/specs/weekly-challenge/daily-step.md): the shared daily chart as a leaderboard card. 1x1 shows the
-   top three plus your row; the taller sizes scroll the whole board (up to 50) with your row pinned when
-   you sit past it. Your row glows blue, anyone from your communities glows green. Record and the full
-   dialog ride the host's title-bar slot to keep the body all leaderboard. *@
-
 @if (!_hasContent)
 {
     <div class="dash-widget-message">
@@ -59,7 +54,6 @@ else
                     @RowFragment(row)
                 }
             </div>
-            @* Your row always floats at the bottom so your standing is visible without scrolling. *@
             @if (_myRow != null)
             {
                 <div class="dash-lb-pinned">
@@ -70,7 +64,6 @@ else
         }
         else
         {
-            @* 1x1 is a glance: a short top-three on the left, your standing on the right. *@
             <div class="dash-daily-split">
                 <div class="dash-daily-top3">
                     @for (var p = 1; p <= 3; p++)
@@ -102,7 +95,6 @@ else
         }
     </div>
 
-    @* Host-less fallback (bare renders / component tests): the controls the header slot normally holds. *@
     @if (HeaderSlot == null && !EditMode && CurrentUser.IsLoggedIn)
     {
         <div class="dash-daily-controls">@HeaderControls</div>
@@ -110,10 +102,6 @@ else
     }
     </div>
 
-    @* Both dialogs live outside the dash-refreshable wrapper: its dim is an opacity, which
-       fades a dialog and its scrim with the body and traps their z-index in this cell's
-       stacking context. They keep their own null guard — the record dialog's title reads the
-       chart, which is exactly what the wrapper's branch used to guarantee. *@
     @if (_chart != null)
     {
     <MudDialog @bind-Visible="_recordOpen" Options="RecordDialogOptions">
@@ -155,14 +143,10 @@ else
     [Parameter] public MixEnum EffectiveMix { get; set; }
     [Parameter] public bool EditMode { get; set; }
 
-    /// <summary>Shell render contract (§2.2): chart rows raise the shared ChartDetailsDialog.</summary>
     [Parameter] public EventCallback<ChartClickContext> OnChartClick { get; set; }
 
-    /// <summary>Bumped by the host's refresh control; part of the five-param render contract.</summary>
     [Parameter] public int RefreshToken { get; set; }
 
-    /// <summary>Opt-in title-bar slot (§2.3): Record + full-leaderboard controls ride here so the body
-    /// is all board. Null on bare renders, where the fallback puts them back in the body.</summary>
     [CascadingParameter] private WidgetHeaderSlot? HeaderSlot { get; set; }
 
     private const int BoardCap = 50;
@@ -216,7 +200,6 @@ else
         </span>
     </div>;
 
-    // Grade at a glance — "PG" for a Perfect Game, otherwise the letter grade ("SSS+", "SS", …).
     private string GradeText(DailyStepEntry e) =>
         e.Plate == PhoenixPlate.PerfectGame ? "PG" : e.Score.LetterGradeFor(_mix).GetName();
 
@@ -259,8 +242,6 @@ else
             _rivalIds = await CommunityGlow.GetMyRivalIds(_mix);
 
             var board = await Mediator.Send(new GetDailyStepQuery(_mix));
-            // Resolve into a local first: clearing the fields up front would blank the current
-            // board across the awaits below, and a reload renders the current content (dimmed).
             Chart? chart = null;
             if (board != null)
             {
@@ -285,13 +266,9 @@ else
             _hasContent = true;
         }
 
-        // Every param set (not only on reload) so an EditMode toggle re-evaluates the header slot.
         UpdateHeaderSlot();
     }
 
-    // Takes the chart rather than reading the field, and publishes it with the board it
-    // belongs to: assigning _chart up front would leave today's chart sitting above
-    // yesterday's rows for the length of these two queries (§2.3).
     private async Task ReloadBoardData(Chart chart)
     {
         var me = CurrentUser.User.Id;
@@ -300,14 +277,10 @@ else
         var users = (await Users.GetUsers(entries.Select(e => e.UserId).Distinct().ToArray()))
             .ToDictionary(u => u.Id);
 
-        // Limbo ranks passing runs ascending; a normal day ranks highest-first, broken last.
         var ordered = (_isLimbo
                 ? entries.Where(e => !e.IsBroken).OrderBy(e => (int)e.Score)
                 : entries.OrderBy(e => e.IsBroken).ThenByDescending(e => (int)e.Score))
             .ToArray();
-        // Rows on the same score share a place and the next place skips past the tie, so two
-        // perfect games are both #1 and the score under them is #3. A pass and a broken run on
-        // the same score are not a tie: passes rank first.
         var rows = new List<Row>(ordered.Length);
         for (var i = 0; i < ordered.Length; i++)
         {

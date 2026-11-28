@@ -5,17 +5,6 @@ using ScoreTracker.Tests.Integration.Fixtures;
 
 namespace ScoreTracker.Tests.Integration;
 
-/// <summary>
-///     A leaked personal note is the worst thing this feature can do, and every suite above this
-///     one runs on mocked ports — a mock records that the handler asked for the right audience,
-///     never that the SQL honoured it. A repository whose WHERE clause is missing, or keyed to the
-///     wrong column, passes all of them.
-///     <para>
-///         So: a decoy account holds a note and a club comment on the same chart as everybody else,
-///         and no other reader's query may return either, under any scope or sort. This is the
-///         shape <c>AccountPurgeTests</c> uses for the same reason.
-///     </para>
-/// </summary>
 [Collection(IntegrationTestCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class ChartCommentAudienceTests : IAsyncLifetime
@@ -40,7 +29,6 @@ public sealed class ChartCommentAudienceTests : IAsyncLifetime
     {
         await _fixture.ResetAsync();
 
-        // The decoy writes into every audience there is, on the chart everyone is reading.
         await Save(Comment.Post(Chart, _decoy, CommentAudience.Private, "left foot leads the 2:01 drill", Now));
         await Save(Comment.Post(Chart, _decoy, CommentAudience.Community(Club), "club only", Now));
         await Save(Comment.Post(Chart, _decoy, CommentAudience.Public, "public and fine", Now));
@@ -86,9 +74,6 @@ public sealed class ChartCommentAudienceTests : IAsyncLifetime
     [Trait("Verifies", "NOTE-001")]
     public async Task ASignedOutReaderGetsNothingRatherThanEverybodysNotes()
     {
-        // Guid.Empty is what a signed-out reader arrives as. If the predicate were written as
-        // "UserId == viewerId" alone this would still be empty by luck; the explicit guard is
-        // there so it stays empty when somebody seeds a row under Guid.Empty.
         Assert.Empty(await Repository.GetForChart(Chart, CommentAudience.Private, Guid.Empty,
             CommentSort.Top, 20));
     }
@@ -110,8 +95,6 @@ public sealed class ChartCommentAudienceTests : IAsyncLifetime
     [Trait("Verifies", "NOTE-001")]
     public async Task CountRootsCountsWithTheSameGateTheReadUses()
     {
-        // A count that ignored the audience would tell a stranger there are notes to open — which
-        // is a smaller leak than the text and still a leak.
         Assert.Equal(0, await Repository.CountRoots(Chart, CommentAudience.Private, _stranger));
         Assert.Equal(1, await Repository.CountRoots(Chart, CommentAudience.Private, _decoy));
     }
@@ -148,7 +131,6 @@ public sealed class ChartCommentAudienceTests : IAsyncLifetime
         var root = Assert.Single(rows, r => r.ParentCommentId == null);
         Assert.Equal(loud.Id, root.Id);
         Assert.Equal(1, root.Votes);
-        // One root asked for, and its reply still arrives: replies are not what the page bounds.
         Assert.Single(rows, r => r.ParentCommentId == loud.Id);
     }
 

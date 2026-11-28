@@ -15,10 +15,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     One score, and what the row says about it. Standing reads as a PLACE rather than a share
-///     of the cohort — the same fact the Discord card already prints, in the same words.
-/// </summary>
 public sealed class SessionScoreRowTests : ComponentTestBase
 {
     private static readonly Guid Session = Guid.NewGuid();
@@ -31,8 +27,6 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     [Trait("Verifies", "SESSION-016")]
     public void StandingIsAPlaceInsideTheWholeCohort()
     {
-        // Twelve peers scored higher, so you are thirteenth. The denominator keeps everyone,
-        // yourself included: a place is a position inside a population you belong to.
         var row = Render(Score(972000, null, standing: Standing(94, 12, 0)));
 
         Assert.Contains("#13 of 94 peers", row.Markup);
@@ -51,8 +45,6 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     [Trait("Verifies", "SESSION-016")]
     public void APerfectGameCountsWhoElseHoldsItRatherThanRankingEveryoneFirst()
     {
-        // Four hold the PG including you, out of a 94-strong cohort. Both numbers drop one:
-        // "peers" is the other people at your level.
         var row = Render(Score(PerfectGame, null, standing: Standing(94, 0, 4)));
 
         Assert.Contains("3 of 93 peers have it", row.Markup);
@@ -62,7 +54,6 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     [Trait("Verifies", "SESSION-016")]
     public void ALonePerfectGameFallsBackToThePlace()
     {
-        // "0 of 93 peers have it" is a worse way of saying first, so the place says it instead.
         var row = Render(Score(PerfectGame, null, standing: Standing(94, 0, 1)));
 
         Assert.Contains("#1 of 94 peers", row.Markup);
@@ -73,7 +64,6 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     [Trait("Verifies", "SESSION-016")]
     public void AScoreWithNoCohortSaysNothingAboutStanding()
     {
-        // Plain ink and no standing line; the popover is where the absence gets explained.
         var row = Render(Score(876300, null));
 
         Assert.Empty(row.FindAll("[data-testid='session-row-standing']"));
@@ -84,8 +74,6 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     [Trait("Verifies", "SESSION-014")]
     public void TheScoreQualityBadgeIsGoneNowThatThePlacePrintsBeneathIt()
     {
-        // The flag still exists and still rides the Discord card; the glyph said "top 10% among
-        // comparable players", which is what the standing line now states outright.
         var row = Render(Score(972000, null, HighlightFlags.ScoreQuality90, standing: Standing(94, 4, 0)));
 
         Assert.DoesNotContain("📊", row.Markup);
@@ -113,10 +101,6 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     [Trait("Verifies", "SESSION-014")]
     public void TheImproverReadoutCarriesWhatTheScoreRatedAndHowFarOverAndTheArrowIsGone()
     {
-        // A Single at level 21 scoring 985,000 rates 21 + (985000-965000)/17500 = 22.14, then
-        // the Singles multiplier for 20+ takes it to 22.5. Against a baseline of 22.2 that is
-        // +0.3 — and both halves come from one stored number plus a pure function. The ⬆ glyph
-        // retired with D47: the readout says the same fact as a number.
         var row = Render(Score(985000, new HighlightDetail(CompetitiveBaseline: 22.2),
             HighlightFlags.CompetitiveImprover));
 
@@ -128,7 +112,6 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     [Trait("Verifies", "SESSION-014")]
     public void MovementUnderATwentiethOfALevelIsNotWorthSaying()
     {
-        // "+0.0" is recomputation noise wearing a plus sign.
         var row = Render(Score(985000, new HighlightDetail(CompetitiveBaseline: 22.48),
             HighlightFlags.CompetitiveImprover));
 
@@ -139,8 +122,6 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     [Trait("Verifies", "SESSION-014")]
     public void WithoutACapturedBaselineTheImproverShowsNothing()
     {
-        // Pre-baseline rows used to render a bare ⬆; with the glyph retired (D47) the flag has
-        // no visible form here — it still rides the model and the Discord card.
         var row = Render(Score(985000, null, HighlightFlags.CompetitiveImprover));
 
         Assert.DoesNotContain("⬆", row.Markup);
@@ -177,8 +158,6 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     [Trait("Verifies", "SESSION-019")]
     public void AStageBreaksStripIsAReadoutNotAWayIn()
     {
-        // The counts are real and render; the breakdown is a story against 1,000,000 that a
-        // partial run does not have, so the strip has nowhere to go (D44).
         var stageBreak = StageBreak(judgedNotes: 362, chartNoteCount: 1163);
         stageBreak = stageBreak with
         {
@@ -195,8 +174,6 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     [Fact]
     public void APerfectGameGlowsUnderTheDefaultRuleEvenWhenTheWholeCohortSharesIt()
     {
-        // The default glow rule is the top 10%, and a million is inside any top-N rule. The
-        // standing line keeps the honest shared-PG fact alongside it.
         var row = Render(Score(PerfectGame, null, standing: Standing(94, 0, 60)));
 
         Assert.Contains(ThemeScales.ScoreGlowClass, row.Markup);
@@ -206,8 +183,6 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     [Fact]
     public void APerfectGameNoPeerHasPassedStillGlows()
     {
-        // No peer has passed the chart, so nothing measured the score — but a million is the
-        // ceiling, and the top-N rules light it whether or not anyone stood beside it.
         var row = Render(Score(PerfectGame, null));
 
         Assert.Contains(ThemeScales.ScoreGlowClass, row.Markup);
@@ -217,8 +192,6 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     [Trait("Verifies", "SESSION-016")]
     public void ABrokenRowNeverPrintsAStanding()
     {
-        // Whatever detail reaches a broken row describes a score the run never achieved —
-        // pinning keeps detail off these rows, and the row itself agrees.
         var broken = Score(400000, null, standing: Standing(94, 12, 0));
         broken = broken with { Row = broken.Row with { IsBroken = true, Classification = ScoreEventClassification.Break } };
 
@@ -254,8 +227,6 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     [Trait("Verifies", "SESSION-014")]
     public void AChartInThePoolThatGainedNothingWearsNoBadge()
     {
-        // The crown is a standing fact — a chart can sit in your top 50 all night having added
-        // nothing. That is the whole reason the gain is captured separately.
         var row = Render(Score(972000, new HighlightDetail(PumbilityRank: 12),
             HighlightFlags.PumbilityTop50));
 
@@ -267,8 +238,6 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     [Trait("Verifies", "HISTORY-009")]
     public void AStageBreakSaysSoAndHowFarTheRunGot()
     {
-        // 362 notes judged of 1,163: the row prints the phrase and the share where a grade, plate
-        // and number would sit — no grade image, no number, no glow.
         var row = Render(StageBreak(judgedNotes: 362, chartNoteCount: 1163));
 
         Assert.Contains("Stage break · 31% in", row.Markup);
@@ -281,8 +250,6 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     [Trait("Verifies", "HISTORY-009")]
     public void AStageBreakWithNoBreakdownOrNoNoteCountKeepsThePlainPhrase()
     {
-        // A best-list stage break carries no breakdown; a chart nobody has passed carries no count.
-        // Either way the row says what it knows and invents no figure.
         var noBreakdown = Render(StageBreak(judgedNotes: null, chartNoteCount: 1163));
         var noCount = Render(StageBreak(judgedNotes: 362, chartNoteCount: null));
 
@@ -296,8 +263,6 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     [Trait("Verifies", "HISTORY-009")]
     public void ANamedPassCommandReplacesThePhraseWithItsOwnArt()
     {
-        // The badge already says the run was cut short and by what, so the words go and the line
-        // keeps only how far it got.
         var row = Render(StageBreak(judgedNotes: 811, chartNoteCount: 1000, isNonLifebarBreak: true,
             passGrade: "SSS+"));
 
@@ -321,8 +286,6 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     [Trait("Verifies", "HISTORY-009")]
     public void AnUnnamedBreakOnSinglesBlamesTheOtherPad()
     {
-        // A Pass command applies to both sides of the cabinet and cannot be set per side, so
-        // somebody else's target ending your run is the common explanation here.
         var row = Render(StageBreak(judgedNotes: 7, chartNoteCount: 1092, isNonLifebarBreak: true,
             chartType: ChartType.Single));
 
@@ -334,8 +297,6 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     [Trait("Verifies", "HISTORY-009")]
     public void AnUnnamedBreakOnSinglePerformanceBlamesTheOtherPadToo()
     {
-        // SP is one pad, like a Single — the other pad can hold another player whose Pass
-        // command ends this run.
         var row = Render(StageBreak(judgedNotes: 200, chartNoteCount: 800, isNonLifebarBreak: true,
             chartType: ChartType.SinglePerformance));
 
@@ -346,7 +307,6 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     [Trait("Verifies", "HISTORY-009")]
     public void AnUnnamedBreakOnDoublesAdmitsItDoesNotKnow()
     {
-        // Both pads are the player's own, so the other-pad explanation is off the table.
         var row = Render(StageBreak(judgedNotes: 1081, chartNoteCount: 1234, isNonLifebarBreak: true,
             chartType: ChartType.Double));
 
@@ -383,11 +343,6 @@ public sealed class SessionScoreRowTests : ComponentTestBase
         return new SessionScore(row, chart, HighlightFlags.None, null);
     }
 
-    /// <summary>
-    ///     A live standing the way the reader hands one over: <paramref name="count" /> is the
-    ///     cohort including you, so one fewer peer passed it; a Perfect Game count also included
-    ///     you in the captured shape these fixtures were written in.
-    /// </summary>
     private static PeerStanding Standing(int count, int better, int pg = 0) =>
         new(count - 1, count - 1, better, pg > 0 ? pg - 1 : 0, 0, Array.Empty<PeerStandingSource>(), null);
 
@@ -406,8 +361,6 @@ public sealed class SessionScoreRowTests : ComponentTestBase
     [Trait("Verifies", "SESSION-017")]
     public void TheBubbleComesBeforeTheJacketAndTheScoreIsStacked()
     {
-        // UX rule 3 (owner, 2026-09-05): bubble, then jacket, then the words; and a score is the
-        // stacked grade-and-plate so the song name keeps its width on a phone.
         var row = Render(Score(972000, null));
 
         var images = row.FindAll("img").Select(i => i.GetAttribute("src") ?? string.Empty).ToList();

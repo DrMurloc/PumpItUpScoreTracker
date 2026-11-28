@@ -1,10 +1,6 @@
 @namespace ScoreTracker.Web.Components
 @using ScoreTracker.Web.Enums
 
-@* The draft-mode armed action (docs/design/randomizer-overhaul.md): what tapping a
-   card does — Protect or Veto, nothing else (details live on the comfortable/table
-   views, field-test round 7). Loud on purpose — on a staff tablet in player hands,
-   the room reads the active mode at arm's length (VETO fills red). *@
 <div class="armed-selector @(Loud ? "armed-selector-loud" : string.Empty)" role="radiogroup"
      aria-label="@L["Tap a card to"]">
     <span class="armed-selector-label">@L["Tap a card to"]</span>
@@ -24,7 +20,6 @@
 
     [Parameter] public EventCallback<ArmedAction> ValueChanged { get; set; }
 
-    /// <summary>Oversized targets + filled states for the shared staff tablet.</summary>
     [Parameter] public bool Loud { get; set; }
 
     private string ButtonClass(ArmedAction action)

@@ -23,13 +23,6 @@ using ScoreTracker.Tests.Integration.TestData;
 
 namespace ScoreTracker.Tests.Integration;
 
-/// <summary>
-///     Seasons slice 1a (docs/design/seasons.md D12, §6.4): every season-discriminated table carries
-///     a query filter named AllTime, so a season row is invisible to every existing read until a
-///     reader drops that filter by name. Each test plants a season row beside an all-time one and asks
-///     the real reader, including the one raw-SQL path the filter cannot cover. The API approval suite
-///     mocks the mediator and cannot see a row, which is why this proof lives here.
-/// </summary>
 [Collection(IntegrationTestCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class SeasonFilterTests : IAsyncLifetime
@@ -50,7 +43,6 @@ public sealed class SeasonFilterTests : IAsyncLifetime
     public Task InitializeAsync() => _fixture.ResetAsync();
     public Task DisposeAsync() => Task.CompletedTask;
 
-    // A fresh cache per repository, so every read here goes to the database.
     private EFPhoenixRecordsRepository Records() =>
         new(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()), Mock.Of<IChartRepository>(),
             new EFXXChartAttemptRepository(_fixture.DbContextFactory), Mock.Of<IMediator>(),
@@ -78,8 +70,6 @@ public sealed class SeasonFilterTests : IAsyncLifetime
         var chartId = await _seed.SeedPhoenixChartAsync(20);
         await Records().UpdateBestAttempt(MixEnum.Phoenix, userId,
             new RecordedPhoenixScore(chartId, PhoenixScore.From(950_000), PhoenixPlate.SuperbGame, false, Now));
-        // A better score, but the season's — a reader that leaked it would print a best the player
-        // never set all-time.
         await Plant(new PhoenixRecordEntity
         {
             Id = Guid.NewGuid(), UserId = userId, ChartId = chartId, MixId = TestDataSeeder.PhoenixMixId,
@@ -153,9 +143,6 @@ public sealed class SeasonFilterTests : IAsyncLifetime
         var staple = await _seed.SeedPhoenixChartAsync(20);
         var mostHeld = new[] { new HardmodeChartRecord(staple, ChartType.Single, 20, 900, 40, 50, 12) };
         await repository.Replace(MixEnum.Phoenix, census, mostHeld, Now, CancellationToken.None);
-        // The copy a season takes at its roll (D31): the weekly census must neither read nor
-        // delete it, or the season's locked list would drift with the all-time one. The most-held
-        // end (hardmode-leaderboard.md D32) carries the same season key and must behave the same.
         await Plant(new HardmodeChartEntity
         {
             SeasonId = Fall2026, MixId = MixIds.For(MixEnum.Phoenix), ChartId = seasonal, Level = 21, Points = 1,
@@ -191,9 +178,6 @@ public sealed class SeasonFilterTests : IAsyncLifetime
             RecordedDate = Now
         });
 
-        // Warm takes the everyone statement — the one tuned from five minutes to fifteen seconds and
-        // the busier of the store's two raw reads. The score written behind the warm proves the read
-        // below was served from it rather than fetched again through the named-few statement.
         var store = new PeerScoreStore(_fixture.DbContextFactory);
         await store.Warm(MixEnum.Phoenix, CancellationToken.None);
         await Records().UpdateBestAttempt(MixEnum.Phoenix, userId,
@@ -204,8 +188,6 @@ public sealed class SeasonFilterTests : IAsyncLifetime
         Assert.Equal(950_000, (int)Assert.Single(peers).Score);
     }
 
-    // Slice 1b: the reads that name a season drop the AllTime filter by name and see that season's
-    // rows instead (docs/design/seasons.md D12, §12.3) — a second row per chart, never the first one.
     [Fact]
     public async Task AReadThatNamesTheSeasonSeesTheSeasonsRowAndNotTheAllTimeOne()
     {
@@ -214,7 +196,6 @@ public sealed class SeasonFilterTests : IAsyncLifetime
         var records = Records();
         await records.UpdateBestAttempt(MixEnum.Phoenix, userId,
             new RecordedPhoenixScore(chartId, PhoenixScore.From(950_000), PhoenixPlate.SuperbGame, false, Now));
-        // The season's pool starts empty, so a lower score is still its best.
         await records.UpdateBestAttempt(MixEnum.Phoenix, userId,
             new RecordedPhoenixScore(chartId, PhoenixScore.From(900_000), PhoenixPlate.RoughGame, false, Now), Fall);
 
@@ -251,8 +232,6 @@ public sealed class SeasonFilterTests : IAsyncLifetime
 
         await records.UpdateBestAttempt(MixEnum.Phoenix, userId,
             new RecordedPhoenixScore(chartId, PhoenixScore.From(900_000), PhoenixPlate.RoughGame, false, Now), Fall);
-        // The mix wipe is one delete that crosses seasons: it drops every filter rather than
-        // running once per season it cannot enumerate from the Ledger.
         await records.DeleteAllForUser(userId, MixEnum.Phoenix);
 
         Assert.Equal(0, await CountPastTheFilter<PhoenixRecordEntity>(Fall2026));
@@ -285,7 +264,6 @@ public sealed class SeasonFilterTests : IAsyncLifetime
         Assert.Equal(0, allTime.TotalPumbility);
         Assert.Equal(userId, Assert.Single(seasonIds));
 
-        // The mix wipe takes every season's row in one delete.
         await fresh.DeleteStats(MixEnum.Phoenix2, userId, CancellationToken.None);
 
         Assert.Equal(0, await CountPastTheFilter<PlayerStatsEntity>(Fall2026));
@@ -318,7 +296,6 @@ public sealed class SeasonFilterTests : IAsyncLifetime
     public async Task TheChartDictionaryOverlaysTheSeasonRatingWithoutMovingTheFolder()
     {
         var chartId = await _seed.SeedPhoenixChartAsync(22);
-        // The roll rated this 22 a 21 for the season (D33): priced at 21, still filed under 22.
         await Plant(new ChartSeasonEntity
         {
             SeasonId = Fall2026, MixId = TestDataSeeder.PhoenixMixId, ChartId = chartId, Level = 21, PrintedLevel = 22,

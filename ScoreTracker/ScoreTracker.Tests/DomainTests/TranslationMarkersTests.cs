@@ -82,8 +82,6 @@ public sealed class TranslationMarkersTests
     [Trait("Verifies", "XLATE-010")]
     public void ASourceThatAlreadyReadsLikeALinkMayEchoIt()
     {
-        // A bare host the caller's parser never lifted (no scheme) rides through as ordinary
-        // text, and the rendering echoing it back is not an invention.
         Assert.Null(TranslationMarkers.Violation("try www.piugame.com maybe", "prueba www.piugame.com quizá"));
     }
 

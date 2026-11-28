@@ -100,8 +100,6 @@ public sealed class AccountPurgeCoverageTests
 
     private static IEnumerable<(string Owner, Type Entity)> UserKeyedEntities()
     {
-        // ScoreTracker.Data holds Identity's user tables: they predate the vertical split and
-        // still hang off the shared context's DbSet properties.
         var sources = Verticals.Append(("Identity(Data)", typeof(ChartAttemptDbContext).Assembly));
         foreach (var (owner, assembly) in sources)
         foreach (var type in assembly.GetTypes())
@@ -131,11 +129,7 @@ public sealed class AccountPurgeCoverageTests
     [Fact]
     public void MassTransitResolvesEveryVerticalConsumer()
     {
-        // The per-vertical tripwires name specific consumer types, so a consumer added to an
-        // already-covered vertical slips past them — which is how the purge consumers would
-        // have gone unregistered. This asks the question generically instead.
         var services = new ServiceCollection();
-        // The same hook list the host calls, so this checks what production registers.
         services.AddMassTransit(x =>
         {
             VerticalConsumers.AddAll(x);

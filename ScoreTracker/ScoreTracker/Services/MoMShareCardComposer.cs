@@ -7,17 +7,8 @@ using ScoreTracker.Web.Services.Theming;
 
 namespace ScoreTracker.Web.Services;
 
-/// <summary>
-///     The session's share image (docs/design/march-of-murlocs.md D25): the tier-list card, its
-///     rows the twenty-minute sections of the session, its tiles composed by the same
-///     ShareCardComposer every other card uses under the same remembered options — with the
-///     session points in the corner where the tier-list card prints PUMBILITY, and the three
-///     options that mean nothing on a session (To Do, Top 50, Passed in other mixes) forced off.
-///     The renderer is the shared SkiaShareCardRenderer; nothing here draws.
-/// </summary>
 public static class MoMShareCardComposer
 {
-    /// <summary>The options a session card is drawn under: the remembered ones, less the three that do not apply (D25).</summary>
     public static ShareCardOptions ForSession(ShareCardOptions options)
     {
         return options with { BoundaryTodo = false, BoundaryOtherMixes = false, BoundaryTop50 = false, ExpectedGains = false };
@@ -34,7 +25,6 @@ public static class MoMShareCardComposer
         return Card(view, o, palette, date, localizer, rows);
     }
 
-    /// <summary>The dialog's example: the first few charts as one row, under the options the download will use.</summary>
     public static TierListShareCard? Sample(MoMSessionView view, ShareCardOptions options, MixPalette palette,
         string date, IStringLocalizer<App> localizer)
     {
@@ -53,8 +43,6 @@ public static class MoMShareCardComposer
             InTop50Type: false, InTop50Combined: false, Gain: null, ExpectedScore: null, CurrentPumbility: null,
             Skills: null, BubbleUrl: ShareCardImages.DifficultyBubble(chart.Chart));
         var tile = ShareCardComposer.Compose(facts, options, mix, palette);
-        // The corner is the session's currency: points, whole, in the primary — where the
-        // tier-list card prints a PUMBILITY value.
         return options.Pumbility
             ? tile with { CornerLabel = chart.SessionScore.ToString("N0"), CornerHex = palette.Primary }
             : tile;

@@ -100,7 +100,6 @@ public sealed class PeerStandingPopoverTests : ComponentTestBase
         var cut = Render(Full());
 
         Assert.Contains("#6 of 72 peers", cut.Find("[data-testid='peer-pop-head']").TextContent);
-        // 94 peers, 71 passed: 23 more have not, 5 of them broke it.
         Assert.Contains("23 more haven't passed it (5 broke)", cut.Markup);
         Assert.Equal(4, cut.FindAll("[data-testid='peer-pop-source']").Count);
         Assert.Contains("NorCal Pump", cut.Markup);
@@ -167,12 +166,6 @@ public sealed class PeerStandingPopoverTests : ComponentTestBase
         Assert.Contains("href=\"/Account?tab=peers\"", cut.Markup);
     }
 
-    /// <summary>
-    ///     Nothing has measured the score yet — the peers read is in flight, or the load that would
-    ///     have carried it was superseded. The popover must not answer a question nobody asked:
-    ///     the reporter tapped a Perfect Game and was told none of his peers had passed it
-    ///     (2026-09-06).
-    /// </summary>
     [Fact]
     [Trait("Verifies", "PEERS-012")]
     public void AnUnmeasuredScoreSaysSoRatherThanClaimingNobodyPassedIt()

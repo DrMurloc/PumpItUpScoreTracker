@@ -21,21 +21,12 @@ using CommunitiesPurge = ScoreTracker.Communities.Infrastructure.EFAccountPurgeR
 
 namespace ScoreTracker.Tests.Integration;
 
-/// <summary>
-///     AccountPurgeCoverageTests asserts every user-keyed table is <em>named</em> by some vertical's
-///     manifest. Naming is not deleting: the manifest is resolved to a column by convention at run
-///     time, so a table can be declared, pass that ratchet, and still throw the moment a purge
-///     reaches it. That is invisible to every suite that never runs one — which is how
-///     CommunityMembership shipped carrying two *UserId columns, a shape UserDataPurge refuses to
-///     guess at, against a manifest that listed it first.
-/// </summary>
 [Collection(IntegrationTestCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class AccountPurgeTests : IAsyncLifetime
 {
     private static readonly DateTimeOffset Now = new(2026, 8, 2, 0, 0, 0, TimeSpan.Zero);
 
-    /// <summary>Every vertical assembly, anchored on its public model contribution.</summary>
     private static readonly (string Name, Assembly Assembly)[] Verticals =
     {
         ("ScoreLedger", typeof(ScoreLedgerModelContribution).Assembly),
@@ -61,15 +52,6 @@ public sealed class AccountPurgeTests : IAsyncLifetime
     public Task InitializeAsync() => _fixture.ResetAsync();
     public Task DisposeAsync() => Task.CompletedTask;
 
-    /// <summary>
-    ///     Runs every vertical's purge end to end against the migrated schema. No rows are seeded on
-    ///     purpose: UserDataPurge resolves and executes a plan per declared type whether or not that
-    ///     type has any, so an empty account still exercises every manifest entry — a type carrying
-    ///     no user key or several, one mapped but never migrated, one whose table or column has
-    ///     drifted from its ToTable. Seeding would make the test stronger per row and would have to
-    ///     be extended by hand for every table any vertical ever adds; this way a new table is
-    ///     covered the moment it joins a manifest.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "WEEKLY-023")]
     [Trait("Verifies", "PURGE-004")]
@@ -85,18 +67,6 @@ public sealed class AccountPurgeTests : IAsyncLifetime
             string.Join(" | ", failures));
     }
 
-    /// <summary>
-    ///     The row-level half. Every suite above this one runs on mocked ports, and a mock cannot
-    ///     over-delete: it records that the handler asked for the right scope, never that the SQL
-    ///     honoured it. A repository whose WHERE clause is missing, or keyed to the wrong column,
-    ///     passes all of them.
-    ///     One probe row per manifest type is planted for a decoy account, with every *other* user
-    ///     column on that row pointed at a bystander. Purging two accounts that own none of it must
-    ///     move nothing — that is the generic form of the CommunityMembership bug, where the purge
-    ///     resolved to a column naming somebody else. Purging the decoy must then take all of it,
-    ///     which is the under-deletion half in the same fixture. No per-entity test code, so a new
-    ///     table is covered the moment it joins a manifest.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "WEEKLY-023")]
     [Trait("Verifies", "CHARTS-021")]
@@ -122,10 +92,6 @@ public sealed class AccountPurgeTests : IAsyncLifetime
             var failure = await TryPlant(type, decoy, bystander, chartId, boardId);
             if (failure is not null) unplantable.Add(failure);
 
-            // A season row beside the all-time one for every season-discriminated table
-            // (docs/design/seasons.md D12, D22): the purge deletes through EF, so it has to drop the
-            // AllTime filter or a player's season rows outlive the account — and the raw count below
-            // is exactly what would see them survive.
             if (type.GetProperty("SeasonId") is not null)
             {
                 failure = await TryPlant(type, decoy, bystander, chartId, boardId, season: 20264);
@@ -133,8 +99,6 @@ public sealed class AccountPurgeTests : IAsyncLifetime
             }
         }
 
-        // A type nobody can plant is a type this test silently stops covering, so it fails here
-        // rather than quietly shrinking to the empty sweep.
         Assert.True(unplantable.Count == 0,
             "These manifest types could not be given a probe row, so nothing below asserts anything " +
             $"about them: {string.Join(" | ", unplantable)}");
@@ -143,8 +107,6 @@ public sealed class AccountPurgeTests : IAsyncLifetime
         var missing = planted.Where(p => p.Value == 0).Select(p => p.Key.Name).ToArray();
         Assert.True(missing.Length == 0, $"Probe rows did not land for: {string.Join(", ", missing)}");
 
-        // The stranger owns nothing at all; the bystander appears only in columns that are not the
-        // owning key. Neither purge may move a row.
         foreach (var innocent in new[] { stranger, bystander })
         {
             Assert.Empty(await RunEveryPurge(innocent));
@@ -165,7 +127,6 @@ public sealed class AccountPurgeTests : IAsyncLifetime
             $"data it was promised would go: {string.Join(", ", remaining)}");
     }
 
-    /// <summary>Every distinct type any vertical declares user-owned.</summary>
     private static IReadOnlyList<Type> ManifestTypes()
     {
         var declared = new List<Type>();
@@ -180,13 +141,6 @@ public sealed class AccountPurgeTests : IAsyncLifetime
         return declared.Distinct().ToArray();
     }
 
-    /// <summary>
-    ///     One row, owned by <paramref name="ownerId" />, with every other user column set to
-    ///     <paramref name="bystanderId" />. Keys get fresh values and non-nullable columns get the
-    ///     smallest thing that satisfies them — the row only has to exist and be attributable.
-    ///     Values are written through the CLR properties <em>before</em> the entity is tracked: a
-    ///     string primary key still null at Add throws there, before any of this could fix it.
-    /// </summary>
     private async Task<string?> TryPlant(Type type, Guid ownerId, Guid bystanderId, Guid chartId, Guid boardId,
         short season = 0)
     {
@@ -203,8 +157,6 @@ public sealed class AccountPurgeTests : IAsyncLifetime
                 var clr = Nullable.GetUnderlyingType(property.ClrType) ?? property.ClrType;
                 var current = slot.GetValue(instance);
 
-                // Foreign keys have to point at something real, so the ones the manifests actually
-                // reference are seeded once and shared by every probe row.
                 if (property.Name == owningColumn) slot.SetValue(instance, ownerId);
                 else if (clr == typeof(short) && property.Name == "SeasonId") slot.SetValue(instance, season);
                 else if (clr == typeof(Guid) && property.Name.EndsWith("UserId", StringComparison.Ordinal))
@@ -216,10 +168,6 @@ public sealed class AccountPurgeTests : IAsyncLifetime
                 else if (property.IsPrimaryKey() && clr == typeof(Guid) &&
                          property.ValueGenerated == ValueGenerated.Never)
                     slot.SetValue(instance, Guid.NewGuid());
-                // An initializer can hold a value the column will not take — UserTournamentSession
-                // seeds RestTime with TimeSpan.MinValue, which `time` rejects — and default(DateTime)
-                // underflows a `datetime` column's 1753 floor. Only touched where one already sits,
-                // so a nullable column stays null.
                 else if (clr == typeof(TimeSpan) && current is not null) slot.SetValue(instance, TimeSpan.Zero);
                 else if (clr == typeof(DateTime) && current is not null) slot.SetValue(instance, Now.UtcDateTime);
                 else if (clr == typeof(DateTimeOffset) && current is not null) slot.SetValue(instance, Now);
@@ -238,11 +186,6 @@ public sealed class AccountPurgeTests : IAsyncLifetime
         }
     }
 
-    /// <summary>
-    ///     The same resolution UserDataPurge performs. Replicated rather than shared on purpose: if
-    ///     the two ever disagree the bystander columns above catch it, because a purge keyed to a
-    ///     column this says is not the owner deletes a row it was told to leave.
-    /// </summary>
     private static string OwningColumn(Type type, IEntityType mapped)
     {
         var declared = type.GetCustomAttribute<PurgeKeyAttribute>()?.PropertyName;
@@ -267,7 +210,6 @@ public sealed class AccountPurgeTests : IAsyncLifetime
         return counts;
     }
 
-    /// <summary>Runs every vertical's purge for one user; returns the ones that threw.</summary>
     private async Task<List<string>> RunEveryPurge(Guid userId)
     {
         var failures = new List<string>();
@@ -292,12 +234,6 @@ public sealed class AccountPurgeTests : IAsyncLifetime
         return failures;
     }
 
-    /// <summary>
-    ///     CommunityMembership's two user keys mean two different things. UserId is whose seat the
-    ///     row is; GrantedByUserId is who handed it over, and it sits on somebody else's row. Keying
-    ///     the purge on the wrong one would strip an unrelated member's admin seat because the
-    ///     account that promoted them left.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "PURGE-005")]
     public async Task PurgingAnAccountTakesItsOwnSeatAndLeavesTheSeatsItGranted()
@@ -314,7 +250,6 @@ public sealed class AccountPurgeTests : IAsyncLifetime
                 {
                     Id = Guid.NewGuid(), CommunityId = communityId, UserId = purged, Role = "Member"
                 },
-                // The survivor's own admin seat, granted by the account about to be purged.
                 new CommunityMembershipEntity
                 {
                     Id = Guid.NewGuid(), CommunityId = communityId, UserId = survivor, Role = "Admin",
@@ -335,15 +270,10 @@ public sealed class AccountPurgeTests : IAsyncLifetime
         var kept = Assert.Single(remaining);
         Assert.Equal(survivor, kept.UserId);
         Assert.Equal("Admin", kept.Role);
-        // The grant outlived the granter, so the pointer is cleared rather than the seat revoked.
         Assert.Null(kept.GrantedByUserId);
         Assert.Empty(await after.Set<CommunityHighlightEntity>().ToListAsync());
     }
 
-    /// <summary>
-    ///     A membership granted by somebody still on the site is untouched — the null-out above must
-    ///     be keyed to the purged account, not applied to the column wholesale.
-    /// </summary>
     [Fact]
     public async Task PurgingAnAccountLeavesGrantsMadeByOtherPeopleAlone()
     {
@@ -369,9 +299,6 @@ public sealed class AccountPurgeTests : IAsyncLifetime
         Assert.Equal(granter, kept.GrantedByUserId);
     }
 
-    /// <summary>The two-arg purge entry points. DeleteUser is excluded: it drops the User row
-    ///     itself, which the saga runs last and separately, and running it here would fight the
-    ///     identity data the other manifests are still deleting.</summary>
     private static IEnumerable<MethodInfo> PurgeMethods(Type repositoryType)
     {
         return repositoryType.GetMethods(BindingFlags.Public | BindingFlags.Instance)

@@ -25,8 +25,6 @@ public sealed class CommentTextTests
     }
 
     [Theory]
-    // Every one of these is markdown a reader might type and must see back verbatim. If any of
-    // it is ever interpreted, existing comments change meaning retroactively.
     [InlineData("**drill** at 2:01")]
     [InlineData("_hold that_ and you pass")]
     [InlineData("- first\n- second")]
@@ -38,8 +36,6 @@ public sealed class CommentTextTests
     {
         var spans = Parse(text);
 
-        // The bracket case autolinks its bare URL, which is correct — what must not happen is the
-        // brackets vanishing into a label.
         Assert.Equal(text, string.Concat(spans.Select(s => s.Kind == CommentSpanKind.LineBreak ? "\n" : s.Text)));
     }
 
@@ -114,7 +110,6 @@ public sealed class CommentTextTests
     [Trait("Verifies", "CLINK-001")]
     public void RunsOfBlankLinesCollapseToOne()
     {
-        // Forty newlines is forty lines of somebody else's screen.
         Assert.Equal("one\n\ntwo", CommentText.Normalize("one\n\n\n\n\n\ntwo"));
     }
 

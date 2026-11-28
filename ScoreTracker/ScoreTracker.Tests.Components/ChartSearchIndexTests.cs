@@ -6,10 +6,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The one chart-name search behind every picker and the site search: what a term finds and
-///     in what order, including the trailing shorthand that narrows to a difficulty.
-/// </summary>
 public sealed class ChartSearchIndexTests
 {
     private static readonly Chart GargoyleD22 = ChartSlugsTests.BuildChart(song: "Gargoyle", level: 22);
@@ -42,7 +38,6 @@ public sealed class ChartSearchIndexTests
     [Trait("Verifies", "SEARCH-004")]
     public void ATrailingShorthandNarrowsToThatDifficulty()
     {
-        // Still a contains-match on the name inside the folder; the exact song name leads.
         Assert.Equal(new[] { GargoyleD22, GargoyleFullD22 }, Index.Search("gargoyle d22"));
         Assert.Equal(new[] { GargoyleS19 }, Index.Search("Gargoyle S19"));
     }

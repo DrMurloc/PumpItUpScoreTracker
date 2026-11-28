@@ -28,13 +28,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     The "INVALID" sentinel split (Phoenix 2 rollout): a wrong password serves the site's
-///     login page (RequiresLogin) and must stay InvalidCredentialException, while an
-///     authenticated account with no game profile/card associated — everyone's launch-week
-///     state on Phoenix 2 — must surface as NoGameAccountAssociatedException instead of
-///     telling the user their working password is wrong.
-/// </summary>
 public sealed class OfficialSiteClientTests
 {
     private static readonly DateTimeOffset Now = new(2026, 7, 4, 12, 0, 0, TimeSpan.Zero);
@@ -73,8 +66,6 @@ public sealed class OfficialSiteClientTests
     [Trait("Verifies", "IMPMAP-003")]
     public async Task GetAccountDataThrowsNoGameAccountAssociatedWhenAuthenticatedButProfileless()
     {
-        // The import path's first site call — a launch-week P2 import attempt must not be
-        // reported as bad credentials either.
         var piuGame = ArrangeSessionWithAccountData(MixEnum.Phoenix2, new PiuGameGetAccountDataResult
         {
             AccountName = "INVALID",
@@ -94,11 +85,6 @@ public sealed class OfficialSiteClientTests
         "https://piuimages.arroweclip.se/avatars/p2/33ecd96b847c0f8433ca999e63ba6c75.png")]
     public async Task AvatarsMirrorIntoAFolderPerSourceDirectory(string source, string expected)
     {
-        // Phoenix 2 serves avatars from /data/avatar_img2/. The mirror regex only knew
-        // /avatar_img/, so every P2 avatar missed and the board fell back to the default
-        // art. Widening it is only half the fix: the two directories REUSE ids for
-        // unrelated pictures, so a shared mirror folder would serve whichever mix imported
-        // an id first to both.
         var piuGame = ArrangeSessionWithAccountData(MixEnum.Phoenix2, new PiuGameGetAccountDataResult
         {
             AccountName = "BYEOL#3627",
@@ -126,10 +112,6 @@ public sealed class OfficialSiteClientTests
     [Trait("Verifies", "IMPMAP-003")]
     public async Task ThePersonalImportMirrorsThePhoenix2Avatar()
     {
-        // The import path reads the same mirror. Its failure mode was quieter than the
-        // leaderboard's: a null avatar makes the saga skip the ProfileImage write entirely
-        // and UpdateUserGameProfile coalesce back to the stored one, so a P2 import simply
-        // never refreshed your picture.
         var piuGame = ArrangeSessionWithAccountData(MixEnum.Phoenix2, new PiuGameGetAccountDataResult
         {
             AccountName = "DRMURLOC#7251",
@@ -156,7 +138,6 @@ public sealed class OfficialSiteClientTests
     [Trait("Verifies", "IMPMAP-003")]
     public async Task AnUnrecognizableAvatarUrlKeepsWhateverThePlayerHas()
     {
-        // A miss must never write the bare directory URL over a good avatar.
         var piuGame = ArrangeSessionWithAccountData(MixEnum.Phoenix2, new PiuGameGetAccountDataResult
         {
             AccountName = "BYEOL#3627",
@@ -190,8 +171,6 @@ public sealed class OfficialSiteClientTests
     [Trait("Verifies", "SWEEP-004")]
     public async Task Phoenix2RatingBoardsComeFromTheThreePumbilityTabsWithCentsIntact()
     {
-        // The P2 site's daily PUMBILITY board (All/Single/Double tabs) IS its rating
-        // board set — one service login, three boards, decimal values preserved.
         var piuGame = new Mock<IPiuGameApi>();
         piuGame.Setup(p => p.GetSessionId(MixEnum.Phoenix2, "svc", "hunter2", It.IsAny<CancellationToken>()))
             .ReturnsAsync((new HttpClient(), "sid123"));
@@ -225,8 +204,6 @@ public sealed class OfficialSiteClientTests
     [Trait("Verifies", "SWEEP-009")]
     public async Task Phoenix2RatingBoardsWithoutServiceCredentialsFailLoudly()
     {
-        // The P2 boards serve no anonymous traffic — a misconfigured import must say
-        // exactly which settings are missing, not silently mirror nothing.
         var piuGame = new Mock<IPiuGameApi>();
         var client = BuildClient(piuGame);
 
@@ -243,9 +220,6 @@ public sealed class OfficialSiteClientTests
     [Trait("Verifies", "SWEEP-009")]
     public async Task Phoenix2PopularityRidesTheServiceSession()
     {
-        // top_steps.php is login-gated on Phoenix 2 like every other ranking page — an
-        // anonymous POST gets the error page, which parses as zero entries and silently
-        // skips the popularity stage.
         var piuGame = new Mock<IPiuGameApi>();
         var session = new HttpClient();
         piuGame.Setup(p => p.GetSessionId(MixEnum.Phoenix2, "svc", "hunter2", It.IsAny<CancellationToken>()))
@@ -290,8 +264,6 @@ public sealed class OfficialSiteClientTests
     [Trait("Verifies", "POPULAR-002")]
     public async Task PopularityWalkContinuesPastUnparseableTilesAndStopsOnAShortPage()
     {
-        // A full page whose tiles all failed parsing must keep the walk alive — the site
-        // said 50, so deeper pages exist. Only a short RAW page ends the ranking.
         var piuGame = new Mock<IPiuGameApi>();
         piuGame.Setup(p => p.GetChartPopularityLeaderboard(MixEnum.Phoenix, 0,
                 It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>(), It.IsAny<HttpClient?>()))
@@ -322,8 +294,6 @@ public sealed class OfficialSiteClientTests
     [Trait("Verifies", "SWEEP-004")]
     public async Task PhoenixRatingBoardsAreThePumbilityBoardPlusThePerLevelLists()
     {
-        // Phoenix publishes a PUMBILITY board of its own — the mirror takes it alongside the
-        // per-level rating lists the mix also still publishes. Neither needs a login.
         var piuGame = PhoenixRatingBoardApi();
         var client = BuildClient(piuGame);
 
@@ -340,9 +310,6 @@ public sealed class OfficialSiteClientTests
     [Trait("Verifies", "SWEEP-004")]
     public async Task PhoenixAsksForTheAllTabOnly()
     {
-        // Phoenix's board ignores the tab parameter and serves the same list for every one,
-        // so asking for Singles and Doubles would mirror three copies of one board under
-        // names the rankings view reads as real per-type boards.
         var piuGame = PhoenixRatingBoardApi();
         var client = BuildClient(piuGame);
 
@@ -395,18 +362,8 @@ public sealed class OfficialSiteClientTests
             }));
     }
 
-    // ───────────────────────────────────────────────────────────────────────────
-    // The import walk over the best-scores pages: the dated (redesigned) list stops
-    // on the up-score window — a run of pages holding nothing new-or-improved — or on
-    // page repetition, never on the card's displayed (first-play) date, and recent
-    // plays attribute their judgement breakdowns onto the bests they produced.
-
     private static readonly Guid ImportUserId = Guid.NewGuid();
     private static readonly DateTimeOffset T0 = new(2026, 7, 17, 23, 0, 0, TimeSpan.FromHours(9));
-
-    // ───────────────────────────────────────────────────────────────────────────
-    // Which game card a run reads. The harness's account holds one card, "card1", and it is
-    // the active one.
 
     [Fact]
     [Trait("Verifies", "IMPMAP-002")]
@@ -432,8 +389,6 @@ public sealed class OfficialSiteClientTests
     [Trait("Verifies", "QUICKREC-009")]
     public async Task AScrapeThatNamesNoCardReadsTheActiveOneAndSwitchesNothing(string? cardId)
     {
-        // The widget, a saved password and the Score check send a blank card for an account that
-        // has never picked one. Posting that blank to the site's card switch is never right.
         var h = new ImportHarness();
         var chart = h.GivenChart(new ChartBuilder().WithSongName("Only").WithNoteCount(100).Build());
         var card = Card(chart, 950000, T0);
@@ -480,11 +435,6 @@ public sealed class OfficialSiteClientTests
     [Trait("Verifies", "IMPMAP-009")]
     public async Task DatedWalkPagesPastAlreadyHeldChartsToReachABuriedUpscore()
     {
-        // The redesign sorts by last-played and dates each card by FIRST play, so a replayed
-        // upscore can sit pages behind freshly-replayed charts we already hold at the same
-        // result. The walk must page through those no-work cards to reach it — the exact case
-        // the old date cutoff truncated. Four held pages fit inside the five-page window; page
-        // 5's upscore is found.
         var h = new ImportHarness();
         for (var i = 1; i <= 4; i++)
         {
@@ -496,7 +446,7 @@ public sealed class OfficialSiteClientTests
         var upscored = h.GivenChart(new ChartBuilder().WithSongName("Upscored").WithNoteCount(100).Build());
         h.GivenStoredBest(upscored, 900000);
         h.GivenBestScorePage(5, Card(upscored, 990000, T0.AddHours(-99)));
-        h.GivenBestScorePage(6); // empty → end of list
+        h.GivenBestScorePage(6);
 
         var results = (await h.Client.GetRecordedScores(MixEnum.Phoenix2, ImportUserId, "sid", "card1",
             includeBroken: false, maxPages: null, CancellationToken.None)).Bests.ToArray();
@@ -510,10 +460,6 @@ public sealed class OfficialSiteClientTests
     [Trait("Verifies", "IMPMAP-009")]
     public async Task DatedWalkStopsAfterAWindowOfPagesWithNoNewBest()
     {
-        // Every card on these pages is already held at an equal result: after five no-work
-        // pages the walk stops without reading the whole list. A real upscore sits on page 6,
-        // past the window — the walk must never reach it (the accepted look-back limit,
-        // matching the classic "five folders back" up-score window).
         var h = new ImportHarness();
         for (var i = 1; i <= 5; i++)
         {
@@ -538,8 +484,6 @@ public sealed class OfficialSiteClientTests
     [Trait("Verifies", "IMPMAP-009")]
     public async Task DatedWalkStopsWhenTheSiteClampsToTheSamePage()
     {
-        // Out-of-range page numbers serve the last page again — repetition is the end
-        // signal on a first (no-watermark) import.
         var h = new ImportHarness();
         var chart = h.GivenChart(new ChartBuilder().WithSongName("Only").WithNoteCount(100).Build());
         var card = Card(chart, 950000, T0);
@@ -564,7 +508,7 @@ public sealed class OfficialSiteClientTests
             .WithLevel(26).WithNoteCount(51).Build());
         var brokenCard = Card(chart, 250000, T0, plate: null, isBroken: true);
         h.GivenBestScorePage(1, brokenCard);
-        h.GivenBestScorePage(2, brokenCard); // the clamp: out-of-range pages repeat the last page
+        h.GivenBestScorePage(2, brokenCard);
 
         var without = (await h.Client.GetRecordedScores(MixEnum.Phoenix2, ImportUserId, "sid", "card1",
             includeBroken: false, maxPages: null, CancellationToken.None)).Bests.ToArray();
@@ -583,8 +527,6 @@ public sealed class OfficialSiteClientTests
     [Trait("Verifies", "IMPMAP-008")]
     public async Task AZeroScoringBrokenBestIsDroppedEvenWhenBrokenBestsAreOptedIn()
     {
-        // Someone started the song and let it fail out. The redesigned best list carries those;
-        // we never store one, so the opt-in has nothing to save.
         var h = new ImportHarness();
         var chart = h.GivenChart(new ChartBuilder().WithSongName("Chimera").WithType(ChartType.Double)
             .WithLevel(26).WithNoteCount(51).Build());
@@ -608,10 +550,9 @@ public sealed class OfficialSiteClientTests
             .WithLevel(21).WithNoteCount(1130).Build());
         var bestCard = Card(chart, 978147, T0);
         h.GivenBestScorePage(1, bestCard);
-        h.GivenBestScorePage(2, bestCard); // the clamp: out-of-range pages repeat the last page
+        h.GivenBestScorePage(2, bestCard);
         h.GivenRecentScores(
             Play(chart, 978147, T0, perfects: 1100, greats: 14, goods: 1, bads: 1, misses: 14),
-            // An earlier, lower play of the same chart must not win the attribution.
             Play(chart, 960000, T0.AddMinutes(-10), perfects: 1000, greats: 60, goods: 30, bads: 20, misses: 20));
 
         var results = (await h.Client.GetRecordedScores(MixEnum.Phoenix2, ImportUserId, "sid", "card1",
@@ -627,10 +568,6 @@ public sealed class OfficialSiteClientTests
     [Trait("Verifies", "IMPMAP-011")]
     public async Task TheProducingPlaysOwnTimeBeatsTheBestCardsStamp()
     {
-        // The card's date is stamped when the chart first reaches the list and never moves, so a
-        // chart failed days ago and passed last night shows the OLD date beside the new score
-        // (measured live, 2026-08-18). The play's own time is what the journal keys on, so the
-        // pass has to travel with its own — otherwise it lands on the earlier attempt's row.
         var h = new ImportHarness();
         var chart = h.GivenChart(new ChartBuilder().WithSongName("Rush-More").WithType(ChartType.Double)
             .WithLevel(23).WithNoteCount(1000).Build());
@@ -652,7 +589,6 @@ public sealed class OfficialSiteClientTests
     [Trait("Verifies", "IMPMAP-011")]
     public async Task ABestTheWindowNoLongerReachesKeepsTheCardsStamp()
     {
-        // Nothing better is available: the window has moved on, so the card's date is all there is.
         var h = new ImportHarness();
         var chart = h.GivenChart(new ChartBuilder().WithSongName("Long Ago").WithType(ChartType.Single)
             .WithLevel(18).WithNoteCount(600).Build());
@@ -672,9 +608,6 @@ public sealed class OfficialSiteClientTests
     [Trait("Verifies", "IMPMAP-011")]
     public async Task AHigherBrokenRecentPlayNeverBecomesAPassingRecord()
     {
-        // The franken-record: Max(score) with All(broken) for the flag used to save the break's
-        // 900k wearing the pass's cleared flag — an attempt nobody played. One play wins, and
-        // its score, plate and broken flag travel together.
         var h = new ImportHarness();
         var chart = h.GivenChart(new ChartBuilder().WithSongName("Frankenstein").WithType(ChartType.Single)
             .WithLevel(22).WithNoteCount(1000).Build());
@@ -697,8 +630,6 @@ public sealed class OfficialSiteClientTests
     [Trait("Verifies", "IMPMAP-011")]
     public async Task ABrokenOnlyChartIsFilledInFromRecentPlaysWithoutAPlate()
     {
-        // The chart never reached the best list, so the recent window is the only place it
-        // exists — and a break carries no plate, whatever the parser handed us.
         var h = new ImportHarness();
         var chart = h.GivenChart(new ChartBuilder().WithSongName("Never Passed").WithType(ChartType.Double)
             .WithLevel(24).WithNoteCount(800).Build());
@@ -717,7 +648,6 @@ public sealed class OfficialSiteClientTests
         var saved = Assert.Single(withOptIn);
         Assert.True(saved.IsBroken);
         Assert.Null(saved.Plate);
-        // The deeper break wins the group, and its own judgements ride along.
         Assert.Equal(620000, (int)saved.Score);
         Assert.Equal(new JudgementCounts(500, 30, 4, 1, 12), saved.Judgements);
     }
@@ -727,9 +657,6 @@ public sealed class OfficialSiteClientTests
     [Trait("Verifies", "IMPMAP-011")]
     public async Task AStageBreakInTheWindowIsAnObservationAndNeverTheBest()
     {
-        // The site said the stage broke. Under the opt-in the chart's best is the finished fail
-        // beside it — never the break, whatever number the site might have printed for it — and
-        // the break itself is journaled with the judgements the card carried and no score.
         var h = new ImportHarness();
         var chart = h.GivenChart(new ChartBuilder().WithSongName("Arcana Force").WithType(ChartType.Double)
             .WithLevel(20).WithNoteCount(1163).Build());
@@ -776,7 +703,6 @@ public sealed class OfficialSiteClientTests
         Assert.All(scrape.Plays, p => Assert.True(p.IsStageBroken));
         h.Bus.Verify(b => b.Publish(It.IsAny<DailyStepScoreObservedEvent>(), It.IsAny<CancellationToken>()),
             Times.Never);
-        // Nothing to learn a note count from either: a stage break judged fewer notes than the chart has.
         h.Charts.Verify(c => c.UpdateNoteCount(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<int>(),
             It.IsAny<CancellationToken>()), Times.Never);
     }
@@ -786,9 +712,6 @@ public sealed class OfficialSiteClientTests
     [Trait("Verifies", "IMPMAP-008")]
     public async Task AStageBrokenBestListCardIsJournaledAtItsDateAndSavedNowhere()
     {
-        // The redesigned list keeps a stage break as an unpassed chart's first attempt, printing
-        // the running score at the moment it broke — 683,059 here, which reads like a near-pass and
-        // is not a chart score. It seats nothing under any opt-in; the play is kept, dated, scoreless.
         var h = new ImportHarness();
         var chart = h.GivenChart(new ChartBuilder().WithSongName("Arcana Force").WithType(ChartType.Double)
             .WithLevel(20).WithNoteCount(1163).Build());
@@ -832,9 +755,6 @@ public sealed class OfficialSiteClientTests
     [Trait("Verifies", "IMPMAP-011")]
     public async Task AHigherFinishedFailInTheWindowReplacesABrokenCard()
     {
-        // D17: the list freezes an unpassed chart's first attempt, so a better finished fail sits
-        // in the window unrecorded. Broken may replace broken through the ordinary policy, and
-        // the winner brings its own judgements.
         var h = new ImportHarness();
         var chart = h.GivenChart(new ChartBuilder().WithSongName("Tropicanic").WithType(ChartType.Double)
             .WithLevel(13).WithNoteCount(500).Build());
@@ -877,7 +797,6 @@ public sealed class OfficialSiteClientTests
     [Trait("Verifies", "IMPMAP-011")]
     public async Task APassingCardIsNeverReplacedFromTheWindow()
     {
-        // The list is the truth for a pass (D3): whatever the window holds, a passing card stays.
         var h = new ImportHarness();
         var chart = h.GivenChart(new ChartBuilder().WithSongName("Steady").WithType(ChartType.Single)
             .WithLevel(18).WithNoteCount(600).Build());
@@ -899,8 +818,6 @@ public sealed class OfficialSiteClientTests
     [Trait("Verifies", "IMPMAP-009")]
     public async Task StageBrokenCardsDoNotKeepTheDatedWalkGoing()
     {
-        // Five pages of stage breaks on charts we do not hold: each would read as "new" if a stage
-        // break were work. It is not, so the walk stops at the window and never reads page 6.
         var h = new ImportHarness();
         for (var i = 1; i <= 5; i++)
         {
@@ -923,7 +840,6 @@ public sealed class OfficialSiteClientTests
     [Fact]
     public async Task EveryDatedRecentPlayIsReturnedAsAnObservation()
     {
-        // Non-best plays are journal history; the record only ever takes the winner.
         var h = new ImportHarness();
         var chart = h.GivenChart(new ChartBuilder().WithSongName("Three Runs").WithType(ChartType.Single)
             .WithLevel(19).WithNoteCount(600).Build());
@@ -941,7 +857,6 @@ public sealed class OfficialSiteClientTests
         Assert.All(scrape.Plays, p => Assert.Equal(chart.Id, p.ChartId));
         Assert.Equal(new[] { 400000, 910000, 970000 },
             scrape.Plays.Select(p => (int)p.Score).OrderBy(x => x).ToArray());
-        // The record still comes off the best list, untouched by the losing plays.
         var saved = Assert.Single(scrape.Bests);
         Assert.Equal(970000, (int)saved.Score);
     }
@@ -963,10 +878,8 @@ public sealed class OfficialSiteClientTests
 
         Assert.Equal(2, results.Length);
         Assert.All(results, r => Assert.Null(r.RecordedAt));
-        // Page 1 is fetched exactly once — the pre-walk shape read is reused by the walk.
         h.Api.Verify(a => a.GetBestScores(MixEnum.Phoenix, It.IsAny<HttpClient>(), 1, It.IsAny<CancellationToken>()),
             Times.Once);
-        // The up-score hunt continues past the limit to the final page.
         h.Api.Verify(a => a.GetBestScores(MixEnum.Phoenix, It.IsAny<HttpClient>(), 4, It.IsAny<CancellationToken>()),
             Times.Once);
     }
@@ -993,8 +906,6 @@ public sealed class OfficialSiteClientTests
     [Trait("Verifies", "IMPMAP-012")]
     public async Task ANoteCountIsOnlyLearnedFromAPassingPlay()
     {
-        // The catalog learns a note count once and never revisits it (D13), and only a pass is
-        // taken as the sample — a break's breakdown is not asked, whatever it sums to.
         var h = new ImportHarness();
         var chart = h.GivenChart(new ChartBuilder().WithSongName("Unknown Notes").Build());
         h.GivenBestScorePage(1, Card(chart, 950000, T0));
@@ -1049,7 +960,6 @@ public sealed class OfficialSiteClientTests
         };
     }
 
-    /// <summary>A failed-but-finished recent play: no plate, an x_ grade, a real score.</summary>
     private static PiuGameGetRecentScoresResult Broken(Chart chart, int score,
         DateTimeOffset? recordedAt, int perfects, int greats, int goods, int bads, int misses)
     {
@@ -1059,10 +969,6 @@ public sealed class OfficialSiteClientTests
         return play;
     }
 
-    /// <summary>
-    ///     A STAGE BREAK card: no plate, no grade, no score — the song stopped — and judgements
-    ///     that stop where it did.
-    /// </summary>
     private static PiuGameGetRecentScoresResult StageBreak(Chart chart, DateTimeOffset? recordedAt,
         int perfects, int greats, int goods, int bads, int misses)
     {
@@ -1129,7 +1035,6 @@ public sealed class OfficialSiteClientTests
             return chart;
         }
 
-        /// <summary>Seeds a stored best the dated walk reads to decide whether a card is work.</summary>
         public Chart GivenStoredBest(Chart chart, int score, PhoenixPlate plate = PhoenixPlate.FairGame,
             bool isBroken = false)
         {

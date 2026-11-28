@@ -1,12 +1,3 @@
-// The Phoenix score page's moving parts (docs/design/phoenix-score-calculator.md D2), on a page
-// that is otherwise static HTML: the live calculator with its two attribution bars and the
-// weighted-random next-letter walk, the chart-size chips, the Singles/Doubles toggle, chart
-// tooltips, and the plays dialog. Every constant this script reads — both mixes' grade floors,
-// the judgement weights, the owner-verified calorie table — comes from the JSON block the
-// server emitted from the engine, so nothing here can disagree with the page it sits under.
-// The score/plate/walk/bars arithmetic lives in score-breakdown.js, shared with the Score
-// Breakdown Dialog so the two surfaces cannot drift (session-breakdown.md §7.3); without this
-// script the page loses the tool and keeps every fact.
 import { createScoreBreakdown, attachBreakdownTips } from './score-breakdown.js';
 
 var page = document.querySelector('[data-sc-page]');
@@ -31,7 +22,6 @@ function initialize() {
         return template.replace(/\{(\d+)\}/g, function (_, i) { return args[+i] === undefined ? '' : args[+i]; });
     }
 
-    // ---- the calculator.
     var calc = page.querySelector('[data-sc-calc]');
     var inputs = {};
     calc.querySelectorAll('[data-sc-in]').forEach(function (el) { inputs[el.getAttribute('data-sc-in')] = el; });
@@ -46,8 +36,6 @@ function initialize() {
         return inputs[name].previousElementSibling.textContent.trim();
     }
 
-    // The shared renderers take their strings from the caller: this page's channel is the
-    // data-t-* attributes the server localized into the markup.
     function barLabels(el) {
         return {
             perfects: judgementLabel('perfects'),
@@ -121,8 +109,6 @@ function initialize() {
         out('score').textContent = n0(value);
         out('score').classList.remove('sc-empty');
         out('hint').hidden = true;
-        // The letter and plate render as the site's art (LetterGradeIcon / ScoreBreakdown
-        // vocabulary) from the URLs the server emitted — never as invented chips.
         var grade = gradeFor(value, MIX);
         gradeChip.src = CONST.gradeImages[grade.grade];
         gradeChip.alt = grade.grade;
@@ -153,9 +139,6 @@ function initialize() {
 
     Object.keys(inputs).forEach(function (name) { inputs[name].addEventListener('input', recalc); });
 
-    // A link can hand the calculator a play: the Score Breakdown Dialog's "open in the
-    // calculator" carries the counts as query parameters, and typing over them works exactly
-    // as if they had been typed in the first place.
     var params = new URLSearchParams(window.location.search);
     var prefilled = false;
     ['perfects', 'greats', 'goods', 'bads', 'misses', 'combo'].forEach(function (name) {
@@ -164,12 +147,9 @@ function initialize() {
     });
     if (prefilled) recalc();
 
-    // ---- the chart-size chips reprice the cost cards and the budget table.
     var sizeGroup = page.querySelector('[data-sc-sizes]');
     if (sizeGroup) {
         var costOf = function (kind, notes) {
-            // Best-case combos, mirroring the model: greats keep the run, a good tops out one
-            // short, a bad or an edge miss breaks one note off it.
             if (kind === 'great') return 1000000 - score(notes - 1, 1, 0, 0, 0, notes);
             if (kind === 'good') return 1000000 - score(notes - 1, 0, 1, 0, 0, notes - 1);
             if (kind === 'bad') return 1000000 - score(notes - 1, 0, 0, 1, 0, notes - 1);
@@ -209,7 +189,6 @@ function initialize() {
         });
     }
 
-    // ---- the Singles/Doubles toggle over the note-count charts.
     var typeButtons = page.querySelectorAll('[data-sc-type-button]');
     typeButtons.forEach(function (button) {
         button.addEventListener('click', function () {
@@ -223,9 +202,6 @@ function initialize() {
         });
     });
 
-    // ---- the plays dialog: fetched once from the signed-in MyPlays endpoint, filtered
-    // client-side, a row click fills the calculator (design doc D7). Scores render from the
-    // same arithmetic the calculator uses, so a filled row and its result always agree.
     var loadButton = page.querySelector('[data-sc-load]');
     var dialog = page.querySelector('[data-sc-dialog]');
     if (loadButton && dialog) {
@@ -252,9 +228,6 @@ function initialize() {
                 var value = score(play.perfects, play.greats, play.goods, play.bads, play.misses, play.combo);
                 var grade = value === null ? null : gradeFor(value, MIX);
                 var plate = plateFor(play.greats, play.goods, play.bads, play.misses);
-                // The site's row vocabulary, exactly as SessionScoreRow composes it: the plain
-                // jacket, the bubble art (text only where no art exists), and the letter and
-                // plate as images — a finished fail wears the broken letter art.
                 var gradeImages = play.isBroken ? CONST.gradeImagesBroken : CONST.gradeImages;
                 return '<tr data-sc-play="' + play.index + '" tabindex="0">' +
                     '<td><img class="sc-jk" src="' + esc(play.jacket) + '" alt="" loading="lazy"></td>' +
@@ -318,7 +291,5 @@ function initialize() {
         });
     }
 
-    // ---- one tooltip for every [data-sc-tip] carrier (chart hit areas, bar segments) —
-    // shared with the breakdown dialog so a page hosting both never grows two.
     attachBreakdownTips(page);
 }

@@ -43,11 +43,6 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The refreshed /UploadPhoenixScores page (docs/design/import-scores-refresh.md): the
-///     password form IS the page, the script/CSV flow sits collapsed in the manual-import
-///     expander, and Import registers on the page dock. The wire-to-ledger path stays E2E's.
-/// </summary>
 public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
 {
     private readonly Mock<IMediator> _mediator = new();
@@ -73,15 +68,12 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
             .ReturnsAsync(new[] { MakeChart() });
         _mediator.Setup(m => m.Send(It.IsAny<GetPeerStandingsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((IReadOnlyDictionary<Guid, PeerStanding>)new Dictionary<Guid, PeerStanding>());
-        // Empty, not absent: a player who has never imported gets no strip, which is the state
-        // these tests are all about. The handler never returns null in production.
         _mediator.Setup(m => m.Send(It.IsAny<GetImportHistoryQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<ImportAttemptRecord>());
         Services.AddSingleton(_mediator.Object);
         Services.AddScoped<ChartScoringLevels>();
         Services.AddScoped<BrokenScorePreference>();
 
-        // No stored credential unless a test says otherwise.
         _clientStore.Setup(s => s.Read(It.IsAny<CancellationToken>()))
             .ReturnsAsync((StoredCredentialBlob?)null);
         Services.AddSingleton(_clientStore.Object);
@@ -113,8 +105,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
 
         var cut = RenderComponent<UploadPhoenixScores>();
 
-        // Nothing to pull from piugame: no credentials, no Import seat, no console script
-        // (docs/design/rise.md §11.2). The capture app leads, the spreadsheet beside it (§6.4).
         Assert.DoesNotContain(cut.FindAll("input"), i => i.GetAttribute("type") == "password");
         Assert.Empty(ImportButtons(cut));
         Assert.DoesNotContain("Manual import", cut.Markup);
@@ -139,7 +129,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
 
         var cut = RenderComponent<UploadPhoenixScores>();
 
-        // The app reads RISE and nothing else (docs/design/rise.md D26).
         Assert.Single(ImportButtons(cut));
         Assert.Empty(cut.FindAll("[data-testid=scores-watcher-download]"));
     }
@@ -149,8 +138,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     [Trait("Verifies", "SHEET-009")]
     public async Task ASiteLessMixConfirmsAndSavesTheFileOnItsOwnCard()
     {
-        // The card is the whole page there, so the confirm, the save and the outcome follow the
-        // upload inside it.
         _uiSettings.Setup(u => u.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(MixEnum.Rise);
         var chartId = Guid.NewGuid();
         GivenTheFileParsesTo(new RecordedPhoenixScore(chartId, 950000, null, false, Uploaded));
@@ -190,13 +177,9 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     {
         var cut = RenderComponent<UploadPhoenixScores>();
 
-        // Credentials render immediately — no mode step in front of them.
         Assert.Contains(cut.FindAll("input"), i => i.GetAttribute("type") == "password");
         Assert.Contains("Import Lede", cut.Markup);
-        // The old four-paragraph methodology is gone.
         Assert.DoesNotContain("Phoenix Import Info", cut.Markup);
-        // The desktop Import seat renders in the card footer (the dock copy renders through
-        // MainLayout's slot, which isn't part of this tree) and is disabled until credentials exist.
         var imports = ImportButtons(cut);
         Assert.Equal(1, imports.Count);
         Assert.All(imports, b => Assert.True(b.HasAttribute("disabled")));
@@ -213,8 +196,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
         cut.WaitForAssertion(() =>
         {
             Assert.Contains("Saved on this device", cut.Markup);
-            // The credential fields disappear — and so does the Remember checkbox, since the
-            // saved alert already says it; the other options and Import stay.
             Assert.DoesNotContain(cut.FindAll("input"), i => i.GetAttribute("type") == "password");
             Assert.DoesNotContain("Remember my password on this device", cut.Markup);
             Assert.Contains("Record broken scores as your best", cut.Markup);
@@ -228,8 +209,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     [Trait("Verifies", "BEST-009")]
     public void RecordBrokenAsBestDefaultsOnOnlyForPhoenix2(MixEnum mix, bool expectedChecked)
     {
-        // With no stored choice the box mirrors the official site: Phoenix 2 keeps a personal
-        // best for a failed stage and Phoenix does not.
         _uiSettings.Setup(u => u.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(mix);
 
         var cut = RenderComponent<UploadPhoenixScores>();
@@ -243,8 +222,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     [Trait("Verifies", "BEST-009")]
     public void AStoredBrokenScoreChoiceOutranksTheMixDefault(MixEnum mix, string stored, bool expectedChecked)
     {
-        // The bug this page had: the box was re-derived from the mix on every load and never
-        // written down, so a Phoenix 2 player unticked it before every single import.
         _uiSettings.Setup(u => u.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(mix);
         _uiSettings.Setup(u => u.GetSetting(BrokenScorePreference.SettingKey, It.IsAny<CancellationToken>(),
             It.IsAny<Guid?>())).ReturnsAsync(stored);
@@ -263,7 +240,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
         var cut = RenderComponent<UploadPhoenixScores>();
         await BrokenBox(cut).ChangeAsync(new ChangeEventArgs { Value = true });
 
-        // Account-wide and explicit — "True" outranks the mix default on Phoenix 2 as well.
         _uiSettings.Verify(u => u.SetSetting(BrokenScorePreference.SettingKey, "True",
             It.IsAny<CancellationToken>()), Times.Once);
     }
@@ -282,9 +258,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     {
         var cut = RenderComponent<UploadPhoenixScores>();
 
-        // Password managers anchor a fill on name/autocomplete; MudBlazor emits neither on its
-        // own, so the attributes must ride UserAttributes through to the rendered input. The
-        // values match /PiuGameLogin's, which is what lets one saved entry fill every surface.
         var username = cut.Find("input[name=username]");
         Assert.Equal("username", username.GetAttribute("autocomplete"));
         var password = cut.Find("input[name=password]");
@@ -309,8 +282,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     [Trait("Verifies", "SHEET-013")]
     public async Task CopyScriptHandsOutTheSelectedMixesSite(MixEnum mix, string site)
     {
-        // The script used to read phoenix.piugame.com whatever the mix, so a Phoenix 2 player's copy
-        // found nothing on their own best list.
         _uiSettings.Setup(u => u.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(mix);
         var cut = RenderComponent<UploadPhoenixScores>();
         await cut.Find(".mud-expand-panel-header").ClickAsync(new MouseEventArgs());
@@ -325,8 +296,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     [Trait("Verifies", "SHEET-008")]
     public async Task ABrokenCsvRowSavesAsBroken()
     {
-        // The save used to send every row as a pass, so a failed stage in the file would have
-        // landed as a clear.
         _uiSettings.Setup(u => u.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(MixEnum.Phoenix2);
         var chartId = Guid.NewGuid();
         GivenTheFileParsesTo(new RecordedPhoenixScore(chartId, 590032, null, true, Uploaded));
@@ -345,7 +314,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     [Trait("Verifies", "SHEET-008")]
     public async Task BrokenCsvRowsStayOutWhileTheBrokenScoreBoxIsUnticked()
     {
-        // Phoenix leaves the box unticked. The passing row is the proof the save ran at all.
         _uiSettings.Setup(u => u.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(MixEnum.Phoenix);
         var passId = Guid.NewGuid();
         var brokenId = Guid.NewGuid();
@@ -367,9 +335,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     [Trait("Verifies", "SHEET-008")]
     public async Task ABrokenCsvRowOnlyRaisesARecord()
     {
-        // The Phoenix 2 best list keeps a chart's first failed attempt until it is passed, so a script
-        // CSV can carry a broken card below a better fail the import already recorded. A broken row
-        // raises a lower broken record, and never lowers one or touches a pass.
         _uiSettings.Setup(u => u.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(MixEnum.Phoenix2);
         var wouldLower = Guid.NewGuid();
         var passed = Guid.NewGuid();
@@ -385,7 +350,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
 
         var cut = await UploadAndSave();
 
-        // The raising row is last in the file, so its save proves the loop reached the end.
         cut.WaitForAssertion(() => _mediator.Verify(m => m.Send(
             It.Is<UpdatePhoenixBestAttemptCommand>(c => c.ChartId == raises && c.IsBroken && c.KeepBestStats),
             It.IsAny<CancellationToken>()), Times.Once));
@@ -399,8 +363,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     [Trait("Verifies", "SHEET-010")]
     public async Task DownloadFailuresHandsBackAUtf8FileWithTheTitlesIntact()
     {
-        // Players fix these rows in Excel and upload the file again, which only works if Excel
-        // reads the file as UTF-8 - and it does that only when the file starts with the mark.
         const string title = "Simon Says, EURODANCE!! (feat. Sara☆M)";
         _extractor.Setup(e => e.GetScores(It.IsAny<IBrowserFile>(), It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((Enumerable.Empty<RecordedPhoenixScore>(), new[]
@@ -431,8 +393,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     [Trait("Verifies", "SHEET-011")]
     public async Task TheExampleUploadsAsItIs(MixEnum mix)
     {
-        // A player who downloads the example and uploads it straight back gets every row in: each
-        // row is a chart the mix has, written in the mix's own codes.
         _uiSettings.Setup(u => u.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(mix);
         var twoPad = MixProfiles.For(mix).ChartTypes.Contains(ChartType.Double) ? ChartType.Double : ChartType.HalfDouble;
         var catalog = new[]
@@ -469,7 +429,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     [Trait("Verifies", "SHEET-007")]
     public async Task APassingCsvRowStillLowersARecord()
     {
-        // The file is what the player wants shown, so a passing row overwrites, lower or not (D9).
         _uiSettings.Setup(u => u.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(MixEnum.Phoenix2);
         var chartId = Guid.NewGuid();
         GivenTheFileParsesTo(new RecordedPhoenixScore(chartId, 880000, PhoenixPlate.FairGame, false, Uploaded));
@@ -487,9 +446,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     [Trait("Verifies", "SHEET-009")]
     public async Task AnUploadSavesIntoTheLedgersCsvSessionAndAnnouncesTheMomentItEnds()
     {
-        // The page used to mint its own session id, which the Ledger treats as a caller that opened its
-        // own session — so no session row was ever written and Undo could not list the upload. Now the
-        // Ledger's CSV envelope opens it, and the upload drains the batch instead of waiting it out.
         _uiSettings.Setup(u => u.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(MixEnum.Phoenix2);
         var first = Guid.NewGuid();
         var last = Guid.NewGuid();
@@ -534,7 +490,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
         }
         catch (TimeoutException)
         {
-            // The failure itself is the page's to show; what matters here is what reached the Ledger.
         }
 
         _mediator.Verify(m => m.Send(It.Is<DrainScoreBatchCommand>(c => c.Mix == MixEnum.Phoenix),
@@ -594,8 +549,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
 
         cut.WaitForAssertion(() =>
         {
-            // The import runs in the background: the page says so, the form locks, and the
-            // results area renders shaped skeletons instead of a bare status line.
             Assert.Contains("You can leave this page.", cut.Markup);
             Assert.All(ImportButtons(cut), b => Assert.True(b.HasAttribute("disabled")));
             Assert.NotEmpty(cut.FindAll(".mud-skeleton"));
@@ -609,9 +562,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     [Trait("Verifies", "IMPORT-015")]
     public async Task RememberingAPasswordKeepsTheActiveCardOnTheAccount()
     {
-        // Once a password is saved, Import takes the saved-password path and never lists the
-        // cards again, so the pick made here is the only one this page will make. Left in memory,
-        // it was gone on the next page load and every import after it named no card at all.
         GivenTheAccountHoldsCards(
             new GameCardRecord("SIDECARD", "9990001", false),
             new GameCardRecord("MAINCARD", "9990002", true));
@@ -633,9 +583,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     [Trait("Verifies", "IMPORT-016")]
     public async Task ASavedPasswordImportSendsAndKeepsTheCardChosenOnThePage()
     {
-        // The typed import has always written the card it used back to the account; the
-        // saved-password import sent the card and never kept it, so a card chosen from the list
-        // lasted until the next page load and the old one came back.
         GivenTheAccountHoldsCards(
             new GameCardRecord("SIDECARD", "9990001", false),
             new GameCardRecord("MAINCARD", "9990002", true));
@@ -669,8 +616,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
             .ReturnsAsync(Array.Empty<User>());
     }
 
-    // Types a credential and presses Remember, with the consent dialog already answered on an
-    // earlier visit. From the write onwards the device reads back as holding a saved password.
     private async Task RememberAPassword(IRenderedComponent<UploadPhoenixScores> cut)
     {
         _uiSettings.Setup(u => u.GetSetting("RememberPasswordConsent", It.IsAny<CancellationToken>(),
@@ -683,7 +628,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
                 .ReturnsAsync(new StoredCredentialBlob(keyId, "sealed", 0)))
             .Returns(Task.CompletedTask);
 
-        // MudTextField binds on change, not input.
         await cut.Find("input[type=text]").ChangeAsync(new ChangeEventArgs { Value = "player" });
         await cut.Find("input[type=password]").ChangeAsync(new ChangeEventArgs { Value = "hunter2" });
         await cut.FindAll("button").First(b => b.TextContent.Contains("Remember my password on this device"))
@@ -696,11 +640,7 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     [Trait("Verifies", "IMPORT-006")]
     public async Task ChangeCardListsTheSelectedMixesCards(MixEnum mix)
     {
-        // Each official site lists only the cards registered in its own game, so asking Phoenix 1
-        // for a Phoenix 2 player's cards returns their old card and nothing else — which is what
-        // "Change Card only shows my first card" looked like from a Phoenix 2 import.
         _uiSettings.Setup(u => u.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(mix);
-        // A remembered card with no loaded list is the state that offers the button.
         _uiSettings.Setup(u => u.GetSetting("PhoenixScoreUpload__LastGameId", It.IsAny<CancellationToken>(),
             It.IsAny<Guid?>())).ReturnsAsync("9990001");
         _uiSettings.Setup(u => u.GetSetting("PhoenixScoreUpload__LastGameTag", It.IsAny<CancellationToken>(),
@@ -710,7 +650,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
 
         var cut = RenderComponent<UploadPhoenixScores>();
         cut.WaitForAssertion(() => Assert.Contains("Change Card", cut.Markup));
-        // The button gates on typed credentials. MudTextField binds on change, not input.
         await cut.Find("input[type=text]").ChangeAsync(new ChangeEventArgs { Value = "player" });
         await cut.Find("input[type=password]").ChangeAsync(new ChangeEventArgs { Value = "hunter2" });
 
@@ -726,7 +665,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     [Trait("Verifies", "IMPORT-013")]
     public async Task ACsvUploadWhileTheMixIsImportingSavesNothingAndSaysWhy()
     {
-        // Owner, 2026-09-27: nothing else saves on a mix while it imports.
         var snackbar = new Mock<ISnackbar>();
         Services.AddSingleton(snackbar.Object);
         GivenTheFileParsesTo(new RecordedPhoenixScore(Guid.NewGuid(), 950000, PhoenixPlate.FairGame, false, Uploaded));
@@ -766,7 +704,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     [Trait("Verifies", "IMPORT-010")]
     public async Task ATypedImportInsideTheCooldownSaysHowLongIsLeftAndFreesTheButtons()
     {
-        // The typed-password path has its own refusal handling; most presses come through it.
         var snackbar = new Mock<ISnackbar>();
         Services.AddSingleton(snackbar.Object);
         _uiSettings.Setup(u => u.GetSetting("PhoenixScoreUpload__LastGameId", It.IsAny<CancellationToken>(),
@@ -793,7 +730,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     [Trait("Verifies", "IMPORT-011")]
     public async Task ARefusedImportLeavesTheRunThatJustFinishedOnScreen()
     {
-        // The page and the check panel inside it both listen; the hub delivers to each.
         var listeners = new List<Func<ImportStatusUpdatedEvent, Task>>();
         _uiHub.Setup(h => h.Subscribe(It.IsAny<string>(), It.IsAny<Func<ImportStatusUpdatedEvent, Task>>()))
             .Callback<string, Func<ImportStatusUpdatedEvent, Task>>((_, handler) => listeners.Add(handler))
@@ -821,8 +757,6 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
     [Trait("Verifies", "IMPORT-010")]
     public async Task ARefusedRetryKeepsTheLineSayingWhyTheLastRunFailed()
     {
-        // The failure text invites a retry; inside the cooldown that retry is refused, and the page must
-        // not fall back to the strip's older "finished" verdict as if nothing had gone wrong.
         var errorListeners = new List<Func<ImportStatusErrorEvent, Task>>();
         _uiHub.Setup(h => h.Subscribe(It.IsAny<string>(), It.IsAny<Func<ImportStatusErrorEvent, Task>>()))
             .Callback<string, Func<ImportStatusErrorEvent, Task>>((_, handler) => errorListeners.Add(handler))

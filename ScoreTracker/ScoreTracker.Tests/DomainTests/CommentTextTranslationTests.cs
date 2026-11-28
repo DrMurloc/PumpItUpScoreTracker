@@ -5,10 +5,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     The Slice 4 half of <see cref="CommentText" />: what leaves for the translation pipeline,
-///     what comes back, and the tracking strip at save.
-/// </summary>
 public sealed class CommentTextTranslationTests
 {
     [Theory]
@@ -24,7 +20,6 @@ public sealed class CommentTextTranslationTests
     }
 
     [Theory]
-    // Anything not on the fixed list stays — stripping a parameter a site needs breaks the link.
     [InlineData("https://youtu.be/abc?t=95")]
     [InlineData("https://example.com/search?q=utm_source")]
     [InlineData("https://example.com/p?ref=nav&size=20")]
@@ -125,9 +120,6 @@ public sealed class CommentTranslationPolicyTests
     [Trait("Verifies", "CXLATE-009")]
     public void AStalePromiseExpiresInsteadOfLyingForever()
     {
-        // Whatever silently lost this text — a dropped in-memory message, a crash between
-        // complete and publish — the badge stops promising once nothing has arrived in three
-        // days. The pipeline turns a text around in at most two nights.
         Assert.False(CommentTranslationPolicy.PromiseStands(Now - CommentTranslationPolicy.QueuedPromiseHorizon, Now));
     }
 

@@ -5,11 +5,6 @@ using ScoreTracker.Tests.Integration.Fixtures;
 
 namespace ScoreTracker.Tests.Integration;
 
-/// <summary>
-///     The second a comment points at, against the real column: stored with its three decimals,
-///     read back on the row and on the aggregate, absent on a reply, unmoved by an edit
-///     (docs/design/step-chart-comments D11).
-/// </summary>
 [Collection(IntegrationTestCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class ChartCommentAnchorTests : IAsyncLifetime
@@ -41,8 +36,6 @@ public sealed class ChartCommentAnchorTests : IAsyncLifetime
     [Trait("Verifies", "STEPCMT-001")]
     public async Task TheSecondRoundTripsWithItsDecimals()
     {
-        // Three decimals is what the step payload's row times carry; a column that rounded them
-        // would put two people's "same quad" on different seconds and break the stack rule.
         var comment = Comment.Post(Chart, _author, CommentAudience.Public, "This quad is a bracket.", Now, 33.455m);
         await Repository.Save(comment);
 
@@ -81,12 +74,6 @@ public sealed class ChartCommentAnchorTests : IAsyncLifetime
         Assert.Null((await Repository.GetById(comment.Id))!.AnchorAt);
     }
 
-    /// <summary>
-    ///     The decoy shape from ChartCommentAudienceTests, for the read the strip draws from: the
-    ///     scope's living anchored roots in chart order with the reader's own note overlaid, the
-    ///     reply behind its root — and not the decoy's note, the whole-chart comment, the other
-    ///     scope's rows, or the deleted one, for any reader including a signed-out one.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "NOTE-001")]
     [Trait("Verifies", "NOTE-008")]
@@ -149,7 +136,6 @@ public sealed class ChartCommentAnchorTests : IAsyncLifetime
         Assert.Equal(1, mine[CommentAudience.Private]);
         Assert.Equal(1, mine[CommentAudience.Community(club)]);
         Assert.Equal(1, signedOut[CommentAudience.Public]);
-        // Signed out there are no notes to count — not the decoy's, not anyone's.
         Assert.Equal(0, signedOut[CommentAudience.Private]);
     }
 }

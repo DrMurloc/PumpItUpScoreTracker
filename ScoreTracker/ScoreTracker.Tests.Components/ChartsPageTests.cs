@@ -28,12 +28,6 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The rebuilt /Charts SRP (docs/design/charts-srp.md): the page stack renders header →
-///     query chips → answer line → cards, every filter lives behind the funnel, and cards
-///     are links to the chart page. The search itself is the handler's job — these facts
-///     pin the page's dispatch and chip language.
-/// </summary>
 public sealed class ChartsPageTests : ComponentTestBase
 {
     private readonly Mock<IMediator> _mediator = new();
@@ -68,8 +62,6 @@ public sealed class ChartsPageTests : ComponentTestBase
         _mediator.Setup(m => m.Send(It.IsAny<ScoreTracker.OfficialMirror.Contracts.Queries.GetOfficialPopularityQuery>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<ScoreTracker.OfficialMirror.Contracts.OfficialPopularityRecord>());
-        // The details dialog the cards open pulls these; registered here because bUnit seals
-        // the container the moment the first service is resolved.
         _mediator.Setup(m => m.Send(It.IsAny<GetChartBadgeChipsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, IReadOnlyList<ChartBadgeChipRecord>>());
         _mediator.Setup(m => m.Send(
@@ -83,7 +75,6 @@ public sealed class ChartsPageTests : ComponentTestBase
         Services.AddSingleton(Mock.Of<IDateTimeOffsetAccessor>());
         Services.AddLogging();
 
-        // DifficultyBubble branches on RendererInfo (the MudTooltip static-SSR gate).
         SetRendererInfo(new Microsoft.AspNetCore.Components.RendererInfo("Server", true));
 
         CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(false);
@@ -121,7 +112,6 @@ public sealed class ChartsPageTests : ComponentTestBase
             Assert.Contains("2 charts", cut.Markup);
             Assert.Equal(2, cut.FindAll(".srp-card").Count);
         });
-        // The searched mix names itself in the page header; there is no search input anywhere.
         Assert.Equal(MixEnum.Phoenix.GetName(), cut.Find(".srp-head-mix").TextContent.Trim());
         Assert.DoesNotContain("srp-search", cut.Markup);
     }
@@ -130,8 +120,6 @@ public sealed class ChartsPageTests : ComponentTestBase
     [Trait("Verifies", "CHARTS-019")]
     public void CardsKeepTheirHrefSoANewTabStillReachesTheChartPage()
     {
-        // Clicking opens the dialog, but the anchor stays real: the status bar previews the
-        // destination and right-click → open in new tab still works.
         var cut = RenderComponent<Charts>();
 
         cut.WaitForAssertion(() =>
@@ -153,15 +141,12 @@ public sealed class ChartsPageTests : ComponentTestBase
 
         cut.Find(".srp-card-link").Click();
 
-        // Asserted on the component rather than the rendered dialog: MudDialog paints through
-        // MudDialogProvider, which a page under test has no way to host.
         cut.WaitForAssertion(() =>
         {
             var dialog = cut.FindComponent<ChartDetailsDialog>();
             Assert.True(dialog.Instance.Visible);
             Assert.Equal("District 1", dialog.Instance.Chart!.Song.Name.ToString());
         });
-        // The search is still behind the dialog — the click did not leave the page.
         Assert.Equal(startedAt, Services.GetRequiredService<NavigationManager>().Uri);
     }
 
@@ -190,8 +175,6 @@ public sealed class ChartsPageTests : ComponentTestBase
     [Trait("Verifies", "CHARTS-005")]
     public void TheFilterDrawerClosesFromItsFootAsWellAsItsHead()
     {
-        // On a phone the drawer is taller than the screen, so the header's ✕ has scrolled
-        // out of reach by the time the picking is done.
         var cut = RenderComponent<Charts>();
         cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll(".srp-card").Count));
         cut.Find("button[aria-label=Filters]").Click();
@@ -229,23 +212,17 @@ public sealed class ChartsPageTests : ComponentTestBase
         return cut.FindAll(".srp-facet-chip").First(c => c.TextContent.Trim().StartsWith(label));
     }
 
-    /// <summary>Every long-tail filter key, in pick-list order.</summary>
     private const string EveryFilterKey =
         "songType,channel,artist,stepArtist,bpm,nps,noteCount,duration,skills,debutMix,version,legacySlot," +
         "passDifficulty,scoreDifficulty,communityVote,passRate,scoringLevel,lists," +
         "phoenixGrade,phoenixPlate,phoenixScore,legacyGrade,recorded";
 
-    /// <summary>
-    ///     Puts the whole long tail on screen the way a returning visitor's saved pick list
-    ///     does. Call before rendering — the setting is read during init.
-    /// </summary>
     private void ShowEveryFilter()
     {
         _uiSettings.Setup(u => u.GetSetting("Charts__ShownFilters", It.IsAny<CancellationToken>(), It.IsAny<Guid?>()))
             .ReturnsAsync(EveryFilterKey);
     }
 
-    // A temporary MudDrawer always renders its content; open/closed is the class it carries.
     private static string DrawerClasses(IRenderedComponent<Charts> cut)
     {
         return cut.Find(".mud-drawer").GetAttribute("class") ?? string.Empty;
@@ -253,8 +230,6 @@ public sealed class ChartsPageTests : ComponentTestBase
 
     private static void OpenMoreFilters(IRenderedComponent<Charts> cut)
     {
-        // The long tail is a saved pick list now, so it is already rendered; the drawer only
-        // needs to be open. Kept as a seam so each test reads the same.
     }
 
     [Fact]
@@ -276,12 +251,9 @@ public sealed class ChartsPageTests : ComponentTestBase
 
         cut.Find("button[aria-label=Filters]").Click();
 
-        // Full words, never the S/D shorthand, and the count rides the chip.
         Assert.Contains("Double (812)", cut.Markup);
         Assert.Contains("Single (799)", cut.Markup);
         Assert.DoesNotContain(">S<", cut.Markup);
-        // A type this mix has none of is not a choice — Single Performance carries no count
-        // here, exactly as it carries none in a Phoenix mix.
         Assert.DoesNotContain("Single Performance", cut.Markup);
     }
 
@@ -298,7 +270,6 @@ public sealed class ChartsPageTests : ComponentTestBase
         cut.WaitForAssertion(() => Assert.Equal(new[] { ChartScoreStateFilter.Unplayed }, _lastQuery!.ScoreStates!));
         ChipNamed(cut, "Failed").Click();
 
-        // "Unplayed or Failed" — everything I haven't beaten — which a single select can't say.
         cut.WaitForAssertion(() =>
         {
             Assert.Equal(2, _lastQuery!.ScoreStates!.Count);
@@ -314,10 +285,8 @@ public sealed class ChartsPageTests : ComponentTestBase
         cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll(".srp-card").Count));
         cut.Find("button[aria-label=Filters]").Click();
 
-        // Basics only: no skills cloud, no song-type chips, no community sliders.
         Assert.Empty(cut.FindAll(".srp-badge-cloud"));
         Assert.DoesNotContain("Community intelligence", cut.Markup);
-        // The pick list itself is always there — that is how the tail gets opted into.
         Assert.NotEmpty(cut.FindAll(".srp-more-filters"));
     }
 
@@ -342,8 +311,6 @@ public sealed class ChartsPageTests : ComponentTestBase
     [Trait("Verifies", "CHARTS-006")]
     public void DroppingAFilterFromThePickListClearsWhatItWasFiltering()
     {
-        // The rule that makes the pick list safe: a filter you stop showing stops applying.
-        // Otherwise results stay narrowed by a control that is no longer on screen.
         ShowEveryFilter();
         Services.GetRequiredService<NavigationManager>().NavigateTo("/Charts?SongType=Remix");
         var cut = RenderComponent<Charts>();
@@ -366,9 +333,6 @@ public sealed class ChartsPageTests : ComponentTestBase
     [Trait("Verifies", "CHARTS-006")]
     public void AFilterArrivingByUrlShowsItselfWithoutBeingPicked()
     {
-        // The saved pick list does not include song type, but this link filters by it. If the
-        // control stayed hidden the chip would be the only evidence, and Clear all the only
-        // way to undo it.
         Services.GetRequiredService<NavigationManager>().NavigateTo("/Charts?SongType=Remix");
         var cut = RenderComponent<Charts>();
 
@@ -382,11 +346,6 @@ public sealed class ChartsPageTests : ComponentTestBase
     [Trait("Verifies", "CHARTS-012")]
     public void EveryRangeFacetOffersTwoDraggableThumbsThatFilter()
     {
-        // Field-test round 3: every range facet was dead. They were written as
-        // <MudRangeSlider>, which MudBlazor does not have — an unknown component name is a
-        // Razor *warning*, so each one rendered as an inert tag that looked like a control.
-        // Asserting on labels or markup text cannot tell the difference; only a real
-        // input[type=range] that moves the query can. RZ10012 is now a build error too.
         ShowEveryFilter();
         _mediator.Setup(m => m.Send(It.IsAny<GetSearchRangesQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ChartSearchRanges(84, 300, 2m, 22m, 120, 3200, 45, 320, 17.0, 27.5));
@@ -396,13 +355,9 @@ public sealed class ChartsPageTests : ComponentTestBase
         cut.Find("button[aria-label=Filters]").Click();
         OpenMoreFilters(cut);
 
-        // Two thumbs per range facet: level, BPM, NPS, notes, duration, the two tier ramps
-        // and scoring level are all present for an anonymous visitor in a Phoenix mix.
         cut.WaitForAssertion(() =>
             Assert.True(cut.FindAll(".range-slider input[type=range]").Count >= 16));
 
-        // Change, not Input: the value publishes on release so a drag does not re-run the
-        // search once per step.
         var bpm = cut.FindAll(".range-slider").First(s => s.TextContent.StartsWith("BPM"));
         bpm.QuerySelectorAll("input[type=range]")[0].Change("150");
 
@@ -490,8 +445,6 @@ public sealed class ChartsPageTests : ComponentTestBase
         cut.Find("button[aria-label=Filters]").Click();
         OpenMoreFilters(cut);
 
-        // Votes are the legacy mixes' difficulty source; a Phoenix-family mix reads the
-        // score-derived tiers instead, so the facet must not appear at all.
         Assert.DoesNotContain("Community Vote", cut.Markup);
         Assert.Contains("Pass Difficulty", cut.Markup);
     }
@@ -500,8 +453,6 @@ public sealed class ChartsPageTests : ComponentTestBase
     [Trait("Verifies", "CHARTS-016")]
     public void TheStepArtistIsAlwaysOnTheCard()
     {
-        // It used to hide behind a Display switch. It is part of what a chart is, so it just
-        // shows; the switches (and the note-count one with them) are gone.
         var cut = RenderComponent<Charts>();
 
         cut.WaitForAssertion(() =>
@@ -532,9 +483,6 @@ public sealed class ChartsPageTests : ComponentTestBase
         var cut = RenderComponent<Charts>();
         cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll(".srp-card").Count));
 
-        // Popularity moved off the card and into the dialog, as two separate facts: where the
-        // chart sits on piugame's whole-mix play ranking, and where it sits inside its folder.
-        // Only the modern chart is ranked, so it is first in a folder of one.
         cut.Find(".srp-card-link").Click();
 
         cut.WaitForAssertion(() =>
@@ -544,7 +492,6 @@ public sealed class ChartsPageTests : ComponentTestBase
             Assert.Equal(1, dialog.OfficialFolderPlace);
         });
         Assert.DoesNotContain("most played", cut.Markup);
-        // A legacy mix has no official board to ask for.
         _mediator.Verify(m => m.Send(It.Is<ScoreTracker.OfficialMirror.Contracts.Queries.GetOfficialPopularityQuery>(
             q => q.Mix == MixEnum.Prex3), It.IsAny<CancellationToken>()), Times.Never);
     }
@@ -562,13 +509,10 @@ public sealed class ChartsPageTests : ComponentTestBase
         {
             Assert.Equal(2, cut.FindAll(".tier-chart-card-compact").Count);
             Assert.Empty(cut.FindAll(".srp-card"));
-            // The tiles size from the tier lists' compact grid — without that container
-            // they collapse to slivers, which is exactly how this shipped broken once.
             Assert.Single(cut.FindAll(".tier-card-grid.tier-card-grid-compact"));
         });
         _uiSettings.Verify(u => u.SetSetting("Density__Charts", "Compact", It.IsAny<CancellationToken>()),
             Times.Once);
-        // Stickers are links too — the tooltip carries identity, the href carries the page.
         Assert.All(cut.FindAll("a.tier-chart-card"),
             a => Assert.StartsWith("/Charts/phoenix/", a.GetAttribute("href")));
 
@@ -594,7 +538,6 @@ public sealed class ChartsPageTests : ComponentTestBase
             var sorted = cut.Find(".srp-th-sorted");
             Assert.StartsWith("NPS", sorted.TextContent.Trim());
         });
-        // The header shows the sort; no ⇅ chip joins the query row in Table density.
         Assert.DoesNotContain("⇅", cut.Find(".srp-chip-row").TextContent);
     }
 
@@ -605,12 +548,9 @@ public sealed class ChartsPageTests : ComponentTestBase
         var cut = RenderComponent<Charts>();
 
         cut.WaitForAssertion(() => Assert.Equal(MixEnum.Phoenix, _lastQuery!.Mix));
-        // The mix is page furniture, not a filter — it never joins the chip row.
         Assert.Contains("Phoenix", cut.Find(".srp-head").TextContent);
         Assert.Empty(cut.FindAll(".srp-chip-row .mud-chip"));
     }
-
-    // ── The Version facet (docs/design/chart-versions.md §4) ──────────────────────────────
 
     private void SeedVersions(params (string Name, int Order)[] versions)
     {
@@ -649,7 +589,6 @@ public sealed class ChartsPageTests : ComponentTestBase
         var cut = RenderComponent<Charts>();
         cut.WaitForAssertion(() => Assert.Single(cut.FindAll(".srp-card")));
         await cut.Find("button[aria-label=Filters]").ClickAsync(new MouseEventArgs());
-        // The drawer's vocabulary has landed once the debut-mix facet, its neighbour, is on screen.
         cut.WaitForAssertion(() => Assert.Contains("Debut mix", cut.Markup));
 
         Assert.Empty(cut.FindAll(".srp-through-select"));
@@ -670,7 +609,6 @@ public sealed class ChartsPageTests : ComponentTestBase
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".srp-through-select")));
 
         Assert.Contains(cut.FindAll(".srp-facet-chip"), c => c.TextContent.Replace(" ", "").Contains("v1.01.0") && c.TextContent.Contains("53"));
-        // Grouped by major: Phoenix reads as v1.x and v2.x.
         Assert.Contains(cut.FindAll(".srp-era-name"), e => e.TextContent.Trim() == "v2.x");
 
         await cut.Find(".srp-through-select").ChangeAsync(new ChangeEventArgs { Value = "1.01.0" });
@@ -753,7 +691,6 @@ public sealed class ChartsPageTests : ComponentTestBase
         await cut.Find("button[aria-label=Filters]").ClickAsync(new MouseEventArgs());
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".srp-through-select")));
 
-        // One numeric major: no headings at all, and JE is a chip like any other.
         Assert.Empty(cut.FindAll(".srp-era-name"));
         Assert.Contains(cut.FindAll(".srp-facet-chip"), c => c.TextContent.Contains("vJE"));
     }
@@ -792,8 +729,6 @@ public sealed class ChartsPageTests : ComponentTestBase
 
         Assert.Empty(cut.FindAll(".srp-through-select"));
     }
-
-    // ── The Channel facet (docs/design/song-channels.md §5) ──────────────────────────────
 
     private void SeedChannels(params Channel[] channels)
     {

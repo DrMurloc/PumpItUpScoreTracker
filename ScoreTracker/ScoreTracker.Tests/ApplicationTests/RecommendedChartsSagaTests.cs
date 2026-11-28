@@ -64,16 +64,13 @@ public sealed class RecommendedChartsSagaTests
     [Trait("Verifies", "SUGGEST-009")]
     public async Task GetRecommendedChartsIncludesSSSPlusButNotPGScoresUnderPushPGs()
     {
-        // GetPGPushes selects scores where score is non-null, != 1,000,000 (PG),
-        // and LetterGrade == SSSPlus (>= 995,000). This is the only sub-method that
-        // is fully deterministic; the rest are guarded by random or empty data.
         var sssPlusChart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var pgChart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var ctx = new RecommendedChartsContext()
             .WithCharts(sssPlusChart, pgChart)
             .WithScores(
-                Score(sssPlusChart.Id, 999500),     // SSSPlus, not PG → eligible
-                Score(pgChart.Id, 1000000));         // PG → excluded
+                Score(sssPlusChart.Id, 999500),
+                Score(pgChart.Id, 1000000));
 
         var result = (await ctx.Saga.Handle(
             new GetRecommendedChartsQuery(ChartType: null, LevelOffset: 0),
@@ -113,8 +110,6 @@ public sealed class RecommendedChartsSagaTests
     [Trait("Verifies", "SUGGEST-018")]
     public async Task HardmodeOnlyNarrowsWhicheverGoalWasPicked()
     {
-        // A filter, not a sixth goal (D23): Score Push still runs Score Push, over the week's
-        // qualifying charts alone.
         var qualifying = new ChartBuilder().WithType(ChartType.Single).WithLevel(21).Build();
         var ordinary = new ChartBuilder().WithType(ChartType.Single).WithLevel(21).Build();
         var ctx = new RecommendedChartsContext()
@@ -134,21 +129,11 @@ public sealed class RecommendedChartsSagaTests
     [Trait("Verifies", "SUGGEST-018")]
     public async Task HardmodeOnlyNarrowsTheLevelBandRatherThanReplacingIt()
     {
-        // ⚠ The regression this pins: `window` is a SENTINEL in Revisit Old Scores and Fill Gaps
-        // - null means "use my own default band". Composing the Hardmode filter into it turned
-        // null into non-null and deleted those bands, so a competitive-17 player who ticked
-        // "Hardmode charts only" was offered charts from every level in the game.
-        //
-        // Observed through the tier-list reads, which are what the band drives: the legacy
-        // CL-2..CL range asks for 15, 16 and 17. Under the bug the range became "every level
-        // present in the Hardmode list", so it asked for 26 and never for 15. Bug check,
-        // 2026-09-15.
         var nearby = new ChartBuilder().WithType(ChartType.Single).WithLevel(16).Build();
         var farAbove = new ChartBuilder().WithType(ChartType.Single).WithLevel(26).Build();
         var ctx = new RecommendedChartsContext()
             .WithCompetitiveLevel(17)
             .WithCharts(nearby, farAbove)
-            // Both qualify, so only the LEVEL band can tell them apart.
             .WithHardmodeCharts(nearby, farAbove);
 
         await ctx.Saga.Handle(
@@ -183,7 +168,6 @@ public sealed class RecommendedChartsSagaTests
     [Trait("Verifies", "SUGGEST-018")]
     public async Task HardmodeOnlyOnAMixWithNoCensusSuggestsNothingRatherThanEverything()
     {
-        // The failure mode worth pinning: an empty list must narrow to nothing, not fall open.
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(21).Build();
         var ctx = new RecommendedChartsContext()
             .WithCharts(chart)
@@ -201,10 +185,6 @@ public sealed class RecommendedChartsSagaTests
     [Trait("Verifies", "SUGGEST-011")]
     public async Task GetRecommendedChartsClampsCompetitiveLevelToTenWhenStatsAreLower()
     {
-        // PlayerStats.CompetitiveLevel = 5 → clamped to 10. GetOldScores then iterates
-        // BuildRange(competitive - 2, competitive, 0) = levels 8 and 9. We pin that
-        // GetMyRelativeTierListQuery is dispatched for those clamped levels and not
-        // for level 3 (which would be 5 - 2 = 3 without the clamp).
         var ctx = new RecommendedChartsContext().WithCompetitiveLevel(5);
 
         await ctx.Saga.Handle(
@@ -232,10 +212,8 @@ public sealed class RecommendedChartsSagaTests
                 Categories: new HashSet<RecommendationCategory> { RecommendationCategory.FillScores }),
             CancellationToken.None);
 
-        // Fill Scores runs (it ranks by the approachable-chart tier lists)…
         ctx.Mediator.Verify(m => m.Send(It.IsAny<GetTierListQuery>(), It.IsAny<CancellationToken>()),
             Times.AtLeastOnce);
-        // …while the title- and top-50-backed categories never even fetch their data.
         ctx.Mediator.Verify(m => m.Send(It.IsAny<GetTitleProgressQuery>(), It.IsAny<CancellationToken>()),
             Times.Never);
         ctx.Mediator.Verify(m => m.Send(It.IsAny<GetTop50CompetitiveQuery>(), It.IsAny<CancellationToken>()),
@@ -265,7 +243,6 @@ public sealed class RecommendedChartsSagaTests
     [Trait("Verifies", "SUGGEST-006")]
     public async Task DynamicLevelWindowFollowsCompetitiveLevel()
     {
-        // CL 18, 1 below / 1 above → window 17–19; the level-20 SSS+ falls outside it.
         var inWindow = new ChartBuilder().WithType(ChartType.Single).WithLevel(18).Build();
         var outside = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var ctx = new RecommendedChartsContext()
@@ -286,7 +263,6 @@ public sealed class RecommendedChartsSagaTests
     [Trait("Verifies", "SUGGEST-006")]
     public async Task DynamicLevelWindowSpreadsAreAsymmetric()
     {
-        // 3 below / 0 above at CL 18 → 15–18: relaxed picks below, nothing above.
         var below = new ChartBuilder().WithType(ChartType.Single).WithLevel(15).Build();
         var above = new ChartBuilder().WithType(ChartType.Single).WithLevel(19).Build();
         var ctx = new RecommendedChartsContext()
@@ -307,8 +283,6 @@ public sealed class RecommendedChartsSagaTests
     [Trait("Verifies", "SUGGEST-006")]
     public async Task ScoringLevelBasisRatesChartsByCalibratedDifficulty()
     {
-        // A printed 15 that scores like a 19.7 belongs in an 18–22 window; a printed 20
-        // that scores like a 16.2 does not. Uncalibrated charts fall back to printed level.
         var sandbagged = new ChartBuilder().WithType(ChartType.Single).WithLevel(15).Build();
         var inflated = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var ctx = new RecommendedChartsContext()
@@ -335,8 +309,6 @@ public sealed class RecommendedChartsSagaTests
     [Trait("Verifies", "SUGGEST-012")]
     public async Task StaticLevelWindowReplacesFillScoresLegacyBand()
     {
-        // Legacy fills = CL−3..CL−1 (17–19 at CL 20). A pinned 15–16 window replaces
-        // that band outright rather than intersecting it.
         var pinned = new ChartBuilder().WithType(ChartType.Single).WithLevel(16).Build();
         var legacy = new ChartBuilder().WithType(ChartType.Single).WithLevel(18).Build();
         var ctx = new RecommendedChartsContext()
@@ -364,13 +336,11 @@ public sealed class RecommendedChartsSagaTests
     [Trait("Verifies", "SUGGEST-011")]
     public async Task StaticLevelWindowReplacesRevisitOldScoresLegacyBand()
     {
-        // CL 20 legacy band = CL−2..CL (18–20); a 15–16 window pulls the old level-16
-        // score in and drives which relative tier lists get fetched.
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(16).Build();
         var ctx = new RecommendedChartsContext()
             .WithCompetitiveLevel(20)
             .WithCharts(chart)
-            .WithScores(Score(chart.Id, 950000)); // recorded 2026-01-01 → older than 30 days
+            .WithScores(Score(chart.Id, 950000));
         ctx.Mediator.Setup(m => m.Send(It.IsAny<GetMyRelativeTierListQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { new SongTierListEntry("Relative", chart.Id, TierListCategory.Underrated, 0) });
 
@@ -429,9 +399,6 @@ public sealed class RecommendedChartsSagaTests
     [Trait("Verifies", "SUGGEST-024")]
     public async Task PumbilityPushDealsAFreshHandFromTheTopPoolNotAlwaysTheSameTwelve()
     {
-        // Thirteen candidates; the mocked RNG hands out descending keys, so the ascending
-        // sample enumerates the pool back-to-front — the top gainer is left out of the hand.
-        // Only possible if the shown dozen samples from a wider pool (owner, field test).
         var charts = Enumerable.Range(1, 13)
             .Select(i => (Chart: new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build(),
                 Gain: (double)i))
@@ -449,7 +416,6 @@ public sealed class RecommendedChartsSagaTests
         var topGainer = charts.Single(c => c.Gain == 13).Chart.Id;
         Assert.Equal(12, result.Length);
         Assert.DoesNotContain(result, r => r.ChartId == topGainer);
-        // The hand still reads best-first.
         Assert.Equal("+12", result[0].ChartDetails);
     }
 
@@ -457,7 +423,6 @@ public sealed class RecommendedChartsSagaTests
     [Trait("Verifies", "SUGGEST-013")]
     public async Task PumbilityPushTruncatesTheStampedGainSoItIsNeverOverstated()
     {
-        // The PUMBILITY precision rule: a gain truncates — 36.7 stamps +36, never +37.
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(21).Build();
         var ctx = new RecommendedChartsContext()
             .WithCharts(chart)
@@ -566,19 +531,12 @@ public sealed class RecommendedChartsSagaTests
             It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    /// <summary>
-    ///     Nothing ticked on /Account is no bar at all — the reading a ticked source with nobody
-    ///     in it already gets — rather than a bar every seed falls under, which handed the player
-    ///     the fallback pool for no reason.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "SUGGEST-015")]
     public async Task HotStreakWithNoPeersAtAllAppliesNoBar()
     {
         var seed = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var match = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
-        // The context's reader stub answers with an empty dictionary: the reader's answer for a
-        // player who un-ticked every source.
         var ctx = new RecommendedChartsContext()
             .WithCharts(seed, match)
             .WithHighlights(Improver(seed.Id, daysAgo: 2))
@@ -597,7 +555,6 @@ public sealed class RecommendedChartsSagaTests
     [Trait("Verifies", "SUGGEST-016")]
     public async Task HotStreakPushFloorDropsTargetsBelowThePoolsTwentyFifthPercentile()
     {
-        // Competitive pool folders 20/20/21/22 → nearest-rank 25th percentile = 20.
         var seed = new ChartBuilder().WithType(ChartType.Single).WithLevel(21).Build();
         var atFloor = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var belowFloor = new ChartBuilder().WithType(ChartType.Single).WithLevel(19).Build();
@@ -628,7 +585,6 @@ public sealed class RecommendedChartsSagaTests
         var seed = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var oldScore = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var freshScore = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
-        // Eight day-old scores make the 900-day score an age outlier; the fresh one is not.
         var padding = Enumerable.Range(0, 8)
             .Select(_ => new RecordedPhoenixScore(Guid.NewGuid(), 950000, PhoenixPlate.SuperbGame, false,
                 Now.AddDays(-1)))
@@ -699,7 +655,6 @@ public sealed class RecommendedChartsSagaTests
             CancellationToken.None)).ToArray();
 
         Assert.Empty(result);
-        // All time = a null since bound on the capped read.
         ctx.Highlights.Verify(h => h.GetNewestHighlights(MixEnum.Phoenix, It.IsAny<Guid>(),
             HighlightFlags.CompetitiveImprover, null, It.IsAny<int>(), It.IsAny<CancellationToken>()), Times.Once);
     }
@@ -708,8 +663,6 @@ public sealed class RecommendedChartsSagaTests
     [Trait("Verifies", "SUGGEST-014")]
     public async Task HotStreakFallsBackToTheCompetitivePoolWhenNoFlagSeedSurvives()
     {
-        // No highlights at all: the standing competitive top-50 seeds instead, newest
-        // score first, and the recommendations wear the fallback mark.
         var newerSeed = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var olderSeed = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var match = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -772,8 +725,6 @@ public sealed class RecommendedChartsSagaTests
     [Trait("Verifies", "SUGGEST-016")]
     public async Task HotStreakSeedsNeverAppearAsAnotherSeedsTarget()
     {
-        // Both pool charts seed; the older one's stale score would qualify it as a
-        // target under the outdated toggle, but a seed never suggests another seed.
         var newerSeed = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var olderSeed = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var fresh = Enumerable.Range(0, 8)
@@ -834,9 +785,7 @@ public sealed class RecommendedChartsSagaTests
             var userId = currentUserId ?? Guid.NewGuid();
             CurrentUser.SetupGet(u => u.User).Returns(new UserBuilder().WithId(userId).Build());
             Stats.Setup(s => s.GetStats(MixEnum.Phoenix, userId, It.IsAny<CancellationToken>())).ReturnsAsync(ZeroStats(userId));
-            // Random.Next(...) returns 0 by default → OrderBy keys are uniform → input order preserved.
             Random.Setup(r => r.Next(It.IsAny<int>())).Returns(0);
-            // Default empty for all the mediator queries that random-using sub-methods rely on.
             Mediator.Setup(m => m.Send(It.IsAny<GetTitleProgressQuery>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new[] { OneTitle() });
             Scores.Setup(s => s.GetBestScores(MixEnum.Phoenix, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
@@ -876,7 +825,6 @@ public sealed class RecommendedChartsSagaTests
                 HardmodeCharts.Object);
         }
 
-        /// <summary>The week's Hardmode list, for the goal-narrowing filter (D23).</summary>
         public RecommendedChartsContext WithHardmodeCharts(params Chart[] charts)
         {
             HardmodeCharts.Setup(h => h.GetQualifyingCharts(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
@@ -933,7 +881,6 @@ public sealed class RecommendedChartsSagaTests
             return this;
         }
 
-        /// <summary>A standing whose percentile is the given share: a hundred-strong cohort with the rest above you.</summary>
         private static PeerStanding StandingAt(double ranking) =>
             new(99, 99, (int)Math.Round((1 - ranking) * 100), 0, 0, Array.Empty<PeerStandingSource>(), null);
 
@@ -966,10 +913,6 @@ public sealed class RecommendedChartsSagaTests
         }
     }
 
-    // GetPushLevels indexes titles[firstAchieved] and crashes on an empty title list,
-    // so every test needs at least one PhoenixDifficultyTitle in scope. Use level 28
-    // (DifficultyLevel max is 29) and don't put any matching charts in the fixture, so
-    // GetPushLevels returns nothing and doesn't pollute the test's assertions.
     private static TitleProgress OneTitle() =>
         new PhoenixTitleProgress(new PhoenixDifficultyTitle(Name.From("Lvl 28 Title"),
             DifficultyLevel.From(28), ratingRequired: 1));
