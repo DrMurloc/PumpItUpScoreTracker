@@ -64,7 +64,7 @@ public sealed class PlayersController : ApiV2ControllerBase
 
     /// <summary>
     ///     <c>POST me/plays</c> — plays a tool observed for the caller, the first write on v2
-    ///     (docs/design/rise.md §6.3): built for the RISE capture app and open to any tool acting
+    ///     (PLAYAPI-001, PLAYAPI-002, PLAYAPI-006, PLAYAPI-008, PLAYAPI-014): built for the RISE capture app and open to any tool acting
     ///     with a player's own token. The judgments are optional. A play that carries them has its
     ///     score recomputed from its five counts and max combo, and one that does not reconcile
     ///     refuses the whole request — the checksum that keeps a misread screen out of a record; its
@@ -75,7 +75,7 @@ public sealed class PlayersController : ApiV2ControllerBase
     ///     either way, dated by the play time the tool observed. The ledger gathers the plays into
     ///     sittings by that play time and announces each sitting once: when the tool closes it
     ///     (<c>POST me/sittings/close</c>), or after the mix's quiet window passes with nothing
-    ///     arriving — 15 minutes, and 4 hours on RISE (docs/design/rise.md §12, D25).
+    ///     arriving — 15 minutes, and 4 hours on RISE (SESSION-008, PLAYAPI-016, PLAYAPI-017, PLAYAPI-018).
     /// </summary>
     [HttpPost("me/plays")]
     [ProducesResponseType(typeof(RecordPlaysResultDto), StatusCodes.Status200OK, "application/json")]
@@ -116,7 +116,7 @@ public sealed class PlayersController : ApiV2ControllerBase
     ///     <c>POST me/sittings/close</c> — the caller's tool says their session is over: every sitting
     ///     they still have open on the mix closes now and is announced the way a sitting that went
     ///     quiet is — the Discord session card, highlights, folder lamps — and the next play on the mix
-    ///     starts a new sitting (docs/design/rise.md D25). Built so the RISE capture app decides when a
+    ///     starts a new sitting (SESSION-008, PLAYAPI-016, PLAYAPI-017, PLAYAPI-018). Built so the RISE capture app decides when a
     ///     session ends; a sitting nobody closes waits out the mix's quiet window, which on RISE is the
     ///     4-hour fallback for an app that crashed or reset before it could. Answers 204 whether or not
     ///     anything was open, and a repeat never announces anything twice. It closes whatever is open
@@ -370,7 +370,7 @@ public sealed class PlayersController : ApiV2ControllerBase
     ///         read with the community's members as the viewer may see them. The viewer is the
     ///         tool's maker for a tool key and the caller for a personal token, so a private
     ///         community filters for its members and answers everyone else exactly as an unknown
-    ///         name does (docs/design/api-v2-round-2.md §4).
+    ///         name does (SCOREAPI-010, APIAUTH-006, APIAUTH-007).
     ///     </para>
     /// </summary>
     /// <returns>The ids, sorted; the normalized community name for the cursor fingerprint; or the failure.</returns>

@@ -7,7 +7,7 @@ description: Check @PUMPITUPOfficial on YouTube for new Pump It Up chart videos 
 
 Automates the owner's most-hated maintenance task: finding newly released songs/charts and
 producing the upload blob for `/Admin/BulkAddCharts` (schema + tool behavior:
-[docs/design/new-charts-json.md](../../../docs/design/new-charts-json.md)). Three PowerShell 5.1
+[docs/specs/catalog/bulk-add-charts.md](../../../docs/specs/catalog/bulk-add-charts.md)). Three PowerShell 5.1
 scripts in `scripts/`, glued by durable state. **The watermark IS the diff** — no catalog
 sweep is needed to find new videos, only to refresh the oracle.
 
@@ -61,12 +61,12 @@ secret values**), rotates `catalog.csv`, and appends new-to-the-site songs to th
   (`The 1st Content Update Teaser (V1.01.0)`), the BGA descriptions (`ver.1.01.0 Released Song`)
   and the per-version playlist (`[PIU PHOENIX 2] v1.01.0 - STEP CHART VIDEO (…)`) do. Tell the
   owner which version the batch belongs to and its Korean notice date, so the BulkAddCharts
-  Version picker gets the right row (docs/design/chart-versions.md §6).
+  Version picker gets the right row (BULKADD-008, BULKADD-011, VERSION-001).
 - **Name each song's channel.** The same per-version playlists carry it in the title's
   parenthesis — `(Original)`, `(K-POP)`, `(World Music)`, `(XROSS)` — and the blob's song
   `channel` field takes the enum name (`Original`, `KPop`, `WorldMusic`, `Xross`; Phoenix 2 has
   no J-Music). A song in no playlist gets no channel and a FLAG line; the admin tool imports it
-  with none and warns (docs/design/song-channels.md §6).
+  with none and warns.
 - **Handoff**: give the owner the batch + report paths. Preview in `/Admin/BulkAddCharts` is
   the human checkpoint (its already-in-catalog warnings are the dedup net for stale
   watermarks). With real blob creds the images mirror to the production CDN for real.

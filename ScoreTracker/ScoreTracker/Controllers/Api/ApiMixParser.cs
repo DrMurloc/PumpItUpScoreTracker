@@ -4,7 +4,7 @@ namespace ScoreTracker.Web.Controllers.Api;
 
 /// <summary>
 ///     Parses the optional Mix parameter on the public api/* surface. Locked decision
-///     (docs/design/phoenix2-implementation.md): the API defaults to Phoenix permanently — never
+///     (APICONV-001): the API defaults to Phoenix permanently — never
 ///     the caller's current on-site mix — so tools that don't pass it keep receiving byte-identical
 ///     responses. XX is rejected: legacy XX data lives outside the mix-keyed Phoenix paths.
 ///     (Exception: api/charts GET predates this helper and keeps its XX-accepting inline parse.)

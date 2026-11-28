@@ -8,7 +8,7 @@ using Xunit;
 namespace ScoreTracker.Tests.ArchitectureTests;
 
 /// <summary>
-///     The eleven-skill rollup stays dead (docs/design/nuke-old-skill-categories.md, owner
+///     The eleven-skill rollup stays dead (docs/specs/catalog/chart-skills.md, owner
 ///     2026-08-25). It was deleted once before as a data source and grew back as a display
 ///     vocabulary, which is what a ratchet is for: the site speaks the granular piucenter
 ///     badges and the five badge families, and nothing may quietly reintroduce a coarse

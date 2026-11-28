@@ -233,7 +233,7 @@ public static class SqlEmit
         return sql.ToString();
     }
 
-    // ---- S6: the patch each chart was released in, per mix (docs/design/chart-versions.md §5) ----
+    // ---- S6: the patch each chart was released in, per mix ----
     // One statement per (mix, version) with the chart ids in batches, stamping only rows that
     // are still unknown so the script is idempotent and never overwrites a hand fix. The seed
     // names live in scores.MixVersion; pumpout's titles map onto them here — the launch build

@@ -6,7 +6,7 @@ using Xunit;
 namespace ScoreTracker.Tests.ArchitectureTests;
 
 /// <summary>
-///     The row-highlight utility set (docs/design/rivals.md §3.6) is applied OVER four row
+///     The row-highlight utility set (VISIBLE-005) is applied OVER four row
 ///     layouts that share nothing, so the class names are the only thing tying markup to style.
 ///     A name that markup emits and the stylesheet never defines renders as plain markup: no
 ///     error, no warning, no failing test anywhere else — which is how `.is-community` shipped

@@ -106,7 +106,7 @@ The offline half of that guard — spelling drift between the two title lists, p
 
 ### Translation workbench — spends real money, manual runs only
 
-`ExplorationTests/Pumbility/` is the PUMBILITY projection's measurement harness — the Phoenix 2 launch backtest behind [design/pumbility-overhaul.md §4.8](design/pumbility-overhaul.md): every Phoenix 2 player, every chart they hold a score on, the estimator run without them, truth = their actual score, reported as bias / MAE / how often an SS call was right — plus a reproduction of one account's "What to play next" list with the peers behind each row. It needs a populated database (`CatalogProbe:ConnectionString`, the prod-synced local Aspire instance) and skips without one. Read-only. One test in it is a **pin**: it runs `PeerEstimator` and the harness's own arithmetic on a fixed input and asserts they agree, so a change to either shows up here rather than as a silent drift between what was measured and what ships. Run it after touching the estimator, the peer definition, or the pricing.
+`ExplorationTests/Pumbility/` is the PUMBILITY projection's measurement harness — the Phoenix 2 launch backtest behind (PERSTL-011, PMBPLAY-007): every Phoenix 2 player, every chart they hold a score on, the estimator run without them, truth = their actual score, reported as bias / MAE / how often an SS call was right — plus a reproduction of one account's "What to play next" list with the peers behind each row. It needs a populated database (`CatalogProbe:ConnectionString`, the prod-synced local Aspire instance) and skips without one. Read-only. One test in it is a **pin**: it runs `PeerEstimator` and the harness's own arithmetic on a fixed input and asserts they agree, so a change to either shows up here rather than as a silent drift between what was measured and what ships. Run it after touching the estimator, the peer definition, or the pricing.
 
 ```bash
 dotnet test ScoreTracker/ScoreTracker.ExplorationTests/ScoreTracker.ExplorationTests.csproj --filter "FullyQualifiedName~PumbilityProjection"
@@ -122,7 +122,7 @@ Configuration (skips automatically when absent): `PIU_EXPLORE` naming `translati
 dotnet test ScoreTracker/ScoreTracker.ExplorationTests/ScoreTracker.ExplorationTests.csproj --filter "FullyQualifiedName~SmokeOneCommentOnSonnet"
 ```
 
-Design and findings: [comment-translation.md](design/comment-translation.md).
+Rules: [translation-pipeline.md](specs/translations/translation-pipeline.md).
 
 ### Discord canary — testing bot required, manual runs only
 

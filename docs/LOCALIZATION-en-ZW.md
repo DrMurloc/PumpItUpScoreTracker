@@ -191,7 +191,7 @@ than dropped. Kept deliberately short, since the length rule tracks the English.
 ### The download settings batch (2026-08-30)
 
 Coined for the share-card download settings dialog
-([share-card-download-settings.md](design/share-card-download-settings.md)) and reusable
+([download-image.md](specs/chart-intelligence/download-image.md)) and reusable
 everywhere. `Roglub` (gain) and `Murp` (plate) come from the tables above.
 
 | English | en-ZW | Notes |
@@ -229,7 +229,7 @@ everywhere. `Roglub` (gain) and `Murp` (plate) come from the tables above.
 
 ### The Hardmode batch (2026-09-12)
 
-Coined for the Hardmode board ([hardmode-leaderboard.md](design/hardmode-leaderboard.md)). Note
+Coined for the Hardmode board ([hardmode.md](specs/player-progress/hardmode.md)). Note
 that **Hardmode is NOT a protected proper noun** — it is not all-caps and it is not on the list in
 "Acronyms and brand names stay English", so it takes a Murloc word like any other feature name.
 
@@ -250,7 +250,7 @@ that **Hardmode is NOT a protected proper noun** — it is not all-caps and it i
 
 ### The PUMBILITY calculator batch (2026-08-16)
 
-Coined for `/PumbilityCalculator/{mix}` ([pumbility-calculator.md](design/pumbility-calculator.md)) and
+Coined for `/PumbilityCalculator/{mix}` ([pumbility-calculator.md](specs/player-progress/pumbility-calculator.md)) and
 reusable everywhere. Its formula vocabulary is the part most likely to recur.
 
 | English | en-ZW | Notes |
@@ -278,7 +278,7 @@ reusable everywhere. Its formula vocabulary is the part most likely to recur.
 
 ## The score calculator batch (2026-08-24)
 
-Coined for `/PhoenixCalculator/{mix}` ([phoenix-score-calculator.md](design/phoenix-score-calculator.md)).
+Coined for `/PhoenixCalculator/{mix}` (PSCALC-006, PSCALC-007, PSCALC-013, PSCALC-014, PSCALC-015, PSCALC-016, PSCALC-017, PSCALC-018, PSCALC-019).
 
 | English | en-ZW | Notes |
 |---|---|---|
@@ -338,7 +338,7 @@ Coined for `/PhoenixCalculator/{mix}` ([phoenix-score-calculator.md](design/phoe
 
 ## Stage breaks and max combo (2026-08-17)
 
-Coined for [stage-breaks-and-max-combo.md](design/stage-breaks-and-max-combo.md) — the session
+Coined for [score-history.md](specs/score-ledger/score-history.md) — the session
 row, the chart journey and the admin backfill.
 
 | English | en-ZW | Notes |
@@ -373,7 +373,7 @@ row, the chart journey and the admin backfill.
 
 ## The video sides batch (2026-08-24)
 
-Coined for the chart-details side caption ([video-sides.md](design/video-sides.md)) — the two
+Coined for the chart-details side caption (VIDEO-006, VIDEO-007, VIDEO-008, VIDEO-009, VIDEO-010) — the two
 screen-reader sentences are the feature's only strings. `is`/`the` reuse the comment-translation
 batch's same-day recoveries (`lu`/`a`) rather than re-recovering their own — the legacy file
 also attests `urg`/`la` in older values, but one word per English word wins going forward.
@@ -439,7 +439,7 @@ Coined for the translated-comment display and `/Admin/Translations`. `Grorglrgl`
 
 ## The thin-band note (2026-08-20)
 
-Coined for the `/Pumbility` evidence note (D47) — the line that says the peer band is too small
+Coined for the `/Pumbility` evidence note (PERSTL-012, PMBPLAY-011) — the line that says the peer band is too small
 for the five-peer floor.
 
 | English | en-ZW | Notes |
@@ -452,7 +452,7 @@ for the five-peer floor.
 
 ## Energy (2026-09-01)
 
-Coined for the `/Pumbility` Energy chip (docs/design/pumbility-overhaul.md D51) and its three
+Coined for the `/Pumbility` Energy chip (PERSTL-012, PMBBRK-004, PMBPLAY-013, PMBPLAY-014) and its three
 options. Reused, not re-coined: `gam` (how), `blub` (you), `lurg` (play), `grorplurg` (today),
 `mrglrgo` (projected), `mrglrgl` (score), `roglub` (gain), `morp` (your), `maglmurp` (peers),
 `grorpmurm` (level), `murgro` (reach), `blgrl` (my), `mrrgl` (top), `lurggrgl` (good), `grarg` (great). The two
@@ -474,7 +474,7 @@ because `Good`/`Great` are the judgement names' keys — and their Murloc values
 
 ## The pool window (2026-09-01)
 
-Coined for round eight of the PUMBILITY overhaul (docs/design/pumbility-overhaul.md D53): the
+Coined for round eight of the PUMBILITY overhaul (PERSTL-011, PMBPLAY-007): the
 `/Pumbility` ledes, the Breakdown's stat block and the tier list's caption stop naming a band of
 three levels and name the window on the pool of the type instead — 500 below and 250 above yours.
 Reused, not re-coined: `blubgro` (pool), `maglmurp` (peers), `arglblgrl` (within), `glub` (below),
@@ -492,7 +492,7 @@ sentences are retired with their keys.
 
 ## The title-progress pointer (2026-09-05)
 
-The Phoenix 2 tier list's folder-title track is retired (docs/design/pumbility-title-track.md) and
+The Phoenix 2 tier list's folder-title track is retired (TIERS-020) and
 its six sentences go with it. One line points at the PUMBILITY page instead. Reused, not re-coined:
 `Grrglgro` (search, standing in for *looking for*), `ba` (for), `mrgl` (title), `mrglrlgl`
 (progress), `Romorg` (see), `plglur` (page). `PUMBILITY` is protected, and *the* is dropped the
@@ -500,8 +500,8 @@ way `See the Score breakdown` already drops it.
 
 ### The March of Murlocs batch (2026-09-05)
 
-Coined for Slice 4a of the March of Murlocs overhaul ([march-of-murlocs.md](design/march-of-murlocs.md)
-§12.2) — the Season page, the Session Breakdown, the seasons dialog and the share card. Established words
+Coined for Slice 4a of the March of Murlocs overhaul (MOM-015, MOM-023,
+MOM-025) — the Season page, the Session Breakdown, the seasons dialog and the share card. Established words
 reused as-is: `Orgab` (session, number unmarked — the recovered singular; the older `Glorgmaglgro` plural
 is not re-coined for new strings), `maglgrgl` (season, recovered from *Next season*), `Mrglblarg` /
 `Grrglplgl` (board / boards), `Murgl` (chart), `mrglublgl` (points), `Mrglrgl` (score), `Rorgl` (grade),
@@ -577,7 +577,7 @@ is not re-coined for new strings), `maglgrgl` (season, recovered from *Next seas
 
 ## The API usage counters (2026-09-06)
 
-The maker console's three key phrases (docs/design/api-usage-telemetry.md): what a key was used
+The maker console's three key phrases ([tool-insights.md](specs/community-tools/tool-insights.md)): what a key was used
 for, how often it hit the limit, and how many requests bounced after it expired. Reused, not
 re-coined: `Grub` (key, from the table above), `murgblarg` (calls), `murgm murmo` (rate limit,
 the existing *Rate limited*), `murgloo` (expired, from *Expires*), `blorp` (rejected). `API` is an
@@ -592,8 +592,8 @@ which is what the old *Rate limited {0} times* was counting in.
 
 ### The Rules page batch (2026-09-06)
 
-Coined for the Rules page ([march-of-murlocs.md](design/march-of-murlocs.md) §11.11, D42) — the rules of
-record and the section's explainer — plus the keep-the-better messages on the record page (D39). The MoM
+Coined for the Rules page (MOM-024, MOMPLAN-014) — the rules of
+record and the section's explainer — plus the keep-the-better messages on the record page (MOMREC-005, MOMREC-011, MOM-012). The MoM
 batch above is reused wholesale (`Orgab`, `maglgrgl`, `Mrglblarg`, `Murgl`, `mrglublgl`, `Mrglrgl`, `Rorgl`,
 `Grorpmurm`, `Morgglgrgl`, `grulmgro`, `glargub`, `brolgro`, `mrpblarg`, `murmgrog`, `Momorp`, `Plagrubgl`,
 `Blubgrorp`, `Blomorg`, `Grulm`, `og`, `rogro`, `gralp`). Song names are not protected nouns, so the FAQ's
@@ -664,13 +664,13 @@ as the protected `DrMurloc`.
 
 ### The newcomer card (2026-09-06)
 
-The Season page's card for a viewer who has never published a session (D44). Reuses the Rules-page
+The Season page's card for a viewer who has never published a session (MOMPLAN-002, MOM-019, MOM-020). Reuses the Rules-page
 batch throughout; two new words: *new here?* is `Murpargl ap?` (`murpargl`, the recovered *first / newest*,
 as *first time*) and *read* is `Blomorg` (the recovered *watch / see*, which is how a Murloc reads).
 
 ### Recording and planning, slice 4b (2026-09-06)
 
-Submit, the journal import dialog, the Planner and the My Sessions on-ramp (docs/design/march-of-murlocs.md §11.4 and §11.5). A session's own vocabulary is above; these are the terms the write surfaces added.
+Submit, the journal import dialog, the Planner and the My Sessions on-ramp (MOMREC-003, MOMREC-004, MOMREC-008, MOMREC-009, MOMREC-010, MOMREC-011, MOMPLAN-010, MOMPLAN-011, MOMPLAN-013, MOMPLAN-014, MOMPLAN-017, MOMPLAN-018, MOMPLAN-020, MOMPLAN-022). A session's own vocabulary is above; these are the terms the write surfaces added.
 
 Built from the standing syllables; `rogro` (a second of time) already existed and is what `mrglublgl/rogro` (points per second) is made of.
 
@@ -689,7 +689,7 @@ Built from the standing syllables; `rogro` (a second of time) already existed an
 
 ## The Rarity grouping (2026-09-11)
 
-Coined for the `/Pumbility` Play page's third grouping (docs/design/pumbility-overhaul.md D66): the
+Coined for the `/Pumbility` Play page's third grouping (PMBPLAY-012, PMBPLAY-013, PMBPLAY-018): the
 option, its lede, the six band names, the caption and the Table's column. Reused, not re-coined:
 `maglmurp` (peers), `murgl` (chart), `glargub` (folder), `mrgloru` (hold / keep, recovered from *No peer
 holds it*), `lurg` (played), `bu` (by), `ub` (of), `mgl` / `mggl` (less / least), `grogrgl` (than), `ol`
@@ -708,8 +708,7 @@ recovered from the peers lede), `blarg` (from), `mag` (with), `mrp` (one), `murp
 
 ## The level spread (2026-09-11)
 
-Coined for the PUMBILITY Breakdown card's level spread ([pumbility-overhaul.md](design/pumbility-overhaul.md)
-D67): the caption, the tile's peers line, the legend, the tooltip and each column's screen-reader label.
+Coined for the PUMBILITY Breakdown card's level spread (PMBBRK-013): the caption, the tile's peers line, the legend, the tooltip and each column's screen-reader label.
 Reused, not re-coined: `maglmurp` (peers), `morp` (your, and yours), `blub` (you), `mrgloru` (hold, as the Rarity grouping
 recovered it), `algro` (each), `grorpmurm` (level), `gropmur` (in), `ropgl 50` (top 50), `blugrogl` (median),
 `mogrgl blugro` (middle half), `mrrgl grogrgl` (more than), `mr mggl` (at least, from *At least*),
@@ -726,7 +725,7 @@ recovered it), `algro` (each), `grorpmurm` (level), `gropmur` (in), `ropgl 50` (
 ## The title cohort (2026-09-12)
 
 Coined for the PUMBILITY Breakdown card's band selector and its count
-([pumbility-overhaul.md](design/pumbility-overhaul.md) D68), where the card stops comparing you against
+(PMBBRK-008, PMBBRK-009, PMBBRK-010, PMBBRK-014), where the card stops comparing you against
 your peers and compares you against the players holding your title. The spread's own words are the
 level-spread batch above, unchanged; `maglmurp` (peers) leaves this card entirely, and `grglblarg`
 (them / their) is what took its place. Reused, not re-coined: `Mrgl` (title), `Morp` (player, and
@@ -755,7 +754,7 @@ urgro ulbog ub {0} ugmorgru` (Compare against all of {0} instead) retire with it
 ## Discord title roles, the player's opt-out (2026-09-14)
 
 Twelve strings for `/piu roles off` and `/piu roles on` and the fourth line under *When a role is
-given* ([discord-role-management](design/discord-role-management.md) D22–D25). Reused as-is:
+given* (ROLES-010, ROLES-020, ROLES-021). Reused as-is:
 `Gromurp` (your), `Grolurg` (done), `Murpmurm` (saved), `Mrglurg bam` (check now), `Murpgl` (bot),
 `Blubmurg Murmargl → Roglubrgl` (Server Settings → Roles), `roglub` / `roglubrgl` (role / roles),
 `mrgl` (title), `blubmurg` (server), `bagro` (back), `grorpmurg` (above), `olga` (everyone),
@@ -787,7 +786,7 @@ is also what lets every other locale print the real command.
 ## The Hardmode switch and the difficulty glow (2026-09-16)
 
 Nineteen strings for the Hardmode switch, the Sessions banner, the glow's two ends and the Discord
-card's Hardmode rungs ([hardmode-leaderboard.md](design/hardmode-leaderboard.md) D30–D33). **Nothing
+card's Hardmode rungs (ACCOUNT-007, ACCOUNT-014, HARDMODE-014, HARDMODE-015, HARDMODE-016, HILITE-019, BIGWIN-006, HMLIST-006, HMLIST-010, HMLIST-011). **Nothing
 was coined.** A first draft borrowed words the file already spends on something else — `grolub`
 for *slice* is Publishes, `urgrog` for *over* is ahead, `glargrog` for *place* is the MoM window — and
 re-coined two it already had (`brolgur` beside `urblarg` for *real*, `murglmurm` beside
@@ -821,7 +820,7 @@ next batch finds them. Reused from this doc as-is:
 
 ## The presence graph (2026-09-16)
 
-Coined for the chart page's PUMBILITY presence graph ([chart-presence-graph.md](design/chart-presence-graph.md)):
+Coined for the chart page's PUMBILITY presence graph ([pumbility-presence.md](specs/chart-intelligence/pumbility-presence.md)):
 the caption, the folder rating line, the axis labels, the legend and each title's tooltip. Reused, not
 re-coined: `mrgloru` (hold), `gropmur` (in), `ropgl 50` (top 50), `grglblarg` (their), `gromurp` (your),
 `Blub` (you), `arg` (is), `ug` (it), `bo` (not), `mo` (no), `Momorp` (nobody), `larg` (yet), `a` (the),
@@ -842,7 +841,7 @@ re-coined: `mrgloru` (hold), `gropmur` (in), `ropgl 50` (top 50), `grglblarg` (t
 
 Coined for the presence graph's note on a chart whose official ranking is crowded, its dashed marks and
 legend key, and the Play page's *Held by more than shown* section
-([chart-presence-graph.md](design/chart-presence-graph.md) §8). Reused, not re-coined: `murgab` (likely),
+(PRESENCE-012, PMBPLAY-019). Reused, not re-coined: `murgab` (likely),
 `blgrlargl` (shown), `romorg` (shows), `mrrgl` (more), `grogrgl` (than), `mrgloru` (hold), `bu` (by), `morp`
 (players), `murpo` (who), `murgl` (chart), `urgmrmurg` (official), `Maglmrpplgl` (rankings), `ropgl` (top),
 `ub` (only), `murgro` (reaches), `blogro` (down), `ro` (to), `Blarg` (from), `ur gro` (and up, from *{0} and
@@ -859,7 +858,7 @@ up*), `gropmur` (in), `grglblarg` (their), `mag` (with), `glubgro` (lower), `mrg
 ## The near-grade glow batch (2026-09-17)
 
 Coined for the two grade glow rules on the Account tab and the popover's distance line
-([peers-abstraction.md](design/peers-abstraction.md) D39–D43). Every candidate was checked against the
+(PEERS-016, PEERS-017, PEERS-018, PEERS-019). Every candidate was checked against the
 existing en-ZW values first: `murmo` (stay), `gorb` (on), `murgo`, `morgab` and `ab` were already spent,
 so each meaning got a fresh word. Reused as-is: `Roglurg` (glow), `Rorgl` (grade), `mrglublgl` (points),
 `grorpglorg` (next), `grgl` (to, as in `{0} grgl PG`), `glub` (under), `lug` (last), `gropmur` (in,
@@ -902,7 +901,7 @@ the three words of the existing *Something went wrong loading this widget.*
 ## The capture app batch (2026-09-27)
 
 Coined for PIU Scores Watcher's download on the RISE import page and the Import Scores widget
-([rise.md §6.4](design/rise.md)). `Windows` and `Warm Up` are protected nouns (above), and `RISE` is an
+(QUICKREC-006, IMPORT-004, SHEET-001, SHEET-011). `Windows` and `Warm Up` are protected nouns (above), and `RISE` is an
 acronym. Reused as-is: `Murlg` (download), `Grglargl` (upload), `blgrlgrrglmaglmorg` (spreadsheet),
 `Blubgrorp` (records), `Blub` (plays, you), `Grrglgrrgl` (play), `Grolm` (rest), `Algo` (keeps),
 `Mgrlgmrg` (scores), `Mrglrgl` (score), `Murgl` (chart), `Grolgub` (row), `Glorgblub rorgl` (result
@@ -935,7 +934,7 @@ screen), `murgblarg` (becomes), `rorgmo` (reads), `gromurp` (your), `urgbam` (he
 
 Coined for the tool maker's linked Discord: the console's *Contact & source* card, the setup wizard, the
 invite page's not-ready notice and the two sharing sentences on the Account page
-([toolmaker-requirements.md](design/toolmaker-requirements.md) §10). `Discord` and `DrMurloc` are
+(SHARE-003, REVIEW-003, REVIEW-004, CONSOLE-013, CONSOLE-014, CONSOLE-022, TOOLDIR-004, TOOLDIR-016). `Discord` and `DrMurloc` are
 protected. Reused as-is: `Grorpgl` (link, the existing *Link* and *Copy link*), `golba` (reach, contact,
 from the retired *Reachable*), `Opa` (optional), `Galm` (connect), `Rorgl` (tool), `Morp` (players),
 `Grgl` (account), `plglur` (page), `Grolurg` (change), `Loob` (view, see), `murp` (use), `grulgro`
@@ -963,7 +962,7 @@ still), `mublar` (needs) and the function words table.
 ## Discord role refusals (2026-10-18)
 
 Five strings for the role page when Discord refuses a write the bot's own view allowed
-([discord-role-management.md](design/discord-role-management.md) D27–D30). `Discord` is protected.
+(ROLES-016, ROLES-017). `Discord` is protected.
 Reused as-is: `Murpgl` (bot), `Blubmurg Murmargl` (Server Settings), `roglub` / `roglubrgl` (role /
 roles), `blubmurg` (server), `blu` (this, these), `ur` (in), `ro` (to), `grolurg` (change, updated),
 `grorpmurg` (above), `bo grarg` (can't, couldn't), `glorg` (be), `grglmrglurg` (timed), `grolm` (needs,
@@ -982,7 +981,7 @@ a refusal is Discord blocking the write, and Murloc does not tell the two apart.
 ## The example CSV batch (2026-10-18)
 
 Nine strings for the import page's example spreadsheet, the site-less card's line about what an upload
-does, and step 4 of the manual import ([import-scores-refresh.md](design/import-scores-refresh.md), amended
+does, and step 4 of the manual import ([official-import.md](specs/official-mirror/official-import.md), amended
 2026-10-18). The file's column names, the chart-type codes and `TRUE` arrive as placeholders, and the plate
 and mark codes are acronyms, so none of them needs a word. Reused as-is: `Glurg` (fill), `blubmurgl`
 (yourself), `gropmur` (in), `mrp` (one, and *the* in the step-4 line, as its older wording had it),
@@ -1013,7 +1012,7 @@ from the step's older wording), `blgrlgrrglmaglmorg` (spreadsheet), `Blub` (you)
 
 ## RISE PUMBILITY batch (2026-11-08)
 
-The tier list's early-days line and the PUMBILITY-peers source on `/Account` ([rise.md](design/rise.md) D33, D34).
+The tier list's early-days line and the PUMBILITY-peers source on `/Account` (PMBTL-009, PMBTL-010, PERSTL-004, PMBPLAY-011, HILITE-006).
 Reused, not re-coined: `Morp` (players), `mag` (with), `mrglmr` (full), `ropgl 50` (top 50), `blu` (this), `grog`
 (list), `ug` (it), `arg` (is), `Gramp gurgo` (early days), `murm` (so), `blarggro` (expect), `ulo` (as), `glurg`
 (fill), `grglblarg` (theirs), `bo` (not), `ap` (on) and `mrg` (mix).

@@ -124,7 +124,7 @@ public sealed class LoginController : Controller
     ///     Where a brand-new account lands: the setup step, told which sign-in filled its
     ///     username in so the field can say so, and carrying the page the visitor started from,
     ///     which setup's Continue goes back to instead of the home page
-    ///     (docs/design/new-user-setup.md D13).
+    ///     (SETUP-001, SETUP-009, SIGNIN-008).
     /// </summary>
     private static string SetupUrl(string providerName, string? returnUrl = null)
     {

@@ -12,11 +12,10 @@ PIU Scores is **spec-first, and the spec wins**:
 - **The spec wins.** Where the code and a spec disagree, the code is wrong. Whoever finds that outside
   their own task - a person or an agent - reports it rather than changing either side.
 
-**New features start as specs, and the design docs are going away.** No specs have been extracted yet:
-until a feature's design doc in [docs/design/](design/) is extracted into specs - the `spec-extraction` skill
-(`.claude/skills/spec-extraction/`) runs that - it stays the record of
-what the feature does and why, and its decision rows play the spec's part - written and reviewed before
-the code. This page says how specs are kept.
+**New features start as specs.** Every feature has its spec, extracted from the code by the
+`spec-extraction` skill (`.claude/skills/spec-extraction/`), and the design docs the features were planned in are
+retired, their history in git. A new feature's spec is written and reviewed before the code. This page says how
+specs are kept.
 
 ## Where specs live
 
@@ -27,10 +26,9 @@ the code. This page says how specs are kept.
 - **[docs/specs/README.md](specs/README.md)** is the index: every spec by folder, with its prefix, and
   the **Removed** register.
 - **Finding the right spec:** by the feature's name in the index, or by a surface it claims.
-- **Nothing else goes in `docs/specs/`.** Design rationale and decision history stay in
-  [docs/design/](design/), words in [DOMAIN.md](DOMAIN.md), the standing architecture rules in
-  [ARCHITECTURE.md](ARCHITECTURE.md) and [CLAUDE.md](../CLAUDE.md), and the vertical architecture's
-  decisions in [adr/](adr/).
+- **Nothing else goes in `docs/specs/`.** Words stay in [DOMAIN.md](DOMAIN.md), the standing architecture
+  rules in [ARCHITECTURE.md](ARCHITECTURE.md) and [CLAUDE.md](../CLAUDE.md), and the vertical architecture's
+  decisions in [adr/](adr/); the retired design docs' decision history is in git.
 
 ## What a spec looks like
 

@@ -144,7 +144,7 @@ don't carry. So a page can be helped only once a spec claims its route.
 
 ### Render modes, theme and storage
 
-- **Render modes.** Every page renders in the circuit today ([static-shell.md](../design/static-shell.md)). When pages
+- **Render modes.** Every page renders in the circuit today ([page loading spec](../specs/shell/page-loading.md)). When pages
   go static, the box stays an interactive island in the layout. Show me is script over markup, so it works either way.
 - **Theme.** A new mix-invariant token group for the AI marking (`--ai-ring`, `--ai-label`) in `MixThemes`, never a
   judgment colour (`--judg-*` already has a violet for BAD) nor a rarity hue. A sparkle with "AI" opens each AI-written
@@ -449,18 +449,18 @@ Close in view with the conversation scrolling inside it.
 ## Candidate first pages
 
 **Recommended first: the score import** - `/UploadPhoenixScores`, with the home Import widget that sends players there
-([import-scores-refresh.md](../design/import-scores-refresh.md)). Every personal page (PUMBILITY, the tier lists'
+([official import spec](../specs/official-mirror/official-import.md)). Every personal page (PUMBILITY, the tier lists'
 personal lenses, titles, sessions) is empty until a player imports, so a player stuck here is stuck everywhere. Its
 choices are the ones players get wrong: a plain import, a check or a deep scan, remembering a password on this device,
 recording broken scores, the manual console-script and CSV path, merging into an existing account. It carries real
 decision marks for Your call. And it is small: 43 control tags on the page and 19 in the widget.
 
 **Second: the PUMBILITY section** (`/Pumbility`, `/Pumbility/Breakdown`, `/Pumbility/Pool`;
-[pumbility-overhaul.md](../design/pumbility-overhaul.md)). Its questions are mostly about what a number is made of and
+[PUMBILITY play spec](../specs/player-progress/pumbility-play.md)). Its questions are mostly about what a number is made of and
 why one chart counts and another doesn't, which a spec answers and a guide would get wrong after the next rules change.
 Its pages draw through shared components, so annotating them annotates those components once.
 
-**Not first: the tier lists**, despite being the most-used feature ([tier-lists-overhaul.md](../design/tier-lists-overhaul.md)):
+**Not first: the tier lists**, despite being the most-used feature:
 about 60% of their traffic is anonymous, and the help box is for signed-in players. The page intro serves them better.
 
 ## Build order

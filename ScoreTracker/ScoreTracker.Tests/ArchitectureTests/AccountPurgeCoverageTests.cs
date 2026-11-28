@@ -13,7 +13,7 @@ namespace ScoreTracker.Tests.ArchitectureTests;
 /// <summary>
 ///     The purge is the kind of ecosystem that rots quietly: nothing breaks when a new vertical
 ///     forgets it, and the symptom — data surviving a deletion a player was promised — is
-///     invisible until somebody looks (docs/design/delete-my-data.md §15).
+///     invisible until somebody looks.
 /// </summary>
 public sealed class AccountPurgeCoverageTests
 {
@@ -32,7 +32,7 @@ public sealed class AccountPurgeCoverageTests
             "Unlinked, not deleted. The row mirrors a public piugame leaderboard entry that " +
             "exists whether we do or not; deleting it would corrupt the mirror.",
         ["CommunityEntity"] =
-            "Owning a community blocks account deletion outright (delete-my-data.md §8.2), so " +
+            "Owning a community blocks account deletion outright (MEMBERS-010, DELDATA-011, DELDATA-014), so " +
             "a purge never meets one — the creator hands it over or deletes it first.",
         ["MergeRequestEntity"] =
             "The merge's own audit trail, retained past the purge it drives. It carries two " +

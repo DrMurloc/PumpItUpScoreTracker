@@ -10,7 +10,7 @@ namespace ScoreTracker.Web.Controllers.Api.V2;
 /// <summary>
 ///     The channels a mix offers — the folders its song select sorts songs into. Every
 ///     <c>channel</c> parameter on the chart and song reads takes one of these names
-///     (docs/design/song-channels.md §4).
+///     (CHANNEL-006, CHANNEL-007, CHANNEL-008, CHANNEL-009).
 /// </summary>
 [ApiV2]
 [EnableRateLimiting(ApiV2RateLimiting.PolicyName)]

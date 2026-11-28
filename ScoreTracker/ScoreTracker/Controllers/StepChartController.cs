@@ -11,7 +11,7 @@ namespace ScoreTracker.Web.Controllers;
 
 /// <summary>
 ///     The step-chart JSON pair — UI-support endpoints (the /Charts/Export.csv family, never
-///     api/*), one per cache life (docs/design/step-chart-failure-map.md D13):
+///     api/*), one per cache life (STEPS-018, STEPS-019):
 ///     <list type="bullet">
 ///         <item>
 ///             the <b>payload</b> changes only at ingest, so it answers with an ETag built
@@ -20,7 +20,7 @@ namespace ScoreTracker.Web.Controllers;
 ///         <item>
 ///             the <b>pins</b> move with every import and carry the viewer's own runs, so they
 ///             cache privately and briefly. Pins are placed and clustered HERE — the client
-///             draws times, it never touches a judgement count (D10/D11).
+///             draws times, it never touches a judgement count (STEPS-015).
 ///         </item>
 ///     </list>
 /// </summary>
@@ -147,7 +147,7 @@ public class StepChartController : Controller
 
     /// <summary>
     ///     The command-window art stems for a break's named targets, both when both were named
-    ///     (D31). Stored as full names; the art files are keyed the way the badge keys them —
+    ///     (STEPS-017, STEPS-019). Stored as full names; the art files are keyed the way the badge keys them —
     ///     plate shorthand, grade name.
     /// </summary>
     private static IEnumerable<string> CommandArt(string? plate, string? grade)

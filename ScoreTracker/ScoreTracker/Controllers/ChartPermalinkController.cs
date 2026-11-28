@@ -6,8 +6,7 @@ namespace ScoreTracker.Web.Controllers
 {
     /// <summary>
     ///     The GUID permalink and its legacy aliases. These are the stable identity of a
-    ///     chart — they 301 to the canonical vanity URL forever (docs/design/chart-details-
-    ///     overhaul.md), so every old link, bookmark and Discord unfurl keeps resolving while
+    ///     chart — they 301 to the canonical vanity URL forever (CPAGE-004, CPAGE-005), so every old link, bookmark and Discord unfurl keeps resolving while
     ///     the signals consolidate onto the pretty URL. In-app links build the canonical
     ///     directly (chart.CanonicalPath()); this controller serves external and legacy ones.
     ///     A real MVC 301 — a redirect from a static component is a 302, which doesn't

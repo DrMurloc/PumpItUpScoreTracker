@@ -9,7 +9,7 @@ namespace ScoreTracker.Tests.ArchitectureTests;
 
 /// <summary>
 ///     Every routable page declares its render mode explicitly. Since the router went
-///     static (SSR ladder PR-3, docs/design/seo-friendly-site.md §7), a page without
+///     static (PAGE-001, PAGE-002, PAGE-004), a page without
 ///     @rendermode renders as static SSR — which must be a deliberate conversion, never
 ///     an accident: bUnit cannot see render modes, so a forgotten line would ship a page
 ///     whose buttons render and do nothing, with every fast suite green. Converted pages

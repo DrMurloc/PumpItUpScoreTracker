@@ -8,7 +8,7 @@ using Xunit;
 namespace ScoreTracker.Tests.ArchitectureTests;
 
 /// <summary>
-///     Seasons slice 1a (docs/design/seasons.md D12, §6.4): the four season-discriminated tables hide
+///     Seasons slice 1a (RATING-018, SEASON-006, SEASON-011): the four season-discriminated tables hide
 ///     their season rows behind the AllTime query filter, which raw SQL never meets. So a raw statement
 ///     that names one of those tables says which season it means — a SELECT that forgets does not fail,
 ///     it double-counts a player's bests the moment slice 1b writes seasonal rows, with no error
@@ -38,7 +38,7 @@ public sealed class SeasonRawSqlTests
                 .Where(s => s.Contains('"') && TableMention.IsMatch(s) && SqlVerb.IsMatch(s)
                             && !Delete.IsMatch(s) && !s.Contains("SeasonId", StringComparison.Ordinal))
                 .Select(s =>
-                    $"{RelativePath(root, f)}: raw SQL names a season-discriminated table without SeasonId — say `SeasonId = 0` (or the season it means); the AllTime query filter never reaches raw SQL (docs/design/seasons.md D12): {Compact(s)}"))
+                    $"{RelativePath(root, f)}: raw SQL names a season-discriminated table without SeasonId — say `SeasonId = 0` (or the season it means); the AllTime query filter never reaches raw SQL (RATING-018, SEASON-006, SEASON-011): {Compact(s)}"))
             .OrderBy(v => v, StringComparer.Ordinal)
             .ToArray();
 

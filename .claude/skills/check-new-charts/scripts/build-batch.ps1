@@ -4,7 +4,7 @@
 # across several weeks completes automatically once its last video lands. Songs already emitted
 # in a previous batch (shipped.json) are excluded - with a loud flag if their chart set changed.
 #
-# Schema contract: docs/design/new-charts-json.md. Validation problems block the JSON write.
+# Schema contract: docs/specs/catalog/bulk-add-charts.md. Validation problems block the JSON write.
 param(
     [string]$StateDir = "$env:USERPROFILE\.piu-score-tracker\check-new-charts",
     [string]$OutDir = "$env:USERPROFILE\Downloads"
@@ -55,7 +55,7 @@ if (Test-Path $shippedPath) {
 }
 
 # ---- load the channel per video (fetch-channels.ps1; optional) ----
-# docs/design/song-channels.md §6: the patch's per-version playlists name each video's channel.
+# The patch's per-version playlists name each video's channel.
 $channelsPath = Join-Path $StateDir 'channels.json'
 $videoChannels = @{}
 if (Test-Path $channelsPath) {

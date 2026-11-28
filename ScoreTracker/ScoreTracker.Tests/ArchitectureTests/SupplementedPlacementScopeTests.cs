@@ -20,7 +20,7 @@ namespace ScoreTracker.Tests.ArchitectureTests;
 ///         writer — it re-points placements to a surviving player and is deliberately
 ///         reading-agnostic, since a merged player's history is theirs under both readings.
 ///     </para>
-///     See docs/design/supplemented-leaderboards.md §7.
+///     See SUPPL-011.
 /// </summary>
 public sealed class SupplementedPlacementScopeTests
 {
@@ -50,7 +50,7 @@ public sealed class SupplementedPlacementScopeTests
             .Select(f =>
                 $"{f.Path}: queries {PlacementEntity} directly. Placement reads go through " +
                 "IOfficialSnapshotRepository, which forces a PlacementScope — otherwise supplemented " +
-                "rows leak into official reads silently (supplemented-leaderboards.md §7).")
+                "rows leak into official reads silently (SUPPL-011).")
             .ToArray();
 
         Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));

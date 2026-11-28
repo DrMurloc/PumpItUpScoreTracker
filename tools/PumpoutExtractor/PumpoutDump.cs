@@ -242,9 +242,9 @@ public sealed class PumpoutDump
 
     /// <summary>
     ///     The first version of a mix each chart is present in — the chart's release within that
-    ///     mix (docs/design/chart-versions.md §5). Walked oldest-first, so a chart that was in the
+    ///     mix. Walked oldest-first, so a chart that was in the
     ///     mix from its launch reads the launch build, and Prime JE's versions, appended after
-    ///     Prime's own, only ever claim charts Prime itself never had (owner decision D8).
+    ///     Prime's own, only ever claim charts Prime itself never had (owner decision).
     /// </summary>
     public IEnumerable<(long ChartId, string VersionTitle, bool IsPrimeJe)> FirstPresenceOf(MixMap.MixDef mix)
     {

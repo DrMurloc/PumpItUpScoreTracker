@@ -27,7 +27,7 @@
     <!-- Transitional (P5): the single ChartAttemptDbContext still lives in ScoreTracker.Data. -->
     <ProjectReference Include="..\ScoreTracker.Data\ScoreTracker.Data.csproj" />
     <!-- The season calendar's contracts: the Ledger consumes SeasonBackfillRequestedEvent.
-         One direction only - Seasons references nothing back (docs/design/seasons.md D35). -->
+         One direction only - Seasons references nothing back. -->
     <ProjectReference Include="..\ScoreTracker.Seasons\ScoreTracker.Seasons.csproj" />
     <!-- Transitional (P5): UpdatePhoenixBestAttemptCommand and GetPhoenixRecordsQuery are still
          sent by Application sagas (OfficialLeaderboardSaga et al.), so those records stay in

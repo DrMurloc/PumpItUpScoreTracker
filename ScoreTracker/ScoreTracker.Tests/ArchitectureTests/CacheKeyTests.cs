@@ -14,7 +14,7 @@ namespace ScoreTracker.Tests.ArchitectureTests;
 ///     viewer's own numbers (<c>Viewer</c>) — and that classification is where the seasonal view's
 ///     segment will land, once, instead of in twenty hand-spelled strings. A key that forgets the
 ///     view serves one viewer's numbers to the next with no error anywhere, which is why this is a
-///     ratchet and not a convention (docs/design/seasons.md §4.5, §12.1; CLAUDE.md "Cache keys").
+///     ratchet and not a convention (CLAUDE.md "Cache keys").
 ///     The allowlist below is the day-one inventory: counts may only go DOWN. New files get no
 ///     allowance. The first fact sees interpolated strings only — a key built by concatenation or
 ///     <c>string.Format</c> is outside its reach (none exist; swept 2026-09-12) — which is why the
