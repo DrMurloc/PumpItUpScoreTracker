@@ -12,16 +12,17 @@ namespace ScoreTracker.Tests.ArchitectureTests;
 ///     feature had a spec; the spec extraction retired them, and their history is in git, so a citation of one now
 ///     points at nothing. Code and docs cite the requirement that holds the rule instead (docs/SPECS.md).
 ///     <para>
-///         Two checks: (1) no C#, Razor, CSS, JS, JSON, markdown or YAML file holds the retired folder's path, and
-///         no markdown link inside <c>docs/</c> lands in it; (2) every relative <c>.md</c> link inside <c>docs/</c>
-///         lands on a file. EF migrations are exempt from the first: an applied migration is never edited, so its
-///         old comments keep the paths they were written with. Section and decision anchors are not checked.
+///         Two checks: (1) no C#, Razor, CSS, JS, Python, JSON, markdown or YAML file holds the retired folder's
+///         path, and no markdown link inside <c>docs/</c> lands in it; (2) every relative <c>.md</c> link inside
+///         <c>docs/</c> lands on a file. EF migrations are exempt from the first: an applied migration is never
+///         edited, so its old comments keep the paths they were written with. Section and decision anchors are not
+///         checked.
 ///     </para>
 /// </summary>
 public sealed class DesignDocCitationTests
 {
     private static readonly string[] TextExtensions =
-        { ".cs", ".razor", ".cshtml", ".css", ".js", ".json", ".md", ".yml", ".yaml" };
+        { ".cs", ".razor", ".cshtml", ".css", ".js", ".py", ".json", ".md", ".yml", ".yaml" };
 
     private static readonly string[] Exempt = { "ScoreTracker/ScoreTracker.Data/Migrations/" };
 
@@ -64,7 +65,7 @@ public sealed class DesignDocCitationTests
                     found.Add($"{file}:{i + 1}");
         }
 
-        foreach (var kind in new[] { ".cs", ".razor", ".cshtml", ".css", ".js", ".json", ".md", ".yml" })
+        foreach (var kind in new[] { ".cs", ".razor", ".cshtml", ".css", ".js", ".py", ".json", ".md", ".yml" })
             Assert.True(kinds.Contains(kind), $"The scan read no {kind} file, so it is not reading the tree.");
         Assert.True(found.Count == 0,
             "These lines cite the retired design docs, which point at nothing now; cite the requirement that holds " +

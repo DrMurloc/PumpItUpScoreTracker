@@ -23,7 +23,7 @@ check      Exit 1 while any path, link or name citation is left (token-only line
 import json, os, re, subprocess, sys
 
 TEXT_EXT = {".cs", ".razor", ".cshtml", ".css", ".js", ".ts", ".json", ".md", ".yml", ".yaml", ".csproj", ".props",
-            ".targets", ".sql", ".html", ".ps1", ".sh", ".xml", ".resx", ".txt", ".config", ".http", ".sln", ".editorconfig"}
+            ".targets", ".sql", ".html", ".ps1", ".py", ".sh", ".xml", ".resx", ".txt", ".config", ".http", ".sln", ".editorconfig"}
 SKIP_PREFIXES = ("docs/design/", ".claude/skills/spec-extraction/", "ScoreTracker/ScoreTracker.Data/Migrations/")
 PATH_RE = re.compile(r"docs/design/[\w./-]*[\w-]")
 LINK_RE = re.compile(r"\]\(((?:\.\./)*)design/([^)\s#]*)(#[^)\s]*)?\)")
