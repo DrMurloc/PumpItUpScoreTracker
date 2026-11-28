@@ -4,10 +4,6 @@
 @using ScoreTracker.Web.Components
 @using ScoreTracker.Web.Services.HomeDashboard
 
-@* Config contract (C4): receives Widget + OnSave/OnCancel; the page persists. The form is
-   adaptive — the chosen mix restricts the metrics, the metric restricts the aggregations,
-   and only the relevant aggregation controls show. *@
-
 <MudSelect T="MixEnum?" Value="_mix" ValueChanged="SetMix" Label="@L["Mix"]" Dense="true"
            Variant="Variant.Outlined" Margin="Margin.Dense">
     <MudSelectItem T="MixEnum?" Value="@((MixEnum?)null)">@L["Follow current mix"]</MudSelectItem>
@@ -68,7 +64,6 @@ else
 {
     @if (SeparateActive)
     {
-        @* Separated S/D shows one thing per type — a single stat line, or a shaded range band. *@
         <MudSelect T="SeparateDisplay" @bind-Value="_separateDisplay" Label="@L["Show per type"]" Dense="true"
                    Variant="Variant.Outlined" Margin="Margin.Dense" Class="mt-3">
             <MudSelectItem T="SeparateDisplay" Value="SeparateDisplay.Median">@L["Median"]</MudSelectItem>
@@ -202,11 +197,8 @@ else
 
     private bool LegacyMix => _mix.HasValue && _mix.Value.UsesLegacyScoring();
 
-    // The separate S/D display (single stat vs shaded range) only applies to the Singles+Doubles scope.
     private bool SeparateActive => _scope == BreakdownChartScope.SinglesDoubles && _separate;
 
-    // Score and Chart Age are continuous → full percentile series + a shaded band; grades/plates
-    // are ordinal (a fixed ladder), Pass is binary.
     private bool ContinuousMetric => _metric is BreakdownMetric.Score or BreakdownMetric.ChartAge;
 
     private IReadOnlyList<BreakdownMetric> AvailableMetrics => ByLevelConfigRules.MetricsFor(_mix);
@@ -271,7 +263,6 @@ else
         _aggregation = aggregation;
     }
 
-    // Keep metric/aggregation valid for the current mix, and seed sensible series defaults.
     private void Coerce()
     {
         if (!AvailableMetrics.Contains(_metric)) _metric = AvailableMetrics[0];

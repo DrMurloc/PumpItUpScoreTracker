@@ -8,11 +8,6 @@
 @using ScoreTracker.Web.Services.Theming
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 
-@* By-Level Breakdown (docs/design/HomePageWidgets/by-level-breakdown.md): one configurable
-   per-level graph. Lines for Distribution/Completion, stacked bars for Breakdown. Colors
-   resolve through MixThemes (literals for ApexCharts); the pure math lives in
-   ByLevelAggregator. *@
-
 @if (!_hasContent)
 {
     <div class="dash-widget-message">
@@ -70,23 +65,13 @@ else
     [Parameter] public HomePageWidgetRecord Widget { get; set; } = null!;
     [Parameter] public MixEnum EffectiveMix { get; set; }
 
-    // Render-contract parameters (§2.2) — declared by every widget; this one is a graph
-    // with no per-chart click target, so OnChartClick stays unraised.
     [Parameter] public bool EditMode { get; set; }
     [Parameter] public EventCallback<ChartClickContext> OnChartClick { get; set; }
     [Parameter] public int RefreshToken { get; set; }
 
-    // Shared distribution tooltip built by hand — one row per line series at the hovered level,
-    // matched by x-VALUE (series skip empty buckets, so a shared index can point at different levels),
-    // band (range-area) series skipped via the NaN guard, values as thousands-separated integers.
-    // A chart mixing range-area + line otherwise renders line values as "undefined – undefined".
-    // Single-quoted HTML attrs keep the C# verbatim string quote-free. __NAMES__ carries the
-    // ordinal ladder (plates, letter grades) so those readouts name a rung instead of its index.
     private const string DistributionTooltip =
         @"function(o){var NM=__NAMES__;function f(v){if(NM&&NM.length){var i=Math.round(v);return (i>=0&&i<NM.length)?NM[i]:i;}return Math.round(v).toLocaleString();}var w=o.w,hi=o.dataPointIndex,hs=o.seriesIndex,hx=null;if(w.globals.seriesX[hs]&&w.globals.seriesX[hs][hi]!=null)hx=w.globals.seriesX[hs][hi];var rows='';for(var s=0;s<w.config.series.length;s++){if(w.config.series[s].type==='rangeArea')continue;var v=null;if(hx!=null&&w.globals.seriesX[s]){var j=w.globals.seriesX[s].indexOf(hx);if(j>=0)v=w.globals.series[s][j];}else v=w.globals.series[s][hi];if(v==null||isNaN(v))continue;var c=w.globals.colors[s],n=w.config.series[s].name;rows+=`<div style='display:flex;align-items:center;gap:6px;padding:1px 0'><span style='width:9px;height:9px;border-radius:50%;background:${c};flex:none'></span><span style='opacity:.75'>${n}</span><b style='margin-left:auto;padding-left:14px'>${f(v)}</b></div>`;}if(!rows)return '';return `<div style='padding:6px 9px;font-size:12px;line-height:1.5'>${hx!=null?`<div style='font-weight:700;margin-bottom:3px'>${hx}</div>`:''}${rows}</div>`;}";
 
-    // The y-axis of an ordinal metric is a ladder of names, not a count — an average plate of
-    // 3.4 is "between MG and TG", never "3.4". Serialized to a JS array the formatter indexes.
     private static string NamesJson(IReadOnlyList<string>? labels) =>
         labels is { Count: > 0 } ? JsonSerializer.Serialize(labels) : "null";
 
@@ -124,8 +109,6 @@ else
         var dataMix = config.Mix ?? EffectiveMix;
         var (records, scales) = await DataSource.Load(CurrentUser.User.Id, dataMix);
         var result = ByLevelAggregator.Aggregate(config, records, scales);
-        // Local until the load completes — assigning it here would flip the empty/chart
-        // branch across the settings awaits while a reload is showing the current graph.
         var kind = result.Kind;
 
         var themeMix = MixThemes.ResolveThemeMix(
@@ -143,13 +126,11 @@ else
                 for (var i = 0; i < result.Buckets.Count; i++)
                     if (series.Values[i] is { } v)
                         points.Add(new Pt(result.Buckets[i], (decimal)v));
-                // Grouped stacked bars: S and D become two bars per level (ApexBaseSeries.Group).
                 var group = isBars && result.SeparateTypes && series.Type is { } gt ? TypeLabel(gt) : null;
                 _series.Add(new RenderSeries(series.Label, ResolveSeriesColor(series, palette, themeMix),
                     series.Dashed, group, points));
             }
 
-            // Range bands — muted grey for the combined box plot, the type color when separated.
             foreach (var band in result.Bands)
             {
                 var pts = new List<Pt>();
@@ -174,10 +155,6 @@ else
         }
         else
         {
-            // S/D read by color; stat by line style (solid anchors, dashed band edges). The dash
-            // array is indexed over ALL series and the range-area bands render first, so pad the
-            // front with one solid entry per band — otherwise the dash pattern lands on the wrong
-            // lines and Singles/Doubles come out mismatched.
             _options.Markers = new Markers { Size = 0 };
             _options.Stroke = _series.Any(s => s.Dashed)
                 ? new Stroke
@@ -189,9 +166,6 @@ else
                 : new Stroke { Curve = Curve.Straight, Width = 2.5 };
             if (_bands.Count > 0)
                 _options.Fill = new Fill { Opacity = 0.16 };
-            // Own the tooltip HTML: a chart mixing range-area bands with line series otherwise
-            // renders every line value as an undefined range ("undefined – undefined"). Shared
-            // readout, band series skipped (their y is NaN).
             _options.Tooltip = new Tooltip
             {
                 Shared = true,
@@ -199,18 +173,11 @@ else
             };
         }
 
-        // Numeric x-axis: series align by level/player VALUE, not point index — a category axis
-        // mis-binds series that skip empty buckets, which is what showed "undefined" in the tooltip.
         _options.Xaxis = new XAxis
         {
             Type = XAxisType.Numeric, DecimalsInFloat = 0, TickAmount = Math.Max(1, result.Buckets.Count - 1)
         };
-        // Everything the y-axis shows is a whole number (score, days, %, counts, ranks) — no decimals,
-        // which also kills the "890.900000000000" float labels.
         var yAxis = new YAxis { Min = result.SuggestedYMin, Max = result.SuggestedYMax, DecimalsInFloat = 0 };
-        // An ordinal metric's axis reads as its ladder: "Average Plate by Level" prints
-        // PG / UG / EG, not 5 / 4 / 3. The aggregator pins the bounds to whole rungs, so one
-        // tick per rung lands each label on a plate that exists.
         if (result.YCategoryLabels is { Count: > 0 } && result.SuggestedYMin is { } lowestRung &&
             result.SuggestedYMax is { } highestRung)
         {
@@ -223,7 +190,6 @@ else
         }
 
         _options.Yaxis = new List<YAxis> { yAxis };
-        // Distribution (lines) leans on the hover tooltip; stacked bars keep the category legend.
         _options.Legend = new Legend { Show = isBars };
         _kind = kind;
         _renderKey = signature;
@@ -246,10 +212,8 @@ else
 
     private static string ResolveSeriesColor(BreakdownSeries s, MixPalette palette, MixEnum mix) => s.Color.Role switch
     {
-        // Grade/plate segments wear their own identity color, keyed off the segment label.
         SeriesColorRole.Grade => MixThemes.GradeHex(s.Label),
         SeriesColorRole.Plate => MixThemes.PlateHex(s.Label),
-        // Distribution lines: hue = chart type, alpha = stat emphasis (center strongest).
         SeriesColorRole.Type => Rgba(TypeHex(s.Type, palette), AlphaFor(s.Emphasis)),
         _ => Resolve(s.Color, palette, mix)
     };
@@ -263,8 +227,6 @@ else
         _ => palette.InkMuted
     };
 
-    // Red Single / green Double / gold Co-Op (game vocabulary); combined = a neutral hue,
-    // stats separated by emphasis.
     private static string TypeHex(ChartType? type, MixPalette p) =>
         type is null ? p.Ink : MixThemes.ChartTypeHex(type.Value);
 

@@ -20,9 +20,6 @@
 @using ScoreTracker.Web.Services.HomeDashboard
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 
-@* The signed-in home. Anonymous visitors are served the front door by the "/"
-   dispatcher and never boot this; the guard below is defense for the /Home alias. *@
-
 <PageTitle>@L["Home"]</PageTitle>
 
 @if (_loaded && !_pages.Any())
@@ -129,8 +126,6 @@ else if (_loaded)
     }
     </div>
 
-    @* MudLayout is the drawer's container, not chrome — the layout stopped hosting one
-       when it went chrome-free, so the drawer brings its own. *@
     <MudLayout>
     <MudDrawer @bind-Open="_drawerOpen" Anchor="Anchor.End" Elevation="2" Width="340px"
                Variant="@DrawerVariant.Temporary" Class="dash-drawer">
@@ -140,8 +135,6 @@ else if (_loaded)
             {
                 <MudText Typo="Typo.body2">@L["This page is full."]</MudText>
             }
-            @* Only what this page's mix can actually render — offering a Pumbility card to a
-               Prime 2 dashboard is offering an empty card. *@
             @foreach (var category in AddableWidgets.GroupBy(d => d.Category))
             {
                 <MudText Typo="Typo.overline" Class="mt-3">@category.Key</MudText>
@@ -150,7 +143,6 @@ else if (_loaded)
                     var d = descriptor;
                     @if (d.DrawerPresets != null)
                     {
-                        @* Multi-personality types list one card per preset (D10). *@
                         @foreach (var preset in d.DrawerPresets)
                         {
                             var p = preset;
@@ -250,8 +242,6 @@ else if (_loaded)
                           Class="dash-json" Immediate="true"/>
             @foreach (var error in _importErrors)
             {
-                @* Validation errors stay English on purpose (D19) — they get pasted
-                   back into whatever AI produced the document. *@
                 <MudText Typo="Typo.caption" Color="Color.Error" Style="display:block">@error</MudText>
             }
             @if (_importResult != null)
@@ -307,9 +297,6 @@ else if (_loaded)
         <DialogContent>
             @if (_configureWidget != null && _configureComponent != null)
             {
-                @* A named cascade rather than a dictionary entry: DynamicComponent throws on a
-                   parameter a panel didn't declare, so panels opt in — the ones whose display
-                   depends on what "follow current mix" resolves to right now. *@
                 <CascadingValue Name="EffectiveMix"
                                 Value="(MixEnum?)(_selectedPage == null ? _currentMix : EffectiveMixFor(_selectedPage))">
                     <DynamicComponent Type="_configureComponent" Parameters="_configureParameters"/>
@@ -335,8 +322,6 @@ else if (_loaded)
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        // Drag binds only in edit mode, delegated from the stable board wrapper so
-        // Blazor re-renders inside it never orphan the listener (§2.4).
         var shouldBeActive = _editMode && _selectedPage != null && _selectedPage.Widgets.Any();
         if (shouldBeActive && !_dragInteropActive)
         {
@@ -378,7 +363,6 @@ else if (_loaded)
             }
             catch (JSDisconnectedException)
             {
-                // Circuit already gone — nothing to clean client-side.
             }
 
         _selfReference?.Dispose();
@@ -417,9 +401,6 @@ else if (_loaded)
             return;
         }
 
-        // Dev-only: a freshly-provisioned local database has no charts — route the
-        // developer to the setup harness (moved from the retired WhatShouldIPlay page,
-        // which used to own "/").
         if (DevAuth.Value.Enabled &&
             !(await Mediator.Send(new GetChartsQuery(MixEnum.Phoenix))).Any())
         {
@@ -445,16 +426,10 @@ else if (_loaded)
     {
         _isSaving = true;
         var page = await Mediator.Send(new CreateHomePageCommand(L["Home"].Value));
-        // The curated default (DefaultDashboardTemplate): eight widgets, pre-placed to
-        // pack the 4-column grid. A TypeId the registry doesn't know is skipped rather
-        // than seeded blank — the template stays valid if a widget is ever pulled.
         foreach (var entry in DefaultDashboardTemplate.Entries)
         {
             var descriptor = WidgetRegistry.TryGet(entry.TypeId);
             if (descriptor == null) continue;
-            // A first dashboard built under a legacy mix seeds only what that mix renders.
-            // The curated eight are Phoenix-shaped, so seeding them wholesale would greet a
-            // Prime 2 player with a grid of "Not available" cards on their first visit.
             if (!descriptor.SupportedMixes.Contains(_currentMix)) continue;
             await Mediator.Send(new AddHomePageWidgetCommand(page.Id, entry.TypeId,
                 entry.SizeToken, null, entry.ConfigJson, 1));
@@ -471,8 +446,6 @@ else if (_loaded)
     private static readonly DialogOptions DocumentDialog = new()
         { FullWidth = true, MaxWidth = MaxWidth.Small, CloseOnEscapeKey = true };
 
-    // The standing chart-interaction rule: widget chart rows open the shared details
-    // dialog (browse mode only — edit mode owns clicks for arranging).
     private bool _showChartDetails;
     private Chart? _detailsChart;
     private ISet<Guid>? _todos;
@@ -510,7 +483,6 @@ else if (_loaded)
         }
         catch (JSException)
         {
-            // Telemetry must never break the board.
         }
     }
 
@@ -534,17 +506,11 @@ else if (_loaded)
         await Track("homedash_edit_entered");
     }
 
-    // D13 cascade: page default → current mix (widgets add their own override on top).
     private MixEnum EffectiveMixFor(HomePageRecord page)
     {
         return page.DefaultMix ?? _currentMix;
     }
 
-    /// <summary>
-    ///     The widgets this page's mix can render. A widget already on the page and no longer
-    ///     supported keeps its slot and says so (WidgetHost) rather than disappearing — but
-    ///     there is no reason to offer a new one that would arrive empty.
-    /// </summary>
     private IEnumerable<WidgetDescriptor> AddableWidgets
     {
         get

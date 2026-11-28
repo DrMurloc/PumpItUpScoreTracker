@@ -19,9 +19,6 @@
 @inject ISnackbar Snackbar
 @inject ILogger<ImportScoresConfigPanel> Logger
 
-@* Import Scores config: mix scope + skip-gametag, plus the ONLY place a remembered credential is
-   captured (Store form, gated by the first-time disclaimer). §4 of the design doc. *@
-
 <MudSelect T="MixMode" @bind-Value="_mode" Label="@L["Mix"]" Class="mb-3">
     <MudSelectItem T="MixMode" Value="MixMode.Follow">@L["Follow current mix"]</MudSelectItem>
     <MudSelectItem T="MixMode" Value="MixMode.Phoenix">Phoenix</MudSelectItem>
@@ -34,10 +31,6 @@
     @L["Use your saved game tag and import straight away. Off = pick a card each time after sign-in."]
 </MudText>
 
-@* Three states, not a checkbox: "follow the mix" is the shipped default and a checkbox would
-   have to render it as one of the other two, silently changing what the widget does on save.
-   Saved to the account, not this widget's config — the import page's checkbox is the same
-   preference wearing two of these three faces. *@
 <MudSelect T="BrokenMode" @bind-Value="_recordBroken" Label="@L["Record broken scores as your best"]" Class="mb-1">
     <MudSelectItem T="BrokenMode" Value="BrokenMode.FollowMix">@L["Follow current mix"]</MudSelectItem>
     <MudSelectItem T="BrokenMode" Value="BrokenMode.Always">@L["Always"]</MudSelectItem>
@@ -47,8 +40,6 @@
     @L["Import Broken Helper"]
 </MudText>
 
-@* Sending your session to another site is a consent decision, not an import option, so it
-   lives with every other tool rather than as a checkbox here. *@
 <MudText Typo="Typo.caption" Class="d-block mb-3" Style="opacity:.75;">
     @ToolsSentence
 </MudText>
@@ -116,8 +107,6 @@ else if (_hasStoredCredential)
     private const string ConsentKey = "RememberPasswordConsent";
     private const string ConsentVersion = "1";
 
-    // Same sentence, same two links as the import page — see UploadPhoenixScores for why it is
-    // composed as markup rather than assembled from fragments.
     private MarkupString ToolsSentence => (MarkupString)L[
         "Sending your scores to {0} or another community tool is managed from {1}.",
         CommunityToolLinks.Anchor(CommunityToolLinks.PiuTracker, "PIU Tracker"),
@@ -199,8 +188,6 @@ else if (_hasStoredCredential)
         }
         catch (Exception e)
         {
-            // The credential itself never reaches the log — only why the wrap/persist failed
-            // (most often the credential key isn't configured on this server).
             Logger.LogError(e, "Failed to store an import credential for the current user");
             Snackbar.Add(L["Could not save your password"].Value, Severity.Error);
         }
@@ -225,7 +212,6 @@ else if (_hasStoredCredential)
         await NotifyCredentialChanged();
     }
 
-    // Nudge the (still-mounted) widget under this dialog to re-read its saved-vs-typed state.
     private Task NotifyCredentialChanged()
     {
         return CurrentUser.IsLoggedIn

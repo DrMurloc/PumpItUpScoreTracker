@@ -5,12 +5,6 @@ using ScoreTracker.SharedKernel.Models;
 
 namespace ScoreTracker.Web.Services.HomeDashboard;
 
-/// <summary>
-///     Circuit-scoped memo of the chart catalog per mix (§2.5): N widgets on a board
-///     share one dictionary instead of each loading ~thousands of charts. Scoped
-///     lifetime = one instance per Blazor circuit, dying with it — no invalidation
-///     story needed (the catalog changes on admin imports, not mid-session).
-/// </summary>
 public sealed class ChartCatalogCache(IMediator mediator)
 {
     private readonly Dictionary<MixEnum, IReadOnlyDictionary<Guid, Chart>> _cache = new();

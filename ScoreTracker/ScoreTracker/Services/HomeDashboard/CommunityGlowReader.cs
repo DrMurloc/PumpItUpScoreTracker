@@ -6,17 +6,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Web.Services.HomeDashboard;
 
-/// <summary>
-///     Who to highlight on a leaderboard row: the players who share a community with you (green,
-///     opt-in crews only so the automatic region and world communities drop out) and the players
-///     you rival (red). Circuit-scoped and memoized so several widgets on one page share one
-///     lookup of each.
-///     <para>
-///         One service rather than two because every consumer needs both sets to decide a single
-///         row class — a row that is both gets the segmented treatment, and that can only be
-///         decided with both answers in hand (docs/design/rivals.md D40).
-///     </para>
-/// </summary>
 public sealed class CommunityGlowReader(IMediator mediator, ICurrentUserAccessor currentUser)
 {
     private static readonly IReadOnlySet<Guid> None = new HashSet<Guid>();
@@ -37,26 +26,16 @@ public sealed class CommunityGlowReader(IMediator mediator, ICurrentUserAccessor
         foreach (var community in mine)
         foreach (var id in await mediator.Send(new GetCommunityMembersQuery(community.CommunityName)))
             ids.Add(id);
-        ids.Remove(currentUser.User.Id); // you glow blue, not green
+        ids.Remove(currentUser.User.Id);
         return _cached = ids;
     }
 
-    /// <summary>
-    ///     The site-user rivals you can highlight. A board-only rival has no account, so no row on
-    ///     a LIVE board is ever theirs — on the official boards, where they do appear, match
-    ///     <see cref="GetMyRivalTags" /> as well.
-    /// </summary>
     public async Task<IReadOnlySet<Guid>> GetMyRivalIds(MixEnum mix)
     {
         await LoadRivals(mix);
         return _rivals!;
     }
 
-    /// <summary>
-    ///     The board tags you rival, for the official boards — the one place a rival with no site
-    ///     account is a row rather than an absence. Matching those by user id can never hit: a
-    ///     ghost has no account, and an official row for a linked player may not carry one either.
-    /// </summary>
     public async Task<IReadOnlySet<string>> GetMyRivalTags(MixEnum mix)
     {
         await LoadRivals(mix);
@@ -79,29 +58,11 @@ public sealed class CommunityGlowReader(IMediator mediator, ICurrentUserAccessor
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
     }
 
-    /// <summary>
-    ///     The row class for one player, applying the precedence ladder: you → both → rival →
-    ///     community. A rival who is also a clubmate is more interesting as both than as either.
-    ///     <para>
-    ///         Every board calls this rather than writing the ladder again. Each row family had
-    ///         its own copy of the you/clubmate ternary, and the copies drifted: the ones written
-    ///         before rivals existed never grew the rival arms, so a rival lit up on some boards
-    ///         and not others. <paramref name="youClass" /> and <paramref name="communityClass" />
-    ///         are the caller's native class names for those two states — the rival states use the
-    ///         layout-agnostic utility set, which is the point of that set.
-    ///     </para>
-    ///     <para>Null sets are treated as empty, so a board can adopt this before it has both.</para>
-    /// </summary>
     public static string RowClass(Guid userId, Guid? me, IReadOnlySet<Guid>? rivals,
         IReadOnlySet<Guid>? clubmates, string youClass, string communityClass = "is-community") =>
         RowClass(userId == me, rivals?.Contains(userId) == true, clubmates?.Contains(userId) == true,
             youClass, communityClass);
 
-    /// <summary>
-    ///     The same ladder for a board that already resolved the three memberships — it row-models
-    ///     them as flags rather than re-testing sets per row. Both overloads exist so neither call
-    ///     shape has an excuse to write the ladder again.
-    /// </summary>
     public static string RowClass(bool isMe, bool isRival, bool isClubmate, string youClass,
         string communityClass = "is-community")
     {

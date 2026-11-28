@@ -3,12 +3,6 @@ using System.Text.Json.Serialization;
 
 namespace ScoreTracker.Web.Services.HomeDashboard;
 
-/// <summary>
-///     THE serializer for widget config blobs: camelCase, enum names as strings,
-///     null-skipping, case-insensitive reads. Config blobs are public API via
-///     export/import (D19) — this shape is contract, and old or garbled blobs are
-///     tolerated forever (§2.3: reads fall back to defaults, never throw).
-/// </summary>
 public static class WidgetConfigJson
 {
     public static readonly JsonSerializerOptions Options = new()

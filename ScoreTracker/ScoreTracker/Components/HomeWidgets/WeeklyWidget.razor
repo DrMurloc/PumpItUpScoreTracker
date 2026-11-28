@@ -14,11 +14,6 @@
 @using ScoreTracker.Web.Services.Theming
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 
-@* W3 (design doc §3): this week's board, difficulty descending with CO-OPs last.
-   Placement color is the place's share of the entrants through ThemeScales.PlaceStyle, so
-   #1 is the top band on a board of any size — never hand-rolled bands. Unplayed charts are
-   content, not emptiness; the row trophy opens the per-chart leaderboard dialog. *@
-
 @if (!_hasContent)
 {
     <div class="dash-widget-message">
@@ -53,7 +48,6 @@ else
                     <span class="dash-target-name">@chart.Song.Name</span>
                     @if (row.Total == 0)
                     {
-                        @* Nobody on this board yet — a bare dash, no denominator to promise. *@
                         <span class="dash-weekly-place dash-muted">—</span>
                     }
                     else if (row.Place != null)
@@ -65,7 +59,6 @@ else
                     }
                     else
                     {
-                        @* The board is alive but you're not on it — the count still shows it. *@
                         <span class="dash-weekly-place dash-muted">-/@row.Total</span>
                     }
                     @if (!EditMode)
@@ -84,8 +77,6 @@ else
     }
     </div>
 
-    @* Outside the dash-refreshable wrapper: its dim is an opacity, which fades a dialog and
-       its scrim along with the body and traps their z-index in this cell's stacking context. *@
     <LeaderboardDialog @bind-Visible="_showLeaderboard" Chart="_leaderboardChart" Entries="_entries"
                        CommunityUserIds="_communityIds" RivalUserIds="_rivalIds"/>
 }
@@ -154,10 +145,6 @@ else
             .ToDictionary(p => p.ChartId, p => p.Place)
             : new Dictionary<Guid, int>();
 
-        // Canonical Phoenix 1 board order, shared with the weekly page via WeeklyBoardOrder:
-        // level descending, singles before doubles within a level, co-ops last (2-player last).
-        // Fields land together, after the last await (§2.3), so no render can catch this
-        // board's entries beside the previous board's rows.
         _entries = entries;
         _rows = filtered
             .Select(c => new BoardRow(c,
@@ -178,8 +165,6 @@ else
             case WeeklyBoardMode.MatchMyRange:
             {
                 var stats = await Mediator.Send(new GetPlayerStatsQuery(CurrentUser.User.Id, mix));
-                // Same auto-enable the WeeklyCharts page uses: below competitive level
-                // 10 on either type there's no range to match — show the whole board.
                 return stats is { DoublesCompetitiveLevel: >= 10, SinglesCompetitiveLevel: >= 10 }
                     ? WeeklyChartSuggestionPolicy.GetSuggestedCharts(boardCharts,
                         stats.DoublesCompetitiveLevel, stats.SinglesCompetitiveLevel).ToArray()
