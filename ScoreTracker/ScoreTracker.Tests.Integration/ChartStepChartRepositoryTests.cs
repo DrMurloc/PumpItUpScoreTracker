@@ -54,7 +54,6 @@ public sealed class ChartStepChartRepositoryTests : IAsyncLifetime
         {
             [chartId] = new("50726", Now.AddDays(-30), new byte[] { 1 })
         });
-        // Prime the cache with the old row, then replace through the same repository.
         Assert.Equal("50726", (await repo.Get(chartId))!.Vintage);
 
         await repo.Replace(new Dictionary<Guid, BankedStepChart>

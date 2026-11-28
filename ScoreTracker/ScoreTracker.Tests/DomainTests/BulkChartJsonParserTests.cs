@@ -329,8 +329,6 @@ public sealed class BulkChartJsonParserTests
         Assert.Empty(result.Songs[1].Errors);
     }
 
-    // ── The channel (docs/design/song-channels.md §5): a warning, never an error ───────────
-
     [Fact]
     [Trait("Verifies", "BULKADD-002")]
     [Trait("Verifies", "CHANNEL-004")]

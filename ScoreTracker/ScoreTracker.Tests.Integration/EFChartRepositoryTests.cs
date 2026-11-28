@@ -26,8 +26,6 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     public Task InitializeAsync() => _fixture.ResetAsync();
     public Task DisposeAsync() => Task.CompletedTask;
 
-    // `GetAllCharts` caches the full per-mix chart set for 14 days, so writes are invisible to
-    // an existing repo instance. Building a fresh repo per call guarantees a cache miss.
     private EFChartRepository BuildRepository() =>
         new(new MemoryCache(new MemoryCacheOptions()), _fixture.DbContextFactory);
 
@@ -85,8 +83,6 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task GetSongNamesReturnsOneEntryPerDistinctSongInTheMix()
     {
-        // Each seeded chart creates its own song, so two Phoenix charts → two song names.
-        // A non-Phoenix chart should not appear.
         await _seed.SeedPhoenixChartAsync();
         await _seed.SeedPhoenixChartAsync();
         await _seed.SeedChartAsync();
@@ -96,19 +92,10 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
         Assert.Equal(2, names.Count);
     }
 
-    // --- Korean name lookup ---
-    // The score-import path receives Korean song names from PIU when the scraper picks up a
-    // Korean session. `OfficialSiteClient.GetMappedName` resolves them via these methods; if
-    // any of them ever stops mapping Korean → English correctly, every Korean user's score
-    // import silently fails to match a chart. There aren't enough Korean users in production
-    // to catch regressions organically, so these tests stand in.
-
     [Fact]
     [Trait("Verifies", "BULKADD-011")]
     public async Task CreateSongPersistsTheKoreanCultureNameRow()
     {
-        // The bulk-add and single-song admin flows both rely on CreateSong writing the ko-KR
-        // row itself — if it stops persisting, every new song is invisible to Korean imports.
         await BuildRepository().CreateSong("Nacho Beach", "나쵸 비치",
             new Uri("https://piuimages.arroweclip.se/songs/NachoBeach.png"), SongType.Arcade,
             TimeSpan.FromSeconds(105), "Doin", Bpm.From(195, 195));
@@ -122,10 +109,6 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     [Trait("Verifies", "BULKADD-011")]
     public async Task CreateChartStoresThePlayerCountForCoOpCharts()
     {
-        // Co-ops store the player count in Level, and readers treat the persisted
-        // PlayerCount column as authoritative (the domain fallback never fires for
-        // DB-loaded charts) — a co-op left at the column default of 1 renders
-        // "CoOp x1" and buckets under the wrong player count.
         await _seed.EnsurePhoenixMixAsync();
         var writer = BuildRepository();
         var songId = await writer.CreateSong("Team Up", "팀 업",
@@ -141,10 +124,6 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
         Assert.Equal(2, charts[coOpId].PlayerCount);
         Assert.Equal(1, charts[singleId].PlayerCount);
     }
-
-    // --- Video sides (docs/design/video-sides.md) ---
-    // Sharing a URL between two of a song's singles IS the registration: the write paths
-    // recompute sides themselves, so the admin flows need no pairing support of their own.
 
     private async Task<Guid> CreateSongAsync(EFChartRepository writer, string name)
     {
@@ -204,8 +183,6 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     [Trait("Verifies", "VIDEO-008")]
     public async Task ChartsOfDifferentSongsSharingAVideoGetNoSides()
     {
-        // The cross-song mislink shape: each song sees a solo row and the URL's total row count
-        // says it is shared, so both stay sideless rather than pairing across songs.
         await _seed.EnsurePhoenixMixAsync();
         var writer = BuildRepository();
         var shared = new Uri("https://www.youtube.com/embed/eeeeeeeeeee");
@@ -227,8 +204,6 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     [Trait("Verifies", "VIDEO-007")]
     public async Task AnUnrelatedRegistrationNeverTouchesHandSetSides()
     {
-        // S+SP sides come from watching the video, not from levels — sides are durable data,
-        // and a registration event elsewhere in the song must leave them exactly as set.
         await _seed.EnsurePhoenixMixAsync();
         var writer = BuildRepository();
         var songId = await CreateSongAsync(writer, "Come to Me");
@@ -263,9 +238,6 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     [Trait("Verifies", "VIDEO-007")]
     public async Task HandFlippedSidesSurviveAnotherChartsVideoEdit()
     {
-        // The four known videos that film the HIGHER level on the left are hand-flipped by the
-        // audit script. An admin edit anywhere else in the song must not re-derive them back
-        // to the convention — the regression this rewrite exists to prevent.
         await _seed.EnsurePhoenixMixAsync();
         var writer = BuildRepository();
         var songId = await CreateSongAsync(writer, "Nihilism - Another Ver.-");
@@ -300,8 +272,6 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     [Trait("Verifies", "VIDEO-007")]
     public async Task ResavingTheSameUrlIsNotARegistrationEvent()
     {
-        // A channel fix keeps the URL; the video didn't change, so hand-set sides stay — even
-        // on the chart being saved.
         await _seed.EnsurePhoenixMixAsync();
         var writer = BuildRepository();
         var songId = await CreateSongAsync(writer, "The Little Prince");
@@ -379,9 +349,6 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task SetSongCultureNameUpdatesExistingMappingRatherThanDuplicating()
     {
-        // If a Korean translation gets revised, calling SetSongCultureName again should overwrite
-        // the existing row, not insert a duplicate (which would leak the stale name into the
-        // English-lookup dict and break import for anyone with the old name cached).
         var writer = BuildRepository();
         await writer.SetSongCultureName("TRICKL4SH 220", "ko-KR", "오래된 번역");
         await writer.SetSongCultureName("TRICKL4SH 220", "ko-KR", "트릭크래쉬 220");
@@ -393,8 +360,6 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
         Assert.Equal("TRICKL4SH 220", (string)koreanToEnglish["트릭크래쉬 220"]);
         Assert.Equal("트릭크래쉬 220", (string)englishToKorean["TRICKL4SH 220"]);
     }
-
-    // ── The patch a chart entered the mix in, and where it debuted (docs/design/chart-versions.md §2) ─────────────────
 
     [Fact]
     [Trait("Verifies", "VERSION-002")]
@@ -409,8 +374,6 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
         Assert.Equal("2.09.0", chart.AddedIn!.Version);
         Assert.Equal(new DateOnly(2025, 5, 27), chart.AddedIn.ReleaseDate);
         Assert.Equal(190, chart.AddedIn.SortOrder);
-        // The origin row is this very row, so the debut is the same stamp; a chart whose origin lies in
-        // an older mix reads that mix's patch there instead.
         Assert.Equal(chart.IsDebut ? chart.AddedIn : null, chart.Debut);
     }
 
@@ -445,10 +408,6 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
         Assert.Equal(version, row.AddedInVersionId);
     }
 
-    /// <summary>
-    ///     The flat mix-levels read carries each row's patch beside its level, so a rerate in a
-    ///     chart's History can print the patch it happened in; a row that names no patch reads none.
-    /// </summary>
     [Fact]
     public async Task GetChartMixLevelsCarriesEachRowsPatch()
     {

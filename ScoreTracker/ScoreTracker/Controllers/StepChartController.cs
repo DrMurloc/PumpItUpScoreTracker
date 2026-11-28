@@ -26,9 +26,6 @@ namespace ScoreTracker.Web.Controllers;
 /// </summary>
 public class StepChartController : Controller
 {
-    // Walk-offs are first-class on the stored cause now (StageBreakCauseSolver.WalkOffMissFloor,
-    // pass-command-detection D36); this endpoint only reads the flag and un-walks the pin.
-
     private readonly ICurrentUserAccessor _currentUser;
     private readonly IMediator _mediator;
 
@@ -45,10 +42,6 @@ public class StepChartController : Controller
         var record = await _mediator.Send(new GetChartStepChartQuery(chartId, parsedMix), cancellationToken);
         if (record == null) return NotFound();
 
-        // The ETag is the BANK WRITE, not the vintage: a re-upload keeps its vintage, so a
-        // vintage-keyed tag would 304 stale payloads for an hour after every re-ingest — the
-        // exact window between a deploy and the owner's combined-zip upload (field-hit
-        // 2026-08-30). The sc2 prefix marks the wire shape.
         var etag = $"\"sc2-{record.Vintage}-{record.BankedAt.UtcTicks}-{chartId:N}-{parsedMix}\"";
         Response.Headers.CacheControl = "public, max-age=3600, must-revalidate";
         Response.Headers.ETag = etag;
@@ -63,14 +56,8 @@ public class StepChartController : Controller
             noteCount = record.NoteCount,
             implied = record.ImpliedTotal,
             meter = record.Meter,
-            // Rows as arrays — a boss chart carries thousands and the keys would be most of
-            // the wire: [time, panelMask, leftFootMask, quant, beat|null].
             rows = record.Rows.Select(r => new object?[] { r.Time, r.PanelMask, r.LeftFootMask, r.Quant, r.Beat }),
             holds = record.Holds.Select(h => new object[] { h.Panel, h.Start, h.End, h.IsLeftFoot ? 1 : 0 }),
-            // [start, end, enps|null, level|null, badge display names, pace code|null] —
-            // badges ship as the hero's display forms (BadgeLabels; English in every locale by
-            // standing ruling), so the cached-public JSON never varies by locale and the
-            // module needs no table; the pace code localizes client-side off the strings block.
             segments = record.Segments.Select(s => new object?[]
             {
                 s.Start, s.End, s.Enps, s.Level,
@@ -88,8 +75,6 @@ public class StepChartController : Controller
         Response.Headers.CacheControl = "private, max-age=300";
 
         var record = await _mediator.Send(new GetChartStepChartQuery(chartId, parsedMix), cancellationToken);
-        // Pins exist only under a Full verdict (D9); everything else answers the empty rail so
-        // the client needs no second vocabulary for "nothing to draw".
         if (record is not { Visibility: StepChartVisibility.Full } || record.NoteCount is not > 0)
             return Json(Empty());
 
@@ -110,9 +95,6 @@ public class StepChartController : Controller
         var yours = new List<decimal>();
         foreach (var row in breaks)
         {
-            // A walk-off's judgement count includes the guard's miss tail; the pin belongs at
-            // the GIVE-UP point, not where the corpse stopped — subtract the guaranteed
-            // consecutive tail before placing (D18).
             var walkedOff = row.IsWalkOff;
             var judged = walkedOff
                 ? Math.Max(1, row.Judged - StageBreakCauseSolver.WalkOffMissFloor)
@@ -125,9 +107,6 @@ public class StepChartController : Controller
             if (row.IsViewer) yours.Add(time.Value);
         }
 
-        // A pass pin carries the game's own command art where the solver named targets — the
-        // badge is the sentence, exactly the session page's choice (pass-command-detection D33;
-        // wordiness ruling 2026-08-30). Codes are the art file stems PassCommandBadge uses.
         var pins = BreakPositionSolver.Cluster(life)
             .Select(c => new
             {

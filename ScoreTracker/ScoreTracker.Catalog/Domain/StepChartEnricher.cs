@@ -3,34 +3,8 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Catalog.Domain;
 
-/// <summary>
-///     Marries the two halves of the hybrid (docs/design/step-chart-failure-map.md D4–D9): the
-///     snapshot's arrows, limbs and per-hold tick tallies with the .ssc's beats and authored
-///     tick checkpoints. The snapshot is the backbone — it is what renders — and the .ssc
-///     annotates it, adopted only where the two provably describe the same chart:
-///     <list type="bullet">
-///         <item>
-///             <b>Beats align</b> when the .ssc's judgement rows match the snapshot's row-for-row
-///             in count and in time — piu-annotate computed the snapshot's seconds FROM these
-///             files, so agreement is expected and disagreement means a parse gap, a vintage
-///             drift or a wrong chart pick. Aligned rows carry beat + quantization (Timing mode);
-///             everything else keeps seconds only (D6).
-///         </item>
-///         <item>
-///             <b>Ticks adopt</b> only when the .ssc grid reproduces the snapshot's authored tick
-///             sum exactly; otherwise each span's tally spreads evenly — the approximation the
-///             workshop's placement measurement already validated.
-///         </item>
-///         <item>
-///             <b>Verdicts compute per mix</b> from the §7 criteria (Tier A/B/C ⇒ Excluded) and
-///             the ±2% pin gate (Full vs StepsOnly), because NoteCount is per-mix and the same
-///             chart can earn pins on one mix and not the other (D8/D9).
-///         </item>
-///     </list>
-/// </summary>
 internal static class StepChartEnricher
 {
-    /// <summary>Row times must reproduce within this to count as the same chart.</summary>
     private const decimal AlignmentEpsilon = 0.02m;
 
     private const decimal PinGate = 0.02m;
@@ -66,11 +40,6 @@ internal static class StepChartEnricher
             snapshot.SscFilePath, snapshot.StepsType, snapshot.Meter);
     }
 
-    /// <summary>
-    ///     stepfile-precision §7's three tiers, then the pin gate — the doc's criteria as code,
-    ///     one home (D8). No judged total to compare against is StepsOnly, not Excluded: absence
-    ///     of evidence indicts nothing, it just cannot license pins.
-    /// </summary>
     internal static StepChartVerdict Judge(int? noteCount, int tapRows, int holdRows, int tickSum)
     {
         var implied = tapRows + tickSum;
@@ -79,15 +48,10 @@ internal static class StepChartEnricher
         var judged = noteCount.Value;
         var derivedTicks = judged - tapRows;
 
-        // Tier A — arithmetically impossible: more tap rows than the game judges, or fewer
-        // derived ticks than the file's own hold rows demand.
         if (tapRows > judged || (holdRows > 0 && derivedTicks < holdRows))
             return new StepChartVerdict(StepChartVisibility.Excluded, noteCount, implied);
-        // Tier B — a hold-less file against a game demanding real tick volume: the file is not
-        // the shipped chart, taps included.
         if (holdRows == 0 && derivedTicks > TierBTickDemand * judged)
             return new StepChartVerdict(StepChartVisibility.Excluded, noteCount, implied);
-        // Tier C — wildly disagreeing totals.
         if (Math.Abs(implied - judged) > TierCDisagreement * judged)
             return new StepChartVerdict(StepChartVisibility.Excluded, noteCount, implied);
 
@@ -98,11 +62,6 @@ internal static class StepChartEnricher
             noteCount, implied);
     }
 
-    /// <summary>
-    ///     Arrows grouped into judgement rows on their exact serialized times — a jump is one
-    ///     row wearing two panels, and the left-foot arrows ride a second mask so Feet mode
-    ///     costs nothing at render time.
-    /// </summary>
     private static List<EnrichedRow> BuildRows(IReadOnlyList<SnapshotArrow> taps)
     {
         return taps
@@ -123,7 +82,6 @@ internal static class StepChartEnricher
             .ToList();
     }
 
-    /// <summary>Aligned rows adopt the ssc's beats and the quantization they imply.</summary>
     internal static void AttachBeats(IReadOnlyList<EnrichedRow> rows, IReadOnlyList<StepRow> sscRows)
     {
         for (var i = 0; i < rows.Count; i++)
@@ -142,7 +100,6 @@ internal static class StepChartEnricher
         return true;
     }
 
-    /// <summary>4ths through 48ths off the beat's denominator; 0 = off every modeled grid.</summary>
     internal static int QuantOf(decimal beat)
     {
         Span<int> divisors = stackalloc int[] { 1, 2, 3, 4, 6, 8, 12 };
@@ -176,8 +133,6 @@ internal static class StepChartEnricher
     }
 }
 
-// --- the snapshot side, as the ingest hands it over ---
-
 internal sealed record SnapshotStepData(
     IReadOnlyList<SnapshotArrow> Taps,
     IReadOnlyList<SnapshotHold> Holds,
@@ -203,8 +158,6 @@ internal sealed record SnapshotSegment(
     string? Pace = null);
 
 internal sealed record SnapshotRange(decimal Start, decimal End);
-
-// --- the banked result ---
 
 internal sealed record EnrichedStepChart(
     int Panels,

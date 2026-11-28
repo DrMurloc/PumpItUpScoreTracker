@@ -121,7 +121,6 @@ public sealed class SearchChartsHandlerTests
 
         Assert.Equal(new[] { mild, brutal }, result.Results.Select(r => r.Chart.Id));
         Assert.Equal(15.4, result.Results[0].CommunityVoteRating);
-        // The scoring-level projection stays empty for legacy results — votes fill their own field.
         Assert.Null(result.Results[0].ScoringLevel);
     }
 
@@ -154,7 +153,6 @@ public sealed class SearchChartsHandlerTests
         Assert.Null(modern.CommunityVote);
         Assert.Equal(TierListCategory.VeryHard, legacy.CommunityVote);
         Assert.Null(legacy.PassDifficulty);
-        // The vote list is never even read for a Phoenix-family mix.
         _tierLists.Verify(t => t.GetAllEntries(MixEnum.Phoenix, It.Is<Name>(n => n == "Difficulty"),
             It.IsAny<CancellationToken>()), Times.Never);
     }
@@ -267,10 +265,6 @@ public sealed class SearchChartsHandlerTests
         Assert.Equal("District 1", Assert.Single(result.Results).Chart.Song.Name.ToString());
     }
 
-    /// <summary>
-    ///     The breakdown reaches the projection intact, and its absence stays absent — the
-    ///     record read already hydrates it, so dropping it here was the whole gap.
-    /// </summary>
     [Fact]
     public async Task JudgementsRideTheRecordIntoMyState()
     {
@@ -357,10 +351,8 @@ public sealed class SearchChartsHandlerTests
         var phoenixQuery = new SearchChartsQuery { Mix = MixEnum.Phoenix, UserId = User };
         var legacyQuery = new SearchChartsQuery { Mix = MixEnum.XX, UserId = User };
 
-        // A Phoenix grade floor keeps the Phoenix row...
         var phoenixKept = await handler.Handle(phoenixQuery with { PhoenixGradeMin = PhoenixLetterGrade.SSS },
             CancellationToken.None);
-        // ...and a legacy row can never satisfy it, because it has no Phoenix grade to judge.
         var legacyVsPhoenixFloor = await handler.Handle(legacyQuery with
         {
             PhoenixGradeMin = PhoenixLetterGrade.SSS
@@ -429,7 +421,6 @@ public sealed class SearchChartsHandlerTests
         Assert.Equal(1, result.FacetCounts!.Types[ChartType.Single]);
         Assert.Equal(1, result.FacetCounts.Types[ChartType.Double]);
         Assert.Equal(1, result.FacetCounts.Badges["drill"]);
-        // The level-12 chart is filtered out, so it never counts.
         Assert.Equal(2, result.FacetCounts.SongTypes[SongType.Arcade]);
     }
 
@@ -459,8 +450,6 @@ public sealed class SearchChartsHandlerTests
         _scores.Verify(s => s.GetChartScoreAggregates(MixEnum.Phoenix, It.IsAny<CancellationToken>()),
             Times.Once);
     }
-
-    // ── The patch a chart entered the mix in, and where it debuted (docs/design/chart-versions.md §4) ──
 
     private static Chart Stamped(Chart chart, string version, int order, DateOnly? date = null)
     {
@@ -554,7 +543,6 @@ public sealed class SearchChartsHandlerTests
             Mix = MixEnum.Phoenix2, Sort = ChartSearchSort.DebutEra, SortDescending = false
         }, CancellationToken.None);
 
-        // The carry-over debuted in XX, so it sorts with XX however recently Phoenix 2 picked it up.
         Assert.Equal(new[] { patch, launchNative, unknown, launchCarryOver }, newestFirst.Results.Select(r => r.Chart.Id));
         Assert.Equal(new[] { launchCarryOver, launchNative, patch, unknown }, oldestFirst.Results.Select(r => r.Chart.Id));
     }

@@ -9,7 +9,6 @@ namespace ScoreTracker.Tests.DomainTests;
 
 public class SegmentPaceClassifierTests
 {
-    /// <summary>Segments of uniform row cadence: one per rate, ten seconds each, back to back.</summary>
     private static EnrichedStepChart Chart(int? meter, string? stepsType, params decimal[] ratesPerSecond)
     {
         var rows = new List<EnrichedRow>();
@@ -35,11 +34,6 @@ public class SegmentPaceClassifierTests
     [Trait("Verifies", "STEPS-005")]
     public void StampsPaceByBurstRateAgainstTheFoldersOwnDistribution()
     {
-        // One folder, twelve uniform segments whose rates all have exact decimal row gaps
-        // (so the burst computes the rate exactly): sorted [1,2,4,5,8,10,16,20,25,32,40,50]
-        // puts the nearest-rank cutoffs at P10=2, P25=4, P75=25, P90=40. Strictly above P90
-        // is Very Fast, above P75 Fast, strictly below P10 Very Slow, below P25 Slow — a
-        // value ON a cutoff stays wordless.
         var charts = new Dictionary<Guid, EnrichedStepChart>
         {
             [Guid.NewGuid()] = Chart(20, "pump-single", 1, 2, 4, 5, 8, 10),
@@ -63,9 +57,6 @@ public class SegmentPaceClassifierTests
     [Trait("Verifies", "STEPS-005")]
     public void AShortBurstOutranksALongUnbrokenRun()
     {
-        // The field case (Horang's runs vs Solve My Hurt's drills): a segment holding one
-        // eight-row 16 rows/s drill in ten otherwise-empty seconds must outrank uniform
-        // 10.7 rows/s marathon segments — throughput said the opposite.
         var marathon = Chart(21, "pump-single",
             10.7m, 10.7m, 10.7m, 10.7m, 10.7m, 10.7m, 10.7m, 10.7m, 10.7m, 10.7m, 10.7m);
 
@@ -91,7 +82,6 @@ public class SegmentPaceClassifierTests
     [Trait("Verifies", "STEPS-005")]
     public void FoldersJudgeIndependently()
     {
-        // 8 rows/s is the fastest thing in the slow folder and the slowest in the fast one.
         var slowFolder = Guid.NewGuid();
         var fastFolder = Guid.NewGuid();
         var charts = new Dictionary<Guid, EnrichedStepChart>
@@ -110,7 +100,6 @@ public class SegmentPaceClassifierTests
     [Trait("Verifies", "STEPS-005")]
     public void ATinyFolderStampsNothing()
     {
-        // A chart alone in its folder would only ever be fast relative to itself.
         var charts = new Dictionary<Guid, EnrichedStepChart>
         {
             [Guid.NewGuid()] = Chart(26, "pump-double", 3, 9, 12)
@@ -139,8 +128,6 @@ public class SegmentPaceClassifierTests
     [Trait("Verifies", "STEPS-005")]
     public void BurstMeasuresWindowsAndSparseSpansHonestly()
     {
-        // Eight rows at 16/s: a full window, (8-1)/0.4375s = 16. Three rows over two
-        // seconds: too short for a window, whole-span rate (3-1)/2s = 1. One row: nothing.
         var burst8 = Enumerable.Range(0, 8).Select(i => i * 0.0625m).ToArray();
         Assert.Equal(16m, SegmentPaceClassifier.Burst(burst8, 0, 10));
 
@@ -148,7 +135,6 @@ public class SegmentPaceClassifierTests
         Assert.Null(SegmentPaceClassifier.Burst(new[] { 5m }, 0, 10));
         Assert.Null(SegmentPaceClassifier.Burst(Array.Empty<decimal>(), 0, 10));
 
-        // Rows outside the segment span never count.
         Assert.Null(SegmentPaceClassifier.Burst(new[] { 20m, 21m }, 0, 10));
     }
 }

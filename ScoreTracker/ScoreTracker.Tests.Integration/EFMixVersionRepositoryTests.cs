@@ -8,11 +8,6 @@ using ScoreTracker.Tests.Integration.TestData;
 
 namespace ScoreTracker.Tests.Integration;
 
-/// <summary>
-///     The mix's patches against a real database: the read is the whole ordered list, the one
-///     write appends at the end of the order and never mints a second row for a name the mix
-///     already has (docs/design/chart-versions.md §2, §6).
-/// </summary>
 [Collection(IntegrationTestCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class EFMixVersionRepositoryTests : IAsyncLifetime
@@ -29,8 +24,6 @@ public sealed class EFMixVersionRepositoryTests : IAsyncLifetime
     public Task InitializeAsync() => _fixture.ResetAsync();
     public Task DisposeAsync() => Task.CompletedTask;
 
-    // The list is cached per mix for a fortnight, so each fact builds its own repository to
-    // read what it seeded rather than what an earlier fact left in the cache.
     private EFMixVersionRepository BuildRepository() =>
         new(new MemoryCache(new MemoryCacheOptions()), _fixture.DbContextFactory);
 

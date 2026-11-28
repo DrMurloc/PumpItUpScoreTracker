@@ -55,7 +55,6 @@ public sealed class StepChartReprocessConsumerTests
 
     private static byte[] SecondsOnlyPayload()
     {
-        // Two rows one measure apart: the ssc's two half-note lines land at 0 s and 1 s.
         var rows = new List<EnrichedRow>
         {
             new(0.0m) { PanelMask = 1 },
@@ -85,7 +84,6 @@ public sealed class StepChartReprocessConsumerTests
             .ReturnsAsync(new[] { ChartId });
         _steps.Setup(s => s.Get(ChartId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new BankedStepChart("50726", Now.AddDays(-30), SecondsOnlyPayload()));
-        // The judged count arrived since the original ingest: the verdict must move to Full.
         _charts.Setup(c => c.GetChartMixLevels(It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { (ChartId, MixEnum.Phoenix, 21, (int?)2, (VersionStamp?)null) });
         IReadOnlyDictionary<Guid, BankedStepChart>? captured = null;

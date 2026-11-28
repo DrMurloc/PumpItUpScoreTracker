@@ -40,8 +40,6 @@ public sealed class ChartUrlResolverTests
     [Trait("Verifies", "CPAGE-003")]
     public async Task HistoricalTripleResolvesAgainstThatMixAndRedirectsToTheCurrentCanonical()
     {
-        // The workshop scenario: the chart was D19 in XX, rerated D20 in Phoenix. /xx/…/d19
-        // means "the chart that was D19 in XX" — it must land on the Phoenix D20 canonical.
         var chartId = Guid.NewGuid();
         SetupEmptyCatalogs();
         SetupMix(MixEnum.XX, ChartSlugsTests.BuildChart(chartId, mix: MixEnum.XX, level: 19));
@@ -59,12 +57,10 @@ public sealed class ChartUrlResolverTests
     [Trait("Verifies", "CPAGE-003")]
     public async Task SlottedTriplesResolveTheirOwnChartAndDuplicateRowsResolveDeterministically()
     {
-        // Hard 6 and Crazy 6 share a song and a level — the slot-aware slug splits them.
         var hard = ChartSlugsTests.BuildChart(mix: MixEnum.Nx, type: ChartType.Single, level: 6,
             slot: LegacySlot.Hard);
         var crazy = ChartSlugsTests.BuildChart(mix: MixEnum.Nx, type: ChartType.Single, level: 6,
             slot: LegacySlot.Crazy);
-        // Legacy-import twins: identical in every URL-visible way. Lowest id owns the URL.
         var twinA = ChartSlugsTests.BuildChart(Guid.Parse("00000000-0000-0000-0000-000000000001"),
             song: "Twin", mix: MixEnum.Nx, type: ChartType.Single, level: 20);
         var twinB = ChartSlugsTests.BuildChart(Guid.Parse("00000000-0000-0000-0000-000000000002"),
@@ -106,7 +102,6 @@ public sealed class ChartUrlResolverTests
     [Trait("Verifies", "CPAGE-001")]
     public async Task ChartsAbsentFromTheDefaultMixFallBackToTheNewestMixCarryingThem()
     {
-        // Removed content keeps a canonical: the newest catalog that still carries it.
         var chartId = Guid.NewGuid();
         SetupEmptyCatalogs();
         SetupMix(MixEnum.XX, ChartSlugsTests.BuildChart(chartId, mix: MixEnum.XX, level: 19));

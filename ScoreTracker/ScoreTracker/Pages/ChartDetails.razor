@@ -15,13 +15,6 @@
 @using ScoreTracker.Web.Configuration
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 
-@* The chart drill-down (docs/design/chart-details-overhaul.md, mock R2): answer →
-   evidence → record → onward. Static SSR — the page and its presentational sections render
-   as real HTML a crawler reads. Each circuit-needing section is a child island
-   (@rendermode below): video, record, the Apex evidence, the leaderboard, and the shelf's
-   interactive controls. The head (title/description/OG) is served by StaticHeadResolver in
-   App.razor, keyed off the route — this page emits none. *@
-
 @if (_initialized && _chart == null)
 {
     <div class="chart-empty">
@@ -32,10 +25,6 @@
 @if (_chart != null)
 {
     <section class="chart-hero">
-        @* The jacket column: art, then your score in the nook beneath it. Keys carry the
-           panel's identity alongside the chart id — Blazor's sibling key lookup compares
-           key values only, so two keyed siblings sharing a chart id collide even when
-           they are different component types. *@
         <div class="chart-hero-jacket-col">
             <ChartVideoPlayer @rendermode="RenderModes.Interactive" ChartId="_chart.Id" Mix="_chart.Mix" @key="(_chart.Id, nameof(ChartVideoPlayer))"></ChartVideoPlayer>
             <ChartRecordPanel @rendermode="RenderModes.Interactive" ChartId="_chart.Id" Mix="_chart.Mix" @key="(_chart.Id, nameof(ChartRecordPanel))"></ChartRecordPanel>
@@ -66,10 +55,6 @@
                     }
                 </div>
             }
-            @* data-nosnippet: to a text extractor the tiles are label soup ("263Scores
-               tracked"), so search snippets quote the meta description — which carries the
-               same stats as prose — instead. Value and label also sit on separate source
-               lines: extractors word-break on whitespace, not on span boundaries. *@
             <div class="chart-hero-facts" data-nosnippet>
                 @if (_chart.Song.Bpm != null)
                 {
@@ -92,9 +77,6 @@
                         <span class="chart-fact-label">@L["Notes per Second"]</span>
                     </div>
                 }
-                @* The debut carries its patch and date when the origin mix's row knows them; a
-                   carry-over adds the patch it entered this mix in, and a debut says nothing twice
-                   (docs/design/chart-versions.md §4). *@
                 @if (_chart.Debut is { } debut)
                 {
                     <div>
@@ -116,8 +98,6 @@
                         <span class="chart-fact-label">@L["Added in {0}", _chart.Mix.GetName()]</span>
                     </div>
                 }
-                @* The song's channel on the mix in view — a present-tense fact like the level, so no
-                   history note; nothing when the mix has no row for the song (docs/design/song-channels.md §5). *@
                 @if (_chart.Song.Channel is { } channel)
                 {
                     <div>
@@ -138,8 +118,6 @@
                 }
             </div>
             <ChartVerdictCard Facets="_facets" Identity="_identityChips"></ChartVerdictCard>
-            @* Under the chips, in the static hero so the headline is text a crawler reads
-               (docs/design/chart-presence-graph.md D7). Nothing renders on a mix without a census. *@
             <ChartPumbilityPresence Presence="_presence" Chart="_chart" TitlesAcross="true"></ChartPumbilityPresence>
             <div class="chart-hero-actions">
                 <MudLink Href="@PiuCenterUrl" Target="_blank" Typo="Typo.caption">@L["View full chart on PIU Center"]</MudLink>
@@ -156,10 +134,6 @@
 
     @if (_stepChart != null)
     {
-        @* The step chart & failure map (docs/design/step-chart-failure-map.md). The section
-           renders only when the mix's verdict allows one (Excluded and never-banked answer
-           null); everything inside the shell is drawn by step-chart.js from the two JSON
-           endpoints, so the static page ships markup and strings and no data. *@
         <section class="chart-section" id="step-chart">
             <div class="chart-section-head">
                 <MudText Typo="Typo.h5">@L["Step chart"]</MudText>
@@ -184,11 +158,6 @@
                 <div class="stepchart-chips" data-stepchart-chips></div>
                 @if (CommentsVisible)
                 {
-                    @* The comment surface (docs/design/step-chart-comments D4/D13): an island in
-                       the static strip's markup — the record panel's precedent — gated exactly
-                       as the dialog's Comments tab. The bar renders here, under the chips; the
-                       module lays the panel over the frame below. Open thread opens the details
-                       dialog on Comments (D6). *@
                     <StepChartCommentPanel @rendermode="RenderModes.Interactive" ChartId="_chart.Id" Mix="_chart.Mix"
                                            OpensDialog="true" @key="(_chart.Id, nameof(StepChartCommentPanel))"></StepChartCommentPanel>
                 }
@@ -218,9 +187,6 @@
         <div class="chart-section-head">
             <MudText Typo="Typo.h5">@L["Leaderboard"]</MudText>
         </div>
-        @* The same board the dialogs render, not a second implementation of one. It opens on
-           World because this URL is public and often arrived at cold from search — a signed-in
-           default would make one address show two different boards. *@
         <ChartLeaderboardScopes @rendermode="RenderModes.Interactive" ChartId="_chart.Id" Mix="_chart.Mix"
                                 InitialScope="ChartLeaderboardScopes.LeaderboardScope.World"
                                 @key="_chart.Id"></ChartLeaderboardScopes>
@@ -231,8 +197,6 @@
             <MudText Typo="Typo.h5">@L["Charts like this"]</MudText>
             <MudText Typo="Typo.caption" Class="chart-section-sub">@L["From the similarity graph — evidence-weighted, rebuilt nightly."]</MudText>
         </div>
-        @* The card grid renders statically (crawlable link mesh); the interactive shelf is
-           the island, and its data-island-ready hides this copy on connect. *@
         <div class="chart-shelf-wrap">
             <div class="chart-shelf-static">
                 <SimilarChartsStaticGrid ChartId="_chart.Id" Mix="_chart.Mix" @key="_chart.Id"></SimilarChartsStaticGrid>
@@ -254,30 +218,18 @@
 @inject NavigationManager Nav
 @inject IOptions<ChartCommentsConfiguration> Comments
 @code {
-    /// <summary>A patch and, when known, the day it shipped: <c>v2.12.0 · Dec 23, 2025</c> — the dialog's form too.</summary>
     private static string Stamp(VersionStamp stamp)
     {
         return VersionStampText.Short(stamp);
     }
 
-    // The canonical vanity route. The GUID permalink and legacy /Record live in
-    // ChartPermalinkController, which 301s them here; historical (mix, song, level) triples
-    // resolve to the same chart and 301 to its canonical below.
     [Parameter] public string MixSlug { get; set; } = "";
     [Parameter] public string SongSlug { get; set; } = "";
     [Parameter] public string DifficultySlug { get; set; } = "";
 
-    // Static SSR runs inside the live request, so the page issues its own 301 to canonical
-    // (a static component's NavigateTo is a 302, which doesn't consolidate signals). An
-    // unknown chart goes through NotFound(): the renderer answers 404 and swaps in the
-    // Router's NotFoundPage — setting the status by hand would skip the body instead.
     [CascadingParameter]
     private HttpContext? HttpContext { get; set; }
 
-    // The viewer's preference decides WHICH chart the URL resolves to, and nothing beyond
-    // that: every per-mix read — leaderboard, record panel, evidence, similar charts —
-    // follows the resolved chart's own mix instead, so a chart the viewer's mix dropped
-    // shows its own era's board rather than a board from a mix it isn't in.
     private MixEnum _viewerMix = MixEnum.Phoenix;
     private bool _initialized;
     private Chart? _chart;
@@ -290,17 +242,12 @@
     private ChartPumbilityPresenceRecord? _presence;
 
 
-    /// <summary>
-    ///     The comment gate, the dialog's exactly: the launch flag, or the site admin. The panel
-    ///     renders for nobody else until the flag flips.
-    /// </summary>
     private bool CommentsVisible => Comments.Value.Enabled ||
                                     (CurrentUser.IsLoggedIn && CurrentUser.User.IsAdmin);
 
     private PopulationVerdict? Population => _facets.OfType<PopulationVerdict>().FirstOrDefault();
     private HistoryVerdict? History => _facets.OfType<HistoryVerdict>().FirstOrDefault();
 
-    // Bpm.ToString prints Min twice on ranges (pre-existing) — format locally.
     private string BpmDisplay => _chart?.Song.Bpm is not { } bpm ? "" :
         bpm.Min == bpm.Max ? bpm.Min.ToString("0.##") : $"{bpm.Min:0.##}–{bpm.Max:0.##}";
 
@@ -316,8 +263,6 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        // Resolve the URL triple against its own mix's catalog (the mix segment timestamps
-        // the level), yielding the chart and its canonical path.
         var resolution = await UrlResolver.ResolveHistorical(MixSlug, SongSlug, DifficultySlug,
             ChartUrlResolver.DefaultMix, HttpContext?.RequestAborted ?? default);
         if (resolution == null)
@@ -327,28 +272,17 @@
             return;
         }
 
-        // A historical, stale, or mixed-case slug 301s to canonical — a real redirect, so the
-        // signals consolidate onto one lowercase URL. Case-sensitive on purpose: the canonical
-        // is always lowercase, so a lowercase request matches and renders while any other
-        // casing normalizes with a single hop.
         var requestPath = HttpContext?.Request.Path.Value;
         if (requestPath != null && !requestPath.Equals(resolution.CanonicalPath, StringComparison.Ordinal)
                                 && HttpContext is { Response.HasStarted: false })
         {
             HttpContext.Response.StatusCode = 301;
-            // Percent-encoded on the wire: a slug keeps unicode ("più"), and a raw non-ASCII
-            // header value reaches the browser mangled into a URL no slug matches.
             HttpContext.Response.Headers.Location = new PathString(resolution.CanonicalPath).ToUriComponent();
             _chart = null;
             return;
         }
 
         if (_chart?.Id == resolution.ChartId) return;
-        // The URL names the chart; it renders in the viewer's own mix (scores, verdict and
-        // leaderboard are per-mix) when it lives there. A chart the viewer's mix dropped —
-        // every legacy-only chart, for one — renders from the mix the URL names rather than
-        // 404ing; the URL resolved, so the chart exists. After the 301 that mix IS the
-        // canonical one, so the page's content and its canonical URL always agree.
         var chart = await UrlResolver.FindInMixOrUrlMix(resolution.ChartId, _viewerMix, resolution.Mix,
             HttpContext?.RequestAborted ?? default);
         if (chart == null)
@@ -358,21 +292,15 @@
             return;
         }
 
-        // Per-mix reads follow the chart's own mix, so a legacy page shows that era's data
-        // instead of empty modern panels.
         var chartMix = chart.Mix;
         _chart = chart;
         _facets = await Mediator.Send(new GetChartVerdictQuery(chart.Id, chartMix));
-        // The current chart stays in its own lineup — leaving it out makes the row read as
-        // "the other ones" and hides where you are in the song's ladder.
         _siblings = (await Mediator.Send(new GetChartsBySongQuery(chartMix, chart.Song.Name)))
             .OrderBy(c => c.Type)
             .ThenBy(c => (int)c.Level)
             .ToArray();
         _analysis = await Mediator.Send(new GetChartStepAnalysisQuery(chart.Id));
         _stepChart = await Mediator.Send(new GetChartStepChartQuery(chart.Id, chartMix));
-        // Every chip, uncapped — the card's three-chip cut is a card's problem, and a page that
-        // silently dropped a claim would be the one surface where the chart looks different.
         var identity = await Mediator.Send(new GetChartIdentityQuery(new[] { chart.Id }, chartMix));
         _identityChips = IdentityChips.WithSpeedBand(
             IdentityChips.ToCardChips(identity.TryGetValue(chart.Id, out var record) ? record : null, false, L),
@@ -381,13 +309,6 @@
             CurrentUser.IsLoggedIn ? CurrentUser.User.Id : null));
     }
 
-    /// <summary>
-    ///     Which of the five speed bands the chart landed in, or null where the folder has none.
-    ///     Read WITH the fallback flag and then refused: a band is a chart's speed relative to the
-    ///     folder it was banded in, and a chart's folder changes between mixes — Phoenix's bands
-    ///     standing in for an unbuilt Phoenix 2 list would be measuring against company the chart
-    ///     does not keep there.
-    /// </summary>
     private async Task<TierListCategory?> SpeedBand(Guid chartId, MixEnum mix)
     {
         var speed = await Mediator.Send(new GetTierListWithFallbackQuery(SpeedBandLabels.ListName, mix));

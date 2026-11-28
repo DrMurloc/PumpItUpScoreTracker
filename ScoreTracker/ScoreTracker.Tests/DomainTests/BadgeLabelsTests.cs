@@ -29,11 +29,6 @@ public sealed class BadgeLabelsTests
         Assert.Equal("Quad Anchor Stomp", BadgeLabels.DisplayName("quad_anchor_stomp"));
     }
 
-    /// <summary>
-    ///     A hyphen is punctuation the term owns, not a separator: the real vocabulary is full
-    ///     of cross-pad, co-op and 5-stair, and splitting those into two words invents terms
-    ///     nobody uses.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "SKILLS-022")]
     public void AnUnknownBadgesHyphenSurvivesTheHumanizing()
@@ -45,8 +40,6 @@ public sealed class BadgeLabelsTests
     [Trait("Verifies", "SKILLS-023")]
     public void EveryNamedBadgeBelongsToExactlyOneFamily()
     {
-        // The owner's five families are meant to cover the whole vocabulary. A badge with a
-        // display name but no family renders untinted, which reads as a bug rather than a gap.
         var orphans = BadgeLabels.KnownBadges
             .Where(b => BadgeLabels.CategoryFor(b) == null)
             .ToArray();
@@ -55,8 +48,6 @@ public sealed class BadgeLabelsTests
     }
 
     [Theory]
-    // The owner's calls that a reader would not guess: jacks and jumps are Tech rather than
-    // stamina, side-3 singles are a Twists problem, and the far-pad vocabulary is its own family.
     [InlineData("jack", BadgeCategory.Tech)]
     [InlineData("jump", BadgeCategory.Tech)]
     [InlineData("side3_singles", BadgeCategory.Twists)]
@@ -74,8 +65,6 @@ public sealed class BadgeLabelsTests
     [Trait("Verifies", "SKILLS-022")]
     public void TheBadgesTheRollupThrewAwayHaveNamesToo()
     {
-        // The rollup mapped these to nothing at all, so they could never be displayed. They
-        // are ordinary badges here (docs/design/nuke-old-skill-categories.md §1).
         Assert.Equal("Doublesteps", BadgeLabels.DisplayName("doublestep"));
         Assert.Equal("Side-3 Singles", BadgeLabels.DisplayName("side3_singles"));
     }

@@ -7,11 +7,6 @@ using ScoreTracker.Domain.SecondaryPorts;
 
 namespace ScoreTracker.Catalog.Application;
 
-/// <summary>
-///     The mix's patches for the API, the drawers and the admin picker (docs/design/chart-versions.md).
-///     The chart count per patch is counted off the per-mix chart dictionary rather than stored,
-///     because the dictionary already carries each chart's release and is already cached.
-/// </summary>
 internal sealed class GetMixVersionsHandler : IRequestHandler<GetMixVersionsQuery, IReadOnlyList<MixVersionRecord>>
 {
     private readonly IChartRepository _charts;

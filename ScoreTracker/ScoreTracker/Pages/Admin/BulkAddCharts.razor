@@ -17,9 +17,6 @@
 <MudText Typo="Typo.body2">@L["Upload a JSON file to create Phoenix 2 songs and charts in bulk."]</MudText>
 <MudText Typo="Typo.caption">@L["Schema reference:"] <code>docs/design/new-charts-json.md</code></MudText>
 <br/>
-@* The patch this batch belongs to (docs/design/chart-versions.md §6). A batch is one patch's
-   content, so the version is picked once here rather than carried in the blob: the newest
-   Phoenix 2 patch by default, or a new one by name and Korean release date. *@
 <MudPaper Outlined="true" Class="pa-3 mt-2 mb-3" Style="max-width: 560px">
     <MudText Typo="Typo.subtitle2">@L["Version"]</MudText>
     <MudText Typo="Typo.caption">@L["Every chart this batch creates is stamped with the Phoenix 2 patch you pick here."]</MudText>
@@ -39,8 +36,6 @@
                        Margin="Margin.Dense" Disabled="_isSaving" Class="mt-2"></MudDatePicker>
     }
 </MudPaper>
-@* A file upload, not a paste box: bulk blobs overflow the SignalR message cap that
-   textarea binds ride on, arriving server-side as an empty string. *@
 <MudButton HtmlTag="label" Color="Color.Primary" Variant="Variant.Filled"
            StartIcon="@Icons.Material.Filled.UploadFile" Disabled="_isSaving"
            for="bulkJsonUpload">@L["Upload JSON"]</MudButton>
@@ -196,15 +191,12 @@
     private readonly List<PreviewEntry> _entries = new();
     private readonly List<CreationResult> _results = new();
 
-    // The patch picker: the mix's patches, the pick, and the new-version entry.
     private IReadOnlyList<MixVersionRecord> _versions = Array.Empty<MixVersionRecord>();
     private string? _selectedVersion;
     private bool _useNewVersion;
     private string _newVersionName = string.Empty;
     private DateTime? _newVersionDate;
 
-    // The column is nvarchar(16); a longer name would fail the create, and the create runs
-    // before a single chart does.
     private const int MaxVersionNameLength = 16;
 
     private bool VersionChosen => _useNewVersion
@@ -216,7 +208,6 @@
         await LoadVersions();
     }
 
-    /// <summary>Newest patch first in the pick, because a batch is almost always the latest one.</summary>
     private async Task LoadVersions()
     {
         _versions = (await Mediator.Send(new GetMixVersionsQuery(MixEnum.Phoenix2)) ?? Array.Empty<MixVersionRecord>())
@@ -272,7 +263,6 @@
             foreach (var song in parsed.Songs)
             {
                 var warnings = new List<PreviewWarning>();
-                // The parser's own warnings — a missing or unrecognised channel — never block (song-channels.md §5).
                 foreach (var warning in song.Warnings ?? Array.Empty<string>())
                     warnings.Add(new PreviewWarning(Severity.Warning, warning));
                 var alreadyInPhoenix2 = false;
@@ -297,12 +287,6 @@
         }
     }
 
-    /// <summary>
-    ///     One patch for the whole batch. The create command answers an existing name with its
-    ///     row rather than a second one, so the picked patch and a re-run both resolve here. A
-    ///     failure is a snackbar and a null, never an unhandled throw: the batch stays on screen
-    ///     to retry instead of dying with the circuit and the uploaded file.
-    /// </summary>
     private async Task<Guid?> ResolveBatchVersion(string versionName)
     {
         DateOnly? versionDate;
@@ -370,8 +354,6 @@
             {
                 var songId = await _charts.CreateSong(song.Name, song.KoreanName, imageUrl, song.Type,
                     song.Duration, song.Artist, song.Bpm);
-                // The song's channel on Phoenix 2, the row every read of this mix will carry
-                // (docs/design/song-channels.md §5). No channel named, no row: it can be set later.
                 if (song.Channel is { } songChannel)
                     await Mediator.Send(new SetSongChannelCommand(MixEnum.Phoenix2, songId, songChannel));
                 foreach (var chart in song.Charts)
@@ -405,9 +387,6 @@
 
     private const string CdnHost = "piuimages.arroweclip.se";
 
-    // Blob names mirror the owner's manual convention (songs/CometoMe.png). A carried-over
-    // Phoenix song can legitimately share the name — its art must not be overwritten, so a
-    // taken blob name gets a -p2 suffix instead.
     private async Task<string> SongImagePath(BulkSongSpec song)
     {
         var extension = System.IO.Path.GetExtension(song.ImageUrl.AbsolutePath);

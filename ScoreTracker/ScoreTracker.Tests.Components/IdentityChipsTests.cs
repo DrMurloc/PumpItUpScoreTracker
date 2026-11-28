@@ -10,12 +10,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     How a chart's identity reaches a card (docs/design/chart-identity.md §3). The kinds have
-///     to stay visually distinct: a chip claiming "almost nothing else here has this" and one
-///     claiming "this is what the chart is made of" are different statements, and a reader who
-///     cannot tell them apart is reading neither.
-/// </summary>
 public sealed class IdentityChipsTests : ComponentTestBase
 {
     private IStringLocalizer Localizer => Services.GetRequiredService<IStringLocalizer<App>>();
@@ -51,31 +45,18 @@ public sealed class IdentityChipsTests : ComponentTestBase
 
         Assert.Contains("chip-unique", chips[0].CategoryClass);
         Assert.Contains("badgecat-doublestech", chips[0].CategoryClass);
-        // Core is the plain chip: family tint only, no kind marker.
         Assert.Equal("badgecat-brackets", chips[1].CategoryClass);
         Assert.Contains("chip-spike", chips[2].CategoryClass);
-        // Every measured claim wears the family it belongs to rather than a hue that only said
-        // "we computed this one" (owner, 2026-08-26). Width only ever fires on doubles; a longest
-        // run is stamina; a chart that never turns you is a running chart; and the two speed
-        // claims take the ends of the Speed list's own ramp.
         Assert.Equal("badgecat-doublestech", chips[3].CategoryClass);
         Assert.Equal("badgecat-staminaandruns", chips[4].CategoryClass);
         Assert.Equal("badgecat-twists", chips[5].CategoryClass);
         Assert.Equal("badgecat-staminaandruns", chips[6].CategoryClass);
         Assert.Equal("chip-speed-fast", chips[7].CategoryClass);
         Assert.Equal("chip-speed-slow", chips[8].CategoryClass);
-        // Opposite families for opposite facts about the same measure (owner, 2026-08-29): a
-        // hold chart plays as technique, and a chart whose every judgement is a step is a
-        // stamina fact by the same reasoning as Twistless.
         Assert.Equal("badgecat-tech", chips[9].CategoryClass);
         Assert.Equal("badgecat-staminaandruns", chips[10].CategoryClass);
     }
 
-    /// <summary>
-    ///     The word only, never a number (owner, 2026-08-29: "I don't want numbers until I have
-    ///     HIGH confidence in those numbers") — not even behind the Show Skill Metric switch
-    ///     that prints every badge coverage.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "SKILLS-020")]
     public void AHoldChipNeverPrintsItsShareEvenWhenNumbersAreOn()
@@ -87,11 +68,6 @@ public sealed class IdentityChipsTests : ComponentTestBase
         Assert.Null(Assert.Single(chips).Metric);
     }
 
-    /// <summary>
-    ///     One window, so one chip: the owner's own line for BSPower was "Hardest 10s: Drills
-    ///     90 degree twists". Each badge keeps its family inside the shared chip, so merging the
-    ///     pair costs nothing a reader could have used.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "SKILLS-015")]
     public void TheHardSectionChipCarriesItsLengthAndBothBadgesFamilies()
@@ -112,10 +88,6 @@ public sealed class IdentityChipsTests : ComponentTestBase
         Assert.Contains("badgecat-twists", section.Parts![1].CategoryClass);
     }
 
-    /// <summary>
-    ///     The tier reaches the card as a flag, because the card draws the two groups itself —
-    ///     one row labelled Identity, one labelled Features.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "SKILLS-001")]
     public void TheTierTravelsToTheCardSoTheGroupsCanBeNamed()
@@ -129,10 +101,6 @@ public sealed class IdentityChipsTests : ComponentTestBase
         Assert.False(chips[1].IsIdentity);
     }
 
-    /// <summary>
-    ///     The spike is a shape, not a skill. Borrowing a family's colour would file it as one,
-    ///     and the number IS the chip rather than an annotation on a badge.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "SKILLS-014")]
     public void TheSpikeChipCarriesNoFamilyTintAndPrintsItsSignedOffset()
@@ -143,15 +111,9 @@ public sealed class IdentityChipsTests : ComponentTestBase
         var spike = Assert.Single(chips);
         Assert.DoesNotContain("badgecat-", spike.CategoryClass);
         Assert.Equal("+1.3", spike.Metric);
-        // Named in words: an arrow and a number said nothing to anyone not already told what
-        // it meant (owner, 2026-08-26).
         Assert.Equal("Difficulty Spike", spike.Label);
     }
 
-    /// <summary>
-    ///     Coverage is meaningless without the folder around it, so it stays behind the
-    ///     existing Show Skill Metric preference rather than shouting a bare percentage.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "SKILLS-020")]
     public void CoverageOnlyPrintsWhenTheReaderAskedForIt()
@@ -173,11 +135,6 @@ public sealed class IdentityChipsTests : ComponentTestBase
         Assert.Null(Assert.Single(chips).Metric);
     }
 
-    /// <summary>
-    ///     The Chabala lens's tags map to nothing and must wear nothing: tinting them would
-    ///     file the retired vocabulary under the badge families, which is the association the
-    ///     rollup's removal exists to end.
-    /// </summary>
     [Fact]
     public void ArchivedHandTagsRenderNeutralWithNoFamilyClass()
     {

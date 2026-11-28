@@ -48,7 +48,6 @@ public class StepChartEnricherTests
     [Trait("Verifies", "STEPS-002")]
     public void FewerDerivedTicksThanHoldRowsIsExcluded()
     {
-        // 3 tap rows + 2 hold rows against a judged total of 4: one derived tick for two holds.
         var snapshot = Snapshot(Taps(1m, 2m, 3m),
             new[] { new SnapshotHold(1, 4m, 5m, "r"), new SnapshotHold(2, 6m, 7m, "r") });
 
@@ -61,8 +60,6 @@ public class StepChartEnricherTests
     [Trait("Verifies", "STEPS-002")]
     public void AHoldlessFileAgainstAHoldyGameIsExcluded()
     {
-        // 90 tap rows, no holds, judged 100: the game demands 10% of itself in ticks the file
-        // cannot produce — the Final Audition 2 SHORT CUT shape.
         var enriched = StepChartEnricher.Enrich(
             Snapshot(Taps(Enumerable.Range(1, 90).Select(i => (decimal)i).ToArray())), null, Counts(100));
 
@@ -73,7 +70,6 @@ public class StepChartEnricherTests
     [Trait("Verifies", "STEPS-002")]
     public void WildlyDisagreeingTotalsAreExcluded()
     {
-        // The Conflict D26 shape: implied miles past judged.
         var snapshot = Snapshot(Taps(1m, 2m, 3m, 4m),
             new[] { new SnapshotHold(1, 5m, 6m, "r") },
             new[] { new SnapshotTickSpan(5m, 6m, 100) });
@@ -87,8 +83,6 @@ public class StepChartEnricherTests
     [Trait("Verifies", "STEPS-002")]
     public void WithinTheGateIsFullAndPastItIsStepsOnly()
     {
-        // 98 rows + 1 hold + 1 tick = implied 99 against judged 100: inside 2%. Against 120 the
-        // same file is 17% out — no tier fires, but the gate refuses pins: strip yes, pins no.
         var snapshot = Snapshot(Taps(Enumerable.Range(1, 98).Select(i => (decimal)i).ToArray()),
             new[] { new SnapshotHold(1, 99m, 100m, "r") },
             new[] { new SnapshotTickSpan(99m, 100m, 1) });
@@ -134,7 +128,6 @@ public class StepChartEnricherTests
     {
         Assert.Equal(5, StepChartEnricher.Enrich(Snapshot(), null, Counts(1)).Panels);
         Assert.Equal(10, StepChartEnricher.Enrich(Snapshot(stepsType: "pump-double"), null, Counts(1)).Panels);
-        // A "single" whose arrows use panel 7 is not a singles chart, whatever the tag says.
         Assert.Equal(10, StepChartEnricher.Enrich(
             Snapshot(new[] { new SnapshotArrow(7, 1.0m, "l") }), null, Counts(1)).Panels);
     }
@@ -228,8 +221,6 @@ public class StepChartEnricherTests
             Counts(5));
         Assert.Equal(new[] { 1.1m, 1.6m, 2.1m }, adopted.TickTimes);
 
-        // Two ssc checkpoints against an authored three: the grid math disagrees with the
-        // generator, so the spans spread instead.
         var refused = StepChartEnricher.Enrich(snapshot,
             Ssc(new StepTick(2m, 1.1m, 0), new StepTick(3m, 1.6m, 0)),
             Counts(5));

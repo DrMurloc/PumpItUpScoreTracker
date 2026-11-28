@@ -16,11 +16,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     The seam where a chart's profile meets a mix's judged note count
-///     (docs/design/chart-identity.md §3.9) — the one per-mix input the identity engine has,
-///     and the one read the handler adds beyond what the metrics already carry.
-/// </summary>
 public sealed class ChartIdentityHandlerTests
 {
     private readonly Mock<IArchivedSkillTagRepository> _archive = new();
@@ -52,7 +47,6 @@ public sealed class ChartIdentityHandlerTests
                 new ChartSkillMetric(chartId, PiuCenterMetrics.TapRows, 354m, null),
                 new ChartSkillMetric(chartId, PiuCenterMetrics.HoldTicks, 740m, null)
             });
-        // A folder whose p90 sits at 0.610 — the real D22 number That Kitty clears at 0.674.
         _baselines.Setup(b => b.GetFolderBaselines(It.IsAny<MixEnum>(), ChartType.Double, 22,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<string, ChartFolderBaseline>(StringComparer.OrdinalIgnoreCase)
@@ -62,11 +56,6 @@ public sealed class ChartIdentityHandlerTests
             });
     }
 
-    /// <summary>
-    ///     §3.9. Phoenix 2's judged counts are still refilling from play, so a null borrows
-    ///     Phoenix 1's — the same fallback the baseline sweep uses. 354 banked steps against a
-    ///     judged 1,087 is a 0.674 hold share, over the folder's 0.61 bar.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "CATALOG-011")]
     [Trait("Verifies", "SKILLS-002")]
@@ -86,10 +75,6 @@ public sealed class ChartIdentityHandlerTests
         Assert.Equal(IdentityTier.Identity, chip.Tier);
     }
 
-    /// <summary>
-    ///     A mix that carries its own count never pays for the fallback read — the Phoenix
-    ///     catalog is only fetched when a Phoenix 2 chart actually needs it.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "SKILLS-002")]
     public async Task AChartCarryingItsOwnCountNeverTriggersTheFallbackRead()

@@ -32,12 +32,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The two moderation queues. The community panel lives where the role machinery already is
-///     and opens the dialog — its moderator is in the club, so the scope chip exists. The site
-///     admin's page carries the reported words on the page instead, because an escalated comment
-///     lives in a club they need not belong to.
-/// </summary>
 public sealed class ModerationQueueTests : TestContext
 {
     private static readonly Guid Club = Guid.Parse("aaaaaaaa-0000-0000-0000-00000000000a");
@@ -65,7 +59,6 @@ public sealed class ModerationQueueTests : TestContext
         Services.AddSingleton(Options.Create(new ChartCommentsConfiguration()));
         Services.AddSingleton<IStringLocalizer<App>>(new PassThroughLocalizer());
         Services.AddScoped<ChartScoringLevels>();
-        // DifficultyBubble asks whether the chart is Hardmode on the same render.
         Services.AddHardmodeStub();
 
         _currentUser.Setup(u => u.IsLoggedIn).Returns(true);
@@ -83,7 +76,6 @@ public sealed class ModerationQueueTests : TestContext
         _mediator.Setup(m => m.Send(It.IsAny<GetSiteReportedCommentsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<SiteReportedCommentRecord>());
 
-        // Last: this builds the service provider, so every registration above lands first.
         SetRendererInfo(new Microsoft.AspNetCore.Components.RendererInfo("Server", true));
     }
 
@@ -100,13 +92,10 @@ public sealed class ModerationQueueTests : TestContext
             DateTimeOffset.UtcNow.AddDays(-1),
             new[] { CommentSpan.OfText("the reported words") });
 
-    // ----- the community panel -----------------------------------------------------------------
-
     [Fact]
     [Trait("Verifies", "CMOD-008")]
     public void ThePanelRendersNothingAtAllWithoutOpenReports()
     {
-        // An empty moderation panel is furniture; its absence is the empty state.
         var panel = RenderComponent<ReportedCommentsPanel>(p => p.Add(c => c.CommunityId, Club));
 
         Assert.Empty(panel.FindAll("[data-testid='reported-comments-panel']"));
@@ -123,7 +112,6 @@ public sealed class ModerationQueueTests : TestContext
 
         await panel.Find($"[data-testid='dismiss-{reportId}']").ClickAsync(new MouseEventArgs());
 
-        // Community queue, not Site: this dismissal clears this panel and only this panel.
         _mediator.Verify(m => m.Send(It.Is<DismissCommentReportCommand>(c =>
                 c.ReportId == reportId && c.Queue == CommentReportQueue.Community),
             It.IsAny<CancellationToken>()), Times.Once);
@@ -145,8 +133,6 @@ public sealed class ModerationQueueTests : TestContext
         Assert.Contains("Hate or discrimination", markup);
     }
 
-    // ----- the site admin's page ---------------------------------------------------------------
-
     [Fact]
     [Trait("Verifies", "CMOD-010")]
     public void TheSitePageCarriesTheWordsOnThePage()
@@ -157,8 +143,6 @@ public sealed class ModerationQueueTests : TestContext
 
         var page = RenderComponent<AdminComments>();
 
-        // The read grant: the reported comment's body renders here, with the club named — and
-        // Open is there too, into the thread with a read-only moderator chip for the club.
         var markup = page.Markup;
         Assert.Contains("the reported words", markup);
         Assert.Contains("Murloc Lab", markup);
@@ -173,9 +157,6 @@ public sealed class ModerationQueueTests : TestContext
     [Trait("Verifies", "CMOD-012")]
     public async Task OpenFromTheSitePageHandsTheDialogTheClubScopeAndTheComment()
     {
-        // The dialog's own dependency set is ChartDetailsDialogTests' business; here the page's
-        // job is to hand it the right parameters. The tab's moderator chip — the piece that makes
-        // a foreign club readable — is pinned in ChartCommentsTabTests.
         var reportId = Guid.NewGuid();
         var row = SiteRow(reportId, escalated: true);
         _mediator.Setup(m => m.Send(It.IsAny<GetSiteReportedCommentsQuery>(), It.IsAny<CancellationToken>()))
@@ -202,7 +183,6 @@ public sealed class ModerationQueueTests : TestContext
 
         var page = RenderComponent<AdminComments>();
 
-        // Two headings, reports first; each card under its own.
         var reportsHeading = page.Find("[data-testid='admin-comments-reports-heading']");
         var hellosHeading = page.Find("[data-testid='admin-comments-hellos-heading']");
         var markup = page.Markup;
@@ -246,7 +226,6 @@ public sealed class ModerationQueueTests : TestContext
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>Returns the key, which is the English copy — enough to assert on.</summary>
     private sealed class PassThroughLocalizer : IStringLocalizer<App>
     {
         public LocalizedString this[string name] => new(name, name);

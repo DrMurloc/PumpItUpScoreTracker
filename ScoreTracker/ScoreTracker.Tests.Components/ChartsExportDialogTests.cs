@@ -16,11 +16,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The export dialog: builds the CSV endpoint URL from the page's own filter
-///     parameters, keeps column picks as a UiSetting, and hides My columns from
-///     signed-out visitors.
-/// </summary>
 public sealed class ChartsExportDialogTests : ComponentTestBase
 {
     private readonly Mock<IUiSettingsAccessor> _uiSettings = new();
@@ -33,7 +28,6 @@ public sealed class ChartsExportDialogTests : ComponentTestBase
         SetRendererInfo(new Microsoft.AspNetCore.Components.RendererInfo("Server", true));
     }
 
-    /// <summary>Inline MudDialogs render through the provider, so the fragment hosts both.</summary>
     private IRenderedFragment RenderDialog(bool signedIn, IReadOnlyDictionary<string, object?>? filters = null,
         MixEnum mix = MixEnum.Phoenix)
     {
@@ -76,8 +70,6 @@ public sealed class ChartsExportDialogTests : ComponentTestBase
         var cut = RenderDialog(signedIn: false);
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".srp-badge-opt")));
 
-        // Artist sits before NPS in the registry; picking it after the defaults must not
-        // put it last in the file.
         cut.FindAll(".srp-badge-opt").Single(o => o.TextContent.Trim() == "Artist").Click();
 
         cut.WaitForAssertion(() =>
@@ -123,7 +115,6 @@ public sealed class ChartsExportDialogTests : ComponentTestBase
         cut.WaitForAssertion(() =>
         {
             var href = cut.FindAll("a").Single(a => a.TextContent.Contains("Download CSV")).GetAttribute("href")!;
-            // Every chart column, still in registry order rather than press order.
             Assert.Contains(Uri.EscapeDataString("ChartId,Song,ChartUrl,Artist"), href);
             Assert.Contains(Uri.EscapeDataString("NPS,Badges"), href);
         });
@@ -140,8 +131,6 @@ public sealed class ChartsExportDialogTests : ComponentTestBase
         await chartGroup.ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
         await cut.FindAll(".srp-export-all")[0].ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
 
-        // Only that group empties — the Community default is untouched, so this is not a
-        // reset button wearing a group's label.
         cut.WaitForAssertion(() =>
         {
             var selected = cut.FindAll(".srp-badge-opt-sel").Select(o => o.TextContent.Trim()).ToArray();
@@ -149,16 +138,6 @@ public sealed class ChartsExportDialogTests : ComponentTestBase
         });
     }
 
-    /// <summary>
-    ///     The group used to offer both families on every mix and return the wrong one blank.
-    ///     A column the picker hides must also be undownloadable, which is why both sides
-    ///     resolve through ChartExport.ColumnsFor.
-    /// </summary>
-    /// <summary>
-    ///     A bundle chip is one press and many columns, so it prints its multiplier and the
-    ///     footer counts the expansion — otherwise ticking Practice ranks silently moves the
-    ///     file by thirty-two columns.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "EXPORT-001")]
     [Trait("Verifies", "EXPORT-002")]
@@ -178,7 +157,6 @@ public sealed class ChartsExportDialogTests : ComponentTestBase
             .Select(b => string.Join(' ', b.TextContent.Split((char[]?)null,
                 StringSplitOptions.RemoveEmptyEntries)))
             .ToArray();
-        // data_version and nps never reach a bundle; empty families do not render a chip.
         Assert.Contains("Chart analysis ×2", bundles);
         Assert.Contains("Skill emphasis ×3", bundles);
         Assert.DoesNotContain(bundles, b => b.StartsWith("Practice ranks"));
@@ -186,7 +164,6 @@ public sealed class ChartsExportDialogTests : ComponentTestBase
         await cut.FindAll(".srp-export-bundle").First(b => b.TextContent.Contains("Skill emphasis"))
             .ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs());
 
-        // Six defaults on Phoenix, plus the three the bundle expands to.
         cut.WaitForAssertion(() =>
             Assert.Contains("9 columns", cut.Find(".srp-export-file").TextContent));
     }

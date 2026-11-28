@@ -46,8 +46,6 @@ public sealed class FolderLevelsTests
         Assert.Equal((min, max), FolderLevels.Range(category));
     }
 
-    // A half-double folder is a doubles folder, so it offers the doubles range rather than
-    // falling through to something of its own.
     [Fact]
     public void HalfDoublesShareTheDoublesRange()
     {

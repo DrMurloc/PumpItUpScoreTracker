@@ -8,13 +8,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Catalog.Application;
 
-/// <summary>
-///     The mix's channels for the API, the drawers and the randomizer panel
-///     (docs/design/song-channels.md §4). Counted off the per-mix chart dictionary rather than
-///     read from the table, the versions handler's shape: the dictionary already carries every
-///     song's channel on the mix and is already cached, and a channel no song of the mix sits
-///     in is not one the mix offers.
-/// </summary>
 internal sealed class GetMixChannelsHandler : IRequestHandler<GetMixChannelsQuery, IReadOnlyList<MixChannelRecord>>
 {
     private readonly IChartRepository _charts;
@@ -37,7 +30,6 @@ internal sealed class GetMixChannelsHandler : IRequestHandler<GetMixChannelsQuer
             .ToArray();
     }
 
-    /// <summary>A song is one song however many charts of it the mix has.</summary>
     private sealed class NameComparer : IEqualityComparer<Name>
     {
         public bool Equals(Name x, Name y)

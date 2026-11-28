@@ -22,12 +22,9 @@ namespace ScoreTracker.Web.Controllers
             CancellationToken cancellationToken)
         {
             var canonical = await resolver.CanonicalPathFor(id, ChartUrlResolver.DefaultMix, cancellationToken);
-            // Percent-encoded, as the chart page's own redirect is: slugs keep unicode.
             return canonical == null ? NotFound() : RedirectPermanent(new PathString(canonical).ToUriComponent());
         }
 
-        // Bare /Chart and the legacy /Record alias had no identity of their own — they were
-        // the chart finder, which the shell's search replaced. Send them to the catalog.
         [HttpGet("/Chart")]
         [HttpGet("/Record")]
         public IActionResult ToCatalog()
@@ -35,17 +32,12 @@ namespace ScoreTracker.Web.Controllers
             return RedirectPermanent("/Charts");
         }
 
-        // "Chart Compare" promised chart A vs chart B, which the page never was — it is a mix
-        // diff, and it now says so. The old name is freed for the real compare tool.
         [HttpGet("/ChartCompare")]
         public IActionResult ToMixChanges()
         {
             return RedirectPermanent("/MixChanges");
         }
 
-        // "Rating" is what this site called the number before the game named it PUMBILITY; the
-        // rebuilt page wears the game's word and one URL per mix. The old name 301s to the bare
-        // route, which serves the viewer's mix (docs/design/pumbility-calculator.md D1).
         [HttpGet("/RatingCalculator")]
         public IActionResult ToPumbilityCalculator()
         {

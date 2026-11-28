@@ -7,11 +7,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     The one place "through this version" is spelled (docs/design/chart-versions.md §3): the API,
-///     the /Charts drawer and the randomizer all resolve their version questions here, so a
-///     disagreement between them is impossible by construction.
-/// </summary>
 public sealed class MixVersionRangeTests
 {
     private static readonly IReadOnlyList<MixVersionRecord> Phoenix = new[]

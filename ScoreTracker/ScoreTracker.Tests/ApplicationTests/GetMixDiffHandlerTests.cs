@@ -108,7 +108,6 @@ public sealed class GetMixDiffHandlerTests
         Assert.Equal("Freedom Dive", arrived.Song.Name.ToString());
         Assert.Equal(2, arrived.Charts.Count);
         Assert.Equal(2, diff.ChartsArrived);
-        // The song carries its charts; they are not also listed as loose arrivals.
         Assert.Empty(diff.AddedCharts);
     }
 
@@ -189,7 +188,6 @@ public sealed class GetMixDiffHandlerTests
 
         var diff = await Diff();
 
-        // The second chart is a new chart on a song that was already here, not a new song.
         Assert.Empty(diff.ArrivedSongs);
         Assert.Single(diff.AddedCharts);
     }
@@ -229,7 +227,6 @@ public sealed class GetMixDiffHandlerTests
         Assert.Equal(12, restep.NoteDelta);
         Assert.True(diff.NoteCountsTracked);
         Assert.Equal(0, diff.NoteCountsUnknown);
-        // Its level held, so it is not a rerate — the two lists answer different questions.
         Assert.Empty(diff.Rerated);
     }
 
@@ -271,8 +268,6 @@ public sealed class GetMixDiffHandlerTests
     [Trait("Verifies", "MIXDIFF-006")]
     public async Task APairThatRecordsNoNoteCountsAtAllIsNotTracked()
     {
-        // Pre-Phoenix catalogs have no note counts, so the question is unanswerable rather
-        // than answered "nothing changed".
         var id = Guid.NewGuid();
         Catalog(MixEnum.XX, Chart(id, "Conflict", ChartType.Single, 12, MixEnum.XX));
         Catalog(MixEnum.Phoenix, Chart(id, "Conflict", ChartType.Single, 12, MixEnum.Phoenix));

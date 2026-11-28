@@ -11,9 +11,6 @@
 @using ScoreTracker.SharedKernel.Models
 @using ScoreTracker.Web.Components
 
-@* The human-in-the-loop surface for the piucenter integration (design doc §8a):
-   trigger the crawl on demand and bind the keys the normalizer couldn't auto-match.
-   This replaces the deleted hand-tag editor as skills' admin tool. *@
 <PageTitle>PIU Center</PageTitle>
 <MudText Typo="Typo.h4">PIU Center</MudText>
 <br/>
@@ -82,7 +79,6 @@ else
         Snackbar.Add(L["Queued"].Value, Severity.Success);
     }
 
-    // A full release is ~15-30MB zipped; the stream rides SignalR in chunks.
     private const long MaxSnapshotBytes = 128 * 1024 * 1024;
     private bool _snapshotUploading;
 

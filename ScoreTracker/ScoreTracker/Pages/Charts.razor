@@ -17,10 +17,6 @@
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 <PageTitle>@L["Charts"]</PageTitle>
 
-@* The SRP page stack (docs/design/charts-srp.md): page header, then the query as one chip
-   language, then the answer line (count + controls), then results. No search input — Song
-   name contains is a drawer filter; filters live behind the funnel. The page searches the
-   selected mix; a cross-mix view is deferred to its own design pass. *@
 <div class="srp-head">
     <MudText Typo="Typo.h4" Class="srp-title">@L["Charts"]</MudText>
     <span class="srp-head-mix">@_mix.GetName()</span>
@@ -50,8 +46,6 @@
             @L["{0} charts", _totalCount.ToString("N0")]
         }
     </MudText>
-    @* The controls travel as one block: on a phone the row is wider than the viewport, and
-       a bare wrap would strand the export button on its own line. *@
     <div class="srp-answer-controls">
         <MudTooltip Text="@L["Export CSV"]">
             <MudIconButton Icon="@Icons.Material.Filled.Download" OnClick="() => _exportOpen = true"
@@ -103,8 +97,6 @@ else
 {
     @if (_density == UiDensity.Compact)
     {
-        @* The tier lists' own compact grid — the tiles size from the container, so reusing
-           the grid classes is what makes the sticker sheet a sticker sheet. *@
         <div class="tier-card-grid tier-card-grid-compact">
             @foreach (var result in _results)
             {
@@ -126,9 +118,6 @@ else
                         @onclick="() => SelectSort(ChartSearchSort.Name)">@L["Chart"]@SortMark(ChartSearchSort.Name)</th>
                     <th>@L["Song Artist"]</th>
                     <th>@L["Skills"]</th>
-                    @* The Tier cell IS the pass-difficulty category, so it carries that sort.
-                       It used to sit on the pass-rate column next door, which is how a header
-                       reading "Pass Difficulty" came to stand over a percentage. *@
                     <th class="@SortableHeaderClass(ChartSearchSort.PassDifficulty)" role="button" tabindex="0"
                         @onclick="() => SelectSort(ChartSearchSort.PassDifficulty)">@L["Tier"]@SortMark(ChartSearchSort.PassDifficulty)</th>
                     <th class="@SortableHeaderClass(ChartSearchSort.ScoringLevel)" role="button" tabindex="0"
@@ -223,11 +212,6 @@ else
 <ChartQuickRecordDialog @bind-Visible="_quickRecordOpen" Target="_quickRecordTarget"
                         OnSaved="OnQuickRecordSaved"></ChartQuickRecordDialog>
 
-@* Clicking a result opens the details dialog rather than leaving the search behind. The two
-   popularity places ride in from here: the page already holds the mix's official board, and
-   OfficialMirror cannot see Catalog to work out which folder a ranked chart belongs to.
-   Rendered only once something has been opened — the dialog pulls its own dependencies and a
-   search that never opens one should not pay for it. *@
 @if (_detailsChart != null)
 {
     <ChartDetailsDialog @bind-Visible="_detailsOpen" Chart="_detailsChart" Mix="_mix"
@@ -246,8 +230,6 @@ else
                                aria-label="@L["Close"]"></MudIconButton>
             </div>
 
-            @* The basics carry the everyday query — level, type, score state, a name. The long
-               tail opts in below, so opening the drawer isn't a wall of chips. *@
             <MudTextField T="string" Value="_songNameContains" ValueChanged="SetSongNameContains"
                           Label="@L["Song name contains"]" Clearable="true"
                           Variant="Variant.Outlined" Margin="Margin.Dense"></MudTextField>
@@ -303,12 +285,6 @@ else
                 </div>
             }
 
-            @* The long tail is a pick list, not a disclosure: you choose which filters live in
-               your drawer and they stay. Unchecking one clears it (SetShownFilters), so a
-               filter can never be narrowing the results from off screen. *@
-            @* LockScroll: the list is long enough to scroll on its own, and without this a
-               wheel over it drives the page behind instead, which reads as the list sliding
-               away from its input. *@
             <MudSelect T="string" Label="@L["More filters"]" MultiSelection="true"
                        SelectedValues="_shownFilters" SelectedValuesChanged="SetShownFilters"
                        MultiSelectionTextFunc="@ShownFiltersText" Clearable="false"
@@ -340,8 +316,6 @@ else
                     </div>
                 </div>
             }
-            @* The song's channel on the mix in view, in the game's order (docs/design/song-channels.md §5).
-               A mix offers the channels its songs sit in, so Phoenix 2 never shows a J-Music chip. *@
             @if (Shows("channel") && HasChannels)
             {
                 <div class="srp-facet">
@@ -358,9 +332,6 @@ else
                     </div>
                 </div>
             }
-            @* Both artist facets take several values. A mix has hundreds of artists, so the
-               type-ahead stays the finder — a plain dropdown would be a scroll-hunt with no
-               search — and the picks live beside it as chips you can drop one at a time. *@
             @if (Shows("artist"))
             {
                 <div class="srp-facet">
@@ -459,9 +430,6 @@ else
                 </div>
                 }
 
-                @* Debut mix is a per-chart fact (a chart's origin rides every appearance),
-                   so it filters fine inside one mix. Legacy Difficulty only appears when the
-                   mix in view actually has slotted charts — data-driven, not mix-guessed. *@
                 @if (ShowsAny("debutMix", "version", "legacySlot"))
                 {
                     <MudText Typo="Typo.overline">@L["Mix scope"]</MudText>
@@ -470,8 +438,6 @@ else
                 {
                 <div class="srp-facet">
                     <div class="srp-facet-head">@L["Debut mix"]</div>
-                    @* An era whose mixes contributed nothing to this search drops out whole —
-                       a bare era heading over no chips reads as a loading failure. *@
                     @foreach (var era in MixEras
                         .Select(e => new { e.Name, Mixes = e.Mixes
                             .Where(m => HasAny(_facetCounts?.DebutMixes, m, _debutMixes.Contains(m))).ToArray() })
@@ -496,12 +462,8 @@ else
                 @if (Shows("version") && HasVersions)
                 {
                 <div class="srp-facet">
-                    @* The through select is the bulk pick a cab behind a patch needs (D3): it turns on
-                       every chip up to the chosen one, and the chips stay toggleable after. *@
                     <div class="srp-facet-head srp-facet-head-version">
                         <span>@L["Version"]</span>
-                        @* The site's form of the API's debut filter: on, a patch chip reads as what the
-                           patch introduced rather than everything it put on the cab. *@
                         <span class="srp-facet-chip srp-debut-toggle @(_debutsOnly ? "srp-facet-chip-on" : "")"
                               role="button" tabindex="0" @onclick="ToggleDebutsOnly">@L["Debuts only"]</span>
                         <span class="srp-through">
@@ -618,8 +580,6 @@ else
                 }
                 @if (CurrentUser.IsLoggedIn && ModernInScope)
                 {
-                    @* Plates are a set, not a floor: "MG or PG" is a real question and a
-                       floor cannot ask it. Each chip wears its own plate colour. *@
                     @if (Shows("phoenixPlate"))
                     {
                         <div class="srp-facet">
@@ -639,11 +599,6 @@ else
                     }
                     @if (Shows("phoenixScore"))
                     {
-                        @* One control, not two: a Phoenix grade IS the score's floor, so a
-                           separate "grade at least" slider asked the same question in coarser
-                           units. The track's ticks and readout name the grade each end sits
-                           in, so "AA or better" is the AA floor and you can still say
-                           "between A and AA" — which the grade slider never could. *@
                         <div class="srp-facet">
                             <RangeSlider Label="@L["Phoenix score"]" ValueText="@PhoenixScoreRangeLabel"
                                          Format="GradedScoreText" Min="0" Max="1000000" Step="5000"
@@ -671,8 +626,6 @@ else
                     </div>
                 }
 
-            @* The drawer is taller than a phone screen, so the header's ✕ has scrolled away
-               by the time you have finished picking — the way back out has to be here too. *@
             <div class="srp-drawer-foot">
                 <MudButton Variant="Variant.Filled" Color="Color.Primary" FullWidth="true"
                            OnClick="() => _filtersOpen = false">@L["Close"]</MudButton>
@@ -721,8 +674,6 @@ else
     private List<int> _coOpPlayers = new();
     private TimeSpan? _durationMin;
     private TimeSpan? _durationMax;
-    // Replaced rather than mutated on every change: MudSelect reads this as a parameter, and
-    // an in-place edit leaves the reference identical for change detection to compare.
     private HashSet<string> _shownFilters = new(StringComparer.OrdinalIgnoreCase);
     private ChartSearchRanges? _ranges;
     private const string ShownFiltersKey = "Charts__ShownFilters";
@@ -749,9 +700,6 @@ else
     private ChartSearchFacetCounts? _facetCounts;
     private ISet<Guid> _favoriteCharts = new HashSet<Guid>();
 
-    // The details dialog the results open into, and the two official popularity places it
-    // shows. The card no longer carries a rank badge — the numbers live where there is room
-    // to say which is which.
     private bool _detailsOpen;
     private Chart? _detailsChart;
     private int? _detailsPlace;
@@ -767,11 +715,6 @@ else
 
     private int PageCount => (int)Math.Ceiling(_totalCount / (double)PageSize);
 
-    /// <summary>
-    ///     The scoring-level track. Banked extents when the mix has them; otherwise the level
-    ///     scale, which scoring level is expressed on anyway — the filter is offered wherever
-    ///     the sort is, so it cannot vanish just because the analytics have not run yet.
-    /// </summary>
     private int ScoringLevelFloor => (int?)_ranges?.ScoringLevelMin ?? DifficultyLevel.Min;
 
     private int ScoringLevelCeiling
@@ -786,36 +729,18 @@ else
     private bool LegacyInScope => _mix.UsesLegacyScoring();
     private bool ModernInScope => !_mix.UsesLegacyScoring();
 
-    /// <summary>
-    ///     Slots are pre-Exceed identity, so the facet only means something when the mix in
-    ///     view actually has slotted charts — asked of the data rather than guessed from the
-    ///     mix, so a backfilled catalogue answers for itself.
-    /// </summary>
     private bool HasLegacySlots => _facetCounts?.LegacySlots.Count > 0 || _legacySlots.Count > 0;
 
-    /// <summary>The picked patches, by name — the exact set, so a shared link keeps meaning the same versions after a new patch ships.</summary>
     private List<string> _versions = new();
     private bool _debutsOnly;
 
-    /// <summary>The mix in view's patches, oldest first (docs/design/chart-versions.md §4).</summary>
     private IReadOnlyList<MixVersionRecord> _mixVersions = Array.Empty<MixVersionRecord>();
     private IReadOnlyList<MixChannelRecord> _mixChannels = Array.Empty<MixChannelRecord>();
 
-    /// <summary>A mix offers a channel once some song of it sits there — nothing until the backfill lands.</summary>
     private bool HasChannels => _mixChannels.Count > 0;
 
-    /// <summary>
-    ///     A single patch filters nothing, so the facet only exists past one (D6) — and only once
-    ///     some chart of the mix carries a patch, which the version rows themselves say: between
-    ///     the deploy that seeds them and the backfill that stamps the charts, every count is
-    ///     zero and a facet would offer chips that match nothing.
-    /// </summary>
     private bool HasVersions => _mixVersions.Count > 1 && _mixVersions.Any(v => v.ChartCount > 0);
 
-    /// <summary>
-    ///     The Newest content sort line: the debut patch, dated, on a chart that debuted here; the
-    ///     debut mix and its patch on a carry-over; the debut mix alone when no patch is known.
-    /// </summary>
     private string DebutLine(ChartSearchResult result)
     {
         if (result.Chart.Debut is not { } debut) return $"{L["Debut"]}: {result.DebutMix.GetName()}";
@@ -825,19 +750,12 @@ else
             : $"v{debut.Version}";
     }
 
-    /// <summary>The digits before the first dot, or null for a name that is not major.rest — JE, Pre-v1.10, Release.</summary>
     private static string? NumericMajor(string name)
     {
         var dot = name.IndexOf('.');
         return dot > 0 && name[..dot].All(char.IsDigit) ? name[..dot] : null;
     }
 
-    /// <summary>
-    ///     Chips grouped by major version — Phoenix's twenty-two patches fall into 1.x and 2.x —
-    ///     and ungrouped when the mix has fewer than two numeric majors, where a heading would be
-    ///     noise. A name that is not major.rest never becomes a heading: with two majors it rides
-    ///     in an unlabelled group at the end, in release order.
-    /// </summary>
     private IEnumerable<(string? Label, MixVersionRecord[] Versions)> VersionGroups()
     {
         var ordered = _mixVersions.OrderBy(v => v.SortOrder).ToArray();
@@ -851,22 +769,12 @@ else
         return groups;
     }
 
-    /// <summary>
-    ///     Bumped after every bulk pick so the select is rebuilt with its placeholder: a static
-    ///     value="" never reaches the diff, so without this the control keeps reading the last
-    ///     pick and a repeat of the same pick fires no change at all.
-    /// </summary>
     private int _throughKey;
 
 
     private static readonly MixEnum[] AllKnownMixes =
         Enum.GetValues<MixEnum>().OrderBy(m => m.DisplayOrder()).ToArray();
 
-    /// <summary>
-    ///     The debut-mix facet grouped into eras — twenty-nine loose chips is a wall. Pro,
-    ///     Pro 2 and Infinity are their own line (owner, 2026-07-20), which is why they sit
-    ///     apart from the main timeline rather than interleaved by release order.
-    /// </summary>
     internal sealed record MixEra(string Name, MixEnum[] Mixes);
 
     internal static readonly MixEra[] MixEras =
@@ -887,7 +795,6 @@ else
         })
     };
 
-    /// <summary>Filter labels spell the type out; the shorthand belongs on bubbles, not chips.</summary>
     internal static string TypeName(ChartType type)
     {
         return type switch
@@ -929,8 +836,6 @@ else
         ? SortOrder
         : SortOrder.Where(s => s is not (ChartSearchSort.MyGrade or ChartSearchSort.MyRecent));
 
-    // ---- query-string contract ------------------------------------------------------
-
     [Parameter] [SupplyParameterFromQuery(Name = "Song")] public string? SongParam { get; set; }
     [Parameter] [SupplyParameterFromQuery(Name = "LevelMin")] public int? LevelMinParam { get; set; }
     [Parameter] [SupplyParameterFromQuery(Name = "LevelMax")] public int? LevelMaxParam { get; set; }
@@ -971,8 +876,6 @@ else
     [Parameter] [SupplyParameterFromQuery(Name = "Dir")] public string? DirParam { get; set; }
     [Parameter] [SupplyParameterFromQuery(Name = "Page")] public int? PageParam { get; set; }
 
-    // The old page's parameter names, honored as read-time aliases so shared links keep
-    // working. SongName was an exact match; it maps onto the contains filter.
     [Parameter] [SupplyParameterFromQuery(Name = "Difficulty")] public int? LegacyDifficultyParam { get; set; }
     [Parameter] [SupplyParameterFromQuery(Name = "ChartType")] public string? LegacyChartTypeParam { get; set; }
     [Parameter] [SupplyParameterFromQuery(Name = "SongName")] public string? LegacySongNameParam { get; set; }
@@ -1059,7 +962,6 @@ else
         await Javascript.InvokeVoidAsync("history.pushState", null, "", url);
     }
 
-    /// <summary>The page's query-string contract — also handed to the export dialog verbatim.</summary>
     private Dictionary<string, object?> QueryParameters()
     {
         return new Dictionary<string, object?>
@@ -1117,13 +1019,9 @@ else
         ? string.Join(',', new[] { _onlyFavorites ? "Favorites" : null, _onlyToDo ? "ToDo" : null }.Where(v => v != null))
         : null;
 
-    // ---- loading --------------------------------------------------------------------
-
     protected override async Task OnInitializedAsync()
     {
         _mix = await UiSettings.GetSelectedMix();
-        // Before the first render: the query chips need the mix's patches to collapse a shared
-        // link's "through" selection into one chip, and the drawer's own load comes much later.
         _mixVersions = await Mediator.Send(new GetMixVersionsQuery(_mix)) ?? Array.Empty<MixVersionRecord>();
         ParseQuery();
         if (CurrentUser.IsLoggedIn)
@@ -1133,8 +1031,6 @@ else
             _todoCharts = saves.Where(s => s.ListType == ChartListType.ToDo).Select(s => s.ChartId).ToHashSet();
         }
 
-        // The long tail you chose to keep on screen, plus whatever this URL is filtering by —
-        // otherwise the chip is visible but the control that set it is not.
         var shown = await UiSettings.GetSetting(ShownFiltersKey);
         if (!string.IsNullOrWhiteSpace(shown))
             foreach (var key in shown.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
@@ -1225,7 +1121,6 @@ else
         _results = page.Results;
         _totalCount = page.TotalCount;
         _facetCounts = page.FacetCounts;
-        // Landing past the tail (a stale shared link) snaps back to the last real page.
         if (_pageNumber > 1 && _results.Count == 0 && _totalCount > 0)
         {
             _pageNumber = Math.Max(1, PageCount);
@@ -1239,8 +1134,6 @@ else
         await LoadOfficialPlaces();
     }
 
-    // The official mirror's popularity places — display-only badges, fetched per modern
-    // mix once per circuit and never a filter (docs/design/charts-srp.md §2 Popularity).
     private readonly Dictionary<MixEnum, IReadOnlyDictionary<Guid, int>> _officialPlaces = new();
 
     private async Task LoadOfficialPlaces()
@@ -1261,9 +1154,6 @@ else
             : null;
     }
 
-    // Folder standings, memoized per folder. The official board knows chart ids and places
-    // but nothing about type or level — OfficialMirror cannot see Catalog — so the folder's
-    // membership comes from one unpaged search and the ranking is done here.
     private readonly Dictionary<string, IReadOnlyDictionary<Guid, int>> _officialFolderPlaces = new();
 
     private async Task<int?> OfficialFolderPlace(ChartSearchResult result)
@@ -1300,8 +1190,6 @@ else
         _detailsPlace = OfficialPlace(result);
         _detailsFolderPlace = null;
         _detailsOpen = true;
-        // The folder ranking needs a query; the dialog opens first and the second line fills
-        // in rather than making the click wait on it.
         _detailsFolderPlace = await OfficialFolderPlace(result);
     }
 
@@ -1318,12 +1206,6 @@ else
         await LoadDrawerVocabulary();
     }
 
-    /// <summary>
-    ///     The advanced facets' dictionaries and slider extents — fetched when the drawer
-    ///     first opens rather than on page load, so a visitor who never filters pays nothing.
-    ///     The pick list needs the extents to know which range filters this mix can even
-    ///     offer, so this cannot wait for a filter to be picked.
-    /// </summary>
     private async Task LoadDrawerVocabulary()
     {
         if (_vocabularyLoaded) return;
@@ -1333,12 +1215,8 @@ else
         _ranges = await Mediator.Send(new GetSearchRangesQuery(_mix));
         _mixVersions = await Mediator.Send(new GetMixVersionsQuery(_mix)) ?? Array.Empty<MixVersionRecord>();
         _mixChannels = await Mediator.Send(new GetMixChannelsQuery(_mix)) ?? Array.Empty<MixChannelRecord>();
-        // Only now: a throw part-way through would otherwise leave the drawer permanently
-        // half-loaded, with no retry for the life of the circuit.
         _vocabularyLoaded = true;
     }
-
-    // ---- chips ----------------------------------------------------------------------
 
     private sealed record QueryChip(string Label, bool IsSort, Func<Task> Remove);
 
@@ -1347,7 +1225,6 @@ else
         get
         {
             var chips = new List<QueryChip>();
-            // In Table density the sorted column header carries the sort — the chip retires.
             if (!IsDefaultSort && _density != UiDensity.Table)
                 chips.Add(new QueryChip($"⇅ {L[SortName(_sort)]} {(_sortDescending ? "↓" : "↑")}", true,
                     () => SelectSort(ChartSearchSort.Level, true)));
@@ -1404,7 +1281,6 @@ else
                     _debutsOnly = false;
                     await ApplyChange();
                 }));
-            // Every version up to one reads as a single chip; anything else lists the picks.
             if (_versions.Count > 0 && MixVersionRange.ThroughName(_mixVersions, _versions) is { } through)
                 chips.Add(new QueryChip(L["Through {0}", $"v{through}"], false, async () =>
                 {
@@ -1493,13 +1369,6 @@ else
         return counts != null && counts.TryGetValue(key, out var count) ? $" ({count})" : string.Empty;
     }
 
-    /// <summary>
-    ///     Whether a chip facet is worth showing. Nothing this mix has none of belongs on
-    ///     screen — Single Performance in a Phoenix mix is noise, not a choice. A chip the
-    ///     visitor has already picked always shows, or it becomes an applied filter with no
-    ///     control to clear it. Counts absent (facets not loaded yet) means show everything,
-    ///     so the drawer never starts out mysteriously empty.
-    /// </summary>
     private static bool HasAny<TKey>(IReadOnlyDictionary<TKey, int>? counts, TKey key, bool selected)
         where TKey : notnull
     {
@@ -1555,8 +1424,6 @@ else
         await ApplyChange();
     }
 
-    // ---- control handlers -----------------------------------------------------------
-
     private async Task SetSongNameContains(string? value)
     {
         _songNameContains = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
@@ -1574,8 +1441,6 @@ else
         _levelMax = (int?)OpenEnded(value, DifficultyLevel.Max);
         await ApplyChange();
     }
-
-    // ---- chip facets: every one is "any of", the SRP default ------------------------
 
     private async Task Toggle<T>(List<T> list, T value)
     {
@@ -1598,7 +1463,6 @@ else
         return ApplyChange();
     }
 
-    /// <summary>The bulk select: every patch up to and including the pick becomes a chip, individually toggleable after.</summary>
     private async Task OnThroughChanged(ChangeEventArgs e)
     {
         var name = e.Value?.ToString();
@@ -1623,21 +1487,9 @@ else
 
     private static readonly int[] CoOpPlayerRange = { 2, 3, 4, 5 };
 
-    /// <summary>
-    ///     One entry in the More-filters pick list. It knows whether it applies to this mix
-    ///     and viewer at all, whether it currently carries a value, and how to drop that
-    ///     value — unchecking has to clear, or the search would go on obeying a filter the
-    ///     drawer no longer shows and the only cure would be Clear all.
-    /// </summary>
     private sealed record AdvancedFilter(string Key, string Name, bool Applies,
         Func<bool> HasValue, Action Clear);
 
-    /// <summary>
-    ///     Every long-tail filter, including ones this mix or viewer cannot use. The pick
-    ///     list shows only the applicable ones, but a URL is matched against all of them —
-    ///     a filter must become visible when a link arrives carrying it, and applicability
-    ///     depends on extents that land after the first render.
-    /// </summary>
     private IReadOnlyList<AdvancedFilter> AllAdvancedFilters
     {
         get
@@ -1649,7 +1501,6 @@ else
             {
                 new("songType", L["Song Type"], true,
                     () => _songTypes.Count > 0, () => _songTypes.Clear()),
-                // Offered once the mix's songs carry channels — the window between the deploy and the backfill hides it.
                 new("channel", L["Channel"], HasChannels,
                     () => _channels.Count > 0, () => _channels.Clear()),
                 new("artist", L["Song Artist"], true,
@@ -1669,7 +1520,6 @@ else
                     () => _badges.Count > 0, () => _badges.Clear()),
                 new("debutMix", L["Debut mix"], true,
                     () => _debutMixes.Count > 0, () => _debutMixes.Clear()),
-                // Offered only where the mix has more than one patch (D6): one chip filters nothing.
                 new("version", L["Version"], HasVersions,
                     () => _versions.Count > 0 || _debutsOnly, () =>
                     {
@@ -1684,15 +1534,11 @@ else
                     () => _scoreDifficulty.Count > 0, () => _scoreDifficulty.Clear()),
                 new("communityVote", L["Community Vote"], legacy,
                     () => _communityVote.Count > 0, () => _communityVote.Clear()),
-                // Offered wherever the sort is offered — sorting by scoring level while being
-                // unable to filter by it was the odd bit. The track falls back to the level
-                // scale when the mix has no banked extents; scoring level rides that scale.
                 new("scoringLevel", L["Scoring level"], modern,
                     () => _scoringLevelMin != null || _scoringLevelMax != null,
                     () => { _scoringLevelMin = null; _scoringLevelMax = null; }),
                 new("lists", L["Favorites"] + " / " + L["To Do"], mine,
                     () => _onlyFavorites || _onlyToDo, () => { _onlyFavorites = false; _onlyToDo = false; }),
-                // No separate grade entry: the score range says it exactly, in finer units.
                 new("phoenixPlate", L["Phoenix plate"], mine && modern,
                     () => _phoenixPlates.Count > 0, () => _phoenixPlates.Clear()),
                 new("phoenixScore", L["Phoenix score"], mine && modern,
@@ -1710,10 +1556,6 @@ else
     private IReadOnlyList<AdvancedFilter> AdvancedFilters =>
         AllAdvancedFilters.Where(f => f.Applies).ToList();
 
-    /// <summary>
-    ///     A shared link's filters have to be on screen: otherwise the results are narrowed
-    ///     by something the drawer never shows, and Clear all is the only way out.
-    /// </summary>
     private void ShowFiltersCarryingValues()
     {
         foreach (var filter in AllAdvancedFilters.Where(f => f.HasValue()))
@@ -1748,15 +1590,8 @@ else
         if (dropped.Length > 0) await ApplyChange();
     }
 
-    // The artist autocompletes are finders, not fields: each pick is appended to a list and
-    // the box clears, so its bound value stays empty. A typed field rather than a literal
-    // null, which Razor cannot infer a generic from.
     private readonly ChartSearchVocabularyEntry? _noVocabularyPick = null;
 
-    /// <summary>
-    ///     How an option reads in the list: the name plus how many charts it would narrow to.
-    ///     The count is decoration — the filter itself is only ever the name.
-    /// </summary>
     private static string VocabularyLabel(ChartSearchVocabularyEntry? entry)
     {
         return entry == null ? string.Empty : $"{entry.Value} ({entry.ChartCount})";
@@ -1812,12 +1647,6 @@ else
             : vocabulary.Where(v => v.Value.Contains(value, StringComparison.OrdinalIgnoreCase));
     }
 
-    /// <summary>
-    ///     A thumb parked on its own end of the track is not a filter. Nulling there drops the
-    ///     chip and the URL parameter rather than leaving "BPM 84–300" applied, which matches
-    ///     every chart and reads as a filter that will not clear. Duration always worked this
-    ///     way; every range agrees now.
-    /// </summary>
     private static decimal? OpenEnded(decimal? value, decimal? extreme)
     {
         return value == null || value == extreme ? null : value;
@@ -1933,24 +1762,16 @@ else
         return duration?.ToString(@"m\:ss");
     }
 
-    /// <summary>The duration track counts seconds; its ticks read as a clock.</summary>
     private static string ClockText(int seconds)
     {
         return TimeSpan.FromSeconds(seconds).ToString(@"m\:ss");
     }
 
-    /// <summary>A million-point track needs short ticks, so they read in thousands.</summary>
     private static string ScoreText(int score)
     {
         return score >= 1000000 ? "1M" : $"{score / 1000}k";
     }
 
-    /// <summary>
-    ///     A score tick, named by the grade it earns. This is what lets one control replace
-    ///     the old score-range plus grade-floor pair: the grade IS the floor the score cleared
-    ///     (PhoenixLetterGrade.LetterGradeFor), and it is per-mix, so the label follows the
-    ///     searched mix rather than assuming Phoenix 1's thresholds.
-    /// </summary>
     private string GradedScoreText(int score)
     {
         return $"{PhoenixScore.From(Math.Clamp(score, 0, 1000000)).LetterGradeFor(_mix).GetName()} {ScoreText(score)}";
@@ -1960,14 +1781,11 @@ else
         ? L["Any"]
         : $"{GradedScoreText(_phoenixScoreMin ?? 0)} – {GradedScoreText(_phoenixScoreMax ?? 1000000)}";
 
-    /// <summary>The tier tracks ride the ramp's index; a tick names the category it lands on.</summary>
     private string TierText(int index)
     {
         var clamped = Math.Clamp(index, 0, RankedCategories.Length - 1);
         return L[ChartSearchCard.CategoryName(RankedCategories[clamped])].Value;
     }
-
-    // ---- ordinal sliders: enum scales ride an index, 0 meaning "any" ----------------
 
     internal static readonly PhoenixLetterGrade[] PhoenixGrades = Enum.GetValues<PhoenixLetterGrade>();
     internal static readonly PhoenixPlate[] PhoenixPlates = Enum.GetValues<PhoenixPlate>();
@@ -1994,8 +1812,6 @@ else
         await ApplyChange();
     }
 
-    // Tier sliders travel the ordered ranked scale; an untouched full-width range means no
-    // filter, so Unranked charts (which sit on no rung at all) aren't quietly excluded.
     private static int TierLow(List<TierListCategory> selected) =>
         selected.Count == 0 ? 0 : RankedCategories.Select((c, i) => (c, i))
             .Where(x => selected.Contains(x.c)).Min(x => x.i);
@@ -2148,8 +1964,6 @@ else
         await ApplyChange(resetPage: false);
     }
 
-    // ---- display helpers ------------------------------------------------------------
-
     internal static string SortName(ChartSearchSort sort)
     {
         return sort switch
@@ -2181,7 +1995,6 @@ else
         };
     }
 
-    /// <summary>The active sort's value, printed on every card — the auto-surface rule.</summary>
     private string? LeadFact(ChartSearchResult result)
     {
         return _sort switch
@@ -2190,15 +2003,12 @@ else
                 result.CommunityVoteRating == null ? null : $"{L["Community Vote"]} {result.CommunityVoteRating.Value:0.0}",
             ChartSearchSort.ScoringLevel =>
                 result.ScoringLevel == null ? null : $"{L["Scoring level"]} {result.ScoringLevel.Value:0.0}",
-            // First appearance anywhere: the debut patch, or the debut mix where no patch is known.
             ChartSearchSort.DebutEra => DebutLine(result),
             ChartSearchSort.MyRecent when result.My?.RecordedOn != null =>
                 result.My.RecordedOn.Value.ToString("yyyy-MM-dd"),
             _ => null
         };
     }
-
-    // ---- saved lists ----------------------------------------------------------------
 
     private async Task ToggleFavorite(Guid chartId)
     {
@@ -2216,8 +2026,6 @@ else
         }
     }
 
-    // ---- quick record ---------------------------------------------------------------
-
     private bool _quickRecordOpen;
     private ChartSearchResult? _quickRecordTarget;
 
@@ -2232,8 +2040,6 @@ else
         var target = _quickRecordTarget;
         if (target == null) return;
 
-        // The card's overlay updates in place — no refetch; the search projection catches
-        // up on the next load.
         var my = new ChartSearchMyState(
             result.PhoenixScore == null ? null : (int)result.PhoenixScore.Value,
             result.PhoenixGrade, result.Plate, result.LegacyGrade, result.LegacyScore, result.IsBroken,

@@ -5,11 +5,6 @@ using ScoreTracker.Domain.SecondaryPorts;
 
 namespace ScoreTracker.Catalog.Application;
 
-/// <summary>
-///     Projected off the chart catalog rather than read separately: a song is in a mix exactly when
-///     it carries a chart there, so the chart read already answers the question and a second query
-///     would need its own definition of membership to disagree with.
-/// </summary>
 internal sealed class GetSongsHandler : IRequestHandler<GetSongsQuery, IReadOnlyList<SongRecord>>
 {
     private readonly IChartRepository _charts;

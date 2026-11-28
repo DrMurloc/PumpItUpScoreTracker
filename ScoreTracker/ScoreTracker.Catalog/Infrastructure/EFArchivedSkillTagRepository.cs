@@ -6,11 +6,6 @@ using ScoreTracker.Data.Persistence;
 
 namespace ScoreTracker.Catalog.Infrastructure;
 
-/// <summary>
-///     The archived hand tags, cached whole and forever. Nothing writes this table any more —
-///     it was filled once by the PiuCenterAliasAndMetrics migration — so there is nothing to
-///     invalidate and the whole set is small enough to hold.
-/// </summary>
 internal sealed class EFArchivedSkillTagRepository : IArchivedSkillTagRepository
 {
     private const string CacheKey = "ArchivedSkillTags";

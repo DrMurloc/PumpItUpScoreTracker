@@ -41,14 +41,10 @@ public class ChartsExportController : Controller
         var requested = Request.Query["Columns"].ToString()
             .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var wanted = requested.Length == 0 ? ChartExport.DefaultColumns : requested;
-        // ColumnsFor drops what the mix cannot carry, so a stale saved setting naming a
-        // Phoenix column cannot put an empty column into an XX file.
         var columns = ChartExport.ColumnsFor(mix)
             .Where(c => wanted.Contains(c.Key, StringComparer.OrdinalIgnoreCase))
             .Where(c => !c.RequiresUser || userId != null)
             .ToArray();
-        // Bundles ride the same Columns parameter — one key expands to a whole metric family,
-        // so they are resolved separately from the single columns.
         var bundles = ChartExport.Bundles
             .Where(b => wanted.Contains(b.Key, StringComparer.OrdinalIgnoreCase))
             .ToArray();
@@ -67,8 +63,6 @@ public class ChartsExportController : Controller
 
 
         var page = await _mediator.Send(query, cancellationToken);
-        // Only when a column actually asked: the journal read is the one thing here that is
-        // not already in hand, and most exports never want it.
         var playCounts = columns.Any(c => c.Scope == ChartExport.Scope.Phoenix2Only) && userId != null
             ? await _mediator.Send(new GetPlayerChartPlayCountsQuery(userId.Value, mix), cancellationToken)
             : null;

@@ -1,19 +1,5 @@
 namespace ScoreTracker.Catalog.Domain;
 
-/// <summary>
-///     Names a segment's pace against its FOLDER, and by FOOT SPEED, not throughput (owner
-///     rulings 2026-08-30, twice): "NPS doesn't mean anything", and section eNPS then marked
-///     Horang Pungryuga's long unbroken runs Very Fast while missing Solve My Hurt's real
-///     16th-drill bursts entirely — a section average rewards continuity, not quick feet. The
-///     measure is the segment's <b>burst rate</b>: the fastest <see cref="BurstWindowRows" />
-///     consecutive judgement rows anywhere in it, in rows per second — the cadence the feet
-///     actually hit. Above the folder's P90 is "Very Fast", above P75 "Fast", below P10
-///     "Very Slow", below P25 "Slow", and the middle half says nothing. The folder is the
-///     snapshot's own (meter, steps type); both banking paths run this as a whole-corpus
-///     post-pass, which is what lets a Reprocess press re-stamp pace without an upload. A
-///     folder with fewer than <see cref="MinimumFolderSample" /> measured segments stamps
-///     nothing: a chart alone in its folder would only ever be fast relative to itself.
-/// </summary>
 internal static class SegmentPaceClassifier
 {
     private const int MinimumFolderSample = 12;
@@ -61,12 +47,6 @@ internal static class SegmentPaceClassifier
         return chart.Segments.Select(s => Burst(times, s.Start, s.End)).ToArray();
     }
 
-    /// <summary>
-    ///     The fastest window of <see cref="BurstWindowRows" /> consecutive rows inside
-    ///     [start, end), in rows per second. A section too short for a full window measures
-    ///     its whole span; fewer than two rows measures nothing. Row times arrive ascending —
-    ///     the enricher builds them that way and the payload preserves the order.
-    /// </summary>
     internal static decimal? Burst(IReadOnlyList<decimal> orderedRowTimes, decimal start, decimal end)
     {
         var inside = new List<decimal>();
@@ -100,7 +80,6 @@ internal static class SegmentPaceClassifier
         return (Rank(sorted, 0.10m), Rank(sorted, 0.25m), Rank(sorted, 0.75m), Rank(sorted, 0.90m));
     }
 
-    /// <summary>Nearest-rank percentile — deterministic, no interpolation to argue about.</summary>
     private static decimal Rank(decimal[] sorted, decimal percentile)
     {
         var index = (int)Math.Ceiling(percentile * sorted.Length) - 1;

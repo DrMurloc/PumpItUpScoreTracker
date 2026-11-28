@@ -8,16 +8,10 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The SRP result card: one stretched link to the chart page, granular badge chips,
-///     the family-forked tier chip (Community Vote for legacy, Pass Difficulty for
-///     modern), and the auto-surfaced lead fact.
-/// </summary>
 public sealed class ChartSearchCardTests : ComponentTestBase
 {
     public ChartSearchCardTests()
     {
-        // DifficultyBubble branches on RendererInfo (the MudTooltip static-SSR gate).
         SetRendererInfo(new Microsoft.AspNetCore.Components.RendererInfo("Server", true));
     }
 
@@ -25,8 +19,6 @@ public sealed class ChartSearchCardTests : ComponentTestBase
     [Trait("Verifies", "CHARTS-016")]
     public void BadgesAreNamedInFullAndTintedByTheirFamily()
     {
-        // "doublestep" is one of the two badges the retired rollup dropped entirely, so it
-        // appearing here at all is part of the point.
         var result = ChartsPageTests.MakeResult("District 1", 21, badges: new[]
         {
             new ChartBadge("staggered_bracket", "Staggered Brackets", BadgeCategory.Brackets),
@@ -82,8 +74,6 @@ public sealed class ChartSearchCardTests : ComponentTestBase
     [Trait("Verifies", "CHARTS-016")]
     public void ALegacyGradeRendersAsLetterArtNotBareText()
     {
-        // "D ⨯" read as "D x" and meant nothing. XX grades borrow the Phoenix letter art
-        // (every letter XX uses exists there) until the XX set is drawn.
         var result = ChartsPageTests.MakeResult("Turkey March", 6, MixEnum.Prex3,
             my: new ChartSearchMyState(null, null, null, XXLetterGrade.D, 88000, true,
                 true, DateTimeOffset.Parse("2026-06-01T00:00:00Z")));
@@ -122,7 +112,6 @@ public sealed class ChartSearchCardTests : ComponentTestBase
         var todoCut = RenderComponent<ChartSearchCard>(p => p
             .Add(x => x.Result, todoOnly).Add(x => x.IsToDo, true).Add(x => x.ShowMyState, true));
 
-        // Passed outranks To-Do when a chart is both.
         Assert.NotNull(passedCut.Find(".srp-card-pass"));
         Assert.Empty(passedCut.FindAll(".srp-card-todo"));
         Assert.NotNull(todoCut.Find(".srp-card-todo"));

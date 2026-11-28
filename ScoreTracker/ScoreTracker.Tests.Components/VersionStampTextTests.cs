@@ -6,11 +6,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The one way a patch prints, shared by the chart page's fact strip and the dialog's
-///     History events: a numbered version takes the v, a version the catalog only names is the
-///     mix's own release and prints nothing of its own, and the date stands where it is known.
-/// </summary>
 public sealed class VersionStampTextTests
 {
     [Fact]
