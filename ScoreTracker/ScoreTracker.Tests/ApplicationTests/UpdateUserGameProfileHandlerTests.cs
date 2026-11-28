@@ -14,12 +14,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     An avatar is stored twice — on the User row for the claims, and as a UI setting for the
-///     static shell's app-bar avatar — so these tests assert on the pair every time. A change that
-///     satisfies one and not the other is the exact failure this handler exists to prevent: the
-///     top-right corner disagreeing with every other surface, which reads as a caching bug.
-/// </summary>
 public sealed class UpdateUserGameProfileHandlerTests
 {
     private static readonly Uri ExistingAvatar = new("https://piuimages.arroweclip.se/avatars/existing.png");
@@ -54,10 +48,6 @@ public sealed class UpdateUserGameProfileHandlerTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     The point of the whole feature: an import must not take back an avatar the player
-    ///     chose. Both stores stay on the pinned picture.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "AVATAR-003")]
     public async Task AnImportLeavesAPinnedAvatarAlone()
@@ -77,11 +67,6 @@ public sealed class UpdateUserGameProfileHandlerTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     While pinned, the import still records what it saw. Without this, Back to Auto would
-    ///     restore whatever was current when the player pinned, which goes stale the moment they
-    ///     change their avatar in the game — the exact wait the separate column exists to avoid.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "AVATAR-003")]
     public async Task AnImportKeepsRecordingWhatItSawEvenWhilePinned()
@@ -100,10 +85,6 @@ public sealed class UpdateUserGameProfileHandlerTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     The scraper misses the avatar often enough that persisting the miss was a real bug —
-    ///     it wiped good avatars sporadically. A null means "keep what you have", in both stores.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "AVATAR-003")]
     public async Task AScrapeThatFoundNoAvatarChangesNeitherStore()

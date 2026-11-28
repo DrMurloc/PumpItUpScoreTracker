@@ -47,10 +47,6 @@ public sealed class AvatarSagaTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     Pinning must not throw away what the importer last saw — that record is the only thing
-    ///     that makes unpinning instant instead of a wait for the next import.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "AVATAR-011")]
     public async Task PinningKeepsWhatTheImporterLastSaw()
@@ -80,10 +76,6 @@ public sealed class AvatarSagaTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     An account that has never imported has nothing to restore. Keeping what it is wearing
-    ///     beats swapping in stock art the player never asked for.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "AVATAR-011")]
     public async Task UnpinningWithNothingRecordedKeepsTheCurrentPicture()
@@ -97,10 +89,6 @@ public sealed class AvatarSagaTests
             s.ProfileImage == Chosen && !s.AvatarIsPinned), It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     A profile picture renders on other players' screens. Letting a player point it at any
-    ///     address they like would make the field an image embed with a request log attached.
-    /// </summary>
     [Theory]
     [InlineData("https://example.invalid/tracker.png")]
     [InlineData("https://piuimages.arroweclip.se/songs/not-an-avatar.png")]

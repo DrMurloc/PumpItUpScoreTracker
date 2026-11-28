@@ -76,9 +76,6 @@ public sealed class AccountMergeSagaTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    // Hiding the retired account is a visibility change, and the subscribers that act on
-    // visibility only hear about it through UserUpdatedEvent — AccountsMergedEvent means
-    // something else. Without it the retired account keeps its World membership.
     [Fact]
     [Trait("Verifies", "MERGE-011")]
     public async Task MergeAnnouncesTheRetiredAccountIsNoLongerPublic()

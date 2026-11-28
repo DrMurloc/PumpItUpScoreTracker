@@ -7,13 +7,6 @@ using ScoreTracker.Identity.Domain;
 
 namespace ScoreTracker.Identity.Application;
 
-/// <summary>
-///     The purge half of the account-merge feature. Fired daily by Hangfire; for every merge
-///     past its grace window it re-publishes AccountPurgeStartedEvent (each vertical deletes
-///     its own rows, idempotently) and deletes the identity-owned data. The User row falls
-///     last, a week after the purge began — that week of daily re-fires is what makes an
-///     in-memory-bus crash mid-purge self-healing.
-/// </summary>
 internal sealed class AccountPurgeSaga : IConsumer<ProcessAccountPurgesCommand>
 {
     private static readonly TimeSpan RefireWindow = TimeSpan.FromDays(7);
@@ -41,10 +34,6 @@ internal sealed class AccountPurgeSaga : IConsumer<ProcessAccountPurgesCommand>
         await PurgeSelfServeDeletions(context, now);
     }
 
-    /// <summary>
-    ///     Self-serve deletions, the second source. Everything downstream is the merge purge's:
-    ///     the same event, the same per-vertical consumers, the same week of re-fires.
-    /// </summary>
     private async Task PurgeSelfServeDeletions(ConsumeContext<ProcessAccountPurgesCommand> context,
         DateTimeOffset now)
     {
@@ -58,9 +47,6 @@ internal sealed class AccountPurgeSaga : IConsumer<ProcessAccountPurgesCommand>
             if (now < deletion.PurgeAfter + RefireWindow) continue;
 
             await _purge.DeleteUser(deletion.UserId, context.CancellationToken);
-            // The row survives as the audit trail of the deletion, the way a MergeRequest does —
-            // but the snapshot it carried to make cancelling possible is personal data with no
-            // further job, so it goes with the account.
             await _deletions.Save(deletion with { PurgedAt = now, GameTag = null },
                 context.CancellationToken);
         }

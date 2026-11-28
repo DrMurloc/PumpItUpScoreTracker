@@ -37,11 +37,6 @@ public sealed class SetUserContentLockHandlerTests
         return (new SetUserContentLockHandler(users.Object, currentUser.Object, clock.Object, bus.Object), users, bus);
     }
 
-    /// <summary>
-    ///     Same whole-row trap as UpdateUserHandler. Locking someone's content is a moderation
-    ///     action about their name; it is not a reason to silently return their chosen avatar to
-    ///     the importer.
-    /// </summary>
     [Fact]
     [Trait("Verifies", "AVATAR-012")]
     public async Task LockingContentKeepsAPinnedAvatar()

@@ -4,11 +4,6 @@ using ScoreTracker.Identity.Infrastructure.Entities;
 
 namespace ScoreTracker.Identity.Wiring;
 
-/// <summary>
-///     Registers the Identity vertical's own entities with the single
-///     <see cref="ChartAttemptDbContext" /> (ADR-001 D4). The legacy user tables stay in
-///     ScoreTracker.Data transitionally; only new Identity-owned tables live here.
-/// </summary>
 public sealed class IdentityModelContribution : IDbModelContribution
 {
     public void Contribute(ModelBuilder modelBuilder)

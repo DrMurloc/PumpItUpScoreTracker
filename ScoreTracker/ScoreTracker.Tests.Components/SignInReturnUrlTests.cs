@@ -3,12 +3,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     Which addresses a sign-in may send a player back to. It is what stops a crafted link from
-///     sending someone to another site after signing in, so every shape a browser reads as another
-///     host is refused — and since setup applies it from inside a circuit, it cannot lean on the
-///     framework's URL helper to do so.
-/// </summary>
 public sealed class SignInReturnUrlTests
 {
     [Theory]
@@ -37,10 +31,6 @@ public sealed class SignInReturnUrlTests
         Assert.Null(SignInReturnUrl.Sanitize(url));
     }
 
-    /// <summary>
-    ///     A signed-in visitor sent back to a sign-in page is bounced to their return address again,
-    ///     and setup's Continue resumes the address — either one would send the player in a circle.
-    /// </summary>
     [Theory]
     [InlineData("/Login")]
     [InlineData("/login/Discord")]

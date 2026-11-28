@@ -18,9 +18,6 @@
 <PageTitle>@L["Delete"]</PageTitle>
 
 <YourDataFrame Active="YourDataFrame.YourDataTab.Delete">
-    @* Undo first, and the destructive form stays inert until the player says they don't want it.
-       Visible-but-disabled rather than hidden on purpose: a hidden form makes people hunt, and
-       hunting makes them determined. See docs/design/delete-my-data.md §5. *@
     <MudPaper Outlined="true" Class="pa-4 mb-4 undo-banner">
         <div class="d-flex align-center justify-space-between flex-wrap gap-3">
             <div>
@@ -37,8 +34,6 @@
         </div>
     </MudPaper>
 
-    @* Between the undo banner and the arm gate: it is the second-narrowest thing this page can
-       do, and the only one that is re-derivable. *@
     <BrokenBestCleanupPanel OnCleaned="ReloadMixes"/>
 
     <MudPaper Outlined="true" Class="pa-3 mb-4">
@@ -48,13 +43,7 @@
     </MudPaper>
 
     <div class="@(_armed ? "" : "delete-inert")">
-        @* EVERY mix, not only the ones with scores in them — hiding the empties is
-           indistinguishable from having forgotten they exist, which is how the hardcoded
-           Phoenix/Phoenix 2/XX list read. The primary trio shows as chips and everything older
-           sits behind "More Mixes", mirroring the site's own mix picker.
 
-           Multi-select, and selected reads red like everything else here: these chips choose
-           what gets destroyed, not what gets shown. *@
         <div class="d-flex align-center flex-wrap gap-2 mb-2">
             <MudText Typo="Typo.overline">@L["Which mix"]</MudText>
             <MudButton Size="Size.Small" Variant="Variant.Text" OnClick="SelectAllMixes">@L["All mixes"]</MudButton>
@@ -95,15 +84,12 @@
                     </MudText>
                 </TitleContent>
                 <ChildContent>
-                    @* Nothing to scope a score deletion to, so nothing here can be acted on. *@
                     @foreach (var item in ScoreItems)
                     {
                         <MudCheckBox T="bool" Color="Color.Error" Dense="true" Disabled="NoMixChosen"
                                      Value="@_scoreItems.HasFlag(item.Flag)"
                                      ValueChanged="@(v => ToggleScore(item.Flag, v))">@L[item.Label]</MudCheckBox>
                     }
-                    @* Derived state is a consequence, never a choice — it is recomputed from the
-                       records above and cannot outlive them. *@
                     <MudAlert Severity="Severity.Normal" Dense="true" Class="mt-2">
                         @L["Your Pumbility, titles, folder lamps and player stats are calculated from these — they reset on their own. You can't keep them."]
                     </MudAlert>
@@ -136,9 +122,6 @@
         </div>
     </div>
 
-    @* The admin account is not self-deletable (the handler refuses regardless). Not offering it
-       beats offering it and refusing on click — a dead end you can only find by pressing the
-       most frightening button on the page. *@
     @if (!CurrentUser.User.IsAdmin)
     {
         <MudDivider Class="my-8"/>
@@ -160,7 +143,6 @@
 <style>
     .undo-banner { border-color: var(--mud-palette-primary); border-left-width: 3px; }
 
-    /* Inert, not hidden: readable so the player can decide against it. */
     .delete-inert { opacity: .34; filter: grayscale(.7); pointer-events: none; }
 </style>
 
@@ -188,8 +170,6 @@
         (ContributionDeletionItems.CommunityMemberships, "Community memberships")
     };
 
-    // Read, never assumed. Every mix stores scores — the legacy ones in BestAttempt rather
-    // than PhoenixRecord — so all of them are selectable, with counts where the player has any.
     private IReadOnlyList<MixScoreCount> _mixes = Array.Empty<MixScoreCount>();
     private bool _showAllMixes;
 
@@ -210,8 +190,6 @@
         await ReloadMixes();
     }
 
-    // The chips below carry per-mix score counts, and a cleanup above has just changed some of
-    // them — a stale count would invite a delete scoped to rows that are already gone.
     private async Task ReloadMixes()
     {
         _mixes = await Mediator.Send(new GetMixesWithScoresQuery(CurrentUser.User.Id));
@@ -219,7 +197,6 @@
 
     private bool NoMixChosen => _selectedMixes.Count == 0;
 
-    // Scores need a mix to delete from; contributions are account-wide and need none.
     private bool NothingChosen =>
         (_scoreItems == ScoreDeletionItems.None || _selectedMixes.Count == 0) &&
         _contributionItems == ContributionDeletionItems.None;
@@ -228,8 +205,6 @@
     {
         _selectedMixes.Clear();
         foreach (var value in values) _selectedMixes.Add(Enum.Parse<MixEnum>(value));
-        // Clearing every mix disarms the score items too, rather than leaving ticks standing
-        // against a scope that no longer exists.
         if (NoMixChosen) _scoreItems = ScoreDeletionItems.None;
     }
 
@@ -243,8 +218,6 @@
     {
         _selectedMixes.Clear();
         foreach (var mix in _mixes) _selectedMixes.Add(mix.Mix);
-        // Selecting everything means the older ones must be visible, or the row would claim a
-        // selection the player cannot see.
         _showAllMixes = true;
     }
 
@@ -266,8 +239,6 @@
             string.Join(", ", _selectedMixes.Select(m => m.GetName()))];
     }
 
-    // The button names what is about to happen rather than saying Confirm. The count is the
-    // guard — it is worth more than another acknowledgement checkbox.
     private string BlastRadiusLabel()
     {
         if (NothingChosen) return L["Select what to delete"];
@@ -305,11 +276,7 @@
         _busy = true;
         try
         {
-            // Blockers are read before anything is typed: nobody should confirm a username only
-            // to be told they cannot. The dialog renders them instead of a confirm box.
             _blockers = await Mediator.Send(new GetAccountDeletionBlockersQuery(CurrentUser.User.Id));
-            // Read alongside the blockers, for the same reason: a consequence belongs on the
-            // screen before a username is typed, not after.
             _ownedTools = await Mediator.Send(
                 new ScoreTracker.CommunityTools.Contracts.Queries.GetMyToolsQuery());
             _purgeAfter = null;
@@ -326,14 +293,11 @@
         var result = await Mediator.Send(new RequestAccountDeletionCommand(CurrentUser.User.Id));
         if (result.Outcome == AccountDeletionOutcome.BlockedByOwnedCommunities)
         {
-            // Someone handed them a community between opening the dialog and confirming.
             _blockers = result.Blockers;
             return;
         }
 
         _showAccountDialog = false;
-        // Signed out immediately: the account is hidden and scheduled, and staying signed in
-        // would invite them to keep using something they just asked us to delete.
         Nav.NavigateTo("/logout", true);
     }
 

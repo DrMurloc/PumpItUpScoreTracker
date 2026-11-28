@@ -32,10 +32,6 @@ public sealed class ClearUserUiSettingHandlerTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     Clearing what was never set is a no-op, not a write. The blob is one row per player,
-    ///     and rewriting it unchanged would evict every reader's cache for nothing.
-    /// </summary>
     [Fact]
     public async Task WritesNothingWhenTheSettingWasNeverThere()
     {

@@ -20,7 +20,6 @@ namespace ScoreTracker.Tests.ApplicationTests;
 
 public sealed class AccountDeletionHandlerTests
 {
-    // The one account User.IsAdmin recognises.
     private static readonly Guid AdminId = Guid.Parse("E38954C4-B1B1-418A-93F6-C4B25C98B713");
     private static readonly DateTimeOffset Now = new(2026, 8, 2, 12, 0, 0, TimeSpan.Zero);
 
@@ -41,8 +40,6 @@ public sealed class AccountDeletionHandlerTests
     [Trait("Verifies", "DELDATA-010")]
     public async Task TheAdminAccountCannotDeleteItself()
     {
-        // It administers the site and owns the World community. No self-serve flow should be
-        // able to take either away, so the handler refuses even though the page hides the button.
         var handler = Build(new UserBuilder().WithId(AdminId).Build());
 
         var result = await handler.Handle(new RequestAccountDeletionCommand(AdminId), CancellationToken.None);
@@ -87,7 +84,6 @@ public sealed class AccountDeletionHandlerTests
         _deletions.Verify(d => d.Save(It.Is<AccountDeletionRequest>(r =>
             r.UserId == userId && r.WasPublic && r.GameTag == "SHIRONEKO" &&
             r.PurgeAfter == Now.AddDays(7)), It.IsAny<CancellationToken>()), Times.Once);
-        // Hidden right away, so nobody meets a ghost during the window.
         _users.Verify(u => u.SaveUser(It.Is<User>(saved => !saved.IsPublic && saved.GameTag == null),
             It.IsAny<CancellationToken>()), Times.Once);
     }

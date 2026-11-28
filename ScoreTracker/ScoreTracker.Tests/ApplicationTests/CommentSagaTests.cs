@@ -46,7 +46,6 @@ public sealed class CommentSagaTests
     private readonly User _viewer = new(Guid.NewGuid(), Name.From("ERRLENA"), true, null,
         new Uri("https://example.com/a.png"), Name.From("US"));
 
-    /// <summary>The site admin, whose id User.IsAdmin computes against — no flag, no seed row.</summary>
     private static readonly User Admin = new(Guid.Parse("E38954C4-B1B1-418A-93F6-C4B25C98B713"),
         Name.From("DrMurloc"), true, null, new Uri("https://example.com/d.png"), Name.From("US"));
 
@@ -85,7 +84,6 @@ public sealed class CommentSagaTests
             _translationClient.Object);
     }
 
-    /// <summary>Gives the viewer a seat (and optionally others their roles) in ClubId.</summary>
     private void StandingInClub(CommunityRole myRole, CommunityPermission myPermissions,
         params (Guid UserId, CommunityRole Role)[] members)
     {
@@ -108,8 +106,6 @@ public sealed class CommentSagaTests
                 new CommunityOverviewRecord(Name.From(c.Name), CommunityPrivacyType.Public, 3, c.Regional,
                     c.Id)).ToArray());
     }
-
-    // ----- the scope rail ----------------------------------------------------------------------
 
     [Fact]
     [Trait("Verifies", "COMMENT-002")]
@@ -135,9 +131,6 @@ public sealed class CommentSagaTests
     [Trait("Verifies", "COMMENT-002")]
     public async Task OwnerlessBoardsAreNotAudiences()
     {
-        // Regional communities carry no roles, so a comment there would have no moderator — and
-        // World is flagged IsRegional = 0, which is why the name check is load-bearing rather
-        // than belt-and-braces.
         Communities(("Japan", Guid.NewGuid(), true), ("World", Guid.NewGuid(), false),
             ("NYC Pump", ClubId, false));
 
@@ -156,8 +149,6 @@ public sealed class CommentSagaTests
 
         Assert.Empty(await Subject().Handle(new GetMyCommentScopesQuery(), CancellationToken.None));
     }
-
-    // ----- posting -----------------------------------------------------------------------------
 
     [Fact]
     [Trait("Verifies", "COMMENT-002")]
@@ -202,8 +193,6 @@ public sealed class CommentSagaTests
         Assert.False(consent.NeedsAnything);
     }
 
-    // ----- replies -----------------------------------------------------------------------------
-
     [Fact]
     [Trait("Verifies", "COMMENT-013")]
     public async Task ReplyingToAReplyTargetsTheRoot()
@@ -218,8 +207,6 @@ public sealed class CommentSagaTests
         _comments.Verify(c => c.Save(It.Is<Comment>(saved => saved.ParentCommentId == root.Id),
             It.IsAny<CancellationToken>()), Times.Once);
     }
-
-    // ----- editing -----------------------------------------------------------------------------
 
     [Fact]
     [Trait("Verifies", "COMMENT-015")]
@@ -236,17 +223,10 @@ public sealed class CommentSagaTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    // ----- moderation ---------------------------------------------------------------------------
-    //
-    // The shield is drawn from ViewerMayModerate, and ViewerMayModerate is computed here — so
-    // these are the tests that decide who can moderate. A component test can only confirm the UI
-    // honours the flag; nothing below the saga sets it.
-
     [Fact]
     [Trait("Verifies", "CMOD-004")]
     public async Task PublicCommentsAreTheSiteAdminsAlone()
     {
-        // Even standing in a club with the flag grants nothing over a PUBLIC comment.
         StandingInClub(CommunityRole.Admin, CommunityPermission.ModerateComments);
         var comment = Comment.Post(ChartId, Guid.NewGuid(), CommentAudience.Public, "words", Now);
         _comments.Setup(c => c.GetById(comment.Id, It.IsAny<CancellationToken>())).ReturnsAsync(comment);
@@ -258,11 +238,11 @@ public sealed class CommentSagaTests
     }
 
     [Theory]
-    [InlineData(CommunityRole.Admin, CommunityRole.Member, true)]   // admins moderate members
-    [InlineData(CommunityRole.Admin, CommunityRole.Admin, false)]   // admins never act on each other
-    [InlineData(CommunityRole.Admin, CommunityRole.Creator, false)] // nobody touches the creator
-    [InlineData(CommunityRole.Creator, CommunityRole.Admin, true)]  // creators moderate admins
-    [InlineData(CommunityRole.Member, CommunityRole.Member, false)] // members moderate nobody
+    [InlineData(CommunityRole.Admin, CommunityRole.Member, true)]
+    [InlineData(CommunityRole.Admin, CommunityRole.Admin, false)]
+    [InlineData(CommunityRole.Admin, CommunityRole.Creator, false)]
+    [InlineData(CommunityRole.Creator, CommunityRole.Admin, true)]
+    [InlineData(CommunityRole.Member, CommunityRole.Member, false)]
     [Trait("Verifies", "CMOD-004")]
     public async Task CommunityRemovalFollowsTheHierarchy(CommunityRole mine, CommunityRole theirs,
         bool allowed)
@@ -315,7 +295,6 @@ public sealed class CommentSagaTests
 
         await Subject().Handle(new RemoveCommentCommand(comment.Id), CancellationToken.None);
 
-        // A removed comment leaves nothing to act on in any queue — both desks stamped at once.
         _reports.Verify(r => r.Save(It.Is<CommentReport>(saved =>
                 !saved.IsOpenForCommunity && !saved.IsOpenForSite &&
                 saved.SiteResolvedByUserId == Admin.Id),
@@ -351,8 +330,8 @@ public sealed class CommentSagaTests
     }
 
     [Theory]
-    [InlineData(false, false)] // an ordinary reader, on a public comment
-    [InlineData(true, true)]   // the site admin, on the same one
+    [InlineData(false, false)]
+    [InlineData(true, true)]
     [Trait("Verifies", "CMOD-005")]
     public async Task TheShieldIsDrawnForTheSiteAdminAndNobodyElse(bool asAdmin, bool expected)
     {
@@ -374,8 +353,6 @@ public sealed class CommentSagaTests
     public async Task TheCommunityShieldFollowsTheHierarchy(CommunityRole mine, CommunityRole theirs,
         bool expected)
     {
-        // The flag-day counterpart of the old ACommunityAdminHoldsNoShieldYet: ModerateComments
-        // exists now, and the shield is computed per comment from the same authority removal uses.
         var author = Guid.NewGuid();
         StandingInClub(mine, CommunityPermission.ModerateComments, (author, theirs));
         SetupRows(Row(author));
@@ -407,7 +384,6 @@ public sealed class CommentSagaTests
     [Trait("Verifies", "COMMENT-018")]
     public async Task NoShieldOnYourOwnComment()
     {
-        // Your own row carries Edit and Delete; a shield there would be a second delete button.
         StandingInClub(CommunityRole.Creator, CommunityPermission.All);
         SetupRows(Row(_viewer.Id));
 
@@ -437,8 +413,6 @@ public sealed class CommentSagaTests
     [Trait("Verifies", "NOTE-005")]
     public async Task EvenTheSiteAdminHoldsNoShieldOnTheirOwnNotes()
     {
-        // Notes are unmoderated by anybody, including the person who owns the site. The aggregate
-        // refuses it too; this is the half that stops the control being drawn in the first place.
         _currentUser.SetupGet(c => c.User).Returns(Admin);
         SetupRows(Row(Admin.Id));
 
@@ -453,8 +427,6 @@ public sealed class CommentSagaTests
     [Trait("Verifies", "NOTE-005")]
     public async Task ANoteIsRefusedToAModeratorEvenIfOneIsSomehowReached()
     {
-        // Belt to the query filter's braces: if a note ever did reach a moderator's hand, the
-        // aggregate still will not let them take it down.
         _currentUser.SetupGet(c => c.User).Returns(Admin);
         var note = Comment.Post(ChartId, Guid.NewGuid(), CommentAudience.Private, "left foot", Now);
         _comments.Setup(c => c.GetById(note.Id, It.IsAny<CancellationToken>())).ReturnsAsync(note);
@@ -480,20 +452,12 @@ public sealed class CommentSagaTests
     [Trait("Verifies", "COMMENT-015")]
     public async Task AModeratorCannotReadSomebodyElsesDraftText()
     {
-        // The edit query is the one place raw comment text leaves the vertical. Holding the
-        // strongest hand on the site does not open it.
         _currentUser.SetupGet(c => c.User).Returns(Admin);
         var comment = Comment.Post(ChartId, Guid.NewGuid(), CommentAudience.Public, "words", Now);
         _comments.Setup(c => c.GetById(comment.Id, It.IsAny<CancellationToken>())).ReturnsAsync(comment);
 
         Assert.Null(await Subject().Handle(new GetMyCommentTextQuery(comment.Id), CancellationToken.None));
     }
-
-    // ----- the write gates ----------------------------------------------------------------------
-    //
-    // The lock is the site's soft ban and the mute is the club's; both reach post, reply and EDIT
-    // (an edit is a way to keep talking through old comments), neither reaches delete or votes,
-    // and a personal note passes everything — a note has no audience to protect.
 
     private void Locked()
     {
@@ -553,7 +517,6 @@ public sealed class CommentSagaTests
         await Assert.ThrowsAsync<CommentNotAllowedException>(() => Subject().Handle(
             new EditCommentCommand(comment.Id, "after"), CancellationToken.None));
 
-        // Taking your own words down always works — the gate deliberately does not reach delete.
         await Subject().Handle(new DeleteCommentCommand(comment.Id), CancellationToken.None);
         _comments.Verify(c => c.Save(It.Is<Comment>(saved => saved.IsDeleted),
             It.IsAny<CancellationToken>()), Times.Once);
@@ -581,13 +544,11 @@ public sealed class CommentSagaTests
         await Assert.ThrowsAsync<CommentNotAllowedException>(() => Subject().Handle(
             new EditCommentCommand(mine.Id, "edited"), CancellationToken.None));
 
-        // The mute is that club's and only that club's: public still takes a comment.
         await Subject().Handle(new PostCommentCommand(ChartId, CommentAudience.Public, "elsewhere"),
             CancellationToken.None);
         _comments.Verify(c => c.Save(It.Is<Comment>(saved => saved.Audience.IsPublic),
             It.IsAny<CancellationToken>()), Times.Once);
 
-        // And their own delete still works there.
         await Subject().Handle(new DeleteCommentCommand(mine.Id), CancellationToken.None);
         _comments.Verify(c => c.Save(It.Is<Comment>(saved => saved.IsDeleted),
             It.IsAny<CancellationToken>()), Times.Once);
@@ -603,12 +564,11 @@ public sealed class CommentSagaTests
 
         var scopes = await Subject().Handle(new GetMyCommentScopesQuery(), CancellationToken.None);
 
-        // The chip stays — reading is never revoked — with a disabled composer behind it.
         Assert.Collection(scopes,
-            s => Assert.True(s.CanPost),  // Public
-            s => Assert.True(s.CanPost),  // Notes
-            s => Assert.False(s.CanPost), // Murloc Lab, muted
-            s => Assert.True(s.CanPost)); // NYC Pump
+            s => Assert.True(s.CanPost),
+            s => Assert.True(s.CanPost),
+            s => Assert.False(s.CanPost),
+            s => Assert.True(s.CanPost));
     }
 
     [Fact]
@@ -622,12 +582,10 @@ public sealed class CommentSagaTests
         var scopes = await Subject().Handle(new GetMyCommentScopesQuery(), CancellationToken.None);
 
         Assert.Collection(scopes,
-            s => Assert.False(s.CanPost), // Public
-            s => Assert.True(s.CanPost),  // Notes — no audience to protect
-            s => Assert.False(s.CanPost)); // the club
+            s => Assert.False(s.CanPost),
+            s => Assert.True(s.CanPost),
+            s => Assert.False(s.CanPost));
     }
-
-    // ----- consent ------------------------------------------------------------------------------
 
     [Fact]
     [Trait("Verifies", "COMMENT-010")]
@@ -658,7 +616,6 @@ public sealed class CommentSagaTests
         _consents.Setup(c => c.GetFor(privateProfile.Id, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new CommentConsent(Now, CommentSaga.TermsVersion, null));
 
-        // Posting to a club first shows one checkbox; the identity one appears later, in public.
         Assert.False((await Subject().Handle(new GetCommentConsentQuery(CommentAudience.Community(ClubId)),
             CancellationToken.None)).NeedsPublicIdentityConsent);
         Assert.True((await Subject().Handle(new GetCommentConsentQuery(CommentAudience.Public),
@@ -675,8 +632,6 @@ public sealed class CommentSagaTests
         Assert.False((await Subject().Handle(new GetCommentConsentQuery(CommentAudience.Public),
             CancellationToken.None)).NeedsPublicIdentityConsent);
     }
-
-    // ----- reading ------------------------------------------------------------------------------
 
     [Fact]
     [Trait("Verifies", "NOTE-001")]
@@ -716,8 +671,6 @@ public sealed class CommentSagaTests
     [Trait("Verifies", "COMMENT-017")]
     public async Task ADeletedReplyRendersNothingAtAll()
     {
-        // It is holding nothing open, so a stub for it would be a headstone in the middle of
-        // somebody else's conversation.
         var root = Row(Guid.NewGuid());
         SetupRows(root, Row(Guid.NewGuid(), parent: root.Id, deleted: true),
             Row(Guid.NewGuid(), parent: root.Id));
@@ -733,9 +686,6 @@ public sealed class CommentSagaTests
     [Trait("Verifies", "COMMENT-017")]
     public async Task AThreadWhoseEveryCommentIsDeletedDisappearsEntirely()
     {
-        // The stub exists to hold a surviving reply somewhere. Once the last one goes there is
-        // nothing left to hold, so the thread goes with it rather than leaving a marker for a
-        // conversation nobody can read.
         var root = Row(Guid.NewGuid(), deleted: true);
         SetupRows(root, Row(Guid.NewGuid(), parent: root.Id, deleted: true),
             Row(Guid.NewGuid(), parent: root.Id, deleted: true));
@@ -779,8 +729,6 @@ public sealed class CommentSagaTests
         Assert.False(record.ViewerMayModerate);
     }
 
-    // ----- the marks the step chart draws (docs/design/step-chart-comments) --------------------
-
     [Fact]
     [Trait("Verifies", "STEPCMT-001")]
     public async Task PostingWithASecondCarriesItToTheAggregate()
@@ -798,8 +746,6 @@ public sealed class CommentSagaTests
     [Trait("Verifies", "STEPCMT-003")]
     public async Task TheMarksCarryTheirSecondsAndANoteStaysANoteAmongPublicRows()
     {
-        // Read as the site admin, so the shield question is live: it must land on the stranger's
-        // root and never on the reader's own note, whatever scope the note was listed in.
         _currentUser.SetupGet(c => c.User).Returns(Admin);
         var root = Anchored(Guid.NewGuid(), 29m);
         SetupMarks(root, Row(Guid.NewGuid(), parent: root.Id), Anchored(Admin.Id, 66.2m, note: true));
@@ -898,8 +844,6 @@ public sealed class CommentSagaTests
             It.IsAny<CancellationToken>())).ReturnsAsync(rows.Count(r => r.ParentCommentId == null));
     }
 
-    // ----- translation queueing ----------------------------------------------------------------
-
     [Fact]
     [Trait("Verifies", "CXLATE-001")]
     [Trait("Verifies", "XLATE-001")]
@@ -909,8 +853,6 @@ public sealed class CommentSagaTests
             new PostCommentCommand(ChartId, CommentAudience.Public, "proof: https://youtu.be/abc"),
             CancellationToken.None);
 
-        // The model never sees a URL: the queued text carries the marker, and the saved comment
-        // carries the stamp the edit cooldown will read.
         _bus.Verify(b => b.Publish(It.Is<ScoreTracker.Translations.Contracts.Messages
                 .QueueTextForTranslationCommand>(queued =>
                 queued.Text == "proof: ⟦1⟧" && queued.SourceKey.StartsWith("chart-comment:")),
@@ -957,9 +899,6 @@ public sealed class CommentSagaTests
     [Trait("Verifies", "CXLATE-005")]
     public async Task AnEditMinutesAfterTranslationStillRequeues()
     {
-        // The once-per-24h cost cap lives in the pipeline's submit step, where waiting cannot
-        // lose a translation. The old edit-side block dropped renderings and never re-queued —
-        // and was bypassed by editing twice anyway.
         var comment = Comment.Post(ChartId, _viewer.Id, CommentAudience.Public, "before", Now.AddDays(-2));
         comment.StampTranslationQueued(Now.AddHours(-1));
         _comments.Setup(c => c.GetById(comment.Id, It.IsAny<CancellationToken>())).ReturnsAsync(comment);
@@ -979,9 +918,6 @@ public sealed class CommentSagaTests
     [Trait("Verifies", "CXLATE-009")]
     public async Task AStalePromiseStopsShowingQueued()
     {
-        // Something silently lost this text — the badge must not promise forever. Failures are
-        // announced and clear the stamp; the three-day horizon is the backstop for losses
-        // nothing announces.
         SetupRows(new CommentRow(Guid.NewGuid(), ChartId, Guid.NewGuid(), null, "algo en español",
             Now.AddDays(-5), null, null, null, 0, false, null, Now.AddDays(-4)));
 
@@ -996,8 +932,6 @@ public sealed class CommentSagaTests
     [Trait("Verifies", "CXLATE-012")]
     public async Task AParkedPipelineNeverShowsTheQueuedBadge()
     {
-        // Comments on, translation unarmed is a legitimate long-lived state. The queued badge
-        // promises a translation is coming; with no API key, nothing keeps that promise.
         _translationClient.SetupGet(c => c.IsConfigured).Returns(false);
         SetupRows(new CommentRow(Guid.NewGuid(), ChartId, Guid.NewGuid(), null, "algo en español",
             Now, null, null, null, 0, false, null, Now));
@@ -1007,8 +941,6 @@ public sealed class CommentSagaTests
             CancellationToken.None);
 
         Assert.False(Assert.Single(page.Roots).Translation!.Pending);
-        // And the page stops offering the Read-in picker: with the pipeline parked there is
-        // nothing a pick could ever show.
         Assert.False(page.TranslationOffered);
     }
 

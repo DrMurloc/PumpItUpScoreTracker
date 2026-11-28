@@ -99,11 +99,6 @@ public sealed class LoginController : Controller
                    "Unknown Name";
         await HttpContext.SignOutAsync("ExternalAuthentication");
 
-        // Signing in drops the anonymous language cookie (docs/design/culture-resolution.md §3).
-        // It is a cache of the browser header for visitors with nowhere to store a choice, and
-        // there is no anonymous language picker for it to be anything else. Left in place it
-        // outranks the browser for an account that has chosen no language — pinning whichever
-        // browser they first arrived in, permanently, since a signed-in request never rewrites it.
         var user = await _mediator.Send(new GetUserByExternalLoginQuery(id, providerName),
             HttpContext.RequestAborted);
 
@@ -136,10 +131,6 @@ public sealed class LoginController : Controller
         return SignInReturnUrl.Append($"/Setup?from={Uri.EscapeDataString(providerName)}", returnUrl);
     }
 
-    // PIUGAME is credential-based, not OAuth: the literal routes below win over the
-    // {providerName} templates, so it never enters the Challenge pipeline. The GET only
-    // redirects to the Blazor form; the POST is the actual sign-in (cookies can only be
-    // issued from an HTTP request, never over the Blazor circuit).
     [HttpGet("PiuGame")]
     public IActionResult PiuGameForm()
     {
@@ -167,9 +158,6 @@ public sealed class LoginController : Controller
         }
         catch (NoGameAccountAssociatedException)
         {
-            // Authenticated fine, but no game profile/card on the account yet — the
-            // launch-week state for everyone on a brand-new mix's site. Distinct message so
-            // users don't retype a password that already worked.
             return LocalRedirect(AppendError(backToForm, "NoGameAccount"));
         }
         catch (HttpRequestException)
@@ -184,8 +172,6 @@ public sealed class LoginController : Controller
         await _currentUser.SetCurrentUser(resolution.User);
         CultureCookie.Clear(HttpContext.Response);
 
-        // Aliases held by a different account were proven by the same credentials — record
-        // that so a drifted-identifier merge is friction-free.
         foreach (var alias in identity.GetLoginAliases())
         {
             var aliasOwner = await _mediator.Send(new GetUserByExternalLoginQuery(alias, PiuGameProvider),
@@ -194,10 +180,6 @@ public sealed class LoginController : Controller
                 _proofs.RecordProof(resolution.User.Id, aliasOwner.Id);
         }
 
-        // The game-tag doorway lives on the setup step itself, as an invitation the player can
-        // walk past. A tag is self-reported and non-unique, so a match cannot be allowed to
-        // decide where a brand-new account lands — every new account goes to setup, and setup
-        // asks the question.
         if (resolution.IsNew) return LocalRedirect(SetupUrl(PiuGameProvider, returnUrl));
 
         return LocalRedirect(string.IsNullOrWhiteSpace(returnUrl) ? "/" : returnUrl);
@@ -253,20 +235,14 @@ public sealed class LoginController : Controller
         }
         else
         {
-            // The user just completed the other account's OAuth flow — that IS proof of
-            // control, so the collision notice can offer a friction-free merge.
             _proofs.RecordProof(_currentUser.User.Id, owner.Id);
             return LocalRedirect(
                 $"/Account?linkResult=Conflict&linkProvider={providerName}&mergeWith={owner.Id}");
         }
 
-        // A page that asked for the link shows the linked account itself; without one, the Account
-        // page reports the result.
         return LocalRedirect(returnUrl ?? $"/Account?linkResult={result}&linkProvider={providerName}");
     }
 
-    // Verify mode: completes a provider's flow to prove control of whatever account owns that
-    // external login, WITHOUT touching the current session — the merge wizard's prove step.
     [HttpGet("{providerName}/Verify")]
     public async Task<IActionResult> VerifySignIn([FromRoute] string providerName, [FromQuery] string? returnUrl)
     {
@@ -305,9 +281,6 @@ public sealed class LoginController : Controller
         return LocalRedirect(string.IsNullOrWhiteSpace(returnUrl) ? "/Account" : returnUrl);
     }
 
-    // DevAuth backdoor (cherry-picked from the Phase-1 local-dev slice): environment-config
-    // gated login without OAuth. Both endpoints 404 unless DevAuth:Enabled is true, which
-    // only the local Aspire/dev configuration sets.
     [HttpPost("Dev")]
     public async Task<IActionResult> DevLogin([FromForm] Guid userId)
     {
@@ -329,14 +302,10 @@ public sealed class LoginController : Controller
         var user = await _mediator.Send(new CreateUserCommand("Dev User"), HttpContext.RequestAborted);
         await _currentUser.SetCurrentUser(user);
         CultureCookie.Clear(HttpContext.Response);
-        // A bootstrapped dev account is a new account, so it walks the real flow — but only
-        // once the catalog exists, since setup is pointless on a database with no charts.
         var landing = await DevLandingPage();
         return LocalRedirect(landing == "/" ? SetupUrl("Dev") : landing);
     }
 
-    // An empty local catalog means setup isn't finished — land back on the setup page
-    // instead of Welcome/home, which can't render anything useful yet.
     private async Task<string> DevLandingPage()
     {
         var hasCharts = (await _mediator.Send(new GetChartsQuery(MixEnum.Phoenix), HttpContext.RequestAborted)).Any();
