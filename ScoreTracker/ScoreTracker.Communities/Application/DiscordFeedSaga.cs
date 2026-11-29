@@ -133,10 +133,11 @@ namespace ScoreTracker.Communities.Application
         private RichBotMessage LineupCard(MixEnum mix, IReadOnlyList<WeeklyTournamentChart> lineup,
             IReadOnlyDictionary<Guid, Chart> charts, IReadOnlyDictionary<Guid, Uri> videos, string? culture)
         {
+            var doubles = ChartTypeCategory.Double.TypeOn(mix);
             var resolved = lineup.Where(w => charts.ContainsKey(w.ChartId)).Select(w => charts[w.ChartId])
                 .OrderBy(c => c.Type == ChartType.CoOp ? 0 : 1)
                 .ThenBy(c => (int)c.Level)
-                .ThenBy(c => c.Type == ChartType.Double ? 1 : 0)
+                .ThenBy(c => c.Type == doubles ? 1 : 0)
                 .ToList();
             var lines = string.Join("\n", resolved.Select(c =>
             {
@@ -208,8 +209,8 @@ namespace ScoreTracker.Communities.Application
 
         private static string LeaderRow(MixEnum mix, int place, string name, PhoenixScore score, PhoenixPlate? plate,
             bool isBroken, string? community) =>
-            $"`{place,2}` **{name}** — {(int)score:N0} #LETTERGRADE|{score.LetterGradeFor(mix)}|{isBroken}#"
-            + (plate != null ? $"#PLATE|{plate}#" : string.Empty)
+            $"`{place,2}` **{name}** — {(int)score:N0} {EmojiTokens.LetterGrade(mix, score.LetterGradeFor(mix), isBroken)}"
+            + (plate != null ? EmojiTokens.Plate(mix, plate) : string.Empty)
             + (community != null ? $" ({community})" : string.Empty);
 
         private static string PlayerName(IReadOnlyDictionary<Guid, string> names, Guid userId) =>

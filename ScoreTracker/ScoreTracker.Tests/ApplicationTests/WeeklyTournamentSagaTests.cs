@@ -430,6 +430,259 @@ public sealed class WeeklyTournamentSagaTests
         Assert.Empty(placements);
     }
 
+    [Fact]
+    [Trait("Verifies", "WEEKLY-003")]
+    public async Task RisesTopHalfDoublesShareTheDoubles27Bucket()
+    {
+        var hd27 = new ChartBuilder().WithType(ChartType.HalfDouble).WithLevel(27).WithMix(MixEnum.Rise).Build();
+        var hd28 = new ChartBuilder().WithType(ChartType.HalfDouble).WithLevel(28).WithMix(MixEnum.Rise).Build();
+        var weeklyTournies = new Mock<IWeeklyTournamentRepository>();
+        weeklyTournies.Setup(w => w.GetWeeklyCharts(MixEnum.Rise, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<WeeklyTournamentChart>());
+        weeklyTournies.Setup(w => w.GetEntries(MixEnum.Rise, null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<WeeklyTournamentEntry>());
+        weeklyTournies.Setup(w => w.GetAlreadyPlayedCharts(MixEnum.Rise, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<Guid>());
+        var saga = BuildSaga(charts: ChartsReturning(new[] { hd27, hd28 }), weeklyTournies: weeklyTournies);
+
+        await saga.Consume(BuildContext(new RotateWeeklyChartsCommand(MixEnum.Rise)));
+
+        weeklyTournies.Verify(w => w.RegisterWeeklyChart(It.IsAny<MixEnum>(), It.IsAny<WeeklyTournamentChart>(),
+            It.IsAny<CancellationToken>()), Times.Once);
+        weeklyTournies.Verify(w => w.RegisterWeeklyChart(MixEnum.Rise,
+            It.Is<WeeklyTournamentChart>(c => c.ChartId == hd27.Id || c.ChartId == hd28.Id),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-008")]
+    public async Task AHalfDoubleOnRiseCarriesTheDoublesCompetitiveLevel()
+    {
+        var chart = new ChartBuilder().WithType(ChartType.HalfDouble).WithLevel(19).WithMix(MixEnum.Rise).Build();
+        var ctx = new HandlerContext(chart, MixEnum.Rise);
+        ctx.GivenStats(singlesCompetitive: 21.4, doublesCompetitive: 18.2);
+        ctx.GivenNoExistingEntries(chart.Id);
+        var userId = Guid.NewGuid();
+
+        await ctx.Saga.Handle(
+            new RegisterWeeklyChartScoreCommand(Entry(chart.Id, score: 950000, userId: userId), MixEnum.Rise),
+            CancellationToken.None);
+
+        ctx.WeeklyTournies.Verify(w => w.SaveEntry(MixEnum.Rise,
+            It.Is<WeeklyTournamentEntry>(e => e.UserId == userId && e.CompetitiveLevel == 18.2),
+            It.IsAny<ChallengeEntrySource>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-008")]
+    public async Task ARisePassWithNoPlateTakesThePlateOfALaterPlatedPass()
+    {
+        var hd21 = new ChartBuilder().WithType(ChartType.HalfDouble).WithLevel(21).WithMix(MixEnum.Rise).Build();
+        var ctx = new HandlerContext(hd21, MixEnum.Rise);
+        ctx.GivenStats(singlesCompetitive: 20, doublesCompetitive: 21);
+        var playerTwo = Guid.NewGuid();
+        ctx.GivenExistingEntries(hd21.Id, new[]
+        {
+            new WeeklyTournamentEntry(playerTwo, hd21.Id, 905000, null, false, null, 21.0)
+        }, ChallengeEntrySource.Manual);
+
+        await ctx.Saga.Handle(new RegisterWeeklyChartScoreCommand(
+                new WeeklyTournamentEntry(playerTwo, hd21.Id, 900000, PhoenixPlate.UltimateGame, false, null, 21.0),
+                MixEnum.Rise, ChallengeEntrySource.Tool),
+            CancellationToken.None);
+
+        ctx.WeeklyTournies.Verify(w => w.SaveEntry(MixEnum.Rise,
+            It.Is<WeeklyTournamentEntry>(e => e.UserId == playerTwo && e.Score == (PhoenixScore)905000
+                                              && !e.IsBroken && e.Plate == PhoenixPlate.UltimateGame),
+            ChallengeEntrySource.Manual, It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-008")]
+    public async Task ABrokenSubmissionLeavesAPassWithNoPlateWithoutOne()
+    {
+        var s20 = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).WithMix(MixEnum.Rise).Build();
+        var ctx = new HandlerContext(s20, MixEnum.Rise);
+        ctx.GivenStats(singlesCompetitive: 20, doublesCompetitive: 21);
+        var playerTwo = Guid.NewGuid();
+        ctx.GivenExistingEntries(s20.Id, new[]
+        {
+            new WeeklyTournamentEntry(playerTwo, s20.Id, 905000, null, false, null, 20.0)
+        }, ChallengeEntrySource.Manual);
+
+        await ctx.Saga.Handle(new RegisterWeeklyChartScoreCommand(
+                new WeeklyTournamentEntry(playerTwo, s20.Id, 880000, PhoenixPlate.RoughGame, true, null, 20.0),
+                MixEnum.Rise),
+            CancellationToken.None);
+
+        ctx.WeeklyTournies.Verify(w => w.SaveEntry(MixEnum.Rise,
+            It.Is<WeeklyTournamentEntry>(e => e.UserId == playerTwo && !e.IsBroken && e.Plate == null),
+            It.IsAny<ChallengeEntrySource>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-002")]
+    public async Task RisesFirstBoardRunsAShortWeekToTheNextMonday()
+    {
+        var s20 = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).WithMix(MixEnum.Rise).Build();
+        var weeklyTournies = new Mock<IWeeklyTournamentRepository>();
+        weeklyTournies.Setup(w => w.GetWeeklyCharts(MixEnum.Rise, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<WeeklyTournamentChart>());
+        weeklyTournies.Setup(w => w.GetEntries(MixEnum.Rise, null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<WeeklyTournamentEntry>());
+        weeklyTournies.Setup(w => w.GetAlreadyPlayedCharts(MixEnum.Rise, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<Guid>());
+        var saga = BuildSaga(charts: ChartsReturning(new[] { s20 }), weeklyTournies: weeklyTournies,
+            dateTime: FakeDateTime.At(new DateTimeOffset(2026, 12, 2, 5, 0, 0, TimeSpan.Zero)));
+
+        await saga.Consume(BuildContext(new RotateWeeklyChartsCommand(MixEnum.Rise)));
+
+        weeklyTournies.Verify(w => w.RegisterWeeklyChart(MixEnum.Rise,
+            It.Is<WeeklyTournamentChart>(c => c.ChartId == s20.Id
+                                              && c.ExpirationDate == new DateTimeOffset(2026, 12, 7, 5, 0, 0,
+                                                  TimeSpan.Zero)),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-001")]
+    public async Task ARecordOnTheRiseArcadeBoardStaysOffPhoenix2sBoardOfTheSameChart()
+    {
+        var conflict = new ChartBuilder().WithSongName("Conflict").WithType(ChartType.Single).WithLevel(20)
+            .WithMix(MixEnum.RiseArcade).Build();
+        var ctx = new HandlerContext(conflict, MixEnum.RiseArcade);
+        ctx.WeeklyTournies.Setup(w => w.GetWeeklyCharts(MixEnum.Phoenix2, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { new WeeklyTournamentChart(conflict.Id, Now.AddDays(2)) });
+        ctx.GivenStats(singlesCompetitive: 20, doublesCompetitive: 18);
+        ctx.GivenNoExistingEntries(conflict.Id);
+        var playerOne = Guid.NewGuid();
+
+        await ctx.Saga.Handle(new RegisterWeeklyChartScoreCommand(
+            Entry(conflict.Id, score: 950000, userId: playerOne), MixEnum.RiseArcade), CancellationToken.None);
+
+        ctx.WeeklyTournies.Verify(w => w.SaveEntry(MixEnum.RiseArcade,
+            It.Is<WeeklyTournamentEntry>(e => e.UserId == playerOne && e.ChartId == conflict.Id),
+            ChallengeEntrySource.Manual, It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Once);
+        ctx.WeeklyTournies.Verify(w => w.SaveEntry(MixEnum.Phoenix2, It.IsAny<WeeklyTournamentEntry>(),
+            It.IsAny<ChallengeEntrySource>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    private static readonly DateTimeOffset RiseWeekEnd = new(2026, 12, 14, 5, 0, 0, TimeSpan.Zero);
+
+    private static JudgedPlaysRecordedEvent Posted(Guid userId, MixEnum mix,
+        params JudgedPlaysRecordedEvent.JudgedPlay[] plays) => new(userId, mix, plays);
+
+    private static void VerifyNoEntry(HandlerContext ctx)
+    {
+        ctx.WeeklyTournies.Verify(w => w.SaveEntry(It.IsAny<MixEnum>(), It.IsAny<WeeklyTournamentEntry>(),
+            It.IsAny<ChallengeEntrySource>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-025")]
+    public async Task ATooledPlayFromLateSundayNightEntersTheRiseBoardBeforeTheRotation()
+    {
+        var s20 = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).WithMix(MixEnum.Rise).Build();
+        var ctx = new HandlerContext(s20, MixEnum.Rise, RiseWeekEnd);
+        ctx.GivenStats(singlesCompetitive: 20, doublesCompetitive: 18);
+        ctx.GivenNoExistingEntries(s20.Id);
+        var playerFive = Guid.NewGuid();
+
+        await ctx.Saga.Consume(BuildContext(Posted(playerFive, MixEnum.Rise,
+            new JudgedPlaysRecordedEvent.JudgedPlay(s20.Id, 951_000, PhoenixPlate.SuperbGame, false,
+                RiseWeekEnd.AddMinutes(-52)),
+            new JudgedPlaysRecordedEvent.JudgedPlay(Guid.NewGuid(), 990_000, PhoenixPlate.PerfectGame, false,
+                RiseWeekEnd.AddMinutes(-50)))));
+
+        ctx.WeeklyTournies.Verify(w => w.SaveEntry(MixEnum.Rise,
+            It.Is<WeeklyTournamentEntry>(e => e.UserId == playerFive && e.ChartId == s20.Id
+                                              && e.Score == (PhoenixScore)951_000 && !e.IsBroken
+                                              && e.Plate == PhoenixPlate.SuperbGame && e.PhotoUrl == null),
+            ChallengeEntrySource.Tool, It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Once);
+        ctx.WeeklyTournies.Verify(w => w.SaveEntry(It.IsAny<MixEnum>(),
+            It.Is<WeeklyTournamentEntry>(e => e.ChartId != s20.Id), It.IsAny<ChallengeEntrySource>(),
+            It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-025")]
+    public async Task ATooledPlayFromBeforeTheBoardsWeekIsNotEntered()
+    {
+        var d22 = new ChartBuilder().WithType(ChartType.Double).WithLevel(22).WithMix(MixEnum.RiseArcade).Build();
+        var expiration = new DateTimeOffset(2026, 12, 21, 5, 0, 0, TimeSpan.Zero);
+        var ctx = new HandlerContext(d22, MixEnum.RiseArcade, expiration);
+        ctx.GivenStats(singlesCompetitive: 20, doublesCompetitive: 18);
+        ctx.GivenNoExistingEntries(d22.Id);
+
+        await ctx.Saga.Consume(BuildContext(Posted(Guid.NewGuid(), MixEnum.RiseArcade,
+            new JudgedPlaysRecordedEvent.JudgedPlay(d22.Id, 940_000, PhoenixPlate.SuperbGame, false,
+                new DateTimeOffset(2026, 12, 14, 3, 0, 0, TimeSpan.Zero)))));
+
+        VerifyNoEntry(ctx);
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-025")]
+    public async Task ATooledPlayOnPhoenix2DoesNotEnterItsBoard()
+    {
+        var conflict = new ChartBuilder().WithSongName("Conflict").WithType(ChartType.Single).WithLevel(20)
+            .WithMix(MixEnum.Phoenix2).Build();
+        var ctx = new HandlerContext(conflict, MixEnum.Phoenix2, RiseWeekEnd);
+        ctx.GivenStats(singlesCompetitive: 20, doublesCompetitive: 18);
+        ctx.GivenNoExistingEntries(conflict.Id);
+
+        await ctx.Saga.Consume(BuildContext(Posted(Guid.NewGuid(), MixEnum.Phoenix2,
+            new JudgedPlaysRecordedEvent.JudgedPlay(conflict.Id, 950_000, PhoenixPlate.SuperbGame, false,
+                RiseWeekEnd.AddDays(-1)))));
+
+        VerifyNoEntry(ctx);
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-025")]
+    [Trait("Verifies", "WEEKLY-001")]
+    public async Task ARiseArcadePlayOnAChartPhoenix2SharesEntersOnlyTheRiseArcadeBoard()
+    {
+        var conflict = new ChartBuilder().WithSongName("Conflict").WithType(ChartType.Single).WithLevel(20)
+            .WithMix(MixEnum.RiseArcade).Build();
+        var ctx = new HandlerContext(conflict, MixEnum.RiseArcade, RiseWeekEnd);
+        ctx.WeeklyTournies.Setup(w => w.GetWeeklyCharts(MixEnum.Phoenix2, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { new WeeklyTournamentChart(conflict.Id, RiseWeekEnd) });
+        ctx.GivenStats(singlesCompetitive: 20, doublesCompetitive: 18);
+        ctx.GivenNoExistingEntries(conflict.Id);
+        var playerNine = Guid.NewGuid();
+
+        await ctx.Saga.Consume(BuildContext(Posted(playerNine, MixEnum.RiseArcade,
+            new JudgedPlaysRecordedEvent.JudgedPlay(conflict.Id, 950_000, PhoenixPlate.SuperbGame, false,
+                RiseWeekEnd.AddDays(-1)))));
+
+        ctx.WeeklyTournies.Verify(w => w.SaveEntry(MixEnum.RiseArcade,
+            It.Is<WeeklyTournamentEntry>(e => e.UserId == playerNine && e.ChartId == conflict.Id),
+            ChallengeEntrySource.Tool, It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Once);
+        ctx.WeeklyTournies.Verify(w => w.SaveEntry(MixEnum.Phoenix2, It.IsAny<WeeklyTournamentEntry>(),
+            It.IsAny<ChallengeEntrySource>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-025")]
+    [Trait("Verifies", "WEEKLY-008")]
+    public async Task ATooledBrokenPlayEntersBrokenWithNoPlate()
+    {
+        var s20 = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).WithMix(MixEnum.Rise).Build();
+        var ctx = new HandlerContext(s20, MixEnum.Rise, RiseWeekEnd);
+        ctx.GivenStats(singlesCompetitive: 20, doublesCompetitive: 18);
+        ctx.GivenNoExistingEntries(s20.Id);
+        var playerTen = Guid.NewGuid();
+
+        await ctx.Saga.Consume(BuildContext(Posted(playerTen, MixEnum.Rise,
+            new JudgedPlaysRecordedEvent.JudgedPlay(s20.Id, 870_000, null, true, RiseWeekEnd.AddDays(-2)))));
+
+        ctx.WeeklyTournies.Verify(w => w.SaveEntry(MixEnum.Rise,
+            It.Is<WeeklyTournamentEntry>(e => e.UserId == playerTen && e.Score == (PhoenixScore)870_000
+                                              && e.IsBroken && e.Plate == null),
+            ChallengeEntrySource.Tool, It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
     private sealed class HandlerContext
     {
         private readonly MixEnum _mix;
@@ -441,11 +694,11 @@ public sealed class WeeklyTournamentSagaTests
         public Mock<IBus> Bus { get; } = new();
         public WeeklyTournamentSaga Saga { get; }
 
-        public HandlerContext(Chart chart, MixEnum mix = MixEnum.Phoenix)
+        public HandlerContext(Chart chart, MixEnum mix = MixEnum.Phoenix, DateTimeOffset? expiration = null)
         {
             _mix = mix;
             WeeklyTournies.Setup(w => w.GetWeeklyCharts(mix, It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new[] { new WeeklyTournamentChart(chart.Id, Now.AddDays(2)) });
+                .ReturnsAsync(new[] { new WeeklyTournamentChart(chart.Id, expiration ?? Now.AddDays(2)) });
             Charts.Setup(c => c.GetCharts(mix, It.IsAny<DifficultyLevel?>(),
                     It.IsAny<ChartType?>(),
                     It.Is<IEnumerable<Guid>>(ids => ids != null),

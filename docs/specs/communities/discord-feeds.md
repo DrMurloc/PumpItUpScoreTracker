@@ -22,21 +22,32 @@ command in general are the bot's (see BOT-004, BOT-017). What Discord itself doe
 ### Requirement: FEEDS-001 What a channel can register for
 `/piu register` MUST offer the four registrations below, each run in the channel it registers; a channel MUST be able
 to hold any number of registrations, at most one for each feed and mix and one for each community. The mix MUST be
-one of Phoenix and Phoenix 2, and the language one of the nine languages (see LANG-001), offered by its own name, with
-English when it is left out. Every reply to `/piu register`, `/piu unregister` and `/piu feeds` is seen only by the
-person who ran it (see BOT-004), and nothing but the notices this spec names MUST be posted for the whole channel.
+one of the mixes the table gives the command, and the language one of the nine languages (see LANG-001), offered by
+its own name, with English when it is left out. Every reply to `/piu register`, `/piu unregister` and `/piu feeds` is
+seen only by the person who ran it (see BOT-004), and nothing but the notices this spec names MUST be posted for the
+whole channel.
 
-| Command | Options | The channel receives |
-|---|---|---|
-| `/piu register community` | `name` or `invite-code`, and `language` | the community's notifications (FEEDS-010) |
-| `/piu register weekly` | `mix`, required, and `language` | the Weekly Charts feed of that mix (FEEDS-011) |
-| `/piu register daily` | `mix`, required, and `language` | the Daily Step feed of that mix (FEEDS-014) |
-| `/piu register official` | `mix`, required, and `language` | the Official Leaderboards digest of that mix (see OFFICIAL-019) |
+| Command | Options | Its mixes | The channel receives |
+|---|---|---|---|
+| `/piu register community` | `name` or `invite-code`, and `language` | - | the community's notifications (FEEDS-010) |
+| `/piu register weekly` | `mix`, required, and `language` | Phoenix, Phoenix 2, Rise, Rise Arcade | the Weekly Charts feed of that mix (FEEDS-011) |
+| `/piu register daily` | `mix`, required, and `language` | Phoenix, Phoenix 2, Rise, Rise Arcade | the Daily Step feed of that mix (FEEDS-014) |
+| `/piu register official` | `mix`, required, and `language` | Phoenix, Phoenix 2 | the Official Leaderboards digest of that mix (see OFFICIAL-019) |
 
 #### Scenario: two feeds in one channel
 - **GIVEN** a channel holds the Phoenix 2 Weekly Charts feed
 - **WHEN** someone who may register it runs `/piu register daily` with `mix` Phoenix 2
 - **THEN** the channel holds both the Weekly Charts and the Daily Step feeds of Phoenix 2
+
+#### Scenario: a Rise Arcade weekly feed
+- **GIVEN** PlayerThree holds Manage Channels and the bot can post in the channel
+- **WHEN** they run `/piu register weekly` with `mix` Rise Arcade
+- **THEN** the channel holds the Rise Arcade Weekly Charts feed
+
+#### Scenario: the official digest keeps its two mixes
+- **GIVEN** PlayerThree holds Manage Channels in the channel
+- **WHEN** they open the `mix` choices of `/piu register official`
+- **THEN** the choices are Phoenix and Phoenix 2 alone
 
 ### Requirement: FEEDS-002 Who may register a channel
 A registration MUST be refused, saving nothing, unless the person running it can manage channels in that channel
@@ -135,10 +146,11 @@ the table says. Ending a feed MUST post nothing in the channel.
 
 ### Requirement: FEEDS-008 `/piu feeds` lists the channel's registrations
 `/piu feeds` MUST answer with a card headed "This channel receives", one line per registration - the feeds first, by
-feed (Weekly Charts, Daily Step, Official Leaderboards) and then mix (Phoenix before Phoenix 2), as "{emoji} {feed} —
-**{mix}**", then the communities as "👥 Community — **{community}**" - each line ending " · {language}" in the
-language's own name when the registration chose one, and closing "Remove one with /piu unregister". A channel with
-no registration MUST be answered "This channel isn't registered for anything yet. Use /piu register to add a feed."
+feed (Weekly Charts, Daily Step, Official Leaderboards) and then mix (Phoenix, Phoenix 2, Rise, Rise Arcade), as
+"{emoji} {feed} — **{mix}**", then the communities as "👥 Community — **{community}**" - each line ending
+" · {language}" in the language's own name when the registration chose one, and closing
+"Remove one with /piu unregister". A channel with no registration MUST be answered
+"This channel isn't registered for anything yet. Use /piu register to add a feed."
 
 #### Scenario: a channel with a feed and a community
 - **GIVEN** a channel holds the Phoenix 2 Daily Step feed in Português and is registered for Example Crew with no language
@@ -201,15 +213,21 @@ last card ending "Card {i} of {count} · {m} more charts had entries" instead wh
 
 ### Requirement: FEEDS-013 The lineup card
 The lineup card MUST be headed "This week's charts" over the mix tag and "one per level bucket", and MUST list the
-new board's charts co-op first, then by level, lowest first, a level's doubles after its other charts, each its
-difficulty and its song's name linked to its id address (see CPAGE-005) and followed by its video link (see
-VIDEO-005); with no chart it MUST say "The new board is being drawn." It MUST end "{mix} · resets Monday midnight ET"
-with a "Weekly Charts" button opening `/WeeklyCharts`.
+new board's charts co-op first, then by level, lowest first, a level's doubles - the charts of the type that fills the
+mix's Doubles folder (see RATING-003), half-doubles on Rise - after its other charts, each its difficulty and its
+song's name linked to its id address (see CPAGE-005) and followed by its video link (see VIDEO-005); with no chart it
+MUST say "The new board is being drawn." It MUST end "{mix} · resets Monday midnight ET" with a "Weekly Charts" button
+opening `/WeeklyCharts`.
 
 #### Scenario: a new board
 - **GIVEN** the new Phoenix 2 board holds an S22, a D22, an S18 and a 2-player co-op chart
 - **WHEN** the lineup card posts
 - **THEN** it lists the co-op chart, the S18, the S22 and then the D22
+
+#### Scenario: a new Rise board
+- **GIVEN** the new Rise board holds an HD22, an S22 and an S18
+- **WHEN** the lineup card posts
+- **THEN** it lists the S18, the S22 and then the HD22
 
 ### Requirement: FEEDS-014 The Daily Step feed posts one card a day
 When the Daily Step announces a rotation for a mix (see DAILY-013), every channel holding that mix's Daily Step
@@ -229,7 +247,9 @@ page; the card MUST be posted even when neither part applies.
 
 ### Requirement: FEEDS-015 What a feed row shows
 Each row of a results card and of the Daily Step card MUST read its place, a public player's name, the score as a
-whole number, digit-grouped in the server's own number format whatever the channel's language, its letter grade, marked broken when it is, and its plate when it has one,
+whole number, digit-grouped in the server's own number format whatever the channel's language, its letter grade on
+the mix's ladder (see PSCALC-002), marked broken when it is, and its plate when it has one - the grade and plate drawn
+in the mix's own marks, Rise's letters and marks on Rise (see BOT-018) -
 followed by "({community})" when the player is a member of a community the channel is registered for other than a
 country community, one such community naming the row; a player PIU Scores cannot find MUST be named "Player". A
 post's mix tag MUST be "[{mix}] " before the subtitle on every mix but Phoenix, which has none.
@@ -238,6 +258,11 @@ post's mix tag MUST be "[{mix}] " before the subtitle on every mix but Phoenix, 
 - **GIVEN** a channel holds the Phoenix 2 Daily Step feed and is registered for Example Crew, and PlayerFour, a member, placed 1st yesterday with 990,000
 - **WHEN** the Daily Step feed posts
 - **THEN** PlayerFour's row ends "(Example Crew)"
+
+#### Scenario: a Rise row
+- **GIVEN** a channel holds the Rise Daily Step feed, and PlayerFive placed 1st yesterday with a 991,000 Full Combo
+- **WHEN** the Daily Step feed posts
+- **THEN** PlayerFive's row shows Rise's SSS and Rise's Full Combo mark
 
 ### Requirement: FEEDS-016 A channel that cannot be reached is skipped
 A post or notice that a channel cannot receive - the channel is gone, or the bot cannot post there - is passed over

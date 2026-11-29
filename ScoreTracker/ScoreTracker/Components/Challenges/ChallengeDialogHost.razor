@@ -31,7 +31,7 @@
         }
         else if (_recordChart != null)
         {
-            @if (!_recordIsDaily)
+            @if (!_recordIsDaily && Mix.HasOfficialSite())
             {
                 <MudText Typo="Typo.body2" Class="challenge-muted mb-2">
                     @L["Importing with your PIUGAME login records scores automatically — manual entry is the fallback."]
@@ -43,16 +43,30 @@
                                  HideSpinButtons="true" Style="max-width:170px"/>
                 @if (_derivedGrade != null)
                 {
-                    <LetterGradeIcon Grade="_derivedGrade" Height="26"></LetterGradeIcon>
+                    <LetterGradeIcon Grade="_derivedGrade" Height="26" Mix="Mix"></LetterGradeIcon>
                 }
-                <MudSelect T="PhoenixPlate?" @bind-Value="_recordPlate" Label="@L["Plate"]" Dense="true"
-                           Margin="Margin.Dense" Clearable="true" Style="max-width:170px"
-                           HelperText="@L["Leave empty if broken."]">
-                    @foreach (var plate in Enum.GetValues<PhoenixPlate>())
-                    {
-                        <MudSelectItem T="PhoenixPlate?" Value="@((PhoenixPlate?)plate)">@plate.GetShorthand()</MudSelectItem>
-                    }
-                </MudSelect>
+                @if (Mix.HasOfficialSite())
+                {
+                    <MudSelect T="PhoenixPlate?" @bind-Value="_recordPlate" Label="@L["Plate"]" Dense="true"
+                               Margin="Margin.Dense" Clearable="true" Style="max-width:170px"
+                               HelperText="@L["Leave empty if broken."]">
+                        @foreach (var plate in Enum.GetValues<PhoenixPlate>())
+                        {
+                            <MudSelectItem T="PhoenixPlate?" Value="@((PhoenixPlate?)plate)">@plate.GetShorthand()</MudSelectItem>
+                        }
+                    </MudSelect>
+                }
+                else
+                {
+                    <MudSelect T="string" Value="_recordResult" ValueChanged="OnRecordResultChanged" Label="@L["Plate"]"
+                               Dense="true" Margin="Margin.Dense" Clearable="true" Style="max-width:170px">
+                        <MudSelectItem T="string" Value="@BrokenResult">@L["Broken"]</MudSelectItem>
+                        @foreach (var plate in Mix.AwardsOf())
+                        {
+                            <MudSelectItem T="string" Value="@plate.GetShorthand(Mix)">@plate.GetShorthand(Mix)</MudSelectItem>
+                        }
+                    </MudSelect>
+                }
             </div>
             @if (!_recordIsDaily)
             {
@@ -105,7 +119,7 @@
                    CommunityUserIds="_communityIds" RivalUserIds="_rivalIds"
                    InRangeUserIds="_boardInRangeIds"/>
 
-<MonthlyBoardDialog @bind-Visible="_monthlyOpen" View="_monthlyView" Charts="_monthlyCharts"
+<MonthlyBoardDialog @bind-Visible="_monthlyOpen" Mix="Mix" View="_monthlyView" Charts="_monthlyCharts"
                     ActiveType="_monthlyType" UserId="@(CurrentUser.IsLoggedIn ? CurrentUser.User.Id : null)"
                     Loading="_monthlyLoading" Subtitle="@_monthlySubtitle"
                     CommunityUserIds="_communityIds" RivalUserIds="_rivalIds" TypeChanged="LoadMonthly"/>
@@ -152,6 +166,7 @@
     private Chart? _recordChart;
     private int? _recordScore;
     private PhoenixPlate? _recordPlate = PhoenixPlate.SuperbGame;
+    private bool _recordBroken;
     private Uri? _recordPhoto;
     private bool _uploading;
     private bool _submitting;
@@ -160,6 +175,17 @@
 
     private PhoenixLetterGrade? _derivedGrade =>
         _recordScore is { } v && PhoenixScore.TryParse(v, out var s) ? s.LetterGradeFor(Mix) : null;
+
+    private const string BrokenResult = "Broken";
+
+    private string _recordResult =>
+        _recordPlate is { } p ? p.GetShorthand(Mix) : _recordBroken ? BrokenResult : string.Empty;
+
+    private void OnRecordResultChanged(string? value)
+    {
+        _recordBroken = value == BrokenResult;
+        _recordPlate = _recordBroken || string.IsNullOrEmpty(value) ? null : AwardSets.ParseShorthand(value, Mix);
+    }
 
     private bool _boardOpen;
     private Chart? _boardChart;
@@ -202,26 +228,26 @@
         _recordIsDaily = isDaily;
         _savedFlash = false;
         _recordPhoto = null;
-        (_recordScore, _recordPlate) = await CurrentEntry(id, isDaily);
+        (_recordScore, _recordPlate, _recordBroken) = await CurrentEntry(id, isDaily);
         _recordOpen = true;
         await InvokeAsync(StateHasChanged);
     }
 
-    private async Task<(int?, PhoenixPlate?)> CurrentEntry(Guid chartId, bool isDaily)
+    private async Task<(int?, PhoenixPlate?, bool)> CurrentEntry(Guid chartId, bool isDaily)
     {
         var me = CurrentUser.User.Id;
         if (isDaily)
         {
             var board = await Mediator.Send(new GetDailyStepBoardQuery(Mix, me));
             var mine = board?.MyRow;
-            return mine == null ? (null, PhoenixPlate.SuperbGame)
-                : ((int)mine.Entry.Score, mine.Entry.IsBroken ? null : mine.Entry.Plate);
+            return mine == null ? (null, PhoenixPlate.SuperbGame, false)
+                : ((int)mine.Entry.Score, mine.Entry.IsBroken ? null : mine.Entry.Plate, mine.Entry.IsBroken);
         }
 
         var mineWeekly = (await Mediator.Send(new GetWeeklyChartEntriesQuery(chartId, Mix)))
             .FirstOrDefault(e => e.UserId == me);
-        return mineWeekly == null ? (null, PhoenixPlate.SuperbGame)
-            : ((int)mineWeekly.Score, mineWeekly.IsBroken ? null : mineWeekly.Plate);
+        return mineWeekly == null ? (null, PhoenixPlate.SuperbGame, false)
+            : ((int)mineWeekly.Score, mineWeekly.IsBroken ? null : mineWeekly.Plate, mineWeekly.IsBroken);
     }
 
     [JSInvokable]
@@ -263,13 +289,7 @@
     [JSInvokable]
     public async Task OpenMonthly(string typeKey)
     {
-        _monthlyType = typeKey switch
-        {
-            "Single" => ChartType.Single,
-            "Double" => ChartType.Double,
-            "CoOp" => ChartType.CoOp,
-            _ => null
-        };
+        _monthlyType = MonthlyRailCard.TypesFor(Mix).FirstOrDefault(t => MonthlyRailCard.TypeKey(t) == typeKey);
         _monthlyOpen = true;
         await LoadMonthly(_monthlyType);
     }
@@ -337,8 +357,10 @@
         _submitting = true;
         try
         {
-            var isBroken = _recordPlate == null;
-            var plate = _recordPlate ?? PhoenixPlate.RoughGame;
+            var hasOfficialSite = Mix.HasOfficialSite();
+            var isBroken = hasOfficialSite ? _recordPlate == null : _recordBroken;
+            PhoenixPlate? plate = hasOfficialSite ? _recordPlate ?? PhoenixPlate.RoughGame
+                : isBroken ? null : _recordPlate;
             if (_recordIsDaily)
             {
                 await Mediator.Send(new RecordDailyStepScoreCommand(_recordScore.Value, plate, Mix, isBroken));

@@ -110,15 +110,15 @@ MUST hold for the More sheet and the bottom nav (see NAV-011, NAV-013).
 |---|---|---|---|---|---|---|---|---|
 | Phoenix | yes | yes | yes | yes | yes | yes | yes | `/UploadPhoenixScores` |
 | Phoenix 2 | yes | no | yes | yes | yes | yes | yes | `/UploadPhoenixScores` |
-| Rise, Rise Arcade | yes | no | yes | no | no | no | no | `/UploadPhoenixScores` |
+| Rise, Rise Arcade | yes | no | yes | yes | no | no | no | `/UploadPhoenixScores` |
 | XX | no | no | yes | no | no | no | no | `/UploadXXScores` |
 | Prime 2 and every other older mix | no | no | no | no | no | no | no | `/UploadXXScores` |
 
 #### Scenario: a player on Rise
 - **GIVEN** PlayerTwo is signed in and viewing Rise
 - **WHEN** they look over the menus
-- **THEN** PUMBILITY, My Sessions and Titles are offered
-- **AND** Weekly Charts, March of Murlocs, the Leaderboards menu and the two Phoenix calculators are not
+- **THEN** PUMBILITY, My Sessions, Titles and Weekly Charts are offered
+- **AND** March of Murlocs, the Leaderboards menu and the two Phoenix calculators are not
 
 #### Scenario: a player on Prime 2
 - **GIVEN** PlayerThree is signed in and viewing Prime 2
@@ -214,10 +214,15 @@ Below 960 pixels wide the bottom nav MUST hold the slots below, in this order, e
 | Search | opens the search sheet (see NAV-015) | always |
 | More | opens the More sheet (see NAV-013) | always |
 
+#### Scenario: a visitor on XX
+- **GIVEN** a visitor's phone is held upright and they are viewing XX
+- **WHEN** they look at the bottom nav
+- **THEN** it reads Tiers, Login, Search, More
+
 #### Scenario: a visitor on Rise
 - **GIVEN** a visitor's phone is held upright and they are viewing Rise
 - **WHEN** they look at the bottom nav
-- **THEN** it reads Tiers, Login, Search, More
+- **THEN** it reads Tiers, Weekly, Login, Search, More
 
 ### Requirement: NAV-012 The bottom nav marks where you are
 The bottom nav MUST mark the slot for the page being shown: Play only on `/` itself, and every other slot on its own

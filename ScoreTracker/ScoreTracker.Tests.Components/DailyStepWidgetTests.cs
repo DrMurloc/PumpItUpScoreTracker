@@ -1,4 +1,5 @@
 using Bunit;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using ScoreTracker.Catalog.Contracts.Queries;
@@ -13,6 +14,7 @@ using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.WeeklyChallenge.Contracts;
+using ScoreTracker.WeeklyChallenge.Contracts.Commands;
 using ScoreTracker.WeeklyChallenge.Contracts.Queries;
 using ScoreTracker.Web.Components.HomeWidgets;
 using ScoreTracker.Web.Services.HomeDashboard;
@@ -91,6 +93,69 @@ public sealed class DailyStepWidgetTests : ComponentTestBase
             Assert.Contains("--rarity-prism", places[1].GetAttribute("style"));
             Assert.Equal("#1", cut.Find(".dash-mine-rank").TextContent.Trim());
         });
+    }
+
+    private IRenderedFragment RenderWithDialogs(MixEnum? configuredMix, MixEnum effectiveMix)
+    {
+        Mediator.Setup(m => m.Send(It.IsAny<GetDailyStepEntriesQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<DailyStepEntry>());
+        var widget = new HomePageWidgetRecord(Guid.NewGuid(), "daily-step", null, 0, "1x1",
+            WidgetConfigJson.Write(new DailyStepConfig { Mix = configuredMix }), 1);
+        return base.Render(builder =>
+        {
+            builder.OpenComponent<MudBlazor.MudDialogProvider>(0);
+            builder.CloseComponent();
+            builder.OpenComponent<DailyStepWidget>(1);
+            builder.AddAttribute(2, nameof(DailyStepWidget.Widget), widget);
+            builder.AddAttribute(3, nameof(DailyStepWidget.EffectiveMix), effectiveMix);
+            builder.CloseComponent();
+        });
+    }
+
+    private Chart GivenTodaysChart(MixEnum mix, string song)
+    {
+        var chart = new Chart(Guid.NewGuid(), mix,
+            new Song(song, SongType.Arcade, new Uri("https://piu.test/art.png"),
+                TimeSpan.FromMinutes(2), "Artist", Bpm.From(160, 160)),
+            ChartType.Single, 20, mix, null, 900);
+        Mediator.Setup(m => m.Send(It.Is<GetDailyStepQuery>(q => q.Mix == mix), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new DailyStepBoard(chart.Id, DateTimeOffset.MinValue, false, DateTimeOffset.MaxValue));
+        Mediator.Setup(m => m.Send(It.Is<GetChartsQuery>(q => q.Mix == mix), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { chart });
+        return chart;
+    }
+
+    [Fact]
+    [Trait("Verifies", "COMPWID-002")]
+    public void APinnedRiseArcadeDailyStepOnAPhoenix2PageShowsRiseArcadesChart()
+    {
+        GivenTodaysChart(MixEnum.RiseArcade, "Conflict");
+
+        var cut = RenderWithDialogs(MixEnum.RiseArcade, MixEnum.Phoenix2);
+
+        cut.WaitForAssertion(() => Assert.Contains("Conflict", cut.Markup));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DAILY-007")]
+    public async Task AClearedPlateOnRiseRecordsAPassWithNoPlate()
+    {
+        GivenTodaysChart(MixEnum.Rise, "Rise Song");
+        var cut = RenderWithDialogs(MixEnum.Rise, MixEnum.Phoenix);
+        cut.WaitForAssertion(() => Assert.Contains("Rise Song", cut.Markup));
+
+        await cut.Find("button[title='Record']").ClickAsync(new MouseEventArgs());
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindComponents<MudBlazor.MudSelect<string>>()));
+        Assert.Equal("NM", cut.FindComponent<MudBlazor.MudSelect<string>>().Instance.Value);
+        await cut.InvokeAsync(() =>
+            cut.FindComponent<MudBlazor.MudNumericField<int?>>().Instance.ValueChanged.InvokeAsync(912_000));
+        await cut.InvokeAsync(() =>
+            cut.FindComponent<MudBlazor.MudSelect<string>>().Instance.ValueChanged.InvokeAsync(null));
+        await cut.FindAll("button").First(b => b.TextContent.Trim() == "Submit").ClickAsync(new MouseEventArgs());
+
+        Mediator.Verify(m => m.Send(It.Is<RecordDailyStepScoreCommand>(c =>
+            c.Mix == MixEnum.Rise && c.Score == (PhoenixScore)912_000 && c.Plate == null && !c.IsBroken),
+            It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]

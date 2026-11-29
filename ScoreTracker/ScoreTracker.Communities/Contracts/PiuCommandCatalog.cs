@@ -1,5 +1,6 @@
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Communities.Contracts
 {
@@ -91,6 +92,11 @@ namespace ScoreTracker.Communities.Contracts
             new BotOptionChoice("Phoenix 2", "Phoenix2")
         };
 
+        private static readonly IReadOnlyList<BotOptionChoice> BoardMixChoices = Enum.GetValues<MixEnum>()
+            .Where(m => m.HasWeeklyBoard())
+            .Select(m => new BotOptionChoice(m.GetName(), m.ToString()))
+            .ToArray();
+
         private static readonly IReadOnlyList<BotOptionChoice> TypeChoices = new[]
         {
             new BotOptionChoice("Singles", "Single"),
@@ -115,8 +121,8 @@ namespace ScoreTracker.Communities.Contracts
                         Autocomplete: true)
                 });
 
-        private static BotCommandOption RequiredMix =>
-            new("mix", "Which mix", BotCommandOptionType.String, Required: true, Choices: MixChoices);
+        private static BotCommandOption RequiredMix(IReadOnlyList<BotOptionChoice> choices) =>
+            new("mix", "Which mix", BotCommandOptionType.String, Required: true, Choices: choices);
 
         private static BotCommandOption OptionalMix =>
             new("mix", "Which mix (defaults to Phoenix 2)", BotCommandOptionType.String, Choices: MixChoices);
@@ -151,11 +157,11 @@ namespace ScoreTracker.Communities.Contracts
                             Language
                         }, Ephemeral: true),
                     new BotSubCommand("weekly", "Weekly Charts — results and the new lineup",
-                        new[] { RequiredMix, Language }, Ephemeral: true),
+                        new[] { RequiredMix(BoardMixChoices), Language }, Ephemeral: true),
                     new BotSubCommand("daily", "Daily Step — yesterday's board and today's chart",
-                        new[] { RequiredMix, Language }, Ephemeral: true),
+                        new[] { RequiredMix(BoardMixChoices), Language }, Ephemeral: true),
                     new BotSubCommand("official", "Official leaderboards — the weekly digest",
-                        new[] { RequiredMix, Language }, Ephemeral: true)
+                        new[] { RequiredMix(MixChoices), Language }, Ephemeral: true)
                 });
 
         private static BotSubCommand LinkServer =>

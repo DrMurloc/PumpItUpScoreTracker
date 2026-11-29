@@ -7,6 +7,7 @@ using MassTransit;
 using MediatR;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using ScoreTracker.Domain.Events;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.ScoreLedger.Application;
 using ScoreTracker.ScoreLedger.Contracts;
@@ -15,6 +16,7 @@ using ScoreTracker.ScoreLedger.Contracts.Events;
 using ScoreTracker.ScoreLedger.Domain;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Tests.TestData;
 using ScoreTracker.Tests.TestHelpers;
 using Xunit;
@@ -30,6 +32,7 @@ public sealed class SittingSagaTests
     private readonly Mock<IMessageScheduler> _scheduler = new();
     private readonly Mock<IScoreSessionRepository> _sessions = new();
     private readonly Mock<IChartRepository> _charts = new();
+    private readonly Mock<IBus> _bus = new();
 
     public SittingSagaTests()
     {
@@ -41,7 +44,86 @@ public sealed class SittingSagaTests
     private SittingSaga Saga()
     {
         return new SittingSaga(_sessions.Object, _mediator.Object, _scheduler.Object, FakeDateTime.At(Now).Object,
-            new SittingGate(), _charts.Object, NullLogger<SittingSaga>.Instance);
+            new SittingGate(), _charts.Object, _bus.Object, NullLogger<SittingSaga>.Instance);
+    }
+
+    private static readonly JudgementCounts Clean = new(900, 50, 0, 0, 0);
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-025")]
+    [Trait("Verifies", "DAILY-016")]
+    public async Task AJudgedPlayIsAnnouncedToTheBoardsAsItIsRecordedWithItsSittingStillOpen()
+    {
+        var chartId = Guid.NewGuid();
+        var play = Judged(chartId, Clean);
+
+        await Saga().Handle(Record(false, play), CancellationToken.None);
+
+        _bus.Verify(b => b.Publish(It.Is<JudgedPlaysRecordedEvent>(e =>
+            e.UserId == UserId && e.Mix == MixEnum.Rise && e.Plays.Count == 1
+            && e.Plays[0].ChartId == chartId && e.Plays[0].Score == (PhoenixScore)950000
+            && e.Plays[0].Plate == PhoenixPlate.SuperbGame && !e.Plays[0].IsBroken
+            && e.Plays[0].PlayedAt == play.PlayedAt), It.IsAny<CancellationToken>()), Times.Once);
+        _mediator.Verify(m => m.Send(It.IsAny<ReplaySessionCommand>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-025")]
+    [Trait("Verifies", "DAILY-016")]
+    public async Task APlayWithoutJudgmentsIsNotAnnouncedToTheBoards()
+    {
+        await Saga().Handle(Record(false, Play(Now.AddMinutes(-1))), CancellationToken.None);
+
+        _bus.Verify(b => b.Publish(It.IsAny<JudgedPlaysRecordedEvent>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-025")]
+    [Trait("Verifies", "DAILY-016")]
+    public async Task AWalkOffIsNotAnnouncedToTheBoards()
+    {
+        var walkOff = Judged(Guid.NewGuid(), new JudgementCounts(0, 0, 0, 0, 51), isBroken: true) with { Score = 0 };
+
+        await Saga().Handle(Record(true, walkOff), CancellationToken.None);
+
+        _bus.Verify(b => b.Publish(It.IsAny<JudgedPlaysRecordedEvent>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-025")]
+    [Trait("Verifies", "DAILY-016")]
+    public async Task ABrokenJudgedPlayIsAnnouncedBrokenWithNoPlateThoughItIsNotRecordedAsBest()
+    {
+        var chartId = Guid.NewGuid();
+        var broken = Judged(chartId, new JudgementCounts(600, 100, 20, 10, 80), isBroken: true) with
+        {
+            Score = 870000, Plate = PhoenixPlate.RoughGame
+        };
+
+        await Saga().Handle(Record(false, broken), CancellationToken.None);
+
+        _bus.Verify(b => b.Publish(It.Is<JudgedPlaysRecordedEvent>(e =>
+            e.Plays.Single().ChartId == chartId && e.Plays.Single().IsBroken && e.Plays.Single().Plate == null
+            && e.Plays.Single().Score == (PhoenixScore)870000), It.IsAny<CancellationToken>()), Times.Once);
+        _mediator.Verify(m => m.Send(It.IsAny<UpdatePhoenixBestAttemptCommand>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
+    [Trait("Verifies", "QUAL-015")]
+    public async Task APostedPlayAnnouncesItsJudgedPlaysAndNeverAnImportCompletion()
+    {
+        await Saga().Handle(RecordOn(MixEnum.RiseArcade, Judged(Guid.NewGuid(), Clean)), CancellationToken.None);
+
+        _bus.Verify(b => b.Publish(It.Is<JudgedPlaysRecordedEvent>(e => e.Mix == MixEnum.RiseArcade),
+            It.IsAny<CancellationToken>()), Times.Once);
+        _bus.Verify(b => b.Publish(It.IsAny<ScoreImportCompletedEvent>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+        _mediator.Verify(m => m.Publish(It.IsAny<ScoreImportCompletedEvent>(), It.IsAny<CancellationToken>()),
+            Times.Never);
     }
 
     private static RecordObservedPlaysCommand.ObservedPlay Judged(Guid chartId, JudgementCounts counts,

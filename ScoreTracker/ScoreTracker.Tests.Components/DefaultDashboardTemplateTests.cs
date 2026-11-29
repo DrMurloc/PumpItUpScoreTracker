@@ -51,6 +51,18 @@ public sealed class DefaultDashboardTemplateTests
 
     [Fact]
     [Trait("Verifies", "HOME-003")]
+    public void AFirstPageOnRiseKeepsTheWidgetsRiseRunsInTheirOrder()
+    {
+        var kept = DefaultDashboardTemplate.Entries
+            .Where(e => WidgetRegistry.TryGet(e.TypeId)!.SupportedMixes.Contains(SharedKernel.Enums.MixEnum.Rise))
+            .Select(e => e.TypeId).ToArray();
+
+        Assert.Equal(new[] { "pumbility", "import-scores", "daily-step", "by-level-breakdown", "weekly-challenge" },
+            kept);
+    }
+
+    [Fact]
+    [Trait("Verifies", "HOME-003")]
     public void NoWidgetPinsAMix()
     {
         foreach (var entry in DefaultDashboardTemplate.Entries)

@@ -25,6 +25,7 @@ namespace ScoreTracker.WeeklyChallenge.Application
         IDateTimeOffsetAccessor dateTime, IRandomNumberGenerator random, IMemoryCache cache) :
         IConsumer<RotateWeeklyChartsCommand>,
         IConsumer<ScoreImportCompletedEvent>,
+        IConsumer<JudgedPlaysRecordedEvent>,
         IRequestHandler<RegisterWeeklyChartScoreCommand>,
         IRequestHandler<GetWeeklyChartsQuery, IEnumerable<WeeklyTournamentChart>>,
         IRequestHandler<GetWeeklyChartEntriesQuery, IEnumerable<WeeklyTournamentEntry>>,
@@ -358,9 +359,10 @@ namespace ScoreTracker.WeeklyChallenge.Application
             for (var players = 4; players <= 5; players++)
                 MergeBucket(buckets, (players, ChartType.CoOp), (3, ChartType.CoOp));
 
+            var doubles = ChartTypeCategory.Double.TypeOn(mix);
             MergeBucket(buckets, (26, ChartType.Single), (25, ChartType.Single));
-            MergeBucket(buckets, (28, ChartType.Double), (27, ChartType.Double));
-            MergeBucket(buckets, (29, ChartType.Double), (27, ChartType.Double));
+            MergeBucket(buckets, (28, doubles), (27, doubles));
+            MergeBucket(buckets, (29, doubles), (27, doubles));
 
             foreach (var bucket in buckets)
             {
@@ -417,6 +419,25 @@ namespace ScoreTracker.WeeklyChallenge.Application
                     context.CancellationToken);
         }
 
+        public async Task Consume(ConsumeContext<JudgedPlaysRecordedEvent> context)
+        {
+            var mix = context.Message.Mix;
+            if (mix.HasOfficialSite()) return;
+            var board = (await weeklyTournies.GetWeeklyCharts(mix, context.CancellationToken))
+                .GroupBy(c => c.ChartId)
+                .ToDictionary(g => g.Key, g => g.Max(c => c.ExpirationDate));
+            foreach (var play in context.Message.Plays)
+            {
+                if (!board.TryGetValue(play.ChartId, out var expiration)) continue;
+                if (play.PlayedAt < expiration - TimeSpan.FromDays(7) || play.PlayedAt >= expiration) continue;
+                await Handle(new RegisterWeeklyChartScoreCommand(
+                        new WeeklyTournamentEntry(context.Message.UserId, play.ChartId, play.Score, play.Plate,
+                            play.IsBroken, null, 10.0), mix,
+                        ChallengeEntrySource.Tool),
+                    context.CancellationToken);
+            }
+        }
+
         public async Task Handle(RegisterWeeklyChartScoreCommand request, CancellationToken cancellationToken)
         {
             var mix = request.Mix;
@@ -431,7 +452,8 @@ namespace ScoreTracker.WeeklyChallenge.Application
                 .Single();
             var stats = await playerStats.GetStats(mix, request.Entry.UserId, cancellationToken);
             var competitiveLevel = chart.Type == ChartType.Single ? stats.SinglesCompetitiveLevel :
-                chart.Type == ChartType.Double ? stats.DoublesCompetitiveLevel : stats.CompetitiveLevel;
+                chart.Type == ChartTypeCategory.Double.TypeOn(mix) ? stats.DoublesCompetitiveLevel :
+                stats.CompetitiveLevel;
             var wasWithinRange = WeeklyChartSuggestionPolicy.IsWithinRange(chart, competitiveLevel);
 
             var existingWithSources =
@@ -455,7 +477,9 @@ namespace ScoreTracker.WeeklyChallenge.Application
 
                 if (!request.Entry.IsBroken && existingEntry.IsBroken)
                     existingEntry = existingEntry with { IsBroken = false, Plate = request.Entry.Plate };
-                else if (request.Entry.Plate > existingEntry.Plate)
+                else if (request.Entry.Plate > existingEntry.Plate
+                         || (request.Entry.Plate != null && existingEntry.Plate == null
+                             && !existingEntry.IsBroken && !request.Entry.IsBroken))
                     existingEntry = existingEntry with { Plate = request.Entry.Plate };
 
                 existingEntry = existingEntry with { CompetitiveLevel = competitiveLevel };

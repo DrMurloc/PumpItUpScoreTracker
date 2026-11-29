@@ -75,12 +75,23 @@
 
     private static bool TypesEqual(ChartType? a, ChartType? b) => a == b;
 
-    internal static string TypeKey(ChartType? type) => type?.ToString() ?? "Combined";
+    internal static string TypeKey(ChartType? type) => type?.Category().ToString() ?? "Combined";
+
+    internal static IReadOnlyList<ChartType?> TypesFor(MixEnum mix) =>
+        new ChartType?[] { null }
+            .Concat(ChartTypeCategories.CategoriesFor(mix).Select(c => (ChartType?)c.TypeOn(mix)))
+            .ToArray();
+
+    internal static ChartType? TabFor(MixEnum mix, string? type) =>
+        Enum.TryParse<ChartType>(type, out var parsed) && parsed is ChartType.Single or ChartType.Double or ChartType.CoOp
+            ? TypesFor(mix).FirstOrDefault(t => t != null && t.Value.Category() == parsed.Category())
+            : null;
 
     private string TypeLabel(ChartType? type) => type switch
     {
         ChartType.Single => L["Singles"],
         ChartType.Double => L["Doubles"],
+        ChartType.HalfDouble => L["H. DOUBLE"],
         ChartType.CoOp => L["Co-Op"],
         _ => L["Combined"]
     };

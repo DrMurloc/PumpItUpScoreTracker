@@ -94,7 +94,7 @@ else
     [Parameter] public EventCallback<ChartClickContext> OnChartClick { get; set; }
     [Parameter] public int RefreshToken { get; set; }
 
-    private static readonly MixEnum[] Supported = { MixEnum.Phoenix, MixEnum.Phoenix2 };
+    private static readonly MixEnum[] Supported = Enum.GetValues<MixEnum>().Where(m => m.HasWeeklyBoard()).ToArray();
 
     private sealed record BoardRow(Chart Chart, int? Place, int Total);
 
@@ -173,7 +173,7 @@ else
             case WeeklyBoardMode.Custom:
                 return boardCharts.Where(c =>
                         (c.Type == ChartType.Single && config.IncludeSingles)
-                        || (c.Type == ChartType.Double && config.IncludeDoubles)
+                        || (c.Type == ChartTypeCategory.Double.TypeOn(_mix) && config.IncludeDoubles)
                         || (c.Type == ChartType.CoOp && config.IncludeCoOp))
                     .Where(c => c.Type == ChartType.CoOp
                                 || (((int)c.Level >= (config.MinLevel ?? 1))

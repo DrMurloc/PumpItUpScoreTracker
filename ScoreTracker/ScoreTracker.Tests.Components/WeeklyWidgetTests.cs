@@ -135,4 +135,48 @@ public sealed class WeeklyWidgetTests : ComponentTestBase
         var places = cut.FindAll(".dash-weekly-place").Select(e => e.TextContent.Trim()).ToArray();
         Assert.Contains("—", places);
     }
+
+    [Fact]
+    [Trait("Verifies", "COMPWID-004")]
+    [Trait("Verifies", "COMPWID-002")]
+    public void ACustomDoublesRangeOnRiseListsTheHalfDoubleAlone()
+    {
+        var s22 = new Chart(Guid.NewGuid(), MixEnum.Rise,
+            new Song("Rise Single Song", SongType.Arcade, new Uri("https://piu.test/art.png"),
+                TimeSpan.FromMinutes(2), "Artist", Bpm.From(140, 140)),
+            ChartType.Single, 22, MixEnum.Rise, null, 1200);
+        var hd22 = new Chart(Guid.NewGuid(), MixEnum.Rise,
+            new Song("Rise Half Song", SongType.Arcade, new Uri("https://piu.test/art.png"),
+                TimeSpan.FromMinutes(2), "Artist", Bpm.From(140, 140)),
+            ChartType.HalfDouble, 22, MixEnum.Rise, null, 1200);
+        _mediator.Setup(m => m.Send(It.Is<GetChartsQuery>(q => q.Mix == MixEnum.Rise), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { s22, hd22 });
+        _mediator.Setup(m => m.Send(It.Is<GetWeeklyChartsQuery>(q => q.Mix == MixEnum.Rise),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new WeeklyTournamentChart(s22.Id, DateTimeOffset.MaxValue),
+                new WeeklyTournamentChart(hd22.Id, DateTimeOffset.MaxValue)
+            });
+        var config = WidgetConfigJson.Write(new WeeklyConfig
+        {
+            Mix = MixEnum.Rise, Mode = WeeklyBoardMode.Custom, IncludeSingles = false, IncludeDoubles = true,
+            IncludeCoOp = false, MinLevel = 20, MaxLevel = 24
+        });
+        var widget = new HomePageWidgetRecord(Guid.NewGuid(), "weekly-challenge", null, 0, "1x2", config, 1);
+
+        var cut = base.Render(builder =>
+        {
+            builder.OpenComponent<WeeklyWidget>(0);
+            builder.AddAttribute(1, nameof(WeeklyWidget.Widget), widget);
+            builder.AddAttribute(2, nameof(WeeklyWidget.EffectiveMix), MixEnum.Phoenix);
+            builder.CloseComponent();
+        }).FindComponent<WeeklyWidget>();
+
+        cut.WaitForAssertion(() =>
+        {
+            Assert.Contains("Rise Half Song", cut.Markup);
+            Assert.DoesNotContain("Rise Single Song", cut.Markup);
+        });
+    }
 }

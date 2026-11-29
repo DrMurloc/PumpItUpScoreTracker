@@ -275,6 +275,221 @@ public sealed class DailyStepSagaTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
+    [Fact]
+    [Trait("Verifies", "DAILY-003")]
+    public async Task RiseDrawsAHalfDoubleWhenItIsTheOnlyChartInTheBand()
+    {
+        var hd20 = new ChartBuilder().WithType(ChartType.HalfDouble).WithLevel(20).WithMix(MixEnum.Rise).Build();
+        var s10 = new ChartBuilder().WithType(ChartType.Single).WithLevel(10).WithMix(MixEnum.Rise).Build();
+        var daily = FreshBoard();
+        var saga = BuildSaga(daily, ChartsReturning(new[] { hd20, s10 }), now: NormalDay);
+
+        await saga.Consume(Context(new RotateDailyStepCommand(MixEnum.Rise)));
+
+        daily.Verify(d => d.RegisterDailyChart(MixEnum.Rise,
+            It.Is<DailyStepBoard>(b => !b.IsLimbo && b.ChartId == hd20.Id),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DAILY-008")]
+    public async Task AHalfDoubleEntryOnRiseCarriesTheDoublesCompetitiveLevel()
+    {
+        var hd20 = new ChartBuilder().WithType(ChartType.HalfDouble).WithLevel(20).WithMix(MixEnum.Rise).Build();
+        var me = new UserBuilder().Build();
+        var meId = me.Id;
+        var (daily, saga) = IntakeContext(Board(hd20.Id, isLimbo: false), hd20, NormalDay,
+            currentUser: CurrentUserReturning(me));
+
+        await saga.Handle(new RecordDailyStepScoreCommand(905_000, PhoenixPlate.SuperbGame, MixEnum.Rise),
+            CancellationToken.None);
+
+        daily.Verify(d => d.SaveEntry(MixEnum.Rise,
+            It.Is<DailyStepEntry>(e => e.UserId == meId && e.CompetitiveLevel == 12.0),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DAILY-002")]
+    public async Task RisesFirstBoardExpiresAtTheNextReset()
+    {
+        var s20 = ChartAt(ChartType.Single, 20);
+        var s8 = ChartAt(ChartType.Single, 8);
+        var daily = FreshBoard();
+        var rotation = new DateTimeOffset(2026, 12, 2, 5, 0, 0, TimeSpan.Zero);
+        var saga = BuildSaga(daily, ChartsReturning(new[] { s20, s8 }), now: rotation);
+
+        await saga.Consume(Context(new RotateDailyStepCommand(MixEnum.Rise)));
+
+        daily.Verify(d => d.RegisterDailyChart(MixEnum.Rise,
+            It.Is<DailyStepBoard>(b => b.ExpirationDate == new DateTimeOffset(2026, 12, 3, 5, 0, 0, TimeSpan.Zero)),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DAILY-001")]
+    public async Task ARecordOnTheRiseArcadeBoardStaysOffPhoenix2sBoardOfTheSameChart()
+    {
+        var conflict = ChartAt(ChartType.Single, 20);
+        var me = new UserBuilder().Build();
+        var meId = me.Id;
+        var (daily, saga) = IntakeContext(Board(conflict.Id, isLimbo: false), conflict, NormalDay,
+            currentUser: CurrentUserReturning(me));
+
+        await saga.Handle(new RecordDailyStepScoreCommand(950_000, PhoenixPlate.SuperbGame, MixEnum.RiseArcade),
+            CancellationToken.None);
+
+        daily.Verify(d => d.SaveEntry(MixEnum.RiseArcade, It.Is<DailyStepEntry>(e => e.UserId == meId),
+            It.IsAny<CancellationToken>()), Times.Once);
+        daily.Verify(d => d.SaveEntry(MixEnum.Phoenix2, It.IsAny<DailyStepEntry>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DAILY-004")]
+    public async Task TheFourBoardMixesAgreeOnTheWeeksOneLimboDay()
+    {
+        var mixes = new[] { MixEnum.Phoenix, MixEnum.Phoenix2, MixEnum.Rise, MixEnum.RiseArcade };
+        var limboDates = mixes.ToDictionary(m => m, _ => new List<DateTimeOffset>());
+        var charts = ChartsReturning(new[] { ChartAt(ChartType.Single, 20), ChartAt(ChartType.Single, 8) });
+        var monday = new DateTimeOffset(2026, 11, 23, 5, 0, 0, TimeSpan.Zero);
+        for (var i = 0; i < 7; i++)
+        {
+            var daily = FreshBoard();
+            daily.Setup(d => d.RegisterDailyChart(It.IsAny<MixEnum>(), It.IsAny<DailyStepBoard>(),
+                    It.IsAny<CancellationToken>()))
+                .Callback<MixEnum, DailyStepBoard, CancellationToken>((mix, board, _) =>
+                {
+                    if (board.IsLimbo) limboDates[mix].Add(board.ForDate);
+                })
+                .Returns(Task.CompletedTask);
+            var saga = BuildSaga(daily, charts, now: monday.AddDays(i));
+            foreach (var mix in mixes)
+                await saga.Consume(Context(new RotateDailyStepCommand(mix)));
+        }
+
+        Assert.All(mixes, m => Assert.Single(limboDates[m]));
+        Assert.Single(mixes.Select(m => limboDates[m].Single()).Distinct());
+    }
+
+    private static readonly DateTimeOffset RiseReset = new(2026, 12, 9, 5, 0, 0, TimeSpan.Zero);
+
+    private static JudgedPlaysRecordedEvent Posted(Guid userId, MixEnum mix, Guid chartId, int score,
+        bool isBroken, DateTimeOffset playedAt) =>
+        new(userId, mix, new[]
+        {
+            new JudgedPlaysRecordedEvent.JudgedPlay(chartId, score, isBroken ? null : PhoenixPlate.SuperbGame,
+                isBroken, playedAt)
+        });
+
+    private static void VerifyNoEntry(Mock<IDailyStepRepository> daily)
+    {
+        daily.Verify(d => d.SaveEntry(It.IsAny<MixEnum>(), It.IsAny<DailyStepEntry>(),
+            It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DAILY-016")]
+    public async Task ATooledPassJustBeforeTheResetEntersTodaysRiseBoard()
+    {
+        var chart = ChartAt(ChartType.Single, 20);
+        var board = new DailyStepBoard(chart.Id, RiseReset.AddDays(-1), false, RiseReset);
+        var (daily, saga) = IntakeContext(board, chart, RiseReset.AddMinutes(-10));
+        var playerTen = Guid.NewGuid();
+
+        await saga.Consume(Context(Posted(playerTen, MixEnum.Rise, chart.Id, 955_000, false,
+            RiseReset.AddMinutes(-12))));
+
+        daily.Verify(d => d.SaveEntry(MixEnum.Rise,
+            It.Is<DailyStepEntry>(e => e.UserId == playerTen && e.Score == (PhoenixScore)955_000 && !e.IsBroken
+                                       && e.Plate == PhoenixPlate.SuperbGame
+                                       && e.Source == ChallengeEntrySource.Tool),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DAILY-016")]
+    public async Task ATooledBreakOnLimboDayLeavesThePassStanding()
+    {
+        var s8 = ChartAt(ChartType.Single, 8);
+        var playerEleven = Guid.NewGuid();
+        var (daily, saga) = IntakeContext(new DailyStepBoard(s8.Id, RiseReset.AddDays(-1), true, RiseReset), s8,
+            RiseReset.AddHours(-3), existing: new[] { Entry(s8.Id, 640_000, playerEleven) });
+
+        await saga.Consume(Context(Posted(playerEleven, MixEnum.RiseArcade, s8.Id, 520_000, true,
+            RiseReset.AddHours(-3))));
+
+        VerifyNoEntry(daily);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DAILY-016")]
+    public async Task ATooledPlayFromTheDayBeforeIsNotEntered()
+    {
+        var chart = ChartAt(ChartType.Single, 20);
+        var expiration = RiseReset.AddDays(1);
+        var (daily, saga) = IntakeContext(new DailyStepBoard(chart.Id, RiseReset, false, expiration), chart,
+            RiseReset.AddHours(1));
+
+        await saga.Consume(Context(Posted(Guid.NewGuid(), MixEnum.Rise, chart.Id, 950_000, false,
+            RiseReset.AddMinutes(-30))));
+
+        VerifyNoEntry(daily);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DAILY-016")]
+    public async Task ATooledPlayOnPhoenix2DoesNotEnterItsBoard()
+    {
+        var conflict = ChartAt(ChartType.Single, 20);
+        var (daily, saga) = IntakeContext(new DailyStepBoard(conflict.Id, RiseReset.AddDays(-1), false, RiseReset),
+            conflict, RiseReset.AddHours(-1));
+
+        await saga.Consume(Context(Posted(Guid.NewGuid(), MixEnum.Phoenix2, conflict.Id, 950_000, false,
+            RiseReset.AddHours(-1))));
+
+        VerifyNoEntry(daily);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DAILY-016")]
+    [Trait("Verifies", "DAILY-001")]
+    public async Task ARiseArcadePlayOnAChartPhoenix2SharesEntersOnlyTheRiseArcadeBoard()
+    {
+        var conflict = ChartAt(ChartType.Single, 20);
+        var (daily, saga) = IntakeContext(new DailyStepBoard(conflict.Id, RiseReset.AddDays(-1), false, RiseReset),
+            conflict, RiseReset.AddHours(-1));
+        var playerFourteen = Guid.NewGuid();
+
+        await saga.Consume(Context(Posted(playerFourteen, MixEnum.RiseArcade, conflict.Id, 950_000, false,
+            RiseReset.AddHours(-1))));
+
+        daily.Verify(d => d.SaveEntry(MixEnum.RiseArcade,
+            It.Is<DailyStepEntry>(e => e.UserId == playerFourteen && e.Source == ChallengeEntrySource.Tool),
+            It.IsAny<CancellationToken>()), Times.Once);
+        daily.Verify(d => d.SaveEntry(MixEnum.Phoenix2, It.IsAny<DailyStepEntry>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DAILY-016")]
+    [Trait("Verifies", "DAILY-008")]
+    public async Task ATooledBrokenPlayOnANormalDayEntersBrokenWithNoPlate()
+    {
+        var s20 = ChartAt(ChartType.Single, 20);
+        var (daily, saga) = IntakeContext(new DailyStepBoard(s20.Id, RiseReset.AddDays(-1), false, RiseReset), s20,
+            RiseReset.AddHours(-2));
+        var playerFifteen = Guid.NewGuid();
+
+        await saga.Consume(Context(Posted(playerFifteen, MixEnum.Rise, s20.Id, 870_000, true,
+            RiseReset.AddHours(-2))));
+
+        daily.Verify(d => d.SaveEntry(MixEnum.Rise,
+            It.Is<DailyStepEntry>(e => e.UserId == playerFifteen && e.Score == (PhoenixScore)870_000 && e.IsBroken
+                                       && e.Plate == null && e.Source == ChallengeEntrySource.Tool),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
     private static Mock<IDailyStepRepository> FreshBoard()
     {
         var daily = new Mock<IDailyStepRepository>();

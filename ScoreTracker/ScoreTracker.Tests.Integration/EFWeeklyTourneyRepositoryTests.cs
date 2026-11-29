@@ -91,6 +91,23 @@ public sealed class EFWeeklyTourneyRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-025")]
+    public async Task SaveEntryRoundTripsAToolsPostedPlayOnRise()
+    {
+        var posted = new WeeklyTournamentEntry(Guid.NewGuid(), Guid.NewGuid(), 905000, null, false, null, 18.2);
+        await BuildRepository().SaveEntry(MixEnum.Rise, posted, ChallengeEntrySource.Tool, wasWithinRange: true,
+            CancellationToken.None);
+
+        var stored = (await BuildRepository().GetEntriesWithSources(MixEnum.Rise, null, CancellationToken.None))
+            .Single(e => e.Entry.UserId == posted.UserId);
+
+        Assert.Equal(ChallengeEntrySource.Tool, stored.Source);
+        Assert.Null(stored.Entry.Plate);
+        Assert.False(stored.Entry.IsBroken);
+        Assert.Equal(905000, (int)stored.Entry.Score);
+    }
+
+    [Fact]
     [Trait("Verifies", "WEEKLY-008")]
     public async Task SaveEntryUpdatesExistingForSameUserAndChart()
     {
@@ -163,6 +180,30 @@ public sealed class EFWeeklyTourneyRepositoryTests : IAsyncLifetime
         Assert.Equal(2, allCharts.Count);
         Assert.Contains(existing, allCharts);
         Assert.Contains(newChart, allCharts);
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-001")]
+    public async Task RiseArcadeAndPhoenix2KeepOneChartsEntriesAndPoolApart()
+    {
+        var conflict = Guid.NewGuid();
+        var playerOne = Guid.NewGuid();
+        var writer = BuildRepository();
+        await writer.RegisterWeeklyChart(MixEnum.RiseArcade, new WeeklyTournamentChart(conflict, Expiration),
+            CancellationToken.None);
+        await writer.RegisterWeeklyChart(MixEnum.Phoenix2, new WeeklyTournamentChart(conflict, Expiration),
+            CancellationToken.None);
+        await writer.SaveEntry(MixEnum.RiseArcade, new WeeklyTournamentEntry(playerOne, conflict, 950000,
+            PhoenixPlate.SuperbGame, false, null, 20.0), ChallengeEntrySource.Manual, wasWithinRange: true,
+            CancellationToken.None);
+        await writer.WriteAlreadyPlayedCharts(MixEnum.Phoenix2, new[] { conflict }, CancellationToken.None);
+
+        var reader = BuildRepository();
+        Assert.Single(await reader.GetEntries(MixEnum.RiseArcade, conflict, CancellationToken.None));
+        Assert.Empty(await reader.GetEntries(MixEnum.Phoenix2, conflict, CancellationToken.None));
+        Assert.Contains(conflict, await reader.GetAlreadyPlayedCharts(MixEnum.Phoenix2, CancellationToken.None));
+        Assert.DoesNotContain(conflict,
+            await reader.GetAlreadyPlayedCharts(MixEnum.RiseArcade, CancellationToken.None));
     }
 
     [Fact]

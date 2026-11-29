@@ -1,6 +1,7 @@
 using MassTransit;
 using MediatR;
 using Microsoft.Extensions.Logging;
+using ScoreTracker.Domain.Events;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.ScoreLedger.Contracts;
 using ScoreTracker.ScoreLedger.Contracts.Commands;
@@ -17,6 +18,7 @@ internal sealed class SittingSaga(
     IDateTimeOffsetAccessor dateTime,
     SittingGate gate,
     IChartRepository charts,
+    IBus bus,
     ILogger<SittingSaga> logger)
     : IRequestHandler<RecordSittingPlaysCommand>,
         IRequestHandler<CloseOpenSittingsCommand>,
@@ -64,6 +66,16 @@ internal sealed class SittingSaga(
             await scheduler.SchedulePublish(now.UtcDateTime + window + ScoreBatchPolicy.DrainBuffer,
                 new CloseSittingCommand(request.UserId, request.Mix, sitting.Key), cancellationToken);
         }
+
+        var judged = request.Plays
+            .Where(p => p.Judgements != null && p.Score != null
+                        && !BestAttemptPolicy.IsWalkOff(p.IsBroken, p.Score, p.Judgements))
+            .Select(p => new JudgedPlaysRecordedEvent.JudgedPlay(p.ChartId, p.Score!.Value,
+                BestAttemptPolicy.PlateFor(p.IsBroken, p.Plate), p.IsBroken, p.PlayedAt))
+            .ToArray();
+        if (judged.Length > 0)
+            await bus.Publish(new JudgedPlaysRecordedEvent(request.UserId, request.Mix, judged),
+                cancellationToken);
     }
 
     public async Task Handle(CloseOpenSittingsCommand request, CancellationToken cancellationToken)

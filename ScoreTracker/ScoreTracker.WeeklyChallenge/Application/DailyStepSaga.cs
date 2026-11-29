@@ -28,6 +28,7 @@ internal sealed class DailyStepSaga(
     ILogger<DailyStepSaga> logger) :
     IConsumer<RotateDailyStepCommand>,
     IConsumer<DailyStepScoreObservedEvent>,
+    IConsumer<JudgedPlaysRecordedEvent>,
     IRequestHandler<RecordDailyStepScoreCommand>,
     IRequestHandler<GetDailyStepQuery, DailyStepBoard?>,
     IRequestHandler<GetDailyStepEntriesQuery, IEnumerable<DailyStepEntry>>,
@@ -65,8 +66,9 @@ internal sealed class DailyStepSaga(
         var (minLevel, maxLevel) = isLimbo
             ? (LimboMinLevel, LimboMaxLevel)
             : (NormalMinLevel, NormalMaxLevel);
+        var doubles = ChartTypeCategory.Double.TypeOn(mix);
         var candidates = chartDict.Values
-            .Where(c => c.Type is ChartType.Single or ChartType.Double
+            .Where(c => (c.Type == ChartType.Single || c.Type == doubles)
                         && (int)c.Level >= minLevel && (int)c.Level <= maxLevel)
             .ToArray();
         if (candidates.Length == 0)
@@ -133,6 +135,22 @@ internal sealed class DailyStepSaga(
         await UpsertEntry(msg.Mix, board, msg.UserId, score, plate, isBroken, ChallengeEntrySource.Official, ct);
     }
 
+    public async Task Consume(ConsumeContext<JudgedPlaysRecordedEvent> context)
+    {
+        var msg = context.Message;
+        var ct = context.CancellationToken;
+        if (msg.Mix.HasOfficialSite()) return;
+
+        var board = await dailySteps.GetCurrentChart(msg.Mix, ct);
+        if (board == null) return;
+        var dayStart = board.ExpirationDate - TimeSpan.FromDays(1);
+        foreach (var play in msg.Plays.Where(p => p.ChartId == board.ChartId
+                                                  && p.PlayedAt >= dayStart && p.PlayedAt < board.ExpirationDate
+                                                  && !(board.IsLimbo && p.IsBroken)))
+            await UpsertEntry(msg.Mix, board, msg.UserId, play.Score, play.Plate, play.IsBroken,
+                ChallengeEntrySource.Tool, ct);
+    }
+
     public async Task Handle(RecordDailyStepScoreCommand request, CancellationToken cancellationToken)
     {
         var board = await dailySteps.GetCurrentChart(request.Mix, cancellationToken);
@@ -154,7 +172,7 @@ internal sealed class DailyStepSaga(
         if (chart == null) return;
         var stats = await playerStats.GetStats(mix, userId, ct);
         var competitiveLevel = chart.Type == ChartType.Single ? stats.SinglesCompetitiveLevel
-            : chart.Type == ChartType.Double ? stats.DoublesCompetitiveLevel
+            : chart.Type == ChartTypeCategory.Double.TypeOn(mix) ? stats.DoublesCompetitiveLevel
             : stats.CompetitiveLevel;
 
         var existing = (await dailySteps.GetEntries(mix, board.ChartId, ct))

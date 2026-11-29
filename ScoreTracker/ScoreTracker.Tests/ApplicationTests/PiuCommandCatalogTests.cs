@@ -20,8 +20,23 @@ public sealed class PiuCommandCatalogTests
         Assert.Equal(4, suggest.Options.Single(o => o.Name == "goal").Choices!.Count);
         Assert.Equal(2, suggest.Options.Single(o => o.Name == "type").Choices!.Count);
         Assert.Equal(3, random.Options.Single(o => o.Name == "type").Choices!.Count);
-        Assert.Equal(2, weekly.Options.Single(o => o.Name == "mix").Choices!.Count);
+        Assert.Equal(4, weekly.Options.Single(o => o.Name == "mix").Choices!.Count);
         Assert.Equal(9, weekly.Options.Single(o => o.Name == "language").Choices!.Count);
+    }
+
+    [Fact]
+    [Trait("Verifies", "FEEDS-001")]
+    public void WeeklyAndDailyOfferTheFourBoardMixesAndTheOfficialDigestKeepsItsTwo()
+    {
+        var register = PiuCommandCatalog.Commands.Single().SubCommandGroups.Single(g => g.Name == "register");
+
+        string[] MixChoices(string feed) => register.SubCommands.Single(s => s.Name == feed).Options
+            .Single(o => o.Name == "mix").Choices!.Select(c => $"{c.Name}={c.Value}").ToArray();
+
+        var boardMixes = new[] { "Phoenix=Phoenix", "Phoenix 2=Phoenix2", "Rise=Rise", "Rise Arcade=RiseArcade" };
+        Assert.Equal(boardMixes, MixChoices("weekly"));
+        Assert.Equal(boardMixes, MixChoices("daily"));
+        Assert.Equal(new[] { "Phoenix=Phoenix", "Phoenix 2=Phoenix2" }, MixChoices("official"));
     }
 
     [Fact]

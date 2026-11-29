@@ -12,7 +12,9 @@ any Phoenix-scored mix. It is how RISE scores arrive as they are played: RISE an
 import from, and the PIU Scores Watcher, a separate Windows app (see IMPORT-004), reads each result screen and posts
 it here; any other tool may post the same way, and the spreadsheet upload and the Record Score form take RISE scores
 too (see SHEET-001, RECORD-001). Each request is checked whole, and one bad play refuses all of it. An accepted play
-goes into the player's play history and raises their record where it beats it. The API gathers a player's plays into
+goes into the player's play history and raises their record where it beats it; on Rise and Rise Arcade a judged play
+also enters that mix's Weekly Charts and Daily Step boards within a minute (see WEEKLY-025, DAILY-016).
+The API gathers a player's plays into
 **sittings**: a sitting is one stored session (see UNDO-001), which the site's sessions fold together with the
 player's other stored sessions (see UNDO-004); a play joins a sitting by its own play time, and a sitting closes by
 when plays last arrived. A sitting is announced once, when the tool closes it with
