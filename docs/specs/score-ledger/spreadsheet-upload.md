@@ -10,7 +10,7 @@ spreadsheet on the Import Scores page: a CSV the console script wrote from their
 site, a spreadsheet they keep themselves on the page's example, or the Account page's Download Scores file edited and
 sent back. The page reads the file against the mix in view, shows what parsed and what failed, and saves on the
 player's word: a passing row becomes the record on its chart even when it is lower, and a broken row can only raise
-one. Rows that fail come back as a file to fix and upload again. This spec also says how every CSV download the site
+one. Rows that fail come back as a file, each with the reason it failed, to fix and upload again. This spec also says how every CSV download the site
 writes this way is encoded. The console script runs on the official PIU site in the player's own browser tab; that
 site's behavior is not described here. The official import, the Scores Watcher and the other ways a mix's scores
 arrive (see IMPORT-002, IMPORT-004), the record a score becomes (see BEST-003), and the older mixes' letter-grade
@@ -63,11 +63,11 @@ the table's order, with that check's reason, and the rows after it MUST still be
 | `Score` | blank: no score; a whole number from 0 to 1,000,000 written as digits, spaces around it ignored, with no grouping marks: that score | "Could not parse Score Column" |
 | `IsBroken` | blank, or no such column: a pass; `true` or `false` in any capitals, spaces around it ignored: broken or not | "Could not parse IsBroken Column" |
 | `Plate` on a broken row | ignored; the row carries no plate | - |
-| `Plate` on a passing row, Phoenix, Phoenix 2 or Rise Arcade | a plate's shorthand (`PG` `UG` `EG` `SG` `MG` `TG` `FG` `RG`, see PSCALC-003) in any capitals, spaces around it ignored; blank is not accepted | "Could not parse row" |
-| `Plate` on a passing row, Rise | `PG`, `FC` or `NM` in any capitals, or the plate code each is stored under (`PG`, `UG`, `SG`, see PSCALC-005); blank: a clear with no mark | "Could not parse row" |
-| `Song` | corrected as SHEET-004 says, then matched with spaces around it ignored and in any capitals; a quoted name may hold commas | "Could not parse row" |
-| `Difficulty` | a chart's difficulty shorthand, read as CATALOG-007 says | "Could not parse row" |
-| the chart | the mix in view's chart of that song, type and level; none is a failure | "Could not parse row" |
+| `Plate` on a passing row, Phoenix, Phoenix 2 or Rise Arcade | a plate's shorthand (`PG` `UG` `EG` `SG` `MG` `TG` `FG` `RG`, see PSCALC-003) in any capitals, spaces around it ignored; blank is not accepted | "Could not parse Plate Column" |
+| `Plate` on a passing row, Rise | `PG`, `FC` or `NM` in any capitals, or the plate code each is stored under (`PG`, `UG`, `SG`, see PSCALC-005); blank: a clear with no mark | "Could not parse Plate Column" |
+| `Song` | corrected as SHEET-004 says, then found on the mix in view as SHEET-017 says; a quoted name may hold commas; blank is not accepted | "Could not parse Song Column" |
+| `Difficulty` | a chart's difficulty shorthand, read as CATALOG-007 says; a co-op may also be written `CoOp`, `Co-Op` or `C` and then its player count, spaces and one `x` allowed between them, in any capitals: `CoOp x2`, `CO-OP x3`, `Co-Op 2`, `C x2` | "Could not parse Difficulty Column" |
+| the chart | the chart of the song SHEET-017 finds, at that type and level, on the mix in view; no song found, or no such chart, is a failure | "Chart not found: {0} {1}", the song as SHEET-004 corrects it and the type and level as a shorthand: `S17`, `D24`, `CoOp2`, `HD20` |
 
 #### Scenario: one unreadable cell
 - **GIVEN** PlayerThree's file has a row for Arcana Force D20 whose IsBroken reads FALSO, and a second row that reads cleanly
@@ -78,7 +78,17 @@ the table's order, with that check's reason, and the rows after it MUST still be
 #### Scenario: a blank plate on a Phoenix 2 pass
 - **GIVEN** PlayerFour's mix in view is Phoenix 2 and their file has a passing row with an empty Plate
 - **WHEN** they upload it
-- **THEN** that row fails with "Could not parse row"
+- **THEN** that row fails with "Could not parse Plate Column"
+
+#### Scenario: a co-op written with an x
+- **GIVEN** PlayerFour's mix in view is Phoenix 2, which holds a CO-OP x2 of `Dual Racing <RED vs BLUE>`
+- **WHEN** they upload a file whose row for that song reads `CoOp x2` under Difficulty
+- **THEN** the row is read as a score on that CO-OP x2
+
+#### Scenario: a level the song does not have
+- **GIVEN** PlayerFour's mix in view is Phoenix 2, which holds Conflict but no Conflict D9
+- **WHEN** they upload a file whose row reads Conflict, D9
+- **THEN** that row fails with "Chart not found: Conflict D9"
 
 ### Requirement: SHEET-004 Song names the upload corrects
 Before a row's song is matched, its name MUST be corrected as the table says, ignoring capitals, so that spellings
@@ -201,7 +211,7 @@ under the columns `Difficulty`, `Song`, `LetterGrade`, `IsBroken`, `Error`, `Sco
 #### Scenario: a song the mix does not have
 - **GIVEN** PlayerEleven's upload failed one row, "Simon Says, EURODANCE!! (feat. Sara☆M)" D24, finding no chart
 - **WHEN** they press Download Failures
-- **THEN** `failedUploads.csv` holds that row with the song name intact and the Error "Could not parse row"
+- **THEN** `failedUploads.csv` holds that row with the song name intact and the Error "Chart not found: Simon Says, EURODANCE!! (feat. Sara☆M) D24"
 
 ### Requirement: SHEET-011 Download Example writes five rows the mix can upload as they are
 Download Example MUST download `piu-scores-example-<mix>.csv`, the mix's name in lower case with its spaces as
@@ -311,3 +321,28 @@ in a spreadsheet program, and each MUST be written as the table says.
 - **WHEN** `failedUploads.csv` is downloaded and opened as UTF-8
 - **THEN** the file begins with the byte-order mark and then the header
 - **AND** the song name reads back whole in one cell
+
+### Requirement: SHEET-017 How a row's song is found on the mix
+A row's song MUST be found among the songs on the mix in view by its `Song` cell, corrected as SHEET-004 says, at the
+first step of the table that finds one; a row no step finds a song for MUST fail as SHEET-003 says.
+
+| Step | The song found |
+|---|---|
+| 1 | the song of that name, spaces around it ignored and in any capitals |
+| 2 | the song an official import reads that name as: one of the official spellings PIU Scores lists against a catalog song, or a song's Korean name (see IMPMAP-006) |
+| 3 | the one song whose name holds the same letters and digits in the same order, in any capitals, every space, punctuation mark and symbol aside; none when two or more songs on the mix do |
+
+#### Scenario: a name missing its space
+- **GIVEN** PlayerSixteen's mix in view is Phoenix 2, which holds a D18 of Yoropiku Pikuyoro ! and no other song with its letters
+- **WHEN** they upload a file whose row reads "Yoropiku Pikuyoro!", D18
+- **THEN** the row is read as a score on Yoropiku Pikuyoro ! D18
+
+#### Scenario: a title as the official site writes it
+- **GIVEN** the catalog holds `나쵸 비치` as the Korean name of `Nacho Beach`, and PlayerSixteen's mix in view is Phoenix 2, which holds a Nacho Beach S12
+- **WHEN** they upload a file whose row reads `나쵸 비치`, S12
+- **THEN** the row is read as a score on Nacho Beach S12
+
+#### Scenario: two songs with the same letters
+- **GIVEN** PlayerSixteen's mix in view holds two songs named "Night Run" and "Night-Run", each with an S10
+- **WHEN** they upload a file whose row reads "NightRun", S10
+- **THEN** that row fails with "Chart not found: NightRun S10"
