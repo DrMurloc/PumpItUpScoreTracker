@@ -531,3 +531,9 @@ mix's board.
 - **WHEN** a tool posts PlayerNine's judged pass on Conflict S20 with `mix` `RiseArcade`
 - **THEN** Conflict S20's leaderboard on the Rise Arcade board lists PlayerNine
 - **AND** its leaderboard on the Phoenix 2 board does not
+
+#### Scenario: a broken play enters the board but not the record
+- **GIVEN** PlayerTen has no entry and no record on this week's Rise S20
+- **WHEN** a tool posts PlayerTen's judged broken play of 870,000 on that S20 with `recordBrokenAsBest` left out
+- **THEN** PlayerTen's S20 entry is 870,000, broken
+- **AND** PlayerTen still has no record on that S20
