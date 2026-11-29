@@ -9,12 +9,6 @@ using ScoreTracker.Domain.Records;
 
 namespace ScoreTracker.ExplorationTests.DiscordCanary;
 
-/// <summary>
-///     Exercises IBotClient.Restart against the real gateway: the replacement client must come
-///     up Connected and still be able to post. Nothing below the exploration workbench touches
-///     a real gateway, so this is the only place the swap itself is proven
-///     (docs/design/discord-overhaul.md §10). Leaves one line in the lab channel per run.
-/// </summary>
 [Collection(DiscordCanaryCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class GatewayRestartCanaryTests
@@ -35,7 +29,6 @@ public sealed class GatewayRestartCanaryTests
 
         await bot.Restart();
 
-        // The replacement identifies afresh; the downtime clock restarted with it.
         await WaitForConnected(bot);
         await bot.SendMessages(new[] { marker }, new[] { DiscordCanaryTests.CanaryChannel!.Value });
 

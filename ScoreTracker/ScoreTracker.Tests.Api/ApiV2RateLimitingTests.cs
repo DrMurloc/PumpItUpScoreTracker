@@ -4,10 +4,6 @@ using ScoreTracker.Web.Security;
 
 namespace ScoreTracker.Tests.Api;
 
-/// <summary>
-///     What the v2 limiter counts a caller by. The ceiling itself is a constant; the partition is
-///     the part that can quietly hand one caller several ceilings.
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed class ApiV2RateLimitingTests
 {
@@ -24,11 +20,8 @@ public sealed class ApiV2RateLimitingTests
         return ApiV2RateLimiting.PartitionKey(ApiCredential.Parse(header));
     }
 
-    /// <summary>
-    ///     Bearer, Bearer with stray whitespace, and the Basic password box are three spellings of
-    ///     one credential. The raw header gave them three buckets of 600 a minute each.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "APIAUTH-008")]
     public void OneKeyIsOneBucketHoweverItIsPresented()
     {
         var bearer = Partition($"Bearer {Key}");
@@ -48,6 +41,7 @@ public sealed class ApiV2RateLimitingTests
     }
 
     [Fact]
+    [Trait("Verifies", "APIAUTH-008")]
     public void APersonalTokenIsItsOwnBucket()
     {
         var token = Guid.NewGuid().ToString();
@@ -56,7 +50,6 @@ public sealed class ApiV2RateLimitingTests
         Assert.NotEqual(Partition(Basic("x", token)), Partition(Basic("x", Guid.NewGuid().ToString())));
     }
 
-    /// <summary>Nothing to partition on shares one bucket: it is about to be rejected anyway.</summary>
     [Theory]
     [InlineData(null)]
     [InlineData("")]

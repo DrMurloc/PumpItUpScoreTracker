@@ -16,12 +16,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The one component for "your score, colored by your standing". Pinned: the color and the
-///     printed standing come from the same standing, a tap opens the popover without reaching the
-///     host, a chart nobody measured renders plain, and the player's saved color system is what
-///     paints it.
-/// </summary>
 public sealed class PeerScoreTests : ComponentTestBase
 {
     private readonly Mock<IUiSettingsAccessor> _settings = new();
@@ -29,8 +23,6 @@ public sealed class PeerScoreTests : ComponentTestBase
     public PeerScoreTests()
     {
         CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
-        // Replaces the base's loose stub before anything resolves it: the preferences read the
-        // color system through this.
         Services.AddSingleton(_settings.Object);
         this.RenderInteractive();
     }
@@ -56,6 +48,8 @@ public sealed class PeerScoreTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-011")]
+    [Trait("Verifies", "PEERS-021")]
     public void PaintsTheScoreAndPrintsThePlaceFromTheSameStanding()
     {
         var cut = Render(972_000, Standing(better: 5));
@@ -66,6 +60,7 @@ public sealed class PeerScoreTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-011")]
     public void AChartNobodyMeasuredRendersPlainAndPrintsNoStanding()
     {
         var cut = Render(972_000, null);
@@ -75,6 +70,7 @@ public sealed class PeerScoreTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-011")]
     public void ABrokenRunIsNeitherPaintedNorATarget()
     {
         var cut = Render(812_000, Standing(better: 5), broken: true);
@@ -85,6 +81,7 @@ public sealed class PeerScoreTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-012")]
     public async Task ATapOpensThePopoverAndDoesNotReachTheHost()
     {
         var hostClicks = 0;
@@ -105,21 +102,14 @@ public sealed class PeerScoreTests : ComponentTestBase
         Assert.Equal("true", cut.Find("[data-testid='peer-score']").GetAttribute("aria-expanded"));
         Assert.Equal(0, hostClicks);
 
-        // Closing by tapping outside stops at the popover too: the click-away layer sits inside
-        // the host's markup, and used to open the tier card's details on its way out.
         await cut.Find(".peer-clickaway").ClickAsync(new MouseEventArgs());
 
         Assert.Equal("false", cut.Find("[data-testid='peer-score']").GetAttribute("aria-expanded"));
         Assert.Equal(0, hostClicks);
     }
 
-    /// <summary>
-    ///     Another player's sessions page paints their scores against the competitive default,
-    ///     whatever the viewer ticked. A viewer who un-ticked everything used to tap a colored,
-    ///     captioned score and read "you have no peer groups selected": the empty state is the
-    ///     standing's to declare, and the setting's only when nothing measured the score.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "PEERS-012")]
     public async Task AMeasuredScoreNeverSaysTheViewerChoseNothing()
     {
         _settings.Setup(s => s.GetSetting(PeerSourceSelection.SettingKey, default, null))
@@ -132,8 +122,8 @@ public sealed class PeerScoreTests : ComponentTestBase
             Assert.True(measured.FindComponent<PeerStandingPopover>().Instance.SourcesChosen));
     }
 
-    /// <summary>The setting decides only for a score nothing measured: that one still says why it is plain.</summary>
     [Fact]
+    [Trait("Verifies", "PEERS-012")]
     public async Task AnUnmeasuredScoreWithNothingTickedSaysSo()
     {
         _settings.Setup(s => s.GetSetting(PeerSourceSelection.SettingKey, default, null))
@@ -146,7 +136,6 @@ public sealed class PeerScoreTests : ComponentTestBase
             Assert.False(unmeasured.FindComponent<PeerStandingPopover>().Instance.SourcesChosen));
     }
 
-    /// <summary>The Table density's Better Than cell opens the score's popover through this (D17).</summary>
     [Fact]
     public async Task AHostCanOpenThePopoverFromItsOwnTrigger()
     {
@@ -159,7 +148,6 @@ public sealed class PeerScoreTests : ComponentTestBase
             Assert.Equal("true", cut.Find("[data-testid='peer-score']").GetAttribute("aria-expanded")));
     }
 
-    /// <summary>MudPopover renders its content through the provider, so the popover needs one in the tree — and one only, per test.</summary>
     private IRenderedFragment RenderWithPopovers(PeerStanding? standing)
     {
         return Render(builder =>
@@ -175,6 +163,7 @@ public sealed class PeerScoreTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-014")]
     public void TheSavedColorSystemIsWhatPaintsIt()
     {
         _settings.Setup(s => s.GetSetting(ScoreColorSettings.SettingKey, default, null))
@@ -187,6 +176,7 @@ public sealed class PeerScoreTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-011")]
     public void ThePerfectGameLinePrintsWhoElseHoldsIt()
     {
         var pg = new PeerStanding(120, 93, 0, 3, 0, Array.Empty<PeerStandingSource>(), null);
@@ -197,19 +187,20 @@ public sealed class PeerScoreTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-016")]
     public void AGradeRuleLightsAScoreNoPeerHasMeasured()
     {
         _settings.Setup(s => s.GetSetting(ScoreColorSettings.SettingKey, default, null))
             .ReturnsAsync(new ScoreColorSettings(ScoreColorSystem.JudgementSpectrum, GlowRule.UnderPointsToNextGrade, 1000)
                 .Serialize());
 
-        // 974,400 is 600 short of S+.
         var cut = Render(974_400, null);
 
         Assert.Contains(ThemeScales.ScoreGlowClass, cut.Find("[data-testid='peer-score']").ClassName);
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-017")]
     public async Task BrighterTheCloserGlowsOnTheScoreAndNeverOnThePopoversHeadline()
     {
         _settings.Setup(s => s.GetSetting(ScoreColorSettings.SettingKey, default, null))
@@ -229,6 +220,7 @@ public sealed class PeerScoreTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-019")]
     public async Task UnderAGradeRuleThePopoverIsToldToSayHowFar()
     {
         _settings.Setup(s => s.GetSetting(ScoreColorSettings.SettingKey, default, null))
@@ -247,6 +239,7 @@ public sealed class PeerScoreTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-017")]
     public void TheGlowIsOneClassAndOffIsOff()
     {
         _settings.Setup(s => s.GetSetting(ScoreColorSettings.SettingKey, default, null))

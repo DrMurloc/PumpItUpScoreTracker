@@ -15,13 +15,6 @@
 
 <PageTitle>@L["Reported comments"]</PageTitle>
 
-@* The site admin's desk: every open report on a public comment, hate and threats escalated out
-   of communities, and — in its own pile so it never crowds a real report — the "I just want
-   attention" hellos, which route here alone. The contents are ON the page because the open
-   report is what grants the read; Open takes you into the thread as well, with a read-only
-   moderator chip for a club you need not belong to. There is deliberately no community-mute
-   here: communities moderate themselves, and the site tools are Remove and the account lock. *@
-
 <MudBreadcrumbs Items="_crumbs" Class="pa-0 mb-2"></MudBreadcrumbs>
 <MudText Typo="Typo.h4" Class="mb-1">@L["Reported comments"]</MudText>
 
@@ -47,8 +40,6 @@ else
     }
     @if (Hellos.Count > 0)
     {
-        @* Its own section, under the real work: nobody should have to read past a hello to find a
-           threat, and nobody should mistake a hello for one. *@
         <MudText Typo="Typo.h6" Class="mb-2 mt-4" data-testid="admin-comments-hellos-heading">@L["Just saying hi"]</MudText>
         <MudText Typo="Typo.caption" Class="mud-text-secondary d-block mb-2">@L["Reported as just wanting attention. Nothing to moderate unless you decide otherwise."]</MudText>
         @foreach (var row in Hellos)
@@ -97,8 +88,6 @@ else
         margin-bottom: 6px;
     }
 
-    /* The reported words, quoted. overflow-wrap for the same reason the tab carries it: a
-       500-character comment can be one 300-character URL. */
     .acr-quoted {
         border-left: 2px solid var(--mud-palette-lines-default);
         padding: 2px 0 2px 10px;
@@ -163,8 +152,6 @@ else
             }
             <span class="acr-reason">@ReasonLabel(row.Reason)</span>
             <MudSpacer></MudSpacer>
-            @* A null NAME is not a null COMMUNITY: comments outlive a deleted club, and labeling
-               an escalated one "Public" would misstate the scope the site admin is judging. *@
             <span class="acr-where">@(row.CommunityId == null ? L["Public"].Value : row.CommunityName?.ToString() ?? L["A deleted community"].Value)</span>
         </div>
         <div class="acr-meta">
@@ -176,9 +163,6 @@ else
         </div>
         @if (row.ReporterSawBody != null)
         {
-            @* Translation launders the thing being detected: the original and what the reporter
-               saw, side by side, or an admin reading one language cannot judge a report filed
-               against another. *@
             <div class="acr-saw-label">@L["What the reporter saw ({0})", row.ReporterSawLocale ?? string.Empty]</div>
             <div class="acr-quoted acr-saw" data-testid="@($"saw-{row.ReportId}")">
                 <CommentTextView Body="row.ReporterSawBody"></CommentTextView>
@@ -196,9 +180,6 @@ else
                        OnClick="() => LockAccount(row)">@L["Lock account"]</MudButton>
             @if (_charts.ContainsKey(row.ChartId))
             {
-                @* Into the thread, anchored on the reported comment. A community comment opens
-                   standing in that club — the tab adds a read-only moderator chip for a club the
-                   site admin need not belong to. No chart in the selected mix, no dialog to host it. *@
                 <MudButton Size="Size.Small" Variant="Variant.Outlined" Disabled="_working"
                            data-testid="@($"open-{row.ReportId}")"
                            OnClick="() => Open(row)">@L["Open"]</MudButton>
@@ -242,18 +223,12 @@ else
             .ToDictionary(chart => chart.Id);
     }
 
-    /// <summary>Removal closes every open report on the comment, so the whole card goes at once.</summary>
     private Task Remove(SiteReportedCommentRecord row) =>
         Dispatch(new RemoveCommentCommand(row.CommentId));
 
     private Task Dismiss(SiteReportedCommentRecord row) =>
         Dispatch(new DismissCommentReportCommand(row.ReportId, CommentReportQueue.Site));
 
-    /// <summary>
-    ///     The site soft ban — the one site-scope sanction, shared with everything else that
-    ///     generates content. Locking may need a rename when the account has no GameTag; that
-    ///     flow lives on /Admin, so this shortcut points there instead of duplicating it.
-    /// </summary>
     private async Task LockAccount(SiteReportedCommentRecord row)
     {
         _working = true;
@@ -273,9 +248,6 @@ else
         }
     }
 
-    // Generic rather than taking IRequest, for the same reason ChartCommentsTab's is: with the
-    // parameter typed as the interface, MediatR binds the non-generic Send and the concrete
-    // command type is erased at the call.
     private async Task Dispatch<TRequest>(TRequest command) where TRequest : IRequest
     {
         _working = true;
@@ -290,7 +262,6 @@ else
         }
         finally
         {
-            // An unexpected failure that skipped this would leave every button dead until refresh.
             _working = false;
         }
     }

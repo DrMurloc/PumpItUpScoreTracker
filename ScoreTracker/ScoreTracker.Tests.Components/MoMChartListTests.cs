@@ -11,11 +11,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The session's charts in three densities (D21, D23, D31): the bubble before the jacket, the
-///     stacked score, the session points in the corner, no play button anywhere, and every density
-///     opening the same chart from its jacket.
-/// </summary>
 public sealed class MoMChartListTests : ComponentTestBase
 {
     public MoMChartListTests() => SetRendererInfo(new RendererInfo("Server", true));
@@ -33,6 +28,8 @@ public sealed class MoMChartListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-012")]
+    [Trait("Verifies", "MOMBRK-014")]
     public void ComfortableIsTheJacketCardWithTheStackedScoreAndThePointsChip()
     {
         var cut = Render(UiDensity.Comfortable);
@@ -44,12 +41,14 @@ public sealed class MoMChartListTests : ComponentTestBase
         Assert.Contains("1,528 pts", cards[0].QuerySelector(".hl-card-gain")!.TextContent);
         Assert.Contains("at 0:00", cards[0].TextContent);
         Assert.Contains("closing chart", cards[2].TextContent);
-        Assert.Contains("▲ 24.0", cards[1].TextContent); // Adrenaline Blaster carries a balance bump
+        Assert.Contains("▲ 24.0", cards[1].TextContent);
         Assert.Empty(cut.FindAll(".tier-chart-card-play"));
         Assert.DoesNotContain("AutoPlay", cut.Markup);
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-012")]
+    [Trait("Verifies", "MOMBRK-013")]
     public void CompactIsTheStickerWithTheGradeAndThePointsAndASecondLineForAnUnprintedSort()
     {
         var plain = Render(UiDensity.Compact);
@@ -63,21 +62,23 @@ public sealed class MoMChartListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-012")]
+    [Trait("Verifies", "MOMBRK-013")]
     public void TableKeepsThePlayOrderNumberWhateverTheSort()
     {
         var cut = Render(UiDensity.Table, MoMChartList.ChartSort.Points);
 
         var rows = cut.FindAll("[data-testid=mom-chart-row]");
         Assert.Equal(3, rows.Count);
-        Assert.Contains("Gargoyle", rows[0].TextContent); // most points first
-        Assert.Equal("3", rows[0].QuerySelector("td")!.TextContent); // but it was played third
+        Assert.Contains("Gargoyle", rows[0].TextContent);
+        Assert.Equal("3", rows[0].QuerySelector("td")!.TextContent);
         Assert.Contains("sorted", cut.FindAll("th").First(th => th.TextContent.Contains("Points")).ClassList);
-        // Bubble before jacket in the chart cell.
         var images = rows[0].QuerySelectorAll("img").Select(i => i.GetAttribute("src") ?? string.Empty).ToList();
         Assert.True(images.FindIndex(s => s.Contains("difficulty")) < images.FindIndex(s => s.Contains("Gargoyle")));
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-014")]
     public async Task EveryDensityOpensTheChartFromItsJacket()
     {
         foreach (var (density, selector) in new[]

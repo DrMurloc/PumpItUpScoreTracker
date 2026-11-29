@@ -8,10 +8,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     The Tool aggregate's invariants: the listing flow, and the gate on entering PIUGame-session
-///     mode. Both live in the aggregate rather than in a handler because a handler is one caller.
-/// </summary>
 public sealed class ToolTests
 {
     private static readonly DateTimeOffset Now = new(2026, 8, 1, 12, 0, 0, TimeSpan.Zero);
@@ -22,10 +18,6 @@ public sealed class ToolTests
         return Tool.Create(Guid.NewGuid(), Guid.NewGuid(), Name.From("Pumbility Planner"), Now);
     }
 
-    /// <summary>
-    ///     A tool that has cleared everything listing needs: a description, a source players can
-    ///     read, and a maker who can be reached.
-    /// </summary>
     private static Tool ListedTool()
     {
         var tool = SourcedTool();
@@ -36,6 +28,9 @@ public sealed class ToolTests
     }
 
     [Fact]
+    [Trait("Verifies", "CONSOLE-005")]
+    [Trait("Verifies", "REVIEW-002")]
+    [Trait("Verifies", "SHARE-005")]
     public void ANewToolStartsPrivateAndFullyFunctional()
     {
         var tool = NewTool();
@@ -45,9 +40,8 @@ public sealed class ToolTests
         Assert.True(tool.AcceptsAllToolsShare);
     }
 
-    // Players read the description before deciding to connect; listing without one asks them to
-    // trust a name alone.
     [Fact]
+    [Trait("Verifies", "REVIEW-003")]
     public void ListingWithoutADescriptionIsRefused()
     {
         var tool = NewTool();
@@ -56,6 +50,7 @@ public sealed class ToolTests
     }
 
     [Fact]
+    [Trait("Verifies", "REVIEW-005")]
     public void ApprovalMovesAToolIntoTheDirectoryAndClearsAnyPriorRejection()
     {
         var tool = SourcedTool();
@@ -71,6 +66,7 @@ public sealed class ToolTests
     }
 
     [Fact]
+    [Trait("Verifies", "REVIEW-006")]
     public void RejectionNeedsAReasonTheMakerCanActOn()
     {
         var tool = SourcedTool();
@@ -81,14 +77,16 @@ public sealed class ToolTests
     }
 
     [Fact]
+    [Trait("Verifies", "REVIEW-005")]
+    [Trait("Verifies", "REVIEW-006")]
     public void OnlyAToolAwaitingReviewCanBeApprovedOrRejected()
     {
         Assert.Throws<ToolListingException>(() => NewTool().Approve(Now));
         Assert.Throws<ToolListingException>(() => NewTool().Reject("no"));
     }
 
-    // A maker could otherwise pass review as one thing and rename to another the next day.
     [Fact]
+    [Trait("Verifies", "REVIEW-007")]
     public void RenamingAListedToolSendsItBackForReview()
     {
         var tool = ListedTool();
@@ -100,6 +98,7 @@ public sealed class ToolTests
     }
 
     [Fact]
+    [Trait("Verifies", "REVIEW-007")]
     public void RewritingTheDescriptionAlsoSendsItBackForReview()
     {
         var tool = ListedTool();
@@ -110,6 +109,7 @@ public sealed class ToolTests
     }
 
     [Fact]
+    [Trait("Verifies", "REVIEW-007")]
     public void SavingAListedToolWithoutChangingWhatPlayersSeeKeepsItListed()
     {
         var tool = ListedTool();
@@ -133,8 +133,9 @@ public sealed class ToolTests
         Assert.Equal(mode, tool.WebhookMode);
     }
 
-    // The players already connected agreed to score reads, not to handing over a piugame session.
     [Fact]
+    [Trait("Verifies", "HOOKS-003")]
+    [Trait("Verifies", "PGSESS-006")]
     public void EnteringSessionModeWithPlayersConnectedIsRefused()
     {
         var tool = NewTool();
@@ -148,6 +149,8 @@ public sealed class ToolTests
     }
 
     [Fact]
+    [Trait("Verifies", "HOOKS-003")]
+    [Trait("Verifies", "PGSESS-006")]
     public void EnteringSessionModeWithNobodyConnectedIsAllowed()
     {
         var tool = NewTool();
@@ -158,9 +161,8 @@ public sealed class ToolTests
         Assert.True(tool.RequiresExplicitShare);
     }
 
-    // Staying in session mode is not entering it; a maker who is already there can still edit
-    // the URL without disconnecting their players first.
     [Fact]
+    [Trait("Verifies", "PGSESS-006")]
     public void StayingInSessionModeIsNotGatedOnPlayerCount()
     {
         var tool = NewTool();
@@ -172,6 +174,7 @@ public sealed class ToolTests
     }
 
     [Fact]
+    [Trait("Verifies", "PGSESS-006")]
     public void LeavingSessionModeIsAlwaysAllowed()
     {
         var tool = NewTool();
@@ -184,12 +187,14 @@ public sealed class ToolTests
     }
 
     [Fact]
+    [Trait("Verifies", "HOOKS-002")]
     public void ADeliveryModeNeedsSomewhereToDeliver()
     {
         Assert.Throws<ToolWebhookModeException>(() => NewTool().SetWebhook(WebhookMode.ScorePush, null, 0, hasOutboundHeader: true));
     }
 
     [Fact]
+    [Trait("Verifies", "HOOKS-002")]
     public void TurningDeliveryOffClearsTheUrl()
     {
         var tool = NewTool();
@@ -201,6 +206,7 @@ public sealed class ToolTests
     }
 
     [Fact]
+    [Trait("Verifies", "HOOKS-014")]
     public void MixSubscriptionsReplaceRatherThanAccumulate()
     {
         var tool = NewTool();
@@ -211,9 +217,9 @@ public sealed class ToolTests
         Assert.Equal(new[] { MixEnum.FiestaEx }, tool.Mixes.ToArray());
     }
 
-    // A configured URL is a claim. Until the endpoint echoes our challenge it is not a destination,
-    // and every delivery path asks CanDeliver rather than asking whether a URL is set.
     [Fact]
+    [Trait("Verifies", "HOOKS-013")]
+    [Trait("Verifies", "PGSESS-001")]
     public void AConfiguredButUnverifiedUrlDeliversNothing()
     {
         var tool = NewTool();
@@ -226,8 +232,10 @@ public sealed class ToolTests
         Assert.True(tool.CanDeliver);
     }
 
-    // Verify once and swap to anything would make the whole handshake decorative.
     [Fact]
+    [Trait("Verifies", "HOOKS-009")]
+    [Trait("Verifies", "HOOKS-013")]
+    [Trait("Verifies", "PGSESS-001")]
     public void ChangingTheUrlClearsVerification()
     {
         var tool = NewTool();
@@ -241,9 +249,8 @@ public sealed class ToolTests
         Assert.False(tool.CanDeliver);
     }
 
-    // Changing only the mode is not changing the destination, so re-proving the same URL would be
-    // ceremony — and ceremony is what makes people paste a URL they have not read.
     [Fact]
+    [Trait("Verifies", "HOOKS-009")]
     public void ChangingModeWithTheSameUrlKeepsVerification()
     {
         var tool = NewTool();
@@ -255,8 +262,8 @@ public sealed class ToolTests
         Assert.Equal(Now, tool.WebhookUrlVerifiedAt);
     }
 
-    // Turning delivery off drops the URL, so there is nothing left that was proven.
     [Fact]
+    [Trait("Verifies", "HOOKS-013")]
     public void TurningDeliveryOffClearsVerification()
     {
         var tool = NewTool();
@@ -269,9 +276,9 @@ public sealed class ToolTests
         Assert.False(tool.CanDeliver);
     }
 
-    // The mode that hands over a live piugame key needs the maker's endpoint to be able to tell our
-    // call from anyone else's. The other modes do not — that risk is the maker's own system.
     [Fact]
+    [Trait("Verifies", "HOOKS-003")]
+    [Trait("Verifies", "PGSESS-006")]
     public void SessionModeNeedsAnOutboundHeader()
     {
         var tool = NewTool();
@@ -301,9 +308,8 @@ public sealed class ToolTests
         Assert.Throws<ToolWebhookModeException>(() => NewTool().MarkWebhookVerified(Now));
     }
 
-    // Entry-only, like the zero-players rule. PIU Tracker was seeded straight into session mode by
-    // migration and has no header; without this its own maker cannot edit its description.
     [Fact]
+    [Trait("Verifies", "PGSESS-006")]
     public void AToolAlreadyInSessionModeCanStillBeEditedWithoutAHeader()
     {
         var tool = NewTool();
@@ -316,7 +322,6 @@ public sealed class ToolTests
 
     private static readonly Uri Repository = new("https://github.com/errlena/pumbility-planner");
 
-    /// <summary>A tool with a source link players can read, as listing asks for.</summary>
     private static Tool SourcedTool()
     {
         return Tool.Create(Guid.NewGuid(), Guid.NewGuid(), Name.From("Pumbility Planner"), Now,
@@ -324,6 +329,7 @@ public sealed class ToolTests
     }
 
     [Fact]
+    [Trait("Verifies", "SHARE-003")]
     public void ANewToolCannotTakePlayersUntilItsMakerLinksDiscord()
     {
         var tool = NewTool();
@@ -332,7 +338,6 @@ public sealed class ToolTests
         Assert.True(tool.CanTakePlayers(makerHasDiscord: true));
     }
 
-    // A linked maker is the whole requirement; nothing about the source is asked for.
     [Fact]
     public void ALinkedMakersToolTakesPlayersWithNoSourcePublished()
     {
@@ -342,9 +347,8 @@ public sealed class ToolTests
         Assert.True(tool.CanTakePlayers(makerHasDiscord: true));
     }
 
-    // The repository is printed beside the tool in the directory, so swapping it after approval is
-    // renaming wearing a different hat.
     [Fact]
+    [Trait("Verifies", "REVIEW-007")]
     public void ChangingTheRepositoryOfAListedToolReturnsItToReview()
     {
         var tool = ListedTool();
@@ -361,6 +365,7 @@ public sealed class ToolTests
     [InlineData("https://gitlab.com/errlena/planner", "errlena")]
     [InlineData("https://codeberg.org/errlena/planner/", "errlena")]
     [InlineData("https://git.example.test/errlena", "errlena")]
+    [Trait("Verifies", "REVIEW-004")]
     public void TheRepositoryOwnerIsTheFirstPathSegment(string url, string expected)
     {
         var tool = Tool.Create(Guid.NewGuid(), Guid.NewGuid(), Name.From("Planner"), Now,
@@ -378,9 +383,8 @@ public sealed class ToolTests
         Assert.Null(tool.RepositoryOwner);
     }
 
-    // PIU Tracker arrived Public with 653 migrated players before any maker requirement existed,
-    // and they stay connected whatever becomes of one account setting on its maker's side.
     [Fact]
+    [Trait("Verifies", "SHARE-003")]
     public void TheGrandfatheredToolTakesPlayersWithoutALinkedDiscord()
     {
         var tool = Tool.Create(GrandfatheredTools.PiuTracker, Guid.NewGuid(),
@@ -389,8 +393,8 @@ public sealed class ToolTests
         Assert.True(tool.CanTakePlayers(makerHasDiscord: false));
     }
 
-    // A listing-only tool is nothing but a pointer, so the pointer has to point somewhere.
     [Fact]
+    [Trait("Verifies", "REVIEW-003")]
     public void AListingOnlyToolCannotBeListedWithoutALink()
     {
         var tool = Tool.Create(Guid.NewGuid(), Guid.NewGuid(), Name.From("Pumpout"), Now,
@@ -401,6 +405,7 @@ public sealed class ToolTests
     }
 
     [Fact]
+    [Trait("Verifies", "REVIEW-003")]
     public void AListingOnlyToolWithALinkCanBeListed()
     {
         var tool = Tool.Create(Guid.NewGuid(), Guid.NewGuid(), Name.From("Pumpout"), Now,
@@ -413,8 +418,8 @@ public sealed class ToolTests
         Assert.Equal(ToolVisibility.PendingApproval, tool.Visibility);
     }
 
-    // An integrated tool is reached through Connect, not through a link, so it needs no Url.
     [Fact]
+    [Trait("Verifies", "REVIEW-003")]
     public void AnIntegratedToolNeedsNoLinkToBeListed()
     {
         var tool = SourcedTool();
@@ -426,12 +431,14 @@ public sealed class ToolTests
     }
 
     [Fact]
+    [Trait("Verifies", "CONSOLE-005")]
     public void AToolDefaultsToReadingScores()
     {
         Assert.Equal(ToolKind.Integrated, NewTool().Kind);
     }
 
     [Fact]
+    [Trait("Verifies", "REVIEW-003")]
     public void AListedToolStillNeedsADescription()
     {
         var tool = SourcedTool();
@@ -439,8 +446,8 @@ public sealed class ToolTests
         Assert.Throws<ToolListingException>(() => tool.RequestListing(makerHasDiscord: true));
     }
 
-    // The source is read by a person at review, so there has to be one to read.
     [Fact]
+    [Trait("Verifies", "REVIEW-003")]
     public void ListingNeedsASourceLink()
     {
         var tool = NewTool();
@@ -449,8 +456,8 @@ public sealed class ToolTests
         Assert.Throws<ToolListingException>(() => tool.RequestListing(makerHasDiscord: true));
     }
 
-    // A listed tool invites every player on the site, so its maker has to be reachable.
     [Fact]
+    [Trait("Verifies", "REVIEW-003")]
     public void ListingNeedsTheMakersDiscordLinked()
     {
         var tool = NewTool();
@@ -459,8 +466,8 @@ public sealed class ToolTests
         Assert.Throws<ToolDiscordRequiredException>(() => tool.RequestListing(makerHasDiscord: false));
     }
 
-    // Nothing checks the link any more; a person reads it at review.
     [Fact]
+    [Trait("Verifies", "REVIEW-003")]
     public void AnUncheckedSourceLinkIsEnoughToAskToBeListed()
     {
         var tool = NewTool();

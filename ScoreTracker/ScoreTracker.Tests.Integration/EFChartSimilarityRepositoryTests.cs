@@ -22,21 +22,18 @@ public sealed class EFChartSimilarityRepositoryTests : IAsyncLifetime
 
     private static readonly DateTimeOffset ComputedAt = new(2026, 7, 14, 12, 0, 0, TimeSpan.Zero);
 
-    // These tests are about persistence, not about what a pair matched on.
     private static readonly SharedBadgeCoverage[] NoBadges = Array.Empty<SharedBadgeCoverage>();
 
     private EFChartSimilarityRepository BuildRepository() => new(_fixture.DbContextFactory);
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-017")]
     public async Task ReplaceEdgesAndGetEdgesRoundTripPreservesTheSignalBreakdown()
     {
         var seeder = new TestDataSeeder(_fixture.DbContextFactory);
         var chart = await seeder.SeedChartAsync();
         var neighbor = await seeder.SeedChartAsync();
 
-        // The shelf names what a pair matched on, so the sub-scores and the shared badges
-        // are product data and must survive the SignalsJson round trip in order — not just
-        // the headline score.
         var edge = new ChartSimilarityEdge(neighbor, 0.87, SkillScore: 0.91, IntensityScore: 0.75,
             SharedBadges: new[]
             {
@@ -59,10 +56,9 @@ public sealed class EFChartSimilarityRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-003")]
     public async Task ReplaceEdgesIsWholesalePerChart()
     {
-        // The nightly job recomputes the full top-K — a neighbor absent from the new set is
-        // stale by definition and must not survive the rebuild.
         var seeder = new TestDataSeeder(_fixture.DbContextFactory);
         var chart = await seeder.SeedChartAsync();
         var oldNeighbor = await seeder.SeedChartAsync();
@@ -82,6 +78,7 @@ public sealed class EFChartSimilarityRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-017")]
     public async Task GetEdgesReturnsBestMatchFirstAndOnlyTheRequestedMix()
     {
         var seeder = new TestDataSeeder(_fixture.DbContextFactory);

@@ -18,23 +18,6 @@ using ScoreTracker.SharedKernel.Models;
 
 namespace ScoreTracker.Rivals.Application;
 
-/// <summary>
-///     Rivals' implementation of the published <see cref="IPeerStandingReader" />
-///     (docs/design/peers-abstraction.md §4.2), and the handler for the three peer-shaped contract
-///     queries. This vertical hosts it because it is the one that can already see every source:
-///     its own edges, the communities through <see cref="ICommunityReader" />, the competitive band
-///     through <see cref="IPlayerStatsReader" />, and PUMBILITY peers through PlayerProgress's
-///     contract. It moves with the peer abstraction when a Peers vertical exists.
-///     <para>
-///         Caching is where the 2026-07-10 incident lives: the competitive band is cached per mix,
-///         type and half-level bucket so viewers share it; community members per community; and
-///         the peers' scores per chart by the peer SET — the resolved players, the subject put
-///         back — so two players in one band share one read, a rival added a minute ago changes
-///         the key and is read at once, and a folder revisited costs nothing (D33). The roster's
-///         two bulk reads ride the same key. The subject's OWN bests are always read fresh — an
-///         import recolors the page at once.
-///     </para>
-/// </summary>
 internal sealed class PeerStandingReader : IPeerStandingReader,
     IRequestHandler<GetPeerStandingsQuery, IReadOnlyDictionary<Guid, PeerStanding>>,
     IRequestHandler<GetPeerStandingsForScoresQuery, IReadOnlyDictionary<ScoreOnChart, PeerStanding>>,
@@ -85,8 +68,6 @@ internal sealed class PeerStandingReader : IPeerStandingReader,
         var viewer = _currentUser.IsLoggedIn ? _currentUser.User.Id : (Guid?)null;
         var subject = request.SubjectUserId ?? viewer;
         if (subject == null) return Task.FromResult(Empty);
-        // The peer choice is personal (D19): only the subject reads their own; anyone else looking
-        // at them gets the competitive default, which is anonymous and public.
         var selection = subject == viewer ? null : PeerSourceSelection.Default;
         return GetStandings(subject.Value, request.Mix, request.ChartIds, selection, cancellationToken);
     }
@@ -105,12 +86,10 @@ internal sealed class PeerStandingReader : IPeerStandingReader,
         IReadOnlyCollection<Guid> chartIds, PeerSourceSelection? selection = null,
         CancellationToken cancellationToken = default)
     {
-        // Era scores are letter grades and never rank on the million scale.
         if (chartIds.Count == 0 || mix.UsesLegacyScoring()) return Empty;
         selection ??= await ReadSelection(userId, cancellationToken);
         if (!selection.Any) return Empty;
 
-        // The subject's own bests are always read fresh: an import recolors the page at once.
         var bests = (await _scores.GetBestScores(mix, userId, cancellationToken))
             .Where(b => b.Score != null && !b.IsBroken && chartIds.Contains(b.ChartId))
             .Select(b => new ScoreOnChart(b.ChartId, (int)b.Score!.Value))
@@ -168,13 +147,8 @@ internal sealed class PeerStandingReader : IPeerStandingReader,
         var myLevel = LevelOn(myStats, dimension);
         if (!selection.Any) return new PeerList(Array.Empty<PeerListEntry>(), Array.Empty<RivalSubject>(), 0, myLevel);
 
-        // The list is sorted on one dimension, so its band is that dimension's; the combined level
-        // has no PUMBILITY pool of its own, so Combined draws both types' peers.
         var peers = await ResolvePeers(me, request.Mix, dimension, selection, cancellationToken,
             forRoster: true);
-        // The two bulk reads — every peer's account and stats — are the widget's whole cost and
-        // ran on every dashboard load. Read with the viewer put back and cached by the peer set
-        // for the scores' fifteen minutes: a band shares one read, a new rival changes the key.
         var readIds = peers.Union.Where(v => v.UserId != null).Select(v => v.UserId!.Value)
             .Append(me).Distinct().ToArray();
         var setKey = PeerSetKey(peers, me);
@@ -256,8 +230,6 @@ internal sealed class PeerStandingReader : IPeerStandingReader,
         return new PeerSourceCatalog(options);
     }
 
-    // ---------------------------------------------------------------- resolution
-
     private static readonly IReadOnlyDictionary<Guid, PeerStanding> Empty = new Dictionary<Guid, PeerStanding>();
     private static readonly IReadOnlyDictionary<ScoreOnChart, PeerStanding> EmptyScores =
         new Dictionary<ScoreOnChart, PeerStanding>();
@@ -271,7 +243,6 @@ internal sealed class PeerStandingReader : IPeerStandingReader,
             : null);
     }
 
-    /// <summary>The resolved sources for one chart type, the subject removed from every set.</summary>
     private sealed class ResolvedPeers
     {
         public List<PeerStandingCalculator.SourceMembers> Sources { get; } = new();
@@ -283,7 +254,6 @@ internal sealed class PeerStandingReader : IPeerStandingReader,
         public bool Has(PeerSourceKind kind, Guid id) =>
             Sources.Any(s => s.Kind == kind && s.Members.Contains(PeerVoice.Account(id)));
 
-        /// <summary>A member of one of your clubs — World and a country are communities, not clubs (D34).</summary>
         public bool IsClubmate(Guid id) =>
             Sources.Any(s => s.Kind == PeerSourceKind.Community && !s.IsRegional && !s.IsWorld
                              && s.Members.Contains(PeerVoice.Account(id)));
@@ -303,11 +273,6 @@ internal sealed class PeerStandingReader : IPeerStandingReader,
         }
     }
 
-    /// <summary>
-    ///     <paramref name="chartType" /> picks the band and the PUMBILITY pool; a null type is the
-    ///     roster's Combined dimension. Co-op and the performance types have no competitive side, so
-    ///     those two sources contribute nothing there and the rivals and communities carry the chart.
-    /// </summary>
     private async Task<ResolvedPeers> ResolvePeers(Guid userId, MixEnum mix, ChartType? chartType,
         PeerSourceSelection selection, CancellationToken cancellationToken, bool forRoster = false)
     {
@@ -344,8 +309,6 @@ internal sealed class PeerStandingReader : IPeerStandingReader,
                 false, await CompetitiveBand(mix, bandType, stats, userId, cancellationToken)));
         }
 
-        // The PUMBILITY read is the viewer's own sweep (D31 leaves them out already), so it only
-        // answers for the current user — which every caller that ticks it is.
         if (selection.Pumbility && mix.UsesPhoenix2Pumbility() && _currentUser.IsLoggedIn &&
             _currentUser.User.Id == userId && (forRoster || bandType != null))
         {
@@ -359,17 +322,9 @@ internal sealed class PeerStandingReader : IPeerStandingReader,
         return peers;
     }
 
-    /// <summary>
-    ///     The band a chart of this type is placed in: the mix's own Singles or Doubles type, so a
-    ///     RISE half-double meets its doubles peers. Any other type has no band.
-    /// </summary>
     private static ChartType? BandTypeFor(MixEnum mix, ChartType? chartType) =>
         chartType == PumbilityPools.SinglesOn(mix) || chartType == PumbilityPools.DoublesOn(mix) ? chartType : null;
 
-    /// <summary>
-    ///     A dimension a caller names as the mix fills that folder: a Singles- or Doubles-folder
-    ///     type answers the mix's own, so a roster asked for Doubles on RISE reads its half-doubles.
-    /// </summary>
     private static ChartType? OnMix(MixEnum mix, ChartType? type) => type?.Category() switch
     {
         ChartTypeCategory.Single => PumbilityPools.SinglesOn(mix),
@@ -387,7 +342,6 @@ internal sealed class PeerStandingReader : IPeerStandingReader,
         _ => stats.CompetitiveLevel
     };
 
-    /// <summary>Half-level buckets, exactly as the retired cohort machinery shared them across viewers.</summary>
     private static double Bucket(double competitiveLevel) =>
         Math.Round(competitiveLevel * 2, MidpointRounding.AwayFromZero) / 2.0;
 
@@ -427,16 +381,12 @@ internal sealed class PeerStandingReader : IPeerStandingReader,
         return members.Where(id => id != exclude).Select(PeerVoice.Account).ToHashSet();
     }
 
-    // ---------------------------------------------------------------- scores
-
-    /// <summary>One chart's peer rows: the passes (site and board), and who only broke it.</summary>
     private sealed record ChartRows(IReadOnlyList<PeerStandingCalculator.PeerPass> Passes,
         IReadOnlySet<PeerVoice> Broken, DateTimeOffset? OfficialAsOf)
     {
         public static ChartRows None { get; } =
             new(Array.Empty<PeerStandingCalculator.PeerPass>(), new HashSet<PeerVoice>(), null);
 
-        /// <summary>The rows are read with the subject put back so a band can share them; their own comes out here.</summary>
         public ChartRows Without(PeerVoice subject) =>
             Passes.All(p => p.PlayerKey != subject) && !Broken.Contains(subject)
                 ? this
@@ -444,26 +394,12 @@ internal sealed class PeerStandingReader : IPeerStandingReader,
                     Broken.Where(voice => voice != subject).ToHashSet(), OfficialAsOf);
     }
 
-    /// <summary>
-    ///     The cache's identity: a digest of the peer set with the subject put back. Two players in
-    ///     one band resolve to the same set once each is put back; a rival added a minute ago is a
-    ///     different set. Sixteen bytes of SHA-256 rather than a hash code, because a collision
-    ///     here would serve another set's rows without a word.
-    /// </summary>
     private static string PeerSetKey(ResolvedPeers peers, Guid subject)
     {
-        // The subject goes back in as a voice, not as a bare id: two players in one band only
-        // collapse onto the same key when their own row is spelled the way the band spells them.
         var ids = peers.Union.Append(PeerVoice.Account(subject)).Select(v => v.ToString()).Distinct().Order();
         return Convert.ToHexString(SHA256.HashData(Encoding.ASCII.GetBytes(string.Join(",", ids))), 0, 16);
     }
 
-    /// <summary>
-    ///     Cached per mix, peer set and chart, so the read only reaches the ledger for the charts
-    ///     nobody with this peer set has seen lately — the shape that keeps a folder revisit free.
-    ///     The subject is read along with their peers so the rows are the SET's, not the viewer's:
-    ///     the compute takes their own row back out (<see cref="ChartRows.Without" />).
-    /// </summary>
     private async Task<IReadOnlyDictionary<Guid, ChartRows>> ReadRows(Guid userId, MixEnum mix,
         ResolvedPeers peers, IReadOnlyCollection<Guid> chartIds, CancellationToken cancellationToken)
     {
@@ -492,19 +428,12 @@ internal sealed class PeerStandingReader : IPeerStandingReader,
 
         DateTimeOffset? asOf = null;
 
-        // The PUMBILITY source can carry players the official board is the only record of (D59).
-        // Their passes come off the mirror exactly as a ghost rival's do, so they count toward the
-        // same "N of M peers" the site half does — without this they would sit in the denominator
-        // and never be able to appear in the numerator.
         var boardVoices = peers.Union.Where(v => v.IsFromBoard && v.RivalEdgeId == null)
             .ToDictionary(v => v.BoardPlayerId);
         if (boardVoices.Count > 0)
         {
             var board = await _official.GetBoardScoresOn(mix, boardVoices.Keys.ToArray(), missing,
                 cancellationToken);
-            // The asterisk their rows put on the standing needs a date under it, and this is
-            // where it comes from on the ordinary path: most players have no ghost rivals, and
-            // the ghost branch below was the only thing setting it (D37).
             asOf ??= board.AsOf;
             foreach (var row in board.Scores)
             {
@@ -515,7 +444,6 @@ internal sealed class PeerStandingReader : IPeerStandingReader,
 
         if (peers.Ghosts.Count > 0)
         {
-            // Site rivals are already in the union read; only the ghosts' board placements are new.
             var official = await _rivalScores.Read(peers.Ghosts, mix, missing, cancellationToken);
             asOf ??= official.OfficialAsOf;
             foreach (var (chartId, rows) in official.ByChart)
@@ -550,9 +478,6 @@ internal sealed class PeerStandingReader : IPeerStandingReader,
         return set;
     }
 
-    // A peer set's rows are Viewer keys: a set may be the viewer's rivals, whose scores flip with
-    // the seasonal view (docs/design/seasons.md D6), and a band's bucket is the only set-free key
-    // in this reader.
     private static string RowsKey(MixEnum mix, string setKey, Guid chartId) =>
         CacheKeys.Viewer(nameof(PeerStandingReader), mix, SeasonId.AllTime, "Rows", setKey, chartId);
 }

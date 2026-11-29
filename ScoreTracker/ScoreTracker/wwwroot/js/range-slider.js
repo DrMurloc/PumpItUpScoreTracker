@@ -1,15 +1,3 @@
-// The dual-thumb range control (Components/RangeSlider.razor, docs/design/charts-srp.md).
-//
-// Blazor renders the committed range and hears one `change` per release. Everything between
-// the first touch and that release is painted here, from the inputs' own values, because a
-// server round-trip per `input` event puts the thumb's position on the wire: the answer
-// carries a value one latency old, Blazor writes it back onto the input, and the thumb is
-// pulled backwards under the finger for as long as the drag lasts. A drag across a wide scale
-// is also hundreds of events, which is not something a phone on a slow link should be sending.
-//
-// Nothing here formats a value. A scale whose readout is not just a number (a clock, a grade,
-// a tier name) hands down data-range-labels — C#'s wording for every stop on the track.
-
 const DASH = ' – ';
 const TRAVEL = '(100% - var(--range-thumb))';
 const HALF = 'var(--range-thumb) / 2';
@@ -24,7 +12,6 @@ export function attach(root) {
 
     root.dataset.rangeAttached = '1';
 
-    // What Blazor last rendered into the readout, kept for a drag that nets out (see settle).
     let resting = null;
     let committed = true;
     let labels = null;
@@ -36,7 +23,6 @@ export function attach(root) {
         paint();
     });
 
-    // A `change` means Blazor is about to re-render the readout in its own words.
     root.addEventListener('change', () => {
         committed = true;
         resting = null;
@@ -46,9 +32,6 @@ export function attach(root) {
     root.addEventListener('pointercancel', settle);
     root.addEventListener('touchend', settle);
 
-    // A drag that ends where it started fires no `change`, so no render comes to take the
-    // live pair back down — and where the caller supplied its own wording ("Any"), the pair
-    // is not what belongs there.
     function settle() {
         setTimeout(() => {
             if (!committed && resting !== null) readout.textContent = resting;
@@ -57,8 +40,6 @@ export function attach(root) {
     }
 
     function paint() {
-        // Read the extents every time: a slider whose scale is fetched (the drawer's BPM and
-        // note-count ranges) is rendered before its Min and Max are known.
         const min = Number(root.dataset.rangeMin);
         const max = Number(root.dataset.rangeMax);
         const span = max - min;
@@ -68,9 +49,6 @@ export function attach(root) {
         const low = Math.min(a, b);
         const high = Math.max(a, b);
 
-        // Both ends measure along the thumb's travel rather than the box, because a thumb's
-        // centre never reaches either end of its own input. RangeSlider.razor writes the same
-        // expression for the resting state, so the two cannot disagree.
         const along = (value) => (span > 0 ? (value - min) / span : 0);
         fill.style.left = `calc(${HALF} + ${along(low)} * ${TRAVEL})`;
         fill.style.right = `calc(100% - ${HALF} - ${along(high)} * ${TRAVEL})`;

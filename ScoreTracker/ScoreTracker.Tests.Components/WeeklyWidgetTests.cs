@@ -30,11 +30,6 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     Weekly Charts widget: the per-chart placement column. A board you sit on reads
-///     "place/total"; a board with entrants you're absent from still reads its count as
-///     "-/total" so it feels alive; an empty board is a bare dash.
-/// </summary>
 public sealed class WeeklyWidgetTests : ComponentTestBase
 {
     private readonly Mock<IMediator> _mediator = new();
@@ -53,9 +48,6 @@ public sealed class WeeklyWidgetTests : ComponentTestBase
             .ReturnsAsync(new Dictionary<Guid, double>());
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { _placed, _alive, _empty });
-        // No communities and no rivals — the glow reader short-circuits to empty sets. Both
-        // halves are needed: the widget asks for each, and an unstubbed query hands the reader
-        // a null to enumerate.
         _mediator.Setup(m => m.Send(It.IsAny<GetMyCommunitiesQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<CommunityOverviewRecord>());
         _mediator.Setup(m => m.Send(It.IsAny<GetMyRivalsQuery>(), It.IsAny<CancellationToken>()))
@@ -69,7 +61,6 @@ public sealed class WeeklyWidgetTests : ComponentTestBase
                 new WeeklyTournamentChart(_empty.Id, DateTimeOffset.MaxValue)
             });
 
-        // Eight entrants on _placed (one is me) and eight on _alive (none me); _empty has none.
         var entries = Enumerable.Range(0, 8).Select(i => Entry(_placed.Id, i == 0 ? _me : Guid.NewGuid()))
             .Concat(Enumerable.Range(0, 8).Select(_ => Entry(_alive.Id, Guid.NewGuid())))
             .ToArray();
@@ -79,7 +70,7 @@ public sealed class WeeklyWidgetTests : ComponentTestBase
             .ReturnsAsync(new[] { new WeeklyPlacementRecord(_placed.Id, 1) });
 
         Services.AddSingleton(_mediator.Object);
-        Services.AddSingleton(new Mock<IUserRepository>().Object); // the embedded LeaderboardDialog injects it
+        Services.AddSingleton(new Mock<IUserRepository>().Object);
         Services.AddScoped<ChartCatalogCache>();
         Services.AddScoped<CommunityGlowReader>();
         this.RenderInteractive();
@@ -96,7 +87,6 @@ public sealed class WeeklyWidgetTests : ComponentTestBase
 
     private IRenderedComponent<WeeklyWidget> Render()
     {
-        // All mode skips the competitive filter — the whole board renders.
         var config = WidgetConfigJson.Write(new WeeklyConfig { Mode = WeeklyBoardMode.All });
         var widget = new HomePageWidgetRecord(Guid.NewGuid(), "weekly-challenge", null, 0, "1x2", config, 1);
         return base.Render(builder =>
@@ -109,6 +99,7 @@ public sealed class WeeklyWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "COMPWID-006")]
     public void PlacedChartReadsPlaceOverTotal()
     {
         var cut = Render();
@@ -117,6 +108,7 @@ public sealed class WeeklyWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "COMPWID-006")]
     public void FirstPlaceIsTheTopOfTheRampWhateverTheBoardSize()
     {
         var cut = Render();
@@ -126,6 +118,7 @@ public sealed class WeeklyWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "COMPWID-006")]
     public void AliveBoardYouAreAbsentFromStillShowsItsCount()
     {
         var cut = Render();
@@ -134,11 +127,11 @@ public sealed class WeeklyWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "COMPWID-006")]
     public void EmptyBoardIsABareDash()
     {
         var cut = Render();
 
-        // The empty chart's cell is a lone em dash — no denominator to promise.
         var places = cut.FindAll(".dash-weekly-place").Select(e => e.TextContent.Trim()).ToArray();
         Assert.Contains("—", places);
     }

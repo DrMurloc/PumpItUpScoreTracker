@@ -2,14 +2,6 @@
 @using ScoreTracker.Web.Services
 @namespace ScoreTracker.Web.Components
 
-@* The two tiers, named (docs/design/chart-identity.md §1). This is the surface that gets to
-   spell it out: a card shows the claims bare, but here the distinction is the point — a
-   half-double that features bracket twists is a different chart from a bracket-twist chart that
-   features mid-6, and a reader deciding what to practise needs to know which one they are
-   looking at.
-
-   A chart with no core identity shows no Core Skills row at all. That is a real answer, not a
-   gap: plenty of charts are just charts. *@
 @if (Groups.Any())
 {
     <div class="chart-identity-groups">
@@ -83,7 +75,6 @@
 </style>
 
 @code {
-    /// <summary>Every chip, in engine order — never the card's capped list, which drops claims.</summary>
     [Parameter] public IReadOnlyList<TierListChartCard.CardSkillChip>? Chips { get; set; }
 
     private sealed record Group(bool IsIdentity, IReadOnlyList<TierListChartCard.CardSkillChip> Chips);

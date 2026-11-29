@@ -12,14 +12,6 @@
 @inject IMediator Mediator
 @inject ISnackbar Snackbar
 
-@* What the number is worth, what it is made of, and what it is: the title rails, where your
-   PUMBILITY comes from, and your top 50 with the pool curve at its head
-   (docs/design/pumbility-overhaul.md D45, D57, D58). The fifty came back here in round nine —
-   this page holds what you hold, Play holds what is projected — so nothing on them is a peers'
-   number; the one comparison against your peers, by type and by level, sits inside the
-   breakdown band. The old route still resolves — a second @page, not a redirect, because nothing
-   about the page is canonical to a crawler: it is signed-in only. *@
-
 <PumbilitySectionFrame Active="breakdown">
     <Body Context="ctx">
         @if (ctx.Page.Rails is { Count: > 0 })
@@ -44,9 +36,6 @@
                               ToDos="_todos" OnToDo="ToggleToDo" OnOpen="ShowChartDetails"
                               OnOpenBoard="@(r => OpenBoard(r, ctx.Charts))"></PumbilityPoolSection>
 
-        @* The board opens on the World, these being your own charts — unless a popover line
-           asked for its own source's board, which is the one thing on these rows that names a
-           peer group (D63). *@
         <ChartDetailsDialog @bind-Visible="_detailsOpen" Chart="_detailsChart" Mix="ctx.Mix"
                             BoardScope="@(_detailsBoardScope ?? ChartLeaderboardScopes.LeaderboardScope.World)"
                             BoardCommunity="_detailsBoardCommunity" InitialTab="_detailsTab"
@@ -74,7 +63,6 @@
         _detailsOpen = true;
     }
 
-    /// <summary>Forgets the last board request, so opening a card plainly is a plain open.</summary>
     private void Plain()
     {
         _detailsBoardScope = null;
@@ -82,18 +70,12 @@
         _detailsTab = null;
     }
 
-    /// <summary>The board the dialog opens on: a popover line’s, until the next plain open.</summary>
     private ChartLeaderboardScopes.LeaderboardScope? _detailsBoardScope;
 
     private Name? _detailsBoardCommunity;
 
-    /// <summary>Null lets the dialog open on the tab the player remembers; a board request forces Leaderboard.</summary>
     private ChartDetailsDialog.DetailsTab? _detailsTab;
 
-    /// <summary>
-    ///     A card’s popover asked for one source’s board (peers-abstraction.md D12): details, on
-    ///     that scope, on the Leaderboard tab whatever tab the player last left it on.
-    /// </summary>
     private void OpenBoard(PeerBoardRequest request, IReadOnlyDictionary<Guid, Chart> charts)
     {
         if (!charts.TryGetValue(request.ChartId, out var chart)) return;

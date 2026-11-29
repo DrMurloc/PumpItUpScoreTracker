@@ -38,8 +38,6 @@ public sealed class OfficialDigestFeedSagaTests
             .Returns(Task.CompletedTask);
         _charts.Setup(c => c.GetCharts(It.IsAny<MixEnum>(), null, null, null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<Chart>());
-        // Identity localizer: English keys back regardless of culture, so text assertions
-        // stay culture-independent.
         _localizer.Setup(l => l.Get(It.IsAny<string?>(), It.IsAny<string>()))
             .Returns((string? _, string key) => key);
         _localizer.Setup(l => l.Get(It.IsAny<string?>(), It.IsAny<string>(), It.IsAny<object[]>()))
@@ -57,10 +55,10 @@ public sealed class OfficialDigestFeedSagaTests
         return ctx.Object;
     }
 
-    // Board tags carry a discriminator; the card prints the human half and links on the full tag.
     private static OfficialPlayerRecord Player(string name) => new(1, name + "#1489", null, null);
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-019")]
     public async Task BaselineSealSkipsTheDigestEntirely()
     {
         await Saga().Consume(Context(new OfficialSnapshotSealedEvent(MixEnum.Phoenix2, IsBaseline: true)));
@@ -71,6 +69,7 @@ public sealed class OfficialDigestFeedSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-019")]
     public async Task SkipsWhenNoChannelSubscribes()
     {
         _feeds.Setup(f => f.GetSubscribedChannels(DiscordFeedKinds.OfficialLeaderboards, MixEnum.Phoenix2,
@@ -83,10 +82,9 @@ public sealed class OfficialDigestFeedSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-019")]
     public async Task ChannelsGroupByLanguageAndEachGroupGetsItsOwnComposition()
     {
-        // Two Korean channels share one composed card and one send; the English channel
-        // gets its own.
         _feeds.Setup(f => f.GetSubscribedChannels(DiscordFeedKinds.OfficialLeaderboards, MixEnum.Phoenix2,
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
@@ -116,6 +114,7 @@ public sealed class OfficialDigestFeedSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-020")]
     public async Task LeadsWithTheWeeksPulseAndWearsTheTopFirstsJacket()
     {
         _feeds.Setup(f => f.GetSubscribedChannels(DiscordFeedKinds.OfficialLeaderboards, MixEnum.Phoenix2,
@@ -135,7 +134,6 @@ public sealed class OfficialDigestFeedSagaTests
                 Array.Empty<OfficialMoverRecord>(), Array.Empty<OfficialBoardsClimbedRecord>(),
                 new[]
                 {
-                    // A perfect game on a lower chart must not outrank a lesser grade higher up.
                     new OfficialGradeFirstRecord(Player("FEFEMZ"), lower.Id, "D", 24, "PG", 1000000, false),
                     new OfficialGradeFirstRecord(Player("FRANCO"), marquee.Id, "D", 27, "AAA+", 964378, false)
                 },
@@ -145,18 +143,17 @@ public sealed class OfficialDigestFeedSagaTests
         await Saga().Consume(Context(new OfficialSnapshotSealedEvent(MixEnum.Phoenix2, false)));
 
         var card = Assert.Single(_sent);
-        // The jacket belongs to the highest-level first, and the hype sentence is its caption.
         Assert.Equal(marquee.Song.ImagePath, card.Header!.Thumbnail);
         Assert.Contains("1,857 players left their mark — and Freedom Dive D27 fell to its first AAA+.",
             card.Header.Markdown);
 
         var text = string.Join("\n", card.Blocks.OfType<RichBotText>().Select(t => t.Markdown));
-        // Entries are the two halves added together; the split rides the subtext below.
         Assert.Contains("**26,487** board entries · **1,857** players active · **375** debuts", text);
         Assert.Contains("-# 23,273 new · 3,214 upscored", text);
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-020")]
     public async Task PostsADigestWithOneMarqueeNamePerCategory()
     {
         _feeds.Setup(f => f.GetSubscribedChannels(DiscordFeedKinds.OfficialLeaderboards, MixEnum.Phoenix2,
@@ -188,25 +185,17 @@ public sealed class OfficialDigestFeedSagaTests
 
         Assert.Single(_sent);
         var text = string.Join("\n", _sent[0].Blocks.OfType<RichBotText>().Select(t => t.Markdown));
-        Assert.Contains(_sent[0].Blocks, b => b is RichBotDivider); // sections are fenced for readability
+        Assert.Contains(_sent[0].Blocks, b => b is RichBotDivider);
 
-        // The gainer leads on value won, and only the top one appears.
         Assert.Contains("**+2,914.44** to 18,645.90 · #908 → **#41**", text);
-        // The climber likewise — one name, with the entered/climbed split intact.
         Assert.Contains("**+11,990 places** across 90 chart boards · 90 new", text);
         Assert.DoesNotContain("BG", text);
 
-        // Standings and the new-#1 sample are gone: the first is not news and the second ran
-        // to three figures on a real week, so four of them read as the whole story.
         Assert.DoesNotContain("PUMBILITY top 10", text);
         Assert.DoesNotContain("New #1", text);
         Assert.DoesNotContain("ORIU", text);
         Assert.DoesNotContain("dethroning", text);
 
-        // World-first lines keep their shape: bubble token, song, "World First", the grade as
-        // its emoji, the player linked to their board profile — no raw score on the line. The
-        // link text is the human half of the tag; the query parameter keeps the whole thing,
-        // because that is what /Players resolves on.
         Assert.Contains("#DIFFICULTY|S26# **Paradoxx** — World First #LETTERGRADE|SSSPlus# — " +
                         "[ESI](https://piuscores.arroweclip.se/OfficialLeaderboards/Players?player=ESI%231489)",
             text);
@@ -214,6 +203,7 @@ public sealed class OfficialDigestFeedSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-020")]
     public async Task DrawsBothFloorsInAAAWithLastWeeksLevelBesideThem()
     {
         _feeds.Setup(f => f.GetSubscribedChannels(DiscordFeedKinds.OfficialLeaderboards, MixEnum.Phoenix2,
@@ -224,8 +214,6 @@ public sealed class OfficialDigestFeedSagaTests
                 Array.Empty<OfficialGradeFirstRecord>(), Array.Empty<OfficialNewNumberOneRecord>(),
                 new WeeklyPulseRecord(1, 1, 1, 1), Array.Empty<OfficialGainerRecord>(),
                 Array.Empty<OfficialDebutRecord>(),
-                // The 2026-08-02 Phoenix 2 sweep's real floors. The stored SS levels (23 and
-                // 18) are deliberately absurd here: the card must ignore them and derive AAA.
                 new[]
                 {
                     new OfficialFloorMarkRecord(100, 18283.13m, 18097.98m, 99, 99),
@@ -236,26 +224,19 @@ public sealed class OfficialDigestFeedSagaTests
 
         var text = string.Join("\n", _sent[0].Blocks.OfType<RichBotText>().Select(t => t.Markdown));
         Assert.Contains("50× AAA on singles", text);
-        Assert.DoesNotContain("Lv.99", text); // the stored SS level is never what gets drawn
-        // Rank labels are right-aligned so the two rungs line up under a proportional font.
+        Assert.DoesNotContain("Lv.99", text);
         Assert.Contains("` #100`", text);
         Assert.Contains("`#1000`", text);
-        // A rising floor shows the week's climb; both rose that week.
         Assert.Contains("18,283.13 ▲185", text);
         Assert.Contains("16,489.37 ▲1,270", text);
-        // A floor that rose without crossing a level shows one level, not an arrow to itself;
-        // one that crossed four shows where it came from. (Deliberately not pinning the level
-        // numbers: those follow pumbility scoring, which is not this card's business.)
         Assert.Matches(@"` #100` \*\*Lv\.\d+\*\* ·", text);
         Assert.Matches(@"`#1000` Lv\.\d+ → \*\*Lv\.\d+\*\* ·", text);
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-020")]
     public async Task AFirstlessWeekLosesTheSectionAndThePictureWithIt()
     {
-        // Late in a mix's life the firsts dry up. The jacket belongs to the top first, so with
-        // none there is no chart the card is about — and it still posts, because board activity
-        // never stops.
         _feeds.Setup(f => f.GetSubscribedChannels(DiscordFeedKinds.OfficialLeaderboards, MixEnum.Phoenix2,
             It.IsAny<CancellationToken>())).ReturnsAsync(new[] { new DiscordFeedChannel(123, null) });
         _charts.Setup(c => c.GetCharts(It.IsAny<MixEnum>(), null, null, null, It.IsAny<CancellationToken>()))
@@ -273,12 +254,12 @@ public sealed class OfficialDigestFeedSagaTests
         Assert.Null(card.Header!.Thumbnail);
         var text = string.Join("\n", card.Blocks.OfType<RichBotText>().Select(t => t.Markdown));
         Assert.DoesNotContain("World firsts", text);
-        // The hype sentence falls back to its players-only half rather than naming a chart.
         Assert.Contains("1,857 players left their mark on the chart boards.", card.Header.Markdown);
         Assert.Contains("**+11,990 places**", text);
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-020")]
     public async Task WorldFirstsCloseTheCardOrderedByLevel()
     {
         _feeds.Setup(f => f.GetSubscribedChannels(DiscordFeedKinds.OfficialLeaderboards, MixEnum.Phoenix2,
@@ -290,7 +271,6 @@ public sealed class OfficialDigestFeedSagaTests
         _mediator.Setup(m => m.Send(It.IsAny<GetWeeklyHighlightsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new WeeklyHighlightsRecord(DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch.AddDays(-7),
                 Array.Empty<OfficialMoverRecord>(), Array.Empty<OfficialBoardsClimbedRecord>(),
-                // Stored order puts the lower chart first; the card reorders by level.
                 new[]
                 {
                     new OfficialGradeFirstRecord(Player("FEFEMZ"), d24.Id, "D", 24, "PG", 1000000, false),
@@ -305,9 +285,8 @@ public sealed class OfficialDigestFeedSagaTests
 
         var blocks = _sent[0].Blocks.OfType<RichBotText>().Select(t => t.Markdown).ToList();
         var firsts = blocks.FindIndex(b => b.Contains("World firsts"));
-        Assert.Equal(blocks.Count - 1, firsts); // the closing block, after the floors
+        Assert.Equal(blocks.Count - 1, firsts);
         Assert.True(blocks.FindIndex(b => b.Contains("What holds the rungs")) < firsts);
-        // Highest level leads even though the lower chart took a better grade and was stored first.
         Assert.Matches(@"Freedom Dive[\s\S]*Digitalis", blocks[firsts]);
     }
 
@@ -324,8 +303,6 @@ public sealed class OfficialDigestFeedSagaTests
 
         await Saga().Consume(Context(new OfficialSnapshotSealedEvent(MixEnum.Phoenix2, false)));
 
-        // Both existed only to render blocks the card no longer draws, so the dispatches go
-        // too, not just their rendering. The digest asks for highlights and charts, nothing else.
         _mediator.Verify(m => m.Send(It.IsAny<GetOfficialRankingsQuery>(), It.IsAny<CancellationToken>()),
             Times.Never);
         _mediator.Verify(m => m.Send(It.IsAny<GetWhatItTakesQuery>(), It.IsAny<CancellationToken>()),

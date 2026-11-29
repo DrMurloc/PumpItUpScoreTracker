@@ -52,6 +52,7 @@ public sealed class EFQualifiersRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-001")]
     public async Task GetQualifiersConfigurationReadsThePinnedPhoenix2MixAndFetchesItsCharts()
     {
         var tournamentId = Guid.NewGuid();
@@ -74,6 +75,7 @@ public sealed class EFQualifiersRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-001")]
     public async Task GetQualifiersConfigurationDefaultsBackfilledRowsToPhoenix()
     {
         var tournamentId = Guid.NewGuid();
@@ -137,7 +139,6 @@ public sealed class EFQualifiersRepositoryTests : IAsyncLifetime
         var tournamentId = Guid.NewGuid();
         var (repository, config, chartId) = await BuildRepositoryWithOneChart(tournamentId);
 
-        // The exact shape the old serializer produced: no Source, no SubmittedAt.
         var legacyJson =
             $"[{{\"ChartId\":\"{chartId}\",\"Score\":950000,\"PhotoUrl\":\"https://example.invalid/old.png\"}}," +
             $"{{\"ChartId\":\"{Guid.NewGuid()}\",\"Score\":940000,\"PhotoUrl\":null}}]";
@@ -157,12 +158,12 @@ public sealed class EFQualifiersRepositoryTests : IAsyncLifetime
             CancellationToken.None);
 
         Assert.NotNull(reloaded);
-        // A photo means somebody typed it in; no photo means the importer wrote it.
         Assert.Equal(SubmissionSource.Manual, reloaded!.Submissions[chartId].Source);
         Assert.Contains(reloaded.Submissions.Values, s => s.Source == SubmissionSource.OfficialImport);
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-022")]
     public async Task DeleteQualifiersRemovesTheEntryButKeepsItsHistory()
     {
         var tournamentId = Guid.NewGuid();
@@ -182,6 +183,7 @@ public sealed class EFQualifiersRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-022")]
     public async Task RemovingOneSubmissionLeavesTheRestOfTheEntryIntact()
     {
         var tournamentId = Guid.NewGuid();
@@ -220,7 +222,6 @@ public sealed class EFQualifiersRepositoryTests : IAsyncLifetime
         var dates = await repository.GetFirstSubmissionDates(tournamentId, CancellationToken.None);
 
         Assert.True(dates.ContainsKey("early"));
-        // Two saves, two snapshots, and the earlier one is what dates the entry.
         await using var context = await _fixture.DbContextFactory.CreateDbContextAsync();
         var snapshots = context.Set<UserQualifierHistoryEntity>()
             .Where(h => h.TournamentId == tournamentId && h.Name == "early")
@@ -230,6 +231,7 @@ public sealed class EFQualifiersRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-014")]
     public async Task UnregisterUserFromTournamentTurnsAutoSubmitBackOff()
     {
         var tournamentId = Guid.NewGuid();

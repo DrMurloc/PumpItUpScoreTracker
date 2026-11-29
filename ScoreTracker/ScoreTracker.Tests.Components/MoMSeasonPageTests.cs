@@ -23,11 +23,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The Season page (docs/design/march-of-murlocs.md §11.2, D33): the live season leads with
-///     your standing, one board shows at a time with the two segments as the switcher, rows wear
-///     the board skin, and the foot walks to the neighbouring seasons. Static SSR throughout.
-/// </summary>
 public sealed partial class MoMSeasonPageTests : ComponentTestBase
 {
     private static readonly DateTimeOffset Now = new(2025, 3, 4, 12, 0, 0, TimeSpan.Zero);
@@ -60,7 +55,6 @@ public sealed partial class MoMSeasonPageTests : ComponentTestBase
     {
         CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
         CurrentUser.SetupGet(c => c.User).Returns(Player("DrMurloc") with { Id = Viewer });
-        // The row tints read the viewer's communities and rivals; none here.
         Mediator.Setup(m => m.Send(It.IsAny<GetMyCommunitiesQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<CommunityOverviewRecord>());
         Mediator.Setup(m => m.Send(It.IsAny<GetMyRivalsQuery>(), It.IsAny<CancellationToken>()))
@@ -88,6 +82,7 @@ public sealed partial class MoMSeasonPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-018")]
     public void TheLiveSeasonLeadsWithTheDoublesBoardRankedInScoreOrder()
     {
         Page();
@@ -95,21 +90,18 @@ public sealed partial class MoMSeasonPageTests : ComponentTestBase
         var cut = RenderComponent<Season>();
 
         Assert.Contains("Winter 2025", cut.Find("h1.mom-title").TextContent);
-        Assert.Contains("28 days left", cut.Markup); // 27.5 days to the end, rounded up
+        Assert.Contains("28 days left", cut.Markup);
         var rows = cut.FindAll("[data-testid=mom-board-row]");
         Assert.Equal(3, rows.Count);
         Assert.Contains("59,319", rows[0].TextContent);
         Assert.Contains("2nd session", rows[2].TextContent);
-        // No standing, no standing panel: an empty one repeated the board and carried a second
-        // copy of Record a session (owner, 2026-09-06).
         Assert.Empty(cut.FindAll("[data-testid=mom-standing]"));
         var segments = cut.FindAll("[data-testid=mom-board-segment]");
         Assert.Equal("true", segments[0].GetAttribute("aria-pressed"));
         Assert.Equal("/MarchOfMurlocs?board=Single", segments[1].GetAttribute("href"));
         Assert.Equal($"/MarchOfMurlocs/{Previous}", cut.Find("[data-testid=mom-previous-season]").GetAttribute("href"));
         Assert.Contains("This is the current season", cut.Find(".mom-foot").TextContent);
-        Assert.Empty(cut.FindAll(".mom-legend")); // a visitor has no relationships to explain
-        // The foot's collapsed summary is gone (D44); a visitor gets the newcomer card instead.
+        Assert.Empty(cut.FindAll(".mom-legend"));
         Assert.Empty(cut.FindAll("details.mom-rules"));
         Assert.NotEmpty(cut.FindAll("[data-testid=mom-howto]"));
     }

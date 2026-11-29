@@ -44,6 +44,8 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-001")]
+    [Trait("Verifies", "SWEEP-011")]
     public async Task UnsealedRunsAreInvisibleToLatestSealed()
     {
         var snapshots = Snapshots();
@@ -57,6 +59,8 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-001")]
+    [Trait("Verifies", "SWEEP-011")]
     public async Task LatestSealedTracksTheNewestCompletedRunPerMix()
     {
         var first = await SeedSealedSnapshot(Week1);
@@ -84,6 +88,7 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-015")]
     public async Task AFailedRunFinishedLaterTakesItsPlaceAmongTheWeeks()
     {
         var snapshots = Snapshots();
@@ -98,7 +103,6 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
         Assert.Equal(new[] { sundayId, tuesdayId }, unfinished.Select(r => r.Id));
         Assert.Equal(Week2, unfinished[0].LastProgressAt);
 
-        // Finished days later, but sealed at the time its download ended.
         await snapshots.Seal(sundayId, Week2.AddMinutes(57), ct);
         var nextSundayId = await snapshots.CreateRun(MixEnum.Phoenix2, false, Week2.AddDays(7), ct);
 
@@ -117,17 +121,14 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
         var (_, board, alice, _) = await SeedSealedSnapshot(Week1);
         var carol = (await snapshots.EnsurePlayers(MixEnum.Phoenix2, new[] { ("carol", (Uri?)null) }, Week1,
             ct)).Single();
-        // Carol's only placement is in a run that never finished, so no week ever showed her.
         var failedId = await snapshots.CreateRun(MixEnum.Phoenix2, false, Week1.AddDays(2), ct);
         await snapshots.WritePlacements(failedId, new[] { new PlacementRow(board.Id, carol.Id, 1, 999000) }, ct);
         var currentId = await snapshots.CreateRun(MixEnum.Phoenix2, false, Week2, ct);
-        // More players than one query takes, so the answer has to come back from every chunk.
         var asked = Enumerable.Range(1_000_000, 600).Append(carol.Id).Append(alice.Id).ToArray();
 
         var seen = await snapshots.GetSeenPlayerIds(MixEnum.Phoenix2, currentId, PlacementScope.OfficialOnly,
             asked, ct);
 
-        // Bob placed in the finished week too, but nobody asked about him.
         Assert.Equal(new[] { alice.Id }, seen);
     }
 
@@ -159,22 +160,19 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-002")]
     public async Task OnlyAFreshHeartbeatCountsAsALiveRun()
     {
         var snapshots = Snapshots();
         var snapshotId = await snapshots.CreateRun(MixEnum.Phoenix2, false, Week1, CancellationToken.None);
 
-        // Created just now → live for any cutoff at or before creation.
         Assert.True(await snapshots.HasLiveRun(MixEnum.Phoenix2, Week1, CancellationToken.None));
-        // A run whose last heartbeat predates the cutoff is dead — it must not hold the lock.
         Assert.False(await snapshots.HasLiveRun(MixEnum.Phoenix2, Week1.AddMinutes(15), CancellationToken.None));
 
-        // A checkpoint revives it past the cutoff.
         await snapshots.UpdateProgress(snapshotId, "ChartBoards", 600, 10, 0, Week1.AddMinutes(20),
             CancellationToken.None);
         Assert.True(await snapshots.HasLiveRun(MixEnum.Phoenix2, Week1.AddMinutes(15), CancellationToken.None));
 
-        // Sealed runs never count, however fresh the heartbeat.
         await snapshots.Seal(snapshotId, Week1.AddMinutes(41), CancellationToken.None);
         Assert.False(await snapshots.HasLiveRun(MixEnum.Phoenix2, Week1.AddMinutes(15), CancellationToken.None));
     }
@@ -195,6 +193,7 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-010")]
     public async Task EnsurePlayersKeepsStoredAvatarWhenIncomingIsNull()
     {
         var snapshots = Snapshots();
@@ -253,6 +252,7 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-005")]
     public async Task LinkPlayerOverwritesThePreviousLink()
     {
         var identity = Identity();
@@ -267,12 +267,11 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-008")]
     public async Task MergePlayersRepointsHistoryDropsCollisionsAndDeletesTheOldRow()
     {
         var snapshots = Snapshots();
         var (week1Id, board, oldPlayer, survivor) = await SeedSealedSnapshot(Week1);
-        // Transition week: both tags appear — the old tag on the shared board (collision)
-        // and on a second board only it played (clean re-point).
         var secondBoard = await snapshots.EnsureBoard(MixEnum.Phoenix2, LeaderboardTypes.Chart, "Altale D24",
             Guid.NewGuid(), "Double", 24, CancellationToken.None);
         var week2Id = await snapshots.CreateRun(MixEnum.Phoenix2, false, Week2, CancellationToken.None);
@@ -297,13 +296,12 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-008")]
     public async Task MergePlayersKeepsThePublishedRowWhenASupplementedOneCollides()
     {
         var snapshots = Snapshots();
         var (_, board, oldPlayer, survivor) = await SeedSealedSnapshot(Week1);
         var week2Id = await snapshots.CreateRun(MixEnum.Phoenix2, false, Week2, CancellationToken.None);
-        // The old tag genuinely charted this week. The new tag holds only a supplemented
-        // stand-in on the same board, because the roll-up found no row under its player id.
         await snapshots.WritePlacements(week2Id, new[]
         {
             new PlacementRow(board.Id, oldPlayer.Id, 12, 980000),
@@ -313,14 +311,11 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
 
         await Identity().MergePlayers(oldPlayer.Id, survivor.Id, CancellationToken.None);
 
-        // The real placement survives under the survivor. Dropping it would delete the player
-        // from a board the crawl saw them on, and the official reading would never know.
         var official = await snapshots.GetPlacements(week2Id, PlacementScope.OfficialOnly,
             CancellationToken.None);
         var kept = Assert.Single(official);
         Assert.Equal(survivor.Id, kept.PlayerId);
         Assert.Equal(12, kept.Place);
-        // And the stand-in is gone rather than sitting beside it — one player, one board row.
         Assert.Single(await snapshots.GetPlacements(week2Id, PlacementScope.IncludingSupplemented,
             CancellationToken.None));
     }
@@ -332,11 +327,9 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
             CreatedSnapshotId: 1);
 
     [Fact]
+    [Trait("Verifies", "RENAME-009")]
     public async Task MergingIntoADeletedPlayerMovesNothing()
     {
-        // A finding can sit on the desk for weeks while other merges delete its candidate out
-        // from under it. There is no foreign key on PlayerId, so re-pointing history at a row
-        // that no longer exists would commit silently and render as blank names on the boards.
         var snapshots = Snapshots();
         var (week1Id, board, oldPlayer, doomed) = await SeedSealedSnapshot(Week1);
         var bystander = (await snapshots.EnsurePlayers(MixEnum.Phoenix2,
@@ -353,11 +346,9 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-009")]
     public async Task TwoTagsHeldByDifferentAccountsNeverMerge()
     {
-        // A link is either proved by logging into the account or inferred from the game tag an
-        // import wrote. One human's two mirror rows carry the same account; two accounts is the
-        // site's own answer that these are two people, whatever the scores agree on.
         var snapshots = Snapshots();
         var (week1Id, _, oldPlayer, other) = await SeedSealedSnapshot(Week1);
         var identity = Identity();
@@ -373,6 +364,7 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-011")]
     public async Task ResolvedHistoryIsCappedButUnresolvedWorkIsNot()
     {
         var identity = Identity();
@@ -386,13 +378,12 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
 
         var desk = await identity.GetFindings(MixEnum.Phoenix2, false, CancellationToken.None);
 
-        // Ten still need a decision; the merged history behind them is trimmed rather than
-        // rendering a year of rows into a Blazor circuit.
         Assert.Equal(10, desk.Count(f => f.Status == ProposalStatuses.Pending));
         Assert.Equal(200, desk.Count(f => f.Status == ProposalStatuses.AutoAccepted));
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-006")]
     public async Task WriteFindingsDeduplicatesRedetectedPairs()
     {
         var identity = Identity();
@@ -409,8 +400,6 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task WriteFindingsReturnsWhatItWroteWithIdsAttached()
     {
-        // The sweep merges the conclusive findings straight after writing them, and it needs
-        // the ids to send them through the accept path rather than a private merge.
         var written = await WriteOneFinding();
 
         Assert.NotEqual(0, written.Id);
@@ -419,6 +408,7 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-006")]
     public async Task EvidenceSurvivesTheRoundTrip()
     {
         var written = await WriteOneFinding();
@@ -430,6 +420,7 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-006")]
     public async Task ATagWithNoCandidateStoresWithoutOne()
     {
         var identity = Identity();
@@ -444,6 +435,7 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-011")]
     public async Task ResolvedFindingsLeaveTheQueueButStayOnTheDesk()
     {
         var identity = Identity();
@@ -452,8 +444,6 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
         await identity.SetProposalStatus(written.Id, ProposalStatuses.AutoAccepted, CancellationToken.None);
 
         Assert.Empty(await identity.GetFindings(MixEnum.Phoenix2, true, CancellationToken.None));
-        // Still visible in the full population — an unattended merge that nobody can see
-        // afterwards is a one-way door with no record of who walked through it.
         var all = Assert.Single(await identity.GetFindings(MixEnum.Phoenix2, false, CancellationToken.None));
         Assert.Equal(ProposalStatuses.AutoAccepted, all.Status);
     }
@@ -462,12 +452,13 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
         (await Identity().WriteFindings(MixEnum.Phoenix2, new[] { Finding() }, CancellationToken.None)).Single();
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-008")]
+    [Trait("Verifies", "SWEEP-011")]
     public async Task PlayerTimelineSpansSealedSnapshotsInOrderAndSkipsUnsealed()
     {
         var snapshots = Snapshots();
         var week1 = await SeedSealedSnapshot(Week1);
         var week2 = await SeedSealedSnapshot(Week2);
-        // An unsealed run's rows must never appear in a timeline.
         var unsealedId = await snapshots.CreateRun(MixEnum.Phoenix2, false, Week2.AddDays(1),
             CancellationToken.None);
         await snapshots.WritePlacements(unsealedId, new[]
@@ -486,6 +477,7 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-020")]
     public async Task MissingChartsUpsertOncePerIdentityAndRefreshLastIdentified()
     {
         var snapshots = Snapshots();
@@ -524,6 +516,7 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-004")]
     public async Task TagSearchMatchesPartOfATagAndCapsWhatItReturns()
     {
         var (snapshotId, _, _, _) = await SeedSealedSnapshot(Week1);
@@ -538,6 +531,7 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-004")]
     public async Task TagSearchRanksAnExactTagThenAPrefixThenAnythingContainingTheTerm()
     {
         var snapshots = Snapshots();
@@ -557,10 +551,10 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-003")]
+    [Trait("Verifies", "OPLAYER-004")]
     public async Task TagSearchExcludesATagThatLeftTheBoards()
     {
-        // The dimension keeps every tag ever seen; this snapshot is the population a PICKER may
-        // offer, because a departed tag is a permanently empty rivalry (rivals.md D21).
         var (snapshotId, _, _, _) = await SeedSealedSnapshot(Week1);
         await Snapshots().EnsurePlayers(MixEnum.Phoenix2, new[] { ("alistair", (Uri?)null) }, Week1,
             CancellationToken.None);
@@ -572,6 +566,7 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-003")]
     public async Task FilterNamesKeepsOnlyTheTagsThatPlacedInTheSnapshot()
     {
         var (snapshotId, _, _, _) = await SeedSealedSnapshot(Week1);
@@ -585,6 +580,7 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-004")]
     public async Task TagSearchAsksTheDatabaseForNothingWhenThereIsNothingToAskFor()
     {
         var (snapshotId, _, _, _) = await SeedSealedSnapshot(Week1);
@@ -616,7 +612,6 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
         Assert.Equal("bob", players.Single(p => p.UserId == bob).Username);
         Assert.Empty(await Snapshots().GetPlayersByUserIds(MixEnum.Phoenix2, Array.Empty<Guid>(),
             CancellationToken.None));
-        // The single read answers the same tag as the bulk one for the same account and mix.
         Assert.Equal("alice", (await Snapshots().GetPlayerByUserId(MixEnum.Phoenix2, alice, CancellationToken.None))!.Username);
         Assert.Null(await Snapshots().GetPlayerByUserId(MixEnum.Phoenix2, stranger, CancellationToken.None));
     }

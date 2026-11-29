@@ -1,9 +1,6 @@
 @using ScoreTracker.Web.Enums
 @namespace ScoreTracker.Web.Components
 
-@* Compact prints numbers and marks and no words, so this names every mark the peers grid can
-   carry (UX rule 8, the precedent the target list's legend set): the three borders and the gain
-   corner. Only under Compact; the other densities say all of it in words on the card. *@
 @if (Density == UiDensity.Compact)
 {
     <div class="border-legend pmb-legend" data-testid="ppl-legend">
@@ -31,6 +28,5 @@
 @code {
     [Parameter] public UiDensity Density { get; set; }
 
-    /// <summary>A swatch for a state no card wears reads as one you failed to find, so the carried swatch shows only when carried rows exist.</summary>
     [Parameter] public bool HasCarried { get; set; }
 }

@@ -16,12 +16,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     The cycle is stateless against MoMSeason (D2): the only question either consumer asks
-///     is "does the quarter we are standing in have its season". History never enters into
-///     it, which is what makes the two runaway variants (the missing month-map arm and the
-///     late-cycle year drift) structurally impossible rather than merely fixed.
-/// </summary>
 public sealed class MarchOfMurlocsHandlerTests
 {
     private static MoMSeason Season(int year, int quarter, DateTimeOffset endsAt) =>
@@ -50,8 +44,6 @@ public sealed class MarchOfMurlocsHandlerTests
         var scoringLevels = new Mock<IChartScoringLevelRepository>();
         scoringLevels.Setup(s => s.GetScoringLevels(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, double>());
-        // Unless a test says otherwise, a season already holds all four boards: the heal has
-        // nothing to do and the older try-schedule tests keep their meaning.
         if (mom.Setups.All(setup => !setup.ToString().Contains(nameof(IMoMRepository.GetBoardKeys))))
             mom.Setup(m => m.GetBoardKeys(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(AllFour);
@@ -66,6 +58,7 @@ public sealed class MarchOfMurlocsHandlerTests
     };
 
     [Fact]
+    [Trait("Verifies", "MOM-003")]
     public async Task TryScheduleCyclesImmediatelyWhenTheCurrentQuarterHasNoSeason()
     {
         var mom = new Mock<IMoMRepository>();
@@ -82,11 +75,11 @@ public sealed class MarchOfMurlocsHandlerTests
         scheduler.Verify(s => s.SchedulePublish(It.IsAny<DateTime>(),
                 It.IsAny<CycleMoMCommand>(), It.IsAny<CancellationToken>()),
             Times.Never);
-        // April sits in Q2 — the lookup must be for the quarter we are standing in.
         mom.Verify(m => m.GetSeason(2026, 2, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-003")]
     public async Task TrySchedulePostponesTheCycleUntilTheCurrentSeasonEnds()
     {
         var mom = new Mock<IMoMRepository>();
@@ -101,8 +94,6 @@ public sealed class MarchOfMurlocsHandlerTests
 
         bus.Verify(b => b.Publish(It.IsAny<CycleMoMCommand>(), It.IsAny<CancellationToken>()),
             Times.Never);
-        // The UTC instant, not the UTC-5 wall clock — the scheduler compares against UTC, and
-        // the bare .DateTime would have fired five hours early.
         scheduler.Verify(s => s.SchedulePublish(
                 (endsAt + TimeSpan.FromMinutes(1)).UtcDateTime,
                 It.IsAny<CycleMoMCommand>(),
@@ -111,10 +102,9 @@ public sealed class MarchOfMurlocsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-002")]
     public async Task CycleDoesNothingWhenTheCurrentQuarterAlreadyHasItsSeason()
     {
-        // Idempotency for a duplicated CycleMoMCommand (in-memory transport replay, double
-        // publish); the filtered unique (Year, Quarter) index is the hard guarantee behind it.
         var mom = new Mock<IMoMRepository>();
         var now = new DateTimeOffset(2026, 4, 1, 12, 0, 0, TimeSpan.Zero);
         mom.Setup(m => m.GetSeason(2026, 2, It.IsAny<CancellationToken>()))
@@ -130,6 +120,8 @@ public sealed class MarchOfMurlocsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-003")]
+    [Trait("Verifies", "MOM-005")]
     public async Task CycleCreatesTheCurrentQuarterSeasonWithABoardPerMixAndChartType()
     {
         var (season, boards) = await Cycle(new DateTimeOffset(2026, 7, 1, 11, 0, 0, TimeSpan.Zero));
@@ -147,7 +139,6 @@ public sealed class MarchOfMurlocsHandlerTests
         Assert.Equal("March of Murlocs Summer 2026 - Doubles", (string)doubles.Configuration.Name);
         var phoenix2 = Assert.Single(boards, b => b.Mix == MixEnum.Phoenix2 && b.ChartType == ChartType.Double);
         Assert.Equal("March of Murlocs Summer 2026 - Doubles (Phoenix 2)", (string)phoenix2.Configuration.Name);
-        // The Phoenix 2 tuning of PUMBILITY+ (D41), graded on Phoenix 2's own cutoffs.
         Assert.Equal(MixEnum.Phoenix2, phoenix2.Configuration.Scoring.Mix);
         Assert.Equal(.70, phoenix2.Configuration.Scoring.LetterGradeModifiers[PhoenixLetterGrade.APlus]);
         Assert.Equal(1.10, phoenix2.Configuration.Scoring.LetterGradeModifiers[PhoenixLetterGrade.AAAPlus]);
@@ -156,16 +147,14 @@ public sealed class MarchOfMurlocsHandlerTests
         Assert.All(boards, b => Assert.True(b.Configuration.IsMom));
         Assert.All(boards, b => Assert.False(b.Configuration.AllowRepeats));
         Assert.All(boards, b => Assert.Equal(TimeSpan.FromMinutes(105), b.Configuration.MaxTime));
-        // The frozen config zeroes every other chart type (D15: a board is one type, always).
         Assert.Equal(0, singles.Configuration.Scoring.ChartTypeModifiers[ChartType.Double]);
         Assert.Equal(0, doubles.Configuration.Scoring.ChartTypeModifiers[ChartType.Single]);
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-006")]
     public async Task CycleStoresOnlyTheSnapshotRowsThatDifferFromTheFolderFloor()
     {
-        // §9.3: a chart at folder level + 0.5 gets NO row — the fallback produces the same
-        // value. Community scoring levels clamp to [level + 0.5, level + 1.5].
         var noEntry = new ChartBuilder().WithLevel(20).WithType(ChartType.Single).Build();
         var capped = new ChartBuilder().WithLevel(20).WithType(ChartType.Single).Build();
         var mid = new ChartBuilder().WithLevel(20).WithType(ChartType.Single).Build();
@@ -187,10 +176,10 @@ public sealed class MarchOfMurlocsHandlerTests
         scoringLevels.Setup(s => s.GetScoringLevels(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, double>
             {
-                [capped.Id] = 23.0,      // above level + 1.5 → clamps to 21.5, stored
-                [mid.Id] = 21.0,         // inside the band → stored as-is
-                [belowFloor.Id] = 20.2,  // below level + 0.5 → floors to 20.5, NOT stored
-                [exactFloor.Id] = 20.5   // exactly the floor → NOT stored
+                [capped.Id] = 23.0,
+                [mid.Id] = 21.0,
+                [belowFloor.Id] = 20.2,
+                [exactFloor.Id] = 20.5
             });
         var handler = new MarchOfMurlocsHandler(mom.Object, charts.Object, new Mock<IBus>().Object,
             new Mock<IMessageScheduler>().Object,
@@ -210,6 +199,7 @@ public sealed class MarchOfMurlocsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-004")]
     public async Task CyclePrunesEndedEmptySeasonsWhenItCreatesTheNext()
     {
         var mom = new Mock<IMoMRepository>();
@@ -223,10 +213,6 @@ public sealed class MarchOfMurlocsHandlerTests
         mom.Verify(m => m.PruneEndedEmptySeasons(now, It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     Every month lands on its own quarter's season. The table this replaces listed
-    ///     eleven months and fell through for the twelfth; deriving from now cannot omit one.
-    /// </summary>
     [Theory]
     [InlineData(1, 1, "Winter", 3)]
     [InlineData(2, 1, "Winter", 3)]
@@ -240,6 +226,7 @@ public sealed class MarchOfMurlocsHandlerTests
     [InlineData(10, 4, "Fall", 12)]
     [InlineData(11, 4, "Fall", 12)]
     [InlineData(12, 4, "Fall", 12)]
+    [Trait("Verifies", "MOM-002")]
     public async Task CycleCreatesTheSeasonOfTheQuarterItRunsIn(int month, int expectedQuarter,
         string expectedName, int expectedEndMonth)
     {
@@ -252,10 +239,9 @@ public sealed class MarchOfMurlocsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-002")]
     public async Task CycleNeverCreatesASeasonThatHasAlreadyEnded()
     {
-        // The invariant the runaway violated, stated directly: whenever the cycle runs, the
-        // season it creates ends ahead of now — there is no history to fall behind.
         foreach (var now in new[]
                  {
                      new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero),
@@ -271,10 +257,9 @@ public sealed class MarchOfMurlocsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-002")]
     public async Task CycleUsesTheSeasonClockNotUtcAtTheYearBoundary()
     {
-        // Midnight UTC on January 1st is still December 31st evening in UTC-5: the cycle must
-        // finish out Fall 2026, not skip ahead to Winter 2027 while the season has hours left.
         var (season, _) = await Cycle(new DateTimeOffset(2027, 1, 1, 2, 0, 0, TimeSpan.Zero));
 
         Assert.Equal("Fall 2026", season.Name);
@@ -282,6 +267,7 @@ public sealed class MarchOfMurlocsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-002")]
     public async Task CycleRollsIntoWinterOnceTheNewYearStartsOnTheSeasonClock()
     {
         var (season, _) = await Cycle(new DateTimeOffset(2027, 1, 1, 11, 0, 0, TimeSpan.Zero));
@@ -291,11 +277,9 @@ public sealed class MarchOfMurlocsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-003")]
     public async Task TryScheduleSeatsTheBoardsALiveSeasonIsMissing()
     {
-        // Summer 2026 was created with Phoenix boards only (before D38); the daily run adds the
-        // Phoenix 2 pair with a snapshot from that mix's scoring levels, and still schedules
-        // the cycle for the season's end.
         var mom = new Mock<IMoMRepository>();
         var bus = new Mock<IBus>();
         var scheduler = new Mock<IMessageScheduler>();
@@ -328,6 +312,7 @@ public sealed class MarchOfMurlocsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-003")]
     public async Task TryScheduleAddsNothingToASeasonThatHoldsAllFourBoards()
     {
         var mom = new Mock<IMoMRepository>();
@@ -342,7 +327,6 @@ public sealed class MarchOfMurlocsHandlerTests
             It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    /// <summary>Runs one CycleMoMCommand with no existing season and returns what it created.</summary>
     private static async Task<(MoMSeason Season, IReadOnlyList<MoMBoardSeed> Boards)> Cycle(
         DateTimeOffset now)
     {

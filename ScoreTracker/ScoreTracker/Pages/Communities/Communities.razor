@@ -21,10 +21,6 @@
 <style>
     .communities-page { padding-top: 16px; }
 
-    /* Two independent columns: the rail (World + Regions) and the main field (Yours +
-       Explore) each flow at their own height, so a long region list never pushes Explore
-       down. On mobile the wrappers dissolve (display: contents) and the four blocks
-       reorder as flex items: World, Yours, Explore, Regions. */
     .communities-dir {
         display: grid;
         grid-template-columns: 290px 1fr;
@@ -104,7 +100,6 @@
 
     .communities-region-row:last-child { border-bottom: none; }
 
-    /* Long region names truncate instead of wrapping under the member/range block. */
     .communities-region-name {
         flex: 1 1 auto;
         min-width: 0;
@@ -122,8 +117,6 @@
         text-align: right;
     }
 
-    /* The bot-features dialog: monospace command names in the site accent, one icon square
-       per row, and the language callout — the mock's vocabulary, token-for-token. */
     .bot-dialog-head { display: flex; align-items: center; gap: 12px; }
 
     .bot-dialog-avatar {
@@ -200,7 +193,6 @@
 
     .communities-range span { white-space: nowrap; }
 
-    /* The letter carries the series color; the numbers stay muted. */
     .communities-range-singles { color: var(--chart-singles); font-weight: 700; }
     .communities-range-doubles { color: var(--chart-doubles); font-weight: 700; }
 </style>
@@ -514,9 +506,6 @@
 @inject IUiSettingsAccessor UiSettings;
 @code {
 
-    // Requested scopes: bot + application commands; permissions cover view channel, send
-    // messages, read history, embed links, use external emoji (the grade/plate bubbles) and
-    // manage roles (the community title roles). The number itself lives in DiscordBotInvite.
     private string BotInviteUrl => DiscordBotInvite.UrlFor(DiscordConfig.Value.ClientId);
 
     private IEnumerable<CommunityOverviewRecord> _communities = Array.Empty<CommunityOverviewRecord>();
@@ -548,8 +537,6 @@
     private CommunityRole? RoleOf(Name communityName) =>
         _roles.TryGetValue(communityName, out var role) ? role.Role : null;
 
-    // Competitive spread in the S/D shorthand the FolderPicker taught, wearing the singles /
-    // doubles series colors the home-page stats widget established.
     private RenderFragment? RangeChip(Name communityName)
     {
         if (!_ranges.TryGetValue(communityName, out var range)) return null;
@@ -573,7 +560,6 @@
         _ => L["Public"].Value
     };
 
-    // Debounced by the field: the availability answer arrives while typing, not on save.
     private async Task OnNameChanged(string name)
     {
         _name = name;
@@ -593,9 +579,6 @@
         try
         {
             await Mediator.Send(new CreateCommunityCommand(_name, _privacyType));
-            // Optimistic append so the new club appears without a round trip. Guid.Empty because
-            // the id was assigned server-side and nothing on this page reads it — every control
-            // here is keyed by name, and a reload brings back the real record.
             _communities = _communities.Append(new CommunityOverviewRecord(_name, _privacyType, 1, false, Guid.Empty)).ToArray();
             _myCommunities.Add(_name);
             _roles[_name] = new MyCommunityRoleRecord(Guid.Empty, _name, CommunityRole.Creator, CommunityPermission.All);
@@ -648,9 +631,6 @@
         _isSaving = false;
     }
 
-    // Regional communities feed the rail; player communities split into yours vs. explore.
-    // Legacy rows can predate the IsRegional flag, so World and country-named communities
-    // classify by name too.
     private bool IsRegionalCommunity(CommunityOverviewRecord community) =>
         community.IsRegional || (string)community.CommunityName == "World" ||
         _countryImages.ContainsKey(community.CommunityName);
@@ -679,9 +659,6 @@
         _communities = (await Mediator.Send(new GetPublicCommunitiesQuery())).ToArray();
         _countryImages = (await Users.GetCountries()).ToDictionary(c => c.Name, c => c.ImagePath);
         var mix = await UiSettings.GetSelectedMix();
-        // The competitive range on each card is derived from Phoenix ratings, which no older
-        // mix has. XX has read the Phoenix ranges here since the directory was built; every
-        // legacy mix does the same, so a card shows a real range instead of a blank.
         var dataMix = mix.HasPumbility() ? mix : MixEnum.Phoenix;
         _ranges = (await Mediator.Send(new GetCommunityCompetitiveRangesQuery(dataMix)))
             .ToDictionary(r => r.CommunityName);

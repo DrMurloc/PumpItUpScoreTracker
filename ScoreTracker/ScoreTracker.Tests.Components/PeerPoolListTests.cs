@@ -15,17 +15,13 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The peers' pools in the tier list's shape (docs/design/pumbility-overhaul.md §3.10): the
-///     two groupings, the gains cut, the jacket that carries only the gain, the borders and their
-///     precedence, and the Compact marks with their words.
-/// </summary>
 public sealed class PeerPoolListTests : ComponentTestBase
 {
-    // DifficultyBubble gates its tooltip on RendererInfo.IsInteractive; every card carries one.
     public PeerPoolListTests() => this.RenderInteractive();
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-013")]
+    [Trait("Verifies", "PMBPLAY-017")]
     public void PrevalenceGroupsIntoTheLensTiersWithSlimAndPoorFolded()
     {
         var f = new Fixture()
@@ -39,17 +35,15 @@ public sealed class PeerPoolListTests : ComponentTestBase
 
         var names = cut.FindAll(".tier-section-name").Select(n => n.TextContent).ToArray();
         Assert.Equal(new[] { "Staple", "Solid", "Slim", "Poor" }, names);
-        // Slim and Poor start folded (D34): headers present, bodies absent.
         Assert.Equal(2, cut.FindAll(".tier-section-body").Count);
-        // No "X of Y in your pool" under a tier — it read as a claim about the tier (owner, field test).
         Assert.Empty(cut.FindAll(".tier-section-stat"));
-        // No X/Y corner on the jacket in either density (D38); the count is the caption.
         Assert.Empty(cut.FindAll(".tier-chart-card-corner"));
         Assert.Contains("17 of 23 peers", cut.Markup);
         Assert.Contains("In your pool #20", cut.Markup);
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-022")]
     public void TheJacketCarriesTheGainOnlyWhenTheChartPaysAndTheProjectedGradeInCompact()
     {
         var f = new Fixture()
@@ -66,12 +60,12 @@ public sealed class PeerPoolListTests : ComponentTestBase
         var compact = RenderComponent<PeerPoolList>(p => p.Add(x => x.Page, f.Page()).Add(x => x.Charts, f.Charts)
             .Add(x => x.Gains, f.Gains).Add(x => x.Density, UiDensity.Compact));
         Assert.Equal(2, compact.FindAll(".tier-chart-card-compact").Count);
-        // The paying tile: the gain in one bottom corner, the projected grade in the other.
         Assert.Single(compact.FindAll(".tier-chart-card-compact-grade.pmb-corner-gain"));
         Assert.Single(compact.FindAll(".tier-chart-card-corner-start.pmb-corner-gain"));
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-021")]
     public void ProjectedGainsBandsThePayingChartsAndInterleavesCarriedRows()
     {
         var f = new Fixture()
@@ -85,17 +79,16 @@ public sealed class PeerPoolListTests : ComponentTestBase
 
         var names = cut.FindAll(".tier-section-name").Select(n => n.TextContent).ToArray();
         Assert.Equal(new[] { "+15 to +25", "+2 to +5" }, names);
-        // The band holds the carried row above the peer row, by gain, and the non-paying chart is gone.
         var firstBand = cut.FindAll(".tier-chart-card-name").Select(n => n.TextContent).ToArray();
         Assert.Equal(new[] { "Further", "Big", "Small" }, firstBand);
         Assert.DoesNotContain("None", cut.Markup);
-        // The carried row wears the other-mix ring and its Phoenix 1 line; the caption names the tier.
         Assert.Single(cut.FindAll(".tier-chart-card-other-mix"));
         Assert.Contains("Phoenix 1:", cut.Markup);
         Assert.Contains("Staple · 12 of 23 peers", cut.Markup);
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-017")]
     public void TheGainsCutUnderPrevalenceKeepsTheTiersAndHidesYoursAloneAndTheCarriedRows()
     {
         var f = new Fixture()
@@ -111,8 +104,6 @@ public sealed class PeerPoolListTests : ComponentTestBase
 
         var cut = RenderComponent<PeerPoolList>(p => p.Add(x => x.Page, f.Page()).Add(x => x.Charts, f.Charts)
             .Add(x => x.Gains, f.Gains).Add(x => x.GainsOnly, true).Add(x => x.Density, UiDensity.Comfortable));
-        // Prevalence is what the peers hold: a carried row nobody holds has none, and its own
-        // switch does not even show under this grouping (owner, field test round one).
         Assert.Equal(new[] { "Staple" }, cut.FindAll(".tier-section-name").Select(n => n.TextContent).ToArray());
         Assert.DoesNotContain("Carried from Phoenix 1", cut.Markup);
         Assert.DoesNotContain("Free", cut.Markup);
@@ -120,6 +111,7 @@ public sealed class PeerPoolListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-023")]
     public void TheBorderPrecedenceIsTheTierListsPassedThenToDoThenCarried()
     {
         var f = new Fixture()
@@ -132,14 +124,13 @@ public sealed class PeerPoolListTests : ComponentTestBase
             .Add(x => x.Gains, f.Gains).Add(x => x.GroupBy, PeerGrouping.ProjectedGains).Add(x => x.ShowToDo, true)
             .Add(x => x.ToDos, todos).Add(x => x.Density, UiDensity.Compact));
 
-        // Further is carried AND To-Do: To-Do wins the ring, as it does on the tier list.
         Assert.Single(cut.FindAll(".tier-card-grid .tier-chart-card-todo"));
         Assert.Empty(cut.FindAll(".tier-card-grid .tier-chart-card-other-mix"));
-        // Passed does not pay here (no gain), so it is not on the gains view at all.
         Assert.DoesNotContain("Passed", cut.Markup);
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-022")]
     public void TableCarriesTheColumnsAndTheWeightedSumInTheTooltip()
     {
         var f = new Fixture()
@@ -165,10 +156,9 @@ public sealed class PeerPoolListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-018")]
     public void RarityBandsEveryChartInReachByHowFewPeersKeepItAndFoldsTheMostKept()
     {
-        // 23 peers. Nobody keeps the two unheld charts (their own section); two keep Few (1–10%), five keep
-        // Some (10–25%), nine keep Many (25–50%, folded by default). An S23 outside the levels never shows.
         var f = new Fixture().InReach(20, 21)
             .Held("Few", TierListCategory.Underrated, holders: 2, points: 40, mine: null, level: 21, scored: 9)
             .Held("Some", TierListCategory.Hard, holders: 5, points: 120, mine: null, level: 20, scored: 11)
@@ -182,19 +172,16 @@ public sealed class PeerPoolListTests : ComponentTestBase
 
         Assert.Equal(new[] { "Not in anyone's PUMBILITY", "Kept by 1–10%", "Kept by 10–25%", "Kept by 25–50%" },
             cut.FindAll(".tier-section-name").Select(n => n.TextContent).ToArray());
-        // 25% and up starts folded: three bodies for four sections.
         Assert.Equal(3, cut.FindAll(".tier-section-body").Count);
         Assert.DoesNotContain("Elsewhere", cut.Markup);
-        // The chart nobody played leads the one five and more played; then each band in turn.
         Assert.Equal(new[] { "Untouched", "Tried", "Few", "Some" },
             cut.FindAll(".tier-chart-card-name").Select(n => n.TextContent).ToArray());
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-018")]
     public void ChartsNobodyKeepsAreAlwaysASectionApartFromTheRarestBand()
     {
-        // Two hundred peers: one keeper is half a percent, which is the rarest band — and still not the
-        // same section as a chart nobody keeps.
         var f = new Fixture().WithPeers(200)
             .Held("OneKeeper", TierListCategory.Underrated, holders: 1, points: 3, mine: null, scored: 12)
             .Unheld("NoKeeper", scored: 7, projected: 948_000);
@@ -209,6 +196,7 @@ public sealed class PeerPoolListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-018")]
     public void UnderRarityTheCaptionSaysHowManyKeepAndPlayedIt()
     {
         var f = new Fixture()
@@ -219,11 +207,11 @@ public sealed class PeerPoolListTests : ComponentTestBase
             .Add(x => x.GroupBy, PeerGrouping.Rarity).Add(x => x.Density, UiDensity.Comfortable));
 
         Assert.Contains("Kept by 2 of 23 · played by 20", cut.Markup);
-        // Nobody keeps it and fewer than five played it, which is as close as the pools can count.
         Assert.Contains("Kept by 0 of 23 · played by fewer than 5", cut.Markup);
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-022")]
     public void UnderRarityTheTableCarriesKeptAndPlayedInsteadOfPeersAndBetterThan()
     {
         var f = new Fixture()
@@ -247,6 +235,7 @@ public sealed class PeerPoolListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-019")]
     public void UnderPrevalenceTheChartsACrowdedRankingUndercountsLeaveTheirTierAndLeadTheList()
     {
         var f = new Fixture()
@@ -261,13 +250,13 @@ public sealed class PeerPoolListTests : ComponentTestBase
         Assert.Equal(new[] { "Held by more than shown", "Staple" },
             cut.FindAll(".tier-section-name").Select(n => n.TextContent).ToArray());
         Assert.Equal("2 charts the official rankings undercount", cut.Find(".tier-section-stat").TextContent);
-        // The most held first, as a tier orders them; the Staple tier keeps only the chart the count can see.
         Assert.Equal(new[] { "AlsoCrowded", "Crowded", "Staple" },
             cut.FindAll(".tier-chart-card-name").Select(n => n.TextContent).ToArray());
         Assert.Single(cut.FindAll("[data-testid=ppl-section-HeldByMore]"));
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-019")]
     public void UnderRarityTheChartsACrowdedRankingUndercountsCloseTheListFolded()
     {
         var f = new Fixture()
@@ -286,6 +275,7 @@ public sealed class PeerPoolListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-019")]
     public void ProjectedGainsHasNoSectionForUndercountedCharts()
     {
         var f = new Fixture()
@@ -299,15 +289,8 @@ public sealed class PeerPoolListTests : ComponentTestBase
         Assert.Equal(new[] { "+15 to +25" }, cut.FindAll(".tier-section-name").Select(n => n.TextContent).ToArray());
     }
 
-    // ------------------------------------------------------------------ fixture
-
-    /// <summary>
-    ///     A popover source line offers that source’s board, and offering it means the page hears
-    ///     about it. Without the delegate the popover still opens and still explains the colour,
-    ///     but its rows go inert — a row that reads as a link and does nothing (owner field test,
-    ///     2026-09-06). The delegate has to reach the score itself, which is what draws them.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "PMBPLAY-023")]
     public void ThePagesBoardHandlerReachesTheScoreThatDrawsTheSourceRows()
     {
         var f = new Fixture().Held("Mine", TierListCategory.Easy, holders: 8, points: 200, mine: 966_887,
@@ -368,7 +351,6 @@ public sealed class PeerPoolListTests : ComponentTestBase
             return this;
         }
 
-        /// <summary>A chart of the levels in reach no peer holds; nobody scored it unless told otherwise.</summary>
         public Fixture Unheld(string name, int level = 21, int scored = 0, int? mine = null, int? projected = null)
         {
             var chart = NewChart(name, level);
@@ -377,7 +359,6 @@ public sealed class PeerPoolListTests : ComponentTestBase
             return this;
         }
 
-        /// <summary>How many peers every entry added after this counts against.</summary>
         public Fixture WithPeers(int peers)
         {
             _peers = peers;
@@ -390,7 +371,6 @@ public sealed class PeerPoolListTests : ComponentTestBase
             return this;
         }
 
-        /// <summary>Charts the page says are held by more peers than their count shows.</summary>
         public Fixture Undercounted(params string[] names)
         {
             foreach (var name in names) _undercounted.Add(_ids[name]);

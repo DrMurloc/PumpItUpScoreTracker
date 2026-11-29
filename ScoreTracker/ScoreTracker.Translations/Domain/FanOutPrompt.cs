@@ -1,22 +1,7 @@
 namespace ScoreTracker.Translations.Domain;
 
-/// <summary>
-///     Stage two: one English comment and its register, into every target locale at once.
-///     <para>
-///         All four renderings come from a single call because the input — the glossary — is the
-///         expensive part and the outputs are a couple of sentences each. Four calls would pay
-///         for the glossary four times to produce the same text.
-///     </para>
-///     <para>
-///         The rule the whole stage turns on: dialect belongs to the target, register belongs to
-///         the author. A Spaniard reading a Korean comment should get Spanish that sounds like
-///         Spain — vosotros and all — while the Korean author's bluntness or warmth survives
-///         intact. Conflating the two is how translated comments end up sounding like nobody.
-///     </para>
-/// </summary>
 internal static class FanOutPrompt
 {
-    /// <summary>How each locale wants to be written. Only the requested ones reach the prompt.</summary>
     private static readonly IReadOnlyDictionary<string, string> DialectRules =
         new Dictionary<string, string>
         {
@@ -90,22 +75,11 @@ internal static class FanOutPrompt
                 """;
     }
 
-    /// <summary>
-    ///     The pivot JSON, alone in the user turn. Same reasoning as
-    ///     <see cref="PivotPrompt.User" />: the English inside it is still author-influenced text,
-    ///     and JSON escaping protects the quotes without protecting a prose delimiter, so the
-    ///     delimiter goes rather than gets hardened.
-    /// </summary>
     public static string User(string pivotJson)
     {
         return pivotJson;
     }
 
-    /// <summary>
-    ///     Built per request rather than fixed, so the locale enum carries only the targets that
-    ///     were asked for. The schema is a decoding constraint, not a suggestion — a locale left
-    ///     out of it cannot be emitted at all, which is a firmer guarantee than the prose above.
-    /// </summary>
     public static string Schema(IReadOnlyList<string> targets)
     {
         var locales = string.Join(", ", targets.Select(t => $"\"{t}\""));

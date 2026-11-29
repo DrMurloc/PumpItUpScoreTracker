@@ -15,16 +15,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.ChartIntelligence.Application;
 
-/// <summary>
-///     The weekly Hardmode census (docs/design/hardmode-leaderboard.md §1): which charts almost
-///     nobody holds in a top 50, folder by folder.
-///     <para>
-///         It walks every full fifty on the mix — site accounts through <see cref="IScoreReader" />
-///         and official-board players through <see cref="IOfficialPoolReader" /> — adds each
-///         chart's slot weight, and hands each folder to <see cref="HardmodeCut" />. Then it
-///         replaces the list and says so, which is what starts the two rating writers.
-///     </para>
-/// </summary>
 internal sealed class HardmodeCensusSaga :
     IConsumer<RebuildHardmodeChartsCommand>,
     IRequestHandler<GetHardmodeChartsQuery, IReadOnlyList<HardmodeChartRecord>>
@@ -59,13 +49,6 @@ internal sealed class HardmodeCensusSaga :
         var mix = context.Message.Mix;
         var cancellationToken = context.CancellationToken;
 
-        // A chart the mix's own PUMBILITY prices at zero is not an opportunity, so it is not a
-        // candidate (owner, 2026-09-12). On Phoenix 2 that is everything below level 10, and
-        // leaving them in was not a rounding error: nobody can be credited with holding one, so
-        // every sub-10 folder read 100% unheld, the cut rule opened all the way, and the page
-        // offered whole folders as the rarest thing in the game — at 0.00 a play. Asking the
-        // scoring configuration rather than writing "level >= 10" keeps the rule true if a mix
-        // ever prices a different floor.
         var catalogScoring = ScoringConfiguration.PumbilityScoring(mix, false);
         var charts = (await _charts.GetCharts(mix, cancellationToken: cancellationToken))
             .Where(c => c.Type is ChartType.Single or ChartType.Double)
@@ -85,17 +68,12 @@ internal sealed class HardmodeCensusSaga :
         pools += await CountSitePools(mix, charts, weights, holders, cancellationToken);
         pools += await CountOfficialPools(mix, charts, weights, holders, cancellationToken);
 
-        // A mix nobody has a full pool on has no census to take. Writing nothing leaves the last
-        // good list in place; writing the result would declare every chart in the game rare.
         if (pools == 0)
         {
             _logger.LogInformation("Hardmode census skipped for {Mix}: no full pools to count", mix);
             return;
         }
 
-        // Every chart above voted in the pools; only the folders offered start at level 14 (D29). A
-        // floor on the charts dictionary instead would rebuild every low player's fifty without the
-        // charts they actually hold, and hand them slots they do not have.
         var folders = charts.Values
             .Where(c => HardmodeCut.IsOffered((int)c.Level))
             .GroupBy(c => (c.Type, Level: (int)c.Level))
@@ -118,14 +96,8 @@ internal sealed class HardmodeCensusSaga :
         var mostHeldCharts = folders.SelectMany(f => f.MostHeld).ToArray();
 
         await _repository.Replace(mix, qualifying, mostHeldCharts, _clock.Now, cancellationToken);
-        // Evict before announcing: the event's consumers reprice every account against the new
-        // list, and a stale read here would price them against last week's (D26). The most-held
-        // end goes with it, so no bubble pairs this week's red with last week's green.
         _cache.Remove(HardmodeChartReader.CacheKey(mix));
         _cache.Remove(HardmodeChartReader.MostHeldCacheKey(mix));
-        // Pools, not players: one account with a full singles AND doubles record contributes
-        // three (combined, singles, doubles), so this reads about 3x the account count the
-        // design doc quotes.
         _logger.LogInformation("Hardmode census for {Mix}: {Charts} charts and {MostHeld} most held from {Pools} pools",
             mix, qualifying.Length, mostHeldCharts.Length, pools);
         await _bus.Publish(new HardmodeChartsRebuiltEvent(mix, qualifying.Length, pools), cancellationToken);
@@ -137,17 +109,6 @@ internal sealed class HardmodeCensusSaga :
         return await _repository.Get(request.Mix, cancellationToken);
     }
 
-    /// <summary>
-    ///     Site accounts. One read per chart type per level, which is how the PUMBILITY tier-list
-    ///     sweep walks the same population — the scores arrive per level, so the pools are
-    ///     assembled here rather than read whole.
-    /// </summary>
-    /// <summary>
-    ///     Whether a perfect game on this chart would be worth anything at all. The census and
-    ///     both pricing halves agree on what counts BECAUSE they all ask the same configuration:
-    ///     a chart worth zero is skipped by the pricing loops anyway, so one left in the catalog
-    ///     could only ever be a chart nobody holds.
-    /// </summary>
     private static bool CanEverScore(ScoringConfiguration scoring, Chart chart)
     {
         return scoring.GetScore(chart, PhoenixScore.From(1_000_000), PhoenixPlate.PerfectGame, false) > 0;
@@ -182,11 +143,6 @@ internal sealed class HardmodeCensusSaga :
         return counted;
     }
 
-    /// <summary>
-    ///     Official-board players, whose fifties arrive already assembled and already in pool
-    ///     order — the mirror is the only thing that can price a board row, because a board row
-    ///     carries no plate.
-    /// </summary>
     private async Task<int> CountOfficialPools(MixEnum mix, IReadOnlyDictionary<Guid, Chart> charts,
         IDictionary<Guid, double> weights, IDictionary<Guid, HashSet<string>> holders,
         CancellationToken cancellationToken)
@@ -209,11 +165,6 @@ internal sealed class HardmodeCensusSaga :
         return counted;
     }
 
-    /// <summary>
-    ///     One player's three pools — combined, singles, doubles — exactly as the official boards
-    ///     split them (D7). A pool short of fifty does not vote: its slot 1 would carry 50 points
-    ///     off three charts (D6).
-    /// </summary>
     private static int Count(string who, IReadOnlyCollection<(Guid ChartId, ChartType Type, double Value)> all,
         IDictionary<Guid, double> weights, IDictionary<Guid, HashSet<string>> holders)
     {
@@ -230,7 +181,6 @@ internal sealed class HardmodeCensusSaga :
         var fifty = values.OrderByDescending(v => v.Value).ThenBy(v => v.ChartId)
             .Take(HardmodeCut.PoolSize).ToArray();
         if (fifty.Length < HardmodeCut.PoolSize) return 0;
-        // The holder key is the player, not the pool, so one player's three pools count once.
         var player = key[..key.IndexOf('|')];
         for (var i = 0; i < fifty.Length; i++)
             Credit(fifty[i].ChartId, HardmodeCut.SlotWeight(i + 1), player, weights, holders);

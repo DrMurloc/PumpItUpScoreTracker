@@ -8,16 +8,11 @@ namespace ScoreTracker.ChartComments.Infrastructure;
 
 internal sealed class EFCommentReportRepository : ICommentReportRepository
 {
-    /// <summary>
-    ///     The escalating reasons as stored strings, derived from the routing policy once rather
-    ///     than restated as literals a rename would silently strand.
-    /// </summary>
     private static readonly string[] EscalatingReasons = Enum.GetValues<CommentReportReason>()
         .Where(CommentReportRouting.EscalatesToSite)
         .Select(r => r.ToString())
         .ToArray();
 
-    /// <summary>The site-admin-only reasons as stored strings — never a community desk's business.</summary>
     private static readonly string[] SiteOnlyReasons = Enum.GetValues<CommentReportReason>()
         .Where(CommentReportRouting.IsSiteOnly)
         .Select(r => r.ToString())
@@ -70,12 +65,6 @@ internal sealed class EFCommentReportRepository : ICommentReportRepository
     public async Task<bool> HasOpenFrom(Guid commentId, Guid reporterUserId,
         CancellationToken cancellationToken = default)
     {
-        // Openness is ROUTING-AWARE here, unlike GetOpenForComment's either-slot read (which only
-        // feeds removal, where over-matching is harmless). Most reports can only ever reach one
-        // desk — a public report has no community desk, a non-escalating community report never
-        // reaches the site's — so counting an unreachable slot as "still open" would leave the
-        // reporter permanently unable to re-report after a dismissal, with the retry swallowed
-        // behind a success toast.
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
         var publicKind = nameof(CommentAudienceKind.Public);
         var communityKind = nameof(CommentAudienceKind.Community);
@@ -105,12 +94,6 @@ internal sealed class EFCommentReportRepository : ICommentReportRepository
 
         return entities.Select(Hydrate).ToArray();
     }
-
-    // Both queue reads join reports to the LIVING comment they name — a deleted comment leaves
-    // nothing to act on, so its reports simply stop appearing. A personal note can never appear:
-    // a note was never reportable, and the audience predicates here are Public/Community only.
-    // The joins are written out twice because the filters must sit on the raw join — EF cannot
-    // translate a predicate through a constructor projection.
 
     public async Task<IReadOnlyList<ReportQueueRow>> GetOpenForCommunities(
         IReadOnlyCollection<Guid> communityIds, CancellationToken cancellationToken = default)
@@ -174,12 +157,6 @@ internal sealed class EFCommentReportRepository : ICommentReportRepository
             entity.CommunityResolvedByUserId, entity.SiteResolvedAt, entity.SiteResolvedByUserId));
     }
 
-    /// <summary>
-    ///     IsDefined as well as TryParse: TryParse accepts a bare integer ("7" parses into an
-    ///     undefined value), which would then render through a switch's default arm as the last
-    ///     reason. Unknown strings and undefined numbers both degrade to OffTopic, matching how
-    ///     the queue SQL treats them (non-escalating).
-    /// </summary>
     private static CommentReportReason ParseReason(string stored)
     {
         return Enum.TryParse<CommentReportReason>(stored, out var reason) && Enum.IsDefined(reason)

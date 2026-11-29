@@ -14,12 +14,6 @@ using ScoreTracker.Web.Security;
 
 namespace ScoreTracker.Tests.Api;
 
-/// <summary>
-///     The community filter on the players list. It narrows the players a credential may already
-///     read to a community's members, and it borrows the site's own rule for who may see a
-///     private roster — so it can never widen a tool's reach, and it cannot be used to find out
-///     which private communities exist.
-/// </summary>
 public sealed class V2CommunityFilterTests
 {
     private static readonly Guid ToolId = Guid.Parse("cccccccc-3333-3333-3333-333333333333");
@@ -68,9 +62,9 @@ public sealed class V2CommunityFilterTests
     }
 
     [Fact]
+    [Trait("Verifies", "APIAUTH-007")]
     public async Task TheFilterNarrowsAToolsPoolToTheCommunitysMembersAndNeverWidensIt()
     {
-        // The private user shared and is a member; the stranger is a member who never shared.
         SetupMembers(new HashSet<Guid> { ApiTestData.PrivateUserId, StrangerId });
 
         var result = await Controller(ToolId).GetPlayers(community: "Canada");
@@ -80,8 +74,8 @@ public sealed class V2CommunityFilterTests
         Assert.Equal(1, page.Total);
     }
 
-    /// <summary>The viewer whose membership decides a private community is the tool's maker, not the tool.</summary>
     [Fact]
+    [Trait("Verifies", "APIAUTH-007")]
     public async Task AToolViewsACommunityAsItsMakerAndAPersonalTokenAsItself()
     {
         SetupMembers(new HashSet<Guid> { ApiTestData.PublicUserId });
@@ -98,12 +92,9 @@ public sealed class V2CommunityFilterTests
         _mediator.Verify(m => m.Send(It.IsAny<GetToolOwnerQuery>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     A private community the viewer is not in and a name that matches nothing get the same
-    ///     answer, because the Communities read gives them the same null — the filter has no way to
-    ///     tell them apart, so neither has a caller.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "APIAUTH-007")]
+    [Trait("Verifies", "CMTY-006")]
     public async Task AHiddenOrUnknownCommunityIs404()
     {
         SetupMembers(null);
@@ -128,6 +119,7 @@ public sealed class V2CommunityFilterTests
     }
 
     [Fact]
+    [Trait("Verifies", "APIAUTH-007")]
     public async Task WithoutTheFilterTheListIsTheWholePoolAndNoCommunityReadHappens()
     {
         var result = await Controller(ToolId).GetPlayers();
@@ -138,8 +130,8 @@ public sealed class V2CommunityFilterTests
             Times.Never);
     }
 
-    /// <summary>A cursor is bound to the filter it was issued under; the same page under another community is refused.</summary>
     [Fact]
+    [Trait("Verifies", "APICONV-008")]
     public async Task ACursorFromAnotherCommunityIsRejected()
     {
         SetupMembers(new HashSet<Guid> { ApiTestData.PublicUserId, ApiTestData.PrivateUserId });

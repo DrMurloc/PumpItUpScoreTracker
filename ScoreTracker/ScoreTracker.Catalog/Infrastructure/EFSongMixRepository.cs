@@ -34,9 +34,6 @@ internal sealed class EFSongMixRepository : ISongMixRepository
 
         row.Channel = channel.ToString();
         await database.SaveChangesAsync(cancellationToken);
-        // The channel rides the per-mix chart dictionary, which caches for a fortnight. Only the
-        // printed dictionary is addressable here; a season's overlay is built from it on a one-hour
-        // TTL, so it picks the new channel up as it expires.
         _cache.Remove(EFChartRepository.ChartCacheKey(mixId, SeasonId.AllTime));
     }
 }

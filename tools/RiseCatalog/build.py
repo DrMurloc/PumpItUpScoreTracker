@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Emit the Pump It Up RISE catalog as idempotent SQL (docs/design/rise.md §11.3).
+"""Emit the Pump It Up RISE catalog as idempotent SQL.
 
 Reads a folder of inputs and writes four single-transaction scripts plus reports to an output
 folder. Nothing here touches a database; the scripts are reviewed and run by hand, in order,

@@ -3,11 +3,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Randomizer.Domain
 {
-    /// <summary>
-    ///     Draw persistence. Personal context: one rolling draw per user, slug minted once.
-    ///     Tournament context: many named draws — matches — each with its own stable slug;
-    ///     redraws refill in place so spectator links keep working.
-    /// </summary>
     internal interface IDrawRepository
     {
         Task<DrawDto> ReplacePersonalDraw(Guid userId, MixEnum mix, IReadOnlyList<Guid> chartIds,

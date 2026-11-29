@@ -48,6 +48,7 @@ public sealed class SearchVocabularyHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-009")]
     public async Task TheBadgeCloudIsTheDistinctTopThreeVocabularyDisplayNamed()
     {
         var a = Guid.NewGuid();
@@ -73,11 +74,11 @@ public sealed class SearchVocabularyHandlerTests
         Assert.Equal(2, badges.Count);
         Assert.Contains(badges, x => x is { Key: "drill", DisplayName: "Drills" });
         Assert.Contains(badges, x => x is { Key: "twist_over90", DisplayName: "Over-90 Twists" });
-        // Contains-level and non-badge metrics never reach the facet.
         Assert.DoesNotContain(badges, x => x.Key == "jump" || x.Key == "nps");
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-009")]
     public async Task ArtistDictionariesAreDistinctAcrossTheScope()
     {
         _charts.Setup(c => c.GetCharts(MixEnum.Phoenix, null, null, null, It.IsAny<CancellationToken>()))
@@ -95,7 +96,6 @@ public sealed class SearchVocabularyHandlerTests
 
         Assert.Equal(2, artists.Count);
         Assert.Equal(new[] { "EXC", "SPHAM" }, stepArtists.Select(s => s.Value).OrderBy(s => s));
-        // The count rides along so an option says how far it narrows before you pick it.
         Assert.All(stepArtists, s => Assert.True(s.ChartCount > 0));
     }
 }

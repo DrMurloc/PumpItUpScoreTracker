@@ -28,6 +28,7 @@ public sealed class ChartsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANDAPI-008")]
     public async Task GetRandomPreservesResponseShape()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetRandomChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -66,6 +67,7 @@ public sealed class ChartsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "CATALOG-015")]
     public async Task GetPreservesPagedResponseShape()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -96,11 +98,8 @@ public sealed class ChartsApiShapeTests
             """, result);
     }
 
-    // --- Mix parameter (additive, Phoenix 2). This endpoint's Mix predates the Phoenix 2 work:
-    // --- it keeps accepting XX (legacy catalog reads) and its own options message, but omission
-    // --- now defaults to Phoenix per the API-wide rule (previously omission was a 400).
-
     [Fact]
+    [Trait("Verifies", "APICONV-001")]
     public async Task GetOmittingMixDefaultsToPhoenixCatalog()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -137,7 +136,8 @@ public sealed class ChartsApiShapeTests
     [Theory]
     [InlineData("Phoenix2", MixEnum.Phoenix2)]
     [InlineData("phoenix2", MixEnum.Phoenix2)]
-    [InlineData("XX", MixEnum.XX)] // grandfathered: the catalog endpoint still serves the legacy mix
+    [InlineData("XX", MixEnum.XX)]
+    [Trait("Verifies", "APICONV-001")]
     public async Task GetThreadsRequestedMixIntoCatalogQuery(string raw, MixEnum expected)
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -151,6 +151,9 @@ public sealed class ChartsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-001")]
+    [Trait("Verifies", "APICONV-002")]
+    [Trait("Verifies", "CATALOG-014")]
     public async Task GetRejectsUnknownMixListingFullCatalogOptions()
     {
         var result = await _controller.Get("banana", page: 1, count: 50);
@@ -160,6 +163,8 @@ public sealed class ChartsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-001")]
+    [Trait("Verifies", "RANDAPI-001")]
     public async Task GetRandomOmittingMixDefaultsToPhoenix()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetRandomChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -173,6 +178,7 @@ public sealed class ChartsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANDAPI-008")]
     public async Task GetRandomWithPhoenix2MixPreservesWireShapeAndThreadsMix()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetRandomChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -204,6 +210,8 @@ public sealed class ChartsApiShapeTests
     [Theory]
     [InlineData("XX")]
     [InlineData("banana")]
+    [Trait("Verifies", "APICONV-001")]
+    [Trait("Verifies", "RANDAPI-004")]
     public async Task GetRandomRejectsUnsupportedMixWithOptionsMessage(string mix)
     {
         var result = await _controller.GetRandom(count: 2, mixString: mix);

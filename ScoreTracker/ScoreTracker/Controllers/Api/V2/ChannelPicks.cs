@@ -8,7 +8,7 @@ namespace ScoreTracker.Web.Controllers.Api.V2;
 
 /// <summary>
 ///     The <c>channel</c> parameter, resolved once for the chart reads and the song read so they
-///     cannot disagree (docs/design/song-channels.md §4): a comma list or a repeated parameter of
+///     cannot disagree (CHANNEL-006, CHANNEL-007, CHANNEL-008, CHANNEL-009): a comma list or a repeated parameter of
 ///     tokens from <c>/api/v2/channels</c>, any-of. A token that is not a channel, or one the mix
 ///     does not offer — <c>JMusic</c> on Phoenix 2 — is a 400 pointing at the list.
 /// </summary>

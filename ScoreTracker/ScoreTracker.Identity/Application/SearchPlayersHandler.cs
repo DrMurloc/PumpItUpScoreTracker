@@ -5,12 +5,6 @@ using ScoreTracker.Identity.Contracts.Queries;
 
 namespace ScoreTracker.Identity.Application;
 
-/// <summary>
-///     Identity searches players; the visibility port says which. Identity learns nothing about
-///     what a community or a rival is — it asks the port for the ids the caller may see, hands
-///     them to the repository as the private-player allowance, and stamps each hit with the basis
-///     the port reports so the row can say why it is there.
-/// </summary>
 internal sealed class SearchPlayersHandler : IRequestHandler<SearchPlayersQuery, IReadOnlyList<PlayerSearchHit>>
 {
     private readonly ICurrentUserAccessor _currentUser;

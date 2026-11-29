@@ -2,24 +2,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.ExplorationTests.LiveSite;
 
-/// <summary>
-///     Live canary for the PIU site scraper: every method the score-import flow depends on,
-///     exercised against the REAL phoenix.piugame.com with a real account. This is the suite
-///     that goes red the day PIU changes their HTML, image hosts, or login flow (like the
-///     2026-07-03 piugame.com → phoenix.piugame.com image-host move that broke every import).
-///     <para>
-///         Gated on PIU_TEST_USERNAME / PIU_TEST_PASSWORD environment variables and on
-///         <c>PIU_EXPLORE</c> naming <c>livesite</c> — skipped everywhere they aren't set, including
-///         CI. Run on demand with <c>PIU_EXPLORE=livesite</c> set and:
-///         <c>dotnet test ScoreTracker/ScoreTracker.ExplorationTests/... --filter "FullyQualifiedName~PiuGameLiveSiteTests"</c>
-///     </para>
-///     <para>
-///         Assertions are shape-and-sanity based (parsers produce validated value types, so
-///         "it parsed at all" carries most of the weight) — live data changes, golden values
-///         belong in the offline approval fixtures. GetUcs is deliberately not covered: it
-///         needs a known-stable UCS id and is not part of the account-import path.
-///     </para>
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed class PiuGameLiveSiteTests : IClassFixture<PiuGameSessionFixture>
 {
@@ -57,9 +39,6 @@ public sealed class PiuGameLiveSiteTests : IClassFixture<PiuGameSessionFixture>
     [LiveSiteFact]
     public async Task Best_scores_parse_after_reselecting_the_active_card()
     {
-        // The real import iterates cards via SetCard then scrapes best scores per card.
-        // Re-selecting the already-active card exercises that endpoint without changing
-        // any account state.
         var client = await _fixture.GetAuthenticatedClient(CancellationToken.None);
         var cards = (await _fixture.Api.GetCards(MixEnum.Phoenix, client, CancellationToken.None)).ToList();
         var activeCard = Assert.Single(cards, c => c.IsActive);
@@ -67,8 +46,6 @@ public sealed class PiuGameLiveSiteTests : IClassFixture<PiuGameSessionFixture>
         await _fixture.Api.SetCard(MixEnum.Phoenix, client, activeCard.Id, CancellationToken.None);
         var result = await _fixture.Api.GetBestScores(MixEnum.Phoenix, client, 1, CancellationToken.None);
 
-        // The per-card try/catch swallows parse failures, so an empty page here means the
-        // parser is silently dropping every card — exactly the 2026-07-03 incident shape.
         Assert.True(result.MaxPage >= 1, "Pagination did not parse.");
         Assert.NotEmpty(result.Scores);
         Assert.All(result.Scores, s =>
@@ -85,8 +62,6 @@ public sealed class PiuGameLiveSiteTests : IClassFixture<PiuGameSessionFixture>
 
         var recents = (await _fixture.Api.GetRecentScores(MixEnum.Phoenix, client, CancellationToken.None)).ToList();
 
-        // Requires the account to have at least one recent play — the parser drops
-        // unparseable cards silently, so empty-when-you-played-yesterday means breakage.
         Assert.NotEmpty(recents);
         Assert.All(recents, r =>
         {
@@ -112,8 +87,6 @@ public sealed class PiuGameLiveSiteTests : IClassFixture<PiuGameSessionFixture>
                 CancellationToken.None);
 
         Assert.NotEmpty(leaderboard.Results);
-        // Phoenix boards serve whole in one page — paging icons appearing here would mean
-        // the site changed shape and the sweep's walk assumptions need a fresh look.
         Assert.True(leaderboard.IsEnd, "Phoenix board unexpectedly paginates now.");
         Assert.All(leaderboard.Results, e =>
         {

@@ -13,11 +13,6 @@
 @inject IMediator Mediator
 @inject ISnackbar Snackbar
 
-@* The organiser's screen (docs/design/qualifiers-overhaul.md §5.5). Photos live here and
-   nowhere else - they are the TO's reference, not evidence the field audits - and there is no
-   approval queue, because verification is gone. What is left is the field, the evidence, and a
-   delete. The query itself re-checks the caller's role, so this markup is a convenience. *@
-
 <PageTitle>@_title</PageTitle>
 
 @if (_denied)
@@ -63,8 +58,6 @@ else
             </div>
         </div>
 
-        @* Duplicates. Without a name gate these get easier to create, not harder — which is
-           exactly why they surface here instead of being left for the TO to spot. *@
         <MudText Typo="Typo.overline">@L["Duplicates"]</MudText>
         @if (!_view.Duplicates.Any())
         {
@@ -102,7 +95,6 @@ else
             }
         }
 
-        @* Entries. Open one for its submissions and their photos. *@
         <MudStack Row="true" AlignItems="AlignItems.Baseline" Spacing="2">
             <MudText Typo="Typo.overline">@L["Entries"]</MudText>
             <MudSpacer></MudSpacer>
@@ -152,7 +144,6 @@ else
                                 <div class="qual-submission-tail">
                                     @if (play.Source == SubmissionSource.OfficialImport)
                                     {
-                                        @* No photo, and none owed: the official site is the evidence. *@
                                         <span class="qual-no-photo">@L["From Official"]</span>
                                     }
                                     else if (play.PhotoUrl != null)
@@ -203,7 +194,6 @@ else
     </MudStack>
 }
 
-@* Photo review. Only organisers reach this - players never see each other's. *@
 <MudDialog @bind-Visible="_photoOpen" Options="_dialogOptions" Class="qual-photo-dialog">
     <DialogContent>
         @if (_photoPlay != null)
@@ -218,7 +208,6 @@ else
     </DialogActions>
 </MudDialog>
 
-@* Deleting is not undoable, so the confirm names exactly what goes. *@
 <MudDialog @bind-Visible="_confirmOpen" Options="_dialogOptions" Class="qual-dialog">
     <DialogContent>
         @if (_confirmEntry != null)
@@ -264,7 +253,6 @@ else
 
     [Parameter] public Guid TournamentId { get; set; }
 
-    // "Score" scoring means the rating is the score: commas matter, trailing zeros do not.
     private bool IsRawScoreScoring => _view?.Configuration.ScoringType == "Score";
 
     private string Num(double value) => value.ToString(IsRawScoreScoring ? "N0" : "N2");

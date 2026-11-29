@@ -18,6 +18,7 @@ public sealed class SeasonIdTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-001")]
     public void AQuarterSpellsItselfAsYearThenQuarter()
     {
         var fall = SeasonId.From(2026, 4);

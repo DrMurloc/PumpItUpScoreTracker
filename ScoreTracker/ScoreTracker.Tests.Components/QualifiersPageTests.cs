@@ -22,11 +22,6 @@ using QualifiersPage = ScoreTracker.Web.Pages.Competition.Qualifiers;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The one qualifiers page. The load-bearing behaviours: the pool renders for everyone
-///     including signed out, no photo reaches the markup, and the legend only names states that
-///     are actually on screen.
-/// </summary>
 public sealed class QualifiersPageTests : ComponentTestBase
 {
     private static readonly Guid TournamentId = Guid.NewGuid();
@@ -40,8 +35,6 @@ public sealed class QualifiersPageTests : ComponentTestBase
             MixEnum.Phoenix, null, null);
     }
 
-    // Defaults to a rating-based scoring type. "Score" scoring means the rating IS the score,
-    // which formats differently — the tests that care about that ask for it explicitly.
     private static QualifiersConfiguration Config(IEnumerable<Chart> charts, int playCount = 2,
         string scoringType = "Phoenix") =>
         new(charts, new Dictionary<Guid, int>(), Name.From(scoringType), 0, playCount, null, false);
@@ -54,10 +47,8 @@ public sealed class QualifiersPageTests : ComponentTestBase
     {
         _clock.SetupGet(c => c.Now).Returns(new DateTimeOffset(2026, 2, 8, 12, 0, 0, TimeSpan.Zero));
         Services.AddSingleton(_clock.Object);
-        // Pulled in by the chart-details and submit dialogs the page hosts.
         Services.AddSingleton(_notifications.Object);
         Services.AddSingleton(_fileUpload.Object);
-        // DifficultyBubble resolves a scoring level for every chart it renders.
         _mediator.Setup(m => m.Send(It.IsAny<GetChartScoringLevelsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, double>());
         Services.AddScoped<ChartScoringLevels>();
@@ -74,13 +65,12 @@ public sealed class QualifiersPageTests : ComponentTestBase
 
     private IRenderedComponent<QualifiersPage> Render()
     {
-        // The page declares its own circuit and nests DifficultyBubble, which gates its tooltip
-        // on RendererInfo. Set after GivenBoard: SetRendererInfo builds the service provider.
         this.RenderInteractive();
         return RenderComponent<QualifiersPage>(p => p.Add(x => x.TournamentId, TournamentId));
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-002")]
     public void TheChartPoolRendersWhenSignedOut()
     {
         var charts = new[] { BuildChart("Alpha", 22), BuildChart("Beta", 23) };
@@ -89,13 +79,13 @@ public sealed class QualifiersPageTests : ComponentTestBase
 
         var page = Render();
 
-        // The pool is what the page is for; gating it behind a name was the original sin.
         Assert.Equal(2, page.FindAll(".qual-card").Count);
         Assert.Contains("Alpha", page.Markup);
         Assert.Contains("Beta", page.Markup);
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-006")]
     public void SignedOutSeesAPromptToStartRatherThanAStanding()
     {
         var charts = new[] { BuildChart("Alpha", 22) };
@@ -109,6 +99,7 @@ public sealed class QualifiersPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-005")]
     public void TheBoardCarriesAChipPerCountingPlay()
     {
         var chartA = BuildChart("Alpha", 22);
@@ -124,15 +115,11 @@ public sealed class QualifiersPageTests : ComponentTestBase
         var page = Render();
 
         Assert.Equal(2, page.FindAll(".qual-chip").Count);
-        // The total prints at two decimals so the column lines up.
         Assert.Contains("2,400.50", page.Markup);
     }
 
-    /// <summary>
-    ///     Under "Score" scoring the rating IS the score, so a trailing .00 is noise and the
-    ///     thousands separator is the whole point — 996,770, not 996770.00.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "QUAL-005")]
     public void RawScoreScoringPrintsWholeNumbersWithSeparators()
     {
         var chart = BuildChart("Alpha", 22);
@@ -152,6 +139,7 @@ public sealed class QualifiersPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-005")]
     public void RatingScoringKeepsTwoDecimalsBecauseTheySeparatePeople()
     {
         var chart = BuildChart("Alpha", 22);
@@ -169,6 +157,7 @@ public sealed class QualifiersPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-009")]
     public void SignedOutMustNameThemselvesBeforeSubmitting()
     {
         var chart = BuildChart("Alpha", 22);
@@ -177,13 +166,12 @@ public sealed class QualifiersPageTests : ComponentTestBase
 
         var page = Render();
 
-        // Signed out, a name is the only identity there is — so it is asked for, and the
-        // submission cannot start without one.
         Assert.NotEmpty(page.FindAll(".qual-you-empty input"));
         Assert.True(page.Find(".qual-you-empty button").HasAttribute("disabled"));
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-013")]
     public void NoPhotoUrlReachesThePlayerMarkup()
     {
         var chart = BuildChart("Alpha", 22);
@@ -196,12 +184,11 @@ public sealed class QualifiersPageTests : ComponentTestBase
 
         var page = Render();
 
-        // The board projection has no photo field at all, so this is a guard against someone
-        // widening it later: photos are organiser reference only.
         Assert.DoesNotContain("qualifiers/", page.Markup);
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-005")]
     public void EntrantsWithoutScoresSitBelowTheLadderRatherThanHoldingARank()
     {
         var chart = BuildChart("Alpha", 22);
@@ -216,6 +203,7 @@ public sealed class QualifiersPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-007")]
     public void TheLegendOnlyNamesStatesThatAreOnScreen()
     {
         var charts = new[] { BuildChart("Alpha", 22), BuildChart("Beta", 23) };
@@ -224,18 +212,13 @@ public sealed class QualifiersPageTests : ComponentTestBase
 
         var page = Render();
 
-        // Nothing is played, so "not played" is the only state present — and the only caption.
         var legend = page.FindAll(".qual-legend span");
         Assert.Single(legend);
         Assert.Empty(page.FindAll(".qual-legend-counting"));
     }
 
-    /// <summary>
-    ///     The regression this exists to prevent: from 2025-06-16 the page computed suggestions
-    ///     and painted nothing, because the border style was gated on AllCharts while the legend
-    ///     was gated on its negation. A suggested chart must carry the ring AND the caption.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "QUAL-008")]
     public void ASuggestedChartIsPaintedAndAppearsInTheLegend()
     {
         var suggestedChart = BuildChart("Alpha", 22);
@@ -248,11 +231,11 @@ public sealed class QualifiersPageTests : ComponentTestBase
 
         Assert.Single(page.FindAll(".qual-card-suggested"));
         Assert.Single(page.FindAll(".qual-legend-suggested"));
-        // And the untouched chart still reads as untouched, so the two states are distinct.
         Assert.Single(page.FindAll(".qual-card-untouched"));
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-008")]
     public void ASuggestionNeverOutranksAScoreYouAlreadyPosted()
     {
         var chart = BuildChart("Alpha", 22);
@@ -261,7 +244,6 @@ public sealed class QualifiersPageTests : ComponentTestBase
         {
             new QualifierPlay(chart, 990000, 1300.25, SubmissionSource.Manual)
         });
-        // A board that wrongly suggests a chart the player has already counted.
         GivenBoard(new QualifierBoard(Config(new[] { chart }), Name.From("Test Cup"),
             new[] { entry }, Array.Empty<Name>(), standing, false, false, new[] { chart.Id }));
 
@@ -272,6 +254,7 @@ public sealed class QualifiersPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-003")]
     public void AClosedEventSaysSoInsteadOfHidingTheAction()
     {
         var chart = BuildChart("Alpha", 22);
@@ -281,7 +264,6 @@ public sealed class QualifiersPageTests : ComponentTestBase
         var page = Render();
 
         Assert.NotEmpty(page.FindAll(".qual-closed"));
-        // No clock on a closed event, and no invitation to submit.
         Assert.Empty(page.FindAll(".qual-clock"));
         Assert.Empty(page.FindAll(".qual-you"));
     }
@@ -312,6 +294,7 @@ public sealed class QualifiersPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-006")]
     public void TheStandingPanelPrintsThePlaceAndTheGapToTheRungAbove()
     {
         var chart = BuildChart("Alpha", 22);
@@ -324,8 +307,6 @@ public sealed class QualifiersPageTests : ComponentTestBase
 
         Assert.Equal("4", page.Find(".qual-you-place").TextContent.Trim());
         Assert.Contains("1,206.89", page.Find(".qual-you-total-value").TextContent);
-        // The harness localizer echoes keys without substituting arguments, so this asserts the
-        // branch rather than the formatted sentence: a gap exists, so it is not "leading".
         Assert.Contains("Need To Pass", page.Find(".qual-you-gap").TextContent);
         Assert.DoesNotContain("Leading The Field", page.Markup);
     }

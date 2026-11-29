@@ -21,13 +21,8 @@ namespace ScoreTracker.Tests.ApplicationTests;
 
 public sealed class UpdateUserHandlerTests
 {
-    /// <summary>
-    ///     SaveUser writes the whole row, and this handler rebuilds the record by hand from the
-    ///     request plus whatever it remembers to carry across. A field it forgets is not left
-    ///     alone, it is reset — so changing your country would quietly hand your avatar back to
-    ///     the importer. The bug is invisible on this page and only shows up on your next import.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "AVATAR-012")]
     public async Task EditingTheProfileKeepsAPinnedAvatarAndWhatTheImporterLastSaw()
     {
         var pinned = new Uri("https://piuimages.arroweclip.se/avatars/p2/pinned.png");
@@ -57,6 +52,7 @@ public sealed class UpdateUserHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "ACCOUNT-006")]
     public async Task SavesNewUserAndPublishesUpdatedEvent()
     {
         var existingUser = new UserBuilder()
@@ -86,12 +82,8 @@ public sealed class UpdateUserHandlerTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    // The signed-in user is a claims snapshot that only refreshes after this handler returns, so
-    // it still reports the pre-update flags. Subscribers treat the event as the new state:
-    // CommunitySaga reads IsPublic to decide whether to join or leave World, and reads Country to
-    // pick the regional community. Publishing the snapshot means turning your profile public
-    // announces IsPublic=false and removes you from World instead of adding you.
     [Fact]
+    [Trait("Verifies", "ACCOUNT-006")]
     public async Task PublishesTheSavedFlagsRatherThanTheStaleClaimsSnapshot()
     {
         var signedIn = new UserBuilder().WithIsPublic(false).WithCountry("US").Build();
@@ -110,6 +102,8 @@ public sealed class UpdateUserHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "ACCOUNT-005")]
+    [Trait("Verifies", "ACCOUNT-006")]
     public async Task PublishesClearedCountryWhenTheProfileDropsIt()
     {
         var signedIn = new UserBuilder().WithIsPublic(true).WithCountry("US").Build();
@@ -146,6 +140,7 @@ public sealed class UpdateUserHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "ACCOUNT-004")]
     public async Task LockedUserCannotChangeName()
     {
         var actor = new UserBuilder().Build();
@@ -166,6 +161,7 @@ public sealed class UpdateUserHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "ACCOUNT-004")]
     public async Task LockedUserCanStillUpdateOtherSettings()
     {
         var actor = new UserBuilder().Build();

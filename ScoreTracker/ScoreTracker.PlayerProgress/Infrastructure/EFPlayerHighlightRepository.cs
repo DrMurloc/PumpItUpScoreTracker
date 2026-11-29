@@ -11,7 +11,6 @@ namespace ScoreTracker.PlayerProgress.Infrastructure;
 
 internal sealed class EFPlayerHighlightRepository : IPlayerHighlightRepository
 {
-    // Enums ride as strings so a reordered WinKind can't silently reshuffle stored payloads.
     private static readonly JsonSerializerOptions SerializerOptions = new()
     {
         Converters = { new JsonStringEnumConverter() }

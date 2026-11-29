@@ -6,11 +6,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The picker's stepper arithmetic. The grid inside its popover is covered by
-///     FolderGridTests — a MudPopover's content only reaches the DOM through a provider,
-///     so the useful assertions here are the ones the buttons expose directly.
-/// </summary>
 public sealed class FolderPickerTests : ComponentTestBase
 {
     [Fact]
@@ -30,7 +25,6 @@ public sealed class FolderPickerTests : ComponentTestBase
     [Fact]
     public async Task TheSteppersSkipStraightPastFoldersTheHostHasNothingFor()
     {
-        // Marching one level at a time through greyed-out folders is not navigation.
         (ChartTypeCategory Category, int Level)? picked = null;
         var cut = RenderComponent<FolderPicker>(p => p
             .Add(x => x.Category, ChartTypeCategory.Double)
@@ -66,7 +60,6 @@ public sealed class FolderPickerTests : ComponentTestBase
         Assert.Contains("S18", cut.Markup);
     }
 
-    // On a mix whose doubles folder is its half-doubles, the button says so rather than D18.
     [Fact]
     public void TheLabelWearsTheMixesOwnShorthand()
     {

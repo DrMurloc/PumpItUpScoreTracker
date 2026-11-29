@@ -59,11 +59,6 @@ public sealed class OfficialLeaderboardSagaTests
         Assert.Same(expected, result);
     }
 
-    // ───────────────────────────────────────────────────────────────────────────
-    // ImportOfficialPlayerScoresCommand characterization (previously untested).
-    // This is the existential Phoenix 2 import path — these tests pin current
-    // behavior ahead of the rearchitecture; they describe what IS, not what ought.
-
     private static readonly Guid ImportUserId = Guid.Parse("99999999-9999-9999-9999-999999999999");
     private static readonly Uri NewAvatar = new("https://example.invalid/new-avatar.png");
 
@@ -97,8 +92,6 @@ public sealed class OfficialLeaderboardSagaTests
         var currentUser = new Mock<ICurrentUserAccessor>();
         currentUser.Setup(c => c.User).Returns(existingUser);
 
-        // User reads and writes go through Identity contracts now, so the mediator
-        // stands in where the repository mock used to.
         var site = new Mock<IOfficialSiteClient>();
         site.Setup(s => s.SignIn(mix, "user", "pass", It.IsAny<CancellationToken>()))
             .ReturnsAsync("sid123");
@@ -111,14 +104,12 @@ public sealed class OfficialLeaderboardSagaTests
                 It.IsAny<int?>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ScrapedScores((officialScores ?? Array.Empty<OfficialRecordedScore>()).ToArray(),
                 Array.Empty<RecordObservedPlaysCommand.ObservedPlay>()));
-        // The card the v1 import picks off the same sign-in: the one tagged NEWTAG.
         site.Setup(s => s.GetGameCards(mix, It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { new GameCardRecord(Name.From("NEWTAG"), Id: cardId, IsActive: true) });
 
         var mediator = new Mock<IMediator>();
         mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(existingScores ?? Array.Empty<RecordedPhoenixScore>());
-        // No typed-entry batch open unless a test opens one.
         mediator.Setup(m => m.Send(It.IsAny<ClaimScoreBatchCommand>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<ScoreSaveResult>());
         mediator.Setup(m => m.Send(It.IsAny<GetUserUiSettingsQuery>(), It.IsAny<CancellationToken>()))
@@ -135,6 +126,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-008")]
     public async Task ImportSavesOnlyNewOrImprovedScores()
     {
         var chartSame = new ChartBuilder().Build();
@@ -170,7 +162,6 @@ public sealed class OfficialLeaderboardSagaTests
     [Fact]
     public async Task ImportStampsOneRunIdAcrossEverySubmission()
     {
-        // One import run = one session on the page; the Session Batcher honors this id.
         var chartA = new ChartBuilder().Build();
         var chartB = new ChartBuilder().Build();
         var f = ArrangeImport(
@@ -194,11 +185,9 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-007")]
     public async Task AnImportAnnouncesOnceWithTheTitlesItFound()
     {
-        // The account's titles ride the run's one announcement; the Ledger decides whether that is a
-        // score event or, when nothing changed, the titles on their own. The import never publishes
-        // them itself.
         var f = ArrangeImport();
         var saga = BuildImportSaga(f);
 
@@ -212,6 +201,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-007")]
     public async Task TheAnnouncementCarriesWhatEverySaveChangedUnderTheRunsSession()
     {
         var chartA = new ChartBuilder().Build();
@@ -243,10 +233,9 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-007")]
     public async Task AScoreTypedJustBeforeTheRunIsAnnouncedWithIt()
     {
-        // Its two-minute batch would otherwise announce mid-run, beside the run's capture: two cards for
-        // one burst, and a title the two only cross together on both.
         var typed = Guid.NewGuid();
         var chart = new ChartBuilder().Build();
         var f = ArrangeImport(
@@ -278,6 +267,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-001")]
     public async Task EverySaveAnImportMakesIsLeftForTheRunToAnnounce()
     {
         var f = ArrangeImport(
@@ -294,10 +284,9 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-007")]
     public async Task TheRunAnnouncesBeforeItReportsThatChartsFinishedSaving()
     {
-        // "Charts finished saving" is what the page and the nav pulse treat as done; by then the
-        // follow-up must already be on its way. It is sent once, by the run, carrying no scores.
         var f = ArrangeImport(
             officialScores: new[] { new OfficialRecordedScore(new ChartBuilder().Build(), 920000, PhoenixPlate.FairGame) },
             existingScores: Array.Empty<RecordedPhoenixScore>());
@@ -315,10 +304,9 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-009")]
     public async Task AnImportThatFailsAfterSavingAnnouncesWhatItSavedOnceAndStillFails()
     {
-        // The saved score is real and a later import will never bring it back (the record already
-        // matches), so it is announced before the failure is reported.
         var chartA = new ChartBuilder().Build();
         var chartB = new ChartBuilder().Build();
         var f = ArrangeImport(
@@ -341,6 +329,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-009")]
     public async Task AFailureAfterTheAnnouncementNeverAnnouncesASecondTime()
     {
         var f = ArrangeImport(
@@ -357,10 +346,9 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-009")]
     public async Task AShutdownMidImportLeavesTheAnnouncementToStartupRecovery()
     {
-        // The token is cancelled: the process is going away, and the startup pass replays the whole
-        // session from the journal. Announcing here would race the shutdown.
         var chart = new ChartBuilder().Build();
         var f = ArrangeImport(
             officialScores: new[]
@@ -386,6 +374,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-009")]
     public async Task APageBookmarkFailureStillAnnouncesWhatTheRunSaved()
     {
         var f = ArrangeImport(
@@ -402,10 +391,9 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-005")]
     public async Task ImportLinksTheGameTagToTheImportingAccount()
     {
-        // The import knows the tag authoritatively — it upserts the mirror-player link,
-        // and the most recent import wins a contested tag (the repository overwrites).
         var f = ArrangeImport(mix: MixEnum.Phoenix2);
         var identity = new Mock<IOfficialPlayerIdentityRepository>();
         var saga = BuildSaga(officialSite: f.Site, currentUser: f.CurrentUser, mediator: f.Mediator,
@@ -420,9 +408,6 @@ public sealed class OfficialLeaderboardSagaTests
     [Fact]
     public async Task AnImportThatNamesNoCardOrTagStillSavesWhatTheAccountHolds()
     {
-        // The widget, a saved password and the Score check all send blanks for an account that
-        // has never picked a card. The run reads the account as it stands: its scores save and
-        // the tag it links is the one the account page reported.
         var chart = new ChartBuilder().Build();
         var f = ArrangeImport(
             officialScores: new[] { new OfficialRecordedScore(chart, 920000, PhoenixPlate.FairGame) },
@@ -442,6 +427,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-005")]
     public async Task AFailedLoginNeverLinksATag()
     {
         var f = ArrangeImport(accountName: "INVALID");
@@ -456,6 +442,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "AVATAR-003")]
     public async Task ImportUpdatesGameTagAndAvatarPreservingOtherProfileFields()
     {
         var f = ArrangeImport();
@@ -469,9 +456,9 @@ public sealed class OfficialLeaderboardSagaTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    // Every import offers the session; who actually receives it is a share, resolved inside the
-    // port. There is no per-import flag left to pass.
     [Fact]
+    [Trait("Verifies", "IMPMAP-001")]
+    [Trait("Verifies", "PGSESS-001")]
     public async Task ImportOffersTheSessionToTheToolsThePlayerGrantedIt()
     {
         var f = ArrangeImport();
@@ -483,9 +470,10 @@ public sealed class OfficialLeaderboardSagaTests
             It.IsAny<RedactedString>(), "NEWTAG", It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    // A maker's endpoint being down is the maker's problem. It must not become the player's
-    // failed import, and it must not stop the scores landing.
     [Fact]
+    [Trait("Verifies", "IMPMAP-001")]
+    [Trait("Verifies", "IMPMAP-017")]
+    [Trait("Verifies", "PGSESS-010")]
     public async Task AFailedSessionDeliveryNeitherAbortsTheImportNorSurfacesToThePlayer()
     {
         var f = ArrangeImport();
@@ -503,6 +491,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-009")]
     public async Task ImportRequestsOnlyPagesNewerThanLastImport()
     {
         var f = ArrangeImport(maxPages: 5,
@@ -511,12 +500,12 @@ public sealed class OfficialLeaderboardSagaTests
 
         await saga.Handle(ImportCommand(), CancellationToken.None);
 
-        // limit = maxPages - previous + 1 = 5 - 3 + 1
         f.Site.Verify(s => s.GetRecordedScores(MixEnum.Phoenix, ImportUserId, It.IsAny<string>(), "card1", false, 3,
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-001")]
     public async Task ImportStoresPageCountForNextImport()
     {
         var f = ArrangeImport(maxPages: 5);
@@ -540,16 +529,10 @@ public sealed class OfficialLeaderboardSagaTests
         f.Mediator.Verify(m => m.Publish(It.Is<ImportStatusErrorEvent>(e =>
                 e.Error == "Invalid Login Information"),
             It.IsAny<CancellationToken>()), Times.Once);
-        // A session that can't resolve to an account is terminal — no scrape follows.
         f.Site.Verify(s => s.GetRecordedScores(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<string>(),
             It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<int?>(),
             It.IsAny<CancellationToken>()), Times.Never);
     }
-
-    // ───────────────────────────────────────────────────────────────────────────
-    // Phoenix 2 mix threading (commit 9): the backend is fully wired even though
-    // the import UI still shows Coming-soon under Phoenix 2 — nothing user-facing
-    // dispatches a Phoenix2-mixed command until the owner verifies against his kit.
 
     [Fact]
     public async Task Phoenix2ImportReadsTheP2SiteAndStampsEverythingPhoenix2()
@@ -561,25 +544,21 @@ public sealed class OfficialLeaderboardSagaTests
 
         await saga.Handle(ImportCommand(mix: MixEnum.Phoenix2), CancellationToken.None);
 
-        // Site calls carry the mix — chart resolution and page reads hit the P2 site.
         f.Site.Verify(s => s.GetAccountData(MixEnum.Phoenix2, It.IsAny<string>(), "card1",
             It.IsAny<CancellationToken>()), Times.Once);
         f.Site.Verify(s => s.GetRecordedScores(MixEnum.Phoenix2, ImportUserId, It.IsAny<string>(), "card1",
             It.IsAny<bool>(), It.IsAny<int?>(), It.IsAny<CancellationToken>()),
             Times.Once);
 
-        // Existing-score comparison reads the Phoenix 2 rows, not Phoenix 1's.
         f.Mediator.Verify(m => m.Send(It.Is<GetPhoenixRecordsQuery>(q =>
                 q.UserId == ImportUserId && q.Mix == MixEnum.Phoenix2),
             It.IsAny<CancellationToken>()), Times.Once);
 
-        // The persisted best attempt is Phoenix2-mixed (journal + ledger land in P2 rows).
         f.Mediator.Verify(m => m.Send(It.Is<UpdatePhoenixBestAttemptCommand>(c =>
                 c.ChartId == chart.Id && c.Mix == MixEnum.Phoenix2 &&
                 c.Source == ScoreJournalEntry.OfficialImportSource),
             It.IsAny<CancellationToken>()), Times.Once);
 
-        // Status and the announcement are Phoenix2-stamped end to end.
         f.Mediator.Verify(m => m.Publish(It.Is<ImportStatusUpdatedEvent>(e => e.Mix == MixEnum.Phoenix2),
             It.IsAny<CancellationToken>()), Times.AtLeastOnce);
         f.Mediator.Verify(m => m.Publish(It.Is<ImportStatusUpdatedEvent>(e => e.Mix != MixEnum.Phoenix2),
@@ -590,16 +569,14 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-009")]
     public async Task Phoenix2ImportIgnoresPageCountsEntirely()
     {
-        // The dated (redesigned) best list paginates by its own up-score window inside the
-        // site client — passing maxPages null. The P2 import never reads the score page count
-        // and never reads or writes the retired page-count keys.
         var chart = new ChartBuilder().Build();
         var f = ArrangeImport(mix: MixEnum.Phoenix2,
             uiSettings: new Dictionary<string, string>
             {
-                ["PreviousPageCount"] = "2", // legacy keys — never read or written by a dated import
+                ["PreviousPageCount"] = "2",
                 ["PreviousPageCount__Phoenix2"] = "4"
             },
             officialScores: new[]
@@ -613,7 +590,6 @@ public sealed class OfficialLeaderboardSagaTests
 
         await saga.Handle(ImportCommand(mix: MixEnum.Phoenix2), CancellationToken.None);
 
-        // maxPages null — the classic page-count delta never drives a dated import.
         f.Site.Verify(s => s.GetRecordedScores(MixEnum.Phoenix2, ImportUserId, It.IsAny<string>(), "card1", false,
             null, It.IsAny<CancellationToken>()), Times.Once);
         f.Site.Verify(s => s.GetScorePageCount(MixEnum.Phoenix2, It.IsAny<string>(), It.IsAny<CancellationToken>()),
@@ -624,10 +600,10 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIGNMETH-013")]
+    [Trait("Verifies", "IMPMAP-001")]
     public async Task Phoenix2ImportBackfillsUnclaimedCardAliasesAndNeverRepointsOwnedOnes()
     {
-        // Locked decision: /Login/PiuGame stays pinned to Phoenix 1 as the identity source,
-        // so P2 card aliases enter through the first P2 import — additively only.
         var f = ArrangeImport(mix: MixEnum.Phoenix2, cardId: "7770001");
         f.Site.Setup(s => s.GetGameCards(MixEnum.Phoenix2, It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
@@ -646,32 +622,25 @@ public sealed class OfficialLeaderboardSagaTests
         f.Mediator.Verify(m => m.Send(It.Is<CreateExternalLoginCommand>(c =>
                 c.UserId == ImportUserId && c.ExternalId == "card:7770001" && c.LoginProviderName == "PiuGame"),
             It.IsAny<CancellationToken>()), Times.Once);
-        // The alias another account already owns is left with its owner — collisions are a
-        // merge-invitation concern, never a takeover.
         f.Mediator.Verify(m => m.Send(It.Is<CreateExternalLoginCommand>(c => c.ExternalId == "card:7770002"),
             It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
+    [Trait("Verifies", "SIGNMETH-013")]
+    [Trait("Verifies", "IMPMAP-001")]
     public async Task PhoenixImportDoesNotTouchCardAliases()
     {
-        // P1 aliases already backfill on /Login/PiuGame (the identity source); the import
-        // path only backfills for Phoenix 2.
         var f = ArrangeImport();
         var saga = BuildImportSaga(f);
 
         await saga.Handle(ImportCommand(), CancellationToken.None);
 
-        // Once, for the v1 import's own card choice; a backfill would be a second read.
         f.Site.Verify(s => s.GetGameCards(It.IsAny<MixEnum>(), It.IsAny<string>(),
             It.IsAny<CancellationToken>()), Times.Once);
         f.Mediator.Verify(m => m.Send(It.IsAny<CreateExternalLoginCommand>(), It.IsAny<CancellationToken>()),
             Times.Never);
     }
-
-    // ───────────────────────────────────────────────────────────────────────────
-    // One run, three depths: Import and check and the deep scan are the import with a second pass
-    // into the same session and the same announcement (docs/design/import-completeness-check.md).
 
     private static readonly Guid CensusChartId = Guid.NewGuid();
     private static readonly Guid MissingChartId = Guid.NewGuid();
@@ -687,7 +656,6 @@ public sealed class OfficialLeaderboardSagaTests
         return new ChartBuilder().WithId(id).WithType(ChartType.Single).WithLevel(18).Build();
     }
 
-    // The account piugame reports: one level-18 bucket with this many passes.
     private static void ArrangeCensus(ImportFixture f, int passes,
         params OfficialRecordedScore[] reread)
     {
@@ -703,7 +671,6 @@ public sealed class OfficialLeaderboardSagaTests
             .ReturnsAsync(reread);
     }
 
-    // What we hold: one level-18 pass.
     private static ImportFixture ArrangeCheck()
     {
         return ArrangeImport(existingScores: new[]
@@ -724,10 +691,11 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-003")]
+    [Trait("Verifies", "IMPMAP-001")]
+    [Trait("Verifies", "IMPMAP-016")]
     public async Task ACheckImportsBeforeItCounts()
     {
-        // Counting an account that played twenty minutes ago against scores we have not fetched yet
-        // reports charts that are simply not imported yet.
         var f = ArrangeCheck();
         ArrangeCensus(f, 1);
         var order = new List<string>();
@@ -747,6 +715,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-003")]
     public async Task AStandardImportNeverCountsOrReReads()
     {
         var f = ArrangeCheck();
@@ -763,6 +732,9 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-011")]
+    [Trait("Verifies", "CHECK-015")]
+    [Trait("Verifies", "IMPMAP-016")]
     public async Task ACleanAccountIsCountedAndNothingMoreIsRead()
     {
         var f = ArrangeCheck();
@@ -770,8 +742,6 @@ public sealed class OfficialLeaderboardSagaTests
 
         await BuildCheckSaga(f).Handle(Execute(ImportKind.Check), CancellationToken.None);
 
-        // Nothing persists a check: this notification IS the result, and it carries a count because the
-        // scores themselves are the answer.
         f.Mediator.Verify(m => m.Publish(
             It.Is<ImportCheckCompletedEvent>(e => e.UserId == ImportUserId && e.Added == 0 && e.Checked == 1),
             It.IsAny<CancellationToken>()), Times.Once);
@@ -780,6 +750,10 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-003")]
+    [Trait("Verifies", "CHECK-011")]
+    [Trait("Verifies", "CHECK-015")]
+    [Trait("Verifies", "IMPMAP-016")]
     public async Task AShortLevelIsReReadAndWhatItYieldsIsSavedIntoTheRunsSession()
     {
         var f = ArrangeCheck();
@@ -789,8 +763,6 @@ public sealed class OfficialLeaderboardSagaTests
 
         var written = await BuildCheckSaga(f).Handle(Execute(ImportKind.Check, sessionId), CancellationToken.None);
 
-        // Nobody is asked to approve their own score from the official site — it just lands, in the
-        // same session as the import before it, for the run to announce.
         f.Site.Verify(s => s.GetBestScoresIn(MixEnum.Phoenix, ImportUserId, It.IsAny<string>(),
             It.Is<IReadOnlyCollection<string>>(b => b.SequenceEqual(new[] { "18" })), It.IsAny<bool>(),
             It.IsAny<CancellationToken>()), Times.Once);
@@ -803,6 +775,9 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-012")]
+    [Trait("Verifies", "CHECK-015")]
+    [Trait("Verifies", "IMPMAP-016")]
     public async Task ADeepScanWalksEverythingWithoutCountingFirst()
     {
         var f = ArrangeCheck();
@@ -811,13 +786,11 @@ public sealed class OfficialLeaderboardSagaTests
 
         await BuildCheckSaga(f).Handle(Execute(ImportKind.DeepScan), CancellationToken.None);
 
-        // The walk finds everything a count would have pointed at, so the census is wasted work.
         f.Site.Verify(s => s.GetOfficialCensus(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<string>(),
             It.IsAny<CancellationToken>()), Times.Never);
         f.Site.Verify(s => s.GetBestScoresIn(MixEnum.Phoenix, ImportUserId, It.IsAny<string>(),
             It.Is<IReadOnlyCollection<string>>(b => b.SequenceEqual(new[] { CensusBuckets.All })), It.IsAny<bool>(),
             It.IsAny<CancellationToken>()), Times.Once);
-        // Checked is the bests the walk read; nothing beat what we hold.
         f.Mediator.Verify(m => m.Publish(It.Is<ImportCheckCompletedEvent>(e => e.Added == 0 && e.Checked == 1),
             It.IsAny<CancellationToken>()), Times.Once);
     }
@@ -827,11 +800,12 @@ public sealed class OfficialLeaderboardSagaTests
     [InlineData(ImportKind.Check, false)]
     [InlineData(ImportKind.DeepScan, true)]
     [InlineData(ImportKind.DeepScan, false)]
+    [Trait("Verifies", "BEST-008")]
+    [Trait("Verifies", "CHECK-003")]
+    [Trait("Verifies", "CHECK-013")]
+    [Trait("Verifies", "IMPMAP-016")]
     public async Task BothPassesReadBrokenBestsExactlyWhenThePlayerChose(ImportKind kind, bool includeBroken)
     {
-        // The check told the player their account was complete while walking past every broken best a
-        // Phoenix 2 import saves — and the import half once passed a hardcoded true, re-recording every
-        // break the Your Data cleanup had just withdrawn. Both reads take the player's choice.
         var f = ArrangeCheck();
         ArrangeCensus(f, 2);
 
@@ -844,10 +818,10 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-007")]
+    [Trait("Verifies", "CHECK-003")]
     public async Task ACheckAnnouncesBothPassesOnceAndFinishesOnce()
     {
-        // The import used to announce and report "Charts finished saving" after its own pass, then the
-        // repair did both again: two cards for one press, and a page that read the first as the end.
         var chart = new ChartBuilder().Build();
         var f = ArrangeImport(
             officialScores: new[] { new OfficialRecordedScore(chart, 920000, PhoenixPlate.FairGame) },
@@ -888,7 +862,6 @@ public sealed class OfficialLeaderboardSagaTests
     [Fact]
     public async Task AnAccountPiugameCannotResolveIsNeverCounted()
     {
-        // The error already told the player; counting a hollow account would report every chart missing.
         var f = ArrangeImport(accountName: "INVALID");
         ArrangeCensus(f, 2);
 
@@ -899,9 +872,6 @@ public sealed class OfficialLeaderboardSagaTests
         f.Mediator.Verify(m => m.Publish(It.IsAny<ImportCheckCompletedEvent>(), It.IsAny<CancellationToken>()),
             Times.Never);
     }
-
-    // ───────────────────────────────────────────────────────────────────────────
-    // The v1 import API obeys the Import button's slot and cooldown (owner, 2026-09-27).
 
     private static Mock<IImportConcurrencyGuard> GuardAnswering(ImportSlot slot)
     {
@@ -926,7 +896,6 @@ public sealed class OfficialLeaderboardSagaTests
         var result = await saga.Handle(ImportCommand(), CancellationToken.None);
 
         Assert.Equal(outcome, result.Outcome);
-        // The wait rides back to the API's Retry-After; without it a script is told to retry in a second.
         Assert.Equal(coolingDown ? TimeSpan.FromMinutes(3) : null, result.RetryAfter);
         f.Site.Verify(s => s.SignIn(It.IsAny<MixEnum>(), It.IsAny<string>(), It.IsAny<string>(),
             It.IsAny<CancellationToken>()), Times.Never);
@@ -963,12 +932,12 @@ public sealed class OfficialLeaderboardSagaTests
             CancellationToken.None));
 
         guard.Verify(g => g.End(ImportUserId), Times.Once);
-        // A mistyped password is not an import: the clock never starts.
         guard.Verify(g => g.Started(It.IsAny<Guid>(), It.IsAny<MixEnum>(), It.IsAny<DateTimeOffset>()),
             Times.Never);
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-002")]
     public async Task AV1ImportPicksTheNamedCardOffItsOwnSignIn()
     {
         var f = ArrangeImport(cardId: "card2");
@@ -988,9 +957,9 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-002")]
     public async Task AV1ImportNamingNoCardTakesTheAccountsFirst()
     {
-        // The DTO's GameTag defaults to empty, so most scripts name no card at all.
         var f = ArrangeImport(cardId: "card7");
         f.Site.Setup(s => s.GetGameCards(MixEnum.Phoenix, It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
@@ -1009,6 +978,7 @@ public sealed class OfficialLeaderboardSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPMAP-002")]
     public async Task AV1ImportNamingACardTheAccountLacksImportsNothing()
     {
         var f = ArrangeImport();

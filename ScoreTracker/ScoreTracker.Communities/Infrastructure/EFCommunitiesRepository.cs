@@ -16,7 +16,6 @@ namespace ScoreTracker.Communities.Infrastructure
 {
     internal sealed class EFCommunitiesRepository : ICommunityRepository, ICommunityReader
     {
-        // World is a system community that happens to carry IsRegional = 0.
         private const string SystemCommunityName = "World";
 
         private const string CommunityCountCacheKey = $"{nameof(EFCommunitiesRepository)}_NonRegionalCount";
@@ -42,7 +41,6 @@ namespace ScoreTracker.Communities.Infrastructure
         {
             return await _cache.GetOrCreateAsync(CommunityCountCacheKey, async cache =>
             {
-                // Anonymous front-door hot path — six hours matches the ledger stats cadence.
                 cache.AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(6);
                 await using var database = await _factory.CreateDbContextAsync(cancellationToken);
                 return await database.Set<CommunityEntity>()
@@ -89,9 +87,6 @@ namespace ScoreTracker.Communities.Infrastructure
                 entity.DefaultLanguage = community.DefaultLanguage;
             }
 
-            //Members — persist the full projection (creator, admins, members, and retained bans)
-            // so a Banned row survives even though the user is out of MemberIds. A row absent from
-            // the projection entirely (a member who left) is deleted.
             var desiredMembers = community.Members.ToDictionary(m => m.UserId);
             var memberEntities = await database.Set<CommunityMembershipEntity>().Where(cm => cm.CommunityId == communityId.Value)
                 .ToArrayAsync(cancellationToken);
@@ -120,7 +115,6 @@ namespace ScoreTracker.Communities.Infrastructure
             database.Set<CommunityMembershipEntity>().RemoveRange(toDelete);
             await database.Set<CommunityMembershipEntity>().AddRangeAsync(toCreate, cancellationToken);
 
-            //Invite Codes
             var codeEntities = await database.Set<CommunityInviteCodeEntity>().Where(ci => ci.CommunityId == communityId.Value)
                 .ToArrayAsync(cancellationToken);
             var existingCodeSet = codeEntities.Select(c => c.InviteCode).Distinct().ToHashSet();
@@ -135,7 +129,6 @@ namespace ScoreTracker.Communities.Infrastructure
             database.Set<CommunityInviteCodeEntity>().RemoveRange(deleteCodes);
             await database.Set<CommunityInviteCodeEntity>().AddRangeAsync(createCodes, cancellationToken);
 
-            //Channels
             var channelEntities = await database.Set<CommunityChannelEntity>().Where(cc => cc.CommunityId == communityId.Value)
                 .ToArrayAsync(cancellationToken);
             var channelIdSet = channelEntities.Select(e => e.ChannelId).ToHashSet();
@@ -144,7 +137,6 @@ namespace ScoreTracker.Communities.Infrastructure
                 if (!newChannels.ContainsKey(channelEntity.ChannelId))
                     database.Set<CommunityChannelEntity>().Remove(channelEntity);
                 else
-                    // A surviving channel keeps its row; re-registering may have changed its language.
                     channelEntity.Culture = newChannels[channelEntity.ChannelId].Culture;
 
             var toCreateChannels = community.Channels.Where(s => !channelIdSet.Contains(s.ChannelId))
@@ -159,7 +151,6 @@ namespace ScoreTracker.Communities.Infrastructure
             await database.Set<CommunityChannelEntity>().AddRangeAsync(toCreateChannels, cancellationToken);
 
 
-            //Save
             await database.SaveChangesAsync(cancellationToken);
         }
 
@@ -189,9 +180,6 @@ namespace ScoreTracker.Communities.Infrastructure
             }
             catch (DbUpdateException)
             {
-                // The unique index turns a lost concurrent insert into a failure here. If the row
-                // that beat us is the one we wanted, the join already happened; anything else is a
-                // real fault and still surfaces.
                 database.ChangeTracker.Clear();
                 if (await HoldsARow(database, communityId.Value, userId, cancellationToken)) return false;
                 throw;
@@ -242,11 +230,6 @@ namespace ScoreTracker.Communities.Infrastructure
             return rows.Select(r => new ChannelCommunityInfo(Name.From(r.Name), r.IsRegional, r.Culture)).ToArray();
         }
 
-        // "Clubs I belong to", which a ban ends — deliberately narrower than GetUserRoles below,
-        // which returns every row the user HOLDS, bans included, because the roster's Unban
-        // machinery and comment moderation need to see them. A ban retains its membership row to
-        // block rejoin; without this filter every "my communities" surface (directory, leaderboard
-        // scopes, feeds, rivals audience, recap, comment scopes) kept showing the club.
         public async Task<IEnumerable<CommunityOverviewRecord>> GetCommunities(Guid userId,
             CancellationToken cancellationToken)
         {
@@ -270,8 +253,6 @@ namespace ScoreTracker.Communities.Infrastructure
                     g.Count, g.IsRegional, g.Id));
         }
 
-        // ICommunityReader (the published port): GetUserCommunities rides the same query
-        // the "my communities" page uses; GetMembers mirrors GetCommunityMembersQuery.
         async Task<IEnumerable<CommunityOverviewRecord>> ICommunityReader.GetUserCommunities(Guid userId,
             CancellationToken cancellationToken)
         {
@@ -281,10 +262,6 @@ namespace ScoreTracker.Communities.Infrastructure
         async Task<IEnumerable<OwnedCommunityRecord>> ICommunityReader.GetOwnedCommunities(Guid userId,
             CancellationToken cancellationToken)
         {
-            // System communities are excluded: they are auto-joined and nobody can transfer or
-            // delete them, so counting them would block their owner's account forever.
-            // IsRegional covers the 93 per-country ones but NOT World, which is flagged 0 — the
-            // codebase identifies it by name (CommunityGlowReader, RecapSaga do the same).
             var adminRole = CommunityRole.Admin.ToString();
             await using var database = await _factory.CreateDbContextAsync(cancellationToken);
             return await (from c in database.Set<CommunityEntity>()
@@ -299,9 +276,6 @@ namespace ScoreTracker.Communities.Infrastructure
         async Task<IReadOnlyDictionary<Name, IReadOnlyList<Guid>>> ICommunityReader.GetUserCommunityMembers(
             Guid userId, CancellationToken cancellationToken)
         {
-            // One statement: the viewer's live seats in user-created communities, joined back to
-            // every live seat in those communities. A banned row is a retained block, not a
-            // membership, so it is out on both sides.
             var banned = nameof(CommunityRole.Banned);
             await using var database = await _factory.CreateDbContextAsync(cancellationToken);
             var rows = await (from mine in database.Set<CommunityMembershipEntity>()
@@ -321,9 +295,6 @@ namespace ScoreTracker.Communities.Infrastructure
             CancellationToken cancellationToken)
         {
             var nameString = communityName.ToString();
-            // A ban is a retained row with Role = Banned. Without this filter the one member read
-            // the peer standing counts through kept a banned player as everyone's peer while the
-            // club's own board, built from MemberIds, left them out (D25).
             var banned = nameof(CommunityRole.Banned);
             await using var database = await _factory.CreateDbContextAsync(cancellationToken);
             return await (from c in database.Set<CommunityEntity>()
@@ -368,9 +339,6 @@ namespace ScoreTracker.Communities.Infrastructure
                     select new { u.Id, u.Name, u.IsPublic, u.ProfileImage })
                 .ToArrayAsync(cancellationToken);
 
-            // XX and older have no PlayerStats at all — every field in one is derived from
-            // Phoenix scoring — so those boards rank on the net score the old arcade boards
-            // used, read from the Ledger's published surface. Same no-SQL-join rule as below.
             if (mix.UsesLegacyScoring())
             {
                 var totals = await _scores.GetLegacyTotals(mix, members.Select(m => m.Id).Distinct(),
@@ -381,10 +349,6 @@ namespace ScoreTracker.Communities.Infrastructure
                     .ToArray();
             }
 
-            // Stats come from PlayerProgress's published reader — its PlayerStats table is
-            // vertical-internal, so no SQL join onto it from here. The reader returns rows
-            // only for users that have stats (in the requested mix), preserving the old
-            // inner-join semantics.
             var stats = (await _playerStats.GetStats(mix, members.Select(m => m.Id).Distinct(), cancellationToken))
                 .ToDictionary(s => s.UserId);
 
@@ -458,7 +422,6 @@ namespace ScoreTracker.Communities.Infrastructure
             await database.Set<CommunityEntity>().Where(c => c.Id == id)
                 .ExecuteDeleteAsync(cancellationToken);
 
-            // The non-regional count is a cached front-door stat — evict so it reflects the deletion.
             _cache.Remove(CommunityCountCacheKey);
 
             return id;
@@ -470,9 +433,6 @@ namespace ScoreTracker.Communities.Infrastructure
             return (await _cache.GetOrCreateAsync(CacheKeys.Mix(nameof(EFCommunitiesRepository), mix, "CompRanges"),
                 async cache =>
                 {
-                    // Directory metadata over every community incl. regional/World; day-stale is
-                    // acceptable (owner call), and the stats reader is chunked so World-sized
-                    // member sets never overrun the SQL parameter ceiling.
                     cache.AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(24);
                     await using var database = await _factory.CreateDbContextAsync(cancellationToken);
                     var memberships = await (from cm in database.Set<CommunityMembershipEntity>()
@@ -505,22 +465,6 @@ namespace ScoreTracker.Communities.Infrastructure
                 }))!;
         }
 
-        /// <summary>
-        ///     Standing in each of the caller's communities, resolved the same way the aggregate
-        ///     resolves it: the ban row wins, then the community's own owning row, then whatever
-        ///     the membership row says.
-        ///     <para>
-        ///         Reading the membership row alone made this a SECOND authority on who the creator
-        ///         is, and the two can disagree — <see cref="Community" /> derives Creator (and its
-        ///         implicit <see cref="CommunityPermission.All" />) from <c>OwningUserId</c>, which
-        ///         is what every server-side gate then checks. A row saying Creator over a
-        ///         community owned by somebody else offered <c>/piu link-server</c> a community it
-        ///         would refuse; a hand-named owner over an ordinary Member row hid one it would
-        ///         accept. Neither is reachable through a save — both are reachable by naming an
-        ///         owner on a system community's row, which is how the official Discord gets its
-        ///         title roles (D20).
-        ///     </para>
-        /// </summary>
         public async Task<IEnumerable<MyCommunityRoleRecord>> GetUserRoles(Guid userId,
             CancellationToken cancellationToken)
         {
@@ -542,14 +486,6 @@ namespace ScoreTracker.Communities.Infrastructure
             }).ToArray();
         }
 
-        /// <summary>
-        ///     <see cref="Community.RoleOf" /> and <see cref="Community.PermissionsOf" />, in the
-        ///     same order and off the same two columns the aggregate hydrates from: a ban outranks
-        ///     everything, the owning row is the only source of Creator, permissions are only
-        ///     meaningful on an admin row. A Creator row over somebody else's community is a plain
-        ///     member here for the same reason it is one there — the flag bits on it were never
-        ///     honored by any gate.
-        /// </summary>
         private static (CommunityRole Role, CommunityPermission Permissions) Standing(Guid userId,
             Guid owningUserId, CommunityRole stored, CommunityPermission storedPermissions)
         {

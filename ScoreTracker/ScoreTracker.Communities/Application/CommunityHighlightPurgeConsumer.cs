@@ -5,14 +5,6 @@ using ScoreTracker.PlayerProgress.Contracts.Messages;
 
 namespace ScoreTracker.Communities.Application;
 
-/// <summary>
-///     Weekly purge of the community audience index past the 30-day retention window (CH7).
-///     Idempotent — deletes by timestamp, safe to re-fire.
-///     <para>
-///         Same command as PlayerProgress's payload purge, deliberately: two commands could drift
-///         and leave the index pointing at wins that no longer exist.
-///     </para>
-/// </summary>
 internal sealed class CommunityHighlightPurgeConsumer : IConsumer<PurgePlayerHighlightsCommand>
 {
     private const int RetentionDays = 30;

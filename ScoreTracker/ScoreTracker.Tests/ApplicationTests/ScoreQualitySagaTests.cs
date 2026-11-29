@@ -39,6 +39,7 @@ public sealed class ScoreQualitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RATING-009")]
     public async Task GetCompetitivePlayersDelegatesToPlayerStatsRepositoryWithCompetitiveBand()
     {
         var (accessor, userId) = UserAccessor();
@@ -62,11 +63,8 @@ public sealed class ScoreQualitySagaTests
         Assert.Equal(competitors, result);
     }
 
-    /// <summary>
-    ///     Another player's sessions page opens THEIR band from a peer line, so the query takes a
-    ///     subject and the stats read is theirs, not the viewer's.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "RATING-009")]
     public async Task TheBandIsTheSubjectsWhenAHostNamesOne()
     {
         var (accessor, viewer) = UserAccessor();
@@ -89,8 +87,8 @@ public sealed class ScoreQualitySagaTests
         playerStats.Verify(p => p.GetStats(MixEnum.Phoenix, viewer, It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    /// <summary>Logged out and no subject named: no band, and no reach for a user that is not there.</summary>
     [Fact]
+    [Trait("Verifies", "RATING-009")]
     public async Task LoggedOutWithNoSubjectThereIsNoBand()
     {
         var accessor = new Mock<ICurrentUserAccessor>();

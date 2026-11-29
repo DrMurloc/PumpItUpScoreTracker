@@ -6,12 +6,6 @@ using ScoreTracker.PlayerProgress.Domain;
 
 namespace ScoreTracker.PlayerProgress.Application;
 
-/// <summary>
-///     Both reads of the significant-win ledger (docs/design/rivals.md §2.4): by player for a
-///     feed that fans in on its own audience, and by event for an audience index that already
-///     picked its rows. Player name and avatar resolve fresh through the published user reader —
-///     never a SQL join onto Identity's tables — so a rename shows up on old rows too.
-/// </summary>
 internal sealed class GetPlayerHighlightsHandler
     : IRequestHandler<GetPlayerHighlightsQuery, IEnumerable<PlayerHighlightRecord>>,
         IRequestHandler<GetPlayerHighlightsForEventsQuery, IEnumerable<PlayerHighlightRecord>>
@@ -49,8 +43,6 @@ internal sealed class GetPlayerHighlightsHandler
         var users = (await _users.GetUsers(entries.Select(e => e.UserId).Distinct(), cancellationToken))
             .ToDictionary(u => u.Id);
 
-        // A winner the user reader cannot resolve has been deleted between the write and this
-        // read. Dropping the row is the only honest option — there is nobody left to name.
         return entries
             .Where(e => users.ContainsKey(e.UserId))
             .Select(e =>

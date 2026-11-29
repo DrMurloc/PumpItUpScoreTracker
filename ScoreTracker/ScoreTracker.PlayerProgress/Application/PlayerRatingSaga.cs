@@ -27,24 +27,9 @@ internal sealed class PlayerRatingSaga :
     IConsumer<RecalculateMixRatingsCommand>,
     IConsumer<RollupSeasonStatsCommand>
 {
-    /// <summary>
-    ///     The rating step of the session-snapshot pipeline: recalculates stats and
-    ///     Pumbility record stats for the batch and hands back what the snapshot event
-    ///     needs — the rating milestones minted and the charts that earned the
-    ///     CompetitiveImprover flag. Dispatched in-process by the capture orchestrator
-    ///     (this saga no longer consumes the raw score event; ordering comes from
-    ///     pipeline shape).
-    /// </summary>
-    /// <summary>
-    ///     <paramref name="Changes" /> carries each chart's score on BOTH sides of the batch, not
-    ///     just which charts moved: the old scores are what let the old PUMBILITY pool be priced
-    ///     and the batch's movement split across the charts that caused it. Nothing else can
-    ///     supply them afterwards — by the time the saga runs, the new scores are the record.
-    /// </summary>
     public sealed record CaptureSessionStats(
         Guid UserId, MixEnum Mix, IReadOnlyList<Guid> ChangedChartIds, Guid? SessionId,
         IReadOnlyList<PlayerScoresUpdatedEvent.ScoreChange>? Changes = null,
-        // The season pass runs this a second time over the seasonal pool, quiet (D18).
         SeasonId Season = default)
         : IRequest<SessionStatsResult>;
 
@@ -97,8 +82,6 @@ internal sealed class PlayerRatingSaga :
         var result = await RecalculateCore(new RecalculateStatsCommand(request.UserId, request.Mix,
                 request.ChangedChartIds, request.SessionId), request.Changes, cancellationToken,
             quiet: !request.Season.IsAllTime, request.Season);
-        // The per-score pricing cache is not mirrored per season (D19), so the season pass stops at
-        // its stats row: the Breakdown page prices a season's fifty live instead.
         if (request.Season.IsAllTime)
             await Handle(new RecalculatePumbilityCommand(request.UserId, request.ChangedChartIds.ToArray(),
                 request.Mix), cancellationToken);
@@ -113,10 +96,6 @@ internal sealed class PlayerRatingSaga :
             .ToDictionary(c => c.Id);
         var scoring = ScoringConfiguration.PumbilityScoring(request.Mix, false);
 
-        // Phoenix 2's rules price plates into the ranking; Phoenix keeps its historical plate-blind
-        // ordering byte-identical. Stage breaks never reach here — the filter below drops
-        // them, which is why this may not pass IsBroken on the Phoenix branch: the argument
-        // is positional, so supplying it would drag the plate in with it.
         double Rank(RecordedPhoenixScore s)
         {
             return request.Mix.UsesPhoenix2Pumbility()
@@ -125,19 +104,6 @@ internal sealed class PlayerRatingSaga :
                 : scoring.GetScore(charts[s.ChartId].Type, charts[s.ChartId].Level, s.Score!.Value);
         }
 
-        // A chart worth zero PUMBILITY holds a slot at no value. That is not merely wasteful:
-        // the PUMBILITY page measures every projected gain against the pool's MINIMUM, and one
-        // such row drives that floor to zero, which prints every suggestion's whole value as if
-        // it displaced nothing. Five kinds rate zero — a stage break (StageBreakModifier), CO-OP
-        // and half-double performance charts (ChartTypeModifiers), anything below level 10
-        // (DifficultyLevel.BaseRating), and on Phoenix 2 a PASSING F, which that mix excludes
-        // outright — and `Rank(s) > 0` is all five at once. The F is caught deliberately; nothing
-        // else legitimate is, because the worst grade that still pays is .4 on Phoenix and 1.00
-        // on Phoenix 2 (a Single's D), and MinimumScore is 0 in both PUMBILITY configs.
-        //
-        // IsBroken stays an explicit filter rather than folding into the rank: the Phoenix
-        // branch of Rank calls an overload that hardcodes isBroken false, so a stage break
-        // ranks there at its unbroken value and the general rule would not see it.
         return (await _scores.GetBestScores(request.Mix, request.UserId, cancellationToken))
             .Where(s => charts[s.ChartId].Type != ChartType.CoOp)
             .Where(s => s.Score != null && !s.IsBroken && (request.ChartType == null ||
@@ -152,12 +118,7 @@ internal sealed class PlayerRatingSaga :
 
     public async Task Handle(RecalculateStatsCommand request, CancellationToken cancellationToken)
     {
-        // A legacy mix keeps no stats row.
         if (request.Mix.UsesLegacyScoring()) return;
-        // The public recalc entry (admin tools, scheduled maintenance) — the session
-        // pipeline goes through CaptureSessionStats, which needs the core's outputs. No change
-        // set here, so no old scores, so no per-chart PUMBILITY split: an admin recalculation
-        // already writes no highlight flags for the same reason.
         await RecalculateCore(request, null, cancellationToken);
     }
 
@@ -168,10 +129,6 @@ internal sealed class PlayerRatingSaga :
             (await _charts.GetCharts(request.Mix, cancellationToken: cancellationToken))
             .ToDictionary(c => c.Id);
         var count = request.ChartType == null ? 100 : 50;
-        // Broken attempts never rate, the same rule RecalculateCore applies when it computes
-        // the stored competitive level: a walkoff's partial score deflates small accounts'
-        // averages, and a deep partial on an overrated chart would farm competitive level
-        // without ever passing it. The query and the stored figure have to agree on that.
         return (await _scores.GetBestScores(request.Mix, request.UserId, cancellationToken))
             .Where(s => charts[s.ChartId].Type != ChartType.CoOp)
             .Where(s => s.Score != null && !s.IsBroken && (request.ChartType == null ||
@@ -185,7 +142,6 @@ internal sealed class PlayerRatingSaga :
     public async Task Handle(RecalculatePumbilityCommand request, CancellationToken cancellationToken)
     {
         var mix = request.Mix;
-        // No formula, no fifty: PumbilityScoring throws for such a mix, on purpose.
         if (!mix.HasPumbility()) return;
         var scores = (await _scores.GetPlayerScores(mix, new[] { request.UserId },
             request.chartIds,
@@ -204,18 +160,6 @@ internal sealed class PlayerRatingSaga :
         await _recordStats.UpdateScoreStats(mix, request.UserId, ratings, cancellationToken);
     }
 
-    /// <summary>
-    ///     The exit path for a formula change: re-price every player of one mix with the
-    ///     constants now shipping. Stored stats and per-chart PUMBILITY are the only things a
-    ///     formula correction leaves stale — every player-facing PUMBILITY figure is computed
-    ///     from raw scores at read time and is already right — so this sweep writes those two
-    ///     and announces nothing (see <see cref="RecalculateCore" />'s quiet mode).
-    ///     <para>
-    ///         One player's failure must not cost the rest of the sweep: a single account with
-    ///         unresolvable data would otherwise abort the run partway through and leave the
-    ///         mix half re-priced, with no way to tell which half.
-    ///     </para>
-    /// </summary>
     public async Task Consume(ConsumeContext<RecalculateMixRatingsCommand> context)
     {
         var mix = context.Message.Mix;
@@ -240,26 +184,9 @@ internal sealed class PlayerRatingSaga :
         _logger.LogInformation("Re-priced {Count} of {Total} players on {Mix}", repriced, userIds.Length, mix);
     }
 
-    /// <summary>
-    ///     The nightly season rollup (docs/design/seasons.md §7): every player holding a best in an
-    ///     open season gets that season's stats row recomputed from those bests. The import already
-    ///     writes the row as a by-product of each session, so this exists for the cases that produce
-    ///     seasonal bests without it — the backfill, a failed pass, a crash between the two — and for
-    ///     the certainty that a board is never one dropped message behind.
-    ///     <para>
-    ///         One player's failure must not cost the rest of the sweep, the same rule the all-time
-    ///         re-pricing above follows: an account with unresolvable data would otherwise leave the
-    ///         season half rolled up with no way to tell which half.
-    ///     </para>
-    /// </summary>
     public async Task Consume(ConsumeContext<RollupSeasonStatsCommand> context)
     {
         var requested = context.Message.Season;
-        // Every unsealed season, deliberately, where the write paths take only the running one (D13).
-        // A season stops taking new plays at its boundary but is still worth re-pricing until the seal:
-        // the backfill opens quarters without sealing them (D37), and the seal lands on the next roll,
-        // which can be up to a day after the quarter closed. Narrowing this to the running season would
-        // leave a backfilled quarter's bests with no standings at all.
         var open = (await _seasons.GetSeasons(context.CancellationToken))
             .Where(s => !s.IsSealed && (requested == null || s.Id == requested))
             .ToArray();
@@ -290,44 +217,19 @@ internal sealed class PlayerRatingSaga :
 
     public async Task Consume(ConsumeContext<UserCreatedEvent> context)
     {
-        // New users start with a Phoenix stats row (default mix at release); other mixes'
-        // rows appear the first time that mix's stats recompute.
         await _stats.SaveStats(MixEnum.Phoenix, context.Message.UserId,
             new PlayerStatsRecord(context.Message.UserId, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 1, 1, 1),
             context.CancellationToken);
     }
 
-    /// <summary>
-    ///     Recomputes and stores one player's stats.
-    ///     <para>
-    ///         <paramref name="quiet" /> stores the new numbers and announces nothing: no
-    ///         milestones, no CompetitiveImprover flags, no ratings-improved or stats-updated
-    ///         events. A formula correction moves every player at once, and the announcements
-    ///         are written for a player who just PLAYED — minted in bulk they would tell
-    ///         thousands of people they gained PUMBILITY on a day they did not play, write a
-    ///         history row saying so, and hang highlight flags on scores that never changed.
-    ///         The stored numbers are what a formula sweep is for; the announcements are what
-    ///         make it invasive.
-    ///     </para>
-    /// </summary>
     private async Task<SessionStatsResult> RecalculateCore(RecalculateStatsCommand request,
         IReadOnlyList<PlayerScoresUpdatedEvent.ScoreChange>? changes,
         CancellationToken cancellationToken, bool quiet = false, SeasonId season = default)
     {
         var mix = request.Mix;
-        // The season pass is this same call a second time (docs/design/seasons.md §4.2): the same
-        // arithmetic over the seasonal bests, priced by the season's chart ratings, written to the
-        // season's stats row. It is always quiet — no seasonal milestones, lamps or titles in v1
-        // (D18) — so everything below the SaveStats returns before it runs.
-        // Each read takes the all-time signature when there is no season, rather than the sibling
-        // with SeasonId.AllTime. The two are the same call in every implementation — but routing
-        // the all-time pass through the exact method it always used is what makes "this slice
-        // cannot have changed the all-time numbers" a fact about the code and not a claim.
         var oldStats = season.IsAllTime
             ? await _stats.GetStats(mix, request.UserId, cancellationToken)
             : await _stats.GetStats(mix, request.UserId, season, cancellationToken);
-        // A Phoenix-scored mix without a PUMBILITY formula still gets its competitive level,
-        // clears and highest level; every rating is zero and no pool is kept.
         var hasPumbility = mix.HasPumbility();
         var scoring = hasPumbility ? ScoringConfiguration.PumbilityScoring(mix, true) : null;
         var charts = (season.IsAllTime
@@ -338,8 +240,6 @@ internal sealed class PlayerRatingSaga :
             ? await _scores.GetBestScores(mix, request.UserId, cancellationToken)
             : await _scores.GetBestScores(mix, request.UserId, season, cancellationToken)).ToArray();
 
-        // Phoenix 2's rules price the plate (and zero stage breaks); Phoenix keeps its
-        // historical plate-blind rating byte-identical.
         double Rate(RecordedPhoenixScore s)
         {
             if (scoring == null) return 0;
@@ -353,9 +253,6 @@ internal sealed class PlayerRatingSaga :
             .Where(s => s.Score != null)
             .Select(s => new ChartRating(s.ChartId, charts[s.ChartId].Type, Rate(s), s.Score!.Value, s.IsBroken))
             .ToArray();
-        // Broken attempts never rate: a walkoff's partial score deflates small accounts'
-        // competitive averages, and a deep partial on an overrated chart would farm
-        // competitive level without ever passing it.
         var competitiveScores = recorded.Where(s => s.Score != null && !s.IsBroken)
             .Select(s => new ChartCompetitive(s.ChartId, charts[s.ChartId].Type,
                 ScoringConfiguration.CalculateFungScore(charts[s.ChartId].Level, s.Score!.Value,
@@ -368,7 +265,6 @@ internal sealed class PlayerRatingSaga :
             .OrderByDescending(s => s.Rating)
             .Take(50).ToArray();
 
-        // Each pool is the mix's own type for its folder, so RISE's half-doubles are its doubles.
         var top50Singles = pooled.Where(s => !s.IsBroken && s.Type == PumbilityPools.SinglesOn(mix))
             .OrderByDescending(s => s.Rating)
             .Take(50).ToArray();
@@ -382,8 +278,6 @@ internal sealed class PlayerRatingSaga :
         var competitive =
             AvgOr0(competitiveScores.OrderByDescending(e => e.CompetitiveLevel).Take(100)
                 .Select(s => s.CompetitiveLevel).ToArray());
-        // The mix says which of its types fills the Singles and Doubles folders, so RISE's
-        // half-doubles make its doubles level.
         var singlesType = ChartTypeCategory.Single.TypeOn(mix);
         var doublesType = ChartTypeCategory.Double.TypeOn(mix);
         var competitiveSingles =
@@ -396,9 +290,6 @@ internal sealed class PlayerRatingSaga :
                 .Take(50).Select(s => ScoringConfiguration.CalculateFungScore(charts[s.ChartId].Level, s.Score))
                 .ToArray());
 
-        // Overall rating is the mixed top-50; Singles/Doubles below are the per-type top-50s.
-        // The pools sum whole and stay whole: fifty per-chart values each carry a fraction, and
-        // discarding them here is what put this figure and the PUMBILITY page's out of step.
         var skillPool = top50;
         var skillRating = top50.Sum(s => s.Rating);
 
@@ -420,14 +311,9 @@ internal sealed class PlayerRatingSaga :
             competitive,
             competitiveSingles,
             competitiveDoubles,
-            // The whole-season grind board: every seasonal best's PUMBILITY summed, unrounded
-            // (§4.2). Zero on the all-time row, where TotalRating is already this figure and the
-            // lifetime sum is not a board anyone climbs.
             TotalPumbility: season.IsAllTime ? 0 : scores.Where(s => !s.IsBroken).Sum(s => s.Rating)
         );
 
-        // The official boards are all-time and piugame's: placing a season's pool on one would
-        // read as a rank the player does not hold, so a season row carries no estimate.
         if (season.IsAllTime)
         {
             if (mix.HasOfficialBoards())
@@ -465,11 +351,6 @@ internal sealed class PlayerRatingSaga :
         return new SessionStatsResult(milestones, improvers);
     }
 
-    /// <summary>
-    ///     A rank movement worth announcing: onto the board for the first time, or up it.
-    ///     Falling off, or sliding down, mints nothing — the board moves under everyone every
-    ///     week and a player who did nothing should not be told they lost ground.
-    /// </summary>
     private void AddRankGain(List<PlayerMilestoneWrite> milestones, RecalculateStatsCommand request,
         MilestoneKind kind, int? oldRank, int? newRank, string boardName)
     {
@@ -479,18 +360,6 @@ internal sealed class PlayerRatingSaga :
             oldRank, newRank.Value, Detail: boardName));
     }
 
-    /// <summary>
-    ///     Places the freshly computed pools on the official boards. We rank OUR number against
-    ///     the last sealed board rather than reading a rank back from it — a mirrored rank only
-    ///     moves when the sweep runs, so it could never reflect what the player just played.
-    ///     The board is up to a week old while the pool is current, so the estimate leans
-    ///     generous; <c>PumbilityBoardAsOf</c> is what lets the UI say so.
-    ///     <para>
-    ///         Phoenix publishes one combined board. Phoenix 2 publishes three, and its title
-    ///         ladder gates on the per-type pools, which is why they are worth carrying there
-    ///         and nowhere else.
-    ///     </para>
-    /// </summary>
     private async Task<PlayerStatsRecord> EstimateOfficialRanks(MixEnum mix, PlayerStatsRecord stats,
         CancellationToken cancellationToken)
     {
@@ -500,9 +369,6 @@ internal sealed class PlayerRatingSaga :
                 cancellationToken);
             if (combined == null) return stats;
 
-            // The board reads in decimals, so the pool is compared to it whole. Narrowing to an
-            // int here would rank a 17,195.42 pool as 17,195 and hand back the place of a player
-            // it does not actually tie.
             int? RankOn(OfficialBoardReading? board, double pool)
             {
                 if (board == null) return null;
@@ -527,8 +393,6 @@ internal sealed class PlayerRatingSaga :
         }
         catch (Exception ex)
         {
-            // The mirror sweeps weekly and lives behind a login — a board it cannot serve
-            // costs the estimate, never the stats it rides along with.
             _logger.LogError(ex, "Official PUMBILITY board read failed ({Mix}) — ranks left unchanged", mix);
             return stats;
         }
@@ -545,10 +409,6 @@ internal sealed class PlayerRatingSaga :
         return charts.Length > 0 ? charts.Average() : 0;
     }
 
-    // Pumbility and Singles/Doubles competitive gains become timestamped milestones —
-    // neither was persisted with a timestamp before this table. Combined competitive is
-    // deliberately never a milestone (S and D don't compare). PUMBILITY floors at any
-    // gain — even +1 (owner: "which happens").
     private async Task<IReadOnlyList<PlayerMilestoneRecord>> CaptureRatingMilestones(
         RecalculateStatsCommand request, PlayerStatsRecord oldStats, PlayerStatsRecord newStats,
         CancellationToken cancellationToken)
@@ -560,9 +420,6 @@ internal sealed class PlayerRatingSaga :
         if (newStats.SkillRating > pumbilityBefore.SkillRating)
             milestones.Add(new PlayerMilestoneWrite(MilestoneKind.PumbilityGain, request.SessionId, _dateTime.Now,
                 pumbilityBefore.SkillRating, newStats.SkillRating));
-        // Phoenix 2's rules keep separate Singles/Doubles PUMBILITY pools, and they mint their own
-        // milestones — the title ladders gate on them. Phoenix stays total-only: its S/D ratings
-        // exist too, but its sessions never minted them and shouldn't start now.
         if (request.Mix.UsesPhoenix2Pumbility())
         {
             if (newStats.SinglesRating > pumbilityBefore.SinglesRating)
@@ -573,9 +430,6 @@ internal sealed class PlayerRatingSaga :
                     _dateTime.Now, pumbilityBefore.DoublesRating, newStats.DoublesRating));
         }
 
-        // Official rank improves DOWNWARD, and only an improvement mints. An undo republishes
-        // an empty score event through this same path, which recomputes the pools lower and
-        // would otherwise announce the seat it just cost the player.
         AddRankGain(milestones, request, MilestoneKind.OfficialPumbilityRank,
             oldStats.EstimatedPumbilityRank, newStats.EstimatedPumbilityRank,
             OfficialPumbilityBoardNames.Combined);
@@ -604,13 +458,6 @@ internal sealed class PlayerRatingSaga :
             .ToArray();
     }
 
-    /// <summary>
-    ///     Whether this announcement is the player's first PUMBILITY on the mix, which reads from
-    ///     zero whatever the stored number says. Only on a mix with no official site: there the site
-    ///     is the only place a player's PUMBILITY has ever been shown, so no PUMBILITY milestone yet
-    ///     means none was ever announced, while a quiet re-price may already have stored the number
-    ///     (docs/design/rise.md D32). On a mix with a site, piugame showed the number first.
-    /// </summary>
     private async Task<bool> IsPumbilityDebut(RecalculateStatsCommand request, CancellationToken cancellationToken)
     {
         return request.Mix.HasPumbility() && !request.Mix.HasOfficialSite() &&
@@ -618,28 +465,11 @@ internal sealed class PlayerRatingSaga :
                    cancellationToken);
     }
 
-    // The revision-2 noise floor (owner call): competitive micro-gains under a
-    // hundredth are recomputation noise, not milestones — the +0.002 lines were the
-    // poster child of the old message dump.
     private static bool CompetitiveGained(double oldLevel, double newLevel)
     {
         return newLevel - oldLevel >= 0.01;
     }
 
-    // The CompetitiveImprover highlight flag: when a batch raised the Singles or Doubles
-    // competitive level (never combined — S and D don't compare), flag the changed scores
-    // on the improved side strong enough to pull the average up (Fung score at or above
-    // the OLD level). Written here because this saga owns the old-vs-new numbers; the
-    // orchestrator merges the returned ids into the snapshot event's flags, so the ⬆
-    // badge rides the Discord card instead of trailing it.
-    //
-    // The flagged rows carry that OLD level with them. It is the number the comparison was
-    // made against, it is per-batch, and nothing downstream can recover it — the stats row
-    // remembers only where the session ended. The score's own competitive level stays a pure
-    // function, so storing the one number is what lets a row read "23.6 (+0.4)".
-    //
-    // PUMBILITY gains ride the same write. They are not tied to the improver flag and reach
-    // charts it never touches, so any chart with a gain and no flag still gets a row.
     private async Task<IReadOnlyList<Guid>> FlagCompetitiveImprovers(RecalculateStatsCommand request,
         PlayerStatsRecord oldStats, PlayerStatsRecord newStats, ChartCompetitive[] competitiveScores,
         Dictionary<Guid, Chart> charts, IReadOnlyDictionary<Guid, double> gains,
@@ -681,18 +511,6 @@ internal sealed class PlayerRatingSaga :
         return improvers.ToArray();
     }
 
-    /// <summary>
-    ///     What each changed chart added to the combined PUMBILITY pool. Needs the batch's old
-    ///     scores, so an admin recalculation (no change set) reports nothing rather than
-    ///     pretending every chart gained its whole value.
-    ///     <para>
-    ///         ⚠ The old value is priced with the chart's CURRENT plate. On Phoenix that is exact,
-    ///         because its formula never reads the plate. On Phoenix 2 it is exact unless the
-    ///         plate improved in the same play that raised the score, where the old side is
-    ///         priced a little high and the gain reads a little low. Carrying the old plate
-    ///         through the event is what would close that, and the event does not have it.
-    ///     </para>
-    /// </summary>
     private static IReadOnlyDictionary<Guid, double> PumbilityGains(RecalculateStatsCommand request,
         IReadOnlyList<PlayerScoresUpdatedEvent.ScoreChange>? changes, ChartRating[] scores,
         RecordedPhoenixScore[] recorded, Dictionary<Guid, Chart> charts, MixEnum mix,
@@ -701,11 +519,6 @@ internal sealed class PlayerRatingSaga :
         if (changes == null || changes.Count == 0 || request.SessionId == null)
             return new Dictionary<Guid, double>();
 
-        // A new pass held NO seat, whatever score preceded it. The pool counts non-broken
-        // scores only, so a chart whose prior best was a stage break was not in it — and
-        // pricing that break as though it were a clean pass puts the chart in the old pool at
-        // nearly its new value, which collapses a real entry down to the score difference.
-        // That is how a chart entering at #7 reported "+2".
         var prior = changes.GroupBy(c => c.ChartId)
             .ToDictionary(g => g.Key, g => g.Any(c => c.IsNewPass)
                 ? null
@@ -723,8 +536,6 @@ internal sealed class PlayerRatingSaga :
                 plate ?? PhoenixPlate.RoughGame, false);
         }
 
-        // The pool the ceremony band headlines: non-broken, no CO-OP, top 50 — the same set
-        // SkillRating sums, so the split adds up to the movement the band already reports.
         var priced = scores
             .Where(s => !s.IsBroken && s.Type != ChartType.CoOp)
             .Select(s => new PumbilityAttribution.Priced(s.ChartId,

@@ -4,12 +4,6 @@
 @using ScoreTracker.Randomizer.Contracts
 @using ScoreTracker.Web.Enums
 
-@* The randomizer draw card (docs/design/randomizer-overhaul.md): tier-card vocabulary
-   plus a gold order badge (drafts are verbal — "veto four") and protect/veto state
-   rendered IN PLACE — cards never jump; Clear Vetoed is the only compaction. Held wears
-   the mix-primary ring, deliberately not the owner-locked pass-green border. Compact:
-   the whole tile is the tap target for the armed action, tap again to undo. Comfortable:
-   explicit icon actions. Table density is the page's job, not the card's. *@
 @if (Density == UiDensity.Compact)
 {
     <div class="tier-chart-card tier-chart-card-compact draw-card @StateClass" role="button" tabindex="0"
@@ -86,17 +80,14 @@ else
 
     [Parameter] public Chart Chart { get; set; } = null!;
 
-    /// <summary>1-based draw order — the number players call out.</summary>
     [Parameter] public int Order { get; set; }
 
     [Parameter] public DrawCardState State { get; set; }
 
     [Parameter] public UiDensity Density { get; set; } = UiDensity.Compact;
 
-    /// <summary>Read-only rendering (the spectator page): no taps, no action row.</summary>
     [Parameter] public bool Disabled { get; set; }
 
-    /// <summary>Compact tap — the page applies the armed action (or undoes it).</summary>
     [Parameter] public EventCallback<Guid> OnTap { get; set; }
 
     [Parameter] public EventCallback<Guid> OnProtect { get; set; }
@@ -105,7 +96,6 @@ else
 
     [Parameter] public EventCallback<Guid> OnUndo { get; set; }
 
-    /// <summary>Opens the chart-details dialog (the tier lists' ChartDetailsDialog).</summary>
     [Parameter] public EventCallback<Guid> OnDetails { get; set; }
 
     private string StateClass => State switch
@@ -122,8 +112,6 @@ else
         _ => null
     };
 
-    // Identity + state in words: the hue and the strike never travel alone (rule 8),
-    // and compact tiles keep a text identity beyond the truncated name (rule 7).
     private string Tooltip => StateWord == null
         ? $"{Chart.Song.Name} {Chart.DifficultyString}"
         : $"{Chart.Song.Name} {Chart.DifficultyString} — {StateWord}";

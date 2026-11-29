@@ -3,9 +3,6 @@
 @using ScoreTracker.Domain.Records
 @using ScoreTracker.Domain.SecondaryPorts
 
-@* Two states in one dialog. When the player still creates communities there is nothing to
-   confirm yet, so the confirm controls are absent rather than disabled — a greyed button with no
-   explanation is the worst of both. See docs/design/delete-my-data.md §8.2. *@
 <MudDialog Visible="Visible" VisibleChanged="VisibleChanged" Options="_options">
     <TitleContent>
         <MudText Typo="Typo.h6">
@@ -28,9 +25,6 @@
                                 @L["{0} members", community.MemberCount] · @L["{0} admins", community.AdminCount]
                             </MudText>
                         </div>
-                        @* The transfer UX already exists as Make Creator on each member's row —
-                           the right shape, because you can only hand a community to someone
-                           already in it. Linking rather than rebuilding it. *@
                         <MudButton Variant="Variant.Outlined" Size="Size.Small"
                                    Href="@($"/Community/Members?communityName={Uri.EscapeDataString(community.CommunityName.ToString())}")">
                             @(community.MemberCount > 1 ? L["Choose a new creator"] : L["Delete Community"])
@@ -54,10 +48,6 @@
                         @L["Your account is hidden right away and permanently deleted on {0}. Sign in before then to cancel.", PurgeAfter.Value.LocalDateTime.ToString("D")]
                     </MudText>
                 }
-                @* Tools cascade rather than block (delete-my-data §8.3) — a tool's value is the
-                   maker's server, which is leaving anyway, so there is nobody to hand it to. What
-                   the player still needs is the number: "1,204 players lose access" lands where
-                   "3 tools" does not. *@
                 @if (Tools.Any())
                 {
                     <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true">
@@ -95,7 +85,6 @@
 
 @inject ICurrentUserAccessor CurrentUser
 @code {
-    // MaxWidth.Small is defeated site-wide by charts.scss, so the cap has to be ours.
     private readonly DialogOptions _options = new() { MaxWidth = MaxWidth.False, FullWidth = true };
 
     private string _typed = string.Empty;
@@ -108,12 +97,10 @@
 
     [Parameter] public DateTimeOffset? PurgeAfter { get; set; }
 
-    /// <summary>Tools this account owns. Named with their player counts, never a bare total.</summary>
     [Parameter] public IReadOnlyList<ToolRecord> Tools { get; set; } = Array.Empty<ToolRecord>();
 
     [Parameter] public EventCallback OnConfirmed { get; set; }
 
-    // Case-insensitive: the username is what they type, not a password.
     private bool Matches => string.Equals(_typed.Trim(), CurrentUser.User.Name.ToString(),
         StringComparison.OrdinalIgnoreCase);
 

@@ -16,29 +16,14 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The static challenges-hub section components (weekly-charts-overhaul.md §4). These are
-///     pure display — parameters in, markup out — so bUnit pins the anatomy that the acceptance
-///     list cares about: empty states, the density variants, the unplayed dash, the suggested
-///     border, the Limbo treatment, and the legend's per-mix plate ladder.
-/// </summary>
 public sealed class ChallengeComponentsTests : ComponentTestBase
 {
     public ChallengeComponentsTests()
     {
         Services.AddSingleton(Mock.Of<IUserRepository>());
-        // These sections nest DifficultyBubble/ScoreBreakdown/UserLabel, which gate their
-        // MudTooltip on RendererInfo; declare the render world so bUnit can supply it.
-        // (SetRendererInfo builds the service provider, so every registration lands first.)
         this.RenderInteractive();
     }
 
-    /// <summary>
-    ///     Every player row wears a face, and which element draws it depends on whether the row
-    ///     can be named: UserLabel draws it for a named player so the country wash covers both,
-    ///     and ChallengeAvatar still draws it for "You" and for a row whose account is gone.
-    ///     The assertion is that the face is there, not which of the two put it there.
-    /// </summary>
     private static string RowFaces(string row) =>
         $"{row} img.user-label-avatar, {row} img.challenge-avatar";
 
@@ -54,9 +39,8 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     private static WeeklyTournamentEntry Entry(Guid chartId, Guid userId, int score) =>
         new(userId, chartId, score, PhoenixPlate.SuperbGame, false, null, 18.0);
 
-    // ---- DailyStepRailCard --------------------------------------------------
-
     [Fact]
+    [Trait("Verifies", "DAILY-009")]
     public void DailyRailCardShowsTheMidnightEmptyStateWithoutABoard()
     {
         var cut = RenderComponent<DailyStepRailCard>(p => p
@@ -68,6 +52,7 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DAILY-009")]
     public void DailyRailCardWearsTheLimboTreatmentOnLimboDays()
     {
         var chart = MakeChart("Butterfly", ChartType.Single, 3);
@@ -86,6 +71,7 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
             PhoenixPlate.SuperbGame, false, 18, ChallengeEntrySource.Official));
 
     [Fact]
+    [Trait("Verifies", "DAILY-009")]
     public void DailyRailCardShowsTopFiveAndPinsYourStandingPastThem()
     {
         var chart = MakeChart();
@@ -99,13 +85,14 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
             .Add(x => x.View, view).Add(x => x.Chart, chart)
             .Add(x => x.IsLoggedIn, true).Add(x => x.UserId, me.Id));
 
-        // Five ranked rows, then the pinned standing under its divider.
         Assert.Equal(6, cut.FindAll(".challenge-lb-row").Count);
         Assert.Contains("Your standing", cut.Markup);
         Assert.Single(cut.FindAll(".challenge-lb-row.mine"));
     }
 
     [Fact]
+    [Trait("Verifies", "DAILY-007")]
+    [Trait("Verifies", "DAILY-009")]
     public void DailyRailCardWearsTheWidgetIconPair()
     {
         var chart = MakeChart();
@@ -115,7 +102,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
         var cut = RenderComponent<DailyStepRailCard>(p => p
             .Add(x => x.View, view).Add(x => x.Chart, chart).Add(x => x.IsLoggedIn, true));
 
-        // Record ⊕ and the trophy (M15) as inert data-challenge controls, plus rows with avatars.
         Assert.Single(cut.FindAll("button.challenge-iconbtn.rec[data-challenge-record]"));
         Assert.Single(cut.FindAll("button.challenge-iconbtn.tro[data-challenge-board]"));
         Assert.Single(cut.FindAll(RowFaces(".challenge-lb-row")));
@@ -135,8 +121,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
 
         Assert.Contains("--rarity-prism", cut.FindAll(".challenge-lb-place")[0].GetAttribute("style"));
     }
-
-    // ---- MonthlyRailCard ----------------------------------------------------
 
     private static MonthlyLeaderboardRow MonthlyRow(int place, User player, double total,
         double competitiveLevel = 21.4) =>
@@ -158,6 +142,8 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-015")]
+    [Trait("Verifies", "WEEKLY-020")]
     public void MonthlyRailCardRendersAllFourBoardsWithOnlyTheActiveVisible()
     {
         var view = new MonthlyLeaderboardView(new[] { MonthlyRow(1, MakeUser(), 3137) }, 1, 4, null, null);
@@ -180,6 +166,7 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-015")]
     public void MonthlyRailRowsCarryAvatarCompetitiveLevelAndTotal()
     {
         var me = MakeUser("ME");
@@ -199,13 +186,10 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
         Assert.Single(cut.FindAll(".challenge-lb-row.mine"));
     }
 
-    // ---- MonthlyBoardDialog -------------------------------------------------
-
     [Fact]
+    [Trait("Verifies", "WEEKLY-015")]
     public void MonthlyDialogStickersCarryNoSongNamesOnlyTooltips()
     {
-        // The counted expansion is the official-leaderboards compact pattern (M21): jacket +
-        // bubble + grade/score + points; the song's name lives in the tooltip alone.
         var chart = MakeChart("Secret Song");
         var player = new User(Guid.NewGuid(), Name.From("Archi"), true, null,
             new Uri("https://piu.test/a.png"), null);
@@ -238,8 +222,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
         });
     }
 
-    // ---- WeeklyBoardGrid ----------------------------------------------------
-
     private static WeeklyBoardChartSummary Summary(Chart chart, bool suggested, WeeklyBoardRow? mine)
     {
         var top = new WeeklyBoardRow(1, MakeUser(), Entry(chart.Id, Guid.NewGuid(), 990_000),
@@ -249,6 +231,7 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-010")]
     public void WeeklyGridRendersTheDensityVariantItIsGiven()
     {
         var chart = MakeChart();
@@ -263,6 +246,8 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-010")]
+    [Trait("Verifies", "WEEKLY-013")]
     public void WeeklyCardMarksSuggestedWithTheBorderAttributeAndShowsTheUnplayedDash()
     {
         var chart = MakeChart();
@@ -278,11 +263,9 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-011")]
     public void WeeklyCardShipsBothWorldsOnItsRows()
     {
-        // Overall top-3: sandbagger (out of band, no in-range place), then two in-band rows
-        // whose renumbered places trail by one. Every row carries both worlds (M20) so the
-        // relevant-players switch is pure CSS.
         var chart = MakeChart();
         var sandbagger = new WeeklyBoardRow(1, MakeUser("SBAG"), Entry(chart.Id, Guid.NewGuid(), 995_000),
             ChallengeEntrySource.Official, WasWithinRange: false, InRangePlace: null);
@@ -308,13 +291,12 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
         Assert.Contains("w-r", real.GetAttribute("class"));
         Assert.Equal("#2", real.QuerySelector(".challenge-lb-place.co")!.TextContent.Trim());
         Assert.Equal("#1", real.QuerySelector(".challenge-lb-place.cr")!.TextContent.Trim());
-        // Rows carry avatars now (M16 vocabulary on the cards too).
         Assert.Equal(3, cut.FindAll(RowFaces(".challenge-card-line")).Count);
-        // The footer wears the widget icon pair (M15) — board trophy for the anonymous view.
         Assert.Single(cut.FindAll(".challenge-card-foot .challenge-iconbtn.tro[data-challenge-board]"));
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-010")]
     public void WeeklyGridEmptyStateNamesTheMondayRotation()
     {
         var cut = RenderComponent<WeeklyBoardGrid>(p => p
@@ -324,9 +306,8 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
         Assert.Contains("post Monday at midnight", cut.Markup);
     }
 
-    // ---- MonthlyRailCard: empty state ---------------------------------------
-
     [Fact]
+    [Trait("Verifies", "WEEKLY-015")]
     public void MonthlyEmptyStateShowsWhenNoRows()
     {
         var view = new MonthlyLeaderboardView(Array.Empty<MonthlyLeaderboardRow>(), 1, 4, null, null);
@@ -339,13 +320,11 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
             }));
 
         Assert.Contains("Scores land here", cut.Markup);
-        // The Co-Op segment is always present.
         Assert.Contains("Co-Op", cut.Markup);
     }
 
-    // ---- DailyStepHistory ---------------------------------------------------
-
     [Fact]
+    [Trait("Verifies", "DAILY-012")]
     public void HistoryEmptyStateNamesTheAction()
     {
         var cut = RenderComponent<DailyStepHistory>(p => p
@@ -356,6 +335,7 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DAILY-012")]
     public void HistoryTagsLimboDays()
     {
         var chart = MakeChart();
@@ -370,8 +350,6 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
 
         Assert.Single(cut.FindAll(".challenge-limbo-tag"));
     }
-
-    // ---- ChallengeScoringLegend ---------------------------------------------
 
     [Fact]
     public void LegendShowsThePlateLadderOnlyForPhoenix2()

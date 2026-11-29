@@ -2,9 +2,6 @@
 @using ScoreTracker.SharedKernel.Models
 @using ScoreTracker.Web.Components
 
-@* The not-yet-featured pool (weekly-charts-overhaul.md §4.7): charts that haven't been drawn onto
-   a weekly board yet, grouped by level — its own URL (?pool=1), so it's crawlable inventory too. *@
-
 @if (!Charts.Any())
 {
     <div class="challenge-empty">@L["Every eligible chart has been featured."]</div>

@@ -28,9 +28,9 @@ public sealed class GetCommunityTierListHandlerTests
     [InlineData(.5, TierListCategory.VeryHard)]
     [InlineData(1.0, TierListCategory.Underrated)]
     [InlineData(2.0, TierListCategory.Underrated)]
+    [Trait("Verifies", "TIERS-022")]
     public async Task BandsVoteAdjustmentsOntoTierListCategories(double adjustment, TierListCategory expected)
     {
-        // The stored aggregate is level + .5 + average adjustment (ReCalculateChartRatingHandler).
         var chart = new ChartBuilder().WithMix(MixEnum.Prime).WithLevel(18).Build();
         var handler = BuildHandler(new[] { chart },
             new[] { new ChartDifficultyRatingRecord(chart.Id, 18.5 + adjustment, 1, 0) });
@@ -41,6 +41,7 @@ public sealed class GetCommunityTierListHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "TIERS-022")]
     public async Task ChartsWithoutVotesReadUnrecorded()
     {
         var chart = new ChartBuilder().WithMix(MixEnum.Fiesta).WithLevel(10).Build();
@@ -52,6 +53,7 @@ public sealed class GetCommunityTierListHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "TIERS-022")]
     public async Task OrdersMostUnderratedFirstWithUnrecordedLast()
     {
         var underrated = new ChartBuilder().WithMix(MixEnum.Prime).WithLevel(18).WithSongName("A Underrated").Build();

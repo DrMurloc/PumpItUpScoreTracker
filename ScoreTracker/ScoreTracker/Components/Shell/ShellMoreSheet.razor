@@ -3,18 +3,6 @@
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.Web.Services
 
-@* Everything that didn't earn a bottom-nav slot, mirroring the desktop menu groups in the same
-   order. Bottom-anchored for thumb reach; nav.js toggles .open and the scrim.
-
-   One markup, two layouts. Every destination is emitted exactly once, inside a group; CSS and
-   nav.js decide how the groups present themselves based on the room available:
-     - narrow, tall viewports  -> drill-down, one section per screen (nav.js)
-     - squarish or wide ones   -> icon grid, everything one tap (CSS alone)
-   Emitting both structures would mean twenty-odd duplicate links in the DOM, so the group
-   head doubles as a static label in grid mode and a tappable row in drill mode.
-
-   The back bar and the heads' chevrons are inert until nav.js promotes them, so a grid-mode
-   viewer never sees affordances that do nothing. *@
 <div class="more-sheet-scrim" data-sheet-scrim></div>
 <div class="more-sheet shell-mobile-only" data-more-sheet aria-hidden="true">
     <div class="more-sheet-body" data-more-nav>
@@ -23,8 +11,6 @@
             <span data-more-back-label></span>
         </button>
 
-        @* Same per-destination scoping as the desktop nav, off the same MixCapabilities and
-           TitleLadders rules — two renderings of one set, never two sets. *@
             <div class="more-group" data-more-group>
                 <div class="more-group-head" data-more-group-head>
                     <MudIcon Icon="@Icons.Material.Filled.Grade" Size="Size.Small"></MudIcon>
@@ -68,7 +54,6 @@
                     {
                         <ShellMenuItem Href="/MarchOfMurlocs" Icon="@Icons.Material.Filled.Alarm">March of Murlocs</ShellMenuItem>
                     }
-                    @* The live season's boards are highlighted MoM records; they live under the one link above. *@
                     @foreach (var tourney in Model.HighlightedEvents.Where(t => !t.IsMoM))
                     {
                         @if (tourney.Type == TournamentType.Stamina)
@@ -87,8 +72,6 @@
                 </div>
             </div>
 
-            @* The official site publishes boards for the current generation only, so an older
-               mix gets no section rather than five links to somebody else's numbers. *@
             @if (Model.CurrentMix.HasOfficialBoards())
             {
                 <div class="more-group" data-more-group>
@@ -120,8 +103,6 @@
             </div>
         </div>
 
-        @* Charts lives in Play on desktop but under Tools here — the phone's Tools group is a
-           catch-all in a way the desktop menu isn't. *@
         <div class="more-group" data-more-group>
             <div class="more-group-head" data-more-group-head>
                 <MudIcon Icon="@Icons.Material.Filled.Build" Size="Size.Small"></MudIcon>
@@ -132,9 +113,6 @@
                 <ShellMenuItem Href="/Charts" Icon="@Icons.Material.Filled.List">@L["Charts"]</ShellMenuItem>
                 @if (Model.IsLoggedIn)
                 {
-                    @* Import used to appear here only on a gated mix, so on a phone every
-                       Phoenix player had no link to it at all. One entry for everyone, pointed
-                       at whichever import that mix uses. *@
                     <ShellMenuItem Href="@ImportHref" Icon="@Icons.Material.Filled.CloudDownload">@L["Import Scores"]</ShellMenuItem>
                 }
                 @if (Model.CurrentMix.HasPhoenixCalculators())
@@ -154,7 +132,6 @@
 @code {
     [Parameter] [EditorRequired] public ShellViewModel Model { get; set; } = null!;
 
-    /// <summary>Same split as the desktop nav: scrape on Phoenix, spreadsheet on everything older.</summary>
     private string ImportHref =>
         Model.CurrentMix.UsesLegacyScoring() ? "/UploadXXScores" : "/UploadPhoenixScores";
 }

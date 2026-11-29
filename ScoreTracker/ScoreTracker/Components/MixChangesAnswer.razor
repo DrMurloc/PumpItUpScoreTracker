@@ -3,9 +3,6 @@
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.SharedKernel.Models
 
-@* The answer to "what happened to Iolite Sky D20" — one sentence, then the moves that
-   back it up. "Nothing moved" is a first-class answer here: the old page could only
-   prove it by absence from three lists. *@
 <div class="mc-answer mc-answer-@VerdictClass">
     <SongImage Song="Answer.Song" Height="64"></SongImage>
     <div class="mc-answer-body">
@@ -44,7 +41,6 @@
             </div>
         }
 
-        @* A chart can hold its level and still be a different chart to play. *@
         @if (Answer.PinnedNoteDelta is { } pinnedNotes)
         {
             <div class="mc-quiet mc-restepped">
@@ -81,8 +77,6 @@
             </div>
         }
 
-        @* Always open, never a toggle: what did NOT move is part of the answer, and one extra
-           row of bubbles is cheaper than a control that hides it. *@
         @if (Answer.Verdict is not (MixChangeVerdict.Arrived or MixChangeVerdict.Departed)
              && Answer.Unchanged.Any())
         {
@@ -113,7 +107,6 @@
         _ => "same"
     };
 
-    /// <summary>The whole-song cases list charts outright; the rest render before/after pairs.</summary>
     private IReadOnlyList<Chart> ShownCharts => Answer.Verdict switch
     {
         MixChangeVerdict.Arrived => Answer.Gained.Count > 0 ? Answer.Gained : Answer.Unchanged,

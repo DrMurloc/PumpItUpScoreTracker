@@ -4,16 +4,12 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     A themed mix is one with its own palette, its own theme class and its own hue ramp, and
-///     the account's theme override may name it. The Rise pair joined the three in phase 1
-///     (docs/design/rise.md D15).
-/// </summary>
 public sealed class MixThemesTests
 {
     [Theory]
     [InlineData(MixEnum.Rise, "theme-rise", "#FFC61A")]
     [InlineData(MixEnum.RiseArcade, "theme-rise-arcade", "#5AC5DE")]
+    [Trait("Verifies", "THEME-001")]
     public void TheRiseMixesCarryTheirOwnPalettes(MixEnum mix, string cssClass, string primary)
     {
         Assert.Contains(mix, MixThemes.ThemedMixes);
@@ -25,6 +21,7 @@ public sealed class MixThemesTests
     }
 
     [Fact]
+    [Trait("Verifies", "THEME-003")]
     public void TheAccountOverrideAcceptsARiseMix()
     {
         Assert.Equal(MixEnum.RiseArcade, MixThemes.ResolveThemeMix("RiseArcade", MixEnum.Phoenix));
@@ -32,6 +29,7 @@ public sealed class MixThemesTests
     }
 
     [Fact]
+    [Trait("Verifies", "THEME-001")]
     public void AnUnthemedLegacyMixStillFallsBackToPhoenix()
     {
         Assert.Same(MixThemes.PaletteFor(MixEnum.Phoenix), MixThemes.PaletteFor(MixEnum.Prime2));

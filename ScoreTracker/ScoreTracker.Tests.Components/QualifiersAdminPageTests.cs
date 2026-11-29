@@ -24,10 +24,6 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The organiser screen. Photos exist here and nowhere else, an imported score is marked as
-///     needing none, and a non-organiser gets a refusal rather than the field.
-/// </summary>
 public sealed class QualifiersAdminPageTests : ComponentTestBase
 {
     private static readonly Guid TournamentId = Guid.NewGuid();
@@ -73,8 +69,6 @@ public sealed class QualifiersAdminPageTests : ComponentTestBase
         Services.AddSingleton(_mediator.Object);
     }
 
-    // The confirm and photo dialogs are MudDialogs, which need a provider mounted alongside the
-    // page before their content renders at all.
     private IRenderedFragment Render()
     {
         this.RenderInteractive();
@@ -99,6 +93,7 @@ public sealed class QualifiersAdminPageTests : ComponentTestBase
         new(chart, score, rating, SubmissionSource.OfficialImport, null, FirstSeen);
 
     [Fact]
+    [Trait("Verifies", "QUAL-019")]
     public void ANonOrganizerIsRefusedRatherThanShownTheField()
     {
         GivenRefused();
@@ -111,6 +106,7 @@ public sealed class QualifiersAdminPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-020")]
     public void TheTalliesCountEntriesScoresAndPhotos()
     {
         var chartA = BuildChart("Alpha", 22);
@@ -123,11 +119,11 @@ public sealed class QualifiersAdminPageTests : ComponentTestBase
         var page = Render();
 
         var values = page.FindAll(".qual-tally-value").Select(e => e.TextContent.Trim()).ToArray();
-        // entries (1 scored + 1 without), scored, photos (only the manual one), duplicates
         Assert.Equal(new[] { "2", "1", "1", "0" }, values);
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-020")]
     public void AnImportedScoreShowsAsNeedingNoPhoto()
     {
         var chart = BuildChart("Alpha", 22);
@@ -138,12 +134,12 @@ public sealed class QualifiersAdminPageTests : ComponentTestBase
         var page = Render();
         page.FindAll(".qual-entry-tail button")[1].Click();
 
-        // The official site is the evidence, so there is no photo button to offer.
         Assert.NotEmpty(page.FindAll(".qual-no-photo"));
         Assert.Empty(page.FindAll("[aria-label='View Photo']"));
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-020")]
     public void AManualScoreOffersItsPhoto()
     {
         var chart = BuildChart("Alpha", 22);
@@ -159,6 +155,7 @@ public sealed class QualifiersAdminPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-020")]
     public void SubmissionsStayClosedUntilTheRowIsOpened()
     {
         var chart = BuildChart("Alpha", 22);
@@ -172,6 +169,7 @@ public sealed class QualifiersAdminPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-021")]
     public void ADuplicateGroupMarksTheAccountEntryToKeep()
     {
         var chart = BuildChart("Alpha", 22);
@@ -185,12 +183,12 @@ public sealed class QualifiersAdminPageTests : ComponentTestBase
 
         var rows = page.FindAll(".qual-dupe-row");
         Assert.Equal(2, rows.Count);
-        // Only the account entry carries the keep ring; the loose one carries the delete.
         Assert.Single(page.FindAll(".qual-dupe-keep"));
         Assert.Contains("chezmix", rows[0].TextContent);
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-022")]
     public void DeletingAnEntryConfirmsWithItsContentsFirst()
     {
         var chartA = BuildChart("Alpha", 22);
@@ -202,7 +200,6 @@ public sealed class QualifiersAdminPageTests : ComponentTestBase
         var page = Render();
         page.FindAll(".qual-entry-tail button")[0].Click();
 
-        // Nothing has been sent yet — the confirm names what would go.
         _mediator.Verify(m => m.Send(It.IsAny<DeleteQualifierEntryCommand>(), It.IsAny<CancellationToken>()),
             Times.Never);
         Assert.NotEmpty(page.FindAll(".qual-danger"));
@@ -210,6 +207,7 @@ public sealed class QualifiersAdminPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-022")]
     public void ConfirmingTheDeleteSendsTheCommand()
     {
         var chart = BuildChart("Alpha", 22);
@@ -228,6 +226,7 @@ public sealed class QualifiersAdminPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-020")]
     public void EntrantsWithNoScoreAreListedButHoldNoRank()
     {
         var chart = BuildChart("Alpha", 22);

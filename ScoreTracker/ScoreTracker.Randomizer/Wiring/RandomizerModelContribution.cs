@@ -4,11 +4,6 @@ using ScoreTracker.Randomizer.Infrastructure.Entities;
 
 namespace ScoreTracker.Randomizer.Wiring;
 
-/// <summary>
-///     Registers the Randomizer's entities with the single <see cref="ChartAttemptDbContext" />
-///     (ADR-001 D4). UserRandomSettings moved here from the Catalog contribution with the
-///     vertical extraction — table mapping unchanged, CLR namespace only.
-/// </summary>
 public sealed class RandomizerModelContribution : IDbModelContribution
 {
     public void Contribute(ModelBuilder modelBuilder)
@@ -24,8 +19,6 @@ public sealed class RandomizerModelContribution : IDbModelContribution
 
         modelBuilder.Entity<RandomizerDrawEntity>().ToTable("RandomizerDraw");
         modelBuilder.Entity<RandomizerDrawEntity>().HasIndex(e => e.Slug).IsUnique();
-        // Personal keeps one rolling draw (the filtered unique index is the invariant);
-        // tournaments hold many named draws (matches), so theirs is a plain index.
         modelBuilder.Entity<RandomizerDrawEntity>()
             .HasIndex(e => e.UserId)
             .IsUnique()

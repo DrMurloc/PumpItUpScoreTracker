@@ -9,11 +9,6 @@ using ScoreTracker.Web.Controllers.Api.V2;
 
 namespace ScoreTracker.Tests.Api;
 
-/// <summary>
-///     The conventions every api/v2 endpoint inherits. These are wire contract even though the types
-///     are internal: a caller depends on the mix vocabulary, on cursors being opaque-but-durable, and
-///     on a stale cursor failing loudly instead of returning shifted rows.
-/// </summary>
 public sealed class V2ConventionTests
 {
     [Theory]
@@ -23,6 +18,7 @@ public sealed class V2ConventionTests
     [InlineData("  FiestaEx  ", MixEnum.FiestaEx)]
     [InlineData("prime2", MixEnum.Prime2)]
     [InlineData("FirstDanceFloor", MixEnum.FirstDanceFloor)]
+    [Trait("Verifies", "APICONV-003")]
     public void EveryMixIsReachableByEnumName(string raw, MixEnum expected)
     {
         Assert.True(V2MixParser.TryParse(raw, out var mix));
@@ -30,6 +26,7 @@ public sealed class V2ConventionTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-003")]
     public void AllThirtyMixesParse()
     {
         foreach (var mix in Enum.GetValues<MixEnum>())
@@ -43,24 +40,25 @@ public sealed class V2ConventionTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]
+    [Trait("Verifies", "APICONV-003")]
     public void MixIsRequired(string? raw)
     {
         Assert.False(V2MixParser.TryParse(raw, out _));
     }
 
-    // A number would bind to whatever member currently sits at that position, and the enum is
-    // append-only precisely because those positions move.
     [Theory]
     [InlineData("7")]
     [InlineData("0")]
     [InlineData("Phoenix 2")]
     [InlineData("NotAMix")]
+    [Trait("Verifies", "APICONV-003")]
     public void NumericAndDisplayFormsAreRejected(string raw)
     {
         Assert.False(V2MixParser.TryParse(raw, out _));
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-008")]
     public void OffsetCursorRoundTrips()
     {
         var fingerprint = ContinuationToken.FingerprintOf("Phoenix", 20);
@@ -72,6 +70,7 @@ public sealed class V2ConventionTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-008")]
     public void KeysetCursorRoundTripsWithItsTiebreaker()
     {
         var id = Guid.Parse("11111111-1111-1111-1111-111111111111");
@@ -83,9 +82,8 @@ public sealed class V2ConventionTests
         Assert.Equal(id, decoded.Id);
     }
 
-    // The whole point of the fingerprint: replaying a cursor against different filters would
-    // otherwise return quietly wrong rows.
     [Fact]
+    [Trait("Verifies", "APICONV-008")]
     public void CursorFromDifferentFiltersIsRejected()
     {
         var token = ContinuationToken.FromOffset(200, ContinuationToken.FingerprintOf("Phoenix", 20));
@@ -99,6 +97,7 @@ public sealed class V2ConventionTests
     [InlineData("")]
     [InlineData("not-base64!!")]
     [InlineData("YWJj")]
+    [Trait("Verifies", "APICONV-008")]
     public void MalformedCursorsAreRejectedRatherThanThrowing(string? raw)
     {
         Assert.False(ContinuationToken.TryDecode(raw, 0, out _));
@@ -114,14 +113,8 @@ public sealed class V2ConventionTests
         Assert.Equal(encoded, Uri.EscapeDataString(encoded));
     }
 
-    /// <summary>
-    ///     Every v2 action tells Swagger what its success looks like: a 200 and its type, or a 204
-    ///     for a write with nothing to say back (closing a sitting, docs/design/rise.md D25). Without
-    ///     the declaration the docs page shows a bare "200 Success" with no schema — which is what the
-    ///     whole v2 surface showed until 2026-09-05 — and a maker learns the shape by calling.
-    ///     Additive: a new action fails here until it declares one.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "APICONV-012")]
     public void EveryV2ActionDeclaresItsSuccessShape()
     {
         var offenders = V2Actions()
@@ -142,8 +135,6 @@ public sealed class V2ConventionTests
                 .Where(m => m.GetCustomAttributes<HttpMethodAttribute>().Any()));
     }
 
-    // A 204 has no body, so there is no type to declare and no content type to name — and an action
-    // that answers one declares no 200 beside it.
     private static bool DeclaresNoContent(MethodInfo action)
     {
         var declared = action.GetCustomAttributes<ProducesResponseTypeAttribute>().ToArray();
@@ -151,17 +142,9 @@ public sealed class V2ConventionTests
                && declared.All(a => a.StatusCode != StatusCodes.Status200OK);
     }
 
-    /// <summary>
-    ///     A v2 error is an <c>application/problem+json</c> document, and the one attribute that can
-    ///     silently take that away is <see cref="ProducesAttribute" />: besides being Swagger
-    ///     metadata it is a result filter that rewrites every ObjectResult's content type — which is
-    ///     what every <c>Problem()</c> response is. It shipped on the base class for one commit and
-    ///     turned every v2 400/404 into plain <c>application/json</c> on the wire while the docs kept
-    ///     promising a problem document; the direct-invocation tests could not see it because no
-    ///     filter runs there. So: no Produces filter anywhere on the v2 surface, and each action names
-    ///     the JSON content type on its own 200 declaration instead, which carries no filter.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "APICONV-004")]
+    [Trait("Verifies", "APICONV-012")]
     public void NoV2ControllerCarriesAProducesFilterAndEach200NamesJsonItself()
     {
         var controllers = typeof(ApiV2ControllerBase).Assembly.GetTypes()

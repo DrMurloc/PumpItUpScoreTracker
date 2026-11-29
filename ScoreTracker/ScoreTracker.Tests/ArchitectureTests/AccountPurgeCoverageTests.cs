@@ -13,7 +13,7 @@ namespace ScoreTracker.Tests.ArchitectureTests;
 /// <summary>
 ///     The purge is the kind of ecosystem that rots quietly: nothing breaks when a new vertical
 ///     forgets it, and the symptom — data surviving a deletion a player was promised — is
-///     invisible until somebody looks (docs/design/delete-my-data.md §15).
+///     invisible until somebody looks.
 /// </summary>
 public sealed class AccountPurgeCoverageTests
 {
@@ -32,7 +32,7 @@ public sealed class AccountPurgeCoverageTests
             "Unlinked, not deleted. The row mirrors a public piugame leaderboard entry that " +
             "exists whether we do or not; deleting it would corrupt the mirror.",
         ["CommunityEntity"] =
-            "Owning a community blocks account deletion outright (delete-my-data.md §8.2), so " +
+            "Owning a community blocks account deletion outright (MEMBERS-010, DELDATA-011, DELDATA-014), so " +
             "a purge never meets one — the creator hands it over or deletes it first.",
         ["MergeRequestEntity"] =
             "The merge's own audit trail, retained past the purge it drives. It carries two " +
@@ -100,8 +100,6 @@ public sealed class AccountPurgeCoverageTests
 
     private static IEnumerable<(string Owner, Type Entity)> UserKeyedEntities()
     {
-        // ScoreTracker.Data holds Identity's user tables: they predate the vertical split and
-        // still hang off the shared context's DbSet properties.
         var sources = Verticals.Append(("Identity(Data)", typeof(ChartAttemptDbContext).Assembly));
         foreach (var (owner, assembly) in sources)
         foreach (var type in assembly.GetTypes())
@@ -131,11 +129,7 @@ public sealed class AccountPurgeCoverageTests
     [Fact]
     public void MassTransitResolvesEveryVerticalConsumer()
     {
-        // The per-vertical tripwires name specific consumer types, so a consumer added to an
-        // already-covered vertical slips past them — which is how the purge consumers would
-        // have gone unregistered. This asks the question generically instead.
         var services = new ServiceCollection();
-        // The same hook list the host calls, so this checks what production registers.
         services.AddMassTransit(x =>
         {
             VerticalConsumers.AddAll(x);

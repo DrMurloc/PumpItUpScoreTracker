@@ -60,15 +60,11 @@ namespace ScoreTracker.Randomizer.Application
             IDictionary<Guid, double> scoringLevels)
         {
             var calculatedWeights = new Dictionary<Guid, int>();
-            // Versions is the exact set a preset saved (docs/design/chart-versions.md §4): empty draws
-            // from every patch, and a chart with no known patch never matches a pick.
             foreach (var chart in
                      charts.Values.Where(c => !settings.ChartIds.Any() || settings.ChartIds.Contains(c.Id))
                          .Where(c => settings.Versions.Count == 0 ||
                                      (c.AddedIn != null && settings.Versions.Contains(c.AddedIn.Version)))
                          .Where(c => settings.Debut == null || c.IsDebut == settings.Debut)
-                         // Channels the same way (docs/design/song-channels.md §5): empty draws from every
-                         // channel, and a song with no channel on this mix never matches a pick.
                          .Where(c => settings.Channels.Count == 0 ||
                                      (c.Song.Channel != null && settings.Channels.Contains(c.Song.Channel.Value))))
             {
@@ -121,9 +117,6 @@ namespace ScoreTracker.Randomizer.Application
                 var level = settings.UseScoringLevels
                     ? (int)Math.Floor(scoringLevel!.Value)
                     : (int)chart.Level;
-                // One weight bucket per folder, so a half-double is weighted as the double it
-                // sits beside rather than falling through to the co-op player counts — where
-                // its PlayerCount of 1 is not even a key (docs/design/rise.md §3.1).
                 var levelWeight = chart.Type.Category() switch
                 {
                     ChartTypeCategory.Single => settings.LevelWeights[level],
@@ -151,8 +144,6 @@ namespace ScoreTracker.Randomizer.Application
             return calculatedWeights.Where(kv => kv.Value > 0);
         }
 
-        // Published mirror for cross-vertical callers — same draw, no Application reference
-        // leaks out of this vertical.
         public Task<IEnumerable<Chart>> Handle(DrawRandomChartsQuery request, CancellationToken cancellationToken) =>
             Handle(new GetRandomChartsQuery(request.Settings, request.Mix), cancellationToken);
 
@@ -275,11 +266,6 @@ namespace ScoreTracker.Randomizer.Application
 
             for (var i = 0; i < remaining; i++)
             {
-                // A filter that reaches no chart is a real answer: hand back the draw so far
-                // rather than asking the distribution for a pick it cannot make. The early
-                // return above only covers this while repeats are off — with repeats on, and
-                // inside a minimum pass whose own leg reaches nothing, an empty pool arrives
-                // here and NextRandomGuid indexes an empty distribution.
                 if (includedCharts.Length == 0) break;
 
                 var nextGuid = NextRandomGuid(includedCharts);

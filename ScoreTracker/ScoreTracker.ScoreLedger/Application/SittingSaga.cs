@@ -10,15 +10,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.ScoreLedger.Application;
 
-/// <summary>
-///     Sittings: the plays the plays endpoint records, gathered by play time and announced once each
-///     (docs/design/rise.md §12). Recording fills any blank note count the plays teach (rise.md §4.5),
-///     then finds or opens each play's sitting, writes the plays under it and schedules its close; the
-///     close replays the sitting from the journal once its mix's quiet window has passed with nothing
-///     arriving, or at once when the tool that posted the plays says the session is over (D25); the
-///     five-minute sweep closes a sitting whose scheduled close was lost.
-///     Nothing is held in memory, so a restart costs a sitting nothing but a later card.
-/// </summary>
 internal sealed class SittingSaga(
     IScoreSessionRepository sessions,
     IMediator mediator,
@@ -32,13 +23,8 @@ internal sealed class SittingSaga(
         IConsumer<SittingSaga.CloseSittingCommand>,
         IConsumer<OverdueScoreBatchesFlushedEvent>
 {
-    // A sweep closes at most this many sittings per window, oldest first; the next tick takes the rest.
     private const int SweepCap = 25;
 
-    // The mixes a sitting can live on — the plays endpoint takes Phoenix-scored mixes only — grouped
-    // by how long a quiet sitting on each waits for the sweep. The sweep asks once per group: its list
-    // is capped and oldest first, and a sitting still inside a long window is always older than one
-    // past a short one, so a single ask would spend the cap on sittings it then had to leave open.
     private static readonly (TimeSpan OverdueAfter, MixEnum[] Mixes)[] SweepGroups = Enum.GetValues<MixEnum>()
         .Where(mix => !mix.UsesLegacyScoring())
         .GroupBy(ScoreBatchPolicy.SittingOverdueAfter)
@@ -54,7 +40,6 @@ internal sealed class SittingSaga(
         var window = ScoreBatchPolicy.SittingQuietWindow(request.Mix);
         using var entered = await gate.Enter(request.UserId, request.Mix, cancellationToken);
 
-        // Before anything is written, so the plays below are solved against the counts they teach.
         await NoteCountWatch.LearnBlankCounts(charts, request.Mix, request.Plays, cancellationToken);
 
         var open = await sessions.GetOpenSittings(request.UserId, request.Mix, now - window, cancellationToken);
@@ -67,9 +52,6 @@ internal sealed class SittingSaga(
                      .GroupBy(x => x.SittingId, x => x.Play))
         {
             var plays = sitting.ToArray();
-            // The record first — keep-best, so only a play that beats it moves it, dated by the play;
-            // a break only where the player seats breaks — then the journal, which is idempotent on
-            // play time and so never journals a record's play twice.
             foreach (var play in plays.Where(p => !p.IsBroken || request.RecordBrokenAsBest))
                 await mediator.Send(new UpdatePhoenixBestAttemptCommand(play.ChartId, play.IsBroken, play.Score,
                     play.Plate, KeepBestStats: true, Source: request.Source, Mix: request.Mix,
@@ -84,12 +66,6 @@ internal sealed class SittingSaga(
         }
     }
 
-    /// <summary>
-    ///     The tool says the session is over, so every sitting the player still has open on the mix
-    ///     closes now rather than waiting out its quiet window. No activity floor on the lookup: a
-    ///     sitting whose scheduled close was lost, and which the sweep has not reached yet, is still
-    ///     open, and this closes it too.
-    /// </summary>
     public async Task Handle(CloseOpenSittingsCommand request, CancellationToken cancellationToken)
     {
         using var entered = await gate.Enter(request.UserId, request.Mix, cancellationToken);
@@ -124,18 +100,12 @@ internal sealed class SittingSaga(
         }
     }
 
-    // A timed close: the scheduled one, or the sweep's.
     private async Task Close(Guid userId, MixEnum mix, Guid sessionId, CancellationToken cancellationToken)
     {
         using var entered = await gate.Enter(userId, mix, cancellationToken);
         await CloseHeld(userId, sessionId, waitOutQuietWindow: true, cancellationToken);
     }
 
-    // The caller holds the player's gate for the mix, which is not re-entrant. Every arrival
-    // schedules its own close, so a timed close that finds a newer arrival leaves the work to the
-    // close that arrival scheduled; a close the tool asked for does not wait. A sitting already
-    // replayed carries its counts and one already announced its processed stamp; either way there is
-    // nothing left to announce.
     private async Task CloseHeld(Guid userId, Guid sessionId, bool waitOutQuietWindow,
         CancellationToken cancellationToken)
     {
@@ -144,8 +114,6 @@ internal sealed class SittingSaga(
         if (sitting.NewCount > 0 || sitting.UpscoreCount > 0) return;
         if (waitOutQuietWindow &&
             dateTime.Now - sitting.LastActivityAt < ScoreBatchPolicy.SittingQuietWindow(sitting.Mix)) return;
-        // A sitting whose last play is more than a day old by the time it closes is a backlog a tool
-        // sent late: it records and captures as usual, and posts no card.
         var lastPlayed = await sessions.GetLastPlayedAt(userId, sessionId, cancellationToken);
         var announce = lastPlayed == null || dateTime.Now - lastPlayed.Value <= ScoreBatchPolicy.SittingCardCutoff;
         await mediator.Send(new ReplaySessionCommand(userId, sessionId, announce), cancellationToken);

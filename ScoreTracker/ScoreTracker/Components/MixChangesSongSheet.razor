@@ -3,11 +3,6 @@
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.SharedKernel.Models
 
-@* Arrivals and departures as a sticker sheet — players recognise jacket art faster than
-   song names (UX rule 2), and a departing song reads as gone by being dimmed rather than
-   by having its bubbles greyed, which would cost the red-Single/green-Double read.
-   The card itself is inert: it already says everything it knows. The charts are the
-   clickable part, and they open the shared details dialog. *@
 <div class="mc-sheet">
     <MudAlert Severity="Severity.Info" Dense="true" Class="mc-notice">
         @if (Departed)
@@ -25,8 +20,6 @@
         @foreach (var song in Songs)
         {
             <div class="mc-sticker @(Departed ? "mc-sticker-gone" : "")">
-                @* Jacket art is a ~16:9 banner, so a fixed height overflows a fluid card.
-                   The box sets the aspect and the image is bounded to it. *@
                 <div class="mc-sticker-art">
                     <SongImage Song="song.Song"></SongImage>
                 </div>
@@ -45,8 +38,6 @@
         }
     </div>
 
-    @* A chart that came or went on its own, while its song stayed. Rare between adjacent
-       Phoenix mixes, common across the XX boundary. *@
     @if (LooseCharts.Count > 0)
     {
         <div class="mc-loose">
@@ -69,8 +60,6 @@
     }
 </div>
 
-@* Opens on Chart Stats: this sheet exists to answer what changed about a chart between two
-   mixes, and the meta grid is where that answer is. Everywhere else wants the board. *@
 <ChartDetailsDialog @bind-Visible="_open" Chart="_chart" Mix="Mix"
                     InitialTab="ChartDetailsDialog.DetailsTab.Stats"></ChartDetailsDialog>
 

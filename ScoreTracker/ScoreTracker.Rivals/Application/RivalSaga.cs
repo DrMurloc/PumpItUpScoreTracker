@@ -6,10 +6,6 @@ using ScoreTracker.Rivals.Domain;
 
 namespace ScoreTracker.Rivals.Application;
 
-/// <summary>
-///     The four mutations on the rival graph. Feature-grouped rather than one class per command:
-///     they share the same current-user and repository dependencies and read as one story.
-/// </summary>
 internal sealed class RivalSaga :
     IRequestHandler<AddRivalCommand, Guid>,
     IRequestHandler<RemoveRivalCommand>,
@@ -36,11 +32,6 @@ internal sealed class RivalSaga :
             cancellationToken);
     }
 
-    /// <summary>
-    ///     Removable from either end: your own roster drops an arrow you drew, the reverse list
-    ///     drops one drawn at you. Anyone else's edge is nobody's business, so the ownership check
-    ///     covers both and refuses the rest.
-    /// </summary>
     public async Task Handle(RemoveRivalCommand request, CancellationToken cancellationToken)
     {
         var me = _currentUser.User.Id;
@@ -54,8 +45,6 @@ internal sealed class RivalSaga :
     public Task Handle(BlockRivalCommand request, CancellationToken cancellationToken)
     {
         var me = _currentUser.User.Id;
-        // Blocking yourself would delete your own outgoing edges as a side effect, which is a
-        // strange way to discover a typo.
         if (request.BlockedUserId == me) throw new RivalNotAvailableException();
 
         return _rivals.Block(me, request.BlockedUserId, _dateTime.Now, cancellationToken);

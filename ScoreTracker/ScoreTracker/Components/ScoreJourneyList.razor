@@ -2,17 +2,6 @@
 @using ScoreTracker.Domain.Records
 @using ScoreTracker.SharedKernel.Enums
 
-@* Your record's history on one chart, read from the ScoreEventJournal: one row per state
-   the record ever held, oldest first, each stamped with the mix it happened in.
-
-   Every row is graded against ITS OWN mix, never the host page's. Phoenix 2 moved the
-   A/A+/AA/AA+ floors, so a Phoenix 1 row shown on a Phoenix 2 page and graded with the
-   page's mix reports a grade the player never got.
-
-   A legacy row carries its own recorded letter rather than one derived from its number:
-   era scores are note-count dependent and run past 1,000,000, so the Phoenix grade formula
-   says nothing true about one. Legacy rows with no letter are the historical misfiled
-   writes, which predate legacy journaling — they keep their number and get no icon. *@
 @if (Entries.Any())
 {
     <div class="score-journey">
@@ -23,8 +12,6 @@
                 <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@entry.Mix.GetName()</MudChip>
                 @if (entry.IsStageBroken)
                 {
-                    @* The stage broke: no grade, no plate, no chart score — the phrase says so, and how
-                       far the run got when the row's mix is the page's, since the note count is per mix. *@
                     <span class="score-journey-score score-journey-stagebreak">@StageBreakText(entry)</span>
                 }
                 else
@@ -56,26 +43,12 @@ else if (ShowWhenEmpty)
 @code {
     [Parameter] public IReadOnlyList<ScoreJournalEntry> Entries { get; set; } = Array.Empty<ScoreJournalEntry>();
 
-    /// <summary>
-    ///     Whether an empty journey says so. A host that renders this under its own "Score
-    ///     History" heading needs the sentence, or the heading stands over nothing; a host
-    ///     that folds the journey under a record it already describes says it once instead.
-    /// </summary>
     [Parameter] public bool ShowWhenEmpty { get; set; }
 
-    /// <summary>
-    ///     The host page's mix and the chart's note count in it, so a stage-broken row can say how
-    ///     far the run got. A note count is per mix (the same chart is re-stepped between mixes),
-    ///     so rows from another mix get the plain phrase.
-    /// </summary>
     [Parameter] public MixEnum? PageMix { get; set; }
 
     [Parameter] public int? NoteCount { get; set; }
 
-    /// <summary>
-    ///     Whichever number this row's scoring model uses, formatted with separators — an era
-    ///     score can run to eight digits and is unreadable without them.
-    /// </summary>
     private static string ScoreText(ScoreJournalEntry entry)
     {
         if (entry.Mix.UsesLegacyScoring())

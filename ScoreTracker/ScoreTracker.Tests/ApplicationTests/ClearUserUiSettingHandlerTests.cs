@@ -14,6 +14,7 @@ namespace ScoreTracker.Tests.ApplicationTests;
 public sealed class ClearUserUiSettingHandlerTests
 {
     [Fact]
+    [Trait("Verifies", "ACCOUNT-014")]
     public async Task RemovesOnlyTheNamedSetting()
     {
         var user = new UserBuilder().Build();
@@ -31,10 +32,6 @@ public sealed class ClearUserUiSettingHandlerTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     Clearing what was never set is a no-op, not a write. The blob is one row per player,
-    ///     and rewriting it unchanged would evict every reader's cache for nothing.
-    /// </summary>
     [Fact]
     public async Task WritesNothingWhenTheSettingWasNeverThere()
     {

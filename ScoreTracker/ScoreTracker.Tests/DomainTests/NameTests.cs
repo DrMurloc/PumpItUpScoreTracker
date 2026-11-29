@@ -32,8 +32,6 @@ public sealed class NameTests
         Assert.Equal(upperCase, lowerCase);
     }
 
-    // ---- Implicit conversions ----
-
     [Fact]
     public void ImplicitConversionFromStringDelegatesToFrom()
     {
@@ -73,8 +71,6 @@ public sealed class NameTests
         Assert.Equal("Hello", back);
     }
 
-    // ---- TryParse ----
-
     [Fact]
     public void TryParseReturnsTrueAndOutValueForValidInput()
     {
@@ -89,8 +85,6 @@ public sealed class NameTests
     {
         Assert.False(Name.TryParse(input, out _));
     }
-
-    // ---- Contains ----
 
     [Fact]
     public void ContainsReturnsTrueForCaseInsensitiveSubstring()
@@ -109,8 +103,6 @@ public sealed class NameTests
 
         Assert.False(name.Contains("Goodbye"));
     }
-
-    // ---- CompareTo ----
 
     [Fact]
     public void CompareToOrdersAlphabeticallyIgnoringCase()

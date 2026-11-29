@@ -8,11 +8,6 @@ using ScoreTracker.Tests.Integration.TestData;
 
 namespace ScoreTracker.Tests.Integration;
 
-/// <summary>
-///     A song's channel per mix against a real database: the one write inserts or overwrites the
-///     (song, mix) row, and the per-mix chart dictionary carries what it wrote — null where the
-///     mix has no row for the song (docs/design/song-channels.md §3).
-/// </summary>
 [Collection(IntegrationTestCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class EFSongMixRepositoryTests : IAsyncLifetime
@@ -30,6 +25,8 @@ public sealed class EFSongMixRepositoryTests : IAsyncLifetime
     public Task DisposeAsync() => Task.CompletedTask;
 
     [Fact]
+    [Trait("Verifies", "BULKADD-011")]
+    [Trait("Verifies", "CHANNEL-004")]
     public async Task SetChannelInsertsTheRowForTheSongOnThatMix()
     {
         var chartId = await _seed.SeedPhoenixChartAsync();
@@ -46,6 +43,7 @@ public sealed class EFSongMixRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CHANNEL-004")]
     public async Task SetChannelOverwritesRatherThanDuplicating()
     {
         var chartId = await _seed.SeedPhoenixChartAsync();
@@ -61,6 +59,7 @@ public sealed class EFSongMixRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CHANNEL-005")]
     public async Task TheChartDictionaryCarriesTheChannelOfTheMixInView()
     {
         var chartId = await _seed.SeedPhoenixChartAsync();
@@ -69,7 +68,6 @@ public sealed class EFSongMixRepositoryTests : IAsyncLifetime
         var charts = new EFChartRepository(cache, _fixture.DbContextFactory);
         var songMixes = new EFSongMixRepository(cache, _fixture.DbContextFactory);
 
-        // Read first, so the write has a cached dictionary to evict.
         Assert.Null((await charts.GetChart(MixEnum.Phoenix, chartId)).Song.Channel);
 
         await songMixes.SetChannel(MixEnum.Phoenix, songId, Channel.Xross);
@@ -77,13 +75,8 @@ public sealed class EFSongMixRepositoryTests : IAsyncLifetime
         Assert.Equal(Channel.Xross, (await charts.GetChart(MixEnum.Phoenix, chartId)).Song.Channel);
     }
 
-    /// <summary>
-    ///     The column a person types by hand when a returning song is seeded (D8): a spelling that
-    ///     differs only in case is the channel it names, and one nothing matches reads as unknown,
-    ///     which D7 already defines as absence. Never a throw — the parse happens inside the build
-    ///     of the per-mix chart dictionary, so one bad row would take the mix down, not one song.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "CHANNEL-002")]
     public async Task AHandWrittenRowIsCaseInsensitiveAndAnUnknownSpellingReadsAsNoChannel()
     {
         var oddCase = await _seed.SeedPhoenixChartAsync();
@@ -94,7 +87,6 @@ public sealed class EFSongMixRepositoryTests : IAsyncLifetime
         {
             db.Set<SongMixEntity>().Add(new SongMixEntity
                 { SongId = oddCaseSong, MixId = TestDataSeeder.PhoenixMixId, Channel = "kpop" });
-            // The game's own spelling, which is not the enum name.
             db.Set<SongMixEntity>().Add(new SongMixEntity
                 { SongId = displayNameSong, MixId = TestDataSeeder.PhoenixMixId, Channel = "K-Pop" });
             await db.SaveChangesAsync();
@@ -107,6 +99,7 @@ public sealed class EFSongMixRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CHANNEL-002")]
     public async Task AMixWithNoRowForTheSongReadsNoChannel()
     {
         await _seed.EnsureMixAsync(TestDataSeeder.Phoenix2MixId);

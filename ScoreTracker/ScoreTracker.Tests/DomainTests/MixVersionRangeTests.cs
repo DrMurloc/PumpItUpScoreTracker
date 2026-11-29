@@ -7,11 +7,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     The one place "through this version" is spelled (docs/design/chart-versions.md §3): the API,
-///     the /Charts drawer and the randomizer all resolve their version questions here, so a
-///     disagreement between them is impossible by construction.
-/// </summary>
 public sealed class MixVersionRangeTests
 {
     private static readonly IReadOnlyList<MixVersionRecord> Phoenix = new[]
@@ -37,6 +32,7 @@ public sealed class MixVersionRangeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-006")]
     public void InVersionsKeepsExactlyThoseNamesAndTrimsThem()
     {
         var names = Resolve(inVersions: new[] { " 1.01.0", "JE " });
@@ -45,6 +41,7 @@ public sealed class MixVersionRangeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-005")]
     public void ByVersionIsUpToAndIncluding()
     {
         var names = Resolve(by: "1.01.0");
@@ -53,6 +50,7 @@ public sealed class MixVersionRangeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-005")]
     public void AfterVersionIsStrictlyAfter()
     {
         var names = Resolve(after: "1.01.0");
@@ -61,6 +59,7 @@ public sealed class MixVersionRangeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-005")]
     public void ByAndAfterCombineIntoARange()
     {
         var names = Resolve(by: "2.00.0", after: "1.00.0");
@@ -69,6 +68,7 @@ public sealed class MixVersionRangeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-005")]
     public void ReleasedAfterIsExclusiveAndSkipsUndatedPatches()
     {
         var names = Resolve(addedAfter: new DateOnly(2023, 7, 27));
@@ -77,6 +77,7 @@ public sealed class MixVersionRangeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-005")]
     public void AnInVersionOutsideByVersionResolvesToNothingRatherThanFailing()
     {
         var names = Resolve(inVersions: new[] { "2.00.0" }, by: "1.01.0");
@@ -88,6 +89,7 @@ public sealed class MixVersionRangeTests
     [InlineData("in")]
     [InlineData("by")]
     [InlineData("after")]
+    [Trait("Verifies", "VERSION-006")]
     public void AnUnknownNameFailsAndNamesTheOffender(string where)
     {
         var ok = MixVersionRange.TryResolve(Phoenix,
@@ -102,6 +104,7 @@ public sealed class MixVersionRangeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-008")]
     public void ThroughListsEveryVersionUpToAndIncludingTheNamedOneInOrder()
     {
         Assert.Equal(new[] { "1.00.0", "1.01.0", "2.00.0" }, MixVersionRange.Through(Phoenix, "2.00.0"));
@@ -109,6 +112,7 @@ public sealed class MixVersionRangeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-010")]
     public void ThroughNameCollapsesAPrefixOfTheOrderAndNothingElse()
     {
         Assert.Equal("1.01.0", MixVersionRange.ThroughName(Phoenix, new[] { "1.01.0", "1.00.0" }));

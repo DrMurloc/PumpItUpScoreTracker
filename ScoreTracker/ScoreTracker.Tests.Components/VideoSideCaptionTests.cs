@@ -9,11 +9,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The two-sided-video caption (docs/design/video-sides.md): arrows only, the viewed
-///     chart's half emphasized, the partner muted — and a partner missing from the selected
-///     mix leaves its half empty rather than guessing a level from another mix.
-/// </summary>
 public sealed class VideoSideCaptionTests : TestContext
 {
     public VideoSideCaptionTests()
@@ -33,6 +28,7 @@ public sealed class VideoSideCaptionTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-006")]
     public void TheViewedChartsHalfCarriesTheEmphasisAndThePartnerStaysMuted()
     {
         var cut = Render(VideoSide.Right, "S22", "S17");
@@ -45,17 +41,17 @@ public sealed class VideoSideCaptionTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-006")]
     public void ViewingTheLeftChartEmphasizesTheLeftHalf()
     {
         var cut = Render(VideoSide.Left, "S17", "S22");
 
         Assert.Contains("S17", cut.Find(".video-side-on").TextContent);
-        // The arrow points UP at the video half above, never sideways — a sideways arrow read
-        // as "next chart" in the field test.
         Assert.Contains("▲", cut.Find(".video-side-on").TextContent);
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-006")]
     public void APartnerMissingFromTheSelectedMixLeavesItsHalfEmpty()
     {
         var cut = Render(VideoSide.Right, "S22", null);
@@ -66,6 +62,7 @@ public sealed class VideoSideCaptionTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-006")]
     public void TheSideReadsAsASentenceToScreenReadersWhileTheRowStaysArrowsOnly()
     {
         var cut = Render(VideoSide.Right, "S22", "S17");

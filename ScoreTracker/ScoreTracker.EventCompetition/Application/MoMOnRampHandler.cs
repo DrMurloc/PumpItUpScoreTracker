@@ -7,19 +7,8 @@ using ScoreTracker.SharedKernel.Models;
 
 namespace ScoreTracker.EventCompetition.Application;
 
-/// <summary>
-///     The My Sessions on-ramp (docs/design/march-of-murlocs.md D32). A quiet link sits under every
-///     session, because there is always a season; the loud callout appears only when the night holds
-///     a window the length of a session in which every counted play is one chart type and the rest
-///     is under fifty minutes; and a night already on a board wears a chip instead of either.
-///     <para>
-///         MoM never links back to My Sessions. This is the one-way door in, and it is the only
-///         place outside the section that knows a board exists.
-///     </para>
-/// </summary>
 internal sealed class MoMOnRampHandler : IRequestHandler<DetectMoMSessionQuery, MoMOnRamp?>
 {
-    /// <summary>Under fifty minutes of rest inside the window is what makes a night a session (D32).</summary>
     private static readonly TimeSpan MaxRest = TimeSpan.FromMinutes(50);
 
     private readonly IMoMReadRepository _mom;
@@ -50,7 +39,6 @@ internal sealed class MoMOnRampHandler : IRequestHandler<DetectMoMSessionQuery, 
 
         var recorded = await Recorded(boards, request, cancellationToken);
         var candidate = recorded != null ? null : await Candidate(boards, request, cancellationToken);
-        // The quiet link's board: the one the candidate names, else Doubles, else whatever exists.
         var fallback = boards.FirstOrDefault(b => b.ChartType == ChartTypeOf(candidate))
                        ?? boards.FirstOrDefault(b => b.ChartType == SharedKernel.Enums.ChartType.Double)
                        ?? boards[0];
@@ -60,11 +48,6 @@ internal sealed class MoMOnRampHandler : IRequestHandler<DetectMoMSessionQuery, 
 
     private static SharedKernel.Enums.ChartType? ChartTypeOf(MoMSessionCandidate? candidate) => candidate?.ChartType;
 
-    /// <summary>
-    ///     A published session of this player's whose charts were played inside this night. Matched
-    ///     on the import's stamps, so a hand-entered session carries none and never claims a night
-    ///     it may not be.
-    /// </summary>
     private async Task<MoMRecordedNight?> Recorded(IReadOnlyList<MoMBoardInfo> boards,
         DetectMoMSessionQuery request, CancellationToken cancellationToken)
     {
@@ -80,7 +63,6 @@ internal sealed class MoMOnRampHandler : IRequestHandler<DetectMoMSessionQuery, 
         var match = mine.FirstOrDefault(s => fromNight.Contains(s.Id));
         if (match == null) return null;
 
-        // Its place on its own board, which is what the chip carries.
         var board = boards.First(b => b.Id == match.BoardId);
         var onBoard = published.Where(s => s.BoardId == board.Id)
             .OrderByDescending(s => s.TotalScore)
@@ -93,9 +75,6 @@ internal sealed class MoMOnRampHandler : IRequestHandler<DetectMoMSessionQuery, 
     private async Task<MoMSessionCandidate?> Candidate(IReadOnlyList<MoMBoardInfo> boards,
         DetectMoMSessionQuery request, CancellationToken cancellationToken)
     {
-        // Bounded at both ends. The cap counts from the newest play, so asking only for everything
-        // since this night began hands back the 300 most recent plays in the mix — which for any
-        // night but the latest is entirely plays that came after it, and the callout never appears.
         var inNight = await _scores.GetRecentPlays(request.Mix, request.UserId, request.From,
             request.To, JournalLimit, cancellationToken);
         if (inNight.Count == 0) return null;
@@ -111,7 +90,6 @@ internal sealed class MoMOnRampHandler : IRequestHandler<DetectMoMSessionQuery, 
             .ToArray();
         if (plays.Length == 0) return null;
 
-        // The window is the board's own, so a board with a different one would be honoured.
         var window = boards[0].Configuration.MaxTime;
         var found = MoMSessionDetector.FindSessionWindow(plays, window, MaxRest);
         if (found == null) return null;
@@ -125,6 +103,5 @@ internal sealed class MoMOnRampHandler : IRequestHandler<DetectMoMSessionQuery, 
             plays[found.StartIndex].PlayedAt, plays[found.EndIndex].EndsAt, stageBreaks);
     }
 
-    /// <summary>A night is at most a few hours; this is the ceiling, not the expectation.</summary>
     private const int JournalLimit = 300;
 }

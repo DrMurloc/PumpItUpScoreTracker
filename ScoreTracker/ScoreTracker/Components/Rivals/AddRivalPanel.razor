@@ -6,9 +6,6 @@
 @using ScoreTracker.SharedKernel.Enums
 @namespace ScoreTracker.Web.Components.Rivals
 
-@* TWO search fields, not one merged autocomplete. The site index and the board index are
-   different populations with different rules, and merging them hides which one failed you
-   (docs/design/rivals.md D19). *@
 <MudCard Class="mt-3">
     <MudCardContent>
         <div class="sbd-section-head"><span class="sbd-eyebrow">@L["Add a rival"]</span></div>
@@ -26,8 +23,6 @@
                 <MudAutocomplete T="string" Label="@L["Search board tags…"]"
                                  SearchFunc="SearchTags" ValueChanged="AddTag"
                                  ResetValueOnEmptyText="true" Clearable="true" Dense="true"/>
-                @* Departed tags are filtered out of the picker: offering one hands somebody a
-                   permanently empty rivalry (D21). *@
                 <MudText Typo="Typo.caption" Class="dash-muted">
                     @L["Tags on the current boards. Departed tags aren't listed."]
                 </MudText>
@@ -41,10 +36,6 @@
 @code {
     [Parameter] public EventCallback OnAdded { get; set; }
 
-    /// <summary>
-    ///     Supplied by the host. This was a [CascadingParameter(Name = "Mix")] that nothing in
-    ///     the app ever provided, so tag search always ran against Phoenix.
-    /// </summary>
     [Parameter] public MixEnum CurrentMix { get; set; } = MixEnum.Phoenix;
 
     private Task<IEnumerable<RivalCandidateRecord>> SearchPlayers(string term, CancellationToken token) =>
@@ -55,12 +46,6 @@
         Abandonable<string>(
             async () => await Mediator.Send(new SearchRivalTagsQuery(CurrentMix, term), token), term, token);
 
-    // MudAutocomplete cancels the in-flight search the moment the next character arrives, so an
-    // abandoned search is the normal case here, not a failure. It does not always arrive as an
-    // OperationCanceledException: a cancelled SqlCommand surfaces as a provider error instead, and
-    // catching by exception type would miss that and tear the circuit down mid-keystroke. The token
-    // is the reliable signal — swallow only what this component already abandoned, and let a real
-    // failure through to be reported.
     private static async Task<IEnumerable<T>> Abandonable<T>(Func<Task<IEnumerable<T>>> search,
         string term, CancellationToken token)
     {
@@ -92,9 +77,6 @@
         }
         catch (RivalNotAvailableException e)
         {
-            // Deliberately generic. A private stranger and somebody who blocked you look identical
-            // from here, and both should — naming a block turns a quiet control into a
-            // confrontation.
             Snackbar.Add(e.Message, Severity.Warning);
         }
     }

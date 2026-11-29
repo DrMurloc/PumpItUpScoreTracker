@@ -4,15 +4,12 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The header rule (design doc §9): title = what the rows are, subtitle = how to read them,
-///     stamp = whose reading — or nothing when the title already said so.
-/// </summary>
 public sealed class ShareCardTitlesTests
 {
     private static string L(string key) => key;
 
     [Fact]
+    [Trait("Verifies", "DLIMG-013")]
     public void ATierViewNamesTheLensAndStampsWhoseReadingItIs()
     {
         var crowd = ShareCardTitles.TierList("Singles 20", ShareCardTitles.TierListView.Tier, "Pass Difficulty",
@@ -28,6 +25,7 @@ public sealed class ShareCardTitlesTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-013")]
     public void MyScoresLetsTheTitleOwnWhoseScoresAndDemotesTheLens()
     {
         var header = ShareCardTitles.TierList("Doubles 22", ShareCardTitles.TierListView.MyScores, "Pass Difficulty",
@@ -39,6 +37,7 @@ public sealed class ShareCardTitlesTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-013")]
     public void SpeedIsItsOwnSubject()
     {
         var header = ShareCardTitles.TierList("Singles 20", ShareCardTitles.TierListView.Speed, "Score Difficulty",
@@ -68,7 +67,6 @@ public sealed class ShareCardTitlesTests
     [Fact]
     public void TheBreakdownPagesFiftyNameThePageAndTheBlockAndCarryNoEnergy()
     {
-        // PUMBILITY doc D57, §3.11: nothing on that page reads an Energy, so none rides the card.
         var pool = ShareCardTitles.Pool("Doubles pool", "Phoenix 2", "2026-09-05", "DrMurloc", L);
         Assert.Equal("PUMBILITY Breakdown — Your top 50", pool.Title);
         Assert.Equal("Doubles pool · Phoenix 2 · 2026-09-05", pool.Subtitle);
@@ -79,6 +77,7 @@ public sealed class ShareCardTitlesTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-013")]
     public void FileNamesCarryTheSubjectSoDownloadsOfOneFolderNeverCollide()
     {
         Assert.Equal("TierList_Phoenix_Single20_Pass_2026-09-02.png",

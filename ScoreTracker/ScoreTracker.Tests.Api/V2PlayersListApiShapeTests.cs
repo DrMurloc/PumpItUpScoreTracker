@@ -15,11 +15,6 @@ using ScoreTracker.Web.Security;
 
 namespace ScoreTracker.Tests.Api;
 
-/// <summary>
-///     The players list a tool crawls to learn who shared with it: one row per player, in the order
-///     the cursor counts through, each carrying one game tag — the newer Phoenix mix's link first —
-///     and every page read in bulk rather than a player at a time.
-/// </summary>
 public sealed class V2PlayersListApiShapeTests
 {
     private static readonly Guid ToolId = Guid.Parse("cccccccc-3333-3333-3333-333333333333");
@@ -29,8 +24,6 @@ public sealed class V2PlayersListApiShapeTests
     private static readonly User ThirdUser = new(ThirdUserId, Name.From("Third"), true, null,
         new Uri("https://piuimages.example.com/avatar3.png"), null);
 
-    // The public player is linked on both mixes, the private one on Phoenix only, and the third
-    // player's Phoenix 2 link carries a blank tag.
     private static readonly Dictionary<(MixEnum Mix, Guid UserId), string> Tags = new()
     {
         [(MixEnum.Phoenix2, ApiTestData.PublicUserId)] = "VISIBLE#1234",
@@ -45,7 +38,6 @@ public sealed class V2PlayersListApiShapeTests
     public V2PlayersListApiShapeTests()
     {
         _currentUser.SetupGet(c => c.User).Returns(ApiTestData.PublicUser);
-        // The bulk read hands accounts back in its own order — here, the reverse of the page.
         _mediator.Setup(m => m.Send(It.IsAny<GetUsersByIdsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((GetUsersByIdsQuery q, CancellationToken _) => q.UserIds
                 .OrderByDescending(id => id)
@@ -85,6 +77,7 @@ public sealed class V2PlayersListApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SHARE-009")]
     public async Task EachRowCarriesTheProfileAndOneTagNewestMixFirst()
     {
         var result = await Controller(ThirdUserId, ApiTestData.PrivateUserId, ApiTestData.PublicUserId)
@@ -126,6 +119,7 @@ public sealed class V2PlayersListApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SHARE-009")]
     public async Task AnAccountThatNoLongerExistsIsLeftOutOfThePage()
     {
         var result = await Controller(ApiTestData.PublicUserId, VanishedUserId).GetPlayers();
@@ -134,10 +128,6 @@ public sealed class V2PlayersListApiShapeTests
         Assert.Equal(ApiTestData.PublicUserId, Assert.Single(page.Data).UserId);
     }
 
-    /// <summary>
-    ///     One read for the accounts and one per mix for the tags, however long the page: a read per
-    ///     row puts hundreds of round trips behind a single response.
-    /// </summary>
     [Fact]
     public async Task APageIsReadInBulkRatherThanAPlayerAtATime()
     {

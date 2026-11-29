@@ -8,7 +8,7 @@ using Xunit;
 namespace ScoreTracker.Tests.ArchitectureTests;
 
 /// <summary>
-///     The eleven-skill rollup stays dead (docs/design/nuke-old-skill-categories.md, owner
+///     The eleven-skill rollup stays dead (docs/specs/catalog/chart-skills.md, owner
 ///     2026-08-25). It was deleted once before as a data source and grew back as a display
 ///     vocabulary, which is what a ratchet is for: the site speaks the granular piucenter
 ///     badges and the five badge families, and nothing may quietly reintroduce a coarse
@@ -92,9 +92,7 @@ public sealed class RetiredSkillRollupTests
                         || f.EndsWith(".css", StringComparison.OrdinalIgnoreCase))
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")
                         && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
-                        // Applied migrations are history and are never edited (CLAUDE.md).
                         && !f.Contains($"{Path.DirectorySeparatorChar}Migrations{Path.DirectorySeparatorChar}")
-                        // This file names them all on purpose.
                         && !f.EndsWith("RetiredSkillRollupTests.cs", StringComparison.Ordinal));
     }
 }

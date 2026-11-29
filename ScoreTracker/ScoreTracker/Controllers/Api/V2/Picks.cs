@@ -12,7 +12,6 @@ internal static class Picks
     /// <summary>The values a list parameter names, split and trimmed; empty when it names none.</summary>
     public static string[] Split(string[]? values)
     {
-        // An empty query value binds as a null element.
         return values?
             .SelectMany(v => (v ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             .ToArray() ?? Array.Empty<string>();

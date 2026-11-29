@@ -52,8 +52,6 @@ internal sealed class EFMoMRepository : IMoMRepository
 
         AddSeeds(database, season.Id, boards, new HashSet<(Guid, Guid)>());
 
-        // The filtered unique (Year, Quarter) index makes a duplicate quarterly season
-        // impossible (D2) — a concurrent create throws here rather than minting a twin.
         await database.SaveChangesAsync(cancellationToken);
         _memoryCache.Remove(EFTournamentRepository.TourneyCacheKey);
     }
@@ -71,8 +69,6 @@ internal sealed class EFMoMRepository : IMoMRepository
     public async Task AddBoards(Guid seasonId, IReadOnlyList<MoMBoardSeed> boards, CancellationToken cancellationToken)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        // The snapshot rows the season already holds for these mixes: a heal adds a board's
-        // deltas beside them and never doubles one (the key is season + mix + chart).
         var mixIds = boards.Select(b => MixIds.For(b.Mix)).Distinct().ToArray();
         var held = await database.Set<MoMChartLevelEntity>()
             .Where(l => l.SeasonId == seasonId && mixIds.Contains(l.MixId))
@@ -83,11 +79,6 @@ internal sealed class EFMoMRepository : IMoMRepository
         _memoryCache.Remove(EFTournamentRepository.TourneyCacheKey);
     }
 
-    /// <summary>
-    ///     Stages each seed's board row and its snapshot delta rows. The snapshot is keyed per
-    ///     (season, mix, chart); <paramref name="taken" /> carries the rows that already exist or
-    ///     were staged earlier in this call, so two seeds of one mix cannot double a row.
-    /// </summary>
     private static void AddSeeds(ChartAttemptDbContext database, Guid seasonId,
         IEnumerable<MoMBoardSeed> boards, HashSet<(Guid MixId, Guid ChartId)> taken)
     {
@@ -100,8 +91,6 @@ internal sealed class EFMoMRepository : IMoMRepository
                 SeasonId = seasonId,
                 MixId = mixId,
                 ChartType = (byte)seed.ChartType,
-                // The same wrapper shape the legacy Configuration column carried, so every
-                // board — migrated or new — deserializes through one path.
                 ScoringConfig = JsonSerializer.Serialize(
                     TournamentConfigurationJsonEntity.From(seed.Configuration))
             });
@@ -124,7 +113,6 @@ internal sealed class EFMoMRepository : IMoMRepository
     public async Task<Guid?> GetDraftId(Guid boardId, Guid userId, CancellationToken cancellationToken)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        // Newest first: if an older draft ever survived, the one the player was last in wins.
         return await database.Set<MoMSessionEntity>()
             .Where(s => s.BoardId == boardId && s.UserId == userId && s.PublishedAt == null)
             .OrderByDescending(s => s.CreatedAt)
@@ -154,16 +142,11 @@ internal sealed class EFMoMRepository : IMoMRepository
                 BoardId = session.TournamentId,
                 UserId = session.UsersId,
                 CreatedAt = now,
-                // A new row is a draft. Only PublishSession stamps it, which is what puts it
-                // on a board -- nothing here reaches the leaderboard.
                 PublishedAt = null
             };
             await database.Set<MoMSessionEntity>().AddAsync(entity, cancellationToken);
         }
 
-        // Everything below PublishedAt is a derived cache of the chart rows (§6), recomputed
-        // wholesale on every save. Balanced level is the season snapshot's override where one
-        // exists, folder level + 0.5 where none does (§9.3). An empty draft averages nothing.
         entity.UpdatedAt = now;
         entity.TotalScore = session.TotalScore;
         entity.ChartsPlayed = session.Entries.Count;
@@ -221,13 +204,11 @@ internal sealed class EFMoMRepository : IMoMRepository
             .FirstOrDefaultAsync(s => s.Id == sessionId, cancellationToken);
         if (entity == null) return;
 
-        // Chart rows cascade with the session.
         database.Set<MoMSessionEntity>().Remove(entity);
         await database.SaveChangesAsync(cancellationToken);
         Evict();
     }
 
-    /// <summary>A board's rankings are cached, and a write to either side of a session ages them.</summary>
     private void Evict()
     {
         _memoryCache.Remove(EFTournamentRepository.TourneyCacheKey);

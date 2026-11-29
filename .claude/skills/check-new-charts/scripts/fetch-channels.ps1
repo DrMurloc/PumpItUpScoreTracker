@@ -1,5 +1,5 @@
 # check-new-charts step 2b: the channel each chart video sits in, from Andamiro's per-version
-# playlists (docs/design/song-channels.md §6).
+# playlists.
 #
 # The channel keeps one playlist per patch per channel - "[PIU PHOENIX 2] v1.01.0 - STEP CHART
 # VIDEO (K-POP)" - so playlist membership says which channel a song's charts belong to. The

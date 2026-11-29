@@ -5,10 +5,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The badge is the sentence, so its src has to be right: these pin the file names against
-///     piugame's own command-window art, including the plus a top grade keeps.
-/// </summary>
 public sealed class PassCommandBadgeTests : ComponentTestBase
 {
     [Fact]
@@ -47,8 +43,6 @@ public sealed class PassCommandBadgeTests : ComponentTestBase
     [Fact]
     public void EveryBadgeCarriesAltTextNamingTheCommand()
     {
-        // Alt text, not a title: the art is the only thing carrying the outcome on the row, so
-        // it has to survive a screen reader and a broken image alike.
         var cut = RenderComponent<PassCommandBadge>(p => p.Add(c => c.Grade, PhoenixLetterGrade.SSS));
 
         Assert.Equal("Pass SSS ended this stage", cut.Find("img.pass-command").GetAttribute("alt"));

@@ -11,11 +11,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The PUMBILITY presence graph (docs/design/chart-presence-graph.md): the sentences over it, the titles-down
-///     rows every host draws, the titles-across plot only the chart page may turn to, and what each title's
-///     tooltip says.
-/// </summary>
 public sealed class ChartPumbilityPresenceTests : ComponentTestBase
 {
     private static readonly Chart D23 = new(Guid.NewGuid(), MixEnum.Phoenix2,
@@ -24,6 +19,7 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
         ChartType.Double, 23, MixEnum.Phoenix2, null, null);
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-001")]
     public void NothingDrawsWithoutACensusReading()
     {
         var cut = Render(null, true);
@@ -32,6 +28,9 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-006")]
+    [Trait("Verifies", "PRESENCE-009")]
+    [Trait("Verifies", "PRESENCE-014")]
     public void TheHeadlineNamesTheMostHeldTitleItsShareAndWhereItTypicallySits()
     {
         var cut = Render(Presence(1));
@@ -41,6 +40,8 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-009")]
+    [Trait("Verifies", "PRESENCE-014")]
     public void AMostHeldTitleWithTooFewHoldersForABoxNamesEachHoldersSpot()
     {
         var cut = Render(Presence(0));
@@ -50,6 +51,7 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-009")]
     public void AChartNobodyHoldsSaysSoAndHasNoRatingOrYouLine()
     {
         var cut = Render(Presence(null));
@@ -61,6 +63,7 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-010")]
     public void TheRatingLineReadsEachRunInLadderOrderAgainstTheChartsOwnFolder()
     {
         var cut = Render(Presence(1) with
@@ -80,6 +83,9 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-011")]
+    [Trait("Verifies", "PRESENCE-013")]
+    [Trait("Verifies", "PRESENCE-016")]
     public void YourLineSaysWhereItSitsInYourTopFiftyAndYourRowCarriesIt()
     {
         var cut = Render(Presence(1) with { Viewer = new PumbilityPresenceViewer(1, 7) });
@@ -97,6 +103,7 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-011")]
     public void YourColumnCarriesAFlagWithTheDiamondWhenTitlesRunAcross()
     {
         var cut = Render(Presence(1) with { Viewer = new PumbilityPresenceViewer(2, 7) }, true);
@@ -110,11 +117,12 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-011")]
+    [Trait("Verifies", "PRESENCE-016")]
     public void AChartOutsideYourTopFiftyDrawsNoDiamondAnywhere()
     {
         var cut = Render(Presence(1) with { Viewer = new PumbilityPresenceViewer(2, null) }, true);
 
-        // The flag keeps the word, which stays at every width; the row keeps its tint.
         var flag = cut.Find(".presence-flag-you");
         Assert.Equal("You", flag.TextContent.Trim());
         Assert.Contains("is-word", flag.ClassName);
@@ -125,6 +133,7 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-011")]
     public void NoFlagWithoutAViewer()
     {
         var cut = Render(Presence(1), true);
@@ -133,6 +142,8 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-011")]
+    [Trait("Verifies", "PRESENCE-013")]
     public void YourLineSaysSoWhenTheChartIsNotInYourTopFifty()
     {
         var cut = Render(Presence(1) with { Viewer = new PumbilityPresenceViewer(1, null) });
@@ -144,6 +155,7 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-015")]
     public void TheDialogDrawsTitlesDownAndNeverRendersTheAcrossPlot()
     {
         var cut = Render(Presence(1));
@@ -154,6 +166,7 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-015")]
     public void TheChartPageRendersBothLayoutsAndLetsTheStylesheetChoose()
     {
         var cut = Render(Presence(1), true);
@@ -161,13 +174,13 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
         Assert.Contains("presence-can-cross", cut.Find("[data-testid=chart-presence]").ClassName);
         Assert.Equal(4, cut.FindAll("[data-testid=presence-col]").Count);
         Assert.Equal(4, cut.FindAll("[data-testid=presence-row]").Count);
-        // Gem names sit on their own row, a bracket under each gem with levels, the levels beneath.
         Assert.Equal(new[] { "OPAL", "DIAMOND" }, cut.FindAll(".presence-gem").Select(g => g.TextContent));
         Assert.Equal("grid-column:3 / span 3", cut.FindAll(".presence-bracket").Single().GetAttribute("style"));
         Assert.Equal(new[] { "LV.1", "LV.2", "LV.3" }, cut.FindAll(".presence-level").Select(l => l.TextContent));
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-015")]
     public void TitlesDownRunFiftyOnTheLeftToOneOnTheRight()
     {
         var cut = Render(Presence(1));
@@ -177,16 +190,15 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
         Assert.Equal("left:100%", ticks.First().GetAttribute("style"));
         Assert.Equal("#50", ticks.Last().TextContent);
         Assert.Equal("left:0%", ticks.Last().GetAttribute("style"));
-        // The ends always show; the tens give way to #25 alone on a plot too narrow for them.
         Assert.Equal(new[] { "#10", "#20", "#30", "#40" },
             ticks.Where(t => t.ClassName == "is-fine").Select(t => t.TextContent));
         Assert.Equal("#25", Assert.Single(ticks, t => t.ClassName == "is-coarse").TextContent);
-        // A median of 12.5 sits 37.5 of 49 spots from #50.
         Assert.Equal($"left:{37.5 / 49 * 100:0.###}%",
             cut.FindAll("[data-testid=presence-row]")[1].QuerySelector(".presence-median")!.GetAttribute("style"));
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-013")]
     public void ATitlesTooltipSaysTheShareTheTypicalSpotsAndTheRating()
     {
         var cut = Render(Presence(1));
@@ -201,6 +213,8 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-006")]
+    [Trait("Verifies", "PRESENCE-013")]
     public void AThinTitleSaysToReadItLooselyAndAnEmptyTitleSaysNobodyIsOnIt()
     {
         var cut = Render(Presence(1));
@@ -216,10 +230,9 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-015")]
     public void AFadedTitleNeverSetsTheShareScaleWhileASolidTitleHoldsTheChart()
     {
-        // DIAMOND LV.2 is faded at 90%; the solid titles top out at 40%, so the panel stays at half scale
-        // and the faded bar stops at its top.
         var cut = Render(Presence(1), true);
 
         Assert.Equal(new[] { "25%", "50%" }, ShareTicks(cut));
@@ -228,6 +241,7 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-015")]
     public void ASolidTitlePastFortyFivePercentOpensTheFullShareScale()
     {
         var presence = Presence(1);
@@ -241,6 +255,7 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-015")]
     public void WhenOnlyFadedTitlesHoldTheChartTheirShareSetsTheScale()
     {
         var presence = Presence(2);
@@ -256,6 +271,8 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-012")]
+    [Trait("Verifies", "PRESENCE-016")]
     public void ACrowdedRankingsChartSaysItIsLikelyMoreCommonFromTheFirstTitleItUndercounts()
     {
         var cut = Render(Crowded(), true);
@@ -272,16 +289,16 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-012")]
+    [Trait("Verifies", "PRESENCE-013")]
     public void EveryTitleACrowdedRankingUndercountsDrawsADashedBoxPastItsBarAndSaysSo()
     {
         var cut = Render(Crowded(), true);
 
         var columns = cut.FindAll("[data-testid=presence-col]");
         Assert.Empty(columns[0].QuerySelectorAll(".presence-more"));
-        // Across, the box sits on the bar's top: DIAMOND LV.1 holds 40% on the half scale.
         Assert.Equal("bottom:80%", columns[1].QuerySelector(".presence-more")!.GetAttribute("style"));
         Assert.Contains("is-more", columns[1].QuerySelector(".presence-peak")!.ClassName);
-        // Down, it starts where the bar ends, and where nobody is seen holding the chart, at the track's start.
         var rows = cut.FindAll("[data-testid=presence-row]");
         Assert.Equal("--presence-bar:40%", rows[1].QuerySelector(".presence-more")!.GetAttribute("style"));
         Assert.Equal("--presence-bar:0%", rows[3].QuerySelector(".presence-more")!.GetAttribute("style"));
@@ -292,6 +309,8 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-012")]
+    [Trait("Verifies", "PRESENCE-016")]
     public void AChartWhoseRankingIsNotCrowdedHasNoNoteNoMarksAndNoKey()
     {
         var cut = Render(Presence(1), true);
@@ -301,10 +320,6 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
         Assert.DoesNotContain(LegendKeys(cut), key => key == "Likely more than shown");
     }
 
-    /// <summary>
-    ///     The four titles on a chart whose ranking is crowded, every DIAMOND level counting ranking players: LV.3
-    ///     holds 25 of them, none seen holding the chart.
-    /// </summary>
     private static ChartPumbilityPresenceRecord Crowded()
     {
         var presence = Presence(1);
@@ -341,10 +356,6 @@ public sealed class ChartPumbilityPresenceTests : ComponentTestBase
             .Add(x => x.TitlesAcross, titlesAcross));
     }
 
-    /// <summary>
-    ///     Four titles: OPAL with three holders drawn as dots, DIAMOND LV.1 with a box, a thin DIAMOND LV.2
-    ///     whose middle half rounds to one spot, and a DIAMOND LV.3 nobody is on.
-    /// </summary>
     private static ChartPumbilityPresenceRecord Presence(int? mostHeld)
     {
         return new ChartPumbilityPresenceRecord(new[]

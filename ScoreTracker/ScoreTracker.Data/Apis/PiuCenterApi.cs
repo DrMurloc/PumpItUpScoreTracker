@@ -7,14 +7,6 @@ using ScoreTracker.Domain.SecondaryPorts;
 
 namespace ScoreTracker.Data.Apis
 {
-    /// <summary>
-    ///     Client over piucenter.com's published data. The site is a static-hosted SPA:
-    ///     all data lives as JSON under /chart-jsons/&lt;version&gt;/, the version is
-    ///     hardcoded in the app's data-*.js bundle, and unknown files come back as the
-    ///     HTML app shell with HTTP 200 — so existence is decided by content sniffing,
-    ///     never status codes. Parsing lives in <see cref="PiuCenterDataParser" />,
-    ///     shared with the admin snapshot import.
-    /// </summary>
     public sealed class PiuCenterApi : IPiuCenterClient
     {
         private const string ChartTableFile = "page-content/chart-table.json";
@@ -26,9 +18,6 @@ namespace ScoreTracker.Data.Apis
 
         private static readonly Regex VersionPattern = new(@"chart-jsons/(\d+)/", RegexOptions.Compiled);
 
-        // Data's shared-client convention (see SkiaShareCardRenderer) — one pooled
-        // HttpClient for the process; the injectable overload exists for the approval
-        // tests' stubbed handler and is also what DI picks once AddHttpClient is present.
         private static readonly HttpClient SharedHttp = new();
 
         private readonly HttpClient _http;
@@ -64,15 +53,10 @@ namespace ScoreTracker.Data.Apis
         public async Task<PiuCenterChartPage?> GetChartPage(string externalKey,
             CancellationToken cancellationToken = default)
         {
-            // Politeness throttle between successive per-chart fetches (~1 req/s by
-            // default) — the crawl loop calls this thousands of times on a fresh release.
             var remaining = _options.Value.RequestDelayMs - (int)_throttle.ElapsedMilliseconds;
             if (_throttle.IsRunning && remaining > 0) await Task.Delay(remaining, cancellationToken);
             _throttle.Restart();
 
-            // A key the current data release doesn't know comes back as the SPA shell;
-            // the parser turns that into null. The crawl only fetches keys listed in the
-            // chart table, so shell-instead-of-JSON here genuinely means "not analyzed".
             var body = await GetDataFileBody($"{Uri.EscapeDataString(externalKey)}.json", cancellationToken);
             var page = PiuCenterDataParser.ParseChartPage(externalKey, body);
             if (page == null && PiuCenterDataParser.LooksLikeJson(body))
@@ -93,10 +77,6 @@ namespace ScoreTracker.Data.Apis
                 await GetPageContentBody(TierListsFile, cancellationToken));
         }
 
-        /// <summary>
-        ///     page-content files always exist in a valid data release, so a shell response
-        ///     means our cached version went stale — re-resolve once and retry.
-        /// </summary>
         private async Task<string> GetPageContentBody(string relativePath, CancellationToken cancellationToken)
         {
             var body = await GetDataFileBody(relativePath, cancellationToken);

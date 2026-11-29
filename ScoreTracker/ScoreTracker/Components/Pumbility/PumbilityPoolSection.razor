@@ -19,16 +19,6 @@
 @inject IJSRuntime JSRuntime
 @inject IDateTimeOffsetAccessor Clock
 
-@* The Breakdown page's last block (docs/design/pumbility-overhaul.md §3.11, D57): your top 50.
-   The pool curve first, because it is the summary of the same fifty the list details; then
-   the control row — nothing on its left, there being no grouping to choose, and Download with
-   the density trio at its end, right above the list (D34); then the fifty as a tier list.
-
-   Held by a component rather than the page because the pool it is scoped to arrives from the
-   section frame — a parameter, so a pool change re-renders on its own — and because the density
-   and the folds are this page's own settings, per page like every list on the site. The frame
-   already loaded the pool, so the block's one read of its own is the identity chips for the
-   fifty, taken again only when the fifty change. *@
 <section class="pmb-block" data-testid="pool-section">
     <div class="pmb-block-head">
         <h2 class="pmb-block-title">@L["Your top 50"]</h2>
@@ -41,8 +31,6 @@
 
     @if (Page.Pool.Count > 0)
     {
-        @* Two groups, as on the Play list: the empty left half is what keeps the actions at the
-           far end however the free space is distributed. *@
         <div class="pmb-peers-controls" data-testid="pool-controls">
             <span class="pmb-peers-controls-start"></span>
             <span class="pmb-peers-controls-end">
@@ -91,7 +79,6 @@
                          FileName="@DownloadFileName"></ShareCardSettingsDialog>
 
 @code {
-    /// <summary>The frame's record — the selected pool's fifty, and the pool it was scoped to.</summary>
     [Parameter] [EditorRequired] public PumbilityPageRecord Page { get; set; } = null!;
 
     [Parameter] [EditorRequired] public IReadOnlyDictionary<Guid, Chart> Charts { get; set; } =
@@ -103,14 +90,8 @@
 
     [Parameter] public EventCallback<Chart> OnOpen { get; set; }
 
-    /// <summary>
-    ///     A popover source line asking for that source’s board. Without it the popover still
-    ///     opens and still explains the colour, but its rows are inert — which is worse than
-    ///     plain text, because a row that looks like a link and does nothing reads as broken.
-    /// </summary>
     [Parameter] public EventCallback<PeerBoardRequest> OnOpenBoard { get; set; }
 
-    /// <summary>Per page, like every list's (UX rule 5): this is the Breakdown page, not Play.</summary>
     public const string DensitySettingKey = "Density__PumbilityBreakdown";
 
     public const string CollapsedSettingKey = "PumbilityBreakdown__CollapsedTiers";
@@ -120,18 +101,11 @@
     private UiDensity _density = UiDensity.Comfortable;
     private HashSet<string> _collapsed = new(PumbilityPoolList.DefaultCollapsed);
 
-    /// <summary>What each chart IS (docs/design/chart-identity.md §6), for the fifty on screen.</summary>
     private IReadOnlyDictionary<Guid, IReadOnlyList<TierListChartCard.CardSkillChip>> _skills =
         new Dictionary<Guid, IReadOnlyList<TierListChartCard.CardSkillChip>>();
 
-    /// <summary>
-    ///     Where each of the fifty stands among the peers the viewer chose. Read here for the
-    ///     same reason the chips are: the list is presentational, and these fifty are all scores
-    ///     the viewer holds, so every one of them has a standing to show.
-    /// </summary>
     private IReadOnlyDictionary<Guid, PeerStanding> _standings = new Dictionary<Guid, PeerStanding>();
 
-    /// <summary>The chart set the chips were read for, so a pool change re-reads and a re-render does not.</summary>
     private HashSet<Guid> _skillsFor = new();
 
     private PumbilityPoolList? _list;
@@ -150,8 +124,6 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        // The chips are a property of the charts: read for the fifty on screen, and again only
-        // when the frame hands down a different fifty.
         var ids = Page.Pool.Select(e => e.ChartId).Where(Charts.ContainsKey).ToHashSet();
         if (ids.SetEquals(_skillsFor)) return;
         _skillsFor = ids;
@@ -162,7 +134,6 @@
             return;
         }
 
-        // Together, because they answer for the same fifty and neither depends on the other.
         var identityTask = Mediator.Send(new GetChartIdentityQuery(ids.ToArray(), Page.Mix));
         var standingsTask = Mediator.Send(new GetPeerStandingsQuery(Page.Mix, ids.ToArray()));
         var identity = await identityTask;
@@ -185,7 +156,6 @@
     private string DownloadFileName =>
         ShareCardTitles.PoolFileName(Page.Mix, Page.Pool_?.ToString() ?? "All", Clock.Now.ToString("yyyy-MM-dd"));
 
-    /// <summary>Which pool the fifty are — said only on Phoenix 2's rules, where pools are per type.</summary>
     private string? SharePoolLabel => !Page.Mix.UsesPhoenix2Pumbility() ? null :
         Page.Pool_?.Category() switch
         {
@@ -195,7 +165,6 @@
             _ => Page.Pool_.ToString()
         };
 
-    /// <summary>The page and the block name the rows; no Energy, because nothing on this page reads one (§3.11).</summary>
     private ShareCardTitles.Header ShareHeader => ShareCardTitles.Pool(SharePoolLabel, Page.Mix.GetName(),
         Clock.Now.ToString("yyyy-MM-dd"), CurrentUser.User.GameTag ?? CurrentUser.User.Name, key => L[key].Value);
 
@@ -210,11 +179,6 @@
         return Task.FromResult(_card.Sample(charts, options, Page.Mix, _skills, ShareHeader, ShareUrl));
     }
 
-    /// <summary>
-    ///     The fifty as a PNG, through the build the Play list shares: the sections and their
-    ///     colours come off the rendered list, and every tile prices at the pool's own value, so
-    ///     the picture says what the page says.
-    /// </summary>
     private async Task Download(ShareCardDownloadRequest request)
     {
         if (_list == null) return;
@@ -227,7 +191,6 @@
         }
         catch (OperationCanceledException)
         {
-            // The dialog's Cancel (or its close) stopped the download; nothing to deliver.
         }
         finally
         {

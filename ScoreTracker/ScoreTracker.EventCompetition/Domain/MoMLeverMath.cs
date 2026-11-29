@@ -4,21 +4,8 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.EventCompetition.Domain;
 
-/// <summary>
-///     The four-lever read model over a session's chart rows (docs/design/march-of-murlocs.md
-///     §11.6) and the clock those rows sit on. Pure functions: everything here is derived from
-///     the rows and the board's window, never stored, so the Season page's derived columns,
-///     the Breakdown and the Compare views cannot disagree about the same session.
-/// </summary>
 internal static class MoMLeverMath
 {
-    /// <summary>
-    ///     Total score is <i>how many charts × how hard × how well</i>, capped by time — so a
-    ///     session is these four numbers. Downtime is the window less the songs, floored at
-    ///     zero: a closing chart may overhang the window (§2.9), and a session that filled it
-    ///     has no rest by construction. The grade is the grade of the average score on the
-    ///     board's mix, which is what a player would read off their own scores.
-    /// </summary>
     public static MoMLevers Levers(IReadOnlyList<MoMSessionChart> charts, TimeSpan window, MixEnum mix)
     {
         if (charts.Count == 0)
@@ -42,21 +29,12 @@ internal static class MoMLeverMath
         return TimeSpan.FromTicks(charts.Sum(c => c.Chart.Song.Duration.Ticks));
     }
 
-    /// <summary>
-    ///     Where each chart sits on the clock. An imported session carries every play's stamp,
-    ///     so its charts start where they really started, relative to the first one. A
-    ///     hand-entered session carries none: its rest is spread evenly between charts, which
-    ///     is the only honest shape when nothing recorded where the breaks fell — the pace
-    ///     chart labels it as derived. Either way the rows keep their stored order.
-    /// </summary>
     public static IReadOnlyList<MoMTimedChart> Timeline(IReadOnlyList<MoMSessionChart> charts, TimeSpan window)
     {
         if (charts.Count == 0) return Array.Empty<MoMTimedChart>();
         var result = new List<MoMTimedChart>(charts.Count);
         if (charts.All(c => c.PlayedAt != null))
         {
-            // A stamp is when the play was recorded — its end — so a chart starts a song's
-            // length before it. The first chart's start is the session's zero.
             var origin = charts[0].PlayedAt!.Value - charts[0].Chart.Song.Duration;
             foreach (var chart in charts)
             {

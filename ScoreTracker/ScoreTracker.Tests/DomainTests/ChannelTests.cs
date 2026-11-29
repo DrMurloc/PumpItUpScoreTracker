@@ -8,6 +8,7 @@ namespace ScoreTracker.Tests.DomainTests;
 public sealed class ChannelTests
 {
     [Fact]
+    [Trait("Verifies", "CHANNEL-001")]
     public void TheFiveChannelsComeInTheGamesOrder()
     {
         Assert.Equal(new[] { Channel.Original, Channel.KPop, Channel.WorldMusic, Channel.JMusic, Channel.Xross },
@@ -20,6 +21,7 @@ public sealed class ChannelTests
     [InlineData(Channel.WorldMusic, "World Music")]
     [InlineData(Channel.JMusic, "J-Music")]
     [InlineData(Channel.Xross, "Xross")]
+    [Trait("Verifies", "CHANNEL-001")]
     public void EveryChannelPrintsItsDisplayName(Channel channel, string expected)
     {
         Assert.Equal(expected, channel.GetName());
@@ -37,6 +39,7 @@ public sealed class ChannelTests
     [InlineData("kpop", Channel.KPop)]
     [InlineData(" WorldMusic ", Channel.WorldMusic)]
     [InlineData("Xross", Channel.Xross)]
+    [Trait("Verifies", "CHANNEL-001")]
     public void TheTokenIsTheEnumNameCaseInsensitively(string token, Channel expected)
     {
         Assert.True(ChannelHelperMethods.TryParse(token, out var channel));
@@ -50,6 +53,7 @@ public sealed class ChannelTests
     [InlineData("2")]
     [InlineData("")]
     [InlineData(null)]
+    [Trait("Verifies", "CHANNEL-002")]
     public void ADisplayNameANumberOrNothingIsNotAToken(string? value)
     {
         Assert.False(ChannelHelperMethods.TryParse(value, out _));

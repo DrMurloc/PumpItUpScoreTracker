@@ -7,10 +7,6 @@ using ScoreTracker.Tests.Integration.TestData;
 
 namespace ScoreTracker.Tests.Integration;
 
-/// <summary>
-///     The session repository's sitting reads against a real database: which sessions are a player's
-///     open sittings and what span of play times each holds, the arrival stamp, and the sweep's list.
-/// </summary>
 [Collection(IntegrationTestCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class ScoreSessionSittingTests : IAsyncLifetime
@@ -94,6 +90,7 @@ public sealed class ScoreSessionSittingTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-016")]
     public async Task OnlyAnUnannouncedPlaysEndpointSessionStillArrivingIsOpen()
     {
         var userId = await _seed.SeedUserAsync();
@@ -111,12 +108,12 @@ public sealed class ScoreSessionSittingTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-017")]
     public async Task ASittingBeingAnnouncedIsNotOpenEvenThoughItsReplayJustTouchedIt()
     {
         var userId = await _seed.SeedUserAsync();
         var sitting = Guid.NewGuid();
         await Sessions().Open(sitting, userId, MixEnum.Rise, Source, null, null, Now.AddMinutes(-20));
-        // The replay writes the counts and its own time, and capture has not stamped it yet.
         await Sessions().SetCounts(sitting, Now, 2, 1);
 
         Assert.Empty(await Sessions().GetOpenSittings(userId, MixEnum.Rise, Now.AddMinutes(-15)));
@@ -136,6 +133,7 @@ public sealed class ScoreSessionSittingTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-020")]
     public async Task TheSweepListsOnlyQuietSittingsNeitherReplayedNorAnnounced()
     {
         var userId = await _seed.SeedUserAsync();
@@ -161,8 +159,6 @@ public sealed class ScoreSessionSittingTests : IAsyncLifetime
     [Fact]
     public async Task TheSweepListsOnlySittingsOnTheMixesItAsksAbout()
     {
-        // Each mix keeps a quiet sitting open for its own window, so the sweep asks per window and a
-        // quiet sitting on a mix outside the ask is not this ask's to close.
         var userId = await _seed.SeedUserAsync();
         var rise = Guid.NewGuid();
         var phoenix2 = Guid.NewGuid();

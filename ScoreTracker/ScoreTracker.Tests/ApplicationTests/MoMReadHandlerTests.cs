@@ -8,11 +8,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     The Season page, the seasons dialog and the legacy locator (docs/design/march-of-murlocs.md
-///     §11.2, §11.8): the live season leads, boards rank sessions Doubles first, the viewer's
-///     standing is their best session, and a past season carries its neighbours.
-/// </summary>
 public sealed class MoMReadHandlerTests
 {
     private static readonly DateTimeOffset Feb = new(2025, 2, 1, 0, 0, 0, TimeSpan.Zero);
@@ -32,11 +27,12 @@ public sealed class MoMReadHandlerTests
         f.Session(doubles, tieny, 52979, Feb.AddDays(3));
         f.Session(doubles, other, 52979, Feb.AddDays(1));
         f.Session(doubles, tieny, 41780, Feb.AddDays(20));
-        f.Session(doubles, other, 70000, null); // a draft never reaches the board
+        f.Session(doubles, other, 70000, null);
         return (f, winter.Id, kim.Id, tieny.Id);
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-013")]
     public async Task TheLiveSeasonLeadsWithDoublesFirstAndSessionsRankedInScoreOrder()
     {
         var (f, winter, kim, _) = Board();
@@ -52,9 +48,9 @@ public sealed class MoMReadHandlerTests
         Assert.Equal(kim, rows[0].UserId);
         Assert.Equal("김재현", rows[0].Player!.Name.ToString());
         Assert.Equal(1, rows[0].Place);
-        Assert.Equal(Feb.AddDays(1), rows[1].PublishedAt); // the earlier 52,979 wins the tie
+        Assert.Equal(Feb.AddDays(1), rows[1].PublishedAt);
         Assert.Equal(3, rows[2].Place);
-        Assert.Equal(2, rows[3].SessionNumber); // tieny's second session on the board
+        Assert.Equal(2, rows[3].SessionNumber);
         Assert.Equal(MoMReadHandlerFixture.Window, page.Boards[0].Window);
         Assert.Empty(page.Boards[1].Rows);
         Assert.Equal("March of Murlocs 2", page.Previous!.Name);
@@ -62,6 +58,7 @@ public sealed class MoMReadHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-017")]
     public async Task TheViewersStandingIsTheirBestSessionAndHowManyTheyPlayed()
     {
         var (f, _, kim, tieny) = Board();
@@ -79,8 +76,6 @@ public sealed class MoMReadHandlerTests
         Assert.Null(page.Boards[1].Viewer);
         Assert.Null(anonymous!.Boards[0].Viewer);
         Assert.Null(stranger!.Boards[0].Viewer);
-        // The newcomer card (D44) is for whoever has never published: the stranger and the
-        // logged-out viewer, never tieny.
         Assert.True(page.ViewerHasPublished);
         Assert.False(anonymous.ViewerHasPublished);
         Assert.False(stranger.ViewerHasPublished);
@@ -90,8 +85,6 @@ public sealed class MoMReadHandlerTests
     [Fact]
     public async Task AMixWithNoBoardsAnywhereGetsTheSeasonWithNoBoardsAndNoNeighbours()
     {
-        // Between a season's creation and the daily heal (D43): the page still answers, and it
-        // never walks Phoenix 2 back to a season that has nothing for it.
         var (f, winter, _, _) = Board();
         var page = await f.Handler().Handle(new GetMoMSeasonPageQuery(MixEnum.Phoenix2), CancellationToken.None);
         Assert.Equal(winter, page!.Season.Id);
@@ -101,11 +94,9 @@ public sealed class MoMReadHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-021")]
     public async Task AMixNavigatesOnlyTheSeasonsThatHaveItsBoards()
     {
-        // Phoenix 2's history starts with its first boards (D38): Winter 2025 has one, March of
-        // Murlocs 2 does not, so Phoenix 2 sees no previous season while Phoenix still does, and
-        // the seasons dialog lists one season for Phoenix 2 and two for Phoenix.
         var f = new MoMReadHandlerFixture();
         var mom2 = f.Season("March of Murlocs 2", Feb.AddMonths(-8), Feb.AddMonths(-6));
         var winter = f.Season("Winter 2025", Feb, Feb.AddMonths(2));
@@ -126,12 +117,13 @@ public sealed class MoMReadHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-014")]
+    [Trait("Verifies", "MOM-021")]
     public async Task APastSeasonByIdCarriesItsNeighboursAndIsNotLive()
     {
         var (f, _, _, _) = Board();
         var mom2 = f.Seasons.Single(s => s.Name == "March of Murlocs 2");
         var practice = f.Season("Practice", Feb.AddMonths(-16), Feb.AddMonths(-15));
-        // A neighbour is a season with a board of the mix (D38); every legacy season has one.
         f.Board(practice, ChartType.Double);
 
         var page = await f.Handler().Handle(new GetMoMSeasonPageQuery(MixEnum.Phoenix, mom2.Id), CancellationToken.None);
@@ -139,14 +131,13 @@ public sealed class MoMReadHandlerTests
         Assert.False(page!.Season.IsLive);
         Assert.Equal(practice.Id, page.Previous!.Id);
         Assert.Equal("Winter 2025", page.Next!.Name);
-        Assert.Single(page.Boards); // MoM 2 ran Doubles only
+        Assert.Single(page.Boards);
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-014")]
     public async Task BetweenSeasonsTheMostRecentOneStandsIn()
     {
-        // The clock sits after every season's end and before the next cycle's tick: there is
-        // still always a season on the landing page — the latest one.
         var f = new MoMReadHandlerFixture();
         f.Season("Old", MoMReadHandlerFixture.Now.AddMonths(-9), MoMReadHandlerFixture.Now.AddMonths(-6));
         var latest = f.Season("Latest", MoMReadHandlerFixture.Now.AddMonths(-3), MoMReadHandlerFixture.Now.AddDays(-1));
@@ -158,6 +149,7 @@ public sealed class MoMReadHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-014")]
     public async Task NoSeasonAtAllIsNull()
     {
         var f = new MoMReadHandlerFixture();
@@ -165,6 +157,7 @@ public sealed class MoMReadHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-025")]
     public async Task TheLocatorNamesTheSeasonAndTypeBehindABoardId()
     {
         var (f, winter, _, _) = Board();
@@ -179,6 +172,7 @@ public sealed class MoMReadHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-023")]
     public async Task TheSeasonsDialogListsEverySeasonNewestFirstWithWinnersAndTheViewersPlace()
     {
         var (f, _, kim, tieny) = Board();

@@ -6,12 +6,6 @@ using SkiaSharp;
 
 namespace ScoreTracker.Data.Clients;
 
-/// <summary>
-///     SkiaSharp share-card renderer (tier-lists overhaul C8): cross-platform successor
-///     to the page-side System.Drawing stitch. Theme-blind — every color arrives as a
-///     hex the caller resolved from the mix palette. One renderer, two consumers: the
-///     Download button and the per-folder og:image job.
-/// </summary>
 public sealed class SkiaShareCardRenderer : IShareCardRenderer
 {
     private const int Width = 1000;
@@ -28,11 +22,6 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
     private const int QrSize = 64;
     private const int LegendRowHeight = 24;
 
-    /// <summary>
-    ///     How many images fetch at once — for the pre-load and the page-driven prefetch both.
-    ///     Bounded (design doc §8): an unbounded WhenAll over sixty jackets was a burst the
-    ///     image host and this process's memory ramp both felt.
-    /// </summary>
     private const int FetchBatchSize = 8;
 
     private static readonly HttpClient Http = new();
@@ -50,10 +39,6 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
     public async Task<byte[]> RenderTierListCard(TierListShareCard card,
         CancellationToken cancellationToken = default)
     {
-        // A folder is ~60 tiles; fetching each jacket/grade/plate sequentially made a
-        // cold render take ~10s. All the URLs are independent, so fetch them in bounded
-        // batches — one pre-load pass de-duped by URL, then the per-tile lookups hit the
-        // cache. A page that already prefetched pays nothing here.
         var allUrls = card.Rows.SelectMany(r => r.Tiles)
             .SelectMany(t => new[] { t.JacketUrl, t.GradeUrl, t.PlateUrl, t.BubbleUrl, t.ExpectedGradeUrl })
             .Append(card.BubbleUrl)
@@ -73,8 +58,6 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
                 tile.BubbleUrl == null ? null : await LoadImage(tile.BubbleUrl, cancellationToken),
                 tile.ExpectedGradeUrl == null ? null : await LoadImage(tile.ExpectedGradeUrl, cancellationToken));
 
-        // The bands are card-uniform: one raggedly taller tile makes a grid unreadable, so if
-        // any tile carries a caption (or chips), every tile pays that band's height.
         var all = card.Rows.SelectMany(r => r.Tiles).ToArray();
         var captionBand = all.Any(t => t.Caption != null);
         var skillsBand = all.Any(t => t.SkillChips is { Count: > 0 });
@@ -94,7 +77,6 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
         var canvas = surface.Canvas;
         canvas.Clear(SKColor.Parse(card.BackgroundHex));
 
-        // Header: bubble, title/subtitle, stamp box on the right.
         var y = Pad;
         var x = Pad;
         if (bubble != null)
@@ -103,8 +85,6 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
             x += 56 + Pad;
         }
 
-        // The stamp is optional (design doc §9): a card whose title already says whose it is
-        // prints none, and the title then takes the whole width.
         var stampWidth = 0f;
         if (!string.IsNullOrWhiteSpace(card.Stamp))
         {
@@ -122,8 +102,6 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
             canvas.DrawText(card.Stamp, stampRect.Left + 12, stampRect.MidY + 6, stampPaint);
         }
 
-        // The title says what the rows are, so it can run long in a wide locale: it shrinks
-        // toward 22px before it ellipsizes, and never runs under the stamp.
         var titleRoom = Width - Pad - stampWidth - 12 - x;
         var titleText = card.Title;
         while (titlePaint.MeasureText(titleText) > titleRoom && titlePaint.TextSize > 22) titlePaint.TextSize -= 2;
@@ -132,7 +110,6 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
         canvas.DrawText(card.Subtitle, x, y + 58, subtitlePaint);
         y = HeaderHeight;
 
-        // Tier rows: colored label, jacket tiles with their marks, bands and boundary.
         foreach (var row in card.Rows)
         {
             using var rowPaint = TextPaint(row.ColorHex, 20, true);
@@ -157,7 +134,6 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
 
         y += DrawLegend(canvas, card.Legend, legendPaint, y);
 
-        // Footer: canonical link + QR to the live list.
         using (var line = new SKPaint
                {
                    Style = SKPaintStyle.Stroke, StrokeWidth = 1, Color = SKColor.Parse(card.InkMutedHex)
@@ -207,9 +183,6 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
         if (skillsBand) DrawSkillChips(canvas, tile.SkillChips, rect, bandY);
         canvas.Restore();
 
-        // The top-left, where the page's card wears it. Width comes off the art rather
-        // than a constant: the bubble sets are wider than they are tall, and a co-op
-        // bubble is wider still, so a square box would squash whichever it wasn't cut for.
         if (art.Bubble != null)
         {
             var bubbleWidth = art.Bubble.Height == 0
@@ -235,8 +208,6 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
             else
             {
                 var borderRect = new SKRoundRect(SKRect.Inflate(rect, -1, -1), 6);
-                // The Perfect Game's halo: a blurred pass under the crisp border, so the
-                // glow reads as light rather than as a thicker line.
                 if (tile.Glow)
                     using (var halo = new SKPaint
                            {
@@ -261,11 +232,6 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
         }
     }
 
-    /// <summary>
-    ///     The original bottom edge, right to left, exactly as the Compact card stacked it before
-    ///     download settings existed: a printed corner value wins the right, the grade steps to
-    ///     the LEFT corner when there is one, and the plate takes what is left in between.
-    /// </summary>
     private static void DrawClassicMarks(SKCanvas canvas, TierListShareCard card, TierListShareCard.Tile tile,
         (SKBitmap? Jacket, SKBitmap? Grade, SKBitmap? Plate, SKBitmap? Bubble, SKBitmap? Expected) art,
         SKRect jacketRect)
@@ -288,13 +254,6 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
                 : SKRect.Create(jacketRect.Left + 4, jacketRect.Bottom - GradeHeight - 4, GradeWidth, GradeHeight));
     }
 
-    /// <summary>
-    ///     The settings-era strip (design doc §2, field test): every mark wears the corner chip's
-    ///     black box. The score sits bottom-left; the grade and plate share the row above it,
-    ///     left to right, and drop into the score's place when there is no score — the plate
-    ///     taking the grade's slot when there is no grade. The right edge belongs to the corner
-    ///     chip with the expected-grade art riding just inside it.
-    /// </summary>
     private static void DrawCompactMarks(SKCanvas canvas, TierListShareCard card, TierListShareCard.Tile tile,
         (SKBitmap? Jacket, SKBitmap? Grade, SKBitmap? Plate, SKBitmap? Bubble, SKBitmap? Expected) art,
         SKRect jacketRect)
@@ -327,7 +286,6 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
         }
     }
 
-    /// <summary>A bitmap's draw rect at a fixed height, width following the art's own aspect.</summary>
     private static SKRect ArtRect(SKBitmap art, float left, float top, float height)
     {
         var width = art.Height == 0 ? height : height * art.Width / art.Height;
@@ -367,7 +325,6 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
         }
     }
 
-    /// <summary>How the legend flows at the card's width, so the surface is tall enough before it exists.</summary>
     private static int MeasureLegendHeight(IReadOnlyList<TierListShareCard.LegendEntry>? legend, SKPaint paint)
     {
         if (legend is not { Count: > 0 }) return 0;
@@ -391,7 +348,6 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
     private static float EntryWidth(TierListShareCard.LegendEntry entry, SKPaint paint) =>
         14 + 6 + paint.MeasureText(entry.Label) + 20;
 
-    /// <summary>The boundaries actually in the picture, each as its swatch and its words.</summary>
     private static int DrawLegend(SKCanvas canvas, IReadOnlyList<TierListShareCard.LegendEntry>? legend,
         SKPaint paint, int top)
     {
@@ -431,11 +387,6 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
         return kept + "…";
     }
 
-    /// <summary>
-    ///     The printed corner: the Compact card's chip — a near-black plate, a hairline border in
-    ///     the value's own colour, the value in it — drawn right-aligned at <paramref name="right" />.
-    ///     Returns the x its left edge took, so the next mark can stack beside it.
-    /// </summary>
     private static float DrawCorner(SKCanvas canvas, string label, string hex, float right, float bottom,
         string inkHex)
     {
@@ -447,10 +398,8 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
         return box.Left - 4;
     }
 
-    /// <summary>The marks' box height — the corner chip's, so every mark on a jacket reads as one family.</summary>
     private const int BoxHeight = 19;
 
-    /// <summary>The chip's plate: a near-black fill under a hairline border in the mark's own colour.</summary>
     private static void DrawBox(SKCanvas canvas, SKRect box, string borderHex)
     {
         using (var fill = new SKPaint { Style = SKPaintStyle.Fill, Color = new SKColor(0, 0, 0, 209), IsAntialias = true })
@@ -467,7 +416,6 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
         }
     }
 
-    /// <summary>A left-anchored text chip (the score); returns the x its right edge took.</summary>
     private static float DrawBoxedText(SKCanvas canvas, string label, string textHex, string borderHex, float left,
         float bottom)
     {
@@ -479,7 +427,6 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
         return box.Right;
     }
 
-    /// <summary>A left-anchored art chip (a grade or a plate); returns the x its right edge took.</summary>
     private static float DrawBoxedArt(SKCanvas canvas, SKBitmap art, float left, float bottom, string borderHex,
         float artHeight)
     {
@@ -530,7 +477,6 @@ public sealed class SkiaShareCardRenderer : IShareCardRenderer
         }
         catch (HttpRequestException)
         {
-            // A missing jacket or badge shouldn't sink the whole card.
             ImageCache[url] = null;
             return null;
         }

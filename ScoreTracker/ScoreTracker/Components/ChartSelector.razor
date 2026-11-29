@@ -12,9 +12,6 @@
     <ItemTemplate>
         <SongImage Song="_chartNames[context].Song" Small="true"></SongImage>
         <DifficultyBubble Chart="_chartNames[context]" Small="true"></DifficultyBubble> @_chartNames[context].Song.Name
-        @* A host fed one mix's catalog has nothing to disambiguate. One fed several does:
-           a rerated chart appears once per mix under different difficulties, and the mix
-           is what says which of them is the one you remember. *@
         @if (ShowMix)
         {
             <span class="chart-selector-mix"> - @_chartNames[context].Mix.GetName()</span>
@@ -43,10 +40,6 @@
     [Parameter]
     public string Label { get; set; } = "Chart";
 
-    /// <summary>
-    ///     Appends " - {Mix}" to each suggestion. Off by default: it is noise when Charts
-    ///     comes from a single mix, and identity when it comes from several.
-    /// </summary>
     [Parameter]
     public bool ShowMix { get; set; } = false;
 
@@ -57,7 +50,6 @@
     private string _selected = string.Empty;
     private MudAutocomplete<string>? _autocomplete;
 
-    /// <summary>Hosts opening this in a popover can put the cursor straight in the search box.</summary>
     public ValueTask FocusAsync()
     {
         return _autocomplete?.FocusAsync() ?? ValueTask.CompletedTask;
@@ -65,8 +57,6 @@
 
     private Task<IEnumerable<string>> SearchSongs(string v)
     {
-        // The chart-name search is shared with the site search (ChartSearchIndex): one answer to
-        // what a term finds, including the trailing "S22" that narrows to a difficulty.
         return Task.FromResult(_index.SearchNames(v));
     }
 
@@ -90,9 +80,6 @@
     }
     protected override void OnParametersSet()
     {
-        // Latching the new list is what makes this a guard. Without it _charts kept the
-        // value it was initialised with forever, so a host that passes a real catalog
-        // rebuilt the whole name dictionary on every one of its own re-renders.
         if (_charts != Charts)
         {
             _charts = Charts;

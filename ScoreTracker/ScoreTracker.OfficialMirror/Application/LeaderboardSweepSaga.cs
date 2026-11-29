@@ -19,14 +19,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.OfficialMirror.Application;
 
-/// <summary>
-///     The weekly leaderboard sweep: one run per trigger writes one snapshot — rating
-///     boards, chart boards (checkpointed per board), popularity, the two tier-list feeds —
-///     and seals it. Only the seal makes the snapshot visible; a failure records its stage and
-///     exception for /Admin/OfficialLeaderboards while the site keeps serving the last sealed
-///     snapshot, so players see stale data rather than a diagnostic. A run that failed after its
-///     download completed is kept, and can be finished from there.
-/// </summary>
 internal sealed class LeaderboardSweepSaga : IConsumer<StartLeaderboardImportCommand>,
     IConsumer<FinishLeaderboardRunCommand>,
     IConsumer<RebuildWeeklyHighlightsCommand>,
@@ -35,7 +27,6 @@ internal sealed class LeaderboardSweepSaga : IConsumer<StartLeaderboardImportCom
     IRequestHandler<GetMissingChartsQuery, IReadOnlyList<MissingChartRecord>>,
     IRequestHandler<ResolveMissingChartCommand>
 {
-    // One finish at a time: a second press waits here, then finds the run already finished.
     private static readonly SemaphoreSlim FinishGate = new(1, 1);
 
     private readonly IOfficialSiteClient _officialSite;
@@ -100,8 +91,6 @@ internal sealed class LeaderboardSweepSaga : IConsumer<StartLeaderboardImportCom
             return;
         }
 
-        // A mix with no sealed snapshot yet baselines: records prime, highlights stay
-        // silent, so the first week is data rather than three thousand celebrations.
         var isBaseline = !await _snapshots.AnySealed(mix, ct);
         var snapshotId = await _snapshots.CreateRun(mix, isBaseline, now, ct);
         try
@@ -116,12 +105,6 @@ internal sealed class LeaderboardSweepSaga : IConsumer<StartLeaderboardImportCom
         }
     }
 
-    /// <summary>
-    ///     Finishes a run whose download completed but which died working out its week. It runs the
-    ///     same last stretch a Sunday does, sealed at the time the download ended, so the week takes
-    ///     its place in history in order. Whatever highlights the failed attempt wrote are cleared
-    ///     first, so the week is written once.
-    /// </summary>
     public async Task Consume(ConsumeContext<FinishLeaderboardRunCommand> context)
     {
         var (mix, snapshotId) = (context.Message.Mix, context.Message.SnapshotId);
@@ -174,11 +157,6 @@ internal sealed class LeaderboardSweepSaga : IConsumer<StartLeaderboardImportCom
         await FinishRun(snapshotId, mix, isBaseline, null, ct);
     }
 
-    /// <summary>
-    ///     A run's last stretch, the same whether a Sunday reaches it or a failed run is finished
-    ///     later: the week's highlights, the seal, and the event the digest and the supplemented
-    ///     reading wait on. A run finished later is sealed at <paramref name="sealedAt" />.
-    /// </summary>
     private async Task FinishRun(int snapshotId, MixEnum mix, bool isBaseline, DateTimeOffset? sealedAt,
         CancellationToken ct)
     {
@@ -187,7 +165,6 @@ internal sealed class LeaderboardSweepSaga : IConsumer<StartLeaderboardImportCom
         await _snapshots.Seal(snapshotId, sealedAt ?? _dateTime.Now, ct);
         _logger.LogInformation("{Mix} snapshot {SnapshotId} sealed", mix, snapshotId);
 
-        // The digest feed reads the sealed week's highlights + cutlines; it skips baseline seals.
         await _bus.Publish(new OfficialSnapshotSealedEvent(mix, isBaseline), ct);
     }
 
@@ -200,11 +177,6 @@ internal sealed class LeaderboardSweepSaga : IConsumer<StartLeaderboardImportCom
             ? null
             : await _snapshots.GetPlacements(previous.Id, PlacementScope.OfficialOnly, ct);
 
-        // Renames settle BEFORE the diff, not after it. A tag that only changed spelling has
-        // to reach the calculator carrying its own history, or it reads as a stranger who
-        // turned up this week: a debut it never made and — now that entering a board credits
-        // the climb from off it — a rank rise nobody climbed. The merge re-points placements
-        // onto the surviving id, so anything read before it ran is stale and gets read again.
         if (!isBaseline && previousPlacements != null &&
             await ExplainVanishedTags(snapshotId, mix, boards, current, previousPlacements, ct) > 0)
         {
@@ -212,7 +184,6 @@ internal sealed class LeaderboardSweepSaga : IConsumer<StartLeaderboardImportCom
             previousPlacements = await _snapshots.GetPlacements(previous!.Id, PlacementScope.OfficialOnly, ct);
         }
 
-        // A baseline emits no highlights, so it has no debuts to judge.
         var seen = isBaseline
             ? null
             : SeenPlayers.Combine(previousPlacements, await _snapshots.GetSeenPlayerIds(mix, snapshotId,
@@ -231,13 +202,6 @@ internal sealed class LeaderboardSweepSaga : IConsumer<StartLeaderboardImportCom
             result.Highlights.Count);
     }
 
-    /// <summary>
-    ///     Accounts for every tag that left the boards this week and merges the ones the
-    ///     evidence settles. The rest land on the admin desk with their verdict — including
-    ///     the ones that merged themselves, which is how anyone can tell the rule is still
-    ///     working rather than silently finding nothing. Returns how many merged, because the
-    ///     caller's copy of the placements is stale the moment one does.
-    /// </summary>
     private async Task<int> ExplainVanishedTags(int snapshotId, MixEnum mix,
         IReadOnlyList<BoardDimension> boards, IReadOnlyList<PlacementRow> current,
         IReadOnlyList<PlacementRow> previous, CancellationToken ct)
@@ -246,10 +210,6 @@ internal sealed class LeaderboardSweepSaga : IConsumer<StartLeaderboardImportCom
             boards, current, previous);
         var written = await _identity.WriteFindings(mix, findings, ct);
 
-        // Driven off everything still unresolved, not off what was just written. A sweep that
-        // died mid-merge leaves conclusive findings sitting Pending, and the write is deduped
-        // on (old, new) — so re-deriving them next run produces nothing to merge and they
-        // would stay stranded. Reading the queue instead makes the sweep self-healing.
         var pending = (await _identity.GetFindings(mix, true, ct))
             .Where(f => f.Verdict == VanishVerdicts.Merge && f.NewPlayerId != null)
             .ToArray();
@@ -258,16 +218,11 @@ internal sealed class LeaderboardSweepSaga : IConsumer<StartLeaderboardImportCom
         foreach (var finding in pending)
             try
             {
-                // Through the command an admin's button sends, not a private copy of the merge:
-                // the history re-point, the status and the rename announcement have to stay one
-                // sequence however the decision was reached.
                 await _mediator.Send(new AcceptRenameProposalCommand(finding.Id, true), ct);
                 merged++;
             }
             catch (Exception e) when (e is not OperationCanceledException)
             {
-                // One bad row must not cost the other twenty, and must not cost the seal
-                // either: an unsealed snapshot keeps the whole site on last week's data.
                 _logger.LogError(e, "{Mix} snapshot {SnapshotId}: merging {Old} into {New} failed",
                     mix, snapshotId, finding.OldUsername, finding.NewUsername);
             }
@@ -279,10 +234,6 @@ internal sealed class LeaderboardSweepSaga : IConsumer<StartLeaderboardImportCom
         return merged;
     }
 
-    /// <summary>
-    ///     Re-scrapes the play ranking alone and re-attaches it to the latest sealed
-    ///     snapshot — the cheap repair/refresh when a full board sweep isn't warranted.
-    /// </summary>
     public async Task Consume(ConsumeContext<RefreshPopularityCommand> context)
     {
         var mix = context.Message.Mix;
@@ -299,11 +250,6 @@ internal sealed class LeaderboardSweepSaga : IConsumer<StartLeaderboardImportCom
         _logger.LogInformation("{Mix} popularity refreshed onto snapshot {SnapshotId}", mix, latest.Id);
     }
 
-    /// <summary>
-    ///     Replays every sealed snapshot in order against reset record books — the admin
-    ///     press for a highlight-rule change. The first replayed snapshot always runs
-    ///     baseline-silent (there is nothing to diff against), matching the live path.
-    /// </summary>
     public async Task Consume(ConsumeContext<RebuildWeeklyHighlightsCommand> context)
     {
         var mix = context.Message.Mix;
@@ -313,12 +259,8 @@ internal sealed class LeaderboardSweepSaga : IConsumer<StartLeaderboardImportCom
 
         var runs = await _snapshots.GetSealedAscending(mix, ct);
         var boards = await _snapshots.GetBoards(mix, ct);
-        // The other mixes' books are read once, as of now, not per replayed week: they only
-        // ever grow, and Phoenix's freezes at sunset, so the drift window is a transient edge.
         var crossMix = await _records.GetCrossMixHighs(mix, ct);
         var scoring = ScoringConfiguration.PumbilityScoring(mix, false);
-        // The seen-set accumulates as the replay walks forward — each week's debuts are
-        // judged against exactly the history that existed then.
         var seen = new HashSet<int>();
         IReadOnlyList<PlacementRow>? previous = null;
         var isFirst = true;
@@ -408,8 +350,6 @@ internal sealed class LeaderboardSweepSaga : IConsumer<StartLeaderboardImportCom
         var (popularity, missing) = await _officialSite.GetOfficialChartLeaderboardEntries(mix, ct);
         var entries = popularity.ToArray();
         await _snapshots.UpsertMissingCharts(mix, missing, _dateTime.Now, ct);
-        // Place -1 is the site's "not on the ranking" sentinel — categorized below but
-        // never stored as a popularity placement.
         await _snapshots.WritePopularity(snapshotId,
             entries.Where(e => e.Place > 0).Select(e => (e.Chart.Id, e.Place)).ToArray(), ct);
 
@@ -475,10 +415,6 @@ internal sealed class LeaderboardSweepSaga : IConsumer<StartLeaderboardImportCom
         return Math.Sqrt(sumOfSquares / (asSample ? list.Length - 1 : list.Length));
     }
 
-    /// <summary>
-    ///     Run-scoped player-id cache: each username hits EnsurePlayers once, plus once more
-    ///     if a later board finally supplies the avatar a rating board couldn't.
-    /// </summary>
     private sealed class SweepPlayerCache
     {
         private readonly Dictionary<string, (int Id, bool HasAvatar)> _players =
@@ -498,8 +434,6 @@ internal sealed class LeaderboardSweepSaga : IConsumer<StartLeaderboardImportCom
         public async Task<IReadOnlyDictionary<string, int>> Resolve(
             IReadOnlyCollection<(string Username, Uri? Avatar)> players, CancellationToken ct)
         {
-            // The cache keys on the normalized tag (matching storage); the result dictionary
-            // keeps the caller's raw scraped names so placement rows look up by what they parsed.
             var requested = players
                 .Select(p => (p.Username, Tag: OfficialPlayerTag.Normalize(p.Username), p.Avatar))
                 .ToArray();

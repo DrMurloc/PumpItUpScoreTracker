@@ -2,12 +2,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.ScoreLedger.Contracts;
 
-/// <summary>
-///     What plays of one letter grade look like, measured: the mean judgement mix per 1,000
-///     notes over every judgement-carrying, non-broken best whose score lands in the grade on
-///     the queried mix (docs/design/phoenix-score-calculator.md D8). ComboPer1000 averages only
-///     the rows whose combo was solvable; CombosMeasured says how many that was.
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed record GradeJudgementSpread(
     PhoenixLetterGrade Grade,

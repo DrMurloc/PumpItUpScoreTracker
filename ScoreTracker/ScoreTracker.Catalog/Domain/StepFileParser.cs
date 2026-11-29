@@ -2,21 +2,8 @@ using System.Text;
 
 namespace ScoreTracker.Catalog.Domain;
 
-/// <summary>
-///     Reads a StepMania .ssc file into its tag structure: the song-level header and one block
-///     per chart (each starting at <c>#NOTEDATA:;</c>), with chart-level timing tags kept
-///     separate so they can override the song's (docs/design/step-chart-failure-map.md D4).
-///     Text in, records out — no I/O, no ports; the timeline math lives in
-///     <see cref="StepChartTimeline" />.
-/// </summary>
 internal static class StepFileParser
 {
-    /// <summary>
-    ///     Tags, in order, split into the song header and the chart blocks. A value runs from
-    ///     the first ':' to the terminating ';' and may span lines (note data always does);
-    ///     '//' comments are stripped to end of line first, which is also how StepMania reads
-    ///     the format.
-    /// </summary>
     public static StepFileDocument Parse(string text)
     {
         var songTags = new List<KeyValuePair<string, string>>();
@@ -39,11 +26,6 @@ internal static class StepFileParser
             charts.Select(c => new StepChartBlock(new StepTagBag(c))).ToArray());
     }
 
-    /// <summary>
-    ///     The chart a snapshot entry names: same steps type, same printed meter. Ties fall to
-    ///     the first block — the alignment tripwire downstream is what catches a wrong pick,
-    ///     the same way it catches every other disagreement (D6).
-    /// </summary>
     public static StepChartBlock? SelectChart(StepFileDocument document, string stepsType, int meter)
     {
         return document.Charts.FirstOrDefault(c =>
@@ -92,7 +74,6 @@ internal sealed record StepChartBlock(StepTagBag Tags)
     public string StepsType => Tags.Get("STEPSTYPE") ?? string.Empty;
 }
 
-/// <summary>Ordered tag list with last-wins lookup, the way StepMania resolves duplicates.</summary>
 internal sealed class StepTagBag
 {
     private readonly IReadOnlyList<KeyValuePair<string, string>> _tags;

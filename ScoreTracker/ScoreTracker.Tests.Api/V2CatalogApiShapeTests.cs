@@ -14,26 +14,16 @@ using ScoreTracker.Web.Controllers.Api.V2;
 
 namespace ScoreTracker.Tests.Api;
 
-/// <summary>
-///     Wire shapes for the api/v2 catalog. These are the contract community tools build against.
-/// </summary>
 public sealed class V2CatalogApiShapeTests
 {
     private readonly Mock<IMediator> _mediator = new();
 
     public V2CatalogApiShapeTests()
     {
-        // Scoring levels ride on every chart now, so every chart read asks for them. Empty by
-        // default; the tests that care about the value set their own.
         _mediator.Setup(m => m.Send(It.IsAny<GetChartScoringLevelsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, double>());
     }
 
-    /// <summary>
-    ///     One field out of a finished body, for the assertions that check a value rather than the
-    ///     whole shape. Parsed rather than string-matched — the catalog reads self-serialize compact,
-    ///     so a substring assertion would be testing whitespace.
-    /// </summary>
     private static System.Text.Json.JsonElement FirstRow(IActionResult result)
     {
         var json = result is ContentResult c
@@ -52,6 +42,8 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-006")]
+    [Trait("Verifies", "CATALOG-003")]
     public async Task MixListCarriesTheScoringModelDiscriminator()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetMixesQuery>(), It.IsAny<CancellationToken>()))
@@ -89,6 +81,9 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-006")]
+    [Trait("Verifies", "APICONV-007")]
+    [Trait("Verifies", "CATALOG-016")]
     public async Task SongsExposeArtistDurationAndBpm()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetSongsQuery>(), It.IsAny<CancellationToken>()))
@@ -125,6 +120,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "CATALOG-018")]
     public async Task ChartCarriesPerMixLevelAndTheSlotAwareDifficulty()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -165,9 +161,8 @@ public sealed class V2CatalogApiShapeTests
             """, result);
     }
 
-    // Arcade is the enum's zero value, so the golden above would pass on a row that never read the
-    // song at all. A cut that is not the default is what shows the field is the song's.
     [Fact]
+    [Trait("Verifies", "CATALOG-018")]
     public async Task ChartCarriesTheSongsCutBesideItsOwnType()
     {
         var shortCut = ApiTestData.Chart1 with { Song = ApiTestData.Chart1.Song with { Type = SongType.ShortCut } };
@@ -181,9 +176,6 @@ public sealed class V2CatalogApiShapeTests
         Assert.Equal("Single", row.GetProperty("type").GetString());
     }
 
-    // Scoring difficulty is chart metadata, not a separate resource — it keys on (chart, mix),
-    // exactly what this DTO is. A tool asking "how hard is this to score on" gets it in the same
-    // call rather than joining two.
     [Fact]
     public async Task ChartCarriesItsScoringLevelWhenWeHaveOne()
     {
@@ -197,9 +189,8 @@ public sealed class V2CatalogApiShapeTests
         Assert.Equal(20.7, FirstRow(result).GetProperty("scoringLevel").GetDouble());
     }
 
-    // Null, not zero and not the listed level. Every mix but Phoenix and XX has no measurement at
-    // all, and a tool reading a missing value as 0 would rank them as the easiest charts in the game.
     [Fact]
+    [Trait("Verifies", "CATALOG-018")]
     public async Task AChartWithNoMeasurementReportsNullRatherThanZero()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -212,6 +203,8 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-006")]
+    [Trait("Verifies", "SIMILAR-016")]
     public async Task SimilarChartsPublishTheFloorAndTheComparedCountRatherThanFiltering()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetFilteredSimilarChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -221,7 +214,6 @@ public sealed class V2CatalogApiShapeTests
                 {
                     new ChartSharedBadgeRecord("twist_over90", 0.5)
                 }),
-                // Below the floor and deliberately still present — a near-miss is not an absence.
                 new ChartSimilarityRecord(ApiTestData.ChartId1, 0.5496, 0.5100, 0.6002,
                     Array.Empty<ChartSharedBadgeRecord>())
             }, 30));
@@ -259,6 +251,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PIUC-022")]
     public async Task ChartSkillsCarryNpsAndTheJoinedSkillFamilies()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartSkillProfilesQuery>(), It.IsAny<CancellationToken>()))
@@ -310,6 +303,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-018")]
     public async Task TierListReturnsChartIdsAndNeverAnotherMixesFallback()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetTierListWithFallbackQuery>(), It.IsAny<CancellationToken>()))
@@ -338,6 +332,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-018")]
     public async Task ProvisionalFallbackIsDiscardedRatherThanServedAsThisMixesData()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetTierListWithFallbackQuery>(), It.IsAny<CancellationToken>()))
@@ -360,6 +355,8 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-003")]
+    [Trait("Verifies", "APICONV-004")]
     public async Task MissingMixIsAProblemDocumentListingTheValidValues()
     {
         var result = await WithContext(new ChartsController(_mediator.Object)).Get();
@@ -372,6 +369,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-018")]
     public async Task UnknownTierListIs404NotAnEmptyList()
     {
         var result = await WithContext(new TierListsController(_mediator.Object)).Get("nope", "Phoenix");
@@ -380,12 +378,11 @@ public sealed class V2CatalogApiShapeTests
         Assert.Equal(StatusCodes.Status404NotFound, problem.Status);
     }
 
-    // Three lists, named for the question each answers. Publishing "Popularity" alongside them
-    // would invite an integrator to read a play count as a difficulty judgement.
     [Theory]
     [InlineData("score-difficulty", "Scores")]
     [InlineData("pass-difficulty", "Pass Count")]
     [InlineData("pg-difficulty", "PG")]
+    [Trait("Verifies", "CTIER-018")]
     public async Task EachPhoenixRouteReadsItsOwnStoredList(string route, string storedName)
     {
         Name? asked = null;
@@ -398,11 +395,10 @@ public sealed class V2CatalogApiShapeTests
         Assert.Equal(storedName, asked?.ToString());
     }
 
-    // Before Phoenix the lists were built as one "Difficulty" list rather than split by question,
-    // so the route stays stable and the mapping moves. A caller gets the same shape and meaning.
     [Theory]
     [InlineData("XX")]
     [InlineData("Prime2")]
+    [Trait("Verifies", "CTIER-018")]
     public async Task PassDifficultyReadsTheLegacyDifficultyListBeforePhoenix(string mix)
     {
         Name? asked = null;
@@ -415,28 +411,25 @@ public sealed class V2CatalogApiShapeTests
         Assert.Equal("Difficulty", asked?.ToString());
     }
 
-    // 404, not an empty 200: "this mix never had a scoring model" and "nobody has voted yet" are
-    // different answers, and a caller that cannot tell them apart waits for data that is not coming.
     [Theory]
     [InlineData("score-difficulty")]
     [InlineData("pg-difficulty")]
+    [Trait("Verifies", "CTIER-018")]
     public async Task ScoreAndPgDifficultyAre404BeforePhoenix(string route)
     {
         var result = await WithContext(new TierListsController(_mediator.Object)).Get(route, "XX");
 
         var problem = Assert.IsType<ProblemDetails>(Assert.IsType<ObjectResult>(result).Value);
         Assert.Equal(StatusCodes.Status404NotFound, problem.Status);
-        // The message names what this mix does have, so the next call is the right one.
         Assert.Contains("pass-difficulty", problem.Detail);
     }
 
-    // Deliberately unpublished (owner, 2026-08-02): they are visible on /TierLists but they are not
-    // difficulty judgements, so they are not part of the difficulty vocabulary.
     [Theory]
     [InlineData("official-scores")]
     [InlineData("popularity")]
     [InlineData("chabala")]
     [InlineData("difficulty")]
+    [Trait("Verifies", "CTIER-018")]
     public async Task TheUnpublishedListsAreNotRoutes(string route)
     {
         var result = await WithContext(new TierListsController(_mediator.Object)).Get(route, "Phoenix");
@@ -446,6 +439,8 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-004")]
+    [Trait("Verifies", "APICONV-008")]
     public async Task StaleCursorIsRejectedRatherThanSilentlyRepaged()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -460,8 +455,8 @@ public sealed class V2CatalogApiShapeTests
         Assert.Equal("https://piuscores.arroweclip.se/errors/invalid-cursor", problem.Type);
     }
 
-    // The catalog is re-pulled in full by every tool on every run; the ETag is what makes that free.
     [Fact]
+    [Trait("Verifies", "APICONV-011")]
     public async Task RepeatedCatalogReadWithTheSameETagIs304()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -478,9 +473,6 @@ public sealed class V2CatalogApiShapeTests
         Assert.Equal(StatusCodes.Status304NotModified, Assert.IsType<StatusCodeResult>(second).StatusCode);
     }
 
-    // A sub-resource, not a query string: skills belong to a chart. And an unanalysed chart is a
-    // different answer from a chart that does not exist — most of the catalog is unanalysed, so a
-    // reader who cannot tell them apart chases a perfectly valid id.
     [Fact]
     public async Task OneChartsSkillsAreASubResource()
     {
@@ -498,6 +490,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PIUC-021")]
     public async Task AnUnanalysedChartIs404WithAnExplanation()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartSkillProfilesQuery>(), It.IsAny<CancellationToken>()))
@@ -511,15 +504,12 @@ public sealed class V2CatalogApiShapeTests
         Assert.Contains("does not", problem.Detail);
     }
 
-    // ── The patch a chart arrived in, and the four version filters (docs/design/chart-versions.md §3) ──
-
     private static readonly Guid LaunchChart = Guid.Parse("aaaaaaaa-0000-0000-0000-000000000001");
     private static readonly Guid PatchChart = Guid.Parse("aaaaaaaa-0000-0000-0000-000000000002");
     private static readonly Guid RelaunchChart = Guid.Parse("aaaaaaaa-0000-0000-0000-000000000003");
     private static readonly Guid UnknownChart = Guid.Parse("aaaaaaaa-0000-0000-0000-000000000004");
     private static readonly Guid CarriedChart = Guid.Parse("aaaaaaaa-0000-0000-0000-000000000005");
 
-    /// <summary>A chart that debuted in Phoenix at that patch: the same stamp on both timelines.</summary>
     private static Chart Stamped(Chart chart, string version, DateOnly date, int order)
     {
         var stamp = new VersionStamp(MixEnum.Phoenix, version, date, order);
@@ -542,7 +532,6 @@ public sealed class V2CatalogApiShapeTests
                 Stamped(ApiTestData.Chart1 with { Id = PatchChart }, "1.01.0", new DateOnly(2023, 7, 27), 20),
                 Stamped(ApiTestData.Chart1 with { Id = RelaunchChart }, "2.00.0", new DateOnly(2024, 5, 27), 30),
                 ApiTestData.Chart1 with { Id = UnknownChart },
-                // Carried into Phoenix at launch from XX, where it debuted at 2.05.0.
                 ApiTestData.Chart1 with
                 {
                     Id = CarriedChart, OriginalMix = MixEnum.XX,
@@ -565,6 +554,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-003")]
     public async Task ChartCarriesBothTimelinesAndTheirDates()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -581,6 +571,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-004")]
     public async Task VersionsListCarriesTheDateTheOrderAndWhatEachPatchAdded()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetMixVersionsQuery>(), It.IsAny<CancellationToken>()))
@@ -626,6 +617,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-003")]
     public async Task VersionsRequireAMixLikeEveryOtherCatalogRead()
     {
         var result = await WithContext(new VersionsController(_mediator.Object)).Get();
@@ -635,6 +627,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-005")]
     public async Task AddedByVersionKeepsEverythingUpToAndIncludingItAndNeverAnUnknownPatch()
     {
         SeedPhoenixVersions();
@@ -645,6 +638,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-005")]
     public async Task AddedAfterVersionIsStrictlyAfter()
     {
         SeedPhoenixVersions();
@@ -655,6 +649,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-006")]
     public async Task AddedInVersionTakesACommaListOrARepeatedParameter()
     {
         SeedPhoenixVersions();
@@ -668,6 +663,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-005")]
     public async Task AddedAfterADateIsExclusiveOfTheDay()
     {
         SeedPhoenixVersions();
@@ -679,6 +675,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-005")]
     public async Task DebutedInVersionKeepsOnlyChartsThatFirstAppearedInThatPatchOfThisMix()
     {
         SeedPhoenixVersions();
@@ -689,6 +686,8 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-003")]
+    [Trait("Verifies", "VERSION-005")]
     public async Task DebutFalseKeepsTheCarryOversWhoseRowsNameTheOlderMixesPatch()
     {
         SeedPhoenixVersions();
@@ -704,6 +703,8 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-005")]
+    [Trait("Verifies", "RANDAPI-005")]
     public async Task ARandomDrawWithDebutedInNarrowsThePicksAndSetsTheFlag()
     {
         SeedPhoenixVersions();
@@ -717,12 +718,8 @@ public sealed class V2CatalogApiShapeTests
             q.Settings.Versions.SetEquals(new[] { "1.01.0" }) && q.Settings.Debut == true), It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     Weights live in one bucket per folder. RISE has no Double charts, so matching the
-    ///     chart type exactly left DoubleLevelWeights at zero and the draw could only ever
-    ///     return singles.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "RANDAPI-001")]
     public async Task ARiseDrawWeightsItsHalfDoublesAsDoubles()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetRandomChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -737,6 +734,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANDAPI-005")]
     public async Task AskingOnlyForHalfDoublesStillFillsTheDoublesBucket()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetRandomChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -751,9 +749,8 @@ public sealed class V2CatalogApiShapeTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    // A numbered bucket is a level. 4 is also CoOp's place in the chart type enum, and 22 is no
-    // chart type at all.
     [Fact]
+    [Trait("Verifies", "RANDAPI-006")]
     public async Task NumberedBucketsAreLevelMinimumsAndAnEmptyOneIsSkipped()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetRandomChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -770,6 +767,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-006")]
     public async Task AnUnknownVersionIsAProblemPointingAtTheVersionsList()
     {
         SeedPhoenixVersions();
@@ -784,6 +782,8 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-005")]
+    [Trait("Verifies", "RANDAPI-005")]
     public async Task ARandomDrawCarriesThePickedPatchesIntoItsSettings()
     {
         SeedPhoenixVersions();
@@ -797,6 +797,8 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "VERSION-007")]
+    [Trait("Verifies", "RANDAPI-007")]
     public async Task ARandomDrawWhoseFilterReachesNoPatchIsEmptyRatherThanUnfiltered()
     {
         SeedPhoenixVersions();
@@ -807,8 +809,6 @@ public sealed class V2CatalogApiShapeTests
         Assert.Empty(Ids(result));
         _mediator.Verify(m => m.Send(It.IsAny<GetRandomChartsQuery>(), It.IsAny<CancellationToken>()), Times.Never);
     }
-
-    // ── Channels (docs/design/song-channels.md §4) ──────────────────────────────────────────
 
     private static readonly Guid KPopChart = Guid.Parse("bbbbbbbb-0000-0000-0000-000000000001");
     private static readonly Guid XrossChart = Guid.Parse("bbbbbbbb-0000-0000-0000-000000000002");
@@ -828,7 +828,6 @@ public sealed class V2CatalogApiShapeTests
         return System.Text.Json.JsonDocument.Parse(json).RootElement.GetProperty("total").GetInt32();
     }
 
-    /// <summary>Phoenix 2 offers four channels — no J-Music — and its charts sit in three of them, one song with none.</summary>
     private void SeedPhoenix2Channels()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetMixChannelsQuery>(), It.IsAny<CancellationToken>()))
@@ -850,6 +849,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHANNEL-006")]
     public async Task ChannelsListCarriesTheTokenTheDisplayNameTheOrderAndTheCounts()
     {
         SeedPhoenix2Channels();
@@ -896,6 +896,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-003")]
     public async Task ChannelsRequireAMixLikeEveryOtherCatalogRead()
     {
         var result = await WithContext(new ChannelsController(_mediator.Object)).Get();
@@ -905,6 +906,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHANNEL-007")]
     public async Task ChartCarriesTheSongsChannelOnTheMix()
     {
         SeedPhoenix2Channels();
@@ -915,6 +917,8 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-009")]
+    [Trait("Verifies", "CHANNEL-008")]
     public async Task ChannelFilterKeepsThePickedChannelsAndTakesACommaListOrARepeatedParameter()
     {
         SeedPhoenix2Channels();
@@ -928,6 +932,8 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-009")]
+    [Trait("Verifies", "CHANNEL-009")]
     public async Task AChannelTheMixDoesNotOfferIsAProblemPointingAtTheChannelsList()
     {
         SeedPhoenix2Channels();
@@ -952,6 +958,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHANNEL-008")]
     public async Task SongsTakeTheChannelFilterAndNeverMatchASongWithNone()
     {
         SeedPhoenix2Channels();
@@ -975,6 +982,8 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHANNEL-008")]
+    [Trait("Verifies", "RANDAPI-005")]
     public async Task ARandomDrawPassesThePickedChannelsToTheSettings()
     {
         SeedPhoenix2Channels();
@@ -987,11 +996,6 @@ public sealed class V2CatalogApiShapeTests
             q.Settings.Channels.SetEquals(new[] { Channel.WorldMusic, Channel.Xross })), It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     A channel pick and the debut filter are independent halves of one draw. They were not:
-    ///     the channel assignment landed between the debut pair's if and its else, so naming a
-    ///     channel left Debut null and the draw carried carry-overs as well as debuts.
-    /// </summary>
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -1009,8 +1013,6 @@ public sealed class V2CatalogApiShapeTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    // ── Song type: the song's cut ───────────────────────────────────────────────────────────
-
     private static readonly Guid ArcadeChart = Guid.Parse("cccccccc-0000-0000-0000-000000000001");
     private static readonly Guid ShortCutChart = Guid.Parse("cccccccc-0000-0000-0000-000000000002");
     private static readonly Guid FullSongChart = Guid.Parse("cccccccc-0000-0000-0000-000000000003");
@@ -1021,7 +1023,6 @@ public sealed class V2CatalogApiShapeTests
         return ApiTestData.Chart1 with { Id = id, Song = ApiTestData.Chart1.Song with { Type = cut } };
     }
 
-    /// <summary>One chart of each cut, so a filter's answer reads as the cuts it kept.</summary>
     private void SeedOneChartPerCut()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -1034,7 +1035,6 @@ public sealed class V2CatalogApiShapeTests
             });
     }
 
-    /// <summary>The cursor inside a catalog page's next link.</summary>
     private static string NextCursor(IActionResult result)
     {
         var next = System.Text.Json.JsonDocument.Parse(Assert.IsType<ContentResult>(result).Content!)
@@ -1044,6 +1044,8 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-009")]
+    [Trait("Verifies", "CATALOG-017")]
     public async Task SongTypeFilterKeepsThePickedCutsAndTakesACommaListOrARepeatedParameter()
     {
         SeedOneChartPerCut();
@@ -1056,8 +1058,8 @@ public sealed class V2CatalogApiShapeTests
         Assert.Equal(new[] { ShortCutChart, FullSongChart }, Ids(repeated));
     }
 
-    // MVC binds ?songType= and a bare ?songType as one null element rather than an empty array.
     [Fact]
+    [Trait("Verifies", "APICONV-009")]
     public async Task AnEmptyFilterValueIsNoFilter()
     {
         SeedOneChartPerCut();
@@ -1069,12 +1071,11 @@ public sealed class V2CatalogApiShapeTests
         Assert.Equal(new[] { ArcadeChart, ShortCutChart, FullSongChart, RemixChart }, Ids(result));
     }
 
-    // "Short Cut" is how the site prints it, "1" is ShortCut's place in the enum, and "Single" is
-    // the chart's type — none of them is a cut's token.
     [Theory]
     [InlineData("Short Cut")]
     [InlineData("1")]
     [InlineData("Single")]
+    [Trait("Verifies", "APICONV-009")]
     public async Task AnythingButACutsTokenIsAProblemListingTheCuts(string songType)
     {
         SeedOneChartPerCut();
@@ -1086,8 +1087,6 @@ public sealed class V2CatalogApiShapeTests
         Assert.Contains("ShortCut", problem.Detail);
     }
 
-    // Unlike a channel, a cut is never one the mix does not offer: every mix shares the four, so a
-    // mix with no remixes answers Remix with an empty page.
     [Fact]
     public async Task ACutTheMixHasNoChartsOfIsAnEmptyPageRatherThanAProblem()
     {
@@ -1100,6 +1099,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-008")]
     public async Task ACursorMintedForOneCutDoesNotPageAnother()
     {
         SeedOneChartPerCut();
@@ -1148,13 +1148,10 @@ public sealed class V2CatalogApiShapeTests
         Assert.Equal("https://piuscores.arroweclip.se/errors/invalid-cursor", problem.Type);
     }
 
-    // ── Every list parameter is a union ─────────────────────────────────────────────────────
-
     private static readonly Guid SingleChart = Guid.Parse("dddddddd-0000-0000-0000-000000000001");
     private static readonly Guid DoubleChart = Guid.Parse("dddddddd-0000-0000-0000-000000000002");
     private static readonly Guid CoOpChart = Guid.Parse("dddddddd-0000-0000-0000-000000000003");
 
-    /// <summary>One chart of each folder's type, so a filter's answer reads as the types it kept.</summary>
     private void SeedOneChartPerType()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -1166,8 +1163,9 @@ public sealed class V2CatalogApiShapeTests
             });
     }
 
-    // Enum.TryParse merges a comma list into one bitwise value: Single | Double is Double.
     [Fact]
+    [Trait("Verifies", "APICONV-009")]
+    [Trait("Verifies", "CATALOG-017")]
     public async Task TheTypeFilterIsAUnionOfACommaListOrARepeatedParameter()
     {
         SeedOneChartPerType();
@@ -1180,10 +1178,10 @@ public sealed class V2CatalogApiShapeTests
         Assert.Equal(new[] { SingleChart, DoubleChart }, Ids(repeated));
     }
 
-    // "1" is Double's place in the enum, and a list with one bad name is refused whole.
     [Theory]
     [InlineData("1")]
     [InlineData("Single,Singles")]
+    [Trait("Verifies", "APICONV-009")]
     public async Task AChartTypeThatIsNotANameIsAProblem(string type)
     {
         SeedOneChartPerType();
@@ -1196,6 +1194,7 @@ public sealed class V2CatalogApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-009")]
     public async Task ChartSkillsReadTheTypeFilterAsAUnion()
     {
         SeedOneChartPerType();
@@ -1208,8 +1207,9 @@ public sealed class V2CatalogApiShapeTests
             q.ChartIds!.SequenceEqual(new[] { DoubleChart, CoOpChart })), It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    // Single | Double is Double, so the draw filled only the doubles bucket.
     [Fact]
+    [Trait("Verifies", "APICONV-009")]
+    [Trait("Verifies", "RANDAPI-005")]
     public async Task ARandomDrawReadsChartTypesAsAUnion()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetRandomChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -1225,8 +1225,9 @@ public sealed class V2CatalogApiShapeTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    // ShortCut | FullSong is Remix, so the draw came back nothing but remixes.
     [Fact]
+    [Trait("Verifies", "APICONV-009")]
+    [Trait("Verifies", "RANDAPI-005")]
     public async Task ARandomDrawReadsSongTypesAsAUnion()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetRandomChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -1243,9 +1244,9 @@ public sealed class V2CatalogApiShapeTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    // An unknown chart type is a 400 rather than a name the draw silently drops, and a number is
-    // never a song type.
     [Fact]
+    [Trait("Verifies", "APICONV-009")]
+    [Trait("Verifies", "RANDAPI-007")]
     public async Task ARandomDrawRefusesAListValueThatIsNotAName()
     {
         var controller = WithContext(new ChartsController(_mediator.Object));

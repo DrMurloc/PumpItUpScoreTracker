@@ -24,8 +24,6 @@ internal sealed class EFMixVersionRepository : IMixVersionRepository
         var mixId = MixIds.For(mix);
         return (await _cache.GetOrCreateAsync(VersionsKey(mixId), async entry =>
         {
-            // A catalog fact the whole population shares, so a Mix key; the one write below
-            // evicts it, and a fortnight covers the case nothing writes.
             entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromDays(14);
             await using var database = await _factory.CreateDbContextAsync(cancellationToken);
             IReadOnlyList<MixVersion> versions = await database.Set<MixVersionEntity>()

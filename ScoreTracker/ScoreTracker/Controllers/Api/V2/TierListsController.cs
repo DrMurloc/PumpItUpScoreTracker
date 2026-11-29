@@ -75,17 +75,11 @@ public sealed class TierListsController : ApiV2ControllerBase
 
         if (!V2MixParser.TryParse(mixValue, out var mix)) return MixRequiredProblem();
 
-        // 404 rather than an empty 200: "this list does not exist for this mix" and "this list is
-        // empty for this mix" are different answers, and a caller that cannot tell them apart will
-        // read a missing scoring model as missing data and wait for it to arrive.
         var name = mix.UsesLegacyScoring() ? names.Legacy : names.Phoenix;
         if (name is null)
             return NotFoundProblem($"{listType} isn't published for {mix}. " +
                                    $"Available for this mix: {string.Join(", ", AvailableFor(mix))}");
 
-        // The fallback-aware query, with provisional results discarded, is exactly the raw per-mix
-        // list. GetTierListQuery bakes in the site's silent Phoenix-1 stand-in for an empty Phoenix 2
-        // list, which would flip an integrator's responses the day Phoenix 2 votes accumulate.
         var result = await _mediator.Send(new GetTierListWithFallbackQuery(Name.From(name), mix));
         var rows = (result.IsProvisionalFallback ? Array.Empty<TierListEntryV2Dto>() : result.Entries
                 .OrderBy(e => e.Category).ThenBy(e => e.Order)

@@ -33,7 +33,6 @@ internal sealed class ChartBuilder
     public ChartBuilder WithSongName(string name) { _song = _song with { Name = Name.From(name) }; return this; }
     public ChartBuilder WithArtist(string artist) { _song = _song with { Artist = Name.From(artist) }; return this; }
     public ChartBuilder WithSongType(SongType type) { _song = _song with { Type = type }; return this; }
-    /// <summary>The song's channel on the chart's mix; unset means the mix has no row for it.</summary>
     public ChartBuilder WithChannel(Channel channel) { _song = _song with { Channel = channel }; return this; }
     public ChartBuilder WithType(ChartType type) { _type = type; return this; }
     public ChartBuilder WithLevel(int level) { _level = DifficultyLevel.From(level); return this; }
@@ -44,9 +43,7 @@ internal sealed class ChartBuilder
     public ChartBuilder WithNoteCount(int? noteCount) { _noteCount = noteCount; return this; }
     public ChartBuilder WithSlot(LegacySlot slot) { _slot = slot; return this; }
     public ChartBuilder WithPlayerCount(int playerCount) { _playerCountOverride = playerCount; return this; }
-    /// <summary>The patch of the chart's own mix it entered in; on a chart whose mix is its origin, the debut too unless <see cref="WithDebut" /> says otherwise.</summary>
     public ChartBuilder WithAddedIn(string version, DateOnly? releaseDate = null, int sortOrder = 10) { _addedIn = (version, releaseDate, sortOrder); return this; }
-    /// <summary>The patch of the origin mix the chart first appeared in anywhere.</summary>
     public ChartBuilder WithDebut(string version, DateOnly? releaseDate = null, int sortOrder = 10) { _debut = (version, releaseDate, sortOrder); return this; }
 
     public Chart Build() => new(_id, _originalMix, _song, _type, _level, _mix,

@@ -7,11 +7,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The strip that answers "did my last import work?" above the form that starts the next one.
-///     Four states, and the fourth — a run that never reported back — is the one a boolean outcome
-///     could not have expressed.
-/// </summary>
 public sealed class ImportResultStripTests : ComponentTestBase
 {
     private static readonly DateTimeOffset Started = new(2026, 8, 8, 2, 39, 0, TimeSpan.Zero);
@@ -31,12 +26,14 @@ public sealed class ImportResultStripTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-004")]
     public void ShowsNothingBeforeAPlayersFirstImport()
     {
         Assert.Empty(Render(null).FindAll("[data-testid=import-result-strip]"));
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-004")]
     public void ASuccessfulImportPrintsItsScoreCount()
     {
         var strip = Render(Attempt(ImportOutcome.Completed, TimeSpan.FromMinutes(2), 37));
@@ -44,14 +41,9 @@ public sealed class ImportResultStripTests : ComponentTestBase
         Assert.Contains("37", strip.Find("[data-testid=import-result-summary]").TextContent);
     }
 
-    /// <summary>
-    ///     Finding nothing new is the ordinary result of importing twice in a row. It must not
-    ///     print "0 scores", which reads as a failure — it says only that the run finished.
-    /// </summary>
     [Fact]
     public void ASuccessfulImportWithNoCountDoesNotClaimZero()
     {
-        // Asserted on the word rather than the digit: the timestamp is full of zeroes.
         var strip = Render(Attempt(ImportOutcome.Completed, TimeSpan.FromMinutes(2)));
 
         Assert.DoesNotContain("scores", strip.Find("[data-testid=import-result-summary]").TextContent,
@@ -59,6 +51,7 @@ public sealed class ImportResultStripTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-004")]
     public void APiuGameFailureNamesPiuGameAndOffersARetry()
     {
         var strip = Render(Attempt(ImportOutcome.PiuGameError, TimeSpan.FromMinutes(2)));
@@ -67,12 +60,8 @@ public sealed class ImportResultStripTests : ComponentTestBase
         Assert.Single(strip.FindAll("[data-testid=import-result-retry]"));
     }
 
-    /// <summary>
-    ///     The reason CredentialRejected exists as its own outcome: this copy tells the player to
-    ///     fix something, where the PiuGameError copy tells them to wait. Folding the two together
-    ///     would send a mistyped password the wrong instruction.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "IMPHIST-004")]
     public void ARejectedSignInSaysSoRatherThanBlamingAnOutage()
     {
         var refused = Render(Attempt(ImportOutcome.CredentialRejected, TimeSpan.FromSeconds(20)))
@@ -85,6 +74,7 @@ public sealed class ImportResultStripTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-004")]
     public void OurOwnFailureOwnsItRatherThanNamingPiuGame()
     {
         var strip = Render(Attempt(ImportOutcome.PiuScoresError, TimeSpan.FromSeconds(41)));
@@ -94,11 +84,8 @@ public sealed class ImportResultStripTests : ComponentTestBase
         Assert.DoesNotContain("PIUGame.com", text);
     }
 
-    /// <summary>
-    ///     No FinishedAt and no Outcome is a run nothing ever closed — every deploy landing
-    ///     mid-import leaves one. It must read as neither a success nor somebody's fault.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "IMPHIST-004")]
     public void ARunThatNeverReportedBackIsItsOwnState()
     {
         var strip = Render(Attempt(null));
@@ -110,6 +97,7 @@ public sealed class ImportResultStripTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-004")]
     public void TheRetryIsHiddenWhenThePageCannotImport()
     {
         var strip = Render(Attempt(ImportOutcome.PiuGameError, TimeSpan.FromMinutes(2)), canRetry: false);
@@ -117,8 +105,8 @@ public sealed class ImportResultStripTests : ComponentTestBase
         Assert.Empty(strip.FindAll("[data-testid=import-result-retry]"));
     }
 
-    /// <summary>A clean run stays a single quiet line — no eyebrow, no retry button.</summary>
     [Fact]
+    [Trait("Verifies", "IMPHIST-004")]
     public void ASuccessDoesNotShout()
     {
         var strip = Render(Attempt(ImportOutcome.Completed, TimeSpan.FromMinutes(2), 5));

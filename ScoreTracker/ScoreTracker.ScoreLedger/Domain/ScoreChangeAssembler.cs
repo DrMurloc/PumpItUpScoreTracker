@@ -4,15 +4,6 @@ using ScoreTracker.Domain.Records;
 
 namespace ScoreTracker.ScoreLedger.Domain;
 
-/// <summary>
-///     Turns a pending batch plus the records it moved into the announcement's changes.
-///     <para>
-///         Shared by the live drain and by the restart replay so the two cannot disagree about
-///         what a batch means. Note where the "after" state comes from: the CURRENT best-attempt
-///         records, never the journal rows — the journal says what a play was, the record says
-///         what the chart stands at, and the announcement has always described the latter.
-///     </para>
-/// </summary>
 internal static class ScoreChangeAssembler
 {
     public static PlayerScoresUpdatedEvent.ScoreChange[] Build(PendingScoreBatch batch,

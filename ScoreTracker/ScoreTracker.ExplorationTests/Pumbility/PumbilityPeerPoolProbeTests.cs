@@ -24,19 +24,6 @@ using Xunit.Abstractions;
 
 namespace ScoreTracker.ExplorationTests.Pumbility;
 
-/// <summary>
-///     Workshop probe for a "Your Peers" page: what one player's PUMBILITY peers' pools are made
-///     of, cross-folder, weighted by pool position (a chart at #1 in a peer's pool scores 50, #50
-///     scores 1 — a Borda count over the band), beside the plain holder count and the raw
-///     value sum, plus the peers' score spread on each chart and where the viewer stands.
-///     <para>
-///         Same peer definition as the projection (docs/design/pumbility-overhaul.md §4.8, D53):
-///         pools of the type within 500 below and 250 above the viewer's, full pool of the type
-///         both sides, viewer excluded.
-///         Configure <c>CatalogProbe:ConnectionString</c> or SCORETRACKER_CATALOG_CONNECTION;
-///         SCORETRACKER_PUMBILITY_PROBE_USER picks the player. Read-only.
-///     </para>
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed class PumbilityPeerPoolProbeTests
 {
@@ -68,13 +55,11 @@ public sealed class PumbilityPeerPoolProbeTests
         var rung = Phoenix2PumbilityLevel.From(MixEnum.Phoenix2, mine.SkillRating);
         _output.WriteLine($"=== {userId} · total {mine.SkillRating:F2} · rung {rung.Index} ({rung.Gem} {rung.Level}) · singles pool {mine.SinglesRating:F2} · doubles pool {mine.DoublesRating:F2} ===");
 
-        // The peers of either type, for the merged-fifty split exported after the loop.
         var unionPeers = new HashSet<Guid>();
         foreach (var chartType in new[] { ChartType.Single, ChartType.Double })
         {
             _output.WriteLine("");
             _output.WriteLine($"----- {chartType} -----");
-            // The window on the pool of the type (D53), the viewer out.
             var myPoolTotal = chartType == ChartType.Single ? mine.SinglesRating : mine.DoublesRating;
             var candidates = (await stats.GetPlayersByPoolOfType(mix, chartType,
                     myPoolTotal - PeerGroup.PumbilityWindowBelow, myPoolTotal + PeerGroup.PumbilityWindowAbove,
@@ -87,8 +72,6 @@ public sealed class PumbilityPeerPoolProbeTests
                 .Where(s => charts.ContainsKey(s.ChartId))
                 .ToArray();
 
-            // Every player's priced records of the type, then their pool: the top fifty above zero,
-            // in rank order. Same rule as PumbilityPeers.TopPool, kept ordered here.
             var pools = new Dictionary<Guid, (Guid ChartId, double Rating)[]>();
             var byPlayer = records.GroupBy(r => r.UserId).ToDictionary(g => g.Key, g => g.ToArray());
             foreach (var (player, rows) in byPlayer)
@@ -109,8 +92,6 @@ public sealed class PumbilityPeerPoolProbeTests
             _output.WriteLine($"viewer pool: {(viewerLit ? "full" : $"{byPlayer.GetValueOrDefault(userId)?.Length ?? 0} records, dark")}; peers with a full pool: {peers.Count}");
             if (peers.Count == 0) continue;
 
-            // Borda: #1 in a peer's pool = 50 points, #50 = 1. Count: peers holding it at all.
-            // Value: the PUMBILITY the chart supplies the band in total.
             var borda = new Dictionary<Guid, int>();
             var count = new Dictionary<Guid, int>();
             var value = new Dictionary<Guid, double>();
@@ -128,7 +109,6 @@ public sealed class PumbilityPeerPoolProbeTests
                 }
             }
 
-            // Score spread among peers who PLAYED it (any non-broken record), not only pool holders.
             var peerScores = records.Where(r => peers.Contains(r.UserId))
                 .GroupBy(r => r.ChartId)
                 .ToDictionary(g => g.Key, g => g.Select(r => (int)r.Score).OrderBy(s => s).ToArray());
@@ -162,7 +142,6 @@ public sealed class PumbilityPeerPoolProbeTests
                     $"{place,3} {Trim(chart.Song.Name, 36),-36} {chart.Type.ToString()[0]}{(int)chart.Level,-3} {points,6} {100.0 * points / totalBorda,5:F1}% {count[chartId],5} {bestRank[chartId],5} {played.Length,6} {median,-5} {iqr,-11} {you,-14} {inPool}");
             }
 
-            // How level-sorted is it? Borda mass by level, and the three orderings' top-50 overlap.
             _output.WriteLine("");
             _output.WriteLine("Borda mass by level: " + string.Join("  ", borda
                 .GroupBy(kv => (int)charts[kv.Key].Level)
@@ -176,9 +155,6 @@ public sealed class PumbilityPeerPoolProbeTests
             var topValue = value.OrderByDescending(kv => kv.Value).Take(50).Select(kv => kv.Key).ToHashSet();
             _output.WriteLine($"top-50 overlap: Borda∩Count {topBorda.Intersect(topCount).Count()}, Borda∩Value {topBorda.Intersect(topValue).Count()}, Count∩Value {topCount.Intersect(topValue).Count()}");
 
-            // Variability: the IQR width (Q3 − Q1, points) among peers who played it, five or more
-            // of them, σ-banded across the charts on the page — the tier-list technique applied to
-            // spread rather than count. Raw and log, so the skew is visible before a cut is picked.
             var widths = peerScores
                 .Where(kv => kv.Value.Length >= 5 && borda.ContainsKey(kv.Key))
                 .Select(kv => (kv.Key, Width: Percentile(kv.Value, .75) - Percentile(kv.Value, .25)))
@@ -204,10 +180,6 @@ public sealed class PumbilityPeerPoolProbeTests
                 }
             }
 
-            // What the Play page's target list would hold from the same evidence: the peers' median
-            // priced as the projection prices it (ExpectedPlateForScore), against the type's own
-            // bar — and how many of those targets are held in no peer's pool, i.e. would not appear
-            // on a page built from pool holdings.
             var myRatingOf = byPlayer.GetValueOrDefault(userId, Array.Empty<UserPhoenixScore>())
                 .ToDictionary(r => r.ChartId, r => scoring.GetScore(charts[r.ChartId], r.Score, r.Plate ?? PhoenixPlate.RoughGame, r.IsBroken));
             var typeBar = myPool != null ? myPool[^1].Rating : 0;
@@ -232,17 +204,11 @@ public sealed class PumbilityPeerPoolProbeTests
             _output.WriteLine("  top-10 targets: " + string.Join(", ", top100.Take(10)
                 .Select(t => $"{Trim(charts[t.Key].Song.Name, 20)} {charts[t.Key].Type.ToString()[0]}{(int)charts[t.Key].Level} +{t.Gain:F1} hold {count.GetValueOrDefault(t.Key)}")));
 
-            // The shipping page's own list for this pool, so the mock carries the REAL Play rows
-            // (peer-projected AND carried Phoenix 1) and the probe's arithmetic can be checked
-            // against them.
             var page = await services.GetRequiredService<IMediator>().Send(new GetPumbilityPageQuery(userId, mix, chartType), CancellationToken.None);
             var shipping = page.Targets;
             _output.WriteLine($"  shipping Play list ({chartType} pool): {shipping.Count} rows — {shipping.Count(t => t.Source == TargetSource.Peers)} peer-projected, {shipping.Count(t => t.Source == TargetSource.Phoenix1)} carried from Phoenix 1; " +
                               $"peer rows also in the probe's target set: {shipping.Count(t => t.Source == TargetSource.Peers && targets.Any(x => x.Key == t.ChartId))}; carried rows held by ≥1 peer: {shipping.Count(t => t.Source == TargetSource.Phoenix1 && count.ContainsKey(t.ChartId))}");
 
-            // Mock export: everything a page mock renders from, when SCORETRACKER_PROBE_OUT names a
-            // directory. Tiers come from the real processor (log-scaled, the PUMBILITY lens's rule);
-            // variability from the five log bands above; the roster carries only what the page would.
             if (Environment.GetEnvironmentVariable("SCORETRACKER_PROBE_OUT") is { Length: > 0 } outDir)
             {
                 var tiers = TierListProcessor.ProcessIntoLogScaledTierList("Peers", borda)
@@ -287,8 +253,6 @@ public sealed class PumbilityPeerPoolProbeTests
                             expectedValue = expectedValue.TryGetValue(kv.Key, out var ev) ? (double?)ev : null
                         };
                     }).ToArray(),
-                    // Targets the Play page would list that no peer HOLDS (they scored it, it just
-                    // never made a pool) — the rows a holdings-based page would lose.
                     unheldTargets = top100.Where(t => !count.ContainsKey(t.Key)).Select(t => new
                     {
                         id = t.Key, name = charts[t.Key].Song.Name.ToString(), type = charts[t.Key].Type.ToString(), level = (int)charts[t.Key].Level,
@@ -297,7 +261,6 @@ public sealed class PumbilityPeerPoolProbeTests
                         variability = Variability(t.Key)
                     }).ToArray(),
                     typeBar,
-                    // The viewer's To-Do list, so the mock can wear the tier list's dashed-blue ring.
                     toDo = (await services.GetRequiredService<IChartListRepository>().GetSavedChartsByUser(userId, CancellationToken.None))
                         .Where(sc => sc.ListType == ChartListType.ToDo).Select(sc => sc.ChartId).Distinct().ToArray(),
                     playList = shipping.Select(t => new
@@ -316,8 +279,6 @@ public sealed class PumbilityPeerPoolProbeTests
                         level = (int)charts[c.ChartId].Level, image = charts[c.ChartId].Song.ImagePath.ToString(),
                         myScore = myScores[c.ChartId], myPoolRank = myRank[c.ChartId], rating = c.Rating
                     }).ToArray(),
-                    // The viewer's priced records of the type in rank order (a short pool included), so
-                    // the frame's totals and bar can be rebuilt for All / Singles / Doubles.
                     myPool = byPlayer.GetValueOrDefault(userId, Array.Empty<UserPhoenixScore>())
                         .Select(r => (r.ChartId, Rating: scoring.GetScore(charts[r.ChartId], r.Score, r.Plate ?? PhoenixPlate.RoughGame, r.IsBroken), Score: (int)r.Score, r.Plate))
                         .Where(r => r.Rating > 0).OrderByDescending(r => r.Rating).Take(PeerGroup.PumbilityPoolSize)
@@ -357,7 +318,6 @@ public sealed class PumbilityPeerPoolProbeTests
                 _output.WriteLine($"exported {path}");
             }
 
-            // Where the viewer's own pool sits against the band's consensus.
             if (myPool != null)
             {
                 var consensusRankOf = ranked.Select((kv, i) => (kv.Key, Rank: i + 1)).ToDictionary(x => x.Key, x => x.Rank);
@@ -374,10 +334,6 @@ public sealed class PumbilityPeerPoolProbeTests
             }
         }
 
-        // The peers' average singles/doubles split of their MERGED fifty — what the Breakdown
-        // page's second composition bar draws (PUMBILITY doc, round nine part two). Each peer's
-        // records of both types, priced, merged, the top fifty taken and split by type; then the
-        // average over the peers who hold a full fifty. Mock export only, read-only like the rest.
         if (unionPeers.Count > 0 && Environment.GetEnvironmentVariable("SCORETRACKER_PROBE_OUT") is { Length: > 0 } splitDir)
         {
             var byPeer = new Dictionary<Guid, List<(ChartType Type, double Rating)>>();

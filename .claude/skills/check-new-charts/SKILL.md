@@ -7,7 +7,7 @@ description: Check @PUMPITUPOfficial on YouTube for new Pump It Up chart videos 
 
 Automates the owner's most-hated maintenance task: finding newly released songs/charts and
 producing the upload blob for `/Admin/BulkAddCharts` (schema + tool behavior:
-[docs/design/new-charts-json.md](../../../docs/design/new-charts-json.md)). PowerShell 5.1
+[docs/specs/catalog/bulk-add-charts.md](../../../docs/specs/catalog/bulk-add-charts.md)). PowerShell 5.1
 scripts in `scripts/` (plus two standard-library Python emitters for the SQL paths), glued by
 durable state. **The watermark IS the diff** — no catalog sweep is needed to find new videos,
 only to refresh the oracle.
@@ -73,7 +73,7 @@ secret values**), rotates `catalog.csv`, and appends new-to-the-site songs to th
   15 whose chart videos say `Steam Link Exclusive Track` plus two teaser songs that were RISE
   songs first; v1.03.0 brought 5 (three Steam-link, two teaser). BulkAddCharts checks only Phoenix
   and Phoenix 2 names, so it would create a second copy of each. Their arcade charts go in by SQL
-  on the existing songs, the RISE catalog way (docs/design/rise.md D7/D8): an arcade single joins
+  on the existing songs, the RISE catalog way (CATALOG-005, CATALOG-008): an arcade single joins
   the RISE single it was ported from, matched in order; a double, co-op or single RISE lacks is a
   new chart debuting in Phoenix 2. `rise-songs-sql.py` emits that script (it stops on a pairing it
   cannot make by the one-level rule). Keep these songs in `oracle.json`; the emitter records them
@@ -95,7 +95,7 @@ secret values**), rotates `catalog.csv`, and appends new-to-the-site songs to th
   closing checks expect, a second run changes nothing, and a sabotaged run (a second copy, a moved
   RISE level, a taken Korean title) stops with nothing written.
 - **A site chart Andamiro never filmed** (Until Defined CO-OP x2, v1.02.0) takes a roster channel's
-  video (docs/design/chart-video-sourcing.md) with that channel's canonical `channelName`. Add the
+  video with that channel's canonical `channelName`. Add the
   song to the blob by hand and to `shipped.json` with every chart; the builder then lists it as
   shipped instead of deferring it forever.
 - **Read the report top to bottom.** `FLAG` lines are decisions the script made for you
@@ -110,23 +110,22 @@ secret values**), rotates `catalog.csv`, and appends new-to-the-site songs to th
   (`The 1st Content Update Teaser (V1.01.0)`), the BGA descriptions (`ver.1.01.0 Released Song`)
   and the per-version playlist (`[PIU PHOENIX 2] v1.01.0 - STEP CHART VIDEO (…)`) do. Tell the
   owner which version the batch belongs to and its Korean notice date, so the BulkAddCharts
-  Version picker gets the right row (docs/design/chart-versions.md §6).
+  Version picker gets the right row (BULKADD-008, BULKADD-011, VERSION-001).
 - **Name each song's channel.** The patch's update notice (piugame.com
   `/phoenix2_notice?sca=update`, "PIU PHOENIX 2 v1.03.0 update Notice", posted on release day)
   prints every new song's `Category` — ORIGINAL, K-POP, WORLD MUSIC, XROSS — and
   `fetch-notice.py` reads it; the per-version playlists carry the same in the title's parenthesis
   but appear weeks later. The blob's song `channel` field takes the enum name (`Original`,
   `KPop`, `WorldMusic`, `Xross`; Phoenix 2 has no J-Music). A song neither source names gets no
-  channel and a FLAG line; the admin tool imports it with none and warns
-  (docs/design/song-channels.md §6). The RISE-path SQL writes no channel, so its songs' rows come
+  channel and a FLAG line; the admin tool imports it with none and warns.
+  The RISE-path SQL writes no channel, so its songs' rows come
   from `channels-sql.py` for the same batch date, run after it.
 - **The Steam-link songs sit in a channel PIU Scores does not have yet.** The notice's "STEAM
   LINK - 'R!SE Vol.1' Arcade Charts Added" section puts them in the arcade's **R!SE Vol.1**
   channel (v1.02.0's 15, v1.03.0's 4); the tracker's five are Original, K-Pop, World Music,
   J-Music, Xross. The owner ruled on 2026-11-24 that R!SE Vol.1 is a channel; until the app has
   the value, they ship with no channel and a FLAG, and `channels-sql.py` leaves them out. The notice's "Rise Charts Added … RISE MIX"
-  section is RISE's own charts on the arcade, which Phoenix 2 does not carry (docs/design/rise.md
-  D8); `fetch-notice.py` skips it.
+  section is RISE's own charts on the arcade, which Phoenix 2 does not carry (CATALOG-008); `fetch-notice.py` skips it.
 - **The notice's step-chart list is Andamiro's own list of the patch's charts.** `fetch-notice.py`
   checks it against `shipped.json` song by song (v1.02.0 and v1.03.0: every song matched). A
   mismatch is a missing or extra video — check it before handing over.

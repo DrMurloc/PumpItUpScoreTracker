@@ -50,19 +50,11 @@ internal sealed class EFHardmodeRatingRepository : IHardmodeRatingRepository
         await database.SaveChangesAsync(cancellationToken);
     }
 
-    /// <summary>
-    ///     Zeroes the mix. A bulk update rather than a load-and-write: this touches every row on
-    ///     the mix and the alternative is materialising the whole stats table to set four columns.
-    /// </summary>
     public async Task Clear(MixEnum mix, CancellationToken cancellationToken)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
         var mixId = MixIds.For(mix);
         await database.Set<PlayerStatsEntity>()
-            // Every column this resets is named here. Today combined >= either type, so the two
-            // per-type ratings could not be non-zero alone - but that is an invariant of the one
-            // writer, not of the schema, and a predicate that does not name what it clears leaves
-            // a stale rating on the board forever the day that stops holding.
             .Where(e => e.MixId == mixId && (e.HardmodeRating > 0 || e.HardmodeChartsHeld > 0
                                              || e.HardmodeSinglesRating > 0
                                              || e.HardmodeDoublesRating > 0
@@ -77,24 +69,10 @@ internal sealed class EFHardmodeRatingRepository : IHardmodeRatingRepository
                 .SetProperty(x => x.HardmodeDoublesChartsHeld, 0), cancellationToken);
     }
 
-    /// <summary>
-    ///     The board, best first, carrying the held count OF THE SELECTED POOL beside its total.
-    ///     Only accounts the census found something for appear: a zero is not a standing.
-    ///     <para>
-    ///         Built for the viewer (D17): a private account is on its own board and nobody
-    ///         else's, so the filter runs in SQL and a stranger's private row is never
-    ///         materialised here at all. Places number over what came back, which is why they are
-    ///         viewer-shaped. The board no longer says how many it left out (D25).
-    ///     </para>
-    /// </summary>
     public async Task<HardmodeBoardRecord> GetBoard(MixEnum mix, ChartType? pool, Guid? viewerId,
         CancellationToken cancellationToken)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        // Guid.Empty stands in for an anonymous viewer rather than comparing against a nullable:
-        // SQL's three-valued logic makes `stats.UserId = NULL` unknown rather than false, so the
-        // "or it is your own row" arm would never fire. Public rows still come back on the other
-        // arm, which is why this reads as correct until a private viewer loses their own row.
         var viewer = viewerId ?? Guid.Empty;
 
         var rows = await VisibleTo(database, mix, viewer)
@@ -116,18 +94,6 @@ internal sealed class EFHardmodeRatingRepository : IHardmodeRatingRepository
             rows.Select((r, i) => new HardmodeBoardRow(i + 1, r.UserId, r.Hardmode, r.Held)).ToArray());
     }
 
-    /// <summary>
-    ///     The stats rows one viewer's board is allowed to draw on: public accounts, plus their
-    ///     own (D17). Every read this page makes starts here, which is what keeps the standing
-    ///     strip's "#N of M" honest against the rows printed under it — a field counted over a
-    ///     different population would disagree with the list and look like a rounding quirk.
-    ///     <para>
-    ///         The join and the filter are one expression so a private row is excluded in SQL
-    ///         rather than after materialising, and the pool's own column is left to the caller:
-    ///         a projection this returned could not then be filtered, since EF cannot translate a
-    ///         predicate over a constructor-projected type.
-    ///     </para>
-    /// </summary>
     private static IQueryable<PlayerStatsEntity> VisibleTo(ChartAttemptDbContext database, MixEnum mix,
         Guid viewer)
     {
@@ -138,20 +104,10 @@ internal sealed class EFHardmodeRatingRepository : IHardmodeRatingRepository
             select stats;
     }
 
-    /// <summary>
-    ///     Two aggregates rather than a materialised board: how many stand above you, and how
-    ///     many stand at all. Ties share a place, which the board's own index-based numbering
-    ///     does not — on a float pool total that is a theoretical difference, and the competition
-    ///     ranking is the more defensible of the two anyway.
-    /// </summary>
     public async Task<(int Place, int Field)?> GetStanding(MixEnum mix, ChartType? pool, Guid userId,
         CancellationToken cancellationToken)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        // The population this player's own board shows them, not every rated account: a place
-        // measured against people they cannot see would print a field the rows contradict (D17).
-        // Their own row is in it whether or not they are public — that is the exception the rule
-        // is built around.
         var rated = VisibleTo(database, mix, userId)
             .Select(e => new
             {

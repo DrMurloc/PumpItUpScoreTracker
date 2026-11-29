@@ -16,10 +16,11 @@ namespace ScoreTracker.Tests.ArchitectureTests;
 /// </summary>
 public sealed class ViewPersistenceTests
 {
-    // Relative to the folder holding ScoreTracker.sln, which is itself named ScoreTracker.
     private const string Page = @"ScoreTracker\Pages\TierLists\ChartSkills.razor";
 
     [Fact]
+    [Trait("Verifies", "PERSTL-008")]
+    [Trait("Verifies", "TIERS-025")]
     public void EveryViewTheTierListOffersSurvivesAReload()
     {
         var source = File.ReadAllText(Path.Combine(FindSolutionRoot(), Page));
@@ -30,8 +31,6 @@ public sealed class ViewPersistenceTests
             .Select(m => m.Groups[1].Value)
             .ToHashSet();
 
-        // Every literal the markup hands ChangeGrouping. The signed-out/signed-in pair on My
-        // Scores is a ternary, so both arms get picked up by matching each string in the call.
         var offered = Regex.Matches(source, @"ChangeGrouping\(([^)]*)\)")
             .SelectMany(m => Regex.Matches(m.Groups[1].Value, "\"([^\"]+)\"")
                 .Select(s => s.Groups[1].Value))

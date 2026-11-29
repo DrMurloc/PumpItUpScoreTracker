@@ -20,11 +20,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     How the supplemented reading renders (docs/design/supplemented-leaderboards.md §8): the
-///     marker that has to survive alongside the you/community glow, the note Popularity shows
-///     because it cannot honour the switch, and the flag actually reaching the queries.
-/// </summary>
 public sealed class SupplementedReadingTests : ComponentTestBase
 {
     private readonly Mock<IMediator> _mediator = new();
@@ -35,7 +30,6 @@ public sealed class SupplementedReadingTests : ComponentTestBase
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartScoringLevelsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, double>());
-        // The glow reader short-circuits when signed out; the signed-in fact below needs both.
         _mediator.Setup(m => m.Send(It.IsAny<GetMyCommunitiesQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<CommunityOverviewRecord>());
         _mediator.Setup(m => m.Send(It.IsAny<GetMyRivalsQuery>(), It.IsAny<CancellationToken>()))
@@ -54,6 +48,8 @@ public sealed class SupplementedReadingTests : ComponentTestBase
             .ReturnsAsync(new OfficialRankingsRecord(Week, true, rows));
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-007")]
+    [Trait("Verifies", "SUPPL-004")]
     public void ASupplementedRowWearsTheRailAndTheChip()
     {
         SetRankings(new OfficialRankingRecord(1, null, Player(1, "HHARDDOG#3706", true), 1014.02m, 12, null));
@@ -67,6 +63,8 @@ public sealed class SupplementedReadingTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-007")]
+    [Trait("Verifies", "SUPPL-004")]
     public void AnOfficialRowWearsNeither()
     {
         SetRankings(new OfficialRankingRecord(1, null, Player(1, "SUNNY#1", false), 1043.87m, 40, null));
@@ -79,11 +77,8 @@ public sealed class SupplementedReadingTests : ComponentTestBase
         Assert.DoesNotContain("olb-supp-chip", cut.Markup);
     }
 
-    /// <summary>
-    ///     The reason the marker is an edge and not a background: a row can be supplemented and
-    ///     be yours at the same time, and losing either fact would be wrong.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "SUPPL-004")]
     public void YourOwnSupplementedRowKeepsBothTheGlowAndTheRail()
     {
         CurrentUser.SetupGet(u => u.IsLoggedIn).Returns(true);
@@ -101,6 +96,8 @@ public sealed class SupplementedReadingTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-007")]
+    [Trait("Verifies", "SUPPL-001")]
     public void TheReadingReachesTheQuery()
     {
         SetRankings(new OfficialRankingRecord(1, null, Player(1, "SUNNY#1", false), 1043.87m, 40, null));
@@ -114,6 +111,7 @@ public sealed class SupplementedReadingTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "POPULAR-015")]
     public void PopularitySaysWhyItCannotBeSupplemented()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetOfficialPopularityQuery>(), It.IsAny<CancellationToken>()))
@@ -131,6 +129,7 @@ public sealed class SupplementedReadingTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "POPULAR-015")]
     public void PopularityStaysQuietInTheOfficialReading()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetOfficialPopularityQuery>(), It.IsAny<CancellationToken>()))

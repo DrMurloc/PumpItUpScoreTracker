@@ -3,15 +3,6 @@ using ScoreTracker.Domain.Records;
 
 namespace ScoreTracker.Data.Clients;
 
-/// <summary>
-///     Turns a socket client's Connected / Disconnected transitions into a
-///     <see cref="BotGatewayStatus" />. Downtime is a duration on a monotonic clock, not a
-///     wall-clock stamp, so a clock adjustment can neither fake nor hide an outage; the
-///     timestamp source is injectable so the arithmetic tests without waiting.
-///     Discord.Net raises Disconnected on every cycle of its reconnect loop, so a repeat
-///     Disconnected keeps the original stamp — the clock counts from the drop, not from the
-///     latest failed attempt.
-/// </summary>
 public sealed class GatewayStateTracker
 {
     private readonly object _gate = new();
@@ -45,7 +36,6 @@ public sealed class GatewayStateTracker
         }
     }
 
-    /// <summary>The socket is starting: not connected yet, and the downtime clock starts now.</summary>
     public void Starting()
     {
         lock (_gate)

@@ -2,13 +2,6 @@ using Microsoft.Data.Sqlite;
 
 namespace PumpoutExtractor;
 
-/// <summary>
-///     Reads a pump-out-sqlite3-dump database and resolves the state of the catalog
-///     at any game version via the `_derived_versionAncestor` chain: for a given
-///     version, the newest row along its ancestor chain wins — chart presence
-///     (`chartVersion` ops, DELETE = absent), ratings (`chartRatingVersion`), and
-///     slot/player labels (`chartLabelVersion` ops).
-/// </summary>
 public sealed class PumpoutDump
 {
     private const long DeleteOperation = 2;
@@ -93,7 +86,7 @@ public sealed class PumpoutDump
 
         var titles = Query("SELECT songId, languageId, title FROM songTitle",
                 r => (SongId: r.GetInt64(0), Lang: r.GetInt64(1), Title: r.GetString(2)))
-            .Where(t => t.Lang == 22) // English
+            .Where(t => t.Lang == 22)
             .GroupBy(t => t.SongId).ToDictionary(g => g.Key, g => g.First().Title);
         var artists = Query(
                 "SELECT sa.songId, a.internalTitle, sa.prefix FROM songArtist sa JOIN artist a ON a.artistId=sa.artistId ORDER BY sa.songId, sa.sortOrder",
@@ -205,10 +198,6 @@ public sealed class PumpoutDump
         return state;
     }
 
-    /// <summary>
-    ///     Versions of a mix, oldest first. Prime JE's versions are appended to Prime's
-    ///     (owner decision: JE is Prime).
-    /// </summary>
     private List<long> VersionsOf(MixMap.MixDef mix)
     {
         if (mix.PumpoutMixId is null) return new List<long>();
@@ -221,12 +210,6 @@ public sealed class PumpoutDump
             .ToList();
     }
 
-    /// <summary>
-    ///     Membership = the chart was available at ANY version of the mix ("ever
-    ///     available", owner decision — mid-mix removals stay recordable). The reported
-    ///     state (level/slot/players) is resolved at the LAST version where the chart
-    ///     was present in that mix.
-    /// </summary>
     public IEnumerable<Membership> MembershipsOf(MixMap.MixDef mix)
     {
         var lastState = new Dictionary<long, ChartState>();
@@ -240,12 +223,6 @@ public sealed class PumpoutDump
         return lastState.Select(kv => new Membership(kv.Key, mix.PumpoutMixId!.Value, kv.Value));
     }
 
-    /// <summary>
-    ///     The first version of a mix each chart is present in — the chart's release within that
-    ///     mix (docs/design/chart-versions.md §5). Walked oldest-first, so a chart that was in the
-    ///     mix from its launch reads the launch build, and Prime JE's versions, appended after
-    ///     Prime's own, only ever claim charts Prime itself never had (owner decision D8).
-    /// </summary>
     public IEnumerable<(long ChartId, string VersionTitle, bool IsPrimeJe)> FirstPresenceOf(MixMap.MixDef mix)
     {
         var seen = new HashSet<long>();
@@ -259,7 +236,6 @@ public sealed class PumpoutDump
         }
     }
 
-    /// <summary>State of every present chart at the FINAL version of a mix (used for prod matching against current catalogs).</summary>
     public IReadOnlyDictionary<long, ChartState> FinalStateOf(MixMap.MixDef mix)
     {
         var versions = VersionsOf(mix);
@@ -298,7 +274,6 @@ public sealed class PumpoutDump
         return upper[0] + upper[1..].ToLowerInvariant();
     }
 
-    /// <summary>Every (mode, level) a chart has ever been rated at, across all versions — the any-era hit-test for duplicate-proof matching.</summary>
     public IReadOnlyDictionary<long, HashSet<(string Mode, long Level)>> AllEraLevels()
     {
         var result = new Dictionary<long, HashSet<(string, long)>>();
@@ -314,7 +289,6 @@ public sealed class PumpoutDump
         return result;
     }
 
-    /// <summary>Last-known (mode, level, slot, players) of a chart across the whole timeline — used for Chart.Level on cut-content inserts.</summary>
     public PumpoutDump.ChartState LastKnownState(long chartId)
     {
         foreach (var mix in MixMap.All.Reverse())
@@ -331,10 +305,6 @@ public sealed class PumpoutDump
         return new ChartState(null, null, null, 1);
     }
 
-    /// <summary>
-    ///     Debut mix per chart: earliest non-DELETE appearance, preferring mainline
-    ///     mixes (Infinity never wins attribution; JE maps to Prime).
-    /// </summary>
     public IReadOnlyDictionary<long, Debut> Debuts()
     {
         var result = new Dictionary<long, Debut>();
@@ -344,7 +314,7 @@ public sealed class PumpoutDump
                 .Select(o =>
                 {
                     var (mixId, _, versionSort) = _versions[o.VersionId];
-                    if (mixId == MixMap.PrimeJePumpoutId) mixId = 1; // JE is Prime
+                    if (mixId == MixMap.PrimeJePumpoutId) mixId = 1;
                     return (MixId: mixId, MixSort: _mixSortOrders[mixId], VersionSort: versionSort);
                 })
                 .OrderBy(x => x.MixSort).ThenBy(x => x.VersionSort)

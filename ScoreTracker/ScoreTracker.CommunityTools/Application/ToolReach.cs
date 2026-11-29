@@ -3,19 +3,8 @@ using ScoreTracker.Domain.SecondaryPorts;
 
 namespace ScoreTracker.CommunityTools.Application;
 
-/// <summary>
-///     Who a tool can reach. A tool takes players beyond its maker only while the maker has a Discord
-///     account linked, and every read of a tool's players comes through here so that rule is applied
-///     in one place: Connect, the directory, a player's connections, the API's access checks, the
-///     webhook fan-out, the invite preview and the player counts.
-///     <para>
-///         The link is read through <see cref="IUserReader" /> — accounts and their sign-ins belong
-///         to Identity — and the repository is handed the answer rather than asked to find it.
-///     </para>
-/// </summary>
 internal sealed class ToolReach
 {
-    /// <summary>The sign-in provider whose link makes a maker reachable.</summary>
     public const string DiscordProvider = "Discord";
 
     private readonly IToolRepository _tools;
@@ -27,7 +16,6 @@ internal sealed class ToolReach
         _users = users;
     }
 
-    /// <summary>The Discord user id each of these makers has linked. Makers with none are absent.</summary>
     public async Task<IReadOnlyDictionary<Guid, string>> DiscordAccounts(IEnumerable<Guid> makerIds,
         CancellationToken cancellationToken)
     {
@@ -61,11 +49,6 @@ internal sealed class ToolReach
         return (await ReadablePlayerIds(toolId, cancellationToken)).Contains(userId);
     }
 
-    /// <summary>
-    ///     How many <b>other</b> people this tool can read. The maker is auto-granted a share when
-    ///     they create it, so counting themselves would mean a brand-new tool reports one connected
-    ///     player and its own maker is blocked from entering session mode by their own consent.
-    /// </summary>
     public async Task<int> CountConnectedPlayers(Tool tool, bool takesPlayers, CancellationToken cancellationToken)
     {
         return (await _tools.GetReadablePlayerIds(tool.Id, takesPlayers, cancellationToken))
@@ -85,7 +68,6 @@ internal sealed class ToolReach
         return (await ReadablePlayerIds(toolId, cancellationToken)).Count(id => id != owner.Value);
     }
 
-    /// <summary>Every tool a player's data is currently reachable by, direct grants and the pool alike.</summary>
     public async Task<IReadOnlyList<Guid>> ToolIdsReading(Guid userId, CancellationToken cancellationToken)
     {
         var reaching = await _tools.GetToolsReaching(userId, cancellationToken);

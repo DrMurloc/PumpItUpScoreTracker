@@ -8,20 +8,10 @@
 @namespace ScoreTracker.Web.Components
 @inject ScoreColorPreferences Preferences
 
-@* The session's flagged scores as jacket cards — one per chart (D41): a pass and its later
-   upscore are one story, so their captures merge (flags OR'd, richest detail) onto the final
-   score. The rarity ring and score colour come from the same percentile that colours rows;
-   the PUMBILITY gain wears the established chip (PumbilityDelta in the tier-card corner
-   classes) on the score line (D48); the card itself opens chart details exactly as a row's
-   name does. Never padded: a session with nothing flagged never reaches this component. *@
 <div class="hl-cards" data-testid="session-highlight-cards">
     @foreach (var card in Cards)
     {
         <div class="hl-card @RingClass(card)" data-testid="session-highlight-card">
-            @* The JACKET is the way into chart details — the tier card's own affordance. A
-               whole-card target made the judgement strip a near-miss away from a navigation
-               (owner, field test). Single quotes on purpose: Blazor sets attributes via the
-               DOM, so HTML entities are never decoded and would corrupt the CSS. *@
             <div class="hl-card-art" role="button" tabindex="0" data-testid="session-highlight-jacket"
                  style="background-image:url('@card.Score.Chart?.Song.ImagePath')"
                  aria-label="@card.Score.Chart?.Song.Name"
@@ -50,7 +40,6 @@
                                ShowStanding="false" OnOpenBoard="OnOpenBoard"></PeerScore>
                     @if (card.Score.Detail?.PumbilityGain is { } gain && gain > 0)
                     {
-                        @* The established gain chip, the Play page's own (D48). *@
                         <span class="tier-chart-card-corner pmb-corner-gain hl-card-gain"
                               title="@L["What this play added to your PUMBILITY"]">
                             <PumbilityDelta Value="gain"></PumbilityDelta>
@@ -58,9 +47,6 @@
                     }
                     @if (card.Score.Detail?.HardmodeGain is { } hardGain && hardGain > 0)
                     {
-                        @* Same chip in the Hardmode mark. Both appear together on a qualifying
-                           chart and the two numbers usually differ hard - a full PUMBILITY pool
-                           banks only what the play beat, a short Hardmode pool banks all of it. *@
                         <span class="tier-chart-card-corner hmd-corner-gain hl-card-gain"
                               title="@L["What this play added to your Hardmode pool"]">
                             <PumbilityDelta Value="hardGain"></PumbilityDelta>
@@ -68,8 +54,6 @@
                     }
                 </div>
                 <div class="hl-card-foot">
-                    @* The gained score says what a chip called "Upscore" only implied, and a
-                       new pass needs no label at all — the card IS the ceremony (field test). *@
                     @if (card.Score.Row is { Classification: ScoreEventClassification.Upscore,
                              PreviousBest: { } previous, Score: { } current } && current > previous)
                     {
@@ -86,8 +70,6 @@
                     }
                     @if (card.Score.Phoenix1Gain is { } phoenix1)
                     {
-                        @* Foot text rather than an art badge: the detail row is where the quiet
-                           facts live, in the standing line's own grey (field test). *@
                         <span class="hl-card-standing">@L["+{0} over P1", phoenix1.ToString("N0")]</span>
                     }
                 </div>
@@ -117,10 +99,6 @@
 
     protected override void OnParametersSet()
     {
-        // One card per chart: the newest flagged row carries the final score and judgements,
-        // the older capture's marks fold in — a pass's 🎯 belongs on the card even when a
-        // later upscore is the score it shows (D41). Order: hardest chart first, matching the
-        // section it replaced.
         Cards = Scores
             .Where(s => s.IsFlagged && !s.Row.IsBroken)
             .GroupBy(s => s.Row.ChartId)
@@ -141,12 +119,6 @@
             .ToArray();
     }
 
-    /// <summary>
-    ///     Field-wise, newer wins: the card is one chart's whole night, so the pass's attempts
-    ///     count survives beside the upscore's percentile rather than losing to whichever
-    ///     capture was "richer". The one exception is the PUMBILITY gain, which SUMS — each
-    ///     batch's gain is what that batch added, and the chart's night added both.
-    /// </summary>
     private static HighlightDetail? MergeDetail(HighlightDetail? older, HighlightDetail? newer)
     {
         if (older == null) return newer;
@@ -169,19 +141,12 @@
             newer.PumbilityGain == null && older.PumbilityGain == null
                 ? null
                 : (newer.PumbilityGain ?? 0) + (older.PumbilityGain ?? 0),
-            // Summed like its PUMBILITY twin: a pass and its later upscore are one story on one
-            // card, so the card owes the whole night's gain rather than the last capture's.
             newer.HardmodeGain == null && older.HardmodeGain == null
                 ? null
                 : (newer.HardmodeGain ?? 0) + (older.HardmodeGain ?? 0),
             newer.HardmodeRank ?? older.HardmodeRank);
     }
 
-    /// <summary>
-    ///     The card's ring is the rarity band of the live standing — the judgement spectrum's own
-    ///     vocabulary, so it only draws under that system; every other system paints the score and
-    ///     leaves the card's edge alone rather than mixing two ladders on one card.
-    /// </summary>
     private string RingClass(Card card)
     {
         if (_colors.System != ScoreColorSystem.JudgementSpectrum) return string.Empty;

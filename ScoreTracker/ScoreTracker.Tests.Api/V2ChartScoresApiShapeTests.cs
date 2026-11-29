@@ -20,11 +20,6 @@ using ScoreTracker.Web.Security;
 
 namespace ScoreTracker.Tests.Api;
 
-/// <summary>
-///     Scores on one chart across the players a credential may read. The row is the per-player
-///     score row with the player's identity in front of it, and the page never names a player who
-///     did not share.
-/// </summary>
 public sealed class V2ChartScoresApiShapeTests
 {
     private static readonly Guid ToolId = Guid.Parse("cccccccc-3333-3333-3333-333333333333");
@@ -41,7 +36,6 @@ public sealed class V2ChartScoresApiShapeTests
         _mediator.Setup(m => m.Send(It.IsAny<GetUsersByIdsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((GetUsersByIdsQuery q, CancellationToken _) =>
                 q.UserIds.Select(UserFor).ToArray());
-        // Phoenix 2 links the public user; only Phoenix links the private one — the fallback case.
         _mediator.Setup(m => m.Send(It.IsAny<GetLinkedOfficialPlayerTagsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((GetLinkedOfficialPlayerTagsQuery q, CancellationToken _) =>
                 (q.Mix == MixEnum.Phoenix2
@@ -98,6 +92,8 @@ public sealed class V2ChartScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-006")]
+    [Trait("Verifies", "SCOREAPI-011")]
     public async Task RowIsThePlayerScoreRowWithIdentityInFront()
     {
         SetupPool(ApiTestData.PublicUserId);
@@ -107,7 +103,6 @@ public sealed class V2ChartScoresApiShapeTests
 
         var result = await Controller(ToolId).GetScores(ApiTestData.ChartId1, "Phoenix");
 
-        // The formula's own answers, so the golden pins the shape and not a number retyped by hand.
         var score = PhoenixScore.From(978210);
         var pumbility = Math.Round(ScoringConfiguration.PumbilityScoring(MixEnum.Phoenix, true)
             .GetScore(ApiTestData.Chart1, score, PhoenixPlate.MarvelousGame, false), 2);
@@ -143,13 +138,13 @@ public sealed class V2ChartScoresApiShapeTests
               "next": null
             }
             """
-            // Serialized with the wire's own options: a "+" in a grade travels as +.
             .Replace("\"__GRADE__\"", JsonSerializer.Serialize(score.LetterGradeFor(MixEnum.Phoenix).GetName(),
                 new JsonSerializerOptions(JsonSerializerDefaults.Web)))
             .Replace("__PUMBILITY__", JsonSerializer.Serialize(pumbility)), result);
     }
 
     [Fact]
+    [Trait("Verifies", "SCOREAPI-010")]
     public async Task PassesRankAboveFailedBestsThenByScoreThenByPlayer()
     {
         SetupPool(ApiTestData.PublicUserId, ApiTestData.PrivateUserId, ThirdUserId);
@@ -168,11 +163,9 @@ public sealed class V2ChartScoresApiShapeTests
         Assert.Null(page.Data[2].Plate);
     }
 
-    /// <summary>
-    ///     The share gate is the id list handed to the ledger: a tool's pool, or the caller alone.
-    ///     Nobody outside it is ever asked for, so nobody outside it can be on the page.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "APIAUTH-007")]
+    [Trait("Verifies", "SCOREAPI-010")]
     public async Task AToolAsksForItsPoolAndAPersonalTokenForItselfAlone()
     {
         SetupPool(ApiTestData.PrivateUserId, ThirdUserId);
@@ -191,6 +184,7 @@ public sealed class V2ChartScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SCOREAPI-011")]
     public async Task GameTagFallsBackToThePhoenixLinkWhenPhoenix2HasNone()
     {
         SetupPool(ApiTestData.PrivateUserId);
@@ -205,6 +199,8 @@ public sealed class V2ChartScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-006")]
+    [Trait("Verifies", "SCOREAPI-002")]
     public async Task LegacyMixRowsCarryTheLegacyModelAndNoPumbility()
     {
         SetupPool(ApiTestData.PublicUserId);
@@ -218,6 +214,9 @@ public sealed class V2ChartScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-003")]
+    [Trait("Verifies", "APICONV-004")]
+    [Trait("Verifies", "SCOREAPI-010")]
     public async Task AChartNotInTheMixIs404AndMixIsRequired()
     {
         SetupPool(ApiTestData.PublicUserId);
@@ -232,6 +231,7 @@ public sealed class V2ChartScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-008")]
     public async Task PagesWalkTheWholeListAndACursorFromAnotherChartIsRejected()
     {
         SetupPool(ApiTestData.PublicUserId, ApiTestData.PrivateUserId, ThirdUserId);

@@ -8,9 +8,6 @@
 @inject NavigationManager NavManager
 @inject IMediator Mediator
 
-@* The export dialog (docs/design/charts-srp.md §2 Export): full column freedom lives
-   HERE, not on the page. Downloads the entire filtered set via the CSV endpoint, which
-   reuses the page's own query-string contract. *@
 <MudDialog Visible="Visible" VisibleChanged="VisibleChanged" Options="new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true }">
     <TitleContent>
         <MudText Typo="Typo.h6">@L["Export charts"]</MudText>
@@ -53,9 +50,6 @@
                         var count = captured.Expand(_metricNames).Count;
                         if (count == 0) continue;
                         var selected = _columns.Contains(captured.Key);
-                        @* Same two classes as a column chip — tier-chart-card-skill is where the
-                           rounding comes from, and omitting it left these square.
-                           srp-export-bundle carries no styling; it is the hook the tests select on. *@
                         <span class="srp-badge-opt tier-chart-card-skill srp-export-bundle @(selected ? "srp-badge-opt-sel" : "")"
                               role="button" tabindex="0" @onclick="() => ToggleColumn(captured.Key)">
                             @(selected ? "✓ " : string.Empty)@L[BundleLabel(captured.Key)]
@@ -89,11 +83,6 @@
 
     private HashSet<string> _columns = new(ChartExport.DefaultColumns, StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>
-    ///     Group membership only — which of a group's keys are offered is
-    ///     <see cref="ChartExport.ColumnsFor" />'s call, so the picker and the endpoint can
-    ///     never disagree about what a mix carries.
-    /// </summary>
     private static readonly (string Group, string[] Keys)[] Groups =
     {
         ("Chart columns", new[]
@@ -127,7 +116,6 @@
         }
     }
 
-    /// <summary>Catalog metric names, for the family counts. Cached behind the query.</summary>
     private IReadOnlyList<string> _metricNames = Array.Empty<string>();
 
     private int BundleColumnCount => ChartExport.Bundles.Sum(b => b.Expand(_metricNames).Count);
@@ -148,7 +136,6 @@
         await UiSettings.SetSetting(ColumnsSettingKey, string.Join(',', _columns));
     }
 
-    /// <summary>All-or-none for a group: anything unticked means the press ticks the rest.</summary>
     private async Task ToggleGroup(IReadOnlyList<string> keys)
     {
         if (keys.All(_columns.Contains)) _columns.ExceptWith(keys);
@@ -195,12 +182,10 @@
         }
     }
 
-    /// <summary>What the file will actually carry — the picks this mix offers, not every pick held.</summary>
     private int _selectedCount =>
         ChartExport.ColumnsFor(Mix).Count(c => _columns.Contains(c.Key))
         + ChartExport.Bundles.Where(b => _columns.Contains(b.Key)).Sum(b => b.Expand(_metricNames).Count);
 
-    /// <summary>Registry order, so the file's column order is stable regardless of click order.</summary>
     private IEnumerable<string> OrderedColumns =>
         ChartExport.ColumnsFor(Mix).Where(c => _columns.Contains(c.Key)).Select(c => c.Key)
             .Concat(ChartExport.Bundles.Where(b => _columns.Contains(b.Key)).Select(b => b.Key));

@@ -5,13 +5,6 @@
 @inject ICurrentUserAccessor CurrentUser
 @inject IUiSettingsAccessor UiSettings
 
-@* The Hardmode switch, directly under the Hardmode tab's number (docs/design/
-   hardmode-leaderboard.md D30) — where the Sessions banner sends you. The same setting as the
-   switch on /Account → Profile. It reads as a question while off and gets out of the way once on:
-   the number above it is real either way, so the only thing the switch decides is whether
-   Hardmode is also announced on your sessions, your Discord card and the feeds. Nothing for a
-   signed-out visitor, who has no switch; nothing until the setting is read, so it never flips on
-   the way in. *@
 @if (_read)
 {
     @if (_on)
@@ -51,10 +44,6 @@
         _read = true;
     }
 
-    /// <summary>
-    ///     Writes a value to switch it on and clears the key to switch it off: absence is off, so the
-    ///     default account costs no row (D30).
-    /// </summary>
     private async Task Set(bool on)
     {
         _saving = true;

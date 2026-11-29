@@ -5,13 +5,6 @@
 @using ScoreTracker.SharedKernel.ValueTypes
 @namespace ScoreTracker.Web.Components
 
-@* The PUMBILITY presence graph (docs/design/chart-presence-graph.md): per title, the share of its players
-   holding the chart in their top 50 above where it sits in those top 50s, with the rest of its folder as a
-   grey shadow behind. Titles across renders only for a host that allows it, and CSS shows it at the Desktop
-   rung; titles down renders everywhere and shows below that rung. HTML and CSS against percent positions,
-   no script: each title's tooltip renders hidden with the title and opens on hover, focus or tap. A chart
-   whose official ranking is crowded adds a callout, and a dashed extension past the share bar of every
-   title it undercounts (§8). *@
 @if (Presence is { } presence && Chart != null)
 {
     <div class="presence @(TitlesAcross ? "presence-can-cross" : null)" data-testid="chart-presence">
@@ -39,7 +32,6 @@
             <div class="presence-across" data-testid="presence-across">
                 @if (presence.Viewer is { } flag)
                 {
-                    @* The diamond marks a spot, so a chart outside your top 50 flags your column with the word alone. *@
                     <div class="presence-flag" style="--presence-columns:@presence.Columns.Count" aria-hidden="true">
                         <span class="presence-flag-you @(flag.Spot == null ? "is-word" : null)" style="grid-column:@(flag.Column + 2)">
                             @if (flag.Spot != null)
@@ -281,28 +273,17 @@
 }
 
 @code {
-    /// <summary>The chart's census reading. Null draws nothing: no census yet, or nobody on the ladder holds its folder.</summary>
     [Parameter] [EditorRequired] public ChartPumbilityPresenceRecord? Presence { get; set; }
 
-    /// <summary>The chart itself, which names its folder: other D23s for a D23.</summary>
     [Parameter] [EditorRequired] public Chart? Chart { get; set; }
 
-    /// <summary>
-    ///     Whether this host may turn the titles across at the Desktop rung. The chart page may; the dialog is
-    ///     never wide enough, so it keeps titles down and never renders the other layout.
-    /// </summary>
     [Parameter] public bool TitlesAcross { get; set; }
 
     private static readonly int[] SpotTicks = { 1, 10, 20, 30, 40, 50 };
 
-    /// <summary>
-    ///     The spot axis of a row, #1 first and #50 last, each with the class that limits it to one plot width:
-    ///     every ten where the plot has room, and #25 alone between the ends where it has not.
-    /// </summary>
     private static readonly (int Spot, string? Only)[] RowTicks =
         { (1, null), (10, "is-fine"), (20, "is-fine"), (25, "is-coarse"), (30, "is-fine"), (40, "is-fine"), (50, null) };
 
-    /// <summary>Where the share panel sits in the across layout, under its label.</summary>
     private const double ShareTopPx = 18;
 
     private const double ShareHeight = 64;
@@ -316,23 +297,16 @@
         return value.ToString("0.###", CultureInfo.InvariantCulture);
     }
 
-    /// <summary>How far down the spot panel a spot sits, #1 at the top.</summary>
     private static double Down(double spot)
     {
         return (spot - 1) / 49 * 100;
     }
 
-    /// <summary>How far along a row a spot sits, #50 at the left and #1 at the right.</summary>
     private static double Across(double spot)
     {
         return (50 - spot) / 49 * 100;
     }
 
-    /// <summary>
-    ///     The share panel reads half scale unless a title passes 45%, so a typical peak is not a sliver. A faded
-    ///     title only sets the scale when no solid title holds the chart: a title of two players reads 50% on one
-    ///     holder and would halve every other bar, so while a solid title holds it a faded bar stops at the top.
-    /// </summary>
     private static double ShareScale(ChartPumbilityPresenceRecord presence)
     {
         var solid = presence.Columns.Where(c => !c.IsThin && c.Share > 0).ToArray();
@@ -355,7 +329,6 @@
         return ShareTopPx + ShareHeight * (1 - ShareFraction(presence, share));
     }
 
-    /// <summary>How tall a title's share bar stands in its panel, as a percent: never under 3 once anyone holds the chart.</summary>
     private static double BarHeight(ChartPumbilityPresenceRecord presence, PumbilityPresenceColumn column)
     {
         return column.Share > 0 ? Math.Max(ShareFraction(presence, column.Share) * 100, 3) : 0;
@@ -394,7 +367,6 @@
         return named.Length == 1 ? named[0] : L["{0} and {1}", string.Join(", ", named[..^1]), named[^1]];
     }
 
-    /// <summary>The gems along the across layout, each with the column it starts at and how many it spans.</summary>
     private static IEnumerable<(Name Gem, int Start, int Size)> Gems(ChartPumbilityPresenceRecord presence)
     {
         var start = 0;
@@ -440,10 +412,6 @@
         return string.Join(", ", clauses.Select(c => c.Value)) + ".";
     }
 
-    /// <summary>
-    ///     The callout's body on a chart whose official ranking is crowded: the grade and score of the ranking's
-    ///     lowest place, and the lowest title whose count it can miss holders on.
-    /// </summary>
     private string? CrowdingNote(ChartPumbilityPresenceRecord presence)
     {
         if (presence.Crowding is not { } crowding ||
@@ -463,16 +431,8 @@
             : L["You're {0}: it isn't in your top 50.", title];
     }
 
-    /// <summary>
-    ///     One tooltip line and the class that sets it: a plain line, the undercount in the note's colour, a caveat in
-    ///     muted ink, or yours under a rule.
-    /// </summary>
     private readonly record struct TipLine(string Text, string Kind);
 
-    /// <summary>
-    ///     What a title's tooltip says, line by line: the share, whether it is undercounted, where it typically sits,
-    ///     the rating, the caveat, you.
-    /// </summary>
     private IReadOnlyList<TipLine> Lines(ChartPumbilityPresenceRecord presence, int index)
     {
         var column = presence.Columns[index];

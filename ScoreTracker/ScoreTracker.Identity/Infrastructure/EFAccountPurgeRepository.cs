@@ -8,20 +8,12 @@ namespace ScoreTracker.Identity.Infrastructure;
 
 internal sealed class EFAccountPurgeRepository : IAccountPurgeRepository
 {
-    /// <summary>
-    ///     Every table Identity keys to a user. These entities live in ScoreTracker.Data rather
-    ///     than this vertical — they predate the split and still hang off the shared context's
-    ///     DbSet properties — so AccountPurgeCoverageTests attributes Data's user-keyed types to
-    ///     this manifest. UserDataPurge executes it.
-    /// </summary>
     internal static readonly Type[] UserOwned =
     {
         typeof(UserApiTokenEntity),
         typeof(UserSettingsEntity),
         typeof(SavedChartEntity),
         typeof(ExternalLoginEntity),
-        // The envelope key for a remembered piugame password. Missing it left the one piece
-        // of a purged account's data that is actually a credential sitting in the table.
         typeof(UserImportCredentialKeyEntity)
     };
 

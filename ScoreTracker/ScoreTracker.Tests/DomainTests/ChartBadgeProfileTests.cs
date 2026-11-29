@@ -7,20 +7,8 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     The seam between the banked metric rows and the chip engine. Every other test in this
-///     folder builds a <see cref="ChartBadgeProfile" /> through its constructor, which is exactly
-///     how Speed and Longest run could ship green and inert: their metrics were banked, the rules
-///     read them, and <see cref="ChartBadgeProfile.From" /> dropped both on the floor in between
-///     because its filter set never named them (field test, 2026-08-26).
-/// </summary>
 public sealed class ChartBadgeProfileTests
 {
-    /// <summary>
-    ///     Scalars the identity engine deliberately does not read, each with the reason. Shrink
-    ///     only: adding a metric constant means deciding which side of this line it falls on, and
-    ///     the silent failure this test exists to catch is a metric that lands on neither.
-    /// </summary>
     private static readonly IReadOnlyDictionary<string, string> NotReadByTheEngine =
         new Dictionary<string, string>(StringComparer.Ordinal)
         {
@@ -36,10 +24,6 @@ public sealed class ChartBadgeProfileTests
             [PiuCenterMetrics.PackIsPhoenix] = "which mix's simfile was analyzed — provenance"
         };
 
-    /// <summary>
-    ///     Peakiness and duration land on their own properties rather than the geometry bag, so
-    ///     they are read out separately below.
-    /// </summary>
     private static readonly IReadOnlySet<string> ReadOntoTheirOwnProperty =
         new HashSet<string>(StringComparer.Ordinal)
             { PiuCenterMetrics.CruxPeakiness, PiuCenterMetrics.CruxDuration };
@@ -52,7 +36,6 @@ public sealed class ChartBadgeProfileTests
             .GetFields(BindingFlags.Public | BindingFlags.Static | BindingFlags.NonPublic)
             .Where(f => f.IsLiteral && f.FieldType == typeof(string))
             .Select(f => (string)f.GetRawConstantValue()!)
-            // The prefixed families are keyed per badge and have their own dictionaries.
             .Where(name => !name.EndsWith(":", StringComparison.Ordinal))
             .ToArray();
 
@@ -72,11 +55,8 @@ public sealed class ChartBadgeProfileTests
         Assert.Equal(1m, profile.CruxDuration);
     }
 
-    /// <summary>
-    ///     The two the seam actually swallowed, named outright: a generic scan is only as good as
-    ///     its exemption list, and these are the ones a future exemption must not quietly cover.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-008")]
     public void SpeedAndTheLongestRunReadTheMetricsTheyAreMeasuredFrom()
     {
         var chartId = Guid.NewGuid();
@@ -92,12 +72,8 @@ public sealed class ChartBadgeProfileTests
         Assert.Equal(40m, profile.GeometryOf(PiuCenterMetrics.SustainTime));
     }
 
-    /// <summary>
-    ///     §3.9. The share is every judgement that is not a banked tap row, over the mix's
-    ///     judged total — Iolite Sky D20's 156 steps inside 1,000 notes. The file's own tick
-    ///     list (848) comfortably accounts for the 844 inferred, so the reading is believed.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-009")]
     public void TheNoteCountDerivesTheHoldShareFromTheBankedStepCount()
     {
         var chartId = Guid.NewGuid();
@@ -111,14 +87,8 @@ public sealed class ChartBadgeProfileTests
         Assert.True(profile.HoldsAreCredible);
     }
 
-    /// <summary>
-    ///     §3.9. Destination SHORT CUT D20: 278 banked taps against a judged 803 infers 525
-    ///     holds, from a file whose own hold list totals 123 ticks. The two numbers cannot both
-    ///     be true, so the file is not the shipped chart and the high claim must stay silent —
-    ///     a wrong file always errs by INFLATING the holds, because its missing steps read as
-    ///     ticks.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-009")]
     public void AFileThatCannotAccountForTheInferredHoldsIsNotBelieved()
     {
         var chartId = Guid.NewGuid();
@@ -132,12 +102,8 @@ public sealed class ChartBadgeProfileTests
         Assert.NotNull(profile.GeometryOf(PiuCenterMetrics.HoldShare));
     }
 
-    /// <summary>
-    ///     §3.9. God Mode S4's file carries more taps than the game judges notes — an
-    ///     arithmetically impossible file says NOTHING about holds, rather than something
-    ///     extreme. And with no note count at all, the profile is untouched.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "SKILLS-009")]
     public void AnImpossibleOrAbsentNoteCountSaysNothingAboutHolds()
     {
         var chartId = Guid.NewGuid();

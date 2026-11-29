@@ -13,11 +13,6 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The retired March of Murlocs routes keep resolving (§11.1): the directory to the season page,
-///     a board to its season with that board selected, and a stamina id that is not a MoM board to
-///     that tournament's own page.
-/// </summary>
 public sealed class MoMRedirectControllerTests
 {
     private readonly Mock<IMediator> _mediator = new();
@@ -25,6 +20,7 @@ public sealed class MoMRedirectControllerTests
     private MoMRedirectController Controller() => new(_mediator.Object);
 
     [Fact]
+    [Trait("Verifies", "MOM-025")]
     public void TheDirectoryIsTheSeasonPageNow()
     {
         var result = Assert.IsType<RedirectResult>(Controller().Directory());
@@ -33,6 +29,7 @@ public sealed class MoMRedirectControllerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-025")]
     public async Task ALiveBoardLandsOnTheLiveSeasonWithItsBoardSelected()
     {
         var board = Guid.NewGuid();
@@ -46,6 +43,7 @@ public sealed class MoMRedirectControllerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-025")]
     public async Task APastBoardLandsOnItsOwnSeasonPage()
     {
         var board = Guid.NewGuid();
@@ -59,6 +57,7 @@ public sealed class MoMRedirectControllerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-025")]
     public async Task AStaminaIdThatIsNotAMoMBoardLandsOnThatTournamentsPage()
     {
         var id = Guid.NewGuid();

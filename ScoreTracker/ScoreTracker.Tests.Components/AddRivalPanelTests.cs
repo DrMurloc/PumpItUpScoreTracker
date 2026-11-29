@@ -16,11 +16,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The two pickers on the add-a-rival panel. Both run a query per keystroke, and
-///     MudAutocomplete cancels the one in flight as soon as the next character arrives — so an
-///     abandoned search is routine here and must not reach the user as an error.
-/// </summary>
 public sealed class AddRivalPanelTests : ComponentTestBase
 {
     private readonly Mock<IMediator> _mediator = new();
@@ -51,11 +46,6 @@ public sealed class AddRivalPanelTests : ComponentTestBase
     private Func<string, CancellationToken, Task<IEnumerable<T>>> SearchFuncOf<T>(IRenderedFragment cut) =>
         cut.FindComponent<MudAutocomplete<T>>().Instance.SearchFunc!;
 
-    /// <summary>
-    ///     The reported crash: a cancelled SqlCommand does not surface as an
-    ///     OperationCanceledException, so the guard keys on the token rather than the exception
-    ///     type. Any failure carrying a cancelled token is the user's next keystroke.
-    /// </summary>
     [Fact]
     public async Task ATagSearchAbandonedMidKeystrokeYieldsNothingRatherThanThrowing()
     {
@@ -81,10 +71,6 @@ public sealed class AddRivalPanelTests : ComponentTestBase
         Assert.Empty(await search("ali", abandoned.Token));
     }
 
-    /// <summary>
-    ///     The other half of the guard, and the reason it filters on the token instead of
-    ///     swallowing everything: a search that genuinely broke is still an error.
-    /// </summary>
     [Fact]
     public async Task ASearchThatFailedOnItsOwnStillSurfaces()
     {
@@ -97,6 +83,7 @@ public sealed class AddRivalPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RIVAL-006")]
     public async Task AnEmptyTermAsksNothingOfTheDatabase()
     {
         var cut = RenderPanel();

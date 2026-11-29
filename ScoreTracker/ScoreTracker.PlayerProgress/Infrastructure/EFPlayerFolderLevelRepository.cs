@@ -17,11 +17,6 @@ internal sealed class EFPlayerFolderLevelRepository : IPlayerFolderLevelReposito
         _factory = factory;
     }
 
-    /// <summary>
-    ///     The folder table as one season sees it: the AllTime filter's rows, or — that filter
-    ///     dropped by name, never wholesale — the rows carrying <paramref name="season" />
-    ///     (docs/design/seasons.md D12).
-    /// </summary>
     private static IQueryable<PlayerFolderLevelEntity> Folders(ChartAttemptDbContext database, SeasonId season)
     {
         if (season.IsAllTime) return database.Set<PlayerFolderLevelEntity>();
@@ -45,8 +40,6 @@ internal sealed class EFPlayerFolderLevelRepository : IPlayerFolderLevelReposito
             .Where(e => e.UserId == userId && e.MixId == mixId)
             .ToArrayAsync(cancellationToken);
 
-        // A row whose ChartType no longer parses belongs to a retired type — skip it rather than
-        // throw, the same way milestone reads tolerate unknown kinds.
         return rows
             .Select(e => Enum.TryParse<ChartType>(e.ChartType, out var type)
                 ? new FolderLevelRecord(mix, type, DifficultyLevel.From(e.Level), e.Size, e.Played, e.AverageScore,
@@ -93,7 +86,6 @@ internal sealed class EFPlayerFolderLevelRepository : IPlayerFolderLevelReposito
                 else if (row.Size == level.Size && row.Played == level.Played &&
                          row.AverageScore == level.AverageScore && row.TierScore == level.TierScore)
                 {
-                    // Nothing moved — leave UpdatedAt alone so it keeps meaning "last changed".
                     continue;
                 }
 

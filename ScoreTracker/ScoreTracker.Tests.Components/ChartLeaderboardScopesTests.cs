@@ -29,11 +29,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     Renders the dialog for the same reason the hero has a render test: Razor accepts an
-///     invented parameter at compile time and throws on first render, so a component nothing
-///     ever renders is a component nothing ever checks.
-/// </summary>
 public sealed class ChartLeaderboardScopesTests : ComponentTestBase
 {
     private readonly Mock<IMediator> _mediator = new();
@@ -44,7 +39,6 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
         var chart = TestChart();
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { chart });
-        // The world board reads the World COMMUNITY now, not every score on the chart.
         _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordsForCommunityQuery>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<UserPhoenixScore>());
@@ -54,22 +48,15 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
             .ReturnsAsync(Array.Empty<Guid>());
         _mediator.Setup(m => m.Send(It.IsAny<GetPumbilityPeersQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<PeerVoice>());
-        // Every chart view asks whether it carries a limbo board. Unstubbed this hands back null
-        // and the component dereferences it during load, which takes out every test in the file
-        // rather than just the limbo ones.
         _mediator.Setup(m => m.Send(It.IsAny<GetLimboChartsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((IReadOnlySet<Guid>)new HashSet<Guid>());
-        // DifficultyBubble reads scoring levels through this; an unstubbed mock hands back null
-        // and the bubble dereferences it before the dialog's own markup ever renders.
         _mediator.Setup(m => m.Send(It.IsAny<ScoreTracker.ChartIntelligence.Contracts.Queries.GetChartScoringLevelsQuery>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync((IDictionary<Guid, double>)new Dictionary<Guid, double>());
         Services.AddSingleton(_mediator.Object);
-        // UserLabel needs the whole user for its flag, so the rows resolve them through here.
         _readers.Setup(u => u.GetUsers(It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<User>());
         Services.AddSingleton(_readers.Object);
-        // UserLabel resolves its country image through this.
         var repo = new Mock<IUserRepository>();
         repo.Setup(r => r.GetCountryImage(It.IsAny<Name>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Uri("https://example.invalid/flag.png"));
@@ -82,20 +69,20 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     private Guid ChartId { get; }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-001")]
     public void AnEmptyBoardNamesWhatWouldFillItRatherThanRenderingNothing()
     {
         var dialog = RenderDialog();
 
         dialog.WaitForAssertion(() => Assert.NotEmpty(dialog.FindAll("[data-testid='cld-empty']")));
-        // Every scope stays reachable — an unavailable one greys rather than disappearing.
         Assert.NotEmpty(dialog.FindAll("[data-testid='cld-scope-World']"));
         Assert.NotEmpty(dialog.FindAll("[data-testid='cld-scope-CompetitivePeers']"));
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-007")]
     public void TiedScoresShareAPlaceAndTheNextPlaceSkipsTheTieBlock()
     {
-        // Five perfect games are five #1s, and the best score under them is #6 — not #2.
         var perfect = Enumerable.Range(0, 5)
             .Select(i => Score(1_000_000, When.AddDays(-i)))
             .ToArray();
@@ -113,9 +100,9 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-007")]
     public void ATieOrdersOldestFirst()
     {
-        // Whoever got there first reads first — the only ordering a tie has a claim to.
         _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordsForCommunityQuery>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
@@ -134,10 +121,9 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-009")]
     public void RowsRenderTheAvatarAndTheCountryWashWhenTheUserResolves()
     {
-        // Every other fact here mocks zero users, so an empty map reads as correct and a
-        // dropped assignment looks exactly like a board of players with no country set.
         var score = Score(994_000, When, "MIDNIGHT");
         _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordsForCommunityQuery>(),
                 It.IsAny<CancellationToken>()))
@@ -152,32 +138,25 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
 
         var dialog = RenderDialog();
 
-        // A row the site can name is drawn entirely by the label — avatar inside it, so the
-        // country wash runs under both. The standalone .sbd-avatar is what an Official-scope
-        // row keeps, and this row is not one.
         dialog.WaitForAssertion(() => Assert.NotEmpty(dialog.FindAll(".user-label img.user-label-avatar")));
         Assert.NotEmpty(dialog.FindAll(".user-label.has-flag"));
         Assert.Empty(dialog.FindAll(".sbd-avatar"));
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-006")]
     public void TheCommunityPickerStaysHiddenWithoutTwoCommunities()
     {
-        // A control with one choice is furniture, not a control (D19). Signed out here, so
-        // there are none at all — the strictest version of the same rule.
         var dialog = RenderDialog();
 
-        // Assert the dialog actually rendered before asserting on an absence, or the test
-        // passes on a blank tree.
         dialog.WaitForAssertion(() => Assert.NotEmpty(dialog.FindAll("[data-testid='cld-scope-World']")));
         Assert.Empty(dialog.FindAll("[data-testid='cld-community-picker']"));
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-019")]
     public void EveryBoardReadCarriesTheMixItWasGiven()
     {
-        // Phoenix and Phoenix 2 share chart ids, so a board that drops the mix reads as a
-        // full, plausible leaderboard — of the wrong game. Signed in: a band is somebody's.
         CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
         CurrentUser.SetupGet(c => c.User).Returns(new User(Guid.NewGuid(), Name.From("ME"), true, null,
             new Uri("https://piu.test/me.png"), null));
@@ -191,11 +170,9 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-019")]
     public void ChangingMixOnTheSameChartRebuildsTheBoard()
     {
-        // A host can keep one board and swap its mix — the details dialogue does exactly that as
-        // its chart changes — so a load keyed on the chart alone serves the previous mix's board
-        // back (origin/main f00dd27e).
         RenderComponent<MudDialogProvider>();
         var dialog = RenderComponent<ChartLeaderboardScopes>(p => p
             .Add(c => c.Active, true)
@@ -214,7 +191,6 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
             It.IsAny<CancellationToken>()), Times.AtLeastOnce);
     }
 
-    /// <summary>Inline MudDialogs render through the provider, so the fragment hosts both.</summary>
     private IRenderedFragment RenderDialog(MixEnum mix = MixEnum.Phoenix,
         ChartLeaderboardScopes.LeaderboardScope scope = ChartLeaderboardScopes.LeaderboardScope.World,
         bool officialSupplemented = false)
@@ -250,12 +226,9 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
         bool isSupplemented = false) =>
         new(place, new OfficialPlayerRecord(place, tag, null, userId), score, isSupplemented);
 
-    /// <summary>
-    ///     The Official Leaderboards section's Supplemented reading carries into the board: the
-    ///     PIU Scores tail is asked for, and its rows wear the section's rail under its key, so
-    ///     nothing below piugame's own rows reads as piugame's.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "CHARTLB-011")]
+    [Trait("Verifies", "SUPPL-004")]
     public void TheOfficialBoardAsksForTheSupplementedTailAndRailsIt()
     {
         GivenTheOfficialBoard(BoardEntry(1, "BOARD#1", 999_000),
@@ -276,6 +249,7 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-011")]
     public void WithoutTheFlagTheOfficialBoardIsPiugamesAlone()
     {
         GivenTheOfficialBoard(BoardEntry(1, "BOARD#1", 999_000));
@@ -288,8 +262,8 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>A rival with no site account is a board tag, and the board is where they show up.</summary>
     [Fact]
+    [Trait("Verifies", "CHARTLB-010")]
     public void TheOfficialBoardGlowsAGhostRivalByTag()
     {
         SignIn(Guid.NewGuid());
@@ -312,10 +286,6 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
         });
     }
 
-    /// <summary>
-    ///     A site rival whose account is private is matched by their account or not at all: lighting
-    ///     their tag would say which board player they are, which their privacy keeps off this board.
-    /// </summary>
     [Fact]
     public void TheOfficialBoardDoesNotGlowAPrivateSiteRivalsTag()
     {
@@ -344,8 +314,9 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
         });
     }
 
-    /// <summary>Your own link is yours to see, private or not, and it is what puts you on the standing line.</summary>
     [Fact]
+    [Trait("Verifies", "CHARTLB-008")]
+    [Trait("Verifies", "CHARTLB-010")]
     public void YourOwnRowGlowsOnTheOfficialBoardEvenWhenYourAccountIsPrivate()
     {
         var me = Guid.NewGuid();
@@ -364,17 +335,13 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
             var rows = cut.FindAll(".weekly-lb-row");
             Assert.Equal(2, rows.Count);
             Assert.Contains("weekly-lb-me", rows[1].ClassName);
-            // Still the board's own name for the row, never the site username.
             Assert.Contains("MINE#7", rows[1].TextContent);
             Assert.Contains("#2 of 2", cut.Find("[data-testid='cld-standing']").TextContent);
         });
     }
 
-    /// <summary>
-    ///     Another player's sessions page opens THEIR band from a peer line: the host names the
-    ///     subject and the competitive read is theirs, signed in or not.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "CHARTLB-002")]
     public void TheCompetitiveBoardIsTheSubjectsBandWhenAHostNamesOne()
     {
         var subject = Guid.NewGuid();
@@ -398,11 +365,9 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
         Assert.Contains("cld-chip-on", dialog.Find("[data-testid='cld-scope-CompetitivePeers']").ClassName);
     }
 
-    /// <summary>
-    ///     Logged out with no subject named, the Competitive chip is off rather than a board that
-    ///     reaches for a user who is not there.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "CHARTLB-001")]
+    [Trait("Verifies", "CHARTLB-003")]
     public void LoggedOutWithNoSubjectTheCompetitiveChipIsOff()
     {
         var dialog = RenderDialog(MixEnum.Phoenix, ChartLeaderboardScopes.LeaderboardScope.CompetitivePeers);
@@ -415,12 +380,8 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
             Times.Never);
     }
 
-    /// <summary>
-    ///     The reported bug: a rival who is also a clubmate read as a plain clubmate on this board,
-    ///     because its Row model had no rival flag at all. Asserting the class the stylesheet keys
-    ///     on, not the presence of a row.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "CHARTLB-010")]
     public void ARivalWhoIsAlsoAClubmateGetsTheSegmentedRow()
     {
         var rivalAndClubmate = Guid.NewGuid();
@@ -458,12 +419,8 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
         });
     }
 
-    /// <summary>
-    ///     The mirror knows which board tags link to site accounts, but a PRIVATE account never
-    ///     published that link. Their row stays a bare board tag: no site username, and no glow,
-    ///     because a glow says "this tag is someone you know" as loudly as a name does.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "CHARTLB-010")]
     public void APrivateAccountsLinkIsNotSurfacedOnTheOfficialBoard()
     {
         var publicUser = Guid.NewGuid();
@@ -471,7 +428,6 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
         CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
         CurrentUser.SetupGet(c => c.User).Returns(new User(Guid.NewGuid(), Name.From("ME"), true, null,
             new Uri("https://example.invalid/me.png"), null));
-        // Both are clubmates, so both would glow if the link were honoured for either.
         _mediator.Setup(m => m.Send(It.IsAny<GetMyCommunitiesQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { new CommunityOverviewRecord(Name.From("Crew"), CommunityPrivacyType.Public, 2, false, Guid.NewGuid()) });
         _mediator.Setup(m => m.Send(It.IsAny<GetCommunityMembersQuery>(), It.IsAny<CancellationToken>()))
@@ -497,28 +453,27 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
         {
             var rows = cut.FindAll(".weekly-lb-row");
             Assert.Equal(2, rows.Count);
-            // Both are named by their board tag, never their site username.
             Assert.Contains("OPENBOOK#1", rows[0].TextContent);
             Assert.Contains("HIDDEN#2", rows[1].TextContent);
             Assert.DoesNotContain("HIDDEN", rows[1].ClassName);
-            // The public link still glows; the private one is treated as an unlinked tag.
             Assert.Contains("weekly-lb-community", rows[0].ClassName);
             Assert.DoesNotContain("weekly-lb-community", rows[1].ClassName);
         });
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-001")]
     public void AnUnflaggedChartShowsNoLimboChipAtAll()
     {
         var dialog = RenderDialog();
 
-        // The one scope that hides rather than greys: a permanently disabled chip on every chart
-        // in the game is furniture nobody asked for.
         dialog.WaitForAssertion(() => Assert.NotEmpty(dialog.FindAll("[data-testid='cld-scope-World']")));
         Assert.Empty(dialog.FindAll("[data-testid='cld-scope-LowestPassing']"));
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-001")]
+    [Trait("Verifies", "CHARTLB-016")]
     public void AFlaggedChartShowsTheLimboChip()
     {
         GivenAFlaggedChart();
@@ -530,6 +485,8 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-007")]
+    [Trait("Verifies", "CHARTLB-017")]
     public async Task TheLimboBoardRanksTheLowestPassFirst()
     {
         GivenAFlaggedChart();
@@ -544,23 +501,19 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
         dialog.WaitForAssertion(() =>
             Assert.NotEmpty(dialog.FindAll("[data-testid='cld-scope-LowestPassing']")));
 
-        // Awaited, never Click(): the synchronous helper posts the event and returns, so the
-        // assertion reads the pre-click render (bunit-apex-click trap).
         await dialog.Find("[data-testid='cld-scope-LowestPassing']").ClickAsync(new MouseEventArgs());
 
         dialog.WaitForAssertion(() =>
         {
             var names = dialog.FindAll(".weekly-lb-user").Select(e => e.TextContent.Trim()).ToArray();
             Assert.Equal(new[] { "LOWBALLER", "BREAKER", "TRIER" }, names);
-            // Place still counts up from the top of the board — the board just runs the other way.
             Assert.Equal(new[] { "#1", "#2", "#3" },
                 dialog.FindAll(".weekly-lb-place").Select(e => e.TextContent.Trim()).ToArray());
         });
     }
 
-    // ------------------------------------------------------------------ the Peers chip (D40)
-
     [Fact]
+    [Trait("Verifies", "CHARTLB-005")]
     public void OnPhoenix1ThePeersChipIsTheCompetitiveBoardAndNoSubRowAppears()
     {
         SignedIn();
@@ -569,11 +522,11 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
         dialog.WaitForAssertion(() => Assert.NotEmpty(dialog.FindAll("[data-testid='cld-scope-CompetitivePeers']")));
         Assert.Contains("Competitive Peers", dialog.Find("[data-testid='cld-scope-CompetitivePeers']").TextContent);
         Assert.Empty(dialog.FindAll("[data-testid='cld-peer-picker']"));
-        // PUMBILITY peers is never a chip of its own.
         Assert.Empty(dialog.FindAll("[data-testid='cld-scope-PumbilityPeers']"));
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-005")]
     public void OnPhoenix2ThePeersChipOpensOnCompetitiveWithASubRowToSwitchPools()
     {
         SignedIn();
@@ -582,13 +535,14 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
         dialog.WaitForAssertion(() => Assert.NotEmpty(dialog.FindAll("[data-testid='cld-peer-picker']")));
         Assert.Contains("Peers", dialog.Find("[data-testid='cld-scope-CompetitivePeers']").TextContent);
         Assert.Contains("cld-chip-on", dialog.Find("[data-testid='cld-scope-CompetitivePeers']").ClassName);
-        // Cold, the sub-row is on Competitive — "do competitive for now" — and the PUMBILITY read is untouched.
         Assert.Contains("cld-chip-on", dialog.Find("[data-testid='cld-peers-competitive']").ClassName);
         Assert.DoesNotContain("cld-chip-on", dialog.Find("[data-testid='cld-peers-pumbility']").ClassName);
         _mediator.Verify(m => m.Send(It.IsAny<GetPumbilityPeersQuery>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-005")]
+    [Trait("Verifies", "CHARTLB-014")]
     public async Task ThePumbilityPeersBoardIsTheWorldBoardCutToYourPeersPrivateOnesKeptAndYouOnIt()
     {
         var me = Guid.NewGuid();
@@ -604,12 +558,10 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
                 ScoreFor(stranger, 999_000, "STRANGER"),
                 ScoreFor(me, 970_000, "ME")
             });
-        // The peer read never names the viewer (D31) — the board puts them on it anyway.
         _mediator.Setup(m => m.Send(It.Is<GetPumbilityPeersQuery>(q => q.Mix == MixEnum.Phoenix2 && q.ChartType == ScoreTracker.SharedKernel.Enums.ChartType.Single),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { PeerVoice.Account(peer), PeerVoice.Account(hidden) });
 
-        // A host that means the PUMBILITY board passes it as the initial scope — a peers-page card does.
         var dialog = RenderDialog(MixEnum.Phoenix2, ChartLeaderboardScopes.LeaderboardScope.PumbilityPeers);
 
         dialog.WaitForAssertion(() =>
@@ -621,7 +573,6 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
         Assert.Contains("cld-chip-on", dialog.Find("[data-testid='cld-scope-CompetitivePeers']").ClassName);
         Assert.Contains("PUMBILITY", dialog.Find("[data-testid='cld-peers-pumbility']").TextContent);
 
-        // Switching to the other pool re-ranks off the competitive read; back again re-uses the kept ids.
         await dialog.Find("[data-testid='cld-peers-competitive']").ClickAsync(new MouseEventArgs());
         dialog.WaitForAssertion(() => Assert.Contains("cld-chip-on", dialog.Find("[data-testid='cld-peers-competitive']").ClassName));
         await dialog.Find("[data-testid='cld-peers-pumbility']").ClickAsync(new MouseEventArgs());
@@ -629,12 +580,8 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
         _mediator.Verify(m => m.Send(It.IsAny<GetPumbilityPeersQuery>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     A peer the official board is the only record of has no account and no site score, so
-    ///     they are read off the mirror by tag and stand on the board beside everyone else, wearing
-    ///     its asterisk and its date (docs/design/pumbility-overhaul.md D59).
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "CHARTLB-012")]
     public void ABoardPeerStandsOnThePumbilityBoardWithTheMirrorsMark()
     {
         var me = Guid.NewGuid();
@@ -653,18 +600,13 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
         dialog.WaitForAssertion(() =>
         {
             var names = dialog.FindAll(".weekly-lb-user").Select(e => e.TextContent.Trim()).ToArray();
-            // The asterisk is the mirror's mark, the same one a ghost rival's row carries.
             Assert.Equal(new[] { "URUSA#9487*", "PEER", "ME" }, names);
         });
         Assert.Contains("Official board data", dialog.Markup);
     }
 
-    /// <summary>
-    ///     And they wear the face the mirror swept, like every other row on the board. The site
-    ///     rows around them all have a picture, so the one row without one reads as a placeholder
-    ///     rather than a person (owner, 2026-09-06) — and the mirror has had these all along.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "CHARTLB-009")]
     public void ABoardPeerWearsTheFaceTheMirrorSwept()
     {
         var me = Guid.NewGuid();
@@ -687,8 +629,8 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
             Assert.Contains("https://piuimages.test/urusa.png", dialog.Markup));
     }
 
-    /// <summary>A board player the sweep saw no face for still gets one, so the row is not half-drawn.</summary>
     [Fact]
+    [Trait("Verifies", "CHARTLB-009")]
     public void ABoardPeerWithNoSweptFaceStillGetsOne()
     {
         var me = Guid.NewGuid();
@@ -707,13 +649,14 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-014")]
+    [Trait("Verifies", "CHARTLB-015")]
     public void NoPumbilityPeersYetSaysWhatLightsThemUp()
     {
         SignedIn();
         var dialog = RenderDialog(MixEnum.Phoenix2, ChartLeaderboardScopes.LeaderboardScope.PumbilityPeers);
 
         dialog.WaitForAssertion(() => Assert.NotEmpty(dialog.FindAll("[data-testid='cld-empty']")));
-        // The board reads the same sweep the PUMBILITY page does, so it names the same gate (D48).
         Assert.Contains($"a pool of {PeerGroup.PumbilityProjectionGate} charts",
             dialog.Find("[data-testid='cld-empty']").TextContent);
     }
@@ -734,11 +677,9 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-007")]
     public void APassRanksAboveABrokenAttemptWhateverTheScore()
     {
-        // A broken 990k used to outrank a passing 950k on the World board, which disagreed by a
-        // row with the pass-only standing the popover prints for the same group (D21). The broken
-        // row stays on the board, drawn with the broken grade, after every pass.
         var passer = Guid.NewGuid();
         var breaker = Guid.NewGuid();
         _mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordsForCommunityQuery>(),

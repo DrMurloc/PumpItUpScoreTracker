@@ -2,12 +2,6 @@
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.Web.Services.Theming
 
-@* The avatar picker. One list of every avatar the official pages publish, deduped: the catalog
-   is one set of avatars in three skins, so a section per mix would show most of them three times
-   (docs/design/avatar-selection.md §6). Styles live in this component's own <style> block, which
-   is fine because the classes are unique to it — the trap is BORROWING classes from another
-   page's block, not carrying your own. *@
-
 <MudDialog @bind-Visible="Visible" Options="_options">
     <TitleContent>
         <MudText Typo="Typo.h6">@L["Choose an avatar"]</MudText>
@@ -20,14 +14,8 @@
                 <div class="av-strip-meta">
                     <div class="av-strip-name">@_selected.Name</div>
 
-                    @* Availability, not a control: which mixes list this avatar at all. Each chip
-                       takes its own mix's brand hue straight from that mix's palette, which is
-                       what a palette is for — var(--mix-*) could not do it, because only the mix
-                       you are currently in is ever emitted as tokens. *@
                     <div class="av-avail">
                         <span class="av-cap">@L["Available in"]</span>
-                        @* The mixes piugame ships avatars for — a keyboard mix never will, so a
-                           chip saying "not in Rise" would be noise rather than information. *@
                         @foreach (var mix in new[] { MixEnum.XX, MixEnum.Phoenix, MixEnum.Phoenix2 })
                         {
                             var has = _selected.Mixes.Contains(mix);
@@ -38,8 +26,6 @@
                         }
                     </div>
 
-                    @* Only the twelve avatars Phoenix 2 genuinely redrew reach this. A frame or a
-                       resolution change is not a second version and never gets a chooser. *@
                     @if (_selected.Pictures.Count > 1)
                     {
                         <div class="av-variants">
@@ -82,10 +68,6 @@
             }
             @foreach (var avatar in _filtered)
             {
-                @* The tile shows the picture that is actually in play for this avatar: the one
-                   being previewed if it is selected, the one you are wearing if you wear it,
-                   else the canonical. Always showing Pictures[0] badged a tile "Now" over art
-                   the player did not have. *@
                 var picture = ReferenceEquals(avatar, _selected)
                     ? avatar.Pictures[_variant]
                     : ReferenceEquals(avatar, _wornAvatar) && _wornPicture is not null
@@ -93,12 +75,7 @@
                         : avatar.Pictures[0];
                 <button type="button" class="av-tile @(ReferenceEquals(avatar, _selected) ? "av-on" : "")"
                         title="@avatar.Name" @onclick="() => Select(avatar)">
-                    @* Lazy: 170 tiles is several megabytes if they all load, and a
-                       search-and-pick touches a couple of dozen. *@
                     <img src="@picture.ImageUrl" alt="" loading="lazy"/>
-                    @* The badge reads "Now". Its KEY is not "Now" because a lowercase "now"
-                       already exists for timestamps, and resx dedupes names case-insensitively —
-                       so the key moves and the word stays. *@
                     @if (ReferenceEquals(avatar, _wornAvatar))
                     {
                         <span class="av-now">@L["Avatar In Use"]</span>
@@ -163,16 +140,13 @@
 @inject IStringLocalizer<App> L
 @code {
 
-    /// <summary>Every avatar in the catalog, already ordered.</summary>
     [Parameter] [EditorRequired] public IReadOnlyList<AvatarRecord> Avatars { get; set; } = Array.Empty<AvatarRecord>();
 
-    /// <summary>The avatar being worn, so the grid can mark it.</summary>
     [Parameter] public Uri? Current { get; set; }
 
     [Parameter] public bool Visible { get; set; }
     [Parameter] public EventCallback<bool> VisibleChanged { get; set; }
 
-    /// <summary>Raised with the chosen picture's url. The parent owns saving it.</summary>
     [Parameter] public EventCallback<Uri> OnPicked { get; set; }
 
     private readonly DialogOptions _options = new() { MaxWidth = MaxWidth.Medium, FullWidth = true };
@@ -184,7 +158,6 @@
     private string _search = string.Empty;
     private bool _saving;
 
-    /// <summary>The avatar and picture <see cref="Current" /> resolves to, or null if it is not catalogued.</summary>
     private AvatarRecord? _wornAvatar;
 
     private AvatarPictureRecord? _wornPicture;
@@ -200,18 +173,11 @@
             _resolvedFor = null;
         }
 
-        // Current changes on every pin and every "Back to Auto", and the parent keeps this
-        // instance alive across both — so the worn avatar is recomputed whenever it moves, not
-        // once per lifetime. Reopening otherwise showed the avatar you had just abandoned.
         if (_resolvedFor != Current || _wornAvatar is null)
         {
             _resolvedFor = Current;
             ResolveWorn();
-            // Open on whatever they are wearing, so the panel is never empty and the grid's
-            // first click is a change rather than an orientation step.
             _selected = _wornAvatar ?? _all.FirstOrDefault();
-            // Preview the picture they actually wear, not the canonical one, so a Phoenix player
-            // opening the picker sees their own framed art rather than a copy of it.
             _variant = _selected is null || _wornPicture is null
                 ? 0
                 : Math.Max(0, _selected.Pictures.ToList().IndexOf(_wornPicture));
@@ -236,16 +202,6 @@
         }
     }
 
-    /// <summary>
-    ///     Each mix mirrors the same picture under its own prefix, so matching has to consider
-    ///     every url a picture is served at rather than the canonical one — most accounts wear
-    ///     the Phoenix path.
-    ///     <para>
-    ///         Two malformed shapes also exist in the wild from older writes: a percent-encoded
-    ///         slash, and a doubled slash after the host. The CDN serves both, so they render
-    ///         correctly and were never noticed, but they match nothing verbatim.
-    ///     </para>
-    /// </summary>
     private static string NormalizeUrl(Uri url)
     {
         var text = url.ToString().Replace("%2f", "/", StringComparison.OrdinalIgnoreCase);
@@ -278,9 +234,6 @@
         }
         finally
         {
-            // The parent closes the dialog but never reloads the page — refreshLogin is a fetch,
-            // not a navigation — so this instance survives to be reopened. Leaving the latch set
-            // held "Use this avatar" dead for the rest of the session.
             _saving = false;
         }
     }

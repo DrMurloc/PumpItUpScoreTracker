@@ -5,21 +5,6 @@ using ScoreTracker.Domain.SecondaryPorts;
 
 namespace ScoreTracker.CommunityTools.Infrastructure;
 
-/// <summary>
-///     Encrypts the one webhook secret that cannot be hashed.
-///     <para>
-///         The outbound header is sent verbatim on every delivery, so we have to be able to read it
-///         back — which rules out the hashing that protects the API keys and the verification
-///         secret. AES-GCM under a data key that is itself wrapped by the master key in
-///         <see cref="IKeyEnvelope" />, so the database alone is not enough to recover one.
-///     </para>
-///     <para>
-///         The wrapped data key rides inside the blob rather than in a side table. The Identity
-///         version keeps a key store because a credential there is re-keyed per user and audited;
-///         one column on one row needs none of that, and a second table would be a join and a
-///         migration for no property we gain.
-///     </para>
-/// </summary>
 internal sealed class ToolSecretProtector : IToolSecretProtector
 {
     private const byte Version = 1;
@@ -49,7 +34,6 @@ internal sealed class ToolSecretProtector : IToolSecretProtector
 
             var wrapped = await _envelope.Wrap(dataKey, cancellationToken);
 
-            // [version][wrapped length][wrapped key][nonce][tag][cipher]
             var blob = new byte[1 + 2 + wrapped.Length + NonceSize + TagSize + cipher.Length];
             var at = 0;
             blob[at++] = Version;
@@ -110,9 +94,6 @@ internal sealed class ToolSecretProtector : IToolSecretProtector
         }
         catch (CryptographicException)
         {
-            // A blob that will not authenticate is one that was moved between tools or altered.
-            // Returning null sends a delivery out without the header, which the maker's server
-            // rejects — loud in the right place rather than a decrypt of somebody else's secret.
             return null;
         }
         finally
@@ -121,10 +102,6 @@ internal sealed class ToolSecretProtector : IToolSecretProtector
         }
     }
 
-    /// <summary>
-    ///     Binds the ciphertext to its tool, so a row copied to another tool fails to authenticate
-    ///     rather than quietly decrypting.
-    /// </summary>
     private static byte[] AssociatedData(Guid toolId)
     {
         return Encoding.UTF8.GetBytes($"tool-outbound-header:{toolId:D}");

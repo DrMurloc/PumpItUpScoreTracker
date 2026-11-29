@@ -48,13 +48,10 @@ public sealed class BotCommandSagaTests
 
     public BotCommandSagaTests()
     {
-        // Identity localizer: the English key (with its format args applied) comes back
-        // regardless of culture, so text assertions stay culture-independent.
         _localizer.Setup(l => l.Get(It.IsAny<string?>(), It.IsAny<string>()))
             .Returns((string? _, string key) => key);
         _localizer.Setup(l => l.Get(It.IsAny<string?>(), It.IsAny<string>(), It.IsAny<object[]>()))
             .Returns((string? _, string key, object[] args) => string.Format(key, args));
-        // Linked invokers get their settings read at router entry; no Culture key = English.
         _mediator.Setup(m => m.Send(It.IsAny<GetUserUiSettingsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<string, string>());
     }
@@ -70,6 +67,7 @@ public sealed class BotCommandSagaTests
             UserDisplayName: "Tester", InvokerCanManageChannels: canManage, UserLocale: userLocale));
 
     [Fact]
+    [Trait("Verifies", "BOT-011")]
     public async Task CalcReturnsAScoreBreakdownCarryingGradeAndPlateTokens()
     {
         var reply = await Saga().Handle(Invoke(new[] { "calc" }, new Dictionary<string, string>
@@ -85,11 +83,10 @@ public sealed class BotCommandSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-006")]
+    [Trait("Verifies", "BOT-011")]
     public async Task CalcAcceptsDecimalCaloriesAndEstimatesStepsFromThem()
     {
-        // The kcal readout carries a fraction. The bot adapter hands the option over as an
-        // invariant string, so the estimate must hold under a host culture whose decimal
-        // separator is a comma — a culture-sensitive parse there reads "62.1" as 621.
         var previousCulture = CultureInfo.CurrentCulture;
         CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
         try
@@ -100,8 +97,6 @@ public sealed class BotCommandSagaTests
                 ["bads"] = "3", ["misses"] = "2", ["combo"] = "900", ["calories"] = "62.1"
             }), CancellationToken.None);
 
-            // 1,000 notes burn .0621 kcal per press, so 62.1 kcal is exactly 1,000 presses; a
-            // parse that dropped the fraction (62 → 998) or mangled it lands somewhere else.
             Assert.Contains($"{1000d.ToString("N0")} Estimated Arrow Presses", reply.Text);
         }
         finally
@@ -111,6 +106,7 @@ public sealed class BotCommandSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-010")]
     public async Task CalcRejectsAnInvalidConfiguration()
     {
         var reply = await Saga().Handle(Invoke(new[] { "calc" }, new Dictionary<string, string>
@@ -123,10 +119,9 @@ public sealed class BotCommandSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-007")]
     public async Task RepliesComposeInTheLinkedAccountsSiteLanguage()
     {
-        // The invoker's stored Culture setting drives every reply; the scoped-user seam is
-        // set once at router entry for the engine paths.
         var user = new UserBuilder().WithName("alice").Build();
         _mediator.Setup(m => m.Send(It.IsAny<GetUserByExternalLoginQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(user);
@@ -140,6 +135,7 @@ public sealed class BotCommandSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-007")]
     public async Task AnUnlinkedInvokerGetsEnglishReplies()
     {
         await Saga().Handle(Invoke(new[] { "chart" }, new Dictionary<string, string>()), CancellationToken.None);
@@ -149,13 +145,8 @@ public sealed class BotCommandSagaTests
             Times.Never);
     }
 
-    /// <summary>
-    ///     An account set to Automatic stores no language at all, and "follow the browser" means
-    ///     nothing in a chat client — so without this the site would speak Spanish and every
-    ///     /piu reply would answer in English. Discord sends the invoker's own client language,
-    ///     which is this surface's Accept-Language.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "BOT-007")]
     public async Task AnAccountWithNoSavedLanguageFollowsItsDiscordClient()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetUserByExternalLoginQuery>(), It.IsAny<CancellationToken>()))
@@ -168,6 +159,7 @@ public sealed class BotCommandSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-007")]
     public async Task AnUnlinkedInvokerStillGetsTheirDiscordClientsLanguage()
     {
         await Saga().Handle(Invoke(new[] { "chart" }, new Dictionary<string, string>(), userLocale: "ja-JP"),
@@ -176,8 +168,8 @@ public sealed class BotCommandSagaTests
         _localizer.Verify(l => l.Get("ja-JP", "Give a song name."), Times.Once);
     }
 
-    /// <summary>A stated choice outranks a client setting, exactly as it does on the site.</summary>
     [Fact]
+    [Trait("Verifies", "BOT-007")]
     public async Task ASavedLanguageOutranksTheDiscordClient()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetUserByExternalLoginQuery>(), It.IsAny<CancellationToken>()))
@@ -191,8 +183,8 @@ public sealed class BotCommandSagaTests
         _localizer.Verify(l => l.Get("ko-KR", "Give a song name."), Times.Once);
     }
 
-    /// <summary>A locale we ship no catalogue for is not a language — English, not a throw.</summary>
     [Fact]
+    [Trait("Verifies", "BOT-007")]
     public async Task ADiscordLocaleWeCannotPlaceFallsBackToEnglish()
     {
         await Saga().Handle(Invoke(new[] { "chart" }, new Dictionary<string, string>(), userLocale: "de-DE"),
@@ -202,6 +194,8 @@ public sealed class BotCommandSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-004")]
+    [Trait("Verifies", "FEEDS-002")]
     public async Task RegisteringAFeedWithoutManageChannelsIsDenied()
     {
         var reply = await Saga().Handle(Invoke(new[] { "register", "weekly" },
@@ -213,6 +207,7 @@ public sealed class BotCommandSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FEEDS-002")]
     public async Task RegisteringAFeedTheBotCannotPostToFailsUpFront()
     {
         _bot.Setup(b => b.CanPostToChannel(It.IsAny<ulong>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
@@ -226,6 +221,8 @@ public sealed class BotCommandSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FEEDS-001")]
+    [Trait("Verifies", "FEEDS-003")]
     public async Task RegisteringTheWeeklyFeedPersistsTheSubscriptionForTheChosenMix()
     {
         _bot.Setup(b => b.CanPostToChannel(It.IsAny<ulong>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
@@ -240,6 +237,8 @@ public sealed class BotCommandSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FEEDS-003")]
+    [Trait("Verifies", "FEEDS-009")]
     public async Task RegisteringAFeedWithALanguageStoresItAndConfirmsInThatLanguage()
     {
         _bot.Setup(b => b.CanPostToChannel(It.IsAny<ulong>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
@@ -250,12 +249,11 @@ public sealed class BotCommandSagaTests
 
         _feeds.Verify(f => f.Register(100, DiscordFeedKind.WeeklyCharts, MixEnum.Phoenix2, 300, "ko-KR",
             It.IsAny<CancellationToken>()), Times.Once);
-        // The public confirmation composes through the channel's chosen culture — the
-        // language preview is the point of the message.
         _localizer.Verify(l => l.Get("ko-KR", It.IsAny<string>(), It.IsAny<object[]>()), Times.AtLeastOnce);
     }
 
     [Fact]
+    [Trait("Verifies", "FEEDS-001")]
     public async Task AnUnknownLanguageChoiceFallsBackToTheEnglishDefault()
     {
         _bot.Setup(b => b.CanPostToChannel(It.IsAny<ulong>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
@@ -269,6 +267,7 @@ public sealed class BotCommandSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FEEDS-005")]
     public async Task RegisteringACommunityDispatchesTheAddChannelCommand()
     {
         _bot.Setup(b => b.CanPostToChannel(It.IsAny<ulong>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
@@ -285,6 +284,7 @@ public sealed class BotCommandSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FEEDS-007")]
     public async Task UnregisteringAFeedRemovesTheSubscription()
     {
         _feeds.Setup(f => f.Unregister(100, DiscordFeedKind.WeeklyCharts, MixEnum.Phoenix2,
@@ -300,6 +300,7 @@ public sealed class BotCommandSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FEEDS-008")]
     public async Task FeedsListsNothingWhenTheChannelHasNoRegistrations()
     {
         _feeds.Setup(f => f.GetForChannel(It.IsAny<ulong>(), It.IsAny<CancellationToken>()))
@@ -315,6 +316,7 @@ public sealed class BotCommandSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FEEDS-008")]
     public async Task FeedsRendersACardListingEachRegistration()
     {
         _feeds.Setup(f => f.GetForChannel(It.IsAny<ulong>(), It.IsAny<CancellationToken>()))
@@ -333,6 +335,7 @@ public sealed class BotCommandSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FEEDS-007")]
     public async Task UnregisteringACommunityDispatchesTheRemoveCommand()
     {
         var reply = await Saga().Handle(Invoke(new[] { "unregister" },
@@ -346,6 +349,7 @@ public sealed class BotCommandSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FEEDS-006")]
     public async Task CommunityNameAutocompleteFiltersPublicCommunities()
     {
         _communities.Setup(c => c.GetPublicCommunities(It.IsAny<CancellationToken>()))
@@ -364,6 +368,7 @@ public sealed class BotCommandSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FEEDS-007")]
     public async Task FeedAutocompleteListsThisChannelsRegistrations()
     {
         _feeds.Setup(f => f.GetForChannel(100, It.IsAny<CancellationToken>()))
@@ -381,6 +386,7 @@ public sealed class BotCommandSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANDAPI-012")]
     public async Task PresetAutocompleteListsSavedSettingsForALinkedUser()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetUserByExternalLoginQuery>(), It.IsAny<CancellationToken>()))
@@ -400,6 +406,7 @@ public sealed class BotCommandSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANDAPI-012")]
     public async Task PresetAutocompleteReturnsNothingForAnUnlinkedUser()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetUserByExternalLoginQuery>(), It.IsAny<CancellationToken>()))
@@ -433,6 +440,7 @@ public sealed class BotCommandSagaTests
     };
 
     [Fact]
+    [Trait("Verifies", "BOT-014")]
     public async Task ChartLookupRendersACardWithEveryDifficultyOfTheMatchedSong()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -451,6 +459,7 @@ public sealed class BotCommandSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-014")]
     public async Task ChartLookupRepliesNotFoundWhenNoSongMatches()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -474,6 +483,7 @@ public sealed class BotCommandSagaTests
             .Where(x => x != null));
 
     [Fact]
+    [Trait("Verifies", "BOT-012")]
     public async Task SongAutocompleteReturnsOneEntryPerMatchingChartKeyedByChartId()
     {
         var charts = SampleCharts();
@@ -484,12 +494,14 @@ public sealed class BotCommandSagaTests
             new BotAutocompleteRequest(new[] { "chart" }, "song", "ug",
                 new Dictionary<string, string>(), UserId: 1, ChannelId: 2, GuildId: 3)), CancellationToken.None);
 
-        Assert.Equal(2, choices.Count); // Ugly Dee S20 + Ugly Dee D21, not Bad Apple
+        Assert.Equal(2, choices.Count);
         Assert.All(choices, c => Assert.Contains("Ugly Dee", c.Name));
         Assert.Contains(choices, c => c.Value == charts[0].Id.ToString());
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-013")]
+    [Trait("Verifies", "SIMILAR-005")]
     public async Task ChartDetailCardShowsTheBreakdownSkillsAndSimilarCharts()
     {
         var target = new ChartBuilder().WithId(new Guid("00000000-0000-0000-0000-0000000000d1"))
@@ -525,13 +537,15 @@ public sealed class BotCommandSagaTests
         Assert.Contains("District 1", text);
         Assert.Contains("Scoring level", text);
         Assert.Contains("Pass **Medium**", text);
-        Assert.Contains("Run", text); // prettified from the raw "run" step-analysis skill
-        Assert.Contains("Twist 90", text); // "twist_90" → "Twist 90"
+        Assert.Contains("Run", text);
+        Assert.Contains("Twist 90", text);
         Assert.Contains("Similar charts", text);
         Assert.Contains("Vacuum", text);
     }
 
     [Fact]
+    [Trait("Verifies", "VIDEO-005")]
+    [Trait("Verifies", "RANDAPI-010")]
     public async Task RandomDrawRendersACardWithVideoLinksForTheDrawnCharts()
     {
         var charts = SampleCharts();
@@ -554,6 +568,8 @@ public sealed class BotCommandSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-004")]
+    [Trait("Verifies", "RANDAPI-011")]
     public async Task RandomPresetNudgesAnUnlinkedUserToConnectDiscord()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetUserByExternalLoginQuery>(), It.IsAny<CancellationToken>()))
@@ -567,6 +583,8 @@ public sealed class BotCommandSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-004")]
+    [Trait("Verifies", "BOT-015")]
     public async Task SuggestNudgesAnUnlinkedUser()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetUserByExternalLoginQuery>(), It.IsAny<CancellationToken>()))
@@ -580,6 +598,7 @@ public sealed class BotCommandSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-016")]
     public async Task SuggestRendersACardOfRecommendationsForALinkedUser()
     {
         var chartId = new Guid("00000000-0000-0000-0000-0000000000aa");

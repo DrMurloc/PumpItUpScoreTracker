@@ -9,12 +9,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.ExplorationTests.LiveSite;
 
-/// <summary>
-///     Shares one real PiuGameApi (and at most one login) across the live-site tests.
-///     Login is lazy: skipped tests never touch the network, and the whole class produces
-///     exactly one login POST per run no matter how many authenticated tests execute —
-///     polite to the real site and to the account.
-/// </summary>
 public sealed class PiuGameSessionFixture : IDisposable
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
@@ -24,7 +18,6 @@ public sealed class PiuGameSessionFixture : IDisposable
 
     public PiuGameSessionFixture()
     {
-        // Mirrors the typed-client registration in OfficialMirrorRegistrationExtensions.
         _publicClient = new HttpClient();
         _publicClient.DefaultRequestHeaders.Add("Origin", "https://phoenix.piugame.com");
         Api = new PiuGameApi(_publicClient, NullLogger<PiuGameApi>.Instance, Mock.Of<ICurrentUserAccessor>(),
@@ -35,10 +28,6 @@ public sealed class PiuGameSessionFixture : IDisposable
 
     public string? SessionId { get; private set; }
 
-    // This project shares the Aspire AppHost's UserSecretsId (see the csproj), so credentials
-    // configured once for local dev also drive these tests:
-    //   dotnet user-secrets set "PiuTest:Username" "..." --project ScoreTracker/ScoreTracker.AppHost
-    // Environment variables (PIU_TEST_USERNAME / PIU_TEST_PASSWORD) still win when both are set.
     private static readonly Lazy<IConfigurationRoot> Configuration = new(() =>
         new ConfigurationBuilder()
             .AddUserSecrets<PiuGameSessionFixture>(optional: true)
@@ -81,10 +70,6 @@ public sealed class PiuGameSessionFixture : IDisposable
         }
     }
 
-    /// <summary>
-    ///     The Phoenix 2 counterpart — its own session against piugame.com, minted at most
-    ///     once per run so the P2 canaries share one extra login.
-    /// </summary>
     internal async Task<HttpClient> GetAuthenticatedPhoenix2Client(CancellationToken cancellationToken)
     {
         await _gate.WaitAsync(cancellationToken);

@@ -8,14 +8,10 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     The four numbers (docs/design/march-of-murlocs.md §11.6) and the clock, on 김재현's real
-///     Winter 2025 session: 39 charts, 59,319 points, 24.22 balanced against 23.67 by folder,
-///     an AAA average, 22:04 of downtime.
-/// </summary>
 public sealed class MoMLeverMathTests
 {
     [Fact]
+    [Trait("Verifies", "MOMBRK-006")]
     public void TheFourNumbersOfTheWinter2025Session()
     {
         var levers = MoMLeverMath.Levers(MoMRealSessions.Winter2025(), MoMRealSessions.Window, MixEnum.Phoenix);
@@ -32,15 +28,15 @@ public sealed class MoMLeverMathTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-006")]
     public void TheBalancedAverageSitsAboveTheFolderAverageByDesign()
     {
-        // A chart with no override sits at nominal + 0.5, so the balanced figure reads about
-        // half a level above the folder number — the page labels both so it never reads as a bug.
         var levers = MoMLeverMath.Levers(MoMRealSessions.Winter2025(), MoMRealSessions.Window, MixEnum.Phoenix);
         Assert.True(levers.AverageBalancedLevel > levers.AverageFolderLevel + 0.5);
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-006")]
     public void ASessionThatOverhangsTheWindowHasNoDowntime()
     {
         var charts = new[]
@@ -53,6 +49,7 @@ public sealed class MoMLeverMathTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-006")]
     public void AnEmptySessionIsAllDowntime()
     {
         var levers = MoMLeverMath.Levers(Array.Empty<MoMSessionChart>(), MoMRealSessions.Window, MixEnum.Phoenix);
@@ -62,10 +59,9 @@ public sealed class MoMLeverMathTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-006")]
     public void TheGradeFollowsTheBoardsMix()
     {
-        // 951,755 is AAA on Phoenix and, with Phoenix 2's re-cut floors, a different rung —
-        // the grade is read on the mix the board runs, never on Phoenix by default.
         var charts = MoMRealSessions.Winter2025();
         var phoenix = MoMLeverMath.Levers(charts, MoMRealSessions.Window, MixEnum.Phoenix);
         var phoenix2 = MoMLeverMath.Levers(charts, MoMRealSessions.Window, MixEnum.Phoenix2);
@@ -74,14 +70,13 @@ public sealed class MoMLeverMathTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-010")]
     public void AHandEnteredSessionSpreadsItsRestEvenlyAndFillsTheWindow()
     {
         var timeline = MoMLeverMath.Timeline(MoMRealSessions.Winter2025(), MoMRealSessions.Window);
 
         Assert.Equal(39, timeline.Count);
         Assert.Equal(TimeSpan.Zero, timeline[0].StartsAt);
-        // 38 equal gaps carry the 22:04 of downtime, so the closing chart starts at 1:38:42
-        // and ends exactly when the window does.
         var closing = timeline[^1];
         Assert.Equal("Gargoyle - FULL SONG -", closing.Chart.Chart.Song.Name.ToString());
         Assert.Equal(5922, closing.StartsAt.TotalSeconds, 0);
@@ -90,6 +85,7 @@ public sealed class MoMLeverMathTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-010")]
     public void PointsPerSecondIsTheChartsPointsOverItsLength()
     {
         var timeline = MoMLeverMath.Timeline(MoMRealSessions.Winter2025(), MoMRealSessions.Window);
@@ -98,9 +94,9 @@ public sealed class MoMLeverMathTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-010")]
     public void AnImportedSessionStartsEachChartWhereItsStampSays()
     {
-        // Stamps are recorded at the end of a play; the first chart's start is the zero.
         var t0 = new DateTimeOffset(2026, 8, 8, 5, 20, 0, TimeSpan.Zero);
         var a = MoMRealSessions.Chart("A", 22, 120);
         var b = MoMRealSessions.Chart("B", 22, 100);
@@ -120,6 +116,7 @@ public sealed class MoMLeverMathTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-010")]
     public void OneStampMissingMeansTheWholeTimelineIsDerived()
     {
         var a = MoMRealSessions.Chart("A", 22, 120);
@@ -130,7 +127,6 @@ public sealed class MoMLeverMathTests
             new MoMSessionChart(b, 960000, PhoenixPlate.RoughGame, false, 1000, 0, 22.5, null)
         };
         var timeline = MoMLeverMath.Timeline(charts, TimeSpan.FromMinutes(10));
-        // Two charts of two minutes in a ten-minute window: six minutes of rest, all between them.
         Assert.Equal(TimeSpan.FromMinutes(8), timeline[1].StartsAt);
     }
 }

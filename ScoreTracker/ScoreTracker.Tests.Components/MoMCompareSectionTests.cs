@@ -15,11 +15,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     Compare (§11.3, D20): the session one place above yours is the default target, the four
-///     numbers sit side by side with their deltas, the shared charts follow worst gap first, and a
-///     past season shows the re-pricing ledger with its multiply note.
-/// </summary>
 public sealed class MoMCompareSectionTests : ComponentTestBase
 {
     private readonly MoMSessionView _view = MoMComponentData.Session();
@@ -51,18 +46,21 @@ public sealed class MoMCompareSectionTests : ComponentTestBase
         RenderComponent<MoMCompareSection>(p => p.Add(c => c.Session, _view).Add(c => c.IsOwn, own));
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-016")]
+    [Trait("Verifies", "MOMBRK-017")]
+    [Trait("Verifies", "MOMBRK-018")]
+    [Trait("Verifies", "MOMBRK-020")]
     public void TheDefaultTargetIsTheSessionNextToYoursAndTheGridShowsTheDeltas()
     {
         var cut = Render();
 
-        // First on the board, so the default target is the one below.
         Assert.Equal(MoMComponentData.RivalSessionId, Assert.Single(_asked).OtherSessionId);
         var cells = cut.FindAll(".mom-cmp-cell");
         Assert.Equal(4, cells.Count);
         Assert.Contains("3", cells[0].TextContent);
         Assert.Contains("vs 2", cells[0].TextContent);
         Assert.Contains("+1 charts", cells[0].TextContent);
-        Assert.Contains("down", cells[3].QuerySelector(".d")!.ClassList); // more downtime than the rival reads as a loss
+        Assert.Contains("down", cells[3].QuerySelector(".d")!.ClassList);
         var verdict = cut.Find("[data-testid=mom-verdict]").TextContent;
         Assert.Contains("1,388 ahead", verdict);
         Assert.Contains("1 more charts", verdict);
@@ -76,6 +74,7 @@ public sealed class MoMCompareSectionTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-019")]
     public async Task APastSeasonShowsTheRepricingLedgerAndItsMultiplyNote()
     {
         var cut = Render();
@@ -97,6 +96,7 @@ public sealed class MoMCompareSectionTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-016")]
     public void AVisitorReadsTheirPastSeasons()
     {
         var cut = Render(own: false);

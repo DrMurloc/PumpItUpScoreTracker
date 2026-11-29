@@ -37,8 +37,6 @@ public sealed class BusMessageSerializationTests
             .Concat(VerticalAssemblies.All())
             .ToArray();
 
-    // The scalars System.Text.Json already knows how to write. The walk stops here rather than
-    // inspecting their internals.
     private static readonly HashSet<Type> Scalars = new()
     {
         typeof(string), typeof(Guid), typeof(decimal), typeof(DateTime), typeof(DateTimeOffset),
@@ -60,8 +58,6 @@ public sealed class BusMessageSerializationTests
     [Fact]
     public void EveryBusMessageIsDiscoverable()
     {
-        // A ratchet that walks nothing passes forever. If the assembly list above stops reaching
-        // the consumers this is what says so.
         Assert.True(BusMessageTypes().Length > 50);
     }
 
@@ -93,8 +89,6 @@ public sealed class BusMessageSerializationTests
             return;
         }
 
-        // A tuple is a BCL type holding OUR types, so it has to be opened rather than skipped —
-        // otherwise (int Place, PhoenixScore Score) walks straight past this ratchet.
         if (type.IsGenericType && type.FullName?.StartsWith("System.ValueTuple`", StringComparison.Ordinal) == true
             || type.IsGenericType && type.FullName?.StartsWith("System.Tuple`", StringComparison.Ordinal) == true)
         {
@@ -103,8 +97,6 @@ public sealed class BusMessageSerializationTests
             return;
         }
 
-        // Otherwise only our own types are judged: a BCL shape we don't control is not something
-        // a contract author can fix, and guessing at one is how a ratchet earns a false positive.
         if (type.Assembly.GetName().Name?.StartsWith("ScoreTracker", StringComparison.Ordinal) != true) return;
 
         var properties = type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
@@ -112,8 +104,6 @@ public sealed class BusMessageSerializationTests
         var publicFields = type.GetFields(BindingFlags.Public | BindingFlags.Instance);
         if (properties.Length == 0 && publicFields.Length == 0)
         {
-            // No public member is only a problem when the type is HIDING something. An empty
-            // trigger command carries no state, so {} is the honest wire form for it.
             var holdsState = type.GetFields(BindingFlags.NonPublic | BindingFlags.Instance).Length > 0;
             if (holdsState && type.GetCustomAttribute<JsonConverterAttribute>() == null)
                 violations.Add($"{path} ({type.Name})");

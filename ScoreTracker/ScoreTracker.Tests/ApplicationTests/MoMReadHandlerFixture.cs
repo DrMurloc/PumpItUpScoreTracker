@@ -15,11 +15,6 @@ using ScoreTracker.Tests.TestHelpers;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     A MoM read model in memory: seasons, boards with frozen configurations, stored sessions,
-///     their chart rows, the catalog and the players — every port the read handler depends on,
-///     stubbed to answer from these lists exactly as the repository would.
-/// </summary>
 internal sealed class MoMReadHandlerFixture
 {
     public static readonly DateTimeOffset Now = new(2025, 3, 1, 12, 0, 0, TimeSpan.Zero);

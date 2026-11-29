@@ -23,12 +23,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The translated states of a comment row and the tab's Read-in picker. The resolution
-///     itself is the vertical's (CommentDisplayResolutionTests); what is asserted here is that
-///     Web renders exactly what it is handed — badge, transient flip, queued note, sticky pick —
-///     and decides nothing.
-/// </summary>
 public sealed class CommentTranslationDisplayTests : TestContext
 {
     private static readonly Guid Chart = Guid.Parse("cccccccc-0000-0000-0000-00000000000c");
@@ -76,12 +70,12 @@ public sealed class CommentTranslationDisplayTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-008")]
     public async Task ATranslatedBodyIsBadgedAndFlipsToTheOriginalTransiently()
     {
         var row = RenderRow(Translated(out _));
 
         Assert.Contains("The drill section", row.Markup);
-        // The badge names the language in itself — the reader it matters to recognises it.
         Assert.Contains("한국어", row.Find("[data-testid^='translated-']").TextContent);
 
         await row.Find("[data-testid^='show-original-']").ClickAsync(new MouseEventArgs());
@@ -95,6 +89,7 @@ public sealed class CommentTranslationDisplayTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-009")]
     public void AQueuedCommentShowsTheAuthorsWordsWithTheBadge()
     {
         var pending = new CommentRecord(Guid.NewGuid(), Chart, Guid.NewGuid(), Name.From("rafa_pump"),
@@ -112,6 +107,7 @@ public sealed class CommentTranslationDisplayTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-008")]
     public void AnUntranslatedRowCarriesNoBadgeAndNoFlip()
     {
         var plain = new CommentRecord(Guid.NewGuid(), Chart, Guid.NewGuid(), Name.From("TUSA"),
@@ -128,10 +124,6 @@ public sealed class CommentTranslationDisplayTests : TestContext
         Assert.Empty(row.FindAll("[data-testid^='show-original-']"));
     }
 
-    /// <summary>
-    ///     The menus render their items through a popover, so these tests put a
-    ///     MudPopoverProvider in the tree — the same shape PersonalizedBreakdownPageTests uses.
-    /// </summary>
     private IRenderedFragment RenderTabWithPopovers()
     {
         return Render(builder =>
@@ -146,6 +138,7 @@ public sealed class CommentTranslationDisplayTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-010")]
     public async Task PickingALocalizationIsRememberedAndPickingOriginalClearsIt()
     {
         var page = new CommentPageRecord(new[] { Translated(out _) }, 1, false, TranslationOffered: true);
@@ -160,9 +153,6 @@ public sealed class CommentTranslationDisplayTests : TestContext
         _mediator.Verify(m => m.Send(It.Is<GetChartCommentsQuery>(q => q.PreferredLocale == "es-ES"),
             It.IsAny<CancellationToken>()), Times.AtLeastOnce);
 
-        // The clear is named Automatic, not Original: it restores the DEFAULT resolution,
-        // which for a mapped-language reader still shows renderings. The author's words are
-        // the per-comment Show original flip, never this menu.
         await tab.Find("[data-testid='cmt-read-in']").ClickAsync(new MouseEventArgs());
         await tab.Find("[data-testid='cmt-read-in-auto']").ClickAsync(new MouseEventArgs());
         _uiSettings.Verify(u => u.SetSetting("Comments__ReadIn", string.Empty, It.IsAny<CancellationToken>()),
@@ -170,11 +160,9 @@ public sealed class CommentTranslationDisplayTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-010")]
     public async Task AnArmedPageOffersTheFullLanguageSetBeforeAnythingIsTranslated()
     {
-        // The picker's whole audience is the reader whose language never renders — they state
-        // the preference FIRST, and renderings meet it as they land. A picker built from what
-        // the page already holds would never appear for exactly that reader.
         var untranslated = new CommentRecord(Guid.NewGuid(), Chart, Guid.NewGuid(), Name.From("TUSA"),
             Name.From("KR"), new Uri("https://example.com/t.png"),
             new[] { CommentSpan.OfText("아직 번역 안 됨") }, 0, false, false, false,
@@ -187,7 +175,6 @@ public sealed class CommentTranslationDisplayTests : TestContext
         var tab = RenderTabWithPopovers();
 
         await tab.Find("[data-testid='cmt-read-in']").ClickAsync(new MouseEventArgs());
-        // All five fixed languages on offer, language-only labels, before any rendering exists.
         foreach (var locale in new[] { "en-US", "es-ES", "fr-FR", "ko-KR", "pt-BR" })
             Assert.NotNull(tab.Find($"[data-testid='cmt-read-in-{locale}']"));
         Assert.Contains("한국어", tab.Find("[data-testid='cmt-read-in-ko-KR']").TextContent);
@@ -195,6 +182,7 @@ public sealed class CommentTranslationDisplayTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CXLATE-012")]
     public void AParkedPageWithNoRenderingsOffersNoPicker()
     {
         var plain = new CommentRecord(Guid.NewGuid(), Chart, Guid.NewGuid(), Name.From("TUSA"),
@@ -212,6 +200,7 @@ public sealed class CommentTranslationDisplayTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-001")]
     public async Task AReportStampsTheRenderingTheReporterWasReading()
     {
         var translated = Translated(out _);
@@ -225,14 +214,13 @@ public sealed class CommentTranslationDisplayTests : TestContext
             .ChangeAsync(new ChangeEventArgs());
         await tab.Find($"[data-testid='report-go-{translated.Id}']").ClickAsync(new MouseEventArgs());
 
-        // The reporter was reading the en-US rendering, and the report says so — a moderator
-        // cannot judge a report against words the reporter never saw.
         _mediator.Verify(m => m.Send(It.Is<ReportCommentCommand>(c =>
                 c.CommentId == translated.Id && c.ViewedLocale == "en-US"),
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-001")]
     public async Task AReportFiledAfterFlippingToTheOriginalStampsNoLocale()
     {
         var translated = Translated(out _);

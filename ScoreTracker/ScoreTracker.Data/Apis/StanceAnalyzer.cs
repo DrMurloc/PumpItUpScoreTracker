@@ -2,26 +2,8 @@ using ScoreTracker.Domain.Records;
 
 namespace ScoreTracker.Data.Apis;
 
-/// <summary>
-///     Replays a chart's arrows to measure where the player stands, how far they turn, and
-///     whether they ever bracket (docs/design/chart-identity.md §4b).
-///     <para>
-///         Everything here comes from data piucenter already ships and nobody was reading: each
-///         arrow carries a panel, a timestamp and their model's limb assignment, which is enough
-///         to reconstruct a stance on every row where both feet are planted. That is the only
-///         source in the corpus that can answer "is this a half-double" or "how twisty is it"
-///         — the badge vocabulary has no word for either.
-///     </para>
-///     <para>
-///         Limb assignment is a model and it is wrong sometimes; <see cref="StanceProfile.BracketRowShare" />
-///         exists precisely because of that, as the veto on badges built from the same guess.
-///     </para>
-/// </summary>
 public static class StanceAnalyzer
 {
-    // The pad in units where one panel step is 1: x runs left to right across both pads, y is
-    // up-positive. Corners sit at the diagonals and the centre between them, which is what makes
-    // an angle between two feet mean what it looks like.
     private static readonly (double X, double Y)[] SinglesPad =
     {
         (-1, -1), (-1, 1), (0, 0), (1, 1), (1, -1)
@@ -36,20 +18,12 @@ public static class StanceAnalyzer
     private static readonly IReadOnlySet<int> Mid4 = new HashSet<int> { 3, 4, 5, 6 };
     private static readonly IReadOnlySet<int> Mid6 = new HashSet<int> { 2, 3, 4, 5, 6, 7 };
 
-    /// <summary>Any diagonal at all. Measured, then kept off every chip — see the remarks below.</summary>
     private const double DiagonalDegrees = 44;
 
-    /// <summary>
-    ///     Square to the side of the pad. Both feet in one vertical column reaches this, which
-    ///     means a vertical drill counts and a horizontal one does not — deliberate, and
-    ///     acknowledged by the owner: standing in that column you really are sideways.
-    /// </summary>
     private const double SideOnDegrees = 89;
 
-    /// <summary>Past square: the trailing foot has crossed the leading one.</summary>
     private const double CrossedDegrees = 91;
 
-    /// <returns>Null when the chart has no rows with both feet down, so nothing can be measured.</returns>
     public static StanceProfile? Analyze(IReadOnlyList<StepArrow> arrows)
     {
         if (arrows.Count == 0) return null;
@@ -69,8 +43,6 @@ public static class StanceAnalyzer
         var sideOn = 0;
         var crossed = 0;
 
-        // Feet persist across rows: a row that moves one foot leaves the other where it was,
-        // which is how a stance exists at all on a chart of single arrows.
         (double X, double Y)? left = null;
         (double X, double Y)? right = null;
 
@@ -88,17 +60,11 @@ public static class StanceAnalyzer
                 mid6 += panels.Count(Mid6.Contains);
                 if (panels.Length >= 2) bracketed = true;
 
-                // A bracket is one foot on two panels, so it stands at their midpoint.
                 var spot = (X: panels.Average(p => pad[p].X), Y: panels.Average(p => pad[p].Y));
                 if (IsLeft(limb.Key)) left = spot;
                 else right = spot;
             }
 
-            // Piucenter's footswitch is "a repeated single panel where the PREDICTED limbs
-            // differ", so a footswitch and a jack are the same note pattern and only the limb
-            // model separates them. This counts the pattern itself, which owes the model
-            // nothing: a chart with no repeated single panels cannot contain a footswitch,
-            // however confidently the annotation says otherwise.
             var panelsThisRow = row.Select(a => a.Panel).Distinct().OrderBy(p => p).ToArray();
             if (previousRow is { Count: 1 } && panelsThisRow.Length == 1 && previousRow[0] == panelsThisRow[0])
                 repeatedRows++;

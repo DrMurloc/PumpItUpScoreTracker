@@ -34,6 +34,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     private static readonly Guid ChartId = Guid.NewGuid();
 
     [Fact]
+    [Trait("Verifies", "BATCH-003")]
     public async Task NewClearSavesRecordSchedulesFireAndAddsBatch()
     {
         var ctx = new HandlerContext();
@@ -80,11 +81,9 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-002")]
     public async Task ABestWhoseTimeAnotherPlayHoldsIsJournaledWhenTheImportFoundIt()
     {
-        // A Phoenix 2 best-list card keeps its chart's first-play date as the score improves, so a
-        // best whose own play left the recent window arrives wearing the first play's time. The
-        // record keeps the card's date; the journal row lands at the import's time instead.
         var ctx = new HandlerContext();
         var firstPlay = Now.AddDays(-6);
         ctx.GivenExistingScore(score: 983934, plate: PhoenixPlate.SuperbGame, isBroken: false);
@@ -107,6 +106,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-002")]
     public async Task ABestWrittenAtItsOwnTimeIsJournaledOnce()
     {
         var ctx = new HandlerContext();
@@ -124,10 +124,10 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-002")]
+    [Trait("Verifies", "RECORD-012")]
     public async Task AnImprovedPlateAtALowerScoreIsNotAPersonalBest()
     {
-        // The plate leak: this used to write the better plate AND drag the record's score down
-        // to the submission's, because the two axes were maxed independently.
         var ctx = new HandlerContext();
         ctx.GivenExistingScore(score: 950000, plate: PhoenixPlate.FairGame, isBroken: false);
 
@@ -143,6 +143,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-002")]
     public async Task AnImprovedPlateAtTheSameScoreWinsAsATiebreak()
     {
         var ctx = new HandlerContext();
@@ -160,9 +161,9 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-002")]
     public async Task AHigherScoreWinsEvenWithAWorsePlate()
     {
-        // The whole submission travels together — no axis is preserved from the old record.
         var ctx = new HandlerContext();
         ctx.GivenExistingScore(score: 900000, plate: PhoenixPlate.PerfectGame, isBroken: false);
         ctx.Batches.Setup(b => b.AddToBatch(MixEnum.Phoenix, UserId, It.IsAny<DateTime>(), ChartId, false,
@@ -180,6 +181,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-002")]
     public async Task AHigherBrokenScoreNeverDisplacesAPassingRecord()
     {
         var ctx = new HandlerContext();
@@ -195,9 +197,10 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-005")]
+    [Trait("Verifies", "RECORD-005")]
     public async Task ABrokenSubmissionIsStoredWithoutAPlate()
     {
-        // The game awards no plate for a failed stage, whatever the caller supplied.
         var ctx = new HandlerContext();
 
         await ctx.Handler.Handle(
@@ -214,9 +217,9 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-006")]
     public async Task AWalkOffIsNeverStored()
     {
-        // Someone started the song and let it fail out. Nothing judged, nothing kept.
         var ctx = new HandlerContext();
 
         await ctx.Handler.Handle(
@@ -233,11 +236,9 @@ public sealed class UpdatePhoenixRecordHandlerTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
+    [Trait("Verifies", "HISTORY-004")]
     public async Task AStageBreakIsJournaledAsAPlayAndNeverRecordedWhateverTheOptIn(bool keepBestStats)
     {
-        // The site said the stage broke. Whatever the opt-in and whatever the number on the
-        // card, it is history — an observation with no score — and never the record. It touches
-        // no batch either: nothing was seated, so there is nothing to announce.
         var ctx = new HandlerContext();
         var playedAt = new DateTimeOffset(2026, 8, 15, 2, 17, 51, TimeSpan.FromHours(9));
         var judgements = new JudgementCounts(244, 5, 2, 1, 110);
@@ -266,10 +267,9 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-006")]
     public async Task AStageBreakNeverCarriesACallerSuppliedCombo()
     {
-        // The combo is a function of the score, and a stage break has none — so a value a caller
-        // put on the judgements is dropped rather than stored against a play that cannot have one.
         var ctx = new HandlerContext();
 
         await ctx.Handler.Handle(
@@ -287,6 +287,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-001")]
     public async Task AnUndatedStageBreakHasNoPlayKeyAndIsDropped()
     {
         var ctx = new HandlerContext();
@@ -305,7 +306,6 @@ public sealed class UpdatePhoenixRecordHandlerTests
     [Fact]
     public async Task AStageBreakWithNothingHitIsAWalkOffAndNeverJournaled()
     {
-        // 0/0/0/0/51: the life bar draining on a song nobody played. Not even history.
         var ctx = new HandlerContext();
 
         await ctx.Handler.Handle(
@@ -318,6 +318,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-006")]
     public async Task TheComboIsSolvedAgainstTheCatalogAndStoredWithTheJudgements()
     {
         var ctx = new HandlerContext();
@@ -341,11 +342,9 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-005")]
     public async Task AJudgedPlayThatDisagreesWithTheCatalogIsWrittenUnchangedAndLogsOnce()
     {
-        // The catalog says 1,000 notes; a pass judged 950. The catalog is write-once and the
-        // play is what the site said it was, so nothing is refused, reclassified or rewritten —
-        // one warning names the chart so the drift can be found in a query.
         var ctx = new HandlerContext();
         var counts = new JudgementCounts(900, 40, 5, 2, 3);
         ctx.GivenNoteCount(1000);
@@ -365,12 +364,12 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-011")]
     public async Task SiteSuppliedRecordedAtAndJudgementsFlowToRecordAndJournal()
     {
         var ctx = new HandlerContext();
         var playedAt = new DateTimeOffset(2026, 7, 17, 23, 15, 58, TimeSpan.FromHours(9));
         var judgements = new JudgementCounts(1100, 14, 1, 1, 14);
-        // The catalog has no count for the chart, so the pass is solved against its own 1,130.
         var stored = judgements with { MaxCombo = 430 };
 
         await ctx.Handler.Handle(
@@ -389,8 +388,6 @@ public sealed class UpdatePhoenixRecordHandlerTests
     [Fact]
     public async Task ABreakOnAChartWithNoCountStoresNoCombo()
     {
-        // A break may have stopped short of the chart's end, so its own total is not the
-        // denominator its score was taken over; with no catalog count there is nothing to solve.
         var ctx = new HandlerContext();
         var judgements = new JudgementCounts(1100, 14, 1, 1, 14);
 
@@ -405,10 +402,9 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-005")]
     public async Task TheWinningPlaysJudgementsAreTheOnesStored()
     {
-        // Judgements decompose one play's score, and the whole submission travels together,
-        // so the breakdown that lands is always the incoming play's.
         var ctx = new HandlerContext();
         var incoming = new JudgementCounts(900, 50, 20, 10, 30);
         ctx.GivenExistingScore(score: 900000, plate: PhoenixPlate.FairGame, isBroken: false,
@@ -426,10 +422,9 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-005")]
     public async Task ScoreChangeWithoutObservedJudgementsClearsTheOldOnes()
     {
-        // A manual up-score has no breakdown; keeping the previous play's counts would
-        // mislabel them as the new score's.
         var ctx = new HandlerContext();
         ctx.GivenExistingScore(score: 900000, plate: PhoenixPlate.FairGame, isBroken: false,
             judgements: new JudgementCounts(1000, 10, 0, 0, 2));
@@ -445,10 +440,11 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-003")]
+    [Trait("Verifies", "RECORD-005")]
+    [Trait("Verifies", "RECORD-012")]
     public async Task WithoutKeepBestStatsOverwritesWithRequestValues()
     {
-        // Manual input is authoritative: a deliberate downward correction rewrites the
-        // record, journals (it is record history), and never announces.
         var ctx = new HandlerContext();
         ctx.GivenExistingScore(score: 950000, plate: PhoenixPlate.PerfectGame, isBroken: false);
 
@@ -470,6 +466,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-001")]
     public async Task SessionIdFlowsFromTheBatcherToJournalRecordAndBatch()
     {
         var ctx = new HandlerContext();
@@ -489,7 +486,6 @@ public sealed class UpdatePhoenixRecordHandlerTests
             It.IsAny<CancellationToken>()), Times.Once);
         ctx.Batches.Verify(b => b.AddToBatch(MixEnum.Phoenix, UserId, It.IsAny<DateTime>(), ChartId, true,
             It.IsAny<PhoenixScore?>(), sessionId), Times.Once);
-        // The record carries the source of its current best (verified = officialImport).
         ctx.Records.Verify(r => r.UpdateBestAttempt(MixEnum.Phoenix, UserId,
             It.Is<RecordedPhoenixScore>(s => s.Source == ScoreJournalEntry.OfficialImportSource),
             It.IsAny<CancellationToken>()), Times.Once);
@@ -511,9 +507,9 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-002")]
     public async Task NoOpSubmissionStillExtendsTheSessionEnvelope()
     {
-        // Activity keeps the session alive even when nothing lands.
         var ctx = new HandlerContext();
         ctx.GivenExistingScore(score: 950000, plate: PhoenixPlate.SuperbGame, isBroken: false);
 
@@ -527,6 +523,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-001")]
     public async Task AMintedSessionIsRecordedOnce()
     {
         var ctx = new HandlerContext();
@@ -546,8 +543,6 @@ public sealed class UpdatePhoenixRecordHandlerTests
     [Fact]
     public async Task AnAlreadyOpenSessionIsNotRecordedAgain()
     {
-        // Only the call that minted the id reports IsNew, so an import posting thousands of
-        // scores writes the session row once rather than thousands of times.
         var ctx = new HandlerContext();
         ctx.Batches.Setup(b => b.GetOrExtendSession(MixEnum.Phoenix, UserId,
             ScoreJournalEntry.ManualSource, Now, null)).Returns((Guid.NewGuid(), false));
@@ -563,6 +558,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-005")]
     public async Task PublishedEventCarriesTheBatchSessionId()
     {
         var ctx = new HandlerContext();
@@ -582,11 +578,10 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-002")]
     public async Task NewClearWhenExistingWasBrokenAddsAsNewClearOnly()
     {
         var ctx = new HandlerContext();
-        // Existing was broken at the same score → transition to a clear is a new clear,
-        // and 950000 < 950000 is false so it is NOT also an upscore.
         ctx.GivenExistingScore(score: 950000, plate: PhoenixPlate.SuperbGame, isBroken: true);
         ctx.Batches.Setup(b => b.AddToBatch(MixEnum.Phoenix, UserId, It.IsAny<DateTime>(), ChartId, true,
             It.IsAny<PhoenixScore?>(), It.IsAny<Guid>())).Returns(true);
@@ -603,9 +598,6 @@ public sealed class UpdatePhoenixRecordHandlerTests
     [Fact]
     public async Task ClearedWithHigherScoreFromBrokenAddsBothFlags()
     {
-        // Broken→clear with a higher score: AddToBatch is called with isNewClear=true AND
-        // upscoredFrom=previousScore in a single atomic call. New-clear precedence is
-        // resolved inside the accumulator.
         var ctx = new HandlerContext();
         ctx.GivenExistingScore(score: 700000, plate: PhoenixPlate.RoughGame, isBroken: true);
         ctx.Batches.Setup(b => b.AddToBatch(MixEnum.Phoenix, UserId, It.IsAny<DateTime>(), ChartId, true,
@@ -621,6 +613,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-002")]
     public async Task UpscoreAddsAsUpscoreOnly()
     {
         var ctx = new HandlerContext();
@@ -638,11 +631,9 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-004")]
     public async Task NoOpSubmissionTouchesNothing()
     {
-        // Progress only (owner call): a worse-on-every-axis submission with KeepBestStats
-        // leaves the best attempt unchanged — no record write (RecordedDate must not
-        // bump), no journal row, no batch. No-ops are noise, not history.
         var ctx = new HandlerContext();
         ctx.GivenExistingScore(score: 950000, plate: PhoenixPlate.PerfectGame, isBroken: false);
 
@@ -660,10 +651,10 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-004")]
+    [Trait("Verifies", "RECORD-005")]
     public async Task IdenticalResubmissionTouchesNothing()
     {
-        // Re-typing the exact stored values (or an import re-scrape past the cutoff)
-        // carries no information — nothing is written anywhere.
         var ctx = new HandlerContext();
         ctx.GivenExistingScore(score: 950000, plate: PhoenixPlate.SuperbGame, isBroken: false);
 
@@ -679,6 +670,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-001")]
     public async Task FirstEntryJournalsEvenWhenBroken()
     {
         var ctx = new HandlerContext();
@@ -694,7 +686,6 @@ public sealed class UpdatePhoenixRecordHandlerTests
         ctx.Journal.Verify(j => j.Append(
             It.Is<ScoreJournalEntry>(e => e.IsBroken && e.Score == (PhoenixScore)700000),
             It.IsAny<CancellationToken>()), Times.Once);
-        // A broken first entry is journal-worthy but never announces.
         ctx.Batches.Verify(b => b.AddToBatch(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<DateTime>(),
             It.IsAny<Guid>(), It.IsAny<bool>(), It.IsAny<PhoenixScore?>(), It.IsAny<Guid>()), Times.Never);
     }
@@ -702,9 +693,6 @@ public sealed class UpdatePhoenixRecordHandlerTests
     [Fact]
     public async Task BrokenImprovementJournalsTheNewBrokenBest()
     {
-        // Broken 700k -> broken 850k: the record changed, so it journals (a Break
-        // improvement). Upscore batching on the raw score comparison is today's
-        // behavior and stays.
         var ctx = new HandlerContext();
         ctx.GivenExistingScore(score: 700000, plate: PhoenixPlate.RoughGame, isBroken: true);
         ctx.Batches.Setup(b => b.AddToBatch(MixEnum.Phoenix, UserId, It.IsAny<DateTime>(), ChartId, false,
@@ -724,6 +712,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-001")]
     public async Task JournalsSubmissionWithItsDeclaredSource()
     {
         var ctx = new HandlerContext();
@@ -751,7 +740,6 @@ public sealed class UpdatePhoenixRecordHandlerTests
         ctx.Journal.Verify(j => j.Append(
             It.Is<ScoreJournalEntry>(e => e.Mix == MixEnum.Phoenix2),
             It.IsAny<CancellationToken>()), Times.Once);
-        // The declared mix rides the whole write path: the best-attempt row lands under it too.
         ctx.Records.Verify(r => r.UpdateBestAttempt(MixEnum.Phoenix2, UserId,
             It.Is<RecordedPhoenixScore>(s => s.ChartId == ChartId),
             It.IsAny<CancellationToken>()), Times.Once);
@@ -773,10 +761,10 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-002")]
     public async Task NoNewClearAndNoUpscoreDoesNotScheduleOrBatch()
     {
         var ctx = new HandlerContext();
-        // Existing un-broken with same score → not a new clear, not an upscore.
         ctx.GivenExistingScore(score: 900000, plate: PhoenixPlate.SuperbGame, isBroken: false);
 
         await ctx.Handler.Handle(
@@ -793,11 +781,10 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-003")]
     public async Task SkipsSchedulingWhenBatchAlreadyActiveButStillAdds()
     {
         var ctx = new HandlerContext();
-        // Batch already active: AddToBatch returns false, so the handler must NOT
-        // schedule a new fire message — but the call itself must still happen.
         ctx.Batches.Setup(b => b.AddToBatch(MixEnum.Phoenix, UserId, It.IsAny<DateTime>(), ChartId, true,
             It.IsAny<PhoenixScore?>(), It.IsAny<Guid>())).Returns(false);
 
@@ -815,6 +802,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-003")]
     public async Task ReschedulesAndDoesNotPublishWhenFireAtIsInTheFuture()
     {
         var ctx = new HandlerContext();
@@ -824,8 +812,6 @@ public sealed class UpdatePhoenixRecordHandlerTests
         await ctx.Handler.Consume(
             BuildContext(new UpdatePhoenixRecordHandler.TryFireScoreCommand(UserId, MixEnum.Phoenix)));
 
-        // Reschedule must use a small (+5s) buffer, NOT +2min — the latter compounds on
-        // every retry and starves active players.
         ctx.Scheduler.Verify(s => s.SchedulePublish(
             fireAt + TimeSpan.FromSeconds(5),
             It.Is<UpdatePhoenixRecordHandler.TryFireScoreCommand>(m =>
@@ -837,10 +823,11 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-003")]
     public async Task TakesBatchAndPublishesWhenFireAtHasBeenReached()
     {
         var ctx = new HandlerContext();
-        var fireAt = Now.UtcDateTime - TimeSpan.FromSeconds(1); // already past
+        var fireAt = Now.UtcDateTime - TimeSpan.FromSeconds(1);
         var newCharts = new[] { Guid.NewGuid() };
         var upscored = new Dictionary<Guid, int> { { Guid.NewGuid(), 900000 } };
         ctx.Batches.Setup(b => b.GetFireAt(MixEnum.Phoenix, UserId)).Returns(fireAt);
@@ -863,6 +850,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-005")]
     public async Task DualPublishesFatContractEventCarryingScoreFacts()
     {
         var ctx = new HandlerContext();
@@ -902,9 +890,6 @@ public sealed class UpdatePhoenixRecordHandlerTests
     [Fact]
     public async Task TryFireNoOpsWhenBatchAlreadyDrained()
     {
-        // GetFireAt returns null = the batch was already drained by a concurrent
-        // TryFire or the Hangfire flush. Consumer must not crash, must not publish,
-        // must not reschedule.
         var ctx = new HandlerContext();
         ctx.Batches.Setup(b => b.GetFireAt(MixEnum.Phoenix, UserId)).Returns((DateTime?)null);
 
@@ -923,8 +908,6 @@ public sealed class UpdatePhoenixRecordHandlerTests
     [Fact]
     public async Task TryFireNoOpsWhenAnotherDrainTookTheBatchBetweenGetAndTake()
     {
-        // FireAt is past (so we proceed to TakeBatch), but TakeBatch returns null
-        // because another consumer drained between our GetFireAt and TakeBatch.
         var ctx = new HandlerContext();
         var fireAt = Now.UtcDateTime - TimeSpan.FromSeconds(1);
         ctx.Batches.Setup(b => b.GetFireAt(MixEnum.Phoenix, UserId)).Returns(fireAt);
@@ -938,6 +921,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-003")]
     public async Task PhoenixAndPhoenix2SubmissionsBatchSeparatelyAndEventsCarryTheirMix()
     {
         var ctx = new HandlerContext();
@@ -955,7 +939,6 @@ public sealed class UpdatePhoenixRecordHandlerTests
                 Plate: PhoenixPlate.SuperbGame, Mix: MixEnum.Phoenix2),
             CancellationToken.None);
 
-        // Each mix accumulates in its own batch and schedules its own drain message.
         ctx.Batches.Verify(b => b.AddToBatch(MixEnum.Phoenix, UserId, It.IsAny<DateTime>(), phoenixChart,
             true, It.Is<PhoenixScore?>(s => !s.HasValue), It.IsAny<Guid>()), Times.Once);
         ctx.Batches.Verify(b => b.AddToBatch(MixEnum.Phoenix2, UserId, It.IsAny<DateTime>(), phoenix2Chart,
@@ -969,8 +952,6 @@ public sealed class UpdatePhoenixRecordHandlerTests
                 m.UserId == UserId && m.Mix == MixEnum.Phoenix2),
             It.IsAny<CancellationToken>()), Times.Once);
 
-        // Draining each batch publishes a PlayerScoresUpdatedEvent stamped with that
-        // batch's mix, reading bests from that mix's ledger slice.
         var fireAt = Now.UtcDateTime - TimeSpan.FromSeconds(1);
         ctx.Batches.Setup(b => b.GetFireAt(MixEnum.Phoenix, UserId)).Returns(fireAt);
         ctx.Batches.Setup(b => b.GetFireAt(MixEnum.Phoenix2, UserId)).Returns(fireAt);
@@ -998,15 +979,11 @@ public sealed class UpdatePhoenixRecordHandlerTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     The Phoenix store is not where a legacy score lives, so a legacy submission is refused
-    ///     rather than written somewhere no legacy read path consults. Two surfaces did exactly
-    ///     this for months and the rows were invisible until someone went looking in SQL.
-    /// </summary>
     [Theory]
     [InlineData(MixEnum.XX)]
     [InlineData(MixEnum.Prime2)]
     [InlineData(MixEnum.FirstDanceFloor)]
+    [Trait("Verifies", "BATCH-001")]
     public async Task ALegacyMixIsRefusedByThePhoenixRecordPath(MixEnum mix)
     {
         var ctx = new HandlerContext();
@@ -1021,11 +998,8 @@ public sealed class UpdatePhoenixRecordHandlerTests
             Times.Never);
     }
 
-    /// <summary>
-    ///     Refused before the session envelope opens — a rejected submission must not leave a
-    ///     session behind for a play that was never recorded.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "UNDO-002")]
     public async Task ARefusedLegacySubmissionOpensNoSession()
     {
         var ctx = new HandlerContext();
@@ -1043,11 +1017,9 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-008")]
     public async Task AJudgedStageBreakResolvesTheSessionsEarlierRunOfTheChart()
     {
-        // The session already holds a six-miss run of this chart, solved alone as SSS with Marvelous
-        // Game. The best list's stage break could only have crossed SSS+, so the earlier run is
-        // re-solved to the command both share.
         var ctx = new HandlerContext();
         ctx.Charts.Setup(c => c.GetChart(MixEnum.Phoenix2, ChartId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ChartBuilder().WithId(ChartId).WithNoteCount(1000).WithLevel(26).Build());
@@ -1070,6 +1042,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-002")]
     public async Task AFirstPassHandsBackANewPass()
     {
         var ctx = new HandlerContext();
@@ -1096,6 +1069,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-002")]
     public async Task APassOverAHigherScoringBreakIsANewPassNotAnUpscore()
     {
         var ctx = new HandlerContext();
@@ -1125,9 +1099,9 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-002")]
     public async Task AScoreThatOnlyMovedThePlateHandsBackNothing()
     {
-        // Journaled, and deliberately never announced — the batch never carried it either.
         var ctx = new HandlerContext();
         ctx.GivenExistingScore(score: 950000, plate: PhoenixPlate.FairGame, isBroken: false);
 
@@ -1141,6 +1115,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-001")]
     public async Task ASaveTheCallerAnnouncesHandsBackItsChangeAndStaysOutOfTheBatch()
     {
         var ctx = new HandlerContext();
@@ -1157,6 +1132,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-007")]
     public async Task AnImportsAnnouncementIsOneEventCarryingItsChangesAndTheTitlesItFound()
     {
         var ctx = new HandlerContext();
@@ -1182,10 +1158,9 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-007")]
     public async Task AScoreTypedInWhileTheImportSavedRidesTheImportsAnnouncement()
     {
-        // Two announcements for one player at once would each read the other's charts as already held,
-        // and a title both crossed would be announced twice.
         var ctx = new HandlerContext();
         var session = Guid.NewGuid();
         var typed = Guid.NewGuid();
@@ -1205,6 +1180,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-008")]
     public async Task AnImportThatChangedNothingSendsItsTitlesOnTheirOwnAndIsDone()
     {
         var ctx = new HandlerContext();
@@ -1223,6 +1199,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-008")]
     public async Task AnImportWithNothingNewAndNoTitlesPublishesNothing()
     {
         var ctx = new HandlerContext();
@@ -1238,6 +1215,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-006")]
     public async Task DrainingAnUploadsBatchMakesItDueAndHandsTheDrainToTheBus()
     {
         var ctx = new HandlerContext();
@@ -1247,7 +1225,6 @@ public sealed class UpdatePhoenixRecordHandlerTests
 
         ctx.Bus.Verify(b => b.Publish(It.Is<UpdatePhoenixRecordHandler.TryFireScoreCommand>(m =>
             m.UserId == UserId && m.Mix == MixEnum.Phoenix), It.IsAny<CancellationToken>()), Times.Once);
-        // Nothing is taken here: the batch stays for the drain, so a lost drain still has the timer.
         ctx.Batches.Verify(b => b.TakeBatch(It.IsAny<MixEnum>(), It.IsAny<Guid>()), Times.Never);
     }
 
@@ -1275,13 +1252,8 @@ public sealed class UpdatePhoenixRecordHandlerTests
         public Mock<IChartRepository> Charts { get; } = new();
         public Mock<ILogger<UpdatePhoenixRecordHandler>> Logger { get; } = new();
 
-        /// <summary>
-        ///     A real cache, not a mock: it is an in-process dictionary rather than a boundary, and
-        ///     the limbo-board eviction is only observable by reading it back.
-        /// </summary>
         public MemoryCache Cache { get; } = new(new MemoryCacheOptions());
 
-        /// <summary>The session's journal rows: what it held before the command, plus what the command observed.</summary>
         public List<ScoreJournalEntry> Stored { get; } = new();
 
         public List<(Guid ChartId, DateTimeOffset OccurredAt, StageBreakCause Cause)> Resolved { get; } = new();
@@ -1309,14 +1281,12 @@ public sealed class UpdatePhoenixRecordHandlerTests
                 Charts.Object, SeasonalBests.Inert(Records), Logger.Object);
         }
 
-        /// <summary>The catalog's note count for the chart under test, as the write path reads it.</summary>
         public void GivenNoteCount(int noteCount)
         {
             Charts.Setup(c => c.GetChart(MixEnum.Phoenix, ChartId, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new ChartBuilder().WithId(ChartId).WithNoteCount(noteCount).Build());
         }
 
-        /// <summary>The records an announcement reads its "after" state from.</summary>
         public void GivenRecords(params Guid[] chartIds)
         {
             Records.Setup(r => r.GetRecordedScores(It.IsAny<MixEnum>(), UserId, It.IsAny<CancellationToken>()))
@@ -1341,11 +1311,8 @@ public sealed class UpdatePhoenixRecordHandlerTests
         return ctx.Object;
     }
 
-    /// <summary>
-    ///     The sweep hands the accumulator one deadline and takes whatever it says is due, then
-    ///     announces each. Which batches qualify is the accumulator's decision, under its own gate.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "BATCH-012")]
     public async Task FlushDrainsDueBatchesAndPublishesPlayerScoreUpdated()
     {
         var ctx = new HandlerContext();
@@ -1375,11 +1342,8 @@ public sealed class UpdatePhoenixRecordHandlerTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     The deadline handed over is the batch's own, minus the slack a scheduled drain gets —
-    ///     so a batch inside that slack is left to the drain that is already on its way.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "BATCH-012")]
     public async Task FlushAsksForBatchesDueBeforeTheDrainBuffer()
     {
         var ctx = new HandlerContext();
@@ -1391,12 +1355,8 @@ public sealed class UpdatePhoenixRecordHandlerTests
         ctx.Batches.Verify(b => b.TakeDueBatches(Now.UtcDateTime - ScoreBatchPolicy.DrainBuffer), Times.Once);
     }
 
-    /// <summary>
-    ///     ⚠ The journal-replay half must run after this one, never beside it: both are in scope
-    ///     for the same sessions on the tick that matters, and a session stays unprocessed until
-    ///     its capture chain ends — so a concurrent replay would announce the batch a second time.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "BATCH-012")]
     public async Task FlushPublishesTheFlushedEventSoTheReplayHalfRunsAfterIt()
     {
         var ctx = new HandlerContext();
@@ -1410,6 +1370,7 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-012")]
     public async Task FlushAnnouncesNothingWhenNoBatchesAreDue()
     {
         var ctx = new HandlerContext();
@@ -1423,10 +1384,9 @@ public sealed class UpdatePhoenixRecordHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-007")]
     public async Task ARunClaimsTheOpenTypedBatchAsSaveResults()
     {
-        // A score typed in just before an import began: claimed, it is announced with the run rather than
-        // on its own timer in the middle of it.
         var ctx = new HandlerContext();
         var passed = Guid.NewGuid();
         var raised = Guid.NewGuid();

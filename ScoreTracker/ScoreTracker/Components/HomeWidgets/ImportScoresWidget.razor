@@ -20,10 +20,6 @@
 @inject NavigationManager Nav
 @inject ISnackbar Snackbar
 
-@* Import Scores — 1x1. Mirrors quick-record's mix handling. Never stores credentials (that is the
-   configurator's job); it imports from a stored credential or a one-time typed one, and hands the
-   scrape to a background job (StartOfficialImportCommand). §4 of the design doc. *@
-
 @if (!CurrentUser.IsLoggedIn)
 {
     <div class="dash-widget-message"><MudText Typo="Typo.body2">@L["Sign in to import."]</MudText></div>
@@ -44,8 +40,6 @@ else if (_allMixes && _mix == null)
 }
 else if (_mix is { } watched && watched.HasScoresWatcher())
 {
-    @* RISE keeps its records inside the game, so its import is the capture app (docs/design/rise.md
-       §6.4): the import page's own download button, and the way to that page's explanation. *@
     <div class="import-watcher">
         <div class="import-watcher-line">
             <img src="/img/scores-watcher.png" alt="" width="32" height="32"/>
@@ -182,13 +176,10 @@ else
 
     protected override void OnInitialized()
     {
-        // Subscribe once to this user's import feed (routed by user topic — no cross-user leak).
         if (!CurrentUser.IsLoggedIn) return;
         _userId = CurrentUser.User.Id;
         _subscriptions.Add(UiHub.Subscribe<ImportStatusUpdatedEvent>(UiTopics.User(_userId), OnStatus));
         _subscriptions.Add(UiHub.Subscribe<ImportStatusErrorEvent>(UiTopics.User(_userId), OnError));
-        // The configurator/upload page stores or forgets a credential on the same circuit; re-read
-        // the saved-vs-typed state live instead of waiting for a page refresh.
         _subscriptions.Add(UiHub.Subscribe<ImportCredentialChanged>(UiTopics.User(_userId), OnCredentialChanged));
     }
 
@@ -198,7 +189,6 @@ else
         {
             if (_mix != null && _mix.Value.HasOfficialSite())
                 await RefreshCredentialState();
-            // Drop back to the idle view so the refreshed credential picks the right variant.
             if (_state is ImportUiState.Idle or ImportUiState.UnlockFailed)
             {
                 _state = ImportUiState.Idle;
@@ -273,13 +263,9 @@ else
         return Start(new TypedCredentialSource(_username, _password));
     }
 
-    // Flip to the spinner and render before the slow sign-in runs, so the click has an immediate
-    // effect and the (now hidden) button can't be spammed. Returns false if one is already running.
     private bool BeginImport()
     {
         if (_state == ImportUiState.Importing) return false;
-        // Handed back if the press is refused: a refusal changes nothing, so the line saying why the last
-        // run failed stays.
         _errorBeforePress = _error;
         _error = null;
         _importedCount = 0;
@@ -294,8 +280,6 @@ else
         var cardId = await UiSettings.GetSetting("PhoenixScoreUpload__LastGameId") ?? "";
         var gameTag = await UiSettings.GetSetting("PhoenixScoreUpload__LastGameTag") ?? "";
 
-        // Read at press time rather than at render: the configurator writes to the account, so a
-        // widget that cached the answer would import on a preference the player has since changed.
         var recordBroken = await BrokenScores.AppliesTo(_mix.Value);
         var result = await Mediator.Send(new StartOfficialImportCommand(source, _mix!.Value, cardId, gameTag,
             recordBroken));
@@ -313,8 +297,6 @@ else
                 _state = ImportUiState.UnlockFailed;
                 break;
             case ImportStartOutcome.AlreadyRunning:
-                // A refusal changes nothing: the line about the last run stays, and the refusal is a toast,
-                // as it is on the upload page — an inline line here outlived the run it described.
                 _state = ImportUiState.Idle;
                 _error = _errorBeforePress;
                 Snackbar.Add(L["An import is already running"].Value, Severity.Info);
@@ -327,14 +309,12 @@ else
         }
     }
 
-    // The user is already matched by the hub topic; only the mix still needs filtering.
     private Task OnStatus(ImportStatusUpdatedEvent e)
     {
         if (_mix == null || e.Mix != _mix.Value) return Task.CompletedTask;
         return InvokeAsync(() =>
         {
             _status = e.Status;
-            // Each status carries the batch it just saved; summing them is the new-score total.
             _importedCount += e.Scores.Count();
             if (e.Status == "Charts finished saving") _state = ImportUiState.Done;
             StateHasChanged();

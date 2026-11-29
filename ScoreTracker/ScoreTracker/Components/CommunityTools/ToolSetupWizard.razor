@@ -5,15 +5,6 @@
 @using ScoreTracker.CommunityTools.Contracts.Queries
 @using ScoreTracker.SharedKernel.Enums
 
-@* What a maker sees the first time, in place of an empty console.
-
-   Four breadcrumbs rather than a step count: several screens share a crumb — the key is created on
-   one and read on the next — and "step 3 of 7" presents that as more to endure rather than as one
-   job still in progress. The crumbs are named for what you get, not for what you do.
-
-   The two optional crumbs really are optional. The only thing that cannot be skipped is the key,
-   because everything a maker does next needs one, and it is the moment the exit appears. *@
-
 <MudPaper Outlined="true" Class="pa-0 mb-4">
     <nav class="ct-wiz-crumbs" aria-label="@L["Set up your tool"]">
         @foreach (var crumb in Rail)
@@ -37,8 +28,6 @@
         @switch (_step)
         {
             case Step.Rules:
-                @* The rules alone. A maker decides whether to build this at all from them, so
-                   meeting them after naming the thing is backwards. *@
                 <ToolRulesCard ShowAgreement="true" @bind-Agreed="_agreed"></ToolRulesCard>
                 break;
 
@@ -55,8 +44,6 @@
                               HelperText='@L["Where players read your code — GitHub, GitLab, Codeberg, anywhere public. A listed tool links straight to it."].Value'
                               Style="max-width:420px;"></MudTextField>
 
-                @* Linking means leaving for Discord, which would lose what has been typed here, so the
-                   wizard only says where to do it. *@
                 <MudPaper Outlined="true" Class="pa-3 mt-3 d-flex flex-column gap-2" Style="max-width:420px;">
                     <div class="d-flex align-center gap-2">
                         <MudText Typo="Typo.overline">@L["Discord"]</MudText>
@@ -87,7 +74,6 @@
                     }
                 </MudPaper>
 
-                @* The fork. It changes the crumb rail, not just the next screen. *@
                 <MudText Typo="Typo.subtitle2" Class="mt-4 mb-1">@L["What is this tool?"]</MudText>
                 <MudRadioGroup T="ToolKind" @bind-Value="_kind" Class="d-flex flex-column">
                     <MudRadio T="ToolKind" Value="ToolKind.Integrated" Color="Color.Primary">
@@ -180,7 +166,6 @@
                 <MudText Typo="Typo.body2" Style="opacity:.75;" Class="mb-3">
                     @L["Optional. By default you ask PIU Scores for scores whenever you like. Instead it can call you: when one of your players imports, an HTTP POST goes to a URL you supply and your server does whatever it does. If you have set one of these up before, it is an ordinary webhook."]
                 </MudText>
-                @* One mode per line — see the note in ToolWebhookPanel. *@
                 <MudRadioGroup T="WebhookMode" @bind-Value="_mode" Class="d-flex flex-column">
                     <MudRadio T="WebhookMode" Value="WebhookMode.None" Color="Color.Primary">
                         <b>@L["Nothing"]</b> — @L["You call the API when you want it. Skip this screen."]
@@ -191,8 +176,6 @@
                     <MudRadio T="WebhookMode" Value="WebhookMode.PlayerPing" Color="Color.Primary">
                         <b>@L["Player ping"]</b> — @L["The POST says only \"this player imported\". You come and fetch what you need."]
                     </MudRadio>
-                    @* Offered here, with the console's rules. A brand-new tool has no connected
-                       players, which makes this the one moment session mode is freely choosable. *@
                     <MudRadio T="WebhookMode" Value="WebhookMode.PiuGameSession" Color="Color.Warning">
                         <b>@L["PIUGame session"]</b> — @L["The piugame.com session key is forwarded so you run your own import."]
                     </MudRadio>
@@ -239,9 +222,6 @@
                               Lines="3" Immediate="true" Disabled="_submitted"
                               HelperText='@L["Required to be listed — it is what a player reads before deciding."].Value'></MudTextField>
 
-                @* An explicit act, not a side effect of filling in a box. Typing a description is
-                   how you describe your tool; asking to be listed is a different decision, and
-                   coupling them submitted people who were only writing. *@
                 @if (_submitted)
                 {
                     <MudAlert Severity="Severity.Success" Variant="Variant.Outlined" Dense="true" Class="mt-3">
@@ -290,8 +270,6 @@
     </div>
 
     <div class="ct-wiz-foot">
-        @* Two things now disable Create, so the greyed button says which one is missing rather than
-           leaving a maker to guess between them. *@
         @if (_step == Step.Rules && !_agreed)
         {
             <span class="ct-wiz-note">@L["Accept the rules above to continue."]</span>
@@ -342,11 +320,6 @@
         new("advanced", l => l["Advanced"].Value, true)
     };
 
-    /// <summary>
-    ///     A listing-only tool has no key and nobody to invite, so those crumbs are not
-    ///     "skipped" — they do not exist. The rail is built from the fork rather than greying
-    ///     entries a maker can never reach.
-    /// </summary>
     private static readonly Crumb[] ListingCrumbs =
     {
         new("name", l => l["Register"].Value, false),
@@ -372,10 +345,8 @@
     private string _description = string.Empty;
     private string _repositoryUrl = string.Empty;
 
-    /// <summary>The maker's linked Discord account, or null when they have none yet.</summary>
     private DiscordLinkRecord? _discord;
 
-    /// <summary>The rules are free and instant to accept, unlike having a repository ready.</summary>
     private bool _agreed;
 
     private ToolKind _kind = ToolKind.Integrated;
@@ -393,7 +364,6 @@
 
     private bool _submitted;
 
-    /// <summary>Raised when the maker leaves the wizard, so the host can show the console.</summary>
     [Parameter] public EventCallback OnFinished { get; set; }
 
     protected override async Task OnInitializedAsync()
@@ -401,10 +371,6 @@
         _discord = await Mediator.Send(new GetMyDiscordLinkQuery());
     }
 
-    /// <summary>
-    ///     Which crumb a screen belongs to. Several screens share one, which is the point — a maker
-    ///     creating a key and then reading it is on one errand, not two.
-    /// </summary>
     private static string CrumbOf(Step step) => step switch
     {
         Step.Rules or Step.Name => "name",
@@ -420,15 +386,10 @@
         if (crumb == current) return "current";
 
         var order = Rail.Select(c => c.Key).ToArray();
-        // Everything is behind you on the closing screen.
         if (current == "done") return "done";
         return Array.IndexOf(order, crumb) < Array.IndexOf(order, current) ? "done" : "todo";
     }
 
-    /// <summary>
-    ///     The key is what everything after it needs, so it is also the point the exit appears.
-    ///     Before it there is nothing to leave with.
-    /// </summary>
     private bool CanLeave => _minted is not null || _step > Step.ShowKey;
 
     private bool CanAdvance => _step switch
@@ -449,7 +410,6 @@
         _ => L["Continue"].Value
     };
 
-    /// <summary>An optional screen the maker has not filled in is a skip, not a save.</summary>
     private bool IsSkip => _step switch
     {
         Step.Invite => _inviteCode is null,
@@ -469,8 +429,6 @@
         _step = crumb switch
         {
             "name" => Step.Rules,
-            // Back to the creation screen, never the reveal: the key is gone from memory the moment
-            // we leave it, so returning would show an empty box where a secret used to be.
             "key" => Step.CreateKey,
             "invite" => Step.Invite,
             _ => _kind == ToolKind.ListingOnly ? Step.Listing : Step.Webhook
@@ -483,7 +441,6 @@
         {
             Step.Name => Step.Rules,
             Step.CreateKey => Step.Name,
-            // Same reason: there is nothing to go back to on the reveal.
             Step.ShowKey => Step.ShowKey,
             Step.Invite => Step.ShowKey,
             Step.Webhook => Step.Invite,
@@ -493,10 +450,6 @@
         };
     }
 
-    /// <summary>
-    ///     Each screen commits its own work before moving on, so a maker who closes the tab keeps
-    ///     everything they have already done. Nothing is batched to the end.
-    /// </summary>
     private async Task Next()
     {
         _busy = true;
@@ -510,8 +463,6 @@
 
                 case Step.Name:
                     _toolId ??= await Mediator.Send(new CreateToolCommand(_name, Blank(_repositoryUrl), _kind));
-                    // Nothing to mint and nobody to invite, so straight to the one thing a
-                    // listing-only tool is for.
                     _step = _kind == ToolKind.ListingOnly ? Step.Listing : Step.CreateKey;
                     break;
 
@@ -522,7 +473,6 @@
                     break;
 
                 case Step.ShowKey:
-                    // Dropped rather than kept: nothing should be able to re-render it after this.
                     _minted = null;
                     _step = Step.Invite;
                     break;
@@ -540,8 +490,6 @@
                     break;
 
                 case Step.Listing:
-                    // The description is saved either way — it is worth keeping whether or not they
-                    // asked to be listed. Only the asking needs the button.
                     await SaveDescription();
                     _step = Step.Done;
                     break;
@@ -553,7 +501,6 @@
         }
         catch (Exception e)
         {
-            // A domain exception's message is written for the person who tripped it.
             Snackbar.Add(e.Message, Severity.Error);
         }
         finally
@@ -572,7 +519,6 @@
             throw new InvalidOperationException(nameof(SaveWebhook));
         }
 
-        // Before the webhook command, so entering session mode can see the header it requires.
         await Mediator.Send(new SetToolOutboundHeaderCommand(_toolId!.Value, _headerValue));
         await Mediator.Send(new SetToolWebhookCommand(_toolId.Value, _mode, _webhookUrl,
             Array.Empty<MixEnum>()));
@@ -582,16 +528,10 @@
     {
         if (string.IsNullOrWhiteSpace(_description)) return;
 
-        // The source link travels too: the update replaces what the tool describes, and a listing
-        // request that follows needs the link entered at registration still in place.
         await Mediator.Send(new UpdateToolCommand(_toolId!.Value, _name, _description, null,
             Blank(_repositoryUrl)));
     }
 
-    /// <summary>
-    ///     The listing request, on its own button. Saves the description first, because the request
-    ///     is refused without one and the maker has only typed it into a box so far.
-    /// </summary>
     private async Task SubmitForApproval()
     {
         _busy = true;

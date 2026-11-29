@@ -7,7 +7,7 @@ namespace ScoreTracker.Web.Controllers;
 
 /// <summary>
 ///     The old March of Murlocs routes, retired with their pages in Slice 4a
-///     (docs/design/march-of-murlocs.md §11.1): the tournament directory becomes the season page,
+///     (MOM-001, MOM-024, MOMBRK-001, MOMREC-001, MOMPLAN-001): the tournament directory becomes the season page,
 ///     and a board page becomes the season it belongs to with that board selected. A board's id is
 ///     its legacy tournament id, so every link ever shared keeps resolving. A stamina id that is not
 ///     a MoM board — a tournament on the legacy table — lands on that tournament's own page.

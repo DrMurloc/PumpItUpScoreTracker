@@ -5,18 +5,11 @@ using ScoreTracker.Data.Persistence.Entities;
 
 namespace ScoreTracker.Tests.Integration.TestData;
 
-/// <summary>
-/// Seeds the minimal reference data needed to satisfy FK constraints on dependent tables.
-/// Inserts via raw DbContext (no repos), keeping seed code independent of the system under test.
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed class TestDataSeeder
 {
-    // Mirrors ScoreTracker.Data.Persistence.MixIds.Phoenix — tests that go through
-    // `MixEnum.Phoenix`-typed queries must use this exact ID.
     public static readonly Guid PhoenixMixId = Guid.Parse("1ABB8F5A-BDA3-40F0-9CE7-1C4F9F8F1D3B");
 
-    // Mirrors MixIds.Phoenix2, for the same reason.
     public static readonly Guid Phoenix2MixId = Guid.Parse("A9B7D3C1-52E8-4F06-9B1A-2F8C33E01948");
 
     private static readonly DateTimeOffset Epoch = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
@@ -52,7 +45,6 @@ public sealed class TestDataSeeder
         return await InsertChartAsync(level, type, false, null, cancellationToken);
     }
 
-    /// <param name="addedInVersionId">A MixVersion row from <see cref="SeedMixVersionAsync" /> to stamp on the Phoenix ChartMix row; null leaves the patch unknown.</param>
     public async Task<Guid> SeedPhoenixChartAsync(int level = 15, string type = "Single",
         Guid? addedInVersionId = null, CancellationToken cancellationToken = default)
     {
@@ -68,7 +60,6 @@ public sealed class TestDataSeeder
         await ctx.SaveChangesAsync(cancellationToken);
     }
 
-    /// <summary>One patch of a mix, straight into Catalog's MixVersion table (docs/design/chart-versions.md).</summary>
     public async Task<Guid> SeedMixVersionAsync(Guid mixId, string name, DateOnly? releaseDate = null,
         int sortOrder = 10, CancellationToken cancellationToken = default)
     {
@@ -91,11 +82,6 @@ public sealed class TestDataSeeder
         await ctx.SaveChangesAsync(cancellationToken);
     }
 
-    /// <summary>
-    ///     A MoM season + Phoenix Doubles board to hang session rows on. Raw SQL because the
-    ///     MoM entities are internal to EventCompetition — this seeder's whole point is staying
-    ///     independent of the code under test.
-    /// </summary>
     public async Task<Guid> SeedMoMBoardAsync(CancellationToken cancellationToken = default)
     {
         var seasonId = Guid.NewGuid();

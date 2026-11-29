@@ -2,12 +2,7 @@
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.SharedKernel.Models
 @using ScoreTracker.Web.Components
-@* ApexCharts ships its own ChartType into the Web project's global usings. *@
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
-
-@* How scoring works (weekly-charts-overhaul.md §4.6): rendered straight from the active mix's
-   ScoringConfiguration so the page can never drift from the engine. Phoenix 2 prices grade and
-   plate additively, so it also shows the plate ladder; Phoenix has none. *@
 
 <div class="challenge-legend">
     <div>
@@ -18,8 +13,6 @@
                 <span><LetterGradeIcon Grade="grade" Height="18"></LetterGradeIcon></span>
                 @if (ScoresNothing(grade))
                 {
-                    @* Never "× 0.00" while a plate ladder is on screen: the reader would add the
-                       two and price an F on a Perfect Game at 0.020 × base. It is worth nothing. *@
                     <span>0</span>
                 }
                 else
@@ -65,19 +58,12 @@
         _isAdditive = _scoring.Formula == ScoringConfiguration.CalculationType.GradePlusPlate;
     }
 
-    // A grade the engine excludes outright rather than scales — on Phoenix 2, an F, which scores
-    // zero whether or not the stage was passed. Asked of both chart types because an exclusion
-    // that applied to only one would still be a multiplier for the other.
     private bool ScoresNothing(PhoenixLetterGrade grade)
     {
         return _scoring.LetterGradeModifierFor(grade, ChartType.Single) == 0
                && _scoring.LetterGradeModifierFor(grade, ChartType.Double) == 0;
     }
 
-    // A board holds both pooled types, so a constant the two price differently cannot render as
-    // one number without being wrong for half the board. Where they agree — nearly every row —
-    // it prints once; where they differ it prints both against the type's own shorthand, which
-    // is domain notation rather than copy, so this needs no localized string.
     private static string PerType(Func<ChartType, double> valueFor, string format)
     {
         var singles = valueFor(ChartType.Single);

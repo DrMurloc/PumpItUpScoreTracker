@@ -5,18 +5,8 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.PlayerProgress.Domain.Recap;
 
-/// <summary>
-///     Threshold logic for every recap badge. The thresholds were calibrated against
-///     production data on 2026-07-09 and are documented in
-///     docs/design/phoenix-season-recap.md — retune them there first.
-/// </summary>
 internal static class RecapBadges
 {
-    /// <summary>
-    ///     Ladder shares are strict ("more than 50%") and measured against the FULL
-    ///     title list including site-detected titles — title collection is personal
-    ///     progress, deliberately not population-tuned.
-    /// </summary>
     public static RecapBadge? CollectionBadge(int earnedTitles, int totalTitles)
     {
         if (totalTitles <= 0) return null;
@@ -28,10 +18,6 @@ internal static class RecapBadges
         return null;
     }
 
-    /// <summary>
-    ///     Only Single and Double folders count (S15 and D15 are two folders); the
-    ///     90% floor is inclusive, matching the FolderCompletion90 highlight flag.
-    /// </summary>
     public static int CountFoldersOver90(IEnumerable<RecapFolder> folders)
     {
         return folders.Count(f =>
@@ -61,10 +47,6 @@ internal static class RecapBadges
         return null;
     }
 
-    /// <summary>
-    ///     Matches the calibrated artist set: BanYa, Banya Production, YAHPP, and
-    ///     their collab credits. msgoon is deliberately excluded (owner call).
-    /// </summary>
     public static bool IsBanYaArtist(Name? artist)
     {
         if (artist is null) return false;
@@ -85,12 +67,6 @@ internal static class RecapBadges
                (int)uhHeungSingles22.Score.Value >= (int)PhoenixLetterGrade.SSSPlus.GetMinimumScoreFor(mix);
     }
 
-    /// <summary>
-    ///     Mash-grade passes (AA+ or lower) must cover more than 75% of the S24+
-    ///     folder on their own; higher-graded passes neither count nor disqualify.
-    ///     Passes with no recorded score can't prove a grade and don't count,
-    ///     matching the calibration query.
-    /// </summary>
     public static bool EarnsGrandMashter(IEnumerable<RecordedPhoenixScore> singles24PlusRecords,
         int totalSingles24PlusCharts, MixEnum mix)
     {
@@ -106,13 +82,11 @@ internal static class RecapBadges
         return passedDoublesLevels.Any(level => (int)level >= 28);
     }
 
-    /// <summary>Exact, case-sensitive tag match; the dove emoji is the Web layer's job.</summary>
     public static bool EarnsDove(string? gameTag)
     {
         return gameTag == "DULKI #2827";
     }
 
-    /// <summary>The rarest earned title, when fewer than 1% of titled players hold it.</summary>
     public static SnowflakeTitle? Snowflake(IEnumerable<Name> earnedTitles,
         IReadOnlyDictionary<Name, int> holdersByTitle, int titledUserCount)
     {
@@ -120,10 +94,6 @@ internal static class RecapBadges
         return rarest.Count > 0 && rarest[0].HolderShare < .01 ? rarest[0] : null;
     }
 
-    /// <summary>
-    ///     Earned titles missing from the aggregation are skipped rather than treated
-    ///     as rare — a stale rarity cache must not mint snowflakes.
-    /// </summary>
     public static IReadOnlyList<SnowflakeTitle> RarestTitles(IEnumerable<Name> earnedTitles,
         IReadOnlyDictionary<Name, int> holdersByTitle, int titledUserCount, int count)
     {

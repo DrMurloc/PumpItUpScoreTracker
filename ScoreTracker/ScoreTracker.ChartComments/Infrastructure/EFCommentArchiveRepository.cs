@@ -19,9 +19,6 @@ internal sealed class EFCommentArchiveRepository : ICommentArchiveRepository
     public async Task<IReadOnlyList<Guid>> ArchiveCommunity(Guid communityId, Name communityName, DateTimeOffset now,
         CancellationToken cancellationToken = default)
     {
-        // One explicit transaction: ExecuteDelete runs immediately rather than riding
-        // SaveChanges, and a half-archived club — words copied, live rows still standing, or
-        // worse the reverse — is exactly what the bus re-firing cannot repair.
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
         await using var transaction =
             await database.Database.BeginTransactionAsync(cancellationToken);
@@ -63,8 +60,6 @@ internal sealed class EFCommentArchiveRepository : ICommentArchiveRepository
             await database.Set<CommentReportEntity>()
                 .Where(r => ids.Contains(r.CommentId))
                 .ExecuteDeleteAsync(cancellationToken);
-            // Renderings die with the club's comments: the archive keeps the author's words,
-            // never a machine's, and nothing renders archived rows anyway.
             await database.Set<CommentRenderingEntity>()
                 .Where(r => ids.Contains(r.CommentId))
                 .ExecuteDeleteAsync(cancellationToken);
@@ -73,8 +68,6 @@ internal sealed class EFCommentArchiveRepository : ICommentArchiveRepository
                 .ExecuteDeleteAsync(cancellationToken);
         }
 
-        // Outside the ids guard: mutes exist without comments, and a mute of a dead club
-        // answers no question anybody can still ask.
         await database.Set<CommentRestrictionEntity>()
             .Where(r => r.CommunityId == communityId)
             .ExecuteDeleteAsync(cancellationToken);

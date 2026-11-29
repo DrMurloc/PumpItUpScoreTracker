@@ -5,21 +5,6 @@ using Xunit.Abstractions;
 
 namespace ScoreTracker.ExplorationTests.Catalog;
 
-/// <summary>
-///     check-new-charts' pre-flight: every song a batch is about to add, as the catalog already holds it. A song
-///     piugame calls new can be in PIU Scores already — a RISE song the arcade picked up (v1.02.0's 17, v1.03.0's 5),
-///     a RISE patch somebody loaded since the RISE catalog, a returner — and /Admin/BulkAddCharts would create a
-///     second copy of it. Prints, per name: every song row it matches (names compared on letters and digits only,
-///     so curly and straight quotes meet), its charts per mix with ids and levels, its channel per mix, its ko-KR
-///     row, and which other song already holds the Korean title the batch means to use; then every Rise and
-///     Phoenix 2 version with the charts stamped with it.
-///     <para>
-///         Names come from the file CATALOG_PROBE_SONGS names, one per line as <c>English</c> or
-///         <c>English&lt;TAB&gt;Korean</c>; without it, from the skill's oracle.json. Read-only, small tables only
-///         (Song, Chart, ChartMix, SongMix, MixVersion, SongNameLanguage). Skips unless configured, like every
-///         catalog probe.
-///     </para>
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed class NewSongBatchProbeTests
 {

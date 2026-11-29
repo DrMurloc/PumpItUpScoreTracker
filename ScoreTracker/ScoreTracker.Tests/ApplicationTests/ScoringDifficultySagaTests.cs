@@ -28,8 +28,6 @@ public sealed class ScoringDifficultySagaTests
         Mock<IPlayerStatsReader>? playerStats = null,
         Mock<IChartScoringLevelRepository>? scoringLevels = null)
     {
-        // Defaults are for the ports a test did not bring — a caller that passes its own mock
-        // has already said what it wants back, and stubbing over it would silently win.
         if (charts is null)
         {
             charts = new Mock<IChartRepository>();
@@ -77,6 +75,7 @@ public sealed class ScoringDifficultySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SCLVL-009")]
     public async Task CalculateChartLetterDifficultiesUpdatesNothingWhenNoChartsExist()
     {
         var charts = new Mock<IChartRepository>();
@@ -93,6 +92,7 @@ public sealed class ScoringDifficultySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SCLVL-006")]
     public async Task CalculateScoringDifficultyDoesNotUpdateScoreLevelsWhenNoScoresExist()
     {
         var charts = new Mock<IChartRepository>();
@@ -110,11 +110,9 @@ public sealed class ScoringDifficultySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SCLVL-008")]
     public async Task AnUnmeasuredChartScoresAtItsListedLevel()
     {
-        // ~13% of the competitive range has no measured scoring level. Returning nothing made
-        // every caller invent its own answer; the listed level is what the chart claims about
-        // itself, so it is the honest prior until scores disagree.
         var measured = new ChartBuilder().WithLevel(23).Build();
         var unmeasured = new ChartBuilder().WithLevel(21).Build();
         var charts = new Mock<IChartRepository>();
@@ -128,7 +126,6 @@ public sealed class ScoringDifficultySagaTests
         var result = await Build(charts: charts, scoringLevels: scoringLevels)
             .Handle(new GetChartScoringLevelsQuery(), CancellationToken.None);
 
-        // The measured one keeps its measurement — the fallback fills gaps, it never overwrites.
         Assert.Equal(22.3, result[measured.Id]);
         Assert.Equal(21, result[unmeasured.Id]);
     }

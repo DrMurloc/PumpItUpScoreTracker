@@ -78,7 +78,7 @@ public class StepChartTimelineTests
         Assert.Equal(2m, hold.EndBeat);
         Assert.Equal(0m, hold.StartTime);
         Assert.Equal(1m, hold.EndTime);
-        Assert.Single(data.Rows); // the head; the tail judges nothing on its own
+        Assert.Single(data.Rows);
     }
 
     [Fact]
@@ -86,7 +86,6 @@ public class StepChartTimelineTests
     {
         var data = Build(Wrap("20000\n00000\n30000\n00000", "#OFFSET:0;\n#BPMS:0=120;\n#TICKCOUNTS:0=2;"));
 
-        // Hold spans beats 0..2 on a half-beat grid: 0, .5, 1, 1.5, 2.
         Assert.Equal(new[] { 0m, 0.5m, 1m, 1.5m, 2m }, data.Ticks.Select(t => t.Beat));
         Assert.Equal(new[] { 0m, 0.25m, 0.5m, 0.75m, 1m }, data.Ticks.Select(t => t.Time));
     }
@@ -97,7 +96,6 @@ public class StepChartTimelineTests
         var data = Build(Wrap("10000\n10000\n10000\n10000",
             "#OFFSET:0;\n#BPMS:0=120;\n#STOPS:1=1;"));
 
-        // The row ON the stop beat plays before the pause; everything later slides by it.
         Assert.Equal(new[] { 0m, 0.5m, 2m, 2.5m }, data.Rows.Select(r => r.Time));
     }
 
@@ -116,8 +114,6 @@ public class StepChartTimelineTests
         var data = Build(Wrap("10000\n10000\n10000\n10000",
             "#OFFSET:0;\n#BPMS:0=120;\n#WARPS:1=1;"));
 
-        // The beat-1 row sits inside the warp: faked by the game, absent here. Beat 2 lands
-        // where beat 1 would have.
         Assert.Equal(new[] { 0m, 2m, 3m }, data.Rows.Select(r => r.Beat));
         Assert.Equal(new[] { 0m, 0.5m, 1m }, data.Rows.Select(r => r.Time));
     }
@@ -132,6 +128,7 @@ public class StepChartTimelineTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-004")]
     public void ChartLevelTimingOverridesTheSongs()
     {
         var data = Build(Wrap("10000\n10000\n10000\n10000",
@@ -141,6 +138,7 @@ public class StepChartTimelineTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-004")]
     public void AnUnsupportedEncodingKeepsBeatsAndDropsTheTimeline()
     {
         var data = Build(Wrap("10000\n10000", "#OFFSET:0;\n#BPMS:0=120,1=-120;"));
@@ -187,6 +185,6 @@ public class StepChartTimelineTests
         var data = Build(Wrap("30000\n20000\n00000\n00000"));
 
         var hold = data.Holds.Single();
-        Assert.Equal(hold.StartBeat, hold.EndBeat); // never closed: zero-length, not negative
+        Assert.Equal(hold.StartBeat, hold.EndBeat);
     }
 }

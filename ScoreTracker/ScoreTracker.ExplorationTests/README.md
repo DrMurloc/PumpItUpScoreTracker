@@ -73,7 +73,7 @@ dotnet test ScoreTracker/ScoreTracker.ExplorationTests/ScoreTracker.ExplorationT
 
 ## PUMBILITY projection harness (`Pumbility/`)
 
-The measurement behind `docs/design/pumbility-overhaul.md` §4.8, against the same populated
+The measurement behind the projection (PERSTL-011, PMBPLAY-007), against the same populated
 database as the catalog probes (same secret, same gate). `Phoenix2_launch_backtest_…` runs the
 shipping projector for every Phoenix 2 player on every chart they hold a Phoenix 2 score on — their
 own scores never enter their own peer group — and compares against the score they actually hold:
@@ -89,7 +89,7 @@ dotnet test ScoreTracker/ScoreTracker.ExplorationTests/ScoreTracker.ExplorationT
   --filter "FullyQualifiedName~PumbilityProjection"
 ```
 
-`PumbilityPeerPoolProbeTests` is the round-five measurement (design doc §4.9): one account's
+`PumbilityPeerPoolProbeTests` is the round-five measurement: one account's
 PUMBILITY peers' pools, cross-folder — the slot-weighted prevalence beside the plain hold count and
 the raw value sum, the peers' median and quartile spread per chart with the five variability bands
 on raw and log widths, the viewer's overlay (their own pool against the band's top fifty, what

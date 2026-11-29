@@ -17,13 +17,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     Titles are per-mix and a title's name is its key, so this page cannot fall back to
-///     another mix's ladder the way the Pumbility and Official Leaderboards frames fall back
-///     to Phoenix. It says which of two things is true instead, because they are different
-///     promises: Prime 2 awarded titles and has no ladder here yet, while everything older
-///     never awarded one at all.
-/// </summary>
 public sealed class TitlesPageMixTests : ComponentTestBase
 {
     private readonly Mock<IMediator> _mediator = new();
@@ -43,6 +36,9 @@ public sealed class TitlesPageMixTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CURMIX-008")]
+    [Trait("Verifies", "CURMIX-009")]
+    [Trait("Verifies", "TITLE-001")]
     public void APrePrime2MixSaysTitlesNeverExistedThere()
     {
         var cut = RenderAt(MixEnum.Prex3);
@@ -50,12 +46,14 @@ public sealed class TitlesPageMixTests : ComponentTestBase
         cut.WaitForAssertion(() =>
         {
             Assert.Contains("Pump It Up didn't award titles until Prime 2.", cut.Markup);
-            // A fact, not a promise: nothing here should read as "come back later".
             Assert.DoesNotContain("yet.", cut.Markup);
         });
     }
 
     [Fact]
+    [Trait("Verifies", "CURMIX-008")]
+    [Trait("Verifies", "CURMIX-009")]
+    [Trait("Verifies", "TITLE-001")]
     public void Prime2SaysTheLadderIsNotBuiltYet()
     {
         var cut = RenderAt(MixEnum.Prime2);
@@ -67,10 +65,6 @@ public sealed class TitlesPageMixTests : ComponentTestBase
         });
     }
 
-    /// <summary>
-    ///     And a mix with no ladder never asks the database for one — the rarity and holder
-    ///     reads would each round-trip to come back empty.
-    /// </summary>
     [Fact]
     public void AMixWithNoLadderIssuesNoTitleQueries()
     {
@@ -82,8 +76,8 @@ public sealed class TitlesPageMixTests : ComponentTestBase
             Times.Never);
     }
 
-    /// <summary>XX has a real ladder and must keep loading it — the branch cuts both ways.</summary>
     [Fact]
+    [Trait("Verifies", "TITLE-001")]
     public void XXStillLoadsItsLadder()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetTitleProgressQuery>(), It.IsAny<CancellationToken>()))

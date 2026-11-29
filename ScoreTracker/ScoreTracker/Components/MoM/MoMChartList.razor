@@ -5,12 +5,6 @@
 @using ScoreTracker.Web.Enums
 @using ScoreTracker.Web.Services
 @namespace ScoreTracker.Web.Components.MoM
-@* A session's charts in the three sanctioned densities (docs/design/march-of-murlocs.md D21):
-   Comfortable is the Session Spotlight's jacket card, Compact the tier list's sticker sheet with
-   the session points in the corner the tier card prints PUMBILITY in, Table the board-skinned
-   table on the pumbility table's width ladder. Every density opens the same chart dialog from the
-   jacket — no play button, no autoplay (D31). Scores are the stacked grade-and-plate, and the
-   bubble comes before the jacket (D23). *@
 @if (Density == UiDensity.Comfortable)
 {
     <div class="hl-cards mom-cards" data-testid="mom-chart-cards">
@@ -66,7 +60,6 @@ else if (Density == UiDensity.Compact)
                     </span>
                     @if (Second(t) is { } second)
                     {
-                        @* A sort the sticker does not print joins as a second line, so Compact never sorts by a number nobody can see. *@
                         <span class="mom-sticker-sub">@second</span>
                     }
                     <span class="tier-chart-card-corner pmb-corner-gain mom-sticker-pts">@t.Chart.SessionScore.ToString("N0")</span>
@@ -152,7 +145,6 @@ else
         _ => null
     };
 
-    /// <summary>The chart's position in the session as played, whatever the table is sorted by.</summary>
     private int PlayOrder(MoMTimedChart t) => Charts.TakeWhile(c => !ReferenceEquals(c, t)).Count() + 1;
 
     private string Th(ChartSort sort) => Sort == sort ? "sorted" : string.Empty;

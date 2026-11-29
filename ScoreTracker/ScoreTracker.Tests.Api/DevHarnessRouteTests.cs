@@ -8,21 +8,6 @@ using ScoreTracker.Web.Controllers.Api.V2;
 
 namespace ScoreTracker.Tests.Api;
 
-/// <summary>
-///     Every URL the local-dev harness requests resolves to a route the app actually registers.
-///     <para>
-///         This exists because it did not. The harness asked for
-///         <c>api/v2/chart-analysis/chart-scoring-levels</c> — a path that was never registered —
-///         and since that call does not tolerate a miss, <c>EnsureSuccessStatusCode</c> threw and
-///         <c>/Dev/Populate</c> failed outright. It survived two commits because the seeder was
-///         tested against a real database and the reader was not tested at all.
-///     </para>
-///     <para>
-///         Cheap by construction: reflection over the controllers' route attributes, no server, no
-///         database. It cannot catch a wrong query parameter, but it catches the whole class of
-///         defect where a path drifts from the controller that serves it.
-///     </para>
-/// </summary>
 public sealed class DevHarnessRouteTests
 {
     private static readonly Type[] V2Controllers =
@@ -32,7 +17,6 @@ public sealed class DevHarnessRouteTests
         typeof(OfficialController), typeof(WeeklyChartsController), typeof(VersionsController)
     };
 
-    /// <summary>Every GET route the v2 controllers register, as slash-separated templates.</summary>
     private static string[] RegisteredRoutes()
     {
         return V2Controllers.SelectMany(controller =>
@@ -47,19 +31,11 @@ public sealed class DevHarnessRouteTests
     private static string Combine(string? prefix, string? template)
     {
         if (string.IsNullOrEmpty(template)) return prefix ?? string.Empty;
-        // A template starting with "/" escapes its controller's prefix, which is how a route lands
-        // outside the collection it is declared on.
         if (template.StartsWith('/')) return template.TrimStart('/');
 
         return string.IsNullOrEmpty(prefix) ? template : $"{prefix}/{template}";
     }
 
-    /// <summary>
-    ///     Whether a requested path is served by a registered template. Same segment count, and each
-    ///     registered segment either matches literally or is a parameter — so the harness asking for
-    ///     <c>tier-lists/score-difficulty</c> is satisfied by <c>tier-lists/{listType}</c>, and
-    ///     asking for a path with an extra segment is not satisfied by anything.
-    /// </summary>
     private static bool Serves(string registered, string requested)
     {
         var left = registered.Split('/');
@@ -85,10 +61,6 @@ public sealed class DevHarnessRouteTests
             $"Registered: {string.Join(", ", registered.OrderBy(r => r))}");
     }
 
-    /// <summary>
-    ///     The matcher is only useful if it can say no — an extra segment is exactly the shape of the
-    ///     bug this file exists for.
-    /// </summary>
     [Fact]
     public void AnExtraSegmentIsNotServed()
     {
@@ -96,10 +68,6 @@ public sealed class DevHarnessRouteTests
         Assert.True(Serves("api/v2/tier-lists/{listType}", "api/v2/tier-lists/score-difficulty"));
     }
 
-    /// <summary>
-    ///     Guards the guard. If the reflection ever stops finding routes the assertion above passes
-    ///     vacuously and the whole test becomes decoration.
-    /// </summary>
     [Fact]
     public void TheRouteScanFindsSomething()
     {

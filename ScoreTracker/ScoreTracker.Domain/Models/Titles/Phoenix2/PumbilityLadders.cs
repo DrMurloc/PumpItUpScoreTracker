@@ -3,16 +3,8 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Domain.Models.Titles.Phoenix2;
 
-/// <summary>
-///     The [S], [D] and [P.B] PUMBILITY ladders of a mix that plays by Phoenix 2's rules: every
-///     rung's name, pool and threshold. Phoenix 2's are its own title list's. Rise keeps Phoenix 2's
-///     rungs and raises the top of each ladder (docs/design/rise.md D27); Rise Arcade keeps Phoenix
-///     2's numbers. Each mix holds its own title objects, linked and railed like Phoenix 2's, so a
-///     rung's progress floor is its own ladder's.
-/// </summary>
 public static class PumbilityLadders
 {
-    /// <summary>Rise's rungs that sit above Phoenix 2's. Every other rung keeps Phoenix 2's number.</summary>
     private static readonly IReadOnlyDictionary<Name, int> RiseRaised = new Dictionary<Name, int>
     {
         [Name.From("[S] EXPERT LV.2")] = 17750,
@@ -47,7 +39,6 @@ public static class PumbilityLadders
     private static readonly IReadOnlyList<Phoenix2PumbilityTitle> RiseArcade =
         CopyOfPhoenix2(new Dictionary<Name, int>());
 
-    /// <summary>The mix's ladders in Phoenix 2's declaration order: [S], then [D], then [P.B].</summary>
     public static IReadOnlyList<Phoenix2PumbilityTitle> For(MixEnum mix)
     {
         return mix switch
@@ -60,7 +51,6 @@ public static class PumbilityLadders
         };
     }
 
-    /// <summary>One pool's rungs, lowest threshold first.</summary>
     public static IReadOnlyList<Phoenix2PumbilityTitle> For(MixEnum mix, PumbilityPool pool)
     {
         return For(mix).Where(t => t.Pool == pool).OrderBy(t => t.CompletionRequired).ToArray();

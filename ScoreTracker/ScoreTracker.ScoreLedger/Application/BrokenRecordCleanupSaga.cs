@@ -10,10 +10,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.ScoreLedger.Application;
 
-/// <summary>
-///     Counting and withdrawing broken personal bests — the Your Data cleanup for records made
-///     while "Record broken scores as your best" was on (docs/design/delete-my-data.md §18).
-/// </summary>
 internal sealed class BrokenRecordCleanupSaga : IRequestHandler<GetBrokenRecordCountsQuery,
         IReadOnlyList<BrokenRecordCount>>,
     IRequestHandler<DeleteBrokenRecordsCommand, int>
@@ -39,10 +35,6 @@ internal sealed class BrokenRecordCleanupSaga : IRequestHandler<GetBrokenRecordC
             if (count == 0) continue;
 
             removed += count;
-            // Pumbility, titles and folder lamps are computed from the records that just went, so
-            // they are announced rather than chosen (delete-my-data.md D9). An empty change list
-            // is the established "recompute from what is left" signal — the same one a scoped wipe
-            // publishes — and the progression pipelines run their rating and title steps on it.
             await _bus.Publish(
                 PlayerScoresUpdatedEvent.Create(_dateTime.Now, request.UserId, mix,
                     Array.Empty<PlayerScoresUpdatedEvent.ScoreChange>()),
@@ -63,11 +55,6 @@ internal sealed class BrokenRecordCleanupSaga : IRequestHandler<GetBrokenRecordC
         return counts;
     }
 
-    /// <summary>
-    ///     A legacy mix records a letter grade in <c>BestAttempt</c>, which has no failed-stage
-    ///     flag to read or clear — so one is dropped rather than queried. Filtering beats refusing
-    ///     here: nothing is being corrected, the answer for those mixes is genuinely nothing.
-    /// </summary>
     private static IEnumerable<MixEnum> Cleanable(IEnumerable<MixEnum> mixes)
     {
         return mixes.Distinct().Where(m => !m.UsesLegacyScoring());

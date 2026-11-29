@@ -103,8 +103,8 @@ sql = f"""/*
   Phoenix 2 v{VERSION}: the channel of the {len(rows)} songs that shipped without one.
 
   Each song's channel is the Category the patch's update notice prints for it (piugame.com, posted on
-  release day), else the [PIU PHOENIX 2] v{VERSION} step-chart playlist its chart videos sit in
-  (docs/design/song-channels.md §6). Taken from: {', '.join(sources)}.{left}
+  release day), else the [PIU PHOENIX 2] v{VERSION} step-chart playlist its chart videos sit in.
+  Taken from: {', '.join(sources)}.{left}
 
   Writes one scores.SongMix row (SongId, Phoenix 2, Channel) per song that is on Phoenix 2 and has no
   Phoenix 2 channel yet. A song that is not on Phoenix 2 (its batch never ran) is skipped and listed; a song

@@ -17,12 +17,6 @@ using ScoreTracker.Identity.Contracts.Queries;
 
 namespace ScoreTracker.Communities.Application;
 
-/// <summary>
-///     Community role/permission management: promotion, demotion, bans, ownership transfer, and
-///     creator-only settings. Every handler loads the <see cref="Community" /> aggregate and calls
-///     the corresponding method with the acting user — the aggregate authorizes and throws
-///     <see cref="CommunityPermissionException" /> on a violation, so these handlers stay thin.
-/// </summary>
 internal sealed class CommunityManagementSaga :
     IRequestHandler<PromoteMemberCommand>,
     IRequestHandler<SetMemberPermissionsCommand>,
@@ -82,8 +76,6 @@ internal sealed class CommunityManagementSaga :
 
     public async Task Handle(TransferCommunityOwnershipCommand request, CancellationToken cancellationToken)
     {
-        // The recipient, not the sender. Handing a community to an account that is on its way
-        // out would take the community with it a few days later.
         if (await _mediator.Send(new GetPendingAccountDeletionQuery(request.UserId), cancellationToken) != null)
             throw new DeniedFromCommunityException(
                 "That player's account is scheduled for deletion, so they can't take over a community.");
@@ -108,20 +100,12 @@ internal sealed class CommunityManagementSaga :
     public async Task Handle(DeleteCommunityCommand request, CancellationToken cancellationToken)
     {
         var community = await Load(request.CommunityName, cancellationToken);
-        // Deletion is a repository operation, not an aggregate state change — authorize here.
         if (community.RoleOf(_currentUser.User.Id) != CommunityRole.Creator)
             throw new CommunityPermissionException("Only the creator may delete the community.");
 
-        // World and the country communities are the site's, not a player's. Nothing used to guard
-        // this because they had no owner and so had no Creator — but naming somebody on the row is
-        // now a legitimate thing to do (it is how the official Discord gets its title roles), and
-        // that made the delete button appear on a community holding every account on the site.
         if (SystemCommunities.IsSystem(community.Name, community.IsRegional))
             throw new CommunityPermissionException("This community belongs to the site and can't be deleted.");
 
-        // Hand the Discord roles back BEFORE the club goes: the mappings say which roles are ours
-        // to take, and a moment later they will not exist. Inline rather than published for the
-        // same reason — there is no second chance once the rows are gone.
         if (await _communities.GetCommunityId(request.CommunityName, cancellationToken) is { } communityId)
         {
             await _discordRoles.RevokeAll(communityId, cancellationToken);
@@ -130,9 +114,6 @@ internal sealed class CommunityManagementSaga :
 
         var deletedId = await _communities.DeleteCommunity(request.CommunityName, cancellationToken);
 
-        // The last moment the id/name pair exists — the row is already gone. Other verticals
-        // settle what THEY hold against the club off this fact: ChartComments archives the
-        // club's comments and purges its reports and mutes.
         if (deletedId is { } id)
             await _bus.Publish(new CommunityDeletedEvent(id, request.CommunityName), cancellationToken);
     }
@@ -166,18 +147,10 @@ internal sealed class CommunityManagementSaga :
     {
         var roster = await _communities.GetRoster(request.CommunityName, cancellationToken);
 
-        // Membership is the score-visibility consent: outside viewers don't see private-profile
-        // members at all. Anyone with a membership row (bans included) sees the full roster.
         if (_currentUser.IsLoggedIn && roster.Any(m => m.UserId == _currentUser.User.Id)) return roster;
         return roster.Where(m => m.IsPublic).ToArray();
     }
 
-    /// <summary>
-    ///     <paramref name="affectedUserId" /> settles that member's Discord roles afterwards. Only
-    ///     the mutations that change who is IN the community pass it — a language or permission
-    ///     edit changes none of the four facts a role hangs on, and a whole-roster pass for one
-    ///     would be work nobody asked for.
-    /// </summary>
     private async Task Mutate(Name communityName, Action<Community> action,
         CancellationToken cancellationToken, Guid? affectedUserId = null)
     {

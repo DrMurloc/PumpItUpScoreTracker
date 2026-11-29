@@ -6,12 +6,6 @@ using ScoreTracker.Tests.Integration.Fixtures;
 
 namespace ScoreTracker.Tests.Integration;
 
-/// <summary>
-///     The read behind board PUMBILITY peers, against a real database
-///     (docs/design/pumbility-overhaul.md §6.13, §6.14). It joins one week's placements to the board
-///     dimension and groups them per player and chart, and a mocked repository cannot catch a wrong
-///     join or a filter that lets another week in — which is the whole reason these exist.
-/// </summary>
 [Collection(IntegrationTestCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class BoardPeerReadTests : IAsyncLifetime
@@ -36,10 +30,6 @@ public sealed class BoardPeerReadTests : IAsyncLifetime
 
     private EFOfficialSnapshotRepository Snapshots() => new(_fixture.DbContextFactory);
 
-    /// <summary>
-    ///     Two sealed weeks. Alice holds the singles chart in the first and is gone from it in the
-    ///     second, the way a busy board pushes a player out; Bob improves.
-    /// </summary>
     private async Task<Seeded> Seed()
     {
         var snapshots = Snapshots();
@@ -70,7 +60,6 @@ public sealed class BoardPeerReadTests : IAsyncLifetime
         var week2 = await snapshots.CreateRun(MixEnum.Phoenix2, false, Week2, CancellationToken.None);
         await snapshots.WritePlacements(week2, new[]
         {
-            // Alice's singles row is gone this week; Bob improved. The pool board is written here.
             new PlacementRow(singles.Id, bob.Id, 1, 986_000),
             new PlacementRow(pumbility.Id, alice.Id, 1, 19_100),
             new PlacementRow(pumbility.Id, bob.Id, 2, 18_800)
@@ -88,8 +77,6 @@ public sealed class BoardPeerReadTests : IAsyncLifetime
         var rows = await Snapshots().GetChartScoresIn(seeded.Week2, PlacementScope.OfficialOnly,
             CancellationToken.None);
 
-        // Alice's 995,000 from the week before does not follow her into this one, and the pool
-        // board's rows are not chart scores.
         var row = Assert.Single(rows);
         Assert.Equal(seeded.Bob.Id, row.PlayerId);
         Assert.Equal(SinglesChart, row.ChartId);
@@ -107,7 +94,6 @@ public sealed class BoardPeerReadTests : IAsyncLifetime
             CancellationToken.None);
 
         Assert.Equal(4, rows.Count);
-        // Bob's better score is a week later and stays there.
         Assert.Equal(980_000, rows.Single(r => r.PlayerId == seeded.Bob.Id).Score);
         var alice = rows.Where(r => r.PlayerId == seeded.Alice.Id).ToDictionary(r => r.ChartId);
         Assert.Equal(995_000, alice[SinglesChart].Score);
@@ -137,10 +123,6 @@ public sealed class BoardPeerReadTests : IAsyncLifetime
     [Fact]
     public async Task CoOpAndTheLevelsNoPoolWouldPriceAreCarried()
     {
-        // The board is held whole rather than trimmed to what a pool prices, because the same
-        // read answers a chart dialog: a CO-OP chart has a board and no pool, and a level 4
-        // singles chart has a board a fifty would never reach. Trimming either one turns a
-        // board peer into silence on those pages.
         await Seed();
         var snapshots = Snapshots();
         var coopChart = Guid.NewGuid();
@@ -171,7 +153,6 @@ public sealed class BoardPeerReadTests : IAsyncLifetime
     {
         var seeded = await Seed();
         var snapshots = Snapshots();
-        // A third sweep has started and written Alice back onto the chart, but it has not sealed.
         var inFlight = await snapshots.CreateRun(MixEnum.Phoenix2, false, Week3, CancellationToken.None);
         await snapshots.WritePlacements(inFlight,
             new[] { new PlacementRow(seeded.Singles.Id, seeded.Alice.Id, 1, 999_000) }, CancellationToken.None);

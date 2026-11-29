@@ -71,7 +71,6 @@ public sealed class LeaderboardHubSagaTests
             null, place, value);
     }
 
-    // Co-op boards carry no difficulty level — the dimension's Level is genuinely null.
     private static PlacementDetail CoOpChart(int playerId, Guid chartId, int place, decimal score)
     {
         return new PlacementDetail(playerId, chartId.GetHashCode() & 0xFFFF, LeaderboardTypes.Chart,
@@ -79,6 +78,7 @@ public sealed class LeaderboardHubSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-005")]
     public async Task ChartBoardServesTheLatestSealedBoardInPlaceOrder()
     {
         var fixture = Arrange(Run(4, Week2));
@@ -105,6 +105,7 @@ public sealed class LeaderboardHubSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-005")]
     public async Task ChartBoardIsNullWhenTheChartHasNoBoard()
     {
         var fixture = Arrange(Run(4, Week2));
@@ -130,6 +131,7 @@ public sealed class LeaderboardHubSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-004")]
     public async Task HighlightsAreNullBeforeTheFirstSeal()
     {
         var f = Arrange(latest: null);
@@ -177,6 +179,8 @@ public sealed class LeaderboardHubSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-003")]
+    [Trait("Verifies", "RANKINGS-004")]
     public async Task Phoenix2RankingsFollowTheOfficialBoardWithDeltas()
     {
         var f = Arrange(Run(2, Week2), Run(1, Week1));
@@ -207,14 +211,8 @@ public sealed class LeaderboardHubSagaTests
         Assert.Equal(2, top.BoardsInTop);
     }
 
-    /// <summary>
-    ///     A mix whose PUMBILITY board the mirror has not got yet shows nothing, and waits.
-    ///     This used to compute a stand-in from chart placements, which ranked thousands of
-    ///     players on a board the site publishes 1,000 of — and invented Singles and Doubles
-    ///     boards for a mix that has neither. The rankings are the official ranking or they
-    ///     are not the rankings.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "RANKINGS-003")]
     public async Task AMixWithNoMirroredPumbilityBoardRanksNobody()
     {
         var f = Arrange(Run(2, Week2));
@@ -232,6 +230,7 @@ public sealed class LeaderboardHubSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-005")]
     public async Task CoOpRankingsComputeFromCoOpBoardsWithInferredPlates()
     {
         var f = Arrange(Run(2, Week2));
@@ -242,7 +241,6 @@ public sealed class LeaderboardHubSagaTests
             CoOpChart(11, coopA, 1, 1_000_000),
             CoOpChart(11, coopB, 2, 995_000),
             CoOpChart(12, coopA, 2, 994_999),
-            // A standard board must not leak into the co-op totals or board counts.
             Chart(12, ChartA, 1, 999_000, level: 26, boardId: 500)
         });
 
@@ -253,19 +251,17 @@ public sealed class LeaderboardHubSagaTests
         Assert.Equal(2, result.Rankings.Count);
         var top = result.Rankings[0];
         Assert.Equal("PLAYER11", top.Player.Username);
-        // Phoenix 2's CO-OP Rating: 80 × (1.50 + .020) at the perfect + 80 × (1.50 + .016) at 995k.
         Assert.Equal(121.60m + 121.28m, top.Rating, 2);
         Assert.Equal(2, top.BoardsInTop);
         var second = result.Rankings[1];
-        Assert.Equal(119.84m, second.Rating, 2); // SSS with an inferred SG — the standard chart stays out.
+        Assert.Equal(119.84m, second.Rating, 2);
         Assert.Equal(1, second.BoardsInTop);
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-005")]
     public async Task CoOpRankingsSumEveryMirroredChartWithNoTopFiftyCut()
     {
-        // The CO-OP Rating is an all-charts sum — the [CO-OP] LV.10 title sits at 10,000, which
-        // fifty perfects (6,080) could never reach. Sixty perfects on the board: 60 × 121.60.
         var f = Arrange(Run(2, Week2));
         f.Snapshots.Setup(s => s.GetPlacementDetails(2, It.IsAny<PlacementScope>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Enumerable.Range(0, 60).Select(_ => CoOpChart(11, Guid.NewGuid(), 1, 1_000_000)).ToArray());
@@ -279,15 +275,14 @@ public sealed class LeaderboardHubSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-010")]
     public async Task StandardRankingsNeverCountCoOpBoards()
     {
         var f = Arrange(Run(2, Week2));
         f.Snapshots.Setup(s => s.GetPlacementDetails(2, It.IsAny<PlacementScope>(), It.IsAny<CancellationToken>())).ReturnsAsync(new[]
         {
-            // The board itself is what ranks the standard views now, so it has to be here.
             Pumbility(11, 1, 17_900m),
             Chart(11, ChartA, 1, 995_000, level: 24, boardId: 500),
-            // Player 12 lives only on co-op boards — invisible to the standard views.
             CoOpChart(12, Guid.NewGuid(), 1, 1_000_000)
         });
 
@@ -299,6 +294,7 @@ public sealed class LeaderboardHubSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-008")]
     public async Task ProfileBuildsTilesHistoryAndPlacementDeltas()
     {
         var f = Arrange(Run(2, Week2), Run(1, Week1));
@@ -329,15 +325,14 @@ public sealed class LeaderboardHubSagaTests
         Assert.Equal(2, profile.History.Count);
         Assert.Equal(17755.00m, profile.History[0].Pumbility);
         var placement = Assert.Single(profile.Placements);
-        Assert.Equal(2, placement.PlaceDelta); // 3 → 1
+        Assert.Equal(2, placement.PlaceDelta);
         Assert.True(placement.ComputedRating > 0);
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-008")]
     public async Task AProfileListsMirroredBoardRowsOnlyEvenForALinkedAccount()
     {
-        // The hub reads the mirror, never the site ledger: a linked player with one
-        // sparse board gets exactly that row, and every listed chart carries a place.
         var f = Arrange(Run(2, Week2));
         var boardChart = new ChartBuilder().WithLevel(24).WithType(ChartType.Single).Build();
         f.Snapshots.Setup(s => s.GetPlayerByUsername(MixEnum.Phoenix2, "NIMBUS9", It.IsAny<CancellationToken>()))
@@ -358,6 +353,7 @@ public sealed class LeaderboardHubSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "POPULAR-005")]
     public async Task PopularityCarriesPreviousPlaceAndTrend()
     {
         var f = Arrange(Run(3, Week2));
@@ -380,6 +376,8 @@ public sealed class LeaderboardHubSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-013")]
+    [Trait("Verifies", "RANKINGS-014")]
     public async Task WhatItTakesBuildsTheLadderFromAFullBoard()
     {
         var f = Arrange(Run(2, Week2), Run(1, Week1));
@@ -405,20 +403,17 @@ public sealed class LeaderboardHubSagaTests
         Assert.Equal(13000m, result.Entry!.Value);
         Assert.Equal(100m, result.Entry.WeekDelta);
         Assert.NotNull(result.Entry.LevelForAAA);
-        // Higher grades buy in at lower levels.
         Assert.True(result.Entry.LevelForSSS <= result.Entry.LevelForAAA);
         Assert.Equal(28, result.Tiers.Count);
         Assert.Equal(2, result.History.Count);
-        // Only the boards the snapshot actually holds: this one mirrored the All board.
         Assert.Equal(new[] { "All" }, result.Boards.Select(b => b.Type).ToArray());
         Assert.Equal(13000m, result.Boards.Single(b => b.Type == "All").EntryValue);
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-012")]
     public async Task WhatItTakesOnlyComparesBoardsTheMixPublishes()
     {
-        // Phoenix serves one PUMBILITY list with no per-type split; Phoenix 2 splits it in
-        // three. The comparison strip names what was mirrored, never an invented board.
         var f = Arrange(Run(2, Week2));
         f.Snapshots.Setup(s => s.GetPlacementDetails(2, It.IsAny<PlacementScope>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Enumerable.Range(1, 1000)
@@ -439,6 +434,8 @@ public sealed class LeaderboardHubSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-014")]
+    [Trait("Verifies", "RANKINGS-016")]
     public async Task WhatItTakesOnAnUnfullBoardHasNoEntryButStillLaddersWhatExists()
     {
         var f = Arrange(Run(2, Week2));
@@ -456,10 +453,8 @@ public sealed class LeaderboardHubSagaTests
         Assert.False(result.BoardFull);
         Assert.Equal(250, result.BoardCount);
         Assert.Null(result.Entry);
-        // Ranks the board reaches (200, 100, the tens, the seats) ladder; deeper rungs don't.
         Assert.Contains(result.Tiers, t => t.Rank == 200);
         Assert.DoesNotContain(result.Tiers, t => t.Rank == 300);
-        // Never-full boards contribute no inflation history.
         Assert.Empty(result.History);
     }
 
@@ -499,18 +494,12 @@ public sealed class LeaderboardHubSagaTests
 
         var runs = await f.Saga.Handle(new GetImportRunsQuery(MixEnum.Phoenix2), CancellationToken.None);
 
-        // Both are complete downloads a week after the 26th, but the Sunday goes first.
         Assert.Equal(new[] { false, true, false }, runs.Select(r => r.CanFinish));
     }
 
-    /// <summary>
-    ///     The supplemented ranking interleaves two rulers -- piugame's number for board players,
-    ///     ours for everyone else -- and the row is the only place a reader can tell them apart.
-    ///     The mark used to be dropped twice on the way to the row: once when the snapshot stats
-    ///     rebuilt the rating board, once when the dimension lookup rebuilt the player. Every
-    ///     merged row read as official, and the Rankings rail had nothing to draw.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "RANKINGS-007")]
+    [Trait("Verifies", "SUPPL-004")]
     public async Task SupplementedRankingRowsCarryTheMarkAndOfficialRowsDoNot()
     {
         var f = Arrange(Run(2, Week2));
@@ -534,12 +523,9 @@ public sealed class LeaderboardHubSagaTests
         Assert.Equal("PLAYER12", result.Rankings[1].Player.Username);
     }
 
-    /// <summary>
-    ///     An off-board player's profile PUMBILITY is the site's computed number. The profile says
-    ///     so on the value itself, separately from the player-level mark, because a player can be
-    ///     on a chart board officially and still be absent from piugame's PUMBILITY ranking.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "OPLAYER-008")]
+    [Trait("Verifies", "SUPPL-012")]
     public async Task ProfileSaysWhenItsPumbilityCameFromTheSupplementedRow()
     {
         var f = Arrange(Run(2, Week2));
@@ -562,7 +548,6 @@ public sealed class LeaderboardHubSagaTests
         Assert.NotNull(supplemented);
         Assert.Equal(14320.50m, supplemented!.Pumbility);
         Assert.True(supplemented.PumbilityIsSupplemented);
-        // The chart row is official, so the player-level mark stays off: only the number is ours.
         Assert.False(supplemented.Player.IsSupplemented);
 
         f.Snapshots.Setup(s => s.GetPlayerTimeline(12, PlacementScope.OfficialOnly, It.IsAny<CancellationToken>()))
@@ -578,12 +563,9 @@ public sealed class LeaderboardHubSagaTests
         Assert.False(official.PumbilityIsSupplemented);
     }
 
-    /// <summary>
-    ///     The co-op ranking is computed from co-op rows alone, so its mark is judged over co-op
-    ///     rows alone: a player with official singles rows and only supplemented co-op rows is on
-    ///     the co-op ranking because of PIU Scores, whatever their singles say.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "RANKINGS-007")]
+    [Trait("Verifies", "SUPPL-004")]
     public async Task SupplementedCoOpRankingMarksAPlayerByTheirCoOpRowsOnly()
     {
         var f = Arrange(Run(2, Week2));
@@ -593,7 +575,6 @@ public sealed class LeaderboardHubSagaTests
             .ReturnsAsync(new[]
             {
                 CoOpChart(11, coopA, 1, 1_000_000),
-                // Official on a singles board, on the co-op board only because PIU Scores knows the score.
                 Chart(12, ChartA, 1, 999_000, level: 26, boardId: 500),
                 CoOpChart(12, coopA, 2, 994_999) with { IsSupplemented = true }
             });
@@ -618,7 +599,6 @@ public sealed class LeaderboardHubSagaTests
             .ReturnsAsync(new[]
             {
                 new PlayerDimension(11, "NIMBUS9", null, linked, Week2),
-                // Two rows for one account: the crawl saw the newer tag more recently.
                 new PlayerDimension(12, "OLDTAG#1", null, renamed, Week1),
                 new PlayerDimension(13, "NEWTAG#1", null, renamed, Week2)
             });
@@ -652,12 +632,8 @@ public sealed class LeaderboardHubSagaTests
     private static PlayerTimelineRow PoolRow(string board, decimal value) =>
         new(2, Week2, LeaderboardTypes.Rating, board, null, 1, value);
 
-    /// <summary>
-    ///     Phoenix 2 prices a single one level up the base curve, so the same grade on the same
-    ///     level is worth more as a Single — and a board row carries no plate, so it is priced at the
-    ///     one its score most plausibly carries: a Marvelous Game at 990,000.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "RANKINGS-010")]
     public async Task AProfilePricesEachMirroredChartByItsOwnTypeAndInferredPlate()
     {
         var f = ArrangeProfile(MixEnum.Phoenix2, new[]
@@ -670,7 +646,6 @@ public sealed class LeaderboardHubSagaTests
         var profile = await f.Saga.Handle(new GetOfficialPlayerProfileQuery(MixEnum.Phoenix2, "NIMBUS9"),
             CancellationToken.None);
 
-        // SSS is 1.49 and a Marvelous Game adds 0.006: Base(24) is 250, and 260 for a Single.
         Assert.Equal(260 * 1.496, profile!.Placements.Single(p => p.ChartId == ChartA).ComputedRating, 6);
         Assert.Equal(250 * 1.496, profile.Placements.Single(p => p.ChartId == ChartB).ComputedRating, 6);
     }
@@ -693,11 +668,8 @@ public sealed class LeaderboardHubSagaTests
         Assert.Equal(single, profile.Placements.Single(p => p.ChartId == ChartB).ComputedRating, 6);
     }
 
-    /// <summary>
-    ///     The snapshot stats behind every hub view are one computation, so a row it cannot price
-    ///     has to drop out of it rather than take the whole section down with it.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "RANKINGS-010")]
     public async Task AChartRowWhoseTypeDoesNotParseIsSkippedAndTheProfileStillBuilds()
     {
         var f = ArrangeProfile(MixEnum.Phoenix2, new[]
@@ -715,15 +687,11 @@ public sealed class LeaderboardHubSagaTests
         Assert.Equal(0d, profile.Placements.Single(p => p.ChartId == ChartB).ComputedRating);
     }
 
-    /// <summary>
-    ///     Each pool the snapshot publishes a board for, and whether the chart rows the mirror holds
-    ///     rebuild the player's value on it: short of the published number by more than the plate
-    ///     band means charts are missing, and a pool with no published number needs a full fifty.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "OPLAYER-008")]
+    [Trait("Verifies", "RANKINGS-009")]
     public async Task AProfileSaysWhichPublishedPoolsTheChartBoardsAccountFor()
     {
-        // One D24 at 990,000 and nothing else: 374.00 rebuilt in every pool it belongs to.
         var f = ArrangeProfile(MixEnum.Phoenix2, new[]
             {
                 Chart(11, ChartA, 1, 990_000, level: 24, type: "Double", boardId: 500),
@@ -741,14 +709,14 @@ public sealed class LeaderboardHubSagaTests
         Assert.Equal(new[] { "All", "Singles", "Doubles" }, profile.Pools!.Select(p => p.Type).ToArray());
         Assert.Equal(18_000m, pools["All"].Published);
         Assert.False(pools["All"].IsComplete);
-        // Not on the singles board, and no singles charts at all.
         Assert.Null(pools["Singles"].Published);
         Assert.False(pools["Singles"].IsComplete);
-        // 380 published against 374 rebuilt is inside the plate band.
         Assert.True(pools["Doubles"].IsComplete);
     }
 
     [Fact]
+    [Trait("Verifies", "OPLAYER-008")]
+    [Trait("Verifies", "RANKINGS-009")]
     public async Task AMixWithOneBoardHasOnePool()
     {
         var f = ArrangeProfile(MixEnum.Phoenix, new[]
@@ -765,12 +733,8 @@ public sealed class LeaderboardHubSagaTests
         Assert.Equal("All", only.Type);
     }
 
-    /// <summary>
-    ///     PUMBILITY counts singles and doubles only. A performance chart's board is one the player is
-    ///     on, but no pool can hold it: it is worth nothing, and it does not make up the fifty a pool
-    ///     with no published value needs.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "RANKINGS-010")]
     public async Task APerformanceChartIsWorthNothingAndDoesNotFillThePool()
     {
         var singles = Enumerable.Range(0, 49).Select(_ => Guid.NewGuid()).ToArray();
@@ -785,7 +749,6 @@ public sealed class LeaderboardHubSagaTests
             CancellationToken.None);
 
         Assert.Equal(0d, profile!.Placements.Single(p => p.ChartId == performance).ComputedRating);
-        // Forty-nine singles with no published value to check them against: not a fifty.
         Assert.False(Assert.Single(profile.Pools!).IsComplete);
     }
 

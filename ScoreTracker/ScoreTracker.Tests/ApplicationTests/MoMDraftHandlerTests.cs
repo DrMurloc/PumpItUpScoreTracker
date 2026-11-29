@@ -22,12 +22,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     The draft lifecycle (docs/design/march-of-murlocs.md §11.4): opening a draft, filling it by
-///     hand or from the journal, publishing it onto a board, and deleting it. The write repository is
-///     stubbed to round-trip into the same lists the read side answers from, so a command's effect is
-///     visible to the next read exactly as it would be through storage.
-/// </summary>
 public sealed class MoMDraftHandlerTests
 {
     private static readonly DateTimeOffset Now = new(2026, 8, 15, 3, 0, 0, TimeSpan.Zero);
@@ -48,7 +42,6 @@ public sealed class MoMDraftHandlerTests
                 .Where(s => s.BoardId == boardId && s.UserId == userId && s.PublishedAt == null)
                 .Select(s => (Guid?)s.Id).FirstOrDefault());
 
-        // Writes land in the fixture's lists, derived columns and all, the way the repository does.
         _write.Setup(w => w.SaveSession(It.IsAny<Guid>(), It.IsAny<TournamentSession>(),
                 It.IsAny<CancellationToken>()))
             .Callback((Guid id, TournamentSession session, CancellationToken _) =>
@@ -138,9 +131,8 @@ public sealed class MoMDraftHandlerTests
             IsStageBroken: stageBroken));
     }
 
-    // ---- opening and owning a draft -----------------------------------------------------------
-
     [Fact]
+    [Trait("Verifies", "MOMREC-002")]
     public async Task OpeningADraftTwiceResumesTheOneAlreadyOpen()
     {
         var board = Board();
@@ -155,6 +147,7 @@ public sealed class MoMDraftHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-002")]
     public async Task APublishedSessionDoesNotCountAsAnOpenDraft()
     {
         var board = Board();
@@ -171,6 +164,7 @@ public sealed class MoMDraftHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-001")]
     public async Task SomeoneElsesDraftIsNotReadableAndNotEditable()
     {
         var board = Board();
@@ -190,6 +184,7 @@ public sealed class MoMDraftHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-001")]
     public async Task ASignedOutVisitorSeesNoDraftAtAll()
     {
         var board = Board();
@@ -201,9 +196,8 @@ public sealed class MoMDraftHandlerTests
         Assert.Null(await handler.Handle(new GetMoMDraftQuery(draft), CancellationToken.None));
     }
 
-    // ---- entering plays by hand (D45) ---------------------------------------------------------
-
     [Fact]
+    [Trait("Verifies", "MOMREC-005")]
     public async Task ARepeatKeepsTheBetterPlayAndNamesTheScoreItDisplaced()
     {
         var board = Board();
@@ -234,6 +228,7 @@ public sealed class MoMDraftHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-006")]
     public async Task AChartIsRemovedByItsPositionAndAStrayPositionIsIgnored()
     {
         var board = Board();
@@ -254,12 +249,12 @@ public sealed class MoMDraftHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-003")]
     public async Task TheBudgetIsSongTimeAndOnlyTheTimeBeforeTheClosingChartCanFillIt()
     {
         var board = Board();
         var handler = Handler();
         var draft = await handler.Handle(new CreateMoMDraftCommand(board.Id), CancellationToken.None);
-        // Fifty-two two-minute charts is 1:44, then a four-minute closer that starts inside.
         for (var i = 0; i < 52; i++)
             await handler.Handle(new AddMoMDraftChartCommand(draft, _fixture.Chart($"Chart {i}", 20).Id,
                 980000, PhoenixPlate.MarvelousGame, false), CancellationToken.None);
@@ -270,19 +265,14 @@ public sealed class MoMDraftHandlerTests
 
         Assert.Equal(53, view!.Charts.Count);
         Assert.True(view.SongTime > view.Window);
-        // The closing chart overhangs, which is what §1 allows — and the window is now full, so the
-        // bar says so at the same moment the session starts refusing charts.
         Assert.True(view.WindowFull);
         Assert.Equal(TimeSpan.FromMinutes(104), view.SongTimeBeforeLast);
 
-        // One more cannot start: everything before it now fills the window.
         var rejected = await handler.Handle(new AddMoMDraftChartCommand(draft,
             _fixture.Chart("One more", 20).Id, 980000, PhoenixPlate.MarvelousGame, false),
             CancellationToken.None);
         Assert.Equal(MoMEntryOutcome.Rejected, rejected.Outcome);
     }
-
-    // ---- publishing and deleting --------------------------------------------------------------
 
     [Fact]
     public async Task PublishingStampsTheSessionAndAnnouncesIt()
@@ -302,6 +292,7 @@ public sealed class MoMDraftHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-012")]
     public async Task AnEmptyDraftIsNotPublishable()
     {
         var board = Board();
@@ -315,6 +306,8 @@ public sealed class MoMDraftHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-013")]
+    [Trait("Verifies", "MOMREC-014")]
     public async Task APublishedSessionIsFrozenButStillReadableAndStillDeletable()
     {
         var board = Board();
@@ -336,6 +329,7 @@ public sealed class MoMDraftHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-012")]
     public async Task PublishingTwiceDoesNotMoveTheBoardPlacement()
     {
         var board = Board();
@@ -351,16 +345,14 @@ public sealed class MoMDraftHandlerTests
         Assert.Equal(first, _fixture.Sessions.Single().PublishedAt);
     }
 
-    // ---- importing from the journal -----------------------------------------------------------
-
     [Fact]
+    [Trait("Verifies", "MOMREC-009")]
     public async Task TheDialogSplitsTheNightAndOpensOnTheBlockWorthMost()
     {
         var board = Board();
         var handler = Handler();
         var draft = await handler.Handle(new CreateMoMDraftCommand(board.Id), CancellationToken.None);
         var start = Now.AddHours(-4);
-        // Two charts, a long break, then three.
         for (var i = 0; i < 2; i++) Play(_fixture.Chart($"Early {i}", 20), 970000, start.AddMinutes(i * 3));
         for (var i = 0; i < 3; i++) Play(_fixture.Chart($"Late {i}", 20), 980000, start.AddMinutes(60 + i * 3));
 
@@ -375,6 +367,7 @@ public sealed class MoMDraftHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-011")]
     public async Task TheImportKeepsTheBetterPlayOfARepeatAndReportsWhatItDisplaced()
     {
         var board = Board();
@@ -403,6 +396,7 @@ public sealed class MoMDraftHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-011")]
     public async Task TheImportSkipsStageBreaksTheOtherBoardsChartsAndPlaysOutsideTheRange()
     {
         var board = Board();
@@ -425,6 +419,7 @@ public sealed class MoMDraftHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-011")]
     public async Task AnImportedPlayCarriesTheJournalsTimestampOntoTheSession()
     {
         var board = Board();
@@ -441,6 +436,8 @@ public sealed class MoMDraftHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-008")]
+    [Trait("Verifies", "MOMREC-011")]
     public async Task ImportingNothingLeavesTheDraftUntouched()
     {
         var board = Board();
@@ -458,13 +455,12 @@ public sealed class MoMDraftHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-002")]
     public async Task ARecordLinkForABoardThatIsGoneAnswersWithNoDraft()
     {
         Board();
         var handler = Handler();
 
-        // D13 prunes ended empty seasons and their boards go with them, so a bookmarked link
-        // routinely names one that no longer exists. The page renders its own not-found state.
         var opened = await handler.Handle(new CreateMoMDraftCommand(Guid.NewGuid()), CancellationToken.None);
 
         Assert.Equal(Guid.Empty, opened);
@@ -472,6 +468,7 @@ public sealed class MoMDraftHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-005")]
     public async Task AChartOfTheOtherTypeCannotBeEnteredOnThisBoard()
     {
         var board = Board();
@@ -482,13 +479,12 @@ public sealed class MoMDraftHandlerTests
             _fixture.Chart("Singles Thing", 20, 120, ChartType.Single).Id, 980000,
             PhoenixPlate.MarvelousGame, false), CancellationToken.None);
 
-        // A board is one chart type (D15), which the aggregate does not know -- and this is a
-        // different answer from the window being full.
         Assert.Equal(MoMEntryOutcome.Ineligible, result.Outcome);
         Assert.Empty(_fixture.Rows);
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-007")]
     public async Task ALinkThatIsNotAnAddressIsRefusedRatherThanStoredAsNoVideo()
     {
         var board = Board();
@@ -503,7 +499,6 @@ public sealed class MoMDraftHandlerTests
         var view = await handler.Handle(new GetMoMDraftQuery(draft), CancellationToken.None);
         Assert.Equal("https://youtu.be/abc", view!.VideoUrl?.ToString());
 
-        // Clearing it is a real intent and still works.
         Assert.True(await handler.Handle(new SetMoMDraftVideoCommand(draft, null), CancellationToken.None));
         Assert.Null((await handler.Handle(new GetMoMDraftQuery(draft), CancellationToken.None))!.VideoUrl);
     }

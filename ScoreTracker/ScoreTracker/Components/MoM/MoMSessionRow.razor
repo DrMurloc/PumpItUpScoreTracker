@@ -1,11 +1,6 @@
 @using ScoreTracker.EventCompetition.Contracts
 @using ScoreTracker.Web.Services
 @namespace ScoreTracker.Web.Components.MoM
-@* One ranked session on a March of Murlocs board (docs/design/march-of-murlocs.md §11.2): the
-   Official Leaderboards row skin (.olb-rank-card, the golden standard for every board on the
-   site) with UserLabel's avatar and country wash, the sitewide relationship tints, and the
-   session's stored figures. The whole row is the link into the session — static HTML, no
-   circuit. Boards rank sessions, so a player's second session wears a chip that says so (D16). *@
 <a class="olb-rank-card mom-row @RelationshipClass" href="@MoMText.SessionPath(Row.SessionId)"
    title="@Title" aria-label="@AriaLabel" data-testid="mom-board-row">
     <span class="olb-rank-rankbox">
@@ -50,10 +45,8 @@
 @code {
     [Parameter] [EditorRequired] public MoMBoardRow Row { get; set; } = null!;
 
-    /// <summary>olb-row-me · is-rival · is-community · is-both, or nothing — the sitewide utility set.</summary>
     [Parameter] public string RelationshipClass { get; set; } = string.Empty;
 
-    /// <summary>The relationship in words, repeated in the title and the aria-label because the fill is otherwise colour alone.</summary>
     [Parameter] public string RelationshipNote { get; set; } = string.Empty;
 
     private string PlaceClass => Row.Place switch { 1 => "p1", 2 => "p2", 3 => "p3", _ => string.Empty };

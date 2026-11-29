@@ -1,37 +1,7 @@
 namespace ScoreTracker.Translations.Domain;
 
-/// <summary>
-///     The terminology a model cannot know, and nothing else.
-///     <para>
-///         The line is deliberate. A model already knows that Korean ㅋㅋㅋ is jajaja in Spanish
-///         and kkkkk in Brazilian Portuguese, that "no manches" is casual Mexican, and how to
-///         render a Korean speech level. Teaching it any of that costs tokens for nothing —
-///         and worse, it destroys the measurement: whatever the prompt supplies, every model
-///         tier gets right, so the cheap tier stops being distinguishable from the expensive one
-///         exactly where it matters. Anything the model should already know belongs in the
-///         evaluation, not here.
-///     </para>
-///     <para>
-///         What survives that cut is three kinds of thing: house decisions the volunteers made
-///         where another rendering was equally defensible (this codebase says Mix → 시리즈, not
-///         믹스), community proper nouns that exist nowhere else (피펨즈 is Fefemz), and format
-///         constraints that are rules rather than knowledge (a difficulty code is never
-///         translated and never reformatted).
-///     </para>
-///     <para>
-///         Sourced from <c>docs/LOCALIZATION-&lt;locale&gt;.md</c>. Only rows plausible in a player's
-///         comment are carried; UI chrome like "Add to Favorites" is left behind. The song and
-///         player tables are hand-seeded from the corpus for now — the site already stores
-///         per-culture song names and game tags, so generating them is the next step, not
-///         another authoring job.
-///     </para>
-/// </summary>
 internal static class TranslationGlossary
 {
-    /// <summary>
-    ///     Rendered into both prompts. Blank cells are deliberate: the locale has no house
-    ///     rendering, and the model should use its own judgement rather than be handed a guess.
-    /// </summary>
     public const string Text =
         """
         ## Terms this community renders a specific way
@@ -89,12 +59,6 @@ internal static class TranslationGlossary
           `prime2`, `XX`. Rendering "PHX 1" as "Phoenix level 1" says something the author did not.
         """;
 
-    /// <summary>
-    ///     The one thing the source documents get wrong for this job. The UI catalogues are
-    ///     written in a fixed house voice — fr-FR addresses the reader as <c>vous</c> on every
-    ///     string — and a model handed terminology drawn from them may infer the voice along with
-    ///     the vocabulary. A comment's voice belongs to whoever wrote it.
-    /// </summary>
     public const string RegisterCaveat =
         """
         The terminology above comes from this site's interface catalogues, which are written in a

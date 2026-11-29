@@ -89,10 +89,6 @@
 @inject AccountProofService Proofs;
 @code
 {
-    /// <summary>
-    ///     Raised when a connect attempt collides with another account (with proof already
-    ///     recorded) — the page hosts the merge-invitation alert above the tabs.
-    /// </summary>
     [Parameter]
     public EventCallback<Guid> MergeInviteRaised { get; set; }
 
@@ -150,8 +146,6 @@
                     Snackbar.Add(L["This sign-in method is connected to a different account"], Severity.Warning);
                     if (outcome.ConflictingUserId != null)
                     {
-                        // The credentials they just typed are proof of the conflicting
-                        // account's piugame login — the merge invitation is friction-free.
                         Proofs.RecordProof(CurrentUser.User.Id, outcome.ConflictingUserId.Value);
                         await MergeInviteRaised.InvokeAsync(outcome.ConflictingUserId.Value);
                     }

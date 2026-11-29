@@ -8,11 +8,6 @@ using ScoreTracker.Tests.Integration.TestData;
 
 namespace ScoreTracker.Tests.Integration;
 
-/// <summary>
-///     The PUMBILITY presence census's storage against a real database
-///     (docs/design/chart-presence-graph.md §7): every field a row carries survives the round trip, and a
-///     census replaces its own mix whole without touching another.
-/// </summary>
 [Collection(IntegrationTestCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class EFChartPresenceRepositoryTests : IAsyncLifetime
@@ -40,7 +35,6 @@ public sealed class EFChartPresenceRepositoryTests : IAsyncLifetime
             {
                 new ChartPresenceColumnRow(true, 0, Name.From("[P.B] BRONZE"), 23, 23),
                 new ChartPresenceColumnRow(true, 1, Name.From("[P.B] DIAMOND LV.1"), 27, 25),
-                // The same place in the other layout, counted over PIU Scores accounts alone.
                 new ChartPresenceColumnRow(false, 0, Name.From("[P.B] BRONZE"), 23, 23),
                 new ChartPresenceColumnRow(false, 1, Name.From("[P.B] DIAMOND"), 95, 95)
             },
@@ -68,6 +62,7 @@ public sealed class EFChartPresenceRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-002")]
     public async Task ACensusReplacesItsOwnMixWholeAndLeavesAnotherAlone()
     {
         var seeder = new TestDataSeeder(_fixture.DbContextFactory);
@@ -89,10 +84,9 @@ public sealed class EFChartPresenceRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-002")]
     public async Task ACensusWhoseWriteFailsLeavesThePreviousCensusInPlace()
     {
-        // The write's deletes run ahead of its inserts, so a failed insert is only harmless when both
-        // commit together. A row naming a chart the catalog does not hold fails on its foreign key.
         var chart = await new TestDataSeeder(_fixture.DbContextFactory).SeedChartAsync(22);
         var repository = Repository();
         await repository.Replace(MixEnum.Phoenix2, Census("[P.B] BRONZE", chart), ComputedAt, CancellationToken.None);

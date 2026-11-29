@@ -8,45 +8,75 @@ using Xunit;
 namespace ScoreTracker.Tests.ArchitectureTests;
 
 /// <summary>
-///     Every design-doc citation resolves. The design docs are the record of why the code is the
-///     way it is until a feature has a spec, and code cites them by path; a doc that moves or
-///     splits leaves those paths pointing nowhere, with nothing to say so. This is how
-///     <c>home-page-widgets.md</c> stayed cited for months after it became
-///     <c>docs/design/HomePageWidgets/</c>.
+///     No tracked text cites the design docs. They were the record of why the code is the way it is until each
+///     feature had a spec; the spec extraction retired them, and their history is in git, so a citation of one now
+///     points at nothing. Code and docs cite the requirement that holds the rule instead (docs/SPECS.md).
 ///     <para>
-///         Files only, no allowance: (1) every <c>docs/design/….md</c> path written in a C#, Razor,
-///         CSS, JS, JSON, markdown or YAML file names a file that exists, and (2) every relative
-///         <c>.md</c> link inside <c>docs/</c> lands on one. Section and decision anchors are not
+///         Two checks: (1) no C#, Razor, CSS, JS, Python, JSON, markdown or YAML file holds the retired folder's
+///         path, and no markdown link inside <c>docs/</c> lands in it; (2) every relative <c>.md</c> link inside
+///         <c>docs/</c> lands on a file. EF migrations are exempt from the first: an applied migration is never
+///         edited, so its old comments keep the paths they were written with. Section and decision anchors are not
 ///         checked.
 ///     </para>
 /// </summary>
 public sealed class DesignDocCitationTests
 {
     private static readonly string[] TextExtensions =
-        { ".cs", ".razor", ".cshtml", ".css", ".js", ".json", ".md", ".yml", ".yaml" };
+        { ".cs", ".razor", ".cshtml", ".css", ".js", ".py", ".json", ".md", ".yml", ".yaml" };
 
-    private static readonly Regex Citation = new(@"docs/design/[\w./-]+?\.md(?![\w-])", RegexOptions.Compiled);
+    private static readonly string[] Exempt = { "ScoreTracker/ScoreTracker.Data/Migrations/" };
+
+    private static readonly string Folder = "docs/" + "design/";
 
     private static readonly Regex MarkdownLink = new(@"\]\(([^)\s]+?\.md)(?:#[^)\s]*)?\)", RegexOptions.Compiled);
 
+    private static readonly Regex AnyLink = new(@"\]\(([^)\s]+)\)", RegexOptions.Compiled);
+
     private static readonly Regex Scheme = new(@"^[a-zA-Z][a-zA-Z0-9+.-]*:", RegexOptions.Compiled);
 
-    [Fact]
-    public void EveryCitedDesignDocExists()
+    public static IEnumerable<object[]> Lines()
     {
-        var cited = 0;
-        var broken = new List<string>();
-        foreach (var file in SourceTree.Files().Where(IsText))
-        foreach (var path in Citations(SourceTree.ReadAllText(file)))
+        static object[] Row(string file, string line, bool cites)
         {
-            cited++;
-            if (!File.Exists(SourceTree.FullPath(path))) broken.Add($"{file}: {path}");
+            return new object[] { file, line, cites };
         }
 
-        Assert.True(cited > 0, "The scan found no design-doc citations at all, so it is reading nothing.");
-        Assert.True(broken.Count == 0,
-            "These design-doc paths name no file. Point each at the file that now holds what it cites:" +
-            Environment.NewLine + string.Join(Environment.NewLine, broken.Distinct().OrderBy(b => b, StringComparer.Ordinal)));
+        yield return Row("ScoreTracker/X.cs", "/// The rule (" + Folder + "old-plan.md D27).", true);
+        yield return Row("ScoreTracker/X.cs", "a path written " + Folder.Replace('/', '\\') + "old-plan.md", true);
+        yield return Row("docs/SPECS.md", "[the doc](" + "design" + "/old-plan.md#scope)", true);
+        yield return Row("docs/specs/README.md", "[the doc](../" + "design" + "/old-plan.md)", true);
+        yield return Row("docs/SPECS.md", "[the folder](" + "design" + "/)", true);
+        yield return Row("docs/SPECS.md", "[the index](specs/README.md)", false);
+        yield return Row("docs/SPECS.md", "the design system is docs/DESIGN-SYSTEM.md", false);
+        yield return Row("README.md", "[a design](https://example.org/" + "design" + "/x.md)", false);
+    }
+
+    [Fact]
+    public void NoTrackedTextCitesTheDesignDocs()
+    {
+        var kinds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var found = new List<string>();
+        foreach (var file in SourceTree.Files().Where(IsText).Where(f => !IsExempt(f)))
+        {
+            kinds.Add(Path.GetExtension(file));
+            var lines = SourceTree.ReadAllText(file).Split('\n');
+            for (var i = 0; i < lines.Length; i++)
+                if (Cites(file, lines[i]))
+                    found.Add($"{file}:{i + 1}");
+        }
+
+        foreach (var kind in new[] { ".cs", ".razor", ".cshtml", ".css", ".js", ".py", ".json", ".md", ".yml" })
+            Assert.True(kinds.Contains(kind), $"The scan read no {kind} file, so it is not reading the tree.");
+        Assert.True(found.Count == 0,
+            "These lines cite the retired design docs, which point at nothing now; cite the requirement that holds " +
+            "the rule instead (docs/SPECS.md):" + Environment.NewLine + string.Join(Environment.NewLine, found));
+    }
+
+    [Theory]
+    [MemberData(nameof(Lines))]
+    public void TheCheckFindsACitationOfTheRetiredFolder(string file, string line, bool cites)
+    {
+        Assert.Equal(cites, Cites(file, line));
     }
 
     [Fact]
@@ -73,21 +103,8 @@ public sealed class DesignDocCitationTests
     }
 
     [Theory]
-    [InlineData("see docs/design/rivals.md §2.4", "docs/design/rivals.md")]
-    [InlineData("(docs/design/HomePageWidgets/README.md §2.2)", "docs/design/HomePageWidgets/README.md")]
-    [InlineData("/// The rule (docs/design/seasons.md D27).", "docs/design/seasons.md")]
-    [InlineData("[the doc](../../docs/design/daily-step.md#scope)", "docs/design/daily-step.md")]
-    [InlineData("docs/design/step-chart-comments", null)]
-    [InlineData("every docs/design/*.md file", null)]
-    [InlineData("docs/DESIGN-SYSTEM.md", null)]
-    public void TheCitationPatternFindsDesignDocPaths(string text, string? expected)
-    {
-        Assert.Equal(expected, Citations(text).SingleOrDefault());
-    }
-
-    [Theory]
     [InlineData("[ARCHITECTURE.md](../ARCHITECTURE.md)", "../ARCHITECTURE.md")]
-    [InlineData("[§4](rise.md#4-the-capture-app)", "rise.md")]
+    [InlineData("[§4](guide.md#4-a-section)", "guide.md")]
     [InlineData("[PR](https://example.org/a.md)", null)]
     [InlineData("[home](/docs/README.md)", null)]
     [InlineData("[code](../ScoreTracker/Program.cs)", null)]
@@ -101,7 +118,7 @@ public sealed class DesignDocCitationTests
     {
         var files = SourceTree.Files().ToHashSet(StringComparer.Ordinal);
 
-        Assert.Contains("docs/design/rivals.md", files);
+        Assert.Contains("docs/SPECS.md", files);
         Assert.Contains("ScoreTracker/ScoreTracker.Tests/ArchitectureTests/SourceTree.cs", files);
         Assert.DoesNotContain(files, f => SourceTree.IsSkipped(f));
     }
@@ -111,7 +128,7 @@ public sealed class DesignDocCitationTests
     [InlineData("ScoreTracker/ScoreTracker.Data/obj/project.assets.json", true)]
     [InlineData(".claude/worktrees/other/docs/x.md", true)]
     [InlineData(".git/HEAD", true)]
-    [InlineData("docs/design/rivals.md", false)]
+    [InlineData("docs/specs/README.md", false)]
     [InlineData("ScoreTracker/ScoreTracker.Tests/ArchitectureTests/SourceTree.cs", false)]
     public void TheWalkJudgesFoldersOnTheRepoRelativePath(string relativePath, bool skipped)
     {
@@ -123,9 +140,40 @@ public sealed class DesignDocCitationTests
         return TextExtensions.Any(e => file.EndsWith(e, StringComparison.OrdinalIgnoreCase));
     }
 
-    private static IEnumerable<string> Citations(string text)
+    private static bool IsExempt(string file)
     {
-        return Citation.Matches(text).Select(m => m.Value);
+        return Exempt.Any(e => file.StartsWith(e, StringComparison.Ordinal));
+    }
+
+    private static bool Cites(string file, string line)
+    {
+        if (line.Contains(Folder, StringComparison.Ordinal)
+            || line.Contains(Folder.Replace('/', '\\'), StringComparison.Ordinal))
+            return true;
+        if (!file.StartsWith("docs/", StringComparison.Ordinal)
+            || !file.EndsWith(".md", StringComparison.OrdinalIgnoreCase))
+            return false;
+        var from = file.Contains('/') ? file[..file.LastIndexOf('/')] : "";
+        return AnyLink.Matches(line)
+            .Select(m => m.Groups[1].Value.Split('#')[0])
+            .Where(t => t.Length > 0 && !Scheme.IsMatch(t) && !t.StartsWith('/'))
+            .Any(t => Normalize(from + "/" + t).StartsWith(Folder, StringComparison.Ordinal));
+    }
+
+    private static string Normalize(string path)
+    {
+        var parts = new List<string>();
+        foreach (var part in path.Replace('\\', '/').Split('/'))
+            if (part == "..")
+            {
+                if (parts.Count > 0) parts.RemoveAt(parts.Count - 1);
+            }
+            else if (part.Length > 0 && part != ".")
+            {
+                parts.Add(part);
+            }
+
+        return string.Join('/', parts) + (path.EndsWith('/') ? "/" : "");
     }
 
     private static IEnumerable<string> RelativeMarkdownLinks(string text)

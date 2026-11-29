@@ -2,7 +2,7 @@
 
 A patch that brings RISE songs to the arcade (v1.02.0's 17, v1.03.0's 5) cannot go through /Admin/BulkAddCharts:
 its collision check only knows Phoenix and Phoenix 2 names, so it would create a second copy of each song. This
-emits the script that puts their arcade charts onto the songs that are already there (docs/design/rise.md D7/D8):
+emits the script that puts their arcade charts onto the songs that are already there (CATALOG-005, CATALOG-008):
 an arcade single joins the RISE single it was ported from (order-preserving, one level at most), anything else is
 a new chart debuting in Phoenix 2, every Phoenix 2 row carries the patch, every chart its video and sides, every
 song its ko-KR name. Every check THROWs, so a bad run writes nothing; @WhatIf = 1 runs it all and rolls back.
@@ -69,7 +69,7 @@ def label(t, lvl):
 
 def align(arcade, rise):
     """Order-preserving pairing of arcade singles onto RISE singles, one level apart at most, exact pairs
-    preferred (docs/design/rise.md §4.3). Returns the pairs; unpaired arcade singles are new charts."""
+    preferred. Returns the pairs; unpaired arcade singles are new charts."""
     n, m = len(arcade), len(rise)
     best = [[0] * (m + 1) for _ in range(n + 1)]
     for i in range(n - 1, -1, -1):
@@ -171,8 +171,8 @@ def main():
 
   These songs already exist on PIU Scores as RISE songs (the RISE catalog of 2026-09-22 and the RISE
   patches loaded since), so /Admin/BulkAddCharts would create a second copy of each.{why}
-  This script adds their Phoenix 2 charts to the songs that are already there, the way the RISE catalog
-  decisions say (docs/design/rise.md D7/D8), exactly as the v1.02.0 script did for its 17:
+  This script adds their Phoenix 2 charts to the songs that are already there, the way CATALOG-005 and
+  CATALOG-008 say, exactly as the v1.02.0 script did for its 17:
     * an arcade single IS the RISE single it was ported from - it gets a Phoenix 2 row on the existing
       chart, at the arcade's level (matched in order; a re-rate moves a chart one level);
     * an arcade double is a NEW chart - half-doubles never map onto doubles - and so is any arcade chart

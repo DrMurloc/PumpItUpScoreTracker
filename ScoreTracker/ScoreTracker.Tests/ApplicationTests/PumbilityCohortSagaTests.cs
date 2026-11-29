@@ -23,25 +23,19 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     The Breakdown card's cohort (docs/design/pumbility-overhaul.md D68): the players holding the
-///     viewer's title, folded from the ladder's own read and the official board, with the viewer's
-///     own fifty laid over it.
-/// </summary>
 public sealed class PumbilityCohortSagaTests
 {
     private const double Diamond = 17_200;
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-008")]
+    [Trait("Verifies", "PMBBRK-010")]
     public async Task TheCohortIsEveryoneStandingOnYourBandAndYourFiftyLiesOverIt()
     {
         var ctx = new CohortContext()
             .WithChart(out var staple, ChartType.Single, 21)
             .WithChart(out var mine, ChartType.Single, 22)
             .WithOwnPool(Diamond);
-        // Twenty-six holders on the level: enough that it is read rather than the gem around it.
-        // Half of them hold the staple twice over, the rest once, and the viewer holds it once and
-        // a 22 nobody else does.
         for (var i = 0; i < 26; i++) ctx.WithHolder(out _, (staple, 990_000), (mine, i < 13 ? 985_000 : 0));
         ctx.WithOwnScore(staple, 970_000).WithOwnScore(mine, 995_000);
 
@@ -55,8 +49,6 @@ public sealed class PumbilityCohortSagaTests
         Assert.Equal(1, column.Mine);
         Assert.Equal(13, Assert.Single(record.Spread.Columns, c => c is { Level: 22, Type: ChartType.Single })
             .Holding);
-        // One read per chart type the pool holds, and one only — the cohort is the same answer for
-        // everyone standing on it, so a second reader of the same band reads nothing.
         await ctx.Handle();
         ctx.Scores.Verify(s => s.GetPlayerScoresInLevelRange(MixEnum.Phoenix2, It.IsAny<IEnumerable<Guid>>(),
             ChartType.Single, It.IsAny<DifficultyLevel>(), It.IsAny<DifficultyLevel>(),
@@ -64,6 +56,7 @@ public sealed class PumbilityCohortSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-010")]
     public async Task ABoardPlayerStandsInTheCohortBesideTheSiteAccounts()
     {
         var gem = PumbilityBand.GemOf(MixEnum.Phoenix2, Diamond)!;
@@ -82,6 +75,7 @@ public sealed class PumbilityCohortSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-008")]
     public async Task ALevelTooThinToReadGivesWayToTheGemAroundIt()
     {
         var ctx = new CohortContext()
@@ -91,8 +85,6 @@ public sealed class PumbilityCohortSagaTests
         var gem = PumbilityBand.GemOf(MixEnum.Phoenix2, Diamond)!;
         var neighbour = PumbilityBand.Levels(MixEnum.Phoenix2, PumbilityPool.Total)
             .First(b => b.Gem == gem.Name && b.Name != level.Name);
-        // Twenty-four on the viewer's own level — one short of the twenty-five a level owes — and
-        // thirty more elsewhere in the gem it sits in, which is what the card ends up reading.
         for (var i = 0; i < 24; i++) ctx.WithHolder(out _, level, (staple, 990_000));
         for (var i = 0; i < 30; i++) ctx.WithHolder(out _, neighbour, (staple, 990_000));
 
@@ -103,10 +95,9 @@ public sealed class PumbilityCohortSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-008")]
     public async Task ATypedRungIsTheCohortHoweverFewStandOnIt()
     {
-        // There is nothing coarser inside a [S] ladder to fall back to, so a rung of six reads as a
-        // rung of six rather than widening into something it is not.
         var rung = PumbilityBand.Levels(MixEnum.Phoenix2, PumbilityPool.Singles)[10];
         var ctx = new CohortContext()
             .WithChart(out var staple, ChartType.Single, 21)
@@ -117,12 +108,12 @@ public sealed class PumbilityCohortSagaTests
 
         Assert.Equal(rung.Name, record.Band);
         Assert.Equal(6, record.Holders);
-        // One type only, so no second column and no split to draw beneath it.
         Assert.All(record.Spread.Columns, c => Assert.Equal(ChartType.Single, c.Type));
         Assert.Null(record.Split);
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-008")]
     public async Task PhoenixOneReadsTheDifficultyTitleAlreadyStoredForYou()
     {
         var ctx = new CohortContext()
@@ -135,19 +126,15 @@ public sealed class PumbilityCohortSagaTests
 
         Assert.Equal("SS rating on level 21", record.Band?.ToString());
         Assert.Equal(2, record.Holders);
-        // A Phoenix 1 board row is a PUMBILITY number and a difficulty title is rating earned on one
-        // level, so no total can be banded into it — the mirror is never asked.
         Assert.Equal(0, record.BoardHolders);
         ctx.Official.Verify(o => o.GetBoardBand(It.IsAny<MixEnum>(), It.IsAny<PumbilityPool>(), It.IsAny<double>(),
             It.IsAny<double?>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-011")]
     public async Task TheMergedPoolCarriesTheCohortsFiftySplitByType()
     {
-        // One holder with a full merged fifty — twenty-eight singles and twenty-two doubles, drawn
-        // across both types as one fifty rather than two. Only a full fifty averages honestly, so a
-        // holder short of one is counted nowhere in the split.
         var gem = PumbilityBand.GemOf(MixEnum.Phoenix2, Diamond)!;
         var ctx = new CohortContext().WithOwnPool(Diamond);
         var pool = new List<(Chart Chart, int Score)>();
@@ -175,6 +162,7 @@ public sealed class PumbilityCohortSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-008")]
     public async Task AViewerUnderTheLadderHasNoBandToCompareAgainst()
     {
         var ctx = new CohortContext().WithChart(out _, ChartType.Single, 21).WithOwnPool(1_000);
@@ -187,6 +175,7 @@ public sealed class PumbilityCohortSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-009")]
     public async Task PickingABandReadsThatOneInsteadOfYourOwn()
     {
         var ctx = new CohortContext()
@@ -201,10 +190,6 @@ public sealed class PumbilityCohortSagaTests
         Assert.Equal(1, record.Holders);
     }
 
-    /// <summary>
-    ///     A mocked port stack and a cohort built over it: the ladder's read answers whoever was
-    ///     seated on the band asked for, and the score read answers what they hold.
-    /// </summary>
     [Fact]
     public async Task TheCohortsFiftiesAreBandedByArchetypeAndYoursIsPlacedAmongThem()
     {
@@ -216,8 +201,6 @@ public sealed class PumbilityCohortSagaTests
             pool.Add(chart);
         }
 
-        // Twenty-six holders, so the level is read: nine average a Refiner's S, nine a Balanced
-        // Player's S+, eight a Competitive SS, each over a poolful of charts.
         for (var i = 0; i < 26; i++)
         {
             var score = i < 9 ? 972_000 : i < 18 ? 977_000 : 982_000;
@@ -239,10 +222,9 @@ public sealed class PumbilityCohortSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-012")]
     public async Task AHolderTooShortToBandIsCountedOnTheBandButNotOnTheSpectrum()
     {
-        // The band is a census and counts everybody; the spectrum bands only the fifties long
-        // enough to mean something, the same guard the viewer's own marker applies.
         var ctx = new CohortContext()
             .WithChart(out var staple, ChartType.Single, 21)
             .WithOwnPool(Diamond);
@@ -278,6 +260,7 @@ public sealed class PumbilityCohortSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-012")]
     public async Task ATypedPoolHasNoArchetypeBecauseTheChipIsTheMergedFifty()
     {
         var ctx = new CohortContext()
@@ -366,8 +349,6 @@ public sealed class PumbilityCohortSagaTests
         public Task<PumbilityCohortRecord> Handle(PumbilityPool pool = PumbilityPool.Total,
             MixEnum mix = MixEnum.Phoenix2, Name? band = null)
         {
-            // One saga across a context's calls, so the cache inside it is the thing under test when
-            // a band is read twice.
             Saga ??= new PumbilityCohortSaga(Mediator.Object, new PumbilityCohortCache(), Scores.Object,
                 Stats.Object, Titles.Object, Official.Object);
             return Saga.Handle(new GetPumbilityTitleCohortQuery(UserId, mix, pool, band), CancellationToken.None);
@@ -380,7 +361,6 @@ public sealed class PumbilityCohortSagaTests
             return this;
         }
 
-        /// <summary>The viewer's own pools, which is what band they stand on.</summary>
         public CohortContext WithOwnPool(double total, double singles = 0, double doubles = 0)
         {
             _total = total;
@@ -402,7 +382,6 @@ public sealed class PumbilityCohortSagaTests
             return this;
         }
 
-        /// <summary>A player seated on the viewer's own band, holding the scores given.</summary>
         public CohortContext WithHolder(out Guid holder, params (Chart Chart, int Score)[] scores)
         {
             return WithHolder(out holder, PumbilityBand.LevelOf(MixEnum.Phoenix2, PumbilityPool.Total, _total)!, scores);
@@ -416,7 +395,6 @@ public sealed class PumbilityCohortSagaTests
             return this;
         }
 
-        /// <summary>A player whose highest Phoenix 1 difficulty title is this one.</summary>
         public CohortContext WithTitleHolder(out Guid holder, string title, params (Chart Chart, int Score)[] scores)
         {
             holder = Guid.NewGuid();
@@ -426,7 +404,6 @@ public sealed class PumbilityCohortSagaTests
             return this;
         }
 
-        /// <summary>A player the official board is the only record of, and what it published for them.</summary>
         public CohortContext WithBoardHolder(int playerId, string tag, double pool,
             params (Chart Chart, int Score)[] scores)
         {
@@ -449,7 +426,6 @@ public sealed class PumbilityCohortSagaTests
             seated.Add(holder);
         }
 
-        /// <summary>Everyone seated on a band of the ladder, read the way the SQL does: half-open.</summary>
         private IEnumerable<Guid> Seated(PumbilityPool pool, double floor, double? ceiling)
         {
             return _holders.Where(kv => kv.Key.Pool == pool)

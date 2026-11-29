@@ -8,11 +8,6 @@
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 @namespace ScoreTracker.Web.Components
 
-@* How much do plates matter? On Phoenix 2: the plate ladder as one bar, Rough Game to Perfect
-   Game — every plate a segment in its own colour, sized by its bonus and priced in PUMBILITY on
-   one reference chart (a D23) rather than in thousandths of a multiplier — with the tracked
-   pools' average plate marked on the same scale, then the answer in that same currency. On
-   Phoenix: nothing, said plainly. Every number is the configuration's, through GetScore. *@
 <section class="pc-sec">
     <div class="pc-sec-head">
         <h2 class="pc-h2 pc-q">@L["How much do plates matter?"]</h2>
@@ -79,8 +74,6 @@
 </section>
 
 @code {
-    // The reference chart every plate is priced on: a Double, so the shared plate table reads
-    // straight, at the level the top pools average.
     private const int ReferenceLevel = 23;
     private const ChartType ReferenceType = ChartType.Double;
 
@@ -93,8 +86,6 @@
 
     private double Bonus(PhoenixPlate plate) => Model.Scoring.PlateModifierFor(plate, ReferenceType);
 
-    // Plates in bonus order; the bar's segments are every plate above the worst one, each
-    // spanning from the previous plate's bonus to its own.
     private PhoenixPlate[] Ordered => Plates.OrderBy(Bonus).ToArray();
     private PhoenixPlate BottomPlate => Ordered[0];
     private PhoenixPlate TopPlate => Ordered[^1];
@@ -107,20 +98,14 @@
         return (Bonus(plate) - Bonus(Ordered[index - 1])) / MaxBonus;
     }
 
-    // What the plate is worth on the reference chart, in PUMBILITY: the value with this plate
-    // less the value with the worst one, at the anchor grade — through GetScore, so it is the
-    // formula's own arithmetic and not a shortcut around it.
     private double ValueWith(PhoenixPlate plate, int level, PhoenixLetterGrade grade) =>
         Model.Scoring.GetScore(ReferenceType, level, grade.GetMinimumScoreFor(Model.Mix), plate);
 
     private double Points(PhoenixPlate plate) =>
         ValueWith(plate, ReferenceLevel, Model.AnchorGrade) - ValueWith(BottomPlate, ReferenceLevel, Model.AnchorGrade);
 
-    // The base the reference chart is priced on — a bonus times this is its worth in points.
     private double ReferenceBase => Points(TopPlate) / MaxBonus;
 
-    // The ladder steps in two sizes: the first step's size holds up to some plate, then a bigger
-    // step from the next plate on. Named so the sentence can say where the step changes.
     private double Step(PhoenixPlate plate) => Points(plate) - Points(Ordered[Array.IndexOf(Ordered, plate) - 1]);
     private PhoenixPlate SmallStepPlate => Ordered[1];
     private PhoenixPlate FirstBigStepPlate =>
@@ -128,17 +113,13 @@
     private PhoenixPlate LastSmallStepPlate => Ordered[Array.IndexOf(Ordered, FirstBigStepPlate) - 1];
     private double BigStep => Step(FirstBigStepPlate);
 
-    // For scale: one grade rung (AA → AA+) and one level, on the same chart.
     private double RungPoints =>
         ValueWith(BottomPlate, ReferenceLevel, PhoenixLetterGrade.AAPlus) - ValueWith(BottomPlate, ReferenceLevel, PhoenixLetterGrade.AA);
     private double NextLevelPoints =>
         ValueWith(BottomPlate, ReferenceLevel + 1, Model.AnchorGrade) - ValueWith(BottomPlate, ReferenceLevel, Model.AnchorGrade);
 
-    // PG-on-all over RG-on-all, as a share of a pool scored at the anchor grade — the honest
-    // "how much can plates ever be worth" figure.
     private double PoolShare => MaxBonus / (Model.Scoring.LetterGradeModifierFor(Model.AnchorGrade, ReferenceType) + MaxBonus);
 
-    // That share expressed in levels, against how much one level is worth there.
     private double LevelsAt(int level)
     {
         var here = PumbilityLevelEquivalence.ValueAt(Model.Scoring, ReferenceType, level, Model.AnchorGrade);
@@ -146,8 +127,6 @@
         return PoolShare / (next / here - 1);
     }
 
-    // The base-weighted mean plate bonus across every drawable pool: PlatePart is Σ base × bonus
-    // and LevelPart is Σ base, so their ratio is the bonus a typical pooled chart carries.
     private double? PoolPlateBonus
     {
         get

@@ -8,8 +8,6 @@
 @inject StaticHeadResolver HeadResolver
 @inject IWebHostEnvironment Env
 
-@* The document root, rendered statically: the shell paints as real HTML and the app boots into
-   the content region under it (docs/design/static-shell.md). Nothing here prerenders. *@
 <!DOCTYPE html>
 <html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">
 <head>
@@ -17,21 +15,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="/" />
     <link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap" rel="stylesheet" />
-    @* @Assets resolves each one to its content-hashed name (css/site.<hash>.css), so a release
-       that changes a file changes its URL and no browser can serve the old one back. A raw
-       "/css/site.css" here would be cached across the deploy and paint the previous release's
-       styles over this one's markup. *@
     <link href="@Assets["_content/MudBlazor/MudBlazor.min.css"]" rel="stylesheet" />
     <link href="@Assets["css/site.css"]" rel="stylesheet" />
     <link href="@Assets["css/charts.css"]" rel="stylesheet" />
-    @* The active palette's --mix-* tokens. Server-side: the shell paints before any circuit, and
-       MudThemeProvider's own vars only arrive with one. *@
     <style>@((MarkupString)MixThemes.CssVariablesFor(_shell.ThemeMix))</style>
-    @* A real head for readers that run no JS, resolved from the route (StaticHeadResolver):
-       chart routes get their name, description and jacket; unmatched routes get the bare site
-       title and no meta. Blazor removes the title on boot and HeadOutlet takes over, so
-       <PageTitle> keeps working unchanged. The brand suffix rides the document title only —
-       og:title stays the bare page name because og:site_name already carries the brand. *@
     <title>@(_head != null ? $"{_head.Title} | PIU Scores" : L["PIU Scores"].Value)</title>
     @if (_head != null)
     {
@@ -44,53 +31,31 @@
         {
             <meta property="og:image" content="@_head.OgImage" />
             <meta property="og:image:alt" content="@($"{_head.SongName ?? _head.Title} jacket art")" />
-            @* The jacket banner is landscape (~16:9), which is what the large-card format wants. *@
             <meta name="twitter:card" content="summary_large_image" />
         }
         @if (_head.Canonical != null)
         {
-            @* Charts self-canonicalize; the weekly hub folds its ?week/?type variants here. *@
             <link rel="canonical" href="@_head.Canonical" />
             <meta property="og:url" content="@_head.Canonical" />
         }
         @if (_head.SongName != null)
         {
-            @* Chart-page structured data (a MusicRecording needs a song). The whole element
-               rides one MarkupString: the static renderer silently drops a <script> element
-               whose content is a component expression, and a raw markup frame is what actually
-               reaches the document. JSON string values escape "<", so a song title can't close
-               the script early. The weekly hub emits its own ItemList in the page body. *@
             @((MarkupString)$"<script type=\"application/ld+json\">{JsonLd(_head)}</script>")
         }
         else if (_head.MixDiff != null)
         {
-            @* The mix diff is a tabulation, so it marks up as a Dataset — the type that tells a
-               reader "this page IS the table of chart changes" rather than an article about
-               them. Head-level on purpose: the page runs in a circuit, so its body is not what
-               a crawler reads. *@
             @((MarkupString)$"<script type=\"application/ld+json\">{MixDiffJsonLd(_head)}</script>")
         }
         else if (_head.Calculator != null)
         {
-            @* The PUMBILITY calculator explains one mix's formula: a TechArticle about that game,
-               with the trail Tools › the page (docs/design/pumbility-calculator.md D14). *@
             @((MarkupString)$"<script type=\"application/ld+json\">{CalculatorJsonLd(_head, _head.Calculator.MixName, "https://piuscores.arroweclip.se/PumbilityCalculator")}</script>")
         }
         else if (_head.ScoreCalculator != null)
         {
-            @* The Phoenix score page is the same shape: a TechArticle explaining that game's
-               scoring (docs/design/phoenix-score-calculator.md §4). *@
             @((MarkupString)$"<script type=\"application/ld+json\">{CalculatorJsonLd(_head, _head.ScoreCalculator.MixName, "https://piuscores.arroweclip.se/PhoenixCalculator")}</script>")
         }
     }
-    @* The other half of the cache story. Three scripts are ES modules the circuit pulls in by
-       name at runtime (JSRuntime "import" of ./js/helpers.js, ./js/life-calculator.js,
-       ./js/phoenix-recap.js) — there is no tag to hang @Assets on. The import map rewrites those
-       specifiers to the hashed names in the browser, so the C# call sites keep asking for the
-       plain path and still never get a stale module. Ahead of anything that imports. *@
     <ImportMap />
-    @* Interactive, and not prerendered — matching every <PageTitle> in the app. Static, it would
-       only ever see static components and every page's title would read "PIU Scores". *@
     <HeadOutlet @rendermode="RenderModes.Interactive" />
     <script type="text/javascript">
         (function(c,l,a,r,i,t,y){
@@ -117,14 +82,7 @@
         }
     </style>
 </head>
-@* Enhanced navigation off: blazor.web.js turns it on by default, and it fetches and patches the
-   DOM instead of loading a page — which the dock's scroll watcher, ApexCharts and Clarity have
-   never been asked to survive. The attribute is read through closest(), so one here covers every
-   link. Turning it on is its own change, with its own field test. *@
 <body data-enhance-nav="false" class="@MixThemes.CssClassFor(_shell.ThemeMix)">
-@* Ahead of every island, deliberately. There is one popover provider per circuit and roots
-   activate in render order, so an island that asks for a popover before this rendered would get
-   "Missing <MudPopoverProvider />". *@
 <MudProviders @rendermode="RenderModes.Interactive" ThemeMix="_shell.ThemeMix" />
 
 <header class="shell-appbar">
@@ -137,26 +95,13 @@
 <ShellMoreSheet Model="_shell" />
 <ShellSearchSheet Model="_shell" />
 <ShellBottomNav Model="_shell" />
-@* Renders nothing; it drives the hidden pulse dot the shell put in the avatar. *@
 <ShellImportPulse @rendermode="RenderModes.Interactive" />
-@* Renders nothing; it seeds the circuit's ShellContext with the request-resolved mix
-   before any page root initializes (roots activate in document order). *@
 <ShellMixSeed @rendermode="RenderModes.Interactive" CurrentMix="_shell.CurrentMix" />
 
 <main class="shell-main">
-    @* Static: pages declare their own circuits (@rendermode RenderModes.Interactive) and
-       every navigation is a full document load. A page converts to static SSR by deleting
-       its own line (docs/design/seo-friendly-site.md §7). *@
     <Routes />
 </main>
 
-@* Blazor builds its own reconnect overlay — framework markup, framework light styling — but
-   only when the document has none of its own. Supplying the element switches it to toggling
-   state classes on ours instead (components-reconnect-show / -hide / -failed / -rejected), so
-   the overlay is site chrome. It docks in a corner rather than covering the page (site.css),
-   which is why every state carries a second line: undimmed, the card is the only thing saying
-   the controls are dead. Reads --mix-* only: every --mud-* var is emitted by MudThemeProvider
-   inside the circuit, which is the thing this overlay exists to report on. *@
 <div id="components-reconnect-modal" data-nosnippet aria-live="assertive">
     <div class="reconnect-card">
         <div class="reconnect-state reconnect-on-show">
@@ -164,10 +109,6 @@
             <div class="reconnect-body">
                 <p class="reconnect-title">@L["Reconnecting…"]</p>
                 <p class="reconnect-sub">@L["Scrolling and links still work. Buttons don't."]</p>
-                @* Blazor fills both spans by id and adds -retrying once the ladder starts backing
-                   off, so the count is framework state, not ours to track. The spans go in through
-                   MarkupString because the two numbers have to move with the sentence: word order
-                   around them is the translator's call, not the English's. *@
                 <p class="reconnect-sub reconnect-retry-line">
                     @((MarkupString)string.Format(
                         L["Attempt {0} of {1}"].Value,
@@ -176,8 +117,6 @@
                 </p>
             </div>
         </div>
-        @* The server parked the circuit rather than losing it (.NET 10 pause/resume). Reconnecting
-           does not recover one of these — resuming does, so this state carries its own verb. *@
         <div class="reconnect-state reconnect-on-paused">
             <div class="reconnect-body">
                 <p class="reconnect-title">@L["Session paused."]</p>
@@ -185,9 +124,6 @@
                 <button type="button" class="reconnect-btn" onclick="Blazor.resumeCircuit()">@L["Resume"]</button>
             </div>
         </div>
-        @* Reconnect ran out of attempts — the server may still be there, so offer another go.
-           Falling through to resumeCircuit mirrors what the framework's own dialog does: a
-           reconnect returns false rather than throwing when the circuit was parked, not dropped. *@
         <div class="reconnect-state reconnect-on-failed">
             <div class="reconnect-body">
                 <p class="reconnect-title">@L["Couldn't reconnect."]</p>
@@ -195,7 +131,6 @@
                 <button type="button" class="reconnect-btn" onclick="Blazor.reconnect().then(ok => ok || Blazor.resumeCircuit())">@L["Try again"]</button>
             </div>
         </div>
-        @* Resume was offered and refused: the stored state is gone, and only a fresh load rebuilds. *@
         <div class="reconnect-state reconnect-on-resume-failed">
             <div class="reconnect-body">
                 <p class="reconnect-title">@L["Couldn't resume the session."]</p>
@@ -203,7 +138,6 @@
                 <button type="button" class="reconnect-btn" onclick="location.reload()">@L["Reload the page"]</button>
             </div>
         </div>
-        @* The server answered and refused: that circuit is gone, and only a fresh load builds one. *@
         <div class="reconnect-state reconnect-on-rejected">
             <div class="reconnect-body">
                 <p class="reconnect-title">@L["Your session ended."]</p>
@@ -227,10 +161,6 @@
     <a class="dismiss">🗙</a>
 </div>
 
-@* blazor.web.js stays on its plain name: the framework versions and caches its own boot script,
-   and the manifest entry for it is not ours to redirect. autostart is off so reconnect.js can
-   pass reconnection options to start() — it must stay the very next script, since nothing on
-   the page is interactive until it runs. *@
 <script src="_framework/blazor.web.js" autostart="false"></script>
 <script src="@Assets["js/reconnect.js"]"></script>
 <script src="@Assets["_content/MudBlazor/MudBlazor.min.js"]"></script>
@@ -239,17 +169,10 @@
 <script src="@Assets["js/dashboard-grid.js"]"></script>
 <script src="@Assets["js/credential-storage.js"]"></script>
 <script src="@Assets["js/pumbility-calculator.js"]"></script>
-@* A module, not a classic script: it imports the shared score-breakdown.js renderer that the
-   Score Breakdown Dialog also loads, so the two surfaces run one implementation. The import
-   map above rewrites the specifier to the content-hashed asset. *@
 <script type="module" src="@Assets["js/phoenix-calculator.js"]"></script>
-@* A module for the same reason: the dialog's Steps tab imports { mount } from it lazily,
-   while on the chart page it self-mounts every [data-stepchart] at load. *@
 <script type="module" src="@Assets["js/step-chart.js"]"></script>
 <script src="@Assets["js/challenge-board.js"]"></script>
 <script src="@Assets["js/mom-seasons.js"]"></script>
-@* Ctrl+Alt+R cycles the reconnect overlay through its states; Ctrl+Alt+X clears it. The
-   paused/resume-failed states can't be provoked on demand, so this is how they get seen. *@
 <script src="@Assets["js/reconnect-preview.js"]"></script>
 </body>
 </html>
@@ -260,9 +183,6 @@
     private ShellViewModel _shell = null!;
     private StaticHeadModel? _head;
 
-    // Chart-page structured data: MusicRecording names the song, its artist and jacket for
-    // rich results; BreadcrumbList is what a search result shows as its trail in place of
-    // raw URL slugs. System.Text.Json escapes the values, so a song title can't break out.
     private static string JsonLd(StaticHeadModel head)
     {
         var recording = new Dictionary<string, object?>
@@ -310,9 +230,6 @@
         });
     }
 
-    // A calculator page is an explainer of a formula: a TechArticle about the game,
-    // self-canonical per mix, under a Tools › page trail. Shared by the PUMBILITY and the
-    // Phoenix score pages — the same shape, different subject and trail root.
     private static string CalculatorJsonLd(StaticHeadModel head, string mixName, string rootUrl)
     {
         var article = new Dictionary<string, object?>
@@ -365,9 +282,6 @@
         });
     }
 
-    // What variables the table actually measures, named the way a reader would ask for them.
-    // No temporalCoverage: mixes have no release date in the catalog, and inventing one would
-    // be worse than omitting the field.
     private static string MixDiffJsonLd(StaticHeadModel head)
     {
         var diff = head.MixDiff!;
@@ -437,9 +351,6 @@
         };
     }
 
-    // Resolved here rather than in OnInitializedAsync: an async init renders once at its first
-    // await, before it has assigned anything. A page can show a spinner through that render —
-    // the document cannot, because every line of it reads the model.
     public override async Task SetParametersAsync(ParameterView parameters)
     {
         parameters.SetParameterProperties(this);
@@ -452,19 +363,9 @@
         _shell = await ShellFactory.BuildAsync(HttpContext);
         _head = await HeadResolver.Resolve(HttpContext.Request.Path, _shell.CurrentMix,
             HttpContext.RequestAborted);
-        // The cookie is a cache, and only an anonymous visitor depends on it — a signed-in
-        // player's language comes from their saved setting, which nothing here can outrank
-        // (docs/design/culture-resolution.md).
         if (HttpContext.User.Identity?.IsAuthenticated == true) return;
-        // A ?culture= preview lasts exactly one request by design. Writing it down is how a
-        // shared "?culture=en-ZW" link used to change the recipient's language for their whole
-        // browser session.
         if (HttpContext.Features.Get<IRequestCultureFeature>()?.Provider is QueryStringRequestCultureProvider) return;
 
-        // Only when it is missing or stale: an unconditional Set-Cookie makes every response
-        // uncacheable. An anonymous visitor's explicit change is written by /Culture/Set — which
-        // writes the cookie and nothing else, so it is the picker's job, not the endpoint's, to
-        // persist a signed-in player's choice to their settings.
         var resolved = CultureCookie.ValueFor(CultureInfo.CurrentCulture, CultureInfo.CurrentUICulture);
         if (HttpContext.Request.Cookies[CultureCookie.Name] != resolved)
             CultureCookie.Write(HttpContext.Response, resolved);

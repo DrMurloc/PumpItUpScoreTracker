@@ -97,9 +97,8 @@ public sealed class CommentModerationSagaTests
         return comment;
     }
 
-    // ----- reporting ---------------------------------------------------------------------------
-
     [Fact]
+    [Trait("Verifies", "CMOD-001")]
     public async Task AReportIsFiledOpenOnBothDesks()
     {
         var comment = SavedComment(CommentAudience.Community(ClubId));
@@ -114,6 +113,7 @@ public sealed class CommentModerationSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-003")]
     public async Task ReportingAgainWhileYoursIsOpenChangesNothing()
     {
         var comment = SavedComment(CommentAudience.Public);
@@ -128,6 +128,9 @@ public sealed class CommentModerationSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-003")]
+    [Trait("Verifies", "CMOD-017")]
+    [Trait("Verifies", "NOTE-005")]
     public async Task YourOwnCommentAndANoteAndAGhostAreUnreportable()
     {
         var mine = SavedComment(CommentAudience.Public, _viewer.Id);
@@ -143,9 +146,8 @@ public sealed class CommentModerationSagaTests
             new ReportCommentCommand(deleted.Id, CommentReportReason.OffTopic), CancellationToken.None));
     }
 
-    // ----- dismissal ---------------------------------------------------------------------------
-
     [Fact]
+    [Trait("Verifies", "CMOD-007")]
     public async Task ASiteDismissalNeedsTheSiteAdminAndClearsOnlyTheSiteSlot()
     {
         var report = CommentReport.File(Guid.NewGuid(), Guid.NewGuid(),
@@ -165,6 +167,7 @@ public sealed class CommentModerationSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-007")]
     public async Task ACommunityDismissalTakesRemovalStandingAndClearsOnlyTheirSlot()
     {
         var author = Guid.NewGuid();
@@ -178,17 +181,15 @@ public sealed class CommentModerationSagaTests
         await Subject().Handle(new DismissCommentReportCommand(report.Id, CommentReportQueue.Community),
             CancellationToken.None);
 
-        // The escalated copy stays on the site admin's desk — escalation exists precisely for
-        // the club that won't act.
         _reports.Verify(r => r.Save(It.Is<CommentReport>(saved =>
                 !saved.IsOpenForCommunity && saved.IsOpenForSite),
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-007")]
     public async Task BeingTheSiteAdminGrantsNothingOnTheCommunityQueue()
     {
-        // Their desk is the Site queue; the club's desk follows the club's hierarchy.
         _currentUser.SetupGet(c => c.User).Returns(Admin);
         var comment = SavedComment(CommentAudience.Community(ClubId));
         var report = CommentReport.File(comment.Id, Guid.NewGuid(),
@@ -201,10 +202,10 @@ public sealed class CommentModerationSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-007")]
+    [Trait("Verifies", "CMOD-017")]
     public async Task AHelloWasNeverOnTheClubsDeskSoTheClubCannotDismissIt()
     {
-        // Even the creator, with every power the club can grant: a site-only report has no
-        // community slot to stamp, because it never entered that queue.
         var author = Guid.NewGuid();
         StandingInClub(CommunityRole.Creator, CommunityPermission.All, (author, CommunityRole.Member));
         var comment = SavedComment(CommentAudience.Community(ClubId), author);
@@ -216,7 +217,6 @@ public sealed class CommentModerationSagaTests
             new DismissCommentReportCommand(report.Id, CommentReportQueue.Community),
             CancellationToken.None));
 
-        // The site admin's dismissal is the one that lands.
         _currentUser.SetupGet(c => c.User).Returns(Admin);
         await Subject().Handle(new DismissCommentReportCommand(report.Id, CommentReportQueue.Site),
             CancellationToken.None);
@@ -225,6 +225,8 @@ public sealed class CommentModerationSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-007")]
+    [Trait("Verifies", "CMOD-017")]
     public async Task AnAdminCannotDismissAReportAgainstAFellowAdmin()
     {
         var author = Guid.NewGuid();
@@ -240,14 +242,13 @@ public sealed class CommentModerationSagaTests
             CancellationToken.None));
     }
 
-    // ----- mutes -------------------------------------------------------------------------------
-
     [Theory]
     [InlineData(CommunityRole.Admin, CommunityRole.Member, true)]
-    [InlineData(CommunityRole.Admin, CommunityRole.Admin, false)]   // admins cannot mute admins
-    [InlineData(CommunityRole.Creator, CommunityRole.Admin, true)]  // owners moderate admins
+    [InlineData(CommunityRole.Admin, CommunityRole.Admin, false)]
+    [InlineData(CommunityRole.Creator, CommunityRole.Admin, true)]
     [InlineData(CommunityRole.Creator, CommunityRole.Creator, false)]
     [InlineData(CommunityRole.Member, CommunityRole.Member, false)]
+    [Trait("Verifies", "CMOD-013")]
     public async Task MutingFollowsTheHierarchy(CommunityRole mine, CommunityRole theirs, bool allowed)
     {
         var target = Guid.NewGuid();
@@ -272,6 +273,7 @@ public sealed class CommentModerationSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-013")]
     public async Task NobodyMutesSomeoneWithNoSeat()
     {
         StandingInClub(CommunityRole.Creator, CommunityPermission.All);
@@ -281,6 +283,7 @@ public sealed class CommentModerationSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-015")]
     public async Task MutingTwiceLandsOnOneMute()
     {
         var target = Guid.NewGuid();
@@ -296,6 +299,7 @@ public sealed class CommentModerationSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-013")]
     public async Task LiftingFollowsTheSameLadderAndStampsTheLift()
     {
         var target = Guid.NewGuid();
@@ -311,9 +315,8 @@ public sealed class CommentModerationSagaTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    // ----- the community queue -----------------------------------------------------------------
-
     [Fact]
+    [Trait("Verifies", "CMOD-008")]
     public async Task TheQueueShowsOnlyReportsTheModeratorCouldActOn()
     {
         var member = Guid.NewGuid();
@@ -331,14 +334,13 @@ public sealed class CommentModerationSagaTests
 
         var rows = await Subject().Handle(new GetOpenCommentReportsQuery(), CancellationToken.None);
 
-        // The report against the fellow admin waits for the creator rather than dangling in a
-        // panel with no buttons.
         var row = Assert.Single(rows);
         Assert.Equal(member, row.ReportedUserId);
         Assert.Equal("Murloc Lab", row.CommunityName?.ToString());
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-008")]
     public async Task WithoutTheFlagThereIsNoQueueAtAll()
     {
         StandingInClub(CommunityRole.Admin, CommunityPermission.ManageUsers);
@@ -348,9 +350,8 @@ public sealed class CommentModerationSagaTests
             It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    // ----- the site queue ----------------------------------------------------------------------
-
     [Fact]
+    [Trait("Verifies", "CMOD-009")]
     public async Task TheSiteQueueIsTheSiteAdminsAlone()
     {
         await Assert.ThrowsAsync<CommentNotAllowedException>(() => Subject().Handle(
@@ -358,6 +359,7 @@ public sealed class CommentModerationSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-010")]
     public async Task TheSiteQueueCarriesTheParsedWords()
     {
         _currentUser.SetupGet(c => c.User).Returns(Admin);
@@ -367,15 +369,12 @@ public sealed class CommentModerationSagaTests
         var rows = await Subject().Handle(new GetSiteReportedCommentsQuery(), CancellationToken.None);
 
         var row = Assert.Single(rows);
-        // Spans, never a string — the page renders through the same components as the tab. A
-        // null community name is a public comment.
         Assert.NotEmpty(row.Body);
         Assert.Null(row.CommunityName);
     }
 
-    // ----- the restriction list ----------------------------------------------------------------
-
     [Fact]
+    [Trait("Verifies", "CMOD-013")]
     public async Task TheMuteListIsForModeratorsOfThatClubOnly()
     {
         StandingInClub(CommunityRole.Member, CommunityPermission.None);

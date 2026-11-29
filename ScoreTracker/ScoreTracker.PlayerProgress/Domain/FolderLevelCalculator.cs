@@ -6,19 +6,8 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.PlayerProgress.Domain;
 
-/// <summary>
-///     Turns a folder roster plus a player's best scores into their folder standings
-///     (docs/design/folder-level-progression.md §2.1). Pure: the roster and the scores both
-///     arrive as arguments, so the same code serves the import pipeline and the backfill.
-/// </summary>
 internal static class FolderLevelCalculator
 {
-    /// <summary>
-    ///     One record per folder in <paramref name="charts" />, including folders the player has
-    ///     not touched — a 0% folder is a real standing, and the caller decides whether to store it.
-    ///     Charts absent from <paramref name="scoresByChart" /> count toward the folder's size but
-    ///     never toward its average.
-    /// </summary>
     public static IReadOnlyList<FolderLevelRecord> Compute(MixEnum mix, IEnumerable<Chart> charts,
         IReadOnlyDictionary<Guid, int> scoresByChart)
     {
@@ -29,11 +18,6 @@ internal static class FolderLevelCalculator
             .ToArray();
     }
 
-    /// <summary>
-    ///     The single folder <paramref name="type" />/<paramref name="level" /> names, or null when
-    ///     the roster holds no such folder. The import pipeline recomputes only the folders a batch
-    ///     touched, so it asks one at a time.
-    /// </summary>
     public static FolderLevelRecord? ComputeOne(MixEnum mix, ChartType type, DifficultyLevel level,
         IEnumerable<Chart> charts, IReadOnlyDictionary<Guid, int> scoresByChart)
     {
@@ -42,17 +26,6 @@ internal static class FolderLevelCalculator
         return Compute(mix, folder, scoresByChart).SingleOrDefault();
     }
 
-    /// <summary>
-    ///     The milestone a folder's movement earns, or null when it earned none.
-    ///     <para>
-    ///         Null when <paramref name="previous" /> is null — the seed-silently rule. A folder
-    ///         being observed for the first time writes its row and announces nothing, which is
-    ///         what stops a first import of a few thousand scores emitting a milestone per folder
-    ///         (docs/design/folder-level-progression.md §5.3).
-    ///     </para>
-    ///     Only improvements count. A folder gaining charts pushes completion down, and a weak new
-    ///     pass can nudge the average down; neither is news.
-    /// </summary>
     public static PlayerMilestoneWrite? Diff(FolderLevelRecord? previous, FolderLevelRecord current,
         Guid? sessionId, DateTimeOffset occurredAt)
     {
@@ -69,7 +42,6 @@ internal static class FolderLevelCalculator
             Detail: detail.Format());
     }
 
-    /// <inheritdoc cref="FolderLevelRecord.PassedScores" />
     public static IReadOnlyDictionary<Guid, int> PassedScores(IEnumerable<RecordedPhoenixScore> bests) =>
         FolderLevelRecord.PassedScores(bests);
 }

@@ -24,11 +24,6 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The app-bar search: three sections in one list, in a fixed order with fixed caps, each
-///     label a row you cannot land on; a blank box asks the server nothing; picking a row navigates
-///     to the right page for its kind.
-/// </summary>
 public sealed class SiteSearchTests : ComponentTestBase
 {
     private static readonly Guid RoxyId = Guid.NewGuid();
@@ -36,7 +31,6 @@ public sealed class SiteSearchTests : ComponentTestBase
 
     public SiteSearchTests()
     {
-        // Twelve charts whose names contain "ro" — more than the section's cap of eight.
         var charts = Enumerable.Range(1, 12)
             .Select(i => ChartSlugsTests.BuildChart(song: $"Rock the house {i:00}", level: 10 + i,
                 type: i % 2 == 0 ? ChartType.Double : ChartType.Single))
@@ -57,7 +51,6 @@ public sealed class SiteSearchTests : ComponentTestBase
                 new OfficialPlayerRecord(7, "ROXY#4471", null, RoxyId),
                 new OfficialPlayerRecord(8, "PROTO#1180", null, null)
             });
-        // The linked board player is Roxy's account, seen on Roxy's bases.
         Mediator.Setup(m => m.Send(It.Is<GetPlayersVisibilityQuery>(q => q.UserIds.Contains(RoxyId)),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, PlayerVisibility>
@@ -76,6 +69,7 @@ public sealed class SiteSearchTests : ComponentTestBase
         cut.FindComponent<MudAutocomplete<SiteSearch.SearchHit>>().Instance.SearchFunc!(term, CancellationToken.None);
 
     [Fact]
+    [Trait("Verifies", "SEARCH-002")]
     public async Task ThreeSectionsInOrderEachCappedEachUnderALabelYouCannotPick()
     {
         var cut = Render();
@@ -87,13 +81,13 @@ public sealed class SiteSearchTests : ComponentTestBase
         Assert.Equal(8, hits.Count(h => h.Chart != null));
         Assert.Equal(2, hits.Count(h => h.Player != null));
         Assert.Equal(2, hits.Count(h => h.Board != null));
-        // The label rows are disabled, which is what keeps the arrow keys off them.
         var disabled = cut.FindComponent<MudAutocomplete<SiteSearch.SearchHit>>().Instance.ItemDisabledFunc!;
         Assert.All(hits.Where(h => h.IsHeader), h => Assert.True(disabled(h)));
         Assert.All(hits.Where(h => !h.IsHeader), h => Assert.False(disabled(h)));
     }
 
     [Fact]
+    [Trait("Verifies", "SEARCH-003")]
     public async Task ABlankBoxShowsChartsAndAsksTheServerNothing()
     {
         var cut = Render();
@@ -107,11 +101,8 @@ public sealed class SiteSearchTests : ComponentTestBase
             Times.Never);
     }
 
-    /// <summary>
-    ///     A board player whose tag is linked to an account glows on that account's bases — the
-    ///     same green/red/both ladder a site player's row wears; an unlinked tag glows on nothing.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "SEARCH-009")]
     public async Task ALinkedBoardPlayerCarriesTheLinkedAccountsVisibilityAndAnUnlinkedOneNone()
     {
         var cut = Render();
@@ -124,6 +115,7 @@ public sealed class SiteSearchTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SEARCH-002")]
     public async Task ASectionWithNoRowsHasNoLabel()
     {
         Mediator.Setup(m => m.Send(It.IsAny<SearchOfficialBoardTagsQuery>(), It.IsAny<CancellationToken>()))
@@ -136,6 +128,7 @@ public sealed class SiteSearchTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SEARCH-010")]
     public async Task PickingARowNavigatesToItsKindOfPage()
     {
         var cut = Render();
@@ -151,14 +144,10 @@ public sealed class SiteSearchTests : ComponentTestBase
         Assert.EndsWith("/OfficialLeaderboards/Players?player=ROXY%234471", nav.Uri);
         Assert.True(nav.History.Last().Options.ForceLoad);
 
-        // Full loads, not enhanced navigation: a circuit's NavigateTo ignores the body's
-        // data-enhance-nav="false", and an enhanced landing on a static SSR chart page patches
-        // the DOM without re-running module scripts — the step chart arrives unmountable.
         await cut.InvokeAsync(() => autocomplete.ValueChanged.InvokeAsync(hits.First(h => h.Chart != null)));
         Assert.Contains("/Charts/", nav.Uri);
         Assert.True(nav.History.Last().Options.ForceLoad);
 
-        // A label row is not a destination.
         var before = nav.Uri;
         await cut.InvokeAsync(() => autocomplete.ValueChanged.InvokeAsync(hits.First(h => h.IsHeader)));
         Assert.Equal(before, nav.Uri);

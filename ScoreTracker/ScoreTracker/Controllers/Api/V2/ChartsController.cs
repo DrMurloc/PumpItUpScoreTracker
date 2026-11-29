@@ -126,9 +126,6 @@ public sealed class ChartsController : ApiV2ControllerBase
             .OrderBy(c => c.Id)
             .ToArray();
 
-        // Scoring difficulty is chart metadata, not a separate resource — it keys on (chart, mix),
-        // exactly the grain this DTO already has. One dictionary read per page rather than a second
-        // endpoint an integrator has to know to join.
         var scoringLevels = await _mediator.Send(new GetChartScoringLevelsQuery(mix));
         var rows = charts.Skip(offset).Take(pageSize)
             .Select(c => new ChartV2Dto(c, scoringLevels.TryGetValue(c.Id, out var sl) ? sl : null))
@@ -156,8 +153,6 @@ public sealed class ChartsController : ApiV2ControllerBase
         var profiles = await _mediator.Send(new GetChartSkillProfilesQuery(new[] { chartId }));
         var profile = profiles.FirstOrDefault();
 
-        // Distinguished from "no such chart" on purpose: most of the catalog is unanalysed, and a
-        // reader who cannot tell the two apart will chase a chart id that is perfectly valid.
         if (profile is null)
             return NotFoundProblem("That chart has no step analysis. Most of the catalog does not — " +
                                    "PIU Center analyses a subset, and a chart being absent here says " +
@@ -208,10 +203,6 @@ public sealed class ChartsController : ApiV2ControllerBase
     /// </param>
     /// <param name="cursor">The opaque cursor from a previous page's <c>next</c> link.</param>
     /// <param name="limit">Rows per page, 1–500. Defaults to 100.</param>
-    // Written out rather than a see cref: Swashbuckle renders a cref as its display name, and for a
-    // method that is the whole signature — the reader would get System.Nullable{System.Int32} in
-    // the endpoint description. XML doc reaches Swagger; a line comment does not, which is why the
-    // rationale lives down here.
     [HttpGet("skills")]
     [ProducesResponseType(typeof(CursorPageDto<ChartSkillProfileDto>), StatusCodes.Status200OK, "application/json")]
     [ProducesResponseType(StatusCodes.Status304NotModified)]
@@ -313,11 +304,6 @@ public sealed class ChartsController : ApiV2ControllerBase
     /// <param name="maxBpm">Only compare charts whose song stays at or below this BPM.</param>
     /// <param name="minNps">Only compare charts with at least this many notes per second, as PIU Center measures it.</param>
     /// <param name="maxNps">Only compare charts with at most this many notes per second, as PIU Center measures it.</param>
-    // Filters narrow what the anchor is compared against and the scores are recomputed; they never
-    // sieve a precalculated list, which would return nothing for any filter narrow enough to be
-    // interesting. That also makes this the out-of-window path — what D23s play like a D18 is a real
-    // question and deliberately outside the ±1 the nightly job precalculates. See
-    // docs/design/chart-similarity.md; a line comment keeps it out of the Swagger description.
     [HttpGet("{chartId:guid}/similar")]
     [ProducesResponseType(typeof(SimilarChartsDto), StatusCodes.Status200OK, "application/json")]
     [ProducesProblem(StatusCodes.Status400BadRequest)]
@@ -427,26 +413,18 @@ public sealed class ChartsController : ApiV2ControllerBase
         if (chartTypeProblem is not null) return chartTypeProblem;
         var (songTypePicks, songTypeProblem) = Picks.Resolve<SongType>(songTypes, "invalid-song-type", "song type", ParameterProblem);
         if (songTypeProblem is not null) return songTypeProblem;
-        // The debut names narrow the added-in picks: a debut in 1.01.0 is a chart added in 1.01.0
-        // whose origin mix is this one, so the draw takes the intersection and the flag.
         IReadOnlySet<string>? picked = versions;
         if (debuts is not null)
             picked = versions is null ? debuts : versions.Intersect(debuts).ToHashSet(StringComparer.Ordinal);
-        // A version filter that reaches no patch is an empty draw, not an unfiltered one: the
-        // randomizer reads an empty set as "every version". So is a filter that contradicts itself.
         if (picked is { Count: 0 } || (debuts is not null && debut == false))
             return Json(Page(Array.Empty<ChartV2Dto>(), 0, 0, null));
 
         var settings = new RandomSettings { Count = count };
         if (picked is not null) settings.Versions = picked.ToHashSet(StringComparer.Ordinal);
         if (channelPicks is not null) settings.Channels = channelPicks.ToHashSet();
-        // The debut pair stays a pair: the names imply the flag, and a bare debut= sets it. Anything
-        // between these two lines makes the else hang off the wrong condition.
         if (debuts is not null) settings.Debut = true;
         else if (debut is not null) settings.Debut = debut;
 
-        // Unasked, a draw covers every type the mix has except co-op, whose "level" is a player
-        // count and whose weights are a separate bucket. On RISE that means half-doubles.
         var types = chartTypePicks
                     ?? MixProfiles.For(mix).ChartTypes.Where(t => t.Category() != ChartTypeCategory.CoOp).ToHashSet();
 
@@ -460,7 +438,6 @@ public sealed class ChartsController : ApiV2ControllerBase
             if (split.Length != 2 || !int.TryParse(split[1], out var weight) || weight < 1)
                 return BucketProblem(bucket);
 
-            // A number is a level; Enum.TryParse would also read it as a chart type.
             if (DifficultyLevel.TryParse(split[0], out var bucketLevel))
             {
                 settings.LevelMinimums[bucketLevel] = weight;
@@ -485,10 +462,6 @@ public sealed class ChartsController : ApiV2ControllerBase
         if (minLevel > maxLevel)
             return Problem("invalid-level", "minLevel must not exceed maxLevel.");
 
-        // Weights live in one bucket per folder, so the asked-for types are folded into folders
-        // before they are set: a caller asking only for half-doubles is asking for the doubles
-        // bucket, and matching ChartType.Double exactly would leave every weight at zero and
-        // draw nothing (docs/design/rise.md §3.1).
         var weightBuckets = types.Select(t => t.Category()).ToHashSet();
         for (var level = minLevel ?? DifficultyLevel.Min; level <= (maxLevel ?? DifficultyLevel.Max); level++)
         {
@@ -508,8 +481,6 @@ public sealed class ChartsController : ApiV2ControllerBase
         }
         catch (RandomizerException e)
         {
-            // A domain exception's message is written to be read by a player, which is the one
-            // category DiagnosticExposureTests allows through.
             return Problem("randomizer-cannot-satisfy", e.Message);
         }
     }
@@ -536,7 +507,6 @@ public sealed class ChartsController : ApiV2ControllerBase
             return (null, null, UnknownVersion(mix, unknown));
 
         IReadOnlySet<string>? debutNames = null;
-        // The debut names resolve through the same table: a debut is an added-in patch of this mix.
         if (debutAsked &&
             !MixVersionRange.TryResolve(versions, debutVersions, null, null, null, out debutNames, out var unknownDebut))
             return (null, null, UnknownVersion(mix, unknownDebut));

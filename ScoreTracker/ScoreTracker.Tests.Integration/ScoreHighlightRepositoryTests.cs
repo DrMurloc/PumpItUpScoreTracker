@@ -23,11 +23,9 @@ public sealed class ScoreHighlightRepositoryTests : IAsyncLifetime
     public Task DisposeAsync() => Task.CompletedTask;
 
     [Fact]
+    [Trait("Verifies", "HILITE-018")]
     public async Task HighlightsReadBySessionRegardlessOfTheDrainSkewedTimestamp()
     {
-        // A highlight is stamped at batch-drain — minutes past its journal rows — so the old
-        // row-time window dropped it and the Sessions page showed nothing under "Of Note".
-        // Reading by SessionId must still return it.
         var userId = Guid.NewGuid();
         var sessionId = Guid.NewGuid();
         var chartId = Guid.NewGuid();
@@ -37,7 +35,6 @@ public sealed class ScoreHighlightRepositoryTests : IAsyncLifetime
             new ScoreHighlightWrite(chartId, sessionId, Now.AddMinutes(3), HighlightFlags.PumbilityTop50, 24, 30.0)
         }, CancellationToken.None);
 
-        // The old windowed read, bounded to the journal rows' minute, misses it — the bug.
         var windowed = await repo.GetHighlights(MixEnum.Phoenix, userId, Now, Now.AddMinutes(1),
             CancellationToken.None);
         Assert.Empty(windowed);
@@ -50,6 +47,7 @@ public sealed class ScoreHighlightRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-018")]
     public async Task HighlightsBySessionScopeToTheRequestedSessionsAndUser()
     {
         var userId = Guid.NewGuid();
@@ -76,6 +74,7 @@ public sealed class ScoreHighlightRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-018")]
     public async Task SessionMilestonesReadBySession()
     {
         var userId = Guid.NewGuid();
@@ -96,7 +95,6 @@ public sealed class ScoreHighlightRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task WhetherAPlayerWasEverGivenAMilestoneIsAskedPerMixAndKind()
     {
-        // The RISE PUMBILITY debut reads this: one Rise PUMBILITY milestone, nothing else.
         var userId = Guid.NewGuid();
         var repo = new EFPlayerMilestoneRepository(_fixture.DbContextFactory);
         await repo.Append(MixEnum.Rise, userId, new[]
@@ -115,10 +113,9 @@ public sealed class ScoreHighlightRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-004")]
     public async Task TheCompetitiveBaselineAndPumbilityGainSurviveTheRoundTrip()
     {
-        // A mocked repository cannot catch a column that never reached the model, and these two
-        // are the whole point of the migration that added them.
         var userId = Guid.NewGuid();
         var sessionId = Guid.NewGuid();
         var chartId = Guid.NewGuid();
@@ -137,11 +134,9 @@ public sealed class ScoreHighlightRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-004")]
     public async Task ASecondWriteForTheSameScoreKeepsTheDetailTheFirstOneBrought()
     {
-        // Capture writes a row per pass — the quality pass, then the rating pass — and each
-        // carries only the fields it computed. A later write must not blank what an earlier one
-        // established, which is what the null-coalescing merge is for.
         var userId = Guid.NewGuid();
         var sessionId = Guid.NewGuid();
         var chartId = Guid.NewGuid();
@@ -183,7 +178,6 @@ public sealed class ScoreHighlightRepositoryTests : IAsyncLifetime
         var repo = new EFScoreHighlightRepository(_fixture.DbContextFactory);
         await repo.UpsertFlags(MixEnum.Phoenix, userId, new[]
         {
-            // A combined-flag row still matches the improver mask.
             new ScoreHighlightWrite(freshImprover, Guid.NewGuid(), Now.AddDays(-1),
                 HighlightFlags.CompetitiveImprover | HighlightFlags.PumbilityTop50, 22, 22.0),
             new ScoreHighlightWrite(olderImprover, Guid.NewGuid(), Now.AddDays(-10),

@@ -16,29 +16,13 @@
 @using ScoreTracker.Web.Services.HomeDashboard
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 
-@* The challenges hub (docs/design/weekly-charts-overhaul.md): Weekly Charts + Daily Step on one
-   statically rendered page — real HTML for crawlers, one dialog-host island for the interactive
-   bits. No @rendermode: under the static router a page without one renders static SSR
-   (RenderModeDeclarationTests lists it as a deliberate conversion). Reads the request directly,
-   so mix, user and query-string state all resolve here without a circuit. Title, description,
-   OG and canonical are served by StaticHeadResolver — a static page's PageTitle/HeadContent
-   would render into a HeadOutlet island it never reaches. *@
-
 @if (_jsonLd != null)
 {
-    @* The JSON-LD ItemList of the week's charts, in the body (the one place a static page can
-       render markup; structured data is valid anywhere). The whole element rides one
-       MarkupString: the static renderer silently drops a <script> whose content is an
-       expression (seo-friendly-site.md). System.Text.Json escapes "<", so a song name can't
-       close the script early. *@
     @((MarkupString)$"<script type=\"application/ld+json\">{_jsonLd}</script>")
 }
 
 @if (!_hasBoard)
 {
-    @* Every table behind this page is already keyed per mix, and the rotation runs Phoenix 1
-       and Phoenix 2 as genuinely separate boards. Older mixes are a rotation that has not been
-       pointed at them yet — so this is "not built", not "never". *@
     <div class="challenge-head">
         <h1>@L["Weekly Charts"]</h1>
     </div>
@@ -80,9 +64,6 @@ else
         </div>
     </div>
 
-    @* ── The rail layout (§12.1): boards left, the week's grid right; the collapse ladder
-       is pure CSS (M22). The rail's Daily card always shows today's board — past-week views
-       change the grid and the monthly window, not the day. ── *@
     <div class="challenge-layout">
         <div class="challenge-rail">
             <DailyStepRailCard View="_daily" Chart="_dailyChart" ResetsIn="@_dailyResetsIn"
@@ -102,7 +83,6 @@ else
         </section>
     </div>
 
-    @* ── Your Daily Step history ── *@
     @if (_board.IsLive)
     {
         <section id="history" class="challenge-section">
@@ -124,8 +104,6 @@ else
         </section>
     }
 
-    @* ── Scoring legend — Phoenix only: its boards price with a back-ported PUMBILITY that
-       needs explaining; Phoenix 2 uses the game's own formula, nothing to footnote. ── *@
     @if (_mix == MixEnum.Phoenix)
     {
         <section id="legend" class="challenge-section">
@@ -155,8 +133,6 @@ else
         </div>
     </div>
 
-    @* The one island: the static controls above reach it through challenge-board.js. The
-       dialogs are the only circuit the page itself brings (§3.3). *@
     <ChallengeDialogHost @rendermode="RenderModes.Interactive" Mix="_mix"/>
 }
 
@@ -180,11 +156,6 @@ else
     private bool _isLoggedIn;
     private bool _isAdmin;
 
-    /// <summary>
-    ///     Whether this mix runs a board at all. Rotation fans out to Phoenix and Phoenix 2
-    ///     (RecurringJobRunner); an older mix has real per-mix tables waiting and nothing in
-    ///     them, which is a different thing from having no board of its own.
-    /// </summary>
     private bool _hasBoard = true;
     private Guid? _userId;
     private MixEnum _mix = MixEnum.Phoenix;
@@ -223,12 +194,6 @@ else
         _userId = _isLoggedIn ? CurrentUser.User.Id : null;
         _now = Clock.Now;
 
-        // Boards are per mix all the way down — the charts, the entries, the placings and the
-        // rotation job all key on MixId, and Phoenix 1 and Phoenix 2 run genuinely separate
-        // boards. This page used to clamp anything older to Phoenix and then render it
-        // unlabelled, so a Prime 2 viewer was shown Phoenix's board and told it was theirs:
-        // that is where DUEL came from as Prime 2's daily step. Rotation does not fan out to
-        // older mixes yet, so they get told that rather than shown somebody else's week.
         _mix = await UiSettings.GetSelectedMix();
         _hasBoard = _mix.HasWeeklyBoard();
         if (!_hasBoard) return;
@@ -250,8 +215,6 @@ else
 
         if (_isLoggedIn)
         {
-            // The community filter died at field-test round 1 — shared-community rows glow
-            // green in place instead (the homepage widgets' treatment).
             _communityIds = await CommunityGlow.GetMyCommunityMemberIds();
             _rivalIds = await CommunityGlow.GetMyRivalIds(_mix);
 
@@ -259,7 +222,6 @@ else
             if (Enum.TryParse<UiDensity>(density, out var d)) _density = d;
         }
 
-        // The not-yet-featured pool is its own focused view.
         if (Pool == "1")
         {
             var already = (await Mediator.Send(new GetAlreadyPlayedWeeklyChartsQuery(_mix))).ToHashSet();
@@ -273,7 +235,6 @@ else
         if (_isLoggedIn)
             _relevantOnly = await UiSettings.GetSetting(RelevantKey) == "true";
 
-        // The rail ships all four monthly boards; the segment row swaps them client-side (M13).
         var monthlyTypes = new ChartType?[] { null, ChartType.Single, ChartType.Double, ChartType.CoOp };
         var monthlyViews = new List<MonthlyRailBoard>();
         foreach (var type in monthlyTypes)
@@ -282,7 +243,6 @@ else
         _monthlyBoards = monthlyViews;
         _monthly = monthlyViews.First(b => b.Type == _type).View;
 
-        // The rail's Daily card always shows today's board, whichever week the grid views.
         _daily = await Mediator.Send(new GetDailyStepBoardQuery(_mix, _userId));
         if (_daily != null)
         {
@@ -301,8 +261,6 @@ else
 
     private void BuildDerived()
     {
-        // Suggested-only is the default for calibrated players. All cards ship regardless —
-        // the grid starts in whichever state ?suggested= names, and the toggle swaps in place.
         var showAll = Suggested == "all" || !_board.SuggestionsAvailable || !_isLoggedIn;
         _showingSuggestedOnly = !showAll;
 
@@ -315,9 +273,6 @@ else
         BuildJsonLd();
     }
 
-    // A JSON-LD ItemList of the week's charts, rendered in the body (the meta/OG head lives in
-    // StaticHeadResolver). Serialized with the default encoder, which escapes '<' — so a song
-    // name can never break out of the <script> block.
     private void BuildJsonLd()
     {
         var pos = 1;

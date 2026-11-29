@@ -7,13 +7,6 @@ namespace ScoreTracker.CompositionRoot;
 
 public static class MigrationStartupExtensions
 {
-    /// <summary>
-    ///     Local-dev convenience: applies pending EF migrations at startup when the
-    ///     AutoMigrate flag is set (the Aspire AppHost sets it; production never does).
-    ///     Without the flag, drift is surfaced loudly instead of applied unsupervised —
-    ///     a pending-migration list in the log beats an "Invalid object name" three
-    ///     pages deep. Lives here (not Web) so EF stays behind the composition root.
-    /// </summary>
     public static async Task ApplyOrReportMigrationsAsync(this IServiceProvider services, bool autoMigrate)
     {
         using var scope = services.CreateScope();
@@ -44,8 +37,6 @@ public static class MigrationStartupExtensions
         }
         catch (Exception e)
         {
-            // Never block startup on the drift check — a DB that isn't reachable yet
-            // fails later with a clearer error at the feature that needs it.
             logger.LogWarning(e, "Could not check for pending EF migrations at startup.");
         }
     }

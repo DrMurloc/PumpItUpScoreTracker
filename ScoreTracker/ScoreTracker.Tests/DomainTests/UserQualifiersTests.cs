@@ -24,6 +24,7 @@ public sealed class UserQualifiersTests
         new(config, Name.From("player"), Guid.NewGuid(), new Dictionary<Guid, UserQualifiers.Submission>());
 
     [Fact]
+    [Trait("Verifies", "QUAL-012")]
     public void ManualScoreRecordsPhotoSourceAndTimestamp()
     {
         var qualifiers = New(Config(Array.Empty<Chart>(), "Score"));
@@ -40,6 +41,7 @@ public sealed class UserQualifiersTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-010")]
     public void ManualScoreWithoutAPhotoIsRejected()
     {
         var qualifiers = New(Config(Array.Empty<Chart>(), "Score"));
@@ -50,6 +52,7 @@ public sealed class UserQualifiersTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-015")]
     public void ImportedScoreCarriesNoPhotoAndIsMarkedAsSuch()
     {
         var qualifiers = New(Config(Array.Empty<Chart>(), "Score"));
@@ -64,6 +67,7 @@ public sealed class UserQualifiersTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-012")]
     public void ResubmittingAChartReplacesThePreviousSubmission()
     {
         var qualifiers = New(Config(Array.Empty<Chart>(), "Score"));
@@ -78,6 +82,7 @@ public sealed class UserQualifiersTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-004")]
     public void RatingForScoreScoringTypeReturnsRawScore()
     {
         var qualifiers = New(Config(Array.Empty<Chart>(), "Score"));
@@ -90,11 +95,11 @@ public sealed class UserQualifiersTests
     [Theory]
     [InlineData("Fungpapi")]
     [InlineData("Competitive Level")]
+    [Trait("Verifies", "QUAL-004")]
     public void RatingForFungpapiTypesReturnsLevelPlusScoreOffset(string scoringType)
     {
         var qualifiers = New(Config(Array.Empty<Chart>(), scoringType));
 
-        // 965,000 is the formula's zero point: level + (965000 - 965000) / 17500 = level
         var atZeroPoint = qualifiers.Rating(DifficultyLevel.From(20), 965000);
         var oneLevelHigher = qualifiers.Rating(DifficultyLevel.From(20), 965000 + 17500);
 
@@ -112,17 +117,18 @@ public sealed class UserQualifiersTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-004")]
     public void RatingForChartIdUsesChartDifficultyAndSubmissionScore()
     {
         var chart = new ChartBuilder().WithLevel(20).Build();
         var qualifiers = New(Config(new[] { chart }, "Fungpapi"));
         qualifiers.AddImportedScore(chart.Id, 965000, SubmittedAt);
 
-        // Fungpapi at 965,000 → level (20)
         Assert.Equal(20.0, qualifiers.Rating(chart.Id));
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-004")]
     public void BestChartsReturnsTopPlayCountOrderedByRatingDescending()
     {
         var chartA = new ChartBuilder().WithLevel(20).Build();
@@ -143,6 +149,7 @@ public sealed class UserQualifiersTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-004")]
     public void CalculateScoreSumsBestChartsForNonFungpapiScoring()
     {
         var chartA = new ChartBuilder().WithLevel(20).Build();
@@ -155,15 +162,15 @@ public sealed class UserQualifiersTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-004")]
     public void CalculateScoreAveragesByPlayCountForFungpapiScoring()
     {
         var chartA = new ChartBuilder().WithLevel(20).Build();
         var chartB = new ChartBuilder().WithLevel(20).Build();
         var qualifiers = New(Config(new[] { chartA, chartB }, "Fungpapi", playCount: 4));
-        qualifiers.AddImportedScore(chartA.Id, 965000, SubmittedAt); // → 20
-        qualifiers.AddImportedScore(chartB.Id, 965000 + 17500, SubmittedAt); // → 21
+        qualifiers.AddImportedScore(chartA.Id, 965000, SubmittedAt);
+        qualifiers.AddImportedScore(chartB.Id, 965000 + 17500, SubmittedAt);
 
-        // Fungpapi divides by configured PlayCount (4) even when fewer charts are submitted
         Assert.Equal((20.0 + 21.0) / 4.0, qualifiers.CalculateScore());
     }
 
@@ -177,6 +184,7 @@ public sealed class UserQualifiersTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-011")]
     public void AddXXScoreAppliesNoteCountAdjustmentBeforeCalculatingPhoenixScore()
     {
         var chart = new ChartBuilder().WithLevel(20).Build();
@@ -184,8 +192,6 @@ public sealed class UserQualifiersTests
         var qualifiers = New(Config(new[] { chart }, "Score", adjustments: adjustments));
         var baseline = New(Config(new[] { chart }, "Score"));
 
-        // Use a step screen with greats so the score is below the 1M ceiling and the
-        // adjustment (which lifts perfects + maxCombo) produces a measurably higher score.
         baseline.AddXXScore(chart.Id, 90, 10, 0, 0, 0, 90, Photo, SubmittedAt);
         qualifiers.AddXXScore(chart.Id, 90, 10, 0, 0, 0, 90, Photo, SubmittedAt);
 
@@ -193,6 +199,7 @@ public sealed class UserQualifiersTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-011")]
     public void AddXXScoreIsAManualSubmissionAndStillNeedsAPhoto()
     {
         var chart = new ChartBuilder().WithLevel(20).Build();

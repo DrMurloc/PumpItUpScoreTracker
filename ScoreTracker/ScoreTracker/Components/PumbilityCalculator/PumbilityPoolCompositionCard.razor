@@ -7,11 +7,6 @@
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 @namespace ScoreTracker.Web.Components
 
-@* Should I push levels or push scores? (docs/design/pumbility-calculator.md D9). The split is
-   drawn ONCE, as the average over every full pool on the mix, in the pool page's own vocabulary
-   (level / score / plate, true to scale, from a bare base of ×1.00 so the two pages agree); the
-   movement it does have between the first and last band with enough players rides one sentence,
-   and the answer under it is written from the same numbers. Nothing here is typed in. *@
 <section class="pc-sec">
     <div class="pc-sec-head">
         <h2 class="pc-h2 pc-q">@L["Should I push levels or push scores?"]</h2>
@@ -140,20 +135,16 @@
     private double PlateShare => LiveTotal == 0 ? 0 : Live.Sum(b => b.PlatePart) / LiveTotal;
     private double AverageLevel => Live.Sum(b => b.ChartsPooled) == 0 ? 0 : Live.Sum(b => b.LevelSum) / Live.Sum(b => b.ChartsPooled);
 
-    // "Barely moves" is a claim the numbers have to earn: more than three points of score share
-    // between the first and last drawable band, and the sentence says so instead.
     private bool Moves => Lowest != null && Highest != null &&
                           Math.Abs(ScoreShareOf(Highest) - ScoreShareOf(Lowest)) > 0.03;
 
     private static double ScoreShareOf(PumbilityPoolBandRecord band) => band.Total == 0 ? 0 : band.ScorePart / band.Total;
     private static double LevelShareOf(PumbilityPoolBandRecord band) => band.Total == 0 ? 0 : band.LevelPart / band.Total;
 
-    // Charts at S or better, per pool of fifty, in this band.
     private static double SOrBetter(PumbilityPoolBandRecord band) => band.Players == 0
         ? 0
         : band.GradeCounts.Where(kv => kv.Key >= PhoenixLetterGrade.S).Sum(kv => kv.Value) / (double)band.Players;
 
-    // A gem title reads without its [P.B] prefix here ("GOLD"); a Phoenix range reads as its totals.
     private string BandName(PumbilityPoolBandRecord band)
     {
         if (band.Title != null) return band.Title.Replace("[P.B] ", string.Empty);
@@ -162,6 +153,5 @@
         return $"{((int)band.Floor).ToString("N0")}–{((int)band.Ceiling - 1).ToString("N0")}";
     }
 
-    // The stack is true to scale, so a part worth nothing takes no width.
     private static string Grow(double part) => Math.Max(0, part).ToString("0.####", CultureInfo.InvariantCulture);
 }

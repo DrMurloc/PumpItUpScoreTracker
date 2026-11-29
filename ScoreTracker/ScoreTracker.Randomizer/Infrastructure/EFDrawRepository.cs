@@ -92,8 +92,6 @@ namespace ScoreTracker.Randomizer.Infrastructure
                 .FirstOrDefaultAsync(d => d.Id == drawId, cancellationToken);
             if (draw == null) return;
 
-            // Deliberately no UpdatedAt touch: the match list is recency-ordered and a
-            // rename shouldn't shuffle it.
             draw.Name = name;
             await database.SaveChangesAsync(cancellationToken);
         }
@@ -157,7 +155,6 @@ namespace ScoreTracker.Randomizer.Infrastructure
             CancellationToken cancellationToken)
         {
             await using var database = await factory.CreateDbContextAsync(cancellationToken);
-            // Personal: the one rolling draw. Tournament: the most recently touched match.
             var draw = tournamentId != null
                 ? await database.Set<RandomizerDrawEntity>()
                     .Where(d => d.TournamentId == tournamentId)

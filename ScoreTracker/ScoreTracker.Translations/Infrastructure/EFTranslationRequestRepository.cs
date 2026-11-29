@@ -32,7 +32,6 @@ internal sealed class EFTranslationRequestRepository : ITranslationRequestReposi
             await database.Set<TranslationRequestEntity>().AddAsync(entity, cancellationToken);
         }
 
-        // A replaced row translates what the text says now — everything stage-specific resets.
         entity.Text = text;
         entity.State = nameof(TranslationState.Pending);
         entity.SourceLanguage = null;
@@ -77,10 +76,6 @@ internal sealed class EFTranslationRequestRepository : ITranslationRequestReposi
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
         foreach (var work in works)
         {
-            // Per-row and guarded on UpdatedAt: an edit that upserted between the read and this
-            // mark keeps its fresher Pending row untouched — the fifty-row loop is cheap next to
-            // displaying renderings of old words against new ones, which is what the blind
-            // update allowed.
             var touched = await database.Set<TranslationRequestEntity>()
                 .Where(r => r.Id == work.Id && r.UpdatedAt == work.UpdatedAt)
                 .ExecuteUpdateAsync(u => u

@@ -2,10 +2,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Rivals.Contracts;
 
-/// <summary>
-///     Somebody who rivals you. <see cref="IsMutual" /> is what turns the reverse list from a
-///     stranger-count into something readable — most of these will be people you already chose.
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed record RivalOfMeRecord(
     Guid EdgeId,
@@ -20,26 +16,13 @@ public sealed record RivalOfMeRecord(
 [ExcludeFromCodeCoverage]
 public sealed record BlockedPlayerRecord(Guid UserId, string PlayerName, Uri Avatar, DateTimeOffset BlockedAt);
 
-/// <summary>
-///     What the invite landing page shows before you commit. Deliberately just the person: a code
-///     is a handshake, not a profile.
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed record RivalInvitePreviewRecord(Guid UserId, string PlayerName, Uri Avatar, bool AlreadyRival);
 
-/// <summary>
-///     A pickable player. <see cref="AlreadyRival" /> so the picker can say so rather than
-///     offering a button that resolves to the edge you already have.
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed record RivalCandidateRecord(Guid UserId, string PlayerName, Uri Avatar, bool IsPublic,
     bool SharesCommunity, bool AlreadyRival);
 
-/// <summary>
-///     Rival scores keyed by chart, plus the instant the OFFICIAL half was true. A caller renders
-///     <see cref="OfficialAsOf" /> once per board as a footnote rather than per row — a marker on
-///     every line is a disclaimer, and the asterisk is enough (D27).
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed record RivalChartScores(
     DateTimeOffset? OfficialAsOf,
@@ -49,10 +32,6 @@ public sealed record RivalChartScores(
         new(null, new Dictionary<Guid, IReadOnlyList<RivalChartScore>>());
 }
 
-/// <summary>
-///     One rival's score on one chart. <see cref="Source" /> is what a surface reads to decide
-///     whether the row needs an asterisk.
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed record RivalChartScore(
     Guid EdgeId,
@@ -60,9 +39,6 @@ public sealed record RivalChartScore(
     string? Tag,
     string DisplayName,
     Uri? Avatar,
-    // An era score fits here already — this has always been an int rather than a PhoenixScore.
-    // LegacyGrade is what Phoenix has no column for: on XX and older the letter IS the result,
-    // and most legacy records carry no number at all.
     int Score,
     PhoenixPlate? Plate,
     bool IsBroken,
@@ -71,19 +47,11 @@ public sealed record RivalChartScore(
 
 public enum RivalScoreSource
 {
-    /// <summary>A live best attempt from the ledger.</summary>
     Site,
 
-    /// <summary>A placement from the last sealed weekly mirror — up to seven days old.</summary>
     Official
 }
 
-/// <summary>
-///     A comparison between two site players. The tallies count the charts you have BOTH scored;
-///     <see cref="OnlyYou" /> and <see cref="OnlyThem" /> count the rows only one of you has, which
-///     ride along in <see cref="Rows" /> with the other side null so a switch can show or hide them
-///     without another read.
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed record RivalHeadToHeadRecord(
     HeadToHeadSubject Subject,
@@ -100,15 +68,9 @@ public sealed record RivalHeadToHeadRow(
     int? YourScore,
     int? TheirScore,
     RivalScoreSource TheirSource,
-    // Both sides carry the plate and the break so the row can render the same score vocabulary
-    // every other board uses. A bare number next to a letter grade elsewhere reads as a
-    // different, lesser table.
     PhoenixPlate? YourPlate = null,
     bool YourIsBroken = false,
     PhoenixPlate? TheirPlate = null,
     bool TheirIsBroken = false,
-    // On a legacy mix the letter is the result and the plate columns stay null. The scores
-    // above still rank the row: era scores ARE comparable within one chart, which is the only
-    // comparison this table makes.
     XXLetterGrade? YourLegacyGrade = null,
     XXLetterGrade? TheirLegacyGrade = null);

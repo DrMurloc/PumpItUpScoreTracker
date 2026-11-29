@@ -49,10 +49,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
     IConsumer<UserUpdatedEvent>
 
 {
-    /// <summary>
-    ///     Every account joins this on creation, and unlike the country communities it is not
-    ///     flagged regional — so anything that means "clubs you chose" has to name it.
-    /// </summary>
     private const string WorldCommunityName = "World";
 
     private readonly IBotClient _bot;
@@ -85,10 +81,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
         _localizer = localizer;
     }
 
-    // Titles with no session — a zero-score import that still detected new badges, or an admin
-    // recompute — get their own rich card in the session card's visual language (owner call:
-    // ALL title completions show in a card). Chunked so a rare big badge dump never overruns
-    // the char ceiling.
     public async Task Consume(ConsumeContext<NewTitlesAcquiredEvent> context)
     {
         var e = context.Message;
@@ -143,14 +135,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
         return string.Join(" · ", parts);
     }
 
-    // The session snapshot (design doc revision 2): ONE card per score batch — stats
-    // that moved, achievements earned, and only the scores worth reading; everything
-    // else is a count. Renders from ScoreHighlightsCapturedEvent, which the capture
-    // orchestrator publishes AFTER the rating/title steps ran, so every section is
-    // deterministic. This is the only score-triggered community Discord message; the old
-    // ratings/weekly messages are retired. Site-detected title completions ride this card
-    // too when their import saved scores (iteration 3); a zero-score import's titles get
-    // their own rich card via NewTitlesAcquiredEvent instead.
     private const int ArtRowCap = 5;
     private const int NotableRowCap = 10;
     private const int MoreScoresCap = 10;
@@ -162,11 +146,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
     private const int BigGainThreshold = 10000;
     private const string SiteBase = "https://piuscores.arroweclip.se";
 
-    // Discord's Components V2 text ceiling is 4000 chars measured AFTER emoji tokens expand
-    // (#DIFFICULTY|…# → <:piu_…:snowflake>). The saga can't see the real snowflakes, so it
-    // packs against a conservative estimate: literal length + a per-token width, kept under a
-    // margin so nothing reaches the renderer's mid-line truncation. The stats, achievements
-    // (all titles), and folder line are reserved first; only the score buckets flex to fit.
     private const int TokenWidth = 30;
     private const int CardCharBudget = 3600;
     private const int FooterReserve = 90;
@@ -176,15 +155,10 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
     public async Task Consume(ConsumeContext<ScoreHighlightsCapturedEvent> context)
     {
         var e = context.Message;
-        // A late backlog is recorded and captured like any session but posts no card.
         if (!e.Announce) return;
         var user = await _users.GetUser(e.UserId, context.CancellationToken);
         if (user == null) return;
 
-        // Hardmode is announced only for a player who switched it on (docs/design/
-        // hardmode-leaderboard.md D30), so the batch is stripped before anything below reads it:
-        // every flagged score is promoted to an art row, and a skull-only score would otherwise
-        // still take one. A batch with no Hardmode in it never asks.
         if (HardmodeVisibility.Carries(e) &&
             !await HardmodeOptIn.Read(_mediator, e.UserId, context.CancellationToken))
             e = HardmodeVisibility.Strip(e);
@@ -203,8 +177,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
             .ToArray();
         if (known.Length == 0) return;
 
-        // The 💥 row: the session's single biggest upscore, when it cleared the
-        // threshold (owner call: +10k). It earns a row even with no other flag.
         var bigGain = known
             .Where(c => !c.IsBroken && c.OldScore != null && c.NewScore != null &&
                         c.NewScore.Value - c.OldScore.Value >= BigGainThreshold)
@@ -216,12 +188,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
             return c.Flags != HighlightFlags.None || ReferenceEquals(c, bigGain);
         }
 
-        // The highlights section ALWAYS fills its art rows when the batch has the scores to
-        // fill them: flagged rows lead and own the captions, then the best unflagged scores top
-        // it up to the art cap, carrying no caption. A card with one flagged score still shows
-        // five jackets, not one jacket over a bare list. Co-ops are last in line — they never
-        // take a slot an S/D score could fill — but they ARE eligible, so a co-op-only session
-        // gets jackets instead of nothing.
         var promotable = known
             .OrderByDescending(Notable)
             .ThenBy(c => charts[c.ChartId].Type == ChartType.CoOp)
@@ -235,9 +201,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
                 .Concat(promotable.Where(c => !Notable(c)).Take(ArtRowCap - notable.Length))
                 .ToArray();
         var notableIds = notable.Select(c => c.ChartId).ToHashSet();
-        // The non-co-op remainder, sorted purely by level: when notable overflows its cap the
-        // extra flagged rows are lower-level, and leaving them in the notable-first order would
-        // float them above higher-level unflagged charts. "More scores" is one clean run.
         var moreScores = known
             .Where(c => charts[c.ChartId].Type != ChartType.CoOp && !notableIds.Contains(c.ChartId))
             .OrderByDescending(c => (int)charts[c.ChartId].Level)
@@ -246,8 +209,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
             .Take(MoreScoresCap)
             .ToArray();
 
-        // Co-ops get their own compact bucket: up to 5, community co-op pass difficulty
-        // descending. Any co-op the highlights section already promoted to an art row drops out.
         var coOpChanges = known
             .Where(c => charts[c.ChartId].Type == ChartType.CoOp && !notableIds.Contains(c.ChartId))
             .ToArray();
@@ -263,10 +224,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
                 .ToArray();
         }
 
-        // The weekly read: current placements for whichever batch charts sit on this
-        // week's board. Gated on competitive − 5 (owner call) exactly like the peer flag —
-        // a 23-competitive player placing on a weekly D10 is the same noise. Failure costs
-        // the weekly lines, never the card.
         var weekly = Array.Empty<WeeklyPlacementRecord>();
         try
         {
@@ -280,12 +237,8 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
         }
         catch
         {
-            // The board read is a flex, not a fact the card owes anyone.
         }
 
-        // The Daily Step read: the player's standing on today's shared chart, but only when this
-        // batch actually includes it (they played it this session) — the same "freshly imported"
-        // gate as the weekly lines. Best-effort; a failure costs the line, never the card.
         DailyStepPlacement? daily = null;
         var dailyChartId = Guid.Empty;
         try
@@ -300,13 +253,10 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
         }
         catch
         {
-            // ditto — the daily standing is a flex.
         }
 
         var reclears = await CrossMixReclears(e, known, context.CancellationToken);
 
-        // The folder breakdown's reads happen once here — its line is language-neutral, so
-        // the per-culture renders below share it.
         var passCharts = known
             .Where(c => c.IsNewPass && !c.IsBroken)
             .Select(c => charts[c.ChartId])
@@ -320,12 +270,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
             culture => new[] { BuildSnapshotCard(inputs, folderStats, culture) }, context.CancellationToken);
     }
 
-    // A new pass on a chart the player already cleared (non-broken) in another mix is a
-    // cross-mix reclear — the same canonical chart id reappears in that mix's best scores.
-    // Only new passes qualify; upscores and broken plays never do. Reads the other
-    // Phoenix-family mix plus legacy XX, matching the tier list's "passed in another mix"
-    // mark. Returns just the batch chart ids that are reclears, so an upscore-only or
-    // first-clear batch skips the cross-mix reads entirely.
     private async Task<IReadOnlySet<Guid>> CrossMixReclears(ScoreHighlightsCapturedEvent e,
         IReadOnlyList<ScoreHighlightsCapturedEvent.HighlightedChange> known, CancellationToken cancellationToken)
     {
@@ -333,7 +277,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
         if (candidates.Count == 0) return candidates;
 
         var clearedElsewhere = new HashSet<Guid>();
-        // Only a mix on the same platform can have cleared a chart "elsewhere" (docs/design/rise.md D6).
         var platform = MixProfiles.For(e.Mix).Platform;
         foreach (var otherMix in Enum.GetValues<MixEnum>())
         {
@@ -351,7 +294,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
         return candidates;
     }
 
-    /// <summary>Everything the snapshot card renders from, shaped by the consumer.</summary>
     private sealed record SnapshotInputs(
         ScoreHighlightsCapturedEvent E,
         User User,
@@ -374,9 +316,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
         var achievementLines = AchievementLines(inputs.E, inputs.Weekly, inputs.Charts, inputs.Daily,
             inputs.DailyChartId, culture);
 
-        // The folder breakdown was computed by the consumer and is reserved up front (owner
-        // call): scores yield to it, never the reverse, so a title-heavy or score-heavy card
-        // still ends with it.
         var remaining = CardCharBudget - FooterReserve
             - Estimate(header.Markdown)
             - EstimateLines(statLines)
@@ -385,13 +324,8 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
 
         var blocks = new List<IRichBotBlock> { new RichBotDivider() };
 
-        // ① Stats that moved (capture already floored the noise).
         AddSection(blocks, statLines);
-        // ② Achievements: titles, paragon, folder lamps, weekly placements — or the
-        // per-title progress deltas when nothing completed.
         AddSection(blocks, achievementLines);
-        // ③ Notable scores lead, then the compact buckets — each filling only what the
-        // reserved sections leave. Whatever doesn't fit (or overruns a cap) is a count line.
         var shown = new HashSet<Guid>();
         AddNotableRows(blocks, inputs, culture, ref remaining, shown);
         AddCompactBucket(blocks, inputs.MoreScores, inputs, _localizer.Get(culture, "More scores"),
@@ -406,8 +340,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
             blocks.Add(new RichBotText(folderStats));
         }
 
-        // Footnote the reclear asterisk only when a marked row actually rendered — reclears
-        // that fell to the compressed overflow count carry no visible mark to explain.
         var reclearNote = shown.Overlaps(inputs.Reclears)
             ? " · " + _localizer.Get(culture, "\\* = reclears")
             : string.Empty;
@@ -416,8 +348,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
             inputs.E.Mix.GetAccentColor(), Links(inputs, culture));
     }
 
-    // Estimated rendered width of a block once emoji tokens expand — literal length plus a
-    // conservative per-token width. Over-estimating is safe: it trims early, never late.
     private static int Estimate(string? markdown)
     {
         if (string.IsNullOrEmpty(markdown)) return 0;
@@ -454,13 +384,9 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
         foreach (var change in inputs.Notable)
         {
             var chart = inputs.Charts[change.ChartId];
-            // The 💥 winner is chosen once in Consume, so a tie for the biggest gain can never
-            // caption two rows as "the biggest".
             var text = RowText(change, chart, inputs.Bests[change.ChartId],
                 change.ChartId == inputs.BigGainChartId, ReclearMark(inputs, change.ChartId), culture);
             var cost = Estimate(text);
-            // Notable rows are the priciest; when one won't fit, the rest fall to overflow
-            // (the cheaper compact buckets still get their turn at the leftover budget).
             if (cost > remaining) break;
             remaining -= cost;
             shown.Add(change.ChartId);
@@ -468,9 +394,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
         }
     }
 
-    // The low-ceremony buckets (owner call): one compact line per score in a single text
-    // block — difficulty, song, score, grade — no art, no caption. Non-co-op "More scores"
-    // and co-op each get their own labelled block, filling as many rows as the budget allows.
     private static void AddCompactBucket(List<IRichBotBlock> blocks,
         ScoreHighlightsCapturedEvent.HighlightedChange[] rows, SnapshotInputs inputs, string label,
         ref int remaining, HashSet<Guid> shown)
@@ -482,7 +405,7 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
         {
             var row = CompactRow(c, inputs.Charts[c.ChartId], inputs.Bests[c.ChartId],
                 ReclearMark(inputs, c.ChartId));
-            var cost = Estimate(row) + 1; // + newline
+            var cost = Estimate(row) + 1;
             if (used + cost > remaining) break;
             used += cost;
             lines.Add(row);
@@ -501,18 +424,12 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
                UpscoreDelta(change, chart, best) + " " + GradeAndAward(chart, best);
     }
 
-    // The grade and award emoji a score row ends with, in the chart's mix's own art.
     private static string GradeAndAward(Chart chart, RecordedPhoenixScore best)
     {
         return EmojiTokens.LetterGrade(chart.Mix, best.Score!.Value.LetterGradeFor(chart.Mix), best.IsBroken) +
                EmojiTokens.Plate(chart.Mix, best.Plate);
     }
 
-    // The gain an upscore earned, plus the grade it came from when it crossed one:
-    // " (+12,340) <A> →". Shared by the notable art rows and the compact buckets, so an
-    // upscore reads the same wherever it lands. New passes have nothing to compare against
-    // and render bare. The batch only records an old score when the new one beat it, so the
-    // gain is always positive.
     private static string UpscoreDelta(ScoreHighlightsCapturedEvent.HighlightedChange change, Chart chart,
         RecordedPhoenixScore best)
     {
@@ -527,8 +444,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
     private void AddOverflowLine(List<IRichBotBlock> blocks, SnapshotInputs inputs, string? culture,
         HashSet<Guid> shown)
     {
-        // `shown` is what actually rendered (budget-trimmed), so the count reflects the real
-        // remainder — not just what the row caps would have dropped.
         var rest = inputs.Known.Where(c => !shown.Contains(c.ChartId)).ToArray();
         if (rest.Length == 0) return;
 
@@ -576,8 +491,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
             : _localizer.Get(culture, "updated {0:N0} charts", known.Length);
     }
 
-    // The deep link only renders for public players — the Sessions page redirects
-    // everyone else home anyway.
     private RichBotLink[] Links(SnapshotInputs inputs, string? culture)
     {
         if (!inputs.User.IsPublic) return Array.Empty<RichBotLink>();
@@ -589,9 +502,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
         };
     }
 
-    // A cross-mix reclear gets a trailing asterisk on its row, escaped so Discord renders it
-    // literally rather than reading it as emphasis against an adjacent bold song link. The set
-    // holds only new-pass reclears, so membership alone qualifies the mark.
     private static string ReclearMark(SnapshotInputs inputs, Guid chartId)
     {
         return inputs.Reclears.Contains(chartId) ? "\\*" : string.Empty;
@@ -607,13 +517,7 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
 
     private List<string> StatLines(MixEnum mix, IReadOnlyList<PlayerMilestoneRecord> milestones, string? culture)
     {
-        // The level crossing rides the PUMBILITY line rather than taking one of its own — the
-        // stats block is budget-reserved, and the crossing is that line's headline, not a second
-        // fact. Suppressed by derivation when the batch completed the gem title itself, which the
-        // achievements block already announces (docs/design/pumbility-levels.md §5). The label is
-        // the game's own notation, so it carries no localizer key.
         var levelUp = PumbilityLevelChange.TryFrom(mix, milestones);
-        // Hardmode's level crossing rides the combined Hardmode line the same way (D33).
         var hardmodeLevelUp = HardmodeLadders.LevelChange(mix, milestones);
 
         var lines = new List<string>();
@@ -629,9 +533,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
                     lines.Add("📈 " + _localizer.Get(culture, "**PUMBILITY (S)** {0:N0} → **{1:N0}** (+{2:N0})",
                         m.OldValue, m.NewValue, m.NewValue - m.OldValue));
                     break;
-                // Hardmode's three, mirroring PUMBILITY's three. The skull replaces the chart
-                // emoji rather than joining it: in a plain-text feed with no colour, the glyph
-                // is the only thing separating the two families.
                 case MilestoneKind.HardmodePumbilityGain:
                     lines.Add("💀 " + _localizer.Get(culture, "**Hardmode** {0:N0} → **{1:N0}** (+{2:N0})",
                                   m.OldValue, m.NewValue, m.NewValue - m.OldValue)
@@ -648,8 +549,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
                         m.OldValue, m.NewValue, m.NewValue - m.OldValue));
                     break;
                 case MilestoneKind.OfficialPumbilityRank:
-                    // A line in the stats block, never a card of its own. Estimated, so it
-                    // wears the same tilde the chart placements do.
                     lines.Add("🌐 " + (m.OldValue == null
                         ? _localizer.Get(culture, "**{0}** — now ~#{1:0}", m.Detail, m.NewValue)
                         : _localizer.Get(culture, "**{0}** ~#{1:0} → ~#{2:0}", m.Detail, m.OldValue,
@@ -678,20 +577,11 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
     {
         var lines = new List<string>();
         var titles = e.Milestones.Where(m => m.Kind == MilestoneKind.TitleCompleted).ToArray();
-        // Every completion is listed — titles are the card's top priority (owner call), and
-        // the 4000-char budget (not a name cap) is the only backstop.
         lines.AddRange(titles.Select(t =>
             "🏅 " + _localizer.Get(culture, "**{0}** completed", Bracket(t.Title))));
-        // Hardmode's rungs, listed the way title completions are: every rung each pool crossed,
-        // lowest first (D33). A batch from a player with Hardmode off carries no Hardmode
-        // milestones by now, so this is empty for them.
         lines.AddRange(HardmodeLadders.RungsCrossed(e.Mix, e.Milestones).Select(r =>
             "💀 " + _localizer.Get(culture, "**{0}** reached on Hardmode", Bracket(r.Title))));
 
-        // Folder movement gets the full spectrum here — every tier crossing and every grade
-        // improvement. The homepage Community Highlights widget is the surface that keeps a high
-        // bar (docs/design/folder-level-progression.md §5.5); a channel the player opted into
-        // wants the detail.
         foreach (var moved in e.Milestones.Where(m => m.Kind == MilestoneKind.FolderProgress))
             lines.Add(FolderProgressLine(moved, culture));
 
@@ -704,22 +594,15 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
                 w.Place, charts[w.ChartId].Song.Name,
                 $"#DIFFICULTY|{charts[w.ChartId].DifficultyString}#")));
 
-        // Daily Step standing (no competitive gate — the shared daily is a communal event, and a
-        // Limbo-day placement on an easy chart is the whole point).
         if (daily != null && charts.ContainsKey(dailyChartId))
             lines.Add("🏆 " + _localizer.Get(culture,
                 daily.IsLimbo ? "**#{0}** on {1} {2} Daily Step (Limbo)" : "**#{0}** on {1} {2} Daily Step",
                 daily.Place, charts[dailyChartId].Song.Name,
                 $"#DIFFICULTY|{charts[dailyChartId].DifficultyString}#"));
 
-        // Generic title progress (difficulty/co-op) always rides the top section, nearest to
-        // complete first (owner call) — completed titles show only their completion line, and
-        // chart-specific skill progress rides the per-row caption instead.
         lines.AddRange(e.TitleProgress.Take(ProgressDeltaCap).Select(d =>
             "🏅 " + _localizer.Get(culture, "{0} {1}% → **{2}%**",
                 Bracket(d.Title), (int)(d.OldPercent * 100), (int)(d.NewPercent * 100))));
-        // And Hardmode's ladders beside them (D33): the bars the session page draws, one per pool
-        // that moved a whole percent — the same rule the title deltas are filtered by.
         lines.AddRange(HardmodeTitleBars.From(e.Mix, e.Milestones)
             .Where(b => (int)(b.NewPercent * 100) > (int)(b.OldPercent * 100))
             .Select(b => "💀 " + _localizer.Get(culture, "Hardmode {0} {1}% → **{2}%**",
@@ -738,11 +621,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
         };
     }
 
-    /// <summary>
-    ///     One shape for every folder movement: "&lt;bubble&gt; 60%→80% at AAA→AA+", with a half
-    ///     shown only when it actually moved, and 🎉 on a Folder Lamp. The bubble is the guild's
-    ///     own difficulty emoji — the game's ball art, never recoloured by letter grade.
-    /// </summary>
     private string FolderProgressLine(PlayerMilestoneRecord m, string? culture)
     {
         var detail = FolderProgressDetail.TryParse(m.Detail);
@@ -792,8 +670,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
         return string.Join(" · ", parts);
     }
 
-    // One range per folder, each labelled by the type that fills it on the mix: S and D, or S and HD
-    // on RISE.
     private static string LevelSpan(MixEnum mix, IReadOnlyList<Chart> charts)
     {
         var parts = new List<string>();
@@ -834,10 +710,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
         return change.Flags == HighlightFlags.None && !bigGain ? link : $"**{link}**";
     }
 
-    // The why-it's-noteworthy caption, rendered as Discord subtext under the score. Each flag
-    // renders its captured detail — the pumbility rank, the peer standing (or PG ratio), the
-    // skill title's score/threshold, the folder-debut ordinal. Vocabulary mirrors the
-    // Sessions page badges.
     private string FlagCaption(ScoreHighlightsCapturedEvent.HighlightedChange change, Chart chart,
         RecordedPhoenixScore best, bool bigGain, string? culture)
     {
@@ -862,8 +734,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
             parts.Add("📁 " + _localizer.Get(culture, "Nearly complete folder"));
         if (flags.HasFlag(HighlightFlags.CompetitiveImprover))
             parts.Add("⬆ " + _localizer.Get(culture, "Raised competitive level"));
-        // The tilde is load-bearing: the board is swept weekly and has not seen this score,
-        // so the number is our own count against the last sealed snapshot.
         if (flags.HasFlag(HighlightFlags.OfficialBoardPlacement) && d?.OfficialPlace != null)
             parts.Add("🌐 " + _localizer.Get(culture, "~#{0} on the official board", d.OfficialPlace));
         if (d?.AttemptsBeforeClear is > 0)
@@ -876,20 +746,12 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
     {
         if (d?.PeerCount is null or 0) return "📊 " + _localizer.Get(culture, "Top scores among peers");
         var isPg = best.Score != null && (int)best.Score.Value == 1_000_000;
-        // "Peers" means the other people at your level. The captured cohort includes you — you
-        // are trivially within ±0.5 competitive of yourself — so a count of who ELSE did
-        // something drops one from both ends. A PLACE keeps the whole cohort as its
-        // denominator, because a place is a position inside a population you belong to.
-        // Above ONE, not zero: at one you are the only holder, and "0 of 93 peers have it" is a
-        // clumsy way of saying first. The place below says it properly.
         if (isPg && d.PeerPgCount is > 1)
             return "📊 " + _localizer.Get(culture, "PG · {0} of {1} peers have it", d.PeerPgCount - 1,
                 d.PeerCount - 1);
         return "📊 " + _localizer.Get(culture, "#{0} of {1} peers", (d.PeerBetterCount ?? 0) + 1, d.PeerCount);
     }
 
-    // In-game titles show bracketed ([Expert Lv. 4]); skill/co-op/boss names already carry
-    // their own bracket, so wrap only when one isn't there.
     private static string Bracket(string? title)
     {
         if (string.IsNullOrEmpty(title)) return string.Empty;
@@ -907,15 +769,11 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
         };
     }
 
-    // Floored to thousands so a near-threshold score never rounds up to a false complete.
     private static string Abbrev(int score)
     {
         return $"{score / 1000}k";
     }
 
-    // The competitive level for a chart's type; co-op (and anything without a competitive
-    // side) returns 0, so its gate threshold is −5 and it never gets filtered.
-    // The mix says which of its types fills the Singles and Doubles folders.
     private static double CompetitiveFor(MixEnum mix, ChartType type, PlayerStatsRecord stats)
     {
         if (type == ChartTypeCategory.Single.TypeOn(mix)) return stats.SinglesCompetitiveLevel;
@@ -933,9 +791,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
             await JoinSystemCommunity(context.Message.Country, context.Message.UserId, context.CancellationToken);
     }
 
-    // System communities (World + one per country) have no seed anywhere — a fresh
-    // database throws CommunityNotFoundException on the first profile update. They
-    // create themselves on first join instead: public, regional, unowned.
     private async Task JoinSystemCommunity(Name name, Guid userId, CancellationToken cancellationToken)
     {
         if (await _communities.GetCommunityByName(name, cancellationToken) == null)
@@ -966,9 +821,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
     public async Task Handle(CreateCommunityCommand request, CancellationToken cancellationToken)
     {
         var userId = _currentUser.User.Id;
-        // An account on its way out must not pick up a community other people would then lose
-        // with it (docs/design/delete-my-data.md §8.2). Read live rather than copied, so
-        // cancelling the deletion lifts this on its own.
         if (await _mediator.Send(new GetPendingAccountDeletionQuery(userId), cancellationToken) != null)
             throw new DeniedFromCommunityException(
                 "Your account is scheduled for deletion, so you can't create a community.");
@@ -1005,8 +857,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
 
         var leaderboard = await _communities.GetLeaderboard(request.Mix, request.Community, cancellationToken);
 
-        // Membership is the score-visibility consent: private-profile members exist only for
-        // people inside the community. Outside viewers get the public members alone.
         var viewerIsMember = _currentUser.IsLoggedIn && community.MemberIds.Contains(_currentUser.User.Id);
         return viewerIsMember ? leaderboard : leaderboard.Where(l => l.IsPublic).ToArray();
     }
@@ -1036,13 +886,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
         return await _communities.GetPublicCommunities(cancellationToken);
     }
 
-    /// <summary>
-    ///     A community nobody has created yet is an empty board, not a fault. System communities
-    ///     seed themselves on first join (see <see cref="JoinSystemCommunity" />), so "World" does
-    ///     not exist on a fresh database — and the chart leaderboard reads World on every open,
-    ///     from inside a Blazor render, where a throw tears down the whole circuit rather than
-    ///     leaving one panel empty.
-    /// </summary>
     public async Task<IEnumerable<UserPhoenixScore>> Handle(GetPhoenixRecordsForCommunityQuery request,
         CancellationToken cancellationToken)
     {
@@ -1082,8 +925,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
         var community = await _communities.GetCommunityByName(request.CommunityName, cancellationToken);
         if (community is null) return null;
 
-        // The same gate the leaderboard page applies before it renders a private roster, answered
-        // the same way for "no such community" so the name itself gives nothing away.
         if (community.PrivacyType == CommunityPrivacyType.Private
             && (request.ViewerUserId is null || !community.MemberIds.Contains(request.ViewerUserId.Value)))
             return null;
@@ -1124,7 +965,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
         var userId = request.UserId ?? _currentUser.User.Id;
         var community = await GetCommunity(request.CommunityName, cancellationToken);
 
-        // A retained ban row blocks both public join and invite-code join.
         if (community.IsBanned(userId))
             throw new DeniedFromCommunityException("You have been banned from this community");
 
@@ -1151,8 +991,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
                 throw new DeniedFromCommunityException("Community privacy type could not be determined");
         }
 
-        // One row, not the whole aggregate: saving the community would write back the member set
-        // as it looked when this handler loaded it, deleting anyone who joined in between.
         await _communities.AddMembership(community.Name, userId, cancellationToken);
         await SettleDiscordRoles(community.Name, userId, cancellationToken);
     }
@@ -1167,11 +1005,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
         await SettleDiscordRoles(community.Name, userId, cancellationToken);
     }
 
-    /// <summary>
-    ///     Membership is one of the four facts a Discord role hangs on, so a join or a leave has to
-    ///     settle it. Published rather than called: joining a community must not wait on Discord's
-    ///     REST API, and a dropped message is picked up by the sweep.
-    /// </summary>
     private async Task SettleDiscordRoles(Name communityName, Guid userId, CancellationToken cancellationToken)
     {
         if (await _communities.GetCommunityId(communityName, cancellationToken) is { } communityId)
@@ -1183,7 +1016,6 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
         var community = await _communities.GetCommunityByName(request.CommunityName, cancellationToken) ??
                         throw new CommunityNotFoundException();
 
-        // The goodbye posts in the language the channel had registered.
         var culture = community.Channels
             .FirstOrDefault(c => c.ChannelId == request.ChannelId)?.Culture;
         foreach (var existingChannel in community.Channels.Where(c => c.ChannelId == request.ChannelId).ToArray())
@@ -1225,16 +1057,11 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
         return community;
     }
 
-    // Phoenix stays unprefixed — it is today's default context; the prefix marks the
-    // new mix while both run in parallel (plan doc: "[Phoenix 2]" Discord prefix).
     private static string MixPrefix(MixEnum mix)
     {
         return mix == MixEnum.Phoenix ? string.Empty : "[" + mix.GetName() + "] ";
     }
 
-    // Every community fan-out renders once per registered channel language: channels group
-    // by culture, the render callback composes for each group, and the data behind the
-    // callback was gathered once by the caller.
     private async Task SendToCommunityDiscords(Guid userId, Func<string?, string> render,
         CancellationToken cancellationToken)
     {
@@ -1267,14 +1094,10 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
             var community = await _communities.GetCommunityByName(communityName, cancellationToken);
             if (community == null) continue;
 
-            // A channel's own registered language wins; the community's creator-set default
-            // fills in when the channel registered without one; null falls through to English.
             channels.AddRange(community.Channels.Select(c =>
                 new DiscordFeedChannel(c.ChannelId, c.Culture ?? community.DefaultLanguage)));
         }
 
-        // A channel reachable through two communities posts once; the first registration's
-        // language wins.
         return channels.GroupBy(c => c.ChannelId).Select(g => g.First()).ToList();
     }
 }

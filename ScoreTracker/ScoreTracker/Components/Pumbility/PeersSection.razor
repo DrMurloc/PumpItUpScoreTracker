@@ -28,38 +28,6 @@
 @inject IJSRuntime JSRuntime
 @inject IDateTimeOffsetAccessor Clock
 
-@* The Play page's block (docs/design/pumbility-overhaul.md §3.10, D32, D43): what your peers
-   build their number from, grouped by prevalence or by projected gain, and who they are —
-   PUMBILITY peers on Phoenix 2 (the window on the pool of the type, D53), the competitive band on
-   Phoenix 1, and the ledes say which. Held
-   by a component rather than the page because the pool it is scoped to arrives
-   from the section frame — a parameter, so a pool change re-fetches on its own — and because
-   the page record the frame already loaded is where the gains come from (D38): the target
-   list's own answer per chart, carried Phoenix 1 winning, so this page and the old one can
-   never disagree about a number. With the Phoenix 1 switch off the peer-only projection stands
-   in, read once and kept.
-
-   The Energy select (D51) is the page's one read of the projection — Good, Great or Top of my game
-   — and it belongs to the frame the way the pool does: the select raises the pick, the frame
-   remembers it and reloads, and the new energy arrives back here as a parameter with a record
-   already priced at it, so the peers' rows are read again at the same rung. It sits in the
-   control row between Grouped by and the grouping's own switch (owner, field test of the build).
-
-   A re-read holds its shape (D56). Only the first paint shows the patience card; after that a
-   change of energy or pool keeps the previous list on screen under a pulse — its cards and rows
-   blanked, its height and sections intact — with the controls in place and disabled for the
-   moment the read takes, and everything flips once, when both halves are in: the peers read for
-   the new pool and energy, and the frame's record priced at the same, which arrives on a render
-   of its own and in no fixed order with the peers. Swapping the whole block for the card moved
-   the controls a reader had just used and jumped the page twice (owner, field test round eight).
-   Grouped by is a re-sort of what is already here and needs none of this.
-
-   The controls: Grouped by — Prevalence, Rarity (D66), Projected gains (D36; the Your top 50 lens left for the
-   Breakdown page in round nine, D57) — then Energy, then, left-aligned beside it, the one switch
-   that means something under that grouping — Project Phoenix 1 scores under Projected gains and
-   only when the record holds carried rows; Only projected PUMBILITY gains under Prevalence — then
-   the density trio at the far end, right above the list (D34). Every preference persists as a
-   UiSetting; a saved Your top 50 no longer parses and reads as Prevalence. *@
 <section class="pmb-block" data-testid="peers-section">
     <div class="pmb-block-head">
         <h2 class="pmb-block-title">@L["PUMBILITY Targets"]</h2>
@@ -76,8 +44,6 @@
     </p>
     @if (ShortPool is { } short_)
     {
-        @* The finish is the pool of the type (D48, D53), so it prints as a PUMBILITY total — two
-           decimals, this being a PUMBILITY page — rather than as a gem. *@
         <p class="pmb-block-note" data-testid="peers-short-pool-note">
             @L["You have {0} of {1} charts, so your peers are drawn from where your pool of the type would finish — {2} — if you hold your current standard. This settles as your pool fills.",
                 short_.PoolCount, PeerGroup.PumbilityPoolSize, short_.Center.ToString("N2")]
@@ -101,9 +67,6 @@
     else
     {
         <div class="pmb-peers-controls" data-testid="peers-controls" data-reloading="@(_reloading ? "true" : "false")">
-            @* Two groups, not four items with margins between them: the select and its switch are
-               one element of the row and the actions are the other, so nothing can drift into the
-               middle however the free space is distributed (owner, field test rounds three–five). *@
             <span class="pmb-peers-controls-start">
             <MudSelect T="PeerGrouping" Class="pmb-peers-controls-select" Label="@L["Grouped by"]" Dense="true"
                        Disabled="_reloading" Value="_groupBy" ValueChanged="SetGrouping" data-testid="peers-groupby">
@@ -111,9 +74,6 @@
                 <MudSelectItem T="PeerGrouping" Value="PeerGrouping.Rarity">@L["Rarity"]</MudSelectItem>
                 <MudSelectItem T="PeerGrouping" Value="PeerGrouping.ProjectedGains">@L["Projected gains"]</MudSelectItem>
             </MudSelect>
-            @* Energy (D51): how you're playing today, as the rung of your peers every projected score
-               and gain on the page reads. The select explains itself on hover and each option says
-               what its percentile means. *@
             <MudSelect T="Energy" Class="pmb-peers-controls-select" Label="@L["Energy"]" Dense="true"
                        Disabled="_reloading" Value="Energy" ValueChanged="OnEnergyChanged" data-testid="peers-energy"
                        title="@L["How you're playing today. Every projected score and gain on this page reads your peers at this level."]">
@@ -137,8 +97,6 @@
             </span>
             </span>
             <span class="pmb-peers-controls-end">
-                @* The tier list's Download, on the tier list's own share card: this page is the
-                   same shape, so the picture is the same picture (owner, field test round three). *@
                 @if (_building)
                 {
                     <MudProgressCircular Indeterminate="true" Size="Size.Small" Class="mr-2"></MudProgressCircular>
@@ -169,9 +127,6 @@
                 </MudButtonGroup>
             </span>
         </div>
-        @* The list and its legend render from the record they were built with (Shown), never from
-           a page record that has moved on under them — so while a re-read runs the shape on
-           screen is exactly the previous shape, blanked by the pulse, and it flips once. *@
         <div class="pmb-list@(_reloading ? " pmb-list-reloading" : "")" aria-busy="@(_reloading ? "true" : "false")" data-testid="peers-list">
             <PeerPoolLegend Density="_density" HasCarried="HasCarried && _projectPhoenix1 && _groupBy == PeerGrouping.ProjectedGains"></PeerPoolLegend>
             <PeerPoolList @ref="_list" Page="_peers" Charts="Charts" Gains="Gains" Mix="Shown.Mix" Density="_density" Skills="_skills"
@@ -205,17 +160,11 @@
                          FileName="@DownloadFileName"></ShareCardSettingsDialog>
 
 @code {
-    /// <summary>
-    ///     How many of the roster's rows the official board is the only record of, and when that
-    ///     board was swept (docs/design/pumbility-overhaul.md D59). Counted off the rows rather
-    ///     than the group so the note agrees with the table it sits under.
-    /// </summary>
     private int BoardPeerCount => _peers?.Roster.Count(r => r.User == null) ?? 0;
 
     private DateTimeOffset? BoardAsOf =>
         _peers?.Peers.Values.Select(g => g.BoardAsOf).FirstOrDefault(a => a != null);
 
-    /// <summary>The frame's page record — the totals, the bar, and the target list this block prices its gains from.</summary>
     [Parameter] [EditorRequired] public PumbilityPageRecord Page { get; set; } = null!;
 
     [Parameter] [EditorRequired] public IReadOnlyDictionary<Guid, Chart> Charts { get; set; } =
@@ -223,10 +172,8 @@
 
     [Parameter] public ChartType? Pool { get; set; }
 
-    /// <summary>The rung the frame priced the record at (D51); the peers' rows are read at the same one.</summary>
     [Parameter] public Energy Energy { get; set; } = Energy.Great;
 
-    /// <summary>The select's pick, for the frame to remember and reload on.</summary>
     [Parameter] public EventCallback<Energy> OnEnergyChanged { get; set; }
 
     [Parameter] public ISet<Guid> ToDos { get; set; } = new HashSet<Guid>();
@@ -235,15 +182,8 @@
 
     [Parameter] public EventCallback<Chart> OnOpen { get; set; }
 
-    /// <summary>
-    ///     A popover source line asking for that source’s board. Without it the popover still
-    ///     opens and still explains the colour, but its rows are inert — which is worse than
-    ///     plain text, because a row that looks like a link and does nothing reads as broken.
-    /// </summary>
     [Parameter] public EventCallback<PeerBoardRequest> OnOpenBoard { get; set; }
 
-    // Kept as the section's original key rather than a new one: the convention is per page,
-    // and this IS the Play page — renaming would reset the preference for everyone holding one.
     public const string DensitySettingKey = "Density__Pumbility";
 
     public const string GroupBySettingKey = "Pumbility__GroupBy";
@@ -254,26 +194,14 @@
 
     public const string CollapsedSettingKey = "Pumbility__CollapsedTiers";
 
-    /// <summary>
-    ///     The Rarity grouping's folds, kept apart from the other two groupings': a setting stores what is
-    ///     folded, so anyone who had ever folded a prevalence tier would open Rarity with nothing folded (D66).
-    /// </summary>
     public const string RarityCollapsedSettingKey = "Pumbility__RarityCollapsed";
 
     private PumbilityPeersPageRecord? _peers;
 
-    /// <summary>
-    ///     The frame's record the list on screen was built from. It trails <see cref="Page" />
-    ///     by exactly one read: the frame hands a re-priced record down before the peers for it
-    ///     have arrived, and rendering the old peers against the new gains would move rows under
-    ///     the pulse. Both advance together when the read lands (D56).
-    /// </summary>
     private PumbilityPageRecord? _shownPage;
 
-    /// <summary>The pool the list on screen was scoped to; trails <see cref="Pool" /> the same way.</summary>
     private ChartType? _shownPool;
 
-    /// <summary>A re-read after the first paint: the controls disable and the list pulses in place.</summary>
     private bool _reloading;
 
     private ChartType? _loadedPool;
@@ -284,97 +212,50 @@
     private UiDensity _density = UiDensity.Comfortable;
     private PeerGrouping _groupBy = PeerGrouping.Prevalence;
     private bool _projectPhoenix1 = true;
-    // The front page opens on what pays (D42); the whole prevalence list is one switch away.
     private bool _gainsOnly = true;
     private HashSet<string> _collapsed = new(PeerPoolList.DefaultCollapsed);
     private HashSet<string> _rarityCollapsed = new(PeerPoolList.RarityDefaultCollapsed);
 
-    /// <summary>The folds of the grouping on screen.</summary>
     private IReadOnlySet<string> CollapsedForGrouping => _groupBy == PeerGrouping.Rarity ? _rarityCollapsed : _collapsed;
 
-    /// <summary>The peer-only projection, read once when the Phoenix 1 switch first goes off.</summary>
     private IReadOnlyDictionary<Guid, PumbilityTarget>? _peerOnlyGains;
 
-    // Who among the peers you already know. Both reads are the shared reader's, cached per
-    // circuit, and neither gates the list — the roster simply renders unglowed until they land.
     private IReadOnlySet<Guid>? _rivals;
     private IReadOnlySet<Guid>? _clubmates;
 
-    /// <summary>Where the viewer’s own scores stand among their peers, for the targets they hold.</summary>
     private IReadOnlyDictionary<Guid, PeerStanding> _standings = new Dictionary<Guid, PeerStanding>();
 
     private PeerPoolList? _list;
     private bool _building;
 
-    /// <summary>
-    ///     What each chart IS, in the card vocabulary (docs/design/chart-identity.md §6). Always
-    ///     shown here, with no switch to hide it (owner, 2026-08-26): this list exists to decide
-    ///     what to play next, and what a chart is made of is exactly what that decision needs.
-    ///     <para>
-    ///         Read once for the whole page rather than per section — the sections are three
-    ///         lenses over one set of charts, and the query walks folder baselines.
-    ///     </para>
-    /// </summary>
     private IReadOnlyDictionary<Guid, IReadOnlyList<TierListChartCard.CardSkillChip>> _skills =
         new Dictionary<Guid, IReadOnlyList<TierListChartCard.CardSkillChip>>();
 
-    /// <summary>The record everything below the ledes renders from — the frame's, one read behind during a re-read.</summary>
     private PumbilityPageRecord Shown => _shownPage ?? Page;
 
-    /// <summary>The pool everything below the ledes is scoped to — the frame's, one read behind during a re-read.</summary>
     private ChartType? ShownPool => _shownPage == null ? Pool : _shownPool;
 
-    /// <summary>The Phoenix 1 switch only exists for a player whose Phoenix 1 record would change the list (D36).</summary>
     private bool HasCarried => Shown.Targets.Any(t => t.Source == TargetSource.Phoenix1);
 
-    /// <summary>The target list's own gains, or the peer-only projection with the Phoenix 1 switch off.</summary>
     private IReadOnlyDictionary<Guid, PumbilityTarget> Gains =>
         !_projectPhoenix1 && _peerOnlyGains != null
             ? _peerOnlyGains
             : Shown.Targets.GroupBy(t => t.ChartId).ToDictionary(g => g.Key, g => g.First());
 
-    /// <summary>Who a peer is: PUMBILITY peers on Phoenix 2's rules (D53), the competitive band on Phoenix 1 (D43). The ledes say which.</summary>
     private bool HasPumbilityPeers => Page.Mix.UsesPhoenix2Pumbility();
 
-    /// <summary>The window's two reaches, whole, for the ledes that name it — a threshold, not a measurement.</summary>
     private static string WindowBelow => PeerGroup.PumbilityWindowBelow.ToString("N0");
 
     private static string WindowAbove => PeerGroup.PumbilityWindowAbove.ToString("N0");
 
-    /// <summary>
-    ///     A run that fell back below the five-peer floor (D47) has every row resting on fewer
-    ///     than five scores, so the note says so once, under the lede, rather than a chip: the
-    ///     per-row "Fewer than 5 peers scored it" already carries the detail, and what a player
-    ///     needs here is why the whole list reads thin. Phoenix 1 has no floor and never shows it.
-    ///     <para>
-    ///         Read off the projector's own answer, never off the band's size. A band too small to
-    ///         put five voices on any chart is only the obvious case; a band of nine whose charts
-    ///         were each scored by two or three relaxes identically, and a size test stays silent
-    ///         through exactly that. Whether the fallback ran is the only thing that decides it.
-    ///     </para>
-    ///     <para>
-    ///         Under All the list merges both types, so the note only stands when EVERY lit type
-    ///         relaxed — otherwise half the rows have real evidence and a blanket sentence would be
-    ///         wrong about them. It then names the largest of those bands, which overstates none of
-    ///         them.
-    ///     </para>
-    /// </summary>
     private PeerGroup? ThinBand => Lit.Length > 0 && Lit.All(g => g.AnsweredBelowFloor)
         ? Lit.MaxBy(g => g.Size)
         : null;
 
-    /// <summary>
-    ///     A group the projection placed by an extrapolated finish rather than by the player's
-    ///     settled pool of the type (D48, D53), so the note names the estimate it leaned on. The
-    ///     flag decides it, never the pool count — the projector knows which it did. Same All rule
-    ///     as the thin-band note — every lit type has to qualify — and the largest count is the one
-    ///     printed.
-    /// </summary>
     private PeerGroup? ShortPool => Lit.Length > 0 && Lit.All(g => g.PlacedByEstimate)
         ? Lit.MaxBy(g => g.PoolCount)
         : null;
 
-    /// <summary>The PUMBILITY peer groups actually serving this view — one per lit type in the pool's scope.</summary>
     private PeerGroup[] Lit => !HasPumbilityPeers || Shown.Peers is not { } groups
         ? Array.Empty<PeerGroup>()
         : (ShownPool is { } one ? new[] { one } : PumbilityPools.TypesOn(Page.Mix).ToArray())
@@ -392,10 +273,6 @@
                 ? L["What players whose pool of the type sits within {0} below and {1} above yours build their PUMBILITY from: every chart your peers hold in their top 50, ranked by how high it sits in their pools, with how they score on it and where you stand.", WindowBelow, WindowAbove]
                 : L["What players within one competitive level of you build their PUMBILITY from: every chart your peers hold in their top 50, ranked by how high it sits in their pools, with how they score on it and where you stand."];
 
-    /// <summary>
-    ///     The Rarity lede (D66), with the levels in reach in bold. The sentence is one localized string with
-    ///     one placeholder, split around it, so every locale keeps its own word order.
-    /// </summary>
     private RenderFragment RarityLede => builder =>
     {
         var sentence = L["Every chart in {0}, the folders your peers build their PUMBILITY from, with the ones fewest of them keep first. These are likely to be the hardest charts to score in your level range. A folder counts when at least half your peers keep a chart from it."].Value;
@@ -413,7 +290,6 @@
         builder.AddContent(4, sentence[(at + 3)..]);
     };
 
-    /// <summary>"S20–S23", or "S20–S23 and D20–D24" where the list holds both types: the levels it is drawn from.</summary>
     private string LevelsText
     {
         get
@@ -428,7 +304,6 @@
         }
     }
 
-    /// <summary>A type's levels the way a folder is written: a run as "S20–S23", a gap spelled out level by level.</summary>
     private static string RangeOf(ChartType type, IReadOnlyList<int> levels)
     {
         var letter = type.GetShortHand();
@@ -439,24 +314,14 @@
             : string.Join(", ", levels.Select(level => $"{letter}{level}"));
     }
 
-    /// <summary>
-    ///     The peers read for the pool and energy the frame last asked for, held back until the
-    ///     frame's record priced at the same arrives — the other half of a flip (D56).
-    /// </summary>
     private PumbilityPeersPageRecord? _pendingPeers;
 
     private IReadOnlyDictionary<Guid, PumbilityTarget>? _pendingPeerOnlyGains;
 
-    /// <summary>
-    ///     Whether the frame's record is the one for the pool and energy the peers were read at.
-    ///     The record says what it was priced at, so this never has to guess from a reference.
-    /// </summary>
     private bool PageIsCurrent => Page.Pool_ == _loadedPool && Page.Energy == _loadedEnergy;
 
     protected override void OnInitialized()
     {
-        // One helper per circuit: the memberships it caches are the viewer's, and it is what
-        // makes this list's download and the Breakdown page's the same picture.
         _card = new PumbilityShareCard(Mediator, JSRuntime, CurrentUser.User.Id, key => L[key].Value);
     }
 
@@ -470,8 +335,6 @@
 
         if (_loaded && _loadedPool == Pool && _loadedEnergy == Energy)
         {
-            // Nothing to read: the frame handed down a record. If it is the one the peers on
-            // hold were waiting for, this is the flip.
             Flip();
             return;
         }
@@ -480,21 +343,14 @@
         _loaded = true;
         _loadedPool = Pool;
         _loadedEnergy = Energy;
-        // A change supersedes peers still waiting for a record that is now never coming.
         _pendingPeers = null;
         _pendingPeerOnlyGains = null;
-        // The share card's top-50 reads are dropped on every re-read, so a membership never
-        // outlives the list it was read for; the next dialog open re-fetches.
         _card.Forget();
 
-        // The first paint has no shape to hold, so the card stands in for the block. Every read
-        // after it keeps what is on screen — the old peers against the old record — under the
-        // pulse, and swaps the lot at once when both the new peers and the new record are in (D56).
         _reloading = !first;
         var pool = Pool;
         var energy = Energy;
         var peers = await Mediator.Send(new GetPumbilityPeersPageQuery(CurrentUser.User.Id, Page.Mix, pool, energy));
-        // The chips are a property of the charts, not of the energy or the pool: one read per page.
         if (_skills.Count == 0) await ReadIdentity();
         var peerOnlyGains = _projectPhoenix1 ? null : await ReadPeerOnlyGains(pool, energy);
         if (_rivals == null)
@@ -503,7 +359,6 @@
             _clubmates = await Glow.GetMyCommunityMemberIds();
         }
 
-        // A quicker second change superseded this read; its own read is in flight and will flip.
         if (pool != _loadedPool || energy != _loadedEnergy) return;
 
         _pendingPeers = peers;
@@ -511,15 +366,6 @@
         Flip();
     }
 
-    /// <summary>
-    ///     The one flip (D56): the list, its record and its pool advance together, and only once
-    ///     both halves are in hand — the peers read for the pool and energy the frame asked for,
-    ///     and the frame's record priced at the same. The frame renders twice on a change, first
-    ///     with the new pool or energy beside the record it still holds and again when the
-    ///     re-priced record lands, and the peers read is the lighter of the two, so either half
-    ///     can arrive first; whichever is second flips. Flipping on the peers alone captured the
-    ///     old record and then ignored the new one, because by then nothing it keyed on had changed.
-    /// </summary>
     private void Flip()
     {
         if (_pendingPeers == null || !PageIsCurrent) return;
@@ -532,18 +378,10 @@
         _reloading = false;
     }
 
-    /// <summary>
-    ///     Coverage percentages stay off: the number means nothing without the folder around it,
-    ///     which is what the chip selection already accounts for. The chart page prints them.
-    /// </summary>
     private async Task ReadIdentity()
     {
         var chartIds = Charts.Keys.ToArray();
         if (chartIds.Length == 0) return;
-        // The standing rides along: a target the viewer has already passed shows its score,
-        // and a score on this site is coloured by where it stands among the peers the viewer
-        // chose. The read answers only for charts they hold, so a target they have not is
-        // simply absent from it.
         var identityTask = Mediator.Send(new GetChartIdentityQuery(chartIds, Page.Mix));
         var standingsTask = Mediator.Send(new GetPeerStandingsQuery(Page.Mix, chartIds));
         var identity = await identityTask;
@@ -575,10 +413,6 @@
 
     private bool _downloadOpen;
 
-    /// <summary>
-    ///     The card build and download the two PUMBILITY pages share; the memberships it caches
-    ///     are dropped on every re-read, so one never outlives the list it was read for.
-    /// </summary>
     private PumbilityShareCard _card = null!;
 
     private const string ShareUrl = "https://piuscores.arroweclip.se/Pumbility";
@@ -586,7 +420,6 @@
     private string DownloadFileName => ShareCardTitles.TargetsFileName(Shown.Mix, _groupBy.ToString(),
         Shown.Energy.ToString(), ShownPool?.ToString() ?? "All", Clock.Now.ToString("yyyy-MM-dd"));
 
-    /// <summary>Which pool the list is scoped to — said only on Phoenix 2's rules, where pools are per type.</summary>
     private string? SharePoolLabel => !Shown.Mix.UsesPhoenix2Pumbility() ? null :
         ShownPool?.Category() switch
         {
@@ -596,13 +429,6 @@
             _ => ShownPool.ToString()
         };
 
-    /// <summary>
-    ///     The header rule (design doc §9): the grouping is what the rows are, so it rides the
-    ///     title; the energy, the pool scope and the switches that cut or project the list are
-    ///     how to read it, so they ride the subtitle — each only when it applies. The energy
-    ///     travels on the picture because a Good card and a Great card show different grades
-    ///     on the same charts, and a reader has to be able to tell which this was.
-    /// </summary>
     private ShareCardTitles.Header ShareHeader => ShareCardTitles.Targets(GroupingName,
         L[EnergyLabels.Label(Energy)], SharePoolLabel,
         gainsOnly: _groupBy == PeerGrouping.Prevalence && _gainsOnly,
@@ -610,7 +436,6 @@
         Shown.Mix.GetName(), Clock.Now.ToString("yyyy-MM-dd"),
         CurrentUser.User.GameTag ?? CurrentUser.User.Name, key => L[key].Value);
 
-    /// <summary>The dialog's example: the list's first jackets wearing the scripted states (design doc §10).</summary>
     private Task<TierListShareCard?> BuildSampleCard(ShareCardOptions options)
     {
         if (_list == null) return Task.FromResult<TierListShareCard?>(null);
@@ -622,11 +447,6 @@
         return Task.FromResult(_card.Sample(charts, options, Shown.Mix, _skills, ShareHeader, ShareUrl));
     }
 
-    /// <summary>
-    ///     The list as a PNG, through the build the Breakdown page shares — the same model and
-    ///     the same settings, so nothing here is a second layout to keep in step. Sections and
-    ///     their colours come off the rendered list, so the image says what the screen says.
-    /// </summary>
     private async Task Download(ShareCardDownloadRequest request)
     {
         if (_list == null) return;
@@ -639,7 +459,6 @@
         }
         catch (OperationCanceledException)
         {
-            // The dialog's Cancel (or its close) stopped the download; nothing to deliver.
         }
         finally
         {

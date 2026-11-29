@@ -16,12 +16,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Integration;
 
-/// <summary>
-///     A vertical missing from VerticalModelContributions.All() has its tables silently dropped
-///     from scaffolded migrations — the kind of failure that surfaces as a missing table in a
-///     fresh environment weeks later. This lives here rather than in ScoreTracker.Tests because
-///     CompositionRoot is only referenced by this project; it needs no database of its own.
-/// </summary>
 public sealed class ModelContributionRegistrationTests
 {
     [Fact]

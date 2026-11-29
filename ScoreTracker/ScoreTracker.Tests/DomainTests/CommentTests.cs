@@ -19,9 +19,8 @@ public sealed class CommentTests
         return Comment.Post(Chart, Author, audience ?? CommentAudience.Public, "The drill at 2:01.", Now);
     }
 
-    // ----- audience ---------------------------------------------------------------------------
-
     [Fact]
+    [Trait("Verifies", "COMMENT-013")]
     public void AReplyInheritsItsRootsAudienceRatherThanTakingOne()
     {
         var root = Root(CommentAudience.Community(Club));
@@ -42,6 +41,8 @@ public sealed class CommentTests
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-013")]
+    [Trait("Verifies", "COMMENT-019")]
     public void AReplyToADeletedRootIsRefused()
     {
         var root = Root();
@@ -56,9 +57,8 @@ public sealed class CommentTests
         Assert.Throws<ArgumentException>(() => CommentAudience.Community(Guid.Empty));
     }
 
-    // ----- the four things a personal note is not --------------------------------------------
-
     [Fact]
+    [Trait("Verifies", "NOTE-005")]
     public void ANoteIsNotAConversation()
     {
         var note = Root(CommentAudience.Private);
@@ -67,6 +67,7 @@ public sealed class CommentTests
     }
 
     [Fact]
+    [Trait("Verifies", "NOTE-005")]
     public void ANoteIsNotVotedOn()
     {
         var note = Root(CommentAudience.Private);
@@ -75,6 +76,7 @@ public sealed class CommentTests
     }
 
     [Fact]
+    [Trait("Verifies", "NOTE-005")]
     public void ANoteIsNotModerated()
     {
         var note = Root(CommentAudience.Private);
@@ -83,14 +85,15 @@ public sealed class CommentTests
     }
 
     [Fact]
+    [Trait("Verifies", "NOTE-006")]
     public void ANoteCarriesNoSourceLanguageToTranslateFrom()
     {
         Assert.Null(Root(CommentAudience.Private).SourceLanguage);
     }
 
-    // ----- the body ---------------------------------------------------------------------------
-
     [Fact]
+    [Trait("Verifies", "CLINK-001")]
+    [Trait("Verifies", "COMMENT-009")]
     public void TheBodyIsStoredNormalized()
     {
         var comment = Comment.Post(Chart, Author, CommentAudience.Public, "  one\r\n\n\n\ntwo  ", Now);
@@ -99,6 +102,7 @@ public sealed class CommentTests
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-009")]
     public void AnEmptyBodyIsRefused()
     {
         Assert.Throws<CommentNotAllowedException>(
@@ -106,10 +110,9 @@ public sealed class CommentTests
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-009")]
     public void TheCapCountsTheStoredTextAndNotWhatWasPasted()
     {
-        // 500 real characters plus padding that normalization removes: this must be accepted,
-        // because the cap is a promise about the comment rather than about the clipboard.
         var body = new string('x', CommentText.MaxLength);
 
         var comment = Comment.Post(Chart, Author, CommentAudience.Public, $"  {body}\n\n\n", Now);
@@ -126,8 +129,6 @@ public sealed class CommentTests
             () => Comment.Post(Chart, Guid.Empty, CommentAudience.Public, "hello", Now));
     }
 
-    // ----- editing ----------------------------------------------------------------------------
-
     [Fact]
     public void AnEditReturnsWhatItReplacedSoTheRevisionCanBeWritten()
     {
@@ -142,16 +143,16 @@ public sealed class CommentTests
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-015")]
     public void OnlyTheAuthorEdits()
     {
         Assert.Throws<CommentNotAllowedException>(() => Root().Edit(Stranger, "Not yours.", Now));
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-015")]
     public void AModeratorCanRemoveButNotRewrite()
     {
-        // "Remove and only remove". A moderator holds the strongest hand there is here and still
-        // cannot put words under somebody else's name — the same refusal a stranger gets.
         var comment = Root();
 
         Assert.Throws<CommentNotAllowedException>(() => comment.Edit(Stranger, "Fixed that for you.", Now));
@@ -160,9 +161,8 @@ public sealed class CommentTests
         Assert.True(comment.IsDeleted);
     }
 
-    // ----- deletion ---------------------------------------------------------------------------
-
     [Fact]
+    [Trait("Verifies", "COMMENT-016")]
     public void AuthorDeletionIsSoftAndNamesTheAuthor()
     {
         var comment = Root();
@@ -175,6 +175,7 @@ public sealed class CommentTests
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-016")]
     public void OnlyTheAuthorDeletesTheirOwn()
     {
         Assert.Throws<CommentNotAllowedException>(() => Root().DeleteByAuthor(Stranger, Now));
@@ -208,8 +209,6 @@ public sealed class CommentTests
 
         comment.TombstoneForPurge(Now);
 
-        // If the row kept its UserId the decoy-account test would be right to fail it: a row still
-        // keyed to a deleted account is a row the purge missed.
         Assert.Equal(Guid.Empty, comment.UserId);
         Assert.Equal(string.Empty, comment.Text);
         Assert.True(comment.IsTombstoned);
@@ -226,23 +225,22 @@ public sealed class CommentTests
         Assert.Throws<CommentNotAllowedException>(() => comment.EnsureCanBeVotedOnBy(Stranger));
     }
 
-    // ----- votes ------------------------------------------------------------------------------
-
     [Fact]
+    [Trait("Verifies", "COMMENT-014")]
     public void AStrangerMayVote()
     {
-        // The guard throws or it does not, so "does not" is the assertion — said out loud, because
-        // a test body with no Assert in it reads as one somebody forgot to finish.
         Assert.Null(Record.Exception(() => Root().EnsureCanBeVotedOnBy(Stranger)));
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-014")]
     public void YouCannotVoteOnYourOwn()
     {
         Assert.Throws<CommentNotAllowedException>(() => Root().EnsureCanBeVotedOnBy(Author));
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-014")]
     public void ADeletedCommentTakesNoMoreVotes()
     {
         var comment = Root();
@@ -250,9 +248,9 @@ public sealed class CommentTests
 
         Assert.Throws<CommentNotAllowedException>(() => comment.EnsureCanBeVotedOnBy(Stranger));
     }
-    // ----- the second a comment points at (docs/design/step-chart-comments D1, D3, D11) --------
 
     [Fact]
+    [Trait("Verifies", "STEPCMT-001")]
     public void ACommentMayPointAtASecondOfTheChart()
     {
         var comment = Comment.Post(Chart, Author, CommentAudience.Public, "This quad is a bracket.", Now, 33.45m);
@@ -261,6 +259,7 @@ public sealed class CommentTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPCMT-001")]
     public void ACommentAboutTheWholeChartPointsNowhere()
     {
         Assert.Null(Root().AnchorAt);
@@ -284,18 +283,20 @@ public sealed class CommentTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPCMT-001")]
     public void AReplyCarriesNoSecondOfItsOwn()
     {
         var root = Comment.Post(Chart, Author, CommentAudience.Public, "The drills start here.", Now, 29m);
 
         var reply = Comment.Reply(root, Stranger, "Right foot first.", Now);
 
-        // A thread is about the spot its root named; the reply reads it from the root.
         Assert.Null(reply.AnchorAt);
         Assert.Equal(29m, root.AnchorAt);
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-015")]
+    [Trait("Verifies", "STEPCMT-001")]
     public void AnEditKeepsTheSecond()
     {
         var comment = Comment.Post(Chart, Author, CommentAudience.Public, "16ths.", Now, 29m);
@@ -306,6 +307,8 @@ public sealed class CommentTests
     }
 
     [Fact]
+    [Trait("Verifies", "NOTE-008")]
+    [Trait("Verifies", "STEPCMT-001")]
     public void ANoteMayPointAtASecond()
     {
         var note = Comment.Post(Chart, Author, CommentAudience.Private, "Breathe before the hold.", Now, 66.2m);

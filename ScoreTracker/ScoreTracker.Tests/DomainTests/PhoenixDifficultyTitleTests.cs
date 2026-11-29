@@ -37,6 +37,7 @@ public sealed class PhoenixDifficultyTitleTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-002")]
     public void CompletionProgressReturnsZeroWhenAttemptIsBroken()
     {
         var title = Title(level: 20);
@@ -55,13 +56,13 @@ public sealed class PhoenixDifficultyTitleTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-003")]
     public void CompletionProgressIsBaseRatingTimesLetterGradeModifier()
     {
         var level = DifficultyLevel.From(20);
         var title = Title(level: 20);
         var chart = new ChartBuilder().WithLevel(20).Build();
 
-        // 950000 falls in the AAA bracket; modifier is the static value the enum reports.
         var attempt = Attempt(950000);
         var expected = level.BaseRating * PhoenixLetterGrade.AAA.GetModifier();
 

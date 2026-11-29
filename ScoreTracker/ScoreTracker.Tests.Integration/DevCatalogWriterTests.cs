@@ -9,15 +9,6 @@ using ScoreTracker.Tests.Integration.Fixtures;
 
 namespace ScoreTracker.Tests.Integration;
 
-/// <summary>
-///     The local-dev harness's writer, against a real database.
-///     <para>
-///         This is the acceptance test for retiring <c>dev/export</c>: if a catalog assembled from
-///         the public API's wire shapes can be written and then read back through the ordinary
-///         repositories, the public surface is complete enough to develop against and the raw table
-///         export has nothing left to do.
-///     </para>
-/// </summary>
 [Collection(IntegrationTestCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class DevCatalogWriterTests : IAsyncLifetime
@@ -33,11 +24,6 @@ public sealed class DevCatalogWriterTests : IAsyncLifetime
         _fixture = fixture;
     }
 
-    /// <summary>
-    ///     The mix rows a migrated database holds, as the migrations seed them: real ids and the
-    ///     stored short names, which are not what api/v2 calls a mix. The harness writes none of
-    ///     these, so a test that needs one seeds it the way a migration would.
-    /// </summary>
     private static readonly MixEntity[] SeededMixes =
     {
         new() { Id = MixIds.Phoenix, Name = "Phoenix", SortOrder = 270, IsPrimary = true },
@@ -76,7 +62,6 @@ public sealed class DevCatalogWriterTests : IAsyncLifetime
         {
             new(ChartId, MixEnum.Phoenix, MixEnum.Phoenix, "Bad Apple!!", "Single", 21, 1200, 1,
                 "SUNNY", null),
-            // Same chart in a second mix, at a different level — the shape ChartMix exists for.
             new(ChartId, MixEnum.Phoenix2, MixEnum.Phoenix, "Bad Apple!!", "Single", 22, 1200, 1,
                 "SUNNY", null)
         };
@@ -99,17 +84,12 @@ public sealed class DevCatalogWriterTests : IAsyncLifetime
         await BuildSeeder().ReplaceCatalog(Snapshot());
 
         Assert.Equal(1, await CountOf("Song"));
-        // One Chart row for the id, one ChartMix row per mix it exists in.
         Assert.Equal(1, await CountOf("Chart"));
         Assert.Equal(2, await CountOf("ChartMix"));
         Assert.Equal(1, await CountOf("TierListEntry"));
         Assert.Equal(1, await CountOf("ChartScoringLevel"));
     }
 
-    /// <summary>
-    ///     Levels are per-mix, and a harness that flattened them would make every Phoenix 2 chart
-    ///     read at its Phoenix level — the exact defect the ChartMix table exists to prevent.
-    /// </summary>
     [Fact]
     public async Task EachMixKeepsItsOwnLevelForTheSameChart()
     {
@@ -132,10 +112,6 @@ public sealed class DevCatalogWriterTests : IAsyncLifetime
         Assert.Equal(138m, await Scalar("SELECT MinBpm FROM scores.Song"));
     }
 
-    /// <summary>
-    ///     Repopulating is the normal case — a dev syncs, works, syncs again — and it must leave one
-    ///     catalog rather than two.
-    /// </summary>
     [Fact]
     public async Task RepopulatingReplacesRatherThanAccumulates()
     {
@@ -148,11 +124,6 @@ public sealed class DevCatalogWriterTests : IAsyncLifetime
         Assert.Equal(1, await CountOf("Song"));
     }
 
-    /// <summary>
-    ///     A catalog reaches from the first mix to Rise. Those mixes' display names do not fit the
-    ///     mix table's name column, and the harness writes no mix rows, so their charts land against
-    ///     the rows the database already holds.
-    /// </summary>
     [Fact]
     public async Task ACatalogSpanningLegacyAndRiseMixesLands()
     {
@@ -175,10 +146,6 @@ public sealed class DevCatalogWriterTests : IAsyncLifetime
             $"SELECT Level FROM scores.ChartMix WHERE ChartId='{riseChart}' AND MixId='{riseArcade}'")));
     }
 
-    /// <summary>
-    ///     The mix rows are the migrations', down to short names nothing on the wire carries. A sync,
-    ///     and a second one, leaves every row as it was — including a mix the catalog never mentions.
-    /// </summary>
     [Fact]
     public async Task PopulatingNeverRewritesTheMixTable()
     {
@@ -200,11 +167,6 @@ public sealed class DevCatalogWriterTests : IAsyncLifetime
         Assert.Equal(seeded, stored);
     }
 
-    /// <summary>
-    ///     A value wider than its column is refused while the row is staged, before any SQL runs.
-    ///     The Populate page prints only the message, so the message carries the table as well as
-    ///     the column's own complaint.
-    /// </summary>
     [Fact]
     public async Task AValueTooLongForItsColumnNamesTheTable()
     {
@@ -241,10 +203,6 @@ public sealed class DevCatalogWriterTests : IAsyncLifetime
         Assert.Equal(false, await Scalar("SELECT IsBroken FROM scores.PhoenixRecord"));
     }
 
-    /// <summary>
-    ///     A score for a chart the catalog does not have would be invisible and would break the
-    ///     joins that assume otherwise. Dropping it is the honest outcome of a partial catalog.
-    /// </summary>
     [Fact]
     public async Task AScoreForAnUnknownChartIsDroppedRatherThanOrphaned()
     {
@@ -264,10 +222,6 @@ public sealed class DevCatalogWriterTests : IAsyncLifetime
         Assert.Equal(ChartId, await Scalar("SELECT ChartId FROM scores.PhoenixRecord"));
     }
 
-    /// <summary>
-    ///     A hand-entered score has no judgment breakdown. Zeros there would read as a perfect game
-    ///     everywhere the site renders one.
-    /// </summary>
     [Fact]
     public async Task AScoreWithoutJudgmentsStaysNullRatherThanZeroed()
     {
@@ -284,10 +238,6 @@ public sealed class DevCatalogWriterTests : IAsyncLifetime
         Assert.Null(await Scalar("SELECT Misses FROM scores.PhoenixRecord"));
     }
 
-    /// <summary>
-    ///     Replacing the catalog has to clear the scores that point at the old chart ids first, or
-    ///     the delete fails on the foreign key and a dev's second sync never completes.
-    /// </summary>
     [Fact]
     public async Task ReplacingTheCatalogClearsScoresThatPointedAtIt()
     {
@@ -304,11 +254,6 @@ public sealed class DevCatalogWriterTests : IAsyncLifetime
         Assert.Equal(0, await CountOf("PhoenixRecord"));
     }
 
-    /// <summary>
-    ///     Read back with SQL rather than through the context. Half these tables belong to verticals
-    ///     and their entities are internal there, and the seeder writes SQL anyway — asserting at the
-    ///     same level is what proves the rows are really shaped the way the schema wants.
-    /// </summary>
     private async Task<int> CountOf(string table)
     {
         return Convert.ToInt32(await Scalar($"SELECT COUNT(*) FROM scores.[{table}]"));
@@ -323,8 +268,6 @@ public sealed class DevCatalogWriterTests : IAsyncLifetime
         var value = await command.ExecuteScalarAsync();
         return value is DBNull ? null : value;
     }
-
-    // ── The patches ride the harness like any other catalog fact (docs/design/chart-versions.md §5) ──
 
     [Fact]
     public async Task VersionsAreWrittenAndAChartRowLinksToItsPatchByName()
@@ -362,8 +305,6 @@ public sealed class DevCatalogWriterTests : IAsyncLifetime
         Assert.Empty(await ctx.Set<MixVersionEntity>().ToListAsync());
         Assert.Equal(0, await ctx.ChartMix.CountAsync(cm => cm.AddedInVersionId != null));
     }
-
-    // ── A song's channel per mix rides the harness too (docs/design/song-channels.md §3) ──
 
     [Fact]
     public async Task ChannelsLandAsOneSongMixRowPerSongPerMixAndNoneWhereTheWireHasNone()

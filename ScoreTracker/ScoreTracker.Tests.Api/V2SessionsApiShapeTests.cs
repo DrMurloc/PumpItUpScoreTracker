@@ -11,11 +11,6 @@ using ScoreTracker.Web.Dtos.ApiV2;
 
 namespace ScoreTracker.Tests.Api;
 
-/// <summary>
-///     <c>GET api/v2/players/{id}/sessions</c> — sessions as the site's Sessions page groups them: a
-///     player's imports in one mix until eight hours pass without one, several imports to a night
-///     (docs/design/session-breakdown.md §8.5).
-/// </summary>
 public sealed class V2SessionsApiShapeTests
 {
     private static readonly Guid FirstImport = Guid.Parse("66666666-6666-6666-6666-666666666666");
@@ -44,10 +39,9 @@ public sealed class V2SessionsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SCOREAPI-008")]
     public async Task ANightOfImportsIsOneSessionListingEveryImport()
     {
-        // The golden: a partner tool joins the sessionId on a journal entry or a score-push webhook
-        // onto sessionIds, so both imports of the night have to be there.
         GivenSessions(new RecentSessionsPage.SessionGroup(SecondImport, new[] { FirstImport, SecondImport }, null,
             MixEnum.Phoenix, ScoreJournalEntry.OfficialImportSource, ApiTestData.Date1,
             ApiTestData.Date1.AddMinutes(40), new[]
@@ -82,6 +76,7 @@ public sealed class V2SessionsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SCOREAPI-008")]
     public async Task ActivityFromBeforeSessionCaptureHasNoIdsAtAll()
     {
         GivenSessions(new RecentSessionsPage.SessionGroup(null, Array.Empty<Guid>(),
@@ -97,10 +92,9 @@ public sealed class V2SessionsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SCOREAPI-008")]
     public async Task TheListReachesPastAPlayersNewestFiftySessions()
     {
-        // The read returns at most fifty sessions a page. The walk used to ask for 500 and step by
-        // 500, so it stopped after the first fifty and reported no next page.
         GivenSessions(Enumerable.Range(0, 130)
             .Select(i => Session(MixEnum.Phoenix, ApiTestData.Date2.AddDays(-i)))
             .ToArray());
@@ -119,9 +113,9 @@ public sealed class V2SessionsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SCOREAPI-008")]
     public async Task TheMixFilterHoldsAcrossTheReadsPages()
     {
-        // The read pages every mix together, newest first; the endpoint answers for one.
         GivenSessions(Enumerable.Range(0, 80)
             .Select(i => Session(i % 2 == 0 ? MixEnum.Phoenix : MixEnum.Phoenix2, ApiTestData.Date2.AddDays(-i)))
             .ToArray());
@@ -138,10 +132,6 @@ public sealed class V2SessionsApiShapeTests
         return Assert.IsType<CursorPageDto<SessionDto>>(Assert.IsType<JsonResult>(result).Value);
     }
 
-    /// <summary>
-    ///     Serves the sessions the way the real read does: newest first, paged, and clamped to
-    ///     <see cref="GetRecentSessionsQuery.MaxPageSize" /> whatever the caller asks for.
-    /// </summary>
     private void GivenSessions(params RecentSessionsPage.SessionGroup[] sessions)
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetRecentSessionsQuery>(), It.IsAny<CancellationToken>()))

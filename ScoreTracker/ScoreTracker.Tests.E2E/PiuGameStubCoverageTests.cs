@@ -4,12 +4,6 @@ using ScoreTracker.Tests.E2E.Support;
 
 namespace ScoreTracker.Tests.E2E;
 
-/// <summary>
-///     No E2E test can reach a live PiuGame site. Every <c>*Url</c> on
-///     <see cref="PiuGameConfiguration" /> defaults to a production host, so a URL property the
-///     fixture does not override sends this suite to the real site without anything failing.
-///     Outside the E2E collection on purpose: it needs no Docker, no app and no browser.
-/// </summary>
 public sealed class PiuGameStubCoverageTests
 {
     [Fact]

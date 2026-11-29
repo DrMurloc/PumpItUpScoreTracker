@@ -36,7 +36,6 @@ internal static class SourceTree
         while (pending.Count > 0)
         {
             var directory = pending.Pop();
-            // A worktree's .git is a file, not a folder; it is skipped all the same.
             foreach (var file in Directory.EnumerateFiles(directory).Select(Relative).Where(f => !IsSkipped(f)))
                 yield return file;
             foreach (var child in Directory.EnumerateDirectories(directory))

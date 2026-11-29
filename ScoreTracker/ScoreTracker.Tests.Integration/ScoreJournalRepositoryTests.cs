@@ -30,6 +30,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     private EFScoreJournalRepository BuildRepository() => new(_fixture.DbContextFactory);
 
     [Fact]
+    [Trait("Verifies", "UNDO-003")]
     public async Task SessionGroupsPageNewestFirstWithPreCaptureRowsGroupedByDay()
     {
         var userId = await _seed.SeedUserAsync();
@@ -38,7 +39,6 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
         var oldSession = Guid.NewGuid();
         var newSession = Guid.NewGuid();
         var repo = BuildRepository();
-        // A legacy (pre-capture) row two days ago, an older session, and a newer session.
         await repo.Append(Entry(userId, chartA, Now.AddDays(-2), 900000, sessionId: null),
             CancellationToken.None);
         await repo.Append(Entry(userId, chartA, Now.AddDays(-1), 920000, sessionId: oldSession),
@@ -65,6 +65,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-005")]
     public async Task AppendRoundTripsTheJudgementBreakdown()
     {
         var userId = await _seed.SeedUserAsync();
@@ -83,6 +84,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-010")]
     public async Task ChartHistoriesReturnRowsOldestFirstForTheRequestedChartsOnly()
     {
         var userId = await _seed.SeedUserAsync();
@@ -104,8 +106,6 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task GroupsInterleaveAcrossMixesNewestFirstEachCarryingItsMix()
     {
-        // One continuous timeline (owner call): sessions and day buckets from every mix
-        // sort together by recency; pre-capture day buckets stay separate per mix.
         var userId = await _seed.SeedUserAsync();
         var chartA = await _seed.SeedChartAsync();
         var chartB = await _seed.SeedChartAsync();
@@ -116,7 +116,6 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
             CancellationToken.None);
         await repo.Append(Entry(userId, chartB, Now.AddHours(-2), 910000, sessionId: phoenix2Session,
             mix: MixEnum.Phoenix2), CancellationToken.None);
-        // Two pre-capture rows on the same calendar day, one per mix — separate buckets.
         await repo.Append(Entry(userId, chartA, Now.AddDays(-5), 880000), CancellationToken.None);
         await repo.Append(Entry(userId, chartB, Now.AddDays(-5).AddHours(1), 885000, mix: MixEnum.Phoenix2),
             CancellationToken.None);
@@ -138,10 +137,9 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-004")]
     public async Task ImportsRunWithinEightHoursOfEachOtherPageAsOneSessionCarryingEveryId()
     {
-        // The owner's case: an import per hour is one night, and a page of one session holds all
-        // of it — the fold runs before the page is cut, so a night never straddles two pages.
         var userId = await _seed.SeedUserAsync();
         var chartA = await _seed.SeedChartAsync();
         var chartB = await _seed.SeedChartAsync();
@@ -158,7 +156,6 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
         await Imported(imports[0], userId, Now.AddHours(-2), MixEnum.Phoenix2);
         await Imported(imports[1], userId, Now.AddHours(-1), MixEnum.Phoenix2);
         await Imported(imports[2], userId, Now, MixEnum.Phoenix2);
-        // Ten hours without an import before the first of tonight's: a different session.
         await Imported(lastNight, userId, Now.AddHours(-12), MixEnum.Phoenix2);
 
         var (total, groups) = await repo.GetSessionGroups(userId, page: 1, pageSize: 1, before: null,
@@ -178,9 +175,6 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task AnImportCarryingAnOldDatedPlayPullsNoOtherNightIn()
     {
-        // The bug check's shape: an import holding a stage break the site dated weeks back. Grouped
-        // by play time it spanned every night since; grouped by import time it is tonight, and the
-        // old play simply rides inside it, as it always did.
         var userId = await _seed.SeedUserAsync();
         var chartA = await _seed.SeedChartAsync();
         var chartB = await _seed.SeedChartAsync();
@@ -204,10 +198,9 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-004")]
     public async Task AStoredSessionWithNoImportTimeIsNeverGrouped()
     {
-        // A CSV upload, an API request, anything from before the session table: no import time, so
-        // nothing to group by, and nothing is inferred from the plays' dates instead.
         var userId = await _seed.SeedUserAsync();
         var chartA = await _seed.SeedChartAsync();
         var chartB = await _seed.SeedChartAsync();
@@ -224,6 +217,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-004")]
     public async Task APreCaptureDayNeverGroupsWithTheImportAfterIt()
     {
         var userId = await _seed.SeedUserAsync();
@@ -247,8 +241,6 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task TheBeforeFilterTestsASessionsLastPlay()
     {
-        // A night that crossed midnight ended after it, so "before midnight" leaves the whole night
-        // out rather than the half of it that happened to be earlier.
         var userId = await _seed.SeedUserAsync();
         var chart = await _seed.SeedChartAsync();
         var midnight = new DateTimeOffset(2026, 4, 30, 0, 0, 0, TimeSpan.Zero);
@@ -272,8 +264,6 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task AnyStoredIdFindsItsSessionFromAnywhereInTheHistory()
     {
-        // A Discord card from last week links an import a dozen sessions back; the lookup finds the
-        // night holding it without paging to it.
         var userId = await _seed.SeedUserAsync();
         var chart = await _seed.SeedChartAsync();
         var repo = BuildRepository();
@@ -302,7 +292,6 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
         Assert.Null(missing);
     }
 
-    /// <summary>The session row an import opens: when it ran, by the wall clock.</summary>
     private Task Imported(Guid sessionId, Guid userId, DateTimeOffset startedAt, MixEnum mix = MixEnum.Phoenix)
     {
         return new EFScoreSessionRepository(_fixture.DbContextFactory).Open(sessionId, userId, mix,
@@ -310,11 +299,10 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-014")]
+    [Trait("Verifies", "HISTORY-001")]
     public async Task ReimportingTheSameWindowLeavesOneRowPerPlay()
     {
-        // A journal row is one play, keyed by the site's stamped play time. The import
-        // deliberately re-reads past its cutoff, so the same recently-played window arrives
-        // again on the next run and must not pile up.
         var userId = await _seed.SeedUserAsync();
         var chart = await _seed.SeedChartAsync();
         var repo = BuildRepository();
@@ -333,10 +321,9 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-002")]
     public async Task TheBestRaisesTheObservationOfTheSamePlayInsteadOfDuplicatingIt()
     {
-        // One import sees the play twice — once in recently-played, once on the best list as
-        // the record change. Both carry the site's play time, so they are one row.
         var userId = await _seed.SeedUserAsync();
         var chart = await _seed.SeedChartAsync();
         var repo = BuildRepository();
@@ -350,16 +337,13 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
         var row = Assert.Single(await repo.GetChartHistories(userId, new[] { chart },
             CancellationToken.None));
         Assert.True(row.IsBest);
-        // The observation had no session; the best supplies it.
         Assert.Equal(sessionId, row.SessionId);
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-002")]
     public async Task ABestLandingOnAnotherPlaysKeyLeavesThatPlayAlone()
     {
-        // The Phoenix 2 case that started this: a chart failed on the 12th and passed on the 14th
-        // carries the 12th on its best card, because the card is stamped when the chart reaches
-        // the list and never moves. The pass must not take over the fail's row — the fail happened.
         var userId = await _seed.SeedUserAsync();
         var chart = await _seed.SeedChartAsync();
         var repo = BuildRepository();
@@ -374,6 +358,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-002")]
     public async Task ABestLandingOnAStageBreaksKeyLeavesTheStageBreakAlone()
     {
         var userId = await _seed.SeedUserAsync();
@@ -391,10 +376,9 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-002")]
     public async Task AppendReportsWhenAnotherPlayHoldsTheTime()
     {
-        // The record handler journals the best at a time of its own when told, so the report has to
-        // be exact: a new row and the same play again are both written; a different play is not.
         var userId = await _seed.SeedUserAsync();
         var chart = await _seed.SeedChartAsync();
         var repo = BuildRepository();
@@ -412,6 +396,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-002")]
     public async Task AnObservationNeverDemotesAPlayAlreadyRecordedAsTheBest()
     {
         var userId = await _seed.SeedUserAsync();
@@ -429,6 +414,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-004")]
     public async Task AStageBreakRoundTripsFlaggedScorelessAndNeverBest()
     {
         var userId = await _seed.SeedUserAsync();
@@ -449,11 +435,9 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-003")]
     public async Task TheJudgedTwinOfAStageBreakWinsWhicheverOrderTheTwoArrive()
     {
-        // The same play reaches us twice: the best list keeps a stage break as a chart's first
-        // attempt (no breakdown), the recent window still holds the play (with one). One row,
-        // carrying the breakdown, whether they land in one batch or across two imports.
         var userId = await _seed.SeedUserAsync();
         var chart = await _seed.SeedChartAsync();
         var repo = BuildRepository();
@@ -461,12 +445,10 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
         var fromList = StageBreak(userId, chart, Now, null);
         var fromWindow = StageBreak(userId, chart, Now, judgements);
 
-        // Unjudged first inside one batch.
         await repo.AppendObservations(new[] { fromList, fromWindow }, CancellationToken.None);
         var row = Assert.Single(await repo.GetChartHistories(userId, new[] { chart }, CancellationToken.None));
         Assert.Equal(judgements, row.Judgements);
 
-        // Unjudged already stored, judged arrives on a later import.
         var later = await _seed.SeedChartAsync();
         await repo.AppendObservations(new[] { StageBreak(userId, later, Now, null) }, CancellationToken.None);
         await repo.AppendObservations(new[] { StageBreak(userId, later, Now, judgements) }, CancellationToken.None);
@@ -476,12 +458,9 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-003")]
     public async Task AStageBreaksJudgementsNeverFillAnUnjudgedBestAtTheSameKey()
     {
-        // The Phoenix 2 first-play stamp again, from the other side: an unjudged passing best
-        // and a judged stage break can share a key while being two different plays. The fill
-        // must not cross that line — otherwise the pass ends up wearing the break's partial
-        // counts and its cause.
         var userId = await _seed.SeedUserAsync();
         var chart = await _seed.SeedChartAsync();
         var repo = BuildRepository();
@@ -504,10 +483,9 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-003")]
     public async Task TheCauseRoundTripsWithTheJudgementsOnTheFillIn()
     {
-        // The legitimate fill — best-list stage break first, judged twin later — carries the
-        // cause in with the breakdown it was solved from.
         var userId = await _seed.SeedUserAsync();
         var chart = await _seed.SeedChartAsync();
         var repo = BuildRepository();
@@ -551,6 +529,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-006")]
     public async Task TheComboRoundTripsWithTheBreakdownOnBothWritePaths()
     {
         var userId = await _seed.SeedUserAsync();
@@ -580,10 +559,8 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
             true, MixEnum.Phoenix2, null, judgements, false, IsStageBroken: true);
     }
 
-    // The partner API's read. Keyset rather than offset because the journal is appended to while a
-    // caller walks it — these tests pin the page boundary, which is where an offset would repeat or
-    // skip a row.
     [Fact]
+    [Trait("Verifies", "SCOREAPI-006")]
     public async Task JournalPageWalksNewestFirstWithoutRepeatingAcrossTheBoundary()
     {
         var userId = await _seed.SeedUserAsync();
@@ -605,9 +582,8 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
         Assert.Empty(first.Select(e => e.OccurredAt).Intersect(second.Select(e => e.OccurredAt)));
     }
 
-    // Two plays can share an instant across charts; without the chart-id tiebreaker the cursor
-    // would either drop one or loop on it forever.
     [Fact]
+    [Trait("Verifies", "SCOREAPI-006")]
     public async Task RowsSharingAnInstantAreSeparatedByTheChartIdTiebreaker()
     {
         var userId = await _seed.SeedUserAsync();
@@ -627,6 +603,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "SCOREAPI-006")]
     public async Task JournalPageIsScopedToOneMixAndHonoursSince()
     {
         var userId = await _seed.SeedUserAsync();
@@ -644,13 +621,13 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-017")]
     public async Task TheLimboBoardTakesEachPlayersLowestPassAscending()
     {
         var low = await _seed.SeedUserAsync("LOWBALLER");
         var higher = await _seed.SeedUserAsync("TRIER");
         var chart = await _seed.SeedChartAsync();
         var repo = BuildRepository();
-        // The lowballer's own best is journaled too — the board must take their MIN, not their best.
         await repo.Append(Entry(low, chart, Now.AddDays(-3), 962000), CancellationToken.None);
         await repo.AppendObservations(new[] { Entry(low, chart, Now.AddDays(-1), 312004) },
             CancellationToken.None);
@@ -665,6 +642,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-017")]
     public async Task TheLimboBoardExcludesBreaksAndPrivatePlayers()
     {
         var hidden = await _seed.SeedUserAsync("HIDDEN", isPublic: false);
@@ -673,7 +651,6 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
         var chart = await _seed.SeedChartAsync();
         var repo = BuildRepository();
         await repo.AppendObservations(new[] { Entry(hidden, chart, Now, 120000) }, CancellationToken.None);
-        // Failing with a low score is not the achievement — surviving with one is (D4).
         await repo.AppendObservations(new[] { Entry(breaker, chart, Now, 140000, isBroken: true) },
             CancellationToken.None);
         await repo.AppendObservations(new[] { Entry(clearer, chart, Now, 480000) }, CancellationToken.None);
@@ -685,6 +662,8 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-017")]
+    [Trait("Verifies", "CHARTLB-019")]
     public async Task TheLimboBoardIsMixScopedAndCapped()
     {
         var chart = await _seed.SeedChartAsync();
@@ -692,7 +671,6 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
         foreach (var score in new[] { 500000, 400000, 300000 })
             await repo.AppendObservations(
                 new[] { Entry(await _seed.SeedUserAsync(), chart, Now, score) }, CancellationToken.None);
-        // Same chart id, other mix: a flagged chart on Phoenix 2 must not serve Phoenix's rows.
         await repo.AppendObservations(
             new[] { Entry(await _seed.SeedUserAsync(), chart, Now, 100000, mix: MixEnum.Phoenix2) },
             CancellationToken.None);
@@ -704,12 +682,6 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
         Assert.Equal(100000, (int)Assert.Single(otherMix).Score);
     }
 
-    /// <summary>
-    ///     The count is per chart within one mix, and a chart nobody journaled is absent rather
-    ///     than zero. Mix scoping matters more than it looks: a returning song carries one
-    ///     ChartId across Phoenix and Phoenix 2, so an unscoped count would add the two eras
-    ///     together on exactly the charts a player is most likely to have played in both.
-    /// </summary>
     [Fact]
     public async Task ChartPlayCountsGroupPerChartWithinTheMix()
     {
@@ -726,9 +698,7 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
             CancellationToken.None);
         await repo.Append(Entry(userId, played, Now, 950000, mix: MixEnum.Phoenix2), CancellationToken.None);
         await repo.Append(Entry(userId, once, Now, 910000, mix: MixEnum.Phoenix2), CancellationToken.None);
-        // Same chart, other era — must not be counted into Phoenix 2's total.
         await repo.Append(Entry(userId, played, Now, 880000), CancellationToken.None);
-        // Somebody else's plays on the same chart.
         await repo.Append(Entry(stranger, played, Now, 870000, mix: MixEnum.Phoenix2), CancellationToken.None);
 
         var counts = await repo.GetChartPlayCounts(userId, MixEnum.Phoenix2, CancellationToken.None);
@@ -747,8 +717,6 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
         var chart = await _seed.SeedChartAsync();
         var repo = BuildRepository();
         var judgements = new JudgementCounts(900, 50, 10, 5, 35, 300);
-        // Oldest to newest: an unjudged play, a judged finished fail, a judged stage break,
-        // and a judged clear -- plus a stranger's judged play that must never surface.
         await repo.Append(Entry(userId, chart, Now.AddMinutes(-30), 900000), CancellationToken.None);
         await repo.Append(Entry(userId, chart, Now.AddMinutes(-20), 480000, isBroken: true)
             with { Judgements = judgements }, CancellationToken.None);
@@ -767,7 +735,6 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
         Assert.Equal(2, plays.Count);
         Assert.Equal(960000, (int)plays[0].Score!.Value);
         Assert.NotNull(plays[0].Judgements);
-        // The finished fail stays: a broken run that reached the last note is a complete screen.
         Assert.True(plays[1].IsBroken);
         Assert.False(plays[1].IsStageBroken);
         Assert.All(plays, p => Assert.Equal(userId, p.UserId));
@@ -784,9 +751,6 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
         var chartId = await _seed.SeedChartAsync();
         var otherChart = await _seed.SeedChartAsync();
         var repo = BuildRepository();
-        // Two judged breaks on the chart (one of them a proven Pass), one break with no
-        // judgements, one finished play, one judged break on another chart, and one judged
-        // break on the same chart in the other mix — only the first two may come back.
         await repo.AppendObservations(new[]
         {
             Entry(userA, chartId, Now, 0, isBroken: true, mix: MixEnum.Phoenix2) with
@@ -818,7 +782,6 @@ public sealed class ScoreJournalRepositoryTests : IAsyncLifetime
                 IsStageBroken = true, IsBest = false,
                 Judgements = new JudgementCounts(60, 0, 0, 0, 0)
             },
-            // A broken run that FINISHED the chart — no rail position, counted by the end-cap.
             Entry(userA, chartId, Now.AddMinutes(6), 400000, isBroken: true, mix: MixEnum.Phoenix2) with
             {
                 IsBest = false, Judgements = new JudgementCounts(700, 50, 30, 20, 100)

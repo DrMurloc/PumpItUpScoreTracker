@@ -38,9 +38,6 @@ internal sealed class EFImportResultRepository : IImportResultRepository
         CancellationToken cancellationToken = default)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        // Only ever closes an OPEN row. A second Close would be a run reporting two endings,
-        // and the first one is the true one — whatever happened after it is noise from a
-        // teardown path, not a revised verdict.
         await database.Set<ImportResultEntity>()
             .Where(r => r.Id == id && r.FinishedAt == null)
             .ExecuteUpdateAsync(u => u
@@ -85,8 +82,6 @@ internal sealed class EFImportResultRepository : IImportResultRepository
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
         var completed = ImportOutcome.Completed.ToString();
-        // FinishedAt leads so the index does the narrowing; a run ends after it begins, so every row
-        // StartedAt admits is inside it.
         return await database.Set<ImportResultEntity>()
             .Where(r => r.FinishedAt >= since && r.StartedAt >= since && r.SessionId != null &&
                         r.Outcome != completed)
@@ -99,8 +94,6 @@ internal sealed class EFImportResultRepository : IImportResultRepository
         CancellationToken cancellationToken = default)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        // Same rule as Close: a run that already reported an ending keeps it. This one is a
-        // verdict reached from the outside, and it must never overwrite the run's own.
         await database.Set<ImportResultEntity>()
             .Where(r => r.Id == id && r.FinishedAt == null)
             .ExecuteUpdateAsync(u => u
@@ -112,11 +105,6 @@ internal sealed class EFImportResultRepository : IImportResultRepository
         CancellationToken cancellationToken = default)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        // The player's LATEST run, then a check on what it is — not "their latest interrupted
-        // run". The notice tells somebody to import again, so any run after the interrupted one
-        // makes it stale advice: they already did, and being told otherwise reads as the site
-        // having lost track. Marking Interrupted happens at the next boot, so a player who
-        // imports again before that boot lands exactly here.
         var row = await database.Set<ImportResultEntity>()
             .Where(r => r.UserId == userId)
             .OrderByDescending(r => r.StartedAt)
@@ -154,8 +142,6 @@ internal sealed class EFImportResultRepository : IImportResultRepository
             Enum.TryParse<ImportKind>(r.Kind, out var kind) ? kind : ImportKind.Standard,
             r.StartedAt,
             r.FinishedAt,
-            // An unparseable outcome reads as "never reported back" rather than inventing a
-            // verdict — the honest answer when the stored word is not one we know.
             Enum.TryParse<ImportOutcome>(r.Outcome, out var outcome) ? outcome : null,
             r.SessionId,
             r.ScoreCount);

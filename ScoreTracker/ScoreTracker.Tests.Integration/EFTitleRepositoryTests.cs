@@ -9,11 +9,6 @@ using ScoreTracker.Tests.Integration.TestData;
 
 namespace ScoreTracker.Tests.Integration;
 
-/// <summary>
-///     The title reads against a real SQL Server. The multi-title read is the one that needs a
-///     real provider: it translates to an IN over an indexed column, and no in-memory substitute
-///     would tell us whether that translated at all rather than silently pulling the table.
-/// </summary>
 [Collection(IntegrationTestCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class EFTitleRepositoryTests : IAsyncLifetime
@@ -60,8 +55,6 @@ public sealed class EFTitleRepositoryTests : IAsyncLifetime
         Assert.Equal(3, rows.Length);
         Assert.Equal(2, rows.Count(r => r.Title == (Name)"Advanced Lv. 1"));
         Assert.Single(rows.Where(r => r.Title == (Name)"Advanced Lv. 2"));
-        // The row carries which title it is, which is what lets a caller tell a player standing
-        // on a rung from one who has climbed past it.
         Assert.Equal((Name)"Advanced Lv. 2", rows.Single(r => r.UserId == climber && r.Title == (Name)"Advanced Lv. 2").Title);
     }
 
@@ -102,7 +95,6 @@ public sealed class EFTitleRepositoryTests : IAsyncLifetime
         Assert.Empty(result);
     }
 
-    /// <summary>Gives a seeded user a game tag — the aggregations only count linked accounts.</summary>
     private async Task LinkGameTagAsync(Guid userId, string gameTag)
     {
         await using var context = await _fixture.DbContextFactory.CreateDbContextAsync();
@@ -114,9 +106,6 @@ public sealed class EFTitleRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task RarityCountsOnlyPlayersWhoHaveLinkedAGameTag()
     {
-        // Both the per-title count and the population it is divided by filter on a linked game
-        // tag — the two agree, which is the part that matters. An unlinked account counts in
-        // neither.
         var linked = await _seed.SeedUserAsync("Linked");
         var alsoLinked = await _seed.SeedUserAsync("AlsoLinked");
         var unlinked = await _seed.SeedUserAsync("Unlinked");
@@ -139,10 +128,6 @@ public sealed class EFTitleRepositoryTests : IAsyncLifetime
         Assert.Equal(2, await BuildRepository().CountTitledUsers(MixEnum.Phoenix, CancellationToken.None));
     }
 
-    /// <summary>
-    ///     The population a rarity is out of is the mix's own titled players: a linked account
-    ///     whose titles are all in another mix, or that holds none at all, is not counted.
-    /// </summary>
     [Fact]
     public async Task TheRarityPopulationIsTheMixsOwnTitledPlayers()
     {
@@ -174,8 +159,6 @@ public sealed class EFTitleRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task GetUserIdsWithHighestTitleAnswersOnlyTheHoldersOfThatOne()
     {
-        // Phoenix 1's cohort (D68): whose highest title IS this one, not everyone who has ever
-        // earned it. Advanced Lv. 1 through 3 all sit on level 20, so the name is what decides.
         var first = await _seed.SeedUserAsync("First");
         var second = await _seed.SeedUserAsync("Second");
         var higher = await _seed.SeedUserAsync("Higher");

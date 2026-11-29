@@ -30,10 +30,9 @@ public sealed class SessionBreakdownBuilderTests
     private static readonly DateTimeOffset Start = new(2026, 8, 1, 20, 0, 0, TimeSpan.Zero);
 
     [Fact]
+    [Trait("Verifies", "SESSION-017")]
     public async Task AChartPlayedSeveralTimesInOneSessionBuildsEveryRow()
     {
-        // The shape a session with attempts always has: six losing plays and the clear that
-        // ended them, all on one chart. Treating the row list as one-per-chart threw here.
         var chart = ChartAt(ChartType.Single, 21);
         var rows = Enumerable.Range(0, 6)
             .Select(i => Row(chart.Id, Start.AddMinutes(i * 7), 400000 + i * 60000, broken: true,
@@ -48,10 +47,9 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-016")]
     public async Task EachRowWearsTheLiveStandingOfItsOwnScore()
     {
-        // The standing is read per (chart, score), so a chart played twice does not hand the
-        // earlier row the later score's place — and a break carries none at all.
         var chart = ChartAt(ChartType.Single, 21);
         var pass = Row(chart.Id, Start, 905000, false, ScoreEventClassification.NewPass);
         var upscore = RowFrom(chart.Id, 931000, previousBest: 905000) with { OccurredAt = Start.AddHours(1) };
@@ -71,10 +69,9 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-023")]
     public async Task PagingTheHistoryLeavesTheHeroExactlyWhereItWas()
     {
-        // The hero is not what you paged. Rebuilding it is both wasted work and the reason the
-        // interaction used to look like a navigation.
         var chart = ChartAt(ChartType.Single, 21);
         var rows = new[] { Row(chart.Id, Start, 912400, false, ScoreEventClassification.NewPass) };
         var (builder, model) = await BuildWith(chart, rows);
@@ -85,6 +82,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-004")]
     public async Task PromotingACardLeavesTheHistoryExactlyWhereItWas()
     {
         var chart = ChartAt(ChartType.Single, 21);
@@ -98,6 +96,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-008")]
     public async Task AFreshSessionWithNothingCapturedYetIsPending()
     {
         var chart = ChartAt(ChartType.Single, 21);
@@ -110,10 +109,9 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-008")]
     public async Task ASessionOlderThanTheWindowStopsClaimingToBeCalculating()
     {
-        // A session that genuinely earned nothing looks identical to one still being worked out.
-        // The window is what stops the page telling that player to keep waiting forever.
         var chart = ChartAt(ChartType.Single, 21);
         var rows = new[] { Row(chart.Id, Start, 912400, false, ScoreEventClassification.NewPass) };
 
@@ -126,10 +124,6 @@ public sealed class SessionBreakdownBuilderTests
     [Fact]
     public async Task ASessionWithCapturedRowsShowsNoCardButStaysWatchable()
     {
-        // The regression this pins: capture writes in several passes, so a page opening between
-        // two of them has rows and shows no card — but the window must stay open, or the page
-        // sits on half a session until someone reloads it by hand. Whether to show the card and
-        // whether to keep watching are different questions.
         var chart = ChartAt(ChartType.Single, 21);
         var rows = new[] { Row(chart.Id, Start, 912400, false, ScoreEventClassification.NewPass) };
 
@@ -142,11 +136,9 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-008")]
     public async Task ASittingThatHasNotClosedShowsItsPlaysWithoutThePatienceCard()
     {
-        // A sitting's capture starts when it closes, which on RISE can be hours after its plays
-        // land (docs/design/rise.md D25). A minute after its last play nothing is in flight, so it
-        // shows no card and opens no window, where an import a minute old is being captured.
         var chart = ChartAt(ChartType.Single, 21);
         var rows = new[] { Row(chart.Id, Start, 912400, false, ScoreEventClassification.NewPass) };
 
@@ -162,9 +154,6 @@ public sealed class SessionBreakdownBuilderTests
     [Fact]
     public async Task AReplayedSittingWaitsOnlyForItsCaptureLikeAnyOtherSession()
     {
-        // A replay sets the counts and stamps its own time as the last activity; from there the
-        // capture window is an ordinary one: the card shows while capture runs, and a sitting whose
-        // capture wrote no rows stops waiting.
         var chart = ChartAt(ChartType.Single, 21);
         var rows = new[] { Row(chart.Id, Start, 912400, false, ScoreEventClassification.NewPass) };
 
@@ -178,10 +167,9 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-008")]
     public async Task ASessionPredatingTheSessionTableIsNeverPending()
     {
-        // No ScoreSession row means no wall clock to test against — and those sessions are
-        // historical by definition, so "still calculating" could never be true of them.
         var chart = ChartAt(ChartType.Single, 21);
         var rows = new[] { Row(chart.Id, Start, 912400, false, ScoreEventClassification.NewPass) };
 
@@ -191,6 +179,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-015")]
     public async Task APhoenix2ScorePastYourPhoenix1BestReportsHowFarPast()
     {
         var chart = ChartAt(ChartType.Single, 21);
@@ -203,10 +192,9 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-015")]
     public async Task AnEarlierPhoenix2ScoreAlreadyPastPhoenix1SpendsTheMark()
     {
-        // The mark is the moment you passed your old self, so it must not ride every later
-        // upscore on a chart you already took.
         var chart = ChartAt(ChartType.Single, 21);
         var rows = new[] { RowFrom(chart.Id, 975000, previousBest: 950000) };
 
@@ -217,6 +205,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-015")]
     public async Task APhoenixSessionNeverComparesAgainstPhoenix1()
     {
         var chart = ChartAt(ChartType.Single, 21);
@@ -229,6 +218,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-015")]
     public async Task ABrokenPhoenix1RecordIsNotABestToHavePassed()
     {
         var chart = ChartAt(ChartType.Single, 21);
@@ -243,8 +233,6 @@ public sealed class SessionBreakdownBuilderTests
     [Fact]
     public async Task APlayThatIsNotAnUpscoreDoesNotEarnTheMarkOnceAnEarlierPassReachedPhoenix1()
     {
-        // The repeat that earned it again on every visit: a play under the record but over the
-        // Phoenix 1 best, on a chart an earlier Phoenix 2 pass had already taken past it.
         var chart = ChartAt(ChartType.Single, 21);
         var repeat = Row(chart.Id, Start, 955000, false, ScoreEventClassification.Played) with
         {
@@ -258,6 +246,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-015")]
     public async Task MatchingYourPhoenix1BestIsNotPassingIt()
     {
         var chart = ChartAt(ChartType.Single, 21);
@@ -270,10 +259,9 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-013")]
     public async Task AHighlightPinsToTheRowThatEarnedItNotToEveryAttempt()
     {
-        // The repeated-play bug: four stage breaks before the clear each wore the pass's
-        // medals, because highlights joined by chart id (D45).
         var chart = ChartAt(ChartType.Single, 21);
         var rows = Enumerable.Range(0, 4)
             .Select(i => Row(chart.Id, Start.AddMinutes(i * 7), 400000, broken: true,
@@ -293,10 +281,9 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-013")]
     public async Task TwoCapturesForOneChartPinInOrderOntoItsRecordRows()
     {
-        // A pass in one batch and an upscore in a later one are two captures; each belongs to
-        // its own row, not merged across both.
         var chart = ChartAt(ChartType.Single, 21);
         var pass = Row(chart.Id, Start, 905000, false, ScoreEventClassification.NewPass);
         var upscore = RowFrom(chart.Id, 931000, previousBest: 905000) with { OccurredAt = Start.AddHours(1) };
@@ -319,10 +306,9 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-013")]
     public async Task MoreCapturesThanRecordRowsMergeOntoTheLast()
     {
-        // One batch's capture describes its final state, so when captures outnumber record
-        // rows the extras land on the newest row — never spread backwards onto attempts.
         var chart = ChartAt(ChartType.Single, 21);
         var upscore = RowFrom(chart.Id, 931000, previousBest: 905000);
         var highlights = new[]
@@ -342,9 +328,9 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-013")]
     public async Task ACaptureWhoseChartHasNoRecordRowShowsNowhere()
     {
-        // Better no medal than a medal on a stage break — the one wrong place it used to go.
         var chart = ChartAt(ChartType.Single, 21);
         var rows = new[] { Row(chart.Id, Start, 400000, broken: true, ScoreEventClassification.Break) };
 
@@ -355,11 +341,10 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-015")]
+    [Trait("Verifies", "SESSION-020")]
     public async Task WithHardmodeOffTheOwnersSessionShowsNoHardmode()
     {
-        // Every account starts off (hardmode-leaderboard.md D30). The facts were captured all the
-        // same, so the page strips them at render time: no skull flag, no Hardmode rank or gain, no
-        // Hardmode strips, ladders or history tag - and a skull-only score is not a highlight.
         var chart = ChartAt(ChartType.Single, 21);
         var rows = new[] { Row(chart.Id, Start, 980993, false, ScoreEventClassification.NewPass) };
 
@@ -376,9 +361,10 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-015")]
+    [Trait("Verifies", "SESSION-020")]
     public async Task WithHardmodeOnTheSameSessionShowsItAll()
     {
-        // The switch works backwards: the same captured rows, and the session fills back in.
         var chart = ChartAt(ChartType.Single, 21);
         var rows = new[] { Row(chart.Id, Start, 980993, false, ScoreEventClassification.NewPass) };
 
@@ -394,10 +380,10 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-015")]
+    [Trait("Verifies", "SESSION-020")]
     public async Task AFailedSettingsReadStillRendersTheSessionWithHardmodeOff()
     {
-        // The switch only decides whether Hardmode rides on top: a transient failure reading it
-        // costs the Hardmode, never the page.
         var chart = ChartAt(ChartType.Single, 21);
         var rows = new[] { Row(chart.Id, Start, 980993, false, ScoreEventClassification.NewPass) };
 
@@ -410,9 +396,9 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-004")]
     public async Task ALinkToAnEarlierImportOfTheNightOpensTheWholeNight()
     {
-        // Each import sends its own Discord card and links its own id; the night holds both.
         var chart = ChartAt(ChartType.Single, 21);
         var earlier = Guid.NewGuid();
         var night = Night(chart, earlier);
@@ -425,10 +411,9 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-004")]
     public async Task ALinkOffThePageOnShowIsLookedUpRatherThanCalledUndone()
     {
-        // A card from last week is several pages back. Searching only the cards on show is what
-        // made an old link announce that its session had been undone.
         var chart = ChartAt(ChartType.Single, 21);
         var lastWeek = Guid.NewGuid();
         var linked = Group(new[]
@@ -450,6 +435,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-005")]
     public async Task ALinkNothingHoldsAnyMoreShowsTheNewestAndSaysItWasUndone()
     {
         var chart = ChartAt(ChartType.Single, 21);
@@ -463,6 +449,7 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-002")]
     public async Task EveryImportInTheNightLoadsItsHighlightsAndMilestones()
     {
         var chart = ChartAt(ChartType.Single, 21);
@@ -475,7 +462,6 @@ public sealed class SessionBreakdownBuilderTests
             It.Is<GetScoreHighlightsForSessionsQuery>(q =>
                 q.SessionIds.Contains(earlier) && q.SessionIds.Contains(Session)),
             It.IsAny<CancellationToken>()), Times.Once);
-        // Once for the hero, once for the history cards, both across the whole night.
         mediator.Verify(m => m.Send(
             It.Is<GetPlayerMilestonesForSessionsQuery>(q =>
                 q.SessionIds.Contains(earlier) && q.SessionIds.Contains(Session)),
@@ -483,10 +469,9 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-011")]
     public async Task APoolThatRoseInThreeImportsIsOneMovementOnTheHeroAndTheCard()
     {
-        // Rendered as stored, the hero printed a PUMBILITY strip per import and the card a headline
-        // per import, for one night's climb.
         var chart = ChartAt(ChartType.Single, 21);
         var earlier = Guid.NewGuid();
         var middle = Guid.NewGuid();
@@ -515,10 +500,9 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-008")]
     public async Task TheNightStaysWatchableWhileItsNewestImportIsStillBeingCaptured()
     {
-        // The earlier import captured long ago; the one that just landed is still inside the
-        // window, and the page must keep listening for it.
         var chart = ChartAt(ChartType.Single, 21);
         var earlier = Guid.NewGuid();
         var sessions = new[]
@@ -540,10 +524,9 @@ public sealed class SessionBreakdownBuilderTests
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-006")]
     public async Task PlaysCountsEveryPlayRatherThanTheRecordChanges()
     {
-        // The session row counts what each batch changed: one new pass here. The night held three
-        // plays, and "Plays" says three on the hero and on the card alike.
         var chart = ChartAt(ChartType.Single, 21);
         var rows = new[]
         {
@@ -565,7 +548,6 @@ public sealed class SessionBreakdownBuilderTests
     [Fact]
     public async Task EveryCardTheNightPulledFromIsNamedOldestFirst()
     {
-        // A second card in one night is the wrong-card case the line exists for.
         var chart = ChartAt(ChartType.Single, 21);
         var earlier = Guid.NewGuid();
         var middle = Guid.NewGuid();
@@ -584,7 +566,6 @@ public sealed class SessionBreakdownBuilderTests
         Assert.Equal("MURLOC#1, ALT#2", model.History.Single().AccountTag);
     }
 
-    /// <summary>Two imports of one night: the pass in the earlier one, the upscore in the newest.</summary>
     private static RecentSessionsPage.SessionGroup Night(Chart chart, Guid earlierImport)
     {
         return Group(new[]
@@ -600,7 +581,6 @@ public sealed class SessionBreakdownBuilderTests
             "officialImport", rows.Min(r => r.OccurredAt), rows.Max(r => r.OccurredAt), rows);
     }
 
-    /// <summary>A ScoreSession row, its wall clock measured back from the harness's clock.</summary>
     private static ScoreSessionRecord Stored(Guid id, string? tag, int endedMinutesAgo, int scoreCount = 2,
         int newCount = 1)
     {
@@ -685,8 +665,6 @@ public sealed class SessionBreakdownBuilderTests
         var group = new RecentSessionsPage.SessionGroup(Session, new[] { Session }, null, mix, "officialImport",
             rows.Min(r => r.OccurredAt), rows.Max(r => r.OccurredAt), rows);
 
-        // Wall clock, deliberately distinct from the journal's play date: "is capture still
-        // running" is a question about when the scores reached us.
         var now = Start.AddHours(4);
         var sessions = sessionEndedMinutesAgo == null
             ? Array.Empty<ScoreSessionRecord>()

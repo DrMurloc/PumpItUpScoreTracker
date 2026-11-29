@@ -2,12 +2,6 @@
 @using System.Globalization
 @using ScoreTracker.ChartComments.Contracts
 
-@* One comment, reply or note. Which controls appear IS the permission model: ▲ and Reply for
-   anyone signed in, ⋯ with Edit/Delete on your own and Report on everybody else's, 🛡 only
-   for a moderator, and nothing at all on a stub. A note drops the avatar entirely — every one
-   of them is yours, so the column is 44px of nothing, and losing it makes a note unmistakable
-   for a comment at a glance. *@
-
 <div class="cmt @(IsReply ? "cmt-reply" : null) @(IsNote ? "cmt-note" : null) @(IsFocused ? "cmt-focused" : null)"
      data-testid="@($"comment-{Comment.Id}")" id="@($"comment-{Comment.Id}")">
     @if (!IsNote)
@@ -60,8 +54,6 @@
             </div>
             @if (!IsReply && Comment.AnchorAt is { } second)
             {
-                @* The second this comment points at (docs/design/step-chart-comments §3): a
-                   button where the host can land the strip on it, a plain chip where none can. *@
                 <div class="cmt-anchor">
                     @if (OnAnchorClick.HasDelegate)
                     {
@@ -77,9 +69,6 @@
             <div class="cmt-body">
                 <CommentTextView Body="DisplayBody" OnUntrustedLink="OnUntrustedLink"></CommentTextView>
             </div>
-            @* Asked in place, under the comment rather than over it: the whole question is
-               whether THIS is the one you meant, and a modal that covers it cannot answer that.
-               Inline also keeps us out of the dialog-inside-a-dialog scrim trap. *@
             @if (Confirming is { } confirming)
             {
                 <div class="cmt-confirm" data-testid="@($"confirm-{Comment.Id}")">
@@ -108,8 +97,6 @@
             else if (!IsNote)
             {
                 <div class="cmt-foot">
-                    @* Your own count is inert rather than a button: you cannot vote on your own,
-                       and a control that refuses every click is worse than a number. *@
                     <button type="button" class="cmt-act @(Comment.ViewerVoted ? "cmt-act-on" : null)"
                             disabled="@(!CanVote)" data-testid="@($"vote-{Comment.Id}")"
                             aria-label="@L["Helpful"]" @onclick="() => OnVote.InvokeAsync(Comment)">
@@ -122,8 +109,6 @@
                     }
                     @if (Comment.Translation is { BodyIsTranslated: true })
                     {
-                        @* Transient by design: the flip lasts as long as the render. The sticky
-                           choice is the thread's Read-in picker, never this. *@
                         <button type="button" class="cmt-act" data-testid="@($"show-original-{Comment.Id}")"
                                 @onclick="() => _showOriginal = !_showOriginal">
                             @(_showOriginal ? L["Show translation"] : L["Show original"])
@@ -132,10 +117,6 @@
                     <MudSpacer></MudSpacer>
                     @if (Comment.ViewerMayModerate)
                     {
-                        @* The shield IS the permission — nobody without it renders one, and it is
-                           computed per comment now: the site admin everywhere, a creator over
-                           admins and members, a flag-holding admin over members. Remove and only
-                           remove: there is no moderator edit, deliberately. *@
                         <MudMenu Icon="@Icons.Material.Filled.Shield" Size="Size.Small" Dense="true"
                                  Color="Color.Primary" AriaLabel="@L["Moderate"]">
                             <MudMenuItem OnClick="() => OnRemove.InvokeAsync(Comment)">@L["Remove comment"]</MudMenuItem>
@@ -147,7 +128,6 @@
                     }
                     else if (CanInteract)
                     {
-                        @* Somebody else's words: the ⋯ carries Report and nothing else. *@
                         <MudMenu Icon="@Icons.Material.Filled.MoreHoriz" Size="Size.Small" Dense="true"
                                  AriaLabel="@L["More"]" data-testid="@($"other-{Comment.Id}")">
                             <MudMenuItem OnClick="() => OnReport.InvokeAsync(Comment)">@L["Report"]</MudMenuItem>
@@ -160,11 +140,6 @@
 </div>
 
 @code {
-    /// <summary>
-    ///     The two destructive actions, and the only two that confirm. Voting, replying and editing
-    ///     are reversible in one tap; asking about those would train the reflex that makes a confirm
-    ///     useless by the time it matters.
-    /// </summary>
     public enum CommentAction
     {
         Delete,
@@ -173,14 +148,12 @@
 
     [Parameter] [EditorRequired] public CommentRecord Comment { get; set; } = default;
 
-    /// <summary>Set while this row is asking. The comment stays visible underneath it.</summary>
     [Parameter] public CommentAction? Confirming { get; set; }
 
     [Parameter] public EventCallback<(CommentRecord Comment, CommentAction Action)> OnConfirm { get; set; }
 
     [Parameter] public EventCallback OnCancelConfirm { get; set; }
 
-    /// <summary>Set while this row's report panel is open — same in-place shape as the confirm.</summary>
     [Parameter] public bool Reporting { get; set; }
 
     [Parameter] public EventCallback<CommentRecord> OnReport { get; set; }
@@ -189,27 +162,14 @@
 
     [Parameter] public EventCallback OnCancelReport { get; set; }
 
-    /// <summary>A reply is indented and cannot itself be replied to — threads are one level.</summary>
     [Parameter] public bool IsReply { get; set; }
 
-    /// <summary>A personal note: no author, no vote, no reply, no shield.</summary>
     [Parameter] public bool IsNote { get; set; }
 
-    /// <summary>
-    ///     The comment a moderation queue row named. Marked rather than scrolled to: an anchor is
-    ///     what the row's id is for, and moving somebody's viewport is a bigger promise than
-    ///     "this is the one".
-    /// </summary>
     [Parameter] public bool IsFocused { get; set; }
 
     [Parameter] public bool CanInteract { get; set; }
 
-    /// <summary>
-    ///     Whether the reader may WRITE in this scope — false under a mute or the lock. Gates
-    ///     Reply and the own-menu Edit, and only those: voting rides <see cref="CanInteract" />
-    ///     (a vote is not content) and Delete always works. The server enforces the same line;
-    ///     this keeps the row from offering a composer the submit would refuse.
-    /// </summary>
     [Parameter] public bool CanWrite { get; set; } = true;
 
     [Parameter] public EventCallback<CommentRecord> OnVote { get; set; }
@@ -219,10 +179,6 @@
     [Parameter] public EventCallback<CommentRecord> OnRemove { get; set; }
     [Parameter] public EventCallback<string?> OnUntrustedLink { get; set; }
 
-    /// <summary>
-    ///     A time chip was tapped: the host lands the step chart on that second. Unwired, the
-    ///     chip renders as a label — a host with no strip has nowhere to go.
-    /// </summary>
     [Parameter] public EventCallback<decimal> OnAnchorClick { get; set; }
 
     private bool _showOriginal;
@@ -232,18 +188,9 @@
             ? translation.OriginalBody
             : Comment.Body;
 
-    /// <summary>
-    ///     What this reader was actually looking at when they reported — the rendering's locale,
-    ///     or null for the original (including a translated row they flipped back). Stamped on
-    ///     the report because a moderator cannot judge a report against words they never saw.
-    /// </summary>
     private string? ViewedLocale =>
         Comment.Translation is { BodyIsTranslated: true } viewed && !_showOriginal ? viewed.BodyLocale : null;
 
-    /// <summary>
-    ///     The badge names the language in itself — 한국어, not "Korean" — because the reader it
-    ///     matters to is the one who recognises it. An unknown tag falls back to itself.
-    /// </summary>
     private static string LanguageName(string? tag)
     {
         if (string.IsNullOrWhiteSpace(tag)) return string.Empty;
@@ -283,16 +230,12 @@
     {
         return deletion switch
         {
-            // "a moderator" rather than naming the tier: the row cannot tell the site admin's
-            // removal from a community admin's, and the author is not told either way.
             CommentDeletion.ByModerator => L["Removed by a moderator"],
             CommentDeletion.ByDeletedAccount => L["Comment from a deleted user"],
             _ => L["Deleted"]
         };
     }
 
-    // Relative rather than absolute: "3 days ago" is what a reader wants from a conversation,
-    // and it dodges having to decide whose timezone a comment happened in.
     private string Ago(DateTimeOffset at)
     {
         var elapsed = DateTimeOffset.UtcNow - at;

@@ -13,11 +13,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The one-time Hardmode advert at the top of the Sessions page
-///     (docs/design/hardmode-leaderboard.md D31): the owner's page, Phoenix 2, Hardmode off, not
-///     dismissed — and nothing otherwise.
-/// </summary>
 public sealed class HardmodeBannerTests : ComponentTestBase
 {
     private static readonly Guid Owner = Guid.NewGuid();
@@ -53,6 +48,7 @@ public sealed class HardmodeBannerTests : ComponentTestBase
         RenderComponent<HardmodeBanner>(p => p.Add(c => c.OwnerId, owner ?? Owner));
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-016")]
     public void QuotesTheOwnersRealStandingAndLinksToTheHardmodeTab()
     {
         var cut = Render();
@@ -69,6 +65,7 @@ public sealed class HardmodeBannerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-016")]
     public void AnOwnerWithNoHardmodeNumberGetsTheListAndTheField()
     {
         GivenStanding(new HardmodeStandingRecord(0, 0, null, 235, 810));
@@ -83,6 +80,8 @@ public sealed class HardmodeBannerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-016")]
+    [Trait("Verifies", "SESSION-021")]
     public void AVisitorNeverSeesIt()
     {
         var cut = Render(owner: Guid.NewGuid());
@@ -93,6 +92,8 @@ public sealed class HardmodeBannerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-016")]
+    [Trait("Verifies", "SESSION-021")]
     public void ItIsAPhoenixTwoAdvert()
     {
         _mix = MixEnum.Phoenix;
@@ -105,6 +106,7 @@ public sealed class HardmodeBannerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-016")]
     public void AnOwnerWhoSwitchedHardmodeOnIsNotAdvertisedTo()
     {
         _optIn = "true";
@@ -117,6 +119,7 @@ public sealed class HardmodeBannerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-016")]
     public void StaysGoneOnceDismissed()
     {
         _dismissed = "true";
@@ -129,6 +132,7 @@ public sealed class HardmodeBannerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-016")]
     public async Task TheCloseHidesItForGood()
     {
         var cut = Render();

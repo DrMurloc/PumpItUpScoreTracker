@@ -61,7 +61,6 @@ namespace ScoreTracker.PlayerProgress.Infrastructure
 
         public async Task DeleteHistoryForUser(Guid userId, CancellationToken cancellationToken)
         {
-            // Account-level wipe: spans every mix by design.
             await using var database = await factory.CreateDbContextAsync(cancellationToken);
             var entries = await database.Set<PlayerHistoryEntity>().Where(r => r.UserId == userId)
                 .ToArrayAsync(cancellationToken);

@@ -25,13 +25,6 @@ public sealed class MigrationSmokeTests
         Assert.Empty(pending);
     }
 
-    /// <summary>
-    ///     A mix's row exists only because a migration seeded it: nothing else writes one, the local
-    ///     populate harness included, and the catalog's per-mix rows (a chart in a mix, a mix's
-    ///     versions, a song's channel in a mix) name it by a foreign key. A mix value without its
-    ///     seed row would surface as a key violation the first time a fresh database took that
-    ///     mix's charts.
-    /// </summary>
     [Fact]
     public void Migrations_seed_a_mix_row_for_every_mix()
     {

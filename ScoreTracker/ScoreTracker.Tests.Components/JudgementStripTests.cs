@@ -6,11 +6,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The judgement strip (D43): a play's counts in the game's own colour vocabulary. A
-///     strip with somewhere to go is a button; a bare readout is a span; null counts never
-///     reach the component at all.
-/// </summary>
 public sealed class JudgementStripTests : ComponentTestBase
 {
     [Fact]
@@ -30,8 +25,6 @@ public sealed class JudgementStripTests : ComponentTestBase
     [Fact]
     public void AnUnsolvedComboSaysNothingRatherThanZero()
     {
-        // MaxCombo is solved from the breakdown and can be unknowable (no note count, a
-        // breakdown that falls short) — ×0 would claim a fact nobody measured.
         var cut = RenderComponent<JudgementStrip>(p => p
             .Add(s => s.Judgements, new JudgementCounts(731, 74, 11, 4, 18)));
 

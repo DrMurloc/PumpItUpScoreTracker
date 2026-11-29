@@ -27,7 +27,6 @@ public sealed class XXSkillTitleTests
     [Fact]
     public void DefaultLetterGradeRequirementIsSS()
     {
-        // The two-arg constructor delegates to SS as the default required grade.
         var defaultTitle = new XXSkillTitle(Name.From("Default"), Name.From(Song), ChartType.Single,
             DifficultyLevel.From(20));
 
@@ -75,7 +74,6 @@ public sealed class XXSkillTitleTests
     [Fact]
     public void DoesAttemptApplyDoesNotConsiderBrokenFlag()
     {
-        // The skill title only checks song/type/level/letter — broken state is unrelated.
         Assert.True(Title().DoesAttemptApply(Attempt(letter: XXLetterGrade.SS, isBroken: true)));
     }
 }

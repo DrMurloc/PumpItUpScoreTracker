@@ -106,6 +106,8 @@ public sealed class StepChartIngestTests
     }
 
     [Fact]
+    [Trait("Verifies", "CATALOG-011")]
+    [Trait("Verifies", "STEPS-002")]
     public async Task BanksAnAlignedPayloadWithBorrowedPhoenix2Counts()
     {
         var captured = CaptureBanked();
@@ -120,7 +122,6 @@ public sealed class StepChartIngestTests
         Assert.NotNull(payload);
         Assert.True(payload!.Aligned);
         Assert.Equal(new decimal?[] { 0m, 1m, 2m, 3m }, payload.Rows.Select(r => r.B));
-        // Phoenix judged 4 = implied 4: Full. Phoenix 2 borrowed Phoenix's count: Full too.
         Assert.Equal((int)StepChartVisibility.Full, payload.Verdicts["Phoenix"].V);
         Assert.Equal((int)StepChartVisibility.Full, payload.Verdicts["Phoenix2"].V);
         Assert.Equal("16 - PHOENIX/A - Song/Song.ssc", payload.Ssc);
@@ -128,6 +129,7 @@ public sealed class StepChartIngestTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-006")]
     public async Task ArchivesTheStepTreeOnlyWhenAStoreIsConfigured()
     {
         CaptureBanked();
@@ -142,6 +144,7 @@ public sealed class StepChartIngestTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-008")]
     public async Task AMissingStoreSkipsTheArchiveAndBanksAllTheSame()
     {
         var captured = CaptureBanked();
@@ -157,6 +160,7 @@ public sealed class StepChartIngestTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-004")]
     public async Task AMissingSscStillBanksSecondsOnly()
     {
         var captured = CaptureBanked();
@@ -171,6 +175,7 @@ public sealed class StepChartIngestTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-003")]
     public async Task NothingToBankNeverTouchesTheRepository()
     {
         using var zip = Zip();
@@ -184,10 +189,10 @@ public sealed class StepChartIngestTests
     [Theory]
     [InlineData("C:/Users/x/repos/PIU-Simfiles/16 - PHOENIX\\A\\S.ssc", "16 - PHOENIX/A/S.ssc")]
     [InlineData("/mnt/data/PIU-Simfiles/02 - S.E.~EXTRA/B/T.ssc", "02 - S.E.~EXTRA/B/T.ssc")]
-    // The canonical corpus home (PiuScoresStepfiles/simfiles) — the marker serves both roots.
     [InlineData("C:/Users/x/repos/PiuScoresStepfiles/simfiles/17 - PHOENIX 2/C/U.ssc", "17 - PHOENIX 2/C/U.ssc")]
     [InlineData("C:/elsewhere/steps/S.ssc", null)]
     [InlineData(null, null)]
+    [Trait("Verifies", "STEPS-004")]
     public void TheGeneratorsPathCutsDownToTheCorpusRelativeOne(string? sscFile, string? expected)
     {
         Assert.Equal(expected, StepChartIngest.RelativeSscPath(sscFile));

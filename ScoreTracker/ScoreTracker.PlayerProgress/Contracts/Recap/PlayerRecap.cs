@@ -2,13 +2,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.PlayerProgress.Contracts.Recap;
 
-/// <summary>
-///     The persisted season-recap payload — computed by the recap saga, stored as JSON on
-///     scores.PlayerSeasonRecap, read verbatim by the recap page. Sections are nullable
-///     when a player lacks the data to fill them; the page skips empty sections.
-///     Bump <see cref="CurrentSchemaVersion" /> on any breaking shape change — stored
-///     payloads with an older version read as "no recap yet" until recomputed.
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed record PlayerRecap(
     int SchemaVersion,
@@ -26,14 +19,9 @@ public sealed record PlayerRecap(
     RecapTrophies Trophies,
     RecapPhoenix2Projection? Projection)
 {
-    // Still 2 after the PG-card rework (round four): old ImpressivePgs items deserialize
-    // into RecapRareChart with zero rarity rather than failing, so a version bump was never
-    // needed. Recaps refresh per player off the session snapshot; a row on an older schema
-    // reads as "not computed yet" until that player next plays.
     public const int CurrentSchemaVersion = 2;
 }
 
-/// <summary>Competitive-level journey, first PlayerHistory snapshot to the latest.</summary>
 [ExcludeFromCodeCoverage]
 public sealed record RecapArc(
     double StartCompetitive,
@@ -67,11 +55,6 @@ public sealed record RecapRollup(
 [ExcludeFromCodeCoverage]
 public sealed record RecapStepArtist(string Name, int ChartCount);
 
-/// <summary>
-///     One earned badge with the number that earned it: Share for percentage ladders
-///     (titles, co-op, BanYa), Count for folder ladders, Subject for badges about a
-///     specific title or chart (Special Snowflake, Big Feet).
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed record RecapEarnedBadge(RecapBadge Badge, double? Share, int? Count, string? Subject);
 
@@ -90,7 +73,6 @@ public sealed record RecapScoreHighlight(
     int Score,
     double PercentileVsPeers);
 
-/// <summary>A pass few others have: sitewide pass rate (passers ÷ players who tried it) and the passer count.</summary>
 [ExcludeFromCodeCoverage]
 public sealed record RecapRareChart(
     Guid ChartId,
@@ -145,15 +127,9 @@ public sealed record RecapRareTitle(string Title, double HolderShare);
 [ExcludeFromCodeCoverage]
 public sealed record RecapPlateCount(PhoenixPlate Plate, int Count);
 
-/// <summary>Pass counts per letter grade with plus-grades folded in (SS+ counts as SS).</summary>
 [ExcludeFromCodeCoverage]
 public sealed record RecapGradeCount(PhoenixLetterGrade Grade, int Count);
 
-/// <summary>
-///     Phoenix 1 scores rescored on Phoenix 2 levels with the P2 formula: per-type Singles
-///     and Doubles top-50 pools, an overall total from the top 50 across both types, and
-///     the highest [S]- and [D]-ladder pumbility titles the per-type pools reach.
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed record RecapPhoenix2Projection(
     int SinglesPumbility,

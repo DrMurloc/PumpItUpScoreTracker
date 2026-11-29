@@ -15,10 +15,6 @@
 
 <PageTitle>@L["Seasons"]</PageTitle>
 
-@* The season calendar's one pane of glass. Both buttons publish the same messages the schedule
-   does — a hand-run catch-up must not drift from the nightly path. Nothing here is player-facing:
-   the seasonal surfaces arrive behind Seasons:EnableUI in a later slice. *@
-
 <MudBreadcrumbs Items="_crumbs" Class="pa-0 mb-2"></MudBreadcrumbs>
 <MudText Typo="Typo.h4" Class="mb-1">@L["Seasons"]</MudText>
 
@@ -113,16 +109,11 @@ else
         _seasons = await Mediator.Send(new GetSeasonsQuery());
     }
 
-    // The same message the 11:15 job publishes: open the quarter we stand in, seal any whose window
-    // has closed. Idempotent, so pressing it twice costs nothing.
     private async Task RollNow()
     {
         await Publish(new RollSeasonCommand(), L["Rolling the season."].Value);
     }
 
-    // Creates every quarter since Summer 2026 and asks each for its replay. The seal is left to
-    // the roll, so an ended quarter shows as "Ended, not yet sealed" until the next tick — a state
-    // about the stamp, not about writability: a closed season takes nothing either way (D13).
     private async Task Backfill()
     {
         await Publish(new BackfillSeasonsCommand(),

@@ -8,9 +8,6 @@
 @namespace ScoreTracker.Web.Components
 @if (Song != null)
 {
-    @* MudTooltip renders a popover, which throws in static SSR (no provider in the static
-       tree). The tooltip is a hover affordance, so a static render drops it and keeps the
-       image; in a circuit it comes back. *@
     @if (RendererInfo.IsInteractive)
     {
         <MudTooltip Text=@($"{Song.Name} - {Song.Artist}") ShowOnFocus="true">
@@ -31,7 +28,6 @@
     [Parameter]
     public bool Small { get; set; } = false;
 
-    // Hero-scale renders (the chart page jacket) override the two stock sizes.
     [Parameter]
     public int? Height { get; set; }
 

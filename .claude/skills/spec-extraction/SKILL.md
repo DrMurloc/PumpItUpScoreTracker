@@ -22,11 +22,31 @@ comments is ever committed: the working folder is git-ignored, and findings go t
 | 3 Specs | One writer per spec, each with its own skeptic pass; one reviewer per folder group; lint; the index | None (a check-in only at twice the estimate) | [stages/3-specs.md](stages/3-specs.md) |
 | 4 Tags | Tests that plainly prove a requirement get `[Trait("Verifies", "<ID>")]` | - | [stages/4-tags.md](stages/4-tags.md) |
 | 5 Design docs | Every code citation of a design doc repointed to its requirement; `docs/design/` deleted; the citation ratchet re-aimed | - | [stages/5-design-docs.md](stages/5-design-docs.md) |
+| 5b Comments | The code's comments removed (owner, 2026-11-23), a private trap list first, the comment ratchet's scope widened | The trap list | [stages/5b-comments.md](stages/5b-comments.md) |
 | 6 Checks | The spec checks, landing with zero violations | - | [stages/6-checks.md](stages/6-checks.md) |
 | 7 Wrap | Docs updated, all five suites, the AI review, the pull request; private findings handed over | Review the specs; the findings | [stages/7-wrap.md](stages/7-wrap.md) |
 
 Read a stage's file when the stage starts, not before. The run log (`run-log.md` in the working folder) is RESUME
 HERE: every stage writes its result, run ids and calls there.
+
+### Vertical by vertical (the owner's pacing, 2026-11-23)
+
+"We wanna just go vertical by vertical and I'll pace the quota": the run takes one vertical per go, on the same
+branch and pull request, and the next vertical starts only on his word. Per vertical:
+
+1. **The shape** for that vertical only: by hand into `shape/shape.json` when it is small (a few specs), or the shape
+   workflow with that one group in `shape-args.json`. A spec written before the run (the approved Weekly Charts
+   sample) is a feature with `"prewritten": true` and sits in `runs/written.json`: it gets no writer, and joins its
+   folder's review group, whose reviewer completes its evidence note.
+2. **Specs** (stage 3), **tags** (stage 4), **comments** (stage 5b) for the vertical's files, and its design docs
+   retired (stage 5, for the docs its specs hold, with every citation of them elsewhere repointed in the same commit).
+3. **The checks** (stage 6) land with the first vertical and hold every later one; the comment ratchet's scope
+   (`CodeCarriesNoCommentsTests.CommentFree`) gains the vertical's files.
+4. **Private findings** and the trap list to the findings folder; commits; a short report; then stop.
+
+Left for after the last vertical: the shell and shared files (Program.cs, RecurringJobRunner, site.css and the
+other files no vertical owns), `git rm -r docs/design`, the design-doc ratchet's re-aim, all five suites, the AI
+review and the pull request ("Don't worry about tests until we open a PR").
 
 ## Budget first
 
@@ -104,7 +124,8 @@ ratchet's `SourceTree` walk skips `.claude/`, so nothing in it is committed or s
 | `tags/`, `untagged.md` | the tag plan, the held set, the requirements no test names yet |
 | `tooling/` | copies of this skill's tooling, the baked scripts and their args |
 
-The private findings folder (outside the repo) holds `security-triage.md`, `Security.md` and `Bugs.md`. **Bugs and
+The private findings folder (outside the repo) holds `security-triage.md`, `Security.md`, `Bugs/<folder>.md` (one
+file per spec folder) and `Comment traps/<vertical>.md`. **Bugs and
 security findings never go into a commit, a spec, the pull request or an issue**: the owner decides what becomes
 public and how (SECURITY.md).
 
@@ -124,7 +145,8 @@ its usage when run bare.
 | `gen_index.py` | the spec list in `docs/specs/README.md` |
 | `tags.py` | `plan`, `apply` and `gaps` for the `Verifies` traits |
 | `design_cites.py` | `inventory`, `map`, `merge` and `check` for the design-doc citations |
-| `findings_md.py` | the private `Bugs.md` and `Security.md` |
+| `findings_md.py` | the private `Security.md` and `Bugs/<folder>.md` |
+| `comments.py` | `list`, `strip` and `check` for the code comments in a scope file (stage 5b) |
 | `sum_usage.py` | the cost, from the transcripts |
 | `rules.md` | the numbered rules every writer and reviewer reads |
 

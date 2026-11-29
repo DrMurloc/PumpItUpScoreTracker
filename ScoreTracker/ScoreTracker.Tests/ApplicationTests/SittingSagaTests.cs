@@ -90,6 +90,9 @@ public sealed class SittingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-001")]
+    [Trait("Verifies", "BEST-003")]
+    [Trait("Verifies", "PLAYAPI-014")]
     public async Task AFirstPlayOpensASittingAndRecordsUnderItWithoutTheTwoMinuteBatch()
     {
         var opened = Guid.Empty;
@@ -117,6 +120,8 @@ public sealed class SittingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CATALOG-010")]
+    [Trait("Verifies", "PLAYAPI-015")]
     public async Task AJudgedPassOnAChartWithNoCountTeachesItBeforeAnythingIsWritten()
     {
         var chartId = Guid.NewGuid();
@@ -136,14 +141,11 @@ public sealed class SittingSagaTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     A Perfect Game scores 1,000,000 whatever its total, so a misread count would pass the
-    ///     score check; a break may have stopped short; a play read off a song list has no counts.
-    /// </summary>
     [Theory]
     [InlineData("perfect game")]
     [InlineData("break")]
     [InlineData("no judgments")]
+    [Trait("Verifies", "PLAYAPI-015")]
     public async Task APerfectGameABreakOrAPlayWithoutJudgmentsTeachesNothing(string play)
     {
         var chartId = Guid.NewGuid();
@@ -164,6 +166,8 @@ public sealed class SittingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CATALOG-010")]
+    [Trait("Verifies", "PLAYAPI-015")]
     public async Task AChartThatHasACountKeepsIt()
     {
         var chartId = Guid.NewGuid();
@@ -177,6 +181,8 @@ public sealed class SittingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CATALOG-010")]
+    [Trait("Verifies", "PLAYAPI-015")]
     public async Task TheFirstTeachingPassOnAChartIsTheOneUsed()
     {
         var chartId = Guid.NewGuid();
@@ -212,6 +218,8 @@ public sealed class SittingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-008")]
+    [Trait("Verifies", "PLAYAPI-014")]
     public async Task ABreakIsJournaledButOnlySeatedForAPlayerWhoSeatsBreaks()
     {
         var broken = Play(Now.AddMinutes(-2), isBroken: true);
@@ -225,6 +233,7 @@ public sealed class SittingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-017")]
     public async Task AQuietSittingIsReplayedFromTheJournalAndAnnounced()
     {
         var id = Guid.NewGuid();
@@ -241,6 +250,7 @@ public sealed class SittingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-019")]
     public async Task ASittingWhoseLastPlayIsMoreThanADayOldRecordsWithoutACard()
     {
         var id = Guid.NewGuid();
@@ -256,6 +266,7 @@ public sealed class SittingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-017")]
     public async Task ACloseThatFindsANewerArrivalLeavesTheSittingOpen()
     {
         var id = Guid.NewGuid();
@@ -269,6 +280,8 @@ public sealed class SittingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-011")]
+    [Trait("Verifies", "PLAYAPI-019")]
     public async Task ASittingAlreadyReplayedOrAnnouncedIsNeverAnnouncedAgain()
     {
         var replayed = Guid.NewGuid();
@@ -286,6 +299,8 @@ public sealed class SittingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BATCH-010")]
+    [Trait("Verifies", "PLAYAPI-020")]
     public async Task TheSweepClosesSittingsWhoseScheduledCloseWasLost()
     {
         var first = Guid.NewGuid();
@@ -311,10 +326,9 @@ public sealed class SittingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-020")]
     public async Task TheSweepWaitsOutEachMixsOwnWindow()
     {
-        // RISE keeps a quiet sitting open for 4 hours, the pad mixes for 15 minutes, and the sweep
-        // gives each its own ask so the long window never crowds the short one out of the cap.
         _sessions.Setup(s => s.ListOverdueSittings(It.IsAny<IReadOnlyCollection<MixEnum>>(),
                 It.IsAny<DateTimeOffset>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<ScoreSessionRecord>());
@@ -332,10 +346,9 @@ public sealed class SittingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-016")]
     public async Task ARisePlayHoursAfterTheLastStillJoinsTheOpenSitting()
     {
-        // Three hours away from the desk is still one evening on RISE (docs/design/rise.md D25), and
-        // the sitting's close moves out to 4 hours past this arrival.
         var open = Guid.NewGuid();
         _sessions.Setup(s => s.GetOpenSittings(UserId, MixEnum.Rise, Now - TimeSpan.FromHours(4),
                 It.IsAny<CancellationToken>()))
@@ -355,6 +368,7 @@ public sealed class SittingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-017")]
     public async Task ARiseSittingQuietForAnHourIsNotClosedByItsTimer()
     {
         var id = Guid.NewGuid();
@@ -368,10 +382,9 @@ public sealed class SittingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-016")]
     public async Task APhoenix2SittingKeepsItsFifteenMinutes()
     {
-        // D25 is RISE's alone: on Phoenix 2 a play 25 minutes after the last starts a sitting of its
-        // own, and that sitting closes 15 minutes after this arrival.
         var earlier = Guid.NewGuid();
         _sessions.Setup(s => s.GetOpenSittings(UserId, MixEnum.Phoenix2, Now - TimeSpan.FromMinutes(15),
                 It.IsAny<CancellationToken>()))
@@ -389,6 +402,7 @@ public sealed class SittingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-020")]
     public async Task TheSweepAsksAboutEveryPhoenixScoredMixAndNoOther()
     {
         _sessions.Setup(s => s.ListOverdueSittings(It.IsAny<IReadOnlyCollection<MixEnum>>(),
@@ -420,10 +434,9 @@ public sealed class SittingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-018")]
     public async Task ClosingAnnouncesEveryOpenSittingOnTheMixWithoutWaitingOutItsWindow()
     {
-        // The capture app says the session is over two minutes after its last play; neither sitting is
-        // anywhere near its 4 quiet hours, and both are announced now (docs/design/rise.md D25).
         var live = Guid.NewGuid();
         var backlog = Guid.NewGuid();
         OpenOnRise((live, TimeSpan.FromMinutes(2), Now.AddMinutes(-3)),
@@ -439,6 +452,7 @@ public sealed class SittingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-018")]
     public async Task ClosingWithNothingOpenIsNothingToDo()
     {
         await Saga().Handle(new CloseOpenSittingsCommand(UserId, MixEnum.Rise), CancellationToken.None);
@@ -448,9 +462,9 @@ public sealed class SittingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-019")]
     public async Task ClosingASittingWhoseLastPlayIsMoreThanADayOldRecordsWithoutACard()
     {
-        // D23 holds on a close the tool asked for too: an offline backlog closes quietly.
         var backlog = Guid.NewGuid();
         OpenOnRise((backlog, TimeSpan.FromMinutes(1), Now.AddDays(-2)));
 
@@ -461,10 +475,9 @@ public sealed class SittingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-019")]
     public async Task ClosingNeverAnnouncesASittingThatAlreadyWas()
     {
-        // The lookup and the close are one read apart; a sitting that was replayed or announced in
-        // between is left alone rather than announced twice.
         var replayed = Guid.NewGuid();
         OpenOnRise((replayed, TimeSpan.FromMinutes(2), Now.AddMinutes(-3)));
         _sessions.Setup(s => s.Get(replayed, It.IsAny<CancellationToken>()))

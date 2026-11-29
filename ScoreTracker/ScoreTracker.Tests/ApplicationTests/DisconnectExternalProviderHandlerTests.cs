@@ -28,6 +28,7 @@ public sealed class DisconnectExternalProviderHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIGNMETH-011")]
     public async Task RemovesEveryAliasRowOfTheProvider()
     {
         _users.Setup(u => u.GetExternalLogins(_userId, It.IsAny<CancellationToken>()))
@@ -49,6 +50,7 @@ public sealed class DisconnectExternalProviderHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIGNMETH-010")]
     public async Task ThrowsWhenDisconnectingTheOnlyProviderEvenAcrossMultipleAliasRows()
     {
         _users.Setup(u => u.GetExternalLogins(_userId, It.IsAny<CancellationToken>()))
@@ -67,6 +69,7 @@ public sealed class DisconnectExternalProviderHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIGNMETH-011")]
     public async Task IgnoresProvidersNotOnTheAccount()
     {
         _users.Setup(u => u.GetExternalLogins(_userId, It.IsAny<CancellationToken>()))
@@ -80,6 +83,7 @@ public sealed class DisconnectExternalProviderHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIGNMETH-011")]
     public async Task MatchesProviderNamesCaseInsensitively()
     {
         _users.Setup(u => u.GetExternalLogins(_userId, It.IsAny<CancellationToken>()))

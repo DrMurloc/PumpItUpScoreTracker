@@ -20,7 +20,6 @@ namespace ScoreTracker.Web.Controllers.Api;
 public sealed class WeeklyChartsController : Controller
 {
     private readonly IMediator _mediator;
-    // IUserRepository goes at P6 when the Identity vertical publishes its reader.
     private readonly IUserRepository _users;
 
     public WeeklyChartsController(
@@ -84,7 +83,6 @@ public sealed class WeeklyChartsController : Controller
         if (!ApiMixParser.TryParse(mixString, out var mix))
             return BadRequest(ApiMixParser.InvalidMessage);
 
-        // Each mix runs its own weekly board (locked decision) — this reads the requested mix's.
         var chartIds = (await _mediator.Send(new GetWeeklyChartsQuery(mix), HttpContext.RequestAborted))
             .Select(w => w.ChartId);
         var charts =

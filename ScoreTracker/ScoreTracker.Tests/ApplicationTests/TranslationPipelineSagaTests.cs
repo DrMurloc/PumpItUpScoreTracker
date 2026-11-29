@@ -31,7 +31,6 @@ public sealed class TranslationPipelineSagaTests
     private readonly Mock<ICurrentUserAccessor> _currentUser = new();
     private readonly TranslationsConfiguration _configuration = new();
 
-    /// <summary>The site admin, whose id User.IsAdmin computes against — no flag, no seed row.</summary>
     private static readonly ScoreTracker.Domain.Models.User Admin = new(
         Guid.Parse("E38954C4-B1B1-418A-93F6-C4B25C98B713"),
         ScoreTracker.SharedKernel.ValueTypes.Name.From("DrMurloc"), true, null,
@@ -98,6 +97,7 @@ public sealed class TranslationPipelineSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-003")]
     public async Task QueueingUpsertsTheTextAtTheCurrentClock()
     {
         await Saga().Consume(ContextFor(new QueueTextForTranslationCommand("chart-comment:abc", "hola ⟦1⟧")));
@@ -107,6 +107,7 @@ public sealed class TranslationPipelineSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-003")]
     public async Task OversizeTextIsRefusedRatherThanTruncatedIntoHalfAMarker()
     {
         await Saga().Consume(ContextFor(new QueueTextForTranslationCommand("k", new string('a', 1001))));
@@ -116,6 +117,7 @@ public sealed class TranslationPipelineSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-003")]
     public async Task DiscardDropsTheNamedKeys()
     {
         var keys = new[] { "chart-comment:a", "chart-comment:b" };
@@ -126,6 +128,7 @@ public sealed class TranslationPipelineSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-002")]
     public async Task SubmitParksEntirelyWithoutAnApiKey()
     {
         _client.SetupGet(c => c.IsConfigured).Returns(false);
@@ -139,6 +142,8 @@ public sealed class TranslationPipelineSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-004")]
+    [Trait("Verifies", "XLATE-013")]
     public async Task SubmitSendsPendingTextsAsAPivotBatchAndMarksThem()
     {
         var first = Work("chart-comment:a", "check ⟦1⟧ out");
@@ -167,20 +172,21 @@ public sealed class TranslationPipelineSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-005")]
+    [Trait("Verifies", "XLATE-006")]
     public async Task TheAllowanceIsHeadroomOverThePerTextEstimate()
     {
-        // $0.20 of headroom at the default $0.016 estimate is twelve texts, floored.
         _batches.Setup(b => b.SpendSince(It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(29.80m);
 
         await Saga().Consume(ContextFor(new SubmitTranslationBatchesCommand()));
 
-        // The cooldown cutoff rides every pivot intake: a text enters a batch at most once per 24h.
         _requests.Verify(r => r.NextIn(TranslationState.Pending, 12,
             Now - TranslationPipelineSaga.SubmitCooldown, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-005")]
     public async Task MidPipelineWorkCountsAgainstTheCeilingAsCommittedMoney()
     {
         _batches.Setup(b => b.SpendSince(It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()))
@@ -190,12 +196,12 @@ public sealed class TranslationPipelineSagaTests
 
         await Saga().Consume(ContextFor(new SubmitTranslationBatchesCommand()));
 
-        // Ten in flight at $0.016 eats $0.16 of the $0.20 headroom, leaving room for two.
         _requests.Verify(r => r.NextIn(TranslationState.Pending, 2,
             It.IsAny<DateTimeOffset?>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-005")]
     public async Task ABlownCeilingParksNewWorkButNeverStrandsPivotedWork()
     {
         _batches.Setup(b => b.SpendSince(It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()))
@@ -214,6 +220,8 @@ public sealed class TranslationPipelineSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-001")]
+    [Trait("Verifies", "XLATE-009")]
     public async Task AFanOutItemTargetsEverythingButTheSourceLanguage()
     {
         var pivoted = Work("chart-comment:a", "안녕 ⟦1⟧", TranslationState.PivotDone, "ko",
@@ -234,6 +242,7 @@ public sealed class TranslationPipelineSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-007")]
     public async Task CollectLeavesARunningBatchAlone()
     {
         var batch = new TranslationBatchInfo(Guid.NewGuid(), "pb", TranslationState.PivotSubmitted, Now);
@@ -260,6 +269,8 @@ public sealed class TranslationPipelineSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-007")]
+    [Trait("Verifies", "XLATE-008")]
     public async Task AFinishedPivotIsStoredWholeWithItsDetectedLanguage()
     {
         var work = Work("chart-comment:a", "안녕 ⟦1⟧", TranslationState.PivotSubmitted);
@@ -279,6 +290,7 @@ public sealed class TranslationPipelineSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-008")]
     public async Task APivotThatLosesAMarkerFailsItsTextBeforeMoneyGoesDownstream()
     {
         var work = Work("chart-comment:a", "안녕 ⟦1⟧", TranslationState.PivotSubmitted);
@@ -304,6 +316,9 @@ public sealed class TranslationPipelineSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-001")]
+    [Trait("Verifies", "XLATE-009")]
+    [Trait("Verifies", "XLATE-011")]
     public async Task AFinishedFanOutPublishesRenderingsWithThePivotAsEnglish()
     {
         var work = Work("chart-comment:a", "안녕 ⟦1⟧", TranslationState.FanOutSubmitted, "ko",
@@ -329,6 +344,8 @@ public sealed class TranslationPipelineSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-001")]
+    [Trait("Verifies", "XLATE-011")]
     public async Task AnEnglishSourceNeverGainsAnEnglishRendering()
     {
         var work = Work("chart-comment:a", "nice ⟦1⟧", TranslationState.FanOutSubmitted, "en",
@@ -350,6 +367,7 @@ public sealed class TranslationPipelineSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-009")]
     public async Task ARenderingThatInventsALinkIsDiscardedAloneNotTheWholeText()
     {
         var work = Work("chart-comment:a", "안녕 ⟦1⟧", TranslationState.FanOutSubmitted, "ko",
@@ -370,6 +388,7 @@ public sealed class TranslationPipelineSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-009")]
     public async Task EveryRenderingFailingFailsTheTextInsteadOfPublishingNothing()
     {
         var work = Work("chart-comment:a", "nice ⟦1⟧", TranslationState.FanOutSubmitted, "en",
@@ -390,6 +409,8 @@ public sealed class TranslationPipelineSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-008")]
+    [Trait("Verifies", "XLATE-014")]
     public async Task AnErroredItemFailsItsOwnTextAndTheBatchStillCloses()
     {
         var work = Work("chart-comment:a", "안녕", TranslationState.PivotSubmitted);
@@ -406,6 +427,9 @@ public sealed class TranslationPipelineSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-003")]
+    [Trait("Verifies", "XLATE-008")]
+    [Trait("Verifies", "XLATE-014")]
     public async Task AResultForAReplacedTextIsIgnoredNotMisapplied()
     {
         var work = Work("chart-comment:a", "안녕", TranslationState.PivotSubmitted);
@@ -420,14 +444,13 @@ public sealed class TranslationPipelineSagaTests
             It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()), Times.Never);
         _requests.Verify(r => r.Fail(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<DateTimeOffset>(),
             It.IsAny<CancellationToken>()), Times.Never);
-        // Paid for and ignored — but RECORDED: the fuse reads this ledger, and an under-counting
-        // fuse fires late.
         _batches.Verify(b => b.Complete(It.IsAny<Guid>(),
             It.Is<LanguageModelUsage>(u => u.InputTokens == 1 && u.OutputTokens == 1),
             It.IsAny<decimal>(), Now, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-012")]
     public async Task AFailureIsAnnouncedSoTheBadgeCanStopPromising()
     {
         var work = Work("chart-comment:a", "안녕", TranslationState.PivotSubmitted);
@@ -443,6 +466,7 @@ public sealed class TranslationPipelineSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-002")]
     public async Task CollectParksWithoutAnApiKeyInsteadOfFaultingHourly()
     {
         _client.SetupGet(c => c.IsConfigured).Returns(false);
@@ -455,6 +479,7 @@ public sealed class TranslationPipelineSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-017")]
     public async Task RetryFailedRequeuesAndReportsTheCount()
     {
         _requests.Setup(r => r.RequeueFailed(Now, It.IsAny<CancellationToken>())).ReturnsAsync(4);
@@ -463,6 +488,7 @@ public sealed class TranslationPipelineSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-015")]
     public async Task TheMoneyLeversAreTheSiteAdminsAlone()
     {
         _currentUser.SetupGet(c => c.User).Returns(new ScoreTracker.Domain.Models.User(Guid.NewGuid(),
@@ -478,6 +504,7 @@ public sealed class TranslationPipelineSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-018")]
     public async Task RetranslateAllRequeuesAndReportsTheCount()
     {
         _requests.Setup(r => r.RequeueTranslated(Now, It.IsAny<CancellationToken>())).ReturnsAsync(217);
@@ -486,6 +513,7 @@ public sealed class TranslationPipelineSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-018")]
     public async Task TheRetranslationQuoteIsCountTimesTheEstimate()
     {
         _requests.Setup(r => r.CountIn(TranslationState.Translated, It.IsAny<CancellationToken>()))
@@ -498,6 +526,7 @@ public sealed class TranslationPipelineSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "XLATE-015")]
     public async Task TheStatusReportsAParkedClientBeforeAnythingElse()
     {
         _client.SetupGet(c => c.IsConfigured).Returns(false);

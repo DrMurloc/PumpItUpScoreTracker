@@ -35,6 +35,7 @@ public sealed class SaveQualifiersHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-016")]
     public async Task PersistsQualifiersAndAnnouncesFirstSubmissionAsNewChallenger()
     {
         var chart = new ChartBuilder().WithLevel(20).Build();
@@ -45,7 +46,6 @@ public sealed class SaveQualifiersHandlerTests
         var qualifiersRepo = new Mock<IQualifiersRepository>();
         var bot = new Mock<IBotClient>();
 
-        // Old leaderboard: empty (no prior submission for this user)
         qualifiersRepo.SetupSequence(r =>
                 r.GetAllUserQualifiers(tournamentId, config, It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<UserQualifiers>())
@@ -67,15 +67,14 @@ public sealed class SaveQualifiersHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-017")]
     public async Task AnnouncesProgressionWhenLeaderboardPlaceImproves()
     {
         var chart = new ChartBuilder().WithLevel(20).Build();
         var config = Config(new[] { chart }, playCount: 1);
         var tournamentId = Guid.NewGuid();
 
-        // Other player at 970,000 — top of board initially
         var leader = BuildEntry(config, "leader", new Dictionary<Guid, PhoenixScore> { [chart.Id] = 970000 });
-        // Our player starts at 900,000 (2nd) and improves to 990,000 (1st)
         var playerId = Guid.NewGuid();
         var oldPlayer = new UserQualifiers(config, Name.From("hero"), playerId,
             new Dictionary<Guid, UserQualifiers.Submission>());
@@ -104,9 +103,9 @@ public sealed class SaveQualifiersHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-017")]
     public async Task DoesNotAnnounceWhenSubmissionCountIsBelowConfiguredPlayCount()
     {
-        // PlayCount = 3 but submitter only has 1 submission → progression branch suppressed
         var chartA = new ChartBuilder().WithLevel(20).Build();
         var chartB = new ChartBuilder().WithLevel(20).Build();
         var config = Config(new[] { chartA, chartB }, playCount: 3);

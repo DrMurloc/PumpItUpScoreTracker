@@ -14,6 +14,7 @@ namespace ScoreTracker.Tests.ApplicationTests;
 public sealed class RemoveChartFromListHandlerTests
 {
     [Fact]
+    [Trait("Verifies", "CHARTS-021")]
     public async Task RemovesChartForCurrentUser()
     {
         var user = new UserBuilder().Build();

@@ -90,7 +90,8 @@ stages:
           # tools/ is the same thing in script form: hand-run extractors and crawlers that never
           # ship and sit outside the solution. Analyzed, its Python counts as uncovered new code
           # and trips the agentic-CLI taint rules (a path from argv is the whole point of a script).
-          sonar.exclusions=**/Migrations/**,ScoreTracker/ScoreTracker.ExplorationTests/**,tools/**
+          # .claude/ is the same again: the skills' scripts, run by an agent or by hand, never shipped.
+          sonar.exclusions=**/Migrations/**,ScoreTracker/ScoreTracker.ExplorationTests/**,tools/**,.claude/**
           # Coverage comes from the coverlet collectors on the two fast suites below.
           # Before this property existed the analysis had NO coverage input, so the
           # gate's coverage-on-new-code condition read 0.0% on every PR.

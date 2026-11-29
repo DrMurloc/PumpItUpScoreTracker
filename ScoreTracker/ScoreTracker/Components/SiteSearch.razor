@@ -15,12 +15,6 @@
 @inject ICurrentUserAccessor CurrentUser
 @inject NavigationManager NavManager
 
-@* The app-bar search: charts, then players on this site, then players on the official boards —
-   three sections in one list, capped 8 / 4 / 4, each label a row you cannot land on
-   (docs/design/player-page-and-site-search.md D12–D17). Charts stay client-side over the same
-   index every chart picker uses; the two player sections are per-keystroke server reads that
-   abandon themselves when the next character arrives. Picking a row navigates: a chart to its
-   page, a site player to /Player/{id}, a board player to the official Players page. *@
 <MudAutocomplete @ref="_autocomplete" T="SearchHit" Value="_selected" ValueChanged="Pick" Dense="true"
                  MaxItems="24" MinCharacters="0" DebounceInterval="250" CoerceValue="false" CoerceText="false"
                  ResetValueOnEmptyText="true" Label="" Placeholder="@Placeholder" Variant="Variant.Outlined"
@@ -56,8 +50,6 @@
         }
         else if (context.Board is { } board)
         {
-            @* A board player whose tag is linked to an account is that account: the row glows on
-               the same bases a site player's does. An unlinked tag is nobody the ladder knows. *@
             <span class="site-search-row @RowClass(context.Visibility)" data-testid="site-search-board">
                 <MudAvatar Size="Size.Small"><MudImage Src="@(board.AvatarUrl?.ToString() ?? DefaultAvatar)" Alt=""></MudImage></MudAvatar>
                 <span class="site-search-label">@OfficialPlayerNames.Human(board.Username)</span>
@@ -80,7 +72,6 @@
 </MudAutocomplete>
 
 @code {
-    /// <summary>The mix the chart section and the board section read — players are mix-less.</summary>
     [Parameter] public MixEnum Mix { get; set; } = MixEnum.Phoenix;
 
     [Parameter] public string? Placeholder { get; set; }
@@ -94,11 +85,6 @@
     private SearchHit? _selected;
     private ChartSearchIndex _index = ChartSearchIndex.Empty;
 
-    /// <summary>
-    ///     One row of the list. Exactly one of Chart / Player / Board is set, or it is a header.
-    ///     Visibility is how the viewer sees the person behind the row — the player hit's own for a
-    ///     site player, the linked account's for a board player, null for an unlinked tag.
-    /// </summary>
     public sealed record SearchHit(string Label, bool IsHeader = false, Chart? Chart = null,
         PlayerSearchHit? Player = null, OfficialPlayerRecord? Board = null,
         PlayerVisibility? Visibility = null);
@@ -108,7 +94,6 @@
         _index = ChartSearchIndex.Build(await Mediator.Send(new GetChartsQuery(Mix)));
     }
 
-    /// <summary>Hosts opening this in a sheet can put the cursor straight in the box.</summary>
     public ValueTask FocusAsync() => _autocomplete?.FocusAsync() ?? ValueTask.CompletedTask;
 
     private async Task<IEnumerable<SearchHit>> Search(string? term, CancellationToken token)
@@ -116,7 +101,6 @@
         term ??= string.Empty;
         var charts = _index.Search(term).Take(ChartCap).ToArray();
 
-        // A blank box shows the catalog's first page and asks the server nothing.
         var players = Array.Empty<PlayerSearchHit>();
         var board = Array.Empty<OfficialPlayerRecord>();
         if (!string.IsNullOrWhiteSpace(term))
@@ -127,8 +111,6 @@
             board = (await boardTask).ToArray();
         }
 
-        // A linked board player is an account, and the row glows on that account's bases — one
-        // more read, only when a board row is linked to anyone.
         var linked = board.Where(b => b.UserId != null).Select(b => b.UserId!.Value).Distinct().ToArray();
         var linkedVisibility = linked.Length == 0
             ? new Dictionary<Guid, PlayerVisibility>()
@@ -142,7 +124,6 @@
         return hits;
     }
 
-    // A section is its label plus its rows, and does not exist without rows.
     private static void Section(List<SearchHit> hits, string label, IEnumerable<SearchHit> rows)
     {
         var list = rows.ToArray();
@@ -151,12 +132,6 @@
         hits.AddRange(list);
     }
 
-    // MudAutocomplete cancels the in-flight search the moment the next character arrives, so an
-    // abandoned search is the normal case here, not a failure. It does not always arrive as an
-    // OperationCanceledException: a cancelled SqlCommand surfaces as a provider error instead, and
-    // catching by exception type would miss that and tear the circuit down mid-keystroke. The token
-    // is the reliable signal — swallow only what this component already abandoned, and let a real
-    // failure through to be reported.
     private static async Task<IReadOnlyList<T>> Abandonable<T>(Func<Task<IReadOnlyList<T>>> search,
         CancellationToken token)
     {
@@ -187,13 +162,6 @@
     {
         if (hit == null || hit.IsHeader) return;
         _selected = null;
-        // forceLoad on every pick: in-app navigation here is a full document load
-        // (docs/design/static-shell.md — enhanced navigation is deliberately parked, and
-        // data-enhance-nav="false" on <body> does not reach a circuit's NavigateTo). Without
-        // it, landing on a static SSR page patches the DOM with no script re-run — the chart
-        // page's step chart arrives with nobody to mount it, and whatever the previous page's
-        // modules drew can survive the merge pointing at the wrong chart. The full load also
-        // takes the mobile search sheet down with the old document.
         if (hit.Chart is { } chart) NavManager.NavigateTo(chart.CanonicalPath(), true);
         else if (hit.Player is { } player) NavManager.NavigateTo($"/Player/{player.UserId}", true);
         else if (hit.Board is { } board)
@@ -201,15 +169,11 @@
                 true);
     }
 
-    // Why a row glows is the same ladder every board uses: green for a community you share, red for
-    // your rival, split for both — never a chip. Yourself is a plain row with a word.
     private static string RowClass(PlayerVisibility? visibility) => visibility == null
         ? string.Empty
         : CommunityGlowReader.RowClass(visibility.IsYou, visibility.IsYourRival,
             visibility.SharedCommunities.Count > 0, youClass: string.Empty);
 
-    // A board tag is NAME#1234; the human part leads and the discriminator is what tells two
-    // NAMEs apart in a list.
     private static string Discriminator(string username)
     {
         var hash = username.IndexOf('#');

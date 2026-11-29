@@ -13,13 +13,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.CommunityTools.Application;
 
-/// <summary>
-///     Everything a maker does to their own tool, and everything an admin does to it.
-///     <para>
-///         Grouped as one class because every operation needs the same three collaborators and the
-///         same ownership check — the "Saga" shape this codebase uses for a feature's handlers.
-///     </para>
-/// </summary>
 internal sealed class ToolManagementSaga :
     IRequestHandler<CreateToolCommand, Guid>,
     IRequestHandler<UpdateToolCommand>,
@@ -70,10 +63,6 @@ internal sealed class ToolManagementSaga :
         _client = client;
     }
 
-    /// <summary>
-    ///     Stores the header a maker's server checks. Blank value keeps the stored one, so editing
-    ///     the name — or saving the page at all — does not silently wipe the secret.
-    /// </summary>
     public async Task Handle(SetToolOutboundHeaderCommand request, CancellationToken cancellationToken)
     {
         await Manageable(request.ToolId, cancellationToken);
@@ -81,18 +70,11 @@ internal sealed class ToolManagementSaga :
         var (_, existing) = await _secrets.GetOutboundHeader(request.ToolId, cancellationToken);
         var value = string.IsNullOrWhiteSpace(request.Value) ? existing : request.Value;
 
-        // The name is ours. Stored alongside anyway so a delivery reads one row rather than a row
-        // and a constant, and so an older tool's chosen name is migrated on its next save.
         await _secrets.SetOutboundHeader(request.ToolId,
             string.IsNullOrWhiteSpace(value) ? null : WebhookHeaders.Outbound,
             string.IsNullOrWhiteSpace(value) ? null : value, cancellationToken);
     }
 
-    /// <summary>
-    ///     Stores the hash of the secret a maker's endpoint answers with. Clearing it un-verifies
-    ///     the URL: without a secret there is nothing the endpoint could say that would prove
-    ///     anything, so leaving deliveries flowing would be resting on a check we can no longer run.
-    /// </summary>
     public async Task Handle(SetToolVerificationSecretCommand request, CancellationToken cancellationToken)
     {
         var tool = await Manageable(request.ToolId, cancellationToken);
@@ -108,17 +90,10 @@ internal sealed class ToolManagementSaga :
         await _secrets.SetVerificationSecretHash(tool.Id, WebhookSecrets.HashOf(request.Secret),
             cancellationToken);
 
-        // A new secret means the endpoint has to prove itself again — the old proof was against a
-        // value their handler no longer returns.
         tool.ClearWebhookVerification();
         await _tools.Save(tool, cancellationToken);
     }
 
-    /// <summary>
-    ///     Asks the endpoint to answer with the maker's registered secret. Uses the same client, the
-    ///     same timeout and the same outbound header a real delivery would — verifying under gentler
-    ///     conditions than we deliver under proves nothing.
-    /// </summary>
     public async Task<WebhookVerificationResult> Handle(VerifyToolWebhookCommand request,
         CancellationToken cancellationToken)
     {
@@ -126,12 +101,8 @@ internal sealed class ToolManagementSaga :
         if (tool.WebhookUrl is null)
             throw new ToolWebhookModeException("Set a webhook URL before verifying it.");
 
-        // Re-checked rather than trusted: this URL may predate the rule, and verification is the
-        // request that actually leaves our network.
         await CheckedTarget(tool.WebhookUrl.ToString(), cancellationToken);
 
-        // Without a registered secret there is nothing an endpoint could say that would prove
-        // anything, so this is unverifiable rather than unverified.
         var expected = await _secrets.GetVerificationSecretHash(tool.Id, cancellationToken);
         if (string.IsNullOrWhiteSpace(expected))
             throw new ToolWebhookModeException(
@@ -153,9 +124,6 @@ internal sealed class ToolManagementSaga :
 
     public async Task<Guid> Handle(CreateToolCommand request, CancellationToken cancellationToken)
     {
-        // The same guard owning a community carries (delete-my-data §8.2, §8.3). Without it you
-        // request deletion owning nothing, register a tool on day three, and it evaporates on day
-        // seven taking its connected players with it.
         var pending = await _mediator.Send(new GetPendingAccountDeletionQuery(_currentUser.User.Id),
             cancellationToken);
         if (pending is not null)
@@ -163,8 +131,6 @@ internal sealed class ToolManagementSaga :
                 "Your account is scheduled for deletion, so you can't register a tool right now. " +
                 "Cancel the deletion first if you've changed your mind.");
 
-        // Rule 2's sanction. Deleting a tool never stopped its maker registering another thirty
-        // seconds later, which is the entire reason the ban exists.
         if (await _bans.GetBan(_currentUser.User.Id, cancellationToken) is not null)
             throw new ToolListingException(
                 "You can't register a tool. If you think that's wrong, ask in the PIU Scores Discord.");
@@ -173,8 +139,6 @@ internal sealed class ToolManagementSaga :
             _dateTime.Now, Link(request.RepositoryUrl), _dateTime.Now, request.Kind);
         await _tools.Save(tool, cancellationToken);
 
-        // The maker is player one. Without this they cannot test their own tool against a real
-        // account, and finding themselves in their own directory would be a silly first step.
         await _tools.GrantShare(tool.Id, _currentUser.User.Id, ShareSource.Direct, _dateTime.Now,
             cancellationToken);
         return tool.Id;
@@ -255,11 +219,6 @@ internal sealed class ToolManagementSaga :
         return await ProjectAll(tools, cancellationToken);
     }
 
-    /// <summary>
-    ///     Every tool, for the admin console. Kept separate from <see cref="GetMyToolsQuery" />
-    ///     rather than widening it: "mine" has to keep meaning mine, or the player-facing My Tools
-    ///     section would list the whole site back to the one person who is also an admin.
-    /// </summary>
     public async Task<IReadOnlyList<ToolRecord>> Handle(GetAllToolsQuery request,
         CancellationToken cancellationToken)
     {
@@ -312,7 +271,6 @@ internal sealed class ToolManagementSaga :
             : await _discordNames.HandleOf(makerDiscordId, cancellationToken);
         var takesPlayers = tool.CanTakePlayers(makerDiscordId is not null);
 
-        // Batched by the list handlers; a single-tool read pays for one extra query.
         var keyCount = keyCounts is not null && keyCounts.TryGetValue(tool.Id, out var n)
             ? n
             : keyCounts is not null
@@ -320,10 +278,7 @@ internal sealed class ToolManagementSaga :
                 : (await _tools.CountKeysFor(new[] { tool.Id }, _dateTime.Now, cancellationToken))
                 .GetValueOrDefault(tool.Id);
 
-        // Who registered it is the review queue's main signal, so it travels with the record
-        // rather than being looked up per row on the page.
         var owner = await _users.GetUser(tool.OwnerUserId, cancellationToken);
-        // The name travels; neither secret's value ever does. A maker who forgets one sets a new one.
         var (headerName, headerValue) = await _secrets.GetOutboundHeader(tool.Id, cancellationToken);
         var verificationHash = await _secrets.GetVerificationSecretHash(tool.Id, cancellationToken);
         return new ToolRecord(tool.Id, tool.OwnerUserId, owner?.Name.ToString() ?? string.Empty,
@@ -339,14 +294,6 @@ internal sealed class ToolManagementSaga :
             keyCount > 0, tool.WebhookMode != WebhookMode.None);
     }
 
-    /// <summary>
-    ///     Parses and vets a webhook URL before it is stored, so a bad one is a refusal the maker can
-    ///     read rather than an exception from inside HttpClient later.
-    ///     <para>
-    ///         The private-address check is on the <b>resolved</b> address: a hostname allowlist
-    ///         proves nothing, because <c>tool.example</c> can resolve to 10.0.0.5.
-    ///     </para>
-    /// </summary>
     private async Task<Uri?> CheckedTarget(string? url, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(url)) return null;
@@ -368,8 +315,6 @@ internal sealed class ToolManagementSaga :
         }
         catch (Exception)
         {
-            // A name that will not resolve is not a private-network probe; let verification report
-            // DnsFailure in its own vocabulary rather than failing the save with a guess.
             return parsed;
         }
 
@@ -384,19 +329,6 @@ internal sealed class ToolManagementSaga :
         "would point at our own infrastructure rather than yours. Use a public hostname, or run " +
         "PIU Scores locally to develop against localhost.";
 
-    /// <summary>
-    ///     The tool, if the caller may act on it: its owner, or an admin.
-    ///     <para>
-    ///         Admins pass because the site's operator has to be able to fix a maker's tool without
-    ///         asking them to — and could reach the row directly anyway. Worth being clear about what
-    ///         that includes: minting a key for someone else's tool, which is a key that reads that
-    ///         tool's players. Neither secret becomes readable, because neither is ever returned.
-    ///     </para>
-    ///     <para>
-    ///         Not-yours and not-found deliberately answer the same way: a stranger probing ids
-    ///         learns nothing about which ones exist.
-    ///     </para>
-    /// </summary>
     private async Task<Tool> Manageable(Guid toolId, CancellationToken cancellationToken)
     {
         var tool = await _tools.GetTool(toolId, cancellationToken)

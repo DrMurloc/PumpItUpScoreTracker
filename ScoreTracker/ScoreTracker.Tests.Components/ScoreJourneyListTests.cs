@@ -10,10 +10,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     A chart's journey, one row per journaled play. A stage break is a row like any other,
-///     saying what it was where a score would sit and never wearing a grade.
-/// </summary>
 public sealed class ScoreJourneyListTests : ComponentTestBase
 {
     private static readonly Guid UserId = Guid.NewGuid();
@@ -23,6 +19,7 @@ public sealed class ScoreJourneyListTests : ComponentTestBase
     public ScoreJourneyListTests() => this.RenderInteractive();
 
     [Fact]
+    [Trait("Verifies", "HISTORY-010")]
     public void AStageBreakRowSaysSoAndHowFarWhenTheRowIsInThePagesMix()
     {
         var entries = new[]
@@ -38,15 +35,14 @@ public sealed class ScoreJourneyListTests : ComponentTestBase
 
         Assert.Contains("Stage break · 31% in", list.Markup);
         Assert.Contains("959,886", list.Markup);
-        // The pass wears its grade; the stage break wears none.
         Assert.Contains("score-journey-stagebreak", list.Markup);
         Assert.Single(list.FindAll(".score-journey-stagebreak"));
     }
 
     [Fact]
+    [Trait("Verifies", "HISTORY-010")]
     public void AStageBreakFromAnotherMixOrWithoutACountKeepsThePlainPhrase()
     {
-        // The note count is the page mix's; a Phoenix row on a Phoenix 2 page cannot borrow it.
         var otherMix = RenderComponent<ScoreJourneyList>(p => p
             .Add(l => l.Entries, new[] { StageBreak(MixEnum.Phoenix, new JudgementCounts(244, 5, 2, 1, 110)) })
             .Add(l => l.PageMix, MixEnum.Phoenix2)

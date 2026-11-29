@@ -8,11 +8,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Domain.Services;
 
-/// <summary>
-///     Parses the admin "bulk add charts" JSON blob (schema: docs/design/new-charts-json.md)
-///     into validated song/chart specs. Every invalid input surfaces as a per-song (or global)
-///     error message — value-type construction failures are caught, never thrown to the caller.
-/// </summary>
 public sealed class BulkChartJsonParser : IBulkChartJsonParser
 {
     public const string DefaultChannelName = "PUMP IT UP Official";
@@ -132,11 +127,6 @@ public sealed class BulkChartJsonParser : IBulkChartJsonParser
         return entry;
     }
 
-    /// <summary>
-    ///     The channel the song sits in on the Phoenix 2 cab, by enum name. Never an error: a
-    ///     batch is not blocked on it, the song imports with none and a warning says so
-    ///     (docs/design/song-channels.md §5).
-    /// </summary>
     private static Channel? ParseChannel(string? value, ICollection<string> warnings)
     {
         if (string.IsNullOrWhiteSpace(value))

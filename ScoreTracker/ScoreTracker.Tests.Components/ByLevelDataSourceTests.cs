@@ -11,12 +11,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The mix-resolved read seam (C3): full catalog joined to the player's attempts,
-///     normalized to one BreakdownRecord shape. Phoenix path yields Score/Grade/Plate;
-///     the legacy path yields Grade + Pass only. Unplayed catalog charts are included so
-///     Completion can count over the whole folder.
-/// </summary>
 public sealed class ByLevelDataSourceTests
 {
     private static readonly DateTimeOffset When = new(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
@@ -33,6 +27,7 @@ public sealed class ByLevelDataSourceTests
         new(mediator.Object, new ChartCatalogCache(mediator.Object), Clock);
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-007")]
     public async Task PhoenixMapsScoreGradePlateAndIncludesUnplayedCharts()
     {
         var singles = Guid.NewGuid();
@@ -42,14 +37,12 @@ public sealed class ByLevelDataSourceTests
         {
             Chart(singles, ChartType.Single, 20, MixEnum.Phoenix),
             Chart(doubles, ChartType.Double, 20, MixEnum.Phoenix),
-            // Real difficulty 15 but a 2-player count — Bucket must follow PlayerCount, not Level.
             Chart(coop, ChartType.CoOp, 15, MixEnum.Phoenix, playerCount: 2)
         };
         var records = new List<RecordedPhoenixScore>
         {
             new(singles, 1_000_000, PhoenixPlate.PerfectGame, false, When),
-            new(doubles, 700_000, null, true, When) // a fail
-            // coop: no record -> unplayed
+            new(doubles, 700_000, null, true, When)
         };
 
         var mediator = new Mock<IMediator>();
@@ -68,18 +61,19 @@ public sealed class ByLevelDataSourceTests
 
         var d = result.Single(r => r.Type == ChartType.Double);
         Assert.True(d is { IsPlayed: true, IsPassed: false });
-        Assert.Null(d.Score); // a fail contributes no clear-metric
+        Assert.Null(d.Score);
         Assert.Null(d.GradeRank);
 
         var c = result.Single(r => r.Type == ChartType.CoOp);
         Assert.False(c.IsPlayed);
-        Assert.Equal(2, c.Bucket); // player count, not the difficulty level (15)
+        Assert.Equal(2, c.Bucket);
 
-        Assert.Equal(16, scales.GradeNames.Count); // full Phoenix grade ladder
+        Assert.Equal(16, scales.GradeNames.Count);
         Assert.Equal(8, scales.PlateNames.Count);
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-007")]
     public async Task LegacyMixMapsGradeAndPassOnlyNoScoreNoPlates()
     {
         var chartId = Guid.NewGuid();
@@ -100,9 +94,9 @@ public sealed class ByLevelDataSourceTests
         var r = Assert.Single(result);
         Assert.True(r is { IsPlayed: true, IsPassed: true });
         Assert.Equal((int)XXLetterGrade.SSS, r.GradeRank);
-        Assert.Null(r.Score); // legacy scores aren't 1M-normalized
-        Assert.Null(r.PlateRank); // legacy has no plates
-        Assert.Equal(8, scales.GradeNames.Count); // F..SSS
+        Assert.Null(r.Score);
+        Assert.Null(r.PlateRank);
+        Assert.Equal(8, scales.GradeNames.Count);
         Assert.Empty(scales.PlateNames);
     }
 }

@@ -10,7 +10,6 @@ internal sealed partial class MoMReadHandler
     {
         var stored = await _mom.GetSession(request.SessionId, cancellationToken);
         if (stored == null) return null;
-        // A draft is its owner's until it is published (D17); nobody else has a page for it.
         if (stored.PublishedAt == null && stored.UserId != request.ViewerId) return null;
         var board = await _mom.GetBoard(stored.BoardId, cancellationToken);
         if (board == null) return null;
@@ -18,8 +17,6 @@ internal sealed partial class MoMReadHandler
         var season = seasons.FirstOrDefault(s => s.Id == board.SeasonId);
         if (season == null) return null;
 
-        // Every published session on the board, plus this one if it is a draft: the marks and
-        // the compare picker read the whole board, and a draft still deserves its numbers.
         var published = await _mom.GetPublishedSessions(new[] { board.Id }, cancellationToken);
         var onBoard = published.Any(s => s.Id == stored.Id) ? published : published.Append(stored).ToArray();
         var storedRows = await _mom.GetSessionCharts(onBoard.Select(s => s.Id), cancellationToken);
@@ -37,7 +34,7 @@ internal sealed partial class MoMReadHandler
             players.GetValueOrDefault(s.UserId), i + 1,
             MoMBoardRanking.SessionNumber(ranked, s, x => x.UserId, x => x.PublishedAt!.Value), levers[s.Id])).ToArray();
         var mine = levers[stored.Id];
-        var place = ranked.ToList().FindIndex(s => s.Id == stored.Id) + 1; // 0 for a draft
+        var place = ranked.ToList().FindIndex(s => s.Id == stored.Id) + 1;
         var boardLevers = ranked.Select(s => levers[s.Id]).ToArray();
         var places = new MoMLeverPlaces(
             MoMBoardRanking.LeverPlace(mine.ChartsPlayed, boardLevers.Select(l => (double)l.ChartsPlayed), true),
@@ -54,11 +51,6 @@ internal sealed partial class MoMReadHandler
             boardSessions, past);
     }
 
-    /// <summary>
-    ///     The owner's published sessions on the same lineage — same mix, same chart type — in
-    ///     other seasons (§11.3). A different type or mix is a different sport and is never
-    ///     offered (D15); the same board's other sessions belong to the same-board mode.
-    /// </summary>
     private async Task<IReadOnlyList<MoMPastSession>> OwnersPastSessions(MoMStoredSession stored, MoMBoardInfo board,
         IReadOnlyList<MoMSeason> seasons, CancellationToken cancellationToken)
     {
@@ -83,7 +75,6 @@ internal sealed partial class MoMReadHandler
         var myBoard = await _mom.GetBoard(mine.BoardId, cancellationToken);
         var theirBoard = mine.BoardId == theirs.BoardId ? myBoard : await _mom.GetBoard(theirs.BoardId, cancellationToken);
         if (myBoard == null || theirBoard == null) return null;
-        // Never across chart types or mixes (D15): the four numbers mean nothing between them.
         if (myBoard.Mix != theirBoard.Mix || myBoard.ChartType != theirBoard.ChartType) return null;
         var seasons = await _mom.GetSeasons(cancellationToken);
         var mySeason = seasons.FirstOrDefault(s => s.Id == myBoard.SeasonId);
@@ -99,7 +90,6 @@ internal sealed partial class MoMReadHandler
         var olderIsMine = false;
         if (!sameBoard)
         {
-            // The older session is re-priced under the newer season (D20), whichever side it is.
             olderIsMine = mySeason.StartsAt < theirSeason.StartsAt;
             repricing = olderIsMine
                 ? MoMRepricing.Split(myRows, mine.TotalScore, myBoard.Configuration, theirBoard.Configuration)

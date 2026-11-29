@@ -22,23 +22,6 @@ internal sealed record HighlightsResult(
     IReadOnlyList<BoardRecordRow> UpdatedBoardRecords,
     IReadOnlyList<FolderRecordRow> UpdatedFolderRecords);
 
-/// <summary>
-///     Computes one snapshot's editorial highlights and record-book updates from the diff
-///     against the previous sealed snapshot. Pure: every rule that makes the weekly board
-///     lives here.
-///     - Movers rank by PUMBILITY-board rank improvement (a mix without that board, i.e.
-///       Phoenix, gets none). Entering the board counts as a climb from one place below
-///       last week's last, and the gainers card prices the same entry from last week's
-///       floor value — a debut on the board is movement, not an absence of it.
-///     - Boards-climbed counts chart boards where a player improved or newly entered.
-///     - A new #1 must BEAT the all-time record; matching a standing score credits
-///       nothing, while players sharing the record score in the same week co-credit.
-///     - Grade firsts (every band on the ladder, PG on top, level 24+) fire once per chart
-///       per band and once per folder per band; a multi-band jump claims only the highest
-///       band; a folder first absorbs its chart first, and any grade first absorbs its
-///       new-#1. The page leads with the highest-level first of the week.
-///     - A baseline snapshot emits no highlights but still primes both record books.
-/// </summary>
 internal static class HighlightsCalculator
 {
     public const int MoversTaken = 8;
@@ -61,10 +44,6 @@ internal static class HighlightsCalculator
         var (updatedBoardRecords, updatedFolderRecords, beatenBoards) =
             UpdateRecords(input, chartBoards, currentByBoard);
 
-        // The supplemented reading neither writes the record books nor claims anything from
-        // them. World firsts and new #1s are all-time facts about what has ever been played
-        // on a chart, and the mirror only knows that about rows piugame published — so they
-        // stay a property of the official reading, and the books stay single-copy.
         if (!input.IncludeRecordKinds)
         {
             updatedBoardRecords = Array.Empty<BoardRecordRow>();
@@ -84,19 +63,11 @@ internal static class HighlightsCalculator
         return new HighlightsResult(highlights, updatedBoardRecords, updatedFolderRecords);
     }
 
-    /// <summary>
-    ///     The This Week hero's summary rows — the weekly pulse (entry and player counts),
-    ///     first-ever board debuts, the top PUMBILITY value gainers, and the #100/#1000
-    ///     floor marks. Diff-derived editorial like everything else: a rebuild replays them.
-    /// </summary>
     private static IEnumerable<HighlightRow> HeroSummary(HighlightsInput input,
         IReadOnlyDictionary<int, BoardDimension> chartBoards,
         IReadOnlyDictionary<int, IReadOnlyList<PlacementRow>> currentByBoard,
         IReadOnlyDictionary<int, IReadOnlyList<PlacementRow>> previousByBoard)
     {
-        // Debuts: on a chart board now, never on ANY board in any earlier snapshot. Every
-        // debut gets a row, best place first — early weeks will be huge, deliberately, so
-        // the strip can expand to the whole class. The pulse row keeps the total.
         var debuts = Array.Empty<(int PlayerId, int BestPlace)>();
         var debutTotal = 0;
         if (input.PreviouslySeenPlayerIds is { } seen)
@@ -117,8 +88,6 @@ internal static class HighlightsCalculator
             yield return new HighlightRow(HighlightKinds.Debut, i + 1, debuts[i].PlayerId, null, null, null,
                 null, null, null, debuts[i].BestPlace, null, null);
 
-        // The pulse: new and upscored chart-board entries plus the distinct players who
-        // caused them. Place-only shifts (pushed around by others) are not movement.
         if (input.Previous != null)
         {
             var newEntries = 0;
@@ -151,17 +120,11 @@ internal static class HighlightsCalculator
             b.LeaderboardType == LeaderboardTypes.Rating && b.Name == PumbilityBoardName);
         if (pumbility == null || !currentByBoard.TryGetValue(pumbility.Id, out var currentBoard)) yield break;
 
-        // Gainers: the biggest raw PUMBILITY climbs — the movers card ranks by rank-jump,
-        // the hero leads with value gained.
         if (input.Previous != null && previousByBoard.TryGetValue(pumbility.Id, out var previousBoard))
         {
             var previousByPlayer = previousBoard
                 .GroupBy(p => p.PlayerId)
                 .ToDictionary(g => g.Key, g => g.First());
-            // The movers rule priced in PUMBILITY instead of places: someone who was not on
-            // the board last week is measured from its floor, because below the floor is the
-            // only thing the board knows about where they stood. The two cards have to agree
-            // on who arrived from where, or the same week reads two ways.
             var floorValue = previousBoard.Min(p => p.Score);
             var floorPlace = previousBoard.Count + 1;
             var gainers = currentBoard
@@ -182,8 +145,6 @@ internal static class HighlightsCalculator
             }
         }
 
-        // Floor marks: the value holding each landmark rank and its 50x SS level
-        // equivalent, both sides of the week so a held level still shows its rising floor.
         if (input.Scoring == null) yield break;
         var ordered = currentBoard.OrderBy(p => p.Place).ToArray();
         var orderedPrevious = (previousByBoard.TryGetValue(pumbility.Id, out var prevBoard)
@@ -258,12 +219,6 @@ internal static class HighlightsCalculator
             !previousByBoard.TryGetValue(pumbility.Id, out var previous)) yield break;
 
         var previousPlaces = previous.ToDictionary(p => p.PlayerId, p => p.Place);
-        // Entering the board is a climb from off it, counted the way a chart board counts one:
-        // the place below last week's last is where the board says they were, so landing #42
-        // on a board of 1000 credits 959 and landing last credits 1. Excluding them instead
-        // called the biggest rise of the week nothing at all. Renames settle before the diff
-        // runs, so a tag that only changed spelling arrives carrying its own previous place
-        // rather than claiming a climb nobody made.
         var enteredFrom = previous.Count + 1;
         var movers = current
             .Select(p => (Placement: p,
@@ -289,9 +244,6 @@ internal static class HighlightsCalculator
     {
         if (!hasPrevious) yield break;
 
-        // A fresh entry is a climb from off the board: landing #1 on a 50-player board
-        // credits 50 places, landing last credits 1. The row keeps the entered count
-        // (Level) so the display can say which kind of week it was.
         var climbs = new Dictionary<int, (int Boards, int NetPlaces, int Entered)>();
         foreach (var (boardId, placements) in currentByBoard)
         {
@@ -316,10 +268,6 @@ internal static class HighlightsCalculator
             }
         }
 
-        // Net places leads: with entries credited as climbs from off the board, the one
-        // number carries breadth and depth together — a #250→#40 rocket on one board
-        // competes with a hundred shallow climbs. Board count only breaks ties, and the
-        // take is the only cap.
         var ranked = climbs
             .OrderByDescending(kv => kv.Value.NetPlaces).ThenByDescending(kv => kv.Value.Boards)
             .Take(BoardsClimbedTaken)
@@ -334,8 +282,6 @@ internal static class HighlightsCalculator
         IReadOnlyDictionary<int, IReadOnlyList<PlacementRow>> previousByBoard,
         List<BeatenBoard> beatenBoards)
     {
-        // Folder firsts resolve before chart firsts so a folder banner can absorb the
-        // chart-level row for the same achievement.
         var eligible = beatenBoards
             .Where(b => b.Board.Level >= HighlightMinimumLevel)
             .ToArray();
@@ -346,9 +292,6 @@ internal static class HighlightsCalculator
         var folderRows = new List<HighlightRow>();
         foreach (var folderGroup in eligible.GroupBy(b => (b.Board.ChartType!, b.Board.Level!.Value)))
         {
-            // "First ever" spans every mix: the folder's prior band is the best of this
-            // mix's record book and the other mixes' (each banded in its own table) — a
-            // Phoenix-era AA makes a Phoenix 2 re-clear a reclear, not a first.
             var priorRank = priorFolderHighs.TryGetValue(folderGroup.Key, out var high)
                 ? GradeBandLadder.Of(high, input.Mix).Rank
                 : (int?)null;
@@ -358,8 +301,6 @@ internal static class HighlightsCalculator
 
             var folderTop = folderGroup.Max(b => b.NewHigh);
             var (newRank, newBand) = GradeBandLadder.Of(folderTop, input.Mix);
-            // A board record can fall while the folder high stands above it — the folder
-            // first only fires when the folder's own band moved UP.
             if (newRank <= priorRank) continue;
 
             foreach (var beaten in folderGroup.Where(b => b.NewHigh == folderTop))
@@ -374,9 +315,6 @@ internal static class HighlightsCalculator
         var numberOneRows = new List<HighlightRow>();
         foreach (var beaten in eligible.Where(b => !folderFirstBoards.Contains(b.Board.Id)))
         {
-            // Same cross-mix rule per chart: a band already claimed on this chart in any
-            // mix cannot be a world first again — but beating this mix's standing record
-            // still counts below as a new #1.
             var priorRank = GradeBandLadder.Of(beaten.PreviousHigh, input.Mix).Rank;
             if (beaten.Board.ChartId is { } chartId &&
                 crossMix.ChartBandRanks.TryGetValue(chartId, out var crossChartRank))
@@ -385,8 +323,6 @@ internal static class HighlightsCalculator
             if (newRank > priorRank)
                 chartRows.AddRange(ClaimantRows(input, beaten, HighlightKinds.ChartGradeFirst, newBand,
                     previousByBoard));
-            // A perfect that isn't a first (the chart's PG lives on another mix) tells no
-            // dethroning story either — tying the ceiling never lists as a new #1.
             else if (beaten.NewHigh < 1_000_000)
                 numberOneRows.AddRange(ClaimantRows(input, beaten, HighlightKinds.NewNumberOne, null,
                     previousByBoard));
@@ -410,8 +346,6 @@ internal static class HighlightsCalculator
             ? previous.Where(p => p.Place == 1).OrderBy(p => p.PlayerId).Select(p => (int?)p.PlayerId)
                 .FirstOrDefault()
             : null;
-        // Same-week rule: everyone sharing the new record score co-credits; later ties
-        // never re-fire because the record book already holds the score.
         return current.Where(p => (int)p.Score == beaten.NewHigh)
             .Select(p => new HighlightRow(kind, 0, p.PlayerId,
                 dethroned == p.PlayerId ? null : dethroned, beaten.Board.Id, beaten.Board.ChartId,

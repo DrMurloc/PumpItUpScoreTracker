@@ -1,12 +1,5 @@
 namespace ScoreTracker.Translations.Contracts;
 
-/// <summary>
-///     <paramref name="ClientConfigured" /> is the first thing the page shows: false means no
-///     <c>ClaudeApi:ApiKey</c> is set and the pipeline is parked — the deliberate default.
-///     <paramref name="RollingSpendUsd" /> is 30-day actual usage from completed batches;
-///     <paramref name="InFlightEstimateUsd" /> covers submitted-but-unfinished work, because the
-///     ceiling has to see money that is committed but not yet billed.
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed record TranslationPipelineStatusRecord(
     bool ClientConfigured,

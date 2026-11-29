@@ -13,11 +13,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     The prevalence arithmetic (docs/design/pumbility-overhaul.md D33): a peer's #1 chart is
-///     worth 50 and their #50 is worth 1, holders are counted, and the score statistics read the
-///     peers who scored a chart with the projection's own floor.
-/// </summary>
 public sealed class PumbilityPeerPoolsTests
 {
     private static IReadOnlySet<PeerVoice> Voices(params Guid[] ids) =>
@@ -26,10 +21,9 @@ public sealed class PumbilityPeerPoolsTests
     private static readonly ScoringConfiguration Scoring = ScoringConfiguration.PumbilityScoring(MixEnum.Phoenix2, false);
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-016")]
     public void AChartAtTheTopOfAPoolScoresFiftyAndAtTheBottomScoresOne()
     {
-        // One peer, fifty-two priced charts spread over levels and grades. The pool is the fifty
-        // highest-priced, ties broken by chart id as the builder breaks them.
         var charts = Enumerable.Range(0, 52).Select(i => Chart(24 - i / 4)).ToArray();
         var peer = Guid.NewGuid();
         var records = charts.Select((c, i) => Score(peer, c.Id, 990_000 - i * 1_000)).ToArray();
@@ -45,13 +39,13 @@ public sealed class PumbilityPeerPoolsTests
         Assert.Equal(50, summary.Charts[expected[0]].Points);
         Assert.Equal(1, summary.Charts[expected[49]].Points);
         Assert.Equal(expected.Take(50).ToHashSet(), summary.Pools[PeerVoice.Account(peer)]);
-        // The two that fell outside the fifty are scored, not held — and one scorer earns no row.
         Assert.False(summary.Charts.ContainsKey(expected[50]));
         Assert.False(summary.Charts.ContainsKey(expected[51]));
         Assert.Equal(1275, summary.Charts.Values.Sum(c => c.Points));
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-016")]
     public void PointsAndHoldersSumAcrossPeersAndEveryPeerCastsTheSameVote()
     {
         var shared = Chart(22);
@@ -68,7 +62,6 @@ public sealed class PumbilityPeerPoolsTests
 
         var summary = PumbilityPeerPools.Build(records, Voices(a, b), catalog, Scoring);
 
-        // A's pool: shared (#1, 50) then onlyA (#2, 49). B's: onlyB (#1, 50) then shared (#2, 49).
         Assert.Equal(2, summary.Charts[shared.Id].Holders);
         Assert.Equal(99, summary.Charts[shared.Id].Points);
         Assert.Equal(1, summary.Charts[onlyA.Id].Holders);
@@ -100,6 +93,7 @@ public sealed class PumbilityPeerPoolsTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-022")]
     public void AProjectedGradeNeedsFiveScoresAndReadsEveryScorerNotJustHolders()
     {
         var chart = Chart(22);
@@ -107,7 +101,6 @@ public sealed class PumbilityPeerPoolsTests
         var catalog = fillers.Append(chart).ToDictionary(c => c.Id);
         var scores = new[] { 940_000, 985_000, 962_000, 990_000, 975_000 };
         var peers = scores.Select(_ => Guid.NewGuid()).ToArray();
-        // Four peers hold it. The fifth scored it too, but fifty stronger charts fill their pool.
         var records = peers.SelectMany((p, i) => i < 4
             ? new[] { Score(p, chart.Id, scores[i]) }
             : fillers.Select(f => Score(p, f.Id, 999_000)).Append(Score(p, chart.Id, scores[i]))).ToArray();
@@ -118,13 +111,10 @@ public sealed class PumbilityPeerPoolsTests
         Assert.Equal(4, entry.Holders);
         Assert.Equal(5, entry.Scored);
         Assert.False(summary.Pools[PeerVoice.Account(peers[4])].Contains(chart.Id));
-        // Midpoint-convention quantiles over 940 / 962 / 975 / 985 / 990k — the estimator's own
-        // arithmetic, read on demand at any rung (D51, D52).
         Assert.Equal(975_000, (int)entry.ProjectedAt(PeerEstimator.Median)!.Value);
         Assert.Equal(956_500, (int)entry.ProjectedAt(PeerEstimator.LowerQuartile)!.Value);
         Assert.Equal(986_250, (int)entry.ProjectedAt(PeerEstimator.UpperQuartile)!.Value);
 
-        // Four scorers: held, so it appears — but no opinion at any rung.
         var four = PumbilityPeerPools.Build(records.Where(r => r.UserId != peers[4]).ToArray(),
             Voices(peers.Take(4).ToArray()), catalog, Scoring);
         Assert.Equal(4, four.Charts[chart.Id].Scored);
@@ -133,10 +123,9 @@ public sealed class PumbilityPeerPoolsTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-018")]
     public void AChartNobodyHoldsAppearsOnlyOnceFiveHaveScoredIt()
     {
-        // A level-9 chart prices at zero on Phoenix 2 and can hold no pool slot, so it is a chart
-        // the peers scored and nobody holds: it earns a row only once five of them have.
         var low = Chart(9);
         var catalog = new Dictionary<Guid, Chart> { [low.Id] = low };
         var peers = Enumerable.Range(0, 5).Select(_ => Guid.NewGuid()).ToArray();
@@ -152,6 +141,7 @@ public sealed class PumbilityPeerPoolsTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-018")]
     public void ALevelIsInReachWhenAtLeastHalfThePeersHoldingAnythingKeepAChartOfIt()
     {
         var s20 = Chart(20);
@@ -161,8 +151,6 @@ public sealed class PumbilityPeerPoolsTests
         var catalog = new[] { s20, s21, otherS21, s23 }.ToDictionary(c => c.Id);
         var peers = Enumerable.Range(0, 4).Select(_ => PeerVoice.Account(Guid.NewGuid())).ToArray();
 
-        // Every peer keeps an S20. Two keep an S21, different ones: exactly half, and it is the
-        // level that counts. One keeps an S23, a quarter. A chart outside the catalog has no level.
         var summary = Summary(peers,
             new[] { s20.Id, s21.Id, s23.Id, Guid.NewGuid() },
             new[] { s20.Id, otherS21.Id },
@@ -179,7 +167,6 @@ public sealed class PumbilityPeerPoolsTests
         var catalog = new Dictionary<Guid, Chart> { [s22.Id] = s22 };
         var peers = Enumerable.Range(0, 3).Select(_ => PeerVoice.Account(Guid.NewGuid())).ToArray();
 
-        // One peer keeps an S22 and two hold nothing: one of the one peer holding anything.
         var summary = Summary(peers, new[] { s22.Id }, Array.Empty<Guid>(), Array.Empty<Guid>());
 
         Assert.Equal(new[] { 22 }, PumbilityPeerPools.LevelsInReach(summary, catalog).ToArray());
@@ -200,6 +187,7 @@ public sealed class PumbilityPeerPoolsTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-004")]
     public void AFiftyIsInPoolOrderWithWhatEachChartIsWorthAndHoldsTheChartsTheCountHolds()
     {
         var charts = Enumerable.Range(0, 52).Select(i => Chart(24 - i / 4)).ToArray();
@@ -220,6 +208,7 @@ public sealed class PumbilityPeerPoolsTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-003")]
     public void ABoardPeersChartIsPricedAtItsScoresPlateAndAPeerWithNothingPriceableHasAnEmptyFifty()
     {
         var s22 = Chart(22);
@@ -236,7 +225,6 @@ public sealed class PumbilityPeerPoolsTests
         Assert.Empty(fifties[idle]);
     }
 
-    /// <summary>A summary holding exactly these pools, one per peer in order, and no chart statistics.</summary>
     private static PeerPoolSummary Summary(PeerVoice[] peers, params Guid[][] pools)
     {
         return new PeerPoolSummary(peers.ToHashSet(),

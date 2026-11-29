@@ -6,19 +6,6 @@ using ScoreTracker.Data.Persistence;
 
 namespace ScoreTracker.CommunityTools.Infrastructure;
 
-/// <summary>
-///     A tool's webhook secrets, read only where they are needed.
-///     <para>
-///         Deliberately not on <c>IToolRepository</c>: a query that returns a Tool must not double as
-///         a way to read what a maker authenticates by, and keeping these on their own port is what
-///         makes that obvious rather than a matter of remembering.
-///     </para>
-///     <para>
-///         The two are stored differently because they run in opposite directions — the outbound
-///         header encrypted because we resend it, the verification secret hashed because we only
-///         ever compare. See <see cref="WebhookSecrets" /> for why they must never be one value.
-///     </para>
-/// </summary>
 internal sealed class EFToolSecretReader : IToolSecretReader
 {
     private readonly IDbContextFactory<ChartAttemptDbContext> _factory;

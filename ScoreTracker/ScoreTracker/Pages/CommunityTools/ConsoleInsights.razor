@@ -8,17 +8,8 @@
 @using ScoreTracker.Web.Services
 <PageTitle>@L["Developers"]</PageTitle>
 
-@* What this tool is doing. Last in the nav, because checking on something is not what brings a
-   maker here the first time.
-
-   Every card is conditional on the thing it measures existing. A listing-only tool has no key and
-   no endpoint and is not unfinished; an unlisted tool has no directory numbers because it is not in
-   the directory. A card that would read zero forever is a card that should not be drawn. *@
-
 <ToolConsoleFrame Section="insights" ToolId="ToolId" Context="tool">
     <div class="ct-cards">
-        @* Only when it is actually listed — directory numbers for a tool nobody can browse to are
-           zeroes that look like failure. *@
         @if (tool.Visibility == ToolVisibility.Public)
         {
             <ConsoleCard Title=@L["Directory"].Value
@@ -116,8 +107,6 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        // A visitor who is not signed in is sent to sign in by the frame; this read would refuse them
-        // before the frame got the chance.
         if (!CurrentUser.IsLoggedIn) return;
 
         _summary = await Mediator.Send(new GetToolActivitySummaryQuery(ToolId));
@@ -129,7 +118,6 @@
         is ToolActivityKind.DeliverySucceeded or ToolActivityKind.DeliveryTimedOut
         or ToolActivityKind.DeliveryRejected or ToolActivityKind.DeliveryUnreachable;
 
-    /// <summary>The console's closed vocabulary — never a framework string, never an exception.</summary>
     private string ActivityLabel(ToolActivityRecord row) => row.Kind switch
     {
         ToolActivityKind.DeliverySucceeded => L["Delivered"].Value,

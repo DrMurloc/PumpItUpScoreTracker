@@ -9,30 +9,19 @@
 @inject ICurrentUserAccessor CurrentUser
 @implements IDisposable
 
-@* The standard widget frame (§2.3): the host owns the card chrome, the title, the
-   per-cell error boundary, the unknown-type fallback, and the edit-mode controls —
-   widget components render bodies only, so every widget wears identical chrome. *@
-
 <div class="dash-widget @(EditMode ? "dash-widget-editing" : "")">
     <div class="dash-widget-head">
         @if (EditMode)
         {
-            @* Decorative drag affordance (desktop pointer only) — the arrows are the
-               accessible path and the mobile path (D3/D6). *@
             <span class="dash-drag-handle" aria-hidden="true">⠿</span>
         }
         <span class="dash-widget-title">@TitleText</span>
         @if (!EditMode && _headerSlot.Content != null)
         {
-            @* Header slot (§2.3): a widget may push content — its selected chart, a freshness
-               stamp — into the title bar to reclaim body space. Suppressed in edit mode so the
-               edit controls keep the bar to themselves. *@
             <span class="dash-head-slot">@_headerSlot.Content</span>
         }
         @if (_descriptor?.RefreshIcon != null && (_descriptor.ShowRefresh?.Invoke(Widget.ConfigJson) ?? true))
         {
-            @* Header refresh (owner, round 5): bumps RefreshToken so the widget reloads
-               without spending body space on a meta row. *@
             <span class="dash-head-action">
                 <MudIconButton Size="Size.Small" Icon="@_descriptor.RefreshIcon"
                                title="@L[_descriptor.RefreshTitleKey ?? _descriptor.NameKey]"
@@ -80,13 +69,6 @@
         }
         else if (!SupportsMix)
         {
-            @* Most widgets read normalized Phoenix scoring — a competitive level, a Pumbility
-               pool, a weekly board — and none of that exists in a mix whose scores are era-scale
-               numbers with a letter grade. The widget says so and stays put rather than
-               vanishing: a dashboard the player built should still be theirs when they come
-               back, and a card that disappears on one mix and returns on another reads as a
-               bug. Quick Record, Import Scores and By-Level Breakdown declare every mix and
-               never land here. *@
             <div class="dash-widget-message">
                 <MudText Typo="Typo.body2">@L["Not available on {0}.", EffectiveMix.GetName()]</MudText>
             </div>
@@ -113,7 +95,6 @@
 
     [Parameter] public HomePageWidgetRecord Widget { get; set; } = null!;
 
-    /// <summary>Resolved per D13: widget config override → page default → current mix.</summary>
     [Parameter] public MixEnum EffectiveMix { get; set; }
 
     [Parameter] public bool EditMode { get; set; }
@@ -125,41 +106,22 @@
     [Parameter] public EventCallback OnRemove { get; set; }
     [Parameter] public EventCallback OnConfigure { get; set; }
 
-    /// <summary>
-    ///     The standing rule (field-test round 1): chart rows/cards inside widgets open
-    ///     the shared ChartDetailsDialog. The page owns the dialog; widgets just raise.
-    ///     Suggestion widgets stamp their category on the context for dialog feedback.
-    /// </summary>
     [Parameter] public EventCallback<ChartClickContext> OnChartClick { get; set; }
 
     private WidgetDescriptor? _descriptor;
     private int _refreshToken;
     private IDictionary<string, object> _parameters = new Dictionary<string, object>();
 
-    // Auto-refresh subscriptions (opt-in per descriptor); held for the host's lifetime.
     private IDisposable? _importSubscription;
     private IDisposable? _statsSubscription;
     private bool _subscribed;
     private bool _refreshDeferred;
     private bool _disposed;
 
-    /// <summary>
-    ///     Which queued reload is still the current one. A pending debounce carries the
-    ///     generation it was queued at and stands down if anything has superseded it — another
-    ///     event, a manual refresh, or disposal. Every read and write happens on the renderer's
-    ///     dispatcher, so a plain int is sufficient and there is nothing to dispose.
-    /// </summary>
     private int _refreshGeneration;
 
-    /// <summary>
-    ///     Refresh events arrive in clusters (per-mix recalcs; import-terminal then stats), and
-    ///     every bump tears through a reload — one reload per cluster is enough. Two seconds is
-    ///     a judgment call, not a tuned constant: long enough to swallow a cluster, short enough
-    ///     that the refresh still reads as immediate. Settable for tests only.
-    /// </summary>
     internal static TimeSpan RefreshDebounce { get; set; } = TimeSpan.FromSeconds(2);
 
-    // Header slot (§2.3): opt-in title-bar real estate a widget can push a fragment into.
     private WidgetHeaderSlot _headerSlot = null!;
 
     protected override void OnInitialized()
@@ -173,18 +135,11 @@
                                     : L[_descriptor.DynamicNameKey?.Invoke(Widget.ConfigJson)
                                         ?? _descriptor.NameKey].Value);
 
-    /// <summary>
-    ///     Whether this widget declares the mix it is about to render in. The descriptors have
-    ///     carried SupportedMixes since the registry was written; nothing read it, so every
-    ///     widget rendered on every mix and the Phoenix-only ones came up empty or worse.
-    /// </summary>
     private bool SupportsMix => _descriptor == null || _descriptor.SupportedMixes.Contains(EffectiveMix);
 
     protected override void OnParametersSet()
     {
         _descriptor = WidgetRegistry.TryGet(Widget.WidgetType);
-        // A refresh that landed mid-arrange waited (§2.3: nothing reloads the grid while it
-        // is being rearranged); leaving edit mode is when it cashes in.
         if (!EditMode && _refreshDeferred)
         {
             _refreshDeferred = false;
@@ -197,20 +152,11 @@
 
     private void Refresh()
     {
-        // Any queued auto-reload is now moot: this IS the reload. Without standing them down,
-        // a shuffle pressed inside the debounce window is silently re-rolled seconds later and
-        // the picks the player just asked for are thrown away.
         _refreshGeneration++;
         _refreshToken++;
-        // Self-triggered change: OnParametersSet won't re-run, rebuild by hand.
         _parameters = BuildParameters();
     }
 
-    // Two auto-refresh signals, each opt-in per descriptor (owner, 2026-08-30): a widget that
-    // reads the scores themselves reloads the moment the import finishes saving; the few whose
-    // data IS the post-batch analysis (stored ratings, level history, projection-fed gains)
-    // reload when that lands instead. Routed by user topic, so only this viewer's import
-    // triggers it.
     private void EnsureRefreshSubscriptions()
     {
         if (_subscribed || _descriptor == null || !CurrentUser.IsLoggedIn) return;
@@ -223,14 +169,8 @@
             _statsSubscription = UiHub.Subscribe<PlayerStatsUpdatedEvent>(topic, OnPlayerStats);
     }
 
-    // The hub invokes handlers on the publisher's thread, so both of these hop to the
-    // dispatcher before touching anything: the queue is a check-then-assign, and two events
-    // arriving together off two threads could otherwise each install a live timer — defeating
-    // the coalescing in exactly the burst case it exists for. The hub swallows handler
-    // exceptions, so a torn-down circuit here is already harmless.
     private Task OnImportStatus(ImportStatusUpdatedEvent e)
     {
-        // Only the terminal status — the per-chart progress ticks would thrash the reload.
         if (e.Status != "Charts finished saving") return Task.CompletedTask;
         return InvokeAsync(QueueRefresh);
     }
@@ -240,7 +180,6 @@
         return InvokeAsync(QueueRefresh);
     }
 
-    // Coalesce: each event supersedes the last, so a burst folds into one reload.
     private void QueueRefresh()
     {
         if (_disposed) return;
@@ -254,7 +193,6 @@
         {
             await InvokeAsync(() =>
             {
-                // Superseded while we waited — by a newer event, a manual refresh, or disposal.
                 if (_disposed || generation != _refreshGeneration) return;
                 if (EditMode)
                 {
@@ -267,7 +205,6 @@
         }
         catch (ObjectDisposedException)
         {
-            // Raced the circuit's teardown — nothing left to refresh.
         }
     }
 
@@ -279,9 +216,6 @@
 
     public void Dispose()
     {
-        // Unsubscribe BEFORE standing the queue down: the other order leaves a window where a
-        // late event queues a reload that nothing will ever supersede, which then wakes up
-        // pointing at a torn-down renderer.
         _importSubscription?.Dispose();
         _statsSubscription?.Dispose();
         _disposed = true;
@@ -290,7 +224,6 @@
 
     private IDictionary<string, object> BuildParameters()
     {
-        // Every widget component declares these five — the render contract (§2.2).
         return new Dictionary<string, object>
         {
             ["Widget"] = Widget,

@@ -47,7 +47,6 @@ internal sealed class EFPlayerMilestoneRepository : IPlayerMilestoneRepository
         return (await database.Set<PlayerMilestoneEntity>()
                 .Where(e => e.UserId == userId && e.MixId == mixId && e.OccurredAt >= since && e.OccurredAt <= until)
                 .ToArrayAsync(cancellationToken))
-            // Unknown kinds (from a future version's rows) are skipped rather than thrown on.
             .Select(e => Enum.TryParse<MilestoneKind>(e.Kind, out var kind)
                 ? new PlayerMilestoneRecord(kind, e.SessionId, e.OccurredAt, e.OldValue, e.NewValue, e.Title,
                     e.Detail)

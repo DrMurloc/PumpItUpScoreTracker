@@ -13,10 +13,6 @@
 
 <PageTitle>@L["Translations"]</PageTitle>
 
-@* The pipeline's one pane of glass: backlog, spend against the ceiling, failures, and the two
-   levers. Drain now publishes the same triggers the schedule does — catch-up must not drift from
-   the nightly path — and re-translation quotes its cost before a single token is spent. *@
-
 <MudBreadcrumbs Items="_crumbs" Class="pa-0 mb-2"></MudBreadcrumbs>
 <MudText Typo="Typo.h4" Class="mb-1">@L["Translations"]</MudText>
 
@@ -85,8 +81,6 @@ else
         }
         else
         {
-            @* The quote renders in place and the commitment is a second, separate press — nothing
-               here spends money on one click. *@
             <MudButton Color="Color.Error" Variant="Variant.Filled" Disabled="_working"
                        data-testid="translations-retranslate-confirm" OnClick="RetranslateAll">
                 @L["Re-queue {0} texts, about {1} — confirm", _estimate.TranslatedCount, Usd(_estimate.EstimatedUsd)]
@@ -101,8 +95,6 @@ else
     {
         <div class="d-flex align-center gap-3 mb-2">
             <MudText Typo="Typo.h6">@L["Recent failures"]</MudText>
-            @* Failed must not be a dead end whose only exit is the author editing. The re-queued
-               texts spend against the ceiling on the coming nights like any other pending work. *@
             <MudButton Size="Size.Small" Color="Color.Warning" Variant="Variant.Outlined" Disabled="_working"
                        data-testid="translations-retry-failed" OnClick="RetryFailed">@L["Retry failed"]</MudButton>
         </div>
@@ -202,10 +194,6 @@ else
         _status = await Mediator.Send(new GetTranslationPipelineStatusQuery());
     }
 
-    /// <summary>
-    ///     The same two triggers the schedule publishes, deliberately — catch-up that ran its own
-    ///     code path would drift from the nightly one. Submit still honours the ceiling.
-    /// </summary>
     private async Task DrainNow()
     {
         _working = true;

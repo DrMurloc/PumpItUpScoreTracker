@@ -5,14 +5,6 @@ using ScoreTracker.EventCompetition.Infrastructure.Entities;
 
 namespace ScoreTracker.EventCompetition.Wiring;
 
-/// <summary>
-///     Registers the Event Competition entities with the single <see cref="ChartAttemptDbContext" />
-///     (ADR-001 D4). Table names are pinned because they used to come from the context's
-///     deleted DbSet property names; the default-value blocks moved verbatim from the
-///     context's OnModelCreating. The Match subsystem's entities (Match, MatchLink,
-///     RandomSettings, TournamentPlayer, TournamentMachine) stay in ScoreTracker.Data —
-///     they are C5-gated for deletion, not part of this vertical.
-/// </summary>
 public sealed class EventCompetitionModelContribution : IDbModelContribution
 {
     public void Contribute(ModelBuilder modelBuilder)
@@ -61,9 +53,6 @@ public sealed class EventCompetitionModelContribution : IDbModelContribution
             .Property(e => e.ChartPlayCount)
             .HasDefaultValue(3);
 
-        // The MoM tables (docs/design/march-of-murlocs.md §6). One linear cascade chain:
-        // Season → Board → Session → SessionChart, so pruning an empty season (D13) and
-        // purging an account's sessions each take their children with them.
         modelBuilder.Entity<MoMSeasonEntity>().ToTable("MoMSeason");
         modelBuilder.Entity<MoMSeasonEntity>()
             .HasIndex(s => new { s.Year, s.Quarter })

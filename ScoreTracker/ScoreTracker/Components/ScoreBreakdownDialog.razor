@@ -8,12 +8,6 @@
 @implements IAsyncDisposable
 @inject IJSRuntime JS
 
-@* One recorded play, told the way the Score Calculator tells a typed one: where the score
-   came from, where the loss went — different questions, deliberately both — and how close the
-   next letter was (D44). The bars and the walk are score-breakdown.js, the same module the
-   calculator page runs, fed by the same engine-emitted constants; this component owns only
-   the frame and the play's identity. Stage breaks never reach here — a partial run has no
-   story against 1,000,000 — the caller gates, and the null-score guard below agrees. *@
 <MudDialog Visible="Visible" VisibleChanged="VisibleChanged" Options="_options" Class="score-breakdown-dialog">
     <DialogContent>
         @if (Chart != null && Judgements != null && Score != null)
@@ -32,10 +26,6 @@
                                     Plate="Plate" ShowScore="true" OneLine="true"></ScoreBreakdown>
                 </div>
                 <JudgementStrip Judgements="Judgements"></JudgementStrip>
-                @* The module writes into these; empty until the circuit fills them, which is
-                   also their honest no-JS state. sc-bars is the calculator page's own container
-                   class — the grid gap between the two bars comes from it, so the surfaces
-                   space identically. *@
                 <div @ref="_bars" class="sc-bars sbdlg-bars"></div>
                 <div @ref="_next" class="sc-next sbdlg-next"></div>
             </div>
@@ -44,8 +34,6 @@
     <DialogActions>
         @if (Chart != null && Judgements != null)
         {
-            @* A real link into the calculator with this play's counts — typing over them there
-               works exactly as if they had been typed first (§7.3). *@
             <MudButton Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Calculate"
                        Href="@CalculatorLink">@L["Open in the Score Calculator"]</MudButton>
         }
@@ -56,9 +44,6 @@
 </MudDialog>
 
 @code {
-    // MaxWidth.False on purpose — the ChartDetailsDialog precedent: charts.scss forces
-    // `.mud-dialog-width-sm { max-width: none !important }`, so the cap lives in site.css
-    // under this dialog's own class instead.
     private readonly DialogOptions _options = new()
         { CloseOnEscapeKey = true, FullWidth = true, MaxWidth = MaxWidth.False };
 
@@ -79,7 +64,6 @@
     [Parameter] public JudgementCounts? Judgements { get; set; }
     [Parameter] public DateTimeOffset? PlayedAt { get; set; }
 
-    /// <summary>Already localized by the caller — the sessions page owns its source words.</summary>
     [Parameter] public string? SourceLabel { get; set; }
 
     private string? SubLine => (SourceLabel, PlayedAt) switch
@@ -98,8 +82,6 @@
 
     protected override void OnParametersSet()
     {
-        // Closing unmounts the content and its element references die with it, so the next
-        // opening must fill again even for the same play.
         if (!Visible) _renderedKey = null;
     }
 
@@ -108,22 +90,16 @@
         if (!Visible || Chart == null || Judgements == null || Score == null) return;
         var key = $"{Chart.Id}|{Mix}|{Score}|{Judgements}";
         if (key == _renderedKey) return;
-        // Set before the awaits: filling re-renders through MudBlazor, and a second pass
-        // arriving mid-fill must not start a competing one.
         _renderedKey = key;
 
         _module ??= await JS.InvokeAsync<IJSObjectReference>("import", "./js/score-breakdown.js");
         if (_module == null) return;
-        // The engine closes over a mix, and the hero can be reselected across mixes — so it
-        // rebuilds per fill rather than caching a stale one.
         if (_engine != null) await _engine.DisposeAsync();
         _engine = await _module.InvokeAsync<IJSObjectReference>("createScoreBreakdown",
             JsonSerializer.Deserialize<JsonElement>(ScoreCalculatorModel.EngineConstantsJson),
             Mix.ToString(), CultureInfo.CurrentCulture.Name);
         if (_engine == null) return;
 
-        // The recorded score, not the engine's recomputation: the header and the bars must
-        // agree, and the engine can sit a point off on some floors (§7.3).
         var play = new
         {
             p = Judgements.Perfects, gr = Judgements.Greats, gd = Judgements.Goods,
@@ -166,7 +142,6 @@
         }
         catch (JSDisconnectedException)
         {
-            // The circuit is gone and took the module with it.
         }
     }
 }

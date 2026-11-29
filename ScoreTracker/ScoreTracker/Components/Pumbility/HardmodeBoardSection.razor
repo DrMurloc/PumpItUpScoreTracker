@@ -16,13 +16,6 @@
 @inject IUserReader Users
 @inject CommunityGlowReader Glow
 
-@* The Hardmode leaderboard (docs/design/hardmode-leaderboard.md §4), on the board the site
-   already has: the olb-grid row template, which sheds Held at 600px and the playstyle chip at
-   500px, with the rank coloured by percentile through the rarity ramp.
-
-   Two populations, two tabs, never one ranked list. The top of the official boards plays
-   everything and would sit in the same places on both; a board player has no site profile to
-   open, and their rows carry the * the rivals and chart boards already use for mirrored data. *@
 <section class="pmb-block">
     <div class="pmb-block-head">
         <h2 class="pmb-block-title">@L["Hardmode leaderboard"]</h2>
@@ -78,8 +71,6 @@
     }
     else
     {
-        @* One grid template drives every row, so the columns line up down the board and the row
-           sheds a whole column at a time as it narrows. *@
         <div class="olb-rank-cards"
              style="--olb-grid-cols:40px minmax(150px,1.7fr) 1fr .8fr 1fr;--olb-grid-cols-600:40px minmax(140px,1.7fr) 1fr 1fr;--olb-grid-cols-500:34px minmax(96px,1fr) 1fr">
             <div class="olb-grid-head">
@@ -141,15 +132,6 @@
         Official
     }
 
-    /// <summary>
-    ///     One row shape for both populations, so the markup has no branch beyond the identity:
-    ///     a site row opens a profile, a board row carries the mirror's asterisk.
-    /// </summary>
-    /// <summary>
-    ///     One row shape for both populations. <paramref name="User" /> is a site account and
-    ///     <paramref name="Board" /> a mirrored board player; exactly one of them is set, and
-    ///     which one is the only branch the markup makes.
-    /// </summary>
     private sealed record Row(int Place, string Name, User? User, OfficialPlayerRecord? Board,
         double Hardmode, int Held, RecapPlayerType? PlayerType, string Glow);
 
@@ -157,7 +139,6 @@
 
     [Parameter] public ChartType? Pool { get; set; }
 
-    /// <summary>The viewer's own standing in the selected pool, for the strip above the board.</summary>
     [Parameter] public HardmodePoolTotals? Standing { get; set; }
 
     private Source _source = Source.Site;
@@ -174,10 +155,6 @@
         _ => L["All"]
     };
 
-    /// <summary>
-    ///     The standing's color, through the same place rule as the rows. A rank whose field has not
-    ///     come back is read as a field of its own size.
-    /// </summary>
     private string StandingStyle => Standing is { Rank: { } rank }
         ? ThemeScales.PlaceStyle(rank, Standing.Field ?? rank)
         : string.Empty;
@@ -190,11 +167,6 @@
 
     private IEnumerable<Row> Page => Rows.Skip((Math.Min(_page, PageCount) - 1) * PageSize).Take(PageSize);
 
-    /// <summary>
-    ///     Blazor calls this on every parent render, whether or not a parameter moved — and opening
-    ///     or closing a chart dialog re-renders the page. Unguarded, every card click tore the board
-    ///     down to a skeleton and re-issued five queries. The sibling lists guard the same way.
-    /// </summary>
     protected override async Task OnParametersSetAsync()
     {
         if (_loadedFor == (Mix, Pool, _source)) return;
@@ -226,9 +198,6 @@
 
     private async Task<IReadOnlyList<Row>> SiteRows()
     {
-        // The viewer travels with the query: the board is built for them, private accounts off
-        // it except their own (D17). The places that come back are places among what they may
-        // see, which is what lets the standing strip above agree with the rows.
         var me = CurrentUser.IsLoggedIn ? CurrentUser.User.Id : (Guid?)null;
         var board = await Mediator.Send(new GetHardmodeBoardQuery(Mix, Pool, me));
         var rows = board.Rows;
@@ -237,10 +206,6 @@
         var rivals = await Glow.GetMyRivalIds(Mix);
         var clubmates = await Glow.GetMyCommunityMemberIds();
 
-        // Playstyle is the recap's banding over the player's top-PUMBILITY average, and
-        // SkillScore IS that average — the same read the community rankings make. The
-        // thresholds live in RecapPlayerTypeCalculator and are read, never restated here, which
-        // is what let this board pick up Phoenix 2's own cuts by passing the mix.
         var types = (await Mediator.Send(new GetPlayersStatsQuery(ids, Mix)))
             .Where(s => s.ClearCount >= RecapPlayerTypeCalculator.MinimumScores && (int)s.SkillScore > 0)
             .ToDictionary(s => s.UserId,
@@ -259,19 +224,12 @@
         var rows = await Mediator.Send(new GetOfficialHardmodeBoardQuery(Mix, Pool));
         var rivalTags = await Glow.GetMyRivalTags(Mix);
 
-        // The board players' playstyle is the rankings hub's own — it computes it from the
-        // mirrored top 50 and caches the census, so this is a contract read rather than a
-        // second census. Keyed by board player id, which is what a Hardmode row carries.
         var rankings = await Mediator.Send(new GetOfficialRankingsQuery(Mix, RankingsType));
         var types = rankings.Rankings
             .Where(r => r.PlayerType != null)
             .GroupBy(r => r.Player.PlayerId)
             .ToDictionary(g => g.Key, g => g.First().PlayerType);
 
-        // Tags, not ids: this is the one place a rival with no site account is a ROW rather than
-        // an absence, and a Hardmode board row carries no UserId to match on either way. Neither
-        // "you" nor a clubmate can appear here — the census excludes every linked player, so a
-        // viewer's own account is on the PIU Scores tab and never on this one.
         return rows.Select(r => new Row(r.Place, r.Player.Username, null, r.Player, r.Hardmode, r.Held,
                 types.TryGetValue(r.Player.PlayerId, out var type) ? type : null,
                 CommunityGlowReader.RowClass(false, rivalTags.Contains(r.Player.Username), false,
@@ -279,7 +237,6 @@
             .ToArray();
     }
 
-    /// <summary>The rankings board this pool corresponds to, in that query's own vocabulary.</summary>
     private string RankingsType => Pool switch
     {
         ChartType.Single => "Singles",

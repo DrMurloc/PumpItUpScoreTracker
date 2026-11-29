@@ -5,18 +5,6 @@ using ScoreTracker.PlayerProgress.Contracts.Events;
 
 namespace ScoreTracker.Communities.Application;
 
-/// <summary>
-///     Indexes a stored significant-win event against the winner's communities
-///     (docs/design/rivals.md §4.2). Writes no wins: the payload lives once in PlayerProgress, and
-///     this only records who may see it.
-///     <para>
-///         An event rather than a direct call because the capture moved out of this vertical —
-///         PlayerProgress cannot write Communities' table, and Communities needs nothing from the
-///         payload to index it.
-///     </para>
-///     Failure-isolated for the same reason the capture is: a missing index row costs one feed
-///     entry, and nothing upstream should care.
-/// </summary>
 internal sealed class CommunityHighlightIndexSaga : IConsumer<PlayerHighlightsStoredEvent>
 {
     private readonly ICommunityHighlightRepository _highlights;

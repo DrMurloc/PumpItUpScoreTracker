@@ -5,26 +5,12 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Domain.Models;
 
-/// <summary>
-///     A community of players ranked on piuscores data. For non-regional communities this is a
-///     rich aggregate: role and permission changes go through its methods, each of which
-///     authorizes the acting user and throws <see cref="CommunityPermissionException" /> on a
-///     violation — authorization lives here, not in handlers. Regional/World communities are
-///     ownerless (<see cref="OwnerId" /> = <see cref="Guid.Empty" />) and carry no roles, so every
-///     management method throws for them.
-///
-///     Membership itself (<see cref="MemberIds" />, <see cref="InviteCodes" />,
-///     <see cref="Channels" />) stays a mutable projection the join/leave/create flows write
-///     directly; the role/permission/ban overlays add standing on top of it.
-/// </summary>
 public sealed class Community : UserGroup
 {
     public const CommunityPermission DefaultAdminPermissionsSeed =
         CommunityPermission.ManageInviteLinks | CommunityPermission.ManageUsers |
         CommunityPermission.ManageChannelSubscriptions | CommunityPermission.ModerateComments;
 
-    // Role overlays on top of MemberIds. Admins and their permissions; who granted them; the
-    // banned set (retained to block rejoin); optional join timestamps hydrated from storage.
     private readonly Dictionary<Guid, CommunityPermission> _adminPermissions = new();
     private readonly Dictionary<Guid, Guid?> _grantedBy = new();
     private readonly HashSet<Guid> _banned = new();
@@ -50,11 +36,6 @@ public sealed class Community : UserGroup
         IsRegional = isRegional;
     }
 
-    /// <summary>
-    ///     Hydration constructor (repository): explicit member standings, default admin
-    ///     permissions, and notification language. Banned members do not appear in
-    ///     <see cref="MemberIds" /> but are retained in the ban set.
-    /// </summary>
     public Community(Name name, Guid ownerId, CommunityPrivacyType privacyType,
         IEnumerable<CommunityMember> members,
         IEnumerable<ChannelConfiguration> channels,
@@ -84,7 +65,7 @@ public sealed class Community : UserGroup
                     _adminPermissions[member.UserId] = member.Permissions;
                     _grantedBy[member.UserId] = member.GrantedBy;
                     break;
-                default: // Creator + Member both live in the membership set
+                default:
                     memberIds.Add(member.UserId);
                     break;
             }
@@ -102,23 +83,18 @@ public sealed class Community : UserGroup
     public bool IsRegional { get; }
     public bool RequiresCode => PrivacyType is CommunityPrivacyType.Private or CommunityPrivacyType.PublicWithCode;
 
-    /// <summary>Default permission set applied to a newly promoted admin; creator-settable.</summary>
     public CommunityPermission DefaultAdminPermissions { get; private set; } = DefaultAdminPermissionsSeed;
 
-    /// <summary>Fallback culture for this community's Discord notifications; creator-settable.</summary>
     public string? DefaultLanguage { get; private set; }
 
-    /// <summary>Users with a retained ban row — blocked from rejoining.</summary>
     public IReadOnlyCollection<Guid> BannedUserIds => _banned;
 
-    /// <summary>The full member projection: creator, admins (with permissions), members, and bans.</summary>
     public IReadOnlyCollection<CommunityMember> Members
     {
         get
         {
             var list = new List<CommunityMember>();
             foreach (var id in MemberIds) list.Add(Project(id));
-            // A real owner is always the Creator even if a legacy row left them out of MemberIds.
             if (OwnerId != Guid.Empty && !MemberIds.Contains(OwnerId))
                 list.Add(new CommunityMember(OwnerId, CommunityRole.Creator, CommunityPermission.All, null,
                     JoinedAtOf(OwnerId)));
@@ -129,7 +105,6 @@ public sealed class Community : UserGroup
         }
     }
 
-    /// <summary>The member's current role, or null if they are neither a member nor banned.</summary>
     public CommunityRole? RoleOf(Guid userId)
     {
         if (_banned.Contains(userId)) return CommunityRole.Banned;
@@ -139,7 +114,6 @@ public sealed class Community : UserGroup
         return null;
     }
 
-    /// <summary>The effective permissions the user holds (Creator = all; Admin = granted; else none).</summary>
     public CommunityPermission PermissionsOf(Guid userId)
     {
         if (userId != Guid.Empty && userId == OwnerId) return CommunityPermission.All;
@@ -151,9 +125,6 @@ public sealed class Community : UserGroup
 
     public bool IsBanned(Guid userId) => _banned.Contains(userId);
 
-    // ----- Management (each authorizes the acting user) --------------------------------------
-
-    /// <summary>Promote an existing member to admin with the given permissions.</summary>
     public void PromoteToAdmin(Guid actorId, Guid targetId, CommunityPermission permissions)
     {
         EnsureCanPromote(actorId, permissions);
@@ -164,7 +135,6 @@ public sealed class Community : UserGroup
         _grantedBy[targetId] = actorId;
     }
 
-    /// <summary>Replace an existing admin's permission set (delegation subset rule applies).</summary>
     public void SetAdminPermissions(Guid actorId, Guid targetId, CommunityPermission permissions)
     {
         EnsureCanPromote(actorId, permissions);
@@ -174,7 +144,6 @@ public sealed class Community : UserGroup
         _grantedBy[targetId] = actorId;
     }
 
-    /// <summary>Demote an admin back to a plain member.</summary>
     public void DemoteToMember(Guid actorId, Guid targetId)
     {
         if (RoleOf(targetId) != CommunityRole.Admin)
@@ -184,7 +153,6 @@ public sealed class Community : UserGroup
         _grantedBy.Remove(targetId);
     }
 
-    /// <summary>Ban a member or admin; the row is retained so they cannot rejoin.</summary>
     public void Ban(Guid actorId, Guid targetId)
     {
         if (!HasPermission(actorId, CommunityPermission.ManageUsers))
@@ -198,7 +166,6 @@ public sealed class Community : UserGroup
         _banned.Add(targetId);
     }
 
-    /// <summary>Lift a ban; the user is no longer a member but may join again.</summary>
     public void Unban(Guid actorId, Guid targetId)
     {
         if (!HasPermission(actorId, CommunityPermission.ManageUsers))
@@ -208,7 +175,6 @@ public sealed class Community : UserGroup
         _banned.Remove(targetId);
     }
 
-    /// <summary>Transfer the single creator seat; the old creator becomes an admin with all permissions.</summary>
     public void TransferCreator(Guid actorId, Guid targetId)
     {
         EnsureCreator(actorId);
@@ -243,8 +209,6 @@ public sealed class Community : UserGroup
         DefaultLanguage = culture;
     }
 
-    // ----- Guards ----------------------------------------------------------------------------
-
     private void EnsureCreator(Guid actorId)
     {
         if (actorId == Guid.Empty || actorId != OwnerId)
@@ -255,14 +219,10 @@ public sealed class Community : UserGroup
     {
         if (!HasPermission(actorId, CommunityPermission.PromoteAdmins))
             throw new CommunityPermissionException("You cannot promote admins.");
-        // Delegation rule: you may only grant permissions you yourself hold.
         if ((PermissionsOf(actorId) & permissions) != permissions)
             throw new CommunityPermissionException("You cannot grant permissions you do not hold.");
     }
 
-    // An admin may act on another admin only if they can promote AND the target holds no
-    // permission the actor lacks (you can only unwind admins you could have created). The
-    // creator always can.
     private void EnsureCanActOnAdmin(Guid actorId, Guid targetId)
     {
         if (actorId == OwnerId) return;
@@ -285,10 +245,6 @@ public sealed class Community : UserGroup
 
     private DateTimeOffset? JoinedAtOf(Guid id) => _joinedAt.TryGetValue(id, out var joinedAt) ? joinedAt : null;
 
-    // Every registered channel receives every community notification; the old per-type
-    // opt-in flags were never honored by the fan-out and have been removed. Culture is
-    // the language the channel's cards render in (null = English; the community's
-    // DefaultLanguage is the fallback between the two).
     public sealed record ChannelConfiguration(ulong ChannelId, string? Culture = null)
     {
     }

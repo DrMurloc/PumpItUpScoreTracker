@@ -64,18 +64,14 @@ public sealed class TierListSagaTests
             Times.Never);
     }
 
-    // diff = ratingDifficulty - chartLevel - 0.5; the saga's switch cascade puts diff
-    // into buckets (-∞,-.75] → Overrated, (-.75,-.375] → VeryEasy, (-.375,-.125] → Easy,
-    // (-.125,.125) → Medium, [.125,.375) → Hard, [.375,.75) → VeryHard, [.75,∞) → Underrated.
-    // Inputs below land cleanly inside their bucket (chart level fixed at 15).
     [Theory]
-    [InlineData(14.0, TierListCategory.Overrated)]   // diff = -1.5
-    [InlineData(15.0, TierListCategory.VeryEasy)]    // diff = -0.5
-    [InlineData(15.25, TierListCategory.Easy)]       // diff = -0.25
-    [InlineData(15.5, TierListCategory.Medium)]      // diff = 0
-    [InlineData(15.75, TierListCategory.Hard)]       // diff = 0.25
-    [InlineData(16.0, TierListCategory.VeryHard)]    // diff = 0.5
-    [InlineData(16.5, TierListCategory.Underrated)]  // diff = 1.0
+    [InlineData(14.0, TierListCategory.Overrated)]
+    [InlineData(15.0, TierListCategory.VeryEasy)]
+    [InlineData(15.25, TierListCategory.Easy)]
+    [InlineData(15.5, TierListCategory.Medium)]
+    [InlineData(15.75, TierListCategory.Hard)]
+    [InlineData(16.0, TierListCategory.VeryHard)]
+    [InlineData(16.5, TierListCategory.Underrated)]
     public async Task ChartDifficultyUpdatedAssignsCategoryFromDifficultyDelta(
         double ratingDifficulty, TierListCategory expected)
     {
@@ -179,11 +175,12 @@ public sealed class TierListSagaTests
     }
 
     [Theory]
-    [InlineData(10, true)]   // included: Range(10, 20) => 10..29, DifficultyLevel.Max
+    [InlineData(10, true)]
     [InlineData(27, true)]
     [InlineData(28, true)]
     [InlineData(29, true)]
-    [InlineData(9, false)]   // excluded
+    [InlineData(9, false)]
+    [Trait("Verifies", "CTIER-012")]
     public async Task ProcessPassTierListIteratesLevelsTenThroughTwentyNineInclusive(int level, bool expected)
     {
         var charts = new Mock<IChartRepository>();
@@ -211,6 +208,7 @@ public sealed class TierListSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-014")]
     public async Task PassTierListGroupsPhoenixPassersByDifficultyTitleNotCompetitiveLevel()
     {
         var passedTwiceFromThreeBelow = new ChartBuilder().WithLevel(20).WithType(ChartType.Single).Build();
@@ -221,18 +219,16 @@ public sealed class TierListSagaTests
         var passedTwoAbove = new ChartBuilder().WithLevel(20).WithType(ChartType.Single).Build();
         var passedOneAbove = new ChartBuilder().WithLevel(20).WithType(ChartType.Single).Build();
         var passedOnlyOffTheTitles = new ChartBuilder().WithLevel(20).WithType(ChartType.Single).Build();
-        var titleSeventeen = Guid.NewGuid(); // three below the folder, weight 7
+        var titleSeventeen = Guid.NewGuid();
         var alsoTitleSeventeen = Guid.NewGuid();
-        var titleEighteen = Guid.NewGuid(); // two below, weight 6
-        var titleNineteen = Guid.NewGuid(); // one below, weight 5
-        var titleTwenty = Guid.NewGuid(); // the folder's own title, weight 4
-        var titleTwentyThree = Guid.NewGuid(); // three above, weight 3
-        var titleTwentyTwo = Guid.NewGuid(); // two above, weight 2
-        var titleTwentyOne = Guid.NewGuid(); // one above, weight 1
+        var titleEighteen = Guid.NewGuid();
+        var titleNineteen = Guid.NewGuid();
+        var titleTwenty = Guid.NewGuid();
+        var titleTwentyThree = Guid.NewGuid();
+        var titleTwentyTwo = Guid.NewGuid();
+        var titleTwentyOne = Guid.NewGuid();
         var inNoTitleGroup = Guid.NewGuid();
         var charts = EmptyChartsMock();
-        // Listed from the highest expected sum down, so a weight that drifts into a tie with a
-        // neighbor sorts that pair the opposite way round from the expected order.
         charts.Setup(c => c.GetCharts(MixEnum.Phoenix, DifficultyLevel.From(20), ChartType.Single,
                 It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
@@ -280,8 +276,6 @@ public sealed class TierListSagaTests
                 DifficultyLevel.From(20), DifficultyLevel.From(20), It.IsAny<CancellationToken>()))
             .ReturnsAsync((MixEnum _, IEnumerable<Guid> ids, ChartType _, DifficultyLevel _, DifficultyLevel _,
                 CancellationToken _) => ids.Where(passes.ContainsKey).SelectMany(id => passes[id]).ToArray());
-        // The competitive-level reads would give the opposite answer: every passer is active, and
-        // only the player in no title group sits near the folder.
         scores.Setup(s => s.GetScores(MixEnum.Phoenix, ChartType.Single, DifficultyLevel.From(20),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(passes.SelectMany(kv => kv.Value.Select(record => (kv.Key, record))).ToArray());
@@ -296,8 +290,6 @@ public sealed class TierListSagaTests
 
         await saga.Consume(BuildContext(new ProcessPassTierListCommand(MixEnum.Phoenix)));
 
-        // 7 + 7, then one group each at 6, 5, 4, 3, 2 and 1; the broken attempt and the player in
-        // no title group add nothing.
         var sums = new Dictionary<Guid, int>
         {
             [passedTwiceFromThreeBelow.Id] = 14, [passedTwoBelow.Id] = 6, [passedOneBelow.Id] = 5,
@@ -328,6 +320,7 @@ public sealed class TierListSagaTests
     [InlineData(MixEnum.Phoenix2)]
     [InlineData(MixEnum.Rise)]
     [InlineData(MixEnum.RiseArcade)]
+    [Trait("Verifies", "CTIER-014")]
     public async Task PassTierListNeverReadsDifficultyTitlesOnAMixWithoutThem(MixEnum mix)
     {
         var scores = new Mock<IScoreReader>();
@@ -347,15 +340,16 @@ public sealed class TierListSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-014")]
     public async Task PassTierListRanksAPhoenix2FolderFromItsPlayersCompetitiveLevels()
     {
         var mostPassed = new ChartBuilder().WithLevel(20).WithType(ChartType.Single).Build();
         var oncePassed = new ChartBuilder().WithLevel(20).WithType(ChartType.Single).Build();
         var neverPassed = new ChartBuilder().WithLevel(20).WithType(ChartType.Single).Build();
-        var threeBelow = Guid.NewGuid(); // 17.4 → offset −3, weight 7
-        var oneBelow = Guid.NewGuid(); // 19.2 → offset −1, weight 5
-        var onTheFolder = Guid.NewGuid(); // 20.8 → offset 0, weight 4
-        var threeAbove = Guid.NewGuid(); // 23.0 → offset +3, weight 3
+        var threeBelow = Guid.NewGuid();
+        var oneBelow = Guid.NewGuid();
+        var onTheFolder = Guid.NewGuid();
+        var threeAbove = Guid.NewGuid();
 
         var saved = await RunPassTierList(MixEnum.Phoenix2, ChartType.Single, 20,
             new[] { mostPassed, oncePassed, neverPassed },
@@ -381,12 +375,12 @@ public sealed class TierListSagaTests
         Assert.NotEqual(TierListCategory.Unrecorded, byChart[mostPassed.Id].Category);
         Assert.NotEqual(TierListCategory.Unrecorded, byChart[oncePassed.Id].Category);
         Assert.Equal(TierListCategory.Unrecorded, byChart[neverPassed.Id].Category);
-        // 7 + 5 + 4 + 3 = 19 against 4: the chart more players passed reads easier.
         Assert.True(byChart[mostPassed.Id].Category < byChart[oncePassed.Id].Category);
         Assert.True(byChart[mostPassed.Id].Order > byChart[oncePassed.Id].Order);
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-014")]
     public async Task PassTierListIgnoresBrokenAttempts()
     {
         var passed = new ChartBuilder().WithLevel(20).WithType(ChartType.Single).Build();
@@ -409,6 +403,7 @@ public sealed class TierListSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-014")]
     public async Task PassTierListReadsTheDoublesLevelForAHalfDoubleFolder()
     {
         var doublesPlayersChart = new ChartBuilder().WithLevel(20).WithType(ChartType.HalfDouble).Build();
@@ -436,6 +431,7 @@ public sealed class TierListSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-014")]
     public async Task PassTierListCountsInactivePlayersOnlyAboveTheFolder()
     {
         var passedBelow = new ChartBuilder().WithLevel(20).WithType(ChartType.Single).Build();
@@ -463,6 +459,7 @@ public sealed class TierListSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-014")]
     public async Task PassTierListSkipsAPasserWithNoStatsRow()
     {
         var passedWithoutStats = new ChartBuilder().WithLevel(20).WithType(ChartType.Single).Build();
@@ -486,6 +483,7 @@ public sealed class TierListSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-016")]
     public async Task APgHolderWithNoStatsRowDoesNotStopThePassList()
     {
         var chart = new ChartBuilder().WithLevel(20).WithType(ChartType.Single).Build();
@@ -503,6 +501,7 @@ public sealed class TierListSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-014")]
     public async Task PassTierListLeavesAChartPassedOnlyByPlayersFourLevelsAboveUnrated()
     {
         var passedFromFarAbove = new ChartBuilder().WithLevel(10).WithType(ChartType.Single).Build();
@@ -530,6 +529,7 @@ public sealed class TierListSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-014")]
     public async Task PassTierListReadsActivityOnceAcrossTheLast120DaysOfTheClock()
     {
         var scores = new Mock<IScoreReader>();
@@ -540,17 +540,12 @@ public sealed class TierListSagaTests
 
         await saga.Consume(BuildContext(new ProcessPassTierListCommand(MixEnum.Phoenix2)));
 
-        // BuildSaga's clock reads 2026-08-16; 120 days earlier is 2026-04-18.
         scores.Verify(s => s.GetActiveUserIds(MixEnum.Phoenix2,
             new DateTimeOffset(2026, 4, 18, 0, 0, 0, TimeSpan.Zero), It.IsAny<CancellationToken>()), Times.Once);
         scores.Verify(s => s.GetActiveUserIds(It.IsAny<MixEnum>(), It.IsAny<DateTimeOffset>(),
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     Runs the Pass job for one mix with a single populated folder and returns the
-    ///     "Pass Count" entries it saved. Every other folder is empty.
-    /// </summary>
     private static async Task<IReadOnlyList<SongTierListEntry>> RunPassTierList(MixEnum mix, ChartType chartType,
         int level, IEnumerable<Chart> folderCharts,
         IEnumerable<(Guid UserId, RecordedPhoenixScore Record)> folderScores,
@@ -663,11 +658,9 @@ public sealed class TierListSagaTests
         return ctx.Object;
     }
 
-    // Characterization of the Scores tier list recompute (previously untested) ahead of the
-    // rearchitecture — pins orchestration, not the bucketing math (that lives in
-    // TierListSagaStaticsTests).
-
     [Fact]
+    [Trait("Verifies", "CTIER-008")]
+    [Trait("Verifies", "CTIER-010")]
     public async Task ProcessScoresTierListWeighsPlayersByStatsAndSavesUnderScoresTierList()
     {
         var chart = new ChartBuilder().WithLevel(20).WithType(ChartType.Single).Build();
@@ -700,10 +693,8 @@ public sealed class TierListSagaTests
         var entry = Assert.Single(saved);
         Assert.Equal(chart.Id, entry.ChartId);
         Assert.Equal("Scores", (string)entry.TierListName);
-        // Stats are fetched in ONE batch per folder; only the player's folder names them.
         playerStats.Verify(p => p.GetStats(MixEnum.Phoenix,
             It.Is<IEnumerable<Guid>>(ids => ids.Contains(userId)), It.IsAny<CancellationToken>()), Times.Once);
-        // Levels 1-29 × {Single, Double} — one SaveEntries per folder, even when empty.
         tierLists.Verify(t => t.SaveEntries(MixEnum.Phoenix, It.IsAny<IEnumerable<SongTierListEntry>>(),
             It.IsAny<CancellationToken>()), Times.Exactly(58));
     }
@@ -746,23 +737,22 @@ public sealed class TierListSagaTests
 
         await saga.Consume(BuildContext(new ProcessScoresTiersListCommand()));
 
-        // The out-of-band player (comp 24 vs folder 20) is excluded, and the chart with a
-        // single comparable score is not computable — only the two-score chart persists.
         var stat = Assert.Single(savedStats);
         Assert.Equal(measured.Id, stat.ChartId);
         Assert.Equal(2, stat.ScoreCount);
-        // Sample stddev of {950000, 960000} = sqrt(50,000,000) ≈ 7071.068.
         Assert.Equal(7071.068, stat.ScoreStandardDeviation, precision: 3);
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-008")]
+    [Trait("Verifies", "FSTATS-004")]
     public async Task ProcessScoresTierListPersistsFolderPassHistogramsByCompetitiveBucket()
     {
         var chart1 = new ChartBuilder().WithLevel(20).WithType(ChartType.Single).Build();
         var chart2 = new ChartBuilder().WithLevel(20).WithType(ChartType.Single).Build();
-        var playerA = Guid.NewGuid(); // 20.5 → bucket 41, passes both
-        var playerB = Guid.NewGuid(); // 20.5 → bucket 41, passes one (one broken attempt)
-        var playerC = Guid.NewGuid(); // 19.0 → bucket 38, passes one
+        var playerA = Guid.NewGuid();
+        var playerB = Guid.NewGuid();
+        var playerC = Guid.NewGuid();
         var scores = new Mock<IScoreReader>();
         scores.Setup(s => s.GetScores(MixEnum.Phoenix, It.IsAny<ChartType>(), It.IsAny<DifficultyLevel>(),
                 It.IsAny<CancellationToken>()))
@@ -795,22 +785,23 @@ public sealed class TierListSagaTests
 
         Assert.Equal(2, savedBuckets.Count);
         var midBucket = Assert.Single(savedBuckets, b => b.Bucket == 41);
-        Assert.Equal(1, midBucket.PassHistogram[2]); // player A: 2 passes
-        Assert.Equal(1, midBucket.PassHistogram[1]); // player B: 1 pass (broken attempt = 0)
+        Assert.Equal(1, midBucket.PassHistogram[2]);
+        Assert.Equal(1, midBucket.PassHistogram[1]);
         var lowBucket = Assert.Single(savedBuckets, b => b.Bucket == 38);
-        Assert.Equal(1, lowBucket.PassHistogram[1]); // player C: 1 pass
+        Assert.Equal(1, lowBucket.PassHistogram[1]);
     }
 
     [Fact]
+    [Trait("Verifies", "FSTATS-004")]
     public async Task FolderCohortQueryMergesBucketsInsideTheSimilarPlayersWindow()
     {
         var cohortStats = new Mock<IFolderCohortStatsRepository>();
         cohortStats.Setup(c => c.GetBuckets(MixEnum.Phoenix, ChartType.Double, 20, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
             {
-                new FolderCohortBucketRecord(40, new Dictionary<int, int> { { 5, 2 } }), // 20.0 — in window
-                new FolderCohortBucketRecord(41, new Dictionary<int, int> { { 10, 1 }, { 20, 1 } }), // 20.5 — in window
-                new FolderCohortBucketRecord(44, new Dictionary<int, int> { { 57, 3 } }) // 22.0 — outside ±0.5
+                new FolderCohortBucketRecord(40, new Dictionary<int, int> { { 5, 2 } }),
+                new FolderCohortBucketRecord(41, new Dictionary<int, int> { { 10, 1 }, { 20, 1 } }),
+                new FolderCohortBucketRecord(44, new Dictionary<int, int> { { 57, 3 } })
             });
         var saga = BuildSaga(cohortStats: cohortStats);
 
@@ -820,11 +811,12 @@ public sealed class TierListSagaTests
 
         Assert.NotNull(result);
         Assert.Equal(4, result!.PlayerCount);
-        Assert.Equal(10.0, result.AveragePasses); // (5 + 5 + 10 + 20) / 4
-        Assert.Equal(0.75, result.PassPercentile); // 3 of 4 at or below 10 passes
+        Assert.Equal(10.0, result.AveragePasses);
+        Assert.Equal(0.75, result.PassPercentile);
     }
 
     [Fact]
+    [Trait("Verifies", "FSTATS-004")]
     public async Task FolderCohortQueryReturnsNullWhenNoBucketsFallInTheWindow()
     {
         var cohortStats = new Mock<IFolderCohortStatsRepository>();

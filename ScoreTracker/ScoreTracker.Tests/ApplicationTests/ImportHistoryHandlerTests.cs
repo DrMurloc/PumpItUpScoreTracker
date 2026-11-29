@@ -33,13 +33,6 @@ public sealed class ImportHistoryHandlerTests
         return new ImportHistoryHandler(results.Object);
     }
 
-    /// <summary>
-    ///     The count is stamped on the run when it closes, not read off the Ledger's session. That
-    ///     counter is written when the score batch DRAINS — a ~2 minute in-memory debounce — so an
-    ///     early look or an app restart inside the window leaves it at zero permanently while the
-    ///     journal holds the rows. Field-observed 2026-08-08: a check that saved seven scores sat
-    ///     at ScoreCount 0 with seven journal rows behind it.
-    /// </summary>
     [Fact]
     public async Task ReportsTheCountTheRunRecordedForItself()
     {
@@ -50,10 +43,6 @@ public sealed class ImportHistoryHandlerTests
         Assert.Equal(6, history.Single().ScoreCount);
     }
 
-    /// <summary>
-    ///     Zero is a real answer now that the run counts itself — importing twice in a row
-    ///     legitimately saves nothing, and saying so beats an em dash that reads as "unknown".
-    /// </summary>
     [Fact]
     public async Task AnImportThatSavedNothingSaysZeroRatherThanUnknown()
     {
@@ -86,6 +75,7 @@ public sealed class ImportHistoryHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPHIST-003")]
     public async Task PassesTheRequestedTakeThrough()
     {
         var results = new Mock<IImportResultRepository>();

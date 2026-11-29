@@ -11,11 +11,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     Where the levels sit (docs/design/pumbility-overhaul.md D68): how many charts of each level
-///     everyone holding your title keeps in their fifty, which levels earn a column, how a mixed pool
-///     splits into two, and where the viewer's own fifty sits among them.
-/// </summary>
 public sealed class PeerLevelSpreadTests
 {
     private readonly Dictionary<Guid, Chart> _charts = new();
@@ -23,8 +18,6 @@ public sealed class PeerLevelSpreadTests
     [Fact]
     public void AColumnCountsHowManyChartsOfItsLevelEveryHolderHolds()
     {
-        // Four holders holding 0, 2, 5 and 9 charts of level 21. The median sits halfway between the middle
-        // two, and the middle half runs a quarter and three quarters of the way through the sorted counts.
         var pools = new[] { Pool(), Pool((21, 2)), Pool((21, 5)), Pool((21, 9)) };
 
         var spread = PeerLevelSpread.Of(Summary(pools), _charts, Array.Empty<Guid>());
@@ -44,11 +37,9 @@ public sealed class PeerLevelSpreadTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-013")]
     public void ALevelEarnsAColumnAtOneHolderInFiftyOrWhenYouHoldOne()
     {
-        // A hundred holders. Two hold a 25, which is one in fifty; one holds a 27, which is not. The viewer
-        // alone holds an 18. Every level from the lowest shown to the highest is a column, so the 19 and 20
-        // nobody holds still stand between them.
         var pools = Enumerable.Range(0, 100).Select(i => i switch
         {
             0 or 1 => Pool((21, 10), (25, 1)),
@@ -62,11 +53,9 @@ public sealed class PeerLevelSpreadTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-013")]
     public void AMixedPoolDrawsEachLevelTwice()
     {
-        // A pool holding both types: every level draws a singles column beside a doubles one, and nothing is
-        // ever added across them. Level 20 is singles-only for the cohort and doubles-only for the viewer,
-        // and the two columns say exactly that rather than a single count of three.
         var pools = new[] { Pool((20, 2)).Concat(Charts(21, 3, ChartType.Double)).ToHashSet() };
 
         var spread = PeerLevelSpread.Of(Summary(pools), _charts, Charts(20, 1, ChartType.Double));
@@ -83,6 +72,7 @@ public sealed class PeerLevelSpreadTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-013")]
     public void WhereYouSitCountsTheHoldersBelowYouAndLevelWithYou()
     {
         var pools = new[] { Pool((22, 1)), Pool((22, 4)), Pool((22, 4)), Pool((22, 7)), Pool() };
@@ -91,15 +81,13 @@ public sealed class PeerLevelSpreadTests
 
         var column = Assert.Single(spread.Columns);
         Assert.Equal(4, column.Mine);
-        Assert.Equal(2, column.PeersBelowMine); // the holder holding one, and the holder holding none
+        Assert.Equal(2, column.PeersBelowMine);
         Assert.Equal(2, column.PeersLevelWithMine);
     }
 
     [Fact]
     public void HoldingNoneOfALevelIsACountLikeAnyOther()
     {
-        // Two of three holders hold a 23 and the viewer holds none, which puts them level with the one holder
-        // who holds none either.
         var pools = new[] { Pool((23, 3)), Pool((23, 6)), Pool((24, 2)) };
 
         var spread = PeerLevelSpread.Of(Summary(pools), _charts, Charts(24, 1));
@@ -138,7 +126,7 @@ public sealed class PeerLevelSpreadTests
     [Fact]
     public void AChartOutsideTheCatalogCountsNowhere()
     {
-        var stray = Guid.NewGuid(); // never given a chart
+        var stray = Guid.NewGuid();
         var pools = new[] { Charts(21, 2).Append(stray).ToHashSet() };
 
         var spread = PeerLevelSpread.Of(Summary(pools), _charts, new[] { stray });
@@ -171,8 +159,6 @@ public sealed class PeerLevelSpreadTests
     [Fact]
     public void ACohortsHalfIsTheSameWhoeverStandsOnIt()
     {
-        // The half worth caching carries no viewer at all, so two readers of the same band place different
-        // fifties on one reading and get the same cohort back under both.
         var cohort = CohortLevelSpread.Of(Summary(new[] { Pool((21, 2)), Pool((21, 6)) }), _charts);
 
         var band = Assert.Single(cohort.Bands);
@@ -183,13 +169,11 @@ public sealed class PeerLevelSpreadTests
         Assert.Equal(4, PeerLevelSpread.Of(cohort, _charts, Array.Empty<Guid>()).Columns[0].Median, 6);
     }
 
-    /// <summary>A pool holding the given number of fresh singles charts at each level.</summary>
     private IReadOnlySet<Guid> Pool(params (int Level, int Count)[] levels)
     {
         return levels.SelectMany(l => Charts(l.Level, l.Count)).ToHashSet();
     }
 
-    /// <summary>Fresh charts at one level and type, known to the catalog the spread reads them from.</summary>
     private IReadOnlyList<Guid> Charts(int level, int count, ChartType type = ChartType.Single)
     {
         var charts = Enumerable.Range(0, count)
@@ -198,7 +182,6 @@ public sealed class PeerLevelSpreadTests
         return charts.Select(c => c.Id).ToArray();
     }
 
-    /// <summary>One account holder per pool.</summary>
     private static PeerPoolSummary Summary(IEnumerable<IReadOnlySet<Guid>> pools)
     {
         var byPeer = pools.ToDictionary(_ => PeerVoice.Account(Guid.NewGuid()), p => p);

@@ -16,14 +16,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The Code section's API snippets, which a maker copies as the starting point of a tool. Each one
-///     authenticates with the tool's Bearer key, so it has to read players by id — a tool key asking
-///     for <c>players/me</c> gets a 400 — and it has to follow <c>next</c> as the absolute URL the
-///     API already sends, because a URL built around it is malformed from page two on. It also has to
-///     tell a failed page from a last one: a 429 is waited out, anything else that is not a page stops
-///     the sweep.
-/// </summary>
 public sealed class ConsoleCodePageTests : ComponentTestBase
 {
     private static readonly Guid ToolId = Guid.Parse("cccccccc-7777-7777-7777-777777777777");
@@ -62,6 +54,7 @@ public sealed class ConsoleCodePageTests : ComponentTestBase
     [InlineData("Java")]
     [InlineData("Python")]
     [InlineData("TypeScript")]
+    [Trait("Verifies", "CONSOLE-024")]
     public async Task TheApiSnippetListsTheToolsPlayersAndReadsEachOneById(string language)
     {
         var snippet = await ApiSnippetIn(language);
@@ -78,6 +71,7 @@ public sealed class ConsoleCodePageTests : ComponentTestBase
     [InlineData("Java")]
     [InlineData("Python")]
     [InlineData("TypeScript")]
+    [Trait("Verifies", "CONSOLE-024")]
     public async Task TheApiSnippetFollowsNextAsTheUrlItAlreadyIs(string language)
     {
         var snippet = await ApiSnippetIn(language);
@@ -86,8 +80,6 @@ public sealed class ConsoleCodePageTests : ComponentTestBase
             .Where(line => line.Contains("next", StringComparison.OrdinalIgnoreCase))
             .ToArray();
         Assert.NotEmpty(readsNext);
-        // Concatenation, a template or the site's own address on a line that reads `next` is a URL
-        // being built around one that is already absolute.
         Assert.All(readsNext, line =>
         {
             Assert.DoesNotContain("+", line);
@@ -103,13 +95,12 @@ public sealed class ConsoleCodePageTests : ComponentTestBase
     [InlineData("Java", "statusCode() == 429", "firstValue(\"Retry-After\")", "statusCode() != 200")]
     [InlineData("Python", "status_code == 429", "headers.get(\"Retry-After\"", "raise_for_status()")]
     [InlineData("TypeScript", "status === 429", "headers.get(\"Retry-After\")", "!res.ok")]
+    [Trait("Verifies", "CONSOLE-024")]
     public async Task TheApiSnippetWaitsOutA429AndStopsOnAnyOtherFailure(string language, string tooMany,
         string retryAfter, string otherFailure)
     {
         var snippet = await ApiSnippetIn(language);
 
-        // A sweep that crosses the rate limit, or a key that was never pasted in, must not come back
-        // as a short list that looks complete.
         Assert.Contains(tooMany, snippet);
         Assert.Contains(retryAfter, snippet);
         Assert.Contains(otherFailure, snippet);
@@ -120,8 +111,6 @@ public sealed class ConsoleCodePageTests : ComponentTestBase
     {
         var snippet = await ApiSnippetIn("C#");
 
-        // A console project's implicit usings stop at System.Net.Http: the JSON extensions and
-        // HttpStatusCode each need their own line ahead of the first statement.
         var firstStatement = snippet.IndexOf("var http", StringComparison.Ordinal);
         Assert.InRange(snippet.IndexOf("using System.Net.Http.Json;", StringComparison.Ordinal), 0, firstStatement);
         Assert.InRange(snippet.IndexOf("using System.Net;", StringComparison.Ordinal), 0, firstStatement);

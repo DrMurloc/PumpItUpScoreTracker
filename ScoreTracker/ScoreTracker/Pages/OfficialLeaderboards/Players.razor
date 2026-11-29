@@ -17,7 +17,6 @@
     private async Task OnPlayerSelected(string username)
     {
         PlayerParam = string.IsNullOrWhiteSpace(username) ? null : username;
-        // replaceState keeps the selection sharable without a full document reload.
         await Js.InvokeVoidAsync("history.replaceState", null, "",
             Navigation.GetUriWithQueryParameter("player", PlayerParam));
     }

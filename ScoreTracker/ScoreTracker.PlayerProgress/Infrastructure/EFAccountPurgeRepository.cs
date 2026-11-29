@@ -7,11 +7,6 @@ namespace ScoreTracker.PlayerProgress.Infrastructure;
 
 internal sealed class EFAccountPurgeRepository : IAccountPurgeRepository
 {
-    /// <summary>
-    ///     Every table this vertical keys to a user. AccountPurgeCoverageTests checks this
-    ///     against the assembly, and UserDataPurge executes it — one list, so a table cannot
-    ///     be declared without also being deleted.
-    /// </summary>
     internal static readonly Type[] UserOwned =
     {
         typeof(UserTitleEntity),
@@ -19,14 +14,9 @@ internal sealed class EFAccountPurgeRepository : IAccountPurgeRepository
         typeof(ScoreHighlightEntity),
         typeof(PlayerMilestoneEntity),
         typeof(PlayerFolderLevelEntity),
-        // Feed summaries of the player's own wins. They outlive the scores that produced them
-        // by up to the 30-day retention window, so the weekly purge alone would leave a deleted
-        // account showing up in other people's feeds until it expired.
         typeof(PlayerHighlightEntity),
         typeof(PlayerSeasonRecapEntity),
         typeof(PlayerHistoryEntity),
-        // Derived per-mix state. It used to reach this vertical only through the Ledger's
-        // score wipe, which covered Phoenix and Phoenix 2 and left every other mix behind.
         typeof(PlayerStatsEntity),
         typeof(UserHighestTitleEntity)
     };

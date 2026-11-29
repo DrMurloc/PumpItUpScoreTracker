@@ -20,7 +20,7 @@ namespace ScoreTracker.Tests.ArchitectureTests;
 ///         writer — it re-points placements to a surviving player and is deliberately
 ///         reading-agnostic, since a merged player's history is theirs under both readings.
 ///     </para>
-///     See docs/design/supplemented-leaderboards.md §7.
+///     See SUPPL-011.
 /// </summary>
 public sealed class SupplementedPlacementScopeTests
 {
@@ -50,33 +50,25 @@ public sealed class SupplementedPlacementScopeTests
             .Select(f =>
                 $"{f.Path}: queries {PlacementEntity} directly. Placement reads go through " +
                 "IOfficialSnapshotRepository, which forces a PlacementScope — otherwise supplemented " +
-                "rows leak into official reads silently (supplemented-leaderboards.md §7).")
+                "rows leak into official reads silently (SUPPL-011).")
             .ToArray();
 
         Assert.True(violations.Length == 0, string.Join(Environment.NewLine, violations));
     }
 
     [Fact]
+    [Trait("Verifies", "SUPPL-011")]
     public void EveryPlacementReadOnThePortTakesAScope()
     {
         var port = File.ReadAllText(Path.Combine(VerticalRoot(), "Domain", "IOfficialSnapshotRepository.cs"));
 
-        // A read returning placement-shaped rows must ask which reading it wants. Write and
-        // delete methods are exempt: a write states the flag on the row it writes, and the
-        // supplemented delete names its target in its own name.
         var placementReads = new[]
         {
             "GetPlacements", "GetBoardPlacements", "GetPlacementDetails", "GetPlayerTimeline",
             "GetSeenPlayerIds", "GetBoardFloorHistory",
-            // The chart-shaped reads. GetChartPlacementsFor was missing from this list and took no
-            // scope, which is how supplemented rows reached the chart dialog's PUMBILITY board — a
-            // board a player reads as piugame's own (bug check 2026-09-06).
             "GetChartPlacementsFor", "GetChartScoresIn", "GetChartBoardDepths", "GetChartBoardScoresIn"
         };
 
-        // Split on the statement terminator, not on newlines: a signature wide enough to wrap
-        // would otherwise read as two half-declarations and the scope on the second line would
-        // look missing from the first.
         var violations = port.Split(';')
             .Select(d => string.Join(' ', d.Split('\n').Select(l => l.Trim())).Trim())
             .Where(d => placementReads.Any(m => d.Contains(m + "(", StringComparison.Ordinal)))
@@ -92,6 +84,7 @@ public sealed class SupplementedPlacementScopeTests
     ///     and a new read would silently inherit whichever reading the author never considered.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "SUPPL-011")]
     public void ThePlacementScopeParameterHasNoDefault()
     {
         var port = File.ReadAllText(Path.Combine(VerticalRoot(), "Domain", "IOfficialSnapshotRepository.cs"));

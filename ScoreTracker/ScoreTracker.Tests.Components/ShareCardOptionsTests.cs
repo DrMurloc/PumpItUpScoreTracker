@@ -3,13 +3,10 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The remembered download choices: today-parity defaults, a round-trip that survives
-///     "everything off", and tolerance for tokens a newer release wrote.
-/// </summary>
 public sealed class ShareCardOptionsTests
 {
     [Fact]
+    [Trait("Verifies", "DLIMG-003")]
     public void DefaultsAreTodayParity()
     {
         var options = ShareCardOptions.Default;
@@ -32,6 +29,7 @@ public sealed class ShareCardOptionsTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-003")]
     public void ANeverSavedSettingParsesToTheDefaults()
     {
         Assert.Equal(ShareCardOptions.Default, ShareCardOptions.Parse(null));
@@ -39,6 +37,7 @@ public sealed class ShareCardOptionsTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-003")]
     public void EverythingOffRoundTripsAsEverythingOffNotAsTheDefaults()
     {
         var allOff = ShareCardOptions.Default with
@@ -54,6 +53,7 @@ public sealed class ShareCardOptionsTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-003")]
     public void EveryFlagSurvivesTheRoundTrip()
     {
         var everything = new ShareCardOptions

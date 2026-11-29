@@ -116,12 +116,6 @@ public static class PhoenixTitleList
         new PhoenixBossBreakerTitle("The O.B.G", "Turkey March", ChartType.Single, 12, false),
         new PhoenixBossBreakerTitle("The 2nd", "Extravaganza", ChartType.Single, 11, false),
         new PhoenixBossBreakerTitle("The 1st", "Another Truth", ChartType.Single, 6, false),
-        // The plate titles stay site-detected — no CompletionRequired, no CompletionProgress.
-        // They look computable, since every imported record carries its plate and "count the
-        // charts at PG" is right there, but that is not what the game counts: the in-game rule
-        // is considerably more convoluted than a plate threshold and cannot be reproduced
-        // accurately (owner, 2026-07-26). The descriptions below are the official page's
-        // shorthand, not a specification.
         new PhoenixBasicTitle("PERFECT GAMER (Platinum)", "3000+ PGs", "Plates", "PERFECT GAMER", 4),
         new PhoenixBasicTitle("PERFECT GAMER (Gold)", "1000+ PGs", "Plates", "PERFECT GAMER", 3),
         new PhoenixBasicTitle("PERFECT GAMER (Silver)", "500+ PGs", "Plates", "PERFECT GAMER", 2),
@@ -239,15 +233,9 @@ public static class PhoenixTitleList
 
     static PhoenixTitleList()
     {
-        // A folder's titles are one ladder — Advanced Lv. 2 wants the same 20s as Lv. 1,
-        // just more of them — and every CO-OP title reads the same CO-OP rating. Each rung
-        // measures the climb from the one below it rather than from nothing.
         TitleHelpers.LinkLadder(Titles.OfType<PhoenixDifficultyTitle>(), t => (int)t.Level);
         TitleHelpers.LinkLadder(Titles.OfType<PhoenixCoOpTitle>(), _ => 0);
 
-        // Display rails. Note this is NOT the grouping above: the difficulty titles score as
-        // nine ladders (one per level) and draw as four rails (Intermediate through The
-        // Master). Skill, boss-breaker and basic titles take their rail at construction.
         TitleHelpers.Rail(Titles.OfType<PhoenixDifficultyTitle>(), t => t.Tier);
         TitleHelpers.Rail(Titles.OfType<PhoenixCoOpTitle>(), _ => (Name?)"CO-OP");
         TitleHelpers.Rail(Titles.OfType<PhoenixBossBreakerTitle>(), t => t.Mix,
@@ -273,10 +261,6 @@ public static class PhoenixTitleList
         foreach (var title in progress)
             title.ApplyAttempt(charts[attempt.ChartId], attempt);
 
-        // Completions the official site reports stand on their own — a player who linked
-        // their account but has imported no scores still holds every title it granted them.
-        // (This ran inside the attempt loop, so with no attempts none of them applied, and
-        // with attempts it re-applied once per score. Phoenix 2 always did it this way.)
         foreach (var title in progress)
             if (completedTitles.Contains(title.Title.Name))
                 title.Complete();

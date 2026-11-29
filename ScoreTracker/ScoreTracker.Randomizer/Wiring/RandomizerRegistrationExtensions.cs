@@ -9,13 +9,6 @@ namespace ScoreTracker.Randomizer.Wiring;
 
 public static class RandomizerRegistrationExtensions
 {
-    /// <summary>
-    ///     Wires the Randomizer vertical (docs/design/randomizer-overhaul.md): draw
-    ///     generation, saved randomizer settings, and — as the overhaul lands — draws,
-    ///     tournament-scoped settings, and spectator state. Handlers are discovered by the
-    ///     host's MediatR assembly scan; bus consumers are NOT — see
-    ///     <see cref="AddRandomizerConsumers" />.
-    /// </summary>
     public static IServiceCollection AddRandomizer(this IServiceCollection services)
     {
         services.AddTransient<IRandomizerRepository, EFRandomizerRepository>();
@@ -25,12 +18,6 @@ public static class RandomizerRegistrationExtensions
         return services;
     }
 
-    /// <summary>
-    ///     MassTransit's AddConsumers assembly scan skips internal types, so the vertical
-    ///     registers its internal consumers explicitly through this hook — call it inside
-    ///     the host's AddMassTransit block. Guarded by AccountPurgeCoverageTests, which
-    ///     resolves every vertical consumer against the host's real registration.
-    /// </summary>
     public static void AddRandomizerConsumers(this IRegistrationConfigurator configurator)
     {
         configurator.AddConsumer<AccountPurgeConsumer>();

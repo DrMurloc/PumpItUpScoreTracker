@@ -4,17 +4,6 @@
 @using ScoreTracker.CommunityTools.Contracts.Queries
 @using ScoreTracker.Domain.SecondaryPorts
 
-@* The console's chrome, shared by every section: which tool, the section nav, and the banner
-   saying whose tool you are editing.
-
-   Modelled on OfficialSectionFrame — each section is its own route and its own circuit, so the nav
-   is real document loads, which is the site's navigation model anyway. It also means every section
-   is a URL: "how do I hook up the webhook" is a link you can paste at someone rather than a scroll
-   position you have to describe.
-
-   The nav is built from the tool, not from a constant. A listing-only tool has no key and no
-   endpoint and is not unfinished, so it simply has no API or Webhooks tab. *@
-
 @if (_tool is null)
 {
     <MudSkeleton Height="160px"></MudSkeleton>
@@ -72,15 +61,10 @@ else
 @inject ICurrentUserAccessor CurrentUser
 @inject NavigationManager NavManager
 @code {
-    /// <summary>Which nav entry is lit. Matches the route segment.</summary>
     [Parameter] [EditorRequired] public string Section { get; set; } = "overview";
 
     [Parameter] [EditorRequired] public Guid ToolId { get; set; }
 
-    /// <summary>
-    ///     The section's own content, handed the tool so it never re-fetches it. Named ChildContent
-    ///     rather than Body so <c>Context="tool"</c> binds on the component tag itself.
-    /// </summary>
     [Parameter] [EditorRequired] public RenderFragment<ToolRecord> ChildContent { get; set; } = default!;
 
     private ToolRecord? _tool;
@@ -88,7 +72,6 @@ else
 
     protected override async Task OnParametersSetAsync()
     {
-        // A console is its maker's, so a visitor who is not signed in has nothing to see until they are.
         if (!CurrentUser.IsLoggedIn)
         {
             NavManager.NavigateTo(
@@ -99,11 +82,6 @@ else
         await Load();
     }
 
-    /// <summary>
-    ///     Re-reads the tool without leaving the page. Most sections save and let the page reload
-    ///     carry the new values, but a section with a result on screen — a verify outcome, a failure
-    ///     reason — cannot: reloading the document throws away the very thing the maker pressed for.
-    /// </summary>
     public async Task Reload()
     {
         await Load();
@@ -115,30 +93,20 @@ else
         _tools = await Mediator.Send(new GetMyToolsQuery());
         _tool = _tools.FirstOrDefault(t => t.Id == ToolId);
 
-        // An admin reaching someone else's tool through Manage. Kept out of the switcher's own list
-        // above — "your tools" has to keep meaning yours — but resolvable here so the console opens.
         if (_tool is null && CurrentUser.User.IsAdmin)
             _tool = await Mediator.Send(new GetToolQuery(ToolId));
     }
 
     private static string Link(Guid toolId, string section)
     {
-        // Tool is the landing page: a maker arriving at their console is nearly always here to
-        // change something about the tool, not to read numbers about it.
         return section == "tool" ? $"/Developers/{toolId}" : $"/Developers/{toolId}/{section}";
     }
 
-    /// <summary>
-    ///     Which tabs this tool has. A listing-only tool has no key and no endpoint, so it has no
-    ///     API, Webhooks or Code — and no Players either, since there is nothing to grant it.
-    /// </summary>
     private static (string Key, string Label)[] Sections(ToolRecord tool)
     {
         if (tool.Kind == ToolKind.ListingOnly)
             return new[] { ("tool", "Tool"), ("insights", "Insights") };
 
-        // Insights is last: it is where you go to check on something, which is not what brings
-        // anyone here the first time.
         return new[]
         {
             ("tool", "Tool"), ("api", "API"), ("players", "Players"),

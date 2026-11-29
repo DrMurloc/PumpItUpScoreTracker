@@ -6,7 +6,7 @@ songs_path, piucenter_path, pumpout_path, playlists_path, out = sys.argv[1:6]
 
 # The songs our catalog names differently from pumpout, resolved against pumpout's candidates by
 # artist on 2026-09-13; every candidate pair shared a channel, so the identity gap never changes
-# the answer (docs/design/song-channels.md §7).
+# the answer.
 HAND = {
     'Adios': 'KPop', 'Bad 8 End 8 Night': 'JMusic', 'Baroque Virus - FULL SONG -': 'WorldMusic',
     'Boong Boong': 'KPop', 'FOUR SEASONS OF LONELINESS verß feat. sariyajin': 'JMusic',

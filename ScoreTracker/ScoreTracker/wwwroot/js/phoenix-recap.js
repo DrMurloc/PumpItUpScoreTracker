@@ -1,11 +1,8 @@
-// Scroll-reveal + count-up for the Phoenix Recap deck. Loaded as a JS module by
-// PhoenixRecap.razor; everything degrades to static content without it.
 export function init(deckId) {
     const deck = document.getElementById(deckId);
     if (!deck) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // Stagger-reveal direct content children of each slide as it scrolls into view.
     for (const slide of deck.querySelectorAll(".precap-slide")) {
         const inner = slide.querySelector(".precap-inner");
         if (!inner) continue;

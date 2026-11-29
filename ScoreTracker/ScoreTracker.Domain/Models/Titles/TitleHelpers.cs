@@ -9,16 +9,6 @@ namespace ScoreTracker.Domain.Models.Titles
         {
         }
 
-        /// <summary>
-        ///     Links a ladder of titles that all measure the same pool at rising thresholds —
-        ///     a difficulty folder's Lv.1/2/3, a PUMBILITY pool, the CO-OP rating ladder — so
-        ///     each rung's progress measures the climb from the rung below it. Without this a
-        ///     player who just earned Lv.1 reads as a third of the way to Lv.2 when they have
-        ///     not moved at all.
-        /// </summary>
-        /// <param name="ladderKey">
-        ///     What makes two titles the same ladder: the folder's level, the pumbility pool.
-        /// </param>
         public static void LinkLadder<TTitle, TKey>(IEnumerable<TTitle> titles, Func<TTitle, TKey> ladderKey)
             where TTitle : Title
         {
@@ -33,28 +23,12 @@ namespace ScoreTracker.Domain.Models.Titles
             }
         }
 
-        /// <summary>
-        ///     Places titles on their display rails, numbering rungs by declaration order
-        ///     within each rail — the list reads top to bottom the way the page draws it.
-        ///     A null key leaves a title off every rail (a one-off badge).
-        /// </summary>
-        /// <remarks>
-        ///     Separate from <see cref="LinkLadder{TTitle,TKey}" /> on purpose: that groups by
-        ///     what scoring shares, this by what the page draws, and they legitimately differ
-        ///     (see <see cref="Title.Ladder" />).
-        /// </remarks>
         public static void Rail<TTitle>(IEnumerable<TTitle> titles, Func<TTitle, Name?> railKey)
             where TTitle : Title
         {
             Rail(titles, railKey, _ => 0);
         }
 
-        /// <summary>
-        ///     As <see cref="Rail{TTitle}(IEnumerable{TTitle},Func{TTitle,Name?})" />, but numbering
-        ///     rungs by an explicit order rather than by declaration. Rungs stay contiguous from 1
-        ///     however sparse the rail is — a mix with only a double boss chart gets a rung 1, not
-        ///     a rung 2 with a hole in front of it.
-        /// </summary>
         public static void Rail<TTitle, TOrder>(IEnumerable<TTitle> titles, Func<TTitle, Name?> railKey,
             Func<TTitle, TOrder> rungOrder)
             where TTitle : Title

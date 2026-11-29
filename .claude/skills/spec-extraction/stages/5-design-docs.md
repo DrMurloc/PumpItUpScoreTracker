@@ -44,6 +44,8 @@ Run it after stage 3, when every requirement ID is final.
    - The test's own source must not trip it: build the needle (`"docs/" + "design/"`) and the test data without the
      literal, and rewrite `TheCitationPatternFindsDesignDocPaths` as a `[Theory]` over constructed strings that the
      needle finds or ignores.
+   - EF migrations are exempt, with that reason in the test: an applied migration is never edited, so its old
+     comments keep the paths they were written with. `design_cites.py` skips the same folder in every step.
    - `EveryRelativeMarkdownLinkInsideDocsResolves` stays as it is: it now also catches a link to a deleted doc.
    - `TheWalkFindsAKnownFileAndSkipsBuildOutput` asserts `docs/SPECS.md` instead of `docs/design/rivals.md`; the
      `IsSkipped` theory's `docs/design/rivals.md` row becomes `docs/specs/README.md`.

@@ -155,11 +155,6 @@ public sealed class ChartsController : Controller
         [FromQuery(Name = "ChartType")] string? chartTypeString = null,
         [FromQuery(Name = "Level")] int? levelInt = null)
     {
-        // Grandfathered surface: unlike the ApiMixParser endpoints this one predates the Phoenix 2
-        // work and accepts XX (the legacy catalog is real, queryable data). Omission now defaults
-        // to Phoenix per the API-wide rule — previously it was a 400, so the change is additive.
-        // Explicit allowlist, not Enum.TryParse: the legacy-mix MixEnum members are site-internal
-        // until an API story exists (docs/design/legacy-mixes.md) — the wire contract stays put.
         var mix = MixEnum.Phoenix;
         if (mixString != null &&
             (!Enum.TryParse(mixString, true, out mix) || !ApiCatalogMixes.Contains(mix)))

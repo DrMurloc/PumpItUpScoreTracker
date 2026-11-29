@@ -4,16 +4,13 @@ namespace ScoreTracker.Web.Components.HomeWidgets;
 
 public enum WeeklyBoardMode
 {
-    /// <summary>Reuses WeeklyChartSuggestionPolicy — the WeeklyCharts page's competitive filter.</summary>
     MatchMyRange,
 
-    /// <summary>A standing filter applied to every future board (owner, 2026-07-12).</summary>
     Custom,
 
     All
 }
 
-/// <summary>Weekly Challenge widget config (public contract via export/import, D19).</summary>
 public sealed record WeeklyConfig
 {
     public MixEnum? Mix { get; set; }

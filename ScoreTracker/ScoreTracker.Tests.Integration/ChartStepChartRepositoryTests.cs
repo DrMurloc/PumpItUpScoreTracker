@@ -25,6 +25,7 @@ public sealed class ChartStepChartRepositoryTests : IAsyncLifetime
         new(new MemoryCache(new MemoryCacheOptions()), _fixture.DbContextFactory);
 
     [Fact]
+    [Trait("Verifies", "STEPS-003")]
     public async Task ReplaceBanksAndGetReadsBack()
     {
         var repo = BuildRepository();
@@ -44,6 +45,7 @@ public sealed class ChartStepChartRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-018")]
     public async Task ANewVintageOverwritesAndTheCacheTurnsOver()
     {
         var repo = BuildRepository();
@@ -52,7 +54,6 @@ public sealed class ChartStepChartRepositoryTests : IAsyncLifetime
         {
             [chartId] = new("50726", Now.AddDays(-30), new byte[] { 1 })
         });
-        // Prime the cache with the old row, then replace through the same repository.
         Assert.Equal("50726", (await repo.Get(chartId))!.Vintage);
 
         await repo.Replace(new Dictionary<Guid, BankedStepChart>

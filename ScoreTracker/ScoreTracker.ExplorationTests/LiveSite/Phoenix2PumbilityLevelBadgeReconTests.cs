@@ -9,17 +9,6 @@ using Xunit.Abstractions;
 
 namespace ScoreTracker.ExplorationTests.LiveSite;
 
-/// <summary>
-///     A PUMBILITY tier is subdivided into unnamed "levels" — DIAMOND 1..5 and so on — that the site
-///     states nowhere in text. The only carrier is the badge image beside a player's number on the
-///     ranking board, <c>/l_img/pumbility/pumbility_NN.png</c>, whose index is the whole signal.
-///     Two probes: one downloads every badge in the family (enumerating the URL pattern reaches rungs
-///     no live player currently wears), the other crawls the board and brackets each worn badge to the
-///     PB range of its wearers — a cutoff is pinned between one badge's highest wearer and the next
-///     badge's lowest, so the crawl narrows an interval rather than reading a number.
-///     Read-only (GETs of a login-gated ranking + static images). Run on demand:
-///     <c>dotnet test ScoreTracker/ScoreTracker.ExplorationTests/... --filter "FullyQualifiedName~Phoenix2PumbilityLevelBadgeRecon"</c>
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed class Phoenix2PumbilityLevelBadgeReconTests : IClassFixture<PiuGameSessionFixture>
 {
@@ -29,7 +18,6 @@ public sealed class Phoenix2PumbilityLevelBadgeReconTests : IClassFixture<PiuGam
     private static readonly string DownloadDir = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads", "pumbility-level-badges");
 
-    // The named [P.B] gem thresholds we already hold, for anchoring an observed badge to a tier.
     private static readonly (string Name, int Threshold)[] GemLadder =
     [
         ("[P.B] BRONZE", 10000), ("[P.B] SILVER", 12500), ("[P.B] GOLD", 15000), ("[P.B] PLATINUM", 16000),
@@ -37,37 +25,19 @@ public sealed class Phoenix2PumbilityLevelBadgeReconTests : IClassFixture<PiuGam
         ("ABYSS ABSOLUTE", 20000)
     ];
 
-    /// <summary>
-    ///     The ladder read off the 2026-08-13 crawl: five levels per gem, evenly splitting that gem's
-    ///     span, badge index running 1..36 across the whole ladder (so index = FirstBadge + level - 1,
-    ///     and the numeral drawn on the art is the level), plus index 0 — a plain grey sphere with no
-    ///     numeral — for a pool that has not reached BRONZE.
-    ///     <para>
-    ///         The STRUCTURE is observed end to end: every rung's art exists and numbers itself 1..5,
-    ///         and the art family changes at exactly the indices ≡ 1 (mod 5) where the gem thresholds
-    ///         sit. The THRESHOLDS are observed only from DIAMOND up — all 1,000 board rows agreed
-    ///         and each cutoff fell in an interval containing exactly one round number. Below 17,000
-    ///         no wearer is visible (the board bottoms out there), so BRONZE/SILVER/GOLD/PLATINUM
-    ///         rest on the gems' own thresholds split five ways: 200 across a 1,000-wide gem, 500
-    ///         across the 2,500-wide BRONZE and SILVER.
-    ///     </para>
-    ///     ⚠ Indices 0..9 are zero-padded in the URL (<c>pumbility_01.png</c>) and 10..36 are not.
-    ///     Asking only the bare spelling makes the bottom half look unpublished, which is what it did.
-    /// </summary>
     private static readonly (string Gem, int FirstBadge, int TierStart, int Step)[] DerivedLadder =
     [
-        ("UNRANKED", 0, 0, 0), // below BRONZE — a blank grey sphere, no numeral
-        ("[P.B] BRONZE", 1, 10000, 500), // thresholds derived; art observed
-        ("[P.B] SILVER", 6, 12500, 500), // thresholds derived; art observed
-        ("[P.B] GOLD", 11, 15000, 200), // thresholds derived; art observed
-        ("[P.B] PLATINUM", 16, 16000, 200), // thresholds derived; art observed
-        ("[P.B] DIAMOND", 21, 17000, 200), // observed (LV.1 start inherited from the gem threshold)
-        ("[P.B] RED BERYL", 26, 18000, 200), // observed
-        ("[P.B] ALEXANDRITE", 31, 19000, 200), // observed
-        ("ABYSS ABSOLUTE", 36, 20000, 0) // observed — the capstone has no levels and draws no numeral
+        ("UNRANKED", 0, 0, 0),
+        ("[P.B] BRONZE", 1, 10000, 500),
+        ("[P.B] SILVER", 6, 12500, 500),
+        ("[P.B] GOLD", 11, 15000, 200),
+        ("[P.B] PLATINUM", 16, 16000, 200),
+        ("[P.B] DIAMOND", 21, 17000, 200),
+        ("[P.B] RED BERYL", 26, 18000, 200),
+        ("[P.B] ALEXANDRITE", 31, 19000, 200),
+        ("ABYSS ABSOLUTE", 36, 20000, 0)
     ];
 
-    /// <summary>Which badge <see cref="DerivedLadder" /> says a total-PUMBILITY pool should draw.</summary>
     private static int? PredictBadge(double pumbility)
     {
         foreach (var (_, first, start, step) in DerivedLadder.Reverse())
@@ -79,11 +49,6 @@ public sealed class Phoenix2PumbilityLevelBadgeReconTests : IClassFixture<PiuGam
         return null;
     }
 
-    /// <summary>
-    ///     The rung a badge index sits on, or null when the index is off the ladder entirely — index
-    ///     38 answers 200 with a blank white strip, so "the highest rung at or below it" would file
-    ///     the site's spacer art under ABYSS ABSOLUTE.
-    /// </summary>
     private static (string Gem, int FirstBadge, int TierStart, int Step)? RungFor(int badge)
     {
         foreach (var rung in DerivedLadder)
@@ -113,12 +78,6 @@ public sealed class Phoenix2PumbilityLevelBadgeReconTests : IClassFixture<PiuGam
         _output = output;
     }
 
-    /// <summary>
-    ///     The badge art itself. The board only shows badges somebody currently wears, but the files
-    ///     sit at a predictable index, so walking the pattern downloads the whole ladder — including
-    ///     the low rungs no top-1000 player is anywhere near. Hashing catches an index that is a
-    ///     duplicate of its neighbour rather than a distinct rung.
-    /// </summary>
     [LiveSiteFact]
     public async Task Every_badge_in_the_family_downloads_to_the_downloads_folder()
     {
@@ -134,9 +93,6 @@ public sealed class Phoenix2PumbilityLevelBadgeReconTests : IClassFixture<PiuGam
         var found = new List<(int Index, int Bytes, string Hash)>();
         for (var n = 0; n <= MaxBadgeIndex; n++)
         {
-            // The family is spelled two ways and each index answers to exactly one of them:
-            // 1..9 are zero-padded, 10 and up are not. Asking only the bare form is what made the
-            // bottom of the ladder look unpublished.
             var (response, url) = await FirstThatAnswers(client,
                 [
                     $"https://piugame.com/l_img/pumbility/pumbility_{n}.png",
@@ -150,7 +106,6 @@ public sealed class Phoenix2PumbilityLevelBadgeReconTests : IClassFixture<PiuGam
             }
 
             var bytes = await response.Content.ReadAsByteArrayAsync(ct);
-            // A 404 that answers 200 with an HTML error body would otherwise land as a "badge".
             if (bytes.Length < 8 || bytes[0] != 0x89 || bytes[1] != 0x50)
             {
                 sb.AppendLine($"  {n,3}  200 but not a PNG ({bytes.Length} bytes) — skipped");
@@ -158,13 +113,11 @@ public sealed class Phoenix2PumbilityLevelBadgeReconTests : IClassFixture<PiuGam
             }
 
             var hash = Convert.ToHexString(SHA256.HashData(bytes))[..12];
-            // The source name plus the rung it means, so the folder reads as a ladder rather than
-            // as 36 numbers — the mapping is the whole finding, and a bare index hides it.
             var name = $"pumbility_{n:00} - {LabelFor(n).Replace("[P.B] ", "")}{ThresholdSuffix(n)}.png";
             await File.WriteAllBytesAsync(Path.Combine(DownloadDir, name), bytes, ct);
             found.Add((n, bytes.Length, hash));
             sb.AppendLine($"  {n,3}  OK   {bytes.Length,7} bytes  sha={hash}  {Path.GetFileName(url),-22}  {name}");
-            await Task.Delay(120, ct); // polite to the real site
+            await Task.Delay(120, ct);
         }
 
         sb.AppendLine();
@@ -185,13 +138,6 @@ public sealed class Phoenix2PumbilityLevelBadgeReconTests : IClassFixture<PiuGam
         await Report(sb.ToString(), "pumbility-badge-files.txt", ct);
     }
 
-    /// <summary>
-    ///     The bracketing crawl. Every board row carries a PB value and a badge index, so grouping the
-    ///     rows by badge turns the board into a set of observed intervals: the cutoff between badge k
-    ///     and badge k+1 lies above the highest PB still wearing k and at or below the lowest PB
-    ///     wearing k+1. Crawls the All / Single / Double tabs, because each tab prices a different pool
-    ///     and so lands its wearers at different points on the same ladder.
-    /// </summary>
     [LiveSiteFact]
     public async Task Board_badges_bracket_the_level_cutoffs()
     {
@@ -212,7 +158,7 @@ public sealed class Phoenix2PumbilityLevelBadgeReconTests : IClassFixture<PiuGam
                 if (parsed.Count == 0) break;
                 rows.AddRange(parsed);
                 if (!HasNextPage(html)) break;
-                await Task.Delay(250, ct); // polite to the real site
+                await Task.Delay(250, ct);
             }
 
             allRows.AddRange(rows);
@@ -278,9 +224,6 @@ public sealed class Phoenix2PumbilityLevelBadgeReconTests : IClassFixture<PiuGam
             sb.AppendLine();
         }
 
-        // Anchor the observed ladder onto the gem names we already hold. A badge whose wearers all
-        // sit inside one gem's range belongs to that gem, and its position within the gem's badges
-        // is the level number the site never writes down.
         var allTab = allRows.Where(r => r.Tab == "ALL" && r.Badge is not null).ToList();
         if (allTab.Count > 0)
         {
@@ -297,9 +240,6 @@ public sealed class Phoenix2PumbilityLevelBadgeReconTests : IClassFixture<PiuGam
             sb.AppendLine();
         }
 
-        // The ladder as a prediction, row by row. A single disagreement means the site re-cut its
-        // levels (or the extrapolated half was wrong all along) — which is the whole reason to run
-        // this again rather than trust the table.
         var predicted = allTab.Select(r => (Row: r, Expected: PredictBadge(r.Pumbility))).ToList();
         var wrong = predicted.Where(p => p.Expected != p.Row.Badge).ToList();
         sb.AppendLine("########## DERIVED LADDER, CHECKED ROW BY ROW ##########");
@@ -322,7 +262,6 @@ public sealed class Phoenix2PumbilityLevelBadgeReconTests : IClassFixture<PiuGam
             $"{wrong.Count} of {predicted.Count} board rows drew a badge the derived ladder does not " +
             "predict — the PUMBILITY level cutoffs have moved. See the report.");
 
-        // A per-row dump so the numbers can be re-cut without another crawl.
         var csv = new StringBuilder("tab,rank,name,worn_title,pumbility,badge\n");
         foreach (var r in allRows)
             csv.AppendLine(
@@ -336,16 +275,6 @@ public sealed class Phoenix2PumbilityLevelBadgeReconTests : IClassFixture<PiuGam
         await Report(sb.ToString(), "pumbility-level-brackets.txt", ct);
     }
 
-    /// <summary>
-    ///     Why indices 1..9 answer 404, which decides whether the bottom of the ladder is knowable.
-    ///     "Never published" and "never served through a page yet" look identical from a bare GET, so
-    ///     this asks the question four ways: with full browser headers and a Referer (a hotlink or
-    ///     origin gate answers differently once it has one), against a control that is definitely
-    ///     absent (if 1..9 answer byte-identically to <c>pumbility_9999.png</c> they simply are not
-    ///     there), across alternate spellings of the path, and by reading what the personal PUMBILITY
-    ///     page itself references — the one page a low-pool player renders, and therefore the one
-    ///     place the low art would be named.
-    /// </summary>
     [LiveSiteFact]
     public async Task Why_do_the_low_badge_indices_404()
     {
@@ -353,7 +282,6 @@ public sealed class Phoenix2PumbilityLevelBadgeReconTests : IClassFixture<PiuGam
         var client = await _fixture.GetAuthenticatedPhoenix2Client(ct);
         var sb = new StringBuilder();
 
-        // ── 1. The personal page: everything it references, and the markup around the badge. ──
         var page = await client.GetStringAsync("https://piugame.com/my_page/pumbility.php", ct);
         sb.AppendLine($"=== my_page/pumbility.php ({page.Length} chars) ===");
         var refs = Regex.Matches(page, @"pumbility_[A-Za-z0-9_]+\.(?:png|jpg|webp|svg)")
@@ -365,15 +293,12 @@ public sealed class Phoenix2PumbilityLevelBadgeReconTests : IClassFixture<PiuGam
             sb.AppendLine("  LEVEL_WRAP: " + Regex.Replace(m.Value, @"\s+", " "));
         sb.AppendLine();
 
-        // Anything the page pulls in that might enumerate the family (a stylesheet naming each rung
-        // would settle the question without guessing).
         sb.AppendLine("STYLESHEETS / SCRIPTS THE PAGE LOADS:");
         foreach (var asset in Regex.Matches(page, @"(?:href|src)=""([^""]+\.(?:css|js)[^""]*)""")
                      .Select(m => m.Groups[1].Value).Distinct().Take(25))
             sb.AppendLine("   " + asset);
         sb.AppendLine();
 
-        // ── 2. Same URL, four header shapes. A gate that answers on Referer flips here. ──
         sb.AppendLine("=== INDEX 1..9 AND CONTROLS, PER HEADER SHAPE ===");
         var shapes = new (string Name, Action<HttpRequestMessage> Apply)[]
         {
@@ -391,8 +316,6 @@ public sealed class Phoenix2PumbilityLevelBadgeReconTests : IClassFixture<PiuGam
             })
         };
 
-        // 1..9 are the question; 10 and 36 are known-good controls; 9999 and a nonsense name are
-        // what a definite miss looks like on this server.
         var probes = Enumerable.Range(1, 9).Select(n => $"pumbility_{n}.png")
             .Concat(["pumbility_10.png", "pumbility_36.png", "pumbility_9999.png", "pumbility_zzz.png"])
             .ToArray();
@@ -415,7 +338,6 @@ public sealed class Phoenix2PumbilityLevelBadgeReconTests : IClassFixture<PiuGam
             sb.AppendLine();
         }
 
-        // ── 3. Alternate spellings for the very first rung. ──
         sb.AppendLine("=== ALTERNATE PATHS FOR INDEX 1 ===");
         foreach (var url in new[]
                  {
@@ -438,10 +360,6 @@ public sealed class Phoenix2PumbilityLevelBadgeReconTests : IClassFixture<PiuGam
         await Report(sb.ToString(), "pumbility-low-badge-404s.txt", ct);
     }
 
-    /// <summary>
-    ///     The first of several spellings that answers 2xx, or the last response when none does.
-    ///     Callers own the returned response.
-    /// </summary>
     private static async Task<(HttpResponseMessage Response, string Url)> FirstThatAnswers(
         HttpClient client, IReadOnlyList<string> urls, CancellationToken ct)
     {
@@ -464,7 +382,6 @@ public sealed class Phoenix2PumbilityLevelBadgeReconTests : IClassFixture<PiuGam
         return (last!, lastUrl);
     }
 
-    /// <summary>Response fields that separate an origin miss from a cached/edge answer.</summary>
     private static string Fingerprint(HttpResponseMessage response)
     {
         var interesting = new[]
@@ -483,13 +400,6 @@ public sealed class Phoenix2PumbilityLevelBadgeReconTests : IClassFixture<PiuGam
         return string.Join("  ", parts);
     }
 
-    /// <summary>
-    ///     The two questions the board crawl leaves open. First: is the badge priced off the TOTAL
-    ///     pool or off whichever pool the tab shows — the viewer's own "MY RANKING DATA" row renders
-    ///     on all three tabs at three different pool values, so one fetch per tab answers it. Second:
-    ///     does the badge render anywhere other than the board, which is what decides whether a
-    ///     sub-17,000 player can be observed at all (the All board bottoms out around 17,000).
-    /// </summary>
     [LiveSiteFact]
     public async Task Is_the_badge_priced_off_the_total_pool_and_where_else_does_it_render()
     {
@@ -563,8 +473,6 @@ public sealed class Phoenix2PumbilityLevelBadgeReconTests : IClassFixture<PiuGam
     {
         var document = new HtmlDocument();
         document.LoadHtml(html);
-        // Same exclusion the production parser uses: the viewer's own "MY RANKING DATA" block
-        // reuses the ranking markup and would otherwise land in every page's results.
         var lis = document.DocumentNode.SelectNodes(
             "//ul[contains(@class,'pumbilitySt') and not(ancestor::div[contains(@class,'my_pumblitiy_wrap')])]/li");
         if (lis == null) yield break;

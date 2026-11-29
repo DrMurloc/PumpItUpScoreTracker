@@ -3,60 +3,28 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.SharedKernel.Models;
 
-/// <summary>
-///     Works out what ended a stage break: the life bar, or one of Phoenix 2's Stage Pass
-///     commands. The official site prints no command on any card, so every answer here is
-///     inference from the judgement counts, the chart's note count and level, and the mix's
-///     grade floors (docs/design/pass-command-detection.md).
-/// </summary>
 public static class StageBreakCauseSolver
 {
-    /// <summary>The lowest grade the Stage Pass command list offers. Below this there is no target.</summary>
     private const PhoenixLetterGrade LowestPassGrade = PhoenixLetterGrade.A;
 
-    /// <summary>
-    ///     The AFK guard's wall, measured against production (D36): Premium ends a stage on the
-    ///     51st consecutive miss, and the journal shows the wall exactly — one bar-side break
-    ///     each at 49 and 50 misses, then 19 at 51 and 26 at 52, a valley of 8 rows across
-    ///     40–49 between 1,310 genuine deaths below and 382 walk-offs above (22% of Phoenix 2's
-    ///     bar-side breaks; Phoenix 1 carries the same second hump at 23%). Corroborated by
-    ///     shape: rows past the wall average FEWER bads and goods than deaths below it despite
-    ///     tenfold the misses — nobody grazes notes from off the pad.
-    /// </summary>
     public const int WalkOffMissFloor = 51;
 
     private const double ScoreScale = 1_000_000.0;
     private const double NoteShare = 0.995;
     private const double ComboShare = 0.005;
 
-    /// <summary>Score arithmetic in doubles lands a hair either side of an integer floor.</summary>
     private const double FloorTolerance = 1e-6;
 
-    /// <summary>The judgements that can move the best reachable score; a perfect never does.</summary>
     private static readonly Judgment[] ScoreMovingJudgments =
         { Judgment.Great, Judgment.Good, Judgment.Bad, Judgment.Miss };
 
-    /// <summary>
-    ///     A null level or an unjudged play leaves the life bar unsized, so no claim. A run the bar
-    ///     provably did not end names the plate it broke by exactly one judgement and, where the note
-    ///     count allows, the grade its last judgement could have crossed.
-    /// </summary>
     public static StageBreakCause Solve(int perfects, int greats, int goods, int bads, int misses,
         int? noteCount, DifficultyLevel? level, MixEnum mix)
     {
-        // The walk-off check needs only the miss count, so it answers even where the level or
-        // note count cannot — and it goes first: a run wearing the guard's tail has nothing
-        // left for the bar or grade arithmetic to say about the player.
         if (misses >= WalkOffMissFloor) return StageBreakCause.WalkedOff;
 
         if (level == null) return StageBreakCause.Unattributed;
 
-        // Two screens, cheapest first. The heal-first walk is the FRIENDLIEST ordering — if
-        // even that one empties the bar, the row is refuted without touching the search. What
-        // survives it still faces the adversarial minimum, because an ordering that spaces the
-        // damage through the heal stream keeps the multiplier crushed and suppresses nearly all
-        // the healing — which is not a curiosity, it is what a struggling run actually looks like.
-        // A run whose cruellest ordering still ends with any life left did not empty the bar.
         if (LifeRemaining(perfects, greats, bads, misses, level.Value) <= 0)
             return StageBreakCause.Unattributed;
         if (MinimalEndingLife(perfects + greats, bads, misses, level.Value) <= 0)
@@ -67,17 +35,6 @@ public static class StageBreakCauseSolver
             NamedGrade(perfects, greats, goods, bads, misses, noteCount, mix));
     }
 
-    /// <summary>
-    ///     Solves one player's stage breaks on one chart in one session together, in input order.
-    ///     Each run is solved alone first. A player replaying a chart keeps the command they set, so
-    ///     the targets that fit every run the bar did not end name all of them: the grade every such
-    ///     run could have crossed — the one most of their evenly spread guesses pick when more than one
-    ///     fits, the higher on a tie — and the highest plate every such run broke by exactly one
-    ///     judgement. A target one run fits and another rules out names none of them. When nothing
-    ///     fits them all, the command changed and each run keeps its own answer. A run that fits no
-    ///     target on its own sits out and keeps its empty answer: the player's command could not have
-    ///     ended it, so it says nothing about which command was set.
-    /// </summary>
     public static IReadOnlyList<StageBreakCause> SolveStreak(IReadOnlyList<JudgementCounts> runs, int? noteCount,
         DifficultyLevel? level, MixEnum mix)
     {
@@ -132,14 +89,6 @@ public static class StageBreakCauseSolver
         }
     }
 
-    /// <summary>
-    ///     Every grade this run's last judgement could have put out of reach, ascending. A grade
-    ///     qualifies when some placement of the run's bads and misses among its judged notes leaves
-    ///     the best reachable score at or above the grade's floor just before the last judgement and
-    ///     below it just after. The best reachable score is every remaining note perfect with the
-    ///     longest combo still possible; only bads and misses break a combo, and a good holds it
-    ///     without advancing it.
-    /// </summary>
     public static IReadOnlyList<PhoenixLetterGrade> CrossableGrades(int perfects, int greats, int goods, int bads,
         int misses, int noteCount, MixEnum mix)
     {
@@ -153,10 +102,6 @@ public static class StageBreakCauseSolver
             .ToArray();
     }
 
-    /// <summary>
-    ///     Every plate this run broke by exactly one judgement, strictest first — the plates a Pass
-    ///     command would have fired on as the run ended.
-    /// </summary>
     public static IReadOnlyList<PhoenixPlate> BrokenPlates(int greats, int goods, int bads, int misses)
     {
         return PhoenixPlateHelperMethods.Tolerances
@@ -165,13 +110,6 @@ public static class StageBreakCauseSolver
             .ToArray();
     }
 
-    /// <summary>
-    ///     The friendliest ordering: every perfect and great heals first, then the damage lands
-    ///     in whichever miss/bad interleaving hurts most. An upper bound on how well the run
-    ///     could have ended — used only as the cheap first screen, because the ordering that
-    ///     matters for the PROOF is the cruellest one, and that is
-    ///     <see cref="MinimalEndingLife" />'s job.
-    /// </summary>
     private static int LifeRemaining(int perfects, int greats, int bads, int misses, DifficultyLevel level)
     {
         var healed = new LifebarSimulator(level);
@@ -191,26 +129,6 @@ public static class StageBreakCauseSolver
         return lowest;
     }
 
-    /// <summary>
-    ///     The least life ANY ordering of these judgements can end on. This is the half of the
-    ///     gate that makes the flag a proof: <see cref="LifeRemaining" /> asks how well the run
-    ///     could have gone, this asks how badly — and only a run whose WORST ordering still
-    ///     ends with life left provably did not die.
-    ///     <para>
-    ///         A Pareto search over (life, multiplier) after (heals, misses, bads) events, both
-    ///         axes minimised — lower life and a lower multiplier are each worse for survival,
-    ///         so a state dominated on both can never produce the minimum and is dropped.
-    ///         Layers advance one heal at a time; within a layer, damage expands from the
-    ///         neighbouring cells. Two deliberate conservatisms keep the answer a lower bound:
-    ///         every heal is applied as a GREAT (the weaker heal on the slower ramp — swapping
-    ///         a great for a perfect lowers life and multiplier at that step, and every
-    ///         transition is monotone in both, so the substituted trajectory sits under the
-    ///         real one for any ordering), and orderings that empty the bar mid-run clamp at
-    ///         zero and continue (invalid as evidence — the run would have ended there — so
-    ///         counting them only errs toward refusing to claim). A flag that survives THIS is
-    ///         the certainty the journal column promises (D29).
-    ///     </para>
-    /// </summary>
     private static int MinimalEndingLife(int heals, int bads, int misses, DifficultyLevel level)
     {
         var cap = new LifebarSimulator(level).MaxLife;
@@ -218,7 +136,6 @@ public static class StageBreakCauseSolver
         for (var h = 0; h < heals; h++)
         {
             var next = NextLayer(layer, misses, bads, cap);
-            // Every state saturated: the remaining heals are no-ops and the answer is settled.
             if (LayersEqual(next, layer)) break;
 
             layer = next;
@@ -227,11 +144,6 @@ public static class StageBreakCauseSolver
         return layer[misses, bads].Min(s => s.Life);
     }
 
-    /// <summary>
-    ///     One heal layer: each cell heals the previous layer's same cell (or seeds at the
-    ///     start), then damage expands from the cells one miss or one bad behind it. Cells are
-    ///     filled in ascending damage order, so the neighbours a cell reads are already built.
-    /// </summary>
     private static List<(int Life, double Mult)>[,] NextLayer(List<(int Life, double Mult)>[,]? previous,
         int misses, int bads, int cap)
     {
@@ -266,7 +178,6 @@ public static class StageBreakCauseSolver
         return layer;
     }
 
-    /// <summary>Keeps only states no other state beats on BOTH axes.</summary>
     private static List<(int Life, double Mult)> Pareto(List<(int Life, double Mult)> states)
     {
         states.Sort((a, b) => a.Life != b.Life ? a.Life.CompareTo(b.Life) : a.Mult.CompareTo(b.Mult));
@@ -296,22 +207,12 @@ public static class StageBreakCauseSolver
         return true;
     }
 
-    /// <summary>
-    ///     The highest plate this run broke by exactly one judgement — the one a Pass command
-    ///     would have fired on. <see cref="BrokenPlates" /> lists strictest first, so the first
-    ///     entry is the highest: a first miss with no bads before it names Extreme Game rather
-    ///     than Superb Game, since both would have fired and Extreme is the higher target (D32).
-    /// </summary>
     private static PhoenixPlate? BrokenPlate(int greats, int goods, int bads, int misses)
     {
         var plates = BrokenPlates(greats, goods, bads, misses);
         return plates.Count == 0 ? null : plates[0];
     }
 
-    /// <summary>
-    ///     The grade this run's last judgement put out of reach: the one grade it could have crossed,
-    ///     or the evenly spread guess when it could have crossed more than one.
-    /// </summary>
     private static PhoenixLetterGrade? NamedGrade(int perfects, int greats, int goods, int bads, int misses,
         int? noteCount, MixEnum mix)
     {
@@ -326,13 +227,6 @@ public static class StageBreakCauseSolver
         };
     }
 
-    /// <summary>
-    ///     The candidate the run most likely just fell under. The estimate puts the killing judgement
-    ///     last and spreads the other bads and misses evenly through the run, so the longest combo still
-    ///     possible is the judged combo notes shared across the stretches between breaks, or every note
-    ///     left when that is longer. The guess is the nearest candidate floor above that best reachable
-    ///     score, or the highest candidate when the score clears them all. Candidates are ascending.
-    /// </summary>
     private static PhoenixLetterGrade EvenlySpreadGuess(int perfects, int greats, int goods, int bads, int misses,
         int noteCount, MixEnum mix, IReadOnlyList<PhoenixLetterGrade> candidates)
     {
@@ -353,14 +247,6 @@ public static class StageBreakCauseSolver
         return candidates[^1];
     }
 
-    /// <summary>
-    ///     Whether some placement of the run's bads and misses puts the best reachable score at or
-    ///     above <paramref name="floor" /> before the last judgement and below it after. The judged
-    ///     notes that advance a combo split into finished stretches and the stretch still running
-    ///     when the run ended. A longer finished stretch only raises the score on both sides of the
-    ///     last judgement, so for each length of the running stretch the shortest finished stretch
-    ///     that still reaches the floor beforehand is the one to test afterwards.
-    /// </summary>
     private static bool CouldHaveJustCrossed(int perfects, int greats, int goods, int bads, int misses,
         int noteCount, double floor)
     {
@@ -386,8 +272,6 @@ public static class StageBreakCauseSolver
             var comboNotes = perfects + greats - (last == Judgment.Great ? 1 : 0);
             var breaks = bads + misses - (last is Judgment.Bad or Judgment.Miss ? 1 : 0);
 
-            // Before the last judgement no combo is longer than one unbroken run through every note
-            // left; after it, the combo still to come is at least the notes left.
             if (notesBefore + perComboNote * (comboNotes + remainingBefore) < threshold) continue;
             if (notesAfter + perComboNote * remainingAfter >= threshold) continue;
 

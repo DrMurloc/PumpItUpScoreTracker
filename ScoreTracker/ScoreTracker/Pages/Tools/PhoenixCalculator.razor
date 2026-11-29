@@ -15,14 +15,6 @@
 @inject NavigationManager Nav
 @inject ICurrentUserAccessor CurrentUser
 
-@* The Phoenix score page (docs/design/phoenix-score-calculator.md). Static SSR — no
-   @rendermode — so the formula, the costs, both mixes' letter cutoffs and the measured
-   sections are real HTML a crawler reads; the head is StaticHeadResolver's, keyed off the
-   route. What moves (the live calculator, its bars and next-letter walk, the plays dialog,
-   the toggles and chart tooltips) is phoenix-calculator.js working on this markup and on
-   the constants block the model emits from the engine. One URL per mix; the bare route —
-   the pre-rebuild URL — serves the viewer's mix. *@
-
 @if (_model != null)
 {
     <div class="sc-page" data-sc-page data-sc-mix="@_model.Mix">
@@ -72,7 +64,6 @@
         MixEnum mix;
         if (MixSlug != null)
         {
-            // Only mixes scored by the Phoenix formula have a page; anything else is a real 404.
             if (!ChartSlugs.TryParseMixSlug(MixSlug, out mix) || !ScoreCalculatorMixes.All.Contains(mix))
             {
                 _model = null;
@@ -82,16 +73,12 @@
         }
         else
         {
-            // The bare route serves the viewer's mix; a mix without Phoenix scoring falls back
-            // to the newest one that has it.
             var selected = await UiSettings.GetSelectedMix();
             mix = ScoreCalculatorMixes.All.Contains(selected) ? selected : ScoreCalculatorMixes.All[0];
         }
 
         var cancellation = HttpContext?.RequestAborted ?? default;
         var charts = await Mediator.Send(new GetChartsQuery(mix), cancellation);
-        // Phoenix 2's note counts refill from play; unobserved charts read their Phoenix count
-        // (owner ruling, no disclaimer — see the design doc's D10).
         var fallback = mix == MixEnum.Phoenix
             ? Array.Empty<Chart>().AsEnumerable()
             : await Mediator.Send(new GetChartsQuery(MixEnum.Phoenix), cancellation);

@@ -7,10 +7,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     Whether a chart's official ranking can hide the players who hold it (docs/design/chart-presence-graph.md
-///     §8): all 300 places taken, and the lowest score on it at or above the folder's bar.
-/// </summary>
 public sealed class CrowdedRankingTests
 {
     [Theory]
@@ -25,6 +21,7 @@ public sealed class CrowdedRankingTests
     [InlineData(ChartType.Double, 26, 960_000)]
     [InlineData(ChartType.Single, 23, 960_000)]
     [InlineData(ChartType.Single, 25, 960_000)]
+    [Trait("Verifies", "PMBPLAY-019")]
     public void AFullRankingHidesHoldersFromItsFoldersBarUp(ChartType type, int level, int bar)
     {
         var chart = Chart(type, level);
@@ -35,6 +32,7 @@ public sealed class CrowdedRankingTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-019")]
     public void ARankingWithPlacesLeftHidesNobodyHoweverHighItsLowestScore()
     {
         Assert.False(CrowdedRanking.HidesHolders(Chart(ChartType.Double, 23), new OfficialChartRanking(299, 999_000)));

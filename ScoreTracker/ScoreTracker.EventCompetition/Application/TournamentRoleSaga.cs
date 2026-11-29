@@ -8,14 +8,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.EventCompetition.Application
 {
-    /// <summary>
-    ///     Micro-tournament lifecycle (docs/design/randomizer-overhaul.md): any logged-in
-    ///     user creates an unlisted tournament and becomes its Head TO; the Head TO mints
-    ///     role-carrying invite links and removes staff (never themselves — a tournament
-    ///     keeps at least the Head TO who's doing the managing); redeeming an invite grants
-    ///     the role without ever downgrading an existing one. Listing (IsUnlisted = false)
-    ///     stays owner-curated.
-    /// </summary>
     internal sealed class TournamentRoleSaga :
         IRequestHandler<CreateUnlistedTournamentCommand>,
         IRequestHandler<CreateTournamentRoleInviteCommand, Guid>,
@@ -75,8 +67,6 @@ namespace ScoreTracker.EventCompetition.Application
         {
             await EnsureHeadOrganizer(request.TournamentId, "revoke this tournament's invites", cancellationToken);
             var invite = await _tournaments.GetRoleInvite(request.Token, cancellationToken);
-            // Tokens are global; only delete when it actually belongs to the tournament the
-            // caller is authorized on.
             if (invite == null || invite.TournamentId != request.TournamentId) return;
 
             await _tournaments.DeleteRoleInvite(request.Token, cancellationToken);
@@ -85,8 +75,6 @@ namespace ScoreTracker.EventCompetition.Application
         public async Task Handle(RemoveTournamentRoleCommand request, CancellationToken cancellationToken)
         {
             await EnsureHeadOrganizer(request.TournamentId, "remove this tournament's staff", cancellationToken);
-            // Removing yourself would orphan the tournament (or at least strand this
-            // drawer mid-session) — hand the Head TO role off first.
             if (_currentUser.User.Id == request.UserId)
                 throw new NotAuthorizedException("remove yourself from your own tournament");
 
@@ -102,8 +90,6 @@ namespace ScoreTracker.EventCompetition.Application
 
         public async Task<ulong?> Handle(GetTournamentDiscordChannelQuery request, CancellationToken cancellationToken)
         {
-            // Any staff role: assistants need it to see the push button. Never anonymous —
-            // a channel id is server-internal.
             if (!_currentUser.IsLoggedIn) throw new UserNotLoggedInException();
             if (!_currentUser.IsLoggedInAsAdmin)
             {

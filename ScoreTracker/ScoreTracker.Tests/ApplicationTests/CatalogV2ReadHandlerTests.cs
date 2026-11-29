@@ -15,9 +15,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     The three Catalog reads api/v2 needs that nothing else exposed.
-/// </summary>
 public sealed class CatalogV2ReadHandlerTests
 {
     private static Chart ChartFor(Song song, ChartType type = ChartType.Single, int level = 17)
@@ -33,6 +30,7 @@ public sealed class CatalogV2ReadHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CATALOG-001")]
     public async Task EveryMixIsReturnedOldestFirst()
     {
         var mixes = await new GetMixesHandler().Handle(new GetMixesQuery(), CancellationToken.None);
@@ -41,9 +39,8 @@ public sealed class CatalogV2ReadHandlerTests
         Assert.Equal(mixes.OrderBy(m => m.SortOrder).Select(m => m.Mix), mixes.Select(m => m.Mix));
     }
 
-    // The field a consumer must branch on before reading any score: the Phoenix generation and
-    // the two Rise mixes score on the Phoenix formula, every older mix on the era model.
     [Fact]
+    [Trait("Verifies", "CATALOG-002")]
     public async Task OnlyPhoenixScoredMixesReportModernScoring()
     {
         var mixes = await new GetMixesHandler().Handle(new GetMixesQuery(), CancellationToken.None);
@@ -55,6 +52,7 @@ public sealed class CatalogV2ReadHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CATALOG-001")]
     public async Task MixNameIsTheEnumNameAndDisplayNameIsTheHumanOne()
     {
         var mixes = await new GetMixesHandler().Handle(new GetMixesQuery(), CancellationToken.None);
@@ -65,6 +63,8 @@ public sealed class CatalogV2ReadHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CATALOG-004")]
+    [Trait("Verifies", "CATALOG-016")]
     public async Task SongsAreDedupedAcrossTheirChartsAndCarryFullMetadata()
     {
         var bee = SongFor("Bee", 140m);
@@ -86,6 +86,7 @@ public sealed class CatalogV2ReadHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CATALOG-016")]
     public async Task SongWithoutBpmReportsNullRatherThanZero()
     {
         var charts = new Mock<IChartRepository>();
@@ -112,6 +113,7 @@ public sealed class CatalogV2ReadHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PIUC-021")]
     public async Task ScalarMetricsAreLiftedOutOfTheBag()
     {
         var chartId = Guid.NewGuid();
@@ -135,6 +137,7 @@ public sealed class CatalogV2ReadHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PIUC-021")]
     public async Task PerSkillFamiliesJoinOnTheSkillName()
     {
         var chartId = Guid.NewGuid();
@@ -155,10 +158,8 @@ public sealed class CatalogV2ReadHandlerTests
         Assert.True(skill.InLastSegment);
     }
 
-    // A top-3 pick can name a skill the chart has no coverage row for — Dream To Nightmare's
-    // picks are anchor_run/bursty/split despite heavy bracket coverage. Dropping the skill
-    // because one family is silent would hide the pick.
     [Fact]
+    [Trait("Verifies", "PIUC-021")]
     public async Task SkillAppearsWhenOnlyOneFamilyMentionsIt()
     {
         var chartId = Guid.NewGuid();
@@ -174,8 +175,8 @@ public sealed class CatalogV2ReadHandlerTests
         Assert.False(skill.InLastSegment);
     }
 
-    // "rare:bracket-5" is a pattern with an occurrence count, not a skill.
     [Fact]
+    [Trait("Verifies", "PIUC-021")]
     public async Task RarePatternsAreNotTreatedAsSkills()
     {
         var chartId = Guid.NewGuid();
@@ -191,6 +192,7 @@ public sealed class CatalogV2ReadHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PIUC-021")]
     public async Task ChartWithoutAnalysisReportsNullsRatherThanZeros()
     {
         var chartId = Guid.NewGuid();

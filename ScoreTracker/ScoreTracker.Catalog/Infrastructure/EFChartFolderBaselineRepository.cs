@@ -8,11 +8,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Catalog.Infrastructure;
 
-/// <summary>
-///     Folder baselines, held in memory per mix. They change only when a rebuild replaces
-///     them, and every chip on every surface reads one — so the whole mix is cached and
-///     sliced in memory, and a write evicts exactly what it wrote.
-/// </summary>
 internal sealed class EFChartFolderBaselineRepository : IChartFolderBaselineRepository
 {
     private readonly IMemoryCache _cache;
@@ -67,7 +62,6 @@ internal sealed class EFChartFolderBaselineRepository : IChartFolderBaselineRepo
     {
         return (await _cache.GetOrCreateAsync(CacheKey(mix), async entry =>
         {
-            // A backstop, not the mechanism — a rebuild is what evicts.
             entry.AbsoluteExpiration = DateTimeOffset.Now + TimeSpan.FromDays(14);
             var mixId = MixIds.For(mix);
             await using var database = await _factory.CreateDbContextAsync(cancellationToken);

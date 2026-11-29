@@ -8,15 +8,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Rivals.Application;
 
-/// <summary>
-///     Turns stored edges into <see cref="RivalSubject" />s — the one place the tag/user duality
-///     lives (docs/design/rivals.md §2.1). Every rival surface consumes subjects; nothing else
-///     should ever have to ask "is this one a ghost".
-///     <para>
-///         Both sides resolve in ONE round trip each, not one per rival: a roster with three
-///         hundred edges on it is the shape this will actually be exercised in.
-///     </para>
-/// </summary>
 internal sealed class RivalSubjectResolver
 {
     private readonly IMediator _mediator;
@@ -57,11 +48,6 @@ internal sealed class RivalSubjectResolver
         return subjects;
     }
 
-    /// <summary>
-    ///     A site rival answers for everything except official standings, which need a linked board
-    ///     tag they may not have. A user the reader cannot resolve has been deleted between the add
-    ///     and this read — the row drops, because there is nobody left to name.
-    /// </summary>
     private static RivalSubject? SiteSubject(RivalEdge edge, Guid userId,
         IReadOnlyDictionary<Guid, ScoreTracker.Domain.Models.User> users)
     {
@@ -72,11 +58,6 @@ internal sealed class RivalSubjectResolver
             edge.AddedAt);
     }
 
-    /// <summary>
-    ///     A board-only rival answers for standings and nothing else. An unresolvable tag still
-    ///     renders — it is somebody the user deliberately chose, and a row saying the tag left the
-    ///     boards is something they can act on, where a silently vanished row is not.
-    /// </summary>
     private static RivalSubject GhostSubject(RivalEdge edge,
         IReadOnlyDictionary<string, OfficialPlayerResolution> ghosts)
     {
@@ -85,8 +66,6 @@ internal sealed class RivalSubjectResolver
             return new RivalSubject(edge.Id, null, tag, tag, null, IsOnCurrentBoards: false,
                 RivalCapabilities.None, edge.AddedAt);
 
-        // A tag that linked between the add and now: the promote consumer will rewrite the row,
-        // but this read must not wait for it.
         var capabilities = ghost.LinkedUserId == null
             ? RivalCapabilities.OfficialStandings
             : RivalCapabilities.LiveScores | RivalCapabilities.FolderCompare |

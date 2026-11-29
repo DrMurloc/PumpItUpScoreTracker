@@ -37,7 +37,6 @@ public sealed class ChartSimilaritySagaTests
             _scoringLevels.Object, FakeDateTime.At(Now).Object);
     }
 
-    /// <summary>Charts with no scoring level are gated on the folder alone — the default here.</summary>
     private void SetupScoringLevels(IDictionary<Guid, double>? levels = null)
     {
         _scoringLevels.Setup(s => s.GetScoringLevels(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
@@ -72,6 +71,7 @@ public sealed class ChartSimilaritySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-017")]
     public async Task GetSimilarChartsReturnsStoredEdgesInStoredOrder()
     {
         var chartId = Guid.NewGuid();
@@ -100,6 +100,8 @@ public sealed class ChartSimilaritySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-001")]
+    [Trait("Verifies", "SIMILAR-003")]
     public async Task ConsumeRebuildsEdgesWholesaleForEverySimilarityChartAndSkipsCoOp()
     {
         var chartA = new ChartBuilder().WithSongName("Song A").WithType(ChartType.Single).WithLevel(20).Build();
@@ -108,8 +110,6 @@ public sealed class ChartSimilaritySagaTests
         SetupScoringLevels();
         _charts.Setup(c => c.GetCharts(MixEnum.Phoenix, null, null, null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { chartA, chartB, coOp });
-        // Both singles carry the same badge at full coverage and the same NPS: identical
-        // evidence on both mandatory signals.
         SetupBadges(new Dictionary<Guid, IReadOnlyDictionary<string, double>>
         {
             [chartA.Id] = new Dictionary<string, double> { ["bracket"] = 1.0 },
@@ -123,8 +123,6 @@ public sealed class ChartSimilaritySagaTests
 
         await BuildSaga().Consume(Context());
 
-        // One edge each way; the wholesale rewrite carries the clock's timestamp; Co-Op
-        // never participates.
         _similarity.Verify(s => s.ReplaceEdges(MixEnum.Phoenix, chartA.Id,
             It.Is<IReadOnlyList<ChartSimilarityEdge>>(e => e.Count == 1 && e[0].SimilarChartId == chartB.Id),
             Now, It.IsAny<CancellationToken>()), Times.Once);
@@ -137,16 +135,9 @@ public sealed class ChartSimilaritySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-002")]
     public async Task TheSpikesAreTheTensionThatIsNotGrind()
     {
-        // Two 120-second charts spending the identical 60 seconds under tension, composed
-        // oppositely: A never lets up (sustain 60 of 60, the Gargoyle - FULL SONG - D25
-        // shape) and B is nothing but spikes (sustain 0, so all 60 seconds are burst).
-        // Time under tension cannot tell them apart — it is the same number — which is
-        // exactly why carrying it alongside sustain counted the grind twice and gave the
-        // spikes no dimension at all. On (nps, susFrac, tensionFrac) this pair read
-        // 0.7778, its identical tension arguing the two were alike; decomposed, it reads
-        // 0.4152.
         var grind = new ChartBuilder().WithSongName("Grind").WithType(ChartType.Double).WithLevel(21).Build();
         var spikes = new ChartBuilder().WithSongName("Spikes").WithType(ChartType.Double).WithLevel(21).Build();
         SetupScoringLevels();
@@ -171,12 +162,6 @@ public sealed class ChartSimilaritySagaTests
             Now, It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     An anchor plus three targets spread over D20–D23, so a live search has something
-    ///     to include and something to leave out. Every chart carries the same badge and
-    ///     NPS, so the scores are flat and the assertions are about *which charts were
-    ///     compared*, never about ranking.
-    /// </summary>
     private (Chart Anchor, Chart[] Targets) SetupLivePool()
     {
         var anchor = new ChartBuilder().WithSongName("Anchor").WithType(ChartType.Double).WithLevel(21)
@@ -199,6 +184,7 @@ public sealed class ChartSimilaritySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-012")]
     public async Task AFilteredSearchDefaultsToTheSameFolderReachTheGraphPrecalculates()
     {
         var (anchor, targets) = SetupLivePool();
@@ -206,8 +192,6 @@ public sealed class ChartSimilaritySagaTests
         var result = await BuildSaga().Handle(new GetFilteredSimilarChartsQuery(anchor.Id),
             CancellationToken.None);
 
-        // D20 and D22 are within a folder of D21; the D23 is not, and Co-Op is a different
-        // pool entirely.
         var inReach = targets.Where(t => Math.Abs(t.Level - 21) <= 1).ToArray();
         Assert.Equal(inReach.Length, result.ChartsCompared);
         Assert.Equal(inReach.Select(t => t.Id).OrderBy(id => id),
@@ -215,10 +199,9 @@ public sealed class ChartSimilaritySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-012")]
     public async Task AFilteredSearchReachesOutsideThePrecalculatedWindowWhenAsked()
     {
-        // "I liked this D18, what D23s play like it" — the level range is the reader's,
-        // and the whole reason this query exists rather than reading the stored graph.
         var (anchor, targets) = SetupLivePool();
         var onlyD23 = targets.Single(t => t.Level == 23);
 
@@ -231,10 +214,9 @@ public sealed class ChartSimilaritySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-012")]
     public async Task AFilteredSearchReportsWhatItComparedEvenWhenItNarrowsToNothingWorthShowing()
     {
-        // Compared is what the filter selected, not what scored — it is what turns
-        // "1 match" from a bug report into a sentence.
         var (anchor, targets) = SetupLivePool();
         var onlyD22 = targets.Single(t => t.Level == 22);
 
@@ -246,18 +228,13 @@ public sealed class ChartSimilaritySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-012")]
     public async Task AnUnmeasuredChartFiltersAtItsListedLevelRatherThanFallingOutOfTheRange()
     {
-        // The rest of the app reports the listed level for a chart nothing has measured, so
-        // a scoring-level filter has to agree with it — otherwise switching one on would
-        // silently drop the ~13% that have no measurement, and the count the reader watched
-        // while dragging would not be the list they got back.
         var (anchor, targets) = SetupLivePool();
         var measured = targets.Single(t => t.Level == 22);
         SetupScoringLevels(new Dictionary<Guid, double> { [measured.Id] = 25.0 });
 
-        // Every unmeasured chart sits at its folder, so D20–D22 answers this; the one chart
-        // that HAS a measurement answers at 25.0 and is out.
         var result = await BuildSaga().Handle(
             new GetFilteredSimilarChartsQuery(anchor.Id, MinScoringLevel: 19.5, MaxScoringLevel: 22.5),
             CancellationToken.None);
@@ -267,10 +244,9 @@ public sealed class ChartSimilaritySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-012")]
     public async Task AChartWithNoNpsCannotAnswerAnNpsFilter()
     {
-        // There is no listed value to fall back to the way a scoring level has its folder,
-        // and admitting it anyway would put a chart of unknown speed inside a speed filter.
         var (anchor, targets) = SetupLivePool();
         var fast = targets.Single(t => t.Level == 22);
         var silent = targets.Single(t => t.Level == 20);
@@ -278,7 +254,6 @@ public sealed class ChartSimilaritySagaTests
         {
             [anchor.Id] = Analysis(10),
             [fast.Id] = Analysis(12)
-            // silent is absent: the crawl banked no analysis for it.
         });
 
         var result = await BuildSaga().Handle(
@@ -290,6 +265,7 @@ public sealed class ChartSimilaritySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-012")]
     public async Task AFilteredSearchOnAChartTheCrawlNeverCoveredComparesNothing()
     {
         var missing = new ChartBuilder().WithSongName("Ghost").WithType(ChartType.Double).WithLevel(21).Build();
@@ -307,11 +283,9 @@ public sealed class ChartSimilaritySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-014")]
     public async Task TheLeastSimilarChartsAreWorstFirstRatherThanBest()
     {
-        // The graph banks the twenty nearest, so the furthest are what ranking never keeps
-        // — they have to be computed. Anchor is all brackets; the joke leads with the chart
-        // that shares none of them.
         var anchor = new ChartBuilder().WithSongName("Anchor").WithType(ChartType.Double).WithLevel(21).Build();
         var alike = new ChartBuilder().WithSongName("Alike").WithType(ChartType.Double).WithLevel(21).Build();
         var middling = new ChartBuilder().WithSongName("Middling").WithType(ChartType.Double).WithLevel(21).Build();
@@ -331,24 +305,19 @@ public sealed class ChartSimilaritySagaTests
 
         var result = await BuildSaga().Handle(new GetLeastSimilarChartsQuery(anchor.Id), CancellationToken.None);
 
-        // Worst first — the shelf always opens with the most of whatever it is showing.
         Assert.Equal(new[] { opposite.Id, middling.Id, alike.Id }, result.Select(r => r.ChartId));
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-014")]
     public async Task TheLeastSimilarChartsRespectTheScoringLevelHalfOfTheReachToo()
     {
-        // The pairs the scoring-level gate throws out are the ones furthest apart in
-        // scoreability — which makes them exactly the ones that would win "least similar".
-        // Gate on the folder alone and the joke fills up with charts the graph refuses to
-        // compare at all.
         var anchor = new ChartBuilder().WithSongName("Anchor").WithType(ChartType.Double).WithLevel(21).Build();
         var comparable = new ChartBuilder().WithSongName("Comparable").WithType(ChartType.Double).WithLevel(21)
             .Build();
         var outOfReach = new ChartBuilder().WithSongName("Out Of Reach").WithType(ChartType.Double).WithLevel(21)
             .Build();
         var all = new[] { anchor, comparable, outOfReach };
-        // Same folder for all three; the odd one out scores four levels away.
         SetupScoringLevels(new Dictionary<Guid, double>
         {
             [anchor.Id] = 21.0, [comparable.Id] = 21.5, [outOfReach.Id] = 25.0
@@ -359,7 +328,6 @@ public sealed class ChartSimilaritySagaTests
         {
             [anchor.Id] = new Dictionary<string, double> { ["bracket"] = 1.0 },
             [comparable.Id] = new Dictionary<string, double> { ["bracket"] = 0.9 },
-            // The worst match in the folder by a mile — and the one that must not appear.
             [outOfReach.Id] = new Dictionary<string, double> { ["twist_90"] = 1.0 }
         });
         SetupStepAnalyses(all.ToDictionary(c => c.Id, _ => Analysis(10)));
@@ -370,6 +338,7 @@ public sealed class ChartSimilaritySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-014")]
     public async Task TheLeastSimilarChartsStopAtTheCountAsked()
     {
         var (anchor, _) = SetupLivePool();
@@ -394,11 +363,9 @@ public sealed class ChartSimilaritySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-001")]
     public async Task ConsumeWritesEmptyEdgeSetsForChartsTheCrawlNeverCovered()
     {
-        // No badges, no step analysis — nothing to compare, so no pair earns an edge. The
-        // rewrite still happens, so edges from a previous run are cleared rather than left
-        // to rot.
         var chartA = new ChartBuilder().WithSongName("Song A").WithType(ChartType.Double).WithLevel(15).Build();
         var chartB = new ChartBuilder().WithSongName("Song B").WithType(ChartType.Double).WithLevel(15).Build();
         SetupScoringLevels();

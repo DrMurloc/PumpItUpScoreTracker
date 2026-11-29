@@ -7,11 +7,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     The rungs and the level crossing a batch's Hardmode pools moved through
-///     (docs/design/hardmode-leaderboard.md D33). The numbers are DrMurloc's real 2026-09-15 session,
-///     the one the Discord mock was drawn from.
-/// </summary>
 public sealed class HardmodeLaddersTests
 {
     private static readonly DateTimeOffset When = new(2026, 9, 15, 11, 14, 0, TimeSpan.Zero);
@@ -26,7 +21,6 @@ public sealed class HardmodeLaddersTests
             Gain(MilestoneKind.HardmodePumbilityGain, 3339.22, 11131.72)
         });
 
-        // Combined first, then singles lowest rung first; doubles crossed nothing.
         Assert.Equal(new[]
         {
             "[P.B] BRONZE", "[S] INTERMEDIATE LV.1", "[S] INTERMEDIATE LV.2", "[S] INTERMEDIATE LV.3",
@@ -48,7 +42,6 @@ public sealed class HardmodeLaddersTests
     [Fact]
     public void APoolMovedBySeveralBatchesSpansThem()
     {
-        // Earliest old, latest new — the rule the session page's Hardmode ladders follow.
         var rungs = HardmodeLadders.RungsCrossed(MixEnum.Phoenix2, new[]
         {
             Gain(MilestoneKind.HardmodePumbilityGain, 11800, 12600, When.AddMinutes(30)),
@@ -89,8 +82,6 @@ public sealed class HardmodeLaddersTests
     [Fact]
     public void ALevelCrossingIntoANewGemIsLeftToThatRungsOwnLine()
     {
-        // 3,339 → 11,132 reaches BRONZE LV.3, but the batch also crossed BRONZE itself, and the
-        // rung line already says so — PUMBILITY's own rule for its gem titles.
         var change = HardmodeLadders.LevelChange(MixEnum.Phoenix2,
             new[] { Gain(MilestoneKind.HardmodePumbilityGain, 3339.22, 11131.72) });
 

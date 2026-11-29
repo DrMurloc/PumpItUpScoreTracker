@@ -10,13 +10,6 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Communities.Application;
 
-/// <summary>
-///     The community leaderboard's member-wide aggregates: play counts and pooled co-op completion
-///     for the member set. Both are guarded the same way as the community's boards — a private
-///     community requires the caller to be a member. A single member's profile and the you-vs-them
-///     compare are not community reads any more: they live on the player page, gated by player
-///     visibility (docs/design/player-page-and-site-search.md §2).
-/// </summary>
 internal sealed class CommunityPlayerSaga :
     IRequestHandler<GetCommunityPlayCountsQuery, IReadOnlyDictionary<Guid, int>>,
     IRequestHandler<GetCommunityCoOpCompletionQuery, IReadOnlyDictionary<Guid, double>>
@@ -52,7 +45,6 @@ internal sealed class CommunityPlayerSaga :
 
         var members = community.MemberIds.ToArray();
         var passed = new Dictionary<Guid, int>();
-        // Co-op "levels" are player counts ×2–×5 — pool every folder into one completion figure.
         for (var players = 2; players <= 5; players++)
         foreach (var (userId, record) in await _scores.GetPlayerScores(request.Mix, members, ChartType.CoOp,
                      players, cancellationToken))

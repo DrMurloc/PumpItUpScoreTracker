@@ -33,8 +33,6 @@ public sealed class PhoenixRecordsRepositoryTests : IAsyncLifetime
     public Task InitializeAsync() => _fixture.ResetAsync();
     public Task DisposeAsync() => Task.CompletedTask;
 
-    // Each call returns a repo with a fresh MemoryCache, so a read built via BuildRepository()
-    // goes to the database rather than seeing the writer's in-process cache. The peer store is fresh for the same reason.
     private EFPhoenixRecordsRepository BuildRepository() =>
         new(_fixture.DbContextFactory,
             new MemoryCache(new MemoryCacheOptions()),
@@ -46,9 +44,6 @@ public sealed class PhoenixRecordsRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task GetPlayerScoresInLevelRangeReadsTheBandAndNothingOutsideIt()
     {
-        // The read that replaced a several-hundred-GUID IN list on the Pumbility cohort
-        // sweep. Its whole value is that the level band is a range the index can serve, so
-        // the band's edges and the type filter are what has to hold against real SQL.
         var userId = await _seed.SeedUserAsync();
         var stranger = await _seed.SeedUserAsync();
         var below = await _seed.SeedPhoenixChartAsync(18);
@@ -67,8 +62,6 @@ public sealed class PhoenixRecordsRepositoryTests : IAsyncLifetime
         var read = (await BuildRepository().GetPlayerScoresInLevelRange(MixEnum.Phoenix, new[] { userId },
             ChartType.Single, 19, 21)).ToArray();
 
-        // Inclusive at both ends, exclusive of 18 and 22, and never the doubles chart sitting
-        // inside the band — a type mismatch is the failure that would look like a level bug.
         Assert.Equal(new[] { low, high }.OrderBy(g => g), read.Select(r => r.ChartId).OrderBy(g => g));
         Assert.All(read, r => Assert.Equal(userId, r.UserId));
     }
@@ -76,8 +69,6 @@ public sealed class PhoenixRecordsRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task GetPlayerScoresInLevelRangeLeavesOutBrokenRuns()
     {
-        // Cohort-only contract, same as every other cohort read: a broken row is a walkoff in
-        // the distribution and would drag the quantile the projection is built on.
         var userId = await _seed.SeedUserAsync();
         var chartId = await _seed.SeedPhoenixChartAsync(20);
 
@@ -113,9 +104,6 @@ public sealed class PhoenixRecordsRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task GetPlayerScoresExcludesBrokenRowsFromCohortReads()
     {
-        // Both GetPlayerScores overloads feed percentile machinery (cohort distributions,
-        // score quality, competitive neighbors) — a walkoff in the distribution makes
-        // everyone else's percentile look better than it is.
         var passer = await _seed.SeedUserAsync();
         var breaker = await _seed.SeedUserAsync();
         var chartId = await _seed.SeedPhoenixChartAsync(level: 20, type: "Double");
@@ -137,8 +125,6 @@ public sealed class PhoenixRecordsRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task GetBrokenBestsReturnsOnlyTheBrokenRowsOfTheRequestedPlayersAndCharts()
     {
-        // The peer popover's "N broke" count: the rows the cohort reads refuse, and nothing else —
-        // not a pass, not a stranger's break, not a break on a chart nobody asked about.
         var passer = await _seed.SeedUserAsync();
         var breaker = await _seed.SeedUserAsync();
         var stranger = await _seed.SeedUserAsync();
@@ -176,8 +162,6 @@ public sealed class PhoenixRecordsRepositoryTests : IAsyncLifetime
         Assert.NotNull(retrieved);
         Assert.Equal(judgements, retrieved!.Judgements);
 
-        // A judgement-less write clears the stored breakdown — stale counts must never
-        // describe a different score.
         await BuildRepository().UpdateBestAttempt(MixEnum.Phoenix, userId, new RecordedPhoenixScore(chartId,
             PhoenixScore.From(990000), PhoenixPlate.SuperbGame, false, RecordedAt));
         var cleared = await BuildRepository().GetRecordedScore(MixEnum.Phoenix, userId, chartId);
@@ -187,10 +171,6 @@ public sealed class PhoenixRecordsRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task UpdateBestAttemptOverwritesAnExistingRecordWithoutGuardingAgainstLowerScores()
     {
-        // The repo intentionally has no best-attempt protection — it just upserts. The guard against
-        // overwriting a higher score with a lower one lives upstream in OfficialLeaderboardSaga's
-        // import filter (the `toSave` predicate). Pinning that here so a refactor doesn't accidentally
-        // move the guard into the repo without us noticing.
         var userId = await _seed.SeedUserAsync();
         var chartId = await _seed.SeedChartAsync();
 
@@ -253,9 +233,6 @@ public sealed class PhoenixRecordsRepositoryTests : IAsyncLifetime
     [InlineData(PhoenixPlate.PerfectGame)]
     public async Task PlateRoundTripsThroughTheStringColumnForEveryEnumValue(PhoenixPlate plate)
     {
-        // The entity persists `Plate` as a string via `GetName()` and parses it back via
-        // `PhoenixPlateHelperMethods.TryParse`. If either side drifts, an enum value silently
-        // becomes null on read. This theory catches that for every variant.
         var userId = await _seed.SeedUserAsync();
         var chartId = await _seed.SeedChartAsync();
 
@@ -272,10 +249,6 @@ public sealed class PhoenixRecordsRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task ChartScoreAggregatesCountPgsWrittenThroughUpdateBestAttempt()
     {
-        // The Plate column stores GetName() spellings ("Perfect Game"), so the aggregate's
-        // PG count must compare against the same spelling. Regression: it compared
-        // ToString() ("PerfectGame"), every chart aggregated to zero PGs, and the recap
-        // page's Perfect Games card vanished sitewide.
         var pgUser = await _seed.SeedUserAsync();
         var passUser = await _seed.SeedUserAsync();
         var breakUser = await _seed.SeedUserAsync();
@@ -301,9 +274,6 @@ public sealed class PhoenixRecordsRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task LevelRangeQueryReturnsOnlyChartsWhosePhoenixMixLevelIsInRange()
     {
-        // Exercises the ChartMix → Chart → PhoenixBestAttempt join chain plus the level-range
-        // WHERE clause. Catches breakage in the SQL when migrations move columns or the join
-        // semantics shift under a refactor.
         var userId = await _seed.SeedUserAsync();
         var chart13 = await _seed.SeedPhoenixChartAsync(level: 13);
         var chart15 = await _seed.SeedPhoenixChartAsync(level: 15);
@@ -347,11 +317,6 @@ public sealed class PhoenixRecordsRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task LevelRangeQueryReturnsOnlyScoresForTheRequestedUserIds()
     {
-        // Regression: prior to the 2026-05 fix, this overload accepted `userIds` but never used it
-        // in the WHERE clause, returning every user's scores in the level range. That broke skill-
-        // cohort weighting in `TierListSaga.ProcessPassTierList` and the cohort-percentile basis
-        // of `PumbilityProjectionSaga`. This test pins the corrected filter so it can't silently
-        // regress. RecordedPhoenixScore doesn't expose UserId, so we differentiate by score value.
         var requested = await _seed.SeedUserAsync();
         var unrequested = await _seed.SeedUserAsync();
         var chart = await _seed.SeedPhoenixChartAsync(level: 15, type: "Single");
@@ -371,11 +336,9 @@ public sealed class PhoenixRecordsRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-001")]
     public async Task UpdateBestAttemptKeepsSeparateRowsPerMixForTheSameUserAndChart()
     {
-        // Phoenix 2 parallel-mix invariant: the same (user, chart) pair holds one best attempt
-        // PER MIX (unique index UserId+ChartId+MixId), and mix-scoped reads never leak the
-        // other mix's record.
         var userId = await _seed.SeedUserAsync();
         var chartId = await _seed.SeedChartAsync();
 
@@ -407,11 +370,6 @@ public sealed class PhoenixRecordsRepositoryTests : IAsyncLifetime
         Assert.Equal(PhoenixPlate.PerfectGame, phoenix2Scores[0].Plate);
     }
 
-    /// <summary>
-    ///     The per-chart read behind the cross-player API row carries the whole record — source
-    ///     and judgements included — for every account on the chart, in the mix asked for, and
-    ///     nothing from the chart next door.
-    /// </summary>
     [Fact]
     public async Task RecordedScoresForChartCarrySourceAndJudgementsForEveryPlayerOnIt()
     {

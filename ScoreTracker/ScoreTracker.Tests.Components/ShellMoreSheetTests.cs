@@ -10,12 +10,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The phone's More sheet after the nav restructure. The sheet emits ONE grouped list
-///     that CSS and nav.js present either as an icon grid or as a drill-down, so what is
-///     worth pinning here is the list itself: which groups exist, in what order, and what is
-///     in them. The layout swap is a viewport behaviour bUnit cannot see.
-/// </summary>
 public sealed class ShellMoreSheetTests : ComponentTestBase
 {
     private static readonly Guid UserId = Guid.Parse("11111111-1111-1111-1111-111111111111");
@@ -23,11 +17,9 @@ public sealed class ShellMoreSheetTests : ComponentTestBase
     [Theory]
     [InlineData(MixEnum.Rise)]
     [InlineData(MixEnum.RiseArcade)]
+    [Trait("Verifies", "NAV-004")]
     public void ARiseMixOffersPumbilityAndTitlesAndNothingElseItCannotAnswerYet(MixEnum mix)
     {
-        // Every feature the profile answers false for stays off the sheet (docs/design/rise.md
-        // §11.2); what the mix can answer — charts, tier lists, the import, sessions, and since
-        // phase 3 PUMBILITY and its title ladders (D31) — stays on.
         var sheet = Render(Model(mix: mix));
         var hrefs = sheet.FindAll("a").Select(a => a.GetAttribute("href") ?? string.Empty).ToArray();
 
@@ -90,6 +82,7 @@ public sealed class ShellMoreSheetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "NAV-013")]
     public void GroupsRenderInTheSameOrderAsTheDesktopMenus()
     {
         var sheet = Render(Model());
@@ -102,8 +95,6 @@ public sealed class ShellMoreSheetTests : ComponentTestBase
     [Fact]
     public void ChartsLivesUnderToolsOnThePhone()
     {
-        // Desktop keeps Charts in Play; here Tools is the catch-all. The sheet is the only
-        // place the two nav trees deliberately disagree.
         var sheet = Render(Model());
 
         Assert.Contains("/Charts", HrefsUnder(sheet, "Tools"));
@@ -138,9 +129,6 @@ public sealed class ShellMoreSheetTests : ComponentTestBase
     [Fact]
     public void EveryDestinationIsEmittedExactlyOnce()
     {
-        // Both layouts render from this one list. A destination appearing twice would mean
-        // the markup had started to fork per layout, which is the thing this shape exists
-        // to prevent.
         var sheet = Render(Model(hasRecap: true));
 
         var duplicated = AllHrefs(sheet).GroupBy(h => h)
@@ -152,10 +140,9 @@ public sealed class ShellMoreSheetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "NAV-014")]
     public void TheDrillAffordancesShipInertForNavJsToPromote()
     {
-        // Grid viewports never promote them, so they must carry no role or tab stop out of
-        // the server — otherwise a keyboard user tabs onto five rows that do nothing.
         var sheet = Render(Model());
 
         Assert.All(sheet.FindAll("[data-more-group-head]"), head =>
@@ -179,6 +166,7 @@ public sealed class ShellMoreSheetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "NAV-007")]
     public void RecapRowAppearsOnlyWhenThereIsARecap()
     {
         Assert.DoesNotContain(AllHrefs(Render(Model())), h => h.EndsWith("/PhoenixRecap"));
@@ -193,6 +181,7 @@ public sealed class ShellMoreSheetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "NAV-006")]
     public void HighlightedTournamentsJoinCompete()
     {
         var stamina = new TournamentRecord(Guid.NewGuid(), Name.From("Storm 2026"), 12,
@@ -207,8 +196,6 @@ public sealed class ShellMoreSheetTests : ComponentTestBase
     [Fact]
     public void MarchOfMurlocsIsOneLinkToTheSeasonPageOnPhoenixLineageMixes()
     {
-        // Slice 4a (docs/design/march-of-murlocs.md D19): the live season is the landing page, and
-        // it exists only for mixes with Phoenix scoring.
         Assert.Contains("/MarchOfMurlocs", HrefsUnder(Render(Model(mix: MixEnum.Phoenix)), "Compete"));
         Assert.Contains("/MarchOfMurlocs", HrefsUnder(Render(Model(mix: MixEnum.Phoenix2)), "Compete"));
         Assert.DoesNotContain("/MarchOfMurlocs", AllHrefs(Render(Model(mix: MixEnum.XX))));
@@ -218,8 +205,6 @@ public sealed class ShellMoreSheetTests : ComponentTestBase
     [Fact]
     public void TheLiveSeasonsBoardsDoNotDoubleAsStaminaLinks()
     {
-        // The season's boards are highlighted MoM records; they live under the one link, not as
-        // two more Stamina entries pointing at the retired board page.
         var board = new TournamentRecord(Guid.NewGuid(), Name.From("March of Murlocs Summer 2026 - Doubles"), 3,
             TournamentType.Stamina, "Remote", IsHighlighted: true, LinkOverride: null,
             StartDate: null, EndDate: null, IsMoM: true);
@@ -230,11 +215,6 @@ public sealed class ShellMoreSheetTests : ComponentTestBase
         Assert.Contains("/MarchOfMurlocs", HrefsUnder(sheet, "Compete"));
     }
 
-    /// <summary>
-    ///     A legacy mix keeps everything that is not about a Phoenix-only concept. The old
-    ///     route gate hid nearly the whole sheet off one flag; scoping is per destination now,
-    ///     and most destinations are not scoped at all (docs/design/legacy-mixes.md).
-    /// </summary>
     [Theory]
     [InlineData(MixEnum.XX)]
     [InlineData(MixEnum.Prime2)]
@@ -253,11 +233,6 @@ public sealed class ShellMoreSheetTests : ComponentTestBase
         Assert.Contains("/About", hrefs);
     }
 
-    /// <summary>
-    ///     A link is hidden only when the thing it points at does not exist for that mix
-    ///     (owner, 2026-08-10). Offering PUMBILITY to a Prime 2 player offers a number they
-    ///     cannot have; the official boards are the current generation's only.
-    /// </summary>
     [Theory]
     [InlineData(MixEnum.XX)]
     [InlineData(MixEnum.Prime2)]
@@ -273,15 +248,9 @@ public sealed class ShellMoreSheetTests : ComponentTestBase
         Assert.DoesNotContain("/PhoenixCalculator", hrefs);
         Assert.DoesNotContain("/PumbilityCalculator", hrefs);
         Assert.DoesNotContain("Leaderboards", GroupNames(sheet));
-        // Rotation publishes to the Phoenix generation only, and the entry type cannot hold
-        // an era score yet — off the nav rather than a link to a board that is not coming soon.
         Assert.DoesNotContain("/WeeklyCharts", hrefs);
     }
 
-    /// <summary>
-    ///     Titles follow the ladder rather than the scoring model: XX has one, everything else
-    ///     older does not. This is the one rule where XX and Prime 2 part company.
-    /// </summary>
     [Theory]
     [InlineData(MixEnum.XX, true)]
     [InlineData(MixEnum.Phoenix2, true)]
@@ -294,7 +263,6 @@ public sealed class ShellMoreSheetTests : ComponentTestBase
         Assert.Equal(expected, hrefs.Contains("/Titles"));
     }
 
-    /// <summary>Phoenix keeps the whole sheet — the scoping must not cost the current mixes.</summary>
     [Fact]
     public void PhoenixKeepsEveryGroupAndDestination()
     {
@@ -312,7 +280,6 @@ public sealed class ShellMoreSheetTests : ComponentTestBase
         Assert.Contains(hrefs, h => h.Contains("PhoenixRecap"));
     }
 
-    /// <summary>The recap is Phoenix 1 only for now, even for a player who has one.</summary>
     [Fact]
     public void TheRecapIsOfferedOnPhoenixOneOnly()
     {
@@ -322,15 +289,11 @@ public sealed class ShellMoreSheetTests : ComponentTestBase
             h => h.Contains("PhoenixRecap"));
     }
 
-    /// <summary>
-    ///     Import points at whichever importer the mix uses — scraping the official site on
-    ///     Phoenix, a spreadsheet on everything older. It reached the sheet ONLY on a gated
-    ///     mix before, so a Phoenix player on a phone had no import link at all.
-    /// </summary>
     [Theory]
     [InlineData(MixEnum.Phoenix2, "/UploadPhoenixScores")]
     [InlineData(MixEnum.XX, "/UploadXXScores")]
     [InlineData(MixEnum.Prime2, "/UploadXXScores")]
+    [Trait("Verifies", "NAV-005")]
     public void ImportPointsAtTheImporterThatMixUses(MixEnum mix, string expected)
     {
         Assert.Contains(expected, AllHrefs(Render(Model(mix: mix))));

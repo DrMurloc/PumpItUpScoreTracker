@@ -25,11 +25,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The Comments tab. What is asserted here is which controls a given reader gets, because
-///     in this feature the controls <em>are</em> the permission model — a shield nobody else
-///     renders, a ⋯ only on your own words, and a Notes scope that looks nothing like a thread.
-/// </summary>
 public sealed class ChartCommentsTabTests : TestContext
 {
     private static readonly Guid Chart = Guid.Parse("cccccccc-0000-0000-0000-00000000000c");
@@ -96,6 +91,7 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-003")]
     public void TheRailIsTheAudiencePicker()
     {
         var chips = Render().FindAll(".cld-chip");
@@ -104,6 +100,7 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "NOTE-004")]
     public async Task TheNotesScopeDropsTheAvatarAndEveryConversationControl()
     {
         Page(Comment("left foot leads the drill"), Comment("bpm ramps at 1:40"));
@@ -111,16 +108,14 @@ public sealed class ChartCommentsTabTests : TestContext
 
         await page.Find("[data-testid='cmt-scope-Notes']").ClickAsync(new MouseEventArgs());
 
-        // Notes rows are a different shape entirely: no author column, nothing to vote on,
-        // nobody to reply to.
         Assert.Equal(2, page.FindAll(".cmt-note").Count);
         Assert.Empty(page.FindAll(".cmt-note .cmt-avatar"));
         Assert.Empty(page.FindAll(".cmt-foot"));
-        // With no votes there is only one order, so there is no control offering two.
         Assert.Empty(page.FindAll("[data-testid='cmt-sort']"));
     }
 
     [Fact]
+    [Trait("Verifies", "NOTE-002")]
     public async Task ANoteComposerPromisesPrivacyRatherThanNamingYou()
     {
         var page = Render();
@@ -133,10 +128,9 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "NOTE-002")]
     public async Task ANoteComposerDropsTheAvatarColumnAndNotJustTheAvatar()
     {
-        // Shipped broken: the grid declares two columns, the avatar was suppressed, and the field
-        // landed in the 28px track — one character wide, buttons stacked underneath it.
         var page = Render();
 
         await page.Find("[data-testid='cmt-scope-Notes']").ClickAsync(new MouseEventArgs());
@@ -147,6 +141,7 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-008")]
     public void ThePublicComposerKeepsItsAvatarColumn()
     {
         var composer = Render().Find(".cmt-compose");
@@ -156,6 +151,7 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-008")]
     public void ThePublicComposerSaysWhereItIsGoingAndUnderWhoseName()
     {
         var page = Render();
@@ -166,11 +162,9 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-005")]
     public void TheAdminIsToldWhyTheTabIsThereWhileTheFlagIsOff()
     {
-        // Seeing the tab on a local run reads as "the flag is on" — it usually is not, it is the
-        // IsAdmin half of the gate, and a prod-synced local database means the owner logs in as
-        // himself without thinking about it.
         var page = RenderComponent<ChartCommentsTab>(p => p
             .Add(c => c.ChartId, Chart).Add(c => c.Active, true).Add(c => c.AdminPreview, true));
 
@@ -178,23 +172,17 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-005")]
     public void OnceTheFlagIsOnNobodyIsToldAnything()
     {
         Assert.Empty(Render().FindAll("[data-testid='cmt-admin-preview']"));
     }
 
-    // ----- who gets which control ---------------------------------------------------------------
-    //
-    // The saga decides ViewerMayModerate (CommentSagaTests owns that half). These pin the other
-    // half: that the row draws the shield when and only when it is told to, and that nothing else
-    // on the row is a way into a moderation action.
-
     [Fact]
+    [Trait("Verifies", "CMOD-001")]
+    [Trait("Verifies", "COMMENT-018")]
     public void SomebodyElsesCommentCarriesReportAndOnlyReport()
     {
-        // The flag-day counterpart of SomebodyElsesCommentCarriesNoMenuAtAll: moderation exists
-        // now, so a signed-in reader's ⋯ on somebody else's words carries Report — while Edit
-        // and Delete stay on your own rows, and no shield renders without the record saying so.
         Page(Comment("not mine"));
         var page = Render();
 
@@ -206,6 +194,7 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-001")]
     public async Task ReportingAsksInPlaceAndSendsTheReasonPicked()
     {
         var theirs = Comment("hostile words");
@@ -215,8 +204,6 @@ public sealed class ChartCommentsTabTests : TestContext
         var row = page.FindComponent<CommentRow>();
         await page.InvokeAsync(() => row.Instance.OnReport.InvokeAsync(theirs));
 
-        // The panel is under the comment — the words stay on screen while you pick — and
-        // nothing is sent until Report, which stays disabled until a reason is chosen.
         page.Find($"[data-testid='report-{theirs.Id}']");
         Assert.Contains("hostile words", page.Markup);
         Assert.True(page.Find($"[data-testid='report-go-{theirs.Id}']").HasAttribute("disabled"));
@@ -232,12 +219,11 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-014")]
+    [Trait("Verifies", "COMMENT-014")]
+    [Trait("Verifies", "COMMENT-015")]
     public async Task AScopeYouCannotPostToAlsoHidesReplyAndEdit()
     {
-        // The composer-is-a-sentence treatment reaches the rows too: no Reply on anybody's
-        // comment, no Edit in your own ⋯ — Delete stays, and voting stays, because a vote is
-        // not content. The server refuses all three anyway; this stops the row offering a
-        // composer the submit would bounce.
         Scopes(new CommentScopeRecord(CommentAudience.Public, Name.From("Public"), false),
             new CommentScopeRecord(CommentAudience.Private, Name.From("Notes")));
         var mine = Comment("my old words", isAuthor: true);
@@ -251,16 +237,15 @@ public sealed class ChartCommentsTabTests : TestContext
                         m.Markup.Contains($"own-{mine.Id}"));
         await page.InvokeAsync(() => ownMenu.Find("button").ClickAsync(new MouseEventArgs()));
         Assert.DoesNotContain("Edit", ownMenu.Markup);
-        // Vote is still live for their comment.
         Assert.False(page.Find($"[data-testid='vote-{theirs.Id}']").HasAttribute("disabled"));
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-012")]
+    [Trait("Verifies", "COMMENT-003")]
+    [Trait("Verifies", "COMMENT-007")]
     public async Task TheModerationHandoffOpensStandingInTheRightScopeWithAFocusSizedPage()
     {
-        // The queue's whole promise: Open lands ON the reported comment. That takes the scope
-        // (every queue row is a community comment; the default is Public, where it is not) and
-        // a first page big enough that a fresh, few-votes comment cannot sort below the fold.
         var page = RenderComponent<ChartCommentsTab>(p => p
             .Add(c => c.ChartId, Chart)
             .Add(c => c.Active, true)
@@ -279,7 +264,6 @@ public sealed class ChartCommentsTabTests : TestContext
         await page.Find("[data-testid='cmt-scope-Notes']").ClickAsync(new MouseEventArgs());
         Assert.Contains("cld-chip-on", page.Find("[data-testid='cmt-scope-Notes']").ClassName);
 
-        // The strip's Open thread on a public mark, with the tab left standing in Notes.
         page.SetParametersAndRender(p => p
             .Add(c => c.InitialAudience, CommentAudience.Public)
             .Add(c => c.FocusCommentId, Guid.NewGuid())
@@ -303,7 +287,6 @@ public sealed class ChartCommentsTabTests : TestContext
         await page.Find("[data-testid='cmt-scope-Public']").ClickAsync(new MouseEventArgs());
         Assert.Contains("cld-chip-on", page.Find("[data-testid='cmt-scope-Public']").ClassName);
 
-        // Open thread on another comment in the same club: the same values, a new ask.
         page.SetParametersAndRender(p => p.Add(c => c.FocusRequest, 2));
 
         page.WaitForAssertion(() =>
@@ -311,11 +294,11 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-012")]
+    [Trait("Verifies", "COMMENT-002")]
+    [Trait("Verifies", "COMMENT-003")]
     public void TheSiteAdminHandedAForeignClubGetsAReadOnlyModeratorChip()
     {
-        // /Admin/Comments opens the site admin into a club they may not belong to. The rail has
-        // no chip for it, so the tab adds one — labeled with the club's name, read-only, because
-        // the open report grants a read and the admin is not a member who posts there.
         var admin = new User(Guid.Parse("E38954C4-B1B1-418A-93F6-C4B25C98B713"), Name.From("DrMurloc"),
             true, null, new Uri("https://example.com/d.png"), Name.From("US"));
         _currentUser.SetupGet(u => u.User).Returns(admin);
@@ -332,16 +315,14 @@ public sealed class ChartCommentsTabTests : TestContext
 
         var chips = page.FindAll(".cld-chip").Select(c => c.TextContent.Trim()).ToArray();
         Assert.Equal(new[] { "Public", "Notes", "Their Club" }, chips);
-        // Standing in it, and read-only: the composer is the sentence, not a field.
         Assert.Contains("cld-chip-on", page.Find("[data-testid='cmt-scope-Their Club']").ClassName);
         page.Find("[data-testid='cmt-cannot-post']");
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-002")]
     public void AnOrdinaryReaderHandedAForeignClubGetsNoExtraChip()
     {
-        // The chip is the site admin's; anyone else handed a foreign audience gets nothing extra,
-        // and the read query is what refuses what they may not see.
         var foreignClub = Guid.NewGuid();
         Scopes(new CommentScopeRecord(CommentAudience.Public, Name.From("Public")),
             new CommentScopeRecord(CommentAudience.Private, Name.From("Notes")));
@@ -358,11 +339,11 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-014")]
+    [Trait("Verifies", "COMMENT-002")]
+    [Trait("Verifies", "COMMENT-010")]
     public async Task AScopeYouCannotPostToGetsASentenceInsteadOfAComposer()
     {
-        // A mute (or the lock) drops CanPost; the chip stays because reading is never revoked.
-        // The rules card must not show either — nobody gets walked through the terms to hit a
-        // wall behind them.
         Scopes(new CommentScopeRecord(CommentAudience.Public, Name.From("Public")),
             new CommentScopeRecord(CommentAudience.Private, Name.From("Notes")),
             new CommentScopeRecord(CommentAudience.Community(Club), Name.From("Murloc Lab"), false));
@@ -375,14 +356,14 @@ public sealed class ChartCommentsTabTests : TestContext
         Assert.Empty(page.FindAll("[data-testid='cmt-root-composer']"));
         Assert.Empty(page.FindAll(".cmt-rules"));
 
-        // Public still takes a comment — the mute is that club's and only that club's. The
-        // consent card shows here, because this reader still owes the terms.
         await page.Find("[data-testid='cmt-scope-Public']").ClickAsync(new MouseEventArgs());
         Assert.Empty(page.FindAll("[data-testid='cmt-cannot-post']"));
         Assert.NotEmpty(page.FindAll(".cmt-rules"));
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-005")]
+    [Trait("Verifies", "COMMENT-018")]
     public void TheShieldRendersOnlyWhenTheRecordSaysSo()
     {
         Page(Comment("moderatable", mayModerate: true), Comment("not moderatable"));
@@ -396,6 +377,8 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-004")]
+    [Trait("Verifies", "COMMENT-018")]
     public void ASignedOutReaderIsOfferedNoActionOnAnybodysComment()
     {
         _currentUser.Setup(u => u.IsLoggedIn).Returns(false);
@@ -403,17 +386,16 @@ public sealed class ChartCommentsTabTests : TestContext
 
         var page = Render();
 
-        // Vote is rendered but inert, Reply is not rendered, and there is no menu of any kind.
         Assert.All(page.FindAll(".cmt-foot button"), b => Assert.True(b.HasAttribute("disabled")));
         Assert.Empty(page.FindAll("[data-testid^='own-']"));
         Assert.Empty(page.FindComponents<MudMenu>());
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-005")]
+    [Trait("Verifies", "NOTE-005")]
     public void ANoteRowOffersNoModerationEvenWhenTheRecordIsWrong()
     {
-        // Defence in depth against a projection bug: notes are unmoderated by anybody, so the row
-        // must not draw a shield on one even if handed a record claiming otherwise.
         Page(Comment("left foot", mayModerate: true));
         var page = Render();
 
@@ -427,9 +409,8 @@ public sealed class ChartCommentsTabTests : TestContext
             m => m.Instance.Icon == Icons.Material.Filled.Shield);
     }
 
-    // ----- destructive actions confirm ----------------------------------------------------------
-
     [Fact]
+    [Trait("Verifies", "CMOD-005")]
     public async Task RemovalAsksBeforeItSendsAnything()
     {
         var theirs = Comment("someone else's words", mayModerate: true);
@@ -439,7 +420,6 @@ public sealed class ChartCommentsTabTests : TestContext
         var row = page.FindComponent<CommentRow>();
         await page.InvokeAsync(() => row.Instance.OnRemove.InvokeAsync(theirs));
 
-        // Asked, and nothing sent yet — the comment is still on screen while you decide.
         page.Find($"[data-testid='confirm-{theirs.Id}']");
         Assert.Contains("someone else's words", page.Markup);
         _mediator.Verify(m => m.Send(It.IsAny<RemoveCommentCommand>(), It.IsAny<CancellationToken>()),
@@ -452,6 +432,7 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-005")]
     public async Task CancellingAConfirmSendsNothing()
     {
         var theirs = Comment("someone else's words", mayModerate: true);
@@ -468,6 +449,7 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-016")]
     public async Task DeletingYourOwnAsksTheSameWay()
     {
         var mine = Comment("mine", isAuthor: true);
@@ -483,6 +465,7 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-004")]
     public void ASignedOutReaderStillReadsButGetsNoComposer()
     {
         _currentUser.Setup(u => u.IsLoggedIn).Returns(false);
@@ -495,19 +478,19 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-010")]
     public void TheRulesCardTakesTheComposersPlaceUntilItIsAccepted()
     {
         Consent(true, false);
 
         var page = Render();
 
-        // In place of the composer, not over it: a MudDialog inside the details dialog orphans
-        // its scrim, and the reader would be left with a page they cannot click.
         Assert.Contains("DrMurloc's Rules for Comments", page.Markup);
         Assert.Empty(page.FindAll(".cmt-line"));
     }
 
     [Fact]
+    [Trait("Verifies", "CLINK-007")]
     public async Task AnUnknownHostIsWarnedAboutBeforeItIsOpened()
     {
         Page(Comment("look here", untrustedLink: true));
@@ -517,24 +500,20 @@ public sealed class ChartCommentsTabTests : TestContext
 
         await page.Find(".cmt-link-untrusted").ClickAsync(new MouseEventArgs());
 
-        // The parsed host, never the link text — the text is the author's to choose.
         var interstitial = page.Find("[data-testid='cmt-interstitial']");
         Assert.Contains("stepcharts.example.net", interstitial.TextContent);
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-015")]
     public async Task EditOpensAComposerHoldingTheWordsAsTheyStand()
     {
-        // The text arrives through its own author-gated query rather than riding on the render
-        // record, so this also pins that the tab actually asks for it.
         _mediator.Setup(m => m.Send(It.IsAny<GetMyCommentTextQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync("the drill at 2:01");
         var mine = Comment("the drill at 2:01", isAuthor: true);
         Page(mine);
         var page = Render();
 
-        // Invoked rather than clicked: the ⋯ is a MudMenu, which is a popover bUnit cannot open.
-        // What is worth pinning is the wiring behind it, which used to set a field nobody read.
         var row = page.FindComponent<CommentRow>();
         await page.InvokeAsync(() => row.Instance.OnEdit.InvokeAsync(mine));
 
@@ -543,6 +522,7 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-007")]
     public void AFocusedCommentIsMarkedRatherThanScrolledTo()
     {
         var comment = Comment("the reported one");
@@ -556,6 +536,7 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-017")]
     public void AStubKeepsTheThreadsShapeAndSaysWhoTookItDown()
     {
         Page(Comment("gone", deletion: CommentDeletion.ByModerator, replies: Comment("still here")));
@@ -567,6 +548,7 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "COMMENT-017")]
     public void ATombstonedRootSaysTheAccountIsGoneRatherThanNamingAnybody()
     {
         Page(Comment("gone", deletion: CommentDeletion.ByDeletedAccount, replies: Comment("still here")));
@@ -574,7 +556,6 @@ public sealed class ChartCommentsTabTests : TestContext
         Assert.Contains("Comment from a deleted user", Render().Markup);
     }
 
-    /// <summary>Returns the key, which is the English copy — enough to assert on.</summary>
     private sealed class PassThroughLocalizer : IStringLocalizer<App>
     {
         public LocalizedString this[string name] => new(name, name);
@@ -588,9 +569,8 @@ public sealed class ChartCommentsTabTests : TestContext
         }
     }
 
-    // ----- the time chip (docs/design/step-chart-comments §3) ----------------------------------
-
     [Fact]
+    [Trait("Verifies", "STEPCMT-006")]
     public async Task ARootThatPointsAtASecondWearsTheChipAndTheChipAimsTheStrip()
     {
         Page(Comment("This quad is a bracket.") with { AnchorAt = 33.45m }, Comment("Great chart."));

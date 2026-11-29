@@ -8,9 +8,6 @@
 @inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
 
-@* The carryover's own read, held by a component rather than the page because the pool it is
-   scoped to arrives from the section frame — which means it is a parameter, not something
-   the page knows in OnInitializedAsync. Re-fetching on a pool change falls out of that. *@
 @if (_carryover != null)
 {
     <section class="pmb-block">

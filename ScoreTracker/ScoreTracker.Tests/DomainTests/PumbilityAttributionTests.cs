@@ -6,19 +6,14 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     Splitting a batch's PUMBILITY movement across the charts that caused it. The property
-///     that matters most is the last one: whatever the split, it adds up to the pool's real
-///     movement, because the ceremony band prints that total right above these numbers.
-/// </summary>
 public sealed class PumbilityAttributionTests
 {
     private const int Pool = 3;
 
     [Fact]
+    [Trait("Verifies", "HILITE-013")]
     public void AChartThatKeptItsSeatIsWorthItsWholeImprovement()
     {
-        // Nothing had to leave to make room, so every point it gained reached the total.
         var a = Guid.NewGuid();
         var gains = PumbilityAttribution.GainsPerChart(new[]
         {
@@ -31,10 +26,9 @@ public sealed class PumbilityAttributionTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-013")]
     public void AChartThatTookASeatIsWorthOnlyWhatItBeatTheDepartureBy()
     {
-        // The naive reading credits the entrant its whole 640. It displaced a 600, so the
-        // player's total moved by 40 and that is what the row may claim.
         var entrant = Guid.NewGuid();
         var leaver = Guid.NewGuid();
         var gains = PumbilityAttribution.GainsPerChart(new[]
@@ -50,10 +44,9 @@ public sealed class PumbilityAttributionTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-013")]
     public void TheStrongestEntrantDisplacesTheWeakestSeat()
     {
-        // Two charts arrive at once, so two seats go. Adding the best one first is what pushes
-        // out the last seat, which is the order the pool actually falls in.
         var big = Guid.NewGuid();
         var small = Guid.NewGuid();
         var gains = PumbilityAttribution.GainsPerChart(new[]
@@ -65,11 +58,12 @@ public sealed class PumbilityAttributionTests
             Priced(small, null, 800)
         }, Pool);
 
-        Assert.Equal(350, gains[big]); // 950 − 600, the weakest seat
-        Assert.Equal(100, gains[small]); // 800 − 700, the next one
+        Assert.Equal(350, gains[big]);
+        Assert.Equal(100, gains[small]);
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-013")]
     public void AnUnfilledPoolCreditsAnEntrantEverythingItBrought()
     {
         var entrant = Guid.NewGuid();
@@ -79,15 +73,12 @@ public sealed class PumbilityAttributionTests
             Priced(entrant, null, 500)
         }, Pool);
 
-        // Nothing was displaced — the seat was empty.
         Assert.Equal(500, gains[entrant]);
     }
 
     [Fact]
     public void AChartOutsideThePoolGainsNothingHoweverMuchItImproved()
     {
-        // A big score under the bar is a good play, but it did not move the total, and a badge
-        // claiming otherwise is the thing this whole split exists to avoid.
         var outside = Guid.NewGuid();
         var gains = PumbilityAttribution.GainsPerChart(new[]
         {
@@ -103,8 +94,6 @@ public sealed class PumbilityAttributionTests
     [Fact]
     public void MovementUnderAWholePointIsStillAGainAndKeepsItsFraction()
     {
-        // A whole point used to be the floor here, which discarded the movement AND the only
-        // evidence that a fractional gain exists at all. The badge reports what it is given.
         var a = Guid.NewGuid();
         var gains = PumbilityAttribution.GainsPerChart(new[] { Priced(a, 800, 800.4) }, Pool);
 
@@ -126,8 +115,6 @@ public sealed class PumbilityAttributionTests
     [InlineData(50)]
     public void TheSplitAlwaysAddsUpToThePoolsRealMovement(int poolSize)
     {
-        // The ceremony band prints the total directly above these rows, so a split that does
-        // not reconcile with it is visibly wrong on the page.
         var priced = Enumerable.Range(0, 40)
             .Select(i => Priced(Guid.NewGuid(), i % 3 == 0 ? null : 500 + i * 7, 500 + i * 11))
             .ToArray();

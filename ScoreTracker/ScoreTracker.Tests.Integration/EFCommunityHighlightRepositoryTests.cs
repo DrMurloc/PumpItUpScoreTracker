@@ -9,16 +9,10 @@ using ScoreTracker.Tests.Integration.Fixtures;
 
 namespace ScoreTracker.Tests.Integration;
 
-/// <summary>
-///     The community AUDIENCE INDEX, which is all this table is since the win payloads moved to
-///     PlayerProgress (docs/design/rivals.md D33). Everything asserted here is about visibility
-///     and dedupe; what the wins actually said is PlayerHighlight's business.
-/// </summary>
 [Collection(IntegrationTestCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class EFCommunityHighlightRepositoryTests : IAsyncLifetime
 {
-    // A fixed instant — never DateTimeOffset.Now in tests. Rows are stamped relative to this.
     private static readonly DateTimeOffset Now = new(2026, 7, 12, 0, 0, 0, TimeSpan.Zero);
 
     private readonly SqlServerFixture _fixture;
@@ -33,7 +27,6 @@ public sealed class EFCommunityHighlightRepositoryTests : IAsyncLifetime
 
     private EFCommunityHighlightRepository Highlights() => new(_fixture.DbContextFactory);
 
-    // Seeds a real Community + memberships through the sibling repo, the same rows the feed joins to.
     private async Task SeedCommunity(string name, params Guid[] members) =>
         await new EFCommunitiesRepository(_fixture.DbContextFactory, Mock.Of<IPlayerStatsReader>(),
                 Mock.Of<IScoreReader>(),
@@ -44,6 +37,7 @@ public sealed class EFCommunityHighlightRepositoryTests : IAsyncLifetime
                 CancellationToken.None);
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-009")]
     public async Task IndexesAndReadsBackAnEventForACommunityMember()
     {
         var winner = Guid.NewGuid();
@@ -60,6 +54,7 @@ public sealed class EFCommunityHighlightRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-009")]
     public async Task ExcludesTheFeedForANonMemberRequester()
     {
         var winner = Guid.NewGuid();
@@ -76,6 +71,7 @@ public sealed class EFCommunityHighlightRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-009")]
     public async Task DedupesAnEventFannedAcrossSeveralSharedCommunities()
     {
         var winner = Guid.NewGuid();
@@ -83,7 +79,6 @@ public sealed class EFCommunityHighlightRepositoryTests : IAsyncLifetime
         await SeedCommunity("Alpha", winner, requester);
         await SeedCommunity("Beta", winner, requester);
 
-        // One event → a row in each community (same EventId); the feed must show it once.
         await Highlights().AddForUserCommunities(Guid.NewGuid(), winner, MixEnum.Phoenix, Now,
             CancellationToken.None);
 
@@ -95,6 +90,7 @@ public sealed class EFCommunityHighlightRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-009")]
     public async Task IndexingTheSameEventTwiceWritesNothingNew()
     {
         var winner = Guid.NewGuid();
@@ -112,6 +108,7 @@ public sealed class EFCommunityHighlightRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-012")]
     public async Task PurgeBeforeRemovesRowsOlderThanTheCutoff()
     {
         var winner = Guid.NewGuid();
@@ -131,6 +128,7 @@ public sealed class EFCommunityHighlightRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "BIGWIN-009")]
     public async Task ScopesTheFeedToTheRequestedMix()
     {
         var winner = Guid.NewGuid();

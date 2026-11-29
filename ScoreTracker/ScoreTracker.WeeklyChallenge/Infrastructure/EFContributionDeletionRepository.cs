@@ -18,8 +18,6 @@ internal sealed class EFContributionDeletionRepository : IContributionDeletionRe
     public Task Delete(Guid userId, ContributionDeletionItems items,
         CancellationToken cancellationToken = default)
     {
-        // Entries and placings go together: a placing without its entry is a standing on a
-        // board nobody can trace back to a score.
         if (!items.HasFlag(ContributionDeletionItems.WeeklyAndDailyStep)) return Task.CompletedTask;
         return UserDataPurge.DeleteAll(_factory, new[]
         {

@@ -7,12 +7,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Catalog.Application;
 
-/// <summary>
-///     The reprocess button's consumer (docs/design/step-chart-failure-map.md D7): re-run the
-///     .ssc-dependent half of enrichment for every banked chart from the newest archived
-///     vintage — repaired step files and refilled note counts take effect without an upload.
-///     Inert with a log line when no store is configured or nothing is archived.
-/// </summary>
 internal sealed class StepChartReprocessConsumer : IConsumer<ReprocessStepFilesCommand>
 {
     private readonly IChartRepository _charts;
@@ -47,8 +41,6 @@ internal sealed class StepChartReprocessConsumer : IConsumer<ReprocessStepFilesC
             return;
         }
 
-        // Vintages are numeric release stamps; the newest is the largest. A stray non-numeric
-        // folder sorts last lexically rather than throwing.
         var vintage = vintages
             .OrderBy(v => decimal.TryParse(v, out var stamp) ? stamp : decimal.MinValue)
             .ThenBy(v => v, StringComparer.Ordinal)
@@ -107,8 +99,6 @@ internal sealed class StepChartReprocessConsumer : IConsumer<ReprocessStepFilesC
             refreshedByChart[chartId] = refreshed;
         }
 
-        // Pace re-stamps here too — the reprocess walks the whole bank, so the folder
-        // distributions are complete without an upload.
         var banked = SegmentPaceClassifier.Stamp(refreshedByChart).ToDictionary(
             kv => kv.Key,
             kv => new BankedStepChart(vintage, now, StepChartPayloadCodec.Encode(kv.Value)));

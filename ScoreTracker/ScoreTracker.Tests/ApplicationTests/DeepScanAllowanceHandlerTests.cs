@@ -13,11 +13,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     The deep-scan allowance, as the Official Mirror sees it: ask for a scan, ask how many are
-///     left, and the monthly refill. Identity owns the User row, so the mirror never reaches for
-///     the column itself.
-/// </summary>
 public sealed class DeepScanAllowanceHandlerTests
 {
     private static readonly Guid UserId = Guid.NewGuid();
@@ -29,6 +24,7 @@ public sealed class DeepScanAllowanceHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-005")]
     public async Task SpendingAScanAsksTheRepositoryToTakeOneFromTheBalance()
     {
         var (handlers, users) = Build();
@@ -39,6 +35,7 @@ public sealed class DeepScanAllowanceHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-005")]
     public async Task AnEmptyBalanceRefusesRatherThanGoingNegative()
     {
         var (handlers, users) = Build();
@@ -57,6 +54,7 @@ public sealed class DeepScanAllowanceHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-006")]
     public async Task TheMonthlyJobRefillsEveryAccountToTheAllowance()
     {
         var (handlers, users) = Build();
@@ -66,7 +64,6 @@ public sealed class DeepScanAllowanceHandlerTests
 
         await handlers.Consume(context.Object);
 
-        // Set to the allowance, not incremented: an unused month does not bank scans for the next.
         users.Verify(u => u.ResetDeepScans(DeepScanAllowance.PerMonth, It.IsAny<CancellationToken>()), Times.Once);
     }
 }

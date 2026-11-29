@@ -8,19 +8,12 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Tests.TestData;
 
-/// <summary>
-///     Real March of Murlocs sessions, production-synced (docs/design/march-of-murlocs.md
-///     §11.3, §11.10): 김재현's Winter 2025 Doubles session — 39 charts, 59,319 points, 1st of
-///     11 — and his August 2024 one (the other file). The same chart in both sessions gets the
-///     same id, so the cross-season compare has something to join on.
-/// </summary>
 internal static partial class MoMRealSessions
 {
     public static readonly TimeSpan Window = TimeSpan.FromHours(1) + TimeSpan.FromMinutes(45);
 
     private static readonly Dictionary<(string, int), Guid> Ids = new();
 
-    /// <summary>(name, folder level, balanced level, seconds, score, plate, broken, session points, chart bonus)</summary>
     private static readonly (string Name, int Level, double Balanced, int Seconds, int Score, string Plate, bool Broken, int Points, int Bonus)[]
         Winter2025Rows =
         {

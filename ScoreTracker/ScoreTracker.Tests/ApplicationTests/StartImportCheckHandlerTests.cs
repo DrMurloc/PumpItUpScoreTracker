@@ -20,17 +20,13 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     Starting a completeness check on the request circuit: what it refuses before anything is queued
-///     or spent, and that what it queues is the one import run at a deeper depth. The run itself is
-///     the import's (OfficialLeaderboardSagaTests, RunOfficialImportConsumerTests).
-/// </summary>
 public sealed class StartImportCheckHandlerTests
 {
     private static readonly Guid UserId = Guid.NewGuid();
     private static readonly DateTimeOffset Now = new(2026, 9, 27, 12, 0, 0, TimeSpan.Zero);
 
     [Fact]
+    [Trait("Verifies", "CHECK-003")]
     public async Task StartingHandsTheScrapeToTheBusAndKeepsThePasswordOnTheCircuit()
     {
         var bus = new Mock<IBus>();
@@ -44,6 +40,8 @@ public sealed class StartImportCheckHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-004")]
+    [Trait("Verifies", "CHECK-005")]
     public async Task ABadPasswordIsCaughtOnTheCircuitBeforeAnythingIsQueuedOrSpent()
     {
         var bus = new Mock<IBus>();
@@ -57,11 +55,11 @@ public sealed class StartImportCheckHandlerTests
 
         Assert.Equal(ImportCheckStartOutcome.InvalidCredentials, result.Outcome);
         bus.Verify(b => b.Publish(It.IsAny<RunOfficialImportCommand>(), It.IsAny<CancellationToken>()), Times.Never);
-        // A mistyped password must not cost one of the month's three scans.
         mediator.Verify(m => m.Send(It.IsAny<SpendDeepScanCommand>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-004")]
     public async Task ASecondCheckIsRefusedWhileOneIsInFlight()
     {
         var result = await Build(guard: Guard(userSlot: false)).Handle(Start(), CancellationToken.None);
@@ -70,6 +68,7 @@ public sealed class StartImportCheckHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-004")]
     public async Task APreFlightFailureHandsTheUsersSlotBack()
     {
         var guard = Guard();
@@ -79,11 +78,11 @@ public sealed class StartImportCheckHandlerTests
 
         await Build(guard: guard, site: site).Handle(Start(), CancellationToken.None);
 
-        // Otherwise a mistyped password locks the player out of retrying until the process restarts.
         guard.Verify(g => g.End(UserId), Times.Once);
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-005")]
     public async Task ADeepScanSpendsOneOfTheMonthsAllowanceAndAPlainCheckSpendsNothing()
     {
         var mediator = Mediator();
@@ -99,6 +98,7 @@ public sealed class StartImportCheckHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-004")]
     public async Task AnEmptyAllowanceRefusesTheDeepScanButNotTheCensus()
     {
         var mediator = Mediator(scansLeft: 0);
@@ -108,14 +108,14 @@ public sealed class StartImportCheckHandlerTests
         var census = await saga.Handle(Start(), CancellationToken.None);
 
         Assert.Equal(ImportCheckStartOutcome.NoDeepScansLeft, deep.Outcome);
-        // The allowance rations "walk everything", never the cheap per-level check.
         Assert.Equal(ImportCheckStartOutcome.Started, census.Outcome);
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-004")]
+    [Trait("Verifies", "CHECK-005")]
     public async Task LosingTheAllowanceRaceRefusesRatherThanRunningForFree()
     {
-        // The balance read said one was left, but another tab spent it before this one asked.
         var mediator = Mediator(scansLeft: 1, spendGranted: false);
 
         var result = await Build(mediator: mediator).Handle(Start(deepScan: true), CancellationToken.None);
@@ -124,6 +124,7 @@ public sealed class StartImportCheckHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-003")]
     public async Task ADeepScanIsQueuedAsTheImportAtItsDeepestDepth()
     {
         var bus = new Mock<IBus>();
@@ -138,6 +139,7 @@ public sealed class StartImportCheckHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-004")]
     public async Task ACheckWaitsOutTheCooldownLikeTheImportButton()
     {
         var guard = Guard();
@@ -151,16 +153,14 @@ public sealed class StartImportCheckHandlerTests
         Assert.Equal(ImportCheckStartOutcome.CoolingDown, result.Outcome);
         Assert.Equal(TimeSpan.FromMinutes(4), result.RetryAfter);
         bus.Verify(b => b.Publish(It.IsAny<RunOfficialImportCommand>(), It.IsAny<CancellationToken>()), Times.Never);
-        // Refused before the credential and the sign-in: a spammed press costs piugame nothing.
         site.Verify(s => s.SignIn(It.IsAny<MixEnum>(), It.IsAny<string>(), It.IsAny<string>(),
             It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-004")]
     public async Task ADeepScanNeverWaitsOutTheCooldown()
     {
-        // The monthly allowance already rations deep scans (owner, 2026-09-27). It still starts the
-        // clock once the run begins — RunOfficialImportConsumerTests.
         var guard = Guard();
 
         var result = await Build(guard: guard).Handle(Start(deepScan: true), CancellationToken.None);
@@ -170,6 +170,7 @@ public sealed class StartImportCheckHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-004")]
     public async Task APlainCheckWaitsOutTheCooldown()
     {
         var guard = Guard();
@@ -178,8 +179,6 @@ public sealed class StartImportCheckHandlerTests
 
         guard.Verify(g => g.TryBegin(UserId, MixEnum.Phoenix, Now, true), Times.Once);
     }
-
-    // ---- builders ----
 
     private static StartImportCheckCommand Start(bool deepScan = false, bool includeBroken = false)
     {

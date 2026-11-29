@@ -23,6 +23,7 @@ public sealed class ImportCredentialHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPORT-015")]
     public async Task StoreReturnsTheKeyIdAndCiphertextFromTheProtector()
     {
         var userId = Guid.NewGuid();
@@ -85,6 +86,8 @@ public sealed class ImportCredentialHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "UNDO-009")]
+    [Trait("Verifies", "IMPORT-017")]
     public async Task ForgetAllDeletesEveryKeyForTheCurrentUser()
     {
         var userId = Guid.NewGuid();

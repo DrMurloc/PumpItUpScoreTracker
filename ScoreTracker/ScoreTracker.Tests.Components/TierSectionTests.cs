@@ -6,14 +6,10 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     A tier section folds by default; a list read as a reference passes Collapsible="false" and
-///     gets the same stripe, name and count as a heading with nothing to press
-///     (docs/UX-GUIDELINES.md rule 3; docs/design/official-leaderboards-overhaul.md L2).
-/// </summary>
 public sealed class TierSectionTests : ComponentTestBase
 {
     [Fact]
+    [Trait("Verifies", "TIERS-009")]
     public async Task ASectionIsAButtonThatFoldsByDefault()
     {
         bool? folded = null;
@@ -41,7 +37,6 @@ public sealed class TierSectionTests : ComponentTestBase
             .Add(x => x.Name, "Highest")
             .Add(x => x.Count, 4)
             .Add(x => x.Collapsible, false)
-            // A stale fold from a caller cannot hide the body of a section that does not fold.
             .Add(x => x.Collapsed, true)
             .AddChildContent("<span class=\"probe\">cards</span>"));
 

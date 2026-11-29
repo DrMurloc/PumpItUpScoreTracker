@@ -24,11 +24,6 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The Planner (docs/design/march-of-murlocs.md §11.5): it opens on your record book with an
-///     empty set, suggesting is an offer rather than the starting position, every number recomputes
-///     from what is ticked, and a Phoenix planner says whose grade table it is pricing on.
-/// </summary>
 public sealed class MoMPlannerPageTests : ComponentTestBase
 {
     private static readonly Guid Board = Guid.NewGuid();
@@ -88,6 +83,9 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
     private IRenderedComponent<Planner> Render() => RenderComponent<Planner>();
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-011")]
+    [Trait("Verifies", "MOMPLAN-017")]
+    [Trait("Verifies", "MOMPLAN-022")]
     public void ItOpensOnYourRecordBookWithAnEmptySet()
     {
         Plan();
@@ -95,13 +93,14 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
         var cut = Render();
 
         Assert.Equal(3, cut.FindAll("[data-testid=mom-plan-row]").Count);
-        // Suggesting is an offer, not the starting position: nothing is planned until asked.
         Assert.Equal("0", cut.Find(".pl-proj-big").TextContent);
         Assert.True(cut.Find("[data-testid=mom-plan-csv]").HasAttribute("disabled"));
         Assert.True(cut.Find("[data-testid=mom-plan-save]").HasAttribute("disabled"));
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-010")]
+    [Trait("Verifies", "MOMPLAN-012")]
     public async Task SuggestingASetFillsTheNumbersFromWhatTheSolverPicked()
     {
         Plan();
@@ -111,17 +110,17 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
 
         Assert.Equal("2,100", cut.Find(".pl-proj-big").TextContent);
         Assert.False(cut.Find("[data-testid=mom-plan-csv]").HasAttribute("disabled"));
-        // A suggested set is not hand-built, so the slider still retunes it.
         Assert.Empty(cut.FindAll("[data-testid=mom-plan-handpicked]"));
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-011")]
+    [Trait("Verifies", "MOMPLAN-012")]
     public async Task AHandTickTakesTheSetOffAutopilotAndEveryNumberFollowsIt()
     {
         Plan();
         var cut = Render();
 
-        // The jacket opens the chart, so the corner tick is what picks it.
         await cut.FindAll("[data-testid=mom-plan-tick]")[2].ClickAsync(new());
 
         Assert.Equal("930", cut.Find(".pl-proj-big").TextContent);
@@ -129,6 +128,7 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-014")]
     public void APhoenixPlannerSaysWhoseGradeTableItIsPricingOn()
     {
         Plan();
@@ -139,6 +139,7 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-014")]
     public void APhoenixTwoPlannerHasNothingToDisclaim()
     {
         Plan(mix: MixEnum.Phoenix2);
@@ -149,6 +150,7 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-013")]
     public async Task TheConversionAppearsOnlyOnceThereIsASetToCompare()
     {
         Plan(banked: 1050);
@@ -161,6 +163,7 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-015")]
     public void TheRestShelfListsOnlyChartsCatalogCallsRestCharts()
     {
         var slam = Chart("Slam", 24, 128);
@@ -182,6 +185,7 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-016")]
     public void AFinisherIsThreeMinutesOrMore()
     {
         Plan(new[]
@@ -199,6 +203,8 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DETAILS-001")]
+    [Trait("Verifies", "MOMPLAN-019")]
     public async Task ClickingAChartOpensItRatherThanPickingIt()
     {
         Plan();
@@ -206,13 +212,14 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
 
         await cut.FindAll("[data-testid=mom-plan-row]")[0].ClickAsync(new());
 
-        // Nothing was picked, and the chart dialog is what came up.
         Assert.Equal("0", cut.Find(".pl-proj-big").TextContent);
         Assert.NotEmpty(cut.FindComponents<ChartDetailsDialog>()
             .Where(d => d.Instance.Visible));
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-004")]
+    [Trait("Verifies", "MOMPLAN-007")]
     public void ProjectedScoresAreOffUntilAskedFor()
     {
         Plan();
@@ -220,7 +227,6 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
         var cut = Render();
 
         Assert.Contains("Include projected scores", cut.Find("[data-testid=mom-plan-controls]").TextContent);
-        // Off is the default, and the query is what actually keeps them out of the book.
         Mediator.Verify(m => m.Send(It.Is<BuildMoMPlanQuery>(q => !q.IncludeProjected),
             It.IsAny<CancellationToken>()), Times.AtLeastOnce);
         Mediator.Verify(m => m.Send(It.Is<BuildMoMPlanQuery>(q => q.IncludeProjected),
@@ -228,6 +234,7 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-005")]
     public void AProjectedChartSaysSoOnItsSticker()
     {
         var chart = Chart("Never played", 22, 120);
@@ -239,6 +246,7 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-009")]
     public void ADifficultyIsWrittenTheWayTheSiteWritesIt()
     {
         Plan();
@@ -246,7 +254,6 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
         var cut = Render();
 
         var push = cut.Find("[data-testid=mom-plan-push]").TextContent;
-        // D23, not "Doubles 23.67": a folder, not a measurement.
         Assert.Contains("D23", push);
         Assert.DoesNotContain("23.67", push);
         Assert.DoesNotContain("Doubles 23", push);
@@ -266,6 +273,7 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-001")]
     public void ASignedOutVisitorIsAskedToSignInRatherThanShownAnEmptyBook()
     {
         CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(false);
@@ -277,19 +285,16 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-008")]
     public async Task EnergyAppearsWithTheProjectionsItDrivesAndNotBefore()
     {
         Plan();
 
         var cut = Render();
 
-        // With projections off every price is the player's own record, so the rung chooses between
-        // nothing and the three options produced identical plans.
         Assert.Empty(cut.FindAll("[data-testid=mom-plan-energy]"));
         Assert.Contains("A ceiling", cut.Find("[data-testid=mom-plan-projection]").TextContent);
 
-        // Through the dispatcher: a component method called from the test thread throws instead
-        // of rendering.
         await cut.InvokeAsync(() => cut.FindComponent<MudCheckBox<bool>>().Instance.ValueChanged
             .InvokeAsync(true));
 
@@ -297,6 +302,7 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-020")]
     public async Task SavingASetOpensTheNamingDialogOnTheDescriptionItWouldHaveGenerated()
     {
         Plan();
@@ -305,8 +311,6 @@ public sealed class MoMPlannerPageTests : ComponentTestBase
 
         await cut.Find("[data-testid=mom-plan-save]").ClickAsync(new());
 
-        // The generated description is the starting point, not the name: two different sets of the
-        // same size topping out at the same level used to collide on it and replace each other.
         var dialog = cut.FindComponent<MoMSavedSetsDialog>().Instance;
         Assert.True(dialog.Visible);
         Assert.True(dialog.CanSave);

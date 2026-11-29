@@ -8,17 +8,13 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     What the presence graph draws from a chart's census rows (docs/design/chart-presence-graph.md §1,
-///     §5): whose share it is, the title it is most held on, how it rates against its folder, and where
-///     the viewer stands.
-/// </summary>
 public sealed class ChartPresenceReadingTests
 {
     private static readonly DateTimeOffset At = new(2026, 9, 16, 12, 30, 0, TimeSpan.Zero);
     private static readonly Guid ChartId = Guid.NewGuid();
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-001")]
     public void NothingDrawsWithoutColumnsOrRows()
     {
         Assert.Null(ChartPresenceReading.Read(Array.Empty<ChartPresenceColumnRow>(), new[] { Row(0, 1) }, At, null,
@@ -28,9 +24,9 @@ public sealed class ChartPresenceReadingTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-005")]
     public void AChartWithoutAnOfficialRankingReadsTheColumnsCountedOverPiuScoresAccountsAlone()
     {
-        // Everyone opens DIAMOND into its levels; the 80 PIU Scores accounts on it read DIAMOND whole.
         var columns = new[]
         {
             Column(0, "[P.B] DIAMOND LV.1", 200, 45), Column(1, "[P.B] DIAMOND LV.2", 200, 35),
@@ -55,9 +51,9 @@ public sealed class ChartPresenceReadingTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-012")]
     public void ACrowdedRankingUndercountsOnlyTheTitlesThatCountRankingPlayers()
     {
-        // PLATINUM is PIU Scores accounts alone; DIAMOND LV.1 counts 155 ranking players beside its 45 accounts.
         var columns = new[] { Column(0, "[P.B] PLATINUM", 59), Column(1, "[P.B] DIAMOND LV.1", 200, 45) };
         var crowding = new PumbilityPresenceCrowding(990_893);
 
@@ -71,6 +67,7 @@ public sealed class ChartPresenceReadingTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-009")]
     public void TheMostHeldTitleIsTheHighestShareAmongTitlesWithEnoughPlayers()
     {
         var columns = new[]
@@ -79,12 +76,12 @@ public sealed class ChartPresenceReadingTests
         };
 
         Assert.Equal(2, Read(columns, Row(0, 9), Row(1, 20), Row(2, 15)).MostHeld);
-        // A title too thin to read wins only when nothing else holds the chart.
         Assert.Equal(0, Read(columns, Row(0, 9), Row(1, 0)).MostHeld);
         Assert.Null(Read(columns, Row(1, 0)).MostHeld);
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-008")]
     public void ItRatesHigherOrLowerOnlyFiveSpotsClearOfTheRestOfItsFolder()
     {
         var columns = new[] { Column(0, "[P.B] GOLD", 40), Column(1, "[P.B] PLATINUM", 40), Column(2, "[P.B] DIAMOND", 40) };
@@ -99,6 +96,7 @@ public sealed class ChartPresenceReadingTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-008")]
     public void ThereIsNoRatingWithoutEnoughPlayersHoldersOrFolderSpots()
     {
         var columns = new[]
@@ -115,6 +113,7 @@ public sealed class ChartPresenceReadingTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-007")]
     public void TheFolderShadowNeedsFiveSpotsToDraw()
     {
         var reading = Read(new[] { Column(0, "[P.B] GOLD", 40), Column(1, "[P.B] PLATINUM", 40) },
@@ -125,6 +124,7 @@ public sealed class ChartPresenceReadingTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-010")]
     public void EachGemTakesTheRatingMostOfItsHoldersSitUnderAndNeighboursThatAgreeShareARun()
     {
         var columns = new[]
@@ -155,6 +155,7 @@ public sealed class ChartPresenceReadingTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-011")]
     public void TheViewerStandsOnTheirOwnTitleWithTheChartsSpotInTheirTopFifty()
     {
         var columns = new[]
@@ -166,7 +167,6 @@ public sealed class ChartPresenceReadingTests
             ChartPresenceReading.Read(columns, new[] { Row(1, 5) }, At, 17_650, 11)!.Viewer);
         Assert.Equal(new PumbilityPresenceViewer(1, null),
             ChartPresenceReading.Read(columns, new[] { Row(1, 5) }, At, 17_650, null)!.Viewer);
-        // Nowhere on these columns, and nobody signed in.
         Assert.Null(ChartPresenceReading.Read(columns, new[] { Row(1, 5) }, At, 9_000, null)!.Viewer);
         Assert.Null(ChartPresenceReading.Read(columns, new[] { Row(1, 5) }, At, null, null)!.Viewer);
     }
@@ -193,7 +193,6 @@ public sealed class ChartPresenceReadingTests
             holders == 0 ? null : new PumbilitySpots(1, 10, 20, 30, 50), Array.Empty<double>(), 0, null);
     }
 
-    /// <summary>Six holders around <paramref name="median" /> beside twelve folder spots around <paramref name="folderMedian" />.</summary>
     private static ChartPresenceRow Rated(int column, double median, double folderMedian)
     {
         return new ChartPresenceRow(ChartId, column, true, 6, new PumbilitySpots(1, median - 3, median, median + 3, 50),

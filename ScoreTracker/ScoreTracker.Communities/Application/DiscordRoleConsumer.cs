@@ -7,15 +7,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Communities.Application;
 
-/// <summary>
-///     Runs the reconcile off the bus, so a join, a ban or an admin edit returns to the player
-///     without waiting on Discord's REST API.
-///     <para>
-///         Failures are logged and swallowed. A role that did not land is not worth failing the
-///         action that triggered it, and the hourly sweep re-settles anyone this missed — the same
-///         property that lets the whole feature survive an in-memory transport.
-///     </para>
-/// </summary>
 internal sealed class DiscordRoleConsumer : IConsumer<ReconcileDiscordRolesCommand>,
     IConsumer<ExternalLoginAddedEvent>,
     IConsumer<ExternalLoginRemovedEvent>,
@@ -32,10 +23,6 @@ internal sealed class DiscordRoleConsumer : IConsumer<ReconcileDiscordRolesComma
         _logger = logger;
     }
 
-    /// <summary>
-    ///     Holding a title is account-wide, so this fans out to every community the player is in
-    ///     that hands out roles. Phoenix 2 only — a Phoenix 1 title moves nothing here.
-    /// </summary>
     public async Task Consume(ConsumeContext<PlayerTitlesChangedEvent> context)
     {
         if (context.Message.Mix != MixEnum.Phoenix2) return;
@@ -50,20 +37,10 @@ internal sealed class DiscordRoleConsumer : IConsumer<ReconcileDiscordRolesComma
         }
     }
 
-    /// <summary>
-    ///     Somebody linked a sign-in. Until now this was the one step of ordinary onboarding that
-    ///     fired nothing: the community join happens before there is a Discord account, and the
-    ///     server join happens before there is a site account to find.
-    /// </summary>
     public Task Consume(ConsumeContext<ExternalLoginAddedEvent> context) =>
         Settle(context.Message.UserId, context.Message.LoginProviderName, "linked",
             context.CancellationToken);
 
-    /// <summary>
-    ///     Somebody unlinked a sign-in. Only Discord matters here: a role granted off the back of
-    ///     a linked account must not outlive the link, and this is the one change nothing else
-    ///     reports — without it the roles stand until the nightly sweep.
-    /// </summary>
     public Task Consume(ConsumeContext<ExternalLoginRemovedEvent> context) =>
         Settle(context.Message.UserId, context.Message.LoginProviderName, "unlinked",
             context.CancellationToken);
@@ -81,7 +58,6 @@ internal sealed class DiscordRoleConsumer : IConsumer<ReconcileDiscordRolesComma
         }
     }
 
-    /// <summary>The nightly backstop. See <see cref="SweepDiscordRolesCommand" />.</summary>
     public async Task Consume(ConsumeContext<SweepDiscordRolesCommand> context)
     {
         try
@@ -94,10 +70,6 @@ internal sealed class DiscordRoleConsumer : IConsumer<ReconcileDiscordRolesComma
         }
     }
 
-    /// <summary>
-    ///     A new arrival. Silent for the overwhelming majority of them: somebody with no PIU
-    ///     Scores account, or a server no community has designated, stops after one read.
-    /// </summary>
     public async Task Consume(ConsumeContext<ReconcileGuildMemberCommand> context)
     {
         var message = context.Message;

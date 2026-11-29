@@ -96,8 +96,6 @@ internal sealed class EFRivalRepository : IRivalRepository
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
 
-        // A block that left the arrows standing would be a setting, not a block — so both
-        // directions go with it, and the row and the deletes commit together.
         await database.Set<RivalEntity>()
             .Where(r => (r.OwnerUserId == userId && r.TargetUserId == blockedUserId)
                         || (r.OwnerUserId == blockedUserId && r.TargetUserId == userId))
@@ -144,9 +142,6 @@ internal sealed class EFRivalRepository : IRivalRepository
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
 
-        // Somebody may already rival the account directly — they found them on the site before
-        // the tag linked. Promoting the tag edge on top of that would trip the unique index, so
-        // the redundant one is dropped instead. Same person either way.
         var owners = await database.Set<RivalEntity>()
             .Where(r => r.TargetTag == tag)
             .Select(r => r.OwnerUserId)
@@ -160,8 +155,6 @@ internal sealed class EFRivalRepository : IRivalRepository
             .Where(r => r.TargetTag == tag && alreadyDirect.Contains(r.OwnerUserId))
             .ExecuteDeleteAsync(cancellationToken);
 
-        // Nobody rivals themselves: an account whose own tag somebody stored is fine, but the
-        // owner's own row would become a self-edge.
         await database.Set<RivalEntity>()
             .Where(r => r.TargetTag == tag && r.OwnerUserId == userId)
             .ExecuteDeleteAsync(cancellationToken);

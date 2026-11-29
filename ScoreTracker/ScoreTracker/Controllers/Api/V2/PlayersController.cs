@@ -58,16 +58,13 @@ public sealed class PlayersController : ApiV2ControllerBase
     ///     </para>
     /// </summary>
     public const int MaxPlaysPerRequest = 100;
-    // The stored source is "api:" followed by the tool's name, and the source columns hold 32.
     public const int MaxSourceLength = 28;
 
-    // ScoreScreen's formula matches the game to ±1 (it floors where the machine sometimes does
-    // not), so a play one point off still reconciles; two points off is a misread.
     private const int ChecksumTolerance = 1;
 
     /// <summary>
     ///     <c>POST me/plays</c> — plays a tool observed for the caller, the first write on v2
-    ///     (docs/design/rise.md §6.3): built for the RISE capture app and open to any tool acting
+    ///     (PLAYAPI-001, PLAYAPI-002, PLAYAPI-006, PLAYAPI-008, PLAYAPI-014): built for the RISE capture app and open to any tool acting
     ///     with a player's own token. The judgments are optional. A play that carries them has its
     ///     score recomputed from its five counts and max combo, and one that does not reconcile
     ///     refuses the whole request — the checksum that keeps a misread screen out of a record; its
@@ -78,7 +75,7 @@ public sealed class PlayersController : ApiV2ControllerBase
     ///     either way, dated by the play time the tool observed. The ledger gathers the plays into
     ///     sittings by that play time and announces each sitting once: when the tool closes it
     ///     (<c>POST me/sittings/close</c>), or after the mix's quiet window passes with nothing
-    ///     arriving — 15 minutes, and 4 hours on RISE (docs/design/rise.md §12, D25).
+    ///     arriving — 15 minutes, and 4 hours on RISE (SESSION-008, PLAYAPI-016, PLAYAPI-017, PLAYAPI-018).
     /// </summary>
     [HttpPost("me/plays")]
     [ProducesResponseType(typeof(RecordPlaysResultDto), StatusCodes.Status200OK, "application/json")]
@@ -97,7 +94,6 @@ public sealed class PlayersController : ApiV2ControllerBase
         var charts = (await _mediator.Send(new GetChartsQuery(mix))).ToDictionary(c => c.Id);
         var now = _clock.Now;
         var resolved = new List<ResolvedPlay>();
-        // The count was bounded above; Take keeps the bound visible to a reader as well as an analyzer.
         foreach (var play in body.Plays!.Take(MaxPlaysPerRequest))
         {
             var (resolvedPlay, problem) = ResolvePlay(resolved.Count, play, mix, charts, now);
@@ -105,11 +101,7 @@ public sealed class PlayersController : ApiV2ControllerBase
             resolved.Add(resolvedPlay!);
         }
 
-        // Whether a break on a chart the player has never passed is seated as their best: the
-        // tool's own choice, else the mix's default — the same default the import page reads.
         var recordBrokenAsBest = body.RecordBrokenAsBest ?? BrokenScorePreference.DefaultFor(mix);
-        // Nothing else saves on a mix while the player imports it (docs/design/import-restart-recovery.md §0).
-        // Asked last, so a request with a problem of its own hears about that first.
         if (await _mediator.Send(new GetImportInProgressQuery(_currentUser.User.Id, mix)))
             return Problem("import-running", "An import is running for this mix.", StatusCodes.Status409Conflict,
                 "The player's official import is saving scores on this mix. Nothing was recorded; send the plays again once it finishes.");
@@ -124,7 +116,7 @@ public sealed class PlayersController : ApiV2ControllerBase
     ///     <c>POST me/sittings/close</c> — the caller's tool says their session is over: every sitting
     ///     they still have open on the mix closes now and is announced the way a sitting that went
     ///     quiet is — the Discord session card, highlights, folder lamps — and the next play on the mix
-    ///     starts a new sitting (docs/design/rise.md D25). Built so the RISE capture app decides when a
+    ///     starts a new sitting (SESSION-008, PLAYAPI-016, PLAYAPI-017, PLAYAPI-018). Built so the RISE capture app decides when a
     ///     session ends; a sitting nobody closes waits out the mix's quiet window, which on RISE is the
     ///     4-hour fallback for an app that crashed or reset before it could. Answers 204 whether or not
     ///     anything was open, and a repeat never announces anything twice. It closes whatever is open
@@ -177,8 +169,6 @@ public sealed class PlayersController : ApiV2ControllerBase
         if (judgementsProblem != null) return (null, judgementsProblem);
         if (!PhoenixScore.TryParse(play.Score, out var score))
             return (null, Problem("score-invalid", $"Play {index}: the score is not a Phoenix score."));
-        // The play time is the journal's key and the record's date: an omitted one would file
-        // the play in year 1, a future one ahead of everything the player does next.
         if (play.PlayedAt == default || play.PlayedAt > now.AddMinutes(5))
             return (null, Problem("played-at-invalid", $"Play {index}: playedAt must be when the play happened.",
                 detail: "An omitted or future play time cannot be journaled."));
@@ -219,7 +209,6 @@ public sealed class PlayersController : ApiV2ControllerBase
 
         var screen = new ScoreScreen(judgements.Perfects, judgements.Greats, judgements.Goods, judgements.Bads,
             judgements.Misses, maxCombo);
-        // The formula scores a screen it cannot read as zero, so a zero would otherwise match it.
         if (!screen.IsValid)
             return Problem("judgments-do-not-reconcile", "The judgments do not produce the score.",
                 detail: $"Play {index}: {Breakdown(judgements)} with max combo {maxCombo} is not a play the " +
@@ -381,7 +370,7 @@ public sealed class PlayersController : ApiV2ControllerBase
     ///         read with the community's members as the viewer may see them. The viewer is the
     ///         tool's maker for a tool key and the caller for a personal token, so a private
     ///         community filters for its members and answers everyone else exactly as an unknown
-    ///         name does (docs/design/api-v2-round-2.md §4).
+    ///         name does (SCOREAPI-010, APIAUTH-006, APIAUTH-007).
     ///     </para>
     /// </summary>
     /// <returns>The ids, sorted; the normalized community name for the cursor fingerprint; or the failure.</returns>
@@ -453,8 +442,6 @@ public sealed class PlayersController : ApiV2ControllerBase
 
         var page = userIds.Skip(offset).Take(pageSize).ToArray();
         var identities = await PlayerIdentities.Resolve(_mediator, page);
-        // Rows keep the page's order — the sorted id list the cursor counts through — whatever
-        // order the bulk read returned them in.
         var rows = page
             .Where(identities.ContainsKey)
             .Select(id => new PlayerV2Dto(identities[id].User, identities[id].GameTag))
@@ -520,10 +507,6 @@ public sealed class PlayersController : ApiV2ControllerBase
             .ThenBy(s => s.UserId)
             .ToArray();
 
-        // A keyset on (PUMBILITY, player) rather than an offset, for the same reason the score
-        // page uses one: the ranking moves while a tool crawls it, and an offset over a moving
-        // list repeats or skips whoever crossed the page boundary. Both halves or neither, as on
-        // the score page — a cursor with one segment blanked must not decode as "the start".
         if (from is not null && (from.Value.Key is null) != (from.Value.Id is null))
             return InvalidCursorProblem();
 
@@ -571,8 +554,6 @@ public sealed class PlayersController : ApiV2ControllerBase
         if (!V2MixParser.TryParse(mixValue, out var mix)) return MixRequiredProblem();
         if (!mix.HasPumbility()) return NoPumbilityProblem(mix);
 
-        // The bulk read rather than the single one: the single read answers a player with no row
-        // with a zeroed record, and a zero PUMBILITY is not the same fact as no record at all.
         var stats = (await _mediator.Send(new GetPlayersStatsQuery(new[] { userId }, mix)))
             .FirstOrDefault(s => s.UserId == userId);
         if (stats is null) return NotFoundProblem("No record for that player in this mix.");
@@ -651,8 +632,6 @@ public sealed class PlayersController : ApiV2ControllerBase
 
         if (!TryParseChartIds(chartIdsValue, out var chartIds, out var chartIdsFailure)) return chartIdsFailure!;
 
-        // The set rides the fingerprint in sorted form so the same charts in a different order
-        // still validate the cursor they were issued under.
         var fingerprint = ContinuationToken.FingerprintOf(userId, mix, minLevel, maxLevel, Picks.Fingerprint(chartTypeValues),
             isBroken, recordedAfter, pageSize,
             chartIds is null ? null : string.Join(",", chartIds.OrderBy(id => id)));
@@ -664,8 +643,6 @@ public sealed class PlayersController : ApiV2ControllerBase
         }
 
         var charts = (await _mediator.Send(new GetChartsQuery(mix))).ToDictionary(c => c.Id);
-        // Only a mix with a PUMBILITY formula can price a row — asking for one elsewhere throws.
-        // Rows on any other mix report a null rating rather than a fabricated number.
         var scoring = mix.HasPumbility() ? ScoringConfiguration.PumbilityScoring(mix, true) : null;
 
         var rows = (await _mediator.Send(new GetPhoenixRecordsQuery(userId, mix)))
@@ -676,15 +653,10 @@ public sealed class PlayersController : ApiV2ControllerBase
             .Where(r => minLevel is null || (int)charts[r.ChartId].Level >= minLevel.Value)
             .Where(r => maxLevel is null || (int)charts[r.ChartId].Level <= maxLevel.Value)
             .Where(r => Picks.Includes(chartTypes, charts[r.ChartId].Type))
-            // Newest first, chart id as tiebreaker, matching the keyset the cursor carries.
             .OrderByDescending(r => r.RecordedDate)
             .ThenByDescending(r => r.ChartId)
             .ToArray();
 
-        // Both halves or neither. TryDecode sets Id to null on an unparseable segment, and the
-        // fingerprint is a plain hash inside the payload rather than a MAC — so a caller can take a
-        // real cursor, blank the id segment and keep the fingerprint, and it decodes fine. That used
-        // to dereference null and 500.
         if (from is not null && (from.Value.Key is null) != (from.Value.Id is null))
             return InvalidCursorProblem();
 
@@ -745,15 +717,6 @@ public sealed class PlayersController : ApiV2ControllerBase
             offset = token.Offset;
         }
 
-        // The session read pages across every mix, so this walks it until the requested mix has
-        // filled the window. It used to take one 500-group slice and filter that, which put a
-        // silent ceiling on a heavy player: the tail vanished and the reported total was the count
-        // within the slice rather than the real one. The walk that replaced it still asked for 500
-        // and stepped by 500, while the read clamps a page to 50 — so it stopped after the newest
-        // 50 sessions all the same. It steps by what the read actually returns now.
-        //
-        // Total is null rather than wrong. Counting a player's sessions in one mix means walking
-        // every page to the end, which is the second full pass the envelope documents null for.
         const int readPage = GetRecentSessionsQuery.MaxPageSize;
         var wanted = offset + pageSize + 1;
         var filtered = new List<RecentSessionsPage.SessionGroup>();
@@ -816,7 +779,6 @@ public sealed class PlayersController : ApiV2ControllerBase
             }
         }
 
-        // One more than asked for, so "is there a next page" needs no count query.
         var entries = await _mediator.Send(new GetPlayerJournalQuery(userId, mix, beforeOccurredAt,
             beforeChartId, since, pageSize + 1));
 

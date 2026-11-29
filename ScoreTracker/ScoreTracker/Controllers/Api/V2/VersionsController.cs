@@ -10,7 +10,7 @@ namespace ScoreTracker.Web.Controllers.Api.V2;
 /// <summary>
 ///     A mix's patches. Every <c>released*Version</c> parameter on the chart reads takes one of
 ///     these names, and <c>chartCount</c> says what each patch added
-///     (docs/design/chart-versions.md §3).
+///     (VERSION-003, VERSION-004, VERSION-005, VERSION-006, VERSION-007).
 /// </summary>
 [ApiV2]
 [EnableRateLimiting(ApiV2RateLimiting.PolicyName)]

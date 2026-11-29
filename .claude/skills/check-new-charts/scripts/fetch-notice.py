@@ -14,7 +14,7 @@ Writes notice-<version>.json in the state dir:
                {"name": "untitled", "category": "R!SE Vol.1", "channel": null, "section": "steam-link-arcade"}]}
 "channel" is the enum name the blob takes, or null for a channel PIU Scores does not have (R!SE Vol.1). The
 notice's "Rise Charts Added ... RISE MIX" section is the arcade's side of the Steam link - RISE's own charts,
-which Phoenix 2 does not carry (docs/design/rise.md D8) - and is not read.
+which Phoenix 2 does not carry (CATALOG-008) - and is not read.
 
 Prints each song with its channel, and checks the notice's step-chart list against shipped.json where the song
 has shipped: the notice is Andamiro's own list of the patch's charts.
@@ -27,7 +27,7 @@ sys.stdout.reconfigure(encoding='utf-8')
 STATE = os.path.join(os.environ['USERPROFILE'], '.piu-score-tracker', 'check-new-charts')
 SITE = 'https://piugame.com'
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36'
-# the Category as the notice prints it -> the enum name (docs/design/song-channels.md D5)
+# the Category as the notice prints it -> the enum name (CHANNEL-001, CHANNEL-006)
 TOKENS = {'ORIGINAL': 'Original', 'K-POP': 'KPop', 'KPOP': 'KPop', 'WORLD MUSIC': 'WorldMusic',
           'WORLDMUSIC': 'WorldMusic', 'J-MUSIC': 'JMusic', 'JMUSIC': 'JMusic', 'XROSS': 'Xross'}
 

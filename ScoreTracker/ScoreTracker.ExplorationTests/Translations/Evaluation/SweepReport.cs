@@ -3,16 +3,6 @@ using ScoreTracker.Translations.Contracts;
 
 namespace ScoreTracker.ExplorationTests.Translations.Evaluation;
 
-/// <summary>
-///     Writes a sweep to markdown, because 23 comments across three arms and four locales is
-///     roughly 276 renderings and nobody reads that out of a test runner's console.
-///     <para>
-///         The layout is deliberately comment-first rather than arm-first: the question is
-///         whether a cheaper model got <em>this</em> comment right, which is answerable by
-///         reading three renderings side by side and unanswerable by scrolling between three
-///         separate sections.
-///     </para>
-/// </summary>
 internal static class SweepReport
 {
     public static string Write(IReadOnlyList<SweepResult> results, string stamp)
@@ -149,8 +139,6 @@ internal static class SweepReport
                 foreach (var locale in TranslationTarget.All)
                     report.AppendLine(result.Outcome.Translations.TryGetValue(locale, out var text)
                         ? $"- **{locale}** — {Flatten(text)}"
-                        // Absent because it speaks the source language reads very differently from
-                        // absent because the model skipped it, and the report should not conflate them.
                         : expected.Contains(locale)
                             ? $"- **{locale}** — *missing*"
                             : $"- **{locale}** — *the original, untranslated*");
@@ -160,7 +148,6 @@ internal static class SweepReport
         }
     }
 
-    /// <summary>Line breaks survive into the rendering but would break a markdown list item.</summary>
     private static string Flatten(string text)
     {
         return text.Replace("\r\n", " ⏎ ").Replace("\n", " ⏎ ");

@@ -17,19 +17,14 @@ namespace ScoreTracker.Tests.ArchitectureTests;
 /// </summary>
 public sealed class StaticAssetVersioningTests
 {
-    // A whole link/script element whose href/src is a .css/.js path NOT starting with '@' —
-    // an @Assets[...] expression is the compliant form, and excluding '@' is what skips it.
-    // The element rather than the attribute, so the tag's other attributes are readable here.
-    // A trailing query is captured so hand-rolled "?v=3" versions are caught, not excused.
     private static readonly Regex AssetTag =
         new("""<(?:link|script)\b[^>]*?(?:href|src)\s*=\s*"(?<url>[^"@][^"]*\.(?:css|js)(?:\?[^"]*)?)"[^>]*>""",
             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-    // Blazor's boot script is versioned and cached by the framework, and its manifest entry is
-    // not ours to redirect — the .NET templates leave it on its plain name for the same reason.
     private static readonly string[] FrameworkOwned = { "_framework/blazor.web.js" };
 
     [Fact]
+    [Trait("Verifies", "PAGE-015")]
     public void ShippedStylesheetsAndScriptsAreContentHashed()
     {
         var web = WebProjectRoot();
@@ -38,9 +33,6 @@ public sealed class StaticAssetVersioningTests
         foreach (var file in MarkupFiles(web))
         {
             var relative = Path.GetRelativePath(web, file).Replace('\\', '/');
-            // A Razor Page cannot reach @Assets: that collection belongs to the component
-            // endpoint and is not in DI, so injecting it throws at render time. The
-            // TagHelper's content-hash query is the whole mechanism available there.
             var isRazorPage = file.EndsWith(".cshtml", StringComparison.OrdinalIgnoreCase);
             foreach (Match match in AssetTag.Matches(File.ReadAllText(file)))
             {
@@ -66,6 +58,7 @@ public sealed class StaticAssetVersioningTests
     ///     with nothing to notice it. This is that notice.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PAGE-015")]
     public void StaticAssetsAreServedFromTheBuildManifest()
     {
         var program = File.ReadAllText(Path.Combine(WebProjectRoot(), "Program.cs"));
@@ -83,6 +76,7 @@ public sealed class StaticAssetVersioningTests
     ///     the browser; without it those three quietly become the only stale-able assets left.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PAGE-015")]
     public void ModuleImportsResolveThroughAnImportMap()
     {
         var app = File.ReadAllText(Path.Combine(WebProjectRoot(), "App.razor"));

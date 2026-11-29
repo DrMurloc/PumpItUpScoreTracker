@@ -10,13 +10,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.ExplorationTests.DiscordCanary;
 
-/// <summary>
-///     Posts the sample score cards to the owner's lab channel and reads them back over
-///     REST. What it buys: Discord API contract drift (V2 payload rejections), emoji-id
-///     resolution, and token/permission validity — the failure modes component tests
-///     can't see. Messages are deliberately left in the channel: it doubles as a
-///     human-glanceable gallery of what the cards looked like on every run.
-/// </summary>
 [Collection(DiscordCanaryCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class DiscordCanaryTests
@@ -38,7 +31,6 @@ public sealed class DiscordCanaryTests
 
     public static bool Configured => !string.IsNullOrWhiteSpace(Token) && ChannelId != null;
 
-    // The other lab-channel tests (session snapshot PoC) share the canary's config.
     internal static string? CanaryToken => Token;
     internal static ulong? CanaryChannel => ChannelId;
 
@@ -61,8 +53,6 @@ public sealed class DiscordCanaryTests
             new[] { SamplePassesCard(marker), SampleDigestCard(marker), SampleTitlesCard(marker) },
             new[] { ChannelId!.Value });
 
-        // Independent REST readback — proves the messages actually landed with V2
-        // components attached, not just that the socket client didn't throw.
         await using var rest = new DiscordRestClient();
         await rest.LoginAsync(TokenType.Bot, Token);
         var channel = Assert.IsType<IMessageChannel>(await rest.GetChannelAsync(ChannelId.Value), exactMatch: false);
@@ -73,13 +63,9 @@ public sealed class DiscordCanaryTests
         await bot.Stop();
     }
 
-    // Header art = the default avatar; row art = real song images from the CDN, so the
-    // lab-channel gallery reads exactly like a production card.
     private static readonly Uri Avatar =
         new("https://piuimages.arroweclip.se/avatars/4f617606e7751b2dc2559d80f09c40bf.png");
 
-    // The two samples mirror the session-snapshot anatomy (design doc revision 2):
-    // stats → achievements → notable scores, everything else a count.
     private static RichBotMessage SamplePassesCard(string marker)
     {
         return new RichBotMessage(
@@ -87,7 +73,6 @@ public sealed class DiscordCanaryTests
             new IRichBotBlock[]
             {
                 new RichBotDivider(),
-                // The Hardmode lines a player with Hardmode on gets (hardmode-leaderboard.md D33).
                 new RichBotText("📈 **PUMBILITY** 21,480 → **21,530** (+50)\n" +
                                 "💀 **Hardmode** 10,420 → **11,132** (+712) · 🆙 **BRONZE LV.1 → LV.3**"),
                 new RichBotDivider(),
@@ -104,8 +89,6 @@ public sealed class DiscordCanaryTests
                 new RichBotSection(
                     "#DIFFICULTY|s18# **Turkey March -Minimal Tunes-**\n**972,340** #LETTERGRADE|SSS|False##PLATE|SuperbGame#\n-# 🏅 [DRILL] Lv.4 (972k/990k) · 📊 #3 of 47 peers",
                     new Uri("https://piuimages.arroweclip.se/songs/TurkeyMarchMinimalTunes.png")),
-                // Bad Apple is this sample's one upscore, so its compact row carries the gain
-                // and the grade it crossed — the same fragment the art rows use.
                 new RichBotText("-# More scores\n#DIFFICULTY|s16# Bad Apple — **945,120** (+5,120) #LETTERGRADE|SPlus|False# → #LETTERGRADE|SS|False##PLATE|MarvelousGame#"),
                 new RichBotDivider(),
                 new RichBotText("#DIFFICULTY|d19# 84/141 · #DIFFICULTY|s18# 182/195")
@@ -134,8 +117,6 @@ public sealed class DiscordCanaryTests
                 new RichBotSection(
                     "#DIFFICULTY|d20# **Removable Disk0**\n**962,410** #LETTERGRADE|AAAPlus|False##PLATE|FairGame#\n-# 👑 #7 in your PUMBILITY",
                     new Uri("https://piuimages.arroweclip.se/songs/RemovableDisk0.png")),
-                // One upscore (gain + crossing) beside one fresh pass (bare) — both compact
-                // shapes in a single bucket.
                 new RichBotText("-# More scores\n" +
                                 "#DIFFICULTY|d19# Yog-Sothoth — **951,020** (+7,410) #LETTERGRADE|SPlus|False# → #LETTERGRADE|SS|False##PLATE|SuperbGame#\n" +
                                 "#DIFFICULTY|s21# Errorcode 0 — **933,400** #LETTERGRADE|S|False##PLATE|MarvelousGame#"),
@@ -148,9 +129,6 @@ public sealed class DiscordCanaryTests
             new[] { new RichBotLink("See more", new Uri("https://piuscores.arroweclip.se")) });
     }
 
-    // Iteration 3: the standalone titles-card — a zero-score import (detected badges but saved
-    // no scores) or an admin recompute renders completions and paragon gains in the session
-    // card's language, no scores/folder sections.
     private static RichBotMessage SampleTitlesCard(string marker)
     {
         return new RichBotMessage(
@@ -168,7 +146,6 @@ public sealed class DiscordCanaryTests
             new[] { new RichBotLink("See more", new Uri("https://piuscores.arroweclip.se")) });
     }
 
-    // Shared with the real-session showcase, which reads its cards back the same way.
     internal static IEnumerable<string> ComponentTexts(IEnumerable<IMessageComponent> components)
     {
         foreach (var component in components)

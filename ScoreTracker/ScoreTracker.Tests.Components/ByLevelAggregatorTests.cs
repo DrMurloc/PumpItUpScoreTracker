@@ -5,16 +5,11 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     Unit tests for the pure per-level aggregator (decision A: the math is tested at the
-///     lowest level that catches the defect — no rendering, no I/O). Grade scale here is a
-///     toy 8-grade ladder; plate scale is the real 6-plate ladder, both worst → best.
-/// </summary>
 public sealed class ByLevelAggregatorTests
 {
     private static readonly BreakdownScales Scales = new(
-        new[] { "F", "D", "C", "B", "A", "S", "SS", "SSS" }, // ranks 0..7
-        new[] { "RG", "FG", "TG", "MG", "UG", "PG" }); // ranks 0..5
+        new[] { "F", "D", "C", "B", "A", "S", "SS", "SSS" },
+        new[] { "RG", "FG", "TG", "MG", "UG", "PG" });
 
     private static BreakdownRecord Passed(ChartType type, int bucket, int score, int gradeRank, int plateRank = 5) =>
         new(type, bucket, true, true, score, gradeRank, plateRank);
@@ -25,9 +20,8 @@ public sealed class ByLevelAggregatorTests
     private static BreakdownRecord Failed(ChartType type, int bucket) =>
         new(type, bucket, true, false, null, null, null);
 
-    // ---- stat helpers ----
-
     [Fact]
+    [Trait("Verifies", "BYLEVEL-008")]
     public void PercentileLinearlyInterpolates()
     {
         var data = new double[] { 10, 20, 30, 40 };
@@ -38,15 +32,15 @@ public sealed class ByLevelAggregatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-008")]
     public void StdDevIsPopulationStandardDeviation()
     {
         var data = new double[] { 2, 4, 4, 4, 5, 5, 7, 9 };
         Assert.Equal(2, ByLevelAggregator.StdDev(data));
     }
 
-    // ---- Distribution ----
-
     [Fact]
+    [Trait("Verifies", "BYLEVEL-010")]
     public void DistributionSeparatesSinglesAndDoublesByLineStyle()
     {
         var records = new[]
@@ -71,20 +65,22 @@ public sealed class ByLevelAggregatorTests
         Assert.Equal(2, result.Series.Count);
         var singles = Assert.Single(result.Series, s => s.Type == ChartType.Single);
         var doubles = Assert.Single(result.Series, s => s.Type == ChartType.Double);
-        Assert.False(doubles.Dashed); // S/D now read by color (red S / blue D), not dash
+        Assert.False(doubles.Dashed);
         Assert.Equal(SeriesColorRole.Type, singles.Color.Role);
-        Assert.Equal(950_000, singles.Values[0]); // median of 900k / 1M
-        Assert.Equal(850_000, doubles.Values[0]); // median of 800k / 900k
+        Assert.Equal(950_000, singles.Values[0]);
+        Assert.Equal(850_000, doubles.Values[0]);
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-007")]
+    [Trait("Verifies", "BYLEVEL-008")]
     public void DistributionCountsClearedChartsOnlyNotFails()
     {
         var records = new[]
         {
             Passed(ChartType.Single, 20, 950_000, 5),
             Passed(ChartType.Single, 20, 1_000_000, 7),
-            Failed(ChartType.Single, 20) // a failed attempt must not drag the distribution down
+            Failed(ChartType.Single, 20)
         };
         var config = new ByLevelBreakdownConfig
         {
@@ -97,10 +93,11 @@ public sealed class ByLevelAggregatorTests
 
         var result = ByLevelAggregator.Aggregate(config, records, Scales);
 
-        Assert.Equal(950_000, Assert.Single(result.Series).Values[0]); // not 0 / the fail
+        Assert.Equal(950_000, Assert.Single(result.Series).Values[0]);
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-009")]
     public void DistributionEmitsBandWhenRequested()
     {
         var records = new[]
@@ -126,17 +123,16 @@ public sealed class ByLevelAggregatorTests
         Assert.Equal(1_000_000, band.Upper[0]);
     }
 
-    // ---- Completion ----
-
     [Fact]
+    [Trait("Verifies", "BYLEVEL-012")]
     public void CompletionStacksTiersOverTheWholeFolder()
     {
         var records = new[]
         {
             Passed(ChartType.Single, 20, 1_000_000, 7),
             Passed(ChartType.Single, 20, 990_000, 6),
-            Passed(ChartType.Single, 20, 950_000, 5), // below the threshold
-            Unplayed(ChartType.Single, 20) // counts against the whole folder
+            Passed(ChartType.Single, 20, 950_000, 5),
+            Unplayed(ChartType.Single, 20)
         };
         var config = new ByLevelBreakdownConfig
         {
@@ -150,11 +146,12 @@ public sealed class ByLevelAggregatorTests
         var result = ByLevelAggregator.Aggregate(config, records, Scales);
 
         Assert.Equal(BreakdownChartKind.StackedBars, result.Kind);
-        Assert.Equal(50, Value(result, "≥ 990,000")); // 2 of 4
-        Assert.Equal(50, Value(result, "< 990,000")); // remainder over the folder, not 2 of 3
+        Assert.Equal(50, Value(result, "≥ 990,000"));
+        Assert.Equal(50, Value(result, "< 990,000"));
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-012")]
     public void CompletionStacksDisjointThresholdTiers()
     {
         var records = new[]
@@ -180,12 +177,13 @@ public sealed class ByLevelAggregatorTests
         var result = ByLevelAggregator.Aggregate(config, records, Scales);
 
         Assert.Equal(BreakdownChartKind.StackedBars, result.Kind);
-        Assert.Equal(25, Value(result, "< 900,000")); // 1 of 4 below everything
-        Assert.Equal(25, Value(result, "≥ 900,000")); // just 920k — met 900k, not 990k
-        Assert.Equal(50, Value(result, "≥ 990,000")); // 990k + 1M
+        Assert.Equal(25, Value(result, "< 900,000"));
+        Assert.Equal(25, Value(result, "≥ 900,000"));
+        Assert.Equal(50, Value(result, "≥ 990,000"));
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-012")]
     public void CompletionPassStacksClearedVsNotCleared()
     {
         var records = new[]
@@ -206,21 +204,18 @@ public sealed class ByLevelAggregatorTests
         var result = ByLevelAggregator.Aggregate(config, records, Scales);
 
         Assert.Equal(BreakdownChartKind.StackedBars, result.Kind);
-        Assert.Equal(75, Value(result, "Passed")); // 3 cleared of 4
+        Assert.Equal(75, Value(result, "Passed"));
         Assert.Equal(25, Value(result, "Not cleared"));
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-013")]
     public void AveragePlateByLevelShipsThePlateLadderAsItsAxis()
     {
-        // "Average Plate by Level" averages plate RANKS — 3.5 means "between MG and UG".
-        // The rungs travel with the result so the axis and tooltip can name them instead of
-        // printing the index, and the bounds land on whole rungs so no tick sits between two
-        // plates that exist.
         var records = new[]
         {
-            Passed(ChartType.Single, 20, 950_000, 5, 3), // MG
-            Passed(ChartType.Single, 20, 990_000, 6, 4) // UG
+            Passed(ChartType.Single, 20, 950_000, 5, 3),
+            Passed(ChartType.Single, 20, 990_000, 6, 4)
         };
         var config = new ByLevelBreakdownConfig
         {
@@ -240,10 +235,9 @@ public sealed class ByLevelAggregatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-013")]
     public void AFolderWithOneFlatPlateStillGetsARungEitherSide()
     {
-        // Everything plated the same: floor and ceiling would collapse onto one value and
-        // the line would have nowhere to sit.
         var records = new[] { Passed(ChartType.Single, 20, 950_000, 5, 3) };
         var config = new ByLevelBreakdownConfig
         {
@@ -261,6 +255,7 @@ public sealed class ByLevelAggregatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-013")]
     public void AScoreAxisCarriesNoRungLabels()
     {
         var records = new[] { Passed(ChartType.Single, 20, 950_000, 5), Passed(ChartType.Single, 20, 990_000, 6) };
@@ -278,16 +273,15 @@ public sealed class ByLevelAggregatorTests
         Assert.Null(result.YCategoryLabels);
     }
 
-    // ---- Breakdown ----
-
     [Fact]
+    [Trait("Verifies", "BYLEVEL-011")]
     public void BreakdownCountsGradesAndTheUnplayedRemainder()
     {
         var records = new[]
         {
-            Passed(ChartType.Single, 20, 1_000_000, 7), // SSS
-            Passed(ChartType.Single, 20, 970_000, 5), // S
-            Passed(ChartType.Single, 20, 972_000, 5), // S
+            Passed(ChartType.Single, 20, 1_000_000, 7),
+            Passed(ChartType.Single, 20, 970_000, 5),
+            Passed(ChartType.Single, 20, 972_000, 5),
             Unplayed(ChartType.Single, 20),
             Unplayed(ChartType.Single, 20)
         };
@@ -311,6 +305,7 @@ public sealed class ByLevelAggregatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-011")]
     public void BreakdownNormalizesToFolderPercentWhenAsked()
     {
         var records = new[]
@@ -333,12 +328,13 @@ public sealed class ByLevelAggregatorTests
 
         var result = ByLevelAggregator.Aggregate(config, records, Scales);
 
-        Assert.Equal(40, Value(result, "Not cleared")); // 2 of 5
-        Assert.Equal(40, Value(result, "S")); // 2 of 5
-        Assert.Equal(20, Value(result, "SSS")); // 1 of 5
+        Assert.Equal(40, Value(result, "Not cleared"));
+        Assert.Equal(40, Value(result, "S"));
+        Assert.Equal(20, Value(result, "SSS"));
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-011")]
     public void BreakdownPassSplitsPassedFromUnpassed()
     {
         var records = new[]
@@ -359,19 +355,18 @@ public sealed class ByLevelAggregatorTests
         var result = ByLevelAggregator.Aggregate(config, records, Scales);
 
         Assert.Equal(2, Value(result, "Passed"));
-        Assert.Equal(2, Value(result, "Unpassed")); // 1 failed + 1 unplayed
+        Assert.Equal(2, Value(result, "Unpassed"));
     }
 
-    // ---- scope ----
-
     [Fact]
+    [Trait("Verifies", "BYLEVEL-006")]
     public void CoOpBucketsArePlayerCountsOnAPlayersAxis()
     {
         var records = new[]
         {
             new BreakdownRecord(ChartType.CoOp, 2, true, true, 900_000, 5, 5),
             new BreakdownRecord(ChartType.CoOp, 3, true, true, 800_000, 4, 4),
-            new BreakdownRecord(ChartType.Single, 20, true, true, 900_000, 5, 5) // ignored in co-op scope
+            new BreakdownRecord(ChartType.Single, 20, true, true, 900_000, 5, 5)
         };
         var config = new ByLevelBreakdownConfig
         {
@@ -388,15 +383,15 @@ public sealed class ByLevelAggregatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-015")]
     public void NoRecordsYieldsEmpty()
     {
         var result = ByLevelAggregator.Aggregate(new ByLevelBreakdownConfig(), Array.Empty<BreakdownRecord>(), Scales);
         Assert.Equal(BreakdownChartKind.Empty, result.Kind);
     }
 
-    // ---- round 2: scope, separate range, chart age, plate-tier colors ----
-
     [Fact]
+    [Trait("Verifies", "BYLEVEL-006")]
     public void SinglesScopeCoversOnlySingles()
     {
         var records = new[]
@@ -417,17 +412,14 @@ public sealed class ByLevelAggregatorTests
 
         var s = Assert.Single(result.Series);
         Assert.Equal(ChartType.Single, s.Type);
-        Assert.Equal(900_000, s.Values[0]); // the doubles chart is out of scope
+        Assert.Equal(900_000, s.Values[0]);
     }
-
-    // A stacked Breakdown pools S and D into one stack per level, but a single-type scope is
-    // ALREADY one stack — pooling it too silently dropped the S/D filter, so every Breakdown
-    // preset (Grade / Plate / Clear Progress) rendered identically for Singles and Doubles.
 
     [Theory]
     [InlineData(BreakdownChartScope.Singles, ChartType.Single, 1, 2)]
     [InlineData(BreakdownChartScope.Doubles, ChartType.Double, 3, 1)]
     [InlineData(BreakdownChartScope.SinglesDoubles, null, 4, 3)]
+    [Trait("Verifies", "BYLEVEL-006")]
     public void BreakdownScopeFiltersChartType(
         BreakdownChartScope scope, ChartType? expectedType, double expectedPassed, double expectedUnpassed)
     {
@@ -440,7 +432,7 @@ public sealed class ByLevelAggregatorTests
             Passed(ChartType.Double, 20, 850_000, 4),
             Passed(ChartType.Double, 20, 870_000, 4),
             Failed(ChartType.Double, 20),
-            new BreakdownRecord(ChartType.CoOp, 20, true, true, 900_000, 5, 5) // never in an S/D scope
+            new BreakdownRecord(ChartType.CoOp, 20, true, true, 900_000, 5, 5)
         };
         var config = new ByLevelBreakdownConfig
         {
@@ -453,13 +445,13 @@ public sealed class ByLevelAggregatorTests
         var result = ByLevelAggregator.Aggregate(config, records, Scales);
 
         Assert.Equal(expectedPassed, Value(result, "Passed"));
-        Assert.Equal(expectedUnpassed, Value(result, "Unpassed")); // fails + unplayed
-        // One stack per level either way — the scope narrows the population, never the grouping.
+        Assert.Equal(expectedUnpassed, Value(result, "Unpassed"));
         Assert.False(result.SeparateTypes);
         Assert.All(result.Series, s => Assert.Equal(expectedType, s.Type));
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-011")]
     public void BreakdownGradeSegmentsHonorTheDoublesScope()
     {
         var records = new[]
@@ -479,19 +471,20 @@ public sealed class ByLevelAggregatorTests
 
         var result = ByLevelAggregator.Aggregate(config, records, Scales);
 
-        Assert.Equal(1, Value(result, "S")); // rank 5, the one doubles chart
-        Assert.Equal(0, Value(result, "SS")); // rank 6 is singles-only — out of scope
+        Assert.Equal(1, Value(result, "S"));
+        Assert.Equal(0, Value(result, "SS"));
         Assert.Equal(0, Value(result, "Not cleared"));
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-006")]
     public void BreakdownCoOpScopeStillCoversOnlyCoOp()
     {
         var records = new[]
         {
             new BreakdownRecord(ChartType.CoOp, 2, true, true, 900_000, 5, 5),
             new BreakdownRecord(ChartType.CoOp, 2, true, false, null, null, null),
-            Passed(ChartType.Single, 2, 900_000, 5) // a level-2 single is not a 2-player co-op
+            Passed(ChartType.Single, 2, 900_000, 5)
         };
         var config = new ByLevelBreakdownConfig
         {
@@ -510,6 +503,7 @@ public sealed class ByLevelAggregatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-010")]
     public void SeparateMinMaxRangeEmitsOneBandPerType()
     {
         var records = new[]
@@ -533,15 +527,15 @@ public sealed class ByLevelAggregatorTests
         var s = Assert.Single(result.Bands, b => b.Type == ChartType.Single);
         Assert.Equal(900_000, s.Lower[0]);
         Assert.Equal(1_000_000, s.Upper[0]);
-        // Min–Max shades to the extremes → solid min/median/max per type, no dashed edges.
         Assert.Equal(6, result.Series.Count);
         Assert.All(result.Series, line => Assert.False(line.Dashed));
-        Assert.Contains(result.Series, line => line.Type == ChartType.Single && line.Values[0] == 900_000); // min
-        Assert.Contains(result.Series, line => line.Type == ChartType.Single && line.Values[0] == 950_000); // median
-        Assert.Contains(result.Series, line => line.Type == ChartType.Single && line.Values[0] == 1_000_000); // max
+        Assert.Contains(result.Series, line => line.Type == ChartType.Single && line.Values[0] == 900_000);
+        Assert.Contains(result.Series, line => line.Type == ChartType.Single && line.Values[0] == 950_000);
+        Assert.Contains(result.Series, line => line.Type == ChartType.Single && line.Values[0] == 1_000_000);
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-010")]
     public void SeparateIqrRangeAlsoDrawsDottedMinMax()
     {
         var records = new[]
@@ -562,20 +556,20 @@ public sealed class ByLevelAggregatorTests
 
         var result = ByLevelAggregator.Aggregate(config, records, Scales);
 
-        Assert.Equal(2, result.Bands.Count); // IQR band per type
-        // Each type: solid min/median/max anchors + dashed P25/P75 edges along the shade.
-        Assert.Equal(6, result.Series.Count(s => !s.Dashed)); // min/median/max × 2 types
-        Assert.Equal(4, result.Series.Count(s => s.Dashed)); // P25/P75 × 2 types
+        Assert.Equal(2, result.Bands.Count);
+        Assert.Equal(6, result.Series.Count(s => !s.Dashed));
+        Assert.Equal(4, result.Series.Count(s => s.Dashed));
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-008")]
     public void ChartAgeDistributesDaysOverPlayedCharts()
     {
         var records = new[]
         {
             new BreakdownRecord(ChartType.Single, 20, true, true, 900_000, 5, 5, 10),
             new BreakdownRecord(ChartType.Single, 20, true, true, 950_000, 5, 5, 30),
-            new BreakdownRecord(ChartType.Single, 20, false, false, null, null, null) // unplayed → no age
+            new BreakdownRecord(ChartType.Single, 20, false, false, null, null, null)
         };
         var config = new ByLevelBreakdownConfig
         {
@@ -587,18 +581,19 @@ public sealed class ByLevelAggregatorTests
         var result = ByLevelAggregator.Aggregate(config, records, Scales);
 
         Assert.Equal(BreakdownChartKind.Lines, result.Kind);
-        Assert.Equal(20, Assert.Single(result.Series).Values[0]); // median of 10 & 30 days
+        Assert.Equal(20, Assert.Single(result.Series).Values[0]);
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-012")]
     public void ChartAgeCompletionStacksRecencyTiersOverTheWholeFolder()
     {
         var records = new[]
         {
-            new BreakdownRecord(ChartType.Single, 20, true, true, 1_000_000, 7, 5, 3), // ≤ 7 days
-            new BreakdownRecord(ChartType.Single, 20, true, true, 950_000, 5, 5, 20), // ≤ 30, > 7
-            new BreakdownRecord(ChartType.Single, 20, true, true, 800_000, 4, 3, 100), // stale
-            Unplayed(ChartType.Single, 20) // never played → stale remainder
+            new BreakdownRecord(ChartType.Single, 20, true, true, 1_000_000, 7, 5, 3),
+            new BreakdownRecord(ChartType.Single, 20, true, true, 950_000, 5, 5, 20),
+            new BreakdownRecord(ChartType.Single, 20, true, true, 800_000, 4, 3, 100),
+            Unplayed(ChartType.Single, 20)
         };
         var config = new ByLevelBreakdownConfig
         {
@@ -615,20 +610,20 @@ public sealed class ByLevelAggregatorTests
         var result = ByLevelAggregator.Aggregate(config, records, Scales);
 
         Assert.Equal(BreakdownChartKind.StackedBars, result.Kind);
-        Assert.Equal(25, Value(result, "≤ 7 days")); // 1 of 4 charts
-        Assert.Equal(25, Value(result, "≤ 30 days")); // the age-20 chart, disjoint from ≤ 7
-        Assert.Equal(50, Value(result, "> 30 days")); // stale played + unplayed
-        // Recency has no metal/grade identity → it climbs the rarity ramp, fresh = brightest.
+        Assert.Equal(25, Value(result, "≤ 7 days"));
+        Assert.Equal(25, Value(result, "≤ 30 days"));
+        Assert.Equal(50, Value(result, "> 30 days"));
         Assert.Equal(SeriesColorRole.Rarity, result.Series.Single(s => s.Label == "≤ 7 days").Color.Role);
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-014")]
     public void PlateCompletionTiersWearPlateIdentityColors()
     {
         var records = new[]
         {
-            Passed(ChartType.Single, 20, 1_000_000, 7, 5), // PG (rank 5)
-            Passed(ChartType.Single, 20, 990_000, 6, 3), // MG (rank 3)
+            Passed(ChartType.Single, 20, 1_000_000, 7, 5),
+            Passed(ChartType.Single, 20, 990_000, 6, 3),
             Unplayed(ChartType.Single, 20)
         };
         var config = new ByLevelBreakdownConfig
@@ -646,7 +641,7 @@ public sealed class ByLevelAggregatorTests
         var result = ByLevelAggregator.Aggregate(config, records, Scales);
 
         var pg = Assert.Single(result.Series, s => s.Label == "PG");
-        Assert.Equal(SeriesColorRole.Plate, pg.Color.Role); // plate metal, not the rarity ramp
+        Assert.Equal(SeriesColorRole.Plate, pg.Color.Role);
     }
 
     private static double? Value(BreakdownResult result, string label) =>

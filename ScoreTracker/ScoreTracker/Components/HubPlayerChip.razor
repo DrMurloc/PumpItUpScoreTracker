@@ -1,9 +1,5 @@
 ﻿@namespace ScoreTracker.Web.Components
 @using ScoreTracker.OfficialMirror.Contracts
-@* Moved out of Pages/OfficialLeaderboards when the Hardmode board became a second
-   consumer: a board player is one visual concept, so it is one shared component
-   (UX rule 3). Every list that shows one gets the avatar, the linked-account tick and
-   the supplemented chip for free, which is the point of it living here. *@
 <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="1" Class="min-width-0">
     <MudAvatar Size="@(Dense ? Size.Small : Size.Medium)">
         <MudImage Src="@AvatarUrl" ObjectFit="ObjectFit.Cover"/>
@@ -16,8 +12,6 @@
             <MudIcon Icon="@Icons.Material.Filled.Verified" Size="Size.Small" Color="Color.Primary"/>
         </MudTooltip>
     }
-    @* Every list that shows a player gets this for free, which is the point of putting it
-       here: a mover, a debut, a rankings row and a board entry all read the same way. *@
     @if (Player.IsSupplemented)
     {
         <MudTooltip Text="@L["From their PIU Scores account, not the official board"]">
@@ -32,17 +26,11 @@
     [Parameter] public OfficialPlayerRecord Player { get; set; } = null!;
     [Parameter] public bool Dense { get; set; }
 
-    /// <summary>True on the player's own profile header, where the full TAG#1234 is the point.</summary>
     [Parameter] public bool ShowTag { get; set; }
 
     private string AvatarUrl => Player.AvatarUrl?.ToString() ?? DefaultAvatar;
     private string Display => ShowTag ? Player.Username : NameOf(Player.Username);
 
-    /// <summary>
-    ///     Board tags are TAG#1234; lists show the human half only and keep the full tag in
-    ///     the row's tooltip. The rule itself lives in the vertical's contracts, because the
-    ///     Discord digest needs it too and cannot reference Web.
-    /// </summary>
     public static string NameOf(string username)
     {
         return OfficialPlayerNames.Human(username);

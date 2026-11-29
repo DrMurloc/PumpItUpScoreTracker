@@ -4,16 +4,6 @@
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 @namespace ScoreTracker.Web.Components
 
-@* The number, then immediately the thing it has to beat. PUMBILITY is the sum of your top
-   fifty, so the only way to gain is to displace the fiftieth -- and until this page that
-   value was computed as a local and thrown away, leaving the mechanic invisible
-   (docs/design/pumbility-overhaul.md §3.2).
-
-   It is the section frame's band rather than a card of its own since the split: all three
-   pages measure from these figures, so they sit above the nav and hold across the tabs.
-   Everything in it starts at the same left edge deliberately -- the bar card used to be
-   pushed right, which reads fine on one line and strands it against the far edge with
-   nothing under it the moment the row wraps (D15). *@
 <div class="pmb-frame">
     <div class="pmb-frame-figure">
         <div class="pmb-hero-value stat-display">@Page.Total.ToString("N2")</div>
@@ -50,8 +40,6 @@
     }
     else
     {
-        @* Not an empty state -- a different rule. Below fifty charts nothing is displaced,
-           so a bar would be a number that means something else. *@
         <div class="pmb-barcard pmb-barcard-none">
             <div class="pmb-barcard-say">
                 @string.Format(L["Your pool holds {0} of 50. Until it's full, every chart you play counts whole — there's no bar to beat yet."], Page.Pool.Count)
@@ -66,7 +54,6 @@
     [Parameter] [EditorRequired] public IReadOnlyDictionary<Guid, Chart> Charts { get; set; } =
         new Dictionary<Guid, Chart>();
 
-    /// <summary>Phoenix 2 keeps three independent pools; Phoenix 1 has one, so this is empty there.</summary>
     [Parameter] public IReadOnlyList<PumbilityPoolPicker.PoolOption> Pools { get; set; } =
         Array.Empty<PumbilityPoolPicker.PoolOption>();
 

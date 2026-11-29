@@ -11,6 +11,7 @@ public sealed class OfficialPlayerTagTests
     [InlineData("  TAG #001  ", "TAG#001")]
     [InlineData("TAG #001", "TAG#001")]
     [InlineData("A B C#42", "ABC#42")]
+    [Trait("Verifies", "OPLAYER-002")]
     public void CollapsesEveryWhitespaceShapeToTheBoardForm(string raw, string expected)
     {
         Assert.Equal(expected, OfficialPlayerTag.Normalize(raw));
