@@ -360,4 +360,48 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
         var phoenix2 = RenderComponent<ChallengeScoringLegend>(p => p.Add(x => x.Mix, MixEnum.Phoenix2));
         Assert.Contains("Plate bonuses", phoenix2.Markup);
     }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix, new[] { "Combined", "Singles", "Doubles", "Co-Op" })]
+    [InlineData(MixEnum.Phoenix2, new[] { "Combined", "Singles", "Doubles", "Co-Op" })]
+    [InlineData(MixEnum.Rise, new[] { "Combined", "Singles", "H. DOUBLE" })]
+    [InlineData(MixEnum.RiseArcade, new[] { "Combined", "Singles", "Doubles" })]
+    [Trait("Verifies", "WEEKLY-015")]
+    public void TheMonthlyTabsAreTheMixsOwn(MixEnum mix, string[] tabs)
+    {
+        var view = new MonthlyLeaderboardView(Array.Empty<MonthlyLeaderboardRow>(), 1, 4, null, null);
+        var boards = MonthlyRailCard.TypesFor(mix).Select(t => new MonthlyRailBoard(t, view)).ToArray();
+
+        var cut = RenderComponent<MonthlyRailCard>(p => p.Add(x => x.Boards, boards));
+
+        Assert.Equal(tabs, cut.FindAll(".challenge-seg-btn").Select(b => b.TextContent.Trim()).ToArray());
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Rise, "Double", ChartType.HalfDouble)]
+    [InlineData(MixEnum.Rise, "Single", ChartType.Single)]
+    [InlineData(MixEnum.Rise, "CoOp", null)]
+    [InlineData(MixEnum.RiseArcade, "Double", ChartType.Double)]
+    [InlineData(MixEnum.Phoenix, "Double", ChartType.Double)]
+    [InlineData(MixEnum.Phoenix, "CoOp", ChartType.CoOp)]
+    [InlineData(MixEnum.Phoenix, "double", null)]
+    [InlineData(MixEnum.Phoenix, null, null)]
+    [Trait("Verifies", "WEEKLY-015")]
+    public void TheTypeParameterOpensTheMixsTabOrCombined(MixEnum mix, string? type, ChartType? expected)
+    {
+        Assert.Equal(expected, MonthlyRailCard.TabFor(mix, type));
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-015")]
+    public void RisesHalfDoubleTabAnswersToTheDoubleKey()
+    {
+        var view = new MonthlyLeaderboardView(Array.Empty<MonthlyLeaderboardRow>(), 1, 4, null, null);
+        var boards = MonthlyRailCard.TypesFor(MixEnum.Rise).Select(t => new MonthlyRailBoard(t, view)).ToArray();
+
+        var cut = RenderComponent<MonthlyRailCard>(p => p
+            .Add(x => x.Boards, boards).Add(x => x.ActiveType, ChartType.HalfDouble));
+
+        Assert.Equal("Double", Assert.Single(cut.FindAll(".challenge-seg-btn.on")).GetAttribute("data-mtype"));
+    }
 }

@@ -184,6 +184,30 @@ public sealed class EFWeeklyTourneyRepositoryTests : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "WEEKLY-001")]
+    public async Task RiseArcadeAndPhoenix2KeepOneChartsEntriesAndPoolApart()
+    {
+        var conflict = Guid.NewGuid();
+        var playerOne = Guid.NewGuid();
+        var writer = BuildRepository();
+        await writer.RegisterWeeklyChart(MixEnum.RiseArcade, new WeeklyTournamentChart(conflict, Expiration),
+            CancellationToken.None);
+        await writer.RegisterWeeklyChart(MixEnum.Phoenix2, new WeeklyTournamentChart(conflict, Expiration),
+            CancellationToken.None);
+        await writer.SaveEntry(MixEnum.RiseArcade, new WeeklyTournamentEntry(playerOne, conflict, 950000,
+            PhoenixPlate.SuperbGame, false, null, 20.0), ChallengeEntrySource.Manual, wasWithinRange: true,
+            CancellationToken.None);
+        await writer.WriteAlreadyPlayedCharts(MixEnum.Phoenix2, new[] { conflict }, CancellationToken.None);
+
+        var reader = BuildRepository();
+        Assert.Single(await reader.GetEntries(MixEnum.RiseArcade, conflict, CancellationToken.None));
+        Assert.Empty(await reader.GetEntries(MixEnum.Phoenix2, conflict, CancellationToken.None));
+        Assert.Contains(conflict, await reader.GetAlreadyPlayedCharts(MixEnum.Phoenix2, CancellationToken.None));
+        Assert.DoesNotContain(conflict,
+            await reader.GetAlreadyPlayedCharts(MixEnum.RiseArcade, CancellationToken.None));
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-001")]
     public async Task BoardsAreIsolatedPerMix()
     {
         var userId = Guid.NewGuid();

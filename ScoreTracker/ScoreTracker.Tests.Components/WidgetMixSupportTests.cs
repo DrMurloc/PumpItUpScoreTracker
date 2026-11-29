@@ -47,6 +47,42 @@ public sealed class WidgetMixSupportTests : ComponentTestBase
         Assert.All(WidgetRegistry.All, d => Assert.Contains(MixEnum.Phoenix, d.SupportedMixes));
     }
 
+    [Theory]
+    [InlineData("weekly-challenge")]
+    [InlineData("daily-step")]
+    [Trait("Verifies", "HOME-009")]
+    public void TheBoardWidgetsRunOnEveryMixThatRunsABoard(string typeId)
+    {
+        Assert.Equal(new[] { MixEnum.Phoenix, MixEnum.Phoenix2, MixEnum.Rise, MixEnum.RiseArcade },
+            WidgetRegistry.TryGet(typeId)!.SupportedMixes.ToArray());
+    }
+
+    [Fact]
+    [Trait("Verifies", "HOME-009")]
+    public void CompeteOnRiseArcadeHoldsWeeklyChartsAndDailyStepAlone()
+    {
+        var compete = WidgetRegistry.All
+            .Where(d => d.Category == WidgetCategory.Compete && d.SupportedMixes.Contains(MixEnum.RiseArcade))
+            .Select(d => d.TypeId).ToArray();
+
+        Assert.Equal(new[] { "weekly-challenge", "daily-step" }, compete);
+    }
+
+    [Theory]
+    [InlineData("weekly-challenge")]
+    [InlineData("daily-step")]
+    [Trait("Verifies", "COMPWID-002")]
+    public void TheBoardWidgetsMixSettingOffersFollowAndTheFourBoardMixes(string typeId)
+    {
+        var widget = new HomePageWidgetRecord(Guid.NewGuid(), typeId, null, 0, "1x1", "{}", 1);
+        IRenderedFragment panel = typeId == "weekly-challenge"
+            ? RenderComponent<WeeklyConfigPanel>(p => p.Add(c => c.Widget, widget))
+            : RenderComponent<DailyStepConfigPanel>(p => p.Add(c => c.Widget, widget));
+
+        Assert.Equal(new MixEnum?[] { null, MixEnum.Phoenix, MixEnum.Phoenix2, MixEnum.Rise, MixEnum.RiseArcade },
+            panel.FindComponents<MudBlazor.MudSelectItem<MixEnum?>>().Select(i => i.Instance.Value).ToArray());
+    }
+
     [Fact]
     [Trait("Verifies", "HOME-012")]
     public void AnUnsupportedWidgetKeepsItsSlotAndSaysWhyItIsEmpty()

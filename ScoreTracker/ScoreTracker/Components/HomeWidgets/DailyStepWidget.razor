@@ -164,7 +164,7 @@ else
     [CascadingParameter] private WidgetHeaderSlot? HeaderSlot { get; set; }
 
     private const int BoardCap = 50;
-    private static readonly MixEnum[] Supported = { MixEnum.Phoenix, MixEnum.Phoenix2 };
+    private static readonly MixEnum[] Supported = Enum.GetValues<MixEnum>().Where(m => m.HasWeeklyBoard()).ToArray();
 
     private sealed record Row(int Place, DailyStepEntry Entry, User? User, bool IsYou, bool IsCommunity,
         bool IsRival);

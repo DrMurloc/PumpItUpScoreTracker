@@ -1,5 +1,6 @@
 @namespace ScoreTracker.Web.Components.Challenges
 @using ScoreTracker.Domain.Models
+@using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.SharedKernel.Models
 @using ScoreTracker.WeeklyChallenge.Contracts
 @using ScoreTracker.Web.Components
@@ -17,7 +18,7 @@
     </TitleContent>
     <DialogContent>
         <div class="challenge-seg" role="tablist">
-            @foreach (var type in Types)
+            @foreach (var type in MonthlyRailCard.TypesFor(Mix))
             {
                 <button class="challenge-seg-btn @(type == ActiveType ? "on" : "")" role="tab"
                         aria-selected="@(type == ActiveType ? "true" : "false")"
@@ -102,7 +103,7 @@
 </MudDialog>
 
 @code {
-    private static readonly ChartType?[] Types = { null, ChartType.Single, ChartType.Double, ChartType.CoOp };
+    [Parameter] public MixEnum Mix { get; set; } = MixEnum.Phoenix;
 
     [Parameter] public bool Visible { get; set; }
     [Parameter] public EventCallback<bool> VisibleChanged { get; set; }
@@ -131,6 +132,7 @@
     {
         ChartType.Single => L["Singles"],
         ChartType.Double => L["Doubles"],
+        ChartType.HalfDouble => L["H. DOUBLE"],
         ChartType.CoOp => L["Co-Op"],
         _ => L["Combined"]
     };

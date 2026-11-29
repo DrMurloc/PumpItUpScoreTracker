@@ -109,13 +109,13 @@ public static class MixProfiles
         all[MixEnum.Rise] = new MixProfile(
             ScoringModel.Phoenix, GradeLadder.Rise, AwardSet.RiseMarks, OfficialSite: null, Platform.Keyboard,
             HasLifebarModel: false, new[] { ChartType.Single, ChartType.HalfDouble },
-            new MixArt("Phoenix2", "Rise", HasHalfDoubleBubble: true), MixFeatures.None with { ScoresWatcher = true },
-            RiseSitting, PumbilityRules.Phoenix2);
+            new MixArt("Phoenix2", "Rise", HasHalfDoubleBubble: true),
+            MixFeatures.None with { ScoresWatcher = true, WeeklyBoard = true }, RiseSitting, PumbilityRules.Phoenix2);
         all[MixEnum.RiseArcade] = new MixProfile(
             ScoringModel.Phoenix, GradeLadder.Phoenix2, AwardSet.PhoenixPlates, OfficialSite: null,
             Platform.Keyboard, HasLifebarModel: false, new[] { ChartType.Single, ChartType.Double },
-            new MixArt("Phoenix2", null, HasHalfDoubleBubble: true), MixFeatures.None with { ScoresWatcher = true },
-            RiseSitting, PumbilityRules.Phoenix2);
+            new MixArt("Phoenix2", null, HasHalfDoubleBubble: true),
+            MixFeatures.None with { ScoresWatcher = true, WeeklyBoard = true }, RiseSitting, PumbilityRules.Phoenix2);
         return all;
     }
 }

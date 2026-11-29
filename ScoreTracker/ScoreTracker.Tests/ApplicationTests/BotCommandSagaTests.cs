@@ -237,6 +237,43 @@ public sealed class BotCommandSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FEEDS-001")]
+    public async Task RegisteringTheRiseArcadeWeeklyFeedPersistsItForRiseArcade()
+    {
+        _bot.Setup(b => b.CanPostToChannel(It.IsAny<ulong>(), It.IsAny<CancellationToken>())).ReturnsAsync(true);
+
+        await Saga().Handle(Invoke(new[] { "register", "weekly" },
+            new Dictionary<string, string> { ["mix"] = "RiseArcade" }, canManage: true), CancellationToken.None);
+
+        _feeds.Verify(f => f.Register(100, DiscordFeedKind.WeeklyCharts, MixEnum.RiseArcade, 300, null,
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "FEEDS-008")]
+    public async Task FeedsListsPhoenix2BeforeRiseWithinAFeed()
+    {
+        _feeds.Setup(f => f.GetForChannel(It.IsAny<ulong>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new DiscordFeedSubscriptionRecord(100, DiscordFeedKind.WeeklyCharts, MixEnum.RiseArcade),
+                new DiscordFeedSubscriptionRecord(100, DiscordFeedKind.WeeklyCharts, MixEnum.Rise),
+                new DiscordFeedSubscriptionRecord(100, DiscordFeedKind.WeeklyCharts, MixEnum.Phoenix2)
+            });
+        _communities.Setup(c => c.GetChannelCommunities(It.IsAny<ulong>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<ChannelCommunityInfo>());
+
+        var reply = await Saga().Handle(Invoke(new[] { "feeds" }, new Dictionary<string, string>()),
+            CancellationToken.None);
+
+        var text = CardText(reply.Card!);
+        var phoenix2 = text.IndexOf("**Phoenix 2**", StringComparison.Ordinal);
+        var rise = text.IndexOf("**Rise**", StringComparison.Ordinal);
+        var riseArcade = text.IndexOf("**Rise Arcade**", StringComparison.Ordinal);
+        Assert.True(phoenix2 >= 0 && phoenix2 < rise && rise < riseArcade, text);
+    }
+
+    [Fact]
     [Trait("Verifies", "FEEDS-003")]
     [Trait("Verifies", "FEEDS-009")]
     public async Task RegisteringAFeedWithALanguageStoresItAndConfirmsInThatLanguage()

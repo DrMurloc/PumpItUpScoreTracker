@@ -208,10 +208,7 @@ else
             _weekStart = _pastDates.Where(d => d.Date == wd.Date).Cast<DateTimeOffset?>().FirstOrDefault();
         }
 
-        if (Enum.TryParse<ChartType>(Type, out var t) && t is ChartType.Single or ChartType.Double or ChartType.CoOp)
-        {
-            _type = t;
-        }
+        _type = MonthlyRailCard.TabFor(_mix, Type);
 
         if (_isLoggedIn)
         {
@@ -235,9 +232,8 @@ else
         if (_isLoggedIn)
             _relevantOnly = await UiSettings.GetSetting(RelevantKey) == "true";
 
-        var monthlyTypes = new ChartType?[] { null, ChartType.Single, ChartType.Double, ChartType.CoOp };
         var monthlyViews = new List<MonthlyRailBoard>();
-        foreach (var type in monthlyTypes)
+        foreach (var type in MonthlyRailCard.TypesFor(_mix))
             monthlyViews.Add(new MonthlyRailBoard(type,
                 await Mediator.Send(new GetMonthlyLeaderboardQuery(_mix, _weekStart, type))));
         _monthlyBoards = monthlyViews;

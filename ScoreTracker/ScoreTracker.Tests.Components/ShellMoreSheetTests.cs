@@ -18,17 +18,18 @@ public sealed class ShellMoreSheetTests : ComponentTestBase
     [InlineData(MixEnum.Rise)]
     [InlineData(MixEnum.RiseArcade)]
     [Trait("Verifies", "NAV-004")]
-    public void ARiseMixOffersPumbilityAndTitlesAndNothingElseItCannotAnswerYet(MixEnum mix)
+    public void ARiseMixOffersPumbilityTitlesAndWeeklyChartsAndNothingElseItCannotAnswerYet(MixEnum mix)
     {
         var sheet = Render(Model(mix: mix));
         var hrefs = sheet.FindAll("a").Select(a => a.GetAttribute("href") ?? string.Empty).ToArray();
 
         foreach (var gated in new[]
                  {
-                     "/WeeklyCharts", "/MarchOfMurlocs", "/OfficialLeaderboards", "/PhoenixCalculator",
+                     "/MarchOfMurlocs", "/OfficialLeaderboards", "/PhoenixCalculator",
                      "/PumbilityCalculator", "/Players", "/Popularity", "/WhatItTakes"
                  })
             Assert.DoesNotContain(hrefs, h => h.StartsWith(gated, StringComparison.Ordinal));
+        Assert.Contains(hrefs, h => h.StartsWith("/WeeklyCharts", StringComparison.Ordinal));
         Assert.Contains(hrefs, h => h.StartsWith("/Pumbility", StringComparison.Ordinal)
                                     && !h.StartsWith("/PumbilityCalculator", StringComparison.Ordinal));
         Assert.Contains(hrefs, h => h.StartsWith("/Titles", StringComparison.Ordinal));

@@ -73,9 +73,10 @@ public sealed class MixProfilesTests
     [InlineData(MixEnum.Rise)]
     [InlineData(MixEnum.RiseArcade)]
     [Trait("Verifies", "WEEKLY-001")]
+    [Trait("Verifies", "DAILY-001")]
     [Trait("Verifies", "CATALOG-002")]
     [Trait("Verifies", "SEASON-001")]
-    public void ARiseMixIsPhoenixScoredOnAKeyboardWithNoSiteAndNoPhoenixFeatureButPumbility(MixEnum mix)
+    public void ARiseMixIsPhoenixScoredOnAKeyboardWithNoSiteAndNoPhoenixFeatureButPumbilityAndTheBoards(MixEnum mix)
     {
         var profile = MixProfiles.For(mix);
 
@@ -88,7 +89,7 @@ public sealed class MixProfilesTests
         Assert.True(mix.HasPumbility());
         Assert.True(mix.UsesPhoenix2Pumbility());
         Assert.False(mix.HasOfficialBoards());
-        Assert.False(mix.HasWeeklyBoard());
+        Assert.True(mix.HasWeeklyBoard());
         Assert.False(mix.HasMarchOfMurlocs());
         Assert.False(mix.HasPhoenixCalculators());
         Assert.False(mix.HasRecap());

@@ -53,14 +53,12 @@ public sealed class RecurringJobRunner
             _bus.Publish(new RecalculateScoringDifficultyCommand(MixEnum.Phoenix2)));
 
     public Task PublishUpdateWeeklyCharts() =>
-        Task.WhenAll(
-            _bus.Publish(new RotateWeeklyChartsCommand(MixEnum.Phoenix)),
-            _bus.Publish(new RotateWeeklyChartsCommand(MixEnum.Phoenix2)));
+        Task.WhenAll(Enum.GetValues<MixEnum>().Where(m => m.HasWeeklyBoard())
+            .Select(m => _bus.Publish(new RotateWeeklyChartsCommand(m))));
 
     public Task PublishRotateDailyStep() =>
-        Task.WhenAll(
-            _bus.Publish(new RotateDailyStepCommand(MixEnum.Phoenix)),
-            _bus.Publish(new RotateDailyStepCommand(MixEnum.Phoenix2)));
+        Task.WhenAll(Enum.GetValues<MixEnum>().Where(m => m.HasWeeklyBoard())
+            .Select(m => _bus.Publish(new RotateDailyStepCommand(m))));
 
     public Task PublishProcessPassTierList() =>
         Task.WhenAll(

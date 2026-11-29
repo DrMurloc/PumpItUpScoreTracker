@@ -119,7 +119,7 @@
                    CommunityUserIds="_communityIds" RivalUserIds="_rivalIds"
                    InRangeUserIds="_boardInRangeIds"/>
 
-<MonthlyBoardDialog @bind-Visible="_monthlyOpen" View="_monthlyView" Charts="_monthlyCharts"
+<MonthlyBoardDialog @bind-Visible="_monthlyOpen" Mix="Mix" View="_monthlyView" Charts="_monthlyCharts"
                     ActiveType="_monthlyType" UserId="@(CurrentUser.IsLoggedIn ? CurrentUser.User.Id : null)"
                     Loading="_monthlyLoading" Subtitle="@_monthlySubtitle"
                     CommunityUserIds="_communityIds" RivalUserIds="_rivalIds" TypeChanged="LoadMonthly"/>
@@ -289,13 +289,7 @@
     [JSInvokable]
     public async Task OpenMonthly(string typeKey)
     {
-        _monthlyType = typeKey switch
-        {
-            "Single" => ChartType.Single,
-            "Double" => ChartType.Double,
-            "CoOp" => ChartType.CoOp,
-            _ => null
-        };
+        _monthlyType = MonthlyRailCard.TypesFor(Mix).FirstOrDefault(t => MonthlyRailCard.TypeKey(t) == typeKey);
         _monthlyOpen = true;
         await LoadMonthly(_monthlyType);
     }
