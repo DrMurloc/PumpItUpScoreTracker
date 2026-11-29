@@ -254,6 +254,11 @@ no entry MUST get one under their account name; a tournament where nothing beat 
 - **WHEN** an import brings 940,000 on Napalm D22
 - **THEN** their Napalm D22 score stays 950,000
 
+#### Scenario: a Rise Arcade play on a chart Phoenix 2 shares
+- **GIVEN** PlayerSeven has auto-submit on for a tournament whose pool holds Conflict S20, a chart Phoenix 2 shares with Rise Arcade
+- **WHEN** a tool posts PlayerSeven's judged pass on Conflict S20 with `mix` `RiseArcade`
+- **THEN** the tournament takes nothing
+
 ### Requirement: QUAL-016 The bot welcomes a new challenger
 When a player's submission or auto-submitted score gives them a total above zero and they held none before, the bot
 MUST post to the tournament's announcement channel "A new challenger approaches! Welcome {name} to the Qualifier

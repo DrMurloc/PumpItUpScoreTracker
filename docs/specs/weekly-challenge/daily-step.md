@@ -331,3 +331,9 @@ enter that mix's board.
 - **GIVEN** today's Phoenix 2 board is Conflict S20
 - **WHEN** a tool posts PlayerThirteen's judged pass on Conflict S20 with `mix` `Phoenix2`
 - **THEN** nothing is entered on the Phoenix 2 board for PlayerThirteen
+
+#### Scenario: a Rise Arcade play on a chart Phoenix 2 shares
+- **GIVEN** today's Rise Arcade board and today's Phoenix 2 board are both Conflict S20
+- **WHEN** a tool posts PlayerFourteen's judged pass on Conflict S20 with `mix` `RiseArcade`
+- **THEN** PlayerFourteen is on the Rise Arcade board
+- **AND** the Phoenix 2 board does not list PlayerFourteen
