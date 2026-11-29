@@ -36,14 +36,24 @@ names and the Rivals feed card's description MUST read in English in every langu
 - **THEN** the widget's title reads "Rivals feed"
 
 ### Requirement: COMPWID-002 The mix each widget reads
-Each widget's `Mix` setting MUST offer "Follow current mix", Phoenix and Phoenix 2, and a widget MUST read the mix it
-names, or the mix its home page shows when it follows the current mix (see HOME-006); the page's mix still decides
-whether it renders (see HOME-012), and a chart it opens opens on the page's mix (see DETAILS-002).
+Each widget's `Mix` setting MUST offer "Follow current mix" and the mixes the table gives it, and a widget MUST read
+the mix it names, or the mix its home page shows when it follows the current mix (see HOME-006); the page's mix still
+decides whether it renders (see HOME-012), and a chart it opens opens on the page's mix (see DETAILS-002).
+
+| Widget | The mixes its `Mix` setting offers |
+|---|---|
+| Weekly Charts, Daily Step | Phoenix, Phoenix 2, Rise and Rise Arcade |
+| the highlights feed | Phoenix and Phoenix 2 |
 
 #### Scenario: a pinned Phoenix 2 board on a Phoenix page
 - **GIVEN** PlayerTwo's Weekly Charts widget names Phoenix 2 and their home page shows Phoenix
 - **WHEN** they open the home page
 - **THEN** the widget lists the Phoenix 2 board
+
+#### Scenario: a pinned Rise Arcade Daily Step on a Phoenix 2 page
+- **GIVEN** PlayerTwo's Daily Step widget names Rise Arcade and their home page shows Phoenix 2
+- **WHEN** they open the home page
+- **THEN** the widget shows today's Rise Arcade chart
 
 ### Requirement: COMPWID-003 What brings new content in
 Besides the loads HOME-019 gives every widget, each of the three MUST load again when its size changes. The highlights
@@ -62,7 +72,7 @@ and a widget never configured MUST use Match my range. A chart the mix's catalog
 | `Board` | The charts listed |
 |---|---|
 | Match my range, the default | for a player whose singles and doubles competitive levels on the mix are both 10 or more, the charts the board marks suggested for them (see WEEKLY-013); for anyone else, every chart |
-| Custom | the singles, the doubles and the co-op charts, each only while its box is ticked; a single or double only when its level is from `Min` to `Max`, inclusive; a co-op chart whatever its level |
+| Custom | the singles, the doubles - the charts of the type that fills the mix's Doubles folder (see RATING-003), half-doubles on Rise - and the co-op charts, each only while its box is ticked; a single or double only when its level is from `Min` to `Max`, inclusive; a co-op chart whatever its level |
 | All | every chart |
 
 #### Scenario: a player below the calibration line
@@ -75,6 +85,12 @@ and a widget never configured MUST use Match my range. A chart the mix's catalog
 - **AND** this week's board holds an S22, a D22, a D26 and a 2-player co-op chart
 - **WHEN** they open the home page
 - **THEN** the widget lists the D22 alone
+
+#### Scenario: a custom doubles range on Rise
+- **GIVEN** PlayerFour's Weekly Charts widget reads Rise and is Custom with only Doubles ticked, `Min` 20 and `Max` 24
+- **AND** this week's Rise board holds an S22 and an HD22
+- **WHEN** they open the home page
+- **THEN** the widget lists the HD22 alone
 
 ### Requirement: COMPWID-005 The Weekly Charts settings
 The Weekly Charts settings MUST offer `Mix` (see COMPWID-002) and `Board` - "Match my range", "Custom" or "All" - and,
