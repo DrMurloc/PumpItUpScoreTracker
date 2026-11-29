@@ -8,21 +8,22 @@ claims:
 
 ## Purpose
 
-Phoenix and Phoenix 2 each run a Daily Step beside their weekly board: one singles or doubles chart drawn every
-day at 05:00 UTC, a board holding everyone's entry on it, and once a week a Limbo Day, when an easy chart is
-drawn and the lowest passing score wins. Entries come from official imports and from scores signed-in players
-record on the board; when the day ends, its placements are kept as each player's Daily Step history. The board
-shows on `/WeeklyCharts`, whose other parts are Weekly Charts' spec, and on the home dashboard's Daily Step
-widget, whose display is the home dashboard's (see COMPWID-008, COMPWID-009). What the official PIU site and the
-official import do is not described here (see IMPMAP-014), nor are the Discord posts (see FEEDS-014) and
-session-card lines (see CARD-008) that read this board. Deleting a player's Daily Step entries and placements
+Phoenix, Phoenix 2, Rise and Rise Arcade each run a Daily Step beside their weekly board: one singles or doubles
+chart drawn every day at 05:00 UTC, a board holding everyone's entry on it, and once a week a Limbo Day, when an
+easy chart is drawn and the lowest passing score wins. Entries come from official imports on Phoenix and Phoenix 2,
+from the plays a tool posts as they are played on Rise and Rise Arcade, and from scores signed-in players record on
+the board; when the day ends, its placements are kept as each player's Daily Step history. The board shows on
+`/WeeklyCharts`, whose other parts are Weekly Charts' spec, and on the home dashboard's Daily Step widget, whose
+display is the home dashboard's (see COMPWID-008, COMPWID-009). What the official PIU site, the official import and
+the plays endpoint do is not described here (see IMPMAP-014, PLAYAPI-001), nor are the Discord posts (see FEEDS-014)
+and session-card lines (see CARD-008) that read this board. Deleting a player's Daily Step entries and placements
 follows Weekly Charts (see WEEKLY-023).
 
 ## Requirements
 
-### Requirement: DAILY-001 Phoenix and Phoenix 2 each run a board
-Phoenix and Phoenix 2 MUST each run their own Daily Step board, holding at most one chart at a time, with their
-own entries and history, and no other mix SHALL have one.
+### Requirement: DAILY-001 Phoenix, Phoenix 2, Rise and Rise Arcade each run a board
+Phoenix, Phoenix 2, Rise and Rise Arcade MUST each run their own Daily Step board, holding at most one chart at a
+time, with their own entries and history, and no other mix SHALL have one.
 
 #### Scenario: two boards on the same day
 - **GIVEN** today's Phoenix board and today's Phoenix 2 board are both drawn
@@ -30,14 +31,20 @@ own entries and history, and no other mix SHALL have one.
 - **THEN** PlayerOne is on the Phoenix 2 board
 - **AND** the Phoenix board does not list PlayerOne
 
+#### Scenario: one chart on two boards
+- **GIVEN** today's Rise Arcade board and today's Phoenix 2 board are both Conflict S20
+- **WHEN** PlayerTwo records 950,000 on the Rise Arcade board
+- **THEN** PlayerTwo is on the Rise Arcade board
+- **AND** the Phoenix 2 board does not list PlayerTwo
+
 ### Requirement: DAILY-002 The board rotates at 05:00 UTC once its day has ended
 Where recurring jobs are not parked (see JOBS-003), `rotate-daily-step` MUST run every day at 05:00 UTC
-for Phoenix and for Phoenix 2. A run MUST rotate a mix's board only once its expiration has passed, or when the mix
-has no board, and a mix with no charts in its catalog MUST be skipped, its board left as it was. A rotation MUST
-record the finished day (see DAILY-011), clear the board and its entries, draw the day's chart (see DAILY-003) and
-set it to expire at the first 05:00 UTC after the rotation. Until a rotation replaces it, a board MUST keep taking
-entries, its expiration passed or not. When no chart of the mix fits the day's band, the finished day MUST still be
-recorded and the board cleared, and the mix MUST have no board until a later rotation draws one.
+for each mix that runs a board (see DAILY-001). A run MUST rotate a mix's board only once its expiration has passed,
+or when the mix has no board, and a mix with no charts in its catalog MUST be skipped, its board left as it was. A
+rotation MUST record the finished day (see DAILY-011), clear the board and its entries, draw the day's chart (see
+DAILY-003) and set it to expire at the first 05:00 UTC after the rotation. Until a rotation replaces it, a board MUST
+keep taking entries, its expiration passed or not. When no chart of the mix fits the day's band, the finished day MUST
+still be recorded and the board cleared, and the mix MUST have no board until a later rotation draws one.
 
 #### Scenario: the daily rotation
 - **GIVEN** the Phoenix board expires at 05:00 UTC on 2026-11-24
@@ -50,10 +57,16 @@ recorded and the board cleared, and the mix MUST have no board until a later rot
 - **WHEN** `rotate-daily-step` runs again at 12:00 UTC on 2026-11-24
 - **THEN** the board keeps its chart and its entries
 
+#### Scenario: a mix's first board
+- **GIVEN** Rise has never had a Daily Step board
+- **WHEN** `rotate-daily-step` runs at 05:00 UTC on 2026-12-02
+- **THEN** the Rise board holds a newly drawn chart that expires at 05:00 UTC on 2026-12-03
+
 ### Requirement: DAILY-003 One singles or doubles chart from the day's band
-A rotation MUST draw one chart at random, every candidate equally likely, from the mix's singles and doubles
-whose level is in the day's band; co-op and performance charts MUST NOT be drawn. A chart MUST be able to be
-drawn again on any later day, the next day included.
+A rotation MUST draw one chart at random, every candidate equally likely, from the mix's singles and its doubles -
+the charts of the type that fills its Doubles folder (see RATING-003), Double on Phoenix, Phoenix 2 and Rise Arcade
+and Half-Double on Rise - whose level is in the day's band; co-op and performance charts MUST NOT be drawn. A chart
+MUST be able to be drawn again on any later day, the next day included.
 
 | Day | Its band |
 |---|---|
@@ -66,16 +79,21 @@ drawn again on any later day, the next day included.
 - **THEN** the S8 is drawn
 - **AND** the board is a Limbo Day board
 
+#### Scenario: a half-double on Rise
+- **GIVEN** today is a normal day, and Rise's only chart from level 16 to 24 is an HD20
+- **WHEN** the Rise rotation draws
+- **THEN** the HD20 is drawn
+
 ### Requirement: DAILY-004 One Limbo Day each week
 Exactly one day of each week, Monday to Sunday by the UTC date of the rotation, MUST be Limbo Day, the same day
-for Phoenix and Phoenix 2, and it MUST NOT fall on the same weekday every week. A board MUST stay a Limbo Day
+on every mix that runs a board, and it MUST NOT fall on the same weekday every week. A board MUST stay a Limbo Day
 board or a normal one for its whole day, as its rotation drew it.
 
 #### Scenario: a week of boards
 - **GIVEN** a week runs from Monday 2026-11-23 to Sunday 2026-11-29
-- **WHEN** the seven rotations of that week draw Phoenix's and Phoenix 2's boards
+- **WHEN** the seven rotations of that week draw Phoenix's, Phoenix 2's, Rise's and Rise Arcade's boards
 - **THEN** exactly one of each mix's seven boards is a Limbo Day board
-- **AND** the two mixes' Limbo Day boards are drawn on the same date
+- **AND** the four mixes' Limbo Day boards are drawn on the same date
 
 ### Requirement: DAILY-005 Places on the board
 A normal day's places MUST go as a weekly chart's do (see WEEKLY-009): by score, highest first, equal scores
@@ -134,8 +152,10 @@ next time it is read.
 
 | | Record on `/WeeklyCharts` | Record on the widget |
 |---|---|---|
-| Opens with | the player's entry when it places - no plate for a broken entry - or else no score and Superb Game | never the player's entry: no score and Superb Game at first, then what was last chosen in that widget |
-| The plate | may be left empty ("Leave empty if broken."), which records a broken run with Rough Game as its plate | must be chosen; the run is a pass |
+| Opens with | the player's entry when it places - with no plate for a broken entry, "Broken" on Rise and Rise Arcade - or else no score and Superb Game (NM on Rise) | never the player's entry: no score and Superb Game (NM on Rise) at first, then what was last chosen in that widget |
+| Beside the score | the letter grade it earns on the mix (see PSCALC-002) | nothing |
+| The plate, on Phoenix and Phoenix 2 | may be left empty ("Leave empty if broken."), which records a broken run with Rough Game as its plate | must be chosen; the run is a pass |
+| The plate, on Rise and Rise Arcade | the Record Score form's list (see RECORD-003): "Broken", then the mix's awards by their shorthand; "Broken" records a broken run with no plate, and left empty it records a pass with no plate | as on `/WeeklyCharts` |
 | A photo | not taken | not taken |
 | After Submit | "Recorded", then the page reloads | the dialog closes and the widget's board reloads |
 | Recording fails | "There was an error while recording the score." | no message of its own |
@@ -152,12 +172,18 @@ next time it is read.
 - **WHEN** they submit 940,000 after the 05:00 UTC rotation has drawn the 2026-11-24 chart
 - **THEN** 940,000 is entered on the 2026-11-24 chart
 
+#### Scenario: a pass with no mark from the widget on Rise
+- **GIVEN** PlayerSix's Daily Step widget reads Rise, and they hold no entry on today's board
+- **WHEN** they record 912,000 from the widget with the plate cleared
+- **THEN** their entry is 912,000, a pass with no plate, recorded by hand
+
 ### Requirement: DAILY-008 One entry per player, replaced only by a better submission
-A player MUST hold at most one entry on a board, and a submission - imported or recorded - MUST replace it only
-when its score is better by the day's rule, as the table says, taking the submission's score, plate, broken flag
-and source whole; any other submission, an equal score with a higher plate included, MUST leave the entry as it
-was. An entry MUST carry the player's competitive level from when it was last replaced: their singles level on a
-single, their doubles level on a double.
+A player MUST hold at most one entry on a board, and a submission - imported, recorded or posted by a tool (see
+DAILY-016) - MUST replace it only when its score is better by the day's rule, as the table says, taking the
+submission's score, plate, broken flag and source whole; any other submission, an equal score with a higher plate
+included, MUST leave the entry as it was. An entry MUST carry the player's competitive level from when it was last
+replaced: their singles level on a single, their doubles level on a chart of the type that fills the mix's Doubles
+folder (see RATING-003) - a double, or a half-double on Rise.
 
 | Day | A submission replaces the entry when its score is |
 |---|---|
@@ -170,7 +196,7 @@ single, their doubles level on a double.
 - **THEN** their entry is 930,000, broken, marked imported
 
 #### Scenario: a broken low run on Limbo Day
-- **GIVEN** today is Limbo Day, and PlayerFour's entry is a 610,000 pass
+- **GIVEN** today is Limbo Day on Phoenix, and PlayerFour's entry is a 610,000 pass
 - **WHEN** they record 550,000 from the Daily Step card with the plate left empty
 - **THEN** their entry is 550,000, broken
 - **AND** they no longer place on the board
@@ -271,3 +297,37 @@ chart of its weekly board in board order (see WEEKLY-004), with no image when it
 - **GIVEN** today's Phoenix 2 Daily Step chart is drawn, and a visitor's mix in view is Phoenix 2
 - **WHEN** that visitor's request for `/WeeklyCharts` is answered
 - **THEN** its preview image is that chart's jacket
+
+### Requirement: DAILY-016 On Rise and Rise Arcade, the plays a tool posts enter today's board
+On Rise and Rise Arcade, which have no official site to import from, each judged play - one posted with its
+judgments (see PLAYAPI-005) - that `POST api/v2/players/me/plays` records on that mix's current Daily Step chart,
+played in the board's day (the 24 hours before it expires), MUST be entered for the player as the table says when the
+endpoint records it rather than when its sitting closes (see PLAYAPI-017), marked as posted by a tool and meeting any
+entry they already hold as DAILY-008 says. A play without judgments, a walk-off (see BEST-006), a play on any other
+chart and a play from outside the board's day MUST NOT be entered, and a play posted on Phoenix or Phoenix 2 MUST NOT
+enter that mix's board.
+
+| The play | On a normal day | On a Limbo Day |
+|---|---|---|
+| a pass | entered with its score, and the award it is recorded with (see PLAYAPI-008) as its plate | entered as on a normal day |
+| a broken play | entered with its score, broken, with no plate (see PLAYAPI-010) | not entered |
+
+#### Scenario: a play before the reset, its sitting still open
+- **GIVEN** at 04:50 UTC on 2026-12-09 a tool posted PlayerTen's judged 955,000 pass on today's Rise chart, played at 04:48 UTC, and their sitting is still open
+- **WHEN** the Rise Daily Step rotates at 05:00 UTC on 2026-12-09
+- **THEN** the finished day keeps PlayerTen's 955,000 placement
+
+#### Scenario: a break on Limbo Day
+- **GIVEN** today is Limbo Day on Rise Arcade, and PlayerEleven's entry on today's S8 is a 640,000 pass
+- **WHEN** a tool posts their judged broken play of 520,000 on that S8
+- **THEN** their entry stays the 640,000 pass
+
+#### Scenario: a play from the day before
+- **GIVEN** today's Rise board expires at 05:00 UTC on 2026-12-10
+- **WHEN** a tool posts PlayerTwelve's judged pass on today's chart, played at 04:30 UTC on 2026-12-09
+- **THEN** nothing is entered for PlayerTwelve
+
+#### Scenario: a tool's play on Phoenix 2
+- **GIVEN** today's Phoenix 2 board is Conflict S20
+- **WHEN** a tool posts PlayerThirteen's judged pass on Conflict S20 with `mix` `Phoenix2`
+- **THEN** nothing is entered on the Phoenix 2 board for PlayerThirteen

@@ -10,32 +10,46 @@ claims:
 
 ## Purpose
 
-Each mix that runs a weekly board has one of its own: a set of charts drawn every Monday, one from each difficulty
-bucket, a leaderboard on every chart, and a monthly leaderboard built from each player's best entries of the month.
-Players find it on `/WeeklyCharts` and record scores there, and an official import enters their scores on its own.
-The home dashboard's Weekly Charts widget shows it too (see COMPWID-004). Anyone can read the boards without signing
-in, and partner tools read them through the API. The Daily Step shares the page and has its own spec (see
-DAILY-009), as do the official import (see IMPMAP-013), the API's keys and limits (see APIAUTH-001, APIAUTH-008),
-and the Discord posts (see FEEDS-011, CARD-007) and milestones (see HILITE-017) that react to the board.
+Phoenix, Phoenix 2, Rise and Rise Arcade each run a weekly board of their own: a set of charts drawn every Monday, one
+from each difficulty bucket, a leaderboard on every chart, and a monthly leaderboard built from each player's best
+entries of the month. Players find it on `/WeeklyCharts` and record scores there, and their scores also enter on their
+own: from an official import on Phoenix and Phoenix 2, and on Rise and Rise Arcade, which have no official site, from
+the plays a tool posts as they are played. The home dashboard's Weekly Charts widget shows it too (see COMPWID-004).
+Anyone can read the boards without signing in, and partner tools read them through the API. The Daily Step shares the
+page and has its own spec (see DAILY-009), as do the official import (see IMPMAP-013), the plays a tool posts (see
+PLAYAPI-001), the API's keys and limits (see APIAUTH-001, APIAUTH-008), and the Discord posts (see FEEDS-011, CARD-007)
+and milestones (see HILITE-017) that react to the board.
 
 ## Requirements
 
-### Requirement: WEEKLY-001 Phoenix and Phoenix 2 each run a board
-Phoenix and Phoenix 2 MUST each run a weekly board with its own charts, entries and history, and on any other mix
-`/WeeklyCharts` MUST say the mix has no rotation of its own yet and show no board.
+### Requirement: WEEKLY-001 Phoenix, Phoenix 2, Rise and Rise Arcade each run a board
+Phoenix, Phoenix 2, Rise and Rise Arcade MUST each run a weekly board with its own charts, its own charts not yet drawn
+(see WEEKLY-017), entries, history and monthly leaderboard, and on any other mix `/WeeklyCharts` MUST say the mix has
+no rotation of its own yet and show no board.
 
-#### Scenario: a Rise viewer
-- **GIVEN** a visitor's mix in view is Rise
+#### Scenario: an XX viewer
+- **GIVEN** a visitor's mix in view is XX
 - **WHEN** they open `/WeeklyCharts`
 - **THEN** the page says "Boards run per mix, and this one doesn't have its own rotation yet."
 - **AND** no charts or leaderboards are shown
 
+#### Scenario: one chart on two boards
+- **GIVEN** this week's Rise Arcade board and this week's Phoenix 2 board both hold Conflict S20
+- **WHEN** PlayerOne records 950,000 on Conflict S20 from the Rise Arcade board
+- **THEN** Conflict S20's leaderboard on the Rise Arcade board lists PlayerOne
+- **AND** its leaderboard on the Phoenix 2 board does not
+
+#### Scenario: a draw on one mix leaves the other's pool alone
+- **GIVEN** Conflict S20 has not been drawn on Rise Arcade since its bucket last started over
+- **WHEN** a Phoenix 2 rotation draws Conflict S20
+- **THEN** Conflict S20 is still among Rise Arcade's charts not yet featured
+
 ### Requirement: WEEKLY-002 The board rotates on the first daily run after its week ends
 Where recurring jobs are not parked (see JOBS-003), `update-weekly-charts` MUST run every day at 05:00 UTC
-for Phoenix and for Phoenix 2. A run MUST rotate a mix's board only once none of its charts is live, and a mix with no
-charts in its catalog MUST be skipped. A rotation MUST record the finished week (see WEEKLY-012), clear the board, draw
-the next charts (see WEEKLY-003) and set them to expire at 05:00 UTC on the following Monday, which the page words as
-"rotates Monday midnight ET".
+for each mix that runs a board (see WEEKLY-001). A run MUST rotate a mix's board only once none of its charts is live,
+and a mix with no charts in its catalog MUST be skipped. A rotation MUST record the finished week (see WEEKLY-012),
+clear the board, draw the next charts (see WEEKLY-003) and set them to expire at 05:00 UTC on the following Monday,
+which the page words as "rotates Monday midnight ET".
 
 #### Scenario: the Monday rotation
 - **GIVEN** the Phoenix 2 board's charts expire at 05:00 UTC on Monday 2026-11-23
@@ -48,17 +62,24 @@ the next charts (see WEEKLY-003) and set them to expire at 05:00 UTC on the foll
 - **WHEN** `update-weekly-charts` runs at 05:00 UTC on Wednesday 2026-11-25
 - **THEN** the board keeps its charts and its entries
 
+#### Scenario: a mix's first board runs a short week
+- **GIVEN** Rise has never had a weekly board
+- **WHEN** `update-weekly-charts` runs at 05:00 UTC on Wednesday 2026-12-02
+- **THEN** the Rise board holds newly drawn charts that expire at 05:00 UTC on Monday 2026-12-07
+
 ### Requirement: WEEKLY-003 One chart per bucket, none repeated until its bucket runs out
 A rotation MUST draw one chart at random from each bucket below, among the charts it has not drawn since the bucket
 last started over; once every chart in a bucket has been drawn, the bucket MUST start over with all of its charts.
-Charts below level 10 MUST NOT be drawn, co-op charts aside.
+Charts below level 10 MUST NOT be drawn, co-op charts aside. The buckets MUST go by the mix's folders: its doubles are
+the charts of the type that fills its Doubles folder (see RATING-003) - Double on Phoenix, Phoenix 2 and Rise Arcade,
+Half-Double on Rise.
 
 | Bucket | Its charts |
 |---|---|
 | Co-op for 2 players | the 2-player co-op charts |
 | Co-op for 3 to 5 players | the 3-, 4- and 5-player co-op charts |
 | Singles 25 | the S25 and S26 charts |
-| Doubles 27 | the D27, D28 and D29 charts |
+| Doubles 27 | the doubles at 27, 28 and 29: D27, D28 and D29, or HD27, HD28 and HD29 on Rise |
 | Each other chart type and level, from 10 up | that type's charts at that level |
 
 #### Scenario: a drawn chart waits its turn
@@ -72,6 +93,12 @@ Charts below level 10 MUST NOT be drawn, co-op charts aside.
 - **THEN** the bucket starts over
 - **AND** the week's Singles 25 chart is drawn from all of its charts
 
+#### Scenario: Rise's top half-doubles share a bucket
+- **GIVEN** Rise holds one HD27 and one HD28, neither drawn since the Doubles 27 bucket last started over
+- **WHEN** the next Rise rotation draws
+- **THEN** the board holds one of the two
+- **AND** not the other
+
 ### Requirement: WEEKLY-004 The board reads hardest first
 The board MUST list its charts by level, highest first, a level's singles before its other charts, with the co-op
 charts after all the rest - 3 to 5 players before 2 - and charts that tie on all of that in song-name order.
@@ -83,11 +110,17 @@ charts after all the rest - 3 to 5 players before 2 - and charts that tie on all
 
 ### Requirement: WEEKLY-005 A signed-in player records a score from the chart's card
 A signed-in player MUST find a Record button on every chart card outside the Compact density, and a visitor who is
-not signed in MUST NOT; the record dialog MUST open filled in with the player's current entry on that chart - no
-plate for a broken entry, Superb Game when there is no entry - and MUST take a score from 0 to 1,000,000, Submit
-staying off until one is given, a plate, left empty to record a broken run with Rough Game as its plate, and an
-optional photo, then say "Recorded" and reload the page with the entry on the board. A score recorded
-there MUST NOT be saved as the player's score anywhere else.
+not signed in MUST NOT; the record dialog MUST open filled in with the player's current entry on that chart, or with
+no score and Superb Game (NM on Rise) when there is none, and MUST take a score from 0 to 1,000,000 - showing beside
+it the letter grade it earns on the mix (see PSCALC-002), Submit staying off until one is given - a plate from the
+mix's list in the first table, and an optional photo, then say "Recorded" and reload the page with the entry on the
+board. A score recorded there MUST NOT be saved as the player's score anywhere else.
+
+| | On Phoenix and Phoenix 2 | On Rise and Rise Arcade |
+|---|---|---|
+| Above the score | "Importing with your PIUGAME login records scores automatically — manual entry is the fallback." | nothing |
+| The plate list | the eight plates by their shorthand, left empty ("Leave empty if broken.") to record a broken run with Rough Game as its plate | the Record Score form's (see RECORD-003): "Broken", then the mix's awards by their shorthand; "Broken" records a broken run with no plate, and left empty it records a pass with no plate |
+| A broken entry opens with | no plate | "Broken" |
 
 | Case | What happens |
 |---|---|
@@ -98,10 +131,21 @@ there MUST NOT be saved as the player's score anywhere else.
 | A finished week's card | the Record button is there too; what it records is kept only as WEEKLY-007 allows |
 
 #### Scenario: recording a broken run
-- **GIVEN** PlayerOne is signed in with no entry on this week's D24
+- **GIVEN** PlayerOne is signed in, viewing Phoenix 2, with no entry on this week's D24
 - **WHEN** they record 912,345 with the plate left empty
 - **THEN** their D24 entry is 912,345, broken
 - **AND** it carries the Rough Game plate
+
+#### Scenario: the record dialog on Rise
+- **GIVEN** PlayerTwo is signed in, viewing Rise, with no entry on this week's HD21
+- **WHEN** they open the record dialog on HD21
+- **THEN** its plate list reads "Broken", NM, FC and PG, with NM picked
+- **AND** it says nothing about importing with PIUGAME
+
+#### Scenario: a pass with no mark on Rise
+- **GIVEN** PlayerTwo is signed in, viewing Rise, with no entry on this week's HD21
+- **WHEN** they record 905,000 with the plate cleared
+- **THEN** their HD21 entry is a 905,000 pass with no plate
 
 ### Requirement: WEEKLY-006 An official import enters the board on its own
 When an official import has read a player's recent plays - before it saves any score, so an import that fails
@@ -136,9 +180,11 @@ and any other entry MUST be dropped without an error.
 - **AND** no entry is kept
 
 ### Requirement: WEEKLY-008 One entry per player per chart, improved by each submission
-A player MUST hold at most one entry per chart on the board, each new submission - recorded or imported - MUST
-change it as the table says, and the entry's competitive level MUST be refreshed with every submission: the
-player's singles level on a single, their doubles level on a double, and their overall level on any other chart.
+A player MUST hold at most one entry per chart on the board, each new submission - recorded, imported or posted by a
+tool (see WEEKLY-025) - MUST change it as the table says, and the entry's competitive level MUST be refreshed with
+every submission: the player's singles level on a single, their doubles level on a chart of the type that fills the
+mix's Doubles folder (see RATING-003) - a double, or a half-double on Rise - and their overall level on any other
+chart.
 
 | A new submission that | The entry |
 |---|---|
@@ -154,6 +200,11 @@ player's singles level on a single, their doubles level on a double, and their o
 - **GIVEN** PlayerOne's imported 985,000 on S23 is marked ✔ and has a photo
 - **WHEN** they record 960,000 on S23 with no photo
 - **THEN** the entry stays 985,000, marked ✔, with its photo
+
+#### Scenario: a half-double carries the doubles level
+- **GIVEN** PlayerThree's Rise singles competitive level is 21.4 and their doubles level 18.2
+- **WHEN** they record a score on this week's Rise HD19
+- **THEN** their HD19 entry carries 18.2
 
 ### Requirement: WEEKLY-009 How a chart's entries are placed
 A chart's places MUST go by score, highest first: equal scores share a place, the next place skips one for each
@@ -264,7 +315,7 @@ in the month its board began, and the live week in the month of the day the lead
 |---|---|---|
 | Combined, the default | every chart but co-op | its PUMBILITY on the mix; a broken entry is worth 0 |
 | Singles | singles | as on Combined |
-| Doubles | doubles | as on Combined |
+| Doubles, H. DOUBLE on Rise | the charts of the type that fills the mix's Doubles folder (see RATING-003) | as on Combined |
 | Co-Op | co-op | its score |
 
 #### Scenario: the second week of the month
@@ -286,16 +337,28 @@ in the month its board began, and the live week in the month of the day the lead
 The page MUST show each monthly board's top 20, every row with the player's avatar, their competitive level to two
 decimals (the highest stored on their entries of that board) and their total as a whole number, then the signed-in
 player's own row under "Your standing" when it sits below 20th, or "Scores land here as boards close." when the board
-is empty; Combined, Singles, Doubles and Co-Op MUST switch between the boards. The page MUST open the current month's
-full board in a dialog whichever week it shows, each row there adding the player's top four entries and every counted
-one; a signed-in player viewing the current week MUST see their own place as "Monthly #N" on the board the page opens
-on (Combined, or the one `?type=Single`, `Double` or `CoOp` names) when they hold one. On Phoenix the page MUST
-explain how entries are priced under "How Scoring Works", and on Phoenix 2 it MUST NOT.
+is empty; the mix's tabs in the table MUST switch between the boards, on the page and in the full board's dialog. The
+page MUST open the current month's full board in a dialog whichever week it shows, each row there adding the player's
+top four entries and every counted one; a signed-in player viewing the current week MUST see their own place as
+"Monthly #N" on the board the page opens on (Combined, or the tab `?type=Single`, `Double` or `CoOp` names when the mix
+has it, `Double` naming H. DOUBLE on Rise) when they hold one. On Phoenix the page MUST explain how entries are priced
+under "How Scoring Works", and on every other mix it MUST NOT.
+
+| Mix | Its monthly tabs |
+|---|---|
+| Phoenix, Phoenix 2 | Combined, Singles, Doubles, Co-Op |
+| Rise | Combined, Singles, H. DOUBLE |
+| Rise Arcade | Combined, Singles, Doubles |
 
 #### Scenario: the full board's subtitle
 - **GIVEN** it is November's second week
 - **WHEN** a visitor opens the full Combined board
 - **THEN** its subtitle reads "Week 2 — best 8 count · PUMBILITY"
+
+#### Scenario: Rise's tabs
+- **GIVEN** a visitor's mix in view is Rise
+- **WHEN** they open `/WeeklyCharts`
+- **THEN** the monthly leaderboard's tabs read Combined, Singles and H. DOUBLE, with no Co-Op tab
 
 ### Requirement: WEEKLY-016 The monthly leaderboard catches up within a minute
 The site-wide monthly boards of the current month MUST show a new entry no later than 60 seconds after it is saved,
@@ -374,15 +437,21 @@ none on an imported broken entry and Rough Game on a broken run recorded by hand
 
 ### Requirement: WEEKLY-022 The v2 API reads the current board
 `GET api/v2/weekly-charts` MUST return the ids of the charts on a mix's current board, and
-`GET api/v2/weekly-charts/scores` the board's entries, each with its chart id, the player, score, plate (as in
-WEEKLY-021, but written as it reads, `Superb Game`) and broken flag, each as a single page; `mix` MUST be given, and
-a request without a mix the v2 API knows MUST be refused (see APICONV-003), while a mix that runs no board MUST
-answer an empty page.
+`GET api/v2/weekly-charts/scores` the board's entries, each with its chart id, the player, score, plate and broken
+flag, each as a single page. The plate MUST be the entry's stored one, written as it reads, `Superb Game`, or none
+where the entry holds none, a Rise mark reading as the plate it is kept as (see PSCALC-005), so a Full Combo reads
+`Ultimate Game`. `mix` MUST be given, and a request without a mix the v2 API knows MUST be refused (see APICONV-003),
+while a mix that runs no board MUST answer an empty page.
 
 #### Scenario: no mix
 - **GIVEN** a toolmaker with a v2 key
 - **WHEN** they call `GET api/v2/weekly-charts` with no `mix`
 - **THEN** the call is refused with the v2 API's missing-mix problem
+
+#### Scenario: a Full Combo on Rise
+- **GIVEN** PlayerFour's entry on this week's Rise HD21 is a Full Combo
+- **WHEN** a toolmaker calls `GET api/v2/weekly-charts/scores?mix=Rise`
+- **THEN** PlayerFour's row has the plate `Ultimate Game`
 
 ### Requirement: WEEKLY-023 Deleting a player's weekly and Daily Step entries
 When a player deletes their "Weekly & Daily Step entries" among their contributions, or their account is purged,
@@ -417,3 +486,42 @@ page; while the mix in view runs a Daily Step board the bar MUST also show its "
 - **GIVEN** a visitor reads `/WeeklyCharts` on a screen 1280 pixels wide
 - **WHEN** the page opens
 - **THEN** no bar with "Daily", "Weekly" and "Monthly" shows at the foot of the screen
+
+### Requirement: WEEKLY-025 On Rise and Rise Arcade, the plays a tool posts enter the board
+On Rise and Rise Arcade, which have no official site to import from, each judged play - one posted with its judgments
+(see PLAYAPI-005) - that `POST api/v2/players/me/plays` records on a chart of that mix's current board, played in the
+board's week (the seven days before its charts expire), MUST be entered for the player as a submission (see
+WEEKLY-008) as the table says, whatever `recordBrokenAsBest` says, when the endpoint records it rather than when its
+sitting closes (see PLAYAPI-017). A play without judgments, a walk-off (see BEST-006), a play on any other chart and a
+play from outside the board's week MUST NOT be entered, and a play posted on Phoenix or Phoenix 2 MUST NOT enter that
+mix's board.
+
+| The play | On the weekly board |
+|---|---|
+| the request's `mix`, and the personal token's player | the board and the player |
+| its chart (see PLAYAPI-004) | one submission when the chart is on the board; nothing otherwise |
+| `playedAt` | in the board's week, or nothing is entered |
+| `score` | the submission's score |
+| `isBroken` | whether the submission is broken |
+| the award it is recorded with (see PLAYAPI-008) | the submission's plate; a broken play carries none (see PLAYAPI-010) |
+| (none) | the submission is posted by a tool: not marked as imported, and with no photo |
+
+#### Scenario: a Sunday-night sitting still open at the rotation
+- **GIVEN** at 04:10 UTC on Monday 2026-12-14 a tool posted PlayerFive's judged 951,000 pass on this week's Rise S20, played at 04:08 UTC, and their sitting is still open
+- **WHEN** the Rise board rotates at 05:00 UTC on 2026-12-14
+- **THEN** the finished week keeps PlayerFive's 951,000 on that S20
+
+#### Scenario: a best read off the song list
+- **GIVEN** this week's Rise board holds an HD21
+- **WHEN** a tool posts PlayerSix's play on that HD21 with `score` 978,000 and no judgments
+- **THEN** nothing is entered on the board for PlayerSix
+
+#### Scenario: a play from before the week
+- **GIVEN** this week's Rise Arcade board holds a D22, its charts expiring at 05:00 UTC on Monday 2026-12-21
+- **WHEN** a tool posts PlayerSeven's judged pass on that D22, played at 03:00 UTC on Monday 2026-12-14
+- **THEN** nothing is entered on the board for PlayerSeven
+
+#### Scenario: a tool's play on Phoenix 2
+- **GIVEN** this week's Phoenix 2 board holds Conflict S20
+- **WHEN** a tool posts PlayerEight's judged pass on Conflict S20 with `mix` `Phoenix2`
+- **THEN** nothing is entered on the Phoenix 2 board for PlayerEight
