@@ -275,6 +275,40 @@ public sealed class DailyStepSagaTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
+    [Fact]
+    [Trait("Verifies", "DAILY-003")]
+    public async Task RiseDrawsAHalfDoubleWhenItIsTheOnlyChartInTheBand()
+    {
+        var hd20 = new ChartBuilder().WithType(ChartType.HalfDouble).WithLevel(20).WithMix(MixEnum.Rise).Build();
+        var s10 = new ChartBuilder().WithType(ChartType.Single).WithLevel(10).WithMix(MixEnum.Rise).Build();
+        var daily = FreshBoard();
+        var saga = BuildSaga(daily, ChartsReturning(new[] { hd20, s10 }), now: NormalDay);
+
+        await saga.Consume(Context(new RotateDailyStepCommand(MixEnum.Rise)));
+
+        daily.Verify(d => d.RegisterDailyChart(MixEnum.Rise,
+            It.Is<DailyStepBoard>(b => !b.IsLimbo && b.ChartId == hd20.Id),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DAILY-008")]
+    public async Task AHalfDoubleEntryOnRiseCarriesTheDoublesCompetitiveLevel()
+    {
+        var hd20 = new ChartBuilder().WithType(ChartType.HalfDouble).WithLevel(20).WithMix(MixEnum.Rise).Build();
+        var me = new UserBuilder().Build();
+        var meId = me.Id;
+        var (daily, saga) = IntakeContext(Board(hd20.Id, isLimbo: false), hd20, NormalDay,
+            currentUser: CurrentUserReturning(me));
+
+        await saga.Handle(new RecordDailyStepScoreCommand(905_000, PhoenixPlate.SuperbGame, MixEnum.Rise),
+            CancellationToken.None);
+
+        daily.Verify(d => d.SaveEntry(MixEnum.Rise,
+            It.Is<DailyStepEntry>(e => e.UserId == meId && e.CompetitiveLevel == 12.0),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
     private static Mock<IDailyStepRepository> FreshBoard()
     {
         var daily = new Mock<IDailyStepRepository>();

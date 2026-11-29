@@ -430,6 +430,49 @@ public sealed class WeeklyTournamentSagaTests
         Assert.Empty(placements);
     }
 
+    [Fact]
+    [Trait("Verifies", "WEEKLY-003")]
+    public async Task RisesTopHalfDoublesShareTheDoubles27Bucket()
+    {
+        var hd27 = new ChartBuilder().WithType(ChartType.HalfDouble).WithLevel(27).WithMix(MixEnum.Rise).Build();
+        var hd28 = new ChartBuilder().WithType(ChartType.HalfDouble).WithLevel(28).WithMix(MixEnum.Rise).Build();
+        var weeklyTournies = new Mock<IWeeklyTournamentRepository>();
+        weeklyTournies.Setup(w => w.GetWeeklyCharts(MixEnum.Rise, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<WeeklyTournamentChart>());
+        weeklyTournies.Setup(w => w.GetEntries(MixEnum.Rise, null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<WeeklyTournamentEntry>());
+        weeklyTournies.Setup(w => w.GetAlreadyPlayedCharts(MixEnum.Rise, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<Guid>());
+        var saga = BuildSaga(charts: ChartsReturning(new[] { hd27, hd28 }), weeklyTournies: weeklyTournies);
+
+        await saga.Consume(BuildContext(new RotateWeeklyChartsCommand(MixEnum.Rise)));
+
+        weeklyTournies.Verify(w => w.RegisterWeeklyChart(It.IsAny<MixEnum>(), It.IsAny<WeeklyTournamentChart>(),
+            It.IsAny<CancellationToken>()), Times.Once);
+        weeklyTournies.Verify(w => w.RegisterWeeklyChart(MixEnum.Rise,
+            It.Is<WeeklyTournamentChart>(c => c.ChartId == hd27.Id || c.ChartId == hd28.Id),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-008")]
+    public async Task AHalfDoubleOnRiseCarriesTheDoublesCompetitiveLevel()
+    {
+        var chart = new ChartBuilder().WithType(ChartType.HalfDouble).WithLevel(19).WithMix(MixEnum.Rise).Build();
+        var ctx = new HandlerContext(chart, MixEnum.Rise);
+        ctx.GivenStats(singlesCompetitive: 21.4, doublesCompetitive: 18.2);
+        ctx.GivenNoExistingEntries(chart.Id);
+        var userId = Guid.NewGuid();
+
+        await ctx.Saga.Handle(
+            new RegisterWeeklyChartScoreCommand(Entry(chart.Id, score: 950000, userId: userId), MixEnum.Rise),
+            CancellationToken.None);
+
+        ctx.WeeklyTournies.Verify(w => w.SaveEntry(MixEnum.Rise,
+            It.Is<WeeklyTournamentEntry>(e => e.UserId == userId && e.CompetitiveLevel == 18.2),
+            It.IsAny<ChallengeEntrySource>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
     private sealed class HandlerContext
     {
         private readonly MixEnum _mix;

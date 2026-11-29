@@ -1283,6 +1283,32 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-007")]
+    public async Task AHalfDoubleFarBelowTheDoublesLevelOnRiseHasNoWeeklyLine()
+    {
+        var userId = Guid.NewGuid();
+        var all = new[] { 21, 16 }
+            .Select(l => new ChartBuilder().WithType(ChartType.HalfDouble).WithLevel(l).WithMix(MixEnum.Rise)
+                .Build()).ToArray();
+        var ctx = new HandlerContext();
+        ctx.GivenUser(userId, name: "alice");
+        ctx.GivenUserCommunitiesWithChannel(userId, communityName: "Acme", channelId: 12345);
+        ctx.GivenScoreAnnouncementLookups(MixEnum.Rise, userId, all, score: 950000);
+        ctx.GivenCompetitive(singles: 10, doubles: 22);
+        ctx.GivenWeeklyPlacements(all.Select(c => new WeeklyPlacementRecord(c.Id, 3)).ToArray());
+
+        await ctx.Saga.Consume(BuildContext(CapturedEvent(userId, MixEnum.Rise, null,
+            all.Select(c => (c.Id, true, HighlightFlags.None)).ToArray())));
+
+        ctx.Bot.Verify(b => b.SendRichMessages(
+            It.Is<IEnumerable<RichBotMessage>>(msgs => msgs.Single().Blocks.OfType<RichBotText>().Any(t =>
+                t.Markdown.Contains("#DIFFICULTY|HD21# weekly")
+                && !t.Markdown.Contains("#DIFFICULTY|HD16# weekly"))),
+            It.IsAny<IEnumerable<ulong>>(),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
     [Trait("Verifies", "CARD-004")]
     [Trait("Verifies", "CARD-009")]
     [Trait("Verifies", "CARD-013")]

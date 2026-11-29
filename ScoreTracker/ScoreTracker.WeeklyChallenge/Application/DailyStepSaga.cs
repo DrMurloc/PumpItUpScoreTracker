@@ -65,8 +65,9 @@ internal sealed class DailyStepSaga(
         var (minLevel, maxLevel) = isLimbo
             ? (LimboMinLevel, LimboMaxLevel)
             : (NormalMinLevel, NormalMaxLevel);
+        var doubles = ChartTypeCategory.Double.TypeOn(mix);
         var candidates = chartDict.Values
-            .Where(c => c.Type is ChartType.Single or ChartType.Double
+            .Where(c => (c.Type == ChartType.Single || c.Type == doubles)
                         && (int)c.Level >= minLevel && (int)c.Level <= maxLevel)
             .ToArray();
         if (candidates.Length == 0)
@@ -154,7 +155,7 @@ internal sealed class DailyStepSaga(
         if (chart == null) return;
         var stats = await playerStats.GetStats(mix, userId, ct);
         var competitiveLevel = chart.Type == ChartType.Single ? stats.SinglesCompetitiveLevel
-            : chart.Type == ChartType.Double ? stats.DoublesCompetitiveLevel
+            : chart.Type == ChartTypeCategory.Double.TypeOn(mix) ? stats.DoublesCompetitiveLevel
             : stats.CompetitiveLevel;
 
         var existing = (await dailySteps.GetEntries(mix, board.ChartId, ct))

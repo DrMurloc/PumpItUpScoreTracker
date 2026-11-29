@@ -236,4 +236,67 @@ public sealed class DiscordFeedSagaTests
 
         Assert.DoesNotContain("(Arrow Eclipse)", AllText(_sent[0]));
     }
+
+    [Fact]
+    [Trait("Verifies", "FEEDS-013")]
+    public async Task RisesLineupListsALevelsHalfDoublesAfterItsSingles()
+    {
+        var hd22 = new ChartBuilder().WithSongName("Half Song").WithType(ChartType.HalfDouble).WithLevel(22)
+            .WithMix(MixEnum.Rise).Build();
+        var s22 = new ChartBuilder().WithSongName("Single Song").WithType(ChartType.Single).WithLevel(22)
+            .WithMix(MixEnum.Rise).Build();
+        var s18 = new ChartBuilder().WithSongName("Easy Song").WithType(ChartType.Single).WithLevel(18)
+            .WithMix(MixEnum.Rise).Build();
+        _feeds.Setup(f => f.GetSubscribedChannels(DiscordFeedKind.WeeklyCharts, MixEnum.Rise,
+            It.IsAny<CancellationToken>())).ReturnsAsync(new[] { new DiscordFeedChannel(123, null) });
+        _mediator.Setup(m => m.Send(It.IsAny<GetPastWeeklyDatesQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { DateTimeOffset.UnixEpoch }.AsEnumerable());
+        _mediator.Setup(m => m.Send(It.IsAny<GetPastWeeklyEntriesQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new WeeklyTournamentEntry(Guid.NewGuid(), s22.Id, 960000, PhoenixPlate.SuperbGame, false, null, 22)
+            }.AsEnumerable());
+        _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { hd22, s22, s18 }.AsEnumerable());
+        _mediator.Setup(m => m.Send(It.IsAny<GetWeeklyChartsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { hd22, s22, s18 }
+                .Select(c => new WeeklyTournamentChart(c.Id, DateTimeOffset.UnixEpoch)).AsEnumerable());
+        _mediator.Setup(m => m.Send(It.IsAny<GetChartVideosQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<ChartVideoInformation>().AsEnumerable());
+        _users.Setup(u => u.GetUsers(It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<User>());
+
+        await Saga().Consume(Context(new WeeklyChartsRotatedEvent(MixEnum.Rise)));
+
+        var lineup = AllText(_sent.Last());
+        Assert.Contains("This week's charts", lineup);
+        Assert.True(lineup.IndexOf("Easy Song", StringComparison.Ordinal)
+                    < lineup.IndexOf("Single Song", StringComparison.Ordinal));
+        Assert.True(lineup.IndexOf("Single Song", StringComparison.Ordinal)
+                    < lineup.IndexOf("Half Song", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    [Trait("Verifies", "FEEDS-015")]
+    public async Task ARiseRowDrawsRisesOwnGradeAndMark()
+    {
+        var today = new ChartBuilder().WithSongName("Bee").WithType(ChartType.Single).WithLevel(16)
+            .WithMix(MixEnum.Rise).Build();
+        var playerFive = Guid.NewGuid();
+        _feeds.Setup(f => f.GetSubscribedChannels(DiscordFeedKind.DailyStep, MixEnum.Rise,
+            It.IsAny<CancellationToken>())).ReturnsAsync(new[] { new DiscordFeedChannel(123, null) });
+        _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { today }.AsEnumerable());
+        _mediator.Setup(m => m.Send(It.IsAny<GetDailyStepQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new DailyStepBoard(today.Id, DateTimeOffset.UnixEpoch, false, DateTimeOffset.UnixEpoch));
+        _users.Setup(u => u.GetUsers(It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { new UserBuilder().WithId(playerFive).WithName("PlayerFive").Build() }
+                .AsEnumerable());
+
+        await Saga().Consume(Context(new DailyStepRotatedEvent(MixEnum.Rise, today.Id, DateTimeOffset.UnixEpoch,
+            false, new[] { new DailyStepResult(1, playerFive, 991000, PhoenixPlate.UltimateGame, false) })));
+
+        var row = AllText(_sent[0]).Split('\n').Single(line => line.Contains("**PlayerFive**"));
+        Assert.EndsWith(" #LETTERGRADE|Rise/SSS|False##PLATE|Rise/UltimateGame#", row);
+    }
 }

@@ -358,9 +358,10 @@ namespace ScoreTracker.WeeklyChallenge.Application
             for (var players = 4; players <= 5; players++)
                 MergeBucket(buckets, (players, ChartType.CoOp), (3, ChartType.CoOp));
 
+            var doubles = ChartTypeCategory.Double.TypeOn(mix);
             MergeBucket(buckets, (26, ChartType.Single), (25, ChartType.Single));
-            MergeBucket(buckets, (28, ChartType.Double), (27, ChartType.Double));
-            MergeBucket(buckets, (29, ChartType.Double), (27, ChartType.Double));
+            MergeBucket(buckets, (28, doubles), (27, doubles));
+            MergeBucket(buckets, (29, doubles), (27, doubles));
 
             foreach (var bucket in buckets)
             {
@@ -431,7 +432,8 @@ namespace ScoreTracker.WeeklyChallenge.Application
                 .Single();
             var stats = await playerStats.GetStats(mix, request.Entry.UserId, cancellationToken);
             var competitiveLevel = chart.Type == ChartType.Single ? stats.SinglesCompetitiveLevel :
-                chart.Type == ChartType.Double ? stats.DoublesCompetitiveLevel : stats.CompetitiveLevel;
+                chart.Type == ChartTypeCategory.Double.TypeOn(mix) ? stats.DoublesCompetitiveLevel :
+                stats.CompetitiveLevel;
             var wasWithinRange = WeeklyChartSuggestionPolicy.IsWithinRange(chart, competitiveLevel);
 
             var existingWithSources =
