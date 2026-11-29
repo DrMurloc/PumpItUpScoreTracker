@@ -157,15 +157,21 @@ brackets unless its name already starts with one.
 For each chart of the batch on the mix's current weekly board where the player holds a place, a line
 "🏆 **#{place}** on {song} {difficulty} weekly" MUST be listed, the place as the board's card places it (see
 WEEKLY-009), at most four, highest level first. A single MUST be left out when its level is more than five below the
-player's singles competitive level as it stands when the card is posted, and a double more than five below their
-doubles level; any other chart MUST always be kept. When the board cannot be read the card MUST post without the
-weekly lines.
+player's singles competitive level as it stands when the card is posted, and a chart of the type that fills the mix's
+Doubles folder (see RATING-003) more than five below their doubles level; any other chart MUST always be kept. When
+the board cannot be read the card MUST post without the weekly lines.
 
 #### Scenario: a place far below the player's level
 - **GIVEN** PlayerSeven's singles competitive level is 22, and their batch holds 3rd place on this week's S21 and on this week's S16
 - **WHEN** its card is posted
 - **THEN** the S21 has a weekly line
 - **AND** the S16 has none
+
+#### Scenario: a half-double far below the player's level on Rise
+- **GIVEN** PlayerTwenty's Rise doubles competitive level is 22, and their batch holds 3rd place on this week's Rise HD21 and on this week's Rise HD16
+- **WHEN** its card is posted
+- **THEN** the HD21 has a weekly line
+- **AND** the HD16 has none
 
 ### Requirement: CARD-008 The Daily Step line
 When the batch holds a score on today's Daily Step chart and the player has a standing on that board (see DAILY-014),
