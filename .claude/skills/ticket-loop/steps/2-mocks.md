@@ -1,7 +1,7 @@
 # Phase 2 - Mocks
 
-**Runs** only on the engineer's yes to product scope's suggestion - a new page, a UI change, an
-entirely new MCP tool, or a Slack message or interaction whose wording needs vetting
+**Runs** only on the engineer's yes to product scope's suggestion - a new page, a significant UI
+change, an entirely new MCP tool, or a Slack message or interaction whose wording needs vetting
 (steps/1-product-scope.md, "Moving on"). It is never forced. **Decides** what the agreed needs look
 like. **Stays on** the picture: the needs are settled, so a mock that turns up a new need raises it
 as a question rather than quietly deciding it.

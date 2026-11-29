@@ -42,7 +42,9 @@ A ticket is ready when nothing in it is left for a person; the ticket loop's kin
 Flag, never fix, any ticket that has:
 - an open item or question in its body: a product requirement still open, or a technical decision
   the epic's ADR doesn't settle;
-- a surface it changes with no approved mock (a "Mocks - approved" comment, or a mock its body names);
+- a significant change to a surface (UI or API) with no approved mock (a "Mocks - approved" comment,
+  or a mock its body names). A patch-level change - a wording fix, a color adjustment, a CSS fix -
+  needs no mock and never keeps a ticket out *(explicitly defined by engineer, 2026-11-29)*;
 - an open loop - an exploration only a person can finish: one where Claude queries data and works
   with a person to refine something actionable *(explicitly defined by engineer)*.
 

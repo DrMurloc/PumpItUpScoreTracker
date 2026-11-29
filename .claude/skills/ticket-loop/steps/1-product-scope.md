@@ -80,9 +80,12 @@ it, and a comment records only where the phase departed from it. *(explicitly de
 - **Nothing departed from the body** - understanding the ask, or answers the body already holds:
   "Move on to <next phase>?" - nothing to record.
 
-**Mocks are suggested here, never forced** - the engineer picks mocks or the spec:
+**Mocks are suggested here, never forced** - the engineer picks mocks or the spec. A mock is for a
+significant change to a surface (UI or API) *(explicitly defined by engineer, 2026-11-29)*:
 - **A new page:** suggest a mock, every time.
-- **A UI change** to a page people already use: recommend one.
+- **A significant UI change** to a page people already use: recommend one.
+- **Patch-level changes** - a wording fix, a color adjustment, a CSS fix - are not mock work: the
+  move goes straight to the spec, or past it when no behavior a spec states changes.
 - **An entirely new MCP tool,** or a Slack message or interaction from Astrid whose wording needs
   vetting: offer one.
 - **Field changes** - new fields, renamed ones, new values - are not mock work. Their fields are
