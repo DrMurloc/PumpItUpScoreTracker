@@ -423,9 +423,12 @@ rebuilt as **static SSR + one island**, and it adds a small vocabulary of its ow
   island upgrades the click.
 - **The trust ladder** (✔ imported · 📷 photo proof · blank) is the shared board vocabulary — see the
   `LeaderboardDialog` note in §4. It pairs an icon with a printed score, never color alone (rule 8).
-- **Manual competitive entries are score + plate, a pass** — no broken, no plated-broken (those are
-  personal-recording concerns). Photos are optional proof, not a gate; the enforcement lever for
-  suspected cheaters is stated in the Record dialog, not yet built.
+- **Manual competitive entries take the mix's own plate list** — on Phoenix and Phoenix 2 the eight
+  plates, left empty to record a broken run with Rough Game; on Rise and Rise Arcade the Record Score
+  form's list, "Broken" then the mix's awards, left empty for a pass with no plate
+  ([WEEKLY-005](specs/weekly-challenge/weekly-charts.md), [DAILY-007](specs/weekly-challenge/daily-step.md)).
+  Photos are optional proof, not a gate; the enforcement lever for suspected cheaters is stated in
+  the Record dialog, not yet built.
 
 ## 6. Ladder rails (Titles)
 
