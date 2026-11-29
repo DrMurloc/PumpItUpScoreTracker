@@ -301,11 +301,11 @@ chart of its weekly board in board order (see WEEKLY-004), with no image when it
 ### Requirement: DAILY-016 On Rise and Rise Arcade, the plays a tool posts enter today's board
 On Rise and Rise Arcade, which have no official site to import from, each judged play - one posted with its
 judgments (see PLAYAPI-005) - that `POST api/v2/players/me/plays` records on that mix's current Daily Step chart,
-played in the board's day (the 24 hours before it expires), MUST be entered for the player as the table says when the
-endpoint records it rather than when its sitting closes (see PLAYAPI-017), marked as posted by a tool and meeting any
-entry they already hold as DAILY-008 says. A play without judgments, a walk-off (see BEST-006), a play on any other
-chart and a play from outside the board's day MUST NOT be entered, and a play posted on Phoenix or Phoenix 2 MUST NOT
-enter that mix's board.
+played in the board's day (the 24 hours before it expires), MUST be entered for the player as the table says - not
+marked as imported (no ✔), with no photo - meeting any entry they already hold as DAILY-008 says, and the entry MUST
+show on the board within a minute of the endpoint answering, its sitting open or not (see PLAYAPI-017). A play
+without judgments, a walk-off (see BEST-006), a play on any other chart and a play from outside the board's day MUST
+NOT be entered, and a play posted on Phoenix or Phoenix 2 MUST NOT enter that mix's board.
 
 | The play | On a normal day | On a Limbo Day |
 |---|---|---|

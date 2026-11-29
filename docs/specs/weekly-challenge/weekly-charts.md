@@ -491,10 +491,10 @@ page; while the mix in view runs a Daily Step board the bar MUST also show its "
 On Rise and Rise Arcade, which have no official site to import from, each judged play - one posted with its judgments
 (see PLAYAPI-005) - that `POST api/v2/players/me/plays` records on a chart of that mix's current board, played in the
 board's week (the seven days before its charts expire), MUST be entered for the player as a submission (see
-WEEKLY-008) as the table says, whatever `recordBrokenAsBest` says, when the endpoint records it rather than when its
-sitting closes (see PLAYAPI-017). A play without judgments, a walk-off (see BEST-006), a play on any other chart and a
-play from outside the board's week MUST NOT be entered, and a play posted on Phoenix or Phoenix 2 MUST NOT enter that
-mix's board.
+WEEKLY-008) as the table says, whatever `recordBrokenAsBest` says, and the entry MUST show on the board within a minute
+of the endpoint answering, its sitting open or not (see PLAYAPI-017). A play without judgments, a walk-off (see
+BEST-006), a play on any other chart and a play from outside the board's week MUST NOT be entered, and a play posted
+on Phoenix or Phoenix 2 MUST NOT enter that mix's board.
 
 | The play | On the weekly board |
 |---|---|
