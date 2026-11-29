@@ -477,7 +477,9 @@ namespace ScoreTracker.WeeklyChallenge.Application
 
                 if (!request.Entry.IsBroken && existingEntry.IsBroken)
                     existingEntry = existingEntry with { IsBroken = false, Plate = request.Entry.Plate };
-                else if (request.Entry.Plate > existingEntry.Plate)
+                else if (request.Entry.Plate > existingEntry.Plate
+                         || (request.Entry.Plate != null && existingEntry.Plate == null
+                             && !existingEntry.IsBroken && !request.Entry.IsBroken))
                     existingEntry = existingEntry with { Plate = request.Entry.Plate };
 
                 existingEntry = existingEntry with { CompetitiveLevel = competitiveLevel };

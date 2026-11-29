@@ -474,6 +474,53 @@ public sealed class WeeklyTournamentSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-008")]
+    public async Task ARisePassWithNoPlateTakesThePlateOfALaterPlatedPass()
+    {
+        var hd21 = new ChartBuilder().WithType(ChartType.HalfDouble).WithLevel(21).WithMix(MixEnum.Rise).Build();
+        var ctx = new HandlerContext(hd21, MixEnum.Rise);
+        ctx.GivenStats(singlesCompetitive: 20, doublesCompetitive: 21);
+        var playerTwo = Guid.NewGuid();
+        ctx.GivenExistingEntries(hd21.Id, new[]
+        {
+            new WeeklyTournamentEntry(playerTwo, hd21.Id, 905000, null, false, null, 21.0)
+        }, ChallengeEntrySource.Manual);
+
+        await ctx.Saga.Handle(new RegisterWeeklyChartScoreCommand(
+                new WeeklyTournamentEntry(playerTwo, hd21.Id, 900000, PhoenixPlate.UltimateGame, false, null, 21.0),
+                MixEnum.Rise, ChallengeEntrySource.Tool),
+            CancellationToken.None);
+
+        ctx.WeeklyTournies.Verify(w => w.SaveEntry(MixEnum.Rise,
+            It.Is<WeeklyTournamentEntry>(e => e.UserId == playerTwo && e.Score == (PhoenixScore)905000
+                                              && !e.IsBroken && e.Plate == PhoenixPlate.UltimateGame),
+            ChallengeEntrySource.Manual, It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-008")]
+    public async Task ABrokenSubmissionLeavesAPassWithNoPlateWithoutOne()
+    {
+        var s20 = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).WithMix(MixEnum.Rise).Build();
+        var ctx = new HandlerContext(s20, MixEnum.Rise);
+        ctx.GivenStats(singlesCompetitive: 20, doublesCompetitive: 21);
+        var playerTwo = Guid.NewGuid();
+        ctx.GivenExistingEntries(s20.Id, new[]
+        {
+            new WeeklyTournamentEntry(playerTwo, s20.Id, 905000, null, false, null, 20.0)
+        }, ChallengeEntrySource.Manual);
+
+        await ctx.Saga.Handle(new RegisterWeeklyChartScoreCommand(
+                new WeeklyTournamentEntry(playerTwo, s20.Id, 880000, PhoenixPlate.RoughGame, true, null, 20.0),
+                MixEnum.Rise),
+            CancellationToken.None);
+
+        ctx.WeeklyTournies.Verify(w => w.SaveEntry(MixEnum.Rise,
+            It.Is<WeeklyTournamentEntry>(e => e.UserId == playerTwo && !e.IsBroken && e.Plate == null),
+            It.IsAny<ChallengeEntrySource>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
     [Trait("Verifies", "WEEKLY-002")]
     public async Task RisesFirstBoardRunsAShortWeekToTheNextMonday()
     {
