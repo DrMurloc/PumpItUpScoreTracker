@@ -10,8 +10,8 @@ claims:
 An official import signs in to a player's PIUGAME account on the official PIU site and reads it: the account page,
 the game ID page, the best-score list, the recent plays and, on Phoenix 2, the PUMBILITY page. An Import and check
 or a deep scan reads more. This spec holds the decision tables for what each of those pages becomes in PIU Scores -
-record candidates, kept plays, note counts, titles, the game tag and avatar, and the board tag an account is linked
-to - and the events an import publishes for the boards and challenges that react to it. When an import may start
+record candidates, kept plays, note counts, titles, the game tag and avatar, the board tag an account is linked to,
+and the cards it cannot match, listed for the maintainer - and the events an import publishes for the boards and challenges that react to it. When an import may start
 (see IMPORT-010), the Import Scores page and what PIU Scores does with a PIUGAME password are the official import's
 own spec; which score wins a record, how plays are kept and how an import is announced are the personal-bests,
 score-history and score-batches specs. The official site's own behavior is not described here.
@@ -30,12 +30,12 @@ what its earlier steps wrote.
 | 3 | - | the player's PIUGAME session is handed to the tools that receive it (see PGSESS-001); a tool that fails never ends the import |
 | 4 | - | the game tag and the avatar read in step 1 are saved on the account (see AVATAR-003) |
 | 5 | on Phoenix only, the best list's page count | - |
-| 6 | the game ID page, switching to the card started for where it is not the active one (see IMPMAP-002), the account page again, then the best list, as far as IMPMAP-009 says | - |
-| 7 | the recent plays | note counts the mix does not hold yet (see IMPMAP-012) |
+| 6 | the game ID page, switching to the card started for where it is not the active one (see IMPMAP-002), the account page again, then the best list, as far as IMPMAP-009 says | the best-list cards that match no chart, listed under Missing charts (see IMPMAP-018) |
+| 7 | the recent plays | note counts the mix does not hold yet (see IMPMAP-012), and the recent plays that match no chart, listed under Missing charts |
 | 8 | on Phoenix 2 only, the PUMBILITY page | a PUMBILITY badge image PIU Scores does not hold yet (see IMPMAP-015) |
 | 9 | - | `DailyStepScoreObservedEvent` for each of today's Daily Step charts played (see IMPMAP-014), then `ScoreImportCompletedEvent` (see IMPMAP-013) |
 | 10 | - | the plays the import read are kept in play history (see HISTORY-001), then each record candidate (see IMPMAP-008, IMPMAP-011) is saved where BEST-002 ranks it above the player's record |
-| 11 | on Import and check or a deep scan, the pages IMPMAP-016 gives | each record that pass raises |
+| 11 | on Import and check or a deep scan, the pages IMPMAP-016 gives | each record that pass raises, and the cards it read that match no chart, listed under Missing charts |
 | 12 | - | on Phoenix, the page count read in step 5 is saved as the player's `PreviousPageCount` |
 | 13 | - | one announcement of what the import changed (see BATCH-007) |
 
@@ -130,8 +130,10 @@ and the account, re-links of a tag the account already held included. The supple
 
 ### Requirement: IMPMAP-006 How a card is matched to a chart
 Every card an import reads from the best list, the recent plays or a re-read MUST be matched to a chart on the
-import's mix by its song name, chart type and level, and a card that matches no chart MUST be dropped without an
-error. A card's song name MUST be read as the table says, in its order.
+import's mix by its song name, chart type and level. A card's song name MUST be read from the card's text as the table
+says, in its order; where the name so read names no song on the import's mix, the card MUST be matched again with its
+song name read the same way from its title as the card's markup spells it, HTML-decoded. A card that matches no chart
+either way MUST be dropped without an error, and listed under Missing charts (see IMPMAP-018).
 
 | The song name on the card | Read as |
 |---|---|
@@ -145,6 +147,12 @@ error. A card's song name MUST be read as the table says, in its order.
 - **GIVEN** the catalog holds `나쵸 비치` as the Korean name of `Nacho Beach`, and Phoenix 2 holds a Nacho Beach S12
 - **WHEN** an import reads a best-list card for `나쵸 비치` S12
 - **THEN** the card is read as Nacho Beach S12
+
+#### Scenario: a title the card's text cuts short
+- **GIVEN** Phoenix 2 holds a CO-OP x2 of `Dual Racing <RED vs BLUE>` and no song named `Dual Racing`
+- **AND** PlayerEight's best-list card for that CO-OP x2 spells its title `Dual Racing <RED vs BLUE>` in its markup with the brackets unescaped, so the card's text reads `Dual Racing`
+- **WHEN** their import reads the card
+- **THEN** the card is read as the CO-OP x2 of `Dual Racing <RED vs BLUE>`
 
 ### Requirement: IMPMAP-007 The best list's two layouts
 The best list MUST be read in whichever of the two layouts the page carries, whatever the mix, and each field MUST be
@@ -173,7 +181,7 @@ the record (see IMPMAP-011 and BEST-002).
 
 | The card | Becomes |
 |---|---|
-| matches no chart (see IMPMAP-006) | nothing |
+| matches no chart (see IMPMAP-006) | nothing; it is listed under Missing charts instead (see IMPMAP-018) |
 | broken, scoring 0 | nothing: a walk-off (see BEST-006) |
 | a stage break | never a record (see BEST-007); with a date, a play kept with no score and no judgments (see HISTORY-001) |
 | broken, where "Record broken scores as your best" does not apply (see BEST-008) | nothing |
@@ -343,3 +351,21 @@ tools (see PGSESS-001), or reading the PUMBILITY page on a Phoenix 2 import (see
 - **GIVEN** the official site drops PlayerSeven's first request for their recent plays and answers the second
 - **WHEN** their import reads the recent plays
 - **THEN** the import goes on with the recent plays the second answer lists
+
+### Requirement: IMPMAP-018 A card that matches no chart is listed under Missing charts
+Every card an official import, an Import and check or a deep scan reads from the best list, the recent plays or a
+re-read that matches no chart (see IMPMAP-006) MUST be listed under Missing charts for the import's mix (see
+SWEEP-020), by its title exactly as the card's markup spells it - not decoded, trimmed or mapped to a catalog name -
+and its chart type and level as read (see IMPMAP-007). Listing a card MUST NOT end the import or show the player an
+error.
+
+#### Scenario: a chart the catalog does not hold yet
+- **GIVEN** the catalog holds no Phoenix 2 D24 of "District 1"
+- **WHEN** PlayerEight's Phoenix 2 import reads a District 1 D24 among their recent plays
+- **THEN** Missing charts on `/Admin/OfficialLeaderboards` lists a Phoenix 2 D24 of "District 1"
+- **AND** the import reads on and shows PlayerEight no error
+
+#### Scenario: the title as the official site sent it
+- **GIVEN** the catalog holds `나쵸 비치` as the Korean name of `Nacho Beach`, and Phoenix 2 holds no Nacho Beach D25
+- **WHEN** PlayerNine's deep scan reads a best-list card for `나쵸 비치` D25
+- **THEN** Missing charts lists a Phoenix 2 D25 of `나쵸 비치`, not of Nacho Beach

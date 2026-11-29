@@ -324,9 +324,10 @@ times MUST be shown in the server's time zone.
 - **THEN** the tooltip shows the run's error
 
 ### Requirement: SWEEP-020 Missing charts lists what the official site holds and the catalog does not
-A run MUST list under Missing charts every chart board SWEEP-007 marks for it, and a run and Refresh popularity MUST
-list every entry of the official play ranking that matches no catalog chart of the mix, each by the song name, chart
-type and level as read. The list MUST hold
+A run MUST list under Missing charts every chart board SWEEP-007 marks for it, a run and Refresh popularity MUST
+list every entry of the official play ranking that matches no catalog chart of the mix, and an official import MUST
+list every card it matches to no chart (see IMPMAP-018), each by the song name, chart type and level as read, a
+card's song name as IMPMAP-018 gives it. The list MUST hold
 one row per song name, chart type and level per mix: a chart seen again MUST update the row's Last seen and leave its
 First seen. The rows MUST be listed by Last seen, newest first, then by song name, with the columns Song, Chart (the
 type and the level, `?` for none), First seen (the date) and Last seen (date and time), and the heading MUST count
@@ -339,9 +340,9 @@ them; with none, the section MUST say "No missing charts - every scraped board m
 - **AND** its First seen stays 2026-11-15
 
 ### Requirement: SWEEP-021 A missing chart leaves the list only by Resolve
-Resolve MUST remove its row from Missing charts and confirm with the song, chart type and level; a run MUST NOT remove
-a row, even when the chart now matches the catalog. A resolved chart still missing MUST be listed again by the next run
-that meets it, with that run as its First seen.
+Resolve MUST remove its row from Missing charts and confirm with the song, chart type and level; a run or an official
+import MUST NOT remove a row, even when the chart now matches the catalog. A resolved chart still missing MUST be
+listed again by the next run or official import that meets it, first seen that day.
 
 #### Scenario: resolving after a bulk add
 - **GIVEN** the maintainer chose Resolve on the row for a Phoenix 2 D24 of "District 1", and the catalog now holds that chart
