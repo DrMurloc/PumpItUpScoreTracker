@@ -111,12 +111,26 @@ else
         <DialogContent>
             <MudNumericField @ref="_scoreField" T="int?" @bind-Value="_recordScore" Label="@L["Score"]"
                              Min="0" Max="1000000" Variant="Variant.Text" Immediate="true"/>
-            <MudSelect T="PhoenixPlate" @bind-Value="_recordPlate" Label="@L["Plate"]" Dense="true" Class="mt-3">
-                @foreach (var plate in Enum.GetValues<PhoenixPlate>())
-                {
-                    <MudSelectItem T="PhoenixPlate" Value="@plate">@plate.GetName()</MudSelectItem>
-                }
-            </MudSelect>
+            @if (_mix.HasOfficialSite())
+            {
+                <MudSelect T="PhoenixPlate" @bind-Value="_recordPlate" Label="@L["Plate"]" Dense="true" Class="mt-3">
+                    @foreach (var plate in Enum.GetValues<PhoenixPlate>())
+                    {
+                        <MudSelectItem T="PhoenixPlate" Value="@plate">@plate.GetName()</MudSelectItem>
+                    }
+                </MudSelect>
+            }
+            else
+            {
+                <MudSelect T="string" Value="_recordResult" ValueChanged="OnRecordResultChanged" Label="@L["Plate"]"
+                           Dense="true" Clearable="true" Class="mt-3">
+                    <MudSelectItem T="string" Value="@BrokenResult">@L["Broken"]</MudSelectItem>
+                    @foreach (var plate in _mix.AwardsOf())
+                    {
+                        <MudSelectItem T="string" Value="@plate.GetShorthand(_mix)">@plate.GetShorthand(_mix)</MudSelectItem>
+                    }
+                </MudSelect>
+            }
         </DialogContent>
         <DialogActions>
             <MudButton OnClick="() => _recordOpen = false">@L["Cancel"]</MudButton>
@@ -179,7 +193,20 @@ else
     private bool _focusQueued;
     private int? _recordScore;
     private PhoenixPlate _recordPlate = PhoenixPlate.SuperbGame;
+    private PhoenixPlate? _recordAward = PhoenixPlate.SuperbGame;
+    private bool _recordBroken;
     private MudNumericField<int?>? _scoreField;
+
+    private const string BrokenResult = "Broken";
+
+    private string _recordResult =>
+        _recordAward is { } p ? p.GetShorthand(_mix) : _recordBroken ? BrokenResult : string.Empty;
+
+    private void OnRecordResultChanged(string? value)
+    {
+        _recordBroken = value == BrokenResult;
+        _recordAward = _recordBroken || string.IsNullOrEmpty(value) ? null : AwardSets.ParseShorthand(value, _mix);
+    }
     private string? _headerSlotKey;
 
     private static readonly DialogOptions RecordDialogOptions = new()
@@ -195,7 +222,8 @@ else
             }
         </span>
         <span class="dash-lb-score">
-            <LetterGradeIcon Grade="row.Entry.Score.LetterGradeFor(_mix)" IsBroken="row.Entry.IsBroken" Height="16"></LetterGradeIcon>
+            <LetterGradeIcon Grade="row.Entry.Score.LetterGradeFor(_mix)" IsBroken="row.Entry.IsBroken" Height="16"
+                             Mix="_mix"></LetterGradeIcon>
             <span class="dash-lb-pts">@(((int)row.Entry.Score).ToString("N0"))</span>
         </span>
     </div>;
@@ -235,8 +263,15 @@ else
             _tall = (SizePreset.TryParse(Widget.SizePreset) ?? SizePreset.OneByOne).Rows > 1;
 
             var config = WidgetConfigJson.Read<DailyStepConfig>(Widget.ConfigJson);
-            _mix = config.Mix != null && Supported.Contains(config.Mix.Value) ? config.Mix.Value
+            var mix = config.Mix != null && Supported.Contains(config.Mix.Value) ? config.Mix.Value
                 : Supported.Contains(EffectiveMix) ? EffectiveMix : MixEnum.Phoenix;
+            if (mix != _mix)
+            {
+                _recordAward = PhoenixPlate.SuperbGame;
+                _recordBroken = false;
+            }
+
+            _mix = mix;
 
             _communityIds = await CommunityGlow.GetMyCommunityMemberIds();
             _rivalIds = await CommunityGlow.GetMyRivalIds(_mix);
@@ -314,7 +349,10 @@ else
         _submitting = true;
         try
         {
-            await Mediator.Send(new RecordDailyStepScoreCommand(_recordScore.Value, _recordPlate, _mix));
+            await Mediator.Send(_mix.HasOfficialSite()
+                ? new RecordDailyStepScoreCommand(_recordScore.Value, _recordPlate, _mix)
+                : new RecordDailyStepScoreCommand(_recordScore.Value, _recordBroken ? null : _recordAward, _mix,
+                    _recordBroken));
             _recordOpen = false;
             await ReloadBoardData(_chart);
         }
