@@ -28,6 +28,7 @@ internal sealed class DailyStepSaga(
     ILogger<DailyStepSaga> logger) :
     IConsumer<RotateDailyStepCommand>,
     IConsumer<DailyStepScoreObservedEvent>,
+    IConsumer<JudgedPlaysRecordedEvent>,
     IRequestHandler<RecordDailyStepScoreCommand>,
     IRequestHandler<GetDailyStepQuery, DailyStepBoard?>,
     IRequestHandler<GetDailyStepEntriesQuery, IEnumerable<DailyStepEntry>>,
@@ -132,6 +133,22 @@ internal sealed class DailyStepSaga(
         }
 
         await UpsertEntry(msg.Mix, board, msg.UserId, score, plate, isBroken, ChallengeEntrySource.Official, ct);
+    }
+
+    public async Task Consume(ConsumeContext<JudgedPlaysRecordedEvent> context)
+    {
+        var msg = context.Message;
+        var ct = context.CancellationToken;
+        if (msg.Mix.HasOfficialSite()) return;
+
+        var board = await dailySteps.GetCurrentChart(msg.Mix, ct);
+        if (board == null) return;
+        var dayStart = board.ExpirationDate - TimeSpan.FromDays(1);
+        foreach (var play in msg.Plays.Where(p => p.ChartId == board.ChartId
+                                                  && p.PlayedAt >= dayStart && p.PlayedAt < board.ExpirationDate
+                                                  && !(board.IsLimbo && p.IsBroken)))
+            await UpsertEntry(msg.Mix, board, msg.UserId, play.Score, play.Plate, play.IsBroken,
+                ChallengeEntrySource.Tool, ct);
     }
 
     public async Task Handle(RecordDailyStepScoreCommand request, CancellationToken cancellationToken)

@@ -91,6 +91,23 @@ public sealed class EFWeeklyTourneyRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-025")]
+    public async Task SaveEntryRoundTripsAToolsPostedPlayOnRise()
+    {
+        var posted = new WeeklyTournamentEntry(Guid.NewGuid(), Guid.NewGuid(), 905000, null, false, null, 18.2);
+        await BuildRepository().SaveEntry(MixEnum.Rise, posted, ChallengeEntrySource.Tool, wasWithinRange: true,
+            CancellationToken.None);
+
+        var stored = (await BuildRepository().GetEntriesWithSources(MixEnum.Rise, null, CancellationToken.None))
+            .Single(e => e.Entry.UserId == posted.UserId);
+
+        Assert.Equal(ChallengeEntrySource.Tool, stored.Source);
+        Assert.Null(stored.Entry.Plate);
+        Assert.False(stored.Entry.IsBroken);
+        Assert.Equal(905000, (int)stored.Entry.Score);
+    }
+
+    [Fact]
     [Trait("Verifies", "WEEKLY-008")]
     public async Task SaveEntryUpdatesExistingForSameUserAndChart()
     {

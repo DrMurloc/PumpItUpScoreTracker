@@ -25,6 +25,7 @@ namespace ScoreTracker.WeeklyChallenge.Application
         IDateTimeOffsetAccessor dateTime, IRandomNumberGenerator random, IMemoryCache cache) :
         IConsumer<RotateWeeklyChartsCommand>,
         IConsumer<ScoreImportCompletedEvent>,
+        IConsumer<JudgedPlaysRecordedEvent>,
         IRequestHandler<RegisterWeeklyChartScoreCommand>,
         IRequestHandler<GetWeeklyChartsQuery, IEnumerable<WeeklyTournamentChart>>,
         IRequestHandler<GetWeeklyChartEntriesQuery, IEnumerable<WeeklyTournamentEntry>>,
@@ -416,6 +417,25 @@ namespace ScoreTracker.WeeklyChallenge.Application
                             score.IsBroken, null, 10.0), mix,
                         ChallengeEntrySource.Official),
                     context.CancellationToken);
+        }
+
+        public async Task Consume(ConsumeContext<JudgedPlaysRecordedEvent> context)
+        {
+            var mix = context.Message.Mix;
+            if (mix.HasOfficialSite()) return;
+            var board = (await weeklyTournies.GetWeeklyCharts(mix, context.CancellationToken))
+                .GroupBy(c => c.ChartId)
+                .ToDictionary(g => g.Key, g => g.Max(c => c.ExpirationDate));
+            foreach (var play in context.Message.Plays)
+            {
+                if (!board.TryGetValue(play.ChartId, out var expiration)) continue;
+                if (play.PlayedAt < expiration - TimeSpan.FromDays(7) || play.PlayedAt >= expiration) continue;
+                await Handle(new RegisterWeeklyChartScoreCommand(
+                        new WeeklyTournamentEntry(context.Message.UserId, play.ChartId, play.Score, play.Plate,
+                            play.IsBroken, null, 10.0), mix,
+                        ChallengeEntrySource.Tool),
+                    context.CancellationToken);
+            }
         }
 
         public async Task Handle(RegisterWeeklyChartScoreCommand request, CancellationToken cancellationToken)
