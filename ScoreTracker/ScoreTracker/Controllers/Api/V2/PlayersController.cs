@@ -76,6 +76,9 @@ public sealed class PlayersController : ApiV2ControllerBase
     ///     sittings by that play time and announces each sitting once: when the tool closes it
     ///     (<c>POST me/sittings/close</c>), or after the mix's quiet window passes with nothing
     ///     arriving — 15 minutes, and 4 hours on RISE (SESSION-008, PLAYAPI-016, PLAYAPI-017, PLAYAPI-018).
+    ///     On Rise and Rise Arcade, a judged play on a chart of the mix's current Weekly Charts board,
+    ///     played inside the board's week, also enters that board, and one on today's Daily Step
+    ///     chart, played inside its day, enters the Daily Step (WEEKLY-025, DAILY-016).
     /// </summary>
     [HttpPost("me/plays")]
     [ProducesResponseType(typeof(RecordPlaysResultDto), StatusCodes.Status200OK, "application/json")]
