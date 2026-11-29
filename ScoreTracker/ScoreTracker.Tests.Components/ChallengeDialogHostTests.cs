@@ -145,6 +145,35 @@ public sealed class ChallengeDialogHostTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-015")]
+    [Trait("Verifies", "WEEKLY-014")]
+    public async Task TheFullMonthlyBoardOnRiseOffersRisesTabsAndItsHalfDoubleTabReadsTheHalfDoubles()
+    {
+        GivenChart(MixEnum.Rise, ChartType.HalfDouble, 21);
+        Mediator.Setup(m => m.Send(It.IsAny<GetMonthlyLeaderboardQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new MonthlyLeaderboardView(Array.Empty<MonthlyLeaderboardRow>(), 1, 4, null, null));
+        var cut = Render(builder =>
+        {
+            builder.OpenComponent<MudDialogProvider>(0);
+            builder.CloseComponent();
+            builder.OpenComponent<ChallengeDialogHost>(1);
+            builder.AddComponentParameter(2, nameof(ChallengeDialogHost.Mix), MixEnum.Rise);
+            builder.CloseComponent();
+        });
+        var host = cut.FindComponent<ChallengeDialogHost>();
+
+        await cut.InvokeAsync(() => host.Instance.OpenMonthly("Combined"));
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".challenge-monthly-dialog .challenge-seg-btn")));
+
+        var tabs = cut.FindAll(".challenge-monthly-dialog .challenge-seg-btn");
+        Assert.Equal(new[] { "Combined", "Singles", "H. DOUBLE" }, tabs.Select(t => t.TextContent.Trim()).ToArray());
+        await tabs.Single(t => t.TextContent.Trim() == "H. DOUBLE").ClickAsync(new MouseEventArgs());
+        Mediator.Verify(m => m.Send(It.Is<GetMonthlyLeaderboardQuery>(q =>
+                q.Mix == MixEnum.Rise && q.Type == ChartType.HalfDouble), It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
     [Trait("Verifies", "DAILY-007")]
     public async Task TheDailyRecordOnRiseOpensABrokenEntryOnBrokenAndRecordsItWithNoPlate()
     {
