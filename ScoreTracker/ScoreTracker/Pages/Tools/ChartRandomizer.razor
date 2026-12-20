@@ -773,7 +773,7 @@ else
             var doubles = ActiveRange(_settings.DoubleLevelWeights);
             if (doubles != null) yield return $"D{doubles.Value.min}–{doubles.Value.max}";
             var coops = _settings.PlayerCountWeights.Where(kv => kv.Value > 0).Select(kv => kv.Key).ToArray();
-            if (coops.Any()) yield return $"Co-Op ×{string.Join(",×", coops)}";
+            if (coops.Any()) yield return $"{L["Co-Op"]} ×{string.Join(",×", coops)}";
             var excludedTypes = _settings.SongTypeWeights.Where(kv => kv.Value == 0).Select(kv => kv.Key).ToArray();
             if (excludedTypes.Any() && excludedTypes.Length < _settings.SongTypeWeights.Count)
                 yield return L["No {0}", string.Join("/", excludedTypes.Select(t => L[SongTypeText.Name(t)].Value))];
@@ -1677,7 +1677,7 @@ else
         var doubles = ActiveRange(preset.Settings.DoubleLevelWeights);
         if (doubles != null) parts.Add($"D{doubles.Value.min}–{doubles.Value.max}");
         var coops = preset.Settings.PlayerCountWeights.Where(kv => kv.Value > 0).Select(kv => kv.Key).ToArray();
-        if (coops.Any()) parts.Add($"Co-Op ×{string.Join(",×", coops)}");
+        if (coops.Any()) parts.Add($"{L["Co-Op"]} ×{string.Join(",×", coops)}");
         parts.Add(L["{0} cards", preset.Settings.Count]);
         if (preset.Settings.ClearStatus == false) parts.Add(L["Not Passed"]);
         if (preset.Settings.ClearStatus == true) parts.Add(L["Passed"]);

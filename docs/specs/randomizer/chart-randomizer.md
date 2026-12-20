@@ -261,8 +261,8 @@ the draw has a spectate link (see SPECTATE-001), and "Push to Discord" where the
 ### Requirement: RAND-017 The Chart Randomizer reads in the page's language
 Every word the Chart Randomizer writes - on the page, in Full screen, in its settings drawer and settings panel and in
 Manage tournament - MUST read in the page's language (see LANG-002), every message, label, chip and hint the
-randomizer specs quote included. Song, chart, mix, tournament and match names MUST read as written, and the reason a
-change was refused MUST read in English in every locale (see TDRAW-016, TOURN-004, TOURN-007).
+randomizer specs quote included, apart from the refusals TDRAW-016, TOURN-004 and TOURN-007 say read in English. Song,
+chart, mix, tournament and match names MUST read as written.
 
 #### Scenario: a Spanish reader opens the settings
 - **GIVEN** a visitor who reads the site in Español (España) has `/ChartRandomizer` open

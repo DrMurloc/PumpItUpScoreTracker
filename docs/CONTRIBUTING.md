@@ -39,7 +39,7 @@ dotnet test ScoreTracker/ScoreTracker.Tests.Api/ScoreTracker.Tests.Api.csproj  #
 dotnet test ScoreTracker/ScoreTracker.Tests.Components/ScoreTracker.Tests.Components.csproj  # Blazor components (bUnit) — no Docker
 ```
 
-Run these locally before opening a PR. The integration and E2E suites ([HOW-TO-TEST.md](HOW-TO-TEST.md)) need Docker. CI runs the fast suites on every PR, and those two when the change could break what they cover, on [Azure Pipelines](https://dev.azure.com/joneccker/ScoreTracker); merges to `main` additionally go through an approval-gated production deploy.
+Run these locally before opening a PR. The integration and E2E suites ([HOW-TO-TEST.md](HOW-TO-TEST.md)) need Docker. CI runs the fast suites on every PR, and those two when the change could break what they cover, on [Azure Pipelines](https://dev.azure.com/joneccker/ScoreTracker); merges to `main` that change code or tests additionally go through an approval-gated production deploy.
 
 ## Getting a working environment
 

@@ -67,7 +67,7 @@
             var doubles = _shared.Settings.DoubleLevelWeights.Where(kv => kv.Value > 0).Select(kv => kv.Key).ToArray();
             if (doubles.Any()) yield return $"D{doubles.Min()}–{doubles.Max()}";
             var coops = _shared.Settings.PlayerCountWeights.Where(kv => kv.Value > 0).Select(kv => kv.Key).ToArray();
-            if (coops.Any()) yield return $"Co-Op ×{string.Join(",×", coops)}";
+            if (coops.Any()) yield return $"{L["Co-Op"]} ×{string.Join(",×", coops)}";
             yield return L["{0} cards", _shared.Settings.Count];
         }
     }

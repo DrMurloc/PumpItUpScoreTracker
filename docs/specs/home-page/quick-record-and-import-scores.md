@@ -220,7 +220,7 @@ remembering or forgetting a password MUST take effect at once, whatever is press
 | Control | What it is |
 |---|---|
 | Mix | Follow current mix, Phoenix, Phoenix 2, All mixes (see QUICKREC-002) |
-| "Skip the game-tag step", with its caption in English in every language | a box, ticked for a new widget, kept with the widget; the widget imports the same way ticked or not (see QUICKREC-009) |
+| "Skip the game-tag step", with its caption | a box, ticked for a new widget, kept with the widget; the widget imports the same way ticked or not (see QUICKREC-009) |
 | "Record broken scores as your best" | Follow current mix, Always, Never, with its help (see BEST-009) |
 | "Sending your scores to {0} or another community tool is managed from {1}." | names PIU Tracker, linking out, and Community Tools, linking `/CommunityTools`; the settings hold no option that sends the player's session anywhere |
 | "Remember my password on this device" | ticked when the settings open while the device holds a remembered password; see QUICKREC-014 |
