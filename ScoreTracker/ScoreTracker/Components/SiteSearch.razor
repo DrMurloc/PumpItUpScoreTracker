@@ -83,15 +83,21 @@
 
     private MudAutocomplete<SearchHit>? _autocomplete;
     private SearchHit? _selected;
-    private ChartSearchIndex _index = ChartSearchIndex.Empty;
+    private Task<ChartSearchIndex> _index = Task.FromResult(ChartSearchIndex.Empty);
 
     public sealed record SearchHit(string Label, bool IsHeader = false, Chart? Chart = null,
         PlayerSearchHit? Player = null, OfficialPlayerRecord? Board = null,
         PlayerVisibility? Visibility = null);
 
-    protected override async Task OnInitializedAsync()
+    protected override Task OnInitializedAsync()
     {
-        _index = ChartSearchIndex.Build(await Mediator.Send(new GetChartsQuery(Mix)));
+        _index = LoadIndex();
+        return _index;
+    }
+
+    private async Task<ChartSearchIndex> LoadIndex()
+    {
+        return ChartSearchIndex.Build(await Mediator.Send(new GetChartsQuery(Mix)));
     }
 
     public ValueTask FocusAsync() => _autocomplete?.FocusAsync() ?? ValueTask.CompletedTask;
@@ -99,7 +105,7 @@
     private async Task<IEnumerable<SearchHit>> Search(string? term, CancellationToken token)
     {
         term ??= string.Empty;
-        var charts = _index.Search(term).Take(ChartCap).ToArray();
+        var charts = (await _index).Search(term).Take(ChartCap).ToArray();
 
         var players = Array.Empty<PlayerSearchHit>();
         var board = Array.Empty<OfficialPlayerRecord>();
