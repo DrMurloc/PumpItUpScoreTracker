@@ -14,8 +14,8 @@ Full screen, a view that takes the whole screen and does nothing but protect and
 Discord channel, staff push a match's card there. Creating a tournament (see RAND-013, TOURN-002), its staff and their
 invite links (see TOURN-001, TOURN-005) and its Discord channel (see TOURN-007) belong to the tournaments spec; how a
 draw picks charts (see DRAWSET-001), what protecting and vetoing do to a card (see RAND-006), the saved settings a
-player keeps for themselves (see PRESET-001), a match's spectate link (see SPECTATE-001) and which of the page's words
-are translated (see RAND-015) have specs of their own. Discord's behavior is not described here.
+player keeps for themselves (see PRESET-001), a match's spectate link (see SPECTATE-001) and the language the page's
+words read in (see RAND-017) have specs of their own. Discord's behavior is not described here.
 
 ## Requirements
 

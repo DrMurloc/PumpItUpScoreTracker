@@ -163,7 +163,7 @@ else
     @if (_showCreateTournament)
     {
         <div class="rand-create-tournament">
-            <MudTextField T="string" @bind-Value="_newTournamentName" Label="@L["Tournament name"]"
+            <MudTextField T="string" @bind-Value="_newTournamentName" Label="@L["Tournament Name"]"
                           Variant="Variant.Outlined" Margin="Margin.Dense"></MudTextField>
             <MudButton Variant="Variant.Filled" Color="Color.Primary" Disabled="_busy || string.IsNullOrWhiteSpace(_newTournamentName)"
                        OnClick="CreateTournament">@L["Create"]</MudButton>
@@ -293,7 +293,7 @@ else if (GridDensity == UiDensity.Table)
                 <td class="rand-table-order">@card.Order</td>
                 <td><DifficultyBubble Chart="card.Chart" Small="true"></DifficultyBubble></td>
                 <td class="rand-table-name">@card.Chart.Song.Name</td>
-                <td>@(card.State == DrawCardState.Protected ? L["Held"] : card.State == DrawCardState.Vetoed ? L["Vetoed"] : null)</td>
+                <td>@(card.State == DrawCardState.Protected ? L["Card: Held"] : card.State == DrawCardState.Vetoed ? L["Vetoed"] : null)</td>
                 <td class="rand-table-actions">
                     <MudIconButton Size="Size.Small" Icon="@Icons.Material.Outlined.Info"
                                    OnClick="() => OpenDetails(card)" aria-label="@L["Details"]"></MudIconButton>
@@ -758,7 +758,7 @@ else
         return role switch
         {
             TournamentRole.HeadTournamentOrganizer => L["Head TO"],
-            TournamentRole.TournamentOrganizer => L["TO"],
+            TournamentRole.TournamentOrganizer => L["Role: TO"],
             _ => L["Assistant"]
         };
     }
@@ -776,7 +776,7 @@ else
             if (coops.Any()) yield return $"Co-Op ×{string.Join(",×", coops)}";
             var excludedTypes = _settings.SongTypeWeights.Where(kv => kv.Value == 0).Select(kv => kv.Key).ToArray();
             if (excludedTypes.Any() && excludedTypes.Length < _settings.SongTypeWeights.Count)
-                yield return L["No {0}", string.Join("/", excludedTypes.Select(t => t.ToString()))];
+                yield return L["No {0}", string.Join("/", excludedTypes.Select(t => L[SongTypeText.Name(t)].Value))];
             yield return L["{0} cards", _settings.Count];
             if (_settings.AllowRepeats) yield return L["Repeats"];
             if (_settings.ClearStatus == false) yield return L["Not Passed"];

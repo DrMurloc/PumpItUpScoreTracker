@@ -27,18 +27,18 @@ A community MUST have at most one Discord server for its title roles, named by r
 `community` option in that server; a channel registered for feeds MUST NOT make its server the community's. The
 command MUST answer only the person who ran it, MUST refuse in the order below, and on success MUST record the server
 under the name the bot sees for it (none when the bot cannot see it), answer "Done — this server now gives out {0}'s
-title roles. Set them up on the site under Discord." with the community's name, in English in every locale, and start
-a check of the whole community (see ROLES-014). The replies the table marks MUST read in English in every locale.
+title roles. Set them up on the site under Discord." with the community's name, and start a check of the whole
+community (see ROLES-014).
 
-| Case, in the order checked | Reply | English in every locale |
-|---|---|---|
-| run outside a server | "Run this in the server you want to use." | yes |
-| the invoker lacks Discord's Manage Server permission in this server | "You need Manage Server permission in this Discord to do that." | yes |
-| the invoker's Discord account is linked to no PIU Scores account | "Link your Discord account on PIU Scores first, so we know who you are." | no |
-| no community named | "Pick a community." | yes |
-| no community has that name | "That community wasn't found." | yes |
-| the linked account is not in the community, or is banned from it | "Your Discord is linked to {0} on PIU Scores, and {0} isn't in {1}. If you manage {1} from another account, link Discord to that account instead." | no |
-| the linked account is in the community without the Manage Discord roles permission | "Your Discord is linked to {0} on PIU Scores, which is in {1} without the Manage Discord roles permission. The community's creator can grant it on the Members page." | no |
+| Case, in the order checked | Reply |
+|---|---|
+| run outside a server | "Run this in the server you want to use." |
+| the invoker lacks Discord's Manage Server permission in this server | "You need Manage Server permission in this Discord to do that." |
+| the invoker's Discord account is linked to no PIU Scores account | "Link your Discord account on PIU Scores first, so we know who you are." |
+| no community named | "Pick a community." |
+| no community has that name | "That community wasn't found." |
+| the linked account is not in the community, or is banned from it | "Your Discord is linked to {0} on PIU Scores, and {0} isn't in {1}. If you manage {1} from another account, link Discord to that account instead." |
+| the linked account is in the community without the Manage Discord roles permission | "Your Discord is linked to {0} on PIU Scores, which is in {1} without the Manage Discord roles permission. The community's creator can grant it on the Members page." |
 
 #### Scenario: a holder of the permission from another account
 - **GIVEN** PlayerOne holds the Manage Discord roles permission in Example Club, but their Discord account is linked to their other account, PlayerOneAlt, which is not in Example Club

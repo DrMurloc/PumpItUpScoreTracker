@@ -107,7 +107,7 @@ else
 
     private string? StateWord => State switch
     {
-        DrawCardState.Protected => L["Held"],
+        DrawCardState.Protected => L["Card: Held"],
         DrawCardState.Vetoed => L["Vetoed"],
         _ => null
     };

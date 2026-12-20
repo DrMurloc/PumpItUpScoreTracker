@@ -78,7 +78,7 @@ as NAV-006 says.
 Manage tournament (see TDRAW-007) MUST hold a Staff section for the Head TO and the maintainer only, listing every
 staff member by their name and role - Head TOs first, then TOs, then Assistants - with Remove on every row but the
 viewer's own. Remove MUST ask "Tap again" before it acts, and MUST then take that person's role away at once, so their
-next staff action is refused (see TDRAW-016). A Head TO MUST NOT be able to remove themselves. The section's messages MUST read in English in every language.
+next staff action is refused (see TDRAW-016). A Head TO MUST NOT be able to remove themselves.
 
 | Case | What happens |
 |---|---|
@@ -96,8 +96,7 @@ next staff action is refused (see TDRAW-016). A Head TO MUST NOT be able to remo
 The Staff section MUST let the Head TO and the maintainer create an invite link for a Role, TO or Assistant, Assistant
 picked at first, that Expires after 1 day, after 7 days or never ("No expiry"), 7 days picked at first, counted from
 the moment it is created. Create invite MUST copy the new link, `/Tournament/Join/{its token}` on PIU Scores, and say
-"Invite link copied — drop it in your staff channel", in English in every language like the section's other
-messages. The section MUST list every invite link the tournament has, an
+"Invite link copied — drop it in your staff channel". The section MUST list every invite link the tournament has, an
 expired one included, each with its role, "No expiry" or "Expires" and its date, a copy button that copies it again
 with the same message, and a revoke button that deletes it at once. A link MUST grant its role to everyone who
 follows it, as many times as it is followed, until it expires or is revoked (see TOURN-006).
@@ -133,7 +132,7 @@ follows it, as many times as it is followed, until it expires or is revoked (see
 A tournament's head organizer, or the maintainer, MUST be the one who sets the Discord channel its draws are pushed to,
 and its staff push draws there (see TDRAW-014). Manage tournament MUST hold a Discord section for the Head TO and the
 maintainer only, whose Channel ID field and Save MUST set the channel as the table says, and the channel MUST be read
-only by the tournament's staff and the maintainer. The section's messages MUST read in English in every language.
+only by the tournament's staff and the maintainer.
 
 | What Save is given in Channel ID | What happens |
 |---|---|

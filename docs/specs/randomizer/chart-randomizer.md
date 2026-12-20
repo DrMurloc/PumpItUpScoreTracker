@@ -215,7 +215,7 @@ brings helpers in with invite links (see TOURN-005).
 - **THEN** card 2 of "Round 1" stays unmarked for everyone else watching the match
 
 ### Requirement: RAND-013 Run as tournament makes a tournament from the page
-A signed-in player MUST be offered "Run as tournament" on their own randomizer, which takes a Tournament name and
+A signed-in player MUST be offered "Run as tournament" on their own randomizer, which takes a Tournament Name and
 Create, Create staying off while the name is blank. Create MUST make the tournament as TOURN-002 says, with the player
 its Head TO, and MUST open `/ChartRandomizer?tournament=` with that tournament's id (see TDRAW-001). A visitor who is
 not signed in MUST NOT be offered it.
@@ -235,26 +235,6 @@ data (see PURGE-004), and the matches of a tournament they ran MUST NOT be delet
 - **WHEN** PlayerFourteen's account is purged
 - **THEN** PlayerFourteen's draw is gone
 - **AND** "Example Cup" still has both matches
-
-### Requirement: RAND-015 Most of the Chart Randomizer reads in English in every locale
-Every word the Chart Randomizer writes - on the page, in Full screen, in its settings drawer and settings panel and in
-Manage tournament's Match and Settings sections - MUST read in English in every locale (see LANG-011), every message,
-label, chip and hint the randomizer specs quote included, except the words in the table, which MUST read in the page's
-language (see LANG-002). Song, chart, mix, tournament and match names MUST read as written.
-
-| Where | Read in the page's language |
-|---|---|
-| the page | the title Chart Randomizer, "Tournament" for a tournament it cannot name, Comfortable, Compact, Table, Copy, Details, Undo, Run as tournament's Create, and Full screen's LIVE |
-| the settings drawer | Tournament Settings, Save, Delete, Reset and Done |
-| the settings panel | Mix, Singles, Doubles, Co-Op, the song types Arcade and Remix, the CoOp of a co-op weight row, Chart Type, Level, Add, Remove, Any, Passed, and the Channels and Added in rows (see CHANNEL-014, VERSION-008) |
-| Manage tournament | Settings, Rename and Done |
-| the Draw settings strip and a preset's summary | Passed |
-
-#### Scenario: a Spanish reader opens the settings
-- **GIVEN** a visitor who reads the site in Español (España) has `/ChartRandomizer` open
-- **WHEN** they open its settings drawer
-- **THEN** the Reset button reads "Restablecer"
-- **AND** the panel's count row reads "Cards per draw"
 
 ### Requirement: RAND-016 On a phone the page docks its actions
 Below 960 pixels wide, `/ChartRandomizer` MUST dock its actions in the bar above the bottom nav (see NAV-016), as the
@@ -277,3 +257,15 @@ the draw has a spectate link (see SPECTATE-001), and "Push to Discord" where the
 - **GIVEN** a tournament's staff member has its draw in Full screen, 390 pixels wide
 - **WHEN** they press "Redraw" once
 - **THEN** it reads "Tap again" and nothing is drawn yet
+
+### Requirement: RAND-017 The Chart Randomizer reads in the page's language
+Every word the Chart Randomizer writes - on the page, in Full screen, in its settings drawer and settings panel and in
+Manage tournament - MUST read in the page's language (see LANG-002), every message, label, chip and hint the
+randomizer specs quote included. Song, chart, mix, tournament and match names MUST read as written, and the reason a
+change was refused MUST read in English in every locale (see TDRAW-016, TOURN-004, TOURN-007).
+
+#### Scenario: a Spanish reader opens the settings
+- **GIVEN** a visitor who reads the site in Español (España) has `/ChartRandomizer` open
+- **WHEN** they open its settings drawer
+- **THEN** the Reset button reads "Restablecer"
+- **AND** the panel's count row reads "Cartas por sorteo"

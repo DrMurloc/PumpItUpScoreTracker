@@ -286,6 +286,9 @@
   <data name="1 chart the official rankings undercount" xml:space="preserve">
     <value>公開ランキングで実際より少なく数えられている譜面 1</value>
   </data>
+  <data name="1 day" xml:space="preserve">
+    <value>1日</value>
+  </data>
   <data name="1 hour 45 minutes of real time." xml:space="preserve">
     <value>リアルタイムで1時間45分。</value>
   </data>
@@ -378,6 +381,9 @@
   </data>
   <data name="6 months" xml:space="preserve">
     <value>6か月</value>
+  </data>
+  <data name="7 days" xml:space="preserve">
+    <value>7日</value>
   </data>
   <data name="75% -> 90%" xml:space="preserve">
     <value>75% -> 90%</value>
@@ -492,6 +498,9 @@
   </data>
   <data name="A key with no expiry stays valid until you revoke it by hand — including after a laptop is lost or a repo goes public. Pick a date unless you have a reason not to." xml:space="preserve">
     <value>期限のないキーは、手動で取り消すまで有効です — ノートPCを失くした後も、リポジトリが公開された後も。理由がなければ日付を選んでください。</value>
+  </data>
+  <data name="A match is a named draw — create one and it fills from a tournament preset." xml:space="preserve">
+    <value>試合とは、名前を付けた抽選のことです — 作成すると、大会プリセットからカードが抽選されます。</value>
   </data>
   <data name="A member of {0}, and not banned" xml:space="preserve">
     <value>{0} のメンバーで、ブロックされていない</value>
@@ -662,6 +671,9 @@
 	  <value>追加</value>
 	  
   <comment>Add</comment></data>
+  <data name="Add a chart to the draw" xml:space="preserve">
+    <value>抽選結果に譜面を追加</value>
+  </data>
   <data name="Add a comment…" xml:space="preserve">
     <value>コメントを追加…</value>
   </data>
@@ -689,6 +701,9 @@
   <data name="Add as rival" xml:space="preserve">
     <value>ライバルに追加</value>
   </data>
+  <data name="Add Chart" xml:space="preserve">
+    <value>譜面を追加</value>
+  </data>
   <data name="Add every chart in order. Nothing reaches the board until you publish; the draft saves as you go." xml:space="preserve">
     <value>譜面を順番に追加してください。公開するまでボードには載りません。下書きは自動で保存されます。</value>
   </data>
@@ -715,6 +730,9 @@
   </data>
   <data name="Add to ToDo List" xml:space="preserve">
     <value>ToDoリストに追加</value>
+  </data>
+  <data name="Add Weighted Levels" xml:space="preserve">
+    <value>重み付きレベルを追加</value>
   </data>
   <data name="Add Widgets" xml:space="preserve">
     <value>ウィジェットを追加</value>
@@ -787,6 +805,9 @@
   </data>
   <data name="Advanced" xml:space="preserve">
     <value>詳細設定</value>
+  </data>
+  <data name="Advanced Filters" xml:space="preserve">
+    <value>詳細フィルター</value>
   </data>
   <data name="After the upload, if there are some rows/charts/attempts that did not upload correctly, you will be given the option to download a list of the failed rows and the reason they failed." xml:space="preserve">
 	  <value>アップロード後、正しくアップロードされなかった行・譜面・試行があれば、失敗した行とその理由のリストをダウンロードできます。</value>
@@ -875,6 +896,9 @@
   </data>
   <data name="All {0} passed" xml:space="preserve">
     <value>{0} 全曲クリア</value>
+  </data>
+  <data name="Allow Repeat Charts" xml:space="preserve">
+    <value>譜面の重複を許可</value>
   </data>
   <data name="Allow Repeats" xml:space="preserve">
 	  <value>繰り返し許可</value>
@@ -1081,8 +1105,17 @@
   <data name="Ask on Discord" xml:space="preserve">
     <value>Discordで聞く</value>
   </data>
+  <data name="Ask the tournament organizer for a fresh link." xml:space="preserve">
+    <value>大会の主催者に新しいリンクをもらってください。</value>
+  </data>
   <data name="Ask to be listed" xml:space="preserve">
     <value>掲載を申請</value>
+  </data>
+  <data name="Ask whoever shared it for a fresh link." xml:space="preserve">
+    <value>共有した人に新しいリンクをもらってください。</value>
+  </data>
+  <data name="Assistant" xml:space="preserve">
+    <value>アシスタント</value>
   </data>
   <data name="At" xml:space="preserve">
     <value>開始</value>
@@ -1201,6 +1234,9 @@
   </data>
   <data name="Back to back, from here" xml:space="preserve">
     <value>ここから連続で</value>
+  </data>
+  <data name="Back to sliders" xml:space="preserve">
+    <value>スライダーに戻す</value>
   </data>
   <data name="Back to the avatar from your last import" xml:space="preserve">
     <value>前回のインポートのアバターに戻しました</value>
@@ -1503,6 +1539,12 @@
   <data name="Browse tools" xml:space="preserve">
     <value>ツールを見る</value>
   </data>
+  <data name="Bucket Size" xml:space="preserve">
+    <value>グループの枚数</value>
+  </data>
+  <data name="Buckets" xml:space="preserve">
+    <value>カスタム</value>
+  </data>
   <data name="Build a set, tune it, take it to the machine." xml:space="preserve">
     <value>セットを組んで、詰めて、筐体へ持っていきましょう。</value>
   </data>
@@ -1599,6 +1641,12 @@
   <data name="Card {0} of {1}" xml:space="preserve">
     <value>カード {0}/{1}</value>
   </data>
+  <data name="Card: Held" xml:space="preserve">
+    <value>保護中</value>
+  </data>
+  <data name="Cards per draw" xml:space="preserve">
+    <value>抽選枚数</value>
+  </data>
   <data name="Carried from Phoenix 1" xml:space="preserve">
     <value>Phoenix 1 から引き継ぎ</value>
   </data>
@@ -1634,6 +1682,9 @@
   </data>
   <data name="Channel" xml:space="preserve">
     <value>チャンネル</value>
+  </data>
+  <data name="Channel ID" xml:space="preserve">
+    <value>チャンネルID</value>
   </data>
   <data name="Channel Name" xml:space="preserve">
 	  <value>チャンネル名</value>
@@ -1765,6 +1816,9 @@
   <data name="Charts like this" xml:space="preserve">
     <value>この譜面に似ている譜面</value>
   </data>
+  <data name="charts match" xml:space="preserve">
+    <value>譜面が一致</value>
+  </data>
   <data name="Charts not yet featured" xml:space="preserve">
     <value>まだ出題されていない譜面</value>
   </data>
@@ -1801,6 +1855,9 @@
   </data>
   <data name="Check the bot in Server Settings: its role needs Manage Roles and has to sit above these roles, and the bot can't be timed out." xml:space="preserve">
     <value>サーバー設定でボットを確認してください。ボットのロールには「ロールの管理」が必要で、これらのロールより上に置く必要があります。ボットがタイムアウト中でもいけません。</value>
+  </data>
+  <data name="Check the link, or ask whoever shared it for a fresh one." xml:space="preserve">
+    <value>リンクを確認するか、共有した人に新しいリンクをもらってください。</value>
   </data>
   <data name="Check your PIUGame.com username and password, then import again." xml:space="preserve">
     <value>PIUGame.com のユーザー名とパスワードを確認して、もう一度インポートしてください。</value>
@@ -1858,6 +1915,9 @@
   </data>
   <data name="Clear Progress" xml:space="preserve">
     <value>クリア進捗</value>
+  </data>
+  <data name="Clear vetoed" xml:space="preserve">
+    <value>拒否済みを消去</value>
   </data>
   <data name="Cleared on attempt {0}" xml:space="preserve">
     <value>{0} 回目でクリア</value>
@@ -2242,6 +2302,12 @@
   <data name="Copy" xml:space="preserve">
     <value>コピー</value>
   </data>
+  <data name="Copy draw results" xml:space="preserve">
+    <value>抽選結果をコピー</value>
+  </data>
+  <data name="Copy invite link" xml:space="preserve">
+    <value>招待リンクをコピー</value>
+  </data>
   <data name="Copy it into your handler and press Save. Only a hash is kept, so this is the last time you'll see it here." xml:space="preserve">
     <value>ハンドラーに入れて保存を押してください。保管されるのはハッシュだけなので、ここで見られるのはこれが最後です。</value>
   </data>
@@ -2250,6 +2316,9 @@
   </data>
   <data name="Copy Script" xml:space="preserve">
     <value>コピー</value>
+  </data>
+  <data name="Copy spectate link" xml:space="preserve">
+    <value>観戦リンクをコピー</value>
   </data>
   <data name="Copy your key now" xml:space="preserve">
     <value>今すぐキーをコピーしてください</value>
@@ -2348,6 +2417,12 @@
   <data name="Create" xml:space="preserve">
 	  <value>作成</value>
   </data>
+  <data name="Create &amp; draw" xml:space="preserve">
+    <value>作成して抽選</value>
+  </data>
+  <data name="Create a match first" xml:space="preserve">
+    <value>先に試合を作成してください</value>
+  </data>
   <data name="Create a tool" xml:space="preserve">
     <value>ツールを作る</value>
   </data>
@@ -2359,6 +2434,9 @@
   </data>
   <data name="Create Community" xml:space="preserve">
     <value>コミュニティ作成</value>
+  </data>
+  <data name="Create invite" xml:space="preserve">
+    <value>招待リンクを作成</value>
   </data>
   <data name="Create key" xml:space="preserve">
     <value>キーを作成</value>
@@ -2480,6 +2558,9 @@
   <data name="Debuts only" xml:space="preserve">
     <value>初登場のみ</value>
   </data>
+  <data name="Decreasing Level" xml:space="preserve">
+    <value>レベルの高い順</value>
+  </data>
   <data name="Deep scan" xml:space="preserve">
     <value>詳細スキャン</value>
   </data>
@@ -2512,6 +2593,9 @@
   </data>
   <data name="Delete Failed" xml:space="preserve">
     <value>削除できませんでした。もう一度お試しください。</value>
+  </data>
+  <data name="Delete match" xml:space="preserve">
+    <value>試合を削除</value>
   </data>
   <data name="Delete my account" xml:space="preserve">
     <value>アカウントを削除する</value>
@@ -2648,6 +2732,12 @@
   <data name="Discord asks you to confirm, then brings you back here." xml:space="preserve">
     <value>Discord で確認すると、このページに戻ってきます。</value>
   </data>
+  <data name="Discord channel cleared" xml:space="preserve">
+    <value>Discord チャンネルの設定を解除しました</value>
+  </data>
+  <data name="Discord channel saved" xml:space="preserve">
+    <value>Discord チャンネルを保存しました</value>
+  </data>
   <data name="Discord error {0}" xml:space="preserve">
     <value>Discord エラー {0}</value>
   </data>
@@ -2709,6 +2799,9 @@
   <data name="Done — this channel now receives {0} for {1}." xml:space="preserve">
     <value>完了 — このチャンネルは {1} の {0} を受信します。</value>
   </data>
+  <data name="Done — this server now gives out {0}'s title roles. Set them up on the site under Discord." xml:space="preserve">
+    <value>完了 — このサーバーは {0} の称号ロールを付与するようになりました。設定はサイトの「Discord」で行ってください。</value>
+  </data>
   <data name="Done. Title roles from {0} are back on for {1} here." xml:space="preserve">
     <value>完了。{0} の称号ロールは、ここで {1} に再び付与されます。</value>
   </data>
@@ -2741,6 +2834,9 @@
   </data>
   <data name="Doubles table; a Single reads AA and below a notch lower (AA {0}, A+ {1} …). Full ladder below." xml:space="preserve">
     <value>Doublesの表です。SinglesはAA以下が一段低くなります（AA {0}、A+ {1} …）。全段は下に。</value>
+  </data>
+  <data name="Doubles: {0}/{1} charts" xml:space="preserve">
+    <value>Doubles: {0}/{1} 譜面</value>
   </data>
   <data name="Doublesteps" xml:space="preserve">
     <value>ダブルステップ</value>
@@ -2789,6 +2885,12 @@
   </data>
   <data name="draw a random set of charts, presets included" xml:space="preserve">
     <value>ランダムな譜面セットを抽選（プリセット対応）</value>
+  </data>
+  <data name="Draw pushed to Discord" xml:space="preserve">
+    <value>抽選結果を Discord に投稿しました</value>
+  </data>
+  <data name="Draw settings" xml:space="preserve">
+    <value>抽選設定</value>
   </data>
   <data name="Draws from everything through {0}." xml:space="preserve">
     <value>{0}までの全アップデートから抽選します。</value>
@@ -2885,6 +2987,9 @@
   </data>
   <data name="Edit Permissions" xml:space="preserve">
     <value>権限を編集</value>
+  </data>
+  <data name="Edit settings" xml:space="preserve">
+    <value>設定を編集</value>
   </data>
   <data name="Effective Level" xml:space="preserve">
 	  <value>実効レベル</value>
@@ -3107,6 +3212,9 @@
   <data name="Exists in the Phoenix catalog — carried-over name collision, verify this is intentional." xml:space="preserve">
     <value>Phoenixのカタログに存在します — 引き継ぎによる名前の重複です。意図したものか確認してください。</value>
   </data>
+  <data name="Exit full screen" xml:space="preserve">
+    <value>全画面表示を終了</value>
+  </data>
   <data name="Expanding soon" xml:space="preserve">
     <value>まもなく拡張</value>
   </data>
@@ -3127,6 +3235,9 @@
   </data>
   <data name="Expires in {0} days" xml:space="preserve">
     <value>{0}日後に期限切れ</value>
+  </data>
+  <data name="Expires {0:d}" xml:space="preserve">
+    <value>{0:d}まで</value>
   </data>
   <data name="Expires {0}" xml:space="preserve">
     <value>{0}まで</value>
@@ -3253,6 +3364,9 @@
   </data>
   <data name="Filter" xml:space="preserve">
     <value>フィルター</value>
+  </data>
+  <data name="Filter By Personal Scores" xml:space="preserve">
+    <value>自分のスコアで絞り込み</value>
   </data>
   <data name="Filter by song…" xml:space="preserve">
     <value>曲名で絞り込み…</value>
@@ -3477,6 +3591,9 @@
   <data name="Full Privacy Policy" xml:space="preserve">
     <value>個人情報保護方針</value>
   </data>
+  <data name="Full screen" xml:space="preserve">
+    <value>全画面表示</value>
+  </data>
   <data name="Full Song" xml:space="preserve">
     <value>フルソング</value>
   </data>
@@ -3660,6 +3777,9 @@
   <data name="Grows with the grade: the last {0} points of an S, {1} of an AAA, {2} of a Phoenix 2 A." xml:space="preserve">
     <value>ランクの幅に合わせて広がります。Sなら最後の{0}点、AAAなら{1}点、Phoenix 2のAなら{2}点です。</value>
   </data>
+  <data name="Guarantee at least this many cards from a group — the rest of the draw fills randomly." xml:space="preserve">
+    <value>グループごとの最低枚数を保証します — 残りはランダムに抽選されます。</value>
+  </data>
   <data name="H. DOUBLE" xml:space="preserve">
     <value>ハーフダブル</value>
   </data>
@@ -3686,6 +3806,9 @@
   </data>
   <data name="Hands" xml:space="preserve">
     <value>ハンド</value>
+  </data>
+  <data name="Hang tight — the organizers haven't drawn anything yet." xml:space="preserve">
+    <value>もう少しお待ちください — 主催者がまだ抽選していません。</value>
   </data>
   <data name="Hard" xml:space="preserve">
     <value>難しい</value>
@@ -3752,6 +3875,9 @@
   </data>
   <data name="Have an invite link?" xml:space="preserve">
     <value>招待リンクをお持ちですか？</value>
+  </data>
+  <data name="Head TO" xml:space="preserve">
+    <value>主催者代表</value>
   </data>
   <data name="Header required for PIUGame session, so your server knows it is you receiving user sessions." xml:space="preserve">
     <value>PIUGame セッションモードではヘッダーが必須です。ユーザーのセッションを受け取っているのがあなただと、サーバー側で分かるようにするためです。</value>
@@ -4224,6 +4350,9 @@
   <data name="Include projected scores" xml:space="preserve">
     <value>予測スコアを含める</value>
   </data>
+  <data name="Increasing Level" xml:space="preserve">
+    <value>レベルの低い順</value>
+  </data>
   <data name="Input Json" xml:space="preserve">
 	  <value>JSON入力</value>
   </data>
@@ -4256,6 +4385,9 @@
   </data>
   <data name="Invite link" xml:space="preserve">
     <value>招待リンク</value>
+  </data>
+  <data name="Invite link copied — drop it in your staff channel" xml:space="preserve">
+    <value>招待リンクをコピーしました — スタッフ用チャンネルに貼り付けてください</value>
   </data>
   <data name="Invite Links" xml:space="preserve">
     <value>招待リンク</value>
@@ -4302,6 +4434,9 @@
   </data>
   <data name="It is your session against yourself. No-bar, Banya only, classical only, whatever you want." xml:space="preserve">
     <value>自分との勝負です。ノーバー、Banya 縛り、クラシック縛り、何でもどうぞ。</value>
+  </data>
+  <data name="It lands at the end, unprotected." xml:space="preserve">
+    <value>末尾に、保護なしで追加されます。</value>
   </data>
   <data name="It may have been replaced by a newer one. Ask them for a fresh link." xml:space="preserve">
     <value>新しいものに置き換わった可能性があります。新しいリンクをもらってください。</value>
@@ -4371,6 +4506,12 @@
   </data>
   <data name="Join by going public" xml:space="preserve">
     <value>公開にして参加</value>
+  </data>
+  <data name="Join Tournament" xml:space="preserve">
+    <value>大会に参加</value>
+  </data>
+  <data name="Joining…" xml:space="preserve">
+    <value>参加処理中…</value>
   </data>
   <data name="Judgement counts per chart, by level — the band is the middle 80% of charts, the line the median, the dots the extremes." xml:space="preserve">
     <value>譜面ごとの判定数をレベル別に示します。帯は中央80%の譜面、線は中央値、点は極端な値です。</value>
@@ -4726,6 +4867,9 @@
   <data name="LIVE" xml:space="preserve">
     <value>LIVE</value>
   </data>
+  <data name="Live Draw" xml:space="preserve">
+    <value>ライブ抽選</value>
+  </data>
   <data name="Load one of your plays" xml:space="preserve">
     <value>自分のプレイを読み込む</value>
   </data>
@@ -4764,6 +4908,15 @@
   </data>
   <data name="Log In" xml:space="preserve">
     <value>ログイン</value>
+  </data>
+  <data name="Log in to join this tournament" xml:space="preserve">
+    <value>この大会に参加するにはログインしてください</value>
+  </data>
+  <data name="Log in to keep your settings and draws — this draw only lives on this page." xml:space="preserve">
+    <value>ログインすると、設定と抽選結果を保存できます — 今の抽選結果はこのページにしか残りません。</value>
+  </data>
+  <data name="Log in to save these settings to your library." xml:space="preserve">
+    <value>この設定を自分用に保存するにはログインしてください。</value>
   </data>
   <data name="Log In With" xml:space="preserve">
     <value>{0}でログインする</value>
@@ -4874,8 +5027,14 @@
   <data name="Manage or delete my data" xml:space="preserve">
     <value>データの管理・削除</value>
   </data>
+  <data name="Manage tournament" xml:space="preserve">
+    <value>大会を管理</value>
+  </data>
   <data name="Manage users (ban/unban)" xml:space="preserve">
     <value>ユーザー管理（BAN／BAN解除）</value>
+  </data>
+  <data name="Managed by Weighted Levels" xml:space="preserve">
+    <value>重み付きレベルで管理中</value>
   </data>
   <data name="manual" xml:space="preserve">
     <value>手動</value>
@@ -4901,17 +5060,29 @@
   <data name="Marked for review — now go ask on Discord" xml:space="preserve">
     <value>確認待ちにしました — Discord で声をかけてください</value>
   </data>
+  <data name="Match" xml:space="preserve">
+    <value>試合</value>
+  </data>
   <data name="Match Current Mix" xml:space="preserve">
     <value>現在のバージョンに合わせる</value>
   </data>
   <data name="Match my range" xml:space="preserve">
     <value>自分のレベルに合わせる</value>
   </data>
+  <data name="Match name" xml:space="preserve">
+    <value>試合名</value>
+  </data>
   <data name="Match players on" xml:space="preserve">
     <value>プレイヤーの一致基準</value>
   </data>
+  <data name="Match renamed" xml:space="preserve">
+    <value>試合名を変更しました</value>
+  </data>
   <data name="Matched on" xml:space="preserve">
     <value>一致した要素</value>
+  </data>
+  <data name="Matches draw from a tournament preset — save one first." xml:space="preserve">
+    <value>試合のカードは大会プリセットから抽選されます — 先にプリセットを保存してください。</value>
   </data>
   <data name="Max" xml:space="preserve">
 	  <value>最大</value>
@@ -4922,6 +5093,9 @@
   <comment>Max BPM</comment></data>
   <data name="Max combo" xml:space="preserve">
     <value>最大コンボ</value>
+  </data>
+  <data name="Max CoOp Scoring Level" xml:space="preserve">
+    <value>最高CoOpスコアレベル</value>
   </data>
   <data name="Max Letter Grade" xml:space="preserve">
 	  <value>最高ランク</value>
@@ -5019,6 +5193,9 @@
 	  <value>最低BPM</value>
 	  
   <comment>Min BPM</comment></data>
+  <data name="Min CoOp Scoring Level" xml:space="preserve">
+    <value>最低CoOpスコアレベル</value>
+  </data>
   <data name="Min Letter Grade" xml:space="preserve">
 	  <value>最低ランク</value>
 	  
@@ -5029,6 +5206,9 @@
   <comment>Min Note Count</comment></data>
   <data name="Minimum" xml:space="preserve">
     <value>最小</value>
+  </data>
+  <data name="Minimum Counts" xml:space="preserve">
+    <value>最低枚数</value>
   </data>
   <data name="Minimum Score" xml:space="preserve">
 	  <value>最低スコア</value>
@@ -5365,6 +5545,9 @@
   <data name="New Letter Grade" xml:space="preserve">
     <value>新しいグレード</value>
   </data>
+  <data name="New match" xml:space="preserve">
+    <value>新しい試合</value>
+  </data>
   <data name="New mix. Same you." xml:space="preserve">
     <value>新しいバージョン。変わらないあなた。</value>
   </data>
@@ -5437,6 +5620,9 @@
   <data name="No boards on this mix yet." xml:space="preserve">
     <value>このバージョンにはまだボードがありません。</value>
   </data>
+  <data name="No cards drawn yet — hang tight." xml:space="preserve">
+    <value>まだカードが抽選されていません — もう少しお待ちください。</value>
+  </data>
   <data name="No chart found for &quot;{0}&quot; on {1}." xml:space="preserve">
     <value>{1} で「{0}」の譜面が見つかりませんでした。</value>
   </data>
@@ -5449,8 +5635,14 @@
   <data name="No charts match these filters" xml:space="preserve">
     <value>このフィルターに一致する譜面はありません</value>
   </data>
+  <data name="No charts match this preset — widen it in Settings" xml:space="preserve">
+    <value>このプリセットに一致する譜面がありません — 設定で範囲を広げてください</value>
+  </data>
   <data name="No charts match your filters" xml:space="preserve">
     <value>フィルターに一致するチャートがありません</value>
+  </data>
+  <data name="No charts match your filters — open Settings and widen the range" xml:space="preserve">
+    <value>フィルターに一致する譜面がありません — 設定を開いて範囲を広げてください</value>
   </data>
   <data name="No charts matched those settings." xml:space="preserve">
     <value>条件に一致する譜面がありませんでした。</value>
@@ -5470,11 +5662,17 @@
   <data name="No Cutoff" xml:space="preserve">
     <value>締め切りなし</value>
   </data>
+  <data name="No draw yet" xml:space="preserve">
+    <value>まだ抽選していません</value>
+  </data>
   <data name="No Duplicates Flagged" xml:space="preserve">
     <value>該当なし。似た名前のエントリーが二つあるとここに出るので、古いほうを削除できます。</value>
   </data>
   <data name="No entries yet." xml:space="preserve">
     <value>まだエントリーがありません。</value>
+  </data>
+  <data name="No expiry" xml:space="preserve">
+    <value>無期限</value>
   </data>
   <data name="No glow anywhere, Perfect Games included." xml:space="preserve">
     <value>パーフェクトゲームも含め、どこも発光しません。</value>
@@ -5487,6 +5685,12 @@
   </data>
   <data name="No longer on the boards" xml:space="preserve">
     <value>ボードから外れています</value>
+  </data>
+  <data name="No matches yet" xml:space="preserve">
+    <value>まだ試合がありません</value>
+  </data>
+  <data name="No matches yet — create one from the field." xml:space="preserve">
+    <value>まだ試合がありません — メイン画面から作成してください。</value>
   </data>
   <data name="No matching standouts yet, go push yourself to start getting suggestions!" xml:space="preserve">
     <value>まだ該当する好プレイがありません。自分を追い込んで、おすすめをもらいましょう！</value>
@@ -5650,6 +5854,9 @@
   <data name="No tools can read your scores." xml:space="preserve">
     <value>あなたのスコアを読めるツールはありません。</value>
   </data>
+  <data name="No tournament presets yet — tune below and Save, so your staff and matches can use them." xml:space="preserve">
+    <value>大会プリセットがまだありません — 下で調整して保存すると、スタッフや試合で使えるようになります。</value>
+  </data>
   <data name="No unmatched keys" xml:space="preserve">
     <value>未マッチのキーはありません</value>
   </data>
@@ -5661,6 +5868,9 @@
   </data>
   <data name="No wins from your rivals yet" xml:space="preserve">
     <value>まだライバルの記録がありません</value>
+  </data>
+  <data name="No {0}" xml:space="preserve">
+    <value>{0}なし</value>
   </data>
   <data name="No — I want to permanently delete data." xml:space="preserve">
     <value>いいえ — データを完全に削除したいです。</value>
@@ -5805,6 +6015,9 @@
   </data>
   <data name="Not on this mix" xml:space="preserve">
     <value>このバージョンでは利用できません</value>
+  </data>
+  <data name="Not Passed" xml:space="preserve">
+    <value>未クリア</value>
   </data>
   <data name="Not played" xml:space="preserve">
     <value>未プレイ</value>
@@ -6281,6 +6494,9 @@
   <data name="Only {0}" xml:space="preserve">
     <value>{0}のみ</value>
   </data>
+  <data name="Only {0} charts match your filters" xml:space="preserve">
+    <value>フィルターに一致する譜面は{0}件だけです</value>
+  </data>
   <data name="only {0} have it" xml:space="preserve">
     <value>保有率{0}</value>
   </data>
@@ -6318,11 +6534,17 @@
   <data name="Open in the Score Calculator" xml:space="preserve">
     <value>スコア計算機で開く</value>
   </data>
+  <data name="Open Settings" xml:space="preserve">
+    <value>設定を開く</value>
+  </data>
   <data name="Open Suggested Charts" xml:space="preserve">
     <value>おすすめ譜面を開く</value>
   </data>
   <data name="Open the Discord server you want, where you have Manage Server, then run:" xml:space="preserve">
     <value>使いたい Discord サーバーを開き（サーバー管理権限があるところで）、次を実行します：</value>
+  </data>
+  <data name="Open this invite link again after logging in." xml:space="preserve">
+    <value>ログイン後に、この招待リンクをもう一度開いてください。</value>
   </data>
   <data name="Open thread" xml:space="preserve">
     <value>スレッドを開く</value>
@@ -6610,6 +6832,9 @@
   <data name="Permissions" xml:space="preserve">
 	  <value>権限</value>
   </data>
+  <data name="Personal" xml:space="preserve">
+    <value>個人用</value>
+  </data>
   <data name="Personal Notes" xml:space="preserve">
     <value>個人メモ</value>
   </data>
@@ -6753,6 +6978,9 @@
   <data name="Pick a chart’s level, the grade and the plate — the exact per-chart PUMBILITY, and what equals it elsewhere." xml:space="preserve">
     <value>譜面のレベル、ランク、プレートを選ぶと — 譜面ごとの正確なPUMBILITYと、他でそれに等しいもの。</value>
   </data>
+  <data name="Pick a community." xml:space="preserve">
+    <value>コミュニティを選んでください。</value>
+  </data>
   <data name="Pick a difficulty from the list for its breakdown and similar charts." xml:space="preserve">
     <value>リストから難度を選ぶと、詳細と類似譜面が表示されます。</value>
   </data>
@@ -6773,6 +7001,9 @@
   </data>
   <data name="Pick any of these. Your peers are everyone in the groups you tick, together. You are never one of your own peers." xml:space="preserve">
     <value>好きなものを選んでください。チェックしたグループの全員がまとめてあなたのピアになります。自分自身がピアに含まれることはありません。</value>
+  </data>
+  <data name="Pick exact levels across Singles, Doubles, and Co-Op — each gets its own draw weight." xml:space="preserve">
+    <value>Singles、Doubles、Co-Opから好きなレベルを個別に選べます — それぞれに抽選の重み（出やすさ）を設定できます。</value>
   </data>
   <data name="Pick players you want to measure yourself against — from piuscores, or straight off the official boards. Their big wins land in your feed." xml:space="preserve">
     <value>自分を比べたいプレイヤーを選びましょう — piuscores から、または公式ボードから直接。その大きな記録があなたのフィードに届きます。</value>
@@ -7132,6 +7363,9 @@
   <data name="Premiere / Prex" xml:space="preserve">
     <value>Premiere / Prex</value>
   </data>
+  <data name="Presets, level ranges, and filters — new matches draw from a preset." xml:space="preserve">
+    <value>プリセット、レベル範囲、フィルター — 新しい試合のカードはプリセットから抽選されます。</value>
+  </data>
   <data name="Prevalence" xml:space="preserve">
     <value>普及度</value>
   </data>
@@ -7233,6 +7467,9 @@
   </data>
   <data name="Promote to Admin" xml:space="preserve">
     <value>管理者に昇格</value>
+  </data>
+  <data name="Protect" xml:space="preserve">
+    <value>保護</value>
   </data>
   <data name="Provisional — based on Phoenix data" xml:space="preserve">
     <value>暫定（Phoenixのデータに基づく）</value>
@@ -7352,6 +7589,9 @@
   <data name="Push PGs" xml:space="preserve">
     <value>PGを狙う</value>
   </data>
+  <data name="Push to Discord" xml:space="preserve">
+    <value>Discord に投稿</value>
+  </data>
   <data name="Pushing Title Charts" xml:space="preserve">
     <value>挑戦中の称号の譜面</value>
   </data>
@@ -7442,6 +7682,12 @@
   </data>
   <data name="Raised your competitive level" xml:space="preserve">
     <value>競技レベルが上昇</value>
+  </data>
+  <data name="Randomize" xml:space="preserve">
+    <value>抽選する</value>
+  </data>
+  <data name="Randomized" xml:space="preserve">
+    <value>ランダム</value>
   </data>
   <data name="Range" xml:space="preserve">
     <value>期間</value>
@@ -7727,6 +7973,12 @@
   <data name="Recording a session" xml:space="preserve">
     <value>セッションを記録する</value>
   </data>
+  <data name="Redraw" xml:space="preserve">
+    <value>再抽選</value>
+  </data>
+  <data name="Redraw refills this match from your current settings — its spectate link never changes." xml:space="preserve">
+    <value>「再抽選」を押すと、この試合のカードを現在の設定で抽選し直します — 観戦リンクは変わりません。</value>
+  </data>
   <data name="Refresh" xml:space="preserve">
     <value>更新</value>
   </data>
@@ -7858,6 +8110,9 @@
   <data name="Reordering…" xml:space="preserve">
     <value>並び替え中…</value>
   </data>
+  <data name="Repeats" xml:space="preserve">
+    <value>重複あり</value>
+  </data>
   <data name="replaced {0}" xml:space="preserve">
     <value>{0} を置き換え</value>
   </data>
@@ -7958,8 +8213,17 @@
   <data name="Results and the new lineup post when the board rotates each Monday." xml:space="preserve">
     <value>毎週月曜のボード更新時に、結果と新しいラインナップが投稿されます。</value>
   </data>
+  <data name="Results copied to clipboard" xml:space="preserve">
+    <value>抽選結果をクリップボードにコピーしました</value>
+  </data>
+  <data name="Results Order" xml:space="preserve">
+    <value>結果の並び順</value>
+  </data>
   <data name="Resume" xml:space="preserve">
     <value>再開</value>
+  </data>
+  <data name="Retry failed" xml:space="preserve">
+    <value>失敗分を再試行</value>
   </data>
   <data name="Review access" xml:space="preserve">
     <value>アクセスを確認</value>
@@ -7991,6 +8255,9 @@
   <data name="Right foot" xml:space="preserve">
 	  <value>右足</value>
   </data>
+  <data name="Right-click a channel → Copy Channel ID" xml:space="preserve">
+    <value>チャンネルを右クリック → チャンネルIDをコピー</value>
+  </data>
   <data name="Rival" xml:space="preserve">
     <value>ライバル</value>
   </data>
@@ -8008,6 +8275,9 @@
   </data>
   <data name="Role" xml:space="preserve">
     <value>役割</value>
+  </data>
+  <data name="Role: TO" xml:space="preserve">
+    <value>主催者</value>
   </data>
   <data name="Roles are handed out as they're earned. Only check if somebody says theirs is missing." xml:space="preserve">
     <value>ロールは獲得と同時に付与されます。誰かが付いていないと言ったときだけ確認してください。</value>
@@ -8049,6 +8319,9 @@
   <data name="Rules of thumb" xml:space="preserve">
     <value>目安</value>
   </data>
+  <data name="Run as tournament" xml:space="preserve">
+    <value>大会として開催</value>
+  </data>
   <data name="Run import now" xml:space="preserve">
     <value>今すぐインポートを実行</value>
   </data>
@@ -8067,8 +8340,14 @@
   <data name="Run this in the Discord server the roles are in." xml:space="preserve">
     <value>ロールがある Discord サーバーで実行してください。</value>
   </data>
+  <data name="Run this in the server you want to use." xml:space="preserve">
+    <value>このコマンドは、使いたいサーバーで実行してください。</value>
+  </data>
   <data name="Running" xml:space="preserve">
     <value>実行中</value>
+  </data>
+  <data name="Running for" xml:space="preserve">
+    <value>抽選の用途</value>
   </data>
   <data name="running now" xml:space="preserve">
     <value>開催中</value>
@@ -8094,6 +8373,9 @@
   <data name="Save a verification secret first." xml:space="preserve">
     <value>先に確認用の秘密の値を保存してください。</value>
   </data>
+  <data name="Save as new" xml:space="preserve">
+    <value>新規保存</value>
+  </data>
   <data name="Save first." xml:space="preserve">
     <value>先に保存してください。</value>
   </data>
@@ -8105,6 +8387,9 @@
   </data>
   <data name="Save this set" xml:space="preserve">
     <value>このセットを保存</value>
+  </data>
+  <data name="Save to my settings" xml:space="preserve">
+    <value>自分の設定に保存</value>
   </data>
   <data name="Saved" xml:space="preserve">
     <value>保存しました</value>
@@ -8120,6 +8405,9 @@
   </data>
   <data name="Saved sets" xml:space="preserve">
     <value>保存したセット</value>
+  </data>
+  <data name="Saved Settings" xml:space="preserve">
+    <value>保存済みの設定</value>
   </data>
   <data name="Saved!" xml:space="preserve">
 	  <value>保存しました！</value>
@@ -8159,6 +8447,9 @@
   </data>
   <data name="Score equals the floor of 0.995 times (perfects plus 0.6 greats plus 0.2 goods plus 0.1 bads) plus 0.005 times max combo, divided by the note count, times one million." xml:space="preserve">
     <value>スコアは 0.995 ×（Perfect + 0.6×Great + 0.2×Good + 0.1×Bad）+ 0.005 × 最大コンボ をノーツ数で割り、1,000,000を掛けて切り捨てた値です。</value>
+  </data>
+  <data name="Score filters need Phoenix scoring — not available for this mix yet" xml:space="preserve">
+    <value>スコアでの絞り込みにはPhoenixの採点方式が必要です — このバージョンではまだ使えません</value>
   </data>
   <data name="score floor" xml:space="preserve">
     <value>スコア下限</value>
@@ -8309,6 +8600,9 @@
   </data>
   <data name="Search by song name in the bar above — every chart has its own page." xml:space="preserve">
     <value>上の検索バーで曲名を検索してください — 譜面ごとに専用ページがあります。</value>
+  </data>
+  <data name="Search by song name…" xml:space="preserve">
+    <value>曲名で検索…</value>
   </data>
   <data name="Search players…" xml:space="preserve">
     <value>プレイヤーを検索…</value>
@@ -8478,6 +8772,9 @@
   <data name="Set your country on your account page to join a region." xml:space="preserve">
     <value>アカウントページで国を設定すると地域に参加できます。</value>
   </data>
+  <data name="Set your level range in the settings, then hit Randomize." xml:space="preserve">
+    <value>設定でレベル範囲を決めて、「抽選する」を押してください。</value>
+  </data>
   <data name="Set {0}" xml:space="preserve">
     <value>{0} に設定</value>
   </data>
@@ -8488,6 +8785,15 @@
 	  <value>設定</value>
 	  
   <comment>Settings</comment></data>
+  <data name="Settings link copied — anyone can import a copy" xml:space="preserve">
+    <value>設定リンクをコピーしました — 誰でも自分用に取り込めます</value>
+  </data>
+  <data name="Settings Name" xml:space="preserve">
+    <value>設定名</value>
+  </data>
+  <data name="Settings preset" xml:space="preserve">
+    <value>設定プリセット</value>
+  </data>
   <data name="Settles at a full bar — {0} life" xml:space="preserve">
     <value>満タンで落ち着きます — 体力 {0}</value>
   </data>
@@ -8524,11 +8830,17 @@
   <data name="Share of the chart each pattern and demand covers" xml:space="preserve">
     <value>各パターンと負荷が譜面に占める割合</value>
   </data>
+  <data name="Share these settings" xml:space="preserve">
+    <value>この設定を共有</value>
+  </data>
   <data name="Shared" xml:space="preserve">
     <value>共通</value>
   </data>
   <data name="Shared charts" xml:space="preserve">
     <value>共通のチャート</value>
+  </data>
+  <data name="Shared Randomizer Settings" xml:space="preserve">
+    <value>共有された譜面くじ引き設定</value>
   </data>
   <data name="shared top-50 charts" xml:space="preserve">
     <value>トップ50共通譜面</value>
@@ -8872,6 +9184,9 @@
     <value>曲種類</value>
     
   <comment>Song Types = Arcade, Full Song, etc.</comment></data>
+  <data name="Song Types" xml:space="preserve">
+    <value>曲種類</value>
+  </data>
   <data name="Songs" xml:space="preserve">
     <value>曲</value>
   </data>
@@ -8895,6 +9210,9 @@
   </data>
   <data name="Special Snowflake" xml:space="preserve">
     <value>Special Snowflake</value>
+  </data>
+  <data name="Spectate link copied — it stays the same across redraws" xml:space="preserve">
+    <value>観戦リンクをコピーしました — 再抽選してもリンクは変わりません</value>
   </data>
   <data name="Speed" xml:space="preserve">
     <value>速度</value>
@@ -8935,6 +9253,9 @@
   </data>
   <data name="Stacked shares of personal bests by grade band per level" xml:space="preserve">
     <value>レベルごとのランク帯別自己ベスト比率</value>
+  </data>
+  <data name="Staff" xml:space="preserve">
+    <value>スタッフ</value>
   </data>
   <data name="Stage" xml:space="preserve">
     <value>ステージ</value>
@@ -9224,6 +9545,18 @@
   <data name="Taking the roles back" xml:space="preserve">
     <value>ロールを回収中</value>
   </data>
+  <data name="Tap a card to" xml:space="preserve">
+    <value>カードタップ時の動作</value>
+  </data>
+  <data name="Tap again" xml:space="preserve">
+    <value>もう一度タップ</value>
+  </data>
+  <data name="Tap again to clear weights" xml:space="preserve">
+    <value>もう一度タップで重みを消去</value>
+  </data>
+  <data name="Tap again to delete" xml:space="preserve">
+    <value>もう一度タップで削除</value>
+  </data>
   <data name="Team Infinitesimal" xml:space="preserve">
     <value>Team Infinitesimal</value>
   </data>
@@ -9259,6 +9592,12 @@
   </data>
   <data name="That community wasn't found, or the invite code is wrong." xml:space="preserve">
     <value>コミュニティが見つからないか、招待コードが間違っています。</value>
+  </data>
+  <data name="That community wasn't found." xml:space="preserve">
+    <value>そのコミュニティは見つかりませんでした。</value>
+  </data>
+  <data name="That doesn't look like a channel ID — right-click the channel in Discord and Copy Channel ID" xml:space="preserve">
+    <value>チャンネルIDではないようです — Discord でチャンネルを右クリックし、「チャンネルIDをコピー」を選んでください</value>
   </data>
   <data name="That feed wasn't registered here." xml:space="preserve">
     <value>そのフィードはここに登録されていません。</value>
@@ -9734,6 +10073,9 @@
   <data name="This does not send anything." xml:space="preserve">
     <value>これは何も送りません。</value>
   </data>
+  <data name="This draw doesn't exist" xml:space="preserve">
+    <value>この抽選は存在しません</value>
+  </data>
   <data name="This folder has nothing in the Hardmode list." xml:space="preserve">
     <value>このフォルダにハードモード対象の譜面はありません。</value>
   </data>
@@ -9757,6 +10099,9 @@
   </data>
   <data name="This invite link doesn't work" xml:space="preserve">
     <value>この招待リンクは使えません</value>
+  </data>
+  <data name="This invite link is invalid or has expired" xml:space="preserve">
+    <value>この招待リンクは無効か、期限が切れています</value>
   </data>
   <data name="This invite link isn't valid" xml:space="preserve">
     <value>この招待リンクは有効ではありません</value>
@@ -9844,6 +10189,9 @@
   </data>
   <data name="This session isn't here." xml:space="preserve">
     <value>このセッションは見つかりません。</value>
+  </data>
+  <data name="This settings link is invalid" xml:space="preserve">
+    <value>この設定リンクは無効です</value>
   </data>
   <data name="This sign-in method belongs to another account, you can merge the two accounts" xml:space="preserve">
     <value>このログイン方法は別のアカウントのものです。2つのアカウントを統合できます</value>
@@ -10230,6 +10578,9 @@
   <data name="Type" xml:space="preserve">
 	  <value>種類</value>
   </data>
+  <data name="Type + Level" xml:space="preserve">
+    <value>タイプ+Lv</value>
+  </data>
   <data name="Type the counts from a result screen. Score, letter and plate update as you type." xml:space="preserve">
     <value>リザルト画面の判定数を入力してください。入力に合わせてスコア・ランク・プレートが更新されます。</value>
   </data>
@@ -10319,6 +10670,9 @@
   </data>
   <data name="Unknown player" xml:space="preserve">
     <value>不明なプレイヤー</value>
+  </data>
+  <data name="Unlisted — only people with a link see it. Staff you invite can run draws from their own devices." xml:space="preserve">
+    <value>限定公開 — リンクを知っている人だけが見られます。招待したスタッフは自分のデバイスから抽選できます。</value>
   </data>
   <data name="Unlock User" xml:space="preserve">
 	  <value>ユーザーロック解除</value>
@@ -10443,11 +10797,17 @@
   <data name="Upscores" xml:space="preserve">
     <value>スコア更新</value>
   </data>
+  <data name="Use Scoring Level" xml:space="preserve">
+    <value>スコアレベルを使用</value>
+  </data>
   <data name="Use this avatar" xml:space="preserve">
     <value>このアバターを使う</value>
   </data>
   <data name="Use this server for a community's title roles" xml:space="preserve">
     <value>このサーバーをコミュニティの称号ロールに使用</value>
+  </data>
+  <data name="Use your saved game tag and import straight away. Off = pick a card each time after sign-in." xml:space="preserve">
+    <value>保存済みのゲームタグを使って、すぐにインポートします。オフにすると、ログイン後に毎回ゲームカードを選びます。</value>
   </data>
   <data name="Used Primarily for debugging" xml:space="preserve">
     <value>デバッグ用</value>
@@ -10529,6 +10889,12 @@
   </data>
   <data name="Very Unpopular" xml:space="preserve">
     <value>かなり不人気</value>
+  </data>
+  <data name="Veto" xml:space="preserve">
+    <value>拒否</value>
+  </data>
+  <data name="Vetoed" xml:space="preserve">
+    <value>拒否済み</value>
   </data>
   <data name="Video" xml:space="preserve">
     <value>ビデオ</value>
@@ -10681,6 +11047,12 @@
   <data name="weeks. No misses." xml:space="preserve">
     <value>週連続。皆勤。</value>
   </data>
+  <data name="Weight" xml:space="preserve">
+    <value>重み</value>
+  </data>
+  <data name="Weighted Levels" xml:space="preserve">
+    <value>重み付きレベル</value>
+  </data>
   <data name="Weighted Sum Popularity" xml:space="preserve">
     <value>加重合計人気度</value>
   </data>
@@ -10821,6 +11193,9 @@
   </data>
   <data name="When a role is given" xml:space="preserve">
     <value>ロールが付く条件</value>
+  </data>
+  <data name="When set, staff get Push to Discord in the copy menu — the draw posts to this channel. Clear the field to turn it off." xml:space="preserve">
+    <value>設定すると、スタッフのコピーメニューに「Discord に投稿」が表示されます — 抽選結果はこのチャンネルに投稿されます。オフにするには、この欄を空にしてください。</value>
   </data>
   <data name="When somebody adds you, they show up here." xml:space="preserve">
     <value>誰かがあなたを追加すると、ここに表示されます。</value>
@@ -11178,6 +11553,9 @@
   <data name="You Know Pump It Up Doesn&apos;t Do Lamps, Right?" xml:space="preserve">
     <value>You Know Pump It Up Doesn&apos;t Do Lamps, Right?</value>
   </data>
+  <data name="You need Manage Server permission in this Discord to do that." xml:space="preserve">
+    <value>この操作にはこの Discord サーバーの「サーバー管理」権限が必要です。</value>
+  </data>
   <data name="You need the Manage Channels permission in this server to do that." xml:space="preserve">
     <value>この操作にはサーバーの「チャンネルの管理」権限が必要です。</value>
   </data>
@@ -11228,6 +11606,9 @@
   </data>
   <data name="You're editing {0}'s tool as an admin." xml:space="preserve">
     <value>{0} さんのツールを管理者として編集しています。</value>
+  </data>
+  <data name="You're in! This tournament is now available on the randomizer." xml:space="preserve">
+    <value>参加しました！譜面くじ引きでこの大会を使えるようになりました。</value>
   </data>
   <data name="You're set up" xml:space="preserve">
     <value>準備できました</value>
@@ -11655,6 +12036,9 @@
   <data name="{0} added as a rival." xml:space="preserve">
     <value>{0} をライバルに追加しました。</value>
   </data>
+  <data name="{0} added to the draw" xml:space="preserve">
+    <value>{0}を抽選結果に追加しました</value>
+  </data>
   <data name="{0} admins" xml:space="preserve">
     <value>管理者 {0} 人</value>
   </data>
@@ -11727,6 +12111,9 @@
   <data name="{0} can’t reach it (SSS+ = {1})" xml:space="preserve">
     <value>{0}は届きません（SSS+ = {1}）</value>
   </data>
+  <data name="{0} cards" xml:space="preserve">
+    <value>カード{0}枚</value>
+  </data>
   <data name="{0} changed {1} chart levels from {2} — {3} harder, {4} easier — added {5} songs and removed {6}." xml:space="preserve">
     <value>{0} は {2} から {1} 譜面の難度を変更（上昇 {3}、低下 {4}）し、{5} 曲を追加、{6} 曲を削除しました。</value>
   </data>
@@ -11735,6 +12122,9 @@
   </data>
   <data name="{0} charts added to songs that were already here" xml:space="preserve">
     <value>既存曲に追加された {0} 譜面</value>
+  </data>
+  <data name="{0} Charts From Minimums" xml:space="preserve">
+    <value>最低枚数の設定で{0}枚が確定済み</value>
   </data>
   <data name="{0} charts go back to their previous best" xml:space="preserve">
     <value>{0} 譜面が以前のベストに戻ります</value>
@@ -12215,6 +12605,9 @@
   </data>
   <data name="{0} rivals" xml:space="preserve">
     <value>ライバル {0} 人</value>
+  </data>
+  <data name="{0} Saved!" xml:space="preserve">
+    <value>{0}を保存しました！</value>
   </data>
   <data name="{0} scores" xml:space="preserve">
     <value>{0}スコア</value>

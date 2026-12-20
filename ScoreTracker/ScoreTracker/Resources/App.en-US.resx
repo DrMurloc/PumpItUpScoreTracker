@@ -286,6 +286,9 @@
   <data name="1 chart the official rankings undercount" xml:space="preserve">
     <value>1 chart the official rankings undercount</value>
   </data>
+  <data name="1 day" xml:space="preserve">
+    <value>1 day</value>
+  </data>
   <data name="1 hour 45 minutes of real time." xml:space="preserve">
     <value>1 hour 45 minutes of real time.</value>
   </data>
@@ -378,6 +381,9 @@
   </data>
   <data name="6 months" xml:space="preserve">
     <value>6 months</value>
+  </data>
+  <data name="7 days" xml:space="preserve">
+    <value>7 days</value>
   </data>
   <data name="75% -> 90%" xml:space="preserve">
     <value>75% -> 90%</value>
@@ -492,6 +498,9 @@
   </data>
   <data name="A key with no expiry stays valid until you revoke it by hand — including after a laptop is lost or a repo goes public. Pick a date unless you have a reason not to." xml:space="preserve">
     <value>A key with no expiry stays valid until you revoke it by hand — including after a laptop is lost or a repo goes public. Pick a date unless you have a reason not to.</value>
+  </data>
+  <data name="A match is a named draw — create one and it fills from a tournament preset." xml:space="preserve">
+    <value>A match is a named draw — create one and it fills from a tournament preset.</value>
   </data>
   <data name="A member of {0}, and not banned" xml:space="preserve">
     <value>A member of {0}, and not banned</value>
@@ -662,6 +671,9 @@
 	  <value>Add</value>
 	  <comment>Add</comment>
   </data>
+  <data name="Add a chart to the draw" xml:space="preserve">
+    <value>Add a chart to the draw</value>
+  </data>
   <data name="Add a comment…" xml:space="preserve">
     <value>Add a comment…</value>
   </data>
@@ -689,6 +701,9 @@
   <data name="Add as rival" xml:space="preserve">
     <value>Add as rival</value>
   </data>
+  <data name="Add Chart" xml:space="preserve">
+    <value>Add Chart</value>
+  </data>
   <data name="Add every chart in order. Nothing reaches the board until you publish; the draft saves as you go." xml:space="preserve">
     <value>Add every chart in order. Nothing reaches the board until you publish; the draft saves as you go.</value>
   </data>
@@ -715,6 +730,9 @@
   </data>
   <data name="Add to ToDo List" xml:space="preserve">
     <value>Add to ToDo List</value>
+  </data>
+  <data name="Add Weighted Levels" xml:space="preserve">
+    <value>Add Weighted Levels</value>
   </data>
   <data name="Add Widgets" xml:space="preserve">
     <value>Add Widgets</value>
@@ -787,6 +805,9 @@
   </data>
   <data name="Advanced" xml:space="preserve">
     <value>Advanced</value>
+  </data>
+  <data name="Advanced Filters" xml:space="preserve">
+    <value>Advanced Filters</value>
   </data>
   <data name="After the upload, if there are some rows/charts/attempts that did not upload correctly, you will be given the option to download a list of the failed rows and the reason they failed." xml:space="preserve">
 	  <value>After the upload, if there are some rows/charts/attempts that did not upload correctly, you will be given the option to download a list of the failed rows and the reason they failed.</value>
@@ -875,6 +896,9 @@
   </data>
   <data name="All {0} passed" xml:space="preserve">
     <value>All {0} passed</value>
+  </data>
+  <data name="Allow Repeat Charts" xml:space="preserve">
+    <value>Allow Repeat Charts</value>
   </data>
   <data name="Allow Repeats" xml:space="preserve">
 	  <value>Allow Repeats</value>
@@ -1081,8 +1105,17 @@
   <data name="Ask on Discord" xml:space="preserve">
     <value>Ask on Discord</value>
   </data>
+  <data name="Ask the tournament organizer for a fresh link." xml:space="preserve">
+    <value>Ask the tournament organizer for a fresh link.</value>
+  </data>
   <data name="Ask to be listed" xml:space="preserve">
     <value>Ask to be listed</value>
+  </data>
+  <data name="Ask whoever shared it for a fresh link." xml:space="preserve">
+    <value>Ask whoever shared it for a fresh link.</value>
+  </data>
+  <data name="Assistant" xml:space="preserve">
+    <value>Assistant</value>
   </data>
   <data name="At" xml:space="preserve">
     <value>At</value>
@@ -1201,6 +1234,9 @@
   </data>
   <data name="Back to back, from here" xml:space="preserve">
     <value>Back to back, from here</value>
+  </data>
+  <data name="Back to sliders" xml:space="preserve">
+    <value>Back to sliders</value>
   </data>
   <data name="Back to the avatar from your last import" xml:space="preserve">
     <value>Back to the avatar from your last import</value>
@@ -1503,6 +1539,12 @@
   <data name="Browse tools" xml:space="preserve">
     <value>Browse tools</value>
   </data>
+  <data name="Bucket Size" xml:space="preserve">
+    <value>Bucket Size</value>
+  </data>
+  <data name="Buckets" xml:space="preserve">
+    <value>Buckets</value>
+  </data>
   <data name="Build a set, tune it, take it to the machine." xml:space="preserve">
     <value>Build a set, tune it, take it to the machine.</value>
   </data>
@@ -1599,6 +1641,12 @@
   <data name="Card {0} of {1}" xml:space="preserve">
     <value>Card {0} of {1}</value>
   </data>
+  <data name="Card: Held" xml:space="preserve">
+    <value>Held</value>
+  </data>
+  <data name="Cards per draw" xml:space="preserve">
+    <value>Cards per draw</value>
+  </data>
   <data name="Carried from Phoenix 1" xml:space="preserve">
     <value>Carried from Phoenix 1</value>
   </data>
@@ -1634,6 +1682,9 @@
   </data>
   <data name="Channel" xml:space="preserve">
     <value>Channel</value>
+  </data>
+  <data name="Channel ID" xml:space="preserve">
+    <value>Channel ID</value>
   </data>
   <data name="Channel Name" xml:space="preserve">
 	  <value>Channel Name</value>
@@ -1765,6 +1816,9 @@
   <data name="Charts like this" xml:space="preserve">
     <value>Charts like this</value>
   </data>
+  <data name="charts match" xml:space="preserve">
+    <value>charts match</value>
+  </data>
   <data name="Charts not yet featured" xml:space="preserve">
     <value>Charts not yet featured</value>
   </data>
@@ -1801,6 +1855,9 @@
   </data>
   <data name="Check the bot in Server Settings: its role needs Manage Roles and has to sit above these roles, and the bot can't be timed out." xml:space="preserve">
     <value>Check the bot in Server Settings: its role needs Manage Roles and has to sit above these roles, and the bot can't be timed out.</value>
+  </data>
+  <data name="Check the link, or ask whoever shared it for a fresh one." xml:space="preserve">
+    <value>Check the link, or ask whoever shared it for a fresh one.</value>
   </data>
   <data name="Check your PIUGame.com username and password, then import again." xml:space="preserve">
     <value>Check your PIUGame.com username and password, then import again.</value>
@@ -1858,6 +1915,9 @@
   </data>
   <data name="Clear Progress" xml:space="preserve">
     <value>Clear Progress</value>
+  </data>
+  <data name="Clear vetoed" xml:space="preserve">
+    <value>Clear vetoed</value>
   </data>
   <data name="Cleared on attempt {0}" xml:space="preserve">
     <value>Cleared on attempt {0}</value>
@@ -2242,6 +2302,12 @@
   <data name="Copy" xml:space="preserve">
     <value>Copy</value>
   </data>
+  <data name="Copy draw results" xml:space="preserve">
+    <value>Copy draw results</value>
+  </data>
+  <data name="Copy invite link" xml:space="preserve">
+    <value>Copy invite link</value>
+  </data>
   <data name="Copy it into your handler and press Save. Only a hash is kept, so this is the last time you'll see it here." xml:space="preserve">
     <value>Copy it into your handler and press Save. Only a hash is kept, so this is the last time you'll see it here.</value>
   </data>
@@ -2250,6 +2316,9 @@
   </data>
   <data name="Copy Script" xml:space="preserve">
     <value>Copy Script</value>
+  </data>
+  <data name="Copy spectate link" xml:space="preserve">
+    <value>Copy spectate link</value>
   </data>
   <data name="Copy your key now" xml:space="preserve">
     <value>Copy your key now</value>
@@ -2348,6 +2417,12 @@
   <data name="Create" xml:space="preserve">
 	  <value>Create</value>
   </data>
+  <data name="Create &amp; draw" xml:space="preserve">
+    <value>Create &amp; draw</value>
+  </data>
+  <data name="Create a match first" xml:space="preserve">
+    <value>Create a match first</value>
+  </data>
   <data name="Create a tool" xml:space="preserve">
     <value>Create a tool</value>
   </data>
@@ -2359,6 +2434,9 @@
   </data>
   <data name="Create Community" xml:space="preserve">
     <value>Create Community</value>
+  </data>
+  <data name="Create invite" xml:space="preserve">
+    <value>Create invite</value>
   </data>
   <data name="Create key" xml:space="preserve">
     <value>Create key</value>
@@ -2480,6 +2558,9 @@
   <data name="Debuts only" xml:space="preserve">
     <value>Debuts only</value>
   </data>
+  <data name="Decreasing Level" xml:space="preserve">
+    <value>Decreasing Level</value>
+  </data>
   <data name="Deep scan" xml:space="preserve">
     <value>Deep scan</value>
   </data>
@@ -2512,6 +2593,9 @@
   </data>
   <data name="Delete Failed" xml:space="preserve">
     <value>That didn't delete. Try again.</value>
+  </data>
+  <data name="Delete match" xml:space="preserve">
+    <value>Delete match</value>
   </data>
   <data name="Delete my account" xml:space="preserve">
     <value>Delete my account</value>
@@ -2648,6 +2732,12 @@
   <data name="Discord asks you to confirm, then brings you back here." xml:space="preserve">
     <value>Discord asks you to confirm, then brings you back here.</value>
   </data>
+  <data name="Discord channel cleared" xml:space="preserve">
+    <value>Discord channel cleared</value>
+  </data>
+  <data name="Discord channel saved" xml:space="preserve">
+    <value>Discord channel saved</value>
+  </data>
   <data name="Discord error {0}" xml:space="preserve">
     <value>Discord error {0}</value>
   </data>
@@ -2709,6 +2799,9 @@
   <data name="Done — this channel now receives {0} for {1}." xml:space="preserve">
     <value>Done — this channel now receives {0} for {1}.</value>
   </data>
+  <data name="Done — this server now gives out {0}'s title roles. Set them up on the site under Discord." xml:space="preserve">
+    <value>Done — this server now gives out {0}'s title roles. Set them up on the site under Discord.</value>
+  </data>
   <data name="Done. Title roles from {0} are back on for {1} here." xml:space="preserve">
     <value>Done. Title roles from {0} are back on for {1} here.</value>
   </data>
@@ -2741,6 +2834,9 @@
   </data>
   <data name="Doubles table; a Single reads AA and below a notch lower (AA {0}, A+ {1} …). Full ladder below." xml:space="preserve">
     <value>Doubles table; a Single reads AA and below a notch lower (AA {0}, A+ {1} …). Full ladder below.</value>
+  </data>
+  <data name="Doubles: {0}/{1} charts" xml:space="preserve">
+    <value>Doubles: {0}/{1} charts</value>
   </data>
   <data name="Doublesteps" xml:space="preserve">
     <value>Doublesteps</value>
@@ -2789,6 +2885,12 @@
   </data>
   <data name="draw a random set of charts, presets included" xml:space="preserve">
     <value>draw a random set of charts, presets included</value>
+  </data>
+  <data name="Draw pushed to Discord" xml:space="preserve">
+    <value>Draw pushed to Discord</value>
+  </data>
+  <data name="Draw settings" xml:space="preserve">
+    <value>Draw settings</value>
   </data>
   <data name="Draws from everything through {0}." xml:space="preserve">
     <value>Draws from everything through {0}.</value>
@@ -2885,6 +2987,9 @@
   </data>
   <data name="Edit Permissions" xml:space="preserve">
     <value>Edit Permissions</value>
+  </data>
+  <data name="Edit settings" xml:space="preserve">
+    <value>Edit settings</value>
   </data>
   <data name="Effective Level" xml:space="preserve">
 	  <value>Effective Level</value>
@@ -3107,6 +3212,9 @@
   <data name="Exists in the Phoenix catalog — carried-over name collision, verify this is intentional." xml:space="preserve">
     <value>Exists in the Phoenix catalog — carried-over name collision, verify this is intentional.</value>
   </data>
+  <data name="Exit full screen" xml:space="preserve">
+    <value>Exit full screen</value>
+  </data>
   <data name="Expanding soon" xml:space="preserve">
     <value>Expanding soon</value>
   </data>
@@ -3127,6 +3235,9 @@
   </data>
   <data name="Expires in {0} days" xml:space="preserve">
     <value>Expires in {0} days</value>
+  </data>
+  <data name="Expires {0:d}" xml:space="preserve">
+    <value>Expires {0:d}</value>
   </data>
   <data name="Expires {0}" xml:space="preserve">
     <value>Expires {0}</value>
@@ -3253,6 +3364,9 @@
   </data>
   <data name="Filter" xml:space="preserve">
     <value>Filter</value>
+  </data>
+  <data name="Filter By Personal Scores" xml:space="preserve">
+    <value>Filter By Personal Scores</value>
   </data>
   <data name="Filter by song…" xml:space="preserve">
     <value>Filter by song…</value>
@@ -3477,6 +3591,9 @@
   <data name="Full Privacy Policy" xml:space="preserve">
     <value>Full Privacy Policy</value>
   </data>
+  <data name="Full screen" xml:space="preserve">
+    <value>Full screen</value>
+  </data>
   <data name="Full Song" xml:space="preserve">
     <value>Full Song</value>
   </data>
@@ -3660,6 +3777,9 @@
   <data name="Grows with the grade: the last {0} points of an S, {1} of an AAA, {2} of a Phoenix 2 A." xml:space="preserve">
     <value>Grows with the grade: the last {0} points of an S, {1} of an AAA, {2} of a Phoenix 2 A.</value>
   </data>
+  <data name="Guarantee at least this many cards from a group — the rest of the draw fills randomly." xml:space="preserve">
+    <value>Guarantee at least this many cards from a group — the rest of the draw fills randomly.</value>
+  </data>
   <data name="H. DOUBLE" xml:space="preserve">
     <value>H. DOUBLE</value>
   </data>
@@ -3686,6 +3806,9 @@
   </data>
   <data name="Hands" xml:space="preserve">
     <value>Hands</value>
+  </data>
+  <data name="Hang tight — the organizers haven't drawn anything yet." xml:space="preserve">
+    <value>Hang tight — the organizers haven't drawn anything yet.</value>
   </data>
   <data name="Hard" xml:space="preserve">
     <value>Hard</value>
@@ -3752,6 +3875,9 @@
   </data>
   <data name="Have an invite link?" xml:space="preserve">
     <value>Have an invite link?</value>
+  </data>
+  <data name="Head TO" xml:space="preserve">
+    <value>Head TO</value>
   </data>
   <data name="Header required for PIUGame session, so your server knows it is you receiving user sessions." xml:space="preserve">
     <value>Header required for PIUGame session, so your server knows it is you receiving user sessions.</value>
@@ -4224,6 +4350,9 @@
   <data name="Include projected scores" xml:space="preserve">
     <value>Include projected scores</value>
   </data>
+  <data name="Increasing Level" xml:space="preserve">
+    <value>Increasing Level</value>
+  </data>
   <data name="Input Json" xml:space="preserve">
 	  <value>Input Json</value>
   </data>
@@ -4256,6 +4385,9 @@
   </data>
   <data name="Invite link" xml:space="preserve">
     <value>Invite link</value>
+  </data>
+  <data name="Invite link copied — drop it in your staff channel" xml:space="preserve">
+    <value>Invite link copied — drop it in your staff channel</value>
   </data>
   <data name="Invite Links" xml:space="preserve">
     <value>Invite Links</value>
@@ -4302,6 +4434,9 @@
   </data>
   <data name="It is your session against yourself. No-bar, Banya only, classical only, whatever you want." xml:space="preserve">
     <value>It is your session against yourself. No-bar, Banya only, classical only, whatever you want.</value>
+  </data>
+  <data name="It lands at the end, unprotected." xml:space="preserve">
+    <value>It lands at the end, unprotected.</value>
   </data>
   <data name="It may have been replaced by a newer one. Ask them for a fresh link." xml:space="preserve">
     <value>It may have been replaced by a newer one. Ask them for a fresh link.</value>
@@ -4371,6 +4506,12 @@
   </data>
   <data name="Join by going public" xml:space="preserve">
     <value>Join by going public</value>
+  </data>
+  <data name="Join Tournament" xml:space="preserve">
+    <value>Join Tournament</value>
+  </data>
+  <data name="Joining…" xml:space="preserve">
+    <value>Joining…</value>
   </data>
   <data name="Judgement counts per chart, by level — the band is the middle 80% of charts, the line the median, the dots the extremes." xml:space="preserve">
     <value>Judgement counts per chart, by level — the band is the middle 80% of charts, the line the median, the dots the extremes.</value>
@@ -4726,6 +4867,9 @@
   <data name="LIVE" xml:space="preserve">
     <value>LIVE</value>
   </data>
+  <data name="Live Draw" xml:space="preserve">
+    <value>Live Draw</value>
+  </data>
   <data name="Load one of your plays" xml:space="preserve">
     <value>Load one of your plays</value>
   </data>
@@ -4764,6 +4908,15 @@
   </data>
   <data name="Log In" xml:space="preserve">
     <value>Log In</value>
+  </data>
+  <data name="Log in to join this tournament" xml:space="preserve">
+    <value>Log in to join this tournament</value>
+  </data>
+  <data name="Log in to keep your settings and draws — this draw only lives on this page." xml:space="preserve">
+    <value>Log in to keep your settings and draws — this draw only lives on this page.</value>
+  </data>
+  <data name="Log in to save these settings to your library." xml:space="preserve">
+    <value>Log in to save these settings to your library.</value>
   </data>
   <data name="Log In With" xml:space="preserve">
     <value>Log In With {0}</value>
@@ -4874,8 +5027,14 @@
   <data name="Manage or delete my data" xml:space="preserve">
     <value>Manage or delete my data</value>
   </data>
+  <data name="Manage tournament" xml:space="preserve">
+    <value>Manage tournament</value>
+  </data>
   <data name="Manage users (ban/unban)" xml:space="preserve">
     <value>Manage users (ban/unban)</value>
+  </data>
+  <data name="Managed by Weighted Levels" xml:space="preserve">
+    <value>Managed by Weighted Levels</value>
   </data>
   <data name="manual" xml:space="preserve">
     <value>manual</value>
@@ -4901,17 +5060,29 @@
   <data name="Marked for review — now go ask on Discord" xml:space="preserve">
     <value>Marked for review — now go ask on Discord</value>
   </data>
+  <data name="Match" xml:space="preserve">
+    <value>Match</value>
+  </data>
   <data name="Match Current Mix" xml:space="preserve">
     <value>Match Current Mix</value>
   </data>
   <data name="Match my range" xml:space="preserve">
     <value>Match my range</value>
   </data>
+  <data name="Match name" xml:space="preserve">
+    <value>Match name</value>
+  </data>
   <data name="Match players on" xml:space="preserve">
     <value>Match players on</value>
   </data>
+  <data name="Match renamed" xml:space="preserve">
+    <value>Match renamed</value>
+  </data>
   <data name="Matched on" xml:space="preserve">
     <value>Matched on</value>
+  </data>
+  <data name="Matches draw from a tournament preset — save one first." xml:space="preserve">
+    <value>Matches draw from a tournament preset — save one first.</value>
   </data>
   <data name="Max" xml:space="preserve">
 	  <value>Max</value>
@@ -4922,6 +5093,9 @@
   </data>
   <data name="Max combo" xml:space="preserve">
     <value>Max combo</value>
+  </data>
+  <data name="Max CoOp Scoring Level" xml:space="preserve">
+    <value>Max CoOp Scoring Level</value>
   </data>
   <data name="Max Letter Grade" xml:space="preserve">
 	  <value>Max Letter Grade</value>
@@ -5019,6 +5193,9 @@
 	  <value>Min BPM</value>
 	  <comment>Min BPM</comment>
   </data>
+  <data name="Min CoOp Scoring Level" xml:space="preserve">
+    <value>Min CoOp Scoring Level</value>
+  </data>
   <data name="Min Letter Grade" xml:space="preserve">
 	  <value>Min Letter Grade</value>
 	  <comment>Min Letter Grade</comment>
@@ -5029,6 +5206,9 @@
   </data>
   <data name="Minimum" xml:space="preserve">
     <value>Minimum</value>
+  </data>
+  <data name="Minimum Counts" xml:space="preserve">
+    <value>Minimum Counts</value>
   </data>
   <data name="Minimum Score" xml:space="preserve">
 	  <value>Minimum Score</value>
@@ -5365,6 +5545,9 @@
   <data name="New Letter Grade" xml:space="preserve">
     <value>New Letter Grade</value>
   </data>
+  <data name="New match" xml:space="preserve">
+    <value>New match</value>
+  </data>
   <data name="New mix. Same you." xml:space="preserve">
     <value>New mix. Same you.</value>
   </data>
@@ -5437,6 +5620,9 @@
   <data name="No boards on this mix yet." xml:space="preserve">
     <value>No boards on this mix yet.</value>
   </data>
+  <data name="No cards drawn yet — hang tight." xml:space="preserve">
+    <value>No cards drawn yet — hang tight.</value>
+  </data>
   <data name="No chart found for &quot;{0}&quot; on {1}." xml:space="preserve">
     <value>No chart found for &quot;{0}&quot; on {1}.</value>
   </data>
@@ -5449,8 +5635,14 @@
   <data name="No charts match these filters" xml:space="preserve">
     <value>No charts match these filters</value>
   </data>
+  <data name="No charts match this preset — widen it in Settings" xml:space="preserve">
+    <value>No charts match this preset — widen it in Settings</value>
+  </data>
   <data name="No charts match your filters" xml:space="preserve">
     <value>No charts match your filters</value>
+  </data>
+  <data name="No charts match your filters — open Settings and widen the range" xml:space="preserve">
+    <value>No charts match your filters — open Settings and widen the range</value>
   </data>
   <data name="No charts matched those settings." xml:space="preserve">
     <value>No charts matched those settings.</value>
@@ -5470,11 +5662,17 @@
   <data name="No Cutoff" xml:space="preserve">
     <value>No cutoff</value>
   </data>
+  <data name="No draw yet" xml:space="preserve">
+    <value>No draw yet</value>
+  </data>
   <data name="No Duplicates Flagged" xml:space="preserve">
     <value>Nothing flagged. Two entries under similar names show up here so you can drop the stale one.</value>
   </data>
   <data name="No entries yet." xml:space="preserve">
     <value>No entries yet.</value>
+  </data>
+  <data name="No expiry" xml:space="preserve">
+    <value>No expiry</value>
   </data>
   <data name="No glow anywhere, Perfect Games included." xml:space="preserve">
     <value>No glow anywhere, Perfect Games included.</value>
@@ -5487,6 +5685,12 @@
   </data>
   <data name="No longer on the boards" xml:space="preserve">
     <value>No longer on the boards</value>
+  </data>
+  <data name="No matches yet" xml:space="preserve">
+    <value>No matches yet</value>
+  </data>
+  <data name="No matches yet — create one from the field." xml:space="preserve">
+    <value>No matches yet — create one from the field.</value>
   </data>
   <data name="No matching standouts yet, go push yourself to start getting suggestions!" xml:space="preserve">
     <value>No matching standouts yet, go push yourself to start getting suggestions!</value>
@@ -5650,6 +5854,9 @@
   <data name="No tools can read your scores." xml:space="preserve">
     <value>No tools can read your scores.</value>
   </data>
+  <data name="No tournament presets yet — tune below and Save, so your staff and matches can use them." xml:space="preserve">
+    <value>No tournament presets yet — tune below and Save, so your staff and matches can use them.</value>
+  </data>
   <data name="No unmatched keys" xml:space="preserve">
     <value>No unmatched keys</value>
   </data>
@@ -5661,6 +5868,9 @@
   </data>
   <data name="No wins from your rivals yet" xml:space="preserve">
     <value>No wins from your rivals yet</value>
+  </data>
+  <data name="No {0}" xml:space="preserve">
+    <value>No {0}</value>
   </data>
   <data name="No — I want to permanently delete data." xml:space="preserve">
     <value>No — I want to permanently delete data.</value>
@@ -5805,6 +6015,9 @@
   </data>
   <data name="Not on this mix" xml:space="preserve">
     <value>Not on this mix</value>
+  </data>
+  <data name="Not Passed" xml:space="preserve">
+    <value>Not Passed</value>
   </data>
   <data name="Not played" xml:space="preserve">
     <value>Not played</value>
@@ -6281,6 +6494,9 @@
   <data name="Only {0}" xml:space="preserve">
     <value>Only {0}</value>
   </data>
+  <data name="Only {0} charts match your filters" xml:space="preserve">
+    <value>Only {0} charts match your filters</value>
+  </data>
   <data name="only {0} have it" xml:space="preserve">
     <value>only {0} have it</value>
   </data>
@@ -6318,11 +6534,17 @@
   <data name="Open in the Score Calculator" xml:space="preserve">
     <value>Open in the Score Calculator</value>
   </data>
+  <data name="Open Settings" xml:space="preserve">
+    <value>Open Settings</value>
+  </data>
   <data name="Open Suggested Charts" xml:space="preserve">
     <value>Open Suggested Charts</value>
   </data>
   <data name="Open the Discord server you want, where you have Manage Server, then run:" xml:space="preserve">
     <value>Open the Discord server you want, where you have Manage Server, then run:</value>
+  </data>
+  <data name="Open this invite link again after logging in." xml:space="preserve">
+    <value>Open this invite link again after logging in.</value>
   </data>
   <data name="Open thread" xml:space="preserve">
     <value>Open thread</value>
@@ -6610,6 +6832,9 @@
   <data name="Permissions" xml:space="preserve">
 	  <value>Permissions</value>
   </data>
+  <data name="Personal" xml:space="preserve">
+    <value>Personal</value>
+  </data>
   <data name="Personal Notes" xml:space="preserve">
     <value>Personal Notes</value>
   </data>
@@ -6753,6 +6978,9 @@
   <data name="Pick a chart’s level, the grade and the plate — the exact per-chart PUMBILITY, and what equals it elsewhere." xml:space="preserve">
     <value>Pick a chart’s level, the grade and the plate — the exact per-chart PUMBILITY, and what equals it elsewhere.</value>
   </data>
+  <data name="Pick a community." xml:space="preserve">
+    <value>Pick a community.</value>
+  </data>
   <data name="Pick a difficulty from the list for its breakdown and similar charts." xml:space="preserve">
     <value>Pick a difficulty from the list for its breakdown and similar charts.</value>
   </data>
@@ -6773,6 +7001,9 @@
   </data>
   <data name="Pick any of these. Your peers are everyone in the groups you tick, together. You are never one of your own peers." xml:space="preserve">
     <value>Pick any of these. Your peers are everyone in the groups you tick, together. You are never one of your own peers.</value>
+  </data>
+  <data name="Pick exact levels across Singles, Doubles, and Co-Op — each gets its own draw weight." xml:space="preserve">
+    <value>Pick exact levels across Singles, Doubles, and Co-Op — each gets its own draw weight.</value>
   </data>
   <data name="Pick players you want to measure yourself against — from piuscores, or straight off the official boards. Their big wins land in your feed." xml:space="preserve">
     <value>Pick players you want to measure yourself against — from piuscores, or straight off the official boards. Their big wins land in your feed.</value>
@@ -7132,6 +7363,9 @@
   <data name="Premiere / Prex" xml:space="preserve">
     <value>Premiere / Prex</value>
   </data>
+  <data name="Presets, level ranges, and filters — new matches draw from a preset." xml:space="preserve">
+    <value>Presets, level ranges, and filters — new matches draw from a preset.</value>
+  </data>
   <data name="Prevalence" xml:space="preserve">
     <value>Prevalence</value>
   </data>
@@ -7233,6 +7467,9 @@
   </data>
   <data name="Promote to Admin" xml:space="preserve">
     <value>Promote to Admin</value>
+  </data>
+  <data name="Protect" xml:space="preserve">
+    <value>Protect</value>
   </data>
   <data name="Provisional — based on Phoenix data" xml:space="preserve">
     <value>Provisional — based on Phoenix data</value>
@@ -7352,6 +7589,9 @@
   <data name="Push PGs" xml:space="preserve">
     <value>Push PGs</value>
   </data>
+  <data name="Push to Discord" xml:space="preserve">
+    <value>Push to Discord</value>
+  </data>
   <data name="Pushing Title Charts" xml:space="preserve">
     <value>Pushing Title Charts</value>
   </data>
@@ -7442,6 +7682,12 @@
   </data>
   <data name="Raised your competitive level" xml:space="preserve">
     <value>Raised your competitive level</value>
+  </data>
+  <data name="Randomize" xml:space="preserve">
+    <value>Randomize</value>
+  </data>
+  <data name="Randomized" xml:space="preserve">
+    <value>Randomized</value>
   </data>
   <data name="Range" xml:space="preserve">
     <value>Range</value>
@@ -7727,6 +7973,12 @@
   <data name="Recording a session" xml:space="preserve">
     <value>Recording a session</value>
   </data>
+  <data name="Redraw" xml:space="preserve">
+    <value>Redraw</value>
+  </data>
+  <data name="Redraw refills this match from your current settings — its spectate link never changes." xml:space="preserve">
+    <value>Redraw refills this match from your current settings — its spectate link never changes.</value>
+  </data>
   <data name="Refresh" xml:space="preserve">
     <value>Refresh</value>
   </data>
@@ -7858,6 +8110,9 @@
   <data name="Reordering…" xml:space="preserve">
     <value>Reordering…</value>
   </data>
+  <data name="Repeats" xml:space="preserve">
+    <value>Repeats</value>
+  </data>
   <data name="replaced {0}" xml:space="preserve">
     <value>replaced {0}</value>
   </data>
@@ -7958,8 +8213,17 @@
   <data name="Results and the new lineup post when the board rotates each Monday." xml:space="preserve">
     <value>Results and the new lineup post when the board rotates each Monday.</value>
   </data>
+  <data name="Results copied to clipboard" xml:space="preserve">
+    <value>Results copied to clipboard</value>
+  </data>
+  <data name="Results Order" xml:space="preserve">
+    <value>Results Order</value>
+  </data>
   <data name="Resume" xml:space="preserve">
     <value>Resume</value>
+  </data>
+  <data name="Retry failed" xml:space="preserve">
+    <value>Retry failed</value>
   </data>
   <data name="Review access" xml:space="preserve">
     <value>Review access</value>
@@ -7991,6 +8255,9 @@
   <data name="Right foot" xml:space="preserve">
 	  <value>Right foot</value>
   </data>
+  <data name="Right-click a channel → Copy Channel ID" xml:space="preserve">
+    <value>Right-click a channel → Copy Channel ID</value>
+  </data>
   <data name="Rival" xml:space="preserve">
     <value>Rival</value>
   </data>
@@ -8008,6 +8275,9 @@
   </data>
   <data name="Role" xml:space="preserve">
     <value>Role</value>
+  </data>
+  <data name="Role: TO" xml:space="preserve">
+    <value>TO</value>
   </data>
   <data name="Roles are handed out as they're earned. Only check if somebody says theirs is missing." xml:space="preserve">
     <value>Roles are handed out as they're earned. Only check if somebody says theirs is missing.</value>
@@ -8049,6 +8319,9 @@
   <data name="Rules of thumb" xml:space="preserve">
     <value>Rules of thumb</value>
   </data>
+  <data name="Run as tournament" xml:space="preserve">
+    <value>Run as tournament</value>
+  </data>
   <data name="Run import now" xml:space="preserve">
     <value>Run import now</value>
   </data>
@@ -8067,8 +8340,14 @@
   <data name="Run this in the Discord server the roles are in." xml:space="preserve">
     <value>Run this in the Discord server the roles are in.</value>
   </data>
+  <data name="Run this in the server you want to use." xml:space="preserve">
+    <value>Run this in the server you want to use.</value>
+  </data>
   <data name="Running" xml:space="preserve">
     <value>Running</value>
+  </data>
+  <data name="Running for" xml:space="preserve">
+    <value>Running for</value>
   </data>
   <data name="running now" xml:space="preserve">
     <value>running now</value>
@@ -8094,6 +8373,9 @@
   <data name="Save a verification secret first." xml:space="preserve">
     <value>Save a verification secret first.</value>
   </data>
+  <data name="Save as new" xml:space="preserve">
+    <value>Save as new</value>
+  </data>
   <data name="Save first." xml:space="preserve">
     <value>Save first.</value>
   </data>
@@ -8105,6 +8387,9 @@
   </data>
   <data name="Save this set" xml:space="preserve">
     <value>Save this set</value>
+  </data>
+  <data name="Save to my settings" xml:space="preserve">
+    <value>Save to my settings</value>
   </data>
   <data name="Saved" xml:space="preserve">
     <value>Saved</value>
@@ -8120,6 +8405,9 @@
   </data>
   <data name="Saved sets" xml:space="preserve">
     <value>Saved sets</value>
+  </data>
+  <data name="Saved Settings" xml:space="preserve">
+    <value>Saved Settings</value>
   </data>
   <data name="Saved!" xml:space="preserve">
 	  <value>Saved!</value>
@@ -8159,6 +8447,9 @@
   </data>
   <data name="Score equals the floor of 0.995 times (perfects plus 0.6 greats plus 0.2 goods plus 0.1 bads) plus 0.005 times max combo, divided by the note count, times one million." xml:space="preserve">
     <value>Score equals the floor of 0.995 times (perfects plus 0.6 greats plus 0.2 goods plus 0.1 bads) plus 0.005 times max combo, divided by the note count, times one million.</value>
+  </data>
+  <data name="Score filters need Phoenix scoring — not available for this mix yet" xml:space="preserve">
+    <value>Score filters need Phoenix scoring — not available for this mix yet</value>
   </data>
   <data name="score floor" xml:space="preserve">
     <value>score floor</value>
@@ -8309,6 +8600,9 @@
   </data>
   <data name="Search by song name in the bar above — every chart has its own page." xml:space="preserve">
     <value>Search by song name in the bar above — every chart has its own page.</value>
+  </data>
+  <data name="Search by song name…" xml:space="preserve">
+    <value>Search by song name…</value>
   </data>
   <data name="Search players…" xml:space="preserve">
     <value>Search players…</value>
@@ -8478,6 +8772,9 @@
   <data name="Set your country on your account page to join a region." xml:space="preserve">
     <value>Set your country on your account page to join a region.</value>
   </data>
+  <data name="Set your level range in the settings, then hit Randomize." xml:space="preserve">
+    <value>Set your level range in the settings, then hit Randomize.</value>
+  </data>
   <data name="Set {0}" xml:space="preserve">
     <value>Set {0}</value>
   </data>
@@ -8487,6 +8784,15 @@
   <data name="Settings" xml:space="preserve">
 	  <value>Settings</value>
 	  <comment>Settings</comment>
+  </data>
+  <data name="Settings link copied — anyone can import a copy" xml:space="preserve">
+    <value>Settings link copied — anyone can import a copy</value>
+  </data>
+  <data name="Settings Name" xml:space="preserve">
+    <value>Settings Name</value>
+  </data>
+  <data name="Settings preset" xml:space="preserve">
+    <value>Settings preset</value>
   </data>
   <data name="Settles at a full bar — {0} life" xml:space="preserve">
     <value>Settles at a full bar — {0} life</value>
@@ -8524,11 +8830,17 @@
   <data name="Share of the chart each pattern and demand covers" xml:space="preserve">
     <value>Share of the chart each pattern and demand covers</value>
   </data>
+  <data name="Share these settings" xml:space="preserve">
+    <value>Share these settings</value>
+  </data>
   <data name="Shared" xml:space="preserve">
     <value>Shared</value>
   </data>
   <data name="Shared charts" xml:space="preserve">
     <value>Shared charts</value>
+  </data>
+  <data name="Shared Randomizer Settings" xml:space="preserve">
+    <value>Shared Randomizer Settings</value>
   </data>
   <data name="shared top-50 charts" xml:space="preserve">
     <value>shared top-50 charts</value>
@@ -8872,6 +9184,9 @@
     <value>Song Type</value>
     <comment>Song Types = Arcade, Full Song, etc.</comment>
   </data>
+  <data name="Song Types" xml:space="preserve">
+    <value>Song Types</value>
+  </data>
   <data name="Songs" xml:space="preserve">
     <value>Songs</value>
   </data>
@@ -8895,6 +9210,9 @@
   </data>
   <data name="Special Snowflake" xml:space="preserve">
     <value>Special Snowflake</value>
+  </data>
+  <data name="Spectate link copied — it stays the same across redraws" xml:space="preserve">
+    <value>Spectate link copied — it stays the same across redraws</value>
   </data>
   <data name="Speed" xml:space="preserve">
     <value>Speed</value>
@@ -8935,6 +9253,9 @@
   </data>
   <data name="Stacked shares of personal bests by grade band per level" xml:space="preserve">
     <value>Stacked shares of personal bests by grade band per level</value>
+  </data>
+  <data name="Staff" xml:space="preserve">
+    <value>Staff</value>
   </data>
   <data name="Stage" xml:space="preserve">
     <value>Stage</value>
@@ -9224,6 +9545,18 @@
   <data name="Taking the roles back" xml:space="preserve">
     <value>Taking the roles back</value>
   </data>
+  <data name="Tap a card to" xml:space="preserve">
+    <value>Tap a card to</value>
+  </data>
+  <data name="Tap again" xml:space="preserve">
+    <value>Tap again</value>
+  </data>
+  <data name="Tap again to clear weights" xml:space="preserve">
+    <value>Tap again to clear weights</value>
+  </data>
+  <data name="Tap again to delete" xml:space="preserve">
+    <value>Tap again to delete</value>
+  </data>
   <data name="Team Infinitesimal" xml:space="preserve">
     <value>Team Infinitesimal</value>
   </data>
@@ -9259,6 +9592,12 @@
   </data>
   <data name="That community wasn't found, or the invite code is wrong." xml:space="preserve">
     <value>That community wasn't found, or the invite code is wrong.</value>
+  </data>
+  <data name="That community wasn't found." xml:space="preserve">
+    <value>That community wasn't found.</value>
+  </data>
+  <data name="That doesn't look like a channel ID — right-click the channel in Discord and Copy Channel ID" xml:space="preserve">
+    <value>That doesn't look like a channel ID — right-click the channel in Discord and Copy Channel ID</value>
   </data>
   <data name="That feed wasn't registered here." xml:space="preserve">
     <value>That feed wasn't registered here.</value>
@@ -9734,6 +10073,9 @@
   <data name="This does not send anything." xml:space="preserve">
     <value>This does not send anything.</value>
   </data>
+  <data name="This draw doesn't exist" xml:space="preserve">
+    <value>This draw doesn't exist</value>
+  </data>
   <data name="This folder has nothing in the Hardmode list." xml:space="preserve">
     <value>This folder has nothing in the Hardmode list.</value>
   </data>
@@ -9757,6 +10099,9 @@
   </data>
   <data name="This invite link doesn't work" xml:space="preserve">
     <value>This invite link doesn't work</value>
+  </data>
+  <data name="This invite link is invalid or has expired" xml:space="preserve">
+    <value>This invite link is invalid or has expired</value>
   </data>
   <data name="This invite link isn't valid" xml:space="preserve">
     <value>This invite link isn't valid</value>
@@ -9844,6 +10189,9 @@
   </data>
   <data name="This session isn't here." xml:space="preserve">
     <value>This session isn't here.</value>
+  </data>
+  <data name="This settings link is invalid" xml:space="preserve">
+    <value>This settings link is invalid</value>
   </data>
   <data name="This sign-in method belongs to another account, you can merge the two accounts" xml:space="preserve">
     <value>This sign-in method belongs to another account, you can merge the two accounts</value>
@@ -10230,6 +10578,9 @@
   <data name="Type" xml:space="preserve">
 	  <value>Type</value>
   </data>
+  <data name="Type + Level" xml:space="preserve">
+    <value>Type + Level</value>
+  </data>
   <data name="Type the counts from a result screen. Score, letter and plate update as you type." xml:space="preserve">
     <value>Type the counts from a result screen. Score, letter and plate update as you type.</value>
   </data>
@@ -10319,6 +10670,9 @@
   </data>
   <data name="Unknown player" xml:space="preserve">
     <value>Unknown player</value>
+  </data>
+  <data name="Unlisted — only people with a link see it. Staff you invite can run draws from their own devices." xml:space="preserve">
+    <value>Unlisted — only people with a link see it. Staff you invite can run draws from their own devices.</value>
   </data>
   <data name="Unlock User" xml:space="preserve">
 	  <value>Unlock User</value>
@@ -10443,11 +10797,17 @@
   <data name="Upscores" xml:space="preserve">
     <value>Upscores</value>
   </data>
+  <data name="Use Scoring Level" xml:space="preserve">
+    <value>Use Scoring Level</value>
+  </data>
   <data name="Use this avatar" xml:space="preserve">
     <value>Use this avatar</value>
   </data>
   <data name="Use this server for a community's title roles" xml:space="preserve">
     <value>Use this server for a community's title roles</value>
+  </data>
+  <data name="Use your saved game tag and import straight away. Off = pick a card each time after sign-in." xml:space="preserve">
+    <value>Use your saved game tag and import straight away. Off = pick a card each time after sign-in.</value>
   </data>
   <data name="Used Primarily for debugging" xml:space="preserve">
     <value>Used primarily for debugging</value>
@@ -10529,6 +10889,12 @@
   </data>
   <data name="Very Unpopular" xml:space="preserve">
     <value>Very Unpopular</value>
+  </data>
+  <data name="Veto" xml:space="preserve">
+    <value>Veto</value>
+  </data>
+  <data name="Vetoed" xml:space="preserve">
+    <value>Vetoed</value>
   </data>
   <data name="Video" xml:space="preserve">
     <value>Video</value>
@@ -10681,6 +11047,12 @@
   <data name="weeks. No misses." xml:space="preserve">
     <value>weeks. No misses.</value>
   </data>
+  <data name="Weight" xml:space="preserve">
+    <value>Weight</value>
+  </data>
+  <data name="Weighted Levels" xml:space="preserve">
+    <value>Weighted Levels</value>
+  </data>
   <data name="Weighted Sum Popularity" xml:space="preserve">
     <value>Weighted Sum Popularity</value>
   </data>
@@ -10821,6 +11193,9 @@
   </data>
   <data name="When a role is given" xml:space="preserve">
     <value>When a role is given</value>
+  </data>
+  <data name="When set, staff get Push to Discord in the copy menu — the draw posts to this channel. Clear the field to turn it off." xml:space="preserve">
+    <value>When set, staff get Push to Discord in the copy menu — the draw posts to this channel. Clear the field to turn it off.</value>
   </data>
   <data name="When somebody adds you, they show up here." xml:space="preserve">
     <value>When somebody adds you, they show up here.</value>
@@ -11178,6 +11553,9 @@
   <data name="You Know Pump It Up Doesn&apos;t Do Lamps, Right?" xml:space="preserve">
     <value>You Know Pump It Up Doesn&apos;t Do Lamps, Right?</value>
   </data>
+  <data name="You need Manage Server permission in this Discord to do that." xml:space="preserve">
+    <value>You need Manage Server permission in this Discord to do that.</value>
+  </data>
   <data name="You need the Manage Channels permission in this server to do that." xml:space="preserve">
     <value>You need the Manage Channels permission in this server to do that.</value>
   </data>
@@ -11228,6 +11606,9 @@
   </data>
   <data name="You're editing {0}'s tool as an admin." xml:space="preserve">
     <value>You're editing {0}'s tool as an admin.</value>
+  </data>
+  <data name="You're in! This tournament is now available on the randomizer." xml:space="preserve">
+    <value>You're in! This tournament is now available on the randomizer.</value>
   </data>
   <data name="You're set up" xml:space="preserve">
     <value>You're set up</value>
@@ -11655,6 +12036,9 @@
   <data name="{0} added as a rival." xml:space="preserve">
     <value>{0} added as a rival.</value>
   </data>
+  <data name="{0} added to the draw" xml:space="preserve">
+    <value>{0} added to the draw</value>
+  </data>
   <data name="{0} admins" xml:space="preserve">
     <value>{0} admins</value>
   </data>
@@ -11727,6 +12111,9 @@
   <data name="{0} can’t reach it (SSS+ = {1})" xml:space="preserve">
     <value>{0} can’t reach it (SSS+ = {1})</value>
   </data>
+  <data name="{0} cards" xml:space="preserve">
+    <value>{0} cards</value>
+  </data>
   <data name="{0} changed {1} chart levels from {2} — {3} harder, {4} easier — added {5} songs and removed {6}." xml:space="preserve">
     <value>{0} changed {1} chart levels from {2} — {3} harder, {4} easier — added {5} songs and removed {6}.</value>
   </data>
@@ -11735,6 +12122,9 @@
   </data>
   <data name="{0} charts added to songs that were already here" xml:space="preserve">
     <value>{0} charts added to songs that were already here</value>
+  </data>
+  <data name="{0} Charts From Minimums" xml:space="preserve">
+    <value>{0} Charts From Minimums</value>
   </data>
   <data name="{0} charts go back to their previous best" xml:space="preserve">
     <value>{0} charts go back to their previous best</value>
@@ -12215,6 +12605,9 @@
   </data>
   <data name="{0} rivals" xml:space="preserve">
     <value>{0} rivals</value>
+  </data>
+  <data name="{0} Saved!" xml:space="preserve">
+    <value>{0} Saved!</value>
   </data>
   <data name="{0} scores" xml:space="preserve">
     <value>{0} scores</value>

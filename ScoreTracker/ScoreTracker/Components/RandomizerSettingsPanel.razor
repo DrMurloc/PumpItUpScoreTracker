@@ -6,6 +6,7 @@
 @using MediatR
 @using ScoreTracker.Catalog.Contracts
 @using ScoreTracker.Catalog.Contracts.Queries
+@using ScoreTracker.Web.Services
 @using ScoreTracker.Web.Services.Theming
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 @inject ICurrentUserAccessor CurrentUser
@@ -104,7 +105,7 @@
             {
                 var captured = songType;
                 <button type="button" class="rand-grade-chip @(Settings.SongTypeWeights[captured] > 0 ? "on" : null)"
-                        @onclick="() => ToggleSongType(captured)">@L[captured.ToString()]</button>
+                        @onclick="() => ToggleSongType(captured)">@L[SongTypeText.Name(captured)]</button>
             }
         </div>
     </div>
@@ -239,7 +240,7 @@
                             {
                                 <MudItem xs="4">
                                     <MudNumericField T="int?" Min="0" Value="Settings.ChartTypeMinimums[kv.Key]"
-                                                     ValueChanged="v => SetChartTypeMinimum(kv.Key, v)" Label="@kv.Key.ToString()"
+                                                     ValueChanged="v => SetChartTypeMinimum(kv.Key, v)" Label="@L[kv.Key.ToString()]"
                                                      Clearable="true" HideSpinButtons="true"></MudNumericField>
                                 </MudItem>
                             }
@@ -367,7 +368,7 @@
                                Label="@L["Results Order"]" Dense="true" Variant="Variant.Outlined" Margin="Margin.Dense">
                         @foreach (var option in Enum.GetValues<RandomSettings.ResultsOrdering>())
                         {
-                            <MudSelectItem T="RandomSettings.ResultsOrdering" Value="option">@L[option.ToString()]</MudSelectItem>
+                            <MudSelectItem T="RandomSettings.ResultsOrdering" Value="option">@OrderText(option)</MudSelectItem>
                         }
                     </MudSelect>
                 </div>
@@ -417,6 +418,16 @@
     private static readonly MixEnum[] DrawableMixes = Enum.GetValues<MixEnum>()
         .OrderByDescending(m => m.DisplayOrder())
         .ToArray();
+
+    private string OrderText(RandomSettings.ResultsOrdering order)
+    {
+        return order switch
+        {
+            RandomSettings.ResultsOrdering.IncreasingLevel => L["Increasing Level"],
+            RandomSettings.ResultsOrdering.DecreasingLevel => L["Decreasing Level"],
+            _ => L["Randomized"]
+        };
+    }
 
     private bool SinglesOn => Settings.LevelWeights.Any(kv => kv.Value > 0);
     private bool DoublesOn => Settings.DoubleLevelWeights.Any(kv => kv.Value > 0);

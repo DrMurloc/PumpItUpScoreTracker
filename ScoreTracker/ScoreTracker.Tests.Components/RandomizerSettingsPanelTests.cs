@@ -56,6 +56,30 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "DRAWSET-007")]
+    public void TheSongTypesReadAsWords()
+    {
+        var cut = Render(new RandomSettings());
+
+        Assert.Equal(new[] { "Arcade", "Short Cut", "Full Song", "Remix" },
+            cut.FindAll(".rand-song-chips button").Select(b => b.TextContent.Trim()));
+    }
+
+    [Theory]
+    [InlineData(RandomSettings.ResultsOrdering.Randomized, "Randomized")]
+    [InlineData(RandomSettings.ResultsOrdering.IncreasingLevel, "Increasing Level")]
+    [InlineData(RandomSettings.ResultsOrdering.DecreasingLevel, "Decreasing Level")]
+    [Trait("Verifies", "DRAWSET-017")]
+    public async Task TheResultOrdersReadAsWords(RandomSettings.ResultsOrdering order, string words)
+    {
+        var cut = Render(new RandomSettings { Ordering = order });
+
+        await cut.Find(".rand-advanced-toggle").ClickAsync(new MouseEventArgs());
+
+        Assert.Contains(words, cut.FindComponent<MudSelect<RandomSettings.ResultsOrdering>>().Markup);
+    }
+
+    [Fact]
     [Trait("Verifies", "DRAWSET-006")]
     public async Task TogglingSinglesOnWritesAContiguousDefaultRange()
     {

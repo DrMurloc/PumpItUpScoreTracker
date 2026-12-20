@@ -133,7 +133,6 @@ whatever the language, and song, chart, artist, community, player and mix names 
 | "Something went wrong running that command." |
 | the reply that tells an unlinked player to link their Discord account (see BOT-015) |
 | `/piu calc`'s line about the next letter (see BOT-011) |
-| the `/piu link-server` replies ROLES-001 marks |
 
 #### Scenario: a player on Automatic
 - **GIVEN** PlayerTwo's Discord account is linked, their Language is Automatic, and their Discord is set to Spanish (Latin America)
