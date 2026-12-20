@@ -7,10 +7,11 @@ claims:
 
 ## Purpose
 
-A song's **channel** is the folder it sits in on a mix's song select: Original, K-Pop, World Music, J-Music or Xross.
-(This is the song's channel; a Discord channel that receives posts is another thing, with its own spec.) PIU Scores
-keeps a song's channel per mix, because the set of channels a mix offers changes - Phoenix 2 folded J-Music into World
-Music, so one song can read J-Music on Phoenix and World Music on Phoenix 2. This spec says which channels exist and how
+A song's **channel** is the folder it sits in on a mix's song select: Original, K-Pop, World Music, J-Music, Xross or
+R!SE Vol.1. (This is the song's channel; a Discord channel that receives posts is another thing, with its own spec.)
+PIU Scores keeps a song's channel per mix, because the set of channels a mix offers changes - Phoenix 2 folded J-Music
+into World Music, so one song can read J-Music on Phoenix and World Music on Phoenix 2, and R!SE Vol.1 is Phoenix 2's
+alone: the songs from RISE that a linked Steam account opens on the arcade. This spec says which channels exist and how
 they are named, what a song's channel on a mix is and when it is unknown, how the maintainer gives a new song its
 channel, and where players and tools meet it: the Channel filter and fact on the chart pages, the export, the
 randomizer's Channels row, and the API's `GET api/v2/channels`, `channel` fields and `channel` filter. How the API reads
@@ -19,8 +20,8 @@ search (see CHARTS-006), the export and the Bulk Add Charts page (see BULKADD-00
 
 ## Requirements
 
-### Requirement: CHANNEL-001 Five channels, in the game's order
-There MUST be exactly the five channels in the table, and the Channel filter on `/Charts`, the randomizer's Channels
+### Requirement: CHANNEL-001 Six channels, in the game's order
+There MUST be exactly the six channels in the table, and the Channel filter on `/Charts`, the randomizer's Channels
 row and `GET api/v2/channels` MUST list them in the table's order, which is the game's own. Each channel MUST have the
 token the API and the chart search address take, and the name the site prints; the printed name MUST read as the
 table says in every language, Murloc's being its own.
@@ -32,10 +33,11 @@ table says in every language, Murloc's being its own.
 | 3 | `WorldMusic` | World Music | Olbrg Mlurg |
 | 4 | `JMusic` | J-Music | Ogla Mlurg |
 | 5 | `Xross` | Xross | Blorgrl |
+| 6 | `RiseVol1` | R!SE Vol.1 | R!SE Glr.1 |
 
 #### Scenario: the names in Korean
 - **GIVEN** PlayerOne's saved Language is 한국어
-- **WHEN** they open the Channel filter on `/Charts` for a mix whose songs sit in all five channels
+- **WHEN** they open the Channel filter on `/Charts` for Phoenix, whose songs sit in the first five channels
 - **THEN** the chips read Original, K-Pop, World Music, J-Music and Xross, in that order, each with its count
 
 ### Requirement: CHANNEL-002 A song's channel belongs to one mix, and an unknown channel is absence
@@ -71,9 +73,9 @@ and the randomizer's Channels row are not shown, `GET api/v2/channels` answers a
 `channel` token (see CHANNEL-009).
 
 #### Scenario: Phoenix 2 has no J-Music
-- **GIVEN** no Phoenix 2 song carries J-Music, and Phoenix 2's songs carry the other four channels
+- **GIVEN** no Phoenix 2 song carries J-Music, and Phoenix 2's songs carry the other five channels
 - **WHEN** a tool calls `GET api/v2/channels?mix=Phoenix2`
-- **THEN** the list holds Original, KPop, WorldMusic and Xross, in that order, and no JMusic
+- **THEN** the list holds Original, KPop, WorldMusic, Xross and RiseVol1, in that order, and no JMusic
 
 #### Scenario: two charts of one song
 - **GIVEN** the only K-Pop song on Phoenix has two charts there
@@ -90,8 +92,8 @@ replace it rather than add a second.
 | `channel` in the batch | The song |
 |---|---|
 | a token in any letter case, spaces around it ignored: `KPop`, `kpop`, ` WorldMusic ` | carries that channel on Phoenix 2 |
-| missing, empty or only spaces | imports with no channel, with the warning `"channel" is missing — the song imports with no channel (one of: Original, KPop, WorldMusic, JMusic, Xross).` |
-| a printed name (`K-Pop`), a number written as text (`"2"`) or any other text | imports with no channel, with the warning `"channel" value '<value>' is not a channel — the song imports with no channel (one of: Original, KPop, WorldMusic, JMusic, Xross).` |
+| missing, empty or only spaces | imports with no channel, with the warning `"channel" is missing — the song imports with no channel (one of: Original, KPop, WorldMusic, JMusic, Xross, RiseVol1).` |
+| a printed name (`K-Pop`), a number written as text (`"2"`) or any other text | imports with no channel, with the warning `"channel" value '<value>' is not a channel — the song imports with no channel (one of: Original, KPop, WorldMusic, JMusic, Xross, RiseVol1).` |
 | a bare number (`2`), not text | the whole song cannot be read (see BULKADD-005) |
 
 #### Scenario: a printed name in the batch
@@ -121,15 +123,15 @@ offers none. It MUST take the credentials, the required `mix` and the conditiona
 |---|---|
 | `name` | the token, the value the `channel` parameter takes: `KPop` |
 | `displayName` | the printed name, in English: `K-Pop` |
-| `sortOrder` | the channel's place in the game's order: 0, 10, 20, 30 or 40 for Original, KPop, WorldMusic, JMusic and Xross |
+| `sortOrder` | the channel's place in the game's order: 0, 10, 20, 30, 40 or 50 for Original, KPop, WorldMusic, JMusic, Xross and RiseVol1 |
 | `songCount` | how many of the mix's songs sit in it |
 | `chartCount` | how many of the mix's charts sit in it |
 
 #### Scenario: Phoenix 2's channels
-- **GIVEN** Phoenix 2's songs carry Original, K-Pop, World Music and Xross
+- **GIVEN** Phoenix 2's songs carry Original, K-Pop, World Music, Xross and R!SE Vol.1
 - **WHEN** a tool calls `GET api/v2/channels?mix=Phoenix2`
-- **THEN** `data` holds four rows whose `sortOrder` values are 0, 10, 20 and 40
-- **AND** `limit` and `total` are both 4 and `next` is null
+- **THEN** `data` holds five rows whose `sortOrder` values are 0, 10, 20, 40 and 50
+- **AND** `limit` and `total` are both 5 and `next` is null
 
 ### Requirement: CHANNEL-007 Chart and song rows carry the song's channel on the mix
 Every chart row of `GET api/v2/charts`, `GET api/v2/charts/{chartId}` and `GET api/v2/charts/random`, and every song row

@@ -6,7 +6,8 @@ public enum Channel
     KPop,
     WorldMusic,
     JMusic,
-    Xross
+    Xross,
+    RiseVol1
 }
 
 [ExcludeFromCodeCoverage]
@@ -21,6 +22,7 @@ public static class ChannelHelperMethods
             Channel.WorldMusic => "World Music",
             Channel.JMusic => "J-Music",
             Channel.Xross => "Xross",
+            Channel.RiseVol1 => "R!SE Vol.1",
             _ => channel.ToString()
         };
     }

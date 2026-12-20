@@ -52,7 +52,7 @@ the player's own scores or lists MUST be ignored for a visitor who is not signed
 | `Type` | chart types: `Single`, `Double`, `SinglePerformance`, `DoublePerformance`, `CoOp`, `HalfDouble` |
 | `CoOp` | co-op player counts, 2 to 5 |
 | `SongType` | `Arcade`, `ShortCut`, `FullSong`, `Remix` |
-| `Channel` | `Original`, `KPop`, `WorldMusic`, `JMusic`, `Xross` |
+| `Channel` | `Original`, `KPop`, `WorldMusic`, `JMusic`, `Xross`, `RiseVol1` |
 | `Artist`, `StepArtist` | song artists and step artists, by name |
 | `BpmMin`, `BpmMax`, `NpsMin`, `NpsMax` | BPM and NPS ranges |
 | `NoteMin`, `NoteMax` | the note count range |

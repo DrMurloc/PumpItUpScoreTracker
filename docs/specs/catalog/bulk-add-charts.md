@@ -46,7 +46,7 @@ around it, a blank one counting as missing, and trailing commas and comments (`/
 | `minBpm`, `maxBpm` | yes, both | numbers above 0, `maxBpm` not below `minBpm`; fractions allowed, the catalog keeping two decimal places | the song's BPM |
 | `durationSeconds` | yes | a whole number from 1 to 3600 | the song's length |
 | `imageUrl` | yes | an absolute `http` or `https` address | the song's jacket (see BULKADD-011) |
-| `channel` | no | a channel token, read as CHANNEL-004 says: `Original`, `KPop`, `WorldMusic`, `JMusic` or `Xross` | the song's channel on Phoenix 2; missing, or text that names no channel, is a warning and the song gets no channel, while a bare JSON number fails the song's read (see BULKADD-005) |
+| `channel` | no | a channel token, read as CHANNEL-004 says: `Original`, `KPop`, `WorldMusic`, `JMusic`, `Xross` or `RiseVol1` | the song's channel on Phoenix 2; missing, or text that names no channel, is a warning and the song gets no channel, while a bare JSON number fails the song's read (see BULKADD-005) |
 | `charts` | yes | at least one chart (see BULKADD-003) | the song's charts |
 
 #### Scenario: a song with its BPM range upside down
