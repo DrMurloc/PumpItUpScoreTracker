@@ -309,6 +309,7 @@ the maintainer opens the admin home by its address. Another viewer who opens one
 | `/Admin/Comments` | is sent to the home page | cannot use it |
 | `/Admin/Translations` | is sent to the home page | cannot use it |
 | `/Admin/Seasons` | is sent to the home page | cannot use it |
+| `/Admin/Toggles` | is sent to the home page | cannot use it |
 | `/Admin/CommunityTools` | sees "Admins only" and nothing else | sees "Admins only" and nothing else |
 
 #### Scenario: a player opens the admin home
@@ -328,6 +329,7 @@ requirement named beside it.
 | Reported comments | `/Admin/Comments` | CMOD-009 |
 | Translations | `/Admin/Translations` | XLATE-015 |
 | Seasons | `/Admin/Seasons` | SEASON-012 |
+| Toggles | `/Admin/Toggles` | TOGGLE-004 |
 | Bulk Add Charts, under Create Song | `/Admin/BulkAddCharts` | BULKADD-001 |
 
 #### Scenario: opening the moderation queue

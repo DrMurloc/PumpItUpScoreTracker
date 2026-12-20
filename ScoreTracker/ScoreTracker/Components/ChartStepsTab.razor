@@ -25,11 +25,8 @@
         </div>
     </div>
     <div class="stepchart-chips" data-stepchart-chips></div>
-    @if (CommentsVisible)
-    {
-        <StepChartCommentPanel ChartId="Chart.Id" Mix="Mix" Active="Active" OnOpenThread="OnOpenThread"
-                               @key="(Chart.Id, nameof(StepChartCommentPanel))"></StepChartCommentPanel>
-    }
+    <StepChartCommentPanel ChartId="Chart.Id" Mix="Mix" Active="Active" OnOpenThread="OnOpenThread"
+                           @key="(Chart.Id, nameof(StepChartCommentPanel))"></StepChartCommentPanel>
     <div class="stepchart-viewer">
         <div class="stepchart-scroll" data-stepchart-scroll tabindex="0" aria-label="@L["Step chart"]"></div>
         <div class="stepchart-minicol">
@@ -46,8 +43,6 @@
     [Parameter] public string Visibility { get; set; } = "StepsOnly";
 
     [Parameter] public bool Active { get; set; }
-
-    [Parameter] public bool CommentsVisible { get; set; }
 
     [Parameter] public EventCallback<(Guid CommentId, CommentAudience Audience)> OnOpenThread { get; set; }
 

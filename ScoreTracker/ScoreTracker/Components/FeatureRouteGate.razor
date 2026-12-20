@@ -1,0 +1,24 @@
+@namespace ScoreTracker.Web.Components
+@using System.Reflection
+@inject FeatureGate Features
+@inject NavigationManager Nav
+
+@if (_open)
+{
+    @ChildContent
+}
+
+@code {
+    [Parameter] [EditorRequired] public Type PageType { get; set; } = null!;
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private bool _open;
+
+    protected override void OnParametersSet()
+    {
+        var toggle = PageType.GetCustomAttribute<BehindToggleAttribute>()?.Toggle;
+        _open = toggle == null || Features.IsOn(toggle.Value);
+        if (!_open) Nav.NotFound();
+    }
+}

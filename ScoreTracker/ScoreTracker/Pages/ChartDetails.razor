@@ -156,11 +156,8 @@
                     </div>
                 </div>
                 <div class="stepchart-chips" data-stepchart-chips></div>
-                @if (CommentsVisible)
-                {
-                    <StepChartCommentPanel @rendermode="RenderModes.Interactive" ChartId="_chart.Id" Mix="_chart.Mix"
-                                           OpensDialog="true" @key="(_chart.Id, nameof(StepChartCommentPanel))"></StepChartCommentPanel>
-                }
+                <StepChartCommentPanel @rendermode="RenderModes.Interactive" ChartId="_chart.Id" Mix="_chart.Mix"
+                                       OpensDialog="true" @key="(_chart.Id, nameof(StepChartCommentPanel))"></StepChartCommentPanel>
                 <div class="stepchart-viewer">
                     <div class="stepchart-scroll" data-stepchart-scroll tabindex="0" aria-label="@L["Step chart"]"></div>
                     <div class="stepchart-minicol">
@@ -216,7 +213,6 @@
 @inject IUiSettingsAccessor UiSettings
 @inject ChartUrlResolver UrlResolver
 @inject NavigationManager Nav
-@inject IOptions<ChartCommentsConfiguration> Comments
 @code {
     private static string Stamp(VersionStamp stamp)
     {
@@ -241,9 +237,6 @@
         Array.Empty<TierListChartCard.CardSkillChip>();
     private ChartPumbilityPresenceRecord? _presence;
 
-
-    private bool CommentsVisible => Comments.Value.Enabled ||
-                                    (CurrentUser.IsLoggedIn && CurrentUser.User.IsAdmin);
 
     private PopulationVerdict? Population => _facets.OfType<PopulationVerdict>().FirstOrDefault();
     private HistoryVerdict? History => _facets.OfType<HistoryVerdict>().FirstOrDefault();

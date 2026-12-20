@@ -8,7 +8,7 @@ prefix: NOTE
 A personal note is something a signed-in player writes on a chart for themselves alone: a reminder of which foot
 leads a drill, or where to breathe before a hold. Notes live beside a chart's comments, on the `Notes` chip of the
 Comments tab and as `Personal Notes` on the step chart's comment panel, wherever the chart details dialog offers
-those (see DETAILS-008 and DETAILS-009). A note is the one thing a player writes on a chart that nobody else ever
+those (see DETAILS-008). A note is the one thing a player writes on a chart that nobody else ever
 reads: it has none of a comment's public side - no votes, replies, reports, moderators or translation - and a
 content-locked account keeps writing them. What a comment on the `Public` chip or a community's chip reaches, and
 everything else the Comments tab does, belongs to the chart comments spec (see COMMENT-002); how the step chart shows

@@ -16,7 +16,6 @@ public static class SeasonsRegistrationExtensions
         services.AddSingleton<IDbModelContribution, SeasonsModelContribution>();
         services.AddTransient<ISeasonRepository, EFSeasonRepository>();
         services.AddTransient<ISeasonReader, EFSeasonRepository>();
-        services.AddScoped<ISeasonsUiGate, SeasonsUiGate>();
         return services;
     }
 

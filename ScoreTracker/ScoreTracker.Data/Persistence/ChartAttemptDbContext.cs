@@ -28,6 +28,7 @@ public sealed class ChartAttemptDbContext : DbContext
     public DbSet<UserApiTokenEntity> UserApiToken { get; set; }
     public DbSet<CountryEntity> Country { get; set; }
     public DbSet<ChartLetterDifficultyEntity> ChartLetterDifficulty { get; set; }
+    public DbSet<FeatureToggleEntity> FeatureToggle { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -78,6 +79,7 @@ public sealed class ChartAttemptDbContext : DbContext
             .HasDefaultValue(TimeSpan.FromMinutes(0))
             .HasConversion<long>();
         builder.Entity<UserEntity>().ToTable("User");
+        builder.Entity<FeatureToggleEntity>().ToTable("FeatureToggle");
 
         builder.Entity<ExternalLoginEntity>().ToTable("ExternalLogin")
             .HasKey(e => new { e.LoginProvider, e.ExternalId });

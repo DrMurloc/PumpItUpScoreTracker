@@ -80,7 +80,6 @@ builder.Services.AddCors(o =>
 });
 builder.Services.Configure<DiscordConfiguration>(builder.Configuration.GetSection("Discord"));
 builder.Services.Configure<DevAuthConfiguration>(builder.Configuration.GetSection("DevAuth"));
-builder.Services.Configure<ChartCommentsConfiguration>(builder.Configuration.GetSection("ChartComments"));
 builder.Services.Configure<ScoreTracker.Data.Configuration.ClaudeApiConfiguration>(
     builder.Configuration.GetSection("ClaudeApi"));
 builder.Services.Configure<ProdSyncConfiguration>(builder.Configuration.GetSection("ProdSync"));
@@ -88,8 +87,6 @@ builder.Services.Configure<ScoreTracker.CommunityTools.Wiring.CommunityToolsConf
     builder.Configuration.GetSection(
         ScoreTracker.CommunityTools.Wiring.CommunityToolsConfiguration.SectionName));
 builder.Services.Configure<PiuGameConfiguration>(builder.Configuration.GetSection("PiuGame"));
-builder.Services.Configure<ScoreTracker.Seasons.Wiring.SeasonsConfiguration>(
-    builder.Configuration.GetSection("Seasons"));
 builder.Services.Configure<ScoreTracker.Translations.Wiring.TranslationsConfiguration>(
     builder.Configuration.GetSection("Translations"));
 builder.Services.Configure<PiuCenterConfiguration>(builder.Configuration.GetSection("PiuCenter"));
@@ -258,6 +255,7 @@ builder.Services.AddLocalization(options => options.ResourcesPath = "Resources")
 builder.Services.AddScoped<IStringLocalizer<App>, StringLocalizer<App>>();
 builder.Services.AddScoped<ChartScoringLevels>();
 builder.Services.AddScoped<DifficultyGlow>();
+builder.Services.AddScoped<FeatureGate>();
 builder.Services.AddScoped<PageDockService>();
 builder.Services.AddScoped<ShellContext>();
 builder.Services.AddScoped<ShellModelFactory>();

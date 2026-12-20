@@ -20,7 +20,7 @@ Stages 1 to 3 are in [scoping.md](scoping.md), and the owner gates each one. Fro
 
 **Where it lives:** outside this repo, which is public. `CLAUDE.md` ("Ticket skills") says where. An epic's folder holds `epic.md`, a file per ticket, the approved mocks, the specs and the ADR until a ticket carries them in, `run-log.md` and `wrap-up.md`. Write a decision there when it's made; the chat gets compacted.
 
-**The toggle:** whatever players would see as new sits behind one, made by the first ticket. If the site has no toggles yet, building them is the first ticket. Dark is nobody, Semi-Dark is the owner, Live is everyone. It starts Semi-Dark, and only the owner flips it. It hides what players see, at the page, the menu, the widget or the post. Imports and changes to data aren't hidden.
+**The toggle:** whatever players would see as new sits behind one: a member of `FeatureToggle` that the first ticket adds, three at most at a time ([feature-toggles.md](../../../docs/specs/shell/feature-toggles.md)). Dark is nobody, Semi-Dark is the owner, Live is everyone. It starts Semi-Dark, and only the owner flips it, on `/Admin/Toggles`. It hides what players see, at the page, the menu, the widget or the post. Imports and changes to data aren't hidden.
 
 ## Working software
 
@@ -61,7 +61,7 @@ One builder makes every fix on the last ticket's pull request, brings the specs 
 
 ## Going live
 
-On "make it live", one pull request finds every text with no language entry and adds it to all nine, and corrects the docs the work made untrue. The words stay as approved. `docs/ARCHITECTURE.md`, the architecture part of `CLAUDE.md` and the UX guidelines are the owner's: propose the words, don't change them. Once that's deployed, the owner flips the toggle.
+On "make it live", one pull request deletes the epic's line in `WaitingForLanguages` (`LocalizationKeyTests`), which makes the check list every text with no language entry, and adds those to all nine, and corrects the docs the work made untrue. The words stay as approved. `docs/ARCHITECTURE.md`, the architecture part of `CLAUDE.md` and the UX guidelines are the owner's: propose the words, don't change them. Once that's deployed, the owner flips the toggle.
 
 When the owner says it's done: one pull request takes the toggle out and moves the ADR to `docs/adr/archive/`. Then close the tickets, file the epic's folder with the finished ones, and remove the worktrees after a look at each.
 

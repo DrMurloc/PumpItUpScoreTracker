@@ -265,4 +265,5 @@ partial backup). Leave them alone. The `scores.Ucs*_archived` tables predate thi
 | Table | Purpose |
 |---|---|
 | `dbo.__EFMigrationsHistory` | EF Core's applied-migrations ledger |
+| `scores.FeatureToggle` | One row per feature toggle the owner has flipped: `Name` (the `FeatureToggle` member), `State` (`Dark`, `SemiDark` or `Live`), `ChangedAt`. A toggle with no row is Semi-Dark, and a row whose toggle was taken out is ignored |
 | `HangFire.*` | Hangfire's job storage — **auto-created by Hangfire, not EF-managed**. Never add EF entities for these; recurring schedules live here and survive restarts |

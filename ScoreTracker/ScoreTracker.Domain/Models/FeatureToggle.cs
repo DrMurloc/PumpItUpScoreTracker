@@ -1,0 +1,26 @@
+using System.Reflection;
+
+namespace ScoreTracker.Domain.Models;
+
+public enum FeatureToggle
+{
+    [FeatureToggleInfo("Phoenix 2 seasons")]
+    Seasons
+}
+
+[AttributeUsage(AttributeTargets.Field)]
+public sealed class FeatureToggleInfoAttribute(string title) : Attribute
+{
+    public string Title { get; } = title;
+
+    public string? Adr { get; init; }
+}
+
+public static class FeatureToggleHelpers
+{
+    public static FeatureToggleInfoAttribute Info(this FeatureToggle toggle)
+    {
+        return typeof(FeatureToggle).GetField(toggle.ToString())?.GetCustomAttribute<FeatureToggleInfoAttribute>()
+               ?? throw new InvalidOperationException($"{toggle} has no {nameof(FeatureToggleInfoAttribute)}.");
+    }
+}

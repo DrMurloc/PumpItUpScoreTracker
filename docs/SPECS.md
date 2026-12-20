@@ -81,6 +81,8 @@ spec.)
 - **One name per setting.** A rule a configuration setting switches opens with a Where clause naming the
   setting the way every other spec names it: *Where recurring jobs are parked (`PreventRecurringJobs`)*.
   A spec never says whether a setting is on anywhere.
+- **A feature toggle is not a setting.** A feature's spec describes it as if it were Live and never mentions
+  its toggle ([feature-toggles.md](specs/shell/feature-toggles.md)), so taking a toggle out changes no spec.
 - **Other systems are named only where the feature works with them,** in one sentence saying that
   system's behavior is not described here (the official PIU site, Discord, YouTube).
 - **Synthetic values** in every example: invented players, communities and scores, `example.com`

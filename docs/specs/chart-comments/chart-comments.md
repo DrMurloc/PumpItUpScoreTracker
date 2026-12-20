@@ -11,7 +11,7 @@ notes there that only they can read (see NOTE-001). Players post, reply, edit, d
 after agreeing once to the comment rules, and a player with a private profile confirms what a public comment will
 show of them before their first one. This spec states which audiences a player may read and post to, how a thread is
 ordered and shown, what a comment shows of its author, how a deleted comment shows, and what leaving or deleting a
-community does to its comments. When the tab is offered is the chart details spec's (see DETAILS-008, DETAILS-009);
+community does to its comments. Who the tab is offered to is the chart details spec's (see DETAILS-008);
 what a merge and the account purge do to a player's comments are MERGE-010's, PURGE-004's and PURGE-005's. Personal
 notes, links in comments, reports and removal, comments on a second of the step chart and reading a comment in your
 own language each have a spec of their own.
@@ -79,16 +79,6 @@ delete, a report or a vote; a vote count MUST show as an inert number. An empty 
 - **WHEN** a visitor who is not signed in opens its `Comments` tab
 - **THEN** the tab reads "Nothing here yet."
 - **AND** no composer is shown
-
-### Requirement: COMMENT-005 The maintainer is told the tab is a preview
-Where chart comments are switched off (`ChartComments:Enabled`), the `Comments` tab MUST tell the maintainer
-"Comments are switched off. You can see this tab because you're the site admin — nobody else has it." above the
-thread; where they are switched on it MUST NOT.
-
-#### Scenario: the maintainer's preview
-- **GIVEN** chart comments are switched off
-- **WHEN** the maintainer opens a chart's `Comments` tab
-- **THEN** the notice "Comments are switched off. You can see this tab because you're the site admin — nobody else has it." is shown
 
 ### Requirement: COMMENT-006 Top or Newest, and replies in the order they were written
 A thread MUST list its comments in the order chosen under `Sort` - `Top` when the tab opens, by `Helpful` votes, most

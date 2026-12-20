@@ -162,23 +162,6 @@ public sealed class ChartCommentsTabTests : TestContext
     }
 
     [Fact]
-    [Trait("Verifies", "COMMENT-005")]
-    public void TheAdminIsToldWhyTheTabIsThereWhileTheFlagIsOff()
-    {
-        var page = RenderComponent<ChartCommentsTab>(p => p
-            .Add(c => c.ChartId, Chart).Add(c => c.Active, true).Add(c => c.AdminPreview, true));
-
-        Assert.NotEmpty(page.FindAll("[data-testid='cmt-admin-preview']"));
-    }
-
-    [Fact]
-    [Trait("Verifies", "COMMENT-005")]
-    public void OnceTheFlagIsOnNobodyIsToldAnything()
-    {
-        Assert.Empty(Render().FindAll("[data-testid='cmt-admin-preview']"));
-    }
-
-    [Fact]
     [Trait("Verifies", "CMOD-001")]
     [Trait("Verifies", "COMMENT-018")]
     public void SomebodyElsesCommentCarriesReportAndOnlyReport()
