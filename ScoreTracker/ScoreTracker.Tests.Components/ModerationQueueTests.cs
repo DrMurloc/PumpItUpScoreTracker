@@ -56,7 +56,6 @@ public sealed class ModerationQueueTests : TestContext
         Services.AddSingleton(_mediator.Object);
         Services.AddSingleton(_currentUser.Object);
         Services.AddSingleton(_uiSettings.Object);
-        Services.AddSingleton(Options.Create(new ChartCommentsConfiguration()));
         Services.AddSingleton<IStringLocalizer<App>>(new PassThroughLocalizer());
         Services.AddScoped<ChartScoringLevels>();
         Services.AddHardmodeStub();

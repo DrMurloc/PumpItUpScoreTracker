@@ -6,8 +6,8 @@ prefix: STEPCMT
 ## Purpose
 
 A comment or a personal note can point at one second of a chart. Wherever a chart's step chart carries the comment
-panel - the Step chart section of the chart page (see CPAGE-015, CPAGE-016) and the `Steps` tab of the Chart Details
-dialog (see DETAILS-008, DETAILS-009) - each comment that points at a second shows as a comment marker beside the
+panel - the Step chart section of the chart page (see CPAGE-015) and the `Steps` tab of the Chart Details dialog (see
+DETAILS-008) - each comment that points at a second shows as a comment marker beside the
 arrows and as a dot on the whole-chart map, and a panel laid over the bottom of the step chart reads the comment nearest
 the middle of the view. A signed-in player double-clicks or double-taps a spot to write about it there, and the
 Comments tab shows each such comment's second as a time chip that leads back to the step chart (see DETAILS-013). The

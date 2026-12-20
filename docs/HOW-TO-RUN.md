@@ -78,7 +78,6 @@ dotnet user-secrets set "Google:ClientId" "..." --project ScoreTracker/ScoreTrac
 | `Sendgrid:ApiKey` | Admin notification emails | [SendGrid](https://sendgrid.com/) account | Sends fail quietly at the call site; nothing else affected |
 | `AzureBlob:ConnectionString` | Photo uploads (tournament verification, qualifiers) | See below | Defaults to the Azurite emulator connection string |
 | `PiuGame:ServiceUsername` / `PiuGame:ServicePassword` | The Phoenix 2 leaderboard import (the P2 site's ranking pages are login-gated, unlike Phoenix) | A **dedicated dummy AM.PASS account** — never a real player's; automated logins run on it weekly | The Phoenix 2 import job fails loudly naming these keys; everything else unaffected |
-| `Seasons:EnableUI` | The seasonal view for non-admin accounts | Not a credential — `true` or `false` | Off for everyone but admins, who see the seasonal surfaces regardless |
 
 All of these are **bring-your-own credentials**: if you want to test a feature that needs one, create your own (Discord application, Google OAuth client, Meta app, SendGrid account, storage account). No credentials are provided for local development — production ones are not shared.
 
@@ -99,13 +98,11 @@ Caveat: uploaded-image *URLs* are currently hardcoded to the production CDN host
 ### Other knobs
 
 - `PreventRecurringJobs=true` (already set in `appsettings.Development.json`) parks the [Hangfire recurring jobs](SCHEDULED-JOBS.md) on a yearly Jan-1 schedule so they never fire on their own locally — but they still appear in the `/hangfire` dashboard (admin only), where **Trigger now** runs any of them by hand. Remove the flag if you want a job on its real cadence.
-- `ChartComments:Enabled` gates the chart Comments tab, and is **off unless something turns it on** — `appsettings.json` declares it `false` so the key is findable, and an absent section reads false anyway. To see comments locally, set it in AppHost user-secrets like any other forwarded section:
+- **A feature behind a toggle** shows only to the owner's account until it is Live (see [feature-toggles.md](specs/shell/feature-toggles.md)). To see one on a local database, set it Live in `scores.FeatureToggle` - insert a row, or update the one that's there - and restart the app:
 
-  ```bash
-  dotnet user-secrets set "ChartComments:Enabled" "true" --project ScoreTracker/ScoreTracker.AppHost
+  ```sql
+  INSERT INTO scores.FeatureToggle (Name, State, ChangedAt) VALUES ('Seasons', 'Live', SYSDATETIMEOFFSET())
   ```
-
-  It is forwarded rather than set with `WithEnvironment` deliberately: environment variables are read *after* user-secrets, so hard-coding it in the AppHost would override the setting it is meant to be controlled by. In production it is an App Service application setting, `ChartComments__Enabled` (double underscore). The site admin sees comments either way — that is what makes the gated period useful rather than merely quiet. ⚠ It governs **reading as well as writing**, so turning it on publishes everything written while it was off; clear out test comments before flipping it in production.
 
 - `ClaudeApi:ApiKey` arms the comment-translation pipeline (**spends real money** — batched Sonnet 5, ~$0.016 per comment; a rolling 30-day ceiling, `Translations:MonthlyCeilingUsd` ($30 by default), parks the submit job once it is reached). Absent means parked: comments work, nothing queues a badge, nothing is spent — the intended default. It is the same user-secrets store the ExplorationTests workbench reads, so one command arms both:
 

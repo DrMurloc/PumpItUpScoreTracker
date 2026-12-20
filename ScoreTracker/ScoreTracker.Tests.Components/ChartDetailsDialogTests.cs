@@ -42,8 +42,6 @@ public sealed class ChartDetailsDialogTests : TestContext
     private readonly Mock<IAdminNotificationClient> _notifications = new();
     private readonly Mock<IUiSettingsAccessor> _uiSettings = new();
 
-    private readonly ChartCommentsConfiguration _comments = new();
-
     public ChartDetailsDialogTests()
     {
         JSInterop.Mode = JSRuntimeMode.Loose;
@@ -83,7 +81,7 @@ public sealed class ChartDetailsDialogTests : TestContext
         localizer.Setup(l => l[It.IsAny<string>(), It.IsAny<object[]>()])
             .Returns((string key, object[] args) => new LocalizedString(key, string.Format(key, args)));
         Services.AddSingleton(localizer.Object);
-        Services.AddSingleton<IOptions<ChartCommentsConfiguration>>(Options.Create(_comments));
+        CommentsLoad();
         this.RenderInteractive();
     }
 
@@ -323,27 +321,13 @@ public sealed class ChartDetailsDialogTests : TestContext
     }
 
     [Fact]
-    [Trait("Verifies", "DETAILS-009")]
-    public void TheCommentsTabIsGatedOffByDefault()
+    [Trait("Verifies", "DETAILS-008")]
+    public void AVisitorWhoHasNotSignedInIsOfferedCommentsAsTheFirstTab()
     {
         var cut = RenderDialog(SetupChart(null));
 
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("[data-testid='cdt-tab-Leaderboard']")));
-        Assert.Empty(cut.FindAll("[data-testid='cdt-tab-Comments']"));
-    }
-
-    [Fact]
-    [Trait("Verifies", "DETAILS-009")]
-    public void TheSiteAdminSeesCommentsWithTheGateStillClosed()
-    {
-        _currentUser.Setup(u => u.IsLoggedIn).Returns(true);
-        _currentUser.Setup(u => u.User).Returns(new User(
-            Guid.Parse("E38954C4-B1B1-418A-93F6-C4B25C98B713"), Name.From("DrMurloc"), true, null,
-            new Uri("https://example.com/d.png"), Name.From("US")));
-
-        var cut = RenderDialog(SetupChart(null));
-
-        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("[data-testid='cdt-tab-Comments']")));
+        Assert.Equal("cdt-tab-Comments", cut.FindAll("[role=tab]")[0].GetAttribute("data-testid"));
     }
 
     [Fact]
@@ -447,9 +431,8 @@ public sealed class ChartDetailsDialogTests : TestContext
         Assert.Single(cut.FindAll(".stepchart-minicol"));
     }
 
-    private void CommentsOn(params CommentRecord[] anchored)
+    private void CommentsLoad(params CommentRecord[] anchored)
     {
-        _comments.Enabled = true;
         _mediator.Setup(m => m.Send(It.IsAny<GetCommentConsentQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new CommentConsentRecord(false, false));
         _mediator.Setup(m => m.Send(It.IsAny<GetChartCommentMarksQuery>(), It.IsAny<CancellationToken>()))
@@ -467,9 +450,8 @@ public sealed class ChartDetailsDialogTests : TestContext
 
     [Fact]
     [Trait("Verifies", "DETAILS-008")]
-    public async Task TheStepsTabHostsTheCommentPanelWhenCommentsAreOn()
+    public async Task TheStepsTabHostsTheCommentPanel()
     {
-        CommentsOn();
         SetupStepChart();
         var cut = RenderDialog(SetupChart(null));
 
@@ -479,24 +461,12 @@ public sealed class ChartDetailsDialogTests : TestContext
     }
 
     [Fact]
-    [Trait("Verifies", "DETAILS-009")]
-    public async Task WithCommentsOffTheStepsTabCarriesNoPanel()
-    {
-        SetupStepChart();
-        var cut = RenderDialog(SetupChart(null));
-
-        await cut.Find("[data-testid=cdt-tab-Steps]").ClickAsync(new MouseEventArgs());
-
-        Assert.Empty(cut.FindAll("[data-testid=sc-panel]"));
-    }
-
-    [Fact]
     [Trait("Verifies", "DETAILS-013")]
     [Trait("Verifies", "STEPCMT-015")]
     public async Task OpenThreadFromTheStripLandsOnTheCommentsTabFocused()
     {
         var comment = Anchored(33.45m);
-        CommentsOn(comment);
+        CommentsLoad(comment);
         SetupStepChart();
         var cut = RenderDialog(SetupChart(null));
         await cut.Find("[data-testid=cdt-tab-Steps]").ClickAsync(new MouseEventArgs());
@@ -512,7 +482,7 @@ public sealed class ChartDetailsDialogTests : TestContext
     public async Task AStripHandoffDoesNotOutliveTheOpening()
     {
         var comment = Anchored(33.45m);
-        CommentsOn(comment);
+        CommentsLoad(comment);
         SetupStepChart();
         var cut = RenderDialog(SetupChart(null));
         await cut.Find("[data-testid=cdt-tab-Steps]").ClickAsync(new MouseEventArgs());
@@ -537,7 +507,7 @@ public sealed class ChartDetailsDialogTests : TestContext
     public async Task ATimeChipInTheCommentsTabLandsOnTheStepsTab()
     {
         var comment = Anchored(33.45m);
-        CommentsOn(comment);
+        CommentsLoad(comment);
         SetupStepChart();
         var cut = RenderDialog(SetupChart(null), ChartDetailsDialog.DetailsTab.Comments);
 
@@ -551,7 +521,7 @@ public sealed class ChartDetailsDialogTests : TestContext
     public void WithoutABankedTimelineTheChipIsALabel()
     {
         var comment = Anchored(33.45m);
-        CommentsOn(comment);
+        CommentsLoad(comment);
         var cut = RenderDialog(SetupChart(null), ChartDetailsDialog.DetailsTab.Comments);
 
         Assert.Equal("span", cut.Find($"[data-testid=anchor-{comment.Id}]").TagName.ToLowerInvariant());

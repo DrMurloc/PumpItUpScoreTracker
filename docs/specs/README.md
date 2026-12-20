@@ -184,6 +184,7 @@ bounded-context folder: the spec, its prefix, and what it covers.
 *The rules every page shares: the frame, navigation, themes, language and the error pages.*
 
 - [Current mix](shell/current-mix.md) (CURMIX): the mix pill and the mix every page shows
+- [Feature toggles](shell/feature-toggles.md) (TOGGLE): unfinished features only the maintainer sees, and how they go live
 - [Languages](shell/languages.md) (LANG): which of the nine languages a page is written in
 - [Navigation](shell/navigation.md) (NAV): the app bar, the menus, the bottom nav and the admin home
 - [Page loading](shell/page-loading.md) (PAGE): the first response, the live connection, reconnecting and error pages
@@ -208,5 +209,8 @@ The append-only register of identifiers that are never used again: each requirem
 spec gets `- <ID> <former name> (removed <YYYY-MM-DD>): <reason>`, ending `. Replaced by <ID>.` where a
 new requirement replaces it, and each retired prefix gets `- <PREFIX> (retired <YYYY-MM-DD>): <reason>`.
 
+- COMMENT-005 The maintainer is told the tab is a preview (removed 2026-12-20): chart comments have no switch any more.
+- CPAGE-016 Where chart comments are off, only the maintainer sees them (removed 2026-12-20): chart comments have no switch any more.
+- DETAILS-009 Comments for the maintainer alone when comments are switched off (removed 2026-12-20): chart comments have no switch any more.
 - RAND-015 Most of the Chart Randomizer reads in English in every locale (removed 2026-12-20): its words are translated. Replaced by RAND-017.
 - SPECTATE-009 The page's words are in English in every language (removed 2026-12-20): they are translated. Replaced by SPECTATE-010.

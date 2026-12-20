@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
 using Moq;
 using MudBlazor;
 using ScoreTracker.Catalog.Contracts.Queries;
@@ -50,7 +49,6 @@ public sealed class ChallengeDialogHostTests : ComponentTestBase
         Services.AddSingleton(Mock.Of<IFileUploadClient>());
         Services.AddSingleton(Mock.Of<IBus>());
         Services.AddSingleton<ILogger<ChallengeDialogHost>>(NullLogger<ChallengeDialogHost>.Instance);
-        Services.AddSingleton<IOptions<ChartCommentsConfiguration>>(Options.Create(new ChartCommentsConfiguration()));
         Services.AddScoped<ChartCatalogCache>();
         Services.AddScoped<CommunityGlowReader>();
         this.RenderInteractive();

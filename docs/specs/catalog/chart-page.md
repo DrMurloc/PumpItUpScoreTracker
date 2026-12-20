@@ -251,25 +251,15 @@ STEPS-001), and its arrows MUST be drawn by the page's own script once the page 
 - **WHEN** the page's script has loaded
 - **THEN** the Step chart section shows the chart's arrows
 
-### Requirement: CPAGE-015 Where chart comments are on, the step chart carries them
-Where chart comments are switched on (`ChartComments:Enabled`), the Step chart section MUST carry the step chart's
-comment panel (see STEPCMT-009), and its "Open thread" MUST open the chart details dialog on its Comments tab (see
-DETAILS-010). The chart page MUST carry no comments anywhere else, so a chart without a step chart on the mix MUST show
-none on its page.
+### Requirement: CPAGE-015 The step chart carries the chart's comments
+The Step chart section MUST carry the step chart's comment panel (see STEPCMT-009), and its "Open thread" MUST open the
+chart details dialog on its Comments tab (see DETAILS-010). The chart page MUST carry no comments anywhere else, so a
+chart without a step chart on the mix MUST show none on its page.
 
 #### Scenario: a chart with no step chart
-- **GIVEN** chart comments are switched on and a chart has no step chart on Phoenix
+- **GIVEN** a chart has no step chart on Phoenix
 - **WHEN** a visitor opens its Phoenix page
 - **THEN** the page shows no comments
-
-### Requirement: CPAGE-016 Where chart comments are off, only the maintainer sees them
-Where chart comments are switched off (`ChartComments:Enabled`), the step chart's comment panel MUST be on the page
-for the signed-in maintainer alone, and for no one else.
-
-#### Scenario: a signed-in player while comments are off
-- **GIVEN** chart comments are switched off and PlayerOne, who is not the maintainer, is signed in
-- **WHEN** PlayerOne opens the page of a chart that has a step chart
-- **THEN** the Step chart section carries no comment panel
 
 ### Requirement: CPAGE-017 History lists the chart's level on every mix that carries it
 History MUST list the chart's levels across mixes (see CSTATS-016), each mix with the line the table gives, its

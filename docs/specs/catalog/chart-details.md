@@ -136,7 +136,7 @@ MUST keep every tab as it was left - a board's scope, say - until the dialog clo
 
 | Tab | Offered | Holds |
 |---|---|---|
-| `Comments` | as DETAILS-008 and DETAILS-009 say | the chart's comments and the viewer's personal notes |
+| `Comments` | always | the chart's comments and the viewer's personal notes |
 | `Leaderboard` | always | the chart's leaderboard |
 | `Chart Stats` | always | the chart's stats and the charts like it (see CSTATS-019, SIMILAR-015); opened from `/Charts`, also the chart's official popularity places where it has them (see CHARTS-019, POPULAR-017) |
 | `Steps` | when the chart has a step chart on the mix the dialog shows (see STEPS-001) | the chart's step chart |
@@ -145,29 +145,15 @@ MUST keep every tab as it was left - a board's scope, say - until the dialog clo
 #### Scenario: a signed-out visitor
 - **GIVEN** a signed-out visitor opens a chart with no step chart on the mix in view
 - **WHEN** the dialog opens
-- **THEN** the tabs read `Leaderboard` and `Chart Stats`, with no `Score History`
+- **THEN** the tabs read `Comments`, `Leaderboard` and `Chart Stats`, with no `Score History`
 
-### Requirement: DETAILS-008 Comments for everyone when comments are switched on
-Where chart comments are switched on (`ChartComments:Enabled`), the dialog MUST offer the `Comments` tab to every
-viewer, signed in or not, and the `Steps` tab MUST carry the step chart's comment panel.
+### Requirement: DETAILS-008 Comments are for everyone
+The dialog MUST offer the `Comments` tab to every viewer, signed in or not, and the `Steps` tab MUST carry the step
+chart's comment panel.
 
 #### Scenario: a signed-out visitor
-- **GIVEN** chart comments are switched on
-- **WHEN** a signed-out visitor opens a chart's details
-- **THEN** the dialog's first tab is `Comments`
-
-### Requirement: DETAILS-009 Comments for the maintainer alone when comments are switched off
-Where chart comments are switched off (`ChartComments:Enabled`), the dialog MUST offer the `Comments` tab, and the
-`Steps` tab's comment panel, to the maintainer alone, and to no other viewer.
-
-#### Scenario: a player
-- **GIVEN** chart comments are switched off
-- **WHEN** PlayerOne opens a chart's details
-- **THEN** the dialog offers no `Comments` tab
-
-#### Scenario: the maintainer
-- **GIVEN** chart comments are switched off
-- **WHEN** the maintainer opens a chart's details
+- **GIVEN** a visitor who has not signed in
+- **WHEN** they open a chart's details
 - **THEN** the dialog's first tab is `Comments`
 
 ### Requirement: DETAILS-010 The tab and board the dialog opens on
@@ -194,9 +180,9 @@ until the dialog closes.
 - **WHEN** they open a chart's details from `/Titles`
 - **THEN** the dialog opens on `Chart Stats`
 
-#### Scenario: a remembered tab the dialog no longer offers
-- **GIVEN** PlayerOne last picked `Comments` while chart comments were switched on, and they are now switched off
-- **WHEN** PlayerOne opens a chart's details
+#### Scenario: a remembered tab the chart does not have
+- **GIVEN** PlayerOne last picked `Steps`
+- **WHEN** the first details they open on `/Titles` are of a chart with no step chart on the mix in view
 - **THEN** the dialog opens on `Leaderboard`
 
 #### Scenario: from the Official Leaderboards

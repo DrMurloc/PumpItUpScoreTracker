@@ -14,8 +14,7 @@ holding "Moderate comments (remove/mute)" (see MEMBERS-003) - work their reports
 the community's Members page, remove comments from the comment's shield, and mute members so they keep reading but
 stop writing there. The maintainer works every report that reaches them on `/Admin/Comments`, removes any comment
 anywhere, and locks an account from a report instead of muting it. Reports and the shield live in a chart's Comments
-tab, which is offered as DETAILS-008 and DETAILS-009 say; the Reported comments page and section do not depend on that
-switch. How a removed comment then reads in its thread is COMMENT-017's, which comment chips a player has is
+tab, which every viewer is offered (see DETAILS-008). How a removed comment then reads in its thread is COMMENT-017's, which comment chips a player has is
 COMMENT-002's, and what the content lock does is ACCOUNT-017's.
 
 ## Requirements

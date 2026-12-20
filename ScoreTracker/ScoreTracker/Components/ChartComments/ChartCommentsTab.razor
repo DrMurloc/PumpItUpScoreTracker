@@ -26,13 +26,6 @@
     </div>
 }
 
-@if (AdminPreview)
-{
-    <MudAlert Severity="Severity.Info" Dense="true" Class="mb-2" data-testid="cmt-admin-preview">
-        @L["Comments are switched off. You can see this tab because you're the site admin — nobody else has it."]
-    </MudAlert>
-}
-
 <LinkInterstitial Url="@_pendingLink" OnDismiss="() => _pendingLink = null"></LinkInterstitial>
 
 @if (_loading)
@@ -540,8 +533,6 @@ else
     [Parameter] public Guid ChartId { get; set; }
 
     [Parameter] public bool Active { get; set; }
-
-    [Parameter] public bool AdminPreview { get; set; }
 
     [Parameter] public Guid? FocusCommentId { get; set; }
 
