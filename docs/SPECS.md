@@ -6,11 +6,14 @@ to learn what a feature does without reading its code, and AI agents build and r
 
 PIU Scores is **spec-first, and the spec wins**:
 
-- **Spec-first.** A change to what a specced feature does is written into its spec and reviewed before
-  any code is built. The code is then built on the same branch, and one pull request merges both, so
+- **Spec-first.** A change to what a specced feature does is written as a spec change before any code is
+  built, and the owner reads it with the tickets. The pull request that builds a change carries it in, so
   the specs on `main` describe the code on `main`.
 - **The spec wins.** Where the code and a spec disagree, the code is wrong. Whoever finds that outside
   their own task - a person or an agent - reports it rather than changing either side.
+- **While an epic is being built, its mocks and tickets outrank its specs.** A builder follows the mock,
+  then the ticket, then the spec. Some drift is expected, and the epic's final review brings the specs back
+  in line with what was built.
 
 **New features start as specs.** Every feature has its spec, extracted from the code by the
 `spec-extraction` skill (`.claude/skills/spec-extraction/`), and the design docs the features were planned in are
@@ -96,11 +99,12 @@ that every glob matches a file.
 
 ## How a change flows
 
-1. **Scoped** - the needs are settled. There is no branch yet.
-2. **The spec change** - the branch is cut off `main`, and the requirements the change adds, changes or
-   removes are committed there, touching `docs/specs/` only. The owner reviews them.
-3. **The build** - the code is built on that same branch, to the spec.
-4. **One pull request** merges spec and code together.
+1. **Scoped** - the needs are settled, and the mocks approved.
+2. **The spec change** - every requirement the change adds, changes or removes is written when the work is
+   cut into tickets. The owner reads them with the tickets.
+3. **The build** - each ticket's pull request carries its own part of the spec, the code, and the tests that
+   prove it.
+4. **The final review** - corrects what drifted while it was built.
 
 A change to no behavior - a refactor, a dependency bump - has no spec change. A bug fix usually adds the
 scenario that would have caught the bug, and corrects the requirement when the spec described the bug

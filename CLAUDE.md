@@ -10,14 +10,14 @@ Blazor Server + MVC API for tracking Pump It Up scores, leaderboards, tournament
 
 ## Documentation set
 
-Reader-facing docs live in `docs/` (README.md stays at the root). Keep them current **in the same PR** as the change that invalidates them:
+Reader-facing docs live in `docs/` (README.md stays at the root). A fix to something live corrects the docs it makes untrue in the same PR. An epic does that once, when it goes live, so some drift in between is fine. Specs are the exception: each ticket's PR carries its own part.
 
 - [README.md](README.md) — intro + doc index
 - [docs/HOW-TO-RUN.md](docs/HOW-TO-RUN.md) — prerequisites, Aspire local run, the /Dev/Populate harness, optional secrets
 - [docs/HOW-TO-TEST.md](docs/HOW-TO-TEST.md) — test philosophy + suite commands
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — update in the same PR that changes a structural pattern
-- [docs/CODE-MAP.md](docs/CODE-MAP.md) — where things are: the solution layout, a vertical's insides, the web app; update in the same PR that adds, moves or removes a project or folder it names
-- [docs/UX-GUIDELINES.md](docs/UX-GUIDELINES.md) — the design system (per-mix themes, color tokens, the two semantic ramps) + the numbered UX rules; update in the same PR that changes a UI pattern
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — how the code is shaped, and why. It changes only when the owner has approved the words, and so does "Architecture conventions" below
+- [docs/CODE-MAP.md](docs/CODE-MAP.md) — where things are: the solution layout, a vertical's insides, the web app
+- [docs/UX-GUIDELINES.md](docs/UX-GUIDELINES.md) — the design system (per-mix themes, color tokens, the two semantic ramps) + the numbered UX rules. It changes only when the owner has approved the words
 - [docs/DATABASE-SCHEMA.md](docs/DATABASE-SCHEMA.md) — new tables get a row
 - [docs/API.md](docs/API.md) — the API surface map; Swagger is shape truth
 - [docs/SCHEDULED-JOBS.md](docs/SCHEDULED-JOBS.md) — new recurring jobs get a row
@@ -35,10 +35,11 @@ Decision rationale for the vertical architecture is [docs/adr/ADR-001-subdomain-
 
 ### Ticket skills
 
-`.claude/skills/ticket-loop/`, `epic-run/` and `ai-review/` are the owner's workflow for ticket work: scoping, the spec, the build, the review and the wrap-up. An outside contributor's session doesn't run them.
+`.claude/skills/epic-run/` is the owner's workflow, from idea to live. A single urgent ticket is a run of one. An outside contributor's session doesn't run it.
 
-- **Where tickets live:** there is no tracker, and the owner hasn't picked a place yet. Until then a ticket is the scope agreed in the chat, and an epic run keeps its tickets in its run log. Both stay outside the repo, which is public.
-- **What a review finds never goes in the repo or on a pull request.** It goes to the owner in the chat and into the run's private notes, because a finding may be a security hole ([SECURITY.md](SECURITY.md)).
+- **Where tickets live:** outside this repo, which is public. For now that's the owner's `notes/` folder, beside the repo's main checkout: `notes/epics/<epic>/` holds an epic's tickets, mocks, waiting specs, run log and wrap-up, and a finished one moves to `notes/done/`.
+- **What a review finds never goes in the repo or on a pull request,** because a finding may be a security hole ([SECURITY.md](SECURITY.md)). It goes to the owner and into the epic's folder.
+- **During a run,** mocks and tickets outrank specs, and text hidden behind a toggle waits for its languages until the feature goes live.
 
 ## Commands
 
