@@ -140,6 +140,35 @@ public sealed class E2ESeedData
         return userId;
     }
 
+    public static readonly Guid OwnerId = Guid.Parse("E38954C4-B1B1-418A-93F6-C4B25C98B713");
+
+    public async Task<Guid> SeedOwnerAsync(CancellationToken cancellationToken = default)
+    {
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        context.User.Add(new UserEntity
+        {
+            Id = OwnerId,
+            Name = "Owner",
+            IsPublic = true,
+            ProfileImage = "https://e2e-files.invalid/avatar.png",
+            IsContentLocked = false,
+            ClaimsInvalidatedAt = new DateTimeOffset(2020, 1, 1, 0, 0, 0, TimeSpan.Zero)
+        });
+        await context.SaveChangesAsync(cancellationToken);
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"INSERT INTO [scores].[UserSettings] ([UserId], [UiSettings]) VALUES ({OwnerId}, {SeenAnnouncements})",
+            cancellationToken);
+        return OwnerId;
+    }
+
+    public async Task SeedToggleAsync(string toggle, string state, CancellationToken cancellationToken = default)
+    {
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        context.FeatureToggle.Add(new FeatureToggleEntity
+            { Name = toggle, State = state, ChangedAt = new DateTimeOffset(2026, 12, 1, 0, 0, 0, TimeSpan.Zero) });
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
     private const string SeenAnnouncements = """{"CommunityToolsAnnouncementSeen":"true"}""";
 
     public async Task SeedCultureAsync(Guid userId, string culture, CancellationToken cancellationToken = default)

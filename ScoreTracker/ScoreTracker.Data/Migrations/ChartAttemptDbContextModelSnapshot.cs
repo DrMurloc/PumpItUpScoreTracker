@@ -2009,6 +2009,25 @@ namespace ScoreTracker.Data.Migrations
                     b.ToTable("ExternalLogin", "scores");
                 });
 
+            modelBuilder.Entity("ScoreTracker.Data.Persistence.Entities.FeatureToggleEntity", b =>
+                {
+                    b.Property<string>("Name")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTimeOffset>("ChangedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.HasKey("Name");
+
+                    b.ToTable("FeatureToggle", "scores");
+                });
+
             modelBuilder.Entity("ScoreTracker.Data.Persistence.Entities.MixEntity", b =>
                 {
                     b.Property<Guid>("Id")

@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using ScoreTracker.Domain.Models;
 using Xunit;
 
 namespace ScoreTracker.Tests.ArchitectureTests;
@@ -46,6 +47,13 @@ public sealed class LocalizationKeyTests
     private static readonly Regex TextLookup = new(
         @"(?<!\w)_?(?:L|l|[Ll]ocalizer)(?:\[|\.GetString\(|\.Get\([^,""]+,)\s*(?:[^""\[\]();]*\?\s*)?" +
         $@"(?<text>{Literal})(?:\s*:\s*(?<text>{Literal}))?\s*[\],)]", RegexOptions.Compiled);
+
+    /// <summary>
+    ///     While a feature is hidden behind its toggle, its texts may wait for their languages: the epic's first ticket
+    ///     lists the folders its new pages and components go in, and going live deletes the line. Deleting it is
+    ///     what prints the list of texts to translate, and deleting the toggle without it fails the build here.
+    /// </summary>
+    private static readonly Dictionary<FeatureToggle, string[]> WaitingForLanguages = new();
 
     private static readonly Regex ShippedSource = new(
         @"^ScoreTracker/(?!ScoreTracker\.(?:Tests|ExplorationTests|AppHost)).*\.(?:cs|razor|cshtml)$",
@@ -143,7 +151,9 @@ public sealed class LocalizationKeyTests
             StringComparer.Ordinal);
         var lookups = 0;
         var violations = new List<string>();
+        var waiting = WaitingForLanguages.Values.SelectMany(folders => folders).ToArray();
         foreach (var file in SourceTree.Files().Where(f => ShippedSource.IsMatch(f))
+                     .Where(f => !waiting.Any(folder => f.StartsWith(folder, StringComparison.Ordinal)))
                      .OrderBy(f => f, StringComparer.Ordinal))
         {
             var source = SourceTree.ReadAllText(file);

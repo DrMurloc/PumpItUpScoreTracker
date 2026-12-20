@@ -1,0 +1,108 @@
+@page "/Admin/Toggles"
+@rendermode RenderModes.Interactive
+@layout AdminLayout
+@using MediatR
+@using ScoreTracker.Application.Commands
+@using ScoreTracker.Application.Queries
+@using ScoreTracker.Domain.Models
+@using ScoreTracker.Domain.Records
+@inject IMediator Mediator
+
+<PageTitle>Toggles</PageTitle>
+
+<MudBreadcrumbs Items="_crumbs" Class="pa-0 mb-2"></MudBreadcrumbs>
+<MudText Typo="Typo.h4" Class="mb-1">Toggles</MudText>
+<MudText Typo="Typo.body2" Class="mb-3">Dark: nobody sees it. Semi-Dark: only you. Live: everyone.</MudText>
+
+@if (_toggles == null)
+{
+    <MudProgressCircular Indeterminate="true" Color="Color.Primary" Size="Size.Small"/>
+}
+else
+{
+    <MudSimpleTable Dense="true" data-testid="toggles-table">
+        <thead>
+        <tr>
+            <th>Feature</th>
+            <th>State</th>
+            <th>Since</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var toggle in _toggles)
+        {
+            var row = toggle;
+            <tr data-testid="@($"toggle-{row.Toggle}")">
+                <td>@row.Toggle.Info().Title</td>
+                <td>
+                    @if (_confirming == row.Toggle)
+                    {
+                        <span class="mr-2">Show it to every player?</span>
+                        <MudButton Size="Size.Small" OnClick="() => _confirming = null">Cancel</MudButton>
+                        <MudButton Size="Size.Small" Variant="Variant.Filled" Color="Color.Error" Disabled="_busy"
+                                   OnClick="() => Set(row.Toggle, FeatureState.Live)" data-testid="toggle-go-live">Yes, go Live</MudButton>
+                    }
+                    else
+                    {
+                        @foreach (var state in States)
+                        {
+                            var choice = state;
+                            <MudButton Size="Size.Small" Color="Color.Primary" Class="mr-1" Disabled="_busy"
+                                       Variant="@(row.State == choice ? Variant.Filled : Variant.Outlined)"
+                                       OnClick="() => Press(row, choice)"
+                                       data-testid="@($"toggle-{row.Toggle}-{choice}")">@Words(choice)</MudButton>
+                        }
+                    }
+                </td>
+                <td data-testid="@($"toggle-{row.Toggle}-since")">@(row.ChangedAt?.ToString("yyyy-MM-dd") ?? "Never flipped")</td>
+            </tr>
+        }
+        </tbody>
+    </MudSimpleTable>
+}
+
+@code {
+    private static readonly FeatureState[] States = [FeatureState.Dark, FeatureState.SemiDark, FeatureState.Live];
+
+    private readonly List<BreadcrumbItem> _crumbs = [new("Admin", "/Admin"), new("Toggles", null, true)];
+    private IReadOnlyList<FeatureToggleRecord>? _toggles;
+    private FeatureToggle? _confirming;
+    private bool _busy;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _toggles = await Mediator.Send(new GetFeatureTogglesQuery());
+    }
+
+    private async Task Press(FeatureToggleRecord row, FeatureState state)
+    {
+        if (row.State == state) return;
+        if (state == FeatureState.Live)
+        {
+            _confirming = row.Toggle;
+            return;
+        }
+
+        await Set(row.Toggle, state);
+    }
+
+    private async Task Set(FeatureToggle toggle, FeatureState state)
+    {
+        _busy = true;
+        try
+        {
+            await Mediator.Send(new SetFeatureStateCommand(toggle, state));
+            _toggles = await Mediator.Send(new GetFeatureTogglesQuery());
+        }
+        finally
+        {
+            _confirming = null;
+            _busy = false;
+        }
+    }
+
+    private static string Words(FeatureState state)
+    {
+        return state == FeatureState.SemiDark ? "Semi-Dark" : state.ToString();
+    }
+}

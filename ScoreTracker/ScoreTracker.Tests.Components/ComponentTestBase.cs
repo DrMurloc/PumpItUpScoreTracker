@@ -6,6 +6,7 @@ using Moq;
 using MudBlazor;
 using MudBlazor.Services;
 using ScoreTracker.ChartIntelligence.Contracts.Queries;
+using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Web;
@@ -25,9 +26,16 @@ public abstract class ComponentTestBase : TestContext
 
     protected Mock<IHardmodeChartReader> HardmodeReader { get; } = new();
 
+    protected FakeFeatureToggles Toggles { get; } = new();
+
+    protected static User Owner { get; } = new(Guid.Parse("E38954C4-B1B1-418A-93F6-C4B25C98B713"),
+        ScoreTracker.SharedKernel.ValueTypes.Name.From("Owner"), true, null, new Uri("https://example.com/owner.png"), null);
+
     protected ComponentTestBase()
     {
         Services.AddSingleton(CurrentUser.Object);
+        Services.AddSingleton<IFeatureToggleReader>(Toggles);
+        Services.AddScoped<FeatureGate>();
         JSInterop.Mode = JSRuntimeMode.Loose;
         Services.AddMudServices(o => o.PopoverOptions.CheckForPopoverProvider = false);
 
