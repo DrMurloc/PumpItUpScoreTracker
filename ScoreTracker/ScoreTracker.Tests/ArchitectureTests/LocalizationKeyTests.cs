@@ -23,7 +23,11 @@ namespace ScoreTracker.Tests.ArchitectureTests;
 ///         Second: a key present in en-US but missing from a translated locale has the same
 ///         effect for that locale alone.
 ///     </para>
-///     Both are ratchets: a new key lands in every locale in the same pass (CLAUDE.md), and it
+///     <para>
+///         Third: a text the code looks up with no entry in any locale shows its English wording in
+///         all nine, and the two rules above only compare the files with each other.
+///     </para>
+///     All three are ratchets: a new key lands in every locale in the same pass (CLAUDE.md), and it
 ///     never differs from an existing key by case alone.
 /// </summary>
 public sealed class LocalizationKeyTests
@@ -32,6 +36,20 @@ public sealed class LocalizationKeyTests
 
     /// <summary>The Murloc joke locale. At full key parity since 2026-07-28 — see MurlocLocale below.</summary>
     private const string MurlocLocale = "en-ZW";
+
+    private const string Literal = @"""(?:[^""\\]|\\.)*""(?:\s*\+\s*""(?:[^""\\]|\\.)*"")*";
+
+    /// <summary>
+    ///     A lookup whose text is written at the call site: <c>L["…"]</c>, <c>L["…" + "…", x]</c>,
+    ///     <c>L[one ? "…" : "…"]</c>, <c>L.GetString("…")</c> and <c>_localizer.Get(culture, "…")</c>.
+    /// </summary>
+    private static readonly Regex TextLookup = new(
+        @"(?<!\w)_?(?:L|l|[Ll]ocalizer)(?:\[|\.GetString\(|\.Get\([^,""]+,)\s*(?:[^""\[\]();]*\?\s*)?" +
+        $@"(?<text>{Literal})(?:\s*:\s*(?<text>{Literal}))?\s*[\],)]", RegexOptions.Compiled);
+
+    private static readonly Regex ShippedSource = new(
+        @"^ScoreTracker/(?!ScoreTracker\.(?:Tests|ExplorationTests|AppHost)).*\.(?:cs|razor|cshtml)$",
+        RegexOptions.Compiled);
 
     /// <summary>
     ///     Every resx opens with a schema comment that contains four example
@@ -48,7 +66,7 @@ public sealed class LocalizationKeyTests
         var allowed = new HashSet<string> { "Name1", "Color1", "Bitmap1", "Icon1" };
         var violations = new List<string>();
 
-        var dir = Path.Combine(FindSolutionRoot(), "ScoreTracker", "Resources");
+        var dir = Path.Combine(SourceTree.SolutionRoot, "ScoreTracker", "Resources");
         foreach (var file in Directory.EnumerateFiles(dir, "App.*.resx").OrderBy(f => f, StringComparer.Ordinal))
         {
             var text = File.ReadAllText(file);
@@ -105,6 +123,46 @@ public sealed class LocalizationKeyTests
         }
 
         Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
+    }
+
+    /// <summary>
+    ///     A text with no entry looks fine in English, because the key is the English wording, so a
+    ///     forgotten one reaches every other language unseen. 129 had by December 2026, most of the
+    ///     Chart Randomizer's among them.
+    ///     <para>
+    ///         A key built while the app runs (<c>L[widget.NameKey]</c>, <c>L[$"…"]</c>) is outside its
+    ///         sight: whoever adds one adds its entries by hand.
+    ///     </para>
+    /// </summary>
+    [Fact]
+    [Trait("Verifies", "RAND-017")]
+    [Trait("Verifies", "SPECTATE-010")]
+    public void EveryTextInTheCodeHasAnEntry()
+    {
+        var entries = new HashSet<string>(ReadAllLocales().Single(x => x.Locale == BaseLocale).Keys,
+            StringComparer.Ordinal);
+        var lookups = 0;
+        var violations = new List<string>();
+        foreach (var file in SourceTree.Files().Where(f => ShippedSource.IsMatch(f))
+                     .OrderBy(f => f, StringComparer.Ordinal))
+        {
+            var source = SourceTree.ReadAllText(file);
+            foreach (Match lookup in TextLookup.Matches(source))
+            foreach (Capture text in lookup.Groups["text"].Captures)
+            {
+                lookups++;
+                var key = Regex.Unescape(string.Concat(Regex.Matches(text.Value, @"""((?:[^""\\]|\\.)*)""")
+                    .Select(m => m.Groups[1].Value)));
+                if (entries.Contains(key)) continue;
+
+                var line = source.AsSpan(0, text.Index).Count('\n') + 1;
+                violations.Add($"{file}:{line}: '{key}'");
+            }
+        }
+
+        Assert.True(lookups > 5000, $"Only {lookups} lookups found: the scan no longer sees the code.");
+        Assert.True(violations.Count == 0,
+            $"{violations.Count} text(s) have no entry in App.{BaseLocale}.resx, so every language shows them in English. Add each one to all nine files:{Environment.NewLine}{string.Join(Environment.NewLine, violations)}");
     }
 
     /// <summary>
@@ -195,7 +253,7 @@ public sealed class LocalizationKeyTests
 
     private static IEnumerable<(string Key, string Value)> ReadValues(string locale)
     {
-        var file = Path.Combine(FindSolutionRoot(), "ScoreTracker", "Resources", $"App.{locale}.resx");
+        var file = Path.Combine(SourceTree.SolutionRoot, "ScoreTracker", "Resources", $"App.{locale}.resx");
         return XDocument.Load(file).Root!
             .Elements("data")
             .Select(d => ((string?)d.Attribute("name"), d.Element("value")?.Value))
@@ -209,7 +267,7 @@ public sealed class LocalizationKeyTests
 
     private static IEnumerable<(string Locale, List<string> Keys)> ReadAllLocales()
     {
-        var dir = Path.Combine(FindSolutionRoot(), "ScoreTracker", "Resources");
+        var dir = Path.Combine(SourceTree.SolutionRoot, "ScoreTracker", "Resources");
         foreach (var file in Directory.EnumerateFiles(dir, "App.*.resx").OrderBy(f => f, StringComparer.Ordinal))
         {
             var locale = Path.GetFileNameWithoutExtension(file)["App.".Length..];
@@ -221,14 +279,5 @@ public sealed class LocalizationKeyTests
                 .ToList();
             yield return (locale, keys);
         }
-    }
-
-    private static string FindSolutionRoot()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "ScoreTracker.sln")))
-            dir = dir.Parent;
-        return dir?.FullName
-               ?? throw new InvalidOperationException("ScoreTracker.sln not found above test bin directory");
     }
 }

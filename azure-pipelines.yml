@@ -1,14 +1,15 @@
 # ASP.NET build + tests + gated production deploy (multi-stage YAML — no classic release pipeline)
 #
 # Stages:
-#   Build  — three parallel jobs:
+#   Build  — a small job that says what the change touches, and three more:
 #     1) Windows: build the whole solution, run unit/component/approval tests, publish the
-#        deployable Web zip + EF migration bundle into the 'drop' artifact.
+#        deployable Web zip + EF migration bundle into the 'drop' artifact. Never skips.
 #     2) Linux:   run the Testcontainers-backed integration suite against an ephemeral
 #        SQL Server 2025 instance (ubuntu-latest ships Docker + Linux containers).
 #     3) Linux:   run the Playwright E2E suite — the real web app on Kestrel against an
 #        ephemeral SQL Server, with WireMock standing in for phoenix.piugame.com.
-#   Deploy — main-branch runs only. A deployment job against the 'production' environment:
+#     2 and 3 run when the change could break what they cover, and always when code or tests change on main.
+#   Deploy — main-branch runs only, and never for a change to only docs, skills or tools. A deployment job against the 'production' environment:
 #        applies pending EF migrations (efbundle), then zip-deploys the Web app.
 #
 # The manual gate lives on the ENVIRONMENT, not in this file:
@@ -45,6 +46,42 @@ stages:
 - stage: Build
   displayName: 'Build & Test'
   jobs:
+  # Says which slow suites a change could break. They can't be narrowed by a path filter on the
+  # trigger: that skips the whole run, and with it the Windows job, which never skips - the fast
+  # suites read the docs, the specs and the language files, and SonarQube's check is required.
+  # When this can't tell, everything runs. On main a change to code or tests runs every suite,
+  # whatever it touched, because that build is the one that deploys. Tests count: when a broken
+  # test holds an app change back, the merge that fixes the test is what ships it. Docs, skills
+  # and tools have nothing to deploy, so the deploy stage skips too.
+  - job: Touched
+    displayName: 'What this change touches'
+    pool:
+      vmImage: 'ubuntu-latest'
+    steps:
+    - checkout: self
+      fetchDepth: 2
+    - bash: |
+        set -euo pipefail
+        deploy=true; integration=true; e2e=true
+        if git rev-parse --quiet --verify 'HEAD^2' > /dev/null; then
+          files=$(git diff --name-only --no-renames 'HEAD^1' HEAD)
+          pipeline=$(grep -E '^(azure-pipelines\.yml|\.config/)' <<< "$files" || true)
+          code=$(grep '^ScoreTracker/' <<< "$files" || true)
+          slow_tests=$(grep -E '^ScoreTracker/ScoreTracker\.Tests\.(Integration|E2E)/' <<< "$files" || true)
+          shipped=$(grep '.' <<< "$code" | grep -vE '^ScoreTracker/ScoreTracker\.(Tests|ExplorationTests|AppHost)' || true)
+          behind_the_web=$(grep '.' <<< "$shipped" | grep -v '^ScoreTracker/ScoreTracker/' || true)
+          if [[ -z "$pipeline$code" ]]; then deploy=false; fi
+          if [[ -z "$pipeline$slow_tests$shipped" ]]; then e2e=false; fi
+          if [[ -z "$pipeline$slow_tests$behind_the_web" ]]; then integration=false; fi
+          if [[ "$BUILD_SOURCEBRANCH" == refs/heads/main && $deploy == true ]]; then integration=true; e2e=true; fi
+        fi
+        for answer in deploy integration e2e; do
+          echo "$answer: ${!answer}"
+          echo "##vso[task.setvariable variable=$answer;isOutput=true]${!answer}"
+        done
+      name: scope
+      displayName: 'Decide which suites run'
+
   - job: BuildAndUnitTests
     displayName: 'Build + Unit/Component/Approval Tests (Windows)'
     pool:
@@ -92,7 +129,8 @@ stages:
           # and trips the agentic-CLI taint rules (a path from argv is the whole point of a script).
           # .claude/ is the same again: the skills' scripts, run by an agent or by hand, never shipped.
           sonar.exclusions=**/Migrations/**,ScoreTracker/ScoreTracker.ExplorationTests/**,tools/**,.claude/**
-          # Coverage comes from the coverlet collectors on the two fast suites below.
+          # Coverage comes from the coverlet collector on the unit suite below. The API suite drives
+          # the Web project, which the metric leaves out, so measuring it cost 7 minutes for nothing.
           # Before this property existed the analysis had NO coverage input, so the
           # gate's coverage-on-new-code condition read 0.0% on every PR.
           sonar.cs.opencover.reportsPaths=$(Agent.TempDirectory)/**/coverage.opencover.xml
@@ -112,13 +150,15 @@ stages:
 
     # The integration project builds alongside but runs in the Linux job below — it needs
     # Docker with Linux containers, which windows-latest doesn't have configured.
-    - script: dotnet test ScoreTracker/ScoreTracker.Tests/ScoreTracker.Tests.csproj -c $(buildConfiguration) --no-build --logger "trx;LogFileName=unit.trx" --results-directory $(Agent.TempDirectory) --collect:"XPlat Code Coverage;Format=opencover"
+    # ScoreTracker.Data is out of the coverage metric too, and its half a million lines of
+    # migrations were most of what the collector had to measure and write down.
+    - script: dotnet test ScoreTracker/ScoreTracker.Tests/ScoreTracker.Tests.csproj -c $(buildConfiguration) --no-build --logger "trx;LogFileName=unit.trx" --results-directory $(Agent.TempDirectory) --collect:"XPlat Code Coverage;Format=opencover;Exclude=[ScoreTracker.Data]*"
       displayName: 'Unit/Component tests'
 
-    - script: dotnet test ScoreTracker/ScoreTracker.Tests.Api/ScoreTracker.Tests.Api.csproj -c $(buildConfiguration) --no-build --logger "trx;LogFileName=api.trx" --results-directory $(Agent.TempDirectory) --collect:"XPlat Code Coverage;Format=opencover"
+    - script: dotnet test ScoreTracker/ScoreTracker.Tests.Api/ScoreTracker.Tests.Api.csproj -c $(buildConfiguration) --no-build --logger "trx;LogFileName=api.trx" --results-directory $(Agent.TempDirectory)
       displayName: 'API wire-shape approval tests'
 
-    - script: dotnet test ScoreTracker/ScoreTracker.Tests.Components/ScoreTracker.Tests.Components.csproj -c $(buildConfiguration) --no-build --logger "trx;LogFileName=components.trx" --results-directory $(Agent.TempDirectory) --collect:"XPlat Code Coverage;Format=opencover"
+    - script: dotnet test ScoreTracker/ScoreTracker.Tests.Components/ScoreTracker.Tests.Components.csproj -c $(buildConfiguration) --no-build --logger "trx;LogFileName=components.trx" --results-directory $(Agent.TempDirectory)
       displayName: 'Blazor component (bUnit) tests'
 
     - task: PublishTestResults@2
@@ -165,6 +205,8 @@ stages:
 
   - job: IntegrationTests
     displayName: 'Integration Tests (Linux, Testcontainers + SQL Server 2025)'
+    dependsOn: Touched
+    condition: and(succeeded(), ne(dependencies.Touched.outputs['scope.integration'], 'false'))
     pool:
       vmImage: 'ubuntu-latest'
     steps:
@@ -194,6 +236,8 @@ stages:
 
   - job: E2ETests
     displayName: 'E2E Tests (Linux, Playwright + Kestrel + Testcontainers + WireMock PIU)'
+    dependsOn: Touched
+    condition: and(succeeded(), ne(dependencies.Touched.outputs['scope.e2e'], 'false'))
     pool:
       vmImage: 'ubuntu-latest'
     steps:
@@ -232,6 +276,7 @@ stages:
   - stage: DeployProduction
     displayName: 'Deploy to Production'
     dependsOn: Build
+    condition: and(succeeded(), ne(dependencies.Build.outputs['Touched.scope.deploy'], 'false'))
     jobs:
     - deployment: Deploy
       displayName: 'Migrate database + deploy Web app'

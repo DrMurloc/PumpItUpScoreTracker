@@ -15,7 +15,7 @@ holding it can open without signing in to preview the settings, and a signed-in 
 saved settings - which is how one tournament organizer hands settings to another without any tournament between them.
 What each setting does to a draw is the draw settings spec's (see DRAWSET-001); a tournament's own presets (see
 TDRAW-006), the Discord `/piu random` command's preset option (see RANDAPI-011) and the account purge (see PURGE-004)
-have specs of their own, and the words the settings drawer writes are the Chart Randomizer's (see RAND-015).
+have specs of their own, and the words the settings drawer writes are the Chart Randomizer's (see RAND-017).
 
 ## Requirements
 
@@ -134,8 +134,8 @@ saved setting exists, and MUST stop finding it once it is deleted, as the table 
 Settings". When its link id names a saved setting, the page MUST show the setting's name and, as chips, its mix and the
 level, co-op and card-count parts of PRESET-003's summary, and MUST NOT show who shared it. When its link id names none,
 the page MUST say "This settings link is invalid" and "Ask whoever shared it for a fresh link." An address whose link
-id is not a GUID is one no page answers (see PAGE-009). Every word the page writes but the Login button MUST read in
-English in every locale (see LANG-011).
+id is not a GUID is one no page answers (see PAGE-009). Every word the page writes MUST read in the page's language (see
+LANG-002).
 
 | Chip | Shown |
 |---|---|

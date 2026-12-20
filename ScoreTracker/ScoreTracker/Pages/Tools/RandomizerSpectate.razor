@@ -55,7 +55,7 @@ else
     <div class="rand-countline">
         <span class="rand-count-label">@(_matchName == null ? null : $"{_matchName} · ")@_mix.GetName() · @L["{0} cards", _cards.Count]</span>
         <MudSpacer></MudSpacer>
-        <span class="rand-legend"><i class="rand-legend-held"></i>@L["Held"]</span>
+        <span class="rand-legend"><i class="rand-legend-held"></i>@L["Card: Held"]</span>
         <span class="rand-legend"><i class="rand-legend-vetoed"></i>@L["Vetoed"]</span>
     </div>
     @if (!_cards.Any())

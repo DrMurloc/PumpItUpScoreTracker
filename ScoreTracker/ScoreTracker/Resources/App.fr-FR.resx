@@ -286,6 +286,9 @@
   <data name="1 chart the official rankings undercount" xml:space="preserve">
     <value>1 chart que les classements officiels sous-estiment</value>
   </data>
+  <data name="1 day" xml:space="preserve">
+    <value>1 jour</value>
+  </data>
   <data name="1 hour 45 minutes of real time." xml:space="preserve">
     <value>1 heure 45 minutes de temps réel.</value>
   </data>
@@ -378,6 +381,9 @@
   </data>
   <data name="6 months" xml:space="preserve">
     <value>6 mois</value>
+  </data>
+  <data name="7 days" xml:space="preserve">
+    <value>7 jours</value>
   </data>
   <data name="75% -> 90%" xml:space="preserve">
     <value>75% -> 90%</value>
@@ -492,6 +498,9 @@
   </data>
   <data name="A key with no expiry stays valid until you revoke it by hand — including after a laptop is lost or a repo goes public. Pick a date unless you have a reason not to." xml:space="preserve">
     <value>Une clé sans expiration reste valide jusqu'à ce que vous la révoquiez à la main — y compris après la perte d'un portable ou la publication d'un dépôt. Choisissez une date sauf raison contraire.</value>
+  </data>
+  <data name="A match is a named draw — create one and it fills from a tournament preset." xml:space="preserve">
+    <value>Un match est un tirage qui porte un nom — créez-en un et il se remplira à partir d'un préréglage du tournoi.</value>
   </data>
   <data name="A member of {0}, and not banned" xml:space="preserve">
     <value>Membre de {0}, et pas banni</value>
@@ -662,6 +671,9 @@
 	  <value>Ajouter</value>
 	  <comment>Ajouter</comment>
   </data>
+  <data name="Add a chart to the draw" xml:space="preserve">
+    <value>Ajouter une chart au tirage</value>
+  </data>
   <data name="Add a comment…" xml:space="preserve">
     <value>Ajouter un commentaire…</value>
   </data>
@@ -689,6 +701,9 @@
   <data name="Add as rival" xml:space="preserve">
     <value>Ajouter comme rival</value>
   </data>
+  <data name="Add Chart" xml:space="preserve">
+    <value>Ajouter une chart</value>
+  </data>
   <data name="Add every chart in order. Nothing reaches the board until you publish; the draft saves as you go." xml:space="preserve">
     <value>Ajoutez chaque chart dans l'ordre. Rien n'atteint le tableau avant publication ; le brouillon s'enregistre au fil de l'eau.</value>
   </data>
@@ -715,6 +730,9 @@
   </data>
   <data name="Add to ToDo List" xml:space="preserve">
     <value>Ajouter à la liste ToDo</value>
+  </data>
+  <data name="Add Weighted Levels" xml:space="preserve">
+    <value>Ajouter des niveaux</value>
   </data>
   <data name="Add Widgets" xml:space="preserve">
     <value>Ajouter des widgets</value>
@@ -787,6 +805,9 @@
   </data>
   <data name="Advanced" xml:space="preserve">
     <value>Avancé</value>
+  </data>
+  <data name="Advanced Filters" xml:space="preserve">
+    <value>Filtres avancés</value>
   </data>
   <data name="After the upload, if there are some rows/charts/attempts that did not upload correctly, you will be given the option to download a list of the failed rows and the reason they failed." xml:space="preserve">
     <value>Après l'upload, s'il y a des lignes/charts/essais qui n'ont pas été uploadés correctement, vous aurez la possibilité de télécharger la liste des lignes échouées avec la raison de l'échec.</value>
@@ -875,6 +896,9 @@
   </data>
   <data name="All {0} passed" xml:space="preserve">
     <value>Toutes les {0} réussies</value>
+  </data>
+  <data name="Allow Repeat Charts" xml:space="preserve">
+    <value>Autoriser les répétitions</value>
   </data>
   <data name="Allow Repeats" xml:space="preserve">
     <value>Autoriser les répétitions</value>
@@ -1081,8 +1105,17 @@
   <data name="Ask on Discord" xml:space="preserve">
     <value>Demander sur Discord</value>
   </data>
+  <data name="Ask the tournament organizer for a fresh link." xml:space="preserve">
+    <value>Demandez un nouveau lien à l'organisateur du tournoi.</value>
+  </data>
   <data name="Ask to be listed" xml:space="preserve">
     <value>Demander le référencement</value>
+  </data>
+  <data name="Ask whoever shared it for a fresh link." xml:space="preserve">
+    <value>Demandez un nouveau lien à la personne qui l'a partagé.</value>
+  </data>
+  <data name="Assistant" xml:space="preserve">
+    <value>Assistant</value>
   </data>
   <data name="At" xml:space="preserve">
     <value>À</value>
@@ -1201,6 +1234,9 @@
   </data>
   <data name="Back to back, from here" xml:space="preserve">
     <value>À la suite, à partir d'ici</value>
+  </data>
+  <data name="Back to sliders" xml:space="preserve">
+    <value>Retour aux curseurs</value>
   </data>
   <data name="Back to the avatar from your last import" xml:space="preserve">
     <value>Retour à l'avatar de votre dernière importation</value>
@@ -1503,6 +1539,12 @@
   <data name="Browse tools" xml:space="preserve">
     <value>Parcourir les outils</value>
   </data>
+  <data name="Bucket Size" xml:space="preserve">
+    <value>Cartes Min</value>
+  </data>
+  <data name="Buckets" xml:space="preserve">
+    <value>Groupes</value>
+  </data>
   <data name="Build a set, tune it, take it to the machine." xml:space="preserve">
     <value>Composez un set, ajustez-le, emmenez-le à la machine.</value>
   </data>
@@ -1599,6 +1641,12 @@
   <data name="Card {0} of {1}" xml:space="preserve">
     <value>Carte {0} sur {1}</value>
   </data>
+  <data name="Card: Held" xml:space="preserve">
+    <value>Protégée</value>
+  </data>
+  <data name="Cards per draw" xml:space="preserve">
+    <value>Cartes par tirage</value>
+  </data>
   <data name="Carried from Phoenix 1" xml:space="preserve">
     <value>Repris de Phoenix 1</value>
   </data>
@@ -1634,6 +1682,9 @@
   </data>
   <data name="Channel" xml:space="preserve">
     <value>Chaîne</value>
+  </data>
+  <data name="Channel ID" xml:space="preserve">
+    <value>Identifiant du salon</value>
   </data>
   <data name="Channel Name" xml:space="preserve">
     <value>Nom de la chaîne</value>
@@ -1765,6 +1816,9 @@
   <data name="Charts like this" xml:space="preserve">
     <value>Charts comme celui-ci</value>
   </data>
+  <data name="charts match" xml:space="preserve">
+    <value>charts possibles</value>
+  </data>
   <data name="Charts not yet featured" xml:space="preserve">
     <value>Charts pas encore proposés</value>
   </data>
@@ -1801,6 +1855,9 @@
   </data>
   <data name="Check the bot in Server Settings: its role needs Manage Roles and has to sit above these roles, and the bot can't be timed out." xml:space="preserve">
     <value>Vérifiez le bot dans Paramètres du serveur : son rôle doit avoir Gérer les rôles et se trouver au-dessus de ces rôles, et le bot ne doit pas être exclu temporairement.</value>
+  </data>
+  <data name="Check the link, or ask whoever shared it for a fresh one." xml:space="preserve">
+    <value>Vérifiez le lien, ou demandez-en un nouveau à la personne qui l'a partagé.</value>
   </data>
   <data name="Check your PIUGame.com username and password, then import again." xml:space="preserve">
     <value>Vérifiez votre identifiant et votre mot de passe PIUGame.com, puis réimportez.</value>
@@ -1858,6 +1915,9 @@
   </data>
   <data name="Clear Progress" xml:space="preserve">
     <value>Progression des pass</value>
+  </data>
+  <data name="Clear vetoed" xml:space="preserve">
+    <value>Ôter les bannies</value>
   </data>
   <data name="Cleared on attempt {0}" xml:space="preserve">
     <value>Réussi à l'essai {0}</value>
@@ -2241,6 +2301,12 @@
   <data name="Copy" xml:space="preserve">
     <value>Copier</value>
   </data>
+  <data name="Copy draw results" xml:space="preserve">
+    <value>Copier les résultats</value>
+  </data>
+  <data name="Copy invite link" xml:space="preserve">
+    <value>Copier l'invitation</value>
+  </data>
   <data name="Copy it into your handler and press Save. Only a hash is kept, so this is the last time you'll see it here." xml:space="preserve">
     <value>Copiez-le dans votre handler et appuyez sur Enregistrer. Seule une empreinte est gardée : c'est la dernière fois que vous le voyez ici.</value>
   </data>
@@ -2249,6 +2315,9 @@
   </data>
   <data name="Copy Script" xml:space="preserve">
     <value>Copier le Script</value>
+  </data>
+  <data name="Copy spectate link" xml:space="preserve">
+    <value>Copier le lien spectateur</value>
   </data>
   <data name="Copy your key now" xml:space="preserve">
     <value>Copiez votre clé maintenant</value>
@@ -2347,6 +2416,12 @@
   <data name="Create" xml:space="preserve">
     <value>Créer</value>
   </data>
+  <data name="Create &amp; draw" xml:space="preserve">
+    <value>Créer et tirer</value>
+  </data>
+  <data name="Create a match first" xml:space="preserve">
+    <value>Créez d'abord un match</value>
+  </data>
   <data name="Create a tool" xml:space="preserve">
     <value>Créer un outil</value>
   </data>
@@ -2358,6 +2433,9 @@
   </data>
   <data name="Create Community" xml:space="preserve">
     <value>Créer une communauté</value>
+  </data>
+  <data name="Create invite" xml:space="preserve">
+    <value>Créer l'invitation</value>
   </data>
   <data name="Create key" xml:space="preserve">
     <value>Créer une clé</value>
@@ -2479,6 +2557,9 @@
   <data name="Debuts only" xml:space="preserve">
     <value>Débuts seulement</value>
   </data>
+  <data name="Decreasing Level" xml:space="preserve">
+    <value>Niveau décroissant</value>
+  </data>
   <data name="Deep scan" xml:space="preserve">
     <value>Analyse approfondie</value>
   </data>
@@ -2511,6 +2592,9 @@
   </data>
   <data name="Delete Failed" xml:space="preserve">
     <value>La suppression a échoué. Réessayez.</value>
+  </data>
+  <data name="Delete match" xml:space="preserve">
+    <value>Supprimer le match</value>
   </data>
   <data name="Delete my account" xml:space="preserve">
     <value>Supprimer mon compte</value>
@@ -2647,6 +2731,12 @@
   <data name="Discord asks you to confirm, then brings you back here." xml:space="preserve">
     <value>Discord vous demande de confirmer, puis vous ramène ici.</value>
   </data>
+  <data name="Discord channel cleared" xml:space="preserve">
+    <value>Salon Discord retiré</value>
+  </data>
+  <data name="Discord channel saved" xml:space="preserve">
+    <value>Salon Discord sauvegardé</value>
+  </data>
   <data name="Discord error {0}" xml:space="preserve">
     <value>Erreur Discord {0}</value>
   </data>
@@ -2708,6 +2798,9 @@
   <data name="Done — this channel now receives {0} for {1}." xml:space="preserve">
     <value>C'est fait — ce salon reçoit désormais {0} pour {1}.</value>
   </data>
+  <data name="Done — this server now gives out {0}'s title roles. Set them up on the site under Discord." xml:space="preserve">
+    <value>C'est fait — ce serveur attribue désormais les rôles de titre de {0}. Configurez-les sur le site, dans la section Discord.</value>
+  </data>
   <data name="Done. Title roles from {0} are back on for {1} here." xml:space="preserve">
     <value>C'est fait. Les rôles de titre de {0} sont de nouveau activés pour {1} ici.</value>
   </data>
@@ -2740,6 +2833,9 @@
   </data>
   <data name="Doubles table; a Single reads AA and below a notch lower (AA {0}, A+ {1} …). Full ladder below." xml:space="preserve">
     <value>Table des Doubles ; un Single lit AA et en dessous un cran plus bas (AA {0}, A+ {1} …). Échelle complète ci-dessous.</value>
+  </data>
+  <data name="Doubles: {0}/{1} charts" xml:space="preserve">
+    <value>Doubles : {0}/{1} charts</value>
   </data>
   <data name="Doublesteps" xml:space="preserve">
     <value>Doublesteps</value>
@@ -2788,6 +2884,12 @@
   </data>
   <data name="draw a random set of charts, presets included" xml:space="preserve">
     <value>tirer un lot de Charts au hasard, presets inclus</value>
+  </data>
+  <data name="Draw pushed to Discord" xml:space="preserve">
+    <value>Tirage publié sur Discord</value>
+  </data>
+  <data name="Draw settings" xml:space="preserve">
+    <value>Réglages du tirage</value>
   </data>
   <data name="Draws from everything through {0}." xml:space="preserve">
     <value>Le tirage prend tout jusqu'à {0}.</value>
@@ -2884,6 +2986,9 @@
   </data>
   <data name="Edit Permissions" xml:space="preserve">
     <value>Modifier les permissions</value>
+  </data>
+  <data name="Edit settings" xml:space="preserve">
+    <value>Modifier les réglages</value>
   </data>
   <data name="Effective Level" xml:space="preserve">
     <value>Niveau effectif</value>
@@ -3106,6 +3211,9 @@
   <data name="Exists in the Phoenix catalog — carried-over name collision, verify this is intentional." xml:space="preserve">
     <value>Existe dans le catalogue Phoenix — collision de nom reprise de Phoenix, vérifiez que c'est intentionnel.</value>
   </data>
+  <data name="Exit full screen" xml:space="preserve">
+    <value>Quitter le plein écran</value>
+  </data>
   <data name="Expanding soon" xml:space="preserve">
     <value>Bientôt élargi</value>
   </data>
@@ -3126,6 +3234,9 @@
   </data>
   <data name="Expires in {0} days" xml:space="preserve">
     <value>Expire dans {0} jours</value>
+  </data>
+  <data name="Expires {0:d}" xml:space="preserve">
+    <value>Expire le {0:d}</value>
   </data>
   <data name="Expires {0}" xml:space="preserve">
     <value>Expire le {0}</value>
@@ -3252,6 +3363,9 @@
   </data>
   <data name="Filter" xml:space="preserve">
     <value>Filtrer</value>
+  </data>
+  <data name="Filter By Personal Scores" xml:space="preserve">
+    <value>Filtrer selon vos scores</value>
   </data>
   <data name="Filter by song…" xml:space="preserve">
     <value>Filtrer par chanson…</value>
@@ -3476,6 +3590,9 @@
   <data name="Full Privacy Policy" xml:space="preserve">
     <value>Politique de confidentialité complète</value>
   </data>
+  <data name="Full screen" xml:space="preserve">
+    <value>Plein écran</value>
+  </data>
   <data name="Full Song" xml:space="preserve">
     <value>Full Song</value>
   </data>
@@ -3659,6 +3776,9 @@
   <data name="Grows with the grade: the last {0} points of an S, {1} of an AAA, {2} of a Phoenix 2 A." xml:space="preserve">
     <value>Suit la largeur du rang : les derniers {0} points d'un S, {1} d'un AAA, {2} d'un A de Phoenix 2.</value>
   </data>
+  <data name="Guarantee at least this many cards from a group — the rest of the draw fills randomly." xml:space="preserve">
+    <value>Garantissez au moins ce nombre de cartes d'un même groupe — le reste du tirage se remplit au hasard.</value>
+  </data>
   <data name="H. DOUBLE" xml:space="preserve">
     <value>H. DOUBLE</value>
   </data>
@@ -3685,6 +3805,9 @@
   </data>
   <data name="Hands" xml:space="preserve">
     <value>Mains</value>
+  </data>
+  <data name="Hang tight — the organizers haven't drawn anything yet." xml:space="preserve">
+    <value>Un peu de patience — les organisateurs n'ont pas encore fait de tirage.</value>
   </data>
   <data name="Hard" xml:space="preserve">
     <value>Difficile</value>
@@ -3751,6 +3874,9 @@
   </data>
   <data name="Have an invite link?" xml:space="preserve">
     <value>Vous avez un lien d'invitation ?</value>
+  </data>
+  <data name="Head TO" xml:space="preserve">
+    <value>Orga principal</value>
   </data>
   <data name="Header required for PIUGame session, so your server knows it is you receiving user sessions." xml:space="preserve">
     <value>L'en-tête est obligatoire pour le mode session PIUGame, afin que votre serveur sache que c'est bien vous qui recevez les sessions des joueurs.</value>
@@ -4223,6 +4349,9 @@
   <data name="Include projected scores" xml:space="preserve">
     <value>Inclure les scores projetés</value>
   </data>
+  <data name="Increasing Level" xml:space="preserve">
+    <value>Niveau croissant</value>
+  </data>
   <data name="Input Json" xml:space="preserve">
     <value>Entrée JSON</value>
   </data>
@@ -4255,6 +4384,9 @@
   </data>
   <data name="Invite link" xml:space="preserve">
     <value>Lien d'invitation</value>
+  </data>
+  <data name="Invite link copied — drop it in your staff channel" xml:space="preserve">
+    <value>Lien d'invitation copié — partagez-le dans le salon de votre staff</value>
   </data>
   <data name="Invite Links" xml:space="preserve">
     <value>Liens d'invitation</value>
@@ -4301,6 +4433,9 @@
   </data>
   <data name="It is your session against yourself. No-bar, Banya only, classical only, whatever you want." xml:space="preserve">
     <value>C'est votre session contre vous-même. Sans barre, que du Banya, que du classique, comme vous voulez.</value>
+  </data>
+  <data name="It lands at the end, unprotected." xml:space="preserve">
+    <value>Elle se place à la fin, sans protection.</value>
   </data>
   <data name="It may have been replaced by a newer one. Ask them for a fresh link." xml:space="preserve">
     <value>Il a peut-être été remplacé par un plus récent. Demandez-lui un nouveau lien.</value>
@@ -4370,6 +4505,12 @@
   </data>
   <data name="Join by going public" xml:space="preserve">
     <value>Rejoindre en passant en public</value>
+  </data>
+  <data name="Join Tournament" xml:space="preserve">
+    <value>Rejoindre le tournoi</value>
+  </data>
+  <data name="Joining…" xml:space="preserve">
+    <value>Vous rejoignez le tournoi…</value>
   </data>
   <data name="Judgement counts per chart, by level — the band is the middle 80% of charts, the line the median, the dots the extremes." xml:space="preserve">
     <value>Compteurs de jugements par chart, par niveau — la bande est le 80 % central des charts, la ligne la médiane, les points les extrêmes.</value>
@@ -4725,6 +4866,9 @@
   <data name="LIVE" xml:space="preserve">
     <value>EN DIRECT</value>
   </data>
+  <data name="Live Draw" xml:space="preserve">
+    <value>Tirage en direct</value>
+  </data>
   <data name="Load one of your plays" xml:space="preserve">
     <value>Charger une de vos parties</value>
   </data>
@@ -4763,6 +4907,15 @@
   </data>
   <data name="Log In" xml:space="preserve">
     <value>Se connecter</value>
+  </data>
+  <data name="Log in to join this tournament" xml:space="preserve">
+    <value>Connectez-vous pour rejoindre ce tournoi</value>
+  </data>
+  <data name="Log in to keep your settings and draws — this draw only lives on this page." xml:space="preserve">
+    <value>Connectez-vous pour garder vos réglages et vos tirages — ce tirage n'existe que sur cette page.</value>
+  </data>
+  <data name="Log in to save these settings to your library." xml:space="preserve">
+    <value>Connectez-vous pour ajouter ces réglages à votre bibliothèque.</value>
   </data>
   <data name="Log In With" xml:space="preserve">
     <value>Se connecter avec {0}</value>
@@ -4873,8 +5026,14 @@
   <data name="Manage or delete my data" xml:space="preserve">
     <value>Gérer ou supprimer mes données</value>
   </data>
+  <data name="Manage tournament" xml:space="preserve">
+    <value>Gérer le tournoi</value>
+  </data>
   <data name="Manage users (ban/unban)" xml:space="preserve">
     <value>Gérer les utilisateurs (bannir/débannir)</value>
+  </data>
+  <data name="Managed by Weighted Levels" xml:space="preserve">
+    <value>Géré par les niveaux pondérés</value>
   </data>
   <data name="manual" xml:space="preserve">
     <value>manuel</value>
@@ -4900,17 +5059,29 @@
   <data name="Marked for review — now go ask on Discord" xml:space="preserve">
     <value>Marqué pour relecture — faites signe sur Discord</value>
   </data>
+  <data name="Match" xml:space="preserve">
+    <value>Match</value>
+  </data>
   <data name="Match Current Mix" xml:space="preserve">
     <value>Suivre le Mix actuel</value>
   </data>
   <data name="Match my range" xml:space="preserve">
     <value>Adapter à mon niveau</value>
   </data>
+  <data name="Match name" xml:space="preserve">
+    <value>Nom du match</value>
+  </data>
   <data name="Match players on" xml:space="preserve">
     <value>Associer les joueurs selon</value>
   </data>
+  <data name="Match renamed" xml:space="preserve">
+    <value>Match renommé</value>
+  </data>
   <data name="Matched on" xml:space="preserve">
     <value>Correspond sur</value>
+  </data>
+  <data name="Matches draw from a tournament preset — save one first." xml:space="preserve">
+    <value>Les matchs sont tirés à partir d'un préréglage du tournoi — sauvegardez-en un d'abord.</value>
   </data>
   <data name="Max" xml:space="preserve">
     <value>Max</value>
@@ -4921,6 +5092,9 @@
   </data>
   <data name="Max combo" xml:space="preserve">
     <value>Combo max</value>
+  </data>
+  <data name="Max CoOp Scoring Level" xml:space="preserve">
+    <value>Niveau max de score CoOp</value>
   </data>
   <data name="Max Letter Grade" xml:space="preserve">
 	  <value>Rang Max (lettres)</value>
@@ -5018,6 +5192,9 @@
 	  <value>BPM Min</value>
 	  <comment>BPM Min</comment>
   </data>
+  <data name="Min CoOp Scoring Level" xml:space="preserve">
+    <value>Niveau min de score CoOp</value>
+  </data>
   <data name="Min Letter Grade" xml:space="preserve">
 	  <value>Rang Min (lettres)</value>
 	  <comment>Rang Min (lettres)</comment>
@@ -5028,6 +5205,9 @@
   </data>
   <data name="Minimum" xml:space="preserve">
     <value>Minimum</value>
+  </data>
+  <data name="Minimum Counts" xml:space="preserve">
+    <value>Nombres minimums</value>
   </data>
   <data name="Minimum Score" xml:space="preserve">
     <value>Score minimum</value>
@@ -5364,6 +5544,9 @@
   <data name="New Letter Grade" xml:space="preserve">
     <value>Nouvelle note</value>
   </data>
+  <data name="New match" xml:space="preserve">
+    <value>Nouveau match</value>
+  </data>
   <data name="New mix. Same you." xml:space="preserve">
     <value>Nouveau Mix. Toujours vous.</value>
   </data>
@@ -5436,6 +5619,9 @@
   <data name="No boards on this mix yet." xml:space="preserve">
     <value>Pas encore de tableau pour ce mix.</value>
   </data>
+  <data name="No cards drawn yet — hang tight." xml:space="preserve">
+    <value>Aucune carte tirée pour l'instant — un peu de patience.</value>
+  </data>
   <data name="No chart found for &quot;{0}&quot; on {1}." xml:space="preserve">
     <value>Aucun chart trouvé pour « {0} » sur {1}.</value>
   </data>
@@ -5448,8 +5634,14 @@
   <data name="No charts match these filters" xml:space="preserve">
     <value>Aucun chart ne correspond à ces filtres</value>
   </data>
+  <data name="No charts match this preset — widen it in Settings" xml:space="preserve">
+    <value>Aucune chart ne correspond à ce préréglage — élargissez-le dans les réglages</value>
+  </data>
   <data name="No charts match your filters" xml:space="preserve">
     <value>Aucun chart ne correspond à vos filtres</value>
+  </data>
+  <data name="No charts match your filters — open Settings and widen the range" xml:space="preserve">
+    <value>Aucune chart ne correspond à vos filtres — ouvrez les réglages et élargissez la plage de niveaux</value>
   </data>
   <data name="No charts matched those settings." xml:space="preserve">
     <value>Aucun chart ne correspond à ces réglages.</value>
@@ -5469,11 +5661,17 @@
   <data name="No Cutoff" xml:space="preserve">
     <value>Pas de date limite</value>
   </data>
+  <data name="No draw yet" xml:space="preserve">
+    <value>Pas encore de tirage</value>
+  </data>
   <data name="No Duplicates Flagged" xml:space="preserve">
     <value>Rien à signaler. Deux inscriptions aux noms proches apparaîtront ici pour que vous supprimiez l'ancienne.</value>
   </data>
   <data name="No entries yet." xml:space="preserve">
     <value>Aucune participation pour le moment.</value>
+  </data>
+  <data name="No expiry" xml:space="preserve">
+    <value>Sans expiration</value>
   </data>
   <data name="No glow anywhere, Perfect Games included." xml:space="preserve">
     <value>Aucune lueur nulle part, Perfect Games compris.</value>
@@ -5486,6 +5684,12 @@
   </data>
   <data name="No longer on the boards" xml:space="preserve">
     <value>N'est plus dans les classements</value>
+  </data>
+  <data name="No matches yet" xml:space="preserve">
+    <value>Pas encore de match</value>
+  </data>
+  <data name="No matches yet — create one from the field." xml:space="preserve">
+    <value>Pas encore de match — créez-en un depuis la page principale.</value>
   </data>
   <data name="No matching standouts yet, go push yourself to start getting suggestions!" xml:space="preserve">
     <value>Aucun exploit correspondant pour l'instant, dépassez-vous pour recevoir des suggestions !</value>
@@ -5649,6 +5853,9 @@
   <data name="No tools can read your scores." xml:space="preserve">
     <value>Aucun outil ne peut lire vos scores.</value>
   </data>
+  <data name="No tournament presets yet — tune below and Save, so your staff and matches can use them." xml:space="preserve">
+    <value>Pas encore de préréglages pour ce tournoi — ajustez les réglages ci-dessous et appuyez sur Sauvegarder : votre staff et vos matchs pourront s'en servir.</value>
+  </data>
   <data name="No unmatched keys" xml:space="preserve">
     <value>Aucune clé non associée</value>
   </data>
@@ -5660,6 +5867,9 @@
   </data>
   <data name="No wins from your rivals yet" xml:space="preserve">
     <value>Pas encore d'exploits de vos rivaux</value>
+  </data>
+  <data name="No {0}" xml:space="preserve">
+    <value>Sans {0}</value>
   </data>
   <data name="No — I want to permanently delete data." xml:space="preserve">
     <value>Non — je veux supprimer définitivement des données.</value>
@@ -5804,6 +6014,9 @@
   </data>
   <data name="Not on this mix" xml:space="preserve">
     <value>Pas sur ce mix</value>
+  </data>
+  <data name="Not Passed" xml:space="preserve">
+    <value>Non Passed</value>
   </data>
   <data name="Not played" xml:space="preserve">
     <value>Non joué</value>
@@ -6280,6 +6493,9 @@
   <data name="Only {0}" xml:space="preserve">
     <value>{0} seul</value>
   </data>
+  <data name="Only {0} charts match your filters" xml:space="preserve">
+    <value>Seulement {0} charts correspondent à vos filtres</value>
+  </data>
   <data name="only {0} have it" xml:space="preserve">
     <value>seuls {0} le détiennent</value>
   </data>
@@ -6317,11 +6533,17 @@
   <data name="Open in the Score Calculator" xml:space="preserve">
     <value>Ouvrir dans le calculateur de score</value>
   </data>
+  <data name="Open Settings" xml:space="preserve">
+    <value>Ouvrir les réglages</value>
+  </data>
   <data name="Open Suggested Charts" xml:space="preserve">
     <value>Ouvrir les charts suggérés</value>
   </data>
   <data name="Open the Discord server you want, where you have Manage Server, then run:" xml:space="preserve">
     <value>Ouvrez le serveur Discord voulu, où vous avez Gérer le serveur, puis lancez :</value>
+  </data>
+  <data name="Open this invite link again after logging in." xml:space="preserve">
+    <value>Rouvrez ce lien d'invitation après connexion.</value>
   </data>
   <data name="Open thread" xml:space="preserve">
     <value>Ouvrir le fil</value>
@@ -6609,6 +6831,9 @@
   <data name="Permissions" xml:space="preserve">
     <value>Permissions</value>
   </data>
+  <data name="Personal" xml:space="preserve">
+    <value>Usage personnel</value>
+  </data>
   <data name="Personal Notes" xml:space="preserve">
     <value>Notes personnelles</value>
   </data>
@@ -6752,6 +6977,9 @@
   <data name="Pick a chart’s level, the grade and the plate — the exact per-chart PUMBILITY, and what equals it elsewhere." xml:space="preserve">
     <value>Choisissez le niveau d'un chart, le grade et la plaque — le PUMBILITY exact par chart, et ce qui l'égale ailleurs.</value>
   </data>
+  <data name="Pick a community." xml:space="preserve">
+    <value>Choisissez une communauté.</value>
+  </data>
   <data name="Pick a difficulty from the list for its breakdown and similar charts." xml:space="preserve">
     <value>Choisissez une difficulté dans la liste pour voir son détail et les charts similaires.</value>
   </data>
@@ -6772,6 +7000,9 @@
   </data>
   <data name="Pick any of these. Your peers are everyone in the groups you tick, together. You are never one of your own peers." xml:space="preserve">
     <value>Coche ce que tu veux. Tes pairs sont tous les membres des groupes cochés, réunis. Tu n'es jamais l'un de tes propres pairs.</value>
+  </data>
+  <data name="Pick exact levels across Singles, Doubles, and Co-Op — each gets its own draw weight." xml:space="preserve">
+    <value>Choisissez des niveaux précis en Singles, Doubles et Co-Op — chacun a son propre poids dans le tirage.</value>
   </data>
   <data name="Pick players you want to measure yourself against — from piuscores, or straight off the official boards. Their big wins land in your feed." xml:space="preserve">
     <value>Choisissez des joueurs auxquels vous mesurer — depuis piuscores ou directement dans les classements officiels. Leurs exploits arrivent dans votre flux.</value>
@@ -7131,6 +7362,9 @@
   <data name="Premiere / Prex" xml:space="preserve">
     <value>Premiere / Prex</value>
   </data>
+  <data name="Presets, level ranges, and filters — new matches draw from a preset." xml:space="preserve">
+    <value>Préréglages, plages de niveaux et filtres — les nouveaux matchs sont tirés à partir d'un préréglage.</value>
+  </data>
   <data name="Prevalence" xml:space="preserve">
     <value>Prévalence</value>
   </data>
@@ -7232,6 +7466,9 @@
   </data>
   <data name="Promote to Admin" xml:space="preserve">
     <value>Promouvoir admin</value>
+  </data>
+  <data name="Protect" xml:space="preserve">
+    <value>Protéger</value>
   </data>
   <data name="Provisional — based on Phoenix data" xml:space="preserve">
     <value>Provisoire — basé sur les données de Phoenix</value>
@@ -7351,6 +7588,9 @@
   <data name="Push PGs" xml:space="preserve">
     <value>Visez les PG</value>
   </data>
+  <data name="Push to Discord" xml:space="preserve">
+    <value>Publier sur Discord</value>
+  </data>
   <data name="Pushing Title Charts" xml:space="preserve">
     <value>Charts du titre en cours</value>
   </data>
@@ -7441,6 +7681,12 @@
   </data>
   <data name="Raised your competitive level" xml:space="preserve">
     <value>A augmenté votre niveau compétitif</value>
+  </data>
+  <data name="Randomize" xml:space="preserve">
+    <value>Tirer au sort</value>
+  </data>
+  <data name="Randomized" xml:space="preserve">
+    <value>Aléatoire</value>
   </data>
   <data name="Range" xml:space="preserve">
     <value>Période</value>
@@ -7726,6 +7972,12 @@
   <data name="Recording a session" xml:space="preserve">
     <value>Enregistrer une session</value>
   </data>
+  <data name="Redraw" xml:space="preserve">
+    <value>Relancer</value>
+  </data>
+  <data name="Redraw refills this match from your current settings — its spectate link never changes." xml:space="preserve">
+    <value>Relancer refait le tirage de ce match avec vos réglages actuels — son lien spectateur ne change jamais.</value>
+  </data>
   <data name="Refresh" xml:space="preserve">
     <value>Actualiser</value>
   </data>
@@ -7857,6 +8109,9 @@
   <data name="Reordering…" xml:space="preserve">
     <value>Tri en cours…</value>
   </data>
+  <data name="Repeats" xml:space="preserve">
+    <value>Répétitions</value>
+  </data>
   <data name="replaced {0}" xml:space="preserve">
     <value>remplace {0}</value>
   </data>
@@ -7957,8 +8212,17 @@
   <data name="Results and the new lineup post when the board rotates each Monday." xml:space="preserve">
     <value>Les résultats et les nouveaux charts sont publiés à la rotation du leaderboard chaque lundi.</value>
   </data>
+  <data name="Results copied to clipboard" xml:space="preserve">
+    <value>Résultats copiés dans le presse-papiers</value>
+  </data>
+  <data name="Results Order" xml:space="preserve">
+    <value>Ordre des cartes</value>
+  </data>
   <data name="Resume" xml:space="preserve">
     <value>Reprendre</value>
+  </data>
+  <data name="Retry failed" xml:space="preserve">
+    <value>Réessayer les échecs</value>
   </data>
   <data name="Review access" xml:space="preserve">
     <value>Vérifier les accès</value>
@@ -7990,6 +8254,9 @@
   <data name="Right foot" xml:space="preserve">
 	  <value>Pied droit</value>
   </data>
+  <data name="Right-click a channel → Copy Channel ID" xml:space="preserve">
+    <value>Clic droit sur un salon → Copier l'identifiant du salon</value>
+  </data>
   <data name="Rival" xml:space="preserve">
     <value>Rival</value>
   </data>
@@ -8007,6 +8274,9 @@
   </data>
   <data name="Role" xml:space="preserve">
     <value>Rôle</value>
+  </data>
+  <data name="Role: TO" xml:space="preserve">
+    <value>Orga</value>
   </data>
   <data name="Roles are handed out as they're earned. Only check if somebody says theirs is missing." xml:space="preserve">
     <value>Les rôles sont attribués au fur et à mesure. Ne vérifiez que si quelqu'un signale qu'il lui manque le sien.</value>
@@ -8048,6 +8318,9 @@
   <data name="Rules of thumb" xml:space="preserve">
     <value>Règles empiriques</value>
   </data>
+  <data name="Run as tournament" xml:space="preserve">
+    <value>Organiser un tournoi</value>
+  </data>
   <data name="Run import now" xml:space="preserve">
     <value>Lancer l'import maintenant</value>
   </data>
@@ -8066,8 +8339,14 @@
   <data name="Run this in the Discord server the roles are in." xml:space="preserve">
     <value>Lancez ceci dans le serveur Discord où se trouvent les rôles.</value>
   </data>
+  <data name="Run this in the server you want to use." xml:space="preserve">
+    <value>Lancez ceci dans le serveur que vous voulez utiliser.</value>
+  </data>
   <data name="Running" xml:space="preserve">
     <value>En cours</value>
+  </data>
+  <data name="Running for" xml:space="preserve">
+    <value>Tirage pour</value>
   </data>
   <data name="running now" xml:space="preserve">
     <value>en cours</value>
@@ -8093,6 +8372,9 @@
   <data name="Save a verification secret first." xml:space="preserve">
     <value>Enregistrez d'abord un secret de vérification.</value>
   </data>
+  <data name="Save as new" xml:space="preserve">
+    <value>Sauvegarder sous</value>
+  </data>
   <data name="Save first." xml:space="preserve">
     <value>Enregistrez d'abord.</value>
   </data>
@@ -8104,6 +8386,9 @@
   </data>
   <data name="Save this set" xml:space="preserve">
     <value>Enregistrer ce set</value>
+  </data>
+  <data name="Save to my settings" xml:space="preserve">
+    <value>Ajouter à mes réglages</value>
   </data>
   <data name="Saved" xml:space="preserve">
     <value>Enregistré</value>
@@ -8119,6 +8404,9 @@
   </data>
   <data name="Saved sets" xml:space="preserve">
     <value>Sets enregistrés</value>
+  </data>
+  <data name="Saved Settings" xml:space="preserve">
+    <value>Réglages sauvegardés</value>
   </data>
   <data name="Saved!" xml:space="preserve">
     <value>Sauvegardé !</value>
@@ -8158,6 +8446,9 @@
   </data>
   <data name="Score equals the floor of 0.995 times (perfects plus 0.6 greats plus 0.2 goods plus 0.1 bads) plus 0.005 times max combo, divided by the note count, times one million." xml:space="preserve">
     <value>Le score est la partie entière de 0,995 × (perfects + 0,6 greats + 0,2 goods + 0,1 bads) + 0,005 × combo max, divisé par le nombre de notes, fois un million.</value>
+  </data>
+  <data name="Score filters need Phoenix scoring — not available for this mix yet" xml:space="preserve">
+    <value>Les filtres de score nécessitent le scoring Phoenix — pas encore disponibles pour ce Mix</value>
   </data>
   <data name="score floor" xml:space="preserve">
     <value>plancher de score</value>
@@ -8308,6 +8599,9 @@
   </data>
   <data name="Search by song name in the bar above — every chart has its own page." xml:space="preserve">
     <value>Recherchez par nom de la chanson dans la barre ci-dessus — chaque chart a sa propre page.</value>
+  </data>
+  <data name="Search by song name…" xml:space="preserve">
+    <value>Rechercher par nom de chanson…</value>
   </data>
   <data name="Search players…" xml:space="preserve">
     <value>Rechercher des joueurs…</value>
@@ -8477,6 +8771,9 @@
   <data name="Set your country on your account page to join a region." xml:space="preserve">
     <value>Définissez votre pays sur votre page de compte pour rejoindre une région.</value>
   </data>
+  <data name="Set your level range in the settings, then hit Randomize." xml:space="preserve">
+    <value>Choisissez votre plage de niveaux dans les réglages, puis appuyez sur Tirer au sort.</value>
+  </data>
   <data name="Set {0}" xml:space="preserve">
     <value>Défini le {0}</value>
   </data>
@@ -8486,6 +8783,15 @@
   <data name="Settings" xml:space="preserve">
 	  <value>Réglages</value>
 	  <comment>Réglages</comment>
+  </data>
+  <data name="Settings link copied — anyone can import a copy" xml:space="preserve">
+    <value>Lien des réglages copié — tout le monde peut en importer une copie</value>
+  </data>
+  <data name="Settings Name" xml:space="preserve">
+    <value>Nom des réglages</value>
+  </data>
+  <data name="Settings preset" xml:space="preserve">
+    <value>Préréglage</value>
   </data>
   <data name="Settles at a full bar — {0} life" xml:space="preserve">
     <value>Se stabilise sur une barre pleine : {0} de vie</value>
@@ -8523,11 +8829,17 @@
   <data name="Share of the chart each pattern and demand covers" xml:space="preserve">
     <value>Part du chart couverte par chaque pattern et chaque exigence</value>
   </data>
+  <data name="Share these settings" xml:space="preserve">
+    <value>Partager ces réglages</value>
+  </data>
   <data name="Shared" xml:space="preserve">
     <value>En commun</value>
   </data>
   <data name="Shared charts" xml:space="preserve">
     <value>Charts en commun</value>
+  </data>
+  <data name="Shared Randomizer Settings" xml:space="preserve">
+    <value>Réglages partagés du randomizer</value>
   </data>
   <data name="shared top-50 charts" xml:space="preserve">
     <value>charts du top 50 en commun</value>
@@ -8871,6 +9183,9 @@
     <value>Type de chanson</value>
     <comment>Types de Chanson = Arcade, Full Song, etc.</comment>
   </data>
+  <data name="Song Types" xml:space="preserve">
+    <value>Types de chanson</value>
+  </data>
   <data name="Songs" xml:space="preserve">
     <value>Chansons</value>
   </data>
@@ -8894,6 +9209,9 @@
   </data>
   <data name="Special Snowflake" xml:space="preserve">
     <value>Special Snowflake</value>
+  </data>
+  <data name="Spectate link copied — it stays the same across redraws" xml:space="preserve">
+    <value>Lien spectateur copié — il reste le même quand vous relancez le tirage</value>
   </data>
   <data name="Speed" xml:space="preserve">
     <value>Vitesse</value>
@@ -8934,6 +9252,9 @@
   </data>
   <data name="Stacked shares of personal bests by grade band per level" xml:space="preserve">
     <value>Parts empilées des records personnels par bande de grade et par niveau</value>
+  </data>
+  <data name="Staff" xml:space="preserve">
+    <value>Staff</value>
   </data>
   <data name="Stage" xml:space="preserve">
     <value>Étape</value>
@@ -9223,6 +9544,18 @@
   <data name="Taking the roles back" xml:space="preserve">
     <value>Retrait des rôles</value>
   </data>
+  <data name="Tap a card to" xml:space="preserve">
+    <value>Touchez une carte pour la</value>
+  </data>
+  <data name="Tap again" xml:space="preserve">
+    <value>Confirmer</value>
+  </data>
+  <data name="Tap again to clear weights" xml:space="preserve">
+    <value>Confirmer et effacer les poids</value>
+  </data>
+  <data name="Tap again to delete" xml:space="preserve">
+    <value>Confirmer la suppression</value>
+  </data>
   <data name="Team Infinitesimal" xml:space="preserve">
     <value>Team Infinitesimal</value>
   </data>
@@ -9258,6 +9591,12 @@
   </data>
   <data name="That community wasn't found, or the invite code is wrong." xml:space="preserve">
     <value>Cette communauté est introuvable, ou le code d'invitation est incorrect.</value>
+  </data>
+  <data name="That community wasn't found." xml:space="preserve">
+    <value>Cette communauté est introuvable.</value>
+  </data>
+  <data name="That doesn't look like a channel ID — right-click the channel in Discord and Copy Channel ID" xml:space="preserve">
+    <value>Cela ne ressemble pas à un identifiant de salon — faites un clic droit sur le salon dans Discord, puis choisissez Copier l'identifiant du salon</value>
   </data>
   <data name="That feed wasn't registered here." xml:space="preserve">
     <value>Ce flux n'était pas inscrit ici.</value>
@@ -9733,6 +10072,9 @@
   <data name="This does not send anything." xml:space="preserve">
     <value>Ceci n'envoie rien.</value>
   </data>
+  <data name="This draw doesn't exist" xml:space="preserve">
+    <value>Ce tirage n'existe pas</value>
+  </data>
   <data name="This folder has nothing in the Hardmode list." xml:space="preserve">
     <value>Ce dossier n’a rien dans la liste Hardmode.</value>
   </data>
@@ -9756,6 +10098,9 @@
   </data>
   <data name="This invite link doesn't work" xml:space="preserve">
     <value>Ce lien d'invitation ne fonctionne pas</value>
+  </data>
+  <data name="This invite link is invalid or has expired" xml:space="preserve">
+    <value>Ce lien d'invitation n'est pas valide ou a expiré</value>
   </data>
   <data name="This invite link isn't valid" xml:space="preserve">
     <value>Ce lien d'invitation n'est pas valide</value>
@@ -9843,6 +10188,9 @@
   </data>
   <data name="This session isn't here." xml:space="preserve">
     <value>Cette session n'est pas ici.</value>
+  </data>
+  <data name="This settings link is invalid" xml:space="preserve">
+    <value>Ce lien de réglages n'est pas valide</value>
   </data>
   <data name="This sign-in method belongs to another account, you can merge the two accounts" xml:space="preserve">
     <value>Cette méthode de connexion appartient à un autre compte, vous pouvez fusionner les deux comptes</value>
@@ -10229,6 +10577,9 @@
   <data name="Type" xml:space="preserve">
     <value>Type</value>
   </data>
+  <data name="Type + Level" xml:space="preserve">
+    <value>Type + niveau</value>
+  </data>
   <data name="Type the counts from a result screen. Score, letter and plate update as you type." xml:space="preserve">
     <value>Saisissez les compteurs d'un écran de résultat. Le score, le grade et la plaque se mettent à jour à la saisie.</value>
   </data>
@@ -10318,6 +10669,9 @@
   </data>
   <data name="Unknown player" xml:space="preserve">
     <value>Joueur inconnu</value>
+  </data>
+  <data name="Unlisted — only people with a link see it. Staff you invite can run draws from their own devices." xml:space="preserve">
+    <value>Tournoi non listé — visible uniquement avec un lien. Le staff que vous invitez peut lancer des tirages depuis ses propres appareils.</value>
   </data>
   <data name="Unlock User" xml:space="preserve">
     <value>Déverrouiller l'utilisateur</value>
@@ -10442,11 +10796,17 @@
   <data name="Upscores" xml:space="preserve">
     <value>Upscores</value>
   </data>
+  <data name="Use Scoring Level" xml:space="preserve">
+    <value>Utiliser le niveau de score</value>
+  </data>
   <data name="Use this avatar" xml:space="preserve">
     <value>Utiliser cet avatar</value>
   </data>
   <data name="Use this server for a community's title roles" xml:space="preserve">
     <value>Utilisez ce serveur pour les rôles de titre d'une communauté</value>
+  </data>
+  <data name="Use your saved game tag and import straight away. Off = pick a card each time after sign-in." xml:space="preserve">
+    <value>Utilise votre tag de jeu enregistré et lance l'import directement. Désactivé = vous choisissez une carte à chaque fois, après connexion.</value>
   </data>
   <data name="Used Primarily for debugging" xml:space="preserve">
     <value>Utilisé principalement pour déboguer</value>
@@ -10528,6 +10888,12 @@
   </data>
   <data name="Very Unpopular" xml:space="preserve">
     <value>Très impopulaire</value>
+  </data>
+  <data name="Veto" xml:space="preserve">
+    <value>Bannir</value>
+  </data>
+  <data name="Vetoed" xml:space="preserve">
+    <value>Bannie</value>
   </data>
   <data name="Video" xml:space="preserve">
     <value>Vidéo</value>
@@ -10680,6 +11046,12 @@
   <data name="weeks. No misses." xml:space="preserve">
     <value>semaines. Sans en manquer une.</value>
   </data>
+  <data name="Weight" xml:space="preserve">
+    <value>Poids</value>
+  </data>
+  <data name="Weighted Levels" xml:space="preserve">
+    <value>Niveaux pondérés</value>
+  </data>
   <data name="Weighted Sum Popularity" xml:space="preserve">
     <value>Popularité par somme pondérée</value>
   </data>
@@ -10820,6 +11192,9 @@
   </data>
   <data name="When a role is given" xml:space="preserve">
     <value>Quand un rôle est attribué</value>
+  </data>
+  <data name="When set, staff get Push to Discord in the copy menu — the draw posts to this channel. Clear the field to turn it off." xml:space="preserve">
+    <value>Une fois ce champ rempli, votre staff trouve Publier sur Discord dans le menu Copier — le tirage est publié dans ce salon. Videz le champ pour désactiver l'option.</value>
   </data>
   <data name="When somebody adds you, they show up here." xml:space="preserve">
     <value>Quand quelqu'un vous ajoute, il apparaît ici.</value>
@@ -11177,6 +11552,9 @@
   <data name="You Know Pump It Up Doesn&apos;t Do Lamps, Right?" xml:space="preserve">
     <value>You Know Pump It Up Doesn&apos;t Do Lamps, Right?</value>
   </data>
+  <data name="You need Manage Server permission in this Discord to do that." xml:space="preserve">
+    <value>Il vous faut la permission Gérer le serveur sur ce Discord pour faire cela.</value>
+  </data>
   <data name="You need the Manage Channels permission in this server to do that." xml:space="preserve">
     <value>Il vous faut la permission Gérer les salons sur ce serveur pour faire cela.</value>
   </data>
@@ -11227,6 +11605,9 @@
   </data>
   <data name="You're editing {0}'s tool as an admin." xml:space="preserve">
     <value>Vous modifiez l'outil de {0} en tant qu'administrateur.</value>
+  </data>
+  <data name="You're in! This tournament is now available on the randomizer." xml:space="preserve">
+    <value>Vous y êtes ! Ce tournoi est maintenant disponible dans le Randomizer de Chart.</value>
   </data>
   <data name="You're set up" xml:space="preserve">
     <value>Tout est prêt</value>
@@ -11654,6 +12035,9 @@
   <data name="{0} added as a rival." xml:space="preserve">
     <value>{0} ajouté comme rival.</value>
   </data>
+  <data name="{0} added to the draw" xml:space="preserve">
+    <value>{0} rejoint le tirage</value>
+  </data>
   <data name="{0} admins" xml:space="preserve">
     <value>{0} administrateurs</value>
   </data>
@@ -11726,6 +12110,9 @@
   <data name="{0} can’t reach it (SSS+ = {1})" xml:space="preserve">
     <value>{0} ne l'atteint pas (SSS+ = {1})</value>
   </data>
+  <data name="{0} cards" xml:space="preserve">
+    <value>{0} cartes</value>
+  </data>
   <data name="{0} changed {1} chart levels from {2} — {3} harder, {4} easier — added {5} songs and removed {6}." xml:space="preserve">
     <value>{0} a changé le niveau de {1} charts par rapport à {2} — {3} plus durs, {4} plus faciles — {5} chansons ajoutées et {6} retirées.</value>
   </data>
@@ -11734,6 +12121,9 @@
   </data>
   <data name="{0} charts added to songs that were already here" xml:space="preserve">
     <value>{0} charts ajoutés à des chansons déjà présentes</value>
+  </data>
+  <data name="{0} Charts From Minimums" xml:space="preserve">
+    <value>{0} charts réservées aux minimums</value>
   </data>
   <data name="{0} charts go back to their previous best" xml:space="preserve">
     <value>{0} charts reviennent à leur meilleur score précédent</value>
@@ -12214,6 +12604,9 @@
   </data>
   <data name="{0} rivals" xml:space="preserve">
     <value>{0} rivaux</value>
+  </data>
+  <data name="{0} Saved!" xml:space="preserve">
+    <value>Réglages « {0} » sauvegardés !</value>
   </data>
   <data name="{0} scores" xml:space="preserve">
     <value>{0} scores</value>

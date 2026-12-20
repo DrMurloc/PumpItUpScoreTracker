@@ -143,13 +143,13 @@ when there is none.
 - **WHEN** a visitor opens the link
 - **THEN** the page shows "This draw doesn't exist"
 
-### Requirement: SPECTATE-009 The page's words are in English in every language
-The `LIVE` badge MUST read in the reader's language (see LANG-002), and every other word the page writes - `Live
-Draw`, `<N> cards`, `Held`, `Vetoed`, the tooltips' state and the empty and missing-draw messages - MUST read in
-English in every locale (see LANG-011); tournament, match, song and mix names MUST read as written.
+### Requirement: SPECTATE-010 The page's words are in the reader's language
+Every word the page writes - the `LIVE` badge, `Live Draw`, `<N> cards`, `Held`, `Vetoed`, the tooltips' state and the
+empty and missing-draw messages - MUST read in the reader's language (see LANG-002); tournament, match, song and mix
+names MUST read as written.
 
 #### Scenario: a Spanish reader
 - **GIVEN** a visitor reads the site in Spanish, and a match holds five cards
 - **WHEN** they open the match's spectate link
 - **THEN** the badge reads "EN VIVO"
-- **AND** the count line ends "5 cards"
+- **AND** the count line ends "5 cartas"

@@ -53,7 +53,7 @@ public sealed class DrawCardTileTests : ComponentTestBase
         var cut = Render(DrawCardState.Protected);
 
         Assert.NotNull(cut.Find(".draw-card-held"));
-        Assert.Equal("Held", cut.Find(".draw-card-state-held-chip").TextContent);
+        Assert.Equal("Card: Held", cut.Find(".draw-card-state-held-chip").TextContent);
     }
 
     [Fact]

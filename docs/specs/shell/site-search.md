@@ -162,11 +162,17 @@ Picking a row MUST open the row's page in a full page load, as the table says; p
 - **THEN** the page `/OfficialLeaderboards/Players?player=ROXY%234471` loads
 
 ### Requirement: SEARCH-011 The search runs once typing pauses
-A search MUST run once 250 ms pass with no new keystroke. A player or board lookup abandoned because the next
-character arrived MUST end quietly, listing no players for its term, and MUST NOT surface as an error.
+A search MUST run once 250 ms pass with no new keystroke. One that runs while the charts of the mix in view are still
+loading MUST wait for them, and MUST NOT answer as if the mix had none. A player or board lookup abandoned because the
+next character arrived MUST end quietly, listing no players for its term, and MUST NOT surface as an error.
 
 #### Scenario: typing on
 - **GIVEN** a player has typed "ro" and its player lookup is still running
 - **WHEN** they type "x"
 - **THEN** the "ro" lookup ends listing no players
 - **AND** no error is shown
+
+#### Scenario: typing before the charts have loaded
+- **GIVEN** a page has just opened, the mix in view holds Gargoyle D22, and the search box is still loading the mix's charts
+- **WHEN** a player types "gargoyle"
+- **THEN** once the charts have loaded, the list shows Gargoyle D22 without another keystroke

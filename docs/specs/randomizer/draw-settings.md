@@ -122,7 +122,7 @@ disabled.
 - **THEN** every card is a level-20 Half-Double chart
 
 ### Requirement: DRAWSET-007 Song Types
-Song Types MUST show one chip per song type - `Arcade`, `ShortCut`, `FullSong`, `Remix` - each toggling whether charts of
+Song Types MUST show one chip per song type - `Arcade`, `Short Cut`, `Full Song`, `Remix` - each toggling whether charts of
 that song type may be drawn, and the last chip still on MUST stay on when tapped.
 
 #### Scenario: the last song type
@@ -287,11 +287,11 @@ Level is on, cards at the same level keeping the order they were dealt in, minim
 | Option | Order |
 |---|---|
 | `Randomized` | shuffled |
-| `IncreasingLevel` | lowest level first |
-| `DecreasingLevel` | highest level first |
+| `Increasing Level` | lowest level first |
+| `Decreasing Level` | highest level first |
 
 #### Scenario: hardest first
-- **GIVEN** PlayerThree picks `DecreasingLevel`, and their settings deal an S18, an S22 and an S20 in that order
+- **GIVEN** PlayerThree picks `Decreasing Level`, and their settings deal an S18, an S22 and an S20 in that order
 - **WHEN** they press Randomize
 - **THEN** they read S22, S20, S18
 

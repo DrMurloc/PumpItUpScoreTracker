@@ -29,14 +29,15 @@ public sealed class SiteSearchTests : ComponentTestBase
     private static readonly Guid RoxyId = Guid.NewGuid();
     private static readonly Guid RobbyId = Guid.NewGuid();
 
+    private static readonly Chart[] TwelveCharts = Enumerable.Range(1, 12)
+        .Select(i => ChartSlugsTests.BuildChart(song: $"Rock the house {i:00}", level: 10 + i,
+            type: i % 2 == 0 ? ChartType.Double : ChartType.Single))
+        .ToArray();
+
     public SiteSearchTests()
     {
-        var charts = Enumerable.Range(1, 12)
-            .Select(i => ChartSlugsTests.BuildChart(song: $"Rock the house {i:00}", level: 10 + i,
-                type: i % 2 == 0 ? ChartType.Double : ChartType.Single))
-            .ToArray();
         Mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(charts);
+            .ReturnsAsync(TwelveCharts);
         Mediator.Setup(m => m.Send(It.IsAny<SearchPlayersQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
             {
@@ -125,6 +126,21 @@ public sealed class SiteSearchTests : ComponentTestBase
         var hits = (await SearchFor(cut, "ro")).ToArray();
 
         Assert.DoesNotContain(hits, h => h.IsHeader && h.Label == "Board players");
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEARCH-011")]
+    public async Task ASearchTypedBeforeTheChartsHaveLoadedWaitsForThem()
+    {
+        var loading = new TaskCompletionSource<IEnumerable<Chart>>();
+        Mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
+            .Returns(loading.Task);
+        var cut = Render();
+
+        var search = SearchFor(cut, "ro");
+        loading.SetResult(TwelveCharts);
+
+        Assert.Equal(8, (await search).Count(h => h.Chart != null));
     }
 
     [Fact]
