@@ -39,7 +39,7 @@ Decision rationale for the vertical architecture is [docs/adr/ADR-001-subdomain-
 
 - **Where tickets live:** outside this repo, which is public. For now that's the owner's `notes/` folder, beside the repo's main checkout: `notes/epics/<epic>/` holds an epic's tickets, mocks, waiting specs, run log and wrap-up, and a finished one moves to `notes/done/`.
 - **What a review finds never goes in the repo or on a pull request,** because a finding may be a security hole ([SECURITY.md](SECURITY.md)). It goes to the owner and into the epic's folder.
-- **During a run,** mocks and tickets outrank specs, and text hidden behind a toggle waits for its languages until the feature goes live.
+- **During a run,** mocks and tickets outrank specs. Text hidden behind a toggle waits for its languages until the feature goes live, and so do the other docs, the job and table rows included, whatever the sections below say.
 
 ## Commands
 
