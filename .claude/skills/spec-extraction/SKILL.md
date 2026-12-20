@@ -7,7 +7,7 @@ description: Extract PIU Scores' specs (docs/specs/<bounded-context>/<feature>.m
 
 Turns PIU Scores' code into specs that follow [docs/SPECS.md](../../../docs/SPECS.md), in one pull request made of
 a series of commits. The code is the truth; the design docs in `docs/design/` are hints for intent and go away at
-the end. The method was proven on several of Astrid's codebases; the measured costs below come from those runs.
+the end. The method was proven on other codebases first; the measured costs below come from those runs.
 
 Everything the run needs is in this folder and the repo. Nothing it writes outside `docs/`, the tests and the code
 comments is ever committed: the working folder is git-ignored, and findings go to a private folder outside the repo.
@@ -101,8 +101,8 @@ Ask only what blocks, as a numbered list at the end of the message, each with th
    login, the exploration workbench) are not. Recommended.
 5. **The coverage check's scope:** it holds the specs whose every requirement a test names on the day it lands,
    listed in a held set that only grows; a new spec joins it in the pull request that adds it. Recommended over a
-   gap list in the repo, which an extraction seeds and nobody shrinks (Astrid's still held 83% of its seed 38 days
-   on).
+   gap list in the repo, which an extraction seeds and nobody shrinks (an earlier run's still held 83% of its seed
+   38 days on).
 
 Record the answers, in the owner's words and dated, in `general.json`'s `decisions` and the run log.
 
