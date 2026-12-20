@@ -6,33 +6,28 @@ is the exception - ask it, don't guess.
 
 ## The spec is the contract
 
-The reviewed spec commits are already on the branch, and Astrid's spec wins (`docs/SPECS.md`): the
-code is built to them, and the PR merges them with it.
+The reviewed spec commits are already on the branch, and the spec wins (`docs/SPECS.md`): the code is
+built to them, and the PR merges them with it.
 
-- **A test that proves a requirement names it** with `[Verifies("<ID>")]` - the bare ID, one per
-  attribute, never in a comment (`docs/HOW-TO-TEST.md`). `Ratchets/SpecRatchetTests` fails on a tag
-  whose ID no spec holds.
-- **Every requirement has a test:** `Ratchets/RequirementCoverageTests` fails on a requirement no
-  test names unless it is on the gap list (`Ratchets/RequirementGapInventory.cs`), and on an ID
-  still listed that a test now names. The branch's new IDs go on the list in its first build commit
-  and come off as their tests land; the PR leaves none of the IDs it builds there.
-- **Rules go where the pre-review placed them,** each carrying `/// <summary>Implements <ID>.</summary>`
-  for the requirements it decides. `Ratchets/RulesArePureTests` fails on a rule that names a listed
-  IO, wait or clock type, or one of the ports (an interface in a `Ports/` or `Queries/` folder) - a
-  list, so a pass is no proof of purity: the shell reads the facts and the time, and passes them in
-  (`docs/ARCHITECTURE-CODE.md`, "Where a rule lives").
-- **A code word joins `docs/GLOSSARY.md` with the code that speaks it:**
-  `Ratchets/McpVocabularyTests` fails on a listed word no tool speaks yet.
+- **A test that proves a requirement names it** with `[Trait("Verifies", "<ID>")]`, one ID per trait
+  (`docs/SPECS.md`, "Tests name what they verify"). `SpecRatchetTests` fails on a trait whose ID no
+  spec holds.
+- **Every requirement has a test:** `RequirementCoverageTests` fails on a held spec whose requirement
+  no test names. The PR that adds or changes a requirement brings the test that proves it, and a new
+  spec joins the held set in the PR that adds it.
+- **The code carries no comments** (`CLAUDE.md`, "Comments"): a rule worth writing down goes in the
+  spec, a hazard worth guarding in a test.
 - **Code that contradicts a requirement is a defect in the code.** One in code this ticket changes
-  is fixed here; one outside the ticket's task is reported - For later, a finding for the owning
-  team (`docs/SPECS.md`) - never fixed or re-specced here.
+  is fixed here; one outside the ticket's task is reported - For later, a finding (`docs/SPECS.md`,
+  "Findings") - never fixed or re-specced here.
 
 ## Build
 
 - Work the commit order. One line before each commit says which one is starting.
-- Every commit builds (`dotnet build DealerOn.Astrid.slnx`) and its fast suites are green - unit
-  (ratchets included) and bUnit. **Push after every commit.** The slow tiers - integration and
-  Playwright - never run per commit (`docs/HOW-TO-TEST.md`, "Running").
+- Every commit builds (`dotnet build ScoreTracker/ScoreTracker.sln -c Debug`, never Release) and its
+  fast suites are green - `ScoreTracker.Tests` (ratchets included), `ScoreTracker.Tests.Api` and
+  `ScoreTracker.Tests.Components`. **Push after every commit.** The slow tiers - integration and
+  E2E - never run per commit (`docs/HOW-TO-TEST.md`, "Running the tests").
 - The architecture's names and placement are the contract, and the reviewed spec is the behavior's.
   Note every deviation - a rename, a moved responsibility - for the PR description.
 - **A requirement the build can't meet as written** is a feature question: ask it. The answer amends
@@ -40,23 +35,17 @@ code is built to them, and the PR merges them with it.
   detail the build settles where a requirement left room, without changing what it promises, goes in
   the spec only when someone outside the code would notice it - in a commit of its own, listed under
   "Decided without you".
-- **A change to the architecture itself** - a new cross-context dependency, a new project, a new bus
-  - stops the build and asks.
-- Scripts (`.ps1` / `.bicep` / `.cmd`) stay plain ASCII.
+- **A change to the architecture itself** - a new cross-vertical dependency, a new project, a new
+  package - stops the build and asks.
+- Scripts (`.ps1`, `.cmd`) stay plain ASCII.
 
 ## Open the PR
 
-**The trace first.** Run `./spec-trace.ps1` (`docs/HOW-TO-TEST.md`, "Tracing a branch to its
-requirements") and answer each FLAG it prints: with a touched test that proves the requirement's new
-words, or with a line in the PR description saying why none is needed. The flags are answered
-before the review runs, so it starts from the trace.
-
-`az repos pr create` targeting `main`. **Plain ASCII only** in the title and description - the az CLI
-silently discards non-ASCII characters. Write the description to a file and pass it with
-`--description @file`; ADO caps it at 4000 characters. The description says what changed, names the
-requirements the spec commits add, change or remove, answers the trace's flags, links the reviewed
-spec and the approved pre-review on the ticket, and lists the deviations and any scope creep. How to
-test stays out of it.
+`gh pr create --base main --head <branch> --title "<title>" --body-file <file>`. The description says
+what changed, in a player's words first; names the requirements the spec commits add, change or
+remove; and lists the deviations, any scope creep, and the launch notes - what to run or set after the
+deploy. The repo is public: no private path, no ticket text beyond what the PR does, and never a
+security finding. How to test stays out of it.
 
 ## Review - once
 
@@ -65,8 +54,8 @@ build or a failing tier is never reviewed: it goes back to whoever built the PR 
 
 **Skip it for a very small change** - one the engineer can read faster than the check runs: copy,
 docs, a config value, a rename, a fix of a few lines. Never skip it when the diff touches
-authorization, a toggle's gate, a schema or migration, or a write to stored data. A skipped check
-is one line in the checkpoint's Bugs section, with the offer to run it.
+authorization, a schema or migration, or a write to stored data. A skipped check is one line in the
+checkpoint's "Where a person should look", with the offer to run it.
 
 Otherwise it is the review. It reports five kinds of finding *(explicitly defined by engineer, 2026-11-13)*:
 - **Regression** - existing functionality that got worse. It quotes what worked before: the old code, a test,
@@ -81,8 +70,8 @@ Otherwise it is the review. It reports five kinds of finding *(explicitly define
   ask being the ticket's ask, its criteria and its locked decisions *(explicitly defined by engineer,
   2026-11-13)*. A low-level call or a wording fix isn't scope creep; something a person or another system
   would notice is. It is not a flag, and it never goes back to whoever built the PR on its own: keeping or
-  removing it is the engineer's call, and an unrequested surface - a reply, page, help text, tool or Slack
-  post - is recommended for removal *(explicitly defined by engineer, 2026-11-10: "i don't want that. get rid
+  removing it is the engineer's call, and an unrequested surface - a page, help text, an API field, a
+  Discord post - is recommended for removal *(explicitly defined by engineer, 2026-11-10: "i don't want that. get rid
   of it.")*.
 - **Flag** - rare: a place where a person's judgment is needed and there is code to review, "put your code
   review time here". It is never a fix to make or defer. Each is **urgent** - eyes on it before merge - or
@@ -102,10 +91,9 @@ Everything it keeps lands in one of two lanes *(explicitly defined by engineer, 
 
 Every escalation goes in one bucket, and sells itself in three short parts, a few lines with no paragraphs
 *(explicitly defined by engineer, 2026-11-13)*:
-- The buckets: **Fix or review before go-live** when the change ships behind a toggle, or **Fix or review
-  before deploy** when it doesn't - every urgent flag goes here, and scope creep users or another system
-  would see; **Not a blocker, still worth your eyes** - other scope creep goes here; and **Backlog, don't
-  stress about it**. An FYI flag goes in one of the last two.
+- The buckets: **Fix or review before deploy** - every urgent flag goes here, and scope creep users or
+  another system would see; **Not a blocker, still worth your eyes** - other scope creep goes here; and
+  **Backlog, don't stress about it**. An FYI flag goes in one of the last two.
 - The parts: **What** - the kind and the one-line problem, with file and line; **Why** - what breaks or who it
   affects, and why a person has to look; **Suggested action** - the concrete next step.
 
@@ -121,41 +109,36 @@ finding is a claim to weigh, not work to do *(explicitly defined by engineer, 20
   shares, [writing.md](../review/writing.md). The reviewers never hear of the skeptic, and the skeptic reads
   only its own brief and the writing rules. No role reads this file: when each runs, and what happens to
   what it finds, is yours to know, not theirs.
-- **Everything the review writes** - each finding, flag, reply and question, each thread you post and each
-  line of the checkpoint - follows [writing.md](../review/writing.md): what it is first, then why it reaches
+- **Everything the review writes** - each finding, flag, reply and question, and each line of the
+  checkpoint - follows [writing.md](../review/writing.md): what it is first, then why it reaches
   the reader, then the suggested action or the details *(explicitly defined by engineer, 2026-11-13)*.
 - Each is a general-purpose sub-agent. It gets the PR URL, the branch name and the branch it merges
-  into, the worktree path, the ticket's key and where its approved pre-review is, the ticket's
-  Decisions locked, the deviations the PR description lists, the epic's toggle when it ships dark,
-  and one line: "you are the <bug reviewer | flag reviewer | skeptic> in a review: read
-  `.claude/skills/ticket-loop/review/<reviewer | flags | skeptic>.md` and do your part."
-  The skeptic also gets the ids of the threads it replies on, and how to reply on ADO threads and set
-  a thread's status (below).
+  into, the worktree path, the ticket and where its approved pre-review is, the ticket's Decisions
+  locked, the deviations the PR description lists, and one line: "you are the <bug reviewer | flag
+  reviewer | skeptic> in a review: read `.claude/skills/ticket-loop/review/<reviewer | flags |
+  skeptic>.md` and do your part." The skeptic also gets the findings file, and writes its replies in it.
+- **The findings file is private.** It holds everything the review finds, and it sits with the ticket -
+  in the run folder during an epic run - never in the repo and never on the PR: the repo is public, and a
+  finding may be a security hole (`SECURITY.md`).
 
 **1. The review.** One bug reviewer and the flag reviewer run at once *(explicitly defined by engineer,
 2026-11-07: a second, blind bug reviewer is "just excessive")*. The bug reviewer finds regressions and bugs;
 the flag reviewer walks the plan for missed criteria and scope creep, and raises the flags. They stay two,
-blind to each other. Neither comments; each returns its list to you.
+blind to each other. Each returns its list to you.
 
-**2. You post it.** Post each regression, bug, missed criterion and scope creep as its own thread, opening
-with **Reviewer:** and its kind. Post each flag as its own thread, opening with **Flag:**, urgent or FYI, and
-naming who should look. Post the flag reviewer's "Couldn't check" line and the REVIEW.md rules it applied or
-set aside as one closed thread.
+**2. You write it down.** Each regression, bug, missed criterion and scope creep gets an entry of its own
+in the findings file, with an id, opening with **Reviewer:** and its kind. Each flag gets one too, opening
+with **Flag:**, urgent or FYI, and naming who should look. The flag reviewer's "Couldn't check" line and the
+REVIEW.md rules it applied or set aside close the file.
 
-**3. The skeptic** replies and rules on every thread. Each reply ends in its **Verdict:** line - Send back,
-Escalate or Decline - and it sets a Decline's status. Its list comes back to you: per thread, the id, the
-verdict and one line, and for each Escalate its bucket and its three parts. Read each Decline's line: a
-Decline is only for a finding outside the bar or not worth a person's time, and a real bug is never declined
-for being rare.
+**3. The skeptic** replies and rules on every entry. Each reply ends in its **Verdict:** line - Send back,
+Escalate or Decline. Its list comes back to you: per entry, the id, the verdict and one line, and for each
+Escalate its bucket and its three parts. Read each Decline's line: a Decline is only for a finding outside the
+bar or not worth a person's time, and a real bug is never declined for being rare.
 
-- All of them only comment on the PR's threads, so each thread reads finding -> skeptic, ending in its
-  verdict -> outcome, and whoever approves the PR sees why something was or wasn't fixed.
-  Everything posts as the engineer's az identity, so each comment names its role in bold
-  (**Reviewer:**, **Flag:**, **Skeptic:** - whose reply ends in its **Verdict:** line - and
-  **Outcome:**).
-- ADO threads go through the REST API - `az devops invoke --area git --resource pullRequestThreads`
-  or `az rest` with the az access token; `az repos pr` has no thread command. A new thread or a reply
-  is POSTed; a status (`fixed`, `wontFix`, `byDesign`, `closed`) is a PATCH on the thread.
+Each entry reads finding -> skeptic, ending in its verdict -> outcome, so anyone who asks can see why something
+was or wasn't fixed. Each part names its role in bold: **Reviewer:**, **Flag:**, **Skeptic:** - whose reply
+ends in its **Verdict:** line - and **Outcome:**.
 
 **What counts as a bug** *(explicitly defined by engineer, 2026-10-18)*: "the thing we built is
 broken, would be considered an outage, would make people distrust the reliability of the tool, or
@@ -176,8 +159,8 @@ codebase's REVIEW.md, read from the branch the PR merges into, can add a flag or
 or soften one *(explicitly defined by engineer, 2026-11-02)*.
 
 **Then send back, once.** As whoever built the PR, apply every Send back together, exactly as the skeptic ruled
-it: push the fixes, reply on each thread with what changed, and set it Fixed. A fix that turns out bigger than
-ruled goes back to the skeptic. Then the review runs once more, on the fix commits only
+it: push the fixes, and write each entry's outcome - what changed, and the commit. A fix that turns out bigger
+than ruled goes back to the skeptic. Then the review runs once more, on the fix commits only
 (`git diff <head before>..<head after>`): the bug reviewer and the flag reviewer, with the skeptic on what they
 find. What that run keeps: a problem a fix caused goes back to whoever built the PR once more; anything else is
 escalated. There is no third round.
@@ -187,8 +170,8 @@ an answer that changes behavior amends the spec first, in its own commit, then t
 put code review time, and nothing here settles it. A Send back whose fix couldn't land is escalated too.
 
 **When it runs again** - after scope creep or a significant feature change - it covers the commits since the
-last check, with the slow tiers green on the new head first. The review posts only new threads, the skeptic
-replies only on new threads, and that run gets its own send-back.
+last check, with the slow tiers green on the new head first. It adds only new entries, the skeptic replies
+only on those, and that run gets its own send-back.
 
 ## The message
 
@@ -201,8 +184,8 @@ The frame from SKILL.md, headed "Phase 6 of 8: Execution". Body:
    since the review (an amended requirement, a detail the build settled), by ID and title.
 4. **Where a person should look** - the escalations under their three buckets, in order, each in its three
    short parts: What, Why, Suggested action. Then the flag reviewer's "Couldn't check" line. A skipped check is
-   the section's one line. What was sent back and fixed isn't listed: its threads on the PR hold it.
-5. **For later** - follow-ups and deferred questions, with where each one went.
+   the section's one line. What was sent back and fixed isn't listed: the findings file holds it.
+5. **For later** - follow-ups, with where each one went.
 
 **What I need from you:** each escalation the skeptic returned, flags aside, in its bucket's order, as a
 numbered question in the plain words it gave, with its suggested action as your recommendation. A flag asks

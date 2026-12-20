@@ -1,6 +1,6 @@
 # Help assistant - blueprint
 
-> A blueprint is a feature proven in Astrid, described for building here. It is not a spec: on the branch that
+> A blueprint is a feature designed for PIU Scores and not built yet. It is not a spec: on the branch that
 > builds the feature, its draft requirements become the feature's spec (docs/SPECS.md), and that PR deletes this file.
 
 Builds on [page-anchors.md](page-anchors.md), cited by section.
@@ -20,13 +20,13 @@ moment a page changes. This help teaches from the specs, which change in the sam
 ([SPECS.md](../SPECS.md)), and points at controls by their anchors, which move with the controls
 ([page-anchors.md](page-anchors.md) section 2.1). Nobody writes or keeps a guide.
 
-## How it works in Astrid
+## How it works
 
 **The parts.**
 
 - **The help box** is a Web component in the layout. Its conversation lives in the circuit: it survives moving between
   pages and is gone on reload. A follow-up continues the conversation until New question.
-- **The teacher** is a Help context. It asks AI twice per question: *pick page* chooses the page where the thing happens,
+- **The teacher** is the Help vertical. It asks AI twice per question: *pick page* chooses the page where the thing happens,
   from every page's spec Purpose, requirement names and lesson questions; *answer* writes where-and-why from that page's
   specs, its lessons and its anchors. A pure rule then **checks** the answer without AI. A refusal goes back to AI once
   (*fix*), and a second refusal shows a **plain answer** that names only the page. Thirty seconds after Ask, something
@@ -46,8 +46,8 @@ moment a page changes. This help teaches from the specs, which change in the sam
 - **The record.** Every call is recorded as the AI feature Help - tokens, cost, who, outcome - never its words. Each
   answer takes thumbs up or down. A switch keeps help to admins until it is turned on for everyone.
 
-Astrid also answers questions about its own data through read-only tools, and steps back as a person learns a task
-(Not ported, below).
+Answering questions about a player's own data, and stepping back as a player learns a task, are left out (Left out,
+below).
 
 ## How it lands in PIU
 
@@ -128,8 +128,8 @@ PIU pages show player-written text - comments, usernames, community names - and 
 
 ### Specs found by their route claims
 
-The box finds a page's spec by `claims.routes`. Astrid also links a file to its specs by `paths`, which PIU's specs
-don't carry. So a page can be helped only once a spec claims its route.
+The box finds a page's spec by `claims.routes`, the only link PIU's specs carry. So a page can be helped only once a
+spec claims its route.
 
 - **[SPECS.md](../SPECS.md) says claims are optional.** The build branch changes that, for the routes that need it: a
   route that lists lessons, or carries a page intro, is claimed by exactly one spec, held by the lesson check (below).
@@ -168,8 +168,8 @@ Each lands with zero violations. The help code is new, so the scans have nothing
 
 | Check | Where | Fails when |
 |---|---|---|
-| **Help never acts** (Astrid's `HelpNeverActsTests`, ported as is) | `ScoreTracker.Tests/ArchitectureTests/`, text only, through `SourceTree` | `help.js` or `show-me.js` clicks, focuses, blurs, submits, selects, sets a value or a checked state, dispatches an event of its own, or stops a press reaching the page; or C# and Razor under `Components/Help/` call `FocusAsync` or a script function that is no export of a help script. Exemptions live in their own set, each with its reason (`import`, which loads the modules). A reach fact pins each pattern on synthetic code and proves the scan reads every help file |
-| **Lesson steps cite live requirements** | `ScoreTracker.Tests.Components/ArchitectureTests/` ([page-anchors.md](page-anchors.md) section 10) | a step's word is declared in no Razor file, or its requirement is not stated by the spec claiming the step's route (Astrid also allowed a spec whose `paths` hold the file; PIU has no paths) |
+| **Help never acts** (`HelpNeverActsTests`) | `ScoreTracker.Tests/ArchitectureTests/`, text only, through `SourceTree` | `help.js` or `show-me.js` clicks, focuses, blurs, submits, selects, sets a value or a checked state, dispatches an event of its own, or stops a press reaching the page; or C# and Razor under `Components/Help/` call `FocusAsync` or a script function that is no export of a help script. Exemptions live in their own set, each with its reason (`import`, which loads the modules). A reach fact pins each pattern on synthetic code and proves the scan reads every help file |
+| **Lesson steps cite live requirements** | `ScoreTracker.Tests.Components/ArchitectureTests/` ([page-anchors.md](page-anchors.md) section 10) | a step's word is declared in no Razor file, or its requirement is not stated by the spec claiming the step's route |
 | **A lessoned route is claimed** | same | a route that lists a lesson is claimed by no spec, or by two |
 | **A lesson ends at its first mark** | same | a step follows one whose control carries `data-decision` |
 | **A step on another page is reachable** | same | a step sits on another page than the one before it, and that step doesn't open it and no navigation entry leads there; or a step's route is no `@page` route |
@@ -177,8 +177,8 @@ Each lands with zero violations. The help code is new, so the scans have nothing
 
 A reach fact on synthetic lessons pins each lesson check, with a floor on the lessons and routes read once there are any.
 
-Astrid's "every route lists a lesson" ratchet is not ported: it landed with a shrink-only list of 18 routes, which
-PIU's land-at-zero rule forbids. The answer check, the fuse and the limit are pure rules with unit tests in
+No check says that every route lists a lesson: it could only land with a list of the routes still to do, which PIU's
+land-at-zero rule forbids. The answer check, the fuse and the limit are pure rules with unit tests in
 `DomainTests/`, not ratchets. Existing ratchets bind the new code: `VerticalBoundaryTests`, `LayerDependencyTests`
 (Anthropic stays in Data), `MessageTaxonomyTests`, `NoAmbientClockTests` (the fuse reads the clock port),
 `LocalizationKeyTests` and the Murloc ratchet, `UiColorTokenTests`, `StaticAssetVersioningTests` for the two scripts,
@@ -501,7 +501,7 @@ about 60% of their traffic is anonymous, and the help box is for signed-in playe
    first build. It needs read-only tools run with the player's access, and what they return includes text other players
    wrote, so it waits for its own spec and a red-team pass.
 
-## Not ported
+## Left out
 
 - **Answers from the site's data through read-only tools:** see open decision 5.
 - **Stepping back and the learning record:** a per-player record of how often they asked about each task. Worth it once
@@ -511,9 +511,9 @@ about 60% of their traffic is anonymous, and the help box is for signed-in playe
   signed-in player can open.
 - **Toggle-marked spec parts:** PIU's settings aren't features a player switches. What a mix can't
   offer is covered by the showing-controls rule: a control the page doesn't show for this mix can't start a step.
-- **Work that carries on outside the site** (Astrid's hand-off to Claude Code): no PIU page hands work on. Where a step
+- **Work that carries on outside the site:** no PIU page hands work on. Where a step
   belongs to the official PIU site, the spec says so in one sentence and help describes nothing of it.
 - **Show me naming a list's item, the box docking beside a side sheet, and "Not what I expected" on each step:** later
   refinements, each its own small change once the first page is live.
-- **The admin-only cost tab with splits by model and by who:** one row of help's 30-day spend and its ratings on
-  `/Admin` is enough at PIU's scale.
+- **An admin cost page split by model and by player:** one row of help's 30-day spend and its ratings on `/Admin`
+  is enough at PIU's scale.

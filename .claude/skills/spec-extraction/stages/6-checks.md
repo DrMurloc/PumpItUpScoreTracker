@@ -3,7 +3,7 @@
 CLAUDE.md: a new ratchet lands at zero - the pull request that adds it fixes every violation, or the ratchet covers
 only what already follows its rule, and it never lands with a list of offenders to shrink later. The extraction is
 the pull request that gives the checks something to hold, so they land in it. This design was written for PIU from
-Astrid's spec ratchets, which paid twice for their grammar (the first reader was replaced 13 days after it was
+an earlier set of spec checks, which paid twice for its grammar (the first reader was replaced 13 days after it was
 written); it keeps what survived and leaves out what PIU has no use for yet.
 
 The main session writes these, not a workflow: it is one coherent piece of code with a build-and-test loop. About
@@ -29,8 +29,8 @@ the repo-relative path. No new package: the front matter is hand-parsed, which k
 | C8 | **One repo-file helper.** | `SourceTree` - exists; use it, add nothing | - |
 
 (C4, a custom `[Verifies]` attribute, is settled: docs/SPECS.md uses xUnit's built-in `[Trait("Verifies", ...)]`.
-C6, every `paths` glob matches a file, waits for `paths` to come back. Both keep their numbers so the design reads
-against Astrid's.)
+C6, every `paths` glob matches a file, waits for `paths` to come back. Both keep their numbers so the list stays
+stable.)
 
 ## How each part is built
 

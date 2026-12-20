@@ -12,8 +12,7 @@ checkpoint, in the same message, with no question between them. Body:
 1. **What to try** - the scenarios the spec commits added or changed, walked: each Given is the
    setup, each When where to click or what to call, each Then what should happen - with the
    scenarios no automated test verifies first.
-2. **How to run it** - `docs/HOW-TO-RUN.md`, and the data it needs, cheapest first (below). On a dark
-   epic, how to turn the toggle on locally, plus one look with it off, which should match main.
+2. **How to run it** - `docs/HOW-TO-RUN.md`, and the data it needs, cheapest first (below).
 
 **What I need from you:** field test it locally and tell me what you find; and, when the feature
 needs rows that don't exist yet, the offer to seed the local database - only then, never unasked. Its
@@ -22,16 +21,12 @@ last line: "I'll wait on your field test."
 ## Data for testing - cheapest first
 
 - **Nothing** - `dotnet test` covers it.
-- **A real-shaped, real-volume database** - import the latest production bacpac (`docs/HOW-TO-RUN.md`
-  section 4, the fast path). Minutes; most of the time this is the answer.
-- **Rows that do not exist yet, or a bug repro** - a SQL seed script under
-  `tests/DealerOn.Astrid.IntegrationTests/<Area>/Seeds/` (`docs/HOW-TO-TEST.md`, "Test data"):
-  idempotent, plain ASCII, one scenario per file, runnable by the integration test and by hand
-  against `127.0.0.1,14330` (sqlcmd times out on `localhost`: the port listens on IPv4 only).
-  Commit it with the test it feeds. Seeds fill **Astrid's own** schemas -
-  never a fake of a third party's database.
-- **From scratch** - the Dev Setup page bootstrap (`docs/HOW-TO-RUN.md` section 4). Slow, and needs
-  the integration secrets; only when the bacpac will not do.
+- **Real-shaped data** - the local database: a restored copy of production when there is one, or the
+  Set Up Local Database page, which fills an empty one from the live site (`docs/HOW-TO-RUN.md`). Most of
+  the time this is the answer.
+- **Rows that do not exist yet, or a bug repro** - one SQL seed script for the local database
+  (`docs/HOW-TO-RUN.md`, "Poking at the database directly"): idempotent, plain ASCII, kept with the
+  ticket. A scenario worth keeping becomes a test with its own data (`docs/HOW-TO-TEST.md`).
 
 ## Findings
 

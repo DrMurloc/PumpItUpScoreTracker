@@ -1,6 +1,6 @@
 # Page anchors - blueprint
 
-> A blueprint is a feature proven in Astrid, described for building here. It is not a spec: on the branch that
+> A blueprint is a feature designed for PIU Scores and not built yet. It is not a spec: on the branch that
 > builds the feature, its draft requirements become the feature's spec (docs/SPECS.md), and that PR deletes this file.
 >
 > This one is a code convention rather than a feature a player notices, so it carries no draft requirements. When it
@@ -33,8 +33,7 @@ On a control a player operates, or on a region a page intro lights. The word is 
 - **The word is written in the markup beside the control,** never in a registry, a manifest or a CSS class. Changing the
   control changes its address in the same diff.
 
-Astrid uses the name `data-tour` because its guided tours came first; PIU keeps it so the tour, intro and help code port
-without a rename.
+The name is `data-tour` because the page intro's tour is the first thing to read it. The help box reads the same words.
 
 ### 2.2 `data-decision` - the decision mark
 
@@ -86,7 +85,7 @@ draws the dots, from its stops ([page-intro.md](page-intro.md)).
 
 ## 4. What counts as a control, and its label
 
-Port Astrid's reading as it stands (MudBlazor 8 is the same library):
+The reader counts these as controls (MudBlazor 8):
 
 | Kind | Razor that makes it |
 |---|---|
@@ -102,9 +101,9 @@ A select's items, tooltips, chips without a click, our own components' event par
 handlers are not controls. A PIU component that wraps controls, such as `RangeSlider` or `ArmedActionSelector`, has its
 controls read in its own file.
 
-**One PIU change: a label written as `@L["..."]` reads as its resource key.** Astrid's reader keeps a control's literal
-text and drops every Razor expression, which would leave almost every PIU control with no label, since PIU writes every
-string through `L[...]`. So the reader takes a lone `@L["Import"]` as the key `Import`, and the map keeps the key. Most
+**A label written as `@L["..."]` reads as its resource key.** A reader that kept only a control's literal text and
+dropped every Razor expression would leave almost every PIU control with no label, since PIU writes every string through
+`L[...]`. So the reader takes a lone `@L["Import"]` as the key `Import`, and the map keeps the key. Most
 PIU keys are their own English copy ([CLAUDE.md](../../CLAUDE.md), Localization); a few are identifiers, such as
 `Import Lede`, so whoever shows a label resolves the key through the resources: the failing check in section 7 through
 `en-US` to suggest a word, and the help box through the player's own locale before AI sees it
@@ -114,8 +113,7 @@ PIU keys are their own English copy ([CLAUDE.md](../../CLAUDE.md), Localization)
 
 The anchor map lists every word the Web host's Razor files declare: the word, the file that declares it, the kind and
 label of the first control carrying it (none for a region), whether it carries the decision mark, and whether a list's
-items share it. Astrid's `Web/Anchors/` folder holds it in four small types (`AnchorReader`, `AnchorMap`,
-`AnchorWord`, `RazorControl`).
+items share it. Four small types hold it: `AnchorReader`, `AnchorMap`, `AnchorWord` and `RazorControl`.
 
 ### 5.1 Read from the Razor source
 
@@ -153,9 +151,9 @@ HELP-007).
 
 ## 7. The checks that hold it
 
-Each lands with zero violations, as CLAUDE.md requires of a new ratchet. Astrid's "every control has an anchor" ratchet
-landed with a shrink-only inventory of 298 unanchored controls across 85 files; PIU's rule forbids such a list, so PIU's
-version covers only files that have opted in, which today is none.
+Each lands with zero violations, as CLAUDE.md requires of a new ratchet. A check that every control on the site has an
+anchor could only land with a long list of offenders, which that rule forbids, so this one covers only files that have
+opted in, which today is none.
 
 | # | Check | Fails when | Lands at zero because |
 |---|---|---|---|
@@ -179,8 +177,7 @@ then holds every control that file gains afterwards, with a suggested word in th
 one attribute per new control.
 
 For scale, on 2026-11-22 PIU had about 300 Razor files and roughly 1,150 control tags by a plain tag count (the reader's
-count will differ). Astrid annotated 79 words across 30 files before its first help pages shipped, out of 355 controls
-in 97 files; a PIU page is bigger:
+count will differ). The pages most likely to come first:
 
 | Page | Its own file's control tags |
 |---|---|
@@ -214,12 +211,12 @@ The judgment is in the decision marks and in naming the region words an intro li
 2. **The feature-word prefix (rule 3.3).** Recommended as a rule, not advice: it makes uniqueness something a person can
    see in a diff, and every step reads with its page.
 
-## 11. Not ported
+## 11. Left out
 
-- **Astrid's "every control has an anchor" inventory.** A shrink-only list of offenders is what PIU's land-at-zero rule
+- **An inventory of every control without an anchor.** A shrink-only list of offenders is what PIU's land-at-zero rule
   forbids; the opt-in file rule (7.1) replaces it.
 - **"Every anchored file is under a spec's `paths`."** PIU specs carry no `paths` ([SPECS.md](../SPECS.md), Paths). A
   word reaches its spec through the route its page is on, and the route through the spec's `claims.routes`
   ([help-assistant.md](help-assistant.md), How it lands in PIU).
-- **A new `data-anchor` attribute name.** Astrid kept `data-tour` to avoid churning its tour engine; PIU has no engine
-  yet, but keeping the name keeps the ported scripts and tests word for word.
+- **A `data-anchor` attribute name.** It would say more, but the page intro and the help box are both designed against
+  `data-tour`, and one name is enough.

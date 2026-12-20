@@ -27,35 +27,18 @@ Reader-facing docs live in `docs/` (README.md stays at the root). Keep them curr
 - [docs/LOCALIZATION-INTAKE-TEMPLATE.md](docs/LOCALIZATION-INTAKE-TEMPLATE.md) — volunteer intake form for bootstrapping a new locale; Claude instantiates it per language and consumes the filled form (instructions inside the file)
 - [docs/SPECS.md](docs/SPECS.md) — how features are specced: spec-first, and the spec wins. New features start as specs. The design docs are retired, their history in git; the `spec-extraction` skill records how the specs were extracted from the code
 - [docs/specs/README.md](docs/specs/README.md) — the spec index and the Removed register; a new spec gets its line in the same PR
-- [docs/blueprints/](docs/blueprints/README.md) — features proven in Astrid, written up for building here; the PR that builds one turns its draft requirements into the feature's spec and deletes the blueprint
+- [docs/blueprints/](docs/blueprints/README.md) — features designed and not built yet; the PR that builds one turns its draft requirements into the feature's spec and deletes the blueprint
 
 The design docs are retired, so no tracked text may cite the retired design-docs folder, and a relative `.md` link inside `docs/` must name a file that exists (arch-test enforced, `DesignDocCitationTests`; EF migrations, never edited, keep their old comments). Code and docs cite the requirement that holds a rule ([docs/SPECS.md](docs/SPECS.md)).
 
 Decision rationale for the vertical architecture is [docs/adr/ADR-001-subdomain-verticals.md](docs/adr/ADR-001-subdomain-verticals.md). The maintainer is redoing product/roadmap docs post-Phoenix-2-announcement; until they exist, feature-fit and priority questions go to the owner, not a doc.
 
-### Ticket skills (copied, not adapted yet)
+### Ticket skills
 
-`.claude/skills/ticket-loop/`, `epic-run/` and `ai-review/` were copied as is from another codebase on 2026-11-21. They still assume that codebase's tracker and ticket keys, its MCP tools, and docs this repo doesn't have. Run their phases and review rules as written; where a step names something missing here, read its counterpart below, and when there is none, say so and skip the step rather than invent it.
+`.claude/skills/ticket-loop/`, `epic-run/` and `ai-review/` are the owner's workflow for ticket work: scoping, the spec, the build, the review and the wrap-up. An outside contributor's session doesn't run them.
 
-These skills are the owner's workflow; an outside contributor's session doesn't run them. Never create a file the table maps elsewhere.
-
-| A copied skill names | Read here |
-|---|---|
-| `docs/GLOSSARY.md` | [docs/DOMAIN.md](docs/DOMAIN.md) |
-| `docs/ARCHITECTURE-CODE.md`, `ARCHITECTURE-DATA.md` | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and this file's Architecture conventions |
-| `docs/ARCHITECTURE-TESTING.md` | [docs/HOW-TO-TEST.md](docs/HOW-TO-TEST.md) and this file's Test conventions |
-| `docs/ARCHITECTURE-UI.md`, `docs/DESIGN-SYSTEM.md` | [docs/UX-GUIDELINES.md](docs/UX-GUIDELINES.md) and this file's UI conventions |
-| `docs/RATCHETS.md`, `Ratchets/*` | the classes in `ScoreTracker.Tests/ArchitectureTests/`, each explaining its rule in its XML doc; most are also named beside their rule in this file |
-| `docs/ACCEPTED-TECH-DEBT.md` | this file's Known divergences |
-| `docs/adrs/` | [docs/adr/](docs/adr/), as `ADR-NNN-slug.md` |
-| `docs/toggles.md` | none — settings live in each project's `appsettings.json` and [docs/HOW-TO-RUN.md](docs/HOW-TO-RUN.md) |
-| the other codebase's solution file, test projects and test filters | this file's Commands and Test categorization: the five suites CI runs, and the exploration workbench |
-| `[Verifies("<ID>")]` | `[Trait("Verifies", "<ID>")]` ([docs/SPECS.md](docs/SPECS.md#tests-name-what-they-verify)); never add a local `Verifies` attribute |
-| a spec's `paths`, `Implements <ID>` tags, `RulesArePureTests`, `Rules/` folders | not used here; skip the step. A spec's `claims` are optional; when none claims the surface, use the index |
-| the spec ratchets | the classes in `ScoreTracker.Tests/ArchitectureTests/Specs/` ([docs/SPECS.md](docs/SPECS.md#what-holds-it)) |
-| `RequirementGapInventory.cs` | none: the coverage check holds the specs in `RequirementCoverageTests`' held set |
-| `spec-trace.ps1` | none yet |
-| a ticket key, Jira, an MCP tool | none yet — the owner hasn't picked a tracker; ask |
+- **Where tickets live:** there is no tracker, and the owner hasn't picked a place yet. Until then a ticket is the scope agreed in the chat, and an epic run keeps its tickets in its run log. Both stay outside the repo, which is public.
+- **What a review finds never goes in the repo or on a pull request.** It goes to the owner in the chat and into the run's private notes, because a finding may be a security hole ([SECURITY.md](SECURITY.md)).
 
 ## Commands
 

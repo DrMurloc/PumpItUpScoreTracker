@@ -10,10 +10,10 @@ everything that applies, and nothing that doesn't.
 Build both before you raise anything, as your working notes. Your reply carries only what you raise.
 
 **1. The plan.** The ticket's acceptance criteria, its locked decisions, its out-of-scope list, its approved
-pre-review and its comments, and what the PR's description says it decided, deviated from or deferred. Mark
+pre-review and its entries, and what the PR's description says it decided, deviated from or deferred. Mark
 the criteria that are critical: breaking one would wrong a person or stored data - a page or answer someone
-relies on, a write to stored data, an access rule, a post to another system, a toggle's gate - or it is a
-step of the journey the ticket builds.
+relies on, a write to stored data, an access rule, a post to another system - or it is a step of the
+journey the ticket builds.
 
 **2. What this codebase keeps in step with its code.** Find it in the codebase's own instructions and docs -
 its agent instructions (`CLAUDE.md`, `AGENTS.md` and the like), README and contributing docs, architecture
@@ -35,10 +35,6 @@ find the code that does it - on every surface, case and path it names - and the 
 broke. A branch an epic shares may carry its other tickets' requirements: those aren't this PR's. Each comes
 out **Delivered**, **Undone**, **Unproven** (critical ones only) or **Can't tell** - it hangs on something
 you can't read.
-
-When the epic ships dark behind a toggle, the toggle is a locked decision: anything this change makes
-visible while it's off - a page, a tool, a message, a style - leaves it undone. A change the ticket ships
-live is not a finding.
 
 Then check each kept thing on your second list that the change touches: it still says what the code now
 does, and each check the rules require for this kind of change came with it.
@@ -75,7 +71,7 @@ search, no finding.
 
 What the change adds that the ticket didn't ask for is scope creep, never a flag: a feature or change that
 isn't part of its ask, its criteria or its locked decisions, and that none needs in order to work - a
-reply, a page, help text, a tool, a Slack post - or a behavior change outside the ticket.
+page, help text, an API field, a Discord post - or a behavior change outside the ticket.
 Something a person or another system would notice is scope creep; a low-level call or a wording fix isn't.
 Scope creep the engineer asked for - the ticket or the PR's description says they did - is part of the
 plan, not a finding.
@@ -122,9 +118,8 @@ A flag is worth a person's time, so keep them few and sharp:
   honest answer is "nothing anyone would notice" - a local-only setting, a trade-off the code makes on
   purpose and says so, a difference only in wording - leave it out.
 - **One change, one finding.** A missed criterion or scope creep beats a flag on the same change. Between
-  flags, raise the one that fits best; when a second fits and brings in a different person - the security
-  reviewer as well as DevOps, say - name both in that one block's "Who should look" instead of raising a
-  second block.
+  flags, raise the one that fits best; when a second fits and brings in a different person, name both in
+  that one block's "Who should look" instead of raising a second block.
 - **Urgent** when merging before a person looks could do harm that is hard to undo - a security gap, a
   one-way change, a deploy that fails without its setup. Otherwise **FYI**.
 
@@ -151,11 +146,11 @@ else as if it weren't there.
 
 ## How to read the change
 
-Read the ticket and its comments, its approved pre-review, the PR's description, and the PR's whole diff
+Read the ticket and its entries, its approved pre-review, the PR's description, and the PR's whole diff
 against the branch it merges into: every file, including the ones that look routine - a pipeline file, a
 migration, a project file, a test skip and a `.claude/` edit hide in small diffs. Then read what each
 finding needs: the kept documents and decision records the change touches, the tests for each criterion,
-the toggles a visible change should sit behind, and what consumes a contract the change alters.
+and what consumes a contract the change alters.
 
 ## What you return
 
@@ -180,8 +175,8 @@ A flag:
 - **Flag:** its name, and urgent or FYI.
 - **Where:** file and line.
 - **Held to:** the approved text or rule, quoted, with where it lives - or "nothing approved covers it".
-- **Who should look:** an engineer, QA, the team's security reviewer, DevOps, or the owners of a named
-  consuming codebase.
+- **Who should look:** the engineer, or someone they'd have to ask - a partner tool's maker, a locale's
+  translator.
 - **Why:** one line - what goes wrong, or who has to act, if nobody looks.
 
 Then:

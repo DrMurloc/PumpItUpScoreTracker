@@ -32,12 +32,9 @@ These always count:
 - **A plan that fails.** When the code does what the ticket, its pre-review or a spec says, but that plan
   fails on an input that really happens - an address that doubles a path, a note that claims more than the
   tool knows - quote the plan and the input: it's a bug in the plan.
-- **A dark epic stays dark.** When you're told the epic ships behind a toggle, anything this PR changes
-  that escapes it - with the toggle off, a user sees a new or changed page, MCP tool or Slack post -
-  breaks a locked decision.
 
 A finding that hangs on something outside the repo - a library, a service, data you can't read - still goes in,
-with what would settle it. A path that isn't live yet, its setting blank or its toggle off, still counts.
+with what would settle it. A path that isn't live yet, its setting blank, still counts.
 
 ## Where real triggers hide
 
@@ -47,24 +44,24 @@ or surface - never only the category.
 
 - **Two at once.** For state the change shares - a database context or connection, a cache, a field on a
   page or component, a file, a row, a counter - find what can reach it at the same moment: a timer or
-  auto-refresh firing while a person clicks, a double click or a second tab, a second host, a message
-  delivered twice or retried, a job overlapping its last run. Say which two meet and what the person or
+  auto-refresh firing while a person clicks, a double click or a second tab, a message delivered
+  twice or retried, a job overlapping its last run. Say which two meet and what the person or
   the data gets.
 - **What earlier runs left behind.** The change meets data it didn't write: rows saved before it shipped,
   items an earlier run refused, held or left half done, values older code stored. Check each count,
   "first", "only once", equality or status the change tests against that data, and against the same thing
   happening twice in one run or one day.
 - **The shapes text really takes.** For text the change parses, matches, strips or rewrites, try the forms
-  it arrives in: escaped the way its source escapes it (Slack sends `<`, `>` and `&` as `&lt;`, `&gt;` and
-  `&amp;`), quoted and unquoted, placeholders in their usual forms (`<your-token>`, `{token}`, `${TOKEN}`,
-  `xxxx`), split across a line break, empty, very long. Follow what the code does after a match too: where
+  it arrives in: escaped the way its source escapes it (a piugame page can send `<`, `>` and `&` as `&lt;`,
+  `&gt;` and `&amp;`), quoted and unquoted, in Korean and Japanese, split across a line break, empty, very
+  long. Follow what the code does after a match too: where
   a rule starts and stops, and what the next rule then sees.
 - **What each surface really shows.** For each page, list, message or kind of item the change works on,
   check what it really holds or renders - the text an item shows, whether a row carries an id or anchor, a
   link's label - against what the change expects to find there.
 - **Every place that lists it.** When the change adds a stage, step, kind, state or option, find each
-  place that lists its siblings - a switch or map, a page's steps and the prompts it hands people, a menu, a
-  tool's description - and check the new one is in each.
+  place that lists its siblings - a switch or map, a page's tabs, a menu, the API docs, every locale's
+  strings - and check the new one is in each.
 - **When a call fails.** For each call the change adds or moves - to a database, a service, a file, a
   queue - what happens when it fails or times out: is it caught where the person or the job can recover, or
   does it end the page's session, stop the job, or save half the work and report success?
