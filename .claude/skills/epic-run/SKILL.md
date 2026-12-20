@@ -1,334 +1,70 @@
 ---
 name: epic-run
-description: Run an epic's ready stories end to end with agents - plan, build, review, close - while the engineer only merges. Use it when the engineer says "work through everything that's well scoped and ready to go in the X epic", "send it on the epic" or "run the epic". One conversation at the start settles the run; after it nothing waits on the engineer until the end, escalations go to the chat, and one wrap-up ticket gathers them - or the final report, in a run of one or two tickets. Reuses the ticket loop's phases and review.
-argument-hint: [the epic or the batch of tickets to run]
+description: How anything gets built here, from idea to live - product scoping, architecture, tickets and their specs, the run, the wrap-up, more rounds, going live. Use it for "let's scope X", "break this down", "send it", "run the epic", "pick the run back up", "make it live", an urgent fix (a run of one), or "review this PR".
+argument-hint: "[an idea, an epic, a ticket or a pull request]"
 ---
 
 # The epic run
 
-You orchestrate. Agents plan, build and check; you review their work on the engineer's behalf, keep the run's
-state, and talk to the engineer. The ticket loop (`.claude/skills/ticket-loop/`) defines every phase the agents
-run; this skill strings them together across an epic - any batch of tickets the engineer names. Where tickets
-live is in `CLAUDE.md` ("Ticket skills"); a ticket with no file of its own lives in the run log.
+| Stage | Who | What comes out | Before the next one |
+|---|---|---|---|
+| 1. Product scoping | the owner and you | `epic.md`, approved mocks | nothing open about what it does |
+| 2. Architecture | you propose, the owner decides | an ADR when it's big; risky unknowns tried | the owner's yes |
+| 3. Epic shape | you propose, the owner decides | tickets in order, their specs; what could stop the run, settled | "send it" |
+| 4. The run | builders, a reviewer per pull request | each ticket built, hidden | every ticket built or skipped |
+| 5. Wrap-up | two reviewers, a builder | what must be fixed, fixed | the owner merges, and tests it in production |
+| 6. More rounds | the owner says what's missing | new tickets, same toggle: back to 3 | "make it live" |
+| 7. Going live | you, then the owner | languages and docs; later the clean-up | tickets closed |
 
-The engineer's rules for a run *(explicitly defined by engineer)*:
-- "minimal, if any, deviations from the scopes we've already set in stone. Try not to make feature
-  decisions mid-flight (i'd expect minor ones to happen), when in doubt, keep things simple + clean".
-- One conversation at the start. After it, nothing waits on the engineer until the end; they watch the chat.
-- The engineer merges each PR as they see it. Never merge a PR or turn on auto-merge.
-- No waiting on field tests between tickets. A field-test fix lands on its ticket's branch and merges
-  forward.
+Stages 1 to 3 are in [scoping.md](scoping.md), and the owner gates each one. From "send it" on, nothing waits for them.
 
-## 1. Start - the one conversation
+**Where it lives:** outside this repo, which is public. `CLAUDE.md` ("Ticket skills") says where. An epic's folder holds `epic.md`, a file per ticket, the approved mocks, the specs and the ADR until a ticket carries them in, `run-log.md` and `wrap-up.md`. Write a decision there when it's made; the chat gets compacted.
 
-Read the epic and list its tickets, each with its status. Then read what each one depends on - its body's
-"Depends on" - inside the epic or out. When the epic points to an ADR, read it too: it is the effort's
-architectural decision, and every spec-reviewer and planner brief names it.
+**The toggle:** whatever players would see as new sits behind one, made by the first ticket. If the site has no toggles yet, building them is the first ticket. Dark is nobody, Semi-Dark is the owner, Live is everyone. It starts Semi-Dark, and only the owner flips it. It hides what players see, at the page, the menu, the widget or the post. Imports and changes to data aren't hidden.
 
-**The status narrows the search; a ticket's content decides whether it is ready** *(explicitly defined
-by engineer)*. Keeping ready tickets at Ready for Work helps find what is ready. It never means a ticket
-in another status goes unconsidered:
+## Working software
 
-| Status | Read it as |
-|---|---|
-| **Ready for Work** | Probably ready: its branch should hold its spec change, reviewed. Check it before you trust it. |
-| Scoping, Product Scoped | Check it too: it may be ready and never moved. A stub, or a ticket still being scoped with the engineer, is not. Product Scoped means ready to spec, with no spec branch yet. |
-| Development or later | In flight or done. List it, don't touch it. |
+The contract is what we agreed: the ask, the acceptance criteria, the locked decisions and the reviewed spec. Wondering what people might want belongs before that. After it, anything new gets one question: **without it, would what we agreed fail for a real player, in production, if it were Live today?**
 
-A ticket is ready when nothing in it is left for a person; the ticket loop's kinds of unknowns
-(`SKILL.md`, "Unknowns, by kind") sort what is. The title's tag hints at them, and the body decides.
-Flag, never fix, any ticket that has:
-- an open item or question in its body: a product requirement still open, or a technical decision
-  the epic's ADR doesn't settle;
-- a significant change to a surface (UI or API) with no approved mock (a "Mocks - approved" entry,
-  or a mock its body names). A patch-level change - a wording fix, a color adjustment, a CSS fix -
-  needs no mock and never keeps a ticket out *(explicitly defined by engineer, 2026-11-29)*;
-- an open loop - an exploration only a person can finish: one where Claude queries data and works
-  with a person to refine something actionable *(explicitly defined by engineer)*.
+- **Yes:** do the smallest thing that makes it work, and say who hits it, doing what, with what data.
+- **No:** drop it. Don't build it, ask about it, note it or file it. "Might want", "might confuse" and "might break" are a no.
+- **Confusing** counts only when the page says something false or someone can't finish what we agreed.
+- **A security hole, lost data or a change we can't undo** counts before anyone hits it.
+- **If the contract itself is wrong,** ask once, fix the contract, then build. During a run, the question goes on the wrap-up ticket instead.
+- **Done** means each criterion is proven on data like production's.
 
-A closed loop - an exploration Claude can run and act on alone - is part of the build, not a
-blocker, once its strategy is signed off (below). An outside input never keeps a ticket out: its code
-merges without it.
+## The run
 
-**The spec comes before the build** - the repo is spec-first, and the spec wins (`docs/SPECS.md`). A
-ticket's spec change is reviewed when a "Spec - reviewed" entry names its branch and the branch holds
-the commits. A ticket that changes no behavior a spec states - a refactor, a dependency bump - needs
-none. Any other ticket that is otherwise ready is **missing its spec change**:
-- **Ask before writing it.** AI writes the spec change a ticket is missing only on the engineer's
-  explicit approval, asked in the conversation *(explicitly defined by engineer)*. One yes covers
-  every ticket the conversation names: nothing is written in the conversation, and each spec change
-  is written just before its ticket's build and reviewed on the engineer's delegation before any
-  code (section 2) *(explicitly defined by engineer, 2026-11-14)*.
-- **A spec only an exploration can settle, rarely:** when an exploration has to run before anyone can
-  know the behavior *(explicitly defined by engineer)*, AI writes the spec change after that
-  exploration, on its ticket's branch, in commits of its own, before its code. The approval names
-  that ticket at the start. Post it in the chat when it lands, and the engineer reviews it with the
-  PR.
+- **One builder per ticket** ([builder.md](builder.md)), in a worktree of its own, with one pull request into `main`. It plans its own work. The owner may ask for a second look at a plan; don't start one yourself.
+- **Two tickets in flight, never more.** A ticket is in flight from its builder's start until its review's fixes are pushed. The next one starts when there's room and the pull request it builds on is open.
+- **Each ticket builds on the one before,** so the last pull request holds them all. When one gets its fixes, wake the builder above it to merge them in before anything builds on that one.
+- **Only the owner merges,** when they like, and the run never waits for it. A pull request opens as a draft. Mark it ready when its fixes are in and GitHub's checks are green, so nothing merges half done. The last one stays a draft until the wrap-up's fixes are in. Once one has merged, build from `main`.
+- **One review per pull request** ([review.md](review.md), "Mid-run"). Pass on only what's on its send-back list, all at once, to the builder that built it, and check the fixes yourself. There's no second review. The last ticket goes straight to the final review.
+- **Nobody stops to ask.** In doubt, take the simplest way that keeps to the ticket. A question that has to be answered before it goes live is a line in `wrap-up.md`. A ticket that can't be built is skipped, with the ones that need it. Keep rolling forward.
+- **Never without a yes from before the run:** touching production, spending money, posting anything outside this repo, a change to stored data that can't be undone, an edit to `docs/ARCHITECTURE.md`, the architecture part of `CLAUDE.md` or the UX guidelines.
+- **It ends early** when nothing left can be built, when the owner says hold on, or at 95% of the weekly limit (`mcp__ccd_session_mgmt__get_usage`, before starting an agent). Agents push what's finished, and the log says where each one stopped.
+- **You'll be compacted, more than once.** Update `run-log.md` ([template](run-log.md)) after every step. After each compaction, read this file and the log again, then check the pull requests and your running agents before you act.
 
-**A ready ticket outside Ready for Work moves there** once its spec change is reviewed, or it needs
-none - above all one that unblocks a ticket in the run, such as a bug outside the epic that a story
-depends on *(explicitly defined by engineer)*. Move it at the start and say so in the conversation; one
-whose spec change AI writes moves there in its turn (section 2). A ticket that isn't ready stays out,
-and the conversation names what is left in it for a person.
+## The wrap-up
 
-Then propose:
-- **the run order:** what each ticket depends on first, then the epic's own order. Each ticket's branch
-  stacks on the previous ticket's head, and the first on main, so the order is also the stacking;
-- **the specs:** each ticket's spec change - reviewed (its branch), missing (the one ask that
-  covers them all), one only an exploration can settle (and why), or none needed;
-- **the closed loops:** a strategy for each - the swarm's shape (how many agents, each doing what),
-  the most rounds it gets, and what good enough is: what it checks itself against, and the bar. The
-  run proposes, and the engineer signs each one off *(explicitly defined by engineer)*. A closed loop
-  that reaches its last round short of good enough keeps its best result, and the shortfall is
-  escalated: it is never a stop (section 5);
-- **the exploration tests that cost money or post:** each one the run will need - an AI benchmark, a
-  closed loop's runs - with its budget. The engineer approves them here, and the run spends inside
-  each budget without asking again *(explicitly defined by engineer)*. One that costs nothing and only
-  reads needs no approval (`CLAUDE.md`, Commands);
-- **the quota stop:** the run pauses at 95% of the weekly limit for all models - the engineer's number in
-  the first run here, 2026-11-29 - unless they name another. You can't interrupt a running agent, so
-  every brief carries the stop and every agent checks it;
-- **what stays out:** the engineer's own tickets, launch or ops work, anything they name.
+`wrap-up.md` starts with the first line that needs it, under three headings:
 
-That is the one conversation, in the ticket loop's checkpoint frame, ending with a numbered "What I
-need from you". It settles the run and writes nothing *(explicitly defined by engineer, 2026-11-14)*:
-it covers the send list and its flags, the order, which tickets are missing a spec change, the closed
-loops' strategies, the money-costing tests and their budgets, the quota stop, and what stays out. Every
-spec change and plan waits for its ticket's turn (section 2). On the engineer's "send it", once every
-ticket on the send list has its spec reviewed, needs none, or has the yes for AI to write it, every
-closed loop has its strategy signed off, and every money-costing test has its budget, go: start the
-run folder (The run's state, below) and the first ticket (section 2). "Send it" waits on no spec. A
-story they workshop first, through the ticket loop's product scope, mocks and spec with them, joins
-once nothing in it is left for a person.
+1. **Must be fixed:** who hits it, doing what, with what data, and the smallest fix.
+2. **Only the owner can answer:** what keeps it from going live, with a recommendation.
+3. **To run after the deploy.**
 
-## 2. Per ticket - the spec and the plan
+When the last ticket is built, the final review reads everything built in the epic. Then ask the working software question of each line under 1. Yes: the smallest fix. No: move the line to the end of the file, under "Dropped". Always fixed, without asking: security, lost data, what can't be undone, something live that got worse, and anything players would see that nobody asked for, which comes out.
 
-**Ticket by ticket, in run order, at most one ticket ahead of the build** *(explicitly defined by
-engineer, 2026-11-14: "we don't get that churn but instead just start working through each ticket as
-if I said 'load up this ticket' with you orchestrating as me and passing anything worth my eyes into
-wrap up tickets")*. When ticket N's build starts, ticket N+1's spec change (when it's missing) and its
-plan start, and never more than that. The first ticket's spec change and plan start right after
-"send it", its branch cut from main. For ticket N+1:
-- **A spec writer** ([briefs/spec-writer.md](briefs/spec-writer.md)) writes its spec change, in
-  commits of its own, on N+1's own branch, cut from N's branch head.
-- **A spec reviewer** ([briefs/spec-reviewer.md](briefs/spec-reviewer.md)) reviews it on the
-  engineer's delegation, against the ticket, the approved mock and the epic's ADR. You rule on each of
-  its findings and the writer's questions, and the writer fixes what you keep, resumed by SendMessage.
-  Only a finding that needs a mock or the ADR changed is escalated, to the wrap-up ticket (section 5),
-  and the run goes on as specced.
-- **You post "Spec - reviewed" on the ticket**, headed as reviewed on the engineer's delegation, and move
-  it to Ready for Work.
-- **Its planner** plans against the code beneath it as built, N's branch (below).
-- **You review the plan,** and post the pre-review and the commit order (below).
-- **Its build starts when N's PR opens,** as section 3 says.
+One builder makes every fix on the last ticket's pull request, brings the specs back in line where they drifted, and runs all the test suites once ([builder.md](builder.md), "For the wrap-up"). **A fix that would add a feature or change the architecture waits for the owner:** it moves to heading 2, and if it's a security hole, the feature can't go Live before it's answered. The security reviewer checks its findings are closed.
 
-The plan, for every ticket:
-- **A planner agent per ticket** ([briefs/planner.md](briefs/planner.md)) writes the ticket loop's
-  architecture pre-review and commit order against the ticket's reviewed spec, plus a file-by-file
-  inventory for the builder, to `<KEY>-plan.md` in the run folder, one ticket at a time, never two at
-  once. It plans against the code beneath it as built: the previous ticket's branch at its latest push
-  (main, for the first). Each plan says what it assumes about the commits that build has yet to push -
-  the previous ticket's plan names them - and which commit runs each of the ticket's closed loops, on
-  the strategy the engineer signed off.
-- **Review each plan on the engineer's behalf** before its build starts. Put an "Orchestrator review" block at
-  its top, which overrides the plan where they differ. It records your adjustments and which decision
-  points you take: the simplest option that keeps to the ticket. A planned departure from the ticket's
-  scope, its reviewed spec or architecture is an escalation (section 5); build the simplest option
-  while it waits.
-- **A planned change to `docs/ARCHITECTURE.md` is never approved on the engineer's behalf.** It is
-  an escalation: the PR is built without it, and it lands only on the engineer's yes. A strategic
-  break the plan finds is an escalation too; by default its answer amends the epic's ADR, when there
-  is one, rather than starting a new one.
-- **Post the pre-review and the commit order on the ticket** as two entries, headed as approved on the
-  engineer's delegation.
-- **A Bug ticket skips the architecture.** Its planner writes the fix plan and the commit order only.
-  *(explicitly defined by engineer)*
-- **A ticket the plan splits into more than one PR gets one subtask per PR** *(explicitly defined by
-  engineer)*:
-  - File each subtask under the story before its PR's build starts, with a key of its own (`T4a`,
-    `T4b`), titled for the PR's theme, with a body saying what that PR builds: the plan's slice of the
-    commit order.
-  - The first PR's branch is cut from the story's own branch, so the reviewed spec rides it.
-  - A subtask moves to Development when its build starts, and to Closed when its PR merges.
-  - A ticket with one PR stays on the story's key.
+**The report** opens with a numbered list of what the owner has to do: the pull requests, in the order to merge them, then what to run after the deploy. After that: what to try in production, once as the owner and once signed out, where nothing may look new; the calls the run made that a player would notice; how many lines were dropped; and any bug it came across that players already hit today. The questions come last, numbered, each with a recommendation. No ideas.
 
-## 3. Per PR - the build
+## Going live
 
-- **One builder agent per PR** ([briefs/builder.md](briefs/builder.md)), each started in a worktree of its own
-  (the Agent tool's `isolation: "worktree"`), which stays its own until its PR merges, so its send backs land there.
-  Its branch is the ticket's own branch, holding its reviewed spec commits, stacked on the previous
-  ticket's head (the first on main), and it merges that head again when it starts. A split ticket's
-  PRs take branches of their own (section 2): the first cut from the ticket's branch, each later one
-  off the PR before it. Move the ticket or subtask to Development when its builder starts. The builder:
-  - builds the plan's commits on the spec, with the fast suites green and a push after each one;
-  - merges its base again, then runs the slow tiers once;
-  - opens the PR against main, naming what it stacks on.
-- **The plan is the contract, and the reviewed spec is the behavior's.** Deviations go in the PR
-  description. A requirement the builder can't meet as written, or a change to the architecture
-  itself, stops it and comes back to you. The spec wins: code outside the builder's task that
-  contradicts a requirement is reported to you, never changed on either side.
-- **Pipelining:** when a PR opens, its review starts, and the next PR's build starts on top of it.
-- **Merge forward:**
-  - a fix pushed to a lower PR is merged into the branches above it by a merge agent
-    ([briefs/merge-forward.md](briefs/merge-forward.md));
-  - a builder merges its base again before its slow tiers.
-- **When the engineer merges a PR, its branch may be gone:** merge `origin/main` instead.
+On "make it live", one pull request finds every text with no language entry and adds it to all nine, and corrects the docs the work made untrue. The words stay as approved. `docs/ARCHITECTURE.md`, the architecture part of `CLAUDE.md` and the UX guidelines are the owner's: propose the words, don't change them. Once that's deployed, the owner flips the toggle.
 
-## 4. Per PR - the review
+When the owner says it's done: one pull request takes the toggle out and moves the ADR to `docs/adr/archive/`. Then close the tickets, file the epic's folder with the finished ones, and remove the worktrees after a look at each.
 
-The ticket loop's review (`steps/6-execution.md`, "Review"): the bug reviewer finds regressions and bugs,
-the flag reviewer finds missed criteria, scope creep and the rare flags, and the skeptic argues for simplicity
-and rules on every finding - Send back, Escalate or Decline. The PR's own builder applies the Send backs
-([briefs/send-back.md](briefs/send-back.md)).
-- **Setup.** Each role runs in a throwaway worktree of its own. [briefs/review.md](briefs/review.md)
-  has the setup each brief adds.
-- **The findings stay private.** They go in `findings-<PR>.md` in the run folder, never on the PR: the repo is
-  public, and a finding may be a security hole (`SECURITY.md`).
-- **Keep the roles blind**, as the ticket loop says:
-  - the reviewers never hear of the skeptic;
-  - the skeptic reads only its own brief.
+## A run of one
 
-  Never brief this file's rules to a role.
-- **The skeptic rules** on every entry. Read each Decline's line.
-- **Where it goes:** each Escalate, every flag among them, goes to section 5 and stays open in the findings file
-  until the engineer answers. Each Send back goes back to the PR's own builder, never to the engineer as a
-  question *(explicitly defined by engineer, 2026-11-07: "proposed fixes that don't require my eyes go back to
-  worker")*:
-  - **The builder that built the PR** makes the fixes, resumed by SendMessage so it keeps its context, as commits
-    on its PR's branch - never a fresh fixer agent, never a separate PR *(explicitly defined by engineer,
-    2026-11-09: "'send back to worker' means literally 'send back to worker'")*. Start a fresh builder only if
-    the original is gone or out of context, from its handoff notes.
-  - **It works in its own worktree,** where it built the PR (section 3): a session pinned to one worktree can't
-    write in another, and a resumed agent keeps its own. The fixes merge forward as section 3 says.
-  - **What the fix check keeps** - the review run again on the fix commits: a problem a fix caused goes back to
-    the builder once more, the same way; anything else goes to section 5. There is no third round.
-
-## 5. Escalations - to the wrap-up ticket
-
-What gets escalated:
-- the skeptic's Escalate verdicts, and anything else the fix check keeps (section 4);
-- a spec review's finding that needs a mock or the epic's ADR changed (section 2), while the run goes
-  on as specced;
-- a plan's or a build's departure from a ticket's accepted Ask, ACs, Decisions locked, reviewed spec
-  or approved architecture;
-- code outside an agent's task that contradicts a requirement, which the agent reported rather than
-  changing either side;
-- a change to `docs/ARCHITECTURE.md` a plan or a build needs, and a strategic break a plan finds;
-- a closed loop that ran out of rounds short of good enough: its best result, and how far short it
-  landed;
-- anything else that is the engineer's call.
-
-What a bug is *(explicitly defined by engineer, 2026-10-18)*: "the thing we built is broken, would
-be considered an outage, would make people distrust the reliability of the tool, or would generally
-leave a user scratching their head about what the tool is actually doing." A built behavior that
-fails under conditions that really happen counts: bad data that exists, a timeout, a restart mid-job.
-Not a bug: "Claude suggested functionality that solves a use case we never planned for but has zero
-impact on the functionality that we DID plan for" - it is never escalated, noted or filed. Copy, UX
-refinements and departures from a mock are for mocks and the field test, not escalations. A call the
-spec writing or the build took goes in the completion entry with its provenance tag.
-
-**The run stops and waits only for something critical found mid-build** - a review finding marked
-stop-the-flow - and for the quota stop. Everything else moves forward, as close to the plan as it can, and
-what needs the engineer's eyes goes onto the wrap-up ticket - or into the final report, in a run of one or two
-tickets (section 7) - never as a question in the chat *(explicitly defined by engineer, 2026-11-07)*. Mention
-each escalation in the chat in one line when it arises - what it is, its bucket and your recommendation - and
-ask nothing:
-- the PR stands as built (a bug that would hurt prod at merge is never escalated: the skeptic sends it
-  back now);
-- when the engineer answers anyway, the change lands on its branch and merges forward.
-
-Record each one, with its bucket, in the run log's Escalations list and on the wrap-up ticket, when the run
-has one, the moment it is raised, and add the engineer's answer when they give one, so nothing is lost
-mid-chat or mid-context.
-
-## 6. Merges and closes
-
-- **Check for the engineer's merges** when an agent reports, and on their word (`git fetch`, then main's merge
-  commits).
-- **When a ticket's last PR merges,** post its completion entry in the shape of the ticket loop's
-  `steps/8-wrap-up.md`, and close it.
-- **A subtask closes when its own PR merges.** The story's completion entry lists its subtasks and
-  their PRs.
-
-## 7. The wrap-up ticket
-
-One wrap-up ticket under the epic gathers everything escalated to the chat *(explicitly defined by
-engineer)*. It is filed when its first item lands, amended as items land, and prioritized at the end *(explicitly
-defined by engineer, 2026-11-10: "I expect wrapup tickets to get opened as soon as there's something to put on
-them, and we can ammend through the build and prioritize at the end")*. Its sections are the review's three
-buckets, in this order *(explicitly defined by engineer, 2026-11-13)*:
-1. **Fix or review before deploy:** every urgent flag, scope creep users or another system would see, and what
-   would wrong a person or stored data once people use it;
-2. **Not a blocker, still worth your eyes:** other scope creep, keep-or-revert calls on scope deviations,
-   smaller feature calls, FYI flags worth a look;
-3. **Backlog, don't stress about it:** worth doing, and nothing goes wrong while it waits.
-
-Each item sells itself in three short parts, a few lines with no paragraphs, written as the review's writing
-rules say ([../ticket-loop/review/writing.md](../ticket-loop/review/writing.md)): **What** - the kind and the
-one-line problem, with file and line; **Why** - what breaks or who it affects, and why a person has to look;
-**Suggested action** - the concrete next step. A scope deviation's What says what the scope said and what was
-built, and its Suggested action is keep or revert; for scope creep, remove it, or keep it and add it to the
-ticket's criteria and spec. Items the engineer already answered in the chat are listed
-with their answer. When the last PR's review is done, check each item's bucket, then add the launch notes: what
-to run or set after the deploy, as one list.
-
-A run of one or two tickets files no wrap-up ticket *(explicitly defined by engineer, 2026-11-13)*: once its PRs
-are ready to merge, its escalations and launch notes come out in the chat with the final report, in the same
-buckets and parts.
-
-Then clean up the run's throwaway worktrees after a look at each, and mark the run log finished.
-
-## The run's state
-
-- **The run folder** lives outside the repo: `notes/<epic-slug>/<YYYY-MM-DD>-run/`, in the folder
-  above your git repos. It holds:
-  - `run-log.md`, started from [run-log-template.md](run-log-template.md). Its "Resume here" block
-    gives every ticket's and PR's state, the worktrees, the next steps and the escalations. Keep it
-    current after every step: plan reviewed, PR opened, review ruled, fix pushed, merge seen, ticket
-    closed.
-  - `<KEY>-plan.md` for each ticket;
-  - `findings-<PR>.md` for each PR's review;
-  - drafts: PR descriptions, completion entries, the wrap-up.
-- **A memory entry that points at the run log** helps a reloaded session find it. Offer one in the start
-  conversation, and save it only on the engineer's yes.
-- **The files are the state of record**; the chat may be lost. On resume, read "Resume here", then
-  confirm the live state before acting: `git fetch`, the PRs, the worktrees. The engineer merges between
-  sessions.
-
-## Pause
-
-"Hold on" stops the run, and so does the quota stop:
-- every running agent finishes the commit it's on, pushes it, stops and reports;
-- a half-done edit goes to a local `wip/` branch, never a half-built push;
-- "Resume here" then says exactly where each one stopped, and when the quota resets.
-
-## Worktrees and the environment
-
-- **Spec writers and spec reviewers** each run in a worktree of their own (`isolation: "worktree"`),
-  detached. A writer starts at the head its ticket's branch is cut from, or at the branch's head when
-  it has one, and pushes to the ticket's branch with `git push origin HEAD:refs/heads/<branch>`, never
-  force; it keeps the worktree until its spec is reviewed, for the fixes. A reviewer runs
-  `git checkout --detach <head>` at the spec's head. Remove both with the throwaways, after a look.
-- **Each builder** runs in a worktree of its own (`isolation: "worktree"`), detached, and pushes
-  with `git push origin HEAD:refs/heads/<branch>`, never force. It keeps the worktree until its PR merges, for
-  its send backs; remove it with the throwaways, after a look.
-- **Review roles and merge agents** each get a throwaway worktree (the Agent tool's
-  `isolation: "worktree"`), and run `git checkout --detach <head>` there.
-  - If a checkout is refused, a read-only role reads from git objects (`git show <sha>:<path>`).
-- **A builder on a send back** works in its own worktree (section 3). If a command there is refused, it stops
-  and reports.
-- **A session pinned to one worktree** (one that entered it with EnterWorktree) is held there by a
-  guard:
-  - git commands stay inside it: no `git -C <other worktree>`;
-  - a command line that pipes text naming git goes in a Python script file run with `python <file>`.
-- **Build Debug, never Release** (`CLAUDE.md`, Commands). The slow tiers need Docker.
-- **A local SQL container may hold a copy of production.** No agent touches it, and none starts the
-  AppHost: the tests bring their own database.
-- **Claims about real-world data** come from the engineer or the data, never from code comments or generated
-  scripts. That covers what a table holds and who used a feature.
-
-## Briefs
-
-[briefs/](briefs/) holds one template per role, filled in for each agent: spec-writer, spec-reviewer,
-planner, builder, review (the setup the reviewer and skeptic briefs add to the ticket loop's),
-send-back (the message a builder gets for its send backs) and merge-forward.
+An urgent fix, or any single ticket. Scope it in one message: what's wrong or wanted, what a player will see, what could stop it. Write its one ticket file. On "go", build it yourself, by [builder.md](builder.md). A fix to something live isn't hidden, so it brings its languages and its line in the spec; something new gets a toggle. One reviewer takes both final briefs. Fix what passes the question above, and report. No wrap-up ticket.

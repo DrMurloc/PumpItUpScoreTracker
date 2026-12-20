@@ -24,7 +24,7 @@ In one commit, `docs: specs are the record of what each feature does`:
    to the findings folder. Nothing from them goes into a commit, a spec, the pull request or an issue.
 3. **All five suites:** `ScoreTracker.Tests`, `.Tests.Api` and `.Tests.Components`, then `.Tests.Integration` and
    `.Tests.E2E` (Docker). The exploration workbench is not run.
-4. **The AI review** of the whole branch with the repo's `ai-review` skill, then fix what it sends back.
+4. **The AI review** of the whole branch with the `epic-run` skill ("review this PR"), then fix what it finds.
 5. **The cost:** the final `sum_usage.py` totals go in the run log.
 
 ## The pull request
