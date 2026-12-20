@@ -91,7 +91,7 @@ Two references. `ScoreTracker.Data` carries `AnthropicBatchClient : ILanguageMod
 The only test frameworks — see [HOW-TO-TEST.md](HOW-TO-TEST.md).
 
 ### Testcontainers.MsSql + Respawn
-The integration and E2E suites provision a real SQL Server 2025 container per run (same image tag the AppHost uses — no engine drift), apply migrations, and Respawn resets state between tests.
+The integration and E2E suites provision a real SQL Server 2025 container per run (a pinned build, since `latest` sometimes crashes as it starts), apply migrations, and Respawn resets state between tests.
 
 ### Playwright (+ Mvc.Testing Kestrel host)
 The E2E suite drives a headless Chromium against the real web app, hosted in-process on Kestrel via .NET 10's `WebApplicationFactory.UseKestrel`. The browser downloads automatically on first run.
@@ -102,7 +102,7 @@ Stands in for phoenix.piugame.com in the E2E suite, serving PII-scrubbed snapsho
 ## Delivery
 
 ### Azure Pipelines
-[Multi-stage YAML](../azure-pipelines.yml): build + all test suites on every PR and merge; merges to `main` continue into an **approval-gated production deploy** that first applies the EF migration bundle, then zip-deploys the app to Azure App Service.
+[Multi-stage YAML](../azure-pipelines.yml): build + every test suite the change could break on each PR, and all of them when a merge changes the app; merges to `main` that do continue into an **approval-gated production deploy** that first applies the EF migration bundle, then zip-deploys the app to Azure App Service.
 
 ### SonarQube Cloud
 Quality/maintainability analysis wrapping the Windows build job (prepare → build → tests → analyze → publish quality gate); PR decoration via the SonarQube Cloud GitHub app. EF `Migrations/` are excluded — generated code would swamp the metrics. Free for public repos.

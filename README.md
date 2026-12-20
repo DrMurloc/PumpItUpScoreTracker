@@ -52,7 +52,7 @@ That provisions a local SQL Server container, applies migrations, and opens the 
 
 Contributions are welcome — including AI-assisted ones, with a human firmly in the loop. Read **[CONTRIBUTING.md](docs/CONTRIBUTING.md)** first; the policies there are enforced.
 
-- **CI**: [Azure Pipelines](https://dev.azure.com/joneccker/ScoreTracker) — build + all test suites on every PR, approval-gated deploy from `main`
+- **CI**: [Azure Pipelines](https://dev.azure.com/joneccker/ScoreTracker) — build + every test suite the change could break on each PR, all of them before an approval-gated deploy from `main`
 - **Discord**: <https://discord.gg/AvS5PxnvSN> — where changes get discussed
 
 
