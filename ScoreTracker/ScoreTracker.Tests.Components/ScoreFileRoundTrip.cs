@@ -21,10 +21,6 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     A CSV the site hands out, offered back to the upload: the bytes a download gave the browser, read by
-///     the real <see cref="PhoenixScoreFileExtractor" /> against a catalog the test supplies.
-/// </summary>
 internal static class ScoreFileRoundTrip
 {
     public static Chart CatalogChart(MixEnum mix, string song, ChartType type, int level)
@@ -35,7 +31,6 @@ internal static class ScoreFileRoundTrip
             type, level, mix, null, 1200);
     }
 
-    /// <summary>The file a <c>downloadFileFromStream</c> call carried, byte-order mark included.</summary>
     public static byte[] DownloadedBytes(JSRuntimeInvocation download)
     {
         return Assert.IsType<MemoryStream>(Assert.IsType<DotNetStreamReference>(download.Arguments[1]).Stream)

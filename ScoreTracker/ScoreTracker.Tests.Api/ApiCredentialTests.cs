@@ -4,11 +4,6 @@ using ScoreTracker.Web.Security;
 
 namespace ScoreTracker.Tests.Api;
 
-/// <summary>
-///     The one parser behind both API schemes and the rate limiter's rejection hook. The schemes'
-///     own tests prove what a credential means; these prove what was presented is read the same
-///     way by all three.
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed class ApiCredentialTests
 {
@@ -19,6 +14,7 @@ public sealed class ApiCredentialTests
     }
 
     [Fact]
+    [Trait("Verifies", "APIAUTH-002")]
     public void ABearerHeaderYieldsItsTokenTrimmed()
     {
         var credential = ApiCredential.Parse("Bearer   piu_scores_live_abc  ");
@@ -29,6 +25,7 @@ public sealed class ApiCredentialTests
     }
 
     [Fact]
+    [Trait("Verifies", "APIAUTH-002")]
     public void ABasicHeaderYieldsThePasswordAndIgnoresTheUsername()
     {
         var credential = ApiCredential.Parse(Basic("anything", "hunter2"));
@@ -38,7 +35,6 @@ public sealed class ApiCredentialTests
         Assert.Equal("hunter2", credential.Secret);
     }
 
-    /// <summary>v1's decode, kept to the byte: a token with a non-ASCII username still reads.</summary>
     [Fact]
     public void ABasicHeaderDecodesAsLatin1()
     {
@@ -53,6 +49,7 @@ public sealed class ApiCredentialTests
     [InlineData("   ")]
     [InlineData("Digest whatever")]
     [InlineData("Basic not-base64!")]
+    [Trait("Verifies", "APIAUTH-002")]
     public void AnythingElseFailsWithAReason(string? header)
     {
         var credential = ApiCredential.Parse(header);
@@ -61,8 +58,8 @@ public sealed class ApiCredentialTests
         Assert.Equal(string.Empty, credential.Secret);
     }
 
-    /// <summary>Two colons is not a username and a password; neither is none.</summary>
     [Fact]
+    [Trait("Verifies", "APIAUTH-002")]
     public void BasicCredentialsMustSplitIntoExactlyTwo()
     {
         Assert.NotNull(ApiCredential.Parse(Basic("a:b", "c")).Failure);

@@ -1,6 +1,5 @@
 @namespace ScoreTracker.Web.Components
 
-@* The card border language, printed (rule 8: color never travels alone). *@
 <div class="border-legend">
     <span class="border-legend-item">
         <span class="border-legend-swatch tier-chart-card-pass"></span>@L["Passed"]
@@ -18,7 +17,5 @@
 
 @code {
 
-    // The cross-mix outline is a per-player toggle, and a legend entry for a border that
-    // isn't on any card is noise — so the item leaves with the outline.
     [Parameter] public bool ShowOtherMix { get; set; } = true;
 }

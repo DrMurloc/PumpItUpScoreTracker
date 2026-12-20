@@ -65,9 +65,6 @@ internal sealed class SkillsSaga : IRequestHandler<GetChartStepAnalysisQuery, Ch
         var result = new Dictionary<Guid, IReadOnlyList<ChartBadgeChipRecord>>();
         foreach (var group in metrics.GroupBy(m => m.ChartId))
         {
-            // The Skill-chip policy without the rollup hop: no max across mapped skills, no
-            // fan-out, no default weight. Coverage per badge, dominance from the top-3 pick,
-            // and a badge qualifies on its own threshold.
             var coverage = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
             var qualified = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var topRank = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
@@ -76,10 +73,6 @@ internal sealed class SkillsSaga : IRequestHandler<GetChartStepAnalysisQuery, Ch
                 {
                     var badge = metric.MetricName[PiuCenterMetrics.BadgeFractionPrefix.Length..];
                     coverage[badge] = metric.Value;
-                    // The fixed bar, deliberately: these chips feed the chart page's coverage
-                    // BARS, which are an even description of the whole chart rather than a claim
-                    // about it, and this query is mix-agnostic so there is no folder to be
-                    // relative to. Identity's folder-relative bar lives in the chip engine.
                     if (metric.Value >= ChartIdentityRules.FallbackQualifyingCoverage) qualified.Add(badge);
                 }
                 else if (metric.MetricName.StartsWith(PiuCenterMetrics.Top3Prefix, StringComparison.Ordinal))
@@ -115,8 +108,6 @@ internal sealed class SkillsSaga : IRequestHandler<GetChartStepAnalysisQuery, Ch
     public async Task<IReadOnlyDictionary<Guid, ChartStepAnalysisRecord>> Handle(GetChartStepAnalysesQuery request,
         CancellationToken cancellationToken)
     {
-        // One metrics read for the whole sweep, no alias lookups — bulk consumers (the
-        // similarity job) read scalars, never link out (the query doc pins ExternalKey null).
         var metrics = await _metrics.GetMetrics(request.ChartIds, PiuCenterMetrics.Source, cancellationToken);
         return metrics.GroupBy(m => m.ChartId)
             .ToDictionary(g => g.Key, g => ToAnalysisRecord(g.ToArray(), externalKey: null));
@@ -149,15 +140,10 @@ internal sealed class SkillsSaga : IRequestHandler<GetChartStepAnalysisQuery, Ch
             Single(PiuCenterMetrics.TimeUnderTension),
             Single(PiuCenterMetrics.DifficultyPrediction),
             externalKey,
-            // A crux needs a position and a duration to be placeable at all; peakiness is the
-            // one part that can be missing, because it is the only part that needs a printed
-            // level to compare against.
             Single(PiuCenterMetrics.CruxPosition) is { } position &&
             Single(PiuCenterMetrics.CruxDuration) is { } duration
                 ? new ChartCruxRecord(cruxBadges, Single(PiuCenterMetrics.CruxPeakiness), position, duration)
                 : null,
-            // Geometry hangs on the stance measures rather than the pad shares: singles bank no
-            // pad share at all, and a chart that predates the geometry pass banks neither.
             Single(PiuCenterMetrics.StanceSideOn) is { } sideOn
                 ? new ChartGeometryRecord(
                     Single(PiuCenterMetrics.PadShareMid4),

@@ -4,20 +4,6 @@ using Xunit.Abstractions;
 
 namespace ScoreTracker.ExplorationTests.LiveSite;
 
-/// <summary>
-///     What the Phoenix 2 best list's date actually means. Two readings are in play: it is the
-///     date the displayed score was set, or it is a date that does NOT move when the score
-///     improves (the chart's first play, or whenever the card was created). The import's journal
-///     key is the card's date, so the answer decides whether a later pass lands on its own row or
-///     on an earlier attempt's.
-///     <para>
-///         The measurement needs no database: the recently-played window carries each play's own
-///         time, so a chart whose window holds a play at exactly the best card's score dates that
-///         score independently. If the card's rule were "when you set this score", the two stamps
-///         would agree on every such chart.
-///     </para>
-///     <para>Read-only, and it walks the best list once. Nothing is written anywhere.</para>
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed class BestCardDateSemanticsReconTests : IClassFixture<PiuGameSessionFixture>
 {
@@ -51,8 +37,6 @@ public sealed class BestCardDateSemanticsReconTests : IClassFixture<PiuGameSessi
         var window = (await _fixture.Api.GetRecentScores(MixEnum.Phoenix2, client, ct)).ToArray();
         report.AppendLine($"== best list: {bests.Count} cards over {pages} page(s); window: {window.Length} plays");
 
-        // The named case: a chart failed, then passed days later. The pass's own time is known
-        // from this site's recently-played page; the question is what the best card says.
         foreach (var card in bests.Where(b => b.Song.StartsWith("Rush-More", StringComparison.OrdinalIgnoreCase)))
             report.AppendLine($"   Rush-More card: {card.Type}{card.Level} score={card.Score:N0} date={card.At:yyyy-MM-dd HH:mm:ss}");
 

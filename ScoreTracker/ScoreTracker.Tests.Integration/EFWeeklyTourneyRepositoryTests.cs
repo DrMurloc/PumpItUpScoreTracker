@@ -26,7 +26,6 @@ public sealed class EFWeeklyTourneyRepositoryTests : IAsyncLifetime
     public Task InitializeAsync() => _fixture.ResetAsync();
     public Task DisposeAsync() => Task.CompletedTask;
 
-    // GetWeeklyCharts caches; fresh cache on read forces DB.
     private EFWeeklyTourneyRepository BuildRepository() =>
         new(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()));
 
@@ -71,6 +70,7 @@ public sealed class EFWeeklyTourneyRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-010")]
     public async Task SaveEntryRoundTripsTheTrustSource()
     {
         var manual = new WeeklyTournamentEntry(Guid.NewGuid(), Guid.NewGuid(), 900000,
@@ -91,6 +91,24 @@ public sealed class EFWeeklyTourneyRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-025")]
+    public async Task SaveEntryRoundTripsAToolsPostedPlayOnRise()
+    {
+        var posted = new WeeklyTournamentEntry(Guid.NewGuid(), Guid.NewGuid(), 905000, null, false, null, 18.2);
+        await BuildRepository().SaveEntry(MixEnum.Rise, posted, ChallengeEntrySource.Tool, wasWithinRange: true,
+            CancellationToken.None);
+
+        var stored = (await BuildRepository().GetEntriesWithSources(MixEnum.Rise, null, CancellationToken.None))
+            .Single(e => e.Entry.UserId == posted.UserId);
+
+        Assert.Equal(ChallengeEntrySource.Tool, stored.Source);
+        Assert.Null(stored.Entry.Plate);
+        Assert.False(stored.Entry.IsBroken);
+        Assert.Equal(905000, (int)stored.Entry.Score);
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-008")]
     public async Task SaveEntryUpdatesExistingForSameUserAndChart()
     {
         var userId = Guid.NewGuid();
@@ -128,6 +146,7 @@ public sealed class EFWeeklyTourneyRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-002")]
     public async Task ClearTheBoardRemovesBothWeeklyChartsAndUserEntries()
     {
         var userId = Guid.NewGuid();
@@ -147,6 +166,7 @@ public sealed class EFWeeklyTourneyRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-003")]
     public async Task WriteAlreadyPlayedChartsAddsOnlyChartsNotAlreadyTracked()
     {
         var existing = Guid.NewGuid();
@@ -163,10 +183,33 @@ public sealed class EFWeeklyTourneyRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-001")]
+    public async Task RiseArcadeAndPhoenix2KeepOneChartsEntriesAndPoolApart()
+    {
+        var conflict = Guid.NewGuid();
+        var playerOne = Guid.NewGuid();
+        var writer = BuildRepository();
+        await writer.RegisterWeeklyChart(MixEnum.RiseArcade, new WeeklyTournamentChart(conflict, Expiration),
+            CancellationToken.None);
+        await writer.RegisterWeeklyChart(MixEnum.Phoenix2, new WeeklyTournamentChart(conflict, Expiration),
+            CancellationToken.None);
+        await writer.SaveEntry(MixEnum.RiseArcade, new WeeklyTournamentEntry(playerOne, conflict, 950000,
+            PhoenixPlate.SuperbGame, false, null, 20.0), ChallengeEntrySource.Manual, wasWithinRange: true,
+            CancellationToken.None);
+        await writer.WriteAlreadyPlayedCharts(MixEnum.Phoenix2, new[] { conflict }, CancellationToken.None);
+
+        var reader = BuildRepository();
+        Assert.Single(await reader.GetEntries(MixEnum.RiseArcade, conflict, CancellationToken.None));
+        Assert.Empty(await reader.GetEntries(MixEnum.Phoenix2, conflict, CancellationToken.None));
+        Assert.Contains(conflict, await reader.GetAlreadyPlayedCharts(MixEnum.Phoenix2, CancellationToken.None));
+        Assert.DoesNotContain(conflict,
+            await reader.GetAlreadyPlayedCharts(MixEnum.RiseArcade, CancellationToken.None));
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-001")]
     public async Task BoardsAreIsolatedPerMix()
     {
-        // Parallel boards per mix (locked decision): clearing or reading one mix's board
-        // never touches the other's charts or entries.
         var userId = Guid.NewGuid();
         var phoenixChart = Guid.NewGuid();
         var phoenix2Chart = Guid.NewGuid();
@@ -194,10 +237,9 @@ public sealed class EFWeeklyTourneyRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-012")]
     public async Task WriteHistoriesAndGetPastEntriesRoundTrip()
     {
-        // Weekly cycle rollover archives current placings into UserWeeklyPlacing. GetPastEntries(date)
-        // is how the saga reads them back for the historical leaderboard view. Pin the round-trip.
         var date = new DateTimeOffset(2026, 5, 1, 0, 0, 0, TimeSpan.Zero);
         var userId = Guid.NewGuid();
         var chartId = Guid.NewGuid();
@@ -236,6 +278,7 @@ public sealed class EFWeeklyTourneyRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-012")]
     public async Task WriteHistoriesCarriesTheRangeVerdictIntoPlacings()
     {
         var date = new DateTimeOffset(2026, 6, 1, 0, 0, 0, TimeSpan.Zero);

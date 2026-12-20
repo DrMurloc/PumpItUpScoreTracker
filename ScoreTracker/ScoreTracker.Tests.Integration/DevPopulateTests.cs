@@ -17,24 +17,12 @@ using WireMock.Server;
 
 namespace ScoreTracker.Tests.Integration;
 
-/// <summary>
-///     The local setup a contributor actually runs: a database the migrations just built, then
-///     /Dev/Populate filling it from api/v2.
-///     <para>
-///         The live site is a WireMock server answering in the published wire shapes. Its mix list
-///         is the site's own, every mix with its real name and display name, so whatever the mix
-///         list carries meets the real column widths of a real migrated schema. The database is
-///         never reset first, so the mix rows the catalog lands against are the ones the migrations
-///         seeded and nothing else.
-///     </para>
-/// </summary>
 [Collection(IntegrationTestCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class DevPopulateTests : IDisposable
 {
     private const string Token = "local-dev-token";
 
-    // A request this specific outranks the empty answer every mix gets by default.
     private const int CursorPriority = 1;
     private const int DataPriority = 2;
     private const int DefaultPriority = 100;
@@ -80,8 +68,6 @@ public sealed class DevPopulateTests : IDisposable
         Assert.Equal("Done.", progress[^1]);
         Assert.Equal(2, await Count(database, "SELECT COUNT(*) FROM scores.Song"));
         Assert.Equal(3, await Count(database, "SELECT COUNT(*) FROM scores.Chart"));
-        // The single in Phoenix 2 and on the Arcade Station, the double from the second page, and
-        // the 1st Dance Floor chart.
         Assert.Equal(4, await Count(database, "SELECT COUNT(*) FROM scores.ChartMix"));
         Assert.Equal(1, await Count(database,
             $"SELECT COUNT(*) FROM scores.ChartMix WHERE ChartId='{DoubleChart}' AND MixId='{MixIds.Phoenix2}'"));
@@ -96,11 +82,6 @@ public sealed class DevPopulateTests : IDisposable
         Assert.Equal(migratedMixes, await MixRows(database));
     }
 
-    /// <summary>
-    ///     Every route the harness reads, for every mix the site lists. A mix answers with an empty
-    ///     page unless the catalog below gives it rows, and a Phoenix-only tier list answers a
-    ///     legacy mix with the 404 the real controller gives it.
-    /// </summary>
     private void ServeTheSite(IReadOnlyList<MixRecord> mixes)
     {
         Serve("/api/v2/mixes", DefaultPriority, Page(mixes.Select(m => (object)new
@@ -125,7 +106,6 @@ public sealed class DevPopulateTests : IDisposable
             Serve("/api/v2/players/me/scores", DefaultPriority, ScorePage(mix), mix.Name);
         }
 
-        // Phoenix 2: one patch, one song, two charts over two pages, a tier list and a score.
         Serve("/api/v2/versions", DataPriority, Page(new object[]
         {
             new { name = "1.00.0", releaseDate = "2026-07-09", sortOrder = 10, chartCount = 2, debutCount = 2 }
@@ -146,7 +126,6 @@ public sealed class DevPopulateTests : IDisposable
         Serve("/api/v2/players/me/scores", DataPriority,
             ScorePage(mixes.Single(m => m.Mix == MixEnum.Phoenix2), Score(SingleChart, 987_654)), "Phoenix2");
 
-        // The Arcade Station plays Phoenix 2's charts, so the same chart id arrives a second time.
         Serve("/api/v2/songs", DataPriority, Page(new[] { BadApple() }), "RiseArcade");
         Serve("/api/v2/charts", DataPriority, Page(new[]
         {
@@ -155,7 +134,6 @@ public sealed class DevPopulateTests : IDisposable
         Serve("/api/v2/players/me/scores", DataPriority,
             ScorePage(mixes.Single(m => m.Mix == MixEnum.RiseArcade), Score(SingleChart, 990_100)), "RiseArcade");
 
-        // The first mix: a legacy slot rather than a level, no note count, no step artist.
         Serve("/api/v2/songs", DataPriority, Page(new object[]
         {
             new
@@ -191,10 +169,6 @@ public sealed class DevPopulateTests : IDisposable
             .WithBody(JsonSerializer.Serialize(new { status = 404, title = "Not Found" }, Wire)));
     }
 
-    /// <summary>
-    ///     Only a request carrying the personal token in the scheme a partner tool uses is answered;
-    ///     anything else falls through to WireMock's own 404.
-    /// </summary>
     private static IRequestBuilder Authorized(string path, string? mix)
     {
         var request = Request.Create().WithPath(path).UsingGet().WithHeader("Authorization",

@@ -30,8 +30,6 @@ public sealed class UiSettingsAccessor : IUiSettingsAccessor
 
     public async Task<MixEnum> GetSelectedMix(CancellationToken cancellationToken = default)
     {
-        // The shell resolved this from the request and seeded it, so a caller inside a circuit
-        // gets the answer without a query and without reaching for request state it can't see.
         if (_shell.CurrentMix is { } resolved) return resolved;
 
         if (!_currentUser.IsLoggedIn) return MixEnum.Phoenix;
@@ -49,10 +47,6 @@ public sealed class UiSettingsAccessor : IUiSettingsAccessor
     public async Task<string?> GetSetting(string key, CancellationToken cancellationToken = default,
         Guid? userId = null)
     {
-        // An explicit userId means the caller already knows the user (login callbacks run
-        // before HttpContext.User reflects the new session) — always take the DB path.
-        // ProtectedBrowserStorage is JS interop and only works inside a live circuit, never
-        // in an MVC request.
         if (userId != null || _currentUser.IsLoggedIn)
         {
             var setting = await _mediator.Send(new GetUserUiSettingsQuery(userId), cancellationToken);

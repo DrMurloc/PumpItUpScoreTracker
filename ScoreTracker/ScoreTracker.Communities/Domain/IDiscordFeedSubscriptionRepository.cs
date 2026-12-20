@@ -4,11 +4,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Communities.Domain
 {
-    /// <summary>
-    ///     Storage for channel subscriptions to the broadcast feeds (weekly charts, daily
-    ///     step, official leaderboards). Registration is idempotent per (channel, feed, mix);
-    ///     re-registering updates the stored culture (the language its posts render in).
-    /// </summary>
     internal interface IDiscordFeedSubscriptionRepository
     {
         Task Register(ulong channelId, DiscordFeedKind kind, MixEnum mix, ulong? registeredByDiscordUserId,

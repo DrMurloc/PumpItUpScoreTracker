@@ -18,10 +18,6 @@
 @using Microsoft.JSInterop
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 @namespace ScoreTracker.Web.Pages.Competition.MoM
-@* One session in full (docs/design/march-of-murlocs.md §11.3, D26): the hero with the place and
-   the total, then where the points came from, then the session in three densities and its pace,
-   then Compare last. A circuit page — densities, sort and Compare are live — reachable from any
-   board row. A jacket opens the chart dialog and nothing plays (D31). *@
 <PageTitle>@Title</PageTitle>
 @if (!_loaded)
 {
@@ -74,8 +70,6 @@ else
             <span class="mom-tools">
                 @if (!v.IsDraft)
                 {
-                    @* The site's share-card flow (D25): the shared dialog, options and renderer; the rows are
-                       twenty-minute sections of the session. Offered on any published Breakdown. *@
                     <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Download"
                                OnClick="() => _downloadOpen = true" data-testid="mom-download">@L["Download image"]</MudButton>
                 }
@@ -135,7 +129,6 @@ else
 
     [Parameter] public Guid SessionId { get; set; }
 
-    /// <summary>Arrive with the download dialog open — what Submit's Download image button links to.</summary>
     [Parameter] [SupplyParameterFromQuery(Name = "download")] public string? OpenDownload { get; set; }
 
     private bool _loaded;
@@ -167,7 +160,6 @@ else
     private string SeasonHref => _view!.Season.IsLive ? MoMText.SeasonRoute : MoMText.SeasonPath(_view.Season.Id);
     private string BoardHref => $"{SeasonHref}?board={_view!.ChartType}";
 
-    // A hand-entered session carries no stamps, so its rest is spread evenly; the caption says so.
     private string PaceNote => _view!.Charts.All(c => c.Chart.PlayedAt != null)
         ? L["points per second · dashed = average"]
         : L["points per second · dashed = average · rest is derived for hand-entered sessions"];
@@ -209,11 +201,6 @@ else
             : MoMShareCardComposer.Sample(_view, options, MixThemes.PaletteFor(_view.Mix), Date, L));
     }
 
-    /// <summary>
-    ///     The same pipeline every share card runs: compose, warm the art in batches so the dialog's
-    ///     bar counts real images, render against the warm cache, hand the PNG to the browser. The
-    ///     token is the dialog's Cancel — and any close of it.
-    /// </summary>
     private async Task DownloadImage(ShareCardDownloadRequest request)
     {
         if (_view == null) return;
@@ -239,7 +226,6 @@ else
         }
         catch (OperationCanceledException)
         {
-            // The dialog's Cancel (or its close) stopped the download; nothing to deliver.
         }
     }
 }

@@ -74,7 +74,6 @@ public sealed class AppHostForwardingTests
     [Fact]
     public void DeliberateExclusionsStayReal()
     {
-        // An exclusion for a section nobody binds anymore is a stale reason — prune it.
         var bound = BoundSections();
         var stale = DeliberatelyNotForwarded.Keys
             .Where(s => !bound.Contains(s, StringComparer.OrdinalIgnoreCase))

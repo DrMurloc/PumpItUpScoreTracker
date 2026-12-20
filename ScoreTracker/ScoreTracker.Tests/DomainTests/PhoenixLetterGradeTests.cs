@@ -5,21 +5,15 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     Pins the mix-aware score→grade resolution. Phoenix 2 rebalanced the sub-AAA cutoffs upward
-///     (verified from live piugame.com boards 2026-07-18); Phoenix keeps the original table. The
-///     A-tier boundaries below are the crawl-verified ones — a score sitting on a moved boundary
-///     must grade one rung lower under Phoenix 2 than under Phoenix.
-/// </summary>
 public sealed class PhoenixLetterGradeTests
 {
     [Theory]
-    // Scores in the rebalanced band grade one rung lower on Phoenix 2 (P1 grade, P2 grade).
     [InlineData(899999, PhoenixLetterGrade.APlus, PhoenixLetterGrade.A)]
     [InlineData(900000, PhoenixLetterGrade.AA, PhoenixLetterGrade.APlus)]
     [InlineData(919999, PhoenixLetterGrade.AA, PhoenixLetterGrade.APlus)]
     [InlineData(925000, PhoenixLetterGrade.AAPlus, PhoenixLetterGrade.AA)]
     [InlineData(939999, PhoenixLetterGrade.AAPlus, PhoenixLetterGrade.AA)]
+    [Trait("Verifies", "PSCALC-002")]
     public void ATierBoundariesGradeOneRungLowerOnPhoenix2(int score, PhoenixLetterGrade phoenix,
         PhoenixLetterGrade phoenix2)
     {
@@ -28,12 +22,12 @@ public sealed class PhoenixLetterGradeTests
     }
 
     [Theory]
-    // AAA and up are identical across mixes — the rebalance stopped at 950k.
     [InlineData(950000, PhoenixLetterGrade.AAA)]
     [InlineData(960000, PhoenixLetterGrade.AAAPlus)]
     [InlineData(970000, PhoenixLetterGrade.S)]
     [InlineData(990000, PhoenixLetterGrade.SSS)]
     [InlineData(1000000, PhoenixLetterGrade.SSSPlus)]
+    [Trait("Verifies", "PSCALC-002")]
     public void AaaAndAboveAreIdenticalAcrossMixes(int score, PhoenixLetterGrade expected)
     {
         Assert.Equal(expected, PhoenixScore.From(score).LetterGradeFor(MixEnum.Phoenix));
@@ -41,10 +35,9 @@ public sealed class PhoenixLetterGradeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-002")]
     public void TheSubAaaRecutSplitsNineHundredThousandByMix()
     {
-        // 900k is AA on the Phoenix table and A+ on Phoenix 2 — there is no mix-less
-        // resolution anymore, so every caller states which table it means.
         Assert.Equal(PhoenixLetterGrade.AA, PhoenixScore.From(900000).LetterGradeFor(MixEnum.Phoenix));
         Assert.Equal(PhoenixLetterGrade.APlus, PhoenixScore.From(900000).LetterGradeFor(MixEnum.Phoenix2));
     }
@@ -67,6 +60,7 @@ public sealed class PhoenixLetterGradeTests
     [InlineData(500000, PhoenixLetterGrade.D)]
     [InlineData(499999, PhoenixLetterGrade.F)]
     [InlineData(0, PhoenixLetterGrade.F)]
+    [Trait("Verifies", "PSCALC-002")]
     public void RiseGradesOnNineRungsWithNoPlusTiers(int score, PhoenixLetterGrade expected)
     {
         Assert.Equal(expected, PhoenixScore.From(score).LetterGradeFor(MixEnum.Rise));
@@ -78,15 +72,14 @@ public sealed class PhoenixLetterGradeTests
     [InlineData(608610, PhoenixLetterGrade.C)]
     [InlineData(678406, PhoenixLetterGrade.B)]
     [InlineData(777366, PhoenixLetterGrade.A)]
+    [Trait("Verifies", "PSCALC-002")]
     public void TheRiseLowFloorsReadEveryRecordedResultScreenTheWayTheGameDid(int score, PhoenixLetterGrade shown)
     {
-        // The owner's 2026-09-22 Warm Up screens (1948 S26; docs/design/rise.md §5.2) bracket the
-        // placeholder low floors of D11. The F at 469,066 disproved D at 450,000; a floor that moves
-        // must keep reading each of these screens as the grade the game showed.
         Assert.Equal(shown, PhoenixScore.From(score).LetterGradeFor(MixEnum.Rise));
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-003")]
     public void TheRiseLadderHasExactlyTheNineGradesTheGameShows()
     {
         Assert.Equal(new[]
@@ -101,6 +94,7 @@ public sealed class PhoenixLetterGradeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-002")]
     public void AGradeOffTheRiseLadderHasNoFloorThere()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => PhoenixLetterGrade.SSSPlus.GetMinimumScoreFor(MixEnum.Rise));
@@ -110,6 +104,7 @@ public sealed class PhoenixLetterGradeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-002")]
     public void Phoenix2FloorForAGradeResolvesBackToThatGrade()
     {
         foreach (var grade in System.Enum.GetValues<PhoenixLetterGrade>())

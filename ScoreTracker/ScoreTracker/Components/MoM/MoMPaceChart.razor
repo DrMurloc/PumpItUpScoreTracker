@@ -3,10 +3,6 @@
 @using System.Text
 @using ScoreTracker.EventCompetition.Contracts
 @namespace ScoreTracker.Web.Components.MoM
-@* Points per second across the session (docs/design/march-of-murlocs.md §11.3): one inline SVG,
-   every colour a token via the .mom-pace classes. Each chart is a shaded span on the clock with a
-   dot at its mid-point; the dashed line is the session's average. Built as markup because Razor
-   reserves the <text> tag for itself, so SVG labels cannot be written inline. *@
 @((MarkupString)Svg)
 @code {
     private const int Width = 720, Height = 170, Left = 34, Right = 10, Top = 12, Bottom = 26;
@@ -33,7 +29,6 @@
     private double Y(double value) => Top + (Height - Top - Bottom) * (1 - value / MaxY);
     private static double Mid(MoMTimedChart c) => c.StartsAt.TotalSeconds + c.Length.TotalSeconds / 2;
 
-    // SVG attributes want a dot for the decimal point whatever the reader's culture.
     private static string F(double value, string format = "0.##") => value.ToString(format, CultureInfo.InvariantCulture);
 
     private string Svg

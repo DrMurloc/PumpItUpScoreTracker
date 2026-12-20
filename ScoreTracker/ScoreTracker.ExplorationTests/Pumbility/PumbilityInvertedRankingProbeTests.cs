@@ -25,18 +25,6 @@ using Xunit.Abstractions;
 
 namespace ScoreTracker.ExplorationTests.Pumbility;
 
-/// <summary>
-///     Workshop probe for an inverted PUMBILITY list: which folders a player's PUMBILITY peers
-///     actually build their pools from, and — inside those folders — every chart, ranked by how
-///     FEW of the peers keep it in their top 50. The peers are the Play page's own (the
-///     projector's call as the projection saga makes it, board peers included), so the counts
-///     here are the counts the page would print.
-///     <para>
-///         Configure <c>CatalogProbe:ConnectionString</c> or SCORETRACKER_CATALOG_CONNECTION;
-///         SCORETRACKER_PUMBILITY_PROBE_USER picks the player; SCORETRACKER_PROBE_OUT names a
-///         directory for the mock's JSON. Read-only.
-///     </para>
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed class PumbilityInvertedRankingProbeTests
 {
@@ -64,7 +52,6 @@ public sealed class PumbilityInvertedRankingProbeTests
             .ToDictionary(c => c.Id);
         var scoring = ScoringConfiguration.PumbilityScoring(mix, false);
 
-        // The frame's three reads at Great: totals, bars, the pools and the gains per pool.
         var pages = new Dictionary<string, PumbilityPageRecord>();
         foreach (var (key, pool) in new (string, ChartType?)[]
                      { ("All", null), ("Single", ChartType.Single), ("Double", ChartType.Double) })
@@ -112,8 +99,6 @@ public sealed class PumbilityInvertedRankingProbeTests
             _output.WriteLine("");
             _output.WriteLine($"===== {type} · pool {page.Total:F2} · {page.Pool.Count} charts · bar {page.Bar:F2} =====");
 
-            // The projection saga's own call (ProjectType), so the peers are the page's: the
-            // finish is the pool of the type, and a short one is filled at its weakest chart.
             double? finish = page.Pool.Count == 0 ? null
                 : page.Pool.Count >= PeerGroup.PumbilityPoolSize ? page.Total
                 : page.Total + (PeerGroup.PumbilityPoolSize - page.Pool.Count) * page.Pool[^1].Value;
@@ -134,14 +119,11 @@ public sealed class PumbilityInvertedRankingProbeTests
             var peerCount = summary.Peers.Count;
             _output.WriteLine($"peers {peerCount} (board {group.BoardSize}) · window {group.Lowest:F0}–{group.Highest:F0} · below floor {group.AnsweredBelowFloor}");
 
-            // Reach: how many peers hold at least one chart of the level in their fifty.
             var reach = new Dictionary<int, int>();
             foreach (var held in summary.Pools.Values)
             foreach (var level in held.Where(charts.ContainsKey).Select(id => (int)charts[id].Level).Distinct())
                 reach[level] = reach.GetValueOrDefault(level) + 1;
 
-            // Played, exactly, over the account peers — the summary keeps a chart nobody holds only
-            // once five have scored it, and the inverted list is exactly the charts under that.
             var accountPeers = summary.Peers.Where(p => p.UserId != null).Select(p => p.UserId!.Value).ToHashSet();
             var playedByAccounts = (await scores.GetPlayerScoresInLevelRange(mix, accountPeers, type,
                     PeerGroup.PumbilityPoolFloor, DifficultyLevel.Max, CancellationToken.None))
@@ -219,7 +201,6 @@ public sealed class PumbilityInvertedRankingProbeTests
                 };
             }).ToArray();
 
-            // A first look at the inverse, inside the folders at least half the peers reach.
             var inReach = folders.Where(f => f.reach * 2 >= peerCount).Select(f => f.level).ToHashSet();
             var inverted = rows.Where(r => inReach.Contains(r.level))
                 .OrderBy(r => r.holders).ThenBy(r => r.points).ThenBy(r => r.played).ThenByDescending(r => r.level)
@@ -256,11 +237,6 @@ public sealed class PumbilityInvertedRankingProbeTests
         Assert.True(true, "a measurement, not a guarantee — read the output");
     }
 
-    /// <summary>
-    ///     The same folder question on Phoenix 1, whose peers are the competitive band rather than a
-    ///     window of full pools: a band holds players with a handful of charts, so the reach is
-    ///     read two ways — against every peer, and against the peers who hold anything at all.
-    /// </summary>
     [CatalogProbeFact]
     public async Task Phoenix1_folders_in_reach()
     {
@@ -289,7 +265,6 @@ public sealed class PumbilityInvertedRankingProbeTests
                 continue;
             }
 
-            // The projection saga's Phoenix 1 candidates: scoring level within two of the player's.
             var scoped = charts.Values.Where(c => c.Type == type)
                 .Where(c => Math.Abs((scoringLevels.TryGetValue(c.Id, out var scoring) ? scoring : (int)c.Level) - myLevel) <= 2.0)
                 .Select(c => new ProjectionTarget(c.Id, (int)c.Level))
@@ -388,7 +363,6 @@ public sealed class PumbilityInvertedRankingProbeTests
         services.AddScoreLedger();
         services.AddChartIntelligence();
         services.AddPlayerProgress();
-        // The projector reads the official board for its peers (D59); nothing here scrapes.
         services.AddOfficialMirror();
         services.AddTransient<IScoreProjector, ScoreProjector>();
         services.AddSingleton<IDateTimeOffsetAccessor>(new SystemClock());

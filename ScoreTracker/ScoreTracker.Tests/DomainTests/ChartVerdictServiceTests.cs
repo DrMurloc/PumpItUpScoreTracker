@@ -29,9 +29,6 @@ public sealed class ChartVerdictServiceTests
         CruxEvidence? crux = null,
         IReadOnlyDictionary<MixEnum, VersionStamp>? mixReleases = null)
     {
-        // Averages and pass counts come from one population in production, so a level with
-        // a score average has passers behind it unless a test says otherwise. Without this
-        // every averages-only fixture would silently describe a curve nobody played.
         passes ??= (averages ?? Array.Empty<LevelAverage>())
             .Select(a => new LevelPasses(a.Level, PopulatedBucket))
             .ToArray();
@@ -41,10 +38,10 @@ public sealed class ChartVerdictServiceTests
             currentMix, debutMix, mixLevels ?? Array.Empty<MixLevel>(), crux, mixReleases);
     }
 
-    /// <summary>Comfortably over <see cref="ChartVerdictService.YieldKneeMinimumPassesPerLevel" />.</summary>
     private const int PopulatedBucket = 40;
 
     [Fact]
+    [Trait("Verifies", "CSTATS-012")]
     public void PassVsScoreFiresWhenEitherTierLeavesMedium()
     {
         var facets = ChartVerdictService.ComputeFacets(
@@ -56,6 +53,7 @@ public sealed class ChartVerdictServiceTests
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-012")]
     public void PassVsScoreStaysSilentWhenBothMediumOrEitherUnrecorded()
     {
         Assert.Empty(ChartVerdictService
@@ -70,6 +68,7 @@ public sealed class ChartVerdictServiceTests
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-011")]
     public void LetterWallPicksTheSteepestAdjacentJump()
     {
         var facets = ChartVerdictService.ComputeFacets(Inputs(letters: new Dictionary<ParagonLevel, double>
@@ -85,6 +84,7 @@ public sealed class ChartVerdictServiceTests
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-011")]
     public void LetterWallStaysSilentBelowTheJumpThreshold()
     {
         var facets = ChartVerdictService.ComputeFacets(Inputs(letters: new Dictionary<ParagonLevel, double>
@@ -98,6 +98,7 @@ public sealed class ChartVerdictServiceTests
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-010")]
     public void YieldKneeFindsTheFirstLevelAveragingSsPlus()
     {
         var facets = ChartVerdictService.ComputeFacets(Inputs(averages: new[]
@@ -112,15 +113,9 @@ public sealed class ChartVerdictServiceTests
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-010")]
     public void OneStrayPasserFarBelowTheFolderIsNotWhereScoresOpenUp()
     {
-        // A real S20 reported that scores open up at competitive level 12, on the strength
-        // of a single passer there. The knee reads the FIRST level to cross, so the
-        // thinnest bucket on the curve is exactly the one that gets believed — and one
-        // player is enough to be a level's entire population. It also catches the unrated:
-        // ~900 accounts sit at competitive level 1.0 or below, a "not enough data" floor
-        // rather than a skill, and they scatter a passer or two across charts far above
-        // themselves.
         var facets = ChartVerdictService.ComputeFacets(Inputs(
             averages: new[]
             {
@@ -141,10 +136,9 @@ public sealed class ChartVerdictServiceTests
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-010")]
     public void AThinBucketCanDelayTheKneeButNeverInventOne()
     {
-        // The guard only ever declines to believe a level — it cannot manufacture a
-        // crossing that the populated curve never makes.
         var facets = ChartVerdictService.ComputeFacets(Inputs(
             averages: new[] { new LevelAverage(20, 940_000), new LevelAverage(21, 950_000) },
             passes: new[] { new LevelPasses(20, 40), new LevelPasses(21, 40) }));
@@ -153,6 +147,7 @@ public sealed class ChartVerdictServiceTests
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-010")]
     public void YieldKneeStaysSilentWhenTheCurveStartsAboveOrNeverArrives()
     {
         Assert.Empty(ChartVerdictService.ComputeFacets(Inputs(averages: new[]
@@ -168,6 +163,7 @@ public sealed class ChartVerdictServiceTests
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-009")]
     public void PassBandReportsTheInterquartileLevels()
     {
         var facets = ChartVerdictService.ComputeFacets(Inputs(passes: new[]
@@ -183,6 +179,7 @@ public sealed class ChartVerdictServiceTests
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-009")]
     public void PassBandStaysSilentUnderTwentyPasses()
     {
         var facets = ChartVerdictService.ComputeFacets(Inputs(passes: new[] { new LevelPasses(20, 19) }));
@@ -191,10 +188,9 @@ public sealed class ChartVerdictServiceTests
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-014")]
     public void PlateResidualReportsStepsAgainstTheExpectedPlate()
     {
-        // Median clear 975k predicts Marvelous Game; a Rough-Game median is three steps
-        // below — the kill-spot signature, negative by convention.
         var facets = ChartVerdictService.ComputeFacets(Inputs(
             plates: Enumerable.Repeat(PhoenixPlate.RoughGame, 50).ToArray(),
             medianClearScore: 975_000));
@@ -203,6 +199,7 @@ public sealed class ChartVerdictServiceTests
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-014")]
     public void PlateResidualStaysSilentBelowFiftyClearsOrWithinOneStep()
     {
         Assert.Empty(ChartVerdictService.ComputeFacets(Inputs(
@@ -242,11 +239,6 @@ public sealed class ChartVerdictServiceTests
         Assert.Empty(facets.OfType<StyleFingerprintVerdict>());
     }
 
-    /// <summary>
-    ///     The crux speaks only when the chart's hardest stretch really clears the level it
-    ///     prints. Every chart has a hardest segment; almost none of them have a crux worth
-    ///     naming, and saying otherwise would put the sentence on the whole site.
-    /// </summary>
     [Fact]
     public void TheCruxSpeaksWhenItClearsThePrintedLevelAndPlacesItself()
     {
@@ -261,7 +253,6 @@ public sealed class ChartVerdictServiceTests
     }
 
     [Theory]
-    // A peak level with its own average under it: an endurance chart, not a spike.
     [InlineData(0.2)]
     [InlineData(-1.0)]
     public void ACruxThatDoesNotClearThePrintedLevelStaysSilent(double peakiness)
@@ -272,10 +263,6 @@ public sealed class ChartVerdictServiceTests
         Assert.Empty(facets.OfType<CruxVerdict>());
     }
 
-    /// <summary>
-    ///     A chart with no printed level to compare against has no peakiness, so there is
-    ///     nothing to claim — the facet declines rather than guessing at zero.
-    /// </summary>
     [Fact]
     public void ACruxWithNoMeasuredPeakinessStaysSilent()
     {
@@ -298,6 +285,7 @@ public sealed class ChartVerdictServiceTests
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-016")]
     public void HistoryFiresOnAForeignDebutOrALevelChange()
     {
         var foreignDebut = ChartVerdictService.ComputeFacets(Inputs(debutMix: MixEnum.XX,
@@ -315,11 +303,8 @@ public sealed class ChartVerdictServiceTests
         Assert.Empty(unchanged.OfType<HistoryVerdict>());
     }
 
-    /// <summary>
-    ///     A rerate line prints the patch it happened in, so each mix's stamp travels from the
-    ///     evidence to the facet untouched, and a mix the catalog has no patch for carries none.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "CSTATS-017")]
     public void HistoryCarriesEachMixsPatchStamp()
     {
         var stamp = new VersionStamp(MixEnum.Phoenix2, "1.00.0", new DateOnly(2026, 7, 9), 10);
@@ -331,9 +316,8 @@ public sealed class ChartVerdictServiceTests
         Assert.Equal(stamp, history.Levels[1].AddedIn);
     }
 
-    // ── The life as events (docs/design/song-channels.md D11) ──
-
     [Fact]
+    [Trait("Verifies", "CSTATS-017")]
     public void HistoryEventsAreTheDebutAndEveryRerateAndNothingElse()
     {
         var facets = ChartVerdictService.ComputeFacets(Inputs(currentMix: MixEnum.Phoenix2, debutMix: MixEnum.XX,
@@ -344,18 +328,13 @@ public sealed class ChartVerdictServiceTests
 
         var events = facets.OfType<HistoryVerdict>().Single().Events;
 
-        // Phoenix 2 carried D20 unchanged, so it has no event.
         Assert.Equal(
             new[] { (MixEnum.XX, ChartHistoryEventKind.Debuted, 19, 0), (MixEnum.Phoenix, ChartHistoryEventKind.Rerated, 20, 1) },
             events.Select(e => (e.Mix, e.Kind, e.Level!.Value, e.Delta)).ToArray());
     }
 
-    /// <summary>
-    ///     A chart on Prime 2, missing from XX and Phoenix, back on Phoenix 2 a level lower: one
-    ///     removal at XX's release — the first mix of the removal era it skipped — and one revival
-    ///     where it returns, marked against the level it held before.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "CSTATS-017")]
     public void AMissingRemovalEraMixIsARemovalAtItsReleaseAndTheReturnIsARevival()
     {
         var xxRelease = new VersionStamp(MixEnum.XX, "1.00.0", new DateOnly(2019, 1, 7), 1);
@@ -373,12 +352,8 @@ public sealed class ChartVerdictServiceTests
             (events[2].Mix, events[2].Kind, events[2].Level, events[2].Delta, events[2].Stamp));
     }
 
-    /// <summary>
-    ///     Conflict on Phoenix: on XX, missing at Phoenix's launch, back in v2.00.0 a level lower,
-    ///     a level higher again on Phoenix 2. The row that arrived in a patch is a removal at the
-    ///     release and a revival at the patch.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "CSTATS-017")]
     public void ARowThatArrivedInAPatchIsARemovalAtTheReleaseAndARevivalAtThePatch()
     {
         var launch = new VersionStamp(MixEnum.Phoenix, "1.00.0", new DateOnly(2023, 7, 4), 100);
@@ -404,11 +379,8 @@ public sealed class ChartVerdictServiceTests
         Assert.Equal((MixEnum.Phoenix2, 13, 1), (events[3].Mix, events[3].Level, events[3].Delta));
     }
 
-    /// <summary>
-    ///     The legacy catalogs have holes, so a mix missing before the removal era — NXA here — is
-    ///     silence, not a removal.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "CSTATS-017")]
     public void AGapInALegacyCatalogIsSilence()
     {
         var facets = ChartVerdictService.ComputeFacets(Inputs(currentMix: MixEnum.Phoenix2, debutMix: MixEnum.Exceed2,
@@ -426,6 +398,7 @@ public sealed class ChartVerdictServiceTests
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-001")]
     public void PopulationIsAlwaysPresentAndAlwaysLast()
     {
         var sparse = ChartVerdictService.ComputeFacets(Inputs());
@@ -440,6 +413,7 @@ public sealed class ChartVerdictServiceTests
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-013")]
     public void FacetsArriveInSalienceOrder()
     {
         var facets = ChartVerdictService.ComputeFacets(Inputs(
@@ -447,7 +421,6 @@ public sealed class ChartVerdictServiceTests
             scoreTier: TierListCategory.Easy,
             letters: new Dictionary<ParagonLevel, double> { [ParagonLevel.SS] = 0.4, [ParagonLevel.SSS] = 0.8 },
             averages: new[] { new LevelAverage(20, 900_000), new LevelAverage(22, 980_000) },
-            // Passes sit on the levels the averages describe — they are one population.
             passes: new[] { new LevelPasses(20, 25), new LevelPasses(22, 25) },
             plates: Enumerable.Repeat(PhoenixPlate.RoughGame, 50).ToArray(),
             medianClearScore: 975_000,

@@ -19,6 +19,7 @@ namespace ScoreTracker.Tests.ApplicationTests;
 public sealed class HomePageLayoutSagaTests
 {
     [Fact]
+    [Trait("Verifies", "HOME-002")]
     public async Task FirstCreatedPageBecomesDefaultAtOrdinalZero()
     {
         var ctx = new LayoutContext();
@@ -33,6 +34,7 @@ public sealed class HomePageLayoutSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-004")]
     public async Task SecondPageAppendsAndIsNotDefault()
     {
         var ctx = new LayoutContext();
@@ -45,6 +47,8 @@ public sealed class HomePageLayoutSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-004")]
+    [Trait("Verifies", "HOME-015")]
     public async Task PageCapIsEnforcedInTheHandler()
     {
         var ctx = new LayoutContext();
@@ -55,6 +59,8 @@ public sealed class HomePageLayoutSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-008")]
+    [Trait("Verifies", "HOME-015")]
     public async Task WidgetCapIsEnforcedInTheHandler()
     {
         var ctx = new LayoutContext();
@@ -68,6 +74,7 @@ public sealed class HomePageLayoutSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-008")]
     public async Task AddedWidgetAppendsAtTheEndOfAutoFlowOrder()
     {
         var ctx = new LayoutContext();
@@ -85,6 +92,7 @@ public sealed class HomePageLayoutSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-010")]
     public async Task MovingAWidgetRewritesTheWholePagesOrdinals()
     {
         var ctx = new LayoutContext();
@@ -102,6 +110,7 @@ public sealed class HomePageLayoutSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-010")]
     public async Task RemovingAWidgetCompactsTheRemainingOrdinals()
     {
         var ctx = new LayoutContext();
@@ -120,6 +129,7 @@ public sealed class HomePageLayoutSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-005")]
     public async Task DeletingTheDefaultPagePromotesTheNextByTabOrder()
     {
         var ctx = new LayoutContext();
@@ -137,6 +147,7 @@ public sealed class HomePageLayoutSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-015")]
     public async Task ForeignOrStaleIdsReadAsNotFound()
     {
         var ctx = new LayoutContext();
@@ -149,6 +160,7 @@ public sealed class HomePageLayoutSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-015")]
     public async Task ShapeValidationRejectsOversizedFields()
     {
         var ctx = new LayoutContext();
@@ -162,6 +174,7 @@ public sealed class HomePageLayoutSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-004")]
     public async Task QueryReturnsThePagesInTabOrder()
     {
         var ctx = new LayoutContext();
@@ -175,10 +188,9 @@ public sealed class HomePageLayoutSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-011")]
     public async Task SwapTradesOrdinalsAndTouchesNothingElse()
     {
-        // The drag semantic (field-test round 1): A and B trade places; the widget
-        // between them is untouched — no insertion shifting.
         var ctx = new LayoutContext();
         var a = Widget("a", 0);
         var b = Widget("b", 1);
@@ -194,6 +206,7 @@ public sealed class HomePageLayoutSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-011")]
     public async Task SwapAcrossPagesIsRejected()
     {
         var ctx = new LayoutContext();
@@ -207,6 +220,7 @@ public sealed class HomePageLayoutSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-017")]
     public async Task ReplaceSwapsTheWholeWidgetListWithFreshOrdinals()
     {
         var ctx = new LayoutContext();
@@ -227,6 +241,7 @@ public sealed class HomePageLayoutSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-017")]
     public async Task ReplaceEnforcesTheWidgetCap()
     {
         var ctx = new LayoutContext();

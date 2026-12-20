@@ -37,6 +37,7 @@ public sealed class CommentRestrictionTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-013")]
     public void MutingYourselfIsRejected()
     {
         Assert.Throws<CommentNotAllowedException>(() =>
@@ -44,6 +45,7 @@ public sealed class CommentRestrictionTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-015")]
     public void LiftIsIdempotentAndKeepsTheFirstTimestamp()
     {
         var mute = CommentRestriction.Impose(Target, Club, Moderator, null, Now);

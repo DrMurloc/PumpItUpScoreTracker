@@ -66,11 +66,11 @@ public sealed class GetRecentHighlightEventsHandlerTests
             .ToArray();
 
         var e = Assert.Single(events);
-        Assert.Equal(session, e.EventId); // EventId = SessionId → idempotent re-runs
+        Assert.Equal(session, e.EventId);
         Assert.Equal(session, e.SessionId);
         Assert.Equal(userId, e.UserId);
         Assert.Equal(MixEnum.Phoenix, e.Mix);
-        Assert.Equal(When.AddMinutes(5), e.OccurredAt); // max across highlights + milestones
+        Assert.Equal(When.AddMinutes(5), e.OccurredAt);
         Assert.Empty(e.TitleProgress);
 
         var a = Assert.Single(e.Changes, c => c.ChartId == chartA);
@@ -98,7 +98,7 @@ public sealed class GetRecentHighlightEventsHandlerTests
         Assert.Empty(e.Changes);
         Assert.Single(e.Milestones);
         _scores.Verify(s => s.GetBestScores(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()),
-            Times.Never); // no highlights → no best-score enrichment reads
+            Times.Never);
     }
 
     [Fact]
@@ -112,7 +112,6 @@ public sealed class GetRecentHighlightEventsHandlerTests
             (userId, MixEnum.Phoenix, Highlight(unscored, session, HighlightFlags.FolderDebut, 20)),
             (userId, MixEnum.Phoenix, Highlight(broken, session, HighlightFlags.ScoreQuality90, 21)));
         SetupMilestones();
-        // Only the broken chart has a current best; the other is absent from the map.
         SetupBest(userId, MixEnum.Phoenix,
             new RecordedPhoenixScore(broken, PhoenixScore.From(950_000), null, true, When));
 

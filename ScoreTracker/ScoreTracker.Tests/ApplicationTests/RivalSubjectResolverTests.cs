@@ -58,11 +58,8 @@ public sealed class RivalSubjectResolverTests
         Assert.True(subject.Can(RivalCapabilities.Progression));
     }
 
-    /// <summary>
-    ///     The whole point of the capability set: a board-only rival is short by construction, and
-    ///     a component handed this subject renders standings and nothing it cannot fill.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "RIVAL-003")]
     public async Task AGhostRivalAnswersForStandingsOnly()
     {
         UsersAre();
@@ -79,10 +76,6 @@ public sealed class RivalSubjectResolverTests
         Assert.True(subject.IsOnCurrentBoards);
     }
 
-    /// <summary>
-    ///     A tag that linked between the add and this read. The promote consumer will rewrite the
-    ///     row, but the render must not wait for it.
-    /// </summary>
     [Fact]
     public async Task ATagThatHasLinkedResolvesAsTheAccountBeforeTheRowIsRewritten()
     {
@@ -99,12 +92,8 @@ public sealed class RivalSubjectResolverTests
         Assert.True(subject.Can(RivalCapabilities.OfficialStandings));
     }
 
-    /// <summary>
-    ///     An undetected rename leaves a tag the boards no longer carry. The row still renders —
-    ///     it is somebody the user deliberately chose, and a row they can act on beats one that
-    ///     silently vanished.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "RIVAL-003")]
     public async Task AnUnresolvableTagStillRendersWithNoCapabilities()
     {
         UsersAre();
@@ -118,8 +107,8 @@ public sealed class RivalSubjectResolverTests
         Assert.False(subject.IsOnCurrentBoards);
     }
 
-    /// <summary>A user deleted between the add and this read has nobody left to name.</summary>
     [Fact]
+    [Trait("Verifies", "RIVAL-003")]
     public async Task ASiteRivalWhoseAccountIsGoneDrops()
     {
         UsersAre();
@@ -131,10 +120,6 @@ public sealed class RivalSubjectResolverTests
         Assert.Empty(subjects);
     }
 
-    /// <summary>
-    ///     Three hundred edges is the shape this will be exercised in, so both sides resolve in one
-    ///     round trip each rather than one per rival.
-    /// </summary>
     [Fact]
     public async Task ResolvesEveryEdgeInOneRoundTripPerSide()
     {
@@ -168,6 +153,7 @@ public sealed class RivalSubjectResolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "RIVAL-016")]
     public async Task RenameRewritesEveryEdgeHoldingTheOldTag()
     {
         var rivals = new Mock<IRivalRepository>();

@@ -21,10 +21,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The Members tab renders the roster for everyone but gates management controls on the
-///     caller's role/permissions (the aggregate still authorizes server-side).
-/// </summary>
 public sealed class CommunityMembersPageTests : ComponentTestBase
 {
     private static readonly Guid CreatorId = Guid.NewGuid();
@@ -73,14 +69,13 @@ public sealed class CommunityMembersPageTests : ComponentTestBase
 
     private IRenderedComponent<CommunityMembers> Render()
     {
-        // CommunityName is [SupplyParameterFromQuery] — it binds from the URI, not from
-        // component parameters.
         Services.GetRequiredService<Bunit.TestDoubles.FakeNavigationManager>()
             .NavigateTo("/Community/Members?CommunityName=Acme");
         return RenderComponent<CommunityMembers>();
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-004")]
     public void RosterRendersEveryMemberIncludingBans()
     {
         GivenMyRole(CommunityRole.Member, CommunityPermission.None);
@@ -92,6 +87,8 @@ public sealed class CommunityMembersPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-002")]
+    [Trait("Verifies", "MEMBERS-005")]
     public void PlainMemberSeesNoManagementControls()
     {
         GivenMyRole(CommunityRole.Member, CommunityPermission.None);
@@ -102,6 +99,7 @@ public sealed class CommunityMembersPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-005")]
     public void CreatorSeesFullManagementSurface()
     {
         GivenMyRole(CommunityRole.Creator, CommunityPermission.All);
@@ -114,6 +112,8 @@ public sealed class CommunityMembersPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-003")]
+    [Trait("Verifies", "MEMBERS-005")]
     public void AdminWithManageUsersOnlySeesBanButNotPromoteOrSettings()
     {
         GivenMyRole(CommunityRole.Admin, CommunityPermission.ManageUsers);
@@ -125,6 +125,7 @@ public sealed class CommunityMembersPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-005")]
     public void AdminWithPromoteSeesPromoteAndEditPermissions()
     {
         GivenMyRole(CommunityRole.Admin, CommunityPermission.PromoteAdmins);
@@ -134,13 +135,8 @@ public sealed class CommunityMembersPageTests : ComponentTestBase
         Assert.DoesNotContain("Make Creator", cut.Markup);
     }
 
-    /// <summary>
-    ///     A permission the creator cannot tick is a permission no admin can ever hold, and this
-    ///     page is the only place any of them are handed out. ManageDiscord shipped missing from
-    ///     the list, so every admin sent to /piu link-server was refused by a flag their creator
-    ///     had no way to grant.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "MEMBERS-003")]
     public void EveryDelegablePermissionIsOfferedToTheCreator()
     {
         GivenMyRole(CommunityRole.Creator, CommunityPermission.All);
@@ -151,13 +147,8 @@ public sealed class CommunityMembersPageTests : ComponentTestBase
             Assert.Contains(PermissionLabels[permission], cut.Markup);
     }
 
-    /// <summary>
-    ///     Offered is not the same as grantable — the switch has to reach the command carrying the
-    ///     flag. Driven through the promotion defaults rather than the per-admin dialog because a
-    ///     MudDialog's body needs a provider this tree has none of; both read the same array, so
-    ///     the array is what is under test either way.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "MEMBERS-011")]
     public async Task TickingManageDiscordSendsTheFlagToTheCommand()
     {
         GivenMyRole(CommunityRole.Creator, CommunityPermission.All);
@@ -167,8 +158,6 @@ public sealed class CommunityMembersPageTests : ComponentTestBase
             .Single(input => Label(input)?.Contains("Manage Discord roles") == true)
             .ChangeAsync(new ChangeEventArgs { Value = true });
 
-        // The page dispatches through a shared Dispatch(IRequest ...) helper, so the mock records
-        // the call at IRequest — matching on the concrete type here would never bind.
         _mediator.Verify(m => m.Send(
             It.Is<IRequest>(c => c is SetDefaultAdminPermissionsCommand &&
                                  ((SetDefaultAdminPermissionsCommand)c).Permissions
@@ -176,7 +165,6 @@ public sealed class CommunityMembersPageTests : ComponentTestBase
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>MudSwitch renders its caption on the wrapping label, not on the input.</summary>
     private static string? Label(IElement input) => input.Closest("label")?.TextContent;
 
     private static readonly Dictionary<CommunityPermission, string> PermissionLabels = new()

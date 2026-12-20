@@ -55,6 +55,9 @@ public sealed class PhoenixScoresApiShapeTests
         PhoenixPlate.SuperbGame, false, ApiTestData.Date1);
 
     [Fact]
+    [Trait("Verifies", "SCOREAPI-012")]
+    [Trait("Verifies", "SCOREAPI-015")]
+    [Trait("Verifies", "MOM-008")]
     public async Task GetPreservesPagedResponseShapeIncludingBrokenScorelessRecords()
     {
         var controller = BuildController(ScoredS20, BrokenScoreless);
@@ -115,6 +118,7 @@ public sealed class PhoenixScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SCOREAPI-014")]
     public async Task GetSortsByPumbilityDescendingWithScorelessRecordsLast()
     {
         var controller = BuildController(ScoredS20, BrokenScoreless, ScoredD22);
@@ -196,6 +200,7 @@ public sealed class PhoenixScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SCOREAPI-013")]
     public async Task GetAppliesLevelAndPlateFiltersBeforePaging()
     {
         var controller = BuildController(ScoredS20, BrokenScoreless, ScoredD22);
@@ -240,6 +245,9 @@ public sealed class PhoenixScoresApiShapeTests
     [InlineData("ChartType", "Quad")]
     [InlineData("MinLetterGrade", "Z")]
     [InlineData("MinPlate", "Wooden Game")]
+    [Trait("Verifies", "APICONV-002")]
+    [Trait("Verifies", "SCOREAPI-013")]
+    [Trait("Verifies", "SCOREAPI-014")]
     public async Task GetRejectsInvalidParametersWithBadRequest(string parameter, string value)
     {
         var controller = BuildController(ScoredS20);
@@ -257,11 +265,8 @@ public sealed class PhoenixScoresApiShapeTests
         Assert.Contains(parameter, (string)badRequest.Value!);
     }
 
-    // --- Mix parameter (additive, Phoenix 2). The API default is Phoenix permanently — never the
-    // --- caller's current on-site mix — so omitting Mix keeps responses byte-identical (the
-    // --- untouched golden tests above pin that); these pin the threading and the option gate.
-
     [Fact]
+    [Trait("Verifies", "APICONV-001")]
     public async Task GetOmittingMixRequestsPhoenixRecordsAndCharts()
     {
         var (controller, mediator) = BuildVerifiableController(ScoredS20);
@@ -277,17 +282,13 @@ public sealed class PhoenixScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "SCOREAPI-015")]
     public async Task GetWithPhoenix2MixPreservesWireShapeAndThreadsMixIntoQueries()
     {
         var (controller, mediator) = BuildVerifiableController(ScoredS20);
 
         var result = await controller.Get(page: 1, count: 50, mixString: "Phoenix2");
 
-        // Phoenix2-mix pumbility uses the official Phoenix 2 formula (additive
-        // Base x (grade + plate), singles priced one level up): S20 SS+ EG = Base(21)=235 x
-        // (1.48 + 0.014) = 351.09 — Extreme Game pays a Single 0.014 where it pays a Double
-        // 0.012, so the chart type picks the bonus.
-        // Same wire shape as Phoenix; only this mix's formula differs.
         JsonApproval.AssertWireShape("""
             {
               "page": 1,
@@ -330,6 +331,7 @@ public sealed class PhoenixScoresApiShapeTests
     [InlineData("phoenix", MixEnum.Phoenix)]
     [InlineData("phoenix2", MixEnum.Phoenix2)]
     [InlineData("PHOENIX2", MixEnum.Phoenix2)]
+    [Trait("Verifies", "APICONV-001")]
     public async Task GetParsesMixCaseInsensitively(string raw, MixEnum expected)
     {
         var (controller, mediator) = BuildVerifiableController(ScoredS20);
@@ -347,6 +349,7 @@ public sealed class PhoenixScoresApiShapeTests
     [InlineData("Phoenix 2")]
     [InlineData("banana")]
     [InlineData("1")]
+    [Trait("Verifies", "APICONV-001")]
     public async Task GetRejectsUnsupportedMixWithOptionsMessage(string mix)
     {
         var (controller, mediator) = BuildVerifiableController(ScoredS20);
@@ -374,6 +377,9 @@ public sealed class PhoenixScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APICONV-001")]
+    [Trait("Verifies", "RECORD-010")]
+    [Trait("Verifies", "RECORD-013")]
     public async Task RecordScoreOmittingMixLooksUpChartAndRecordsAgainstPhoenix()
     {
         var (controller, mediator) = BuildVerifiableController();
@@ -394,6 +400,7 @@ public sealed class PhoenixScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECORD-010")]
     public async Task RecordScoreWithPhoenix2MixThreadsMixIntoChartLookupAndCommand()
     {
         var (controller, mediator) = BuildVerifiableController();
@@ -416,6 +423,8 @@ public sealed class PhoenixScoresApiShapeTests
     [Theory]
     [InlineData("XX")]
     [InlineData("banana")]
+    [Trait("Verifies", "APICONV-001")]
+    [Trait("Verifies", "RECORD-011")]
     public async Task RecordScoreRejectsUnsupportedMixWithOptionsMessage(string mix)
     {
         var (controller, mediator) = BuildVerifiableController();
@@ -430,6 +439,8 @@ public sealed class PhoenixScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECORD-011")]
+    [Trait("Verifies", "IMPORT-013")]
     public async Task RecordScoreOnAMixThePlayerIsImportingIsAConflict()
     {
         var (controller, mediator) = BuildVerifiableController();
@@ -459,6 +470,7 @@ public sealed class PhoenixScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPORT-019")]
     public async Task AnImportRunsOffTheCredentialsAndTheNamedTag()
     {
         var (controller, mediator) = BuildVerifiableController();
@@ -474,6 +486,7 @@ public sealed class PhoenixScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPORT-020")]
     public async Task AnImportNamingATagTheAccountLacksIsABadRequest()
     {
         var (controller, mediator) = BuildVerifiableController();
@@ -486,6 +499,7 @@ public sealed class PhoenixScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPORT-020")]
     public async Task AnImportWhileOneIsRunningIsAConflict()
     {
         var (controller, mediator) = BuildVerifiableController();
@@ -499,9 +513,9 @@ public sealed class PhoenixScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "IMPORT-020")]
     public async Task AnImportInsideTheCooldownIsTooManyRequestsWithTheWaitInSeconds()
     {
-        // Owner, 2026-09-27: five minutes between imports on a mix — a script gets the button's answer.
         var (controller, mediator) = BuildVerifiableController();
         ImportAnswers(mediator, new OfficialImportResult(OfficialImportOutcome.CoolingDown,
             TimeSpan.FromSeconds(89.2)));

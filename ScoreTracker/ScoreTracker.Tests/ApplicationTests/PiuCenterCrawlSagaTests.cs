@@ -29,11 +29,6 @@ public sealed class PiuCenterCrawlSagaTests
     private readonly Mock<IChartSkillMetricRepository> _metrics = new();
     private readonly Mock<IPiuCenterClient> _piuCenter = new();
 
-    /// <summary>
-    ///     Every ingestion path ends by rebuilding folder baselines, so its two reads answer
-    ///     empty for tests that are not about them — a test asserting on the alias pass should
-    ///     not have to know the baseline pass exists.
-    /// </summary>
     public PiuCenterCrawlSagaTests()
     {
         _metrics.Setup(m => m.GetMetricsByChart(PiuCenterMetrics.Source, It.IsAny<CancellationToken>()))
@@ -83,14 +78,9 @@ public sealed class PiuCenterCrawlSagaTests
             .ReturnsAsync((existingMetrics ?? Array.Empty<ChartSkillMetric>()).ToArray());
     }
 
-    /// <summary>
-    ///     §3.9. The hold share is the one per-mix number in the baseline sweep — the same chart
-    ///     is a different fraction of holds in each catalog, because the judged count moves —
-    ///     and a Phoenix 2 catalog whose count has not refilled from play yet borrows Phoenix
-    ///     1's, the calculator's own fallback. Both mixes' folders must end up carrying a
-    ///     measured hold_share row.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "CATALOG-011")]
+    [Trait("Verifies", "PIUC-015")]
     public async Task TheBaselineSweepDerivesHoldSharePerMixWithThePhoenixFallback()
     {
         var chartId = Guid.NewGuid();
@@ -130,6 +120,8 @@ public sealed class PiuCenterCrawlSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PIUC-006")]
+    [Trait("Verifies", "PIUC-007")]
     public async Task NewTableKeysAutoMatchByNormalizedIdentityOrParkForAdminResolution()
     {
         var chart = new ChartBuilder().WithSongName("Allegro Più Mosso").WithArtist("DM Ashura").WithLevel(17)
@@ -137,7 +129,6 @@ public sealed class PiuCenterCrawlSagaTests
         SetupDefaults(new[] { chart },
             new[]
             {
-                // Diacritic + separator differences must not break the match.
                 Listing("Allegro_Piu_Mosso_-_DM_Ashura_S17_ARCADE", level: 17),
                 Listing("Some_Unknown_Song_-_Nobody_S15_ARCADE")
             },
@@ -153,11 +144,9 @@ public sealed class PiuCenterCrawlSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PIUC-007")]
     public async Task CaseTwinKeysAreNotTreatedAsNewAliases()
     {
-        // piucenter's table carries case-twin junk rows ("..._s19_ARCADE" next to
-        // "..._S19_ARCADE"); the SQL unique index compares case-insensitively, so
-        // treating the twin as a new key blows up the insert (field-test 2026-07-11).
         var chart = new ChartBuilder().Build();
         SetupDefaults(new[] { chart },
             new[]
@@ -178,13 +167,8 @@ public sealed class PiuCenterCrawlSagaTests
             It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    /// <summary>
-    ///     A parked key gets another go every run. Nothing did this, so every alias that failed
-    ///     its first match was failing forever and a re-upload could not repair any of it —
-    ///     including the 176 the Phoenix 2 catalog flip should have rebound (field test,
-    ///     2026-08-26).
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "PIUC-008")]
     public async Task AParkedAliasIsRetriedAgainstTheCatalogOnEveryRun()
     {
         var chart = new ChartBuilder().WithSongName("Bad Apple!!").WithArtist("Masayoshi Minoshima")
@@ -201,10 +185,6 @@ public sealed class PiuCenterCrawlSagaTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     An admin's row is not the auto-matcher's to touch — including a deliberate decision
-    ///     that a key maps to nothing.
-    /// </summary>
     [Fact]
     public async Task AManuallyParkedAliasIsLeftAlone()
     {
@@ -220,13 +200,9 @@ public sealed class PiuCenterCrawlSagaTests
             It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    /// <summary>
-    ///     The two halves of the rejection, together. A key we refuse to ingest must not bind, and
-    ///     must not hold the chart's one slot either — Gargoyle FULL SONG S21 sat on metrics from
-    ///     before its v2 key was rejected, because the v1 key that replaces it could never claim a
-    ///     chart the rejected key had already reserved.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "PIUC-006")]
+    [Trait("Verifies", "PIUC-007")]
     public async Task ARejectedKeyNeitherBindsNorBlocksTheChartItNamed()
     {
         var chart = new ChartBuilder().WithSongName("Gargoyle - FULL SONG -").WithArtist("Sanxion7")
@@ -248,12 +224,8 @@ public sealed class PiuCenterCrawlSagaTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     We store the localized artist alongside the Latin one and piucenter carries Latin only.
-    ///     Normalization cannot bridge that on its own: Hangul characters ARE letters, so they
-    ///     survive the fold and "IVE (아이브)" never meets "IVE".
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "PIUC-007")]
     public async Task AnArtistsLocalizedParentheticalDoesNotBlockTheMatch()
     {
         var chart = new ChartBuilder().WithSongName("BANG BANG").WithArtist("IVE (아이브)").WithLevel(15).Build();
@@ -267,11 +239,8 @@ public sealed class PiuCenterCrawlSagaTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     The relaxed artist is a FALLBACK, never a rewrite: where an exact artist claims the
-    ///     key, a stripped one must not be able to take it.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "PIUC-007")]
     public async Task AnExactArtistBeatsTheStrippedFallback()
     {
         var exact = new ChartBuilder().WithSongName("Cover Me").WithArtist("AKB48").WithLevel(15).Build();
@@ -304,6 +273,8 @@ public sealed class PiuCenterCrawlSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PIUC-004")]
+    [Trait("Verifies", "PIUC-010")]
     public async Task GapChartsGetTheirPageFetchedAndMetricsBanked()
     {
         var chart = new ChartBuilder().WithType(ChartType.Double).WithLevel(20).Build();
@@ -330,13 +301,8 @@ public sealed class PiuCenterCrawlSagaTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     The one-write rule (owner, 2026-08-30). Banking per chart evicted the whole-source
-    ///     metric cache once per chart — ~4,500 times per snapshot upload — and every live read
-    ///     between two writes re-hydrated the full table just to have the next write throw it
-    ///     away. However many pages a crawl fetches, the metrics land as ONE replace.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "PIUC-014")]
     public async Task ACrawlBanksEveryFetchedChartInOneWrite()
     {
         var first = new ChartBuilder().WithSongName("Repentance").WithLevel(20).Build();
@@ -370,6 +336,7 @@ public sealed class PiuCenterCrawlSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PIUC-004")]
     public async Task ChartsAlreadyOnTheCurrentDataReleaseAreNotRefetched()
     {
         var chart = new ChartBuilder().Build();
@@ -384,11 +351,10 @@ public sealed class PiuCenterCrawlSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PIUC-001")]
+    [Trait("Verifies", "PIUC-017")]
     public async Task SnapshotImportBanksMetricsAndFlipsFromTheZipWithoutAnyHttp()
     {
-        // The zero-crawl bootstrap: a zipped data release runs the same pipeline —
-        // alias reconcile, metric banking (stamped with the zip's version so the weekly
-        // crawl stays a no-op), baseline rebuild — with the client never touched.
         var chart = new ChartBuilder().WithSongName("Slam").WithArtist("Novasonic").WithLevel(7).Build();
         var key = "Slam_-_Novasonic_S7_ARCADE";
         var storage = new List<ChartSkillMetric>();
@@ -428,7 +394,6 @@ public sealed class PiuCenterCrawlSagaTests
         context.SetupGet(c => c.CancellationToken).Returns(CancellationToken.None);
         await BuildSaga().Consume(context.Object);
 
-        // Auto-matched from the zip's table and banked with the zip's version.
         _aliases.Verify(a => a.SaveAliases(PiuCenterMetrics.Source, It.Is<IEnumerable<ExternalChartAlias>>(list =>
                 list.Single().ExternalKey == key && list.Single().ChartId == chart.Id),
             It.IsAny<CancellationToken>()), Times.Once);

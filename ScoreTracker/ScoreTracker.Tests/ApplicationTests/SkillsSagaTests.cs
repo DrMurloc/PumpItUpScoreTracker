@@ -67,6 +67,7 @@ public sealed class SkillsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PIUC-019")]
     public async Task UnresolvedAliasesAreTheNullChartRows()
     {
         _aliases.Setup(a => a.GetAliases("PiuCenter", It.IsAny<CancellationToken>()))
@@ -83,6 +84,7 @@ public sealed class SkillsSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PIUC-020")]
     public async Task ResolvingAnAliasBindsItManuallyAtTheCurrentTime()
     {
         var chartId = Guid.NewGuid();

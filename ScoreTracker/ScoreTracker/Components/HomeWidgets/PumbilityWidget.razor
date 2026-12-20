@@ -14,13 +14,6 @@
 @using ScoreTracker.Web.Services.HomeDashboard
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 
-@* Account Stats (TypeId stays "pumbility"): the glowy total Pumbility + S/D pools stay —
-   competitive level joins them, and the projected-target list left for Suggested Charts'
-   Pumbility Push goal. 1x2 and taller add YOUR PEERS — the union the player ticked on /Account
-   (docs/design/peers-abstraction.md D18), nearest competitive level first, each row saying why
-   they are a peer, board-only rivals closing the list. A pinned mix that differs from the
-   current one shows as a pill in the title (via the header slot). *@
-
 @if (!_hasContent)
 {
     <div class="dash-widget-message">
@@ -47,10 +40,6 @@ else
             <div class="dash-acct-hero">
                 @if (_mix.UsesPhoenix2Pumbility())
                 {
-                    @* The total-pool level gem, on a mix with the gem ladder;
-                       it self-hides on 404 until the art is mirrored, and the hover names
-                       the rung. The weekly delta left for the Sessions page (owner,
-                       2026-08-14) — this is the space it freed. *@
                     <PumbilityLevelBadge Level="Phoenix2PumbilityLevel.From(_mix, _stats.SkillRating)" Height="44"/>
                 }
                 <span class="dash-acct-total">
@@ -110,8 +99,6 @@ else
                                 </span>
                             </div>
                         }
-                        @* Board-only rivals have no site level to sit on the ladder with, so they close
-                           the list rather than sort into it; their standings live on the official boards. *@
                         @foreach (var ghost in _roster.BoardOnlyRivals)
                         {
                             <div class="dash-lb-row is-rival" data-testid="acct-peer-ghost">
@@ -153,17 +140,13 @@ else
     [Parameter] public MixEnum EffectiveMix { get; set; }
     [Parameter] public bool EditMode { get; set; }
 
-    /// <summary>Part of the five-param render contract (§2.2) — Account Stats rows link to
-    /// player pages, not charts, so this stays declared but unused.</summary>
     [Parameter] public EventCallback<ChartClickContext> OnChartClick { get; set; }
 
     [Parameter] public int RefreshToken { get; set; }
 
-    /// <summary>Title-bar slot (§2.3): a pinned mix that differs from the current one rides
-    /// here as a pill, keeping the body clear of a mix chip (owner, 2026-07-13).</summary>
     [CascadingParameter] private WidgetHeaderSlot? HeaderSlot { get; set; }
 
-    private const int MatchCount = 25;   // the closest N shown (owner)
+    private const int MatchCount = 25;
     private static readonly MixEnum[] Supported = Enum.GetValues<MixEnum>().Where(m => m.HasPumbility()).ToArray();
 
     private sealed record Tag(string Text, string Title, string Class);
@@ -184,10 +167,6 @@ else
         ? L["Your peers · {0}", _roster.Total.ToString("N0")]
         : L["Your peers"];
 
-    /// <summary>
-    ///     Why this player is a peer, as the tags the row wears: RIVAL, the initials of each shared
-    ///     community, ±0.5 for the competitive band, PMB for a PUMBILITY peer.
-    /// </summary>
     private IEnumerable<Tag> Tags(PeerListEntry row)
     {
         if (row.IsRival) yield return new Tag(L["Tag: RIVAL"], L["On your rivals roster"], "dash-acct-tag dash-acct-tag-rival");
@@ -206,7 +185,6 @@ else
             : string.Concat(words.Take(3).Select(w => char.ToUpperInvariant(w[0])));
     }
 
-    /// <summary>The shared row ladder: a rival's red edge, a clubmate's green, both when both.</summary>
     private static string RowClass(PeerListEntry row) =>
         CommunityGlowReader.RowClass(false, row.IsRival, row.IsClubmate, "dash-lb-you", "dash-lb-community");
 
@@ -222,7 +200,6 @@ else
             _showMatches = size is { Columns: 1, Rows: > 1 };
 
             var config = WidgetConfigJson.Read<PumbilityConfig>(Widget.ConfigJson);
-            // Follow current mix, but only a mix with PUMBILITY — every other falls to Phoenix 2.
             _mix = config.Mix != null && Supported.Contains(config.Mix.Value) ? config.Mix.Value
                 : Supported.Contains(EffectiveMix) ? EffectiveMix : MixEnum.Phoenix2;
             _dimension = config.MatchDimension;
@@ -234,14 +211,10 @@ else
             var sourcesChosen = true;
             if (_showMatches && stats != null)
             {
-                // The union the player ticked on /Account, nearest level first on the configured
-                // dimension, visibility already applied by the reader (peers-abstraction.md D18).
                 roster = await Mediator.Send(new GetMyPeerRosterQuery(_mix, _dimension, MatchCount));
                 sourcesChosen = (await Preferences.GetSources()).Any;
             }
 
-            // All of it lands together, after the last await (§2.3): a new total above the
-            // previous mix's neighbours is a worse read than a moment of dimmed old numbers.
             _stats = stats;
             _myLevel = roster.MyLevel;
             _roster = roster;
@@ -256,7 +229,6 @@ else
     private void UpdateHeaderSlot(MixEnum? pinned)
     {
         if (HeaderSlot == null) return;
-        // Pill only when a specific mix is pinned that isn't the current one (owner).
         var show = pinned is { } p && Supported.Contains(p) && p != EffectiveMix;
         var key = show ? pinned!.Value.ToString() : null;
         if (key == _headerSlotKey) return;

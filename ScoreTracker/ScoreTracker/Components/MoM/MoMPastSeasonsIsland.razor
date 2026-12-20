@@ -10,11 +10,6 @@
 @inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
 @inject IJSRuntime JS
-@* Past seasons is a dialog, not a page (docs/design/march-of-murlocs.md §11.8, D35): every
-   season newest first, one row per board — sessions, the winner with their avatar and points,
-   and your own result in words a player already uses. The row is one link, the whole season.
-   The section's static "Past seasons" chip reaches this island through mom-seasons.js; the list
-   loads on first open, so a page that never opens it never pays for it. *@
 <MudDialog @bind-Visible="_open" Options="new DialogOptions { MaxWidth = MaxWidth.Small, FullWidth = true, CloseButton = true }">
     <TitleContent>
         <MudText Typo="Typo.h6">@L["Seasons"]</MudText>
@@ -99,7 +94,6 @@
         StateHasChanged();
     }
 
-    // Your result, in the words a player uses; the class carries the same fact as colour.
     private static string MeClass(MoMSeasonBoardListing board) =>
         board.SessionCount == 0 || board.ViewerPlace == null ? "out" : board.ViewerPlace == 1 ? "won" : "placed";
 

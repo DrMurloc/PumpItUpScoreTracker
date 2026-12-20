@@ -22,6 +22,7 @@ public sealed class GetChartScoreJourneyHandlerTests
     private static readonly Guid ChartId = Guid.NewGuid();
 
     [Fact]
+    [Trait("Verifies", "HISTORY-010")]
     public async Task ReturnsTheChartsJournalHistory()
     {
         var entries = new[]

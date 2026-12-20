@@ -5,14 +5,6 @@
 @using ScoreTracker.SharedKernel.ValueTypes
 @namespace ScoreTracker.Web.Components
 
-@* Where the viewer's scoring sits among the players holding their title
-   (docs/design/pumbility-overhaul.md D69): five segments, each as wide as the share of the cohort
-   whose own fifty lands in that archetype, in the chips' own metal colours, with a diamond where
-   the viewer's fifty falls. HTML and CSS against percentages, so it scales with the card and needs
-   no script.
-
-   Nothing here is a ranking. The archetypes are five ways to hold a fifty and none is above
-   another, so the copy names the band and how many hold it — never a standing. *@
 <div class="pmb-arch" data-testid="archetype-spectrum">
     <div class="pmb-arch-strip">
         <div class="pmb-arch-bands">
@@ -61,19 +53,12 @@
 </div>
 
 @code {
-    /// <summary>The cohort's five counts with the viewer laid over them.</summary>
     [Parameter] [EditorRequired] public ArchetypeSpread Spread { get; set; } = ArchetypeSpread.Empty;
 
-    /// <summary>The band the cohort is, for the line that names who is being described.</summary>
     [Parameter] [EditorRequired] public Name Band { get; set; }
 
-    /// <summary>The mix, which owns the cutoffs the grades in the legend are read off.</summary>
     [Parameter] public MixEnum Mix { get; set; } = MixEnum.Phoenix;
 
-    /// <summary>
-    ///     A segment narrower than this drops its label rather than clipping it. Two letters fit
-    ///     in a twentieth of the card at every width the page supports.
-    /// </summary>
     private const double LabelFloor = 0.05;
 
     private static readonly RecapPlayerType[] Archetypes = Enum.GetValues<RecapPlayerType>();
@@ -82,13 +67,6 @@
 
     private static string Css(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
 
-    /// <summary>
-    ///     The grades a band covers, read off the calculator rather than a copy of it so a re-cut
-    ///     moves the legend with the banding. A band is one rung on Phoenix 2 by construction and
-    ///     several on Phoenix 1 — Competitive spans SS through SSS there — so it prints the span
-    ///     rather than the grade it opens at, which would read as a contradiction beside a line
-    ///     naming the viewer's own grade. The weakest band has no floor and the summit no ceiling.
-    /// </summary>
     private string GradeOf(RecapPlayerType type)
     {
         var floor = RecapPlayerTypeCalculator.FloorFor(type, Mix);
@@ -110,11 +88,6 @@
             Math.Round(100 * share).ToString("N0")].Value;
     }
 
-    /// <summary>
-    ///     What the section says in words: the average, the grade it is, the archetype that makes,
-    ///     and how many of the cohort are there too. Never a standing — the archetypes are lateral
-    ///     (D69), so there is no "ahead of" anywhere in this.
-    /// </summary>
     private string Say
     {
         get

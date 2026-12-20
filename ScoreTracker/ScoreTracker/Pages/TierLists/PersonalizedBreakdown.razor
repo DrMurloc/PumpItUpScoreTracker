@@ -39,8 +39,6 @@
 else
 {
     <div class="bd-page">
-        @* Header: where you are (folder + lens) and the way back. The folder picker and
-           lens select stay live so folder-hopping doesn't bounce through the tier list. *@
         <div class="bd-toolbar">
             <MudLink Href="@TierListUrl" Typo="Typo.caption">← @L["Back to Tier List"]</MudLink>
             <div class="bd-toolbar-row">
@@ -53,8 +51,6 @@ else
             </div>
         </div>
 
-        @* Always the card here: this page only exists for a signed-in player on a personalizing
-           lens, so its wait is the slow one every time. *@
         @if (_isLoading)
         {
             <PatienceCard Explanation="@L["Compiling your personalized breakdown."]"></PatienceCard>
@@ -67,10 +63,6 @@ else
         }
         else if (_lens != "Score")
         {
-            @* Pass is on hold (owner, 2026-08-11). Its personal half — the skill estimate and
-               the similar-players read — is being reworked, and everything this page says about
-               Pass explains the version that is going away. Better to say nothing than to
-               explain a blend nobody is keeping. *@
             <div class="tier-list-cta">
                 <MudText Typo="Typo.h6">@L["A breakdown for Pass Difficulty is coming."]</MudText>
                 <MudText Typo="Typo.caption">@L["The way Pass personalizes is being reworked, so this page waits for it rather than explaining the version being replaced."]</MudText>
@@ -82,8 +74,6 @@ else
         }
         else
         {
-            @* The verdict: what personalization actually did to this folder, in numbers
-               that always print (rule 8). *@
             <div class="bd-verdict">
                 <span>@L["Your personalized list moves {0} of {1} charts away from the community's.", MovedCount, _breakdown.Charts.Count]</span>
                 <span class="bd-verdict-detail">
@@ -101,15 +91,9 @@ else
                 <MudText Typo="Typo.caption" Class="bd-caption">@L["Recalculated every few hours"]</MudText>
             </div>
 
-            @* The recipe, as figures. It used to be sixty words describing a cohort the page had
-               no way to count; now it can count it, and a reader can weigh "148 players" in a way
-               they cannot weigh "everyone within half a level of you". *@
             <section class="bd-block">
                 <div class="bd-head">
                     <MudText Typo="Typo.h5">@L["What your list is built from"]</MudText>
-                    @* The one surviving explanation, and it waits to be asked: it answers "why
-                       isn't the community list mixed in", which is a question a reader either
-                       has or does not. Leading with it made the page argue with itself. *@
                     <MudTooltip ShowOnClick="true" ShowOnFocus="true" Placement="Placement.Bottom">
                         <ChildContent>
                             <MudIcon Icon="@Icons.Material.Outlined.HelpOutline" Size="Size.Small" Class="bd-qmark"></MudIcon>
@@ -124,11 +108,6 @@ else
                     <div class="bd-stats">
                         @if (_breakdown.Peers is { Kind: PeerGroupKind.PumbilityPeers } pumbilityPeers)
                         {
-                            @* Phoenix 2 reads PUMBILITY peers (docs/design/personalized-breakdown.md):
-                               the group and the window on the pool of the type (D53) replace the
-                               competitive figures, and nothing is discounted, so the stale-weight
-                               figure has nothing to say. A pool total prints whole off the PUMBILITY
-                               pages (docs/UX-GUIDELINES.md, the precision rule). *@
                             <div class="bd-stat bd-stat-accent">
                                 <span class="bd-stat-v">@pumbilityPeers.Size.ToString("N0")</span>
                                 <span class="bd-stat-l">@L["PUMBILITY peers"]</span>
@@ -174,10 +153,6 @@ else
                 }
                 else if (_breakdown.Peers is { Kind: PeerGroupKind.PumbilityPeers, IsLit: false } dark)
                 {
-                    @* Phoenix 2, and the viewer's own pool of the type is short (D28): the silence is
-                       theirs, not the peers', and the page says how far they are — the same figure
-                       the PUMBILITY page's chip prints — rather than blaming a group that was never
-                       asked. *@
                     <div class="bd-quiet">
                         <span>
                             @(_folder == ChartTypeCategory.Single
@@ -197,19 +172,11 @@ else
                 }
             </section>
 
-            @* The spread the tiers were cut from — the section carrying this page's whole
-               reason for existing. With the blend gone it is not one input among several, it
-               IS the list. *@
             @if (_spreadRows.Count > 0)
             {
                 <section class="bd-block">
-                    @* No caption: the bands are drawn over the dots, so the picture states what a
-                       sentence underneath would only restate. *@
                     <div class="bd-head">
                         <MudText Typo="Typo.h5">@L["What players at your level score here"]</MudText>
-                        @* Reading down the projections answers "what is hard here"; reading down
-                           your own answers "where am I weakest". Both are the point of the
-                           picture, and neither is a filter, so it is a sort rather than a view. *@
                         <MudMenu Dense="true" Size="Size.Small" Icon="@Icons.Material.Filled.SwapVert"
                                  title="@L["Sort by"]" AriaLabel="@L["Sort by"]">
                             <MudMenuItem OnClick="@(() => SetSpreadSort("Projected"))"
@@ -234,12 +201,7 @@ else
                 </section>
             }
 
-            @* Charts that moved — the reason this page exists. Simple rows (jacket,
-               movement in ramp-colored words, top contribution chips); tapping a row
-               expands the full source strip (owner: simple view, tap for more data). *@
             <section class="bd-block">
-                @* No caption: two group headings that say "Harder for you" and "Easier for you",
-                   each with its count, already say what a sentence would. *@
                 <MudText Typo="Typo.h5">@L["Charts that moved"]</MudText>
                 @if (!_harderMovers.Any() && !_easierMovers.Any())
                 {
@@ -272,8 +234,6 @@ else
                                 <span class="bd-mover-song">
                                     <span class="bd-mover-name" @onclick:stopPropagation="true"
                                           @onclick="() => OpenChart(chart)">@chart.Song.Name</span>
-                                    @* Two labelled figures where a sentence used to be, and the
-                                       grades make the gap legible without reading either number. *@
                                     <span class="bd-pair">
                                         @if (mover.ProjectedScore != null)
                                         {
@@ -304,9 +264,6 @@ else
                                 </span>
                                 @if (expanded)
                                 {
-                                    @* Sources with no vote don't render at all (a dangling "—"
-                                       read as a stray dash — owner field-test), and the final
-                                       flows inline instead of floating right. *@
                                     <div class="bd-source-strip">
                                         @SourceSegment(L["Community"], _breakdown.CommunityWeight, mover.CommunityCategory)
                                         @SourceSegment(L["Players at your level"], _breakdown.ProjectionWeight, mover.ProjectionCategory)
@@ -342,14 +299,10 @@ else
             <section class="bd-block">
                 <div class="bd-head">
                     <MudText Typo="Typo.h5">@L["You against your level"]</MudText>
-                    @* A chip rather than a sentence: what mattered about "shown for comparison
-                       only" was the fact, and the fact fits in three words. *@
                     <span class="bd-chip-note">@L["not an input"]</span>
                 </div>
                 @if (_gaps.Count > 0)
                 {
-                    @* The balance, drawn. Three sentences used to assert that nobody clears their
-                       whole folder; the split says it, and says it about this player. *@
                     <div class="bd-balance">
                         <span class="bd-balance-n bd-easier-text">@AheadCount</span>
                         <span>@L["above"]</span>
@@ -390,8 +343,6 @@ else
                 }
                 @if (_notPlayed.Count > 0)
                 {
-                    @* The projection does not need the player to have played a chart — it is
-                       drawn from the peers who have — so these have a number and no comparison. *@
                     <div class="bd-gaps">
                         <div class="bd-gap-row bd-gap-head">
                             <span>@L["Not played yet"]</span>
@@ -416,8 +367,6 @@ else
             </section>
         }
     </div>
-    @* Every song name and jacket on the page raises this one dialog — the shared chart details,
-       same as the tier list and Charts. The page owns it; the spread and the lists just ask. *@
     <ChartDetailsDialog @bind-Visible="_detailsOpen" Chart="_detailsChart" Mix="_currentMix"></ChartDetailsDialog>
 }
 <style>
@@ -719,8 +668,6 @@ else
         color: var(--diff-veryeasy);
     }
 
-    /* Three children, so three tracks. It carried the four the pre-round-5 row had, which left
-       the song squeezed into a 240px cap while an empty fourth track took the slack. */
     .bd-mover {
         display: grid;
         grid-template-columns: 40px minmax(0, 1fr) auto;
@@ -832,14 +779,12 @@ else
             grid-template-columns: 40px 1fr;
         }
 
-        /* The tier move drops under the song rather than competing with it for a phone's width. */
         .bd-move {
             grid-column: 2;
             justify-self: start;
             text-align: left;
         }
 
-        /* One source per line on phones — the wrapping row read as compressed noise. */
         .bd-source-strip {
             flex-direction: column;
             align-items: flex-start;
@@ -913,8 +858,6 @@ else
         white-space: nowrap;
     }
 
-    /* Centre-origin: the fill grows left for behind and right for ahead, so the column reads as
-       a distribution rather than a list of magnitudes. */
     .bd-gap-bar {
         position: relative;
         height: 7px;
@@ -948,7 +891,6 @@ else
         color: var(--mix-accent);
     }
 
-    /* --- the recipe, as figures --- */
     .bd-head {
         display: flex;
         align-items: center;
@@ -1019,7 +961,6 @@ else
         color: var(--mud-palette-text-secondary);
     }
 
-    /* --- the balance figure --- */
     .bd-balance {
         display: flex;
         align-items: center;
@@ -1044,7 +985,6 @@ else
         display: flex;
     }
 
-    /* --- the mover's two figures --- */
     .bd-pair {
         display: flex;
         align-items: center;
@@ -1131,9 +1071,6 @@ else
     [SupplyParameterFromQuery(Name = "Lens")]
     public string? LensParam { get; set; }
 
-    // Score alone personalizes now; Pass stopped when its two personal sources went
-    // (docs/design/pumbility-tier-list.md). A bookmarked ?Lens=Pass falls through to Score
-    // rather than reaching a handler that would reject it.
     private static readonly string[] ValidLenses = { "Score" };
 
     private MixEnum _currentMix = MixEnum.Phoenix;
@@ -1149,22 +1086,6 @@ else
 
     private string TierListUrl => $"/TierLists/{_folder}/{_level}?TierListType={_lens}";
 
-    // --- Verdict + movers buckets --------------------------------------------------------
-
-    // A chart with no recorded vote from either personal source cannot move — that's
-    // the honest "not enough data" bucket, distinct from "agrees with the community".
-    /// <summary>
-    ///     Charts the projection could not answer for — the honest "not enough data" bucket,
-    ///     distinct from "agrees with the community".
-    ///     <para>
-    ///         Keyed on the projection, because the projection is the whole recipe on the only
-    ///         lens this page renders. It used to ask whether Skill and Similar Players had
-    ///         anything to say; neither is in the Score recipe, so both come back Unrecorded for
-    ///         every chart, and the page counted the entire folder as dataless — which drove
-    ///         UnchangedCount negative and told the reader that charts drawn on the spread
-    ///         directly above had nobody near their level scoring them.
-    ///     </para>
-    /// </summary>
     private IReadOnlyList<BreakdownChartRecord> BuildNoDataCharts() => _breakdown == null
         ? Array.Empty<BreakdownChartRecord>()
         : _breakdown.Charts.Where(c => c.ProjectedScore == null).ToArray();
@@ -1192,8 +1113,6 @@ else
         ? 0
         : _breakdown.Charts.Count - MovedCount - _noDataCharts.Count;
 
-    // --- Movers ------------------------------------------------------------------------
-
     private const int InitialMoversShown = 8;
     private readonly HashSet<Guid> _expandedCharts = new();
     private readonly HashSet<string> _showAllGroups = new();
@@ -1202,11 +1121,6 @@ else
     private Chart? _detailsChart;
     private bool _detailsOpen;
 
-    /// <summary>
-    ///     What the spread is ordered by: "Projected" or "Mine". Persisted like the tier list's
-    ///     own controls — it is a reading preference, and a reading preference that resets every
-    ///     visit is one the reader has to re-make every visit.
-    /// </summary>
     private string _spreadSort = "Projected";
 
     private const string SpreadSortKey = "Breakdown__SpreadSort";
@@ -1228,8 +1142,6 @@ else
         _detailsOpen = true;
     }
 
-    // Friendly tier names — raw enum names never render; the unlocalized string is
-    // the key, L[...] localizes at render (same table as the tier list page).
     private static readonly IDictionary<TierListCategory, string> TierNames = new Dictionary<TierListCategory, string>
     {
         { TierListCategory.Overrated, "1+ Level Easier" },
@@ -1242,10 +1154,6 @@ else
         { TierListCategory.Unrecorded, "Not Rated" }
     };
 
-    /// <summary>
-    ///     The spread's rows: charts with a projection, hardest first. A chart no peer has played
-    ///     has no position on that axis and belongs in the not-enough-data line instead.
-    /// </summary>
     private IReadOnlyList<ProjectionSpread.SpreadRow> BuildSpreadRows()
     {
         if (_breakdown == null) return Array.Empty<ProjectionSpread.SpreadRow>();
@@ -1257,18 +1165,12 @@ else
                 (int)c.ProjectedScore!.Value,
                 _scores.TryGetValue(c.ChartId, out var mine) ? mine.Score : null));
 
-        // Ascending either way, so the top of the list is always the hard end — by what this
-        // level scores, or by what you actually did. An unplayed chart has nothing to sort on
-        // and goes last rather than pretending to be a zero at the top.
         return (_spreadSort == "Mine"
                 ? rows.OrderBy(r => r.Mine == null).ThenBy(r => r.Mine == null ? 0 : (int)r.Mine.Value)
                 : rows.OrderBy(r => r.Projected))
             .ToArray();
     }
 
-    // Built once per load rather than per read. Each of these was a property returning a fresh
-    // array, and the markup reads them several times apiece — _gaps alone through Count,
-    // AheadCount, WidestGap and its own loop, each rebuild walking the whole folder.
     private IReadOnlyList<BreakdownChartRecord> _noDataCharts = Array.Empty<BreakdownChartRecord>();
     private IReadOnlyList<BreakdownChartRecord> _harderMovers = Array.Empty<BreakdownChartRecord>();
     private IReadOnlyList<BreakdownChartRecord> _easierMovers = Array.Empty<BreakdownChartRecord>();
@@ -1288,10 +1190,6 @@ else
 
     private sealed record GapRow(Chart Chart, int Delta, int Mine, int Projected);
 
-    /// <summary>
-    ///     Your score against the projection, furthest behind first. Comparison only — these
-    ///     numbers never enter the ranking, which is the projection alone.
-    /// </summary>
     private IReadOnlyList<GapRow> BuildGaps() => _breakdown == null
         ? Array.Empty<GapRow>()
         : _breakdown.Charts
@@ -1306,8 +1204,6 @@ else
 
     private int AheadCount => _gaps.Count(g => g.Delta > 0);
 
-    // The bar is scaled to the widest gap on the page, so the shape reads as this folder's
-    // spread rather than an absolute one. Never zero: every row would divide by it.
     private int WidestGap => Math.Max(1, _gaps.Count == 0 ? 1 : _gaps.Max(g => Math.Abs(g.Delta)));
 
     private sealed record NotPlayedRow(Chart Chart, int Projected);
@@ -1321,21 +1217,13 @@ else
             .Select(c => new NotPlayedRow(_charts[c.ChartId], (int)c.ProjectedScore!.Value))
             .ToArray();
 
-    /// <summary>
-    ///     A number bound for a CSS declaration, always with a dot — see ProjectionSpread.Css.
-    ///     The app switches formatting culture, so a raw double emits a comma here and the bar
-    ///     silently loses its width on five of the nine locales.
-    /// </summary>
     private static string Css(double value) => value.ToString("0.####", CultureInfo.InvariantCulture);
 
     private int? MyScoreOn(Guid chartId) =>
         _scores.TryGetValue(chartId, out var s) && s.Score != null ? (int)s.Score.Value : null;
 
-    // Mix-required: a score resolves to a different letter under Phoenix 2's floors, and there
-    // is deliberately no mix-less way to ask.
     private PhoenixLetterGrade GradeOf(int score) => ((PhoenixScore)score).LetterGradeFor(_currentMix);
 
-    /// <summary>"17,110 – 17,860": the pools of the type a Phoenix 2 peer may hold, whole (the precision rule).</summary>
     private static string PoolWindow(PeerGroup peers)
     {
         return $"{Math.Max(0, peers.Lowest):N0} – {peers.Highest:N0}";
@@ -1359,10 +1247,6 @@ else
 
     private RenderFragment? SourceSegment(string label, double weight, TierListCategory category)
     {
-        // A source with no vote does not render, and neither does one carrying no weight.
-        // Community is populated on Score — it is the column the diff is against — but its
-        // weight is zero by design, so printing it read as "Community ×0" listed among the
-        // inputs, which is precisely what the recipe says it is not.
         if (category == TierListCategory.Unrecorded || weight <= 0) return null;
         return @<span class="bd-src">@label <span class="bd-src-w">×@weight</span>
             <span style="color:@ThemeScales.DifficultyColor(category)">@L[TierNameFor(category)]</span></span>;
@@ -1397,13 +1281,8 @@ else
         .OrderBy(n => n)
         .ToArray();
 
-    // --- Contribution chips ---------------------------------------------------------------
-
-    // --- Navigation ----------------------------------------------------------------------
-
     private async Task ChangeFolder((ChartTypeCategory Category, int Level) folder)
     {
-        // CoOp doesn't personalize — hand the folder back to the tier list page.
         if (folder.Category == ChartTypeCategory.CoOp)
         {
             NavManager.NavigateTo($"/TierLists/{folder.Category}/{folder.Level}");
@@ -1421,8 +1300,6 @@ else
         _lens = lens;
         await SetQueryString();
         ResetMoverViewState();
-        // Only the blend depends on the lens — charts, scores, chips, and rankings
-        // are folder-scoped and stay.
         _isLoading = true;
         StateHasChanged();
         _breakdown = await Mediator.Send(new GetPersonalizedTierListBreakdownQuery(_folder.TypeOn(_currentMix), _level, _lens, Mix: _currentMix));
@@ -1431,9 +1308,6 @@ else
         StateHasChanged();
     }
 
-    // Pushed straight into history rather than navigated to — under the static router,
-    // NavigateTo re-fetches and re-initializes the whole page, and both callers already
-    // reload exactly the slice that changed.
     private async Task SetQueryString()
     {
         var url = NavManager.GetUriWithQueryParameters(
@@ -1442,14 +1316,9 @@ else
         await JSRuntime.InvokeVoidAsync("history.pushState", null, "", url);
     }
 
-    // --- Load ----------------------------------------------------------------------------
-
     protected override async Task OnInitializedAsync()
     {
         _currentMix = await UiSettings.GetSelectedMix();
-        // The lenses that personalize price with PUMBILITY, which a legacy mix and a mix
-        // without a formula both lack; CoOp never personalizes. Soft-land those on the tier
-        // list instead of a dead page.
         if (!_currentMix.HasPumbility())
         {
             NavManager.NavigateTo("/TierLists");
@@ -1483,8 +1352,6 @@ else
         var sortTask = UiSettings.GetSetting(SpreadSortKey);
         _allCharts = (await chartsTask).ToDictionary(c => c.Id);
         _scores = (await scoresTask).ToDictionary(s => s.ChartId);
-        // Validated on the way in rather than trusted: a saved value that no longer names a sort
-        // would otherwise fall through to the projection while the menu ticks nothing.
         var savedSort = await sortTask;
         _spreadSort = ValidSpreadSorts.Contains(savedSort) ? savedSort! : "Projected";
 
@@ -1508,8 +1375,6 @@ else
             .Where(c => c.Level == _level && c.Type.Category() == _folder)
             .ToDictionary(c => c.Id);
 
-        // The skill chips and the score-quality rankings went with the skill profile: both only
-        // ever fed it, and this page is read on every "how is this personalized?" click.
         _breakdown = await Mediator.Send(
             new GetPersonalizedTierListBreakdownQuery(_folder.TypeOn(_currentMix), _level, _lens, Mix: _currentMix));
 

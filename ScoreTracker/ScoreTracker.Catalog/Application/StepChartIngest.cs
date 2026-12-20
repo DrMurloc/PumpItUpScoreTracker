@@ -7,25 +7,10 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Catalog.Application;
 
-/// <summary>
-///     The snapshot import's step-chart half (docs/design/step-chart-failure-map.md D4–D7):
-///     for every resolved chart whose page carried raw steps, find its .ssc inside the zip's
-///     <c>stepfiles/</c> tree (the generator's own <c>ssc_file</c> path names it), align,
-///     enrich, and bank one payload per chart — then archive the raw tree to blob when a store
-///     is configured. The parse path reads the zip directly, so the archive is a side-write
-///     and a secret-less environment banks everything all the same.
-/// </summary>
 internal sealed class StepChartIngest
 {
     private const string StepFilesPrefix = "stepfiles/";
 
-    /// <summary>
-    ///     The corpus-root marker inside the generator's <c>ssc_file</c> paths. "simfiles/"
-    ///     rather than "PIU-Simfiles/": the canonical corpus moved to
-    ///     PiuScoresStepfiles/<c>simfiles/</c> (its README is the loop's spec), and the old
-    ///     checkout's "PIU-Simfiles/" still ends in the same marker — one split serves every
-    ///     vintage ever generated.
-    /// </summary>
     private const string CorpusRootMarker = "simfiles/";
 
     private readonly IChartRepository _charts;
@@ -80,7 +65,6 @@ internal sealed class StepChartIngest
             enrichedByChart[chartId] = enriched;
         }
 
-        // Pace is a folder-relative fact, so it stamps in a whole-corpus post-pass.
         var banked = SegmentPaceClassifier.Stamp(enrichedByChart).ToDictionary(
             kv => kv.Key,
             kv => new BankedStepChart(vintage, now, StepChartPayloadCodec.Encode(kv.Value)));
@@ -93,12 +77,6 @@ internal sealed class StepChartIngest
         await Archive(entriesByName.Values, vintage, cancellationToken);
     }
 
-    /// <summary>
-    ///     The judged totals verdicts are measured against, per mix. Phoenix 2's counts are
-    ///     still refilling from play, so a null there borrows Phoenix 1's — the same fallback
-    ///     the folder-baseline rebuild applies, for the same reason: those two catalogs judge
-    ///     the same steppings.
-    /// </summary>
     private async Task<IReadOnlyDictionary<Guid, IReadOnlyDictionary<MixEnum, int?>>> NoteCountsByChart(
         CancellationToken cancellationToken)
     {
@@ -123,12 +101,6 @@ internal sealed class StepChartIngest
             kv => (IReadOnlyDictionary<MixEnum, int?>)kv.Value);
     }
 
-    /// <summary>
-    ///     The generator's absolute path cut down to the corpus-relative one the zip mirrors:
-    ///     ".../PIU-Simfiles/16 - PHOENIX\18230 - Altale\Altale.ssc" and
-    ///     ".../PiuScoresStepfiles/simfiles/16 - PHOENIX/18230 - Altale/Altale.ssc" both become
-    ///     "16 - PHOENIX/18230 - Altale/Altale.ssc".
-    /// </summary>
     internal static string? RelativeSscPath(string? sscFile)
     {
         if (string.IsNullOrWhiteSpace(sscFile)) return null;
@@ -175,7 +147,6 @@ internal sealed class StepChartIngest
             relativeSsc, steps.StepsType, steps.Meter);
     }
 
-    /// <summary>Custody, never the read path: a failed or skipped archive costs the copy, not the feature.</summary>
     private async Task Archive(IEnumerable<ZipArchiveEntry> entries, string vintage,
         CancellationToken cancellationToken)
     {

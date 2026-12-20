@@ -26,6 +26,7 @@ public sealed class ResolveExternalUserHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIGNIN-004")]
     public async Task MatchesExistingUserByAnyAliasAndBackfillsUnclaimedAliases()
     {
         var existing = new UserBuilder().WithGameTag("SPOOKZ").Build();
@@ -48,6 +49,8 @@ public sealed class ResolveExternalUserHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "AVATAR-001")]
+    [Trait("Verifies", "SIGNIN-004")]
     public async Task CreatesUserWithGameTagAndAvatarWhenNothingMatches()
     {
         var created = new UserBuilder().WithName("SPOOKZ").Build();
@@ -74,6 +77,7 @@ public sealed class ResolveExternalUserHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "SIGNIN-004")]
     public async Task NeverRePointsAliasesOwnedByAnotherAccount()
     {
         var mine = new UserBuilder().Build();

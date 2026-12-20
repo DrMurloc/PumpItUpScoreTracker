@@ -2,12 +2,6 @@ using Microsoft.Extensions.Caching.Memory;
 
 namespace ScoreTracker.Web.Services;
 
-/// <summary>
-///     Short-lived "this user proved control of that account" facts backing the merge wizard's
-///     prove step (login-overhaul design: one successful sign-in per account). Singleton over
-///     IMemoryCache because proofs are recorded during controller HTTP requests (OAuth verify
-///     callbacks) but consumed inside Blazor circuits — different DI scopes, same process.
-/// </summary>
 public sealed class AccountProofService
 {
     private static readonly TimeSpan Ttl = TimeSpan.FromMinutes(10);

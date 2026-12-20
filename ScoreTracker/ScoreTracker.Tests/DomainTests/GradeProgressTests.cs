@@ -78,8 +78,6 @@ public sealed class GradeProgressTests
     [InlineData(880000)]
     public void ShareThroughScalesWithTheGradesWidth(int score)
     {
-        // An S is 5,000 wide, an AAA 10,000, a Phoenix 2 AA 20,000 and a Phoenix 2 A 100,000: each of
-        // these scores is four fifths of the way through its grade.
         Assert.Equal(.8, GradeProgress.Of(PhoenixScore.From(score), MixEnum.Phoenix2).ShareThrough, 6);
     }
 

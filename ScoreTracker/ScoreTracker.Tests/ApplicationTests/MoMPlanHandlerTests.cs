@@ -21,11 +21,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     The Planner's query (docs/design/march-of-murlocs.md §11.5): a record book priced under the
-///     board's own frozen configuration, the solver's set inside it, and the four numbers. The
-///     solver itself is <see cref="ScoreTracker.Tests.DomainTests.MoMPlannerTests" />.
-/// </summary>
 public sealed class MoMPlanHandlerTests
 {
     private static readonly DateTimeOffset Now = new(2026, 8, 15, 12, 0, 0, TimeSpan.Zero);
@@ -85,7 +80,6 @@ public sealed class MoMPlanHandlerTests
         return _fixture.Board(season, ChartType.Double);
     }
 
-    /// <summary>A held record on a chart of the given level and length.</summary>
     private Chart Held(string name, int level, int seconds, int score)
     {
         var chart = _fixture.Chart(name, level, seconds);
@@ -99,6 +93,7 @@ public sealed class MoMPlanHandlerTests
             CancellationToken.None);
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-001")]
     public async Task ASignedOutVisitorHasNoRecordBookToPlanFrom()
     {
         var board = Board();
@@ -108,6 +103,7 @@ public sealed class MoMPlanHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-003")]
     public async Task ABoardThatDoesNotExistPlansNothing()
     {
         Board();
@@ -116,6 +112,8 @@ public sealed class MoMPlanHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-005")]
+    [Trait("Verifies", "MOMPLAN-017")]
     public async Task TheBookIsPricedUnderTheBoardsOwnConfigurationAndTheSetIsMarkedInIt()
     {
         var board = Board();
@@ -130,11 +128,11 @@ public sealed class MoMPlanHandlerTests
         Assert.Equal(2, plan.ChartsPlanned);
         Assert.Equal(plan.Charts.Sum(c => c.Points), plan.ProjectedPoints);
         Assert.Single(plan.Charts, c => c.IsClosing);
-        // The set leads the list in the order it would be played.
         Assert.True(plan.Charts[0].InSet);
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-005")]
     public async Task AChartYouHaveNeverPlayedIsOnlyInTheBookWhenAskedFor()
     {
         var board = Board();
@@ -142,7 +140,6 @@ public sealed class MoMPlanHandlerTests
         var unplayed = _fixture.Chart("Never played", 22, 120);
         _projected[unplayed.Id] = 950000;
 
-        // A plan you can take to a machine is built from what you have actually scored.
         var top = await Plan(board);
         Assert.DoesNotContain(top!.Charts, c => c.Chart.Id == unplayed.Id);
         var greatWithout = await Plan(board, MoMEnergy.Great);
@@ -163,11 +160,11 @@ public sealed class MoMPlanHandlerTests
 
         await Plan(board, MoMEnergy.Great);
 
-        // The projector is the expensive half of this read; nothing pays for what it will not use.
         Assert.Empty(_projectorCalls);
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-005")]
     public async Task ThePeerRungsFallBackToYourOwnRecordWhereThePeersHaveNoOpinion()
     {
         var board = Board();
@@ -181,12 +178,12 @@ public sealed class MoMPlanHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-009")]
     public async Task ThePushCapHangsOffYourLastSessionsAverage()
     {
         var board = Board();
         Held("Easy", 22, 120, 980000);
         Held("Hard", 25, 120, 980000);
-        // A published session averaging D23.67, so Steady caps at 22 and Push at 23.
         _fixture.Session(board, _me, 59319, Now.AddDays(-3), averageDifficulty: 23.67);
 
         var steady = await Plan(board, push: MoMPush.Steady);
@@ -202,6 +199,7 @@ public sealed class MoMPlanHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-009")]
     public async Task WithNoSessionYetTheAnchorIsTheLevelYouHoldMostOf()
     {
         var board = Board();
@@ -216,6 +214,7 @@ public sealed class MoMPlanHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-013")]
     public async Task YourBestPublishedSessionOnTheBoardRidesAlongForTheConversion()
     {
         var board = Board();
@@ -224,8 +223,6 @@ public sealed class MoMPlanHandlerTests
 
         var plan = await Plan(board);
 
-        // The division belongs to the page, which measures against the set on screen rather than
-        // the solver's; the handler's job is to carry what was banked at all.
         Assert.Equal(700, plan!.BankedThisSeason);
         Assert.True(plan.ProjectedPoints > 0);
     }
@@ -246,6 +243,7 @@ public sealed class MoMPlanHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-005")]
     public async Task AnEmptyRecordBookPlansNothingWithoutFallingOver()
     {
         var board = Board();

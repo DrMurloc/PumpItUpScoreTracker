@@ -44,6 +44,7 @@ public sealed class CommunityPlayerSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CBOARD-006")]
     public async Task CoOpCompletionPoolsEveryPlayerCountFolder()
     {
         GivenCommunity(CommunityPrivacyType.Public, Caller, Target);
@@ -65,11 +66,11 @@ public sealed class CommunityPlayerSagaTests
         var completion = await Build().Handle(
             new GetCommunityCoOpCompletionQuery(Name.From("Acme"), MixEnum.Phoenix), CancellationToken.None);
 
-        // One of the two co-op charts passed, ×2–×5 pooled into a single figure.
         Assert.Equal(0.5, completion[Target]);
     }
 
     [Fact]
+    [Trait("Verifies", "CBOARD-005")]
     public async Task PlayCountsComeFromTheFullJournalForTheMemberSet()
     {
         GivenCommunity(CommunityPrivacyType.Public, Caller, Target);
@@ -85,6 +86,7 @@ public sealed class CommunityPlayerSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-006")]
     public async Task APrivateCommunityAnswersItsAggregatesToMembersOnly()
     {
         GivenCommunity(CommunityPrivacyType.Private, Target);

@@ -19,8 +19,6 @@ namespace ScoreTracker.EventCompetition.Application
 
         public async Task Handle(SaveQualifiersCommand request, CancellationToken cancellationToken)
         {
-            // One read, not two: the board before the save plus the entry being saved is the
-            // board after it, and the second round trip was only ever recomputing that.
             var previousLeaderboard =
                 (await _qualifiers.GetAllUserQualifiers(request.TournamentId, request.Qualifiers.Configuration,
                     cancellationToken)).ToArray();
@@ -39,9 +37,6 @@ namespace ScoreTracker.EventCompetition.Application
                 .OrderByDescending(q => q.CalculateScore())
                 .Select((q, i) => (q, i + 1)).ToArray();
 
-            // A save that leaves the entry at zero - an empty submission, or a scoring type that
-            // returns none - is filtered out of the ordered board above. Announcing a placement
-            // for it is meaningless, and looking one up used to throw.
             var placed = orderedNewLeaderboard.FirstOrDefault(kv => kv.q.UserName == user);
             if (placed.q == null) return;
 
@@ -51,14 +46,6 @@ namespace ScoreTracker.EventCompetition.Application
                 await _botClient.SendMessage(
                     $"A new challenger approaches! Welcome {user} to the [Qualifier Leaderboard](https://piuscores.arroweclip.se/Tournament/{request.TournamentId}/Qualifiers)!",
                     config.NotificationChannel, cancellationToken);
-                /*
-                if (newPlace > 22 || orderedNewLeaderboard.Length < 23)
-                {
-                    var place23 = orderedNewLeaderboard[22].q;
-                    await _botClient.SendMessage($"{place23.UserName} has been knocked out of Pros!",
-                        config.NotificationChannel,
-                        cancellationToken);
-                }*/
             }
             else if (request.Qualifiers.Submissions.Count >= request.Qualifiers.Configuration.PlayCount)
             {
@@ -76,14 +63,6 @@ namespace ScoreTracker.EventCompetition.Application
                         config.NotificationChannel,
                         cancellationToken);
                 }
-                /*
-                if (newPlace > 22 || oldPlace <= 22 || orderedNewLeaderboard.Length < 23)
-                {
-                    var place23 = orderedNewLeaderboard[22].q;
-                    await _botClient.SendMessage($"{place23.UserName} has been knocked out of Pros!",
-                        config.NotificationChannel,
-                        cancellationToken);
-                }*/
             }
         }
     }

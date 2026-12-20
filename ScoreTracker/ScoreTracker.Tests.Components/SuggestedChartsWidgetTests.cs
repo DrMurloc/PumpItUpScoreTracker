@@ -30,12 +30,6 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     Suggested Charts widget, Hot Streak goal: grouped sections caption each seed with
-///     the Peers bar it cleared, flat mode carries the seed per row, the right column is
-///     the personalized Pass tier (or the stale score + age for outdated targets), and
-///     the goal has its own empty state.
-/// </summary>
 public sealed class SuggestedChartsWidgetTests : ComponentTestBase
 {
     private static readonly DateTimeOffset Now = new(2026, 7, 16, 12, 0, 0, TimeSpan.Zero);
@@ -69,9 +63,6 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
         clock.SetupGet(c => c.Now).Returns(Now);
         Services.AddSingleton(clock.Object);
 
-        // Last — it touches the renderer, which freezes service registration.
-        // DifficultyBubble/SongImage gate their tooltips on RendererInfo.IsInteractive;
-        // the widget always lives inside a circuit, so these facts render as one.
         this.RenderInteractive();
     }
 
@@ -130,11 +121,9 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
             SeedChartId: _seed.Id, SeedPeerRanking: ranking, SeedIsFallback: fallback);
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-003")]
     public void TitleHuntFallsBackToPumbilityPushOnPhoenix2()
     {
-        // P2 has no difficulty or skill titles, so the goal's own categories are structurally
-        // empty there — the widget asks for the Pumbility Push bundle instead, silently
-        // (owner, 2026-08-14: no explainer glyph; a P2 "next title" IS a pumbility threshold).
         Render(new SuggestedChartsConfig { Goal = SuggestedGoal.TitleHunt }, mix: MixEnum.Phoenix2);
 
         _mediator.Verify(m => m.Send(It.Is<GetRecommendedChartsQuery>(q =>
@@ -144,6 +133,7 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-003")]
     public void TitleHuntKeepsItsTitleCategoriesOnPhoenix()
     {
         Render(new SuggestedChartsConfig { Goal = SuggestedGoal.TitleHunt });
@@ -155,6 +145,7 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-019")]
     public void GroupedModeCaptionsTheSeedEvenForASingleSectionWithThePeersBarInTheTooltip()
     {
         SetUpRecommendations(HotStreakRec(_easyMatch.Id));
@@ -166,11 +157,9 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-019")]
     public void TargetRowsAlwaysEmitTheSongNameSoWideCellsCanFillTheGap()
     {
-        // The name span is always in the DOM now (a container query hides it only when
-        // the cell is too narrow) — a full-width single-column widget stops leaving the
-        // empty gap the right-aligned score used to open.
         SetUpRecommendations(HotStreakRec(_easyMatch.Id));
 
         var cut = Render();
@@ -179,6 +168,7 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-019")]
     public void GroupedRowsOrderBestTierFirstAndSpeakThePumbilityVocabulary()
     {
         SetUpRecommendations(HotStreakRec(_hardMatch.Id), HotStreakRec(_easyMatch.Id));
@@ -186,20 +176,17 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
 
         var cut = Render();
 
-        // Hot Streak reads the personalized PUMBILITY blend (Personalized Pass is gone), so
-        // its tier column speaks that lens's vocabulary on the rarity ramp: an Easy-banded
-        // chart reads Solid, a VeryHard one Slim — never the difficulty words.
         Assert.Contains("Solid", cut.Markup);
         Assert.Contains("Slim", cut.Markup);
         Assert.DoesNotContain("Very Hard", cut.Markup);
         _mediator.Verify(m => m.Send(It.Is<GetBlendedTierListQuery>(q =>
             (string)q.Lens == "PUMBILITY" && q.Personalized), It.IsAny<CancellationToken>()), Times.AtLeastOnce);
-        // The engine sent the hard match first; the widget reorders by the fetched tier.
         Assert.True(cut.Markup.IndexOf("Achluoias", StringComparison.Ordinal)
                     < cut.Markup.IndexOf("Uh-Heung", StringComparison.Ordinal));
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-019")]
     public void FlatModeCarriesTheSeedInEachRowsDetailInstead()
     {
         SetUpRecommendations(HotStreakRec(_easyMatch.Id));
@@ -211,6 +198,7 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-019")]
     public void OutdatedTargetsKeepTheirStaleScoreAndAge()
     {
         SetUpRecommendations(HotStreakRec(_easyMatch.Id));
@@ -231,6 +219,7 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-019")]
     public void FallbackSeedsRaiseTheHeaderGlyphAndTheTooltipSaysAllTimeBest()
     {
         SetUpRecommendations(HotStreakRec(_easyMatch.Id, fallback: true));
@@ -239,12 +228,12 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
         var cut = Render(headerSlot: slot);
 
         Assert.NotNull(slot.Content);
-        // The caption stays short; the fallback story rides its tooltip.
         Assert.Contains("Like District 1 S20", cut.Markup);
         Assert.Contains("One of your all-time best — you beat 94% of Peers.", cut.Markup);
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-019")]
     public void FlagSeededLoadLeavesTheHeaderGlyphEmpty()
     {
         SetUpRecommendations(HotStreakRec(_easyMatch.Id));
@@ -257,6 +246,7 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-023")]
     public void HotStreakEmptyStateSpeaksToTheGoalNotToMissingScores()
     {
         var cut = Render();
@@ -266,6 +256,7 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SUGGEST-002")]
     public void ConfigPanelShowsTheHotStreakKnobsAndHidesLevels()
     {
         var widget = new HomePageWidgetRecord(Guid.NewGuid(), "suggested-charts", null, 0, "1x2",
@@ -287,6 +278,7 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-019")]
     public void FirstLoadShowsTheSpinnerBecauseThereIsNothingToKeep()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetRecommendedChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -301,12 +293,9 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-019")]
     public void RefreshKeepsTheCurrentListDimmedInsteadOfTheSpinner()
     {
-        // The stale-while-revalidate contract (§2.3): a reload renders what is already on
-        // screen, dimmed, and swaps in place — the spinner never returns after first load.
-        // On the auto-height mobile column the old spinner swap collapsed the page under a
-        // mid-scroll finger, which is the bug this pins shut.
         SetUpRecommendations(HotStreakRec(_easyMatch.Id));
         var cut = RenderComponent<SuggestedChartsWidget>(p => p
             .Add(w => w.Widget, WidgetRecord())

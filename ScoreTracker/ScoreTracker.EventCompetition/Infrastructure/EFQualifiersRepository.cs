@@ -69,12 +69,8 @@ namespace ScoreTracker.EventCompetition.Infrastructure
                         ChartId = e.ChartId,
                         PhotoUrl = e.PhotoUrl == null ? null : new Uri(e.PhotoUrl),
                         Score = e.Score,
-                        // Rows written before the source was recorded carry it implicitly: the
-                        // importer never attached a photo, the submit form always did.
                         Source = e.Source ??
                                  (e.PhotoUrl == null ? SubmissionSource.OfficialImport : SubmissionSource.Manual),
-                        // Older rows have no timestamp of their own; the entry's first history
-                        // snapshot is the closest honest answer and the admin screen reads that.
                         SubmittedAt = e.SubmittedAt ?? default
                     }));
         }
@@ -154,7 +150,6 @@ namespace ScoreTracker.EventCompetition.Infrastructure
                 return new QualifiersConfiguration(charts, Modifiers, "Phoenix", 1164337603034759278, 2, null, false);
             }
 
-            // Rows backfill Phoenix; an unset MixId only appears in pre-backfill test data.
             var mix = config.MixId == default ? MixEnum.Phoenix : MixIds.ToEnum(config.MixId);
             var chartIds = config.Charts.Split(",").Select(c => new Guid(c));
             var charts2 =
@@ -282,17 +277,10 @@ namespace ScoreTracker.EventCompetition.Infrastructure
                 .ToArrayAsync(cancellationToken);
             if (entities.Length == 0) return;
 
-            // The history snapshots stay: they are the record of what was submitted, and the
-            // entry going away does not make that untrue.
             database.Set<UserQualifierEntity>().RemoveRange(entities);
             await database.SaveChangesAsync(cancellationToken);
         }
 
-        /// <summary>
-        ///     When an entry was first seen, per entrant. Submissions carry their own timestamp
-        ///     now, but rows written before that field existed do not — the first history
-        ///     snapshot is what dates those.
-        /// </summary>
         public async Task<IDictionary<string, DateTimeOffset>> GetFirstSubmissionDates(Guid tournamentId,
             CancellationToken cancellationToken = default)
         {

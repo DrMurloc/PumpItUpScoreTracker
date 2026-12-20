@@ -1,22 +1,13 @@
-// Bridge for the Weekly Charts hub (docs/design/weekly-charts-overhaul.md §3.3). The page is
-// static HTML with data-challenge-* controls and real chart links; the one island
-// (ChallengeDialogHost) registers itself here and this forwards clicks to it. Until the island's
-// circuit connects, ref is null and the controls are honest inert HTML — same posture as the
-// shell's static nav. Loaded globally; harmless on pages with no data-challenge-* elements.
 (function () {
     var ref = null;
 
     window.challengeBoard = {
         register: function (dotNetRef) {
             ref = dotNetRef;
-            // The controls are inert until this fires; mark the document so a test (or any
-            // watcher) can tell the island's circuit has connected before driving it.
             document.documentElement.setAttribute('data-challenge-ready', '1');
         }
     };
 
-    // Density is pure presentation: swap the grid variant instantly (no circuit), then persist
-    // in the background. Anonymous visitors get the swap; the POST 401s for them, harmlessly.
     function applyDensity(button) {
         var value = button.getAttribute('data-den');
         var grid = document.querySelector('#weekly .challenge-grid');
@@ -30,7 +21,6 @@
         persist('Density__WeeklyCharts', value);
     }
 
-    // Persist an allowlisted UI preference in the background; the visual swap already happened.
     function persist(key, value) {
         var body = new URLSearchParams();
         body.set('key', key);
@@ -43,15 +33,12 @@
         }).catch(function () { });
     }
 
-    // The URL keeps naming the visible state for sharing and crawlers (§12.5) — but as a
-    // record of the swap, never the mechanism.
     function nameState(mutate) {
         var url = new URL(window.location.href);
         mutate(url.searchParams);
         history.replaceState(null, '', url);
     }
 
-    // The monthly segment row (M18): all four boards are in the HTML; swap which one shows.
     function applyMonthlyType(button) {
         var value = button.getAttribute('data-mtype');
         var card = button.closest('.challenge-railcard') || document;
@@ -68,7 +55,6 @@
         });
     }
 
-    // Show all / suggested only (M13): every card is in the HTML; the grid class decides.
     function toggleShowAll() {
         var grid = document.querySelector('#weekly .challenge-grid');
         if (!grid) return;
@@ -79,8 +65,6 @@
         });
     }
 
-    // Relevant players (M20): rows carry both worlds; the class swaps them, the
-    // preference persists per account.
     function applyRelevant(input) {
         var grid = document.querySelector('#weekly .challenge-grid');
         if (grid) grid.classList.toggle('relevant-on', input.checked);
@@ -117,8 +101,6 @@
         var chart = e.target.closest('[data-challenge-chart]');
         var rotate = e.target.closest('[data-challenge-rotate]');
         if (!record && !board && !monthly && !chart && !rotate) return;
-        // No circuit yet: let chart links follow their real href (crawler-facing fallback);
-        // the buttons simply do nothing until the island connects.
         if (!ref) {
             if (record || board || monthly || rotate) e.preventDefault();
             return;
@@ -140,8 +122,6 @@
         }
     });
 
-    // Tell the shell a page dock is present so the bottom nav coexists and slides away on scroll
-    // (the page renders the dock markup statically; MainLayout's PageDockService isn't in play here).
     function announceDock() {
         if (document.querySelector('.page-dock') && window.shell) {
             window.shell.setDockState(true, false);

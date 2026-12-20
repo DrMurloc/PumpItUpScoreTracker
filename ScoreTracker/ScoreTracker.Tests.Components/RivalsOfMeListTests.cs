@@ -8,11 +8,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The reverse list. Its add-back button answers to the same add-time gate the picker does
-///     (docs/design/rivals.md D9) — somebody's arrow at you is not a basis for yours at them — so
-///     the row only offers it where the command would actually succeed.
-/// </summary>
 public sealed class RivalsOfMeListTests : ComponentTestBase
 {
     private const string AddLabel = "Add as rival";
@@ -35,6 +30,7 @@ public sealed class RivalsOfMeListTests : ComponentTestBase
         cut.FindAll("button").Select(b => b.TextContent.Trim());
 
     [Fact]
+    [Trait("Verifies", "RIVAL-009")]
     public void APublicPlayerWhoRivalsYouCanBeRivalledBackFromTheRow()
     {
         var cut = Render(new[] { Rival(PublicStranger, "ALICE") });
@@ -53,11 +49,8 @@ public sealed class RivalsOfMeListTests : ComponentTestBase
         Assert.Equal(PublicStranger, added?.UserId);
     }
 
-    /// <summary>
-    ///     The row already says "you rival them too"; offering the add again would resolve to the
-    ///     edge that sentence is describing.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "RIVAL-009")]
     public void SomebodyYouAlreadyRivalIsNotOfferedAgain()
     {
         var cut = Render(new[] { Rival(PublicStranger, "ALICE", isMutual: true) });
@@ -65,11 +58,9 @@ public sealed class RivalsOfMeListTests : ComponentTestBase
         Assert.DoesNotContain(AddLabel, ButtonLabels(cut));
     }
 
-    /// <summary>
-    ///     A private player can rival a public one (D13), so this row exists — but the reverse add
-    ///     has no basis, and a button that comes back "not available" is worse than none.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "RIVAL-008")]
+    [Trait("Verifies", "RIVAL-009")]
     public void APrivateStrangerIsListedButNotOffered()
     {
         var cut = Render(new[] { Rival(Guid.NewGuid(), "GHOSTLY", false) });
@@ -78,8 +69,8 @@ public sealed class RivalsOfMeListTests : ComponentTestBase
         Assert.DoesNotContain(AddLabel, ButtonLabels(cut));
     }
 
-    /// <summary>A shared community is a basis of its own, private account or not (D9c).</summary>
     [Fact]
+    [Trait("Verifies", "RIVAL-009")]
     public void APrivateClubmateIsOffered()
     {
         var cut = Render(new[] { Rival(Guid.NewGuid(), "CLUBMATE", false, true) });
@@ -87,8 +78,8 @@ public sealed class RivalsOfMeListTests : ComponentTestBase
         Assert.Contains(AddLabel, ButtonLabels(cut));
     }
 
-    /// <summary>Revocation is the point of this list and stays on every row regardless.</summary>
     [Fact]
+    [Trait("Verifies", "RIVAL-008")]
     public void EveryRowKeepsRemoveAndBlock()
     {
         var cut = Render(new[]

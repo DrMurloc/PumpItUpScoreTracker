@@ -4,20 +4,11 @@
 @using ScoreTracker.CommunityTools.Contracts.Commands
 @using ScoreTracker.CommunityTools.Contracts.Queries
 
-@* Keys only — invite links moved to their own panel, because "how my code authenticates" and "how I
-   recruit players" are different jobs a maker does at different times.
-
-   Creation is two steps on purpose: expiry has to be chosen BEFORE the key exists, or "6 months by
-   default" never registers — and the key is readable exactly once, so the reveal needs a moment of
-   its own rather than a line in a table. *@
-
 <div class="ct-section">
     <MudText Typo="Typo.body2" Style="opacity:.7;" Class="mb-2">
         @L["Two can be active at once, so rotating one costs no downtime."]
     </MudText>
 
-    @* Revoked keys are gone, not history. A maker looking at this page is deciding which live
-       key to use or replace, and a dead one in the list is one more thing to read past. *@
     @foreach (var key in _keys.Where(k => !k.IsRevoked))
     {
         <div class="olb-rank-card">
@@ -60,7 +51,6 @@
     <MudButton Size="Size.Small" Class="mt-3" Variant="Variant.Outlined" Color="Color.Primary"
                OnClick="OpenCreate">@L["Create key"]</MudButton>
 </div>
-@* Step 1: expiry is chosen before the key exists. *@
 <MudDialog @bind-Visible="_showCreate" Options="_options">
     <TitleContent><MudText Typo="Typo.h6">@L["Create API key"]</MudText></TitleContent>
     <DialogContent>
@@ -94,7 +84,6 @@
     </DialogActions>
 </MudDialog>
 
-@* Step 2: the only time the key is readable. *@
 <MudDialog @bind-Visible="_showReveal" Options="_options">
     <TitleContent><MudText Typo="Typo.h6">@L["Copy your key now"]</MudText></TitleContent>
     <DialogContent>
@@ -132,7 +121,6 @@
     </DialogActions>
 </MudDialog>
 
-@* Revoking is instant and irreversible, and the button sits one row from Copy. *@
 <MudDialog @bind-Visible="_showRevoke">
     <TitleContent><MudText Typo="Typo.h6">@L["Revoke {0}?", _revoking?.Name ?? string.Empty]</MudText></TitleContent>
     <DialogContent>
@@ -206,8 +194,6 @@
         }
         catch (Exception e)
         {
-            // A domain exception's message is written for the person who tripped it — the one
-            // category DiagnosticExposureTests allows onto a screen.
             Snackbar.Add(e.Message, Severity.Error);
         }
     }
@@ -230,7 +216,6 @@
 
     private void CloseReveal()
     {
-        // Dropped rather than kept: nothing should be able to re-render it after this point.
         _minted = null;
         _showReveal = false;
     }

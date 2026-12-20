@@ -36,9 +36,6 @@ internal sealed class DisconnectExternalProviderHandler : IRequestHandler<Discon
         foreach (var login in mine)
             await _users.RemoveExternalLogin(userId, login.LoginProviderName, login.ExternalId, cancellationToken);
 
-        // Nothing else reports this, and standing granted off the back of a sign-in should not
-        // outlive it: community Discord roles hang on a linked account, and without this they
-        // would stand until the nightly sweep noticed.
         await _bus.Publish(new ExternalLoginRemovedEvent(userId, request.LoginProviderName),
             cancellationToken);
     }

@@ -30,10 +30,6 @@ public sealed class RivalInviteCodeTests
         Assert.Throws<InvalidRivalInviteCodeException>(() => RivalInviteCode.From(typed));
     }
 
-    /// <summary>
-    ///     I, O, 0 and 1 are the four characters a person transcribes wrong, so no code contains
-    ///     them — and a code that appears to is a misread, not a code.
-    /// </summary>
     [Theory]
     [InlineData("I7QF-2M9X-BR4T")]
     [InlineData("O7QF-2M9X-BR4T")]
@@ -55,8 +51,6 @@ public sealed class RivalInviteCodeTests
     [Fact]
     public void AGeneratedCodeParsesBackAsItself()
     {
-        // A fixed draw: every position takes the same alphabet index, so the shape is what's
-        // under test rather than the randomness.
         var random = new Mock<IRandomNumberGenerator>();
         random.Setup(r => r.Next(It.IsAny<int>())).Returns(5);
 

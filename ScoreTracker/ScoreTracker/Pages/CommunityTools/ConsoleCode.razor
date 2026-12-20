@@ -9,15 +9,6 @@
 @using ScoreTracker.Web.Services
 <PageTitle>@L["Developers"]</PageTitle>
 
-@* What replaced the integration guide.
-
-   On-site rather than in a repository because the snippets carry this tool's own values — the key
-   tail it actually holds, the URL it actually delivers to, the header it actually sends. A markdown
-   file can only ever show placeholders and hope the reader substitutes correctly.
-
-   Four languages, two groups. A maker arrives here either to call the API or to answer a delivery,
-   and those are different code. *@
-
 <ToolConsoleFrame Section="code" ToolId="ToolId" Context="tool">
     <MudText Typo="Typo.body2" Style="opacity:.75;" Class="mb-3">
         @L["Your key tail, your URL and your mixes are already filled in. Copy and run."]
@@ -82,8 +73,6 @@
 
     protected override async Task OnParametersSetAsync()
     {
-        // A visitor who is not signed in is sent to sign in by the frame; this read would refuse them
-        // before the frame got the chance.
         if (!CurrentUser.IsLoggedIn) return;
 
         _context = await Mediator.Send(new GetToolCodeSamplesQuery(ToolId));
@@ -91,7 +80,6 @@
 
     private string Base => NavManager.BaseUri.TrimEnd('/') + "/";
 
-    /// <summary>The tail, never a key — a snippet on screen is a snippet in a screenshot.</summary>
     private string KeyText => string.IsNullOrWhiteSpace(_context.KeyTail)
         ? "piu_scores_live_…"
         : $"piu_scores_live_…{_context.KeyTail}";

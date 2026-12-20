@@ -19,23 +19,13 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.PlayerProgress.Application;
 
-/// <summary>
-///     Computes and persists season recaps (docs/design/phoenix-season-recap.md). One bus
-///     trigger computes one player, or sweeps every player with stats when UserId is null;
-///     each player is failure-isolated so one bad account can't sink the sweep. All
-///     cross-player inputs (stats table, title rarity, tier lists, chart sets) are loaded
-///     once per consume and shared — per-player work is in-memory except the top-50 reads
-///     and the bucket-cached cohort scores.
-/// </summary>
 internal sealed class RecapSaga :
     IConsumer<ScoreHighlightsCapturedEvent>
 {
-    /// <summary>Below this many passes there isn't enough data for a meaningful recap.</summary>
     public const int MinimumPasses = 10;
 
     private const int MaxArcPoints = 40;
 
-    /// <summary>The difficulty-title ladder by name — resolves a player's highest reached title.</summary>
     private static readonly IReadOnlyDictionary<Name, PhoenixDifficultyTitle> DifficultyTitles =
         PhoenixTitleList.BuildList().OfType<PhoenixDifficultyTitle>().ToDictionary(t => t.Name);
 
@@ -73,11 +63,6 @@ internal sealed class RecapSaga :
         _logger = logger;
     }
 
-    /// <summary>
-    ///     Recap freshness rides the same signal as the Discord card: a settled score
-    ///     batch. Cross-player inputs come from the 30-minute shared cache so a busy
-    ///     import evening stays cheap — only the triggering player's own data is re-read.
-    /// </summary>
     public async Task Consume(ConsumeContext<ScoreHighlightsCapturedEvent> context)
     {
         if (context.Message.Mix != MixEnum.Phoenix) return;
@@ -88,7 +73,6 @@ internal sealed class RecapSaga :
         }
         catch (Exception e)
         {
-            // Recaps are a nicety — a failure here must never disturb the import pipeline.
             _logger.LogError(e, "Post-session recap recompute failed for {UserId}", context.Message.UserId);
         }
     }
@@ -185,16 +169,6 @@ internal sealed class RecapSaga :
             totalSeconds, totalNotes, topStepArtists);
     }
 
-    /// <summary>
-    ///     Passes few others on the site have. The denominator is EVERY active PIUScores
-    ///     player, not players who recorded the chart — on a boss chart the only people
-    ///     who record it are exactly the peers who can pass it, which read as "45% pass
-    ///     it" for a chart 3% of the site has passed. Singles/doubles only count at your
-    ///     competitive level − 6 or above — without that floor the list is S2s the
-    ///     elites never bothered recording. Co-op is exempt (its "level" is a player
-    ///     count, and rounding up four players for Gargoyle IS the rarity — 28 passers
-    ///     sitewide). PassCount > 0 only guards the scoreless-pass edge.
-    /// </summary>
     private IReadOnlyList<RecapRareChart> BuildRarestPasses(RecordedPhoenixScore[] passes,
         PlayerStatsRecord myStats, SharedInputs shared)
     {
@@ -296,11 +270,6 @@ internal sealed class RecapSaga :
             Math.Max(1, shared.ActiveUserIds.Count));
     }
 
-    /// <summary>
-    ///     Your top-50 PGs by level form the pool; within it, the rarest win — fewest
-    ///     PG holders sitewide, shown against the whole active population (round four:
-    ///     the tier-list Hard-or-higher filter read badly in the wild).
-    /// </summary>
     private static IReadOnlyList<RecapRareChart> ComputeImpressivePgs(
         IEnumerable<RecordedPhoenixScore> passes,
         IReadOnlyDictionary<Guid, Chart> charts,
@@ -344,8 +313,6 @@ internal sealed class RecapSaga :
                 CohortScoreProvider.Bucket(level),
                 candidates.Select(c => c.ChartId).ToHashSet(), cancellationToken);
 
-            // Candidates arrive fung-descending (most competitive-contributing first);
-            // walk down until three clear the >90%-vs-peers bar.
             foreach (var candidate in candidates)
             {
                 var percentile = cohortScores.TryGetValue(candidate.ChartId, out var cohort)
@@ -367,9 +334,6 @@ internal sealed class RecapSaga :
         SharedInputs shared, CancellationToken cancellationToken)
     {
         var communities = (await _communities.GetUserCommunities(userId, cancellationToken)).ToArray();
-        // World must be excluded by NAME: in production data it carries IsRegional = 0,
-        // so trusting the flag folds all 567 World members into the "your communities"
-        // tier and rivals degenerate to the global pool (2026-07-10 debugging session).
         var communityMembers = await MemberUnion(
             communities.Where(c => !c.IsRegional && c.CommunityName != "World"), cancellationToken);
         var countryMembers = await MemberUnion(
@@ -403,9 +367,6 @@ internal sealed class RecapSaga :
             return Math.Abs(levelByUser[id] - myLevel) <= range;
         }
 
-        // Strict priority: any member of your user-created communities inside the WIDER
-        // community range outranks everyone outside them; the country community and then
-        // the global pool (tight range) only top up leftover slots.
         var tiers = new[]
         {
             eligible.Where(id => communityMembers.Contains(id) &&
@@ -457,10 +418,6 @@ internal sealed class RecapSaga :
     private async Task<IReadOnlySet<Guid>> GetTop50Set(MixEnum mix, Guid userId, ChartType type, bool refresh,
         CancellationToken cancellationToken)
     {
-        // Candidate sets tolerate staleness (top-50 chart-id sets drift slowly); the
-        // subject's own set always recomputes so a fresh import reshapes their overlaps.
-        // A Viewer key: each entry is one player's own top fifty. The recap reads all-time
-        // (docs/design/seasons.md D18, §8.3).
         var key = CacheKeys.Viewer(nameof(RecapSaga), mix, SeasonId.AllTime, "Top50", type, userId);
         if (!refresh && _cache.TryGetValue(key, out IReadOnlySet<Guid>? cached) && cached != null)
             return cached;
@@ -525,13 +482,10 @@ internal sealed class RecapSaga :
     {
         var charts = (await _charts.GetCharts(mix, cancellationToken: cancellationToken))
             .ToDictionary(c => c.Id);
-        // Everyone with any recorded best on the mix — the sweep list AND the ranking
-        // population ("all players with PIUScores Phoenix data").
         var activeUserIds = await _scores.GetActiveUserIds(mix, DateTimeOffset.MinValue, cancellationToken);
         var allStats = (await _stats.GetStats(mix, activeUserIds, cancellationToken)).ToArray();
         var users = (await _users.GetUsers(activeUserIds, cancellationToken)).ToDictionary(u => u.Id);
         var weeklyRows = (await _weekly.GetAllPlacings(mix, cancellationToken)).ToArray();
-        // The "next season" finale only makes sense projecting Phoenix onto Phoenix 2.
         var phoenix2Charts = mix == MixEnum.Phoenix
             ? (await _charts.GetCharts(MixEnum.Phoenix2, cancellationToken: cancellationToken))
             .ToDictionary(c => c.Id)

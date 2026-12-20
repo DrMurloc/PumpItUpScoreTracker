@@ -9,20 +9,12 @@
 @inject ICurrentUserAccessor CurrentUser
 @inject ISnackbar Snackbar
 
-@* Above the arm gate on purpose. What this removes is re-derivable — piugame still lists the
-   run, so turning the setting back on and importing again restores it — and putting a recoverable
-   cleanup behind "I want to permanently delete data" would read as more final than it is.
-   See docs/design/delete-my-data.md §18. *@
 <MudPaper Outlined="true" Class="pa-4 mb-4">
     <MudText Typo="Typo.subtitle1"><b>@L["Broken personal bests"]</b></MudText>
     <MudText Typo="Typo.body2" Class="mb-3" Style="opacity:.8;">
         @(Total > 0 ? L["Broken Best Cleanup Explainer"] : L["Broken Best Cleanup Empty"])
     </MudText>
 
-    @* Every Phoenix-scoring mix, including the ones at zero: a card that renders only what it
-       found is indistinguishable from one that forgot to look, and this is what somebody goes
-       hunting for right after they untick the import box. No per-mix colour — the mix chips
-       below carry none either, and --mix-* only ever emits the mix you are currently in. *@
     <MudSimpleTable Dense="true" Bordered="false" Striped="false" Class="mb-3">
         <tbody>
         @foreach (var count in _counts)
@@ -45,7 +37,6 @@
                    OnClick="@(() => Remove(_counts.Where(c => c.Count > 0).Select(c => c.Mix).ToArray()))">
             @(Total > 0 ? L["Remove {0} broken records", Total.ToString("N0")] : L["Remove broken records"])
         </MudButton>
-        @* Only worth offering when the single button above would not already do exactly this. *@
         @if (_counts.Count(c => c.Count > 0) > 1)
         {
             @foreach (var count in _counts.Where(c => c.Count > 0))
@@ -61,7 +52,6 @@
 
 @code {
 
-    /// <summary>Raised after rows go, so the page can refresh anything counting scores.</summary>
     [Parameter] public EventCallback OnCleaned { get; set; }
 
     private IReadOnlyList<BrokenRecordCount> _counts = Array.Empty<BrokenRecordCount>();
@@ -83,8 +73,6 @@
     {
         if (_busy || mixes.Count == 0) return;
 
-        // Painted before the round trip: a delete that walks a few hundred rows is long enough
-        // for an un-disabled button to be pressed twice.
         _busy = true;
         StateHasChanged();
         try

@@ -20,19 +20,9 @@
 @inject IJSRuntime JSRuntime
 @inject IDateTimeOffsetAccessor Clock
 
-@* Your Hardmode fifty, banded by what each chart is worth to you — the Breakdown page's own
-   treatment of a pool, in the three densities, with the value on the card's nameline and your
-   score coloured by where it stands among the peers you chose.
-
-   A separate component from PumbilityPoolList rather than a parameter on it: that one reads a
-   PumbilityPageRecord and bands with the shared tier processor's cuts over fifty charts, and a
-   Hardmode pool is usually a handful. The bands here are the same names and the same ramp, cut
-   by standard deviation over however many charts there are. *@
 <div class="pmb-peers-controls">
     <span class="pmb-peers-controls-start"></span>
     <span class="pmb-peers-controls-end">
-        @* Download beside the density trio, exactly where the Breakdown page's top 50 puts it
-           (D34) - this list is the same object, priced over a different chart set. *@
         @if (_building)
         {
             <MudProgressCircular Indeterminate="true" Size="Size.Small" Class="mr-2"></MudProgressCircular>
@@ -126,8 +116,6 @@
                 <div class="@(_density == UiDensity.Compact ? "tier-card-grid tier-card-grid-compact" : "tier-card-grid")">
                     @foreach (var row in section.Rows)
                     {
-                        @* The value is the card's reason for existing here, so it takes the corner
-                           in both densities — the Breakdown list's own rule. *@
                         <TierListChartCard Chart="row.Chart"
                                            Density="_density"
                                            Score="@ScoreOf(row)"
@@ -171,17 +159,14 @@
 
     [Parameter] public IReadOnlyList<PoolEntry> Pool { get; set; } = Array.Empty<PoolEntry>();
 
-    /// <summary>Which pool the fifty are, for the card's header. Null = combined.</summary>
     [Parameter] public ChartType? Pool_ { get; set; }
 
     [Parameter] public EventCallback<Chart> OnOpen { get; set; }
 
     [Parameter] public EventCallback<PeerBoardRequest> OnOpenBoard { get; set; }
 
-    /// <summary>A pool is fifty, which is what the card's "11 of 50" is counted against.</summary>
     private const int PoolSize = 50;
 
-    /// <summary>Where the card points a reader who sees it in a Discord channel.</summary>
     private const string ShareUrl = "https://piuscores.arroweclip.se/Pumbility/Hardmode";
 
     private PumbilityShareCard _card = null!;
@@ -190,21 +175,11 @@
     private UiDensity _density = UiDensity.Comfortable;
     private HashSet<string> _collapsed = new();
     private IReadOnlyDictionary<Guid, PeerStanding> _standings = new Dictionary<Guid, PeerStanding>();
-    /// <summary>
-    ///     What each chart IS (docs/design/chart-identity.md) - the same chips the Play tab and
-    ///     the tier lists print, read through Catalog's contract rather than derived here.
-    /// </summary>
     private IReadOnlyDictionary<Guid, IReadOnlyList<TierListChartCard.CardSkillChip>> _skills =
         new Dictionary<Guid, IReadOnlyList<TierListChartCard.CardSkillChip>>();
 
     private HashSet<Guid> _standingsFor = new();
 
-    /// <summary>
-    ///     The pool's own bands — the same names and the same rarity ramp the Breakdown list
-    ///     uses, cut by standard deviation over however many charts the pool holds. Empty bands
-    ///     are dropped rather than drawn: a Hardmode pool of eleven has no business showing
-    ///     seven headings.
-    /// </summary>
     private IReadOnlyList<Section> Sections
     {
         get
@@ -215,8 +190,6 @@
 
             var mean = rows.Average(r => r.Entry.Value);
             var deviation = Math.Sqrt(rows.Average(r => Math.Pow(r.Entry.Value - mean, 2)));
-            // The band travels with the section so the download colours from the same ramp the
-            // page does rather than re-deriving it from a CSS string.
             var bands = new (string Key, string Name, string Color, RarityBand Band)[]
             {
                 ("highest", L["Highest"], "var(--rarity-prism)", RarityBand.Prism),
@@ -241,10 +214,6 @@
         return z >= 1.2 ? 0 : z >= .4 ? 1 : z >= -.4 ? 2 : z >= -1.2 ? 3 : 4;
     }
 
-    // Your grade in Compact's other corner. Without this the printed value wins the one corner
-    // Compact has and the card shows no grade at all - which is what the Breakdown list's own
-    // pool solved the same way. A pool row is never broken: a broken run prices to zero and can
-    // hold no slot.
     private RenderFragment Grade(Row row) => builder =>
     {
         builder.OpenComponent<LetterGradeIcon>(0);
@@ -253,11 +222,6 @@
         builder.CloseComponent();
     };
 
-    /// <summary>
-    ///     The sections as the card draws them. Same shape the Breakdown page's top 50 hands the
-    ///     composer, so the picture says what the page says - including the value under each
-    ///     tile, which is this list's whole reason for existing.
-    /// </summary>
     public IReadOnlyList<PumbilityShareSection> ShareSections() =>
         Sections.Select(s => new PumbilityShareSection(s.Name, null,
                 s.Rows.Select(r => new PumbilityShareTile(r.Chart, r.Entry.Score, r.Entry.Plate,
@@ -266,7 +230,6 @@
                 s.Band))
             .ToArray();
 
-    /// <summary>Which pool the card is of - said only where pools are per type.</summary>
     private string? SharePoolLabel => Mix != MixEnum.Phoenix2 ? null :
         Pool_ switch
         {
@@ -302,7 +265,6 @@
         }
         catch (OperationCanceledException)
         {
-            // The dialog's Cancel (or its close) stopped the download; nothing to deliver.
         }
         finally
         {
@@ -340,11 +302,6 @@
                 .ToHashSet();
     }
 
-    /// <summary>
-    ///     Where each of the pool's charts stands among the peers the viewer chose. Read for the
-    ///     charts on screen, and again only when the pool changes — these are all scores the
-    ///     viewer holds, so every one of them has a standing to show.
-    /// </summary>
     protected override async Task OnParametersSetAsync()
     {
         var ids = Pool.Select(e => e.ChartId).Where(Charts.ContainsKey).ToHashSet();

@@ -35,8 +35,6 @@ namespace ScoreTracker.Web.HostedServices
 
         public async Task StartAsync(CancellationToken cancellationToken)
         {
-            // Local dev runs without a Discord bot token — skip the bot entirely instead
-            // of failing startup on a connection the environment can't make.
             if (string.IsNullOrWhiteSpace(_discordConfig.Value.BotToken))
             {
                 _logger.LogWarning("Discord bot token not configured — bot disabled for this run.");
@@ -46,17 +44,9 @@ namespace ScoreTracker.Web.HostedServices
             _started = true;
             await _botClient.Start(cancellationToken);
 
-            // The registered tree carries description_localizations, so each viewer's
-            // Discord client shows the help text in its own language. Registering right after
-            // Start, not from WhenReady, lets the adapter publish the tree once the socket is up
-            // and wire the handlers into every client it builds, so a replacement client after a
-            // gateway restart answers commands too (docs/design/discord-overhaul.md §10).
             await _botClient.RegisterCommands(PiuCommandCatalog.Localized(_localizer), OnInteraction,
                 OnAutocomplete);
 
-            // Someone walking into a server is the one thing a Discord role hangs on that changes
-            // without telling us. Published rather than handled here: the reconcile is internal to
-            // Communities, and a gateway callback is no place to hold a DI scope open.
             _botClient.OnMemberJoined(OnMemberJoined);
 
             _logger.LogInformation("Started bot client");
@@ -70,8 +60,6 @@ namespace ScoreTracker.Web.HostedServices
             _logger.LogInformation("Stopped bot client");
         }
 
-        // The bot host owns nothing but the dispatch: every /piu reply is composed by the
-        // Communities router behind IMediator, in its own DI scope per interaction.
         private async Task<BotReply> OnInteraction(BotInteraction interaction)
         {
             using var scope = _serviceProvider.CreateScope();

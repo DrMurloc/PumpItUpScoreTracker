@@ -14,10 +14,6 @@
 @inject ICurrentUserAccessor CurrentUser
 @inject ISnackbar Snackbar
 
-@* The Comments tab: scope rail, sort, composer, thread. The rail is the audience picker —
-   it filters what you read AND decides what you post to, so "which community am I posting
-   to" is answered by where you are standing rather than by a second control. *@
-
 @if (_scopes.Count > 1)
 {
     <div class="cld-scopes" role="tablist">
@@ -30,9 +26,6 @@
     </div>
 }
 
-@* The tab is gated on `IsAdmin || ChartComments:Enabled`, so the site admin sees it while the
-   flag is off and everyone else does not. That is easy to mistake for the flag being on — say so
-   rather than leave it to be inferred from a config file. *@
 @if (AdminPreview)
 {
     <MudAlert Severity="Severity.Info" Dense="true" Class="mb-2" data-testid="cmt-admin-preview">
@@ -48,12 +41,8 @@
 }
 else
 {
-    @* No sort control on Notes: with no votes there is only one order. *@
     @if (!IsNotes && (_page.TotalRoots > 1 || ReadInLocales.Count > 0))
     {
-        @* Two quiet text menus, not boxes (owner pick from the density mock, 2026-08-24): the
-           thread's chrome speaks the tab's own language, where the composer is a line and the
-           actions are text. *@
         <div class="cmt-subbar">
             @if (_page.TotalRoots > 1)
             {
@@ -73,11 +62,6 @@ else
             <MudSpacer></MudSpacer>
             @if (ReadInLocales.Count > 0)
             {
-                @* The sticky pick, owner-worded: choosing a localization is remembered and
-                   becomes this reader's default wherever a rendering exists; Automatic clears it
-                   back to the default resolution. Named Automatic rather than Original because
-                   that is what it does — an English reader's default is still the mapped
-                   rendering; the author's words per comment are Show original's job. *@
                 <MudMenu Dense="true" AriaLabel="@L["Read in"]">
                     <ActivatorContent>
                         <span class="cmt-tmenu" data-testid="cmt-read-in">@L["Read in"]:
@@ -103,15 +87,10 @@ else
     {
         @if (!CanPostHere)
         {
-            @* A mute or the account lock. The chip stays and the thread reads normally —
-               reading is never revoked — but the composer is a sentence, not a field. Which
-               gate it is stays unsaid on purpose: the answer lives with whoever imposed it. *@
             <div class="cmt-cannot-post" data-testid="cmt-cannot-post">@L["You can't post here right now."]</div>
         }
         else if (_consent.NeedsAnything)
         {
-            @* Rendered where the composer goes rather than as a dialog over this one: a
-               MudDialog inside a MudDialog orphans its scrim and leaves the page unclickable. *@
             <CommentRulesCard NeedsTerms="_consent.NeedsTerms"
                               NeedsPublicIdentityConsent="_consent.NeedsPublicIdentityConsent"
                               OnAccepted="AcceptTerms"></CommentRulesCard>
@@ -176,8 +155,6 @@ else
         }
     }
 
-    @* Not pagination — a bound on the first render. Replies are never truncated, because a
-       conversation missing its answer is worse than a long page. *@
     @if (_page.HasMore)
     {
         <div class="cmt-more">
@@ -188,8 +165,6 @@ else
 }
 
 <style>
-    /* Scoped to this render tree on purpose — everything below is rendered by this component
-       or one of its children, so nothing else can pick these class names up unstyled. */
     .cmt-subbar {
         display: flex;
         align-items: center;
@@ -203,7 +178,6 @@ else
         max-width: 130px;
     }
 
-    /* The composer is a LINE, not a box. Its resting state is the field itself. */
     .cmt-compose {
         display: grid;
         grid-template-columns: 28px minmax(0, 1fr);
@@ -216,8 +190,6 @@ else
         padding-left: 40px;
     }
 
-    /* No avatar means no avatar column. Leaving the 28px track in place puts the field in it,
-       which is what the Notes composer was doing — one character wide, buttons stacked. */
     .cmt-compose-bare {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -265,14 +237,10 @@ else
         border-top: 1px solid var(--mud-palette-lines-default);
     }
 
-    /* A note has no author to show, so it drops the avatar column entirely. That is 44px back
-       on a phone, and it makes a note unmistakable for a comment at a glance. */
     .cmt-note {
         grid-template-columns: minmax(0, 1fr);
     }
 
-    /* Absolutely positioned rail: a static ::before inside a grid container becomes a THIRD
-       grid item against two columns, which wraps the body onto its own row. */
     .cmt-reply {
         padding-left: 40px;
         position: relative;
@@ -385,7 +353,6 @@ else
         color: var(--mud-palette-text-secondary);
     }
 
-    /* The second a comment points at — a section chip's chrome with a short bar for a dot. */
     .cmt-anchor {
         margin: 1px 0 6px;
     }
@@ -422,8 +389,6 @@ else
         cursor: default;
     }
 
-    /* A 500-character comment can be one 300-character URL. Without this it decides the
-       dialog's width and the whole thing scrolls sideways on a phone. */
     .cmt-body {
         font-size: .85rem;
         overflow-wrap: anywhere;
@@ -435,7 +400,6 @@ else
         text-underline-offset: 2px;
     }
 
-    /* Marked before the click, not only on the way out. */
     .cmt-link-untrusted {
         color: var(--mud-palette-secondary);
     }
@@ -478,15 +442,11 @@ else
         opacity: .55;
     }
 
-    /* The comment a moderation queue row named. A left bar rather than a background wash: it
-       survives a theme that has no spare surface colour, and it does not fight the reply rail. */
     .cmt-focused {
         border-left: 3px solid var(--mud-palette-primary);
         padding-left: 10px;
     }
 
-    /* Under the comment, not over it. Error-coloured because removal is the one thing on this
-       surface that takes somebody else's words off the page. */
     .cmt-confirm {
         display: flex;
         align-items: center;
@@ -520,7 +480,6 @@ else
         color: var(--mud-palette-text-secondary);
     }
 
-    /* Where the composer would be, when the reader cannot post here: a sentence, not a field. */
     .cmt-cannot-post {
         padding: 8px 2px 12px;
         font-size: .78rem;
@@ -560,9 +519,6 @@ else
 @code {
     private const int PageSize = 20;
 
-    // Far past any plausible single-chart, single-scope volume — the whole site's steady state
-    // is a few hundred comments a month. A bound, not pagination: the focus flow is
-    // moderation-only and must land.
     private const int FocusTake = 500;
 
     private (int Request, CommentAudience? Audience, Guid? Focus)? _applied;
@@ -583,47 +539,20 @@ else
 
     [Parameter] public Guid ChartId { get; set; }
 
-    /// <summary>False while this sits behind a tab nobody selected, so it issues no reads.</summary>
     [Parameter] public bool Active { get; set; }
 
-    /// <summary>
-    ///     True when the only reason this tab exists is that the reader is the site admin — the
-    ///     launch flag is still off and nobody else has it.
-    /// </summary>
     [Parameter] public bool AdminPreview { get; set; }
 
-    /// <summary>
-    ///     Opens on the comment a moderation queue row named. Arriving with one also raises the
-    ///     first page's root bound: the focused comment is typically fresh — few votes, sorted
-    ///     last under Top — and a highlight that renders below the fold of a truncated page is a
-    ///     highlight that does not exist.
-    /// </summary>
     [Parameter] public Guid? FocusCommentId { get; set; }
 
-    /// <summary>
-    ///     The scope to open standing in. The moderation queue passes the reported comment's
-    ///     community — every row there is a community comment by construction, and without this
-    ///     the tab would open on Public, where the focused comment is not.
-    /// </summary>
     [Parameter] public CommentAudience? InitialAudience { get; set; }
 
-    /// <summary>
-    ///     Counts the host's handoffs. The strip's panel hands over a target each time Open
-    ///     thread is tapped, and the same comment or the same scope twice is still a new ask —
-    ///     the reader may have walked the rail elsewhere in between — so the tab re-aims when
-    ///     this changes, not only when the values do.
-    /// </summary>
     [Parameter] public int FocusRequest { get; set; }
 
-    /// <summary>
-    ///     A root's time chip was tapped (docs/design/step-chart-comments §3). The dialog wires
-    ///     this only when a Steps tab exists to land on; unwired, the chips are labels.
-    /// </summary>
     [Parameter] public EventCallback<decimal> OnAnchorClick { get; set; }
 
     private string? _pendingLink;
 
-    /// <summary>The sticky Read-in pick. Empty-or-missing means default behavior.</summary>
     private const string ReadInSettingKey = "Comments__ReadIn";
 
     private string? _preferredLocale;
@@ -631,14 +560,6 @@ else
 
     private bool IsNotes => _audience.IsPrivate;
 
-    /// <summary>
-    ///     The picker's vocabulary is the pipeline's FIXED rendering set, not what this page
-    ///     happens to hold — the picker's whole audience is the reader whose language never
-    ///     renders (Italian, Japanese) stating a preference BEFORE translations exist for them.
-    ///     The sticky pick then applies wherever a rendering does exist and falls back to the
-    ///     original (with the queued badge) where one is still coming. Offered while the pipeline
-    ///     is armed, and kept when a page still holds renderings from before it was parked.
-    /// </summary>
     private IReadOnlyList<string> ReadInLocales =>
         _page.TranslationOffered || PageRenderingLocales.Count > 0
             ? new[] { Translations.Contracts.TranslationTarget.Pivot }
@@ -660,16 +581,10 @@ else
         if (picked == _preferredLocale) return;
 
         _preferredLocale = picked;
-        // Choosing the original clears the memory — back to default behavior; choosing a
-        // localization is remembered sitewide (owner-worded, 2026-08-24).
         await UiSettings.SetSetting(ReadInSettingKey, picked ?? string.Empty);
         await Reload();
     }
 
-    /// <summary>
-    ///     The language alone, in itself — 한국어, español — never the full culture name, whose
-    ///     region suffix (한국어(대한민국)) is what truncated the first cut's control.
-    /// </summary>
     private static string RenderingLocaleName(string locale)
     {
         var primary = locale.Split('-')[0];
@@ -688,7 +603,6 @@ else
         return sort == CommentSort.Top ? L["Top"] : L["Newest"];
     }
 
-    /// <summary>The current choice wears its tick inside the item, popover-menu style.</summary>
     private static string Ticked(bool on, string label)
     {
         return on ? $"✓ {label}" : label;
@@ -705,11 +619,6 @@ else
         ? L["Only you can see this"]
         : L["Posting to {0} as {1}", ScopeLabel, CurrentUser.User.Name.ToString()];
 
-    /// <summary>
-    ///     Three empty states, because three different things are true: your notes are private and
-    ///     that is worth saying up front, a signed-in reader can do something about the silence, and
-    ///     a signed-out one cannot.
-    /// </summary>
     private string EmptyText
     {
         get
@@ -725,11 +634,6 @@ else
     private string ScopeLabel =>
         _scopes.FirstOrDefault(s => s.Audience == _audience)?.Label.ToString() ?? L["Public"].Value;
 
-    /// <summary>
-    ///     Whether the reader may post where they are standing — a mute in this club, or the
-    ///     account lock anywhere public. True for a scope we have no record of, which is the
-    ///     signed-out reader who gets no composer anyway.
-    /// </summary>
     private bool CanPostHere => _scopes.FirstOrDefault(s => s.Audience == _audience)?.CanPost ?? true;
 
     private string ScopeClass(CommentScopeRecord scope)
@@ -740,10 +644,6 @@ else
     protected override async Task OnParametersSetAsync()
     {
         if (!Active) return;
-        // The moderation queue and the strip's panel both arrive with a comment to stand on. A
-        // later arrival re-aims the tab rather than being ignored because an earlier one was
-        // applied — the same instance serves the dialog for as long as it is open — and so
-        // does the same target asked for again, which is what the request number carries.
         var handoff = (FocusRequest, InitialAudience, FocusCommentId);
         if (handoff != _applied)
         {
@@ -754,15 +654,12 @@ else
                 _replyingTo = null;
             }
 
-            // A focus target must be on the first page or the anchor marks nothing.
             if (FocusCommentId != null) _take = FocusTake;
         }
 
         if (!_readInLoaded)
         {
             _readInLoaded = true;
-            // Anonymous readers included: the accessor falls back to browser storage for them,
-            // and a pick that saves but never loads is a control that silently resets.
             var stored = await UiSettings.GetSetting(ReadInSettingKey);
             _preferredLocale = string.IsNullOrWhiteSpace(stored) ? null : stored;
         }
@@ -779,13 +676,6 @@ else
         await Load();
     }
 
-    /// <summary>
-    ///     The moderator's chip. The site admin arrives from /Admin/Comments standing in a club they
-    ///     need not belong to, so the rail has no chip for it — this adds one, read-only, labeled
-    ///     with the club's name. Read-only because reading is what the open report grants; the
-    ///     admin is not a member and does not post there. Anyone else handed a foreign audience
-    ///     gets nothing extra: the read query already refuses what they may not see.
-    /// </summary>
     private async Task AddModeratorScopeIfNeeded()
     {
         if (InitialAudience is not { Kind: CommentAudienceKind.Community, CommunityId: { } clubId })
@@ -801,8 +691,6 @@ else
     {
         _loading = true;
         _consent = await Mediator.Send(new GetCommentConsentQuery(_audience));
-        // The reader's language is the request's culture — the vertical judges by language and
-        // never sees a region's difference; the sticky pick rides beside it.
         _page = await Mediator.Send(new GetChartCommentsQuery(ChartId, _audience, _sort, _take,
             CultureInfo.CurrentUICulture.Name, _preferredLocale));
         _loading = false;
@@ -812,8 +700,6 @@ else
     {
         if (scope.Audience == _audience) return;
         _audience = scope.Audience;
-        // A new audience is a new conversation: the reply box and the page bound both reset,
-        // and Top is meaningless on Notes so it falls back to the only order there is.
         _replyingTo = null;
         _take = PageSize;
         if (_audience.IsPrivate) _sort = CommentSort.Newest;
@@ -860,10 +746,6 @@ else
         _reporting = _reporting == comment.Id ? null : comment.Id;
     }
 
-    /// <summary>
-    ///     Reporting reloads nothing — the thread looks exactly the same afterwards, which is the
-    ///     point: nothing about a report is advertised, including that one happened.
-    /// </summary>
     private async Task SubmitReport((CommentRecord Comment, CommentReportReason Reason, string? ViewedLocale) request)
     {
         _reporting = null;
@@ -881,16 +763,9 @@ else
         Snackbar.Add(L["Thanks — a moderator will take a look."].Value, Severity.Success);
     }
 
-    /// <summary>
-    ///     Swaps the row for a composer holding the words as they stand. The text comes back through
-    ///     its own author-gated query rather than riding on the render record, so the only raw
-    ///     comment string Web ever holds is one it asked for by name and is about to put in a
-    ///     textarea.
-    /// </summary>
     private async Task StartEdit(CommentRecord comment)
     {
         _editingText = await Mediator.Send(new GetMyCommentTextQuery(comment.Id));
-        // Null means it is not yours, or no longer there. Either way there is nothing to open.
         _editing = _editingText == null ? Guid.Empty : comment.Id;
     }
 
@@ -922,10 +797,6 @@ else
         return Dispatch(new VoteOnCommentCommand(comment.Id, !comment.ViewerVoted));
     }
 
-    /// <summary>
-    ///     Both destructive actions ask first, and ask on the row rather than in a dialog over it.
-    ///     Nothing is sent until the second tap.
-    /// </summary>
     private void AskToDelete(CommentRecord comment)
     {
         _confirming = (comment.Id, CommentRow.CommentAction.Delete);
@@ -955,14 +826,6 @@ else
         return Dispatch(new AcceptCommentTermsCommand(consentedToPublicIdentity));
     }
 
-    /// <summary>
-    ///     One place that sends and reloads. A domain refusal is written to be read by a player,
-    ///     so its message is the message — anything else would be an exception string on a
-    ///     player's screen, which DiagnosticExposureTests exists to prevent.
-    /// </summary>
-    // Generic rather than taking IRequest: with the parameter typed as the interface, MediatR
-    // binds Send<IRequest> and the concrete command type is erased at the call. The handler is
-    // still resolved by runtime type either way, but nothing downstream can see what was sent.
     private async Task Dispatch<TRequest>(TRequest request) where TRequest : IRequest
     {
         try

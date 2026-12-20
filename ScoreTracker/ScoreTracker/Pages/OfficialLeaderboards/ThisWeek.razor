@@ -17,8 +17,6 @@
 
     protected override void OnInitialized()
     {
-        // Tab-era links used ?view= (and ?player=) on this route — map them onto the
-        // section's real pages so shared links keep landing.
         var target = View?.ToLowerInvariant() switch
         {
             "rankings" => "/OfficialLeaderboards/Rankings",

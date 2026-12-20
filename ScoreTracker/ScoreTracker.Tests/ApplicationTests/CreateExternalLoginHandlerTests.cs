@@ -17,6 +17,7 @@ namespace ScoreTracker.Tests.ApplicationTests;
 public sealed class CreateExternalLoginHandlerTests
 {
     [Fact]
+    [Trait("Verifies", "SIGNMETH-005")]
     public async Task CreatesLoginWhenNoneExists()
     {
         var users = new Mock<IUserRepository>();

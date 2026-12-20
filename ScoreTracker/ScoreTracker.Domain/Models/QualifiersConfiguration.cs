@@ -31,6 +31,5 @@ public sealed class QualifiersConfiguration
     public int PlayCount { get; }
     public DateTimeOffset? CutoffTime { get; }
 
-    // The mix this tournament's qualifiers are pinned to (rows backfill Phoenix).
     public MixEnum Mix { get; }
 }

@@ -2,11 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ScoreTracker.OfficialMirror.Infrastructure.Entities;
 
-/// <summary>
-///     Dimension row for one board-visible player per mix. UserId links the tag to a site
-///     account when a score import confirms the identity; unlinked players render from the
-///     mirrored tag and avatar alone.
-/// </summary>
 internal sealed class OfficialPlayerEntity
 {
     [Key] public int Id { get; set; }

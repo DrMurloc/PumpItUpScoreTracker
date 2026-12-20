@@ -1,12 +1,6 @@
 @namespace ScoreTracker.Web.Components.ChartComments
 @using ScoreTracker.ChartComments.Contracts
 
-@* The report panel, in place under the comment — the same shape as the removal confirm, and for
-   the same two reasons: the whole question is whether THIS is the one you mean, and a MudDialog
-   inside the details dialog orphans its scrim. One radio reason, because the reason decides
-   routing — and nothing here names where the report goes. A reporter who has to work out whose
-   problem it is will pick the wrong box to reach the person they want. *@
-
 <div class="cmt-report" data-testid="@($"report-{CommentId}")">
     <span class="cmt-report-q">@L["Why are you reporting this?"]</span>
     <div class="cmt-report-reasons" role="radiogroup">
@@ -80,9 +74,6 @@
         CommentReportReason.WrongInformation,
         CommentReportReason.HateOrDiscrimination,
         CommentReportReason.ThreatsOrHarassment,
-        // Last, and deliberately worded as a confession rather than a category: it is the escape
-        // valve for someone who wants to be heard, not to report anything, and it goes to the site
-        // admin alone — never a club's queue.
         CommentReportReason.JustWantAttention
     };
 

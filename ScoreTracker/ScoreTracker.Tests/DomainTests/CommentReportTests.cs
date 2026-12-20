@@ -36,20 +36,20 @@ public sealed class CommentReportTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-007")]
     public void ACommunityDismissalClearsOnlyTheCommunitySlot()
     {
         var report = Filed();
 
         report.ResolveForCommunity(ClubAdmin, Now);
 
-        // The per-queue rule: an escalated report stays on the site admin's desk even after the
-        // club dismisses it — escalation exists precisely for the club that won't act.
         Assert.False(report.IsOpenForCommunity);
         Assert.True(report.IsOpenForSite);
         Assert.Equal(ClubAdmin, report.CommunityResolvedByUserId);
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-007")]
     public void ASiteDismissalClearsOnlyTheSiteSlot()
     {
         var report = Filed();
@@ -62,6 +62,7 @@ public sealed class CommentReportTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-007")]
     public void ResolutionIsIdempotentAndTheFirstStampStands()
     {
         var report = Filed();
@@ -74,6 +75,7 @@ public sealed class CommentReportTests
     }
 
     [Fact]
+    [Trait("Verifies", "CMOD-006")]
     public void RemovalResolvesEveryOpenSlotAndKeepsExistingStamps()
     {
         var report = Filed();
@@ -83,7 +85,7 @@ public sealed class CommentReportTests
 
         Assert.False(report.IsOpenForCommunity);
         Assert.False(report.IsOpenForSite);
-        Assert.Equal(ClubAdmin, report.CommunityResolvedByUserId); // the earlier dismissal survives
+        Assert.Equal(ClubAdmin, report.CommunityResolvedByUserId);
         Assert.Equal(SiteAdmin, report.SiteResolvedByUserId);
     }
 

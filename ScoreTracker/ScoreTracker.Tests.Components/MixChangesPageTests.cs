@@ -22,11 +22,6 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The mix diff's rendering rules. The diff arithmetic is pinned in
-///     GetMixDiffHandlerTests; these cover what the page does with the answer — above all
-///     that every lookup outcome, including "nothing moved", says something out loud.
-/// </summary>
 public sealed class MixChangesPageTests : ComponentTestBase
 {
     private readonly Mock<IMediator> _mediator = new();
@@ -41,7 +36,6 @@ public sealed class MixChangesPageTests : ComponentTestBase
         settings.Setup(s => s.GetSelectedMix()).ReturnsAsync(MixEnum.Phoenix2);
         Services.AddSingleton(settings.Object);
         Services.AddSingleton(_mediator.Object);
-        // The sticker sheets mount ChartDetailsDialog (closed) so a chart ball can open it.
         Services.AddSingleton(Mock.Of<IAdminNotificationClient>());
         this.RenderInteractive();
     }
@@ -66,7 +60,6 @@ public sealed class MixChangesPageTests : ComponentTestBase
             .ReturnsAsync(diff);
     }
 
-    /// <summary>Iolite Sky: D20 became D21, and one chart that stayed put.</summary>
     private (Chart BeforeMoved, Chart AfterMoved, Chart Unchanged) SetupIoliteSky()
     {
         var beforeMoved = Make(_moved, "Iolite Sky", ChartType.Double, 20, MixEnum.Phoenix);
@@ -90,6 +83,7 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-007")]
     public void OnlyTheSelectedFolderIsOnScreen()
     {
         var otherBefore = Make(Guid.NewGuid(), "Conflict", ChartType.Single, 12, MixEnum.Phoenix);
@@ -102,13 +96,13 @@ public sealed class MixChangesPageTests : ComponentTestBase
 
         var page = RenderPage();
 
-        // Two folders changed; one is on screen, with only its own row.
         Assert.Single(page.FindAll(".mc-fgroup"));
         Assert.Single(page.FindAll(".mc-row"));
         Assert.Contains("folder", page.Find(".mc-fhead").TextContent);
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-007")]
     public void TheFolderInViewShowsItsChartsWithTheirMove()
     {
         SetupIoliteSky();
@@ -121,10 +115,9 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-008")]
     public void ThePageOpensOnTheFolderWithTheMostChanges()
     {
-        // Two D21 rerates against one D20: landing on the busiest folder means the first
-        // view is never one lonely row from the bottom of the level range.
         var (beforeMoved, afterMoved, _) = SetupIoliteSky();
         var busy = Enumerable.Range(0, 2).Select(i =>
         {
@@ -145,9 +138,9 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-007")]
     public void OnlyFoldersSomethingMovedOutOfArePickable()
     {
-        // The predicate is the contract; FolderGridTests covers what the grid does with it.
         SetupIoliteSky();
 
         var page = RenderPage();
@@ -156,11 +149,11 @@ public sealed class MixChangesPageTests : ComponentTestBase
         Assert.False(picker.IsMissing(ChartTypeCategory.Double, 20));
         Assert.True(picker.IsMissing(ChartTypeCategory.Double, 19));
         Assert.True(picker.IsMissing(ChartTypeCategory.Single, 16));
-        // Co-op charts have no level to move between, so the page hides that tab entirely.
         Assert.False(picker.ShowCoOp);
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-007")]
     public void PickingAFolderSwapsWhichOneIsOnScreen()
     {
         var id = Guid.NewGuid();
@@ -185,6 +178,7 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-007")]
     public void TheDirectionFilterKeepsOnlyOneSideOfTheRamp()
     {
         var id = Guid.NewGuid();
@@ -196,7 +190,6 @@ public sealed class MixChangesPageTests : ComponentTestBase
             Array.Empty<MixDiffSongRecord>(), Array.Empty<MixDiffSongRecord>(),
             Array.Empty<Chart>(), Array.Empty<Chart>(), Array.Empty<MixDiffMoveRecord>()));
 
-        // Both left D20, so both are in the folder in view.
         var page = RenderPage();
         Assert.Equal(2, page.FindAll(".mc-row").Count);
 
@@ -209,6 +202,7 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-013")]
     public void ClickingARowAnswersForThatChart()
     {
         SetupIoliteSky();
@@ -220,10 +214,9 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-013")]
     public void AChartThatDidNotMoveStillGetsAnAnswer()
     {
-        // The whole point of the lookup: "nothing happened to it" is information, and the
-        // old page could only express it as absence from three lists.
         var (_, _, unchanged) = SetupIoliteSky();
 
         var model = MixChangesAnswerModel.For("Iolite Sky", unchanged,
@@ -235,6 +228,7 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-004")]
     public void ComparingAMixWithItselfSaysSoInsteadOfRenderingAnEmptyBoard()
     {
         Catalog(MixEnum.Phoenix2);
@@ -248,6 +242,7 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-004")]
     public void APairWithNoChangesSaysSoRatherThanShowingEmptyTabs()
     {
         Catalog(MixEnum.Phoenix);
@@ -261,6 +256,7 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-009")]
     public void ArrivalsRenderAsASheetOfSongsWithTheirCharts()
     {
         var arrival = Make(Guid.NewGuid(), "Freedom Dive", ChartType.Single, 22, MixEnum.Phoenix2);
@@ -278,6 +274,7 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-009")]
     public void DeparturesRenderDimmedAndSayWhereTheScoresWent()
     {
         var departure = Make(Guid.NewGuid(), "Nxde", ChartType.Single, 17, MixEnum.Phoenix);
@@ -296,6 +293,7 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-007")]
     public void GroupingByDestinationRelabelsTheFolderAndItsCount()
     {
         SetupIoliteSky();
@@ -311,6 +309,7 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-010")]
     public void ResteppedChartsGetTheirOwnSectionWithBeforeAndAfterNoteCounts()
     {
         var id = Guid.NewGuid();
@@ -335,6 +334,7 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-010")]
     public void APairThatTracksNoteCountsButHasNoRestepsSaysSo()
     {
         SetupIoliteSky();
@@ -350,15 +350,14 @@ public sealed class MixChangesPageTests : ComponentTestBase
 
         var notice = page.Find(".mc-sheet .mud-alert").TextContent;
         Assert.Contains("No chart's note count changed", notice);
-        // "None re-stepped" must not be mistaken for "we checked everything".
         Assert.Contains("9 charts have no note count recorded", notice);
         Assert.Empty(page.FindAll(".mc-sheet .mc-row"));
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-006")]
     public void APairThatRecordsNoNoteCountsHasNoSuchTabAtAll()
     {
-        // Absent, not zero: a zero would claim the question was asked and answered.
         SetupIoliteSky();
 
         var page = RenderPage();
@@ -367,6 +366,7 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-014")]
     public void TheAnswerCardNamesARestepEvenWhenTheLevelHeld()
     {
         var id = Guid.NewGuid();
@@ -382,11 +382,9 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-012")]
     public void PickingASongFromTheSearchAnswersForTheWholeSong()
     {
-        // The search knows the song, not the chart, so the answer summarises rather than
-        // naming one chart. This whole path was silently dead once — see SongSelector's
-        // EventCallback note.
         SetupIoliteSky();
 
         var page = RenderPage();
@@ -398,10 +396,9 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-011")]
     public void OnlySongsWithAChangedChartAreOffered()
     {
-        // The answer is about a whole song, so the search is too — and offering the full
-        // catalog meant thousands of suggestions that resolve to "nothing changed".
         var untouchedBefore = Make(Guid.NewGuid(), "Conflict", ChartType.Single, 12, MixEnum.Phoenix);
         var untouchedAfter = Make(Guid.NewGuid(), "Conflict", ChartType.Single, 12, MixEnum.Phoenix2);
         var (beforeMoved, _, stillAfter) = SetupIoliteSky();
@@ -416,6 +413,7 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-011")]
     public void ArrivalsAndDeparturesStaySearchableBecauseThatIsAlsoWhatHappenedToThem()
     {
         var arrival = Make(Guid.NewGuid(), "Freedom Dive", ChartType.Single, 22, MixEnum.Phoenix2);
@@ -436,6 +434,7 @@ public sealed class MixChangesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MIXDIFF-014")]
     public void UnchangedChartsAreListedOutrightRatherThanHiddenBehindACount()
     {
         SetupIoliteSky();
@@ -443,7 +442,6 @@ public sealed class MixChangesPageTests : ComponentTestBase
         var page = RenderPage();
         page.Find(".mc-row").Click();
 
-        // Iolite Sky S16 held its level; the answer says so with its bubble, no toggle.
         Assert.Contains("Unchanged Charts:", page.Find(".mc-unchanged").TextContent);
         Assert.Single(page.FindAll(".mc-unchanged-list img"));
         Assert.DoesNotContain("Open the chart page", page.Markup);
@@ -452,8 +450,6 @@ public sealed class MixChangesPageTests : ComponentTestBase
     [Fact]
     public void ThePageCarriesNoSourcingOrProvisionalDisclaimers()
     {
-        // Both were retired once they stopped being true: the XX sourcing credit, and the
-        // "not final until the mix releases" caveat on anything compared against Phoenix 2.
         SetupIoliteSky();
 
         var page = RenderPage();

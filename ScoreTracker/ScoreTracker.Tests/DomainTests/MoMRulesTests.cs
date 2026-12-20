@@ -10,14 +10,10 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     The published numbers the Rules page renders (docs/design/march-of-murlocs.md §11.11) are
-///     read off the same configuration the season cycle seats on a board. These pin the figures
-///     the page shows, including its worked example, so a change to either side shows up here.
-/// </summary>
 public sealed class MoMRulesTests
 {
     [Fact]
+    [Trait("Verifies", "MOM-007")]
     public void TheGradeRungsSitOnEachMixOwnCutoffs()
     {
         var phoenix2 = MoMRules.GradeRows(MixEnum.Phoenix2);
@@ -50,6 +46,7 @@ public sealed class MoMRulesTests
     [InlineData(MixEnum.Phoenix2, 1000000, 1.6)]
     [InlineData(MixEnum.Phoenix, 812000, 0.4133)]
     [InlineData(MixEnum.Phoenix, 950000, 1.0)]
+    [Trait("Verifies", "MOM-007")]
     public void TheMultiplierClimbsInAStraightLineBetweenRungs(MixEnum mix, int score, double expected)
     {
         Assert.Equal(expected, MoMRules.MultiplierAt(mix, score), 3);
@@ -63,6 +60,7 @@ public sealed class MoMRulesTests
     [InlineData(24, 1450)]
     [InlineData(26, 2210)]
     [InlineData(29, 3800)]
+    [Trait("Verifies", "MOM-009")]
     public void ALevelPaysItsBaseRatingPlusTheStaminaBonusOnBothMixes(int level, int expected)
     {
         Assert.Equal(expected, MoMRules.LevelValue(MixEnum.Phoenix, level));
@@ -81,6 +79,7 @@ public sealed class MoMRulesTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-024")]
     public void TheConstantsThePageQuotes()
     {
         Assert.Equal(TimeSpan.FromMinutes(105), MoMRules.Window);
@@ -93,8 +92,9 @@ public sealed class MoMRulesTests
         Assert.Equal(24.5, MoMRules.BalancedLevel(24, null));
     }
 
-    /// <summary>The page's worked example: a four-minute D23 at 940,000 on Phoenix 2, then at 950,000.</summary>
     [Fact]
+    [Trait("Verifies", "MOM-011")]
+    [Trait("Verifies", "MOM-024")]
     public void TheWorkedExampleOnTheRulesPage()
     {
         var chart = new ChartBuilder().WithLevel(23).WithType(ChartType.Double)

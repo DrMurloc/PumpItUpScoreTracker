@@ -5,11 +5,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Web.Services.HomeDashboard;
 
-// The page export/import document (D19, §2.6). PUBLIC API: camelCase, string enums,
-// versioned envelope — breaking-change review discipline like api/*, pinned by the
-// Tests.Api goldens. Validation errors are deliberately English and precise: they get
-// pasted back into whatever AI generated the document.
-
 public sealed record PageExportDocument(int Version, PageExport Page);
 
 public sealed record PageExport(string Name, MixEnum? DefaultMix, IReadOnlyList<WidgetExport> Widgets);

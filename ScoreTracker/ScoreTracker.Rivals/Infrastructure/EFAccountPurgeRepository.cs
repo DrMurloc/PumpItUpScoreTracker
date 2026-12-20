@@ -7,18 +7,6 @@ namespace ScoreTracker.Rivals.Infrastructure;
 
 internal sealed class EFAccountPurgeRepository : IAccountPurgeRepository
 {
-    /// <summary>
-    ///     Every table this vertical keys to a user. AccountPurgeCoverageTests checks this against
-    ///     the assembly.
-    ///     <para>
-    ///         Unlike every other vertical this does NOT hand the list to
-    ///         <see cref="UserDataPurge" />: that helper resolves ONE owning <c>*UserId</c> column
-    ///         per entity and throws outright on two. Both rival tables carry two by design — an
-    ///         edge and a block are each a relationship BETWEEN two accounts — so the deletes below
-    ///         are hand-written and cover both ends. Erasing only the near end would leave a
-    ///         deleted player sitting on somebody else's roster forever.
-    ///     </para>
-    /// </summary>
     internal static readonly Type[] UserOwned =
     {
         typeof(RivalEntity),

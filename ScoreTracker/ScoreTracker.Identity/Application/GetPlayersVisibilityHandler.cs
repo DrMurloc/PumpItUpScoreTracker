@@ -5,11 +5,6 @@ using ScoreTracker.Identity.Contracts.Queries;
 
 namespace ScoreTracker.Identity.Application;
 
-/// <summary>
-///     The visibility bases for a set of players by id — one audience read, then the same pure
-///     question per player that the search answers for its hits. Anonymous callers see public
-///     players and nothing about anyone else.
-/// </summary>
 internal sealed class GetPlayersVisibilityHandler
     : IRequestHandler<GetPlayersVisibilityQuery, IReadOnlyDictionary<Guid, PlayerVisibility>>
 {

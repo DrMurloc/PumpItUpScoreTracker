@@ -1,16 +1,5 @@
 @namespace ScoreTracker.Web.Components.ChartComments
 
-@* A line, not a box. The resting state IS the field — there is no button that opens a
-   different control — and it grows as you type rather than scrolling, because a phone
-   keyboard over a three-line scroller is unusable.
-
-   No toolbar and no Write/Preview: comments are plain text, so what you type is what posts
-   and there is nothing to preview. The counter appears only near the cap; a permanent
-   "0 / 500" is a homework assignment on a control whose whole job is to feel like nothing. *@
-
-@* ⚠ cmt-compose-bare is load-bearing, not decoration. The grid declares two columns; with the
-   avatar suppressed the field would land in the 28px one and the whole composer renders as a
-   one-character-wide column with its buttons stacked. *@
 <div class="cmt-compose @(Reply ? "cmt-compose-reply" : null) @(ShowAvatar ? null : "cmt-compose-bare")">
     @if (ShowAvatar)
     {
@@ -22,11 +11,6 @@
         </div>
     }
     <div class="cmt-compose-main">
-        @* @bind, never value= plus @oninput. Only @bind tells the renderer the browser already
-           holds the typed text, so a keystroke's render writes nothing back into the field. The
-           hand-rolled pair wrote each keystroke's text back one round trip late, over whatever
-           had been typed since: on a real connection keys vanished, and what survived split
-           between two copies of the text. Localhost never shows it. *@
         <textarea class="cmt-line @(_open ? "cmt-line-open" : null)" rows="@(_open ? 2 : 1)"
                   placeholder="@Placeholder" data-testid="@TestId" maxlength="@MaxLength"
                   @bind="_text" @bind:event="oninput" @onfocus="() => _open = true"></textarea>
@@ -55,13 +39,8 @@
 </div>
 
 @code {
-    /// <summary>Matches CommentText.MaxLength — the aggregate refuses anything longer anyway.</summary>
     private const int MaxLength = 500;
 
-    /// <summary>
-    ///     How close to the cap the counter waits for. Fifty characters is roughly a sentence of
-    ///     warning, which is enough to finish a thought and rephrase rather than lose one.
-    /// </summary>
     private const int CounterAppearsAt = 50;
 
     private bool _open;
@@ -71,31 +50,20 @@
 
     [Parameter] public string SubmitLabel { get; set; } = string.Empty;
 
-    /// <summary>
-    ///     "Posting to Public as ERRLENA", or on the Notes scope simply "Only you can see this" —
-    ///     "as ERRLENA" means nothing to an audience of one.
-    /// </summary>
     [Parameter] public string? AudienceNote { get; set; }
 
     [Parameter] public string? AvatarUrl { get; set; }
 
     [Parameter] public bool ShowAvatar { get; set; } = true;
 
-    /// <summary>A reply composer sits at the reply rail, under the comment it answers.</summary>
     [Parameter] public bool Reply { get; set; }
 
-    /// <summary>
-    ///     Off where the host already offers a way out — the step chart's panel carries a ✕ in
-    ///     its corner (docs/design/step-chart-comments D14), and a second exit is one too many.
-    /// </summary>
     [Parameter] public bool ShowCancel { get; set; } = true;
 
     [Parameter] public string TestId { get; set; } = "comment-composer";
 
-    /// <summary>Opens expanded — a reply composer exists because somebody already clicked Reply.</summary>
     [Parameter] public bool StartOpen { get; set; }
 
-    /// <summary>What the field starts with. Set when editing, so the words are there to change.</summary>
     [Parameter] public string? InitialText { get; set; }
 
     [Parameter] public EventCallback<string> OnSubmit { get; set; }
@@ -116,8 +84,6 @@
     {
         if (!CanSubmit) return;
         var text = _text;
-        // Cleared before the await so a slow round trip cannot be double-submitted from the
-        // same keystrokes; the host re-renders the list when it lands.
         _text = string.Empty;
         _open = StartOpen;
         await OnSubmit.InvokeAsync(text);

@@ -9,22 +9,13 @@
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 @namespace ScoreTracker.Web.Components
 
-@* One score, with whatever capture learned about it. The score is a PeerScore: colored by
-   where it stands among the peers the player chose, measured live, with the standing printed
-   beside it (color is never the only channel) and the popover a tap away. A chart no peer has
-   passed renders in plain ink and the popover says why. *@
 <div class="sbd-row @ThreadClass" data-testid="session-score-row">
     @if (Score.Chart != null)
     {
-        @* Bubble, then jacket, then the words (UX rule 3): the bubble is the fastest thing to
-           recognise at a glance, the jacket the second, the name the fallback. *@
         <DifficultyBubble Chart="Score.Chart" Small="true"></DifficultyBubble>
         <SongImage Song="Score.Chart.Song" Small="true"></SongImage>
         <div class="sbd-row-body">
             <div class="sbd-row-line">
-                @* The name IS the affordance now. It used to navigate to the chart page while a
-                   separate trophy opened a board; both did the same job badly, and the details
-                   dialogue carries the board itself. *@
                 <MudLink Href="javascript:void(0)" data-testid="session-row-chart"
                          @onclick="() => OnOpenChart.InvokeAsync(Score.Chart)">@Score.Chart.Song.Name</MudLink>
                 @if (AttemptNumber is { } attempt)
@@ -41,10 +32,6 @@
             <div class="sbd-row-line">
                 @if (Score.Row.IsStageBroken)
                 {
-                    @* The stage broke: no grade, no plate, no chart score. Where we know a Stage Pass
-                       command ended it, the command's own art is the sentence and the phrase gives way
-                       to it; where we do not, the phrase says what we know and no more. Either way the
-                       line stays how far the run got (docs/design/pass-command-detection.md D33-D34). *@
                     @if (PassPlate != null || PassGrade != null)
                     {
                         <PassCommandBadge Plate="PassPlate" Grade="PassGrade"></PassCommandBadge>
@@ -61,9 +48,6 @@
                 }
                 @if (Score.Row.Judgements is { } judgements)
                 {
-                    @* The result screen's own readout, and the way into the breakdown dialog when
-                       the play has a story to tell against 1,000,000 — a stage break does not,
-                       so its strip is a plain readout (D43/D44). *@
                     <JudgementStrip Judgements="judgements" Small="true" OnOpen="StripOpen"></JudgementStrip>
                 }
                 @if (StandingText != null)
@@ -89,31 +73,19 @@
     [Parameter] [EditorRequired] public SessionScore Score { get; set; } = null!;
     [Parameter] public EventCallback<Chart> OnOpenChart { get; set; }
 
-    /// <summary>A popover source line asking for that source's board; the page opens the dialog on it.</summary>
     [Parameter] public EventCallback<PeerBoardRequest> OnOpenBoard { get; set; }
 
-    /// <summary>Raised with this row's play when its strip is tapped; the host owns the dialog.</summary>
     [Parameter] public EventCallback<SessionScore> OnOpenBreakdown { get; set; }
 
-    /// <summary>
-    ///     "Attempt N": the play's number among every play of the chart in its mix. The host
-    ///     supplies it from the fifth play on (D51).
-    /// </summary>
     [Parameter] public int? AttemptNumber { get; set; }
 
-    /// <summary>The dotted rail joining adjacent plays of one chart — the host computes runs.</summary>
     [Parameter] public string? ThreadClass { get; set; }
 
-    /// <summary>
-    ///     A stage break has no story against 1,000,000, so its strip is a readout, not a way
-    ///     in — the same line the calculator's own plays list draws (D44).
-    /// </summary>
     private EventCallback StripOpen =>
         OnOpenBreakdown.HasDelegate && Score.Row.Score != null && !Score.Row.IsStageBroken
             ? EventCallback.Factory.Create(this, () => OnOpenBreakdown.InvokeAsync(Score))
             : default;
 
-    /// <summary>Shared with the highlight card — one play, one set of marks (SessionBadges).</summary>
     private string? StandingText => SessionBadges.Standing(Score, L);
 
     private IEnumerable<SessionBadges.SessionBadge> Badges => SessionBadges.For(Score, L, includeGain: true);
@@ -122,16 +94,6 @@
 
     private PhoenixLetterGrade? PassGrade => PhoenixLetterGradeHelperMethods.TryParse(Score.Row.PassGrade);
 
-    /// <summary>
-    ///     What the line says beside the badge, or instead of one. A named command needs no phrase
-    ///     — its art already said the run was cut short — so the line keeps only how far it got.
-    ///     An unnamed non-lifebar break says what it can: on Singles the other pad is the common
-    ///     explanation, since a Pass command applies to both sides of the cabinet and someone
-    ///     else's side can end your run; on Doubles and CO-OP both pads are the player's own, so
-    ///     that explanation is off the table and the row admits it. Everything else is the
-    ///     original phrase, and the bare version of it when either side is unknown (a best-list
-    ///     stage break carries no breakdown; a chart nobody has passed carries no count).
-    /// </summary>
     private string StageBreakText
     {
         get
@@ -140,8 +102,6 @@
             if (PassPlate != null || PassGrade != null)
                 return percent is { } named ? L["{0}% in", named] : string.Empty;
 
-            // A walk-off's judged count wears the guard's miss tail; the percent quoted is the
-            // give-up point, tail subtracted — the same placement the failure rail uses (D36).
             if (Score.Row.IsWalkOff)
             {
                 var gaveUp = StageBreakProgress.PercentIn(

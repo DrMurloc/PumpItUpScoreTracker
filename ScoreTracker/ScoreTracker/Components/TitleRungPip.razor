@@ -4,10 +4,6 @@
 @using ScoreTracker.Web.Services
 @using ScoreTracker.Web.Services.Theming
 
-@*
-    One rung. Colour is never the only channel (UX rule 8): the state carries the fill, and a
-    dashed edge marks a title only the official import can award.
-*@
 <button type="button"
         class="@CssClass"
         style="@Style"
@@ -16,10 +12,6 @@
         @onclick="OnSelect">
     @if (Chart != null)
     {
-        @* A plain image rather than SongImage: that one brings a tooltip and its own tab stop,
-           and neither belongs inside a button that already names the title. Jacket sizing stays
-           SongImage's — natural width, no rounding. The bubble is chart-less on purpose, so a
-           boss cell never borrows the Hardmode glow. *@
         <img class="title-pip-jacket" src="@Chart.Song.ImagePath" alt="" height="28"/>
         <DifficultyBubble Type="Chart.Type" Level="Chart.Level" Mix="Chart.Mix" Height="18"></DifficultyBubble>
     }
@@ -29,21 +21,10 @@
 @code {
     [Parameter] [EditorRequired] public TitleRung Rung { get; set; } = default!;
 
-    /// <summary>
-    ///     The chart the rung asks for, drawn on the pip as its jacket and stepball. Passed only where
-    ///     a rung IS a chart and the cell has room — the boss breaker grid; a numbered skill rail
-    ///     stays numbered.
-    /// </summary>
     [Parameter] public Chart? Chart { get; set; }
 
-    /// <summary>Wide rungs carry a name instead of a number — a capstone, a plate tier, a gem.</summary>
     [Parameter] public string? WideLabel { get; set; }
 
-    /// <summary>
-    ///     Filtered out. The rung stays in place rather than disappearing: a ladder with holes
-    ///     punched through it stops reading as a ladder, and where your earned rungs sit on the
-    ///     climb is the thing worth seeing.
-    /// </summary>
     [Parameter] public bool Dimmed { get; set; }
 
     [Parameter] public EventCallback<TitleRung> OnSelected { get; set; }
@@ -74,7 +55,6 @@
         get
         {
             var band = $"--band:{ThemeScales.CssVar(Rung.Band)};";
-            // The fill height is the rung's own progress, measured from the rung below it.
             return Rung.State == RungState.Active
                 ? band + $"--fill:{Math.Clamp(Math.Round(Rung.Fraction * 100), 6, 100).ToString(CultureInfo.InvariantCulture)}%;"
                 : band;

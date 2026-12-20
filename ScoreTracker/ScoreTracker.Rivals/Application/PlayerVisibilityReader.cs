@@ -5,19 +5,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Rivals.Application;
 
-/// <summary>
-///     Rivals' implementation of the published <see cref="IPlayerVisibilityReader" />: the two
-///     non-public bases a viewer can hold on another player — a shared user-created community
-///     and a rival edge — read once into a <see cref="PlayerAudience" />. This vertical hosts the
-///     port because it is the one that can already see both sources; the port is what consumers
-///     depend on, and the implementation moves with the peer abstraction when that exists
-///     (docs/design/peers-abstraction.md §1).
-///     <para>
-///         USER-CREATED communities only. World and the country communities are joined
-///         automatically, so counting them would make "people you know" mean everybody and the
-///         private-account gate would protect nobody — the community read already leaves them out.
-///     </para>
-/// </summary>
 internal sealed class PlayerVisibilityReader : IPlayerVisibilityReader
 {
     private readonly ICommunityReader _communities;
@@ -38,7 +25,6 @@ internal sealed class PlayerVisibilityReader : IPlayerVisibilityReader
         foreach (var (community, members) in byCommunity)
         foreach (var member in members)
         {
-            // The viewer's own seat is not a community they share with themselves.
             if (member == viewer) continue;
             if (!byMember.TryGetValue(member, out var names)) byMember[member] = names = new List<Name>();
             names.Add(community);

@@ -11,11 +11,6 @@ internal sealed class BestAttemptEntity
 
     [Required] public Guid ChartId { get; set; }
 
-    /// <summary>
-    ///     Which mix the attempt was played on. Defaults to XX (the table's original,
-    ///     implicit scope) — the PhoenixRecordsPerMix precedent, so pre-existing rows
-    ///     stay valid. Legacy-mix recording writes one best attempt per (user, chart, mix).
-    /// </summary>
     [Required]
     public Guid MixId { get; set; }
 

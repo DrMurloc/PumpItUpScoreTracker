@@ -30,6 +30,7 @@ public sealed class DiscordGatewayWatchdogSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-023")]
     public async Task AConnectedGatewayIsLeftAlone()
     {
         _bot.SetupGet(b => b.Status).Returns(BotGatewayStatus.Connected);
@@ -40,9 +41,9 @@ public sealed class DiscordGatewayWatchdogSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-023")]
     public async Task ABriefDisconnectIsLeftAlone()
     {
-        // Normal resumes take a second or two; a restart there would only add a gap.
         _bot.SetupGet(b => b.Status).Returns(BotGatewayStatus.DisconnectedSince(TimeSpan.FromMinutes(2)));
 
         await Saga().Consume(Context());
@@ -51,6 +52,7 @@ public sealed class DiscordGatewayWatchdogSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-023")]
     public async Task JustUnderTheThresholdIsStillLeftAlone()
     {
         _bot.SetupGet(b => b.Status).Returns(
@@ -62,6 +64,7 @@ public sealed class DiscordGatewayWatchdogSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-023")]
     public async Task ALongDisconnectRestartsTheClientOnce()
     {
         _bot.SetupGet(b => b.Status).Returns(
@@ -73,9 +76,10 @@ public sealed class DiscordGatewayWatchdogSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-002")]
+    [Trait("Verifies", "BOT-023")]
     public async Task ABotThatWasNeverStartedIsLeftAlone()
     {
-        // Local dev and E2E run without a token; there is nothing to restart.
         _bot.SetupGet(b => b.Status).Returns(BotGatewayStatus.NotStarted);
 
         await Saga().Consume(Context());
@@ -84,6 +88,7 @@ public sealed class DiscordGatewayWatchdogSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-023")]
     public async Task AFailedRestartIsSwallowedSoTheNextTickRetries()
     {
         _bot.SetupGet(b => b.Status).Returns(BotGatewayStatus.DisconnectedSince(TimeSpan.FromHours(1)));

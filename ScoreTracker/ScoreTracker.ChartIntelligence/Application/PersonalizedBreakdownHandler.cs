@@ -12,15 +12,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.ChartIntelligence.Application;
 
-/// <summary>
-///     The Personalized Breakdown query (breakdown-page workshop): runs the same
-///     <see cref="TierListBlendBuilder" /> computation as the blend and returns its
-///     internals — per-chart source categories, pooled skill deviations, source
-///     statuses — so the page explains exactly the list the player is looking at.
-///     The community column is the stored sources combined alone (identical math to
-///     the non-personalized blend), which makes personalized-vs-community a pure
-///     per-chart diff.
-/// </summary>
 internal sealed class PersonalizedBreakdownHandler
     : IRequestHandler<GetPersonalizedTierListBreakdownQuery, PersonalizedTierListBreakdown>
 {
@@ -48,7 +39,6 @@ internal sealed class PersonalizedBreakdownHandler
                 "Only the Score lens personalizes");
 
         var userId = request.UserId ?? _currentUser.User.Id;
-        // A Viewer key: the breakdown is the viewer's own scores against the blend.
         var cacheKey = CacheKeys.Viewer(nameof(PersonalizedBreakdownHandler), request.Mix, SeasonId.AllTime, lens, request.ChartType,
             request.Level, userId);
         return await _cache.GetOrCreateAsync(cacheKey, async entry =>
@@ -64,12 +54,6 @@ internal sealed class PersonalizedBreakdownHandler
     {
         var computation = await _builder.Compute(request.ChartType, request.Level, lens, userId, request.Mix,
             cancellationToken);
-        // The community column is the Community VIEW, computed as such, rather than the
-        // personalized recipe filtered down to its stored sources. Since Score's personalized
-        // recipe is the projection alone, that filter now yields nothing — the column, and with
-        // it the whole moved-charts diff this page exists for, would have gone blank. Two
-        // computations on a page that is cached for six hours and read far less than the tier
-        // list itself.
         var community = await _builder.Compute(request.ChartType, request.Level, lens, null, request.Mix,
             cancellationToken);
 
@@ -88,8 +72,6 @@ internal sealed class PersonalizedBreakdownHandler
 
         return new PersonalizedTierListBreakdown(
             charts,
-            // How much of YOUR list is community, which is 0 on Score — not the weight of the
-            // community column, which is computed separately and exists only to diff against.
             TierListBlendBuilder.CommunityWeightIn(computation.Modifiers),
             computation.Modifiers.GetValueOrDefault("Projection"),
             computation.Projection?.ProjectedChartCount ?? 0,
@@ -99,8 +81,6 @@ internal sealed class PersonalizedBreakdownHandler
             TierListBlendBuilder.ProjectionCompetitiveWindow,
             computation.Projection?.MeanFreshness ?? 0,
             computation.IsProvisionalFallback,
-            // Who was asked, in a form the page can name without knowing the mix: a competitive
-            // band on Phoenix 1, PUMBILITY peers on Phoenix 2 (docs/design/personalized-breakdown.md).
             computation.Projection?.Peers);
     }
 

@@ -10,11 +10,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The session share card (D25): the tier-list card with rows as twenty-minute sections, the
-///     session points in the corner the tier-list card prints PUMBILITY in, and the three list
-///     boundaries forced off whatever the remembered options say.
-/// </summary>
 public sealed class MoMShareCardComposerTests
 {
     private static readonly IStringLocalizer<App> Localizer = Build();
@@ -29,6 +24,8 @@ public sealed class MoMShareCardComposerTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-016")]
+    [Trait("Verifies", "MOMBRK-021")]
     public void RowsAreTheSessionsTwentyMinuteSectionsAndTheCornerPrintsPoints()
     {
         var view = MoMComponentData.Session();
@@ -41,7 +38,6 @@ public sealed class MoMShareCardComposerTests
         Assert.Equal("1st of 3", card.Stamp);
         Assert.EndsWith($"/MarchOfMurlocs/Session/{view.SessionId}", card.LinkUrl);
         Assert.Null(card.BubbleUrl);
-        // Slam starts at 0:00, Adrenaline Blaster at ~44 min, Gargoyle at ~98 min: three rows.
         Assert.Equal(new[] { "0–20 min", "40–60 min", "80–100 min" }, card.Rows.Select(r => r.Name));
         Assert.All(card.Rows, r => Assert.Single(r.Tiles));
         var slam = card.Rows[0].Tiles[0];
@@ -53,6 +49,7 @@ public sealed class MoMShareCardComposerTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-016")]
     public void TheListBoundariesAreForcedOffWhateverWasRemembered()
     {
         var remembered = ShareCardOptions.Default with { BoundaryTodo = true, BoundaryOtherMixes = true, BoundaryTop50 = true, Pumbility = true, ExpectedGains = true };
@@ -72,6 +69,8 @@ public sealed class MoMShareCardComposerTests
     }
 
     [Fact]
+    [Trait("Verifies", "DLIMG-006")]
+    [Trait("Verifies", "MOMBRK-021")]
     public void WithoutThePointsSwitchTheCornerStaysEmptyAndTheSampleIsOneExampleRow()
     {
         var view = MoMComponentData.Session();
@@ -88,6 +87,7 @@ public sealed class MoMShareCardComposerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-021")]
     public void ADraftIsStampedAsOne()
     {
         var card = MoMShareCardComposer.Compose(MoMComponentData.Session(draft: true), ShareCardOptions.Default,

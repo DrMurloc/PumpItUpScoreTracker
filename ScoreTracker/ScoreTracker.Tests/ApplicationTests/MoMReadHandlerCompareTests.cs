@@ -7,11 +7,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     Two sessions side by side (docs/design/march-of-murlocs.md §11.3): on one board the shared
-///     charts lead with the worst gap and nothing is re-priced; across seasons the older session
-///     is re-priced under the newer one (D20); across chart types nothing is offered (D15).
-/// </summary>
 public sealed class MoMReadHandlerCompareTests
 {
     [Fact]
@@ -45,11 +40,9 @@ public sealed class MoMReadHandlerCompareTests
         Assert.Equal("March of Murlocs 2", cmp.OtherSeason.Name);
         Assert.NotNull(cmp.Repricing);
         Assert.Equal(2400, cmp.Repricing!.OldTotal);
-        // Winter 2025 pays level 24 three hundred more, so the old session is worth more today;
-        // neither season overrides a chart's balance, so the balance moved nothing.
         Assert.True(cmp.Repricing.TablesReCut > 0);
         Assert.Equal(0, cmp.Repricing.ChartsReRated);
-        Assert.Equal(2, cmp.Shared.Count); // biggest gain first across seasons
+        Assert.Equal(2, cmp.Shared.Count);
         Assert.True(cmp.Shared[0].Gap >= cmp.Shared[1].Gap);
 
         var reversed = await w.F.Handler().Handle(new CompareMoMSessionsQuery(w.KimBefore.Id, w.Kim.Id), CancellationToken.None);

@@ -12,19 +12,9 @@
 @inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
 
-@* What the chart IS, extracted from ChartDetailsDialog: its history and its channel as rows,
-   where the tier lists place it, what it is made of, and the way out to PIU Center. The
-   identity — type, artists, BPM, notes — reads under the title in the dialog's header instead
-   (docs/design/song-channels.md D10). It owns the reads that feed those — the verdict's
-   history, placements, the alias key, and the badge chips — so a host that never shows this
-   block never pays for them. *@
 @if (Chart != null)
 {
     <div class="chart-details-rows">
-        @* The chart's life as events (docs/design/song-channels.md D11): mix, the day, the patch
-           when numbered, the entry as a tag, the level with its mark. Each mix groups its events,
-           so a phone can stand the mix on its own line with the events indented beneath it, while
-           a wider dialog gives every event one line that names its mix. *@
         <div class="chart-details-row chart-details-row-history">
             <span class="chart-details-row-label">@L["History"]</span>
             <span class="chart-details-row-value">
@@ -64,8 +54,6 @@
                 }
             </span>
         </div>
-        @* A filter as much as a fact, so the chip opens the chart search on it. Nothing when the
-           mix has no row for the song. *@
         @if (Chart.Song.Channel is { } channel)
         {
             <div class="chart-details-row chart-details-row-channel">
@@ -76,10 +64,6 @@
                 </span>
             </div>
         }
-        @* Two separate facts, because they answer different questions: how played this
-           chart is across the whole mix, and how played it is against its own folder —
-           a chart four hundredth overall can still be the most played thing in its
-           folder. Both are piugame's play ranking, not this site's score counts. *@
         @if (OfficialPlace != null || OfficialFolderPlace != null)
         {
             <div class="chart-details-row chart-details-row-played">
@@ -107,16 +91,7 @@
             }
         </div>
     }
-    @* The same chips the chart page and the tier-list cards show, at dialog scale — one concept,
-       one component, so a chart cannot look like a different chart depending on where you opened
-       it. Coverage bars used to stand here; a percentage only reads against the folder the reader
-       cannot see from a dialog, which is the comparison the chips have already done (owner,
-       2026-08-26). The crux line went with them: it is the "Hardest Ns" chip in longer words.
-       A pre-crawl chart shows nothing rather than falling back to the rollup tags — an arbitrary
-       "Technical" is worse than silence (docs/design/nuke-old-skill-categories.md). *@
     <IdentityChipGroups Chips="_identityChips"></IdentityChipGroups>
-    @* The chart page's presence graph, in the same place under the chips; the dialog is never wide
-       enough to turn its titles across (docs/design/chart-presence-graph.md D5, D7). *@
     <ChartPumbilityPresence Presence="_presence" Chart="Chart"></ChartPumbilityPresence>
     <MudText Typo="Typo.overline">@L["Charts like this"]</MudText>
     <SimilarChartsCompactGrid ChartId="Chart.Id" Mix="Mix" Active="Active"
@@ -125,9 +100,6 @@
 }
 
 <style>
-    /* Rows, not tiles: a short label column and one run of values per row, hairlines between.
-       Eight labelled tiles read as a wall and stacked sixteen lines deep inside a phone's dialog
-       (owner, round 3); the label column stays narrow enough for the 278px a phone leaves. */
     .chart-details-rows {
         display: flex;
         flex-direction: column;
@@ -169,7 +141,6 @@
         display: block;
     }
 
-    /* Wide: every event is one line that names its mix; the mix heading exists for the phone. */
     .chart-details-mix-head {
         display: none;
     }
@@ -183,8 +154,6 @@
         margin: 0 5px;
     }
 
-    /* The entry as a tag (round 4, variant B): a removal or a revival catches the eye in a long
-       life. Rerated wears the ramp's hard color, as its mark does; Revived the primary. */
     .chart-details-tag {
         display: inline-block;
         font-size: .64rem;
@@ -211,7 +180,6 @@
         color: var(--mud-palette-primary);
     }
 
-    /* The page's timeline mark, in the ramp's hard color whichever way the level moved. */
     .chart-details-delta {
         margin-left: 4px;
         color: var(--diff-hard);
@@ -220,8 +188,6 @@
         white-space: nowrap;
     }
 
-    /* The phone form (owner, round 4): the label above its block so the events get the whole
-       width, the mix as its own line, each event hanging 14px in on a line of its own. */
     @@media (max-width: 600px) {
         .chart-details-row-history {
             grid-template-columns: minmax(0, 1fr);
@@ -272,33 +238,18 @@
 </style>
 
 @code {
-    /// <summary>One mix and the events that happened to the chart there, in order.</summary>
     private sealed record HistoryGroup(MixEnum Mix, IReadOnlyList<ChartHistoryEvent> Events);
 
     [Parameter] public Chart? Chart { get; set; }
 
     [Parameter] public MixEnum Mix { get; set; } = MixEnum.Phoenix;
 
-    /// <summary>
-    ///     The chart's place on piugame's play ranking for the whole mix, and its place among
-    ///     the charts of its own folder. Optional: a caller that has not fetched the official
-    ///     board leaves both null and neither line renders. Not this site's Popularity sort,
-    ///     which counts scores recorded here.
-    /// </summary>
     [Parameter] public int? OfficialPlace { get; set; }
 
     [Parameter] public int? OfficialFolderPlace { get; set; }
 
-    /// <summary>
-    ///     Set false by a host that renders this behind a tab nobody has selected, so a panel
-    ///     out of sight issues none of its reads.
-    /// </summary>
     [Parameter] public bool Active { get; set; } = true;
 
-    /// <summary>
-    ///     Raised when a similar chart is tapped. Passed straight through from the grid — this
-    ///     panel has no opinion about what opening one means, and its host does.
-    /// </summary>
     [Parameter] public EventCallback<Chart> OnSimilarChartSelected { get; set; }
 
     private Guid _loadedChartId = Guid.Empty;
@@ -313,15 +264,9 @@
     {
         if (!Active || Chart == null || Chart.Id == _loadedChartId) return;
         _loadedChartId = Chart.Id;
-        // The same verdict the chart page draws its timeline from, cached per (chart, mix) by
-        // its handler, so the dialog and the page can never disagree about a rerate.
         _history = (await Mediator.Send(new GetChartVerdictQuery(Chart.Id, Mix))).OfType<HistoryVerdict>().FirstOrDefault();
         _placements = await LoadPlacements(Chart.Id);
-        // The alias table's key beats the guessed one (crawler project hardening).
         _externalKey = (await Mediator.Send(new GetChartStepAnalysisQuery(Chart.Id)))?.ExternalKey;
-        // Every chip the chart earned against its folder, plus which of the five speed bands it
-        // landed in — the identity query is cached per (chart, mix), so the page dispatching the
-        // same one makes this a shared read rather than a second cost.
         var identity = await Mediator.Send(new GetChartIdentityQuery(new[] { Chart.Id }, Mix));
         _identityChips = IdentityChips.WithSpeedBand(
             IdentityChips.ToCardChips(identity.GetValueOrDefault(Chart.Id), false, L),
@@ -330,11 +275,6 @@
             CurrentUser.IsLoggedIn ? CurrentUser.User.Id : null));
     }
 
-    /// <summary>
-    ///     The facet's events, grouped by mix so consecutive events in one mix share its line on
-    ///     a phone. Without a history facet — a debut with no rerate, for which the page shows no
-    ///     History section — the chart's own row still says when it arrived.
-    /// </summary>
     private IReadOnlyList<HistoryGroup> HistoryGroups()
     {
         if (Chart == null) return Array.Empty<HistoryGroup>();
@@ -351,7 +291,6 @@
         return groups.Select(g => new HistoryGroup(g.Mix, g.Events)).ToArray();
     }
 
-    /// <summary>What precedes the entry on its line: the day the patch shipped, and the patch when it is numbered.</summary>
     private static IReadOnlyList<string> Before(ChartHistoryEvent e)
     {
         var parts = new List<string>();
@@ -371,17 +310,11 @@
         };
     }
 
-    /// <summary>The timeline's label for a level: the type's shorthand and the number, <c>D23</c>.</summary>
     private string Label(int level)
     {
         return $"{Chart!.Type.GetShortHand()}{level}";
     }
 
-    /// <summary>
-    ///     Which of the five speed bands the chart landed in, or null where the folder has none.
-    ///     The fallback is read and then refused: a band is a chart's speed relative to the folder
-    ///     it was banded in, and a chart's folder changes between mixes.
-    /// </summary>
     private async Task<TierListCategory?> SpeedBand(Guid chartId)
     {
         var speed = await Mediator.Send(new GetTierListWithFallbackQuery(SpeedBandLabels.ListName, Mix));
@@ -424,8 +357,6 @@
         };
     }
 
-    // The resolved alias key when the crawler has one; otherwise a best-effort guess
-    // in the current key format ("<Song>_-_<Artist>_<S|D><level>_<SONGTYPE>").
     private string PiuCenterUrl
     {
         get

@@ -143,9 +143,6 @@ else
                         <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Warning" Disabled="_isSaving"
                                    OnClick="() => AskTransfer(context)">@L["Make Creator"]</MudButton>
                     }
-                    @* The mute is lighter than the ban — you stay in the club and lose the mic —
-                       and follows the hierarchy: the creator over admins and members, an admin
-                       with the flag over members only, nobody over the creator. *@
                     @if (CanMute(context))
                     {
                         @if (_mutedUserIds.Contains(context.UserId))
@@ -303,19 +300,12 @@ else
 
     private bool _showDelete;
 
-    // Comment moderation state. The id comes from the viewer's own role rows — the domain
-    // Community model is name-shaped, and only a moderator (who necessarily holds a row here)
-    // ever needs the id.
     private Guid? _communityId;
     private HashSet<Guid> _mutedUserIds = new();
     private bool _showMute;
     private CommunityMemberRecord? _muteTarget;
     private string? _muteReason;
 
-    // Every delegable flag, in enum order. A permission missing HERE is a permission no admin
-    // can ever hold: this array drives both the per-admin dialog and the promotion defaults, and
-    // there is no other way to grant one. ManageDiscord shipped absent from it, which left
-    // /piu link-server refusing every admin the community's creator thought they had authorized.
     private static readonly CommunityPermission[] ManageablePermissions =
     {
         CommunityPermission.ManageInviteLinks, CommunityPermission.PromoteAdmins,
@@ -326,20 +316,11 @@ else
     private bool CanPromote => _myRole != null && _myRole.Permissions.HasFlag(CommunityPermission.PromoteAdmins);
     private bool CanManageUsers => _myRole != null && _myRole.Permissions.HasFlag(CommunityPermission.ManageUsers);
 
-    // Role == Admin as well as the flag, matching the server gate exactly: permissions are only
-    // meaningful for admins, and a stray flag bit on a Member row (bad data — demote clears
-    // permissions in every normal flow) would otherwise render a panel whose first query throws
-    // and takes the whole page load with it.
     private bool CanModerateComments => _myRole != null &&
                                         (_myRole.Role == CommunityRole.Creator ||
                                          (_myRole.Role == CommunityRole.Admin &&
                                           _myRole.Permissions.HasFlag(CommunityPermission.ModerateComments)));
 
-    /// <summary>
-    ///     The mute ladder, mirrored from the saga's authority so a button never offers what the
-    ///     command would refuse: the creator over admins and members, an admin with the flag over
-    ///     members only. Banned members are not offered — the ban already took the whole seat.
-    /// </summary>
     private bool CanMute(CommunityMemberRecord member)
     {
         if (_myRole == null || !CurrentUser.IsLoggedIn || member.UserId == CurrentUser.User.Id)
@@ -483,9 +464,6 @@ else
             ? Dispatch(new LiftCommentRestrictionCommand(id, member.UserId), "Could not lift the mute.")
             : Task.CompletedTask;
 
-    // One click used to hand away the only creator seat. Survivable while the members page was
-    // somewhere you went on purpose to manage roles; account deletion now sends people here to
-    // do exactly this, in a hurry, so a mistap costs somebody their community.
     private void AskTransfer(CommunityMemberRecord member)
     {
         _transferTarget = member;

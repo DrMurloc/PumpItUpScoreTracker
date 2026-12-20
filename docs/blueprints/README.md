@@ -1,9 +1,9 @@
 # Blueprints
 
-A blueprint is a feature proven in Astrid, the codebase that grew out of this one, written up for building here. It is
-not a spec: it describes something this repo doesn't do yet.
+A blueprint is a feature designed for PIU Scores and not built yet. It is not a spec: it describes something this repo
+doesn't do yet.
 
-- **What one holds:** what the feature is for PIU, how it works in Astrid, how it would land here (placement under
+- **What one holds:** what the feature is for PIU, how it works, how it would land here (placement under
   [CLAUDE.md](../../CLAUDE.md)'s layer rules, storage, the nine locales, the public site), the checks that would hold it,
   draft requirements in the spec shape, a build order, and the owner's open decisions.
 - **When it goes:** on the branch that builds the feature, its draft requirements become the feature's spec in

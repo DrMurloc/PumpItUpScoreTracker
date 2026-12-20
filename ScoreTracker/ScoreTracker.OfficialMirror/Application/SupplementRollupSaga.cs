@@ -11,30 +11,9 @@ using ScoreTracker.SharedKernel.Models;
 
 namespace ScoreTracker.OfficialMirror.Application;
 
-/// <summary>
-///     Builds the supplemented reading of a sealed snapshot: the ledger bests of linked public
-///     players, merged into every board they belong on.
-///     <para>
-///         It is deliberately not a stage of <see cref="LeaderboardSweepSaga" />. The sweep
-///         spends forty minutes talking to a remote site and its seal is the thing that makes a
-///         week visible; hanging a local roll-up off the end of it would mean a failure in our
-///         own data could keep piugame's from ever appearing. Here, a roll-up that dies leaves
-///         the official week intact and the previous supplemented one still standing.
-///     </para>
-///     <para>
-///         Two triggers, one path: the sweep's seal event for the weekly cadence, and an admin
-///         command for on-demand. Both re-run cleanly, because the first thing a run does is
-///         delete its own previous output.
-///     </para>
-/// </summary>
 internal sealed class SupplementRollupSaga : IConsumer<RollUpSupplementedLeaderboardsCommand>,
     IConsumer<OfficialSnapshotSealedEvent>
 {
-    /// <summary>
-    ///     Players per ledger read. Phoenix's cohort holds roughly six hundred thousand records
-    ///     between them, so this is about how much of that is in flight at once — not about the
-    ///     parameter list, which would tolerate far more.
-    /// </summary>
     private const int UserChunk = 50;
 
     private readonly IOfficialSnapshotRepository _snapshots;
@@ -85,12 +64,8 @@ internal sealed class SupplementRollupSaga : IConsumer<RollUpSupplementedLeaderb
             return;
         }
 
-        // The supplemented series has its own week one, which is a different question from
-        // whether the official sweep was a baseline. Without this the first roll-up announces
-        // several hundred simultaneous debuts and a board-wide flood of "new entries".
         var isBaseline = !await _snapshots.AnySupplemented(mix, ct);
 
-        // Clear this run's own previous output first, so a re-press replaces rather than doubles.
         await _snapshots.DeleteSupplementedPlacements(latest.Id, ct);
         await _records.DeleteHighlights(latest.Id, true, ct);
 
@@ -110,17 +85,6 @@ internal sealed class SupplementRollupSaga : IConsumer<RollUpSupplementedLeaderb
             mix, latest.Id, written.Count, cohort.Count);
     }
 
-    /// <summary>
-    ///     This Week, read the supplemented way. The same calculator over the merged board, with
-    ///     the record-book kinds switched off — every diff-based kind (movers, climbers, pulse,
-    ///     gainers, floors, debuts) answers differently once our players are on the board, while
-    ///     world firsts and new #1s stay a fact about what piugame published.
-    ///     <para>
-    ///         Both the debut seen-set and the previous week are read at the same scope as the
-    ///         current one. Mixing scopes would make every supplemented player debut every week,
-    ///         because they were never in the official history being compared against.
-    ///     </para>
-    /// </summary>
     private async Task ComputeHighlights(int snapshotId, MixEnum mix, IReadOnlyList<BoardDimension> boards,
         bool isBaseline, CancellationToken ct)
     {
@@ -149,28 +113,6 @@ internal sealed class SupplementRollupSaga : IConsumer<RollUpSupplementedLeaderb
             result.Highlights.Count);
     }
 
-    /// <summary>
-    ///     Who the supplemented reading speaks for, resolved fresh every run: **every public
-    ///     account holding verified scores in this mix**, joined to the boards by the game tag
-    ///     on their profile. A tag the crawl has never seen gets a mirror row created for it —
-    ///     a player below every board's cut is exactly who this view exists to show, so needing
-    ///     to already be on a board would defeat it.
-    ///     <para>
-    ///         Derived rather than looked up on purpose. Reading the existing links instead
-    ///         would make membership depend on a one-time migration having run and on each
-    ///         account having imported since the link column shipped; this way an account that
-    ///         turns public, or sets a tag, or imports a new mix simply appears in the next
-    ///         roll-up.
-    ///     </para>
-    ///     <para>
-    ///         Identity resolves before visibility. Where two public accounts claim one tag the
-    ///         most recently scoring one takes it — the same last-active rule the import link
-    ///         applies — and a private account is dropped before that contest rather than
-    ///         yielding the tag to whoever held it before. Keying on the account also means one
-    ///         human appears once even when the mirror still carries their old tag: a user has
-    ///         one game tag, however many rows point at them.
-    ///     </para>
-    /// </summary>
     private async Task<IReadOnlyDictionary<int, Guid>> Cohort(MixEnum mix, CancellationToken ct)
     {
         var activity = await _scores.GetVerifiedRecordActivity(mix, ct);
@@ -195,20 +137,14 @@ internal sealed class SupplementRollupSaga : IConsumer<RollUpSupplementedLeaderb
     private async Task<IReadOnlyList<PlacementRow>> ChartBoardRows(int snapshotId, MixEnum mix,
         IReadOnlyList<BoardDimension> boards, IReadOnlyDictionary<int, Guid> cohort, CancellationToken ct)
     {
-        // A chart can carry more than one board row: the dimension is unique on NAME, so a song
-        // renamed on piugame gets a fresh row pointing at the same chart while the old one
-        // lingers. The newest row is the live one.
         var chartBoards = boards
             .Where(b => b.LeaderboardType == LeaderboardTypes.Chart && b.ChartId != null)
             .GroupBy(b => b.ChartId!.Value)
             .ToDictionary(g => g.Key, g => g.OrderByDescending(b => b.Id).First());
         if (chartBoards.Count == 0) return Array.Empty<PlacementRow>();
 
-        // Safe to invert: Cohort has already collapsed each account to a single tag.
         var playerByUser = cohort.ToDictionary(kv => kv.Value, kv => kv.Key);
 
-        // Chart id to the cohort's bests on it. Only charts that actually have a mirrored
-        // board are kept: a score on a chart piugame publishes no board for has nowhere to go.
         var byChart = new Dictionary<Guid, List<(int PlayerId, decimal Score)>>();
         foreach (var chunk in cohort.Values.Distinct().Chunk(UserChunk))
         foreach (var (userId, record) in await _scores.GetVerifiedBests(mix, chunk, ct))
@@ -239,9 +175,6 @@ internal sealed class SupplementRollupSaga : IConsumer<RollUpSupplementedLeaderb
                     SupplementMerge.MergedBoard(officialRows.Concat(stored))) > 0) shortBoards++;
         }
 
-        // A supplemented row above the official tail can only mean the official board was
-        // short this week — a skipped fetch, or a chart the mirror holds no board for. Said
-        // out loud, because the alternative is a board that quietly looks wrong.
         if (shortBoards > 0)
             _logger.LogInformation(
                 "{Mix} snapshot {SnapshotId}: {Count} chart boards had supplemented rows above the official tail",
@@ -250,11 +183,6 @@ internal sealed class SupplementRollupSaga : IConsumer<RollUpSupplementedLeaderb
         return results;
     }
 
-    /// <summary>
-    ///     Only the PUMBILITY boards. Phoenix's per-level rating lists are piugame's own
-    ///     ranking of a folder and we compute no equivalent, so there is nothing honest to
-    ///     merge into them.
-    /// </summary>
     private async Task<IReadOnlyList<PlacementRow>> RatingBoardRows(int snapshotId, MixEnum mix,
         IReadOnlyList<BoardDimension> boards, IReadOnlyDictionary<int, Guid> cohort, CancellationToken ct)
     {
@@ -292,18 +220,8 @@ internal sealed class SupplementRollupSaga : IConsumer<RollUpSupplementedLeaderb
         (PumbilityBoards.Doubles, r => r.Doubles)
     };
 
-    /// <summary>
-    ///     The three pool sums a PUMBILITY board can rank on. Doubles, because the board rows
-    ///     these merge into are decimals — rounding on the way in would seat our players against
-    ///     the official ones at a precision the board itself does not use.
-    /// </summary>
     private readonly record struct PlayerRatings(double Skill, double Singles, double Doubles);
 
-    /// <summary>
-    ///     A sealed snapshot is normally immutable, which is what makes keying a cache on its
-    ///     id safe. This run breaks that assumption on purpose by adding rows to one, so it
-    ///     evicts both readings by hand rather than waiting out a sliding expiry.
-    /// </summary>
     private void EvictSnapshotCaches(MixEnum mix, int snapshotId)
     {
         foreach (var supplemented in OfficialCacheKeys.Readings)

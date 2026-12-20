@@ -17,10 +17,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The runs table's Finish button: it shows only on the run the handler will accept, and it
-///     sends that run to be finished.
-/// </summary>
 public sealed class OfficialLeaderboardsAdminPageTests : ComponentTestBase
 {
     private static readonly DateTimeOffset Sunday = new(2026, 10, 18, 16, 30, 5, TimeSpan.Zero);
@@ -29,7 +25,6 @@ public sealed class OfficialLeaderboardsAdminPageTests : ComponentTestBase
     public OfficialLeaderboardsAdminPageTests()
     {
         Services.AddSingleton(_bus.Object);
-        // User.IsAdmin is a computed Guid, so the admin is that account and needs no flag.
         CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
         CurrentUser.SetupGet(c => c.User).Returns(new User(
             Guid.Parse("E38954C4-B1B1-418A-93F6-C4B25C98B713"), Name.From("DrMurloc"), true, null,
@@ -50,6 +45,8 @@ public sealed class OfficialLeaderboardsAdminPageTests : ComponentTestBase
         new(id, startedAt, null, false, "Highlights", 0, 0, 0, "Execution Timeout Expired", canFinish);
 
     [Fact]
+    [Trait("Verifies", "SWEEP-015")]
+    [Trait("Verifies", "SWEEP-019")]
     public void OnlyTheRunToFinishNextOffersFinish()
     {
         GivenRuns(Failed(28, Sunday.AddDays(2), false), Failed(27, Sunday, true));
@@ -60,6 +57,8 @@ public sealed class OfficialLeaderboardsAdminPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-015")]
+    [Trait("Verifies", "SWEEP-017")]
     public async Task FinishSendsThatRunToBeFinished()
     {
         GivenRuns(Failed(27, Sunday, true));

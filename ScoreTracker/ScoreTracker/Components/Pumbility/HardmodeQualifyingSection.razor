@@ -19,13 +19,6 @@
 @inject ICurrentUserAccessor CurrentUser
 @inject IUiSettingsAccessor UiSettings
 
-@* Which charts qualify, one folder at a time (docs/design/hardmode-leaderboard.md §7). A folder
-   is how players navigate a big list and FolderPicker is that navigation — a thousand charts
-   stacked into one scroll is not a list anyone reads.
-
-   Three sections in the order that makes them actionable: what you have not played, what you
-   have played that does not count, then what counts. The borders carry the same three facts —
-   gold is the share card's own Top 50 boundary, green is a pass that does not count here. *@
 <section class="pmb-block">
     <div class="pmb-block-head">
         <h2 class="pmb-block-title">@L["Which charts qualify"]</h2>
@@ -63,8 +56,6 @@
         </span>
     </div>
 
-    @* Below level 18 the electorate is tens, not thousands — a chart is missing from every pool
-       because of its level, not its difficulty, and the list moves accordingly. *@
     @if (_level <= VolatileBelow)
     {
         <MudAlert Severity="Severity.Warning" Dense="true" Class="my-2">
@@ -158,21 +149,12 @@
 </section>
 
 @code {
-    /// <summary>
-    ///     Below this level a chart's absence from every pool measures its level rather than its
-    ///     difficulty (design §6), so the folder says so.
-    /// </summary>
     private const int VolatileBelow = 17;
 
     public const string DensitySettingKey = "Density__HardmodeCharts";
 
     public const string CollapsedSettingKey = "Hardmode__CollapsedSections";
 
-    /// <summary>
-    ///     The folder last looked at, as "Single|21". Every other FolderPicker on the site either
-    ///     lives on a routed page or resets; this section is deep inside a single-route page, so
-    ///     a setting is the only place the choice can live.
-    /// </summary>
     public const string FolderSettingKey = "Hardmode__Folder";
 
     private enum HardmodeState
@@ -191,14 +173,8 @@
     [Parameter] [EditorRequired] public IReadOnlyDictionary<Guid, Chart> Charts { get; set; } =
         new Dictionary<Guid, Chart>();
 
-    /// <summary>The viewer's own pool, so a chart can say whether it counts.</summary>
     [Parameter] public IReadOnlyList<PoolEntry> Pool { get; set; } = Array.Empty<PoolEntry>();
 
-    /// <summary>
-    ///     Qualifying charts the viewer has scored that the fifty does not hold — the third
-    ///     state. Comes down with the page rather than from a query of its own: the page already
-    ///     priced every one of them to decide the fifty.
-    /// </summary>
     [Parameter] public IReadOnlyList<PoolEntry> ScoredOutsidePool { get; set; } = Array.Empty<PoolEntry>();
 
     [Parameter] public int QualifyingCount { get; set; }
@@ -214,11 +190,6 @@
     private IReadOnlyList<HardmodeChartRecord> _qualifying = Array.Empty<HardmodeChartRecord>();
     private IReadOnlyDictionary<Guid, PeerStanding> _standings = new Dictionary<Guid, PeerStanding>();
 
-    /// <summary>
-    ///     What each chart IS (docs/design/chart-identity.md) - the same chips the Play tab and
-    ///     the tier lists print, read through Catalog's contract rather than derived here. Unlike
-    ///     the standings these do not need a login: they are a property of the chart.
-    /// </summary>
     private IReadOnlyDictionary<Guid, IReadOnlyList<TierListChartCard.CardSkillChip>> _skills =
         new Dictionary<Guid, IReadOnlyList<TierListChartCard.CardSkillChip>>();
 
@@ -227,13 +198,6 @@
 
     private string HeldTitle => L["How many pools hold it"];
 
-    /// <summary>
-    ///     Rarest first, and the name breaks the tie — the census's own last tiebreak. Without it
-    ///     the printed #1, #2, #3 was whatever order the database returned, which shuffles between
-    ///     loads: equal points is not an edge case here, it is the entire unheld head of a folder.
-    ///     (The census also sorts on scoring level between those two; the record does not carry
-    ///     one, and this list is a rarity reading rather than the cut itself.)
-    /// </summary>
     private IReadOnlyList<HardmodeChartRecord> Folder => _qualifying
         .Where(c => c.ChartType.Category() == _folder && c.Level == _level)
         .OrderBy(c => c.Points)
@@ -283,11 +247,6 @@
         }
     }
 
-    /// <summary>
-    ///     The border language, and the one state Hardmode adds: gold is the share card's own
-    ///     "Top 50 — combined" boundary, so the same fact wears the same colour in the page and
-    ///     in the download. Gold outranks green where both apply, as the card composer does.
-    /// </summary>
     private static string StateClass(HardmodeState state) => state switch
     {
         HardmodeState.InPool => "tier-chart-card-top50",
@@ -311,10 +270,6 @@
         </div>
     </text>;
 
-    /// <summary>
-    ///     The card wants a record, not a pool entry — the page hands down entries because that
-    ///     is what it priced. Null where the viewer has no score, which is the third state.
-    /// </summary>
     private static RecordedPhoenixScore? ScoreOf(Row row)
     {
         return row.Score == null
@@ -333,7 +288,6 @@
         return Charts.TryGetValue(chartId, out var chart) ? OnOpen.InvokeAsync(chart) : Task.CompletedTask;
     }
 
-    /// <summary>Folders with nothing in the list are greyed rather than hidden — the holes are the map.</summary>
     private bool IsMissing(ChartTypeCategory category, int level)
     {
         return !_qualifying.Any(c => c.ChartType.Category() == category && c.Level == level);
@@ -350,14 +304,10 @@
 
         _qualifying = await Mediator.Send(new GetHardmodeChartsQuery(Mix));
 
-        // Where you were last time, if that folder still has anything in it. The week's census
-        // moves the list under people, so a remembered folder can empty out - and then this
-        // falls through to the same rule a first visit uses.
         if (ParseFolder(await UiSettings.GetSetting(FolderSettingKey)) is { } saved
             && !IsMissing(saved.Category, saved.Level))
             (_folder, _level) = saved;
 
-        // Open on a folder that has something in it rather than on an empty S21.
         if (IsMissing(_folder, _level))
         {
             var first = _qualifying.OrderBy(c => c.ChartType).ThenByDescending(c => c.Level).FirstOrDefault();
@@ -376,10 +326,6 @@
         await LoadStandings();
     }
 
-    /// <summary>
-    ///     "Single|21" back into a folder. Anything unparseable reads as no preference rather
-    ///     than throwing: a setting is player-editable data, not a contract.
-    /// </summary>
     private static (ChartTypeCategory Category, int Level)? ParseFolder(string? setting)
     {
         var parts = (setting ?? string.Empty).Split('|');
@@ -390,10 +336,6 @@
             : null;
     }
 
-    /// <summary>
-    ///     Where each of the folder's charts stands among the peers the viewer chose — read for
-    ///     the folder on screen, and again only when the folder changes.
-    /// </summary>
     private async Task LoadSkills()
     {
         var ids = Folder.Select(c => c.ChartId).Where(Charts.ContainsKey).ToHashSet();

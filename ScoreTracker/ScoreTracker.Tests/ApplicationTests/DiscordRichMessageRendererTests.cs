@@ -21,6 +21,7 @@ public sealed class DiscordRichMessageRendererTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-017")]
     public void RendersContainerWithReplacedTokensAndAccent()
     {
         var message = Message(
@@ -45,7 +46,6 @@ public sealed class DiscordRichMessageRendererTests
         Assert.Contains(texts, t => t.Contains("<:sss:2>"));
         Assert.Contains(texts, t => t.Contains("<:px:3>"));
         Assert.DoesNotContain(texts, t => t.Contains("#DIFFICULTY|"));
-        // Header section carries the thumbnail accessory; the link button rides an action row.
         Assert.Contains(Flatten(container), c => c is ThumbnailComponent);
         var row = Assert.IsType<ActionRowComponent>(components.Components.Last());
         var button = Assert.IsType<ButtonComponent>(row.Components.Single());
@@ -53,6 +53,7 @@ public sealed class DiscordRichMessageRendererTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-021")]
     public void FallbackKeepsRawTokensForTheLegacyPipeline()
     {
         var message = Message(
@@ -62,17 +63,15 @@ public sealed class DiscordRichMessageRendererTests
 
         var (_, fallback) = DiscordRichMessageRenderer.Render(message, s => s.Replace("#DIFFICULTY|d23#", "X"));
 
-        // The fallback goes through the legacy send path, which replaces tokens itself.
         Assert.Contains("#DIFFICULTY|d23#", fallback);
         Assert.Contains("**alice** passed:", fallback);
         Assert.Contains("Phoenix · PIU Scores", fallback);
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-017")]
     public void ComponentBudgetDropsArtBeforeContent()
     {
-        // 30 thumbnailed sections would cost ~91 components; the clamp degrades the
-        // overflow to text displays and nothing is lost from the fallback.
         var sections = Enumerable.Range(0, 30)
             .Select(i => (IRichBotBlock)new RichBotSection($"row {i}", new Uri($"https://img.invalid/{i}.png")))
             .ToArray();
@@ -86,6 +85,7 @@ public sealed class DiscordRichMessageRendererTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-017")]
     public void TextBudgetTruncatesInsteadOfOverflowing()
     {
         var blocks = Enumerable.Range(0, 5)

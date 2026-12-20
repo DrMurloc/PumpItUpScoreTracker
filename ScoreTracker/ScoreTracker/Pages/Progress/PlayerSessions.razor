@@ -27,15 +27,10 @@
         </div>
     </div>
 
-    @* The one-time Hardmode advert (D31). It decides for itself whether it shows: owner only,
-       Phoenix 2 only, Hardmode off, not dismissed. *@
     <HardmodeBanner OwnerId="UserIdParam"></HardmodeBanner>
 
     @if (_firstLoad)
     {
-        @* One card stands in for the hero and the history while the first build is in flight; it
-           goes the moment that build returns. A capture still running after that is the hero's
-           own card, not this one. *@
         <div data-testid="sessions-loading">
             <PatienceCard Explanation="@L["Reading the session and where each score stands among peers."]"></PatienceCard>
         </div>
@@ -50,8 +45,6 @@
     {
         @if (_model.SelectedSessionWasUndone)
         {
-            @* A Discord card outlives the session it links to: undo deletes the journal rows.
-               Saying so beats rendering the newest session as if it were the linked one. *@
             <MudAlert Severity="Severity.Info" Class="mb-3" data-testid="session-undone">
                 @L["That session was undone, so it no longer exists. Showing your most recent one instead."]
             </MudAlert>
@@ -73,18 +66,12 @@
             @L["Score history begins with journaling (June 2026) — older plays aren't shown."]
         </MudText>
 
-        @* The details dialogue carries the board now, so there is no dedicated leaderboard
-           dialog to open. A row's name opens it on Competitive Peers, the default cohort; a
-           popover source line opens it on that source's own board, which is what makes a score's
-           color auditable rather than asserted (peers-abstraction.md D12). *@
         <ChartDetailsDialog @bind-Visible="_detailsOpen" Chart="_detailsChart"
                             Mix="_model.Hero.Group.Mix"
                             BoardScope="_boardScope" BoardCommunity="_boardCommunity" BoardSubject="UserIdParam"
                             InitialTab="_boardTab">
         </ChartDetailsDialog>
 
-        @* The play's own story — tapped in from a judgement strip. The identity comes off the
-           journal row (the site's play date, the row's own source), never off the session. *@
         <ScoreBreakdownDialog @bind-Visible="_breakdownOpen" Chart="_breakdownScore?.Chart"
                               Mix="_model.Hero.Group.Mix"
                               Score="_breakdownScore?.Row.Score"
@@ -104,9 +91,6 @@
 @inject IUiNotificationHub UiHub
 @inject IJSRuntime JS
 @code {
-    // Two full rows of the desktop grid. The cards are 268px minimum inside a 1132px content
-    // column, so four fit a row — a page that ends mid-row reads as a rendering fault rather
-    // than the end of a page.
     private const int HistoryPageSize = 8;
 
     [Parameter] public Guid UserIdParam { get; set; }
@@ -124,14 +108,10 @@
 
     protected override async Task OnInitializedAsync()
     {
-        // Public players only: anyone else's private page redirects home; your own never does.
-        // The builder's queries independently return nothing to non-owners, so this is
-        // presentation rather than the guard.
         _user = await Mediator.Send(new GetUserByIdQuery(UserIdParam));
         var isOwner = CurrentUser.IsLoggedIn && CurrentUser.User.Id == UserIdParam;
         if (_user == null || (!_user.IsPublic && !isOwner))
         {
-            // Cleared so the render that follows paints nothing of theirs on the way out.
             _user = null;
             NavManager.NavigateTo("/");
             return;
@@ -140,7 +120,6 @@
         var query = System.Web.HttpUtility.ParseQueryString(NavManager.ToAbsoluteUri(NavManager.Uri).Query);
         if (Guid.TryParse(query.Get("session"), out var session)) _selectedSessionId = session;
 
-        // The header and the patience card paint now; the build below can take a while.
         StateHasChanged();
         ListenForCapture();
         await LoadAsync();
@@ -154,10 +133,6 @@
         await LoadMoMAsync();
     }
 
-    /// <summary>
-    ///     What March of Murlocs makes of the session on show (D32). Your own page only: the
-    ///     on-ramp is an offer to record your own play, and a visitor has nothing to do with it.
-    /// </summary>
     private async Task LoadMoMAsync()
     {
         _momOnRamp = null;
@@ -170,32 +145,12 @@
 
     private IDisposable? _captured;
 
-    /// <summary>
-    ///     Capture announces itself when it finishes, so the page listens instead of asking.
-    ///     <para>
-    ///         Polling could never work here, and the reason is worth keeping: when capture begins
-    ///         depends on the source — an import the moment its last score saves, typed entries two
-    ///         minutes past the last of them (<see cref="ScoreBatchPolicy" />) — and each announcement
-    ///         is a separate capture. Every timer aimed at that was guessing at another component's
-    ///         schedule, and each guess failed differently — clearing the card mid-pipeline, between
-    ///         batches, or never watching at all.
-    ///     </para>
-    ///     <para>
-    ///         Same shape as the randomizer's draw view: a bus consumer bridges the event onto
-    ///         the user's UI topic and whichever circuit cares picks it up. Delivery is
-    ///         best-effort by design — a player who was not on the page simply never receives it
-    ///         and reads the finished article when they arrive.
-    ///     </para>
-    /// </summary>
     private void ListenForCapture()
     {
         if (!CurrentUser.IsLoggedIn || CurrentUser.User.Id != UserIdParam) return;
 
         _captured = UiHub.Subscribe<ScoreHighlightsCapturedEvent>(UiTopics.User(UserIdParam), async _ =>
         {
-            // Build, not Reselect: Reselect is PINNED to the id it is handed, so a capture for a
-            // newer session would refresh the older one forever. Build takes the newest, which
-            // is what the hero means when the reader has not chosen one.
             var refreshed = await Breakdowns.Build(UserIdParam, _selectedSessionId, _page,
                 HistoryPageSize, Before, CancellationToken.None);
             await InvokeAsync(() =>
@@ -211,17 +166,8 @@
         _captured?.Dispose();
     }
 
-    /// <summary>
-    ///     The picker is a date; the filter is an instant. Take the START of the chosen day so
-    ///     "before the 5th" excludes the 5th rather than half of it.
-    /// </summary>
     private DateTimeOffset? Before => _before?.ToUniversalTime();
 
-    /// <summary>
-    ///     Runs a targeted rebuild without tearing the page down. The patience card belongs to the
-    ///     first load only — swapping the whole page for it on a filter change is what made these
-    ///     interactions feel like navigation on a page that never navigates.
-    /// </summary>
     private async Task Refresh(Func<Task<SessionsPageModel>> rebuild)
     {
         _busy = true;
@@ -235,16 +181,9 @@
         }
     }
 
-    /// <summary>
-    ///     Promotes a session into the hero and rewrites the URL in place. Deliberately not a
-    ///     NavigateTo: programmatic navigation on the static router triggers an enhanced reload,
-    ///     which is a flake this codebase has been bitten by. The link still has to work as a
-    ///     real deep link, which is why the query parameter is what changes.
-    /// </summary>
     private async Task ViewSession(Guid sessionId)
     {
         _selectedSessionId = sessionId;
-        // Only the hero changes — the cards are the same cards, one of them now highlighted.
         await Refresh(() => Breakdowns.Reselect(_model, UserIdParam, sessionId, _page, HistoryPageSize,
             Before, CancellationToken.None));
         var uri = NavManager.ToAbsoluteUri(NavManager.Uri).GetLeftPart(UriPartial.Path);
@@ -256,7 +195,6 @@
     private async Task ChangePage(int page)
     {
         _page = page;
-        // Only the grid changes; the hero is not what you paged.
         await Refresh(() => Breakdowns.Refilter(_model, UserIdParam, _page, HistoryPageSize, Before,
             CancellationToken.None));
     }
@@ -264,8 +202,6 @@
     private async Task ChangeBefore(DateTime? before)
     {
         _before = before;
-        // A filter change invalidates the page number — page 3 of the old list is not page 3
-        // of the new one.
         _page = 1;
         await Refresh(() => Breakdowns.Refilter(_model, UserIdParam, _page, HistoryPageSize, Before,
             CancellationToken.None));
@@ -273,7 +209,6 @@
 
     private ChartLeaderboardScopes.LeaderboardScope _boardScope = ChartLeaderboardScopes.LeaderboardScope.CompetitivePeers;
     private Name? _boardCommunity;
-    /// <summary>Null lets the dialog open on the tab the player remembers; a board request forces Leaderboard.</summary>
     private ChartDetailsDialog.DetailsTab? _boardTab;
 
     private void OpenChart(Chart chart)
@@ -304,10 +239,6 @@
         _breakdownOpen = true;
     }
 
-    /// <summary>
-    ///     The row's own acquisition channel, in the hero header's words — a play's dialog can
-    ///     say "CSV Upload" inside a session the header calls an Official Import.
-    /// </summary>
     private string SourceLabel(string source)
     {
         return source switch

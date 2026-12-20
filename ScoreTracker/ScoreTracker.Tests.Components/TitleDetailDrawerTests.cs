@@ -16,11 +16,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The drawer's suggested-level block. <see cref="SuggestedTitleLevelTests" /> owns the
-///     folder maths; these are the facts about what a player actually reads — that the grade
-///     travels on the same line as its number, and that neither edge case renders as a hole.
-/// </summary>
 public sealed class TitleDetailDrawerTests : ComponentTestBase
 {
     private readonly Mock<IMediator> _mediator = new();
@@ -30,8 +25,6 @@ public sealed class TitleDetailDrawerTests : ComponentTestBase
         _mediator.Setup(m => m.Send(It.IsAny<GetTitleHoldersQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new TitleHoldersRecord(Array.Empty<TitleHolder>(), 0));
         Services.AddSingleton(_mediator.Object);
-        // UserLabel property-injects the user repository for its hover card, and reads
-        // RendererInfo — declared last, because SetRendererInfo freezes the service provider.
         Services.AddSingleton(Mock.Of<ScoreTracker.Domain.SecondaryPorts.IUserRepository>());
         this.RenderInteractive();
     }
@@ -63,8 +56,6 @@ public sealed class TitleDetailDrawerTests : ComponentTestBase
     [Fact]
     public void EachGradeTravelsOnTheSameLineAsItsFolder()
     {
-        // A grade in a shared caption underneath would let the numbers read as a progression:
-        // the low number is the hard one, and only the row can say so.
         var rows = Rows(Open("[S] ADVANCED LV.1"));
 
         Assert.Equal(new[] { "S13 at SSS+", "S14 at SS", "S16 at AAA" }, rows);
@@ -97,11 +88,6 @@ public sealed class TitleDetailDrawerTests : ComponentTestBase
     [Fact]
     public void NoRowFallsShortAtTheseReferenceGrades()
     {
-        // A row the top folder cannot reach renders dimmed and says why — "still isn't enough
-        // at {grade}" — instead of naming a folder that would not serve. No title is in that
-        // shape while the block floors at AAA; ABYSS ABSOLUTE's 20,000 was the last one, and
-        // only at the bare A the block carried until 2026-09-06. Pinned on the capstone because
-        // it is the title that would fall short first if a threshold ever outran the curve.
         var drawer = Open("ABYSS ABSOLUTE");
 
         Assert.Equal(new[] { "S25 · D26 at SSS+", "S26 · D27 at SS", "S27 · D28 at AAA" },
@@ -110,6 +96,7 @@ public sealed class TitleDetailDrawerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-020")]
     public void ThePlateIsStatedOnceBeneathTheRowsRatherThanOnEveryOne()
     {
         var drawer = Open("[S] ADVANCED LV.1");
@@ -117,8 +104,6 @@ public sealed class TitleDetailDrawerTests : ComponentTestBase
         Assert.Contains("Fifty charts, TG plate.",
             drawer.FindAll(".title-hint").Select(h => h.TextContent.Trim()));
     }
-
-    // ── The gem-rung level groups (docs/design/pumbility-levels.md §4) ──
 
     private static User Player(string name, Guid? id = null)
     {
@@ -146,6 +131,7 @@ public sealed class TitleDetailDrawerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-021")]
     public void AGemRungGroupsItsHoldersByLevelStrongestFirst()
     {
         var drawer = OpenWithHolders("[P.B] DIAMOND", new TitleHoldersRecord(new[]
@@ -160,8 +146,6 @@ public sealed class TitleDetailDrawerTests : ComponentTestBase
             var heads = drawer.FindAll(".title-lvl-head .title-lvl-name").Select(h => h.TextContent).ToArray();
             Assert.Equal(new[] { "LV.5", "LV.4", "LV.3", "LV.2", "LV.1" }, heads);
 
-            // Membership: 17,841 stands on LV.5, 17,641 on LV.4, 17,050 on LV.1 — and the two
-            // empty rungs in between stay drawn, because the gaps are part of the answer.
             var groups = drawer.FindAll(".title-lvl");
             Assert.Contains("Top", groups[0].TextContent);
             Assert.Contains("Mid", groups[1].TextContent);
@@ -171,10 +155,9 @@ public sealed class TitleDetailDrawerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-021")]
     public void AHolderWhoOutranTheStandingSetClampsIntoTheGem()
     {
-        // Stats already say ALEXANDRITE while the standing set still says DIAMOND — the holder
-        // renders on this gem's top rung rather than vanishing into a level that isn't drawn.
         var drawer = OpenWithHolders("[P.B] DIAMOND", new TitleHoldersRecord(new[]
         {
             new TitleHolder(Player("Outran"), 19_050.00)
@@ -188,6 +171,7 @@ public sealed class TitleDetailDrawerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-021")]
     public void ThePoolPrintsWholeBesideEachName()
     {
         var drawer = OpenWithHolders("[P.B] DIAMOND", new TitleHoldersRecord(new[]
@@ -195,12 +179,12 @@ public sealed class TitleDetailDrawerTests : ComponentTestBase
             new TitleHolder(Player("Someone"), 17_641.20)
         }, 0));
 
-        // N0 — decimals are a PUMBILITY-section feature, and this drawer is not that section.
         drawer.WaitForAssertion(() =>
             Assert.Equal("17,641", drawer.Find(".title-lvl-pool").TextContent));
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-018")]
     public void OnlyTheViewersOwnRowIsMarked()
     {
         var meId = Guid.NewGuid();
@@ -212,8 +196,6 @@ public sealed class TitleDetailDrawerTests : ComponentTestBase
 
         drawer.WaitForAssertion(() =>
         {
-            // One marker in the whole list: the viewer's entry. The rung rows never highlight —
-            // three marked things (the stand block, the rung, the entry) is a lot of highlighting.
             var mine = Assert.Single(drawer.FindAll(".olb-row-me"));
             Assert.Contains("Me", mine.TextContent);
             Assert.DoesNotContain("olb-row-me",
@@ -222,9 +204,9 @@ public sealed class TitleDetailDrawerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-021")]
     public void AGemRungsProgressBarWearsTheRungsItClimbsThrough()
     {
-        // The DIAMOND bar spans 16,000 → 17,000 — PLATINUM's four interior levels tick it.
         var drawer = OpenWithHolders("[P.B] DIAMOND", new TitleHoldersRecord(Array.Empty<TitleHolder>(), 0));
 
         Assert.Equal(4, drawer.FindAll(".pmb-lvl-tick").Count);

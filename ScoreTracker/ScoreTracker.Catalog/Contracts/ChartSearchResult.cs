@@ -8,11 +8,6 @@ namespace ScoreTracker.Catalog.Contracts;
 public sealed record ChartSearchResultPage(IReadOnlyList<ChartSearchResult> Results, int TotalCount,
     ChartSearchFacetCounts? FacetCounts = null);
 
-/// <summary>
-///     Result-set distributions for the enum facets (the drawer's count annotations):
-///     how the CURRENT filtered set breaks down per value. Free-text facets never get
-///     counts — that is where count cost hides.
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed record ChartSearchFacetCounts(
     IReadOnlyDictionary<ChartType, int> Types,
@@ -28,10 +23,6 @@ public sealed record ChartSearchFacetCounts(
     IReadOnlyDictionary<string, int>? Versions = null,
     IReadOnlyDictionary<Channel, int>? Channels = null);
 
-/// <summary>
-///     The mix's real extents for the range facets, so a slider's travel matches the
-///     catalogue instead of a guessed span. Null where nothing in the mix carries the value.
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed record ChartSearchRanges(
     int? BpmMin, int? BpmMax,
@@ -40,11 +31,6 @@ public sealed record ChartSearchRanges(
     int? DurationSecondsMin, int? DurationSecondsMax,
     double? ScoringLevelMin, double? ScoringLevelMax);
 
-/// <summary>
-///     ScoringLevel is the difficulty-signal sort: score-derived scoring level for
-///     Phoenix-family results, Community Vote average for XX-and-older results — vote data
-///     never orders modern results, tiebreaks included.
-/// </summary>
 public enum ChartSearchSort
 {
     Level,
@@ -68,11 +54,6 @@ public enum ChartScoreStateFilter
     Failed
 }
 
-/// <summary>
-///     One chart in the searched mix, with its community and personal overlays. DebutMix is
-///     the chart's own origin (it rides every appearance), which is what powers the
-///     newest-content sort without needing a cross-mix scope.
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed record ChartSearchResult(
     Chart Chart,
@@ -88,20 +69,9 @@ public sealed record ChartSearchResult(
     int PgCount,
     ChartSearchMyState? My);
 
-/// <summary>A granular piucenter badge with its English display name; the UI localizes DisplayName.</summary>
 [ExcludeFromCodeCoverage]
 public sealed record ChartBadge(string Key, string DisplayName, BadgeCategory? Category);
 
-/// <summary>
-///     The signed-in visitor's best on this chart, family-shaped: Phoenix fields for
-///     Phoenix-family mixes, Legacy fields for XX and older — never both.
-///     <para>
-///         Judgements describe the play that produced the current best, and are null wherever
-///         that play's breakdown was never observed: manual and CSV entries never carry one,
-///         and an import only attaches one when the producing play was still on the
-///         recently-played list. Dense on Phoenix 2, thin on Phoenix, absent on legacy.
-///     </para>
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed record ChartSearchMyState(
     int? PhoenixScore,

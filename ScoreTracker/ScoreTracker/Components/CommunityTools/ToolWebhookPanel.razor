@@ -4,19 +4,9 @@
 @using ScoreTracker.CommunityTools.Contracts.Commands
 @using ScoreTracker.SharedKernel.Enums
 
-@* Its own section rather than a block inside general settings: a maker sets a name once and comes
-   back to the delivery config, and burying the second inside the first made them save both to
-   change either.
-
-   "Nothing" leads the list and collapses everything under it. A tool that receives nothing has no
-   URL, no header, and no mixes to pick — showing those anyway asks the maker to decide things that
-   do not apply to them. *@
-
 <div class="ct-cards">
     <ConsoleCard Title=@L["Delivery"].Value Class="ct-card-wide"
                  Hint='@L["What arrives when one of your players imports. Nothing is a fine answer — plenty of tools just poll."].Value'>
-        @* A button group with one line under it, the way the tier list picks its type. Four radios
-           each carrying a sentence made the mode choice the loudest thing on the page. *@
         <MudButtonGroup OverrideStyles="false" Class="mb-2">
             @foreach (var option in Modes)
             {
@@ -27,10 +17,6 @@
             }
         </MudButtonGroup>
         <MudText Typo="Typo.body2" Style="opacity:.75;">@ModeDescription(_mode)</MudText>
-        @* Said rather than suppressed (docs/design/import-restart-recovery.md §8): a restart
-           mid-import is replayed when the app comes back, which re-sends that import's delivery.
-           Suppressing the replay instead would mean a tool silently missing an import PIU Scores
-           recovered — invisible on both sides — where a duplicate is visible and cheap to handle. *@
         @if (_mode != WebhookMode.None)
         {
             <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true" Class="mt-2">
@@ -41,8 +27,6 @@
 
     @if (_mode != WebhookMode.None)
     {
-        @* Everything past this is about where a delivery goes, so none of it appears until there is
-           somewhere for it to go. *@
         <ConsoleCard Title=@L["Your API"].Value Class="ct-card-wide"
                      Hint='@L["The endpoint PIU Scores POSTs to when one of your players imports."].Value'>
             <MudTextField T="string" @bind-Value="_url" Label=@L["Your API"] MaxLength="500"
@@ -51,8 +35,6 @@
             @if (!string.IsNullOrWhiteSpace(_url))
             {
                 <div class="d-flex align-center gap-3 mt-3 flex-wrap">
-                    @* Verify uses the SAVED url, so an unsaved edit would check the old one and
-                       report a pass for an endpoint the maker is no longer pointing at. *@
                     <MudButton Variant="Variant.Outlined" Size="Size.Small"
                                Disabled="@(!CanVerify)" OnClick="VerifyWebhook">@L["Verify"]</MudButton>
                     @if (!CanVerify && Tool.HasVerificationSecret && HasUnsavedUrl)
@@ -88,12 +70,8 @@
 
     @if (_mode != WebhookMode.None && !string.IsNullOrWhiteSpace(_url))
     {
-        @* Two secrets, opposite directions, and the reason they can never be one value: the header
-           goes to their server on every call, so anyone who receives a delivery has read it. *@
         <ConsoleCard Title=@L["Request Header"].Value
                      Hint='@L["This header is sent verbatim on every delivery and on the verification call. Check it in your handler and reject anything without it. Stored encrypted, because it has to be sent."].Value'>
-            @* The name is ours. A maker choosing it was a decision with no right answer standing
-               between them and the one that matters. *@
             <MudText Typo="Typo.body2" Class="mb-2">
                 <code>@WebhookContract.OutboundHeader</code>
             </MudText>
@@ -204,31 +182,18 @@
     private WebhookMode _mode = WebhookMode.None;
     private string _url = string.Empty;
 
-    // Never populated from the record — neither secret's value travels. Blank means "keep stored".
     private string _headerValue = string.Empty;
     private string _verificationSecret = string.Empty;
 
-    // Shown once, right after Generate, so it can be copied into a handler. Dropped on save.
     private string? _generated;
     private HashSet<MixEnum> _mixes = new();
     private bool _verifying;
-    /// <summary>
-    ///     A password box standing empty beside a value that already exists reads as "it is gone".
-    ///     So a set secret shows as set, and changing it is a decision you make first.
-    /// </summary>
     private bool _changingHeader;
 
     private bool _changingSecret;
 
-    /// <summary>
-    ///     Whether the box holds something the server has not been told about. Compared as URLs
-    ///     rather than as text: the saved value has been through <see cref="Uri" />, which gives a
-    ///     bare host the trailing slash the maker didn't type — and reading that back as an unsaved
-    ///     edit would leave Verify permanently disabled for anyone whose endpoint is a bare host.
-    /// </summary>
     private bool HasUnsavedUrl => !SameTarget(Tool.WebhookUrl, _url);
 
-    /// <summary>Everything the request needs, on the server's side of the save.</summary>
     private bool CanVerify => !_verifying
                               && Tool.HasVerificationSecret
                               && !string.IsNullOrWhiteSpace(Tool.WebhookUrl)
@@ -258,7 +223,6 @@
         _ => L["Nothing"].Value
     };
 
-    /// <summary>One line, under the group, for whichever is selected.</summary>
     private string ModeDescription(WebhookMode mode) => mode switch
     {
         WebhookMode.ScorePush => L["The scores themselves, 100 per delivery, with a next link when there are more."].Value,
@@ -278,13 +242,6 @@
     private bool SessionModeLocked =>
         Tool.ConnectedPlayers > 0 && Tool.WebhookMode != WebhookMode.PiuGameSession;
 
-    /// <summary>
-    ///     Reloads the boxes from the record when the tool changes and after each save, not on every
-    ///     re-render — re-seeding on every render would throw away anything typed since.
-    ///     What it deliberately leaves alone is the two things on screen that came from a button
-    ///     rather than from the record: the verify outcome and the generated secret. Both are shown
-    ///     once, and both arrive alongside a save, so clearing them here erased them on sight.
-    /// </summary>
     protected override void OnParametersSet()
     {
         if (_loadedFor == Tool.Id) return;
@@ -297,10 +254,6 @@
         _mixes = Tool.Mixes.ToHashSet();
     }
 
-    /// <summary>
-    ///     Fills the box and shows the value once, because a maker cannot put a secret in their
-    ///     handler if they never see it — and we keep only a hash after Save.
-    /// </summary>
     private void GenerateSecret()
     {
         _generated = WebhookVerificationSecret.New();
@@ -320,10 +273,6 @@
         if (!_mixes.Add(mix)) _mixes.Remove(mix);
     }
 
-    /// <summary>
-    ///     Validates before sending anything: these are two commands, and a throw on the second
-    ///     leaves the first committed.
-    /// </summary>
     private async Task Save()
     {
         var problem = ValidationProblem();
@@ -333,16 +282,11 @@
             return;
         }
 
-        // A save can withdraw the proof — changing the URL or the secret clears it — so last time's
-        // "Verified" must not survive the thing that invalidated it.
         _verifyResult = null;
 
         try
         {
-            // Before the webhook command, so entering session mode can see the header it requires.
             await Mediator.Send(new SetToolOutboundHeaderCommand(Tool.Id, _headerValue));
-            // Only when they typed one: this command clears verification, and sending it on every
-            // save would un-verify a working webhook every time the maker edits a mix chip.
             if (!string.IsNullOrWhiteSpace(_verificationSecret))
                 await Mediator.Send(new SetToolVerificationSecretCommand(Tool.Id, _verificationSecret));
             await Mediator.Send(new SetToolWebhookCommand(Tool.Id, _mode,
@@ -350,7 +294,6 @@
         }
         catch (Exception e)
         {
-            // A domain exception's message is written for the person who tripped it.
             Snackbar.Add(e.Message, Severity.Error);
             await Refresh();
             return;
@@ -375,7 +318,6 @@
                 return L["\"{0}\" isn't a valid link. Include https://", _url].Value;
         }
 
-        // Nothing to say about the header: its name is ours now, so a value can never be missing one.
         return null;
     }
 
@@ -385,10 +327,6 @@
                && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp);
     }
 
-    /// <summary>
-    ///     Verifies the saved URL, not the one in the box — a maker who edits and presses Verify
-    ///     without saving would otherwise get a green tick for a URL we are not going to use.
-    /// </summary>
     private async Task VerifyWebhook()
     {
         _verifying = true;
@@ -398,7 +336,6 @@
             var result = await Mediator.Send(new VerifyToolWebhookCommand(Tool.Id));
             _verifyResult = result.Verified
                 ? L["Verified — deliveries are on."].Value
-                // The remote's own words. Ours would tell them nothing they can act on.
                 : L["Failed: {0}{1}", result.Reason ?? string.Empty,
                     result.StatusCode is null ? string.Empty : $" ({result.StatusCode})"].Value;
             await Refresh();

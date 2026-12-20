@@ -6,25 +6,6 @@ using Xunit.Abstractions;
 
 namespace ScoreTracker.ExplorationTests.LiveSite;
 
-/// <summary>
-///     Reconciles our Phoenix 2 title catalog (<see cref="Phoenix2TitleList" />) against the live
-///     my_page/title.php, which renders EVERY title — earned or not — by data-name, so one
-///     authenticated read is the whole catalog. Read-only (a GET of the title page).
-///     <para>
-///         <b>[Legacy] titles are deliberately excluded.</b> The site ports the Phoenix 1 titles
-///         into Phoenix 2 prefixed "[Legacy]"; we already carry the real Phoenix 1 list, so
-///         mirroring them would double every Phoenix title under a second mix (owner call).
-///     </para>
-///     <para>
-///         Report-only (a workbench probe, not a gate): asserts only that the crawl worked, then
-///         prints the diff for a human, because "missing" needs judgment. Masked tiers (all-"?"
-///         names the account hasn't revealed) are the total-PUMBILITY gems under a mask;
-///         the duplicate <c>LOVERS</c> data-names are our suffixed CO-OP titles. Only genuinely-new
-///         names are actionable, and their requirement text comes from the page's txt_w2 block.
-///         Run on demand:
-///         <c>dotnet test ScoreTracker/ScoreTracker.ExplorationTests/... --filter "FullyQualifiedName~Phoenix2TitleCatalogRecon"</c>
-///     </para>
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed class Phoenix2TitleCatalogReconTests : IClassFixture<PiuGameSessionFixture>
 {
@@ -56,24 +37,16 @@ public sealed class Phoenix2TitleCatalogReconTests : IClassFixture<PiuGameSessio
         var site = siteAll.Where(n => !IsLegacy(n)).Distinct().ToArray();
 
         var missingAll = site.Where(n => !ours.Contains(n)).ToArray();
-        // Masks (a title the account hasn't revealed renders as all "?") aren't new titles —
-        // they're the total-PUMBILITY gems under a different disguise. Bucket them apart so the
-        // actionable list is only genuinely-new names.
         var masked = missingAll.Where(IsMasked).OrderBy(n => n.Length).ToArray();
         var missing = missingAll.Where(n => !IsMasked(n)).OrderBy(n => n, StringComparer.Ordinal).ToArray();
         var stale = ours.Where(n => !site.Contains(n)).OrderBy(n => n, StringComparer.Ordinal).ToArray();
 
         _output.WriteLine($"Ours: {ours.Count}  |  Site non-Legacy: {site.Length}  |  [Legacy] skipped: {legacy.Length}");
         _output.WriteLine("");
-        // A new name is only actionable with its requirement text (the txt_w2 block) and its
-        // category color (colN) — pull the raw page once so both are in hand.
         var raw = await client.GetStringAsync("https://piugame.com/my_page/title.php", CancellationToken.None);
         var details = ExtractDetails(raw);
         string Req(string n) => details.TryGetValue(n, out var v) ? v.Requirement : "";
 
-        // Cross-version auto-grants ("...upon owning a Phoenix Version title") are the second
-        // porting mechanism next to [Legacy]: not earnable in Phoenix 2, just mirrored from a
-        // Phoenix 1 title we already track. Excluded for the same reason [Legacy] is (owner call).
         var crossVersion = missing.Where(n => IsCrossVersionPort(Req(n))).OrderBy(n => n, StringComparer.Ordinal).ToArray();
         var actionable = missing
             .Where(n => !IsCrossVersionPort(Req(n)) && !IsKnownDedup(n))
@@ -96,15 +69,11 @@ public sealed class Phoenix2TitleCatalogReconTests : IClassFixture<PiuGameSessio
         _output.WriteLine($"[Legacy] ports on the live page, excluded ({legacy.Length}):");
         foreach (var n in legacy) _output.WriteLine($"    {n}");
 
-        // The catalog was complete at the 2026-07-21 crawl (the only unmodeled live names are the
-        // two porting mechanisms, the masked [P.B] tiers, and the LOVERS dedup). So the actionable
-        // bucket is the signal: it goes red the day PIU ships a genuinely new, earnable title.
         Assert.True(actionable.Length == 0,
             $"Live title.php has {actionable.Length} new earnable title(s) to model: " +
             string.Join(" · ", actionable.Select(n => $"{n} ({Req(n)})")));
     }
 
-    // data-name -> (colN category class, requirement text) for every <li> on the title page.
     private static Dictionary<string, (string Col, string Requirement)> ExtractDetails(string html)
     {
         var result = new Dictionary<string, (string, string)>();
@@ -125,13 +94,9 @@ public sealed class Phoenix2TitleCatalogReconTests : IClassFixture<PiuGameSessio
 
     private static bool IsMasked(string name) => name.Length > 0 && name.All(c => c == '?');
 
-    // The site auto-grants these for owning the matching Phoenix 1 title — a cross-version port,
-    // not a Phoenix 2 achievement. Same category as [Legacy]; excluded for the same reason.
     private static bool IsCrossVersionPort(string requirement) =>
         requirement.Contains("Phoenix Version title", StringComparison.OrdinalIgnoreCase);
 
-    // The site ships three duplicate "LOVERS" data-names (the CO-OP play-count tiers); we model
-    // them suffixed as LOVERS (Silver/Gold/Platinum), so the deduped bare "LOVERS" is not new.
     private static bool IsKnownDedup(string name) =>
         string.Equals(name, "LOVERS", StringComparison.Ordinal);
 

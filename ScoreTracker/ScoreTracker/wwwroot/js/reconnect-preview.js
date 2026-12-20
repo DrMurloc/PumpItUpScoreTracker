@@ -1,14 +1,3 @@
-// Debug harness for the reconnect overlay (#components-reconnect-modal in App.razor).
-//
-// Ctrl+Alt+R  cycles the overlay through every state class Blazor can set.
-// Ctrl+Alt+X  clears it.
-//
-// The paused and resume-failed states only occur when the server parks a circuit, which
-// cannot be provoked on demand — this is the one way to see every state on a real page.
-// It forces the classes by hand, so it shows what each state looks like; it does not prove
-// the wiring. A real state change from Blazor overwrites whatever this set, and the classes
-// are plain CSS togglable from any devtools console, so shipping the shortcut exposes
-// nothing a visitor could not already do.
 (function () {
     var STATES = [
         ['components-reconnect-show'],
@@ -35,7 +24,6 @@
         i = (i + 1) % STATES.length;
         m.className = STATES[i].join(' ');
 
-        // Blazor fills these on a real outage; nothing fills them when the classes are forced.
         var attempt = document.getElementById('components-reconnect-current-attempt');
         var max = document.getElementById('components-reconnect-max-retries');
         if (attempt) attempt.innerText = '5';

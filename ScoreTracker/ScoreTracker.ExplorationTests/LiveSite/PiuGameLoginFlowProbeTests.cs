@@ -3,12 +3,6 @@ using Xunit.Abstractions;
 
 namespace ScoreTracker.ExplorationTests.LiveSite;
 
-/// <summary>
-///     Diagnostic probe for the piugame login flow: replays the login_check POST step by
-///     step and reports the response shape (status, redirect target, body markers, which
-///     cookies exist — never their values). Exists to answer "why did every authenticated
-///     live test start failing" without spelunking; it asserts nothing beyond HTTP success.
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed class PiuGameLoginFlowProbeTests
 {

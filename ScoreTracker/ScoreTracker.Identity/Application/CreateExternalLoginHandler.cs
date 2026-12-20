@@ -28,9 +28,6 @@ internal sealed class CreateExternalLoginHandler : IRequestHandler<CreateExterna
         await _user.CreateExternalLogin(request.UserId, request.LoginProviderName, request.ExternalId,
             cancellationToken);
 
-        // The mirror of the unlink event. Linking is the last step of ordinary onboarding — the
-        // community join and the server join both happen before there is an account to find — so
-        // without this the player waits for a nightly sweep they cannot trigger themselves.
         await _bus.Publish(new ExternalLoginAddedEvent(request.UserId, request.LoginProviderName),
             cancellationToken);
     }

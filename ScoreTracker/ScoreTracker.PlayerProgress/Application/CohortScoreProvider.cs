@@ -6,14 +6,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.PlayerProgress.Application;
 
-/// <summary>
-///     The bucket-cached cohort machinery behind score-quality percentiles, extracted from
-///     <see cref="ScoreQualitySaga" /> so bus-side consumers (the recap saga) can rank an
-///     explicit player instead of the current web user. Cache keys keep their historical
-///     "ScoreQualitySaga__" prefixes so both callers share one set of live entries — the
-///     half-level bucketing and per-chart caching are what keep cohort reads off the
-///     ledger (the 2026-07-10 incident fix); do not bypass this class for cohort scores.
-/// </summary>
 internal sealed class CohortScoreProvider
 {
     private readonly IMemoryCache _cache;
@@ -27,11 +19,6 @@ internal sealed class CohortScoreProvider
         _cache = cache;
     }
 
-    /// <summary>
-    ///     Half-level buckets let players of similar strength share cached cohorts and
-    ///     cohort scores; exact-level keys made every cache entry per-user, so each visitor
-    ///     paid for their own copy of the same near-identical ledger query.
-    /// </summary>
     public static double Bucket(double competitiveLevel)
     {
         return Math.Round(competitiveLevel * 2, MidpointRounding.AwayFromZero) / 2.0;
@@ -50,9 +37,6 @@ internal sealed class CohortScoreProvider
             }) ?? Array.Empty<Guid>();
     }
 
-    // Cohort score distributions are cached per chart (not per requested chart set) so
-    // overlapping pages — home recommendations, uploads, breakdowns — hit the same
-    // entries, and only genuinely unseen charts reach the ledger.
     public async Task<IReadOnlyDictionary<Guid, PhoenixScore[]>> GetCohortScoresByChart(MixEnum mix,
         ChartType chartType, double bucket, ISet<Guid> chartIds, CancellationToken cancellationToken)
     {
@@ -81,8 +65,6 @@ internal sealed class CohortScoreProvider
             var scores = fetched.TryGetValue(chartId, out var chartScores)
                 ? chartScores
                 : Array.Empty<PhoenixScore>();
-            // Charts nobody in the cohort has played are cached as empty so they don't
-            // re-trigger the ledger query on every page load.
             _cache.Set(CohortScoresKey(mix, chartType, bucket, chartId), scores, TimeSpan.FromHours(1));
             if (scores.Length > 0) result[chartId] = scores;
         }

@@ -10,10 +10,6 @@ public sealed record ScoreScreen(StepCount Perfects, StepCount Greats, StepCount
     private static readonly Random Random = new(1949);
     public int TotalCount => Perfects + Greats + Goods + Bads + Misses;
 
-    // The machine rounds DOWN: floor matched 2,268 of 2,277 real judgement-carrying records
-    // against the game's own score; ceiling matched only the 736 already-integral ones and read
-    // one point high everywhere else. The remaining handful sit one further point low, so the
-    // formula is exact to ±1 — never lean on it to call a grade boundary.
     public PhoenixScore CalculatePhoenixScore => !IsValid
         ? 0
         : (int)Math.Floor((.995 * (1.0 * Perfects + .6 * Greats + .2 * Goods + .1 * Bads) + .005 * MaxCombo) /
@@ -25,8 +21,6 @@ public sealed record ScoreScreen(StepCount Perfects, StepCount Greats, StepCount
     public int MissLoss => (int)(.995 * Misses / TotalCount * 1000000.0);
     public int ComboLoss => (int)(.005 * (TotalCount - MaxCombo) / TotalCount * 1000000.0);
 
-    // Public so the score calculator page can emit the exact same table to its script —
-    // the calories → arrows-pressed estimate is owner-verified and must not fork.
     public static readonly IReadOnlyDictionary<int, int> EstimatedNoteCountThresholds =
         new Dictionary<int, int>
         {
@@ -51,9 +45,6 @@ public sealed record ScoreScreen(StepCount Perfects, StepCount Greats, StepCount
 
     public double? EstimatedSteps => Calories == null ? null : Calories / CaloriesPerStep;
 
-    // Strictest first, so the first rule the run satisfies is the plate it earned. The table
-    // lives beside the enum because the stage-break solver reads the same rule from the other
-    // side — which plate a run broke — and two copies of a cutoff drift.
     public PhoenixPlate PlateText
     {
         get

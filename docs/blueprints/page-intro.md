@@ -1,6 +1,6 @@
 # Page intro - blueprint
 
-> A blueprint is a feature proven in Astrid, described for building here. It is not a spec: on the branch that
+> A blueprint is a feature designed for PIU Scores and not built yet. It is not a spec: on the branch that
 > builds the feature, its draft requirements become the feature's spec (docs/SPECS.md), and that PR deletes this file.
 
 ## What it is, for PIU
@@ -24,51 +24,40 @@ Whichever way it ends, the first visit is over for good. **Replay** on the Accou
 per intro. The intro stands between the player and the page only until they press a button, and it never comes
 up over a loading page.
 
-## How it works in Astrid
+## How it works
 
-**The parts.** These live in Astrid's Web host, under `Components/Onboarding/`:
-- **`Tour`, `TourStep`**: one tour as data. Its route, its stops in order (each an anchor word, a title and
-  words) and the one setting its end marks completed. Every tour's copy is a list of strings in code, so it is
-  unit-tested like any other string.
-- **`TourState`**: the tour on screen, scoped to one circuit. It knows the pending tour, the active one, the stop
-  index, the tips left behind, and a "placed" signal the intro card waits on.
-- **`TourHost`**: draws the dim, the spotlight, the callout and the tip dots. It sits once in the shared layout.
-- **The intro card per page**, for example `<Area>Intro.razor(.cs)`. It is a plain overlay, deliberately
-  not a MudDialog: MudDialog's dim left at once while the tour's dim was still fading in, so the page flashed
-  lit between the two. The card raises one pick, Skip or Show me around, and the page decides what follows.
-- **`PageFade` / `PageFadeOverlay`**: a cover over the main content that carries a person from one first-visit
-  screen to the next, and from a card into a tour on another page of the same layout.
+**The parts.**
+- **The tour as data.** Its route, its stops in order (each an anchor word, a title and words) and the one
+  setting its end marks completed. Every tour's copy is a list of strings in code, so it is unit-tested like any
+  other string.
+- **The tour's state.** Whether a tour is pending or running, the stop it is on, the tips left behind, and a
+  "placed" signal the intro card waits on.
+- **The tour on screen.** The dim, the spotlight, the callout and the tip dots.
+- **The intro card.** It is a plain overlay, deliberately not a MudDialog: a MudDialog's dim leaves at once while
+  the tour's dim is still fading in, so the page would flash lit between the two. The card raises one pick, Skip
+  or Show me around, and the page decides what follows.
 - **`wwwroot/js/tour.js`**: everything geometric. It finds the stop's `[data-tour~="word"]` elements, scrolls
   them into view, draws one spotlight around them, and places the callout under, above, beside or pinned to the
   window's foot. It keeps keyboard focus in the callout, lets wheel and touch scrolling through the dim, and
   waits 5 seconds for an anchor that has not shown.
-- **The pure card rules**, in the Web application project's `Findings/Intro/`. Which tour to pick and the
-  card's words are worked out from facts handed in, and tested without a browser.
+- **The pure card rules.** Which tour to pick and the card's words are worked out from facts handed in, and tested
+  without a browser.
 
-**The data.** Each intro has one per-person UI setting, `<Area>__IntroCompleted`, which reads as completed when
-it holds `true` (case and spaces ignored). It goes through Astrid's per-person settings port (`IUserUiSettings`:
-get, set, clear) and is listed in `Theming/UiSettingKeys.cs`. The Account page's settings component lists one
-Replay row per intro. Replay clears that one key and opens the page, and opens it anyway when the clear fails.
+**The data.** Each intro has one per-player UI setting, `<Area>__IntroCompleted`, which reads as completed when
+it holds `true` (case and spaces ignored). The Account page lists one Replay row per intro. Replay clears that one
+key and opens the page, and opens it anyway when the clear fails.
 
 **The flow.** The page draws its answer, then reads the key. When the key is unset, the card comes up. Skip or
-Escape writes the key. Show me around asks `TourState` for the tour. The card keeps its dim until the first stop
-is placed, or for at most 3 seconds, so the page is never seen lit between the two dims. Done, Skip, Escape or
-leaving the page writes the key. A reload or a script failure ends the tour without writing it, so the card
-comes back next time. Done leaves tips. A tour never presses, saves or sends anything on the page.
+Escape writes the key. Show me around starts the tour. The card keeps its dim until the first stop is placed, or
+for at most 3 seconds, so the page is never seen lit between the two dims. Done, Skip, Escape or leaving the page
+writes the key. A reload or a script failure ends the tour without writing it, so the card comes back next time.
+Done leaves tips. A tour never presses, saves or sends anything on the page.
 
-**The doctrine.** Astrid's UI rules hold the pattern in plain words:
-- **The first visit:** the pattern above, with a one-audience variant - an intro card over the page itself, then
-  one tour - which is the one PIU needs.
-- **Onboarding:** anchors are words in `data-tour`, never CSS classes; stop copy is data; an intro two pages share
-  lives in the layout they share.
-- **Two rules about words on a page:** no explanatory prose on a working surface, and introduce a concept in the
-  intro and never redefine it in a tooltip.
-
-**Tests in Astrid:**
-- Unit tests over each tour's data and `TourState`.
-- bUnit over each card and the host.
-- One Playwright fixture per first visit, for what only a browser shows: the dims handing over with no lit
-  frame, the spotlight landing on each anchor, and focus staying in the callout.
+**The doctrine,** in plain words:
+- **The first visit:** an intro card over the page itself, then one tour.
+- **Onboarding:** anchors are words in `data-tour`, never CSS classes; stop copy is data; an intro several pages
+  share lives in the component they share.
+- **Words on a page:** a concept is introduced in the intro and never redefined in a tooltip.
 
 The anchor contract, the anchor map and its ratchets are written up for PIU in **page-anchors.md**. This
 blueprint builds on them and does not restate them.
@@ -87,9 +76,10 @@ blueprint builds on them and does not restate them.
 - **Storage.** The settings land in `scores.UserSettings`, which Identity owns and account deletion already
   purges. No migration and no purge-manifest change.
 
-**No shared layout to lean on.** This is the largest difference from Astrid. In PIU every navigation is a full
-document load (enhanced navigation is off), and each page declares its own circuit. So:
-- There is no `TourHost` in a layout and no fade between pages: a tour can only run on the page it started on.
+**No shared layout to lean on.** In PIU every navigation is a full document load (enhanced navigation is off), and
+each page declares its own circuit. So:
+- Nothing of the tour sits in a layout, and nothing fades between pages: a tour can only run on the page it
+  started on.
 - `PageIntro` is placed by the page itself, inside its own markup. A page passes it the intro and a `Ready` flag
   that turns true once its answer has drawn.
 - Several pages that share an intro place it in the component they share. For PUMBILITY that is
@@ -123,12 +113,11 @@ And deciding after render keeps the card out of what crawlers and the no-script 
 - **Where the copy lives.** A tour's stops hold their English text in code, and PIU's English text is its
   resource key, so that text is the key.
 - **How it is rendered.** `PageIntro` renders `L[step.Title]` and `L[step.Words]`, so the copy stays data and is
-  testable, as Astrid's is.
+  testable.
 - **Adding keys.** New keys land in every resx in alphabetical position, under `ResxKeysAreStoredAlphabetically`
   and `LocalizationKeyTests`, Murloc included. They follow each `LOCALIZATION-<locale>.md` glossary.
   `PUMBILITY`, `Perfect Game` and the judgment names stay as the glossaries keep them.
-- **Fills.** The only fill v1 needs is the mix name, which a stop puts in through a `{0}` placeholder. This
-  replaces Astrid's `{team}` fill.
+- **Fills.** The only fill v1 needs is the mix name, which a stop puts in through a `{0}` placeholder.
 - **Layout room.** Design for +40% text (UX rule 7): the callout grows to fit its words and never truncates.
 
 **Colors: MixThemes tokens only.**
@@ -148,7 +137,7 @@ And deciding after render keeps the card out of what crawlers and the no-script 
 
 **The shell and the phone.**
 - **The dim covers the static shell too.** The header and the bottom nav are server-rendered HTML outside the
-  circuit, so the dim is a fixed, window-sized layer above them, as Astrid's covers its header and bottom bar.
+  circuit, so the dim is a fixed, window-sized layer above them.
 - **Thumbs first (UX rule 10).** On a phone the card's buttons sit in the bottom third, and a callout that
   fits neither under nor over its stop pins to the window's foot, above where the bottom nav and any page dock
   sit at rest.
@@ -173,8 +162,7 @@ And deciding after render keeps the card out of what crawlers and the no-script 
   - Replay lives on Account.
 - **Rule 1 holds unchanged.** The answer is already drawn under the card, so the card adds no explanation
   above the fold. It sits over the answer until one press.
-- **Astrid's "no explanatory prose on a working surface" is not adopted wholesale.** That is an open decision
-  below.
+- **"No explanatory prose on a working surface" is not adopted as a rule.** That is an open decision below.
 - **CLAUDE.md's UI conventions** get one bullet for the machine-held parts: `L[...]` for every word, the key
   shape, `page-intro.css` at zero literals, and anchors per page-anchors.md.
 - **CODE-MAP.md** gets `Components/Onboarding/`.
@@ -492,7 +480,7 @@ Your bar, the section's tabs, and one stop for the page it runs on, the same for
 4. **The card.** `PageIntro` reads the key after first render, waits for `Ready`, shows the card, and
    handles Skip, Escape and Next into How it works, as a plain overlay. Add `page-intro.css` with its
    `UiColorTokenTests` scan, and bUnit tests.
-5. **The tour.** Port `tour.js` (the spotlight, placement, focus trap, scroll-through, 5-second wait and
+5. **The tour.** Write `tour.js` (the spotlight, placement, focus trap, scroll-through, 5-second wait and
    3-second hold). Add the callout and the endings, with bUnit tests on the interop calls.
 6. **Tips.** Dots after Done, one open tip, and Hide these tips.
 7. **Replay.** The First visits block on Account's Profile tab, rendered from `PageIntros`, with bUnit tests.
@@ -525,7 +513,7 @@ the story while the calculator stays the reference.
 1. **Show a new intro to every existing player once, or only to new ones?** Recommendation: everyone, once.
    Skip is one press, and PIU has no reliable "new account" signal: `Universal__SetupCompleted` is absent on
    every account older than `/Setup`.
-2. **Adopt Astrid's "no explanatory prose on a working surface"?** Recommendation: not wholesale. Adopt rule 15
+2. **Adopt "no explanatory prose on a working surface" as a rule?** Recommendation: not wholesale. Adopt rule 15
    (introduce once, never redefine in a tooltip) now. Keep the existing lines, such as Your bar's "Nothing
    counts until it beats this", and decide per page as its intro lands whether a line moves into the intro.
 3. **Replay for visitors who are not signed in.** `/Account` is signed-in only. Recommendation: none in v1, so
@@ -538,18 +526,15 @@ the story while the calculator stays the reference.
    open on touch. Recommendation: keep the dots for the visit only, opening on tap, and drop them in the field
    test if they read as noise.
 
-## Not ported
+## Left out
 
-- **The roster greeting, the role views and "Not quite right?"** Astrid greets a person by name, role and team,
-  and picks a tour per audience. PIU has one audience per page (players), so every intro is the one-audience
-  variant: one card, one tour.
-- **Cross-page tours and the page fade between pages.** Astrid's "Tour the X page" and its fade under a
-  shared layout ride one circuit across a navigation. PIU's every navigation is a full document load, so a
-  tour runs on its own page, and the only fade is inside the card, into How it works.
-- **The scripted demo.** Astrid plays a fake AI answer at one stop, with Next and Back held while it plays.
-  No PIU page needs one yet, and it is the most fragile part of the engine.
-- **Examples drawn on the page before something has happened.** Astrid fills empty spots with marked fake
-  data. A PUMBILITY intro for a player with no scores is tempting, but the marking Astrid uses, a dashed edge,
-  is already owner-locked state language on PIU's cards. It waits for its own design.
-- **The help box's Show me ring, the lesson inventories and the control budget.** These belong to the help
-  assistant and to page-anchors.md, not to this feature.
+- **A greeting by name, and a tour per audience.** PIU has one audience per page (players), so every intro is one
+  card and one tour.
+- **Tours across pages, and a fade between pages.** Every navigation in PIU is a full document load, so a tour
+  runs on its own page, and the only fade is inside the card, into How it works.
+- **A scripted demo at a stop.** No PIU page needs one yet, and it would be the most fragile part of the engine.
+- **Example data drawn into empty spots.** A PUMBILITY intro for a player with no scores is tempting, but the
+  obvious marking for it, a dashed edge, is already owner-locked state language on PIU's cards. It waits for its
+  own design.
+- **The help box's Show me ring and its lesson checks.** These belong to the help assistant and to
+  page-anchors.md, not to this feature.

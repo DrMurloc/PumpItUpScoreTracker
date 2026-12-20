@@ -27,9 +27,6 @@ public sealed class TierListsApiShapeTests
         };
     }
 
-    // The controller dispatches the fallback-aware tier list query so it can serve the RAW
-    // per-mix list (discarding provisional Phoenix-1 stand-ins) — the API never silently swaps
-    // Phoenix data into a Phoenix2 response.
     private void SetupTierList(TierListResult result)
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetTierListWithFallbackQuery>(), It.IsAny<CancellationToken>()))
@@ -37,6 +34,7 @@ public sealed class TierListsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-017")]
     public async Task PassCountTierListPreservesResponseShapeAndFiltersUnknownCharts()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -44,7 +42,6 @@ public sealed class TierListsApiShapeTests
         SetupTierList(new TierListResult(new[]
         {
             new SongTierListEntry(Name.From("Pass Count"), ApiTestData.ChartId1, TierListCategory.Easy, 1),
-            // chart not in the requested type/level folder — the endpoint filters it out
             new SongTierListEntry(Name.From("Pass Count"), ApiTestData.ChartId2, TierListCategory.Hard, 2)
         }, false));
 
@@ -72,8 +69,6 @@ public sealed class TierListsApiShapeTests
             """, result);
     }
 
-    // --- Mix parameter (additive, Phoenix 2): default Phoenix permanently; Phoenix/Phoenix2 only.
-
     private async Task<IActionResult> CallEndpoint(string endpoint, string? mixString)
     {
         return endpoint switch
@@ -90,6 +85,8 @@ public sealed class TierListsApiShapeTests
     [InlineData("passcount", "Pass Count")]
     [InlineData("popularity", "Popularity")]
     [InlineData("scores", "Scores")]
+    [Trait("Verifies", "APICONV-001")]
+    [Trait("Verifies", "CTIER-017")]
     public async Task TierListEndpointsOmittingMixRequestPhoenix(string endpoint, string tierListName)
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -113,6 +110,7 @@ public sealed class TierListsApiShapeTests
     [InlineData("passcount", "Pass Count")]
     [InlineData("popularity", "Popularity")]
     [InlineData("scores", "Scores")]
+    [Trait("Verifies", "CTIER-017")]
     public async Task TierListEndpointsThreadPhoenix2MixIntoQueries(string endpoint, string tierListName)
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -166,12 +164,11 @@ public sealed class TierListsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-017")]
     public async Task Phoenix2ProvisionalFallbackIsServedAsEmptyRawList()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { ApiTestData.Chart1 });
-        // The site UI badges this Phoenix-1 stand-in; the API must serve the raw (still empty)
-        // Phoenix 2 list instead, so integrations don't see content flip once P2 votes exist.
         SetupTierList(new TierListResult(new[]
         {
             new SongTierListEntry(Name.From("Pass Count"), ApiTestData.ChartId1, TierListCategory.Easy, 1)
@@ -185,6 +182,8 @@ public sealed class TierListsApiShapeTests
     [Theory]
     [InlineData("XX")]
     [InlineData("banana")]
+    [Trait("Verifies", "APICONV-001")]
+    [Trait("Verifies", "CTIER-017")]
     public async Task TierListEndpointsRejectUnsupportedMixWithOptionsMessage(string mix)
     {
         foreach (var endpoint in new[] { "officialscores", "passcount", "popularity", "scores" })

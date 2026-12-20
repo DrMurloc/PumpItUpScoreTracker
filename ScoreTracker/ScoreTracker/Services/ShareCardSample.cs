@@ -5,21 +5,8 @@ using ScoreTracker.Web.Components;
 
 namespace ScoreTracker.Web.Services;
 
-/// <summary>
-///     The dialog's example (design doc §10): real jackets off the live list, each wearing a
-///     scripted state, so every option in the dialog is visible in the example at once — a
-///     Perfect Game for the color modes' glow, a pass in each Top 50 pool, a broken run, a To Do,
-///     a pass carried from another mix, a bare chart. The owner had to fish across pages to see
-///     how a download would come out; the example now guarantees the variety itself.
-///     <para>
-///         Nothing here reads the player's record. The values are stage props chosen so their
-///         grades resolve honestly under either Phoenix mix; a legacy mix, which carries no
-///         Phoenix number, keeps the states and drops the numbers.
-///     </para>
-/// </summary>
 public static class ShareCardSample
 {
-    /// <summary>At most six tiles — the renderer ingests every jacket it is handed (design doc §6).</summary>
     public const int Size = 6;
 
     public static IReadOnlyList<ShareCardComposer.TileFacts> Facts(IReadOnlyList<Chart> charts, MixEnum mix,

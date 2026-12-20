@@ -40,9 +40,6 @@ internal sealed class EFRivalInviteCodeRepository : IRivalInviteCodeRepository
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
 
-        // Codes are drawn at random, so a collision is rare rather than impossible. Reporting it
-        // lets the caller draw again; silently reusing somebody else's code would hand a stranger
-        // the wrong person's invite.
         var taken = await database.Set<RivalInviteCodeEntity>()
             .AnyAsync(c => c.Code == code && c.UserId != userId, cancellationToken);
         if (taken) return false;

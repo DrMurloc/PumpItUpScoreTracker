@@ -5,10 +5,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     A failed run's stored error: the exceptions first, then only this codebase's frames, so the
-///     line that names what failed survives the column's 2,000-character cut.
-/// </summary>
 public sealed class FailureTextTests
 {
     private static Exception Caught(Action action)
@@ -38,6 +34,7 @@ public sealed class FailureTextTests
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-014")]
     public void EveryExceptionIsNamedBeforeAnyFrame()
     {
         var lines = FailureText.Of(Caught(ParseThenWrap)).Split('\n');
@@ -47,6 +44,7 @@ public sealed class FailureTextTests
     }
 
     [Fact]
+    [Trait("Verifies", "SWEEP-014")]
     public void OnlyThisCodebasesFramesAreKept()
     {
         var frames = FailureText.Of(Caught(ParseThenWrap)).Split('\n').Skip(2).ToArray();

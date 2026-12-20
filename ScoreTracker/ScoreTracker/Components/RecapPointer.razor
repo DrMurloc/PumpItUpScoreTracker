@@ -7,9 +7,6 @@
 @inject ICurrentUserAccessor CurrentUser
 @inject IUiSettingsAccessor UiSettings
 
-@* One-time Phoenix Recap pointer: shows once per user, only after their recap row
-   exists. No expiry cutoff yet — set one when the Phoenix 2 launch date is known
-   (docs/design/phoenix-season-recap.md). *@
 <MudDialog @bind-Visible="_showRecapPopup">
     <DialogContent>
         <MudText Typo="Typo.h5">@L["Your Phoenix Story is ready"]</MudText>
@@ -25,7 +22,6 @@
 </MudDialog>
 
 @code {
-    // The key users' shown-flags are already stored under — never rename it.
     private const string RecapPopupKey = "MainLayout__PhoenixRecapPopupShown";
     private Guid? _userId;
     private bool _showRecapPopup;
@@ -34,7 +30,6 @@
     {
         if (!CurrentUser.IsLoggedIn) return;
         _userId = CurrentUser.User.Id;
-        // Only pester players whose recap actually exists; the flag flips on first show.
         var hasRecap = await Mediator.Send(new GetPlayerRecapQuery(CurrentUser.User.Id)) != null;
         var recapShown = await UiSettings.GetSetting(RecapPopupKey);
         if (hasRecap && string.IsNullOrWhiteSpace(recapShown))

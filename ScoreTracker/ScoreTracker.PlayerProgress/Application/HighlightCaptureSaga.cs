@@ -19,17 +19,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.PlayerProgress.Application;
 
-/// <summary>
-///     The session-snapshot orchestrator (design doc revision 2). The ONLY consumer of
-///     the raw score event on the progression side: it computes the highlight flags and
-///     folder lamps, then dispatches the rating step and the title step in-process and
-///     in order, merges their outputs (rating/title milestones, the CompetitiveImprover
-///     flag, per-title progress deltas), and publishes ONE
-///     <see cref="ScoreHighlightsCapturedEvent" /> that the Discord card renders from —
-///     ALWAYS, even with zero flags: each step is failure-isolated, and a failed step
-///     just means its card section is absent. Ordering comes from pipeline shape, not
-///     racing consumers (ADR-001 doctrine).
-/// </summary>
 internal sealed class HighlightCaptureSaga : IConsumer<PlayerScoresUpdatedEvent>,
     IConsumer<UserWeeklyChartsProgressedEvent>,
     IRequestHandler<GetScoreHighlightsQuery, IEnumerable<ScoreHighlightRecord>>,
@@ -73,12 +62,6 @@ internal sealed class HighlightCaptureSaga : IConsumer<PlayerScoresUpdatedEvent>
         _logger = logger;
     }
 
-    /// <summary>
-    ///     Weekly-board placement changes become milestones (the gold rows on the
-    ///     Sessions page). SessionId stays null — weekly registration rides its own
-    ///     eligibility flow (import completion / photo submission), not the score
-    ///     batches, so there is no batch session to attribute it to.
-    /// </summary>
     public async Task Consume(ConsumeContext<UserWeeklyChartsProgressedEvent> context)
     {
         var e = context.Message;
@@ -100,9 +83,6 @@ internal sealed class HighlightCaptureSaga : IConsumer<PlayerScoresUpdatedEvent>
         var writes = new List<ScoreHighlightWrite>();
         var lamps = new List<PlayerMilestoneWrite>();
 
-        // Hoisted out of ComputeFlags: the Hardmode step below writes highlight rows too, and a
-        // row it has to CREATE needs the chart's level. Loading it twice would be two reads of
-        // the same charts in one batch.
         CaptureData? captured = null;
 
         if (!e.Mix.UsesLegacyScoring() && e.Changes.Any())
@@ -113,12 +93,8 @@ internal sealed class HighlightCaptureSaga : IConsumer<PlayerScoresUpdatedEvent>
             }
             catch (Exception ex)
             {
-                // Capture must never cost the announcement: publish the changes
-                // un-flagged and let the page read whatever the table has.
                 _logger.LogError(ex, "Highlight capture failed for user {UserId} ({Mix}) — publishing un-flagged",
                     e.UserId, e.Mix);
-                // `writes` was never reassigned on the throwing path — only the
-                // by-reference collections the compute mutated need clearing.
                 flags.Clear();
                 details.Clear();
                 lamps.Clear();
@@ -135,15 +111,8 @@ internal sealed class HighlightCaptureSaga : IConsumer<PlayerScoresUpdatedEvent>
                 l.Title, l.Detail))
             .ToList();
         var titleProgress = (IReadOnlyList<TitleProgressDelta>)Array.Empty<TitleProgressDelta>();
-        // Declared out here so a failed Hardmode step leaves it at None and every reader below
-        // sees "Hardmode is not live here" rather than a missing variable.
         var hardmode = HardmodeSaga.HardmodeReprice.None;
 
-        // The rating step: recalc + Pumbility record stats + rating milestones + the
-        // CompetitiveImprover flags, which merge into the event so the ⬆ badge rides
-        // the card instead of trailing it. A legacy mix keeps no stats row, so it is skipped
-        // rather than logged as a failure on every session; a Phoenix-scored mix without a
-        // PUMBILITY formula still gets its competitive level.
         if (!e.Mix.UsesLegacyScoring())
             try
             {
@@ -160,8 +129,6 @@ internal sealed class HighlightCaptureSaga : IConsumer<PlayerScoresUpdatedEvent>
                     e.UserId, e.Mix);
             }
 
-        // The title step: completions + paragon gains (announced by the card, not the
-        // legacy message) and the per-title progress deltas.
         try
         {
             var titles = await _mediator.Send(new TitleSaga.CaptureSessionTitles(e.UserId, e.Mix, e.SessionId,
@@ -175,20 +142,11 @@ internal sealed class HighlightCaptureSaga : IConsumer<PlayerScoresUpdatedEvent>
                 e.UserId, e.Mix);
         }
 
-        // The Hardmode step: this account's standing on the Hardmode board. The qualifying
-        // chart list is rebuilt weekly so the board does not move under players day to day,
-        // but a standing ON it moves with the import, like every other PUMBILITY number
-        // (owner, 2026-09-12). Failure-isolated for the same reason as the two above: a
-        // second board's total is not worth losing the session card over.
         try
         {
             hardmode = await _mediator.Send(new HardmodeSaga.RepriceHardmodePool(e.UserId, e.Mix, e.Changes),
                 context.CancellationToken);
 
-            // Hardmode announces on the surfaces PUMBILITY announces on (D18), so its movement
-            // mints the same shape of milestone and its scores wear the same shape of mark. Both
-            // happen HERE rather than in the step, because a milestone is a capture fact: the
-            // step's job is the board, and the sweep calls it too.
             var hardmodeLamps = HardmodeMilestones(hardmode, e.SessionId);
             if (hardmodeLamps.Count > 0)
             {
@@ -197,8 +155,6 @@ internal sealed class HighlightCaptureSaga : IConsumer<PlayerScoresUpdatedEvent>
                     l.OccurredAt, l.OldValue, l.NewValue, l.Title, l.Detail)));
             }
 
-            // Mutates the same dictionaries the event is built from below, so the mark reaches
-            // the Discord card and the feeds in the same publish rather than trailing it.
             var hardmodeWrites = FlagHardmode(e, hardmode, captured, flags, details);
             if (hardmodeWrites.Count > 0)
                 await _highlights.UpsertFlags(e.Mix, e.UserId, hardmodeWrites, context.CancellationToken);
@@ -209,14 +165,8 @@ internal sealed class HighlightCaptureSaga : IConsumer<PlayerScoresUpdatedEvent>
                 e.UserId, e.Mix);
         }
 
-        // The season step: the same rating arithmetic a second time over the seasonal pool, into
-        // the season's stats row (docs/design/seasons.md §4.2). Quiet by construction — no seasonal
-        // milestone, lamp or title in v1 (D18) — and failure-isolated like the three above, because
-        // a second pool's total is not worth losing the session card over. Its own folder levels
-        // ride the same pass, further down where the all-time ones are written.
         try
         {
-            // The running season, which is the only one an import can have written to (D13).
             if (await RunningSeason(e.Mix, context.CancellationToken) is { } season)
                 await _mediator.Send(new PlayerRatingSaga.CaptureSessionStats(e.UserId, e.Mix,
                         e.Changes.Select(c => c.ChartId).Distinct().ToArray(), e.SessionId, e.Changes, season),
@@ -262,7 +212,6 @@ internal sealed class HighlightCaptureSaga : IConsumer<PlayerScoresUpdatedEvent>
         return await _milestones.GetMilestonesBySessions(request.UserId, request.SessionIds, cancellationToken);
     }
 
-    /// <summary>Everything the flag computation reads, loaded once per batch.</summary>
     private sealed record CaptureData(
         Dictionary<Guid, Chart> Charts,
         Dictionary<Guid, RecordedPhoenixScore> Bests,
@@ -282,10 +231,6 @@ internal sealed class HighlightCaptureSaga : IConsumer<PlayerScoresUpdatedEvent>
 
         FlagTop50(known, data, flags, details);
 
-        // The folder standings this batch moved. Built from data already in hand, one record per
-        // touched folder rather than per chart, and saved in a single call below. The stored rows
-        // are the only record of where the player stood before this batch, so they are also what
-        // a movement gets diffed against — and a folder with no stored row seeds silently.
         var passed = FolderLevelCalculator.PassedScores(data.Bests.Values);
         var previousFolders = await LoadPreviousFolderLevels(e, cancellationToken);
         var touchedFolders = new List<FolderLevelRecord>();
@@ -314,10 +259,6 @@ internal sealed class HighlightCaptureSaga : IConsumer<PlayerScoresUpdatedEvent>
             await FlagOfficialPlacements(e, known, data, flags, details, cancellationToken);
         await RecordAttempts(e, known, data, details, cancellationToken);
 
-        // A row is written when the batch learned ANYTHING about the score — a flag, or just
-        // its standing among peers. Detail-only rows are what let the page colour an ordinary
-        // score; charts with neither (co-op, or below the competitive gate) stay unwritten,
-        // and the page renders those in plain ink.
         return known
             .Where(c => flags.GetValueOrDefault(c.ChartId) != HighlightFlags.None
                         || details.ContainsKey(c.ChartId))
@@ -329,11 +270,6 @@ internal sealed class HighlightCaptureSaga : IConsumer<PlayerScoresUpdatedEvent>
             .ToList();
     }
 
-    /// <summary>
-    ///     Flags scores that place inside their chart's mirrored official board. Estimated
-    ///     against the last sealed snapshot, so the detail carries the board's date and the UI
-    ///     prints a "~" — the sweep runs weekly and has not seen tonight's scores.
-    /// </summary>
     private async Task FlagOfficialPlacements(PlayerScoresUpdatedEvent e,
         PlayerScoresUpdatedEvent.ScoreChange[] known, CaptureData data,
         Dictionary<Guid, HighlightFlags> flags, Dictionary<Guid, HighlightDetail> details,
@@ -363,17 +299,10 @@ internal sealed class HighlightCaptureSaga : IConsumer<PlayerScoresUpdatedEvent>
         }
         catch (Exception ex)
         {
-            // The mirror is a different vertical on a weekly cadence — a bad snapshot read
-            // costs this caption, never the capture around it.
             _logger.LogError(ex, "Official placement estimate failed for user {UserId} ({Mix})", e.UserId, e.Mix);
         }
     }
 
-    /// <summary>
-    ///     Records how many times a chart was played before the play that cleared it. New passes
-    ///     only, and only within this session — the journal has held losing plays since
-    ///     2026-07-30 and only as deep as the site's recently-played page reached.
-    /// </summary>
     private async Task RecordAttempts(PlayerScoresUpdatedEvent e, PlayerScoresUpdatedEvent.ScoreChange[] known,
         CaptureData data, Dictionary<Guid, HighlightDetail> details, CancellationToken cancellationToken)
     {
@@ -402,8 +331,6 @@ internal sealed class HighlightCaptureSaga : IConsumer<PlayerScoresUpdatedEvent>
     {
         var charts = (await _charts.GetCharts(e.Mix, cancellationToken: cancellationToken)).ToDictionary(c => c.Id);
         var bests = (await _scores.GetBestScores(e.Mix, e.UserId, cancellationToken)).ToDictionary(s => s.ChartId);
-        // Ordered pumbility-desc, so a chart's index is its rank in the player's Pumbility. A mix
-        // without a PUMBILITY formula has no fifty to rank in.
         var top50 = e.Mix.HasPumbility()
             ? (await _mediator.Send(new GetTop50ForPlayerQuery(e.UserId, null, Mix: e.Mix), cancellationToken))
             .Select((s, i) => (s.ChartId, Rank: i + 1))
@@ -411,12 +338,8 @@ internal sealed class HighlightCaptureSaga : IConsumer<PlayerScoresUpdatedEvent>
             : new Dictionary<Guid, int>();
         var scoringLevels = await _mediator.Send(new GetChartScoringLevelsQuery(e.Mix), cancellationToken);
 
-        // Competitive levels gate two flags: a chart more than 5 levels under the player's
-        // competitive level for its type never gets a peer cohort built at all, and a folder
-        // below that level debuts nothing.
         var stats = await _playerStats.GetStats(e.Mix, e.UserId, cancellationToken);
 
-        // Folder totals and clears come from data already in hand — no extra queries.
         var folderSizes = charts.Values.GroupBy(c => (c.Type, c.Level))
             .ToDictionary(g => g.Key, g => g.Count());
         var folderClears = bests.Values
@@ -428,26 +351,14 @@ internal sealed class HighlightCaptureSaga : IConsumer<PlayerScoresUpdatedEvent>
 
     private const int PerfectGameScore = 1_000_000;
 
-    // Accumulates per-chart caption detail across the flag passes. Records are immutable,
-    // so each pass reads the current value and `with`-updates the field it owns.
     private static HighlightDetail Detail(Dictionary<Guid, HighlightDetail> details, Guid id)
     {
         return details.TryGetValue(id, out var d) ? d : new HighlightDetail();
     }
 
-    /// <summary>
-    ///     Hardmode's three pool milestones, mirroring PUMBILITY's three exactly (D20) — it is
-    ///     the same progression shape, so it gets the same strip, the same Discord line and the
-    ///     same history tag. Only pools that actually moved mint one: a session that touched no
-    ///     qualifying chart announces nothing, which is most sessions.
-    /// </summary>
     private List<PlayerMilestoneWrite> HardmodeMilestones(HardmodeSaga.HardmodeReprice hardmode, Guid? sessionId)
     {
         var lamps = new List<PlayerMilestoneWrite>();
-        // Nothing to announce if nothing was stored: an account with no PlayerStats row is
-        // skipped by the write, and a milestone against an unpersisted number repeats itself on
-        // every subsequent import. Normally unreachable - the rating step creates the row first -
-        // but that step is failure-isolated and this one runs regardless.
         if (!hardmode.Persisted) return lamps;
         Add(MilestoneKind.HardmodePumbilityGain, hardmode.Combined);
         Add(MilestoneKind.HardmodeSinglesPumbilityGain, hardmode.Singles);
@@ -457,29 +368,12 @@ internal sealed class HighlightCaptureSaga : IConsumer<PlayerScoresUpdatedEvent>
         void Add(MilestoneKind kind, HardmodeSaga.HardmodePoolMove move)
         {
             if (!move.Gained) return;
-            // Detail carries the standing as "place|field", the way TitleProgress carries
-            // "S21|3120|4000" — the feeds need a rank to decide whether a climb is a win, and a
-            // milestone is what reaches them. Absent when the pool holds nothing rankable.
             var standing = move.Rank is { } place && move.Field is { } field ? $"{place}|{field}" : null;
             lamps.Add(new PlayerMilestoneWrite(kind, sessionId, _dateTime.Now, move.Old, move.New,
                 Detail: standing));
         }
     }
 
-    /// <summary>
-    ///     The skull beside the crown: every changed score that sits in the viewer's Hardmode
-    ///     fifty, carrying its slot and what tonight's play added to that pool (D21).
-    ///     <para>
-    ///         Deliberately the literal twin of <see cref="FlagTop50" /> rather than "this is a
-    ///         qualifying chart" — a pool under fifty therefore lights up nearly everything it
-    ///         holds, which is the same bootstrap the normal top 50 had and tightens on its own.
-    ///     </para>
-    ///     <para>
-    ///         Returns writes rather than mutating alone, because these land after the first
-    ///         upsert; <c>UpsertFlags</c> ORs into the row that already exists and creates one
-    ///         where it does not, which is why the chart's level has to be to hand.
-    ///     </para>
-    /// </summary>
     private static List<ScoreHighlightWrite> FlagHardmode(PlayerScoresUpdatedEvent e,
         HardmodeSaga.HardmodeReprice hardmode, CaptureData? data,
         Dictionary<Guid, HighlightFlags> flags, Dictionary<Guid, HighlightDetail> details)
@@ -491,8 +385,6 @@ internal sealed class HighlightCaptureSaga : IConsumer<PlayerScoresUpdatedEvent>
         {
             if (!hardmode.Ranks.TryGetValue(change.ChartId, out var rank)) continue;
             if (!data.Charts.TryGetValue(change.ChartId, out var chart)) continue;
-            // A broken run prices to zero and holds no slot, so it cannot be in the fifty at
-            // all — but the best on record is what the pool was priced from, not this change.
             if (!data.Bests.TryGetValue(change.ChartId, out var best) || best.IsBroken || best.Score == null)
                 continue;
 
@@ -525,19 +417,14 @@ internal sealed class HighlightCaptureSaga : IConsumer<PlayerScoresUpdatedEvent>
         }
     }
 
-    // Score Quality vs comparable players — Singles/Doubles only (competitive cohorts
-    // have no Co-Op side).
     private async Task FlagScoreQuality(PlayerScoresUpdatedEvent e,
         (ChartType Type, DifficultyLevel Level) folder, PlayerScoresUpdatedEvent.ScoreChange[] folderChanges,
         CaptureData data, Dictionary<Guid, HighlightFlags> flags, Dictionary<Guid, HighlightDetail> details,
         CancellationToken cancellationToken)
     {
-        // The mix says which of its types fills the Singles and Doubles folders.
         var singlesType = ChartTypeCategory.Single.TypeOn(e.Mix);
         if (folder.Type != singlesType && folder.Type != ChartTypeCategory.Double.TypeOn(e.Mix)) return;
 
-        // Owner call: below (competitive − 5) for the chart's type, peer comparison is noise
-        // (a 23-competitive player back-filling S5s). Skip the whole folder — no cohort, no flag.
         var competitive = folder.Type == singlesType
             ? data.Stats.SinglesCompetitiveLevel
             : data.Stats.DoublesCompetitiveLevel;
@@ -550,17 +437,12 @@ internal sealed class HighlightCaptureSaga : IConsumer<PlayerScoresUpdatedEvent>
             var best = data.Bests[change.ChartId];
             if (best.IsBroken || best.Score == null) continue;
             var cohortScores = cohort.GetValueOrDefault(change.ChartId, Array.Empty<PhoenixScore>());
-            // "Top scores among peers" needs peers.
             if (cohortScores.Length == 0) continue;
 
             var score = (int)best.Score.Value;
             var percentile = ScoreRankings.TieInclusivePercentile(cohortScores, best.Score.Value);
             var pgCount = cohortScores.Count(s => (int)s == PerfectGameScore);
 
-            // The cohort standing is recorded for EVERY score it could be computed for, not
-            // only the ones that clear the flag — the Sessions page colours every row by this
-            // percentile, and a row with no number would read as a bad score rather than an
-            // unmeasured one. The flag below keeps its own, stricter bar.
             details[change.ChartId] = Detail(details, change.ChartId) with
             {
                 PeerCount = cohortScores.Length,
@@ -570,7 +452,6 @@ internal sealed class HighlightCaptureSaga : IConsumer<PlayerScoresUpdatedEvent>
             };
 
             if (percentile < 0.9) continue;
-            // A PG most peers also hold isn't noteworthy (owner call) — suppress it.
             if (score == PerfectGameScore && pgCount * 2 > cohortScores.Length) continue;
 
             flags[change.ChartId] = flags.GetValueOrDefault(change.ChartId) | HighlightFlags.ScoreQuality90;
@@ -589,19 +470,6 @@ internal sealed class HighlightCaptureSaga : IConsumer<PlayerScoresUpdatedEvent>
             foreach (var chartId in newPasses.Select(p => p.ChartId))
                 flags[chartId] = flags.GetValueOrDefault(chartId) | HighlightFlags.FolderCompletion90;
 
-        // Folder debut: the first 3 passes ever in this folder (S and D counted
-        // separately), at or above the player's floored competitive level for the folder's
-        // discipline. Below that line a first pass is a back-fill of ground already held, not a
-        // debut — and it is the case that fires hardest, because the folders a player has never
-        // touched are the easy ones. Same bar the community and rival feeds apply to the same
-        // event, so a row cannot be marked here and withheld there.
-        //
-        // CO-OP NEVER DEBUTS, by design: its "level" is a player count of 2–5 and the bar it
-        // reads is the overall competitive level, so the gate always closes. See
-        // CompetitiveLevels.Floor — a co-op folder names a party size, not a rung.
-        //
-        // A batch landing several at once debuts its top ones by noteworthy ordering; the ordinal
-        // (First/Second/Third) is the prior clear count plus place.
         if ((int)folder.Level < CompetitiveLevels.Floor(mix, folder.Type, data.Stats)) return;
         var priorClears = clears - newPasses.Length;
         var debutSlots = 3 - priorClears;
@@ -619,12 +487,6 @@ internal sealed class HighlightCaptureSaga : IConsumer<PlayerScoresUpdatedEvent>
         }
     }
 
-    // Folder lamps fire on the crossing, every letter and plate boundary, no floor
-    // (owner call: lamping is rare and lampers want every gain announced). Under the
-    // progress-only journal, a changed chart sitting AT the folder floor implies the
-    // floor is newly held — its state had to improve to get there. Grade crossings are
-    // verified against the change's old score; old plates aren't on the event, so a
-    // plate lamp can rarely re-fire when a floor chart improves score at the same plate.
     private static void CaptureFolderLamps(PlayerScoresUpdatedEvent e,
         PlayerScoresUpdatedEvent.ScoreChange[] folderChanges, (ChartType Type, DifficultyLevel Level) folder,
         CaptureData data, int newPassCount, List<PlayerMilestoneWrite> lamps)
@@ -662,11 +524,6 @@ internal sealed class HighlightCaptureSaga : IConsumer<PlayerScoresUpdatedEvent>
                 Detail: $"{folderName}|{minPlate}"));
     }
 
-    /// <summary>
-    ///     Where the player stood before this batch, keyed by folder. Null — not empty — when the
-    ///     read fails, so a lookup miss stays honest: an empty dictionary would read as "every
-    ///     folder is new" and silence a whole session's worth of real movements.
-    /// </summary>
     private async Task<Dictionary<string, FolderLevelRecord>?> LoadPreviousFolderLevels(
         PlayerScoresUpdatedEvent e, CancellationToken cancellationToken)
     {
@@ -683,12 +540,6 @@ internal sealed class HighlightCaptureSaga : IConsumer<PlayerScoresUpdatedEvent>
         }
     }
 
-    /// <summary>
-    ///     Persists the standings for the folders this batch touched
-    ///     (docs/design/folder-level-progression.md §4). Isolated from the rest of the capture:
-    ///     ComputeFlags already runs inside one try/catch, so an unguarded write here would cost
-    ///     the flags and the lamps too — a projection failure must only lose the projection.
-    /// </summary>
     private async Task SaveFolderLevels(PlayerScoresUpdatedEvent e, IReadOnlyCollection<FolderLevelRecord> levels,
         CancellationToken cancellationToken)
     {
@@ -705,11 +556,6 @@ internal sealed class HighlightCaptureSaga : IConsumer<PlayerScoresUpdatedEvent>
 
     }
 
-    /// <summary>
-    ///     The one season an import can have written to (docs/design/seasons.md §1, D13): none at all
-    ///     unless the mix has seasons — Phoenix 1 never does — and otherwise the season the clock
-    ///     stands in, since there is no grace and a closed season takes no further plays.
-    /// </summary>
     private async Task<SeasonId?> RunningSeason(MixEnum mix, CancellationToken cancellationToken)
     {
         if (!mix.HasSeasons()) return null;
@@ -717,14 +563,6 @@ internal sealed class HighlightCaptureSaga : IConsumer<PlayerScoresUpdatedEvent>
         return running is { IsSealed: false } ? running.Id : null;
     }
 
-    /// <summary>
-    ///     The same folders again over the seasonal pool (docs/design/seasons.md §4.2, D38): the
-    ///     identical calculator, given the season's bests instead of the all-time ones, so a broken
-    ///     in-window play counts as played exactly as it does all-time — this is one rule run twice,
-    ///     not two rules. Folders are chosen by the batch, as above; only the scores filling them
-    ///     differ. Failure-isolated for the same reason: a second set of folders is not worth losing
-    ///     the session card over.
-    /// </summary>
     private async Task SaveSeasonFolderLevels(PlayerScoresUpdatedEvent e,
         IReadOnlyCollection<FolderLevelRecord> touched, CaptureData data, CancellationToken cancellationToken)
     {
@@ -755,9 +593,6 @@ internal sealed class HighlightCaptureSaga : IConsumer<PlayerScoresUpdatedEvent>
     private async Task<IReadOnlyDictionary<Guid, PhoenixScore[]>> GetCohortScores(MixEnum mix, Guid userId,
         ChartType type, DifficultyLevel level, double competitive, CancellationToken cancellationToken)
     {
-        // A Viewer key: the entry is one player's neighborhood — the user id stands in for their
-        // competitive band, and the chart set at a level is the view's. Highlights read all-time
-        // (docs/design/seasons.md D6, D18).
         return await _cache.GetOrCreateAsync(
             CacheKeys.Viewer(nameof(HighlightCaptureSaga), mix, SeasonId.AllTime, "Cohort", userId, type, (int)level),
             async o =>

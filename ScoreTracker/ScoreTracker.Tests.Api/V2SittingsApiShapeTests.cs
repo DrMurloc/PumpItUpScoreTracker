@@ -11,11 +11,6 @@ using ScoreTracker.Web.Security;
 
 namespace ScoreTracker.Tests.Api;
 
-/// <summary>
-///     Pins <c>POST api/v2/players/me/sittings/close</c>, the second write on v2 (docs/design/rise.md
-///     D25): the bare 204 a capture app reads as done, answered whether or not anything was open, and
-///     the refusals it has to be able to act on.
-/// </summary>
 public sealed class V2SittingsApiShapeTests
 {
     private static readonly Guid ToolId = Guid.Parse("cccccccc-3333-3333-3333-333333333333");
@@ -58,6 +53,7 @@ public sealed class V2SittingsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-018")]
     public async Task AClosedSittingAnswersNoContentAndNoBody()
     {
         var result = await Controller().CloseSittings(new CloseSittingsRequestDto("Rise"));
@@ -66,9 +62,9 @@ public sealed class V2SittingsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-018")]
     public async Task TheCloseGoesToTheLedgerForTheCallerOnTheNamedMix()
     {
-        // Mix names are enum names in any case, as on every v2 call.
         await Controller().CloseSittings(new CloseSittingsRequestDto("riseArcade"));
 
         _mediator.Verify(m => m.Send(It.Is<CloseOpenSittingsCommand>(c =>
@@ -77,6 +73,7 @@ public sealed class V2SittingsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "APIAUTH-005")]
     public async Task AToolCredentialCannotCloseSittings()
     {
         var result = await Controller(ToolId).CloseSittings(new CloseSittingsRequestDto("Rise"));
@@ -87,6 +84,7 @@ public sealed class V2SittingsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-018")]
     public async Task ACloseWithoutABodyIsRefused()
     {
         var result = await Controller().CloseSittings(null);
@@ -103,6 +101,8 @@ public sealed class V2SittingsApiShapeTests
     [InlineData("7", "/mix-required")]
     [InlineData("XX", "/legacy-mix")]
     [InlineData("Prime2", "/legacy-mix")]
+    [Trait("Verifies", "APICONV-003")]
+    [Trait("Verifies", "PLAYAPI-018")]
     public async Task OnlyAPhoenixScoredMixHasSittingsToClose(string? mix, string problem)
     {
         var result = await Controller().CloseSittings(new CloseSittingsRequestDto(mix));

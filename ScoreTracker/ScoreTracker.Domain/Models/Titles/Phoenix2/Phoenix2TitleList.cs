@@ -6,32 +6,15 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Domain.Models.Titles.Phoenix2;
 
-/// <summary>
-///     Phoenix 2's title list â€” all 272 titles scraped from the live my_page/title.php
-///     (2026-07-09, authenticated crawl; requirement text preserved verbatim, typos
-///     included). Names are the site's exact data-name values so site-detection matches.
-///     Chart-specific titles reference songs by the requirement's naming; ones whose song
-///     isn't in the Phoenix 2 catalog yet never progress until the song imports.
-///     The [S]/[D] ladders gate on the per-type top-50 pools and the Total ladder on the
-///     merged top-50 across both types, all computed by <see cref="BuildProgress" /> with
-///     the official Phoenix 2 formula; the [CO-OP] ladder accumulates the CO-OP Rating attempt
-///     by attempt (<see cref="Phoenix2CoOpTitle" />), since that one is an all-charts sum.
-/// </summary>
 public static class Phoenix2TitleList
 {
-    /// <summary>
-    ///     The nine skill tracks. Each is a title Category, which makes it both SPECIALIST's
-    ///     membership test and the track's display rail — declared once so the two can't drift.
-    /// </summary>
     private static readonly Name[] SkillCategories =
         { "TWIST S", "TWIST D", "RUN S", "RUN D", "DRILL", "GIMMICK", "SLOW", "HALF", "BRACKET" };
 
     private static readonly PhoenixTitle[] Titles =
     {
-        // ---- Default ----
         new PhoenixBasicTitle("BEGINNER", "Default title"),
 
-        // ---- Step-artist play counts (site-detected only) ----
         new PhoenixBasicTitle("EXC FOLLOWER", "[EXC STEP] 100+ Plays", "Step Artist", "EXC", 1),
         new PhoenixBasicTitle("EXC ENTHUSIAST", "[EXC STEP] 500+ Plays", "Step Artist", "EXC", 2),
         new PhoenixBasicTitle("EXC DEVOTEE", "[EXC STEP] 1000+ Plays", "Step Artist", "EXC", 3),
@@ -69,7 +52,6 @@ public static class Phoenix2TitleList
         new PhoenixBasicTitle("ABYSS ENTHUSIAST", "[ABYSS STEP] 500+ Plays", "Step Artist", "ABYSS", 2),
         new PhoenixBasicTitle("ABYSS DEVOTEE", "[ABYSS STEP] 1000+ Plays", "Step Artist", "ABYSS", 3),
 
-        // ---- Play counts (site-detected only) ----
         new PhoenixBasicTitle("GOLD MEMBER", "[Play count] 100 or more", "Play Count", "MEMBERSHIP", 1),
         new PhoenixBasicTitle("PLATINUM MEMBER", "[Play count] 500 or more", "Play Count", "MEMBERSHIP", 2),
         new PhoenixBasicTitle("DIAMOND MEMBER", "[Play count] 1000 or more", "Play Count", "MEMBERSHIP", 3),
@@ -77,31 +59,23 @@ public static class Phoenix2TitleList
         new PhoenixBasicTitle("VVIP MEMBER", "[Play count] 5000 or more", "Play Count", "MEMBERSHIP", 5),
         new PhoenixBasicTitle("THE BLACK", "[Play count] 10000 or more", "Play Count", "MEMBERSHIP", 6),
 
-        // ---- Chart-specific and misc badges (site-detected only) ----
         new PhoenixBasicTitle("DOGE MAJOR STOCKHOLDER", "[Waltz of Doge D20] Max Combo of 888", "Chart Specific"),
         new PhoenixBasicTitle("B.P.M FOLLOWER", "[Beethoven Virus D18] Perfect 927 / Great 1 / Miss 2 / Max Combo 747", "Chart Specific"),
 
-        // ---- Chart-specific grade badges ----
         new Phoenix2ChartGradeTitle("PUMP IS A SENSE", "Chart Specific", "Love is a Danger Zone", ChartType.Double, 21, PhoenixLetterGrade.SSSPlus),
         new Phoenix2ChartGradeTitle("NO SKILLS NO PUMP", "Chart Specific", "Moonlight", ChartType.Double, 22, PhoenixLetterGrade.SSSPlus),
 
-        // ---- Chart-specific and misc badges (site-detected only) ----
         new PhoenixBasicTitle("HUMAN METRONOME", "[Yeo rae a S1] 180,000 Point or less", "Chart Specific"),
         new PhoenixBasicTitle("PERFECT BREAKER", "[Gargoyle - FULL SONG - S21] 444,444 Point or less", "Chart Specific"),
         new PhoenixBasicTitle("CHEATER", "[Lv.27 over] SUPERB GAME or more", "Chart Specific"),
 
-        // ---- CO-OP play counts (site-detected only) ----
-        // The site names the first two "LOVERS" (duplicate data-name) and masks the third;
-        // suffixed like the Phoenix list. Site-detection never matches these names.
         new PhoenixBasicTitle("LOVERS (Silver)", "[CO-OP Step] 100+ Plays", "CO-OP", "LOVERS", 1),
         new PhoenixBasicTitle("LOVERS (Gold)", "[CO-OP Step] 1000+ Plays", "CO-OP", "LOVERS", 2),
         new PhoenixBasicTitle("LOVERS (Platinum)", "[CO-OP Step] 5000+ Plays", "CO-OP", "LOVERS", 3),
 
-        // ---- Chart-specific and misc badges (site-detected only) ----
         new PhoenixBasicTitle("GOD OF CONTROL", "[Gargoyle - FULL SONG - S21] Clear with 160 or more misses", "Chart Specific"),
         new PhoenixBasicTitle("GRAND DADDY", "[Big Daddy S21] Clear with AV999", "Chart Specific"),
 
-        // ---- Singles PUMBILITY ladder ----
         new Phoenix2PumbilityTitle("[S] INTERMEDIATE LV.1", PumbilityPool.Singles, 5000, "INTERMEDIATE"),
         new Phoenix2PumbilityTitle("[S] INTERMEDIATE LV.2", PumbilityPool.Singles, 6000, "INTERMEDIATE"),
         new Phoenix2PumbilityTitle("[S] INTERMEDIATE LV.3", PumbilityPool.Singles, 7000, "INTERMEDIATE"),
@@ -134,7 +108,6 @@ public static class Phoenix2TitleList
         new Phoenix2PumbilityTitle("[S] EXPERT LV.10", PumbilityPool.Singles, 18900, "EXPERT"),
         new Phoenix2PumbilityTitle("SINGLE MASTER", PumbilityPool.Singles, 19000, "MASTER"),
 
-        // ---- Doubles PUMBILITY ladder ----
         new Phoenix2PumbilityTitle("[D] INTERMEDIATE LV.1", PumbilityPool.Doubles, 5000, "INTERMEDIATE"),
         new Phoenix2PumbilityTitle("[D] INTERMEDIATE LV.2", PumbilityPool.Doubles, 6000, "INTERMEDIATE"),
         new Phoenix2PumbilityTitle("[D] INTERMEDIATE LV.3", PumbilityPool.Doubles, 7000, "INTERMEDIATE"),
@@ -167,17 +140,6 @@ public static class Phoenix2TitleList
         new Phoenix2PumbilityTitle("[D] EXPERT LV.10", PumbilityPool.Doubles, 19400, "EXPERT"),
         new Phoenix2PumbilityTitle("DOUBLE MASTER", PumbilityPool.Doubles, 19500, "MASTER"),
 
-        // ---- Total PUMBILITY tiers ----
-        // Names are masked ("????") on title.php until earned, so the tier names come from
-        // players wearing them on the live PUMBILITY ranking (Phoenix2PumbilityTitleReconTests).
-        // BRONZE..ALEXANDRITE confirmed 2026-07-23 by worn titles whose lowest wearer sits just
-        // above each threshold (SILVER@12,804 .. ALEXANDRITE@19,047 for the 12500..19000 rungs).
-        // The 20000 capstone was revealed 2026-08-04, the day FEFEMZ#1489 cleared it at 20,000.92
-        // and became its only wearer. It drops the [P.B] prefix, exactly as SINGLE/DOUBLE MASTER
-        // do at the top of their own ladders; its rail comes from the pool, not the name, so it
-        // still draws as the eighth gem. The site's string carries a trailing space
-        // ("ABYSS ABSOLUTE ", 15 chars on both the ranking and title.php's 15-"?" mask) — Name
-        // trims it, and the two surfaces agree on the rest character for character.
         new Phoenix2PumbilityTitle("[P.B] BRONZE", PumbilityPool.Total, 10000),
         new Phoenix2PumbilityTitle("[P.B] SILVER", PumbilityPool.Total, 12500),
         new Phoenix2PumbilityTitle("[P.B] GOLD", PumbilityPool.Total, 15000),
@@ -187,7 +149,6 @@ public static class Phoenix2TitleList
         new Phoenix2PumbilityTitle("[P.B] ALEXANDRITE", PumbilityPool.Total, 19000),
         new Phoenix2PumbilityTitle("ABYSS ABSOLUTE", PumbilityPool.Total, 20000),
 
-        // ---- Skill ladders (chart + grade) ----
         new Phoenix2ChartGradeTitle("[TWIST S] LV.1", "TWIST S", "Scorpion King", ChartType.Single, 15, PhoenixLetterGrade.SSS),
         new Phoenix2ChartGradeTitle("[TWIST S] LV.2", "TWIST S", "Street show down", ChartType.Single, 16, PhoenixLetterGrade.SSS),
         new Phoenix2ChartGradeTitle("[TWIST S] LV.3", "TWIST S", "U Got Me Rocking", ChartType.Single, 17, PhoenixLetterGrade.SSS),
@@ -288,13 +249,8 @@ public static class Phoenix2TitleList
         new Phoenix2ChartGradeTitle("[BRACKET] LV.10", "BRACKET", "Hymn of Golden Glory - SHORT CUT -", ChartType.Double, 24, PhoenixLetterGrade.SSS),
         new Phoenix2TitleSetTitle("[BRACKET] EXPERT", "[BRACKET] Earn 10 Titles", "BRACKET", new Name[] { "BRACKET" }, 10),
 
-        // ---- Skill meta ----
         new Phoenix2TitleSetTitle("SPECIALIST", "Earn all skill titles", "Misc.", SkillCategories, 90),
 
-        // ---- CO-OP rating ladder ----
-        // Computed from scores like the Phoenix ladder: the CO-OP Rating is every co-op chart's
-        // best non-broken score at 80 × (grade + plate), summed. The site still awards these,
-        // and a site-detected completion wins as it does for every computed title.
         new Phoenix2CoOpTitle("[CO-OP] LV.1", "[CO-OP Rating] 1000+", 1000, 1),
         new Phoenix2CoOpTitle("[CO-OP] LV.2", "[CO-OP Rating] 2000+", 2000, 2),
         new Phoenix2CoOpTitle("[CO-OP] LV.3", "[CO-OP Rating] 3000+", 3000, 3),
@@ -309,7 +265,6 @@ public static class Phoenix2TitleList
         new Phoenix2CoOpTitle("[CO-OP] EXPERT", "[CO-OP Rating] 14000+", 14000, 12),
         new Phoenix2CoOpTitle("[CO-OP] MASTER", "[CO-OP Rating] 16000+", 16000, 13),
 
-        // ---- Boss breakers (chart clears) ----
         new Phoenix2ChartClearTitle("[THE 1ST] BOSS BREAKER", "THE 1ST", "Another Truth", ChartType.Single, 6),
         new Phoenix2ChartClearTitle("[THE 2ND] BOSS BREAKER", "THE 2ND", "Extravaganza", ChartType.Single, 11),
         new Phoenix2ChartClearTitle("[THE O.B.G] BOSS BREAKER", "THE O.B.G", "Turkey March", ChartType.Single, 12),
@@ -343,8 +298,6 @@ public static class Phoenix2TitleList
         new Phoenix2ChartClearTitle("[XX] SINGLE BOSS BREAKER", "XX", "ERRORCODE: 0", ChartType.Single, 25),
         new Phoenix2ChartClearTitle("[XX] DOUBLE BOSS BREAKER", "XX", "1949", ChartType.Double, 28),
         new Phoenix2ChartClearTitle("[PHOENIX] SINGLE BOSS BREAKER", "PHOENIX", "1948", ChartType.Single, 26),
-        // The "??" stepball on the official page is how the game displays 1948 D29's level, not an
-        // unknown one — the D24 and D27 render their numbers normally, so only the D29 counts.
         new Phoenix2ChartClearTitle("[PHOENIX] DOUBLE BOSS BREAKER", "PHOENIX", "1948", ChartType.Double, 29),
     };
 
@@ -353,27 +306,14 @@ public static class Phoenix2TitleList
     static Phoenix2TitleList()
     {
         LinkAndRail(Titles.OfType<Phoenix2PumbilityTitle>());
-        // The [CO-OP] ladder reads one CO-OP Rating the way a pool's rungs read one pool.
         TitleHelpers.LinkLadder(Titles.OfType<Phoenix2CoOpTitle>(), _ => 0);
 
-        // Display rails. A skill track's ten chart-grade rungs and its EXPERT capstone share a
-        // Category, so one pass rails both; boss-breaker and basic titles take their rail at
-        // construction.
         TitleHelpers.Rail(Titles.Where(t => SkillCategories.Contains(t.Category)),
             t => (Name?)t.Category);
         TitleHelpers.Rail(Titles.OfType<Phoenix2ChartClearTitle>(), t => t.Mix,
             t => t.Type == ChartType.Single ? 0 : 1);
     }
 
-    /// <summary>
-    ///     Links and rails a set of PUMBILITY rungs — this list's, or another mix's copy of them
-    ///     (<see cref="PumbilityLadders" />). A pool's whole ladder is linked — [S] INTERMEDIATE LV.2
-    ///     reads the same singles PUMBILITY as LV.1, at a higher threshold — so each rung's progress
-    ///     starts where the rung below it finished. A pool is one rail here and one ladder there, the
-    ///     exception rather than the rule (see Title.Ladder): its thirty-one rungs are three bands of
-    ///     ten and a capstone, so each band is its own rail and the numbers restart at 1, while the
-    ///     merged [P.B] ladder has no bands and stays a single rail of gems.
-    /// </summary>
     internal static void LinkAndRail(IEnumerable<Phoenix2PumbilityTitle> rungs)
     {
         var titles = rungs as IReadOnlyCollection<Phoenix2PumbilityTitle> ?? rungs.ToArray();
@@ -382,7 +322,6 @@ public static class Phoenix2TitleList
             t => t.Tier == null ? (Name?)PoolRail(t.Pool) : (Name?)$"{PoolRail(t.Pool)} {t.Tier}");
     }
 
-    /// <summary>The rail name for a pool — the prefix its titles already wear.</summary>
     private static Name PoolRail(PumbilityPool pool)
     {
         return pool switch
@@ -420,8 +359,6 @@ public static class Phoenix2TitleList
             if (completedTitles.Contains(title.Title.Name))
                 title.Complete();
 
-        // Title-set metas count completed members â€” after completions resolve, so
-        // site-detected completions count too.
         foreach (var title in progress)
             if (title.PhoenixTitle is Phoenix2TitleSetTitle set)
                 title.ApplyDirectProgress(progress.Count(p =>

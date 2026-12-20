@@ -20,6 +20,7 @@ namespace ScoreTracker.Tests.ApplicationTests;
 public sealed class CreateUserHandlerTests
 {
     [Fact]
+    [Trait("Verifies", "SIGNIN-005")]
     public async Task PersistsUserAndPublishesUserCreatedEvent()
     {
         var users = new Mock<IUserRepository>();

@@ -41,11 +41,6 @@ namespace ScoreTracker.Web.Controllers.Api
             var charts = (await _mediator.Send(new GetChartsQuery(mix, level, chartType),
                     HttpContext.RequestAborted))
                 .ToDictionary(c => c.Id);
-            // The API serves the raw per-mix list. GetTierListQuery bakes in the site's silent
-            // Phoenix-1 fallback for empty Phoenix 2 lists — unacceptable here, because integrators'
-            // Phoenix2 responses would flip content the day P2 data accumulates. Sending the
-            // fallback-aware query and discarding provisional results yields exactly the raw list
-            // (empty until Phoenix 2 votes exist) for API stability.
             var tierListResult =
                 await _mediator.Send(new GetTierListWithFallbackQuery(tierListName, mix), HttpContext.RequestAborted);
             var tierList = tierListResult.IsProvisionalFallback

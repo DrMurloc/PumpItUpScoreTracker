@@ -61,9 +61,6 @@ public class StepChartPayloadCodecTests
     [Fact]
     public void AVersionOnePayloadDecodesWithUnlabeledSegments()
     {
-        // Rows banked before the section-labeling round carry no badge or level fields; they
-        // must read back as "unlabeled", never as an error — the whole bank predates v2 until
-        // the owner's next combined-zip upload.
         var v1 = """
                  {"V":1,"Panels":5,"Aligned":false,"TapRows":1,"TickSum":0,
                   "Rows":[{"T":1.0,"M":1,"L":0,"Q":0,"B":null}],"Holds":[],"Ticks":[],

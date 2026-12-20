@@ -19,18 +19,8 @@ using ScoreTracker.WeeklyChallenge.Contracts.Queries;
 
 namespace ScoreTracker.Web.Pages;
 
-/// <summary>
-///     The logged-out front door (docs/design/front-door.md) — a real Razor Page, not a
-///     Blazor component, so crawlers and link-unfurlers get complete HTML with no
-///     SignalR circuit (the app-wide prerender flip is off the table). Every query it
-///     dispatches is either cache-backed at its repository or cached here (D7).
-/// </summary>
 public sealed class FrontDoorModel : PageModel
 {
-    /// <summary>
-    ///     The showcase folder: Singles 21 — the heart of the casual-competitive 17–23
-    ///     range the site serves most.
-    /// </summary>
     public const int ShowcaseLevel = 21;
 
     private const string ShowcaseCacheKey = "FrontDoor_Showcase";
@@ -53,11 +43,6 @@ public sealed class FrontDoorModel : PageModel
     public PlayerbaseCounts Playerbase { get; private set; } = null!;
     public int CommunityCount { get; private set; }
 
-    /// <summary>
-    ///     Pulse bars clip here (≈p90 of the window) so a feature-drop spike renders as
-    ///     a maxed bar instead of flattening the other 29 days; the printed total stays
-    ///     exact (front-door.md D6).
-    /// </summary>
     public int PulseCap { get; private set; }
 
     public IReadOnlyList<FrontDoorTierBand> TierBands { get; private set; } = Array.Empty<FrontDoorTierBand>();
@@ -65,15 +50,10 @@ public sealed class FrontDoorModel : PageModel
     public int WeeklyMoreCount { get; private set; }
     public DateTimeOffset? WeeklyExpiration { get; private set; }
 
-    /// <summary>Time until the weekly board rotates — never negative, null when no board.</summary>
     public TimeSpan? WeeklyRotatesIn => WeeklyExpiration is { } exp
         ? exp > _clock.Now ? exp - _clock.Now : TimeSpan.Zero
         : null;
 
-    /// <summary>
-    ///     The page that sent the visitor here to sign in, handed on to every sign-in button so they
-    ///     land back on it. Null when there was none, or when it was not a path on this site.
-    /// </summary>
     public string? ReturnUrl { get; private set; }
 
     public string SignInHref(string path)
@@ -81,22 +61,15 @@ public sealed class FrontDoorModel : PageModel
         return SignInReturnUrl.Append(path, ReturnUrl);
     }
 
-    /// <summary>"1M+"-style short form for the tier-list card's provenance tag.</summary>
     public string ScoreBasisShort => Ledger.TotalRecords >= 1_000_000
         ? $"{Ledger.TotalRecords / 1_000_000d:0.#}M+"
         : Ledger.TotalRecords.ToString("N0");
 
-    /// <summary>
-    ///     The front door is for visitors who aren't signed in — it owns "/Welcome" and
-    ///     "/Login", and the dashboard owns "/". A signed-in visitor who lands here has
-    ///     nothing to see, so they go where they were headed, or home.
-    /// </summary>
     public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
     {
         ReturnUrl = SignInReturnUrl.Sanitize(Request.Query[SignInReturnUrl.QueryKey]);
         if (User.Identity?.IsAuthenticated == true) return LocalRedirect(ReturnUrl ?? "/");
 
-        // A fresh local database routes the developer to the populate harness.
         if (_devAuth.Value.Enabled &&
             !(await _mediator.Send(new GetChartsQuery(MixEnum.Phoenix), cancellationToken)).Any())
             return Redirect("/Dev/Populate");
@@ -116,8 +89,6 @@ public sealed class FrontDoorModel : PageModel
         TierBands = showcase.TierBands;
         WeeklyRows = showcase.WeeklyRows;
         WeeklyMoreCount = showcase.WeeklyMoreCount;
-        // The countdown text renders from this timestamp per request, so it stays
-        // honest while the board composition itself is cached.
         WeeklyExpiration = showcase.WeeklyExpiration;
 
         return Page();
@@ -128,9 +99,6 @@ public sealed class FrontDoorModel : PageModel
         var charts = (await _mediator.Send(new GetChartsQuery(MixEnum.Phoenix), cancellationToken))
             .ToDictionary(c => c.Id);
 
-        // The community Pass tier list, filtered to the showcase folder. Bands render
-        // in difficulty order with up to two named charts each — the live page shows
-        // whatever the data says, never a curated placement.
         var passEntries = await _mediator.Send(new GetTierListQuery("Pass"), cancellationToken);
         var folder = passEntries
             .Where(e => charts.TryGetValue(e.ChartId, out var c) &&

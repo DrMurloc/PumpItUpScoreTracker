@@ -5,10 +5,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The URL collector's total IS the progress bar's total, so it must match the renderer's
-///     own workload: every art slot, de-duplicated, nulls dropped, the header bubble included.
-/// </summary>
 public sealed class ShareCardArtTests
 {
     [Fact]

@@ -10,24 +10,8 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     A chart title finds its chart by exact (case-insensitive) song name, so a name that isn't the
-///     catalog's spelling matches nothing and the title silently never completes — no error, no
-///     progress, just a rung that stays at 0 forever. Thirteen Phoenix 2 titles shipped that way,
-///     naming songs the way the official requirement text abbreviates them ("Phalanx" for
-///     <c>Phalanx "RS2018 edit"</c>), which also made SPECIALIST unreachable since it needs all 90
-///     skill titles.
-///     <para>
-///         These are the offline guards. Only a real catalog can prove a name resolves —
-///         <c>ScoreTracker.ExplorationTests/Catalog/TitleChartResolutionProbeTests</c> does that
-///         against a prod-synced database, and is the check to run after editing a title's song.
-///     </para>
-/// </summary>
 public sealed class TitleSongNameTests
 {
-    // The names corrected when the mismatch was found: the catalog spelling on the left of the
-    // arrow in each case is what the official title page abbreviates away. Pinned so an edit back
-    // to the short form fails here instead of silently freezing the ladder.
     public static readonly TheoryData<string, string> CorrectedPhoenix2Songs = new()
     {
         { "[TWIST S] LV.7", "Love is a Danger Zone(Cranky Mix)" },
@@ -47,8 +31,6 @@ public sealed class TitleSongNameTests
         { "[FIESTA2] DOUBLE BOSS BREAKER", "Ignis Fatuus(DM Ashura Mix)" }
     };
 
-    // Phoenix 1 shipped the same abbreviation for the FIESTA2 boss, so those two titles had been
-    // uncompletable since the list was written — the catalog probe found them the first time it ran.
     public static readonly TheoryData<string, string> CorrectedPhoenixSongs = new()
     {
         { "[FIESTA2] Single Boss breaker", "Ignis Fatuus(DM Ashura Mix)" },
@@ -76,9 +58,6 @@ public sealed class TitleSongNameTests
     [Fact]
     public void SongsNamedByBothTitleListsAreSpelledIdentically()
     {
-        // The two lists name many of the same songs, and Phoenix 1's spellings are proven — its
-        // titles complete in production. So a Phoenix 2 name that differs from Phoenix 1's only in
-        // punctuation or spacing ("pt.2" vs "pt. 2") is drift, and drift is a dead title.
         var byShape = ChartTitles()
             .GroupBy(t => Shape(t.SongName), StringComparer.Ordinal)
             .Where(g => g.Select(t => (string)t.SongName).Distinct(StringComparer.OrdinalIgnoreCase).Count() > 1)
@@ -107,8 +86,6 @@ public sealed class TitleSongNameTests
             .ToArray();
     }
 
-    // Everything a song name can drift by without changing which song a human means: case, spaces,
-    // and punctuation. Two names with the same shape are the same title claim.
     private static string Shape(Name songName)
     {
         var builder = new StringBuilder();

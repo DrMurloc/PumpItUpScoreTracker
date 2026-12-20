@@ -27,6 +27,7 @@ public sealed class GatewayStateTrackerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-023")]
     public void StartingCountsAsDisconnectedFromThatMoment()
     {
         var tracker = Tracker();
@@ -51,6 +52,7 @@ public sealed class GatewayStateTrackerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-023")]
     public void DowntimeCountsFromTheDropNotFromLaterDisconnectEvents()
     {
         var tracker = Tracker();
@@ -58,7 +60,6 @@ public sealed class GatewayStateTrackerTests
         tracker.Connected();
         tracker.Disconnected();
         _now += Ticks(TimeSpan.FromMinutes(3));
-        // Discord.Net's reconnect loop raises Disconnected on every failed cycle.
         tracker.Disconnected();
         _now += Ticks(TimeSpan.FromMinutes(2));
 
@@ -70,6 +71,7 @@ public sealed class GatewayStateTrackerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-023")]
     public void ReconnectingResetsTheClock()
     {
         var tracker = Tracker();

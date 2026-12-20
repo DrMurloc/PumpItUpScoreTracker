@@ -8,11 +8,6 @@
 @inject IUiSettingsAccessor UiSettings
 @inject IMediator Mediator
 
-@* The download settings dialog (docs/design/share-card-download-settings.md): Download opens
-   it every time, the example IS the renderer fed a few live tiles, and the choices persist
-   under one shared UiSetting so both surfaces speak one picture language. While a download
-   runs (§8), every control disables, the bar counts real images, Close becomes Cancel, and
-   closing the dialog any other way cancels too. *@
 <MudDialog Visible="Visible" VisibleChanged="OnVisibleChanged" Options="new DialogOptions { MaxWidth = MaxWidth.Medium, FullWidth = true }">
     <TitleContent>
         <MudText Typo="Typo.h6">@L["Download image"]</MudText>
@@ -294,36 +289,18 @@
     [Parameter] public EventCallback<bool> VisibleChanged { get; set; }
     [Parameter] public bool SignedIn { get; set; }
 
-    /// <summary>Phoenix-scored mixes offer grades, plates, scores and the color modes; legacy offers none of them.</summary>
     [Parameter] public bool PhoenixScoring { get; set; } = true;
 
-    /// <summary>Whether this list's mix and type have PUMBILITY at all — co-op folders and legacy mixes do not.</summary>
     [Parameter] public bool OffersPumbility { get; set; } = true;
 
-    /// <summary>
-    ///     The host's sample: a card of at most six live tiles composed under the given options
-    ///     (design doc §6). Null renders no example — an empty list has nothing to show.
-    /// </summary>
     [Parameter] public Func<ShareCardOptions, Task<TierListShareCard?>>? SampleBuilder { get; set; }
 
-    /// <summary>
-    ///     The real download: the host runs its pipeline with the options the example showed,
-    ///     ticking the request's progress sink per prefetch batch and stopping on its token.
-    /// </summary>
     [Parameter] public EventCallback<ShareCardDownloadRequest> OnDownload { get; set; }
 
     [Parameter] public string FileName { get; set; } = string.Empty;
 
-    /// <summary>
-    ///     A session card (march-of-murlocs.md D25) has no list to be on: To Do, Passed in other mixes
-    ///     and Top 50 hide, and the host forces them off in the options it composes with.
-    /// </summary>
     [Parameter] public bool HideListBoundaries { get; set; }
 
-    /// <summary>
-    ///     What the corner prints instead of PUMBILITY ("Session points"): the switch takes this label
-    ///     and Expected gains, a PUMBILITY-only reading, stays hidden.
-    /// </summary>
     [Parameter] public string? CornerLabel { get; set; }
 
     private ShareCardOptions _options = ShareCardOptions.Default;
@@ -335,7 +312,6 @@
     private bool _previewStale;
     private CancellationTokenSource? _previewCts;
 
-    /// <summary>The options as last persisted — what the host should download with.</summary>
     public ShareCardOptions Options => _options;
 
     protected override async Task OnParametersSetAsync()
@@ -346,7 +322,6 @@
         await RefreshPreview(immediate: true);
     }
 
-    /// <summary>Any close is a cancel (design doc §8) — backdrop and escape included.</summary>
     private async Task OnVisibleChanged(bool visible)
     {
         if (!visible) CancelDownload();
@@ -360,9 +335,6 @@
         await RefreshPreview(immediate: false);
     }
 
-    // The exclusive trio (design doc §3): last pressed wins, and the color modes only mean
-    // anything while Pass draws — turning Pass off turns them off rather than leaving two
-    // switches lit that do nothing.
     private Task SetPass(bool on)
     {
         return Set(on
@@ -391,11 +363,6 @@
             : _options with { BoundaryTop50 = false });
     }
 
-    /// <summary>
-    ///     The example, rendered by the real renderer through the real query — it can never
-    ///     drift from the PNG. Debounced behind a short delay so a flurry of toggles costs one
-    ///     render; the stale image dims rather than vanishing, so the dialog never jumps.
-    /// </summary>
     private async Task RefreshPreview(bool immediate)
     {
         if (SampleBuilder == null) return;
@@ -416,7 +383,6 @@
         }
         catch (OperationCanceledException)
         {
-            // A newer toggle superseded this render.
         }
     }
 
@@ -446,7 +412,6 @@
         _ = InvokeAsync(StateHasChanged);
     }
 
-    /// <summary>Cancel while a download runs — back to the editable dialog; a plain Close otherwise.</summary>
     private async Task CancelOrClose()
     {
         if (_downloading) CancelDownload();

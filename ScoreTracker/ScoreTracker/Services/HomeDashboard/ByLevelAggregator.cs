@@ -3,15 +3,6 @@ using ScoreTracker.Web.Components.HomeWidgets;
 
 namespace ScoreTracker.Web.Services.HomeDashboard;
 
-/// <summary>
-///     One catalog chart in scope, joined to the player's best attempt. The C3 read seam
-///     produces one of these per chart in the selected mix (unplayed charts included —
-///     Completion counts over the whole folder). Metric values are set only when the chart
-///     is CLEARED: a fail has no meaningful grade/plate/clear-score. <see cref="IsPlayed" />
-///     drives the footer/empty-state only; the aggregations key off <see cref="IsPassed" />.
-///     Type is normalized to Single / Double / CoOp (performance charts fold into their base).
-///     Bucket is the difficulty level, or the player count for co-op.
-/// </summary>
 public sealed record BreakdownRecord(
     ChartType Type,
     int Bucket,
@@ -20,11 +11,8 @@ public sealed record BreakdownRecord(
     int? Score,
     int? GradeRank,
     int? PlateRank,
-    // Days since the best score was recorded (any played chart, not just cleared). The read
-    // seam stamps this via the clock; the aggregator stays time-free.
     int? AgeDays = null);
 
-/// <summary>Ordered category labels for the active mix's scales (worst → best).</summary>
 public sealed record BreakdownScales(
     IReadOnlyList<string> GradeNames,
     IReadOnlyList<string> PlateNames);
@@ -36,28 +24,20 @@ public enum BreakdownChartKind
     StackedBars
 }
 
-/// <summary>How the render component resolves a series/segment to a literal hex.</summary>
 public enum SeriesColorRole
 {
-    /// <summary>Qualitative palette by <see cref="SeriesColor.Index" /> (stats).</summary>
     Qualitative,
 
-    /// <summary>Chart-type color (red Single / blue Double / neutral combined) — the app's S/D language.</summary>
     Type,
 
-    /// <summary>Rarity ramp at <see cref="SeriesColor.RarityFraction" /> (completion tiers).</summary>
     Rarity,
 
-    /// <summary>Letter-grade identity color, resolved from the segment's label (grade name).</summary>
     Grade,
 
-    /// <summary>Plate identity color, resolved from the segment's label (plate shorthand).</summary>
     Plate,
 
-    /// <summary>The "passed / cleared" success color.</summary>
     Pass,
 
-    /// <summary>Muted remainder (unplayed / not-cleared / unpassed / below lowest threshold).</summary>
     Muted
 }
 
@@ -72,28 +52,20 @@ public readonly record struct SeriesColor(SeriesColorRole Role, int Index, doubl
     public static readonly SeriesColor Muted = new(SeriesColorRole.Muted, 0, 0);
 }
 
-/// <summary>
-///     One line (Distribution / Completion) or one stacked segment (Breakdown). Values align
-///     to <see cref="BreakdownResult.Buckets" /> (null = gap / no data in that bucket).
-/// </summary>
 public sealed record BreakdownSeries(
     string Label,
     SeriesColor Color,
     bool Dashed,
     ChartType? Type,
     IReadOnlyList<double?> Values,
-    // Line-weight tier for distribution stats: 2 = center (median/avg), 1 = quartiles,
-    // 0 = extremes/percentiles. Lets one hue read as a distribution shape (owner, field test).
     int Emphasis = 1);
 
-/// <summary>A shaded band between two series. Type non-null → colored by chart type (separate ranges).</summary>
 public sealed record BreakdownBandArea(
     SeriesColor Color,
     ChartType? Type,
     IReadOnlyList<double?> Lower,
     IReadOnlyList<double?> Upper);
 
-/// <summary>The render-ready shape — numbers + labels + color roles, no literal colors.</summary>
 public sealed record BreakdownResult(
     BreakdownChartKind Kind,
     IReadOnlyList<int> Buckets,
@@ -113,15 +85,6 @@ public sealed record BreakdownResult(
         Array.Empty<BreakdownSeries>(), Array.Empty<BreakdownBandArea>(), false, false, null, null, null, null);
 }
 
-/// <summary>
-///     Pure per-level aggregation for the By-Level Breakdown widget
-///     (docs/design/HomePageWidgets/by-level-breakdown.md). Turns a scope's worth of
-///     <see cref="BreakdownRecord" />s into a render-ready <see cref="BreakdownResult" />.
-///     No theming, no I/O — unit-tested in ScoreTracker.Tests.Components.
-///
-///     Populations (owner-confirmed): Distribution is over CLEARED charts; Completion is
-///     over the WHOLE folder (unplayed = not met); Breakdown's remainder is optional.
-/// </summary>
 public static class ByLevelAggregator
 {
     private sealed record Draw(ChartType? Type, string Label, char Suffix, bool Dashed);
@@ -153,8 +116,6 @@ public static class ByLevelAggregator
         };
     }
 
-    // ---- scope ----
-
     private static IReadOnlyList<int> Buckets(ByLevelBreakdownConfig config)
     {
         if (config.Scope == BreakdownChartScope.CoOp)
@@ -181,8 +142,7 @@ public static class ByLevelAggregator
             case BreakdownChartScope.CoOp:
                 yield return new Draw(ChartType.CoOp, "Co-Op", 'C', false);
                 break;
-            default: // SinglesDoubles — split only for a separated Distribution. Stacked bars
-                     // can't do grouped S/D cleanly (ApexCharts group), so they stay combined.
+            default:
                 if (config.SeparateSinglesDoubles && config.Aggregation == BreakdownAggregation.Distribution)
                 {
                     yield return new Draw(ChartType.Single, "Singles", 'S', false);
@@ -206,8 +166,6 @@ public static class ByLevelAggregator
         IReadOnlyList<BreakdownRecord> records, Draw draw, int bucket) =>
         records.Where(r => r.Bucket == bucket && Matches(r, draw)).ToArray();
 
-    // ---- Distribution ----
-
     private static readonly DistributionSeries[] OrdinalAllowed =
         { DistributionSeries.Min, DistributionSeries.Average, DistributionSeries.Max };
 
@@ -216,9 +174,8 @@ public static class ByLevelAggregator
         IReadOnlyList<int> buckets, Draw[] draws, bool separate, string xTitle, string? legendNote)
     {
         var ordinal = config.Metric is BreakdownMetric.LetterGrade or BreakdownMetric.Plate;
-        if (config.Metric == BreakdownMetric.Pass) return BreakdownResult.Empty; // Pass has no distribution
+        if (config.Metric == BreakdownMetric.Pass) return BreakdownResult.Empty;
 
-        // Per draw × bucket: the sorted metric values.
         var sorted = new Dictionary<(int Draw, int Bucket), double[]>();
         for (var d = 0; d < draws.Length; d++)
             foreach (var bucket in buckets)
@@ -242,9 +199,6 @@ public static class ByLevelAggregator
         if (ordinal)
         {
             yLabels = config.Metric == BreakdownMetric.Plate ? scales.PlateNames : scales.GradeNames;
-            // A grade/plate axis is a ladder of names, so its bounds sit ON rungs: a
-            // half-step pad would put a tick between two plates, where no plate exists.
-            // A folder that averages to one flat value still needs a rung either side.
             var lowest = Math.Floor(min);
             var highest = Math.Ceiling(max);
             if (highest - lowest < 1)
@@ -268,7 +222,6 @@ public static class ByLevelAggregator
             false, separate, yMin, yMax, yLabels, legendNote);
     }
 
-    // Combined: the full multi-stat box plot in one hue (stat separated by line emphasis) + band.
     private static void CombinedDistribution(
         ByLevelBreakdownConfig config, Draw[] draws, IReadOnlyList<int> buckets,
         Dictionary<(int Draw, int Bucket), double[]> sorted, bool ordinal,
@@ -281,9 +234,9 @@ public static class ByLevelAggregator
         if (!ordinal)
             foreach (var p in config.CustomPercentiles.Where(p => p is >= 1 and <= 99).Distinct().OrderBy(p => p))
                 keys.Add((null, p));
-        if (keys.Count == 0) keys.Add((DistributionSeries.Average, null)); // never draw nothing
+        if (keys.Count == 0) keys.Add((DistributionSeries.Average, null));
 
-        var draw = draws[0]; // combined = a single draw
+        var draw = draws[0];
         foreach (var (named, custom) in keys)
         {
             var values = new double?[buckets.Count];
@@ -304,8 +257,6 @@ public static class ByLevelAggregator
         bands.AddRange(Bands(config, draws, buckets, sorted, ordinal, ref min, ref max));
     }
 
-    // Separate S/D: one stat line per type, or a shaded range band per type (owner) — configurable,
-    // because two overlaid multi-stat box plots are unreadable.
     private static void SeparateDistribution(
         ByLevelBreakdownConfig config, Draw[] draws, IReadOnlyList<int> buckets,
         Dictionary<(int Draw, int Bucket), double[]> sorted,
@@ -322,8 +273,6 @@ public static class ByLevelAggregator
                 continue;
             }
 
-            // The shaded region and the stats that bound it. Min–Max shades to the extremes, so its
-            // edges ARE the solid min/max lines; IQR/±σ shade an inner band with its own edges.
             var (lowEdge, highEdge) = display switch
             {
                 SeparateDisplay.RangeIqr => (DistributionSeries.P25, DistributionSeries.P75),
@@ -346,12 +295,10 @@ public static class ByLevelAggregator
 
             bands.Add(new BreakdownBandArea(SeriesColor.ByChartType, draws[d].Type, lower, upper));
 
-            // Solid five-number anchors: min, median (center), max (owner's preferred read).
             AddStatLine(series, sorted, d, draws, buckets, DistributionSeries.Min, false, ref min, ref max);
             AddStatLine(series, sorted, d, draws, buckets, DistributionSeries.Median, false, ref min, ref max);
             AddStatLine(series, sorted, d, draws, buckets, DistributionSeries.Max, false, ref min, ref max);
 
-            // Dashed lines sitting along the shaded edges (Min–Max's edges are already the solid lines).
             if (display != SeparateDisplay.RangeMinMax)
             {
                 AddStatLine(series, sorted, d, draws, buckets, lowEdge, true, ref min, ref max);
@@ -397,7 +344,6 @@ public static class ByLevelAggregator
             BreakdownMetric.Score => folder.Where(r => r.IsPassed && r.Score.HasValue).Select(r => (double)r.Score!.Value),
             BreakdownMetric.LetterGrade => folder.Where(r => r.IsPassed && r.GradeRank.HasValue).Select(r => (double)r.GradeRank!.Value),
             BreakdownMetric.Plate => folder.Where(r => r.IsPassed && r.PlateRank.HasValue).Select(r => (double)r.PlateRank!.Value),
-            // Age is over every played chart (passed or not) — "how old is my score here".
             BreakdownMetric.ChartAge => folder.Where(r => r.IsPlayed && r.AgeDays.HasValue).Select(r => (double)r.AgeDays!.Value),
             _ => Enumerable.Empty<double>()
         };
@@ -407,7 +353,6 @@ public static class ByLevelAggregator
         Dictionary<(int, int), double[]> sorted, bool ordinal, ref double min, ref double max)
     {
         var bands = new List<BreakdownBandArea>();
-        // Continuous metrics (Score, Chart Age) support a shaded band; ordinal ladders don't.
         var bandable = config.Metric is BreakdownMetric.Score or BreakdownMetric.ChartAge;
         if (ordinal || !bandable || config.Band == BreakdownBand.None) return bands;
 
@@ -436,17 +381,12 @@ public static class ByLevelAggregator
         return bands;
     }
 
-    // ---- Breakdown (stacked bars) ----
-
     private static BreakdownResult Breakdown(
         ByLevelBreakdownConfig config, IReadOnlyList<BreakdownRecord> records, BreakdownScales scales,
         IReadOnlyList<int> buckets, Draw[] draws, bool separate, string xTitle, string? legendNote)
     {
-        if (config.Metric is BreakdownMetric.Score) return BreakdownResult.Empty; // grades ARE the score bands
+        if (config.Metric is BreakdownMetric.Score) return BreakdownResult.Empty;
 
-        // One stack per level: grouped stacked bars render as duplicate-labelled overlaps
-        // (ApexCharts ignores series Group), so a separated S/D config pools to a single draw.
-        // A single-type scope is already one stack and keeps its type — and with it its filter.
         if (draws.Length > 1)
         {
             draws = new[] { new Draw(null, "S + D", ' ', false) };
@@ -469,10 +409,8 @@ public static class ByLevelAggregator
         var isPlate = config.Metric == BreakdownMetric.Plate;
         var names = isPlate ? scales.PlateNames : scales.GradeNames;
         Func<BreakdownRecord, int?> rankOf = isPlate ? r => r.PlateRank : r => r.GradeRank;
-        // Grade/plate segments carry their own identity color, resolved from the label.
         var segmentColor = isPlate ? SeriesColor.Plate : SeriesColor.Grade;
 
-        // Denominator = whole folder when the remainder is shown; else cleared-only.
         Func<int, IReadOnlyList<BreakdownRecord>, int> denom = config.IncludeUnplayed
             ? (total, _) => total
             : (_, folder) => folder.Count(r => r.IsPassed && rankOf(r).HasValue);
@@ -517,8 +455,6 @@ public static class ByLevelAggregator
         }
     }
 
-    // ---- Completion (% of folder over thresholds) ----
-
     private static BreakdownResult Completion(
         ByLevelBreakdownConfig config, IReadOnlyList<BreakdownRecord> records, BreakdownScales scales,
         IReadOnlyList<int> buckets, Draw[] draws, bool separate, string xTitle, string? legendNote)
@@ -528,9 +464,6 @@ public static class ByLevelAggregator
             : config.Thresholds.ToList();
         if (thresholds.Count == 0) thresholds = new List<CompletionThreshold> { DefaultThreshold(config.Metric) };
 
-        // Order loosest → strictest. A stricter threshold's meeters are a subset, so the
-        // disjoint bands tier_i = (met t_i) − (met t_{i+1}) stack up to the whole folder —
-        // a stacked "how much of the folder cleared each bar", not climbing % lines.
         var ordered = thresholds
             .Select(t => (Threshold: t, Predicate: MeetsPredicate(t, scales), Key: StrictnessKey(t, scales)))
             .OrderBy(x => x.Key)
@@ -538,13 +471,9 @@ public static class ByLevelAggregator
 
         var series = new List<BreakdownSeries>();
 
-        // Bottom band: below the loosest threshold (muted remainder).
         AddSegment(series, BelowLabel(ordered[0].Threshold), SeriesColor.Muted, draws, buckets, records, true,
             (folder, total) => total - folder.Count(ordered[0].Predicate), total => total);
 
-        // One disjoint band per threshold, loosest → strictest (achievement climbs the stack).
-        // Each tier wears its threshold's identity color — plate tiers are plate metals, grade
-        // tiers are grade colors, score tiers climb the rarity ramp.
         for (var t = 0; t < ordered.Length; t++)
         {
             var i = t;
@@ -564,7 +493,6 @@ public static class ByLevelAggregator
         ThresholdKind.Score => int.TryParse(t.Value, out var v) ? v : 0,
         ThresholdKind.Grade => IndexOf(scales.GradeNames, t.Value),
         ThresholdKind.Plate => IndexOf(scales.PlateNames, t.Value),
-        // Fewer days is the stricter (higher) tier — recent scores cap the stack.
         ThresholdKind.Age => int.TryParse(t.Value, out var d) ? -d : 0,
         _ => 0
     };
@@ -573,13 +501,10 @@ public static class ByLevelAggregator
     {
         ThresholdKind.Pass => "Not cleared",
         ThresholdKind.Score => int.TryParse(t.Value, out var v) ? $"< {v:N0}" : "< ?",
-        // Below the loosest age tier = the stale/never-played remainder.
         ThresholdKind.Age => int.TryParse(t.Value, out var d) ? $"> {d} days" : "Stale",
         _ => $"< {t.Value}"
     };
 
-    // A tier's label + identity color. Plate/grade tiers are labelled by the plate/grade name so the
-    // render can resolve their color; score tiers keep the "≥ X" label and the rarity ramp.
     private static (string Label, SeriesColor Color) TierStyle(CompletionThreshold t, double fraction) => t.Kind switch
     {
         ThresholdKind.Plate => (t.Value ?? "", SeriesColor.Plate),
@@ -613,8 +538,6 @@ public static class ByLevelAggregator
                 var pRank = IndexOf(scales.PlateNames, threshold.Value);
                 return r => r.IsPassed && r.PlateRank >= pRank;
             case ThresholdKind.Age:
-                // "Met" = recorded within N days. Any played chart counts (a stale fail is still
-                // stale); unplayed charts meet nothing and fall to the muted remainder.
                 var maxDays = int.TryParse(threshold.Value, out var days) ? days : int.MaxValue;
                 return r => r.IsPlayed && r.AgeDays.HasValue && r.AgeDays <= maxDays;
             default:
@@ -627,7 +550,7 @@ public static class ByLevelAggregator
         for (var i = 0; i < names.Count; i++)
             if (string.Equals(names[i], value, StringComparison.OrdinalIgnoreCase))
                 return i;
-        return int.MaxValue; // an unknown threshold matches nothing
+        return int.MaxValue;
     }
 
     private static string ThresholdLabel(CompletionThreshold t) => t.Kind switch
@@ -637,8 +560,6 @@ public static class ByLevelAggregator
         ThresholdKind.Age => int.TryParse(t.Value, out var d) ? $"≤ {d} days" : "≤ ? days",
         _ => $"≥ {t.Value}"
     };
-
-    // ---- stat helpers ----
 
     private static double? StatValue(IReadOnlyList<double> sorted, DistributionSeries key)
     {
@@ -659,7 +580,6 @@ public static class ByLevelAggregator
         };
     }
 
-    /// <summary>Linear-interpolated percentile over an ascending-sorted list (p in [0,100]).</summary>
     public static double? Percentile(IReadOnlyList<double> sorted, double p)
     {
         if (sorted.Count == 0) return null;
@@ -671,7 +591,6 @@ public static class ByLevelAggregator
         return sorted[lo] + (sorted[hi] - sorted[lo]) * (idx - lo);
     }
 
-    /// <summary>Population standard deviation.</summary>
     public static double StdDev(IReadOnlyList<double> values)
     {
         if (values.Count < 2) return 0;
@@ -679,7 +598,6 @@ public static class ByLevelAggregator
         return Math.Sqrt(values.Sum(v => (v - mean) * (v - mean)) / values.Count);
     }
 
-    // Center stats read strongest, extremes faintest — one hue then shows a distribution shape.
     private static int EmphasisFor(DistributionSeries key) => key switch
     {
         DistributionSeries.Median or DistributionSeries.Average => 2,

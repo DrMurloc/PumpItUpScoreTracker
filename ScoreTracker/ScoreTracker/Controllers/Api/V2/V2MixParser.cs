@@ -5,7 +5,7 @@ namespace ScoreTracker.Web.Controllers.Api.V2;
 /// <summary>
 ///     Parses the Mix parameter on api/v2. Unlike <see cref="ApiMixParser" /> on v1, mix is
 ///     <b>required</b> and every mix is accepted — a legacy-mix caller gets legacy-mix data
-///     (docs/design/api-v2-community-tools.md §3).
+///     (SCOREAPI-001, SCOREAPI-002, SCOREAPI-003, SCOREAPI-004, SCOREAPI-006, SCOREAPI-007, SCOREAPI-008).
 ///     <para>
 ///         v1 defaults to Phoenix forever because it promised byte-identical responses to
 ///         integrations that predate Phoenix 2. A new version inherits the promise but not the

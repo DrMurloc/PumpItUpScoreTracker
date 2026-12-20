@@ -2,11 +2,6 @@
 @using ScoreTracker.SharedKernel.Models
 @using ScoreTracker.SharedKernel.ValueTypes
 
-@* ChartSelector's sibling one level up: pick a song, not one of its charts. For a host
-   whose answer is about the whole song, offering per-chart suggestions promises a
-   precision the result does not have. EventCallback, deliberately — a plain Func would
-   leave the host to remember to re-render, which is exactly how the chart search shipped
-   dead once. *@
 <MudAutocomplete T="string" Dense="true" Value="_selected" ValueChanged="Pick" MaxItems="15"
                  CoerceValue="false" CoerceText="true" Label="@Label" Placeholder="@Placeholder"
                  Variant="Variant" Margin="Margin" SearchFunc="(s, c) => Search(s)">
@@ -25,7 +20,6 @@
     [Parameter] public Variant Variant { get; set; } = Variant.Outlined;
     [Parameter] public Margin Margin { get; set; } = Margin.Dense;
 
-    /// <summary>The songs on offer. One entry per distinct name; first art wins.</summary>
     [Parameter] public IEnumerable<Song> Songs { get; set; } = Array.Empty<Song>();
 
     [Parameter] public EventCallback<Name> SongSelected { get; set; }
@@ -45,8 +39,6 @@
 
     private Task<IEnumerable<string>> Search(string value)
     {
-        // An exact name sorts above the songs that merely contain it — "Conflict" should not
-        // rank below "Conflict -SHORT CUT-".
         var matches = _songs.Keys
             .Where(name => string.IsNullOrWhiteSpace(value) ||
                            name.Contains(value, StringComparison.OrdinalIgnoreCase))

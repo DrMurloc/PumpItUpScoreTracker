@@ -25,12 +25,6 @@ using Chart = ScoreTracker.SharedKernel.Models.Chart;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The chart page's record panel reads and writes through the store the mix in view
-///     actually uses. It used to be Phoenix-only: on a legacy mix it asked the Phoenix
-///     store (so a real record read as "No score yet"), offered a 0-1,000,000 box with a
-///     plate dropdown, and wrote the answer back into the Phoenix store.
-/// </summary>
 public sealed class ChartRecordPanelTests : ComponentTestBase
 {
     private static readonly Guid ChartId = Guid.NewGuid();
@@ -60,12 +54,8 @@ public sealed class ChartRecordPanelTests : ComponentTestBase
             .Add(c => c.ChartId, ChartId)
             .Add(c => c.Mix, mix));
 
-    /// <summary>
-    ///     A Prime 2 record lives in BestAttempt as a letter grade. Asking the Phoenix store
-    ///     for it returns nothing, which is exactly how a player's real score came to read as
-    ///     "No score yet" on the page that had just saved it.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "RECORD-009")]
     public void ALegacyMixReadsItsBestFromTheLegacyStore()
     {
         _mediator.Setup(m => m.Send(It.Is<GetXXBestChartAttemptQuery>(q => q.Mix == MixEnum.Prime2),
@@ -78,7 +68,6 @@ public sealed class ChartRecordPanelTests : ComponentTestBase
         cut.WaitForAssertion(() =>
         {
             Assert.DoesNotContain("No score yet", cut.Markup);
-            // The letter is drawn as art; the era number rides beside it, plainly.
             Assert.Contains("/letters/s.png", cut.Markup);
             Assert.Contains("255,800", cut.Markup);
         });
@@ -86,10 +75,6 @@ public sealed class ChartRecordPanelTests : ComponentTestBase
             Times.Never);
     }
 
-    /// <summary>
-    ///     And the panel never quotes a percentile on a legacy mix: score rankings are built
-    ///     from Phoenix scores, and era scores are note-count dependent.
-    /// </summary>
     [Fact]
     public void ALegacyMixAsksForNoScoreRanking()
     {
@@ -103,12 +88,8 @@ public sealed class ChartRecordPanelTests : ComponentTestBase
             Times.Never);
     }
 
-    /// <summary>
-    ///     Recording on a legacy mix writes a letter grade to the legacy store. The old panel
-    ///     sent UpdatePhoenixBestAttemptCommand whatever the mix, which put real rows in a
-    ///     store no legacy read path consults.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "RECORD-004")]
     public async Task RecordingOnALegacyMixWritesALetterGradeNotAPhoenixScore()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetXXBestChartAttemptQuery>(), It.IsAny<CancellationToken>()))
@@ -119,7 +100,6 @@ public sealed class ChartRecordPanelTests : ComponentTestBase
 
         await cut.Find(".chart-record-edit").ClickAsync(new MouseEventArgs());
 
-        // The strip is SSS, SS, S, A: the grade a legacy player picks IS the score.
         cut.WaitForAssertion(() => Assert.Equal(4, cut.FindAll(".qr-grade-opt").Count));
         await cut.FindAll(".qr-grade-opt")[2].ClickAsync(new MouseEventArgs());
         await cut.Find(".qr-save-btn").ClickAsync(new MouseEventArgs());
@@ -134,8 +114,8 @@ public sealed class ChartRecordPanelTests : ComponentTestBase
         });
     }
 
-    /// <summary>Phoenix keeps the score box and the Phoenix store — the branch cuts both ways.</summary>
     [Fact]
+    [Trait("Verifies", "RECORD-001")]
     public async Task RecordingOnPhoenixStillWritesAPhoenixScore()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))

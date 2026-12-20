@@ -8,11 +8,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     Which chart a chart title's drawer draws. Matched the way the title is earned, so these pin
-///     that the card can never point at a near miss — the same song at another level, or the other
-///     half of a boss pair.
-/// </summary>
 public sealed class TitleChartsTests
 {
     private static readonly PhoenixBossBreakerTitle XxSingle = new("XX", "ERRORCODE: 0", ChartType.Single, 25);
@@ -24,6 +19,7 @@ public sealed class TitleChartsTests
             type, level, MixEnum.Phoenix, null, 900);
 
     [Fact]
+    [Trait("Verifies", "TITLE-019")]
     public void AChartTitleResolvesToExactlyTheChartItIsEarnedOn()
     {
         var single = Chart("ERRORCODE: 0", ChartType.Single, 25);
@@ -39,6 +35,7 @@ public sealed class TitleChartsTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-019")]
     public void TheSameSongAtAnotherLevelIsNotTheChart()
     {
         var resolved = TitleCharts.Resolve(new Title[] { XxSingle },
@@ -58,6 +55,7 @@ public sealed class TitleChartsTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-002")]
     public void ASongNameMatchesWhateverItsCase()
     {
         var chart = Chart("errorcode: 0", ChartType.Single, 25);

@@ -11,11 +11,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     Pins the resx bridge the Discord composers localize through: real catalogue
-///     lookups (via the Web project's satellite assemblies), the English fallback for
-///     unknown cultures and missing keys, and that the ambient culture is restored.
-/// </summary>
 public sealed class ResxLocalizedTextAccessorTests
 {
     private static ResxLocalizedTextAccessor Accessor()
@@ -40,12 +35,14 @@ public sealed class ResxLocalizedTextAccessorTests
     [Theory]
     [InlineData(null)]
     [InlineData("xx-YY")]
+    [Trait("Verifies", "LANG-011")]
     public void UnknownOrMissingCultureFallsBackToEnglish(string? culture)
     {
         Assert.Equal("Weekly Charts", Accessor().Get(culture, "Weekly Charts"));
     }
 
     [Fact]
+    [Trait("Verifies", "LANG-011")]
     public void MissingKeyFallsBackToTheKeyItself()
     {
         Assert.Equal("Not A Real Key 123", Accessor().Get("ko-KR", "Not A Real Key 123"));
@@ -73,10 +70,9 @@ public sealed class ResxLocalizedTextAccessorTests
     }
 
     [Fact]
+    [Trait("Verifies", "LANG-001")]
     public void EveryCatalogueHasASupportedCulturesEntryAndViceVersa()
     {
-        // The canonical list drives the request-localization setup, the picker, and the
-        // Discord language choices — a new resx must land in it, and vice versa.
         var resxCodes = Directory
             .GetFiles(Path.Combine(FindWebProject(), "Resources"), "App.*.resx")
             .Select(f => Path.GetFileNameWithoutExtension(f)["App.".Length..])

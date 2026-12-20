@@ -14,17 +14,6 @@
 @inject ICurrentUserAccessor CurrentUser
 @inject ChartScoringLevels ScoringLevels
 
-@* The similarity graph's shelf (docs/design/chart-similarity.md): cards naming the badges
-   each pair actually shares. Doubles as the internal link mesh.
-   Three questions, three mechanisms — the shelf is where the last two land. Similarity is
-   precalculated and never re-scored here; DIFFICULTY is the ordering, applied per viewer at
-   read time; METADATA is the filters, which reduce the target list and recompute live
-   (filtering the stored top-20 would return nothing — those twenty are the nearest charts
-   overall, so any filter worth applying excludes all of them).
-   The crawlable card grid renders statically in SimilarChartsStaticGrid; this is its
-   interactive twin. data-island-ready on the root tells the wrapper to hide the static copy
-   (site.css) the moment this connects — the cards are real <a href>s on both sides, so the
-   handoff moves no pixels. *@
 @if (_loaded)
 {
     <div class="chart-shelf-island" data-island-ready>
@@ -36,9 +25,6 @@
                         @onclick="() => SetSort(option)">@L[Label(option)]</button>
             }
         </div>
-        @* Personalization is a property of the difficulty question, not a fourth answer to
-           it — so it rides orthogonal to the lens rather than doubling the buttons, and it
-           has nothing to modify when nothing is being ordered. *@
         @if (_sort != ShelfSort.None)
         {
             <label class="chart-shelf-personal"
@@ -48,9 +34,6 @@
                 <span>@L["Personalized"]</span>
             </label>
         }
-        @* Filters narrow what we COMPARE AGAINST and rescore — they never sieve the stored
-           top-20, which are the nearest charts overall and so would survive nothing worth
-           filtering by. *@
         @if (_anchor != null)
         {
             <button type="button" class="chart-shelf-addfilter" disabled="@_sorting"
@@ -75,10 +58,6 @@
             }
         </span>
     </div>
-    @* Nothing is pre-selected. An unfiltered shelf is already the answer to "what plays like
-       this", so every filter on by default would be four decisions in front of a reader who
-       came for none — but each one, once switched on, opens on the anchor's own neighbourhood,
-       because "near this chart" is the only range anyone starts from. *@
     @if (_filtersOpen && _anchor != null)
     {
         <div class="chart-shelf-filterpanel">
@@ -107,17 +86,10 @@
                                   ValueMinChanged="v => SetRange(key, v, null)"
                                   ValueMaxChanged="v => SetRange(key, null, v)"/>
             }
-            @* Not a filter and it knows it: it asks the opposite question rather than narrowing
-               this one, and it is picked from everything in reach — so it cannot honour the
-               ranges, and they go quiet rather than lying about applying. Last, under a rule,
-               because it is a joke, and a joke does not get to be top-level furniture. *@
             <label class="chart-shelf-fopposite">
                 <input type="checkbox" checked="@_opposite" disabled="@Busy" @onchange="ToggleOpposite"/>
                 <span>@L["Show the least matching charts instead"]</span>
             </label>
-            @* The count is the honest half of Apply: it is computed from the same numbers the
-               server filters on, so what it promises is what comes back — and it says so
-               before the click rather than after. *@
             <div class="chart-shelf-fapply">
                 <span class="chart-shelf-fcompare">
                     @if (_loadingFacts)
@@ -155,9 +127,6 @@
         </div>
     }
 
-    @* The opposite skips the floor by construction — it is the furthest chart in reach, so it
-       scores below any bar worth having and the near-miss machinery would file the joke under
-       "didn't quite make the cut". It is not competing; it is the punchline. *@
     @if (_oppositeEntries.Count > 0)
     {
         <p class="chart-shelf-reach">@L["Of everything within reach, these are the least like it."]</p>
@@ -170,8 +139,6 @@
     }
     else if (_matches.Count == 0 && _nearMisses.Count == 0)
     {
-        @* Two different nothings. A filter that narrowed to zero has to say what it
-           searched; a chart the crawl never covered has nothing to report a reach over. *@
         <MudText Typo="Typo.body2" Class="chart-shelf-empty">
             @(_applied.Count > 0
                 ? Reach(none: true)
@@ -182,8 +149,6 @@
     {
         @if (_matches.Count == 0)
         {
-            @* Never an empty box: the tail is stored precisely so there is always something
-               honest to show. *@
             <MudText Typo="Typo.body2" Class="chart-shelf-empty">@L["No significant matches — here's the closest we could find."]</MudText>
         }
         <div class="chart-shelf">
@@ -213,23 +178,12 @@
 }
 
 @code {
-    /// <summary>
-    ///     The shared match bar (see <see cref="ChartSimilarityRecord.MatchFloor" />) —
-    ///     rows at or above it are matches, rows below are the near-misses.
-    /// </summary>
     internal const double ScoreFloor = ChartSimilarityRecord.MatchFloor;
 
-    /// <summary>How many near-misses are worth curiosity before it turns into a list of everything.</summary>
     internal const int NearMissCount = 10;
 
-    /// <summary>
-    ///     Which difficulty question the shelf is ordered by. Pass and Score are genuinely
-    ///     different — a chart can be a wall to clear and generous to score, or the reverse
-    ///     — and personalization is a modifier on either, not a third lens.
-    /// </summary>
     internal enum ShelfSort
     {
-        /// <summary>The match order itself — the only option that shows it. Every difficulty sort reorders away from it.</summary>
         None,
         PassDifficulty,
         ScoreDifficulty
@@ -261,22 +215,13 @@
     private IReadOnlyList<Entry> _matches = Array.Empty<Entry>();
     private IReadOnlyList<Entry> _nearMisses = Array.Empty<Entry>();
 
-    // VideoUrl needs the @: it is a string parameter, and Blazor reads an unprefixed value
-    // on one of those as literal text rather than an expression — silently, and only for
-    // strings, which is why every other parameter here is fine without it.
-    // VideoUrl needs the @: it is a string parameter, and Blazor reads an unprefixed value
-    // on one of those as literal text rather than an expression — silently, and only for
-    // strings, which is why every other parameter here is fine without it.
     private RenderFragment Card(Entry entry) =>
         @<SimilarChartCard Chart="entry.Chart" Record="entry.Record" Intensity="entry.Intensity"
                            AnchorIntensity="_anchorIntensity" VideoUrl="@entry.VideoUrl"
                            @key="entry.Chart.Id"></SimilarChartCard>;
 
-    /// <summary>Only the personal lists need an account; the community ones are always there.</summary>
     private bool CanPersonalize => CurrentUser.IsLoggedIn;
 
-    // The verdict card at the top of this page already names these two — same words, same
-    // key, so the shelf cannot end up disagreeing with the hero in translation.
     private static string Label(ShelfSort sort) => sort switch
     {
         ShelfSort.None => "No sorting",
@@ -295,10 +240,6 @@
             : "Easiest to score first, by scoring level"
     };
 
-    /// <summary>
-    ///     What was searched, so "1 match" reads as a narrow filter rather than a broken
-    ///     feature. Only meaningful once a filter has actually narrowed something.
-    /// </summary>
     private string Reach(bool none)
     {
         var compared = _compared ?? _all.Count;
@@ -314,9 +255,6 @@
     {
         if (ChartId == _loadedFor) return;
         _loadedFor = ChartId;
-        // A new anchor invalidates every filter: the ranges were seeded around the old chart
-        // and the facts are the old chart's pool, which is not even the same pool if the
-        // type changed.
         foreach (var state in _filters.Values) state.On = false;
         _applied = Array.Empty<ActiveFilter>();
         _facts = Array.Empty<Facts>();
@@ -359,14 +297,6 @@
         _loaded = true;
     }
 
-    /// <summary>
-    ///     The graph hands over its whole tail; where the bar falls is ours, and so is the
-    ///     order — similarity is never re-scored here.
-    ///     The opposites get ordered like anything else — a lens reorders away from match
-    ///     order, and "least similar first" is just another match order — but they skip the
-    ///     floor: they are the furthest charts in reach, so every one is under any bar worth
-    ///     having and the split would file the whole joke under "didn't quite make the cut".
-    /// </summary>
     private async Task Split()
     {
         var ordered = await Ordered(_all);
@@ -381,10 +311,6 @@
         _nearMisses = ordered.Where(e => e.Record.Score < ScoreFloor).Take(NearMissCount).ToArray();
     }
 
-    /// <summary>
-    ///     Easiest first. Charts we cannot place sort last rather than pretending to be
-    ///     easy, and ties fall back to the match order.
-    /// </summary>
     private async Task<IReadOnlyList<Entry>> Ordered(IReadOnlyList<Entry> entries)
     {
         if (_sort == ShelfSort.None || _anchor == null) return entries;
@@ -396,19 +322,6 @@
             .ToArray();
     }
 
-    /// <summary>
-    ///     Every reachable chart's difficulty on the current lens, as an **effective level**
-    ///     — one number comparable across the folders the shelf spans.
-    ///     That comparability is the whole problem. A tier list ranks charts *within* one
-    ///     folder, so its `Order` is 0..N per folder and its category means "hard for a D21"
-    ///     rather than "hard": neither survives a shelf reaching ±2 levels. Nudging the
-    ///     folder's own level by the category is what makes them commensurable — a D21 the
-    ///     list calls Underrated and a D22 it calls Overrated meet in the middle, which is
-    ///     precisely what those two verdicts are saying.
-    ///     Community score difficulty skips all of that: the scoring level already *is* an
-    ///     effective level, measured rather than voted (~87% of charts in the 17–26 range
-    ///     have one; the rest sort last).
-    /// </summary>
     private async Task<IReadOnlyDictionary<Guid, double>> Difficulties()
     {
         if (_sort == ShelfSort.ScoreDifficulty && !_personalized)
@@ -420,21 +333,13 @@
             return levels;
         }
 
-        // Personalized Pass no longer exists — PUMBILITY replaced it — so the personalized
-        // reading of the Pass sort asks for that lens (how many players at your level hold
-        // each chart); the community reading keeps the community Pass list.
         var personalized = _personalized && CanPersonalize;
         var lens = Name.From(_sort == ShelfSort.PassDifficulty
             ? personalized ? "PUMBILITY" : "Pass"
             : "Score");
         var result = new Dictionary<Guid, double>();
         if (_anchor == null) return result;
-        // A blended list covers its whole folder, so most of what comes back is not on this
-        // shelf. Projecting a chart against the folder we happened to be asking about rather
-        // than against its own level would misplace it by however far the two differ.
         var shelfLevels = _all.ToDictionary(e => e.Chart.Id, e => (int)e.Chart.Level);
-        // The blend is computed per (type, level), so the shelf's reach costs one read per
-        // folder it touches — at most five.
         foreach (var level in _all.Select(e => e.Chart.Level).Distinct())
         {
             var list = await Mediator.Send(new GetBlendedTierListQuery(_anchor.Type, level, lens,
@@ -447,11 +352,6 @@
         return result;
     }
 
-    /// <summary>
-    ///     A folder-relative verdict projected onto the absolute level scale. The spread is
-    ///     deliberately under half a level: the tier list is saying a chart is misplaced
-    ///     *within* its folder, never that it belongs in a different one.
-    /// </summary>
     internal static double EffectiveLevel(int level, TierListCategory category) =>
         level + category switch
         {
@@ -478,12 +378,6 @@
         await Resort();
     }
 
-    /// <summary>
-    ///     A difficulty lens costs one tier-list read per folder the shelf reaches — up to
-    ///     five round trips, and the personalized blend is the slow one. Say so and lock
-    ///     the controls, rather than letting the cards sit in the old order looking like
-    ///     the click missed.
-    /// </summary>
     private async Task Resort()
     {
         _sorting = true;
@@ -497,13 +391,6 @@
         }
     }
 
-    // ---- Filters -----------------------------------------------------------------------
-
-    /// <summary>
-    ///     The four dimensions, and they are the whole set. Two the chart declares (folder,
-    ///     BPM) and two measured from it (scoring level, NPS) — each one a range the reader
-    ///     can already see elsewhere on this page, which is the bar for being here at all.
-    /// </summary>
     internal enum FilterDimension
     {
         Folder,
@@ -512,12 +399,6 @@
         Nps
     }
 
-    /// <summary>
-    ///     What each dimension is made of. <c>Scale</c> is track units per real unit: a
-    ///     range input steps in whole numbers, so the two dimensions that need a fraction
-    ///     ride as tenths and format back. <c>Reach</c> is how far either side of the
-    ///     anchor the filter opens, in track units.
-    /// </summary>
     private sealed record Dimension(FilterDimension Key, string Label, int Scale, int Reach);
 
     private static readonly Dimension[] Dimensions =
@@ -532,7 +413,6 @@
     {
         public bool On;
 
-        /// <summary>False when the anchor has no value here — there is nothing to open around.</summary>
         public bool Available;
 
         public int TrackMin;
@@ -541,31 +421,14 @@
         public int To;
     }
 
-    /// <summary>
-    ///     One chart reduced to the four numbers a filter asks about. Assembled once when the
-    ///     panel first opens, from three reads that are all already cached — the charts and
-    ///     their crawl metrics repository-side, the scoring levels per circuit — so dragging a
-    ///     thumb costs a count over an array in memory and no database at all.
-    /// </summary>
     private sealed record Facts(Guid Id, int Level, double ScoringLevel, decimal? BpmMin, decimal? BpmMax,
         double? Nps);
 
     private bool _filtersOpen;
     private bool _loadingFacts;
 
-    /// <summary>How many opposites are funny before the joke becomes a list.</summary>
     internal const int OppositeCount = 6;
 
-    /// <summary>
-    ///     The joke mode (docs/design/chart-similarity.md §5.1): show the charts in reach
-    ///     that are *least* like this one. Held apart from <see cref="_matches" /> because
-    ///     they are not competing on the same scale — they are the furthest things away, so
-    ///     they score under any floor and the near-miss list would swallow them.
-    ///     Two flags rather than one: this is what the panel has *selected*, and
-    ///     <see cref="_oppositeApplied" /> is what the shelf is *showing*. Splitting them is
-    ///     what stops a sort click, made after ticking the box but before pressing Apply,
-    ///     from re-filing the real matches as opposites.
-    /// </summary>
     private bool _opposite;
 
     private bool _oppositeApplied;
@@ -577,13 +440,8 @@
 
     private bool AnyFilterOn => _filters.Values.Any(f => f.On);
 
-    /// <summary>Anything the panel must not be touched during — a lens reordering or its own pool loading.</summary>
     private bool Busy => _sorting || _loadingFacts;
 
-    /// <summary>
-    ///     The opposite needs no ranges — it is picked from everything in reach — so it can
-    ///     Apply on its own. A range filter still has to select something first.
-    /// </summary>
     private bool CanApply => _opposite || (AnyFilterOn && CandidateCount > 0);
 
     private static Dimension Of(FilterDimension key) => Dimensions.First(d => d.Key == key);
@@ -602,15 +460,9 @@
         if (_filtersOpen && _facts.Count == 0) await LoadFacts();
     }
 
-    /// <summary>
-    ///     Everything the count needs, for the anchor's whole (mix, type) pool. Deliberately
-    ///     lazy: the great majority of readers never open the panel, and this is three reads
-    ///     they would otherwise pay for on every chart page.
-    /// </summary>
     private async Task LoadFacts()
     {
         if (_anchor == null) return;
-        // Not _sorting: nothing is being reordered, and the shelf's hint would say so.
         _loadingFacts = true;
         try
         {
@@ -634,12 +486,6 @@
         }
     }
 
-    /// <summary>
-    ///     Opens every dimension on the anchor's own neighbourhood, and sizes each track to
-    ///     what the pool actually holds rather than to the theoretical scale — a thumb is
-    ///     worth dragging over the range where charts exist, and an NPS track running to 30
-    ///     would spend most of itself over nothing.
-    /// </summary>
     private void Seed()
     {
         var anchor = _facts.FirstOrDefault(f => f.Id == ChartId);
@@ -660,18 +506,11 @@
 
             state.From = at!.Value - dimension.Reach;
             state.To = at.Value + dimension.Reach;
-            // The seeded range is the point of the toggle, so the track widens to hold it
-            // rather than the range being clipped to fit the track.
             state.TrackMin = Math.Min(values.Min(), state.From);
             state.TrackMax = Math.Max(values.Max(), state.To);
         }
     }
 
-    /// <summary>
-    ///     A chart's position on one dimension's track, or null when it has no answer.
-    ///     BPM reports its low end here purely to size the track; the filter itself tests
-    ///     the whole range for overlap (<see cref="Passes" />).
-    /// </summary>
     private static int? Track(FilterDimension key, Facts facts) => key switch
     {
         FilterDimension.Folder => facts.Level,
@@ -697,11 +536,6 @@
         if (to != null) state.To = to.Value;
     }
 
-    /// <summary>
-    ///     How many charts Apply would compare against. Mirrors the handler's predicates
-    ///     exactly — a count that counted differently would be a promise the server breaks.
-    ///     The anchor is never one of them.
-    /// </summary>
     private int CandidateCount => _facts.Count(f => f.Id != ChartId && Passes(f));
 
     private bool Passes(Facts facts)
@@ -715,7 +549,6 @@
             {
                 FilterDimension.Folder => facts.Level >= lo && facts.Level <= hi,
                 FilterDimension.ScoringLevel => facts.ScoringLevel >= lo && facts.ScoringLevel <= hi,
-                // A tempo range overlaps rather than contains: a 150–190 chart is "at 180".
                 FilterDimension.Bpm => facts.BpmMax != null && facts.BpmMin != null &&
                                        (double)facts.BpmMax.Value >= lo && (double)facts.BpmMin.Value <= hi,
                 _ => facts.Nps != null && facts.Nps >= lo && facts.Nps <= hi
@@ -729,9 +562,6 @@
     private static (double Lo, double Hi) Real(Dimension dimension, FilterState state) =>
         ((double)state.From / dimension.Scale, (double)state.To / dimension.Scale);
 
-    /// <summary>
-    ///     Narrows the target list and recomputes — never a sieve over the stored top-20.
-    /// </summary>
     private async Task ApplyFilters()
     {
         if (_anchor == null) return;
@@ -765,7 +595,6 @@
             var result = await Mediator.Send(query);
             _applied = applied;
             _compared = result.ChartsCompared;
-            // Applying ranges after the joke goes back to real matches; Split reads this.
             _oppositeApplied = false;
             _oppositeEntries = Array.Empty<Entry>();
             await Load(result.Matches);
@@ -776,11 +605,6 @@
         }
     }
 
-    /// <summary>
-    ///     Six cards, and they are allowed to be terrible — that is the joke. Computed live
-    ///     because the graph banks the twenty *nearest*, and the furthest are by
-    ///     construction the ones that ranking never keeps.
-    /// </summary>
     private async Task ApplyOpposite()
     {
         _sorting = true;
@@ -808,8 +632,6 @@
         _oppositeEntries = Array.Empty<Entry>();
         _applied = Array.Empty<ActiveFilter>();
         _compared = null;
-        // Clearing a filter that never ran has nothing to put back, and re-reading the graph
-        // would replace the shelf with an identical shelf.
         if (wasNarrowed) await Load(await Mediator.Send(new GetSimilarChartsQuery(ChartId, Mix)));
     }
 }

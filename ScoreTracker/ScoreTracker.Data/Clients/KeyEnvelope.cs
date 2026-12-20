@@ -8,11 +8,6 @@ using ScoreTracker.Domain.SecondaryPorts;
 
 namespace ScoreTracker.Data.Clients;
 
-/// <summary>
-///     Wraps/unwraps a data key with the credential master key. With a vault configured the wrap
-///     runs in Key Vault (RSA-OAEP-256) so the master key never leaves it; otherwise a configured
-///     256-bit AES key wraps with AES-GCM (local development and tests).
-/// </summary>
 public sealed class KeyEnvelope : IKeyEnvelope
 {
     private const int NonceSize = 12;

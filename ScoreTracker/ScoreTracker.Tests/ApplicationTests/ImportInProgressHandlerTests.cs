@@ -14,6 +14,7 @@ public sealed class ImportInProgressHandlerTests
     private static readonly DateTimeOffset Now = new(2026, 9, 27, 12, 0, 0, TimeSpan.Zero);
 
     [Fact]
+    [Trait("Verifies", "IMPORT-013")]
     public async Task AnImportIsRunningFromThePressToTheEndOnItsOwnMixOnly()
     {
         var guard = new ImportConcurrencyGuard();

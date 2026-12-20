@@ -14,35 +14,14 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.PlayerProgress.Application
 {
-    /// <summary>
-    ///     Projects what a player would score on charts they have not played, and what that
-    ///     would add to their PUMBILITY (docs/design/pumbility-overhaul.md §4.1 on Phoenix 1,
-    ///     §4.8 on Phoenix 2).
-    ///     <para>
-    ///         The projection itself is <see cref="IScoreProjector" />, shared with the
-    ///         personalized Score tier list so the two surfaces cannot answer "what would you
-    ///         score here" differently. What is left here is this page's own half: which charts
-    ///         are worth asking about, and what the answers are worth against the player's own
-    ///         top-50 bar.
-    ///     </para>
-    /// </summary>
     internal sealed class PumbilityProjectionSaga : IRequestHandler<ProjectPumbilityGainsQuery, PumbilityProjection>,
         IRequestHandler<GetPumbilityPeersPageQuery, PumbilityPeersPageRecord>,
         IRequestHandler<GetPumbilityPeersQuery, IReadOnlyCollection<PeerVoice>>
     {
-        /// <summary>
-        ///     Phoenix 1: how far a chart's scoring level may sit from the player's competitive
-        ///     level and still be worth projecting. Beyond this the estimate is arithmetically
-        ///     fine and practically useless — nobody grinding 21s needs a number for a 26.
-        ///     Phoenix 2 has no window (D24): its peers are drawn on the pool of the type, not on
-        ///     a level, and the five-peer floor is what keeps an unrealistic chart off the list.
-        /// </summary>
         private const double ScoringLevelWindow = 2.0;
 
-        /// <summary>How many peer-estimated suggestions survive to the merge (owner, 2026-08-06).</summary>
         private const int MaxTargets = 100;
 
-        /// <summary>The list name the prevalence tiers are banded under.</summary>
         internal const string PrevalenceListName = "Prevalence";
 
         private readonly PumbilityProjectionCache _cache;
@@ -71,24 +50,11 @@ namespace ScoreTracker.PlayerProgress.Application
         public async Task<PumbilityProjection> Handle(ProjectPumbilityGainsQuery request,
             CancellationToken cancellationToken)
         {
-            // Two halves with nothing in common. The estimates are the peer sweep — sized by
-            // the player population, the same for all three pools and all three energies, and
-            // unchanged by anything the viewer does, since a player's own scores never enter
-            // their own peer group. The pricing is arithmetic over their top hundred at the
-            // energy asked for, and moves the moment they play or change the chip. So one is
-            // held for a day and the other is redone on every visit.
             var sweep = await _cache.GetOrAdd(request.UserId, request.Mix,
                 () => Estimate(request.UserId, request.Mix));
             return await Price(sweep, request, cancellationToken);
         }
 
-        /// <summary>
-        ///     The Play page (docs/design/pumbility-overhaul.md §3.10): the peers' pools out of the
-        ///     cached sweep — PUMBILITY peers on Phoenix 2, the competitive band on Phoenix 1 (D43)
-        ///     — tiered by prevalence per type, with the viewer's own pool and scores laid over them,
-        ///     and the roster. A viewer with no lit type answers empty — the page prints the dark
-        ///     chips from the group record either way.
-        /// </summary>
         public async Task<PumbilityPeersPageRecord> Handle(GetPumbilityPeersPageQuery request,
             CancellationToken cancellationToken)
         {
@@ -136,7 +102,6 @@ namespace ScoreTracker.PlayerProgress.Application
                         myRank.TryGetValue(chartId, out var rank) ? rank : null,
                         myScore, record?.Plate,
                         myScore is { } s ? chart.PercentileOf((int)s) : null,
-                        // The grade the row prints: the peers at the page's energy (D51, D52).
                         chart.ProjectedAt(quantile)));
                 }
 
@@ -147,9 +112,6 @@ namespace ScoreTracker.PlayerProgress.Application
                     alone.Add(new PeerAloneEntry(chartId, type, myRank[chartId], record.Score!.Value, record.Plate, rating));
                 }
 
-                // The Rarity grouping (D66): the levels the peers build their pools from, and every chart
-                // of those levels nobody holds — the charts the entries above cannot carry. The pools only
-                // know a chart nobody holds once five peers have scored it, so the rest read zero scored.
                 var levels = PumbilityPeerPools.LevelsInReach(summary, charts);
                 rarityLevels[type] = levels;
                 var inReach = levels.ToHashSet();
@@ -173,11 +135,6 @@ namespace ScoreTracker.PlayerProgress.Application
                 unheld, rarityLevels, undercounted);
         }
 
-        /// <summary>
-        ///     The listed charts whose count runs low: those with a crowded official ranking
-        ///     (docs/design/chart-presence-graph.md §8), on a type whose peers include an official-ranking player,
-        ///     the only kind of peer whose fifty is rebuilt from the rankings.
-        /// </summary>
         private async Task<IReadOnlySet<Guid>> Undercounted(MixEnum mix, IEnumerable<ChartType> lit,
             ProjectionSweep sweep, IEnumerable<PeerPoolEntry> listed, IReadOnlyDictionary<Guid, Chart> charts,
             CancellationToken cancellationToken)
@@ -194,11 +151,6 @@ namespace ScoreTracker.PlayerProgress.Application
                 .ToHashSet();
         }
 
-        /// <summary>
-        ///     The current user's peers of a type, out of the cached sweep — PUMBILITY peers on
-        ///     Phoenix 2, the competitive band on Phoenix 1 (D43) — empty for a dark type or for
-        ///     nobody signed in.
-        /// </summary>
         public async Task<IReadOnlyCollection<PeerVoice>> Handle(GetPumbilityPeersQuery request,
             CancellationToken cancellationToken)
         {
@@ -210,10 +162,6 @@ namespace ScoreTracker.PlayerProgress.Application
                 : Array.Empty<PeerVoice>();
         }
 
-        /// <summary>
-        ///     The viewer's own pool of a type, by the same rule the peers' were built with: the fifty
-        ///     highest-priced non-broken records above zero, ranked.
-        /// </summary>
         private static (Guid ChartId, double Rating)[] MyPoolOf(ChartType type,
             IReadOnlyDictionary<Guid, RecordedPhoenixScore> mine, IReadOnlyDictionary<Guid, Chart> charts,
             ScoringConfiguration scoring)
@@ -228,12 +176,6 @@ namespace ScoreTracker.PlayerProgress.Application
                 .ToArray();
         }
 
-        /// <summary>
-        ///     Who the peers are, across the lit types: public accounts listed strongest first with
-        ///     their level, total, competitive levels, the types they are a peer for and how many of
-        ///     the viewer's fifty of each type they also hold; private accounts counted and not
-        ///     named; and the viewer's own row, for the page to place among them.
-        /// </summary>
         private async Task<(IReadOnlyList<PeerRosterEntry> Roster, int PrivatePeers, PeerRosterEntry? You)> Roster(
             MixEnum mix, Guid userId, IReadOnlyCollection<ChartType> lit, ProjectionSweep sweep,
             IReadOnlyDictionary<ChartType, IReadOnlyDictionary<Guid, int>> myPools, CancellationToken cancellationToken)
@@ -268,16 +210,12 @@ namespace ScoreTracker.PlayerProgress.Application
                 var stat = stats.GetValueOrDefault(voice.UserId!.Value);
                 var total = stat?.SkillRating ?? 0;
                 peerFor.TryGetValue(voice, out var types);
-                // The gem is read off the total on the one mix that has a ladder to read it from.
                 return new PeerRosterEntry(user, total,
                     mix.UsesPhoenix2Pumbility() ? Phoenix2PumbilityLevel.From(mix, total).Index : null,
                     stat?.SinglesCompetitiveLevel ?? 0, stat?.DoublesCompetitiveLevel ?? 0,
                     types ?? new HashSet<ChartType>(), OverlapOf(voice, types), null);
             }
 
-            // A board peer has no account to read a level or a competitive level from, and none of
-            // those columns can be filled for them — the boards publish a pool and nothing else.
-            // They are named by their public tag and stand in the same sort (D62).
             PeerRosterEntry BoardRow(PeerVoice voice)
             {
                 peerFor.TryGetValue(voice, out var types);
@@ -300,30 +238,18 @@ namespace ScoreTracker.PlayerProgress.Application
             return (roster, privatePeers, you);
         }
 
-        /// <summary>
-        ///     What players around this one score on the charts in range — the expensive half,
-        ///     and the only half worth keeping. Deliberately pool-free: the pool changes which
-        ///     bar an estimate is measured against, never the estimate, so all three selector
-        ///     positions share one sweep instead of paying for three.
-        /// </summary>
         private async Task<ProjectionSweep> Estimate(Guid userId, MixEnum mix)
         {
             var charts = (await _mediator.Send(new GetChartsQuery(mix), CancellationToken.None))
                 .ToDictionary(c => c.Id);
             var scoring = ScoringConfiguration.PumbilityScoring(mix, false);
 
-            // The most permissive bar any pool could set, because this set has to serve all
-            // three. A merged top fifty is drawn from a superset of either single type's, so
-            // it never sits below both — the lower of the two per-type bars is the floor.
             var singlesType = PumbilityPools.SinglesOn(mix);
             var doublesType = PumbilityPools.DoublesOn(mix);
             var singles = await BuildPool(singlesType, userId, mix, charts, scoring, CancellationToken.None);
             var doubles = await BuildPool(doublesType, userId, mix, charts, scoring, CancellationToken.None);
             var floor = Math.Min(singles.Baseline, doubles.Baseline);
 
-            // Where each type's pool finishes (D48), off the same two reads: the peers of a type
-            // are drawn around the viewer's pool OF THAT TYPE (D53), so each type is placed by
-            // its own. Phoenix 1 seats nobody by a pool and reads none.
             var finish = mix.UsesPhoenix2Pumbility()
                 ? new Dictionary<ChartType, (double Total, bool IsEstimate)?>
                 {
@@ -331,8 +257,6 @@ namespace ScoreTracker.PlayerProgress.Application
                 }
                 : new Dictionary<ChartType, (double Total, bool IsEstimate)?>();
 
-            // Phoenix 1 scopes its window on scoring levels; Phoenix 2 has no window and does
-            // not read them.
             var scoringLevels = mix.UsesPhoenix2Pumbility()
                 ? new Dictionary<Guid, double>()
                 : await _mediator.Send(new GetChartScoringLevelsQuery(mix), CancellationToken.None);
@@ -348,12 +272,6 @@ namespace ScoreTracker.PlayerProgress.Application
             return new ProjectionSweep(ladders, peers, pools);
         }
 
-        /// <summary>
-        ///     What those estimates are worth to this player, in this pool, at this energy, right
-        ///     now. Cheap — a lookup on the cached ladders, their own top hundred, their own bests
-        ///     and one tier-list read — and never cached, because the bar it measures against moves
-        ///     every time they play and the rung moves with the chip (D51).
-        /// </summary>
         private async Task<PumbilityProjection> Price(ProjectionSweep sweep,
             ProjectPumbilityGainsQuery request, CancellationToken cancellationToken)
         {
@@ -362,12 +280,8 @@ namespace ScoreTracker.PlayerProgress.Application
                 .ToDictionary(c => c.Id);
             var scoring = ScoringConfiguration.PumbilityScoring(mix, false);
 
-            // One mixed pool shared by both chart types: a single gain baseline that a chart
-            // of either type can displace, matching how the game aggregates.
             var pool = await BuildPool(request.ChartType, request.UserId, mix, charts, scoring, cancellationToken);
 
-            // The pool scopes the LIST, where the estimates are deliberately type-blind; the
-            // energy picks the rung every estimate is read at, off the ladders the sweep holds.
             var quantile = request.Energy.Quantile();
             var expectedScore = request.ChartType is { } only
                 ? sweep.Ladders.Where(kv => charts.TryGetValue(kv.Key, out var c) && c.Type == only)
@@ -385,19 +299,10 @@ namespace ScoreTracker.PlayerProgress.Application
             foreach (var kv in expectedScore)
             {
                 var chart = charts[kv.Key];
-                // Priced as the best the player would hold after the play: the higher score with the
-                // better plate. The plate rides the projected score through the empirical curve — a
-                // flat EG assumption overpriced plate bonuses under Phoenix 2's additive formula —
-                // and counts only when the projected score beats the one held.
                 var held = mine.GetValueOrDefault(kv.Key);
                 var expectedPumbility = ProjectedBest.Value(scoring, chart, kv.Value,
                     ProjectedBest.PeerPlate(kv.Value, held), held);
 
-                // What this chart would displace. A chart already IN the pool displaces its own
-                // old value; one outside displaces the 50th. Taking the current rating alone is
-                // wrong for anything ranked 51-100 — that value is BELOW the bar, so the gain
-                // comes out inflated by the difference. Max is exactly the rule, because being
-                // in the pool means the rating is already at or above the baseline.
                 var floor = pool.Ratings.TryGetValue(kv.Key, out var current)
                     ? Math.Max(current, pool.Baseline)
                     : pool.Baseline;
@@ -406,12 +311,6 @@ namespace ScoreTracker.PlayerProgress.Application
                 projectedGains[kv.Key] = gain;
             }
 
-            // Ranked advice, not an inventory. A full window clears the bar on well over a
-            // thousand charts, and nobody plans past the first hundred.
-            //
-            // Flat, not per chart type: the request itself carries the type now (the page's
-            // pool selector scopes the whole query), so a per-type split would be counting
-            // groups that only ever have one member.
             var ranked = projectedGains
                 .OrderByDescending(kv => kv.Value)
                 .Take(MaxTargets)
@@ -424,60 +323,15 @@ namespace ScoreTracker.PlayerProgress.Application
                 sweep.Peers);
         }
 
-        /// <summary>
-        ///     Where this player's pool of one type ends up if they keep the standard they are
-        ///     holding now, and whether that is a guess: its real total once it holds fifty, and
-        ///     everything they hold plus the empty slots priced at their weakest held chart while
-        ///     it does not (D48).
-        ///     <para>
-        ///         The pool of the type, because that is the pool the peers are drawn around (D53):
-        ///         a full singles pool says nothing about where a twenty-chart doubles pool is
-        ///         heading, and the doubles peers have to be drawn around the doubles answer. A
-        ///         short pool of a type is therefore placed by an estimate whatever the other type
-        ///         holds, and the flag says so.
-        ///     </para>
-        ///     <para>
-        ///         An answer is returned all the way down to a single chart, even though nothing
-        ///         under the projection gate can light up. The number is unused there — every type
-        ///         is dark — but supplying it is what makes the gate twenty, so the dark chip counts
-        ///         toward the threshold that will actually light this player up rather than toward
-        ///         a fifty they never have to reach.
-        ///     </para>
-        ///     <para>
-        ///         The empty slots price at the WEAKEST chart held, not at the pool's average.
-        ///         Averaging is upward-biased by construction — the mean of a descending list's
-        ///         head can only exceed the mean of the whole — and it is biased by the same
-        ///         amount however much the player holds, because an average over their top twenty
-        ///         discards slots 21 and up. That is what this used to do, and it read every one
-        ///         of 111 full-pool Phoenix 2 accounts high: +1.69% mean at every pool size,
-        ///         landing the exact rung 8 times in 111 and up to four rungs high. Filling from
-        ///         the floor instead lands it 39 times in 111 at a twenty-chart pool and 111 in
-        ///         111 at forty-eight, converging as the pool fills rather than staying flat. It
-        ///         reads high too (+0.89% at twenty, +0.01% at forty-eight): the slots a player
-        ///         adds next are usually worth a little less than the one they hold last, and a
-        ///         floor-filled estimate never prices them lower than that. Owner call: it is a
-        ///         residual, not a term to tune — no calibration constant.
-        ///     </para>
-        /// </summary>
         private static (double Total, bool IsEstimate)? FinishedTotal(PoolState pool)
         {
             var ranked = pool.Ratings.Values.OrderByDescending(v => v).ToArray();
             if (ranked.Length >= PumbilityPeerPools.PoolSize)
                 return (ranked.Take(PumbilityPeerPools.PoolSize).Sum(), false);
-            // Nothing at all is not an estimate of anything, and answering zero would seat a
-            // player the stats know the pool of at the bottom of the population. Null hands the
-            // placement back to their stats row, which is what it was before.
             if (ranked.Length == 0) return null;
-            // Everything held counts for exactly what it is worth; only the empty slots are
-            // guessed, and they are guessed at the standard the player is already holding at
-            // the bottom of their pool.
             return (ranked.Sum() + (PumbilityPeerPools.PoolSize - ranked.Length) * ranked[^1], true);
         }
 
-        /// <summary>
-        ///     What a projection run reads: the same for every chart type in the run, except the
-        ///     finish, which is each type's own (D53).
-        /// </summary>
         private sealed record ProjectionScope(MixEnum Mix, IReadOnlyDictionary<Guid, Chart> Charts,
             IDictionary<Guid, double> ScoringLevels, ScoringConfiguration Scoring, double Baseline,
             IReadOnlyDictionary<ChartType, (double Total, bool IsEstimate)?> Finish);
@@ -493,41 +347,18 @@ namespace ScoreTracker.PlayerProgress.Application
             var candidates = charts.Values.Where(c => c.Type == chartType);
             if (!mix.UsesPhoenix2Pumbility())
             {
-                // The same level the projector draws peers around, so the charts asked about and
-                // the players asked cannot end up centred on different numbers. Phoenix 2 skips
-                // this: no level window (D24) — every chart of the type is a candidate, and the
-                // five-peer floor inside the projector decides which ones get a number.
                 var myLevel = await _projector.CompetitiveLevel(mix, chartType, userId, cancellationToken);
-                // Competitive level 1 is the no-data floor; below 10 the pool contributes nothing
-                // to PUMBILITY anyway, so there is no projection worth making.
                 if (myLevel <= 1) return;
                 candidates = candidates
                     .Where(c => Math.Abs(ScoringLevelOf(c, scoringLevels) - myLevel) <= ScoringLevelWindow);
             }
 
             var scoped = candidates
-                // A chart whose value at a PERFECT game still sits under the bar can never pay,
-                // so nothing downstream would keep it. Dropping it here costs nothing and is
-                // exact — but it is the difference between asking the database for every peer's
-                // scores on every chart and asking for the ones that could matter.
                 .Where(c => scoring.GetScore(c, PhoenixScore.Max, PhoenixPlate.PerfectGame, false) > baseline)
                 .Select(c => new ProjectionTarget(c.Id, (int)c.Level))
                 .ToArray();
             if (scoped.Length == 0) return;
 
-            // ±1.0 on Phoenix 1, measured optimal for predicting the score itself — this page
-            // quotes the number, so its accuracy is what matters rather than the ranking.
-            // Phoenix 2 ignores the window; its peers are drawn on the pool of the type (D53).
-            // Both are handed the catalog, so the same read also yields what the peers' pools are
-            // made of (D43).
-            //
-            // This is the caller that asks for the thin-band fallback (D47): what the page and
-            // the home widget do with this is suggest charts to play, and one peer's score is a
-            // worse suggestion than five but a better one than an empty board. The tier list's
-            // own call deliberately does not ask.
-            //
-            // Every rung the chip can ask for is read now (D51), so the sweep is cached once and
-            // a change of energy is priced off it rather than swept again.
             var projected = await _projector.Project(
                 new ScoreProjectionRequest(mix, chartType, userId, scoped, PeerEstimator.CompetitiveWindow, charts,
                     RelaxFloorWhenEmpty: true, ProjectedTotal: finish?.Total,
@@ -556,8 +387,6 @@ namespace ScoreTracker.PlayerProgress.Application
                 kv => scoring.GetScore(charts[kv.Key], kv.Value.Score!.Value,
                     kv.Value.Plate ?? PhoenixPlate.RoughGame, kv.Value.IsBroken));
             var top50 = ratings.OrderByDescending(kv => kv.Value).Take(50).ToArray();
-            // A pool that isn't full displaces nothing — a new chart contributes whole. This
-            // matters most at a mix launch, when nobody has fifty scores yet.
             var baseline = ratings.Count >= 50 ? top50.Min(kv => kv.Value) : 0;
             return new PoolState(ratings, baseline);
         }

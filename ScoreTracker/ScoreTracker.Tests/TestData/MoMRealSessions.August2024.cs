@@ -11,10 +11,6 @@ namespace ScoreTracker.Tests.TestData;
 
 internal static partial class MoMRealSessions
 {
-    /// <summary>
-    ///     김재현's March of Murlocs 2 Doubles session (August 2024): 32 charts, 44,139 points.
-    ///     (name, folder level, seconds, score, points then, balanced level in MoM 2, balanced level in Winter 2025)
-    /// </summary>
     private static readonly (string Name, int Level, int Seconds, int Score, int Points, double LevelThen, double LevelNow)[]
         August2024Rows =
         {
@@ -62,7 +58,6 @@ internal static partial class MoMRealSessions
             .ToArray();
     }
 
-    /// <summary>The MoM 2 board's frozen configuration (its level table and its 2024 grade table), with its balance.</summary>
     public static TournamentConfiguration MoM2Season()
     {
         var scoring = MoMTables(new Dictionary<int, int>
@@ -74,7 +69,6 @@ internal static partial class MoMRealSessions
         return Season(scoring, "March of Murlocs 2");
     }
 
-    /// <summary>The Winter 2025 board's frozen configuration (§4's tables), with its balance.</summary>
     public static TournamentConfiguration Winter2025Season()
     {
         var scoring = MoMTables(new Dictionary<int, int>
@@ -93,7 +87,6 @@ internal static partial class MoMRealSessions
         return scoring;
     }
 
-    // Delta rows only, as the season snapshot stores them (§9.3): a chart at folder + 0.5 has no row.
     private static Dictionary<Guid, double> Snapshot(Func<(string Name, int Level, int Seconds, int Score, int Points, double LevelThen, double LevelNow), double> level)
     {
         return August2024Rows

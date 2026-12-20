@@ -4,17 +4,8 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Catalog.Domain;
 
-/// <summary>
-///     The banked payload's wire form: the enriched chart serialized to terse JSON and
-///     gzipped. Version-stamped so a future shape change can read old rows instead of
-///     mistrusting them; property names are single letters because a boss chart carries
-///     thousands of rows and the row keys are most of the raw bytes.
-/// </summary>
 internal static class StepChartPayloadCodec
 {
-    // 2: segments carry piucenter's per-passage skill badges and model level (owner,
-    // 2026-08-31). Decode never checks the stamp — v1 rows read back with null badge/level
-    // fields, which the section-labeling chips treat as "unlabeled", never as an error.
     private const int Version = 2;
 
     private static readonly JsonSerializerOptions Options = new()
@@ -52,7 +43,6 @@ internal static class StepChartPayloadCodec
         return buffer.ToArray();
     }
 
-    /// <summary>Null on any malformed row — a broken payload reads as "no step chart", never a throw.</summary>
     public static StepChartPayload? Decode(byte[] payload)
     {
         try

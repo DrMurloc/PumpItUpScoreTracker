@@ -46,6 +46,7 @@ public sealed class TitleCommunityHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-018")]
     public async Task RarityReportsHolderCountsAgainstTheTrackedPopulation()
     {
         _titles.Setup(t => t.GetTitleAggregations(MixEnum.Phoenix, It.IsAny<CancellationToken>()))
@@ -63,8 +64,8 @@ public sealed class TitleCommunityHandlerTests
         Assert.Equal(8 / 1562.0, result.ShareOf("The Master"));
     }
 
-    /// <summary>A title's rarity is out of the players holding a title in its own mix.</summary>
     [Fact]
+    [Trait("Verifies", "TITLE-018")]
     public async Task RarityIsOutOfThePlayersHoldingATitleInThatMix()
     {
         _titles.Setup(t => t.GetTitleAggregations(MixEnum.Phoenix2, It.IsAny<CancellationToken>()))
@@ -79,6 +80,7 @@ public sealed class TitleCommunityHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-018")]
     public void ATitleNobodyHoldsSharesZeroRatherThanThrowing()
     {
         var result = new TitleRarityRecord(new Dictionary<Name, int>(), 1562);
@@ -89,13 +91,13 @@ public sealed class TitleCommunityHandlerTests
     [Fact]
     public void RarityNeverDividesByAnEmptyPopulation()
     {
-        // A fresh database has no titled players at all; the page still renders.
         var result = new TitleRarityRecord(new Dictionary<Name, int> { [(Name)"The Master"] = 3 }, 0);
 
         Assert.Equal(0, result.ShareOf("The Master"));
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-018")]
     public async Task HoldersComeBackByName()
     {
         HasHolders(
@@ -124,6 +126,7 @@ public sealed class TitleCommunityHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-021")]
     public async Task AGemRungCarriesEachHoldersPoolStrongestFirst()
     {
         var mid = Player("Mid");
@@ -140,11 +143,8 @@ public sealed class TitleCommunityHandlerTests
             result.Holders.Select(h => h.TotalPumbility));
     }
 
-    /// <summary>
-    ///     A titles row can exist for an account whose stats row does not (or not yet) — the holder
-    ///     stays listed, just without a number, and sorts after everyone who has one.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "TITLE-021")]
     public async Task AHolderWithoutAStatsRowStaysListedWithoutAPool()
     {
         var known = Player("Known");
@@ -160,6 +160,7 @@ public sealed class TitleCommunityHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-018")]
     public async Task APrivateHolderIsCountedButNeverNamed()
     {
         HasHolders(
@@ -175,10 +176,9 @@ public sealed class TitleCommunityHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-018")]
     public async Task OnALadderOnlyThePlayersStandingOnTheRungAreListed()
     {
-        // Intermediate Lv.1 is held by nearly everyone, so listing every holder says nothing.
-        // The ones who matter are the ones it is still their furthest rung.
         var standing = Player("Standing");
         var climber = Player("Climber");
         var ladder = new Name[] { "Intermediate Lv. 1", "Intermediate Lv. 2", "Intermediate Lv. 3" };
@@ -202,6 +202,7 @@ public sealed class TitleCommunityHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-018")]
     public async Task ClimbingPastCountsOnceHoweverManyRungsAbovePlayerHolds()
     {
         var climber = Player("Climber");
@@ -238,7 +239,6 @@ public sealed class TitleCommunityHandlerTests
 
         Assert.Single(result.Holders);
         Assert.Equal(0, result.ClimbedPastCount);
-        // Nothing above it to compare against, so it takes the cheaper single-title read.
         _titles.Verify(t => t.GetUsersWithTitles(It.IsAny<MixEnum>(), It.IsAny<IEnumerable<Name>>(),
             It.IsAny<CancellationToken>()), Times.Never);
     }
@@ -260,7 +260,6 @@ public sealed class TitleCommunityHandlerTests
     [Fact]
     public async Task AHolderWhoseAccountIsGoneDropsOutInsteadOfCrashing()
     {
-        // Achievement rows outlive account purges; the drawer must survive the gap.
         var present = Player("Present");
         _titles.Setup(t => t.GetUsersWithTitle(It.IsAny<MixEnum>(), It.IsAny<Name>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]

@@ -28,12 +28,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The Play page's block across a re-read (docs/design/pumbility-overhaul.md D56): the first
-///     paint shows the patience card; a change of energy keeps the controls in place and disabled
-///     and the previous list pulsing at its own size until the new record lands, so nothing above
-///     the list moves and the page never jumps twice.
-/// </summary>
 public sealed class PeersSectionTests : ComponentTestBase
 {
     private static readonly Guid Me = Guid.NewGuid();
@@ -50,27 +44,22 @@ public sealed class PeersSectionTests : ComponentTestBase
         Services.AddSingleton(Mock.Of<IDateTimeOffsetAccessor>(c =>
             c.Now == new DateTimeOffset(2026, 9, 1, 0, 0, 0, TimeSpan.Zero)));
         Services.AddScoped<CommunityGlowReader>();
-        // The first paint is a PatienceCard, which draws its phrase through the RNG seam.
         Services.AddSingleton(new Mock<IRandomNumberGenerator>().Object);
         Mediator.Setup(m => m.Send(It.IsAny<GetChartIdentityQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, ChartIdentityRecord>());
-        // Every card on this list carries the viewer's own score, and a score on this site is
-        // coloured by where it stands among their peers. Empty, not absent: the handler answers
-        // only for charts they hold, and never returns null.
         Mediator.Setup(m => m.Send(It.IsAny<GetPeerStandingsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((IReadOnlyDictionary<Guid, PeerStanding>)new Dictionary<Guid, PeerStanding>());
         Mediator.Setup(m => m.Send(It.IsAny<GetMyRivalsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<RivalSubject>());
         Mediator.Setup(m => m.Send(It.IsAny<GetMyCommunitiesQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<CommunityOverviewRecord>());
-        // The cards gate their tooltips on RendererInfo; declare the render world so bUnit can supply it.
         this.RenderInteractive();
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-015")]
     public void TheFirstPaintShowsThePatienceCardAndNoControls()
     {
-        // Nothing is on screen yet to hold a shape, so the card stands in for the whole block.
         Mediator.Setup(m => m.Send(It.IsAny<GetPumbilityPeersPageQuery>(), It.IsAny<CancellationToken>()))
             .Returns(new TaskCompletionSource<PumbilityPeersPageRecord>().Task);
 
@@ -81,6 +70,7 @@ public sealed class PeersSectionTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-015")]
     public void AnEnergyChangeKeepsTheControlsAndPulsesThePreviousListInPlace()
     {
         var second = new TaskCompletionSource<PumbilityPeersPageRecord>();
@@ -94,14 +84,10 @@ public sealed class PeersSectionTests : ComponentTestBase
         Assert.Equal("false", cut.Find("[data-testid=peers-controls]").GetAttribute("data-reloading"));
         Assert.Empty(cut.FindAll("[data-testid=peers-controls] [disabled]"));
 
-        // The frame hands the new energy down with its re-priced record while the peers read for
-        // it is still in flight.
         cut.SetParametersAndRender(p => p.Add(x => x.Energy, Energy.TopOfMyGame).Add(x => x.Page, Page(bar: 320, energy: Energy.TopOfMyGame)));
 
         cut.WaitForAssertion(() =>
         {
-            // No card: the controls stay where the reader left them, disabled, and the previous
-            // list is still on screen under the pulse.
             Assert.Empty(cut.FindAll(".patience-card"));
             Assert.Equal("true", cut.Find("[data-testid=peers-controls]").GetAttribute("data-reloading"));
             Assert.NotEmpty(cut.FindAll("[data-testid=peers-controls] [disabled]"));
@@ -122,11 +108,11 @@ public sealed class PeersSectionTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-022")]
     public void TheChartIdentityChipsAreReadOncePerPageNotPerEnergy()
     {
         Mediator.Setup(m => m.Send(It.IsAny<GetPumbilityPeersPageQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Peers());
-        // One chart with one chip, so the read has something to keep and the count is honest.
         Mediator.Setup(m => m.Send(It.IsAny<GetChartIdentityQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, ChartIdentityRecord>
             {
@@ -145,13 +131,9 @@ public sealed class PeersSectionTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-015")]
     public void APoolChangeWhosePeersLandBeforeTheFramesRecordStillFlipsToThatRecord()
     {
-        // The frame re-renders twice on a pool change: once with the new pool beside the record
-        // it still holds, once more when the record for that pool lands. The peers read is the
-        // lighter of the two and lands in between. The block has to hold until the record
-        // arrives and then render the new peers against it — never the new peers against the
-        // old record, and never the old record for good.
         var doubles = new Chart(Guid.NewGuid(), MixEnum.Phoenix2,
             new Song("DoublesSong", SongType.Arcade, new Uri("https://piu.test/d.png"), TimeSpan.FromMinutes(2), "Artist", 180),
             ChartType.Double, 22, MixEnum.Phoenix2, null, null);
@@ -166,12 +148,9 @@ public sealed class PeersSectionTests : ComponentTestBase
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll("[data-testid=peers-controls]")));
         Assert.Equal("Song", cut.Find(".tier-chart-card-name").TextContent);
 
-        // The frame's first render after the click: the new pool, the old record. The peers read
-        // for Doubles runs off it and lands at once.
         cut.SetParametersAndRender(p => p.Add(x => x.Pool, ChartType.Double));
         cut.WaitForAssertion(() => Assert.Equal(2, reads));
 
-        // The frame's second render: the record priced for the pool.
         cut.SetParametersAndRender(p => p.Add(x => x.Page, DoublesPage(doubles)).Add(x => x.Pool, ChartType.Double));
 
         cut.WaitForAssertion(() =>
@@ -183,7 +162,6 @@ public sealed class PeersSectionTests : ComponentTestBase
         });
     }
 
-    /// <summary>The frame's record for the Doubles pool: its own lit group and one target that pays.</summary>
     private static PumbilityPageRecord DoublesPage(Chart doubles)
     {
         return new PumbilityPageRecord(MixEnum.Phoenix2, ChartType.Double, 9_000, 250, null, Array.Empty<PoolEntry>(),
@@ -192,7 +170,6 @@ public sealed class PeersSectionTests : ComponentTestBase
             Peers: new Dictionary<ChartType, PeerGroup> { [ChartType.Double] = PeerGroup.Pumbility(9_000, 20, 50) });
     }
 
-    /// <summary>The peers' record for the Doubles pool: the one chart every peer holds.</summary>
     private static PumbilityPeersPageRecord DoublesPeers(Chart doubles)
     {
         return PumbilityPeersPageRecord.Empty(MixEnum.Phoenix2, ChartType.Double) with
@@ -207,10 +184,9 @@ public sealed class PeersSectionTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-015")]
     public void AQuickerSecondChangeSupersedesTheFirstReadsPeers()
     {
-        // Singles, then Doubles before the Singles peers land. The Doubles record and peers flip
-        // the block; the Singles peers arriving afterwards must not replace them.
         var doubles = new Chart(Guid.NewGuid(), MixEnum.Phoenix2,
             new Song("DoublesSong", SongType.Arcade, new Uri("https://piu.test/d.png"), TimeSpan.FromMinutes(2), "Artist", 180),
             ChartType.Double, 22, MixEnum.Phoenix2, null, null);
@@ -244,6 +220,8 @@ public sealed class PeersSectionTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-012")]
+    [Trait("Verifies", "PMBPLAY-013")]
     public void RarityIsOfferedWithNoSwitchAndItsLedeNamesTheLevelsInReach()
     {
         Mediator.Setup(m => m.Send(It.IsAny<GetPumbilityPeersPageQuery>(), It.IsAny<CancellationToken>()))
@@ -263,16 +241,14 @@ public sealed class PeersSectionTests : ComponentTestBase
         Assert.Equal("S20–S23", cut.Find(".pmb-block-lede b").TextContent);
         Assert.Contains("These are likely to be the hardest charts to score in your level range.",
             cut.Find(".pmb-block-lede").TextContent);
-        // Twelve of twenty peers keep the one chart: the 50–75% band, which starts folded.
         Assert.Equal("Kept by 50–75%", cut.Find(".tier-section-name").TextContent);
         Assert.Empty(cut.FindAll(".tier-section-body"));
     }
 
     [Fact]
+    [Trait("Verifies", "PMBPLAY-011")]
     public void ARiseListReadOffFewerThanFivePeersSaysSoUnderTheLede()
     {
-        // RISE plays by Phoenix 2's rules, so its peers are PUMBILITY peers, and a run that fell
-        // back below the five-peer floor says how few they are (docs/design/rise.md D33).
         var halfDouble = new Chart(Guid.NewGuid(), MixEnum.Rise,
             new Song("Song", SongType.Arcade, new Uri("https://piu.test/i.png"), TimeSpan.FromMinutes(2), "Artist", 180),
             ChartType.HalfDouble, 21, MixEnum.Rise, null, null);
@@ -304,7 +280,6 @@ public sealed class PeersSectionTests : ComponentTestBase
             .Add(x => x.Energy, energy));
     }
 
-    /// <summary>The frame's record: a lit singles group and one target that pays, so a card renders.</summary>
     private PumbilityPageRecord Page(double bar = 300, Energy energy = Energy.Great)
     {
         return new PumbilityPageRecord(MixEnum.Phoenix2, null, 17_600, bar, null, Array.Empty<PoolEntry>(),
@@ -314,7 +289,6 @@ public sealed class PeersSectionTests : ComponentTestBase
             Energy: energy);
     }
 
-    /// <summary>The peers' record: the same lit group and the one chart every peer holds.</summary>
     private PumbilityPeersPageRecord Peers()
     {
         return PumbilityPeersPageRecord.Empty(MixEnum.Phoenix2, null) with

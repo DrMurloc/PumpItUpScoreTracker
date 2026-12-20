@@ -2,9 +2,6 @@
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.Web.Services.HomeDashboard
 
-@* Quick Record config (§4.2): mix scope. "All mixes" turns on the runtime mix picker
-   (records to any mix, legacy scoring included); the rest pin a single Phoenix-era mix. *@
-
 <MudSelect T="MixMode" @bind-Value="_mode" Label="@L["Mix"]" Class="mb-3">
     <MudSelectItem T="MixMode" Value="MixMode.Follow">@L["Follow current mix"]</MudSelectItem>
     <MudSelectItem T="MixMode" Value="MixMode.Phoenix">Phoenix</MudSelectItem>

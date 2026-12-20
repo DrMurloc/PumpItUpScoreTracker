@@ -27,6 +27,7 @@ public sealed class LimboLeaderboardTests
     private static readonly Guid Unflagged = Guid.NewGuid();
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-016")]
     public async Task FlaggedChartsAreReadOnceAndThenServedFromCache()
     {
         var charts = new Mock<ILimboChartRepository>();
@@ -43,6 +44,7 @@ public sealed class LimboLeaderboardTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-016")]
     public async Task EachMixKeepsItsOwnFlagSet()
     {
         var charts = new Mock<ILimboChartRepository>();
@@ -54,11 +56,11 @@ public sealed class LimboLeaderboardTests
 
         Assert.Contains(Gargoyle,
             await handler.Handle(new GetLimboChartsQuery(MixEnum.Phoenix2), CancellationToken.None));
-        // The same chart id exists on both mixes; flagging it on one must not light it on the other.
         Assert.Empty(await handler.Handle(new GetLimboChartsQuery(MixEnum.Phoenix), CancellationToken.None));
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-017")]
     public async Task AnUnflaggedChartHasNoBoardAndIsNeverQueried()
     {
         var journal = new Mock<IScoreJournalRepository>();
@@ -74,6 +76,7 @@ public sealed class LimboLeaderboardTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-018")]
     public async Task AFlaggedChartServesItsBoardAndCachesIt()
     {
         var journal = new Mock<IScoreJournalRepository>();
@@ -94,6 +97,7 @@ public sealed class LimboLeaderboardTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-018")]
     public async Task AnObservedPlayEvictsItsChartsBoard()
     {
         var cache = NewCache();
@@ -109,6 +113,7 @@ public sealed class LimboLeaderboardTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-018")]
     public async Task AnObservedPlayLeavesOtherChartsAlone()
     {
         var cache = NewCache();
@@ -132,7 +137,6 @@ public sealed class LimboLeaderboardTests
 
         var handler = new RecordObservedPlaysHandler(Mock.Of<IScoreJournalRepository>(), cache, Mock.Of<IChartRepository>(),
             SeasonalBests.Inert(), NullLogger<RecordObservedPlaysHandler>.Instance);
-        // Broken, nothing judged: never journaled (score-truth-model D7), so the board did not move.
         await handler.Handle(new RecordObservedPlaysCommand(Guid.NewGuid(), MixEnum.Phoenix2, "officialImport",
                 Guid.NewGuid(),
                 new[]

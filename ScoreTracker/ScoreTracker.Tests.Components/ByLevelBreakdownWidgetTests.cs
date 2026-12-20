@@ -113,12 +113,12 @@ public sealed class ByLevelBreakdownWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-015")]
     public void LoggedInWithNoClearedScoresFallsBackToEmptyState()
     {
         var user = new User(Guid.NewGuid(), "Test", true, null, new Uri("https://x/y.png"), null);
         CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
         CurrentUser.SetupGet(c => c.User).Returns(user);
-        // Catalog has charts, but the player has cleared none → Distribution has nothing to plot.
         SetupServices(new[] { Chart(Guid.NewGuid(), ChartType.Single, 20) }, Array.Empty<RecordedPhoenixScore>());
 
         var cut = RenderComponent<ByLevelBreakdownWidget>(p => p

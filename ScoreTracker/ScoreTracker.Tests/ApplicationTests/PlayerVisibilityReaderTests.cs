@@ -42,6 +42,7 @@ public sealed class PlayerVisibilityReaderTests
     }
 
     [Fact]
+    [Trait("Verifies", "VISIBLE-002")]
     public async Task EveryCommunityAMemberSharesWithYouIsNamedAndYourOwnSeatIsNot()
     {
         var mate = Guid.NewGuid();
@@ -63,6 +64,7 @@ public sealed class PlayerVisibilityReaderTests
     }
 
     [Fact]
+    [Trait("Verifies", "VISIBLE-002")]
     public async Task OnlySiteRivalsJoinTheRivalBasisNeverATag()
     {
         var rival = Guid.NewGuid();

@@ -30,6 +30,7 @@ public sealed class WeeklyChartsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-021")]
     public async Task GetWeeklyChartsPreservesResponseShape()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetWeeklyChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -74,6 +75,7 @@ public sealed class WeeklyChartsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-021")]
     public async Task GetWeeklyChartScoresPreservesResponseShapeAndAnonymizesPrivatePlayers()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetWeeklyChartEntriesQuery>(), It.IsAny<CancellationToken>()))
@@ -127,9 +129,6 @@ public sealed class WeeklyChartsApiShapeTests
             """, result);
     }
 
-    // --- Mix parameter (additive, Phoenix 2): each mix runs its own weekly board; the API
-    // --- default is Phoenix permanently, never the caller's current on-site mix.
-
     private void SetupBoard()
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetWeeklyChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -153,6 +152,8 @@ public sealed class WeeklyChartsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-021")]
+    [Trait("Verifies", "APICONV-001")]
     public async Task GetWeeklyChartsOmittingMixReadsPhoenixBoard()
     {
         SetupBoard();
@@ -168,6 +169,7 @@ public sealed class WeeklyChartsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-021")]
     public async Task GetWeeklyChartsWithPhoenix2MixPreservesWireShapeAndReadsThatBoard()
     {
         SetupBoard();
@@ -201,6 +203,8 @@ public sealed class WeeklyChartsApiShapeTests
     [Theory]
     [InlineData("XX")]
     [InlineData("banana")]
+    [Trait("Verifies", "WEEKLY-021")]
+    [Trait("Verifies", "APICONV-001")]
     public async Task GetWeeklyChartsRejectsUnsupportedMixWithOptionsMessage(string mix)
     {
         var result = await _controller.GetWeeklyCharts(mixString: mix);
@@ -212,6 +216,8 @@ public sealed class WeeklyChartsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-021")]
+    [Trait("Verifies", "APICONV-001")]
     public async Task GetWeeklyChartScoresOmittingMixReadsPhoenixEntries()
     {
         SetupEntries();
@@ -227,6 +233,7 @@ public sealed class WeeklyChartsApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "WEEKLY-021")]
     public async Task GetWeeklyChartScoresWithPhoenix2MixPreservesWireShapeAndReadsThoseEntries()
     {
         SetupEntries();
@@ -263,6 +270,8 @@ public sealed class WeeklyChartsApiShapeTests
     [Theory]
     [InlineData("XX")]
     [InlineData("banana")]
+    [Trait("Verifies", "WEEKLY-021")]
+    [Trait("Verifies", "APICONV-001")]
     public async Task GetWeeklyChartScoresRejectsUnsupportedMixWithOptionsMessage(string mix)
     {
         var result = await _controller.GetWeeklyChartScores(null, mix);

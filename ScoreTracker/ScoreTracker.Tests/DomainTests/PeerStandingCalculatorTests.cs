@@ -24,6 +24,7 @@ public sealed class PeerStandingCalculatorTests
         members.Select(PeerVoice.Account).ToHashSet();
 
     [Fact]
+    [Trait("Verifies", "PEERS-007")]
     public void RanksOnlyPassesInsideTheUnionAndReadsThePlaceWithYouInTheCohort()
     {
         var a = Guid.NewGuid();
@@ -36,8 +37,6 @@ public sealed class PeerStandingCalculatorTests
             new[] { Pass(a, 990_000), Pass(b, 940_000), Pass(outsider, 999_000) },
             Broke(), new[] { rivals }, Union(rivals), null);
 
-        // Two rivals passed it, one above you: #2 of 3. The outsider's 999k never counts, and
-        // the rival who has not passed it is the not-passed count.
         Assert.Equal(2, standing.Place);
         Assert.Equal(3, standing.Cohort);
         Assert.Equal(1, standing.NotPassed);
@@ -45,6 +44,7 @@ public sealed class PeerStandingCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-007")]
     public void ATiedScoreIsNotAboveYou()
     {
         var a = Guid.NewGuid();
@@ -58,6 +58,7 @@ public sealed class PeerStandingCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-007")]
     public void ABrokenAttemptCountsAsNotPassedAndNeverAsAScore()
     {
         var passer = Guid.NewGuid();
@@ -74,6 +75,7 @@ public sealed class PeerStandingCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-007")]
     public void APlayerWithAPassAndAStaleBrokenRowIsAPasser()
     {
         var player = Guid.NewGuid();
@@ -87,6 +89,7 @@ public sealed class PeerStandingCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-003")]
     public void APlayerInTwoSourcesCountsOnceInTheUnionAndOnEachLine()
     {
         var both = Guid.NewGuid();
@@ -107,6 +110,7 @@ public sealed class PeerStandingCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-007")]
     public void PerfectGamesAreCountedAmongThePasses()
     {
         var a = Guid.NewGuid();
@@ -122,6 +126,7 @@ public sealed class PeerStandingCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-008")]
     public void ABoardPlacementCarriesTheMirrorsInstantOnlyWhenOneWasCounted()
     {
         var ghostEdge = Guid.NewGuid();
@@ -140,6 +145,7 @@ public sealed class PeerStandingCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-007")]
     public void ADuplicateKeyKeepsItsHigherScoreAndCountsOnce()
     {
         var player = Guid.NewGuid();
@@ -154,6 +160,7 @@ public sealed class PeerStandingCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-007")]
     public void NoPassesMeansNoCohortButTheLinesStillSayWhoWasAsked()
     {
         var a = Guid.NewGuid();

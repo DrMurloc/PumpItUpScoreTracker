@@ -5,11 +5,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.OfficialMirror.Domain;
 
-/// <summary>
-///     Reduces our stored records to the same census shape piugame publishes, so the two can be
-///     subtracted. Only PASSES count: the play-data page has no notion of a stage break, and a
-///     player who imports breaks would otherwise read as permanently ahead of the site.
-/// </summary>
 internal static class LocalCensusBuilder
 {
     public static AccountCensus Build(MixEnum mix, IEnumerable<RecordedPhoenixScore> records,
@@ -18,8 +13,6 @@ internal static class LocalCensusBuilder
         var buckets = new Dictionary<string, Accumulator>(StringComparer.Ordinal);
         foreach (var record in records)
         {
-            // A break is not a pass, and a record with no score is a manual placeholder that the
-            // official site has no counterpart for either.
             if (record.IsBroken || record.Score == null) continue;
             if (!charts.TryGetValue(record.ChartId, out var chart)) continue;
 
@@ -28,8 +21,6 @@ internal static class LocalCensusBuilder
                 buckets[bucket] = accumulator = new Accumulator();
 
             accumulator.Passes++;
-            // The stored LetterGrade is whatever mix wrote the row, so it is re-derived here
-            // against the mix being checked — Phoenix 2 moved the A/A+/AA/AA+ floors.
             accumulator.Grades.Increment(CensusBands.GradeToken(record.Score.Value.LetterGradeFor(mix)));
             if (record.Plate != null) accumulator.Plates.Increment(CensusBands.PlateToken(record.Plate.Value));
         }
@@ -41,13 +32,6 @@ internal static class LocalCensusBuilder
             0);
     }
 
-    /// <summary>
-    ///     Our PUMBILITY for the same records the census just read. Mirrors
-    ///     <c>PlayerRatingSaga.RecalculateCore</c> — one merged top-50 across both types, breaks
-    ///     and CO-OP excluded, Phoenix 2 pricing the plate — deliberately rather than reading the
-    ///     stored PlayerStats value: the rating sweep runs asynchronously after an import, so the
-    ///     stored number can still be the pre-import one at the moment a check reports.
-    /// </summary>
     public static double Pumbility(MixEnum mix, IEnumerable<RecordedPhoenixScore> records,
         IReadOnlyDictionary<Guid, Chart> charts)
     {
@@ -81,10 +65,6 @@ internal static class LocalCensusBuilder
     }
 }
 
-/// <summary>
-///     The site's own tokens for a grade and a plate. Comparing histograms means agreeing on the
-///     key, and the site's spelling is the one that cannot be changed.
-/// </summary>
 internal static class CensusBands
 {
     private static readonly IReadOnlyDictionary<PhoenixLetterGrade, string> GradeTokens =

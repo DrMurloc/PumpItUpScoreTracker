@@ -76,10 +76,6 @@ public sealed class UserQualifiers
                 : BestCharts().Sum(c => c.Rating);
     }
 
-    /// <summary>
-    ///     A score the player entered. The photo is not optional: it is the only evidence an
-    ///     organiser has for a hand-typed number.
-    /// </summary>
     public bool AddManualScore(Guid chartId, PhoenixScore score, Uri photo, DateTimeOffset submittedAt)
     {
         if (photo == null) throw new QualifierPhotoRequiredException();
@@ -87,9 +83,6 @@ public sealed class UserQualifiers
         return Record(chartId, score, photo, SubmissionSource.Manual, submittedAt);
     }
 
-    /// <summary>
-    ///     A score read off the official site. The site is the evidence, so there is no photo.
-    /// </summary>
     public bool AddImportedScore(Guid chartId, PhoenixScore score, DateTimeOffset submittedAt)
     {
         return Record(chartId, score, null, SubmissionSource.OfficialImport, submittedAt);

@@ -14,7 +14,7 @@ namespace ScoreTracker.Tests.ArchitectureTests;
 ///     viewer's own numbers (<c>Viewer</c>) — and that classification is where the seasonal view's
 ///     segment will land, once, instead of in twenty hand-spelled strings. A key that forgets the
 ///     view serves one viewer's numbers to the next with no error anywhere, which is why this is a
-///     ratchet and not a convention (docs/design/seasons.md §4.5, §12.1; CLAUDE.md "Cache keys").
+///     ratchet and not a convention (CLAUDE.md "Cache keys").
 ///     The allowlist below is the day-one inventory: counts may only go DOWN. New files get no
 ///     allowance. The first fact sees interpolated strings only — a key built by concatenation or
 ///     <c>string.Format</c> is outside its reach (none exist; swept 2026-09-12) — which is why the
@@ -24,13 +24,11 @@ namespace ScoreTracker.Tests.ArchitectureTests;
 /// </summary>
 public sealed class CacheKeyTests
 {
-    // An interpolated string that names a mix: {mix}, {Mix}, {mixId}, {request.Mix}, {mix:…} …
     private static readonly Regex MixToken =
         new(@"\{(?:request\.|query\.|command\.|context\.Message\.)?[mM]ix(?:Id|Enum)?\b[^}]*\}", RegexOptions.Compiled);
 
     private static readonly Regex Interpolation = new(@"\$@?""|@\$""", RegexOptions.Compiled);
 
-    // The three ways a statement betrays itself as a cache key.
     private static readonly Regex CacheCall =
         new(@"GetOrCreate|TryGetValue|\.Set\(|\.Remove\(", RegexOptions.Compiled);
 
@@ -41,22 +39,16 @@ public sealed class CacheKeyTests
 
     private static readonly Regex StatementBreak = new(@";|\r?\n\s*\r?\n", RegexOptions.Compiled);
 
-    // A CacheKeys.Mix( call with its balanced argument list; the balancing group rides over the
-    // nested calls (nameof, casts) a key's parts are made of.
     private static readonly Regex MixCall = new(
         @"CacheKeys\.Mix\((?<args>(?:[^()]|\((?<depth>)|\)(?<-depth>))*(?(depth)(?!)))\)",
         RegexOptions.Compiled);
 
-    // A part that names a player. A Mix key never varies by who is looking, so one of these among
-    // its parts means the entry is one player's and belongs under Viewer.
     private static readonly Regex PlayerPart = new(
         @"(?<![A-Za-z0-9_])(?:user|viewer|player)Id(?![A-Za-z0-9_])",
         RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
     private static readonly string[] SkippedFolders = { "bin", "obj", "Migrations", "wwwroot", "node_modules" };
 
-    // The builders. A vertical may keep a local one for its eviction pairs as long as it builds
-    // through the shared one; these are the only files allowed to interpolate a mix into a key.
     private static readonly HashSet<string> Builders = new(StringComparer.Ordinal)
     {
         "ScoreTracker.SharedKernel/Caching/CacheKeys.cs",
@@ -64,11 +56,6 @@ public sealed class CacheKeyTests
         "ScoreTracker.OfficialMirror/Application/OfficialCacheKeys.cs"
     };
 
-    // Baseline captured 2026-09-12 at the start of seasons slice 0: 27 files, 32 statements.
-    // The slice's migration commits burned every entry — ScoreLedger, OfficialMirror,
-    // PlayerProgress, ChartIntelligence, Catalog, Rivals, then Communities, WeeklyChallenge and
-    // the web's URL resolver — and the list has been empty since. Shrink-only: it never grows
-    // again; a new hand-spelled key is a build failure, not a new entry.
     private static readonly IReadOnlyDictionary<string, int> Allowance = new Dictionary<string, int>();
 
     [Fact]
@@ -135,8 +122,6 @@ public sealed class CacheKeyTests
         return hits;
     }
 
-    // Every production .cs and .razor file: the ScoreTracker.* projects that are not test or
-    // exploration projects, minus build output, migrations and static assets.
     private static IEnumerable<string> ProductionFiles(string root)
     {
         return Directory.EnumerateDirectories(root, "ScoreTracker*", SearchOption.TopDirectoryOnly)

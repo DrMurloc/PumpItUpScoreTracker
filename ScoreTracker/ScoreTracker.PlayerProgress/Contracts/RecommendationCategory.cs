@@ -1,13 +1,7 @@
 namespace ScoreTracker.PlayerProgress.Contracts;
 
-/// <summary>
-///     The recommendation engine's categories, addressable individually so callers (the
-///     Suggested Charts widget's goal bundles) can request a subset instead of paying for
-///     all seven. Null on the query means "every category".
-/// </summary>
 public enum RecommendationCategory
 {
-    /// <summary>Charts toward the player's pushing difficulty title.</summary>
     PushLevel,
     SkillTitles,
     PushPGs,
@@ -16,18 +10,11 @@ public enum RecommendationCategory
     FillScores,
     WeeklyCharts,
 
-    /// <summary>Charts ranked by the Pumbility they would add — the projected-gain targets.</summary>
     PushPumbility,
 
-    /// <summary>Unpassed charts similar to recent plays that raised your competitive level.</summary>
     HotStreak
 }
 
-/// <summary>
-///     The category names stamped on <c>ChartRecommendation.Category</c> and used as the
-///     feedback store's per-category hide keys. <see cref="RecommendationCategory.PushLevel" />
-///     has no constant — its category name is the pushing title's own name, by design.
-/// </summary>
 [ExcludeFromCodeCoverage]
 public static class RecommendationCategories
 {

@@ -17,6 +17,7 @@ public sealed class CommunityDeletionConsumerTests
     private static readonly DateTimeOffset Now = new(2026, 8, 14, 12, 0, 0, TimeSpan.Zero);
 
     [Fact]
+    [Trait("Verifies", "COMMENT-021")]
     public async Task TheDeletedClubsCommentsAreArchivedUnderItsLastKnownName()
     {
         var communityId = Guid.NewGuid();
@@ -35,8 +36,6 @@ public sealed class CommunityDeletionConsumerTests
 
         archive.Verify(a => a.ArchiveCommunity(communityId,
             It.Is<Name>(name => (string)name == "Murloc Lab"), Now, CancellationToken.None), Times.Once);
-        // The pipeline drops what it held for the archived comments — a queued text for a dead
-        // club is money waiting to be wasted.
         context.Verify(c => c.Publish(It.Is<ScoreTracker.Translations.Contracts.Messages
                 .DiscardTranslationRequestsCommand>(discard =>
                 discard.SourceKeys.Count == 1 && discard.SourceKeys[0].Contains(archivedComment.ToString("N"))),

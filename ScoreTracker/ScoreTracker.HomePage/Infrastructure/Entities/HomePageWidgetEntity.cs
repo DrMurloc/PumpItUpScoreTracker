@@ -3,13 +3,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ScoreTracker.HomePage.Infrastructure.Entities;
 
-/// <summary>
-///     One widget instance on a page. WidgetType is the registry's stable TypeId (never
-///     renamed — it is also the public export/import vocabulary, D19). Ordinal is the
-///     auto-flow order (D6: ordered list + spans, not x/y); ConfigJson + ConfigVersion
-///     follow the widget lifecycle contract (§2.3: old blobs tolerated or migrated
-///     forever, and public via export).
-/// </summary>
 [Index(nameof(PageId))]
 internal sealed class HomePageWidgetEntity
 {

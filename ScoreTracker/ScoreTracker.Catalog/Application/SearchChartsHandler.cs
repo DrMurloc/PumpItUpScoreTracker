@@ -11,16 +11,6 @@ using ScoreTracker.SharedKernel.Models;
 
 namespace ScoreTracker.Catalog.Application;
 
-/// <summary>
-///     The /Charts SRP search (docs/design/charts-srp.md §3). Charts come from the mix's
-///     cached dictionary; community facets ride a per-mix bundle cached until just after the
-///     nightly analytics chain, split by scoring family — Pass/Score Difficulty and Scoring
-///     Level for Phoenix-family mixes, Community Vote for XX and older. Vote data never
-///     reaches a modern-mix facet or ordering, tiebreaks included.
-///     Searching is single-mix by design: a cross-mix view needs its own model (identity
-///     grouping, per-appearance levels, incomparable scoring families) and is deferred to
-///     its own design pass rather than bolted on here.
-/// </summary>
 internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, ChartSearchResultPage>
 {
     private readonly IMemoryCache _cache;
@@ -82,12 +72,6 @@ internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, C
                                && (myRecords == null || MatchesUser(r, q, myRecords)));
     }
 
-    /// <summary>
-    ///     Per-facet distributions for the drawer. Each facet counts with its OWN filter
-    ///     lifted, so the numbers answer "what would I get if I picked this instead" —
-    ///     counted against the filtered set they would all read 0 the moment you chose one
-    ///     value, which looks like a broken page rather than a live facet.
-    /// </summary>
     private static ChartSearchFacetCounts CountFacets(IReadOnlyList<ChartSearchResult> projected,
         SearchChartsQuery q, IReadOnlyDictionary<Guid, MyRecord>? myRecords)
     {
@@ -116,17 +100,14 @@ internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, C
                     .ToDictionary(g => g.Key, g => g.Count()),
             Without(q with { CoOpPlayerCounts = null }).Where(r => r.Chart.Type == ChartType.CoOp)
                 .GroupBy(r => r.Chart.PlayerCount).ToDictionary(g => g.Key, g => g.Count()),
-            // Only charts with a known patch count; an unknown patch reads as absence, never as a chip.
             Without(q with { Versions = null }).Where(r => r.Chart.AddedIn != null)
                 .GroupBy(r => r.Chart.AddedIn!.Version, StringComparer.Ordinal)
                 .ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal),
-            // The same rule for a channel: a song with none on this mix is absent, never a chip.
             Without(q with { Channels = null }).Where(r => r.Chart.Song.Channel != null)
                 .GroupBy(r => r.Chart.Song.Channel!.Value)
                 .ToDictionary(g => g.Key, g => g.Count()));
     }
 
-    /// <summary>No record at all is unplayed; otherwise the record's pass flag decides.</summary>
     private static ChartScoreStateFilter StateOf(ChartSearchResult row,
         IReadOnlyDictionary<Guid, MyRecord> records)
     {
@@ -195,7 +176,6 @@ internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, C
 
             if (mix.UsesLegacyScoring())
             {
-                // XX and older: the Community Vote list is the only difficulty signal.
                 var voteTiers = (await _tierLists.GetAllEntries(mix, "Difficulty", cancellationToken))
                     .ToDictionary(e => e.ChartId, e => e.Category);
                 var voteRatings = (await _ratings.GetAllChartRatedDifficulties(mix, cancellationToken))
@@ -223,7 +203,6 @@ internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, C
         }))!;
     }
 
-    /// <summary>The analytics chain ends by 12:xx UTC; search bundles refresh just after 13:00.</summary>
     private TimeSpan UntilNextRecompute()
     {
         var now = _clock.Now;
@@ -323,7 +302,6 @@ internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, C
         PhoenixPlate? PhoenixPlate, XXLetterGrade? LegacyGrade, int? LegacyScore, DateTimeOffset? RecordedOn,
         JudgementCounts? Judgements);
 
-    /// <summary>The visitor's best per chart in this mix, family-shaped by its scoring model.</summary>
     private async Task<IReadOnlyDictionary<Guid, MyRecord>> LoadMyRecords(MixEnum mix, Guid userId,
         CancellationToken cancellationToken)
     {
@@ -333,14 +311,11 @@ internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, C
             {
                 var best = attempt.BestAttempt;
                 if (best == null) continue;
-                // A legacy result screen has no judgement breakdown to observe.
                 records[attempt.Chart.Id] = new MyRecord(!best.IsBroken, best.IsBroken, null, null, null,
                     best.LetterGrade, best.Score, best.RecordedOn, null);
             }
         else
             foreach (var record in await _scores.GetBestScores(mix, userId, cancellationToken))
-                // Grades resolve against the mix — Phoenix 2 shifted the A/A+/AA/AA+ floors,
-                // so a shared score means different letters per mix.
                 records[record.ChartId] = new MyRecord(!record.IsBroken, record.IsBroken,
                     record.Score == null ? null : (int)record.Score.Value, record.Score?.LetterGradeFor(mix),
                     record.Plate, null, null, record.RecordedDate, record.Judgements);
@@ -381,9 +356,6 @@ internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, C
         if (q.RecordedTo != null && (row.My?.RecordedOn == null || row.My.RecordedOn > q.RecordedTo))
             return false;
 
-        // Family facets judge a row by its own family only — Phoenix filters can never
-        // exclude a legacy row on Phoenix terms, and vice versa. When only the other
-        // family's filters are set, the row has no way to satisfy the expressed intent.
         var phoenixSet = q.PhoenixGradeMin != null || q.PhoenixPlates is { Count: > 0 } ||
                          q.PhoenixScoreMin != null || q.PhoenixScoreMax != null;
         var legacySet = q.LegacyGradeMin != null;
@@ -412,10 +384,6 @@ internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, C
         return true;
     }
 
-    /// <summary>
-    ///     The family-safe difficulty decimal: scoring level for Phoenix-family results,
-    ///     Community Vote average for XX-and-older. Falls back to the printed level.
-    /// </summary>
     private static double DifficultySignal(ChartSearchResult row)
     {
         var signal = row.Chart.Mix.UsesLegacyScoring() ? row.CommunityVoteRating : row.ScoringLevel;
@@ -431,7 +399,6 @@ internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, C
             return desc ? rows.OrderByDescending(key) : rows.OrderBy(key);
         }
 
-        // Null facet values sort to the tail regardless of direction.
         IOrderedEnumerable<ChartSearchResult> NullsLast(Func<ChartSearchResult, double?> key)
         {
             var present = rows.OrderBy(r => key(r) == null ? 1 : 0);
@@ -440,18 +407,12 @@ internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, C
 
         var ordered = q.Sort switch
         {
-            // Within a level the difficulty signal keeps the gradient smooth, following
-            // the level direction (Level ↓ reads hardest-of-the-folder first).
             ChartSearchSort.Level => desc
                 ? rows.OrderByDescending(r => (int)r.Chart.Level).ThenByDescending(DifficultySignal)
                 : rows.OrderBy(r => (int)r.Chart.Level).ThenBy(DifficultySignal),
             ChartSearchSort.ScoringLevel => NullsLast(DifficultySignalOrNull),
             ChartSearchSort.Popularity => By(r => r.ScoreCount),
-            // Pass Difficulty is the community lens, not the raw rate: the ramp already encodes
-            // "hard for its level", where a rate needs a sample floor to mean anything.
             ChartSearchSort.PassDifficulty => NullsLast(r => r.PassDifficulty == null ? null : (double)r.PassDifficulty.Value),
-            // Newest content: first appearance anywhere — the debut mix's era, then the debut patch
-            // within it. A chart whose debut patch is unknown keeps its mix and tails it.
             ChartSearchSort.DebutEra => desc
                 ? rows.OrderByDescending(r => r.DebutMix.DisplayOrder())
                     .ThenByDescending(r => r.Chart.Debut?.SortOrder ?? int.MinValue)
@@ -461,8 +422,6 @@ internal sealed class SearchChartsHandler : IRequestHandler<SearchChartsQuery, C
             ChartSearchSort.Bpm => NullsLast(r => r.Chart.Song.Bpm == null ? null : (double)r.Chart.Song.Bpm.Value.Max),
             ChartSearchSort.Nps => NullsLast(r => r.Nps == null ? null : (double)r.Nps.Value),
             ChartSearchSort.Duration => By(r => r.Chart.Song.Duration),
-            // Families never compare: unscored rows tail, then Phoenix scores order the
-            // Phoenix-family rows and legacy scores the rest — grouping falls out of the keys.
             ChartSearchSort.MyGrade => desc
                 ? rows.OrderBy(r => r.My?.PhoenixScore == null && r.My?.LegacyScore == null ? 1 : 0)
                     .ThenByDescending(r => r.My?.PhoenixScore ?? int.MinValue)

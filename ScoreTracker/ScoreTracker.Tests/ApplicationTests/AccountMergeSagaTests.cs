@@ -46,6 +46,9 @@ public sealed class AccountMergeSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "MERGE-010")]
+    [Trait("Verifies", "MERGE-011")]
+    [Trait("Verifies", "SIGNIN-010")]
     public async Task MergeMovesLoginsHidesRetiredRecordsRequestAndPublishesEvent()
     {
         var result = await _saga.Handle(new ExecuteAccountMergeCommand(_survivor.Id, _retired.Id),
@@ -73,10 +76,8 @@ public sealed class AccountMergeSagaTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    // Hiding the retired account is a visibility change, and the subscribers that act on
-    // visibility only hear about it through UserUpdatedEvent — AccountsMergedEvent means
-    // something else. Without it the retired account keeps its World membership.
     [Fact]
+    [Trait("Verifies", "MERGE-011")]
     public async Task MergeAnnouncesTheRetiredAccountIsNoLongerPublic()
     {
         await _saga.Handle(new ExecuteAccountMergeCommand(_survivor.Id, _retired.Id), CancellationToken.None);
@@ -86,6 +87,7 @@ public sealed class AccountMergeSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "MERGE-015")]
     public async Task UndoAnnouncesTheRestoredVisibility()
     {
         var merge = ExistingMerge();
@@ -117,6 +119,7 @@ public sealed class AccountMergeSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "MERGE-009")]
     public async Task MergeRejectsAccountsAlreadyInsideAGraceWindow()
     {
         _merges.Setup(m => m.GetActiveInvolving(_retired.Id, It.IsAny<CancellationToken>()))
@@ -127,6 +130,7 @@ public sealed class AccountMergeSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "MERGE-015")]
     public async Task UndoRestoresLoginsAndVisibility()
     {
         var merge = ExistingMerge();
@@ -149,6 +153,7 @@ public sealed class AccountMergeSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "MERGE-015")]
     public async Task UndoIsSurvivorOnly()
     {
         var merge = ExistingMerge();

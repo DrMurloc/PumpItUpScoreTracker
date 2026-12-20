@@ -8,15 +8,6 @@ using ScoreTracker.Domain.Records;
 
 namespace ScoreTracker.ExplorationTests.DiscordCanary;
 
-/// <summary>
-///     Proof-of-concept for the single-message session snapshot (owner direction,
-///     2026-07-05): stats changes → achievements → notable scores in ONE card, replacing
-///     the passed/upscored/ratings/titles message stack. Three hand-built scenarios —
-///     the exact Tomatonium session from the owner's "info dump" screenshot, the owner's
-///     real June 19 session (deep link resolves to the stamped session), and an
-///     initial-import digest. Posts to the lab channel for visual review; the pipeline
-///     work only starts once the owner signs off on this shape.
-/// </summary>
 [Collection(DiscordCanaryCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class SessionSnapshotPoCTests
@@ -91,13 +82,6 @@ public sealed class SessionSnapshotPoCTests
         await bot.Stop();
     }
 
-    /// <summary>
-    ///     A real production session (17 changes, co-op included) rendered through the
-    ///     snapshot ruleset — 5 notable rows survive, 12 compress, the paragon gain
-    ///     renders as its own grade-named line, and combined competitive (+0.010) plus
-    ///     the sub-floor noise are filtered. Flags are hand-inferred from the legacy
-    ///     message; the real pipeline computes them.
-    /// </summary>
     private static RichBotMessage EsiSession(string marker)
     {
         return new RichBotMessage(
@@ -134,8 +118,6 @@ public sealed class SessionSnapshotPoCTests
                     "**970,995** (+4,466) #LETTERGRADE|AAAPlus|False# → #LETTERGRADE|S|False##PLATE|FairGame#\n" +
                     "-# 🏅 Title progress",
                     new Uri("https://piuimages.arroweclip.se/songs/INVASION.png")),
-                // Co-ops always show (owner call): up to 3, pass-tier difficulty desc, text
-                // rows once the 5 art slots are spent.
                 new RichBotText(
                     $"#DIFFICULTY|CoOp3# [Yo! Say!! Fairy!!!]({Site}/Chart/892F0C6A-86FF-4377-9A00-6F3BDFCB549B) " +
                     "**998,491** (+5,831) #LETTERGRADE|SSS|False# → #LETTERGRADE|SSSPlus|False##PLATE|ExtremeGame#\n" +
@@ -153,7 +135,6 @@ public sealed class SessionSnapshotPoCTests
             new[] { new RichBotLink("See more", new Uri(Site)) });
     }
 
-    /// <summary>Scenario A — the exact session from the owner's screenshot, one card.</summary>
     private static RichBotMessage UpscoreSession(string marker)
     {
         return new RichBotMessage(
@@ -183,11 +164,6 @@ public sealed class SessionSnapshotPoCTests
             new[] { new RichBotLink("See more", new Uri(Site)) });
     }
 
-    /// <summary>
-    ///     Scenario B — the owner's real June 19 session: no stats moved, nothing
-    ///     completed, so those sections are simply absent. The button deep-links to the
-    ///     session the showcase stamped into the local database.
-    /// </summary>
     private static RichBotMessage QuietSession(string marker)
     {
         return new RichBotMessage(
@@ -223,7 +199,6 @@ public sealed class SessionSnapshotPoCTests
             });
     }
 
-    /// <summary>Scenario C — a 2,000-score initial import stays one calm card.</summary>
     private static RichBotMessage ImportDigest(string marker)
     {
         return new RichBotMessage(

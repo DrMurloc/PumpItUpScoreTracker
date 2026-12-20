@@ -14,11 +14,6 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Integration;
 
-/// <summary>
-///     The season cycle's write side against a real migrated database: a season created with
-///     its boards, and the heal of D43 seating the boards a live season is missing, with their
-///     snapshot rows beside the ones already held (docs/design/march-of-murlocs.md §12.6).
-/// </summary>
 [Collection(IntegrationTestCollection.Name)]
 [ExcludeFromCodeCoverage]
 public sealed class EFMoMRepositoryTests : IAsyncLifetime
@@ -49,6 +44,7 @@ public sealed class EFMoMRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-003")]
     public async Task AddBoardsSeatsTheMissingBoardsWithTheirSnapshotBesideTheExistingOnes()
     {
         var repo = Repo();
@@ -74,8 +70,6 @@ public sealed class EFMoMRepositoryTests : IAsyncLifetime
         Assert.Contains(new MoMBoardKey(MixEnum.Phoenix2, ChartType.Double), keys);
         Assert.Contains(new MoMBoardKey(MixEnum.Phoenix2, ChartType.Single), keys);
 
-        // The snapshot is keyed per (season, mix, chart): the Phoenix row stays, the Phoenix 2
-        // rows sit beside it.
         await using var ctx = await _fixture.DbContextFactory.CreateDbContextAsync();
         var levels = await ctx.Set<MoMChartLevelEntity>().Where(l => l.SeasonId == season.Id).ToArrayAsync();
         Assert.Equal(3, levels.Length);
@@ -83,7 +77,6 @@ public sealed class EFMoMRepositoryTests : IAsyncLifetime
         Assert.Equal(25.2, levels.Single(l => l.ChartId == shared && l.MixId == MixIds.Phoenix2).Level);
         Assert.Equal(21.0, levels.Single(l => l.ChartId == phoenix2Only).Level);
 
-        // The read side sees the Phoenix 2 boards with their frozen tuning.
         var boards = await new EFMoMReadRepository(_fixture.DbContextFactory).GetBoards(new[] { season.Id }, CancellationToken.None);
         Assert.Equal(4, boards.Count);
         var phoenix2 = boards.Single(b => b.Mix == MixEnum.Phoenix2 && b.ChartType == ChartType.Double);
@@ -95,6 +88,7 @@ public sealed class EFMoMRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-003")]
     public async Task AddBoardsNeverDoublesASnapshotRowTheSeasonAlreadyHolds()
     {
         var repo = Repo();
@@ -105,7 +99,6 @@ public sealed class EFMoMRepositoryTests : IAsyncLifetime
             Seed(MixEnum.Phoenix2, ChartType.Double, new Dictionary<Guid, double> { [chart] = 25.2 })
         }, CancellationToken.None);
 
-        // A later heal for the same mix carries the same delta: the row is held, not doubled.
         await repo.AddBoards(season.Id, new[]
         {
             Seed(MixEnum.Phoenix2, ChartType.Single, new Dictionary<Guid, double> { [chart] = 25.2 })

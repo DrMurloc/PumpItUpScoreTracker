@@ -3,9 +3,6 @@ using System.Collections.Concurrent;
 
 namespace ScoreTracker.Web.Services.UiNotifications;
 
-// Singleton. Subscriptions are copy-on-write immutable sets per (message type, topic), so publishes
-// iterate a stable snapshot with no lock while subscribe/unsubscribe (rare, one per page view) swap
-// the set atomically.
 public sealed class UiNotificationHub : IUiNotificationHub
 {
     private readonly ConcurrentDictionary<(Type, string), ImmutableHashSet<object>> _subscribers = new();
@@ -30,8 +27,6 @@ public sealed class UiNotificationHub : IUiNotificationHub
             }
             catch
             {
-                // Best-effort UI push: a disposed circuit or a throwing handler must not sink
-                // delivery to the others.
             }
         }));
     }

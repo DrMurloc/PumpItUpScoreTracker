@@ -2,13 +2,6 @@
 @using ScoreTracker.Web.Services.Contracts
 @inject IUiSettingsAccessor UiSettings
 
-@* The pointer that tells a community admin their bot was added before roles existed, so it never
-   asked for Manage Roles. Driven by the REAL state (IBotClient reports the bot's own guild
-   permission), not by "have you seen this yet" — so it retires itself server by server as people
-   re-add, and an admin who never re-adds keeps being told. The × is for somebody who granted the
-   permission by hand and wants it gone anyway; that dismissal is per-account, like the tier list's
-   title pointer. Renders nothing until the flag has been read, so a dismissed pointer never
-   flashes on the way in. *@
 @if (Show && _read && !_dismissed)
 {
     <div class="title-pointer" data-testid="discord-reinvite">
@@ -21,26 +14,13 @@
 }
 
 @code {
-    /// <summary>
-    ///     Set once the admin closes the pointer, PER COMMUNITY. Unlike the tier list's site-wide
-    ///     title pointer, what this reports is per-server state — an admin who fixed one community
-    ///     by hand and dismissed it there must still be told about the others, and the people who
-    ///     run several communities are exactly who this is for.
-    /// </summary>
     public static string KeyFor(Guid communityId) =>
         $"Community__ReinvitePointerDismissed__{communityId}";
 
-    /// <summary>
-    ///     Whether the bot actually lacks Manage Roles in the community's server. The page decides
-    ///     it (server designated, permission missing, viewer can manage); this component owns only
-    ///     the dismissal.
-    /// </summary>
     [Parameter] public bool Show { get; set; }
 
-    /// <summary>The invite URL to re-run. Empty when the app has no Discord client id configured.</summary>
     [Parameter] public string InviteUrl { get; set; } = string.Empty;
 
-    /// <summary>Which community's server this is about — the dismissal is scoped to it.</summary>
     [Parameter] public Guid CommunityId { get; set; }
 
     private bool _read;

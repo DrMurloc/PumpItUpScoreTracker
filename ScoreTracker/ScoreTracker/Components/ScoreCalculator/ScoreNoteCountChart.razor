@@ -3,9 +3,6 @@
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 @namespace ScoreTracker.Web.Components
 
-@* How many notes is a level (design doc D10) — the old /NoteCounts display reborn as real
-   HTML: per type and level, the middle-80% band, the median line, the extremes as dots.
-   Both types render; the script toggles which shows. *@
 <section class="sc-sec">
     <div class="sc-sec-head">
         <h2 class="sc-h2">@L["How many notes is a level?"]</h2>
@@ -68,7 +65,6 @@
     private static double X(int index, int count) => PadLeft + (index + .5) * Slot(count);
     private static double Y(double value, double maxY) => PadTop + (1 - value / maxY) * (Height - PadTop - PadBottom);
 
-    /// <summary>Razor reserves the literal &lt;text&gt; tag, so SVG labels render through markup.</summary>
     private static MarkupString SvgLabel(double x, double y, string anchor, string cssClass, string content)
     {
         return (MarkupString)($"<text x=\"{x:0.##}\" y=\"{y:0.##}\" text-anchor=\"{anchor}\" " +

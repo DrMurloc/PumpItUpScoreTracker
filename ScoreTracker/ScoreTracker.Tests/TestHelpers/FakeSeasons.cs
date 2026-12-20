@@ -9,11 +9,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Tests.TestHelpers;
 
-/// <summary>
-///     A season calendar for tests. <see cref="None" /> is the state every suite that is not about
-///     seasons wants — the roll has opened nothing, so no seasonal row can exist and the code under
-///     test behaves exactly as it did before seasons.
-/// </summary>
 internal static class FakeSeasons
 {
     public static Mock<ISeasonReader> None()
@@ -21,7 +16,6 @@ internal static class FakeSeasons
         return Of();
     }
 
-    /// <summary>Quarters, built on March of Murlocs' UTC-5 boundary, unsealed unless named in <paramref name="sealedSeasons" />.</summary>
     public static Mock<ISeasonReader> Of(params SeasonId[] seasons)
     {
         return WithSealed(seasons, Array.Empty<SeasonId>());

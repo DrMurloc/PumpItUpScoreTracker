@@ -1,4 +1,5 @@
-"""Write the run's findings as two private Markdown files, most serious first: Bugs.md and Security.md.
+"""Write the run's findings as private Markdown files, most serious first: Security.md, and Bugs/<folder>.md for
+each spec folder that has bugs (Bugs/dead-code.md for the shape's dead code).
 
 usage: python -I findings_md.py <wd>
 
@@ -10,6 +11,12 @@ Rebuilt from the sources on every run.
 import json, os, re, sys
 
 LEVEL = {"high": 3, "medium": 2, "low": 1}
+
+
+def folder_of(spec):
+    s = (spec or "").replace("\\", "/")
+    s = s[len("docs/specs/"):] if s.startswith("docs/specs/") else s
+    return s.split("/")[0] if "/" in s else ""
 
 
 def evidence_items(wd):
@@ -69,22 +76,29 @@ def main():
     with open(os.path.join(out, "Security.md"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(S) + "\n")
 
-    rows = [(LEVEL["medium"], f"**{t['title']}**: {t['what_happens']} Where: {t['where']}.", t.get("affected_spec", ""))
+    rows = [(LEVEL["medium"], f"**{t['title']}**: {t['what_happens']} Where: {t['where']}.", t.get("affected_spec", ""), "")
             for t in triage if t["class"] == "state-as-is"]
-    rows += [(LEVEL.get(b["level"], 2), b["text"], b["spec"]) for b in ev_bugs]
-    rows += [(LEVEL["low"], f"**Dead code: {d['item']}** ({d['where']}): {d['why']}", "") for d in dead]
-    B = ["# PIU Scores: bugs from the spec extraction (private)", "",
-         f"Baseline {base}. Behavior that looks wrong, dead code, and docs that describe the code wrongly; most "
-         "serious first. Security findings are in Security.md. The specs state what the code does today; each item "
-         "ends with the code fixed, the spec changed through a reviewed spec change, or the item rejected.", ""]
-    for level, name in ((3, "High"), (2, "Medium"), (1, "Low")):
-        items = [x for x in rows if x[0] == level]
-        if items:
-            B += [f"## {name} ({len(items)})", ""] + [f"- {text}" + (f" (spec: {spec})" if spec else "") for _, text, spec in items] + [""]
-    with open(os.path.join(out, "Bugs.md"), "w", encoding="utf-8", newline="\n") as f:
-        f.write("\n".join(B) + "\n")
+    rows += [(LEVEL.get(b["level"], 2), b["text"], b["spec"], "") for b in ev_bugs]
+    rows += [(LEVEL["low"], f"**Dead code: {d['item']}** ({d['where']}): {d['why']}", "", "dead-code") for d in dead]
+    groups = {}
+    for level, text, spec, group in rows:
+        groups.setdefault(group or folder_of(spec) or "other", []).append((level, text, spec))
+    bugs_dir = os.path.join(out, "Bugs")
+    os.makedirs(bugs_dir, exist_ok=True)
+    for group, items in sorted(groups.items()):
+        B = [f"# PIU Scores: bugs in {group} (private)", "",
+             f"Baseline {base}. Behavior that looks wrong, dead code, and docs that describe the code wrongly; most "
+             "serious first. Security findings are in Security.md, one folder up. The specs state what the code does "
+             "today; each item ends with the code fixed, the spec changed through a reviewed spec change, or the item "
+             "rejected.", ""]
+        for level, name in ((3, "High"), (2, "Medium"), (1, "Low")):
+            at = [x for x in items if x[0] == level]
+            if at:
+                B += [f"## {name} ({len(at)})", ""] + [f"- {text}" + (f" (spec: {spec})" if spec else "") for _, text, spec in at] + [""]
+        with open(os.path.join(bugs_dir, f"{group}.md"), "w", encoding="utf-8", newline="\n") as f:
+            f.write("\n".join(B) + "\n")
     print(f"{out}: Security.md {len(sec_items)} from the triage + {len(ev_sec)} found while writing; "
-          f"Bugs.md {len(rows)} ({len(ev_bugs)} from evidence notes, {len(dead)} dead code)")
+          f"Bugs/ {len(rows)} in {len(groups)} file(s) ({len(ev_bugs)} from evidence notes, {len(dead)} dead code)")
 
 
 if __name__ == "__main__":

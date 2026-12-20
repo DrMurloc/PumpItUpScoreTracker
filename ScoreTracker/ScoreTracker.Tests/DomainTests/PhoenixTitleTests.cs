@@ -11,9 +11,6 @@ namespace ScoreTracker.Tests.DomainTests;
 
 public sealed class PhoenixTitleTests
 {
-    // PhoenixBasicTitle is the lightest concrete subclass and inherits all PhoenixTitle base
-    // behavior (default CompletionProgress and PopulatesFromDatabase) without overriding it.
-
     [Fact]
     public void DefaultCompletionProgressIsZero()
     {

@@ -18,8 +18,6 @@ internal sealed class EFContributionDeletionRepository : IContributionDeletionRe
     public Task Delete(Guid userId, ContributionDeletionItems items,
         CancellationToken cancellationToken = default)
     {
-        // Photos before the sessions they prove, roles last — a role is the only one another
-        // organiser might still be looking at.
         if (!items.HasFlag(ContributionDeletionItems.TournamentResults)) return Task.CompletedTask;
         return UserDataPurge.DeleteAll(_factory, new[]
         {

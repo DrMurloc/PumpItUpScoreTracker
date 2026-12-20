@@ -11,10 +11,6 @@
 @inject ICurrentUserAccessor CurrentUser
 @inject ISnackbar Snackbar
 
-@* Your record on this chart, extracted from ChartDetailsDialog: the cross-mix journey
-   from the ScoreEventJournal with the recording inputs directly beneath it. That
-   adjacency is deliberate (piucenter round 4) — past scores sit above the new one, so
-   the number you are about to type has its own history for context. *@
 @if (Chart != null && CurrentUser.IsLoggedIn)
 {
     @if (ShowHeading)
@@ -22,11 +18,6 @@
         <MudText Typo="Typo.overline">@L["Score History"]</MudText>
     }
     <ScoreJourneyList Entries="_journey" ShowWhenEmpty="true" PageMix="Mix" NoteCount="Chart?.NoteCount"></ScoreJourneyList>
-    @* Round 10: buttons never shrink into vertical letter-stacks (nowrap + wrap
-       to their own line instead).
-       Round 11: the score inputs are always visible (no Record Score toggle) and
-       purpose-built — EditChartGrid brought duplicate To-Do/favorite buttons and
-       a layout that fell apart on phones. To-Do lives on the dialog's title row. *@
     <div class="chart-details-record">
         <MudText Typo="Typo.overline">@L["Manual score edit"]</MudText>
         <RecordScoreForm Chart="Chart" Mix="Mix" OnSaved="OnFormSaved"></RecordScoreForm>
@@ -34,8 +25,6 @@
 }
 
 <style>
-    /* The inputs bring their own layout (the qr-* rules in site.css), so all that is
-       left here is the gap between the journey above and the form below. */
     .chart-details-record {
         margin-top: 8px;
     }
@@ -48,17 +37,8 @@
 
     [Parameter] public EventCallback OnScoreRecorded { get; set; }
 
-    /// <summary>
-    ///     Whether the block labels itself. A host that renders it inline among other sections
-    ///     needs the heading to tell them apart; a host whose tab is already called History does
-    ///     not, and printing it twice is just noise.
-    /// </summary>
     [Parameter] public bool ShowHeading { get; set; } = true;
 
-    /// <summary>
-    ///     Set false by a host that renders this behind a tab nobody has selected, so a panel
-    ///     out of sight does not fetch a journey nobody is reading.
-    /// </summary>
     [Parameter] public bool Active { get; set; } = true;
 
     private Guid _loadedChartId = Guid.Empty;
@@ -68,8 +48,6 @@
     {
         if (!Active || Chart == null || Chart.Id == _loadedChartId) return;
         _loadedChartId = Chart.Id;
-        // The form reads its own prefill from the store its mix uses, so nothing about the
-        // current best is threaded through here.
         _journey = CurrentUser.IsLoggedIn
             ? (await Mediator.Send(new GetChartScoreJourneyQuery(Chart.Id))).ToArray()
             : Array.Empty<ScoreJournalEntry>();
@@ -80,7 +58,6 @@
         if (Chart == null) return;
         Snackbar.Add(L["Score recorded for {0}", Chart.Song.Name.ToString()].Value, Severity.Success);
         await OnScoreRecorded.InvokeAsync();
-        // The journey timeline gains the new entry immediately.
         _journey = (await Mediator.Send(new GetChartScoreJourneyQuery(Chart.Id))).ToArray();
     }
 }

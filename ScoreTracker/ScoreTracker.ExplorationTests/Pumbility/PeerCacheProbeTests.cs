@@ -22,30 +22,11 @@ using Xunit.Abstractions;
 
 namespace ScoreTracker.ExplorationTests.Pumbility;
 
-/// <summary>
-///     What the two peer-score stores cost and what they save
-///     (docs/design/pumbility-overhaul.md §6.14).
-///     <para>
-///         The PUMBILITY page reads a peer group's scores once per folder and draws several, and
-///         the same page asks the mirror who qualifies as a board peer. Before the stores, both of
-///         those were SQL on every request; this probe times the same work three ways — straight to
-///         the database, the store's first call, and the store warm — so the before and after are
-///         measured rather than asserted.
-///     </para>
-///     <para>
-///         Configure <c>CatalogProbe:ConnectionString</c> (the shared AppHost user-secrets store) or
-///         the <c>SCORETRACKER_CATALOG_CONNECTION</c> variable, then
-///         <c>dotnet test ScoreTracker/ScoreTracker.ExplorationTests/ScoreTracker.ExplorationTests.csproj --filter "FullyQualifiedName~PeerCache"</c>.
-///         Read-only.
-///     </para>
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed class PeerCacheProbeTests
 {
-    /// <summary>A peer band is dozens to hundreds of players (D43); this is the deep end of it.</summary>
     private const int PeerGroupSize = 200;
 
-    /// <summary>The folders a viewer at the top of the ladder actually draws.</summary>
     private static readonly int[] Folders = { 20, 21, 22, 23, 24, 25, 26 };
 
     private readonly ITestOutputHelper _output;
@@ -72,7 +53,6 @@ public sealed class PeerCacheProbeTests
             }
 
             var direct = await Time(() => SweepDirect(factory, mix, peers));
-            // The first sweep pays for the whole mix; every one after it is arithmetic.
             var cold = await Time(() => Sweep(scores, mix, peers));
             var warm = await Time(() => Sweep(scores, mix, peers));
             var again = await Time(() => Sweep(scores, mix, peers));
@@ -91,7 +71,6 @@ public sealed class PeerCacheProbeTests
         await using var services = BuildServices();
         var official = services.GetRequiredService<IOfficialPlacementReader>();
 
-        // The window a player near the top of the ladder sits in (D53): 500 below, 250 above.
         const double pool = 18_500;
         foreach (var chartType in new[] { ChartType.Single, ChartType.Double })
         {
@@ -114,10 +93,6 @@ public sealed class PeerCacheProbeTests
         }
     }
 
-    /// <summary>
-    ///     What the startup warm-up costs — the whole of both stores, on the background thread
-    ///     nobody waits for. The number that matters here is the one a viewer never sees.
-    /// </summary>
     [CatalogProbeFact]
     public async Task Warming_both_stores_costs()
     {
@@ -140,7 +115,6 @@ public sealed class PeerCacheProbeTests
         }
     }
 
-    /// <summary>Every folder both ways round, which is the shape the page draws.</summary>
     private static async Task<int> Sweep(IScoreReader scores, MixEnum mix, Guid[] peers)
     {
         var rows = 0;
@@ -152,11 +126,6 @@ public sealed class PeerCacheProbeTests
         return rows;
     }
 
-    /// <summary>
-    ///     The same sweep as the repository used to run it: one query per folder, the User join
-    ///     included. Raw SQL because the record entity is the Ledger's own — a probe has no more
-    ///     business with it than any other assembly does.
-    /// </summary>
     private static async Task<int> SweepDirect(IDbContextFactory<ChartAttemptDbContext> factory, MixEnum mix,
         Guid[] peers)
     {
@@ -184,7 +153,6 @@ public sealed class PeerCacheProbeTests
         return rows;
     }
 
-    /// <summary>The players with the most to say on the mix — the expensive end of a peer group.</summary>
     private static async Task<Guid[]> BusiestPlayers(IDbContextFactory<ChartAttemptDbContext> factory, MixEnum mix)
     {
         var mixId = MixIds.For(mix);

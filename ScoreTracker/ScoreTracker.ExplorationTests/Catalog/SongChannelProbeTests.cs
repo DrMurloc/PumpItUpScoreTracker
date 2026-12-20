@@ -9,13 +9,6 @@ using Xunit.Abstractions;
 
 namespace ScoreTracker.ExplorationTests.Catalog;
 
-/// <summary>
-///     The channel as the site reads it, against a real populated catalog: the per-mix chart
-///     dictionary the chart page, the dialog, the facets and the API all read from
-///     (docs/design/song-channels.md §3). Runs the real Catalog repository through the vertical's
-///     own wiring, so what it prints is what a running app would hold after a fresh start.
-///     Read-only. Skips unless configured, like every catalog probe.
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed class SongChannelProbeTests
 {

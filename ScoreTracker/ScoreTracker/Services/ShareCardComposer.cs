@@ -7,20 +7,8 @@ using ScoreTracker.Web.Services.Theming;
 
 namespace ScoreTracker.Web.Services;
 
-/// <summary>
-///     Applies <see cref="ShareCardOptions" /> to one chart's facts and hands back the tile the
-///     renderer draws (docs/design/share-card-download-settings.md). Both Download buttons feed
-///     this — the boundary ladder, the score gating and the chip switching live HERE and nowhere
-///     else, so the two pictures cannot disagree about what a border means.
-/// </summary>
 public static class ShareCardComposer
 {
-    /// <summary>
-    ///     Everything the composer may print about one chart, already resolved by the page.
-    ///     <paramref name="Passed" /> and <paramref name="Broken" /> arrive as facts rather than
-    ///     being derived from <paramref name="Score" /> — a legacy best carries no Phoenix number
-    ///     yet still passed, and the boundary must say so.
-    /// </summary>
     public sealed record TileFacts(
         Chart Chart,
         PhoenixScore? Score,
@@ -49,9 +37,6 @@ public static class ShareCardComposer
             scoreMuted = f.Broken;
         }
 
-        // The PUMBILITY corner (design doc §2): with Expected gains, the gain chip and the
-        // expected-grade art — only where there IS a gain; without it, the chart's current
-        // value in the pool corner's own N2. Zero-value charts say nothing.
         string? corner = null;
         string? cornerHex = null;
         string? expectedUrl = null;
@@ -96,11 +81,6 @@ public static class ShareCardComposer
             scoreLabel, scoreMuted, expectedUrl, glow, chips, CompactMarks: true);
     }
 
-    /// <summary>
-    ///     One border per tile, most specific enabled claim first (design doc §3): To Do beats
-    ///     everything, then Top 50 combined, Top 50 type, Pass in its three forms, the other-mix
-    ///     pass, and broken-with-score last — the page's own tail order.
-    /// </summary>
     private static (string? Hex, TileOutline Outline, bool Glow) Boundary(TileFacts f, ShareCardOptions o,
         MixEnum mix, MixPalette palette)
     {
@@ -111,8 +91,6 @@ public static class ShareCardComposer
             return (MixThemes.RarityHex(mix, RarityBand.Gold), TileOutline.Dotted, false);
         if (o.BoundaryPass && f.Passed)
         {
-            // The Perfect Game's halo belongs to the color modes alone — a plain green pass
-            // never glows, so PG stays a color-mode reward rather than sitewide noise.
             var pg = f.Plate == PhoenixPlate.PerfectGame;
             if (o.ColorByLetterGrade && f.Score is { } score)
                 return (MixThemes.GradeHex(score.LetterGradeFor(mix).GetName()), TileOutline.Solid, pg);
@@ -126,11 +104,6 @@ public static class ShareCardComposer
         return (null, TileOutline.Dot, false);
     }
 
-    /// <summary>
-    ///     The legend the card's footer prints: exactly the boundaries that are on, with the two
-    ///     color modes collapsed to a single "colored by" entry (design doc §4). Labels arrive
-    ///     through <paramref name="localize" /> so the composer stays testable with identity.
-    /// </summary>
     public static IReadOnlyList<TierListShareCard.LegendEntry>? Legend(ShareCardOptions o, MixEnum mix,
         MixPalette palette, Func<string, string> localize)
     {
@@ -167,12 +140,6 @@ public static class ShareCardComposer
         return entries.Count > 0 ? entries : null;
     }
 
-    /// <summary>
-    ///     The chart's current worth under the mix's PUMBILITY formula — the pool page's own
-    ///     arithmetic (<see cref="ScoringConfiguration.PumbilityScoring" /> with the pool's own
-    ///     RoughGame fallback), so the chip and /Pumbility can never disagree about one chart.
-    ///     Null where the mix has no PUMBILITY formula at all.
-    /// </summary>
     public static double? CurrentPumbility(Chart chart, PhoenixScore? score, PhoenixPlate? plate, bool isBroken,
         MixEnum mix)
     {

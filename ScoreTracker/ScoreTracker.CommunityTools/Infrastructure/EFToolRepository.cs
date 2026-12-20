@@ -71,8 +71,6 @@ internal sealed class EFToolRepository : IToolRepository
         entity.RepositoryOwner = tool.RepositoryOwner;
         entity.AgreedToRulesAt = tool.AgreedToRulesAt;
 
-        // Mix subscriptions are replaced wholesale: the set is tiny and a diff would be more code
-        // than it saves.
         var wanted = tool.Mixes.Select(MixIds.For).ToHashSet();
         var existing = await database.Set<ToolMixSubscriptionEntity>()
             .Where(m => m.ToolId == tool.Id).ToArrayAsync(cancellationToken);
@@ -93,7 +91,6 @@ internal sealed class EFToolRepository : IToolRepository
         var toolIds = await database.Set<ToolEntity>()
             .Where(t => t.OwnerUserId == fromUserId).Select(t => t.Id).ToArrayAsync(cancellationToken);
 
-        // Everything else a tool has is keyed by the tool, so the owner column is the whole move.
         await database.Set<ToolEntity>().Where(t => toolIds.Contains(t.Id))
             .ExecuteUpdateAsync(s => s.SetProperty(t => t.OwnerUserId, toUserId), cancellationToken);
         return toolIds;
@@ -164,7 +161,6 @@ internal sealed class EFToolRepository : IToolRepository
             existing.GrantedAt = at;
         }
 
-        // Connecting deliberately answers an earlier "not this one".
         await database.Set<ToolBlockEntity>().Where(b => b.ToolId == toolId && b.UserId == userId)
             .ExecuteDeleteAsync(cancellationToken);
         await database.SaveChangesAsync(cancellationToken);
@@ -243,15 +239,9 @@ internal sealed class EFToolRepository : IToolRepository
         var blocked = (await database.Set<ToolBlockEntity>()
             .Where(b => b.UserId == userId).Select(b => b.ToolId).ToArrayAsync(cancellationToken)).ToHashSet();
 
-        // The maker ban is resolved in memory against the same predicate the per-tool query uses.
-        // The candidate set is every pooled tool — tens of rows — and one rule expressed twice is one
-        // rule that can drift into disagreeing with itself about who may read a player's scores.
         var candidates = await database.Set<ToolEntity>()
             .Where(t => t.AcceptsAllToolsShare)
-            // Session mode never arrives by blanket consent — it needs a moment the player saw.
             .Where(t => t.WebhookMode != nameof(WebhookMode.PiuGameSession))
-            // A listing-only tool has no key and no endpoint; it reads nobody, so it is not one of
-            // the tools a sharing player is told can read them.
             .Where(t => t.Kind != nameof(ToolKind.ListingOnly))
             .Select(t => new PooledTool(t.Id, t.OwnerUserId))
             .ToArrayAsync(cancellationToken);
@@ -272,9 +262,6 @@ internal sealed class EFToolRepository : IToolRepository
         var tool = await database.Set<ToolEntity>().FirstOrDefaultAsync(t => t.Id == toolId, cancellationToken);
         if (tool is null) return Array.Empty<Guid>();
 
-        // A banned maker's tools read nobody at all, not even their own maker. Computed from the ban
-        // row rather than written into the shares, so lifting the ban restores a working tool
-        // instead of an empty shell — and the activity log a dispute is argued over survives.
         if ((await BannedOwners(database, new[] { tool.OwnerUserId }, cancellationToken)).Count > 0)
             return Array.Empty<Guid>();
 
@@ -282,14 +269,6 @@ internal sealed class EFToolRepository : IToolRepository
             .Where(s => s.ToolId == toolId && s.RevokedAt == null)
             .Select(s => s.UserId).ToArrayAsync(cancellationToken);
 
-        // A tool that may not take players is excluded from the blanket pool, exactly as a
-        // session-mode tool and a listing-only one are. Deliberate grants already given survive it:
-        // cutting off players who chose a tool because its maker unlinked an account would punish
-        // the wrong people.
-        //
-        // Visibility is deliberately NOT part of this. Listing is a directory concern — what protects
-        // a pooled player is a reachable maker and the maker ban, which a private tool is held to
-        // identically.
         if (!takesPlayers
             || !tool.AcceptsAllToolsShare
             || tool.WebhookMode == nameof(WebhookMode.PiuGameSession)
@@ -312,7 +291,6 @@ internal sealed class EFToolRepository : IToolRepository
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
         return await database.Set<ToolApiKeyEntity>()
             .Where(k => toolIds.Contains(k.ToolId))
-            // Live only. A revoked or expired key is not a reason to show a maker an API section.
             .Where(k => k.RevokedAt == null && (k.ExpiresAt == null || k.ExpiresAt > asOf))
             .GroupBy(k => k.ToolId)
             .ToDictionaryAsync(g => g.Key, g => g.Count(), cancellationToken);
@@ -372,7 +350,6 @@ internal sealed class EFToolRepository : IToolRepository
             entity.CreatedAt, entity.ApprovedAt, entity.RejectionReason, entity.WebhookUrlVerifiedAt,
             entity.RepositoryUrl is null ? null : new Uri(entity.RepositoryUrl),
             entity.RepositoryOwner, entity.AgreedToRulesAt,
-            // Rows written before the column existed are all score-readers.
             string.IsNullOrEmpty(entity.Kind) ? ToolKind.Integrated : Enum.Parse<ToolKind>(entity.Kind));
     }
 }

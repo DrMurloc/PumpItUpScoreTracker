@@ -3,9 +3,6 @@ using Microsoft.JSInterop;
 
 namespace ScoreTracker.Web.Services;
 
-// The remembered credential as it sits in this device's browser: an opaque key id, the base64
-// AES-GCM ciphertext, and the credential generation it was written under (a global bump — an
-// admin key-cycle — makes a stale blob self-purge on next load).
 public sealed record StoredCredentialBlob(Guid KeyId, string Ciphertext, int Generation);
 
 public interface IImportCredentialClientStore

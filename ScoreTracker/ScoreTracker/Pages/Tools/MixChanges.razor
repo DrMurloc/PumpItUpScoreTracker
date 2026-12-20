@@ -14,11 +14,6 @@
 
 <PageTitle>@L["Mix Changes"]</PageTitle>
 
-@* The mix diff. Any two mixes, not just XX to Phoenix: a chart keeps its identity across
-   mixes, so the same three questions — what arrived, what left, what changed level — answer
-   for every pair the catalog knows. The pair is URL state so an answer is linkable; the
-   folder and the filters below are presentation and stay in the circuit. *@
-
 <div class="mc">
     <div class="mc-head">
         <div>
@@ -48,9 +43,6 @@
         </div>
     </div>
 
-    @* The page's job: one field, above the fold, answering in a sentence. The shell's own
-       chart search, fed both catalogs — a song that left is not in the later mix's list, and
-       a rerated chart is findable under either its old or its new difficulty. *@
     <div class="mc-lookup">
         <SongSelector Songs="_lookupSongs" Label=""
                       Placeholder="@L["Find a song — e.g. Iolite Sky"].Value"
@@ -61,8 +53,6 @@
         }
         else
         {
-            @* Says what the field covers, so a song that returns nothing reads as an answer
-               rather than a dead end. *@
             <div class="mc-hint">@L["Only songs with a changed chart are listed."]</div>
         }
     </div>
@@ -82,9 +72,6 @@
     }
     else
     {
-        @* aria-* values are written as strings, not bools: Blazor renders a bool-valued
-           attribute as a boolean attribute (present-and-empty, or absent), which the
-           [aria-pressed="true"] selectors these controls are styled by cannot match. *@
         <div class="mc-tabs" role="tablist">
             <button type="button" role="tab" class="mc-tab" aria-selected="@Aria(_tab == Tab.Rerated)"
                     @onclick="() => SetTab(Tab.Rerated)">
@@ -98,8 +85,6 @@
                     @onclick="() => SetTab(Tab.Left)">
                 <span>@L["Left"]</span><span class="mc-tab-n">@(_diff.DepartedSongs.Count + _diff.RemovedCharts.Count)</span>
             </button>
-            @* Absent, not zero, when the pair records no note counts: a 0 would claim we
-               looked. Present-and-zero when we did look and nothing moved. *@
             @if (_diff.NoteCountsTracked)
             {
                 <button type="button" role="tab" class="mc-tab" aria-selected="@Aria(_tab == Tab.Restepped)"
@@ -112,10 +97,6 @@
         <div role="tabpanel">
             @if (_tab == Tab.Rerated)
             {
-                @* One folder at a time. 338 rerates across 41 folders is a scroll, not an
-                   answer — and the folder is the unit players think in. Folders nothing
-                   moved in or out of are disabled, so the picker doubles as a map of where
-                   the mix actually churned. *@
                 <div class="mc-filters">
                     <FolderPicker Category="_folder.Category" Mix="_to" Level="_folder.Level" ShowCoOp="false"
                                   IsMissing="(c, l) => !HasChanges(c, l)" FolderChanged="SetFolder"></FolderPicker>
@@ -185,9 +166,6 @@
             }
             else
             {
-                @* A changed note count means the steps changed, not the rating — the chart you
-                   memorised is a different chart now. Not folder-scoped: this is a short list
-                   by nature, and it is the one section you want whole. *@
                 <div class="mc-sheet">
                     <MudAlert Severity="Severity.Info" Dense="true" Class="mc-notice">
                         @if (_diff.Restepped.Any())
@@ -243,7 +221,6 @@
         Restepped
     }
 
-    /// <summary>Newest first — the pair a player wants is usually the one they are living through.</summary>
     private static readonly MixEnum[] Mixes =
         Enum.GetValues<MixEnum>().OrderByDescending(m => m.DisplayOrder()).ToArray();
 
@@ -270,11 +247,6 @@
         (0, "All"), (1, "▲ Harder"), (-1, "▼ Easier")
     };
 
-    /// <summary>
-    ///     Blazor renders a bool-valued attribute as a boolean attribute — present with an
-    ///     empty value, or absent entirely — so an aria state written as a bool never
-    ///     matches the [aria-pressed="true"] selectors these controls are styled by.
-    /// </summary>
     private static string Aria(bool on)
     {
         return on ? "true" : "false";
@@ -289,11 +261,6 @@
         await Load();
     }
 
-    /// <summary>
-    ///     The URL wins when it names a pair. Otherwise the comparison a player wants by
-    ///     default is the one they are living through: their mix, against the mix it
-    ///     succeeded. Mixes is newest-first, so that is the next entry.
-    /// </summary>
     private async Task<(MixEnum From, MixEnum To)> ResolvePair()
     {
         if (ChartSlugs.TryParseMixSlug(FromSlug, out var urlFrom) &&
@@ -304,7 +271,6 @@
         var index = Math.Max(0, Array.IndexOf(Mixes, selected));
         if (index + 1 < Mixes.Length) return (Mixes[index + 1], selected);
 
-        // Nothing precedes the oldest mix — compare it forward instead of against itself.
         return (selected, Mixes[Math.Max(0, index - 1)]);
     }
 
@@ -325,11 +291,6 @@
         var after = (await Mediator.Send(new GetChartsQuery(_to))).ToArray();
         _diff = await Mediator.Send(new GetMixDiffQuery(_from, _to));
 
-        // Only the songs the diff touched. The answer is about a whole song, so the search
-        // is too — and offering the full catalog meant thousands of suggestions that resolve
-        // to "nothing changed". Arrivals and departures are in scope: a song that left is a
-        // thing that happened to it, and leaving it out would answer "no such song" for a
-        // song the earlier mix plainly has.
         var touched = _diff.Rerated.Select(m => m.After)
             .Concat(_diff.Restepped.Select(m => m.After))
             .Concat(_diff.ArrivedSongs.SelectMany(s => s.Charts))
@@ -343,8 +304,6 @@
             .OrderBy(s => s.Name.ToString(), StringComparer.OrdinalIgnoreCase)
             .ToArray();
 
-        // Answering needs a song's whole line-up, unchanged charts included — but only for
-        // songs something can be asked about, which is exactly the songs above.
         var asked = touched.Select(c => c.Song.Name).ToHashSet();
         _beforeBySong = before.Where(c => asked.Contains(c.Song.Name))
             .GroupBy(c => c.Song.Name).ToDictionary(g => g.Key, g => g.ToArray());
@@ -355,8 +314,6 @@
         _loading = false;
     }
 
-    // A pair change is a different dataset, so it travels through the URL — which also makes
-    // an answer linkable. The router is static, so this is a document load and Load() reruns.
     private void SetFrom(MixEnum mix)
     {
         Go(mix, _to);
@@ -391,8 +348,6 @@
     private void SetGrouping(bool byDestination)
     {
         _groupByDestination = byDestination;
-        // Grouping by destination is a different set of folders; the one in view may not be
-        // one of them any more.
         if (!HasChanges(_folder.Category, _folder.Level)) _folder = DefaultFolder();
     }
 
@@ -401,11 +356,6 @@
         _folder = new FolderKey(folder.Category, folder.Level);
     }
 
-    /// <summary>
-    ///     Opening on the busiest folder: it is the mix's headline, and it guarantees the
-    ///     first thing a visitor sees is populated rather than the lowest folder that
-    ///     happens to have one chart in it.
-    /// </summary>
     private FolderKey DefaultFolder()
     {
         var best = Moves
@@ -422,7 +372,6 @@
         return Moves.Any(m => KeyFor(m) == new FolderKey(category, level));
     }
 
-    /// <summary>Every rerate the direction filter allows, before the folder narrows it.</summary>
     private IEnumerable<MixDiffMoveRecord> Moves => _diff.Rerated
         .Where(m => _direction == 0 || (_direction > 0 ? m.Delta > 0 : m.Delta < 0));
 
@@ -435,13 +384,11 @@
         return new FolderKey(move.After.Type.Category(), _groupByDestination ? move.After.Level : move.Before.Level);
     }
 
-    /// <summary>A row knows which chart you meant, so the answer names that chart.</summary>
     private void Answer(Chart chart)
     {
         _answer = MixChangesAnswerModel.For(chart.Song.Name, chart, _beforeBySong, _afterBySong);
     }
 
-    /// <summary>The search only knows the song, so the answer summarises it.</summary>
     private void AnswerForSong(Name song)
     {
         _answer = MixChangesAnswerModel.For(song, null, _beforeBySong, _afterBySong);

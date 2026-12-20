@@ -11,27 +11,10 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Api;
 
-/// <summary>
-///     What the local-dev harness does when a page request does not come back cleanly.
-///     <para>
-///         It pulls hundreds of pages with no way to resume, so the difference between retrying and
-///         not is the difference between a slow sync and starting over from nothing. The judgment
-///         worth pinning is which failures earn another attempt: a server that fell over does, and
-///         a server that said "no" does not — a wrong API token is the most likely thing to go
-///         wrong on this page, and making someone wait seven seconds to be told so is a worse
-///         answer than telling them at once.
-///     </para>
-///     <para>
-///         Drives <c>Page</c> directly over a stubbed handler. No server and no database, so it
-///         belongs in a fast suite; it sits beside <see cref="DevHarnessRouteTests" /> because Data
-///         grants this assembly the internals the harness is built from.
-///     </para>
-/// </summary>
 public sealed class DevHarnessRetryTests
 {
     private sealed record Row(string Name);
 
-    /// <summary>Answers each request from a queued script and records what it was asked.</summary>
     private sealed class ScriptedHandler : HttpMessageHandler
     {
         private readonly Queue<Func<HttpResponseMessage>> _script;
@@ -46,8 +29,6 @@ public sealed class DevHarnessRetryTests
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
             CancellationToken cancellationToken)
         {
-            // As a real handler does — otherwise a cancelled run still records a request here and
-            // the cancellation test passes for the wrong reason.
             cancellationToken.ThrowIfCancellationRequested();
             Requested.Add(request.RequestUri!.PathAndQuery);
             return Task.FromResult(_script.Dequeue()());
@@ -66,7 +47,6 @@ public sealed class DevHarnessRetryTests
         return () => new HttpResponseMessage(code);
     }
 
-    /// <summary>A 429 shaped like the one api/v2 sends: the wait, in whole seconds.</summary>
     private static Func<HttpResponseMessage> RateLimited(int seconds)
     {
         return () =>
@@ -173,7 +153,6 @@ public sealed class DevHarnessRetryTests
             DevApiReader.Page<Row>(client, "api/v2/songs", Ignored, CancellationToken.None));
 
         Assert.Equal(HttpStatusCode.TooManyRequests, thrown.StatusCode);
-        // The four the wait budget allows, and no fifth from the transient-retry path on top.
         Assert.Equal(4, handler.Requested.Count);
     }
 

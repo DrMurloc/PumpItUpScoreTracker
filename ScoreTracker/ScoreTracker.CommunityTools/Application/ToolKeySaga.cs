@@ -9,7 +9,6 @@ using ScoreTracker.Domain.SecondaryPorts;
 
 namespace ScoreTracker.CommunityTools.Application;
 
-/// <summary>API keys and invite links: minting, revoking, and resolving one back to its tool.</summary>
 internal sealed class ToolKeySaga :
     IRequestHandler<CreateToolApiKeyCommand, MintedApiKey>,
     IRequestHandler<RevokeToolApiKeyCommand>,
@@ -22,17 +21,6 @@ internal sealed class ToolKeySaga :
     IRequestHandler<GetToolByApiKeyQuery, ToolKeyPrincipal?>,
     IRequestHandler<RecordRateLimitedRequestCommand, ToolKeyPrincipal?>
 {
-    /// <summary>
-    ///     How long a resolved key is remembered for the rate limiter's sake. A tool is only ever
-    ///     limited after hundreds of successes inside one minute, so anything longer than a minute
-    ///     keeps the entry warm; five keeps it warm across a quiet spell too.
-    ///     <para>
-    ///         Absolute, never sliding. Every successful resolve rewrites the entry, so the window
-    ///         always runs from the last success — and a sliding window would be refreshed by the
-    ///         rejection path's reads, which is how a key revoked mid-flood would have kept counting
-    ///         for as long as the flood lasted.
-    ///     </para>
-    /// </summary>
     private static readonly TimeSpan PrincipalLifetime = TimeSpan.FromMinutes(5);
 
     private readonly IToolActivityRepository _activity;
@@ -77,7 +65,6 @@ internal sealed class ToolKeySaga :
         await _keys.AddKey(request.ToolId, id, request.Name, hash, last4, _dateTime.Now,
             request.ExpiresAt, cancellationToken);
 
-        // The only time the plaintext exists outside the caller's hands. Nothing stores it.
         return new MintedApiKey(id, key, request.ExpiresAt);
     }
 
@@ -127,10 +114,6 @@ internal sealed class ToolKeySaga :
             .ToArray();
     }
 
-    /// <summary>
-    ///     What an invited player is shown before deciding. Reachable without owning the tool, and
-    ///     without being signed in — the landing page is the one logged-out surface in the feature.
-    /// </summary>
     public async Task<ToolInvitePreview?> Handle(GetToolInvitePreviewQuery request,
         CancellationToken cancellationToken)
     {
@@ -152,7 +135,6 @@ internal sealed class ToolKeySaga :
     public async Task<ToolKeyPrincipal?> Handle(GetToolByApiKeyQuery request,
         CancellationToken cancellationToken)
     {
-        // Shape-check before touching the database so a malformed bearer token never becomes a query.
         if (!ApiKeyMint.LooksLikeAKey(request.Key)) return null;
 
         var hash = ApiKeyMint.HashOf(request.Key);
@@ -160,16 +142,12 @@ internal sealed class ToolKeySaga :
         var now = _dateTime.Now;
         var resolution = await _keys.ResolveToolByKeyHash(hash, now, cancellationToken);
 
-        // A key that no longer resolves — revoked, expired, gone — leaves the cache the moment
-        // the database says so, so the rejection path stops counting under its name at once.
         if (resolution is null)
         {
             _cache.Remove(cacheKey);
             return null;
         }
 
-        // An expired key is named for the console's sake — the hour's tally of what bounced is
-        // what turns "my key stopped working" into a date — and still fails here.
         if (resolution.IsExpired)
         {
             _cache.Remove(cacheKey);
@@ -178,8 +156,6 @@ internal sealed class ToolKeySaga :
             return null;
         }
 
-        // Authenticated is used. Rate-limited requests never reach this point, so the tally
-        // and the rate-limit tally never count the same request.
         await Tally(resolution.ToolId, ToolActivityKind.KeyUsed, now, resolution.KeyName, cancellationToken);
 
         var principal = new ToolKeyPrincipal(resolution.ToolId, resolution.KeyName);
@@ -193,9 +169,6 @@ internal sealed class ToolKeySaga :
     {
         if (!ApiKeyMint.LooksLikeAKey(request.Credential)) return null;
 
-        // The cache and only the cache. A tool is limited after hundreds of successes inside the
-        // same minute, so a key that is not here has not been resolving — and a database lookup
-        // per rejected request is exactly the load a limit exists to refuse.
         if (!_cache.TryGetValue(PrincipalCacheKey(ApiKeyMint.HashOf(request.Credential)),
                 out ToolKeyPrincipal? principal) || principal is null)
             return null;
@@ -205,11 +178,6 @@ internal sealed class ToolKeySaga :
         return principal;
     }
 
-    /// <summary>
-    ///     A counter must never fail the call it counts. The row is a maker's convenience; the
-    ///     request behind it is a player's data, and it had already authenticated by the time the
-    ///     tally is written. A tally that cannot be written is logged and lost.
-    /// </summary>
     private async Task Tally(Guid toolId, ToolActivityKind kind, DateTimeOffset at, string keyName,
         CancellationToken cancellationToken)
     {
@@ -223,16 +191,11 @@ internal sealed class ToolKeySaga :
         }
     }
 
-    /// <summary>Keyed by the hash, never the key: the cache must be as safe to dump as the table.</summary>
     private static string PrincipalCacheKey(string hash)
     {
         return "tool-key-principal:" + hash;
     }
 
-    /// <summary>
-    ///     Keys and invite links belong to the tool's owner, and to an admin — see
-    ///     <c>ToolManagementSaga.Manageable</c> for what that grant covers and why.
-    /// </summary>
     private async Task AssertManageable(Guid toolId, CancellationToken cancellationToken)
     {
         var tool = await _tools.GetTool(toolId, cancellationToken);

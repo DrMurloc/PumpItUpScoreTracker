@@ -18,11 +18,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The Sessions page's first read: the header paints as soon as the player is known, the
-///     patience card stands in for the hero and the history until the build returns, and a
-///     private player's page goes home without painting anything of theirs.
-/// </summary>
 public sealed class PlayerSessionsPageTests : ComponentTestBase
 {
     private static readonly Guid TargetId = Guid.NewGuid();
@@ -32,7 +27,6 @@ public sealed class PlayerSessionsPageTests : ComponentTestBase
         Services.AddSingleton(new Mock<IScoreReader>().Object);
         Services.AddScoped<SessionBreakdownBuilder>();
         Services.AddSingleton(Mock.Of<IUiNotificationHub>());
-        // The loading state is a PatienceCard, which draws its phrase through the RNG seam.
         Services.AddSingleton(new Mock<IRandomNumberGenerator>().Object);
         this.RenderInteractive();
     }
@@ -59,10 +53,9 @@ public sealed class PlayerSessionsPageTests : ComponentTestBase
         RenderComponent<PlayerSessions>(p => p.Add(x => x.UserIdParam, TargetId));
 
     [Fact]
+    [Trait("Verifies", "SESSION-003")]
     public async Task TheFirstReadShowsThePatienceCardUnderTheHeader()
     {
-        // Both reads are held: the player read is a real database read, so the page draws once
-        // before it lands, and the build's first read is what keeps the page waiting after it.
         var user = new TaskCompletionSource<User?>();
         GivenUserRead(user.Task);
         GivenRecentSessionsRead(new TaskCompletionSource<RecentSessionsPage>().Task);
@@ -80,6 +73,7 @@ public sealed class PlayerSessionsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-003")]
     public async Task TheCardGivesWayToTheAnswerWhenTheReadLands()
     {
         GivenUserRead(Task.FromResult<User?>(Player(true)));
@@ -97,6 +91,7 @@ public sealed class PlayerSessionsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-001")]
     public void APrivatePlayerGoesHomeWithoutPaintingTheirName()
     {
         CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(true);

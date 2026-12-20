@@ -1,6 +1,6 @@
 # SongChannels
 
-The backfill behind a song's channel per mix ([docs/design/song-channels.md](../../docs/design/song-channels.md) §7): the folder a song sits in on the cab — Original, K-Pop, World Music, J-Music, Xross — decided for every song from three sources and written as one `scores.SongMix` row per (song, mix). Operator-run, deliberately outside `ScoreTracker.sln` like the pumpout extractor and the playlist crawler next door; its outputs never enter the repo.
+The backfill behind a song's channel per mix: the folder a song sits in on the cab — Original, K-Pop, World Music, J-Music, Xross — decided for every song from three sources and written as one `scores.SongMix` row per (song, mix). Operator-run, deliberately outside `ScoreTracker.sln` like the pumpout extractor and the playlist crawler next door; its outputs never enter the repo.
 
 ## Sources, in the order they win
 

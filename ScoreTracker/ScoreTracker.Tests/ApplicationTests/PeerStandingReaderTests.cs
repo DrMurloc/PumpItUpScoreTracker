@@ -25,11 +25,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     The reader resolves the sources a player ticked and hands the calculator what it needs. The
-///     rules worth pinning here are the ones the ports decide: whose selection is read, which
-///     sources are even asked, and that the subject is never one of their own peers.
-/// </summary>
 public sealed class PeerStandingReaderTests
 {
     private static readonly Guid Me = Guid.NewGuid();
@@ -117,6 +112,7 @@ public sealed class PeerStandingReaderTests
         new(user, chart, "peer", PhoenixScore.From(score), null, false);
 
     [Fact]
+    [Trait("Verifies", "PEERS-003")]
     public async Task TheDefaultIsTheCompetitiveBandWithYouRemoved()
     {
         var a = Guid.NewGuid();
@@ -134,13 +130,8 @@ public sealed class PeerStandingReaderTests
         Assert.Equal(PeerSourceKind.CompetitiveLevel, line.Kind);
     }
 
-    /// <summary>
-    ///     A PUMBILITY peer the official board is the only record of counts on both sides of the
-    ///     standing — in the cohort, and among the ones who passed it when the board publishes a
-    ///     score (docs/design/pumbility-overhaul.md D59). Without the board read they would sit in
-    ///     the denominator forever.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "PEERS-008")]
     public async Task ABoardPeerCountsAmongThePeersWhoPassedIt()
     {
         _settings[PeerSourceSelection.SettingKey] =
@@ -160,18 +151,11 @@ public sealed class PeerStandingReaderTests
         Assert.Equal(1, standing.Passed);
         Assert.Equal(2, standing.Place);
         Assert.Equal(1, Assert.Single(standing.Sources).FromOfficialBoard);
-        // The source line prints an asterisk against that count, and the footnote under it is
-        // gated on this. Without a ghost rival in the group nothing else was setting it, so most
-        // players got the mark and no date (D37, bug check 2026-09-06).
         Assert.Equal(Sealed, standing.OfficialAsOf);
     }
 
-    /// <summary>
-    ///     The reporter's own configuration, 2026-09-06: competitive level AND PUMBILITY peers
-    ///     ticked together, on Phoenix 2. Every score read "None of your peers have passed this
-    ///     yet", which is what an EMPTY union renders.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "PEERS-003")]
     public async Task CompetitiveAndPumbilityTogetherStillMeasureAScore()
     {
         var band = Guid.NewGuid();
@@ -192,10 +176,9 @@ public sealed class PeerStandingReaderTests
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-003")]
     public async Task ARiseHalfDoubleMeetsItsCompetitivePeersOnTheDoublesBand()
     {
-        // RISE's doubles folder holds its half-doubles: the band is asked for that type, so the
-        // default competitive-level coloring reaches them (docs/design/rise.md D34).
         var halfDouble = RiseHalfDouble();
         var peer = Guid.NewGuid();
         MyBestIs(halfDouble.Id, 950_000);
@@ -212,6 +195,7 @@ public sealed class PeerStandingReaderTests
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-003")]
     public async Task PumbilityPeersColorARiseHalfDoubleFromTheDoublesPool()
     {
         _settings[PeerSourceSelection.SettingKey] =
@@ -237,6 +221,7 @@ public sealed class PeerStandingReaderTests
     [InlineData(MixEnum.RiseArcade, true)]
     [InlineData(MixEnum.Phoenix2, true)]
     [InlineData(MixEnum.Phoenix, false)]
+    [Trait("Verifies", "PEERS-004")]
     public async Task PumbilityPeersAreOfferedWhereverTheRulesArePhoenix2s(MixEnum mix, bool offered)
     {
         var catalog = await Reader().Handle(new GetPeerSourceCatalogQuery(mix), CancellationToken.None);
@@ -267,11 +252,6 @@ public sealed class PeerStandingReaderTests
             It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    /// <summary>
-    ///     The rows are cached by the peer SET with the subject put back, so two players in one
-    ///     band cost the ledger one read between them — and each still ranks against the others
-    ///     only, never against their own row.
-    /// </summary>
     [Fact]
     public async Task TwoPlayersInTheSameBandShareOneLedgerRead()
     {
@@ -290,11 +270,8 @@ public sealed class PeerStandingReaderTests
         Assert.Equal((2, 2, 1), (theirs.PeerCount, theirs.Passed, theirs.Place));
     }
 
-    /// <summary>
-    ///     A rival added a minute ago is a different peer set, so their pass is read at once rather
-    ///     than the old rows counting them as one who has not passed it.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "PEERS-010")]
     public async Task ANewRivalIsReadAtOnceRatherThanServedFromTheOldRows()
     {
         var first = Guid.NewGuid();
@@ -321,6 +298,7 @@ public sealed class PeerStandingReaderTests
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-003")]
     public async Task RivalsAndACommunityUnionWithOneLinePerSource()
     {
         var rival = Guid.NewGuid();
@@ -341,7 +319,6 @@ public sealed class PeerStandingReaderTests
 
         var standing = (await Reader().GetStandings(Me, MixEnum.Phoenix, new[] { _single.Id }))[_single.Id];
 
-        // The rival who is also a clubmate is one peer, not two; each line reads its own group.
         Assert.Equal(2, standing.PeerCount);
         Assert.Equal(2, standing.Place);
         Assert.Equal(new[] { PeerSourceKind.Rivals, PeerSourceKind.Community },
@@ -351,6 +328,7 @@ public sealed class PeerStandingReaderTests
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-009")]
     public async Task AViewerWhoIsNotTheSubjectGetsTheCompetitiveDefaultNotTheSubjectsRivals()
     {
         var rival = Guid.NewGuid();
@@ -371,6 +349,7 @@ public sealed class PeerStandingReaderTests
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-007")]
     public async Task ABrokenBestAmongThePeersIsCountedNotRanked()
     {
         var passer = Guid.NewGuid();
@@ -391,6 +370,7 @@ public sealed class PeerStandingReaderTests
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-008")]
     public async Task ABoardOnlyRivalCountsThroughTheMirrorOnTheChartsItPublishes()
     {
         var edge = Guid.NewGuid();
@@ -412,6 +392,7 @@ public sealed class PeerStandingReaderTests
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-003")]
     public async Task ThePumbilityPoolIsAskedOnlyWhenTicked()
     {
         MyBestIs(_single.Id, 950_000);
@@ -429,6 +410,7 @@ public sealed class PeerStandingReaderTests
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-003")]
     public async Task ACoOpChartHasNoCompetitiveSideSoOnlyTheChosenPeopleCarryIt()
     {
         var rival = Guid.NewGuid();
@@ -449,10 +431,9 @@ public sealed class PeerStandingReaderTests
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-007")]
     public async Task GivenScoresAreEachRankedOnTheirOwnAgainstTheSamePeers()
     {
-        // A session's rows: the same chart at two scores gets two standings, read off one peer
-        // read, and neither is the subject's current best.
         var a = Guid.NewGuid();
         var b = Guid.NewGuid();
         BandIs(a, b);
@@ -470,6 +451,7 @@ public sealed class PeerStandingReaderTests
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-007")]
     public async Task AChartYouHaveNotPassedHasNoStanding()
     {
         _scores.Setup(s => s.GetBestScores(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
@@ -481,11 +463,8 @@ public sealed class PeerStandingReaderTests
         Assert.Empty(standings);
     }
 
-    /// <summary>
-    ///     World and your country are communities and tag the row; the clubmate edge is for a
-    ///     club, as everywhere on the site. A peer who shares only your country is no clubmate.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "VISIBLE-005")]
     public async Task TheRosterMarksClubmatesButNotCountrymen()
     {
         var clubmate = Guid.NewGuid();

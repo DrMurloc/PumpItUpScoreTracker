@@ -2,17 +2,8 @@ using ScoreTracker.Domain.Exceptions;
 
 namespace ScoreTracker.ChartComments.Domain;
 
-/// <summary>
-///     A community mute: you stay in the club and lose the mic. Community scope only — the site
-///     scope already exists as <c>User.IsContentLocked</c>, and a second sitewide switch beside it
-///     would be two switches for one decision. Prospective: existing comments stay unless
-///     separately removed. A mute blocks post, reply and edit in its community — an edit is a way
-///     to keep talking through old comments — while delete always works and votes are untouched,
-///     because a vote is not content.
-/// </summary>
 internal sealed class CommentRestriction
 {
-    /// <summary>What the reason column can hold; anything longer is the moderator's essay, not a reason.</summary>
     public const int MaxReasonLength = 500;
 
     private CommentRestriction(CommentRestrictionState state)
@@ -28,7 +19,6 @@ internal sealed class CommentRestriction
 
     public Guid Id { get; }
 
-    /// <summary>Whose mic this takes — the purge key. The moderator is a different person.</summary>
     public Guid UserId { get; }
 
     public Guid CommunityId { get; }
@@ -56,13 +46,11 @@ internal sealed class CommentRestriction
             restrictedByUserId, trimmed, now));
     }
 
-    /// <summary>Rehydration from storage — trusts what it is given.</summary>
     public static CommentRestriction FromStorage(CommentRestrictionState state)
     {
         return new CommentRestriction(state);
     }
 
-    /// <summary>Idempotent: lifting a lifted mute keeps the first timestamp.</summary>
     public void Lift(DateTimeOffset now)
     {
         LiftedAt ??= now;

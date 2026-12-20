@@ -1,10 +1,5 @@
 @namespace ScoreTracker.Web.Components.MoM
 
-@* The Planner's saved sets (D46). Naming is manual because the generated name described the set
-   rather than the plan — two different sets of forty-four charts topping out at D24 carried the
-   same one and quietly replaced each other. A named set is also worth reaching for by name, so the
-   list opens any of them rather than only the newest. *@
-
 <MudDialog @bind-Visible="Visible" Options="_options">
     <TitleContent>
         <MudText Typo="Typo.h6">@L["Saved sets"]</MudText>
@@ -65,13 +60,10 @@
     [Parameter] public bool Visible { get; set; }
     [Parameter] public EventCallback<bool> VisibleChanged { get; set; }
 
-    /// <summary>The saved sets, newest first — names only; the page owns the charts behind them.</summary>
     [Parameter] public IReadOnlyList<string> Names { get; set; } = Array.Empty<string>();
 
-    /// <summary>What the name field opens on: the description the page would have generated.</summary>
     [Parameter] public string SuggestedName { get; set; } = string.Empty;
 
-    /// <summary>Whether anything is ticked. With nothing ticked there is a list but no set to add to it.</summary>
     [Parameter] public bool CanSave { get; set; }
 
     [Parameter] public EventCallback<string> OnSave { get; set; }
@@ -84,8 +76,6 @@
 
     protected override void OnParametersSet()
     {
-        // Each opening starts from the suggestion again, so a name left over from last time is not
-        // silently the one that gets saved.
         if (Visible && !_wasVisible) _name = SuggestedName;
         _wasVisible = Visible;
     }

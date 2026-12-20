@@ -8,8 +8,6 @@
 @inject IMediator Mediator
 
 <MudStack Row="true" Spacing="2" AlignItems="AlignItems.Center" Class="mb-2 flex-wrap">
-    @* The picker offers the boards this mix publishes — Phoenix has one PUMBILITY list, so
-       a Singles tab there would be a board that does not exist. *@
     @if (AvailableTypes.Count > 1)
     {
         <MudSelect T="string" Value="_type" ValueChanged="SetType" Label="@L["Board"]" Dense="true"
@@ -169,8 +167,6 @@ else
 @code {
     private static readonly int[] LandmarkRanks = { 1000, 500, 100, 10, 1 };
 
-    // The four rungs the cutline math inverts a board value into, lowest first — the table's
-    // columns and the "to get on the board" chips read the same ladder in the same order.
     private static readonly PhoenixLetterGrade[] LadderGrades =
     {
         PhoenixLetterGrade.AAA, PhoenixLetterGrade.S, PhoenixLetterGrade.SS, PhoenixLetterGrade.SSS
@@ -189,8 +185,6 @@ else
     private ApexChartOptions<LevelPoint> _wallOptions = new();
     private ApexChartOptions<LevelPoint> _historyOptions = new();
 
-    // Frozen, whisper-grid steplines in the popularity-page vocabulary: no zoom or drag
-    // capture, no vertical gridlines, no crosshair — these charts are glances.
     private ApexChartOptions<LevelPoint> GlanceOptions()
     {
         var options = ApexChartTheming.BaseOptions<LevelPoint>(MixThemes.PaletteFor(Mix));
@@ -205,9 +199,6 @@ else
         return options;
     }
 
-    // Whatever the snapshot holds, in the fixed All → Singles → Doubles order. Before the
-    // first load there is nothing to pick from, so the picker stays hidden rather than
-    // flashing a full set the mix may not have.
     private IReadOnlyList<string> AvailableTypes =>
         _data?.Boards.Select(b => b.Type).ToArray() ?? Array.Empty<string>();
 

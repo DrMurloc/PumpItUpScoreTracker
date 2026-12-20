@@ -4,10 +4,6 @@ using ScoreTracker.Domain.Events;
 
 namespace ScoreTracker.ChartIntelligence.Application;
 
-/// <summary>
-///     Removes a player's votes and ratings when they ask for their contributions to go.
-///     Idempotent, like every other deletion consumer.
-/// </summary>
 internal sealed class ContributionsDeletionConsumer : IConsumer<ContributionsDeletionRequestedEvent>
 {
     private readonly IContributionDeletionRepository _deletions;

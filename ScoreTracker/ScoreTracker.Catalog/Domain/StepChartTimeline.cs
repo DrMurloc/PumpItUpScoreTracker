@@ -2,21 +2,6 @@ using System.Globalization;
 
 namespace ScoreTracker.Catalog.Domain;
 
-/// <summary>
-///     Turns one selected .ssc chart into its judgement timeline: note rows and holds with
-///     beats AND seconds (OFFSET/BPMS/STOPS/DELAYS/WARPS, chart-level tags overriding the
-///     song's), and hold-tick times from the authored TICKCOUNTS grid. This is the half of the
-///     hybrid the snapshot cannot supply — the snapshot serialized only seconds
-///     (docs/design/step-chart-failure-map.md D4/D6).
-///     <para>
-///         Semantics follow StepMania 5: a measure is always four beats; a STOP pauses after
-///         its beat, a DELAY before it; a WARP's span takes zero time and the rows inside it
-///         are skipped, exactly as the game fakes them. A file using an encoding this walk does
-///         not model (a non-positive BPM, a negative stop) yields
-///         <see cref="StepChartData.HasTimeline" /> = false rather than wrong seconds — the
-///         alignment tripwire downstream then keeps that chart on snapshot times.
-///     </para>
-/// </summary>
 internal static class StepChartTimeline
 {
     public static StepChartData? Build(StepFileDocument document, StepChartBlock chart)
@@ -70,11 +55,6 @@ internal static class StepChartTimeline
         return chart.Tags.Get(name) ?? document.SongTags.Get(name);
     }
 
-    /// <summary>
-    ///     Columns in the file and where they sit on the pad. Half-double is authored six wide
-    ///     but IS the middle of a doubles pad, so its columns land on panels 2–7 — the same
-    ///     widening the analysis pipeline applies.
-    /// </summary>
     private static (int Columns, int Offset, int Total)? PanelLayout(string stepsType)
     {
         return stepsType.ToLowerInvariant() switch
@@ -116,7 +96,7 @@ internal static class StepChartTimeline
                             mask |= 1 << panel;
                             break;
                         case '2':
-                        case '4': // a roll head starts a hold body all the same
+                        case '4':
                             mask |= 1 << panel;
                             var hold = new StepHold(panel, beat);
                             open[c] = hold;
@@ -137,8 +117,6 @@ internal static class StepChartTimeline
             }
         }
 
-        // A head whose tail never came closes at its own beat — a zero-length body draws as a
-        // note and never distorts the tick grid.
         foreach (var hold in holds)
             if (hold.EndBeat < hold.StartBeat)
                 hold.EndBeat = hold.StartBeat;
@@ -146,11 +124,6 @@ internal static class StepChartTimeline
         return (rows, holds);
     }
 
-    /// <summary>
-    ///     Checkpoint beats per hold: at a tick count of N, checkpoints sit on the 1/N grid,
-    ///     inclusive of both edges when they land on it — the authored behaviour the snapshot's
-    ///     per-hold tick tallies were derived from, which is what lets the two be reconciled.
-    /// </summary>
     private static List<(decimal Beat, int Panel)> TickBeats(IReadOnlyList<StepHold> holds,
         IReadOnlyList<KeyValuePair<decimal, decimal>> tickCounts)
     {
@@ -163,7 +136,6 @@ internal static class StepChartTimeline
                 var count = CountAt(tickCounts, beat);
                 if (count <= 0) break;
                 var step = 1m / count;
-                // Snap forward onto the grid, then walk it to the tail.
                 var gridded = Math.Ceiling(beat / step) * step;
                 if (gridded > hold.EndBeat) break;
                 ticks.Add((gridded, hold.Panel));
@@ -191,7 +163,6 @@ internal static class StepChartTimeline
         return warps.Any(w => beat >= w.Key && beat < w.Key + w.Value);
     }
 
-    /// <summary>"beat=value,beat=value" pairs, sorted by beat.</summary>
     private static IReadOnlyList<KeyValuePair<decimal, decimal>> ParseBeatMap(string? value)
     {
         if (string.IsNullOrWhiteSpace(value)) return Array.Empty<KeyValuePair<decimal, decimal>>();
@@ -218,11 +189,6 @@ internal static class StepChartTimeline
             : null;
     }
 
-    /// <summary>
-    ///     Beat → seconds under the full gimmick vocabulary. Beat 0 sits at −OFFSET; queries are
-    ///     answered by walking the merged boundary list, caching nothing — charts are built once
-    ///     at ingest, never per request.
-    /// </summary>
     private sealed class TempoMap
     {
         private readonly IReadOnlyList<KeyValuePair<decimal, decimal>> _bpms;
@@ -248,7 +214,6 @@ internal static class StepChartTimeline
         {
             var time = -_offset;
 
-            // BPM segments up to the queried beat, with warped spans contributing zero.
             for (var i = 0; i < _bpms.Count; i++)
             {
                 var from = _bpms[i].Key;
@@ -289,7 +254,6 @@ internal static class StepChartTimeline
     }
 }
 
-/// <summary>One selected chart, timed. Beats always; seconds only when the timeline held.</summary>
 internal sealed record StepChartData(
     int Panels,
     bool HasTimeline,
@@ -297,7 +261,6 @@ internal sealed record StepChartData(
     IReadOnlyList<StepHold> Holds,
     IReadOnlyList<StepTick> Ticks);
 
-/// <summary>A judgement row: every panel struck at one beat, taps and hold heads alike.</summary>
 internal sealed class StepRow
 {
     public StepRow(decimal beat, int panelMask)

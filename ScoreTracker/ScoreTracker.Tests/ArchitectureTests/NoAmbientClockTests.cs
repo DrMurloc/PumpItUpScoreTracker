@@ -92,7 +92,6 @@ public sealed class NoAmbientClockTests
             .Concat(VerticalAssemblies.All()
                 .Select(a => a.GetName().Name!)
                 .SelectMany(v => new[] { Path.Combine(root, v, "Domain"), Path.Combine(root, v, "Application") })
-                // Not every vertical has both folders; the reach fact above guards the walk.
                 .Where(Directory.Exists));
 
         return folders

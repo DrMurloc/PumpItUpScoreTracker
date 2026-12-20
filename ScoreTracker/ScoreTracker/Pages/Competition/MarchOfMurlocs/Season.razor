@@ -12,13 +12,6 @@
 @using ScoreTracker.Web.Services.HomeDashboard
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 @namespace ScoreTracker.Web.Pages.Competition.MoM
-@* The March of Murlocs landing page (docs/design/march-of-murlocs.md §11.2): the live season IS
-   the page — your standing, then one board at a time with the two standing segments as the
-   switcher (D33), the rules, and the previous / next season links that keep the archive
-   crawlable without a seasons route (§11.8). Static SSR: no @rendermode (RenderModeDeclarationTests
-   lists it), every control a link or a native disclosure, the Past-seasons dialog the one island.
-   Which boards you see follows your mix, as the weekly boards do; Phoenix 2's boards are live on
-   PUMBILITY+ (D38, D41), and a season the daily job has not yet seated boards for says so. *@
 @if (_page == null)
 {
     <div class="pmb-eyebrow"><span>@MixName · March of Murlocs</span></div>
@@ -40,9 +33,6 @@ else
                 </div>
             </div>
         </div>
-        @* Your standing, and only when you have one: an empty panel under a "Your standing"
-           heading repeats what the board below already says, and carried a second copy of the
-           one call to action the frame already holds (owner, 2026-09-06). *@
         @if (board?.Viewer is { } standing)
         {
             <div class="mom-standing" data-testid="mom-standing">
@@ -83,8 +73,6 @@ else
     }
     @if (!_page.ViewerHasPublished)
     {
-        @* D44: until the viewer has published a session anywhere — a logged-out visitor never has —
-           the rules get a card here, not an 11px eyebrow link. The frame's chip stays for everyone. *@
         <section class="mom-howto" aria-label="@L["How March of Murlocs works"]" data-testid="mom-howto">
             <div class="mom-howto-copy">
                 <span class="k">@L["New here?"]</span>
@@ -107,7 +95,6 @@ else
     <MoMSectionFrame Active="season" Mix="_mix" RecordBoardId="@(_page.Season.IsLive ? board?.BoardId : null)"/>
     @if (board == null)
     {
-        @* A season the daily job has not seated this mix's boards on yet (D43) — one calm line. *@
         <div class="mom-notice" data-testid="mom-no-boards">
             <h4>@L["This season's boards are being set up."]</h4>
             <p>@L["Check back shortly."]</p>
@@ -165,7 +152,6 @@ else
     </div>
     @if (_page.Season.IsLive && board != null)
     {
-        @* Phone-only, static: the page has no circuit for PageDock's island to render from. *@
         <div class="mom-dock">
             <MudButton Href="@MoMText.RecordPath(board.BoardId)" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Large" StartIcon="@Icons.Material.Filled.Edit">@L["Record a session"]</MudButton>
         </div>
@@ -177,10 +163,8 @@ else
 @inject IDateTimeOffsetAccessor Clock
 @inject CommunityGlowReader CommunityGlow
 @code {
-    /// <summary>A past season by id; null is the live one. The live season's own id also resolves here.</summary>
     [Parameter] public Guid? SeasonId { get; set; }
 
-    /// <summary>?board=Doubles|Singles — the segment the reader picked; absent, the board they have played (D33).</summary>
     [SupplyParameterFromQuery] public string? Board { get; set; }
 
     private MoMSeasonPage? _page;
@@ -194,7 +178,6 @@ else
 
     private string MixName => _mix == MixEnum.Phoenix2 ? "Phoenix 2" : "Phoenix";
 
-    /// <summary>One session in miniature for the newcomer card: charts as blocks, the closer past the buzzer.</summary>
     private const string HowToArt =
         "<svg viewBox=\"0 0 260 72\" aria-hidden=\"true\"><rect x=\"4\" y=\"22\" width=\"232\" height=\"18\" rx=\"3\" class=\"track\"/>"
         + "<rect x=\"4\" y=\"22\" width=\"10\" height=\"18\" rx=\"2\" class=\"primary\"/><rect x=\"17\" y=\"22\" width=\"8\" height=\"18\" rx=\"2\" class=\"primary\"/>"
@@ -222,9 +205,6 @@ else
     {
         _now = Clock.Now;
         _viewerId = CurrentUser.IsLoggedIn ? CurrentUser.User.Id : null;
-        // March of Murlocs is a Phoenix-lineage event: it prices a 1,000,000-scale score against a
-        // chart's level, and no older mix has one of those. A legacy viewer sees Phoenix, as the
-        // PUMBILITY section does for them.
         var selected = await UiSettings.GetSelectedMix();
         _mix = selected is MixEnum.Phoenix or MixEnum.Phoenix2 ? selected : MixEnum.Phoenix;
         _page = await Mediator.Send(new GetMoMSeasonPageQuery(_mix, SeasonId, _viewerId));
@@ -241,11 +221,6 @@ else
         }
     }
 
-    /// <summary>
-    ///     The board in view: the one the query string names; otherwise the one you have played,
-    ///     Doubles when both or neither (D33) — Doubles first because that is where the event's
-    ///     history lives.
-    /// </summary>
     private MoMBoardView? PickBoard(IReadOnlyList<MoMBoardView> boards)
     {
         if (boards.Count == 0) return null;
@@ -273,9 +248,6 @@ else
         };
     }
 
-    // The sitewide utility set: one geometry, colour the only variable, precedence you → both →
-    // rival → community (rivals.md §3.6). The note repeats the fact in words for the title and
-    // the aria-label, because the fill is otherwise colour alone.
     private string RowClass(MoMBoardRow row) =>
         CommunityGlowReader.RowClass(row.UserId, _viewerId, _rivals, _clubmates, "olb-row-me");
 

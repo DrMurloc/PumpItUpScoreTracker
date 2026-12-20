@@ -23,11 +23,6 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     The head-to-head tally. What counts as a comparable result is the whole question here:
-///     the ledger holds scoreless break rows, so "every best attempt" is not "every score" —
-///     and a chart only one of you holds is a row with one side empty, never a loss.
-/// </summary>
 public sealed class RivalReadSagaTests
 {
     private static readonly DateTimeOffset Added = new(2026, 8, 1, 0, 0, 0, TimeSpan.Zero);
@@ -91,11 +86,8 @@ public sealed class RivalReadSagaTests
     private Task<RivalHeadToHeadRecord?> Compare() =>
         Saga().Handle(new GetPlayerHeadToHeadQuery(MixEnum.Phoenix, _rival), CancellationToken.None);
 
-    /// <summary>
-    ///     Naming a folder narrows the comparison to that folder's chart list — every chart in it
-    ///     that either of you has scored, not just the ones you both hold.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "H2H-003")]
     public async Task NamingAFolderComparesOnlyThatFolder()
     {
         MyBestsAre(Score(ChartA, 990_000), Score(ChartB, 900_000));
@@ -111,7 +103,6 @@ public sealed class RivalReadSagaTests
         Assert.Equal(1, result.YouAhead);
     }
 
-    /// <summary>Both sides carry the plate so the row can print the same score vocabulary every other board uses.</summary>
     [Fact]
     public async Task ARowCarriesBothPlates()
     {
@@ -125,12 +116,8 @@ public sealed class RivalReadSagaTests
         Assert.Equal(PhoenixPlate.SuperbGame, row.TheirPlate);
     }
 
-    /// <summary>
-    ///     A break with no score at all is a real row in the ledger, and reading it as a number
-    ///     threw before it could be compared to anything. It is not a result you hold: the chart
-    ///     becomes a row only they have, and it is emphatically not a loss.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "H2H-002")]
     public async Task AScorelessBreakIsNotAComparableResult()
     {
         MyBestsAre(Score(ChartA, null), Score(ChartB, 980_000));
@@ -149,12 +136,8 @@ public sealed class RivalReadSagaTests
         Assert.Equal(0, result.OnlyYou);
     }
 
-    /// <summary>
-    ///     A score set on a run that broke is not a result you hold, on either side of the table.
-    ///     An official placement is a completed run by construction, so counting only OUR breaks
-    ///     out would hand every ghost comparison a free win.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "H2H-002")]
     public async Task ABrokenRunCountsForNeitherSide()
     {
         MyBestsAre(Score(ChartA, 999_000, broken: true), Score(ChartB, 900_000));
@@ -163,8 +146,6 @@ public sealed class RivalReadSagaTests
         var result = await Compare();
 
         Assert.NotNull(result);
-        // Your 999k on A broke, so A is a chart only they hold — it cannot beat their 800k, and
-        // their 800k cannot beat you either. Their 999k on B broke, so B is yours alone.
         Assert.Equal(0, result!.Shared);
         Assert.Equal(0, result.YouAhead);
         Assert.Equal(0, result.TheyAhead);
@@ -175,6 +156,7 @@ public sealed class RivalReadSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "H2H-004")]
     public async Task TheTallyCountsOnlyChartsBothOfYouHaveScored()
     {
         MyBestsAre(Score(ChartA, 990_000), Score(ChartB, 900_000));
@@ -188,8 +170,8 @@ public sealed class RivalReadSagaTests
         Assert.Equal(1, result.TheyAhead);
     }
 
-    /// <summary>The shared rows lead, deficit first; then theirs alone; then yours alone.</summary>
     [Fact]
+    [Trait("Verifies", "H2H-006")]
     public async Task SharedRowsLeadAndOneSidedRowsTrail()
     {
         var chartC = Guid.NewGuid();
@@ -202,8 +184,8 @@ public sealed class RivalReadSagaTests
         Assert.Equal(new[] { ChartB, ChartA, chartC, chartD }, result!.Rows.Select(r => r.ChartId));
     }
 
-    /// <summary>A rival with nothing you both hold is a table of one-sided rows, not a crash and not a loss.</summary>
     [Fact]
+    [Trait("Verifies", "H2H-003")]
     public async Task NothingComparableYieldsNoSharedRows()
     {
         MyBestsAre(Score(ChartA, null), Score(ChartB, null));
@@ -218,6 +200,7 @@ public sealed class RivalReadSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "H2H-001")]
     public async Task ThePlayerKeyedReadComparesAPublicPlayerWithoutAnEdge()
     {
         MyBestsAre(Score(ChartA, 990_000));
@@ -232,6 +215,8 @@ public sealed class RivalReadSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "H2H-001")]
+    [Trait("Verifies", "VISIBLE-003")]
     public async Task ThePlayerKeyedReadIsNullForAPrivateStranger()
     {
         _users.Setup(u => u.GetUser(_rival, It.IsAny<CancellationToken>()))
@@ -243,6 +228,8 @@ public sealed class RivalReadSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "H2H-001")]
+    [Trait("Verifies", "VISIBLE-003")]
     public async Task ThePlayerKeyedReadSeesAPrivatePlayerYouShareACommunityWith()
     {
         _users.Setup(u => u.GetUser(_rival, It.IsAny<CancellationToken>()))
@@ -259,17 +246,15 @@ public sealed class RivalReadSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "H2H-001")]
     public async Task YouAreNotYourOwnOpponent()
     {
         Assert.Null(await Saga().Handle(new GetPlayerHeadToHeadQuery(MixEnum.Phoenix, _me), CancellationToken.None));
     }
 
-    /// <summary>
-    ///     The picker runs on Identity's visible-player search, so a private player you share a
-    ///     community with is offered — the pool the player page opens for is the pool you can add
-    ///     from. You are never a candidate; someone already on the roster is flagged, not hidden.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "RIVAL-006")]
+    [Trait("Verifies", "VISIBLE-003")]
     public async Task ThePickerOffersTheVisiblePoolMinusYourself()
     {
         var mate = Guid.NewGuid();

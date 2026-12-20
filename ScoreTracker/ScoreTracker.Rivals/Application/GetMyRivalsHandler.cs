@@ -6,9 +6,6 @@ using ScoreTracker.Rivals.Domain;
 
 namespace ScoreTracker.Rivals.Application;
 
-/// <summary>
-///     The three roster-shaped reads: who you rival, who rivals you, and who you've blocked.
-/// </summary>
 internal sealed class GetMyRivalsHandler :
     IRequestHandler<GetMyRivalsQuery, IReadOnlyList<RivalSubject>>,
     IRequestHandler<GetRivalsOfMeQuery, IReadOnlyList<RivalOfMeRecord>>,
@@ -38,11 +35,6 @@ internal sealed class GetMyRivalsHandler :
         return await _resolver.Resolve(edges, request.Mix, cancellationToken);
     }
 
-    /// <summary>
-    ///     Everyone, including private accounts. This list is the only revocation the system has,
-    ///     so hiding a row would leave somebody watching you with no way to stop them
-    ///     (docs/design/rivals.md D13/D14).
-    /// </summary>
     public async Task<IReadOnlyList<RivalOfMeRecord>> Handle(GetRivalsOfMeQuery request,
         CancellationToken cancellationToken)
     {

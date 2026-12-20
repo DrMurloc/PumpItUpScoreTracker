@@ -7,15 +7,6 @@ using ScoreTracker.SharedKernel.Models;
 
 namespace ScoreTracker.Web.Services.HomeDashboard;
 
-/// <summary>
-///     The mix-resolved read seam for the By-Level Breakdown widget (C3). Joins the full
-///     chart catalog (so Completion can count over the WHOLE folder) to the player's best
-///     attempts, normalizing two record shapes into one <see cref="BreakdownRecord" /> set:
-///     Phoenix / Phoenix 2 via <see cref="GetPhoenixRecordsQuery" /> (numeric score + plate),
-///     everything XX-and-older via <see cref="GetXXBestChartAttemptsQuery" /> (letter grade +
-///     pass only — no 1M-normalized score, no plates). The XX query is already mix-generic,
-///     so the widget lights up per mix as scores exist.
-/// </summary>
 public sealed class ByLevelDataSource
 {
     private static readonly BreakdownScales PhoenixScales = new(
@@ -67,7 +58,6 @@ public sealed class ByLevelDataSource
                 continue;
             }
 
-            // Metric values are clear-achievements: a fail contributes only its played flag.
             var passed = !score.IsBroken;
             int? scoreValue = passed && score.Score != null ? (int)score.Score.Value : null;
             int? gradeRank = passed && score.Score != null ? (int)score.Score.Value.LetterGradeFor(mix) : null;
@@ -99,7 +89,6 @@ public sealed class ByLevelDataSource
             var passed = !attempt.IsBroken;
             int? gradeRank = passed ? (int)attempt.LetterGrade : null;
             var age = Math.Max(0, (int)(now - attempt.RecordedOn).TotalDays);
-            // Legacy scoring: no 1M-normalized score, no plates.
             records.Add(new BreakdownRecord(Normalize(chart.Type), Bucket(chart), true, passed,
                 null, gradeRank, null, age));
         }
@@ -110,12 +99,8 @@ public sealed class ByLevelDataSource
     private static BreakdownRecord Unplayed(Chart chart) =>
         new(Normalize(chart.Type), Bucket(chart), false, false, null, null, null);
 
-    // Co-op is bucketed by player count (legacy Routine co-ops carry a real Level too, so
-    // Chart.PlayerCount is authoritative, not Level); everything else by difficulty level.
     private static int Bucket(Chart chart) =>
         chart.Type == ChartType.CoOp ? chart.PlayerCount : (int)chart.Level;
 
-    // The folder a chart counts in, as the type that heads it: the performance types and
-    // half-doubles fold into Singles and Doubles (docs/design/rise.md §3.1).
     private static ChartType Normalize(ChartType type) => type.Category().HeadType();
 }

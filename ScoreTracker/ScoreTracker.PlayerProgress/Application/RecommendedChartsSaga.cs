@@ -59,13 +59,8 @@ namespace ScoreTracker.PlayerProgress.Application
         public async Task<IEnumerable<ChartRecommendation>> Handle(GetRecommendedChartsQuery request,
             CancellationToken cancellationToken)
         {
-            // Recommendations follow the caller's mix; a mix without data (Phoenix 2 at
-            // launch: empty title list, no scores) naturally yields few or no suggestions.
             var mix = request.Mix;
 
-            // Null = every category. The Suggested Charts widget requests only its goal
-            // bundle's categories, so unrequested builders — and the title fetch that
-            // only they need — are skipped entirely.
             bool Include(RecommendationCategory category)
             {
                 return request.Categories == null || request.Categories.Contains(category);
@@ -90,17 +85,6 @@ namespace ScoreTracker.PlayerProgress.Application
                 ? null
                 : await BuildLevelWindow(mix, request.LevelWindow, competitiveLevel, cancellationToken);
 
-            // Hardmode is a FILTER over whichever goal was picked, not a sixth goal (D23): Score
-            // Push becomes "improve the Hardmode scores you hold", Fill Gaps becomes "Hardmode
-            // charts you could pass".
-            //
-            // ⚠ It rides its OWN predicate rather than composing into the level window, because
-            // `window` is a sentinel: null means "use my own default band", and two builders read
-            // it that way. Folding the filter in turned null into non-null and deleted those
-            // bands outright, so Fill Gaps with Hardmode ticked offered a competitive-17 player
-            // D28s. Narrowing the chart DICTIONARY is the other wrong answer - several builders
-            // index it by a score's chart id, which is a different set. Builders that take
-            // neither get the closing filter at the end.
             var hardmodeOnly = request.HardmodeOnly
                 ? (await _hardmodeCharts.GetQualifyingCharts(mix, cancellationToken))
                     .Select(c => c.ChartId).ToHashSet()
@@ -136,29 +120,13 @@ namespace ScoreTracker.PlayerProgress.Application
                 result = result.Concat(
                     await GetPumbilityPushes(mix, feedback, request.ChartType, cancellationToken, charts, window,
                         eligible));
-            // Hot Streak runs only when explicitly requested: null Categories means the
-            // every-category callers that predate the goal, and they must not start
-            // paying for highlight and cohort reads.
             if (request.Categories?.Contains(RecommendationCategory.HotStreak) == true)
                 result = result.Concat(await GetHotStreakCharts(mix, feedback, request.ChartType, charts,
                     request.HotStreak ?? new HotStreakOptions(), scores, cancellationToken));
-            // The backstop, for the builders that pin their own levels and take no window at all
-            // (the pushing title, skill titles, weekly charts, Hot Streak's similarity reach).
             if (hardmodeOnly != null) result = result.Where(r => hardmodeOnly.Contains(r.ChartId));
             return result.ToArray();
         }
 
-        /// <summary>
-        ///     "That felt great — here's more of it": seeds are the newest plays flagged
-        ///     CompetitiveImprover (optionally also clearing the Peers percentile bar),
-        ///     each expanded through the similarity graph into charts the player hasn't
-        ///     passed — or whose score is an age outlier, when the toggle says outdated
-        ///     counts as unplayed. When no flagged seed survives, the player's standing
-        ///     competitive top-50 seeds instead (marked SeedIsFallback, window ignored).
-        ///     Targets below the per-type push floor are dropped: folders that cannot
-        ///     move the rating pools are not a push. Each target is attributed to its
-        ///     newest seed and carries the seed + cleared bar as provenance.
-        /// </summary>
         private async Task<IEnumerable<ChartRecommendation>> GetHotStreakCharts(MixEnum mix,
             IDictionary<string, ISet<Guid>> ignoredChartIds, ChartType? chartType,
             IDictionary<Guid, Chart> charts, HotStreakOptions options, RecordedPhoenixScore[] scores,
@@ -168,24 +136,16 @@ namespace ScoreTracker.PlayerProgress.Application
                 ? s
                 : new HashSet<Guid>();
 
-            // Bar at 0 = off: no cohort reads at all, the seed source alone qualifies.
             async Task<(Guid ChartId, DateTimeOffset OccurredAt, double? Ranking)[]> ApplyBar(
                 IReadOnlyList<(Guid ChartId, DateTimeOffset OccurredAt)> candidates)
             {
                 if (!candidates.Any())
                     return Array.Empty<(Guid, DateTimeOffset, double?)>();
-                // The peers the player chose on /Account, not a fixed cohort: the bar is
-                // "you crushed this against your peers", and those are whoever the player says
-                // (docs/design/peers-abstraction.md D4). A chart none of them has passed keeps
-                // the old reading — nobody to beat is beating everybody.
                 var standings = options.PeerPercentile > 0
                     ? await _peers.GetStandings(_currentUser.User.Id, mix,
                         candidates.Select(c => c.ChartId).Distinct().ToArray(),
                         cancellationToken: cancellationToken)
                     : null;
-                // Nothing ticked on /Account answers with no standings at all. That is no bar,
-                // not a bar nobody clears: a ticked source with nobody in it already reads 1.0
-                // below, and the two ways of having no peers have to agree (D28).
                 if (standings is { Count: 0 }) standings = null;
                 var bar = options.PeerPercentile / 100.0;
                 return candidates
@@ -205,8 +165,6 @@ namespace ScoreTracker.PlayerProgress.Application
             var flagged = await _highlights.GetNewestHighlights(mix, _currentUser.User.Id,
                 HighlightFlags.CompetitiveImprover, since, HotStreakPolicy.SeedScanCap, cancellationToken);
 
-            // Rows arrive newest-first; a chart flagged in several sessions seeds once,
-            // from its newest.
             var seeds = await ApplyBar(flagged
                 .Where(h => charts.TryGetValue(h.ChartId, out var chart)
                             && (chartType == null || chart.Type == chartType))
@@ -214,12 +172,6 @@ namespace ScoreTracker.PlayerProgress.Application
                 .Select(g => (g.First().ChartId, g.First().OccurredAt))
                 .ToArray());
 
-            // Fallback: improver flags are write-time-only and never backfilled, so a
-            // player whose plays predate the pipeline — or whose rating simply hasn't
-            // moved lately — has none at ANY window. Their standing best pool seeds
-            // instead: those charts are, by definition, the plays that made their level.
-            // The look-back deliberately does not apply here — this path exists exactly
-            // because recency had nothing to offer.
             var usedFallback = false;
             if (!seeds.Any())
             {
@@ -260,8 +212,6 @@ namespace ScoreTracker.PlayerProgress.Application
                        outdated.Contains(id);
             }
 
-            // Seeds pre-claim themselves: a fallback seed with an outdated score would
-            // otherwise qualify as another seed's target and suggest what it seeded from.
             var claimed = new HashSet<Guid>(seeds.Select(s => s.ChartId));
             var result = new List<ChartRecommendation>();
             var seedsUsed = 0;
@@ -293,12 +243,6 @@ namespace ScoreTracker.PlayerProgress.Application
             return result;
         }
 
-        /// <summary>
-        ///     The per-type push floors: the 25th-percentile folder level of that type's
-        ///     competitive top 50 unioned with that type's members of the Pumbility top
-        ///     50. Per type on purpose — a singles-heavy player's combined floor would
-        ///     wall off every doubles chart that could still raise their doubles level.
-        /// </summary>
         private async Task<IReadOnlyDictionary<ChartType, int>> GetPushFloors(MixEnum mix, ChartType? chartType,
             IDictionary<Guid, Chart> charts, CancellationToken cancellationToken)
         {
@@ -325,13 +269,6 @@ namespace ScoreTracker.PlayerProgress.Application
             return floors;
         }
 
-        /// <summary>
-        ///     Turns the widget's level config into a chart predicate. Dynamic follows the
-        ///     player's (clamped) competitive level; Static is a pinned range. An explicit
-        ///     window REPLACES the legacy per-category bands — see the categories it's
-        ///     passed to in <see cref="Handle(GetRecommendedChartsQuery,CancellationToken)" />;
-        ///     title-driven categories never see it (the pushing title pins its own level).
-        /// </summary>
         private async Task<Func<Chart, bool>> BuildLevelWindow(MixEnum mix, RecommendationLevelWindow window,
             int competitiveLevel, CancellationToken cancellationToken)
         {
@@ -341,8 +278,6 @@ namespace ScoreTracker.PlayerProgress.Application
             if (window.Basis != RecommendationLevelBasis.ScoringLevel)
                 return c => (int)c.Level >= min && (int)c.Level <= max;
 
-            // Scoring level: community-calibrated difficulty — a chart that scores like a
-            // 21 counts as a 21. Uncalibrated charts fall back to their printed level.
             var scoringLevels = await _mediator.Send(new GetChartScoringLevelsQuery(mix), cancellationToken);
             return c =>
             {
@@ -396,9 +331,6 @@ namespace ScoreTracker.PlayerProgress.Application
             IDictionary<string, ISet<Guid>> ignoredChartIds, ChartType? chartType, int levelOffset,
             IDictionary<Guid, Chart> charts, Func<Chart, bool>? window, Func<Chart, bool>? eligible)
         {
-            // An explicit window replaces the legacy CL−2..CL band. With the scoring-level
-            // basis the in-window charts' PRINTED levels drive which relative tier lists to
-            // fetch — tier lists are stored per printed level.
             var toFind = window == null
                 ? BuildRange(competitiveLevel - 2, competitiveLevel, levelOffset)
                 : charts.Values.Where(window).Select(c => (int)c.Level).Distinct()
@@ -488,18 +420,10 @@ namespace ScoreTracker.PlayerProgress.Application
                     "These are randomly pulled from your best 100 charts based on competitive score. Push that score!"));
         }
 
-        /// <summary>The ranked pool a Pumbility Push hand draws from.</summary>
         private const int PumbilityPushDrawPool = 50;
 
-        /// <summary>How many drawn picks one load shows.</summary>
         private const int PumbilityPushShown = 12;
 
-        /// <summary>
-        ///     The projected-Pumbility targets that used to live in the Pumbility widget: each
-        ///     chart's expected gain to your overall rating. Unlike
-        ///     <see cref="GetRandomFromTop50Charts" />, which shuffles the top 50, these stay
-        ///     gain-ranked and stamp the "+N" onto the recommendation.
-        /// </summary>
         private async Task<IEnumerable<ChartRecommendation>> GetPumbilityPushes(MixEnum mix,
             IDictionary<string, ISet<Guid>> ignoredChartIds, ChartType? chartType,
             CancellationToken cancellationToken, IDictionary<Guid, Chart> charts, Func<Chart, bool>? window,
@@ -512,11 +436,6 @@ namespace ScoreTracker.PlayerProgress.Application
             var projection =
                 await _mediator.Send(new ProjectPumbilityGainsQuery(_currentUser.User.Id, mix), cancellationToken);
 
-            // A fresh hand each load (owner, field test): the shown dozen samples from the top
-            // pool instead of pinning the same twelve forever, then ranks the hand by gain so
-            // the list still reads best-first — which is also what makes the header shuffle an
-            // honest control on this goal. The /Pumbility page reads the projection directly
-            // and stays fully ranked.
             var pool = projection.ProjectedGains
                 .Where(kv => kv.Value > 0 && charts.ContainsKey(kv.Key) && !skipped.Contains(kv.Key))
                 .Where(kv => chartType == null || charts[kv.Key].Type == chartType)
@@ -530,8 +449,6 @@ namespace ScoreTracker.PlayerProgress.Application
                 .OrderBy(_ => random.Next(int.MaxValue))
                 .Take(PumbilityPushShown)
                 .OrderByDescending(kv => kv.Value)
-                // Truncated, never rounded up — a gain is never overstated (the PUMBILITY
-                // precision rule): 36.7 stamps as +36.
                 .Select(kv => new ChartRecommendation(RecommendationCategories.PushPumbility, kv.Key,
                     "The biggest Pumbility gains available to you right now",
                     "+" + Math.Floor(kv.Value).ToString("N0")));
@@ -586,7 +503,6 @@ namespace ScoreTracker.PlayerProgress.Application
                 ? c
                 : new HashSet<Guid>();
 
-            // Legacy band = CL−3..CL−1; an explicit window replaces it outright.
             var includedLevels = BuildRange(competitiveLevel - 3, competitiveLevel, levelOffset);
 
             var chartsResults = charts.Values
@@ -623,8 +539,6 @@ namespace ScoreTracker.PlayerProgress.Application
                 .ThenBy(title => title.Title.CompletionRequired)
                 .ToArray();
 
-            // A mix without difficulty titles (Phoenix 2's list is empty at launch) has no
-            // push level to recommend toward.
             if (!titles.Any()) return Array.Empty<ChartRecommendation>();
 
             var firstAchieved = titles.Count() - (titles.Reverse().Select((t, i) => new OrderedTitle(t, i))
@@ -669,9 +583,6 @@ namespace ScoreTracker.PlayerProgress.Application
         private async Task<IEnumerable<Guid>> GetApproachableCharts(MixEnum mix, CancellationToken cancellationToken,
             IDictionary<Guid, Chart> charts)
         {
-            // The Phoenix2 tier-list read path may fall back to Phoenix entries (locked
-            // decision), so entries can reference charts absent from this mix's catalog —
-            // filter them out instead of throwing.
             var popularity = (await _mediator.Send(new GetTierListQuery("Popularity", mix), cancellationToken))
                 .Where(r => charts.ContainsKey(r.ChartId));
             var difficulty = (await _mediator.Send(new GetTierListQuery("Pass Count", mix), cancellationToken))

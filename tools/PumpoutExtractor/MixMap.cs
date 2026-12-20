@@ -1,12 +1,5 @@
 namespace PumpoutExtractor;
 
-/// <summary>
-///     Maps pumpout mixes onto the site's Mix rows / MixEnum values.
-///     The Guids here MUST stay in lockstep with ScoreTracker.Data's MixIds and the
-///     Mix-seeding migration — they were minted once (2026-07-11) and are hardcoded
-///     in both places on purpose. Prime JE folds into Prime (owner decision): its
-///     versions extend Prime's timeline and it gets no row of its own.
-/// </summary>
 public static class MixMap
 {
     public sealed record MixDef(
@@ -22,10 +15,8 @@ public static class MixMap
     public static readonly Guid Phoenix = Guid.Parse("1abb8f5a-bda3-40f0-9ce7-1c4f9f8f1d3b");
     public static readonly Guid Phoenix2 = Guid.Parse("a9b7d3c1-52e8-4f06-9b1a-2f8c33e01948");
 
-    /// <summary>Pumpout mixId of Prime JE — folded into Prime everywhere.</summary>
     public const long PrimeJePumpoutId = 2;
 
-    /// <summary>Pumpout mixId of Infinity — a branch: never wins debut attribution.</summary>
     public const long InfinityPumpoutId = 8;
 
     public static readonly IReadOnlyList<MixDef> All = new List<MixDef>

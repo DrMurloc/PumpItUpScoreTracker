@@ -14,8 +14,6 @@ namespace ScoreTracker.PlayerProgress.Infrastructure
     internal sealed class EFPlayerSeasonRecapRepository : IPlayerSeasonRecapRepository,
         IRequestHandler<GetPlayerRecapQuery, PlayerRecap?>
     {
-        // Enums ride as strings so a reordered enum member can't silently reshuffle
-        // every stored payload.
         private static readonly JsonSerializerOptions SerializerOptions = new()
         {
             Converters = { new JsonStringEnumConverter() }

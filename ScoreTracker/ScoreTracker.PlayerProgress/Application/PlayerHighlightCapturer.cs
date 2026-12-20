@@ -10,16 +10,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.PlayerProgress.Application;
 
-/// <summary>
-///     The significant-win capture step: classify an event's wins and persist the summary once,
-///     keyed by the event. Shared by the live consumer and the admin backfill, so both use the
-///     identical policy + cached population snapshots.
-///     <para>
-///         Audiences are somebody else's problem now. This writes the payload and announces it;
-///         Communities indexes it against its member sets, and Rivals fans in on read
-///         (docs/design/rivals.md §2.4).
-///     </para>
-/// </summary>
 internal interface IPlayerHighlightCapturer
 {
     Task Capture(ScoreHighlightsCapturedEvent e, CancellationToken cancellationToken);
@@ -54,10 +44,6 @@ internal sealed class PlayerHighlightCapturer : IPlayerHighlightCapturer
     {
         if (e.Changes.Count == 0 && e.Milestones.Count == 0) return;
 
-        // Hardmode reaches the feeds only for a player who switched it on (D30), and it is
-        // decided here, at write time, rather than when a feed reads: classification keeps an
-        // event's top wins only, so a Hardmode win left in would push out a real one for good.
-        // Only a batch that carries Hardmode facts costs a settings read.
         if (HardmodeVisibility.Carries(e) && !await HardmodeOptIn.Read(_mediator, e.UserId, cancellationToken))
             e = HardmodeVisibility.Strip(e);
 
@@ -74,8 +60,6 @@ internal sealed class PlayerHighlightCapturer : IPlayerHighlightCapturer
         var stored = await _highlights.Add(e.EventId, e.UserId, e.Mix, e.OccurredAt, e.SessionId, wins,
             cancellationToken);
 
-        // Only on a genuinely new row: a redelivery that re-announced would have every audience
-        // re-index the same event, and the announcement is what an audience acts on.
         if (stored)
             await _bus.Publish(new PlayerHighlightsStoredEvent(e.EventId, e.UserId, e.Mix, e.OccurredAt),
                 cancellationToken);

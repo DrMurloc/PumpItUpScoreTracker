@@ -9,11 +9,6 @@
 @using ScoreTracker.Web.Services.HomeDashboard
 @using ScoreTracker.Web.Services.Theming
 
-@* W1 (design doc §3): multi-mix Competitive Level graph. Color = chart type from the
-   active theme's chart pair; era = line STYLE — the effective mix draws solid, other
-   mixes dashed and dimmed (CVD-independent channel). Phoenix 2 lines start from the
-   floor on purpose; the re-grind is the story. No Combined series (owner). *@
-
 @if (!_hasContent)
 {
     <div class="dash-widget-message">
@@ -22,8 +17,6 @@
 }
 else
 {
-    @* Reloads keep the current graph mounted (the @key only changes when a load
-       completes) and dim it until the new one swaps in — no spinner round trip. *@
     <div class="dash-refreshable @(_loaded ? "" : "dash-stale")">
     @if (!_series.Any())
     {
@@ -65,27 +58,14 @@ else
     [Parameter] public HomePageWidgetRecord Widget { get; set; } = null!;
     [Parameter] public MixEnum EffectiveMix { get; set; }
 
-    // Render-contract parameters (§2.2) — unused here, but every widget declares them.
     [Parameter] public bool EditMode { get; set; }
     [Parameter] public EventCallback<ChartClickContext> OnChartClick { get; set; }
     [Parameter] public int RefreshToken { get; set; }
 
     private static readonly MixEnum[] Supported = { MixEnum.Phoenix, MixEnum.Phoenix2 };
 
-    /// <summary>
-    ///     A competitive level at or below this is not a real reading: ≤1 is the calculator's
-    ///     no-data floor, and a never-played pool otherwise plots a flatline that pins the
-    ///     y-axis near 0 and flattens every real series (owner, 2026-08-14 — a no-doubles
-    ///     player's graph read as "no change", and its zero-slope dashed lines read as dots).
-    /// </summary>
     private const double ValidityFloor = 5.0;
 
-    /// <summary>
-    ///     A reading taken before the mix had ~20 passes is estimator chaos, not a level — the
-    ///     first-session points swing wildly on a tiny pool (owner, field test). PassCount rides
-    ///     every history row, so the gate is per-date and fully retroactive; it is the mix total
-    ///     rather than per-type, which the validity floor above backstops.
-    /// </summary>
     private const int MinPassCount = 20;
 
     private sealed record LevelSeries(string Label, string Color, bool Dashed,
@@ -101,8 +81,6 @@ else
 
     protected override async Task OnParametersSetAsync()
     {
-        // Reload only when identity-relevant inputs change — parent re-renders (edit
-        // mode mutations elsewhere on the page) must not refetch every widget (§2.3).
         var signature = $"{Widget.Id}|{Widget.ConfigJson}|{EffectiveMix}|{RefreshToken}";
         if (signature == _loadedFor) return;
         _loadedFor = signature;
@@ -122,8 +100,6 @@ else
             ? DateTimeOffset.Now.AddMonths(-config.RangeMonths)
             : DateTimeOffset.MinValue;
 
-        // Locals until the load completes: renders can interleave with the per-mix awaits,
-        // and a reload keeps showing the CURRENT graph (dimmed) until the swap is whole.
         var series = new List<LevelSeries>();
         var dashes = new List<double>();
         var annotations = new List<AnnotationsYAxis>();
@@ -133,9 +109,6 @@ else
                 .OrderBy(h => h.Date).ToArray();
             var dashed = mix != EffectiveMix && mixes.Length > 1;
 
-            // Per pool, because the floor makes the halves genuinely diverge: a player with a
-            // live singles line and a never-played doubles pool draws one series, not a series
-            // plus a flatline at the floor.
             void AddType(bool show, string typeLabel, string color, Func<PlayerRatingRecord, double> level)
             {
                 if (!show) return;
@@ -150,10 +123,6 @@ else
                 }
                 else if (valid.Any())
                 {
-                    // "Where you left off": the pool's valid data sits entirely left of the
-                    // range — a ghost line at its final level, the reference the re-grind
-                    // chases. A pool with nothing valid draws nothing at all: no series, no
-                    // ghost at the no-data floor.
                     var last = valid.Last();
                     annotations.Add(new AnnotationsYAxis
                     {
@@ -167,11 +136,8 @@ else
             AddType(config.ShowDoubles, L["Doubles"], palette.ChartDoubles, h => h.DoublesLevel);
         }
 
-        // Single-era boards get the gradient-area treatment (the "PIU Scores" look);
-        // mixed-era keeps clean lines so the dashed history stays legible.
         var useArea = series.All(s => !s.Dashed);
 
-        // Shared canvas (ApexChartTheming) + this chart's specifics on top.
         var options = ApexChartTheming.BaseOptions<PlayerRatingRecord>(palette);
         options.Stroke = new Stroke { Curve = Curve.Smooth, DashArray = dashes, Width = 3 };
         options.Fill = useArea
@@ -182,8 +148,6 @@ else
             }
             : null;
         options.Yaxis = new List<YAxis> { new() { DecimalsInFloat = 2 } };
-        // Unconditional: an empty yaxis list draws nothing, same as null — and the list is
-        // filled inside AddType, which static flow analysis can't see through the closure.
         options.Annotations = new Annotations { Yaxis = annotations };
 
         _series = series;

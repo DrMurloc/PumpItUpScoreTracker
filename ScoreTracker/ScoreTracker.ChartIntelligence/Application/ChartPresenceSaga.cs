@@ -17,16 +17,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.ChartIntelligence.Application;
 
-/// <summary>
-///     The PUMBILITY presence census and its read (docs/design/chart-presence-graph.md).
-///     <para>
-///         The census counts the players standing on the gem ladder the way the Breakdown card's
-///         title cohort does: PIU Scores accounts by their stored PUMBILITY, and the official
-///         ranking's own players by the number it publishes, their fifties rebuilt from the chart
-///         rankings. The read adds the viewer, whose title and top 50 are theirs today rather than
-///         the census's.
-///     </para>
-/// </summary>
 internal sealed class ChartPresenceSaga :
     IConsumer<RebuildChartPresenceCommand>,
     IRequestHandler<GetChartPumbilityPresenceQuery, ChartPumbilityPresenceRecord?>
@@ -66,7 +56,6 @@ internal sealed class ChartPresenceSaga :
             return;
         }
 
-        // The presence graph reads Phoenix 2's title columns, the census and its reading alike.
         var ladderFloor = PumbilityBand.Gems(MixEnum.Phoenix2)[0].Floor;
 
         var accounts = (await _stats.GetPlayersInPoolBand(mix, PumbilityPool.Total, ladderFloor, null,
@@ -121,10 +110,6 @@ internal sealed class ChartPresenceSaga :
             await CrowdingOf(request.Mix, request.ChartId, cancellationToken));
     }
 
-    /// <summary>
-    ///     The chart's official ranking in the latest sweep when it is crowded enough to hide the players who
-    ///     hold the chart (docs/design/chart-presence-graph.md §8), or null.
-    /// </summary>
     private async Task<PumbilityPresenceCrowding?> CrowdingOf(MixEnum mix, Guid chartId,
         CancellationToken cancellationToken)
     {
@@ -134,10 +119,6 @@ internal sealed class ChartPresenceSaga :
         return CrowdedRanking.HidesHolders(chart, ranking) ? new PumbilityPresenceCrowding(ranking.LowestScore) : null;
     }
 
-    /// <summary>
-    ///     The official ranking's players on the ladder, placed by the number it publishes, and their
-    ///     best score per chart. A player who owns more than one ranking row counts once.
-    /// </summary>
     private async Task<(IReadOnlyList<BoardPeerScore> Scores, IReadOnlyDictionary<PeerVoice, double> Published)>
         BoardPlayers(MixEnum mix, double ladderFloor, CancellationToken cancellationToken)
     {
@@ -165,7 +146,6 @@ internal sealed class ChartPresenceSaga :
         return (scores, published);
     }
 
-    /// <summary>The chart's spot in the viewer's own top 50, built by the rule the census builds everyone's by.</summary>
     private async Task<double?> SpotInOwnFifty(MixEnum mix, Guid userId, Guid chartId,
         CancellationToken cancellationToken)
     {
@@ -182,10 +162,6 @@ internal sealed class ChartPresenceSaga :
         return ChartPresenceCensus.Spots(fifty).TryGetValue(chartId, out var spot) ? spot : null;
     }
 
-    /// <summary>
-    ///     The singles and doubles charts the mix's PUMBILITY can price above zero — the only charts a
-    ///     top 50 can hold, and the only ones the census writes rows for.
-    /// </summary>
     private async Task<IReadOnlyDictionary<Guid, Chart>> ScoreableCharts(MixEnum mix, ScoringConfiguration scoring,
         CancellationToken cancellationToken)
     {

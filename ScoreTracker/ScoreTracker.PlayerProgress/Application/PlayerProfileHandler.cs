@@ -8,11 +8,6 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.PlayerProgress.Application;
 
-/// <summary>
-///     The player page's summary: identity, ratings, per-folder completion. Gated inside on the
-///     published visibility port — self, public, a shared user-created community, a rival edge —
-///     so the answer is null to anyone the player is hidden from, whatever page asked.
-/// </summary>
 internal sealed class PlayerProfileHandler : IRequestHandler<GetPlayerProfileQuery, PlayerProfileRecord?>
 {
     private readonly IChartRepository _charts;
@@ -45,11 +40,6 @@ internal sealed class PlayerProfileHandler : IRequestHandler<GetPlayerProfileQue
         var stats = await _playerStats.GetStats(request.Mix, request.UserId, cancellationToken);
         var charts = await _charts.GetCharts(request.Mix, null, null, null, cancellationToken);
 
-        // Passes per chart, from whichever store this mix records into. Reading the Phoenix one
-        // on a legacy mix returns nothing, which drew every folder at zero for a player whose
-        // scores were sitting in BestAttempt the whole time. The stats above stay Phoenix-only
-        // and come back empty on legacy — the page hides what they feed rather than printing
-        // zeros as if they were measurements.
         var passes = request.Mix.UsesLegacyScoring()
             ? (await _scores.GetBestXXAttempts(request.Mix, request.UserId, cancellationToken))
             .Where(b => b.BestAttempt != null)
@@ -60,11 +50,6 @@ internal sealed class PlayerProfileHandler : IRequestHandler<GetPlayerProfileQue
                     ? (PhoenixLetterGrade?)s.Score.Value.LetterGradeFor(request.Mix)
                     : null);
 
-        // One record per (folder, level) — singles and doubles are separate folders with
-        // separate standings, so the page draws them as two graphs rather than stacking two
-        // types into one column. The performance types and half-doubles count in the folder
-        // they belong to (docs/design/rise.md §3.1). Co-op "levels" are player counts, not
-        // difficulty, so they stay off a difficulty axis.
         var completion = charts
             .Where(c => c.Type.Category() != ChartTypeCategory.CoOp)
             .GroupBy(c => (
@@ -89,11 +74,6 @@ internal sealed class PlayerProfileHandler : IRequestHandler<GetPlayerProfileQue
             stats.HighestLevel, stats.ClearCount, completion);
     }
 
-    /// <summary>
-    ///     A legacy pass as a Phoenix letter, so one completion record serves both models. The
-    ///     two ladders share every letter XX uses (F through SSS) — the same equivalence
-    ///     LetterGradeIcon draws on. A broken run is not a pass in either model.
-    /// </summary>
     private static PhoenixLetterGrade? LegacyPass(XXChartAttempt attempt)
     {
         if (attempt.IsBroken) return null;

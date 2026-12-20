@@ -48,8 +48,8 @@ INDEX_LINK_RE = re.compile(r"\]\(([a-z0-9-]+/[a-z0-9-]+\.md)\)")
 SYNTHETIC = ("example.com", "example.org", "example.net", ".example", ".invalid", ".test", ".localhost", "localhost")
 EMAIL_RE = re.compile(r"[\w.+-]+@((?:[\w-]+\.)+[A-Za-z][\w-]*)")
 URL_RE = re.compile(r"\b(?:https?|wss?|ftp)://([^/\s)`'\",<>]+)", re.I)
-HOST_RE = re.compile(r"(?<![\w.@/-])((?:[a-z0-9-]+\.)+(?:com|net|org|io|gg|dev|app|co|kr|jp|us|uk|xyz|cloud|ai|me|tv|info|biz))(?![\w.-])")
-SNOWFLAKE_RE = re.compile(r"(?<![\w.,])\d{17,20}(?![\w.,])")
+HOST_RE = re.compile(r"(?<![\w.@/-])((?:[a-z0-9-]+\.)+(?:com|net|org|io|gg|dev|app|co|kr|jp|us|uk|xyz|cloud|ai|me|tv|info|biz))(?![\w-]|\.[\w-])")
+SNOWFLAKE_RE = re.compile(r"(?<![\w.,])\d{17,20}(?!\w|[.,]\d)")
 WEBHOOK_RE = re.compile(r"discord(?:app)?\.com/api/webhooks/", re.I)
 CONN_RE = re.compile(r"\b(?:Server|Data Source|Initial Catalog|User ID|Uid|Pwd|Password|AccountKey|SharedAccessKey|SharedAccessSignature|Endpoint)\s*=\s*[^\s;`]+\s*;", re.I)
 SECRET_PATTERNS = [
@@ -280,7 +280,10 @@ def lint_file(path, rel, rep, ctx):
 
     body = strip_fences(lines[end + 1:])
     base = end + 2
-    titles = [i for i, ln in enumerate(body) if re.match(r"^# \S", ln)]
+    for i, ln in enumerate(body):
+        for m2 in ANY_ID_RE.finditer(ln):
+            ctx["mentions"].append((f"{rel}:{base + i}", m2.group(0), m2.group(1)))
+    titles =[i for i, ln in enumerate(body) if re.match(r"^# \S", ln)]
     if len(titles) != 1:
         rep.err(rel, f"exactly one '# ' title, found {len(titles)}")
     h2 = [(i, ln[3:].strip()) for i, ln in enumerate(body) if ln.startswith("## ")]
@@ -410,9 +413,6 @@ def lint_file(path, rel, rep, ctx):
                 rep.err(swhere, f"{rid} scenario '{sc['name']}' has no THEN")
             if steps > 6:
                 rep.warn(swhere, f"{rid} scenario '{sc['name']}' has {steps} steps")
-        for ln_no, ln in r["lines"]:
-            for m2 in ANY_ID_RE.finditer(ln):
-                ctx["mentions"].append((f"{rel}:{ln_no}", m2.group(0), m2.group(1)))
 
 
 def lint_layout(root, rep):

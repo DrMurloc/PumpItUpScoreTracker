@@ -9,16 +9,6 @@ using ScoreTracker.ScoreLedger.Domain;
 
 namespace ScoreTracker.ScoreLedger.Application;
 
-/// <summary>
-///     Replays each player's most recent session through the live pipeline by republishing the
-///     score event it would have produced. Deliberately not a second capture path: the flags,
-///     details and milestones all come out of the same consumer that writes them normally, so
-///     a rebuilt session cannot drift from a captured one.
-///     <para>
-///         Lives in ScoreLedger because reconstructing the event needs the journal, and the
-///         journal is ledger-internal.
-///     </para>
-/// </summary>
 internal sealed class RebuildLatestSessionsConsumer(
         IScoreSessionRepository sessions,
         IScoreJournalRepository journal,
@@ -42,7 +32,6 @@ internal sealed class RebuildLatestSessionsConsumer(
             }
             catch (Exception ex)
             {
-                // One player's bad session must not cost everyone else's rebuild.
                 logger.LogError(ex, "Rebuild failed for session {SessionId} (user {UserId})",
                     session.Id, session.UserId);
             }
@@ -50,10 +39,6 @@ internal sealed class RebuildLatestSessionsConsumer(
         logger.LogInformation("Rebuilt {Count} of {Total} latest sessions", rebuilt, latest.Count);
     }
 
-    /// <summary>
-    ///     The change set the session produced, reconstructed from the journal: each chart's
-    ///     best row in the session, against whatever stood before the session opened.
-    /// </summary>
     private async Task<PlayerScoresUpdatedEvent.ScoreChange[]> ChangesFor(ScoreSessionRecord session,
         CancellationToken cancellationToken)
     {
@@ -71,8 +56,6 @@ internal sealed class RebuildLatestSessionsConsumer(
             .Select(chart =>
             {
                 var best = chart.OrderByDescending(r => r.OccurredAt).First();
-                // Same-mix only: a returning song carries one ChartId across Phoenix and
-                // Phoenix 2, so the other mix's history is not prior state here.
                 var before = histories.GetValueOrDefault(chart.Key, Array.Empty<ScoreJournalEntry>())
                     .Where(h => h.IsBest && h.Mix == session.Mix && h.OccurredAt < chart.Min(r => r.OccurredAt))
                     .ToArray();

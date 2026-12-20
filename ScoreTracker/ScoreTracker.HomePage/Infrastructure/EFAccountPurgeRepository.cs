@@ -7,13 +7,6 @@ namespace ScoreTracker.HomePage.Infrastructure;
 
 internal sealed class EFAccountPurgeRepository : IAccountPurgeRepository
 {
-    /// <summary>
-    ///     Every table this vertical keys to a user. AccountPurgeCoverageTests checks this
-    ///     against the assembly, and UserDataPurge executes it.
-    ///     Widget instances are keyed to the page rather than the user and their FK declares no
-    ///     cascade, so they are cleared first, by hand — deleting the pages alone would strand
-    ///     them. Adding the cascade would be the better fix and belongs in its own change.
-    /// </summary>
     internal static readonly Type[] UserOwned =
     {
         typeof(HomePageEntity)

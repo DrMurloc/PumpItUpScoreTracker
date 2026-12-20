@@ -7,15 +7,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Catalog.Application;
 
-/// <summary>
-///     The one place a chart's identity is decided (docs/design/chart-identity.md §6). Reads
-///     the banked step analysis, places each chart in its folder for the requested mix, and
-///     hands the folder's baselines to the chip rules.
-///     <para>
-///         Also serves the archived hand tags, which are the same question asked of the
-///         historical record: they answer for the Chabala lens and nothing else.
-///     </para>
-/// </summary>
 internal sealed class ChartIdentityHandler
     : IRequestHandler<GetChartIdentityQuery, IReadOnlyDictionary<Guid, ChartIdentityRecord>>,
         IRequestHandler<GetChartBadgePresenceQuery, IReadOnlyDictionary<Guid, IReadOnlyList<ChartBadgePresenceRecord>>>,
@@ -44,13 +35,8 @@ internal sealed class ChartIdentityHandler
         var metrics = await _metrics.GetMetrics(request.ChartIds, PiuCenterMetrics.Source, cancellationToken);
         if (metrics.Count == 0) return result;
 
-        // The mix's catalog places each chart in a folder — the level is the part that moves
-        // between mixes, and it is what the baselines are keyed by.
         var charts = (await _charts.GetCharts(request.Mix, cancellationToken: cancellationToken))
             .ToDictionary(c => c.Id);
-        // Phoenix 2's judged counts are still refilling from play, so a null borrows Phoenix
-        // 1's (§3.9) — the same fallback the baseline sweep uses, which is what keeps a chart
-        // judged against cutoffs built from the number it carries itself.
         var fallbackCounts =
             request.Mix == MixEnum.Phoenix2 && charts.Values.Any(c => c.NoteCount == null)
                 ? (await _charts.GetCharts(MixEnum.Phoenix, cancellationToken: cancellationToken))
@@ -76,7 +62,6 @@ internal sealed class ChartIdentityHandler
         GetChartBadgePresenceQuery request, CancellationToken cancellationToken)
     {
         var metrics = await _metrics.GetMetrics(request.ChartIds, PiuCenterMetrics.Source, cancellationToken);
-        // Presence is folder-relative now, so this walks folders the same way identity does.
         var charts = (await _charts.GetCharts(request.Mix, cancellationToken: cancellationToken))
             .ToDictionary(c => c.Id);
         var result = new Dictionary<Guid, IReadOnlyList<ChartBadgePresenceRecord>>();

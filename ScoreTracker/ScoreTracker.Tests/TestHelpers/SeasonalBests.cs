@@ -9,12 +9,6 @@ using ScoreTracker.ScoreLedger.Domain;
 
 namespace ScoreTracker.Tests.TestHelpers;
 
-/// <summary>
-///     The seasonal half of a personal best, for the suites that are not about seasons.
-///     <see cref="Inert" /> hands back a writer whose calendar is empty, which is what the roll has
-///     not yet opened a season means — it reads the season list, finds none and writes nothing, so
-///     a test of the all-time path is unaffected by its presence.
-/// </summary>
 internal static class SeasonalBests
 {
     public static SeasonalBestWriter Inert(Mock<IPhoenixRecordRepository>? records = null)
@@ -26,7 +20,6 @@ internal static class SeasonalBests
             FakeDateTime.At(DateTimeOffset.UnixEpoch).Object);
     }
 
-    /// <summary>A writer over a real calendar, for the tests that ARE about seasons.</summary>
     public static SeasonalBestWriter Over(Mock<IPhoenixRecordRepository> records,
         IReadOnlyList<SeasonRecord> calendar, DateTimeOffset now)
     {

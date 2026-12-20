@@ -1,11 +1,5 @@
 namespace ScoreTracker.CommunityTools.Domain;
 
-/// <summary>
-///     Base for Community Tools rule violations. Messages here are written to be read by the person
-///     who tripped them — a maker or a player — which is what keeps them showable
-///     (<c>DiagnosticExposureTests</c> allows a domain exception's message through precisely because
-///     it is copy, not diagnostics).
-/// </summary>
 [ExcludeFromCodeCoverage]
 internal abstract class CommunityToolsException : Exception
 {
@@ -38,11 +32,6 @@ internal sealed class ToolShareException : CommunityToolsException
     }
 }
 
-/// <summary>
-///     The tool changed what it asks for between the dialog rendering and the player pressing the
-///     button. The message names the change rather than saying "try again", because the player is
-///     about to be shown a much more serious warning and the reason for it should not be a surprise.
-/// </summary>
 [ExcludeFromCodeCoverage]
 internal sealed class ToolConsentMismatchException : CommunityToolsException
 {
@@ -53,10 +42,6 @@ internal sealed class ToolConsentMismatchException : CommunityToolsException
     }
 }
 
-/// <summary>
-///     The tool's maker has no Discord account linked, so the tool cannot take anyone but its maker.
-///     A linked account is how DrMurloc reaches a maker when something goes wrong.
-/// </summary>
 [ExcludeFromCodeCoverage]
 internal sealed class ToolDiscordRequiredException : CommunityToolsException
 {
@@ -64,7 +49,6 @@ internal sealed class ToolDiscordRequiredException : CommunityToolsException
     {
     }
 
-    /// <summary>What a player sees. Names the tool, and says nothing about whose fault it is.</summary>
     public static ToolDiscordRequiredException ForPlayer(string toolName)
     {
         return new ToolDiscordRequiredException(
@@ -72,7 +56,6 @@ internal sealed class ToolDiscordRequiredException : CommunityToolsException
             "DrMurloc can reach them if anything goes wrong. Nothing was shared.");
     }
 
-    /// <summary>What the maker sees, which is the same rule from the side that can fix it.</summary>
     public static ToolDiscordRequiredException ForMaker()
     {
         return new ToolDiscordRequiredException(
@@ -81,10 +64,6 @@ internal sealed class ToolDiscordRequiredException : CommunityToolsException
     }
 }
 
-/// <summary>
-///     A tool the caller may not touch, or that does not exist. One exception for both so a
-///     probe cannot distinguish "not yours" from "not there".
-/// </summary>
 [ExcludeFromCodeCoverage]
 internal sealed class ToolNotFoundException : CommunityToolsException
 {

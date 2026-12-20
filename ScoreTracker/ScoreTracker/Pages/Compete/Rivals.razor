@@ -18,9 +18,6 @@
 
 <PageTitle>@L["Rivals"]</PageTitle>
 
-@* Players you picked out to measure yourself against. Unlike a community — a room you join — a
-   rivalry is a one-way arrow you draw, and the person on the other end can see it and cut it,
-   which is what the second tab is for (docs/design/rivals.md). *@
 @if (!CurrentUser.IsLoggedIn)
 {
     <MudText Typo="Typo.body1">@L["Sign in to track rivals."]</MudText>
@@ -30,10 +27,6 @@ else
     <MudText Typo="Typo.h5" Class="mb-1">@L["Rivals"]</MudText>
     <MudText Typo="Typo.caption" Class="dash-muted">@L["{0} rivals", _rivals.Count]</MudText>
 
-    @* What your rivals have been doing is the reason to open this page, so it leads rather than
-       hiding behind a tab nobody clicked. A strip, not a column: the roster underneath still has
-       to be visible without scrolling. Only shown once you HAVE rivals — an empty rail above an
-       empty roster is two ways of saying the same nothing. *@
     @if (_rivals.Count > 0)
     {
         <div class="rvl-feed-lead">
@@ -59,7 +52,6 @@ else
 
     </MudTabs>
 
-    @* Same shared surface every other chart affordance on the site opens. *@
     <ChartDetailsDialog @bind-Visible="_detailsOpen" Chart="_detailsChart"
                         Mix="CurrentMix"></ChartDetailsDialog>
 }
@@ -73,10 +65,6 @@ else
 @code {
     private const int FeedTake = 30;
 
-    // Read, never cascaded. This was a [CascadingParameter(Name = "Mix")] and NOTHING in the
-    // app has ever provided one, so it silently sat on its Phoenix default: the page compared
-    // Phoenix scores whatever mix you were on. The mix reaches a circuit through the settings
-    // accessor (ShellContext seeds it from the request), which is how every other page reads it.
     private MixEnum CurrentMix = MixEnum.Phoenix;
 
     private bool _detailsOpen;
@@ -109,17 +97,10 @@ else
         _blocked = await Mediator.Send(new GetMyBlockedPlayersQuery());
         _feed = (await Mediator.Send(new GetMyRivalHighlightsQuery(CurrentMix, FeedTake))).ToArray();
         _charts = await ChartCatalog.GetCharts(CurrentMix);
-        // The feed marks a rival who is ALSO a clubmate in green. Red would mark every row here
-        // and therefore nothing — every row is a rival by construction.
         _clubmateIds = _rivalsOfMe.Where(r => r.SharesCommunity).Select(r => r.UserId).ToHashSet();
         _inviteCode = await Mediator.Send(new GetMyRivalInviteCodeQuery());
     }
 
-    /// <summary>
-    ///     A site rival has a page, and the comparison lives there with the rest of them. A
-    ///     board-only rival has no page here; the official Players page is theirs, and that is
-    ///     where Compare takes you — the mirror's boards are everything there is to compare on.
-    /// </summary>
     private void Compare(RivalSubject subject)
     {
         if (subject.UserId is { } userId)
@@ -135,11 +116,6 @@ else
         await Reload();
     }
 
-    /// <summary>
-    ///     The same add the picker makes, from the row that told you about them. The refusal is
-    ///     still possible — a block can land between the render and the click — and is reported the
-    ///     same deliberately generic way it is on the picker.
-    /// </summary>
     private async Task AddBack(RivalOfMeRecord rival)
     {
         try

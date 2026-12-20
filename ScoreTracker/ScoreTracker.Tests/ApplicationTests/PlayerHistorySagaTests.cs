@@ -19,6 +19,7 @@ namespace ScoreTracker.Tests.ApplicationTests;
 public sealed class PlayerHistorySagaTests
 {
     [Fact]
+    [Trait("Verifies", "RATING-011")]
     public async Task PersistsHistoryRecordStampedWithCurrentTime()
     {
         var userId = Guid.NewGuid();

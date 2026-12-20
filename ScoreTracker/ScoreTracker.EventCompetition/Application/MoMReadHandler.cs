@@ -9,12 +9,6 @@ using ScoreTracker.SharedKernel.Models;
 
 namespace ScoreTracker.EventCompetition.Application;
 
-/// <summary>
-///     The read side of March of Murlocs (docs/design/march-of-murlocs.md §12.2): the Season
-///     page, one session in full, two sessions compared, the seasons dialog, and the legacy
-///     board locator. Reads the MoM tables through the vertical's own port and everything else
-///     through published ports — charts from the catalog, players from Identity — never a join.
-/// </summary>
 internal sealed partial class MoMReadHandler :
     IRequestHandler<GetMoMSeasonPageQuery, MoMSeasonPage?>,
     IRequestHandler<GetMoMSessionQuery, MoMSessionView?>,
@@ -43,9 +37,6 @@ internal sealed partial class MoMReadHandler :
             ? seasons.FirstOrDefault(s => s.Id == id)
             : LiveSeason(seasons);
         if (season == null) return null;
-        // Neighbours on the season clock, not in the list: the archive's crawlable path. Only
-        // seasons that have a board of this mix count — Phoenix 2's history starts with its first
-        // boards, so the page never walks it back to a season that has nothing for it.
         var allBoards = await _mom.GetBoards(seasons.Select(s => s.Id), cancellationToken);
         var ofMix = seasons.Where(s => allBoards.Any(b => b.SeasonId == s.Id && b.Mix == request.Mix)).ToList();
         var previous = ofMix.Where(s => s.StartsAt < season.StartsAt).MaxBy(s => s.StartsAt);
@@ -64,8 +55,6 @@ internal sealed partial class MoMReadHandler :
             return new MoMBoardView(board.Id, board.ChartType, board.Mix, board.Configuration.MaxTime, rows,
                 Standing(rows, request.ViewerId));
         }).ToArray();
-        // The newcomer card (D44) shows until the viewer has published a session anywhere: any
-        // board, any mix. A Phoenix veteran visiting Phoenix 2 already knows the rules.
         var viewerHasPublished = request.ViewerId is { } viewer &&
                                  (await _mom.GetPublishedSessions(allBoards.Select(b => b.Id), cancellationToken))
                                  .Any(s => s.UserId == viewer);
@@ -81,11 +70,6 @@ internal sealed partial class MoMReadHandler :
         return season == null ? null : new MoMBoardLocator(season.Id, board.ChartType, board.Mix, IsLive(season));
     }
 
-    /// <summary>
-    ///     The season the clock is inside; failing that (a gap between a season's end and the
-    ///     next cycle's tick) the most recently started one, so the landing page always has a
-    ///     season to show — they auto-cycle, there is always one.
-    /// </summary>
     private MoMSeason? LiveSeason(IReadOnlyList<MoMSeason> seasons)
     {
         return seasons.FirstOrDefault(IsLive) ?? seasons.OrderByDescending(s => s.StartsAt).FirstOrDefault();
@@ -102,7 +86,6 @@ internal sealed partial class MoMReadHandler :
         return new MoMSeasonSummary(season.Id, season.Name, season.StartsAt, season.EndsAt, IsLive(season));
     }
 
-    /// <summary>Doubles first, then Singles (§11.2): that is where the event's history lives.</summary>
     private static IReadOnlyList<MoMBoardInfo> BoardsInOrder(IEnumerable<MoMBoardInfo> boards, MixEnum mix)
     {
         return boards.Where(b => b.Mix == mix)
@@ -128,11 +111,6 @@ internal sealed partial class MoMReadHandler :
         return (await _users.GetUsers(ids, cancellationToken)).ToDictionary(u => u.Id);
     }
 
-    /// <summary>
-    ///     Stored chart rows joined onto the catalog and the board's balance: the snapshot's
-    ///     override where one exists, the folder level + 0.5 where none does (§9.3). A chart the
-    ///     catalog no longer knows drops out of the list; the stored total still stands.
-    /// </summary>
     private static IReadOnlyList<MoMSessionChart> Rows(IEnumerable<MoMStoredSessionChart> stored,
         IReadOnlyDictionary<Guid, Chart> charts, MoMBoardInfo board)
     {

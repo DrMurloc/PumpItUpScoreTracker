@@ -20,10 +20,6 @@ using CommunitiesPage = ScoreTracker.Web.Pages.Communities.Communities;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The directory splits regional communities (World card + Regions rail) from player
-///     communities (Your Communities + Explore), and gates Manage/Invite on the caller's role.
-/// </summary>
 public sealed class CommunitiesDirectoryPageTests : ComponentTestBase
 {
     private readonly Mock<IMediator> _mediator = new();
@@ -76,6 +72,7 @@ public sealed class CommunitiesDirectoryPageTests : ComponentTestBase
     private IRenderedComponent<CommunitiesPage> Render() => RenderComponent<CommunitiesPage>();
 
     [Fact]
+    [Trait("Verifies", "CMTY-001")]
     public void RegionalCommunitiesLandInTheRailNotThePlayerLists()
     {
         GivenLoggedIn();
@@ -85,8 +82,6 @@ public sealed class CommunitiesDirectoryPageTests : ComponentTestBase
             Overview("Storm Crew"));
         var cut = Render();
 
-        // World renders as the rail card, Korea in the browse list, Spain as "your region";
-        // none of them get Join/Leave player-card affordances.
         Assert.Contains("Everyone who has gone public", cut.Markup);
         Assert.Contains("Korea", cut.Markup);
         var yourSection = cut.Find(".communities-your");
@@ -97,6 +92,7 @@ public sealed class CommunitiesDirectoryPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-001")]
     public void YourCommunitiesSplitFromExploreByMembership()
     {
         GivenLoggedIn();
@@ -111,6 +107,7 @@ public sealed class CommunitiesDirectoryPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-004")]
     public void ManageAndInviteLiveOnTheCommunityPageNotTheDirectory()
     {
         GivenLoggedIn();
@@ -126,10 +123,10 @@ public sealed class CommunitiesDirectoryPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-001")]
+    [Trait("Verifies", "CMTY-003")]
     public void LegacyWorldWithoutTheRegionalFlagStillLandsInTheRail()
     {
-        // System communities created before the IsRegional migration carry a false flag;
-        // the directory classifies World (and country names) by name as the fallback.
         GivenLoggedIn();
         GivenPublicCommunities(Overview("World", regional: false, members: 18392),
             Overview("Spain", regional: false, members: 610),
@@ -143,6 +140,7 @@ public sealed class CommunitiesDirectoryPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-002")]
     public void CompetitiveRangesRenderOnCards()
     {
         GivenLoggedIn();
@@ -160,6 +158,7 @@ public sealed class CommunitiesDirectoryPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-004")]
     public void CreatorGetsNoLeaveButtonButMembersDo()
     {
         GivenLoggedIn();

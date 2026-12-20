@@ -11,39 +11,6 @@ using Xunit.Abstractions;
 
 namespace ScoreTracker.ExplorationTests.LiveSite;
 
-/// <summary>
-///     Reconnaissance for the "my PUMBILITY doesn't match piugame" detector: can we tell that a
-///     player's stored scores are incomplete WITHOUT paging their whole best-score list?
-///     <para>
-///         Two candidate cheap censuses live on my_page, and this probe maps both on both mixes:
-///     </para>
-///     <list type="number">
-///         <item>
-///             <c>my_best_score.php</c> renders a <c>Total.</c> count and a <c>?lv=</c> level
-///             filter (All / 10–26 / 27over / 10over / coop), so ~19 requests yield a per-level
-///             census. Its counts INCLUDE stage breaks on Phoenix 2 (the redesigned list shows
-///             them) but not on Phoenix, which makes the comparison denominator mix-dependent.
-///         </item>
-///         <item>
-///             <c>play_data.php</c> renders per-grade / per-plate counts with their own level
-///             filter reaching down to level 1, and counts PASSES only. The owner reports the
-///             grade counts are CUMULATIVE ("16 F" = 16 passes at F or better), which — if true —
-///             makes the F bucket a clean per-level pass count and consecutive differences an
-///             exact grade histogram.
-///         </item>
-///     </list>
-///     <para>
-///         The open questions this probe exists to answer, in priority order: does either total
-///         reconcile against a chart list we can enumerate (i.e. is the DENOMINATOR alignable),
-///         do UCS / half-double / CO-OP charts count, are the grade counts really cumulative and
-///         really pass-only, and does Phoenix have the same play_data grammar as Phoenix 2.
-///     </para>
-///     <para>
-///         Output-only by design — nothing here asserts a production rule. Raw pages land in
-///         %TEMP%\piu-census (PIU_CENSUS_DUMP_DIR overrides) so the parser for the real detector
-///         can be written against captured markup instead of live guesses.
-///     </para>
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed class OfficialCensusProbeTests : IClassFixture<PiuGameSessionFixture>
 {
@@ -78,15 +45,6 @@ public sealed class OfficialCensusProbeTests : IClassFixture<PiuGameSessionFixtu
         await RunCensus(client, "https://phoenix.piugame.com", "p1", MixEnum.Phoenix, CancellationToken.None);
     }
 
-    /// <summary>
-///     Phase 2, run once the grammar above was captured: does the level filter carry the counts
-    ///     per level, and does the count tile's drill-in name the charts behind it?
-    ///     <para>
-    ///         The drill-in is a POST (<c>/ajax/user_play_log.php</c> with lv/type/division) but it
-    ///         is a READ — it returns the modal's HTML and changes nothing on the account. Probing
-    ///         it is the owner's explicit ask ("I don't know how/if it paginates").
-    ///     </para>
-    /// </summary>
     [LiveSiteFact]
     public async Task Phoenix2_play_data_drilldown_probe()
     {
@@ -103,19 +61,10 @@ public sealed class OfficialCensusProbeTests : IClassFixture<PiuGameSessionFixtu
         var client = await _fixture.GetAuthenticatedClient(CancellationToken.None);
         await DrillDown(client, "https://phoenix.piugame.com", "p1", MixEnum.Phoenix,
             new[] { "26", "25", "18" },
-            // Phoenix's tiles carry no data-division and only plate types. The unfiltered mg
-            // bucket is this account's largest (1,027) — if anything paginates, that does.
             new[] { ("26", "mg", ""), ("", "mg", "") },
             CancellationToken.None);
     }
 
-    /// <summary>
-    ///     Both mixes render a per-chart PUMBILITY breakdown at my_page/pumbility.php, in DIFFERENT
-    ///     grammars — Phoenix 2 uses <c>li > div.top-wrap</c> with a <c>pumbility-point-sub</c>
-    ///     decimal span, Phoenix uses the classic ranking-list markup with the contribution in
-    ///     <c>div.score i.tt.en</c> and a total in <c>div.pumbility_total_wrap p.t2</c>. Both are
-    ///     LIVE, unlike the ranking board's daily batch.
-    /// </summary>
     [LiveSiteFact]
     public async Task Phoenix_pumbility_page_probe()
     {
@@ -206,9 +155,6 @@ public sealed class OfficialCensusProbeTests : IClassFixture<PiuGameSessionFixtu
                 _output.WriteLine($"  first rows: {Collapse(name.InnerText)}");
             _output.WriteLine($"  head: {Truncate(Collapse(Regex.Replace(html, "<[^>]*>", " ")), 400)}");
 
-            // The POST answers with a one-line script that GETs the real list — follow it, since
-            // the list is what decides whether a detected gap can be NAMED without paging
-            // my_best_score.
             var hop = Regex.Match(html, @"\$\.get\('([^']+)'");
             if (!hop.Success) continue;
             await Task.Delay(Politeness, ct);
@@ -234,11 +180,6 @@ public sealed class OfficialCensusProbeTests : IClassFixture<PiuGameSessionFixtu
         return node == null ? null : Collapse(node.InnerText);
     }
 
-    /// <summary>
-    ///     The count tiles: <c>a.play_log_btn.txt[data-type][data-division] &gt; i.t_num</c>,
-    ///     reading "16 / 4,476" on Phoenix 2 and a bare count on Phoenix. Phoenix omits
-    ///     data-division and offers plate tiles only.
-    /// </summary>
     private static IEnumerable<(string Division, string Type, string Count)> CountTiles(HtmlDocument document)
     {
         var tiles = document.DocumentNode.SelectNodes("//a[contains(@class,'play_log_btn')][.//i[@class='t_num']]")
@@ -267,17 +208,6 @@ public sealed class OfficialCensusProbeTests : IClassFixture<PiuGameSessionFixtu
         await ReconcileAgainstOurRecords(client, mix, account.AccountName.ToString(), ct);
     }
 
-    /// <summary>
-    ///     The check the whole feature rests on: does the official per-level census agree with what
-    ///     we actually store, **level by level**? A matching whole-account total proves nothing —
-    ///     the owner's own Phoenix account matched exactly on 2,851 while being short one chart at
-    ///     level 18 and long one below level 10.
-    ///     <para>
-    ///         Needs a populated database, so it is skipped unless
-    ///         <c>CatalogProbe:ConnectionString</c> is configured (the same prod-synced local
-    ///         Aspire container the catalog probes read).
-    ///     </para>
-    /// </summary>
     private async Task ReconcileAgainstOurRecords(HttpClient client, MixEnum mix, string gameTag,
         CancellationToken ct)
     {
@@ -307,7 +237,6 @@ public sealed class OfficialCensusProbeTests : IClassFixture<PiuGameSessionFixtu
             .SqlQuery<Guid>($"SELECT Id AS Value FROM scores.Mix WHERE Name = {mix.ToString()}")
             .FirstAsync(ct);
 
-        // Same denominator the detector uses: passes only, bucketed by the MIX's level.
         var ours = await database.Database.SqlQuery<LevelCount>(
                 $@"SELECT CASE WHEN c.Type = 'CoOp' THEN 'coop' ELSE CAST(cm.Level AS varchar(8)) END AS Bucket,
                           COUNT(*) AS Count
@@ -325,7 +254,6 @@ public sealed class OfficialCensusProbeTests : IClassFixture<PiuGameSessionFixtu
         {
             await Task.Delay(Politeness, ct);
             var theirs = await _fixture.Api.GetPlayData(mix, client, bucket, ct);
-            // "27over" collapses every level above the numbered buckets; sum our side to match.
             var mine = bucket == "27over"
                 ? ours.Where(kv => int.TryParse(kv.Key, out var l) && l >= 27).Sum(kv => kv.Value)
                 : ours.GetValueOrDefault(bucket);
@@ -342,8 +270,6 @@ public sealed class OfficialCensusProbeTests : IClassFixture<PiuGameSessionFixtu
     }
 
     private sealed record LevelCount(string Bucket, int Count);
-
-    // ---------- candidate 1: my_best_score.php Total. per ?lv= bucket ----------
 
     private async Task BestScoreCensus(HttpClient client, string baseUrl, string tag, CancellationToken ct)
     {
@@ -378,8 +304,6 @@ public sealed class OfficialCensusProbeTests : IClassFixture<PiuGameSessionFixtu
             _output.WriteLine($"{value,-12} {Show(total),10}   (cards on page 1: {CountCards(page)})");
         }
 
-        // Arithmetic tripwires. If these don't close, the buckets don't partition the account and
-        // a census can't be compared against our per-level record counts without a fudge factor.
         var perLevel = totals.Where(kv => int.TryParse(kv.Key, out _)).Sum(kv => kv.Value);
         var over27 = totals.GetValueOrDefault("27over");
         var over10 = totals.TryGetValue("10over", out var o) ? (int?)o : null;
@@ -398,10 +322,6 @@ public sealed class OfficialCensusProbeTests : IClassFixture<PiuGameSessionFixtu
         }
     }
 
-    /// <summary>
-    ///     The level dropdown, read off the page rather than hardcoded — Phoenix and Phoenix 2
-    ///     need not offer the same buckets, and that difference is itself a finding.
-    /// </summary>
     private static IReadOnlyList<(string Value, string Label)> LevelFilterOptions(HtmlDocument document)
     {
         var selects = document.DocumentNode.SelectNodes("//select");
@@ -431,8 +351,6 @@ public sealed class OfficialCensusProbeTests : IClassFixture<PiuGameSessionFixtu
         return lis?.Count ?? 0;
     }
 
-    // ---------- candidate 2: play_data.php grade / plate counts ----------
-
     private async Task PlayDataGrammar(HttpClient client, string baseUrl, string tag, CancellationToken ct)
     {
         _output.WriteLine("");
@@ -453,8 +371,6 @@ public sealed class OfficialCensusProbeTests : IClassFixture<PiuGameSessionFixtu
         var document = new HtmlDocument();
         document.LoadHtml(html);
 
-        // What filters does it offer? The owner reports level 1 and up plus CO-OP, unlike the
-        // best-score page's floor of 10 — worth confirming, since sub-10 is the census's blind spot.
         foreach (var select in Nodes(document, "//select"))
         {
             var onChange = select.GetAttributeValue("onchange", "");
@@ -464,8 +380,6 @@ public sealed class OfficialCensusProbeTests : IClassFixture<PiuGameSessionFixtu
                               $"{string.Join(", ", values ?? Enumerable.Empty<string>())}");
         }
 
-        // The ajax drill-in the go-live recon catalogued but never used: if it lists the charts
-        // behind a count, a detected gap could be named without touching the best-score pager.
         foreach (var attribute in new[] { "data-lv", "data-type", "data-division" })
         {
             var values = Regex.Matches(html, $@"{attribute}=""([^""]*)""")
@@ -476,9 +390,6 @@ public sealed class OfficialCensusProbeTests : IClassFixture<PiuGameSessionFixtu
         foreach (var url in Regex.Matches(html, @"[\w/\.]*ajax/[\w_]+\.php").Select(m => m.Value).Distinct())
             _output.WriteLine($"ajax endpoint referenced: {url}");
 
-        // The counts themselves. Without captured markup the reliable move is to print every
-        // number on the page with the class path that reaches it, plus whatever grade/plate art
-        // sits alongside — that IS the grammar, and it makes the real parser a five-minute job.
         _output.WriteLine("");
         _output.WriteLine("numeric leaves (class path → value [neighbouring art]):");
         var printed = 0;
@@ -525,8 +436,6 @@ public sealed class OfficialCensusProbeTests : IClassFixture<PiuGameSessionFixtu
         parts.Reverse();
         return string.Join(" > ", parts);
     }
-
-    // ---------- helpers ----------
 
     private static IEnumerable<HtmlNode> Nodes(HtmlDocument document, string xpath)
     {

@@ -23,11 +23,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The Score check panel: a line and two peer buttons. Anything a run finds is already saved,
-///     so there is nothing to approve, nothing to remember between visits, and the deep scan's
-///     budget lives on the deep scan button.
-/// </summary>
 public sealed class ScoreCheckPanelTests : ComponentTestBase
 {
     private readonly UiNotificationHub _hub = new();
@@ -43,8 +38,6 @@ public sealed class ScoreCheckPanelTests : ComponentTestBase
         Services.AddSingleton(_mediator.Object);
         Services.AddSingleton<IUiNotificationHub>(_hub);
         Services.AddSingleton(_snackbar.Object);
-        // The panel reads the player's broken-scores choice at press time, so a run can repair
-        // exactly what an import would have saved.
         Services.AddScoped<BrokenScorePreference>();
         Scans(3);
     }
@@ -65,7 +58,6 @@ public sealed class ScoreCheckPanelTests : ComponentTestBase
             .Add(c => c.Credentials, () => credentials ? new TypedCredentialSource("user", "pass") : null));
     }
 
-    /// <summary>Delivers a finished run the way the saga does — over the hub, never from storage.</summary>
     private Task Finish(IRenderedComponent<ScoreCheckPanel> panel, int added, int checkedCount = 2851)
     {
         return panel.InvokeAsync(() => _hub.PublishAsync(UiTopics.User(_me),
@@ -78,18 +70,19 @@ public sealed class ScoreCheckPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-001")]
+    [Trait("Verifies", "CHECK-005")]
     public void BothActionsAreOfferedFromTheStartWithTheDeepScanBudgetOnItsOwnButton()
     {
         var markup = Render().Markup;
 
         Assert.Contains("Import and check", markup);
         Assert.Contains("Deep scan", markup);
-        // The limit belongs on the control it limits, not in a sentence that only appears when the
-        // census happens to come back clean.
         Assert.Contains("3 left this month", markup);
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-015")]
     public async Task AFinishedRunReportsWhatItAddedAndPointsAtTheSession()
     {
         var panel = Render();
@@ -98,11 +91,11 @@ public sealed class ScoreCheckPanelTests : ComponentTestBase
 
         Assert.Contains("Added 3 scores", panel.Markup);
         Assert.Contains("sessions page", panel.Markup);
-        // Nothing to approve — the scores are already saved.
         Assert.DoesNotContain("Add these", panel.Markup);
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-015")]
     public async Task ACleanAccountSaysSoAndOffersNoSessionLink()
     {
         var panel = Render();
@@ -115,18 +108,20 @@ public sealed class ScoreCheckPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-015")]
     public async Task BothButtonsStayAvailableAfterARun()
     {
         var panel = Render();
 
         await Finish(panel, added: 0);
 
-        // Wanting a deep scan does not depend on what the last check said.
         Assert.Contains("Import and check", panel.Markup);
         Assert.Contains("Deep scan", panel.Markup);
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-002")]
+    [Trait("Verifies", "CHECK-005")]
     public void AnExhaustedAllowanceDisablesTheDeepScanAndNamesTheUnlock()
     {
         Scans(0);
@@ -139,6 +134,7 @@ public sealed class ScoreCheckPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-014")]
     public void TheRunningStateSaysLeavingIsFine()
     {
         _mediator.Setup(m => m.Send(It.IsAny<StartImportCheckCommand>(), It.IsAny<CancellationToken>()))
@@ -147,11 +143,11 @@ public sealed class ScoreCheckPanelTests : ComponentTestBase
 
         Button(panel, "Import and check").Click();
 
-        // Nothing is held in the page any more, so leaving costs nothing.
         Assert.Contains("You can leave", panel.Markup);
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-003")]
     public void TheDeepScanButtonAsksForADeepScan()
     {
         var started = new List<StartImportCheckCommand>();
@@ -166,6 +162,7 @@ public sealed class ScoreCheckPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-002")]
     public void EveryActionIsBlockedWithoutACredential()
     {
         var buttons = Render(credentials: false).FindAll("button");
@@ -175,6 +172,7 @@ public sealed class ScoreCheckPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-002")]
     public void EveryActionIsBlockedWhileTheImportItselfIsRunning()
     {
         var buttons = Render(busy: true).FindAll("button");
@@ -184,9 +182,9 @@ public sealed class ScoreCheckPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-004")]
     public async Task ACheckInsideTheCooldownSaysHowLongIsLeft()
     {
-        // Owner, 2026-09-27: five minutes between imports on a mix, told as an error toast.
         _mediator.Setup(m => m.Send(It.IsAny<StartImportCheckCommand>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ImportCheckStartResult(ImportCheckStartOutcome.CoolingDown, 3,
                 TimeSpan.FromSeconds(190)));
@@ -200,10 +198,9 @@ public sealed class ScoreCheckPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHECK-004")]
     public async Task ARefusedCheckLeavesTheLastResultOnScreen()
     {
-        // Pressed again inside the five minutes, the check is refused; the result it just reported
-        // stays, rather than giving way to the empty panel.
         _mediator.Setup(m => m.Send(It.IsAny<StartImportCheckCommand>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ImportCheckStartResult(ImportCheckStartOutcome.Started, 3));
         var panel = Render();

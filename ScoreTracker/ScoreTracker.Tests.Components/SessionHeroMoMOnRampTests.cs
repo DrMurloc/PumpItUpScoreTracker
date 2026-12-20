@@ -19,12 +19,6 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The March of Murlocs on-ramp on a session (docs/design/march-of-murlocs.md D32). Three
-///     states and they are ordered: a night already on a board wears the chip, a night holding a
-///     session-shaped window gets the callout, and every other night gets the quiet link — which is
-///     always there, because there is always a season.
-/// </summary>
 public sealed class SessionHeroMoMOnRampTests : ComponentTestBase
 {
     private static readonly Guid Session = Guid.NewGuid();
@@ -43,6 +37,7 @@ public sealed class SessionHeroMoMOnRampTests : ComponentTestBase
             .Add(h => h.MoM, onRamp));
 
     [Fact]
+    [Trait("Verifies", "MOMREC-017")]
     public void ANightWithNothingSpecialAboutItStillOffersTheQuietLink()
     {
         var cut = Render(new MoMOnRamp(Board, null, null));
@@ -55,9 +50,10 @@ public sealed class SessionHeroMoMOnRampTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-015")]
+    [Trait("Verifies", "MOMREC-016")]
     public void ASessionShapedNightGetsTheCalloutWithTheNumbersThatDecidedIt()
     {
-        // The 8 August night: 31 Doubles charts, 61.5 minutes of song, 43.5 of rest in 1:45.
         var candidate = new MoMSessionCandidate(Board, ChartType.Double, 31,
             TimeSpan.FromMinutes(61.5), TimeSpan.FromMinutes(43.5), Start, Start.AddMinutes(105), 0);
 
@@ -72,12 +68,11 @@ public sealed class SessionHeroMoMOnRampTests : ComponentTestBase
         Assert.DoesNotContain("stage break", callout.TextContent);
         Assert.Equal($"/MarchOfMurlocs/Record/{Board}",
             cut.Find("[data-testid=mom-onramp-record]").GetAttribute("href"));
-        // The quiet link stays under the title as well: it is always there, because there is
-        // always a season, and the callout is the loud version of the same offer.
         Assert.NotEmpty(cut.FindAll("[data-testid=mom-onramp-link]"));
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-016")]
     public void StageBreaksInsideTheWindowAreCountedInTheCallout()
     {
         var candidate = new MoMSessionCandidate(Board, ChartType.Single, 24,
@@ -91,6 +86,7 @@ public sealed class SessionHeroMoMOnRampTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-015")]
     public void ANightAlreadyOnABoardWearsTheChipAndNothingElse()
     {
         var recorded = new MoMRecordedNight(Guid.NewGuid(), ChartType.Double, 1, 42, 59319);
@@ -106,6 +102,7 @@ public sealed class SessionHeroMoMOnRampTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-015")]
     public void ASessionAskedNothingOfMarchOfMurlocsSaysNothingAboutIt()
     {
         var cut = Render(null);

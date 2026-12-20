@@ -18,17 +18,6 @@ namespace ScoreTracker.ChartIntelligence.Application
         IRequestHandler<GetChartLetterDifficultiesQuery,
             IReadOnlyDictionary<Guid, IReadOnlyDictionary<ParagonLevel, double>>>
     {
-        /// <summary>
-        ///     Every chart gets a scoring level; an unmeasured one reads as its listed level
-        ///     (owner, 2026-07-15). The listed level is what the chart claims about itself, so
-        ///     it is the honest prior until scores say otherwise — and a null forced every
-        ///     caller to invent its own answer, which is how "what scoring level is this" ended
-        ///     up meaning four different things across the app.
-        ///     ~13% of charts in the competitive range have no measured level. The interpolation
-        ///     that produces the real ones lands near the folder anyway (mean offset +0.21), so
-        ///     the fallback is not a wild guess — but it IS a guess, and callers that draw a
-        ///     distinction between "measured" and "assumed" must read the repository directly.
-        /// </summary>
         public async Task<IDictionary<Guid, double>> Handle(GetChartScoringLevelsQuery request,
             CancellationToken cancellationToken)
         {
@@ -122,8 +111,6 @@ namespace ScoreTracker.ChartIntelligence.Application
 
         public async Task Consume(ConsumeContext<RecalculateChartLetterDifficultiesCommand> context)
         {
-            // The types this mix actually has rather than a fixed three — a mix whose doubles
-            // folder is half-doubles gets those walked instead of an empty D folder.
             foreach (var level in DifficultyLevel.All)
             foreach (var chartType in MixProfiles.For(context.Message.Mix).ChartTypes)
                 await UpdateChartLetterLevel(context.Message.Mix, chartType, level, context.CancellationToken);
@@ -200,8 +187,6 @@ namespace ScoreTracker.ChartIntelligence.Application
                         group.Average(g => g.Value) - .5 * StdDev(group.Select(g => (double)(int)g.Value), false));
 
                 var calculatedLevels = new Dictionary<Guid, double>();
-                //var average = chartScores.Values.Average();
-                //var standardDev = StdDev(chartScores.Values,false);
                 if (!levelAverages.Any())
                 {
                     foreach (var kv in chartScores.Where(c => charts[c.Key].Level == level))
@@ -227,7 +212,6 @@ namespace ScoreTracker.ChartIntelligence.Application
                 {
                     if (charts[kv.Key].Song.Name == "Vanish" && charts[kv.Key].Level == 10)
                     {
-                        //
                     }
 
                     if (kv.Value == 0)
@@ -265,8 +249,6 @@ namespace ScoreTracker.ChartIntelligence.Application
                         if (kv.Value <= levelAverages[l] && kv.Value > levelAverages[l + 1])
                             calculatedLevels[kv.Key] =
                                 l + .5 + (kv.Value - levelAverages[l]) / (levelAverages[l + 1] - levelAverages[l]);
-                    //var levelAdjust =(2.0/(.5+levelDiff)) *(average - kv.Value) / (standardDev);
-                    //_calculatedLevels[kv.Key] = (level + .5) + levelAdjust;
                 }
 
                 foreach (var cl in calculatedLevels)
@@ -278,11 +260,8 @@ namespace ScoreTracker.ChartIntelligence.Application
         public static double StdDev(IEnumerable<double> values,
             bool asSample)
         {
-            // Get the mean.
             var mean = values.Sum() / values.Count();
 
-            // Get the sum of the squares of the differences
-            // between the values and the mean.
             var squaresQuery =
                 from double value in values
                 select (value - mean) * (value - mean);

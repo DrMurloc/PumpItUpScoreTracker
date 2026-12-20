@@ -9,10 +9,6 @@
 @using ScoreTracker.Web.Services
 <PageTitle>@(_preview?.Name ?? L["Community Tools"].Value)</PageTitle>
 
-@* The one logged-out surface in the feature: a maker sends this link to people who may never have
-   signed in. So it sells the tool and states the ask BEFORE asking anyone to sign in — nothing is
-   shared until Connect is pressed. *@
-
 @if (_loading)
 {
     <MudSkeleton Height="220px"></MudSkeleton>
@@ -53,8 +49,6 @@ else
                 {
                     <MudLink Href="@_preview.Url" Target="_blank">@L["Visit site"]</MudLink>
                 }
-                @* This is the one logged-out screen in the feature, so it is also the only place a
-                   stranger can read the tool before signing in to decide about it. *@
                 @if (!string.IsNullOrWhiteSpace(_preview.RepositoryUrl))
                 {
                     <MudLink Href="@_preview.RepositoryUrl" Target="_blank" rel="nofollow noopener">
@@ -64,9 +58,6 @@ else
             </div>
         </div>
 
-        @* A tool whose maker has not linked Discord would refuse the connection, so everyone — signed in
-           or not — gets the reason instead of a button that cannot work. A player who connected before
-           the maker unlinked keeps that connection, so they see it instead. *@
         @if (!_preview.CanTakePlayers && !_connected)
         {
             <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true" Class="mt-4">
@@ -129,8 +120,6 @@ else
                 </div>
             }
 
-            @* A private profile can still connect to one tool it trusts — privacy blocks the blanket
-               grant, never a deliberate named one. Saying so here stops the page reading as a dead end. *@
             @if (CurrentUser.IsLoggedIn && !CurrentUser.User.IsPublic && !_connected)
             {
                 <MudText Typo="Typo.caption" Class="mt-3 d-block" Style="opacity:.7;">
@@ -155,8 +144,6 @@ else
 
     private string SignInUrl => SignInReturnUrl.Append("/Login", $"/CommunityTools/Invite/{Code}");
 
-    // The connect dialog speaks in directory records, and an invite preview carries the same facts
-    // it needs — reusing the one dialog keeps the PIUGame-session warning identical on both routes.
     private PublicToolRecord? _asPublicRecord;
 
     protected override async Task OnInitializedAsync()

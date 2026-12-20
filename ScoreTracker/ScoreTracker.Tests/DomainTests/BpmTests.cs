@@ -126,8 +126,6 @@ public sealed class BpmTests
         Assert.False(Bpm.TryParse(input, out _));
     }
 
-    // ---- Implicit conversions ----
-
     [Fact]
     public void ImplicitConversionFromDecimalDelegatesToFrom()
     {

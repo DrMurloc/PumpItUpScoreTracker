@@ -32,13 +32,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     WidgetHost's auto-refresh machinery (owner, 2026-08-30): each widget subscribes only to
-///     the signal its data follows — import-terminal for score readers, recalculated stats for
-///     analysis readers — a burst of events coalesces into one reload, and a reload that lands
-///     mid-edit waits for Done. The reload itself is observable as the child re-sending its
-///     load query.
-/// </summary>
 public sealed class WidgetHostRefreshTests : ComponentTestBase
 {
     private readonly FakeUiHub _hub = new();
@@ -47,18 +40,12 @@ public sealed class WidgetHostRefreshTests : ComponentTestBase
 
     public WidgetHostRefreshTests()
     {
-        // Shortened so these facts don't each wait two seconds; restored in Dispose because
-        // it is assembly-wide state and xUnit runs other classes in parallel with this one.
         WidgetHost.RefreshDebounce = TimeSpan.FromMilliseconds(40);
 
         CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
         CurrentUser.SetupGet(c => c.User)
             .Returns(new User(_me, "Me", true, null, new Uri("https://piu.test/me.png"), null));
 
-        // Setups go on the base's mediator, never a replacement registration: re-registering
-        // would shadow the base's own stubs (the scoring-level cache DifficultyBubble reads).
-        // Enough for the hosted widgets (Account Stats 1x1, Weekly 1x1) to render quietly —
-        // these facts assert on queries sent, not on widget markup.
         Mediator.Setup(m => m.Send(It.IsAny<GetPlayerStatsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Stats());
         Mediator.Setup(m => m.Send(It.IsAny<GetMyCommunitiesQuery>(), It.IsAny<CancellationToken>()))
@@ -73,8 +60,6 @@ public sealed class WidgetHostRefreshTests : ComponentTestBase
             .ReturnsAsync(Array.Empty<Chart>());
         Services.AddSingleton<IUiNotificationHub>(_hub);
         Services.AddSingleton(Mock.Of<IUserRepository>());
-        // Suggested Charts dates its rows; every registration has to land here, because the
-        // first render freezes the provider.
         Services.AddSingleton(Mock.Of<IDateTimeOffsetAccessor>());
         Services.AddScoped<CommunityGlowReader>();
         Services.AddScoped<ChartCatalogCache>();
@@ -119,6 +104,7 @@ public sealed class WidgetHostRefreshTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-019")]
     public void AnalysisWidgetsSubscribeToTheStatsSignalOnly()
     {
         RenderHost("pumbility");
@@ -129,6 +115,7 @@ public sealed class WidgetHostRefreshTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-019")]
     public void ScoreWidgetsSubscribeToTheImportSignalOnly()
     {
         RenderHost("weekly-challenge");
@@ -139,6 +126,7 @@ public sealed class WidgetHostRefreshTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-019")]
     public async Task ABurstOfStatsEventsCoalescesIntoOneReload()
     {
         var cut = RenderHost("pumbility");
@@ -153,13 +141,13 @@ public sealed class WidgetHostRefreshTests : ComponentTestBase
                 m => m.Send(It.IsAny<GetPlayerStatsQuery>(), It.IsAny<CancellationToken>()),
                 Times.Exactly(2)),
             TimeSpan.FromSeconds(2));
-        // Nothing further trickles in after the window closes.
         await Task.Delay(200);
         Mediator.Verify(m => m.Send(It.IsAny<GetPlayerStatsQuery>(), It.IsAny<CancellationToken>()),
             Times.Exactly(2));
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-019")]
     public async Task ProgressTicksDoNotReloadOnlyTheTerminalStatusDoes()
     {
         var cut = RenderHost("weekly-challenge");
@@ -179,6 +167,7 @@ public sealed class WidgetHostRefreshTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-019")]
     public async Task ARefreshLandingMidEditWaitsForDone()
     {
         var cut = RenderHost("pumbility", editMode: true);
@@ -187,7 +176,6 @@ public sealed class WidgetHostRefreshTests : ComponentTestBase
 
         await PublishStats();
         await Task.Delay(200);
-        // Â§2.3: nothing reloads the grid while it is being rearranged.
         Mediator.Verify(m => m.Send(It.IsAny<GetPlayerStatsQuery>(), It.IsAny<CancellationToken>()),
             Times.Once);
 
@@ -202,9 +190,6 @@ public sealed class WidgetHostRefreshTests : ComponentTestBase
     [Fact]
     public async Task AManualRefreshStandsDownAQueuedOneInsteadOfBeingReRolledByIt()
     {
-        // Shuffle inside the debounce window used to be thrown away seconds later: the queued
-        // reload still fired and re-rolled the picks the player had just asked for. A wide
-        // window here so the click lands mid-flight rather than racing the timer.
         WidgetHost.RefreshDebounce = TimeSpan.FromSeconds(1);
         Mediator.Setup(m => m.Send(It.IsAny<GetRecommendedChartsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<ChartRecommendation>());
@@ -218,8 +203,6 @@ public sealed class WidgetHostRefreshTests : ComponentTestBase
         await PublishStats();
         await shuffle.ClickAsync(new MouseEventArgs());
 
-        // The shuffle reloaded once. Past the window, the auto-refresh it superseded must not
-        // add a second and throw the fresh picks away.
         cut.WaitForAssertion(() => Mediator.Verify(
                 m => m.Send(It.IsAny<GetRecommendedChartsQuery>(), It.IsAny<CancellationToken>()),
                 Times.Exactly(2)),
@@ -229,12 +212,6 @@ public sealed class WidgetHostRefreshTests : ComponentTestBase
             Times.Exactly(2));
     }
 
-    /// <summary>
-    ///     Records subscriptions and hands published messages straight to them. The real hub is
-    ///     not used here because these facts assert on WHICH signal a widget subscribed to,
-    ///     which only a recording double can answer — but delivery matches it, exceptions
-    ///     swallowed included, so nothing here passes on semantics production lacks.
-    /// </summary>
     private sealed class FakeUiHub : IUiNotificationHub
     {
         private readonly List<Entry> _subscriptions = new();
@@ -258,8 +235,6 @@ public sealed class WidgetHostRefreshTests : ComponentTestBase
                     }
                     catch
                     {
-                        // Same best-effort delivery as UiNotificationHub: a torn-down circuit
-                        // must not sink the publish.
                     }
         }
 

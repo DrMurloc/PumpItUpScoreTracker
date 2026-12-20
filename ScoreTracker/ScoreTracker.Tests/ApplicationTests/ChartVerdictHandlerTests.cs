@@ -47,7 +47,6 @@ public sealed class ChartVerdictHandlerTests
             .WithType(ChartType.Double).WithLevel(19).WithMix(MixEnum.XX).WithOriginalMix(MixEnum.XX).Build();
         _charts.Setup(c => c.GetChart(MixEnum.Phoenix, chartId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(phoenixChart);
-        // History reads the flat mix-level map: this chart was D19 in XX, D20 in Phoenix.
         _charts.Setup(c => c.GetChartMixLevels(It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
             {
@@ -64,8 +63,6 @@ public sealed class ChartVerdictHandlerTests
         _tierLists.Setup(t => t.GetAllEntries(MixEnum.Phoenix, It.Is<Name>(n => n.ToString() == "Scores"),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { new SongTierListEntry("Scores", chartId, TierListCategory.Easy, 1) });
-        // Three scorers on this chart, one broken — the per-chart read returns only this
-        // chart's population (the SQL WHERE does the filtering the handler used to do).
         var scorers = Enumerable.Range(1, 3)
             .Select(i => new Guid(i, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)).ToArray();
         _scores.Setup(s => s.GetChartScores(MixEnum.Phoenix, chartId, It.IsAny<CancellationToken>()))
@@ -84,6 +81,8 @@ public sealed class ChartVerdictHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-001")]
+    [Trait("Verifies", "CSTATS-012")]
     public async Task HandleAssemblesTheEvidenceIntoFacets()
     {
         var chartId = Guid.NewGuid();
@@ -98,12 +97,9 @@ public sealed class ChartVerdictHandlerTests
         var history = facets.OfType<HistoryVerdict>().Single();
         Assert.Equal(MixEnum.XX, history.DebutMix);
         Assert.Equal(new[] { 19, 20 }, history.Levels.Select(l => l.Level).ToArray());
-        // Each mix's patch rides with its level, so the rerate line can print the patch it happened in.
         Assert.Null(history.Levels[0].AddedIn);
         Assert.Equal("1.06.0", history.Levels[1].AddedIn?.Version);
         Assert.Equal(new DateOnly(2024, 1, 30), history.Levels[1].AddedIn?.ReleaseDate);
-        // The life as events: the debut on XX, the rerate on Phoenix with its patch. Phoenix's only
-        // row is the one this chart arrived in, so that patch is the mix's release and no removal fires.
         Assert.Equal(new[] { ChartHistoryEventKind.Debuted, ChartHistoryEventKind.Rerated },
             history.Events.Select(e => e.Kind).ToArray());
         Assert.Equal((MixEnum.Phoenix, 20, 1, "1.06.0"),
@@ -113,13 +109,13 @@ public sealed class ChartVerdictHandlerTests
         Assert.Equal("sustained", fingerprint.TopBadges.Single().Badge);
         Assert.Equal("Sustained", fingerprint.TopBadges.Single().DisplayName);
 
-        // Three records on this chart, two clears.
         var population = facets.OfType<PopulationVerdict>().Single();
         Assert.Equal(3, population.ScoresTracked);
         Assert.Equal(2 / 3.0, population.PassRate, 1e-9);
     }
 
     [Fact]
+    [Trait("Verifies", "CSTATS-015")]
     public async Task SecondCallServesFromTheCacheWithoutRereadingPorts()
     {
         var chartId = Guid.NewGuid();

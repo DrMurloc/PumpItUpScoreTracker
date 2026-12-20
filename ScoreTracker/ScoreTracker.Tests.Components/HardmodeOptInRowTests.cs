@@ -10,10 +10,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The Hardmode switch under the Hardmode tab's number (docs/design/hardmode-leaderboard.md D30).
-///     Absence of the setting is off, so switching on writes it and switching off clears it.
-/// </summary>
 public sealed class HardmodeOptInRowTests : ComponentTestBase
 {
     private string? _stored;
@@ -32,6 +28,7 @@ public sealed class HardmodeOptInRowTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-014")]
     public async Task EveryAccountStartsOffAndOneClickSwitchesItOn()
     {
         var cut = RenderComponent<HardmodeOptInRow>();
@@ -47,6 +44,7 @@ public sealed class HardmodeOptInRowTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-014")]
     public async Task SwitchingOffClearsTheSettingRatherThanWritingOne()
     {
         _stored = "true";
@@ -61,6 +59,7 @@ public sealed class HardmodeOptInRowTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-014")]
     public void ASignedOutVisitorHasNoSwitch()
     {
         CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(false);

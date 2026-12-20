@@ -3,8 +3,6 @@
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.Web.Services
 
-@* The app bar's left half: wordmark + desktop nav. Static — the menus are nav.js's job.
-   Hidden below the Md breakpoint, where the bottom nav and More sheet take over. *@
 <a href="/" class="wordmark mr-2">PIU SCORES</a>
 
 <nav class="top-nav shell-desktop-only">
@@ -13,31 +11,16 @@
         {
             <ShellMenuItem Href="/" Icon="@Icons.Material.Filled.Home">@L["Home"]</ShellMenuItem>
         }
-        @* Tier Lists sits at top level when the bar has room and folds in here when it
-           doesn't (see the standalone copy below). Both are always in the DOM; CSS picks
-           one, so only ever one is visible. *@
         <ShellMenuItem Href="/TierLists" Icon="@Icons.Material.Filled.Topic" Class="nav-folded-only">@L["Tier Lists"]</ShellMenuItem>
         <ShellMenuItem Href="/Charts" Icon="@Icons.Material.Filled.List">@L["Charts"]</ShellMenuItem>
         @if (Model.IsLoggedIn)
         {
-            @* One label, two destinations: importing means scraping the official site on a
-               Phoenix mix and uploading a spreadsheet on every older one, because there is no
-               official site left serving them. *@
             <ShellMenuItem Href="@ImportHref" Icon="@Icons.Material.Filled.CloudDownload">@L["Import Scores"]</ShellMenuItem>
         }
     </ShellMenu>
 
-    @* Seven top-level items don't fit between the wordmark and the app bar's right side
-       until ~1280 (MudBlazor's Lg, and the ladder the rest of the app already speaks).
-       Below that this hides and the copy inside Play takes over — which puts every
-       tablet-landscape width on the folded side and every real laptop on this one. *@
     <a href="/TierLists" class="top-nav-btn nav-wide-only">@L["Tier Lists"]</a>
 
-    @* Mix scoping here is per destination, not per site: a link is hidden only when the thing
-       it points at does not exist for this mix (MixCapabilities / TitleLadders). Everything
-       else shows everywhere and explains itself on arrival. The old route gate hid the whole
-       site off one flag, which made it look smaller than it is and left no way to find out
-       why (docs/design/legacy-mixes.md). *@
         <ShellMenu Label=@L["My Progress"]>
             @if (Model.IsLoggedIn)
             {
@@ -63,13 +46,11 @@
             {
                 <ShellMenuItem Href="/WeeklyCharts" Icon="@Icons.Material.Filled.ViewWeek">@L["Weekly Charts"]</ShellMenuItem>
             }
-            @* Compete, not Tools (round 11): the randomizer runs micro-tournaments now. *@
             <ShellMenuItem Href="/ChartRandomizer" Icon="@Icons.Material.Filled.Casino">@L["Chart Randomizer"]</ShellMenuItem>
             @if (Model.CurrentMix.HasMarchOfMurlocs())
             {
                 <ShellMenuItem Href="/MarchOfMurlocs" Icon="@Icons.Material.Filled.Alarm">March of Murlocs</ShellMenuItem>
             }
-            @* The live season's boards are highlighted MoM records; they live under the one link above. *@
             @foreach (var tourney in Model.HighlightedEvents.Where(t => !t.IsMoM))
             {
                 @if (tourney.Type == TournamentType.Stamina)
@@ -87,10 +68,6 @@
             }
         </ShellMenu>
 
-        @* The official boards are the only leaderboards left, so they get the top-level
-           slot under their plain name rather than a column inside Compete. The whole section
-           is about the official site's own boards, which exist for the current generation
-           only — an older mix gets no section rather than five clamped links. *@
         @if (Model.CurrentMix.HasOfficialBoards())
         {
             <ShellMenu Label=@L["Leaderboards"]>
@@ -114,8 +91,6 @@
             <ShellMenuItem Href="/PhoenixCalculator" Icon="@Icons.Material.Filled.Calculate">@L["Phoenix Score Calculator"]</ShellMenuItem>
             <ShellMenuItem Href="/PumbilityCalculator" Icon="@Icons.Material.Filled.Calculate">@L["PUMBILITY Calculator"]</ShellMenuItem>
         }
-        @* Neither of these reads the selected mix: the lifebar maths is self-contained and
-           the diff picks its own pair, so both stand on every mix. *@
         <ShellMenuItem Href="/LifeCalculator" Icon="@Icons.Material.Filled.Battery4Bar">@L["Lifebar Calculator"]</ShellMenuItem>
         <ShellMenuItem Href="/MixChanges" Icon="@Icons.Material.Filled.Compare">@L["Mix Changes"]</ShellMenuItem>
         <ShellMenuItem Href="/About" Icon="@Icons.Material.Filled.Info">@L["About"]</ShellMenuItem>
@@ -125,10 +100,6 @@
 @code {
     [Parameter] [EditorRequired] public ShellViewModel Model { get; set; } = null!;
 
-    /// <summary>
-    ///     Phoenix mixes import by scraping the official site; older ones upload a spreadsheet,
-    ///     because no official site still serves them.
-    /// </summary>
     private string ImportHref =>
         Model.CurrentMix.UsesLegacyScoring() ? "/UploadXXScores" : "/UploadPhoenixScores";
 }

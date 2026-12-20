@@ -5,11 +5,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Catalog.Application;
 
-/// <summary>
-///     Served from <see cref="MixEnum" /> rather than the Mix table. The table seeds sort order and
-///     the primary flag, but the enum's helpers are what every page, picker and formula in the app
-///     actually reads — so answering from the enum reports what the app uses and cannot drift from it.
-/// </summary>
 internal sealed class GetMixesHandler : IRequestHandler<GetMixesQuery, IReadOnlyList<MixRecord>>
 {
     public Task<IReadOnlyList<MixRecord>> Handle(GetMixesQuery request, CancellationToken cancellationToken)

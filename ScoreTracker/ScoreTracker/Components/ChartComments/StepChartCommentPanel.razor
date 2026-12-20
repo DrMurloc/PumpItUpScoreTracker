@@ -19,19 +19,6 @@
 @inject IJSRuntime JS
 @inject ISnackbar Snackbar
 
-@* The comment surface of the step chart (docs/design/step-chart-comments D4/D13): two pieces,
-   one component, every host. The BAR sits in flow under the section chips — the gesture line
-   and, when the chart has comments at all, the scope filter (D13/D18). The PANEL lies over the
-   bottom of the frame, from the strip to the whole-chart map (D16); step-chart.js positions it
-   from the geometry it owns, draws the marks, turns a double-click into a picked second, and
-   tells this component which comment sits nearest the viewport. Both live inside the strip's
-   root, which is how the module finds its strip.
-
-   The reader's whole loop for one comment fits in the panel: time chip, author, two lines that
-   unfold, the vote, the reply count, and Open thread — a tab switch in the dialog, the details
-   dialog on Comments from the page (D6). Double-click the strip and the same panel becomes the
-   composer for that second: the time chip, the scope chip (live), the ✕ (D14/D15). *@
-
 @if (CurrentUser.IsLoggedIn)
 {
     <div class="sc-bar" data-testid="sc-bar">
@@ -39,15 +26,11 @@
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
                 <path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"/>
             </svg>
-            @* Both wordings render; CSS shows the one that matches the pointer, because the
-               server cannot know which hand is holding this. *@
             <span class="sc-gesture-pointer">@L["Double-click a spot to leave a comment"]</span>
             <span class="sc-gesture-touch">@L["Double-tap a spot to leave a comment"]</span>
         </span>
         @if (FilterScopes.Count > 0)
         {
-            @* The filter (D18): only when the chart has comments at all, and listing only the
-               scopes that have some. *@
             @ScopeChip("bar", FilterScopes)
         }
     </div>
@@ -60,18 +43,13 @@
             <span class="sc-chip sc-chip-pick" data-testid="sc-pick"><i></i>@Second(pick)</span>
             @if (CurrentUser.IsLoggedIn && _scopes.Count > 1)
             {
-                @* Where the comment goes — every scope the reader can post to, since the first
-                   note has to be written somewhere (D18). *@
                 @ScopeChip("compose", _scopes)
             }
-            @* The way out, in the corner the eye learned (D14). It replaces the foot's Cancel. *@
             <button type="button" class="sc-x" aria-label="@L["Cancel"]" data-testid="sc-pick-cancel"
                     @onclick="CancelPick">✕</button>
         </div>
         @if (!CurrentUser.IsLoggedIn)
         {
-            @* Read-only for a signed-out reader, like the tab — the gesture still lands, and
-               says what it would take. *@
             <div class="sc-signin" data-testid="sc-signin">
                 <a href="/Login">@L["Sign in to comment on {0}", Second(pick)]</a>
             </div>
@@ -96,7 +74,6 @@
     }
     else if (Current is not { } current)
     {
-        @* One line (D17): the gesture lives in the bar now. *@
         <div class="sc-empty" data-testid="sc-empty">@L["Nothing here yet."]</div>
     }
     else
@@ -140,9 +117,6 @@
     }
     @if (OpensDialog && _dialogChart != null)
     {
-        @* The page has no comments of its own, so Open thread opens the one shared details
-           dialog on its Comments tab, focused — the /WeeklyCharts pattern of a static page
-           opening dialogs, and zero new surfaces (D6). *@
         <ChartDetailsDialog Chart="_dialogChart" Mix="Mix" Visible="_dialogOpen"
                             VisibleChanged="open => _dialogOpen = open"
                             InitialTab="ChartDetailsDialog.DetailsTab.Comments"
@@ -151,7 +125,6 @@
 </div>
 
 <style>
-    /* The bar: in flow under the section chips, the gesture on the left, the scope on the right. */
     .sc-bar {
         display: flex;
         align-items: center;
@@ -189,9 +162,6 @@
         }
     }
 
-    /* The scope chip — a section chip's chrome with a glyph, and the menu it opens. No popover
-       provider is involved: the menu is markup under the chip, and a fixed transparent backdrop
-       closes it on a tap anywhere else. */
     .sc-scope {
         position: relative;
         display: inline-block;
@@ -300,9 +270,6 @@
         color: var(--mix-primary);
     }
 
-    /* The panel: positioned by the module over the frame's bottom edge, strip to map (D16), and
-       invisible until it has been placed. The tab's .cmt-* styles are scoped to the tab, so
-       everything the panel needs is here, on the mix tokens the rest of the strip reads. */
     .sc-panel {
         position: absolute;
         visibility: hidden;
@@ -357,7 +324,6 @@
         cursor: default;
     }
 
-    /* The corner the ＋ used to hold (D14). */
     .sc-x {
         margin-left: auto;
         font-size: 12px;
@@ -439,7 +405,6 @@
         font-size: .6em;
     }
 
-    /* Two lines at rest, the whole thing on a tap; a 300-character URL must wrap here too. */
     .sc-body {
         margin-top: 5px;
         font-size: .82rem;
@@ -527,7 +492,6 @@
         color: var(--mix-primary);
     }
 
-    /* The composer is the tab's line, restyled onto the strip's tokens. */
     .sc-panel .cmt-compose {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
@@ -571,7 +535,6 @@
         color: var(--mix-ink-muted);
     }
 
-    /* A narrow panel gives the age up first. */
     @@container (max-width: 300px) {
         .sc-panel .sc-meta-head {
             display: none;
@@ -580,10 +543,8 @@
 </style>
 
 @code {
-    /// <summary>The sticky Read-in pick the tab keeps; the panel reads it so both surfaces agree.</summary>
     private const string ReadInSettingKey = "Comments__ReadIn";
 
-    /// <summary>What the module gets to show on hover; the panel is where the whole text lives.</summary>
     private const int ExcerptLength = 140;
 
     private ElementReference _root;
@@ -611,23 +572,16 @@
 
     [Parameter] public MixEnum Mix { get; set; } = MixEnum.Phoenix;
 
-    /// <summary>False while this sits behind a tab nobody selected: no reads, no binding.</summary>
     [Parameter] public bool Active { get; set; } = true;
 
-    /// <summary>
-    ///     Page mode: Open thread opens the chart details dialog on its Comments tab, focused.
-    ///     Off, the host owns the thread and <see cref="OnOpenThread" /> says which comment.
-    /// </summary>
     [Parameter] public bool OpensDialog { get; set; }
 
-    /// <summary>Dialog mode: the comment to focus, and the scope it lives in.</summary>
     [Parameter] public EventCallback<(Guid CommentId, CommentAudience Audience)> OnOpenThread { get; set; }
 
     private CommentRecord? Current => _cur is { } id ? _marks.FirstOrDefault(m => m.Id == id) : null;
 
     private bool IsNotes => _audience.IsPrivate;
 
-    /// <summary>The comments sharing the current one's second — one bubble on the strip, paged here.</summary>
     private IReadOnlyList<CommentRecord> Stack => Current is { } current
         ? _marks.Where(m => m.AnchorAt == current.AnchorAt && m.IsNote == current.IsNote).ToArray()
         : Array.Empty<CommentRecord>();
@@ -639,7 +593,6 @@
     private string ScopeLabel =>
         _scopes.FirstOrDefault(s => s.Audience == _audience) is { } scope ? LabelFor(scope) : L["Public"].Value;
 
-    /// <summary>The site's names for its own two scopes, localized; a club is called what it is called.</summary>
     private string LabelFor(CommentScopeRecord scope)
     {
         return scope.Audience.IsPrivate ? L["Personal Notes"].Value
@@ -647,7 +600,6 @@
             : scope.Label.ToString();
     }
 
-    /// <summary>The scopes the filter lists (D18): the reader's own, minus those with nothing on this chart.</summary>
     private IReadOnlyList<CommentScopeRecord> FilterScopes =>
         _scopes.Where(s => CountOf(s.Audience) > 0).ToArray();
 
@@ -691,7 +643,6 @@
         return $"{whole / 60}:{whole % 60:00}";
     }
 
-    // Relative, like the row: "3 days ago" is what a reader wants from a conversation.
     private string Ago(DateTimeOffset at)
     {
         var elapsed = DateTimeOffset.UtcNow - at;
@@ -720,15 +671,6 @@
         return comment.Replies.Count > 0 ? $"{tally} · {RepliesText(comment)}" : tally;
     }
 
-    // ----- the scope chip, shared by the bar and the composer (D13/D15) -----------------------
-
-    /// <summary>
-    ///     A section chip's chrome with the scope's glyph, and the same list the tab's rail
-    ///     offers under it. Its own markup rather than a popover: the menu is a child of the
-    ///     chip, a fixed transparent backdrop closes it on a tap anywhere else, and no provider
-    ///     is involved — which is what lets it render identically inside a static page's island
-    ///     and inside the dialog.
-    /// </summary>
     private RenderFragment ScopeChip(string place, IReadOnlyList<CommentScopeRecord> scopes) =>
         @<div class="sc-scope">
             <button type="button" class="sc-scope-chip @(IsNotes ? "sc-scope-chip-you" : null)"
@@ -778,14 +720,11 @@
         {
             _scopes = await Mediator.Send(new GetMyCommentScopesQuery());
             await LoadCounts();
-            // Open on the first scope that has something (D18) — Public when it does, since it
-            // heads the list; a chart with nothing anywhere stays on Public for the first post.
             if (CountOf(_audience) == 0 && FilterScopes.Count > 0) _audience = FilterScopes[0].Audience;
         }
         await LoadMarks();
     }
 
-    /// <summary>What the filter renders from (D18); read again after a post, when a quiet scope may have woken.</summary>
     private async Task LoadCounts()
     {
         var counts = await Mediator.Send(new GetChartCommentScopeCountsQuery(ChartId));
@@ -793,11 +732,6 @@
             .ToDictionary(count => count.Audience, count => count.AnchoredComments);
     }
 
-    /// <summary>
-    ///     Binds to the strip once it is active. The module waits for the strip's own mount, so
-    ///     the order the two components render in does not matter; a strip that never mounts
-    ///     (no timeline) answers false and the panel stays a plain list of nothing.
-    /// </summary>
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!Active || _bound) return;
@@ -811,17 +745,13 @@
     private async Task LoadMarks()
     {
         _consent = await Mediator.Send(new GetCommentConsentQuery(_audience));
-        // The reader's language is the request's culture, the sticky pick rides beside it —
-        // exactly the tab's read, so a comment reads the same in both places.
         _marks = await Mediator.Send(new GetChartCommentMarksQuery(ChartId, _audience,
             CultureInfo.CurrentUICulture.Name, _preferredLocale));
         if (_cur != null && IndexOf(_cur) < 0) _cur = null;
-        // Something to show before the strip has said which is nearest; the follow rule corrects it.
         if (_cur == null && _marks.Count > 0) _cur = _marks[0].Id;
         await PushMarks();
     }
 
-    /// <summary>The module's projection: geometry plus what its hover card shows, already localized.</summary>
     private async Task PushMarks()
     {
         if (_module == null || !_bound) return;
@@ -838,9 +768,6 @@
         await _module.InvokeVoidAsync("setMarks", _root, marks);
     }
 
-    // ----- the module's side of the seam -------------------------------------------------------
-
-    /// <summary>The comment nearest the viewport changed (D5).</summary>
     [JSInvokable]
     public Task OnFollow(Guid commentId)
     {
@@ -851,14 +778,12 @@
         return InvokeAsync(StateHasChanged);
     }
 
-    /// <summary>A mark was tapped.</summary>
     [JSInvokable]
     public Task OnSelect(Guid commentId)
     {
         return OnFollow(commentId);
     }
 
-    /// <summary>A second was double-clicked: the panel becomes the composer for it (D2).</summary>
     [JSInvokable]
     public Task OnPick(decimal second)
     {
@@ -867,8 +792,6 @@
 
         return InvokeAsync(StateHasChanged);
     }
-
-    // ----- actions -----------------------------------------------------------------------------
 
     private async Task Step(int direction)
     {
@@ -897,7 +820,6 @@
         }
         catch (CommentNotAllowedException exception)
         {
-            // A domain refusal is written to be read by a player; the message is the message.
             Snackbar.Add(exception.Message, Severity.Warning);
             return;
         }
@@ -934,10 +856,6 @@
         _consent = await Mediator.Send(new GetCommentConsentQuery(_audience));
     }
 
-    /// <summary>
-    ///     One setting for the bar and the composer (D15): the strip reloads for the new scope,
-    ///     and a pick in progress stays — switching while writing changes where the comment goes.
-    /// </summary>
     private async Task SelectScope(CommentScopeRecord scope)
     {
         _scopeOpen = null;
@@ -950,7 +868,6 @@
 
     private async Task OpenThread(CommentRecord comment)
     {
-        // A note lives in the Notes scope; a community comment in its club; public needs nothing.
         var audience = comment.IsNote ? CommentAudience.Private : _audience;
         if (!OpensDialog)
         {
@@ -977,8 +894,6 @@
         }
         catch (JSException)
         {
-            // The circuit is gone, or the element already is; either way there is nothing left
-            // to unbind, and a throw from here would take the circuit with it.
         }
 
         _self?.Dispose();

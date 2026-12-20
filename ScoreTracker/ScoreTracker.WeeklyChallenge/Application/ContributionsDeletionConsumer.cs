@@ -4,10 +4,6 @@ using ScoreTracker.WeeklyChallenge.Domain;
 
 namespace ScoreTracker.WeeklyChallenge.Application;
 
-/// <summary>
-///     Removes this vertical's share of a player's contributions when they ask for them to go.
-///     Idempotent, like every other deletion consumer.
-/// </summary>
 internal sealed class ContributionsDeletionConsumer : IConsumer<ContributionsDeletionRequestedEvent>
 {
     private readonly IContributionDeletionRepository _deletions;

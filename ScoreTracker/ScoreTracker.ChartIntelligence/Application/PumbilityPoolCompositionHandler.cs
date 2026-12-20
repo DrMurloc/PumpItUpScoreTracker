@@ -29,9 +29,6 @@ internal sealed class PumbilityPoolCompositionHandler
         return await _cache.GetOrCreateAsync(cacheKey, async entry =>
         {
             var record = await _composition.Get(request.Mix, cancellationToken);
-            // The rows change once a night, so an hour is generous. A missing mix is cached for a
-            // minute only: "not built yet" almost always means the owner is about to press Rebuild,
-            // and an hour would turn the press into "press and wait until tomorrow".
             entry.AbsoluteExpirationRelativeToNow = record == null ? TimeSpan.FromMinutes(1) : TimeSpan.FromHours(1);
             return record;
         });

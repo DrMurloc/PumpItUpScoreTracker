@@ -11,11 +11,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     The handler is a dispatch onto the journal's grouped count; the counting rule itself is
-///     proven against a real database in Tests.Integration, since a mocked repository here
-///     would only be asserting the mock.
-/// </summary>
 public sealed class GetPlayerChartPlayCountsHandlerTests
 {
     [Fact]

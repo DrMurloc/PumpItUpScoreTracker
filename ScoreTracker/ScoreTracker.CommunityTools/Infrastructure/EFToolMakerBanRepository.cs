@@ -31,7 +31,6 @@ internal sealed class EFToolMakerBanRepository : IToolMakerBanRepository
             .Select(Map).ToArray();
     }
 
-    /// <summary>Idempotent: banning someone already banned keeps the original date and notes.</summary>
     public async Task Ban(ToolMakerBan ban, CancellationToken cancellationToken = default)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);

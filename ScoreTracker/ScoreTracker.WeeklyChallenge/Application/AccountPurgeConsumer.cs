@@ -4,10 +4,6 @@ using ScoreTracker.WeeklyChallenge.Domain;
 
 namespace ScoreTracker.WeeklyChallenge.Application;
 
-/// <summary>
-///     Deletes a purged account's weekly-challenge entries and placements. Idempotent — the
-///     purge event re-fires daily for a week.
-/// </summary>
 internal sealed class AccountPurgeConsumer : IConsumer<AccountPurgeStartedEvent>
 {
     private readonly IAccountPurgeRepository _purge;

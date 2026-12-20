@@ -16,7 +16,6 @@ public sealed class FolderLevelCalculatorTests
     private static Chart Chart(ChartType type, int level, Guid id) =>
         new ChartBuilder().WithId(id).WithType(type).WithLevel(level).Build();
 
-    /// <summary>A folder of <paramref name="size" /> charts, the first <paramref name="scores" />.Length scored.</summary>
     private static (Chart[] Charts, Dictionary<Guid, int> Scores) Folder(ChartType type, int level, int size,
         params int[] scores)
     {
@@ -27,6 +26,8 @@ public sealed class FolderLevelCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-002")]
+    [Trait("Verifies", "FOLDER-004")]
     public void AveragesOnlyThePlayedChartsSoUnplayedNeverDragTheGradeDown()
     {
         var (charts, scores) = Folder(ChartType.Single, 22, 10, 950_000, 930_000, 910_000);
@@ -40,6 +41,7 @@ public sealed class FolderLevelCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-004")]
     public void AnUntouchedFolderHasNoGradeRatherThanAnF()
     {
         var (charts, scores) = Folder(ChartType.Double, 20, 8);
@@ -53,6 +55,7 @@ public sealed class FolderLevelCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-003")]
     public void CompletionFloorsSoAlmostCompleteNeverReadsAsALamp()
     {
         var (charts, scores) = Folder(ChartType.Single, 22, 97,
@@ -66,6 +69,7 @@ public sealed class FolderLevelCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-003")]
     public void EveryChartPlayedIsALampAtOneHundredPercent()
     {
         var (charts, scores) = Folder(ChartType.Single, 24, 4, 900_000, 880_000, 870_000, 890_000);
@@ -78,12 +82,12 @@ public sealed class FolderLevelCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-003")]
     public void GrowingTheFolderMovesCompletionButNeverTheGrade()
     {
         var (charts, scores) = Folder(ChartType.Single, 22, 50, Enumerable.Repeat(940_000, 45).ToArray());
         var before = FolderLevelCalculator.Compute(MixEnum.Phoenix, charts, scores).Single();
 
-        // Fifty new charts land in the folder and nobody has played them.
         var grown = charts.Concat(Enumerable.Range(0, 50)
             .Select(_ => Chart(ChartType.Single, 22, Guid.NewGuid()))).ToArray();
         var after = FolderLevelCalculator.Compute(MixEnum.Phoenix, grown, scores).Single();
@@ -95,6 +99,7 @@ public sealed class FolderLevelCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-001")]
     public void FoldersAreSplitByChartTypeSoS18AndD18AreSeparate()
     {
         var singles = Folder(ChartType.Single, 18, 4, 990_000, 990_000);
@@ -111,6 +116,7 @@ public sealed class FolderLevelCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-001")]
     public void CoOpFoldersKeyOnPlayerCountAndBehaveLikeAnyOtherFolder()
     {
         var (charts, scores) = Folder(ChartType.CoOp, 2, 5, 980_000, 970_000);
@@ -124,6 +130,7 @@ public sealed class FolderLevelCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-004")]
     public void TheSameAverageGradesLowerInPhoenix2WhereTheFloorsAreHigher()
     {
         var (charts, scores) = Folder(ChartType.Single, 22, 2, 930_000, 930_000);
@@ -146,22 +153,20 @@ public sealed class FolderLevelCalculatorTests
             charts, scores));
     }
 
-    // The grade reads off the score at the tier's position, so these standings name that
-    // directly; the average rides along as the display number it is.
     private static FolderLevelRecord Standing(int size, int played, int tierScore,
         MixEnum mix = MixEnum.Phoenix) =>
         new(mix, ChartType.Single, DifficultyLevel.From(22), size, played, tierScore, tierScore);
 
     [Fact]
+    [Trait("Verifies", "FOLDER-009")]
     public void AFolderSeenForTheFirstTimeAnnouncesNothing()
     {
-        // The seed-silently rule: without it a first import of a few thousand scores would emit a
-        // milestone per folder and the Discord card would be a wall.
         Assert.Null(FolderLevelCalculator.Diff(null, Standing(100, 90, 940_000), Guid.NewGuid(),
             DateTimeOffset.UnixEpoch));
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-009")]
     public void CrossingATierAnnouncesTheCrossingAndCarriesTheCurrentGrade()
     {
         var before = Standing(100, 59, 940_000);
@@ -180,6 +185,7 @@ public sealed class FolderLevelCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-009")]
     public void ImprovingTheGradeInsideOneTierAnnouncesOnlyTheGrade()
     {
         var before = Standing(100, 90, 930_000);
@@ -190,13 +196,12 @@ public sealed class FolderLevelCalculatorTests
 
         Assert.False(detail!.TierMoved);
         Assert.True(detail.GradeMoved);
-        // The tier, not the raw 90% — a milestone reports the ladder it sits on, and the live
-        // percent belongs to the surfaces that read the projection directly.
         Assert.Equal("80%", detail.CompletionText);
         Assert.Equal("AA+ → AAA", detail.GradeText);
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-009")]
     public void AFolderGainingChartsIsNotAMilestoneEvenThoughCompletionMoved()
     {
         var before = Standing(50, 45, 940_000);
@@ -206,6 +211,7 @@ public sealed class FolderLevelCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-009")]
     public void AWeakNewPassThatDropsTheAverageIsNotAnnounced()
     {
         var before = Standing(100, 90, 940_000);
@@ -215,6 +221,7 @@ public sealed class FolderLevelCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-009")]
     public void ALampCarriesTheHundredPercentTier()
     {
         var before = Standing(10, 9, 900_000);
@@ -256,6 +263,7 @@ public sealed class FolderLevelCalculatorTests
     [InlineData(60, 60)]
     [InlineData(99, 80)]
     [InlineData(100, 100)]
+    [Trait("Verifies", "FOLDER-003")]
     public void TierIsTheHighestThresholdReached(int completionPercent, int expectedTier)
     {
         Assert.Equal(expectedTier, FolderCompletionTier.For(completionPercent));

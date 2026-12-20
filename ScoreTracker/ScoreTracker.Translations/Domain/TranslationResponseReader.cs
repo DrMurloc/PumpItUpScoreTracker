@@ -3,16 +3,6 @@ using ScoreTracker.Translations.Contracts;
 
 namespace ScoreTracker.Translations.Domain;
 
-/// <summary>
-///     Turns the two model responses into records.
-///     <para>
-///         Both calls are made under a JSON schema, so a malformed response is not a case to
-///         recover from — it means the request went out without its schema, or the adapter
-///         returned something other than the model's text. Either is a bug in the calling code,
-///         and throwing names it immediately instead of producing a translation with silently
-///         empty fields.
-///     </para>
-/// </summary>
 internal static class TranslationResponseReader
 {
     public static PivotResult ReadPivot(string json)
@@ -40,9 +30,6 @@ internal static class TranslationResponseReader
     {
         using var document = Parse(json, "fan-out");
 
-        // Last wins on a repeated locale. The schema constrains the values but not the array's
-        // uniqueness, and one malformed-but-plausible response must not turn four good renderings
-        // into a failed text.
         var translations = new Dictionary<string, string>();
         foreach (var entry in Require(document.RootElement, "translations", "fan-out").EnumerateArray())
             translations[Text(entry, "locale", "fan-out translation")] = Text(entry, "text", "fan-out translation");

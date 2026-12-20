@@ -21,10 +21,6 @@
 @using ScoreTracker.Web.Services.Theming
 <PageTitle>@L["Titles"]</PageTitle>
 
-@* Titles are ladders — a folder tier, a skill track, a plate family, a mix's boss pair — so
-   the page draws one rail per ladder rather than one row per title. See
-   docs/design/titles-overhaul.md. *@
-
 @if (_loading)
 {
     <div class="title-skeleton">
@@ -36,11 +32,6 @@
 }
 else if (_ladder != TitleLadderAvailability.Available)
 {
-    @* Titles are per-mix and a title's name is its key, so this page cannot fall back to
-       another mix's ladder the way the Pumbility and Official frames fall back to Phoenix —
-       showing Phoenix rungs to a Prime 2 player would be showing them someone else's game.
-       Which of the two sentences it is matters: Prime 2 awarded titles and simply has no
-       ladder here, while everything older never had them at all. *@
     <MixUnavailableNotice Mix="_currentMix" Subject="@L["Titles"]"
                           Kind="@(_ladder == TitleLadderAvailability.NotYetBuilt
                                     ? MixUnavailableNotice.NoticeKind.NotYetBuilt
@@ -127,8 +118,6 @@ else
                             <div class="title-rail-track">
                                 @foreach (var rung in rail.Rungs)
                                 {
-                                    @* A boss cell IS a chart, so it carries the chart's art; every other
-                                       rail keeps its plain pips. *@
                                     var art = section.Section == TitleSection.BossBreakers ? ChartFor(rung) : null;
                                     <TitleRungPip Rung="rung" Chart="art"
                                                   WideLabel="@(art == null ? WideLabelFor(rail, rung) : ArtLabelFor(rail, rung))"
@@ -169,8 +158,6 @@ else
                        TrackedPlayers="_trackedPlayers" OnClosed="Deselect"
                        Chart="ChartFor(_selected)" Best="BestFor(_selected)" OnOpenChart="OpenChart"></TitleDetailDrawer>
 
-    @* Opens over the drawer and leaves it where it was: closing the dialog returns to the title
-       the player was reading. *@
     <ChartDetailsDialog @bind-Visible="_detailsOpen" Chart="_detailsChart" Mix="_currentMix"></ChartDetailsDialog>
 }
 
@@ -214,8 +201,6 @@ else
         _currentMix = await UiSettings.GetSelectedMix();
         _ladder = TitleLadders.For(_currentMix);
         _currentUserId = CurrentUser.IsLoggedIn ? CurrentUser.User.Id : null;
-        // No ladder means nothing below has anything to read; the rarity and holder queries
-        // would each go to the database to come back empty.
         if (_ladder != TitleLadderAvailability.Available)
         {
             _loading = false;
@@ -233,7 +218,6 @@ else
         _official = rungs.Count(r => r.Official);
         _worn = TitleRails.WornTitle(_sections)?.Title;
 
-        // Only a mix with chart titles reads the catalog and the player's records — XX has none.
         if (progress.Any(p => p.Title is ISpecificChartTitle))
         {
             var charts = await Mediator.Send(new GetChartsQuery(_currentMix));
@@ -277,7 +261,6 @@ else
                || (rung.Title.Ladder?.ToString().Contains(needle, StringComparison.OrdinalIgnoreCase) ?? false);
     }
 
-    /// <summary>A rail survives filtering when any of its rungs does; it never renders half-empty.</summary>
     private IReadOnlyList<TitleRailRow> VisibleRails(TitleSectionRows section)
     {
         if (_filter == null && string.IsNullOrWhiteSpace(_search)) return section.Rails;
@@ -290,16 +273,11 @@ else
         return section.OneOffs.Where(Matches).ToArray();
     }
 
-    /// <summary>
-    ///     A rung shows its number unless the rail is short enough that a name fits, or the
-    ///     rung's own name is the point — a capstone, a plate tier, a PUMBILITY gem.
-    /// </summary>
     private string? WideLabelFor(TitleRailRow rail, TitleRung rung)
     {
         if (rail.Rungs.Count > 8 && rung.Rung <= 10) return null;
 
         var name = rung.Title.Name.ToString();
-        // "[BRACKET] EXPERT" reads as EXPERT once the rail already says BRACKET.
         var trimmed = name.Replace($"[{rail.Name}]", string.Empty).Replace(rail.Name.ToString(), string.Empty).Trim();
         if (trimmed.StartsWith('(') && trimmed.EndsWith(')')) trimmed = trimmed[1..^1];
         return string.IsNullOrWhiteSpace(trimmed) ? name : trimmed;
@@ -317,10 +295,6 @@ else
         _ => L["One-offs"]
     };
 
-    /// <summary>
-    ///     The rung opens the drawer, and its rail travels with it: the drawer needs the whole
-    ///     ladder to tell who is standing on this rung from who has climbed past it.
-    /// </summary>
     private void Select(TitleRung rung)
     {
         _selected = rung;
@@ -342,11 +316,6 @@ else
     private RecordedPhoenixScore? BestFor(TitleRung? rung) =>
         ChartFor(rung) is { } chart && _bestByChart.TryGetValue(chart.Id, out var best) ? best : null;
 
-    /// <summary>
-    ///     A boss cell with its chart's art says which of the era's charts it is in one word — the
-    ///     stepball beside it already says the level. An era with one boss keeps "BOSS BREAKER",
-    ///     there being nothing to tell apart.
-    /// </summary>
     private string ArtLabelFor(TitleRailRow rail, TitleRung rung)
     {
         var label = WideLabelFor(rail, rung) ?? rung.Title.Name.ToString();

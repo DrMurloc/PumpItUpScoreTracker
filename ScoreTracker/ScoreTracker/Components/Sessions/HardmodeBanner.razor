@@ -9,12 +9,6 @@
 @inject ICurrentUserAccessor CurrentUser
 @inject IUiSettingsAccessor UiSettings
 
-@* The one-time Hardmode advert at the top of your own Sessions page (docs/design/
-   hardmode-leaderboard.md D31). It shows only while Hardmode is off, only on Phoenix 2, and only
-   to the page's owner — a visitor has nothing to switch on here. The × hides it for good, and
-   switching Hardmode on retires it too. The standing it quotes is real, because the Hardmode
-   number keeps counting while the switch is off (D30). Renders nothing until everything it
-   depends on has been read, so a dismissed banner never flashes on the way in. *@
 @if (_standing != null)
 {
     <div class="mom-callout hmd-callout" data-testid="hardmode-banner">
@@ -61,19 +55,16 @@
 }
 
 @code {
-    /// <summary>Set once the owner closes the banner. Its presence is the whole "already dismissed" test.</summary>
     public const string DismissedKey = "Sessions__HardmodeBannerDismissed";
 
     private const int PoolSize = 50;
 
-    /// <summary>Whose Sessions page this is. The banner speaks only to them.</summary>
     [Parameter] public Guid OwnerId { get; set; }
 
     private HardmodeStandingRecord? _standing;
 
     protected override async Task OnInitializedAsync()
     {
-        // Cheapest refusals first: a visitor and a Phoenix 1 viewer cost no settings read at all.
         if (!CurrentUser.IsLoggedIn || CurrentUser.User.Id != OwnerId) return;
         if (await UiSettings.GetSelectedMix() != MixEnum.Phoenix2) return;
         if (await UiSettings.GetSetting(DismissedKey) is not null) return;

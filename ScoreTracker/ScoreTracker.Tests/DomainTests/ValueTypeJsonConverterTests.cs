@@ -16,8 +16,6 @@ public sealed class ValueTypeJsonConverterTests
         return options;
     }
 
-    // ---- Name ----
-
     [Fact]
     public void NameConverterRoundTripsAValidName()
     {
@@ -39,8 +37,6 @@ public sealed class ValueTypeJsonConverterTests
             () => JsonSerializer.Deserialize<Name>("\"\"", options));
     }
 
-    // ---- LevelBucket ----
-
     [Fact]
     public void LevelBucketConverterRoundTripsAValidBucket()
     {
@@ -53,8 +49,6 @@ public sealed class ValueTypeJsonConverterTests
         Assert.Equal("\"S20\"", json);
         Assert.Equal(original.ToString(), roundTripped.ToString());
     }
-
-    // ---- PhoenixScore ----
 
     [Fact]
     public void PhoenixScoreConverterRoundTripsScoreAsInteger()
@@ -77,8 +71,6 @@ public sealed class ValueTypeJsonConverterTests
             () => JsonSerializer.Deserialize<PhoenixScore>("1500000", options));
     }
 
-    // ---- Rating ----
-
     [Fact]
     public void RatingConverterRoundTripsRatingAsInteger()
     {
@@ -100,13 +92,6 @@ public sealed class ValueTypeJsonConverterTests
             () => JsonSerializer.Deserialize<Rating>("-1", options));
     }
 
-    // ---- The converter travels with the type ----
-
-    // Each of these wraps a private field and exposes no public member, so an options bag that
-    // has NOT been handed the converter writes {} and reads back default -- silently. The
-    // [JsonConverter] attribute on the type is what makes an un-configured serializer (MassTransit's,
-    // for one) round-trip the value; ArchitectureTests/BusMessageSerializationTests holds the line
-    // for the messages themselves.
     [Theory]
     [InlineData(typeof(Name))]
     [InlineData(typeof(PhoenixScore))]

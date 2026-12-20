@@ -9,13 +9,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.PlayerProgress.Application;
 
-/// <summary>
-///     Rebuilds <see cref="ScoreHighlightsCapturedEvent" />s from the persisted highlight + milestone
-///     tables so the community feed can be backfilled without re-importing scores. One event per
-///     (user, mix, session). The highlight table stores neither score nor plate, so each highlighted
-///     chart is enriched from the player's current best — that gives the score the feed shows and the
-///     plate the policy needs to detect PGs (one best-scores read per user, admin one-shot). Read-only.
-/// </summary>
 internal sealed class GetRecentHighlightEventsHandler
     : IRequestHandler<GetRecentHighlightEventsQuery, IEnumerable<ScoreHighlightsCapturedEvent>>
 {
@@ -41,7 +34,6 @@ internal sealed class GetRecentHighlightEventsHandler
             .GroupBy(m => (m.UserId, m.Mix, Session: m.Record.SessionId!.Value))
             .ToDictionary(g => g.Key, g => g.ToArray());
 
-        // Current best per (user, mix) — the highlight table has no score/plate, so enrich from it.
         var bestByUserMix = new Dictionary<(Guid UserId, MixEnum Mix), IReadOnlyDictionary<Guid, RecordedPhoenixScore>>();
         foreach (var (userId, mix) in highlightsBySession.Keys.Select(k => (k.UserId, k.Mix)).Distinct())
             bestByUserMix[(userId, mix)] = (await _scores.GetBestScores(mix, userId, cancellationToken))
@@ -72,7 +64,6 @@ internal sealed class GetRecentHighlightEventsHandler
                 .Concat(ms.Select(m => m.Record.OccurredAt))
                 .Max();
 
-            // EventId = SessionId keeps the backfill idempotent across re-runs.
             events.Add(new ScoreHighlightsCapturedEvent(key.Session, occurredAt, key.UserId, key.Mix,
                 key.Session, changes, milestones, Array.Empty<TitleProgressDelta>()));
         }

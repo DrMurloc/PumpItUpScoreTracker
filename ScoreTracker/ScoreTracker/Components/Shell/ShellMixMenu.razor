@@ -3,19 +3,11 @@
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.Web.Services
 
-@* The mix switcher: it changes the whole site's data context, so it lives in the shell header
-   like an org switcher. The primary trio up front, and the 28 legacy mixes grouped into the
-   collections the community actually thinks in (docs/design/legacy-mixes.md) — a flat list of
-   28 was unusable. Native <details> carries the two-level disclosure, so the whole menu works
-   with no circuit. Selecting a mix hits /Mix/Set and reloads the current page. *@
 <div class="shell-menu" data-menu>
     <button type="button" class="mix-pill mr-3" title=@L["Mix"] data-menu-activator aria-haspopup="true" aria-expanded="false">
         <i class="mix-dot"></i>@Model.CurrentMix.GetName()
     </button>
     <div class="shell-menu-panel" data-menu-panel>
-        @* Each primary row leads with the game's own wordmark (owner, 2026-09-22): the arcade
-           logos and RISE's, from wwwroot/img/mixes/. The Arcade Station has no mark of its own,
-           so it wears RISE's and the name tells the two apart. Legacy rows stay text. *@
         @foreach (var mix in Primary)
         {
             <ShellMenuItem Href="@SetMixHref(mix)" FullLoad="true">
@@ -56,9 +48,6 @@
         .OrderByDescending(m => m.DisplayOrder())
         .ToArray();
 
-    // Newest collection first; newest mix first within each — matching the picker's
-    // recency ordering everywhere else. Labels are localization keys (proper nouns
-    // pass through unchanged in most locales).
     private static readonly (string Label, MixEnum[] Mixes)[] Collections =
     {
         ("Prime", new[] { MixEnum.Prime2, MixEnum.Prime }),
@@ -81,7 +70,6 @@
     private string SetMixHref(MixEnum mix) =>
         $"/Mix/Set?mix={mix}&redirectUrl={HttpUtility.UrlEncode(Model.ReturnUrl)}";
 
-    /// <summary>The wordmark a primary row leads with; the Arcade Station wears RISE's.</summary>
     public static string LogoFor(MixEnum mix) => mix switch
     {
         MixEnum.RiseArcade => "/img/mixes/rise.png",

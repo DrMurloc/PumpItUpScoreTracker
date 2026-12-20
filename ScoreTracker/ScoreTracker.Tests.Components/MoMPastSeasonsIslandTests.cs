@@ -19,11 +19,6 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The Past-seasons dialog (docs/design/march-of-murlocs.md §11.8, D35): every season newest
-///     first, one line per board with the count, the winner and your own result in words; each
-///     row one link into that season's page. It loads on first open, never before.
-/// </summary>
 public sealed class MoMPastSeasonsIslandTests : ComponentTestBase
 {
     private static readonly User Kim = new(Guid.NewGuid(), Name.From("김재현"), true, null,
@@ -77,6 +72,7 @@ public sealed class MoMPastSeasonsIslandTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-023")]
     public async Task OpeningListsEverySeasonWithWinnersAndYourResultInWords()
     {
         var cut = RenderIsland();
@@ -103,6 +99,7 @@ public sealed class MoMPastSeasonsIslandTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-023")]
     public async Task AVisitorSeesNoResultLine()
     {
         CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(false);

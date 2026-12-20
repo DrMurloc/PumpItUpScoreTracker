@@ -7,10 +7,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     The bands the Breakdown card's comparisons are drawn from (docs/design/pumbility-overhaul.md
-///     D68): the merged ladder's gems and their levels, and the typed ladders' rungs.
-/// </summary>
 public sealed class PumbilityBandTests
 {
     [Fact]
@@ -33,7 +29,6 @@ public sealed class PumbilityBandTests
     [Fact]
     public void AMergedLevelKnowsTheGemAroundIt()
     {
-        // The owner's own pool on 2026-09-11.
         var level = PumbilityBand.LevelOf(MixEnum.Phoenix2, PumbilityPool.Total, 17_738.06);
         Assert.NotNull(level);
         Assert.Equal("[P.B] DIAMOND LV.4", level!.Name.ToString());
@@ -68,6 +63,7 @@ public sealed class PumbilityBandTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-008")]
     public void EveryLadderIsContiguousFromItsFloorToItsRoof()
     {
         foreach (var pool in new[] { PumbilityPool.Total, PumbilityPool.Singles, PumbilityPool.Doubles })
@@ -96,7 +92,6 @@ public sealed class PumbilityBandTests
     public void ASavedChoiceIsFoundByName()
     {
         Assert.Equal(17_600, PumbilityBand.ByName(MixEnum.Phoenix2, PumbilityPool.Total, "[P.B] DIAMOND LV.4")!.Floor);
-        // A gem is a band a viewer can pin too, even though it is not one of the levels.
         Assert.Equal(17_000, PumbilityBand.ByName(MixEnum.Phoenix2, PumbilityPool.Total, "[P.B] DIAMOND")!.Floor);
         Assert.Equal(17_500, PumbilityBand.ByName(MixEnum.Phoenix2, PumbilityPool.Singles, "[S] EXPERT LV.1")!.Floor);
         Assert.Null(PumbilityBand.ByName(MixEnum.Phoenix2, PumbilityPool.Singles, "[P.B] DIAMOND"));
@@ -104,6 +99,7 @@ public sealed class PumbilityBandTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-008")]
     public void TwentyFiveIsWhatALevelOwesBeforeItIsReadOverItsGem()
     {
         Assert.Equal(25, PumbilityBand.MinimumForLevel);

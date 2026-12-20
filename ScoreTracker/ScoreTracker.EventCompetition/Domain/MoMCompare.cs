@@ -2,13 +2,6 @@ using ScoreTracker.EventCompetition.Contracts;
 
 namespace ScoreTracker.EventCompetition.Domain;
 
-/// <summary>
-///     The chart-level half of Compare (§11.3): both modes list the charts the two sessions
-///     have in common. A total says who won; this says where. Same-board rows lead with the
-///     worst gap, a season comparison with the biggest gain — the caller picks with
-///     <paramref name="worstFirst" />. A chart appears at most once per session (no repeats
-///     on a board), so the join is one-to-one.
-/// </summary>
 internal static class MoMCompare
 {
     public static IReadOnlyList<MoMSharedChart> Shared(IReadOnlyList<MoMSessionChart> mine,

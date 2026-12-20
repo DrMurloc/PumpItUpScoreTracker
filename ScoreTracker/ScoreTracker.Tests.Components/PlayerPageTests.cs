@@ -27,11 +27,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The player page: it goes home when the profile read says no, shows the official card only
-///     for a linked account, compares only when a signed-in viewer is looking at someone else, and
-///     wears the level gem only on Phoenix 2.
-/// </summary>
 public sealed class PlayerPageTests : ComponentTestBase
 {
     private static readonly Guid TargetId = Guid.NewGuid();
@@ -55,7 +50,6 @@ public sealed class PlayerPageTests : ComponentTestBase
         Mediator.Setup(m => m.Send(It.IsAny<GetPlayerHeadToHeadQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new RivalHeadToHeadRecord(new HeadToHeadSubject(TargetId, "Reno", null), 0, 0, 0,
                 Array.Empty<RivalHeadToHeadRow>()));
-        // The page's loading state is a PatienceCard, which draws a phrase through the RNG seam.
         Services.AddSingleton(new Mock<IRandomNumberGenerator>().Object);
     }
 
@@ -84,6 +78,7 @@ public sealed class PlayerPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYER-002")]
     public void ADeniedOrMissingPlayerGoesHome()
     {
         GivenViewer(Guid.NewGuid());
@@ -97,6 +92,10 @@ public sealed class PlayerPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYER-001")]
+    [Trait("Verifies", "PLAYER-005")]
+    [Trait("Verifies", "PLAYER-006")]
+    [Trait("Verifies", "PLAYER-007")]
     public void TheHeroShowsThePlayerAndBothCompetitiveLevelsNeverTheOverall()
     {
         GivenViewer(Guid.NewGuid());
@@ -109,11 +108,12 @@ public sealed class PlayerPageTests : ComponentTestBase
         Assert.Contains("22.05", cut.Markup);
         Assert.Contains("Competitive Level", cut.Markup);
         Assert.DoesNotContain("Official Top", cut.Markup);
-        // The Phoenix 2 gem sits beside the number.
         Assert.NotEmpty(cut.FindComponents<PumbilityLevelBadge>());
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYER-007")]
+    [Trait("Verifies", "PLAYER-008")]
     public void ALinkedPlayerGetsTheOfficialCardWithTheBoardLink()
     {
         GivenViewer(Guid.NewGuid());
@@ -122,7 +122,6 @@ public sealed class PlayerPageTests : ComponentTestBase
 
         var cut = Render();
 
-        // Phoenix 2 boards run 300 deep; the chip says so.
         Assert.Contains("61 Official Top 300s", cut.Markup);
         Assert.Contains("/OfficialLeaderboards/Players?player=RENO", cut.Markup);
         Assert.Contains("#88", cut.Markup);
@@ -131,6 +130,7 @@ public sealed class PlayerPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYER-012")]
     public void TheHeadToHeadRendersForAnotherPlayerButNotYourself()
     {
         GivenViewer(Guid.NewGuid());
@@ -143,6 +143,8 @@ public sealed class PlayerPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYER-003")]
+    [Trait("Verifies", "PLAYER-014")]
     public void TheTagsNameTheBasisYouSeeAPrivatePlayerOn()
     {
         GivenViewer(Guid.NewGuid());
@@ -153,11 +155,11 @@ public sealed class PlayerPageTests : ComponentTestBase
 
         Assert.Contains("Seoul Pump", cut.Markup);
         Assert.Contains("rvl-tag-rival", cut.Markup);
-        // Private and not you: no Sessions link, the page's own gate for that family stays public-or-you.
         Assert.DoesNotContain($"/Player/{TargetId}/Sessions", cut.Markup);
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYER-005")]
     public void OnPhoenixThereIsNoGemAndOnXXThereAreNoPhoenixNumbers()
     {
         GivenViewer(Guid.NewGuid());
@@ -174,6 +176,8 @@ public sealed class PlayerPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYER-005")]
+    [Trait("Verifies", "PLAYER-006")]
     public void OnRiseThePumbilityTilesAndTheGemShowBesideTheCompetitiveLevels()
     {
         GivenViewer(Guid.NewGuid());
@@ -184,7 +188,6 @@ public sealed class PlayerPageTests : ComponentTestBase
         Assert.Contains("Competitive Level", cut.Markup);
         Assert.Contains("21.63", cut.Markup);
         Assert.Contains("22.05", cut.Markup);
-        // RISE's doubles folder holds its half-doubles, and the label says so.
         Assert.Contains(">HD<", cut.Markup);
         Assert.Contains("Total Rating", cut.Markup);
         Assert.Contains("17,412", cut.Markup);

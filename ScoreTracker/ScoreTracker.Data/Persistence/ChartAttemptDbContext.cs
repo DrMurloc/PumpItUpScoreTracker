@@ -94,8 +94,6 @@ public sealed class ChartAttemptDbContext : DbContext
             .Property(e => e.PlayerCount)
             .HasDefaultValue(1);
 
-        // Vertical-owned entities (ADR-001 D4). Applied last so contributions see the
-        // default schema and shared conventions.
         foreach (var contribution in _contributions) contribution.Contribute(builder);
     }
 }

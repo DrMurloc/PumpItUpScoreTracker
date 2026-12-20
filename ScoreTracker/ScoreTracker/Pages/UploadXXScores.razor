@@ -29,18 +29,12 @@
                     <br/><br/>
                     @L["After the upload, if there are some rows/charts/attempts that did not upload correctly, you will be given the option to download a list of the failed rows and the reason they failed."]
                 </p>
-                @* One CSV format, every legacy mix: scores land against the selected mix's
-                   catalog at that mix's own levels (docs/design/legacy-mixes.md). *@
                 <MudSelect T="MixEnum" Label="@L["Mix"]" @bind-Value="_targetMix" Style="max-width: 220px;">
                     @foreach (var mix in LegacyMixes)
                     {
                         <MudSelectItem Value="@mix">@mix.GetName()</MudSelectItem>
                     }
                 </MudSelect>
-                @* Off by default, because the destructive reading of an upload is the surprising
-                   one: a partial or older sheet would otherwise lower grades, flip passes to
-                   breaks, and wipe era scores typed by hand. On, the file is the authority --
-                   which is how you fix a mistake you already uploaded. *@
                 <MudSwitch T="bool" @bind-Value="_overwriteExisting" Color="Color.Primary"
                            Label="@L["Let this file replace my records"]"></MudSwitch>
                 <MudText Typo="Typo.caption" Class="mud-text-secondary">
@@ -260,8 +254,6 @@
 
     private CancellationTokenSource _currentCancellation;
 
-    // Every legacy mix shares the XX upload format; scores land against the target
-    // mix's catalog at that mix's own levels (docs/design/legacy-mixes.md).
     private static readonly MixEnum[] LegacyMixes = Enum.GetValues<MixEnum>()
         .Where(m => m.UsesLegacyScoring())
         .OrderByDescending(m => m.DisplayOrder())
@@ -269,11 +261,6 @@
 
     private MixEnum _targetMix = MixEnum.XX;
 
-    /// <summary>
-    ///     False runs LegacyBestAttemptPolicy: an upload may only raise a record, and raises the
-    ///     score and the grade independently. True overwrites, which is the only way to correct
-    ///     something downward — and was the unannounced behaviour of every upload before this.
-    /// </summary>
     private bool _overwriteExisting;
 
     protected override async Task OnInitializedAsync()
@@ -284,7 +271,6 @@
             return;
         }
 
-        // Default the target to the viewer's current mix when it's a legacy one.
         var selected = await UiSettings.GetSelectedMix();
         if (selected.UsesLegacyScoring()) _targetMix = selected;
     }
@@ -363,13 +349,6 @@
             try
             {
                 var chart = await Mediator.Send(new GetChartQuery(_targetMix, best.Chart.Song.Name,best.Chart.Level,best.Chart.Type), cancellationToken);
-                // Source is what tells the journal a bulk upload from a hand entry; the Phoenix
-                // twin passes CsvSource for the same reason. Without it every imported row reads
-                // as something the player typed, and "manual is authoritative" stops being true.
-                // The parsed era score travels. XXScoreFile reads a Score column and reports
-                // "Could not parse Score Column" when it cannot — and the call site used to
-                // hand the command a hardcoded null, so every upload silently discarded it and
-                // wiped any number already stored.
                 await Mediator.Send(new UpdateXXBestAttemptCommand(chart.Id, best.BestAttempt?.LetterGrade,
                     best.BestAttempt?.IsBroken ?? true, best.BestAttempt?.Score, Mix: _targetMix,
                     KeepBestStats: !_overwriteExisting,

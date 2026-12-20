@@ -18,8 +18,6 @@ public sealed class TitleHelpersTests
         var progress = new PhoenixTitleProgress(title);
         if (complete)
         {
-            // GetPushingTitle compares CompletionCount to CompletionRequired, not IsComplete,
-            // so push enough rating in to actually meet the bar.
             var chart = new ChartBuilder().WithLevel(level).Build();
             var attempt = new RecordedPhoenixScore(Guid.NewGuid(), 1000000, PhoenixPlate.PerfectGame, false,
                 DateTimeOffset.UtcNow);
@@ -68,8 +66,6 @@ public sealed class TitleHelpersTests
     [Fact]
     public void GetPushingTitleSortsBySameLevelByCompletionRequired()
     {
-        // Two level-20 difficulty titles with different completion requirements; the easier
-        // one is incomplete and should be the pushing target.
         var easyAtLvl20 = DifficultyProgress(20, 1000, complete: false);
         var hardAtLvl20 = DifficultyProgress(20, 5000, complete: false);
 

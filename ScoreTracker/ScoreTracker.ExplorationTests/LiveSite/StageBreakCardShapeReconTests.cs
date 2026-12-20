@@ -6,17 +6,6 @@ using Xunit.Abstractions;
 
 namespace ScoreTracker.ExplorationTests.LiveSite;
 
-/// <summary>
-///     Read-only instrument for the broken-vs-stage-broken question: what does each my_page card
-///     surface render for (a) a stage that was interrupted (life ran out, song cut short) versus
-///     (b) a stage that was played to the end but failed? The recently-played pages print
-///     "STAGE BREAK" in place of the score for (a); the redesigned best list prints a number for
-///     both. The one signal that could separate them without a judgement breakdown is the grade
-///     image — a failed-but-finished stage renders an <c>x_</c>-prefixed grade, an interrupted
-///     one has no grade to render — so this walks every best page and both recently-played pages
-///     and reports, per card, the score text, the grade image stem, whether a plate is present,
-///     and the judgement sum. Nothing here writes anywhere.
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed class StageBreakCardShapeReconTests : IClassFixture<PiuGameSessionFixture>
 {

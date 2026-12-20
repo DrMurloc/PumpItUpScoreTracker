@@ -16,11 +16,11 @@ public sealed class FolderGridTests : ComponentTestBase
         Assert.Contains("Singles", cut.Markup);
         Assert.Contains("Doubles", cut.Markup);
         Assert.Contains("CoOp", cut.Markup);
-        // Singles/Doubles show the full level range.
         Assert.True(cut.FindAll(".folder-picker-level").Count > 20);
     }
 
     [Fact]
+    [Trait("Verifies", "CATALOG-009")]
     public void SinglesTabStopsAt26_NoHarderSingleChartExistsYet()
     {
         var cut = RenderComponent<FolderGrid>(p => p.Add(x => x.InitialCategory, ChartTypeCategory.Single));
@@ -40,6 +40,7 @@ public sealed class FolderGridTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CATALOG-009")]
     public void CoOpTabShowsPlayerCountsOnly()
     {
         var cut = RenderComponent<FolderGrid>(p => p.Add(x => x.InitialCategory, ChartTypeCategory.CoOp));
@@ -48,9 +49,8 @@ public sealed class FolderGridTests : ComponentTestBase
         Assert.Equal(new[] { "2", "3", "4", "5" }, levels);
     }
 
-    // RISE is singles and half-doubles: two tabs, the second named for the one chart type its
-    // doubles folder holds, and no CoOp tab at all (docs/design/rise.md §3.1).
     [Fact]
+    [Trait("Verifies", "CATALOG-008")]
     public void RiseOffersHalfDoublesInsteadOfDoublesAndHasNoCoOpTab()
     {
         var cut = RenderComponent<FolderGrid>(p => p
@@ -65,6 +65,7 @@ public sealed class FolderGridTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CATALOG-008")]
     public void AMixWithOrdinaryDoublesStillSaysDoubles()
     {
         var cut = RenderComponent<FolderGrid>(p => p
@@ -76,7 +77,6 @@ public sealed class FolderGridTests : ComponentTestBase
         Assert.DoesNotContain(tabs, t => t.Contains("H. DOUBLE"));
     }
 
-    // A folder the mix does not have cannot be the opening tab, however the host asked.
     [Fact]
     public void AFolderTheMixDoesNotHaveIsNeverTheOpeningTab()
     {
@@ -106,7 +106,6 @@ public sealed class FolderGridTests : ComponentTestBase
             .Add(x => x.InitialCategory, ChartTypeCategory.Single)
             .Add(x => x.LevelPicked, f => picked = f));
 
-        // Switch to the Doubles tab, then pick 20 — the emit carries the tab's folder.
         await cut.FindAll(".folder-picker-types button")[1].ClickAsync(new MouseEventArgs());
         await cut.FindAll(".folder-picker-level").First(b => b.TextContent == "20")
             .ClickAsync(new MouseEventArgs());
@@ -126,7 +125,6 @@ public sealed class FolderGridTests : ComponentTestBase
     [Fact]
     public void AFolderTheHostHasNothingForRendersInertButStaysVisible()
     {
-        // Dimmed, not hidden: the holes are the map of where the change did not land.
         var cut = RenderComponent<FolderGrid>(p => p
             .Add(x => x.InitialCategory, ChartTypeCategory.Double)
             .Add(x => x.IsMissing, (c, l) => !(c == ChartTypeCategory.Double && l == 21)));
@@ -156,7 +154,6 @@ public sealed class FolderGridTests : ComponentTestBase
             .Add(x => x.InitialCategory, ChartTypeCategory.Single)
             .Add(x => x.IsMissing, (c, _) => c != ChartTypeCategory.Double));
 
-        // Doubles goes above 26; landing there proves the dead Singles tab was skipped.
         var levels = cut.FindAll(".folder-picker-level").Select(b => int.Parse(b.TextContent)).ToArray();
         Assert.True(levels.Max() > 26);
     }

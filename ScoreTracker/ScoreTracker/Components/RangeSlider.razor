@@ -2,27 +2,6 @@
 @implements IAsyncDisposable
 @inject IJSRuntime JSRuntime
 
-@* Dual-thumb range (docs/design/randomizer-overhaul.md): the primary way to say
-   "S16–S18" — two drags instead of a wall of switches. The working range prints beside
-   the label so the fill is never the only channel (rule 8). Two overlaid native range
-   inputs; thumbs alone take pointer events. Gap-y level sets live under Advanced.
-
-   This is the site's only range slider — MudBlazor ships MudSlider but no range variant,
-   and an unknown component name is a Razor *warning*, so a stray <MudRangeSlider> renders
-   as an inert tag that looks right and does nothing. Anything wanting two thumbs comes
-   here. Non-integer scales ride the track as integers and format back through Format.
-
-   **The drag belongs to the browser.** Blazor renders the *committed* range and hears one
-   change per release; range-slider.js paints the fill and the readout from the inputs' own
-   values in between. Rendering the live value instead put the thumb's position on the wire:
-   the server answers each input event with a value one latency old, Blazor writes it back
-   onto the input, and the thumb is yanked backwards under the finger for as long as the drag
-   lasts. Nothing on a circuit is fast enough to fix that — the drag has to leave the wire.
-
-   **Thumbs cross and swap ends** rather than stopping at each other. Clamping was the same
-   yank by another name, and two thumbs parked on the same value could not be separated at
-   all: the max input is second in the DOM so it wins every overlap, and clamping it against
-   a coincident min left it nowhere to go. Crossing, the pair sorts on release instead. *@
 <div class="range-slider @(Disabled ? "range-slider-disabled" : string.Empty)" @ref="_root"
      data-range-slider data-range-min="@Min" data-range-max="@Max" data-range-step="@Step"
      data-range-prefix="@Prefix" data-range-labels="@_labels">
@@ -53,7 +32,6 @@
 
     [Parameter] public string Label { get; set; } = string.Empty;
 
-    /// <summary>Display prefix for values and ticks ("S", "D"); not part of the data.</summary>
     [Parameter] public string Prefix { get; set; } = string.Empty;
 
     [Parameter] public int Min { get; set; } = 1;
@@ -70,23 +48,12 @@
 
     [Parameter] public bool Disabled { get; set; }
 
-    /// <summary>Track granularity. Coarse steps keep a 3,000-note span from being a pixel hunt.</summary>
     [Parameter] public int Step { get; set; } = 1;
 
-    /// <summary>
-    ///     How a position reads to a human, when the number on the track is not it. The
-    ///     track is integers because that is what a range input steps in, so a scale that
-    ///     needs a fraction rides as tenths and formats back — 107 on the track, "10.7" on
-    ///     the page. Default is the value itself behind <see cref="Prefix" />.
-    /// </summary>
     [Parameter] public Func<int, string>? Format { get; set; }
 
     private string Text(int value) => Format?.Invoke(value) ?? $"{Prefix}{value}";
 
-    /// <summary>
-    ///     Replaces the computed "min – max" readout. A filter that spans its whole extent
-    ///     is not filtering, and reads better saying so ("Any") than reciting both ends.
-    /// </summary>
     [Parameter] public string? ValueText { get; set; }
 
     private ElementReference _root;
@@ -96,10 +63,6 @@
         ? L["Off"]
         : ValueText ?? $"{Text(ValueMin)} – {Text(ValueMax)}";
 
-    // A thumb's centre travels between half a thumb in from each end, never the full box, so
-    // the fill measures against that inset too — otherwise its edge drifts up to half a thumb
-    // away from the thumb it is supposed to end at, and the drift changes as you drag. The
-    // tick rail already sits on the same inset (its margin is half a thumb).
     private string FillStyle =>
         $"left:calc(var(--range-thumb) / 2 + {Fraction(ValueMin)} * (100% - var(--range-thumb)));"
         + $"right:calc(100% - var(--range-thumb) / 2 - {Fraction(ValueMax)} * (100% - var(--range-thumb)))";
@@ -114,7 +77,6 @@
         return Max == Min ? 0 : (value - Min) * 100.0 / (Max - Min);
     }
 
-    // Ends plus quarter points, deduplicated for small ranges.
     private IEnumerable<int> Ticks
     {
         get
@@ -124,10 +86,6 @@
         }
     }
 
-    // The readout's wording is C#'s, mid-drag included: a scale that formats (a clock, a
-    // grade, a tier name) hands down its label for every step it can stop on, so the script
-    // painting the drag never re-implements a format. Plain scales need no table — the script
-    // can put Prefix in front of a number itself.
     private string? _labels;
     private (int Min, int Max, int Step, bool Formatted) _labelKey;
 
@@ -146,8 +104,6 @@
 
         var step = Math.Max(1, Step);
         var stops = (Max - Min) / step;
-        // A scale fine enough to need thousands of stops would cost more to send than the
-        // readout is worth; the script falls back to the bare number.
         if (stops < 0 || stops > 2000) return null;
 
         var labels = new string[stops + 1];
@@ -167,8 +123,6 @@
         }
         catch (JSException)
         {
-            // Without the script the fill and readout simply wait for the release instead of
-            // following the thumb. The control still filters; it is not worth a failed render.
         }
     }
 
@@ -193,9 +147,6 @@
         ValueMin = low;
         ValueMax = high;
 
-        // A crossed drag moves both ends, and each end is its own callback — so the caller
-        // holds half the new range for one round trip. Publish the widening end first: a
-        // moment of too many results reads better than a moment of none.
         if (low < wasMin)
         {
             await Publish(ValueMinChanged, low, low != wasMin);
@@ -223,7 +174,6 @@
         }
         catch (JSDisconnectedException)
         {
-            // The circuit went first — the browser has already dropped the module with the page.
         }
     }
 }

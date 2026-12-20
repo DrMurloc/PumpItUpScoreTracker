@@ -27,10 +27,6 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Api;
 
-/// <summary>
-///     The /Charts/Export.csv UI-support endpoint. Deliberately OUTSIDE the api/* wire
-///     contract — these are behavior facts (hygiene, auth gating, shapes), not goldens.
-/// </summary>
 public sealed class ChartsExportControllerTests
 {
     private readonly Mock<IMediator> _mediator = new();
@@ -70,7 +66,6 @@ public sealed class ChartsExportControllerTests
         return controller;
     }
 
-    /// <summary>The file as a reader would decode it: the byte-order mark is consumed, not kept.</summary>
     private static string Content(IActionResult result)
     {
         var bytes = Assert.IsType<FileContentResult>(result).FileContents;
@@ -79,6 +74,7 @@ public sealed class ChartsExportControllerTests
     }
 
     [Fact]
+    [Trait("Verifies", "EXPORT-005")]
     public async Task TheFilteredSetExportsUnpagedWithStableHeaders()
     {
         var result = await BuildController("?LevelMin=19&Columns=Song,Level,Mix").Export(CancellationToken.None);
@@ -90,21 +86,17 @@ public sealed class ChartsExportControllerTests
     }
 
     [Fact]
+    [Trait("Verifies", "EXPORT-011")]
     public async Task FormulaInjectionAndQuotingAreEscaped()
     {
         var result = await BuildController("?Columns=Song").Export(CancellationToken.None);
 
         var lines = Content(result).TrimEnd().Split('\n');
-        // The =-led name gets the apostrophe guard, and the whole field quotes because of
-        // its comma and embedded quotes.
         Assert.Equal("\"'=SUM(A1), \"\"Danger\"\"\"", lines[1].TrimEnd());
     }
 
-    /// <summary>
-    ///     Excel opens a CSV in the system codepage unless the file starts with the UTF-8 mark,
-    ///     and a downloaded file has lost the response headers by the time Excel sees it.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "EXPORT-012")]
     public async Task TheFileIsUtf8WithAByteOrderMark()
     {
         _mediator.Setup(m => m.Send(It.IsAny<SearchChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -121,6 +113,8 @@ public sealed class ChartsExportControllerTests
     }
 
     [Fact]
+    [Trait("Verifies", "EXPORT-008")]
+    [Trait("Verifies", "EXPORT-011")]
     public async Task ASongNameWithACommaReadsBackAsOneField()
     {
         _mediator.Setup(m => m.Send(It.IsAny<SearchChartsQuery>(), It.IsAny<CancellationToken>()))
@@ -140,6 +134,7 @@ public sealed class ChartsExportControllerTests
     }
 
     [Fact]
+    [Trait("Verifies", "EXPORT-007")]
     public async Task AnonymousCallersHaveMyColumnsSilentlyDropped()
     {
         var result = await BuildController("?Columns=Song,MyPhoenixScore").Export(CancellationToken.None);
@@ -148,6 +143,7 @@ public sealed class ChartsExportControllerTests
     }
 
     [Fact]
+    [Trait("Verifies", "EXPORT-009")]
     public async Task SignedInCallersExportTheirLinkedMixState()
     {
         _currentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
@@ -163,6 +159,7 @@ public sealed class ChartsExportControllerTests
     }
 
     [Fact]
+    [Trait("Verifies", "EXPORT-007")]
     public async Task ColumnsWriteInRegistryOrderRegardlessOfRequestOrder()
     {
         _currentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
@@ -174,17 +171,12 @@ public sealed class ChartsExportControllerTests
 
         var lines = Content(result).TrimEnd().Split('\n').Select(l => l.TrimEnd()).ToArray();
         Assert.Equal(2, lines.Length);
-        // Registry order, not the order the caller asked in — stable files.
         Assert.Equal("Level,Mix,MyPhoenixScore", lines[0]);
         Assert.Equal("19,Phoenix,950000", lines[1]);
     }
 
-    /// <summary>
-    ///     The fixture is a D19 AAA on a 125-second Arcade chart. Phoenix prices that at
-    ///     LevelRatings[19] x the AAA modifier, with no time adjustment — the number the
-    ///     /Pumbility pool would give the same record.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "EXPORT-009")]
     public async Task PumbilityPricesTheRecordWithTheMixFormula()
     {
         _currentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
@@ -201,6 +193,7 @@ public sealed class ChartsExportControllerTests
     }
 
     [Fact]
+    [Trait("Verifies", "EXPORT-009")]
     public async Task PlayCountReadsTheJournalOnPhoenix2Only()
     {
         var user = Guid.NewGuid();
@@ -220,12 +213,8 @@ public sealed class ChartsExportControllerTests
         Assert.Equal("7", lines[1]);
     }
 
-    /// <summary>
-    ///     Phoenix's journal is mostly 2026-06 backfill — one row per record — so a count there
-    ///     would read 1 for a chart played two hundred times. The column is not offered, and
-    ///     the journal is not read at all.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "EXPORT-007")]
     public async Task PlayCountIsNotOfferedOnPhoenixAndCostsNoRead()
     {
         _currentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
@@ -239,13 +228,8 @@ public sealed class ChartsExportControllerTests
             Times.Never);
     }
 
-    /// <summary>
-    ///     A bundle is not a column: one key expands to its whole family. Headers come from the
-    ///     CATALOG's names rather than the filtered set's, so two exports of different filters
-    ///     agree about the header row, and a chart missing a metric leaves the cell empty
-    ///     rather than shifting the row.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "EXPORT-010")]
     public async Task APiuCenterBundleExpandsToItsWholeFamilyFromTheCatalog()
     {
         var chartId = Guid.NewGuid();
@@ -270,7 +254,6 @@ public sealed class ChartsExportControllerTests
         var result = await BuildController("?Columns=Level,ChartAnalysis").Export(CancellationToken.None);
 
         var lines = Content(result).TrimEnd().Split('\n').Select(l => l.TrimEnd()).ToArray();
-        // Ordinal-sorted family, prefixed, with data_version and nps never exported.
         Assert.Equal("Level,pc:difficulty_prediction,pc:last_segment_is_peak,pc:sustain_time,pc:time_under_tension",
             lines[0]);
         Assert.Equal("19,18.42,,61,", lines[1]);
@@ -286,14 +269,13 @@ public sealed class ChartsExportControllerTests
     }
 
     [Fact]
+    [Trait("Verifies", "EXPORT-007")]
     public async Task PumbilityIsNotOfferedOnALegacyMixWhereItHasNoFormula()
     {
         _currentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
         _currentUser.SetupGet(c => c.User).Returns(new User(
             Guid.NewGuid(), "Tester", true, null, new Uri("https://piu.test/a.png"), null));
 
-        // PumbilityScoring throws outside the Phoenix family, so the scope has to drop the
-        // column rather than the endpoint 500 on a saved setting naming it.
         var result = await BuildController("?Mix=XX&Columns=Song,Pumbility").Export(CancellationToken.None);
 
         Assert.Equal("Song", Content(result).Split('\n')[0].TrimEnd());

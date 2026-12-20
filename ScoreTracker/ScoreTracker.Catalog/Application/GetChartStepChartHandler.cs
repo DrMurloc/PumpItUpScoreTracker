@@ -5,11 +5,6 @@ using ScoreTracker.Catalog.Domain;
 
 namespace ScoreTracker.Catalog.Application;
 
-/// <summary>
-///     Decodes the banked payload behind the per-chart cache and projects the asking mix's
-///     view. Every nothing — never banked, unreadable payload, no verdict for the mix,
-///     Excluded — answers null, one shape for "no section renders".
-/// </summary>
 internal sealed class GetChartStepChartHandler(IChartStepChartRepository stepCharts)
     : IRequestHandler<GetChartStepChartQuery, ChartStepChartRecord?>
 {

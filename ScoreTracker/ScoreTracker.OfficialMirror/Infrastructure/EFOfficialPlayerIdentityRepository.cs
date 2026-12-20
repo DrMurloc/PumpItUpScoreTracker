@@ -18,8 +18,6 @@ internal sealed class EFOfficialPlayerIdentityRepository : IOfficialPlayerIdenti
     public async Task<string> LinkPlayer(MixEnum mix, string username, Guid userId, DateTimeOffset seenAt,
         CancellationToken ct)
     {
-        // The account page renders the tag with a space ("TAG #1234"); boards render it
-        // without. Normalizing here keeps the import link on the same row the sweep writes.
         username = OfficialPlayerTag.Normalize(username);
         await using var database = await _factory.CreateDbContextAsync(ct);
         var mixId = MixIds.For(mix);
@@ -63,9 +61,6 @@ internal sealed class EFOfficialPlayerIdentityRepository : IOfficialPlayerIdenti
         {
             if (!existing.TryGetValue(username, out var entity))
             {
-                // A tag the crawl has never seen: this player is below every board's cut, which
-                // is exactly who the supplemented reading exists to show. LastSeenAt is set once,
-                // here, and the next sweep takes over if they ever place.
                 entity = new OfficialPlayerEntity
                 {
                     MixId = mixId, Username = username, LastSeenAt = seenAt,
@@ -76,8 +71,6 @@ internal sealed class EFOfficialPlayerIdentityRepository : IOfficialPlayerIdenti
                 continue;
             }
 
-            // An import-observed link was proved by logging into that account; this one is
-            // inferred from the tag an import wrote onto the profile. Never downgrade.
             if (entity.UserId == null)
             {
                 entity.UserId = userId;
@@ -108,9 +101,6 @@ internal sealed class EFOfficialPlayerIdentityRepository : IOfficialPlayerIdenti
         if (findings.Count == 0) return Array.Empty<RenameProposal>();
         await using var database = await _factory.CreateDbContextAsync(ct);
         var mixId = MixIds.For(mix);
-        // One live row per (old, new) pair — a replayed sweep must not stack duplicates on
-        // the desk. A vanished tag with no candidate dedupes on the old id alone, since
-        // NewPlayerId is null for every one of them.
         var oldIds = findings.Select(p => p.OldPlayerId).ToArray();
         var existingPairs = (await database.Set<OfficialPlayerRenameProposalEntity>()
                 .Where(p => p.MixId == mixId && oldIds.Contains(p.OldPlayerId))
@@ -146,17 +136,9 @@ internal sealed class EFOfficialPlayerIdentityRepository : IOfficialPlayerIdenti
         }
 
         await database.SaveChangesAsync(ct);
-        // Ids come back because the caller merges the conclusive ones straight away, and it
-        // does that through the same accept path an admin uses rather than a second copy of it.
         return written.Select(w => w.Finding with { Id = w.Entity.Id, Mix = mix }).ToArray();
     }
 
-    /// <summary>
-    ///     Unresolved findings are never capped — every one of them is work somebody has to do.
-    ///     Resolved ones are history and are capped, because the table only grows: seventeen a
-    ///     week per mix in the ordinary case, and one row per board-visible player on a week
-    ///     where the crawl returns empty boards without tripping a skip.
-    /// </summary>
     private const int ResolvedHistoryShown = 200;
 
     public async Task<IReadOnlyList<RenameProposal>> GetFindings(MixEnum mix, bool unresolvedOnly,
@@ -209,28 +191,14 @@ internal sealed class EFOfficialPlayerIdentityRepository : IOfficialPlayerIdenti
         await using var database = await _factory.CreateDbContextAsync(ct);
         await using var transaction = await database.Database.BeginTransactionAsync(ct);
 
-        // Both rows are read before anything moves. A finding can sit on the desk for weeks
-        // while other merges delete rows out from under it, and the placement table carries no
-        // foreign key on PlayerId — so re-pointing history at a player that no longer exists
-        // would commit silently and render as blank names on the boards.
         var old = await database.Set<OfficialPlayerEntity>().FirstOrDefaultAsync(p => p.Id == oldPlayerId, ct);
         var target = await database.Set<OfficialPlayerEntity>()
             .FirstOrDefaultAsync(p => p.Id == newPlayerId, ct);
         if (target == null || old == null) return MergeOutcome.PlayerGone;
 
-        // Both tags are linked, to different accounts. One human's two mirror rows in a mix
-        // carry the same account; two accounts means two people, whatever the scores say.
-        // The analyzer vetoes this before proposing, so reaching here means the desk offered a
-        // stale finding — refuse rather than fusing two accounts and dropping one link.
         if (old.UserId != null && target.UserId != null && old.UserId != target.UserId)
             return MergeOutcome.DifferentAccounts;
 
-        // Where both tags hold a row on the same board in the same snapshot, one of them has
-        // to go: they are one player now, and a board lists a player once. The PUBLISHED row
-        // always wins that contest. A supplemented row is a stand-in the account's own ledger
-        // provided for a board it never placed on, so keeping it over a real placement would
-        // erase history the crawl actually recorded — and erase it from the official reading,
-        // where the player would then be missing from a board they genuinely charted on.
         await database.Set<OfficialLeaderboardPlacementEntity>()
             .Where(p => p.PlayerId == newPlayerId && p.IsSupplemented &&
                         database.Set<OfficialLeaderboardPlacementEntity>().Any(o =>
@@ -238,8 +206,6 @@ internal sealed class EFOfficialPlayerIdentityRepository : IOfficialPlayerIdenti
                             o.LeaderboardId == p.LeaderboardId && !o.IsSupplemented))
             .ExecuteDeleteAsync(ct);
 
-        // Whatever collision survives that is the transition week — both tags published on
-        // one board — and there the new tag's row is the truth.
         await database.Set<OfficialLeaderboardPlacementEntity>()
             .Where(p => p.PlayerId == oldPlayerId &&
                         database.Set<OfficialLeaderboardPlacementEntity>().Any(n =>
@@ -257,8 +223,6 @@ internal sealed class EFOfficialPlayerIdentityRepository : IOfficialPlayerIdenti
             .Where(h => h.DethronedPlayerId == oldPlayerId)
             .ExecuteUpdateAsync(u => u.SetProperty(h => h.DethronedPlayerId, newPlayerId), ct);
 
-        // The merged player keeps any import-confirmed account link the old tag carried. The
-        // conflicting case was refused above, so this only ever fills a gap.
         if (old.UserId != null && target.UserId == null)
         {
             target.UserId = old.UserId;

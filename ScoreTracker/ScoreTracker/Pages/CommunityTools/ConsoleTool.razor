@@ -9,8 +9,6 @@
 @using ScoreTracker.Web.Services
 <PageTitle>@L["Developers"]</PageTitle>
 
-@* Identity, contact, reach, and the one destructive control on the whole console. *@
-
 <ToolConsoleFrame Section="tool" ToolId="ToolId" Context="tool">
     <div class="ct-cards">
         <ConsoleCard Title=@L["Identity"].Value Class="ct-card-wide"
@@ -30,8 +28,6 @@
             </MudGrid>
         </ConsoleCard>
 
-        @* Discord leads because it is the requirement: a linked account is what lets anyone but the
-           maker connect, and how DrMurloc reaches them. The source link is optional until listing. *@
         <ConsoleCard Title=@L["Contact & source"].Value>
             <div class="d-flex flex-column gap-2">
                 <div class="d-flex align-center gap-2">
@@ -55,8 +51,6 @@
                     <MudText Typo="Typo.body2">
                         @L["Link your Discord to let other players share their scores with this tool. It guarantees DrMurloc can contact you if anything goes wrong, for your players or for you."]
                     </MudText>
-                    @* Linking attaches the account to whoever is signed in, so an admin looking at
-                       someone else's tool is not offered it. *@
                     @if (IsMaker(tool))
                     {
                         <div>
@@ -171,7 +165,6 @@
 
     private bool IsMaker(ToolRecord tool) => CurrentUser.IsLoggedIn && CurrentUser.User.Id == tool.OwnerUserId;
 
-    /// <summary>Linking goes out to Discord and back, and lands the maker on this page again.</summary>
     private static string LinkDiscordUrl(ToolRecord tool) =>
         SignInReturnUrl.Append("/Login/Discord/Link", $"/Developers/{tool.Id}");
 
@@ -179,15 +172,8 @@
         "To use a different account, change it on your {0}.",
         CommunityToolLinks.InternalAnchor("/Account?tab=signin", L["Account page"].Value)].Value;
 
-    /// <summary>
-    ///     The page seeds its own fields rather than reading them off the frame. One extra read, and
-    ///     it keeps the frame a layout component instead of something pages reach into — and seeding
-    ///     once rather than per render is what stops a save overwriting what is half typed.
-    /// </summary>
     protected override async Task OnParametersSetAsync()
     {
-        // A visitor who is not signed in is sent to sign in by the frame; this read would refuse them
-        // before the frame got the chance.
         if (_loaded || !CurrentUser.IsLoggedIn) return;
 
         var tool = await Mediator.Send(new GetToolQuery(ToolId));
@@ -201,10 +187,6 @@
         _loaded = true;
     }
 
-    /// <summary>
-    ///     Validates everything before sending anything: these are two commands, and a throw partway
-    ///     leaves the first committed — which is the one that returns a listed tool to review.
-    /// </summary>
     private async Task Save(ToolRecord tool)
     {
         foreach (var link in new[] { _url, _repository })
@@ -225,7 +207,6 @@
         }
         catch (Exception e)
         {
-            // A domain exception's message is written for the person who tripped it.
             Snackbar.Add(e.Message, Severity.Error);
         }
         finally
@@ -262,7 +243,6 @@
 
     private static string? Blank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
-    /// <summary>A bare host like "planner.example" is the one people type, and it parses as nothing.</summary>
     private static bool IsBrowsableUrl(string value)
     {
         return Uri.TryCreate(value, UriKind.Absolute, out var uri)

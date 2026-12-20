@@ -55,6 +55,7 @@ public sealed class PeerStandingPopoverTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-019")]
     public void UnderAGradeRuleTheLineSaysHowFarToTheNextGrade()
     {
         var cut = RenderUnderAGradeRule(Full(), 989_050);
@@ -65,6 +66,7 @@ public sealed class PeerStandingPopoverTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-019")]
     public void SssPlusCountsToAPerfectGame()
     {
         var cut = RenderUnderAGradeRule(Full(), 999_420);
@@ -73,6 +75,7 @@ public sealed class PeerStandingPopoverTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-019")]
     public void TheLineShowsInEveryStateBecauseTheGlowNeedsNoPeers()
     {
         var noPeerPassed = PeerStanding.NoCohort(12, 3, Array.Empty<PeerStandingSource>());
@@ -83,6 +86,7 @@ public sealed class PeerStandingPopoverTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-019")]
     public void APeerRuleOrAPerfectGamePrintsNoLine()
     {
         Assert.Empty(RenderUnderAGradeRule(Full(), 989_050, showNextGrade: false).FindAll("[data-testid='peer-pop-next']"));
@@ -90,12 +94,12 @@ public sealed class PeerStandingPopoverTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-012")]
     public void LeadsWithThePlaceThenWhoHasNotPassedItThenOneLinePerSource()
     {
         var cut = Render(Full());
 
         Assert.Contains("#6 of 72 peers", cut.Find("[data-testid='peer-pop-head']").TextContent);
-        // 94 peers, 71 passed: 23 more have not, 5 of them broke it.
         Assert.Contains("23 more haven't passed it (5 broke)", cut.Markup);
         Assert.Equal(4, cut.FindAll("[data-testid='peer-pop-source']").Count);
         Assert.Contains("NorCal Pump", cut.Markup);
@@ -104,6 +108,7 @@ public sealed class PeerStandingPopoverTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-012")]
     public void ABoardOnlyRivalIsFootnotedWithTheMirrorsDate()
     {
         var cut = Render(Full());
@@ -113,6 +118,8 @@ public sealed class PeerStandingPopoverTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTLB-004")]
+    [Trait("Verifies", "PEERS-013")]
     public async Task ASourceLineAsksTheHostForThatSourcesOwnBoard()
     {
         PeerBoardRequest? asked = null;
@@ -126,6 +133,7 @@ public sealed class PeerStandingPopoverTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-013")]
     public void WithoutAHostToOpenBoardsTheLinesArePlainText()
     {
         var cut = Render(Full());
@@ -134,6 +142,7 @@ public sealed class PeerStandingPopoverTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-012")]
     public void NoPeerPassedItSaysSoAndCountsWhoBroke()
     {
         var none = PeerStanding.NoCohort(12, 3, new[]
@@ -148,6 +157,7 @@ public sealed class PeerStandingPopoverTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-012")]
     public void NothingTickedPointsAtTheAccountPage()
     {
         var cut = Render(null, sourcesChosen: false);
@@ -156,13 +166,8 @@ public sealed class PeerStandingPopoverTests : ComponentTestBase
         Assert.Contains("href=\"/Account?tab=peers\"", cut.Markup);
     }
 
-    /// <summary>
-    ///     Nothing has measured the score yet — the peers read is in flight, or the load that would
-    ///     have carried it was superseded. The popover must not answer a question nobody asked:
-    ///     the reporter tapped a Perfect Game and was told none of his peers had passed it
-    ///     (2026-09-06).
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "PEERS-012")]
     public void AnUnmeasuredScoreSaysSoRatherThanClaimingNobodyPassedIt()
     {
         var cut = RenderComponent<PeerStandingPopover>(p => p

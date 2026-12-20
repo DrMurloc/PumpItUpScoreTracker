@@ -1,7 +1,7 @@
 namespace ScoreTracker.Web.Dtos.ApiV2;
 
 /// <summary>
-///     The body of <c>POST api/v2/players/me/plays</c> (docs/design/rise.md §6.3): plays a tool
+///     The body of <c>POST api/v2/players/me/plays</c> (PLAYAPI-001, PLAYAPI-002, PLAYAPI-006, PLAYAPI-008, PLAYAPI-014): plays a tool
 ///     observed for the caller. <paramref name="Source" /> names the tool — one to thirty-two
 ///     letters, digits, dots, underscores or dashes — and is what the journal shows as the origin.
 ///     <paramref name="RecordBrokenAsBest" /> says whether a break on a chart the player has never
@@ -41,7 +41,7 @@ public sealed record ObservedPlayDto(
 public sealed record RecordPlaysResultDto(int Recorded, string Mix, string ScoringModel);
 
 /// <summary>
-///     The body of <c>POST api/v2/players/me/sittings/close</c> (docs/design/rise.md D25): the mix whose
+///     The body of <c>POST api/v2/players/me/sittings/close</c> (SESSION-008, PLAYAPI-016, PLAYAPI-017, PLAYAPI-018): the mix whose
 ///     open sittings end now. Required, as the mix is on the plays write.
 /// </summary>
 public sealed record CloseSittingsRequestDto(string? Mix);

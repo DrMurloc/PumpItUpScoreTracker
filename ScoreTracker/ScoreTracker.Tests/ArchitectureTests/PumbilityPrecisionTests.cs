@@ -30,14 +30,9 @@ namespace ScoreTracker.Tests.ArchitectureTests;
 /// </summary>
 public sealed class PumbilityPrecisionTests
 {
-    // A narrowing cast applied straight to a scoring call: (int)scoring.GetScore(...),
-    // (int)pumbility.GetScore(...), (int)Rating(...). This is the exact shape of every
-    // instance the 17,195/17,173 investigation turned up.
     private static readonly Regex CastOnScore =
         new(@"\((?:int|long)\)\s*(?:\w+\.)*(?:GetScore|Rating)\s*\(", RegexOptions.Compiled);
 
-    // Rounding a pool, a rating or a gain at rest. Deliberately narrow: Math.Round on a
-    // percentile or a chart level is nobody's business here.
     private static readonly Regex RoundingAPool =
         new(@"Math\.(?:Round|Floor|Truncate|Ceiling)\s*\([^;]*\b(?:[Pp]umbility|[Ss]killRating|SinglesRating|DoublesRating|CoOpRating|[Pp]ool(?:Total|Value)?|[Gg]ain)\b",
             RegexOptions.Compiled);
@@ -67,14 +62,9 @@ public sealed class PumbilityPrecisionTests
     /// </summary>
     private static readonly IReadOnlySet<string> Exempt = new HashSet<string>(StringComparer.Ordinal)
     {
-        // A stamina-tournament session score. Whole points by design (the entity, the sum and
-        // the leaderboard are all int), on a scale unrelated to a PUMBILITY pool — it only
-        // matches because both go through a ScoringConfiguration named `scoring`.
         "ScoreTracker.Domain/Models/TournamentSession.cs"
     };
 
-    // Baseline captured 2026-08-09 with the precision work landed: empty, and it should stay
-    // that way. An entry here is a value being rounded before anything has decided to show it.
     private static readonly IReadOnlyDictionary<string, int> Allowance =
         new Dictionary<string, int>();
 
@@ -109,8 +99,6 @@ public sealed class PumbilityPrecisionTests
         violations.AddRange(Allowance.Keys.Where(k => !scanned.Contains(k))
             .Select(k => $"{k}: no longer exists — remove its allowance entry"));
 
-        // An exemption pointing at a file that moved is worse than no exemption: it silently
-        // stops covering the thing it named, and nothing here would have said so.
         violations.AddRange(Exempt.Where(k => !File.Exists(Path.Combine(root, k)))
             .Select(k => $"{k}: no longer exists — repoint or remove its exemption entry"));
 

@@ -3,7 +3,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ScoreTracker.Catalog.Infrastructure.Entities
 {
-    /// <summary>Composite PK (ChartId, Source, MetricName) pinned in <see cref="Wiring.CatalogModelContribution" />.</summary>
     [Index(nameof(Source))]
     internal sealed class ChartSkillMetricEntity
     {

@@ -12,12 +12,6 @@
 @using ScoreTracker.Web.Services
 @using ScoreTracker.Web.Services.Theming
 
-@* Everything about one title. Absorbs what the old grid buried in a child row: the requirement,
-   your standing, how rare it is, and who else holds it. Holders load on open, never with the
-   page.
-
-   The selected rung IS the open state — there is no second boolean to fall out of step with it,
-   which is what let a scrim dismissal reopen itself on the page's next render. *@
 <MudLayout>
     <MudDrawer Open="@(Rung != null)" OpenChanged="OpenChanged" Anchor="Anchor.Right"
                Variant="@DrawerVariant.Temporary" Width="400px">
@@ -33,10 +27,6 @@
                 <div class="title-drawer-body">
                     @if (Chart != null)
                     {
-                        @* A title that names one chart shows the chart, as the card every other
-                           chart on the site is drawn as, and opens it the same way. Its last line
-                           is what the title asks of it, so the sentence it replaces loses nothing
-                           (docs/design/titles-overhaul.md, chart titles). *@
                         <div class="title-chart">
                             <TierListChartCard Chart="Chart" Score="Best" Passed="@(Best is { IsBroken: false })"
                                                Broke="@(Best is { IsBroken: true })" ShowToDo="false"
@@ -72,9 +62,6 @@
                     else if (IsLoggedIn && !CardSaysItAll)
                     {
                         <p class="title-label">@L["Your progress"]</p>
-                        @* A gem title's bar spans one gem (LinkLadder floors it at the rung
-                           below), so it wears that gem's level rungs — labelled, framed around
-                           the bar (docs/design/pumbility-levels.md §8). *@
                         @if (IsGemRung)
                         {
                             <PumbilityLevelTicks Mix="Mix" Floor="Rung.Title.CompletionFloor"
@@ -100,8 +87,6 @@
                             <p class="title-hint">@Rung.Progress.AdditionalNote</p>
                         }
 
-                        @* A gem rung's progress IS the viewer's pool, so their exact rung and the
-                           distance to the next cost nothing (docs/design/pumbility-levels.md §4). *@
                         @if (IsGemRung && ViewerLevel is { } standing)
                         {
                             <p class="title-label">@L["Where you stand"]</p>
@@ -121,8 +106,6 @@
 
                     @if (Suggested != null)
                     {
-                        @* How well you play moves this by up to eight levels, so it answers at
-                           three grades rather than picking one. See SuggestedTitleLevel. *@
                         <p class="title-label">@L["Suggested level"]</p>
                         <div class="title-suggest">
                             <div class="title-suggest-rows">
@@ -159,9 +142,6 @@
                     }
                     else if (IsGemRung)
                     {
-                        @* Flat level groups, strongest first, every name visible. The rung rows stay
-                           plain on purpose — the viewer's own holder row is the list's only marker,
-                           and "Where you stand" above already carries their rung. *@
                         <div class="title-lvls">
                             @foreach (var level in GemLevels)
                             {
@@ -189,8 +169,6 @@
                             }
                             @if (PoollessHolders.Count > 0)
                             {
-                                @* A titles row can outlive its stats row; these holders are real but
-                                   carry no pool to place them on a rung. *@
                                 <div class="title-lvl-holders">
                                     @foreach (var holder in PoollessHolders)
                                     {
@@ -239,7 +217,6 @@
 @code {
     [Parameter] public TitleRung? Rung { get; set; }
 
-    /// <summary>Every title on the selected rung's ladder, weakest first. Empty off a ladder.</summary>
     [Parameter] public IReadOnlyList<Name> Ladder { get; set; } = Array.Empty<Name>();
     [Parameter] public MixEnum Mix { get; set; }
     [Parameter] public bool IsLoggedIn { get; set; }
@@ -247,22 +224,14 @@
     [Parameter] public int TrackedPlayers { get; set; }
     [Parameter] public EventCallback OnClosed { get; set; }
 
-    /// <summary>The chart this title asks for, when it names exactly one; null draws the sentence.</summary>
     [Parameter] public Chart? Chart { get; set; }
 
-    /// <summary>The viewer's best on <see cref="Chart" />, painted on the card the way any chart card paints it.</summary>
     [Parameter] public RecordedPhoenixScore? Best { get; set; }
 
-    /// <summary>The card was tapped; the page owns the Chart Details dialog, so it opens it.</summary>
     [Parameter] public EventCallback<Chart> OnOpenChart { get; set; }
 
     private PhoenixLetterGrade? MinimumGrade => (Rung?.Title as ISpecificChartTitle)?.MinimumGrade;
 
-    /// <summary>
-    ///     A title one result decides could only ever print 0 / 1 beside its chart, and the card's
-    ///     own score says more than that. A Phoenix 1 skill rung keeps its bar: 900,000 to 990,000 is
-    ///     a climb the bar actually measures.
-    /// </summary>
     private bool CardSaysItAll => Chart != null && Rung is { Title.CompletionRequired: <= 1 };
 
     private Task OpenChart(Guid _) => Chart == null ? Task.CompletedTask : OnOpenChart.InvokeAsync(Chart);
@@ -273,21 +242,14 @@
 
     private SuggestedLevel? Suggested => Rung == null ? null : SuggestedTitleLevel.For(Rung.Title);
 
-    /// <summary>The eight total-pool [P.B] rungs — the only titles whose holders subdivide by level.</summary>
     private bool IsGemRung => Mix.UsesPhoenix2Pumbility() &&
                               Rung?.Title is Phoenix2PumbilityTitle { Pool: PumbilityPool.Total };
 
-    /// <summary>
-    ///     The viewer's own rung. A gem title's progress IS their total pool, so this reads what the
-    ///     drawer already holds; zero means no Phoenix 2 pool at all, which renders nothing rather
-    ///     than an UNRANKED badge on every gem drawer.
-    /// </summary>
     private Phoenix2PumbilityLevel? ViewerLevel =>
         IsGemRung && Rung is { Progress.CompletionCount: > 0 }
             ? Phoenix2PumbilityLevel.From(Mix, Rung.Progress.CompletionCount)
             : null;
 
-    /// <summary>This gem's levels, strongest first — the order the groups render in.</summary>
     private IReadOnlyList<Phoenix2PumbilityLevel> GemLevels => Rung == null || !IsGemRung
         ? Array.Empty<Phoenix2PumbilityLevel>()
         : Phoenix2PumbilityLevel.LevelsOf(Mix, Rung.Title.Name).Reverse().ToArray();
@@ -295,11 +257,6 @@
     private IReadOnlyList<TitleHolder> PoollessHolders =>
         _holders?.Holders.Where(h => h.TotalPumbility == null).ToArray() ?? Array.Empty<TitleHolder>();
 
-    /// <summary>
-    ///     The holders standing on one level. A pool that has outrun the standing set (stats moved,
-    ///     titles not yet recomputed) clamps into this gem's five — the standing set is the
-    ///     authority for who appears at all.
-    /// </summary>
     private List<TitleHolder> MembersAt(Phoenix2PumbilityLevel level)
     {
         if (_holders == null || Rung == null || !IsGemRung) return new List<TitleHolder>();
@@ -311,7 +268,6 @@
             .ToList();
     }
 
-    // Display strips the [P.B] prefix — inside this drawer the gem is already the headline.
     private string LevelLabel(Phoenix2PumbilityLevel level)
     {
         if (level.Gem is not { } gem) return L["Unranked"];
@@ -323,7 +279,6 @@
         ? $"{level.Threshold:N0}–{next:N0}"
         : $"{level.Threshold:N0}+";
 
-    /// <summary>What a suggested rung's folders are conditional on, in its own words.</summary>
     private string AskFor(SuggestedRung rung)
     {
         var grade = rung.Grade.GetName();
@@ -353,8 +308,6 @@
     {
         if (Rung == null) return;
 
-        // Re-fetch only when the drawer actually changed title — reopening the same one keeps
-        // what it already has.
         var key = $"{Mix}:{Rung.Title.Name}";
         if (_loadedFor == key) return;
 
@@ -366,7 +319,6 @@
         _loadingHolders = false;
     }
 
-    /// <summary>Every dismissal — the scrim, Escape, the close button — clears the selection.</summary>
     private async Task OpenChanged(bool open)
     {
         if (!open) await Close();

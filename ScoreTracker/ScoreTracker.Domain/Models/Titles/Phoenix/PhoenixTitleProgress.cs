@@ -24,8 +24,6 @@ public sealed class PhoenixTitleProgress : TitleProgress
         {
             if (PhoenixTitle is Phoenix2.Phoenix2CoOpTitle)
             {
-                // Same hint as the Phoenix ladder below, priced on Phoenix 2's co-op range: a
-                // perfect at the top, a bare AA on a Rough Game at the bottom.
                 if (Title.CompletionRequired <= CompletionCount) return string.Empty;
                 var (best, least) = Phoenix2.Phoenix2CoOpTitle.ContributionRange();
                 var fewest = Math.Ceiling((Title.CompletionRequired - CompletionCount) / best);
@@ -72,11 +70,6 @@ public sealed class PhoenixTitleProgress : TitleProgress
         for (var i = ParagonLevel.F; i <= attempt.Score!.Value.GetParagonLevel(chart.Mix); i++) _paragonProgress[i]++;
     }
 
-    /// <summary>
-    ///     Direct progress for titles the list builder computes as a whole rather than
-    ///     accumulating per attempt — Phoenix 2's PUMBILITY-pool titles (a top-50 pool sum)
-    ///     and its title-set metas (counts of other completed titles).
-    /// </summary>
     public void ApplyDirectProgress(double value)
     {
         CompletionCount = value;

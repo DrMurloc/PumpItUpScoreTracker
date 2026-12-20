@@ -31,7 +31,6 @@ public sealed class ScorePopulationRepositoryTests : IAsyncLifetime
         int? perfects = null, int greats = 0, int goods = 0, int bads = 0, int misses = 0,
         int? maxCombo = null)
     {
-        // Every record needs a real owner -- the table holds an FK onto User.
         var userId = await _seed.SeedUserAsync();
         await using var ctx = await _fixture.DbContextFactory.CreateDbContextAsync();
         ctx.Set<PhoenixRecordEntity>().Add(new PhoenixRecordEntity
@@ -59,7 +58,6 @@ public sealed class ScorePopulationRepositoryTests : IAsyncLifetime
         var single18 = await _seed.SeedPhoenixChartAsync(18);
         var double20 = await _seed.SeedPhoenixChartAsync(20, "Double");
         var coOp = await _seed.SeedPhoenixChartAsync(3, "CoOp");
-        // One best per band on the S18, one below the line and one broken that must not count.
         foreach (var score in new[] { 890_000, 910_000, 955_000, 973_000, 984_000, 991_000, 997_000 })
             await SeedRecord(single18, score);
         await SeedRecord(single18, 999_000, isBroken: true);

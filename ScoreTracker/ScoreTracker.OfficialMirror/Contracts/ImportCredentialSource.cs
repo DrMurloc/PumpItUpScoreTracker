@@ -2,8 +2,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.OfficialMirror.Contracts;
 
-// How an import gets its credential: typed fresh (one-time), or unlocked from the device's
-// stored blob (remember-my-password). The Start handler resolves both to a session id.
 [ExcludeFromCodeCoverage]
 public abstract record ImportCredentialSource;
 

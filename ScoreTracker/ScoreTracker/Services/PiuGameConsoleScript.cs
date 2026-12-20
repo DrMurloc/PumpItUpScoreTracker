@@ -2,28 +2,8 @@ using System.Globalization;
 
 namespace ScoreTracker.Web.Services;
 
-/// <summary>
-///     The paste-into-console scraper the manual import hands out
-///     (docs/design/import-scores-refresh.md). It runs in the player's own signed-in tab on the
-///     official site and fetches same-origin, so the site's session rides along; nothing reaches
-///     PIU Scores until the player uploads the CSV it downloads.
-///     <para>
-///         It reads both best-list layouts the way <c>PiuGameApi.GetBestScores</c> does — the
-///         classic Phoenix 1 list and the Phoenix 2 redesign, told apart by their markup — and it
-///         is built for one site: pasted on the other it says so and stops, because a Phoenix 1
-///         list uploaded into Phoenix 2 would resolve against the wrong catalog without an error.
-///     </para>
-///     <para>
-///         It saves through a Blob and a temporary <c>&lt;a download&gt;</c>, since browsers block
-///         top-frame data: navigation, and the file opens with a byte-order mark so Excel keeps
-///         Korean and Japanese song names intact.
-///     </para>
-/// </summary>
 public static class PiuGameConsoleScript
 {
-    /// <param name="siteBaseUrl">The selected mix's official site.</param>
-    /// <param name="startPage">The first best-list page to read.</param>
-    /// <param name="endPage">The last page to read; null reads to the end of the list.</param>
     public static string For(string siteBaseUrl, int startPage, int? endPage)
     {
         var site = new Uri(siteBaseUrl).Host;

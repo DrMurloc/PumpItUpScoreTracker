@@ -6,6 +6,7 @@ namespace ScoreTracker.Tests.Components;
 public sealed class ScoreColorSettingsTests
 {
     [Fact]
+    [Trait("Verifies", "PEERS-014")]
     public void ANeverSavedSettingIsTheJudgementSpectrumGlowingFromTheTopTenPercent()
     {
         var settings = ScoreColorSettings.Parse(null);
@@ -42,6 +43,7 @@ public sealed class ScoreColorSettingsTests
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-016")]
     public void ThresholdsStayInsideOneToFiftyAndDefaultPerRule()
     {
         Assert.Equal(50, ScoreColorSettings.Clamp(GlowRule.TopPercent, 900));
@@ -61,6 +63,7 @@ public sealed class ScoreColorSettingsTests
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-016")]
     public void GradeRuleLimitsAndDefaults()
     {
         Assert.Equal(5000, ScoreColorSettings.Clamp(GlowRule.UnderPointsToNextGrade, 9000));
@@ -70,10 +73,6 @@ public sealed class ScoreColorSettingsTests
         Assert.Equal(1, ScoreColorSettings.Clamp(GlowRule.LastPercentOfGrade, 0));
     }
 
-    /// <summary>
-    ///     A release from before the grade rules cannot parse the rule and falls back to Top 10%; a
-    ///     2,500 written where it looks for a threshold would have read as the top 50% of peers.
-    /// </summary>
     [Fact]
     public void AGradeRulesNumberIsWrittenWhereAnOlderReleaseDoesNotLookForIt()
     {

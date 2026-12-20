@@ -25,20 +25,6 @@ using Xunit.Abstractions;
 
 namespace ScoreTracker.ExplorationTests.Pumbility;
 
-/// <summary>
-///     Workshop probe for the PUMBILITY Breakdown card: the page's own frame and breakdown record
-///     beside the cohort each pool is compared against (D68) — the band, who holds it, and the
-///     level spread with the player on it — so a mock can draw the card exactly as the page would.
-///     <para>
-///         What the population IS, and the twenty-five a level owes before it is read over its gem,
-///         is <see cref="PumbilityTitleCohortProbeTests" />; this one is about one player's card.
-///     </para>
-///     <para>
-///         Configure <c>CatalogProbe:ConnectionString</c> or SCORETRACKER_CATALOG_CONNECTION;
-///         SCORETRACKER_PUMBILITY_PROBE_USER picks the player; SCORETRACKER_PROBE_OUT names a
-///         directory for the mock's JSON. Read-only.
-///     </para>
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed class PumbilityLevelSpreadProbeTests
 {
@@ -63,7 +49,6 @@ public sealed class PumbilityLevelSpreadProbeTests
         var charts = (await chartRepository.GetCharts(mix, cancellationToken: CancellationToken.None))
             .ToDictionary(c => c.Id);
 
-        // The frame's reads at Great and the card's cohort, for all three pools.
         var pages = new Dictionary<string, PumbilityPageRecord>();
         var cohorts = new Dictionary<string, PumbilityCohortRecord>();
         foreach (var (key, pool, ladder) in new (string, ChartType?, PumbilityPool)[]
@@ -172,8 +157,6 @@ public sealed class PumbilityLevelSpreadProbeTests
         services.AddScoreLedger();
         services.AddChartIntelligence();
         services.AddPlayerProgress();
-        // The page's projection reads the official board for its peers (D59), and the cohort reads
-        // it for the players no account claims (D68); nothing here scrapes.
         services.AddOfficialMirror();
         services.AddTransient<IScoreProjector, ScoreProjector>();
         services.AddSingleton<IDateTimeOffsetAccessor>(new SystemClock());

@@ -319,8 +319,6 @@
             }
             else
             {
-                // The current account was retired: its sessions are invalidated and every
-                // sign-in method now lands on the surviving account.
                 Snackbar.Add(L["You kept the other account, log in again to continue"], Severity.Info);
                 NavManager.NavigateTo("/Logout", true);
             }

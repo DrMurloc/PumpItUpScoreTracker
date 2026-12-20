@@ -11,9 +11,6 @@ namespace ScoreTracker.ScoreLedger.Application;
 
 internal sealed class WipeUserScoresHandler : IRequestHandler<WipeUserScoresCommand>
 {
-    // The mixes with parallel derived state (stats/titles/history pipelines). XX keeps its
-    // legacy tables and never rides the PlayerScoresUpdatedEvent pipelines.
-    // The mixes with a stats-and-titles pipeline to reset — exactly the ones with PUMBILITY.
     private static readonly MixEnum[] ParallelMixes =
         Enum.GetValues<MixEnum>().Where(m => m.HasPumbility()).ToArray();
 
@@ -55,22 +52,15 @@ internal sealed class WipeUserScoresHandler : IRequestHandler<WipeUserScoresComm
                 await _xxScores.DeleteAllForUser(request.UserId, mix, cancellationToken);
             }
 
-            // The journal goes with a wipe. It used to survive one, which made "delete my
-            // scores" quietly untrue — the plays were still there, chart by chart (D8).
             if (items.HasFlag(ScoreDeletionItems.PlayHistory))
                 await _journal.DeleteForUser(request.UserId, mix, cancellationToken);
 
-            // Rating history, highlights and milestones are PlayerProgress's. None of them are
-            // recomputed from scores, so deleting the scores behind them strands them rather
-            // than clearing them — it has to be told.
             var progression = new PlayerScoreDataDeletedEvent(request.UserId, mix,
                 items.HasFlag(ScoreDeletionItems.RatingHistory),
                 items.HasFlag(ScoreDeletionItems.Highlights),
                 items.HasFlag(ScoreDeletionItems.Milestones));
             if (progression.AnythingToDo) await _bus.Publish(progression, cancellationToken);
 
-            // Derived per-mix state is recomputed from the records that just went, so it is
-            // reset rather than chosen — and only for the mixes that have such a pipeline.
             if (!items.HasFlag(ScoreDeletionItems.BestScores) || !ParallelMixes.Contains(mix)) continue;
 
             await _playerStats.DeleteStats(mix, request.UserId, cancellationToken);

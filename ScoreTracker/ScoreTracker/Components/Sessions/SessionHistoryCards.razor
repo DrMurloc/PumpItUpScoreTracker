@@ -4,10 +4,6 @@
 @using ScoreTracker.Web.Services
 @namespace ScoreTracker.Web.Components
 
-@* Every session as a card. The jackets and counts come from the journal, so they exist for
-   every session ever recorded; the footer only exists where capture ran. That asymmetry is
-   the whole design — a card that leaned on its headline would look broken on the majority of
-   a real history, so the art carries it and the headline is a bonus. *@
 <div class="sbd-history" data-testid="session-history">
     <div class="sbd-section-head">
         <span class="sbd-eyebrow">@L["Session history"]</span>
@@ -108,7 +104,6 @@
         return row.SessionId == null ? Task.CompletedTask : OnView.InvokeAsync(row.SessionId.Value);
     }
 
-    // The whole card is the target, so it owes keyboard users the same two keys a button has.
     private Task OnKey(KeyboardEventArgs e, SessionHistoryRow row)
     {
         return e.Key is "Enter" or " " ? View(row) : Task.CompletedTask;
@@ -126,8 +121,6 @@
         _ => L["Play Session"]
     };
 
-    // The game tag when an import carried one, the duration when the session ran long enough
-    // for it to mean anything, and nothing at all otherwise.
     private string Suffix(SessionHistoryRow row)
     {
         if (row.AccountTag != null) return $" · {row.AccountTag}";

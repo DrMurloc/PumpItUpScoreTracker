@@ -196,7 +196,9 @@
       "defaultSize": "1x1",
       "supportedMixes": [
         "Phoenix",
-        "Phoenix2"
+        "Phoenix2",
+        "Rise",
+        "RiseArcade"
       ],
       "configSchema": {
         "type": "object",
@@ -357,7 +359,9 @@
       "defaultSize": "1x1",
       "supportedMixes": [
         "Phoenix",
-        "Phoenix2"
+        "Phoenix2",
+        "Rise",
+        "RiseArcade"
       ],
       "configSchema": {
         "type": "object",

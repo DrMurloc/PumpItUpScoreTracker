@@ -69,15 +69,10 @@ internal sealed class EFChartRepository : IChartRepository
             var rows = await database.Set<ChartVideoEntity>()
                 .Select(v => new { v.ChartId, v.VideoUrl, v.ChannelName, v.Side })
                 .ToArrayAsync(cancellationToken);
-            // A stored side is the pair-validity marker: sides only ever exist on a URL held by
-            // exactly one same-song singles pair, so the partner is simply the URL's other row —
-            // no song or type joins needed at read time.
             var chartsOnUrl = rows.GroupBy(r => r.VideoUrl, StringComparer.Ordinal)
                 .ToDictionary(g => g.Key, g => g.ToArray(), StringComparer.Ordinal);
             chartVideos = rows.ToDictionary(r => r.ChartId, r =>
             {
-                // TryParse, not Parse: a hand-typed value in SQL must mute its own caption,
-                // never take every video surface down with the whole-table cache rebuild.
                 var side = r.Side != null && Enum.TryParse<VideoSide>(r.Side, true, out var parsed)
                     ? parsed
                     : default(VideoSide?);
@@ -87,10 +82,6 @@ internal sealed class EFChartRepository : IChartRepository
                 return new ChartVideoInformation(r.ChartId, new Uri(r.VideoUrl), r.ChannelName, side, partner);
             });
 
-            // One key holds the whole table, so an empty read asserts "no chart anywhere has a
-            // video" — true only of a database still being filled, and a fortnight's expiry
-            // outlasts the filling: every chart then reports no video until an admin edit evicts
-            // the key. An empty result is therefore left uncached and re-asked on the next call.
             if (chartVideos.Count > 0)
                 _cache.Set(VideoCacheKey, chartVideos, new MemoryCacheEntryOptions
                 {
@@ -155,20 +146,10 @@ internal sealed class EFChartRepository : IChartRepository
 
         await database.SaveChangesAsync(cancellationToken);
 
-        // A save that keeps the URL (a channel fix) is not a registration event — the video
-        // didn't change, so whatever sides exist stay exactly as they are.
         if (!string.Equals(oldUrl, videoUrl.ToString(), StringComparison.Ordinal))
             await ApplyVideoRegistration(database, id, oldUrl, videoUrl.ToString(), cancellationToken);
     }
 
-    /// <summary>
-    ///     Applies one video registration event's side effects, and only that event's
-    ///     (docs/design/video-sides.md): sides are durable data, so nothing here re-derives a
-    ///     side an earlier event or a hand audit stored. The edited chart's side clears (its
-    ///     video changed), a same-song partner stranded on the old URL clears (that pair no
-    ///     longer exists), and when the new URL now holds exactly one same-song singles pair,
-    ///     that pair gets its one-time assignment.
-    /// </summary>
     private static async Task ApplyVideoRegistration(ChartAttemptDbContext database, Guid chartId,
         string? oldUrl, string newUrl, CancellationToken cancellationToken)
     {
@@ -206,12 +187,6 @@ internal sealed class EFChartRepository : IChartRepository
         await database.SaveChangesAsync(cancellationToken);
     }
 
-    /// <summary>
-    ///     The levels a forming pair is compared on: the first modern mix carrying BOTH charts
-    ///     — Phoenix 2, then Phoenix, then XX, the same rule the migration's backfill used —
-    ///     never levels from two different mixes. Base levels are the fallback for a pair no
-    ///     modern mix carries whole.
-    /// </summary>
     private static async Task<IReadOnlyDictionary<Guid, int>> PairLevels(ChartAttemptDbContext database,
         IReadOnlyCollection<(Guid ChartId, int BaseLevel)> charts, CancellationToken cancellationToken)
     {
@@ -261,9 +236,6 @@ internal sealed class EFChartRepository : IChartRepository
         CancellationToken cancellationToken = default)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        // The observed mix, not a hardcoded Phoenix. Writing every observation onto the
-        // Phoenix row meant a Phoenix 2 note count could never be recorded against Phoenix 2
-        // — so a re-step between the two was undetectable by construction.
         var mixId = MixIds.For(mix);
         var entity =
             await database.ChartMix.FirstOrDefaultAsync(c => c.ChartId == chartId && c.MixId == mixId,
@@ -275,9 +247,6 @@ internal sealed class EFChartRepository : IChartRepository
         var cache = await GetAllCharts(mix, cancellationToken);
         if (cache.TryGetValue(chartId, out var chart))
             cache[chartId] = chart with { Id = chartId, NoteCount = noteCount };
-        // The flat mix-levels read carries this count too (the baseline sweep prices hold
-        // shares off it), and a patched catalog beside a stale flat read would let the two
-        // disagree for up to fourteen days. The read is one cheap ChartMix scan — evict it.
         _cache.Remove(MixLevelsCacheKey);
     }
 
@@ -390,8 +359,6 @@ internal sealed class EFChartRepository : IChartRepository
     {
         foreach (var mixId in new[] { MixIds.XX, MixIds.Phoenix, MixIds.Phoenix2 })
         {
-            // Only the all-time dictionaries are addressable from here; a season's overlay runs on
-            // a short TTL instead (GetAllCharts), and the admin pin that changes it evicts by name.
             var key = ChartCacheKey(mixId, SeasonId.AllTime);
             _cache.Remove(key);
         }
@@ -412,13 +379,7 @@ internal sealed class EFChartRepository : IChartRepository
             SongId = songId,
             Type = type.ToString(),
             StepArtist = stepArtist,
-            // The mix a chart is created for IS its debut. Left unset this column takes its
-            // database default of Phoenix, which made every chart ever added through here
-            // claim a Phoenix origin no matter which mix it belongs to.
             OriginalMixId = MixIds.For(mix),
-            // Co-ops store the player count in Level, and readers treat the persisted
-            // PlayerCount column as authoritative — it must be materialized here or the
-            // chart reports a 1-player co-op.
             PlayerCount = type == ChartType.CoOp ? (int)level : 1
         };
         var newChartMix = new ChartMixEntity
@@ -474,9 +435,6 @@ internal sealed class EFChartRepository : IChartRepository
     public async Task<IEnumerable<Chart>> GetCharts(MixEnum mix, SeasonId season, DifficultyLevel? level = null,
         ChartType? type = null, IEnumerable<Guid>? chartIds = null, CancellationToken cancellationToken = default)
     {
-        // Selection runs on the printed dictionary — the folder a chart sits in never moves with its
-        // season rating (docs/design/seasons.md §10.1 row 10) — and only the charts selected are then
-        // read back through the season's overlay, so the level a caller sees is the season's.
         var printed = await GetCharts(mix, level, type, chartIds, cancellationToken);
         if (season.IsAllTime) return printed;
         var rated = await GetAllCharts(mix, season, cancellationToken);
@@ -490,8 +448,6 @@ internal sealed class EFChartRepository : IChartRepository
         {
             entry.AbsoluteExpiration = DateTimeOffset.Now + TimeSpan.FromDays(14);
             await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-            // The patch rides along as a left join, the way the per-mix dictionary carries it:
-            // a rerate line in the chart's History prints the patch it happened in.
             var rows = await (from cm in database.ChartMix
                     join v in database.Set<MixVersionEntity>() on cm.AddedInVersionId equals v.Id into versions
                     from v in versions.DefaultIfEmpty()
@@ -516,13 +472,6 @@ internal sealed class EFChartRepository : IChartRepository
         }))!;
     }
 
-    // A Viewer key: the dictionary carries Chart.Level, and a season's ChartSeason rows change it.
-    /// <summary>
-    ///     The per-mix chart dictionary's key. Internal because the SongMix write evicts it too — a
-    ///     channel rides this dictionary — and it names the season because a season prices the same
-    ///     charts differently. A seasonal overlay is built from the printed dictionary and cached for
-    ///     an hour, so evicting the printed one is enough: the overlays inherit the change as they expire.
-    /// </summary>
     internal static string ChartCacheKey(Guid mixId, SeasonId season)
     {
         return CacheKeys.Viewer(nameof(EFChartRepository), mixId, season, nameof(GetAllCharts));
@@ -535,13 +484,6 @@ internal sealed class EFChartRepository : IChartRepository
         return GetAllCharts(mix, SeasonId.AllTime, cancellationToken);
     }
 
-    /// <summary>
-    ///     The per-mix dictionary as one season prices it (docs/design/seasons.md D33): the printed
-    ///     dictionary with each chart's <see cref="Chart.Level" /> replaced by its season rating where
-    ///     a ChartSeason row exists. Built from the cached printed dictionary plus one small read, and
-    ///     kept an hour rather than a fortnight — the roll writes ratings once a quarter, and the pin
-    ///     that changes one by hand can afford to wait that long or evict by name.
-    /// </summary>
     private async Task<IDictionary<Guid, Chart>> GetAllCharts(MixEnum mix, SeasonId season,
         CancellationToken cancellationToken)
     {
@@ -566,11 +508,6 @@ internal sealed class EFChartRepository : IChartRepository
         {
             entry.AbsoluteExpiration = DateTimeOffset.Now + TimeSpan.FromDays(14);
             await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-            // OriginalMix maps through MixIds, not Enum.Parse(Mix.Name): legacy mix names
-            // ("Prex 3", "OBG SE") are display strings, not enum identifiers.
-            // The patch rides the row as a left join: a chart with no version is a chart whose
-            // AddedIn is null, never a chart dropped from the mix. The debut is the origin mix's own
-            // ChartMix row joined the same way, so a corrected origin corrects the debut with it.
             var rows = await (from cm in database.ChartMix
                     join c in database.Chart on cm.ChartId equals c.Id
                     join s in database.Song on c.SongId equals s.Id
@@ -580,8 +517,6 @@ internal sealed class EFChartRepository : IChartRepository
                     from om in origins.DefaultIfEmpty()
                     join dv in database.Set<MixVersionEntity>() on om.AddedInVersionId equals dv.Id into debuts
                     from dv in debuts.DefaultIfEmpty()
-                    // The song's channel on THIS mix, a left join for the same reason: no row is an
-                    // unknown channel, never a chart dropped (docs/design/song-channels.md §3).
                     join sm in database.Set<SongMixEntity>() on new { cm.MixId, c.SongId } equals new { sm.MixId, sm.SongId } into songMixes
                     from sm in songMixes.DefaultIfEmpty()
                     where cm.MixId == mixId
@@ -615,10 +550,6 @@ internal sealed class EFChartRepository : IChartRepository
                 new Song(r.SongName, Enum.Parse<SongType>(r.SongType), new Uri(r.ImagePath), r.Duration,
                     r.Artist ?? "Unknown",
                     Bpm.From(r.MinBpm, r.MaxBpm),
-                    // TryParse, not Enum.Parse: this column is the one a person types by hand when a
-                    // returning song is seeded (D8), and a throw here would take down the whole mix's
-                    // chart dictionary, not one song. A spelling nothing matches reads as unknown,
-                    // which D7 already defines as absence everywhere.
                     ChannelHelperMethods.TryParse(r.Channel, out var channel) ? channel : null),
                 Enum.Parse<ChartType>(r.ChartType),
                 r.Level, mix, r.StepArtist, r.NoteCount,

@@ -32,16 +32,12 @@ public sealed class RecapSagaTests
     private static readonly DateTimeOffset Now = new(2026, 7, 10, 12, 0, 0, TimeSpan.Zero);
     private static readonly Guid UserId = Guid.NewGuid();
 
-    /// <summary>
-    ///     A settled play session for one player — the only trigger that recomputes a recap
-    ///     now that the admin sweep is gone. The recap content assertions below all run
-    ///     through it.
-    /// </summary>
     private static ScoreHighlightsCapturedEvent SessionSettled(Guid userId) =>
         ScoreHighlightsCapturedEvent.Create(Now, userId, MixEnum.Phoenix, null,
             Array.Empty<ScoreHighlightsCapturedEvent.HighlightedChange>());
 
     [Fact]
+    [Trait("Verifies", "RECAP-001")]
     public async Task PlayersWithFewerThanTenPassesGetNoRecap()
     {
         var ctx = new HandlerContext();
@@ -67,6 +63,7 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-011")]
     public async Task PlayerTypeComesFromTheTopFiftyPumbilityAverage()
     {
         var ctx = new HandlerContext();
@@ -80,11 +77,11 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-012")]
     public async Task TitleLadderBadgeCarriesShareAndCount()
     {
         var ctx = new HandlerContext();
         ctx.GivenEligiblePasses(10);
-        // 108 of the 213 Phoenix titles is just past the strict 50% Hunter bar.
         ctx.GivenCompletedTitles(Enumerable.Range(0, 108).Select(i => $"Title {i}").ToArray());
 
         await ctx.Saga.Consume(ctx.Context(SessionSettled(UserId)));
@@ -95,6 +92,7 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-012")]
     public async Task SnowflakeBadgeNamesTheRarestTitle()
     {
         var ctx = new HandlerContext();
@@ -110,6 +108,7 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-012")]
     public async Task BigFeetRidesTheUhHeungSingles22Chart()
     {
         var uhHeung = new ChartBuilder().WithSongName("Uh-Heung").WithType(ChartType.Single).WithLevel(22).Build();
@@ -123,6 +122,7 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-012")]
     public async Task DoveIsGrantedByExactGameTag()
     {
         var ctx = new HandlerContext(gameTag: "DULKI #2827");
@@ -134,6 +134,7 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-014")]
     public async Task ImpressivePgsRankByFewestSitewideHolders()
     {
         var common = new ChartBuilder().WithType(ChartType.Single).WithLevel(18).WithSongName("Common PG").Build();
@@ -156,10 +157,9 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-014")]
     public async Task ImpressivePgPoolIsTheTopFiftyByLevel()
     {
-        // Fifty level-20 PGs fill the pool; a level-1 PG with the rarest holder count
-        // sits outside the top-50-by-level window and must not appear.
         var pool = Enumerable.Range(0, 50)
             .Select(i => new ChartBuilder().WithType(ChartType.Single).WithLevel(20)
                 .WithSongName($"Pool {i}").Build())
@@ -181,6 +181,7 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-015")]
     public async Task ImpressiveScoresSkipPgsAndRequireNinetyPercentVsPeers()
     {
         var pgChart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).WithSongName("PG Chart").Build();
@@ -204,6 +205,7 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-010")]
     public async Task RollupRanksAgainstAllActivePlayers()
     {
         var better = Guid.NewGuid();
@@ -223,6 +225,7 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-008")]
     public async Task ArcSpansFirstToLatestHistorySnapshot()
     {
         var ctx = new HandlerContext();
@@ -242,6 +245,7 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-001")]
     public async Task SessionSettleRecomputesThatPlayersRecap()
     {
         var ctx = new HandlerContext();
@@ -255,6 +259,7 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-001")]
     public async Task NonPhoenixSessionsDoNotTouchTheRecap()
     {
         var ctx = new HandlerContext();
@@ -268,6 +273,7 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-013")]
     public async Task CommunityRivalsOutrankBetterMatchedStrangers()
     {
         var communityFriend = Guid.NewGuid();
@@ -279,7 +285,6 @@ public sealed class RecapSagaTests
             Stats(communityFriend, clearCount: 90, singles: 20.2),
             Stats(stranger, clearCount: 110, singles: 20.01));
         ctx.GivenCommunity("My Community", communityFriend);
-        // The stranger shares my whole top-50; the friend shares none of it.
         var sharedCharts = Enumerable.Range(0, 5).Select(_ => Guid.NewGuid()).ToArray();
         ctx.GivenTop50CompetitiveCharts(UserId, sharedCharts);
         ctx.GivenTop50CompetitiveCharts(stranger, sharedCharts);
@@ -293,11 +298,12 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-019")]
+    [Trait("Verifies", "RECAP-020")]
     public async Task TrophiesCarryHighestTitleAndCollapsedGrades()
     {
         var ctx = new HandlerContext();
         ctx.GivenEligiblePasses(10);
-        // Ten filler passes at 920,000 = AA; "Intermediate Lv. 1" is a real difficulty title.
         ctx.GivenCompletedTitles("Intermediate Lv. 1");
         ctx.GivenTitleRarity(("Intermediate Lv. 1", 420));
 
@@ -311,10 +317,9 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-013")]
     public async Task WorldNeverCountsAsAUserCommunity()
     {
-        // Production data carries World with IsRegional = 0 — trusting the flag folds
-        // all of World into the community tier and rivals degenerate to global.
         var worldMate = Guid.NewGuid();
         var stranger = Guid.NewGuid();
         var ctx = new HandlerContext(activeUsers: new[] { UserId, worldMate, stranger });
@@ -331,12 +336,11 @@ public sealed class RecapSagaTests
 
         await ctx.Saga.Consume(ctx.Context(SessionSettled(UserId)));
 
-        // Both land in the global tier, so the higher overlap wins — World membership
-        // must confer no priority.
         Assert.Equal(stranger, ctx.Saved!.Rivals!.Singles[0].UserId);
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-013")]
     public async Task CommunityMatesQualifyAtTheWiderRange()
     {
         var communityFriend = Guid.NewGuid();
@@ -345,7 +349,6 @@ public sealed class RecapSagaTests
         ctx.GivenEligiblePasses(10);
         ctx.GivenAllStats(
             Stats(UserId, clearCount: 100, singles: 20.0),
-            // 0.4 above me: outside the stranger range, inside the community range.
             Stats(communityFriend, clearCount: 90, singles: 20.4),
             Stats(stranger, clearCount: 110, singles: 20.05));
         ctx.GivenCommunity("My Community", communityFriend);
@@ -359,9 +362,9 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-016")]
     public async Task RarestPassesRankByFewestSitewidePassersAboveTheLevelFloor()
     {
-        // Fixture stats put singles competitive at 20.0 — the floor is level 14.
         var brutal = new ChartBuilder().WithType(ChartType.Single).WithLevel(24).WithSongName("Brutal").Build();
         var common = new ChartBuilder().WithType(ChartType.Single).WithLevel(18).WithSongName("Common").Build();
         var trivial = new ChartBuilder().WithType(ChartType.Single).WithLevel(2).WithSongName("Trivial").Build();
@@ -377,9 +380,7 @@ public sealed class RecapSagaTests
             {
                 new ChartScoreAggregate(brutal.Id, 100, 5),
                 new ChartScoreAggregate(common.Id, 100, 80),
-                // An S2 nobody records is not a flex — the level floor removes it.
                 new ChartScoreAggregate(trivial.Id, 2, 1),
-                // Co-op is floor-exempt: its "level" is a player count.
                 new ChartScoreAggregate(coOp.Id, 30, 3)
             });
 
@@ -390,6 +391,7 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-009")]
     public async Task FirstRecordedDateRidesTheRollup()
     {
         var ctx = new HandlerContext();
@@ -401,6 +403,7 @@ public sealed class RecapSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-009")]
     public async Task PlayDaysComeFromTheJournal()
     {
         var ctx = new HandlerContext();

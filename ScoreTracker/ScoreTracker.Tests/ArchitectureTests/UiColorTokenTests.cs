@@ -18,42 +18,18 @@ namespace ScoreTracker.Tests.ArchitectureTests;
 /// </summary>
 public sealed class UiColorTokenTests
 {
-    // Hex color literals (#RGB / #RRGGBB / #RRGGBBAA), excluding HTML entities (&#39;).
     private static readonly Regex HexLiteral =
         new(@"(?<![\w&])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b", RegexOptions.Compiled);
 
-    // MudBlazor palette constants (Colors.Red.Darken1, …) — a hex literal wearing a nicer name.
     private static readonly Regex ColorsConstant =
         new(@"\bColors\.\w+\.\w+", RegexOptions.Compiled);
 
     private static readonly string[] ScannedFolders = { "Pages", "Components", "Shared" };
 
-    // Baseline captured 2026-07-10 after the ramp/plate token migrations. Shrink-only:
-    // when a page overhaul cleans a file, lower (or remove) its entry in the same PR.
     private static readonly IReadOnlyDictionary<string, int> Allowance = new Dictionary<string, int>
     {
-        // ChartDetails burned its 2 literals in the chart-page overhaul (the old
-        // #FF0000/#00FF00 letter-graph threshold hack) — entry removed, ratchet tightened.
-        // CommunityLeaderboard burned its 4 in the communities overhaul (the head-to-head
-        // percentile legend went with the tool) — entry removed, ratchet tightened.
-        // The qualifiers pages burned their 5 literals in the qualifiers overhaul (the green /
-        // light-blue / grey card-state borders became the --mix-* and --grade-* tokens the rest
-        // of the site already uses) — entries removed, ratchet tightened.
-        // ScoreRankings took its 7 literals (the percentile colour legend) with it when the
-        // page was retired — entry removed, ratchet tightened.
         ["Pages/Dev/Populate.razor"] = 4,
-        // The Experiments playground took its 20 literals with it when the orphaned pages
-        // were deleted (GameStats 12, ChartLetterDifficulties 8) — entries removed,
-        // ratchet tightened.
-        // PhoenixProgress.razor took its 2 literals (the Singles/Doubles line colors) with it
-        // when the Player Stats pages were retired for the home-page widgets — entry removed.
-        // The recap deck is deliberately self-styled slide art (its design doc owns its
-        // palette); it stays allowlisted rather than tokenized.
         ["Pages/Progress/PhoenixRecap.razor"] = 22,
-        // ChartSkills.razor burned to zero across the tier-lists overhaul (C4 shell + C7
-        // radar removal) and left the allowlist entirely; the old page at /TierLists/Old
-        // (26 entries) was deleted outright in the same series (C14). ChartRandomizer's
-        // two entries burned in the randomizer overhaul page rebuild.
     };
 
     [Fact]
@@ -82,7 +58,6 @@ public sealed class UiColorTokenTests
                     $"{path}: down to {count} literal(s) but allowance is {allowed} — ratchet it: lower this file's entry to {count} (or remove it) in UiColorTokenTests");
         }
 
-        // Entries whose file vanished are also stale debt.
         var scanned = counts.Select(c => c.Path).ToHashSet(StringComparer.Ordinal);
         violations.AddRange(Allowance.Keys.Where(k => !scanned.Contains(k))
             .Select(k => $"{k}: no longer exists — remove its allowance entry"));

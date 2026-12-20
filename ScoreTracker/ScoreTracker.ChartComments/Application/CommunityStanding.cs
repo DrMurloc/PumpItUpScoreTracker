@@ -4,11 +4,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.ChartComments.Application;
 
-/// <summary>
-///     The two role reads every moderation decision is made of, both through Communities'
-///     published contracts: the caller's own standing in a club, and every member's role there.
-///     A null role means no membership row.
-/// </summary>
 internal static class CommunityStanding
 {
     public static async Task<(CommunityRole? Role, CommunityPermission Permissions)> Mine(

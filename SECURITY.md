@@ -35,7 +35,7 @@ Because a copy of your credential exists at rest (encrypted, on your device), **
 - **Forget on this device** clears the browser's copy. **Forget everywhere** deletes your key rows, so every device's copy becomes permanently un-decryptable (it self-heals to manual entry on next import).
 - **Suspected breach:** an admin action deletes **all** wrapped-key rows and advances a global generation — every remembered credential everywhere is instantly bricked, and each browser purges its now-dead copy on next load. Rotating the Key Vault master key is an additional manual step; the application identity holds only wrap/unwrap rights, never key-management rights.
 
-Design detail: [docs/design/import-widget-remember-password.md](docs/design/import-widget-remember-password.md).
+Requirements: [QUICKREC-007, QUICKREC-008, QUICKREC-014](docs/specs/home-page/quick-record-and-import-scores.md), [IMPORT-015](docs/specs/official-mirror/official-import.md).
 
 ## Other handling
 

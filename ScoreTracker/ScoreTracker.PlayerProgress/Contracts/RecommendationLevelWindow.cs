@@ -2,34 +2,18 @@ namespace ScoreTracker.PlayerProgress.Contracts;
 
 public enum RecommendationLevelMode
 {
-    /// <summary>Window follows the player's competitive level: [CL − Spread, CL + Spread].</summary>
     Dynamic,
 
-    /// <summary>Window is pinned to [MinLevel, MaxLevel] and never drifts.</summary>
     Static
 }
 
 public enum RecommendationLevelBasis
 {
-    /// <summary>The level printed on the chart.</summary>
     ChartLevel,
 
-    /// <summary>
-    ///     Community-calibrated scoring difficulty — a chart that scores like a 21 counts
-    ///     as a 21. Charts without a calibration fall back to their printed level.
-    /// </summary>
     ScoringLevel
 }
 
-/// <summary>
-///     An explicit level window for the recommendation engine (the widget's Dynamic /
-///     Static level config). When present it REPLACES the legacy per-category bands
-///     (fills CL−3..CL−1, old scores CL−2..CL) and filters the score-based categories
-///     (Push PGs, Improve Top 50) that were previously unbounded. Null = legacy behavior.
-///     Title-driven categories ignore it — the pushing title pins its own level.
-///     Dynamic spreads are asymmetric (owner, field test): [CL − Below, CL + Above],
-///     so a config can push above the comfort zone or relax below it.
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed record RecommendationLevelWindow(
     RecommendationLevelMode Mode,

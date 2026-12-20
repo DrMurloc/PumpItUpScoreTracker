@@ -4,7 +4,7 @@
 # across several weeks completes automatically once its last video lands. Songs already emitted
 # in a previous batch (shipped.json) are excluded - with a loud flag if their chart set changed.
 #
-# Schema contract: docs/design/new-charts-json.md. Validation problems block the JSON write.
+# Schema contract: docs/specs/catalog/bulk-add-charts.md. Validation problems block the JSON write.
 param(
     [string]$StateDir = "$env:USERPROFILE\.piu-score-tracker\check-new-charts",
     [string]$OutDir = "$env:USERPROFILE\Downloads"
@@ -55,7 +55,7 @@ if (Test-Path $shippedPath) {
 }
 
 # ---- load the channel per song (fetch-notice.py) and per video (fetch-channels.ps1); both optional ----
-# docs/design/song-channels.md §6. The patch's update notice prints each new song's Category on release
+# The patch's update notice prints each new song's Category on release
 # day and wins; the per-version playlists come weeks later and file the Steam-link songs (the arcade's
 # R!SE Vol.1 channel, which has no playlist) under Original, so they only speak where the notice is silent.
 $noticeSongs = @{}

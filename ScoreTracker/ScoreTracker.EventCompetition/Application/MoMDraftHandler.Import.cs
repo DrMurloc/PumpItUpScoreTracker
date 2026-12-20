@@ -12,22 +12,10 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.EventCompetition.Application;
 
-/// <summary>
-///     Filling a draft from the score journal (§11.4). Since slice 3 this reads the journal rather
-///     than the official site, so the page has no credential field at all — the standing "Submit
-///     never stores a password" rule is vacuous in the strongest way: it never sees one.
-///     <para>
-///         Freshness is Import Scores' job. A night missing from the journal means running that page
-///         first and coming back, which is why nothing here triggers an import: the standing trap is
-///         that <c>ScoreImportCompletedEvent</c> publishes before the journal write lands, so acting
-///         on it reads the pre-import state.
-///     </para>
-/// </summary>
 internal sealed partial class MoMDraftHandler :
     IRequestHandler<GetMoMImportCandidatesQuery, MoMImportCandidates?>,
     IRequestHandler<ImportMoMDraftFromJournalCommand, MoMImportResult>
 {
-    /// <summary>How far back the dialog looks. A session is one night; a week covers a forgotten one.</summary>
     private static readonly TimeSpan JournalWindow = TimeSpan.FromDays(7);
 
     private const int JournalLimit = 300;
@@ -85,8 +73,6 @@ internal sealed partial class MoMDraftHandler :
             if (play.PlayedAt < request.From || play.PlayedAt > request.To) continue;
 
             var entry = journal[i];
-            // A stage break scores nothing (D40), the other board's charts are not ours, and a play
-            // the journal never scored has nothing to enter.
             if (play.IsStageBroken || play.Type != type || entry.Score is not { } score)
             {
                 skipped++;
@@ -123,11 +109,6 @@ internal sealed partial class MoMDraftHandler :
         return new MoMImportResult(added, replaced, kept, skipped, replacements);
     }
 
-    /// <summary>
-    ///     The player's recent plays, oldest first, as the detector sees them and as the journal
-    ///     wrote them. Plays whose chart the catalog cannot resolve are dropped rather than guessed
-    ///     at: the dialog only draws what it can name.
-    /// </summary>
     private async Task<(IReadOnlyList<MoMPlay> Plays, IReadOnlyList<ScoreJournalEntry> Journal,
             IReadOnlyDictionary<Guid, Chart> Charts)>
         RecentPlays(LoadedSession loaded, CancellationToken cancellationToken)
@@ -159,13 +140,10 @@ internal sealed partial class MoMDraftHandler :
             return new MoMImportChecks(0, 0, TimeSpan.Zero, false, TimeSpan.Zero, false, null, null, null,
                 Array.Empty<Name>(), 0, 0);
 
-        // Measured against what the draft already holds: importing into a session with charts in
-        // it spends the window that is left, and a chart already in it costs none of that window.
         var held = loaded.Session.Entries.Select(e => e.Chart.Id).ToHashSet();
         var checks = MoMSessionDetector.Check(plays, start, end, type, window,
             loaded.Session.TotalPlayTime, held);
         var scoring = loaded.Board.Configuration.Scoring;
-        // One line each, like the charts beside it: a repeat play adds no second chart to price.
         var points = plays.Skip(start).Take(end - start + 1)
             .Where(p => !p.IsStageBroken && p.Type == type)
             .DistinctBy(p => p.ChartId)
@@ -179,9 +157,6 @@ internal sealed partial class MoMDraftHandler :
             checks.Span,
             checks.SpanOverWindow,
             checks.LongestBreak?.Length,
-            // Cast, do not let the conditional infer: Name is a struct with an implicit conversion
-            // FROM string, so `cond ? null : someName` types itself as Name and converts the null
-            // branch through Name.From(null), which throws rather than yielding no name.
             checks.LongestBreak == null ? null : (Name?)charts[checks.LongestBreak.BeforeChartId].Song.Name,
             checks.LongestBreak?.BeforePlayedAt,
             plays.Skip(start).Take(end - start + 1).Where(p => p.IsStageBroken)

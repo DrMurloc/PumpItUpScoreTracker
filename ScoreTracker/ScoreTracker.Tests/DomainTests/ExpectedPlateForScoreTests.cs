@@ -4,12 +4,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     Pins the empirically calibrated score→plate expectation (modal plate of
-///     922,765 real records; boundaries measured at 2k granularity — see
-///     docs/design/HomePageWidgets/README.md §5). Moving a boundary is a deliberate
-///     recalibration, not a refactor.
-/// </summary>
 public sealed class ExpectedPlateForScoreTests
 {
     [Theory]
@@ -30,8 +24,6 @@ public sealed class ExpectedPlateForScoreTests
     [Fact]
     public void ExpectationNeverEmitsMinorityPlates()
     {
-        // SG/EG/RG are never the population mode in any band; the modal ladder is
-        // FG → TG → MG → UG (→ PG at exactly 1M).
         for (var score = 850_000; score <= 1_000_000; score += 1_000)
         {
             var plate = ScoringConfiguration.ExpectedPlateForScore(score);

@@ -48,8 +48,6 @@ public sealed class PhoenixScoresController : Controller
         if (string.IsNullOrWhiteSpace(body.Password)) return BadRequest("Missing Password.");
         try
         {
-            // body.SyncScoreTracker is accepted and ignored — see the DTO. Session delivery is
-            // decided by the player's shares now, so the flag has nowhere to go.
             var result = await _mediator.Send(new ImportOfficialPlayerScoresCommand(body.Username, body.Password,
                 body.GameTag, body.IncludeBroken));
             switch (result.Outcome)
@@ -59,8 +57,6 @@ public sealed class PhoenixScoresController : Controller
                 case OfficialImportOutcome.AlreadyRunning:
                     return Conflict("An import is already running for this account. Try again when it finishes.");
                 case OfficialImportOutcome.CoolingDown:
-                    // Five minutes between imports on a mix, the Import button's rule: a script gets the same
-                    // answer the button does, with the wait in seconds.
                     var seconds = Math.Max(1, (int)Math.Ceiling((result.RetryAfter ?? TimeSpan.Zero).TotalSeconds));
                     Response.Headers.RetryAfter = seconds.ToString(CultureInfo.InvariantCulture);
                     return StatusCode(StatusCodes.Status429TooManyRequests,
@@ -95,7 +91,6 @@ public sealed class PhoenixScoresController : Controller
 
         var chart = await _mediator.Send(new GetChartQuery(mix, songName, level, chartType));
         if (chart == null) return NotFound("Chart not found");
-        // Nothing else saves on a mix while it imports (docs/design/import-restart-recovery.md §0).
         if (await _mediator.Send(new GetImportInProgressQuery(_currentUser.User.Id, mix)))
             return Conflict("An import is running for this mix. Try again when it finishes.");
 
@@ -165,7 +160,6 @@ public sealed class PhoenixScoresController : Controller
         var records = (await _mediator.Send(new GetPhoenixRecordsQuery(_currentUser.User.Id, mix))).ToArray();
         var charts = (await _mediator.Send(new GetChartsQuery(mix))).ToDictionary(c => c.Id);
 
-        // Mirrors PlayerRatingSaga's per-score stats exactly so the API number matches the site.
         var pumbilityScoring = ScoringConfiguration.PumbilityScoring(mix, true);
         var pumbilityPlusScoring = ScoringConfiguration.PumbilityPlus;
         var rows = records.Where(r => charts.ContainsKey(r.ChartId)).Select(r =>
@@ -209,8 +203,6 @@ public sealed class PhoenixScoresController : Controller
             };
         }
 
-        // Nulls (scoreless/plateless records) always sort last; ties break newest-first so
-        // pagination stays stable within a sort.
         var withNullsLast = filtered.OrderBy(x => Key(x) == null ? 1 : 0);
         var ordered = descending
             ? withNullsLast.ThenByDescending(Key).ThenByDescending(x => x.Record.RecordedDate)

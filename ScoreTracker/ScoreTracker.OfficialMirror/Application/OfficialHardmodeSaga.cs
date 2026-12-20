@@ -11,16 +11,6 @@ using ScoreTracker.SharedKernel.Models;
 
 namespace ScoreTracker.OfficialMirror.Application;
 
-/// <summary>
-///     The Official Boards side of Hardmode (docs/design/hardmode-leaderboard.md §4): the board
-///     players' three pool totals, repriced against the week's chart list.
-///     <para>
-///         It lives here because the pricing does: a board row carries a score and no plate, so
-///         the plate has to be inferred, and that inference is the mirror's own. It reads the
-///         list through <see cref="IHardmodeChartReader" /> rather than a ChartIntelligence
-///         contract — this vertical sits at the other end of the reference chain.
-///     </para>
-/// </summary>
 internal sealed class OfficialHardmodeSaga :
     IConsumer<HardmodeChartsRebuiltEvent>,
     IRequestHandler<GetOfficialHardmodeBoardQuery, IReadOnlyList<OfficialHardmodeRow>>
@@ -54,9 +44,6 @@ internal sealed class OfficialHardmodeSaga :
             return;
         }
 
-        // Only the charts the census counted, priced by the mirror's own read — a board row
-        // carries no plate, so the value is the one this vertical inferred, not one recomputed
-        // from a list that holds no scores.
         var qualifyingIds = qualifying.Select(c => c.ChartId).ToHashSet();
         var rows = new List<OfficialHardmodeRating>();
         foreach (var player in await _pools.GetPricedPools(mix, cancellationToken))

@@ -3,11 +3,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ScoreTracker.Catalog.Infrastructure.Entities
 {
-    /// <summary>
-    ///     A computed cache, not a source of truth: every row is rederivable from the banked
-    ///     metrics and the mix's catalog. Composite PK (MixId, ChartType, Level, Badge) is
-    ///     pinned in <see cref="Wiring.CatalogModelContribution" />.
-    /// </summary>
     internal sealed class ChartFolderBaselineEntity
     {
         public Guid MixId { get; set; }

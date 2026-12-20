@@ -19,11 +19,6 @@ public sealed class HttpContextUserAccessor : ICurrentUserAccessor
         _ambient = ambient;
     }
 
-    // The circuit's current user. IHttpContextAccessor is only reliable during the initial request,
-    // not during later interactive renders (its HttpContext goes null once the request completes),
-    // so the first authenticated read memoizes into the circuit-scoped AmbientUserContext and every
-    // later read serves that cache. Without this, a background-driven re-render sees a null
-    // HttpContext and the component flips to "logged out" mid-session.
     private User? ResolveUser()
     {
         if (_ambient.User != null) return _ambient.User;
@@ -38,8 +33,6 @@ public sealed class HttpContextUserAccessor : ICurrentUserAccessor
 
     public async Task SetCurrentUser(User user)
     {
-        // Set the ambient user, then issue the sign-in cookie. Reserved for real HTTP requests —
-        // a background job must use SetScopedUser so it never signs the flowed circuit out.
         _ambient.User = user;
         var context = _context.HttpContext;
         if (context == null) return;

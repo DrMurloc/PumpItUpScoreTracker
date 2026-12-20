@@ -27,6 +27,7 @@ public sealed class SittingPlannerTests
     [Theory]
     [InlineData(3)]
     [InlineData(15)]
+    [Trait("Verifies", "PLAYAPI-016")]
     public void APlayWithinTheGapOfTheOpenSittingJoinsIt(int minutesAfterLastPlay)
     {
         var open = new OpenSitting(Guid.NewGuid(), At(0), At(40));
@@ -38,6 +39,7 @@ public sealed class SittingPlannerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-016")]
     public void APlayMoreThanTheGapAfterTheOpenSittingStartsANewOne()
     {
         var open = new OpenSitting(Guid.NewGuid(), At(0), At(40));
@@ -50,6 +52,7 @@ public sealed class SittingPlannerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-016")]
     public void APlayFromBeforeTheOpenSittingJoinsItOnlyWithinTheGap()
     {
         var open = new OpenSitting(Guid.NewGuid(), At(60), At(90));
@@ -61,9 +64,9 @@ public sealed class SittingPlannerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-016")]
     public void ABacklogSplitsIntoSittingsWhereverThePlaysAreMoreThanTheGapApart()
     {
-        // Two sittings a day apart, sent together and out of order.
         var plays = new[] { At(1440 + 4), At(0), At(1440), At(10), At(22) };
 
         var plan = SittingPlanner.Plan(None, plays, Gap);
@@ -90,8 +93,6 @@ public sealed class SittingPlannerTests
     [Fact]
     public void PlaysChainingIntoTheStartOfTheOpenSittingJoinIt()
     {
-        // A tool that sends its offline plays after the live ones: the first is twenty minutes before
-        // the sitting started, but the second closes the gap.
         var open = new OpenSitting(Guid.NewGuid(), At(0), At(30));
 
         var plan = SittingPlanner.Plan(new[] { open }, new[] { At(-20), At(-10) }, Gap);
@@ -113,12 +114,12 @@ public sealed class SittingPlannerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYAPI-016")]
     public void EachOpenSittingTakesThePlaysNearestIt()
     {
         var first = new OpenSitting(Guid.NewGuid(), At(0), At(10));
         var second = new OpenSitting(Guid.NewGuid(), At(30), At(40));
 
-        // 18 is within the gap of both, and nearer the first.
         var plan = SittingPlanner.Plan(new[] { second, first }, new[] { At(35), At(5), At(18), At(60) }, Gap);
 
         var opened = Assert.Single(plan.Opened);

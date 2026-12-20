@@ -20,11 +20,6 @@ public abstract class TitleProgress
         _forcedComplete = true;
     }
 
-    /// <summary>
-    ///     Progress toward completion as a 0–1 fraction, rebased on the title's
-    ///     <see cref="Titles.Title.CompletionFloor" /> so skill titles measure the climb
-    ///     from a decent pass to the target rather than from zero.
-    /// </summary>
     public double PercentComplete
     {
         get

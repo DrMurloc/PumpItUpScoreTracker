@@ -6,13 +6,6 @@ using ScoreTracker.Domain.SecondaryPorts;
 
 namespace ScoreTracker.Data.Clients
 {
-    /// <summary>
-    ///     The step-file archive on Azure blob, in its own container beside the photo pipeline —
-    ///     same <see cref="AzureBlobConfiguration.ConnectionString" />, zero new secrets
-    ///     (docs/design/step-chart-failure-map.md D7). Parked when unconfigured, the
-    ///     AnthropicBatchClient pattern: the constructor never touches Azure, so dependency
-    ///     validation and every secret-less environment boot clean and simply skip the archive.
-    /// </summary>
     public sealed class AzureBlobStepFileStore : IStepFileStore
     {
         private const string ContainerName = "stepfiles";

@@ -13,15 +13,13 @@ public sealed class ProjectedBestTests
     private static readonly ScoringConfiguration Phoenix2 =
         ScoringConfiguration.PumbilityScoring(MixEnum.Phoenix2, false);
 
-    // Clematis Rapsodia S22: a single prices one level up the curve on Phoenix 2, at Base(23) = 245.
     private static readonly Chart S22 = new ChartBuilder()
         .WithMix(MixEnum.Phoenix2).WithType(ChartType.Single).WithLevel(22).Build();
 
     [Fact]
+    [Trait("Verifies", "PMBP1-010")]
     public void AHigherScoreKeepsTheBetterPlateYouAlreadyHold()
     {
-        // Held 985,708 Superb Game; the projected play is 991,632 Marvelous Game. The best card would
-        // read 991,632 Superb Game: 245 × (1.49 + 0.008), not 245 × (1.49 + 0.006).
         var held = Held(985_708, PhoenixPlate.SuperbGame);
 
         var (score, plate) = ProjectedBest.After(held, 991_632, PhoenixPlate.MarvelousGame);
@@ -45,7 +43,6 @@ public sealed class ProjectedBestTests
     [Fact]
     public void ABrokenRecordHasNoPlateToKeep()
     {
-        // Any pass outranks a break, so the projection stands as it is — even under the broken score.
         var held = Held(995_000, null, true);
 
         var (score, plate) = ProjectedBest.After(held, 991_632, PhoenixPlate.MarvelousGame);
@@ -81,9 +78,6 @@ public sealed class ProjectedBestTests
     [InlineData(985_708)]
     public void APeerGuessAtOrBelowYourScoreBringsNoPlate(int projected)
     {
-        // The curve guesses Marvelous Game at these scores, better than the Talented Game held. Read
-        // off other players' scores that do not beat yours, it says nothing about your plate: at
-        // your own score it would be a gain from the guess alone.
         var held = Held(985_708, PhoenixPlate.TalentedGame);
 
         var plate = ProjectedBest.PeerPlate(projected, held);
@@ -119,7 +113,6 @@ public sealed class ProjectedBestTests
     [InlineData(982_000, false)]
     public void OnlyAScoreAboveThePassHeldRaisesIt(int projected, bool raises)
     {
-        // At the score held or under it, a play can only change the plate on the card.
         var held = Held(985_708, PhoenixPlate.MarvelousGame);
 
         Assert.Equal(raises, ProjectedBest.RaisesScore(projected, held));
@@ -128,7 +121,6 @@ public sealed class ProjectedBestTests
     [Fact]
     public void AnyScoreRaisesABrokenHoldOrNothingHeld()
     {
-        // A pass outranks a break whatever the numbers, so even a lower pass puts a new score on the card.
         Assert.True(ProjectedBest.RaisesScore(982_000, Held(995_000, null, true)));
         Assert.True(ProjectedBest.RaisesScore(982_000, null));
     }

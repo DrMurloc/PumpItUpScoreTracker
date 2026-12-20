@@ -14,15 +14,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Randomizer.Application
 {
-    /// <summary>
-    ///     Draws + tournament settings (docs/design/randomizer-overhaul.md). Personal
-    ///     context: any logged-in user. Tournament context: draw operations need any role
-    ///     on the tournament (assistants run the tablet); match rename/delete and the
-    ///     settings library need Head TO/TO (field-test round 8). Spectating
-    ///     (GetDrawBySlugQuery) is unauthenticated and handled by the repository. Every
-    ///     mutation publishes DrawUpdatedEvent in-process so staff devices and spectator
-    ///     circuits re-render.
-    /// </summary>
     internal sealed class DrawSaga :
         IRequestHandler<CreateDrawCommand, DrawDto>,
         IRequestHandler<RedrawCardsCommand, DrawDto>,
@@ -68,8 +59,6 @@ namespace ScoreTracker.Randomizer.Application
             }
             else
             {
-                // A match is a named draw — the name is what the switcher, spectate tabs,
-                // and verbal callouts hang on, so it's required (owner-locked round 6).
                 if (string.IsNullOrWhiteSpace(request.MatchName))
                     throw new RandomizerException("Give the match a name.");
 
@@ -100,19 +89,15 @@ namespace ScoreTracker.Randomizer.Application
 
             await EnsureOrganizer(draw.TournamentId.Value, "rename this tournament's matches", cancellationToken);
             await _draws.RenameDraw(request.DrawId, request.NewName.Trim(), cancellationToken);
-            // Spectate tabs and other staff devices re-label live; the slug never moves.
             await _mediator.Publish(new DrawUpdatedEvent(draw.Id, draw.Slug), cancellationToken);
         }
 
         public async Task Handle(DeleteDrawCommand request, CancellationToken cancellationToken)
         {
             var draw = await AuthorizeDraw(request.DrawId, cancellationToken);
-            // Deleting a match is organizer territory — assistants only run the tablet
-            // (field-test round 8). Personal draws stay owner-scoped via AuthorizeDraw.
             if (draw.TournamentId != null)
                 await EnsureOrganizer(draw.TournamentId.Value, "delete this tournament's matches", cancellationToken);
             await _draws.DeleteDraw(request.DrawId, cancellationToken);
-            // Spectators following the deleted match refresh into its siblings.
             await _mediator.Publish(new DrawUpdatedEvent(draw.Id, draw.Slug), cancellationToken);
         }
 
@@ -190,13 +175,6 @@ namespace ScoreTracker.Randomizer.Application
             await _bot.SendRichMessages(new[] { message }, new[] { channelId.Value }, cancellationToken);
         }
 
-        /// <summary>
-        ///     The push card (mock-locked, field-test round 10): charts being played lead in
-        ///     play order, each with its jacket — the community-feed section pattern, so the
-        ///     renderer's art-budget degradation applies to long draws. Vetoes drop to a
-        ///     struck, art-free strip at the end. Numbers stay the draw badge numbers so
-        ///     verbal callouts and the spectate view line up.
-        /// </summary>
         private static RichBotMessage ComposeDrawCard(Name tournamentName, DrawDto draw,
             IDictionary<Guid, Chart> charts)
         {

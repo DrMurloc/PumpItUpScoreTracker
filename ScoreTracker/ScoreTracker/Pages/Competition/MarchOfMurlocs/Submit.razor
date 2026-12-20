@@ -15,15 +15,6 @@
 @using ScoreTracker.Web.Services
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 @namespace ScoreTracker.Web.Pages.Competition.MoM
-@* Recording a session (docs/design/march-of-murlocs.md §11.4). Its own page rather than a panel on
-   the Season page: thirty charts entered over several minutes should not live under a board you
-   might scroll away from, the Season page is static SSR and a form would drag it into a circuit,
-   and a half-entered session has to survive a closed tab. A draft IS a session with no publication
-   stamp (D17), so /Record/{board} opens or resumes one and hands over to the session's own URL.
-
-   Minimising clicks matters more than it looks: the picker keeps focus, so entry is chart, score,
-   Enter, and Shift+Enter files a run as broken without reaching for the plate. A repeat is one
-   line and nothing more (D45) — the better play stays either way. *@
 
 <PageTitle>@L["Record your session"] · @L["March of Murlocs"]</PageTitle>
 
@@ -66,8 +57,6 @@ else if (_draft is { } draft)
                 <MudButton Href="@MoMText.SessionPath(draft.SessionId)" Variant="Variant.Outlined" Color="Color.Primary">@L["Breakdown"]</MudButton>
                 <MudButton Href="@MoMText.SeasonRoute" Variant="Variant.Text" Color="Color.Primary">@L["Season"]</MudButton>
             </div>
-            @* D17: a correction is delete-and-resubmit, which the paragraph above promises, so the
-               control it points at has to be here. *@
             <div class="cta mom-published-delete">
                 <MudButton Variant="Variant.Text" Color="Color.Error" Size="Size.Small" Disabled="_busy"
                            StartIcon="@Icons.Material.Filled.Delete" OnClick="ConfirmDelete"
@@ -84,8 +73,6 @@ else if (_draft is { } draft)
             </div>
         </div>
 
-        @* The budget bar: song time fills it, and only the time before the closing chart can
-           overflow, because the window governs when a chart may START (§1). *@
         <section class="mom-budget @(draft.WindowFull ? "blocked" : "")" data-testid="mom-budget">
             <div class="mom-budget-top">
                 <span class="played">@MoMText.HoursMinutesSeconds(draft.SongTime)</span>
@@ -138,8 +125,6 @@ else if (_draft is { } draft)
                            OnClick="@(() => AddPicked(false))" data-testid="mom-entry-add">@L["Add"]</MudButton>
             </div>
 
-            @* D45: the whole of the repeat treatment. The chart is already here, at this score,
-               and the better play is the one that stays. No dialog, no block. *@
             @if (Held(draft) is { } held)
             {
                 <div class="mom-checks" data-testid="mom-entry-repeat">
@@ -245,10 +230,8 @@ else
 }
 
 @code {
-    /// <summary>The session being edited. Absent on the /Record route, which opens one first.</summary>
     [Parameter] public Guid? SessionId { get; set; }
 
-    /// <summary>The board to open or resume a draft on, when arriving from a Record link.</summary>
     [Parameter] public Guid? BoardId { get; set; }
 
     [Inject] public IMediator Mediator { get; set; } = default!;
@@ -270,10 +253,6 @@ else
     private string? _video;
     private IEnumerable<Chart>? _selectable;
 
-    /// <summary>
-    ///     What a repeat displaced, by chart, for the row's chip. Held in page state rather than
-    ///     stored: it is feedback about what just happened, not a fact about the session (D45).
-    /// </summary>
     private readonly Dictionary<Guid, int> _replaced = new();
 
     protected override async Task OnParametersSetAsync()
@@ -286,8 +265,6 @@ else
 
         if (BoardId is { } board)
         {
-            // Opening or resuming, then handing over to the session's own URL so a reload does not
-            // look like a second "New session".
             var opened = await Mediator.Send(new CreateMoMDraftCommand(board));
             if (opened == Guid.Empty)
             {
@@ -311,7 +288,6 @@ else
         if (_draft == null) return;
 
         _video = _draft.VideoUrl?.ToString();
-        // The picker offers this board's chart type only: a board is one type (D15).
         _selectable ??= (await Mediator.Send(new GetChartsQuery(_draft.Mix)))
             .Where(c => c.Type == _draft.ChartType)
             .ToArray();
@@ -331,7 +307,6 @@ else
 
     private string TypeName(ChartType type) => type == ChartType.Single ? L["Singles"] : L["Doubles"];
 
-    /// <summary>The play already in the session for the chart in the picker, if any.</summary>
     private MoMSessionChart? Held(MoMDraftView draft) =>
         _picked == null
             ? null
@@ -349,7 +324,6 @@ else
     {
         if (args.Key != "Enter") return;
 
-        // Shift+Enter files a run as broken without reaching for the plate.
         await AddPicked(args.ShiftKey);
     }
 
@@ -359,7 +333,6 @@ else
 
         if (!PhoenixScore.TryParse(score, out var value))
         {
-            // The field keeps what was typed: a digit too many is a correction, not a restart.
             Snackbar.Add(L["A score is a number from 0 to 1,000,000."], Severity.Warning);
             return;
         }
@@ -393,7 +366,6 @@ else
                     break;
             }
 
-            // The picker clears so entry is chart, score, Enter, chart, score, Enter.
             _score = null;
             _picked = null;
             await Reload();

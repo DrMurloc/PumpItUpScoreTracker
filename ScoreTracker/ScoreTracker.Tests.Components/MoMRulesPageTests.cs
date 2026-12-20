@@ -15,12 +15,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The Rules page (docs/design/march-of-murlocs.md §11.11, D42): static HTML whose every
-///     number is read off MoMRules — the grade table with the letter and plate images, the
-///     worked example, the continuous-scale sentence — with the season page's links and the
-///     section frame around it.
-/// </summary>
 public sealed class MoMRulesPageTests : ComponentTestBase
 {
     private readonly Mock<IUiSettingsAccessor> _settings = new();
@@ -30,13 +24,13 @@ public sealed class MoMRulesPageTests : ComponentTestBase
     {
         _settings.Setup(s => s.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(() => _mix);
         Services.AddSingleton(_settings.Object);
-        // 6 September 2026 sits in the third quarter: Summer is the lit tile.
         Services.AddSingleton(Mock.Of<IDateTimeOffsetAccessor>(d =>
             d.Now == new DateTimeOffset(2026, 9, 6, 12, 0, 0, TimeSpan.Zero)));
         SetRendererInfo(new RendererInfo("Static", false));
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-024")]
     public void TheGradeTableIsReadOffTheContractWithImagesForEveryRung()
     {
         var cut = RenderComponent<Rules>();
@@ -44,7 +38,6 @@ public sealed class MoMRulesPageTests : ComponentTestBase
         var table = cut.Find("[data-testid=mom-rl-grades]");
         var rows = table.QuerySelectorAll("tbody tr");
         Assert.Equal(3, rows.Length);
-        // Twelve letters A … SSS+ plus the perfect-game plate, images only — no letter spelled out beside one.
         Assert.Equal(12, table.QuerySelectorAll("thead img[src*='/letters/']").Length);
         Assert.Single(table.QuerySelectorAll("thead img[src*='/plates/pg']"));
         Assert.DoesNotContain("AA+", table.QuerySelector("thead")!.TextContent);
@@ -56,7 +49,6 @@ public sealed class MoMRulesPageTests : ComponentTestBase
         Assert.Equal("920,000", scores[2]);
         Assert.Equal("950,000", scores[4]);
         Assert.Equal("1,000,000", scores[^1]);
-        // The comparison row is regular Phoenix PUMBILITY, straight from the engine.
         var regular = rows[1].QuerySelectorAll("td").Skip(1).Select(c => c.TextContent.Trim()).ToArray();
         Assert.Equal("0.8×", regular[0]);
         Assert.Equal("1.1×", regular[4]);
@@ -64,6 +56,7 @@ public sealed class MoMRulesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-024")]
     public void TheWorkedExampleAndTheContinuousSentenceCarryTheEngineNumbers()
     {
         var cut = RenderComponent<Rules>();
@@ -80,6 +73,7 @@ public sealed class MoMRulesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-024")]
     public void TheGraphicsAreInlineSvgAndTheLiveQuarterIsLit()
     {
         var cut = RenderComponent<Rules>();
@@ -88,7 +82,6 @@ public sealed class MoMRulesPageTests : ComponentTestBase
         Assert.Equal(3, figures.Count);
         Assert.All(figures, f => Assert.False(string.IsNullOrEmpty(f.GetAttribute("aria-label"))));
         Assert.DoesNotContain("NaN", string.Join("", figures.Select(f => f.OuterHtml)));
-        // Eight letter images on the ramp's axis and the plate at the top of it.
         Assert.Equal(8, figures[2].QuerySelectorAll("image[href*='/letters/']").Length);
         Assert.Equal(2, figures[2].QuerySelectorAll("image[href*='/plates/pg']").Length);
 
@@ -107,7 +100,6 @@ public sealed class MoMRulesPageTests : ComponentTestBase
         Assert.Equal(MoMText.SeasonRoute, cut.Find(".mom-rl-foot a").GetAttribute("href"));
         Assert.Contains("Phoenix 2 · March of Murlocs", cut.Find(".pmb-eyebrow").TextContent);
         Assert.NotNull(cut.Find("[data-testid=mom-past-seasons]"));
-        // The frame's How-it-works chip is the filled one here (D44).
         Assert.Contains("mud-button-filled", cut.Find("nav.mom-frame-nav a[href='/MarchOfMurlocs/Rules']").ClassList);
         Assert.Equal(12, cut.FindAll("[data-testid=mom-rl-qa]").Count);
         Assert.Contains("So As are worthless?", cut.Markup);
@@ -115,12 +107,12 @@ public sealed class MoMRulesPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "MOM-001")]
     public void ThePageNamesTheViewerMixInTheEyebrowOnly()
     {
         _mix = MixEnum.Phoenix;
         var cut = RenderComponent<Rules>();
 
-        // The tables are the one PUMBILITY+ tuning whatever the mix (D41); only the eyebrow follows the viewer.
         Assert.Contains("Phoenix · March of Murlocs", cut.Find(".pmb-eyebrow").TextContent);
         Assert.Contains("0.7×", cut.Find("[data-testid=mom-rl-plus]").TextContent);
         Assert.DoesNotContain("PUMBILITY2+", cut.Markup);

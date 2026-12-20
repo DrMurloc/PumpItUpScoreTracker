@@ -4,13 +4,6 @@ using ScoreTracker.Data.Persistence;
 
 namespace ScoreTracker.ChartComments.Infrastructure.Entities;
 
-/// <summary>
-///     One player's report of one comment, with a resolution slot per queue. Reason is the enum
-///     name; RenderingLocale is what the reporter was reading, null until translation exists.
-/// </summary>
-// ReporterUserId owns the row — a report is the reporter's data, and their purge takes it (an
-// open report vanishing with its reporter is accepted). The two resolver columns are moderators,
-// different people, and may outlive their accounts like DeletedByUserId does.
 [Index(nameof(CommentId))]
 [Index(nameof(ReporterUserId))]
 [PurgeKey(nameof(ReporterUserId))]

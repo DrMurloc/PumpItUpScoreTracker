@@ -6,12 +6,6 @@ using ScoreTracker.Data.Persistence;
 
 namespace ScoreTracker.Catalog.Infrastructure;
 
-/// <summary>
-///     Banked step timelines, cached per chart — a page view reads exactly one chart, unlike
-///     the whole-source sweeps the metric cache serves. Replace is chunked with a fresh context
-///     per chunk (an ingestion is thousands of rows) and evicts each written chart once, after
-///     its write lands.
-/// </summary>
 internal sealed class EFChartStepChartRepository : IChartStepChartRepository
 {
     private readonly IMemoryCache _cache;
@@ -73,7 +67,6 @@ internal sealed class EFChartStepChartRepository : IChartStepChartRepository
     {
         return await _cache.GetOrCreateAsync(CacheKey(chartId), async entry =>
         {
-            // A backstop, not the mechanism — a write is what evicts.
             entry.AbsoluteExpiration = DateTimeOffset.Now + TimeSpan.FromDays(14);
             await using var database = await _factory.CreateDbContextAsync(cancellationToken);
             var entity = await database.Set<ChartStepChartEntity>()

@@ -20,8 +20,8 @@ In one commit, `docs: specs are the record of what each feature does`:
 
 1. **Sweep the triage once more:** every item ruled after a spec was written (`added_in` later than the spec's
    batch) is checked against that spec's text, by hand or with one reviewer agent per affected spec.
-2. **The private findings:** `python -I <wd>/tooling/findings_md.py <wd>` writes `Bugs.md` and `Security.md` to the
-   findings folder. Nothing from them goes into a commit, a spec, the pull request or an issue.
+2. **The private findings:** `python -I <wd>/tooling/findings_md.py <wd>` writes `Security.md` and `Bugs/<folder>.md`
+   to the findings folder. Nothing from them goes into a commit, a spec, the pull request or an issue.
 3. **All five suites:** `ScoreTracker.Tests`, `.Tests.Api` and `.Tests.Components`, then `.Tests.Integration` and
    `.Tests.E2E` (Docker). The exploration workbench is not run.
 4. **The AI review** of the whole branch with the repo's `ai-review` skill, then fix what it sends back.
@@ -45,5 +45,5 @@ reach the owner as files, not as public text.
 
 A few lines: the pull request link; specs and requirements; the specs the coverage check holds and the count on
 `untagged.md`; the citations repointed; the total cost against the estimate; the private files (full paths) -
-`Bugs.md`, `Security.md`, `security-triage.md`, `untagged.md`; then the calls the run took, and a numbered list of
+`Bugs/`, `Comment traps/`, `Security.md`, `security-triage.md`, `untagged.md`; then the calls the run took, and a numbered list of
 anything waiting on him.

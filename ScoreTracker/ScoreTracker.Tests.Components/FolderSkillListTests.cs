@@ -12,11 +12,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     "Your Skills in Folder" — one row per BADGE (docs/design/chart-identity.md §7, the
-///     owner's Variant B). The granular vocabulary is the point: "you are 16% on Twists" hides
-///     which twists, and the whole reason to open the drawer is to find out.
-/// </summary>
 public sealed class FolderSkillListTests : ComponentTestBase
 {
     private static Chart Chart(Guid id)
@@ -48,11 +43,8 @@ public sealed class FolderSkillListTests : ComponentTestBase
             .Add(x => x.Scores, scores));
     }
 
-    /// <summary>
-    ///     Two kinds of twist that the retired rollup averaged into one bar stay apart, so a
-    ///     reader can see the one they are actually bad at.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "FSTATS-005")]
     public void EachBadgeGetsItsOwnRowRatherThanBeingAveragedIntoAFamily()
     {
         var weak = Guid.NewGuid();
@@ -83,6 +75,7 @@ public sealed class FolderSkillListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "FSTATS-005")]
     public void RowsWearTheirBadgeFamilysTintAndTheWiderBadgeLayout()
     {
         var chartId = Guid.NewGuid();
@@ -100,11 +93,8 @@ public sealed class FolderSkillListTests : ComponentTestBase
         Assert.Single(cut.FindAll(".tier-folder-skill-row-badge"));
     }
 
-    /// <summary>
-    ///     Weakest first, where weak means both "you score badly on it" and "you have barely
-    ///     touched it" — the product the owner's workshop settled on.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "FSTATS-005")]
     public void TheWeakestBadgeLeadsTheList()
     {
         var badTwist = Guid.NewGuid();
@@ -132,8 +122,8 @@ public sealed class FolderSkillListTests : ComponentTestBase
         Assert.Equal("Runs", labels[1]);
     }
 
-    /// <summary>One chart is not a reading — a badge needs company before it earns a row.</summary>
     [Fact]
+    [Trait("Verifies", "FSTATS-005")]
     public void ABadgeOnASingleChartIsTooLittleToRow()
     {
         var chartId = Guid.NewGuid();
@@ -148,6 +138,7 @@ public sealed class FolderSkillListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "FSTATS-005")]
     public void AFolderWithNoBankedAnalysisRendersNothingAtAll()
     {
         var cut = Render(new Dictionary<Guid, IReadOnlyList<ChartBadgePresenceRecord>>(),

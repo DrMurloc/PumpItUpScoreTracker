@@ -5,11 +5,6 @@ using ScoreTracker.ScoreLedger.Domain;
 
 namespace ScoreTracker.ScoreLedger.Application;
 
-/// <summary>
-///     Reads the whole chart off its index and keeps the named players in memory. The chart
-///     side is one indexed range; the player side is a set that can be several hundred long,
-///     which as a SQL parameter list plans badly and as a hash lookup costs nothing.
-/// </summary>
 internal sealed class GetChartRecordsForPlayersHandler
     : IRequestHandler<GetChartRecordsForPlayersQuery, IReadOnlyList<PlayerChartRecord>>
 {

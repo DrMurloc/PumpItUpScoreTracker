@@ -25,12 +25,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Communities.Application
 {
-    /// <summary>
-    ///     Routes every /piu slash-command invocation and autocomplete lookup. Feature-grouped
-    ///     like the other sagas: one class owns the whole command surface, dispatching to the
-    ///     other verticals through their published contracts. Composition lives here (not in the
-    ///     bot host) so every reply is testable in the fast component suite.
-    /// </summary>
     internal sealed class BotCommandSaga :
         IRequestHandler<HandleBotInteractionCommand, BotReply>,
         IRequestHandler<GetBotAutocompleteQuery, IReadOnlyList<BotOptionChoice>>
@@ -88,13 +82,6 @@ namespace ScoreTracker.Communities.Application
             };
         }
 
-        // Every reply composes in the invoker's language, in the same order the site resolves it
-        // (docs/design/culture-resolution.md): their account's Culture setting first, then the
-        // language their Discord client is set to, then English. The client locale is this
-        // surface's Accept-Language — without it, an account following its browser on the web
-        // would silently drop to English here, because "follow the browser" has no meaning in a
-        // chat client. Resolving here also scopes the user once for the engine paths (suggest,
-        // presets).
         private async Task<(User? User, string? Culture)> ResolveInvoker(BotInteraction interaction,
             CancellationToken cancellationToken)
         {
@@ -144,8 +131,6 @@ namespace ScoreTracker.Communities.Application
 
             var culture = ReadLanguage(interaction);
             await _feeds.Register(interaction.ChannelId, kind, mix, interaction.UserId, culture, cancellationToken);
-            // The public confirmation doubles as the can-post probe and previews the
-            // channel's chosen language; the ephemeral ack speaks the invoker's.
             await _bot.SendMessage(
                 FeedEmoji(kind) + " " + _localizer.Get(culture, "This channel now receives **{0} — {1}**. {2}",
                     _localizer.Get(culture, FeedName(kind)), mix.GetName(),
@@ -185,15 +170,6 @@ namespace ScoreTracker.Communities.Application
             }
         }
 
-        /// <summary>
-        ///     Claims this server for one of the invoker's communities. Both authorities are
-        ///     checked: Manage Server here, so nobody points a community at a Discord they do not
-        ///     run, and ManageDiscord on the site, so nobody claims a community that is not theirs.
-        ///     <para>
-        ///         Repointing an existing designation hands back every role granted under the old
-        ///         server first — a role must never outlive the reason it was given (D14).
-        ///     </para>
-        /// </summary>
         private async Task<BotReply> LinkServer(BotInteraction interaction, User? user,
             string? invokerCulture, CancellationToken cancellationToken)
         {
@@ -216,9 +192,6 @@ namespace ScoreTracker.Communities.Application
                 return new BotReply(Text: _localizer.Get(invokerCulture, "That community wasn't found."));
 
             var community = await _communities.GetCommunityByName(communityName, cancellationToken);
-            // A second read of the same name, so it answers separately from the id lookup above —
-            // and it must answer the same way, because "no such community" folded into the
-            // permission refusal is how a typo came back as an authority problem.
             if (community == null)
                 return new BotReply(Text: _localizer.Get(invokerCulture, "That community wasn't found."));
             if (!community.HasPermission(user.Id, CommunityPermission.ManageDiscord))
@@ -238,14 +211,6 @@ namespace ScoreTracker.Communities.Application
                 (string)community.Name));
         }
 
-        /// <summary>
-        ///     The player's own say-so on a community's title roles, in the server that hands them
-        ///     out (docs/design/discord-role-management.md D22–D25). <c>off</c> records the opt-out
-        ///     for every community designating this server and <c>on</c> lifts it; either way the
-        ///     same reconcile the sweep runs settles the player on the spot, so the roles come off —
-        ///     or back — before the reply lands. The record is a fact the rule reads (D23), which
-        ///     is what keeps the join event and the nightly sweep from handing anything back.
-        /// </summary>
         private async Task<BotReply> TitleRoles(BotInteraction interaction, User? user, string? culture,
             CancellationToken cancellationToken)
         {
@@ -260,9 +225,6 @@ namespace ScoreTracker.Communities.Application
                 return new BotReply(Text: _localizer.Get(culture,
                     "Link your Discord account on PIU Scores first, so we know who you are."));
 
-            // Matched explicitly rather than "off or else on": a privacy preference fails CLOSED.
-            // Anything unrecognized — a third leaf added later, a truncated path — would otherwise
-            // fall through to the branch that DELETES the opt-out.
             var leaf = interaction.CommandPath.Count > 1 ? interaction.CommandPath[1] : string.Empty;
             if (leaf is not ("off" or "on"))
                 return new BotReply(Text: _localizer.Get(culture, "That command isn't available yet."));
@@ -271,9 +233,6 @@ namespace ScoreTracker.Communities.Application
             var lifted = 0;
             var unsettled = false;
             foreach (var server in servers)
-                // One community's failure must not eat the rest, and that covers the WRITE too:
-                // with two communities on one server, a throw on the first used to leave the second
-                // never written and the player told nothing.
                 try
                 {
                     if (turningOff)
@@ -286,16 +245,11 @@ namespace ScoreTracker.Communities.Application
                 }
                 catch (Exception e) when (e is not OperationCanceledException)
                 {
-                    // A recorded opt-out stands even if the roles could not come off: a role
-                    // Discord refuses is the admin's to fix, and the player's preference must not
-                    // depend on it.
                     unsettled = true;
                     _logger.LogError(e, "Could not settle {UserId} in community {CommunityId} after /piu roles",
                         user.Id, server.CommunityId);
                 }
 
-            // Named the way D21 names the account: a Discord linked to the wrong PIU Scores login
-            // is the commonest surprise, and the name is the whole diagnosis.
             var account = (string)user.Name;
             var communities = string.Join(", ", servers.Select(s => s.CommunityName));
             if (turningOff)
@@ -307,9 +261,6 @@ namespace ScoreTracker.Communities.Application
                         "Done. {0} won't get title roles from {1} in this server until you run {2}.",
                         account, communities, "`/piu roles on`"));
 
-            // The failure is reported BEFORE "already on". The realistic caller of /piu roles on is
-            // somebody whose role is missing, who was never opted out — so lifted is 0, and saying
-            // "already on" there is a reassurance handed out for a pass that just failed.
             if (unsettled)
                 return new BotReply(Text: _localizer.Get(culture,
                     "Title roles from {0} are back on for {1} here, but I couldn't hand them out right now. The nightly check will.",
@@ -320,14 +271,6 @@ namespace ScoreTracker.Communities.Application
                 "Done. Title roles from {0} are back on for {1} here.", communities, account));
         }
 
-        /// <summary>
-        ///     Why the site side said no. The three causes are fixed by three different people, so
-        ///     one sentence for all of them sent everybody to the wrong one — and the commonest is
-        ///     not a permission problem at all: a Discord account linked to a second PIU Scores
-        ///     login refuses exactly like a missing flag does. Naming the account the invocation
-        ///     resolved to is the whole diagnosis in that case, and it is the invoker's own name in
-        ///     an ephemeral reply, so it tells them nothing they do not own.
-        /// </summary>
         private string RefusalReason(Community community, User user, string? culture)
         {
             var name = (string)community.Name;
@@ -344,17 +287,6 @@ namespace ScoreTracker.Communities.Application
                     account, name);
         }
 
-        /// <summary>
-        ///     The invoker's own communities that they may configure Discord for — never a public
-        ///     directory search, since this option hands a server to whatever it names.
-        ///     <para>
-        ///         One predicate, and it is the command's own: the creator's standing already
-        ///         carries <see cref="CommunityPermission.All" /> by the time it reaches here, so a
-        ///         second Creator clause would only re-answer a question the flag has answered, and
-        ///         re-answering it off a different column is what let this list offer a community
-        ///         the command then refused.
-        ///     </para>
-        /// </summary>
         private async Task<IReadOnlyList<BotOptionChoice>> ManageableCommunityChoices(
             BotAutocompleteRequest request, CancellationToken cancellationToken)
         {
@@ -491,8 +423,6 @@ namespace ScoreTracker.Communities.Application
             foreach (var recommendation in recommendations)
             {
                 if (!charts.TryGetValue(recommendation.ChartId, out var chart)) continue;
-                // Caption-as-key: engine explanations that have a catalogue entry localize,
-                // anything else falls back to its own English text.
                 var caption = _localizer.Get(culture, string.IsNullOrWhiteSpace(recommendation.Explanation)
                     ? (string)recommendation.Category
                     : recommendation.Explanation);
@@ -615,8 +545,6 @@ namespace ScoreTracker.Communities.Application
         private static RandomSettings BuildSettings(int count, ChartType type, int minLevel, int maxLevel)
         {
             var settings = new RandomSettings { Count = count, AllowRepeats = false };
-            // Both a level weight and a song-type weight must be non-zero for a chart to be
-            // eligible, so open every song category and weight the requested level band.
             settings.SongTypeWeights = settings.SongTypeWeights.ToDictionary(kv => kv.Key, kv => 1);
             switch (type)
             {
@@ -693,8 +621,6 @@ namespace ScoreTracker.Communities.Application
 
             var all = (await _mediator.Send(new GetChartsQuery(mix), cancellationToken)).ToList();
 
-            // Picked from autocomplete → a specific chart → the detailed card. Free text →
-            // the song's difficulty list, which lets the user then pick one.
             if (Guid.TryParse(query, out var chartId))
             {
                 var chart = all.FirstOrDefault(c => c.Id == chartId);
@@ -734,10 +660,6 @@ namespace ScoreTracker.Communities.Application
             return new BotReply(Card: card);
         }
 
-        // The chart-details card: what the /Charts page shows, sized for Discord — the
-        // difficulty breakdown (scoring level + pass tier), the skill fingerprint, and
-        // similar charts by skill. Each section drops out when its data is absent (the
-        // similarity graph is empty until recalculate-chart-similarity runs).
         private async Task<BotReply> ChartDetailCard(Chart chart, MixEnum mix, IReadOnlyList<Chart> all,
             string? culture, CancellationToken cancellationToken)
         {
@@ -763,9 +685,6 @@ namespace ScoreTracker.Communities.Application
             if (difficulty.Count > 0)
                 blocks.Add(new RichBotText("📊 " + string.Join(" · ", difficulty)));
 
-            // The real piucenter step-analysis skills (raw vocabulary), not the derived Skill
-            // enum — that generic mapping is being recalibrated. The names stay verbatim,
-            // matching the site.
             var analysis = await _mediator.Send(new GetChartStepAnalysisQuery(chart.Id), cancellationToken);
             if (analysis != null && analysis.TopSkills.Count > 0)
                 blocks.Add(new RichBotText("🎯 " + string.Join(" · ", analysis.TopSkills.Take(5).Select(PrettySkill))));
@@ -805,8 +724,6 @@ namespace ScoreTracker.Communities.Application
             _ => category.ToString()
         };
 
-        // piucenter badges are raw underscore-separated names; make them human without
-        // pretending they're the display Skill vocabulary.
         private static string PrettySkill(string raw) =>
             string.Join(" ", raw.Split('_', StringSplitOptions.RemoveEmptyEntries)
                 .Select(w => w.Length == 0 ? w : char.ToUpperInvariant(w[0]) + w[1..]));
@@ -828,8 +745,6 @@ namespace ScoreTracker.Communities.Application
                 : MixEnum.Phoenix2;
             var partial = request.PartialValue?.Trim() ?? string.Empty;
             var all = await _mediator.Send(new GetChartsQuery(mix), cancellationToken);
-            // One entry per chart ("Ugly Dee S20"), value = the chart id, so a pick lands on a
-            // specific chart for the detailed card; matching mirrors the site's ChartSelector.
             return all
                 .Where(c => partial.Length == 0 ||
                             $"{(string)c.Song.Name} {c.DifficultyDisplay}".Contains(partial,
@@ -845,12 +760,10 @@ namespace ScoreTracker.Communities.Application
                 ? mix
                 : MixEnum.Phoenix2;
 
-        // The registration's chosen post language; absent or unrecognized = null = English.
         private static string? ReadLanguage(BotInteraction interaction) =>
             SupportedCultures.NormalizeOrNull(
                 interaction.Options.TryGetValue("language", out var value) ? value : null);
 
-        // Feed-list suffix showing a registration's non-default language by its native name.
         private static string LanguageTag(string? culture) =>
             culture == null ? string.Empty : $" · {SupportedCultures.NativeNameFor(culture)}";
 
@@ -862,8 +775,6 @@ namespace ScoreTracker.Communities.Application
             var bads = ReadInt(interaction, "bads");
             var misses = ReadInt(interaction, "misses");
             var combo = ReadInt(interaction, "combo");
-            // Option values arrive as invariant strings from the bot adapter, so a decimal
-            // parses the same way whatever culture the host process runs under.
             double? calories = interaction.Options.TryGetValue("calories", out var calorieString) &&
                                double.TryParse(calorieString, NumberStyles.Float, CultureInfo.InvariantCulture,
                                    out var parsed)
@@ -882,8 +793,6 @@ namespace ScoreTracker.Communities.Application
                     "{0:N0} Perfects, {1:N0} Greats, {2:N0} Goods, {3:N0} Bads, {4:N0} Misses, {5:N0} Max Combo",
                     perfects, greats, goods, bads, misses, combo),
                 $"**{((int)screen.CalculatePhoenixScore).ToString("N0", FormatCulture(culture))} (#LETTERGRADE|{screen.LetterGradeFor(mix)}##PLATE|{screen.PlateText}#)**",
-                // The next-grade line composes inside the Domain record and stays English —
-                // the site shows it raw behind a localized label the same way.
                 screen.NextLetterGrade(mix),
                 "- " + _localizer.Get(culture, "{0:N0} Lost to Greats ({1}%)", screen.GreatLoss,
                     SafePercent(screen.GreatLoss, loss)),
@@ -902,7 +811,6 @@ namespace ScoreTracker.Communities.Application
             return new BotReply(Text: string.Join(Environment.NewLine, lines));
         }
 
-        // The formatting culture for numbers composed outside a localizer template.
         private static CultureInfo FormatCulture(string? culture) =>
             CultureInfo.GetCultureInfo(SupportedCultures.Normalize(culture));
 

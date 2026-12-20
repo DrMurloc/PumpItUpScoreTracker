@@ -38,17 +38,10 @@ namespace ScoreTracker.Tests.ArchitectureTests;
 /// </summary>
 public sealed class BunitEventDispatchTests
 {
-    // Sync dispatch helpers whose names cannot collide with LINQ or a domain method.
-    // Deliberately not the full bUnit set: Select/Load/Play/Stop/Reset/Toggle and friends
-    // read as ordinary method names, and a false positive here costs a real test.
-    // Extend this list when a test reaches for a helper it does not name yet.
     private static readonly Regex SyncDispatch = new(
         @"\.(?:Click|Change|Input|DoubleClick|KeyDown|KeyUp|KeyPress|Blur|MouseOver|MouseDown|MouseUp|ContextMenu|DragStart|DragEnd|Paste|Wheel)\(",
         RegexOptions.Compiled);
 
-    // Baseline captured 2026-08-08. Shrink-only.
-    // RandomizerSettingsPanelTests (13) and ByLevelBreakdownConfigPanelTests (2) burned
-    // theirs when the cause was found — they hold no entry, and must not gain one.
     private static readonly IReadOnlyDictionary<string, int> Allowance = new Dictionary<string, int>
     {
         ["ArmedActionSelectorTests.cs"] = 1,
@@ -63,16 +56,10 @@ public sealed class BunitEventDispatchTests
         ["DrawCardTileTests.cs"] = 2,
         ["FolderLevelsConfigPanelTests.cs"] = 2,
         ["LeaderboardDialogTests.cs"] = 1,
-        // The three in the InvokeAsync helper are the ApexChart workaround, not debt: a
-        // page that parks work on the dispatcher needs the dispatcher pumped, and the
-        // click inside that lambda is already running on the right thread.
         ["LifeCalculatorPageTests.cs"] = 4,
         ["MixChangesPageTests.cs"] = 8,
         ["OfficialLeaderboardsHubTests.cs"] = 5,
         ["QualifiersAdminPageTests.cs"] = 5,
-        // QuickRecordWidgetTests burned its 8 — it was the loudest file left once the
-        // warmup was in (three of its facts chain a grade tap into a save), so it went
-        // first — entry removed, ratchet tightened.
         ["RivalsOfMeListTests.cs"] = 1,
         ["ScoreCheckPanelTests.cs"] = 2,
         ["SessionHeroTests.cs"] = 1,

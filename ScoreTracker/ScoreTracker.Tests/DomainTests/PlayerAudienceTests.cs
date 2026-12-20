@@ -18,6 +18,7 @@ public sealed class PlayerAudienceTests
         new HashSet<Guid> { Rival });
 
     [Fact]
+    [Trait("Verifies", "VISIBLE-002")]
     public void YouAlwaysSeeYourself()
     {
         var visibility = Audience().Describe(Viewer, targetIsPublic: false);
@@ -26,6 +27,7 @@ public sealed class PlayerAudienceTests
     }
 
     [Fact]
+    [Trait("Verifies", "VISIBLE-002")]
     public void APublicStrangerIsVisibleOnNoOtherBasis()
     {
         var visibility = Audience().Describe(Stranger, targetIsPublic: true);
@@ -42,6 +44,7 @@ public sealed class PlayerAudienceTests
     }
 
     [Fact]
+    [Trait("Verifies", "VISIBLE-002")]
     public void APrivateRivalIsVisibleBecauseOfTheEdge()
     {
         var visibility = Audience().Describe(Rival, targetIsPublic: false);
@@ -50,6 +53,7 @@ public sealed class PlayerAudienceTests
     }
 
     [Fact]
+    [Trait("Verifies", "VISIBLE-002")]
     public void APrivateCommunityMemberIsVisibleAndTheCommunityIsNamed()
     {
         var visibility = Audience().Describe(Member, targetIsPublic: false);
@@ -58,6 +62,7 @@ public sealed class PlayerAudienceTests
     }
 
     [Fact]
+    [Trait("Verifies", "VISIBLE-002")]
     public void TheVisibleSetIsYouPlusMembersPlusRivalsAndNeverThePublicPredicate()
     {
         var visible = Audience().VisibleUserIds;
@@ -65,6 +70,7 @@ public sealed class PlayerAudienceTests
     }
 
     [Fact]
+    [Trait("Verifies", "VISIBLE-002")]
     public void AnonymousSeesPublicPlayersOnly()
     {
         var anonymous = PlayerAudience.Anonymous;

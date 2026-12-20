@@ -6,14 +6,6 @@
 @using ScoreTracker.Web.Services
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 @namespace ScoreTracker.Web.Components.MoM
-@* The import dialog (docs/design/march-of-murlocs.md §11.4). The journal hands back an
-   undifferentiated list of recent plays, so the dialog splits them wherever a gap exceeds fifteen
-   minutes and opens on the block worth most. Everything outside the selection stays on screen,
-   dimmed, with the gap printed between blocks: the choice has to be legible rather than magic.
-   Clicking any play moves whichever end is nearer, which needs no drag handles and works the same
-   on a phone. D10's three checks ride underneath — song time over the window is a hard block, the
-   wall-clock span is only a warning and names the break in the middle, and what could not count is
-   listed by name. *@
 <MudDialog>
     <DialogContent>
         @if (_candidates is not { } view)
@@ -134,7 +126,6 @@
                 }
                 @if (view.Checks.RepeatPlays > 0)
                 {
-                    @* D45: repeats get one line and nothing else. *@
                     <div class="mom-check note" data-testid="mom-import-repeats">
                         <i>·</i>
                         <span>@L["{0} repeat plays — only your best on each chart is added.", view.Checks.RepeatPlays]</span>
@@ -173,10 +164,6 @@
         _candidates = await Mediator.Send(new GetMoMImportCandidatesQuery(SessionId));
     }
 
-    /// <summary>
-    ///     Clicking a play moves whichever end of the selection is nearer to it, so a range is
-    ///     adjusted with taps rather than handles.
-    /// </summary>
     private async Task MoveNearerEnd(int index)
     {
         if (_candidates is not { } view || _busy) return;
@@ -202,8 +189,6 @@
         _busy = true;
         try
         {
-            // The range travels as timestamps: the handler re-reads the journal, so what is added
-            // is what was actually played rather than anything this page could assert.
             var result = await Mediator.Send(new ImportMoMDraftFromJournalCommand(SessionId,
                 view.Plays[view.SelectedStart].PlayedAt, view.Plays[view.SelectedEnd].PlayedAt));
             Dialog.Close(DialogResult.Ok(result));

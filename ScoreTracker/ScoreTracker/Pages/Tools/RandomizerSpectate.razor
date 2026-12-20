@@ -14,10 +14,6 @@
 @using ScoreTracker.Web.Services.UiNotifications
 @using ScoreTracker.Web.Shared
 
-@* The spectator view (docs/design/randomizer-overhaul.md C10): anonymous, read-only,
-   the link that gets posted to Discord once per night. Same tiles, numbers, and states
-   the staff tablet shows; draws swap under the same URL. Updates ride the in-process
-   DrawUpdatedEvent bridge — state is in SQL, so a refresh always agrees. *@
 <PageTitle>@L["Live Draw"]</PageTitle>
 
 @if (_loading)
@@ -45,7 +41,6 @@ else
     </div>
     @if (_siblings.Count > 1)
     {
-        @* Any match link opens with tabs to the night's other matches (round 6). *@
         <div class="rand-chipbar">
             @foreach (var sibling in _siblings)
             {
@@ -76,8 +71,6 @@ else
             @foreach (var card in _cards)
             {
                 var captured = card;
-                @* Spectators can't mark cards, but details are fair game — the tap opens
-                   the same ChartDetailsDialog the staff sees. *@
                 <DrawCardTile PullId="card.PullId" Chart="card.Chart" Order="card.Order" State="card.State"
                               Density="UiDensity.Compact" OnTap="_ => OpenDetails(captured)"></DrawCardTile>
             }
@@ -118,13 +111,11 @@ else
 
     protected override void OnInitialized()
     {
-        // All live viewers share the draws feed; the handler filters to this slug and its siblings.
         _drawSubscription = UiHub.Subscribe<DrawUpdatedEvent>(UiTopics.Draws, OnDrawUpdated);
     }
 
     protected override async Task OnParametersSetAsync()
     {
-        // Also covers tab navigation between sibling matches (slug param changes).
         if (_loadedSlug == Slug) return;
 
         _loadedSlug = Slug;
@@ -146,8 +137,6 @@ else
         var draw = await Mediator.Send(new GetDrawBySlugQuery(Slug));
         if (draw == null)
         {
-            // The match may have been deleted mid-night — follow its newest sibling
-            // instead of dead-ending the viewer.
             var sibling = _siblings.FirstOrDefault(s => s.Slug != Slug);
             if (sibling != null)
             {
@@ -171,7 +160,6 @@ else
             }
             catch (Exception)
             {
-                // The name is garnish — a spectator link never breaks over it.
             }
         }
 
@@ -186,7 +174,6 @@ else
 
     private Task OnDrawUpdated(DrawUpdatedEvent e)
     {
-        // Our match, or any sibling (a new match appearing should light up the tabs).
         if (e.Slug != Slug && _siblings.All(s => s.Id != e.DrawId) && _siblings.Count > 0) return Task.CompletedTask;
 
         return InvokeAsync(async () =>

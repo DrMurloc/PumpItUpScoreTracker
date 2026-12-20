@@ -12,10 +12,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The invite landing page: what a player is told about a tool before connecting, and what it
-///     offers them depending on whether they are signed in.
-/// </summary>
 public sealed class ToolInvitePageTests : ComponentTestBase
 {
     private static readonly Guid Code = Guid.NewGuid();
@@ -42,9 +38,8 @@ public sealed class ToolInvitePageTests : ComponentTestBase
             .ReturnsAsync(Array.Empty<PlayerToolConnectionRecord>());
     }
 
-    // A refusal the player cannot see coming is what crashed this page, so a tool that cannot take
-    // players says why instead of offering a button that would be refused.
     [Fact]
+    [Trait("Verifies", "TOOLDIR-016")]
     public void AToolThatCannotTakePlayersGivesTheReasonInsteadOfConnect()
     {
         SignedIn();
@@ -59,6 +54,7 @@ public sealed class ToolInvitePageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TOOLDIR-016")]
     public void ALoggedOutVisitorGetsTheSameReasonAndNoSignIn()
     {
         CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(false);
@@ -70,9 +66,8 @@ public sealed class ToolInvitePageTests : ComponentTestBase
         Assert.DoesNotContain("Sign in to continue", cut.Markup);
     }
 
-    // A direct connection outlives the maker unlinking Discord, so a player who already connected is
-    // shown that connection rather than told nothing has been shared.
     [Fact]
+    [Trait("Verifies", "TOOLDIR-016")]
     public void APlayerAlreadyConnectedSeesTheirConnectionWhenTheToolCannotTakePlayers()
     {
         SignedIn();
@@ -92,6 +87,7 @@ public sealed class ToolInvitePageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TOOLDIR-016")]
     public void AToolThatCanTakePlayersStillOffersConnect()
     {
         SignedIn();
@@ -103,7 +99,6 @@ public sealed class ToolInvitePageTests : ComponentTestBase
         Assert.DoesNotContain("can't connect players yet", cut.Markup);
     }
 
-    /// <summary>Inline MudDialogs render through the provider, so the fragment hosts both.</summary>
     private IRenderedFragment Render()
     {
         return Render(builder =>
@@ -117,6 +112,7 @@ public sealed class ToolInvitePageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TOOLDIR-016")]
     public void SigningInFromTheInviteComesBackToIt()
     {
         CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(false);

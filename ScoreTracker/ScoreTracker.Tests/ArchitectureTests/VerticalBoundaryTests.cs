@@ -29,7 +29,6 @@ namespace ScoreTracker.Tests.ArchitectureTests;
 /// </summary>
 public sealed class VerticalBoundaryTests
 {
-    // One case per vertical, by assembly name, which is also the vertical's root namespace.
     public static TheoryData<string> Verticals()
     {
         var data = new TheoryData<string>();
@@ -57,9 +56,6 @@ public sealed class VerticalBoundaryTests
     [Fact]
     public void MassTransitDiscoversTheOfficialMirrorsInternalConsumers()
     {
-        // LeaderboardSweepSaga consumes StartLeaderboardImportCommand. Same rationale
-        // as the ScoreLedger tripwire below: assembly scanning skips internal consumers,
-        // so the AddOfficialMirrorConsumers hook is the registration path.
         var services = new ServiceCollection();
         services.AddMassTransit(x =>
         {
@@ -69,18 +65,11 @@ public sealed class VerticalBoundaryTests
 
         Assert.Contains(services,
             d => d.ServiceType == typeof(ScoreTracker.OfficialMirror.Application.LeaderboardSweepSaga));
-        // OfficialDigestFeedSaga consumes the seal event and posts the weekly digest — if the
-        // hook stops covering it, the official-leaderboards feed silently goes quiet.
         Assert.Contains(services,
             d => d.ServiceType == typeof(ScoreTracker.OfficialMirror.Application.OfficialDigestFeedSaga));
-        // The startup recovery pass. Unregistered, a restart mid-import stays unrecovered forever
-        // and every suite still passes, because nothing else sends its message
-        // (docs/design/import-restart-recovery.md §4).
         Assert.Contains(services,
             d => d.ServiceType
                  == typeof(ScoreTracker.OfficialMirror.Application.RecoverInterruptedImportsConsumer));
-        // Every background import — the Import button, Import and check, and the deep scan — is this
-        // one consumer. Unregistered, every press sits at "Importing your scores…" forever.
         Assert.Contains(services,
             d => d.ServiceType == typeof(ScoreTracker.OfficialMirror.Application.RunOfficialImportConsumer));
     }
@@ -88,10 +77,6 @@ public sealed class VerticalBoundaryTests
     [Fact]
     public void MassTransitDiscoversTheCatalogsInternalConsumers()
     {
-        // PiuCenterCrawlSaga consumes CrawlPiuCenterCommand — the Catalog's first bus
-        // consumer. Assembly scanning skips internal consumers, so the
-        // AddCatalogConsumers hook is the registration path; if it stops covering the
-        // saga, the weekly crawl silently never runs and skill data goes stale.
         var services = new ServiceCollection();
         services.AddMassTransit(x =>
         {
@@ -117,8 +102,6 @@ public sealed class VerticalBoundaryTests
             d => d.ServiceType == typeof(ScoreTracker.ChartIntelligence.Application.TierListSaga));
         Assert.Contains(services,
             d => d.ServiceType == typeof(ScoreTracker.ChartIntelligence.Application.ScoringDifficultySaga));
-        // ChartSimilaritySaga consumes the nightly RecalculateChartSimilarityCommand — if the
-        // hook stops covering it, the similarity graph silently never rebuilds.
         Assert.Contains(services,
             d => d.ServiceType == typeof(ScoreTracker.ChartIntelligence.Application.ChartSimilaritySaga));
     }
@@ -135,8 +118,6 @@ public sealed class VerticalBoundaryTests
 
         Assert.Contains(services,
             d => d.ServiceType == typeof(ScoreTracker.WeeklyChallenge.Application.WeeklyTournamentSaga));
-        // DailyStepSaga rotates the daily board and registers observed daily scores — internal, so
-        // the AddWeeklyChallengeConsumers hook is its only registration path.
         Assert.Contains(services,
             d => d.ServiceType == typeof(ScoreTracker.WeeklyChallenge.Application.DailyStepSaga));
     }
@@ -144,10 +125,6 @@ public sealed class VerticalBoundaryTests
     [Fact]
     public void MassTransitDiscoversThePlayerProgressInternalConsumers()
     {
-        // PlayerRatingSaga is the rating pipeline (stats + Pumbility after every score
-        // import); TitleSaga and PlayerHistorySaga ride the same event streams. All are
-        // internal, so the AddPlayerProgressConsumers hook is the registration path — if
-        // it stops covering them, ratings silently freeze while imports keep succeeding.
         var services = new ServiceCollection();
         services.AddMassTransit(x =>
         {
@@ -166,10 +143,6 @@ public sealed class VerticalBoundaryTests
     [Fact]
     public void MassTransitDiscoversTheCommunitiesInternalConsumers()
     {
-        // CommunitySaga fans six event streams out to community Discord channels — and it
-        // used to be the Application assembly's AddConsumers marker type in Program.cs.
-        // Internal now, so the AddCommunitiesConsumers hook is the registration path; if
-        // it stops covering the saga, every community feed silently goes quiet.
         var services = new ServiceCollection();
         services.AddMassTransit(x =>
         {
@@ -179,8 +152,6 @@ public sealed class VerticalBoundaryTests
 
         Assert.Contains(services,
             d => d.ServiceType == typeof(ScoreTracker.Communities.Application.CommunitySaga));
-        // DiscordFeedSaga consumes the weekly/daily rotation events for the broadcast feeds —
-        // if the hook stops covering it, those feeds silently go quiet.
         Assert.Contains(services,
             d => d.ServiceType == typeof(ScoreTracker.Communities.Application.DiscordFeedSaga));
     }
@@ -188,10 +159,6 @@ public sealed class VerticalBoundaryTests
     [Fact]
     public void MassTransitDiscoversTheEventCompetitionsInternalConsumers()
     {
-        // QualifiersSaga consumes ScoreImportCompletedEvent (auto-qualifier registration);
-        // MarchOfMurlocsHandler consumes the MoM trigger messages. Both are internal, so
-        // the AddEventCompetitionConsumers hook is the registration path — without it,
-        // qualifier auto-submission and MoM season rotation silently stop.
         var services = new ServiceCollection();
         services.AddMassTransit(x =>
         {
@@ -208,12 +175,6 @@ public sealed class VerticalBoundaryTests
     [Fact]
     public void MassTransitDiscoversTheScoreLedgersInternalConsumers()
     {
-        // UpdatePhoenixRecordHandler is an internal IConsumer<TryFireScoreCommand>.
-        // MassTransit's AddConsumers assembly scan skips
-        // internal types (verified when this vertical extracted), so the vertical exposes
-        // AddScoreLedgerConsumers as the explicit registration hook. If that hook ever
-        // stops covering the internal consumers, score-post batching silently stops
-        // draining — this wiring test is the tripwire.
         var services = new ServiceCollection();
         services.AddMassTransit(x =>
         {
@@ -222,25 +183,13 @@ public sealed class VerticalBoundaryTests
         });
 
         Assert.Contains(services, d => d.ServiceType == typeof(UpdatePhoenixRecordHandler));
-        // SessionRecoverySaga stamps the session's processed marker off
-        // ScoreHighlightsCapturedEvent. Unregistered, NO session is ever marked — so every one of
-        // them looks interrupted and the next boot replays the world
-        // (docs/design/import-restart-recovery.md §4.1).
         Assert.Contains(services, d => d.ServiceType == typeof(SessionRecoverySaga));
-        // The admin's Backfill max combos button publishes a bus command; unregistered, the press
-        // is silently a no-op.
         Assert.Contains(services, d => d.ServiceType == typeof(BackfillMaxCombosConsumer));
     }
 
     [Fact]
     public void MediatRDiscoversAVerticalsInternalHandlers()
     {
-        // A vertical's handlers are internal classes behind public contract records. If the
-        // host's MediatR assembly scan ever skips non-public types, every page served by a
-        // vertical breaks at runtime while unit tests (which construct the saga directly)
-        // stay green — this wiring test is the tripwire. It rode on Ucs until that vertical
-        // was retired; the guarantee is about the scan, not about any one vertical, so it
-        // moved to WeeklyChallenge rather than going away with it.
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddMemoryCache();

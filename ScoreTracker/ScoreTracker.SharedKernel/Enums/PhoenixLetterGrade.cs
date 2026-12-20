@@ -87,19 +87,6 @@ public static class PhoenixLetterGradeHelperMethods
             g => typeof(PhoenixLetterGrade).GetField(g.ToString())?.GetCustomAttribute<ScoreRangeAttribute>() ??
                  throw new Exception($"Score Range not set up for {g}"));
 
-    // Phoenix 2 rebalanced the sub-AAA grade cutoffs upward — verified from live piugame.com
-    // boards 2026-07-18 (see ScoreTracker.Tests.Integration/LiveSite/Phoenix2GradeThresholdReconTests):
-    // A 800k, A+ 900k, AA 920k, AA+ 940k; AAA (950k) and everything above are identical to Phoenix.
-    // A-tier through AAA are crawl-verified. The A and B floors are BRACKETED by live board rows
-    // (2026-07-19, the sub800k probe fact in the same recon class reading grade art off the only
-    // eight sub-800k rows on any board): 799,815 = B vs 804,414 = A pins the A floor to 800k
-    // within a 4.6k window, and 690,647 = C vs 707,042 = B pins the B floor to 700k within a
-    // 17k window. C and D floors are owner-ratified working values (2026-07-19: hold
-    // B 700k / C 600k / D 500k until proven wrong) — nothing below 690,647 exists on any
-    // board, so they are unobservable from crawling. F stays 0 as the lookup's catch-all:
-    // with D at 500k there is no band boundary below it for an F floor to express. Only the
-    // score→grade cutoffs differ per mix; grade identity, modifiers and names are shared, so
-    // only the floors table is overridden here.
     private static readonly IReadOnlyDictionary<PhoenixLetterGrade, int> Phoenix2Floors =
         new Dictionary<PhoenixLetterGrade, int>
         {
@@ -124,16 +111,6 @@ public static class PhoenixLetterGradeHelperMethods
     private static readonly IReadOnlyDictionary<PhoenixLetterGrade, int> Phoenix1Floors =
         CachedRanges.ToDictionary(kv => kv.Key, kv => (int)kv.Value.MinimumScore);
 
-    // Pump It Up RISE grades on nine rungs with no plus tiers and no AAA (docs/design/rise.md
-    // §5.2): SSS 990k, SS 970k, S 950k and AA 900k are the published table, confirmed on the
-    // owner's result screens. A through D are placeholder floors (D11) that ship until a
-    // recorded play disproves one. The owner's 2026-09-22 Warm Up screens (1948 S26) BRACKET
-    // them — an F at 469,066, a C at 563,324 and at 608,610, a B at 678,406, an A at 777,366 —
-    // and disproved the first: D at 450k read the 469,066 as a D where the game showed an F,
-    // so D moved to 500k, the round value inside (469,066 … 563,324]. C, B and A sit inside
-    // their brackets untouched; the capture app's grade log will tighten them for free.
-    // PhoenixLetterGradeTests pins every screen above to the grade it showed. F stays 0 as
-    // the catch-all, as in the other tables.
     private static readonly IReadOnlyDictionary<PhoenixLetterGrade, int> RiseFloors =
         new Dictionary<PhoenixLetterGrade, int>
         {
@@ -148,8 +125,6 @@ public static class PhoenixLetterGradeHelperMethods
             [PhoenixLetterGrade.SSS] = 990000
         };
 
-    // One floors table per ladder; a mix names its ladder on its profile. Grades highest-floor-
-    // first, so a score resolves to the first grade it clears.
     private static readonly IReadOnlyDictionary<GradeLadder, IReadOnlyDictionary<PhoenixLetterGrade, int>> Floors =
         new Dictionary<GradeLadder, IReadOnlyDictionary<PhoenixLetterGrade, int>>
         {
@@ -171,12 +146,6 @@ public static class PhoenixLetterGradeHelperMethods
         return MixProfiles.For(mix).GradeLadder;
     }
 
-    /// <summary>
-    ///     The minimum score that earns <paramref name="letterGrade" /> in the given mix. Phoenix 2
-    ///     shifted the sub-AAA cutoffs (see <see cref="Phoenix2Floors" />); every other mix uses the
-    ///     original Phoenix table. There is deliberately no mix-less overload — every score→grade
-    ///     boundary names its mix. Throws for a grade the mix's ladder does not have.
-    /// </summary>
     public static PhoenixScore GetMinimumScoreFor(this PhoenixLetterGrade letterGrade, MixEnum mix)
     {
         return Floors[LadderOf(mix)].TryGetValue(letterGrade, out var floor)
@@ -185,10 +154,6 @@ public static class PhoenixLetterGradeHelperMethods
                 "The mix's grade ladder has no such grade");
     }
 
-    /// <summary>
-    ///     The top score of <paramref name="letterGrade" />'s band in the given mix — one below
-    ///     the next grade's floor, or the perfect 1,000,000 for the top of the ladder.
-    /// </summary>
     public static PhoenixScore GetMaximumScoreFor(this PhoenixLetterGrade letterGrade, MixEnum mix)
     {
         var floors = FloorsDescending[LadderOf(mix)];
@@ -199,17 +164,11 @@ public static class PhoenixLetterGradeHelperMethods
             "The mix's grade ladder has no such grade");
     }
 
-    /// <summary>
-    ///     The letter grade a raw score earns in the given mix — the single entry point for
-    ///     score→grade resolution. There is deliberately no mix-less form: resolving without
-    ///     naming the mix would grade a Phoenix 2 score in the 800k–950k band one rung too high.
-    /// </summary>
     public static PhoenixLetterGrade LetterGradeFor(this PhoenixScore score, MixEnum mix)
     {
         return FloorsDescending[LadderOf(mix)].First(f => (int)score >= f.Floor).Grade;
     }
 
-    /// <summary>The grades a mix's ladder has, lowest first — every value on Phoenix, a subset on a mix without plus tiers.</summary>
     public static IReadOnlyList<PhoenixLetterGrade> LadderFor(MixEnum mix)
     {
         return FloorsDescending[LadderOf(mix)].Select(f => f.Grade).Reverse().ToArray();

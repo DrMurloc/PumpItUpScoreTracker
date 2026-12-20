@@ -28,12 +28,14 @@ public sealed class RecapBadgesTests
     [InlineData(181, 200, RecapBadge.TitleMaster)]
     [InlineData(191, 200, RecapBadge.LeaveSomeTitlesForTheRestOfUs)]
     [InlineData(5, 0, null)]
+    [Trait("Verifies", "RECAP-012")]
     public void TitleCollectionLadderUsesStrictSharesOfTheFullList(int earned, int total, RecapBadge? expected)
     {
         Assert.Equal(expected, RecapBadges.CollectionBadge(earned, total));
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-012")]
     public void CoOpFoldersDoNotCountTowardCompletionist()
     {
         var folders = new[]
@@ -46,6 +48,7 @@ public sealed class RecapBadgesTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-012")]
     public void NinetyPercentFolderBoundaryIsInclusive()
     {
         var folders = new[]
@@ -65,6 +68,7 @@ public sealed class RecapBadgesTests
     [InlineData(20, RecapBadge.CompletionistSupreme)]
     [InlineData(30, RecapBadge.CompletionistUltra)]
     [InlineData(40, RecapBadge.YouKnowPumpItUpDoesntDoLamps)]
+    [Trait("Verifies", "RECAP-012")]
     public void CompletionistLadderStepsAtCalibratedFolderCounts(int foldersOver90, RecapBadge? expected)
     {
         Assert.Equal(expected, RecapBadges.CompletionistBadge(foldersOver90));
@@ -77,6 +81,7 @@ public sealed class RecapBadgesTests
     [InlineData(100, 76, RecapBadge.ClearlyHasFriends)]
     [InlineData(100, 91, RecapBadge.FriendshipIsMagic)]
     [InlineData(10, 10, RecapBadge.IHopeYouHeldHandsOnCanonD)]
+    [Trait("Verifies", "RECAP-012")]
     public void CoOpLadderStepsAtCalibratedShares(int total, int passed, RecapBadge? expected)
     {
         Assert.Equal(expected, RecapBadges.CoOpBadge(total, passed));
@@ -89,12 +94,14 @@ public sealed class RecapBadgesTests
     [InlineData("BanYa & DM Ashura", true)]
     [InlineData("msgoon", false)]
     [InlineData("SHK", false)]
+    [Trait("Verifies", "RECAP-012")]
     public void BanYaArtistMatchingCoversTheCalibratedSpellings(string artist, bool expected)
     {
         Assert.Equal(expected, RecapBadges.IsBanYaArtist(Name.From(artist)));
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-012")]
     public void MissingArtistIsNotBanYa()
     {
         Assert.False(RecapBadges.IsBanYaArtist(null));
@@ -104,12 +111,14 @@ public sealed class RecapBadgesTests
     [InlineData(162, 81, null)]
     [InlineData(162, 82, RecapBadge.BanYaLover)]
     [InlineData(0, 0, null)]
+    [Trait("Verifies", "RECAP-012")]
     public void BanYaLoverNeedsAStrictMajorityPassed(int total, int passed, RecapBadge? expected)
     {
         Assert.Equal(expected, RecapBadges.BanYaBadge(total, passed));
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-012")]
     public void BigFeetNeedsAnUnbrokenSssPlusOnTheChart()
     {
         Assert.False(RecapBadges.EarnsBigFeet(null, MixEnum.Phoenix));
@@ -120,6 +129,7 @@ public sealed class RecapBadgesTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-012")]
     public void GrandMashterNeedsMashGradePassesOnMoreThanThreeQuartersOfTheFolder()
     {
         var twentySeven = Enumerable.Range(0, 27).Select(_ => Record(940_000)).ToArray();
@@ -130,6 +140,7 @@ public sealed class RecapBadgesTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-012")]
     public void StrayHighGradesNeitherCountNorDisqualifyGrandMashter()
     {
         var mashWithAaaPasses = Enumerable.Range(0, 28).Select(_ => Record(949_999))
@@ -140,6 +151,7 @@ public sealed class RecapBadgesTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-012")]
     public void ScorelessAndBrokenRecordsDoNotCountAsMashPasses()
     {
         var records = Enumerable.Range(0, 27).Select(_ => Record(940_000))
@@ -151,12 +163,14 @@ public sealed class RecapBadgesTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-012")]
     public void GrandMashterNeedsAFolderToMash()
     {
         Assert.False(RecapBadges.EarnsGrandMashter(Array.Empty<RecordedPhoenixScore>(), 0, MixEnum.Phoenix));
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-012")]
     public void NowYouCanPlayTheGameNeedsADoubles28Pass()
     {
         Assert.False(RecapBadges.EarnsNowYouCanPlayTheGame(Array.Empty<DifficultyLevel>()));
@@ -170,12 +184,14 @@ public sealed class RecapBadgesTests
     [InlineData("DULKI #2828", false)]
     [InlineData("dulki #2827", false)]
     [InlineData(null, false)]
+    [Trait("Verifies", "RECAP-012")]
     public void DoveIsAnExactCaseSensitiveTagMatch(string? gameTag, bool expected)
     {
         Assert.Equal(expected, RecapBadges.EarnsDove(gameTag));
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-012")]
     public void SnowflakeIsTheRarestEarnedTitleUnderOnePercent()
     {
         var holders = new Dictionary<Name, int>
@@ -193,6 +209,7 @@ public sealed class RecapBadgesTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-012")]
     public void ExactlyOnePercentIsNotASnowflake()
     {
         var holders = new Dictionary<Name, int> { [Name.From("Title")] = 10 };
@@ -201,6 +218,7 @@ public sealed class RecapBadgesTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-012")]
     public void TitlesMissingFromTheAggregationNeverMintSnowflakes()
     {
         var snowflake = RecapBadges.Snowflake(
@@ -218,6 +236,7 @@ public sealed class RecapBadgesTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-019")]
     public void RarestTitlesOrderByShareAndCapTheCount()
     {
         var holders = new Dictionary<Name, int>
@@ -236,6 +255,7 @@ public sealed class RecapBadgesTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-020")]
     public void PlateCabinetCountsUnbrokenPlatedRecordsOnly()
     {
         var records = new[]

@@ -3,11 +3,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.ScoreLedger.Application;
 
-/// <summary>
-///     One player's sitting on one mix is read and written by one caller at a time: recording plays
-///     into it and closing it both hold this, so a play cannot join a sitting that is being
-///     announced, and two requests arriving together cannot each open a sitting of their own.
-/// </summary>
 internal sealed class SittingGate
 {
     private readonly ConcurrentDictionary<(Guid UserId, MixEnum Mix), SemaphoreSlim> _gates = new();

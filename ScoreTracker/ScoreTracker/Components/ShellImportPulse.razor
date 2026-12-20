@@ -7,12 +7,6 @@
 @inject IUiNotificationHub UiHub
 @inject IJSRuntime JSRuntime
 
-@* Renders nothing. The dot itself is server-rendered into the avatar by the shell, hidden;
-   this toggles it. A background import (any mix) pulses the avatar until its terminal status
-   or an error, so the user knows a scrape is still running after they have navigated off the
-   page that started it. Only this user's events reach this circuit — they are routed by user
-   topic. A page with no circuit shows no pulse, which is accepted. *@
-
 @code {
     private IDisposable? _statusSubscription;
     private IDisposable? _errorSubscription;
@@ -46,14 +40,11 @@
         }
         catch (JSDisconnectedException)
         {
-            // The circuit went away mid-import; there is no dot left to toggle.
         }
     }
 
     public void Dispose()
     {
-        // Defensive: a circuit torn down mid-render can dispose before injection finished —
-        // observed once in the field as an NRE in the layout's own Dispose.
         _statusSubscription?.Dispose();
         _errorSubscription?.Dispose();
     }

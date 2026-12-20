@@ -45,7 +45,6 @@ public sealed class LocalizationKeyTests
     [Fact]
     public void NoResxDataElementsHideInsideTheSchemaComment()
     {
-        // The examples that legitimately live in the comment.
         var allowed = new HashSet<string> { "Name1", "Color1", "Bitmap1", "Icon1" };
         var violations = new List<string>();
 
@@ -159,31 +158,16 @@ public sealed class LocalizationKeyTests
         const string alphabet = "abglmopru";
         string[] protectedNouns =
         [
-            // "piucenter" is how the site spells itself, and the export's passthrough columns
-            // are attributed to it by name — same standing as the "PIU Center" spelling above.
             "Pump It Up", "PIUGame.com", "PIUGAME.com", "piugame.com", "PIU Center", "piucenter",
             "Iolite Sky",
             "Start.GG", "SkillAttack", "DrMurloc", "PUMBILITY", "Pumbility", "piuscores", "PIUGAME",
             "PIUGame", "YouTube", "Youtube", "Discord", "Phoenix", "Murloc", "BITE",
-            // The API docs surface names an external tool by its brand, same standing as Discord.
             "Swagger",
-            // A registered community tool, named on the import pages. Same standing as PIU Center.
             "PIU Tracker",
-            // Git hosts, named on the toolmaker rules so a maker knows where their source may live.
-            // Brands, same standing as Swagger.
             "GitHub", "GitLab", "Codeberg",
-            // The translation pipeline's model vendor, named on the admin page's parked notice.
-            // A brand, same standing as Discord.
             "Claude",
-            // The Discord server rule, quoted verbatim in the toolmaker rules. Translating a quoted
-            // rule would make it a different rule, so it travels as written in every locale.
             "Don't Be An Asshole",
-            // The score formula's credits (the score calculator's Phoenix page): real people,
-            // same standing as DrMurloc. MR_WEQ also needs listing because the underscore keeps
-            // the acronym scrub from seeing a token boundary.
             "MR_WEQ", "daryen",
-            // The RISE capture app's copy: the system it runs on (a brand, same standing as Discord)
-            // and the game's own name for its mode, as RISE prints it.
             "Windows", "Warm Up"
         ];
 
@@ -193,8 +177,8 @@ public sealed class LocalizationKeyTests
             var stripped = value;
             foreach (var noun in protectedNouns.OrderByDescending(n => n.Length))
                 stripped = stripped.Replace(noun, " ", StringComparison.Ordinal);
-            stripped = Regex.Replace(stripped, @"\{[^}]*\}", " ");   // {0}, {0:N0}
-            stripped = Regex.Replace(stripped, @"\b[A-Z][A-Z0-9]+\b", " "); // BPM, NPS, SSS
+            stripped = Regex.Replace(stripped, @"\{[^}]*\}", " ");
+            stripped = Regex.Replace(stripped, @"\b[A-Z][A-Z0-9]+\b", " ");
 
             var offending = Regex.Matches(stripped, "[A-Za-z]+")
                 .Select(m => m.Value)

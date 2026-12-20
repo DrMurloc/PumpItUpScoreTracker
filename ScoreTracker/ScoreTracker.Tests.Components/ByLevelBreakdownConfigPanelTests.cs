@@ -11,16 +11,12 @@ namespace ScoreTracker.Tests.Components;
 
 public sealed class ByLevelBreakdownConfigPanelTests : ComponentTestBase
 {
-    // ---- adaptive rules (pure) ----
-
     [Fact]
+    [Trait("Verifies", "BYLEVEL-005")]
     public void LegacyMixesDropScoreAndPlate()
     {
-        // Phoenix mixes: Score, Letter Grade, Plate, Pass, Chart Age.
         Assert.Equal(5, ByLevelConfigRules.MetricsFor(null).Count);
         Assert.Equal(5, ByLevelConfigRules.MetricsFor(MixEnum.Phoenix2).Count);
-        // Legacy scoring has no 1M-normalized score and no plates, but grades, clears, and the
-        // date-based Chart Age all still apply.
         Assert.Equal(new[] { BreakdownMetric.LetterGrade, BreakdownMetric.Pass, BreakdownMetric.ChartAge },
             ByLevelConfigRules.MetricsFor(MixEnum.XX));
         Assert.Equal(new[] { BreakdownMetric.LetterGrade, BreakdownMetric.Pass, BreakdownMetric.ChartAge },
@@ -28,6 +24,7 @@ public sealed class ByLevelBreakdownConfigPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-005")]
     public void MetricRestrictsAggregations()
     {
         Assert.DoesNotContain(BreakdownAggregation.Breakdown,
@@ -36,8 +33,6 @@ public sealed class ByLevelBreakdownConfigPanelTests : ComponentTestBase
             ByLevelConfigRules.AggregationsFor(BreakdownMetric.Pass));
         Assert.Equal(3, ByLevelConfigRules.AggregationsFor(BreakdownMetric.LetterGrade).Count);
     }
-
-    // ---- the panel end-to-end ----
 
     private static HomePageWidgetRecord Widget(string configJson = "") =>
         new(Guid.NewGuid(), "by-level-breakdown", null, 0, "2x2", configJson, 1);
@@ -51,10 +46,8 @@ public sealed class ByLevelBreakdownConfigPanelTests : ComponentTestBase
             .Add(x => x.OnCancel, EventCallback.Empty));
     }
 
-    // Save goes through ClickAsync: the synchronous Click() posts the event to the
-    // renderer's dispatcher and returns without waiting for it, so on a busy thread pool
-    // OnSave has not fired yet when the next line reads `saved`.
     [Fact]
+    [Trait("Verifies", "BYLEVEL-016")]
     public async Task SaveEmitsTheDefaultConfig()
     {
         (string Json, int Version)? saved = null;
@@ -71,12 +64,13 @@ public sealed class ByLevelBreakdownConfigPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-005")]
     public async Task PinningALegacyMixCoercesAScoreMetricToGrade()
     {
         var pinnedXxWithScore = WidgetConfigJson.Write(new ByLevelBreakdownConfig
         {
             Mix = MixEnum.XX,
-            Metric = BreakdownMetric.Score, // not valid for a legacy mix
+            Metric = BreakdownMetric.Score,
             Aggregation = BreakdownAggregation.Distribution
         });
         (string Json, int Version)? saved = null;
@@ -85,7 +79,7 @@ public sealed class ByLevelBreakdownConfigPanelTests : ComponentTestBase
         await cut.FindAll("button").Single(b => b.TextContent.Contains("Save")).ClickAsync(new MouseEventArgs());
 
         var config = WidgetConfigJson.Read<ByLevelBreakdownConfig>(saved!.Value.Json);
-        Assert.Equal(BreakdownMetric.LetterGrade, config.Metric); // coerced on load
+        Assert.Equal(BreakdownMetric.LetterGrade, config.Metric);
         Assert.Contains(config.Aggregation, ByLevelConfigRules.AggregationsFor(config.Metric));
     }
 }

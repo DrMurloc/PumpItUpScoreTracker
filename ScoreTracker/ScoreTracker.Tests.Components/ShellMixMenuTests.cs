@@ -8,11 +8,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The mix switcher's primary rows: newest first with the Rise pair between the two Phoenix
-///     generations, each led by its game's wordmark; the legacy rows behind "More Mixes" stay text
-///     (owner, 2026-09-22).
-/// </summary>
 public sealed class ShellMixMenuTests : ComponentTestBase
 {
     private static ShellViewModel Model(MixEnum mix = MixEnum.Phoenix2)
@@ -31,6 +26,7 @@ public sealed class ShellMixMenuTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CURMIX-002")]
     public void ThePrimaryRowsRunPhoenix2RiseRiseArcadePhoenixXx()
     {
         var cut = RenderComponent<ShellMixMenu>(p => p.Add(c => c.Model, Model()));
@@ -43,6 +39,7 @@ public sealed class ShellMixMenuTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CURMIX-002")]
     public void EveryPrimaryRowLeadsWithItsWordmarkAndTheArcadeStationWearsRises()
     {
         var cut = RenderComponent<ShellMixMenu>(p => p.Add(c => c.Model, Model()));
@@ -57,6 +54,7 @@ public sealed class ShellMixMenuTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CURMIX-002")]
     public void LegacyRowsStayText()
     {
         var cut = RenderComponent<ShellMixMenu>(p => p.Add(c => c.Model, Model()));

@@ -14,17 +14,6 @@ using ScoreTracker.Translations.Wiring;
 
 namespace ScoreTracker.Translations.Application;
 
-/// <summary>
-///     The whole batch pipeline: queueing, the nightly submit, the hourly collect, and the admin
-///     surface. One class because the pieces share every dependency and none is reachable except
-///     through its message.
-///     <para>
-///         Money is controlled in one place — the submit step. It parks with no API key, checks
-///         the rolling ceiling against recorded spend plus everything mid-pipeline, and takes at
-///         most the nightly count of new texts. Work already pivoted is money already committed,
-///         so it fans out without counting against a second night.
-///     </para>
-/// </summary>
 internal sealed class TranslationPipelineSaga :
     IConsumer<QueueTextForTranslationCommand>,
     IConsumer<DiscardTranslationRequestsCommand>,
@@ -35,19 +24,8 @@ internal sealed class TranslationPipelineSaga :
     IRequestHandler<RetranslateAllCommand, int>,
     IRequestHandler<RetryFailedTranslationsCommand, int>
 {
-    /// <summary>
-    ///     The submit-side cooldown: a source key enters a batch at most once per this window,
-    ///     however often its author edits. Edits always re-queue (the replace is free); the wait
-    ///     happens here, where it cannot lose a translation — the ChartComments-side edit block
-    ///     this replaces dropped renderings and then never re-queued, stranding the comment.
-    /// </summary>
     internal static readonly TimeSpan SubmitCooldown = TimeSpan.FromHours(24);
 
-    /// <summary>
-    ///     The entity's column width. A text longer than this cannot be stored, and no legitimate
-    ///     caller produces one — the comment cap is 500 characters plus markers — so oversize is
-    ///     logged and dropped rather than truncated into a text with half a marker in it.
-    /// </summary>
     private const int MaxTextLength = 1000;
 
     private readonly ITranslationRequestRepository _requests;
@@ -102,10 +80,6 @@ internal sealed class TranslationPipelineSaga :
 
         var now = _clock.Now;
 
-        // Fan-out first, and outside the allowance: a pivoted text is money already committed —
-        // its night was the night its pivot was allowed in — and holding it hostage to tonight's
-        // budget would strand half-translated work behind new work. No cooldown either: the
-        // cooldown gates a text ENTERING the pipeline, not finishing what it already started.
         var pivoted = await _requests.NextIn(TranslationState.PivotDone, _configuration.NightlyCount,
             null, context.CancellationToken);
         if (pivoted.Count > 0)
@@ -136,8 +110,6 @@ internal sealed class TranslationPipelineSaga :
 
     public async Task Consume(ConsumeContext<CollectTranslationBatchesCommand> context)
     {
-        // Disarming the key with batches in flight must not turn the hourly tick into an hourly
-        // fault. The batches wait at the provider (results keep 29 days); re-arming resumes them.
         if (!_batchClient.IsConfigured) return;
 
         foreach (var batch in await _batches.Open(context.CancellationToken))
@@ -198,22 +170,12 @@ internal sealed class TranslationPipelineSaga :
         return await _requests.RequeueFailed(_clock.Now, cancellationToken);
     }
 
-    /// <summary>
-    ///     In the handler, not just on the page: the page redirect is one layer, and a command
-    ///     that re-queues the corpus for paid re-translation deserves the same in-handler check
-    ///     the moderation saga's site-admin handlers carry.
-    /// </summary>
     private void RequireAdmin()
     {
         if (!_currentUser.IsLoggedIn || !_currentUser.User.IsAdmin)
             throw new UnauthorizedAccessException("The translation pipeline is the site admin's.");
     }
 
-    /// <summary>
-    ///     Everything mid-pipeline, priced at the full per-text estimate. Deliberately
-    ///     pessimistic — a PivotDone text has only its fan-out left, but the ceiling is a fuse,
-    ///     and a fuse that under-counts committed money is a fuse that fires late.
-    /// </summary>
     private async Task<decimal> InFlightEstimate(CancellationToken cancellationToken)
     {
         var count = await _requests.CountIn(TranslationState.PivotSubmitted, cancellationToken)
@@ -240,17 +202,11 @@ internal sealed class TranslationPipelineSaga :
 
         if (items.Count == 0) return;
 
-        // Submit before recording: a crash in the gap leaves an orphaned provider batch (bounded
-        // by one night's count) rather than rows marked submitted into a batch that never went
-        // out — which would never collect and never retry.
         var providerBatchId = await _batchClient.SubmitBatch(items, cancellationToken);
         var batch = new TranslationBatchInfo(Guid.NewGuid(), providerBatchId, submittedState, now);
         await _batches.Record(batch, items.Count, cancellationToken);
         var marked = await _requests.MarkSubmitted(submitted, batch.Id, submittedState, now, cancellationToken);
         if (marked.Count < submitted.Count)
-            // An edit re-queued a row mid-submit. Its fresher text stays Pending for a later
-            // night, and the in-flight result finds no BatchId pointing at it — paid for and
-            // ignored, which is the cheap side of the race the guard exists to win.
             _logger.LogInformation("{Count} texts were re-queued mid-submit and keep their newer text",
                 submitted.Count - marked.Count);
 
@@ -290,13 +246,8 @@ internal sealed class TranslationPipelineSaga :
 
         await foreach (var result in _batchClient.GetResults(batch.ProviderBatchId, context.CancellationToken))
         {
-            // The ledger records the money BEFORE any skip: a result whose text was re-queued or
-            // discarded mid-flight is paid for whether or not anything uses it, and a fuse that
-            // under-counts committed money is a fuse that fires late.
             if (result.Response != null) usage = Add(usage, result.Response.Usage);
 
-            // A text re-queued or discarded while its batch was in flight no longer points here;
-            // its result is paid for (and recorded above) but ignored.
             if (!byCustomId.TryGetValue(result.CustomId, out var work)) continue;
 
             if (result.Response == null)
@@ -314,8 +265,6 @@ internal sealed class TranslationPipelineSaga :
             }
             catch (Exception exception)
             {
-                // A malformed response fails its own text, never the batch around it — the other
-                // forty-nine results are real money already spent.
                 await FailAndReport(work, exception.Message, now, context);
             }
         }
@@ -330,8 +279,6 @@ internal sealed class TranslationPipelineSaga :
     {
         var pivot = TranslationResponseReader.ReadPivot(responseText);
 
-        // The fan-out translates from the pivot, so a pivot that mishandled a marker has already
-        // lost the link — there is nothing downstream worth paying for.
         var violation = TranslationMarkers.Violation(work.Text, pivot.English);
         if (violation != null)
         {
@@ -343,10 +290,6 @@ internal sealed class TranslationPipelineSaga :
             context.CancellationToken);
     }
 
-    /// <summary>
-    ///     Failure is told, not just recorded: the text's owner is promising readers a
-    ///     translation, and a Failed row nobody announces leaves that promise standing forever.
-    /// </summary>
     private async Task FailAndReport(TranslationWork work, string reason, DateTimeOffset now,
         ConsumeContext context)
     {
@@ -363,8 +306,6 @@ internal sealed class TranslationPipelineSaga :
 
         foreach (var (locale, rendered) in TranslationResponseReader.ReadTranslations(responseText))
         {
-            // The schema constrains locales to the request's targets; this is the belt for a
-            // response that arrived without one.
             if (!targets.Contains(locale)) continue;
 
             var violation = TranslationMarkers.Violation(work.Text, rendered);
@@ -378,8 +319,6 @@ internal sealed class TranslationPipelineSaga :
             kept[locale] = rendered;
         }
 
-        // The pivot is the English rendering — already marker-verified at its own stage. Absent
-        // when the author wrote English, because their words are already on the page.
         if (!TranslationTarget.SharesLanguage(TranslationTarget.Pivot, pivot.SourceLanguage))
             kept[TranslationTarget.Pivot] = pivot.English;
 

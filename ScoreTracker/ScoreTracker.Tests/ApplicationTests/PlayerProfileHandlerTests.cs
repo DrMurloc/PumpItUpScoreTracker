@@ -35,7 +35,6 @@ public sealed class PlayerProfileHandlerTests
     {
         _currentUser.SetupGet(u => u.IsLoggedIn).Returns(true);
         _currentUser.SetupGet(u => u.User).Returns(new UserBuilder().WithId(Caller).Build());
-        // No relation by default: the caller sees public players only.
         _visibility.Setup(v => v.GetAudience(Caller, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new PlayerAudience(Caller, new Dictionary<Guid, IReadOnlyList<Name>>(), new HashSet<Guid>()));
         _playerStats.Setup(p => p.GetStats(It.IsAny<MixEnum>(), Target, It.IsAny<CancellationToken>()))
@@ -62,6 +61,8 @@ public sealed class PlayerProfileHandlerTests
                 new HashSet<Guid>()));
 
     [Fact]
+    [Trait("Verifies", "PLAYER-002")]
+    [Trait("Verifies", "VISIBLE-003")]
     public async Task APrivateStrangerReadsAsNothing()
     {
         TargetIs(isPublic: false);
@@ -74,6 +75,8 @@ public sealed class PlayerProfileHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYER-002")]
+    [Trait("Verifies", "VISIBLE-003")]
     public async Task APrivatePlayerYouShareACommunityWithReadsAndNamesTheCommunity()
     {
         TargetIs(isPublic: false);
@@ -87,6 +90,8 @@ public sealed class PlayerProfileHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYER-002")]
+    [Trait("Verifies", "VISIBLE-003")]
     public async Task AnonymousSeesAPublicPlayer()
     {
         TargetIs(isPublic: true);
@@ -101,6 +106,8 @@ public sealed class PlayerProfileHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYER-009")]
+    [Trait("Verifies", "PLAYER-010")]
     public async Task ProfileProjectsStatsAndFolderCompletion()
     {
         TargetIs(isPublic: true);
@@ -119,8 +126,6 @@ public sealed class PlayerProfileHandlerTests
         Assert.Equal(900, profile!.Pumbility);
         Assert.Equal(20.8, profile.SinglesCompetitiveLevel);
         Assert.Equal(20.2, profile.DoublesCompetitiveLevel);
-        // S20 and D20 are separate folders. Both level-20 charts are doubles, so D20 holds them
-        // both with one pass and there is no S20 folder at all; the co-op chart stays out.
         var doubles = profile.FolderCompletion.Single(f => f.Level == 20 && f.Type == ChartType.Double);
         Assert.Equal(1, doubles.Passed);
         Assert.Equal(2, doubles.Total);
@@ -129,9 +134,8 @@ public sealed class PlayerProfileHandlerTests
         Assert.DoesNotContain(profile.FolderCompletion, f => f.Level == 2);
     }
 
-    // A folder is a category, so a half-double counts in the doubles folder the way Double
-    // Performance always has (docs/design/rise.md 3.1).
     [Fact]
+    [Trait("Verifies", "PLAYER-009")]
     public async Task HalfDoublesCountInTheDoublesFolder()
     {
         TargetIs(isPublic: true);
@@ -153,6 +157,7 @@ public sealed class PlayerProfileHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PLAYER-010")]
     public async Task ALegacyMixReadsPassesFromTheLegacyStore()
     {
         TargetIs(isPublic: true);

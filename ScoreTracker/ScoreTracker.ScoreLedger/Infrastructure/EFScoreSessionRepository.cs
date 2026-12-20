@@ -21,8 +21,6 @@ internal sealed class EFScoreSessionRepository : IScoreSessionRepository
         DateTimeOffset startedAt, CancellationToken cancellationToken = default)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        // The accumulator can hand the same id to two concurrent submissions; whoever loses the
-        // race must not rewrite the start time.
         if (await database.Set<ScoreSessionEntity>().AnyAsync(s => s.Id == id, cancellationToken)) return;
 
         database.Set<ScoreSessionEntity>().Add(new ScoreSessionEntity
@@ -68,9 +66,6 @@ internal sealed class EFScoreSessionRepository : IScoreSessionRepository
     public async Task MarkProcessed(Guid id, DateTimeOffset at, CancellationToken cancellationToken = default)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        // Only stamps an UNprocessed row. A session drains as several batches and each one
-        // publishes its own capture, so this runs repeatedly for a live session; the first
-        // stamp is the one that means "the derived work reached the end at least once".
         await database.Set<ScoreSessionEntity>()
             .Where(s => s.Id == id && s.ProcessedAt == null)
             .ExecuteUpdateAsync(u => u.SetProperty(s => s.ProcessedAt, at), cancellationToken);
@@ -107,9 +102,6 @@ internal sealed class EFScoreSessionRepository : IScoreSessionRepository
     {
         var mixId = MixIds.For(mix);
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        // A replayed sitting carries its counts before capture stamps it processed, and its replay
-        // moved LastActivityAt to the replay's own time — so without the counts test a sitting being
-        // announced would look open, and a play joining it would never be announced itself.
         var sittings = await database.Set<ScoreSessionEntity>()
             .Where(s => s.UserId == userId && s.MixId == mixId && s.ProcessedAt == null
                         && s.NewCount == 0 && s.UpscoreCount == 0

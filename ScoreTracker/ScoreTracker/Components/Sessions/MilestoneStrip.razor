@@ -3,9 +3,6 @@
 @namespace ScoreTracker.Web.Components
 @if (Milestone.Kind == MilestoneKind.PumbilityGain && LevelChange is { } change)
 {
-    @* The gain that crossed a rung reads as the crossing — the raw numbers demote to the
-       sub-line. Only ever rendered when the batch did NOT complete the gem title itself; the
-       caller derives that once for the whole batch (docs/design/pumbility-levels.md §5). *@
     <div class="d-flex align-center gap-2 px-3 py-0 mud-warning-hover" style="border-left: 3px solid var(--mud-palette-warning); background: rgba(255,196,51,.07)" data-testid="milestone-strip">
         <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Text">@L["Level Up"]</MudChip>
         <PumbilityLevelBadge Level="change.To" Height="22"></PumbilityLevelBadge>
@@ -15,9 +12,6 @@
 }
 else if (IsHardmode)
 {
-    @* Hardmode announces on the same surfaces PUMBILITY does (design D18), so it takes the same
-       strip - in the mark's red rather than the amber, which is what lets a session that moved
-       both read as two families instead of six numbers in a pile. *@
     <div class="hmd-strip" data-testid="milestone-strip">
         <span class="hmd-strip-chip">@L["Hardmode"]</span>
         <MudText Typo="Typo.body2">@Description</MudText>
@@ -34,14 +28,8 @@ else
 @code {
     [Parameter] [EditorRequired] public PlayerMilestoneRecord Milestone { get; set; } = null!;
 
-    /// <summary>
-    ///     The batch's level crossing, when its PUMBILITY gain crossed a rung. Supplied by the
-    ///     page (it holds the whole milestone set — suppression is a batch-level fact); consumed
-    ///     only by the PumbilityGain strip.
-    /// </summary>
     [Parameter] public PumbilityLevelChange? LevelChange { get; set; }
 
-    /// <summary>The three Hardmode pools, which take the red strip rather than the amber one.</summary>
     private bool IsHardmode => Milestone.Kind is MilestoneKind.HardmodePumbilityGain
         or MilestoneKind.HardmodeSinglesPumbilityGain or MilestoneKind.HardmodeDoublesPumbilityGain;
 
@@ -57,8 +45,6 @@ else
         MilestoneKind.FolderProgress => @L["Folder"],
         MilestoneKind.FolderPassLamp or MilestoneKind.FolderGradeLamp or MilestoneKind.FolderPlateLamp => @L["Folder Lamp"],
         MilestoneKind.OfficialPumbilityRank => @L["Official board"],
-        // A kind with no chip of its own shows its name rather than borrowing a chip that means
-        // something else — the rank kind wore "Folder Lamp" for a month that way.
         _ => Milestone.Kind.ToString()
     };
 
@@ -90,9 +76,6 @@ else
         _ => Milestone.Detail ?? string.Empty
     };
 
-    // "S22 — 60% → 80% at AAA → AA+": each half only appears when it actually moved, so a tier
-    // crossing inside one grade reads "60% → 80% at AA+" and a grade climb inside one tier reads
-    // "80% at AAA → AA+" (docs/design/folder-level-progression.md §5.4).
     private string FolderProgress()
     {
         var detail = FolderProgressDetail.TryParse(Milestone.Detail);
@@ -104,10 +87,6 @@ else
             : L["{0} — {1} at {2}", detail.Folder, detail.CompletionText, detail.GradeText] + lamp;
     }
 
-    // "PUMBILITY Doubles ~#40 → ~#12": the board, then the estimated place it moved to, with the
-    // tilde the estimate is owed (docs/design/session-breakdown.md D15a). A first placing has no
-    // old figure and reads "~#12" alone. Detail is the sweep's board name; the per-type boards
-    // print the type the way the Rankings hub does.
     private string OfficialRank()
     {
         var board = Milestone.Detail switch

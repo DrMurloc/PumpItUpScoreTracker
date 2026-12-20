@@ -6,15 +6,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Domain.Models.Titles.Phoenix2;
 
-/// <summary>
-///     A Phoenix 2 skill title: reach a minimum letter grade on one specific chart (the
-///     TWIST/RUN/DRILL/GIMMICK/SLOW/HALF/BRACKET ladders, plus the chart-specific grade
-///     badges). Song names are the CATALOG's, not the official requirement text's — the official
-///     page abbreviates ("Phalanx" for <c>Phalanx "RS2018 edit"</c>), and an abbreviated name
-///     matches no chart, so the title never progresses and never errors. A title whose song isn't
-///     in the Phoenix 2 catalog yet stays at zero until the song imports, which looks identical:
-///     run the catalog probe (ScoreTracker.ExplorationTests/Catalog) to tell the two apart.
-/// </summary>
 public sealed class Phoenix2ChartGradeTitle : PhoenixTitle, ISpecificChartTitle
 {
     private readonly ChartType _chartType;

@@ -6,11 +6,6 @@ using ScoreTracker.Domain.SecondaryPorts;
 
 namespace ScoreTracker.Catalog.Application;
 
-/// <summary>
-///     The raw piucenter passthrough. The repository read is already cached; what is memoized
-///     here is the reshape into per-chart lookups, which the source dictionary is not — an
-///     export prices four thousand charts through it and would otherwise scan a list per row.
-/// </summary>
 internal sealed class GetChartMetricsHandler
     : IRequestHandler<GetChartMetricsQuery, IReadOnlyDictionary<Guid, IReadOnlyDictionary<string, decimal>>>,
         IRequestHandler<GetChartMetricNamesQuery, IReadOnlyList<string>>
@@ -52,13 +47,10 @@ internal sealed class GetChartMetricsHandler
             return (IReadOnlyDictionary<Guid, IReadOnlyDictionary<string, decimal>>)banked.ToDictionary(
                 kv => kv.Key,
                 kv => (IReadOnlyDictionary<string, decimal>)kv.Value
-                    // A crawl can bank the same name twice for a chart; last write wins rather
-                    // than throwing an export away over a duplicate key.
                     .GroupBy(m => m.MetricName, StringComparer.Ordinal)
                     .ToDictionary(g => g.Key, g => g.Last().Value, StringComparer.Ordinal));
         }))!;
     }
 
-    /// <summary>The crawl runs daily; a day-long memo cannot outlive a data version by much.</summary>
     private static readonly TimeSpan CacheFor = TimeSpan.FromHours(6);
 }

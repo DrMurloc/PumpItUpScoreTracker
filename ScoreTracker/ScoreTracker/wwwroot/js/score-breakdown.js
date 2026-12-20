@@ -1,13 +1,3 @@
-// One implementation of the Phoenix score story, shared by its two surfaces: the Score
-// Calculator page (live, as counts are typed) and the Score Breakdown Dialog (once, for a
-// recorded play). The factory closes over the engine-emitted constants block, so nothing
-// here can disagree with the server that rendered the page — and because both surfaces call
-// the same renderers, they cannot drift from each other (session-breakdown.md §7.3).
-//
-// The score/plate/walk arithmetic mirrors ScoreScreen and is pinned there. Markup classes
-// (sc-bar*, judg-*) ship in site.css; the labels are the CALLER's, so each surface localizes
-// through its own channel and this module stays string-free.
-
 export function createScoreBreakdown(constants, mix, lang) {
     'use strict';
 
@@ -19,15 +9,11 @@ export function createScoreBreakdown(constants, mix, lang) {
         return template.replace(/\{(\d+)\}/g, function (_, i) { return args[+i] === undefined ? '' : args[+i]; });
     }
 
-    // The labels are the caller's strings and land in innerHTML, so every one is escaped at
-    // the point of use — they are our own localized copy today, but a renderer that trusts
-    // its caller is one refactor away from not being able to.
     function esc(text) {
         return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;');
     }
 
-    // ---- the formula, mirrored from ScoreScreen (floor; combo term at half a percent).
     function score(p, gr, gd, bd, m, c) {
         var total = p + gr + gd + bd + m;
         if (total <= 0 || total >= 10000 || c > total || c < 0) return null;
@@ -54,8 +40,6 @@ export function createScoreBreakdown(constants, mix, lang) {
         return 'Rough Game';
     }
 
-    // Deterministic per input: the walk reseeds so retelling the same screen retells the same
-    // path (mulberry32; production's stream-seeded Random differs per call, same idea).
     function mulberry32(seed) {
         var a = seed | 0;
         return function () {
@@ -66,11 +50,6 @@ export function createScoreBreakdown(constants, mix, lang) {
         };
     }
 
-    // The site's weighted-random walk (ScoreScreen.IterateWithWeightedRandom): one non-perfect
-    // converts per step, chosen in proportion to how many the player actually got, so the
-    // recipe auto-scales to their own error mix — a goods-heavy play is told "fewer goods".
-    // labels: { label, points, best, get, morePerfects, fewerMisses, fewerBads, fewerGoods,
-    // fewerGreats, moreCombo }.
     function renderNextLetter(next, s, labels) {
         var current = gradeFor(s.score);
         if (current.grade === 'SSS+') { next.textContent = labels.best; return; }
@@ -114,15 +93,10 @@ export function createScoreBreakdown(constants, mix, lang) {
             '" style="left:' + left + '%;width:' + width + '%"></span>';
     }
 
-    // Both attribution bars: where the score came from and where the loss went — different
-    // questions, deliberately both (D44). labels: { perfects, greats, goods, bads, misses,
-    // combo, brokenCombo, gained, lost, notEarned, nothingLost, clipped }.
     function renderBars(el, s, labels) {
         var w = CONST.weights;
         var total = s.p + s.gr + s.gd + s.bd + s.m;
         var pts = function (count, weight) { return w.accuracy * weight * count / total * 1000000; };
-        // [class, label, points, count] — the bar is sized by POINTS, and a bad pays half a
-        // good per note, so the count rides every tooltip to keep the sliver legible.
         var gained = [
             ['judg-perfect', esc(labels.perfects), pts(s.p, 1), s.p],
             ['judg-great', esc(labels.greats), pts(s.gr, w.great), s.gr],
@@ -202,9 +176,6 @@ export function createScoreBreakdown(constants, mix, lang) {
     };
 }
 
-// ---- one tooltip for every [data-sc-tip] carrier under the given root (chart hit areas,
-// bar segments). The tip element is shared: a page hosting both the calculator's charts and
-// a breakdown dialog gets one tip, never a stack of them.
 var tip = null;
 
 export function attachBreakdownTips(root) {

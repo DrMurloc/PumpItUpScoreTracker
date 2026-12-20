@@ -1,21 +1,14 @@
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Communities.Contracts
 {
-    /// <summary>
-    ///     The single definition of the <c>/piu</c> command tree the bot registers. The
-    ///     Communities router (BotCommandSaga) matches on the same subcommand names, so the
-    ///     surface and its handling stay in lockstep.
-    /// </summary>
     [ExcludeFromCodeCoverage]
     public static class PiuCommandCatalog
     {
         public const string RootName = "piu";
 
-        // Computed on access, never in a static initializer: static members initialize in
-        // textual order, so an eager initializer here would capture the choice fields
-        // declared below it while they are still null — options with no dropdowns on Discord.
         public static IReadOnlyList<BotCommandDefinition> Commands =>
             new[]
             {
@@ -24,13 +17,6 @@ namespace ScoreTracker.Communities.Contracts
                     new[] { Register, Roles })
             };
 
-        /// <summary>
-        ///     The command tree with description (and translatable choice-name)
-        ///     localizations attached from the resx catalogues — supported-culture codes as
-        ///     keys, which the provider adapter maps to its own locales. English and
-        ///     untranslated texts are omitted, so brand names and native language names
-        ///     carry no localization entries.
-        /// </summary>
         public static IReadOnlyList<BotCommandDefinition> Localized(ILocalizedTextAccessor localizer)
         {
             return Commands.Select(c => c with
@@ -106,6 +92,11 @@ namespace ScoreTracker.Communities.Contracts
             new BotOptionChoice("Phoenix 2", "Phoenix2")
         };
 
+        private static readonly IReadOnlyList<BotOptionChoice> BoardMixChoices = Enum.GetValues<MixEnum>()
+            .Where(m => m.HasWeeklyBoard())
+            .Select(m => new BotOptionChoice(m.GetName(), m.ToString()))
+            .ToArray();
+
         private static readonly IReadOnlyList<BotOptionChoice> TypeChoices = new[]
         {
             new BotOptionChoice("Singles", "Single"),
@@ -130,8 +121,8 @@ namespace ScoreTracker.Communities.Contracts
                         Autocomplete: true)
                 });
 
-        private static BotCommandOption RequiredMix =>
-            new("mix", "Which mix", BotCommandOptionType.String, Required: true, Choices: MixChoices);
+        private static BotCommandOption RequiredMix(IReadOnlyList<BotOptionChoice> choices) =>
+            new("mix", "Which mix", BotCommandOptionType.String, Required: true, Choices: choices);
 
         private static BotCommandOption OptionalMix =>
             new("mix", "Which mix (defaults to Phoenix 2)", BotCommandOptionType.String, Choices: MixChoices);
@@ -145,7 +136,6 @@ namespace ScoreTracker.Communities.Contracts
                     OptionalMix
                 });
 
-        // Native names, universal in every viewer's client; the value is the stored culture code.
         private static readonly IReadOnlyList<BotOptionChoice> LanguageChoices = SupportedCultures.All
             .Select(c => new BotOptionChoice(c.NativeName, c.Code))
             .ToArray();
@@ -167,19 +157,13 @@ namespace ScoreTracker.Communities.Contracts
                             Language
                         }, Ephemeral: true),
                     new BotSubCommand("weekly", "Weekly Charts — results and the new lineup",
-                        new[] { RequiredMix, Language }, Ephemeral: true),
+                        new[] { RequiredMix(BoardMixChoices), Language }, Ephemeral: true),
                     new BotSubCommand("daily", "Daily Step — yesterday's board and today's chart",
-                        new[] { RequiredMix, Language }, Ephemeral: true),
+                        new[] { RequiredMix(BoardMixChoices), Language }, Ephemeral: true),
                     new BotSubCommand("official", "Official leaderboards — the weekly digest",
-                        new[] { RequiredMix, Language }, Ephemeral: true)
+                        new[] { RequiredMix(MixChoices), Language }, Ephemeral: true)
                 });
 
-        /// <summary>
-        ///     Claims this server for a community's Discord roles. Run IN the server on purpose:
-        ///     the interaction proves which server it is and that the invoker runs it, neither of
-        ///     which a dropdown on the site could establish — we are not permitted to list
-        ///     somebody's servers at all (docs/design/discord-role-management.md D9).
-        /// </summary>
         private static BotSubCommand LinkServer =>
             new("link-server", "Use this server for a community's title roles",
                 new[]
@@ -188,12 +172,6 @@ namespace ScoreTracker.Communities.Contracts
                         BotCommandOptionType.String, Required: true, Autocomplete: true)
                 }, Ephemeral: true);
 
-        /// <summary>
-        ///     The player's own say-so on a community's title roles, run in the server that hands
-        ///     them out (docs/design/discord-role-management.md D22). No options: the server the
-        ///     command runs in is the whole input. Both leaves reply privately — whose roles come
-        ///     off is nobody else's business.
-        /// </summary>
         private static BotSubCommandGroup Roles =>
             new("roles", "Your title roles in this server",
                 new[]
@@ -226,7 +204,6 @@ namespace ScoreTracker.Communities.Contracts
                     Count("bads", "Bad count"),
                     Count("misses", "Miss count"),
                     Count("combo", "Max combo"),
-                    // A decimal option: the result screen's kcal readout carries a fraction.
                     new BotCommandOption("calories", "Calories burned (optional — estimates step count)",
                         BotCommandOptionType.Number, MinValue: 0)
                 });

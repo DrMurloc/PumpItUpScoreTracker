@@ -5,15 +5,6 @@ using ScoreTracker.Domain.SecondaryPorts;
 
 namespace ScoreTracker.Web.Accessors;
 
-/// <summary>
-///     Bridges the app's resx catalogues (Web-owned, keyed by English text) to non-HTTP
-///     composers — Discord cards and replies — via <see cref="ILocalizedTextAccessor" />.
-///     <see cref="IStringLocalizer" /> reads the ambient UI culture, so each lookup swaps
-///     both current cultures to the target for its duration: the UI culture selects the
-///     catalogue, the formatting culture makes numeric/date arguments render per-locale.
-///     Null, unknown, or unsupported cultures resolve to the English default, and a
-///     missing key falls back to the key itself (the English text).
-/// </summary>
 public sealed class ResxLocalizedTextAccessor : ILocalizedTextAccessor
 {
     private readonly IStringLocalizer _localizer;

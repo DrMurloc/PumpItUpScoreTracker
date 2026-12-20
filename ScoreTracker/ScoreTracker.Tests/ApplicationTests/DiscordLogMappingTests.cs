@@ -23,8 +23,6 @@ public sealed class DiscordLogMappingTests
     [Fact]
     public void AnExceptionOnlyEntryReadsAsTheExceptionMessage()
     {
-        // Discord.Net's ConnectionManager logs a dropped connection as WarningAsync(ex): no
-        // message, just the exception. This is the entry that used to render as "[null]".
         var entry = new LogMessage(LogSeverity.Warning, "Gateway", null,
             new Exception("WebSocket connection was closed"));
 

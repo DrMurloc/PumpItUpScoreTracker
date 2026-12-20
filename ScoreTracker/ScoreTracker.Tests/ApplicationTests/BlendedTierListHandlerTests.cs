@@ -26,6 +26,7 @@ namespace ScoreTracker.Tests.ApplicationTests;
 public sealed class BlendedTierListHandlerTests
 {
     [Fact]
+    [Trait("Verifies", "CTIER-002")]
     public async Task PopularityLensMapsCategoriesAndLeavesUnrankedChartsUnrecorded()
     {
         var ranked = new ChartBuilder().WithLevel(17).WithType(ChartType.Double).Build();
@@ -44,6 +45,7 @@ public sealed class BlendedTierListHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-005")]
     public async Task ProvisionalFallbackFromAnySourcePropagates()
     {
         var chart = new ChartBuilder().WithLevel(17).WithType(ChartType.Double).Build();
@@ -60,6 +62,7 @@ public sealed class BlendedTierListHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CTIER-001")]
     public async Task CommunityPassLensReadsNoPersonalData()
     {
         var chart = new ChartBuilder().WithLevel(17).WithType(ChartType.Double).Build();
@@ -93,6 +96,7 @@ public sealed class BlendedTierListHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PERSTL-003")]
     public async Task ScoreLensRanksTheFolderByWhatPeersAtYourLevelActuallyScore()
     {
         var comfortable = new ChartBuilder().WithLevel(17).WithType(ChartType.Double).Build();
@@ -144,12 +148,9 @@ public sealed class BlendedTierListHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PERSTL-003")]
     public async Task TooFewProjectedChartsToHaveASpreadStaySilent()
     {
-        // One projection has no spread, so it sits at its own mean and would come out stamped
-        // the easiest chart in the folder off a single peer's single score. Below the floor the
-        // source says nothing — and since it is the whole recipe on Score, saying nothing means
-        // an empty list rather than a quiet fallback to the community's.
         var reached = new ChartBuilder().WithLevel(17).WithType(ChartType.Double).Build();
         var unreached = new ChartBuilder().WithLevel(17).WithType(ChartType.Double).Build();
         var userId = Guid.NewGuid();
@@ -185,18 +186,13 @@ public sealed class BlendedTierListHandlerTests
         var result = await handler.Handle(Query("Score", personalized: true, userId: userId),
             CancellationToken.None);
 
-        // Nothing is rated: the one peer-played chart did not become the folder's easiest on the
-        // strength of being the only one anybody had played, and the community's Hard does not
-        // stand in for it either — the page shows its "nobody near your level" state instead.
         Assert.All(result.Entries, e => Assert.Equal(TierListCategory.Unrecorded, e.Category));
     }
 
     [Fact]
+    [Trait("Verifies", "PMBTL-011")]
     public async Task Phoenix2PumbilityLensCountsTheProjectorsPeersPools()
     {
-        // D55: a signed-in Phoenix 2 viewer's lens is the projector's peers — the players whose pool
-        // of the type sits within 500 below and 250 above theirs (D53), a full pool of the type on
-        // both sides — and how many of their pools hold each folder chart. No stored list is read.
         var userId = Guid.NewGuid();
         var holder = Guid.NewGuid();
         var other = Guid.NewGuid();
@@ -209,7 +205,6 @@ public sealed class BlendedTierListHandlerTests
         scores.Setup(s => s.GetPlayerScoresInLevelRange(MixEnum.Phoenix2, It.IsAny<IEnumerable<Guid>>(),
                 ChartType.Double, It.IsAny<DifficultyLevel>(), It.IsAny<DifficultyLevel>(),
                 It.IsAny<CancellationToken>()))
-            // Everyone holds the fifty level-15 doubles; the holder swaps one for the folder chart.
             .ReturnsAsync((MixEnum _, IEnumerable<Guid> ids, ChartType _, DifficultyLevel _, DifficultyLevel _,
                     CancellationToken _) => ids.SelectMany(id => (id == holder ? pool.Take(49).Append(chart) : pool)
                     .Select(c => PeerScoreOn(id, c, 950_000))).ToArray());
@@ -226,8 +221,6 @@ public sealed class BlendedTierListHandlerTests
         var result = await handler.Handle(new GetBlendedTierListQuery(ChartType.Double, DifficultyLevel.From(17),
             "PUMBILITY", true, userId, MixEnum.Phoenix2), CancellationToken.None);
 
-        // Two peers — the viewer is inside their own window and is never their own peer — one of
-        // whom holds the folder chart.
         Assert.Equal(2, result.PeerCount);
         Assert.Equal(1, result.Appearances![chart.Id]);
         tierLists.Verify(c => c.GetPumbilityTierList(It.IsAny<MixEnum>(), It.IsAny<ChartType>(),
@@ -235,11 +228,9 @@ public sealed class BlendedTierListHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBTL-010")]
     public async Task TheViewerIsNeverOneOfTheirOwnPeers()
     {
-        // The window's read returns the viewer too — their own pool sits inside it by definition —
-        // and the projector leaves them out (D31): their own pool counts for nothing on the lens,
-        // and they are not among the peers the caption counts.
         var userId = Guid.NewGuid();
         var peer = Guid.NewGuid();
         var mine = new ChartBuilder().WithLevel(17).WithType(ChartType.Double).Build();
@@ -271,7 +262,6 @@ public sealed class BlendedTierListHandlerTests
         Assert.Equal(1, result.Appearances[theirs.Id]);
     }
 
-    /// <summary>Priced doubles (or singles) at level 15 — fifty of them is a full pool of the type.</summary>
     private static Chart[] FullPool(ChartType type, int count = 50)
     {
         return Enumerable.Range(0, count)
@@ -279,7 +269,6 @@ public sealed class BlendedTierListHandlerTests
             .ToArray();
     }
 
-    /// <summary>A Phoenix 2 stats row carrying the two per-type pools, their sum as the merged total.</summary>
     private static PlayerStatsRecord StatsWithPools(Guid userId, double singles, double doubles)
     {
         return new PlayerStatsRecord(userId, 0, 1, 0, 0, 0, singles + doubles, 0, 0, singles, 0, 0, doubles, 0, 0,
@@ -287,10 +276,9 @@ public sealed class BlendedTierListHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PMBTL-011")]
     public async Task Phoenix2PumbilityLensIsSilentWithoutAFullPoolOfTheType()
     {
-        // Forty-nine doubles is not a doubles pool (D28): the viewer has no peers for the type —
-        // the window is never even asked for — and the lens votes on nothing, whatever their pools say.
         var userId = Guid.NewGuid();
         var chart = new ChartBuilder().WithLevel(17).WithType(ChartType.Double).Build();
         var charts = ChartsMock(new[] { chart });
@@ -343,8 +331,6 @@ public sealed class BlendedTierListHandlerTests
 
     private static Mock<IChartRepository> ChartsMock(IEnumerable<Chart> charts)
     {
-        // Honors the level/type filters like the real repository — the handler asks
-        // for the folder (level + type) AND the whole mix (the K7 ±3 window).
         var all = charts.ToArray();
         var m = new Mock<IChartRepository>();
         m.Setup(c => c.GetCharts(It.IsAny<MixEnum>(), It.IsAny<DifficultyLevel?>(), It.IsAny<ChartType?>(),
@@ -380,7 +366,6 @@ public sealed class BlendedTierListHandlerTests
         scores ??= new Mock<IScoreReader>();
         if (playerStats == null)
         {
-            // Default: every player sits at the competitive-level-1 no-data floor.
             playerStats = new Mock<IPlayerStatsReader>();
             playerStats.Setup(p => p.GetStats(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync((MixEnum _, Guid id, CancellationToken _) => StatsFor(id));
@@ -392,8 +377,6 @@ public sealed class BlendedTierListHandlerTests
                     It.IsAny<DifficultyLevel>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new PumbilityTierListFolder(Array.Empty<PumbilityTierListRecord>(), 0));
         }
-        // The real projector over the same stubbed ports: the Projection source is driven by
-        // peer membership and peer scores, which is what these fixtures already set up.
         return new BlendedTierListHandler(mediator.Object, charts.Object,
             new Mock<ICurrentUserAccessor>().Object, new MemoryCache(new MemoryCacheOptions()),
             new ScoreProjector(scores.Object, playerStats.Object, new Mock<IPlayerHistoryRepository>().Object,

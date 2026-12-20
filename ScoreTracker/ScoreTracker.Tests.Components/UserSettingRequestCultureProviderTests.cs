@@ -13,11 +13,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     Rank 2 of the resolution order: a signed-in player's saved language beats the cookie and
-///     the browser. Declining (returning null) is just as load-bearing as answering — it is what
-///     leaves the rest of the chain intact for everyone else.
-/// </summary>
 public sealed class UserSettingRequestCultureProviderTests
 {
     private readonly Mock<IMediator> _mediator = new();
@@ -39,7 +34,6 @@ public sealed class UserSettingRequestCultureProviderTests
         };
     }
 
-    // A non-null authentication type is what makes Identity.IsAuthenticated true.
     private static ClaimsPrincipal SignedIn(Guid userId)
     {
         return new ClaimsPrincipal(new ClaimsIdentity(
@@ -47,6 +41,7 @@ public sealed class UserSettingRequestCultureProviderTests
     }
 
     [Fact]
+    [Trait("Verifies", "LANG-004")]
     public async Task AnswersWithTheLanguageTheAccountSaved()
     {
         var context = Context(SignedIn(Guid.NewGuid()),
@@ -57,11 +52,8 @@ public sealed class UserSettingRequestCultureProviderTests
         Assert.Equal("en-US", Assert.Single(result!.UICultures).Value);
     }
 
-    /// <summary>
-    ///     The reported bug in one assertion: the account says English, so it renders English —
-    ///     a Spanish browser and a missing cookie no longer get a vote.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "LANG-004")]
     public async Task OutranksTheBrowserForASignedInPlayer()
     {
         var context = Context(SignedIn(Guid.NewGuid()),
@@ -74,6 +66,7 @@ public sealed class UserSettingRequestCultureProviderTests
     }
 
     [Fact]
+    [Trait("Verifies", "LANG-004")]
     public async Task DeclinesForAnAnonymousVisitor()
     {
         var context = Context(null, new Dictionary<string, string> { ["Culture"] = "en-US" });
@@ -84,6 +77,7 @@ public sealed class UserSettingRequestCultureProviderTests
     }
 
     [Fact]
+    [Trait("Verifies", "LANG-004")]
     public async Task DeclinesWhenThePlayerHasNeverChosenALanguage()
     {
         var context = Context(SignedIn(Guid.NewGuid()),
@@ -92,8 +86,8 @@ public sealed class UserSettingRequestCultureProviderTests
         Assert.Null(await new UserSettingRequestCultureProvider().DetermineProviderCultureResult(context));
     }
 
-    /// <summary>A retired or mistyped code is not a language — decline rather than force English.</summary>
     [Fact]
+    [Trait("Verifies", "LANG-004")]
     public async Task DeclinesOnAnUnsupportedStoredCode()
     {
         var context = Context(SignedIn(Guid.NewGuid()),
@@ -103,6 +97,7 @@ public sealed class UserSettingRequestCultureProviderTests
     }
 
     [Fact]
+    [Trait("Verifies", "LANG-004")]
     public async Task NormalizesStoredCasingToTheCanonicalCode()
     {
         var context = Context(SignedIn(Guid.NewGuid()),
@@ -113,15 +108,11 @@ public sealed class UserSettingRequestCultureProviderTests
         Assert.Equal("es-ES", Assert.Single(result!.UICultures).Value);
     }
 
-    /// <summary>
-    ///     A stored value is not always one of the nine exact tags: rows written before the
-    ///     es → es-ES split still read "es". Declining on those would drop the player back to
-    ///     their browser, which is the symptom this provider exists to remove.
-    /// </summary>
     [Theory]
     [InlineData("es", "es-ES")]
     [InlineData(" es-ES ", "es-ES")]
     [InlineData("pt-PT", "pt-BR")]
+    [Trait("Verifies", "LANG-004")]
     public async Task PlacesALegacyOrUnlistedStoredCode(string stored, string expected)
     {
         var context = Context(SignedIn(Guid.NewGuid()),
@@ -132,10 +123,6 @@ public sealed class UserSettingRequestCultureProviderTests
         Assert.Equal(expected, Assert.Single(result!.UICultures).Value);
     }
 
-    /// <summary>
-    ///     This runs on every request, static assets included, so it has to be a cache read. The
-    ///     entry is the shell's own — evicted together whenever a setting is saved.
-    /// </summary>
     [Fact]
     public async Task ReadsTheSettingsOnceAndServesTheCacheAfterwards()
     {
@@ -150,11 +137,8 @@ public sealed class UserSettingRequestCultureProviderTests
             Times.Once);
     }
 
-    /// <summary>
-    ///     A language lookup is never worth an error page — it declines and the cookie and the
-    ///     browser answer instead.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "LANG-004")]
     public async Task DeclinesRatherThanThrowingWhenTheSettingsCannotBeRead()
     {
         var context = Context(SignedIn(Guid.NewGuid()));

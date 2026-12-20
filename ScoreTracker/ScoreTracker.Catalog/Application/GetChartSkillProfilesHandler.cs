@@ -5,12 +5,6 @@ using ScoreTracker.Catalog.Domain;
 
 namespace ScoreTracker.Catalog.Application;
 
-/// <summary>
-///     Assembles the flat metric bag into per-chart profiles. The four per-skill families are keyed
-///     by the same piucenter skill name, so they join on that suffix; a skill appears in the result
-///     if any one family mentions it, because a chart can carry a top-3 pick with no coverage row and
-///     dropping it would hide the pick.
-/// </summary>
 internal sealed class GetChartSkillProfilesHandler
     : IRequestHandler<GetChartSkillProfilesQuery, IReadOnlyList<ChartSkillProfile>>
 {
@@ -75,10 +69,6 @@ internal sealed class GetChartSkillProfilesHandler
             rare);
     }
 
-    /// <summary>
-    ///     The skill name after a per-skill family's prefix, or null for the scalars and the rare
-    ///     patterns — rare keys carry a count suffix ("bracket-5") and are not a skill name.
-    /// </summary>
     private static string? SkillSuffix(string metricName)
     {
         foreach (var prefix in new[]

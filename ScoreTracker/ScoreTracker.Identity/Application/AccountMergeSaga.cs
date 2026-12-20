@@ -10,11 +10,6 @@ using ScoreTracker.Identity.Domain;
 
 namespace ScoreTracker.Identity.Application;
 
-/// <summary>
-///     The account-merge feature grouping (a "Saga" per ADR-001 Q8): execute, undo, and the
-///     grace-window queries. The retired account is hidden, never deleted here — deletion is
-///     the purge pipeline's job after the grace window.
-/// </summary>
 internal sealed class AccountMergeSaga :
     IRequestHandler<ExecuteAccountMergeCommand, AccountMergeRecord>,
     IRequestHandler<UndoAccountMergeCommand>,
@@ -70,8 +65,6 @@ internal sealed class AccountMergeSaga :
         var snapshot = new RetiredUserSnapshot(retired.IsPublic, retired.GameTag?.ToString());
         var hidden = retired with { IsPublic = false, GameTag = null, ClaimsInvalidatedAt = now };
         await _users.SaveUser(hidden, cancellationToken);
-        // Retiring an account makes it private, which is a profile change like any other:
-        // without this the account keeps its World membership and stays on public boards.
         await _bus.Publish(UserUpdatedEvent.From(hidden), cancellationToken);
 
         var merge = new MergeRequest(Guid.NewGuid(), survivor.Id, retired.Id, movedLogins, snapshot,
@@ -105,8 +98,6 @@ internal sealed class AccountMergeSaga :
                       ?? throw new UserNotFoundException(merge.RetiredUserId);
         var restored = retired with { IsPublic = merge.Snapshot.IsPublic, GameTag = merge.Snapshot.GameTag };
         await _users.SaveUser(restored, cancellationToken);
-        // Restoring the snapshot can make the account public again, which has to put it back
-        // into the communities the retire took it out of.
         await _bus.Publish(UserUpdatedEvent.From(restored), cancellationToken);
 
         await _merges.Save(merge with { State = MergeState.Undone }, cancellationToken);

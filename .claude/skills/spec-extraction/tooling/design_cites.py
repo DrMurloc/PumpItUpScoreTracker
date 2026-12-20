@@ -23,8 +23,8 @@ check      Exit 1 while any path, link or name citation is left (token-only line
 import json, os, re, subprocess, sys
 
 TEXT_EXT = {".cs", ".razor", ".cshtml", ".css", ".js", ".ts", ".json", ".md", ".yml", ".yaml", ".csproj", ".props",
-            ".targets", ".sql", ".html", ".ps1", ".sh", ".xml", ".resx", ".txt", ".config", ".http", ".sln", ".editorconfig"}
-SKIP_PREFIXES = ("docs/design/", ".claude/skills/spec-extraction/")
+            ".targets", ".sql", ".html", ".ps1", ".py", ".sh", ".xml", ".resx", ".txt", ".config", ".http", ".sln", ".editorconfig"}
+SKIP_PREFIXES = ("docs/design/", ".claude/skills/spec-extraction/", "ScoreTracker/ScoreTracker.Data/Migrations/")
 PATH_RE = re.compile(r"docs/design/[\w./-]*[\w-]")
 LINK_RE = re.compile(r"\]\(((?:\.\./)*)design/([^)\s#]*)(#[^)\s]*)?\)")
 TOKEN_RE = re.compile(r"(?<![\w-])(\u00a7\s?\d+(?:\.\d+)*[a-z]?|(?:D|M|L|CH|Q|S)\d{1,3}[a-z]?(?:\s*[\u2013\u2014-]\s*D?\d{1,3})?)(?![\w])")
@@ -267,8 +267,13 @@ def check(repo, wd=None):
                 left.append(f"{p}:{no}: path: {PATH_RE.search(ln).group(0)}")
             if p.startswith("docs/") and LINK_RE.search(ln):
                 left.append(f"{p}:{no}: link: {LINK_RE.search(ln).group(0)}")
-            if name_re and name_re.search(ln):
-                left.append(f"{p}:{no}: name: {name_re.search(ln).group(0)}")
+            for m in (name_re.finditer(ln) if name_re else []):
+                after = ln[m.end():]
+                target = after[2:after.find(")")] if after.startswith("](") and ")" in after else ""
+                if "specs/" in target:
+                    continue
+                left.append(f"{p}:{no}: name: {m.group(0)}")
+                break
     print(f"scanned {scanned} tracked text files: {len(left)} design-doc citation(s) left")
     for x in left[:80]:
         print("  " + x)

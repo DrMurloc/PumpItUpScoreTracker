@@ -13,11 +13,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The head-to-head component's one new behaviour: the charts only one of you has played are
-///     in the record but off the table until the switch says otherwise, and the switch itself only
-///     exists when there is something to switch on.
-/// </summary>
 public sealed class HeadToHeadTests : ComponentTestBase
 {
     private static readonly Chart Shared = ChartSlugsTests.BuildChart(song: "Redline", level: 22);
@@ -49,6 +44,8 @@ public sealed class HeadToHeadTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "H2H-007")]
+    [Trait("Verifies", "H2H-008")]
     public void OneSidedRowsAreOffTheTableUntilAsked()
     {
         var cut = Render(WithUnshared());
@@ -56,11 +53,12 @@ public sealed class HeadToHeadTests : ComponentTestBase
         Assert.Single(cut.FindAll("[data-testid='rival-compare-table'] tbody tr"));
         Assert.Contains("1 charts", cut.Markup);
         Assert.Empty(cut.FindAll("[data-testid='only-you-tile']"));
-        // The switch names how many rows it would add.
         Assert.Equal("Show 2 unshared charts", cut.FindComponents<MudSwitch<bool>>()[0].Instance.Label);
     }
 
     [Fact]
+    [Trait("Verifies", "H2H-005")]
+    [Trait("Verifies", "H2H-007")]
     public async Task TheSwitchRevealsTheOneSidedRowsAndTheirTiles()
     {
         var cut = Render(WithUnshared());
@@ -76,6 +74,7 @@ public sealed class HeadToHeadTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "H2H-007")]
     public void NoSwitchWhenEveryRowIsShared()
     {
         var cut = Render(SharedOnly());

@@ -6,22 +6,16 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     The Planner's solver (docs/design/march-of-murlocs.md §11.5), against 김재현's real Doubles
-///     record book — 150 charts, production-pulled, each priced at the three energies. Rest per
-///     chart is the only control that matters, and this is what it actually does.
-/// </summary>
 public sealed class MoMPlannerTests
 {
     private static readonly TimeSpan Window = TimeSpan.FromMinutes(105);
 
-    /// <summary>His banked Winter 2025 session, for the conversion the page prints.</summary>
     private const int Banked = 59319;
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-010")]
     public void RestPerChartIsTheWholeFeature()
     {
-        // Every chart played to your best: the ceiling the page says plainly that it is.
         var expected = new (int Seconds, int Charts, int Points)[]
         {
             (10, 53, 93297),
@@ -40,14 +34,13 @@ public sealed class MoMPlannerTests
     [Fact]
     public void ThePlanIsACeilingAndTheGapIsTheInterestingPart()
     {
-        // He banked 59,319 against a record book that plans 67,544 at his own 60s of rest: an
-        // 88% conversion at matched volume, which is what stamina costs him.
         var atSixty = Points(Set(60));
 
         Assert.Equal(88, (int)Math.Round(100.0 * Banked / atSixty));
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-010")]
     public void ThePlanClosesOnTheBiggestChartLeftRatherThanOnWhateverTheRatePicked()
     {
         var plan = MoMPlanner.Solve(Book(), Window, TimeSpan.FromSeconds(35));
@@ -59,10 +52,9 @@ public sealed class MoMPlannerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-010")]
     public void TheClosingMoveIsASwapAndNeverAnExtraChart()
     {
-        // The greedy already takes one chart past the budget -- that chart IS the overhang §1
-        // allows -- so the closing move must not spend the allowance a second time.
         var rest = TimeSpan.FromSeconds(35);
         var plan = MoMPlanner.Solve(Book(), Window, rest);
         var book = Book().ToDictionary(c => c.ChartId);
@@ -74,13 +66,13 @@ public sealed class MoMPlannerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-009")]
     public void ThePushCapDropsEverythingAboveIt()
     {
         var steady = MoMPlanner.Solve(Book(), Window, TimeSpan.FromSeconds(35), 23);
         var book = Book().ToDictionary(c => c.ChartId);
 
         Assert.All(steady.Set, id => Assert.True(book[id].Level <= 23));
-        // Capping costs points: the same window filled with easier charts is worth less.
         Assert.True(Points(steady.Set) < Points(Set(35)));
     }
 
@@ -98,6 +90,7 @@ public sealed class MoMPlannerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-010")]
     public void AChartWorthNothingOrLastingNoTimeIsNeverPlanned()
     {
         var pool = new[]
@@ -113,6 +106,7 @@ public sealed class MoMPlannerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMPLAN-010")]
     public void AnEmptyBookPlansNothingAndClosesOnNothing()
     {
         var plan = MoMPlanner.Solve(Array.Empty<MoMPlanChart>(), Window, TimeSpan.FromSeconds(35));
@@ -139,8 +133,6 @@ public sealed class MoMPlannerTests
         Assert.Equal((0, TimeSpan.Zero, TimeSpan.Zero), MoMPlanner.Totals(Array.Empty<MoMPlanChart>(), rest));
     }
 
-    // ---- the record book ----------------------------------------------------------------------
-
     private static IReadOnlyList<Guid> Set(int restSeconds) =>
         MoMPlanner.Solve(Book(), Window, TimeSpan.FromSeconds(restSeconds)).Set;
 
@@ -156,7 +148,6 @@ public sealed class MoMPlannerTests
                 (energy ?? (x => x.Top))(c)))
             .ToArray();
 
-    /// <summary>One chart of the book at all three energies. Ids are positional and stable.</summary>
     private sealed record Priced(Guid ChartId, int Level, int Seconds, int Top, int Great, int Good)
     {
         public static readonly IReadOnlyList<Priced> All = Rows
@@ -165,7 +156,6 @@ public sealed class MoMPlannerTests
             .ToArray();
     }
 
-    /// <summary>Level, song seconds, and the points at Top of my game, Great and Good.</summary>
     private static readonly (int Level, int Seconds, int Top, int Great, int Good)[] Rows =
     {
         (25, 111, 2023, 1443, 1208),

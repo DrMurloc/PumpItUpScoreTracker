@@ -1,27 +1,9 @@
 namespace ScoreTracker.Web.Services;
 
-/// <summary>
-///     What the player asked the downloaded image to carry
-///     (docs/design/share-card-download-settings.md). One remembered setting serves both
-///     Download buttons — the tier list's and the PUMBILITY Targets' — so the two pictures
-///     speak one language.
-///     <para>
-///         Sub-choices are stored even while their parent is off (turning Scores back on
-///         remembers whether broken runs printed), so nothing here normalizes them away; a
-///         flag is simply inert without its parent. The UI enforces the exclusive trio
-///         (the two color modes and Top 50) at press time; the composer resolves any stored
-///         overlap by ladder order rather than throwing.
-///     </para>
-/// </summary>
 public sealed record ShareCardOptions
 {
-    /// <summary>The UiSettings key both surfaces read (design doc §1).</summary>
     public const string SettingKey = "ShareCard__Options";
 
-    /// <summary>
-    ///     Distinguishes "saved with everything off" from "never saved": an empty flag list
-    ///     still carries the version token, where a missing setting parses to the defaults.
-    /// </summary>
     private const string Version = "v1";
 
     public bool SongNames { get; init; }
@@ -40,7 +22,6 @@ public sealed record ShareCardOptions
     public bool BoundaryBroken { get; init; } = true;
     public bool BoundaryTop50 { get; init; }
 
-    /// <summary>Today-parity: the picture a player gets before they have ever opened the dialog.</summary>
     public static ShareCardOptions Default => new();
 
     private static ShareCardOptions AllOff => new()
@@ -58,7 +39,6 @@ public sealed record ShareCardOptions
         return string.Join(',', flags);
     }
 
-    /// <summary>Unknown tokens are ignored, so a rolled-back release can read a newer save.</summary>
     public static ShareCardOptions Parse(string? stored)
     {
         if (string.IsNullOrWhiteSpace(stored)) return Default;

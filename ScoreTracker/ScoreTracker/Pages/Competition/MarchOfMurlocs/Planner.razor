@@ -19,14 +19,6 @@
 @using Microsoft.JSInterop
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 @namespace ScoreTracker.Web.Pages.Competition.MoM
-@* The Planner (docs/design/march-of-murlocs.md §11.5): the Season's future tense. Your record book
-   priced at one energy, solved into a set, and reported in the same four numbers a played session
-   is described by — so what you are chasing and what you posted read identically.
-
-   Rest per chart is the only control that really matters and the plan re-solves as it moves. The
-   page opens on Everything with an empty set: suggesting is an offer, not the starting position,
-   and every number recomputes from what is ticked. Selection reads as an outline, never as
-   dimming — an unpicked chart is not lesser information. *@
 
 <PageTitle>@L["Planner"] · @L["March of Murlocs"]</PageTitle>
 
@@ -60,9 +52,6 @@ else
                         }
                     </div>
                 </div>
-                @* Energy chooses which of your peers' scores to price an unplayed chart at, so
-                   with projections off there is nothing for it to choose between: every price is
-                   your own record. It appears with the checkbox that gives it something to do. *@
                 @if (_includeProjected)
                 {
                     <div class="pl-energy">
@@ -79,8 +68,6 @@ else
                 }
             </div>
 
-            @* A plan you can take to a machine is built from what you have actually scored, so
-               charts the peers only think you would pass are opt-in. *@
             <MudCheckBox T="bool" Value="_includeProjected" ValueChanged="SetIncludeProjected" Dense="true"
                          Color="Color.Primary" Disabled="_busy"
                          Class="pl-projected-toggle" data-testid="mom-plan-include-projected">
@@ -125,7 +112,6 @@ else
         </div>
     </section>
 
-    @* Projected points, then the four numbers a session is described by. *@
     <section class="pl-proj" data-testid="mom-plan-projection">
         <div class="pl-proj-top">
             <div>
@@ -151,8 +137,6 @@ else
             <div><span class="k">@L["Avg grade"]</span><div class="v">@AverageScore.ToString("N0")</div></div>
             <div><span class="k">@L["Downtime"]</span><div class="v">@MoMText.MinutesSeconds(Downtime)</div></div>
         </div>
-        @* The rules page teaches PUMBILITY+ on Phoenix 2's tuning (D41); the Phoenix board keeps
-           its own, so a Phoenix planner says so once rather than letting the numbers argue. *@
         @if (plan.Mix != MixEnum.Phoenix2)
         {
             <p class="pl-mixnote" data-testid="mom-plan-mixnote">
@@ -264,8 +248,6 @@ else
     </div>
 }
 
-@* One row of a shelf: the chart, what it is worth, and the tick. Shelves are suggestions —
-   nothing is woven into a set (§11.5). *@
 @code {
     private RenderFragment ShelfRow(MoMPlanChartView chart, string? note) =>
         @<div class="sbd-row pl-shelf-row" data-testid="mom-plan-shelf-row">
@@ -290,10 +272,6 @@ else
             @Tick(chart)
         </div>;
 
-    /// <summary>
-    ///     The tick. Selection reads as an outline and never as dimming (§11.5), so this is the only
-    ///     control a row carries — the jacket stays the chart's own affordance.
-    /// </summary>
     private RenderFragment Tick(MoMPlanChartView chart) =>
         @<MudCheckBox T="bool" Value="@_picked.Contains(chart.Chart.Id)" Dense="true" Color="Color.Primary"
                       ValueChanged="@(_ => TogglePick(chart.Chart.Id))" data-testid="mom-plan-tick"
@@ -339,7 +317,6 @@ else
               @onclick="@(() => ShowChart(chart.Chart))">
             <div class="mom-sticker-jacket" style="background-image:url('@chart.Chart.Song.ImagePath')">
                 <span class="mom-sticker-bubble"><DifficultyBubble Chart="chart.Chart" Height="18"/></span>
-                @* The jacket opens the chart; the corner is what picks it. *@
                 <span class="pl-sticker-tick" role="checkbox" aria-checked="@_picked.Contains(chart.Chart.Id)"
                       aria-label="@chart.Chart.Song.Name" data-testid="mom-plan-tick"
                       @onclick:stopPropagation="true" @onclick="@(() => TogglePick(chart.Chart.Id))">
@@ -389,7 +366,6 @@ else
 }
 
 @code {
-    /// <summary>The board to plan for; absent means the viewer's mix's Doubles board.</summary>
     [Parameter] public Guid? BoardId { get; set; }
 
     [Inject] public IMediator Mediator { get; set; } = default!;
@@ -415,7 +391,6 @@ else
     private string _scope = "all";
     private UiDensity _density = UiDensity.Compact;
 
-    /// <summary>Charts the peers only think you would pass. Off by default (owner, 2026-09-06).</summary>
     private bool _includeProjected;
 
     private bool _detailsOpen;
@@ -424,10 +399,8 @@ else
     private bool _setsOpen;
     private List<SavedSet> _sets = new();
 
-    /// <summary>The set, as ticked. Empty on arrival: suggesting is an offer, not the starting position.</summary>
     private readonly List<Guid> _picked = new();
 
-    /// <summary>A hand tick takes the set off autopilot, so the rest slider stops retuning it.</summary>
     private bool _handPicked;
 
     protected override async Task OnInitializedAsync()
@@ -468,8 +441,6 @@ else
     {
         if (_plan?.BoardId == boardId) return;
 
-        // A set is a set of one board's charts; switching starts a new one rather than carrying
-        // charts the other board cannot take.
         _picked.Clear();
         _handPicked = false;
         await Reload(boardId);
@@ -489,10 +460,6 @@ else
         if (!_handPicked) Autopilot();
     }
 
-    /// <summary>
-    ///     The rest slider retunes a suggested set live and never a hand-built one: dragging would
-    ///     otherwise silently discard the set someone just chose (§11.5).
-    /// </summary>
     private async Task SetRest(int seconds)
     {
         _restSeconds = seconds;
@@ -503,12 +470,8 @@ else
     private async Task SetIncludeProjected(bool include)
     {
         _includeProjected = include;
-        // Top of my game prices every chart at your own best, so it is the one rung that projects
-        // nothing. Turning projections on while it is chosen would show a selector that changes
-        // nothing, so the rung moves to the one the query defaults to.
         if (include && _energy == MoMEnergy.TopOfMyGame) _energy = MoMEnergy.Good;
         if (_plan is { } plan) await Reload(plan.BoardId);
-        // A set built from charts that just left the book is not a set any more.
         _picked.RemoveAll(id => _plan?.Charts.All(c => c.Chart.Id != id) ?? true);
         if (!_handPicked) Autopilot();
     }
@@ -562,21 +525,12 @@ else
         _plan?.Charts.Where(c => c.IsFinisher).OrderByDescending(c => c.Points).Take(8).ToArray()
         ?? Array.Empty<MoMPlanChartView>();
 
-    /// <summary>Every number recomputes from what is ticked, not from what was suggested.</summary>
     private int Points => Picked.Sum(c => c.Points);
 
-    /// <summary>
-    ///     The projection's heading. The energy rung is named only while it is on screen doing
-    ///     something; with projections off the sentence underneath says what the numbers are.
-    /// </summary>
     private string ProjectionLabel => _includeProjected
         ? $"{L["Projected points"]} · {L[LabelKey(_plan?.Energy ?? _energy)]}"
         : L["Projected points"];
 
-    /// <summary>
-    ///     What was banked as a share of the set on screen. The denominator is the ticked set, not
-    ///     the solver's, because the ticked set is what the rest of this panel describes.
-    /// </summary>
     private double? Conversion =>
         _plan?.BankedThisSeason is { } banked && Points > 0 ? banked / (double)Points : null;
 
@@ -599,14 +553,11 @@ else
 
     private string TypeName(ChartType type) => type == ChartType.Single ? L["Singles"] : L["Doubles"];
 
-    /// <summary>The site's short difficulty vocabulary: D24, S17 — never "Doubles 24".</summary>
     private static string TypeShort(ChartType type) => type == ChartType.Single ? "S" : "D";
 
-    /// <summary>A folder, not a measurement: the level the cap arithmetic actually reads.</summary>
     private static string Folder(ChartType type, double level) =>
         TypeShort(type) + (int)Math.Floor(level);
 
-    // The Energy control borrows PUMBILITY's copy; the meanings are MoMEnergy's own.
     private static string LabelKey(MoMEnergy energy) => energy switch
     {
         MoMEnergy.Great => EnergyLabels.Label(Energy.Great),
@@ -628,8 +579,6 @@ else
         _ => "Steady"
     };
 
-    // ---- saved sets: settings, not a table (D46) ----------------------------------------------
-
     private string SetsKey => $"MoMSets__{_plan?.BoardId}";
 
     private async Task<List<SavedSet>> LoadSets()
@@ -643,8 +592,6 @@ else
         }
         catch (JsonException)
         {
-            // A settings value is a string someone could have written anything into; a plan is not
-            // worth failing a page over.
             return new List<SavedSet>();
         }
     }
@@ -657,7 +604,6 @@ else
         await UiSettings.SetSetting(DensityKey, density.ToString());
     }
 
-    /// <summary>What the name field opens on — a description of the set, which the player may keep.</summary>
     private string SuggestedSetName(MoMPlanView plan) =>
         Picked.Count == 0
             ? string.Empty
@@ -674,8 +620,6 @@ else
     {
         if (Picked.Count == 0) return;
 
-        // One set per name, newest first. Saving over a name is the player's own choice now that
-        // they typed it, rather than two different sets colliding on a generated description.
         _sets.RemoveAll(x => x.Name == name);
         _sets.Insert(0, new SavedSet(name, Picked.Select(c => c.Chart.Id).ToArray()));
         await PersistSets();
@@ -686,8 +630,6 @@ else
     {
         if (index < 0 || index >= _sets.Count) return;
 
-        // A saved set may name charts the book no longer holds — the projected ones leave it when
-        // the checkbox goes back off — and those cannot be ticked, so they do not travel.
         var wanted = _sets[index].ChartIds
             .Where(id => _plan?.Charts.Any(c => c.Chart.Id == id) == true)
             .ToArray();
@@ -712,10 +654,6 @@ else
     private Task PersistSets() =>
         UiSettings.SetSetting(SetsKey, JsonSerializer.Serialize(_sets.Take(20)));
 
-    /// <summary>
-    ///     The set walks to a machine as a numbered list. No backend at all — a client-side blob,
-    ///     with a byte-order mark so Excel opens Korean and Japanese titles as UTF-8.
-    /// </summary>
     private async Task DownloadCsv()
     {
         if (_plan is not { } plan || _picked.Count == 0) return;

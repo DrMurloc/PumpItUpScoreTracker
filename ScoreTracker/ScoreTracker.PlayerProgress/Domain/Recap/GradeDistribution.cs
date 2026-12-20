@@ -4,10 +4,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.PlayerProgress.Domain.Recap;
 
-/// <summary>
-///     Pass counts per letter grade with the plus-grades folded into their base grade
-///     (SS+ counts as SS) — ten buckets max instead of sixteen, best grade first.
-/// </summary>
 internal static class GradeDistribution
 {
     public static IReadOnlyList<RecapGradeCount> Calculate(IEnumerable<RecordedPhoenixScore> passes, MixEnum mix)

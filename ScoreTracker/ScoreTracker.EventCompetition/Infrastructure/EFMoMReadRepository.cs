@@ -9,11 +9,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.EventCompetition.Infrastructure;
 
-/// <summary>
-///     The MoM tables, read as stored (docs/design/march-of-murlocs.md §12.2). Each method is
-///     one query over the ids it is given; the shaping — ranking, the four numbers, the
-///     re-pricing — is the Domain's, so this class never computes a figure a page prints.
-/// </summary>
 internal sealed class EFMoMReadRepository : IMoMReadRepository
 {
     private readonly IDbContextFactory<ChartAttemptDbContext> _factory;
@@ -54,12 +49,6 @@ internal sealed class EFMoMReadRepository : IMoMReadRepository
         return (await Infos(database, new[] { board }, cancellationToken)).Single();
     }
 
-    /// <summary>
-    ///     A board's frozen configuration: the stored JSON, over the season's delta-only
-    ///     snapshot for the board's mix (§9.3 — a chart with no row sits at folder + 0.5, which
-    ///     is exactly the engine's fallback for a missing key). The board pins the mix, so
-    ///     grading follows the board rather than defaulting to Phoenix (§2.3).
-    /// </summary>
     private static async Task<IReadOnlyList<MoMBoardInfo>> Infos(ChartAttemptDbContext database,
         IReadOnlyList<MoMBoardEntity> boards, CancellationToken cancellationToken)
     {
@@ -98,8 +87,6 @@ internal sealed class EFMoMReadRepository : IMoMReadRepository
         }).ToArray();
     }
 
-    // The same formula EFTournamentRepository.BoardDisplayName uses for the legacy listing, so a
-    // board is called one thing everywhere it is still called by name.
     private static string DisplayName(MoMSeasonEntity season, MoMBoardEntity board, int seasonBoardCount)
     {
         var baseName = season.Name.StartsWith("March of Murlocs", StringComparison.OrdinalIgnoreCase)

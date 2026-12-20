@@ -11,20 +11,8 @@ using ScoreTracker.CommunityTools.Wiring;
 
 namespace ScoreTracker.CommunityTools.Infrastructure;
 
-/// <summary>
-///     POSTs a delivery to a maker's endpoint and classifies what came back.
-///     <para>
-///         The classification is the point. A maker-facing activity log is not an admin page, so raw
-///         exception text has no business there — a closed reason vocabulary plus the remote's own
-///         status code says everything a maker needs and nothing about our internals.
-///     </para>
-/// </summary>
 internal sealed class WebhookDeliveryClient : IWebhookDeliveryClient
 {
-    /// <summary>
-    ///     Ten seconds. Long enough for a cold serverless start, short enough that a hung endpoint
-    ///     does not hold a worker while the next import queues behind it.
-    /// </summary>
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
     private readonly HttpClient _client;
@@ -36,12 +24,6 @@ internal sealed class WebhookDeliveryClient : IWebhookDeliveryClient
         _configuration = configuration;
     }
 
-    /// <summary>
-    ///     The last gate before a byte leaves the process, which is why it lives in the client and
-    ///     not in any of its three callers: a local run configured to keep its webhooks on the
-    ///     machine refuses a public target here whether the POST is a delivery, a retry of a row the
-    ///     production copy arrived with, a session hand-off or a verification.
-    /// </summary>
     private bool MayTarget(Uri url)
     {
         return _configuration.Value.AllowPublicWebhookTargets || WebhookTarget.IsLocalTarget(url);
@@ -81,8 +63,6 @@ internal sealed class WebhookDeliveryClient : IWebhookDeliveryClient
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
-            // An HttpClient timeout surfaces as a cancellation, not a TimeoutException — the
-            // distinction between "we gave up" and "the caller gave up" is the outer token.
             stopwatch.Stop();
             return WebhookDeliveryOutcome.Failure(WebhookFailureReason.Timeout, null, null,
                 (int)stopwatch.ElapsedMilliseconds);
@@ -95,17 +75,6 @@ internal sealed class WebhookDeliveryClient : IWebhookDeliveryClient
     }
 
 
-    /// <summary>
-    ///     POSTs a challenge and checks the endpoint echoes it back. Deliberately reuses the same
-    ///     timeout, the same failure classification and the same outbound header as a real delivery —
-    ///     a verification that succeeds under gentler conditions than a delivery would is worthless.
-    /// </summary>
-    /// <summary>
-    ///     Asks the endpoint to prove it is the maker's, by answering with the secret only the maker
-    ///     registered with us. The request carries no challenge: a body containing the answer would
-    ///     prove the endpoint can read, not that it knows anything, which is what let a hijacked DNS
-    ///     record pass the old version of this.
-    /// </summary>
     public async Task<WebhookVerificationOutcome> Verify(Uri url, string expectedSecretHash,
         string? headerName, string? headerValue, CancellationToken cancellationToken)
     {
@@ -134,10 +103,6 @@ internal sealed class WebhookDeliveryClient : IWebhookDeliveryClient
                         ? WebhookFailureReason.ServerError
                         : WebhookFailureReason.ClientError, (int)response.StatusCode, snippet);
 
-            // A 200 with the wrong body is the interesting case: the URL is alive but whatever
-            // answered does not hold the secret. Reporting that as InvalidResponse with the body
-            // they sent is what makes it fixable — and it is also what a hijacked record looks
-            // like, which is the point.
             return WebhookSecrets.Answers(snippet, expectedSecretHash)
                 ? WebhookVerificationOutcome.Verified()
                 : WebhookVerificationOutcome.Failed(WebhookFailureReason.InvalidResponse,
@@ -153,10 +118,6 @@ internal sealed class WebhookDeliveryClient : IWebhookDeliveryClient
         }
     }
 
-    /// <summary>
-    ///     Maps a transport failure onto the maker-facing vocabulary. "Couldn't reach your server"
-    ///     and "your TLS is broken" are different problems, and a maker can act on the difference.
-    /// </summary>
     private static WebhookFailureReason Classify(HttpRequestException e)
     {
         for (Exception? inner = e; inner is not null; inner = inner.InnerException)
@@ -181,14 +142,11 @@ internal sealed class WebhookDeliveryClient : IWebhookDeliveryClient
         }
         catch (Exception)
         {
-            // The body is a nicety for the console; failing to read it must not turn a classified
-            // failure into an unclassified one.
             return null;
         }
     }
 }
 
-/// <summary>What one POST attempt produced.</summary>
 [ExcludeFromCodeCoverage]
 internal sealed record WebhookDeliveryOutcome(
     bool Succeeded,
@@ -208,16 +166,11 @@ internal sealed record WebhookDeliveryOutcome(
         return new WebhookDeliveryOutcome(false, reason, statusCode, snippet, latencyMs);
     }
 
-    /// <summary>Never sent: the target is outside where this instance may deliver.</summary>
     public static WebhookDeliveryOutcome Refused()
     {
         return new WebhookDeliveryOutcome(false, WebhookFailureReason.RefusedTarget, null, null, 0);
     }
 
-    /// <summary>
-    ///     Whether trying again could change the answer. A refused target cannot: the address is
-    ///     the address, and scheduling it five more times would only keep the row alive.
-    /// </summary>
     public bool Retryable => Reason != WebhookFailureReason.RefusedTarget;
 }
 
@@ -230,7 +183,6 @@ internal interface IWebhookDeliveryClient
         string? headerValue, CancellationToken cancellationToken);
 }
 
-/// <summary>What one verification attempt produced. Same closed vocabulary a delivery reports.</summary>
 [ExcludeFromCodeCoverage]
 internal sealed record WebhookVerificationOutcome(
     bool Succeeded,

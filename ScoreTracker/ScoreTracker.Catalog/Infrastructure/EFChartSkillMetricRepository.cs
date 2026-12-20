@@ -6,21 +6,6 @@ using ScoreTracker.Data.Persistence;
 
 namespace ScoreTracker.Catalog.Infrastructure;
 
-/// <summary>
-///     Crawl metrics, held in memory per source.
-///     These rows describe what a chart <em>is</em> — every badge fraction, the top-3 picks, NPS,
-///     sustain time, time under tension — and they change only when a crawl replaces them. Reading
-///     them per request was pure waste: the similarity job sweeps the whole set nightly, and the
-///     similar-charts filters count against the whole pool (47.5k rows for Doubles alone) on every
-///     adjustment. Cached whole and sliced in memory, because every caller wants a different subset
-///     of the same unchanging set.
-///     **Eviction is exact rather than timed** — a replace drops the source's entry and the next
-///     read rebuilds. An ingestion must write through the batch overload, which evicts ONCE at
-///     the end: the per-chart method evicts on every call, and a snapshot upload made ~4,500 of
-///     them while live traffic — and the saga itself, which reads mid-run now — re-hydrated the
-///     full table between every pair of writes (owner, 2026-08-30: "we basically take down prod
-///     whenever we do a piucenter upload").
-/// </summary>
 internal sealed class EFChartSkillMetricRepository : IChartSkillMetricRepository
 {
     private readonly IMemoryCache _cache;
@@ -61,9 +46,6 @@ internal sealed class EFChartSkillMetricRepository : IChartSkillMetricRepository
         IReadOnlyDictionary<Guid, IReadOnlyList<ChartSkillMetric>> metricsByChart,
         CancellationToken cancellationToken = default)
     {
-        // Chunked so the change tracker never holds an entire snapshot's ~180k rows, with a
-        // fresh context per chunk; the one eviction waits for the last chunk, so a reader
-        // during the write sees the old world whole rather than a half-replaced one.
         foreach (var chunk in metricsByChart.Chunk(500))
         {
             await using var database = await _factory.CreateDbContextAsync(cancellationToken);
@@ -115,7 +97,6 @@ internal sealed class EFChartSkillMetricRepository : IChartSkillMetricRepository
     {
         return (await _cache.GetOrCreateAsync(CacheKey(source), async entry =>
         {
-            // A backstop, not the mechanism — a write is what evicts.
             entry.AbsoluteExpiration = DateTimeOffset.Now + TimeSpan.FromDays(14);
             await using var database = await _factory.CreateDbContextAsync(cancellationToken);
             return (IReadOnlyDictionary<Guid, IReadOnlyList<ChartSkillMetric>>)

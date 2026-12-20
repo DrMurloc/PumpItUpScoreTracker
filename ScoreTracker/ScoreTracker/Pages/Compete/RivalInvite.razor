@@ -9,9 +9,6 @@
 
 <PageTitle>@L["Rival invite"]</PageTitle>
 
-@* The landing page a private player's code links to, matching /Communities/Invite/{code}. A code
-   is a handshake, not a profile — so this shows the person and nothing else, and asks before it
-   acts (docs/design/rivals.md D25). *@
 <MudCard Class="mx-auto mt-4" Style="max-width: 480px">
     <MudCardContent>
         @if (!_loaded)
@@ -21,8 +18,6 @@
         else if (_preview == null)
         {
             <MudText Typo="Typo.h6">@L["This invite link isn't valid"]</MudText>
-            @* A recycled code and a mistyped one land in exactly the same place, which is right:
-               neither tells the visitor anything about whose code it was. *@
             <MudText Typo="Typo.body2" Class="dash-muted mt-1">
                 @L["It may have been replaced by a newer one. Ask them for a fresh link."]
             </MudText>
@@ -49,8 +44,6 @@
             }
             else if (_preview.AlreadyRival || _added)
             {
-                @* Links get clicked twice. Saying so beats offering a button that resolves to the
-                   edge you already have. *@
                 <MudText Typo="Typo.body2" Class="mt-3">@L["They're already one of your rivals."]</MudText>
                 <MudButton Href="/Rivals" Variant="Variant.Outlined" Class="mt-2">@L["Go to Rivals"]</MudButton>
             }

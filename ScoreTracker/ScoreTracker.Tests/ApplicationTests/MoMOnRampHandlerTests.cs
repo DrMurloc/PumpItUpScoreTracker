@@ -17,12 +17,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     The My Sessions on-ramp (docs/design/march-of-murlocs.md D32): the quiet link is always
-///     offered because there is always a season, the loud callout only when a window inside the
-///     night holds one chart type with under fifty minutes of rest, and a night already on a board
-///     wears the chip instead of either.
-/// </summary>
 public sealed class MoMOnRampHandlerTests
 {
     private static readonly DateTimeOffset Now = new(2026, 8, 15, 12, 0, 0, TimeSpan.Zero);
@@ -53,8 +47,6 @@ public sealed class MoMOnRampHandlerTests
                 _fixture.Charts.Where(c => ids == null || ids.Contains(c.Id)).ToArray());
 
         var scores = new Mock<IScoreReader>();
-        // The real query caps from the NEWEST end, so the stub does too: a handler that asks only
-        // for everything since a night began must come back empty-handed for an older night.
         scores.Setup(s => s.GetRecentPlays(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<DateTimeOffset>(),
                 It.IsAny<DateTimeOffset?>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((MixEnum _, Guid _, DateTimeOffset since, DateTimeOffset? until, int limit,
@@ -76,7 +68,6 @@ public sealed class MoMOnRampHandlerTests
         return season;
     }
 
-    /// <summary>A run of two-minute Doubles charts back to back, which is a session by any measure.</summary>
     private void PlayRun(int charts, int gapSeconds = 30, ChartType type = ChartType.Double)
     {
         for (var i = 0; i < charts; i++)
@@ -93,6 +84,7 @@ public sealed class MoMOnRampHandlerTests
             CancellationToken.None);
 
     [Fact]
+    [Trait("Verifies", "MOMREC-015")]
     public async Task WithNoLiveSeasonThereIsNothingToOffer()
     {
         _fixture.Season("Winter 2025", Now.AddYears(-1), Now.AddMonths(-10));
@@ -101,10 +93,10 @@ public sealed class MoMOnRampHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-017")]
     public async Task ANightTooRestfulToBeASessionStillGetsTheQuietLinksBoard()
     {
         LiveSeason();
-        // Six charts across four hours: no 1:45 window holds under fifty minutes of rest.
         PlayRun(6, gapSeconds: 2000);
 
         var onRamp = await Detect();
@@ -116,10 +108,10 @@ public sealed class MoMOnRampHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-016")]
     public async Task ASessionShapedNightNamesTheBoardAndTheNumbersThatDecidedIt()
     {
         LiveSeason();
-        // Thirty two-minute charts thirty seconds apart: an hour of song inside the window.
         PlayRun(30);
 
         var onRamp = await Detect();
@@ -134,6 +126,7 @@ public sealed class MoMOnRampHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-016")]
     public async Task TheCandidateFollowsTheChartTypeThatWasActuallyPlayed()
     {
         LiveSeason();
@@ -146,6 +139,7 @@ public sealed class MoMOnRampHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-015")]
     public async Task ANightAlreadyOnABoardWearsTheChipAndOffersNoCandidate()
     {
         var season = LiveSeason();
@@ -153,10 +147,8 @@ public sealed class MoMOnRampHandlerTests
         var board = _fixture.Boards.Single(b => b.ChartType == ChartType.Double);
         var me = _fixture.User("DRMURLOC");
         var mine = _fixture.Session(board, me with { Id = _me }, 59319, Now.AddDays(-6));
-        // One chart row stamped inside the night is what ties the session to it.
         _fixture.Rows.Add(new MoMStoredSessionChart(mine.Id, 0, _fixture.Charts[0].Id, 980000,
             PhoenixPlate.MarvelousGame, false, 900, 0, Night.AddMinutes(5)));
-        // Someone else scored higher, so the chip should say second.
         _fixture.Session(board, _fixture.User("RIVAL"), 70000, Now.AddDays(-5));
 
         var onRamp = await Detect();
@@ -172,13 +164,13 @@ public sealed class MoMOnRampHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-015")]
     public async Task AHandEnteredSessionNeverClaimsANightItMayNotBe()
     {
         var season = LiveSeason();
         PlayRun(30);
         var board = _fixture.Boards.Single(b => b.ChartType == ChartType.Double);
         var mine = _fixture.Session(board, _fixture.User("DRMURLOC") with { Id = _me }, 59319, Now.AddDays(-6));
-        // No PlayedAt: typed by hand, so nothing ties it to this night.
         _fixture.Rows.Add(new MoMStoredSessionChart(mine.Id, 0, _fixture.Charts[0].Id, 980000,
             PhoenixPlate.MarvelousGame, false, 900, 0, null));
 
@@ -189,6 +181,7 @@ public sealed class MoMOnRampHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-015")]
     public async Task SomeoneElsesSessionOnTheSameBoardIsNotYourNight()
     {
         LiveSeason();
@@ -205,12 +198,11 @@ public sealed class MoMOnRampHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMREC-016")]
     public async Task ANightBuriedUnderLaterPlaysIsStillFound()
     {
         LiveSeason();
         PlayRun(30);
-        // Everything since that night, newest first, is four hundred plays of something else. A read
-        // bounded only at the old end hands back none of the night at all.
         var later = _fixture.Chart("Since Then", 20, 120);
         for (var i = 0; i < 400; i++)
             _journal.Add(new ScoreJournalEntry(Night.AddDays(1).AddSeconds(i * 150),

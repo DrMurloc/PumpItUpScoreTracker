@@ -33,14 +33,6 @@ internal sealed class EFXXChartAttemptRepository : IXXChartAttemptRepository
         return row == null ? null : Attempt(row.LetterGrade, row.IsBroken, row.Score, row.RecordedDate);
     }
 
-    /// <summary>
-    ///     Builds an attempt from a stored row, tolerating a LetterGrade the enum does not know.
-    ///     The column is a bare required string with no check constraint, and this feature ships
-    ///     its data as hand-run SQL — so one row reading 'sss' or 'AA' used to throw out of every
-    ///     read that touched it, taking the chart page, the rivals compare, the tier list's score
-    ///     map and the community top 50 with it for that player. A row we cannot read is one
-    ///     record missing, not a dead page; the newer legacy reads already filter this way.
-    /// </summary>
     private static XXChartAttempt? Attempt(string letterGrade, bool isBroken, int? score,
         DateTimeOffset recordedOn)
     {
@@ -131,9 +123,6 @@ internal sealed class EFXXChartAttemptRepository : IXXChartAttemptRepository
         CancellationToken cancellationToken = default)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        // Whole-catalog view with the user's attempts for ONE mix left-joined in.
-        // OriginalMix maps through MixIds, not Enum.Parse(Mix.Name): legacy mix names
-        // ("Prex 3", "OBG SE") are display strings, not enum identifiers.
         var mixId = MixIds.For(mix);
         return await (
                 from s in database.Song
@@ -155,7 +144,6 @@ internal sealed class EFXXChartAttemptRepository : IXXChartAttemptRepository
     public async Task DeleteAllForUser(Guid userId, MixEnum? mix = null,
         CancellationToken cancellationToken = default)
     {
-        // Every pre-Phoenix mix records here, so a scoped delete filters rather than truncating.
         var mixId = mix == null ? (Guid?)null : MixIds.For(mix.Value);
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
         await database.Set<BestAttemptEntity>()

@@ -13,7 +13,7 @@ namespace ScoreTracker.Web.Controllers;
 /// <summary>
 ///     The score calculator's "load one of your plays" feed — a signed-in UI-support endpoint
 ///     (the /Charts/Export.csv family, not api/*), so the static page can fill its dialog
-///     without running a circuit (docs/design/phoenix-score-calculator.md D7). Rows are the
+///     without running a circuit (PSCALC-012, PSCALC-020). Rows are the
 ///     caller's own judgement-carrying journal entries, display-ready: the chart's name,
 ///     bubble and jacket ride along so the script renders without a second call.
 /// </summary>
@@ -51,8 +51,6 @@ public class ScoreCalculatorPlaysController : Controller
                     song = chart.Song.Name.ToString(),
                     type = chart.Type.ToString(),
                     difficulty = chart.DifficultyString,
-                    // The bubble art DifficultyBubble would draw; null where none exists
-                    // (Half-Double and friends) and the script falls back to the text.
                     bubble = ShareCardImages.DifficultyBubble(chart),
                     jacket = chart.Song.ImagePath.ToString(),
                     perfects = play.Judgements!.Perfects,

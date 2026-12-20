@@ -14,6 +14,7 @@ namespace ScoreTracker.Tests.ApplicationTests;
 public sealed class SaveChartToListHandlerTests
 {
     [Fact]
+    [Trait("Verifies", "CHARTS-021")]
     public async Task SavesChartForCurrentUser()
     {
         var user = new UserBuilder().Build();

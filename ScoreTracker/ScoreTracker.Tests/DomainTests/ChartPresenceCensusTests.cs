@@ -13,15 +13,12 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     The PUMBILITY presence census (docs/design/chart-presence-graph.md §2–§4): which columns a ladder
-///     has, what a spot is, and what a chart's row on a column carries.
-/// </summary>
 public sealed class ChartPresenceCensusTests
 {
     private static int _boardPlayers;
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-006")]
     public void AGemOpensIntoItsLevelsOnceItHoldsTwentyFivePlayersALevel()
     {
         var diamond = Enumerable.Repeat(17_500.0, 124).ToArray();
@@ -36,6 +33,7 @@ public sealed class ChartPresenceCensusTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-004")]
     public void ChartsWorthTheSameShareTheMiddleOfTheSpotsTheyFill()
     {
         var charts = Enumerable.Range(0, 5).Select(_ => Guid.NewGuid()).ToArray();
@@ -53,6 +51,7 @@ public sealed class ChartPresenceCensusTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-003")]
     public void ATitleCountsEveryoneOnItAndThePiuScoresAccountsAmongThem()
     {
         var chart = Chart(22);
@@ -60,7 +59,6 @@ public sealed class ChartPresenceCensusTests
         var census = ChartPresenceCensus.Take(new[]
         {
             Account(10_200, chart.Id), Board(10_300), Account(12_600),
-            // Under BRONZE: on no title, so neither counted nor holding anything the census sees.
             Account(9_000, chart.Id)
         }, Catalog(chart), Ranked(chart));
 
@@ -72,6 +70,7 @@ public sealed class ChartPresenceCensusTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-007")]
     public void AChartsRowCarriesItsHoldersSpotsAndTheRestOfItsFolderWithoutItself()
     {
         var chart = Chart(22);
@@ -89,12 +88,12 @@ public sealed class ChartPresenceCensusTests
         Assert.Empty(row.Dots);
         Assert.Equal(6, row.FolderSpots);
         Assert.Equal(new PumbilitySpotBox(1, 1, 1), row.Folder);
-        // A chart alone in its folder has no rest of the folder to sit beside.
         var alone = census.Rows.Single(r => r.ChartId == elsewhere.Id);
         Assert.Equal((0, (PumbilitySpotBox?)null), (alone.FolderSpots, alone.Folder));
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-007")]
     public void UnderFiveHoldersTheSpotsAreKeptOneByOne()
     {
         var chart = Chart(22);
@@ -112,6 +111,7 @@ public sealed class ChartPresenceCensusTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-001")]
     public void AChartNobodyHoldsHasARowOnlyWhereTheRestOfItsFolderIsHeld()
     {
         var held = Chart(22);
@@ -127,6 +127,7 @@ public sealed class ChartPresenceCensusTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-005")]
     public void AChartWithoutAnOfficialRankingIsMarkedSo()
     {
         var ranked = Chart(22);
@@ -140,10 +141,9 @@ public sealed class ChartPresenceCensusTests
     }
 
     [Fact]
+    [Trait("Verifies", "PRESENCE-005")]
     public void AChartWithoutAnOfficialRankingOpensItsGemsByThePiuScoresAccountsAlone()
     {
-        // 125 ranking players open DIAMOND into its levels for everyone. The 30 PIU Scores accounts on it are
-        // too few to open it, so the chart only they can be seen holding reads DIAMOND whole.
         var ranked = Chart(22);
         var unranked = Chart(19);
         var voices = Enumerable.Range(0, 125).Select(_ => Board(17_500, ranked.Id))
@@ -176,7 +176,6 @@ public sealed class ChartPresenceCensusTests
             Fifty(fifty));
     }
 
-    /// <summary>A fifty in the order given, each chart worth less than the one before it.</summary>
     private static IReadOnlyList<PoolSlot> Fifty(IEnumerable<Guid> charts)
     {
         return charts.Select((chart, i) => new PoolSlot(chart, 400 - i)).ToArray();

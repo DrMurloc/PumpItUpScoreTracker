@@ -3,13 +3,6 @@ using System.Text.Json.Serialization;
 
 namespace ScoreTracker.SharedKernel.ValueTypes;
 
-/// <summary>
-///     A secret that must never appear in logs. ToString — which record ToString, string
-///     interpolation, and structured-logging property capture all funnel through — yields only
-///     a mask; the raw value crosses out through the implicit string conversion (or Reveal())
-///     at the boundary that consumes it. The JSON converter round-trips the real value so
-///     serialized messages still carry it.
-/// </summary>
 [JsonConverter(typeof(RedactedStringConverter))]
 public readonly struct RedactedString
 {

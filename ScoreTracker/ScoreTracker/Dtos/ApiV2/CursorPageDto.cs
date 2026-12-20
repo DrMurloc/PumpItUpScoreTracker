@@ -2,7 +2,7 @@ namespace ScoreTracker.Web.Dtos.ApiV2;
 
 /// <summary>
 ///     The api/v2 collection envelope. One shape for every collection, so a client writes its
-///     paging loop once (docs/design/api-v2-community-tools.md §3).
+///     paging loop once (SCOREAPI-001, SCOREAPI-002, SCOREAPI-003, SCOREAPI-004, SCOREAPI-006, SCOREAPI-007, SCOREAPI-008).
 /// </summary>
 /// <typeparam name="T">The row type.</typeparam>
 public sealed class CursorPageDto<T>

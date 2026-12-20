@@ -2,12 +2,6 @@
 @using ScoreTracker.Web.Services.Contracts
 @inject IUiSettingsAccessor UiSettings
 
-@* The one line left where the Phoenix 2 folder-title track used to draw its bar: a pointer at the
-   PUMBILITY page, which is where titles are tracked now, and a × that hides it for good on this
-   account (owner, 2026-09-05 — copy and controls are the approved mock verbatim). The page decides
-   WHETHER the folder has title progress (FolderTitleTrack.HasTitleProgress, the same gate the bar
-   had); this component owns the dismissal, so the page never reads the flag. It renders nothing
-   until the flag has been read — a player who dismissed it must not see it flash on the way in. *@
 @if (Show && _read && !_dismissed)
 {
     <div class="title-pointer" data-testid="title-pointer">
@@ -27,17 +21,10 @@
 }
 
 @code {
-    /// <summary>
-    ///     The tier-list instance's key. A second instance supplies its own via
-    ///     <see cref="SettingKey" />, so dismissing one pointer never dismisses the other — they
-    ///     say different things and a player who silenced one may still want the other.
-    /// </summary>
     public const string DismissedKey = "TierLists__TitlePointerDismissed";
 
-    /// <summary>Whether the folder on screen has title progress for this player.</summary>
     [Parameter] public bool Show { get; set; }
 
-    /// <summary>Which dismissal this instance remembers. Defaults to the tier-list one.</summary>
     [Parameter] public string SettingKey { get; set; } = DismissedKey;
 
     [Parameter] public string? Text { get; set; }
@@ -46,7 +33,6 @@
 
     [Parameter] public string Href { get; set; } = "/Pumbility/Breakdown";
 
-    /// <summary>An emoji in place of the trophy, for a pointer whose subject has its own mark.</summary>
     [Parameter] public string? Glyph { get; set; }
 
     private bool _read;

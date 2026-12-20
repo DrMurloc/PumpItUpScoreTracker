@@ -13,6 +13,7 @@ public sealed class RivalVisibilityPolicyTests
         new(targetUserId, isPublic, sharesCommunity, redeemedInvite, blocked, isSelf);
 
     [Fact]
+    [Trait("Verifies", "RIVAL-007")]
     public void APublicPlayerIsAddableOnTheirPublicityAlone()
     {
         var verdict = RivalVisibilityPolicy.CanAdd(Candidate(Target, isPublic: true));
@@ -22,6 +23,7 @@ public sealed class RivalVisibilityPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "RIVAL-007")]
     public void APrivatePlayerInOneOfYourCommunitiesIsAddable()
     {
         var verdict = RivalVisibilityPolicy.CanAdd(Candidate(Target, sharesCommunity: true));
@@ -31,6 +33,7 @@ public sealed class RivalVisibilityPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "RIVAL-007")]
     public void APrivatePlayerWhoseCodeYouRedeemedIsAddable()
     {
         var verdict = RivalVisibilityPolicy.CanAdd(Candidate(Target, redeemedInvite: true));
@@ -40,6 +43,7 @@ public sealed class RivalVisibilityPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "RIVAL-007")]
     public void APrivateStrangerIsNotAddable()
     {
         var verdict = RivalVisibilityPolicy.CanAdd(Candidate(Target));
@@ -48,7 +52,6 @@ public sealed class RivalVisibilityPolicyTests
         Assert.Equal(RivalAddRefusal.NotVisible, verdict.Refusal);
     }
 
-    /// <summary>A board tag with no account behind it has nobody whose privacy could refuse.</summary>
     [Fact]
     public void ABoardOnlyPlayerIsAddable()
     {
@@ -58,10 +61,6 @@ public sealed class RivalVisibilityPolicyTests
         Assert.Equal(RivalAddBasis.BoardOnly, verdict.Basis);
     }
 
-    /// <summary>
-    ///     Rule 3's exception, and it needs no rule of its own: a tag that resolves to an account
-    ///     arrives judged as that account, so a private one refuses exactly like any other.
-    /// </summary>
     [Fact]
     public void ABoardTagResolvingToAPrivateAccountIsNotAddable()
     {
@@ -71,6 +70,7 @@ public sealed class RivalVisibilityPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "RIVAL-007")]
     public void ABlockOutranksEveryBasis()
     {
         var verdict = RivalVisibilityPolicy.CanAdd(
@@ -81,6 +81,7 @@ public sealed class RivalVisibilityPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "RIVAL-007")]
     public void YouCannotRivalYourself()
     {
         var verdict = RivalVisibilityPolicy.CanAdd(Candidate(Target, isPublic: true, isSelf: true));

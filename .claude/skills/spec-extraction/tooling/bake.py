@@ -14,7 +14,9 @@ template placeholder (`<...>`) is left in general.json or shape-args.json.
 shape      shape.js with shape-args.json, general.json's decisions and leads, and the repo's docs/SPECS.md.
 specs      extract-lean.js with every spec in shape/shape.json not yet in runs/written.json (or the ones named),
            shared-rule owners first, grouped by folder into review groups of at most six; --limit caps the specs so
-           the plan meter can be read between batches.
+           the plan meter can be read between batches. A feature marked "prewritten": true in the shape (a spec
+           written before the run, in runs/written.json) gets no writer, but joins its folder's first review group
+           whenever the bake writes another spec of that folder; its reviewer completes its evidence note.
 designmap  designmap.js with design/gaps.json: one agent per design doc that has cited rows no writer mapped.
 repoint    repoint.js with design/inventory.json and design/map.json, batched by file. Files the run edits by hand
            (CLAUDE.md, README.md, docs/SPECS.md, docs/specs/README.md, the citation ratchet, .claude/) are left out.
@@ -108,8 +110,11 @@ def bake_specs(wd, g):
     chunks = []
     for c in contexts:
         mine = [f for f in feats if f["context"] == c["folder"]]
+        pre = [dict({k: f[k] for k in keep if f.get(k) not in (None, [], "")}, context=c["folder"], feature=f["feature"])
+               for f in c["features"] if f.get("prewritten") and mine]
         for i in range(0, len(mine), 6):
-            chunks.append({"name": c["folder"] + (f"-{i // 6 + 1}" if len(mine) > 6 else ""), "features": mine[i:i + 6]})
+            chunks.append({"name": c["folder"] + (f"-{i // 6 + 1}" if len(mine) > 6 else ""), "features": mine[i:i + 6],
+                           "prewritten": pre if i == 0 else []})
     tree = [f"{c['folder']}/{f['feature']}.md ({f['prefix']}): {f['title']}" +
             (f" - owns: {'; '.join(f['owns_shared_rules'])}" if f.get("owns_shared_rules") else "")
             for c in contexts for f in c["features"]]

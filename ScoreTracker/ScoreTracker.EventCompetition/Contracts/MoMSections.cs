@@ -1,11 +1,5 @@
 namespace ScoreTracker.EventCompetition.Contracts;
 
-/// <summary>
-///     A session cut into twenty-minute sections by when each chart started (D25): the rows of
-///     the share image, "tier-listed by when the chart landed in the session" in the owner's
-///     words. Six sections cover the window — a chart may start as late as 1:45, which is the
-///     "100 min +" row — and a section with nothing in it is not a row.
-/// </summary>
 public static class MoMSections
 {
     public const int MinutesPerSection = 20;

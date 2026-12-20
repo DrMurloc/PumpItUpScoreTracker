@@ -6,15 +6,8 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Domain.Models.Titles;
 
-/// <summary>
-///     Mix-level facts about the shipped title taxonomy, derived from the lists themselves so
-///     they can never drift from what actually ships.
-/// </summary>
 public static class TitleLists
 {
-    // The TYPE is the test, matching the recommendation engine's own emptiness condition —
-    // Phoenix 2's "Difficulty" CATEGORY names its pumbility titles, so a category check would
-    // wrongly say P2 has a level ladder to hunt.
     private static readonly bool PhoenixHasDifficulty =
         PhoenixTitleList.BuildList().Any(t => t is PhoenixDifficultyTitle);
 
@@ -30,11 +23,6 @@ public static class TitleLists
     private static readonly IPhoenixTitleList RiseList = new PumbilityLadderTitleList(MixEnum.Rise);
     private static readonly IPhoenixTitleList RiseArcadeList = new PumbilityLadderTitleList(MixEnum.RiseArcade);
 
-    /// <summary>
-    ///     The title list a mix keeps players' titles against, or null for a mix that keeps none.
-    ///     Each mix is named: an unknown mix answers null rather than borrowing another's list.
-    ///     XX's list is computed on read and never saved, so it is not one of these.
-    /// </summary>
     public static IPhoenixTitleList? For(MixEnum mix)
     {
         return mix switch
@@ -47,12 +35,6 @@ public static class TitleLists
         };
     }
 
-    /// <summary>
-    ///     Whether the mix has chart-level difficulty titles to push toward. Phoenix does;
-    ///     Phoenix 2 does not — its 272 titles are pumbility ladders, grade badges and play
-    ///     counts. If Andamiro ships P2 difficulty titles and the list gains them, this flips
-    ///     on its own.
-    /// </summary>
     public static bool HasDifficultyTitles(MixEnum mix)
     {
         return mix switch

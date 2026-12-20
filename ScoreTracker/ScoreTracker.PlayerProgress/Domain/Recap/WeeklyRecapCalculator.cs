@@ -4,15 +4,8 @@ using ScoreTracker.SharedKernel.Models;
 
 namespace ScoreTracker.PlayerProgress.Domain.Recap;
 
-/// <summary>
-///     Weekly-board recap math over the full placing history. Placements are re-ranked
-///     among WITHIN-RANGE entrants only (the stored overall Place mixes ranges); streaks
-///     count consecutive ROTATIONS — indexed against the weeks that actually ran — so a
-///     skipped rotation breaks nobody's streak unfairly.
-/// </summary>
 internal static class WeeklyRecapCalculator
 {
-    /// <summary>Giant Slayer: you outscored someone at least this many competitive levels above you.</summary>
     public const double GiantSlayerLevelGap = 1.0;
 
     public static RecapWeekly? Calculate(Guid userId, IReadOnlyList<WeeklyPlacingRow> allRows,
@@ -47,8 +40,6 @@ internal static class WeeklyRecapCalculator
                 placements.Add((rank, pool.Length, my.ChartId, group.Key.Week));
             }
 
-            // Slaying requires a real fight: both runs unbroken — beating someone's
-            // stage-break is not a story worth telling.
             if (!my.IsBroken)
                 giants.AddRange(group
                     .Where(r => r.UserId != userId && !r.IsBroken &&
@@ -58,8 +49,6 @@ internal static class WeeklyRecapCalculator
                         my.Score - r.Score)));
         }
 
-        // One giant = one story, however many weeks you beat them: dedupe per player,
-        // keeping their most dramatic fall (biggest gap, then biggest score margin).
         var distinctGiants = giants
             .GroupBy(g => g.GiantId)
             .Select(g => g.OrderByDescending(x => x.Gap).ThenByDescending(x => x.Margin).First())

@@ -19,19 +19,18 @@ public sealed class SessionHistoryCardsTests : ComponentTestBase
     public SessionHistoryCardsTests() => this.RenderInteractive();
 
     [Fact]
+    [Trait("Verifies", "SESSION-022")]
     public void ASessionWithNoMilestonesStillCarriesItsArtAndCounts()
     {
-        // Most of a real history predates capture. The card has to read on counts and jackets
-        // alone, or seventeen of twenty look broken.
         var cards = Render(new[] { RowFor(headline: Array.Empty<PlayerMilestoneRecord>()) });
 
         Assert.Single(cards.FindAll("[data-testid='session-card']"));
         Assert.Contains("Recorded before session capture", cards.Markup);
-        // Three jackets and the overflow count, from the journal rather than from capture.
         Assert.Contains("+2", cards.Markup);
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-022")]
     public void AHeadlineReplacesTheQuietLineWhenTheSessionEarnedOne()
     {
         var cards = Render(new[]
@@ -48,6 +47,7 @@ public sealed class SessionHistoryCardsTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-022")]
     public void PagingHidesItselfOnASinglePage()
     {
         var one = Render(new[] { RowFor(Array.Empty<PlayerMilestoneRecord>()) }, pageCount: 1);
@@ -55,6 +55,7 @@ public sealed class SessionHistoryCardsTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SESSION-023")]
     public void AFilterThatMatchesNothingSaysSoRatherThanRenderingAnEmptyGrid()
     {
         var none = Render(Array.Empty<SessionHistoryRow>());

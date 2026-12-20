@@ -17,13 +17,6 @@
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 @implements IDisposable
 
-@* The challenges page's one island (weekly-charts-overhaul.md §3.3): a single interactive root
-   hosting the Record dialog, the shared board + chart-details dialogs, and the admin rotate
-   confirm. The static page's data-challenge-* buttons and chart links reach it through
-   challenge-board.js, which forwards clicks to the JSInvokable openers below. Everything
-   self-loads by chart id — nothing rich crosses the static→interactive boundary. *@
-
-@* ---- Record (Quick Record vocabulary: live grade, plate, prefill, optional weekly photo) ---- *@
 <MudDialog @bind-Visible="_recordOpen" Options="_dialogOptions">
     <TitleContent>
         <MudText Typo="Typo.h6">@L["Record"]@(_recordChart == null ? "" : " — " + _recordChart.Song.Name)</MudText>
@@ -38,29 +31,42 @@
         }
         else if (_recordChart != null)
         {
-            @if (!_recordIsDaily)
+            @if (!_recordIsDaily && Mix.HasOfficialSite())
             {
                 <MudText Typo="Typo.body2" Class="challenge-muted mb-2">
                     @L["Importing with your PIUGAME login records scores automatically — manual entry is the fallback."]
                 </MudText>
             }
-            @* Score and plate share a row; the row wraps back to stacked on narrow phones. *@
             <div class="challenge-record-row">
                 <MudNumericField @ref="_scoreField" T="int?" @bind-Value="_recordScore" Label="@L["Score"]"
                                  Min="0" Max="1000000" Immediate="true" Variant="Variant.Outlined" Margin="Margin.Dense"
                                  HideSpinButtons="true" Style="max-width:170px"/>
                 @if (_derivedGrade != null)
                 {
-                    <LetterGradeIcon Grade="_derivedGrade" Height="26"></LetterGradeIcon>
+                    <LetterGradeIcon Grade="_derivedGrade" Height="26" Mix="Mix"></LetterGradeIcon>
                 }
-                <MudSelect T="PhoenixPlate?" @bind-Value="_recordPlate" Label="@L["Plate"]" Dense="true"
-                           Margin="Margin.Dense" Clearable="true" Style="max-width:170px"
-                           HelperText="@L["Leave empty if broken."]">
-                    @foreach (var plate in Enum.GetValues<PhoenixPlate>())
-                    {
-                        <MudSelectItem T="PhoenixPlate?" Value="@((PhoenixPlate?)plate)">@plate.GetShorthand()</MudSelectItem>
-                    }
-                </MudSelect>
+                @if (Mix.HasOfficialSite())
+                {
+                    <MudSelect T="PhoenixPlate?" @bind-Value="_recordPlate" Label="@L["Plate"]" Dense="true"
+                               Margin="Margin.Dense" Clearable="true" Style="max-width:170px"
+                               HelperText="@L["Leave empty if broken."]">
+                        @foreach (var plate in Enum.GetValues<PhoenixPlate>())
+                        {
+                            <MudSelectItem T="PhoenixPlate?" Value="@((PhoenixPlate?)plate)">@plate.GetShorthand()</MudSelectItem>
+                        }
+                    </MudSelect>
+                }
+                else
+                {
+                    <MudSelect T="string" Value="_recordResult" ValueChanged="OnRecordResultChanged" Label="@L["Plate"]"
+                               Dense="true" Margin="Margin.Dense" Clearable="true" Style="max-width:170px">
+                        <MudSelectItem T="string" Value="@BrokenResult">@L["Broken"]</MudSelectItem>
+                        @foreach (var plate in Mix.AwardsOf())
+                        {
+                            <MudSelectItem T="string" Value="@plate.GetShorthand(Mix)">@plate.GetShorthand(Mix)</MudSelectItem>
+                        }
+                    </MudSelect>
+                }
             </div>
             @if (!_recordIsDaily)
             {
@@ -108,22 +114,18 @@
     </DialogActions>
 </MudDialog>
 
-@* ---- Full board (the shared dialog: full list, trust ladder, relevant filter) ---- *@
 <LeaderboardDialog @bind-Visible="_boardOpen" Chart="_boardChart" Entries="_boardEntries"
                    Ascending="_boardAscending" OfficialUserIds="_boardOfficialIds"
                    CommunityUserIds="_communityIds" RivalUserIds="_rivalIds"
                    InRangeUserIds="_boardInRangeIds"/>
 
-@* ---- The monthly full board (§12.4) ---- *@
-<MonthlyBoardDialog @bind-Visible="_monthlyOpen" View="_monthlyView" Charts="_monthlyCharts"
+<MonthlyBoardDialog @bind-Visible="_monthlyOpen" Mix="Mix" View="_monthlyView" Charts="_monthlyCharts"
                     ActiveType="_monthlyType" UserId="@(CurrentUser.IsLoggedIn ? CurrentUser.User.Id : null)"
                     Loading="_monthlyLoading" Subtitle="@_monthlySubtitle"
                     CommunityUserIds="_communityIds" RivalUserIds="_rivalIds" TypeChanged="LoadMonthly"/>
 
-@* ---- Chart details (the shared dialog, video and all) ---- *@
 <ChartDetailsDialog @bind-Visible="_chartOpen" Chart="_detailsChart" Mix="Mix"/>
 
-@* ---- Admin: rotate the week ---- *@
 <MudDialog @bind-Visible="_rotateOpen" Options="_dialogOptions">
     <TitleContent><MudText Typo="Typo.h6">@L["Process Weekly Charts"]</MudText></TitleContent>
     <DialogContent>
@@ -159,24 +161,32 @@
     private IReadOnlySet<Guid> _communityIds = new HashSet<Guid>();
     private IReadOnlySet<Guid> _rivalIds = new HashSet<Guid>();
 
-    // Record dialog
     private bool _recordOpen;
     private bool _recordIsDaily;
     private Chart? _recordChart;
     private int? _recordScore;
     private PhoenixPlate? _recordPlate = PhoenixPlate.SuperbGame;
+    private bool _recordBroken;
     private Uri? _recordPhoto;
     private bool _uploading;
     private bool _submitting;
     private bool _savedFlash;
     private MudNumericField<int?>? _scoreField;
 
-    // Mix-aware: Phoenix 2 moved the A+/AA/AA+ floors, so the live grade must match the
-    // board's mix, not Phoenix 1's table.
     private PhoenixLetterGrade? _derivedGrade =>
         _recordScore is { } v && PhoenixScore.TryParse(v, out var s) ? s.LetterGradeFor(Mix) : null;
 
-    // Board dialog
+    private const string BrokenResult = "Broken";
+
+    private string _recordResult =>
+        _recordPlate is { } p ? p.GetShorthand(Mix) : _recordBroken ? BrokenResult : string.Empty;
+
+    private void OnRecordResultChanged(string? value)
+    {
+        _recordBroken = value == BrokenResult;
+        _recordPlate = _recordBroken || string.IsNullOrEmpty(value) ? null : AwardSets.ParseShorthand(value, Mix);
+    }
+
     private bool _boardOpen;
     private Chart? _boardChart;
     private WeeklyTournamentEntry[] _boardEntries = Array.Empty<WeeklyTournamentEntry>();
@@ -184,7 +194,6 @@
     private IReadOnlySet<Guid>? _boardInRangeIds;
     private bool _boardAscending;
 
-    // Monthly dialog
     private bool _monthlyOpen;
     private bool _monthlyLoading;
     private ChartType? _monthlyType;
@@ -192,7 +201,6 @@
     private IReadOnlyDictionary<Guid, Chart> _monthlyCharts = new Dictionary<Guid, Chart>();
     private string _monthlySubtitle = string.Empty;
 
-    // Chart-details dialog
     private bool _chartOpen;
     private Chart? _detailsChart;
 
@@ -220,28 +228,26 @@
         _recordIsDaily = isDaily;
         _savedFlash = false;
         _recordPhoto = null;
-        (_recordScore, _recordPlate) = await CurrentEntry(id, isDaily);
+        (_recordScore, _recordPlate, _recordBroken) = await CurrentEntry(id, isDaily);
         _recordOpen = true;
         await InvokeAsync(StateHasChanged);
     }
 
-    // Prefill from the caller's current entry — an edit, not a blank. A broken entry
-    // prefills the empty plate, matching how it would be re-entered.
-    private async Task<(int?, PhoenixPlate?)> CurrentEntry(Guid chartId, bool isDaily)
+    private async Task<(int?, PhoenixPlate?, bool)> CurrentEntry(Guid chartId, bool isDaily)
     {
         var me = CurrentUser.User.Id;
         if (isDaily)
         {
             var board = await Mediator.Send(new GetDailyStepBoardQuery(Mix, me));
             var mine = board?.MyRow;
-            return mine == null ? (null, PhoenixPlate.SuperbGame)
-                : ((int)mine.Entry.Score, mine.Entry.IsBroken ? null : mine.Entry.Plate);
+            return mine == null ? (null, PhoenixPlate.SuperbGame, false)
+                : ((int)mine.Entry.Score, mine.Entry.IsBroken ? null : mine.Entry.Plate, mine.Entry.IsBroken);
         }
 
         var mineWeekly = (await Mediator.Send(new GetWeeklyChartEntriesQuery(chartId, Mix)))
             .FirstOrDefault(e => e.UserId == me);
-        return mineWeekly == null ? (null, PhoenixPlate.SuperbGame)
-            : ((int)mineWeekly.Score, mineWeekly.IsBroken ? null : mineWeekly.Plate);
+        return mineWeekly == null ? (null, PhoenixPlate.SuperbGame, false)
+            : ((int)mineWeekly.Score, mineWeekly.IsBroken ? null : mineWeekly.Plate, mineWeekly.IsBroken);
     }
 
     [JSInvokable]
@@ -264,7 +270,6 @@
                 ? new HashSet<Guid>()
                 : board.Rows.Where(r => r.Entry.Source == ChallengeEntrySource.Official)
                     .Select(r => r.Entry.UserId).ToHashSet();
-            // No band stamp on daily entries — the relevant switch stays weekly-only (M20).
             _boardInRangeIds = null;
         }
         else
@@ -284,13 +289,7 @@
     [JSInvokable]
     public async Task OpenMonthly(string typeKey)
     {
-        _monthlyType = typeKey switch
-        {
-            "Single" => ChartType.Single,
-            "Double" => ChartType.Double,
-            "CoOp" => ChartType.CoOp,
-            _ => null
-        };
+        _monthlyType = MonthlyRailCard.TypesFor(Mix).FirstOrDefault(t => MonthlyRailCard.TypeKey(t) == typeKey);
         _monthlyOpen = true;
         await LoadMonthly(_monthlyType);
     }
@@ -358,10 +357,10 @@
         _submitting = true;
         try
         {
-            // No plate = the run broke (M4 revised at field-test): the score still competes,
-            // ranked by the boards' existing broken policies.
-            var isBroken = _recordPlate == null;
-            var plate = _recordPlate ?? PhoenixPlate.RoughGame;
+            var hasOfficialSite = Mix.HasOfficialSite();
+            var isBroken = hasOfficialSite ? _recordPlate == null : _recordBroken;
+            PhoenixPlate? plate = hasOfficialSite ? _recordPlate ?? PhoenixPlate.RoughGame
+                : isBroken ? null : _recordPlate;
             if (_recordIsDaily)
             {
                 await Mediator.Send(new RecordDailyStepScoreCommand(_recordScore.Value, plate, Mix, isBroken));
@@ -376,7 +375,6 @@
             _savedFlash = true;
             await InvokeAsync(StateHasChanged);
             await Task.Delay(900);
-            // Reload the static page so the new score shows on the board and your standing.
             NavManager.Refresh(forceReload: true);
         }
         catch (Exception e)

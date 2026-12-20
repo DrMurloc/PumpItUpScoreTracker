@@ -5,10 +5,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.EventCompetition.Infrastructure
 {
-    /// <summary>
-    ///     Qualifier persistence. Vertical-internal: only EventCompetition implements it and
-    ///     only EventCompetition consumes it, now that the pages dispatch through MediatR.
-    /// </summary>
     internal interface IQualifiersRepository
     {
         Task<UserQualifiers?> GetQualifiers(Guid tournamentId, Name userName, QualifiersConfiguration config,
@@ -20,13 +16,8 @@ namespace ScoreTracker.EventCompetition.Infrastructure
         Task SaveQualifiers(Guid tournamentId, UserQualifiers qualifiers,
             CancellationToken cancellationToken = default);
 
-        /// <summary>
-        ///     Removes an entrant's whole entry. Organiser action — this is how a duplicate gets
-        ///     cleared. History snapshots are left alone.
-        /// </summary>
         Task DeleteQualifiers(Guid tournamentId, Name userName, CancellationToken cancellationToken = default);
 
-        /// <summary>When each entrant's entry was first recorded, keyed by entry name.</summary>
         Task<IDictionary<string, DateTimeOffset>> GetFirstSubmissionDates(Guid tournamentId,
             CancellationToken cancellationToken = default);
 
@@ -46,7 +37,6 @@ namespace ScoreTracker.EventCompetition.Infrastructure
         Task<IEnumerable<CoOpTeam>> GetCoOpTeams(Guid tournamentId, CancellationToken cancellationToken = default);
         Task RegisterUserToTournament(Guid tournamentId, Guid userId, CancellationToken cancellationToken = default);
 
-        /// <summary>Turns auto-submit back off — the direction registration never had.</summary>
         Task UnregisterUserFromTournament(Guid tournamentId, Guid userId,
             CancellationToken cancellationToken = default);
 

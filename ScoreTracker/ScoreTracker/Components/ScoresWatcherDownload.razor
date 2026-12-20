@@ -1,9 +1,5 @@
 @using ScoreTracker.Web.Services
 
-@* The capture app's one download button (docs/design/rise.md §6.4). The import page and the Import
-   Scores widget both render this, so the two can never offer different builds or word it apart.
-   A disabled button drops its link rather than trusting "disabled" on an anchor, which a browser
-   still follows. *@
 <MudButton Href="@(Disabled ? null : CommunityToolLinks.ScoresWatcherInstaller)"
            Variant="Variant.Filled" Color="Color.Primary"
            StartIcon="@Icons.Material.Filled.Download"

@@ -4,24 +4,16 @@
 @using ScoreTracker.SharedKernel.Enums
 @inject IMediator Mediator
 
-@* The dialog's read of the similarity graph: stored match order, floored, and nothing else.
-   The chart page's shelf owns the ordering lenses, the four range filters and the least-similar
-   mode; none of that belongs in a quick look, so this is deliberately a grid of jackets you tap.
-   Tapping one swaps the dialog to that chart rather than opening a second one. *@
 @if (_loading)
 {
     <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-2"></MudProgressLinear>
 }
 else if (_matches.Count == 0)
 {
-    @* Every chart looks like this until the nightly rebuild has run at least once, so this
-       reads as "not yet" rather than "this chart is unlike anything". *@
     <MudText Typo="Typo.body2" Class="chart-similar-empty">@L["No similar charts for this one yet."]</MudText>
 }
 else
 {
-    @* Jacket and bubble, nothing else. The song name is what SongImage's own tooltip is for,
-       and spelling it out under a 70px tile only ever showed "Darkside of ..." anyway. *@
     <div class="chart-similar-grid">
         @foreach (var match in _matches)
         {
@@ -38,8 +30,6 @@ else
 }
 
 <style>
-    /* Six fixed columns rather than auto-fill: the jackets are landscape and their intrinsic
-       width was deciding the track count, which is how a 572px dialog ended up fitting five. */
     .chart-similar-grid {
         display: grid;
         grid-template-columns: repeat(6, 1fr);
@@ -63,10 +53,6 @@ else
         min-width: 0;
     }
 
-    /* Width-driven, not height-driven. SongImage sizes by height, so landscape and square
-       jackets came out different widths and the row never lined up. Scoped to the jacket so
-       it cannot catch the bubble's own image, and !important because MudImage writes its
-       height inline, which no normal-weight rule can beat. */
     .chart-similar-jacket .mud-image {
         width: 100%;
         height: auto !important;
@@ -95,8 +81,6 @@ else
         margin: 8px 0;
     }
 
-    /* Six columns on a phone put a 22px bubble on a ~25px-tall jacket, so the tile was all
-       bubble and no art. Three is the point where the jacket is still a picture. */
     @@media (max-width: 499.98px) {
         .chart-similar-grid {
             grid-template-columns: repeat(3, 1fr);
@@ -109,10 +93,8 @@ else
 
     [Parameter] public MixEnum Mix { get; set; } = MixEnum.Phoenix;
 
-    /// <summary>Set false behind an unselected tab, so nothing is fetched for a panel out of sight.</summary>
     [Parameter] public bool Active { get; set; } = true;
 
-    /// <summary>Raised with the tapped chart. The host decides what "open it" means.</summary>
     [Parameter] public EventCallback<Chart> OnChartSelected { get; set; }
 
     private (Guid Chart, MixEnum Mix)? _loadedFor;
@@ -126,9 +108,6 @@ else
         _loading = true;
 
         var edges = (await Mediator.Send(new GetSimilarChartsQuery(ChartId, Mix)))
-            // The graph stores its top twenty floor-free because where the bar falls is a
-            // render decision. This is that decision, and it is the same constant the shelf
-            // and the Hot Streak expansion use, so "a match" means one thing site-wide.
             .Where(e => e.Score >= ChartSimilarityRecord.MatchFloor)
             .ToArray();
         if (edges.Length == 0)
@@ -140,8 +119,6 @@ else
 
         var charts = (await Mediator.Send(new GetChartsQuery(Mix, ChartIds: edges.Select(e => e.ChartId).ToArray())))
             .ToDictionary(c => c.Id);
-        // Stored match order, preserved — GetChartsQuery has an ordering of its own and it is
-        // not this one. A chart the mix no longer carries simply drops out.
         _matches = edges.Where(e => charts.ContainsKey(e.ChartId)).Select(e => charts[e.ChartId]).ToArray();
         _loading = false;
     }

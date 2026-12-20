@@ -16,6 +16,7 @@ namespace ScoreTracker.Tests.ApplicationTests;
 public sealed class SaveUserUiSettingHandlerTests
 {
     [Fact]
+    [Trait("Verifies", "ACCOUNT-014")]
     public async Task PersistsNewValueAlongsideExistingSettings()
     {
         var user = new UserBuilder().Build();

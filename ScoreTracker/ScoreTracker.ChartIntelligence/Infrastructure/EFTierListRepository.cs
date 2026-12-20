@@ -67,9 +67,6 @@ namespace ScoreTracker.ChartIntelligence.Infrastructure
         public async Task<IEnumerable<Guid>> GetUsersOnLevel(MixEnum mix, DifficultyLevel level,
             CancellationToken cancellationToken, bool requireActive = false)
         {
-            // Title peerGroups come from PlayerProgress's ITitleRepository and activity from
-            // the Ledger's IScoreReader — reads through published contracts, not joins onto
-            // other verticals' tables (UserHighestTitle went PlayerProgress-internal at C50).
             var onLevel = await _titles.GetUserIdsOnHighestLevel(mix, level, cancellationToken);
             if (!requireActive)
                 return onLevel;
@@ -196,9 +193,6 @@ namespace ScoreTracker.ChartIntelligence.Infrastructure
         {
             await using var database = await _factory.CreateDbContextAsync(cancellationToken);
             var mixId = MixIds.For(mix);
-            // A folder every one of whose rows reads zero is a folder this peer group cannot speak
-            // for — it is written, so the rebuild does not have to remember which folders it
-            // skipped, but it must not be offered.
             return (await database.Set<PumbilityTierListEntryEntity>()
                     .Where(e => e.MixId == mixId && e.PeerKey == peerKey && e.Appearances > 0)
                     .Select(e => new { e.ChartType, e.Level })

@@ -14,6 +14,7 @@ namespace ScoreTracker.Tests.ApplicationTests;
 public sealed class PlayerHighlightPurgeConsumerTests
 {
     [Fact]
+    [Trait("Verifies", "BIGWIN-012")]
     public async Task PurgesSummariesOlderThanThirtyDays()
     {
         var now = new DateTimeOffset(2026, 7, 12, 0, 0, 0, TimeSpan.Zero);

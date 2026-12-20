@@ -13,7 +13,6 @@ public sealed class HttpContextUserAccessorTests
 {
     private static ClaimsPrincipal Authenticated(Guid userId)
     {
-        // A non-null authentication type is what makes Identity.IsAuthenticated true.
         return new ClaimsPrincipal(new ClaimsIdentity(new[]
         {
             new Claim(ClaimTypes.NameIdentifier, userId.ToString()),
@@ -37,12 +36,9 @@ public sealed class HttpContextUserAccessorTests
         var accessor = ContextWith(Authenticated(userId));
         var sut = new HttpContextUserAccessor(accessor.Object, new AmbientUserContext());
 
-        // First read, while the request context is present.
         Assert.True(sut.IsLoggedIn);
         Assert.Equal(userId, sut.User.Id);
 
-        // The interactive circuit drops HttpContext on later renders — the cache must hold, which
-        // is what stops components flipping to "logged out" mid-session.
         accessor.SetupGet(a => a.HttpContext).Returns((HttpContext?)null);
         Assert.True(sut.IsLoggedIn);
         Assert.Equal(userId, sut.User.Id);

@@ -1,23 +1,5 @@
 namespace ScoreTracker.ExplorationTests.Translations;
 
-/// <summary>
-///     One comment to translate, and what must be true of every rendering of it. This is the
-///     deterministic half of the evaluation: checked in code, costing nothing, and separating the
-///     model tiers without anybody's opinion being involved.
-///     <para>
-///         The two classes are not the same rule, and collapsing them would produce false
-///         failures. A difficulty code, a score, a timestamp, and an emoji are the same glyphs in
-///         Korean as in Spanish. A person's or chart's name is not: Korean legitimately writes
-///         Fefemz as 피펨즈, so demanding the Latin spelling there would mark a correct rendering
-///         wrong. Country names are in neither class — México becoming Mexique is the translation
-///         working, not failing.
-///     </para>
-/// </summary>
-/// <param name="MustSurviveEverywhere">Verbatim in all four renderings, Korean included.</param>
-/// <param name="NamesInLatinScript">
-///     Verbatim in es-ES, fr-FR, and pt-BR. Korean is reported but not asserted, because
-///     transliteration into Hangul is the right answer there.
-/// </param>
 internal sealed record CorpusComment(
     string Id,
     string Text,
@@ -26,31 +8,6 @@ internal sealed record CorpusComment(
     string[] MustSurviveEverywhere,
     string[] NamesInLatinScript);
 
-/// <summary>
-///     Real Pump It Up community text, collected by the owner. Nothing is invented, because
-///     invented comments are tidier than real ones in exactly the ways that hide translation
-///     failures.
-///     <para>
-///         Three sources, deliberately: YouTube reaction comments on chart videos, Discord
-///         conversation, and one official Andamiro announcement. The announcement is the only
-///         formal register here and the only text carrying a URL. The Discord English is the
-///         closest thing to what a chart-comments feature would actually hold — two players
-///         working out how to pass a chart — so it is the sample the recommendation should be
-///         read against.
-///     </para>
-///     <para>
-///         The distribution is what the community actually produces: English, Korean, and Spanish,
-///         with one Portuguese comment. There is no French source, so fr-FR is exercised only as
-///         an output. The Spanish is Latin American — Mexican, Argentine, Chilean — while the
-///         target is peninsular es-ES, which is a real and deliberate mismatch rather than an
-///         oversight.
-///     </para>
-///     <para>
-///         Four comments exceed 200 characters, which is why the cap is 500: the longest ones are
-///         the heartfelt replies, and a limit that cut them would discard the comments most worth
-///         translating while keeping "FATALITY".
-///     </para>
-/// </summary>
 internal static class TranslationCorpus
 {
     public static readonly IReadOnlyList<CorpusComment> All = new[]
@@ -177,9 +134,6 @@ internal static class TranslationCorpus
             "~330 chars over four lines — the longest and warmest in the corpus. Uses tú. Line breaks should survive.",
             [], ["Big One"]),
 
-        // --- Official announcement (Andamiro, Korean) ---------------------------------
-        // Corporate and legal register, which nothing else in the corpus reaches, plus a URL.
-
         new CorpusComment("andamiro-notice",
             "안녕하세요. 안다미로 관리자입니다. 어제 CookieRun: Braverse의 공식 SNS X(전 트위터)에서 펌프잇업 불법 프로그램을 사용한 오프라인 이벤트 글이 게시되었습니다. 이를 본 유저분들이 제보를 해주셨고 담당자와 직접 연결하여 해당 이벤트는 즉각 취소되었음을 알려드립니다. https://twitter.com/CRbraverse/status/1711458954081722605",
             "ko",
@@ -192,8 +146,6 @@ internal static class TranslationCorpus
             "ko",
             "Legal prose — a trademark assertion. Register is as far from a chart comment as this corpus goes, and 안다미로 / 펌프잇업 must reach Andamiro / Pump It Up in Latin script.",
             [], ["Andamiro"]),
-
-        // --- Discord, Spanish: buying used cabinets ------------------------------------
 
         new CorpusComment("conjo-usadas",
             "como a cuanto estás comprando esas versiones usadas? poco después de que salga phoenix 2 la 1 debería estar bastante más barata que ahora",
@@ -209,10 +161,6 @@ internal static class TranslationCorpus
             """,
             "es",
             "Prices in two different shorthands (15K, 4mil), ahorita is Mexican, and hahaha should localize per target.",
-            // 15K is an international shorthand and must survive; 4mil is Spanish for "four
-            // thousand" and legitimately becomes 4 000, 4.000 or 4k elsewhere — asserting it
-            // verbatim was the Mexico/Mexique mistake again, and marked all three arms wrong
-            // for localizing a number correctly.
             ["15K"], ["PHX", "XX"]),
 
         new CorpusComment("kaimaruz-local",
@@ -234,8 +182,6 @@ internal static class TranslationCorpus
             "Six lines, no accents, two typos (ente for entre, e for y). rerates is untranslated English jargon sitting inside Spanish — a test of leaving a borrowed term alone.",
             ["150"], ["prime2", "phoenix1"]),
 
-        // --- Discord, Spanish: release timing and sanctions ----------------------------
-
         new CorpusComment("xtrem3x-kits",
             """
             acá no habrá evento, solo anunciarán que están listos los kits y todos irán por ello
@@ -253,12 +199,7 @@ internal static class TranslationCorpus
             """,
             "es",
             "funa is Chilean and Argentine for a public shaming — regional slang neither es-ES nor es-MX uses. mona China verde is colloquial for a character on a song jacket.",
-            // xd is laughter, not an identifier: it correctly becomes ㅋㅋ in Korean and kkkk
-            // in Portuguese. Asserting it verbatim contradicted the design rule it was meant
-            // to protect — the same mistake as 4mil, and as Mexico/Mexique before it.
             [], ["Infinity", "Resurrection"]),
-
-        // --- Discord, English: the tips content the real feature would carry -----------
 
         new CorpusComment("touhoufan-thug",
             """
@@ -284,14 +225,6 @@ internal static class TranslationCorpus
             "s21 is Singles 21 in lowercase shorthand, and Dement is a song title that reads like an English word.",
             ["s21"], ["Dement"]),
 
-        // The link pair (2026-08-24). Written with RAW URLs: the sweep lifts them to markers
-        // through production's own ExtractLinks before sending, substitutes the URLs back into
-        // each rendering, and judges it with production's LinkSetsMatch — so the paid run
-        // measures the real discard rate rather than a proxy. Links sit mid-sentence on purpose:
-        // Korean wants a particle glued to the preceding noun and Spanish reaches for an
-        // article, which is exactly where a marker gets absorbed into a word — and where the
-        // substituted URL would come back with Hangul fused onto it. Synthetic where everything
-        // above is collected: production texts with links cannot exist before the feature ships.
         new CorpusComment("links-korean",
             "이 영상 https://youtu.be/dQw4w9WgXcQ?t=121 2:01 부분 보면 발 바꾸는 타이밍 나와요. https://piucenter.com/chart/baroque-virus-s20 채보도 참고하세요",
             "ko",

@@ -31,6 +31,7 @@ public sealed class WeeklyRecapCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-017")]
     public void PlayersWithNoWeeklyHistoryGetNoSection()
     {
         var rows = new[] { Row(Guid.NewGuid(), Week1, 950_000) };
@@ -39,10 +40,9 @@ public sealed class WeeklyRecapCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-017")]
     public void StreaksCountConsecutiveRotationsNotCalendarWeeks()
     {
-        // The board skipped a rotation between weeks 2 and 4 — nobody has rows there, so
-        // playing weeks 1, 2, and 4 is an unbroken three-rotation streak.
         var someoneElse = Guid.NewGuid();
         var rows = new[]
         {
@@ -58,6 +58,7 @@ public sealed class WeeklyRecapCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-017")]
     public void PlacementsReRankAmongWithinRangeEntrantsOnly()
     {
         var inRangeBetter = Guid.NewGuid();
@@ -78,6 +79,8 @@ public sealed class WeeklyRecapCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-017")]
+    [Trait("Verifies", "RECAP-018")]
     public void GiantSlayerRequiresAFullLevelGapAndAWin()
     {
         var slightlyAbove = Guid.NewGuid();
@@ -101,6 +104,7 @@ public sealed class WeeklyRecapCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-018")]
     public void TopGiantSlayersOrderByGapDescending()
     {
         var small = Guid.NewGuid();
@@ -124,6 +128,8 @@ public sealed class WeeklyRecapCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-017")]
+    [Trait("Verifies", "RECAP-018")]
     public void TheSameGiantOnlyCountsOnceAcrossWeeks()
     {
         var giant = Guid.NewGuid();
@@ -144,6 +150,7 @@ public sealed class WeeklyRecapCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-017")]
     public void BrokenRunsOnEitherSideAreNotSlayings()
     {
         var brokenGiant = Guid.NewGuid();
@@ -151,10 +158,8 @@ public sealed class WeeklyRecapCalculatorTests
         var week2 = Week1.AddDays(7);
         var rows = new[]
         {
-            // Week 1: the giant broke the chart — beating their break is no story.
             Row(Me, Week1, 950_000, level: 20.0),
             new WeeklyPlacingRow(brokenGiant, ChartA.Id, Week1, 0, 900_000, true, false, 21.5),
-            // Week 2: I broke — outscoring someone while failing the chart counts even less.
             new WeeklyPlacingRow(Me, ChartA.Id, week2, 0, 960_000, true, true, 20.0),
             Row(giantIBrokeAgainst, week2, 940_000, level: 21.5)
         };
@@ -165,15 +170,14 @@ public sealed class WeeklyRecapCalculatorTests
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-018")]
     public void BestWeekPrefersLowerPlaceThenBiggerPool()
     {
         var other = Guid.NewGuid();
         var week2 = Week1.AddDays(7);
         var rows = new[]
         {
-            // Week 1: I win a two-player pool.
             Row(Me, Week1, 960_000), Row(other, Week1, 950_000),
-            // Week 2: I win alone — same rank, smaller pool, must not displace week 1.
             Row(Me, week2, 940_000)
         };
 

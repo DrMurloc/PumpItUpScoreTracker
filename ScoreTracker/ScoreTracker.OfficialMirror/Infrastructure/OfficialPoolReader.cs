@@ -9,21 +9,8 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.OfficialMirror.Infrastructure;
 
-/// <summary>
-///     Board players' PUMBILITY pools, rebuilt from the latest sealed week's per-chart boards
-///     (docs/design/hardmode-leaderboard.md §2). The mirror is the only thing that can price a
-///     board row: a row carries a score and no plate, so the plate has to be inferred, and that
-///     inference is this vertical's business.
-///     <para>
-///         Two faces on one read. The Domain port hands the census chart ids in slot order,
-///         which is all a slot weight needs; the internal source hands this vertical the values
-///         too, because a board total built from ids alone would be the same number for every
-///         player.
-///     </para>
-/// </summary>
 internal sealed class OfficialPoolReader : IOfficialPoolReader, IOfficialPoolSource
 {
-    /// <summary>A pool is fifty. A player whose fifty the mirror cannot see in full does not vote.</summary>
     private const int PoolSize = 50;
 
     private readonly IDbContextFactory<ChartAttemptDbContext> _factory;
@@ -63,20 +50,13 @@ internal sealed class OfficialPoolReader : IOfficialPoolReader, IOfficialPoolSou
     public async Task<IReadOnlyList<OfficialPricedPool>> GetPricedPools(MixEnum mix,
         CancellationToken cancellationToken)
     {
-        // The latest sealed week and nothing older, the same week the PUMBILITY peers are read from.
-        // A mix that has never sealed one has no board players to count.
         var latest = await _snapshots.GetLatestSealed(mix, cancellationToken);
         if (latest == null) return Array.Empty<OfficialPricedPool>();
 
-        // OfficialOnly, and not by default: supplemented rows are this site's own additions to
-        // piugame's boards, and counting them would let our data vote in our own census of what
-        // the world plays (supplemented-leaderboards.md §7).
         var scores = await _snapshots.GetChartBoardScoresIn(mix, latest.Id, PlacementScope.OfficialOnly,
             cancellationToken);
         if (scores.Count == 0) return Array.Empty<OfficialPricedPool>();
 
-        // Board players already linked to a site account are dropped: they count once, through
-        // their own records, which carry real plates.
         var linked = await LinkedPlayerIds(mix, cancellationToken);
         var scoring = ScoringConfiguration.PumbilityScoring(mix, false);
         var byPlayer = new Dictionary<int, List<OfficialPricedChart>>();
@@ -96,10 +76,6 @@ internal sealed class OfficialPoolReader : IOfficialPoolReader, IOfficialPoolSou
             .ToArray();
     }
 
-    /// <summary>
-    ///     The player dimension, not the placement table — a link is a property of the tag, so
-    ///     this read carries no placement scope to get wrong.
-    /// </summary>
     private async Task<IReadOnlySet<int>> LinkedPlayerIds(MixEnum mix, CancellationToken cancellationToken)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);

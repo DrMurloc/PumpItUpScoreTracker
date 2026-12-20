@@ -42,6 +42,7 @@ public class StepFileParserTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-004")]
     public void SelectsAChartByStepsTypeAndMeter()
     {
         var document = StepFileParser.Parse(TwoChartFile);
@@ -53,6 +54,7 @@ public class StepFileParserTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-004")]
     public void ReturnsNothingWhenNoChartMatches()
     {
         var document = StepFileParser.Parse(TwoChartFile);
@@ -70,6 +72,7 @@ public class StepFileParserTests
     }
 
     [Fact]
+    [Trait("Verifies", "STEPS-004")]
     public void ChartTagsShadowSongTagsLastWins()
     {
         var document = StepFileParser.Parse(TwoChartFile);

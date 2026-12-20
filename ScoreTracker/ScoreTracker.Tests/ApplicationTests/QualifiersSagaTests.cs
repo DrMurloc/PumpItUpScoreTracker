@@ -37,6 +37,7 @@ public sealed class QualifiersSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-015")]
     public async Task SavesQualifiersWhenImportedScoreBeatsPreviousSubmission()
     {
         var chart = new ChartBuilder().WithLevel(20).Build();
@@ -75,6 +76,7 @@ public sealed class QualifiersSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-015")]
     public async Task DoesNotSaveWhenImportedScoreIsNotBetter()
     {
         var chart = new ChartBuilder().WithLevel(20).Build();
@@ -110,6 +112,7 @@ public sealed class QualifiersSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "QUAL-015")]
     public async Task CreatesNewQualifiersEntryWhenUserHasNoneAndUserLookupSucceeds()
     {
         var chart = new ChartBuilder().WithLevel(20).Build();

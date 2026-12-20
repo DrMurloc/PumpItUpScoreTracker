@@ -37,8 +37,6 @@ public sealed class DiscordFeedSagaTests
 
     public DiscordFeedSagaTests()
     {
-        // Defaults registered here (not in Saga()) so a test's more specific setup, run in the
-        // test body afterwards, wins under Moq's last-matching-setup rule.
         _bot.Setup(b => b.SendRichMessages(It.IsAny<IEnumerable<RichBotMessage>>(),
                 It.IsAny<IEnumerable<ulong>>(), It.IsAny<CancellationToken>()))
             .Callback<IEnumerable<RichBotMessage>, IEnumerable<ulong>, CancellationToken>((m, _, _) =>
@@ -46,8 +44,6 @@ public sealed class DiscordFeedSagaTests
             .Returns(Task.CompletedTask);
         _communities.Setup(c => c.GetChannelCommunities(It.IsAny<ulong>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<ChannelCommunityInfo>());
-        // Identity localizer: English keys back regardless of culture, so text assertions
-        // stay culture-independent.
         _localizer.Setup(l => l.Get(It.IsAny<string?>(), It.IsAny<string>()))
             .Returns((string? _, string key) => key);
         _localizer.Setup(l => l.Get(It.IsAny<string?>(), It.IsAny<string>(), It.IsAny<object[]>()))
@@ -77,6 +73,10 @@ public sealed class DiscordFeedSagaTests
             .Where(x => x != null));
 
     [Fact]
+    [Trait("Verifies", "VIDEO-005")]
+    [Trait("Verifies", "FEEDS-011")]
+    [Trait("Verifies", "FEEDS-012")]
+    [Trait("Verifies", "FEEDS-013")]
     public async Task WeeklyFeedPostsAResultCardPerChartPlusTheLineup()
     {
         var chart = new ChartBuilder().WithSongName("District 1").WithType(ChartType.Double).WithLevel(24)
@@ -105,17 +105,16 @@ public sealed class DiscordFeedSagaTests
 
         await Saga().Consume(Context(new WeeklyChartsRotatedEvent(MixEnum.Phoenix2)));
 
-        Assert.Equal(2, _sent.Count); // one result card + the lineup card
+        Assert.Equal(2, _sent.Count);
         Assert.Contains("final board", AllText(_sent[0]));
         Assert.Contains("This week's charts", AllText(_sent[1]));
-        Assert.Contains("[Video]", AllText(_sent[1])); // lineup carries the video link
+        Assert.Contains("[Video]", AllText(_sent[1]));
     }
 
     [Fact]
+    [Trait("Verifies", "FEEDS-009")]
     public async Task EachChannelsCardsComposeInItsRegisteredLanguage()
     {
-        // Two subscriptions, two languages: data is read once, rendering repeats per
-        // channel through its own culture.
         var chart = new ChartBuilder().WithSongName("District 1").WithType(ChartType.Double).WithLevel(24)
             .WithMix(MixEnum.Phoenix2).Build();
         _feeds.Setup(f => f.GetSubscribedChannels(DiscordFeedKind.WeeklyCharts, MixEnum.Phoenix2,
@@ -145,12 +144,12 @@ public sealed class DiscordFeedSagaTests
             It.Is<IEnumerable<ulong>>(ids => ids.Single() == 456), It.IsAny<CancellationToken>()), Times.Once);
         _localizer.Verify(l => l.Get("ko-KR", "This week's charts"), Times.Once);
         _localizer.Verify(l => l.Get(null, "This week's charts"), Times.Once);
-        // The board data itself was read once, not per channel.
         _mediator.Verify(m => m.Send(It.IsAny<GetPastWeeklyEntriesQuery>(), It.IsAny<CancellationToken>()),
             Times.Once);
     }
 
     [Fact]
+    [Trait("Verifies", "FEEDS-011")]
     public async Task WeeklyFeedSkipsEntirelyWhenNoChannelSubscribes()
     {
         _feeds.Setup(f => f.GetSubscribedChannels(DiscordFeedKind.WeeklyCharts, It.IsAny<MixEnum>(),
@@ -163,6 +162,7 @@ public sealed class DiscordFeedSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FEEDS-014")]
     public async Task DailyFeedPostsYesterdayResultsAndTodaysChart()
     {
         var yesterday = new ChartBuilder().WithSongName("Trashy Innocence").WithType(ChartType.Single).WithLevel(19)
@@ -206,6 +206,7 @@ public sealed class DiscordFeedSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FEEDS-015")]
     public async Task DailyFeedLabelsCommunityMembersWithTheirCommunityName()
     {
         var memberId = Guid.NewGuid();
@@ -222,6 +223,7 @@ public sealed class DiscordFeedSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FEEDS-015")]
     public async Task DailyFeedDoesNotLabelRegionalCommunityMembers()
     {
         var memberId = Guid.NewGuid();
@@ -233,5 +235,68 @@ public sealed class DiscordFeedSagaTests
             false, new[] { new DailyStepResult(1, memberId, 990000, PhoenixPlate.ExtremeGame, false) })));
 
         Assert.DoesNotContain("(Arrow Eclipse)", AllText(_sent[0]));
+    }
+
+    [Fact]
+    [Trait("Verifies", "FEEDS-013")]
+    public async Task RisesLineupListsALevelsHalfDoublesAfterItsSingles()
+    {
+        var hd22 = new ChartBuilder().WithSongName("Half Song").WithType(ChartType.HalfDouble).WithLevel(22)
+            .WithMix(MixEnum.Rise).Build();
+        var s22 = new ChartBuilder().WithSongName("Single Song").WithType(ChartType.Single).WithLevel(22)
+            .WithMix(MixEnum.Rise).Build();
+        var s18 = new ChartBuilder().WithSongName("Easy Song").WithType(ChartType.Single).WithLevel(18)
+            .WithMix(MixEnum.Rise).Build();
+        _feeds.Setup(f => f.GetSubscribedChannels(DiscordFeedKind.WeeklyCharts, MixEnum.Rise,
+            It.IsAny<CancellationToken>())).ReturnsAsync(new[] { new DiscordFeedChannel(123, null) });
+        _mediator.Setup(m => m.Send(It.IsAny<GetPastWeeklyDatesQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { DateTimeOffset.UnixEpoch }.AsEnumerable());
+        _mediator.Setup(m => m.Send(It.IsAny<GetPastWeeklyEntriesQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new WeeklyTournamentEntry(Guid.NewGuid(), s22.Id, 960000, PhoenixPlate.SuperbGame, false, null, 22)
+            }.AsEnumerable());
+        _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { hd22, s22, s18 }.AsEnumerable());
+        _mediator.Setup(m => m.Send(It.IsAny<GetWeeklyChartsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { hd22, s22, s18 }
+                .Select(c => new WeeklyTournamentChart(c.Id, DateTimeOffset.UnixEpoch)).AsEnumerable());
+        _mediator.Setup(m => m.Send(It.IsAny<GetChartVideosQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<ChartVideoInformation>().AsEnumerable());
+        _users.Setup(u => u.GetUsers(It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<User>());
+
+        await Saga().Consume(Context(new WeeklyChartsRotatedEvent(MixEnum.Rise)));
+
+        var lineup = AllText(_sent.Last());
+        Assert.Contains("This week's charts", lineup);
+        Assert.True(lineup.IndexOf("Easy Song", StringComparison.Ordinal)
+                    < lineup.IndexOf("Single Song", StringComparison.Ordinal));
+        Assert.True(lineup.IndexOf("Single Song", StringComparison.Ordinal)
+                    < lineup.IndexOf("Half Song", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    [Trait("Verifies", "FEEDS-015")]
+    public async Task ARiseRowDrawsRisesOwnGradeAndMark()
+    {
+        var today = new ChartBuilder().WithSongName("Bee").WithType(ChartType.Single).WithLevel(16)
+            .WithMix(MixEnum.Rise).Build();
+        var playerFive = Guid.NewGuid();
+        _feeds.Setup(f => f.GetSubscribedChannels(DiscordFeedKind.DailyStep, MixEnum.Rise,
+            It.IsAny<CancellationToken>())).ReturnsAsync(new[] { new DiscordFeedChannel(123, null) });
+        _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { today }.AsEnumerable());
+        _mediator.Setup(m => m.Send(It.IsAny<GetDailyStepQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new DailyStepBoard(today.Id, DateTimeOffset.UnixEpoch, false, DateTimeOffset.UnixEpoch));
+        _users.Setup(u => u.GetUsers(It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { new UserBuilder().WithId(playerFive).WithName("PlayerFive").Build() }
+                .AsEnumerable());
+
+        await Saga().Consume(Context(new DailyStepRotatedEvent(MixEnum.Rise, today.Id, DateTimeOffset.UnixEpoch,
+            false, new[] { new DailyStepResult(1, playerFive, 991000, PhoenixPlate.UltimateGame, false) })));
+
+        var row = AllText(_sent[0]).Split('\n').Single(line => line.Contains("**PlayerFive**"));
+        Assert.EndsWith(" #LETTERGRADE|Rise/SSS|False##PLATE|Rise/UltimateGame#", row);
     }
 }

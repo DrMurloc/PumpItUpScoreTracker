@@ -5,13 +5,6 @@ using ScoreTracker.Domain.Records;
 
 namespace ScoreTracker.Data.Clients;
 
-/// <summary>
-///     Pure translation between the provider-agnostic <see cref="BotCommandDefinition" />
-///     tree and Discord's command surface — building the registerable command properties,
-///     and resolving an incoming interaction/autocomplete back into a
-///     (<c>path</c>, <c>options</c>) pair. Kept free of the socket client so the mapping is
-///     unit-testable without a live gateway.
-/// </summary>
 public static class DiscordCommandTranslator
 {
     public static SlashCommandProperties ToProperties(BotCommandDefinition definition)
@@ -28,12 +21,6 @@ public static class DiscordCommandTranslator
         return builder.Build();
     }
 
-    /// <summary>
-    ///     The Discord locale for one of the app's supported culture codes, or null when it
-    ///     can't be carried: en-US is the default text itself, Murloc is (sadly) not a
-    ///     Discord locale, and es-MX's Discord locale (es-419) fails Discord.Net's
-    ///     locale validation, so LatAm Spanish help text falls back to the default.
-    /// </summary>
     public static string? DiscordLocaleFor(string culture) => culture switch
     {
         "es-ES" => "es-ES",
@@ -59,7 +46,6 @@ public static class DiscordCommandTranslator
         return mapped.Count == 0 ? null : mapped;
     }
 
-    /// <summary>True if the subcommand at <paramref name="path" /> is declared ephemeral.</summary>
     public static bool IsEphemeral(BotCommandDefinition definition, IReadOnlyList<string> path)
     {
         var sub = ResolveSubCommand(definition, path);
@@ -80,10 +66,6 @@ public static class DiscordCommandTranslator
         }
     }
 
-    /// <summary>
-    ///     Walks a received slash command's option tree, peeling subcommand-group and
-    ///     subcommand wrappers into the path and collecting the leaf option values.
-    /// </summary>
     public static (IReadOnlyList<string> Path, IReadOnlyDictionary<string, string> Options) ResolveInvocation(
         SocketSlashCommand command)
     {
@@ -110,17 +92,9 @@ public static class DiscordCommandTranslator
         return (path, options);
     }
 
-    /// <summary>
-    ///     Resolves an autocomplete interaction into the subcommand path plus the sibling
-    ///     option values already entered (the focused option itself is read from the
-    ///     interaction's Current).
-    /// </summary>
     public static (IReadOnlyList<string> Path, IReadOnlyDictionary<string, string> Options) ResolveAutocomplete(
         SocketAutocompleteInteraction interaction)
     {
-        // Autocomplete options arrive flat (no nested children): subcommand-typed entries
-        // give the path, the remaining non-focused entries are the sibling values already
-        // filled in. The focused option itself is read from the interaction's Current.
         var path = new List<string>();
         var options = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var option in interaction.Data.Options)
@@ -186,11 +160,6 @@ public static class DiscordCommandTranslator
         _ => ApplicationCommandOptionType.String
     };
 
-    /// <summary>
-    ///     An option value as the culture-invariant string the handlers parse back. Discord
-    ///     hands numeric options over as boxed numbers, and a decimal must not pick up the
-    ///     host's separator on the way to a parse that expects the invariant one.
-    /// </summary>
     private static string ValueText(object? value) =>
         Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty;
 }

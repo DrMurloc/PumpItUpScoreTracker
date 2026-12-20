@@ -11,42 +11,12 @@ using ScoreTracker.Web.Accessors;
 
 namespace ScoreTracker.Web.Security;
 
-/// <summary>
-///     api/v2's credential resolution. Two kinds of caller arrive here and they are not the same
-///     subject:
-///     <list type="bullet">
-///         <item>
-///             a <b>tool key</b> (<c>Authorization: Bearer piu_scores_live_…</c>) authenticates a
-///             tool, which acts across the players who granted it access and is never a player
-///             itself;
-///         </item>
-///         <item>
-///             a <b>personal token</b> (Basic, a GUID) authenticates one user, exactly as on v1.
-///             Unchanged, and only ever resolves that user.
-///         </item>
-///     </list>
-///     <para>
-///         The two never overlap: a tool key cannot become a user, and a personal token cannot read
-///         another player. The claim written here is what the rest of the pipeline branches on.
-///     </para>
-/// </summary>
 public sealed class ToolKeyAuthenticationScheme : AuthenticationHandler<AuthenticationSchemeOptions>
 {
-    /// <summary>Present, and carrying the tool id, exactly when the caller is a tool.</summary>
     public const string ToolIdClaim = "ScoreTracker.ToolId";
 
-    /// <summary>
-    ///     The name the maker gave the key that authenticated this call. Beside the tool id rather
-    ///     than folded into it: a tool has two live keys so rotation costs no downtime, and a count
-    ///     that cannot say which key it belongs to is half a number.
-    /// </summary>
     public const string KeyNameClaim = "ScoreTracker.ToolKeyName";
 
-    /// <summary>
-    ///     Present exactly when a person authenticated with a personal token, on v1 or v2. The
-    ///     cookie principal a signed-in browser carries into an API route is built from the same
-    ///     claims, and the request trace has to tell a token from a session.
-    /// </summary>
     public const string PersonalTokenClaim = "ScoreTracker.PersonalToken";
 
     public const string SchemeName = "ApiV2";
@@ -82,11 +52,6 @@ public sealed class ToolKeyAuthenticationScheme : AuthenticationHandler<Authenti
                 new AuthenticationTicket(new ClaimsPrincipal(ToolIdentity(tool)), SchemeName));
         }
 
-        // A tool key in the password position resolves as a tool. Bearer is what the docs say and
-        // what Swagger sends, but v1 taught every integrator here that a credential goes in the
-        // Basic password box with junk for the username — so that is the first thing they try, and
-        // failing it teaches them nothing except that their new key is broken. Same key material,
-        // same TLS, same claim: the only thing rejecting it bought was a support question.
         if (!Guid.TryParse(credential.Secret, out var apiToken))
         {
             var toolByBasic = await mediator.Send(new GetToolByApiKeyQuery(credential.Secret));
@@ -104,7 +69,6 @@ public sealed class ToolKeyAuthenticationScheme : AuthenticationHandler<Authenti
         return AuthenticateResult.Success(new AuthenticationTicket(PersonalIdentity(user), SchemeName));
     }
 
-    /// <summary>A person, by their token — the site's claims plus the mark that says a token brought them.</summary>
     public static ClaimsPrincipal PersonalIdentity(User user)
     {
         var principal = user.GetClaimsPrincipal();
@@ -112,7 +76,6 @@ public sealed class ToolKeyAuthenticationScheme : AuthenticationHandler<Authenti
         return principal;
     }
 
-    /// <summary>A tool, whichever header carried its key. Never a user.</summary>
     private static ClaimsIdentity ToolIdentity(ToolKeyPrincipal tool)
     {
         return new ClaimsIdentity(new[]

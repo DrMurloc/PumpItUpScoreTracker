@@ -11,7 +11,6 @@ namespace ScoreTracker.Web.Swagger
             if (!context.Type.IsEnum)
                 return;
 
-            // Swashbuckle v10: you must cast to the concrete type to mutate schema
             if (schema is not OpenApiSchema s)
                 return;
 

@@ -10,11 +10,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     Which picture a difficulty gets is the mix's profile's answer (docs/design/rise.md D12):
-///     Rise borrows the Phoenix 2 stepballs, half-doubles included, while Infinity's half-doubles
-///     keep the chip because no bubble set of theirs has one.
-/// </summary>
 public sealed class DifficultyBubbleTests : ComponentTestBase
 {
     public DifficultyBubbleTests()
@@ -98,6 +93,7 @@ public sealed class DifficultyBubbleTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-010")]
     public void AHardmodeGlowNamesItsEndInTheTitleSoTheRedIsNotTheOnlySignal()
     {
         var chart = MakeChart(MixEnum.Phoenix2, ChartType.Double, 22);
@@ -115,6 +111,7 @@ public sealed class DifficultyBubbleTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "HMLIST-010")]
     public void AMostHeldGlowNamesItsEndInTheTitleSoTheMintIsNotTheOnlySignal()
     {
         var chart = MakeChart(MixEnum.Phoenix2, ChartType.Single, 18);

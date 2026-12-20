@@ -11,6 +11,5 @@ internal sealed class CommunityChannelEntity
 
     public ulong ChannelId { get; set; }
 
-    // The language this channel's community cards render in; null = English.
     [MaxLength(16)] public string? Culture { get; set; }
 }

@@ -12,10 +12,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The SRP's ✎ dialog hosts the shared RecordScoreForm with the chart pre-filled —
-///     saving dispatches the ledger command and hands the family-shaped result back.
-/// </summary>
 public sealed class ChartQuickRecordDialogTests : ComponentTestBase
 {
     private readonly Mock<IMediator> _mediator = new();
@@ -50,6 +46,7 @@ public sealed class ChartQuickRecordDialogTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RECORD-001")]
     public void SavingAScoreDispatchesTheLedgerCommandAndReturnsTheResult()
     {
         var cut = RenderDialog();

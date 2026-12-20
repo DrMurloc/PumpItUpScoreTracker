@@ -51,11 +51,11 @@ public sealed class ImportScoresWidgetTests : ComponentTestBase
     [Theory]
     [InlineData(MixEnum.Rise)]
     [InlineData(MixEnum.RiseArcade)]
+    [Trait("Verifies", "QUICKREC-006")]
     public void ARiseMixOffersTheCaptureAppInsteadOfTheSpreadsheet(MixEnum mix)
     {
         var cut = Render(mix);
 
-        // The import page's own download button, and the way to its explanation (docs/design/rise.md §6.4).
         cut.WaitForAssertion(() => Assert.Equal(CommunityToolLinks.ScoresWatcherInstaller,
             cut.Find("[data-testid=scores-watcher-download]").GetAttribute("href")));
         Assert.Single(cut.FindAll("a[href='/UploadPhoenixScores']"));
@@ -63,6 +63,7 @@ public sealed class ImportScoresWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUICKREC-006")]
     public void ALegacyMixStillImportsFromASpreadsheet()
     {
         var cut = Render(MixEnum.XX);
@@ -72,20 +73,20 @@ public sealed class ImportScoresWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUICKREC-015")]
     public void EditModeLeavesTheDownloadWithNowhereToGo()
     {
         var cut = Render(MixEnum.Rise, editMode: true);
 
-        // Arranging the dashboard must not start a download or leave the page.
         cut.WaitForAssertion(() =>
             Assert.False(cut.Find("[data-testid=scores-watcher-download]").HasAttribute("href")));
         Assert.Empty(cut.FindAll("a[href='/UploadPhoenixScores']"));
     }
 
     [Fact]
+    [Trait("Verifies", "QUICKREC-010")]
     public async Task AnImportInsideTheCooldownSaysHowLongIsLeftAndOffersTheButtonAgain()
     {
-        // Owner, 2026-09-27: five minutes between imports on a mix, told as an error toast.
         Mediator.Setup(m => m.Send(It.Is<StartOfficialImportCommand>(c => c.Mix == MixEnum.Phoenix2),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new ImportStartResult(ImportStartOutcome.CoolingDown, TimeSpan.FromSeconds(61)));
@@ -100,6 +101,7 @@ public sealed class ImportScoresWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUICKREC-010")]
     public async Task ARefusedRetryKeepsTheLineSayingWhyTheLastRunFailed()
     {
         Mediator.Setup(m => m.Send(It.IsAny<StartOfficialImportCommand>(), It.IsAny<CancellationToken>()))
@@ -119,6 +121,7 @@ public sealed class ImportScoresWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "QUICKREC-010")]
     public async Task AnAlreadyRunningRefusalIsAToastAndKeepsTheLastLine()
     {
         Mediator.Setup(m => m.Send(It.IsAny<StartOfficialImportCommand>(), It.IsAny<CancellationToken>()))

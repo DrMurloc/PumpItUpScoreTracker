@@ -22,8 +22,6 @@ internal sealed class EFCommentRepository : ICommentRepository
 
         var visible = Visible(database, chartId, audience, viewerId);
 
-        // Roots are paged; replies are not. A root's replies come back whole because a thread
-        // truncated halfway is a conversation missing its answer.
         var rootIds = await Order(visible.Where(c => c.ParentCommentId == null), database, sort)
             .Take(takeRoots)
             .Select(c => c.Id)
@@ -42,9 +40,6 @@ internal sealed class EFCommentRepository : ICommentRepository
             })
             .ToArrayAsync(cancellationToken);
 
-        // Ordering is re-applied in memory: the root order came from the paging query above, and
-        // replies within a root always read oldest-first regardless of the chosen sort — a
-        // conversation is not a leaderboard.
         var rank = rootIds.Select((id, index) => (id, index)).ToDictionary(x => x.id, x => x.index);
 
         return rows
@@ -60,12 +55,8 @@ internal sealed class EFCommentRepository : ICommentRepository
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
 
-        // The scope's own living, anchored roots — through the same gate the page reads through.
         var scoped = Visible(database, chartId, audience, viewerId)
             .Where(c => c.ParentCommentId == null && c.AnchorAt != null && c.DeletedAt == null);
-        // The reader's own anchored notes overlay every scope (step-chart-comments D7), and only
-        // the reader's: the predicate is the viewer's id, and Guid.Empty matches nothing. On the
-        // Notes scope the gate already IS that predicate, so the union would only repeat it.
         var privateKind = nameof(CommentAudienceKind.Private);
         var roots = audience.IsPrivate
             ? scoped
@@ -88,13 +79,9 @@ internal sealed class EFCommentRepository : ICommentRepository
             })
             .ToArrayAsync(cancellationToken);
 
-        // Chart order: roots by their second, then by age, each root's replies right behind it
-        // oldest first — the strip is a map and the panel walks it top to bottom.
         var rootOrder = rows.Where(r => r.Comment.ParentCommentId == null)
             .ToDictionary(r => r.Comment.Id, r => (Second: r.Comment.AnchorAt ?? 0m, r.Comment.CreatedAt));
 
-        // A reply whose root is not in the read sorts on its own stamps rather than throwing:
-        // nothing writes one today, and a public read is not the place to find out otherwise.
         return rows
             .Select(r => (Row: r, Root: rootOrder.GetValueOrDefault(r.Comment.ParentCommentId ?? r.Comment.Id,
                 (Second: r.Comment.AnchorAt ?? 0m, CreatedAt: r.Comment.CreatedAt))))
@@ -112,8 +99,6 @@ internal sealed class EFCommentRepository : ICommentRepository
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
 
         var wantPublic = audiences.Any(a => a.IsPublic);
-        // Guid.Empty never matches a note: a signed-out reader asking about the private scope
-        // counts nobody's.
         var wantNotes = audiences.Any(a => a.IsPrivate) && viewerId != Guid.Empty;
         var clubs = audiences
             .Where(a => a.Kind == CommentAudienceKind.Community && a.CommunityId != null)
@@ -190,14 +175,11 @@ internal sealed class EFCommentRepository : ICommentRepository
                 CommunityId = comment.Audience.CommunityId,
                 ParentCommentId = comment.ParentCommentId,
                 CreatedAt = comment.CreatedAt,
-                // Set once, with the other immutables: the aggregate never moves a second.
                 AnchorAt = comment.AnchorAt
             };
             await database.Set<CommentEntity>().AddAsync(entity, cancellationToken);
         }
 
-        // Audience, chart and parent are immutable by design and deliberately not re-assigned on
-        // update: a thread that could change audience is the one thing the aggregate exists to stop.
         entity.UserId = comment.UserId;
         entity.Text = comment.Text;
         entity.SourceLanguage = comment.SourceLanguage;
@@ -227,7 +209,6 @@ internal sealed class EFCommentRepository : ICommentRepository
         CancellationToken cancellationToken = default)
     {
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        // Checked rather than caught: the unique index is the guarantee, this is the polite path.
         if (await database.Set<CommentVoteEntity>()
                 .AnyAsync(v => v.CommentId == commentId && v.UserId == userId, cancellationToken))
             return;
@@ -250,12 +231,6 @@ internal sealed class EFCommentRepository : ICommentRepository
             .ExecuteDeleteAsync(cancellationToken);
     }
 
-    /// <summary>
-    ///     ⚠ The audience gate, and the only place it exists. A private audience is narrowed to the
-    ///     viewer's own rows here rather than anywhere a caller could forget — a leaked personal
-    ///     note is the worst thing this feature can do, and <c>CommentAudienceIsolationTests</c>
-    ///     exists to hold this method to it.
-    /// </summary>
     private static IQueryable<CommentEntity> Visible(ChartAttemptDbContext database, Guid chartId,
         CommentAudience audience, Guid viewerId)
     {
@@ -267,8 +242,6 @@ internal sealed class EFCommentRepository : ICommentRepository
             query = query.Where(c => c.CommunityId == audience.CommunityId);
 
         if (audience.IsPrivate)
-            // Guid.Empty never matches a note: a signed-out reader asking for the private scope
-            // gets nothing rather than everybody's.
             query = query.Where(c => c.UserId == viewerId && viewerId != Guid.Empty);
 
         return query;

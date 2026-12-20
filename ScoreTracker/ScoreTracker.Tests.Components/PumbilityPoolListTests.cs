@@ -12,17 +12,12 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The fifty as a tier list on the Breakdown page (docs/design/pumbility-overhaul.md §3.11,
-///     D57): banded by value in the pool's own vocabulary, the value on the jacket corner, the
-///     place in the body, no peers' data anywhere, and nothing folded by default.
-/// </summary>
 public sealed class PumbilityPoolListTests : ComponentTestBase
 {
-    // DifficultyBubble gates its tooltip on RendererInfo.IsInteractive; every card carries one.
     public PumbilityPoolListTests() => this.RenderInteractive();
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-017")]
     public void ThePoolIsBandedByWhatEachChartIsWorthInThePoolVocabularyWithNothingFolded()
     {
         var f = new Fixture().InPool("Mine", place: 1, value: 460).InPool("Shared", place: 2, value: 300);
@@ -30,18 +25,13 @@ public sealed class PumbilityPoolListTests : ComponentTestBase
         var cut = RenderComponent<PumbilityPoolList>(p => p.Add(x => x.Page, f.Page()).Add(x => x.Charts, f.Charts)
             .Add(x => x.Density, UiDensity.Comfortable));
 
-        // The processor's own cuts over 460 and 300: mean 380, sigma 80, so one lands a sigma above
-        // and one half a sigma below — derived by its rule, not chosen here. The names are the pool
-        // vocabulary (D46): these bands are what a chart is worth to you, not how many keep it.
         Assert.Equal(new[] { "Very High", "Low" }, cut.FindAll(".tier-section-name").Select(n => n.TextContent).ToArray());
-        // Nothing folded: the bar is at the bottom, and that is the part a reader came for.
         Assert.Equal(2, cut.FindAll(".tier-section-body").Count);
         Assert.Empty(cut.FindAll(".tier-section-stat"));
         var top = cut.Find("[data-testid=ppl-section-VeryEasy] .tier-chart-card");
         Assert.Contains("Mine", top.TextContent);
         Assert.Contains("In your pool #1", top.TextContent);
         Assert.Equal("460.00", top.QuerySelector(".tier-chart-card-corner")!.TextContent.Trim());
-        // Every pool row is a pass, and none of them says a word about peers or projections.
         Assert.Equal(2, cut.FindAll(".tier-chart-card-pass").Count);
         Assert.Empty(cut.FindAll(".pmb-peers-line"));
         Assert.All(cut.FindAll(".tier-chart-card-body"), body =>
@@ -52,6 +42,7 @@ public sealed class PumbilityPoolListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-018")]
     public void CompactPutsYourGradeOnOneCornerAndWhatItIsWorthOnTheOther()
     {
         var f = new Fixture().InPool("Shared", place: 1, value: 398.25);
@@ -64,11 +55,9 @@ public sealed class PumbilityPoolListTests : ComponentTestBase
         Assert.NotNull(start.QuerySelector("img"));
         var end = compact.Find(".tier-chart-card-compact-grade.tier-chart-card-corner");
         Assert.Equal("398.25", end.TextContent.Trim());
-        // No prevalence stripe, no lens dot: the corner and the section already say all of it.
         Assert.Empty(compact.FindAll(".tier-chart-card-stripe"));
         Assert.Empty(compact.FindAll(".tier-chart-card-lens-dot"));
 
-        // Comfortable keeps the value in the same corner; the body prints the place.
         var comfortable = RenderComponent<PumbilityPoolList>(p => p.Add(x => x.Page, f.Page()).Add(x => x.Charts, f.Charts)
             .Add(x => x.Density, UiDensity.Comfortable));
         Assert.Equal("398.25", comfortable.Find(".tier-chart-card-corner").TextContent.Trim());
@@ -76,6 +65,7 @@ public sealed class PumbilityPoolListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-018")]
     public void TableCarriesPlaceScoreAndValueAndNoPeersColumns()
     {
         var f = new Fixture().InPool("Shared", place: 7, value: 351.5);
@@ -98,10 +88,9 @@ public sealed class PumbilityPoolListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-020")]
     public void TheShareSectionsCarryThePoolsOwnValueOnEveryTile()
     {
-        // The download prices the PUMBILITY chip off the tile's pool value, so the picture and the
-        // page cannot disagree about a number.
         var f = new Fixture().InPool("Mine", place: 1, value: 460).InPool("Shared", place: 2, value: 300);
 
         var cut = RenderComponent<PumbilityPoolList>(p => p.Add(x => x.Page, f.Page()).Add(x => x.Charts, f.Charts));
@@ -112,6 +101,7 @@ public sealed class PumbilityPoolListTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PMBBRK-015")]
     public void AnEmptyPoolSaysSo()
     {
         var f = new Fixture();
@@ -121,16 +111,10 @@ public sealed class PumbilityPoolListTests : ComponentTestBase
         Assert.Contains("Nothing in your pool yet", cut.Find("[data-testid=ppl-empty]").TextContent);
     }
 
-    // ------------------------------------------------------------------ fixture
-
     [Fact]
+    [Trait("Verifies", "PMBBRK-018")]
     public void AStandingColoursTheScoreWithoutPuttingPeersInTheBody()
     {
-        // Both halves matter. The score is the viewer’s own, so it wears where it stands among
-        // the peers they chose and its popover can explain that — without a standing it painted
-        // plain and the popover had nothing to say, which read as a page still loading. And the
-        // body stays peer-free, because that is this list's whole decision (D57): the peers'
-        // data lives on Play.
         var f = new Fixture().InPool("Mine", place: 1, value: 460);
         var chartId = f.Charts.Keys.Single();
         var standing = new PeerStanding(12, 8, 2, 0, 0, new[]
@@ -150,13 +134,8 @@ public sealed class PumbilityPoolListTests : ComponentTestBase
         Assert.DoesNotContain("peers", coloured.Find(".tier-chart-card-body").TextContent);
     }
 
-    /// <summary>
-    ///     A popover source line offers that source’s board, and offering it means the page hears
-    ///     about it. Without the delegate the popover still opens and still explains the colour,
-    ///     but its rows go inert — a row that reads as a link and does nothing (owner field test,
-    ///     2026-09-06). The delegate has to reach the score itself, which is what draws them.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "PMBBRK-018")]
     public void ThePagesBoardHandlerReachesTheScoreThatDrawsTheSourceRows()
     {
         var f = new Fixture().InPool("Mine", place: 1, value: 460);
@@ -180,7 +159,6 @@ public sealed class PumbilityPoolListTests : ComponentTestBase
 
         public Dictionary<Guid, Chart> Charts { get; } = new();
 
-        /// <summary>A chart at a place in the frame's pool with a value; the score and plate are the same on every row.</summary>
         public Fixture InPool(string name, int place, double value)
         {
             var chart = new Chart(Guid.NewGuid(), MixEnum.Phoenix2,
@@ -191,7 +169,6 @@ public sealed class PumbilityPoolListTests : ComponentTestBase
             return this;
         }
 
-        /// <summary>The frame's record: the pool this fixture declared, nothing else.</summary>
         public PumbilityPageRecord Page()
         {
             var pool = _pool.OrderBy(p => p.Place).ToArray();

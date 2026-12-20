@@ -59,7 +59,6 @@
     }
 </div>
 
-@* Private-profile players consent to community score visibility before membership exists. *@
 <MudDialog @bind-Visible="_showConsent">
     <DialogContent>
         <MudText Typo="Typo.h6" Class="mb-2">@L["Your scores will be visible"]</MudText>
@@ -100,7 +99,6 @@
 
     private async Task Accept()
     {
-        // The consent gate is for private-profile players only; public players join directly.
         if (!CurrentUser.User.IsPublic)
         {
             _showConsent = true;

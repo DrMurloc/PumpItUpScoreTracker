@@ -1,7 +1,7 @@
 """Joins the crawled playlists (out/*.json) to the tracker's charts: by stored video id first, by
 title where the id misses, per mix. Inputs, all in the working directory (README.md, step 3):
 chartvideos.tsv, phoenixcharts.tsv, out/. Outputs playlist-chart-versions.csv, unmatched.tsv and
-the coverage report on stdout (docs/design/chart-versions.md §5)."""
+the coverage report on stdout."""
 import json, glob, re, csv, collections, sys, io
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8', errors='replace')
 P1 = '1ABB8F5A-BDA3-40F0-9CE7-1C4F9F8F1D3B'; P2 = 'A9B7D3C1-52E8-4F06-9B1A-2F8C33E01948'

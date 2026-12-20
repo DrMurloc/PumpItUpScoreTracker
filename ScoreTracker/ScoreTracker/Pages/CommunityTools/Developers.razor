@@ -8,23 +8,12 @@
 @using ScoreTracker.Web.Services
 <PageTitle>@L["Developers"]</PageTitle>
 
-@* The way in, and nothing else.
-
-   Everything that used to live here is a section under /Developers/{tool} now. What is left is the
-   question this page can actually answer without a tool in hand: which of yours, or your first one.
-
-   The admin list moved to /Admin/CommunityTools. A personal console with everyone else's tools
-   bolted to the top was two pages stapled together, and it is what made the switcher below
-   ambiguous — "your tools" has to keep meaning yours. *@
-
 @if (_loading)
 {
     <MudSkeleton Height="180px"></MudSkeleton>
 }
 else if (_wizard)
 {
-    @* Mandatory the first time: a maker with no tools met an empty console and a checklist of
-       things to go find. Re-enterable afterwards from here. *@
     <ToolSetupWizard OnFinished="LeaveWizard"></ToolSetupWizard>
 }
 else
@@ -42,8 +31,6 @@ else
 
     @if (_expiringSoon.Any())
     {
-        @* There are no expiry emails, so this banner is the whole warning. It is here rather than on
-           a section because a maker with a key about to die may never open that section. *@
         <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Class="mb-4">
             <MudText Typo="Typo.body2">
                 <b>@L["{0} expires in {1} days", _expiringSoon[0].Name, _expiringSoon[0].DaysLeft]</b>
@@ -99,8 +86,6 @@ else
 
         await Reload();
 
-        // One tool is the common case, and a list of one is a page you have to click through for no
-        // reason. Straight in.
         if (_tools.Count == 1)
         {
             NavManager.NavigateTo($"/Developers/{_tools[0].Id}");

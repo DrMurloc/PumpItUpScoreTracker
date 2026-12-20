@@ -33,8 +33,6 @@ internal sealed class UpdateXXBestAttemptHandler : IRequestHandler<UpdateXXBestA
 
     public async Task Handle(UpdateXXBestAttemptCommand request, CancellationToken cancellationToken)
     {
-        // The chart is materialized for the requested mix, so the repository keys the
-        // attempt per (user, chart, mix) — each legacy mix gets its own best.
         var chart = await _charts.GetChart(request.Mix, request.chartId, cancellationToken);
         var userId = _user.User.Id;
         if (request.LetterGrade == null)
@@ -50,25 +48,14 @@ internal sealed class UpdateXXBestAttemptHandler : IRequestHandler<UpdateXXBestA
             ? await _attempts.GetBestAttempt(userId, chart, cancellationToken)
             : null;
 
-        // An acquisition source may only ever raise a record, and raises the two axes
-        // independently: a run that beats the score but not the grade keeps the old grade,
-        // and the reverse keeps the old score (LegacyBestAttemptPolicy). The manual routes
-        // pass KeepBestStats false and overwrite, because a correction has to be able to
-        // lower a record.
         var best = request.KeepBestStats
             ? LegacyBestAttemptPolicy.Merge(stored, incoming, now)
             : incoming;
 
-        // A submission that moves neither axis is noise, not history — imports re-see the same
-        // play constantly. It must not touch the record, the journal, or the recorded date.
         if (request.KeepBestStats && ReferenceEquals(best, stored)) return;
 
         await _attempts.SetBestAttempt(userId, chart, best, now, cancellationToken);
 
-        // The journal is the record's history, and now legacy has one too: it gets the
-        // resulting best-attempt state, exactly and only when that state changes. The number
-        // and the letter ride the legacy fields — an era score is not a PhoenixScore and most
-        // of them are far above its ceiling.
         await _journal.Append(new ScoreJournalEntry(best.RecordedOn, request.Source, userId,
                 request.chartId, null, null, best.IsBroken, request.Mix,
                 LegacyScore: best.Score, LegacyGrade: best.LetterGrade),

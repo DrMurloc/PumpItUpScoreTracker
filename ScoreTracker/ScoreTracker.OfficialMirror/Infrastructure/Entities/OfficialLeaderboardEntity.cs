@@ -2,11 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ScoreTracker.OfficialMirror.Infrastructure.Entities;
 
-/// <summary>
-///     Dimension row for one mirrored board — a per-chart score board or a rating board
-///     (Phoenix per-level lists, Phoenix 2 PUMBILITY tabs). Chart boards carry their
-///     catalog chart so nothing downstream re-parses the display name.
-/// </summary>
 internal sealed class OfficialLeaderboardEntity
 {
     [Key] public int Id { get; set; }

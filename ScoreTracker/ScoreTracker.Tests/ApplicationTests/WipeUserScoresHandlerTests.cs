@@ -20,8 +20,6 @@ public sealed class WipeUserScoresHandlerTests
 {
     private static readonly DateTimeOffset Now = new(2026, 7, 31, 12, 0, 0, TimeSpan.Zero);
 
-    // The mixes with a derived-state pipeline. Every mix is now passed explicitly — the
-    // command has no "null means all" default to get wrong.
     private static readonly MixEnum[] BothParallel = { MixEnum.Phoenix, MixEnum.Phoenix2 };
 
     private static (WipeUserScoresHandler Handler, Context Ctx) Build()
@@ -32,6 +30,7 @@ public sealed class WipeUserScoresHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-013")]
     public async Task DeletingBestScoresAloneLeavesTheJournalStanding()
     {
         var (handler, ctx) = Build();
@@ -51,10 +50,9 @@ public sealed class WipeUserScoresHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-013")]
     public async Task PlayHistoryDeletesTheJournal()
     {
-        // The journal used to survive every wipe, which made "delete my scores" untrue: the
-        // plays were still there, chart by chart, and rebuildable into the records.
         var (handler, ctx) = Build();
         var userId = Guid.NewGuid();
 
@@ -68,6 +66,8 @@ public sealed class WipeUserScoresHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-013")]
+    [Trait("Verifies", "RATING-018")]
     public async Task AMixScopedWipeOnlyResetsThatMix()
     {
         var (handler, ctx) = Build();
@@ -87,6 +87,8 @@ public sealed class WipeUserScoresHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-013")]
+    [Trait("Verifies", "RATING-018")]
     public async Task EveryMixResetsBothParallelPipelines()
     {
         var (handler, ctx) = Build();
@@ -106,10 +108,9 @@ public sealed class WipeUserScoresHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-013")]
     public async Task ProgressionStoresAreToldOnlyWhenSomethingOfTheirsWasChosen()
     {
-        // Rating history, highlights and milestones are PlayerProgress's, and none of them are
-        // recomputed — deleting the scores behind a milestone strands it rather than clearing it.
         var (handler, ctx) = Build();
         var userId = Guid.NewGuid();
 
@@ -122,6 +123,7 @@ public sealed class WipeUserScoresHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-013")]
     public async Task ScoreOnlyWipesDoNotDisturbProgressionStores()
     {
         var (handler, ctx) = Build();
@@ -134,9 +136,9 @@ public sealed class WipeUserScoresHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-013")]
     public async Task ChoosingNoMixDeletesNothingEvenWithItemsTicked()
     {
-        // Scores need a mix to delete from. An empty set is "nothing selected", never "all".
         var (handler, ctx) = Build();
 
         await handler.Handle(new WipeUserScoresCommand(Guid.NewGuid(), Array.Empty<MixEnum>(),
@@ -148,6 +150,7 @@ public sealed class WipeUserScoresHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BEST-013")]
     public async Task ChoosingNothingDoesNothing()
     {
         var (handler, ctx) = Build();

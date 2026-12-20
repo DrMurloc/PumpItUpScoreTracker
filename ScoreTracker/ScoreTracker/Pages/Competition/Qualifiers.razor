@@ -16,10 +16,6 @@
 @inject ISnackbar Snackbar
 @inject NavigationManager NavManager
 
-@* The one qualifiers page (docs/design/qualifiers-overhaul.md). Order is the point: what is
-   this and when is it due, where do I stand, who else is here, what do I play, how is it
-   scored. Submitting is a dialog on this page rather than a second route. *@
-
 <PageTitle>@_title</PageTitle>
 
 @if (_board == null)
@@ -30,7 +26,6 @@ else
 {
     <MudStack Spacing="3" Class="pt-4 pb-8">
 
-        @* 1. What this is, and when it closes. *@
         <div class="qual-status">
             <div class="qual-status-id">
                 <span class="qual-kicker">@L["Qualifiers"] &middot; @_board.Configuration.Mix.GetName()</span>
@@ -53,7 +48,6 @@ else
             }
         </div>
 
-        @* 2. Where you stand, and the one action. *@
         @if (_board.IsClosed)
         {
             <div class="qual-closed">
@@ -99,9 +93,6 @@ else
             <div class="qual-you qual-you-empty">
                 <MudStack Spacing="2" Style="width:100%">
                     <MudText Typo="Typo.body2">@L["Qualifier First Submission Prompt"]</MudText>
-                    @* Signed in, the entry is keyed to the account and there is nothing to type.
-                       Signed out, a name is the only identity there is - so it is asked for once,
-                       here, rather than buried in the submit dialog. *@
                     @if (!CurrentUser.IsLoggedIn)
                     {
                         <MudTextField T="string" MaxLength="32" Label=@L["Username"] Immediate="true"
@@ -116,8 +107,6 @@ else
             </div>
         }
 
-        @* 3. Auto-submit. Signed in, the entry is yours because it is keyed to your account -
-             there is no name to match and nothing to claim. *@
         @if (CurrentUser.IsLoggedIn && !_board.IsClosed)
         {
             <div class="qual-link @(_board.AutoSubmitEnabled ? "qual-link-on" : "")">
@@ -139,15 +128,12 @@ else
             </div>
         }
 
-        @* 4. The board. Compact rows, the total right-aligned in the tail, no side scroll. *@
         <MudText Typo="Typo.overline">@L["Standings"]</MudText>
         <div>
             @foreach (var (entry, index) in _board.Ranked.Select((e, i) => (e, i)))
             {
                 var isMe = _board.Yours != null && entry.UserName == _board.Yours.UserName;
                 var isOpen = _openEntry == entry.UserName.ToString();
-                @* A chip opens the row, not the chart: on a board you want the scores behind a
-                   total, and the chart page is a click away from the pool below. *@
                 <div class="olb-rank-card @(isMe ? "olb-row-me" : "")">
                     <span class="olb-board-place">@(index + 1)</span>
                     <span>@entry.UserName</span>
@@ -203,7 +189,6 @@ else
             }
         </div>
 
-        @* 5. The pool. Renders for everyone, signed out included - it is what the page is for. *@
         <MudStack Row="true" AlignItems="AlignItems.Baseline" Spacing="2">
             <MudText Typo="Typo.overline">@L["The Charts"]</MudText>
             <MudSpacer></MudSpacer>
@@ -244,8 +229,6 @@ else
                 </button>
             }
         </div>
-        @* The legend only lists states that are on screen — never a caption for something you
-           cannot see. *@
         <div class="qual-legend">
             @foreach (var state in VisibleStates)
             {
@@ -253,7 +236,6 @@ else
             }
         </div>
 
-        @* 6. How this is scored, and the links every tournament gets. *@
         <MudText Typo="Typo.overline">@L["How This Is Scored"]</MudText>
         <div class="qual-rules">
             <p>@L["Qualifier Scoring Explainer", _board.Configuration.PlayCount]</p>
@@ -317,9 +299,6 @@ else
 
     private string _title = "Qualifiers";
 
-    // Falls out of the measured widths: a chip is 40px plus its gap, and the row also owes
-    // space to the place, the name and the total. Past this the row says "+N" rather than
-    // quietly dropping plays.
     private const int MaxChips = 8;
 
     private TimeSpan? Remaining => _board?.Configuration.CutoffTime == null
@@ -332,7 +311,6 @@ else
             ? L["Days Hours Left", (int)r.TotalDays, r.Hours]
             : L["Hours Minutes Left", (int)r.TotalHours, r.Minutes];
 
-    // The same thresholds the old page branched on, made visible.
     private string UrgencyClass => Remaining is not { } r
         ? string.Empty
         : r.TotalDays > 14
@@ -343,8 +321,6 @@ else
 
     private string _anonymousName = string.Empty;
 
-    // Signed in, everything runs off the account. Signed out, the typed name is the identity,
-    // and a submission cannot start without one.
     private bool CanStartSubmission => CurrentUser.IsLoggedIn || Name.TryParse(_anonymousName, out _);
 
     private Name SubmissionName =>
@@ -355,11 +331,6 @@ else
                 ? typed
                 : Name.From("Guest"));
 
-    /// <summary>
-    ///     "Score" scoring means the rating <em>is</em> the score, where a trailing .00 is noise
-    ///     and the thousands separator is the whole point. Rating-based scoring keeps two
-    ///     decimals — they are what separates two players.
-    /// </summary>
     private bool IsRawScoreScoring => _board?.Configuration.ScoringType == "Score";
 
     private string Num(double value) => value.ToString(IsRawScoreScoring ? "N0" : "N2");

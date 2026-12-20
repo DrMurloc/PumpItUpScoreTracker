@@ -63,8 +63,6 @@ public static class RegistrationExtensions
         builder.AddWeeklyChallenge();
         builder.AddCommunityTools();
 
-        // Not pooled: pooling requires an options-only constructor, and the context takes
-        // the verticals' IDbModelContribution set from DI (ADR-001 D4).
         return builder.AddDbContextFactory<ChartAttemptDbContext>(o =>
         {
             o.UseSqlServer(configuration.ConnectionString);

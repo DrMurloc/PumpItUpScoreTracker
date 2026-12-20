@@ -1,6 +1,6 @@
 # PumpoutExtractor
 
-Generates the legacy-mix backfill SQL scripts from a [Pump Out](https://pumpout2020.anyhowstep.com/) SQLite dump ([AnyhowStep/pump-out-sqlite3-dump](https://github.com/AnyhowStep/pump-out-sqlite3-dump)). Design and decision log: [docs/design/legacy-mixes.md](../../docs/design/legacy-mixes.md).
+Generates the legacy-mix backfill SQL scripts from a [Pump Out](https://pumpout2020.anyhowstep.com/) SQLite dump ([AnyhowStep/pump-out-sqlite3-dump](https://github.com/AnyhowStep/pump-out-sqlite3-dump)).
 
 **Deliberately not part of `ScoreTracker.sln`** — it's an operator tool, not product code. The data it produces never enters the repo either (owner decision): scripts land wherever you point `outDir` (typically Downloads) and are reviewed + run by hand.
 
@@ -25,7 +25,7 @@ Outputs three idempotent, single-transaction scripts plus `reports/`:
 | `s1-pumpout-catalog-corrections.sql` | none | Song artists + BPM + step artists, pumpout-wins |
 | `s2-originalmix-backfill.sql` | Mix-seeding migration | `Chart.OriginalMixId` → true debut mix |
 | `s3-membership-backfill.sql` | LegacySlot/PlayerCount/BestAttempt.MixId migration | `ChartMix` rows for every legacy mix + cut-content Song/Chart inserts |
-| `s6-chart-versions-backfill.sql` | ChartVersions migration, and S3 applied | `ChartMix.AddedInVersionId` for every pumpout-backed mix: the first version of the mix each chart was present in, mapped onto the seeded `MixVersion` names (pumpout's `v1.00.1` launch build is the seed's `1.00.0`, `default` is `Release`, Prime JE's versions are the `JE` pseudo-version). Only rows still NULL are touched. Phoenix-era mixes are not pumpout's domain: their assignments come from `tools/YouTubePlaylists` ([docs/design/chart-versions.md](../../docs/design/chart-versions.md) §5) |
+| `s6-chart-versions-backfill.sql` | ChartVersions migration, and S3 applied | `ChartMix.AddedInVersionId` for every pumpout-backed mix: the first version of the mix each chart was present in, mapped onto the seeded `MixVersion` names (pumpout's `v1.00.1` launch build is the seed's `1.00.0`, `default` is `Release`, Prime JE's versions are the `JE` pseudo-version). Only rows still NULL are touched. Phoenix-era mixes are not pumpout's domain: their assignments come from `tools/YouTubePlaylists` |
 
 **Always read `reports/suspects.txt` and `reports/s3-report.txt` before running S3** — suspects are probable prod misattributions (the 2020-era import misfiled some charts); they are quarantined out of S3 and need manual fixes. `reports/art-needed.txt` lists card art to upload for new songs (Song rows are inserted pointing at the piuimages URL convention).
 

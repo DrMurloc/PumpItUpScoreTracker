@@ -8,10 +8,10 @@ namespace ScoreTracker.Tests.Components;
 public sealed class ArmedActionSelectorTests : ComponentTestBase
 {
     [Fact]
+    [Trait("Verifies", "RAND-007")]
+    [Trait("Verifies", "TDRAW-013")]
     public void RendersProtectAndVetoOnly()
     {
-        // Details left the armed selector in field-test round 7 — the comfortable and
-        // table views carry it instead.
         var cut = RenderComponent<ArmedActionSelector>();
 
         Assert.Equal(2, cut.FindAll(".armed-btn").Count);
@@ -28,6 +28,8 @@ public sealed class ArmedActionSelectorTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RAND-007")]
+    [Trait("Verifies", "TDRAW-013")]
     public void ClickingAnActionRaisesValueChanged()
     {
         ArmedAction? selected = null;

@@ -20,18 +20,11 @@
 @using ScoreTracker.Web.Services.Theming
 @using ScoreTracker.Domain.Models
 
-@* The avatar leads the panel: it is the only field here you look at rather than read.
-   Auto follows the official profile on every import; pinned is the player's own choice and
-   imports leave it alone (docs/design/avatar-selection.md). *@
 <div class="av-row">
     <div class="av-preview">
-        @* Guarded, not defaulted: the avatar loads in OnInitializedAsync, and an img with no src
-           paints a broken-image glyph for the first render. *@
         @if (_avatar is not null)
         {
             <img class="av-preview-big" src="@_avatar.ImageUrl" alt=""/>
-            @* The same picture at the size the app bar shows it, because a 4:3 avatar cropped to
-               a circle loses its edges and that is worth seeing before you commit to it. *@
             <img class="av-preview-small" src="@_avatar.ImageUrl" alt=""
                  title="@L["How it looks in the top bar"]"/>
         }
@@ -92,9 +85,6 @@
     </MudItem>
     <MudItem xs="12" sm="6">
         <MudSelect T="string" Disabled="_isUpdatingUser" Label="@L["Language"]" Value="_currentCulture" ValueChanged="UpdateCulture">
-            @* First, and the value a player who has never chosen sits on: it is what they are
-               already getting, and picking a real language from here is a genuine change — a
-               preselected browser language would be one the picker could not act on. *@
             <MudSelectItem T="string" Value="@SupportedCultures.Automatic">@L["Automatic"]</MudSelectItem>
             @foreach (var culture in SupportedCultures.All)
             {
@@ -103,7 +93,6 @@
         </MudSelect>
     </MudItem>
     <MudItem xs="12" sm="6">
-        @* Perma-set the theme to one mix, overriding the theme-follows-mix default. *@
         <MudSelect T="string" Label=@L["Site Theme"] Value="_themeOverride" ValueChanged="UpdateThemeOverride">
             <MudSelectItem T="string" Value="@MixThemes.MatchMixValue">@L["Match Current Mix"]</MudSelectItem>
             @foreach (var mix in MixThemes.ThemedMixes)
@@ -113,9 +102,6 @@
         </MudSelect>
     </MudItem>
     <MudItem xs="12">
-        @* Hardmode is opt-in (docs/design/hardmode-leaderboard.md D30): the stored value is the
-           opt-IN, so every account starts off and the default writes nothing. The same setting as
-           the switch under the Hardmode tab's number. *@
         <MudSwitch T="bool" Label=@L["Hardmode"] Value="_hardmodeOn"
                    ValueChanged="UpdateHardmode" Color="Color.Primary" data-testid="profile-hardmode"></MudSwitch>
         <MudText Typo="Typo.body2" Style="opacity:.75;" Class="ml-11">
@@ -125,9 +111,6 @@
     <MudItem xs="12">
         <MudSwitch T="bool" Disabled="_isUpdatingUser" Label=@L["Public"] Value="_isPublic" ValueChanged="() => _showPublicConfirmDialog = true" Color="Color.Success"></MudSwitch>
     </MudItem>
-    @* Sharing needs a public profile, so the switch is absent rather than disabled when private
-       (owner call) — and the card below takes its place, because a lot of players don't know
-       going public is an option at all. *@
     <MudItem xs="12">
         @if (_isPublic)
         {
@@ -170,8 +153,6 @@
 
 @if (_pendingDeletion is not null)
 {
-    @* Where the sign-in notice sends people, carrying the same countdown so the two surfaces
-       never disagree about how long is left. *@
     <MudAlert Severity="Severity.Error" Variant="Variant.Outlined" Class="mt-6">
         <div class="d-flex align-center justify-space-between flex-wrap gap-3">
             <div>
@@ -207,9 +188,6 @@
 
 <MudDialog @bind-Visible="_showPublicConfirmDialog">
     <DialogContent>
-        @* Both branches gained copy: going public switches tool sharing ON, and going private
-           switches it off and disconnects whatever was reading. Neither is a surprise a player
-           should discover afterwards. *@
         @if (_isPublic)
         {
             <MudText>@L["Make Not Public Disclaimer"]</MudText>
@@ -281,14 +259,8 @@
     private bool _showAvatarPicker;
     private bool _isLoadingAvatars;
 
-    /// <summary>
-    ///     The catalog is 182 rows and a few hundred KB of markup, so it is fetched on the first
-    ///     open rather than with the page. Cached in the handler, so a second open is free.
-    /// </summary>
     private async Task OpenAvatarPicker()
     {
-        // Tracked by a flag rather than by Count: an empty result is still an answer, and
-        // re-asking on every open would query forever for the one case that returns nothing.
         if (!_avatarsLoaded)
         {
             _isLoadingAvatars = true;
@@ -319,12 +291,6 @@
         await RefreshAvatarClaims(L["Back to the avatar from your last import"]);
     }
 
-    /// <summary>
-    ///     The avatar rides the auth cookie's claims, so the same refresh dance the name and
-    ///     country fields do applies here — see UpdateUser for why javascript is involved. The
-    ///     shell's copy needs no such thing: it reads a UI setting, and writing one evicts the
-    ///     cached settings on its own.
-    /// </summary>
     private async Task RefreshAvatarClaims(string message)
     {
         _avatar = await Mediator.Send(new GetMyAvatarQuery());
@@ -349,12 +315,9 @@
     private int _connectedToolCount;
     protected override async Task OnInitializedAsync()
     {
-        // Resolved, not raw: a row written before the es → es-ES split still reads "es", which
-        // matches no item and would render the field blank. No row at all means Automatic.
         _currentCulture = SupportedCultures.ResolveClosest(await UiSettings.GetSetting("Culture"))
                           ?? SupportedCultures.Automatic;
         _themeOverride = await UiSettings.GetSetting(MixThemes.OverrideSettingKey) ?? MixThemes.MatchMixValue;
-        // Absence means off for Hardmode (D30): only the opt-in is ever written.
         _hardmodeOn = HardmodeOptIn.IsOn(new Dictionary<string, string>
         {
             [HardmodeOptIn.SettingKey] = await UiSettings.GetSetting(HardmodeOptIn.SettingKey) ?? string.Empty
@@ -371,18 +334,11 @@
         await RefreshToolCount();
     }
 
-    /// <summary>
-    ///     A language cannot change inside a live circuit — IStringLocalizer reads the ambient
-    ///     UI culture, which the localization middleware sets per request — so both paths end in
-    ///     a real navigation and the page comes back in the new language.
-    /// </summary>
     private async Task UpdateCulture(string newCulture)
     {
         _isUpdatingUser = true;
         var returnUrl = HttpUtility.UrlEncode("/Account");
 
-        // Automatic is stored as absence, so it removes the setting rather than writing one, and
-        // drops the cookie on the way out — otherwise the cached choice would answer for it.
         if (newCulture == SupportedCultures.Automatic)
         {
             await UiSettings.ClearSetting("Culture");
@@ -394,10 +350,6 @@
         NavManager.NavigateTo($"/Culture/Set?culture={newCulture}&redirectUrl={returnUrl}", forceLoad: true);
     }
 
-    /// <summary>
-    ///     Written as an opt-IN (D30). No reload: nothing on this page draws Hardmode, and every
-    ///     surface that does reads the setting when it renders or announces.
-    /// </summary>
     private async Task UpdateHardmode(bool on)
     {
         _hardmodeOn = on;
@@ -409,7 +361,6 @@
     {
         _themeOverride = newValue;
         await UiSettings.SetSetting(MixThemes.OverrideSettingKey, newValue);
-        // Theme is resolved once at layout init — same full-reload pattern as mix switching.
         NavManager.NavigateTo("/Account", forceLoad: true);
     }
 
@@ -423,15 +374,6 @@
     {
         _isUpdatingUser = true;
         await Mediator.Send(new UpdateUserCommand(_name, _isPublic, string.IsNullOrWhiteSpace(_countryName) ? null : _countryName));
-        /*
-        Why does it always come back to javascript...
-        Blazor interacts over WebSockets that close HTTP responses before it processes.
-        This means we can't update a user's signed in information (stored in a cookie) utilizing standard Blazor back end interactions
-        HttpClient interactions all happen via sockets in the back end, so does not contain cookie information for managing user claims.
-        So the conclusion was to do a quick javascript fetch to a Refresh endpoint to log out and log back in a user when their claims
-        are updated.
-        See https://github.com/dotnet/aspnetcore/issues/34095#issuecomment-874012924 for Microsoft's stance on this.
-        See: >:(  for my stance on this.*/
         var module = await JSRuntime.InvokeAsync<IJSObjectReference>("import", "./js/helpers.js");
         await module.InvokeVoidAsync("refreshLogin");
         _isUpdatingUser = false;
@@ -442,14 +384,7 @@
         _showPublicConfirmDialog = false;
         _isPublic = !_isPublic;
 
-        // Sharing follows privacy in both directions (owner call): going public turns it on every
-        // time, and going private turns it off because a private profile cannot carry the blanket
-        // grant. Direct connections to a named tool survive either way — that is a deliberate
-        // grant, not public visibility.
         _shareWithAllTools = _isPublic;
-        // Profile visibility first. The all-tools pool is not joined on IsPublic, so committing the
-        // preference first leaves the account shared-with-everyone while still private for as long as
-        // the second call takes — and permanently if it throws.
         await UpdateUser();
         await Mediator.Send(new SetShareWithAllToolsCommand(_shareWithAllTools));
         await RefreshToolCount();
@@ -520,8 +455,6 @@
         {
             var scores = await Mediator.Send(new GetPhoenixRecordsQuery(CurrentUser.User.Id, mix));
             var charts = (await Mediator.Send(new GetChartsQuery(mix))).ToDictionary(c => c.Id);
-            // Score and Plate are written the way the import page reads them back — plain digits and the
-            // mix's own plate code — so the file can be edited and uploaded again.
             result = scores.OrderBy(s => charts[s.ChartId].Level).ThenBy(s => charts[s.ChartId].Type)
                 .Select(s => new
                 {

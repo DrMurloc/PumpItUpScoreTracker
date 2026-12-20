@@ -7,34 +7,11 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Data.DevTooling;
 
-/// <summary>
-///     Writes a downloaded catalog into the local database.
-///     <para>
-///         Every column is assigned by name here rather than copied across from a matching remote
-///         row. That is the point: the mapping from the public API's shape onto local columns is a
-///         thing someone can read, and adding a NOT NULL column breaks the build instead of
-///         producing a local database that is subtly wrong.
-///     </para>
-///     <para>
-///         Bulk copy under one transaction, because a half-written catalog is a database whose
-///         chart ids do not resolve — worse than an empty one.
-///     </para>
-///     <para>
-///         <c>scores.Mix</c> is never cleared or written here. It is reference data the migrations
-///         seed — each mix's <see cref="MixIds" /> id, its stored short name and its picker order —
-///         and api/v2 carries a mix's enum name and display name but never that stored name, so the
-///         download has no value to write into it. Every row below refers to those seeded rows.
-///     </para>
-/// </summary>
 internal sealed class DevCatalogWriter : IDevCatalogWriter
 {
     private const string Schema = "scores";
     private const string MixIdColumn = "MixId";
 
-    /// <summary>
-    ///     Reverse FK order. Scores and saved charts point at Chart, so they clear before the
-    ///     catalog they depend on does.
-    /// </summary>
     private static readonly string[] ClearOrder =
     {
         "PhoenixRecord", "SavedChart", "ChartScoringLevel", "TierListEntry", "ChartMix", "Chart", "SongMix", "Song", "MixVersion"
@@ -57,12 +34,8 @@ internal sealed class DevCatalogWriter : IDevCatalogWriter
         foreach (var table in ClearOrder)
             await Execute(connection, transaction, $"DELETE FROM [{Schema}].[{table}]", cancellationToken);
 
-        // Song ids are local surrogate keys — the wire keys songs by name, which is what the rest of
-        // the catalog references them by too. Minted here and used for the Chart rows below.
         var songIds = snapshot.Songs.ToDictionary(s => s.Name, _ => Guid.NewGuid(), StringComparer.Ordinal);
 
-        // Version ids are local surrogates too; the wire names a patch by (mix, name), which is
-        // what the chart rows below carry.
         var versionRows = snapshot.MixVersions ?? Array.Empty<DevMixVersionRow>();
         var versionIds = versionRows.ToDictionary(v => (v.Mix, v.Name), _ => Guid.NewGuid());
         await Insert(connection, transaction, "MixVersion", versionRows, (row, v) =>
@@ -70,7 +43,6 @@ internal sealed class DevCatalogWriter : IDevCatalogWriter
             row["Id"] = versionIds[(v.Mix, v.Name)];
             row[MixIdColumn] = MixIds.For(v.Mix);
             row["Name"] = v.Name;
-            // The bulk-copy table types a date column as DateTime, and a DateOnly will not go in it.
             row["ReleaseDate"] = v.ReleaseDate is { } released ? released.ToDateTime(TimeOnly.MinValue) : DBNull.Value;
             row["SortOrder"] = v.SortOrder;
         }, cancellationToken);
@@ -81,16 +53,12 @@ internal sealed class DevCatalogWriter : IDevCatalogWriter
             row["Name"] = s.Name;
             row["Type"] = s.Type;
             row["Artist"] = s.Artist;
-            // Stored as ticks (HasConversion<long> on SongEntity.Duration), so the DataTable column
-            // is bigint and a TimeSpan will not go in it.
             row["Duration"] = TimeSpan.FromSeconds(s.DurationSeconds).Ticks;
             row["ImagePath"] = s.ImageUrl;
             row["MinBpm"] = (object?)s.MinBpm ?? DBNull.Value;
             row["MaxBpm"] = (object?)s.MaxBpm ?? DBNull.Value;
         }, cancellationToken);
 
-        // A chart id repeats across the mixes it exists in. Chart is one row per id; ChartMix is one
-        // per (chart, mix) and carries that mix's level and note count.
         var charts = snapshot.Charts
             .GroupBy(c => c.ChartId)
             .Select(g => g.OrderBy(c => c.Mix == c.OriginalMix ? 0 : 1).First())
@@ -123,9 +91,6 @@ internal sealed class DevCatalogWriter : IDevCatalogWriter
                     : DBNull.Value;
             }, cancellationToken);
 
-        // A song's channel per mix rides the chart rows on the wire; one SongMix row per (song, mix)
-        // that names one, the first chart's word taken where a song's charts disagree
-        // (docs/design/song-channels.md §3). A row without a channel writes nothing: unknown is absence.
         var songMixes = snapshot.Charts
             .Where(c => known.Contains(c.ChartId) && c.Channel != null)
             .GroupBy(c => (c.Mix, c.SongName))
@@ -172,8 +137,6 @@ internal sealed class DevCatalogWriter : IDevCatalogWriter
         await Execute(connection, transaction,
             $"DELETE FROM [{Schema}].[PhoenixRecord] WHERE UserId = @userId", cancellationToken, localUserId);
 
-        // A score whose chart is not in the local catalog would be invisible and would break every
-        // join that assumes otherwise. Dropping it is the honest outcome of a partial catalog.
         var chartIds = await ReadChartIds(connection, transaction, cancellationToken);
 
         await Insert(connection, transaction, "PhoenixRecord",
@@ -183,9 +146,6 @@ internal sealed class DevCatalogWriter : IDevCatalogWriter
                 row["UserId"] = localUserId;
                 row["ChartId"] = s.ChartId;
                 row[MixIdColumn] = MixIds.For(s.Mix);
-                // The harness copies all-time bests; a season row is never something to take from
-                // production (docs/design/seasons.md D10). The column has a default, but the bulk copy
-                // builds its rows from the live schema and refuses a null before SQL sees it.
                 row["SeasonId"] = (short)0;
                 row["RecordedDate"] = s.RecordedAt;
                 row["Score"] = (object?)s.Score ?? DBNull.Value;
@@ -223,15 +183,6 @@ internal sealed class DevCatalogWriter : IDevCatalogWriter
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
-    /// <summary>
-    ///     The local schema shapes the DataTable, so a column this mapping does not set arrives as
-    ///     the database's own default rather than as a guess.
-    ///     <para>
-    ///         The DataTable also takes each column's width, nullability and key from the schema, so
-    ///         a row that breaks one is refused while it is staged, before any SQL runs. That refusal
-    ///         names the column but not the table, so it is rethrown with the table in front of it.
-    ///     </para>
-    /// </summary>
     private static async Task Insert<T>(SqlConnection connection, SqlTransaction transaction, string table,
         IEnumerable<T> rows, Action<DataRow, T> map, CancellationToken cancellationToken)
     {

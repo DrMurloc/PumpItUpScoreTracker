@@ -29,8 +29,6 @@ internal sealed class GetCommunityTierListHandler
             .ToDictionary(g => g.Key, g => g.First());
         var charts = await _charts.GetCharts(request.Mix, cancellationToken: cancellationToken);
 
-        // Most-underrated first within the list; ties keep a stable name order so the
-        // rendering doesn't shuffle between loads.
         return charts
             .Select(chart => (Chart: chart,
                 Delta: ratings.TryGetValue(chart.Id, out var rating)
@@ -42,12 +40,6 @@ internal sealed class GetCommunityTierListHandler
             .ToArray();
     }
 
-    /// <summary>
-    ///     Nearest-band mapping from the vote adjustment ladder (±.25, ±.5, ±1-level
-    ///     steps — see DifficultyAdjustment) onto the tier list vocabulary. The two
-    ///     extreme vote bands collapse into Overrated/Underrated, so legacy folders
-    ///     read in exactly the same terms as Phoenix ones.
-    /// </summary>
     private static TierListCategory CategoryFor(double? delta)
     {
         return delta switch

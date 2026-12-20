@@ -1,6 +1,5 @@
 ﻿namespace ScoreTracker.OfficialMirror.Contracts;
 
-/// <summary>One chart's mirrored official board, in place order.</summary>
 [ExcludeFromCodeCoverage]
 public sealed record OfficialChartBoardRecord(DateTimeOffset AsOf,
     IReadOnlyList<OfficialChartBoardEntryRecord> Entries);

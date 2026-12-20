@@ -4,15 +4,6 @@ using Xunit.Abstractions;
 
 namespace ScoreTracker.ExplorationTests.LiveSite;
 
-/// <summary>
-///     Phoenix 2 import-path canaries plus the page-snapshot instrument. The canaries mirror
-///     <see cref="PiuGameLiveSiteTests" /> for the piugame.com host and the redesigned
-///     my_page shapes (dated best cards, judgement tables); they go red the day the Phoenix 2
-///     site drifts. The snapshot instrument dumps the raw pages — Phoenix 1 equivalents
-///     included — to %TEMP%\p2-importer-recon (override with PIU_RECON_DUMP_DIR) for offline
-///     shape diffing whenever the canaries do go red.
-///     <para>All facts share one Phoenix 2 login through the fixture.</para>
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed class Phoenix2ImporterReconTests : IClassFixture<PiuGameSessionFixture>
 {
@@ -55,8 +46,6 @@ public sealed class Phoenix2ImporterReconTests : IClassFixture<PiuGameSessionFix
     [LiveSiteFact]
     public async Task Phoenix2_best_scores_parse_dated_and_newest_first()
     {
-        // The redesigned my_best_score page: every card carries a saved datetime and the
-        // list sorts newest-first — the incremental import's cutoff depends on both.
         var client = await _fixture.GetAuthenticatedPhoenix2Client(CancellationToken.None);
 
         var result = await _fixture.Api.GetBestScores(MixEnum.Phoenix2, client, 1, CancellationToken.None);
@@ -69,7 +58,6 @@ public sealed class Phoenix2ImporterReconTests : IClassFixture<PiuGameSessionFix
         });
         Assert.Equal(result.Scores.Select(s => s.RecordedAt!.Value).OrderByDescending(d => d),
             result.Scores.Select(s => s.RecordedAt!.Value));
-        // A page of all-SinglePerformance is the chart-type regex silently failing.
         Assert.Contains(result.Scores, s => s.ChartType != ChartType.SinglePerformance);
         Assert.All(result.Scores.Where(s => !s.IsBroken), s => Assert.NotNull(s.Plate));
         Assert.All(result.Scores.Where(s => s.IsBroken), s => Assert.Null(s.Plate));
@@ -78,8 +66,6 @@ public sealed class Phoenix2ImporterReconTests : IClassFixture<PiuGameSessionFix
     [LiveSiteFact]
     public async Task Phoenix2_recent_scores_parse_with_judgements_and_dates()
     {
-        // Requires at least one recent (non-stage-break) play on the account — the parser
-        // drops unparseable cards silently, so empty-when-you-played-recently means breakage.
         var client = await _fixture.GetAuthenticatedPhoenix2Client(CancellationToken.None);
 
         var recents = (await _fixture.Api.GetRecentScores(MixEnum.Phoenix2, client, CancellationToken.None))

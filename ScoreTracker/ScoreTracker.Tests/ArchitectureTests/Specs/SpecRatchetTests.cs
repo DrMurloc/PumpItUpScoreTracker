@@ -1,0 +1,107 @@
+using System;
+using System.Linq;
+using Xunit;
+
+namespace ScoreTracker.Tests.ArchitectureTests.Specs;
+
+/// <summary>
+///     The specs keep the shape docs/SPECS.md gives them and nothing a public repo must not carry. Specs win
+///     (docs/SPECS.md): they are the record of what each feature must do, read by people and by every change
+///     that touches the feature, so a spec that drifts from its own grammar stops being checkable, and a spec
+///     that names a host, a key or a player's address publishes it.
+///     <para>
+///         Shape: one title, a Purpose and Requirements; each requirement's statement says MUST or SHALL and
+///         never SHOULD or MAY; each scenario has one WHEN and at least one THEN; no Status or Out lines; at most
+///         30 requirements. Front matter holds a prefix and, optionally, claims (routes, api, jobs, discord,
+///         events), and nothing else. Identity: every ID is unique and takes its spec's prefix; a prefix is two
+///         to eight capitals or digits starting with a letter, declared by one spec, never reserved or retired;
+///         a removed ID never comes back; a surface is claimed by one spec; an ID a spec mentions is live, and
+///         so is the ID every <c>Verifies</c> trait names. The index lists exactly the specs on disk. The rules
+///         are <c>SpecLint</c>'s, which are the spec-extraction skill's <c>speclint.py</c> ERROR rules; keep the
+///         two in step.
+///     </para>
+/// </summary>
+public sealed class SpecRatchetTests
+{
+    private static readonly Lazy<SpecTree> Tree = new(SpecTree.OnDisk);
+
+    [Fact]
+    public void EverySpecHasTheShapeSpecsMdGives()
+    {
+        var tree = Tree.Value;
+        Assert.True(tree.Specs.Count > 0, "no spec found under docs/specs - the walk read nothing");
+        Assert.True(tree.Specs.Sum(s => s.Requirements.Count) >= tree.Specs.Count,
+            "fewer requirements than specs - the reader is missing them");
+        AssertNone("shape", "Fix the spec to the shape docs/SPECS.md gives.");
+    }
+
+    [Fact]
+    public void NoSpecCarriesWhatAPublicRepoMustNot()
+    {
+        AssertNone("safety",
+            "This repo is public: use example.com addresses and invented players, and never a host, key, id or pull request number.");
+    }
+
+    [Fact]
+    public void EveryRequirementIdIsUniqueAndTakesItsSpecsPrefix()
+    {
+        AssertNone("ids", "An ID is <PREFIX>-<NNN> on its spec's prefix, and never changes once committed.");
+    }
+
+    [Fact]
+    public void EveryPrefixIsDeclaredOnce()
+    {
+        AssertNone("prefixes", "Each spec declares its own prefix: two to eight capitals or digits, not reserved.");
+    }
+
+    [Fact]
+    public void NoRemovedIdentifierIsUsedAgain()
+    {
+        AssertNone("removed", "The index's Removed register holds IDs and prefixes that never come back.");
+    }
+
+    [Fact]
+    public void EverySurfaceIsClaimedOnce()
+    {
+        AssertNone("claims", "A route, endpoint, job, Discord surface or event belongs to one spec.");
+    }
+
+    [Fact]
+    public void EveryIdASpecMentionsIsALiveRequirement()
+    {
+        AssertNone("mentions", "Cite a requirement that exists, or drop the citation.");
+    }
+
+    [Fact]
+    public void EveryVerifiesTraitNamesALiveRequirement()
+    {
+        var files = VerifiesTraits.TestFiles();
+        Assert.True(files.Count > 0, "no test file found - the walk read nothing");
+        var (named, malformed) = VerifiesTraits.Scan(files.Select(f => (f, SourceTree.ReadAllText(f))));
+        Assert.True(named.Count > 0, "no Verifies trait found in the test suites - the scan read nothing");
+        var live = Tree.Value.LiveIds;
+        var dead = named.Where(n => !live.Contains(n.Id)).Select(n => $"{n.File}: {n.Id} names no live requirement");
+        var problems = malformed.Concat(dead).ToList();
+        Assert.True(problems.Count == 0,
+            "A Verifies trait names a requirement in docs/specs as a plain \"<PREFIX>-<NNN>\" literal:\n" +
+            string.Join("\n", problems));
+    }
+
+    [Fact]
+    public void TheIndexListsExactlyTheSpecsOnDisk()
+    {
+        AssertNone("index", "docs/specs/README.md lists every spec with its prefix, and keeps a ## Removed register.");
+    }
+
+    [Fact]
+    public void OnlySpecsAndTheIndexSitUnderDocsSpecs()
+    {
+        AssertNone("layout", "docs/specs holds the README and <context>/<feature>.md specs only.");
+    }
+
+    private static void AssertNone(string rule, string advice)
+    {
+        var found = Tree.Value.Violations().Where(v => v.Rule == rule).ToList();
+        Assert.True(found.Count == 0, advice + "\n" + string.Join("\n", found));
+    }
+}

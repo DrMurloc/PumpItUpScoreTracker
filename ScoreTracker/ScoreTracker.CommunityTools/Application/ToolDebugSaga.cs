@@ -7,10 +7,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.CommunityTools.Application;
 
-/// <summary>
-///     The two things that actually save a maker time: fire a real delivery on demand, and re-send
-///     one that failed. The third — the signature echo — is a read and lives on the console saga.
-/// </summary>
 internal sealed class ToolDebugSaga :
     IRequestHandler<SendTestDeliveryCommand>,
     IRequestHandler<ReplayDeliveryCommand, bool>
@@ -50,8 +46,6 @@ internal sealed class ToolDebugSaga :
             ? await BuildChanges(request, me, cancellationToken)
             : Array.Empty<DeliveryPayload.Change>();
 
-        // The player is always the maker's own account. A test can never carry another player's
-        // scores, whatever the maker asks for.
         var player = new DeliveryPayload.PlayerBlock(request.Mix.ToString(),
             DeliveryPayload.ScoringModelOf(request.Mix), me, user.Name.ToString(),
             user.GameTag?.ToString());
@@ -65,24 +59,16 @@ internal sealed class ToolDebugSaga :
         await Owned(request.ToolId, cancellationToken);
 
         var delivery = await _deliveries.Get(request.DeliveryRowId, cancellationToken);
-        // Aged out, or a session delivery whose body was never written. Either way there is nothing
-        // to re-send, and saying so beats pretending it worked.
         if (delivery is null || delivery.ToolId != request.ToolId || delivery.Body is null) return false;
 
         return await _dispatcher.Attempt(delivery.Id, cancellationToken);
     }
 
-    /// <summary>
-    ///     Real scores where possible. A maker is a player too, so their own last import is the most
-    ///     realistic body available and costs one query — a synthetic batch is the fallback for
-    ///     someone who would rather not use their own data, or who wants a specific size.
-    /// </summary>
     private async Task<IReadOnlyList<DeliveryPayload.Change>> BuildChanges(SendTestDeliveryCommand request,
         Guid userId, CancellationToken cancellationToken)
     {
         if (request.UseMyLastImport)
         {
-            // Through the published IScoreReader port — a vertical does not reference ScoreLedger.
             var mine = (await _scores.GetBestScores(request.Mix, userId, cancellationToken))
                 .OrderByDescending(r => r.RecordedDate)
                 .Take(Math.Min(WebhookDeliverySaga.MaxChangesPerDelivery, 25))

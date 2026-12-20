@@ -3,12 +3,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     Pins the forward score formula to the machine's own answers. Every golden row below is a
-///     real judgement-carrying record imported from the official site, chosen so the raw value
-///     falls between two integers — the rows that distinguish flooring from ceiling. The game
-///     floors: each of these scores is exactly the floored value and one below the ceiled one.
-/// </summary>
 public sealed class ScoreScreenTests
 {
     [Theory]
@@ -20,6 +14,7 @@ public sealed class ScoreScreenTests
     [InlineData(915, 9, 3, 0, 5, 466, 985_756)]
     [InlineData(996, 23, 5, 2, 4, 475, 978_951)]
     [InlineData(1004, 9, 0, 0, 10, 415, 983_800)]
+    [Trait("Verifies", "PSCALC-001")]
     public void ScoresFloorTheWayTheMachineDoes(int perfects, int greats, int goods, int bads, int misses,
         int maxCombo, int machineScore)
     {
@@ -29,6 +24,7 @@ public sealed class ScoreScreenTests
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-001")]
     public void APerfectPlayIsExactlyOneMillion()
     {
         var screen = new ScoreScreen(1200, 0, 0, 0, 0, 1200);
@@ -37,16 +33,16 @@ public sealed class ScoreScreenTests
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-001")]
     public void AnAllGoodPlayScoresJustUnderTwoHundredThousand()
     {
-        // The good-spam floor: goods keep the run alive without advancing the combo, so the
-        // combo term contributes nothing and the score is 0.995 x 0.2 of a million, floored.
         var screen = new ScoreScreen(0, 0, 500, 0, 0, 0);
 
         Assert.Equal(199_000, (int)screen.CalculatePhoenixScore);
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-001")]
     public void AnEmptyScreenIsInvalidAndScoresZero()
     {
         var screen = new ScoreScreen(0, 0, 0, 0, 0, 0);

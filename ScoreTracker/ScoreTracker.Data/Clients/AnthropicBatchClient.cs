@@ -10,23 +10,8 @@ using ScoreTracker.Domain.SecondaryPorts;
 
 namespace ScoreTracker.Data.Clients
 {
-    /// <summary>
-    ///     The Claude Batch API behind <see cref="ILanguageModelBatchClient" />. Batched requests
-    ///     bill at half the synchronous rate and finish within a day; results are correlated by
-    ///     custom id because they return unordered.
-    ///     <para>
-    ///         Thinking is disabled on every request — it bills at the output rate, and for a
-    ///         translation-sized job it is most of the cost for none of the value. Disabling is
-    ///         valid on every current model, unlike the effort field, so the client stays
-    ///         model-agnostic and the model id remains the caller's choice.
-    ///     </para>
-    /// </summary>
     public sealed class AnthropicBatchClient : ILanguageModelBatchClient
     {
-        /// <summary>
-        ///     Headroom for a multi-locale JSON response where part of it is Korean, which
-        ///     tokenizes far worse than Latin script.
-        /// </summary>
         private const int MaxTokens = 4096;
 
         private readonly ClaudeApiConfiguration _configuration;
@@ -53,8 +38,6 @@ namespace ScoreTracker.Data.Clients
         {
             var batch = await Client().Messages.Batches.Retrieve(batchId, cancellationToken: cancellationToken);
 
-            // Compared through the implicit string conversion, not ToString(): the status wrapper
-            // serializes itself, so ToString() hands back "ended" with the quotes still attached.
             return new LanguageModelBatchStatus(batch.ID,
                 batch.ProcessingStatus == "ended",
                 batch.RequestCounts.Succeeded,

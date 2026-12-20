@@ -126,15 +126,8 @@ internal sealed class TierListSaga : IConsumer<ChartDifficultyUpdatedEvent>,
     public async Task Consume(ConsumeContext<ProcessPassTierListCommand> context)
     {
         var mix = context.Message.Mix;
-        // Levels 10 through 29 — DifficultyLevel.Max. The peer group guards below stop reaching
-        // above 29 for the upper folders rather than the loop stopping short of them.
-        // The types this mix has, minus co-op, which the loop below walks by player count.
-        // RISE's doubles folder is half-doubles, so that is what gets a folder here.
         var folderTypes = MixProfiles.For(mix).ChartTypes
             .Where(t => t.Category() != ChartTypeCategory.CoOp).ToArray();
-        // A mix with difficulty titles groups passers by their highest one, reading activity per
-        // title level; a mix without them groups passers by competitive level against the mix's
-        // active players, read once here.
         var byDifficultyTitle = TitleLists.HasDifficultyTitles(mix);
         var activePlayers = byDifficultyTitle
             ? new HashSet<Guid>()
@@ -186,11 +179,6 @@ internal sealed class TierListSaga : IConsumer<ChartDifficultyUpdatedEvent>,
                         "Scores", weights);
                 await _tierLists.SaveEntries(mix, results, context.CancellationToken);
 
-                // Materialized population variance (tier-lists overhaul C1, design doc §6
-                // Tier 1): per-chart score stddev over comparable players — the same
-                // ±2-levels-of-the-folder band the page-side variance used. Readers apply
-                // their own minimum-count rule; below two scores nothing is computable.
-                // stats[u] = level + .5 - competitiveLevel, so |comp - level| < 2 ⇔ |.5 - stats[u]| < 2.
                 var comparableScores = new Dictionary<Guid, List<int>>();
                 foreach (var (userId, userScores) in allPhoenixScores)
                 {
@@ -210,10 +198,6 @@ internal sealed class TierListSaga : IConsumer<ChartDifficultyUpdatedEvent>,
                 if (statEntries.Any())
                     await _chartStats.SaveStats(mix, statEntries, context.CancellationToken);
 
-                // Round 7: folder pass-count histograms per half-level competitive bucket —
-                // powers the "Folder Passes vs Similar Players" strip bar. Everyone with a
-                // record in the folder counts (a broken attempt is 0 passes); read-time
-                // merges of neighboring buckets reproduce the ±0.5 similar-players window.
                 var passBuckets = folderRecords
                     .GroupBy(r => r.UserId)
                     .Select(g => (Bucket: (int)Math.Round(playerLevels[g.Key] * 2),
@@ -227,12 +211,6 @@ internal sealed class TierListSaga : IConsumer<ChartDifficultyUpdatedEvent>,
             }
     }
 
-    /// <summary>
-    ///     The Speed tier list (docs/design/chart-identity.md §2): every folder's charts banded
-    ///     against their own folder's notes-per-second spread. The measurement comes from the
-    ///     banked step analysis through Catalog's published contract — this vertical never
-    ///     reads another's tables — and a chart piucenter has nothing for simply is not banded.
-    /// </summary>
     public async Task Consume(ConsumeContext<ProcessSpeedTierListCommand> context)
     {
         var mix = context.Message.Mix;
@@ -411,12 +389,6 @@ internal sealed class TierListSaga : IConsumer<ChartDifficultyUpdatedEvent>,
         await _tierLists.SaveEntries(mix, result, cancellationToken);
     }
 
-    /// <summary>
-    ///     The community Pass list for one folder of a mix with difficulty titles: passers are
-    ///     grouped by their highest difficulty title, three levels below the folder through three
-    ///     above it, and each unbroken pass adds its group's weight. The groups at or below the
-    ///     folder hold only active players.
-    /// </summary>
     private async Task ProcessPassTierListByDifficultyTitle(MixEnum mix, DifficultyLevel level, ChartType chartType,
         CancellationToken cancellationToken)
     {
@@ -453,12 +425,6 @@ internal sealed class TierListSaga : IConsumer<ChartDifficultyUpdatedEvent>,
         await _tierLists.SaveEntries(mix, result, cancellationToken);
     }
 
-    /// <summary>
-    ///     The community Pass list for one folder of a mix without difficulty titles: every unbroken
-    ///     pass in it, weighted by where the passer's competitive level for the chart type sits
-    ///     against the folder (<see cref="PassPeerWeights" />). A chart nobody counted for sums to
-    ///     zero and is saved unrecorded.
-    /// </summary>
     private async Task ProcessPassTierListByCompetitiveLevel(MixEnum mix, DifficultyLevel level, ChartType chartType,
         IReadOnlySet<Guid> activePlayers, CancellationToken cancellationToken)
     {
@@ -478,7 +444,6 @@ internal sealed class TierListSaga : IConsumer<ChartDifficultyUpdatedEvent>,
         var chartSums = charts.ToDictionary(c => c.Id, c => 0);
         foreach (var (userId, record) in passes)
         {
-            // A passer with no stats row has no level to place them by, so they count nothing.
             if (!chartSums.ContainsKey(record.ChartId) ||
                 !competitiveLevels.TryGetValue(userId, out var competitiveLevel)) continue;
             chartSums[record.ChartId] +=
@@ -489,22 +454,8 @@ internal sealed class TierListSaga : IConsumer<ChartDifficultyUpdatedEvent>,
             cancellationToken);
     }
 
-    // --- The PUMBILITY tier lists (docs/design/pumbility-tier-list.md) -----------------------
-    // For every folder and every peer group, how many of that peer group's top-50 pools hold each
-    // chart. Pools are built once per chart type from a level-by-level bulk read rather than
-    // per-player — the alternative is roughly three thousand round trips for a job that only
-    // ever wants every pool at once.
-
-    /// <summary>The list name the blend reads the PUMBILITY source under.</summary>
     internal const string PumbilityListName = "PUMBILITY";
 
-    /// <summary>
-    ///     Folders the PUMBILITY lists are written for. Matches the pass job's range: Phoenix 2
-    ///     prices everything below 10 at zero, and no folder under it has ever been browsed as a
-    ///     tier list. Pools themselves are built from every level, so a low chart that does
-    ///     reach someone's top 50 still displaces correctly — it just never gets a folder of
-    ///     its own.
-    /// </summary>
     private static readonly int LowestPumbilityFolder = (int)PeerGroup.PumbilityPoolFloor;
 
     public async Task Consume(ConsumeContext<ProcessPumbilityTierListCommand> context)
@@ -515,10 +466,6 @@ internal sealed class TierListSaga : IConsumer<ChartDifficultyUpdatedEvent>,
         var allCharts = (await _chartRepository.GetCharts(mix, cancellationToken: cancellationToken))
             .ToDictionary(c => c.Id);
 
-        // One read of the scores serves both products: the per-type pools the tier lists count
-        // over, and the merged Singles+Doubles pools the population composition is built from —
-        // the latter being the pool a player's total and title rung actually come from
-        // (docs/design/pumbility-calculator.md D10).
         var ratedByType = new Dictionary<ChartType, IReadOnlyDictionary<Guid, List<RatedChart>>>();
         foreach (var chartType in PumbilityPools.TypesOn(mix))
         {
@@ -540,14 +487,8 @@ internal sealed class TierListSaga : IConsumer<ChartDifficultyUpdatedEvent>,
                 {
                     var counts = folderCharts.ToDictionary(id => id,
                         id => holders.TryGetValue(id, out var who) ? who.Count(members.Contains) : 0);
-                    // A peer group whose pools reach nothing here does not get a row set. Writing a
-                    // full folder of zeros for every peer group that cannot reach it would be most
-                    // of the table — a peer group only covers a three-to-four level band.
                     if (counts.Values.Sum() == 0) continue;
 
-                    // Counted over every member, the reader included when they are one: the list is
-                    // one per peer group, and a player is never one of their own peers, so the
-                    // Phoenix 1 reader takes their own pool back out at read time (TierListBlendBuilder).
                     byPeerKey[peerKey] = new PumbilityTierListFolder(TierListProcessor
                         .ProcessIntoLogScaledTierList(PumbilityListName, counts)
                         .Select(e => new PumbilityTierListRecord(e.ChartId, counts[e.ChartId], e.Category, e.Order))
@@ -562,12 +503,6 @@ internal sealed class TierListSaga : IConsumer<ChartDifficultyUpdatedEvent>,
         await _composition.Save(BuildComposition(mix, ratedByType.Values), cancellationToken);
     }
 
-    /// <summary>
-    ///     Every player's charts of one type, priced by the mix's own PUMBILITY formula and split
-    ///     into the parts the population section sums. Read level by level because that is the
-    ///     bulk shape the score store offers. Charts worth nothing (broken, sub-10, excluded types)
-    ///     are left out here, so a pool can only ever hold contributing charts.
-    /// </summary>
     private async Task<IReadOnlyDictionary<Guid, List<RatedChart>>> RateCharts(MixEnum mix, ChartType chartType,
         IReadOnlyDictionary<Guid, Chart> allCharts, ScoringConfiguration scoring,
         CancellationToken cancellationToken)
@@ -590,16 +525,6 @@ internal sealed class TierListSaga : IConsumer<ChartDifficultyUpdatedEvent>,
         return rated;
     }
 
-    /// <summary>
-    ///     Every player's top-50 for one chart type, through the one definition of a pool
-    ///     (<see cref="PumbilityPeers.TopPool" />) so the writer and the reader cannot disagree
-    ///     about what one is. Only full pools count. A player with thirty charts has a low total
-    ///     because they have played thirty charts, not because they are weak, and letting that
-    ///     stand puts them in a peer group of genuinely weaker players — which is exactly what a
-    ///     mix with no score volume yet produces for everyone. It also keeps Phoenix 2 dark until
-    ///     its pools are real, and lights it up on its own as they fill
-    ///     (docs/design/pumbility-tier-list.md §8).
-    /// </summary>
     private static IReadOnlyDictionary<Guid, IReadOnlySet<Guid>> PoolsFrom(
         IReadOnlyDictionary<Guid, List<RatedChart>> rated)
     {
@@ -610,12 +535,6 @@ internal sealed class TierListSaga : IConsumer<ChartDifficultyUpdatedEvent>,
         return pools;
     }
 
-    /// <summary>
-    ///     The population composition: every player's merged Singles+Doubles top-50 — the pool their
-    ///     total and title rung come from — accumulated per band. The same full-pool gate applies,
-    ///     to the merged fifty: a player short of fifty contributing charts across both types has
-    ///     no pool to be counted in yet.
-    /// </summary>
     private PumbilityPoolCompositionRecord BuildComposition(MixEnum mix,
         IEnumerable<IReadOnlyDictionary<Guid, List<RatedChart>>> ratedByType)
     {
@@ -638,7 +557,6 @@ internal sealed class TierListSaga : IConsumer<ChartDifficultyUpdatedEvent>,
         return charts.OrderByDescending(c => c.Rating).Take(PumbilityPeers.PoolSize).ToArray();
     }
 
-    /// <summary>Which of a folder's charts each player pools, inverted so a count is one scan.</summary>
     private static IReadOnlyDictionary<Guid, IReadOnlyList<Guid>> HoldersByChart(
         IReadOnlyDictionary<Guid, IReadOnlySet<Guid>> pools)
     {
@@ -653,13 +571,6 @@ internal sealed class TierListSaga : IConsumer<ChartDifficultyUpdatedEvent>,
         return holders.ToDictionary(kv => kv.Key, kv => (IReadOnlyList<Guid>)kv.Value);
     }
 
-    /// <summary>
-    ///     The peer groups to count over, plus the community group that is every player at once.
-    ///     Phoenix 1 groups by the level of a player's highest difficulty title. A mix on Phoenix
-    ///     2's rules writes the community group alone: its personalized lens is a window around the
-    ///     viewer's own pool of the type, per viewer, which the projector answers at request time
-    ///     (docs/design/pumbility-tier-list.md §5, D55) and nothing materializes.
-    /// </summary>
     private async Task<IReadOnlyDictionary<string, IReadOnlySet<Guid>>> ResolvePeers(MixEnum mix,
         ChartType chartType, IReadOnlyDictionary<Guid, IReadOnlySet<Guid>> pools,
         CancellationToken cancellationToken)
@@ -682,6 +593,5 @@ internal sealed class TierListSaga : IConsumer<ChartDifficultyUpdatedEvent>,
         return peerGroups;
     }
 
-    /// <summary>One priced chart of a player's, with the composition's view of it alongside the rating.</summary>
     private sealed record RatedChart(Guid ChartId, double Rating, PooledChart Pooled);
 }

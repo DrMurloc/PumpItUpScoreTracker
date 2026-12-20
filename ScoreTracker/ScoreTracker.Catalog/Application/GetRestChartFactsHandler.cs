@@ -8,17 +8,6 @@ using ScoreTracker.SharedKernel.Models;
 
 namespace ScoreTracker.Catalog.Application;
 
-/// <summary>
-///     D29's five tests, run inside Catalog because they are questions about charts. A rest chart is
-///     rest relative to its own folder — mix, chart type and level — so the handler reads the whole
-///     folder of every chart asked about, builds the distributions once, and answers from them. A
-///     folder is at most a couple of hundred charts, so the pass is in memory.
-///     <para>
-///         The rule never leaves the vertical: consumers get the verdict and the measurements behind
-///         it, not the thresholds. That is what stops the Planner and any later reader from drifting
-///         apart about the same chart.
-///     </para>
-/// </summary>
 internal sealed class GetRestChartFactsHandler : IRequestHandler<GetRestChartFactsQuery, IReadOnlyList<RestChartFacts>>
 {
     private readonly IChartRepository _charts;
@@ -43,7 +32,6 @@ internal sealed class GetRestChartFactsHandler : IRequestHandler<GetRestChartFac
             .ToHashSet();
         if (folders.Count == 0) return Array.Empty<RestChartFacts>();
 
-        // Every chart in every folder touched: the distributions are what the rule reads against.
         var inFolders = all.Where(c => folders.Contains((c.Type, (int)c.Level))).ToArray();
         var metrics = (await _metrics.GetMetrics(inFolders.Select(c => c.Id), PiuCenterMetrics.Source,
                 cancellationToken))
@@ -96,11 +84,6 @@ internal sealed class GetRestChartFactsHandler : IRequestHandler<GetRestChartFac
             m.CruxPercentile,
             m.CruxPercentile <= RestChartRule.MaxCruxPercentile);
 
-    /// <summary>
-    ///     The chart's own measurements, before it knows anything about its folder. Null when the
-    ///     analysis is missing or cannot be turned into a rate — a chart with no duration or no note
-    ///     count has nothing to divide by, and guessing is worse than being absent.
-    /// </summary>
     private static RestChartMeasures? Raw(Chart chart,
         IReadOnlyDictionary<Guid, Dictionary<string, double>> metrics)
     {
@@ -117,8 +100,6 @@ internal sealed class GetRestChartFactsHandler : IRequestHandler<GetRestChartFac
         return new RestChartMeasures(
             taps / seconds,
             0,
-            // Hold share is judgements held rather than stepped; a chart with more tap rows than
-            // notes is a data mismatch, not a chart with negative holds.
             Math.Max(0, (notes - taps) / notes),
             0,
             Badge("twist_over90") + Badge("twist_far"),

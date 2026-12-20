@@ -6,11 +6,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Domain.Models.Titles.Phoenix2;
 
-/// <summary>
-///     A title list that is a mix's three PUMBILITY ladders and nothing else — no chart titles, no
-///     boss breakers, no folder titles. Both RISE mixes keep their titles against one
-///     (docs/design/rise.md D28), each on its own ladders' thresholds (<see cref="PumbilityLadders" />).
-/// </summary>
 public sealed class PumbilityLadderTitleList : IPhoenixTitleList
 {
     private readonly IReadOnlyDictionary<Name, PhoenixTitle> _lookup;

@@ -36,6 +36,7 @@ public sealed class SessionModeNeverPersistsBodyTests
     }
 
     [Fact]
+    [Trait("Verifies", "PGSESS-008")]
     public void SessionDeliveryImplementationsCannotReachDeliveryPersistence()
     {
         var implementations = CommunityTools.GetTypes()
@@ -69,6 +70,7 @@ public sealed class SessionModeNeverPersistsBodyTests
     ///     that way looks guarded and persists in plaintext.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "PGSESS-008")]
     public void NoCommunityToolsEntityCanHoldASession()
     {
         var violations = CommunityTools.GetTypes()

@@ -2,12 +2,6 @@ using System.Text;
 
 namespace ScoreTracker.OfficialMirror.Domain;
 
-/// <summary>
-///     What a failed run stores for the admin page: each exception's type and message, outermost
-///     first, then only the stack frames from this codebase. The column holds 2,000 characters, and a
-///     raw stack spends them on framework frames before it reaches the line that names the failing
-///     query.
-/// </summary>
 internal static class FailureText
 {
     public static string Of(Exception exception)

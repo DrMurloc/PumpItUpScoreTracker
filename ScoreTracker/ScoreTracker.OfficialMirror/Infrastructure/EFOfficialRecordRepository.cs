@@ -19,7 +19,6 @@ internal sealed class EFOfficialRecordRepository : IOfficialRecordRepository
     {
         await using var database = await _factory.CreateDbContextAsync(ct);
         var mixId = MixIds.For(mix);
-        // Board records carry no mix column — scope through the board dimension.
         return await database.Set<OfficialBoardRecordEntity>()
             .Join(database.Set<OfficialLeaderboardEntity>().Where(b => b.MixId == mixId),
                 r => r.LeaderboardId, b => b.Id,
@@ -68,9 +67,6 @@ internal sealed class EFOfficialRecordRepository : IOfficialRecordRepository
     {
         await using var database = await _factory.CreateDbContextAsync(ct);
         var mixId = MixIds.For(mix);
-        // ChartId is mix-agnostic, so the other mixes' board records collapse to one
-        // best-ever band per chart — each source score banded in ITS mix's grade table,
-        // because the sub-AAA floors differ per mix. Folders match on nominal (type, level).
         var chartRows = await database.Set<OfficialBoardRecordEntity>()
             .Join(database.Set<OfficialLeaderboardEntity>()
                     .Where(b => b.MixId != mixId && b.ChartId != null),

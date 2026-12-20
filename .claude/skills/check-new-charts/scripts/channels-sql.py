@@ -108,7 +108,7 @@ def section(rows, left_out):
     left = f'\n-- Left out, no row written:{outs}' if left_out else ''
     return f"""-- ===================================================================== Phoenix 2 channels
 -- Each song's channel is the Category its update notice prints, else the step-chart playlist its videos sit
--- in (docs/design/song-channels.md §6). A song that is not on Phoenix 2 is skipped and listed; a song that
+-- in. A song that is not on Phoenix 2 is skipped and listed; a song that
 -- already has a channel keeps it and is listed.{left}
 DECLARE @Channels TABLE ([Name] nvarchar(128) NOT NULL, [AltName] nvarchar(128) NULL, [Channel] nvarchar(16) NOT NULL);
 INSERT INTO @Channels ([Name], [AltName], [Channel]) VALUES

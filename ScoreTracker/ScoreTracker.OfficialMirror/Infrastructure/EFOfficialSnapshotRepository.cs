@@ -49,7 +49,6 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
 
     public async Task MarkFailed(int snapshotId, string error, CancellationToken ct)
     {
-        // Truncated to the column so a novel-length stack trace can't fail the failure write.
         var stored = error.Length > 2000 ? error[..2000] : error;
         await using var database = await _factory.CreateDbContextAsync(ct);
         await database.Set<OfficialLeaderboardSnapshotEntity>()
@@ -193,8 +192,6 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
     {
         if (players.Count == 0) return Array.Empty<PlayerDimension>();
 
-        // Tags normalize at the storage seam so both scrape shapes ("TAG#1" and "TAG #1")
-        // land on one player row; duplicates collapse to the entry that carries an avatar.
         var normalized = players
             .Select(p => (Username: OfficialPlayerTag.Normalize(p.Username), p.Avatar))
             .GroupBy(p => p.Username, StringComparer.OrdinalIgnoreCase)
@@ -241,7 +238,6 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
         return result;
     }
 
-    /// <summary>Players per seen-set query; each one is a seek on the (PlayerId, SnapshotId) index.</summary>
     private const int SeenChunk = 500;
 
     public async Task<IReadOnlySet<int>> GetSeenPlayerIds(MixEnum mix, int beforeSnapshotId, PlacementScope scope,
@@ -273,22 +269,12 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
             .Select(ToPlayer).ToArray();
     }
 
-    /// <summary>
-    ///     Rows per SaveChanges. The sweep calls this once per board and never notices, but the
-    ///     supplemented roll-up hands over a whole mix at once — nearly 200,000 rows on Phoenix
-    ///     — and one tracked transaction that size does not complete. A fresh context per batch
-    ///     keeps change tracking linear rather than quadratic.
-    /// </summary>
     private const int WriteBatch = 2000;
 
     public async Task WritePlacements(int snapshotId, IReadOnlyCollection<PlacementRow> rows, CancellationToken ct)
     {
         if (rows.Count == 0) return;
 
-        // Batching gives up atomicity across the whole write, which is safe here: an unsealed
-        // snapshot is invisible until the sweep seals it, and a roll-up clears its own
-        // supplemented rows before writing, so a half-finished run is replaced rather than
-        // merged into.
         foreach (var batch in rows.Chunk(WriteBatch))
         {
             await using var database = await _factory.CreateDbContextAsync(ct);
@@ -306,11 +292,6 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
         }
     }
 
-    /// <summary>
-    ///     The one place the supplemented filter is written. Every placement read in this
-    ///     class routes through it, so a new read cannot forget the predicate — it has to
-    ///     take a <see cref="PlacementScope" /> to compile, and the scope has no default.
-    /// </summary>
     private static IQueryable<OfficialLeaderboardPlacementEntity> Scoped(
         IQueryable<OfficialLeaderboardPlacementEntity> placements, PlacementScope scope) =>
         scope == PlacementScope.OfficialOnly ? placements.Where(p => !p.IsSupplemented) : placements;
@@ -330,8 +311,6 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
     {
         await using var database = await _factory.CreateDbContextAsync(ct);
         var mixId = MixIds.For(mix);
-        // One snapshot is a range of the clustered key. Grouped so a chart the sweep saw under two
-        // board names, or a player a board lists twice, still reads as one row per player per chart.
         return await (
                 from placement in Scoped(database.Set<OfficialLeaderboardPlacementEntity>(), scope)
                 join board in database.Set<OfficialLeaderboardEntity>()
@@ -431,7 +410,6 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
 
     public async Task<PlayerDimension?> GetPlayerByUsername(MixEnum mix, string username, CancellationToken ct)
     {
-        // Lookups accept either scrape shape — storage holds the normalized tag.
         var tag = OfficialPlayerTag.Normalize(username);
         await using var database = await _factory.CreateDbContextAsync(ct);
         var mixId = MixIds.For(mix);
@@ -444,10 +422,6 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
     {
         await using var database = await _factory.CreateDbContextAsync(ct);
         var mixId = MixIds.For(mix);
-        // The same rule as the bulk read: where an account still owns two rows in a mix, the one
-        // the crawl saw most recently is the tag in use. Unordered, SQL Server hands back
-        // whichever it likes — typically the older row — and the single and bulk reads disagreed
-        // about one player's tag.
         var entity = await database.Set<OfficialPlayerEntity>()
             .Where(p => p.MixId == mixId && p.UserId == userId)
             .OrderByDescending(p => p.LastSeenAt)
@@ -503,12 +477,6 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
         if (string.IsNullOrWhiteSpace(term) || take <= 0) return Array.Empty<OfficialPlayerRecord>();
 
         await using var database = await _factory.CreateDbContextAsync(ct);
-        // Player-first with an EXISTS, not placements-first with a DISTINCT. The placement table
-        // holds every board position in the snapshot and the player dimension holds one row per
-        // tag, so filtering the dimension by name and then testing membership reads orders of
-        // magnitude fewer rows than de-duplicating the join's output.
-        // Match rank in the ORDER BY: an exact tag, then a prefix, then anything containing the
-        // term — a one-letter tag has to come first for a one-letter term.
         var rows = await database.Set<OfficialPlayerEntity>()
             .Where(x => x.Username.Contains(term))
             .Where(x => database.Set<OfficialLeaderboardPlacementEntity>()
@@ -542,7 +510,6 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
         IReadOnlyCollection<string> usernames, CancellationToken ct)
     {
         if (usernames.Count == 0) return Array.Empty<PlayerDimension>();
-        // Lookups accept either scrape shape — storage holds the normalized tag.
         var tags = usernames.Select(OfficialPlayerTag.Normalize).Distinct().ToArray();
         await using var database = await _factory.CreateDbContextAsync(ct);
         var mixId = MixIds.For(mix);
@@ -572,10 +539,6 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
         PlacementScope scope, CancellationToken ct)
     {
         await using var database = await _factory.CreateDbContextAsync(ct);
-        // The board dimension carries the chart's type and level, so the catalog is never joined:
-        // the mirror already wrote down what it swept. Every type and level the boards hold: the
-        // caller answers a chart dialog as well as a pool, and a CO-OP chart has a board and no pool.
-        // Grouped so a player a board lists twice still reads as one score per chart.
         var rows = await Scoped(database.Set<OfficialLeaderboardPlacementEntity>(), scope)
             .Where(p => p.SnapshotId == snapshotId)
             .Join(database.Set<OfficialLeaderboardEntity>()
@@ -593,7 +556,6 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
             })
             .ToArrayAsync(ct);
 
-        // A board whose type this build has never heard of is dropped rather than guessed at.
         return rows
             .Where(r => Enum.TryParse<ChartType>(r.ChartType, out _))
             .Select(r => new BoardChartScoreRow(r.PlayerId, r.ChartId, r.Level, r.Score,
@@ -640,8 +602,6 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
         CancellationToken ct)
     {
         await using var database = await _factory.CreateDbContextAsync(ct);
-        // Ordering must happen over the anonymous projection — EF cannot translate an
-        // OrderBy that reaches into a constructed record's member.
         return (await Scoped(database.Set<OfficialLeaderboardPlacementEntity>(), scope)
                 .Where(p => p.PlayerId == playerId)
                 .Join(database.Set<OfficialLeaderboardSnapshotEntity>().Where(s => s.CompletedAt != null),
@@ -717,7 +677,6 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
         CancellationToken ct)
     {
         await using var database = await _factory.CreateDbContextAsync(ct);
-        // Grouped in SQL: one snapshot holds every row of every chart board, and the answer is one row per board.
         return await (
                 from placement in Scoped(database.Set<OfficialLeaderboardPlacementEntity>(), scope)
                 join board in database.Set<OfficialLeaderboardEntity>() on placement.LeaderboardId equals board.Id

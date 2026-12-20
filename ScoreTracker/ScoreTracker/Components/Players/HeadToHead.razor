@@ -7,17 +7,6 @@
 @using ScoreTracker.Web.Components
 @namespace ScoreTracker.Web.Components.Players
 
-@* One player, compared with you, on the player page. Site players only: a board-only rival is
-   compared on the official Players page, which has the mirror's boards and nothing else to
-   compare on.
-
-   The tallies count the charts you both hold. A chart only one of you has played is in the record
-   with the other side empty; the switch shows those rows and their two tiles, and starts off — the
-   default answer to "how do we compare" is the charts you can actually compare on
-   (docs/design/player-page-and-site-search.md D5).
-
-   Win/loss reuses the row-glow vocabulary — ahead is the community green, behind is the rival
-   red. One vocabulary, two uses. *@
 @if (Record == null)
 {
     <MudProgressLinear Indeterminate="true" Color="Color.Primary" Class="my-2"/>
@@ -72,8 +61,6 @@ else
                     <FolderPicker Category="Folder" Mix="Mix" Level="FolderLevel" ShowCoOp="false"
                                   FolderChanged="OnFolder"></FolderPicker>
                 </div>
-                @* The switch exists only where there is something to switch on — a pair who have
-                   played exactly the same charts have no unshared rows to show. *@
                 @if (HasUnshared)
                 {
                     <MudSwitch T="bool" Value="_showUnshared" ValueChanged="ToggleUnshared" Color="Color.Primary"
@@ -90,8 +77,6 @@ else
             }
             else
             {
-                @* The community folder-compare table, same vocabulary: sortable columns, the
-                   song's art, and the letter grade + plate every other board prints. *@
                 <MudTable T="CompareRow" Items="VisibleRows" Breakpoint="Breakpoint.None" Dense="true"
                           RowsPerPage="50" RowClassFunc="@((r, _) => r.OneSided ? "rvl-cmp-unshared" : string.Empty)"
                           Class="olb-board-table olb-pager-tight rvl-cmp-table" data-testid="rival-compare-table">
@@ -105,8 +90,6 @@ else
                         <MudTh Style="text-align:right">
                             <MudTableSortLabel T="CompareRow" SortBy="@(r => r.Row.TheirScore ?? -1)">@Record.Subject.DisplayName</MudTableSortLabel>
                         </MudTh>
-                        @* The two scores are right there; the subtraction is the first thing
-                           worth losing when the row runs out of room. *@
                         <MudTh Style="text-align:right" Class="rvl-cmp-diff-col">
                             <MudTableSortLabel T="CompareRow" SortBy="@(r => r.Difference ?? int.MinValue)">@L["Difference"]</MudTableSortLabel>
                         </MudTh>
@@ -115,9 +98,6 @@ else
                         <MudTd>
                             @if (context.Chart is { } chart)
                             {
-                                @* Art, bubble and name are one target, not three: they name one
-                                   chart, so anything less than the whole cell is a hit area you
-                                   have to aim at. *@
                                 <div class="rvl-cmp-chart" role="button" tabindex="0"
                                      @onclick="() => OnOpenChart.InvokeAsync(chart)"
                                      @onkeydown="e => OnChartKey(e, chart)">
@@ -143,9 +123,6 @@ else
                                 <span class="@YoursClass(context.Row) sbd-score-stack">
                                     @if (context.Row.YourLegacyGrade != null)
                                     {
-                                        @* ScoreBreakdown is built around the 1,000,000 scale, and
-                                           PhoenixScore.From throws on an era score — which three
-                                           scored legacy records in four are. *@
                                         <LetterGradeIcon LegacyGrade="context.Row.YourLegacyGrade"
                                                          IsBroken="context.Row.YourIsBroken" Height="18"></LetterGradeIcon>
                                     }
@@ -198,13 +175,8 @@ else
     [Parameter] public IReadOnlyDictionary<Guid, Chart> Charts { get; set; } = new Dictionary<Guid, Chart>();
     [Parameter] public string YourAvatar { get; set; } = DefaultAvatar;
 
-    /// <summary>The mix the scores belong to — letter-grade floors moved in Phoenix 2.</summary>
     [Parameter] public MixEnum Mix { get; set; } = MixEnum.Phoenix;
 
-    /// <summary>
-    ///     The folder being compared. A null level is "All folders" — the head-to-head query
-    ///     treats a missing folder as unfiltered, which is every chart either of you has scored.
-    /// </summary>
     [Parameter] public ChartTypeCategory Folder { get; set; } = ChartTypeCategory.Double;
 
     [Parameter] public int? FolderLevel { get; set; }
@@ -214,7 +186,6 @@ else
     private Task OnFolder((ChartTypeCategory Category, int Level) folder) =>
         FolderChanged.InvokeAsync((folder.Category, folder.Level));
 
-    /// <summary>The cell is a button, so it answers to the keyboard like one.</summary>
     [Parameter] public EventCallback<Chart> OnOpenChart { get; set; }
 
     private Task OnChartKey(KeyboardEventArgs e, Chart chart) =>
@@ -222,18 +193,14 @@ else
 
     private const string DefaultAvatar = "https://piuimages.arroweclip.se/avatars/4f617606e7751b2dc2559d80f09c40bf.png";
 
-    // A lens, not a preference: it resets with the page rather than persisting per user.
     private bool _showUnshared;
 
     private void ToggleUnshared(bool value) => _showUnshared = value;
 
     private bool HasUnshared => Record is { } r && r.OnlyYou + r.OnlyThem > 0;
 
-    /// <summary>Sortable projection: the chart resolved once, plus the delta the table sorts on.</summary>
     private sealed record CompareRow(RivalHeadToHeadRow Row, Chart? Chart, string SongName, int? Difference, bool OneSided);
 
-    // A side is present when it holds a comparable result: a score on Phoenix, a letter on a legacy
-    // mix — the same rule the record was tallied with.
     private bool HasYours(RivalHeadToHeadRow row) =>
         Mix.UsesLegacyScoring() ? row.YourLegacyGrade != null : row.YourScore != null;
 

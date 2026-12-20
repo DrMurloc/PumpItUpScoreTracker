@@ -27,8 +27,6 @@ public sealed class EFCommunitiesRepositoryTests : IAsyncLifetime
     public Task InitializeAsync() => _fixture.ResetAsync();
     public Task DisposeAsync() => Task.CompletedTask;
 
-    // A fresh real MemoryCache per repository keeps the cached community count from
-    // leaking between tests (Respawn resets the DB, not the process).
     private EFCommunitiesRepository BuildRepository() =>
         new(_fixture.DbContextFactory, Mock.Of<IPlayerStatsReader>(), Mock.Of<IScoreReader>(),
             new MemoryCache(new MemoryCacheOptions()),
@@ -100,8 +98,6 @@ public sealed class EFCommunitiesRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task GetCommunityByInviteCodeResolvesToTheCommunityName()
     {
-        // This is the lookup the join-by-invite flow depends on. If the SQL ever changes
-        // (different join shape, schema renames), this catches it.
         var inviteCode = Guid.NewGuid();
         var community = new Community("Invited", Guid.NewGuid(), CommunityPrivacyType.Private,
             Array.Empty<Guid>(), Array.Empty<Community.ChannelConfiguration>(),
@@ -127,8 +123,6 @@ public sealed class EFCommunitiesRepositoryTests : IAsyncLifetime
     [Fact]
     public async Task SaveCommunityDiffsMembershipReplacingOldRowsWithNew()
     {
-        // SaveCommunity computes a diff against existing CommunityMembership rows and replaces them
-        // with the new MemberIds set. Verify removed members don't linger.
         var oldOwner = Guid.NewGuid();
         var newOwner = Guid.NewGuid();
         var writer = BuildRepository();
@@ -151,6 +145,7 @@ public sealed class EFCommunitiesRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-001")]
     public async Task GetCommunitiesReturnsCommunitiesTheUserIsMemberOf()
     {
         var user = Guid.NewGuid();
@@ -175,12 +170,9 @@ public sealed class EFCommunitiesRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "MEMBERS-009")]
     public async Task ABanEndsBelongingButNotTheRowTheUnbanMachineryNeeds()
     {
-        // The ban RETAINS its membership row to block rejoin, so the two reads deliberately
-        // diverge: GetCommunities ("clubs I belong to" — the directory, leaderboard scopes,
-        // feeds, rivals audience, recap, comment scopes) drops the club, while GetUserRoles
-        // ("rows I hold") keeps it — the roster's Unban button and comment moderation read roles.
         var owner = Guid.NewGuid();
         var banned = Guid.NewGuid();
         var writer = BuildRepository();
@@ -198,16 +190,6 @@ public sealed class EFCommunitiesRepositoryTests : IAsyncLifetime
         Assert.Equal(CommunityRole.Banned, row.Role);
     }
 
-    /// <summary>
-    ///     Two columns can say who the creator is — the community's own owning row and the seat's
-    ///     Role string — and only the first is the one every server-side gate reads, because it is
-    ///     what <see cref="Community" /> hydrates from. A save writes them together, so they agree
-    ///     until somebody names an owner on a system community's row by hand (D20, and how the
-    ///     official Discord gets its title roles). This read has to answer like the aggregate does
-    ///     in both directions: a stale Creator seat is a plain member, and a named owner is the
-    ///     creator whatever their seat says. Offering /piu link-server a community the command
-    ///     then refuses — or hiding one it would accept — is the difference otherwise.
-    /// </summary>
     [Theory]
     [InlineData("Creator", false, CommunityRole.Member, CommunityPermission.None)]
     [InlineData("Member", true, CommunityRole.Creator, CommunityPermission.All)]
@@ -220,7 +202,6 @@ public sealed class EFCommunitiesRepositoryTests : IAsyncLifetime
                 new[] { owner, subject }, Array.Empty<Community.ChannelConfiguration>(),
                 new Dictionary<Guid, DateOnly?>(), false), CancellationToken.None);
 
-        // Straight to the rows: this is a state SaveCommunity cannot produce, which is the point.
         await using (var database = await _fixture.DbContextFactory.CreateDbContextAsync())
         {
             var community = await database.Set<CommunityEntity>()
@@ -245,6 +226,7 @@ public sealed class EFCommunitiesRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-001")]
     public async Task GetPublicCommunitiesReturnsOnlyPublicAndPublicWithCodeCommunities()
     {
         var owner = Guid.NewGuid();
@@ -267,10 +249,8 @@ public sealed class EFCommunitiesRepositoryTests : IAsyncLifetime
         Assert.DoesNotContain(publicCommunities, c => (string)c.CommunityName == "PrivateOne");
     }
 
-    // SaveCommunity writes the member projection the caller is holding, so two joins that load
-    // the community at the same time each save a set missing the other's row. World is the
-    // busiest community on the site and the most exposed to it.
     [Fact]
+    [Trait("Verifies", "CMTY-007")]
     public async Task ConcurrentJoinsAllSurvive()
     {
         var owner = Guid.NewGuid();
@@ -288,12 +268,8 @@ public sealed class EFCommunitiesRepositoryTests : IAsyncLifetime
         Assert.Contains(owner, world!.MemberIds);
     }
 
-    /// <summary>
-    ///     The community basis of player visibility: every live seat in every user-created community
-    ///     you hold a live seat in, keyed by name — World and the regional communities out, banned
-    ///     seats out on both sides.
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "VISIBLE-002")]
     public async Task GetUserCommunityMembersReadsYourUserCreatedCommunitiesInOneGoWithoutBansOrWorld()
     {
         var me = Guid.NewGuid();
@@ -309,7 +285,6 @@ public sealed class EFCommunitiesRepositoryTests : IAsyncLifetime
         await repository.SaveCommunity(new Community("Doubles Club", mate, CommunityPrivacyType.Private,
             new[] { mate, me }, Array.Empty<Community.ChannelConfiguration>(), new Dictionary<Guid, DateOnly?>(),
             false), CancellationToken.None);
-        // A community you are not in, and the two system communities everyone is in.
         await repository.SaveCommunity(new Community("Elsewhere", stranger, CommunityPrivacyType.Public,
             new[] { stranger, mate }, Array.Empty<Community.ChannelConfiguration>(), new Dictionary<Guid, DateOnly?>(),
             false), CancellationToken.None);
@@ -329,6 +304,8 @@ public sealed class EFCommunitiesRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-007")]
+    [Trait("Verifies", "MEMBERS-009")]
     public async Task AddMembershipIsANoOpForAnExistingMemberOrABannedUser()
     {
         var owner = Guid.NewGuid();
@@ -350,6 +327,7 @@ public sealed class EFCommunitiesRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-008")]
     public async Task RemoveMembershipDropsTheMemberButKeepsBansAndTheCreatorSeat()
     {
         var owner = Guid.NewGuid();
@@ -371,11 +349,6 @@ public sealed class EFCommunitiesRepositoryTests : IAsyncLifetime
         Assert.Equal(CommunityRole.Creator, retrieved.RoleOf(owner));
     }
 
-    /// <summary>
-    ///     The peer standing reader counts a community's members through this read, so a ban has
-    ///     to leave it the way it leaves every other member read: the row stays (a ban is
-    ///     retained so the player cannot rejoin), the player does not.
-    /// </summary>
     [Fact]
     public async Task GetMembersLeavesOutTheBanned()
     {

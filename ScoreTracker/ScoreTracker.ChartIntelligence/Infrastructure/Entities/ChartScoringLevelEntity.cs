@@ -3,8 +3,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ScoreTracker.ChartIntelligence.Infrastructure.Entities;
 
-// Chart Intelligence's projection (rearch F4): the community-derived "effective"
-// scoring level, split out of the Catalog-owned ChartMix row.
 [Index(nameof(ChartId), nameof(MixId), IsUnique = true)]
 internal sealed class ChartScoringLevelEntity
 {

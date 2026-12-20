@@ -2,12 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ScoreTracker.EventCompetition.Infrastructure.Entities
 {
-    /// <summary>
-    ///     One chart of a session, normalized out of the legacy JSON blob
-    ///     (docs/design/march-of-murlocs.md §6) — a board render no longer deserializes per
-    ///     player, and PlayedAt has a home once timestamps land (Slice 3). Rows cascade with
-    ///     their session.
-    /// </summary>
     internal sealed class MoMSessionChartEntity
     {
         public Guid SessionId { get; set; }

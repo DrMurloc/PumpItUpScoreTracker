@@ -51,6 +51,7 @@ public sealed class PhoenixBossBreakerTitleTests
     }
 
     [Fact]
+    [Trait("Verifies", "TITLE-002")]
     public void CompletionProgressIsZeroWhenAttemptIsBrokenEvenOnMatchingChart()
     {
         var title = Title();

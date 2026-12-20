@@ -12,10 +12,6 @@ using ScoreTracker.EventCompetition.Infrastructure;
 
 namespace ScoreTracker.EventCompetition.Application
 {
-    /// <summary>
-    ///     Everything the player-facing qualifiers page dispatches. The page owns no data access
-    ///     of its own, so photo URLs simply never leave this class.
-    /// </summary>
     internal sealed class QualifiersBoardSaga(
         IQualifiersRepository qualifiers,
         IMediator mediator,
@@ -54,8 +50,6 @@ namespace ScoreTracker.EventCompetition.Application
                              (await qualifiers.GetRegisteredUsers(request.TournamentId, cancellationToken))
                              .Contains(currentUser.User.Id);
 
-            // A signed-in player with no entry yet is exactly who suggestions are for, so they
-            // get a transient empty one rather than nothing. Nothing here is persisted.
             var mine = currentUser.IsLoggedIn
                 ? all.FirstOrDefault(q => q.UserId == currentUser.User.Id)
                   ?? new UserQualifiers(config, currentUser.User.Name, currentUser.User.Id,
@@ -73,12 +67,6 @@ namespace ScoreTracker.EventCompetition.Application
                 await SuggestFor(mine, config, cancellationToken));
         }
 
-        /// <summary>
-        ///     Which charts to nudge the player toward next. Two sources, both from the original
-        ///     page: the chart one rung above anything they have already SSS'd, and the pool
-        ///     charts their existing scores say suit them best. A chart they have already posted
-        ///     is never a suggestion.
-        /// </summary>
         private async Task<IReadOnlyList<Guid>> SuggestFor(UserQualifiers? mine, QualifiersConfiguration config,
             CancellationToken cancellationToken)
         {
@@ -88,8 +76,6 @@ namespace ScoreTracker.EventCompetition.Application
 
             if (!config.AllCharts)
             {
-                // Cleared this one outright — the next rung up is the obvious ask. The ladder is
-                // the pool's own order: level, then type.
                 var ladder = config.Charts.OrderBy(c => (int)c.Level).ThenBy(c => c.Type).ToArray();
                 var sssFloor = PhoenixLetterGrade.SSS.GetMinimumScoreFor(config.Mix);
                 foreach (var submission in mine.Submissions.Values.Where(s => s.Score >= sssFloor))
@@ -106,8 +92,6 @@ namespace ScoreTracker.EventCompetition.Application
                 var catalog = (await charts.GetCharts(config.Mix, cancellationToken: cancellationToken))
                     .ToDictionary(c => c.Id);
 
-                // A folder average stands in for charts they have never played, but only once
-                // there are enough plays in it to mean anything.
                 var levelAverages = best.Values
                     .Where(s => s.Score != null && catalog.ContainsKey(s.ChartId))
                     .GroupBy(s => (catalog[s.ChartId].Level, catalog[s.ChartId].Type))
@@ -167,9 +151,6 @@ namespace ScoreTracker.EventCompetition.Application
                             currentUser.IsLoggedIn ? currentUser.User.Id : null,
                             new Dictionary<Guid, UserQualifiers.Submission>());
 
-            // An entry that belongs to an account can only be edited by that account. There is no
-            // name to claim and nothing to reconcile: if a player ends up with two entries, an
-            // organiser drops one.
             if (entry.UserId != null && (!currentUser.IsLoggedIn || entry.UserId != currentUser.User.Id))
                 throw new NotAuthorizedException("edit another player's qualifier entry");
 
@@ -192,7 +173,6 @@ namespace ScoreTracker.EventCompetition.Application
             }
             catch (Exception)
             {
-                // A tournament with no qualifiers configuration simply has none.
                 return false;
             }
         }

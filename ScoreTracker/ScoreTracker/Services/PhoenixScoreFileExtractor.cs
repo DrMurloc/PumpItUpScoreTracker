@@ -56,7 +56,6 @@ public sealed class PhoenixScoreFileExtractor : IPhoenixScoreFileExtractor
                     continue;
                 }
 
-                // Blank reads as a pass: a hand-kept sheet marks only its broken rows.
                 var isBroken = false;
                 if (!string.IsNullOrWhiteSpace(record.IsBroken) && !bool.TryParse(record.IsBroken.Trim(), out isBroken))
                 {
@@ -64,11 +63,6 @@ public sealed class PhoenixScoreFileExtractor : IPhoenixScoreFileExtractor
                     continue;
                 }
 
-                // A failed stage is awarded no plate, so a broken row needs none and keeps none.
-                // The award column reads in the mix's own vocabulary — the eight plate codes on a
-                // Phoenix mix, the three marks on Rise — and nothing the mix does not award. A mix
-                // that hands out Rough Game plates every pass; under Rise's marks a clear with a
-                // miss earns none, so a blank cell there is a plain clear.
                 var unmarkedClear = string.IsNullOrWhiteSpace(record.Plate) &&
                                     !mix.AwardsOf().Contains(PhoenixPlate.RoughGame);
                 PhoenixPlate? plate = isBroken || unmarkedClear
@@ -78,7 +72,6 @@ public sealed class PhoenixScoreFileExtractor : IPhoenixScoreFileExtractor
 
                 var name = (Name)record.Song;
                 var (chartType, level) = DifficultyLevel.ParseShortHand(record.Difficulty);
-                //These keep coming over with corrupted strings?
                 if (name.ToString().StartsWith("Cross Ray (feat", StringComparison.OrdinalIgnoreCase))
                     name = "Cross Ray";
                 if (name.ToString().Contains("Amai Yuuwaku Dangerous", StringComparison.OrdinalIgnoreCase))

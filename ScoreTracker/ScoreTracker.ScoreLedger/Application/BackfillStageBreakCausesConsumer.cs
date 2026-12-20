@@ -7,23 +7,10 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.ScoreLedger.Application;
 
-/// <summary>
-///     The exit path for a stage break whose cause was never solved, or that a corrected note
-///     count or a sharper rule has made wrong: re-solves every judged stage break, one player at
-///     a time, from the same arithmetic the write path uses
-///     (docs/design/pass-command-detection.md). Every judged stage break is re-derived rather
-///     than only the unclassified ones — the solver is the moving part here, so a re-press is
-///     what makes an improvement land. Touches nothing but the three cause columns; announces
-///     nothing, because learning why an old run ended is not something a player did.
-/// </summary>
 internal sealed class BackfillStageBreakCausesConsumer(IScoreJournalRepository journal, IChartRepository charts,
         ILogger<BackfillStageBreakCausesConsumer> logger)
     : IConsumer<BackfillStageBreakCausesCommand>
 {
-    /// <summary>
-    ///     Phoenix-family mixes only. A cause is read against a mix's grade floors and its life
-    ///     bar, neither of which a legacy mix has.
-    /// </summary>
     private static readonly MixEnum[] Mixes =
         Enum.GetValues<MixEnum>().Where(m => MixProfiles.For(m).HasLifebarModel).ToArray();
 
@@ -54,14 +41,10 @@ internal sealed class BackfillStageBreakCausesConsumer(IScoreJournalRepository j
         var stageBreaks = await journal.GetJudgedStageBreaks(userId, mix, cancellationToken);
         if (stageBreaks.Count == 0) return (0, 0);
 
-        // One catalog read per chart the player broke on. A player fails the same chart several
-        // times in a row far more often than not, so this is well under one read per row.
         var facts = new Dictionary<Guid, ChartFacts>();
         foreach (var chartId in stageBreaks.Select(e => e.ChartId).Distinct())
             facts[chartId] = await NoteCountWatch.FactsFor(charts, mix, chartId, cancellationToken);
 
-        // A session's breaks on one chart are solved together, replays sharing the command that ended
-        // them; rows from before session capture group by calendar day instead.
         var causes = stageBreaks
             .GroupBy(e => (e.ChartId, e.SessionId, Day: e.SessionId == null ? e.OccurredAt.Date : (DateTime?)null))
             .SelectMany(streak =>

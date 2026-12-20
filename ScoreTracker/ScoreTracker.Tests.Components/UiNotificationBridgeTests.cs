@@ -12,24 +12,14 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The host's own consumers, which nothing else covers. The vertical tripwire in
-///     <c>AccountPurgeCoverageTests</c> asks the same question of the verticals, but it cannot
-///     reach Web — <c>ScoreTracker.Tests</c> is not allowed to reference it.
-/// </summary>
 public sealed class UiNotificationBridgeTests
 {
     [Fact]
     public void TheHostAssemblyScanPicksUpEveryBridgeConsumer()
     {
-        // MassTransit's assembly scan skips non-public types, so marking one of these internal —
-        // which is what every other class in that file is — unregisters it silently. Nothing
-        // fails, no message is logged, and the only symptom is a page that never updates. This
-        // repository has shipped that exact bug before, with all five suites green.
         var services = new ServiceCollection();
         services.AddMassTransit(x =>
         {
-            // The same assembly Program.cs scans — reached through a type that lives in it.
             x.AddConsumers(typeof(ScoreHighlightsCapturedUiBridge).Assembly);
             x.UsingInMemory((context, cfg) => cfg.ConfigureEndpoints(context));
         });
@@ -42,8 +32,6 @@ public sealed class UiNotificationBridgeTests
     [Fact]
     public async Task CaptureIsBridgedToTheUserWhoseSessionItIs()
     {
-        // A per-user topic is the whole privacy story for these bridges: publishing to a shared
-        // one would push one player's session into every open circuit.
         var userId = Guid.NewGuid();
         var hub = new Mock<IUiNotificationHub>();
         var context = new Mock<ConsumeContext<ScoreHighlightsCapturedEvent>>();

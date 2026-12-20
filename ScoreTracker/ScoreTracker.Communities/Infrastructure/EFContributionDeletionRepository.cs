@@ -18,8 +18,6 @@ internal sealed class EFContributionDeletionRepository : IContributionDeletionRe
     public Task Delete(Guid userId, ContributionDeletionItems items,
         CancellationToken cancellationToken = default)
     {
-        // Communities the player owns are untouched here: owning one blocks account deletion
-        // outright, and leaving a community you run is a different act from deleting data.
         if (!items.HasFlag(ContributionDeletionItems.CommunityMemberships)) return Task.CompletedTask;
         return UserDataPurge.DeleteAll(_factory, new[]
         {

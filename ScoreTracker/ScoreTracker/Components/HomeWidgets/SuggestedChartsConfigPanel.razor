@@ -28,8 +28,6 @@
 </MudSelect>
 @if (_goal != SuggestedGoal.TitleHunt && _goal != SuggestedGoal.HotStreak)
 {
-    @* Title Hunt pins its own levels (the pushing title); Hot Streak inherits the
-       similarity graph's reach around each seed. No level config for either. *@
     <MudSelect T="SuggestedLevelMode" @bind-Value="_levelMode" Label="@L["Levels"]" Class="mb-2">
         <MudSelectItem T="SuggestedLevelMode" Value="SuggestedLevelMode.Any">@L["Any level"]</MudSelectItem>
         <MudSelectItem T="SuggestedLevelMode" Value="SuggestedLevelMode.Dynamic">@L["Around my level"]</MudSelectItem>
@@ -37,7 +35,6 @@
     </MudSelect>
     @if (_levelMode == SuggestedLevelMode.Dynamic)
     {
-        @* Asymmetric on purpose (owner): push above the comfort zone, or relax below. *@
         <div class="d-flex gap-3 mb-1">
             <MudNumericField T="int" @bind-Value="_spreadBelow" Min="0" Max="5" Label="@L["Levels below"]"/>
             <MudNumericField T="int" @bind-Value="_spreadAbove" Min="0" Max="5" Label="@L["Levels above"]"/>
@@ -91,8 +88,6 @@
 }
 @if (_goal == SuggestedGoal.FillGaps)
 {
-    @* Unpassed charts have no score to show — an optional tier-list difficulty
-       fills the right column instead (owner, field-test round 3). *@
     <MudSelect T="SuggestedDifficultyLens" @bind-Value="_lens" Label="@L["Tier list difficulty"]" Class="mb-1 mt-2">
         <MudSelectItem T="SuggestedDifficultyLens" Value="SuggestedDifficultyLens.None">@L["None"]</MudSelectItem>
         <MudSelectItem T="SuggestedDifficultyLens" Value="SuggestedDifficultyLens.PassDifficulty">
@@ -107,9 +102,6 @@
         <MudCheckBox T="bool" @bind-Value="_personalized" Label="@L["Personalized"]"/>
     }
 }
-@* The filter sits with the goal it narrows rather than with the level controls: it changes
-   what the goal MEANS, not how wide it reaches. Disabled with its reason showing on a mix
-   without a census - a control that vanishes reads as a bug (D23). *@
 <MudCheckBox T="bool" @bind-Value="_hardmodeOnly" Disabled="!HardmodeAvailable"
              Label="@L["Hardmode charts only"]"></MudCheckBox>
 <MudText Typo="Typo.caption" Class="dash-muted ml-8" Style="margin-top:-6px;display:block">
@@ -151,10 +143,6 @@
     private bool _groupBySeed = true;
     private bool _hardmodeOnly;
 
-    /// <summary>
-    ///     Phoenix 2 only today. Read from the pinned mix rather than the census, because the
-    ///     panel is a config surface and a query here would cost a read per drawer open.
-    /// </summary>
     private bool HardmodeAvailable => _mix is null or MixEnum.Phoenix2;
 
     protected override void OnParametersSet()
@@ -183,7 +171,6 @@
     private void SetGoal(SuggestedGoal goal)
     {
         _goal = goal;
-        // Disables are per-goal choices; switching goals starts the new bundle whole.
         _disabled.Clear();
     }
 
@@ -195,7 +182,6 @@
             return;
         }
 
-        // Never allow the last enabled category off — an empty goal is no goal.
         var wouldRemain = SuggestedGoals.CategoriesFor(_goal)
             .Count(c => c != category && !_disabled.Contains(c));
         if (wouldRemain > 0) _disabled.Add(category);
@@ -231,7 +217,6 @@
             DifficultyLens = _goal == SuggestedGoal.FillGaps ? _lens : SuggestedDifficultyLens.None,
             PersonalizedLens = _goal == SuggestedGoal.FillGaps && _lens != SuggestedDifficultyLens.None
                                && _personalized,
-            // Hot Streak knobs persist only for Hot Streak — other goals export defaults.
             HotStreakPeerPercentile = _goal == SuggestedGoal.HotStreak ? Math.Clamp(_peerPercentile, 0, 99) : 80,
             HotStreakLookback = _goal == SuggestedGoal.HotStreak ? _lookback : SuggestedLookback.Days30,
             HotStreakIncludeOldScores = _goal == SuggestedGoal.HotStreak && _includeOldScores,

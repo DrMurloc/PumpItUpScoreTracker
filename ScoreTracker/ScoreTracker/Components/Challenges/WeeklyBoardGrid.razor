@@ -8,20 +8,11 @@
 @using ScoreTracker.Web.Services.Theming
 @using ScoreTracker.Web.Services.HomeDashboard
 
-@* This week's board (weekly-charts-overhaul.md §12): the density-managed grid, rebuilt to the
-   round-12 anatomy. Comfortable cards carry the top three and your row (M17); the banner is the
-   card's identity with the bubble overlaid — Table pulls the bubble beside the name instead
-   (M19). Every card ships BOTH ranking worlds (M20): rows are stamped with the overall and the
-   renumbered in-range place, and out-of-band rows carry data-inrange="false" — the
-   relevant-players switch swaps worlds in CSS, no round trip (M13). All charts render;
-   suggested-only is a class on the grid. Static markup; the island wires every control. *@
-
 <div class="challenge-gridbar">
     <h2>@L["This Week"]</h2>
     <span class="sub">@Rotation</span>
     @if (IsLoggedIn && SuggestionsAvailable)
     {
-        @* Both states ship; :has() on the grid's class decides which shows (M13). *@
         <span class="challenge-filter-note">
             <span class="when-filtered">@L["showing suggested"] <a data-challenge-showall="">@L["show all {0}", Summaries.Count]</a></span>
             <span class="when-all"><a data-challenge-showall="">@L["show suggested only"]</a></span>
@@ -77,9 +68,6 @@ else
                              data-inrange="@row.WasWithinRange.ToString().ToLowerInvariant()">
                             <span class="challenge-lb-place co">#@row.Place</span>
                             <span class="challenge-lb-place cr">@(row.InRangePlace is { } p ? $"#{p}" : "—")</span>
-                            @* The label draws the avatar so the country wash covers both. Your
-                               own row says "You" instead of your name and a dead account has no
-                               label at all, so those two keep the standalone face. *@
                             <span class="who">
                                 @if (IsMine(row))
                                 {
@@ -135,25 +123,18 @@ else
     [Parameter] public bool IsLoggedIn { get; set; }
     [Parameter] public Guid? UserId { get; set; }
 
-    /// <summary>True when the grid starts filtered to the caller's suggested charts.</summary>
     [Parameter] public bool ShowingSuggestedOnly { get; set; }
 
-    /// <summary>Whether the caller has calibrated stats at all — gates the suggested affordance.</summary>
     [Parameter] public bool SuggestionsAvailable { get; set; }
 
-    /// <summary>The persisted relevant-players state (M20) — the world the grid starts in.</summary>
     [Parameter] public bool RelevantOnly { get; set; }
 
-    /// <summary>URL of the not-yet-featured pool (?pool=1).</summary>
     [Parameter] public string PoolHref { get; set; } = "/WeeklyCharts?pool=1";
 
-    /// <summary>Localized "N charts · rotates …" subtitle, built by the page.</summary>
     [Parameter] public string Rotation { get; set; } = string.Empty;
 
-    /// <summary>User ids in a community you share — their rows glow green.</summary>
     [Parameter] public IReadOnlySet<Guid>? CommunityUserIds { get; set; }
 
-    /// <summary>Site-user rivals. Board-only ones have no account, so no row here is theirs.</summary>
     [Parameter] public IReadOnlySet<Guid>? RivalUserIds { get; set; }
 
     private const int TopCount = 3;
@@ -164,14 +145,8 @@ else
         CommunityGlowReader.RowClass(row.Entry.UserId, UserId, RivalUserIds, CommunityUserIds,
             "mine", "community");
 
-    // A bare number reads as noise; the count always names what it counts.
     private string PlayerCount(int count) => count == 1 ? L["1 Player"] : L["{0} Players", count];
 
-    /// <summary>
-    ///     The union both worlds need: the overall top three, the in-range top three, and your
-    ///     row wherever it sits — each stamped with which head(s) it belongs to so the switch
-    ///     is pure CSS. Ordered by overall place so the list never visibly reshuffles.
-    /// </summary>
     private IEnumerable<WeeklyBoardRow> MergedTop(WeeklyBoardChartSummary summary)
     {
         var overallTop = summary.TopPlaces.Take(TopCount).ToArray();

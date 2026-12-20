@@ -11,7 +11,6 @@
 @inject IMediator Mediator
 
 <style>
-    /* Everything here wraps or fits — nothing scrolls sideways (home-page graph policy). */
     .olb-pop-extremes {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -159,9 +158,6 @@ else
 {
     @if (Supplemented)
     {
-        @* Popularity is a play ranking over the site's whole population, not a top-N board
-           with room underneath. There is nothing for us to add, so the reading says so
-           rather than leaving someone to wonder why the switch did nothing. *@
         <div class="olb-reading-note">
             <MudIcon Icon="@Icons.Material.Outlined.Info" Size="Size.Small"/>
             <span>@L["Popularity always comes from the official leaderboards. It's ranked on full play data, not on a truncated board, so there's nothing for PIU Scores to add."]</span>
@@ -379,9 +375,6 @@ else
     }
 }
 
-@* Opens on the World board: most of this board sits below level 20, where piugame keeps no
-   chart board. The Official chip still reads the section's Supplemented switch, like every
-   other page's. *@
 <ChartDetailsDialog @bind-Visible="_detailsOpen" Chart="_detailsChart" Mix="Mix"
                     BoardSupplemented="Supplemented"></ChartDetailsDialog>
 
@@ -406,17 +399,12 @@ else
     private ApexChartOptions<HeatPoint> _heatOptions = new();
     private ApexChartOptions<WeightPoint> _weightOptions = new();
 
-    // The tooltip is hand-built: a chart mixing range-area bands with line series otherwise
-    // renders every line value as "undefined – undefined" (same collision the By-Level
-    // widget owns). Band series are skipped; line values print as board percentiles.
     private const string HeatTooltip =
         @"function(o){var w=o.w,hi=o.dataPointIndex,hs=o.seriesIndex,hx=null;if(w.globals.seriesX[hs]&&w.globals.seriesX[hs][hi]!=null)hx=w.globals.seriesX[hs][hi];var rows='';for(var s=0;s<w.config.series.length;s++){if(w.config.series[s].type==='rangeArea')continue;var v=null;if(hx!=null&&w.globals.seriesX[s]){var j=w.globals.seriesX[s].indexOf(hx);if(j>=0)v=w.globals.series[s][j];}else v=w.globals.series[s][hi];if(v==null||isNaN(v))continue;var c=w.globals.colors[s],n=w.config.series[s].name;rows+=`<div style='display:flex;align-items:center;gap:6px;padding:1px 0'><span style='width:9px;height:9px;border-radius:50%;background:${c};flex:none'></span><span style='opacity:.75'>${n}</span><b style='margin-left:auto;padding-left:14px'>${Math.round(v)}%</b></div>`;}if(!rows)return '';return `<div style='padding:6px 9px;font-size:12px;line-height:1.5'>${hx!=null?`<div style='font-weight:700;margin-bottom:3px'>${hx}</div>`:''}${rows}</div>`;}";
 
-    // Same shared readout for the weighted-sum chart, values as plain thousands.
     private const string WeightTooltip =
         @"function(o){var w=o.w,hi=o.dataPointIndex,hs=o.seriesIndex,hx=null;if(w.globals.seriesX[hs]&&w.globals.seriesX[hs][hi]!=null)hx=w.globals.seriesX[hs][hi];var rows='';for(var s=0;s<w.config.series.length;s++){var v=null;if(hx!=null&&w.globals.seriesX[s]){var j=w.globals.seriesX[s].indexOf(hx);if(j>=0)v=w.globals.series[s][j];}else v=w.globals.series[s][hi];if(v==null||isNaN(v))continue;var c=w.globals.colors[s],n=w.config.series[s].name;rows+=`<div style='display:flex;align-items:center;gap:6px;padding:1px 0'><span style='width:9px;height:9px;border-radius:50%;background:${c};flex:none'></span><span style='opacity:.75'>${n}</span><b style='margin-left:auto;padding-left:14px'>${Math.round(v).toLocaleString()}</b></div>`;}if(!rows)return '';return `<div style='padding:6px 9px;font-size:12px;line-height:1.5'>${hx!=null?`<div style='font-weight:700;margin-bottom:3px'>${hx}</div>`:''}${rows}</div>`;}";
 
-    // The folder narrows the full board before pagination — places stay global.
     private IEnumerable<OfficialPopularityRecord> Visible =>
         _folderLevel == null
             ? _popularity
@@ -433,12 +421,6 @@ else
         _loading = false;
     }
 
-    /// <summary>
-    ///     Everything above the board computes once from the full ranking: the two extreme
-    ///     trios read straight off the ends, movers rank by absolute movement with fresh
-    ///     debuts riding along, and folder heat is each folder's P25–P75 band around its
-    ///     median chart's board percentile, one region per side (Singles vs Doubles).
-    /// </summary>
     private void BuildHighlights()
     {
         _known = _popularity.Where(r => Charts.ContainsKey(r.ChartId))
@@ -477,14 +459,10 @@ else
             DecimalsInFloat = 0,
             TickAmount = levels.Length == 0 ? 1 : Math.Max(1, levels.Max() - levels.Min())
         };
-        // Reversed: the top of the graph is the top of the board, so up = hotter and the
-        // printed value keeps meaning "the median chart sits in the top N%".
         _heatOptions.Yaxis = new List<YAxis> { new() { Reversed = true, DecimalsInFloat = 0 } };
         _heatOptions.Legend = new Legend { Show = false };
         _heatOptions.Tooltip = new Tooltip { Shared = true, Custom = HeatTooltip };
 
-        // The weighted companion: every chart is worth (board size − its place), summed
-        // per folder — no sample floor, a lone chart's sum is naturally tiny.
         _weightSeries = new[]
             {
                 (Label: L["Singles"].Value, Type: ChartType.Single),
@@ -510,11 +488,6 @@ else
         _weightOptions.Tooltip = new Tooltip { Shared = true, Custom = WeightTooltip };
     }
 
-    /// <summary>
-    ///     Median, P25, and P75 board percentiles per level for one chart type, levels
-    ///     ascending — the quartiles ride the same interpolation the By-Level widget uses.
-    ///     Folders with fewer than <paramref name="minCharts" /> ranked charts drop out.
-    /// </summary>
     internal static IReadOnlyList<(int Level, decimal Median, decimal P25, decimal P75)> FolderHeat(
         IEnumerable<(Chart Chart, int Place)> ranked, ChartType type, int total, int minCharts = 1)
     {
@@ -533,11 +506,6 @@ else
             .ToArray();
     }
 
-    /// <summary>
-    ///     Weighted folder popularity: each chart is worth (board size − its place), summed
-    ///     per level for one chart type, levels ascending. Deliberately unfloored — the sum
-    ///     itself scales with folder size, which is this graph's stated bias.
-    /// </summary>
     internal static IReadOnlyList<(int Level, long Weight)> FolderWeight(
         IEnumerable<(Chart Chart, int Place)> ranked, ChartType type, int total)
     {
@@ -567,8 +535,6 @@ else
         StateHasChanged();
     }
 
-    // A song ranks by its best chart's place, both this week and last — always over the
-    // whole board (the folder filter is a charts-view concept).
     private IEnumerable<(Song Song, int Place, int? Previous, int Index)> SongRows()
     {
         return _popularity
@@ -582,7 +548,6 @@ else
             .Select((s, i) => (s.Song, s.Place, s.Previous, i));
     }
 
-    // Places plot inverted (lower place = higher point) across a fixed 72x20 box.
     private static string SparkPoints(IReadOnlyList<int> places)
     {
         var min = places.Min();

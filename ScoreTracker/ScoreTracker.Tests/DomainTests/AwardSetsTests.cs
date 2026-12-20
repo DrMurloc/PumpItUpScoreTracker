@@ -8,6 +8,7 @@ namespace ScoreTracker.Tests.DomainTests;
 public sealed class AwardSetsTests
 {
     [Fact]
+    [Trait("Verifies", "PSCALC-004")]
     public void APhoenixMixAwardsAllEightPlatesUnderTheirOwnNames()
     {
         Assert.Equal(Enum.GetValues<PhoenixPlate>(), MixEnum.Phoenix2.AwardsOf());
@@ -17,6 +18,7 @@ public sealed class AwardSetsTests
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-005")]
     public void RiseAwardsThreeMarksStoredAsThePlatesTheyCoincideWith()
     {
         Assert.Equal(new[] { PhoenixPlate.SuperbGame, PhoenixPlate.UltimateGame, PhoenixPlate.PerfectGame },
@@ -34,6 +36,7 @@ public sealed class AwardSetsTests
     [InlineData(" pg ", PhoenixPlate.PerfectGame)]
     [InlineData("UG", PhoenixPlate.UltimateGame)]
     [InlineData("sg", PhoenixPlate.SuperbGame)]
+    [Trait("Verifies", "PSCALC-005")]
     public void ARiseMarkReadsAsItsOwnShorthandOrTheStoredPlateCode(string written, PhoenixPlate expected)
     {
         Assert.Equal(expected, AwardSets.TryParseShorthand(written, MixEnum.Rise));
@@ -45,6 +48,7 @@ public sealed class AwardSetsTests
     [InlineData("EG")]
     [InlineData("")]
     [InlineData("Perfect")]
+    [Trait("Verifies", "PSCALC-005")]
     public void RiseRefusesAPlateItDoesNotAward(string written)
     {
         Assert.Null(AwardSets.TryParseShorthand(written, MixEnum.Rise));
@@ -52,6 +56,7 @@ public sealed class AwardSetsTests
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-003")]
     public void RiseArcadeAwardsThePhoenixPlatesAndALegacyMixAwardsNothing()
     {
         Assert.Equal(8, MixEnum.RiseArcade.AwardsOf().Count);

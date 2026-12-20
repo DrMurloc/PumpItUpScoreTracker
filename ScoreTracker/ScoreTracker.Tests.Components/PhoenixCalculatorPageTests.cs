@@ -20,18 +20,10 @@ using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The Phoenix score page as static markup (docs/design/phoenix-score-calculator.md).
-///     The arithmetic is pinned in DomainTests; these pin that the page prints exactly what
-///     the engine says — every ladder cell equals the mix's floor table, every budget cell
-///     equals the formula's own answer — and that each mix gets its own shape.
-/// </summary>
 public sealed class PhoenixCalculatorPageTests : ComponentTestBase
 {
     public PhoenixCalculatorPageTests()
     {
-        // The page is static SSR; DifficultyBubble gates its tooltip on RendererInfo, so the
-        // test declares the same world the real page renders in.
         Renderer.SetRendererInfo(new Microsoft.AspNetCore.Components.RendererInfo("Static", false));
     }
 
@@ -90,6 +82,7 @@ public sealed class PhoenixCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-015")]
     public void EveryLadderCellEqualsTheMixesOwnFloorTable()
     {
         foreach (var mix in new[] { MixEnum.Phoenix, MixEnum.Phoenix2 })
@@ -103,7 +96,6 @@ public sealed class PhoenixCalculatorPageTests : ComponentTestBase
             {
                 var grade = PhoenixLetterGradeHelperMethods.TryParse(
                     row.GetAttribute("data-sc-grade")!)!.Value;
-                // The letter renders as the site's art, not text.
                 Assert.Contains("letters/", row.QuerySelector("td img")!.GetAttribute("src"));
                 Assert.Equal(((int)grade.GetMinimumScoreFor(mix)).ToString("N0"),
                     row.Children[1].TextContent.Trim());
@@ -114,6 +106,7 @@ public sealed class PhoenixCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-014")]
     public void EveryBudgetCellEqualsTheFormulasOwnAnswer()
     {
         var page = Render(MixEnum.Phoenix2);
@@ -148,6 +141,8 @@ public sealed class PhoenixCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-013")]
+    [Trait("Verifies", "PSCALC-015")]
     public void TheMovedStripRendersOnPhoenixTwoAndTheCreditsOnPhoenix()
     {
         var phoenix2 = Render(MixEnum.Phoenix2);
@@ -160,6 +155,7 @@ public sealed class PhoenixCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-018")]
     public void BothNoteChartTypesRenderWithDoublesHidden()
     {
         var page = Render(MixEnum.Phoenix2);
@@ -171,6 +167,7 @@ public sealed class PhoenixCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-016")]
     public void SpreadRowsUnderTheDisplayGateStayOut()
     {
         var page = Render(MixEnum.Phoenix2);
@@ -181,6 +178,7 @@ public sealed class PhoenixCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-017")]
     public void ThinPopulationLevelsRenderTheEmptyState()
     {
         Setup(MixEnum.Phoenix2, population: new[] { new LevelScorePopulation(27, 5, 1, 1, 1, 1, 1, 0, 0) });
@@ -190,6 +188,7 @@ public sealed class PhoenixCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-012")]
     public void TheLoadButtonAndDialogAreSignedInOnly()
     {
         CurrentUser.Setup(u => u.IsLoggedIn).Returns(false);
@@ -205,6 +204,7 @@ public sealed class PhoenixCalculatorPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-019")]
     public void HoldExtremesAndTheEstimateNoteRender()
     {
         var page = Render(MixEnum.Phoenix2);

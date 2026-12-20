@@ -60,9 +60,6 @@ internal sealed class EFChartSimilarityRepository : IChartSimilarityRepository
             .ToArray();
     }
 
-    // The persisted breakdown shape. Nullable on the way in because an edge banked under
-    // an older shape deserializes as missing rather than throwing; the nightly rebuild
-    // rewrites every edge wholesale, so a stale row is transient by construction.
     private sealed record SignalsDto(double? Skill, double? Intensity, SharedBadgeDto[]? SharedBadges);
 
     private sealed record SharedBadgeDto(string Badge, double Coverage);

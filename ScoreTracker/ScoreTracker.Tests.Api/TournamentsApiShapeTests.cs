@@ -12,6 +12,7 @@ namespace ScoreTracker.Tests.Api;
 public sealed class TournamentsApiShapeTests
 {
     [Fact]
+    [Trait("Verifies", "TOURN-008")]
     public async Task GetTournamentsPreservesResponseShape()
     {
         var mediator = new Mock<IMediator>();

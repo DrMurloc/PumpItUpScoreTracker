@@ -2,14 +2,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Catalog.Domain;
 
-/// <summary>
-///     Re-runs the .ssc-dependent half of enrichment from a banked payload and the archived
-///     step file — the reprocess button's transform (docs/design/step-chart-failure-map.md D7).
-///     The snapshot half never re-runs here (its rows ARE the payload); what refreshes is the
-///     alignment, the beats, the adopted ticks, and the verdicts against the CURRENT per-mix
-///     judged counts — which is the whole point: note counts refill from play and repaired
-///     files land in the archive, and neither should demand a re-upload to take effect.
-/// </summary>
 internal static class StepChartReprocessor
 {
     public static EnrichedStepChart Refresh(StepChartPayload payload, StepChartData? ssc,

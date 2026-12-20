@@ -5,12 +5,6 @@
 @using ScoreTracker.Web.Services
 @namespace ScoreTracker.Web.Components.MoM
 @inject IMediator Mediator
-@* Compare (docs/design/march-of-murlocs.md §11.3, D26 — last on the page): against another session
-   on this board, or against the owner's own past seasons on the same lineage, where the older
-   session is re-priced under the newer season and the ledger splits what the balance moved from
-   what the tables moved (D20). Both modes list the charts the two sessions share: a total says who
-   won, this says where. Never across chart types or mixes (D15) — the picker only offers what may be
-   compared. *@
 <div class="sbd-section" data-testid="mom-compare">
     <div class="mom-cmp-head">
         <span class="sbd-eyebrow">@L["Compare"]</span>
@@ -127,7 +121,6 @@
 
     [Parameter] [EditorRequired] public MoMSessionView Session { get; set; } = null!;
     [Parameter] public bool IsOwn { get; set; }
-    /// <summary>The session under comparison, so the host can light it on the four-number strips.</summary>
     [Parameter] public EventCallback<Guid?> OnTargetChanged { get; set; }
 
     private Mode _mode = Mode.Board;
@@ -139,8 +132,6 @@
 
     protected override async Task OnInitializedAsync()
     {
-        // The session one place above yours — the most motivating comparison — or the one
-        // below when you lead the board.
         var above = Others.Where(s => s.Place < Session.Place).OrderByDescending(s => s.Place).FirstOrDefault()
                     ?? Others.OrderBy(s => s.Place).FirstOrDefault();
         if (above != null) await SetTarget(above.SessionId);

@@ -401,7 +401,7 @@ These are terms the en-US source contains that don't yet have an obvious recomme
 
 ## Lifebar terms (Life Calculator redesign, 2026-07-26)
 
-Settled with the `/LifeCalculator` rebuild ([design](design/life-calculator-redesign.md)). These
+Settled with the `/LifeCalculator` rebuild ([LIFECALC-001, LIFECALC-002, LIFECALC-012, LIFECALC-014](specs/score-ledger/life-calculator.md)). These
 extend the existing `lifebar` loanword rows above.
 
 | English | it-IT | Notes |
@@ -430,7 +430,7 @@ Short labels (column headers, button text) are likely fine without native review
 ## PUMBILITY peers (Phoenix 2 projection, 2026-08-16)
 
 The `/Pumbility` peer line and the tier lists' PUMBILITY lens name one group: players within ±3 rungs
-of you on the PUMBILITY level ladder holding a full 50-chart pool of the type — **until round eight (2026-09-01, [pumbility-overhaul.md D53](design/pumbility-overhaul.md)), when the group became the players whose pool of the type sits within 500 below and 250 above yours.** The rung-band sentences below are retired; the window sentences reuse the same terms for *pool* and *peers*.
+of you on the PUMBILITY level ladder holding a full 50-chart pool of the type — **until round eight (2026-09-01, [PERSTL-011](specs/chart-intelligence/personalized-tier-list.md), [PMBPLAY-007](specs/player-progress/pumbility-play.md)), when the group became the players whose pool of the type sits within 500 below and 250 above yours.** The rung-band sentences below are retired; the window sentences reuse the same terms for *pool* and *peers*.
 
 | English | it-IT | Notes |
 |---|---|---|
@@ -442,9 +442,9 @@ of you on the PUMBILITY level ladder holding a full 50-chart pool of the type �
 
 ## March of Murlocs (2026-09-05)
 
-Terms fixed by the Slice 4a read surfaces ([march-of-murlocs.md](design/march-of-murlocs.md) §12.2):
+Terms fixed by the Slice 4a read surfaces ([MOM-015, MOM-023, MOM-025](specs/event-competition/march-of-murlocs.md)):
 the Season page, the Session Breakdown, the seasons dialog and the share card. "Session" is the
-event's one word for a run (D22) and follows the existing Session / Sessions keys.
+event's one word for a run and follows the existing Session / Sessions keys.
 
 | English | it-IT |
 |---|---|
@@ -461,8 +461,8 @@ event's one word for a run (D22) and follows the existing Session / Sessions key
 
 ## The Rules page (2026-09-06)
 
-Terms fixed by the Rules page ([march-of-murlocs.md](design/march-of-murlocs.md) §11.11), the rules of
-record since the Google Doc retired, and the keep-the-better messages on the record page (D39). The
+Terms fixed by the Rules page ([MOM-024](specs/event-competition/march-of-murlocs.md)), the rules of
+record since the Google Doc retired, and the keep-the-better messages on the record page (MOMREC-005, MOMREC-011, MOM-012). The
 March of Murlocs table above still governs season, session, board and downtime.
 
 | English | it-IT |
@@ -486,7 +486,7 @@ March of Murlocs table above still governs season, session, board and downtime.
 
 ### The newcomer card (2026-09-06)
 
-The Season page's card for a viewer who has never published a session (D44); the Rules-page terms above apply.
+The Season page's card for a viewer who has never published a session (MOMPLAN-002, MOM-019, MOM-020); the Rules-page terms above apply.
 
 | English | it-IT |
 |---|---|
@@ -496,7 +496,7 @@ The Season page's card for a viewer who has never published a session (D44); the
 
 ### Recording and planning, slice 4b (2026-09-06)
 
-Submit, the journal import dialog, the Planner and the My Sessions on-ramp (docs/design/march-of-murlocs.md §11.4 and §11.5). A session's own vocabulary is above; these are the terms the write surfaces added.
+Submit, the journal import dialog, the Planner and the My Sessions on-ramp (MOMREC-003, MOMREC-004, MOMREC-008, MOMREC-009, MOMREC-010, MOMREC-011, MOMPLAN-010, MOMPLAN-011, MOMPLAN-013, MOMPLAN-014, MOMPLAN-017, MOMPLAN-018, MOMPLAN-020, MOMPLAN-022). A session's own vocabulary is above; these are the terms the write surfaces added.
 
 | English | it-IT |
 |---|---|

@@ -2,21 +2,11 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Data.Persistence;
 
-/// <summary>
-///     The Mix row IDs, previously copy-pasted as a private MixGuids dictionary
-///     in four EF repositories. Persistence-level detail (the rows live in scores.Mix).
-///     XX/Phoenix/Phoenix2 predate this class in production; the legacy-mix ids were
-///     minted once on 2026-07-11 and are seeded by the LegacyMixCatalog migration —
-///     they MUST stay in lockstep with tools/PumpoutExtractor/MixMap.cs, which stamps
-///     the same ids into the generated backfill scripts (docs/design/legacy-mixes.md).
-/// </summary>
 public static class MixIds
 {
     public static readonly Guid XX = Guid.Parse("20F8CCF8-94B1-418D-B923-C375B042BDA8");
     public static readonly Guid Phoenix = Guid.Parse("1ABB8F5A-BDA3-40F0-9CE7-1C4F9F8F1D3B");
 
-    // Matched pair with the production seed script ("PIU Phoenix 2 - ChartMix seed.sql") —
-    // the scores.Mix row must be inserted with exactly this id.
     public static readonly Guid Phoenix2 = Guid.Parse("A9B7D3C1-52E8-4F06-9B1A-2F8C33E01948");
 
     private static readonly IReadOnlyDictionary<MixEnum, Guid> ByEnum = new Dictionary<MixEnum, Guid>
@@ -52,8 +42,6 @@ public static class MixIds
         [MixEnum.Prime2] = Guid.Parse("00E93A6B-9C39-452F-96B0-1DF42DBDD0AC"),
         [MixEnum.Pro] = Guid.Parse("00D66EAF-5408-46F1-A88E-74406891C9D6"),
         [MixEnum.Pro2] = Guid.Parse("745660B3-15DB-42D1-AD0C-0EE775503F62"),
-        // Minted once on 2026-09-22 and seeded by the RiseMixes migration; tools/RiseCatalog
-        // stamps the same ids into the generated catalog scripts (docs/design/rise.md §11.3).
         [MixEnum.Rise] = Guid.Parse("8FF3F8AA-3870-4FFB-85F6-97340E091506"),
         [MixEnum.RiseArcade] = Guid.Parse("71B55C75-38BE-492C-97D3-29BE828C83B6")
     };
@@ -68,10 +56,6 @@ public static class MixIds
             : throw new ArgumentOutOfRangeException(nameof(mix), mix, "No Mix row id known for mix");
     }
 
-    /// <summary>
-    ///     Whether a Mix row maps to a MixEnum. A picker that walks the Mix table needs this:
-    ///     a row seeded ahead of its enum value must be skipped, not thrown on.
-    /// </summary>
     public static bool IsKnown(Guid mixId)
     {
         return ByGuid.ContainsKey(mixId);

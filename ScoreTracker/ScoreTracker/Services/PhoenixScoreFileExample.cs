@@ -8,17 +8,11 @@ using ScoreTracker.Web.Dtos;
 
 namespace ScoreTracker.Web.Services;
 
-/// <summary>
-///     The example spreadsheet the import page hands out: the five columns
-///     <see cref="PhoenixScoreFileExtractor" /> reads plus a Notes column it skips, over five rows written in
-///     the selected mix's own terms. Every row is a chart that mix has, so the file uploads as it is.
-/// </summary>
 public static class PhoenixScoreFileExample
 {
     private const string True = "TRUE";
     private const string False = "FALSE";
 
-    // On a mix that hands out the eight plates, every pass carries one.
     private static readonly ExampleRow[] PlateRows =
     {
         new("BRAIN POWER", false, 16, PhoenixPlate.UltimateGame, 993512, false),
@@ -28,7 +22,6 @@ public static class PhoenixScoreFileExample
         new("Switronic", true, 22, null, 734560, true)
     };
 
-    // RISE's marks start at No Miss, so a clear with a miss leaves its Plate empty.
     private static readonly ExampleRow[] MarkRows =
     {
         new("BRAIN POWER", false, 16, PhoenixPlate.PerfectGame, 1000000, false),
@@ -43,15 +36,6 @@ public static class PhoenixScoreFileExample
         return $"piu-scores-example-{mix.GetName().ToLowerInvariant().Replace(' ', '-')}.csv";
     }
 
-    /// <summary>
-    ///     The example's rows, keyed by their column headers. Each row takes its song's chart of the row's type
-    ///     closest to the row's level in <paramref name="charts" />, else the closest-level chart of that type,
-    ///     and never a chart an earlier row took; a row whose type the catalog has none of is left out.
-    ///     <para>
-    ///         Dynamic because the Notes header is translated. Typed as <c>object</c> so CSV writing reads the
-    ///         headers off the first row rather than off a record type.
-    ///     </para>
-    /// </summary>
     public static IReadOnlyList<dynamic> Rows(MixEnum mix, IEnumerable<Chart> charts, IStringLocalizer localizer)
     {
         var profile = MixProfiles.For(mix);
@@ -97,8 +81,6 @@ public static class PhoenixScoreFileExample
             .FirstOrDefault();
     }
 
-    // The column names, chart-type codes and cell values ride in as arguments, so no translation can change
-    // what the file says.
     private static string[] PlateNotes(IStringLocalizer localizer, ChartType twoPadType)
     {
         return new[]
@@ -144,6 +126,5 @@ public static class PhoenixScoreFileExample
             nameof(PhoenixSpreadsheetScoreDto.Plate)].Value;
     }
 
-    // TwoPad: played on both pads, which is Double, or the half-double on a mix that has no Doubles.
     private sealed record ExampleRow(Name Song, bool TwoPad, int Level, PhoenixPlate? Plate, int Score, bool IsBroken);
 }

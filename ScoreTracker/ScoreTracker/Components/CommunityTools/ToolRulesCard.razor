@@ -1,14 +1,5 @@
 @namespace ScoreTracker.Web.Components.CommunityTools
 
-@* The rules for being listed, rendered wherever a maker is deciding something.
-
-   First person and singular throughout, and set apart from app chrome, because this is one
-   person's rules rather than the site talking. Nothing here is generated from state — it is copy,
-   and it is the same copy on the wizard, the console and the review queue.
-
-   The canonical version is the integration guide, in English, and the footer says so: these
-   translate into nine locales and a rule is a bad thing to lose an argument about in translation. *@
-
 <div class="ct-rules">
     <MudText Typo="Typo.subtitle1" Class="mb-2">@L["DrMurloc's Rules for Integrated Toolmakers"]</MudText>
 
@@ -45,7 +36,6 @@
             <div>
                 <b>@L["Stay in good standing."]</b>
                 <MudText Typo="Typo.body2">
-                    @* The quoted server rule stays English in every locale, the way a proper noun does. *@
                     @L["The server rule is \"Don't Be An Asshole\", and it covers toolmakers too. I can remove a tool for any reason — including anything discriminatory, or aimed at excluding or antagonising any Pump It Up community members."]
                 </MudText>
             </div>
@@ -62,7 +52,6 @@
 </div>
 
 @code {
-    /// <summary>Registration shows the checkbox; the console and review queue show the rules alone.</summary>
     [Parameter] public bool ShowAgreement { get; set; }
 
     [Parameter] public bool Agreed { get; set; }

@@ -12,14 +12,6 @@ using ScoreTracker.SharedKernel.Models;
 
 namespace ScoreTracker.ChartIntelligence.Application;
 
-/// <summary>
-///     Assembles the verdict engine's evidence (docs/design/chart-verdicts.md): the
-///     vertical's own tier lists, letter percentiles (persisted 0–100, engine wants 0–1),
-///     the chart's score population bucketed by competitive level, banked skills/step
-///     analysis via Catalog contracts, and the cross-mix level history derived from the
-///     mix catalogs. Facets cache per (chart, mix) until shortly after the nightly
-///     analytics chain (13:00 UTC) so meta descriptions stay stable between rebuilds.
-/// </summary>
 internal sealed class ChartVerdictHandler : IRequestHandler<GetChartVerdictQuery, IReadOnlyList<ChartVerdictFacet>>
 {
     private const string MixLevelsCacheKey = "ChartVerdict__MixLevels";
@@ -49,15 +41,12 @@ internal sealed class ChartVerdictHandler : IRequestHandler<GetChartVerdictQuery
     {
         return (await _cache.GetOrCreateAsync(CacheKeys.Mix("ChartVerdict", request.Mix, request.ChartId), async entry =>
         {
-            // Relative, derived from the clock seam — the cache measures expiry on its
-            // own (real) clock, so an absolute stamp from an injected clock would skew.
             entry.AbsoluteExpirationRelativeToNow = UntilNextRecompute();
             var inputs = await BuildInputs(request.ChartId, request.Mix, cancellationToken);
             return ChartVerdictService.ComputeFacets(inputs);
         }))!;
     }
 
-    /// <summary>The analytics chain ends by 12:xx UTC; verdicts refresh just after 13:00.</summary>
     private TimeSpan UntilNextRecompute()
     {
         var now = _clock.Now;
@@ -77,8 +66,6 @@ internal sealed class ChartVerdictHandler : IRequestHandler<GetChartVerdictQuery
         var letterPercentiles = letters?.Percentiles
             .ToDictionary(kv => kv.Key, kv => kv.Value / 100.0);
 
-        // Just this chart's population — an indexed per-chart read, not a whole-folder scan
-        // that kept one chart's rows and threw the rest away.
         var records = (await _scores.GetChartScores(mix, chartId, cancellationToken)).ToArray();
         var scored = records.Where(r => r.Record.Score != null).ToArray();
         var clears = scored.Where(r => !r.Record.IsBroken).ToArray();
@@ -105,8 +92,6 @@ internal sealed class ChartVerdictHandler : IRequestHandler<GetChartVerdictQuery
         var clearPlates = clears.Where(r => r.Record.Plate != null).Select(r => r.Record.Plate!.Value).ToArray();
 
         var analysis = await _mediator.Send(new GetChartStepAnalysisQuery(chartId), cancellationToken);
-        // Granular badges, measured — no rollup hop. The fingerprint sentence gets to say
-        // "Anchor Runs" where it used to say "Runs" and mean five different things.
         var badgeWeights = (analysis?.BadgeFractions ?? new Dictionary<string, decimal>())
             .ToDictionary(kv => kv.Key,
                 kv => new BadgeEvidence(kv.Key, BadgeLabels.DisplayName(kv.Key), (double)kv.Value),
@@ -138,16 +123,6 @@ internal sealed class ChartVerdictHandler : IRequestHandler<GetChartVerdictQuery
         return entry?.Category;
     }
 
-    /// <summary>
-    ///     Every chart's level in every mix that carries it (shared chart GUIDs across mix
-    ///     catalogs — the same derivation the /MixChanges mix diff runs), era order. One
-    ///     sweep, cached daily:
-    ///     the per-chart lookup is what History reads.
-    /// </summary>
-    /// <summary>
-    ///     Every chart's levels by mix, and each mix's own release: the earliest patch any of its
-    ///     rows names, which is what a Removed line is dated by.
-    /// </summary>
     private sealed record MixLevelIndex(IReadOnlyDictionary<Guid, IReadOnlyList<MixLevel>> ByChart,
         IReadOnlyDictionary<MixEnum, VersionStamp> Releases);
 
@@ -158,9 +133,6 @@ internal sealed class ChartVerdictHandler : IRequestHandler<GetChartVerdictQuery
             entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(24);
             var map = new Dictionary<Guid, List<MixLevel>>();
             var releases = new Dictionary<MixEnum, VersionStamp>();
-            // One flat ChartMix read, not a sweep of all ~30 full catalogs — the History
-            // facet only needs (chart, mix, level) and the patch the row entered its mix in,
-            // and the catalog sweep took 9-15 seconds.
             foreach (var (chartId, mix, level, _, addedIn) in await _charts.GetChartMixLevels(cancellationToken))
             {
                 if (!map.TryGetValue(chartId, out var levels)) map[chartId] = levels = new List<MixLevel>();

@@ -6,22 +6,15 @@
 @using Microsoft.JSInterop
 @inject IJSRuntime JSRuntime
 
-@* The rivals feed. Every row here is a rival by construction, so a red ring would mark the whole
-   list and therefore nothing — the only marker that says anything is GREEN, for a rival who is
-   also a clubmate. The community feed does the mirror image (docs/design/rivals.md D35). *@
 @if (Records.Count == 0)
 {
     <div class="sbd-empty" data-testid="rival-feed-empty">
         <b>@L["No wins from your rivals yet"]</b>
-        @* Ghosts never appear here — wins come from imports and a board-only player has none.
-           The empty state has to name what would fill it (D30). *@
         <span>@L["Rare PGs, big titles and top scores from the piuscores players you rival show up here. Board-only rivals don't post wins."]</span>
     </div>
 }
 else
 {
-    @* The arrows are the affordance on the rail — the native sideways scrollbar is hidden,
-       because it reads as a stray control rather than a hint. They exist only in rail mode. *@
     <div class="@(Rail ? "rvl-rail-wrap" : "")">
         @if (Rail)
         {
@@ -66,8 +59,6 @@ else
                                         <span class="dash-ch-song">@c.Song.Name</span>
                                     </span>
                                 }
-                                @* The chip states the fact; the sentence rides the hover (the feeds'
-                                   short-form rule — same vocabulary as the home widget). *@
                                 <span class="dash-ch-why" title="@Caption(win)">@Short(win)</span>
                             </div>
                         }
@@ -91,19 +82,12 @@ else
         await _helpers.InvokeVoidAsync("scrollRail", _rail, direction);
     }
 
-    /// <summary>
-    ///     Lay the feed out as a horizontal strip rather than a column. The Rivals page sets it
-    ///     so the feed can sit above the fold without pushing the roster off screen; the home
-    ///     widget leaves it false, because a widget IS a column.
-    /// </summary>
     [Parameter] public bool Rail { get; set; }
 
     [Parameter] public IReadOnlyList<PlayerHighlightRecord> Records { get; set; } = Array.Empty<PlayerHighlightRecord>();
     [Parameter] public IReadOnlyDictionary<Guid, Chart> Charts { get; set; } = new Dictionary<Guid, Chart>();
     [Parameter] public IReadOnlySet<Guid> Clubmates { get; set; } = new HashSet<Guid>();
 
-    /// <summary>Charts open the host page's details dialog when this is wired (the /Rivals
-    /// page passes its own OpenChart). Unwired, rows render inert — no dead cursor.</summary>
     [Parameter] public EventCallback<Chart> OnChartClick { get; set; }
 
     private Task Open(Chart chart) =>
@@ -125,8 +109,6 @@ else
         return $"{(int)(span.TotalDays / 7)}w";
     }
 
-    // The row text — the shortest true form; a ladder span compacts to one label. Titles carry
-    // no rarity claim ("all titles are big titles", owner 2026-08-14).
     private string Short(SignificantWin win) => win.Kind switch
     {
         WinKind.NotablePg => $"💎 {L["Rare PG"]}",
@@ -145,7 +127,6 @@ else
         _ => $"🏅 {Bracket(win.TitleName)}"
     };
 
-    // The hover keeps what the chip dropped — the sentence, the percent, the pool.
     private string Caption(SignificantWin win) => win.Kind switch
     {
         WinKind.NotablePg => $"💎 {L["only {0} have PG", Pct(win.RarityShare)]}",
@@ -163,8 +144,6 @@ else
     private static string Bracket(string? title) =>
         string.IsNullOrEmpty(title) ? "" : title.StartsWith('[') ? title : $"[{title}]";
 
-    // The gem is the game's own proper noun and never localizes. An index names the same gem and
-    // level on every mix with the ladder; only the thresholds differ, and nothing here reads one.
     private string LevelName(SignificantWin win) =>
         win.Rank is { } index &&
         ScoreTracker.Domain.Models.Titles.Phoenix2.Phoenix2PumbilityLevel.FromIndex(ScoreTracker.SharedKernel.Enums.MixEnum.Phoenix2, index) is

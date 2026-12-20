@@ -5,13 +5,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Web.Services.HomeDashboard;
 
-/// <summary>
-///     The "what's available" document (D19, §2.6): limits, size tokens, mixes, and one
-///     entry per widget type with a JSON schema reflected from its config record — so
-///     people can hand the file to an AI and get a valid page-import document back.
-///     PUBLIC API, pinned by the Tests.Api golden: config record changes surface here
-///     as reviewed diffs, which is the point.
-/// </summary>
 public static class CapabilitySchemaService
 {
     public const int CurrentVersion = 1;
@@ -90,9 +83,6 @@ public static class CapabilitySchemaService
                 ["items"] = PropertySchema(type.GetGenericArguments()[0], seen),
                 ["nullable"] = true
             };
-        // A nested record we own (e.g. the completion threshold's {kind, value}) → recurse
-        // so its shape is explicit for AI-built configs; framework objects stay opaque, and
-        // the seen-set breaks any (currently nonexistent) config self-reference.
         if (type.Namespace?.StartsWith("ScoreTracker", StringComparison.Ordinal) == true && !seen.Contains(type))
             return SchemaFor(type, seen);
         return new Dictionary<string, object?> { ["type"] = "object" };

@@ -8,11 +8,6 @@ using ScoreTracker.SharedKernel.Models;
 
 namespace ScoreTracker.Catalog.Application;
 
-/// <summary>
-///     The SRP drawer's autocomplete dictionaries: the badge cloud (distinct top-3 keys in
-///     the banked metrics), song artists, and step artists. All served off caches the
-///     chart and metric repositories already hold.
-/// </summary>
 internal sealed class SearchVocabularyHandler :
     IRequestHandler<GetSearchBadgesQuery, IReadOnlyList<ChartBadge>>,
     IRequestHandler<GetSearchArtistsQuery, IReadOnlyList<ChartSearchVocabularyEntry>>,
@@ -37,8 +32,6 @@ internal sealed class SearchVocabularyHandler :
         var charts = (await _charts.GetCharts(request.Mix, cancellationToken: cancellationToken)).ToArray();
         var chartIds = charts.Select(c => c.Id).ToHashSet();
 
-        // NPS is banked catalogue-wide, so narrow it to the mix's own charts or the slider
-        // travels over eras that aren't on screen.
         var npsValues = (await _metrics.GetMetricsByChart(PiuCenterMetrics.Source, cancellationToken))
             .Where(kv => chartIds.Contains(kv.Key))
             .Select(kv => kv.Value.FirstOrDefault(m => m.MetricName == PiuCenterMetrics.Nps)?.Value)
@@ -77,9 +70,6 @@ internal sealed class SearchVocabularyHandler :
             .Select(m => m.MetricName[PiuCenterMetrics.Top3Prefix.Length..])
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .Select(k => new ChartBadge(k, BadgeLabels.DisplayName(k), BadgeLabels.CategoryFor(k)))
-            // Grouped by family, then by name inside it, so the cloud reads as five colour
-            // blocks — an unfamiliar badge is placed by the company it keeps. Uncategorised
-            // (a badge piucenter added that the table has not learned) sorts last.
             .OrderBy(b => b.Category == null ? 1 : 0)
             .ThenBy(b => b.Category)
             .ThenBy(b => b.DisplayName, StringComparer.OrdinalIgnoreCase)
@@ -98,11 +88,6 @@ internal sealed class SearchVocabularyHandler :
         return await CountedInMix(request.Mix, c => c.StepArtist?.ToString(), cancellationToken);
     }
 
-    /// <summary>
-    ///     Distinct values with their chart counts. The first spelling encountered wins as the
-    ///     label — matching is case-insensitive, so "BanYa" and "Banya" are one artist with one
-    ///     total rather than two half-counts.
-    /// </summary>
     private async Task<IReadOnlyList<ChartSearchVocabularyEntry>> CountedInMix(MixEnum mix,
         Func<Chart, string?> value, CancellationToken cancellationToken)
     {

@@ -1,9 +1,5 @@
 namespace ScoreTracker.Identity.Domain;
 
-/// <summary>
-///     The durable record of a self-serve account deletion: when it was asked for, when the
-///     purge may begin, and what the account looked like before it was hidden.
-/// </summary>
 internal sealed record AccountDeletionRequest(
     Guid Id,
     Guid UserId,

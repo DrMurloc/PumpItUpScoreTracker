@@ -18,10 +18,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
-/// <summary>
-///     The Ledger's half of the backfill (docs/design/seasons.md D23): the journal's in-window plays
-///     replayed through the writer a live import uses, then Progression asked to price them.
-/// </summary>
 public sealed class SeasonalBestBackfillConsumerTests
 {
     private static readonly SeasonId Fall = SeasonId.From(2026, 4);
@@ -70,10 +66,10 @@ public sealed class SeasonalBestBackfillConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-008")]
     public async Task EachPlayersWindowIsReplayedIntoTheirSeasonalBestAndTheRollupIsAskedFor()
     {
         GivenPlayers(Alice, Bob);
-        // Alice played the chart twice; only her better run is the season's best.
         GivenPlays(Alice, Play(Alice, 910_000, InFall), Play(Alice, 940_000, InFall.AddMinutes(5)));
         GivenPlays(Bob, Play(Bob, 970_000, InFall));
         var context = Context();
@@ -86,12 +82,12 @@ public sealed class SeasonalBestBackfillConsumerTests
         _records.Verify(r => r.UpdateBestAttempt(MixEnum.Phoenix2, Bob,
             It.Is<RecordedPhoenixScore>(s => s.Score!.Value == 970_000), Fall, It.IsAny<CancellationToken>()),
             Times.Once);
-        // The pool exists; Progression is what turns it into standings.
         context.Verify(c => c.Publish(It.Is<RollupSeasonStatsCommand>(m => m.Season == Fall),
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-008")]
     public async Task OnePlayersUnresolvableHistoryDoesNotAbortTheSeason()
     {
         GivenPlayers(Alice, Bob);
@@ -120,14 +116,9 @@ public sealed class SeasonalBestBackfillConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-008")]
     public async Task AClosedSeasonIsStillRebuilt()
     {
-        // The whole point of a backfill, and the one thing the counting rule cannot do for it: there
-        // is no grace (D13), so a live import standing in Winter writes nothing into Fall. Naming the
-        // season is what lets the replay reach a window that has closed. Fall is unsealed here
-        // because that is what a backfill sees — the roll's backfill path opens quarters without
-        // sealing them (D37) and asks for a replay of each unsealed one, so a sealed season never
-        // reaches this consumer at all.
         var records = new Mock<IPhoenixRecordRepository>();
         var winter = new DateTimeOffset(2027, 2, 10, 20, 0, 0, TimeSpan.Zero);
         var writer = SeasonalBests.Over(records,
@@ -144,9 +135,9 @@ public sealed class SeasonalBestBackfillConsumerTests
     }
 
     [Fact]
+    [Trait("Verifies", "SEASON-008")]
     public async Task PhoenixOneIsNeverBackfilled()
     {
-        // Phoenix 1 has no seasons and never will (§1), so the consumer never asks about it.
         GivenPlayers();
 
         await Build().Consume(Context().Object);

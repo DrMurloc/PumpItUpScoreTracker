@@ -10,12 +10,6 @@ using ScoreTracker.OfficialMirror.Domain;
 
 namespace ScoreTracker.OfficialMirror.Application;
 
-/// <summary>
-///     Player identity on the mirror: the rename-proposal lifecycle (admin accept =
-///     history merge; nothing merges automatically) and the account-merge follow-through —
-///     when Identity retires an account into a survivor, every mirror player linked to the
-///     retired account re-points at the survivor.
-/// </summary>
 internal sealed class PlayerIdentitySaga :
     IRequestHandler<AcceptRenameProposalCommand>,
     IRequestHandler<DismissRenameProposalCommand>,
@@ -39,12 +33,6 @@ internal sealed class PlayerIdentitySaga :
             request.Unattended ? ProposalStatuses.AutoAccepted : ProposalStatuses.Accepted,
             cancellationToken);
 
-    /// <summary>
-    ///     The one merge path, whoever asked for it. An admin's accept and the sweep's
-    ///     unattended merge differ by the status they leave behind and nothing else — a second
-    ///     implementation would be a second place for the announce-after-the-merge ordering to
-    ///     be got wrong.
-    /// </summary>
     private async Task Merge(int proposalId, string resolution, CancellationToken cancellationToken)
     {
         var proposal = await _identity.GetProposal(proposalId, cancellationToken);
@@ -57,8 +45,6 @@ internal sealed class PlayerIdentitySaga :
         var outcome = await _identity.MergePlayers(proposal.OldPlayerId, newPlayerId, cancellationToken);
         if (outcome != MergeOutcome.Merged)
         {
-            // Nothing moved. The finding is stale rather than wrong, so it leaves the queue
-            // instead of sitting there offering the same impossible merge every week.
             _logger.LogWarning("Refused to merge {Old} into {New} ({Outcome}); finding {ProposalId} dismissed",
                 proposal.OldUsername, proposal.NewUsername, outcome, proposal.Id);
             await _identity.SetProposalStatus(proposal.Id, ProposalStatuses.Dismissed, cancellationToken);
@@ -66,8 +52,6 @@ internal sealed class PlayerIdentitySaga :
         }
 
         await _identity.SetProposalStatus(proposal.Id, resolution, cancellationToken);
-        // The merge deletes the old dimension row, so anything that stored the old tag is now
-        // pointing at nothing. Announced after the merge lands, never before.
         if (proposal is { Mix: { } mix, NewUsername: { } newUsername })
             await _bus.Publish(new OfficialPlayerRenamedEvent(mix, proposal.OldUsername, newUsername),
                 cancellationToken);

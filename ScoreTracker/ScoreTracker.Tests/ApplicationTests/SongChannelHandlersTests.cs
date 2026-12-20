@@ -21,6 +21,7 @@ public sealed class SongChannelHandlersTests
     private readonly Mock<ISongMixRepository> _songMixes = new();
 
     [Fact]
+    [Trait("Verifies", "CHANNEL-003")]
     public async Task ChannelsComeBackInTheGamesOrderCountingSongsOnceAndChartsEach()
     {
         _charts.Setup(c => c.GetCharts(MixEnum.Phoenix, null, null, null, It.IsAny<CancellationToken>()))
@@ -43,6 +44,7 @@ public sealed class SongChannelHandlersTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHANNEL-003")]
     public async Task AMixWhoseSongsHaveNoChannelOffersNone()
     {
         _charts.Setup(c => c.GetCharts(MixEnum.Prime, null, null, null, It.IsAny<CancellationToken>()))
@@ -55,6 +57,8 @@ public sealed class SongChannelHandlersTests
     }
 
     [Fact]
+    [Trait("Verifies", "BULKADD-011")]
+    [Trait("Verifies", "CHANNEL-004")]
     public async Task SettingAChannelWritesTheSongsRowOnThatMix()
     {
         var songId = Guid.NewGuid();

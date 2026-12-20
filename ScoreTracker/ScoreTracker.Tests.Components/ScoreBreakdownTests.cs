@@ -8,11 +8,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The score's stacked variant (UX rule 3): grade over plate with the number beside them,
-///     emitted as one .sbd-score-stack grid the caller can drop into any row, with the hover
-///     text on a title rather than a tooltip wrapper that would break the grid.
-/// </summary>
 public sealed class ScoreBreakdownTests : ComponentTestBase
 {
     public ScoreBreakdownTests() => SetRendererInfo(new RendererInfo("Server", true));
@@ -33,8 +28,6 @@ public sealed class ScoreBreakdownTests : ComponentTestBase
         Assert.Contains("letters/ss", images[0].GetAttribute("src"));
         Assert.Contains("plates/mg", images[1].GetAttribute("src"));
         Assert.Contains("984,346", stack.QuerySelector("p")!.TextContent);
-        // The hover text is the score itself, as the tooltip path prints it (the peer standing
-        // that used to ride here moved to PeerScore).
         Assert.Equal("984,346", stack.GetAttribute("title"));
         Assert.Empty(cut.FindAll(".mud-tooltip-root"));
 

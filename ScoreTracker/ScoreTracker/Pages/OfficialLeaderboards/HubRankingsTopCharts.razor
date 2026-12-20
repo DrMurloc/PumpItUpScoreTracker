@@ -11,13 +11,6 @@
 @using Chart = ScoreTracker.SharedKernel.Models.Chart
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 
-@* A board player's Top 50 by computed rating — the rankings card's expansion body and the
-   Players page's Top 50 (docs/design/official-leaderboards-overhaul.md L1, L2). The pool is the
-   board's own: Singles, Doubles, co-op, or singles and doubles together for the combined board.
-   Compact cards carry the grade in one bottom corner and the chart's value in the other. A
-   PUMBILITY board's fifty band by value into the Breakdown page's named sections, which do not
-   fold; co-op keeps one grid, because its estimate is not PUMBILITY and moves only with the
-   grade, so bands would just restate the grades. *@
 @if (Profile == null)
 {
     <MudSkeleton Height="120px" SkeletonType="SkeletonType.Rectangle"/>
@@ -69,12 +62,10 @@ else
 @code {
     private const string CoOp = "CoOp";
 
-    /// <summary>The list the fifty band under — a name for the processor, never rendered.</summary>
     private const string TopFiftyListName = "OfficialTop50";
 
     [Parameter] public OfficialPlayerProfileRecord? Profile { get; set; }
 
-    /// <summary>The board whose pool the cards come from: "All", "Singles", "Doubles" or "CoOp".</summary>
     [Parameter] public string TypeFilter { get; set; } = "All";
     [Parameter] public IDictionary<Guid, Chart> Charts { get; set; } = new Dictionary<Guid, Chart>();
     [Parameter] public EventCallback<Guid> OnOpen { get; set; }
@@ -94,9 +85,6 @@ else
             .Where(p => Charts.TryGetValue(p.ChartId, out var chart) && InPool(chart, TypeFilter))
             .ToArray();
         _poolCount = pool.Length;
-        // A chart counts once, however many board rows name it. A row priced at zero holds no
-        // PUMBILITY, so it takes no place in the fifty: counted, it would drag the bands' cuts
-        // and then land in no section at all.
         _fifty = pool
             .Where(p => p.ComputedRating > 0)
             .GroupBy(p => p.ChartId)
@@ -107,11 +95,6 @@ else
         _sections = IsCoOp ? Array.Empty<Section>() : Band(_fifty);
     }
 
-    /// <summary>
-    ///     The fifty banded by value the way the PUMBILITY Breakdown bands your own: the shared
-    ///     processor's standard-deviation cuts, named Highest down to Lowest, best band first and
-    ///     the most valuable chart first within it.
-    /// </summary>
     private static IReadOnlyList<Section> Band(IReadOnlyList<OfficialPlayerChartRecord> fifty)
     {
         if (fifty.Count == 0) return Array.Empty<Section>();
@@ -124,10 +107,6 @@ else
             .ToArray();
     }
 
-    /// <summary>
-    ///     Whether a chart belongs to the named board's pool. PUMBILITY counts singles and doubles,
-    ///     so the combined board holds those two and nothing else; co-op is a board of its own.
-    /// </summary>
     internal static bool InPool(Chart chart, string typeFilter) => typeFilter switch
     {
         "Singles" => chart.Type == ChartType.Single,
@@ -136,23 +115,15 @@ else
         _ => chart.Type is ChartType.Single or ChartType.Double
     };
 
-    /// <summary>Whether any of the player's placements is a chart the catalog knows in the named board's pool.</summary>
     internal static bool HasPool(OfficialPlayerProfileRecord profile, IDictionary<Guid, Chart> charts,
         string typeFilter) =>
         profile.Placements.Any(p => charts.TryGetValue(p.ChartId, out var chart) && InPool(chart, typeFilter));
 
-    /// <summary>
-    ///     Whether the mirrored boards fall short of the player's fifty in this pool. Co-op is
-    ///     a sum of every chart rather than a fifty, so it has nothing to fall short of.
-    /// </summary>
     private bool IsShort =>
         TypeFilter != CoOp
         && Profile?.Pools?.FirstOrDefault(p => p.Type == (TypeFilter is "Singles" or "Doubles" ? TypeFilter : "All"))
             is { IsComplete: false };
 
-    // The value takes the bottom-right corner and the grade the bottom-left. The value prints
-    // whole: it is the site's estimate at an inferred plate, not a figure quoted from piugame's
-    // board. Compact draws neither the name nor the score, so the tooltip carries the score.
     private RenderFragment Card(OfficialPlayerChartRecord placement) =>
         @<TierListChartCard Chart="Charts[placement.ChartId]" Score="MirrorScore(placement)"
                             Density="UiDensity.Compact" ShowToDo="false"
@@ -167,7 +138,6 @@ else
 
     private static RecordedPhoenixScore MirrorScore(OfficialPlayerChartRecord placement)
     {
-        // Mirrored boards expose score only — no plate, never broken.
         return new RecordedPhoenixScore(placement.ChartId, placement.Score, null, false, default);
     }
 }

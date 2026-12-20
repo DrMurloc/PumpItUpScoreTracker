@@ -142,7 +142,6 @@ public sealed class AutoBuildSessionHandlerTests
 
         var handler = new AutoBuildSessionHandler(charts.Object, phoenixRecords.Object);
 
-        // 3 min budget − 2 min chart = 1 min rest; require 5 min so the only candidate is rejected.
         var session = await handler.Handle(
             new AutoBuildSessionQuery(configuration, userId, TimeSpan.FromMinutes(5)),
             CancellationToken.None);

@@ -5,7 +5,7 @@ namespace ScoreTracker.Web.Controllers.Api.V2;
 
 /// <summary>
 ///     The opaque <c>cursor</c> value on api/v2 collections. Two payload shapes travel through one
-///     codec (docs/design/api-v2-community-tools.md §4.1):
+///     codec:
 ///     <list type="bullet">
 ///         <item>
 ///             an <b>offset</b>, for bounded catalog collections that change a few times a year —

@@ -7,12 +7,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.OfficialMirror.Infrastructure;
 
-/// <summary>
-///     The published port over the mirror's own reads, so an upstream vertical can ask without
-///     referencing this assembly. A dispatch and nothing else — the placement estimate's rules
-///     (self-row exclusion, omitting scores past the board's depth) stay in the one handler, and
-///     the board-peer rules stay in <see cref="BoardPeerReader" />.
-/// </summary>
 internal sealed class OfficialPlacementReader(IMediator mediator, BoardPeerReader boardPeers)
     : IOfficialPlacementReader
 {

@@ -2,14 +2,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace ScoreTracker.EventCompetition.Infrastructure.Entities
 {
-    /// <summary>
-    ///     A recorded MoM session (docs/design/march-of-murlocs.md §6). PublishedAt NULL means
-    ///     draft (D17); once set it is the recorded date and the tie-break clock (D18).
-    ///     Everything below PublishedAt is a derived cache of the session's MoMSessionChart
-    ///     rows — recomputed on every save, never edited independently. There is deliberately
-    ///     no unique key on (BoardId, UserId): a player may run a season many times and boards
-    ///     rank sessions, not players (D16). RestTime is in ticks.
-    /// </summary>
     internal sealed class MoMSessionEntity
     {
         [Key] public Guid Id { get; set; }

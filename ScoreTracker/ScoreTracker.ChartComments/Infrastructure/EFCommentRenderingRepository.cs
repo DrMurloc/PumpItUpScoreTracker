@@ -18,8 +18,6 @@ internal sealed class EFCommentRenderingRepository : ICommentRenderingRepository
         IReadOnlyDictionary<string, string> renderings, string translatedBy, DateTimeOffset now,
         CancellationToken cancellationToken = default)
     {
-        // One transaction: the delete runs immediately rather than riding SaveChanges, and a
-        // comment left with half its old renderings and half its new is worse than either.
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
 
@@ -27,9 +25,6 @@ internal sealed class EFCommentRenderingRepository : ICommentRenderingRepository
             .Where(r => r.CommentId == commentId)
             .ExecuteDeleteAsync(cancellationToken);
 
-        // Oversize is discarded, never truncated: a cut rendering's link set was never the one
-        // that passed verification, and mid-URL is exactly where a cut would land. The caller
-        // filtered with a log line already; this is the belt.
         database.Set<CommentRenderingEntity>().AddRange(renderings
             .Where(pair => pair.Value.Length <= 2000)
             .Select(pair => new CommentRenderingEntity

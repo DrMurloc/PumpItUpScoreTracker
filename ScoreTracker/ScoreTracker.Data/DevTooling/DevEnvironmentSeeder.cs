@@ -7,15 +7,6 @@ using ScoreTracker.Domain.SecondaryPorts;
 
 namespace ScoreTracker.Data.DevTooling;
 
-/// <summary>
-///     The one public type in this folder: everything else about rebuilding a dev database — the
-///     API reads, the wire shapes, the mapping, the SQL — is internal to it.
-///     <para>
-///         Assembling the two halves here rather than in Web is what keeps the seeding logic in one
-///         place. Web gets a port with a primitive signature and a Razor page; it does not learn what
-///         a catalog snapshot is, and Domain does not carry six row types for a laptop tool.
-///     </para>
-/// </summary>
 public sealed class DevEnvironmentSeeder : IDevEnvironmentSeeder
 {
     private readonly IMemoryCache _cache;
@@ -39,7 +30,6 @@ public sealed class DevEnvironmentSeeder : IDevEnvironmentSeeder
     }
 }
 
-/// <summary>Where the harness pulls from. Moved out of Web with the rest of the seeding.</summary>
 [ExcludeFromCodeCoverage]
 public sealed class ProdSyncConfiguration
 {

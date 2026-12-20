@@ -5,12 +5,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Web.Services;
 
-/// <summary>
-///     The /Charts query-string contract, parsed server-side for the CSV export — the same
-///     parameter names (and old-page read aliases) the page itself binds, so a filtered
-///     page URL IS an export request. The page parses through Blazor's query binding; the
-///     E2E round-trip fact is what pins the two against drift.
-/// </summary>
 public static class ChartSearchUrlParser
 {
     public static SearchChartsQuery Parse(IQueryCollection query, MixEnum mix, Guid? userId)

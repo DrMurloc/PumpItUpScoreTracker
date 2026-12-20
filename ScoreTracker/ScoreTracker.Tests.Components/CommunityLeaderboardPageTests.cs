@@ -25,11 +25,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The restyled community Rankings tab: PUMBILITY is the primary board with Singles /
-///     Doubles / competitive level riding along as columns; the Total board swaps those for
-///     Highest Level / Clear Count.
-/// </summary>
 public sealed class CommunityLeaderboardPageTests : ComponentTestBase
 {
     private readonly Mock<IMediator> _mediator = new();
@@ -91,7 +86,6 @@ public sealed class CommunityLeaderboardPageTests : ComponentTestBase
 
     private IRenderedComponent<CommunityLeaderboard> Render()
     {
-        // UserLabel gates its tooltip on RendererInfo — declare the interactive world.
         this.RenderInteractive();
         Services.GetRequiredService<FakeNavigationManager>()
             .NavigateTo("/Community/Leaderboard?CommunityName=Acme");
@@ -99,17 +93,16 @@ public sealed class CommunityLeaderboardPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CBOARD-003")]
+    [Trait("Verifies", "CBOARD-005")]
     public void CombinedBoardShowsPumbilityCompetitiveAndPlayCountOnCompactRows()
     {
-        // The board wears the rankings row look — figures in columns, labels in tooltips,
-        // no table and no header row.
         var cut = Render();
         Assert.NotEmpty(cut.FindAll(".olb-grid-row"));
         Assert.Empty(cut.FindAll("th"));
         Assert.Contains("title=\"PUMBILITY\"", cut.Markup);
         Assert.Contains("title=\"Comp Lv\"", cut.Markup);
         Assert.Contains("title=\"Charts Played\"", cut.Markup);
-        // The board types ride the tier-list-style toggle, not table columns.
         var toggles = cut.FindAll("button").Select(b => b.TextContent.Trim()).ToArray();
         Assert.Contains("Combined", toggles);
         Assert.Contains("Singles", toggles);
@@ -118,6 +111,7 @@ public sealed class CommunityLeaderboardPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CBOARD-005")]
     public void RankingsRenderThePlayerRowWithPlayCount()
     {
         var cut = Render();
@@ -127,11 +121,9 @@ public sealed class CommunityLeaderboardPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CBOARD-006")]
     public async Task CoOpBoardRanksOnTheCoOpRatingWithCompletionBesideIt()
     {
-        // The CoOp board is its own board, so it carries both figures: the CO-OP Rating (300 in
-        // the fixture) as the ranked number under the game's own name for it — not PUMBILITY —
-        // and the pooled ×2–×5 completion (50%) where the competitive level would sit.
         var cut = Render();
         await cut.FindAll("button").First(b => b.TextContent.Trim() == "CoOp").ClickAsync(new MouseEventArgs());
         Assert.Contains("title=\"CO-OP Rating\"", cut.Markup);
@@ -143,6 +135,7 @@ public sealed class CommunityLeaderboardPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "RECAP-022")]
     public void RecapFlameOnlyRendersOnPhoenix()
     {
         var cut = Render();
@@ -164,21 +157,20 @@ public sealed class CommunityLeaderboardPageTests : ComponentTestBase
     [Fact]
     public void PlaystyleBandsTheStoredTopFiftyAverageAndWearsItsGradeColor()
     {
-        // SkillScore 950,000 sits on the AAA floor — the Pass Refiner band — and the chip
-        // carries that band's grade color, computed from site stats (no official-mirror data).
         var cut = Render();
         Assert.Contains("Pass Refiner", cut.Markup);
         Assert.Contains(PlayerTypeChip.ChipStyle(RecapPlayerType.PassRefiner), cut.Markup);
     }
 
     [Fact]
+    [Trait("Verifies", "CBOARD-001")]
+    [Trait("Verifies", "CBOARD-009")]
     public void MembersWithoutScoresRollCallBelowTheTableWithoutBans()
     {
         var cut = Render();
         Assert.Contains("No scores in this mix yet", cut.Markup);
         Assert.Contains("Newcomer", cut.Markup);
         Assert.DoesNotContain("Exiled", cut.Markup);
-        // The roster (bans excluded) is the member count, not just the scored rows.
         Assert.Contains("2 members", cut.Markup);
     }
 }

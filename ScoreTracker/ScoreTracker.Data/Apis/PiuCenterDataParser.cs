@@ -6,13 +6,6 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Data.Apis
 {
-    /// <summary>
-    ///     piucenter's JSON shapes parsed to domain records — shared by the HTTP client
-    ///     and the admin snapshot import (a zipped copy of the same files), so the two
-    ///     ingestion paths can never drift. Every method takes the raw body and returns
-    ///     null/empty on non-JSON input (their static host serves the SPA shell for
-    ///     unknown files).
-    /// </summary>
     public static class PiuCenterDataParser
     {
         private static readonly Regex KeyVariantPattern =
@@ -62,8 +55,6 @@ namespace ScoreTracker.Data.Apis
             if (!LooksLikeJson(json)) return null;
             using var document = JsonDocument.Parse(json);
 
-            // Root is [taps, holds, metadata]: taps are [pad, time, limb], holds
-            // [pad, start, end, limb], and the metadata object is the last element.
             JsonElement meta = default;
             var found = false;
             var noteArrays = new List<JsonElement>(2);
@@ -80,13 +71,9 @@ namespace ScoreTracker.Data.Apis
 
             if (!found) return null;
 
-            // Rows, not arrows: the game judges once per row, so a jump is one judgement — and
-            // a rolling bracket, written one arrow per finely-offset row, is one per arrow.
             var tapRows = CountDistinctStartTimes(noteArrays.Count > 0 ? noteArrays[0] : default);
             var holdRows = CountDistinctStartTimes(noteArrays.Count > 1 ? noteArrays[1] : default);
 
-            // Their per-hold tick tally, summed. Pre-Phoenix hold data — banked for
-            // diagnostics only, never shown (design doc D13).
             var holdTickSum = 0;
             if (meta.TryGetProperty("Hold ticks", out var holdTicks) &&
                 holdTicks.ValueKind == JsonValueKind.Array)
@@ -101,9 +88,6 @@ namespace ScoreTracker.Data.Apis
             IReadOnlyList<string> lastSegmentSkills = Array.Empty<string>();
             decimal lastSegmentLevel = 0;
             decimal maxSegmentLevel = 0;
-            // Crux candidate: the FIRST segment reaching the maximum level, so a chart whose
-            // closing section ties its own peak is credited to the earlier one (the peak is
-            // where the chart first gets that hard).
             var cruxIndex = -1;
             IReadOnlyList<string> cruxBadges = Array.Empty<string>();
             decimal? cruxEnps = null;
@@ -149,13 +133,6 @@ namespace ScoreTracker.Data.Apis
                 ReadChartSpan(meta));
         }
 
-        /// <summary>
-        ///     The same chart page read raw (docs/design/step-chart-failure-map.md D4): every
-        ///     arrow, hold, authored tick tally and segment span, where <see cref="ParseChartPage" />
-        ///     keeps only aggregates. A separate method rather than a flag so the aggregate path's
-        ///     shape — and every caller banking metrics off it — cannot drift while the step-chart
-        ///     ingest evolves.
-        /// </summary>
         public static PiuCenterChartSteps? ParseChartPageSteps(string json)
         {
             if (!LooksLikeJson(json)) return null;
@@ -250,12 +227,6 @@ namespace ScoreTracker.Data.Apis
                     : null);
         }
 
-        /// <summary>
-        ///     The played span, first segment start to last segment end. Their own "Sustain time"
-        ///     is the longest single run in seconds, and seconds alone cannot say whether a run is
-        ///     the chart or an incident in it — a fifty-second run is most of a short chart and a
-        ///     quarter of Baroque Virus.
-        /// </summary>
         private static decimal ReadChartSpan(JsonElement meta)
         {
             if (!meta.TryGetProperty("Segments", out var spans) || spans.ValueKind != JsonValueKind.Array)
@@ -269,12 +240,6 @@ namespace ScoreTracker.Data.Apis
             return Math.Round(last[1].GetDecimal() - first[0].GetDecimal(), 4);
         }
 
-        /// <summary>
-        ///     Every arrow with the foot piucenter assigns it, taps and hold heads alike
-        ///     (docs/design/chart-identity.md §4b). A hold counts once, where it starts: holding
-        ///     the centre for ten seconds is one commitment to that panel, not ten seconds of
-        ///     evidence about where the player stands.
-        /// </summary>
         private static IReadOnlyList<StepArrow> ReadArrows(IReadOnlyList<JsonElement> noteArrays)
         {
             var arrows = new List<StepArrow>();
@@ -285,8 +250,6 @@ namespace ScoreTracker.Data.Apis
                 {
                     if (note.ValueKind != JsonValueKind.Array) continue;
                     var length = note.GetArrayLength();
-                    // Taps are [panel, time, limb]; holds are [panel, start, end, limb], so the
-                    // foot is always the last element and the start time always the second.
                     if (length < 3 || note[0].ValueKind != JsonValueKind.Number ||
                         note[1].ValueKind != JsonValueKind.Number) continue;
                     var limb = note[length - 1].ValueKind == JsonValueKind.String
@@ -300,14 +263,6 @@ namespace ScoreTracker.Data.Apis
             return arrows;
         }
 
-        /// <summary>
-        ///     Places the crux inside the chart: its position across the played span, how long it
-        ///     lasts, and how far its level runs over the level the game prints
-        ///     (docs/design/chart-identity.md §4). Returns null when the page carries no segments,
-        ///     or when its Segments and Segment metadata arrays disagree in length — that pairing
-        ///     is the whole basis of the reading, and a mismatch means we cannot say which span
-        ///     the crux occupies.
-        /// </summary>
         private static PiuCenterCrux? ReadCrux(JsonElement meta, int cruxIndex, decimal cruxLevel,
             decimal? cruxEnps, IReadOnlyList<string> cruxBadges)
         {
@@ -316,7 +271,6 @@ namespace ScoreTracker.Data.Apis
             var spanCount = spans.GetArrayLength();
             if (cruxIndex >= spanCount) return null;
 
-            // [start, end, startNote, endNote] per segment, seconds for the first two.
             var crux = spans[cruxIndex];
             if (crux.ValueKind != JsonValueKind.Array || crux.GetArrayLength() < 2) return null;
             var start = crux[0].GetDecimal();
@@ -327,8 +281,6 @@ namespace ScoreTracker.Data.Apis
 
             return new PiuCenterCrux(
                 cruxLevel,
-                // METER is written as a string ("20"), and a page without one still has a
-                // readable crux — only the against-the-printed-level reading is unavailable.
                 meta.TryGetProperty("METER", out var meter) &&
                 decimal.TryParse(meter.ValueKind == JsonValueKind.String ? meter.GetString() : meter.ToString(),
                     NumberStyles.Number, CultureInfo.InvariantCulture, out var printed)
@@ -340,12 +292,6 @@ namespace ScoreTracker.Data.Apis
                 cruxBadges);
         }
 
-        /// <summary>
-        ///     Distinct start times in a note array — element 1 of each entry, for taps and holds
-        ///     alike. Times compare as their exact decimal text, which is how the generator writes
-        ///     coincident notes; a jump's arrows share one time, a roll's arrows each carry their
-        ///     own.
-        /// </summary>
         private static int CountDistinctStartTimes(JsonElement noteArray)
         {
             if (noteArray.ValueKind != JsonValueKind.Array) return 0;
@@ -362,7 +308,6 @@ namespace ScoreTracker.Data.Apis
             if (!LooksLikeJson(json)) return Array.Empty<PiuCenterPracticeEntry>();
             using var document = JsonDocument.Parse(json);
 
-            // Root is [lists, descriptions]; element 0 maps skill -> sord-level -> ranked keys.
             var entries = new List<PiuCenterPracticeEntry>();
             var lists = document.RootElement[0];
             foreach (var skill in lists.EnumerateObject())
@@ -387,8 +332,6 @@ namespace ScoreTracker.Data.Apis
             if (!LooksLikeJson(json)) return predictions;
             using var document = JsonDocument.Parse(json);
 
-            // Folder -> NPS-cluster label -> [keys[], predictions[]]; flattened, a key
-            // only appears in its own folder.
             foreach (var folder in document.RootElement.EnumerateObject())
             foreach (var cluster in folder.Value.EnumerateObject())
             {

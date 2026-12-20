@@ -5,11 +5,6 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Domain.Services;
 
-/// <summary>
-///     Tier-list bucketing math (rearch Step 3.3: policy pulled out of TierListSaga).
-///     Consumed by Chart Intelligence's sagas, PumbilityProjectionSaga, and the
-///     ChartSkills page — a shared domain service, deliberately outside any vertical.
-/// </summary>
 public static class TierListProcessor
 {
     public static IEnumerable<SongTierListEntry> ProcessIntoTierList(string tierListName,
@@ -59,28 +54,6 @@ public static class TierListProcessor
         return ProcessIntoTierList(tierListName, chartWeights.ToDictionary(kv => kv.Key, kv => (double)kv.Value));
     }
 
-    /// <summary>
-    ///     The same bands, cut on a log scale, for counts whose spread is multiplicative rather
-    ///     than additive — how many players hold a chart in their PUMBILITY pool
-    ///     (docs/design/pumbility-tier-list.md §4a). A chart's count is roughly "how many players
-    ///     could reach it" × "how many of those played it", and both terms rise together with how
-    ///     good the chart is, so the counts compound: measured skewness across folders runs +0.8
-    ///     to +2.85 raw against −0.76 to +0.19 logged.
-    ///     <para>
-    ///         Banding at μ±0.5σ/±1σ/±1.5σ assumes a distribution roughly symmetric about its
-    ///         mean, so feeding it the raw counts does not merely look lopsided — it makes two
-    ///         tiers unreachable. The μ−1.5σ cutoff lands at a NEGATIVE appearance count in 33 of
-    ///         34 folders, and a chart cannot appear −51 times. Ordering is untouched: log is
-    ///         monotonic, so only the tier lines move.
-    ///     </para>
-    ///     <para>
-    ///         Zeros are excluded from the mean and standard deviation here, unlike
-    ///         <see cref="ProcessIntoTierList(string,IDictionary{Guid,double})" />, which counts
-    ///         them. A chart nobody pools is not a low value on this scale, it is the absence of
-    ///         an opinion, and letting those drag the mean would band the charts that do have one
-    ///         against a floor rather than against each other.
-    ///     </para>
-    /// </summary>
     public static IEnumerable<SongTierListEntry> ProcessIntoLogScaledTierList(string tierListName,
         IDictionary<Guid, int> chartCounts)
     {
@@ -132,11 +105,8 @@ public static class TierListProcessor
     public static double StdDev(IEnumerable<double> values,
         bool as_sample)
     {
-        // Get the mean.
         double mean = values.Sum() / values.Count();
 
-        // Get the sum of the squares of the differences
-        // between the values and the mean.
         var squares_query =
             from double value in values
             select (value - mean) * (value - mean);

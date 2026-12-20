@@ -34,6 +34,7 @@ public sealed class HighlightCaptureSagaTests
     private static readonly Guid UserId = Guid.NewGuid();
 
     [Fact]
+    [Trait("Verifies", "HILITE-005")]
     public async Task CrownFlagsChartsInTheCurrentTop50()
     {
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -54,9 +55,6 @@ public sealed class HighlightCaptureSagaTests
     [Fact]
     public async Task TheRetiredTitleProgressFlagIsNeverWritten()
     {
-        // Title progress is no longer a per-row flag. Moonlight S18 IS [DRILL] Lv.4 and would
-        // have claimed it under the old rule, so it stays the case that proves the flag is gone.
-        // The enum member survives only so historical rows keep their meaning.
         var skillChart = new ChartBuilder().WithType(ChartType.Single).WithLevel(18)
             .WithSongName("Moonlight").Build();
         var plainChart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -74,13 +72,13 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-007")]
     public async Task ScoreQualityFlagsTopDecileAgainstComparablePlayers()
     {
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var ctx = new HandlerContext();
         ctx.GivenCharts(chart);
         ctx.GivenBest(chart, 950000);
-        // Ten comparable scores, all below — tie-inclusive percentile 1.0.
         ctx.GivenCohort(chart, Enumerable.Range(0, 10).Select(i => (PhoenixScore)(900000 + i)).ToArray());
 
         await ctx.Saga.Consume(ctx.Context(NewPassEvent(chart)));
@@ -94,6 +92,7 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-007")]
     public async Task ScoreQualityDoesNotFlagMidPackScores()
     {
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -112,11 +111,9 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-006")]
     public async Task AMidPackScoreStillRecordsWhereItStoodAmongPeers()
     {
-        // The flag has a 90th-percentile bar; the percentile itself does not. The page
-        // colours every row by it, and a row with no number reads as a bad score rather
-        // than an unmeasured one.
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var ctx = new HandlerContext();
         ctx.GivenCharts(chart);
@@ -136,15 +133,9 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-006")]
     public async Task ACoOpChartCarriesNoPeerStanding()
     {
-        // Competitive cohorts have no co-op side, so there is nothing to measure this
-        // against. The row still exists — folder completion is type-agnostic and a one-chart
-        // folder is complete — but it carries no percentile, and the page renders it in plain
-        // ink rather than inventing a band for it.
-        //
-        // Level 3 because that is what a co-op chart's level IS: the player count. Nothing in
-        // Phoenix or Phoenix 2 carries a co-op above 5.
         var chart = new ChartBuilder().WithType(ChartType.CoOp).WithLevel(3).Build();
         var ctx = new HandlerContext();
         ctx.GivenCharts(chart);
@@ -156,22 +147,15 @@ public sealed class HighlightCaptureSagaTests
             It.Is<IEnumerable<ScoreHighlightWrite>>(w => w.Any(x =>
                 x.ChartId == chart.Id
                 && x.Flags.HasFlag(HighlightFlags.FolderCompletion90)
-                // Written out rather than ?. — Moq's predicate is an expression tree, and a
-                // null-propagating operator cannot appear in one.
                 && (x.Detail == null || x.Detail.PeerPercentile == null)
                 && !x.Flags.HasFlag(HighlightFlags.ScoreQuality90))),
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-009")]
     public async Task ACoOpFolderNeverDebuts()
     {
-        // BY DESIGN (owner, 2026-08-21), not an accident of the units. A mainline co-op chart
-        // has no difficulty — its level slot holds the player count — so the debut floor, which
-        // reads the overall competitive level for a type with no discipline of its own, is a bar
-        // no co-op folder can clear. "First ever pass in the CoOp3 folder" would announce a party
-        // size rather than an achievement. Default competitive levels here are 20; the chart is
-        // a co-op x2, which is as real as co-op levels get.
         var chart = new ChartBuilder().WithType(ChartType.CoOp).WithLevel(2).Build();
         var ctx = new HandlerContext();
         ctx.GivenCharts(chart);
@@ -186,6 +170,7 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-010")]
     public async Task APlacementInsideTheOfficialBoardIsFlaggedWithItsDate()
     {
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(21).Build();
@@ -211,10 +196,10 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-003")]
+    [Trait("Verifies", "HILITE-010")]
     public async Task AFailedPlacementReadStillLetsTheCaptureShip()
     {
-        // The mirror is a different vertical on a weekly cadence — a bad snapshot read costs
-        // this caption, never the capture around it.
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(21).Build();
         var ctx = new HandlerContext();
         ctx.GivenCharts(chart);
@@ -233,15 +218,13 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-007")]
     public async Task ScoreQualityDoesNotFlagAPerfectGameMostPeersAlsoHold()
     {
-        // A PG is 100th percentile tie-inclusive, but a PG most of the cohort also holds
-        // isn't noteworthy (owner call) — suppress it.
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var ctx = new HandlerContext();
         ctx.GivenCharts(chart);
         ctx.GivenBest(chart, 1000000);
-        // Six peers, four of them also PG (> half) — suppressed.
         ctx.GivenCohort(chart, new[] { 940000, 960000, 1000000, 1000000, 1000000, 1000000 }
             .Select(s => (PhoenixScore)s).ToArray());
 
@@ -254,10 +237,9 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-006")]
     public async Task ScoreQualityIsSuppressedMoreThanFiveLevelsBelowCompetitive()
     {
-        // Owner call: the default player's competitive level is 20, so a level-14 back-fill
-        // (more than 5 below) never earns a peer flag — even against a cohort it would top.
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(14).Build();
         var ctx = new HandlerContext();
         ctx.GivenCharts(chart);
@@ -273,9 +255,9 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-006")]
     public async Task ScoreQualityStillFlagsExactlyFiveLevelsBelowCompetitive()
     {
-        // The cutoff is inclusive: level == competitive − 5 (20 − 5 = 15) still compares.
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(15).Build();
         var ctx = new HandlerContext();
         ctx.GivenCharts(chart);
@@ -291,9 +273,9 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-008")]
     public async Task TouchedFoldersGetTheirStandingWritten()
     {
-        // A 10-chart folder with four passes: 40% complete, averaging the four scores.
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(22).Build();
         var others = Enumerable.Range(0, 9)
             .Select(_ => new ChartBuilder().WithType(ChartType.Single).WithLevel(22).Build()).ToArray();
@@ -314,6 +296,7 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-008")]
     public async Task FoldersTheBatchNeverTouchedAreLeftAlone()
     {
         var touched = new ChartBuilder().WithType(ChartType.Single).WithLevel(22).Build();
@@ -331,6 +314,7 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-002")]
     public async Task ABrokenScoreCountsTowardNeitherCompletionNorTheAverage()
     {
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(22).Build();
@@ -349,6 +333,8 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-012")]
+    [Trait("Verifies", "HILITE-003")]
     public async Task AFailedFolderLevelWriteStillLetsTheCaptureShip()
     {
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(22).Build();
@@ -362,8 +348,6 @@ public sealed class HighlightCaptureSagaTests
 
         await ctx.Saga.Consume(context);
 
-        // ComputeFlags runs inside one try/catch, so an unguarded projection failure would take
-        // the flags and the published snapshot with it.
         Mock.Get(context).Verify(c => c.Publish(
             It.IsAny<ScoreHighlightsCapturedEvent>(), It.IsAny<CancellationToken>()), Times.Once);
         ctx.Highlights.Verify(h => h.UpsertFlags(It.IsAny<MixEnum>(), It.IsAny<Guid>(),
@@ -371,9 +355,9 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-009")]
     public async Task FolderDebutFlagsTheFirstPassesInAFolder()
     {
-        // Folder has 10 charts; this is the player's second-ever pass there.
         var chart = new ChartBuilder().WithType(ChartType.Double).WithLevel(23).Build();
         var others = Enumerable.Range(0, 9)
             .Select(_ => new ChartBuilder().WithType(ChartType.Double).WithLevel(23).Build()).ToArray();
@@ -392,6 +376,7 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-009")]
     public async Task FolderDebutStopsAfterTheThirdPass()
     {
         var chart = new ChartBuilder().WithType(ChartType.Double).WithLevel(23).Build();
@@ -411,10 +396,9 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-009")]
     public async Task FolderDebutIsSuppressedBelowFlooredCompetitiveLevel()
     {
-        // Doubles competitive 24.5 floors to 24, so a first-ever pass in the D20 folder is a
-        // back-fill of ground already held rather than a debut.
         var chart = new ChartBuilder().WithType(ChartType.Double).WithLevel(20).Build();
         var others = Enumerable.Range(0, 9)
             .Select(_ => new ChartBuilder().WithType(ChartType.Double).WithLevel(20).Build()).ToArray();
@@ -432,9 +416,9 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-009")]
     public async Task FolderDebutStillFlagsAtTheFlooredCompetitiveLevel()
     {
-        // The cutoff is inclusive, and it floors: 24.5 competitive still debuts the D24 folder.
         var chart = new ChartBuilder().WithType(ChartType.Double).WithLevel(24).Build();
         var others = Enumerable.Range(0, 9)
             .Select(_ => new ChartBuilder().WithType(ChartType.Double).WithLevel(24).Build()).ToArray();
@@ -453,10 +437,9 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-009")]
     public async Task FolderDebutIsGatedByTheCompetitiveLevelForItsOwnType()
     {
-        // A Singles folder gates on Singles competitive level, not the higher Doubles one —
-        // matching PlayerHighlightPolicy, which reads the same helper.
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var others = Enumerable.Range(0, 9)
             .Select(_ => new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build()).ToArray();
@@ -474,12 +457,9 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-008")]
     public async Task FolderCompletionIsNotGatedByCompetitiveLevel()
     {
-        // Only the debut carries the floor (owner call): finishing an easy folder is the
-        // achievement, so the pass that completes it stays marked however far below you play.
-        // Two-chart S15 folder, one already passed — completion AND a free debut slot, so the
-        // debut's absence here is the floor and nothing else.
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(15).Build();
         var other = new ChartBuilder().WithType(ChartType.Single).WithLevel(15).Build();
         var ctx = new HandlerContext();
@@ -498,9 +478,9 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-008")]
     public async Task FolderCompletionFlagsPassesInNearlyCompleteFolders()
     {
-        // 10-chart folder, 9 passed after this batch = 90%.
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(15).Build();
         var others = Enumerable.Range(0, 9)
             .Select(_ => new ChartBuilder().WithType(ChartType.Single).WithLevel(15).Build()).ToArray();
@@ -518,10 +498,10 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-010")]
+    [Trait("Verifies", "HILITE-015")]
     public async Task CompletingAFolderFiresPassGradeAndPlateLamps()
     {
-        // Two-chart D23 folder: one already passed, this pass completes it — the pass
-        // lamp fires, plus the grade and plate floors that now exist.
         var chartA = new ChartBuilder().WithType(ChartType.Double).WithLevel(23).Build();
         var chartB = new ChartBuilder().WithType(ChartType.Double).WithLevel(23).Build();
         var ctx = new HandlerContext();
@@ -540,10 +520,10 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-010")]
+    [Trait("Verifies", "HILITE-002")]
     public async Task FolderLampsRideThePublishedEvent()
     {
-        // The Discord cards' milestone banner renders from the event — the lamps the
-        // capture just persisted must travel with it, not require a racing read-back.
         var chartA = new ChartBuilder().WithType(ChartType.Double).WithLevel(23).Build();
         var chartB = new ChartBuilder().WithType(ChartType.Double).WithLevel(23).Build();
         var ctx = new HandlerContext();
@@ -562,11 +542,9 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-017")]
     public async Task WeeklyPlacementChangesBecomeMilestones()
     {
-        // Weekly registration rides its own eligibility flow, so placements arrive as
-        // the weekly vertical's progressed event — captured here as the gold rows the
-        // Sessions page shows (SessionId deliberately null: no batch session exists).
         var chart = new ChartBuilder().WithType(ChartType.Double).WithLevel(21).Build();
         var ctx = new HandlerContext();
         ctx.GivenCharts(chart);
@@ -592,11 +570,10 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-001")]
+    [Trait("Verifies", "HILITE-002")]
     public async Task RatingAndTitleStepsEnrichThePublishedSnapshot()
     {
-        // The orchestration (revision 2): the rating and title steps run in-process
-        // before the publish, so their milestones, the ⬆ improver flag, and the
-        // per-title progress deltas all ride the one snapshot event.
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var sessionId = Guid.NewGuid();
         var ctx = new HandlerContext();
@@ -625,11 +602,6 @@ public sealed class HighlightCaptureSagaTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     The titles piugame showed on the account reach the title step only through the score event:
-    ///     an import that changed scores publishes nothing else about them, so dropping them here would
-    ///     lose every event and play-count badge that import earned, with no card saying so.
-    /// </summary>
     [Fact]
     public async Task TheTitlesAnImportReportedReachTheTitleStepWithItsSession()
     {
@@ -654,22 +626,10 @@ public sealed class HighlightCaptureSagaTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    /// <summary>
-    ///     ⚠ Load-bearing far beyond the Discord card. SessionRecoverySaga stamps a session's
-    ///     "derived work finished" marker by consuming this event, so a session that produces no
-    ///     flags, no milestones and no title movement must STILL publish — otherwise it is never
-    ///     marked, looks interrupted forever, and the next process start replays it
-    ///     (docs/design/import-restart-recovery.md §4.1).
-    ///     <para>
-    ///         An early return added to Consume for a quiet batch would be invisible in the UI and
-    ///         would turn every ordinary session into a recovery candidate. This is the tripwire.
-    ///     </para>
-    /// </summary>
     [Fact]
+    [Trait("Verifies", "HILITE-001")]
     public async Task ASnapshotWithNothingNoteworthyStillPublishes()
     {
-        // Nothing set up: no charts, no bests, no rating or title output. ComputeFlags bails on
-        // the first read and every step contributes nothing, which is as quiet as a batch gets.
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var sessionId = Guid.NewGuid();
         var ctx = new HandlerContext();
@@ -683,10 +643,9 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-003")]
     public async Task AFailedStepShipsTheSnapshotWithoutItsSection()
     {
-        // Failure isolation per step: the rating step blowing up costs the stats
-        // section, never the announcement — the title step's output still ships.
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var ctx = new HandlerContext();
         ctx.GivenCharts(chart);
@@ -710,6 +669,8 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-010")]
+    [Trait("Verifies", "HILITE-015")]
     public async Task IncompleteFoldersFireNoLamps()
     {
         var chart = new ChartBuilder().WithType(ChartType.Double).WithLevel(23).Build();
@@ -726,6 +687,7 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-002")]
     public async Task PublishesCapturedEventCarryingFlagsAndSession()
     {
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -749,9 +711,10 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-012")]
+    [Trait("Verifies", "HILITE-003")]
     public async Task PublishesUnFlaggedWhenCaptureItselfFails()
     {
-        // Capture must never cost the announcement.
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
         var ctx = new HandlerContext();
         ctx.Charts.Setup(c => c.GetCharts(It.IsAny<MixEnum>(), It.IsAny<DifficultyLevel?>(),
@@ -770,6 +733,8 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "FOLDER-010")]
+    [Trait("Verifies", "HILITE-010")]
     public async Task ARiseFolderCompletionFiresItsLampsAndReadsItsFiftyButNeverAnOfficialBoard()
     {
         var chartA = new ChartBuilder().WithType(ChartType.HalfDouble).WithLevel(20).WithMix(MixEnum.Rise).Build();
@@ -786,7 +751,6 @@ public sealed class HighlightCaptureSagaTests
                 w.Any(x => x.Kind == MilestoneKind.FolderPassLamp && x.Detail == "HD20")
                 && w.Any(x => x.Kind == MilestoneKind.FolderGradeLamp && x.Detail == "HD20|SS")),
             It.IsAny<CancellationToken>()), Times.Once);
-        // RISE prices PUMBILITY, so its fifty is read for the top-50 caption; it has no official board.
         ctx.Mediator.Verify(m => m.Send(It.Is<GetTop50ForPlayerQuery>(q => q.Mix == MixEnum.Rise),
             It.IsAny<CancellationToken>()), Times.Once);
         ctx.OfficialPlacements.Verify(o => o.EstimatePlacements(It.IsAny<MixEnum>(), It.IsAny<Guid>(),
@@ -794,6 +758,7 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-006")]
     public async Task ARiseHalfDoubleMeetsItsPeersOnTheDoublesLevel()
     {
         var chart = new ChartBuilder().WithType(ChartType.HalfDouble).WithLevel(20).WithMix(MixEnum.Rise).Build();
@@ -810,6 +775,7 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-001")]
     public async Task ARiseSessionReachesTheRatingStep()
     {
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).WithMix(MixEnum.Rise).Build();
@@ -820,12 +786,12 @@ public sealed class HighlightCaptureSagaTests
 
         await ctx.Saga.Consume(ctx.Context(RisePassEvent(chart, 950000)));
 
-        // A mix without PUMBILITY still has a competitive level to capture.
         ctx.Mediator.Verify(m => m.Send(It.Is<PlayerRatingSaga.CaptureSessionStats>(c => c.Mix == MixEnum.Rise),
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-001")]
     public async Task AQuietBatchPublishesAQuietSnapshot()
     {
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).WithMix(MixEnum.Rise).Build();
@@ -851,6 +817,7 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-001")]
     public async Task ALegacyMixNeverReachesTheRatingStep()
     {
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(20).Build();
@@ -865,7 +832,6 @@ public sealed class HighlightCaptureSagaTests
 
         await ctx.Saga.Consume(ctx.Context(legacyEvent));
 
-        // A legacy mix keeps no stats row; the step is skipped, not failed.
         ctx.Mediator.Verify(m => m.Send(It.IsAny<PlayerRatingSaga.CaptureSessionStats>(),
             It.IsAny<CancellationToken>()), Times.Never);
     }
@@ -888,10 +854,10 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-015")]
+    [Trait("Verifies", "HILITE-019")]
     public async Task HardmodeMovementMintsAMilestonePerPoolThatMoved()
     {
-        // Mirrors PUMBILITY's three exactly (D20) - same progression shape, same strips,
-        // same Discord lines. A pool that did not move mints nothing.
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(21).Build();
         var ctx = new HandlerContext();
         ctx.GivenCharts(chart);
@@ -907,16 +873,14 @@ public sealed class HighlightCaptureSagaTests
                 && w.Any(x => x.Kind == MilestoneKind.HardmodePumbilityGain
                               && x.OldValue == 2999.09 && x.NewValue == 3339.22)
                 && w.Any(x => x.Kind == MilestoneKind.HardmodeSinglesPumbilityGain)
-                // Doubles never moved, so it never speaks.
                 && w.All(x => x.Kind != MilestoneKind.HardmodeDoublesPumbilityGain)),
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-015")]
     public async Task AQuietHardmodePoolAnnouncesNothing()
     {
-        // Most sessions touch no qualifying chart at all, and that has to be silent rather
-        // than a strip reading "3,339 to 3,339".
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(21).Build();
         var ctx = new HandlerContext();
         ctx.GivenCharts(chart);
@@ -932,6 +896,8 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-014")]
+    [Trait("Verifies", "HILITE-019")]
     public async Task TheSkullFlagsAScoreInTheHardmodeFiftyAndCarriesItsSlotAndGain()
     {
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(21).Build();
@@ -944,8 +910,6 @@ public sealed class HighlightCaptureSagaTests
 
         await ctx.Saga.Consume(ctx.Context(NewPassEvent(chart)));
 
-        // A second upsert, after capture's own: UpsertFlags ORs into the row that exists and
-        // creates one where it does not, which is why the chart's level has to be to hand.
         ctx.Highlights.Verify(h => h.UpsertFlags(It.IsAny<MixEnum>(), UserId,
             It.Is<IEnumerable<ScoreHighlightWrite>>(w => w.Any(x =>
                 x.ChartId == chart.Id && x.Flags.HasFlag(HighlightFlags.HardmodeTop50) && x.Level == 21
@@ -954,10 +918,9 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-002")]
     public async Task TheSkullRidesThePublishedEventRatherThanTrailingIt()
     {
-        // The Discord card and both feeds render from this event alone, so a mark that landed
-        // only in the table would be invisible to all three.
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(21).Build();
         var ctx = new HandlerContext();
         ctx.GivenCharts(chart);
@@ -978,10 +941,9 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-014")]
     public async Task ABrokenBestNeverWearsTheSkull()
     {
-        // A broken run prices to zero and holds no slot, so it cannot be in the fifty at all -
-        // the same rule the crown follows.
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(21).Build();
         var ctx = new HandlerContext();
         ctx.GivenCharts(chart);
@@ -998,12 +960,9 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HILITE-015")]
     public async Task ATotalThatWasNeverStoredIsNeverAnnounced()
     {
-        // ⚠ Save only touches accounts with an existing PlayerStats row. Announcing a gain
-        // against a number nothing persisted mints the identical milestone on every subsequent
-        // import, forever. The skull itself still lands - the flag is about the score, not the
-        // board row. Bug check, 2026-09-15.
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(21).Build();
         var ctx = new HandlerContext();
         ctx.GivenCharts(chart);
@@ -1024,10 +983,10 @@ public sealed class HighlightCaptureSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "HARDMODE-004")]
+    [Trait("Verifies", "HILITE-003")]
     public async Task AFailedHardmodeStepStillPublishesTheSnapshot()
     {
-        // Failure-isolated like the rating and title steps: a second board's total is never
-        // worth losing the session card over.
         var chart = new ChartBuilder().WithType(ChartType.Single).WithLevel(21).Build();
         var ctx = new HandlerContext();
         ctx.GivenCharts(chart);
@@ -1056,8 +1015,6 @@ public sealed class HighlightCaptureSagaTests
         public Mock<IScoreAttemptReader> Attempts { get; } = new();
         public Mock<IOfficialPlacementReader> OfficialPlacements { get; } = new();
 
-        // No season opened: the season pass finds nothing to write, which is the state every
-        // assertion in this suite is about (docs/design/seasons.md D18 keeps it quiet regardless).
         public Mock<ISeasonReader> Seasons { get; } = FakeSeasons.None();
         public Mock<IMediator> Mediator { get; } = new();
         public HighlightCaptureSaga Saga { get; }
@@ -1086,7 +1043,6 @@ public sealed class HighlightCaptureSagaTests
             OfficialPlacements.Setup(o => o.EstimatePlacements(It.IsAny<MixEnum>(), UserId,
                     It.IsAny<IReadOnlyList<(Guid, int)>>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new Dictionary<Guid, OfficialPlacementReading>());
-            // The default is a mix with no census, which is what every mix but Phoenix 2 is.
             Mediator.Setup(m => m.Send(It.IsAny<HardmodeSaga.RepriceHardmodePool>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(HardmodeSaga.HardmodeReprice.None);
             Saga = new HighlightCaptureSaga(Charts.Object, Scores.Object, PlayerStats.Object,
@@ -1096,10 +1052,6 @@ public sealed class HighlightCaptureSagaTests
                 NullLogger<HighlightCaptureSaga>.Instance);
         }
 
-        /// <summary>
-        ///     Overrides the default 20/20/20 competitive levels. Singles and Doubles are set
-        ///     separately because the folder gates read the one for the folder's own discipline.
-        /// </summary>
         public void GivenCompetitive(double singles, double doubles, double overall = 20)
         {
             PlayerStats.Setup(p => p.GetStats(It.IsAny<MixEnum>(), UserId, It.IsAny<CancellationToken>()))
@@ -1139,15 +1091,6 @@ public sealed class HighlightCaptureSagaTests
                 .ReturnsAsync(new PlayerRatingSaga.SessionStatsResult(milestones, improverChartIds));
         }
 
-        /// <summary>
-        ///     What the Hardmode reprice reported for this batch — the three pools' movement, and
-        ///     the combined-fifty slots and gains that decide the skull badge.
-        /// </summary>
-        /// <param name="persisted">
-        ///     Whether the reprice found a PlayerStats row to write to. True is the normal case;
-        ///     false is an account the rating step never created a row for, whose total was
-        ///     therefore never stored and must not be announced.
-        /// </param>
         public void GivenHardmodeStep(HardmodeSaga.HardmodePoolMove combined,
             IReadOnlyDictionary<Guid, int>? ranks = null, IReadOnlyDictionary<Guid, double>? gains = null,
             HardmodeSaga.HardmodePoolMove? singles = null, HardmodeSaga.HardmodePoolMove? doubles = null,

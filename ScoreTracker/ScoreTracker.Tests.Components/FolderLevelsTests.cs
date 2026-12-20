@@ -8,6 +8,7 @@ namespace ScoreTracker.Tests.Components;
 public sealed class FolderLevelsTests
 {
     [Fact]
+    [Trait("Verifies", "CATALOG-009")]
     public void SinglesStopAt26_NoHarderSingleExistsYet()
     {
         var levels = FolderLevels.LevelsFor(ChartTypeCategory.Single).ToArray();
@@ -19,6 +20,7 @@ public sealed class FolderLevelsTests
     }
 
     [Fact]
+    [Trait("Verifies", "CATALOG-009")]
     public void DoublesRunToTheGameCeiling()
     {
         var levels = FolderLevels.LevelsFor(ChartTypeCategory.Double).ToArray();
@@ -28,6 +30,7 @@ public sealed class FolderLevelsTests
     }
 
     [Fact]
+    [Trait("Verifies", "CATALOG-009")]
     public void CoOpLevelsArePlayerCountsTwoThroughFive()
     {
         var levels = FolderLevels.LevelsFor(ChartTypeCategory.CoOp).ToArray();
@@ -43,8 +46,6 @@ public sealed class FolderLevelsTests
         Assert.Equal((min, max), FolderLevels.Range(category));
     }
 
-    // A half-double folder is a doubles folder, so it offers the doubles range rather than
-    // falling through to something of its own.
     [Fact]
     public void HalfDoublesShareTheDoublesRange()
     {

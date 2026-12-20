@@ -61,7 +61,6 @@ public sealed class WeeklyChartsController : ApiV2ControllerBase
             UserId = e.UserId,
             Username = users.TryGetValue(e.UserId, out var user) ? user.Name.ToString() : string.Empty,
             Score = e.Score,
-            // Already null on a broken entry — the game awards no plate for a failed stage.
             Plate = e.Plate is null ? null : PhoenixPlateHelperMethods.GetName(e.Plate.Value),
             IsBroken = e.IsBroken
         }).ToArray();

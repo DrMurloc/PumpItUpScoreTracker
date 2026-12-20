@@ -5,13 +5,6 @@ using ScoreTracker.Web.Services.HomeDashboard;
 
 namespace ScoreTracker.Tests.Api;
 
-/// <summary>
-///     Pins the D19 public documents: the page export/import envelope and the
-///     capability schema. These are API contracts exactly like api/* — a failing
-///     assertion here means the public dashboard vocabulary changed (a widget TypeId,
-///     a size token, a config record shape), and that is breaking-change review, not a
-///     test to casually update.
-/// </summary>
 public sealed class HomePageDocumentContractTests
 {
     private static HomePageRecord SamplePage()
@@ -41,12 +34,15 @@ public sealed class HomePageDocumentContractTests
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-016")]
     public void ExportDocumentWireShapeIsPinned()
     {
         AssertMatchesGolden("page-export.json", PageExportService.Export(SamplePage()));
     }
 
     [Fact]
+    [Trait("Verifies", "HOME-009")]
+    [Trait("Verifies", "HOME-018")]
     public void CapabilitySchemaIsPinned()
     {
         AssertMatchesGolden("capability-schema.json", CapabilitySchemaService.Build());
@@ -54,8 +50,6 @@ public sealed class HomePageDocumentContractTests
 
     private static void AssertMatchesGolden(string goldenFile, string actual)
     {
-        // Deliberate contract changes regenerate with REGENERATE_GOLDENS=1 — the
-        // rewritten golden then shows up as a reviewed diff, which is the point.
         if (Environment.GetEnvironmentVariable("REGENERATE_GOLDENS") == "1")
         {
             File.WriteAllText(
@@ -73,6 +67,8 @@ public sealed class HomePageDocumentContractTests
     }
 
     [Fact]
+    [Trait("Verifies", "BYLEVEL-016")]
+    [Trait("Verifies", "HOME-017")]
     public void ImportRoundTripsExport()
     {
         var result = PageExportService.Parse(PageExportService.Export(SamplePage()));
@@ -84,8 +80,6 @@ public sealed class HomePageDocumentContractTests
         Assert.Equal("pumbility", result.Widgets[0].WidgetType);
         Assert.Equal("1x2", result.Widgets[0].SizePreset);
 
-        // The By-Level Breakdown config survives the public export/import round-trip,
-        // including its discriminated {kind, value} threshold list (decision D).
         Assert.Equal("by-level-breakdown", result.Widgets[2].WidgetType);
         var breakdown = WidgetConfigJson.Read<ByLevelBreakdownConfig>(result.Widgets[2].ConfigJson);
         Assert.Equal(BreakdownAggregation.Completion, breakdown.Aggregation);

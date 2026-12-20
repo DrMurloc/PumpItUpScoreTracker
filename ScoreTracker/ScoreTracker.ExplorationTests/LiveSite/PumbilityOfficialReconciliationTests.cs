@@ -10,46 +10,9 @@ using Xunit.Abstractions;
 
 namespace ScoreTracker.ExplorationTests.LiveSite;
 
-/// <summary>
-///     Whole-account PUMBILITY reconciliation: crawls the PiuTest account's complete best-score
-///     list from the official my_page, reads the account's official PUMBILITY (All / Singles /
-///     Doubles) from the ranking board's "MY RANKING DATA" block, and checks that our production
-///     formula reproduces the official numbers exactly. Because every parsed card carries the
-///     site's own displayed grade and plate, the same crawl also answers the open formula
-///     questions as a variant matrix:
-///     <list type="bullet">
-///         <item>are sub-level-10 clears included in the official total (level floor vs none),</item>
-///         <item>do the site's displayed grades agree with our per-mix score→grade table,</item>
-///         <item>are the extrapolated below-A+ grade multipliers right (when such grades contribute),</item>
-///         <item>is there a hidden "+1 base for singles", and</item>
-///         <item>do singles use their own UG/EG/RG plate bonuses (community-claimed) or the shared table.</item>
-///     </list>
-///     An unexplained residual fails the test — that is the instrument telling us an assumption
-///     broke. Raw pages and a per-card CSV land in %TEMP%\pumbility-recon (PIU_RECON_DUMP_DIR
-///     overrides) for offline analysis.
-///     <para>
-///         Board quirks learned on the first run (2026-07-19): Phoenix 1's board ignores the
-///         ?t= tab parameter (no per-type officials exist there) and displays integers; the
-///         Phoenix 2 board credits an account via a daily batch (01:00 GMT+9), and left this
-///         account at rank '-' / 0.00 across several batches while the my_page surfaces
-///         tracked live → the board is the weakest officials source here.
-///     </para>
-///     <para>
-///         Round 2 the same day cracked the formula: my_page/pumbility.php IS the official
-///         per-chart breakdown, and it showed singles price one level UP the base curve,
-///         sub-10 charts price at zero, and A = 1.28. The production formula carries all
-///         three now, and this fact reconciles per chart against that page — the strongest
-///         layer this instrument has.
-///     </para>
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed class PumbilityOfficialReconciliationTests : IClassFixture<PiuGameSessionFixture>
 {
-    // Officials render two decimals; per-chart values are Base×(grade+plate) with three exact
-    // decimals, so even a floor-per-chart-at-2-decimals site implementation drifts ≤ 0.25 over
-    // a 50-chart pool. The smallest real modelling error (one plate step on a low-level chart)
-    // is ≥ ~0.27, so 0.5 separates rounding from wrong-formula. Phoenix 1's per-level bases are
-    // an order of magnitude larger, so it gets a little more slack.
     private const double Phoenix2Tolerance = 0.5;
     private const double PhoenixTolerance = 2.0;
     private const int MaxBestScorePages = 300;
@@ -60,8 +23,6 @@ public sealed class PumbilityOfficialReconciliationTests : IClassFixture<PiuGame
         Environment.GetEnvironmentVariable("PIU_RECON_DUMP_DIR")
         ?? Path.Combine(Path.GetTempPath(), "pumbility-recon");
 
-    // Card-image stems, matching the shapes PiuGameApi pins with approval fixtures: type/level
-    // digits under /stepball/full/, plate under /plate/, grade under /grade/ (P2 adds a p2/ hop).
     private static readonly Regex TypeStemRegex =
         new(@"\/stepball\/full\/([a-zA-Z]+)_text\.png", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
@@ -74,8 +35,6 @@ public sealed class PumbilityOfficialReconciliationTests : IClassFixture<PiuGame
     private static readonly Regex GradeStemRegex =
         new(@"\/grade\/([a-z_]+)\.png", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
-    // Scores render comma-grouped ("987,654"); requiring the comma group (or a 6+ digit run)
-    // keeps numeric song titles like "1948" out of the fallback text scan.
     private static readonly Regex ScoreTextRegex =
         new(@"\d{1,3}(?:,\d{3})+|\d{6,7}", RegexOptions.Compiled);
 
@@ -149,11 +108,6 @@ public sealed class PumbilityOfficialReconciliationTests : IClassFixture<PiuGame
             ? "official spec text: \"sum of the top 50 highest-rated songs\" present — aggregation wording unchanged"
             : "official spec text MISSING from the board page — the site may have changed the PUMBILITY definition");
 
-        // The title page's [S]/[D]/masked-tier ladders render the SAME pools live (verified
-        // 2026-07-19: they moved with plays the daily board batch had not credited yet), so
-        // they beat the board as officials whenever present. Total-from-title assumes the
-        // masked tier gates on the merged pool — equal to S+D only while the account has ≤50
-        // eligible charts.
         var ladder = await ReadTitleLadder(client, ct);
         _output.WriteLine($"title-page ladders (live) — Total: {Fmt(ladder.Total)}  [S]: {Fmt(ladder.S)}  " +
                           $"[D]: {Fmt(ladder.D)}");
@@ -173,7 +127,6 @@ public sealed class PumbilityOfficialReconciliationTests : IClassFixture<PiuGame
             $"Could not read any official PUMBILITY value (board MY RANKING DATA, first {MaxBoardFallbackPages} " +
             $"board pages, or title-page ladders). Inspect the dumps in {DumpDir}.");
 
-        // ---- Variant matrix: named contribution models × (no floor | level>=10 floor) ----
         var cfg = ScoringConfiguration.PumbilityScoring(MixEnum.Phoenix2, false);
         PhoenixLetterGrade SiteOrOurs(BestCard c) =>
             c.SiteGrade ?? PhoenixScore.From(c.Score).LetterGradeFor(MixEnum.Phoenix2);
@@ -203,8 +156,6 @@ public sealed class PumbilityOfficialReconciliationTests : IClassFixture<PiuGame
 
         PrintFindings(cards, officials, cfg, rows, Phoenix2Tolerance);
 
-        // The strongest layer: my_page/pumbility.php lists every chart in the pools WITH its
-        // official per-chart value — each row is a direct equation against our formula.
         var breakdown = await ReadPerChartBreakdown(client, ct);
         if (breakdown is { Count: > 0 })
         {
@@ -244,9 +195,6 @@ public sealed class PumbilityOfficialReconciliationTests : IClassFixture<PiuGame
             _output.WriteLine("  PER-CHART: every official value reproduced exactly");
         }
 
-        // A brand-new account sits at rank '-' / 0.00 until the site's PUMBILITY batch first
-        // credits it (the my_page explainer: "The Pumbility Ranking changes every day at 01:00
-        // (GMT+9)") — that is an uncredited official value, not a formula verdict either way.
         if (officials.All == 0 && (officials.Singles ?? 0) == 0 && (officials.Doubles ?? 0) == 0 &&
             cards.Any(c => !c.IsBroken && c.Type is ChartType.Single or ChartType.Double))
         {
@@ -258,8 +206,6 @@ public sealed class PumbilityOfficialReconciliationTests : IClassFixture<PiuGame
             return;
         }
 
-        // The hard gate: the production formula must reproduce every official value we found,
-        // under a single consistent floor rule.
         var productionArms = rows.Where(r => r.Name == variants[0].Name).ToList();
         var matchingArm = productionArms.Where(r =>
                 Within(r.All, officials.All, Phoenix2Tolerance) &&
@@ -320,7 +266,6 @@ public sealed class PumbilityOfficialReconciliationTests : IClassFixture<PiuGame
                               $"ΔS {Delta(s, officials.Singles),10}  ΔD {Delta(d, officials.Doubles),10}");
         }
 
-        // Grade-image drift canary comes free when the classic cards carry grade art.
         var graded = cards.Where(c => c.SiteGrade != null && !c.IsBroken).ToList();
         var disagreements = graded
             .Where(c => c.SiteGrade != PhoenixScore.From(c.Score).LetterGradeFor(MixEnum.Phoenix)).ToList();
@@ -346,13 +291,6 @@ public sealed class PumbilityOfficialReconciliationTests : IClassFixture<PiuGame
         _output.WriteLine($"PRODUCTION FORMULA MATCH: floor rule = {(match == true ? "level>=10" : "none")}");
     }
 
-    /// <summary>
-    ///     Hunts for a PUMBILITY value the my_page renders directly — a potentially fresher (or
-    ///     differently-gated) source than the ranking board's daily-batch MY RANKING DATA block,
-    ///     which shows rank '-' / 0.00 for a freshly-played account. Output-only instrument: it
-    ///     dumps each page and prints every visible-text neighbourhood of "pumbility" so a human
-    ///     can spot a live value and the wording of any crediting rule.
-    /// </summary>
     [LiveSiteFact]
     public async Task Phoenix2_my_page_pumbility_probe()
     {
@@ -380,8 +318,6 @@ public sealed class PumbilityOfficialReconciliationTests : IClassFixture<PiuGame
             var file = $"p2_probe_{Regex.Replace(path, "[^A-Za-z0-9]", "_")}.html";
             await File.WriteAllTextAsync(Path.Combine(DumpDir, file), html, ct);
 
-            // Strip scripts/styles so the i18n translation blob doesn't drown the signal, then
-            // print each remaining "pumbility" neighbourhood with its nearby numbers.
             var visible = Regex.Replace(html, @"<script[\s\S]*?</script>|<style[\s\S]*?</style>", "",
                 RegexOptions.IgnoreCase);
             var hits = Regex.Matches(visible, @"[\s\S]{0,160}pumbility[\s\S]{0,240}", RegexOptions.IgnoreCase)
@@ -401,9 +337,6 @@ public sealed class PumbilityOfficialReconciliationTests : IClassFixture<PiuGame
             foreach (var hit in hits) _output.WriteLine($"    {hit}");
         }
 
-        // Every recent attempt (not just bests) — when a title-page pool disagrees with the
-        // best-score computation, the difference is often a stale batch that captured an
-        // earlier, lower attempt as the then-best. This is the data that resolves it.
         _output.WriteLine("");
         _output.WriteLine("=== recent plays (all attempts, newest first) ===");
         var recent = await _fixture.Api.GetRecentScores(MixEnum.Phoenix2, client, CancellationToken.None);
@@ -412,8 +345,6 @@ public sealed class PumbilityOfficialReconciliationTests : IClassFixture<PiuGame
                               $" {play.Level}  score {(int)play.Score:N0}  plate {play.Plate?.GetShorthand() ?? "--"}" +
                               $"  broken {play.IsBroken}");
     }
-
-    // ---------- contribution models ----------
 
     private static double Production2(BestCard c)
     {
@@ -442,7 +373,6 @@ public sealed class PumbilityOfficialReconciliationTests : IClassFixture<PiuGame
         return baseRating * (gradeMultiplier + plateBonus);
     }
 
-    /// <summary>Merged / Singles / Doubles top-50 sums, mirroring PlayerRatingSaga's aggregation.</summary>
     private static (double All, double S, double D) ComputePools(IReadOnlyList<BestCard> cards,
         Func<BestCard, double> rate, bool floor10)
     {
@@ -457,8 +387,6 @@ public sealed class PumbilityOfficialReconciliationTests : IClassFixture<PiuGame
             .OrderByDescending(x => x.Rating).Take(50).Sum(x => x.Rating);
         return (all, s, d);
     }
-
-    // ---------- findings ----------
 
     private void Summarize(IReadOnlyList<BestCard> cards)
     {
@@ -484,7 +412,6 @@ public sealed class PumbilityOfficialReconciliationTests : IClassFixture<PiuGame
         _output.WriteLine("");
         _output.WriteLine("=== Findings ===");
 
-        // Score→grade table drift: the site's displayed grade is truth.
         var graded = cards.Where(c => c.SiteGrade != null && !c.IsBroken).ToList();
         var disagreements = graded
             .Where(c => c.SiteGrade != PhoenixScore.From(c.Score).LetterGradeFor(MixEnum.Phoenix2)).ToList();
@@ -493,7 +420,6 @@ public sealed class PumbilityOfficialReconciliationTests : IClassFixture<PiuGame
             _output.WriteLine($"  {c.Song} {TypeTag(c.Type)}{c.Level} {c.Score:N0}: site={c.SiteGrade!.Value.GetName()} " +
                               $"ours={PhoenixScore.From(c.Score).LetterGradeFor(MixEnum.Phoenix2).GetName()}");
 
-        // What the merged top-50 actually contains, and which open constants it exercises.
         var contributing = cards
             .Where(c => !c.IsBroken && c.Type != ChartType.CoOp)
             .Select(c => (Card: c, Rating: Production2(c)))
@@ -517,7 +443,6 @@ public sealed class PumbilityOfficialReconciliationTests : IClassFixture<PiuGame
         if (perfect > 0)
             _output.WriteLine($"[PG]     {perfect} perfect 1,000,000 cards contribute — exercises SSS+ 1.50 + PG 0.020");
 
-        // Structural: with ≤50 eligible charts the merged pool must equal S+D exactly.
         var eligible = cards.Count(c => !c.IsBroken && c.Type is ChartType.Single or ChartType.Double);
         if (officials is { All: not null, Singles: not null, Doubles: not null })
         {
@@ -530,7 +455,6 @@ public sealed class PumbilityOfficialReconciliationTests : IClassFixture<PiuGame
             rows.Where(r => r.Name.StartsWith("production")).Select(r => (r.Floor, r.All, r.S, r.D)).ToList(),
             tolerance);
 
-        // Hypothesis variants: called out only when this account's data can actually separate them.
         var baseline = rows.First(r => r.Name == "site-displayed grades" && !r.Floor);
         foreach (var name in new[] { "site grades, Base+1 singles", "site grades, singles plate tbl", "Phoenix-1 grade table" })
         {
@@ -551,8 +475,6 @@ public sealed class PumbilityOfficialReconciliationTests : IClassFixture<PiuGame
             _output.WriteLine($"[variant] '{name}': separates by {separation:N2} → {verdict}");
         }
 
-        // The one-sided signature: doubles reconciling while singles miss means the per-chart
-        // core (Base, grades, plates) is right and a SINGLES-ONLY rule is unknown.
         if (officials is { Singles: not null, Doubles: not null })
         {
             var production = rows.First(r => r.Name.StartsWith("production") && !r.Floor);
@@ -564,7 +486,6 @@ public sealed class PumbilityOfficialReconciliationTests : IClassFixture<PiuGame
                                   "[S] ladder delta IS that chart's official value.");
         }
 
-        // Residual bookkeeping for whichever arm gets closest — the number to explain when red.
         if (officials.All != null)
         {
             var best = rows.OrderBy(r => Math.Abs(r.All - officials.All.Value)).First();
@@ -610,8 +531,6 @@ public sealed class PumbilityOfficialReconciliationTests : IClassFixture<PiuGame
                 : "[sub-10] ANSWER: sub-level-10 clears are EXCLUDED from official PUMBILITY " +
                   $"(a level≥10 floor reproduces the official value; no-floor is off by {noFloor.All - officials.All.Value:N2})");
     }
-
-    // ---------- crawling ----------
 
     private async Task<List<List<BestCard>>> CrawlBestScores(HttpClient client, string baseUrl, string tag,
         CancellationToken ct)
@@ -659,9 +578,8 @@ public sealed class PumbilityOfficialReconciliationTests : IClassFixture<PiuGame
         var typeUrl = li.SelectNodes(".//div[contains(@class,'stepBall_img_wrap')]//div[contains(@class,'tw')]//img")
             ?.First().GetAttributeValue("src", "");
         if (typeUrl == null) return null;
-        if (typeUrl.Contains("u_text", StringComparison.OrdinalIgnoreCase)) return null; // UCS
+        if (typeUrl.Contains("u_text", StringComparison.OrdinalIgnoreCase)) return null;
         var typeMatch = TypeStemRegex.Match(typeUrl);
-        // No _text stem at all is the API parser's SinglePerformance fallback — mirror it.
         ChartType? type = !typeMatch.Success
             ? ChartType.SinglePerformance
             : typeMatch.Groups[1].Value.ToLowerInvariant() switch
@@ -741,11 +659,6 @@ public sealed class PumbilityOfficialReconciliationTests : IClassFixture<PiuGame
         return new BestCard(song, type.Value, level, score, plate, plate == null, grade, recordedAt);
     }
 
-    /// <summary>
-    ///     The production importer parser and this recon parser must read page 1 identically —
-    ///     if they diverge, either the importer is dropping cards or this instrument is, and the
-    ///     reconciliation cannot be trusted.
-    /// </summary>
     private async Task VerifyParserAgreement(MixEnum mix, HttpClient client, IReadOnlyList<BestCard> myPage1,
         CancellationToken ct)
     {
@@ -790,14 +703,10 @@ public sealed class PumbilityOfficialReconciliationTests : IClassFixture<PiuGame
             if (i == 0)
             {
                 allTabHtml = html;
-                // Definition-drift tripwire: the board page embeds the official PUMBILITY
-                // explainer; if the top-50 wording vanishes, the model may have changed.
                 specTextPresent = html.Contains("top 50 highest-rated songs", StringComparison.OrdinalIgnoreCase);
             }
             else if (html == allTabHtml)
             {
-                // Phoenix 1's board ignores ?t= and serves the All page for every tab — there
-                // are no per-type officials there, only the merged value.
                 notes.Add($"{label}: no per-type tab (board serves the All page)");
                 continue;
             }
@@ -823,7 +732,6 @@ public sealed class PumbilityOfficialReconciliationTests : IClassFixture<PiuGame
                 continue;
             }
 
-            // No MY block (markup drift, or the tab hides it) — walk the board for the name.
             for (var page = 1; page <= MaxBoardFallbackPages; page++)
             {
                 var result = await _fixture.Api.GetPumbilityRankings(mix, type, page, client, ct);
@@ -846,13 +754,6 @@ public sealed class PumbilityOfficialReconciliationTests : IClassFixture<PiuGame
             string.Join("; ", notes));
     }
 
-    /// <summary>
-    ///     The official per-chart breakdown off my_page/pumbility.php: one li per chart in the
-    ///     pools, each carrying song/stepball/grade/plate art and the chart's official
-    ///     PUMBILITY value ("354<span>.24</span>"). Zero-valued rows are meaningful — that is
-    ///     how the page prices sub-10 and broken charts. Plate art here uses an "s_" filename
-    ///     prefix (s_mg.png) unlike the best-score page's bare stems.
-    /// </summary>
     private async Task<IReadOnlyList<BreakdownRow>?> ReadPerChartBreakdown(HttpClient client, CancellationToken ct)
     {
         await Task.Delay(Politeness, ct);
@@ -926,11 +827,6 @@ public sealed class PumbilityOfficialReconciliationTests : IClassFixture<PiuGame
         return rows;
     }
 
-    /// <summary>
-    ///     The live pool values off my_page/title.php: every pumbility-ladder title renders
-    ///     "[ current / target ]", where current is the pool the ladder gates on — [S]/[D]
-    ///     prefixes for the per-type pools, the masked "???" tier for the overall total.
-    /// </summary>
     private async Task<(double? S, double? D, double? Total)> ReadTitleLadder(HttpClient client,
         CancellationToken ct)
     {
@@ -938,8 +834,6 @@ public sealed class PumbilityOfficialReconciliationTests : IClassFixture<PiuGame
         var html = await Fetch(client, "https://piugame.com/my_page/title.php", ct);
         await File.WriteAllTextAsync(Path.Combine(DumpDir, "p2_title_ladder.html"), html, ct);
         double? s = null, d = null;
-        // Multiple masked ("???") ladders exist and most sit at 0; the total-PUMBILITY one is
-        // the masked ladder actually tracking a value, so keep the largest plausible one.
         var maskedValues = new List<double>();
         foreach (var segment in html.Split("data-name=\"").Skip(1))
         {
@@ -952,7 +846,7 @@ public sealed class PumbilityOfficialReconciliationTests : IClassFixture<PiuGame
                     CultureInfo.InvariantCulture, out var value)) continue;
             if (!double.TryParse(bracket.Groups[2].Value.Replace(",", ""), NumberStyles.AllowDecimalPoint,
                     CultureInfo.InvariantCulture, out var target) || target < 5000)
-                continue; // pumbility ladders start at 5,000 — clear-count ladders stay below
+                continue;
 
             if (name.StartsWith("[S]", StringComparison.Ordinal)) s ??= value;
             else if (name.StartsWith("[D]", StringComparison.Ordinal)) d ??= value;
@@ -962,8 +856,6 @@ public sealed class PumbilityOfficialReconciliationTests : IClassFixture<PiuGame
 
         return (s, d, maskedValues.Count > 0 ? maskedValues.Max() : null);
     }
-
-    // ---------- small helpers ----------
 
     private static bool NamesMatch(string a, string b)
     {

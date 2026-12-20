@@ -9,18 +9,10 @@
 @using ScoreTracker.Web.Services
 <PageTitle>@L["Developers"]</PageTitle>
 
-@* How a maker recruits.
-
-   Rows show the code rather than the whole URL: the link is sixty characters of which twenty-four
-   differ, so printing it in full makes every row mostly boilerplate to read past. Copy takes the
-   whole thing. The note is the maker's own and never reaches the player who follows the link. *@
-
 <ToolConsoleFrame Section="players" ToolId="ToolId" Context="tool">
     <div class="ct-cards">
         <ConsoleCard Title=@L["Invite Links"].Value Class="ct-card-wide"
                      Hint='@L["Anyone with an invite link can connect, whether their profile is public or private. The note is yours alone — the player who follows the link never sees it."].Value'>
-            @* An invite only connects anyone once the maker has Discord linked, so until then the
-               card says so rather than handing out links that would be refused. *@
             @if (!tool.CanTakePlayers)
             {
                 <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined" Dense="true" Class="mb-3">
@@ -40,8 +32,6 @@
             @foreach (var link in _links)
             {
                 <div class="olb-rank-card" style="align-items:flex-start;">
-                    @* Copy leads the row: it is what a maker came to do, and the code beside it is
-                       only there so they can tell two links apart. *@
                     <MudIconButton Icon="@Icons.Material.Filled.ContentCopy" Size="Size.Small"
                                    aria-label=@L["Copy"] OnClick="() => Copy(InviteUrl(link.Code))"></MudIconButton>
                     <div class="flex-grow-1" style="min-width:0;">
@@ -82,13 +72,10 @@
 
     private IReadOnlyList<ToolInviteLinkRecord> _links = Array.Empty<ToolInviteLinkRecord>();
 
-    // Held separately so a half-typed note survives the reload a sibling action triggers.
     private readonly Dictionary<Guid, string> _edits = new();
 
     protected override async Task OnParametersSetAsync()
     {
-        // A visitor who is not signed in is sent to sign in by the frame; this read would refuse them
-        // before the frame got the chance.
         if (!CurrentUser.IsLoggedIn) return;
 
         await Reload();
@@ -104,11 +91,6 @@
 
     private string InviteUrl(Guid code) => $"{NavManager.BaseUri.TrimEnd('/')}/CommunityTools/Invite/{code}";
 
-    /// <summary>
-    ///     Saved on blur rather than behind a button. There is nothing to validate and nothing to
-    ///     confirm — a note is a note, and a save button next to a text box a maker will edit twice
-    ///     is a step that exists only to be forgotten.
-    /// </summary>
     private async Task SaveNote(Guid code, string value)
     {
         _edits[code] = value;
@@ -116,7 +98,6 @@
         await Reload();
     }
 
-    /// <summary>Copies the whole URL, not the code the row shows.</summary>
     private async Task Copy(string text)
     {
         await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", text);

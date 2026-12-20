@@ -37,8 +37,6 @@ namespace ScoreTracker.ChartIntelligence.Application
             if (mix != MixEnum.Phoenix2 || entries.Any())
                 return new TierListResult(entries, false);
 
-            // Locked decision (plan doc): until Phoenix 2 data accumulates, its tier lists
-            // fall back to the Phoenix list, surfaced as provisional so the UI can badge it.
             var fallback = (await _tierLists.GetAllEntries(MixEnum.Phoenix, tierListName, cancellationToken))
                 .ToArray();
             return new TierListResult(fallback, true);
@@ -47,11 +45,8 @@ namespace ScoreTracker.ChartIntelligence.Application
         public static double StdDev(IEnumerable<int> values,
             bool as_sample)
         {
-            // Get the mean.
             double mean = values.Sum() / values.Count();
 
-            // Get the sum of the squares of the differences
-            // between the values and the mean.
             var squares_query =
                 from int value in values
                 select (value - mean) * (value - mean);

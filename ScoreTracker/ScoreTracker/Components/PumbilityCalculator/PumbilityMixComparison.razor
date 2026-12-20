@@ -6,12 +6,6 @@
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 @namespace ScoreTracker.Web.Components
 
-@* Does scoring matter more than it did on the other mix? (docs/design/pumbility-calculator.md
-   D6). A grade is only worth something next to what a level is worth, so the comparison is the
-   exchange rate: paired bars per level (this mix in primary, the other in secondary) of how many
-   levels of pass-pushing an SSS+ over a 900,000 buys, then the argument in three facts — the
-   grade span shrank, the level shrank MORE, so the ratio moved the other way — with the ratio as
-   the hero. Static markup. *@
 <section class="pc-sec">
     <div class="pc-sec-head">
         <h2 class="pc-h2 pc-q">@L["Does scoring matter more than it did on {0}?", Other.GetName()]</h2>
@@ -112,12 +106,8 @@
     [Parameter, EditorRequired] public PumbilityCalculatorModel Model { get; set; } = default!;
     [Parameter, EditorRequired] public PumbilityCalculatorTypeView Type { get; set; } = default!;
 
-    // The other mix with a PUMBILITY formula.
     private MixEnum Other => Model.Mix == MixEnum.Phoenix2 ? MixEnum.Phoenix : MixEnum.Phoenix2;
 
-    // Singles whichever page this is, for two different reasons that land on the same answer:
-    // Phoenix prices both types alike, and a Phoenix page compares against Phoenix 2 Singles —
-    // the type most players play.
     private const ChartType OtherType = ChartType.Single;
     private ScoringConfiguration OtherScoring => ScoringConfiguration.PumbilityScoring(Other, false);
 
@@ -129,15 +119,9 @@
     private double OtherBought(int level) =>
         PumbilityLevelEquivalence.LevelsBought(OtherScoring, OtherType, DifficultyLevel.From(level), PhoenixLetterGrade.SSSPlus);
 
-    // Levels bought on each mix by name, whichever page this is.
     private double Phoenix2Bought(int level) => Model.Mix == MixEnum.Phoenix2 ? MyBought(level) : OtherBought(level);
     private double PhoenixBought(int level) => Model.Mix == MixEnum.Phoenix2 ? OtherBought(level) : MyBought(level);
 
-    // The level from which an SSS+ buys fewer levels on Phoenix 2 than it did on Phoenix, all
-    // the way up the scale — the two curves cross once and stay crossed, because Phoenix 2
-    // prices every level above 24 at double the step while Phoenix's quadratic base made each
-    // level a smaller share the higher it went. Null if they never cross inside the scale, or
-    // cross at its foot (then there is no "below" to speak of).
     private int? Flip
     {
         get
@@ -152,10 +136,8 @@
         }
     }
 
-    // The level the flip is quoted at: the first whole level clearly past it, inside the scale.
     private static int QuoteLevel(int flip) => Math.Min(flip + 1, (int)DifficultyLevel.Max);
 
-    // 900,000 → SSS+ on one chart, and one level higher on one chart, both at level 20.
     private double MySpan => Span(Model.Scoring, Type.Type);
     private double OtherSpan => Span(OtherScoring, OtherType);
     private double MyStep => Step(Model.Scoring, Type.Type);
@@ -175,7 +157,6 @@
             PumbilityLevelEquivalence.ValueAt(scoring, type, 20, anchor) - 1;
     }
 
-    // "S (970,000)" — the grade that matches passing one level higher at 20, with its floor.
     private string MatchAt20(ScoringConfiguration scoring, ChartType type)
     {
         var grade = PumbilityLevelEquivalence.GradeMatchingNextLevel(scoring, type, 20);
@@ -184,8 +165,6 @@
             : $"{grade.Value.GetName()} ({((int)grade.Value.GetMinimumScoreFor(scoring.Mix)).ToString("N0")})";
     }
 
-    // One decimal where the number is small enough for it to carry meaning (+11.1%, +2.2%),
-    // whole where it is not (+50%, +17%).
     private static string Percent(double fraction) => fraction < 0.15 ? fraction.ToString("P1") : fraction.ToString("P0");
     private static string Ratio(double ratio) => ratio.ToString("0.0");
 
@@ -195,7 +174,6 @@
 
     private string TypeName(ChartType type) => type == ChartType.Single ? L["Singles"].Value : L["Doubles"].Value;
 
-    // Other mix first, this mix second, on both pages — the reader compares "then" against "now".
     private MarkupString Pair(string other, string mine) => Model.Mix == MixEnum.Phoenix2
         ? new MarkupString($"<span class=\"pc-cmp-other\">{other}</span><span class=\"pc-cmp-vs\">VS</span><span class=\"pc-cmp-mine\">{mine}</span>")
         : new MarkupString($"<span class=\"pc-cmp-mine\">{mine}</span><span class=\"pc-cmp-vs\">VS</span><span class=\"pc-cmp-other\">{other}</span>");

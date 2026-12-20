@@ -39,15 +39,12 @@ internal sealed class EFCommentConsentRepository : ICommentConsentRepository
             await database.Set<CommentConsentEntity>().AddAsync(entity, cancellationToken);
         }
 
-        // The terms stamp moves forward when the version does, which is what makes editing the
-        // rules re-prompt instead of silently reinterpreting an old yes.
         if (entity.TermsVersion != termsVersion)
         {
             entity.TermsVersion = termsVersion;
             entity.AgreedToTermsAt = at;
         }
 
-        // Never unset. The public-identity consent is a thing that happened, not a current setting.
         if (consentedToPublicIdentity) entity.ConsentedToPublicIdentityAt ??= at;
 
         await database.SaveChangesAsync(cancellationToken);

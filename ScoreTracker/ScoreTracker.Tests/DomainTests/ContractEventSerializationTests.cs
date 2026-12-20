@@ -7,13 +7,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     Contract events double as partner webhook bodies (ADR-001 D3): they must
-///     round-trip plain JSON with no custom converters registered.
-///     Commit 5 (Phoenix 2 plan) adds an additive Mix field to the score contract
-///     events — deliberately pinned here with a non-default value; SchemaVersion
-///     stays 1 because the change is additive (missing mix on old payloads = Phoenix).
-/// </summary>
 public sealed class ContractEventSerializationTests
 {
     private static readonly JsonSerializerOptions Wire = new(JsonSerializerDefaults.Web);
@@ -74,8 +67,6 @@ public sealed class ContractEventSerializationTests
     [Fact]
     public void ScoreContractEventsCarryTheMixOnTheWire()
     {
-        // Additive Phoenix 2 field: the wire payload must actually contain the mix
-        // (not silently drop it), so partners can split parallel-mix traffic.
         var json = JsonSerializer.Serialize(PlayerScoresUpdatedEvent.Create(
             new DateTimeOffset(2026, 6, 12, 0, 0, 0, TimeSpan.Zero), Guid.NewGuid(), MixEnum.Phoenix2,
             Array.Empty<PlayerScoresUpdatedEvent.ScoreChange>()), Wire);
@@ -85,11 +76,6 @@ public sealed class ContractEventSerializationTests
         Assert.Equal((int)MixEnum.Phoenix2, mix.GetInt32());
     }
 
-    /// <summary>
-    ///     The webhook envelope is a published contract, not an internal DTO — a maker's parser
-    ///     breaks when it changes. Round-tripping is the cheap half of pinning it: a field that
-    ///     serializes but does not deserialize is a shape nobody can consume.
-    /// </summary>
     [Fact]
     public void TheDeliveryEnvelopeRoundTripsJson()
     {
@@ -107,10 +93,6 @@ public sealed class ContractEventSerializationTests
             null));
     }
 
-    /// <summary>
-    ///     The legacy half of the same envelope: letter grades set, scores null. A tool branching on
-    ///     scoringModel has to survive both, and nulls are the whole point of the discriminator.
-    /// </summary>
     [Fact]
     public void ALegacyChangeRoundTripsWithItsNulls()
     {

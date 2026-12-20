@@ -7,14 +7,10 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     The share image's rows (D25): twenty-minute sections of the session by start time, on
-///     김재현's real Winter 2025 timeline — 39 charts, rest spread evenly, the closing chart
-///     starting at 1:38:42.
-/// </summary>
 public sealed class MoMSectionsTests
 {
     [Fact]
+    [Trait("Verifies", "MOMBRK-021")]
     public void TheRealSessionFallsIntoFiveSectionsWithEveryChartPlacedOnce()
     {
         var timeline = MoMLeverMath.Timeline(MoMRealSessions.Winter2025(), MoMRealSessions.Window);
@@ -25,7 +21,6 @@ public sealed class MoMSectionsTests
         Assert.Equal(39, sections.Sum(s => s.Charts.Count));
         Assert.Equal((0, 20), (sections[0].FromMinute, sections[0].ToMinute));
         Assert.Equal((80, 100), (sections[4].FromMinute, sections[4].ToMinute));
-        // Gargoyle starts at 98:42, so it closes the 80–100 row; nothing started after 1:40.
         Assert.Equal("Gargoyle - FULL SONG -", sections[4].Charts[^1].Chart.Chart.Song.Name.ToString());
         Assert.All(sections, s => Assert.True(s.Charts.Zip(s.Charts.Skip(1)).All(p => p.Second.StartsAt >= p.First.StartsAt)));
         Assert.All(sections.SelectMany(s => s.Charts.Select(c => (s.Index, c))),
@@ -33,6 +28,7 @@ public sealed class MoMSectionsTests
     }
 
     [Fact]
+    [Trait("Verifies", "MOMBRK-021")]
     public void AChartStartingAfterHundredMinutesIsTheOpenEndedLastRow()
     {
         Assert.Equal(5, MoMSections.Index(TimeSpan.FromMinutes(100)));

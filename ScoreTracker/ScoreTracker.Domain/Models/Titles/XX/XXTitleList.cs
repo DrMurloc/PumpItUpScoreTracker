@@ -184,8 +184,6 @@ public static class XXTitleList
 
     static XXTitleList()
     {
-        // Same folder, same ladder: Advanced LV.6 asks for the 22s LV.5 already counted,
-        // so its progress starts at LV.5's requirement instead of at zero.
         TitleHelpers.LinkLadder(Titles.OfType<XXDifficultyLevelTitle>(), t => t.LevelRange);
     }
 

@@ -32,6 +32,8 @@ public sealed class AccountPurgeSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "MERGE-013")]
+    [Trait("Verifies", "PURGE-003")]
     public async Task FirstFirePublishesPurgeEventDeletesIdentityDataAndKeepsTheUserRow()
     {
         var merge = MergeDueSince(Now.AddDays(-1), MergeState.Active);
@@ -48,6 +50,7 @@ public sealed class AccountPurgeSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PURGE-008")]
     public async Task AWeekOfRefiresLaterTheUserRowFallsAndTheMergeIsPurged()
     {
         var merge = MergeDueSince(Now.AddDays(-8), MergeState.Purging);

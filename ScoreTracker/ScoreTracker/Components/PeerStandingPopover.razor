@@ -3,12 +3,6 @@
 @using ScoreTracker.Web.Services
 @namespace ScoreTracker.Web.Components
 
-@* What a score's standing is made of, source by source (docs/design/peers-abstraction.md D11–D13):
-   the headline in the score's own color, who has not passed the chart rather than who tops it,
-   then one line per source the player ticked — each opening that source's own board when the
-   host can — and the chart it is all about. Never a hover tooltip: a phone has no hover. Under a
-   grade glow rule every state also says how far the score is from its next grade (D42): that glow
-   needs no peers, so it explains itself even where no peer has measured the score. *@
 <div class="peer-pop" data-testid="peer-standing-popover" role="dialog"
      aria-label="@L["Where this score stands among your peers"]">
     @if (!SourcesChosen)
@@ -22,10 +16,6 @@
     }
     else if (Standing == null)
     {
-        @* Nothing has measured this score yet — the peers read is still in flight, or the
-           load that would have carried it was superseded. Saying "none of your peers have
-           passed this" here states a fact nobody checked, and on a chart the viewer has just
-           Perfect-Gamed it is plainly wrong. *@
         <div class="peer-pop-empty">@L["Still working out where this sits."]</div>
         @NextGradeLine
     }
@@ -94,25 +84,20 @@
 
     [Parameter] public bool IsPerfectGame { get; set; }
 
-    /// <summary>The score's own inline color, so the headline wears what the score wears.</summary>
     [Parameter] public string ColorStyle { get; set; } = string.Empty;
 
     [Parameter] public Guid ChartId { get; set; }
 
     [Parameter] public Chart? Chart { get; set; }
 
-    /// <summary>False when the viewer has un-ticked every source — the one case the popover has to explain itself.</summary>
     [Parameter] public bool SourcesChosen { get; set; } = true;
 
     [Parameter] public EventCallback<PeerBoardRequest> OnOpenBoard { get; set; }
 
-    /// <summary>Where the score sits in its grade. The line needs it; null prints no line.</summary>
     [Parameter] public GradeProgress? Progress { get; set; }
 
-    /// <summary>A grade glow rule is on, so the popover says how far the score is from its next grade.</summary>
     [Parameter] public bool ShowNextGrade { get; set; }
 
-    /// <summary>A Perfect Game has nothing left to reach, so it prints no line.</summary>
     private RenderFragment NextGradeLine => @<text>
         @if (ShowNextGrade && Progress is { IsPerfectGame: false } progress)
         {
@@ -139,7 +124,6 @@
         PeerSourceKind.Rivals => L["Rivals"],
         PeerSourceKind.CompetitiveLevel => L["Competitive level ±0.5"],
         PeerSourceKind.Pumbility => L["PUMBILITY peers"],
-        // World is a community like any other (D30): its name, no "everyone".
         _ when source.IsRegional => $"{source.CommunityName} · {L["Region"]}",
         _ => source.CommunityName ?? L["Community"]
     };

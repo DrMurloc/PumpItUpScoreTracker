@@ -3,11 +3,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     A band's floor is exactly where <see cref="ThemeScales.BandFor" /> cuts it, so a section named
-///     for the range a band covers prints the numbers its colour is chosen by
-///     (docs/design/pumbility-overhaul.md D66).
-/// </summary>
 public sealed class RarityBandFloorTests
 {
     [Theory]
@@ -16,6 +11,7 @@ public sealed class RarityBandFloorTests
     [InlineData(RarityBand.Gold)]
     [InlineData(RarityBand.Sapphire)]
     [InlineData(RarityBand.Prism)]
+    [Trait("Verifies", "THEME-006")]
     public void EveryBandStartsExactlyAtItsFloor(RarityBand band)
     {
         var floor = ThemeScales.FloorOf(band);
@@ -25,6 +21,7 @@ public sealed class RarityBandFloorTests
     }
 
     [Fact]
+    [Trait("Verifies", "THEME-006")]
     public void CommonStartsAtZero()
     {
         Assert.Equal(0.0, ThemeScales.FloorOf(RarityBand.Common));

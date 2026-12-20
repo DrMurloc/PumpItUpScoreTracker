@@ -8,15 +8,6 @@
 @inject IMediator Mediator
 @inject IUiSettingsAccessor UiSettings
 
-@* The Official Leaderboards section chrome, shared by every page in the section:
-   title, last-updated stamp, the page nav, and the mix/chart context the views
-   consume. Each page is its own route and circuit — the nav links are real
-   document loads, which is the site's post-flip navigation model anyway.
-
-   Import health is deliberately NOT here: a failed sweep's diagnostics (the raw
-   exception, stage and all) belong to /Admin/OfficialLeaderboards. A player sees
-   only the last-updated stamp, which already says the data is stale. *@
-
 <PageTitle>@L[ActiveLabel] · @L["Official Leaderboards"]</PageTitle>
 
 <style>
@@ -30,9 +21,6 @@
         margin-top: 10px;
     }
 
-    /* The reading switch closes the nav row. Its own colour is the palette's secondary,
-       which carries no other meaning on these boards, so it never competes with the
-       primary the active page chip already wears. */
     .olb-reading {
         margin-left: auto;
         display: inline-flex;
@@ -57,7 +45,6 @@
 
     .olb-mover-lead { background: color-mix(in srgb, var(--mix-primary) 8%, transparent); border-radius: 9px; }
 
-    /* World firsts: the chart banner leads, the claimant closes. */
     .olb-first-row {
         display: flex;
         align-items: center;
@@ -73,7 +60,6 @@
         display: flex; align-items: center; justify-content: flex-end; gap: 8px;
     }
 
-    /* A frozen header keeps the grade columns labelled down the full ladder. */
     .olb-tier-table thead th {
         position: sticky;
         top: 0;
@@ -81,9 +67,6 @@
         background: var(--mix-surface);
     }
 
-    /* The compact row vocabulary every ranked collection wears — .olb-rank-card,
-       .olb-board-table, the row glows, the responsive tiers — lives in site.css:
-       the Communities boards share this section's look. */
 </style>
 
 <MudText Typo="Typo.h4">@L["Official Leaderboards"]</MudText>
@@ -96,9 +79,6 @@
 <nav class="olb-section-nav" aria-label="@L["Official Leaderboards"]">
     @foreach (var (key, href, label) in Links)
     {
-        @* What It Takes reads cutlines off the real board, so it has no supplemented
-           reading and comes out of the nav rather than showing an inert chip. Reaching
-           it by URL still works and simply shows the official answer. *@
         @if (key != TakesKey || !_supplemented)
         {
             <MudButton Href="@href" Size="Size.Small" Color="Color.Primary"
@@ -135,10 +115,6 @@
 @code {
     public sealed record SectionContext(MixEnum Mix, IDictionary<Guid, Chart> Charts, bool Supplemented);
 
-    /// <summary>
-    ///     Remembered per browser rather than per account: the section is readable signed out,
-    ///     and UiSettings falls back to browser storage for anonymous visitors.
-    /// </summary>
     private const string SupplementedSetting = "OfficialLeaderboards__Supplemented";
 
     private const string TakesKey = "takes";
@@ -156,8 +132,6 @@
 
     [Parameter] [EditorRequired] public RenderFragment<SectionContext> Body { get; set; } = null!;
 
-    // The What It Takes view reads only rating boards — skipping the chart pull there
-    // keeps that page's circuit start light.
     [Parameter] public bool RequiresCharts { get; set; } = true;
 
     private bool _loaded;
@@ -172,11 +146,6 @@
     protected override async Task OnInitializedAsync()
     {
         _mix = await UiSettings.GetSelectedMix();
-        // These are the official site's own boards, and it publishes them for the current
-        // generation only — there is no Prime 2 ranking to mirror and never will be. XX has
-        // clamped to Phoenix here since the section was built; every older mix does the same,
-        // because a board that exists beats a refusal on a page that is about someone else's
-        // numbers anyway.
         if (!_mix.HasOfficialBoards()) _mix = MixEnum.Phoenix;
         _supplemented = await UiSettings.GetSetting(SupplementedSetting) == bool.TrueString;
         _summary = await Mediator.Send(new GetSupplementedSummaryQuery(_mix));

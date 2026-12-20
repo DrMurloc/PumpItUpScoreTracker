@@ -12,18 +12,6 @@ using ScoreTracker.SharedKernel.Models;
 
 namespace ScoreTracker.EventCompetition.Application;
 
-/// <summary>
-///     The write side of March of Murlocs (docs/design/march-of-murlocs.md §11.4): a draft is opened,
-///     filled by hand or from the journal, published onto a board, and deleted. A draft <em>is</em> a
-///     session with no publication stamp (D17), so there is one row and one lifecycle rather than a
-///     staging table.
-///     <para>
-///         Every command loads the session, applies the rule inside <see cref="TournamentSession" />
-///         and writes the whole thing back: the aggregate owns the window predicate and D45's
-///         keep-the-better rule, so no handler re-implements either. Ownership is checked on load —
-///         a draft is private, and a published session belongs to whoever recorded it.
-///     </para>
-/// </summary>
 internal sealed partial class MoMDraftHandler :
     IRequestHandler<CreateMoMDraftCommand, Guid>,
     IRequestHandler<AddMoMDraftChartCommand, MoMEntryResult>,
@@ -40,11 +28,6 @@ internal sealed partial class MoMDraftHandler :
     private readonly IDateTimeOffsetAccessor _dateTime;
     private readonly IBus _bus;
 
-    /// <summary>
-    ///     The score journal, read through the Ledger's published port rather than its query: an
-    ///     EventCompetition -> ScoreLedger reference would close a cycle through Communities and
-    ///     Randomizer, which is the case published ports exist for.
-    /// </summary>
     private readonly IScoreReader _scores;
 
     public MoMDraftHandler(IMoMRepository write, IMoMReadRepository read, IChartRepository charts,
@@ -65,9 +48,6 @@ internal sealed partial class MoMDraftHandler :
         var existing = await _write.GetDraftId(request.BoardId, userId, cancellationToken);
         if (existing is { } open) return open;
 
-        // A board outlives none of its links: D13 prunes ended empty seasons and boards go with
-        // them, so a bookmarked Record URL routinely names one that is gone. The page renders its
-        // own not-found state from this, which throwing here would replace with a dead circuit.
         var board = await _read.GetBoard(request.BoardId, cancellationToken);
         if (board == null) return Guid.Empty;
 
@@ -84,16 +64,12 @@ internal sealed partial class MoMDraftHandler :
 
         var chart = (await _charts.GetCharts(loaded.Board.Mix, chartIds: new[] { request.ChartId },
             cancellationToken: cancellationToken)).FirstOrDefault();
-        // A board is one chart type (D15) and the aggregate does not know that, so this is where the
-        // other type is refused. Worth nothing on this board is the same answer to the player: the
-        // chart cannot go on it, which is a different problem from the window being full.
         if (chart == null || chart.Type != loaded.Board.ChartType ||
             loaded.Board.Configuration.Scoring.GetScorelessScore(chart) == 0)
             return new MoMEntryResult(MoMEntryOutcome.Ineligible, null);
         if (!loaded.Session.CanAdd(chart))
             return new MoMEntryResult(MoMEntryOutcome.Rejected, null);
 
-        // Read the held score before the add, because a replacement overwrites it in place.
         var previous = Held(loaded.Session, chart)?.Score;
         var outcome = loaded.Session.Add(chart, request.Score, request.Plate, request.IsBroken);
         await _write.SaveSession(request.SessionId, loaded.Session, cancellationToken);
@@ -115,8 +91,6 @@ internal sealed partial class MoMDraftHandler :
         var loaded = await LoadDraft(request.SessionId, cancellationToken);
         if (loaded == null) return true;
 
-        // Clearing the field is a real intent; text that is not a URL is a typo, and storing null
-        // for it would wipe the link that is already there and say nothing.
         if (!string.IsNullOrWhiteSpace(request.Url) &&
             !Uri.TryCreate(request.Url, UriKind.Absolute, out _))
             return false;
@@ -129,7 +103,6 @@ internal sealed partial class MoMDraftHandler :
     public async Task Handle(PublishMoMSessionCommand request, CancellationToken cancellationToken)
     {
         var loaded = await LoadDraft(request.SessionId, cancellationToken);
-        // An empty session has nothing to rank, and a published one is frozen (D17).
         if (loaded == null || loaded.Session.Entries.Count == 0) return;
 
         var now = _dateTime.Now;
@@ -141,7 +114,6 @@ internal sealed partial class MoMDraftHandler :
 
     public async Task Handle(DeleteMoMSessionCommand request, CancellationToken cancellationToken)
     {
-        // Published or not: discarding a draft and taking a session off a board are the same act.
         var stored = await Mine(request.SessionId, cancellationToken);
         if (stored == null) return;
 
@@ -181,10 +153,8 @@ internal sealed partial class MoMDraftHandler :
             charts);
     }
 
-    /// <summary>The session, its board and the aggregate — for anything that may edit it.</summary>
     private sealed record LoadedSession(MoMStoredSession Stored, MoMBoardInfo Board, TournamentSession Session);
 
-    /// <summary>A session the signed-in player owns, or null. Ownership is the only gate a draft has.</summary>
     private async Task<MoMStoredSession?> Mine(Guid sessionId, CancellationToken cancellationToken)
     {
         if (!_currentUser.IsLoggedIn) return null;
@@ -193,7 +163,6 @@ internal sealed partial class MoMDraftHandler :
         return stored != null && stored.UserId == _currentUser.User.Id ? stored : null;
     }
 
-    /// <summary>Loads for editing: null when it is not yours, or when it is already published and frozen.</summary>
     private async Task<LoadedSession?> LoadDraft(Guid sessionId, CancellationToken cancellationToken)
     {
         var loaded = await Load(sessionId, cancellationToken);
@@ -215,9 +184,6 @@ internal sealed partial class MoMDraftHandler :
                 cancellationToken: cancellationToken))
             .ToDictionary(c => c.Id);
 
-        // Rebuilt through the entries constructor rather than replayed through Add: a session whose
-        // closing chart overhangs the window would fail its own CanAdd on the way back in, and the
-        // stored points are what the board ranked.
         var entries = rows.Where(r => charts.ContainsKey(r.ChartId))
             .Select(r => new TournamentSession.Entry(charts[r.ChartId], r.Score, r.Plate, r.IsBroken,
                 r.SessionScore, r.BonusPoints, r.PlayedAt))

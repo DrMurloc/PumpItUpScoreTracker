@@ -5,15 +5,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.DomainTests;
 
-/// <summary>
-///     Phoenix 2's pumbility carries two rules of its own — a chart below level 10 pays nothing,
-///     and a Single's base is bumped +5 (+10 from level 25) — that used to ride on
-///     <c>Mix == Phoenix2</c>. They are configuration flags now (docs/design/march-of-murlocs.md
-///     §9.2), because PUMBILITY+ on Phoenix 2 must grade on Phoenix 2's cutoffs (so it carries
-///     <c>Mix = Phoenix2</c>) without inheriting either rule. The golden rows in
-///     <see cref="Phoenix2PumbilityScoringTests" /> pin the stock output unchanged; these pin the
-///     switch itself.
-/// </summary>
 public sealed class ScoringConfigurationPhoenix2RulesTests
 {
     private static readonly PhoenixScore Aaa = 950000;
@@ -47,7 +38,6 @@ public sealed class ScoringConfigurationPhoenix2RulesTests
     [Fact]
     public void APhoenix2ConfigWithTheRulesOffPricesLevelNineAndLeavesSinglesAlone()
     {
-        // PUMBILITY+ on Phoenix 2: the Phoenix builder verbatim, graded on Phoenix 2's cutoffs.
         var plus = ScoringConfiguration.PumbilityPlus;
         plus.Mix = MixEnum.Phoenix2;
 
@@ -63,8 +53,6 @@ public sealed class ScoringConfigurationPhoenix2RulesTests
     [Fact]
     public void TheFlagsDecideNotTheMix()
     {
-        // The stock Phoenix 2 config with both rules switched off: still Phoenix 2, still the
-        // grade-plus-plate formula, and neither rule fires — the branches read the flags alone.
         var off = ScoringConfiguration.PumbilityScoring(MixEnum.Phoenix2, false);
         off.ZeroBelowLevelTen = false;
         off.SinglesLevelBump = false;

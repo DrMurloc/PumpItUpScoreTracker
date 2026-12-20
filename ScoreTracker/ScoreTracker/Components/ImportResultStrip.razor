@@ -1,21 +1,11 @@
 ﻿@namespace ScoreTracker.Web.Components
 @using ScoreTracker.OfficialMirror.Contracts
 
-@* The answer to "did my last import work?", above the form that would start the next one
-   (UX rule 1). Four states, and the fourth is the one a boolean could not have held: a run
-   that started and never reported back, which is neither a success to claim nor a failure to
-   blame anybody for.
-
-   Severity carries the colour so no hex ever enters Pages/Components (UX rule 4), and every
-   state prints its own sentence rather than relying on the colour alone (rule 8). *@
-
 @if (Attempt is not null)
 {
     <MudAlert Severity="@Tone" Dense="@IsFinishedCleanly" Class="mb-4" data-testid="import-result-strip">
         @if (IsFinishedCleanly)
         {
-            @* A working import gets one quiet line. Anything louder trains people to stop
-               reading the strip, and then it is not there for the run that failed. *@
             <span data-testid="import-result-summary">
                 @(Attempt.ScoreCount is { } saved
                     ? L["Last import finished {0} — {1} scores.", When, saved]
@@ -44,33 +34,18 @@
 }
 
 @code {
-    /// <summary>The most recent attempt, or null when this player has never imported.</summary>
     [Parameter] public ImportAttemptRecord? Attempt { get; set; }
 
-    /// <summary>Whether the page is currently in a state where pressing Import would work.</summary>
     [Parameter] public bool CanRetry { get; set; }
 
     [Parameter] public EventCallback OnRetry { get; set; }
 
     private bool IsFinishedCleanly => Attempt?.Outcome == ImportOutcome.Completed;
 
-    // An interrupted run DID finish, in the sense that something adjudicated it — it just did not
-    // finish its work. "Unfinished" is the honest word for both that and the never-adjudicated
-    // case; "Couldn't finish" belongs to the runs that actually failed at something.
-    //
-    // Pattern-matched rather than dereferenced through `Attempt!` like the members below: the two
-    // analyzers disagree about this file. Sonar's S8970 reads .razor as having nullable warnings
-    // off and objects to the `!`; Roslyn compiles the generated C# with them on and raises CS8602
-    // without it. A pattern needs neither, so it satisfies both instead of trading one for the
-    // other. Null cannot actually reach here — the whole block renders inside `Attempt is not
-    // null` — so the false arm is unreachable rather than a fallback.
     private string Label => Attempt is { NeverFinished: true } or { Outcome: ImportOutcome.Interrupted }
         ? L["Unfinished"]
         : L["Couldn't finish"];
 
-    // An absolute local timestamp rather than "4 minutes ago": a relative phrase needs a unit
-    // vocabulary in nine locales, and the exact time is what anybody comparing this against a
-    // piugame play history actually wants.
     private string When => Attempt!.StartedAt.ToLocalTime().ToString("g");
 
     private string Took => Attempt!.Duration is { } d
@@ -100,15 +75,12 @@
         ? L["Started {0} · no result recorded", When]
         : L["Started {0} · stopped after {1}", When, Took];
 
-    // A rejected sign-in is the player's to fix and a piugame outage is theirs to wait out, so
-    // neither reads as Error — that severity is reserved for the failures that are ours.
     private Severity Tone => Attempt!.Outcome switch
     {
         ImportOutcome.Completed => Severity.Success,
         ImportOutcome.PiuGameError => Severity.Warning,
         ImportOutcome.CredentialRejected => Severity.Warning,
         ImportOutcome.PiuScoresError => Severity.Error,
-        // Not our error and not theirs: a deploy landed at an unlucky moment.
         ImportOutcome.Interrupted => Severity.Info,
         _ => Severity.Info
     };

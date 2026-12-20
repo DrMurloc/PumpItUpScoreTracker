@@ -1,14 +1,5 @@
 namespace ScoreTracker.Catalog.Domain;
 
-/// <summary>
-///     The retired hand-tag vocabulary, frozen. These are the names the pre-crawler skill tags
-///     were stored under, and the only place they are still spoken is the Chabala tier list —
-///     his list, his words (docs/design/nuke-old-skill-categories.md §7).
-///     <para>
-///         A table rather than an enum on purpose: the enum is gone, the rows are not, and
-///         nothing may map these onto the badge families. An unknown name renders as stored.
-///     </para>
-/// </summary>
 internal static class ChabalaSkillNames
 {
     private static readonly IReadOnlyDictionary<string, string> DisplayNames =

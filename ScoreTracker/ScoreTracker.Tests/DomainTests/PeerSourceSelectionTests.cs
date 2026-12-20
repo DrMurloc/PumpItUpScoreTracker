@@ -11,6 +11,7 @@ public sealed class PeerSourceSelectionTests
     private static readonly Guid Region = Guid.NewGuid();
 
     [Fact]
+    [Trait("Verifies", "PEERS-004")]
     public void ANeverSavedSettingIsTheCompetitiveBandAlone()
     {
         var selection = PeerSourceSelection.Parse(null);
@@ -35,10 +36,9 @@ public sealed class PeerSourceSelectionTests
     }
 
     [Fact]
+    [Trait("Verifies", "PEERS-004")]
     public void EverythingUntickedIsARealChoiceNotTheDefault()
     {
-        // The version token alone means "I chose nothing" — the default only stands in for a
-        // player who never opened the dialog.
         var parsed = PeerSourceSelection.Parse(PeerSourceSelection.Nothing.Serialize());
 
         Assert.False(parsed.Any);

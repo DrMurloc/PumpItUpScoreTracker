@@ -11,10 +11,6 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-/// <summary>
-///     The line left where the Phoenix 2 folder-title track used to draw its bar: shown where the
-///     page says the folder has title progress, and gone for good once the × has written its flag.
-/// </summary>
 public sealed class TitleProgressPointerTests : ComponentTestBase
 {
     private readonly Mock<IUiSettingsAccessor> _uiSettings = new();
@@ -34,6 +30,7 @@ public sealed class TitleProgressPointerTests : ComponentTestBase
         RenderComponent<TitleProgressPointer>(p => p.Add(c => c.Show, show));
 
     [Fact]
+    [Trait("Verifies", "TIERS-020")]
     public void PointsAtThePumbilityPageWhereTheFolderHasTitleProgress()
     {
         var cut = RenderPointer(show: true);
@@ -48,6 +45,7 @@ public sealed class TitleProgressPointerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TIERS-020")]
     public void RendersNothingWhereTheFolderHasNoTitleProgress()
     {
         var cut = RenderPointer(show: false);
@@ -58,6 +56,7 @@ public sealed class TitleProgressPointerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TIERS-020")]
     public async Task TheCloseWritesTheFlagAndHidesTheLine()
     {
         var cut = RenderPointer(show: true);
@@ -71,13 +70,13 @@ public sealed class TitleProgressPointerTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "TIERS-020")]
     public void StaysGoneOnceDismissed()
     {
         _stored = "true";
 
         var cut = RenderPointer(show: true);
 
-        // The flag is read before anything paints, so a dismissed player never sees a flash of it.
         cut.WaitForAssertion(() => _uiSettings.Verify(u =>
             u.GetSetting(TitleProgressPointer.DismissedKey, It.IsAny<CancellationToken>(), It.IsAny<Guid?>()), Times.Once));
         Assert.Empty(cut.FindAll("[data-testid=title-pointer]"));

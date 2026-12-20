@@ -6,7 +6,7 @@ using Xunit;
 namespace ScoreTracker.Tests.ArchitectureTests;
 
 /// <summary>
-///     The row-highlight utility set (docs/design/rivals.md §3.6) is applied OVER four row
+///     The row-highlight utility set (VISIBLE-005) is applied OVER four row
 ///     layouts that share nothing, so the class names are the only thing tying markup to style.
 ///     A name that markup emits and the stylesheet never defines renders as plain markup: no
 ///     error, no warning, no failing test anywhere else — which is how `.is-community` shipped
@@ -51,13 +51,13 @@ public sealed class HighlightVocabularyTests
     ///     both.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "VISIBLE-005")]
     public void EveryBoardThatHighlightsClubmatesAlsoHighlightsRivals()
     {
         var root = Path.Combine(FindSolutionRoot(), "ScoreTracker");
         var offenders = Directory.EnumerateFiles(root, "*.razor", SearchOption.AllDirectories)
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
             .Select(f => (File: f, Text: File.ReadAllText(f)))
-            // The declaring component is where the pair is defined, not passed.
             .Where(x => !x.File.EndsWith("LeaderboardDialog.razor", StringComparison.Ordinal))
             .Where(x => x.Text.Contains("CommunityUserIds=") && !x.Text.Contains("RivalUserIds="))
             .Select(x => Path.GetFileName(x.File))
@@ -77,6 +77,7 @@ public sealed class HighlightVocabularyTests
     ///     Emitting "is-both" outside the reader means someone wrote the ladder again.
     /// </summary>
     [Fact]
+    [Trait("Verifies", "VISIBLE-005")]
     public void OnlyOneImplementationOfThePrecedenceLadder()
     {
         var root = Path.Combine(FindSolutionRoot(), "ScoreTracker");
@@ -107,6 +108,7 @@ public sealed class HighlightVocabularyTests
     [InlineData("is-rival")]
     [InlineData("is-community")]
     [InlineData("is-both")]
+    [Trait("Verifies", "VISIBLE-005")]
     public void HighlightStatesUseEdgeBarsRatherThanARing(string className)
     {
         var block = BlockFor(SiteCss(), $".{className} {{");

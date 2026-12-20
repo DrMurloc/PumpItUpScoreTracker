@@ -34,8 +34,6 @@ internal sealed class PumbilityFoldersHandler
         CancellationToken cancellationToken)
     {
         var userId = request.Personalized ? request.UserId ?? _currentUser.User.Id : (Guid?)null;
-        // The community lens is the population's (Mix); the personalized lens reads the viewer's
-        // own pool (Viewer).
         var cacheKey = userId == null
             ? CacheKeys.Mix(nameof(PumbilityFoldersHandler), request.Mix, "community")
             : CacheKeys.Viewer(nameof(PumbilityFoldersHandler), request.Mix, SeasonId.AllTime, userId);
@@ -45,17 +43,8 @@ internal sealed class PumbilityFoldersHandler
 
         return await _cache.GetOrCreateAsync(cacheKey, async entry =>
         {
-            // An empty answer is cached for a minute, not six hours. Empty almost always means
-            // the census has not been built for this mix yet, and a six-hour hold turns "press
-            // Rebuild" into "press Rebuild and wait until tomorrow" — with every folder in the
-            // picker disabled in the meantime, since a folder with no census row is a folder
-            // the lens cannot speak for.
             entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(6);
             entry.SlidingExpiration = TimeSpan.FromHours(1);
-            // The peer group is per chart type, so both are asked and merged - a folder is offered
-            // when the reader's peer group for THAT type can speak for it. A signed-in Phoenix 2
-            // viewer's peers are the projector's (D55), so their folders are the levels those
-            // peers' pools reach; everyone else reads a stored list's folders.
             var folders = new List<PumbilityFolderRecord>();
             foreach (var chartType in PumbilityPools.TypesOn(request.Mix))
             {

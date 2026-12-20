@@ -25,8 +25,6 @@ internal sealed class GetMixDiffHandler : IRequestHandler<GetMixDiffQuery, MixDi
         var after = (await _charts.GetCharts(request.To, cancellationToken: cancellationToken))
             .ToDictionary(c => c.Id);
 
-        // A song is in a mix exactly when it has a chart there, so presence is derived from
-        // the same two reads rather than a third round trip for song names.
         var beforeSongs = SongsByName(before.Values);
         var afterSongs = SongsByName(after.Values);
 
@@ -35,8 +33,6 @@ internal sealed class GetMixDiffHandler : IRequestHandler<GetMixDiffQuery, MixDi
         var arrivedNames = arrivedSongs.Select(s => s.Song.Name).ToHashSet();
         var departedNames = departedSongs.Select(s => s.Song.Name).ToHashSet();
 
-        // Charts of a song that arrived or left whole are already reported by song. Only the
-        // charts that came and went on their own are listed individually.
         var addedCharts = after.Values
             .Where(c => !before.ContainsKey(c.Id))
             .Where(c => !arrivedNames.Contains(c.Song.Name))
@@ -61,11 +57,6 @@ internal sealed class GetMixDiffHandler : IRequestHandler<GetMixDiffQuery, MixDi
             .ThenBy(m => m.After.Type).ThenBy(m => m.After.Level)
             .ToArray();
 
-        // A different note count means the steps themselves changed, which is a bigger deal
-        // to anyone who has the chart memorised than a rerate is. Only Phoenix-era catalogs
-        // record note counts, so whether the question is answerable at all is data-driven
-        // rather than a hardcoded mix list — and charts missing a count on either side are
-        // counted separately, because unknown is not unchanged.
         var comparable = survivors.Where(m => m.NoteDelta != null).ToArray();
         var restepped = comparable
             .Where(m => m.NoteDelta != 0)

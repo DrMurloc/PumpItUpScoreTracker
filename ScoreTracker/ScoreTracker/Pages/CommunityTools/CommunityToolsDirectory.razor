@@ -9,17 +9,6 @@
 @using ScoreTracker.Web.Services
 <PageTitle>@L["Community Tools"]</PageTitle>
 
-@* Browsing is the job. Most people arrive wondering what exists, so the catalogue leads and the
-   privacy answer is a permanent strip above it carrying whichever state is true — it is still
-   answered above the fold without owning the page.
-
-   Makers are the secondary audience and get one button, which is the only place the wizard is
-   launched from. A player who has never built anything never sees the word "console".
-
-   Two row shapes, and the difference matters to a player: a tool that reads scores offers Connect,
-   a listing-only tool offers Visit and has no player count — printing "0 players" beside it would
-   read as unpopular rather than not-applicable. *@
-
 <div class="d-flex align-start gap-3 flex-wrap mt-2 mb-3">
     <div class="flex-grow-1" style="min-width:200px;">
         <MudText Typo="Typo.h4">@L["Community Tools"]</MudText>
@@ -72,8 +61,6 @@ else
     {
         var connection = Connected.FirstOrDefault(c => c.ToolId == tool.Id);
         <div class="ct-dir-row">
-            @* Derived from the name. Tools have no icon, and a letter is enough to make a list of
-               rows scannable without inventing an image field for them. *@
             <div class="ct-dir-mark" style="@MarkStyle(tool.Name)">@Monogram(tool.Name)</div>
 
             <div class="ct-dir-who">
@@ -154,8 +141,6 @@ else
 
 <ToolConnectDialog @bind-Visible="_showConnectDialog" Tool="_connecting" OnConnected="Reload"></ToolConnectDialog>
 
-@* The privacy answer in full, opened from the strip. Kept off the page itself because it is the
-   thing you check occasionally, not the thing you came for. *@
 <MudDialog @bind-Visible="_showAccess" Options="_dialogOptions">
     <TitleContent><MudText Typo="Typo.h6">@L["Who can read your scores"]</MudText></TitleContent>
     <DialogContent>
@@ -207,7 +192,6 @@ else
 @inject NavigationManager NavManager
 @inject ICurrentUserAccessor CurrentUser
 @code {
-    // MaxWidth.Small is defeated site-wide by charts.scss, so the cap has to be ours.
     private readonly DialogOptions _dialogOptions = new() { MaxWidth = MaxWidth.False, FullWidth = true };
 
     private IReadOnlyList<PlayerToolConnectionRecord> _connections = Array.Empty<PlayerToolConnectionRecord>();
@@ -221,14 +205,11 @@ else
 
     private bool HasInviteCode => TryReadInviteCode(_inviteEntry, out _);
 
-    /// <summary>Connections to tools somebody else made. Your own are reached from the console.</summary>
     private IReadOnlyList<PlayerToolConnectionRecord> Connected =>
         _connections.Where(c => _myTools.All(m => m.Id != c.ToolId)).ToArray();
 
     protected override async Task OnInitializedAsync()
     {
-        // Every section is about the visitor's own tools and connections, so a visitor who is not
-        // signed in is sent to do that first and brought back.
         if (!CurrentUser.IsLoggedIn)
         {
             NavManager.NavigateTo(SignInReturnUrl.Append("/Login", "/CommunityTools"), true);
@@ -245,11 +226,6 @@ else
         _myTools = await Mediator.Send(new GetMyToolsQuery());
     }
 
-    /// <summary>
-    ///     Counted in the row's own handler rather than behind a redirect. A redirect would catch a
-    ///     middle-click too, and would make the link opaque on hover — a worse trade on a row whose
-    ///     whole point is "go and read this person's source".
-    /// </summary>
     private async Task RecordClick(PublicToolRecord tool)
     {
         await Mediator.Send(new RecordToolClickCommand(tool.Id));
@@ -261,8 +237,6 @@ else
         _showConnectDialog = true;
     }
 
-    // A direct grant is revoked; an all-tools one is blocked, because revoking a grant the player
-    // never made individually would be undone by the next sweep of the pool.
     private async Task Disconnect(PlayerToolConnectionRecord connection)
     {
         if (connection.Source == ShareSource.Direct)
@@ -274,7 +248,6 @@ else
         await Reload();
     }
 
-    /// <summary>Accepts a bare code or a whole invite URL — a player will paste whichever they were sent.</summary>
     private static bool TryReadInviteCode(string entry, out Guid code)
     {
         code = Guid.Empty;
@@ -305,10 +278,6 @@ else
         };
     }
 
-    /// <summary>
-    ///     A stable hue per name, off the mix's own ramp rather than a colour literal — the arch
-    ///     test would refuse a hex here, and rightly: this is decoration, not data meaning.
-    /// </summary>
     private static string MarkStyle(string name)
     {
         var ramp = new[]

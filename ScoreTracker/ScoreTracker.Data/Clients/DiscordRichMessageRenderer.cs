@@ -4,16 +4,8 @@ using ScoreTracker.Domain.Records;
 
 namespace ScoreTracker.Data.Clients;
 
-/// <summary>
-///     Pure translation from the provider-agnostic <see cref="RichBotMessage" /> to a
-///     Discord Components V2 tree, plus the flattened plain-text fallback the per-channel
-///     failure path sends through the legacy pipeline (which does its own token
-///     replacement — the fallback keeps the raw tokens).
-/// </summary>
 public static class DiscordRichMessageRenderer
 {
-    // Discord's Components V2 budgets. The composing saga packs within these; the
-    // clamps below are the defensive backstop (drop art first, then truncate).
     public const int MaxComponents = 40;
     public const int MaxTextLength = 4000;
 
@@ -32,13 +24,11 @@ public static class DiscordRichMessageRenderer
         return (pass.Build(message.Links), pass.FallbackText);
     }
 
-    /// <summary>One message's rendering state: component/text budgets and the fallback.</summary>
     private sealed class RenderPass
     {
         private readonly ContainerBuilder _container = new();
         private readonly StringBuilder _fallback = new();
         private readonly Func<string, string> _replaceTokens;
-        // container + the ComponentBuilderV2 root's action row allowance are counted as used.
         private int _componentBudget = MaxComponents - 1;
         private int _textBudget = MaxTextLength;
 
@@ -69,8 +59,6 @@ public static class DiscordRichMessageRenderer
 
         public void AddSection(RichBotSection section)
         {
-            // A thumbnailed section costs 3 (section + text child + accessory); when the
-            // budget can't afford art anymore, degrade to a bare text display.
             if (section.Thumbnail != null && _componentBudget >= 3 && _textBudget > 0)
             {
                 _componentBudget -= 3;

@@ -4,34 +4,6 @@ using Xunit.Abstractions;
 
 namespace ScoreTracker.ExplorationTests.LiveSite;
 
-/// <summary>
-///     The reproducible path back to the avatar catalog that <c>scores.Avatar</c> is seeded from
-///     (docs/design/avatar-selection.md). Re-run it when a new mix lands, or when a name or
-///     picture on the live site is suspected of having changed.
-///     <para>
-///         Read-only: one authenticated GET of each mix's avatar page. The pages are named
-///         differently per mix and both were found by probing, so the candidate list is kept
-///         rather than narrowed — a 404 costs nothing and a rename would otherwise look like an
-///         empty catalog. Phoenix serves <c>my_page/avatar_shop.php</c>, Phoenix 2 serves
-///         <c>my_page/avatar.php</c>, and both render the same
-///         <c>ul.data_titleList2 &gt; li[data-name]</c> markup as <c>my_page/title.php</c>.
-///     </para>
-///     <para>
-///         XX is deliberately fetched anonymously. <c>xx.piugame.com</c> is alive and its shop
-///         page at <c>/piu.xx/itemshop/xx_avatarshop.php</c> answers "Use after log in" without a
-///         session, but the art itself is public, so the catalog listing comes from a saved copy
-///         while the images need no credentials at all.
-///     </para>
-///     <para>
-///         Report-only, and deliberately not a parser: it saves each page to the temp directory
-///         and prints what it found, because turning 412 listed entries into 170 avatars needs a
-///         pixel comparison (Phoenix's decorative frame is the only difference for 63 of them)
-///         and that is offline work, not an assertion. It asserts only that the fetch produced a
-///         catalog-sized page. Run on demand:
-///         <c>dotnet test ScoreTracker/ScoreTracker.ExplorationTests/... --filter
-///         "FullyQualifiedName~AvatarCatalogRecon" --logger "console;verbosity=detailed"</c>
-///     </para>
-/// </summary>
 [ExcludeFromCodeCoverage]
 public sealed class AvatarCatalogReconTests : IClassFixture<PiuGameSessionFixture>
 {
@@ -44,12 +16,6 @@ public sealed class AvatarCatalogReconTests : IClassFixture<PiuGameSessionFixtur
         _output = output;
     }
 
-    /// <summary>
-    ///     Matches the avatar file out of the page's inline background-image style. The optional
-    ///     trailing "2" is load-bearing: Phoenix serves /data/avatar_img/ and Phoenix 2 serves
-    ///     /data/avatar_img2/, and the two directories reuse ids for completely unrelated art —
-    ///     so the file alone never identifies an avatar, and neither does a match across mixes.
-    /// </summary>
     private static readonly Regex AvatarFileRegex =
         new(@"avatar_img2?\/(?<file>[A-Za-z0-9_\-]+\.[A-Za-z]{3,4})", RegexOptions.Compiled);
 
@@ -85,9 +51,6 @@ public sealed class AvatarCatalogReconTests : IClassFixture<PiuGameSessionFixtur
                 continue;
             }
 
-            // The real page is hundreds of KB. Length is the honest signal that the session
-            // held: the site's shared header carries "login_wrap" on every page including this
-            // one, so the obvious string check reports a false login bounce.
             if (html.Length < 20000)
             {
                 _output.WriteLine("    (too small to be the catalog — login bounce or 404)");
@@ -130,8 +93,6 @@ public sealed class AvatarCatalogReconTests : IClassFixture<PiuGameSessionFixtur
             ? "Login-gated listing, as expected — the catalog comes from a saved signed-in copy."
             : "Anonymous read worked; the listing can be parsed straight from here.");
 
-        // The art is public even when the listing is not, which is why seeding XX needed no
-        // credentials — only the names did.
         var probe = await client.GetAsync("https://xx.piugame.com/piu.xx/piu.avatar/070.png",
             CancellationToken.None);
         _output.WriteLine($"XX avatar 070.png -> {(int)probe.StatusCode} " +
