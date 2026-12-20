@@ -24,7 +24,7 @@
     </PackageReference>
     <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="10.0.2" />
     <PackageReference Include="Moq" Version="4.20.72" />
-    <PackageReference Include="Testcontainers.MsSql" Version="4.7.0" />
+    <PackageReference Include="Testcontainers.MsSql" Version="4.17.0" />
     <PackageReference Include="Respawn" Version="6.2.1" />
     <!-- A real HTTP listener is a real dependency: the outbound webhook client is the one piece of
          the delivery pipeline whose behaviour lives entirely in what a remote does back. -->

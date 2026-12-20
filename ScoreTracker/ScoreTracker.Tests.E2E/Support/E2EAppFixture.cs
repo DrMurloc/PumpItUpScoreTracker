@@ -16,6 +16,7 @@ using ScoreTracker.CompositionRoot;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.OfficialMirror.Wiring;
+using ScoreTracker.Tests.Integration.Fixtures;
 using Testcontainers.MsSql;
 using WireMock.Server;
 
@@ -31,10 +32,9 @@ public sealed class E2EAppFixture : IAsyncLifetime
         nameof(PiuGameConfiguration.AmPassUrl)
     };
 
-    private readonly MsSqlContainer _sqlContainer = new MsSqlBuilder()
-        .WithImage("mcr.microsoft.com/mssql/server:2025-latest")
-        .Build();
+    private readonly SeedGuardedCache _cache = new();
 
+    private MsSqlContainer? _sqlContainer;
     private WebApplicationFactory<Program>? _factory;
     private IPlaywright? _playwright;
     private Respawner? _respawner;
@@ -44,11 +44,12 @@ public sealed class E2EAppFixture : IAsyncLifetime
     public string BaseUrl { get; private set; } = string.Empty;
     public IDbContextFactory<ChartAttemptDbContext> DbContextFactory { get; private set; } = null!;
     public E2ESeedData Seed { get; private set; } = null!;
-    public string ConnectionString => _sqlContainer.GetConnectionString();
+    public string ConnectionString => _sqlContainer?.GetConnectionString() ??
+        throw new InvalidOperationException("Fixture not initialized. Call InitializeAsync first.");
 
     public async Task InitializeAsync()
     {
-        await _sqlContainer.StartAsync();
+        _sqlContainer = await SqlServerContainer.StartAsync();
 
         PiuGame = WireMockServer.Start();
         PiuGame.MapPiuGameSite();
@@ -56,7 +57,8 @@ public sealed class E2EAppFixture : IAsyncLifetime
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment("Development");
-            builder.UseSetting("SQL:ConnectionString", _sqlContainer.GetConnectionString());
+            builder.UseUrls("http://127.0.0.1:0");
+            builder.UseSetting("SQL:ConnectionString", ConnectionString);
             builder.UseSetting("AutoMigrate", "true");
             builder.UseSetting("PreventRecurringJobs", "true");
             builder.UseSetting("DevAuth:Enabled", "true");
@@ -72,6 +74,8 @@ public sealed class E2EAppFixture : IAsyncLifetime
             {
                 services.RemoveAll<IFileUploadClient>();
                 services.AddSingleton<IFileUploadClient, FakeFileUploadClient>();
+                services.RemoveAll<IMemoryCache>();
+                services.AddSingleton<IMemoryCache>(_cache);
             });
         });
         _factory.UseKestrel();
@@ -82,13 +86,13 @@ public sealed class E2EAppFixture : IAsyncLifetime
         BaseUrl = addresses.First().Replace("[::]", "127.0.0.1").Replace("0.0.0.0", "127.0.0.1").TrimEnd('/');
 
         var contextOptions = new DbContextOptionsBuilder<ChartAttemptDbContext>()
-            .UseSqlServer(_sqlContainer.GetConnectionString())
-            .AddInterceptors(new WritesEvictTheAppCache(ClearCaches))
+            .UseSqlServer(ConnectionString)
+            .AddInterceptors(new WritesEvictTheAppCache(_cache.Forget))
             .Options;
         DbContextFactory = new TestDbContextFactory(contextOptions);
         Seed = new E2ESeedData(DbContextFactory);
 
-        await using (var connection = new SqlConnection(_sqlContainer.GetConnectionString()))
+        await using (var connection = new SqlConnection(ConnectionString))
         {
             await connection.OpenAsync();
             _respawner = await Respawner.CreateAsync(connection, new RespawnerOptions
@@ -108,21 +112,16 @@ public sealed class E2EAppFixture : IAsyncLifetime
 
     public async Task ResetDatabaseAsync()
     {
-        await using (var connection = new SqlConnection(_sqlContainer.GetConnectionString()))
+        await using (var connection = new SqlConnection(ConnectionString))
         {
             await connection.OpenAsync();
             await _respawner!.ResetAsync(connection);
         }
 
-        ClearCaches();
+        _cache.Forget();
 
         PiuGame.Reset();
         PiuGame.MapPiuGameSite();
-    }
-
-    public void ClearCaches()
-    {
-        if (_factory!.Services.GetRequiredService<IMemoryCache>() is MemoryCache concrete) concrete.Clear();
     }
 
     public Task<IBrowserContext> NewBrowserContextAsync()
@@ -135,8 +134,9 @@ public sealed class E2EAppFixture : IAsyncLifetime
         if (Browser is not null) await Browser.DisposeAsync();
         _playwright?.Dispose();
         if (_factory is not null) await _factory.DisposeAsync();
+        _cache.Dispose();
         PiuGame?.Stop();
-        await _sqlContainer.DisposeAsync();
+        if (_sqlContainer is not null) await _sqlContainer.DisposeAsync();
     }
 
     private sealed class TestDbContextFactory(DbContextOptions<ChartAttemptDbContext> options)

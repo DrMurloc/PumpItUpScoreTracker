@@ -11,13 +11,12 @@ namespace ScoreTracker.Tests.Integration.Fixtures;
 [ExcludeFromCodeCoverage]
 public sealed class SqlServerFixture : IAsyncLifetime
 {
-    private readonly MsSqlContainer _container = new MsSqlBuilder()
-        .WithImage("mcr.microsoft.com/mssql/server:2025-latest")
-        .Build();
+    private MsSqlContainer? _container;
     private IDbContextFactory<ChartAttemptDbContext>? _factory;
     private Respawner? _respawner;
 
-    public string ConnectionString => _container.GetConnectionString();
+    public string ConnectionString => _container?.GetConnectionString() ??
+        throw new InvalidOperationException("Fixture not initialized. Call InitializeAsync first.");
 
     public IDbContextFactory<ChartAttemptDbContext> DbContextFactory =>
         _factory ?? throw new InvalidOperationException("Fixture not initialized. Call InitializeAsync first.");
@@ -26,7 +25,7 @@ public sealed class SqlServerFixture : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        await _container.StartAsync();
+        _container = await SqlServerContainer.StartAsync();
 
         var options = new DbContextOptionsBuilder<ChartAttemptDbContext>()
             .UseSqlServer(ConnectionString)
@@ -70,7 +69,10 @@ public sealed class SqlServerFixture : IAsyncLifetime
         return factory;
     }
 
-    public async Task DisposeAsync() => await _container.DisposeAsync();
+    public async Task DisposeAsync()
+    {
+        if (_container is not null) await _container.DisposeAsync();
+    }
 
     private sealed class TestDbContextFactory(DbContextOptions<ChartAttemptDbContext> options)
         : IDbContextFactory<ChartAttemptDbContext>
