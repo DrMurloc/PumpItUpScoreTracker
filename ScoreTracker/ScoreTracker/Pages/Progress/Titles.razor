@@ -280,6 +280,7 @@ else
         var name = rung.Title.Name.ToString();
         var trimmed = name.Replace($"[{rail.Name}]", string.Empty).Replace(rail.Name.ToString(), string.Empty).Trim();
         if (trimmed.StartsWith('(') && trimmed.EndsWith(')')) trimmed = trimmed[1..^1];
+        if (rail.Rungs.Count > 8 && trimmed == $"LV.{rung.Rung}") return null;
         return string.IsNullOrWhiteSpace(trimmed) ? name : trimmed;
     }
 
