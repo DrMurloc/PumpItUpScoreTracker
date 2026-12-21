@@ -223,7 +223,8 @@ the all-time row as it is and the rest of the capture going on (see HILITE-003).
 A player's playstyle archetype MUST be banded from the average score of their PUMBILITY pool on the mix, by the table;
 Phoenix 2 bands on its own floors, every other mix on Phoenix's. The archetype MUST be shown only where the surface's
 guard holds, as its name, shortened to its initials at widths of 500 pixels or less, except that the season recap always prints the name and a
-community's leaderboard drops its Playstyle column at those widths.
+community's leaderboard drops its Playstyle column at those widths. The archetypes are ways to play, not a ladder: no
+surface MUST call one better than another, or put one above another.
 
 | Archetype | Initials | Phoenix 2, from an average of | Every other mix, from |
 |---|---|---|---|

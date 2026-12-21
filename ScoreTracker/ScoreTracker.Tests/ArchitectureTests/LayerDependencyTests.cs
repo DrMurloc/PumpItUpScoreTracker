@@ -7,7 +7,7 @@ using Xunit;
 namespace ScoreTracker.Tests.ArchitectureTests;
 
 /// <summary>
-///     Architecture ratchets (ADR-001 D2): each rule pins a boundary that is already true.
+///     Architecture ratchets (docs/ARCHITECTURE.md): each rule pins a boundary that is already true.
 ///     Rules are only ever added, never removed â a failure here means a layer boundary
 ///     regressed, not that the test needs updating.
 /// </summary>

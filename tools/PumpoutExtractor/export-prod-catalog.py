@@ -4,8 +4,7 @@ deserializes. Uses sqlcmd, so it needs nothing beyond the SQL Server tools.
 
 usage: python export-prod-catalog.py <server,port> <database> <user> <password> <outDir>
 
-The old dev/export API routes this replaced were retired when the dev harness moved onto api/v2
-(docs/ARCHITECTURE.md)."""
+The old dev/export API routes this replaced were retired when the dev harness moved onto api/v2."""
 import json, os, subprocess, sys, tempfile
 
 

@@ -18,8 +18,8 @@ links the site's Discord server; Discord's behavior is not described here.
 
 The maintainer also has the admin home, `/Admin`: links to every admin page and the actions the maintainer starts
 by hand. This spec states who may open an admin page, indexes each action by its button text to the feature whose
-spec states what it does, and says which of them announce anything; which recurring jobs exist, and how they are
-parked and run by hand, is stated by the recurring jobs spec (see JOBS-001, JOBS-003, JOBS-007).
+spec states what it does, and says which of them announce anything; how recurring jobs are parked and run by hand is
+stated by the recurring jobs spec (see JOBS-003, JOBS-007).
 
 ## Requirements
 
@@ -342,7 +342,7 @@ The admin home MUST offer the maintainer the actions below, each started by its 
 message the table gives. Rebuild Latest Sessions and Flush Stuck Score Batches MUST announce what they replay as the
 table says, and every other action MUST announce nothing: no Discord post, no milestone and no delivery to a tool.
 Three of the actions also run on their own as a recurring job, named in the table; when that job runs is stated by
-the spec JOBS-001 names for it, and whether it is parked by JOBS-003. What each action changes is stated by the
+the spec that claims it (see JOBS-001), and whether it is parked by JOBS-003. What each action changes is stated by the
 requirement named beside it. The actions from Rebuild Latest Sessions down to Rebuild {mix} Speed tier list MUST
 start their work in the background and confirm at once, before the work is done; Clear Cache, Cycle all credential
 keys, the content lock and Update Chart MUST finish their work before the page answers.

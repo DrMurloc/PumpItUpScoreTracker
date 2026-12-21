@@ -32,9 +32,9 @@ internal sealed record SpecFile(
     IReadOnlyList<SpecViolation> Problems);
 
 /// <summary>
-///     Reads <c>docs/specs/&lt;context&gt;/&lt;feature&gt;.md</c> files the way <c>speclint.py</c> does, so the two
-///     agree on every spec: BOM- and CRLF-safe, front matter hand-parsed (stricter than YAML, and no new package),
-///     fenced code skipped. The shape problems found while reading are part of the result.
+///     Reads <c>docs/specs/&lt;context&gt;/&lt;feature&gt;.md</c> files: BOM- and CRLF-safe, front matter hand-parsed
+///     (stricter than YAML, and no new package), fenced code skipped. The shape problems found while reading are
+///     part of the result.
 /// </summary>
 internal static class SpecReader
 {

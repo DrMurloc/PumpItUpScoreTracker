@@ -11,8 +11,8 @@ namespace ScoreTracker.Tests.ArchitectureTests.Specs;
 ///     Pins the spec checks' reader and rules on one made-up spec: clean in every encoding a checkout can
 ///     produce (LF on the Linux agents, CRLF on Windows, CRLF with a BOM from some editors), and one broken rule
 ///     per row, each found. A reader that quietly stops matching would otherwise turn every spec check green
-///     over nothing. <c>speclint.py</c> applies the same rules; keep the two in step. Key-shaped
-///     and number-shaped rows are assembled from pieces so no scanner reads the source as a secret.
+///     over nothing. Key-shaped and number-shaped rows are assembled from pieces so no scanner reads the
+///     source as a secret.
 /// </summary>
 public sealed class SpecLintTests
 {
@@ -56,14 +56,12 @@ public sealed class SpecLintTests
 
         """;
 
-    private const string Index = """
+    private const string Readme = """
         # Specs
-
-        - [Sample board](sample/sample-board.md) (SAMPLE): a made-up feature the checks read
 
         ## Removed
 
-        Nothing yet.
+        - SAMPLE-000 A rule that went (removed 2026-12-20): nobody used it.
 
         """;
 
@@ -125,8 +123,11 @@ public sealed class SpecLintTests
             "a pull request or issue reference");
         yield return Row("a GitHub pull request link", purpose, purpose + " See github" + ".com/owner/repo/pull/1.",
             "safety", "a GitHub pull request, issue or commit link");
-        yield return Row("a spec the index does not list", "](sample/sample-board.md)", "](sample/other-board.md)",
-            "index", "the index does not list sample/sample-board.md");
+        yield return Row("a README that lists a spec", "# Specs\n", "# Specs\n\n- [Sample board](sample/sample-board.md)\n",
+            "readme", "it links sample/sample-board.md");
+        yield return Row("a README with no register", "## Removed", "## Gone", "readme", "no '## Removed' register");
+        yield return Row("a removed ID used again", "SAMPLE-000 A rule", "SAMPLE-002 A rule", "removed",
+            "SAMPLE-002 was removed");
     }
 
     [Theory]
@@ -134,7 +135,7 @@ public sealed class SpecLintTests
     public void TheCleanSpecHasNoViolationInAnyEncoding(string encoding)
     {
         var text = ReadBack(Normalize(Clean), encoding);
-        var violations = SpecTree.Of(new Dictionary<string, string> { [SpecPath] = text }, Normalize(Index))
+        var violations = SpecTree.Of(new Dictionary<string, string> { [SpecPath] = text }, Normalize(Readme))
             .Violations();
         Assert.True(violations.Count == 0, string.Join("\n", violations));
         var spec = SpecReader.Read(SpecPath, text);
@@ -149,10 +150,10 @@ public sealed class SpecLintTests
     public void EachBrokenRuleIsFound(string name, string find, string replace, string rule, string message)
     {
         var clean = Normalize(Clean);
-        var index = Normalize(Index);
-        Assert.True(clean.Contains(find) || index.Contains(find), $"the row '{name}' finds nothing to change");
+        var readme = Normalize(Readme);
+        Assert.True(clean.Contains(find) || readme.Contains(find), $"the row '{name}' finds nothing to change");
         var violations = SpecTree.Of(
-                new Dictionary<string, string> { [SpecPath] = clean.Replace(find, replace) }, index.Replace(find, replace))
+                new Dictionary<string, string> { [SpecPath] = clean.Replace(find, replace) }, readme.Replace(find, replace))
             .Violations();
         Assert.Contains(violations, v => v.Rule == rule && v.Message.Contains(message, StringComparison.Ordinal));
     }

@@ -53,8 +53,7 @@ public sealed class AppHostForwardingTests
             "These configuration sections are bound by the app but neither forwarded by the AppHost " +
             "nor recorded as deliberately-not-forwarded — locally they will silently read empty even " +
             "with user-secrets set. Add each to forwardedSections in ScoreTracker.AppHost/AppHost.cs " +
-            "(plus a docs/HOW-TO-RUN.md secrets row) or to DeliberatelyNotForwarded here with its " +
-            $"reason: {string.Join(", ", missing)}");
+            $"or to DeliberatelyNotForwarded here with its reason: {string.Join(", ", missing)}");
     }
 
     [Fact]

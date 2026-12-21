@@ -9,9 +9,9 @@ claims:
 
 PIU Scores keeps much of its data current with recurring jobs: tier lists rebuilt overnight, the weekly and Daily
 Step boards rotated, official boards read, old data pruned, the Discord bot checked. This spec holds what every job
-shares: which jobs exist and which spec states each one's schedule and work, how schedules are read, how jobs are
-parked so that they wait for the first of January instead of their own schedule, the job ids that were retired, what
-a restart does to the jobs themselves, and the ways the maintainer runs a job by hand: from the job dashboard at
+shares: that each belongs to one feature's spec, how schedules are read, how jobs are parked so that they wait for the
+first of January instead of their own schedule, the job ids that were retired, what a restart does to the jobs
+themselves, and the ways the maintainer runs a job by hand: from the job dashboard at
 `/hangfire`, or with the buttons some pages carry for one job's work. When each job runs, what it does, the mixes it
 covers and what happens when its work fails belong to its own feature's spec, as does each button; the admin home's
 own actions are indexed with the admin home (see NAV-019). The pass that recovers imports a restart cut short is not
@@ -19,43 +19,16 @@ a recurring job (see IMPHIST-006).
 
 ## Requirements
 
-### Requirement: JOBS-001 The recurring jobs, and the spec that states each one
-PIU Scores' recurring jobs MUST be exactly those in the table, and no others; each job's schedule, the mixes it
-covers and its work MUST be as the requirements cited beside it state.
-
-| Job | What it keeps current | Stated in |
-|---|---|---|
-| `process-scores-tier-list` | the Score Difficulty tier lists, and each folder's pass counts among similar players | Community tier lists (see CTIER-008) |
-| `process-pass-tier-list` | the Pass Difficulty and PG tier lists | Community tier lists (see CTIER-012) |
-| `calculate-scoring-difficulty` | each chart's scoring level | Scoring levels (see SCLVL-002) |
-| `calculate-chart-letter-difficulties` | each chart's Difficulty By Letter | Difficulty By Letter (see SCLVL-009) |
-| `process-pumbility-tier-list` | the PUMBILITY tier lists, and the average pool the PUMBILITY Calculator shows | PUMBILITY tier lists (see PMBTL-007, PMBCALC-013) |
-| `recalculate-chart-similarity` | each chart's similar charts | Similar charts (see SIMILAR-003) |
-| `rebuild-chart-pumbility-presence` | where each chart sits in the PUMBILITY top 50s by title | PUMBILITY top 50s by title (see PRESENCE-002) |
-| `rebuild-hardmode-charts` | the week's Hardmode charts, and every Hardmode pool priced against them | Hardmode charts (see HMLIST-001, HARDMODE-004) |
-| `update-weekly-charts` | the weekly boards | Weekly Charts (see WEEKLY-002) |
-| `rotate-daily-step` | the Daily Step boards | Daily Step (see DAILY-002) |
-| `start-phoenix2-leaderboard-import` | the weekly snapshot of the Phoenix 2 official boards | Weekly import (see SWEEP-001) |
-| `reset-deep-scans` | each account's deep scans for the month | Score check (see CHECK-006) |
-| `try-schedule-mom` | the next March of Murlocs season | March of Murlocs (see MOM-003) |
-| `roll-season` | which Phoenix 2 season is open and which are sealed | Phoenix 2 seasons (see SEASON-003) |
-| `rollup-season-stats` | each player's ratings in every season not yet sealed | Phoenix 2 seasons (see SEASON-009) |
-| `process-account-purges` | the purge of merged-away and deleted accounts | Account purge (see PURGE-002) |
-| `crawl-piucenter` | the banked PIU Center analysis | PIU Center analysis (see PIUC-002) |
-| `purge-player-highlights` | how long big wins are kept | Big wins (see BIGWIN-012) |
-| `retry-webhook-deliveries` | webhook deliveries waiting for another try | Webhook deliveries (see DELIVERY-011) |
-| `prune-webhook-deliveries` | how long delivery records are kept; tool activity tallies are never pruned | Webhook deliveries (see DELIVERY-015, INSIGHT-009) |
-| `flush-overdue-score-batches` | saved scores whose announcement never came: overdue score batches and sittings, and imports that failed after saving | Score batches (see BATCH-012, PLAYAPI-020, IMPHIST-009) |
-| `check-discord-gateway` | the bot's connection to Discord | The PIU Scores bot (see BOT-023) |
-| `sweep-discord-roles` | every community's Discord title roles | Discord title roles (see ROLES-015) |
-| `submit-translation-batches` | the night's translation batches | Translation pipeline (see XLATE-004) |
-| `collect-translation-batches` | finished translation batches | Translation pipeline (see XLATE-007) |
+### Requirement: JOBS-001 Every recurring job belongs to one feature's spec
+Every recurring job the site registers MUST be claimed by exactly one spec, in the `jobs` its front matter lists, and
+that spec MUST state the job's schedule, the mixes it covers and its work. A spec MUST NOT claim a job the site doesn't
+register.
 
 #### Scenario: the jobs the dashboard lists
 - **GIVEN** the site has started
 - **WHEN** the maintainer opens the recurring jobs on `/hangfire`
-- **THEN** the dashboard lists the 25 jobs in the table
-- **AND** no other recurring job
+- **THEN** one spec claims each job listed
+- **AND** every job a spec claims is listed
 
 ### Requirement: JOBS-002 Every schedule is read in UTC
 Where recurring jobs are not parked (`PreventRecurringJobs`), every recurring job MUST fire on its own schedule read
@@ -95,7 +68,7 @@ MUST leave every job on its own schedule.
 - **THEN** every recurring job keeps its own schedule
 
 ### Requirement: JOBS-004 Every startup sets the schedules again
-Each time the site starts, it MUST register every job in JOBS-001 again, on its own schedule or, where recurring jobs
+Each time the site starts, it MUST register every recurring job again, on its own schedule or, where recurring jobs
 are parked (`PreventRecurringJobs`), on the parked one (see JOBS-003). A change to a job's schedule or to
 `PreventRecurringJobs` MUST take effect from the next startup and not before, and a recurring job deleted from the
 job dashboard MUST be back, on its schedule, from the next startup.
@@ -144,7 +117,7 @@ site served in its place.
 - **AND** no page of the site is shown
 
 ### Requirement: JOBS-007 The maintainer runs any job by hand
-On the job dashboard the maintainer MUST be able to run any recurring job in JOBS-001 at once, parked or not, and a
+On the job dashboard the maintainer MUST be able to run any recurring job at once, parked or not, and a
 run by hand MUST do exactly what that job's scheduled run does, for the same mixes and with the same announcements.
 
 #### Scenario: a first run after a deploy

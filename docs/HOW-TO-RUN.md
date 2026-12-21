@@ -1,119 +1,64 @@
-# How to Run
+# How to run it
 
-Running the site locally is one command once the prerequisites are installed. No credentials, no manual database setup, no config editing — the local orchestration provisions everything, and a guided setup page populates your database with real chart data from the live site.
+## Set it up
 
-## Prerequisites
+1. Install [Git](https://git-scm.com/downloads), the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) and
+   [Docker Desktop](https://www.docker.com/products/docker-desktop/), and start Docker.
+2. From the repo root, start the site:
 
-Install these once:
+   ```sh
+   dotnet run --project ScoreTracker/ScoreTracker.AppHost
+   ```
 
-| Tool | What it's for | Get it |
-|---|---|---|
-| **Git** | Getting the code | <https://git-scm.com/downloads> (or [GitHub Desktop](https://desktop.github.com/) if you prefer a UI) |
-| **.NET 10 SDK** | Building and running the solution | <https://dotnet.microsoft.com/download/dotnet/10.0> |
-| **Docker Desktop** | The local SQL Server container (and the integration test suite) | <https://www.docker.com/products/docker-desktop/> — the free Personal tier is fine |
-| **An IDE** (optional but recommended) | Editing and debugging | [Visual Studio 2026](https://visualstudio.microsoft.com/) or newer (VS 2022 cannot target .NET 10), [JetBrains Rider](https://www.jetbrains.com/rider/), or [VS Code](https://code.visualstudio.com/) with the C# Dev Kit |
+   It starts a SQL Server that keeps its data between runs, applies the migrations and opens a dashboard with the logs.
+   The site is at `https://localhost:7144`.
+3. On an empty database the site opens a setup page. Sign in with one press, paste the API token from your
+   [Account page](https://piuscores.arroweclip.se/Account) on the live site, and press Populate. It reads the charts, the
+   tier lists and your own scores through the public API, and changes nothing there.
 
-### Checking out the code (new to git?)
+Always start it through the AppHost. The web project on its own has no database, no migrations and no quick sign-in, and
+isn't supported.
 
-```sh
-git clone https://github.com/DrMurloc/PumpItUpScoreTracker.git
-cd PumpItUpScoreTracker
-```
+## Your own keys
 
-That downloads the repository into a `PumpItUpScoreTracker` folder. If you plan to contribute, ping DrMurloc on [Discord](https://discord.gg/AvS5PxnvSN) for repo access, then branch from `main` — see [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Getting your environment set up
-
-**1. Start Docker Desktop** (it just needs to be running — you don't have to touch it).
-
-**2. Run the AppHost:**
-
-```sh
-dotnet run --project ScoreTracker/ScoreTracker.AppHost
-```
-
-(Or open `ScoreTracker/ScoreTracker.sln` in your IDE and F5 the **ScoreTracker.AppHost** project.)
-
-This boots the [.NET Aspire](https://learn.microsoft.com/dotnet/aspire/) local orchestration, which:
-
-- provisions a **SQL Server container** with a pinned password and port (from [AppHost appsettings.json](../ScoreTracker/ScoreTracker.AppHost/appsettings.json)) and a persistent volume, so your data survives restarts;
-- **applies all EF migrations automatically** at startup, which also seeds the mix list (`scores.Mix`). Populate never writes those rows: it reads the live site's mix list only to know which mixes to download;
-- enables the **dev login backdoor** so you don't need OAuth credentials to sign in;
-- keeps **webhooks on your machine**: a local run refuses to deliver to any address outside loopback and the private ranges, so a database copied from production can never push into a maker's real endpoint (the startup import-recovery pass alone would otherwise replay hundreds of sessions into them). `localhost` targets still deliver, which is what local tool development needs;
-- opens the **Aspire dashboard** (logs, traces, resource states) in your browser.
-
-Click through to the **web** resource in the dashboard (or go to `https://localhost:7144`).
-
-**3. Populate your database.** The whole setup is two moves: run the AppHost (step 2), then Populate, which downloads the chart catalog and your scores against the mix rows the migrations seeded. On an empty database the site redirects you to the **Set Up Local Database** page, which walks you through three steps:
-
-1. **Sign in** — click *Create Dev User & Sign In* (no credentials needed; this is the dev backdoor, disabled outside local runs). On later runs you can sign back in as the same user.
-2. **Paste your API token** — from your [Account page](https://piuscores.arroweclip.se/Account) on the live site (create a free account there if you don't have one). The token is used read-only and stored in your local database.
-3. **Populate** — pulls the full chart/song catalog, the published tier lists, scoring levels, and *your own scores* from the live site into your local database. Takes a minute or two.
-
-The harness reads the live site's public `api/v2/*` with your token, exactly as a community tool
-would. That is deliberate: if it can rebuild a working database from the published surface then the
-published surface is complete, and if it cannot we find out here rather than from someone building
-a tool. There is no longer a separate raw-table export — `dev/export/*` is gone.
-
-That's it — you have a working local copy of the site with real data.
-
-### Poking at the database directly
-
-While the AppHost is running, connect SSMS / Azure Data Studio to `localhost,14330`, user `sa`, password `LocalDev_Passw0rd!` (both pinned in the AppHost's appsettings.json). Note the port is an Aspire proxy — it's only listening while the AppHost runs.
-
-## Configuring locally
-
-**Nothing is mandatory.** The AppHost supplies everything the core loop needs (database, login, migrations). Secrets exist only to light up specific integrations, and they go in the **AppHost's user-secrets** — the AppHost forwards them to the web app as environment variables, so you configure exactly one place:
+Nothing needs one. A key switches on the feature it belongs to, and it goes in the AppHost's user-secrets:
 
 ```sh
 dotnet user-secrets set "Google:ClientId" "..." --project ScoreTracker/ScoreTracker.AppHost
 ```
 
-| Section | Feature it lights up | Where to get credentials | If unset |
-|---|---|---|---|
-| `Discord:ClientId` / `Discord:ClientSecret` | "Sign in with Discord" | [Discord Developer Portal](https://discord.com/developers/applications) → New Application → OAuth2. Add `https://localhost:7144/Login/Discord/Callback` as a redirect URI. | Button hidden locally; dev login covers you |
-| `Google:ClientId` / `Google:ClientSecret` | "Sign in with Google" | [Google Cloud Console](https://console.cloud.google.com/apis/credentials) → OAuth client ID. | Button hidden locally |
-| `Facebook:AppId` / `Facebook:AppSecret` | "Sign in with Facebook" | [Meta for Developers](https://developers.facebook.com/) | Button hidden locally |
-| `Discord:BotToken` | The Discord bot | Same Discord application → Bot tab. **Careful:** pasting the *production* bot token makes your local app connect as the real bot. Use your own bot application. | Bot host no-ops with a log warning |
-| `Sendgrid:ApiKey` | Admin notification emails | [SendGrid](https://sendgrid.com/) account | Sends fail quietly at the call site; nothing else affected |
-| `AzureBlob:ConnectionString` | Photo uploads (tournament verification, qualifiers) | See below | Defaults to the Azurite emulator connection string |
-| `PiuGame:ServiceUsername` / `PiuGame:ServicePassword` | The Phoenix 2 leaderboard import (the P2 site's ranking pages are login-gated, unlike Phoenix) | A **dedicated dummy AM.PASS account** — never a real player's; automated logins run on it weekly | The Phoenix 2 import job fails loudly naming these keys; everything else unaffected |
+The AppHost passes on the sections named in `forwardedSections`, in
+[AppHost.cs](../ScoreTracker/ScoreTracker.AppHost/AppHost.cs). Use accounts of your own: none are handed out.
 
-All of these are **bring-your-own credentials**: if you want to test a feature that needs one, create your own (Discord application, Google OAuth client, Meta app, SendGrid account, storage account). No credentials are provided for local development — production ones are not shared.
+- **`Discord:BotToken`:** never the live site's. A local run with it answers people as the real bot.
+- **`PiuGame:ServiceUsername` and `PiuGame:ServicePassword`:** Phoenix 2's boards are behind a sign-in, and this account
+  opens them. Use a throwaway one, never a player's.
+- **`ClaudeApi:ApiKey`:** translates comments, and **every batch spends real money,** up to a monthly limit. Leave it out
+  and comments still work, untranslated.
+- **The database is not a key,** on purpose. A production address pasted here can't reach your local site.
 
-**SQL is deliberately not configurable through secrets** — the AppHost always injects the container's connection string, so a pasted production connection string can never point your local environment at prod.
+## What works differently
 
-### Azure Blob Storage / Azurite
-
-Photo-upload features store files in Azure Blob Storage. Locally, [appsettings.Development.json](../ScoreTracker/ScoreTracker/appsettings.Development.json) already points the client at the local emulator (`UseDevelopmentStorage=true`), and the client doesn't connect until a file operation happens — so **the app runs fine with no blob storage at all**; only the moment you actually upload a photo will error.
-
-To exercise uploads for real, run [Azurite](https://learn.microsoft.com/azure/storage/common/storage-use-azurite) in Docker:
-
-```sh
-docker run -d -p 10000:10000 mcr.microsoft.com/azure-storage/azurite azurite-blob --blobHost 0.0.0.0
-```
-
-Caveat: uploaded-image *URLs* are currently hardcoded to the production CDN host (`piuimages.arroweclip.se`), so even with Azurite the uploaded images won't render back locally. Blob-backed features are only partially testable locally today.
-
-### Other knobs
-
-- `PreventRecurringJobs=true` (already set in `appsettings.Development.json`) parks the [Hangfire recurring jobs](SCHEDULED-JOBS.md) on a yearly Jan-1 schedule so they never fire on their own locally — but they still appear in the `/hangfire` dashboard (admin only), where **Trigger now** runs any of them by hand. Remove the flag if you want a job on its real cadence.
-- **A feature behind a toggle** shows only to the owner's account until it is Live (see [feature-toggles.md](specs/shell/feature-toggles.md)). To see one on a local database, set it Live in `scores.FeatureToggle` - insert a row, or update the one that's there - and restart the app:
+- **Recurring jobs are parked.** `/hangfire` can start one by hand, but it opens only for the owner's account.
+- **Webhooks only reach your own machine,** so a copy of real data can't post to a tool maker's server.
+- **Photo uploads need [Azurite](https://learn.microsoft.com/azure/storage/common/storage-use-azurite),** and an uploaded
+  photo still won't show, because its address is always the live site's.
+- **A feature behind a toggle** is hidden until it's Live ([feature-toggles.md](specs/shell/feature-toggles.md)). To see
+  one, set it Live and restart. When the row is already there, update it instead:
 
   ```sql
   INSERT INTO scores.FeatureToggle (Name, State, ChangedAt) VALUES ('Seasons', 'Live', SYSDATETIMEOFFSET())
   ```
 
-- `ClaudeApi:ApiKey` arms the comment-translation pipeline (**spends real money** — batched Sonnet 5, ~$0.016 per comment; a rolling 30-day ceiling, `Translations:MonthlyCeilingUsd` ($30 by default), parks the submit job once it is reached). Absent means parked: comments work, nothing queues a badge, nothing is spent — the intended default. It is the same user-secrets store the ExplorationTests workbench reads, so one command arms both:
+## Poking at the database directly
 
-  ```
-  dotnet user-secrets set "ClaudeApi:ApiKey" "sk-ant-..." --project ScoreTracker/ScoreTracker.AppHost
-  ```
+While the AppHost runs: `localhost,14330`, user `sa`, password `LocalDev_Passw0rd!`.
 
-  Locally the recurring jobs are parked (`PreventRecurringJobs`), so drive the pipeline from `/Admin/Translations` → **Drain now** (submits and collects; batches take minutes to an hour, press again later to collect) or trigger `submit-translation-batches` / `collect-translation-batches` in `/hangfire`.
-- `CommunityTools:AllowPrivateWebhookTargets` and `CommunityTools:AllowPublicWebhookTargets` decide where a community tool's webhook may deliver. The AppHost sets private on and public off, so a local run delivers to your own machine and never to a real maker's endpoint: a local database is a copy of production, with real tools and deliveries still queued. Production is the reverse - public targets allowed, private ones refused. The AppHost sets both; they are not forwarded from user-secrets.
-- Running the web project directly (`dotnet run` on `ScoreTracker.Web`, without the AppHost) is unsupported for local dev: you'd need to supply your own SQL connection string, apply migrations yourself, and you won't get the dev login. Use the AppHost.
-
-## Running the tests
-
-See [HOW-TO-TEST.md](HOW-TO-TEST.md). Short version: the fast suites need no Docker; the real-database integration suite provisions its own SQL container and needs Docker Desktop running.
+- **Without the AppHost,** that port is closed, but the database is usually still up in Docker on a port of its own. Find
+  it with `docker ps -a --filter volume=scoretracker-sql-data`, and `docker start` it if it's stopped. Never start a second
+  SQL Server on that volume.
+- **To swap in a new copy of real data,** import the `.bacpac` with SqlPackage as a database of its own, then rename the
+  two. A copy taken from a running site can stop at Hangfire rows that point at nothing, with foreign keys left off: delete
+  those rows, and check every foreign key back on.
+- **With `sqlcmd`,** pass `-I`, or an insert into a table with a filtered index fails, and `-f 65001`, or anything but
+  plain letters is garbled.

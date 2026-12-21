@@ -8,7 +8,9 @@ prefix: HISTORY
 A player's play history keeps every play PIU Scores sees on their charts, whether or not it became their record: the
 plays an official import reads from the official PIU site, plays a tool posts, the stage breaks, and the scores a
 player types or uploads. Each play keeps its score, plate and judgments where its source carried them, a max combo
-solved from them, and, for a stage break, what ended it. A signed-in player reads their own as the Score History on a
+solved from them, and, for a stage break, what ended it. Judgments are kept from 2026-07-17 on, and every play from
+2026-07-30 on: before that day only the plays that became a record were kept, so a count of plays over older dates
+comes out too low. A signed-in player reads their own as the Score History on a
 chart; the Sessions page (see SESSION-017, VISIBLE-003), the API's journal read (see SCOREAPI-006), the step chart's
 markers (see STEPS-015) and a chart's Lowest Passing board (see CHARTLB-017) read the same plays under their own
 specs. This spec states which plays are kept and how, how a play is classified and numbered, what ended a stage break,

@@ -36,7 +36,7 @@ Cut it into tickets. Each one works, merges alone and fits one builder. Order th
 > **Hidden by:** the toggle, and where; or "a live fix".
 > **Builds on:** T2. **Leaves out:** what someone might expect and won't get.
 
-**Write the specs now,** from the mocks and the details, the way `docs/SPECS.md` says: every requirement the epic adds, changes or removes, ready to commit, sorted by the ticket that builds it. They wait in the epic's folder, and each ticket's pull request carries its own part, so `main` never describes something that isn't there. Each part passes the spec checks by itself: it brings its line in the index, and names no requirement a later ticket brings. The owner reads them with the tickets.
+**Write the specs now,** from the mocks and the details, the way `docs/SPECS.md` says: every requirement the epic adds, changes or removes, ready to commit, sorted by the ticket that builds it. They wait in the epic's folder, and each ticket's pull request carries its own part, so `main` never describes something that isn't there. Each part passes the spec checks by itself: it names no requirement a later ticket brings. The owner reads them with the tickets.
 
 **What could stop this run?** Settle each one, or cut the ticket that needs it:
 

@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Only Contracts/ and Wiring/ are public (ADR-001 D2); the vertical's tests see the rest.
+    <!-- Only Contracts/ and Wiring/ are public (docs/ARCHITECTURE.md); the vertical's tests see the rest.
          DynamicProxyGenAssembly2 is Moq's proxy assembly - required to mock internal ports. -->
     <InternalsVisibleTo Include="ScoreTracker.Tests" />
     <InternalsVisibleTo Include="ScoreTracker.Tests.Integration" />

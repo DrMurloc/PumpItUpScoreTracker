@@ -22,7 +22,7 @@ using Xunit;
 namespace ScoreTracker.Tests.ArchitectureTests;
 
 /// <summary>
-///     Vertical-assembly ratchets (ADR-001 D2): within a vertical, only Contracts/ (the
+///     Vertical-assembly ratchets (docs/ARCHITECTURE.md): within a vertical, only Contracts/ (the
 ///     published surface) and Wiring/ (the AddXxx DI extension + EF model contribution)
 ///     are public; everything else is internal and reachable only through those.
 ///     Rules are added per extracted vertical and never removed.

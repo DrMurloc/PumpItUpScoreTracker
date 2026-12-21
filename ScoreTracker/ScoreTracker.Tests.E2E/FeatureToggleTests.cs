@@ -62,6 +62,7 @@ public sealed class FeatureToggleTests : IAsyncLifetime
     [Trait("Verifies", "NAV-017")]
     public async Task APlayerIsSentAwayFromTheToggles()
     {
+        await _fixture.Seed.SeedPhoenixChartAsync("Conflict", 20, "Single");
         await SignInAs(await _fixture.Seed.SeedUserAsync("PLAYERONE"));
 
         await _page.GotoAsync("/Admin/Toggles");
