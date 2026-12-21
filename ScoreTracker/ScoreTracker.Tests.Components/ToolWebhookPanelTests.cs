@@ -1,9 +1,12 @@
 using System;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using AngleSharp.Dom;
 using Bunit;
 using MediatR;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using ScoreTracker.CommunityTools.Contracts;
@@ -51,9 +54,9 @@ public sealed class ToolWebhookPanelTests : ComponentTestBase
         return panel.FindAll("button").First(b => b.TextContent.Trim() == label);
     }
 
-    private static void TypeUrl(IRenderedComponent<ToolWebhookPanel> panel, string value)
+    private static Task TypeUrl(IRenderedComponent<ToolWebhookPanel> panel, string value)
     {
-        panel.FindAll("input").First().Input(value);
+        return panel.FindAll("input").First().InputAsync(new ChangeEventArgs { Value = value });
     }
 
     [Fact]
@@ -67,11 +70,11 @@ public sealed class ToolWebhookPanelTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "HOOKS-010")]
-    public void VerifyIsWithheldWhileTheBoxHoldsAnUnsavedUrl()
+    public async Task VerifyIsWithheldWhileTheBoxHoldsAnUnsavedUrl()
     {
         var panel = Render(Configured());
 
-        TypeUrl(panel, "https://planner.example/v2/score");
+        await TypeUrl(panel, "https://planner.example/v2/score");
 
         Assert.True(Button(panel, "Verify").HasAttribute("disabled"));
         Assert.Contains("Save first.", panel.Markup);
@@ -79,11 +82,11 @@ public sealed class ToolWebhookPanelTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "HOOKS-010")]
-    public void ATrailingSlashFromTheServerIsNotAnUnsavedEdit()
+    public async Task ATrailingSlashFromTheServerIsNotAnUnsavedEdit()
     {
         var panel = Render(Configured("https://planner.example/"));
 
-        TypeUrl(panel, "https://planner.example");
+        await TypeUrl(panel, "https://planner.example");
 
         Assert.False(Button(panel, "Verify").HasAttribute("disabled"));
     }
@@ -99,24 +102,24 @@ public sealed class ToolWebhookPanelTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "HOOKS-009")]
-    public void SavingAsksTheParentToRereadTheRecord()
+    public async Task SavingAsksTheParentToRereadTheRecord()
     {
         var reloads = 0;
         var panel = Render(Configured(), () => reloads++);
 
-        Button(panel, "Save").Click();
+        await Button(panel, "Save").ClickAsync(new MouseEventArgs());
 
         Assert.Equal(1, reloads);
     }
 
     [Fact]
     [Trait("Verifies", "HOOKS-007")]
-    public void AFirstHeaderValueSavesWithNoStoredHeaderName()
+    public async Task AFirstHeaderValueSavesWithNoStoredHeaderName()
     {
         var panel = Render(Configured(hasHeader: false));
 
-        panel.FindAll("input[type=password]").First().Change("s3cret");
-        Button(panel, "Save").Click();
+        await panel.FindAll("input[type=password]").First().ChangeAsync(new ChangeEventArgs { Value = "s3cret" });
+        await Button(panel, "Save").ClickAsync(new MouseEventArgs());
 
         _mediator.Verify(m => m.Send(
             It.Is<SetToolOutboundHeaderCommand>(c => c.ToolId == ToolId && c.Value == "s3cret"),
