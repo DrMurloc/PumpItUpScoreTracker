@@ -28,7 +28,3 @@ python emit-backfill.py song-channels.csv chartmix.tsv > song-channels-backfill.
 ```
 
 `merge.py` prints the agreement between sources and every disagreement, and `song-channels.csv` names the winning source per song. The SQL script inserts one row per (song, mix) pair that has charts and no row yet — the song's channel repeated onto every mix it is in, `JMusic` written as `WorldMusic` on Phoenix 2, which folded the channel — under a `@WhatIf` switch, and reports what it left without a row.
-
-## What the 2026-09-13 run found
-
-1,072 songs, every one decided: piucenter 657, pumpout 383, playlists 17, by hand 15. The step files and pumpout agree on 640 of the 643 songs both cover; the playlists' two disagreements (Magical Vacation, Yoropiku Pikuyoro!) lost to the game data. 4,926 rows on day one.
