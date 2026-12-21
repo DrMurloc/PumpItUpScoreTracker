@@ -1373,6 +1373,38 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-010")]
+    [Trait("Verifies", "GHOST-006")]
+    public async Task AGhostChartsUpscoreIsNeverTheSessionsBiggestGain()
+    {
+        var userId = Guid.NewGuid();
+        var ghost = new ChartBuilder().WithMix(MixEnum.Rise).WithType(ChartType.Single).WithLevel(23).AsGhost()
+            .Build();
+        var ordinary = new ChartBuilder().WithMix(MixEnum.Rise).WithType(ChartType.Single).WithLevel(21).Build();
+        var ctx = new HandlerContext();
+        ctx.GivenUser(userId, name: "alice");
+        ctx.GivenUserCommunitiesWithChannel(userId, communityName: "Acme", channelId: 12345);
+        ctx.GivenScoreAnnouncementLookups(MixEnum.Rise, userId, new[] { ghost, ordinary }, score: 950000);
+
+        await ctx.Saga.Consume(BuildContext(ScoreHighlightsCapturedEvent.Create(Now, userId, MixEnum.Rise, null,
+            new[]
+            {
+                new ScoreHighlightsCapturedEvent.HighlightedChange(ghost.Id, false, 912000, 950000, null, false,
+                    HighlightFlags.None),
+                new ScoreHighlightsCapturedEvent.HighlightedChange(ordinary.Id, false, 938000, 950000, null, false,
+                    HighlightFlags.None)
+            })));
+
+        ctx.Bot.Verify(b => b.SendRichMessages(
+            It.Is<IEnumerable<RichBotMessage>>(msgs =>
+                msgs.Single().Blocks.OfType<RichBotSection>()
+                    .Single(s => s.Markdown.Contains("💥 Biggest gain of the session")).Markdown
+                    .Contains("#DIFFICULTY|S21#")),
+            It.IsAny<IEnumerable<ulong>>(),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
     [Trait("Verifies", "CARD-012")]
     public async Task EnrichedCaptionsRenderRankPeersAndOrdinal()
     {

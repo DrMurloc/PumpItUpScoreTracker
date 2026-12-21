@@ -35,7 +35,7 @@ table is worked out from, drawn from or lists.
 | folders | a folder's size, its passes, its completion and level, its lamps and its debuts |
 | a chart's place among others | tier lists, scoring levels and similar charts |
 | picks and draws | suggested charts, weekly boards, the Daily Step, random charts and the Chart Randomizer |
-| lists of a mix's charts | the chart list, the tier list pages, Mix Changes, a profile's folders and a comparison of two players |
+| lists of a mix's charts | the chart list, the tier list pages, Mix Changes, a profile's folders, a comparison of two players, the sitemap and a version's chart counts |
 
 #### Scenario: a pass that moves nothing
 - **GIVEN** PlayerOne's hardest Rise pass is an S20, and Midnight Sonata S23 is a ghost chart on Rise

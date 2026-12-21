@@ -199,7 +199,8 @@ first five rows shown MUST carry their song's jacket and the rest MUST NOT.
 - **AND** the S21, S20, S19 and S18 follow with their jackets and no caption
 
 ### Requirement: CARD-010 The biggest gain of the session
-The score of the batch whose record is not broken and that rose the most above the score it was raised from - an
+The score of the batch, on a chart that is not a ghost (see GHOST-006), whose record is not broken and that rose the
+most above the score it was raised from - an
 Upscore's, or, in a session announced again by Rebuild Latest Sessions, a New Pass's (see BATCH-014) - MUST be the
 batch's biggest gain when it rose by 10,000 or more; with ties the first in the batch's order wins. It MUST count as
 highlighted (CARD-009) even with no highlight of its own, and its caption MUST end "💥 Biggest gain of the session".

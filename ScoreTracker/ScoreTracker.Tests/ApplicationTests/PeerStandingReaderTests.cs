@@ -44,6 +44,7 @@ public sealed class PeerStandingReaderTests
     private readonly Dictionary<string, string> _settings = new();
     private readonly Chart _single = new ChartBuilder().WithType(ChartType.Single).WithLevel(21).Build();
     private readonly Chart _coop = new ChartBuilder().WithType(ChartType.CoOp).WithLevel(2).Build();
+    private readonly Chart _ghost = new ChartBuilder().WithType(ChartType.Single).WithLevel(21).AsGhost().Build();
 
     public PeerStandingReaderTests()
     {
@@ -60,7 +61,7 @@ public sealed class PeerStandingReaderTests
         _charts.Setup(c => c.GetCharts(It.IsAny<MixEnum>(), null, null, It.IsAny<IEnumerable<Guid>>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync((MixEnum _, DifficultyLevel? _, ChartType? _, IEnumerable<Guid>? ids, CancellationToken _) =>
-                new[] { _single, _coop }.Where(c => ids!.Contains(c.Id)).ToArray());
+                new[] { _single, _coop, _ghost }.Where(c => ids!.Contains(c.Id)).ToArray());
         _rivals.Setup(r => r.GetRivalsOwnedBy(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<RivalEdge>());
         _communities.Setup(c => c.GetUserCommunities(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
@@ -92,7 +93,7 @@ public sealed class PeerStandingReaderTests
         _mediator.Object, _currentUser.Object, new MemoryCache(new MemoryCacheOptions()), _official.Object);
 
     private void MyBestIs(Guid chartId, int score) =>
-        _scores.Setup(s => s.GetBestScores(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+        _scores.Setup(s => s.GetBestScoresWithGhosts(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
             {
                 new RecordedPhoenixScore(chartId, PhoenixScore.From(score), null, false, At)
@@ -128,6 +129,20 @@ public sealed class PeerStandingReaderTests
         Assert.Equal(3, standing.Cohort);
         var line = Assert.Single(standing.Sources);
         Assert.Equal(PeerSourceKind.CompetitiveLevel, line.Kind);
+    }
+
+    [Fact]
+    [Trait("Verifies", "GHOST-003")]
+    public async Task YourScoreOnAGhostChartStandsAmongYourPeersLikeAnyOther()
+    {
+        var a = Guid.NewGuid();
+        MyBestIs(_ghost.Id, 950_000);
+        BandIs(Me, a);
+        PeerScoresAre(Score(a, _ghost.Id, 960_000));
+
+        var standing = (await Reader().GetStandings(Me, MixEnum.Rise, new[] { _ghost.Id }))[_ghost.Id];
+
+        Assert.Equal((2, 1), (standing.Place, standing.PeerCount));
     }
 
     [Fact]
@@ -446,7 +461,7 @@ public sealed class PeerStandingReaderTests
 
         Assert.Equal(3, standings[new ScoreOnChart(_single.Id, 930_000)].Place);
         Assert.Equal(1, standings[new ScoreOnChart(_single.Id, 970_000)].Place);
-        _scores.Verify(s => s.GetBestScores(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()),
+        _scores.Verify(s => s.GetBestScoresWithGhosts(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()),
             Times.Never);
     }
 
@@ -454,7 +469,7 @@ public sealed class PeerStandingReaderTests
     [Trait("Verifies", "PEERS-007")]
     public async Task AChartYouHaveNotPassedHasNoStanding()
     {
-        _scores.Setup(s => s.GetBestScores(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+        _scores.Setup(s => s.GetBestScoresWithGhosts(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { new RecordedPhoenixScore(_single.Id, PhoenixScore.From(400_000), null, true, At) });
         BandIs(Guid.NewGuid());
 

@@ -60,7 +60,7 @@ Performance, Double Performance and Half-Double charts.
 
 | In view | The charts covered |
 |---|---|
-| `All Folders` | every chart on the mix that either player holds a result on, co-op charts included |
+| `All Folders` | every chart on the mix that either player holds a result on, co-op charts included and ghost charts left out (see GHOST-002) |
 | a Singles or Doubles folder | the mix's charts of that folder's type at that level that either player holds a result on |
 
 #### Scenario: a folder narrows the comparison

@@ -22,7 +22,7 @@ namespace ScoreTracker.ChartIntelligence.Application
             CancellationToken cancellationToken)
         {
             var measured = await _scoringLevels.GetScoringLevels(request.Mix, cancellationToken);
-            var charts = await _chartRepository.GetCharts(request.Mix, cancellationToken: cancellationToken);
+            var charts = await _chartRepository.GetChartsWithGhosts(request.Mix, cancellationToken: cancellationToken);
             foreach (var chart in charts)
                 if (!measured.ContainsKey(chart.Id))
                     measured[chart.Id] = chart.Level;

@@ -178,7 +178,7 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
         if (known.Length == 0) return;
 
         var bigGain = known
-            .Where(c => !c.IsBroken && c.OldScore != null && c.NewScore != null &&
+            .Where(c => !charts[c.ChartId].IsGhost && !c.IsBroken && c.OldScore != null && c.NewScore != null &&
                         c.NewScore.Value - c.OldScore.Value >= BigGainThreshold)
             .OrderByDescending(c => c.NewScore!.Value - c.OldScore!.Value)
             .FirstOrDefault();

@@ -90,7 +90,7 @@ internal sealed class PeerStandingReader : IPeerStandingReader,
         selection ??= await ReadSelection(userId, cancellationToken);
         if (!selection.Any) return Empty;
 
-        var bests = (await _scores.GetBestScores(mix, userId, cancellationToken))
+        var bests = (await _scores.GetBestScoresWithGhosts(mix, userId, cancellationToken))
             .Where(b => b.Score != null && !b.IsBroken && chartIds.Contains(b.ChartId))
             .Select(b => new ScoreOnChart(b.ChartId, (int)b.Score!.Value))
             .ToArray();
