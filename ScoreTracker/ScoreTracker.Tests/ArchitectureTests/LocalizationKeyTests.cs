@@ -28,8 +28,8 @@ namespace ScoreTracker.Tests.ArchitectureTests;
 ///         Third: a text the code looks up with no entry in any locale shows its English wording in
 ///         all nine, and the two rules above only compare the files with each other.
 ///     </para>
-///     All three are ratchets: a new key lands in every locale in the same pass (CLAUDE.md), and it
-///     never differs from an existing key by case alone.
+///     All three are ratchets: a text that goes live lands in every locale at once (docs/LOCALIZATION.md),
+///     and its key never differs from an existing one by case alone.
 /// </summary>
 public sealed class LocalizationKeyTests
 {
@@ -218,7 +218,7 @@ public sealed class LocalizationKeyTests
     ///         is the ratchet. Acronyms, bracketed placeholders and the protected proper nouns are
     ///         excluded — a Murloc still has to be able to find piugame.com.
     ///     </para>
-    ///     See docs/LOCALIZATION-en-ZW.md for the syllable inventory and term mappings.
+    ///     The syllables to build a word from are in docs/LOCALIZATION.md, under Murloc.
     /// </summary>
     [Fact]
     public void MurlocValuesUseOnlyTheMurlocAlphabet()
@@ -254,7 +254,7 @@ public sealed class LocalizationKeyTests
 
             if (offending != null)
                 violations.Add(
-                    $"'{key}' = '{value}' — '{offending}' uses letters outside the Murloc alphabet '{alphabet}'. Build the word from the syllable inventory in docs/LOCALIZATION-en-ZW.md instead of mangling the English.");
+                    $"'{key}' = '{value}' — '{offending}' uses letters outside the Murloc alphabet '{alphabet}'. Build the word from the syllables in docs/LOCALIZATION.md, under Murloc, instead of mangling the English.");
         }
 
         Assert.True(violations.Count == 0,
