@@ -9,7 +9,7 @@ using Xunit;
 namespace ScoreTracker.Tests.ArchitectureTests;
 
 /// <summary>
-///     No ambient clock in Application or Domain code (CLAUDE.md, Test data: the clock seam).
+///     No ambient clock in Application or Domain code (docs/HOW-TO-TEST.md, Writing one).
 ///     <c>DateTime.Now</c>, <c>DateTimeOffset.Now</c> and any <c>.UtcNow</c> read a time no test
 ///     can set, so a window that opens or closes on them can only be tested by waiting for it. The
 ///     time comes from <c>IDateTimeOffsetAccessor</c>, which a test replaces with

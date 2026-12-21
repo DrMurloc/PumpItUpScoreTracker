@@ -135,7 +135,7 @@ stages:
           # gate's coverage-on-new-code condition read 0.0% on every PR.
           sonar.cs.opencover.reportsPaths=$(Agent.TempDirectory)/**/coverage.opencover.xml
           # The coverage METRIC is scoped to where the house philosophy says it matters
-          # (CLAUDE.md): Domain models/services and Application handlers. Blazor UI (no
+          # (docs/HOW-TO-TEST.md): Domain models/services and Application handlers. Blazor UI (no
           # unit harness), EF/vendor adapters and vertical Infrastructure/ (covered by
           # the real-DB integration and E2E suites, whose coverage never reaches this
           # Windows analysis), and composition wiring are excluded from the metric —

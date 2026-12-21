@@ -62,8 +62,7 @@ on a Monday.
 - **AND** the board's next expiration is 05:00 UTC on 2026-11-30
 ```
 
-(An illustration of the shape, drawn from [SCHEDULED-JOBS.md](SCHEDULED-JOBS.md) - not an extracted
-spec.)
+(An illustration of the shape, not the real spec.)
 
 - **Front matter:** the spec's `prefix`, and optionally the `claims` it makes, grouped by kind:
   `routes` (Blazor `@page` and Razor Pages routes, written as the route is), `api` (endpoints, as
