@@ -39,18 +39,18 @@ From a form that Errlena, of PiuSpain, filled in during July 2026. Her answers w
 ## Spanish (Mexico), es-MX
 
 - *Tú*. The few lines that say *usted* are left over from the first version.
-- *Puntaje*, though many lines say *puntuación*. Borrar, subir, descargar, computadora, iniciar sesión.
+- *Puntaje*, though many lines say *puntuación*. Eliminar, subir, descargar, iniciar sesión.
 - Both marks on questions and exclamations.
-- *Chart* is masculine and stays English. *Tier List* is feminine. Pase, placa, carpeta, clasificación for a
-  leaderboard, *ranking* for a ranking. *Qualifiers* stays English, so it doesn't clash with *clasificación*.
-- `Aviso:` opens a warning, `Nota:` a technical note. Min and max come after the word: `BPM mín`.
+- *Chart* is masculine and stays English. *Tier List* is feminine. Pase, placa, carpeta, and clasificación for a
+  leaderboard.
+- Min and max come after the word: `BPM mín`.
 
 ## French, fr-FR
 
 - *Vous*, always. Some lines have slipped to *tu*: don't copy them.
 - *Chart* isn't settled. Two lines in three say *un chart*, the rest *une chart*, and no French player has ruled. Match
   the page you're editing. *Tier List* is feminine.
-- Folder, leaderboard, rating, pass and the five judgments stay English. Plate is *plaque*, a ranking is *classement*.
+- Leaderboard, rating and pass stay English. A folder is a *dossier*, a plate a *plaque*, a ranking a *classement*.
 - *Uploader* reads better here than *téléverser*. Hide is *masquer*.
 - A normal space before `?`, `!` and `:`. Proper French wants a non-breaking one: change every line at once, or none.
 
@@ -59,15 +59,14 @@ From a form that Errlena, of PiuSpain, filled in during July 2026. Her answers w
 - *Tu*, with the word itself left out: *Sei al primo posto!*
 - *Chart* is masculine and the same in the plural. Tier List, UCS and lifebar are feminine. *Lo* before s plus a
   consonant, and before z. Real accents (*città*), straight apostrophes.
-- Classifica for a leaderboard, punteggio, qualificazioni, *voto in lettere*. Plate, folder, rating, Singles and Doubles
-  stay English.
-- `Avviso:` opens a warning, `Nota:` a technical note.
+- Classifica for a leaderboard, cartella for a folder, punteggio, qualificazioni, *voto in lettere*. Plate, rating,
+  Singles and Doubles stay English.
 
 ## Portuguese, pt-BR
 
-- *Você*. *Chart* is masculine and stays English, with plate, folder, rating, stamina, plays and bounty.
-- A pass is *pass*: `com pass`, `sem pass`. Pontuação, classificação for a leaderboard, *rankings* for rankings, letra
-  de nota, autor dos passos, campeonato, chaves.
+- *Você*. *Chart* is masculine and stays English, with plate and rating.
+- A pass is *pass*: `com pass`, `sem pass`. Pontuação, classificação for a leaderboard, pasta for a folder, resistência
+  for stamina, letra de nota, campeonato.
 - Min and max come after the word: `BPM mín.`
 
 ## Japanese, ja-JP
@@ -75,13 +74,13 @@ From a form that Errlena, of PiuSpain, filled in during July 2026. Her answers w
 Started by nabulator, a player.
 
 - です／ます: no formal keigo, no plain form. Full-width marks （）：。、 and half-width numbers. さん after a player's
-  name. `注意：` opens a warning.
+  name.
 - A chart is 譜面, and チャート is a slip. スコア, プレート, フォルダ, プレイヤー, コミュニティ, ピア, ランキング for a
   leaderboard, ランク for a grade.
 
 ## Korean, ko-KR
 
-- Formal, ending in -습니다. Never 해요체 or 반말. Ask with 해주세요. `참고:` opens a note.
+- Formal, ending in -습니다, and asking with -세요. Never 해요체 or 반말.
 - Half-width marks. A space between Korean and a Latin word, none before 님 or a particle.
 - A chart is 채보 and a score is 점수: 차트 and 스코어 are slips. 등급, 폴더, 플레이트, 플레이어, 동료, 리더보드,
   티어리스트. An average is 평균; 중급 is only the middle difficulty.

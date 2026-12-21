@@ -30,15 +30,17 @@ The commands are in [CLAUDE.md](../CLAUDE.md#commands).
 ## Writing one
 
 - **Mock the ports, never the thing you're testing.** xUnit and Moq, and no other mocking library. SQL Server is never
-  faked, with an in-memory provider or with SQLite. The bus in a test is the real one.
-- **A handler's test** builds the real handler on mocked ports, calls `Handle`, checks what comes back, and uses `Verify`
-  for what it did. [CreateUserHandlerTests](../ScoreTracker/ScoreTracker.Tests/ApplicationTests/CreateUserHandlerTests.cs)
-  is the one to copy.
+  faked, with an in-memory provider or with SQLite.
+- **A handler's test** builds the real handler on mocked ports, `IBus` among them, calls `Handle`, checks what comes back,
+  and uses `Verify` for what it saved and published. A test that needs a message really delivered can run the in-memory
+  bus: it's the one production runs.
+  [CreateUserHandlerTests](../ScoreTracker/ScoreTracker.Tests/ApplicationTests/CreateUserHandlerTests.cs) is the one to
+  copy.
 - **The name says what happens,** not what's called: `ApproveClearsNeedsApproval`, not `CallsRepository`.
 - **Data comes from the builders** in `ScoreTracker.Tests/TestData/`. Building the same type by hand twice means it needs
   one.
-- **Time comes from `IDateTimeOffsetAccessor`,** and a test sets it with `FakeDateTime.At(...)`. Chance comes from
-  `IRandomNumberGenerator`. Never read the clock or roll the dice directly (`NoAmbientClockTests`).
+- **Time comes from `IDateTimeOffsetAccessor`,** never the clock itself (`NoAmbientClockTests`), and a test sets it with
+  `FakeDateTime.At(...)`. Chance comes from `IRandomNumberGenerator`, never `Random`, and no test checks that one.
 - **Never loosen a check to make a change pass.** When an old test looks wrong, change it on its own and say why.
 - **Left out of coverage,** with `[ExcludeFromCodeCoverage]`: commands, queries, events, records and exceptions. Never the
   domain's models, services and value types, or a handler.
@@ -52,8 +54,9 @@ The commands are in [CLAUDE.md](../CLAUDE.md#commands).
 
 **In a browser test:**
 
-- Nothing is mocked. The PIU site is faked at the wire, from saved pages, and data goes in as SQL.
-- Don't measure layout: jackets never load there, so every size is wrong.
+- Nothing is mocked. The PIU site is faked at the wire, from saved pages, and data goes in as SQL. Only file upload is a
+  fake, so no browser test proves a real one.
+- Don't measure anything that holds a jacket: jackets never load there, so its size is wrong.
 - A check for script errors names the ones it looks for, and prints the full text of what it caught.
 
 **A new architecture test** starts with nothing breaking it, finds its files through `SourceTree`, and explains its own

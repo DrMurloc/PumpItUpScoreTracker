@@ -18,4 +18,4 @@ PIU Scores can remember your piugame.com login on one device, so an import is on
 import, the same as when you type it. So could someone who controls both that server and the key vault, or the page in
 your browser. Use a password for piugame that you use nowhere else.
 
-In the code, this is held by `CredentialHygieneTests` and the specs IMPORT-015, IMPORT-017 and QUICKREC-014.
+In the code, this is held by `CredentialHygieneTests` and the specs IMPORT-014, IMPORT-015, IMPORT-017 and QUICKREC-014.

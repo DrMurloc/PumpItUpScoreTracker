@@ -46,8 +46,8 @@ spec, named where that helps.
 
 ## A player
 
-- **PUMBILITY:** the game's rating of a player, added up from their best fifty charts. Each mix has its own formula
-  (PMBCALC-001).
+- **PUMBILITY:** the game's rating of a player, added up from their best fifty charts. Phoenix has one formula, and
+  Phoenix 2, Rise and Rise Arcade share another. No other mix has a PUMBILITY (PMBCALC-001).
 - **Pool:** the fifty charts a PUMBILITY is added up from. Phoenix 2 also has a pool of singles and one of doubles, and
   those two don't add up to the whole.
 - **CO-OP Rating:** a number of its own, added up from every co-op passed. It's never part of PUMBILITY (RATING-006).

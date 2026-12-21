@@ -81,13 +81,17 @@ public sealed class SpecRatchetTests
         var registered = JobId.Matches(SourceTree.ReadAllText(JobRegistrations)).Select(m => m.Groups["id"].Value)
             .ToHashSet();
         Assert.True(registered.Count > 0, $"no recurring job found in {JobRegistrations} - the scan read nothing");
-        var claimed = Tree.Value.Specs.SelectMany(s => s.Claims.GetValueOrDefault("jobs", Array.Empty<string>()))
-            .ToHashSet();
+        var claims = Tree.Value.Specs
+            .SelectMany(s => s.Claims.GetValueOrDefault("jobs", Array.Empty<string>()).Select(id => (Spec: s, Id: id)))
+            .ToArray();
+        var claimed = claims.Select(c => c.Id).ToHashSet();
         var problems = registered.Except(claimed).Select(id => $"{id}: no spec claims it")
             .Concat(claimed.Except(registered).Select(id => $"{id}: a spec claims it, and the site doesn't register it"))
+            .Concat(claims.Where(c => !c.Spec.Requirements.Any(r => r.Lines.Any(l => l.Text.Contains($"`{c.Id}`"))))
+                .Select(c => $"{c.Id}: {c.Spec.Path} claims it, and none of its requirements names it"))
             .ToList();
         Assert.True(problems.Count == 0,
-            "A recurring job is claimed by the spec that states its schedule and its work, under jobs in its front matter:\n" +
+            "A recurring job is claimed, under jobs in its front matter, by the spec whose requirements state when it runs and what it does:\n" +
             string.Join("\n", problems));
     }
 

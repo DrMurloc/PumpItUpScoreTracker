@@ -13,8 +13,8 @@ cd PumpItUpScoreTracker
 dotnet run --project ScoreTracker/ScoreTracker.AppHost
 ```
 
-It starts its own database and opens the site. A setup page then fills it with real charts and your own scores, using a
-free token from your PIU Scores account. More in [HOW-TO-RUN.md](docs/HOW-TO-RUN.md).
+It starts its own database and the site, at `https://localhost:7144`. A setup page there fills it with real charts and
+your own scores, using a free token from your PIU Scores account. More in [HOW-TO-RUN.md](docs/HOW-TO-RUN.md).
 
 ## Find your way
 

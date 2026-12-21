@@ -18,7 +18,7 @@ argument-hint: "[an idea, an epic, a ticket or a pull request]"
 
 Stages 1 to 3 are in [scoping.md](scoping.md), and the owner gates each one. From "send it" on, nothing waits for them.
 
-**Where it lives:** outside this repo, which is public. `CLAUDE.md` ("Ticket skills") says where. An epic's folder holds `epic.md`, a file per ticket, the approved mocks, the specs and the ADR until a ticket carries them in, `run-log.md` and `wrap-up.md`. Write a decision there when it's made; the chat gets compacted.
+**Where it lives:** outside this repo, which is public: `notes/epics/<epic>/`, in the `notes` folder beside the main checkout, and `notes/done/` once it's finished. An epic's folder holds `epic.md`, a file per ticket, the approved mocks, the specs and the ADR until a ticket carries them in, `run-log.md` and `wrap-up.md`. Write a decision there when it's made; the chat gets compacted.
 
 **The toggle:** whatever players would see as new sits behind one: a member of `FeatureToggle` that the first ticket adds, three at most at a time ([feature-toggles.md](../../../docs/specs/shell/feature-toggles.md)). Dark is nobody, Semi-Dark is the owner, Live is everyone. It starts Semi-Dark, and only the owner flips it, on `/Admin/Toggles`. It hides what players see, at the page, the menu, the widget or the post. Imports and changes to data aren't hidden.
 

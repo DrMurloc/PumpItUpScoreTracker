@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using ScoreTracker.CompositionRoot;
 using Xunit;
@@ -28,13 +29,20 @@ public sealed class ProjectReferenceTests
         ["ScoreTracker.CommunityTools"] = new[] { "Microsoft.Extensions.Http" }
     };
 
+    private const string Web = "ScoreTracker/ScoreTracker/";
+
     private static readonly string[] ReferencesApplication =
-        { "ScoreTracker.CompositionRoot", "ScoreTracker.Data", "ScoreTracker.OfficialMirror", "ScoreTracker.Randomizer" };
+    {
+        "ScoreTracker.CompositionRoot", "ScoreTracker.Data", "ScoreTracker.OfficialMirror", "ScoreTracker.Randomizer",
+        "ScoreTracker.Tests"
+    };
 
     private static readonly string[] ReferencesWeb =
     {
         "ScoreTracker.AppHost", "ScoreTracker.Tests.Api", "ScoreTracker.Tests.Components", "ScoreTracker.Tests.E2E"
     };
+
+    private static readonly Regex DatabaseAccess = new(@"\bMicrosoft\.EntityFrameworkCore\b|\w*DbContext\b");
 
     private static readonly Lazy<IReadOnlyDictionary<string, Project>> Projects = new(() => SourceTree.Files()
         .Where(f => f.StartsWith("ScoreTracker/", StringComparison.Ordinal) &&
@@ -66,16 +74,19 @@ public sealed class ProjectReferenceTests
             .Where(p => p.StartsWith("Microsoft.EntityFrameworkCore", StringComparison.Ordinal) &&
                         p != "Microsoft.EntityFrameworkCore.Design")
             .Select(package => $"ScoreTracker.Web takes {package}"));
+
+        var source = SourceTree.Files().Where(f => f.StartsWith(Web, StringComparison.Ordinal) &&
+                                                   Path.GetExtension(f) is ".cs" or ".razor" or ".cshtml").ToArray();
+        Assert.True(source.Length > 0, $"no source found under {Web} - the scan read nothing");
+        AssertNone(source.Where(f => DatabaseAccess.IsMatch(SourceTree.ReadAllText(f)))
+            .Select(f => $"{f} names Entity Framework, which reaches Web through the projects below it"));
     }
 
     [Fact]
-    public void NothingNewReferencesApplicationOrWeb()
+    public void OnlyTheKnownProjectsReferenceApplicationOrWeb()
     {
-        AssertNone(Referencing("ScoreTracker.Application").Except(ReferencesApplication)
-            .Where(name => !name.StartsWith("ScoreTracker.Tests", StringComparison.Ordinal))
-            .Select(name => $"{name} references ScoreTracker.Application")
-            .Concat(Referencing("ScoreTracker.Web").Except(ReferencesWeb)
-                .Select(name => $"{name} references ScoreTracker.Web")));
+        AssertNone(Differences("ScoreTracker.Application", ReferencesApplication)
+            .Concat(Differences("ScoreTracker.Web", ReferencesWeb)));
     }
 
     [Fact]
@@ -87,9 +98,11 @@ public sealed class ProjectReferenceTests
             .Select(package => $"{project.Name} takes {package}")));
     }
 
-    private static IEnumerable<string> Referencing(string name)
+    private static IEnumerable<string> Differences(string target, IReadOnlyList<string> known)
     {
-        return Projects.Value.Values.Where(p => p.References.Contains(name)).Select(p => p.Name);
+        var actual = Projects.Value.Values.Where(p => p.References.Contains(target)).Select(p => p.Name).ToArray();
+        return actual.Except(known).Select(name => $"{name} references {target}")
+            .Concat(known.Except(actual).Select(name => $"{name} no longer references {target}: take it off the list"));
     }
 
     private static Project Read(string path)

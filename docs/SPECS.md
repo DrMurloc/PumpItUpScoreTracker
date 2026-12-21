@@ -94,4 +94,5 @@ A test that proves a requirement names it: `[Trait("Verifies", "WEEKLY-001")]`, 
 - **A new spec** takes a prefix no spec has used or retired: two to eight capitals or digits, starting with a letter, and
   not a word that already means something here, such as ADR, SHA or UTF.
 
-`SpecRatchetTests` checks all of this, and `SpecLintTests` checks the checker.
+`SpecRatchetTests` checks the shape, the IDs, the claims and the traits. It can't see a rule that was removed or replaced
+without its line in the register: that's on whoever takes it out.

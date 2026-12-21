@@ -39,7 +39,7 @@ The AppHost passes on the sections named in `forwardedSections`, in
 
 ## What works differently
 
-- **Recurring jobs are parked.** Start one by hand from `/hangfire`.
+- **Recurring jobs are parked.** `/hangfire` can start one by hand, but it opens only for the owner's account.
 - **Webhooks only reach your own machine,** so a copy of real data can't post to a tool maker's server.
 - **Photo uploads need [Azurite](https://learn.microsoft.com/azure/storage/common/storage-use-azurite),** and an uploaded
   photo still won't show, because its address is always the live site's.
