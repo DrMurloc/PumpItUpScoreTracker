@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Xunit;
 
 namespace ScoreTracker.Tests.ArchitectureTests.Specs;
@@ -23,6 +25,12 @@ namespace ScoreTracker.Tests.ArchitectureTests.Specs;
 /// </summary>
 public sealed class SpecRatchetTests
 {
+    private const string JobRegistrations = "ScoreTracker/ScoreTracker/Program.cs";
+
+    private static readonly Regex JobId = new(
+        @"^\s*\(""(?<id>[^""]+)"",\s*r => r\.\w+\(\)|AddOrUpdate(?:<\w+>)?\(\s*""(?<id>[^""]+)""",
+        RegexOptions.Compiled | RegexOptions.Multiline);
+
     private static readonly Lazy<SpecTree> Tree = new(SpecTree.OnDisk);
 
     [Fact]
@@ -64,6 +72,23 @@ public sealed class SpecRatchetTests
     public void EverySurfaceIsClaimedOnce()
     {
         AssertNone("claims", "A route, endpoint, job, Discord surface or event belongs to one spec.");
+    }
+
+    [Fact]
+    [Trait("Verifies", "JOBS-001")]
+    public void EveryRecurringJobIsClaimedByASpecAndEveryClaimedJobExists()
+    {
+        var registered = JobId.Matches(SourceTree.ReadAllText(JobRegistrations)).Select(m => m.Groups["id"].Value)
+            .ToHashSet();
+        Assert.True(registered.Count > 0, $"no recurring job found in {JobRegistrations} - the scan read nothing");
+        var claimed = Tree.Value.Specs.SelectMany(s => s.Claims.GetValueOrDefault("jobs", Array.Empty<string>()))
+            .ToHashSet();
+        var problems = registered.Except(claimed).Select(id => $"{id}: no spec claims it")
+            .Concat(claimed.Except(registered).Select(id => $"{id}: a spec claims it, and the site doesn't register it"))
+            .ToList();
+        Assert.True(problems.Count == 0,
+            "A recurring job is claimed by the spec that states its schedule and its work, under jobs in its front matter:\n" +
+            string.Join("\n", problems));
     }
 
     [Fact]
