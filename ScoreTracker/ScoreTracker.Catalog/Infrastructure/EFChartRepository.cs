@@ -533,6 +533,7 @@ internal sealed class EFChartRepository : IChartRepository
                         c.StepArtist,
                         cm.NoteCount,
                         cm.LegacySlot,
+                        cm.IsGhost,
                         c.PlayerCount,
                         VersionName = v == null ? null : v.Name,
                         VersionDate = v == null ? null : v.ReleaseDate,
@@ -556,7 +557,8 @@ internal sealed class EFChartRepository : IChartRepository
                 r.DebutVersionName == null
                     ? null
                     : new VersionStamp(MixIds.ToEnum(r.OriginalMixId), r.DebutVersionName, r.DebutVersionDate,
-                        r.DebutVersionOrder!.Value)));
+                        r.DebutVersionOrder!.Value),
+                r.IsGhost));
         });
     }
 }

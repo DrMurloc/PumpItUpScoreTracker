@@ -40,6 +40,10 @@ public sealed class ChartAttemptDbContext : DbContext
             .HasForeignKey(cm => cm.ChartId);
 
         builder.Entity<ChartMixEntity>()
+            .Property(cm => cm.IsGhost)
+            .HasDefaultValue(false);
+
+        builder.Entity<ChartMixEntity>()
             .HasOne<MixEntity>()
             .WithMany()
             .HasForeignKey(cm => cm.MixId);
