@@ -103,15 +103,21 @@ public sealed class PumbilityLaddersTests
     [InlineData(MixEnum.Rise, 19800)]
     [InlineData(MixEnum.RiseArcade, 19500)]
     [Trait("Verifies", "TITLE-001")]
-    public void TheRiseMixesKeepTheirTitlesAgainstTheLaddersAlone(MixEnum mix, int doubleMaster)
+    public void TheRiseMixesHoldEveryPumbilityLadder(MixEnum mix, int doubleMaster)
     {
         var list = TitleLists.For(mix);
 
         Assert.NotNull(list);
-        var titles = list!.BuildList().ToArray();
-        Assert.Equal(PumbilityLadders.For(MixEnum.Phoenix2).Count, titles.Length);
-        Assert.All(titles, t => Assert.IsType<Phoenix2PumbilityTitle>(t));
+        Assert.Equal(PumbilityLadders.For(MixEnum.Phoenix2).Count,
+            list!.BuildList().OfType<Phoenix2PumbilityTitle>().Count());
         Assert.Equal(doubleMaster, list.GetTitleByName(Name.From("DOUBLE MASTER")).CompletionRequired);
+    }
+
+    [Fact]
+    [Trait("Verifies", "TITLE-001")]
+    public void RiseArcadeHoldsTheLaddersAndNothingElse()
+    {
+        Assert.All(TitleLists.For(MixEnum.RiseArcade)!.BuildList(), t => Assert.IsType<Phoenix2PumbilityTitle>(t));
     }
 
     [Fact]

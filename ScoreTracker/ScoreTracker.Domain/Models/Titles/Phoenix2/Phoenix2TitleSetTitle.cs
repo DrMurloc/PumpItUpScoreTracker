@@ -1,3 +1,4 @@
+using ScoreTracker.Domain.Models.Titles.Interface;
 using ScoreTracker.Domain.Models.Titles.Phoenix;
 using ScoreTracker.SharedKernel.ValueTypes;
 
@@ -18,6 +19,6 @@ public sealed class Phoenix2TitleSetTitle : PhoenixTitle
 
     public bool CountsMember(PhoenixTitle title)
     {
-        return title is Phoenix2ChartGradeTitle && _memberCategories.Contains(title.Category);
+        return title is ISpecificChartTitle && _memberCategories.Contains(title.Category);
     }
 }

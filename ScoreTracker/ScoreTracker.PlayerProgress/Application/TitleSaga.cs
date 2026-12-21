@@ -92,7 +92,7 @@ internal sealed class TitleSaga : IRequestHandler<GetTitleProgressQuery, IEnumer
                     completedTitles = (await _titles.GetCompletedTitles(request.Mix, userId, cancellationToken))
                         .Select(t => t.Title)
                         .ToHashSet();
-                    scores = await _phoenixScores.GetBestScores(request.Mix, userId, cancellationToken);
+                    scores = await _phoenixScores.GetBestScoresWithGhosts(request.Mix, userId, cancellationToken);
                 }
                 else
                 {
@@ -100,7 +100,7 @@ internal sealed class TitleSaga : IRequestHandler<GetTitleProgressQuery, IEnumer
                     completedTitles = new HashSet<Name>();
                 }
 
-                var charts = (await _charts.GetCharts(request.Mix, cancellationToken: cancellationToken))
+                var charts = (await _charts.GetChartsWithGhosts(request.Mix, cancellationToken: cancellationToken))
                     .ToDictionary(c => c.Id);
 
                 return list.BuildProgress(charts, scores, completedTitles);
@@ -111,10 +111,10 @@ internal sealed class TitleSaga : IRequestHandler<GetTitleProgressQuery, IEnumer
     private async Task<IEnumerable<TitleProgress>> GetProgress(MixEnum mix, Guid userId,
         CancellationToken cancellationToken)
     {
-        var scores = await _phoenixScores.GetBestScores(mix, userId, cancellationToken);
+        var scores = await _phoenixScores.GetBestScoresWithGhosts(mix, userId, cancellationToken);
         var completed = (await _titles.GetCompletedTitles(mix, userId, cancellationToken)).Select(t => t.Title)
             .ToHashSet();
-        var charts = (await _charts.GetCharts(mix, cancellationToken: cancellationToken))
+        var charts = (await _charts.GetChartsWithGhosts(mix, cancellationToken: cancellationToken))
             .ToDictionary(c => c.Id);
 
         return ListFor(mix).BuildProgress(charts, scores, completed);
@@ -245,11 +245,11 @@ internal sealed class TitleSaga : IRequestHandler<GetTitleProgressQuery, IEnumer
     private async Task<IReadOnlyList<TitleProgressDelta>> ComputeProgressDeltas(CaptureSessionTitles request,
         CancellationToken cancellationToken)
     {
-        var charts = (await _charts.GetCharts(request.Mix, cancellationToken: cancellationToken))
+        var charts = (await _charts.GetChartsWithGhosts(request.Mix, cancellationToken: cancellationToken))
             .ToDictionary(c => c.Id);
         var completed = (await _titles.GetCompletedTitles(request.Mix, request.UserId, cancellationToken))
             .Select(t => t.Title).ToHashSet();
-        var current = (await _phoenixScores.GetBestScores(request.Mix, request.UserId, cancellationToken))
+        var current = (await _phoenixScores.GetBestScoresWithGhosts(request.Mix, request.UserId, cancellationToken))
             .ToArray();
         var before = BeforeScores(current, request.Changes);
 
@@ -304,9 +304,9 @@ internal sealed class TitleSaga : IRequestHandler<GetTitleProgressQuery, IEnumer
     private async Task<IReadOnlyList<PlayerMilestoneRecord>> ComputeBatchCompletions(CaptureSessionTitles request,
         IReadOnlySet<Name>? awarded, CancellationToken cancellationToken)
     {
-        var charts = (await _charts.GetCharts(request.Mix, cancellationToken: cancellationToken))
+        var charts = (await _charts.GetChartsWithGhosts(request.Mix, cancellationToken: cancellationToken))
             .ToDictionary(c => c.Id);
-        var current = (await _phoenixScores.GetBestScores(request.Mix, request.UserId, cancellationToken))
+        var current = (await _phoenixScores.GetBestScoresWithGhosts(request.Mix, request.UserId, cancellationToken))
             .ToArray();
         var before = BeforeScores(current, request.Changes);
 

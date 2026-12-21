@@ -13,7 +13,7 @@ public static class PumbilityLadderProgress
         var singlesType = PumbilityPools.SinglesOn(mix);
         var doublesType = PumbilityPools.DoublesOn(mix);
         var contributions = attempts
-            .Where(a => a.Score != null && charts.ContainsKey(a.ChartId))
+            .Where(a => a.Score != null && charts.TryGetValue(a.ChartId, out var chart) && !chart.IsGhost)
             .Select(a => (charts[a.ChartId].Type, Value: scoring.GetScore(charts[a.ChartId].Type,
                 charts[a.ChartId].Level, a.Score!.Value, a.Plate ?? PhoenixPlate.RoughGame, a.IsBroken)))
             .ToArray();

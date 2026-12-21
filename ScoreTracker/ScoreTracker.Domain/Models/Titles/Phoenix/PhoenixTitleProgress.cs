@@ -1,3 +1,4 @@
+using ScoreTracker.Domain.Models.Titles.Interface;
 using ScoreTracker.SharedKernel.Models;
 ﻿using ScoreTracker.SharedKernel.Enums;
 
@@ -63,6 +64,8 @@ public sealed class PhoenixTitleProgress : TitleProgress
 
     public void ApplyAttempt(Chart chart, RecordedPhoenixScore attempt)
     {
+        if (chart.IsGhost && PhoenixTitle is not ISpecificChartTitle) return;
+
         var progress = PhoenixTitle.CompletionProgress(chart, attempt);
         CompletionCount += progress;
         if (RequiredAaCount <= 0 || !(progress > 0) || attempt.Score == null) return;

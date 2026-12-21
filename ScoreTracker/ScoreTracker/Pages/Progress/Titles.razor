@@ -220,12 +220,12 @@ else
 
         if (progress.Any(p => p.Title is ISpecificChartTitle))
         {
-            var charts = await Mediator.Send(new GetChartsQuery(_currentMix));
+            var charts = await Mediator.Send(new GetChartsQuery(_currentMix, IncludeGhosts: true));
             _titleCharts = TitleCharts.Resolve(progress.Select(p => p.Title), charts);
             if (_currentUserId is { } userId)
             {
                 var best = new Dictionary<Guid, RecordedPhoenixScore>();
-                foreach (var record in await Mediator.Send(new GetPhoenixRecordsQuery(userId, _currentMix)))
+                foreach (var record in await Mediator.Send(new GetPhoenixRecordsQuery(userId, _currentMix, IncludeGhosts: true)))
                     best.TryAdd(record.ChartId, record);
                 _bestByChart = best;
             }
