@@ -1,25 +1,11 @@
 # PumpItUpScoreTracker
 
-A community-run web app for tracking [Pump It Up](https://en.wikipedia.org/wiki/Pump_It_Up_(video_game_series)) scores, leaderboards, tournaments, and player progression.
+The code behind [PIU Scores](https://piuscores.arroweclip.se/), a community-run site for tracking Pump It Up scores,
+leaderboards, tournaments and progress.
 
-**Live site:** https://piuscores.arroweclip.se/
+## Run it
 
-## What it does
-
-- Per-player score tracking with full submission history
-- Chart and song catalog with difficulty and tier-list browsing
-- Leaderboards — world, official-mirror, and community-scoped
-- Tournament hosting — brackets, qualifiers, score submission with photo verification
-- Player rating ("Pumbility") and progression analytics
-- Weekly challenge charts and UCS (User-Created Step) leaderboards
-- Discord bot for community notifications
-- A token-authenticated [API](docs/API.md) for community tool makers
-
-New to Pump It Up? [DOMAIN.md](docs/DOMAIN.md) defines the terms used throughout.
-
-## Run it locally
-
-One command, once [Git, the .NET 10 SDK, and Docker Desktop](docs/HOW-TO-RUN.md#prerequisites) are installed:
+Install Git, the .NET 10 SDK and Docker Desktop, then:
 
 ```sh
 git clone https://github.com/DrMurloc/PumpItUpScoreTracker.git
@@ -27,35 +13,20 @@ cd PumpItUpScoreTracker
 dotnet run --project ScoreTracker/ScoreTracker.AppHost
 ```
 
-That provisions a local SQL Server container, applies migrations, and opens the app — then a guided setup page populates your database with real chart data from the live site. No credentials required. Full walkthrough: **[HOW-TO-RUN.md](docs/HOW-TO-RUN.md)**.
+It starts its own database and opens the site. A setup page then fills it with real charts and your own scores, using a
+free token from your PIU Scores account. More in [HOW-TO-RUN.md](docs/HOW-TO-RUN.md).
 
-## Documentation
+## Find your way
 
-| Doc | What's in it |
-|---|---|
-| [HOW-TO-RUN.md](docs/HOW-TO-RUN.md) | Prerequisites, local setup, the dev harness, optional configuration |
-| [HOW-TO-TEST.md](docs/HOW-TO-TEST.md) | Testing philosophy and how to run each suite |
-| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Architecture philosophy (bounded-context verticals, DDD + onion + hexagonal) |
-| [CODE-MAP.md](docs/CODE-MAP.md) | Where things are: the solution layout, a vertical's insides, the web app |
-| [UX-GUIDELINES.md](docs/UX-GUIDELINES.md) | The design system: per-mix themes, color tokens, the two semantic ramps, and the UX rules |
-| [DATABASE-SCHEMA.md](docs/DATABASE-SCHEMA.md) | Every table, grouped by owning vertical |
-| [API.md](docs/API.md) | The API surface at a glance; Swagger is the source of truth |
-| [SCHEDULED-JOBS.md](docs/SCHEDULED-JOBS.md) | The Hangfire recurring jobs: what they do and when |
-| [TECHNOLOGIES.md](docs/TECHNOLOGIES.md) | The stack: what each technology contributes and how it's integrated |
-| [CONTRIBUTING.md](docs/CONTRIBUTING.md) | Contribution policies — read before opening a PR |
-| [DOMAIN.md](docs/DOMAIN.md) | Pump It Up domain glossary |
-| [LOCALIZATION-INTAKE-TEMPLATE.md](docs/LOCALIZATION-INTAKE-TEMPLATE.md) | The short form a volunteer native speaker fills to bootstrap a new UI language |
-| [SPECS.md](docs/SPECS.md) | How features are specced: spec-first, and the spec wins; [specs/](docs/specs/README.md) is the index of every feature's spec |
-| [blueprints/](docs/blueprints/README.md) | Features designed and not built yet: the help assistant and the page intro |
+- [docs/specs/](docs/specs/) says what each feature does, one file each.
+- [ARCHITECTURE.md](docs/ARCHITECTURE.md) says how the code is shaped, and why.
+- [DOMAIN.md](docs/DOMAIN.md) explains the game's words.
+- Building a tool? Start at [Developers](https://piuscores.arroweclip.se/Developers).
+  [Swagger](https://piuscores.arroweclip.se/swagger) has every endpoint.
 
-## Contribute
+## Help out
 
-Contributions are welcome — including AI-assisted ones, with a human firmly in the loop. Read **[CONTRIBUTING.md](docs/CONTRIBUTING.md)** first; the policies there are enforced.
-
-- **CI**: [Azure Pipelines](https://dev.azure.com/joneccker/ScoreTracker) — build + every test suite the change could break on each PR, all of them before an approval-gated deploy from `main`
-- **Discord**: <https://discord.gg/AvS5PxnvSN> — where changes get discussed
-
-
-## License
+Read [CONTRIBUTING.md](docs/CONTRIBUTING.md) first. Changes are talked through on
+[Discord](https://discord.gg/AvS5PxnvSN). Report a security problem privately, as [SECURITY.md](SECURITY.md) says.
 
 [MIT](LICENSE) &copy; 2022 DrMurloc
