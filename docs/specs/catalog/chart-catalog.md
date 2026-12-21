@@ -228,24 +228,23 @@ the site restarts. A change to the catalog MUST show as the table says.
 | a note count learned (see CATALOG-010) | from the next read of that mix's charts |
 | a song's channel | as CHANNEL-005 says |
 | a Bulk Add Charts batch | as BULKADD-015 says |
-| any other change to the catalog: a level, a chart added to or taken off a mix, a song's details | when that mix's copy is next made: up to 14 days later, or at once on XX, Phoenix and Phoenix 2 when the maintainer uses Clear Cache (see CATALOG-013) |
+| any other change to the catalog: a level, a chart added to or taken off a mix, a song's details | when that mix's copy is next made: up to 14 days later, or at once when the maintainer uses Clear Cache (see CATALOG-013) |
 
 #### Scenario: a level corrected on Rise
 - **GIVEN** a Rise chart's level is corrected in the catalog on 2026-11-24, the day after Rise's copy was made
 - **WHEN** a visitor whose mix in view is Rise opens the chart list that afternoon
 - **THEN** the chart still shows its old level
 
-### Requirement: CATALOG-013 Clear Cache makes the XX, Phoenix and Phoenix 2 copies again
+### Requirement: CATALOG-013 Clear Cache makes every mix's chart list again
 Clear Cache on the admin home MUST make the copies the table marks refreshed again from their next read, at once and
 with no message, and MUST refresh nothing else; saving a chart's video on `/Admin` and a Bulk Add Charts batch make the
 same refresh (see VIDEO-011, BULKADD-015). Who may open the admin home is NAV-017's.
 
 | Copy | Clear Cache |
 |---|---|
-| XX's, Phoenix's and Phoenix 2's chart lists | refreshed |
+| every mix's chart list | refreshed |
 | every chart's video | refreshed |
 | the levels and note counts every chart holds on every mix, read together | refreshed |
-| Rise's, Rise Arcade's and every older mix's chart lists | not refreshed: kept until 14 days old |
 | a season's view of a mix (see SEASON-010) | a chart newly added to the lists above shows in it at once; an existing chart's changed details wait up to an hour |
 | everything else PIU Scores keeps, such as tier lists and ratings | not refreshed |
 
@@ -257,7 +256,7 @@ same refresh (see VIDEO-011, BULKADD-015). Who may open the admin home is NAV-01
 #### Scenario: a Rise correction
 - **GIVEN** a Rise chart's level is corrected in the catalog
 - **WHEN** the maintainer chooses Clear Cache on `/Admin`
-- **THEN** the Rise chart list keeps the old level until its copy is 14 days old or the site restarts
+- **THEN** the next read of Rise's charts shows the corrected level
 
 ### Requirement: CATALOG-014 What `GET api/charts` accepts
 `GET api/charts` MUST answer a player's personal token (see APIAUTH-001) with one mix's charts, a page at a time,
@@ -306,7 +305,8 @@ them (see CATALOG-012), which can change when the copy is made again.
 
 ### Requirement: CATALOG-016 `GET api/v2/songs` lists a mix's songs by name
 `GET api/v2/songs` MUST answer one row per song in the mix (see CATALOG-004), names that differ only in letter case
-being one song, ordered by name with letter case ignored, as a v2 list a page at a time (see APICONV-006). It MUST take
+being one song, ordered by name with letter case ignored, as a v2 list a page at a time (see APICONV-006). Where a song
+of ghost charts (see GHOST-005) shares its name with another song, the row MUST be the other song's. It MUST take
 `mix` (see APICONV-003), `channel` (see CHANNEL-008), `cursor` and `limit` (see APICONV-007, APICONV-008), checked in
 that order, and each row MUST carry the fields below.
 
@@ -326,8 +326,8 @@ that order, and each row MUST carry the fields below.
 - **THEN** its `bpm` is `null`, not zero
 
 ### Requirement: CATALOG-017 What `GET api/v2/charts` accepts
-`GET api/v2/charts` MUST answer the mix's charts ordered by chart id, as a v2 list a page at a time (see APICONV-006),
-keeping only the charts every filter sent keeps. It MUST check its parameters in the table's order and answer the
+`GET api/v2/charts` MUST answer the mix's charts, ghost charts among them (see GHOST-005), ordered by chart id, as a v2
+list a page at a time (see APICONV-006), keeping only the charts every filter sent keeps. It MUST check its parameters in the table's order and answer the
 first that fails.
 
 | Parameter | Keeps | Refused with |
@@ -365,6 +365,7 @@ fields below, each as the mix the request names holds it.
 | `stepArtist` | the credited step artist, `null` where the catalog has none |
 | `legacySlot` | the chart's pre-Exceed slot written as one word (`Crazy`, `AnotherCrazy`), `null` on a chart without one |
 | `scoringLevel` | the chart's scoring level on the mix, which every chart carries (see SCLVL-008) |
+| `isGhost` | whether the chart is a ghost on the mix (see GHOST-005) |
 
 #### Scenario: a modern chart
 - **GIVEN** Conflict S20 on Phoenix, stepped by ANDAMIRO, with 731 notes

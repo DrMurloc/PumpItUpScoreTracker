@@ -28,13 +28,14 @@ NAV-004).
 |---|---|---|---|
 | Phoenix | 213: folder titles, CO-OP, skill tracks, boss breakers, plates, step artists, play counts and one-offs | yes | yes |
 | Phoenix 2 | 272: the [S], [D] and [P.B] PUMBILITY ladders, [CO-OP], skill tracks, boss breakers, step artists, play counts and one-offs | no | yes |
-| Rise, Rise Arcade | 70: the [S], [D] and [P.B] PUMBILITY ladders and nothing else | no | yes |
+| Rise | 206: the [S], [D] and [P.B] PUMBILITY ladders and the Skill Up tracks (see TITLE-023) | no | yes |
+| Rise Arcade | 70: the [S], [D] and [P.B] PUMBILITY ladders and nothing else | no | yes |
 | XX | 166: folder titles, skill tracks, co-op, step artists, artists, play counts, events and one-offs | no | no: worked out each time it is read |
 | Prime 2 | none: titles PIU Scores has not built | no | no |
 | Every older mix | none: the mix never awarded titles | no | no |
 
-#### Scenario: Rise keeps the ladders alone
-- **GIVEN** a visitor's mix in view is Rise
+#### Scenario: Rise Arcade keeps the ladders alone
+- **GIVEN** a visitor's mix in view is Rise Arcade
 - **WHEN** they open `/Titles`
 - **THEN** the page holds the [S], [D] and [P.B] rails and no boss breaker, skill or folder title
 
@@ -58,6 +59,8 @@ title whose song is not in the catalog MUST stay unearned and unmatched.
 | Phoenix 2 | Boss breaker | a record on the one named chart that is not broken; the Phoenix double boss is 1948 D29 alone |
 | Phoenix 2 | A skill track's `EXPERT` | ten titles of its track held; `SPECIALIST` is all ninety skill rungs held, those the official import reported included |
 | Phoenix 2 | Step artists, play counts, CO-OP play counts, the other one-offs | the official import only |
+| Rise | Skill rung (`[RUN & STAIR S] LV.1` and the rest) | a record on the one ghost chart it names (see GHOST-001) that is not broken, at any score |
+| Rise | A skill track's `EXPERT` | every rung of its track held: fifteen on an S track, ten on an HD track; `SPECIALIST` is all 125 rungs held |
 | XX | Folder title (`Intermediate LV.1` … `The Master`) | that many stage passes - records that are not broken - on charts in the title's level range |
 | XX | Co-op (`Co-Op Beginner` … `Co-Op Master`) | that many co-op records at the letter grades its requirement names |
 | XX | Skill rungs, `Twist Expert` and the other track capstones, `Specialist` and every other XX title | none: XX keeps no import's titles, so none of these is ever shown as earned |
@@ -66,6 +69,16 @@ title whose song is not in the catalog MUST stay unearned and unmatched.
 - **GIVEN** PlayerOne's Phoenix 2 record on Uranium S22 is 992,000 and broken
 - **WHEN** they open `/Titles` on Phoenix 2
 - **THEN** `[TWIST S] LV.10` is not earned
+
+#### Scenario: any pass earns a Rise skill rung
+- **GIVEN** PlayerThree's Rise record on Guitar Reverie S13 is 720,000 and not broken
+- **WHEN** they open `/Titles` on Rise
+- **THEN** `[DRILL & JACK S] LV.1` is earned
+
+#### Scenario: a mix that shares its name with a song
+- **GIVEN** Rise holds the song Galactic Terminus at S18 and S20, and the Skill Up mix Galactic Terminus at S19
+- **WHEN** PlayerFour passes the song's S18
+- **THEN** `[RUN & STAIR S] LV.7`, which names Galactic Terminus S19, is not earned
 
 #### Scenario: a Phoenix skill rung takes the score as it stands
 - **GIVEN** PlayerTwo's Phoenix record on Imprinting D24 is 991,000 and broken
@@ -203,7 +216,8 @@ The page MUST group the list into the sections below, in this order, leaving out
 headed by its name and, for a signed-in player, "{0} of {1} earned", otherwise "{0} titles". Within a section a title
 on a ladder MUST be drawn as a rung on its rail, rung order the ladder's own and never requirement order, with the
 rail's earned count over its total at its end, and a title on no ladder MUST be drawn as a badge; on XX every title is
-a badge. A rung MUST show its number on a rail of more than eight rungs, up to its tenth, and otherwise its name with
+a badge. A rung MUST show its number on a rail of more than eight rungs, up to its tenth and past that where the number
+is all its name adds (`[RUN & STAIR S] LV.12`), and otherwise its name with
 the rail's name taken off ("Gold", "EXPERT"); a boss breaker rung MUST show its chart's jacket and difficulty, labelled
 with which of its mix's two boss charts it is, as the title spells it (`SINGLE`, `Double`), or with the title's own
 "BOSS BREAKER" for a mix with one.
@@ -223,6 +237,11 @@ with which of its mix's two boss charts it is, as the title spells it (`SINGLE`,
 - **GIVEN** PlayerNine is signed in on Phoenix and holds `PERFECT GAMER (Bronze)` and `PERFECT GAMER (Silver)`
 - **WHEN** they open `/Titles`
 - **THEN** the `PERFECT GAMER` rail reads Bronze, Silver, Gold, Platinum with "2 / 4" at its end
+
+#### Scenario: a fifteen-rung track
+- **GIVEN** a visitor's mix in view is Rise
+- **WHEN** they open `/Titles`
+- **THEN** the `RUN & STAIR S` rail reads 1 to 15 and then "EXPERT"
 
 ### Requirement: TITLE-011 How a rung shows where the player stands
 Each title MUST show one of three states: earned; in progress, when it has a requirement, is not earned and its
@@ -400,3 +419,26 @@ the page's own words around them MUST follow the page's language.
 - **GIVEN** a visitor reading in Korean, on Phoenix 2
 - **WHEN** they open `/Titles`
 - **THEN** `[S] INTERMEDIATE LV.1` reads in English, in a section headed in Korean
+
+### Requirement: TITLE-023 Rise's skill tracks follow Skill Up
+Rise's list MUST hold the ten skill tracks in the table, one for each of RISE's Skill Up skills on each chart type. A
+track MUST have one rung per Skill Up stage, in the game's stage order, each naming the mix its stage unlocks, and end
+on its `EXPERT`. A rung MUST be named for its track and its place on it, and `SPECIALIST` MUST stand on no track.
+
+| Track | Rungs | First | Last |
+|---|---|---|---|
+| `RUN & STAIR S` | 15 | Pumpnia: Final Approach S13 | Gamma Spectrum S24 |
+| `DRILL & JACK S` | 15 | Guitar Reverie S13 | Aragami's Puppet Theater S25 |
+| `BRACKET & JUMP S` | 15 | Supernova Gambit S14 | Severed Strings S25 |
+| `LONGNOTE S` | 15 | Siege of the Moon Palace S14 | Gamma Dynamo S24 |
+| `MIX S` | 15 | Release S13 | Return to 1948 S26 |
+| `RUN & STAIR HD` | 10 | Alice's Waypoint HD14 | Godchaser HD26 |
+| `DRILL & JACK HD` | 10 | Watchers of the Moon Palace HD14 | Puppet Myth HD26 |
+| `BRACKET & JUMP HD` | 10 | Frequency of Misfortune HD15 | Reborn in A HD26 |
+| `LONGNOTE HD` | 10 | Baroque Halloween HD14 | Origin of Gamma HD26 |
+| `MIX HD` | 10 | Heart of April HD15 | Curtain Fall: 1948 HD28 |
+
+#### Scenario: the first stage of a track
+- **GIVEN** Guitar Reverie S13 is the mix the first Drill & Jack stage on 5K unlocks
+- **WHEN** a visitor whose mix in view is Rise opens `[DRILL & JACK S] LV.1` on `/Titles`
+- **THEN** its detail shows the Guitar Reverie S13 card with "Needs" "Any clear"

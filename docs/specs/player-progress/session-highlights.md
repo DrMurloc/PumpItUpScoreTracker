@@ -89,7 +89,8 @@ Highlights MUST be kept per player, mix, chart and stored session: one row for a
 highlights it earned and the details they carry, written when the announcement is captured and never worked out again
 afterwards. A row MUST be written only when the chart earned a highlight or carries a detail. A later write for the
 same chart and session MUST add its highlights to the row and fill only the details the row does not hold yet. The
-capture MUST look only at the scores whose chart is in the mix's catalog and on which the player holds a record.
+capture MUST look only at the scores whose chart is in the mix's catalog and no ghost chart (see GHOST-006), and on
+which the player holds a record.
 
 | Highlight | Earned by | Details it carries |
 |---|---|---|
