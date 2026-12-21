@@ -1,5 +1,6 @@
 ﻿using ScoreTracker.Domain.Models.Titles.Phoenix;
 using ScoreTracker.Domain.Models.Titles.Phoenix2;
+using ScoreTracker.Domain.Models.Titles.Rise;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.PlayerProgress.Contracts.Events;
@@ -38,6 +39,9 @@ internal static class PlayerHighlightPolicy
 
     private static readonly IReadOnlyDictionary<string, Phoenix2PumbilityTitle> NoPumbilityRungs =
         new Dictionary<string, Phoenix2PumbilityTitle>(StringComparer.OrdinalIgnoreCase);
+
+    private static readonly IReadOnlyDictionary<string, PhoenixTitle> SkillRungs = RiseTitleList.TrackTitles
+        .ToDictionary(t => t.Name.ToString(), t => t, StringComparer.OrdinalIgnoreCase);
 
     private static readonly IReadOnlySet<string> DefaultTitleNames = PhoenixTitleList.BuildList()
         .Concat(Phoenix2TitleList.BuildList())
@@ -124,16 +128,20 @@ internal static class PlayerHighlightPolicy
         var rungs = PumbilityRungs.GetValueOrDefault(mix) ?? NoPumbilityRungs;
 
         foreach (var pool in completed.Where(rungs.ContainsKey).GroupBy(t => rungs[t].Pool))
-        {
-            var climbed = pool.OrderBy(t => rungs[t].CompletionRequired).ToArray();
-            yield return climbed.Length == 1
-                ? (PriorityTitle, new SignificantWin(WinKind.BigTitle, TitleName: climbed[0]))
-                : (PriorityTitle, new SignificantWin(WinKind.PumbilityTitleSpan,
-                    TitleName: climbed[^1], Detail: climbed[0]));
-        }
+            yield return Climb(pool.OrderBy(t => rungs[t].CompletionRequired).ToArray());
 
-        foreach (var title in completed.Where(t => !rungs.ContainsKey(t)))
-            yield return (PriorityTitle, new SignificantWin(WinKind.BigTitle, TitleName: title));
+        foreach (var track in completed.Where(SkillRungs.ContainsKey).GroupBy(t => SkillRungs[t].Ladder))
+            yield return Climb(track.OrderBy(t => SkillRungs[t].Rung).ToArray());
+
+        foreach (var title in completed.Where(t => !rungs.ContainsKey(t) && !SkillRungs.ContainsKey(t)))
+            yield return Climb(title);
+    }
+
+    private static (int Priority, SignificantWin Win) Climb(params string[] rungs)
+    {
+        return (PriorityTitle, rungs.Length == 1
+            ? new SignificantWin(WinKind.BigTitle, TitleName: rungs[0])
+            : new SignificantWin(WinKind.PumbilityTitleSpan, TitleName: rungs[^1], Detail: rungs[0]));
     }
 
     private static (int Priority, SignificantWin Win)? ClassifyFolderProgress(PlayerMilestoneRecord milestone)

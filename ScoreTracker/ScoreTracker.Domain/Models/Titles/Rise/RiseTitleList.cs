@@ -166,11 +166,17 @@ public sealed class RiseTitleList : IPhoenixTitleList
     private readonly PumbilityLadderTitleList _ladders = new(MixEnum.Rise);
     private readonly IReadOnlyDictionary<Name, PhoenixTitle> _lookup;
 
+    static RiseTitleList()
+    {
+        TitleHelpers.Rail(TrackTitles, t => (Name?)t.Category);
+    }
+
     public RiseTitleList()
     {
-        TitleHelpers.Rail(SkillTitles.Where(t => Tracks.Contains(t.Category)), t => (Name?)t.Category);
         _lookup = BuildList().ToDictionary(t => t.Name);
     }
+
+    public static IEnumerable<PhoenixTitle> TrackTitles => SkillTitles.Where(t => Tracks.Contains(t.Category));
 
     public IEnumerable<PhoenixTitle> BuildList()
     {

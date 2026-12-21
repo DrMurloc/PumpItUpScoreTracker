@@ -67,13 +67,15 @@ public sealed class RivalHighlightsFeedTests : ComponentTestBase
         Assert.Equal("🏅 [SCROOGE]", cut.Find(".dash-ch-why").TextContent.Trim());
     }
 
-    [Fact]
-    public void APumbilityLadderSpanCompactsToOneLabel()
+    [Theory]
+    [InlineData("[S] ADVANCED LV.6", "[S] ADVANCED LV.9", "🏅 [S] ADVANCED LV.6 → 9")]
+    [InlineData("[RUN & STAIR S] LV.9", "[RUN & STAIR S] LV.11", "🏅 [RUN & STAIR S] LV.9 → 11")]
+    [InlineData("[MIX HD] LV.10", "[MIX HD] EXPERT", "🏅 [MIX HD] LV.10 → EXPERT")]
+    public void AClimbOfOneLadderOrTrackCompactsToOneLabel(string from, string to, string label)
     {
-        var cut = Render(new SignificantWin(WinKind.PumbilityTitleSpan,
-            TitleName: "[S] ADVANCED LV.9", Detail: "[S] ADVANCED LV.6"));
+        var cut = Render(new SignificantWin(WinKind.PumbilityTitleSpan, TitleName: to, Detail: from));
 
-        Assert.Equal("🏅 [S] ADVANCED LV.6 → 9", cut.Find(".dash-ch-why").TextContent.Trim());
+        Assert.Equal(label, cut.Find(".dash-ch-why").TextContent.Trim());
     }
 
     [Fact]
