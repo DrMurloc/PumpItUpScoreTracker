@@ -148,7 +148,8 @@ error. A card's song name MUST be read as the table says, in its order.
 
 ### Requirement: IMPMAP-007 The best list's two layouts
 The best list MUST be read in whichever of the two layouts the page carries, whatever the mix, and each field MUST be
-read as the table says.
+read as the table says. A card shows a chart's best score beside its best plate, and on Phoenix and Phoenix 2 the two
+can come from different plays, so a record read from one can carry a plate that no play kept at that score earned.
 
 | Field | The classic layout | The dated layout |
 |---|---|---|

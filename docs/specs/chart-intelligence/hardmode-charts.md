@@ -24,7 +24,8 @@ official site's own behavior is not described here.
 
 ### Requirement: HMLIST-001 Phoenix 2's Hardmode charts are rebuilt every Sunday
 The week's Hardmode charts MUST be built for Phoenix 2 alone, and every other mix MUST have none. Where recurring
-jobs are not parked (`PreventRecurringJobs`), `rebuild-hardmode-charts` MUST rebuild them every Sunday at 18:00 UTC.
+jobs are not parked (`PreventRecurringJobs`), `rebuild-hardmode-charts` MUST rebuild them every Sunday at 18:00 UTC,
+after that day's import of the official boards (see SWEEP-001), so the board players it counts are the new week's.
 Every way a rebuild starts, in the table, MUST rebuild Phoenix 2 and only Phoenix 2, the same way.
 
 | A rebuild starts from | Who |

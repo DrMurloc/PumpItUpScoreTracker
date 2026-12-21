@@ -22,8 +22,8 @@ Supplemented reading that follow a seal. The official PIU site's own behavior is
 
 ### Requirement: SWEEP-001 Phoenix 2's boards are read every Sunday, Phoenix's only by hand
 Where recurring jobs are not parked (`PreventRecurringJobs`), `start-phoenix2-leaderboard-import` MUST start a run for
-Phoenix 2 every Sunday at 16:30 UTC. A Phoenix run MUST start only from Run import now (see SWEEP-018), and a run MUST
-NOT start for any other mix.
+Phoenix 2 every Sunday at 16:30 UTC, half an hour after the official site works its PUMBILITY boards out again for the
+day. A Phoenix run MUST start only from Run import now (see SWEEP-018), and a run MUST NOT start for any other mix.
 
 | Mix | Read | How the official site is read |
 |---|---|---|

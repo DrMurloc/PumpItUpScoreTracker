@@ -10,8 +10,9 @@ claims:
 A big feature reaches the site in several deploys, and players must not meet it half done. Each such feature has one
 toggle, in one of three states: Dark, off for everyone; Semi-Dark, on for the maintainer alone, so they can try it on
 the live site; and Live, on for everyone. The maintainer flips toggles on `/Admin/Toggles`, with no deploy and no
-restart. This spec says who meets a feature in each state, what a hidden one leaves behind, and how a toggle is
-flipped. What a feature does is its own spec's, written as if it were Live: no other spec says a feature has a toggle.
+restart. Whatever the maintainer writes or makes with a feature while they try it is real, and every player sees it once
+the feature is Live. This spec says who meets a feature in each state, what a hidden one leaves behind, and how a toggle
+is flipped. What a feature does is its own spec's, written as if it were Live: no other spec says a feature has a toggle.
 
 ## Requirements
 
