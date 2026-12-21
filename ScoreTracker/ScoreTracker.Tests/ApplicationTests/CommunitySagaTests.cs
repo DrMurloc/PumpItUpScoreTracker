@@ -1592,6 +1592,33 @@ public sealed class CommunitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "CARD-016")]
+    [Trait("Verifies", "GHOST-003")]
+    public async Task AGhostChartsPassIsOnTheCardAndInNoFolder()
+    {
+        var userId = Guid.NewGuid();
+        var ordinary = new ChartBuilder().WithMix(MixEnum.Rise).WithSongName("Conflict").WithType(ChartType.Single)
+            .WithLevel(17).Build();
+        var ghost = new ChartBuilder().WithMix(MixEnum.Rise).WithSongName("Midnight Sonata")
+            .WithType(ChartType.Single).WithLevel(23).AsGhost().Build();
+        var ctx = new HandlerContext();
+        ctx.GivenUser(userId, name: "alice");
+        ctx.GivenUserCommunitiesWithChannel(userId, communityName: "Acme", channelId: 12345);
+        ctx.GivenScoreAnnouncementLookups(MixEnum.Rise, userId, new[] { ordinary, ghost }, score: 950000);
+
+        await ctx.Saga.Consume(BuildContext(CapturedEvent(userId, MixEnum.Rise, null,
+            (ordinary.Id, true, HighlightFlags.None), (ghost.Id, true, HighlightFlags.None))));
+
+        ctx.Bot.Verify(b => b.SendRichMessages(
+            It.Is<IEnumerable<RichBotMessage>>(msgs =>
+                msgs.Single().Blocks.OfType<RichBotSection>().Any(s => s.Markdown.Contains("Midnight Sonata"))
+                && msgs.Single().Blocks.OfType<RichBotText>().Any(t => t.Markdown.Contains("#DIFFICULTY|S17# 1/2"))
+                && msgs.Single().Blocks.OfType<RichBotText>().All(t => !t.Markdown.Contains("#DIFFICULTY|S23# 1/"))),
+            It.IsAny<IEnumerable<ulong>>(),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
     [Trait("Verifies", "CARD-015")]
     public async Task ACrossMixReclearGetsAnAsteriskAndAFootnote()
     {
@@ -1961,6 +1988,8 @@ public sealed class CommunitySagaTests
                 .ReturnsAsync(Array.Empty<CommunityOverviewRecord>());
             Scores.Setup(s => s.GetBestScores(It.IsAny<MixEnum>(), It.IsAny<Guid>(),
                 It.IsAny<CancellationToken>())).ReturnsAsync(Array.Empty<RecordedPhoenixScore>());
+            Scores.Setup(s => s.GetBestScoresWithGhosts(It.IsAny<MixEnum>(), It.IsAny<Guid>(),
+                It.IsAny<CancellationToken>())).ReturnsAsync(Array.Empty<RecordedPhoenixScore>());
             Scores.Setup(s => s.GetBestXXAttempts(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(Array.Empty<BestXXChartAttempt>());
             PlayerStats.Setup(p => p.GetStats(It.IsAny<MixEnum>(), It.IsAny<Guid>(),
@@ -2007,7 +2036,7 @@ public sealed class CommunitySagaTests
 
         public void GivenScoreAnnouncementLookups(MixEnum mix, Guid userId, Chart chart, int score)
         {
-            Scores.Setup(s => s.GetBestScores(mix, userId, It.IsAny<CancellationToken>()))
+            Scores.Setup(s => s.GetBestScoresWithGhosts(mix, userId, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new[]
                 {
                     new RecordedPhoenixScore(chart.Id, score, PhoenixPlate.SuperbGame, false, Now)
@@ -2029,7 +2058,7 @@ public sealed class CommunitySagaTests
 
         public void GivenScoreAnnouncementLookups(MixEnum mix, Guid userId, Chart[] charts, int score)
         {
-            Scores.Setup(s => s.GetBestScores(mix, userId, It.IsAny<CancellationToken>()))
+            Scores.Setup(s => s.GetBestScoresWithGhosts(mix, userId, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(charts.Select(c =>
                     new RecordedPhoenixScore(c.Id, score, PhoenixPlate.SuperbGame, false, Now)).ToArray());
             Scores.Setup(s => s.GetClearCount(mix, userId, It.IsAny<ChartType>(), It.IsAny<DifficultyLevel>(),

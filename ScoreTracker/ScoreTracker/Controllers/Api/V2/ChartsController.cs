@@ -118,7 +118,7 @@ public sealed class ChartsController : ApiV2ControllerBase
         }
 
         var charts = (await _mediator.Send(new GetChartsQuery(mix,
-                level is null ? null : DifficultyLevel.From(level.Value))))
+                level is null ? null : DifficultyLevel.From(level.Value), IncludeGhosts: true)))
             .Where(c => Picks.Includes(types, c.Type))
             .Where(c => InVersions(c, versions, debuts, debut))
             .Where(c => ChannelPicks.Matches(c, channelPicks))
@@ -280,7 +280,7 @@ public sealed class ChartsController : ApiV2ControllerBase
     {
         if (!V2MixParser.TryParse(mixValue, out var mix)) return MixRequiredProblem();
 
-        var chart = (await _mediator.Send(new GetChartsQuery(mix)))
+        var chart = (await _mediator.Send(new GetChartsQuery(mix, IncludeGhosts: true)))
             .FirstOrDefault(c => c.Id == chartId);
         if (chart is null) return NotFoundProblem("No chart with that id exists in this mix.");
 

@@ -157,6 +157,32 @@ public sealed class UploadPhoenixScoresPageTests : ComponentTestBase
         });
     }
 
+    [Fact]
+    [Trait("Verifies", "GHOST-004")]
+    public async Task AFileRowOnAGhostChartIsSavedAndOneAlreadyHeldIsNot()
+    {
+        _uiSettings.Setup(u => u.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(MixEnum.Rise);
+        var fresh = MakeChart() with { Mix = MixEnum.Rise, IsGhost = true };
+        var held = MakeChart() with { Mix = MixEnum.Rise, IsGhost = true };
+        GivenTheFileParsesTo(new RecordedPhoenixScore(fresh.Id, 950000, null, false, Uploaded),
+            new RecordedPhoenixScore(held.Id, 940000, null, false, Uploaded));
+        _mediator.Setup(m => m.Send(It.Is<GetChartsQuery>(q => q.IncludeGhosts), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { fresh, held });
+        _mediator.Setup(m => m.Send(It.Is<GetPhoenixRecordsQuery>(q => q.IncludeGhosts), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { new RecordedPhoenixScore(held.Id, 940000, null, false, Uploaded) });
+
+        var cut = RenderComponent<UploadPhoenixScores>();
+        cut.FindComponent<InputFile>().UploadFiles(InputFileContent.CreateFromText("Song,Difficulty,Score,Plate", "rise-scores.csv"));
+        cut.WaitForAssertion(() => Assert.Contains(cut.FindAll("button"), b => b.TextContent.Contains("Save Scores")));
+        await cut.FindAll("button").First(b => b.TextContent.Contains("Save Scores")).ClickAsync(new MouseEventArgs());
+
+        cut.WaitForAssertion(() => _mediator.Verify(m => m.Send(
+            It.Is<UpdatePhoenixBestAttemptCommand>(c => c.ChartId == fresh.Id && c.Mix == MixEnum.Rise),
+            It.IsAny<CancellationToken>()), Times.Once));
+        _mediator.Verify(m => m.Send(It.Is<UpdatePhoenixBestAttemptCommand>(c => c.ChartId == held.Id),
+            It.IsAny<CancellationToken>()), Times.Never);
+    }
+
     private static Chart MakeChart() =>
         new(Guid.NewGuid(), MixEnum.Phoenix,
             new Song("District 1", SongType.Arcade, new Uri("https://piu.test/art.png"),

@@ -15,6 +15,8 @@ public sealed class E2ESeedData
 
     public static readonly Guid Phoenix2MixId = Guid.Parse("A9B7D3C1-52E8-4F06-9B1A-2F8C33E01948");
 
+    public static readonly Guid RiseMixId = Guid.Parse("8FF3F8AA-3870-4FFB-85F6-97340E091506");
+
     private readonly IDbContextFactory<ChartAttemptDbContext> _factory;
 
     public E2ESeedData(IDbContextFactory<ChartAttemptDbContext> factory)
@@ -74,6 +76,18 @@ public sealed class E2ESeedData
     {
         await EnsurePhoenixMixAsync(cancellationToken);
         return await SeedChartAsync(PhoenixMixId, songName, level, type, cancellationToken);
+    }
+
+    public async Task<Guid> SeedRiseChartAsync(string songName, int level, string type, bool isGhost = false,
+        CancellationToken cancellationToken = default)
+    {
+        await EnsureMixAsync(RiseMixId, "Rise", cancellationToken);
+        var chartId = await SeedChartAsync(RiseMixId, songName, level, type, cancellationToken);
+        if (!isGhost) return chartId;
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        await context.ChartMix.Where(cm => cm.ChartId == chartId)
+            .ExecuteUpdateAsync(s => s.SetProperty(cm => cm.IsGhost, true), cancellationToken);
+        return chartId;
     }
 
     public async Task<Guid> SeedPhoenix2ChartAsync(string songName, int level, string type,

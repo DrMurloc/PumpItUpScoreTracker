@@ -69,7 +69,7 @@ public sealed class CatalogV2ReadHandlerTests
     {
         var bee = SongFor("Bee", 140m);
         var charts = new Mock<IChartRepository>();
-        charts.Setup(c => c.GetCharts(MixEnum.Phoenix, null, null, null, It.IsAny<CancellationToken>()))
+        charts.Setup(c => c.GetChartsWithGhosts(MixEnum.Phoenix, null, null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
             {
                 ChartFor(bee), ChartFor(bee, ChartType.Double, 21), ChartFor(SongFor("Alfa"))
@@ -87,10 +87,32 @@ public sealed class CatalogV2ReadHandlerTests
 
     [Fact]
     [Trait("Verifies", "CATALOG-016")]
+    [Trait("Verifies", "GHOST-005")]
+    public async Task AGhostsSongIsListedAndYieldsItsRowToASongOfTheSameName()
+    {
+        var song = SongFor("Galactic Terminus", 160m);
+        var mix = SongFor("Galactic Terminus") with { Artist = Name.From("Various Artists"), Type = SongType.Remix };
+        var charts = new Mock<IChartRepository>();
+        charts.Setup(c => c.GetChartsWithGhosts(MixEnum.Rise, null, null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                ChartFor(mix) with { IsGhost = true }, ChartFor(song),
+                ChartFor(SongFor("Midnight Sonata")) with { IsGhost = true }
+            });
+
+        var songs = await new GetSongsHandler(charts.Object)
+            .Handle(new GetSongsQuery(MixEnum.Rise), CancellationToken.None);
+
+        Assert.Equal(new[] { "Galactic Terminus", "Midnight Sonata" }, songs.Select(s => s.Name.ToString()));
+        Assert.Equal("BanYa", songs[0].Artist.ToString());
+    }
+
+    [Fact]
+    [Trait("Verifies", "CATALOG-016")]
     public async Task SongWithoutBpmReportsNullRatherThanZero()
     {
         var charts = new Mock<IChartRepository>();
-        charts.Setup(c => c.GetCharts(MixEnum.Phoenix, null, null, null, It.IsAny<CancellationToken>()))
+        charts.Setup(c => c.GetChartsWithGhosts(MixEnum.Phoenix, null, null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { ChartFor(SongFor("Alfa")) });
 
         var songs = await new GetSongsHandler(charts.Object)

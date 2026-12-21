@@ -211,6 +211,28 @@ public sealed class ProfilePanelTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "ACCOUNT-010")]
+    [Trait("Verifies", "GHOST-003")]
+    public async Task DownloadScoresHoldsTheScoresOnGhostChartsToo()
+    {
+        var ghost = ScoreFileRoundTrip.CatalogChart(MixEnum.Rise, "Midnight Sonata", ChartType.Single, 23)
+            with { IsGhost = true };
+        _uiSettings.Setup(u => u.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(MixEnum.Rise);
+        _mediator.Setup(m => m.Send(It.Is<GetChartsQuery>(q => q.IncludeGhosts), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { ghost });
+        _mediator.Setup(m => m.Send(It.Is<GetPhoenixRecordsQuery>(q => q.IncludeGhosts), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { new RecordedPhoenixScore(ghost.Id, 962000, null, false, Recorded) });
+        var panel = RenderWithStoredLanguage(null);
+
+        var helpers = await DownloadScoresAsync(panel);
+
+        var file = ScoreFileRoundTrip.DownloadedBytes(helpers.VerifyInvoke("downloadFileFromStream"));
+        var (scores, errors) = await ScoreFileRoundTrip.ReadBack(file, MixEnum.Rise, new[] { ghost });
+        Assert.Empty(errors);
+        Assert.Equal(962000, (int)Assert.Single(scores).Score!.Value);
+    }
+
+    [Fact]
+    [Trait("Verifies", "ACCOUNT-010")]
     public async Task DownloadScoresOnAnOlderMixReadsThatMixsRecords()
     {
         _uiSettings.Setup(u => u.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(MixEnum.Prime2);

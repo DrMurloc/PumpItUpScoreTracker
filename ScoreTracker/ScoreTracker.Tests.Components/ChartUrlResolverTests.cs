@@ -54,6 +54,23 @@ public sealed class ChartUrlResolverTests
     }
 
     [Fact]
+    [Trait("Verifies", "GHOST-003")]
+    public async Task AGhostChartHasAnAddressLikeAnyOther()
+    {
+        var ghost = ChartSlugsTests.BuildChart(song: "Midnight Sonata", mix: MixEnum.Rise, level: 23,
+            type: ChartType.Single) with { IsGhost = true };
+        SetupEmptyCatalogs();
+        _mediator.Setup(m => m.Send(It.Is<GetChartsQuery>(q => q.Mix == MixEnum.Rise && q.IncludeGhosts),
+            It.IsAny<CancellationToken>())).ReturnsAsync(new[] { ghost });
+
+        var resolution = await BuildResolver().ResolveHistorical(ChartSlugs.MixSlug(MixEnum.Rise),
+            "midnight-sonata", "s23", MixEnum.Phoenix, CancellationToken.None);
+
+        Assert.Equal(ghost.Id, resolution!.ChartId);
+        Assert.Equal(MixEnum.Rise, resolution.Mix);
+    }
+
+    [Fact]
     [Trait("Verifies", "CPAGE-003")]
     public async Task SlottedTriplesResolveTheirOwnChartAndDuplicateRowsResolveDeterministically()
     {

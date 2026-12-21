@@ -49,7 +49,8 @@ table is worked out from, drawn from or lists.
 - **THEN** its S20 chart is not a ghost chart
 
 ### Requirement: GHOST-003 Where a ghost chart shows
-A ghost chart MUST show in each place in the table the way any other chart does there, and in no other.
+A ghost chart MUST show in each place in the table the way any other chart does there. Beside a song of the same name,
+a chart page's links to the song's other charts MUST join ghost charts to ghost charts and the rest to the rest.
 
 | Place | What of it shows |
 |---|---|
@@ -57,12 +58,18 @@ A ghost chart MUST show in each place in the table the way any other chart does 
 | the search box in the app bar, and the chart picker of the Quick Record widget | the chart, by its name and difficulty |
 | `/Titles` | the chart a title names |
 | the Sessions page and the session's Discord card | the scores the session holds on it |
+| the score file a player downloads (see ACCOUNT-010) | the score they hold on it |
 | the v2 API | as GHOST-005 says |
 
 #### Scenario: found by name
 - **GIVEN** Midnight Sonata S23 is a ghost chart on Rise, and a visitor's mix in view is Rise
 - **WHEN** they type "midnight sonata" in the search box
 - **THEN** the `Charts` section lists Midnight Sonata S23
+
+#### Scenario: two songs with one name
+- **GIVEN** Rise holds the song Galactic Terminus at S18 and S20, and a ghost chart named Galactic Terminus at S19
+- **WHEN** a visitor opens the ghost chart's page
+- **THEN** it links to no other chart of Galactic Terminus
 
 ### Requirement: GHOST-004 A score on a ghost chart is recorded like any other
 A play on a ghost chart MUST be taken everywhere a play on its mix is taken - the chart's own form, a score file and

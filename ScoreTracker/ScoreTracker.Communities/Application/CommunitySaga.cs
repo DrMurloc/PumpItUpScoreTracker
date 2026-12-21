@@ -163,7 +163,7 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
             !await HardmodeOptIn.Read(_mediator, e.UserId, context.CancellationToken))
             e = HardmodeVisibility.Strip(e);
 
-        var bests = (await _scores.GetBestScores(e.Mix, e.UserId, context.CancellationToken))
+        var bests = (await _scores.GetBestScoresWithGhosts(e.Mix, e.UserId, context.CancellationToken))
             .Where(s => s.Score != null)
             .ToDictionary(s => s.ChartId);
         var charts = (await _charts.GetCharts(e.Mix,
@@ -260,7 +260,7 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
         var passCharts = known
             .Where(c => c.IsNewPass && !c.IsBroken)
             .Select(c => charts[c.ChartId])
-            .Where(c => c.Type.Category() != ChartTypeCategory.CoOp);
+            .Where(c => !c.IsGhost && c.Type.Category() != ChartTypeCategory.CoOp);
         var folderStats = await FolderProgress(e.Mix, e.UserId, passCharts, FolderLineCap,
             context.CancellationToken);
 

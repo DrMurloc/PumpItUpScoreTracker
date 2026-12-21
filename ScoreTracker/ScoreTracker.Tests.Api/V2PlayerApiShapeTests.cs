@@ -65,6 +65,28 @@ public sealed class V2PlayerApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "GHOST-005")]
+    [Trait("Verifies", "SCOREAPI-002")]
+    public async Task AScoreOnAGhostChartIsListedAndWorthNoPumbility()
+    {
+        _mediator.Setup(m => m.Send(It.Is<GetChartsQuery>(q => q.IncludeGhosts), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { ApiTestData.Chart1 with { Mix = MixEnum.Rise, IsGhost = true } });
+        _mediator.Setup(m => m.Send(It.Is<GetPhoenixRecordsQuery>(q => q.IncludeGhosts), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new RecordedPhoenixScore(ApiTestData.ChartId1, PhoenixScore.From(962000), PhoenixPlate.SuperbGame,
+                    false, ApiTestData.Date1)
+            });
+
+        var result = await _controller.GetScores("me", "Rise");
+
+        var page = Assert.IsType<PlayerScorePageDto>(Assert.IsType<JsonResult>(result).Value);
+        var row = Assert.Single(page.Data);
+        Assert.Equal(962000, row.Score);
+        Assert.Null(row.Pumbility);
+    }
+
+    [Fact]
     [Trait("Verifies", "SCOREAPI-002")]
     public async Task AnUnsolvableComboReportsNullBesideTheCounts()
     {

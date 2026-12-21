@@ -16,11 +16,11 @@ internal sealed class GetSongsHandler : IRequestHandler<GetSongsQuery, IReadOnly
 
     public async Task<IReadOnlyList<SongRecord>> Handle(GetSongsQuery request, CancellationToken cancellationToken)
     {
-        var charts = await _charts.GetCharts(request.Mix, cancellationToken: cancellationToken);
+        var charts = await _charts.GetChartsWithGhosts(request.Mix, cancellationToken: cancellationToken);
         return charts
             .GroupBy(c => c.Song.Name)
             .OrderBy(g => g.Key.ToString(), StringComparer.OrdinalIgnoreCase)
-            .Select(g => SongRecord.From(g.First().Song))
+            .Select(g => SongRecord.From(g.OrderBy(c => c.IsGhost).First().Song))
             .ToArray();
     }
 }

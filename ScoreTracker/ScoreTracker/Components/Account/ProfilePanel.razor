@@ -453,8 +453,8 @@
         }
         else
         {
-            var scores = await Mediator.Send(new GetPhoenixRecordsQuery(CurrentUser.User.Id, mix));
-            var charts = (await Mediator.Send(new GetChartsQuery(mix))).ToDictionary(c => c.Id);
+            var scores = await Mediator.Send(new GetPhoenixRecordsQuery(CurrentUser.User.Id, mix, IncludeGhosts: true));
+            var charts = (await Mediator.Send(new GetChartsQuery(mix, IncludeGhosts: true))).ToDictionary(c => c.Id);
             result = scores.OrderBy(s => charts[s.ChartId].Level).ThenBy(s => charts[s.ChartId].Type)
                 .Select(s => new
                 {

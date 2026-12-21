@@ -53,7 +53,7 @@ public sealed class ChartScoresController : ApiV2ControllerBase
         if (!TryReadRequest(mixValue, limit, out var mix, out var pageSize, out var mixFailure))
             return mixFailure!;
 
-        var charts = (await _mediator.Send(new GetChartsQuery(mix))).ToDictionary(c => c.Id);
+        var charts = (await _mediator.Send(new GetChartsQuery(mix, IncludeGhosts: true))).ToDictionary(c => c.Id);
         if (!charts.TryGetValue(chartId, out var chart))
             return NotFoundProblem("No chart with that id in this mix.");
 
@@ -81,7 +81,7 @@ public sealed class ChartScoresController : ApiV2ControllerBase
         {
             if (!identities.TryGetValue(row.UserId, out var identity)) continue;
 
-            var pumbility = scoring is null || row.Record.Score is null
+            var pumbility = scoring is null || chart.IsGhost || row.Record.Score is null
                 ? (double?)null
                 : Math.Round(scoring.GetScore(chart, row.Record.Score.Value,
                     row.Record.Plate ?? PhoenixPlate.RoughGame, row.Record.IsBroken), 2);

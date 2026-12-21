@@ -97,7 +97,7 @@
 
     private async Task<ChartSearchIndex> LoadIndex()
     {
-        return ChartSearchIndex.Build(await Mediator.Send(new GetChartsQuery(Mix)));
+        return ChartSearchIndex.Build(await Mediator.Send(new GetChartsQuery(Mix, IncludeGhosts: true)));
     }
 
     public ValueTask FocusAsync() => _autocomplete?.FocusAsync() ?? ValueTask.CompletedTask;

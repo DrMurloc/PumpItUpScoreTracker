@@ -724,7 +724,7 @@
     protected override async Task OnInitializedAsync()
     {
         _currentMix = await UiSettings.GetSelectedMix();
-        _charts = (await Mediator.Send(new GetChartsQuery(_currentMix))).ToDictionary(c => c.Id);
+        _charts = (await Mediator.Send(new GetChartsQuery(_currentMix, IncludeGhosts: true))).ToDictionary(c => c.Id);
         if (!CurrentUser.IsLoggedIn)
         {
             NavManager.NavigateTo("/Login");
@@ -800,7 +800,7 @@
     private async Task DownloadExample()
     {
         await CsvText.DownloadAsync(JSRuntime, PhoenixScoreFileExample.FileName(_currentMix),
-            PhoenixScoreFileExample.Rows(_currentMix, _charts.Values, L));
+            PhoenixScoreFileExample.Rows(_currentMix, _charts.Values.Where(c => !c.IsGhost), L));
     }
 
     private async Task SaveScores()
@@ -836,7 +836,7 @@
 
     private async Task SaveRows(DateTimeOffset startTime, CancellationToken cancellationToken)
     {
-        var myScores = (await Mediator.Send(new GetPhoenixRecordsQuery(_userId, _currentMix), cancellationToken)).ToDictionary(s => s.ChartId);
+        var myScores = (await Mediator.Send(new GetPhoenixRecordsQuery(_userId, _currentMix, IncludeGhosts: true), cancellationToken)).ToDictionary(s => s.ChartId);
         var toSaveScores = _spreadSheetScores
             .Where(s => !s.IsBroken || _includeBroken)
             .Where(s =>

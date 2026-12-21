@@ -293,7 +293,7 @@ footer MUST add " · \* = reclears" only when a marked row is shown.
 
 ### Requirement: CARD-016 The folder line
 The card MUST close its sections with one line for the folders in which the batch holds New Passes whose record is not
-broken, co-op charts aside: the six folders with the most such passes, a tie going to the higher level, written highest
+broken, co-op and ghost charts (see GHOST-002) aside: the six folders with the most such passes, a tie going to the higher level, written highest
 level first and singles before doubles at one level, each as its difficulty and "{passes}/{charts}" - the player's
 records in the folder that are not broken over the charts the mix holds there - joined by " · ". A batch with no such
 pass MUST carry no folder line.

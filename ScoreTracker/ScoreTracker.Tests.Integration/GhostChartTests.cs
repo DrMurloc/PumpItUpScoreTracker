@@ -119,7 +119,7 @@ public sealed class GhostChartTests : IAsyncLifetime
         var onChart = Assert.Single(await scores.GetChartScores(MixEnum.Phoenix, _ghost, none));
         var amongPlayers = Assert.Single(await scores.GetPlayerScores(MixEnum.Phoenix, new[] { _userId },
             new[] { _ghost }, none));
-        var leaderboard = Assert.Single(await Records().GetRecordedUserScores(MixEnum.Phoenix, _ghost, none));
+        var leaderboard = Assert.Single(await scores.GetPhoenixScores(MixEnum.Phoenix, new[] { _userId }, _ghost, none));
 
         Assert.Equal(new[] { _ordinary, _ghost }.Order(), kept.Select(s => s.ChartId).Order());
         Assert.Equal(_userId, onChart.UserId);

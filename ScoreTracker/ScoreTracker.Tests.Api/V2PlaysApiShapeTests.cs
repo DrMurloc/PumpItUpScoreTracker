@@ -82,6 +82,20 @@ public sealed class V2PlaysApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "GHOST-004")]
+    public async Task APlayOnAGhostChartIsRecordedByNameLikeAnyOther()
+    {
+        _mediator.Setup(m => m.Send(It.Is<GetChartsQuery>(q => q.IncludeGhosts), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { ApiTestData.Chart1 with { Mix = MixEnum.Rise, IsGhost = true } });
+
+        await Controller().RecordPlays(Request(PerfectPlay(song: "Conflict", type: "Single", level: 20)));
+
+        _mediator.Verify(m => m.Send(It.Is<RecordSittingPlaysCommand>(c =>
+            c.Mix == MixEnum.Rise && c.Plays.Single().ChartId == ApiTestData.ChartId1), It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
     [Trait("Verifies", "BEST-011")]
     [Trait("Verifies", "PLAYAPI-001")]
     public async Task ThePlayGoesToTheLedgerDatedByThePlayWithItsJudgments()
