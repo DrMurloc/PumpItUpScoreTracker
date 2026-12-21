@@ -16,12 +16,14 @@ spec, named where that helps.
 - **Version:** a patch of a mix, such as 1.03.0. A chart keeps the version of each mix it first appeared in.
 - **Channel:** where a song sits on the machine's song list, such as K-Pop. The same song can sit in different channels on
   two mixes.
-- **Song:** a title is unique within a mix, not across them.
+- **Song:** a title is unique within a mix, not across them. A ghost chart's song can share one.
 - **Chart:** one arrangement of a song to play: a type and a level, written S18 or D22. It keeps its id on every mix, and
   its level can differ.
 - **Folder:** every chart of one type at one level on a mix.
 - **Half-Double:** the chart type played on six panels. It counts with the Doubles, and it is never a Double at another
   level.
+- **Ghost chart:** a chart that keeps scores and a leaderboard of its own and counts toward nothing else (GHOST-002). It's
+  a ghost on one mix at a time. Rise's Skill Up mixes are the first.
 - **UCS:** a chart made by a player. This site doesn't track them, and they never count toward PUMBILITY.
 
 ## A play
