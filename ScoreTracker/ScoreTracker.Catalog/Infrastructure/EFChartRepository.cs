@@ -357,11 +357,8 @@ internal sealed class EFChartRepository : IChartRepository
 
     public void ClearCache()
     {
-        foreach (var mixId in new[] { MixIds.XX, MixIds.Phoenix, MixIds.Phoenix2 })
-        {
-            var key = ChartCacheKey(mixId, SeasonId.AllTime);
-            _cache.Remove(key);
-        }
+        foreach (var mix in Enum.GetValues<MixEnum>())
+            _cache.Remove(ChartCacheKey(MixIds.For(mix), SeasonId.AllTime));
 
         _cache.Remove($"{nameof(EFChartRepository)}_{nameof(GetChartVideoInformation)}");
         _cache.Remove(MixLevelsCacheKey);
