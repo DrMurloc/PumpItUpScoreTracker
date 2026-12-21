@@ -55,7 +55,7 @@ public static class WidgetRegistry
                 SizePreset.TwoByTwo, SizePreset.OneByThree
             },
             SizePreset.TwoByTwo,
-            new[] { MixEnum.Phoenix, MixEnum.Phoenix2 },
+            new[] { MixEnum.Phoenix, MixEnum.Phoenix2, MixEnum.Rise, MixEnum.RiseArcade },
             typeof(CommunityHighlightsWidget),
             typeof(CommunityHighlightsConfigPanel),
             typeof(CommunityHighlightsConfig),

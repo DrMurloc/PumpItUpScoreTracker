@@ -57,8 +57,10 @@ public sealed class DefaultDashboardTemplateTests
             .Where(e => WidgetRegistry.TryGet(e.TypeId)!.SupportedMixes.Contains(SharedKernel.Enums.MixEnum.Rise))
             .Select(e => e.TypeId).ToArray();
 
-        Assert.Equal(new[] { "pumbility", "import-scores", "daily-step", "by-level-breakdown", "weekly-challenge" },
-            kept);
+        Assert.Equal(new[]
+        {
+            "pumbility", "import-scores", "daily-step", "community-highlights", "by-level-breakdown", "weekly-challenge"
+        }, kept);
     }
 
     [Fact]

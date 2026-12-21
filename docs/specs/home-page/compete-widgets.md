@@ -43,7 +43,7 @@ decides whether it renders (see HOME-012), and a chart it opens opens on the pag
 | Widget | The mixes its `Mix` setting offers |
 |---|---|
 | Weekly Charts, Daily Step | Phoenix, Phoenix 2, Rise and Rise Arcade |
-| the highlights feed | Phoenix and Phoenix 2 |
+| the highlights feed | Phoenix, Phoenix 2, Rise and Rise Arcade |
 
 #### Scenario: a pinned Phoenix 2 board on a Phoenix page
 - **GIVEN** PlayerTwo's Weekly Charts widget names Phoenix 2 and their home page shows Phoenix
