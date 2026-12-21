@@ -8,8 +8,7 @@ namespace ScoreTracker.Tests.ArchitectureTests.Specs;
 /// <summary>
 ///     docs/SPECS.md's rules and the public-repo rules as functions that return violations, one rule name per
 ///     kind: <c>shape</c>, <c>safety</c>, <c>ids</c>, <c>prefixes</c>, <c>removed</c>, <c>claims</c>, <c>mentions</c>,
-///     <c>index</c> and <c>layout</c>. They are the ERROR rules of <c>speclint.py</c> in the spec-extraction skill,
-///     rule for rule; a spec one passes and the other fails is a parity bug to fix on both sides, never an allowance.
+///     <c>readme</c> and <c>layout</c>.
 /// </summary>
 internal static class SpecLint
 {
@@ -30,7 +29,7 @@ internal static class SpecLint
     private static readonly Regex Weak = new(@"\b(SHOULD|MAY)\b");
     private static readonly Regex RemovedId = new(@"^- ([A-Z][A-Z0-9]{1,7}-\d{3}) ");
     private static readonly Regex RetiredPrefix = new(@"^- ([A-Z][A-Z0-9]{1,7}) \(retired ");
-    private static readonly Regex IndexLink = new(@"\]\(([a-z0-9-]+/[a-z0-9-]+\.md)\)");
+    private static readonly Regex SpecLink = new(@"\]\(([a-z0-9-]+/[a-z0-9-]+\.md)\)");
 
     private static readonly string[] Synthetic =
         { "example.com", "example.org", "example.net", ".example", ".invalid", ".test", ".localhost", "localhost" };
@@ -218,9 +217,9 @@ internal static class SpecLint
     ///     The rules that read the whole tree: IDs unique and on their spec's prefix, prefixes well formed and
     ///     declared once, nothing removed used again, every surface claimed once, every ID-shaped mention live.
     /// </summary>
-    public static IEnumerable<SpecViolation> Tree(IReadOnlyList<SpecFile> specs, string? index)
+    public static IEnumerable<SpecViolation> Tree(IReadOnlyList<SpecFile> specs, string? readme)
     {
-        var (removedIds, retiredPrefixes) = RemovedRegister(index);
+        var (removedIds, retiredPrefixes) = RemovedRegister(readme);
         var prefixes = new Dictionary<string, string>();
         var ids = new Dictionary<string, string>();
         var claims = new Dictionary<(string, string), string>();
@@ -238,7 +237,7 @@ internal static class SpecLint
                     $"prefix {prefix} is reserved (it already means something in this repo's text)"));
             else if (retiredPrefixes.Contains(prefix))
                 violations.Add(new SpecViolation("removed", spec.Path,
-                    $"prefix {prefix} was retired (the index's Removed register); take a new one"));
+                    $"prefix {prefix} was retired (the README's Removed register); take a new one"));
             else if (prefixes.TryGetValue(prefix, out var owner))
                 violations.Add(new SpecViolation("prefixes", spec.Path, $"prefix {prefix} already declared by {owner}"));
             else
@@ -276,7 +275,7 @@ internal static class SpecLint
                         $"{requirement.Id} does not take the spec's prefix {specPrefix}"));
                 if (removedIds.Contains(requirement.Id))
                     violations.Add(new SpecViolation("removed", where,
-                        $"{requirement.Id} was removed (the index's Removed register); IDs are never reused"));
+                        $"{requirement.Id} was removed (the README's Removed register); IDs are never reused"));
                 if (ids.TryGetValue(requirement.Id, out var first))
                     violations.Add(new SpecViolation("ids", where, $"{requirement.Id} is already used at {first}"));
                 ids[requirement.Id] = where;
@@ -293,33 +292,20 @@ internal static class SpecLint
         return violations;
     }
 
-    /// <summary>The index links exactly the specs on disk, each line showing its prefix, and keeps a Removed register.</summary>
-    public static IEnumerable<SpecViolation> Index(IReadOnlyList<SpecFile> specs, string? index)
+    /// <summary>The README keeps the Removed register and lists no spec: the files are the list.</summary>
+    public static IEnumerable<SpecViolation> Readme(string? readme)
     {
         const string where = "docs/specs/README.md";
-        if (index == null)
+        if (readme == null)
         {
-            yield return new SpecViolation("index", where, "the index is missing");
+            yield return new SpecViolation("readme", where, "the README is missing, and the Removed register with it");
             yield break;
         }
 
-        if (!index.Contains("## Removed"))
-            yield return new SpecViolation("index", where, "no '## Removed' register");
-        var listed = IndexLink.Matches(index.Split("## Removed")[0]).Select(m => m.Groups[1].Value).ToHashSet();
-        var onDisk = specs.Select(s => s.Path["docs/specs/".Length..]).ToHashSet();
-        foreach (var spec in onDisk.Order().Where(s => !listed.Contains(s)))
-            yield return new SpecViolation("index", where, $"the index does not list {spec}");
-        foreach (var spec in listed.Order().Where(s => !onDisk.Contains(s)))
-            yield return new SpecViolation("index", where, $"the index lists {spec}, which is not on disk");
-        var lines = index.Split('\n');
-        foreach (var spec in specs.Where(s => s.Prefix != null))
-        {
-            var shortPath = spec.Path["docs/specs/".Length..];
-            var line = lines.FirstOrDefault(l => l.Contains($"]({shortPath})"));
-            if (line != null && !line.Contains($"({spec.Prefix})"))
-                yield return new SpecViolation("index", where,
-                    $"the line for {shortPath} does not show its prefix ({spec.Prefix})");
-        }
+        if (!readme.Contains("## Removed"))
+            yield return new SpecViolation("readme", where, "no '## Removed' register");
+        foreach (var spec in SpecLink.Matches(readme).Select(m => m.Groups[1].Value).Distinct().Order())
+            yield return new SpecViolation("readme", where, $"it links {spec}, and the files are the list of specs");
     }
 
     /// <summary>docs/specs holds its README and &lt;context&gt;/&lt;feature&gt;.md files, nothing else and nothing deeper.</summary>
@@ -338,13 +324,13 @@ internal static class SpecLint
         }
     }
 
-    public static (HashSet<string> Ids, HashSet<string> Prefixes) RemovedRegister(string? index)
+    public static (HashSet<string> Ids, HashSet<string> Prefixes) RemovedRegister(string? readme)
     {
         var ids = new HashSet<string>();
         var prefixes = new HashSet<string>();
-        if (index == null || !index.Contains("## Removed"))
+        if (readme == null || !readme.Contains("## Removed"))
             return (ids, prefixes);
-        foreach (var line in index.Split("## Removed", 2)[1].Split('\n'))
+        foreach (var line in readme.Split("## Removed", 2)[1].Split('\n'))
         {
             if (RemovedId.Match(line) is { Success: true } id)
                 ids.Add(id.Groups[1].Value);

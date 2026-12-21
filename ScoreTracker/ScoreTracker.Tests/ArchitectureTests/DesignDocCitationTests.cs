@@ -46,7 +46,7 @@ public sealed class DesignDocCitationTests
         yield return Row("docs/SPECS.md", "[the doc](" + "design" + "/old-plan.md#scope)", true);
         yield return Row("docs/specs/README.md", "[the doc](../" + "design" + "/old-plan.md)", true);
         yield return Row("docs/SPECS.md", "[the folder](" + "design" + "/)", true);
-        yield return Row("docs/SPECS.md", "[the index](specs/README.md)", false);
+        yield return Row("docs/SPECS.md", "[the register](specs/README.md)", false);
         yield return Row("docs/SPECS.md", "the design system is docs/DESIGN-SYSTEM.md", false);
         yield return Row("README.md", "[a design](https://example.org/" + "design" + "/x.md)", false);
     }

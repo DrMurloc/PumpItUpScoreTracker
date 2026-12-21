@@ -17,10 +17,10 @@ namespace ScoreTracker.Tests.ArchitectureTests.Specs;
 ///         30 requirements. Front matter holds a prefix and, optionally, claims (routes, api, jobs, discord,
 ///         events), and nothing else. Identity: every ID is unique and takes its spec's prefix; a prefix is two
 ///         to eight capitals or digits starting with a letter, declared by one spec, never reserved or retired;
-///         a removed ID never comes back; a surface is claimed by one spec; an ID a spec mentions is live, and
-///         so is the ID every <c>Verifies</c> trait names. The index lists exactly the specs on disk. The rules
-///         are <c>SpecLint</c>'s, which are the spec-extraction skill's <c>speclint.py</c> ERROR rules; keep the
-///         two in step.
+///         a removed ID never comes back; a surface is claimed by one spec, and every recurring job is; an ID a
+///         spec mentions is live, and so is the ID every <c>Verifies</c> trait names. The README holds the
+///         register of removed IDs and lists no spec, because the files are the list. The rules are
+///         <c>SpecLint</c>'s.
 ///     </para>
 /// </summary>
 public sealed class SpecRatchetTests
@@ -65,7 +65,7 @@ public sealed class SpecRatchetTests
     [Fact]
     public void NoRemovedIdentifierIsUsedAgain()
     {
-        AssertNone("removed", "The index's Removed register holds IDs and prefixes that never come back.");
+        AssertNone("removed", "The README's Removed register holds IDs and prefixes that never come back.");
     }
 
     [Fact]
@@ -113,13 +113,13 @@ public sealed class SpecRatchetTests
     }
 
     [Fact]
-    public void TheIndexListsExactlyTheSpecsOnDisk()
+    public void TheReadmeKeepsTheRemovedRegisterAndListsNoSpec()
     {
-        AssertNone("index", "docs/specs/README.md lists every spec with its prefix, and keeps a ## Removed register.");
+        AssertNone("readme", "docs/specs/README.md keeps the ## Removed register, and no list of specs: git grep \"^# \" docs/specs prints one.");
     }
 
     [Fact]
-    public void OnlySpecsAndTheIndexSitUnderDocsSpecs()
+    public void OnlySpecsAndTheReadmeSitUnderDocsSpecs()
     {
         AssertNone("layout", "docs/specs holds the README and <context>/<feature>.md specs only.");
     }

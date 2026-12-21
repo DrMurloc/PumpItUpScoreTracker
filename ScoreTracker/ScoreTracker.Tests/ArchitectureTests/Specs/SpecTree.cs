@@ -5,19 +5,19 @@ using System.Text.RegularExpressions;
 
 namespace ScoreTracker.Tests.ArchitectureTests.Specs;
 
-/// <summary>Every spec under <c>docs/specs/</c>, the index, and every file that sits there, read once.</summary>
+/// <summary>Every spec under <c>docs/specs/</c>, the README, and every file that sits there, read once.</summary>
 internal sealed class SpecTree
 {
-    private SpecTree(IReadOnlyList<SpecFile> specs, string? index, IReadOnlyList<string> files)
+    private SpecTree(IReadOnlyList<SpecFile> specs, string? readme, IReadOnlyList<string> files)
     {
         Specs = specs;
-        Index = index;
+        Readme = readme;
         Files = files;
     }
 
     public IReadOnlyList<SpecFile> Specs { get; }
 
-    public string? Index { get; }
+    public string? Readme { get; }
 
     public IReadOnlyList<string> Files { get; }
 
@@ -28,29 +28,29 @@ internal sealed class SpecTree
         var files = SourceTree.Files().Where(f => f.StartsWith("docs/specs/", StringComparison.Ordinal))
             .OrderBy(f => f, StringComparer.Ordinal).ToList();
         var texts = files.Where(IsSpecPath).ToDictionary(f => f, f => SpecReader.ReadText(SourceTree.FullPath(f)));
-        var index = files.Contains("docs/specs/README.md")
+        var readme = files.Contains("docs/specs/README.md")
             ? SpecReader.ReadText(SourceTree.FullPath("docs/specs/README.md"))
             : null;
-        return Of(texts, index, files);
+        return Of(texts, readme, files);
     }
 
-    public static SpecTree Of(IReadOnlyDictionary<string, string> specs, string? index,
+    public static SpecTree Of(IReadOnlyDictionary<string, string> specs, string? readme,
         IReadOnlyList<string>? files = null)
     {
         var read = specs.OrderBy(s => s.Key.Split('/')[2], StringComparer.Ordinal)
             .ThenBy(s => s.Key.Split('/')[^1], StringComparer.Ordinal)
             .Select(s => SpecReader.Read(s.Key, s.Value)).ToList();
-        var all = files ?? specs.Keys.Concat(index == null ? Array.Empty<string>() : new[] { "docs/specs/README.md" })
+        var all = files ?? specs.Keys.Concat(readme == null ? Array.Empty<string>() : new[] { "docs/specs/README.md" })
             .ToList();
-        return new SpecTree(read, index, all);
+        return new SpecTree(read, readme, all);
     }
 
     public IReadOnlyList<SpecViolation> Violations()
     {
         return Specs.SelectMany(SpecLint.Shape)
             .Concat(Specs.SelectMany(SpecLint.Safety))
-            .Concat(SpecLint.Tree(Specs, Index))
-            .Concat(SpecLint.Index(Specs, Index))
+            .Concat(SpecLint.Tree(Specs, Readme))
+            .Concat(SpecLint.Readme(Readme))
             .Concat(SpecLint.Layout(Files))
             .ToList();
     }

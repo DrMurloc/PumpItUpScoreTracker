@@ -9,13 +9,12 @@ namespace ScoreTracker.Tests.ArchitectureTests;
 internal readonly record struct CommentSpan(int Start, int End, string Kind);
 
 /// <summary>
-///     Finds the comments in C#, Razor, CSS and JS source, with the rules of the spec-extraction skill's
-///     <c>comments.py</c>, which removes them: C# and JS are lexed for strings (verbatim, raw, interpolated and
+///     Finds the comments in C#, Razor, CSS and JS source: C# and JS are lexed for strings (verbatim, raw, interpolated and
 ///     template literals, char and regex literals), so a <c>//</c> inside a string is never a comment; in Razor,
 ///     <c>@code</c>, <c>@functions</c> and <c>@{ }</c> blocks are read as C#, <c>&lt;script&gt;</c> as JS,
 ///     <c>&lt;style&gt;</c> as CSS, a Razor comment <c>@* *@</c> counts inside each of those too (Razor reads one
 ///     anywhere in the file), and a markup line whose text starts with <c>//</c> is a C# comment in a control
-///     block. The two must agree on every file; a difference is a bug on one side.
+///     block.
 /// </summary>
 internal static class CommentLexer
 {
