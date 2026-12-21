@@ -49,13 +49,15 @@ The commands are in [CLAUDE.md](../CLAUDE.md#commands).
 
 - Await the click: `await button.ClickAsync(new MouseEventArgs())`, never `button.Click()`, which returns before the page
   has changed (`BunitEventDispatchTests`).
-- Add your setup to the mock `ComponentTestBase` already registered. Registering another one fails, and the message blames
-  the wrong line.
+- Add your setup to the mock `ComponentTestBase` already registered. Once anything has rendered, registering another one
+  fails, and the message blames the wrong line.
 
 **In a browser test:**
 
 - Nothing is mocked. The PIU site is faked at the wire, from saved pages, and data goes in as SQL. Only file upload is a
   fake, so no browser test proves a real one.
+- Seed a chart before expecting the home page. On an empty database it opens, then moves on to the setup page a moment
+  later, so a check can pass here and fail in CI.
 - Don't measure anything that holds a jacket: jackets never load there, so its size is wrong.
 - A check for script errors names the ones it looks for, and prints the full text of what it caught.
 
