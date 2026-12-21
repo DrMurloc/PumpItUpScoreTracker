@@ -1,247 +1,127 @@
 # PumpItUpScoreTracker
 
-Blazor Server + MVC API for tracking Pump It Up scores, leaderboards, tournaments, and player progression. Bounded-context vertical slices on an onion core: pure `Domain`, MediatR-based `Application`, EF Core `Infrastructure` (`Data`), Blazor/MVC `Presentation` (`Web`), wired through `CompositionRoot`. Async work runs on MassTransit with an in-memory transport.
-
-## Imports
-
-- `@docs/ARCHITECTURE.md` — architecture philosophy (bounded-context verticals, DDD + onion + hexagonal). This file (CLAUDE.md) holds the machine-enforceable conventions that realize that philosophy. Where things are is [docs/CODE-MAP.md](docs/CODE-MAP.md), deliberately not imported: open it when you need to find something.
+PIU Scores: a Blazor Server site and MVC API for tracking Pump It Up scores, leaderboards, tournaments and progress.
 
 @docs/ARCHITECTURE.md
 
-## Documentation set
+## Docs
 
-Reader-facing docs live in `docs/` (README.md stays at the root). A fix to something live corrects the docs it makes untrue in the same PR. An epic does that once, when it goes live, so some drift in between is fine. Specs are the exception: each ticket's PR carries its own part.
-
-- [README.md](README.md) — intro + doc index
-- [docs/HOW-TO-RUN.md](docs/HOW-TO-RUN.md) — prerequisites, Aspire local run, the /Dev/Populate harness, optional secrets
-- [docs/HOW-TO-TEST.md](docs/HOW-TO-TEST.md) — test philosophy + suite commands
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — how the code is shaped, and why. It changes only when the owner has approved the words, and so does "Architecture conventions" below
-- [docs/CODE-MAP.md](docs/CODE-MAP.md) — where things are: the solution layout, a vertical's insides, the web app
-- [docs/UX-GUIDELINES.md](docs/UX-GUIDELINES.md) — the design system (per-mix themes, color tokens, the two semantic ramps) + the numbered UX rules. It changes only when the owner has approved the words
-- [docs/DATABASE-SCHEMA.md](docs/DATABASE-SCHEMA.md) — new tables get a row
-- [docs/API.md](docs/API.md) — the API surface map; Swagger is shape truth
-- [docs/SCHEDULED-JOBS.md](docs/SCHEDULED-JOBS.md) — new recurring jobs get a row
-- [docs/TECHNOLOGIES.md](docs/TECHNOLOGIES.md) — new stack pieces get an entry
-- [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) — the owner's contribution policies
-- [docs/DOMAIN.md](docs/DOMAIN.md) — PIU domain glossary (Mix, Chart, Phoenix score, Pumbility, Tier list, UCS, Saga)
-- [docs/LOCALIZATION-INTAKE-TEMPLATE.md](docs/LOCALIZATION-INTAKE-TEMPLATE.md) — volunteer intake form for bootstrapping a new locale; Claude instantiates it per language and consumes the filled form (instructions inside the file)
-- [docs/SPECS.md](docs/SPECS.md) — how features are specced: spec-first, and the spec wins. New features start as specs. The design docs are retired, their history in git; the `spec-extraction` skill records how the specs were extracted from the code
-- [docs/specs/README.md](docs/specs/README.md) — the spec index and the Removed register; a new spec gets its line in the same PR
-- [docs/blueprints/](docs/blueprints/README.md) — features designed and not built yet; the PR that builds one turns its draft requirements into the feature's spec and deletes the blueprint
-
-The design docs are retired, so no tracked text may cite the retired design-docs folder, and a relative `.md` link inside `docs/` must name a file that exists (arch-test enforced, `DesignDocCitationTests`; EF migrations, never edited, keep their old comments). Code and docs cite the requirement that holds a rule ([docs/SPECS.md](docs/SPECS.md)).
-
-Decision rationale for the vertical architecture is [docs/adr/ADR-001-subdomain-verticals.md](docs/adr/ADR-001-subdomain-verticals.md). The maintainer is redoing product/roadmap docs post-Phoenix-2-announcement; until they exist, feature-fit and priority questions go to the owner, not a doc.
+- **What each feature does:** `docs/specs/`, kept the way [docs/SPECS.md](docs/SPECS.md) says. To find one, run `git grep "^# " docs/specs`, or search for the page, endpoint or job it claims.
+- **The standing rules:** `docs/ARCHITECTURE.md`, "Architecture conventions" below, and [docs/UX-GUIDELINES.md](docs/UX-GUIDELINES.md) for anything on screen. They change only when the owner has approved the words.
+- **One effort's technical decisions:** `docs/adr/`. An ADR is never cited as a standing rule. It moves to `docs/adr/archive/` when its effort is done.
+- **How to** [run it](docs/HOW-TO-RUN.md), [test it](docs/HOW-TO-TEST.md), [name things](docs/DOMAIN.md), [translate it](docs/LOCALIZATION.md).
+- **When they change:** a spec is written before the work that builds it, and each pull request carries its own part. Some drift during a run is fine, and the final review corrects it. The other docs are brought up to date once, when the work goes live.
+- **What no doc holds:** a list of every project, table, job, page or spec (the code is the list), or history (git has it). Don't add another kind of doc without asking.
 
 ### Ticket skills
 
-`.claude/skills/epic-run/` is the owner's workflow, from idea to live. A single urgent ticket is a run of one. An outside contributor's session doesn't run it.
-
-- **Where tickets live:** outside this repo, which is public. For now that's the owner's `notes/` folder, beside the repo's main checkout: `notes/epics/<epic>/` holds an epic's tickets, mocks, waiting specs, run log and wrap-up, and a finished one moves to `notes/done/`.
-- **What a review finds never goes in the repo or on a pull request,** because a finding may be a security hole ([SECURITY.md](SECURITY.md)). It goes to the owner and into the epic's folder.
-- **During a run,** mocks and tickets outrank specs. Text hidden behind a toggle waits for its languages until the feature goes live, and so do the other docs, the job and table rows included, whatever the sections below say.
+`.claude/skills/epic-run/` is the owner's workflow, from idea to live. An outside contributor's session doesn't run it. Its tickets, mocks, logs and review findings live outside the repo, in the owner's notes: the repo is public, and a finding may be a security hole.
 
 ## Commands
 
-Run from the repo root (the solution lives at `ScoreTracker/ScoreTracker.sln`).
+From the repo root. The solution is `ScoreTracker/ScoreTracker.sln`.
 
-- **Run locally**: `dotnet run --project ScoreTracker/ScoreTracker.AppHost` (requires Docker Desktop). Aspire provisions a deterministic SQL Server container (port + sa password pinned in `ScoreTracker.AppHost/appsettings.json`, persistent volume), applies EF migrations automatically (`AutoMigrate` flows from AppHost), and enables the DevAuth login backdoor. Optional local secrets (real OAuth creds etc.) live in **AppHost user-secrets** and flow through to the Web app; the dev-harness API token is pasted on the /Dev/Populate page instead. See [docs/HOW-TO-RUN.md](docs/HOW-TO-RUN.md).
-- **Build**: `dotnet build ScoreTracker/ScoreTracker.sln -c Debug`. **Build Debug, not Release** — the Aspire local run (and Visual Studio) uses Debug artifacts, and a Release build leaves the running app on a mismatched configuration, which surfaces as spurious Visual Studio errors and runtime exceptions that look like real bugs. Use `-c Release` only to reproduce a CI failure, and only when the app is not running.
-- **Typecheck**: covered by `dotnet build` (no separate step).
-- **Lint/static analysis**: none locally configured. In CI: SonarQube Cloud analyzes PRs and main from the pipeline (quality gate + PR decoration; EF Migrations, the exploration workbench, `tools/` and `.claude/` excluded); CodeQL scans via GitHub default setup; Dependabot covers dependency alerts + weekly grouped version bumps.
-- **Unit tests**: `dotnet test ScoreTracker/ScoreTracker.Tests/ScoreTracker.Tests.csproj` — covers `DomainTests/` (unit), `ApplicationTests/` (component), and `ArchitectureTests/` (ratchets). No Docker required.
-- **Component / module tests**: same command, same project.
-- **Contract tests (API wire-shape approval)**: `dotnet test ScoreTracker/ScoreTracker.Tests.Api/ScoreTracker.Tests.Api.csproj` — pins the exact JSON wire shapes of the public `api/*` endpoints that partner tools consume (controller + mocked `IMediator`, golden JSON inline). A failure here means a public API contract changed — that is breaking-change review territory, not a test to casually update. Covers `api/*` v1 and `api/v2/*`. There is no longer a second, unstable export surface: the local dev harness populates itself from `api/v2/*` like any integrator, which is what keeps that surface honest.
-- **Real-dependency integration tests**: `dotnet test ScoreTracker/ScoreTracker.Tests.Integration/ScoreTracker.Tests.Integration.csproj` — spins up an ephemeral SQL Server container via Testcontainers.MsSql, applies migrations, runs the suite. Requires Docker Desktop (or equivalent).
-- **E2E / Playwright tests**: `dotnet test ScoreTracker/ScoreTracker.Tests.E2E/ScoreTracker.Tests.E2E.csproj` — Playwright (headless Chromium, auto-installed on first run) driving the real web app hosted on Kestrel via `WebApplicationFactory.UseKestrel`, against an ephemeral SQL Server (Testcontainers) with WireMock impersonating phoenix.piugame.com from snapshot fixtures (`ScoreTracker.Tests.E2E/PiuGame/Fixtures/`). Requires Docker Desktop. Reserved for critical whole-workflow paths (PIUGAME login, score import, tier lists) — logic edge cases belong in lower suites. The app's PiuGame endpoints are configurable via the `PiuGame` config section (`PiuGameConfiguration` in OfficialMirror's `Wiring/`, defaults = production hosts); the fixture points every `*Url` on it at the stub, held by `PiuGameStubCoverageTests`, a Docker-free fact in the same project.
-- **Exploration workbench (manual only, NOT CI, NOT feature testing)**: `dotnet test ScoreTracker/ScoreTracker.ExplorationTests/ScoreTracker.ExplorationTests.csproj` — a sanctioned place to crawl live pages (read-only unless the owner explicitly asks for a mutation), download files, and try formulas against real data/images (OCR experiments land here). Holds the PIU live-site probes (`LiveSite/`, `[LiveSiteFact]`), the Discord card canary (`DiscordCanary/`, `[DiscordCanaryFact]`) — both moved out of `Tests.Integration` — the catalog probes (`Catalog/`, `[CatalogProbeFact]`), which assert hardcoded domain data (e.g. every chart title's song/type/level) resolves against a real populated catalog, something CI's empty migrated schema can never do, and the translation workbench (`Translations/`, `[TranslationProbeFact]`), the only place in the solution that calls a metered LLM. Every test is config-gated and **skips** unless `PiuTest:*` / `Discord:*` / `CatalogProbe:ConnectionString` / `ClaudeApi:ApiKey` secrets are set (the shared AppHost store), so it is inert by default. The probes that spend money, post or sign in to a live site — `[TranslationProbeFact]`, the Discord facts (`[DiscordCanaryFact]`, `[SessionShowcaseFact]`, `[DiscordRoleCanaryFact]`) and `[LiveSiteFact]` — also skip unless the `PIU_EXPLORE` environment variable, a comma-separated list, names their area (`translations`, `discord`, `livesite`), so configured secrets alone never start one; `[CatalogProbeFact]` is read-only and needs only its secret. **An agent asks the owner before running a probe that costs money or posts, and says what it costs** (the translation smoke run is a couple of cents and the sweep about $1.50; the Discord facts post to, or write a role in, the owner's lab server). Named in no `azure-pipelines.yml` `dotnet test` step (never runs in CI) and Sonar-excluded; it builds with the solution only to stay compile-honest. Not a feature suite — a formula that must be guaranteed belongs in `ScoreTracker.Tests` or `Tests.Integration`.
-- **Mutation tests**: not present.
-
-CI: Azure Pipelines (`azure-pipelines.yml`), multi-stage dotnet-CLI YAML. Every PR builds and runs the fast suites on Windows; the integration and E2E suites run on parallel Linux jobs with Docker when the change could break what they cover. A merge to `main` that changes code or tests runs all five, then continues into an approval-gated production deploy that applies the EF migration bundle before zip-deploying the app. A merge of only docs, skills or tools deploys nothing.
+- **Run:** `dotnet run --project ScoreTracker/ScoreTracker.AppHost`. It needs Docker, starts SQL Server, applies migrations and lets you sign in without a password.
+- **Build:** `dotnet build ScoreTracker/ScoreTracker.sln -c Debug`. Never Release while the app may be running: it leaves the app on mismatched files, and the errors look like real bugs.
+- **Fast tests, no Docker:** `dotnet test` on `ScoreTracker/ScoreTracker.Tests`, `ScoreTracker/ScoreTracker.Tests.Api` and `ScoreTracker/ScoreTracker.Tests.Components`.
+- **Slow tests, Docker:** `dotnet test` on `ScoreTracker/ScoreTracker.Tests.Integration` and `ScoreTracker/ScoreTracker.Tests.E2E`.
+- **Exploration:** `ScoreTracker.ExplorationTests` is a workbench, not a test suite. It talks to real systems, read-only unless the owner says otherwise, and CI never runs it. Ask before running a probe that costs money, posts or signs in, and say what it costs.
+- **CI** (`azure-pipelines.yml`) runs the fast suites on every pull request, and the slow ones when the change could affect them, with SonarQube, CodeQL and Dependabot beside it. A merge to `main` that changes code or tests runs all five, waits for the owner's approval, then applies migrations and deploys.
 
 ## Architecture conventions
 
-The machine-enforceable realization of the philosophy in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Architecture tests ratchet most of these; treat the rest as just as binding.
+The working rules behind `docs/ARCHITECTURE.md`. A test named here explains its own rule. This section changes only when the owner has approved the words.
 
-### Layer graph and per-layer package allowlist
+### Layers and packages
 
-```
-SharedKernel ◄── Domain ◄── Application ◄── Data ◄── verticals ◄── Web ◄── CompositionRoot
-```
+`SharedKernel <- Domain <- Application <- Data <- verticals <- Web <- CompositionRoot`
 
-(Verticals reference `Data` transitionally for the shared DbContext; `Randomizer` and `OfficialMirror` still reference `Application` transitionally. `Web` and `CompositionRoot` reference every vertical.)
+- **A new package, or a project reference against this order, is a question for the owner.** Tests hold the order for SharedKernel, Domain and Application (`LayerDependencyTests`) and the packages for the rest (`ProjectReferenceTests`).
+- **Only `Contracts/` and `Wiring/` are public** in a vertical (`VerticalBoundaryTests`). MassTransit's scan skips internal types, so a vertical registers its own consumers through a hook listed in `VerticalConsumers.AddAll`.
+- **A vertical that talks to a remote system owns its client.** A client from the factory gives up after 30 seconds, so a long download makes its own `HttpClient`.
+- **Nothing that ships can spend money on a language model without `ClaudeApi:ApiKey`.** The one-at-a-time port, `ILanguageModelClient`, has no implementation on purpose: a handler that needs it stops the app from starting.
+- **Unfinished work ships behind a toggle.** One per epic, listed in `FeatureToggle` (Domain) and set on `/Admin/Toggles`: Dark, Semi-Dark (the owner only) or Live. A gate asks `FeatureGate.IsOn`, or `IFeatureToggleReader.IsOnFor` outside a page, and never compares states. What reaches people without a page waits for Live.
 
-| Project | Allowed external packages | Forbidden |
-|---|---|---|
-| `ScoreTracker.SharedKernel` | `MediatR` only | Everything else — the kernel references nothing. Namespaces: `ScoreTracker.SharedKernel.ValueTypes/Enums/Models/Caching` (`Caching` holds only the `CacheKeys` string builder — see Cache keys below). |
-| `ScoreTracker.Domain` | `MediatR`, `Microsoft.Extensions.Logging.Abstractions` (+ project ref to `SharedKernel`) | Anything else. No EF, no `HttpClient`, no MassTransit, no ASP.NET, no Azure/Discord/SendGrid. |
-| `ScoreTracker.Application` | + `MassTransit.Abstractions`, `Microsoft.Extensions.Caching.Memory` | EF Core, ASP.NET, `HttpClient`, vendor SDKs. Application must never know it's behind a web server. |
-| `ScoreTracker.Data` | + `Microsoft.EntityFrameworkCore.SqlServer`, `Azure.Storage.Blobs`, `Discord.Net`, `HtmlAgilityPack`, `SendGrid`, `SkiaSharp` (+ Linux native assets) + `QRCoder` (the share-card renderer) + `Azure.Security.KeyVault.Keys` / `Azure.Identity` (the remembered-credential KEK envelope, `IKeyEnvelope`) + `Anthropic` (`AnthropicBatchClient : ILanguageModelBatchClient`, the translation pipeline's Batch API adapter — reports itself unconfigured and stays inert without `ClaudeApi:ApiKey`) | ASP.NET, and `Microsoft.Extensions.Http` — `DevTooling/` reads the live site's `api/v2` on a plain `HttpClient` it owns, because a factory client carries ServiceDefaults' 30-second resilience timeout and a bulk download outlives it. |
-| `ScoreTracker.Web` | + `MudBlazor`, OAuth providers, `Swashbuckle`, MassTransit DI, `Hangfire.AspNetCore`, `Hangfire.SqlServer` | EF Core directly (must go through ports). |
-| Vertical assemblies: `ScoreTracker.ScoreLedger`, `ScoreTracker.OfficialMirror`, `ScoreTracker.Catalog`, `ScoreTracker.Randomizer`, `ScoreTracker.ChartIntelligence`, `ScoreTracker.ChartComments`, `ScoreTracker.Translations`, `ScoreTracker.WeeklyChallenge`, `ScoreTracker.EventCompetition`, `ScoreTracker.Communities`, `ScoreTracker.CommunityTools`, `ScoreTracker.PlayerProgress`, `ScoreTracker.Identity`, `ScoreTracker.Seasons`, `ScoreTracker.Rivals`, `ScoreTracker.HomePage` (WeeklyChallenge is the template) | `MediatR`, `MassTransit.Abstractions` (+ full `MassTransit` for verticals with bus consumers — `IRegistrationConfigurator`, used by the `AddXxxConsumers` hooks, lives in the full package), `Microsoft.Extensions.DependencyInjection.Abstractions`, `Microsoft.Extensions.Caching.Memory`; `OfficialMirror` additionally `Microsoft.Extensions.Http` + `HtmlAgilityPack` (the PiuGame ACL), and `CommunityTools` additionally `Microsoft.Extensions.Http` (its own typed outbound webhook client — same exemption, a vertical that talks to a remote owns its client); `ChartComments` adds nothing new to the solution, and additionally references `Communities` + `CommunityTools` for the audience list and the link allowlist, and `Translations` for the pipeline contracts and the link-marker convention (Translations references nothing back); `ScoreLedger` additionally references `Seasons` for the backfill event it consumes (Seasons references nothing back) (+ project refs `Domain`, `Data` transitionally for the shared DbContext; only `Randomizer` and `OfficialMirror` still ref `Application` transitionally (`GetRandomChartsQuery`, `GetPhoenixRecordsQuery` — unpinning each is a move, not a deletion; see Known divergences); cross-vertical reads go through published ports (`IScoreReader`, `IPlayerStatsReader`, `ITitleRepository`, `IUserReader`, `IPlayerVisibilityReader` — who may look at whom, implemented in Rivals for now, see VISIBLE-002), never SQL joins; a Domain port breaks a cycle the other way — `ISessionDeliveryClient` is how OfficialMirror hands a piugame session to CommunityTools) | Everything else. Only `Contracts/` and `Wiring/` namespaces may be public (arch-test enforced, `VerticalBoundaryTests`); EF entities and internal domain types never cross the boundary. Verticals must not be referenced by `Application` (cycles through `Data → Application`). **MassTransit's `AddConsumers` scan skips internal types** — verticals with bus consumers expose an `AddXxxConsumers(IRegistrationConfigurator)` hook, listed in `CompositionRoot.VerticalConsumers.AddAll`, which `Program.cs`'s `AddMassTransit` block and the tripwire test (`AccountPurgeCoverageTests.MassTransitResolvesEveryVerticalConsumer`) both call. |
-| `ScoreTracker.CompositionRoot` | DI extensions only (+ `Microsoft.EntityFrameworkCore.Design`, private, for the design-time factory) | Business logic. |
-| `ScoreTracker.Tests` | + `xunit`, `Moq` | Other doubling libraries (see Test conventions). References `ScoreTracker.Application` (for handler tests), `ScoreTracker.Data` (for parser approval tests against `PiuGameApi`) and `ScoreTracker.CompositionRoot` (the vertical lists the ratchets read). Does not reference `ScoreTracker.Web`. |
-| `ScoreTracker.Tests.Api` | + `xunit`, `Moq` | One of the three sanctioned `ScoreTracker.Web`-referencing test projects — it pins the public API wire shapes, which live in Web's controllers/DTOs. Same doubling rules as `ScoreTracker.Tests`. |
-| `ScoreTracker.Tests.Components` | + `xunit`, `Moq`, `bunit` | The second sanctioned `ScoreTracker.Web`-referencing test project — bUnit renders Blazor components with mocked data (owner directive: lowest test granularity possible; component behavior belongs here, not in Playwright). Fast suite, no Docker. |
-| `ScoreTracker.Tests.Integration` | + `xunit`, `Moq`, `Testcontainers.MsSql`, `Respawn`, `WireMock.Net` (a real HTTP listener is a real dependency — the outbound webhook client's whole job is classifying what a remote did back) | Mocking the port whose implementation is the subject of the test (e.g., do not mock `IPhoenixRecordRepository` when testing `EFPhoenixRecordsRepository`). Mocking incidental collaborator ports for setup — or `IPiuGameApi`-style external clients in slice tests — is fine. |
-| `ScoreTracker.Tests.E2E` | + `xunit`, `Microsoft.AspNetCore.Mvc.Testing`, `Microsoft.Playwright`, `WireMock.Net`, `Testcontainers.MsSql`, `Respawn` | The third sanctioned `ScoreTracker.Web`-referencing test project — it hosts the real app on Kestrel. No Moq: external boundaries are stubbed at the wire (WireMock for the PIU site) or with a hand-rolled DI fake (`FakeFileUploadClient` for Azure blob, the one boundary a wire stub can't cover). Seed data goes in via raw DbContext/SQL, never through repositories. |
-| `ScoreTracker.ExplorationTests` | + `xunit`, `Moq`, `Anthropic` (the translation workbench keeps the only implementation of the synchronous `ILanguageModelClient` port — never registered in the app; the shipping path is `Data`'s `ILanguageModelBatchClient` adapter, which parks itself without a `ClaudeApi:ApiKey`, so spending a metered token requires configuration, never just code) (no Testcontainers/Respawn — talks to real external sites, not an ephemeral DB); references `CompositionRoot` + `OfficialMirror` (direct, for the internal `PiuGameApi`) + the verticals | The manual-only crawl/download/formula workbench (see the commands section). It talks to real remote systems, so it is **read-only by default** — a run mutates a remote (POST/PUT/DELETE) only when the owner explicitly asks; the Discord canary posting to the owner's own lab channel is the one standing exception. Never CI, never a feature guarantee. Grant it `InternalsVisibleTo` from a vertical only when a probe genuinely needs an internal type (currently `OfficialMirror`, and `Translations` — the workbench's synchronous probe handler lives HERE, not in the vertical, because its `ILanguageModelClient` dependency has no shipping implementation and a vertical-resident handler fails app-startup DI validation; it reads the vertical's internal prompts so the probe and batch paths cannot drift). |
+### Messages
 
-Adding a package outside its allowed layer is a violation. Adding a project reference that isn't in the graph above is a violation.
+- **Queries are `*Query : IQuery<T>`, commands `*Command`, events past-tense `*Event`.** Folder, name and interface must agree (`MessageTaxonomyTests`).
+- **Pages, components and controllers go through `IMediator` only:** no repository, DbContext or HttpClient.
+- **A bus message is rebuilt from JSON.** A value type that keeps its value in a private field needs a `[JsonConverter]` on the type itself, or it arrives empty with no error (`BusMessageSerializationTests`).
+- **A recurring job** is one method on `RecurringJobRunner` that publishes one message, plus its `AddOrUpdate` line in `Program.cs`. Times are UTC, Hangfire is the only scheduler, and `PreventRecurringJobs` parks every job. The spec that covers the work claims the job.
 
-### Use case dispatch
+### Ports
 
-- **Message taxonomy — folder + name + interface distinguish the kinds** (arch-test enforced, `MessageTaxonomyTests`):
-  - **Queries** — `*Query` records implementing `IQuery<T>` (`ScoreTracker.SharedKernel.Messaging`), in `Application/Queries/` or a vertical's `Contracts/Queries/`. Read-only; never travel the bus.
-  - **Commands (MediatR)** — `*Command` records implementing `IRequest`/`IRequest<T>`, in `Application/Commands/` or a vertical's `Contracts/Commands/`.
-  - **Commands (bus triggers)** — `*Command` plain records (not `IRequest`) in `Application/Messages/`, published via `IBus` by `RecurringJobRunner`/admin pages. Imperative by design — do not rename to past-tense or move to `Domain/Events/`.
-  - **Events** — `*Event` past-tense fact records (never `IRequest`) in `Domain/Events/` (bus), `Application/Events/` (`INotification`), or a vertical's `Contracts/Events/` (bus; publishing vertical owns the event once no Application consumer remains).
-  - Handlers are `IRequestHandler<,>` / `IConsumer<>` implementations in `Application/Handlers/` or vertical `Application/` folders.
-- **Razor pages, Blazor components, and MVC controllers dispatch exclusively via `IMediator`.** No `DbContext`, repository, or `HttpClient` is injected into Web code. (Exception: `Accessors/` types in Web that *implement* Domain ports.)
-- Background work is published over `IBus.Publish(...)` — past-tense **facts** from `Domain/Events/` or vertical `Contracts/Events/`; imperative **trigger messages** from `Application/Messages/`. In-process notifications use `IMediator.Publish(INotification)`.
-- **A bus message must survive a JSON round trip** (arch-test enforced, `BusMessageSerializationTests`). The in-memory transport is still a transport: MassTransit serializes every published message with its OWN System.Text.Json options, which have never heard of our value types. A value type that hides its payload in a private field and exposes no public member writes `{}` and comes back `default` — no exception, no warning, and the rest of the message arrives intact so the consumer looks healthy. That is how the Daily Step Discord card printed every finished placement as a 0-point F for seven weeks (`DailyStepResult.Score`), and how `CommunityDeletedEvent` handed ChartComments an archive of unnamable clubs. The fix is a `[JsonConverter]` **on the type**, the way `RedactedString` always did it — the converter travels with the type instead of waiting to be registered in someone's options bag. `Name`, `PhoenixScore`, `Rating` and `LevelBucket` carry theirs now; a new opaque value type needs one before it can ride a message. Registering a converter in `Program.cs` is not a substitute: nothing outside ASP.NET reads that options bag.
-- **Recurring scheduled work uses Hangfire** with SQL Server storage (auto-created `HangFire` schema, durable across restarts). Each recurring job is a one-line `IBus.Publish(...)` on `RecurringJobRunner` ([RecurringJobRunner.cs](ScoreTracker/ScoreTracker/HostedServices/RecurringJobRunner.cs)); registrations live in [Program.cs](ScoreTracker/ScoreTracker/Program.cs) via `RecurringJob.AddOrUpdate<RecurringJobRunner>(...)`. Cron expressions are UTC. Do not introduce a second scheduler library; do not reintroduce hosted-timer / self-rescheduling-bus patterns. The Hangfire dashboard is mounted at `/hangfire` and gated on `User.IsAdmin` via [HangfireDashboardAuthorization.cs](ScoreTracker/ScoreTracker/Security/HangfireDashboardAuthorization.cs). Adding a new recurring job = a method on `RecurringJobRunner` + one `RecurringJob.AddOrUpdate` line + a row in [docs/SCHEDULED-JOBS.md](docs/SCHEDULED-JOBS.md). The `PreventRecurringJobs` config flag, when `true`, parks every job on a yearly Jan-1 cron (`0 0 1 1 *`) instead of its real cadence — so they stay visible in the `/hangfire` dashboard for manual **Trigger now** without auto-firing during local dev/E2E.
-
-### Ports and abstractions
-
-- All external boundaries (persistence, HTTP, blob, email, Discord) cross via Domain ports. Naming: `I*Repository`, `I*Client`, `I*Accessor`.
-- Shared ports live in `ScoreTracker.Domain.SecondaryPorts/`; vertical-internal ports live inside the vertical.
-- EF-backed implementations: `EF<Port>` in `ScoreTracker.Data.Repositories/` or the owning vertical's `Infrastructure/` (e.g. `EFUserRepository : IUserRepository`). **One implementation per port.**
-- Non-EF integrations: concrete types in `ScoreTracker.Data.Clients/` and `ScoreTracker.Data.Apis/`.
-- DI wiring: `CompositionRoot.RegistrationExtensions.AddInfrastructure` reflects over `ScoreTracker.Data` types and binds every `Domain.SecondaryPorts.*` interface they implement as **transient by default**. `IBotClient` is the only singleton. Adding a port = no DI wiring needed if the implementation lives in `Data` and follows naming. Other lifetimes require an explicit registration. Vertical services register through their `AddXxx()` hooks.
-- Cross-cutting Web-bound ports (`HttpContextUserAccessor : ICurrentUserAccessor`, `DateTimeOffsetAccessor : IDateTimeOffsetAccessor`) live in `ScoreTracker.Web.Accessors/` because they depend on ASP.NET.
+- `I*Repository`, `I*Client`, `I*Accessor`. Shared ones live in `Domain.SecondaryPorts`, a vertical's own inside it. One implementation each; the EF one is `EF<Port>`.
+- **A port implemented in `Data` registers itself,** as transient. Anything else is registered by hand. One that needs ASP.NET lives in `Web/Accessors/`.
 
 ### Cache keys
 
-- **A memory-cache key that names a mix is built by `CacheKeys`** (`ScoreTracker.SharedKernel.Caching`), never spelled at the call site (arch-test enforced, `CacheKeyTests`: a shrink-only allowlist for hand-spelled keys, and a `Mix` key whose parts name a player fails outright — it is a `Viewer` key by the builder's own contract). Two entry points say what the cached object is: `CacheKeys.Mix(owner, mix, parts…)` for a community projection or a catalog fact that must never vary by who is looking (tier lists, cohorts, verdicts, baselines, boards), and `CacheKeys.Viewer(owner, mix, season, parts…)` for an object that depends on the viewer's own scores or on chart levels (a player's best scores, a `PlayerStats` row, the per-mix chart dictionary, a PUMBILITY projection). `Viewer` carries the season as a required parameter (`SeasonId.AllTime` = 0 until a seasonal reader exists), so the classification is the decision, made once at the key, and no caller can forget the view. A vertical may keep a local builder for its eviction pairs (`LedgerCacheKeys`, `OfficialCacheKeys`) as long as it builds through `CacheKeys`. The reason this is a ratchet and not a convention: a key that forgets the view serves one viewer's numbers to the next with no error anywhere.
+- A cache key that names a mix comes from `CacheKeys`: `Mix` when everyone gets the same answer, `Viewer` when it depends on who's looking (`CacheKeyTests`). The wrong one shows a player someone else's numbers, with no error.
 
-### API list parameters
+### The public API
 
-- **A v2 parameter that takes several values reads them through `Picks`** (`Controllers/Api/V2/Picks.cs`): a comma list or the parameter repeated, read as a **union** — a row matches any value named — with names matched case-insensitively, a number never a name, an unknown name a 400 problem document, and an empty value no filter. Never `Enum.TryParse` a request value: it merges a comma list into one bitwise value (`Single,Double` reads as `Double`, `ShortCut,FullSong` as `Remix`) and accepts any number, so the caller gets a quietly wrong answer instead of an error. v1 (`api/*`) is frozen and keeps its old parsing.
+- `api/*` (v1) is frozen. A v2 parameter that takes several values reads them through `Picks`, never `Enum.TryParse`, which quietly merges two values into a wrong one.
 
 ### Domain models
 
-- `sealed record` is the default for entities and value-shaped types.
-- Most models are intentionally lean (e.g. `User`, `Song`, `Chart` are property bags). Rich behavior is acceptable when invariants demand it — `TournamentSession` is the reference example (`Approve`, `AddPhoto`, `RemovePhoto`, `SetVerificationType` enforce the approval flow).
-- **Value-type construction**: immutable structs/records with `static <Type> From(<input>)` factories that throw a domain exception on invalid input. Implicit conversions from primitives may delegate to `From`. Reference: [Name.cs](ScoreTracker/ScoreTracker.SharedKernel/ValueTypes/Name.cs). Bypassing `From` is a violation.
-- Domain exceptions live in `Domain/Exceptions/` and inherit a domain base (e.g. `InvalidNameException`).
-- **A mix is a profile row.** `MixProfiles.For(mix)` (SharedKernel `Enums/MixProfile.cs`) answers what a mix is — scoring model, grade ladder, award set, official site, platform, lifebar, art set, the features it can honestly offer — and `UsesLegacyScoring()`, the `MixCapabilities` flags and the grade-floor lookups read it. Never add a `mix == MixEnum.X` or `is not (Phoenix or Phoenix2)` branch to answer one of those questions; ask the profile, or add a field to it. A new mix is a profile row, an enum value, a `MixIds` Guid and a `scores.Mix` row. `ScoringConfiguration.PumbilityScoring(mix)` throws for a mix without a formula on purpose — gate its callers on `HasPumbility()`. **Which PUMBILITY rules a mix plays by is the profile's `Pumbility` (`PumbilityRules`)**: a PUMBILITY question Phoenix 2 answers differently from Phoenix — plates priced, the Singles/Doubles pools as boards of their own, the gem levels, PUMBILITY peers — asks `UsesPhoenix2Pumbility()`, never `mix == Phoenix2`, and a pool's doubles are `ChartTypeCategory.Double.TypeOn(mix)` (`PumbilityPools.TypesOn`), never `ChartType.Double` by name; a feature that belongs to Phoenix 2 the mix (Hardmode, seasons, the official boards) keeps asking its own capability.
-- **MediatR is deliberately permitted in `ScoreTracker.Domain`** (with `Logging.Abstractions`); any other outside dependency in Domain is a violation.
-- **"Saga" is a feature-grouped class, not a state machine** — one MassTransit `IConsumer<>` plus related MediatR handlers for a feature. Never a `MassTransitStateMachine`.
+- `sealed record` by default. A value type is made by `From(...)`, which throws a domain exception.
+- **What a mix is comes from its profile,** `MixProfiles.For(mix)`: scoring, grades, plates, official site, platform. Never branch on `mix == ...` to answer one of those; add a field. Ask `UsesPhoenix2Pumbility()` for Phoenix 2's PUMBILITY rules, `HasPumbility()` before pricing (`PumbilityScoring` throws without it), and `TypeOn(mix)` for what a mix calls its doubles.
+- **A new mix needs four things:** an enum value, a profile, a Guid in `MixIds` and a row in `scores.Mix`.
+- MediatR is allowed in `Domain` on purpose.
 
-### One DbContext
+### The database
 
-- `ChartAttemptDbContext` is the only `DbContext`. Adding a second context requires explicit discussion.
-- Entities owned by an unextracted slice get `DbSet`s on the context. **Entities owned by an extracted vertical live in the vertical** (internal, `<Vertical>/Infrastructure/Entities/`) and are registered via its `IDbModelContribution` in `Wiring/`; the vertical's repositories use `Set<TEntity>()`. Every vertical's contribution must be listed in `CompositionRoot.VerticalModelContributions.All()` — omitting one makes scaffolded migrations silently drop that vertical's tables.
-- Repositories take `IDbContextFactory<ChartAttemptDbContext>` and create scoped contexts.
-- **Season rows hide behind a named global query filter.** The personal-best, player-stats, folder-level and Hardmode entities carry `SeasonId` (`smallint`, 0 = all-time) and a query filter named `AllTime`; every read sees all-time rows unless it drops that filter by name, and `UserDataPurge` drops it always so a deletion crosses seasons. Raw SQL on those tables spells `SeasonId = 0` by hand (arch-test enforced, `SeasonRawSqlTests`: a production string literal naming one of those tables names `SeasonId`, deletes excepted because a delete by user crosses seasons — SEASON-011).
-- Migrations live in `ScoreTracker.Data/Migrations/`. Scaffold from `ScoreTracker.Data` with `dotnet ef migrations add <Name> --startup-project ../ScoreTracker.CompositionRoot` (the design-time factory lives in CompositionRoot so the model includes vertical contributions). **Application**: production applies migrations via the self-contained EF bundle in the deploy pipeline's gated stage; local dev auto-migrates at startup through the AppHost's `AutoMigrate` flag. The app never migrates at startup in production — it only logs pending-migration drift.
-- New tables get a row in [docs/DATABASE-SCHEMA.md](docs/DATABASE-SCHEMA.md).
-- **Tables are never dropped — they are archived** (owner standard, 2026-07-27). When a feature is deleted, its EF entity and `ToTable` line go, but the rows stay queryable: the scaffolded migration's `DropTable` is hand-replaced with `ALTER SCHEMA archive TRANSFER scores.<Table>`. A revived feature then starts from real data instead of nothing. `archive` is the **only** sanctioned destination — the `back` / `bup` / `books` / `smx` schemas are unrelated legacy artifacts, and the older `*_archived`-suffix-in-`scores` convention is superseded. Archived tables move to the "Archived" section of [docs/DATABASE-SCHEMA.md](docs/DATABASE-SCHEMA.md) rather than being deleted from it.
-- **Never edit an applied migration** (or its `.Designer.cs`). `__EFMigrationsHistory` says it already ran, so an edit changes nothing in production while silently altering every build-from-scratch environment (Testcontainers integration, E2E, fresh dev DBs) that replays the chain. Schema changes are always a **new** migration; hand-editing that new, unapplied migration is normal. `ChartAttemptDbContextModelSnapshot.cs` is the one snapshot that regenerates.
+- **One DbContext,** `ChartAttemptDbContext`. A vertical's tables live in the vertical and join it through `IDbModelContribution`, listed in `VerticalModelContributions.All()`. Leave one out and the next migration drops its tables.
+- Repositories take `IDbContextFactory` and make a context per call.
+- **Season rows hide behind the `AllTime` filter.** Raw SQL on those tables says `SeasonId = 0` itself (`SeasonRawSqlTests`).
+- **New migration:** from `ScoreTracker.Data`, `dotnet ef migrations add <Name> --startup-project ../ScoreTracker.CompositionRoot`. Never edit one that has run. Production applies them in the deploy; the app never does.
+- **Tables are never dropped.** Replace the generated `DropTable` with `ALTER SCHEMA archive TRANSFER scores.<Table>`. No other old schema is a place for them.
+- **An enum saved by name** must fit its column: a longer name needs a wider one.
+- **A table that names a user** is deleted with the account, or says why not (`AccountPurgeCoverageTests`). With two user columns, `[PurgeKey]` says which one owns the row.
 
 ### Comments
 
-- **The code carries no comments** (owner, 2026-11-23; arch-test enforced, `CodeCarriesNoCommentsTests`). What a feature must do is its spec in `docs/specs/`, and the test that proves a rule names it with `[Trait("Verifies", "<ID>")]` ([docs/SPECS.md](docs/SPECS.md)); a comment beside the code is a third copy that nothing checks, and it drifts. Two kinds stay because something reads them: the `///` docs Swagger prints for the public API (Web's `Controllers/`, `Dtos/` and `Swagger/`) and the architecture tests' class docs, which state each ratchet's rule. A rule worth writing down goes in the spec; a hazard worth guarding goes in a test. The ratchet reads the whole tree, so add none anywhere; EF migrations, generated files and vendored libraries are out of its reach.
+- **The code carries none** (`CodeCarriesNoCommentsTests`). Two kinds stay: `///` on the public API, which Swagger prints, and the architecture tests' own texts. A rule goes in a spec, a trap goes in a test.
+
+### Old traps
+
+Each is a mistake that gives no error, and no test or spec holds it.
+
+- **Every call names its mix.** Many still default to Phoenix 1, so a forgotten one answers for the wrong game.
+- **A score's source is only a label.** Typed, uploaded, tool and imported scores take the same path.
+- **A field that means the wrong thing is redefined,** never given a twin beside it.
+- **Imported history is never deleted.** Filter it when reading.
+- **Every SQL statement costs about 30 ms in production,** because the app and the database are in different regions. Count statements before reading query plans.
+- **Two indexes on the same columns both need a name,** or the next migration drops the first.
+- **SQL run through `ExecuteSqlRaw` can't hold a literal `{`.** Pass JSON as a parameter.
+- **Writing to the cache always passes an expiry.** Without one the entry never leaves.
+- **Never read the play history off `ScoreImportCompletedEvent`:** it fires before the plays are saved.
+- **`cond ? null : name` throws.** Cast to `(Name?)`.
+- **Live pages don't prerender.** A page search engines need is a static one, and going to one from code passes `forceLoad: true`.
+- **A panel that saves tells its page to reload,** and a test renders the two together.
+
+### Known gaps
+
+Accepted, so don't report them, and don't add to them:
+
+- `Data` references `Application`, and so do Randomizer and OfficialMirror. Each ends by moving a query into its vertical, not by deleting it.
+- Twelve files in `Web` still inject a repository.
 
 ## UI conventions
 
-The machine-enforceable subset of [docs/UX-GUIDELINES.md](docs/UX-GUIDELINES.md):
+[docs/UX-GUIDELINES.md](docs/UX-GUIDELINES.md) has the rules and the reasons. These break the build, or are easy to miss:
 
-- **No color literals in `Pages/`, `Components/`, or `Shared/`** — no hex strings, no MudBlazor `Colors.*` constants (arch-test enforced, `UiColorTokenTests`, shrink-only allowlist). A brand color belongs in a `MixPalette` (`Services/Theming/MixThemes.cs`); a color that carries data meaning belongs in a semantic token group with a `ThemeScales` accessor. Markup reads `var(--mix-*/--rarity-*/--diff-*/--plate-*/--slot-*/--judg-*/--life-*)`. The judgment (`--judg-*`) and lifebar-zone (`--life-*`) groups are mix-invariant like the alert colors — a MISS reads as a miss in every theme.
-- **Theme resolution**: `/Account` override → selected mix → Phoenix; dark-only (both Mud palettes deliberately identical). `MixThemes` is the single source: it builds the `MudTheme` and emits the CSS custom properties.
-- **Two semantic ramps, fixed meaning, per-mix hues**: rarity (grey → silver → emerald → gold → sapphire → prism; never red; the printed standing carries the ordering) and difficulty (`TierListCategory` green→red). Consumers call `ThemeScales.RarityStyle/BandFor/DifficultyColor/PlateColor/SlotColor` — never re-implement band cutoffs. **A player's own score is colored by `ThemeScales.ScoreStyle`** through the `PeerScore` component — the player picks the peer sources and one of nine color systems on `/Account`, and **glow is one threshold rule (Perfect Games · Top N places · Top N% · under N points from the next grade · the last N% of a grade · Off) at one strength — the grade rules alone may brighten the closer a score gets to its next grade, never the peer rules** (PEERS-016 to PEERS-018); the `--classic-*` and per-mix `--hue-*` token groups exist only for that façade. Legacy difficulty chips (`--slot-*`, pre-Exceed slots/HDB/levelled co-ops) render as CSS, never image bubbles, and never borrow the difficulty ramp — old scales don't translate.
-- **One concept, one component**: `DifficultyBubble`, `LetterGradeIcon`, `ScoreBreakdown`, `UserLabel`. New visual concept = new shared component in `Components/`.
-- **Density**: the Comfortable/Compact/Table preference persists **per page** via `Density__<Page>` UiSettings keys (landed with the tier-list overhaul; `Universal__Density` was retired unshipped). The three sanctioned modes are fixed — never invent a fourth.
-- **Localization**: every UI string goes through `L[…]`; new keys land in **all** locales in the same pass, **inserted in alphabetical position, never appended at the end** (arch-test enforced, `ResxKeysAreStoredAlphabetically`, `OrdinalIgnoreCase` — which also keeps `Min` adjacent to `{0} min` instead of a whole uppercase range apart). Appending put every branch's new keys on the same few lines before `</root>`, and a resx conflict there resolves badly: each side's last element is closed by the *shared* `</data>` after the conflict, so keeping both halves leaves an element unterminated. New keys follow each `docs/LOCALIZATION-<locale>.md` glossary (Mix: ko `시리즈`, ja `バージョン`, es/pt `versión`/`versão`, fr/it `Mix`). **Two keys must never differ only by case** (arch-test enforced, `LocalizationKeyTests`): MSBuild's `GenerateResource` deduplicates resx names *case-insensitively*, first-wins, and drops the loser from the compiled satellite entirely (MSB3568 "ignored"), so the second spelling resolves to nothing and every non-English locale silently renders English — while English looks perfect throughout, because the key text *is* the English copy. Reuse the existing casing, and when one label genuinely needs two registers (a column header vs. an inline phrase), give the inline one a placeholder key (`rank #{0}`, `{0} min`) rather than a case variant. The same ratchet checks every locale covers the same key set as `en-US` — **including `en-ZW`**, the Murloc joke locale, which reached full parity on 2026-07-28 and is no longer exempt. Murloc has its own ratchet too (`MurlocValuesUseOnlyTheMurlocAlphabet`): every value is built from the letters `a b g l m o p r u` and nothing else, because every batch that wrote it without a rule reached for vowel-mangled English (`Srglrch`, `Blrrgk`) or left the English untouched. Acronyms, `{0}` placeholders and a protected proper-noun list are exempt; the syllable inventory and term mappings live in [docs/LOCALIZATION-en-ZW.md](docs/LOCALIZATION-en-ZW.md).
-- **Stylesheets and scripts ship under content-hashed names** (arch-test enforced, `StaticAssetVersioningTests`). A `<link>`/`<script>` for app-owned CSS/JS reads `@Assets["css/site.css"]`, never a raw `/css/site.css` and never a hand-bumped `?v=3` — `MapStaticAssets` publishes the hashed name, so a release that changes a file changes its URL and no browser can serve the old one back. ES modules pulled in through `JSRuntime` `"import"` need no call-site change: `<ImportMap />` in `App.razor` rewrites the specifier. Two exemptions: `_framework/blazor.web.js` (the framework versions its own boot script), and **Razor Pages (`.cshtml`), where `@Assets` does not exist** — its collection is component-endpoint state, not a DI service, so injecting it 500s the page; those use `asp-append-version="true"`. See [docs/TECHNOLOGIES.md](docs/TECHNOLOGIES.md).
-- **PUMBILITY is never rounded below the presentation layer** (arch-test enforced, `PumbilityPrecisionTests`, empty allowlist). A pool is fifty per-chart values that each carry a real fraction, so a value rounded early compounds its error and two surfaces that round at different points disagree about the same account — which is exactly how a session card came to read 17,195 while `/Pumbility` read 17,173. Doubles travel to the razor; there, **decimals are a PUMBILITY-section feature, not a sitewide one** (owner, 2026-08-09, reversing a one-day-old sitewide rule that cost layout everywhere): a pool total renders `ToString("N2")` on `/Pumbility`, `/Pumbility/Pool` and `/Pumbility/Phoenix1` — along with each chart's contribution there — and `ToString("N0")` on every other surface (one exception inside the section: the singles/doubles bars on the Breakdown card print whole, owner 2026-09-05, because the segment is too narrow for decimals). A **gain** goes through `PumbilityFormat.Gain` or the `PumbilityDelta` component anywhere (whole at 10+, one decimal 1–10, two below 1, **truncated** at every rung and on the magnitude so a loss is not overstated either), and a **threshold** stays `N0` because it is an authored round number rather than a measurement. The Official Leaderboards pages keep their pre-existing `N2` — they quote piugame's own board. Storage is `float`. `Rating` is int-backed and is therefore never the type for a pool — `TotalRating` keeps it because the lifetime sum is not a pool.
-- **A live input binds with `@bind`, never `value="@x"` beside `@oninput`** (arch-test enforced, `LiveValueWriteBackTests`, empty allowlist). The hand-rolled pair writes each keystroke's value back one round trip late, over whatever was typed since — the chart comment box lost keys on the live site that way, and localhost never shows it. A text field takes `@bind="x" @bind:event="oninput"`; a slider takes the `RangeSlider` pattern (UX rule 12).
-- **No raw exception text outside `Pages/Admin/`** (arch-test enforced, `DiagnosticExposureTests`). Stack traces, framework error strings, and failed-job internals are maintainer data — they belong in the log and on an admin page, never on a player's screen or in an API response. What a user sees is a localized sentence they can act on; a **domain** exception's message is written to be exactly that and stays allowed. Contracts that carry raw exception text (`ImportRunRecord`, `GetImportRunsQuery`) are listed in the ratchet — add to that list when a new one appears. The maker-facing tool console is not an exception to this: a failed delivery reports a **closed vocabulary** (`Timeout`, `DnsFailure`, `TlsFailure`, `ClientError`, `ServerError`, `InvalidResponse`) plus the remote's own status code and body snippet, which is what a maker can act on and says nothing about our internals.
-- **A masked field declares its password-manager posture** (arch-test enforced, `PasswordFieldAutofillTests`). MudTextField emits no `name`/`autocomplete` on its own, so every `InputType.Password` field carries a `PasswordManagerHints` bundle (Web `Services/`) in `UserAttributes`: piugame credential fields take `PiuGameUsername`/`PiuGamePassword` — shared values, never per-page copies, so the entry a manager saves on one surface fills all of them — and masked secrets/tokens take `NotALogin` (`autocomplete="off"`). No `<form>` wrapper on circuit-rendered surfaces (an action-less form makes Enter navigate); see UX rule 14.
-- **A PIUGame session is never written down** (arch-test enforced, `SessionModeNeverPersistsBodyTests`). An implementation of `ISessionDeliveryClient` must have no constructor or field dependency on anything that stores a delivery, and no `CommunityTools` entity may carry a `RedactedString` or a column named for a session. `RedactedString` is not protection at the persistence boundary — it masks `ToString()` but its JSON converter round-trips the real value, so serializing one into a table stores the credential in plaintext past a type that looks like it is guarding you. A conditional is not an acceptable fix for either half; removing the dependency is.
+- **No color literals** in `Pages/`, `Components/` or `Shared/`: use the theme's tokens or `ThemeScales` (`UiColorTokenTests`).
+- **One concept, one component:** `DifficultyBubble`, `LetterGradeIcon`, `ScoreBreakdown`, `PeerScore`, `UserLabel`. A new concept gets a new shared one.
+- **Three densities,** Comfortable, Compact and Table, remembered per page as `Density__<Page>`. Never a fourth.
+- **Every text goes through `L[...]`.** What goes live lands in all nine languages, in alphabetical place (`LocalizationKeyTests`).
+- **Stylesheets and scripts** load through `@Assets["..."]`. A Razor Page uses `asp-append-version` instead (`StaticAssetVersioningTests`).
+- **PUMBILITY is rounded only on screen** (`PumbilityPrecisionTests`).
+- **A live text box uses `@bind`,** never `value` beside `@oninput`, which loses keystrokes on the real site and never on localhost (`LiveValueWriteBackTests`).
+- **No raw error text outside `Pages/Admin/`** (`DiagnosticExposureTests`).
+- **A masked field tells password managers what it is,** through `PasswordManagerHints` (`PasswordFieldAutofillTests`).
+- **A piugame session is never saved** (`SessionModeNeverPersistsBodyTests`). `RedactedString` doesn't protect one: it hides the value on screen and saves the real one.
 
-## Test conventions
+## Tests
 
-See [docs/HOW-TO-TEST.md](docs/HOW-TO-TEST.md) for the philosophy; these are the agent-facing specifics.
-
-### Frameworks and doubles
-
-- **xUnit `2.9.3` + Moq `4.20.72`.** Do not introduce alternative double libraries (`FakeItEasy`, `NSubstitute`, `AutoFixture`) without explicit approval.
-- Unit and component tests live in `ScoreTracker.Tests/`, mirroring source by namespace. Real-dependency integration tests live in `ScoreTracker.Tests.Integration/` (Testcontainers.MsSql + Respawn).
-- **Double vocabulary**: Dummy / Stub / Fake / Spy / Mock / Simulator — talk about the *role*, not the library type. A `Mock<T>` set up only with `ReturnsAsync` and never `Verify`'d is a *stub*; a `Mock<T>` whose `Verify` calls are the assertion is a *mock*; `FakeDateTime.At(...)` returns a stub even though it's named "fake."
-
-### Test categorization
-
-**Folder-as-tag**: each test project's path (and subfolders within) encodes the classification. Per-test `[Trait]` attributes are not used and not required when adding a test to an existing folder. The one exception is `[Trait("Verifies", "<ID>")]`, which names the spec requirement a test proves ([docs/SPECS.md](docs/SPECS.md#tests-name-what-they-verify)).
-
-| Folder | Layer | Size | Dependency mode |
-|---|---|---|---|
-| `ScoreTracker.Tests/DomainTests/` | Unit | Small | None (rare test double for clock/RNG seams) |
-| `ScoreTracker.Tests/ApplicationTests/` | Component | Small | Test doubles (mocked ports) |
-| `ScoreTracker.Tests/ArchitectureTests/` | Unit (ratchets — rules are added, never removed) | Small | None |
-| `ScoreTracker.Tests.Api/` | Approval (API wire shape) | Small | Test doubles |
-| `ScoreTracker.Tests.Components/` | Component (Blazor rendering/behavior, bUnit) | Small | Test doubles (mocked services + data) |
-| `ScoreTracker.Tests.Integration/` | Integration | Medium | Ephemeral infra (SQL Server via Testcontainers). Pure real-DB repository/migration tests — the live-site and Discord-canary subfolders moved to `ScoreTracker.ExplorationTests` |
-| `ScoreTracker.Tests.E2E/` | E2E (critical workflows) | Large | Ephemeral infra (SQL Server, Kestrel-hosted app, WireMock PIU stub, headless Chromium) |
-| `ScoreTracker.ExplorationTests/` | Exploration (manual only — never CI, never a feature guarantee) | — | Real external systems (live PIU crawl, real Discord, a populated prod-synced database). Config-gated, skips unless secrets set; the probes that spend or post also skip unless `PIU_EXPLORE` names their area. `LiveSite/` + `DiscordCanary/` + `Catalog/` + `Translations/` (the one that spends money). Read-only by default; mutate only on the owner's explicit ask |
-
-PR gate: the fast suites (`ScoreTracker.Tests`, `ScoreTracker.Tests.Api`, `ScoreTracker.Tests.Components`) run without Docker; the integration and E2E suites need Docker. CI runs the fast ones on every PR, and the other two when the change could break what they cover.
-
-**A ratchet that reads source finds the repo and walks it through `SourceTree`** (`ScoreTracker.Tests/ArchitectureTests/SourceTree.cs`): `RepoRoot`, `SolutionRoot`, and `Files()`, a walk that skips `.git/`, `.claude/`, `bin/` and `obj/` judged on the repo-relative path — a filter on the absolute path empties every scan inside a worktree under `.claude/worktrees/`. It is the one way from now on; the older private `FindSolutionRoot` copies move to it when their files are next touched.
-
-**A new ratchet lands at zero.** The PR that adds it fixes every violation it finds, or the ratchet covers only code that already follows its rule; it never lands with a list of offenders to shrink later. Rules are never removed, so a list that doesn't shrink is permanent. A permanent exemption with its reason (an `Exempt` set) is not such a list.
-
-**UI test granularity ladder (owner directive 2026-07-12)**: always the lowest level that can catch the defect — domain/handler logic in `ScoreTracker.Tests`, component rendering/behavior in `ScoreTracker.Tests.Components` (bUnit, mocked data), Playwright (`Tests.E2E`) only for critical whole-workflow user journeys.
-
-### Unit tests — `DomainTests/`
-
-- **Subjects**: value types, domain services, pure functions, simulators, policies, edge cases.
-- **Naming**: `<TypeName>Tests.cs`, one class per subject. Test method names describe behavior (`ApproveClearsNeedsApprovalAndSnapshotsVerificationType`), not implementation (`CallsRepository`). Natural-language form preferred over a strict `Given_When_Then` template.
-- **Form**: xUnit `[Fact]` / `[Theory]`. Use real domain objects; mocking is the exception, not the default.
-- **No external dependencies** — no Moq usage if avoidable, no DbContext, no HTTP, no time/RNG calls (use the seams below).
-- Reference: [NameTests.cs](ScoreTracker/ScoreTracker.Tests/DomainTests/NameTests.cs).
-
-### Component tests — `ApplicationTests/`
-
-- **Subjects**: MediatR handlers and "Sagas" (feature-grouped consumer + handler classes).
-- **Naming**: `<HandlerOrSaga>Tests.cs`. Test method names describe behavior, not method names.
-- **Pattern** (canonical, follow verbatim):
-  1. Construct a `Mock<TPort>` for each Domain port the handler depends on.
-  2. Construct the real handler with `mock.Object` dependencies.
-  3. Call `handler.Handle(new TCommand(...), CancellationToken.None)`.
-  4. `Assert` on the returned value where applicable.
-  5. `Verify` side-effect calls with `It.Is<T>(predicate)` and `Times.Once` (or appropriate).
-- **Bus assertions**: mock `MassTransit.IBus` and `Verify` `Publish` calls — the publish *is* the observable behavior, so `Verify`-only assertions are appropriate there.
-- Reference: [CreateUserHandlerTests.cs](ScoreTracker/ScoreTracker.Tests/ApplicationTests/CreateUserHandlerTests.cs).
-
-### Test data
-
-- **Builders** live in `ScoreTracker.Tests/TestData/` as `internal sealed class <Type>Builder` with `WithX(...)` methods returning `this`, a terminal `Build()`, and (optionally) an implicit conversion operator to the built type. Sensible defaults for every field. Reference: [UserBuilder.cs](ScoreTracker/ScoreTracker.Tests/TestData/UserBuilder.cs). Add a builder when you find yourself constructing the same type by hand in two tests.
-- **Clock seam**: `IDateTimeOffsetAccessor` (Domain port). In tests, use `FakeDateTime.At(<DateTimeOffset>)` from `TestHelpers/`. **Never call `DateTime.Now`, `DateTimeOffset.Now`, or `*.UtcNow` from Application code or tests.** Arch-test enforced for production code (`NoAmbientClockTests`, no allowance): `ScoreTracker.Application`, `ScoreTracker.Domain`, and every vertical's `Domain/` and `Application/` folders, comment lines skipped; Infrastructure, Web and the tests themselves are outside its scan.
-- **Randomness seam**: `IRandomNumberGenerator` (Domain port). Inject and mock. Do not call `Random.Shared` or `new Random()` from Application code.
-- **bUnit event seam** (arch-test enforced, `BunitEventDispatchTests`, shrink-only allowlist): a `Tests.Components` test that asserts on the result of an event makes itself `async Task` and awaits the dispatch — `await element.ClickAsync(new MouseEventArgs())` / `ChangeAsync` / `InputAsync` — never the synchronous `Click()`/`Change()`/`Input()`. The synchronous helpers **post** the event to the renderer's dispatcher and return without waiting; the test thread is not the dispatcher thread, and xUnit parks one collection per processor on a synchronous test body, so on a many-core box every pool worker is blocked at the pool minimum, the dispatch waits on the thread-injection throttle, and the assertion reads the pre-event render. It fails intermittently and points nowhere near its cause: nothing throws, the markup carries a real `blazor:onclick`, and the component's own state is simply unchanged — check `RenderCount` before hunting for a timer or a debounce, because there usually isn't one. `Tests.Components/ThreadPoolWarmup.cs` raises the pool's worker floor for the assembly, which holds the un-converted backlog at ordinary load; it is a mitigation, not a substitute — past roughly four concurrent copies of the suite the box is CPU-oversubscribed rather than thread-starved and no floor helps.
-- **bUnit service seam**: a `Tests.Components` test stubs a dependency by adding a setup to the mock `ComponentTestBase` already registered — `Mediator`, `CurrentUser` — never by registering its own. bunit freezes the service provider the first time anything resolves from it, and a render does exactly that, so a later `Services.AddSingleton` throws instead of overriding. The exception names the registration line, not the render that closed the provider, which is why it reads as "this test is written wrong" rather than "this ran too late".
-- **IDs**: no formal ID seam yet. Handlers may use `Guid.NewGuid()` only inside Domain factories (e.g. `User(...)`); direct calls in handlers are forbidden by convention. If a handler needs new IDs, introduce an `IGuidGenerator`-style port first.
-
-### Coverage exclusions
-
-- Mark new commands, queries, events, records, exceptions, view projections, and enum-helper static classes with `[ExcludeFromCodeCoverage]`. `GlobalUsings.cs` already exposes `System.Diagnostics.CodeAnalysis`.
-- Excluded folders: `Application/Commands`, `Application/Queries`, `Application/Events`, `Application/Messages`, `Domain/Records`, `Domain/Events`, `Domain/Views`, `Domain/Exceptions`, `Domain/Enums` (helpers only), vertical `Contracts/` records.
-- **Never** exclude code in `Domain/Models`, `Domain/Services`, `Domain/ValueTypes`, or `Application/Handlers` — that's where coverage matters.
-
-### Dependency realism
-
-- **MassTransit in-memory transport is the production transport.** Tests that go through `IBus`/`IConsumer<>` exercise the real transport, not a fake. Do not call a test `Integration` just because it touches the bus.
-- **SQL Server is never replaced** with EF in-memory or SQLite — substitutes can't validate migrations, provider-specific SQL, indexes, constraints, or concurrency, and must not be called real-DB integration tests. Tests in `ScoreTracker.Tests/` mock the repository port; tests in `ScoreTracker.Tests.Integration/` run against a real SQL Server engine provisioned by Testcontainers.MsSql, with Respawn resetting the `scores` schema between tests.
-
-## Known divergences
-
-Deliberate or transitional — read before flagging a violation.
-
-- **Account deletion is ratcheted four ways** (`AccountPurgeCoverageTests`, `ModelContributionRegistrationTests`, `AccountPurgeTests`): every entity with a `*UserId` column is named by some vertical's `UserOwned` manifest or by an exemption carrying its reason; every vertical `IConsumer<>` resolves from the host's real MassTransit registration; every `IDbModelContribution` is listed in `VerticalModelContributions.All()`; and every vertical's purge **runs** against a real migrated database, deleting every row it owns and no row it does not (`Tests.Integration/AccountPurgeTests` — a decoy account holds one probe row per manifest type, so purging a stranger must move nothing; the mocked handler suites cannot catch this, because a mock cannot over-delete). A vertical's purge manifest *is* its implementation — `UserDataPurge` executes the same array — so the two cannot drift. Naming is still not deleting, which is why the fourth exists: the manifest is a type list resolved to a column by convention at run time, so a table can be declared, pass the coverage ratchet, and throw the moment a purge reaches it. An entity carrying more than one Guid `*UserId` must say which one owns the row with `[PurgeKey(nameof(...))]` — the others point at different people (`CommunityMembership.GrantedByUserId` is the admin who granted the seat, not its holder), and purging on one of those deletes their data instead.
-
-- **`ScoreTracker.Data` references `ScoreTracker.Application`.** Onion-direction divergence. Slated for removal — do not lean on it for new code.
-- **`Randomizer` references `Application`** transitionally (`GetRandomChartsQuery` lives there; RandomizerSaga is its handler). This was previously described as gated on the Match-subsystem deletion — that was wrong, and deleting the subsystem (deletions wave 1) did not unpin it: `MatchSaga` was one of five senders and the other four are live (`ChartsController` and three call sites in `ChartRandomizer.razor`). Unpinning means **moving** the query into `Randomizer/Contracts/Queries/` and repointing those callers — a refactor, not a deletion. `DrawRandomChartsQuery` is already the landing pad. Relocated from `Catalog` at the randomizer overhaul — Catalog is clean.
-- **`OfficialMirror` references `Application`** transitionally: its import saga sends `GetPhoenixRecordsQuery`, which stays in Application until its other senders (PlayerProgress-bound sagas) extract — its csproj says the same. Unpinning it is a move, like Randomizer's.
-- **No domain-vs-integration-event distinction.** Single bounded context with an in-memory transport makes the distinction moot today. Revisit if a second bounded context appears.
+Read [docs/HOW-TO-TEST.md](docs/HOW-TO-TEST.md) before writing one. In short: the lowest level that would catch the break; xUnit and Moq and nothing else; SQL Server is never faked; a test that proves a requirement carries `[Trait("Verifies", "<ID>")]`; and a new architecture test starts with nothing breaking it.
