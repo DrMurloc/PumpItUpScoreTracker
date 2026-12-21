@@ -11,6 +11,9 @@ public interface IScoreReader
     Task<IEnumerable<RecordedPhoenixScore>> GetBestScores(MixEnum mix, Guid userId,
         CancellationToken cancellationToken);
 
+    Task<IEnumerable<RecordedPhoenixScore>> GetBestScoresWithGhosts(MixEnum mix, Guid userId,
+        CancellationToken cancellationToken);
+
     Task<IEnumerable<(Guid UserId, RecordedPhoenixScore Record)>> GetScores(MixEnum mix, ChartType chartType,
         DifficultyLevel level, CancellationToken cancellationToken);
 

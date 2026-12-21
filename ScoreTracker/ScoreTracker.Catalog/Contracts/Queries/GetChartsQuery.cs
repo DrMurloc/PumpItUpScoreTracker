@@ -9,6 +9,6 @@ namespace ScoreTracker.Catalog.Contracts.Queries;
 [ExcludeFromCodeCoverage]
 public sealed record GetChartsQuery
 (MixEnum Mix, DifficultyLevel? Level = null, ChartType? Type = null,
-    IEnumerable<Guid>? ChartIds = null) : IQuery<IEnumerable<Chart>>
+    IEnumerable<Guid>? ChartIds = null, bool IncludeGhosts = false) : IQuery<IEnumerable<Chart>>
 {
 }

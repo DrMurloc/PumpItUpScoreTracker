@@ -27,6 +27,7 @@ internal sealed class ChartBuilder
     private int? _playerCountOverride;
     private (string Version, DateOnly? Date, int Order)? _addedIn;
     private (string Version, DateOnly? Date, int Order)? _debut;
+    private bool _isGhost;
 
     public ChartBuilder WithId(Guid id) { _id = id; return this; }
     public ChartBuilder WithSong(Song song) { _song = song; return this; }
@@ -46,9 +47,11 @@ internal sealed class ChartBuilder
     public ChartBuilder WithAddedIn(string version, DateOnly? releaseDate = null, int sortOrder = 10) { _addedIn = (version, releaseDate, sortOrder); return this; }
     public ChartBuilder WithDebut(string version, DateOnly? releaseDate = null, int sortOrder = 10) { _debut = (version, releaseDate, sortOrder); return this; }
 
+    public ChartBuilder AsGhost() { _isGhost = true; return this; }
+
     public Chart Build() => new(_id, _originalMix, _song, _type, _level, _mix,
         _stepArtist, _noteCount, _slot, _playerCountOverride,
-        _addedIn is { } a ? new VersionStamp(_mix, a.Version, a.Date, a.Order) : null, DebutStamp());
+        _addedIn is { } a ? new VersionStamp(_mix, a.Version, a.Date, a.Order) : null, DebutStamp(), _isGhost);
 
     private VersionStamp? DebutStamp()
     {

@@ -51,10 +51,9 @@ internal sealed class EFChartRepository : IChartRepository
     }
 
 
-    public async Task<IEnumerable<Chart>> GetCoOpCharts(MixEnum mix, CancellationToken cancellationToken = default)
+    public Task<IEnumerable<Chart>> GetCoOpCharts(MixEnum mix, CancellationToken cancellationToken = default)
     {
-        var charts = await GetAllCharts(mix, cancellationToken);
-        return charts.Values.Where(c => c.Type == ChartType.CoOp);
+        return GetCharts(mix, type: ChartType.CoOp, cancellationToken: cancellationToken);
     }
 
     private const string VideoCacheKey = $"{nameof(EFChartRepository)}_{nameof(GetChartVideoInformation)}";
@@ -406,14 +405,18 @@ internal sealed class EFChartRepository : IChartRepository
         IEnumerable<Guid>? chartIds = null,
         CancellationToken cancellationToken = default)
     {
+        var charts = await GetChartsWithGhosts(mix, level, type, cancellationToken);
+        if (chartIds == null) return charts.Where(c => !c.IsGhost);
+
+        var chartIdsArray = chartIds.ToArray();
+        return charts.Where(c => chartIdsArray.Contains(c.Id));
+    }
+
+    public async Task<IEnumerable<Chart>> GetChartsWithGhosts(MixEnum mix, DifficultyLevel? level = null,
+        ChartType? type = null, CancellationToken cancellationToken = default)
+    {
         var result =
             (await GetAllCharts(mix, cancellationToken)).Values.AsEnumerable();
-        if (chartIds != null)
-        {
-            var chartIdsArray = chartIds.ToArray();
-            result = result.Where(r => chartIdsArray.Contains(r.Id));
-        }
-
         if (level != null)
         {
             var levelInt = (int)level.Value;

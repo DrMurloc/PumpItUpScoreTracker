@@ -66,7 +66,7 @@ internal static class PlayerHighlightPolicy
 
         foreach (var change in e.Changes)
         {
-            if (!charts.TryGetValue(change.ChartId, out var chart)) continue;
+            if (!charts.TryGetValue(change.ChartId, out var chart) || chart.IsGhost) continue;
             var win = ClassifyChange(change, chart, snapshot, stats);
             if (win is not null) wins.Add(win.Value);
         }

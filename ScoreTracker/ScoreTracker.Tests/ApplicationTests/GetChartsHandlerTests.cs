@@ -52,4 +52,20 @@ public sealed class GetChartsHandlerTests
 
         Assert.Equal(expected, result);
     }
+
+    [Fact]
+    [Trait("Verifies", "GHOST-005")]
+    public async Task AQueryThatAsksForGhostsReadsTheListThatHoldsThem()
+    {
+        var expected = new[] { new ChartBuilder().Build(), new ChartBuilder().AsGhost().Build() };
+        var charts = new Mock<IChartRepository>();
+        charts.Setup(c => c.GetChartsWithGhosts(MixEnum.Rise, DifficultyLevel.From(20), ChartType.Single,
+            It.IsAny<CancellationToken>())).ReturnsAsync(expected);
+
+        var result = await new GetChartsHandler(charts.Object).Handle(
+            new GetChartsQuery(MixEnum.Rise, DifficultyLevel.From(20), ChartType.Single, IncludeGhosts: true),
+            CancellationToken.None);
+
+        Assert.Equal(expected, result);
+    }
 }

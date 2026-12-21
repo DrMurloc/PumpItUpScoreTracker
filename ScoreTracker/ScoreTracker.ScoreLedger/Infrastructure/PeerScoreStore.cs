@@ -48,7 +48,7 @@ internal sealed class PeerScoreStore
         if (userIds.Count == 0 || minimumLevel > maximumLevel) return Array.Empty<UserPhoenixScore>();
         var from = Ordering(chartType, minimumLevel);
         var through = Ordering(chartType, maximumLevel);
-        return await Read(mix, userIds, rows => Span(rows, from, through), null, cancellationToken);
+        return await Read(mix, userIds, rows => Span(rows, from, through), row => !row.IsGhost, cancellationToken);
     }
 
     private static int Ordering(ChartType type, int level)
@@ -214,7 +214,7 @@ internal sealed class PeerScoreStore
                     plates[plateText] = plate = PhoenixPlateHelperMethods.TryParse(plateText);
 
                 rows.Add(new Row(chartId, reader.GetInt32(2),
-                    reader.GetFieldValue<DateTimeOffset>(4).UtcTicks, chart.Level, plate, chart.Type));
+                    reader.GetFieldValue<DateTimeOffset>(4).UtcTicks, chart.Level, chart.IsGhost, plate, chart.Type));
             }
         }
     }
@@ -232,10 +232,11 @@ internal sealed class PeerScoreStore
         var rows = await (from c in database.Chart
             join cm in database.ChartMix.Where(m => m.MixId == mixId) on c.Id equals cm.ChartId into levels
             from level in levels.DefaultIfEmpty()
-            select new { c.Id, Level = (int?)level.Level, c.Type }).ToArrayAsync(cancellationToken);
+            select new { c.Id, Level = (int?)level.Level, IsGhost = (bool?)level.IsGhost, c.Type })
+            .ToArrayAsync(cancellationToken);
 
         var built = (IReadOnlyDictionary<Guid, Chart>)rows.ToDictionary(r => r.Id,
-            r => new Chart((short)(r.Level ?? 0), Enum.Parse<ChartType>(r.Type)));
+            r => new Chart((short)(r.Level ?? 0), r.IsGhost ?? false, Enum.Parse<ChartType>(r.Type)));
         lock (_charts)
         {
             _charts[mix] = (built, DateTimeOffset.UtcNow);
@@ -252,12 +253,12 @@ internal sealed class PeerScoreStore
         command.Parameters.Add(parameter);
     }
 
-    private readonly record struct Row(Guid ChartId, int Score, long RecordedTicks, short Level,
+    private readonly record struct Row(Guid ChartId, int Score, long RecordedTicks, short Level, bool IsGhost,
         PhoenixPlate? Plate, ChartType Type);
 
     private readonly record struct Player(Name Name, bool IsPublic);
 
-    private readonly record struct Chart(short Level, ChartType Type);
+    private readonly record struct Chart(short Level, bool IsGhost, ChartType Type);
 
     private readonly record struct Slice(Row[] Rows, DateTimeOffset LoadedAt);
 

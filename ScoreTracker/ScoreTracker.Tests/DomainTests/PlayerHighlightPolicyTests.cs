@@ -185,6 +185,20 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "GHOST-006")]
+    [Trait("Verifies", "BIGWIN-002")]
+    public void APgNobodyElseHoldsOnAGhostChartIsNoBigWin()
+    {
+        var ghost = new ChartBuilder().WithMix(MixEnum.Rise).WithType(ChartType.Single).WithLevel(23).AsGhost()
+            .Build();
+
+        var wins = Classify(Event(MixEnum.Rise, new[] { Change(ghost.Id, plate: "Perfect Game", newScore: 1_000_000) }),
+            Charts(ghost), Snapshot());
+
+        Assert.Empty(wins);
+    }
+
+    [Fact]
     [Trait("Verifies", "BIGWIN-002")]
     public void APgBelowTheLevelFloorIsNotNotable()
     {

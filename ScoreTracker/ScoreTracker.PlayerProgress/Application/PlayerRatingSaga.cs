@@ -152,9 +152,10 @@ internal sealed class PlayerRatingSaga :
         var charts = (await _charts.GetCharts(mix,
                 chartIds: request.chartIds,
                 cancellationToken: cancellationToken))
+            .Where(c => !c.IsGhost)
             .ToDictionary(c => c.Id);
 
-        var ratings = scores.Select(s => new PhoenixRecordStats(s.ChartId,
+        var ratings = scores.Where(s => charts.ContainsKey(s.ChartId)).Select(s => new PhoenixRecordStats(s.ChartId,
             pumbility.GetScore(charts[s.ChartId], s.Score, s.Plate ?? PhoenixPlate.RoughGame, s.IsBroken),
             pumbilityPlus.GetScore(charts[s.ChartId], s.Score, s.Plate ?? PhoenixPlate.RoughGame, s.IsBroken)));
         await _recordStats.UpdateScoreStats(mix, request.UserId, ratings, cancellationToken);
