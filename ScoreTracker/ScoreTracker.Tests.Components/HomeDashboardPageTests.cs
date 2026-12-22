@@ -108,14 +108,24 @@ public sealed class HomeDashboardPageTests : ComponentTestBase
         builder.CloseComponent();
     });
 
+    private const string SaveButton = ".chart-details-record .qr-save-btn";
+
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
+
     private static async Task SaveAScoreFromTheChartOf(IRenderedFragment page, int widget)
     {
-        await page.FindAll(".dash-target-row")[widget].ClickAsync(new MouseEventArgs());
-        await page.Find(".chart-details-record .qr-save-btn").ClickAsync(new MouseEventArgs());
+        page.WaitForState(() => page.FindAll(".dash-target-row").Count > widget, Patience);
+        await page.InvokeAsync(() => page.FindAll(".dash-target-row")[widget].ClickAsync(new MouseEventArgs()));
+        page.WaitForState(() => page.FindAll(SaveButton).Count > 0, Patience);
+        await page.InvokeAsync(() => page.Find(SaveButton).ClickAsync(new MouseEventArgs()));
     }
 
-    private static Task CloseTheDetails(IRenderedFragment page) =>
-        page.FindAll("button").Single(b => b.TextContent.Trim() == "Close").ClickAsync(new MouseEventArgs());
+    private static async Task CloseTheDetails(IRenderedFragment page)
+    {
+        await page.InvokeAsync(() =>
+            page.FindAll("button").Single(b => b.TextContent.Trim() == "Close").ClickAsync(new MouseEventArgs()));
+        page.WaitForState(() => page.FindAll(SaveButton).Count == 0, Patience);
+    }
 
     private MixEnum[] MixesSavedTo(Guid chartId) => Mediator.Invocations
         .Select(i => i.Arguments[0]).OfType<UpdatePhoenixBestAttemptCommand>()
