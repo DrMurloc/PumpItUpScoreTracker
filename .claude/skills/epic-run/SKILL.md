@@ -29,7 +29,6 @@ The contract is what we agreed: the ask, the acceptance criteria, the locked dec
 - **Yes:** do the smallest thing that makes it work, and say who hits it, doing what, with what data.
 - **No:** drop it. Don't build it, ask about it, note it or file it. "Might want", "might confuse" and "might break" are a no.
 - **Confusing** counts only when the page says something false or someone can't finish what we agreed.
-- **Features aren't bugs.** A lot of what a feature is for isn't a problem: don't report it, and don't offer ways to hide it or tone it down.
 - **A security hole, lost data or a change we can't undo** counts before anyone hits it.
 - **If the contract itself is wrong,** ask once, fix the contract, then build. During a run, the question goes on the wrap-up ticket instead.
 - **Done** means each criterion is proven on data like production's.
