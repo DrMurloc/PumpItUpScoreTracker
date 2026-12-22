@@ -50,18 +50,29 @@
         var section = table.closest('section');
         var cap = section ? section.querySelector('[data-pc-contour-cap]') : null;
         var prefix = table.getAttribute('data-pc-prefix') || '';
-        var idle = cap ? cap.innerHTML : '';
+        var idle = cap ? Array.prototype.slice.call(cap.childNodes) : [];
 
         function clear() {
             table.querySelectorAll('td.pc-v').forEach(function (c) { c.classList.remove('pc-hit', 'pc-pick', 'pc-far'); });
-            if (cap) cap.innerHTML = idle;
+            if (cap) cap.replaceChildren.apply(cap, idle);
+        }
+
+        function piece(tag, text, className) {
+            var node = document.createElement(tag);
+            if (className) node.className = className;
+            node.textContent = text;
+            return node;
+        }
+
+        function dotted(groups) {
+            return groups.reduce(function (nodes, group, i) { return nodes.concat(i ? ' · ' : [], group); }, []);
         }
 
         function titles(cell) {
             var names = ['data-own-title', 'data-combined-title'].map(function (a) { return cell.getAttribute(a); }).filter(Boolean);
-            if (!names.length) return '<span class="pc-muted">' + cap.getAttribute('data-t-untitled') + '</span>';
-            return '<span class="pc-reach">' + cap.getAttribute('data-t-reaches') + '</span>' +
-                names.map(function (n) { return '<span class="pc-eq">' + n + '</span>'; }).join(' · ');
+            if (!names.length) return [piece('span', cap.getAttribute('data-t-untitled'), 'pc-muted')];
+            return [piece('span', cap.getAttribute('data-t-reaches'), 'pc-reach')]
+                .concat(dotted(names.map(function (n) { return piece('span', n, 'pc-eq'); })));
         }
 
         function pick(cell) {
@@ -91,15 +102,16 @@
             if (!cap) return;
             eqs.sort(function (a, b) { return b.l - a.l; });
             var on = cap.getAttribute('data-t-on') || '{0} on {1}';
-            var list = eqs.slice(0, 5).map(function (e) {
-                return '<span class="pc-eq">' + fmt(on, e.g, prefix + e.l) + '</span><span class="pc-muted">' + (fifty ? e.fifty : n0(e.v)) + '</span>';
-            }).join(' · ');
+            var list = dotted(eqs.slice(0, 5).map(function (e) {
+                return [piece('span', fmt(on, e.g, prefix + e.l), 'pc-eq'), piece('span', fifty ? e.fifty : n0(e.v), 'pc-muted')];
+            }));
+            if (!list.length) list = [piece('span', cap.getAttribute('data-t-none') || '', 'pc-muted')];
             var worth = fifty ? ' × 50 = ' + cell.getAttribute('data-fifty-exact') : ' = ' + n2(v);
-            cap.innerHTML = '<b>' + prefix + l0 + ' ' + g0 + worth + '</b>' + (fifty ? titles(cell) : '') +
-                '<span>' + (cap.getAttribute('data-t-closest') || '') + '</span>' +
-                (list || '<span class="pc-muted">' + (cap.getAttribute('data-t-none') || '') + '</span>') +
-                '<button type="button" data-pc-clear>' + (cap.getAttribute('data-t-clear') || 'clear') + '</button>';
-            cap.querySelector('[data-pc-clear]').addEventListener('click', clear);
+            var clearButton = piece('button', cap.getAttribute('data-t-clear') || 'clear');
+            clearButton.type = 'button';
+            clearButton.addEventListener('click', clear);
+            cap.replaceChildren.apply(cap, [piece('b', prefix + l0 + ' ' + g0 + worth)]
+                .concat(fifty ? titles(cell) : [], piece('span', cap.getAttribute('data-t-closest') || ''), list, clearButton));
         }
 
         table.addEventListener('click', function (e) {
