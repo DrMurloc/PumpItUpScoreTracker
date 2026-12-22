@@ -23,7 +23,8 @@ spec, named where that helps.
 - **Half-Double:** the chart type played on six panels. It counts with the Doubles, and it is never a Double at another
   level.
 - **Ghost chart:** a chart that keeps scores and a leaderboard of its own and counts toward nothing else (GHOST-002). It's
-  a ghost on one mix at a time. Rise's Skill Up mixes are the first.
+  a ghost on one mix at a time: Rise's Skill Up mixes are ghosts on Rise, and the half-doubles Phoenix 2 borrows from Rise
+  are ghosts there and ordinary charts on Rise.
 - **UCS:** a chart made by a player. This site doesn't track them, and they never count toward PUMBILITY.
 
 ## A play
