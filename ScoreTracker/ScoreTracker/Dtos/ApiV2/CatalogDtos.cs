@@ -116,6 +116,7 @@ public sealed class ChartV2Dto
         PlayerCount = chart.PlayerCount;
         StepArtist = chart.StepArtist?.ToString();
         LegacySlot = chart.Slot?.ToString();
+        IsGhost = chart.IsGhost;
     }
 
     /// <summary>The chart's id — the same GUID across mixes, and the id every score row carries.</summary>
@@ -214,6 +215,13 @@ public sealed class ChartV2Dto
     ///     </para>
     /// </summary>
     public double? ScoringLevel { get; set; }
+
+    /// <summary>
+    ///     True on a ghost chart: scores on it are kept and ranked on the chart, and count toward nothing
+    ///     else — not PUMBILITY, folders, tier lists or any draw. RISE's Skill Up mixes are ghost charts.
+    ///     Per mix, so the same chart can be a ghost on one mix and not on another.
+    /// </summary>
+    public bool IsGhost { get; set; }
 }
 
 /// <summary>One patch of a mix — the value every <c>added*Version</c> and <c>debutedInVersion</c> parameter on the chart reads takes.</summary>

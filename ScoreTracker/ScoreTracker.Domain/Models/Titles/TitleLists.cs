@@ -1,5 +1,6 @@
 using ScoreTracker.Domain.Models.Titles.Phoenix;
 using ScoreTracker.Domain.Models.Titles.Phoenix2;
+using ScoreTracker.Domain.Models.Titles.Rise;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
@@ -20,7 +21,7 @@ public static class TitleLists
     private static readonly IPhoenixTitleList Phoenix2List = new StaticList(Phoenix2TitleList.BuildList,
         Phoenix2TitleList.GetTitleByName, Phoenix2TitleList.BuildProgress);
 
-    private static readonly IPhoenixTitleList RiseList = new PumbilityLadderTitleList(MixEnum.Rise);
+    private static readonly IPhoenixTitleList RiseList = new RiseTitleList();
     private static readonly IPhoenixTitleList RiseArcadeList = new PumbilityLadderTitleList(MixEnum.RiseArcade);
 
     public static IPhoenixTitleList? For(MixEnum mix)

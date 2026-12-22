@@ -151,7 +151,8 @@ public sealed class V2CatalogApiShapeTests
                   "playerCount": 1,
                   "stepArtist": "ANDAMIRO",
                   "legacySlot": null,
-                  "scoringLevel": null
+                  "scoringLevel": null,
+                  "isGhost": false
                 }
               ],
               "limit": 100,
@@ -159,6 +160,22 @@ public sealed class V2CatalogApiShapeTests
               "next": null
             }
             """, result);
+    }
+
+    [Fact]
+    [Trait("Verifies", "GHOST-005")]
+    [Trait("Verifies", "CATALOG-018")]
+    public async Task AGhostChartIsListedAndMarkedWithNothingSentToAskForIt()
+    {
+        var ghost = ApiTestData.Chart1 with { Mix = MixEnum.Rise, IsGhost = true };
+        _mediator.Setup(m => m.Send(It.Is<GetChartsQuery>(q => q.Mix == MixEnum.Rise && q.IncludeGhosts),
+            It.IsAny<CancellationToken>())).ReturnsAsync(new[] { ghost });
+
+        var listed = await WithContext(new ChartsController(_mediator.Object)).Get("Rise");
+        var alone = await WithContext(new ChartsController(_mediator.Object)).GetOne(ghost.Id, "Rise");
+
+        Assert.True(FirstRow(listed).GetProperty("isGhost").GetBoolean());
+        Assert.Contains("\"isGhost\":true", Assert.IsType<ContentResult>(alone).Content);
     }
 
     [Fact]

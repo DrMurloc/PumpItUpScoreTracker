@@ -135,7 +135,7 @@ public sealed class DevCatalogWriterTests : IAsyncLifetime
             new DevChartRow(legacyChart, MixEnum.FirstDanceFloor, MixEnum.FirstDanceFloor, "Bad Apple!!", "Single",
                 7, null, 1, null, "Crazy"),
             new DevChartRow(riseChart, MixEnum.RiseArcade, MixEnum.RiseArcade, "Bad Apple!!", "Double",
-                18, 900, 1, "SUNNY", null));
+                18, 900, 1, "SUNNY", null, IsGhost: true));
 
         await BuildSeeder().ReplaceCatalog(snapshot);
 
@@ -144,6 +144,8 @@ public sealed class DevCatalogWriterTests : IAsyncLifetime
             $"SELECT LegacySlot FROM scores.ChartMix WHERE ChartId='{legacyChart}' AND MixId='{firstDanceFloor}'"));
         Assert.Equal(18, Convert.ToInt32(await Scalar(
             $"SELECT Level FROM scores.ChartMix WHERE ChartId='{riseChart}' AND MixId='{riseArcade}'")));
+        Assert.Equal(true, await Scalar($"SELECT IsGhost FROM scores.ChartMix WHERE ChartId='{riseChart}'"));
+        Assert.Equal(false, await Scalar($"SELECT IsGhost FROM scores.ChartMix WHERE ChartId='{legacyChart}'"));
     }
 
     [Fact]

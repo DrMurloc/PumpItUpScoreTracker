@@ -347,6 +347,19 @@ public sealed class QuickRecordWidgetTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "GHOST-003")]
+    public void ThePickerOffersGhostChartsToo()
+    {
+        var ghost = MakeChart() with { IsGhost = true };
+        _mediator.Setup(m => m.Send(It.Is<GetChartsQuery>(q => q.IncludeGhosts), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { _chart, ghost });
+
+        var cut = Render();
+
+        Assert.Contains(cut.FindComponent<ChartSelector>().Instance.Charts!, c => c.Id == ghost.Id);
+    }
+
+    [Fact]
     [Trait("Verifies", "QUICKREC-004")]
     public async Task AHostHeaderSlotPullsTheChartOutOfTheBody()
     {

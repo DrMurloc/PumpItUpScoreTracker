@@ -95,7 +95,8 @@ public sealed class ChartUrlResolver
         return (await _cache.GetOrCreateAsync(CacheKeys.Mix(nameof(ChartUrlResolver), mix), async entry =>
         {
             entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(1);
-            return (IReadOnlyList<Chart>)(await _mediator.Send(new GetChartsQuery(mix), cancellationToken))
+            return (IReadOnlyList<Chart>)(await _mediator.Send(new GetChartsQuery(mix, IncludeGhosts: true),
+                    cancellationToken))
                 .ToArray();
         }))!;
     }

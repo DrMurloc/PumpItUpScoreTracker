@@ -105,8 +105,7 @@ replace it rather than add a second.
 ### Requirement: CHANNEL-005 When a new channel shows
 A channel the Bulk Add Charts batch sets MUST show on every surface of that mix from the next time the mix's catalog
 is read. A channel kept for a song any other way MUST show once the mix's catalog is next built: up to fourteen days
-later or after the site restarts, or at once for XX, Phoenix and Phoenix 2 when the maintainer uses Clear Cache (see
-CATALOG-013).
+later or after the site restarts, or at once when the maintainer uses Clear Cache (see CATALOG-013).
 
 #### Scenario: a fresh song on the chart list
 - **GIVEN** the maintainer confirms a batch whose new song carries `"channel": "Xross"`

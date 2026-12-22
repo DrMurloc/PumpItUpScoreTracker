@@ -6,7 +6,6 @@ using Moq;
 using ScoreTracker.ScoreLedger.Contracts.Queries;
 using ScoreTracker.Application.Queries;
 using ScoreTracker.ScoreLedger.Application;
-using ScoreTracker.ScoreLedger.Domain;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
@@ -23,12 +22,29 @@ public sealed class GetPhoenixRecordsHandlerTests
     {
         var userId = Guid.NewGuid();
         var scores = new List<RecordedPhoenixScore>();
-        var records = new Mock<IPhoenixRecordRepository>();
-        records.Setup(r => r.GetRecordedScores(MixEnum.Phoenix, userId, It.IsAny<CancellationToken>()))
+        var reader = new Mock<IScoreReader>();
+        reader.Setup(r => r.GetBestScores(MixEnum.Phoenix, userId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(scores);
 
-        var handler = new GetPhoenixRecordsHandler(new Mock<IUserAccessService>().Object, records.Object);
+        var handler = new GetPhoenixRecordsHandler(new Mock<IUserAccessService>().Object, reader.Object);
         var result = await handler.Handle(new GetPhoenixRecordsQuery(userId), CancellationToken.None);
+
+        Assert.Same(scores, result);
+    }
+
+    [Fact]
+    [Trait("Verifies", "GHOST-005")]
+    public async Task AQueryThatAsksForGhostsReadsThemToo()
+    {
+        var userId = Guid.NewGuid();
+        var scores = new List<RecordedPhoenixScore>();
+        var reader = new Mock<IScoreReader>();
+        reader.Setup(r => r.GetBestScoresWithGhosts(MixEnum.Rise, userId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(scores);
+
+        var handler = new GetPhoenixRecordsHandler(new Mock<IUserAccessService>().Object, reader.Object);
+        var result = await handler.Handle(new GetPhoenixRecordsQuery(userId, MixEnum.Rise, IncludeGhosts: true),
+            CancellationToken.None);
 
         Assert.Same(scores, result);
     }

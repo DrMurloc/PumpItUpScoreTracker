@@ -111,14 +111,16 @@ public sealed class ScoringDifficultySagaTests
 
     [Fact]
     [Trait("Verifies", "SCLVL-008")]
-    public async Task AnUnmeasuredChartScoresAtItsListedLevel()
+    [Trait("Verifies", "CATALOG-018")]
+    public async Task AnUnmeasuredChartScoresAtItsListedLevelAGhostToo()
     {
         var measured = new ChartBuilder().WithLevel(23).Build();
         var unmeasured = new ChartBuilder().WithLevel(21).Build();
+        var ghost = new ChartBuilder().WithLevel(19).AsGhost().Build();
         var charts = new Mock<IChartRepository>();
-        charts.Setup(c => c.GetCharts(It.IsAny<MixEnum>(), It.IsAny<DifficultyLevel?>(), It.IsAny<ChartType?>(),
-                It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new[] { measured, unmeasured });
+        charts.Setup(c => c.GetChartsWithGhosts(It.IsAny<MixEnum>(), It.IsAny<DifficultyLevel?>(),
+                It.IsAny<ChartType?>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { measured, unmeasured, ghost });
         var scoringLevels = new Mock<IChartScoringLevelRepository>();
         scoringLevels.Setup(s => s.GetScoringLevels(MixEnum.Phoenix, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, double> { [measured.Id] = 22.3 });
@@ -128,5 +130,6 @@ public sealed class ScoringDifficultySagaTests
 
         Assert.Equal(22.3, result[measured.Id]);
         Assert.Equal(21, result[unmeasured.Id]);
+        Assert.Equal(19, result[ghost.Id]);
     }
 }

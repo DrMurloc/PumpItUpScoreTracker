@@ -165,7 +165,7 @@ else
     [Parameter] public int RefreshToken { get; set; }
 
     private const int FeedTake = 30;
-    private static readonly MixEnum[] Supported = { MixEnum.Phoenix, MixEnum.Phoenix2 };
+    private static readonly MixEnum[] Supported = { MixEnum.Phoenix, MixEnum.Phoenix2, MixEnum.Rise, MixEnum.RiseArcade };
 
     private bool UseStrips => SizePreset.TryParse(Widget.SizePreset) is { Columns: > 1, Rows: 1 };
 

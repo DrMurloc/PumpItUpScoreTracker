@@ -28,7 +28,8 @@ level on one mix MUST NOT move with records on another.
 - **AND** D18 is 16% complete
 
 ### Requirement: FOLDER-002 Only a scored pass counts
-A folder level MUST count every chart the mix holds in the folder toward its size, played or not, and MUST count a
+A folder level MUST count every chart the mix holds in the folder but a ghost chart (see GHOST-002) toward its size,
+played or not, and MUST count a
 chart as passed only when the player's record on it is a pass that carries a score, as the table says.
 
 | The player's record on a chart | Size | Passed, and in the grade |

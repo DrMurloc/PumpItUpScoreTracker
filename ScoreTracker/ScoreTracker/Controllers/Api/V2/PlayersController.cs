@@ -94,7 +94,7 @@ public sealed class PlayersController : ApiV2ControllerBase
         if (!V2MixParser.TryParse(body.Mix, out var mix)) return MixRequiredProblem();
         if (RequestProblem(body, mix) is { } requestProblem) return requestProblem;
 
-        var charts = (await _mediator.Send(new GetChartsQuery(mix))).ToDictionary(c => c.Id);
+        var charts = (await _mediator.Send(new GetChartsQuery(mix, IncludeGhosts: true))).ToDictionary(c => c.Id);
         var now = _clock.Now;
         var resolved = new List<ResolvedPlay>();
         foreach (var play in body.Plays!.Take(MaxPlaysPerRequest))
@@ -645,10 +645,10 @@ public sealed class PlayersController : ApiV2ControllerBase
             from = token;
         }
 
-        var charts = (await _mediator.Send(new GetChartsQuery(mix))).ToDictionary(c => c.Id);
+        var charts = (await _mediator.Send(new GetChartsQuery(mix, IncludeGhosts: true))).ToDictionary(c => c.Id);
         var scoring = mix.HasPumbility() ? ScoringConfiguration.PumbilityScoring(mix, true) : null;
 
-        var rows = (await _mediator.Send(new GetPhoenixRecordsQuery(userId, mix)))
+        var rows = (await _mediator.Send(new GetPhoenixRecordsQuery(userId, mix, IncludeGhosts: true)))
             .Where(r => charts.ContainsKey(r.ChartId))
             .Where(r => chartIds is null || chartIds.Contains(r.ChartId))
             .Where(r => recordedAfter is null || r.RecordedDate > recordedAfter.Value)
@@ -680,7 +680,7 @@ public sealed class PlayersController : ApiV2ControllerBase
             ScoringModel = ScoringModelOf(mix),
             Limit = pageSize,
             Data = page.Select(r => new PlayerScoreDto(r, mix,
-                scoring is null || r.Score is null
+                scoring is null || charts[r.ChartId].IsGhost || r.Score is null
                     ? null
                     : Math.Round(scoring.GetScore(charts[r.ChartId], r.Score.Value,
                         r.Plate ?? PhoenixPlate.RoughGame, r.IsBroken), 2))).ToArray(),

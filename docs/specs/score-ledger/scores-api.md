@@ -34,7 +34,8 @@ and a page's `next` MUST continue after the last row's date and chart (see APICO
 A row on `api/v2/players/{playerId}/scores` and on `api/v2/charts/{chartId}/scores` MUST carry the fields in the
 table, and MUST NOT carry a PUMBILITY+ value. `pumbility` MUST be the score's value under the mix's per-chart
 PUMBILITY formula (see PMBCALC-001) with co-op charts priced, a record with no plate priced as a Rough Game, rounded
-to two decimals; it MUST be null on a mix with no PUMBILITY formula and on a record with no score.
+to two decimals; it MUST be null on a mix with no PUMBILITY formula, on a ghost chart (see GHOST-005) and on a record
+with no score.
 
 | Field | Holds |
 |---|---|

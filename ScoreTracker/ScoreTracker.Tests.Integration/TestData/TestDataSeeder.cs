@@ -52,6 +52,25 @@ public sealed class TestDataSeeder
         return await InsertChartAsync(level, type, true, addedInVersionId, cancellationToken);
     }
 
+    public async Task<Guid> SeedGhostChartAsync(int level = 15, string type = "Single",
+        CancellationToken cancellationToken = default)
+    {
+        await EnsurePhoenixMixAsync(cancellationToken);
+        return await InsertChartAsync(level, type, true, null, cancellationToken, true);
+    }
+
+    public async Task AddToMixAsync(Guid chartId, Guid mixId, int level, bool isGhost = false,
+        CancellationToken cancellationToken = default)
+    {
+        await EnsureMixAsync(mixId, cancellationToken);
+        await using var ctx = await _factory.CreateDbContextAsync(cancellationToken);
+        ctx.ChartMix.Add(new ChartMixEntity
+        {
+            Id = Guid.NewGuid(), ChartId = chartId, MixId = mixId, Level = level, IsGhost = isGhost
+        });
+        await ctx.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task EnsureMixAsync(Guid mixId, CancellationToken cancellationToken = default)
     {
         await using var ctx = await _factory.CreateDbContextAsync(cancellationToken);
@@ -98,7 +117,7 @@ public sealed class TestDataSeeder
     }
 
     private async Task<Guid> InsertChartAsync(int level, string type, bool addToPhoenixMix,
-        Guid? addedInVersionId, CancellationToken cancellationToken)
+        Guid? addedInVersionId, CancellationToken cancellationToken, bool isGhost = false)
     {
         var chartId = Guid.NewGuid();
         var songId = Guid.NewGuid();
@@ -132,7 +151,8 @@ public sealed class TestDataSeeder
                 ChartId = chartId,
                 MixId = PhoenixMixId,
                 Level = level,
-                AddedInVersionId = addedInVersionId
+                AddedInVersionId = addedInVersionId,
+                IsGhost = isGhost
             });
         }
         await ctx.SaveChangesAsync(cancellationToken);

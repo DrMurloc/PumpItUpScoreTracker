@@ -16,6 +16,9 @@ public interface IChartRepository
         ChartType? type = null, IEnumerable<Guid>? chartIds = null,
         CancellationToken cancellationToken = default);
 
+    Task<IEnumerable<Chart>> GetChartsWithGhosts(MixEnum mix, DifficultyLevel? level = null, ChartType? type = null,
+        CancellationToken cancellationToken = default);
+
     Task<IEnumerable<Name>> GetSongNames(MixEnum mix, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<(Guid ChartId, MixEnum Mix, int Level, int? NoteCount, VersionStamp? AddedIn)>>

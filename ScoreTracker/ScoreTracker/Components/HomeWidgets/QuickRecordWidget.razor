@@ -91,7 +91,6 @@ else
 @inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
 @inject ISnackbar Snackbar
-@inject ChartCatalogCache ChartCatalog
 @inject IUiSettingsAccessor UiSettings
 
 @code {
@@ -181,8 +180,7 @@ else
 
     private async Task LoadCharts(MixEnum mix)
     {
-        var charts = await ChartCatalog.GetCharts(mix);
-        _chartList = charts.Values.ToArray();
+        _chartList = (await Mediator.Send(new GetChartsQuery(mix, IncludeGhosts: true))).ToArray();
     }
 
     private async Task OnMixPicked(MixEnum? mix)

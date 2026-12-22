@@ -674,6 +674,37 @@ public sealed class PlayerRatingSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "GHOST-002")]
+    public async Task AScoreOnAGhostChartIsNeverPriced()
+    {
+        var userId = Guid.NewGuid();
+        var ordinary = new ChartBuilder().WithMix(MixEnum.Rise).WithType(ChartType.Single).WithLevel(20).Build();
+        var ghost = new ChartBuilder().WithMix(MixEnum.Rise).WithType(ChartType.Single).WithLevel(23).AsGhost()
+            .Build();
+        var charts = new Mock<IChartRepository>();
+        charts.Setup(c => c.GetCharts(MixEnum.Rise, It.IsAny<DifficultyLevel?>(), It.IsAny<ChartType?>(),
+                It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { ordinary, ghost });
+        var scores = new Mock<IScoreReader>();
+        scores.Setup(s => s.GetPlayerScores(MixEnum.Rise, It.IsAny<IEnumerable<Guid>>(), It.IsAny<IEnumerable<Guid>>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new UserPhoenixScore(userId, ordinary.Id, Name.From("alice"), 950000, PhoenixPlate.SuperbGame, false),
+                new UserPhoenixScore(userId, ghost.Id, Name.From("alice"), 962000, PhoenixPlate.SuperbGame, false)
+            });
+        var recordStats = new Mock<IPhoenixRecordStatsRepository>();
+
+        await BuildSaga(charts: charts, scores: scores, recordStats: recordStats).Handle(
+            new RecalculatePumbilityCommand(userId, new[] { ordinary.Id, ghost.Id }, MixEnum.Rise),
+            CancellationToken.None);
+
+        recordStats.Verify(s => s.UpdateScoreStats(MixEnum.Rise, userId,
+            It.Is<IEnumerable<PhoenixRecordStats>>(stats => stats.Single().ChartId == ordinary.Id),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
     [Trait("Verifies", "RATING-002")]
     public async Task CaptureSessionStatsRecalculatesStatsAndPumbilityAndReturnsTheHarvest()
     {

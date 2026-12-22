@@ -79,7 +79,7 @@ APICONV-011).
 | `name` | the version's name, bare: the value every version filter takes |
 | `releaseDate` | the day it shipped, `yyyy-MM-dd`, or `null` where nobody dated it |
 | `sortOrder` | its place in the mix's release order, lowest first |
-| `chartCount` | how many of the mix's charts were added in this version |
+| `chartCount` | how many of the mix's charts were added in this version, ghost charts aside (see GHOST-002) |
 | `debutCount` | how many of those are debuts on this mix |
 
 #### Scenario: Phoenix 2's versions

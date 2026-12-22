@@ -9,7 +9,8 @@ public sealed record Chart(Guid Id, MixEnum OriginalMix, Song Song, ChartType Ty
     LegacySlot? Slot = null,
     int? PlayerCountOverride = null,
     VersionStamp? AddedIn = null,
-    VersionStamp? Debut = null)
+    VersionStamp? Debut = null,
+    bool IsGhost = false)
 {
     public bool IsDebut => Mix == OriginalMix;
 

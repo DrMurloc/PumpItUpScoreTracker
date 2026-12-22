@@ -26,7 +26,21 @@ internal sealed class EFPhoenixRecordsRepository : IPhoenixRecordRepository,
     Task<IEnumerable<RecordedPhoenixScore>> IScoreReader.GetBestScores(MixEnum mix, Guid userId,
         CancellationToken cancellationToken)
     {
+        return ((IScoreReader)this).GetBestScores(mix, userId, SeasonId.AllTime, cancellationToken);
+    }
+
+    Task<IEnumerable<RecordedPhoenixScore>> IScoreReader.GetBestScoresWithGhosts(MixEnum mix, Guid userId,
+        CancellationToken cancellationToken)
+    {
         return GetRecordedScores(mix, userId, cancellationToken);
+    }
+
+    private async Task<IReadOnlySet<Guid>> GhostCharts(MixEnum mix, CancellationToken cancellationToken)
+    {
+        return (await _charts.GetChartsWithGhosts(mix, cancellationToken: cancellationToken))
+            .Where(c => c.IsGhost)
+            .Select(c => c.Id)
+            .ToHashSet();
     }
 
     async Task<IEnumerable<(Guid UserId, RecordedPhoenixScore Record)>> IScoreReader.GetScores(
@@ -160,6 +174,7 @@ internal sealed class EFPhoenixRecordsRepository : IPhoenixRecordRepository,
         if (userIds.Count == 0) return Array.Empty<(Guid, RecordedPhoenixScore)>();
 
         var mixId = MixIds.For(mix);
+        var ghosts = await GhostCharts(mix, cancellationToken);
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
         return (await Records(database, season)
                 .Where(pba => pba.MixId == mixId
@@ -172,6 +187,7 @@ internal sealed class EFPhoenixRecordsRepository : IPhoenixRecordRepository,
                     pba.UserId, pba.ChartId, pba.Score, pba.Plate, pba.IsBroken, pba.RecordedDate, pba.Source
                 })
                 .ToArrayAsync(cancellationToken))
+            .Where(pba => !ghosts.Contains(pba.ChartId))
             .Select(pba => (pba.UserId, new RecordedPhoenixScore(pba.ChartId, pba.Score,
                 PhoenixPlateHelperMethods.TryParse(pba.Plate), pba.IsBroken, pba.RecordedDate, pba.Source)))
             .ToArray();
@@ -303,10 +319,12 @@ internal sealed class EFPhoenixRecordsRepository : IPhoenixRecordRepository,
                 r.TripleS, r.DoubleS, r.SingleS, r.A));
     }
 
-    Task<IEnumerable<RecordedPhoenixScore>> IScoreReader.GetBestScores(MixEnum mix, Guid userId, SeasonId season,
-        CancellationToken cancellationToken)
+    async Task<IEnumerable<RecordedPhoenixScore>> IScoreReader.GetBestScores(MixEnum mix, Guid userId,
+        SeasonId season, CancellationToken cancellationToken)
     {
-        return GetRecordedScores(mix, userId, season, cancellationToken);
+        var ghosts = await GhostCharts(mix, cancellationToken);
+        return (await GetRecordedScores(mix, userId, season, cancellationToken))
+            .Where(s => !ghosts.Contains(s.ChartId));
     }
 
     async Task<IEnumerable<(Guid UserId, RecordedPhoenixScore Record)>> IScoreReader.GetScores(MixEnum mix,
@@ -522,7 +540,7 @@ internal sealed class EFPhoenixRecordsRepository : IPhoenixRecordRepository,
                 join c in database.Chart on cm.ChartId equals c.Id
                 join pba in Records(database, season) on c.Id equals pba.ChartId
                 where cm.MixId == mixId && pba.MixId == mixId && cm.Level == intLevel && c.Type == chartTypeString &&
-                      pba.Score == 1000000
+                      !cm.IsGhost && pba.Score == 1000000
                 select pba).ToArrayAsync(cancellationToken))
             .Select(pb =>
                 (pb.UserId, pb.ChartId));
@@ -550,7 +568,7 @@ internal sealed class EFPhoenixRecordsRepository : IPhoenixRecordRepository,
                 join pba in Records(database, season) on c.Id equals pba.ChartId
                 where userIdArray.Contains(pba.UserId)
                       && cm.MixId == mixId && pba.MixId == mixId && cm.Level >= intMin && cm.Level <= intMax &&
-                      c.Type == chartTypeString
+                      c.Type == chartTypeString && !cm.IsGhost
                 select pba).ToArrayAsync(cancellationToken))
             .Select(pb =>
                 new RecordedPhoenixScore(pb.ChartId, pb.Score, PhoenixPlateHelperMethods.TryParse(pb.Plate),
@@ -601,14 +619,17 @@ internal sealed class EFPhoenixRecordsRepository : IPhoenixRecordRepository,
     {
         var mixId = MixIds.For(mix);
         var perfectGame = PhoenixPlate.PerfectGame.GetName();
+        var ghosts = await GhostCharts(mix, cancellationToken);
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        return await (from pba in Records(database, season)
+        return (await (from pba in Records(database, season)
             where pba.Score != null && pba.MixId == mixId
             group pba by pba.ChartId
             into g
             select new ChartScoreAggregate(g.Key, g.Count(), g.Count(p => !p.IsBroken),
                 g.Count(p => !p.IsBroken && p.Plate == perfectGame)))
-            .ToArrayAsync(cancellationToken);
+            .ToArrayAsync(cancellationToken))
+            .Where(a => !ghosts.Contains(a.ChartId))
+            .ToArray();
     }
 
     public Task<IEnumerable<ChartScoreAggregate>> GetAllChartScoreAggregates(MixEnum mix,
@@ -669,7 +690,8 @@ internal sealed class EFPhoenixRecordsRepository : IPhoenixRecordRepository,
                 join pba in Records(database, season) on c.Id equals pba.ChartId
                 where
                     userIdArray.Contains(pba.UserId) && !pba.IsBroken &&
-                    cm.MixId == mixId && pba.MixId == mixId && cm.Level == intLevel && c.Type == chartTypeString
+                    cm.MixId == mixId && pba.MixId == mixId && cm.Level == intLevel && c.Type == chartTypeString &&
+                    !cm.IsGhost
                 select pba).ToArrayAsync(cancellationToken))
             .Select(pb => (pb.UserId,
                 new RecordedPhoenixScore(pb.ChartId, pb.Score, PhoenixPlateHelperMethods.TryParse(pb.Plate),
@@ -695,7 +717,8 @@ internal sealed class EFPhoenixRecordsRepository : IPhoenixRecordRepository,
         return (await (from cm in database.ChartMix
                 join c in database.Chart on cm.ChartId equals c.Id
                 join pba in Records(database, season) on c.Id equals pba.ChartId
-                where cm.MixId == mixId && pba.MixId == mixId && cm.Level == intLevel && c.Type == chartTypeString
+                where cm.MixId == mixId && pba.MixId == mixId && cm.Level == intLevel && c.Type == chartTypeString &&
+                      !cm.IsGhost
                 select pba).ToArrayAsync(cancellationToken))
             .Select(pb => (pb.UserId,
                 new RecordedPhoenixScore(pb.ChartId, pb.Score, PhoenixPlateHelperMethods.TryParse(pb.Plate),
@@ -723,7 +746,7 @@ internal sealed class EFPhoenixRecordsRepository : IPhoenixRecordRepository,
                 join c in database.Chart on cm.ChartId equals c.Id
                 join pr in Records(database, season) on cm.ChartId equals pr.ChartId
                 where cm.MixId == mixId && pr.MixId == mixId && cm.Level == intLevel && c.Type == chartTypeString
-                      && cohort.Contains(pr.UserId)
+                      && !cm.IsGhost && cohort.Contains(pr.UserId)
                 select pr).ToArrayAsync(cancellationToken))
             .GroupBy(c => c.ChartId).Select(g => new ChartScoreAggregate(g.Key, g.Count()));
     }

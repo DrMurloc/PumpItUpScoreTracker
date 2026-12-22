@@ -76,7 +76,8 @@ hours" under its opening line (see PERSBRK-006).
 - **THEN** the tiers, the opening line and the figures are the ones worked out two hours ago
 
 ### Requirement: PERSBRK-005 Each chart has a community tier and a personalized tier
-The breakdown MUST cover each chart of the folder's chart type at the folder's level on the mix in view, and give each
+The breakdown MUST cover each chart of the folder's chart type at the folder's level on the mix in view but a ghost
+chart (see GHOST-002), and give each
 the two tiers the table names, in the tier names the tier lists use. The personalized tier MUST come from the
 projection alone: the community's lists MUST carry no share of it, so a chart with no projection MUST be Not Rated on
 the personalized side rather than taking the community's tier. A projected score of 0 MUST count as no projection, and

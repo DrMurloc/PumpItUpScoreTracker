@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.Catalog.Infrastructure;
+using ScoreTracker.Data.Persistence;
 using ScoreTracker.Data.Repositories;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
@@ -40,6 +41,21 @@ public sealed class EFChartRepositoryTests : IAsyncLifetime
 
         Assert.Contains(charts, c => c.Id == inPhoenix);
         Assert.DoesNotContain(charts, c => c.Id == notInPhoenix);
+    }
+
+    [Fact]
+    [Trait("Verifies", "GHOST-001")]
+    public async Task AChartIsAGhostOnTheMixThatSaysSoAndNoOther()
+    {
+        var chartId = await _seed.SeedPhoenixChartAsync(level: 20);
+        await _seed.AddToMixAsync(chartId, MixIds.For(MixEnum.Rise), 20, isGhost: true);
+        var repository = BuildRepository();
+
+        var onPhoenix = await repository.GetChart(MixEnum.Phoenix, chartId);
+        var onRise = await repository.GetChart(MixEnum.Rise, chartId);
+
+        Assert.False(onPhoenix.IsGhost);
+        Assert.True(onRise.IsGhost);
     }
 
     [Fact]

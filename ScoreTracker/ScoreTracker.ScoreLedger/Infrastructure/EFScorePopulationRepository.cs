@@ -26,7 +26,7 @@ internal sealed class EFScorePopulationRepository : IScorePopulationRepository
                 join chartMix in database.ChartMix
                     on new { record.ChartId, record.MixId } equals new { chartMix.ChartId, chartMix.MixId }
                 join chart in database.Chart on record.ChartId equals chart.Id
-                where record.MixId == mixId && !record.IsBroken && record.Score != null
+                where record.MixId == mixId && !record.IsBroken && record.Score != null && !chartMix.IsGhost
                       && (chart.Type == nameof(ChartType.Single) || chart.Type == nameof(ChartType.Double))
                 group record by chartMix.Level
                 into byLevel

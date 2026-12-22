@@ -257,6 +257,37 @@ public sealed class TitleSagaTests
 
     [Fact]
     [Trait("Verifies", "HILITE-021")]
+    [Trait("Verifies", "TITLE-023")]
+    public async Task PassingASkillUpMixAnnouncesItsRungAndMovesTheTracksExpert()
+    {
+        var mixes = new[] { ("Pumpnia: Final Approach", 13), ("Elysian Steps", 14), ("Starlight Serenade", 15) }
+            .Select(m => new ChartBuilder().WithMix(MixEnum.Rise).WithSongName(m.Item1).WithType(ChartType.Single)
+                .WithLevel(m.Item2).AsGhost().Build())
+            .ToArray();
+        var ctx = new SagaContext(MixEnum.Rise, mixes);
+        ctx.GivenBestScores(mixes.Select(c => Score(c.Id, 720000)).ToArray());
+        ctx.Titles.Setup(t => t.GetCompletedTitles(MixEnum.Rise, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new TitleAchievedRecord(ctx.UserId, "[RUN & STAIR S] LV.1", ParagonLevel.None),
+                new TitleAchievedRecord(ctx.UserId, "[RUN & STAIR S] LV.2", ParagonLevel.None)
+            });
+
+        var result = await ctx.Saga.Handle(new TitleSaga.CaptureSessionTitles(ctx.UserId, MixEnum.Rise,
+                Guid.NewGuid(),
+                new[] { new PlayerScoresUpdatedEvent.ScoreChange(mixes[2].Id, true, null, 720000, null, false) }),
+            CancellationToken.None);
+
+        Assert.Equal("[RUN & STAIR S] LV.3",
+            Assert.Single(result.Milestones, m => m.Kind == MilestoneKind.TitleCompleted).Title);
+        var expert = Assert.Single(result.Progress, p => p.Title == "[RUN & STAIR S] EXPERT");
+        Assert.Equal((3, 15), ((int)expert.Current, (int)expert.Required));
+        ctx.Titles.Verify(t => t.SaveTitles(MixEnum.Rise, ctx.UserId,
+            It.Is<IEnumerable<TitleAchievedRecord>>(held => held.Count() == 3), It.IsAny<CancellationToken>()));
+    }
+
+    [Fact]
+    [Trait("Verifies", "HILITE-021")]
     public async Task APhoenix2CardStillAnnouncesOnlyWhatTheBatchCrossed()
     {
         var doubles = Enumerable.Range(0, 50)
@@ -303,12 +334,13 @@ public sealed class TitleSagaTests
             _mix = mix;
             CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
             CurrentUser.SetupGet(c => c.User).Returns(new UserBuilder().WithId(UserId).Build());
-            Charts.Setup(c => c.GetCharts(mix, It.IsAny<ScoreTracker.SharedKernel.ValueTypes.DifficultyLevel?>(),
-                    It.IsAny<ChartType?>(), It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
+            Charts.Setup(c => c.GetChartsWithGhosts(mix,
+                    It.IsAny<ScoreTracker.SharedKernel.ValueTypes.DifficultyLevel?>(), It.IsAny<ChartType?>(),
+                    It.IsAny<CancellationToken>()))
                 .ReturnsAsync(charts);
             Titles.Setup(t => t.GetCompletedTitles(mix, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(Array.Empty<TitleAchievedRecord>());
-            Scores.Setup(s => s.GetBestScores(mix, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            Scores.Setup(s => s.GetBestScoresWithGhosts(mix, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(Array.Empty<RecordedPhoenixScore>());
             Saga = new TitleSaga(CurrentUser.Object, Scores.Object, Charts.Object, Titles.Object,
                 Milestones.Object, FakeDateTime.At(new DateTimeOffset(2026, 5, 1, 12, 0, 0, TimeSpan.Zero)).Object,
@@ -317,7 +349,7 @@ public sealed class TitleSagaTests
 
         public void GivenBestScores(params RecordedPhoenixScore[] scores)
         {
-            Scores.Setup(s => s.GetBestScores(_mix, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            Scores.Setup(s => s.GetBestScoresWithGhosts(_mix, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(scores);
         }
 

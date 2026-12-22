@@ -18,7 +18,8 @@ and the Export CSV dialog have specs of their own.
 ## Requirements
 
 ### Requirement: CHARTS-001 The chart list is the mix in view's catalog
-`/Charts` MUST list, for anyone, every chart the mix in view holds (see CATALOG-004), whichever mix is in view (see
+`/Charts` MUST list, for anyone, every chart the mix in view holds (see CATALOG-004) but its ghost charts (see
+GHOST-002), whichever mix is in view (see
 CURMIX-007), under the title "Charts" and the mix's name, with the count "{n} charts" for the charts that match the
 search; the mix MUST NOT appear as a filter or a chip.
 Results MUST come 24 to a page with a pager when there is more than one page, and an address naming a page past the

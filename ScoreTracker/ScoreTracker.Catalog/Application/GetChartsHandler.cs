@@ -17,6 +17,8 @@ internal sealed class GetChartsHandler : IRequestHandler<GetChartsQuery, IEnumer
 
     public async Task<IEnumerable<Chart>> Handle(GetChartsQuery request, CancellationToken cancellationToken)
     {
-        return await _charts.GetCharts(request.Mix, request.Level, request.Type, request.ChartIds, cancellationToken);
+        return request is { IncludeGhosts: true, ChartIds: null }
+            ? await _charts.GetChartsWithGhosts(request.Mix, request.Level, request.Type, cancellationToken)
+            : await _charts.GetCharts(request.Mix, request.Level, request.Type, request.ChartIds, cancellationToken);
     }
 }

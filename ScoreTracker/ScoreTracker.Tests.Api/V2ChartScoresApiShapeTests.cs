@@ -92,6 +92,24 @@ public sealed class V2ChartScoresApiShapeTests
     }
 
     [Fact]
+    [Trait("Verifies", "GHOST-005")]
+    [Trait("Verifies", "SCOREAPI-002")]
+    public async Task AScoreOnAGhostChartIsListedAndWorthNoPumbility()
+    {
+        _mediator.Setup(m => m.Send(It.Is<GetChartsQuery>(q => q.IncludeGhosts), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { ApiTestData.Chart1 with { Mix = MixEnum.Rise, IsGhost = true } });
+        SetupPool(ApiTestData.PublicUserId);
+        SetupRecords(Best(ApiTestData.PublicUserId, 962000));
+
+        var result = await Controller(ToolId).GetScores(ApiTestData.ChartId1, "Rise");
+
+        var page = Assert.IsType<ChartScorePageDto>(Assert.IsType<JsonResult>(result).Value);
+        var row = Assert.Single(page.Data);
+        Assert.Equal(962000, row.Score);
+        Assert.Null(row.Pumbility);
+    }
+
+    [Fact]
     [Trait("Verifies", "APICONV-006")]
     [Trait("Verifies", "SCOREAPI-011")]
     public async Task RowIsThePlayerScoreRowWithIdentityInFront()

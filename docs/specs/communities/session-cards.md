@@ -199,7 +199,8 @@ first five rows shown MUST carry their song's jacket and the rest MUST NOT.
 - **AND** the S21, S20, S19 and S18 follow with their jackets and no caption
 
 ### Requirement: CARD-010 The biggest gain of the session
-The score of the batch whose record is not broken and that rose the most above the score it was raised from - an
+The score of the batch, on a chart that is not a ghost (see GHOST-006), whose record is not broken and that rose the
+most above the score it was raised from - an
 Upscore's, or, in a session announced again by Rebuild Latest Sessions, a New Pass's (see BATCH-014) - MUST be the
 batch's biggest gain when it rose by 10,000 or more; with ties the first in the batch's order wins. It MUST count as
 highlighted (CARD-009) even with no highlight of its own, and its caption MUST end "💥 Biggest gain of the session".
@@ -293,7 +294,7 @@ footer MUST add " · \* = reclears" only when a marked row is shown.
 
 ### Requirement: CARD-016 The folder line
 The card MUST close its sections with one line for the folders in which the batch holds New Passes whose record is not
-broken, co-op charts aside: the six folders with the most such passes, a tie going to the higher level, written highest
+broken, co-op and ghost charts (see GHOST-002) aside: the six folders with the most such passes, a tie going to the higher level, written highest
 level first and singles before doubles at one level, each as its difficulty and "{passes}/{charts}" - the player's
 records in the folder that are not broken over the charts the mix holds there - joined by " · ". A batch with no such
 pass MUST carry no folder line.

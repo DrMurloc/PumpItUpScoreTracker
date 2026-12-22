@@ -315,7 +315,7 @@ CATALOG-001).
 The sitemap MUST list every chart in Phoenix's catalog at its Phoenix address, and every other chart at the address of
 the mix it debuted on when that mix's catalog carries it, each by its song and difficulty slugs rather than its id, so
 that each chart is listed once, at its canonical address (see CPAGE-001); a chart that neither Phoenix's catalog nor
-its debut mix's carries MUST NOT be listed.
+its debut mix's carries, and a ghost chart (see GHOST-002), MUST NOT be listed.
 
 #### Scenario: a chart Phoenix dropped
 - **GIVEN** a chart that debuted on XX, is in XX's catalog and is not in Phoenix's

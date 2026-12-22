@@ -21,4 +21,6 @@ public sealed class ChartMixEntity
     public string? LegacySlot { get; set; }
 
     public Guid? AddedInVersionId { get; set; }
+
+    public bool IsGhost { get; set; }
 }

@@ -51,10 +51,9 @@ internal sealed class EFChartRepository : IChartRepository
     }
 
 
-    public async Task<IEnumerable<Chart>> GetCoOpCharts(MixEnum mix, CancellationToken cancellationToken = default)
+    public Task<IEnumerable<Chart>> GetCoOpCharts(MixEnum mix, CancellationToken cancellationToken = default)
     {
-        var charts = await GetAllCharts(mix, cancellationToken);
-        return charts.Values.Where(c => c.Type == ChartType.CoOp);
+        return GetCharts(mix, type: ChartType.CoOp, cancellationToken: cancellationToken);
     }
 
     private const string VideoCacheKey = $"{nameof(EFChartRepository)}_{nameof(GetChartVideoInformation)}";
@@ -357,11 +356,8 @@ internal sealed class EFChartRepository : IChartRepository
 
     public void ClearCache()
     {
-        foreach (var mixId in new[] { MixIds.XX, MixIds.Phoenix, MixIds.Phoenix2 })
-        {
-            var key = ChartCacheKey(mixId, SeasonId.AllTime);
-            _cache.Remove(key);
-        }
+        foreach (var mix in Enum.GetValues<MixEnum>())
+            _cache.Remove(ChartCacheKey(MixIds.For(mix), SeasonId.AllTime));
 
         _cache.Remove($"{nameof(EFChartRepository)}_{nameof(GetChartVideoInformation)}");
         _cache.Remove(MixLevelsCacheKey);
@@ -409,14 +405,18 @@ internal sealed class EFChartRepository : IChartRepository
         IEnumerable<Guid>? chartIds = null,
         CancellationToken cancellationToken = default)
     {
+        var charts = await GetChartsWithGhosts(mix, level, type, cancellationToken);
+        if (chartIds == null) return charts.Where(c => !c.IsGhost);
+
+        var chartIdsArray = chartIds.ToArray();
+        return charts.Where(c => chartIdsArray.Contains(c.Id));
+    }
+
+    public async Task<IEnumerable<Chart>> GetChartsWithGhosts(MixEnum mix, DifficultyLevel? level = null,
+        ChartType? type = null, CancellationToken cancellationToken = default)
+    {
         var result =
             (await GetAllCharts(mix, cancellationToken)).Values.AsEnumerable();
-        if (chartIds != null)
-        {
-            var chartIdsArray = chartIds.ToArray();
-            result = result.Where(r => chartIdsArray.Contains(r.Id));
-        }
-
         if (level != null)
         {
             var levelInt = (int)level.Value;
@@ -536,6 +536,7 @@ internal sealed class EFChartRepository : IChartRepository
                         c.StepArtist,
                         cm.NoteCount,
                         cm.LegacySlot,
+                        cm.IsGhost,
                         c.PlayerCount,
                         VersionName = v == null ? null : v.Name,
                         VersionDate = v == null ? null : v.ReleaseDate,
@@ -559,7 +560,8 @@ internal sealed class EFChartRepository : IChartRepository
                 r.DebutVersionName == null
                     ? null
                     : new VersionStamp(MixIds.ToEnum(r.OriginalMixId), r.DebutVersionName, r.DebutVersionDate,
-                        r.DebutVersionOrder!.Value)));
+                        r.DebutVersionOrder!.Value),
+                r.IsGhost));
         });
     }
 }

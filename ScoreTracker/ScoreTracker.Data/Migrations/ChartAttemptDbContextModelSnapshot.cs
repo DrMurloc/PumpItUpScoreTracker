@@ -1940,6 +1940,11 @@ namespace ScoreTracker.Data.Migrations
                     b.Property<Guid>("ChartId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<bool>("IsGhost")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
                     b.Property<string>("LegacySlot")
                         .HasMaxLength(24)
                         .HasColumnType("nvarchar(24)");

@@ -86,6 +86,7 @@ internal sealed class DevCatalogWriter : IDevCatalogWriter
                 row["Level"] = c.Level;
                 row["NoteCount"] = (object?)c.NoteCount ?? DBNull.Value;
                 row["LegacySlot"] = (object?)c.LegacySlot ?? DBNull.Value;
+                row["IsGhost"] = c.IsGhost;
                 row["AddedInVersionId"] = c.Version != null && versionIds.TryGetValue((c.Mix, c.Version), out var versionId)
                     ? versionId
                     : DBNull.Value;

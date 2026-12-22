@@ -59,13 +59,28 @@ public sealed class WidgetMixSupportTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "HOME-009")]
-    public void CompeteOnRiseArcadeHoldsWeeklyChartsAndDailyStepAlone()
+    public void CompeteOnRiseArcadeHoldsTheBoardsAndTheHighlightsFeed()
     {
         var compete = WidgetRegistry.All
             .Where(d => d.Category == WidgetCategory.Compete && d.SupportedMixes.Contains(MixEnum.RiseArcade))
             .Select(d => d.TypeId).ToArray();
 
-        Assert.Equal(new[] { "weekly-challenge", "daily-step" }, compete);
+        Assert.Equal(new[] { "weekly-challenge", "community-highlights", "daily-step" }, compete);
+    }
+
+    [Fact]
+    [Trait("Verifies", "HOME-009")]
+    [Trait("Verifies", "COMPWID-002")]
+    public void TheHighlightsFeedRunsOnBothPhoenixMixesAndBothRiseMixes()
+    {
+        var mixes = new[] { MixEnum.Phoenix, MixEnum.Phoenix2, MixEnum.Rise, MixEnum.RiseArcade };
+        var widget = new HomePageWidgetRecord(Guid.NewGuid(), "community-highlights", null, 0, "2x2", "{}", 1);
+
+        var panel = RenderComponent<CommunityHighlightsConfigPanel>(p => p.Add(c => c.Widget, widget));
+
+        Assert.Equal(mixes, WidgetRegistry.TryGet("community-highlights")!.SupportedMixes.ToArray());
+        Assert.Equal(new MixEnum?[] { null }.Concat(mixes.Select(m => (MixEnum?)m)),
+            panel.FindComponents<MudBlazor.MudSelectItem<MixEnum?>>().Select(i => i.Instance.Value));
     }
 
     [Theory]

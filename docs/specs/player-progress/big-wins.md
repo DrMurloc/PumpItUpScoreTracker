@@ -52,7 +52,8 @@ else changes.
 
 ### Requirement: BIGWIN-002 A score on a chart is a big win four ways
 A score in the batch MUST be at most one big win: the ways in the table are tried in the table's order, and the first
-way that applies MUST decide it; a score on a chart the mix's catalog does not hold MUST NOT be a big win. A Perfect
+way that applies MUST decide it; a score on a chart the mix's catalog does not hold, or on a ghost chart (see
+GHOST-006), MUST NOT be a big win. A Perfect
 Game that is not broken, on a chart of level 20 or above, MUST be judged only as a rare Perfect Game: when it is not
 rare enough it MUST NOT be a big win any other way. The share of players holding a Perfect Game MUST be counted over
 the players who hold any record on the mix, against the unbroken Perfect Games recorded on the chart, and the count
@@ -111,13 +112,19 @@ the batch that cleared it, as Folder cleared.
 Every title the batch completed MUST be a big win, apart from the default title every account starts with, and a
 title completed twice in one batch MUST count once. On a mix with PUMBILITY title ladders (see TITLE-004: Phoenix 2,
 Rise and Rise Arcade), a batch that crossed two or more rungs of one ladder MUST keep them as one big win from the
-lowest rung crossed to the highest, one per ladder; a lone rung, and every other title, MUST be kept as a big win of
-its own.
+lowest rung crossed to the highest, one per ladder, and so MUST a batch that completed two or more titles of one of
+Rise's skill tracks, its `EXPERT` the highest (see TITLE-023); a lone rung, and every other title, MUST be kept as a
+big win of its own.
 
 #### Scenario: three rungs of one ladder
 - **GIVEN** PlayerSeven's Phoenix 2 batch completed [S] ADVANCED LV.6, LV.7 and LV.8
 - **WHEN** the batch's big wins are picked
 - **THEN** one big win is kept, from [S] ADVANCED LV.6 to [S] ADVANCED LV.8
+
+#### Scenario: five rungs of a skill track
+- **GIVEN** PlayerSeven's Rise batch completed [RUN & STAIR S] LV.3 to LV.7 and [MIX HD] LV.1
+- **WHEN** the batch's big wins are picked
+- **THEN** two big wins are kept, one from [RUN & STAIR S] LV.3 to [RUN & STAIR S] LV.7 and one for [MIX HD] LV.1
 
 #### Scenario: the default title
 - **GIVEN** PlayerEight's first import completed BEGINNER

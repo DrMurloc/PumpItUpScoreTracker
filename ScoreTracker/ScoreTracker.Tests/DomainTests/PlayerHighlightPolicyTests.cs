@@ -185,6 +185,20 @@ public sealed class PlayerHighlightPolicyTests
     }
 
     [Fact]
+    [Trait("Verifies", "GHOST-006")]
+    [Trait("Verifies", "BIGWIN-002")]
+    public void APgNobodyElseHoldsOnAGhostChartIsNoBigWin()
+    {
+        var ghost = new ChartBuilder().WithMix(MixEnum.Rise).WithType(ChartType.Single).WithLevel(23).AsGhost()
+            .Build();
+
+        var wins = Classify(Event(MixEnum.Rise, new[] { Change(ghost.Id, plate: "Perfect Game", newScore: 1_000_000) }),
+            Charts(ghost), Snapshot());
+
+        Assert.Empty(wins);
+    }
+
+    [Fact]
     [Trait("Verifies", "BIGWIN-002")]
     public void APgBelowTheLevelFloorIsNotNotable()
     {
@@ -470,6 +484,52 @@ public sealed class PlayerHighlightPolicyTests
         Assert.All(wins, w => Assert.Equal(WinKind.PumbilityTitleSpan, w.Kind));
         Assert.Contains(wins, w => w.TitleName == "[S] ADVANCED LV.7" && w.Detail == "[S] ADVANCED LV.6");
         Assert.Contains(wins, w => w.TitleName == "[D] INTERMEDIATE LV.4" && w.Detail == "[D] INTERMEDIATE LV.3");
+    }
+
+    [Fact]
+    [Trait("Verifies", "BIGWIN-004")]
+    public void SeveralRungsOfOneSkillTrackRollIntoOneSpanInTheTracksOrder()
+    {
+        var wins = Classify(
+            Event(MixEnum.Rise, Array.Empty<ScoreHighlightsCapturedEvent.HighlightedChange>(),
+                TitleCompleted("[RUN & STAIR S] LV.10"), TitleCompleted("[RUN & STAIR S] LV.9"),
+                TitleCompleted("[MIX HD] LV.1"), TitleCompleted("[RUN & STAIR S] LV.11")),
+            Charts(), Snapshot());
+
+        Assert.Equal(2, wins.Count);
+        Assert.Contains(wins, w => w.Kind == WinKind.PumbilityTitleSpan
+                                   && w.Detail == "[RUN & STAIR S] LV.9" && w.TitleName == "[RUN & STAIR S] LV.11");
+        Assert.Contains(wins, w => w.Kind == WinKind.BigTitle && w.TitleName == "[MIX HD] LV.1");
+    }
+
+    [Fact]
+    [Trait("Verifies", "BIGWIN-004")]
+    public void ATracksExpertTopsItsSpanAndSpecialistStandsAlone()
+    {
+        var wins = Classify(
+            Event(MixEnum.Rise, Array.Empty<ScoreHighlightsCapturedEvent.HighlightedChange>(),
+                TitleCompleted("[MIX HD] EXPERT"), TitleCompleted("SPECIALIST"), TitleCompleted("[MIX HD] LV.10")),
+            Charts(), Snapshot());
+
+        Assert.Equal(2, wins.Count);
+        Assert.Contains(wins, w => w.Detail == "[MIX HD] LV.10" && w.TitleName == "[MIX HD] EXPERT");
+        Assert.Contains(wins, w => w.Kind == WinKind.BigTitle && w.TitleName == "SPECIALIST");
+    }
+
+    [Fact]
+    [Trait("Verifies", "BIGWIN-004")]
+    [Trait("Verifies", "GHOST-006")]
+    public void AFirstPassOnAGhostChartIsOneWinTheRungItEarned()
+    {
+        var ghost = new ChartBuilder().WithMix(MixEnum.Rise).WithSongName("Guitar Reverie")
+            .WithType(ChartType.Single).WithLevel(13).AsGhost().Build();
+
+        var wins = Classify(
+            Event(MixEnum.Rise, new[] { Change(ghost.Id, newScore: 962_000) }, TitleCompleted("[DRILL & JACK S] LV.1")),
+            Charts(ghost), Snapshot());
+
+        var win = Assert.Single(wins);
+        Assert.Equal((WinKind.BigTitle, "[DRILL & JACK S] LV.1"), (win.Kind, win.TitleName));
     }
 
     [Fact]

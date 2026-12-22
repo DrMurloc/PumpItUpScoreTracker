@@ -88,6 +88,22 @@ public sealed class SiteSearchTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "GHOST-003")]
+    public async Task AGhostChartIsFoundByItsName()
+    {
+        var ghost = ChartSlugsTests.BuildChart(song: "Midnight Sonata", mix: MixEnum.Rise, level: 23,
+            type: ChartType.Single) with { IsGhost = true };
+        Mediator.Setup(m => m.Send(It.Is<GetChartsQuery>(q => q.Mix == MixEnum.Rise && q.IncludeGhosts),
+            It.IsAny<CancellationToken>())).ReturnsAsync(new[] { ghost });
+        this.RenderInteractive();
+        var cut = RenderComponent<SiteSearch>(p => p.Add(s => s.Mix, MixEnum.Rise));
+
+        var hits = await SearchFor(cut, "midnight sonata");
+
+        Assert.Equal(ghost.Id, Assert.Single(hits, h => h.Chart != null).Chart!.Id);
+    }
+
+    [Fact]
     [Trait("Verifies", "SEARCH-003")]
     public async Task ABlankBoxShowsChartsAndAsksTheServerNothing()
     {
