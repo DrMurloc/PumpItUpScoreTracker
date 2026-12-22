@@ -212,9 +212,8 @@ competitive level) your score is on a chart.".
 ### Requirement: TIERS-011 The filters, and how each one matches
 The "Filters" drawer, opened from the "Filters and Columns" button, MUST offer the filters below, a chart shown only
 while it passes every filter set, and every filter set MUST show as a removable chip after "Applied filters:", the
-button carrying their count. "Clear Filters" MUST clear them all, and when no chart of the folder passes them, or the
-folder holds no chart at all, the page MUST say "No charts match your filters" with a "Clear Filters" button. The song
-name filter MUST be forgotten with the page, the BPM and note count filters MUST be cleared every time a folder's list
+button carrying their count. "Clear Filters" MUST clear them all, and when the page lists no chart, the page MUST say "No
+charts match your filters" with a "Clear Filters" button. The song name filter MUST be forgotten with the page, the BPM and note count filters MUST be cleared every time a folder's list
 loads, and the others MUST be remembered (see TIERS-025). A filter that is not offered MUST NOT filter, whatever was
 remembered of it.
 

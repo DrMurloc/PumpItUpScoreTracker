@@ -246,9 +246,9 @@ the panel's Mix clears the picks (see DRAWSET-002). The row's hint MUST read as 
 A chart whose song sits in R!SE Vol.1 on the mix, a single as much as a double, MUST be read as one that needs a linked
 RISE account. A signed-in player MUST count as linked as the first table says; a visitor who is not signed in counts as
 neither, and MUST be shown every chart. For a player who does not count as linked, the surfaces in the second table MUST
-leave such charts out, except one they have a score on. Everywhere else MUST list, count and draw them for everyone alike:
-a folder's size, completion, lamps and level, every tier, PUMBILITY and its peers, Hardmode, similar charts, the weekly
-and daily draws, the chart list and every address.
+leave such charts out as the requirement named there says, and never, for want of the link, one they have a score on.
+Everywhere else MUST list, count and draw them for everyone alike: a folder's size, completion, lamps and level, every
+tier, PUMBILITY and its peers, Hardmode, similar charts, the weekly and daily draws, the chart list and every address.
 
 | The player's "RISE linked" switch (see ACCOUNT-018) | They count as linked |
 |---|---|
