@@ -32,12 +32,17 @@ one of the Ranked by choices; it is served by v1 alone (see CTIER-017).
 | Ranked by | Stored lists, and weight | Rebuilt by | Built for |
 |---|---|---|---|
 | Pass Difficulty | the Pass list (see CTIER-014, CTIER-015), weight 2 | `process-pass-tier-list`, nightly (see CTIER-012) | Phoenix, Phoenix 2, Rise, Rise Arcade |
-| Score Difficulty | the Official Scores list (see CTIER-011), weight 1, and the Scores list (see CTIER-010), weight 2 | Official Scores: each weekly import of the official boards; Scores: `process-scores-tier-list`, nightly (see CTIER-008) | Official Scores: the mixes the weekly import reads (see SWEEP-001); Scores: Phoenix, Phoenix 2 |
+| Score Difficulty | the Official Scores list (see CTIER-011), weight 1, and the Scores list (see CTIER-010), weight 2 | Official Scores: each weekly import of the official boards; Scores: `process-scores-tier-list`, nightly (see CTIER-008) | Official Scores: the mixes the weekly import reads (see SWEEP-001); Scores: Phoenix, Phoenix 2, Rise |
 | PG | the PG list (see CTIER-016), weight 1 | `process-pass-tier-list`, nightly | Phoenix, Phoenix 2, Rise, Rise Arcade |
 | Chabala | the Chabala list, weight 1 | nothing (see CTIER-004) | Phoenix |
 
 #### Scenario: Score Difficulty on Rise
-- **GIVEN** a visitor's mix in view is Rise
+- **GIVEN** Rise's Scores list holds an S18 as Hard, and Rise has no Official Scores list
+- **WHEN** a visitor opens `/TierLists/Single/18` on Rise ranked by Score Difficulty
+- **THEN** the chart is Hard
+
+#### Scenario: Score Difficulty on Rise Arcade
+- **GIVEN** a visitor's mix in view is Rise Arcade
 - **WHEN** they open `/TierLists/Single/18` ranked by Score Difficulty
 - **THEN** every chart in the folder is Not Rated
 
@@ -153,15 +158,22 @@ not reach MUST keep their earlier places.
 
 ### Requirement: CTIER-008 `process-scores-tier-list` rebuilds the Scores lists every night
 Where recurring jobs are not parked (`PreventRecurringJobs`), `process-scores-tier-list` MUST run every day at 07:00
-UTC, for Phoenix and for Phoenix 2. A run MUST rebuild the mix's Scores list (see CTIER-009, CTIER-010) for each
-folder of the mix's Singles and Doubles chart types from level 1 to 29, and for no CoOp folder. For each of those
-folders it MUST also write how many charts each player with a record there has passed, grouped by competitive level
-in half-level steps, which Folder Stats reads (see FSTATS-004).
+UTC, for Phoenix, for Phoenix 2 and for Rise. A run MUST rebuild the mix's Scores list (see CTIER-009, CTIER-010) for
+each folder of the mix's Singles and Doubles chart types from level 1 to 29, and for no CoOp folder. For each of those
+folders it MUST also write how many charts each player with a record there has passed, grouped by competitive level in
+half-level steps, which Folder Stats reads (see FSTATS-004). A player the mix has no ratings for (see RATING-002) MUST
+be left out of both, and MUST NOT keep any folder from being rebuilt.
 
 #### Scenario: the nightly run
 - **GIVEN** recurring jobs are not parked
 - **WHEN** the clock reaches 07:00 UTC on 2026-11-25
-- **THEN** the Phoenix and Phoenix 2 Scores lists are rebuilt for every Singles and Doubles folder from 1 to 29
+- **THEN** the Phoenix, Phoenix 2 and Rise Scores lists are rebuilt for every Singles and Doubles folder from 1 to 29
+
+#### Scenario: a player the mix has no ratings for
+- **GIVEN** PlayerFour holds a Phoenix S3 record, and Phoenix has no ratings for PlayerFour
+- **WHEN** `process-scores-tier-list` runs for Phoenix
+- **THEN** the S3 Scores list is rebuilt from the other players' records
+- **AND** so is every folder after it
 
 ### Requirement: CTIER-009 How a list built from scores votes
 On the Scores and Official Scores lists, each voter MUST be judged against their own scores in the folder: a voter
@@ -196,9 +208,10 @@ CTIER-011 say, and its place MUST be read off that value as CTIER-002's second t
 - **THEN** the new S22 is 1+ Level Harder
 
 ### Requirement: CTIER-010 The Scores list weighs each player by their competitive level
-The Scores list's voters MUST be the players with records on the mix, each record that has a score counting, broken
-or not. Each player's vote MUST weigh 0.5 raised to the distance between the folder's level plus 0.5 and the player's
-competitive level for the folder's type (see RATING-008) - Singles on a Singles folder, Doubles on a Doubles folder.
+The Scores list's voters MUST be the players with both records and ratings on the mix (see RATING-002), each record
+that has a score counting, broken or not. Each player's vote MUST weigh 0.5 raised to the distance between the
+folder's level plus 0.5 and the player's competitive level for the folder's type (see RATING-008) - Singles on a
+Singles folder, Doubles on a Doubles folder.
 
 | Player's competitive level, against an S21 folder | Weight |
 |---|---|

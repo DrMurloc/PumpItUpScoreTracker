@@ -86,8 +86,8 @@ when no similar player is counted.
 
 | Part | What it is |
 |---|---|
-| The folder's pass counts | for each player with a record on a chart of the folder's chart type and level on the mix, the number of those records that are not broken, grouped by the player's competitive level for that type rounded to the nearest half level; a player with no record there is not counted |
-| Where they come from | the last `process-scores-tier-list` run that found a record in the folder (see CTIER-008), which writes them for Phoenix and Phoenix 2 alone |
+| The folder's pass counts | for each player with a record on a chart of the folder's chart type and level on the mix, the number of those records that are not broken, grouped by the player's competitive level for that type rounded to the nearest half level; a player with no record there, or with no ratings on the mix, is not counted |
+| Where they come from | the last `process-scores-tier-list` run that found a record in the folder (see CTIER-008), which writes them for Phoenix, Phoenix 2 and Rise alone |
 | The player's level | their Singles competitive level on a Singles folder, their Doubles competitive level otherwise (see RATING-008), as the page loaded it |
 | Similar players | every counted player whose half-level group lies within 0.5 either way, inclusive, of the player's level |
 | The share | the similar players whose count is at or below the player's, over all similar players; 100% when none passed more |
