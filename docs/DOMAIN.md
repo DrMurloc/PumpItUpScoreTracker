@@ -63,6 +63,9 @@ spec, named where that helps.
   on it are.
 - **Playstyle archetype:** one of five names for how someone plays, such as Pass Pusher. They are ways to play, never a
   ladder (RATING-014).
+- **RISE linked:** said of a player whose arcade account is linked to their Steam account for RISE. The machine opens the
+  songs of the R!SE Vol.1 channel to them alone. The site goes by the player's own switch, or else by their scores
+  (CHANNEL-015).
 - **Title:** an award the game gives. It's saved by its name, so renaming one loses every row under the old name.
 - **Session:** a player's imports on one mix, until eight hours pass without one. Each import is also a **stored session**
   of its own, because Undo works one import at a time.
