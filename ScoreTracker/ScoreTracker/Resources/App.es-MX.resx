@@ -2341,6 +2341,9 @@
   <data name="Could not reach PIUGAME, try again later" xml:space="preserve">
     <value>No se pudo conectar con PIUGAME, inténtalo más tarde</value>
   </data>
+  <data name="Could not revoke the invite link." xml:space="preserve">
+    <value>No se pudo revocar el enlace de invitación.</value>
+  </data>
   <data name="Could not save your password" xml:space="preserve">
     <value>No se pudo guardar tu contraseña</value>
   </data>

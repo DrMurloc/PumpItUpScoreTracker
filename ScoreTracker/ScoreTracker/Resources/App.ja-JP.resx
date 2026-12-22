@@ -2353,6 +2353,9 @@
   <data name="Could not reach PIUGAME, try again later" xml:space="preserve">
     <value>PIUGAMEに接続できません。後でもう一度お試しください</value>
   </data>
+  <data name="Could not revoke the invite link." xml:space="preserve">
+    <value>招待リンクを取り消せませんでした。</value>
+  </data>
   <data name="Could not save your password" xml:space="preserve">
     <value>パスワードを保存できませんでした</value>
   </data>

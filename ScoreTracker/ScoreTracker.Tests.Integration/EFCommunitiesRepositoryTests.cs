@@ -121,6 +121,30 @@ public sealed class EFCommunitiesRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "CMTY-010")]
+    [Trait("Verifies", "MEMBERS-018")]
+    public async Task ACodeTakenOffACommunityStopsResolvingWhileItsMembersChannelsAndOtherCodesStay()
+    {
+        var owner = Guid.NewGuid();
+        var joinedByIt = Guid.NewGuid();
+        var revoked = Guid.NewGuid();
+        var other = Guid.NewGuid();
+        await BuildRepository().SaveCommunity(new Community("Step Club", owner, CommunityPrivacyType.Private,
+            new[] { owner, joinedByIt }, new[] { new Community.ChannelConfiguration(42) },
+            new Dictionary<Guid, DateOnly?> { [revoked] = null, [other] = null }, false), CancellationToken.None);
+        var community = await BuildRepository().GetCommunityByName("Step Club", CancellationToken.None);
+
+        community!.InviteCodes.Remove(revoked);
+        await BuildRepository().SaveCommunity(community, CancellationToken.None);
+
+        Assert.Null(await BuildRepository().GetCommunityByInviteCode(revoked, CancellationToken.None));
+        Assert.NotNull(await BuildRepository().GetCommunityByInviteCode(other, CancellationToken.None));
+        var after = await BuildRepository().GetCommunityByName("Step Club", CancellationToken.None);
+        Assert.Contains(joinedByIt, after!.MemberIds);
+        Assert.Equal(42ul, Assert.Single(after.Channels).ChannelId);
+    }
+
+    [Fact]
     public async Task SaveCommunityDiffsMembershipReplacingOldRowsWithNew()
     {
         var oldOwner = Guid.NewGuid();

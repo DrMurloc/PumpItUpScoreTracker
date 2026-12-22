@@ -2353,6 +2353,9 @@
   <data name="Could not reach PIUGAME, try again later" xml:space="preserve">
     <value>Arglgro murm mrargl PIUGAME, lurg morgro blubblub</value>
   </data>
+  <data name="Could not revoke the invite link." xml:space="preserve">
+    <value>Arglgro murm murgloo mrp blargmurgl grorpgl.</value>
+  </data>
   <data name="Could not save your password" xml:space="preserve">
     <value>Arglgro murm glmurp gromurp glorgmrpmurm</value>
   </data>

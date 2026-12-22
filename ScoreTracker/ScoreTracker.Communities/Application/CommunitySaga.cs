@@ -34,6 +34,7 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
     IRequestHandler<GetCommunityLeaderboardQuery, IEnumerable<CommunityLeaderboardRecord>>,
     IRequestHandler<GetCommunityCompetitiveRangesQuery, IEnumerable<Contracts.CommunityCompetitiveRangeRecord>>,
     IRequestHandler<CreateInviteLinkCommand, Guid>,
+    IRequestHandler<RevokeInviteLinkCommand>,
     IRequestHandler<GetMyCommunitiesQuery, IEnumerable<CommunityOverviewRecord>>,
     IRequestHandler<GetPublicCommunitiesQuery, IEnumerable<CommunityOverviewRecord>>,
     IRequestHandler<GetCommunityCountQuery, int>,
@@ -835,15 +836,30 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
 
     public async Task<Guid> Handle(CreateInviteLinkCommand request, CancellationToken cancellationToken)
     {
-        var community = await GetCommunity(request.CommunityName, cancellationToken);
-        if (!community.HasPermission(_currentUser.User.Id, CommunityPermission.ManageInviteLinks))
-            throw new DeniedFromCommunityException(
-                "You must have the invite-links permission to create invite links for this community");
+        var community = await GetCommunityToManageInvites(request.CommunityName, cancellationToken);
 
         var newCode = Guid.NewGuid();
         community.InviteCodes[newCode] = request.ExpirationDate;
         await _communities.SaveCommunity(community, cancellationToken);
         return newCode;
+    }
+
+    public async Task Handle(RevokeInviteLinkCommand request, CancellationToken cancellationToken)
+    {
+        var community = await GetCommunityToManageInvites(request.CommunityName, cancellationToken);
+
+        if (community.InviteCodes.Remove(request.InviteCode))
+            await _communities.SaveCommunity(community, cancellationToken);
+    }
+
+    private async Task<Community> GetCommunityToManageInvites(Name name, CancellationToken cancellationToken)
+    {
+        var community = await GetCommunity(name, cancellationToken);
+        if (!community.HasPermission(_currentUser.User.Id, CommunityPermission.ManageInviteLinks))
+            throw new DeniedFromCommunityException(
+                "You must have the invite-links permission to manage invite links for this community");
+
+        return community;
     }
 
     public async Task<IEnumerable<CommunityLeaderboardRecord>> Handle(GetCommunityLeaderboardQuery request,

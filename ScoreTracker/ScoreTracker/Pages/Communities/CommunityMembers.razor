@@ -92,6 +92,11 @@ else
                             <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.ContentCopy"
                                            aria-label="@L["Copy link"]" OnClick="() => CopyCode(link.Key)"/>
                         </MudTooltip>
+                        <MudTooltip Text="@L["Revoke"]">
+                            <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error"
+                                           Disabled="_isSaving" aria-label="@L["Revoke"]"
+                                           OnClick="() => RevokeCode(link.Key)"/>
+                        </MudTooltip>
                     </MudPaper>
                 }
             </div>
@@ -357,6 +362,22 @@ else
         catch (Exception)
         {
             Snackbar.Add(L["Could not create the invite link."].Value, Severity.Error);
+        }
+        _isSaving = false;
+    }
+
+    private async Task RevokeCode(Guid code)
+    {
+        if (_community == null) return;
+        _isSaving = true;
+        try
+        {
+            await Mediator.Send(new RevokeInviteLinkCommand(_community.Name, code));
+            _community.InviteCodes.Remove(code);
+        }
+        catch (Exception)
+        {
+            Snackbar.Add(L["Could not revoke the invite link."].Value, Severity.Error);
         }
         _isSaving = false;
     }
