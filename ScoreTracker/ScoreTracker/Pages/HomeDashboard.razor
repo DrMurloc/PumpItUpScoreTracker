@@ -285,7 +285,7 @@ else if (_loaded)
     @if (_selectedPage != null)
     {
         <ChartDetailsDialog @bind-Visible="_showChartDetails" Chart="_detailsChart"
-                            Mix="EffectiveMixFor(_selectedPage)"
+                            Mix="@(_detailsChart?.Mix ?? EffectiveMixFor(_selectedPage))"
                             IsToDo="_detailsChart != null && _todos != null && _todos.Contains(_detailsChart.Id)"
                             OnToDo="ToggleToDo"/>
     }

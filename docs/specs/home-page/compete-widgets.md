@@ -38,7 +38,8 @@ names and the Rivals feed card's description MUST read in English in every langu
 ### Requirement: COMPWID-002 The mix each widget reads
 Each widget's `Mix` setting MUST offer "Follow current mix" and the mixes the table gives it, and a widget MUST read
 the mix it names, or the mix its home page shows when it follows the current mix (see HOME-006); the page's mix still
-decides whether it renders (see HOME-012), and a chart it opens opens on the page's mix (see DETAILS-002).
+decides whether it renders (see HOME-012), and a chart it opens opens on the chart's own mix, which is the widget's
+pinned mix when it has one (see DETAILS-002).
 
 | Widget | The mixes its `Mix` setting offers |
 |---|---|
