@@ -45,7 +45,8 @@ public sealed class RecurringJobRunner
     public Task PublishProcessScoresTiersList() =>
         Task.WhenAll(
             _bus.Publish(new ProcessScoresTiersListCommand(MixEnum.Phoenix)),
-            _bus.Publish(new ProcessScoresTiersListCommand(MixEnum.Phoenix2)));
+            _bus.Publish(new ProcessScoresTiersListCommand(MixEnum.Phoenix2)),
+            _bus.Publish(new ProcessScoresTiersListCommand(MixEnum.Rise)));
 
     public Task PublishCalculateScoringDifficulty() =>
         Task.WhenAll(

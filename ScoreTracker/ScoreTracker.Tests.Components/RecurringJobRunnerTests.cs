@@ -1,5 +1,6 @@
 using MassTransit;
 using Moq;
+using ScoreTracker.ChartIntelligence.Contracts.Messages;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.WeeklyChallenge.Contracts.Messages;
 using ScoreTracker.Web.HostedServices;
@@ -40,5 +41,35 @@ public sealed class RecurringJobRunnerTests
                 It.IsAny<CancellationToken>()), Times.Once);
         bus.Verify(b => b.Publish(It.IsAny<RotateDailyStepCommand>(), It.IsAny<CancellationToken>()),
             Times.Exactly(BoardMixes.Length));
+    }
+
+    [Fact]
+    [Trait("Verifies", "CTIER-008")]
+    public async Task TheNightlyScoresRunRebuildsPhoenixPhoenix2AndRiseAlone()
+    {
+        var bus = new Mock<IBus>();
+        var rebuilt = new List<MixEnum>();
+        bus.Setup(b => b.Publish(It.IsAny<ProcessScoresTiersListCommand>(), It.IsAny<CancellationToken>()))
+            .Callback<ProcessScoresTiersListCommand, CancellationToken>((c, _) => rebuilt.Add(c.Mix))
+            .Returns(Task.CompletedTask);
+
+        await new RecurringJobRunner(bus.Object).PublishProcessScoresTiersList();
+
+        Assert.Equal(new[] { MixEnum.Phoenix, MixEnum.Phoenix2, MixEnum.Rise }, rebuilt);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SCLVL-002")]
+    public async Task TheNightlyScoringLevelRunMeasuresPhoenixAndPhoenix2Alone()
+    {
+        var bus = new Mock<IBus>();
+        var measured = new List<MixEnum>();
+        bus.Setup(b => b.Publish(It.IsAny<RecalculateScoringDifficultyCommand>(), It.IsAny<CancellationToken>()))
+            .Callback<RecalculateScoringDifficultyCommand, CancellationToken>((c, _) => measured.Add(c.Mix))
+            .Returns(Task.CompletedTask);
+
+        await new RecurringJobRunner(bus.Object).PublishCalculateScoringDifficulty();
+
+        Assert.Equal(new[] { MixEnum.Phoenix, MixEnum.Phoenix2 }, measured);
     }
 }

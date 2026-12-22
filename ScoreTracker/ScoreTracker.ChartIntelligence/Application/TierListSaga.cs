@@ -158,19 +158,20 @@ internal sealed class TierListSaga : IConsumer<ChartDifficultyUpdatedEvent>,
             foreach (var chartType in MixProfiles.For(mix).ChartTypes
                          .Where(t => t.Category() != ChartTypeCategory.CoOp))
             {
-                var folderRecords = (await _scores.GetScores(mix, chartType, level,
+                var everyRecord = (await _scores.GetScores(mix, chartType, level,
                     context.CancellationToken)).ToArray();
+                var playerLevels =
+                    (await _playerStats.GetStats(mix, everyRecord.Select(r => r.UserId).Distinct().ToArray(),
+                        context.CancellationToken))
+                    .ToDictionary(s => s.UserId, s => chartType.Category() is ChartTypeCategory.Single
+                        ? s.SinglesCompetitiveLevel
+                        : s.DoublesCompetitiveLevel);
+                var folderRecords = everyRecord.Where(r => playerLevels.ContainsKey(r.UserId)).ToArray();
                 var allPhoenixScores = folderRecords
                     .Where(s => s.Record.Score != null)
                     .GroupBy(r => r.UserId).ToDictionary(g => g.Key,
                         g => (IDictionary<Guid, PhoenixScore>)g.ToDictionary(p => p.Record.ChartId,
                             p => p.Record.Score!.Value));
-                var playerLevels =
-                    (await _playerStats.GetStats(mix, folderRecords.Select(r => r.UserId).Distinct().ToArray(),
-                        context.CancellationToken))
-                    .ToDictionary(s => s.UserId, s => chartType.Category() is ChartTypeCategory.Single
-                        ? s.SinglesCompetitiveLevel
-                        : s.DoublesCompetitiveLevel);
                 var stats = allPhoenixScores.Keys.ToDictionary(id => id, id => level + .5 - playerLevels[id]);
 
                 var weights = stats.ToDictionary(kv => kv.Key.ToString(), kv => Math.Pow(.5, Math.Abs(kv.Value)));
