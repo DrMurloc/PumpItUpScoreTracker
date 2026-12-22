@@ -5,9 +5,10 @@ prefix: GHOST
 
 ## Purpose
 
-Some charts a game offers stand apart from its ordinary list. RISE's Skill Up mixes are the first: each one plays four
-short sections of other songs in one go, and opens only to a player who has cleared its Skill Up stage. PIU Scores
-keeps such a chart as a ghost chart. A player's score on it is recorded, ranked on the chart and shown wherever that
+Some charts a game offers stand apart from its ordinary list. RISE's Skill Up mixes are one kind: each one plays four
+short sections of other songs in one go, and opens only to a player who has cleared its Skill Up stage. The half-doubles
+Phoenix 2 borrows from RISE are another: the arcade opens them to a player with a linked RISE account, and the official
+site keeps no score of them. PIU Scores keeps such a chart as a ghost chart. A player's score on it is recorded, ranked on the chart and shown wherever that
 player's scores are shown, and it moves nothing a player or a chart is measured by. A title can still ask for one (see
 TITLE-023). This spec says what makes a chart a ghost, what ghosts stay out of and where they show. RISE's own Skill Up
 mode is not described here.
@@ -49,8 +50,9 @@ table is worked out from, drawn from or lists.
 - **THEN** its S20 chart is not a ghost chart
 
 ### Requirement: GHOST-003 Where a ghost chart shows
-A ghost chart MUST show in each place in the table the way any other chart does there. Beside a song of the same name,
-a chart page's links to the song's other charts MUST join ghost charts to ghost charts and the rest to the rest.
+A ghost chart MUST show in each place in the table the way any other chart does there. A chart page's links to the song's
+other charts MUST join ghost charts to ghost charts and the rest to the rest, whether one song holds both kinds or two
+songs share a name.
 
 | Place | What of it shows |
 |---|---|
@@ -65,6 +67,11 @@ a chart page's links to the song's other charts MUST join ghost charts to ghost 
 - **GIVEN** Midnight Sonata S23 is a ghost chart on Rise, and a visitor's mix in view is Rise
 - **WHEN** they type "midnight sonata" in the search box
 - **THEN** the `Charts` section lists Midnight Sonata S23
+
+#### Scenario: one song with both kinds
+- **GIVEN** Conflict holds an S20 and a D24 on Phoenix 2, and an HD21 and an HD18 that are ghost charts there
+- **WHEN** a visitor opens Conflict HD21's page on Phoenix 2
+- **THEN** it links to Conflict HD18 and to neither the S20 nor the D24
 
 #### Scenario: two songs with one name
 - **GIVEN** Rise holds the song Galactic Terminus at S18 and S20, and a ghost chart named Galactic Terminus at S19
