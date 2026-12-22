@@ -206,6 +206,37 @@ public sealed class RandomizerSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "DRAWSET-012")]
+    public async Task ALetterPickedOnRiseIsReadOnRisesOwnLadder()
+    {
+        var (accessor, userId) = UserAccessor();
+        var charts = Enumerable.Range(0, 4)
+            .Select(_ => new ChartBuilder().WithMix(MixEnum.Rise).WithType(ChartType.HalfDouble).WithLevel(20).Build())
+            .ToArray();
+        var (passedAtS, brokenAtS, passedAtSs) = (charts[0], charts[1], charts[2]);
+        var stored = new Mock<IChartRepository>();
+        stored.Setup(r => r.GetCharts(MixEnum.Rise, null, null, null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(charts);
+        var scores = new Mock<IScoreReader>();
+        scores.Setup(s => s.GetBestScores(MixEnum.Rise, userId, It.IsAny<CancellationToken>())).ReturnsAsync(new[]
+        {
+            new RecordedPhoenixScore(passedAtS.Id, 955000, null, false, DateTimeOffset.UtcNow),
+            new RecordedPhoenixScore(brokenAtS.Id, 955000, null, true, DateTimeOffset.UtcNow),
+            new RecordedPhoenixScore(passedAtSs.Id, 972000, null, false, DateTimeOffset.UtcNow)
+        });
+        var saga = new RandomizerSaga(stored.Object, new Mock<IRandomizerRepository>().Object, accessor.Object,
+            scores.Object, new Mock<IRandomNumberGenerator>().Object, EmptyScoringLevels().Object);
+        var settings = new RandomSettings { ClearStatus = true };
+        settings.DoubleLevelWeights[20] = 1;
+        settings.SongTypeWeights[SongType.Arcade] = 1;
+        settings.LetterGrades.Add(PhoenixLetterGrade.S);
+
+        var result = await saga.Handle(new GetIncludedRandomChartsQuery(settings, MixEnum.Rise), CancellationToken.None);
+
+        Assert.Equal(new[] { passedAtS.Id }, result.Select(c => c.Id).ToArray());
+    }
+
+    [Fact]
     [Trait("Verifies", "DRAWSET-013")]
     public async Task GetRandomChartsReturnsRequestedCountUsingWeightedRandomGenerator()
     {

@@ -334,9 +334,8 @@
                                         @onclick="() => SetClearStatus(true)">@L["Passed"]</button>
                             </div>
                             <div class="rand-grade-chips">
-                                @for (var grade = PhoenixLetterGrade.A; grade <= PhoenixLetterGrade.SSSPlus; grade++)
+                                @foreach (var letterGrade in PickableGrades)
                                 {
-                                    var letterGrade = grade;
                                     <button type="button" class="rand-grade-chip @(Settings.LetterGrades.Contains(letterGrade) ? "on" : null)"
                                             @onclick="() => ToggleGrade(letterGrade)">@letterGrade.GetName()</button>
                                 }
@@ -413,7 +412,10 @@
     private static int MinLevel => (int)DifficultyLevel.Min;
     private static int MaxLevel => (int)DifficultyLevel.Max;
 
-    private bool PlayerFiltersAvailable => Mix is MixEnum.Phoenix or MixEnum.Phoenix2;
+    private bool PlayerFiltersAvailable => !Mix.UsesLegacyScoring();
+
+    private IEnumerable<PhoenixLetterGrade> PickableGrades =>
+        PhoenixLetterGradeHelperMethods.LadderFor(Mix).Where(g => g >= PhoenixLetterGrade.A);
 
     private static readonly MixEnum[] DrawableMixes = Enum.GetValues<MixEnum>()
         .OrderByDescending(m => m.DisplayOrder())
@@ -574,16 +576,20 @@
     private async Task SetMix(MixEnum mix)
     {
         Mix = mix;
-        Settings.Versions.Clear();
-        await LoadVersions(mix);
-        Settings.Channels.Clear();
-        await LoadChannels(mix);
-        if (!PlayerFiltersAvailable)
+        if (PlayerFiltersAvailable)
+        {
+            Settings.LetterGrades.IntersectWith(PickableGrades);
+        }
+        else
         {
             Settings.ClearStatus = null;
             Settings.LetterGrades.Clear();
         }
 
+        Settings.Versions.Clear();
+        await LoadVersions(mix);
+        Settings.Channels.Clear();
+        await LoadChannels(mix);
         await MixChanged.InvokeAsync(mix);
         await Notify();
     }

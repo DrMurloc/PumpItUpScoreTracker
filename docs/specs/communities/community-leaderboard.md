@@ -105,8 +105,7 @@ leaderboard and colored as THEME-008 says, and a figure the page holds nothing f
 
 ### Requirement: CBOARD-006 Co-op completion pools every player count
 A player's co-op completion MUST be the share of the mix's co-op charts, for 2 to 5 players together, on which they
-hold a record that has a score and is a pass, written as a whole percent; a player with no such record, and every
-player on a mix with no co-op chart, MUST read "—".
+hold a record that has a score and is a pass, written as a whole percent; a player with no such record MUST read "—".
 
 #### Scenario: half the co-ops
 - **GIVEN** a mix holds 40 co-op charts, and PlayerNine holds passes on 12 of the 2-player ones and 8 of the 3-player ones

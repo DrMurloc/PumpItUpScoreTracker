@@ -223,11 +223,11 @@ The Song Artist and Step Artist boxes MUST offer the mix's names in alphabetical
 one artist. The Skills cloud MUST list every badge PIU Center has picked for any chart, the mix in view's or not,
 grouped by family and by name within it, a badge with no family last (see SKILLS-023), each with its count where a
 chart in the search wears it, under the note "highlighted only". The Debut mix chips MUST be grouped as the table
-says; no group holds Rise or Rise Arcade.
+says; no group holds Rise Arcade, where no chart debuted.
 
 | Group | Mixes |
 |---|---|
-| Modern | Phoenix 2, Phoenix, XX |
+| Modern | Phoenix 2, Rise, Phoenix, XX |
 | Prime | Prime 2, Prime |
 | Pro & Infinity | Infinity, Pro 2, Pro |
 | Fiesta | Fiesta 2, Fiesta EX, Fiesta |
@@ -238,6 +238,11 @@ says; no group holds Rise or Rise Arcade.
 - **GIVEN** Phoenix holds three charts by "BanYa" and two by "Banya"
 - **WHEN** a visitor types "ban" into the Song Artist box
 - **THEN** one entry is offered, counting 5 charts
+
+#### Scenario: charts that debuted on Rise
+- **GIVEN** a visitor views `/Charts` on Rise with the Filters drawer open
+- **WHEN** they pick Rise under Debut mix
+- **THEN** only charts that debuted on Rise are listed
 
 ### Requirement: CHARTS-010 How the community filters match
 On a mix with Phoenix scoring the community filters MUST read each chart's Pass Difficulty, Score Difficulty and scoring

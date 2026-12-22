@@ -521,6 +521,27 @@ public sealed class SearchChartsHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-008")]
+    [Trait("Verifies", "CHARTS-009")]
+    public async Task ADebutMixPickedOnRiseKeepsTheChartsThatFirstAppearedThere()
+    {
+        var debuted = Guid.NewGuid();
+        SeedMix(MixEnum.Rise,
+            MakeChart(debuted, MixEnum.Rise, "Ugly Dee", 21, ChartType.HalfDouble),
+            MakeChart(Guid.NewGuid(), MixEnum.Rise, "Ugly Dee", 17, ChartType.Single, originalMix: MixEnum.XX),
+            MakeChart(Guid.NewGuid(), MixEnum.Rise, "Ugly Dee", 10, ChartType.Single, originalMix: MixEnum.FiestaEx));
+
+        var page = await BuildHandler().Handle(new SearchChartsQuery
+        {
+            Mix = MixEnum.Rise, DebutMixes = new[] { MixEnum.Rise }, IncludeFacetCounts = true
+        }, CancellationToken.None);
+
+        Assert.Equal(debuted, Assert.Single(page.Results).Chart.Id);
+        Assert.Equal(1, page.FacetCounts!.DebutMixes[MixEnum.Rise]);
+        Assert.Equal(1, page.FacetCounts.DebutMixes[MixEnum.XX]);
+    }
+
+    [Fact]
     [Trait("Verifies", "CHARTS-013")]
     public async Task NewestContentSortsByDebutMixEraThenDebutPatchWithAnUnknownPatchAtItsMixTail()
     {

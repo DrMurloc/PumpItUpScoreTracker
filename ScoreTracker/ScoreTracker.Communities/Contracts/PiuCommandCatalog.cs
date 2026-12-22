@@ -83,7 +83,7 @@ namespace ScoreTracker.Communities.Contracts
                         Choices: GoalChoices),
                     new BotCommandOption("type", "Singles or Doubles", BotCommandOptionType.String,
                         Choices: SinglesDoublesChoices),
-                    OptionalMix
+                    OptionalMix(MixChoices)
                 }, Ephemeral: true);
 
         private static readonly IReadOnlyList<BotOptionChoice> MixChoices = new[]
@@ -92,10 +92,16 @@ namespace ScoreTracker.Communities.Contracts
             new BotOptionChoice("Phoenix 2", "Phoenix2")
         };
 
-        private static readonly IReadOnlyList<BotOptionChoice> BoardMixChoices = Enum.GetValues<MixEnum>()
-            .Where(m => m.HasWeeklyBoard())
-            .Select(m => new BotOptionChoice(m.GetName(), m.ToString()))
-            .ToArray();
+        private static readonly IReadOnlyList<BotOptionChoice> BoardMixChoices = MixesWhere(m => m.HasWeeklyBoard());
+
+        private static readonly IReadOnlyList<BotOptionChoice> ChartMixChoices =
+            MixesWhere(m => !m.UsesLegacyScoring());
+
+        private static IReadOnlyList<BotOptionChoice> MixesWhere(Func<MixEnum, bool> offered) =>
+            Enum.GetValues<MixEnum>()
+                .Where(offered)
+                .Select(m => new BotOptionChoice(m.GetName(), m.ToString()))
+                .ToArray();
 
         private static readonly IReadOnlyList<BotOptionChoice> TypeChoices = new[]
         {
@@ -116,7 +122,7 @@ namespace ScoreTracker.Communities.Contracts
                         MinValue: 1, MaxValue: 29),
                     new BotCommandOption("max-level", "Highest level", BotCommandOptionType.Integer,
                         MinValue: 1, MaxValue: 29),
-                    OptionalMix,
+                    OptionalMix(ChartMixChoices),
                     new BotCommandOption("preset", "One of your saved randomizer presets", BotCommandOptionType.String,
                         Autocomplete: true)
                 });
@@ -124,8 +130,8 @@ namespace ScoreTracker.Communities.Contracts
         private static BotCommandOption RequiredMix(IReadOnlyList<BotOptionChoice> choices) =>
             new("mix", "Which mix", BotCommandOptionType.String, Required: true, Choices: choices);
 
-        private static BotCommandOption OptionalMix =>
-            new("mix", "Which mix (defaults to Phoenix 2)", BotCommandOptionType.String, Choices: MixChoices);
+        private static BotCommandOption OptionalMix(IReadOnlyList<BotOptionChoice> choices) =>
+            new("mix", "Which mix (defaults to Phoenix 2)", BotCommandOptionType.String, Choices: choices);
 
         private static BotSubCommand Chart =>
             new("chart", "Find a chart and its pages",
@@ -133,7 +139,7 @@ namespace ScoreTracker.Communities.Contracts
                 {
                     new BotCommandOption("song", "Song Name", BotCommandOptionType.String, Required: true,
                         Autocomplete: true),
-                    OptionalMix
+                    OptionalMix(ChartMixChoices)
                 });
 
         private static readonly IReadOnlyList<BotOptionChoice> LanguageChoices = SupportedCultures.All

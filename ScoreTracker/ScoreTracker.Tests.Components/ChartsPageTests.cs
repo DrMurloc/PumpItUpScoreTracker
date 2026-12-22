@@ -435,6 +435,60 @@ public sealed class ChartsPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CHARTS-009")]
+    public async Task RiseIsADebutMixBetweenTheTwoPhoenixesAndRiseArcadeIsNone()
+    {
+        var cut = await OpenTheDebutMixFilter(MixEnum.Phoenix2);
+
+        Assert.Equal("Phoenix 2, Rise, Phoenix, XX", string.Join(", ", ModernDebutChips(cut)
+            .Select(c => c.TextContent.Trim())));
+        Assert.DoesNotContain(cut.FindAll(".srp-facet-chip"), c => c.TextContent.Trim() == "Rise Arcade");
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHARTS-004")]
+    [Trait("Verifies", "CHARTS-009")]
+    public async Task ADebutPickedOnRiseNarrowsTheSearchToRise()
+    {
+        _mediator.Setup(m => m.Send(It.IsAny<SearchChartsQuery>(), It.IsAny<CancellationToken>()))
+            .Callback<IRequest<ChartSearchResultPage>, CancellationToken>((q, _) => _lastQuery = (SearchChartsQuery)q)
+            .ReturnsAsync(() => new ChartSearchResultPage(new[] { MakeResult("Ugly Dee", 21, MixEnum.Rise) }, 1,
+                new ChartSearchFacetCounts(
+                    new Dictionary<ChartType, int>(), new Dictionary<SongType, int>(), new Dictionary<string, int>(),
+                    new Dictionary<TierListCategory, int>(), new Dictionary<TierListCategory, int>(),
+                    new Dictionary<TierListCategory, int>(), new Dictionary<LegacySlot, int>(),
+                    new Dictionary<MixEnum, int>
+                    {
+                        [MixEnum.XX] = 258, [MixEnum.Phoenix] = 336, [MixEnum.Rise] = 1589, [MixEnum.Phoenix2] = 67
+                    },
+                    new Dictionary<ChartScoreStateFilter, int>(), new Dictionary<int, int>())));
+        var cut = await OpenTheDebutMixFilter(MixEnum.Rise);
+
+        Assert.Equal(new[] { "Phoenix 2 (67)", "Rise (1589)", "Phoenix (336)", "XX (258)" },
+            ModernDebutChips(cut).Select(c => c.TextContent.Trim()));
+        await ModernDebutChips(cut)[1].ClickAsync(new MouseEventArgs());
+
+        cut.WaitForAssertion(() => Assert.Equal(new[] { MixEnum.Rise }, _lastQuery!.DebutMixes));
+        Assert.Equal("Debut: Rise", Assert.Single(cut.FindAll(".srp-chip-row .mud-chip")).TextContent.Trim());
+    }
+
+    private async Task<IRenderedComponent<Charts>> OpenTheDebutMixFilter(MixEnum mix)
+    {
+        ShowEveryFilter();
+        _uiSettings.Setup(u => u.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(mix);
+        var cut = RenderComponent<Charts>();
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".srp-card")));
+        await cut.Find("button[aria-label=Filters]").ClickAsync(new MouseEventArgs());
+        return cut;
+    }
+
+    private static AngleSharp.Dom.IElement[] ModernDebutChips(IRenderedComponent<Charts> cut)
+    {
+        return cut.FindAll(".srp-era").Single(e => e.QuerySelector(".srp-era-name")?.TextContent.Trim() == "Modern")
+            .QuerySelectorAll(".srp-facet-chip").ToArray();
+    }
+
+    [Fact]
     [Trait("Verifies", "CHARTS-006")]
     [Trait("Verifies", "CHARTS-010")]
     public void TheVoteFacetStaysOutOfAPhoenixFamilyMix()
