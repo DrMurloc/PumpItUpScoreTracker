@@ -2,10 +2,10 @@
 @using ScoreTracker.Domain.Models
 @using ScoreTracker.Domain.SecondaryPorts
 @using ScoreTracker.OfficialMirror.Contracts
-@using ScoreTracker.OfficialMirror.Contracts.Queries
 @using ScoreTracker.PlayerProgress.Contracts
 @using ScoreTracker.PlayerProgress.Contracts.Queries
 @using ScoreTracker.SharedKernel.Models
+@using ScoreTracker.Web.Services
 @using ScoreTracker.Web.Services.HomeDashboard
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.Web.Services.Theming
@@ -221,26 +221,10 @@
 
     private async Task<IReadOnlyList<Row>> OfficialRows()
     {
-        var rows = await Mediator.Send(new GetOfficialHardmodeBoardQuery(Mix, Pool));
-        var rivalTags = await Glow.GetMyRivalTags(Mix);
-
-        var rankings = await Mediator.Send(new GetOfficialRankingsQuery(Mix, RankingsType));
-        var types = rankings.Rankings
-            .Where(r => r.PlayerType != null)
-            .GroupBy(r => r.Player.PlayerId)
-            .ToDictionary(g => g.Key, g => g.First().PlayerType);
-
-        return rows.Select(r => new Row(r.Place, r.Player.Username, null, r.Player, r.Hardmode, r.Held,
-                types.TryGetValue(r.Player.PlayerId, out var type) ? type : null,
-                CommunityGlowReader.RowClass(false, rivalTags.Contains(r.Player.Username), false,
+        return (await OfficialHardmodeBoard.Read(Mediator, Glow, Mix, Pool))
+            .Select(p => new Row(p.Row.Place, p.Row.Player.Username, null, p.Row.Player, p.Row.Hardmode, p.Row.Held,
+                p.Playstyle, CommunityGlowReader.RowClass(false, p.IsYourRival, false,
                     "olb-row-me", "olb-row-community")))
             .ToArray();
     }
-
-    private string RankingsType => Pool switch
-    {
-        ChartType.Single => "Singles",
-        ChartType.Double => "Doubles",
-        _ => "All"
-    };
 }

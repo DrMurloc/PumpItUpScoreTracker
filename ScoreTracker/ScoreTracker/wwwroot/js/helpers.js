@@ -30,3 +30,7 @@ export function scrollRail(element, direction) {
     if (!element) return;
     element.scrollBy({ left: direction * element.clientWidth * 0.8, behavior: 'smooth' });
 }
+
+export function scrollToStart(element) {
+    if (element) element.scrollIntoView();
+}

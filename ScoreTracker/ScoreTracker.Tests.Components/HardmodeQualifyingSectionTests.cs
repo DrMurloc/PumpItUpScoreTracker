@@ -1,5 +1,7 @@
 ﻿using Bunit;
 using MediatR;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.Catalog.Contracts.Queries;
@@ -75,6 +77,23 @@ public sealed class HardmodeQualifyingSectionTests : ComponentTestBase
     public void TheFolderSaysHowManyOfItQualifies()
     {
         Assert.Contains("3 of 170 charts in this folder qualify", Render(21).Markup);
+    }
+
+    [Theory]
+    [InlineData("/Pumbility/Hardmode#qualifying", 1)]
+    [InlineData("/Pumbility/Hardmode", 0)]
+    [Trait("Verifies", "BOARDS-013")]
+    public void OnlyTheAddressThatNamesTheListOpensThePageAtIt(string address, int scrolls)
+    {
+        Assert.Equal("/Pumbility/Hardmode#qualifying", HardmodeQualifyingSection.Address);
+        Services.GetRequiredService<NavigationManager>().NavigateTo(address);
+        var helpers = JSInterop.SetupModule("./js/helpers.js");
+        helpers.Mode = JSRuntimeMode.Loose;
+
+        var cut = Render(21);
+
+        Assert.Equal("qualifying", cut.Find("section").Id);
+        Assert.Equal(scrolls, helpers.Invocations["scrollToStart"].Count);
     }
 
     private IRenderedComponent<HardmodeQualifyingSection> Render(int level)

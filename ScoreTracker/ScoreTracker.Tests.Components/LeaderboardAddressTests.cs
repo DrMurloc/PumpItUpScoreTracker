@@ -17,6 +17,7 @@ public sealed class LeaderboardAddressTests
     [Theory]
     [InlineData("")]
     [InlineData("?b=comp")]
+    [InlineData("?b=hard&t=sng&l=official&find=neon&page=2")]
     [InlineData("?t=sng&who=rivals")]
     [InlineData("?t=dbl&who=country&find=rivalt")]
     [InlineData("?community=Caf%C3%A9%20%26%20Crew&page=3")]

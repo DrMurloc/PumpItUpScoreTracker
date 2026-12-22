@@ -10,6 +10,7 @@ public sealed record LeaderboardAddress(string Path)
 
     private const string BoardKey = "b";
     private const string PoolKey = "t";
+    private const string ListKey = "l";
     private const string CrowdKey = "who";
     private const string CommunityKey = "community";
     private const string PageKey = "page";
@@ -19,6 +20,8 @@ public sealed record LeaderboardAddress(string Path)
     public string? Board { get; init; }
 
     public string? Pool { get; init; }
+
+    public string? List { get; init; }
 
     public LeaderboardFilter Filter { get; init; } = LeaderboardFilter.Everyone;
 
@@ -41,6 +44,7 @@ public sealed record LeaderboardAddress(string Path)
         {
             Board = Value(BoardKey)?.ToLowerInvariant(),
             Pool = Value(PoolKey)?.ToLowerInvariant(),
+            List = Value(ListKey)?.ToLowerInvariant(),
             Filter = FilterOf(Value(CrowdKey)?.ToLowerInvariant(), Value(CommunityKey)),
             Find = Value(FindKey),
             Page = int.TryParse(Value(PageKey), out var page) ? page : 1
@@ -57,8 +61,9 @@ public sealed record LeaderboardAddress(string Path)
         };
         return new (string Key, string? Value)[]
             {
-                (BoardKey, Board), (PoolKey, Pool), (CrowdKey, crowd), (CommunityKey, Filter.Community?.ToString()),
-                (FindKey, Find), (PageKey, Page > 1 ? Page.ToString() : null)
+                (BoardKey, Board), (PoolKey, Pool), (ListKey, List), (CrowdKey, crowd),
+                (CommunityKey, Filter.Community?.ToString()), (FindKey, Find),
+                (PageKey, Page > 1 ? Page.ToString() : null)
             }
             .Where(q => q.Value != null)
             .Select(q => KeyValuePair.Create(q.Key, q.Value!))

@@ -18,8 +18,10 @@
 @inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
 @inject IUiSettingsAccessor UiSettings
+@inject NavigationManager Nav
+@inject IJSRuntime JS
 
-<section class="pmb-block">
+<section class="pmb-block" id="@Anchor" @ref="_section">
     <div class="pmb-block-head">
         <h2 class="pmb-block-title">@L["Which charts qualify"]</h2>
     </div>
@@ -151,6 +153,10 @@
 @code {
     private const int VolatileBelow = 17;
 
+    private const string Anchor = "qualifying";
+
+    public const string Address = $"/Pumbility/Hardmode#{Anchor}";
+
     public const string DensitySettingKey = "Density__HardmodeCharts";
 
     public const string CollapsedSettingKey = "Hardmode__CollapsedSections";
@@ -183,6 +189,9 @@
 
     [Parameter] public EventCallback<PeerBoardRequest> OnOpenBoard { get; set; }
 
+    private ElementReference _section;
+    private bool _isLoaded;
+    private bool _hasArrived;
     private ChartTypeCategory _folder = ChartTypeCategory.Single;
     private int _level = 21;
     private UiDensity _density = UiDensity.Comfortable;
@@ -316,6 +325,17 @@
 
         await LoadSkills();
         await LoadStandings();
+        _isLoaded = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_isLoaded || _hasArrived) return;
+        _hasArrived = true;
+        if (!Nav.Uri.EndsWith(Address, StringComparison.Ordinal)) return;
+
+        var helpers = await JS.InvokeAsync<IJSObjectReference>("import", "./js/helpers.js");
+        await helpers.InvokeVoidAsync("scrollToStart", _section);
     }
 
     private async Task PickFolder((ChartTypeCategory Category, int Level) folder)

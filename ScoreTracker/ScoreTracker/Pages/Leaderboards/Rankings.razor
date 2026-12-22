@@ -3,16 +3,22 @@
 @attribute [BehindToggle(FeatureToggle.Leaderboards)]
 @using MediatR
 @using ScoreTracker.Domain.Models
+@using ScoreTracker.Domain.SecondaryPorts
+@using ScoreTracker.Domain.Services
 @using ScoreTracker.Leaderboards.Contracts
 @using ScoreTracker.Leaderboards.Contracts.Queries
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.SharedKernel.Models
 @using ScoreTracker.Web.Components
 @using ScoreTracker.Web.Components.Leaderboards
+@using ScoreTracker.Web.Services
 @using ScoreTracker.Web.Services.Contracts
+@using ScoreTracker.Web.Services.HomeDashboard
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 @inject IMediator Mediator
 @inject IUiSettingsAccessor UiSettings
+@inject ICurrentUserAccessor CurrentUser
+@inject CommunityGlowReader Glow
 @inject NavigationManager Nav
 
 @if (_board != null)
@@ -20,29 +26,59 @@
     <LeaderboardsFrame Active="@LeaderboardsFrame.Rankings" Summary="_board.Summary">
         <div class="lb-bar">
             <LeaderboardPicks Label="@L["Board"]" Picks="Boards"/>
-            @if (IsPumbility)
+            @if (IsPumbility || IsHardmode)
             {
                 <LeaderboardPicks Label="PUMBILITY" Picks="Pools"/>
             }
+            @if (IsHardmode)
+            {
+                <LeaderboardPicks Label="@L["Players"]" Picks="Lists"/>
+            }
         </div>
-        <p class="lb-say">@WhatItAddsUp</p>
-        <LeaderboardBoard Board="_board" Mix="_mix" Title="@Title" Columns="Columns" Address="_address"
-                          OpensTo="@(_board.Board == LeaderboardKind.Completion ? null : L["Top charts"].Value)"
-                          NotListed="@(HasHalfDoubles && _board.Board == LeaderboardKind.DoublesPumbility ? L["You haven't scored a half-double yet."].Value : null)"/>
+        <p class="lb-say">
+            @WhatItAddsUp
+            @if (IsHardmode && CurrentUser.IsLoggedIn)
+            {
+                @(" ")<a class="lb-link" href="@HardmodeQualifyingSection.Address">@L["See the list"] →</a>
+            }
+        </p>
+        @if (_official is { } official)
+        {
+            <LeaderboardList Mix="_mix" Title="@Title" Columns="Columns" Address="_address" Players="official.Count"
+                             Found="FoundRows<LeaderboardLine>.In(official, line => line.Name, _address.Find, _address.Page)"/>
+        }
+        else
+        {
+            <LeaderboardBoard Board="_board" Mix="_mix" Title="@Title" Columns="Columns" Address="_address"
+                              OpensTo="@(IsPumbility || _board.Board == LeaderboardKind.NetScore ? L["Top charts"].Value : null)"
+                              NotListed="@NotListed"/>
+        }
     </LeaderboardsFrame>
 }
 
 @code {
     private const string Completion = "comp";
+    private const string Hardmode = "hard";
+    private const string CoOp = "coop";
+    private const string ChartFirsts = "firsts";
     private const string Singles = "sng";
     private const string Doubles = "dbl";
+    private const string OfficialBoards = "official";
+
+    private static readonly LeaderboardKind[] PumbilityPoolBoards =
+        { LeaderboardKind.Pumbility, LeaderboardKind.SinglesPumbility, LeaderboardKind.DoublesPumbility };
+
+    private static readonly LeaderboardKind[] HardmodePoolBoards =
+        { LeaderboardKind.Hardmode, LeaderboardKind.SinglesHardmode, LeaderboardKind.DoublesHardmode };
 
     private MixEnum _mix;
     private LeaderboardAddress _address = null!;
     private LeaderboardPage _board = null!;
+    private IReadOnlyList<LeaderboardLine>? _official;
 
-    private bool IsPumbility => _board.Board is LeaderboardKind.Pumbility or LeaderboardKind.SinglesPumbility
-        or LeaderboardKind.DoublesPumbility;
+    private bool IsPumbility => PumbilityPoolBoards.Contains(_board.Board);
+
+    private bool IsHardmode => HardmodePoolBoards.Contains(_board.Board);
 
     private bool HasHalfDoubles => PumbilityPools.DoublesOn(_mix) == ChartType.HalfDouble;
 
@@ -50,57 +86,95 @@
     {
         _mix = await UiSettings.GetSelectedMix();
         _address = LeaderboardAddress.Of(Nav.Uri);
-        _board = await Mediator.Send(new GetLeaderboardQuery(_mix, Asked, _address.Filter, _address.Find,
+        var board = await Mediator.Send(new GetLeaderboardQuery(_mix, Asked, _address.Filter, _address.Find,
             _address.Page));
-        _address = _address with { Filter = _board.Filter };
+        _address = _address with { Filter = board.Filter };
+        if (HardmodePoolBoards.Contains(board.Board) && _address.List == OfficialBoards)
+            _official = await OfficialPlayers(board.Board);
+        _board = board;
     }
 
     private LeaderboardKind Asked => (_address.Board, _address.Pool) switch
     {
         (Completion, _) => LeaderboardKind.Completion,
+        (Hardmode, Singles) => LeaderboardKind.SinglesHardmode,
+        (Hardmode, Doubles) => LeaderboardKind.DoublesHardmode,
+        (Hardmode, _) => LeaderboardKind.Hardmode,
+        (CoOp, _) => LeaderboardKind.CoOp,
+        (ChartFirsts, _) => LeaderboardKind.ChartFirsts,
         (_, Singles) => LeaderboardKind.SinglesPumbility,
         (_, Doubles) => LeaderboardKind.DoublesPumbility,
         _ => LeaderboardKind.Pumbility
     };
 
-    private IReadOnlyList<LeaderboardPicks.Pick> Boards
+    private async Task<IReadOnlyList<LeaderboardLine>> OfficialPlayers(LeaderboardKind board)
     {
-        get
+        var players = await OfficialHardmodeBoard.Read(Mediator, Glow, _mix, board switch
         {
-            var boards = new List<LeaderboardPicks.Pick>();
-            if (_board.Boards.Contains(LeaderboardKind.Pumbility)) boards.Add(Pick("PUMBILITY", IsPumbility));
-            if (_board.Boards.Contains(LeaderboardKind.Completion))
-                boards.Add(Pick(L["Completion"], _board.Board == LeaderboardKind.Completion, Completion));
-            if (_board.Boards.Contains(LeaderboardKind.NetScore))
-                boards.Add(Pick(L["Net Score"], _board.Board == LeaderboardKind.NetScore));
-            return boards;
-        }
+            LeaderboardKind.SinglesHardmode => ChartType.Single,
+            LeaderboardKind.DoublesHardmode => ChartType.Double,
+            _ => null
+        });
+        return Placements.Olympic(players.OrderBy(p => p.Row.Player.Username, StringComparer.OrdinalIgnoreCase),
+                p => p.Row.Hardmode)
+            .Select(p => LineOf(p.Item, p.Place, board))
+            .ToArray();
     }
 
-    private IReadOnlyList<LeaderboardPicks.Pick> Pools => new[]
+    private static LeaderboardLine LineOf(OfficialHardmodePlayer player, int place, LeaderboardKind board) => new(place,
+        player.Row.Player.Username, @<HubPlayerChip Player="player.Row.Player" Dense="true"/>,
+        CommunityGlowReader.RowClass(false, player.IsYourRival, false, LeaderboardList.YourMark), player.Row.Hardmode,
+        board switch
+        {
+            LeaderboardKind.SinglesHardmode => new PlayerFigures { Playstyle = player.Playstyle, SinglesHardmodeHeld = player.Row.Held },
+            LeaderboardKind.DoublesHardmode => new PlayerFigures { Playstyle = player.Playstyle, DoublesHardmodeHeld = player.Row.Held },
+            _ => new PlayerFigures { Playstyle = player.Playstyle, HardmodeHeld = player.Row.Held }
+        });
+
+    private IReadOnlyList<LeaderboardPicks.Pick> Boards => new (LeaderboardKind Board, string Name, string? Key, bool IsPicked)[]
+        {
+            (LeaderboardKind.Pumbility, "PUMBILITY", null, IsPumbility),
+            (LeaderboardKind.Completion, L["Completion"], Completion, _board.Board == LeaderboardKind.Completion),
+            (LeaderboardKind.Hardmode, L["Hardmode"], Hardmode, IsHardmode),
+            (LeaderboardKind.CoOp, "CO-OP", CoOp, _board.Board == LeaderboardKind.CoOp),
+            (LeaderboardKind.ChartFirsts, L["Chart #1s"], ChartFirsts, _board.Board == LeaderboardKind.ChartFirsts),
+            (LeaderboardKind.NetScore, L["Net Score"], null, _board.Board == LeaderboardKind.NetScore)
+        }
+        .Where(b => _board.Boards.Contains(b.Board))
+        .Select(b => Pick(b.Name, b.IsPicked, _address with { Board = b.Key, Pool = null, List = null }))
+        .ToArray();
+
+    private IReadOnlyList<LeaderboardPicks.Pick> Pools => (IsHardmode ? HardmodePoolBoards : PumbilityPoolBoards)
+        .Zip(new[] { null, Singles, Doubles }, (board, pool) => Pick(PoolName(board), _board.Board == board,
+            _address with { Board = IsHardmode ? Hardmode : null, Pool = pool }))
+        .ToArray();
+
+    private IReadOnlyList<LeaderboardPicks.Pick> Lists => new[]
     {
-        Pick(PoolName(LeaderboardKind.Pumbility), _board.Board == LeaderboardKind.Pumbility),
-        Pick(PoolName(LeaderboardKind.SinglesPumbility), _board.Board == LeaderboardKind.SinglesPumbility, pool: Singles),
-        Pick(PoolName(LeaderboardKind.DoublesPumbility), _board.Board == LeaderboardKind.DoublesPumbility, pool: Doubles)
+        Pick(L["PIU Scores"], _official == null, _address with { List = null }),
+        Pick(L["Official Boards"], _official != null, _address with { List = OfficialBoards })
     };
 
-    private LeaderboardPicks.Pick Pick(string name, bool isPicked, string? board = null, string? pool = null)
+    private static LeaderboardPicks.Pick Pick(string name, bool isPicked, LeaderboardAddress address)
     {
-        return new LeaderboardPicks.Pick(name,
-            (_address with { Board = board, Pool = pool, Find = null, Page = 1 }).ToString(), isPicked);
+        return new LeaderboardPicks.Pick(name, (address with { Find = null, Page = 1 }).ToString(), isPicked);
     }
 
-    private string PoolName(LeaderboardKind pool) => pool switch
+    private string PoolName(LeaderboardKind board) => board switch
     {
-        LeaderboardKind.SinglesPumbility => L["Singles"],
-        LeaderboardKind.DoublesPumbility => HasHalfDoubles ? L["H. Doubles"] : L["Doubles"],
+        LeaderboardKind.SinglesPumbility or LeaderboardKind.SinglesHardmode => L["Singles"],
+        LeaderboardKind.DoublesPumbility or LeaderboardKind.DoublesHardmode => HasHalfDoubles ? L["H. Doubles"] : L["Doubles"],
         _ => L["All"]
     };
 
     private string Title => _board.Board switch
     {
         LeaderboardKind.Completion => L["Completion"],
+        LeaderboardKind.CoOp => L["Co-Op Completion"],
+        LeaderboardKind.ChartFirsts => L["Chart #1s"],
         LeaderboardKind.NetScore => L["Net Score"],
+        _ when _official != null => $"{L["Hardmode"]} · {PoolName(_board.Board)} · {L["Official Boards"]}",
+        _ when IsHardmode => $"{L["Hardmode"]} · {PoolName(_board.Board)}",
         _ => $"PUMBILITY · {PoolName(_board.Board)}"
     };
 
@@ -111,8 +185,21 @@
             ? L["Your best 50 half-doubles, added up."]
             : L["Your best 50 doubles, added up."],
         LeaderboardKind.Completion => L["Every chart you've passed, singles and doubles, added up at its PUMBILITY."],
+        LeaderboardKind.CoOp => L["Your CO-OP Rating as a share of a Perfect Game on every co-op."],
+        LeaderboardKind.ChartFirsts =>
+            L["Charts where you have the best score on PIU Scores, counting only charts three or more players have a score on."],
         LeaderboardKind.NetScore => L["Every score you've recorded, added up."],
+        _ when _official != null =>
+            L["Official-board players. Their pools are rebuilt from the mirrored chart boards, which only exist at level 20 and up — so a board player's Hardmode pool is level-20-plus by construction."],
+        _ when IsHardmode => L["Your best 50 from this week's Hardmode charts."],
         _ => L["Your best 50 charts, added up."]
+    };
+
+    private string? NotListed => _board.Board switch
+    {
+        LeaderboardKind.DoublesPumbility when HasHalfDoubles => L["You haven't scored a half-double yet."],
+        LeaderboardKind.CoOp => L["Pass a co-op and you'll be on this board."],
+        _ => null
     };
 
     private LeaderboardColumn[] Columns => _board.Board switch
@@ -123,6 +210,23 @@
             LeaderboardColumn.Figure(L["Charts"], r => r.Figures.SinglesAndDoublesPassed?.ToString("N0")),
             LeaderboardColumn.Figure(L["Average"], r => r.Figures.CompletionPerChart?.ToString("N0")) with { IsLeftOutWhenNarrow = true },
             LeaderboardColumn.Figure(L["Total"], r => r.Figure.ToString("N0"))
+        },
+        LeaderboardKind.Hardmode or LeaderboardKind.SinglesHardmode or LeaderboardKind.DoublesHardmode => new[]
+        {
+            Playstyle,
+            LeaderboardColumn.Figure(L["held"], r => L["{0} / 50", HardmodeHeld(r.Figures)]) with { IsLeftOutWhenNarrow = true },
+            LeaderboardColumn.Figure("PUMBILITY", r => r.Figure.ToString("N0"))
+        },
+        LeaderboardKind.CoOp => new[]
+        {
+            LeaderboardColumn.Figure(L["Co-ops passed"], r => r.Figures.CoOpsPassed?.ToString("N0")),
+            LeaderboardColumn.Figure(L["Completion"], r => Percent(r.Figure))
+        },
+        LeaderboardKind.ChartFirsts => new[]
+        {
+            LeaderboardColumn.Figure(L["Charts Played"], r => r.Figures.ChartsPlayed.ToString("N0")),
+            LeaderboardColumn.Figure(L["share"], r => Percent(r.Figures.ChartFirstsShare)) with { IsLeftOutWhenNarrow = true },
+            LeaderboardColumn.Figure(L["#1s"], r => r.Figure.ToString("N0"))
         },
         LeaderboardKind.NetScore => new[]
         {
@@ -159,4 +263,13 @@
         LeaderboardKind.DoublesPumbility => figures.DoublesCompetitiveLevel,
         _ => figures.CompetitiveLevel
     };
+
+    private int HardmodeHeld(PlayerFigures figures) => _board.Board switch
+    {
+        LeaderboardKind.SinglesHardmode => figures.SinglesHardmodeHeld,
+        LeaderboardKind.DoublesHardmode => figures.DoublesHardmodeHeld,
+        _ => figures.HardmodeHeld
+    };
+
+    private static string Percent(double share) => $"{share:0.0}%";
 }
