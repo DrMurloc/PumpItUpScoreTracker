@@ -2,6 +2,8 @@
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Data.Persistence.Entities;
 using ScoreTracker.OfficialMirror.Infrastructure.Entities;
+using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
 
 namespace ScoreTracker.Tests.E2E.Support;
 
@@ -95,6 +97,13 @@ public sealed class E2ESeedData
     {
         await EnsureMixAsync(Phoenix2MixId, "Phoenix2", cancellationToken);
         return await SeedChartAsync(Phoenix2MixId, songName, level, type, cancellationToken);
+    }
+
+    public async Task<Guid> SeedChartOnAsync(MixEnum mix, string songName, int level, string type,
+        CancellationToken cancellationToken = default)
+    {
+        await EnsureMixAsync(MixIds.For(mix), mix.ToString(), cancellationToken);
+        return await SeedChartAsync(MixIds.For(mix), songName, level, type, cancellationToken);
     }
 
     private async Task<Guid> SeedChartAsync(Guid mixId, string songName, int level, string type,
@@ -278,6 +287,16 @@ public sealed class E2ESeedData
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
         await context.Database.ExecuteSqlInterpolatedAsync(
             $"INSERT INTO [scores].[ScoreEventJournal] ([Id], [EventId], [OccurredAt], [Source], [MixId], [UserId], [ChartId], [Score], [Plate], [IsBroken], [SessionId]) VALUES ({Guid.NewGuid()}, {Guid.NewGuid()}, {occurredAt}, {source}, {PhoenixMixId}, {userId}, {chartId}, {score}, {plate}, {isBroken}, {sessionId})",
+            cancellationToken);
+    }
+
+    public async Task SeedJudgedPlayAsync(MixEnum mix, Guid userId, Guid chartId, Guid sessionId,
+        DateTimeOffset occurredAt, int score, string? plate, JudgementCounts judgements,
+        CancellationToken cancellationToken = default)
+    {
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"INSERT INTO [scores].[ScoreEventJournal] ([Id], [EventId], [OccurredAt], [Source], [MixId], [UserId], [ChartId], [Score], [Plate], [IsBroken], [SessionId], [Perfects], [Greats], [Goods], [Bads], [Misses], [MaxCombo]) VALUES ({Guid.NewGuid()}, {Guid.NewGuid()}, {occurredAt}, {"api:watcher-grab"}, {MixIds.For(mix)}, {userId}, {chartId}, {score}, {plate}, {false}, {sessionId}, {judgements.Perfects}, {judgements.Greats}, {judgements.Goods}, {judgements.Bads}, {judgements.Misses}, {judgements.MaxCombo})",
             cancellationToken);
     }
 
