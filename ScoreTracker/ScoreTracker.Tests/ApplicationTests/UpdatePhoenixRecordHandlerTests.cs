@@ -80,6 +80,51 @@ public sealed class UpdatePhoenixRecordHandlerTests
             It.IsAny<UpdatePhoenixRecordHandler.TryFireScoreCommand>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
+    [Theory]
+    [Trait("Verifies", "NUMBERS-008")]
+    [InlineData(null, 950000)]
+    [InlineData(940000, 950000)]
+    [InlineData(960000, 950000)]
+    public async Task ASavedRecordSaysTheStoredScoresChangedEvenWhenNothingIsAnnounced(int? before, int saved)
+    {
+        var ctx = new HandlerContext();
+        if (before != null) ctx.GivenExistingScore(before.Value, PhoenixPlate.SuperbGame, isBroken: false);
+
+        await ctx.Handler.Handle(new UpdatePhoenixBestAttemptCommand(ChartId, IsBroken: false, Score: saved,
+            Plate: PhoenixPlate.SuperbGame), CancellationToken.None);
+
+        ctx.Bus.Verify(b => b.Publish(new StoredScoresChangedEvent(UserId, MixEnum.Phoenix),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-008")]
+    public async Task AScoreThatChangesNothingSaysNothing()
+    {
+        var ctx = new HandlerContext();
+        ctx.GivenExistingScore(950000, PhoenixPlate.SuperbGame, isBroken: false);
+
+        await ctx.Handler.Handle(new UpdatePhoenixBestAttemptCommand(ChartId, IsBroken: false, Score: 950000,
+            Plate: PhoenixPlate.SuperbGame), CancellationToken.None);
+
+        ctx.Bus.Verify(b => b.Publish(It.IsAny<StoredScoresChangedEvent>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-008")]
+    public async Task AStageBreakKeptAsAPlaySaysTheStoredScoresChanged()
+    {
+        var ctx = new HandlerContext();
+
+        await ctx.Handler.Handle(new UpdatePhoenixBestAttemptCommand(ChartId, IsBroken: true, Score: null,
+            Plate: null, RecordedAt: Now.AddMinutes(-5), IsStageBroken: true), CancellationToken.None);
+
+        Assert.Single(ctx.Stored);
+        ctx.Bus.Verify(b => b.Publish(new StoredScoresChangedEvent(UserId, MixEnum.Phoenix),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
     [Fact]
     [Trait("Verifies", "HISTORY-002")]
     public async Task ABestWhoseTimeAnotherPlayHoldsIsJournaledWhenTheImportFoundIt()

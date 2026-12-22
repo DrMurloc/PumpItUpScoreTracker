@@ -1,6 +1,8 @@
+using MassTransit;
 using MediatR;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
+using ScoreTracker.Domain.Events;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
@@ -12,7 +14,8 @@ using ScoreTracker.ScoreLedger.Domain;
 namespace ScoreTracker.ScoreLedger.Application;
 
 internal sealed class RecordObservedPlaysHandler(IScoreJournalRepository journal, IMemoryCache cache,
-        IChartRepository charts, SeasonalBestWriter seasonalBests, ILogger<RecordObservedPlaysHandler> logger)
+        IChartRepository charts, SeasonalBestWriter seasonalBests, IBus bus,
+        ILogger<RecordObservedPlaysHandler> logger)
     : IRequestHandler<RecordObservedPlaysCommand>
 {
     public async Task Handle(RecordObservedPlaysCommand request, CancellationToken cancellationToken)
@@ -45,6 +48,7 @@ internal sealed class RecordObservedPlaysHandler(IScoreJournalRepository journal
             .ToArray();
 
         await journal.AppendObservations(entries, cancellationToken);
+        await bus.Publish(new StoredScoresChangedEvent(request.UserId, request.Mix), cancellationToken);
 
         await seasonalBests.Write(request.Mix, request.UserId, request.Source,
             entries.Where(e => request.IncludeBroken || !e.IsBroken)

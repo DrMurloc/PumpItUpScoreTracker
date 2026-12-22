@@ -55,6 +55,9 @@ internal sealed class WipeUserScoresHandler : IRequestHandler<WipeUserScoresComm
             if (items.HasFlag(ScoreDeletionItems.PlayHistory))
                 await _journal.DeleteForUser(request.UserId, mix, cancellationToken);
 
+            if (items.HasFlag(ScoreDeletionItems.BestScores) || items.HasFlag(ScoreDeletionItems.PlayHistory))
+                await _bus.Publish(new StoredScoresChangedEvent(request.UserId, mix), cancellationToken);
+
             var progression = new PlayerScoreDataDeletedEvent(request.UserId, mix,
                 items.HasFlag(ScoreDeletionItems.RatingHistory),
                 items.HasFlag(ScoreDeletionItems.Highlights),

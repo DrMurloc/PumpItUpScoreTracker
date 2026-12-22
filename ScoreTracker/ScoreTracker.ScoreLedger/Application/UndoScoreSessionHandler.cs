@@ -60,6 +60,7 @@ internal sealed class UndoScoreSessionHandler(
 
         await sessions.Delete(request.SessionId, cancellationToken);
         batches.ForgetSession(request.UserId, session.Mix, request.SessionId, chartIds);
+        await bus.Publish(new StoredScoresChangedEvent(request.UserId, session.Mix), cancellationToken);
         await bus.Publish(new ScoreSessionUndoneEvent(request.UserId, request.SessionId, session.Mix),
             cancellationToken);
         await bus.Publish(
