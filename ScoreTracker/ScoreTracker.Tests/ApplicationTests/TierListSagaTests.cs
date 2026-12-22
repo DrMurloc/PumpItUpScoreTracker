@@ -791,6 +791,161 @@ public sealed class TierListSagaTests
         Assert.Equal(1, lowBucket.PassHistogram[1]);
     }
 
+    [Theory]
+    [InlineData(MixEnum.Phoenix)]
+    [InlineData(MixEnum.Phoenix2)]
+    [InlineData(MixEnum.Rise)]
+    [Trait("Verifies", "CTIER-008")]
+    [Trait("Verifies", "CTIER-010")]
+    [Trait("Verifies", "FSTATS-004")]
+    public async Task ScoresTierListLeavesOutAPlayerWithNoRatingsAndRebuildsEveryFolderAfterTheirs(MixEnum mix)
+    {
+        var doubles = ChartTypeCategory.Double.TypeOn(mix);
+        var rated = LevelStats(Guid.NewGuid(), singles: 4.1, doubles: 20.6);
+        var alsoRated = LevelStats(Guid.NewGuid(), singles: 3.2, doubles: 19.4);
+        var noRatings = Guid.NewGuid();
+        var singlesThree = NewChartIds();
+        var doublesTwenty = NewChartIds();
+        var onlyTheirs = Guid.NewGuid();
+        var ratedRecords = new Dictionary<(ChartType Type, int Level), (Guid UserId, RecordedPhoenixScore Record)[]>
+        {
+            [(ChartType.Single, 3)] = HardestFirst(rated.UserId, 970000, singlesThree)
+                .Concat(HardestFirst(alsoRated.UserId, 950000, singlesThree)).ToArray(),
+            [(doubles, 20)] = HardestFirst(rated.UserId, 950000, doublesTwenty)
+                .Concat(HardestFirst(alsoRated.UserId, 930000, doublesTwenty)).ToArray()
+        };
+        var everyRecord = new Dictionary<(ChartType Type, int Level), (Guid UserId, RecordedPhoenixScore Record)[]>
+        {
+            [(ChartType.Single, 3)] = ratedRecords[(ChartType.Single, 3)]
+                .Append((noRatings, Score(onlyTheirs, 1000000))).ToArray(),
+            [(doubles, 20)] = ratedRecords[(doubles, 20)]
+                .Concat(HardestFirst(noRatings, 960000, doublesTwenty.Reverse())).ToArray()
+        };
+
+        var run = await RunScoresTierList(mix, everyRecord, rated, alsoRated);
+
+        var withoutThem = await RunScoresTierList(mix, ratedRecords, rated, alsoRated);
+        Assert.Equal(singlesThree.Concat(doublesTwenty).ToHashSet(), run.Places.Select(p => p.ChartId).ToHashSet());
+        Assert.Equal(withoutThem.Places, run.Places);
+        Assert.Equal(new[] { (ChartType.Single, 3), (doubles, 20) }, run.PassCounts.Keys);
+        Assert.All(run.PassCounts.Values,
+            buckets => Assert.Equal(2, buckets.Sum(b => b.PassHistogram.Values.Sum())));
+    }
+
+    [Fact]
+    [Trait("Verifies", "CTIER-010")]
+    public async Task ScoresTierListSpreadsARiseHalfDoubleFolderByItsPlayersDoublesLevels()
+    {
+        var charts = NewChartIds();
+        var onTheFolder = LevelStats(Guid.NewGuid(), singles: 17.2, doubles: 20.6);
+        var justBelow = LevelStats(Guid.NewGuid(), singles: 22.0, doubles: 19.4);
+        var farAbove = LevelStats(Guid.NewGuid(), singles: 25.9, doubles: 27.5);
+        var singlesPlayer = LevelStats(Guid.NewGuid(), singles: 20.5, doubles: 12.0);
+
+        var run = await RunScoresTierList(MixEnum.Rise,
+            new Dictionary<(ChartType Type, int Level), (Guid UserId, RecordedPhoenixScore Record)[]>
+            {
+                [(ChartType.HalfDouble, 20)] = HardestFirst(onTheFolder.UserId, 950000, charts)
+                    .Concat(HardestFirst(justBelow.UserId, 930000, charts))
+                    .Concat(charts.Select(id => (farAbove.UserId, Score(id, 1000000))))
+                    .Concat(HardestFirst(singlesPlayer.UserId, 920000, charts.Reverse())).ToArray()
+            }, onTheFolder, justBelow, farAbove, singlesPlayer);
+
+        Assert.All(run.Places, p => Assert.Equal("Scores", (string)p.TierListName));
+        Assert.Equal(new[]
+            {
+                TierListCategory.Underrated, TierListCategory.VeryHard, TierListCategory.Hard,
+                TierListCategory.Medium, TierListCategory.Medium, TierListCategory.Medium, TierListCategory.Medium,
+                TierListCategory.Medium, TierListCategory.Easy, TierListCategory.VeryEasy, TierListCategory.Overrated
+            },
+            charts.Select(id => run.Places.Single(p => p.ChartId == id).Category));
+    }
+
+    [Fact]
+    [Trait("Verifies", "CTIER-008")]
+    [Trait("Verifies", "FSTATS-004")]
+    public async Task TheRiseRunCountsWhatFolderStatsAsksForOnAHalfDoubleFolder()
+    {
+        var charts = NewChartIds();
+        var player = LevelStats(Guid.NewGuid(), singles: 23.4, doubles: 24.6);
+        var similar = LevelStats(Guid.NewGuid(), singles: 21.1, doubles: 24.7);
+        var farAbove = LevelStats(Guid.NewGuid(), singles: 24.5, doubles: 27.5);
+        var run = await RunScoresTierList(MixEnum.Rise,
+            new Dictionary<(ChartType Type, int Level), (Guid UserId, RecordedPhoenixScore Record)[]>
+            {
+                [(ChartType.HalfDouble, 24)] = charts.Take(4).Select(id => (player.UserId, Score(id, 960000)))
+                    .Concat(charts.Take(2).Select(id => (similar.UserId, Score(id, 970000))))
+                    .Concat(charts.Select(id => (farAbove.UserId, Score(id, 1000000)))).ToArray()
+            }, player, similar, farAbove);
+
+        var summary = await run.Saga.Handle(
+            new GetFolderCohortStatsQuery(MixEnum.Rise, ChartTypeCategory.Double.TypeOn(MixEnum.Rise), 24,
+                CompetitiveLevel: 24.6, PassCount: 4), CancellationToken.None);
+
+        Assert.NotNull(summary);
+        Assert.Equal(2, summary!.PlayerCount);
+        Assert.Equal(3.0, summary.AveragePasses);
+        Assert.Equal(1.0, summary.PassPercentile);
+    }
+
+    private sealed record ScoresRun(TierListSaga Saga, IReadOnlyList<SongTierListEntry> Places,
+        IReadOnlyDictionary<(ChartType Type, int Level), FolderCohortBucketRecord[]> PassCounts);
+
+    private static async Task<ScoresRun> RunScoresTierList(MixEnum mix,
+        IReadOnlyDictionary<(ChartType Type, int Level), (Guid UserId, RecordedPhoenixScore Record)[]> folders,
+        params PlayerStatsRecord[] ratings)
+    {
+        var scores = new Mock<IScoreReader>();
+        scores.Setup(s => s.GetScores(mix, It.IsAny<ChartType>(), It.IsAny<DifficultyLevel>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((MixEnum _, ChartType type, DifficultyLevel level, CancellationToken _) =>
+                folders.TryGetValue((type, level), out var records)
+                    ? records
+                    : Array.Empty<(Guid UserId, RecordedPhoenixScore Record)>());
+        var playerStats = new Mock<IPlayerStatsReader>();
+        playerStats.Setup(p => p.GetStats(mix, It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((MixEnum _, IEnumerable<Guid> ids, CancellationToken _) =>
+                ratings.Where(r => ids.Contains(r.UserId)).ToArray());
+        var places = new List<SongTierListEntry>();
+        var tierLists = new Mock<ITierListRepository>();
+        tierLists.Setup(t => t.SaveEntries(mix, It.IsAny<IEnumerable<SongTierListEntry>>(),
+                It.IsAny<CancellationToken>()))
+            .Callback<MixEnum, IEnumerable<SongTierListEntry>, CancellationToken>((_, e, _) => places.AddRange(e))
+            .Returns(Task.CompletedTask);
+        var passCounts = new Dictionary<(ChartType Type, int Level), FolderCohortBucketRecord[]>();
+        var cohortStats = new Mock<IFolderCohortStatsRepository>();
+        cohortStats.Setup(c => c.SaveFolder(mix, It.IsAny<ChartType>(), It.IsAny<int>(),
+                It.IsAny<IEnumerable<FolderCohortBucketRecord>>(), It.IsAny<CancellationToken>()))
+            .Callback<MixEnum, ChartType, int, IEnumerable<FolderCohortBucketRecord>, CancellationToken>(
+                (_, type, level, buckets, _) => passCounts[(type, level)] = buckets.ToArray())
+            .Returns(Task.CompletedTask);
+        cohortStats.Setup(c => c.GetBuckets(mix, It.IsAny<ChartType>(), It.IsAny<int>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((MixEnum _, ChartType type, int level, CancellationToken _) =>
+                passCounts.TryGetValue((type, level), out var buckets)
+                    ? buckets
+                    : Array.Empty<FolderCohortBucketRecord>());
+        var saga = BuildSaga(scores: scores, tierLists: tierLists, playerStats: playerStats, cohortStats: cohortStats);
+
+        await saga.Consume(BuildContext(new ProcessScoresTiersListCommand(mix)));
+
+        return new ScoresRun(saga, places, passCounts);
+    }
+
+    private static readonly int[] OffTheMean =
+        { -20000, -12500, -7500, 0, 0, 0, 0, 0, 7500, 12500, 20000 };
+
+    private static Guid[] NewChartIds()
+    {
+        return OffTheMean.Select(_ => Guid.NewGuid()).ToArray();
+    }
+
+    private static IEnumerable<(Guid UserId, RecordedPhoenixScore Record)> HardestFirst(Guid userId, int mean,
+        IEnumerable<Guid> chartIds)
+    {
+        return chartIds.Zip(OffTheMean, (chartId, offset) => (userId, Score(chartId, mean + offset)));
+    }
+
     [Fact]
     [Trait("Verifies", "FSTATS-004")]
     public async Task FolderCohortQueryMergesBucketsInsideTheSimilarPlayersWindow()

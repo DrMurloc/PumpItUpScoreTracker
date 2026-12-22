@@ -81,9 +81,10 @@ namespace ScoreTracker.ChartIntelligence.Application
                 var sums = charts.ToDictionary(c => c.Id, c => 0.0);
                 foreach (var record in relevantScores)
                 {
+                    if (!stats.TryGetValue(record.UserId, out var playerStats)) continue;
                     var competitiveLevel = chartType == ChartType.Single
-                        ? stats[record.UserId].SinglesCompetitiveLevel
-                        : stats[record.UserId].DoublesCompetitiveLevel;
+                        ? playerStats.SinglesCompetitiveLevel
+                        : playerStats.DoublesCompetitiveLevel;
                     if (competitiveLevel < 5)
                         continue;
                     sums[record.Record.ChartId] += Math.Pow(1.25, level + .5 - competitiveLevel);

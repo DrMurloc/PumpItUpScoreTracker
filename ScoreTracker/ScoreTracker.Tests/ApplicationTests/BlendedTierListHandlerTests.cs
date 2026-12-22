@@ -86,6 +86,39 @@ public sealed class BlendedTierListHandlerTests
             Times.Never);
     }
 
+    [Theory]
+    [InlineData(MixEnum.Rise, TierListCategory.Hard)]
+    [InlineData(MixEnum.RiseArcade, TierListCategory.Unrecorded)]
+    [Trait("Verifies", "CTIER-001")]
+    public async Task ScoreDifficultyReadsRisesOwnScoresListAndLeavesRiseArcadeNotRated(MixEnum mix,
+        TierListCategory expected)
+    {
+        var chart = new ChartBuilder().WithLevel(18).WithType(ChartType.Single).Build();
+        var stored = new Mock<ITierListRepository>();
+        stored.Setup(t => t.GetAllEntries(It.IsAny<MixEnum>(), It.IsAny<Name>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<SongTierListEntry>());
+        foreach (var (builtFor, category) in new[]
+                 {
+                     (MixEnum.Phoenix, TierListCategory.VeryEasy), (MixEnum.Phoenix2, TierListCategory.VeryEasy),
+                     (MixEnum.Rise, TierListCategory.Hard)
+                 })
+            stored.Setup(t => t.GetAllEntries(builtFor, "Scores", It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new[] { new SongTierListEntry("Scores", chart.Id, category, 0) });
+        var storedLists = new GetTierListHandler(stored.Object);
+        var mediator = new Mock<IMediator>();
+        mediator.Setup(m => m.Send(It.IsAny<GetTierListWithFallbackQuery>(), It.IsAny<CancellationToken>()))
+            .Returns((IRequest<TierListResult> query, CancellationToken token) =>
+                storedLists.Handle((GetTierListWithFallbackQuery)query, token));
+        var handler = BuildHandler(charts: ChartsMock(new[] { chart }), mediator: mediator);
+
+        var result = await handler.Handle(
+            new GetBlendedTierListQuery(ChartType.Single, DifficultyLevel.From(18), "Score", false, Mix: mix),
+            CancellationToken.None);
+
+        Assert.Equal(expected, Assert.Single(result.Entries).Category);
+        Assert.False(result.IsProvisionalFallback);
+    }
+
     [Fact]
     public async Task UnknownLensThrows()
     {

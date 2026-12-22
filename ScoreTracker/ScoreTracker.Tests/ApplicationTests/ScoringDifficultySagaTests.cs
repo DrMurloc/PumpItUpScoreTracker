@@ -4,6 +4,7 @@ using ScoreTracker.ChartIntelligence.Application;
 using ScoreTracker.Tests.TestData;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using MassTransit;
@@ -89,6 +90,65 @@ public sealed class ScoringDifficultySagaTests
         charts.Verify(c => c.UpdateChartLetterDifficulties(It.IsAny<IEnumerable<ChartLetterGradeDifficulty>>(),
                 It.IsAny<CancellationToken>()),
             Times.Never);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SCLVL-009")]
+    [Trait("Verifies", "SCLVL-010")]
+    public async Task APasserWithNoRatingsAddsNothingToAGradeAndStopsNoFolder()
+    {
+        var shared = new ChartBuilder().WithLevel(22).WithType(ChartType.Double).Build();
+        var onlyTheirs = new ChartBuilder().WithLevel(22).WithType(ChartType.Double).Build();
+        var folderAfter = new ChartBuilder().WithLevel(23).WithType(ChartType.Double).Build();
+        var rated = Guid.NewGuid();
+        var belowLevelFive = Guid.NewGuid();
+        var noRatings = Guid.NewGuid();
+        var passes = new Dictionary<Guid, Guid[]>
+        {
+            [shared.Id] = new[] { rated, belowLevelFive, noRatings },
+            [onlyTheirs.Id] = new[] { noRatings },
+            [folderAfter.Id] = new[] { rated }
+        };
+        var weights = new Dictionary<Guid, IDictionary<ParagonLevel, double>>();
+        var all = new[] { shared, onlyTheirs, folderAfter };
+        var charts = new Mock<IChartRepository>();
+        charts.Setup(c => c.GetCharts(MixEnum.Phoenix, It.IsAny<DifficultyLevel?>(), It.IsAny<ChartType?>(),
+                It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((MixEnum _, DifficultyLevel? level, ChartType? type, IEnumerable<Guid>? _,
+                CancellationToken _) => all.Where(c => c.Level == level && c.Type == type).ToArray());
+        charts.Setup(c => c.UpdateChartLetterDifficulties(It.IsAny<IEnumerable<ChartLetterGradeDifficulty>>(),
+                It.IsAny<CancellationToken>()))
+            .Callback<IEnumerable<ChartLetterGradeDifficulty>, CancellationToken>((folder, _) =>
+            {
+                foreach (var chart in folder) weights[chart.ChartId] = chart.WeightedSum;
+            })
+            .Returns(Task.CompletedTask);
+        var scores = new Mock<IScoreReader>();
+        scores.Setup(s => s.GetScores(MixEnum.Phoenix, It.IsAny<ChartType>(), It.IsAny<DifficultyLevel>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((MixEnum _, ChartType type, DifficultyLevel level, CancellationToken _) =>
+                all.Where(c => c.Level == level && c.Type == type)
+                    .SelectMany(c => passes[c.Id].Select(player => (player, new RecordedPhoenixScore(c.Id,
+                        PhoenixScore.From(982000), null, false, DateTimeOffset.MinValue))))
+                    .ToArray());
+        var playerStats = new Mock<IPlayerStatsReader>();
+        playerStats.Setup(p => p.GetStats(MixEnum.Phoenix, It.IsAny<IEnumerable<Guid>>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { DoublesStats(rated, 20.5), DoublesStats(belowLevelFive, 4.0) });
+        var saga = Build(charts: charts, scores: scores, playerStats: playerStats);
+
+        await saga.Consume(ContextOf(new RecalculateChartLetterDifficultiesCommand()));
+
+        Assert.Equal(1.5625, weights[shared.Id][ParagonLevel.SS], 6);
+        Assert.Equal(0, weights[shared.Id][ParagonLevel.SSPlus]);
+        Assert.Equal(0, weights[onlyTheirs.Id][ParagonLevel.SS]);
+        Assert.Equal(1.953125, weights[folderAfter.Id][ParagonLevel.SS], 6);
+    }
+
+    private static PlayerStatsRecord DoublesStats(Guid userId, double doublesCompetitive)
+    {
+        return new PlayerStatsRecord(userId, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, doublesCompetitive, 1,
+            doublesCompetitive);
     }
 
     [Fact]
