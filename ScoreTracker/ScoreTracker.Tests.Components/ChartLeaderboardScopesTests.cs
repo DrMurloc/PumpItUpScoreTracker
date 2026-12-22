@@ -26,6 +26,7 @@ using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Web.Components;
 using Xunit;
+using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Components;
 
@@ -410,6 +411,36 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
         Assert.Contains("cld-chip-on", dialog.Find("[data-testid='cld-scope-World']").ClassName);
         _mediator.Verify(m => m.Send(It.IsAny<GetCompetitivePlayersQuery>(), It.IsAny<CancellationToken>()),
             Times.Never);
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix2, ChartType.Double, true)]
+    [InlineData(MixEnum.Phoenix2, ChartType.HalfDouble, false)]
+    [InlineData(MixEnum.Phoenix2, ChartType.CoOp, false)]
+    [InlineData(MixEnum.Rise, ChartType.HalfDouble, true)]
+    [InlineData(MixEnum.XX, ChartType.HalfDouble, true)]
+    [InlineData(MixEnum.XX, ChartType.SinglePerformance, true)]
+    [InlineData(MixEnum.XX, ChartType.CoOp, false)]
+    [Trait("Verifies", "CHARTLB-001")]
+    [Trait("Verifies", "CHARTLB-005")]
+    public void PeersCanBeChosenOnATypeTheMixKeepsInSinglesOrDoublesAndNoOther(MixEnum mix, ChartType type,
+        bool offered)
+    {
+        SignedIn();
+        _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { TestChart() with { Id = ChartId, Mix = mix, Type = type } });
+
+        var dialog = RenderDialog(mix, ChartLeaderboardScopes.LeaderboardScope.CompetitivePeers);
+
+        dialog.WaitForAssertion(() => Assert.NotEmpty(dialog.FindAll("[data-testid='cld-empty']")));
+        var chip = dialog.Find("[data-testid='cld-scope-CompetitivePeers']");
+        var bothBoards = offered && mix.UsesPhoenix2Pumbility();
+        Assert.Equal(!offered, chip.HasAttribute("disabled"));
+        Assert.Equal(offered, chip.ClassList.Contains("cld-chip-on"));
+        Assert.Equal(bothBoards ? "Peers" : "Competitive Peers", chip.TextContent.Trim());
+        Assert.Equal(bothBoards ? 1 : 0, dialog.FindAll("[data-testid='cld-peer-picker']").Count);
+        _mediator.Verify(m => m.Send(It.IsAny<GetCompetitivePlayersQuery>(), It.IsAny<CancellationToken>()),
+            offered ? Times.Once : Times.Never);
     }
 
     [Fact]
