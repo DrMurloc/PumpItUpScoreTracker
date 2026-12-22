@@ -103,6 +103,7 @@ else if (_loaded)
         else
         {
             var ordered = _selectedPage.Widgets.OrderBy(w => w.Ordinal).ToArray();
+            <CascadingValue Value="_toDoChange">
             <div class="dash-grid">
                 @foreach (var widget in ordered)
                 {
@@ -122,6 +123,7 @@ else if (_loaded)
                     </div>
                 }
             </div>
+            </CascadingValue>
         }
     }
     </div>
@@ -449,6 +451,7 @@ else if (_loaded)
     private bool _showChartDetails;
     private Chart? _detailsChart;
     private ISet<Guid>? _todos;
+    private ToDoChange? _toDoChange;
 
     private async Task OpenChartDetails(ChartClickContext context)
     {
@@ -473,6 +476,8 @@ else if (_loaded)
             _todos.Remove(chartId);
             await Mediator.Send(new RemoveChartFromListCommand(ChartListType.ToDo, chartId));
         }
+
+        _toDoChange = new ToDoChange(chartId, _todos.Contains(chartId));
     }
 
     private async Task Track(string eventName)

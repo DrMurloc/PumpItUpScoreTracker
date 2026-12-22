@@ -188,6 +188,8 @@ else
 
     [CascadingParameter] private WidgetHeaderSlot? HeaderSlot { get; set; }
 
+    [CascadingParameter] private ToDoChange? ToDoChange { get; set; }
+
     private static readonly IReadOnlyList<MixEnum> Supported =
         WidgetRegistry.TryGet("suggested-charts")!.SupportedMixes;
 
@@ -207,7 +209,8 @@ else
     protected override async Task OnParametersSetAsync()
     {
         var signature = $"{Widget.Id}|{Widget.ConfigJson}|{Widget.SizePreset}|{EffectiveMix}|{RefreshToken}";
-        if (signature == _loadedFor) return;
+        var pickAgain = FollowBookmark();
+        if (signature == _loadedFor && !pickAgain) return;
         _loadedFor = signature;
         await LoadAsync();
         _hasContent = true;
@@ -245,7 +248,8 @@ else
             return;
         }
 
-        HeaderSlot?.Set(recommendations.Any(r => r.DrawnFromMore) ? ShuffleButton() : null);
+        _drawnFromMore = recommendations.Any(r => r.DrawnFromMore);
+        HeaderSlot?.Set(_drawnFromMore ? ShuffleButton() : null);
 
         var lensTiers = new Dictionary<Guid, TierListCategory>();
         var tiersArePumbility = false;
@@ -290,10 +294,40 @@ else
                         .ToList()));
         }
 
+        if (_isToDo)
+        {
+            _picked = _sections;
+            HideUnmarked();
+        }
+
         _loaded = true;
     }
 
     private bool _isToDo;
+    private bool _drawnFromMore;
+    private List<SuggestionSection> _picked = new();
+    private readonly HashSet<Guid> _unmarked = new();
+    private ToDoChange? _followed;
+
+    private bool FollowBookmark()
+    {
+        if (ToDoChange == _followed) return false;
+        _followed = ToDoChange;
+        if (_followed == null || !_isToDo) return false;
+
+        var (chartId, isToDo) = _followed;
+        if (isToDo) _unmarked.Remove(chartId);
+        else _unmarked.Add(chartId);
+        HideUnmarked();
+
+        var shown = _sections.SelectMany(s => s.Rows).ToArray();
+        return isToDo ? shown.All(r => r.Chart.Id != chartId) : _drawnFromMore && shown.Length == 0;
+    }
+
+    private void HideUnmarked() =>
+        _sections = _picked
+            .Select(s => s with { Rows = s.Rows.Where(r => !_unmarked.Contains(r.Chart.Id)).ToList() })
+            .ToList();
 
     private RenderFragment ShuffleButton() =>
         @<MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Shuffle" title="@L["Shuffle suggestions"]"
