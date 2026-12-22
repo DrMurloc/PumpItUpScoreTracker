@@ -25,7 +25,11 @@ namespace ScoreTracker.Tests.Components;
 
 public sealed class TierListPageTests : ComponentTestBase
 {
+    private const string RiseName = "Channel: R!SE Vol.1";
+
     private static readonly Guid Me = Guid.NewGuid();
+
+    private bool _signedIn = true;
 
     [Fact]
     [Trait("Verifies", "CTIER-001")]
@@ -94,6 +98,30 @@ public sealed class TierListPageTests : ComponentTestBase
         Assert.Contains("24.0", sections[1]);
     }
 
+    [Theory]
+    [InlineData("Comfortable", ".tier-chart-card-jacket .rise-mark", ".tier-chart-card")]
+    [InlineData("Compact", ".tier-chart-card-compact-jacket .rise-mark", ".tier-chart-card-compact")]
+    [InlineData("Table", "td:nth-child(2) .rise-mark", ".tier-table tbody tr")]
+    [Trait("Verifies", "TIERS-013")]
+    [Trait("Verifies", "CHANNEL-015")]
+    public void InEveryDensityOnlyAChartThatNeedsTheLinkWearsTheRiseWordmark(string density, string mark, string chart)
+    {
+        _signedIn = false;
+        UiSettings.Setup(s => s.GetSetting("Density__TierLists", It.IsAny<CancellationToken>(), It.IsAny<Guid?>()))
+            .ReturnsAsync(density);
+
+        var cut = RenderFolder(MixEnum.Phoenix2, Phoenix2Folder());
+
+        Assert.Equal(4, cut.FindAll(chart).Count);
+        Assert.Equal(2, cut.FindAll(".rise-mark").Count);
+        Assert.All(cut.FindAll(mark), m => Assert.Equal(RiseName, m.GetAttribute("alt")));
+        var marked = cut.FindAll(chart).Where(c => c.QuerySelector(mark) != null)
+            .Select(c => c.GetAttribute("aria-label") ?? c.TextContent).ToArray();
+        Assert.Equal(2, marked.Length);
+        Assert.Contains(marked, m => m.Contains("Skybound"));
+        Assert.Contains(marked, m => m.Contains("The Last Stand"));
+    }
+
     private async Task<string[]> LampsOf(MixEnum mix, ChartType type)
     {
         var charts = new[] { ChartOn(mix, type, "First"), ChartOn(mix, type, "Second") };
@@ -105,6 +133,17 @@ public sealed class TierListPageTests : ComponentTestBase
             .Select(l => $"{l.Children[0].TextContent.Trim()} {l.Children[1].TextContent.Trim()}").ToArray();
     }
 
+    private static Chart[] Phoenix2Folder()
+    {
+        return new[]
+        {
+            ChartOn(MixEnum.Phoenix2, ChartType.Double, "Skybound", Channel.RiseVol1),
+            ChartOn(MixEnum.Phoenix2, ChartType.Double, "The Last Stand", Channel.RiseVol1),
+            ChartOn(MixEnum.Phoenix2, ChartType.Double, "Halcyon", Channel.Original),
+            ChartOn(MixEnum.Phoenix2, ChartType.Double, "4NT")
+        };
+    }
+
     private IRenderedComponent<ChartSkills> RenderRiseFolder(Chart[] charts)
     {
         return RenderFolder(MixEnum.Rise, charts, Pass(charts[0], 965_000));
@@ -113,9 +152,10 @@ public sealed class TierListPageTests : ComponentTestBase
     private IRenderedComponent<ChartSkills> RenderFolder(MixEnum mix, Chart[] charts,
         params RecordedPhoenixScore[] scores)
     {
-        CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
-        CurrentUser.SetupGet(c => c.User)
-            .Returns(new User(Me, "Tester", true, null, new Uri("https://piu.test/me.png"), null));
+        CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(_signedIn);
+        if (_signedIn)
+            CurrentUser.SetupGet(c => c.User)
+                .Returns(new User(Me, "Tester", true, null, new Uri("https://piu.test/me.png"), null));
         UiSettings.Setup(s => s.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(mix);
         Services.AddSingleton(Mock.Of<IRandomNumberGenerator>());
 
@@ -131,11 +171,9 @@ public sealed class TierListPageTests : ComponentTestBase
         Mediator.Setup(m => m.Send(
                 new GetBlendedTierListQuery(charts[0].Type, 24, "Score", false, null, mix),
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new TierListResult(new[]
-            {
-                new SongTierListEntry("Final", charts[0].Id, TierListCategory.Hard, 100),
-                new SongTierListEntry("Final", charts[1].Id, TierListCategory.Easy, -100)
-            }, false));
+            .ReturnsAsync(new TierListResult(charts.Select((c, i) => i == 0
+                ? new SongTierListEntry("Final", c.Id, TierListCategory.Hard, 100)
+                : new SongTierListEntry("Final", c.Id, TierListCategory.Easy, -100)).ToArray(), false));
         Mediator.Setup(m => m.Send(new GetFolderCohortStatsQuery(mix, charts[0].Type, 24, 24.6, 1),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(new FolderCohortSummaryRecord(4, 1.5, .75));
@@ -165,11 +203,11 @@ public sealed class TierListPageTests : ComponentTestBase
         return ChartOn(MixEnum.Rise, ChartType.HalfDouble, song);
     }
 
-    private static Chart ChartOn(MixEnum mix, ChartType type, string song)
+    private static Chart ChartOn(MixEnum mix, ChartType type, string song, Channel? channel = null)
     {
         return new Chart(Guid.NewGuid(), mix,
-            new Song(song, SongType.Arcade, new Uri("https://piu.test/art.png"), TimeSpan.FromSeconds(125), "BanYa",
-                Bpm.From(160, 160)),
+            new Song(song, SongType.Arcade, new Uri($"https://piu.test/{Uri.EscapeDataString(song)}.png"),
+                TimeSpan.FromSeconds(125), "BanYa", Bpm.From(160, 160), channel),
             type, 24, mix, "SUNNY", 700);
     }
 }

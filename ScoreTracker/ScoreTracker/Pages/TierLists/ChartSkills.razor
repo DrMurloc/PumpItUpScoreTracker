@@ -438,7 +438,7 @@ else
                                              @onclick="() => OpenDetails(chart.Id)"
                                              style="background-image:url('@chart.Song.ImagePath')"></div>
                                     </td>
-                                    <td>@chart.Song.Name</td>
+                                    <td>@chart.Song.Name <RiseMark Channel="chart.Song.Channel"></RiseMark></td>
                                     <td>@chart.DifficultyString</td>
                                     @if (ShowLensAnnotation)
                                     {
@@ -522,6 +522,7 @@ else
                                                PassedInAnotherMix="IsOtherMixPass(chart.Id)"
                                                ShowName="_settings.ShowSongName"
                                                ShowToDo="CurrentUser.IsLoggedIn"
+                                               ShowRiseMark="true"
                                                Density="_density"
                                                TierLabel="@TierCardLabel(entry)"
                                                TierColor="@(ShowLensAnnotation ? TierColor(entry.Category) : null)"

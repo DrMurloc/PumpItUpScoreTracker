@@ -2143,6 +2143,29 @@ html.sheet-open .more-sheet-scrim {
     box-shadow: 0 0 0 1px rgba(0, 0, 0, .45);
 }
 
+.tier-chart-card .rise-mark {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    z-index: 2;
+    height: 20px;
+    filter: drop-shadow(0 1px 3px color-mix(in srgb, var(--mix-bg) 85%, transparent));
+}
+
+.tier-chart-card-compact .rise-mark {
+    top: auto;
+    right: auto;
+    bottom: 3px;
+    left: 3px;
+    height: 14px;
+}
+
+.tier-table .rise-mark {
+    height: 16px;
+    margin-left: 6px;
+    vertical-align: -3px;
+}
+
 .tier-chart-card-tier {
     display: block;
 }

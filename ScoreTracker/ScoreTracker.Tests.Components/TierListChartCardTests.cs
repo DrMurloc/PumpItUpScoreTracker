@@ -8,6 +8,7 @@ using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Web.Components;
+using ScoreTracker.Web.Enums;
 using Xunit;
 
 namespace ScoreTracker.Tests.Components;
@@ -153,6 +154,37 @@ public sealed class TierListChartCardTests : ComponentTestBase
         Assert.DoesNotContain("tier-chart-card-pass", cut.Markup);
     }
 
+    [Theory]
+    [InlineData(UiDensity.Comfortable)]
+    [InlineData(UiDensity.Compact)]
+    [Trait("Verifies", "TIERS-013")]
+    public void OnlyATierListsCardWearsTheRiseWordmark(UiDensity density)
+    {
+        var chart = ProbeChart(Channel.RiseVol1);
+
+        var tierList = RenderComponent<TierListChartCard>(p => p
+            .Add(x => x.Chart, chart).Add(x => x.Density, density).Add(x => x.ShowRiseMark, true));
+        var elsewhere = RenderComponent<TierListChartCard>(p => p
+            .Add(x => x.Chart, chart).Add(x => x.Density, density));
+
+        Assert.Equal("Channel: R!SE Vol.1", tierList.Find(".tier-chart-card-jacket .rise-mark").GetAttribute("alt"));
+        Assert.DoesNotContain("R!SE", elsewhere.Markup);
+    }
+
+    [Fact]
+    [Trait("Verifies", "TIERS-013")]
+    public void ACompactCardIsOneButtonSoItsLabelNamesTheWordmarkToo()
+    {
+        var cut = RenderComponent<TierListChartCard>(p => p
+            .Add(x => x.Chart, ProbeChart(Channel.RiseVol1))
+            .Add(x => x.Density, UiDensity.Compact)
+            .Add(x => x.Passed, true)
+            .Add(x => x.ShowRiseMark, true));
+
+        Assert.Equal("Sarabande D18 — Passed — Channel: R!SE Vol.1",
+            cut.Find(".tier-chart-card-compact").GetAttribute("aria-label"));
+    }
+
     private IRenderedComponent<TierListChartCard> RenderScored(PeerStanding? standing,
         EventCallback<Guid> onOpen = default)
     {
@@ -175,10 +207,10 @@ public sealed class TierListChartCardTests : ComponentTestBase
             .Add(x => x.ProjectedScore, projected == null ? null : PhoenixScore.From(projected.Value)));
     }
 
-    private static Chart ProbeChart() =>
+    private static Chart ProbeChart(Channel? channel = null) =>
         new(Guid.NewGuid(), MixEnum.Phoenix,
             new Song(Name.From("Sarabande"), SongType.Arcade,
                 new Uri("https://piuimages.arroweclip.se/probe.png"), TimeSpan.Zero,
-                Name.From("Probe"), null),
+                Name.From("Probe"), null, channel),
             ChartType.Double, DifficultyLevel.From(18), MixEnum.Phoenix, null, null);
 }
