@@ -11,13 +11,16 @@ public static class LeaderboardsRegistrationExtensions
 {
     public static IServiceCollection AddLeaderboards(this IServiceCollection services)
     {
+        services.AddTransient<IPlayerNumberRepository, EFPlayerNumberRepository>();
         services.AddTransient<IAccountPurgeRepository, EFAccountPurgeRepository>();
+        services.AddSingleton<QuietPlayers>();
         services.AddSingleton<IDbModelContribution, LeaderboardsModelContribution>();
         return services;
     }
 
     public static void AddLeaderboardsConsumers(this IRegistrationConfigurator configurator)
     {
+        configurator.AddConsumer<PlayerNumberSaga>();
         configurator.AddConsumer<AccountPurgeConsumer>();
     }
 }

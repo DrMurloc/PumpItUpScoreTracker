@@ -1,0 +1,10 @@
+using ScoreTracker.SharedKernel.Enums;
+
+namespace ScoreTracker.Leaderboards.Domain;
+
+internal interface IPlayerNumberRepository
+{
+    Task Save(MixEnum mix, Guid userId, IReadOnlyList<PlayerNumber> numbers, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<Guid>> GetPlayers(MixEnum mix, CancellationToken cancellationToken);
+}

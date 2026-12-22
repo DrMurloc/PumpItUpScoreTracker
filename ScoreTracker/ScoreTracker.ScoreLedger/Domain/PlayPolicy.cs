@@ -14,7 +14,7 @@ internal static class PlayPolicy
 
     private const string SongListSource = ScoreJournalEntry.PlaysApiSourcePrefix + "watcher-songlist";
 
-    public static StoredScores Sort(IEnumerable<RecordedPhoenixScore> records, IEnumerable<KeptRow> rows,
+    public static StoredScores Classify(IEnumerable<RecordedPhoenixScore> records, IEnumerable<KeptRow> rows,
         IReadOnlyDictionary<Guid, Chart> charts)
     {
         var plays = new List<ScoreJournalEntry>();

@@ -37,7 +37,7 @@ internal sealed class EFStoredScoreReader(IDbContextFactory<ChartAttemptDbContex
             .Select(r => new { r.ChartId, r.Score, r.Plate, r.IsBroken, r.RecordedDate })
             .ToArrayAsync(cancellationToken);
 
-        return PlayPolicy.Sort(
+        return PlayPolicy.Classify(
             records.Select(r => new RecordedPhoenixScore(r.ChartId, r.Score,
                 PhoenixPlateHelperMethods.TryParse(r.Plate), r.IsBroken, r.RecordedDate)),
             rows.Select(r => new KeptRow(EFScoreJournalRepository.Map(r.Entry), r.StartedAt, r.HasOlderPass)),

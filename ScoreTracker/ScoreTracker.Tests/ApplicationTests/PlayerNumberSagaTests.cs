@@ -1,0 +1,270 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using MassTransit;
+using MediatR;
+using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
+using ScoreTracker.Catalog.Contracts;
+using ScoreTracker.Catalog.Contracts.Queries;
+using ScoreTracker.Domain.Events;
+using ScoreTracker.Domain.Models;
+using ScoreTracker.Domain.Records;
+using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.Leaderboards.Application;
+using ScoreTracker.Leaderboards.Contracts.Messages;
+using ScoreTracker.Leaderboards.Domain;
+using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.SharedKernel.ValueTypes;
+using ScoreTracker.Tests.ArchitectureTests;
+using ScoreTracker.Tests.TestData;
+using ScoreTracker.Tests.TestHelpers;
+using Xunit;
+
+namespace ScoreTracker.Tests.ApplicationTests;
+
+public sealed class PlayerNumberSagaTests
+{
+    private static readonly DateTimeOffset Start = new(2026, 12, 4, 20, 0, 0, TimeSpan.Zero);
+    private static readonly Guid PlayerOne = Guid.NewGuid();
+    private static readonly Guid PlayerTwo = Guid.NewGuid();
+
+    private static readonly MixEnum[] MixesWithNumbers =
+        { MixEnum.Phoenix, MixEnum.Phoenix2, MixEnum.Rise, MixEnum.RiseArcade };
+
+    private readonly Mock<IDateTimeOffsetAccessor> _clock = FakeDateTime.At(Start);
+    private readonly Mock<IStoredScoreReader> _stored = new();
+    private readonly Mock<IPlayerNumberRepository> _numbers = new();
+    private readonly Mock<IChartRepository> _charts = new();
+    private readonly Mock<IDailyStepReader> _dailySteps = new();
+    private readonly Mock<IMediator> _mediator = new();
+    private readonly Mock<IMessageScheduler> _scheduler = new();
+    private readonly List<(MixEnum Mix, Guid UserId, IReadOnlyList<PlayerNumber> Numbers)> _saved = new();
+
+    private readonly Chart _chart = new ChartBuilder().WithLevel(20).Build();
+    private readonly PlayerNumberSaga _saga;
+
+    public PlayerNumberSagaTests()
+    {
+        GivenSongLength(TimeSpan.FromSeconds(120));
+        _mediator.Setup(m => m.Send(It.IsAny<GetHoldTickProfileQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new HoldTickProfile(Array.Empty<HoldTickLevelStat>(), Array.Empty<HoldTickChartStat>(),
+                Array.Empty<HoldTickChartStat>(), Array.Empty<HoldTickChartStat>()));
+        _dailySteps.Setup(d => d.GetLimboDays(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<LimboDay>());
+        _stored.Setup(s => s.GetPlayers(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<Guid>());
+        _numbers.Setup(n => n.GetPlayers(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<Guid>());
+        _numbers.Setup(n => n.Save(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<IReadOnlyList<PlayerNumber>>(),
+                It.IsAny<CancellationToken>()))
+            .Callback<MixEnum, Guid, IReadOnlyList<PlayerNumber>, CancellationToken>((mix, userId, numbers, _) =>
+                _saved.Add((mix, userId, numbers)))
+            .Returns(Task.CompletedTask);
+        GivenPlays(PlayerOne, 1);
+        GivenPlays(PlayerTwo, 1);
+        _saga = new PlayerNumberSaga(_stored.Object, _numbers.Object, _charts.Object, _dailySteps.Object,
+            _mediator.Object, new QuietPlayers(), _scheduler.Object, _clock.Object,
+            NullLogger<PlayerNumberSaga>.Instance);
+    }
+
+    private void GivenSongLength(TimeSpan length)
+    {
+        _charts.Setup(c => c.GetCharts(It.IsAny<MixEnum>(), It.IsAny<DifficultyLevel?>(), It.IsAny<ChartType?>(),
+                It.IsAny<IEnumerable<Guid>?>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { _chart with { Song = _chart.Song with { Duration = length } } });
+    }
+
+    private void GivenPlays(Guid userId, int plays)
+    {
+        _stored.Setup(s => s.GetStoredScores(It.IsAny<MixEnum>(), userId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new StoredScores(Array.Empty<RecordedPhoenixScore>(),
+                Enumerable.Range(0, plays)
+                    .Select(i => new PlayBuilder().On(_chart).At(Start.AddMinutes(3 * i)).Build()).ToArray(),
+                Array.Empty<ScoreJournalEntry>(), new HashSet<Guid>()));
+    }
+
+    private void GivenPlayers(MixEnum mix, params Guid[] players)
+    {
+        _stored.Setup(s => s.GetPlayers(mix, It.IsAny<CancellationToken>())).ReturnsAsync(players);
+    }
+
+    private static ConsumeContext<T> Message<T>(T message) where T : class
+    {
+        var context = new Mock<ConsumeContext<T>>();
+        context.SetupGet(c => c.Message).Returns(message);
+        context.SetupGet(c => c.CancellationToken).Returns(CancellationToken.None);
+        return context.Object;
+    }
+
+    private Task Change(int second, Guid? userId = null, MixEnum mix = MixEnum.Phoenix2)
+    {
+        _clock.SetupGet(c => c.Now).Returns(Start.AddSeconds(second));
+        return _saga.Consume(Message(new StoredScoresChangedEvent(userId ?? PlayerOne, mix)));
+    }
+
+    private Task Wake(int second, Guid? userId = null, MixEnum mix = MixEnum.Phoenix2)
+    {
+        _clock.SetupGet(c => c.Now).Returns(Start.AddSeconds(second));
+        return _saga.Consume(Message(new PlayerNumberSaga.CountOnceQuietCommand(userId ?? PlayerOne, mix)));
+    }
+
+    private Task RunTheNight()
+    {
+        return _saga.Consume(Message(new RebuildLeaderboardsCommand()));
+    }
+
+    private void VerifyWakeUps(int second, Guid userId, MixEnum mix, Times times)
+    {
+        _scheduler.Verify(s => s.SchedulePublish(Start.AddSeconds(second).UtcDateTime,
+            new PlayerNumberSaga.CountOnceQuietCommand(userId, mix), It.IsAny<CancellationToken>()), times);
+    }
+
+    private double Saved(PlayerNumberKind kind)
+    {
+        return _saved[^1].Numbers.Single(n => n.Kind == kind).Value;
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-008")]
+    public async Task TenPlaysInARowCauseOneCountThirtySecondsAfterTheLast()
+    {
+        for (var play = 0; play < 10; play++) await Change(play * 10);
+
+        VerifyWakeUps(30, PlayerOne, MixEnum.Phoenix2, Times.Once());
+        await Wake(30);
+        Assert.Empty(_saved);
+        VerifyWakeUps(120, PlayerOne, MixEnum.Phoenix2, Times.Once());
+        _scheduler.Verify(s => s.SchedulePublish(It.IsAny<DateTime>(),
+            It.IsAny<PlayerNumberSaga.CountOnceQuietCommand>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
+
+        await Wake(120);
+        Assert.Equal((MixEnum.Phoenix2, PlayerOne), (Assert.Single(_saved).Mix, _saved[0].UserId));
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-008")]
+    public async Task AChangeAfterACountIsWaitedForAnew()
+    {
+        await Change(0);
+        await Wake(30);
+        await Change(45);
+
+        VerifyWakeUps(75, PlayerOne, MixEnum.Phoenix2, Times.Once());
+        await Wake(75);
+        Assert.Equal(2, _saved.Count);
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-008")]
+    public async Task EachPlayerAndMixIsWaitedForApart()
+    {
+        await Change(0);
+        await Change(5, PlayerTwo);
+        await Change(10, mix: MixEnum.Phoenix);
+
+        VerifyWakeUps(30, PlayerOne, MixEnum.Phoenix2, Times.Once());
+        VerifyWakeUps(35, PlayerTwo, MixEnum.Phoenix2, Times.Once());
+        VerifyWakeUps(40, PlayerOne, MixEnum.Phoenix, Times.Once());
+
+        await Wake(30);
+        Assert.Equal((MixEnum.Phoenix2, PlayerOne), (Assert.Single(_saved).Mix, _saved[0].UserId));
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-007")]
+    public async Task AChangeOnAMixWithNoNumbersIsLeftAlone()
+    {
+        await Change(0, mix: MixEnum.XX);
+
+        _scheduler.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-008")]
+    public async Task ACountIsWorkedOutFromWhatsStoredNowSoAnUndoTakesItsPlaysBack()
+    {
+        GivenPlays(PlayerOne, 43);
+        await Change(0);
+        await Wake(30);
+        Assert.Equal(43, Saved(PlayerNumberKind.Plays));
+
+        GivenPlays(PlayerOne, 12);
+        await Change(60);
+        await Wake(90);
+        Assert.Equal(12, Saved(PlayerNumberKind.Plays));
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-009")]
+    public async Task TheNightlyRunWorksEveryoneOutOnTheFourMixesWithNumbers()
+    {
+        foreach (var mix in Enum.GetValues<MixEnum>()) GivenPlayers(mix, PlayerOne, PlayerTwo);
+
+        await RunTheNight();
+
+        Assert.Equal(MixesWithNumbers.SelectMany(mix => new[] { (mix, PlayerOne), (mix, PlayerTwo) }).Order(),
+            _saved.Select(s => (s.Mix, s.UserId)).Order());
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-009")]
+    public async Task APlayerWhoFailsKeepsTheirLastNumbersAndTheRestAreStillDone()
+    {
+        GivenPlayers(MixEnum.Phoenix, PlayerOne, PlayerTwo);
+        GivenPlayers(MixEnum.Phoenix2, PlayerOne);
+        _stored.Setup(s => s.GetStoredScores(MixEnum.Phoenix, PlayerOne, It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("one bad row"));
+
+        await RunTheNight();
+
+        Assert.Equal(new[] { (MixEnum.Phoenix, PlayerTwo), (MixEnum.Phoenix2, PlayerOne) },
+            _saved.Select(s => (s.Mix, s.UserId)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-009")]
+    public async Task APlayerWithNothingLeftLosesTheirNumbersEvenIfTheMessageWasLost()
+    {
+        var gone = Guid.NewGuid();
+        GivenPlays(gone, 0);
+        _numbers.Setup(n => n.GetPlayers(MixEnum.Phoenix2, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { gone });
+
+        await RunTheNight();
+
+        Assert.Equal((MixEnum.Phoenix2, gone), (Assert.Single(_saved).Mix, _saved[0].UserId));
+        Assert.Empty(_saved[0].Numbers);
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-009")]
+    public async Task ACorrectedSongLengthShowsFromTheNextRun()
+    {
+        GivenPlayers(MixEnum.Phoenix2, PlayerOne);
+        GivenPlays(PlayerOne, 10);
+        GivenSongLength(TimeSpan.FromSeconds(110));
+        await RunTheNight();
+        var before = Saved(PlayerNumberKind.TimePlayed);
+
+        GivenSongLength(TimeSpan.FromSeconds(120));
+        await RunTheNight();
+
+        Assert.Equal(100, Saved(PlayerNumberKind.TimePlayed) - before);
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-009")]
+    public void TheNightlyRunIsAtTwentyPastFiveAndIsParkedWithTheOthers()
+    {
+        var host = SourceTree.ReadAllText("ScoreTracker/ScoreTracker/Program.cs");
+        var jobs = host[host.IndexOf("var recurringJobs =", StringComparison.Ordinal)..];
+        var listed = jobs[..jobs.IndexOf("};", StringComparison.Ordinal)];
+
+        Assert.Matches(@"\(""rebuild-leaderboards"",\s+r => r\.PublishRebuildLeaderboards\(\),\s+""20 5 \* \* \*""\)",
+            listed);
+    }
+}

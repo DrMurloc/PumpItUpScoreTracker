@@ -16,7 +16,6 @@ public sealed class PlayPolicyTests
     private const string Tool = "api:capture-tool";
     private const string SongList = "api:watcher-songlist";
 
-    private static readonly Guid UserId = Guid.NewGuid();
     private static readonly DateTimeOffset ImportStarted = new(2026, 12, 4, 20, 0, 0, TimeSpan.Zero);
     private static readonly DateTimeOffset BeforeTheImport = ImportStarted.AddHours(-3);
     private static readonly DateTimeOffset AsItWasSaved = ImportStarted.AddSeconds(40);
@@ -28,14 +27,16 @@ public sealed class PlayPolicyTests
         bool isBroken = false, bool isStageBroken = false, DateTimeOffset? sessionStartedAt = null,
         bool hasOlderPass = false, Guid? chartId = null)
     {
-        return new KeptRow(new ScoreJournalEntry(at, source, UserId, chartId ?? Chart.Id,
-                isStageBroken ? null : 950_000, isBroken ? null : PhoenixPlate.FairGame, isBroken, MixEnum.Phoenix2,
-                Guid.NewGuid(), judgements, IsStageBroken: isStageBroken), sessionStartedAt, hasOlderPass);
+        var play = new PlayBuilder().On(chartId ?? Chart.Id).From(source).At(at);
+        if (judgements != null) play.Judged(judgements);
+        if (isBroken) play.Broken();
+        if (isStageBroken) play.StageBroken();
+        return new KeptRow(play, sessionStartedAt, hasOlderPass);
     }
 
-    private static StoredScores Sort(params KeptRow[] rows)
+    private static StoredScores Classify(params KeptRow[] rows)
     {
-        return PlayPolicy.Sort(Array.Empty<RecordedPhoenixScore>(), rows,
+        return PlayPolicy.Classify(Array.Empty<RecordedPhoenixScore>(), rows,
             new Dictionary<Guid, Chart> { [Chart.Id] = Chart });
     }
 
@@ -43,7 +44,7 @@ public sealed class PlayPolicyTests
     [Trait("Verifies", "NUMBERS-001")]
     public void ARecentPlayAnImportReadIsAPlay()
     {
-        var stored = Sort(Kept(ScoreJournalEntry.OfficialImportSource, BeforeTheImport, Judged,
+        var stored = Classify(Kept(ScoreJournalEntry.OfficialImportSource, BeforeTheImport, Judged,
             sessionStartedAt: ImportStarted));
 
         Assert.Single(stored.Plays);
@@ -53,7 +54,7 @@ public sealed class PlayPolicyTests
     [Trait("Verifies", "NUMBERS-001")]
     public void ABestListScoreKeptAtItsCardsDateIsAPlay()
     {
-        var stored = Sort(Kept(ScoreJournalEntry.OfficialImportSource, BeforeTheImport,
+        var stored = Classify(Kept(ScoreJournalEntry.OfficialImportSource, BeforeTheImport,
             sessionStartedAt: ImportStarted));
 
         Assert.Single(stored.Plays);
@@ -63,7 +64,7 @@ public sealed class PlayPolicyTests
     [Trait("Verifies", "NUMBERS-001")]
     public void ABestListScoreKeptAtTheTimeItWasSavedIsNoPlay()
     {
-        var stored = Sort(Kept(ScoreJournalEntry.OfficialImportSource, AsItWasSaved,
+        var stored = Classify(Kept(ScoreJournalEntry.OfficialImportSource, AsItWasSaved,
             sessionStartedAt: ImportStarted));
 
         Assert.Empty(stored.Plays);
@@ -74,7 +75,7 @@ public sealed class PlayPolicyTests
     [Trait("Verifies", "NUMBERS-001")]
     public void AnImportsStageBreaksAndJudgedPlaysArePlaysEvenWithNoStoredSession()
     {
-        var stored = Sort(
+        var stored = Classify(
             Kept(ScoreJournalEntry.OfficialImportSource, BeforeTheImport, isBroken: true, isStageBroken: true),
             Kept(ScoreJournalEntry.OfficialImportSource, BeforeTheImport.AddMinutes(4), Judged),
             Kept(ScoreJournalEntry.OfficialImportSource, BeforeTheImport.AddMinutes(8)));
@@ -87,7 +88,7 @@ public sealed class PlayPolicyTests
     [Trait("Verifies", "NUMBERS-001")]
     public void EveryPlayAToolSendsIsAPlayButASongListItRead()
     {
-        var stored = Sort(
+        var stored = Classify(
             Kept(Tool, BeforeTheImport, Judged, sessionStartedAt: BeforeTheImport.AddMinutes(-1)),
             Kept(Tool, BeforeTheImport.AddMinutes(4), isBroken: true,
                 sessionStartedAt: BeforeTheImport.AddMinutes(-1)),
@@ -105,7 +106,7 @@ public sealed class PlayPolicyTests
     [InlineData(ScoreJournalEntry.BackfillSource)]
     public void ATypedOrUploadedScoreIsNoPlay(string source)
     {
-        var stored = Sort(Kept(source, BeforeTheImport, sessionStartedAt: ImportStarted));
+        var stored = Classify(Kept(source, BeforeTheImport, sessionStartedAt: ImportStarted));
 
         Assert.Empty(stored.Plays);
     }
@@ -118,7 +119,7 @@ public sealed class PlayPolicyTests
         var ghost = Guid.NewGuid();
         var record = new RecordedPhoenixScore(ghost, 1_000_000, PhoenixPlate.PerfectGame, false, BeforeTheImport);
 
-        var stored = PlayPolicy.Sort(new[] { record },
+        var stored = PlayPolicy.Classify(new[] { record },
             new[] { Kept(Tool, BeforeTheImport, Judged, chartId: ghost) },
             new Dictionary<Guid, Chart> { [Chart.Id] = Chart });
 
@@ -132,7 +133,7 @@ public sealed class PlayPolicyTests
     {
         var lastBefore = new DateTimeOffset(2026, 7, 29, 23, 59, 59, TimeSpan.Zero);
 
-        var stored = Sort(
+        var stored = Classify(
             Kept(ScoreJournalEntry.OfficialImportSource, lastBefore, Judged),
             Kept(ScoreJournalEntry.OfficialImportSource, lastBefore.AddMinutes(-4), sessionStartedAt: ImportStarted),
             Kept(ScoreJournalEntry.OfficialImportSource, lastBefore.AddSeconds(1), Judged));
@@ -151,7 +152,7 @@ public sealed class PlayPolicyTests
     [InlineData(Tool, "2026-12-01", false, false)]
     public void APassThatIsntAPlayIsRememberedForItsChart(string source, string day, bool judged, bool remembered)
     {
-        var stored = Sort(Kept(source, DateTimeOffset.Parse($"{day}T12:00:00Z"), judged ? Judged : null));
+        var stored = Classify(Kept(source, DateTimeOffset.Parse($"{day}T12:00:00Z"), judged ? Judged : null));
 
         Assert.Equal(remembered, stored.ChartsPassedOutsidePlays.Contains(Chart.Id));
     }
@@ -160,8 +161,8 @@ public sealed class PlayPolicyTests
     [Trait("Verifies", "NUMBERS-004")]
     public void APassFromBeforeJudgmentsWereKeptIsRememberedAndATypedBreakIsnt()
     {
-        Assert.Contains(Chart.Id, Sort(Kept(Tool, BeforeTheImport, hasOlderPass: true)).ChartsPassedOutsidePlays);
-        Assert.Empty(Sort(Kept(ScoreJournalEntry.ManualSource, BeforeTheImport, isBroken: true))
+        Assert.Contains(Chart.Id, Classify(Kept(Tool, BeforeTheImport, hasOlderPass: true)).ChartsPassedOutsidePlays);
+        Assert.Empty(Classify(Kept(ScoreJournalEntry.ManualSource, BeforeTheImport, isBroken: true))
             .ChartsPassedOutsidePlays);
     }
 
@@ -176,7 +177,7 @@ public sealed class PlayPolicyTests
     {
         var chart = Chart with { NoteCount = noteCount };
 
-        var stored = PlayPolicy.Sort(Array.Empty<RecordedPhoenixScore>(),
+        var stored = PlayPolicy.Classify(Array.Empty<RecordedPhoenixScore>(),
             new[]
             {
                 Kept(ScoreJournalEntry.OfficialImportSource, DateTimeOffset.Parse(at),
@@ -190,7 +191,7 @@ public sealed class PlayPolicyTests
     [Trait("Verifies", "NUMBERS-005")]
     public void PlaysComeInTheOrderTheyWerePlayed()
     {
-        var stored = Sort(
+        var stored = Classify(
             Kept(Tool, BeforeTheImport.AddMinutes(8), Judged),
             Kept(Tool, BeforeTheImport.ToOffset(TimeSpan.FromHours(9)), Judged),
             Kept(ScoreJournalEntry.OfficialImportSource, BeforeTheImport.AddMinutes(4), Judged));
