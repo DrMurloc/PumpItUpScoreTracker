@@ -75,7 +75,7 @@ else
                             else if (row.ShowScore && row.Score?.Score != null)
                             {
                                 <LetterGradeIcon Grade="row.Score.Score.Value.LetterGradeFor(_mix)"
-                                                 IsBroken="row.Score.IsBroken" Height="16"/>
+                                                 IsBroken="row.Score.IsBroken" Height="16" Mix="_mix"/>
                                 <span>@(((int)row.Score.Score.Value).ToString("N0"))</span>
                             }
                             else if (row.ShowScore)
@@ -179,7 +179,8 @@ else
 
     [CascadingParameter] private WidgetHeaderSlot? HeaderSlot { get; set; }
 
-    private static readonly MixEnum[] Supported = { MixEnum.Phoenix, MixEnum.Phoenix2 };
+    private static readonly IReadOnlyList<MixEnum> Supported =
+        WidgetRegistry.TryGet("suggested-charts")!.SupportedMixes;
 
     private sealed record SuggestionRow(Chart Chart, RecordedPhoenixScore? Score, string? Detail,
         TierListCategory? Tier = null, bool ShowScore = true);
@@ -409,7 +410,7 @@ else
                 else if (ctx.Row.ShowScore && ctx.Row.Score?.Score != null)
                 {
                     <LetterGradeIcon Grade="ctx.Row.Score.Score.Value.LetterGradeFor(_mix)"
-                                     IsBroken="ctx.Row.Score.IsBroken" Height="14"/>
+                                     IsBroken="ctx.Row.Score.IsBroken" Height="14" Mix="_mix"/>
                     <span>@(((int)ctx.Row.Score.Score.Value).ToString("N0"))</span>
                 }
                 else if (ctx.Row.ShowScore)

@@ -62,7 +62,8 @@ else
     [Parameter] public EventCallback<ChartClickContext> OnChartClick { get; set; }
     [Parameter] public int RefreshToken { get; set; }
 
-    private static readonly MixEnum[] Supported = { MixEnum.Phoenix, MixEnum.Phoenix2 };
+    private static readonly IReadOnlyList<MixEnum> Supported =
+        WidgetRegistry.TryGet("competitive-level")!.SupportedMixes;
 
     private const double ValidityFloor = 5.0;
 

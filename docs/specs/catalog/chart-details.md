@@ -57,13 +57,19 @@ pages - except on the pages in the table, and a chart opened again under another
 | `/Tournament/{TournamentId:guid}/Qualifiers` | the tournament's mix |
 | `/MarchOfMurlocs/Planner`, `/MarchOfMurlocs/Planner/{BoardId:guid}` and `/MarchOfMurlocs/Session/{SessionId:guid}` | the plan's or the session's mix |
 | `/Player/{UserIdParam:guid}/Sessions` | the session's mix |
-| `/` and `/Home` | the mix the home page shows (see HOME-006) |
+| `/` and `/Home` | the chart's own mix: the one its widget shows, which is the widget's pinned mix when it has one (see HOME-006) |
 | `/MixChanges` | the mix MIXDIFF-009 names |
 
 #### Scenario: a randomizer draw across mixes
 - **GIVEN** PlayerOne's mix in view is Phoenix 2 and their randomizer draw holds a chart drawn from Phoenix
 - **WHEN** they open that chart's details
 - **THEN** the dialog shows the chart on Phoenix
+
+#### Scenario: a half-double from a widget pinned to Rise
+- **GIVEN** PlayerTwo's home page shows Phoenix 2, and its Suggested Charts widget is pinned to Rise and lists a half-double
+- **WHEN** they open that half-double's details
+- **THEN** the dialog shows it on Rise
+- **AND** a score they save in its Score History is recorded on Rise (see RECORD-001)
 
 ### Requirement: DETAILS-003 The header reads the same on every tab
 Above the tabs the dialog MUST show, in this order: the chart's video when it has one (see VIDEO-004 and VIDEO-006),

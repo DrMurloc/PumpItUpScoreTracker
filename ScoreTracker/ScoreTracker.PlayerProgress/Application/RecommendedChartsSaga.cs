@@ -60,6 +60,7 @@ namespace ScoreTracker.PlayerProgress.Application
             CancellationToken cancellationToken)
         {
             var mix = request.Mix;
+            var chartType = request.ChartType?.Category().TypeOn(mix);
 
             bool Include(RecommendationCategory category)
             {
@@ -94,34 +95,34 @@ namespace ScoreTracker.PlayerProgress.Application
             var result = Enumerable.Empty<ChartRecommendation>();
             if (Include(RecommendationCategory.PushLevel))
                 result = result.Concat(await GetPushLevels(mix, feedback, cancellationToken, titles, scores,
-                    request.ChartType, charts));
+                    chartType, charts));
             if (Include(RecommendationCategory.WeeklyCharts))
                 result = result.Concat(await GetWeeklyCharts(mix, cancellationToken,
                     playerStats.SinglesCompetitiveLevel,
-                    playerStats.DoublesCompetitiveLevel, request.LevelOffset, feedback, request.ChartType, charts));
+                    playerStats.DoublesCompetitiveLevel, request.LevelOffset, feedback, chartType, charts));
             if (Include(RecommendationCategory.FillScores))
                 result = result.Concat(await GetPassFills(mix, feedback, cancellationToken, competitiveLevel, scores,
-                    request.ChartType, request.LevelOffset, charts, window, eligible));
+                    chartType, request.LevelOffset, charts, window, eligible));
             if (Include(RecommendationCategory.SkillTitles))
                 result = result.Concat(
-                    await GetSkillTitleCharts(mix, feedback, cancellationToken, titles, request.ChartType, charts));
+                    await GetSkillTitleCharts(mix, feedback, cancellationToken, titles, chartType, charts));
             if (Include(RecommendationCategory.RevisitOldScores))
                 result = result.Concat(await GetOldScores(mix, cancellationToken, competitiveLevel, scores, feedback,
-                    request.ChartType, request.LevelOffset, charts, window, eligible));
+                    chartType, request.LevelOffset, charts, window, eligible));
             if (Include(RecommendationCategory.PushPGs))
                 result = result.Concat(
-                    await GetPGPushes(mix, feedback, cancellationToken, scores, request.ChartType, charts, window,
+                    await GetPGPushes(mix, feedback, cancellationToken, scores, chartType, charts, window,
                         eligible));
             if (Include(RecommendationCategory.ImproveTop50))
                 result = result.Concat(
-                    await GetRandomFromTop50Charts(mix, feedback, request.ChartType, cancellationToken, charts,
+                    await GetRandomFromTop50Charts(mix, feedback, chartType, cancellationToken, charts,
                         window, eligible));
             if (Include(RecommendationCategory.PushPumbility))
                 result = result.Concat(
-                    await GetPumbilityPushes(mix, feedback, request.ChartType, cancellationToken, charts, window,
+                    await GetPumbilityPushes(mix, feedback, chartType, cancellationToken, charts, window,
                         eligible));
             if (request.Categories?.Contains(RecommendationCategory.HotStreak) == true)
-                result = result.Concat(await GetHotStreakCharts(mix, feedback, request.ChartType, charts,
+                result = result.Concat(await GetHotStreakCharts(mix, feedback, chartType, charts,
                     request.HotStreak ?? new HotStreakOptions(), scores, cancellationToken));
             if (hardmodeOnly != null) result = result.Where(r => hardmodeOnly.Contains(r.ChartId));
             return result.ToArray();
@@ -177,7 +178,7 @@ namespace ScoreTracker.PlayerProgress.Application
             {
                 usedFallback = true;
                 var pool = new List<RecordedPhoenixScore>();
-                foreach (var type in new[] { ChartType.Single, ChartType.Double })
+                foreach (var type in PumbilityPools.TypesOn(mix))
                 {
                     if (chartType != null && chartType != type) continue;
                     pool.AddRange((await _mediator.Send(
@@ -252,7 +253,7 @@ namespace ScoreTracker.PlayerProgress.Application
                 .ToArray();
 
             var floors = new Dictionary<ChartType, int>();
-            foreach (var type in new[] { ChartType.Single, ChartType.Double })
+            foreach (var type in PumbilityPools.TypesOn(mix))
             {
                 if (chartType != null && chartType != type) continue;
                 var competitive = (await _mediator.Send(
@@ -336,6 +337,7 @@ namespace ScoreTracker.PlayerProgress.Application
                 : charts.Values.Where(window).Select(c => (int)c.Level).Distinct()
                     .Where(DifficultyLevel.IsValid).Select(DifficultyLevel.From).ToHashSet();
 
+            var doubles = ChartTypeCategory.Double.TypeOn(mix);
             var tierLists = new Dictionary<Guid, TierListCategory>();
             foreach (var level in toFind)
             {
@@ -347,10 +349,10 @@ namespace ScoreTracker.PlayerProgress.Application
                     foreach (var rating in mySinglesRating) tierLists[rating.ChartId] = rating.Category;
                 }
 
-                if (chartType is null or ChartType.Double)
+                if (chartType == null || chartType == doubles)
                 {
                     var myDoublesRating = await _mediator.Send(
-                        new GetMyRelativeTierListQuery(ChartType.Double, level, Mix: mix),
+                        new GetMyRelativeTierListQuery(doubles, level, Mix: mix),
                         cancellationToken);
                     foreach (var rating in myDoublesRating) tierLists[rating.ChartId] = rating.Category;
                 }
@@ -394,6 +396,7 @@ namespace ScoreTracker.PlayerProgress.Application
                 ? r
                 : new HashSet<Guid>();
             var random = _random;
+            var doubles = ChartTypeCategory.Double.TypeOn(mix);
             var result = Array.Empty<RecordedPhoenixScore>().AsEnumerable();
 
             if (chartType is null or ChartType.Single)
@@ -406,15 +409,15 @@ namespace ScoreTracker.PlayerProgress.Application
                     .OrderBy(c => random.Next(int.MaxValue))
                     .Take(chartType == ChartType.Single ? 6 : 3));
 
-            if (chartType is null or ChartType.Double)
+            if (chartType == null || chartType == doubles)
                 result = result.Concat((await _mediator.Send(
-                        new GetTop50CompetitiveQuery(_currentUser.User.Id, ChartType.Double, mix),
+                        new GetTop50CompetitiveQuery(_currentUser.User.Id, doubles, mix),
                         cancellationToken)).Where(c => c.Score != null && c.Score < 1000000)
                     .Where(c => !skipped.Contains(c.ChartId))
                     .Where(c => window == null || (charts.TryGetValue(c.ChartId, out var chart) && window(chart)))
                     .Where(c => eligible == null || (charts.TryGetValue(c.ChartId, out var e) && eligible(e)))
                     .OrderBy(c => random.Next(int.MaxValue))
-                    .Take(chartType == ChartType.Double ? 6 : 3));
+                    .Take(chartType == doubles ? 6 : 3));
             return result
                 .Select(c => new ChartRecommendation(RecommendationCategories.ImproveTop50, c.ChartId,
                     "These are randomly pulled from your best 100 charts based on competitive score. Push that score!"));
@@ -478,10 +481,11 @@ namespace ScoreTracker.PlayerProgress.Application
             var skipped = ignoredChartIds.TryGetValue(RecommendationCategories.PushPGs, out var c)
                 ? c
                 : new HashSet<Guid>();
+            var highestGrade = PhoenixLetterGradeHelperMethods.LadderFor(mix)[^1];
 
             return scores.Where(s =>
                     s.Score != null && s.Score != 1000000 &&
-                    s.Score.Value.LetterGradeFor(mix) == PhoenixLetterGrade.SSSPlus &&
+                    s.Score.Value.LetterGradeFor(mix) == highestGrade &&
                     (chartType == null || charts[s.ChartId].Type == chartType))
                 .Where(s => !skipped.Contains(s.ChartId))
                 .Where(s => window == null || (charts.TryGetValue(s.ChartId, out var chart) && window(chart)))

@@ -15,7 +15,7 @@ public static class WidgetRegistry
             Icons.Material.Filled.ShowChart,
             new[] { SizePreset.TwoByTwo, SizePreset.ThreeByTwo, SizePreset.ThreeByThree },
             SizePreset.TwoByTwo,
-            new[] { MixEnum.Phoenix, MixEnum.Phoenix2 },
+            Enum.GetValues<MixEnum>().Where(m => !m.UsesLegacyScoring()).ToArray(),
             typeof(CompetitiveLevelWidget),
             typeof(CompetitiveLevelConfigPanel),
             typeof(CompetitiveLevelConfig),
@@ -101,7 +101,7 @@ public static class WidgetRegistry
                 SizePreset.OneByOne, SizePreset.TwoByOne, SizePreset.TwoByTwo, SizePreset.TwoByThree
             },
             SizePreset.TwoByTwo,
-            new[] { MixEnum.Phoenix, MixEnum.Phoenix2 },
+            Enum.GetValues<MixEnum>().Where(m => !m.UsesLegacyScoring()).ToArray(),
             typeof(FolderLevelsWidget),
             typeof(FolderLevelsConfigPanel),
             typeof(FolderLevelsConfig),
@@ -117,7 +117,7 @@ public static class WidgetRegistry
                 SizePreset.ThreeByOne, SizePreset.FourByOne, SizePreset.TwoByTwo
             },
             SizePreset.OneByTwo,
-            new[] { MixEnum.Phoenix, MixEnum.Phoenix2 },
+            Enum.GetValues<MixEnum>().Where(m => !m.UsesLegacyScoring()).ToArray(),
             typeof(SuggestedChartsWidget),
             typeof(SuggestedChartsConfigPanel),
             typeof(SuggestedChartsConfig),

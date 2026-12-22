@@ -40,11 +40,26 @@ public sealed class WidgetMixSupportTests : ComponentTestBase
         Assert.Contains(MixEnum.FirstDanceFloor, descriptor.SupportedMixes);
     }
 
-    [Fact]
+    [Theory]
+    [InlineData(MixEnum.Phoenix)]
+    [InlineData(MixEnum.Phoenix2)]
+    [InlineData(MixEnum.Rise)]
+    [InlineData(MixEnum.RiseArcade)]
     [Trait("Verifies", "HOME-009")]
-    public void EveryWidgetIsAvailableOnPhoenix()
+    public void EveryWidgetIsAvailableOnThePhoenixAndTheRiseMixes(MixEnum mix)
     {
-        Assert.All(WidgetRegistry.All, d => Assert.Contains(MixEnum.Phoenix, d.SupportedMixes));
+        Assert.All(WidgetRegistry.All, d => Assert.Contains(mix, d.SupportedMixes));
+    }
+
+    [Theory]
+    [InlineData("competitive-level")]
+    [InlineData("folder-levels")]
+    [InlineData("suggested-charts")]
+    [Trait("Verifies", "HOME-009")]
+    public void TheLevelAndSuggestionWidgetsRunOnNoOtherMix(string typeId)
+    {
+        Assert.Equal(new[] { MixEnum.Phoenix, MixEnum.Phoenix2, MixEnum.Rise, MixEnum.RiseArcade },
+            WidgetRegistry.TryGet(typeId)!.SupportedMixes.ToArray());
     }
 
     [Theory]

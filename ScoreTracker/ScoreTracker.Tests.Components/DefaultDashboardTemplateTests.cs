@@ -1,4 +1,5 @@
 using ScoreTracker.HomePage.Contracts;
+using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Web.Components.HomeWidgets;
 using ScoreTracker.Web.Services.HomeDashboard;
 using Xunit;
@@ -49,18 +50,16 @@ public sealed class DefaultDashboardTemplateTests
         Assert.Equal(expected, actual);
     }
 
-    [Fact]
+    [Theory]
+    [InlineData(MixEnum.Rise)]
+    [InlineData(MixEnum.RiseArcade)]
     [Trait("Verifies", "HOME-003")]
-    public void AFirstPageOnRiseKeepsTheWidgetsRiseRunsInTheirOrder()
+    public void AFirstPageOnARiseMixHoldsEveryStartingWidget(MixEnum mix)
     {
         var kept = DefaultDashboardTemplate.Entries
-            .Where(e => WidgetRegistry.TryGet(e.TypeId)!.SupportedMixes.Contains(SharedKernel.Enums.MixEnum.Rise))
-            .Select(e => e.TypeId).ToArray();
+            .Where(e => WidgetRegistry.TryGet(e.TypeId)!.SupportedMixes.Contains(mix));
 
-        Assert.Equal(new[]
-        {
-            "pumbility", "import-scores", "daily-step", "community-highlights", "by-level-breakdown", "weekly-challenge"
-        }, kept);
+        Assert.Equal(DefaultDashboardTemplate.Entries, kept);
     }
 
     [Fact]
