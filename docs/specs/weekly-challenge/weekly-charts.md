@@ -283,16 +283,23 @@ above it, and every co-op chart is in band for everyone.
 
 ### Requirement: WEEKLY-012 Every finished week stays readable
 A rotation MUST keep every entry of the finished week - player, chart, place, score, plate, broken, competitive
-level and band verdict - dated by the rotation. The week picker MUST list each finished week that had at least one
-entry, newest first, by the date the week began, and choosing one MUST show that week's kept entries on the charts
-that had any, placed again from their scores (see WEEKLY-009), with no trust marks and no suggestions. `?week=`
-naming a finished week's rotation date MUST open that week, and any other value MUST open the current week.
+level, band verdict and source (see WEEKLY-008) - dated by the rotation. The week picker MUST list each finished week
+that had at least one entry, newest first, by the date the week began, and choosing one MUST show that week's kept
+entries on the charts that had any, placed again from their scores (see WEEKLY-009), with no trust marks and no
+suggestions. `?week=` naming a finished week's rotation date MUST open that week, and any other value MUST open the
+current week.
 
 #### Scenario: opening last week
 - **GIVEN** the Phoenix board rotated at 05:00 UTC on Monday 2026-11-16 with PlayerOne 1st on S21
 - **WHEN** a visitor opens `/WeeklyCharts?week=2026-11-16`
 - **THEN** the picker reads "Week: Nov 9"
 - **AND** S21 shows PlayerOne 1st, with no trust mark
+
+#### Scenario: an imported entry and a typed one
+- **GIVEN** the Phoenix 2 board holds PlayerOne's imported 985,000 and PlayerTwo's recorded 960,000 on S23, and its week has ended
+- **WHEN** the board rotates
+- **THEN** PlayerOne's entry is kept as imported from the official site
+- **AND** PlayerTwo's is kept as recorded by hand
 
 ### Requirement: WEEKLY-013 Calibrated players open on their suggested charts
 For a signed-in player whose singles and doubles competitive levels are both 10 or more, the current week's board
