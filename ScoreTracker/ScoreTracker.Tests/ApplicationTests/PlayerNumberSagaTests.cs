@@ -67,7 +67,7 @@ public sealed class PlayerNumberSagaTests
         GivenPlays(PlayerOne, 1);
         GivenPlays(PlayerTwo, 1);
         _saga = new PlayerNumberSaga(_stored.Object, _numbers.Object, _charts.Object, _dailySteps.Object,
-            _mediator.Object, new QuietPlayers(), _scheduler.Object, _clock.Object,
+            _mediator.Object, new BusyPlayers(), _scheduler.Object, _clock.Object,
             NullLogger<PlayerNumberSaga>.Instance);
     }
 

@@ -2,7 +2,7 @@ using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.Leaderboards.Application;
 
-internal sealed class QuietPlayers
+internal sealed class BusyPlayers
 {
     private readonly Dictionary<(Guid UserId, MixEnum Mix), DateTimeOffset> _quietAt = new();
 
@@ -16,7 +16,7 @@ internal sealed class QuietPlayers
         }
     }
 
-    public bool IsQuiet(Guid userId, MixEnum mix, DateTimeOffset now, out DateTimeOffset quietAt)
+    public bool TryStopWaiting(Guid userId, MixEnum mix, DateTimeOffset now, out DateTimeOffset quietAt)
     {
         lock (_quietAt)
         {

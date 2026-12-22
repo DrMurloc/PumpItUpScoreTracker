@@ -16,7 +16,7 @@ internal sealed class PlayerNumberSaga(
         IChartRepository charts,
         IDailyStepReader dailySteps,
         IMediator mediator,
-        QuietPlayers quietPlayers,
+        BusyPlayers busyPlayers,
         IMessageScheduler scheduler,
         IDateTimeOffsetAccessor dateTime,
         ILogger<PlayerNumberSaga> logger)
@@ -36,14 +36,14 @@ internal sealed class PlayerNumberSaga(
         if (!Mixes.Contains(mix)) return;
 
         var quietAt = dateTime.Now + QuietTime;
-        if (quietPlayers.StartWaiting(userId, mix, quietAt))
+        if (busyPlayers.StartWaiting(userId, mix, quietAt))
             await CountAt(quietAt, userId, mix, context.CancellationToken);
     }
 
     public async Task Consume(ConsumeContext<CountOnceQuietCommand> context)
     {
         var (userId, mix) = context.Message;
-        if (!quietPlayers.IsQuiet(userId, mix, dateTime.Now, out var quietAt))
+        if (!busyPlayers.TryStopWaiting(userId, mix, dateTime.Now, out var quietAt))
         {
             await CountAt(quietAt, userId, mix, context.CancellationToken);
             return;
