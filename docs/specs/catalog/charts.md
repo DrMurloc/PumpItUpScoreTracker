@@ -122,7 +122,7 @@ no count and no control of its own; Clear all drops it.
 | Skills | one per pick: the badge's English name (see SKILLS-022), or its key until the drawer has first been opened |
 | Debut mix, Debuts only, Version | "Debut: {mix}" per pick; "Debuts only"; the versions as VERSION-010 says |
 | Pass Difficulty, Score Difficulty, Community Vote | one per rung the range covers: "Pass: {rung}", "Score: {rung}", "Community Vote: {rung}" |
-| Phoenix plate | one per pick, the plate's shorthand (see PSCALC-003) |
+| Phoenix plate | one per pick, the award's shorthand on the mix in view (see PSCALC-004, PSCALC-005) |
 | Legacy grade | "Legacy grade ≥ {letter}" |
 | Favorites / To Do | "Favorites", "To Do" |
 
@@ -158,7 +158,8 @@ narrowing the search MUST clear it, and a filter the address carries MUST show w
 | Community Vote | on a mix with legacy scoring |
 | Scoring level | on a mix with Phoenix scoring |
 | Favorites / To Do, Recorded | to a signed-in player |
-| Phoenix plate, Phoenix score | to a signed-in player, on a mix with Phoenix scoring |
+| Phoenix plate | to a signed-in player, on a mix with Phoenix scoring, one chip for each award the mix hands out (see PSCALC-003) |
+| Phoenix score | to a signed-in player, on a mix with Phoenix scoring |
 | Legacy grade | to a signed-in player, on a mix with legacy scoring |
 
 #### Scenario: unpicking a filter in use

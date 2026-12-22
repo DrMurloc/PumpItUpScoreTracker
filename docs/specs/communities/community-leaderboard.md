@@ -9,11 +9,11 @@ claims:
 
 Every community has a leaderboard page, the one each directory card's "Rankings" button opens. It ranks the
 community's members on the mix in view, from the site's own scores: on a Phoenix-scored mix a Combined, a Singles, a
-Doubles and a CoOp board, each on the rating the game would rank it by, and on a legacy mix one board on net score,
-the way the old arcade boards added scores up. A row opens onto the player's top charts, a player community lists
-the members who have no scores on the mix yet, and a country community can show or hide its regional guests. Who
-may open a community's rankings is the communities spec's (see CMTY-006); the ratings the boards read are the
-ratings spec's, and how a rating is colored the themes spec's.
+Doubles and, where the mix has co-ops, a CoOp board, each on the rating the game would rank it by, and on a legacy mix
+one board on net score, the way the old arcade boards added scores up. A row opens onto the player's top charts, a
+player community lists the members who have no scores on the mix yet, and a country community can show or hide its
+regional guests. Who may open a community's rankings is the communities spec's (see CMTY-006); the ratings the boards
+read are the ratings spec's, and how a rating is colored the themes spec's.
 
 ## Requirements
 
@@ -44,10 +44,10 @@ heading, which opens `/Community/Members?CommunityName=<the community's name>`, 
 
 ### Requirement: CBOARD-003 The boards of each mix, and what each ranks on
 The page MUST rank on the mix in view (see CURMIX-005). On a Phoenix-scored mix (Phoenix, Phoenix 2, Rise and Rise
-Arcade) it MUST offer the buttons "Combined", "Singles", "Doubles" and "CoOp", open on Combined, and show one board at
-a time; on a legacy mix (see CATALOG-002) it MUST show one board and no buttons. Each board MUST
-rank its players highest first on the figure the table gives, and players who tie MUST still take consecutive
-places, in no order the page sets.
+Arcade) it MUST offer the buttons "Combined", "Singles", "Doubles" and, on a mix with co-op charts (Phoenix and
+Phoenix 2), "CoOp", open on Combined, and show one board at a time; on a legacy mix (see CATALOG-002) it MUST show one
+board and no buttons. Each board MUST rank its players highest first on the figure the table gives, and players who
+tie MUST still take consecutive places, in no order the page sets.
 
 | Board | Ranks on (see RATING-001) | Then, on a tie |
 |---|---|---|
@@ -67,6 +67,11 @@ places, in no order the page sets.
 - **WHEN** a visitor opens Example Crew's leaderboard
 - **THEN** no "Combined", "Singles", "Doubles" or "CoOp" button is shown
 - **AND** the members are ranked on net score
+
+#### Scenario: a Rise board
+- **GIVEN** Rise is the mix in view
+- **WHEN** a visitor opens Example Crew's leaderboard
+- **THEN** "Combined", "Singles" and "Doubles" are shown, and no "CoOp"
 
 ### Requirement: CBOARD-004 Who a board ranks
 A board MUST rank the community's members who hold a row of ratings on the mix in view (see RATING-001), or, on a
