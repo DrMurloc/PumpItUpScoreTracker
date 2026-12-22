@@ -66,11 +66,11 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
         this.RenderInteractive();
     }
 
-    private static Chart MakeChart(string name, ChartType type, int level) =>
-        new(Guid.NewGuid(), MixEnum.Phoenix,
+    private static Chart MakeChart(string name, ChartType type, int level, MixEnum mix = MixEnum.Phoenix) =>
+        new(Guid.NewGuid(), mix,
             new Song(name, SongType.Arcade, new Uri("https://piu.test/art.png"),
                 TimeSpan.FromMinutes(2), "Artist", Bpm.From(140, 140)),
-            type, level, MixEnum.Phoenix, null, 1200);
+            type, level, mix, null, 1200);
 
     private void SetUpRecommendations(params ChartRecommendation[] recommendations)
     {
@@ -86,10 +86,10 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
     }
 
     private IRenderedComponent<SuggestedChartsWidget> Render(SuggestedChartsConfig? config = null,
-        WidgetHeaderSlot? headerSlot = null, MixEnum mix = MixEnum.Phoenix)
+        WidgetHeaderSlot? headerSlot = null, MixEnum mix = MixEnum.Phoenix, string size = "1x2")
     {
         config ??= new SuggestedChartsConfig { Goal = SuggestedGoal.HotStreak };
-        var widget = new HomePageWidgetRecord(Guid.NewGuid(), "suggested-charts", null, 0, "1x2",
+        var widget = new HomePageWidgetRecord(Guid.NewGuid(), "suggested-charts", null, 0, size,
             WidgetConfigJson.Write(config), 1);
         RenderFragment inner = builder =>
         {
@@ -120,16 +120,56 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
         new(RecommendationCategories.HotStreak, chartId, "More charts like your recent standout plays",
             SeedChartId: _seed.Id, SeedPeerRanking: ranking, SeedIsFallback: fallback);
 
-    [Fact]
+    [Theory]
+    [InlineData(MixEnum.Phoenix2)]
+    [InlineData(MixEnum.Rise)]
+    [InlineData(MixEnum.RiseArcade)]
     [Trait("Verifies", "SUGGEST-003")]
-    public void TitleHuntFallsBackToPumbilityPushOnPhoenix2()
+    public void TitleHuntPicksThroughPumbilityPushWhereNoTitleIsHunted(MixEnum mix)
     {
-        Render(new SuggestedChartsConfig { Goal = SuggestedGoal.TitleHunt }, mix: MixEnum.Phoenix2);
+        Render(new SuggestedChartsConfig { Goal = SuggestedGoal.TitleHunt }, mix: mix);
 
         _mediator.Verify(m => m.Send(It.Is<GetRecommendedChartsQuery>(q =>
-                q.Mix == MixEnum.Phoenix2 && q.Categories != null && q.Categories.Count == 1
+                q.Mix == mix && q.Categories != null && q.Categories.Count == 1
                 && q.Categories.Contains(RecommendationCategory.PushPumbility)),
             It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix2)]
+    [InlineData(MixEnum.Rise)]
+    [InlineData(MixEnum.RiseArcade)]
+    [Trait("Verifies", "SUGGEST-004")]
+    [Trait("Verifies", "SUGGEST-005")]
+    public void AWidgetSavedWithDoublesAsksForDoublesOnWhicheverMixItsPageShows(MixEnum page)
+    {
+        Render(new SuggestedChartsConfig { Goal = SuggestedGoal.ScorePush, ChartType = ChartType.Double }, mix: page);
+
+        _mediator.Verify(m => m.Send(It.Is<GetRecommendedChartsQuery>(q =>
+            q.Mix == page && q.ChartType == ChartType.Double), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix2, ChartType.Double, "1x2", "/Phoenix2/d20.png", "/letters/sss.png")]
+    [InlineData(MixEnum.Rise, ChartType.HalfDouble, "1x2", "/Phoenix2/hdb20.png", "/letters/Rise/sss.png")]
+    [InlineData(MixEnum.Rise, ChartType.HalfDouble, "4x1", "/Phoenix2/hdb20.png", "/letters/Rise/sss.png")]
+    [InlineData(MixEnum.RiseArcade, ChartType.Double, "4x1", "/Phoenix2/d20.png", "/letters/sss.png")]
+    [Trait("Verifies", "SUGGEST-019")]
+    public void APickIsDrawnWithTheBubbleAndTheLetterOfTheMixTheWidgetShows(MixEnum mix, ChartType type,
+        string size, string bubble, string letter)
+    {
+        var chart = MakeChart("Achluoias", type, 20, mix);
+        _mediator.Setup(m => m.Send(It.Is<GetChartsQuery>(q => q.Mix == mix), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { chart });
+        _mediator.Setup(m => m.Send(It.Is<GetPhoenixRecordsQuery>(q => q.Mix == mix), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { new RecordedPhoenixScore(chart.Id, 991_500, null, false, Now.AddDays(-3)) });
+        SetUpRecommendations(new ChartRecommendation(RecommendationCategories.PushPGs, chart.Id, string.Empty));
+
+        var cut = Render(new SuggestedChartsConfig { Goal = SuggestedGoal.ScorePush }, mix: mix, size: size);
+
+        var pictures = cut.FindAll("img").Select(i => i.GetAttribute("src")!).ToArray();
+        Assert.Single(pictures, p => p.EndsWith(bubble, StringComparison.Ordinal));
+        Assert.Single(pictures, p => p.EndsWith(letter, StringComparison.Ordinal));
     }
 
     [Fact]
@@ -255,20 +295,58 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
         Assert.DoesNotContain("Import Scores", cut.Markup);
     }
 
-    [Fact]
-    [Trait("Verifies", "SUGGEST-002")]
-    public void ConfigPanelShowsTheHotStreakKnobsAndHidesLevels()
+    private SuggestedChartsConfig? _saved;
+
+    private IRenderedFragment RenderSettings(SuggestedChartsConfig config)
     {
         var widget = new HomePageWidgetRecord(Guid.NewGuid(), "suggested-charts", null, 0, "1x2",
-            WidgetConfigJson.Write(new SuggestedChartsConfig { Goal = SuggestedGoal.HotStreak }), 1);
-        var cut = base.Render(builder =>
+            WidgetConfigJson.Write(config), 1);
+        return base.Render(builder =>
         {
             builder.OpenComponent<MudPopoverProvider>(0);
             builder.CloseComponent();
             builder.OpenComponent<SuggestedChartsConfigPanel>(1);
             builder.AddAttribute(2, nameof(SuggestedChartsConfigPanel.Widget), widget);
+            builder.AddAttribute(3, nameof(SuggestedChartsConfigPanel.OnSave),
+                EventCallback.Factory.Create<(string ConfigJson, int ConfigVersion)>(this,
+                    saved => _saved = WidgetConfigJson.Read<SuggestedChartsConfig>(saved.ConfigJson)));
             builder.CloseComponent();
         });
+    }
+
+    [Fact]
+    [Trait("Verifies", "SUGGEST-002")]
+    public void TheMixSettingOffersFollowAndTheFourMixesTheWidgetRunsOn()
+    {
+        var cut = RenderSettings(new SuggestedChartsConfig());
+
+        Assert.Equal(new MixEnum?[] { null, MixEnum.Phoenix, MixEnum.Phoenix2, MixEnum.Rise, MixEnum.RiseArcade },
+            cut.FindComponents<MudSelectItem<MixEnum?>>().Select(i => i.Instance.Value));
+    }
+
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData(MixEnum.Phoenix2, true)]
+    [InlineData(MixEnum.Phoenix, false)]
+    [InlineData(MixEnum.Rise, false)]
+    [InlineData(MixEnum.RiseArcade, false)]
+    [Trait("Verifies", "SUGGEST-002")]
+    public async Task HardmodeIsGreyedAndOffWhileAnotherMixThanPhoenix2IsPinned(MixEnum? pinned, bool available)
+    {
+        var cut = RenderSettings(new SuggestedChartsConfig { Mix = pinned, HardmodeOnly = true });
+        var box = cut.FindComponents<MudCheckBox<bool>>().Single(b => b.Instance.Label == "Hardmode charts only");
+
+        Assert.Equal((available, !available), (box.Instance.Value, box.Instance.Disabled));
+
+        await cut.InvokeAsync(() => cut.FindComponents<MudButton>().Last().Instance.OnClick.InvokeAsync());
+        Assert.Equal((pinned, available), (_saved!.Mix, _saved.HardmodeOnly));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SUGGEST-002")]
+    public void ConfigPanelShowsTheHotStreakKnobsAndHidesLevels()
+    {
+        var cut = RenderSettings(new SuggestedChartsConfig { Goal = SuggestedGoal.HotStreak });
 
         Assert.Contains("Standout bar", cut.Markup);
         Assert.Contains("Look back", cut.Markup);
