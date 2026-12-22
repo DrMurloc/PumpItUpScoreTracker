@@ -82,11 +82,11 @@ public sealed class WeeklyTournamentSagaTests
         var ctx = ExpiredWeekContext();
         var entryUser = Guid.NewGuid();
         var entryChart = Guid.NewGuid();
-        ctx.WeeklyTournies.Setup(w => w.GetEntries(MixEnum.Phoenix, null, It.IsAny<CancellationToken>()))
+        ctx.WeeklyTournies.Setup(w => w.GetEntriesWithSources(MixEnum.Phoenix, null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
             {
-                new WeeklyTournamentEntry(entryUser, entryChart, 950000, PhoenixPlate.SuperbGame,
-                    IsBroken: false, PhotoUrl: null, CompetitiveLevel: 20)
+                (new WeeklyTournamentEntry(entryUser, entryChart, 950000, PhoenixPlate.SuperbGame,
+                    IsBroken: false, PhotoUrl: null, CompetitiveLevel: 20), ChallengeEntrySource.Official)
             });
 
         await ctx.Saga.Consume(BuildContext(new RotateWeeklyChartsCommand()));
@@ -96,6 +96,32 @@ public sealed class WeeklyTournamentSagaTests
                                                                     && h.ChartId == entryChart)),
             It.IsAny<CancellationToken>()), Times.Once);
         ctx.WeeklyTournies.Verify(w => w.ClearTheBoard(MixEnum.Phoenix, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-012")]
+    public async Task AFinishedWeekKeepsHowEachEntryWasRecorded()
+    {
+        var ctx = ExpiredWeekContext();
+        var chartId = Guid.NewGuid();
+        var typed = Guid.NewGuid();
+        var imported = Guid.NewGuid();
+        ctx.WeeklyTournies.Setup(w => w.GetEntriesWithSources(MixEnum.Phoenix, null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                (Entry(chartId, 960_000, typed), ChallengeEntrySource.Manual),
+                (Entry(chartId, 985_000, imported), ChallengeEntrySource.Official)
+            });
+        var kept = Array.Empty<UserTourneyHistory>();
+        ctx.WeeklyTournies.Setup(w => w.WriteHistories(MixEnum.Phoenix, It.IsAny<IEnumerable<UserTourneyHistory>>(),
+                It.IsAny<CancellationToken>()))
+            .Callback<MixEnum, IEnumerable<UserTourneyHistory>, CancellationToken>((_, h, _) => kept = h.ToArray())
+            .Returns(Task.CompletedTask);
+
+        await ctx.Saga.Consume(BuildContext(new RotateWeeklyChartsCommand()));
+
+        Assert.Equal(new[] { (imported, 1, ChallengeEntrySource.Official), (typed, 2, ChallengeEntrySource.Manual) },
+            kept.Select(h => (h.UserId, h.Place, h.Source)));
     }
 
     [Fact]
@@ -439,8 +465,8 @@ public sealed class WeeklyTournamentSagaTests
         var weeklyTournies = new Mock<IWeeklyTournamentRepository>();
         weeklyTournies.Setup(w => w.GetWeeklyCharts(MixEnum.Rise, It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<WeeklyTournamentChart>());
-        weeklyTournies.Setup(w => w.GetEntries(MixEnum.Rise, null, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<WeeklyTournamentEntry>());
+        weeklyTournies.Setup(w => w.GetEntriesWithSources(MixEnum.Rise, null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<(WeeklyTournamentEntry, ChallengeEntrySource)>());
         weeklyTournies.Setup(w => w.GetAlreadyPlayedCharts(MixEnum.Rise, It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<Guid>());
         var saga = BuildSaga(charts: ChartsReturning(new[] { hd27, hd28 }), weeklyTournies: weeklyTournies);
@@ -528,8 +554,8 @@ public sealed class WeeklyTournamentSagaTests
         var weeklyTournies = new Mock<IWeeklyTournamentRepository>();
         weeklyTournies.Setup(w => w.GetWeeklyCharts(MixEnum.Rise, It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<WeeklyTournamentChart>());
-        weeklyTournies.Setup(w => w.GetEntries(MixEnum.Rise, null, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<WeeklyTournamentEntry>());
+        weeklyTournies.Setup(w => w.GetEntriesWithSources(MixEnum.Rise, null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<(WeeklyTournamentEntry, ChallengeEntrySource)>());
         weeklyTournies.Setup(w => w.GetAlreadyPlayedCharts(MixEnum.Rise, It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<Guid>());
         var saga = BuildSaga(charts: ChartsReturning(new[] { s20 }), weeklyTournies: weeklyTournies,
@@ -745,8 +771,8 @@ public sealed class WeeklyTournamentSagaTests
             {
                 new WeeklyTournamentChart(Guid.NewGuid(), Now.AddDays(-1))
             });
-        ctx.WeeklyTournies.Setup(w => w.GetEntries(MixEnum.Phoenix, null, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<WeeklyTournamentEntry>());
+        ctx.WeeklyTournies.Setup(w => w.GetEntriesWithSources(MixEnum.Phoenix, null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<(WeeklyTournamentEntry, ChallengeEntrySource)>());
         ctx.WeeklyTournies.Setup(w => w.GetAlreadyPlayedCharts(MixEnum.Phoenix, It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<Guid>());
         ctx.GivenChartList(ctx.Charts.Values);

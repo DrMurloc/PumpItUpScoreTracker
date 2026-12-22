@@ -245,15 +245,21 @@ both broken.
 
 ### Requirement: DAILY-011 A finished day's placements are kept
 A rotation MUST keep, for every entry that places on the finishing board (see DAILY-005), the player, the chart,
-the mix, the board's date, whether it was Limbo Day, the place, score, plate, broken flag and competitive level,
-before the board's entries are cleared; an entry that does not place - a Limbo Day's broken entry - MUST NOT be
-kept.
+the mix, the board's date, whether it was Limbo Day, the place, score, plate, broken flag, competitive level and
+source (see DAILY-008), before the board's entries are cleared; an entry that does not place - a Limbo Day's broken
+entry - MUST NOT be kept.
 
 #### Scenario: a Limbo Day ends
 - **GIVEN** today's Limbo Day board holds PlayerOne's 640,000 pass and PlayerTwo's 590,000 broken entry
 - **WHEN** the next rotation runs
 - **THEN** PlayerOne's placement is kept as 1st of 1, on a Limbo Day
 - **AND** no placement is kept for PlayerTwo
+
+#### Scenario: an imported entry and a typed one
+- **GIVEN** today's Phoenix 2 board holds PlayerOne's imported 950,000 and PlayerTwo's recorded 930,000
+- **WHEN** the next rotation runs
+- **THEN** PlayerOne's placement is kept as imported from the official site
+- **AND** PlayerTwo's is kept as recorded by hand
 
 ### Requirement: DAILY-012 Your Daily Step History
 On the current week's `/WeeklyCharts`, a signed-in player MUST see "Your Daily Step History", labelled "last 14

@@ -157,7 +157,8 @@ namespace ScoreTracker.WeeklyChallenge.Infrastructure
                     Score = p.Score,
                     Plate = PlateColumn.Write(p.Plate),
                     IsBroken = p.IsBroken,
-                    CompetitiveLevel = p.CompetitiveLevel
+                    CompetitiveLevel = p.CompetitiveLevel,
+                    Source = p.Source
                 }), cancellationToken);
             await database.SaveChangesAsync(cancellationToken);
         }

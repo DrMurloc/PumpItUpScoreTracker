@@ -245,7 +245,8 @@ public sealed class EFWeeklyTourneyRepositoryTests : IAsyncLifetime
         var chartId = Guid.NewGuid();
         var history = new UserTourneyHistory(userId, chartId, ReceivedOn: date, Place: 1,
             CompetitiveLevel: 18.5, Score: PhoenixScore.From(970000),
-            Plate: PhoenixPlate.SuperbGame, IsBroken: false, WasWithinRange: true);
+            Plate: PhoenixPlate.SuperbGame, IsBroken: false, WasWithinRange: true,
+            Source: ChallengeEntrySource.Official);
 
         await BuildRepository().WriteHistories(MixEnum.Phoenix, new[] { history }, CancellationToken.None);
 
@@ -284,10 +285,12 @@ public sealed class EFWeeklyTourneyRepositoryTests : IAsyncLifetime
         var date = new DateTimeOffset(2026, 6, 1, 0, 0, 0, TimeSpan.Zero);
         var inRange = new UserTourneyHistory(Guid.NewGuid(), Guid.NewGuid(), date, Place: 1,
             CompetitiveLevel: 20.0, Score: PhoenixScore.From(980000),
-            Plate: PhoenixPlate.SuperbGame, IsBroken: false, WasWithinRange: true);
+            Plate: PhoenixPlate.SuperbGame, IsBroken: false, WasWithinRange: true,
+            Source: ChallengeEntrySource.Official);
         var sandbagged = new UserTourneyHistory(Guid.NewGuid(), Guid.NewGuid(), date, Place: 1,
             CompetitiveLevel: 25.0, Score: PhoenixScore.From(999000),
-            Plate: PhoenixPlate.PerfectGame, IsBroken: false, WasWithinRange: false);
+            Plate: PhoenixPlate.PerfectGame, IsBroken: false, WasWithinRange: false,
+            Source: ChallengeEntrySource.Official);
 
         await BuildRepository().WriteHistories(MixEnum.Phoenix, new[] { inRange, sandbagged },
             CancellationToken.None);
@@ -296,5 +299,23 @@ public sealed class EFWeeklyTourneyRepositoryTests : IAsyncLifetime
             CancellationToken.None)).ToList();
         Assert.True(placings.Single(p => p.UserId == inRange.UserId).WasWithinRange);
         Assert.False(placings.Single(p => p.UserId == sandbagged.UserId).WasWithinRange);
+    }
+
+    [Theory]
+    [Trait("Verifies", "WEEKLY-012")]
+    [InlineData(ChallengeEntrySource.Official)]
+    [InlineData(ChallengeEntrySource.Manual)]
+    [InlineData(ChallengeEntrySource.Tool)]
+    public async Task WriteHistoriesCarriesTheSourceIntoPlacings(ChallengeEntrySource source)
+    {
+        var history = new UserTourneyHistory(Guid.NewGuid(), Guid.NewGuid(),
+            new DateTimeOffset(2026, 12, 28, 5, 0, 0, TimeSpan.Zero), Place: 1, CompetitiveLevel: 20.0,
+            Score: PhoenixScore.From(985000), Plate: PhoenixPlate.SuperbGame, IsBroken: false, WasWithinRange: true,
+            Source: source);
+
+        await BuildRepository().WriteHistories(MixEnum.Phoenix2, new[] { history }, CancellationToken.None);
+
+        await using var context = await _fixture.DbContextFactory.CreateDbContextAsync();
+        Assert.Equal(source, context.Set<UserWeeklyPlacingEntity>().Single(p => p.UserId == history.UserId).Source);
     }
 }

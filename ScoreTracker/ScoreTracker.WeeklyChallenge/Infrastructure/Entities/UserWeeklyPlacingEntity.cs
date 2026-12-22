@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
+using ScoreTracker.Domain.Records;
 
 namespace ScoreTracker.WeeklyChallenge.Infrastructure.Entities
 {
@@ -21,5 +22,6 @@ namespace ScoreTracker.WeeklyChallenge.Infrastructure.Entities
         public int Score { get; set; }
         [MaxLength(32)] public string? Plate { get; set; }
         public bool IsBroken { get; set; }
+        public ChallengeEntrySource? Source { get; set; }
     }
 }
