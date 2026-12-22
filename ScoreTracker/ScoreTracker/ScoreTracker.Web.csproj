@@ -68,6 +68,7 @@
     <ProjectReference Include="..\ScoreTracker.CommunityTools\ScoreTracker.CommunityTools.csproj" />
     <ProjectReference Include="..\ScoreTracker.ChartComments\ScoreTracker.ChartComments.csproj" />
     <ProjectReference Include="..\ScoreTracker.Seasons\ScoreTracker.Seasons.csproj" />
+    <ProjectReference Include="..\ScoreTracker.Leaderboards\ScoreTracker.Leaderboards.csproj" />
   </ItemGroup>
 
   <ItemGroup>

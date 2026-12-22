@@ -6,6 +6,7 @@ using ScoreTracker.ChartIntelligence.Contracts.Messages;
 using MassTransit;
 using ScoreTracker.EventCompetition.Contracts.Messages;
 using ScoreTracker.Identity.Contracts.Messages;
+using ScoreTracker.Leaderboards.Contracts.Messages;
 using ScoreTracker.OfficialMirror.Contracts.Messages;
 using ScoreTracker.PlayerProgress.Contracts.Messages;
 using ScoreTracker.ScoreLedger.Contracts.Messages;
@@ -60,6 +61,9 @@ public sealed class RecurringJobRunner
     public Task PublishRotateDailyStep() =>
         Task.WhenAll(Enum.GetValues<MixEnum>().Where(m => m.HasWeeklyBoard())
             .Select(m => _bus.Publish(new RotateDailyStepCommand(m))));
+
+    public Task PublishRebuildLeaderboards() =>
+        _bus.Publish(new RebuildLeaderboardsCommand());
 
     public Task PublishProcessPassTierList() =>
         Task.WhenAll(

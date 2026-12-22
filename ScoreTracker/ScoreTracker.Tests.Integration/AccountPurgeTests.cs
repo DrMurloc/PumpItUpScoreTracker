@@ -10,6 +10,7 @@ using ScoreTracker.Data.Persistence;
 using ScoreTracker.EventCompetition.Wiring;
 using ScoreTracker.HomePage.Wiring;
 using ScoreTracker.Identity.Wiring;
+using ScoreTracker.Leaderboards.Wiring;
 using ScoreTracker.OfficialMirror.Wiring;
 using ScoreTracker.PlayerProgress.Wiring;
 using ScoreTracker.Randomizer.Wiring;
@@ -38,6 +39,7 @@ public sealed class AccountPurgeTests : IAsyncLifetime
         ("Randomizer", typeof(RandomizerModelContribution).Assembly),
         ("HomePage", typeof(HomePageModelContribution).Assembly),
         ("Identity", typeof(IdentityModelContribution).Assembly),
+        ("Leaderboards", typeof(LeaderboardsModelContribution).Assembly),
         ("Catalog", typeof(CatalogModelContribution).Assembly),
         ("OfficialMirror", typeof(OfficialMirrorModelContribution).Assembly)
     };
