@@ -333,17 +333,20 @@ namespace ScoreTracker.WeeklyChallenge.Application
             var nextMonday = now.AddDays(daysUntilMonday);
             var nextExpiration = new DateTimeOffset(nextMonday.Year, nextMonday.Month, nextMonday.Day, 5, 0, 0, 0, 0,
                 nextMonday.Offset);
-            var scores = await weeklyTournies.GetEntries(mix, null, context.CancellationToken);
-            foreach (var chartGroup in scores.GroupBy(s => s.ChartId))
+            var scores = await weeklyTournies.GetEntriesWithSources(mix, null, context.CancellationToken);
+            foreach (var chartGroup in scores.GroupBy(s => s.Entry.ChartId))
             {
                 var chart = chartDict.GetValueOrDefault(chartGroup.Key);
-                var leaderboard = WeeklyChartSuggestionPolicy.ProcessIntoPlaces(chartGroup).ToArray();
+                var sources = chartGroup.ToDictionary(s => s.Entry.UserId, s => s.Source);
+                var leaderboard = WeeklyChartSuggestionPolicy.ProcessIntoPlaces(chartGroup.Select(s => s.Entry))
+                    .ToArray();
                 await weeklyTournies.WriteHistories(mix,
                     leaderboard.Select(e => new UserTourneyHistory(e.Item2.UserId, e.Item2.ChartId, now, e.Item1,
                         e.Item2.CompetitiveLevel,
                         e.Item2.Score, e.Item2.Plate, e.Item2.IsBroken,
                         chart != null && WeeklyChartSuggestionPolicy.IsWithinRange(chart,
-                            e.Item2.CompetitiveLevel))), context.CancellationToken);
+                            e.Item2.CompetitiveLevel),
+                        sources[e.Item2.UserId])), context.CancellationToken);
             }
 
             await weeklyTournies.ClearTheBoard(mix, context.CancellationToken);

@@ -90,15 +90,17 @@ internal sealed class DailyStepSaga(
     private async Task<IReadOnlyList<DailyStepResult>> SnapshotFinishingBoard(MixEnum mix, DailyStepBoard finishing,
         CancellationToken ct)
     {
-        var entries = (await dailySteps.GetEntries(mix, finishing.ChartId, ct)).Select(ToRanked).ToArray();
-        if (entries.Length == 0) return Array.Empty<DailyStepResult>();
+        var finished = (await dailySteps.GetEntries(mix, finishing.ChartId, ct)).ToArray();
+        if (finished.Length == 0) return Array.Empty<DailyStepResult>();
+        var sources = finished.ToDictionary(e => e.UserId, e => e.Source);
+        var entries = finished.Select(ToRanked).ToArray();
         var ranked = (finishing.IsLimbo
             ? WeeklyChartSuggestionPolicy.ProcessIntoPlacesAscending(entries)
             : WeeklyChartSuggestionPolicy.ProcessIntoPlaces(entries)).ToArray();
         var placings = ranked
             .Select(r => new DailyStepPlacing(r.Item2.UserId, r.Item2.ChartId, finishing.ForDate,
                 finishing.IsLimbo, r.Item1, r.Item2.Score, r.Item2.Plate, r.Item2.IsBroken,
-                r.Item2.CompetitiveLevel))
+                r.Item2.CompetitiveLevel, sources[r.Item2.UserId]))
             .ToArray();
         await dailySteps.WriteHistories(mix, placings, ct);
         return ranked

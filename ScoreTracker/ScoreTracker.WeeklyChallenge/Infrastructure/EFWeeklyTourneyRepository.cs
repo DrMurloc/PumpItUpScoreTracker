@@ -79,7 +79,8 @@ namespace ScoreTracker.WeeklyChallenge.Infrastructure
                     Score = h.Score,
                     UserId = h.UserId,
                     CompetitiveLevel = h.CompetitiveLevel,
-                    WasWithinRange = h.WasWithinRange
+                    WasWithinRange = h.WasWithinRange,
+                    Source = h.Source
                 }), cancellationToken);
             await database.SaveChangesAsync(cancellationToken);
         }
