@@ -420,3 +420,13 @@ taking off the last row of a hand drawn from more charts than it lists.
 - **GIVEN** PlayerSix's To Do widget lists twelve of forty charts
 - **WHEN** they open the fourth and take its bookmark off
 - **THEN** its row is gone and the other eleven stay as they were
+
+### Requirement: SUGGEST-027 Charts that need a linked RISE account
+For a player who does not count as linked (see CHANNEL-015), every category but To Do MUST pick as if the charts that need
+a linked RISE account and that the player has no score on were not there, others taking their places. To Do MUST keep them:
+the player marked those charts themselves.
+
+#### Scenario: filling gaps without the link
+- **GIVEN** PlayerFour does not count as linked, and an R!SE Vol.1 S18 they have not played is the most approachable chart of its folder
+- **WHEN** their Fill Gaps widget loads on Phoenix 2
+- **THEN** the S18 is not among its picks
