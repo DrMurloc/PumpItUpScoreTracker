@@ -72,9 +72,9 @@ public sealed class WidgetHostRefreshTests : ComponentTestBase
         base.Dispose(disposing);
     }
 
-    private IRenderedComponent<WidgetHost> RenderHost(string typeId, bool editMode = false)
+    private IRenderedComponent<WidgetHost> RenderHost(string typeId, bool editMode = false, string configJson = "{}")
     {
-        var widget = new HomePageWidgetRecord(Guid.NewGuid(), typeId, null, 0, "1x1", "{}", 1);
+        var widget = new HomePageWidgetRecord(Guid.NewGuid(), typeId, null, 0, "1x1", configJson, 1);
         return RenderComponent<WidgetHost>(p => p
             .Add(h => h.Widget, widget)
             .Add(h => h.EffectiveMix, MixEnum.Phoenix)
@@ -187,19 +187,48 @@ public sealed class WidgetHostRefreshTests : ComponentTestBase
             TimeSpan.FromSeconds(2));
     }
 
-    [Fact]
-    public async Task AManualRefreshStandsDownAQueuedOneInsteadOfBeingReRolledByIt()
+    private IRenderedComponent<WidgetHost> RenderSuggestions(SuggestedGoal goal, bool drawnFromMore,
+        bool editMode = false)
     {
-        WidgetHost.RefreshDebounce = TimeSpan.FromSeconds(1);
         Mediator.Setup(m => m.Send(It.IsAny<GetRecommendedChartsQuery>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<ChartRecommendation>());
+            .ReturnsAsync(new[]
+            {
+                new ChartRecommendation(RecommendationCategories.ToDo, Guid.NewGuid(), string.Empty,
+                    DrawnFromMore: drawnFromMore)
+            });
         Mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<RecordedPhoenixScore>());
-        var cut = RenderHost("suggested-charts");
+        return RenderHost("suggested-charts", editMode,
+            WidgetConfigJson.Write(new SuggestedChartsConfig { Goal = goal }));
+    }
+
+    [Theory]
+    [InlineData(true, false, 1)]
+    [InlineData(true, true, 0)]
+    [InlineData(false, false, 0)]
+    [InlineData(false, true, 0)]
+    [Trait("Verifies", "SUGGEST-024")]
+    public void ToDoOffersItsShuffleOutsideEditModeWhileMoreChartsCompeteThanItLists(bool drawnFromMore,
+        bool editMode, int offered)
+    {
+        var cut = RenderSuggestions(SuggestedGoal.ToDo, drawnFromMore, editMode);
+
+        Assert.Equal(offered, cut.FindAll("button[title='Shuffle suggestions']").Count);
+    }
+
+    [Theory]
+    [InlineData(SuggestedGoal.TitleHunt, false)]
+    [InlineData(SuggestedGoal.ToDo, true)]
+    [Trait("Verifies", "SUGGEST-024")]
+    public async Task AManualRefreshStandsDownAQueuedOneInsteadOfBeingReRolledByIt(SuggestedGoal goal,
+        bool drawnFromMore)
+    {
+        WidgetHost.RefreshDebounce = TimeSpan.FromSeconds(1);
+        var cut = RenderSuggestions(goal, drawnFromMore);
         cut.WaitForAssertion(() => Mediator.Verify(
             m => m.Send(It.IsAny<GetRecommendedChartsQuery>(), It.IsAny<CancellationToken>()), Times.Once));
 
-        var shuffle = cut.Find(".dash-head-action button");
+        var shuffle = Assert.Single(cut.FindAll("button[title='Shuffle suggestions']"));
         await PublishStats();
         await shuffle.ClickAsync(new MouseEventArgs());
 

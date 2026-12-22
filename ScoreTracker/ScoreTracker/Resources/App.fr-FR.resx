@@ -1804,6 +1804,9 @@
   <data name="Charts covered" xml:space="preserve">
     <value>Charts couverts</value>
   </data>
+  <data name="Charts from your To Do list." xml:space="preserve">
+    <value>Les charts de votre liste À Faire.</value>
+  </data>
   <data name="charts held" xml:space="preserve">
     <value>charts détenus</value>
   </data>
@@ -4345,6 +4348,9 @@
   </data>
   <data name="Include my rivals" xml:space="preserve">
     <value>Inclure mes rivaux</value>
+  </data>
+  <data name="Include passed" xml:space="preserve">
+    <value>Inclure les charts passés</value>
   </data>
   <data name="Include projected scores" xml:space="preserve">
     <value>Inclure les scores projetés</value>

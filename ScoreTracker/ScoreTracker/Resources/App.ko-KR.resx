@@ -1795,6 +1795,9 @@
   <data name="Charts covered" xml:space="preserve">
     <value>포함된 채보</value>
   </data>
+  <data name="Charts from your To Do list." xml:space="preserve">
+    <value>내 ToDo 목록에 있는 채보.</value>
+  </data>
   <data name="charts held" xml:space="preserve">
     <value>보유한 채보</value>
   </data>
@@ -4329,6 +4332,9 @@
   </data>
   <data name="Include my rivals" xml:space="preserve">
     <value>내 라이벌 포함</value>
+  </data>
+  <data name="Include passed" xml:space="preserve">
+    <value>클리어한 채보 포함</value>
   </data>
   <data name="Include projected scores" xml:space="preserve">
     <value>예상 점수 포함</value>

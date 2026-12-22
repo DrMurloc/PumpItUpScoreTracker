@@ -521,7 +521,8 @@
               "ScorePush",
               "FillGaps",
               "PumbilityPush",
-              "HotStreak"
+              "HotStreak",
+              "ToDo"
             ]
           },
           "mix": {
@@ -643,6 +644,9 @@
             "type": "boolean"
           },
           "groupBySeed": {
+            "type": "boolean"
+          },
+          "includePassed": {
             "type": "boolean"
           },
           "hardmodeOnly": {

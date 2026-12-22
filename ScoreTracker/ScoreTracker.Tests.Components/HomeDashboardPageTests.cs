@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -15,6 +16,7 @@ using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.HomePage.Contracts;
+using ScoreTracker.HomePage.Contracts.Commands;
 using ScoreTracker.HomePage.Contracts.Queries;
 using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.PlayerProgress.Contracts.Queries;
@@ -162,5 +164,45 @@ public sealed class HomeDashboardPageTests : ComponentTestBase
 
         Assert.Equal(new[] { MixEnum.RiseArcade, MixEnum.Phoenix2 }, MixesSavedTo(shared));
         Assert.Equal(MixEnum.Phoenix2, page.FindComponent<ChartDetailsDialog>().Instance.Mix);
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix)]
+    [InlineData(MixEnum.Phoenix2)]
+    [InlineData(MixEnum.Rise)]
+    [InlineData(MixEnum.RiseArcade)]
+    [Trait("Verifies", "HOME-009")]
+    [Trait("Verifies", "SUGGEST-001")]
+    public async Task AddWidgetsOffersToDoBesideTheOtherSuggestedChartsCardsAndTheWidgetItAddsIsTitledToDo(MixEnum mix)
+    {
+        var held = new List<HomePageWidgetRecord> { WeeklyCharts(null) };
+        Mediator.Setup(m => m.Send(It.IsAny<GetMyHomePagesQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() => new[] { new HomePageRecord(Guid.NewGuid(), "Home", 0, true, mix, held.ToArray()) });
+        Mediator.Setup(m => m.Send(It.IsAny<AddHomePageWidgetCommand>(), It.IsAny<CancellationToken>()))
+            .Callback((IRequest<HomePageWidgetRecord> c, CancellationToken _) =>
+            {
+                var added = (AddHomePageWidgetCommand)c;
+                held.Add(new HomePageWidgetRecord(Guid.NewGuid(), added.WidgetType, added.Title, 1, added.SizePreset,
+                    added.ConfigJson, added.ConfigVersion));
+            })
+            .ReturnsAsync(() => held[^1]);
+        var page = RenderPage();
+        await page.Find("button[title='Edit']").ClickAsync(new MouseEventArgs());
+        await page.FindAll("button").Single(b => b.TextContent.Trim() == "Add Widgets").ClickAsync(new MouseEventArgs());
+
+        var cards = page.FindAll(".dash-drawer-item").Where(c => c.TextContent.Contains("Suggested ·")
+                                                                 || c.TextContent.Contains("To Do")).ToArray();
+        Assert.Equal(new[]
+        {
+            "Suggested · Title Hunt", "Suggested · Score Push", "Suggested · Fill Gaps", "Suggested · Pumbility Push",
+            "Suggested · Hot Streak", "To Do"
+        }, cards.Select(c => c.QuerySelector("p")!.TextContent.Trim()));
+        Assert.Contains("Charts from your To Do list.", cards[^1].TextContent);
+
+        await cards[^1].ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(("suggested-charts", "1x2"), (held[^1].WidgetType, held[^1].SizePreset));
+        Assert.Equal(WidgetConfigJson.Write(new SuggestedChartsConfig { Goal = SuggestedGoal.ToDo }), held[^1].ConfigJson);
+        Assert.Equal("To Do", page.FindAll(".dash-widget-title").Last().TextContent.Trim());
     }
 }

@@ -143,7 +143,10 @@ public static class WidgetRegistry
                     WidgetConfigJson.Write(new SuggestedChartsConfig { Goal = SuggestedGoal.PumbilityPush })),
                 new WidgetDrawerPreset("Suggested · Hot Streak",
                     "More charts like the recent plays you crushed against your Peers.",
-                    WidgetConfigJson.Write(new SuggestedChartsConfig { Goal = SuggestedGoal.HotStreak }))
+                    WidgetConfigJson.Write(new SuggestedChartsConfig { Goal = SuggestedGoal.HotStreak })),
+                new WidgetDrawerPreset("To Do",
+                    "Charts from your To Do list.",
+                    WidgetConfigJson.Write(new SuggestedChartsConfig { Goal = SuggestedGoal.ToDo }))
             },
             DynamicNameKey: configJson =>
                 WidgetConfigJson.Read<SuggestedChartsConfig>(configJson).Goal switch
@@ -152,12 +155,14 @@ public static class WidgetRegistry
                     SuggestedGoal.FillGaps => "Suggested · Fill Gaps",
                     SuggestedGoal.PumbilityPush => "Suggested · Pumbility Push",
                     SuggestedGoal.HotStreak => "Suggested · Hot Streak",
+                    SuggestedGoal.ToDo => "To Do",
                     _ => "Suggested · Title Hunt"
                 },
             RefreshIcon: Icons.Material.Filled.Shuffle,
             RefreshTitleKey: "Shuffle suggestions",
             ShowRefresh: json =>
-                WidgetConfigJson.Read<SuggestedChartsConfig>(json).Goal != SuggestedGoal.HotStreak,
+                WidgetConfigJson.Read<SuggestedChartsConfig>(json).Goal
+                    is not (SuggestedGoal.HotStreak or SuggestedGoal.ToDo),
             RefreshOnScoreImport: true,
             RefreshOnStatsUpdate: true),
         new("by-level-breakdown",

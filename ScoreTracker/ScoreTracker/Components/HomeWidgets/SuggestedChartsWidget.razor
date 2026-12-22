@@ -32,6 +32,15 @@ else
             {
                 <MudText Typo="Typo.body2">@L["No matching standouts yet, go push yourself to start getting suggestions!"]</MudText>
             }
+            else if (_isToDo)
+            {
+                <MudText Typo="Typo.body2">@L["Nothing here yet."]</MudText>
+                <MudText Typo="Typo.body2">
+                    <MudIcon Icon="@Icons.Material.Outlined.BookmarkBorder" Size="Size.Small"
+                             Style="vertical-align: middle;"/> @L["Add to ToDo List"]
+                </MudText>
+                <MudLink Href="/Charts" Typo="Typo.body2">@L["Charts"]</MudLink>
+            }
             else
             {
                 <MudText Typo="Typo.body2">@L["Nothing to suggest yet — play and import some scores first."]</MudText>
@@ -87,7 +96,7 @@ else
                                 <span class="dash-target-detail dash-muted">@row.Detail</span>
                             }
                         </span>
-                        @if (EditMode)
+                        @if (EditMode && !_isToDo)
                         {
                             <span @onclick:stopPropagation="true">
                                 <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Close"
@@ -219,13 +228,15 @@ else
                 Categories: categories.ToHashSet(),
                 LevelWindow: SuggestedGoals.BuildWindow(config),
                 HotStreak: SuggestedGoals.BuildHotStreakOptions(config),
-                HardmodeOnly: config.HardmodeOnly)))
+                HardmodeOnly: config.HardmodeOnly,
+                IncludePassed: config.IncludePassed)))
             .ToArray();
 
         var charts = await ChartCatalog.GetCharts(_mix);
         var scores = (await Mediator.Send(new GetPhoenixRecordsQuery(CurrentUser.User.Id, _mix)))
             .ToDictionary(s => s.ChartId);
 
+        _isToDo = config.Goal == SuggestedGoal.ToDo;
         _isHotStreak = config.Goal == SuggestedGoal.HotStreak;
         if (_isHotStreak)
         {
@@ -234,7 +245,7 @@ else
             return;
         }
 
-        UpdateFallbackPill(false);
+        HeaderSlot?.Set(recommendations.Any(r => r.DrawnFromMore) ? ShuffleButton() : null);
 
         var lensTiers = new Dictionary<Guid, TierListCategory>();
         var tiersArePumbility = false;
@@ -282,6 +293,12 @@ else
         _loaded = true;
     }
 
+    private bool _isToDo;
+
+    private RenderFragment ShuffleButton() =>
+        @<MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Shuffle" title="@L["Shuffle suggestions"]"
+                        OnClick="() => HeaderSlot!.Refresh()"/>;
+
     private bool _isHotStreak;
     private bool _groupBySeedMode;
 
@@ -295,7 +312,7 @@ else
     {
         _groupBySeedMode = groupBySeed;
         var known = recommendations.Where(r => charts.ContainsKey(r.ChartId)).ToArray();
-        UpdateFallbackPill(known.Any(r => r.SeedIsFallback));
+        HeaderSlot?.Set(known.Any(r => r.SeedIsFallback) ? FallbackPill() : null);
 
         var lensTiers = new Dictionary<Guid, TierListCategory>();
         foreach (var folder in known.Select(r => charts[r.ChartId]).GroupBy(c => (c.Type, c.Level)))
@@ -346,15 +363,6 @@ else
         return pct != null ? L["You beat {0}% of Peers on this.", pct].Value : null;
     }
 
-    private bool _fallbackPillShown;
-
-    private void UpdateFallbackPill(bool show)
-    {
-        if (HeaderSlot == null || show == _fallbackPillShown) return;
-        _fallbackPillShown = show;
-        HeaderSlot.Set(show ? FallbackPill() : null);
-    }
-
     private RenderFragment FallbackPill() =>
         @<span class="dash-head-flag"
                title="@L["You don't have any matching recent highlights — suggesting charts similar to your all-time best instead."]">
@@ -390,7 +398,7 @@ else
                 <span class="dash-card-bubble">
                     <DifficultyBubble Chart="ctx.Row.Chart" Small="true"></DifficultyBubble>
                 </span>
-                @if (EditMode)
+                @if (EditMode && !_isToDo)
                 {
                     <span class="dash-card-veto" @onclick:stopPropagation="true">
                         <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Close"
@@ -519,7 +527,8 @@ else
         RecommendationCategories.SkillTitles, RecommendationCategories.PushPGs,
         RecommendationCategories.ImproveTop50, RecommendationCategories.RevisitOldScores,
         RecommendationCategories.FillScores, RecommendationCategories.WeeklyCharts,
-        RecommendationCategories.PushPumbility, RecommendationCategories.HotStreak
+        RecommendationCategories.PushPumbility, RecommendationCategories.HotStreak,
+        RecommendationCategories.ToDo
     };
 
     private static string? CategoryName(RecommendationCategory category)
@@ -534,6 +543,7 @@ else
             RecommendationCategory.WeeklyCharts => RecommendationCategories.WeeklyCharts,
             RecommendationCategory.PushPumbility => RecommendationCategories.PushPumbility,
             RecommendationCategory.HotStreak => RecommendationCategories.HotStreak,
+            RecommendationCategory.ToDo => RecommendationCategories.ToDo,
             _ => null
         };
     }

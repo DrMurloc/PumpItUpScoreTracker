@@ -11,6 +11,7 @@
     <MudSelectItem T="SuggestedGoal" Value="SuggestedGoal.FillGaps">@L["Fill Gaps"]</MudSelectItem>
     <MudSelectItem T="SuggestedGoal" Value="SuggestedGoal.PumbilityPush">@L["Pumbility Push"]</MudSelectItem>
     <MudSelectItem T="SuggestedGoal" Value="SuggestedGoal.HotStreak">@L["Hot Streak"]</MudSelectItem>
+    <MudSelectItem T="SuggestedGoal" Value="SuggestedGoal.ToDo">@L["To Do"]</MudSelectItem>
 </MudSelect>
 @if (SuggestedGoals.CategoriesFor(_goal).Count > 1)
 {
@@ -102,6 +103,10 @@
         <MudCheckBox T="bool" @bind-Value="_personalized" Label="@L["Personalized"]"/>
     }
 }
+@if (_goal == SuggestedGoal.ToDo)
+{
+    <MudCheckBox T="bool" @bind-Value="_includePassed" Label="@L["Include passed"]"/>
+}
 <MudCheckBox T="bool" Value="HardmodeAvailable && _hardmodeOnly" ValueChanged="v => _hardmodeOnly = v"
              Disabled="!HardmodeAvailable" Label="@L["Hardmode charts only"]"></MudCheckBox>
 <MudText Typo="Typo.caption" Class="dash-muted ml-8" Style="margin-top:-6px;display:block">
@@ -143,6 +148,7 @@
     private SuggestedLookback _lookback = SuggestedLookback.Days30;
     private bool _includeOldScores;
     private bool _groupBySeed = true;
+    private bool _includePassed;
     private bool _hardmodeOnly;
 
     private bool HardmodeAvailable => _mix is null or MixEnum.Phoenix2;
@@ -167,6 +173,7 @@
         _lookback = config.HotStreakLookback;
         _includeOldScores = config.HotStreakIncludeOldScores;
         _groupBySeed = config.GroupBySeed;
+        _includePassed = config.IncludePassed;
         _hardmodeOnly = config.HardmodeOnly;
     }
 
@@ -223,6 +230,7 @@
             HotStreakLookback = _goal == SuggestedGoal.HotStreak ? _lookback : SuggestedLookback.Days30,
             HotStreakIncludeOldScores = _goal == SuggestedGoal.HotStreak && _includeOldScores,
             GroupBySeed = _goal != SuggestedGoal.HotStreak || _groupBySeed,
+            IncludePassed = _goal == SuggestedGoal.ToDo && _includePassed,
             HardmodeOnly = HardmodeAvailable && _hardmodeOnly
         };
         await OnSave.InvokeAsync((WidgetConfigJson.Write(config), 1));
