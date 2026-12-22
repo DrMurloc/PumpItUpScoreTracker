@@ -233,12 +233,11 @@
             var plateCounts = scores.Where(s => !s.IsBroken && s.Plate != null)
                 .GroupBy(s => s.Plate!.Value)
                 .ToDictionary(g => g.Key, g => g.Count());
-            _platePoints = Enum.GetValues<PhoenixPlate>()
-                .Select(p => new PlatePoint(p.GetShorthand(), plateCounts.GetValueOrDefault(p)))
+            var awards = Mix.AwardsOf();
+            _platePoints = awards.Select(p => new PlatePoint(p.GetShorthand(Mix), plateCounts.GetValueOrDefault(p)))
                 .ToArray();
             _plateOptions = ApexChartTheming.BaseOptions<PlatePoint>(palette);
-            _plateOptions.Colors = Enum.GetValues<PhoenixPlate>()
-                .Select(p => MixThemes.PlateHex(p.GetShorthand())).ToList();
+            _plateOptions.Colors = awards.Select(p => MixThemes.PlateHex(p.GetShorthand())).ToList();
             _plateOptions.PlotOptions = new PlotOptions { Bar = new PlotOptionsBar { Distributed = true } };
             _plateOptions.Legend = new Legend { Show = false };
 

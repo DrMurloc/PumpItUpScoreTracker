@@ -172,7 +172,7 @@ else
                                     <LetterGradeIcon LegacyGrade="result.My.LegacyGrade" IsBroken="result.My.IsBroken" Height="16"></LetterGradeIcon>
                                 }
                             </td>
-                            <td>@result.My?.PhoenixPlate?.GetShorthand()</td>
+                            <td>@result.My?.PhoenixPlate?.GetShorthand(_mix)</td>
                         }
                     </tr>
                 }
@@ -585,13 +585,13 @@ else
                         <div class="srp-facet">
                             <div class="srp-facet-head">@L["Phoenix plate"]</div>
                             <div class="srp-chipset">
-                                @foreach (var plate in PhoenixPlates)
+                                @foreach (var plate in _mix.AwardsOf())
                                 {
                                     var captured = plate;
                                     <span class="srp-facet-chip @(_phoenixPlates.Contains(captured) ? "srp-facet-chip-on" : "")"
                                           style="--plate-chip:@ThemeScales.PlateColor(captured)"
                                           role="button" tabindex="0" @onclick="() => TogglePlate(captured)">
-                                        @captured.GetShorthand()
+                                        @captured.GetShorthand(_mix)
                                     </span>
                                 }
                             </div>
@@ -1304,7 +1304,7 @@ else
             if (CurrentUser.IsLoggedIn)
             {
                 AddListChips(chips, _scoreStates, s => L[ScoreStateName(s)].Value);
-                AddListChips(chips, _phoenixPlates, p => p.GetShorthand());
+                AddListChips(chips, _phoenixPlates, p => p.GetShorthand(_mix));
                 if (_phoenixScoreMin != null || _phoenixScoreMax != null)
                     chips.Add(RangeChip(L["Score"], _phoenixScoreMin?.ToString("N0"), _phoenixScoreMax?.ToString("N0"),
                         async () =>
@@ -1788,14 +1788,10 @@ else
     }
 
     internal static readonly PhoenixLetterGrade[] PhoenixGrades = Enum.GetValues<PhoenixLetterGrade>();
-    internal static readonly PhoenixPlate[] PhoenixPlates = Enum.GetValues<PhoenixPlate>();
     internal static readonly XXLetterGrade[] LegacyGrades = Enum.GetValues<XXLetterGrade>();
 
     private static int GradeIndex(PhoenixLetterGrade? grade) =>
         grade == null ? 0 : Array.IndexOf(PhoenixGrades, grade.Value) + 1;
-
-    private static int PlateIndex(PhoenixPlate? plate) =>
-        plate == null ? 0 : Array.IndexOf(PhoenixPlates, plate.Value) + 1;
 
     private static int LegacyGradeIndex(XXLetterGrade? grade) =>
         grade == null ? 0 : Array.IndexOf(LegacyGrades, grade.Value) + 1;

@@ -1917,9 +1917,9 @@ else
         {
             new("Pass", _charts.Count(kv => _scores.TryGetValue(kv.Key, out var b) && !b.IsBroken))
         };
-        for (var grade = PhoenixLetterGrade.AA; grade <= PhoenixLetterGrade.SSSPlus; grade++)
+        foreach (var lampGrade in PhoenixLetterGradeHelperMethods.LadderFor(_currentMix)
+                     .Where(g => g >= PhoenixLetterGrade.AA))
         {
-            var lampGrade = grade;
             lamps.Add(new LampStrip.Lamp(lampGrade.GetName(),
                 _charts.Count(kv => _scores.TryGetValue(kv.Key, out var s) && s.Score?.LetterGradeFor(_currentMix) >= lampGrade)));
         }

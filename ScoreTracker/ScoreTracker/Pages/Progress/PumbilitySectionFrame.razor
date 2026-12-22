@@ -18,7 +18,7 @@
 
 <p class="pmb-eyebrow">
     <span>@MixName · @L["PUMBILITY"]</span>
-    @if (_mixKnown)
+    @if (_mixKnown && PumbilityCalculatorMixes.All.Contains(_currentMix))
     {
         <a class="pmb-eyebrow-link" href="@PumbilityCalculatorMixes.PathFor(_currentMix)">@L["How it works"] →</a>
     }

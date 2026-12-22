@@ -79,6 +79,38 @@ public sealed class ChartLeaderboardScopesTests : ComponentTestBase
         Assert.NotEmpty(dialog.FindAll("[data-testid='cld-scope-CompetitivePeers']"));
     }
 
+    [Theory]
+    [InlineData(MixEnum.Phoenix, 1)]
+    [InlineData(MixEnum.Phoenix2, 1)]
+    [InlineData(MixEnum.Rise, 0)]
+    [InlineData(MixEnum.RiseArcade, 0)]
+    [InlineData(MixEnum.XX, 0)]
+    [Trait("Verifies", "CHARTLB-001")]
+    public void OnlyAMixWithOfficialBoardsShowsTheirChip(MixEnum mix, int chips)
+    {
+        var dialog = RenderDialog(mix);
+
+        dialog.WaitForAssertion(() => Assert.NotEmpty(dialog.FindAll("[data-testid='cld-empty']")));
+        Assert.Equal(chips, dialog.FindAll("[data-testid='cld-scope-Official']:not([disabled])").Count);
+        Assert.Equal(chips, dialog.FindAll("[data-testid='cld-scope-Official']").Count);
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Rise)]
+    [InlineData(MixEnum.RiseArcade)]
+    [InlineData(MixEnum.XX)]
+    [Trait("Verifies", "CHARTLB-001")]
+    [Trait("Verifies", "CHARTLB-003")]
+    public void AskedForAnOfficialBoardTheMixLacksItOpensOnWorld(MixEnum mix)
+    {
+        var dialog = RenderDialog(mix, ChartLeaderboardScopes.LeaderboardScope.Official);
+
+        dialog.WaitForAssertion(() =>
+            Assert.Contains("cld-chip-on", dialog.Find("[data-testid='cld-scope-World']").ClassName));
+        _mediator.Verify(m => m.Send(It.IsAny<GetOfficialChartBoardQuery>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
     [Fact]
     [Trait("Verifies", "CHARTLB-007")]
     public void TiedScoresShareAPlaceAndTheNextPlaceSkipsTheTieBlock()
