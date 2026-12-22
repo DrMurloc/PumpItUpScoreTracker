@@ -620,6 +620,94 @@ public sealed class TierListSagaTests
         return saved;
     }
 
+    private sealed record CoOpRun(IReadOnlyDictionary<Guid, double?> SavedLevels, IReadOnlyList<Guid> PassList);
+
+    private static async Task<CoOpRun> RunCoOpPassTierLists(MixEnum mix, IEnumerable<PlayerStatsRecord> ratings,
+        params (int Players, Guid ChartId, Guid UserId)[] passes)
+    {
+        var scores = new Mock<IScoreReader>();
+        scores.Setup(s => s.GetActiveUserIds(mix, It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new HashSet<Guid>());
+        scores.Setup(s => s.GetScores(mix, It.IsAny<ChartType>(), It.IsAny<DifficultyLevel>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((MixEnum _, ChartType type, DifficultyLevel level, CancellationToken _) =>
+                passes.Where(p => type == ChartType.CoOp && p.Players == level)
+                    .Select(p => (p.UserId, Score(p.ChartId, 950000))).ToArray());
+        var playerStats = new Mock<IPlayerStatsReader>();
+        playerStats.Setup(p => p.GetStats(mix, It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((MixEnum _, IEnumerable<Guid> ids, CancellationToken _) =>
+                ratings.Where(r => ids.Contains(r.UserId)).ToArray());
+        var passList = new List<Guid>();
+        var tierLists = new Mock<ITierListRepository>();
+        tierLists.Setup(t => t.SaveEntries(mix, It.IsAny<IEnumerable<SongTierListEntry>>(),
+                It.IsAny<CancellationToken>()))
+            .Callback<MixEnum, IEnumerable<SongTierListEntry>, CancellationToken>((_, entries, _) =>
+                passList.AddRange(entries.Where(e => (string)e.TierListName == "Pass Count").Select(e => e.ChartId)))
+            .Returns(Task.CompletedTask);
+        var saved = new Dictionary<Guid, double?>();
+        var scoringLevels = new Mock<IChartScoringLevelRepository>();
+        scoringLevels.Setup(s => s.SaveScoringLevel(mix, It.IsAny<Guid>(), It.IsAny<double?>(),
+                It.IsAny<CancellationToken>()))
+            .Callback((MixEnum _, Guid chartId, double? level, CancellationToken _) => saved[chartId] = level)
+            .Returns(Task.CompletedTask);
+        var saga = BuildSaga(scores: scores, tierLists: tierLists, playerStats: playerStats,
+            scoringLevels: scoringLevels);
+
+        await saga.Consume(BuildContext(new ProcessPassTierListCommand(mix)));
+
+        return new CoOpRun(saved, passList);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SCLVL-007")]
+    public async Task ACoOpChartTakesItsLowestPassersLevelLeavingOutOneWhoHasPassedNoDouble()
+    {
+        var chart = Guid.NewGuid();
+        var lowest = LevelStats(Guid.NewGuid(), singles: 15.1, doubles: 14.2);
+        var stronger = LevelStats(Guid.NewGuid(), singles: 17.9, doubles: 16.8);
+        var singlesOnly = LevelStats(Guid.NewGuid(), singles: 19.3, doubles: 0);
+
+        var run = await RunCoOpPassTierLists(MixEnum.Phoenix2, new[] { lowest, stronger, singlesOnly },
+            (3, chart, stronger.UserId), (3, chart, singlesOnly.UserId), (3, chart, lowest.UserId));
+
+        Assert.Equal(14.2, run.SavedLevels[chart]);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SCLVL-007")]
+    public async Task ACoOpChartOnlyAPlayerWithNoDoublePassedHasItsScoringLevelCleared()
+    {
+        var chart = Guid.NewGuid();
+        var singlesOnly = LevelStats(Guid.NewGuid(), singles: 19.3, doubles: 0);
+
+        var run = await RunCoOpPassTierLists(MixEnum.Phoenix2, new[] { singlesOnly },
+            (2, chart, singlesOnly.UserId));
+
+        Assert.Null(run.SavedLevels[chart]);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SCLVL-007")]
+    [Trait("Verifies", "CTIER-012")]
+    [Trait("Verifies", "CTIER-013")]
+    public async Task ACoOpPasserWithNoRatingsAddsNothingAndDoesNotStopTheFoldersAfterTheirs()
+    {
+        var passedByBoth = Guid.NewGuid();
+        var onlyTheirs = Guid.NewGuid();
+        var inTheLastFolder = Guid.NewGuid();
+        var rated = LevelStats(Guid.NewGuid(), singles: 17.9, doubles: 16.8);
+        var noRatings = Guid.NewGuid();
+
+        var run = await RunCoOpPassTierLists(MixEnum.Phoenix2, new[] { rated },
+            (2, passedByBoth, noRatings), (2, passedByBoth, rated.UserId), (2, onlyTheirs, noRatings),
+            (6, inTheLastFolder, rated.UserId));
+
+        Assert.Equal(16.8, run.SavedLevels[passedByBoth]);
+        Assert.Null(run.SavedLevels[onlyTheirs]);
+        Assert.Equal(16.8, run.SavedLevels[inTheLastFolder]);
+        Assert.Equal(new[] { passedByBoth, inTheLastFolder }, run.PassList);
+    }
+
     private static TierListSaga BuildSaga(
         Mock<IChartDifficultyRatingRepository>? chartRatings = null,
         Mock<IChartRepository>? charts = null,
@@ -630,7 +718,8 @@ public sealed class TierListSagaTests
         Mock<IChartScoreStatsRepository>? chartStats = null,
         Mock<IFolderCohortStatsRepository>? cohortStats = null,
         Mock<ITitleRepository>? titles = null,
-        Mock<IMediator>? mediator = null)
+        Mock<IMediator>? mediator = null,
+        Mock<IChartScoringLevelRepository>? scoringLevels = null)
     {
         chartRatings ??= EmptyRatingsMock();
         charts ??= EmptyChartsMock();
@@ -641,8 +730,9 @@ public sealed class TierListSagaTests
         chartStats ??= new Mock<IChartScoreStatsRepository>();
         cohortStats ??= new Mock<IFolderCohortStatsRepository>();
         titles ??= new Mock<ITitleRepository>();
+        scoringLevels ??= new Mock<IChartScoringLevelRepository>();
         return new TierListSaga(chartRatings.Object, charts.Object, tierLists.Object, scores.Object,
-            currentUser.Object, playerStats.Object, new Mock<IChartScoringLevelRepository>().Object,
+            currentUser.Object, playerStats.Object, scoringLevels.Object,
             chartStats.Object, cohortStats.Object, titles.Object,
             new Mock<IPumbilityPoolCompositionRepository>().Object, FakeDateTime.At(2026, 8, 16).Object,
             mediator?.Object ?? new Mock<IMediator>().Object);

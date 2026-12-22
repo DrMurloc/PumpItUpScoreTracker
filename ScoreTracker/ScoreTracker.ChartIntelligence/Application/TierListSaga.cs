@@ -346,12 +346,13 @@ internal sealed class TierListSaga : IConsumer<ChartDifficultyUpdatedEvent>,
             .ToDictionary(u => u.UserId, u => u.DoublesCompetitiveLevel);
         var playerWeights = playerLevels.ToDictionary(u => u.Key, u => Math.Log(28.0 - u.Value));
 
-        var chartTotals = scores.GroupBy(s => s.Record.ChartId)
+        var chartTotals = scores.Where(s => playerWeights.ContainsKey(s.UserId)).GroupBy(s => s.Record.ChartId)
             .ToDictionary(g => g.Key, g => g.Sum(r => playerWeights[r.UserId]));
         var entries = TierListProcessor.ProcessIntoTierList("Pass Count", chartTotals);
 
         var chartMinimums = scores.GroupBy(s => s.Record.ChartId)
-            .ToDictionary(g => g.Key, g => g.Min(r => playerLevels[r.UserId]));
+            .ToDictionary(g => g.Key, g => g.Select(r => playerLevels.GetValueOrDefault(r.UserId))
+                .Where(level => level != 0).Min(level => (double?)level));
 
         await _tierLists.SaveEntries(mix, entries, cancellationToken);
         foreach (var kv in chartMinimums)
