@@ -68,7 +68,7 @@ public sealed class ScoreCalculatorModel
             population.Sum(p => (long)p.Total),
             BuildNoteCounts(chartArray, fallbackCounts),
             holds,
-            BuildConstantsJson());
+            BuildConstantsJson(mix, MixEnum.Phoenix, MixEnum.Phoenix2));
     }
 
     public sealed record GradeRung(PhoenixLetterGrade Grade, int Floor, int Top, int OtherFloor);
@@ -222,23 +222,25 @@ public sealed class ScoreCalculatorModel
         return sortedValues[Math.Clamp(index, 0, sortedValues.Length - 1)];
     }
 
-    public static string EngineConstantsJson { get; } = BuildConstantsJson();
-
-    private static string BuildConstantsJson()
+    public static string EngineConstantsJsonFor(MixEnum mix)
     {
+        return BuildConstantsJson(mix, mix);
+    }
+
+    private static string BuildConstantsJson(MixEnum lettersOf, params MixEnum[] cutoffsOf)
+    {
+        var letters = PhoenixLetterGradeHelperMethods.LadderFor(lettersOf);
         return JsonSerializer.Serialize(new
         {
             weights = new { perfect = 1.0, great = .6, good = .2, bad = .1, combo = .005, accuracy = .995 },
-            gradeImages = Enum.GetValues<PhoenixLetterGrade>()
-                .ToDictionary(g => g.GetName(), g => ShareCardImages.LetterGrade(g, false)),
-            gradeImagesBroken = Enum.GetValues<PhoenixLetterGrade>()
-                .ToDictionary(g => g.GetName(), g => ShareCardImages.LetterGrade(g, true)),
+            gradeImages = letters.ToDictionary(g => g.GetName(), g => ShareCardImages.LetterGrade(g, false, lettersOf)),
+            gradeImagesBroken = letters.ToDictionary(g => g.GetName(),
+                g => ShareCardImages.LetterGrade(g, true, lettersOf)),
             plateImages = Enum.GetValues<PhoenixPlate>()
                 .ToDictionary(p => p.GetName(), p => ShareCardImages.Plate(p)),
-            floors = new[] { MixEnum.Phoenix, MixEnum.Phoenix2 }.ToDictionary(
+            floors = cutoffsOf.ToDictionary(
                 m => m.ToString(),
-                m => Enum.GetValues<PhoenixLetterGrade>()
-                    .OrderByDescending(g => (int)g.GetMinimumScoreFor(m))
+                m => PhoenixLetterGradeHelperMethods.LadderFor(m).Reverse()
                     .Select(g => new { grade = g.GetName(), floor = (int)g.GetMinimumScoreFor(m) })
                     .ToArray()),
             calorieThresholds = ScoreScreen.EstimatedNoteCountThresholds
