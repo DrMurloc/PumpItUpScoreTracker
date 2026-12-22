@@ -133,6 +133,35 @@ public sealed class DailyStepSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "DAILY-011")]
+    public async Task AFinishedDayKeepsHowEachEntryWasRecorded()
+    {
+        var finishingChart = Guid.NewGuid();
+        var typed = Guid.NewGuid();
+        var imported = Guid.NewGuid();
+        var daily = new Mock<IDailyStepRepository>();
+        daily.Setup(d => d.GetCurrentChart(MixEnum.Phoenix, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new DailyStepBoard(finishingChart, NormalDay.AddDays(-1), false, NormalDay.AddHours(-1)));
+        daily.Setup(d => d.GetEntries(MixEnum.Phoenix, finishingChart, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                Entry(finishingChart, 930_000, typed, source: ChallengeEntrySource.Manual),
+                Entry(finishingChart, 950_000, imported)
+            });
+        var kept = Array.Empty<DailyStepPlacing>();
+        daily.Setup(d => d.WriteHistories(MixEnum.Phoenix, It.IsAny<IEnumerable<DailyStepPlacing>>(),
+                It.IsAny<CancellationToken>()))
+            .Callback<MixEnum, IEnumerable<DailyStepPlacing>, CancellationToken>((_, p, _) => kept = p.ToArray())
+            .Returns(Task.CompletedTask);
+        var saga = BuildSaga(daily, ChartsReturning(new[] { ChartAt(ChartType.Single, 20) }), now: NormalDay);
+
+        await saga.Consume(Context(new RotateDailyStepCommand()));
+
+        Assert.Equal(new[] { (imported, 1, ChallengeEntrySource.Official), (typed, 2, ChallengeEntrySource.Manual) },
+            kept.Select(p => (p.UserId, p.Place, p.Source)));
+    }
+
+    [Fact]
     [Trait("Verifies", "DAILY-006")]
     public async Task IntakeSavesTheBestScoreForANewEntryOnANormalDay()
     {
