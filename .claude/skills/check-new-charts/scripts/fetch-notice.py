@@ -13,8 +13,12 @@ Writes notice-<version>.json in the state dir:
                 "artist": ..., "bpm": ..., "charts": ["Single|2", ..., "CoOp|2"]},
                {"name": "untitled", "category": "R!SE Vol.1", "channel": "RiseVol1", "section": "steam-link-arcade"}]}
 "channel" is the enum name the blob takes (R!SE Vol.1 is RiseVol1), or null for a Category PIU Scores has no
-channel for. The notice's "Rise Charts Added ... RISE MIX" section is the arcade's side of the Steam link -
-RISE's own charts, which Phoenix 2 does not carry (CATALOG-008) - and is not read.
+channel for.
+
+The notice's "Rise Charts Added ... RISE MIX" section is the arcade's side of the Steam link: RISE's own charts, open
+to a player with a linked RISE account. Its half-doubles are ghost charts on Phoenix 2 (GHOST-001), so where the notice
+has that section this also writes them to rise-mix-<version>.txt, the list rise-mix-sql.py takes. The section is read
+the way the other two are laid out, and printed as it stands beside the list, to compare.
 
 Prints each song with its channel, and checks the notice's step-chart list against shipped.json where the song
 has shipped: the notice is Andamiro's own list of the patch's charts.
@@ -62,14 +66,17 @@ def text_lines(page):
     return [l for l in lines if l]
 
 
+TYPES = {'S': 'Single', 'D': 'Double', 'HD': 'HalfDouble'}
+
+
 def chart_keys(spec):
-    """'S2, S4, D6, CO-OP (X2)' / 'D22,CO-OPx2' -> ['Single|2', 'Single|4', 'Double|6', 'CoOp|2']"""
+    """'S2, S4, D6, HD12, CO-OP (X2)' / 'D22,CO-OPx2' -> ['Single|2', 'Single|4', 'Double|6', 'HalfDouble|12', 'CoOp|2']"""
     keys = []
     for tok in re.split(r'\s*,\s*', spec.strip()):
-        m = re.fullmatch(r'(?i)(S|D)\s*(\d{1,2})', tok)
+        m = re.fullmatch(r'(?i)(HD|S|D)\s*(\d{1,2})', tok)
         c = re.fullmatch(r'(?i)CO-?OP\s*\(?\s*X?\s*(\d)\s*\)?', tok)
         if m:
-            keys.append(('Single' if m.group(1).upper() == 'S' else 'Double') + f'|{int(m.group(2))}')
+            keys.append(f'{TYPES[m.group(1).upper()]}|{int(m.group(2))}')
         elif c:
             keys.append(f'CoOp|{int(c.group(1))}')
         elif tok:
@@ -80,6 +87,20 @@ def chart_keys(spec):
 def clean_title(t):
     # "::POINT_NEMO:: (*Premium Mode Exclusive)", "PHYSALIS - (*Premium Mode Exclusive)"
     return re.sub(r'\s*-?\s*\(\*[^)]*\)\s*$', '', t).strip()
+
+
+def rise_mix_list(lines):
+    """The RISE MIX section as rise-mix-sql.py takes it: "Bamboo HD7, HD14" where the notice prints a song's charts,
+    "Bamboo HD*" - every half-double RISE has on it - where it only names the song."""
+    songs = []
+    for l in lines:
+        t = re.match(r'^(?:-|\d+\)\s*Title\s*:)\s*(.+)$', l)
+        f = re.match(r'^Step charts\s*:\s*(.+)$', l, re.I)
+        if t:
+            songs.append((clean_title(t.group(1)), ['HD*']))
+        elif f and songs:
+            songs[-1] = (songs[-1][0], ['HD' + k.split('|')[1] for k in chart_keys(f.group(1)) if k.startswith('HalfDouble|')])
+    return [f'{name} {", ".join(charts)}' for name, charts in songs if charts]
 
 
 def main():
@@ -96,7 +117,7 @@ def main():
     lines = text_lines(get(url))
     date = next((m.group(1) for l in lines for m in [re.match(r'(?i)Date Created\s*:\s*(\d{4}-\d{2}-\d{2})', l)] if m), None)
 
-    songs, section, current, steam_channel = [], None, None, None
+    songs, section, current, steam_channel, rise_mix = [], None, None, None, []
     for l in lines:
         h = re.match(r'^(\d+)\.\s*(.+)$', l)
         if h:
@@ -107,8 +128,11 @@ def main():
                 section = 'steam-link-arcade'
                 q = re.search(r"['‘’]([^'‘’]+)['‘’]", head)
                 steam_channel = q.group(1) if q else None
+            elif re.search(r'(?i)Rise Charts Added', head):
+                section = 'rise-mix'
+                rise_mix.append(l)
             else:
-                section = None      # fixes, UCS, and the RISE MIX section (D8: not Phoenix 2's charts)
+                section = None      # fixes, UCS
             current = None
             continue
         if section == 'new':
@@ -132,7 +156,9 @@ def main():
             d = re.match(r'^-\s*(.+)$', l)
             if d:
                 songs.append({'name': clean_title(d.group(1)), 'section': 'steam-link-arcade', 'category': steam_channel})
-    if not songs:
+        elif section == 'rise-mix':
+            rise_mix.append(l)
+    if not songs and not rise_mix:
         raise SystemExit(f'{url}: no new songs read - the notice format changed?')
 
     for s in songs:
@@ -161,6 +187,16 @@ def main():
             check = '   (not shipped yet)'
         print(f'  {s["name"]:<36} {chan}{check}')
     print(f'{len(songs)} songs -> {path}')
+
+    if rise_mix:
+        print('The RISE MIX section, as the notice prints it:\n' + '\n'.join(f'  {l}' for l in rise_mix))
+        wanted = rise_mix_list(rise_mix)
+        if not wanted:
+            raise SystemExit('*** no half-double read from it - if it adds any, write the list by hand and fix rise_mix_list')
+        list_path = os.path.join(STATE, f'rise-mix-{version}.txt')
+        with open(list_path, 'w', encoding='utf-8') as fh:
+            fh.write(f'# Phoenix 2 v{version}, the RISE MIX section of {url}\n' + '\n'.join(wanted) + '\n')
+        print(f'{len(wanted)} songs with half-doubles -> {list_path}\n' + '\n'.join(f'  {w}' for w in wanted))
 
 
 if __name__ == '__main__':

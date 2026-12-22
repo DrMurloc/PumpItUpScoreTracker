@@ -14,11 +14,14 @@ spec.json - Korean names exactly as check-korean-names.ps1 read them off the sit
      "sheet": "<the RISE catalog's rise-song-list.csv>",
      "riseSingles": {"ELEVATE": [4, 7, 11, 16, 18, 21]},
      "channels": ["2026-11-24", "2026-10-15"],
+     "riseMix": "<the state dir>/rise-mix-1.03.0.txt",
      "why": ["optional header lines: which of the songs are Steam-link tracks, which teaser songs"],
      "songs": {"Bamboo": "뱀부", ...}}
 channels (optional) folds channels-sql.py's section into this script, for every shipped song whose batch name
 matches one of the filters - this patch's own songs and, if an earlier batch still lacks its channels, that one's -
 so the owner runs one SQL file per batch.
+riseMix (optional) folds rise-mix-sql.py's section in the same way: the half-doubles the patch's notice adds to RISE MIX,
+as ghost charts. To take those out again, emit the list with rise-mix-sql.py and run that with @Undo = 1.
 riseSingles (optional) gives the RISE single levels of a song from a RISE patch after the sheet's last one (the
 sheet stops at RISE 1.5.0; 1.6.0 reached PIU Scores on 2026-10-27), as the catalog holds them - the
 NewSongBatchProbeTests catalog probe prints them. Every RISE single is still checked against the catalog (THROW
@@ -71,10 +74,10 @@ def label(t, lvl):
     return f'CO-OP x{lvl}' if t == 'CoOp' else f'{t[0]}{lvl}'
 
 
-def channels_module():
-    """channels-sql.py by its own path (a hyphenated script name is not importable by name)."""
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'channels-sql.py')
-    spec = importlib.util.spec_from_file_location('channels_sql', path)
+def script(name):
+    """Another script of this folder by its own path (a hyphenated script name is not importable by name)."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), name + '.py')
+    spec = importlib.util.spec_from_file_location(name.replace('-', '_'), path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -196,7 +199,7 @@ def main():
 
     channel_sql, channel_lines = '', []
     if spec.get('channels'):
-        cm = channels_module()
+        cm = script('channels-sql')
         rows, left_out, channel_lines = cm.channel_rows(spec['channels'])
         if rows:
             channel_sql = cm.section(rows, left_out) + '\n'
@@ -206,6 +209,12 @@ def main():
     else:
         channel_note = (f"  No channel here: a song's Phoenix 2 scores.SongMix row comes from the channels script (channels-sql.py),\n"
                         f"  which reads the v{version} update notice and, where it is silent, the step-chart playlists.")
+    rise_mix_sql = ''
+    if spec.get('riseMix'):
+        rise_mix = script('rise-mix-sql')
+        half_doubles = rise_mix.read_list(spec['riseMix'])
+        rise_mix_sql = rise_mix.section(half_doubles) + '\n'
+        channel_note += f"\n  RISE MIX: also puts {rise_mix.asked(half_doubles)} on Phoenix 2, as ghost charts (GHOST-002; listed last)."
 
     total = sum(len(s['charts']) for s in songs)
     song_ids = ', '.join(f"'{s['id']}'" for s in songs)
@@ -374,7 +383,7 @@ ORDER BY s.[Name], CASE c.[Type] WHEN 'Single' THEN 0 WHEN 'Double' THEN 1 ELSE 
 
 SELECT [Name], [Artist], [Duration] / 10000000 AS DurationSeconds, [MinBpm], [MaxBpm] FROM [scores].[Song] WHERE [Id] IN ({song_ids}) ORDER BY [Name];
 
-{channel_sql}IF @WhatIf = 1
+{channel_sql}{rise_mix_sql}IF @WhatIf = 1
 BEGIN
     ROLLBACK;
     PRINT 'WhatIf: everything above ran and was rolled back. Set @WhatIf = 0 to commit.';
