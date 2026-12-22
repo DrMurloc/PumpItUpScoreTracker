@@ -71,6 +71,26 @@ public sealed class LeaderboardHubSagaTests
             null, place, value);
     }
 
+    private static PlacementDetail[] PumbilityBoard(int places, decimal above, string board = "PUMBILITY")
+    {
+        return Enumerable.Range(1, places)
+            .Select(place => Pumbility(place, place, above - place, board))
+            .ToArray();
+    }
+
+    private static void WithWeek(Fixture f, int snapshotId, params PlacementDetail[][] boards)
+    {
+        f.Snapshots.Setup(s => s.GetPlacementDetails(snapshotId, PlacementScope.OfficialOnly,
+            It.IsAny<CancellationToken>())).ReturnsAsync(boards.SelectMany(b => b).ToArray());
+    }
+
+    private static void WithEntryBars(Fixture f, MixEnum mix, string board, int depth,
+        params (int SnapshotId, DateTimeOffset At, decimal Value, int Rows)[] weeks)
+    {
+        f.Snapshots.Setup(s => s.GetBoardFloorHistory(mix, board, depth, PlacementScope.OfficialOnly,
+            It.IsAny<CancellationToken>())).ReturnsAsync(weeks);
+    }
+
     private static PlacementDetail CoOpChart(int playerId, Guid chartId, int place, decimal score)
     {
         return new PlacementDetail(playerId, chartId.GetHashCode() & 0xFFFF, LeaderboardTypes.Chart,
@@ -381,33 +401,83 @@ public sealed class LeaderboardHubSagaTests
     public async Task WhatItTakesBuildsTheLadderFromAFullBoard()
     {
         var f = Arrange(Run(2, Week2), Run(1, Week1));
-        var fullBoard = Enumerable.Range(1, 1000)
-            .Select(rank => Pumbility(rank, rank, 21000m - rank * 8))
-            .ToArray();
-        var previousBoard = Enumerable.Range(1, 1000)
-            .Select(rank => Pumbility(rank, rank, 20900m - rank * 8))
-            .ToArray();
-        f.Snapshots.Setup(s => s.GetPlacementDetails(2, It.IsAny<PlacementScope>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(fullBoard);
-        f.Snapshots.Setup(s => s.GetPlacementDetails(1, It.IsAny<PlacementScope>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(previousBoard);
-        f.Snapshots.Setup(s => s.GetBoardFloorHistory(MixEnum.Phoenix2, "PUMBILITY",
-                It.IsAny<PlacementScope>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new[] { (1, Week1, 12900m, 1000), (2, Week2, 13000m, 1000) });
+        WithWeek(f, 1, PumbilityBoard(7000, 19900m));
+        WithWeek(f, 2, PumbilityBoard(7000, 20000m));
+        WithEntryBars(f, MixEnum.Phoenix2, "PUMBILITY", 7000, (1, Week1, 12900m, 7000), (2, Week2, 13000m, 7000));
 
         var result = await f.Saga.Handle(new GetWhatItTakesQuery(MixEnum.Phoenix2), CancellationToken.None);
 
         Assert.True(result.BoardFull);
-        Assert.Equal(1000, result.BoardCount);
+        Assert.Equal(7000, result.BoardCount);
         Assert.NotNull(result.Entry);
-        Assert.Equal(13000m, result.Entry!.Value);
+        Assert.Equal(7000, result.Entry!.Rank);
+        Assert.Equal(13000m, result.Entry.Value);
         Assert.Equal(100m, result.Entry.WeekDelta);
         Assert.NotNull(result.Entry.LevelForAAA);
         Assert.True(result.Entry.LevelForSSS <= result.Entry.LevelForAAA);
-        Assert.Equal(28, result.Tiers.Count);
+        Assert.Equal(34, result.Tiers.Count);
+        Assert.Equal(7000, result.Tiers[0].Rank);
+        Assert.Equal(1, result.Tiers[^1].Rank);
         Assert.Equal(2, result.History.Count);
         Assert.Equal(new[] { "All" }, result.Boards.Select(b => b.Type).ToArray());
         Assert.Equal(13000m, result.Boards.Single(b => b.Type == "All").EntryValue);
+    }
+
+    [Fact]
+    [Trait("Verifies", "RANKINGS-013")]
+    [Trait("Verifies", "RANKINGS-014")]
+    [Trait("Verifies", "RANKINGS-015")]
+    public async Task WhatItTakesOnPhoenixStillStopsAtTheThousandthPlace()
+    {
+        var f = Arrange(Run(2, Week2), Run(1, Week1));
+        WithWeek(f, 1, PumbilityBoard(1000, 62000m));
+        WithWeek(f, 2, PumbilityBoard(1000, 62100m));
+        WithEntryBars(f, MixEnum.Phoenix, "PUMBILITY", 1000, (1, Week1, 61000m, 1000), (2, Week2, 61100m, 1000));
+
+        var result = await f.Saga.Handle(new GetWhatItTakesQuery(MixEnum.Phoenix), CancellationToken.None);
+
+        Assert.True(result.BoardFull);
+        Assert.Equal(1000, result.Entry!.Rank);
+        Assert.Equal(61100m, result.Entry.Value);
+        Assert.Equal(100m, result.Entry.WeekDelta);
+        Assert.Equal(28, result.Tiers.Count);
+        Assert.Equal(1000, result.Tiers[0].Rank);
+        Assert.Equal(61100m, Assert.Single(result.Boards).EntryValue);
+        Assert.Equal(new[] { 61000m, 61100m }, result.History.Select(h => h.Value));
+    }
+
+    [Fact]
+    [Trait("Verifies", "RANKINGS-015")]
+    public async Task TheEntryBarOverTimeLeavesOutTheWeeksBeforeTheRankingGotDeeper()
+    {
+        var week3 = Week2.AddDays(7);
+        var f = Arrange(Run(3, week3), Run(2, Week2));
+        WithWeek(f, 2, PumbilityBoard(7000, 19900m));
+        WithWeek(f, 3, PumbilityBoard(7000, 20000m));
+        WithEntryBars(f, MixEnum.Phoenix2, "PUMBILITY", 7000, (1, Week1, 17500m, 1000), (2, Week2, 12900m, 7000),
+            (3, week3, 13000m, 7000));
+
+        var result = await f.Saga.Handle(new GetWhatItTakesQuery(MixEnum.Phoenix2), CancellationToken.None);
+
+        Assert.Equal(new[] { (Week2, 12900m), (week3, 13000m) }, result.History.Select(h => (h.At, h.Value)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "RANKINGS-013")]
+    [Trait("Verifies", "RANKINGS-014")]
+    public async Task TheWeekTheRankingGotDeeperHasAChangeOnlyWhereTheWeekBeforeReached()
+    {
+        var f = Arrange(Run(2, Week2), Run(1, Week1));
+        WithWeek(f, 1, PumbilityBoard(1000, 19900m));
+        WithWeek(f, 2, PumbilityBoard(7000, 20000m));
+        WithEntryBars(f, MixEnum.Phoenix2, "PUMBILITY", 7000, (1, Week1, 18900m, 1000), (2, Week2, 13000m, 7000));
+
+        var result = await f.Saga.Handle(new GetWhatItTakesQuery(MixEnum.Phoenix2), CancellationToken.None);
+
+        Assert.Equal(13000m, result.Entry!.Value);
+        Assert.Null(result.Entry.WeekDelta);
+        Assert.Null(Assert.Single(result.Boards).WeekDelta);
+        Assert.Equal(100m, result.Tiers.Single(t => t.Rank == 1000).WeekDelta);
     }
 
     [Fact]
@@ -415,22 +485,33 @@ public sealed class LeaderboardHubSagaTests
     public async Task WhatItTakesOnlyComparesBoardsTheMixPublishes()
     {
         var f = Arrange(Run(2, Week2));
-        f.Snapshots.Setup(s => s.GetPlacementDetails(2, It.IsAny<PlacementScope>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Enumerable.Range(1, 1000)
-                .SelectMany(rank => new[]
-                {
-                    Pumbility(rank, rank, 21000m - rank * 8),
-                    Pumbility(rank, rank, 19000m - rank * 8, "PUMBILITY Singles")
-                })
-                .ToArray());
-        f.Snapshots.Setup(s => s.GetBoardFloorHistory(MixEnum.Phoenix2, "PUMBILITY",
-                It.IsAny<PlacementScope>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<(int, DateTimeOffset, decimal, int)>());
+        WithWeek(f, 2, PumbilityBoard(7000, 20000m), PumbilityBoard(7000, 18000m, "PUMBILITY Singles"));
+        WithEntryBars(f, MixEnum.Phoenix2, "PUMBILITY", 7000);
 
         var result = await f.Saga.Handle(new GetWhatItTakesQuery(MixEnum.Phoenix2), CancellationToken.None);
 
         Assert.Equal(new[] { "All", "Singles" }, result.Boards.Select(b => b.Type).ToArray());
         Assert.Equal(11000m, result.Boards.Single(b => b.Type == "Singles").EntryValue);
+    }
+
+    [Fact]
+    [Trait("Verifies", "RANKINGS-014")]
+    public async Task ABoardShortOfTheMixesLastPlaceIsNotFull()
+    {
+        var f = Arrange(Run(2, Week2));
+        WithWeek(f, 2, PumbilityBoard(7000, 20000m), PumbilityBoard(5480, 18000m, "PUMBILITY Singles"));
+        WithEntryBars(f, MixEnum.Phoenix2, "PUMBILITY Singles", 7000, (2, Week2, 12520m, 5480));
+
+        var result = await f.Saga.Handle(new GetWhatItTakesQuery(MixEnum.Phoenix2, "Singles"),
+            CancellationToken.None);
+
+        Assert.False(result.BoardFull);
+        Assert.Equal(5480, result.BoardCount);
+        Assert.Null(result.Entry);
+        Assert.Equal(5000, result.Tiers[0].Rank);
+        Assert.Empty(result.History);
+        Assert.Equal(new[] { ("All", true, (decimal?)13000m), ("Singles", false, null) },
+            result.Boards.Select(b => (b.Type, b.BoardFull, b.EntryValue)));
     }
 
     [Fact]
@@ -444,9 +525,7 @@ public sealed class LeaderboardHubSagaTests
             .ToArray();
         f.Snapshots.Setup(s => s.GetPlacementDetails(2, It.IsAny<PlacementScope>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(partialBoard);
-        f.Snapshots.Setup(s => s.GetBoardFloorHistory(MixEnum.Phoenix2, "PUMBILITY",
-                It.IsAny<PlacementScope>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new[] { (2, Week2, 15500m, 250) });
+        WithEntryBars(f, MixEnum.Phoenix2, "PUMBILITY", 7000, (2, Week2, 15500m, 250));
 
         var result = await f.Saga.Handle(new GetWhatItTakesQuery(MixEnum.Phoenix2), CancellationToken.None);
 

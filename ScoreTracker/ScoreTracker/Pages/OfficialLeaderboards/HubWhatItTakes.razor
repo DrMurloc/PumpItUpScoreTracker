@@ -52,7 +52,7 @@ else
         {
             <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="3" Class="flex-wrap">
                 <MudStack Spacing="0">
-                    <MudText Typo="Typo.overline">@L["To get on the board"] · #@CutlineRank</MudText>
+                    <MudText Typo="Typo.overline">@L["To get on the board"] · #@_data.Entry.Rank</MudText>
                     <MudText Typo="Typo.h4" Color="Color.Primary" Class="num">
                         <b>@_data.Entry.Value.ToString("N2")</b>
                         @if (_data.Entry.WeekDelta is > 0)
@@ -76,7 +76,7 @@ else
         else
         {
             <MudAlert Severity="Severity.Success">
-                @L["The board isn't full - any top 50 gets you on it."] (@_data.BoardCount / 1000)
+                @L["The board isn't full - any top 50 gets you on it."] (@_data.BoardCount / @MixProfiles.For(Mix).OfficialRankingDepth)
             </MudAlert>
         }
     </MudPaper>
@@ -174,7 +174,6 @@ else
 
     [Parameter] public MixEnum Mix { get; set; }
 
-    private const int CutlineRank = 1000;
     private bool _loading = true;
     private bool _showFullLadder;
     private string _type = "All";
@@ -207,7 +206,7 @@ else
             ? Array.Empty<CutlineTierRecord>()
             : _showFullLadder
                 ? _data.Tiers
-                : _data.Tiers.Where(t => LandmarkRanks.Contains(t.Rank));
+                : _data.Tiers.Where(t => t.Rank == _data.Entry?.Rank || LandmarkRanks.Contains(t.Rank));
 
     protected override async Task OnInitializedAsync()
     {

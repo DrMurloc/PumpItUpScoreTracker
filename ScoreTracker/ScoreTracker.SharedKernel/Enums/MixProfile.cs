@@ -62,7 +62,8 @@ public sealed record MixProfile(
     MixArt Art,
     MixFeatures Features,
     TimeSpan SittingWindow,
-    PumbilityRules Pumbility);
+    PumbilityRules Pumbility,
+    int? OfficialRankingDepth);
 
 public static class MixProfiles
 {
@@ -82,7 +83,7 @@ public static class MixProfiles
     private static readonly MixProfile Legacy = new(
         ScoringModel.Legacy, GradeLadder.Phoenix1, AwardSet.None, OfficialSite: null, Platform.Pad,
         HasLifebarModel: false, EveryLegacyType, MixArt.Flat, MixFeatures.None, QuarterHourSitting,
-        PumbilityRules.None);
+        PumbilityRules.None, OfficialRankingDepth: null);
 
     private static readonly IReadOnlyDictionary<MixEnum, MixProfile> All = Build();
 
@@ -100,22 +101,24 @@ public static class MixProfiles
             ScoringModel.Phoenix, GradeLadder.Phoenix1, AwardSet.PhoenixPlates, OfficialSite: MixEnum.Phoenix,
             Platform.Pad, HasLifebarModel: true, SingleDoubleCoOp,
             new MixArt("Phoenix", null, HasHalfDoubleBubble: false), MixFeatures.Phoenix, QuarterHourSitting,
-            PumbilityRules.Phoenix);
+            PumbilityRules.Phoenix, OfficialRankingDepth: 1000);
         all[MixEnum.Phoenix2] = new MixProfile(
             ScoringModel.Phoenix, GradeLadder.Phoenix2, AwardSet.PhoenixPlates, OfficialSite: MixEnum.Phoenix2,
             Platform.Pad, HasLifebarModel: true, SingleDoubleCoOp,
             new MixArt("Phoenix2", null, HasHalfDoubleBubble: true), MixFeatures.Phoenix, QuarterHourSitting,
-            PumbilityRules.Phoenix2);
+            PumbilityRules.Phoenix2, OfficialRankingDepth: 7000);
         all[MixEnum.Rise] = new MixProfile(
             ScoringModel.Phoenix, GradeLadder.Rise, AwardSet.RiseMarks, OfficialSite: null, Platform.Keyboard,
             HasLifebarModel: false, new[] { ChartType.Single, ChartType.HalfDouble },
             new MixArt("Phoenix2", "Rise", HasHalfDoubleBubble: true),
-            MixFeatures.None with { ScoresWatcher = true, WeeklyBoard = true }, RiseSitting, PumbilityRules.Phoenix2);
+            MixFeatures.None with { ScoresWatcher = true, WeeklyBoard = true }, RiseSitting, PumbilityRules.Phoenix2,
+            OfficialRankingDepth: null);
         all[MixEnum.RiseArcade] = new MixProfile(
             ScoringModel.Phoenix, GradeLadder.Phoenix2, AwardSet.PhoenixPlates, OfficialSite: null,
             Platform.Keyboard, HasLifebarModel: false, new[] { ChartType.Single, ChartType.Double },
             new MixArt("Phoenix2", null, HasHalfDoubleBubble: true),
-            MixFeatures.None with { ScoresWatcher = true, WeeklyBoard = true }, RiseSitting, PumbilityRules.Phoenix2);
+            MixFeatures.None with { ScoresWatcher = true, WeeklyBoard = true }, RiseSitting, PumbilityRules.Phoenix2,
+            OfficialRankingDepth: null);
         return all;
     }
 }

@@ -540,7 +540,7 @@ internal sealed class LeaderboardHubSaga :
     public async Task<WhatItTakesRecord> Handle(GetWhatItTakesQuery request, CancellationToken cancellationToken)
     {
         var latest = await _snapshots.GetLatestSealed(request.Mix, cancellationToken);
-        if (latest?.CompletedAt == null)
+        if (latest?.CompletedAt == null || MixProfiles.For(request.Mix).OfficialRankingDepth is not { } depth)
             return new WhatItTakesRecord(null, false, 0, null, Array.Empty<CutlineTierRecord>(),
                 Array.Empty<BoardCutlineRecord>(), Array.Empty<CutlineHistoryPointRecord>());
 
@@ -548,11 +548,11 @@ internal sealed class LeaderboardHubSaga :
             OfficialCacheKeys.WhatItTakes(request.Mix, request.Type, latest.Id), async entry =>
             {
                 entry.SlidingExpiration = TimeSpan.FromHours(12);
-                return await BuildWhatItTakes(request.Mix, request.Type, latest, cancellationToken);
+                return await BuildWhatItTakes(request.Mix, request.Type, depth, latest, cancellationToken);
             }))!;
     }
 
-    private async Task<WhatItTakesRecord> BuildWhatItTakes(MixEnum mix, string type, SnapshotRun latest,
+    private async Task<WhatItTakesRecord> BuildWhatItTakes(MixEnum mix, string type, int depth, SnapshotRun latest,
         CancellationToken ct)
     {
         var boardName = type switch
@@ -585,13 +585,13 @@ internal sealed class LeaderboardHubSaga :
                 CutlineCalculator.LevelFor(scoring, chartType, PhoenixLetterGrade.SSS, value));
         }
 
-        var tiers = CutlineCalculator.TierLadder
+        var tiers = CutlineCalculator.TierLadder(depth)
             .Select(rank => (Rank: rank, Value: CutlineCalculator.ValueAtRank(board, rank)))
             .Where(t => t.Value != null)
             .Select(t => Tier(t.Rank, t.Value!.Value))
             .ToArray();
-        var boardFull = board.Count >= CutlineCalculator.BoardCapacity;
-        var entry = boardFull ? tiers.FirstOrDefault(t => t.Rank == CutlineCalculator.BoardCapacity) : null;
+        var boardFull = board.Count >= depth;
+        var entry = boardFull ? tiers.FirstOrDefault(t => t.Rank == depth) : null;
 
         var comparisons = new List<BoardCutlineRecord>();
         foreach (var (name, label) in new[]
@@ -601,21 +601,19 @@ internal sealed class LeaderboardHubSaga :
         {
             if (!stats.RatingBoards.TryGetValue(name, out var compareBoard)) continue;
 
-            var compareFull = compareBoard.Count >= CutlineCalculator.BoardCapacity;
-            var value = compareFull
-                ? CutlineCalculator.ValueAtRank(compareBoard, CutlineCalculator.BoardCapacity)
-                : null;
+            var compareFull = compareBoard.Count >= depth;
+            var value = compareFull ? CutlineCalculator.ValueAtRank(compareBoard, depth) : null;
             var previousValue = CutlineCalculator.ValueAtRank(previous == null
                     ? Array.Empty<PlacementRow>()
                     : (await GetSnapshotStats(mix, previous.Id, false, ct)).RatingBoards.TryGetValue(name, out var pb)
                         ? pb
                         : Array.Empty<PlacementRow>(),
-                CutlineCalculator.BoardCapacity);
+                depth);
             comparisons.Add(new BoardCutlineRecord(label, value, value - previousValue, compareFull));
         }
 
-        var history = (await _snapshots.GetBoardFloorHistory(mix, boardName, PlacementScope.OfficialOnly, ct))
-            .Where(h => h.Count >= CutlineCalculator.BoardCapacity)
+        var history = (await _snapshots.GetBoardFloorHistory(mix, boardName, depth, PlacementScope.OfficialOnly, ct))
+            .Where(h => h.Count >= depth)
             .Select(h => new CutlineHistoryPointRecord(h.CompletedAt, h.MinScore,
                 CutlineCalculator.LevelFor(scoring, chartType, PhoenixLetterGrade.AAA, h.MinScore),
                 CutlineCalculator.LevelFor(scoring, chartType, PhoenixLetterGrade.S, h.MinScore),

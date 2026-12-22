@@ -325,8 +325,9 @@ public sealed class WhatItTakesDto
     public int BoardCount { get; set; }
 
     /// <summary>
-    ///     The last row of a full ranking — what it takes to get on at all. Null until the ranking is
-    ///     full: piugame caps it at 1,000 places, and until then any top fifty gets on.
+    ///     The last place of a full ranking — what it takes to get on at all. Null until the ranking is
+    ///     full: piugame's goes down to 7,000 places on Phoenix 2 and to 1,000 on Phoenix, and until then
+    ///     any top fifty gets on.
     /// </summary>
     public CutlineTierDto? Entry { get; set; }
 

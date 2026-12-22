@@ -160,6 +160,47 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-015")]
+    public async Task AWeeksEntryBarIsTheValueAtTheLastPlaceAskedAboutAndNotItsLowestRow()
+    {
+        var snapshots = Snapshots();
+        var ct = CancellationToken.None;
+        var ranking = await snapshots.EnsureBoard(MixEnum.Phoenix2, LeaderboardTypes.Rating, "PUMBILITY", null, null,
+            null, ct);
+        var singles = await snapshots.EnsureBoard(MixEnum.Phoenix2, LeaderboardTypes.Rating, "PUMBILITY Singles",
+            null, null, null, ct);
+        var players = await snapshots.EnsurePlayers(MixEnum.Phoenix2,
+            Enumerable.Range(1, 6).Select(i => ($"PLAYER#{i}", (Uri?)null)).ToArray(), Week1, ct);
+
+        async Task<int> Week(int weeksLater, bool isSealed, params (int Place, decimal Score)[] rows)
+        {
+            var startedAt = Week1.AddDays(7 * weeksLater);
+            var id = await snapshots.CreateRun(MixEnum.Phoenix2, false, startedAt, ct);
+            await snapshots.WritePlacements(id, rows
+                .Select((r, i) => new PlacementRow(ranking.Id, players[i].Id, r.Place, r.Score))
+                .Append(new PlacementRow(ranking.Id, players[5].Id, 1, 99999m, true))
+                .Append(new PlacementRow(singles.Id, players[0].Id, 1, 1m))
+                .ToArray(), ct);
+            if (isSealed) await snapshots.Seal(id, startedAt.AddMinutes(55), ct);
+            return id;
+        }
+
+        var shortOfIt = await Week(0, true, (1, 15000m), (2, 14000m));
+        var tiedOnIt = await Week(1, true, (1, 15100m), (2, 14100m), (3, 13100m), (3, 13100m));
+        var tiedAcrossIt = await Week(2, true, (1, 15200m), (2, 14200m), (2, 14200m), (4, 12200m));
+        var pastIt = await Week(3, true, (1, 15300m), (2, 14300m), (3, 13300m), (4, 12300m), (5, 11300m));
+        await Week(4, false, (1, 15400m), (2, 14400m), (3, 13400m));
+
+        var history = await snapshots.GetBoardFloorHistory(MixEnum.Phoenix2, "PUMBILITY", 3,
+            PlacementScope.OfficialOnly, ct);
+
+        Assert.Equal(new[]
+        {
+            (shortOfIt, 14000m, 2), (tiedOnIt, 13100m, 4), (tiedAcrossIt, 14200m, 3), (pastIt, 13300m, 3)
+        }, history.Select(h => (h.SnapshotId, h.MinScore, h.Count)));
+    }
+
+    [Fact]
     [Trait("Verifies", "SWEEP-002")]
     public async Task OnlyAFreshHeartbeatCountsAsALiveRun()
     {
