@@ -12,6 +12,8 @@ namespace ScoreTracker.ScoreLedger.Infrastructure;
 internal sealed class EFStoredScoreReader(IDbContextFactory<ChartAttemptDbContext> factory, IChartRepository charts)
     : IStoredScoreReader
 {
+    private const int PlayersThatMakeAChartCount = 3;
+
     public async Task<StoredScores> GetStoredScores(MixEnum mix, Guid userId, CancellationToken cancellationToken)
     {
         var mixId = MixIds.For(mix);
@@ -54,6 +56,31 @@ internal sealed class EFStoredScoreReader(IDbContextFactory<ChartAttemptDbContex
             .Union(database.Set<ScoreEventJournalEntity>()
                 .Where(e => e.MixId == mixId && e.OccurredAt >= PlayPolicy.JudgmentsKeptSince)
                 .Select(e => e.UserId))
+            .ToArrayAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<ChartFirsts>> GetChartFirsts(MixEnum mix, CancellationToken cancellationToken)
+    {
+        var mixId = MixIds.For(mix);
+        await using var database = await factory.CreateDbContextAsync(cancellationToken);
+        var scores = from record in database.Set<PhoenixRecordEntity>()
+            join chart in database.ChartMix on new { record.ChartId, record.MixId } equals new { chart.ChartId, chart.MixId }
+            join player in database.User on record.UserId equals player.Id
+            where record.MixId == mixId && record.Score != null && !chart.IsGhost
+            select new { record.UserId, record.ChartId, record.Score, record.IsBroken, player.IsPublic };
+        var thatCount = scores.Where(s => s.IsPublic)
+            .GroupBy(s => s.ChartId)
+            .Where(chart => chart.Count() >= PlayersThatMakeAChartCount)
+            .Select(chart => new { ChartId = chart.Key, BestPass = chart.Max(s => s.IsBroken ? 0 : s.Score) });
+
+        return await (from score in scores
+                join chart in thatCount on score.ChartId equals chart.ChartId into counted
+                from chart in counted.DefaultIfEmpty()
+                group new { score, chart } by score.UserId
+                into player
+                select new ChartFirsts(player.Key,
+                    player.Count(p => !p.score.IsBroken && p.score.Score >= p.chart.BestPass),
+                    player.Count(), thatCount.Count()))
             .ToArrayAsync(cancellationToken);
     }
 }

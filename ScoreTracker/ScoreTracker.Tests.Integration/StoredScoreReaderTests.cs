@@ -1,7 +1,9 @@
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Moq;
 using ScoreTracker.Catalog.Infrastructure;
+using ScoreTracker.Data.Persistence;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
@@ -165,6 +167,139 @@ public sealed class StoredScoreReaderTests : IAsyncLifetime
 
         Assert.Equal(new[] { passedLongAgo, brokenLongAgo }, stored.Plays.Select(p => p.ChartId));
         Assert.Equal(passedLongAgo, Assert.Single(stored.ChartsPassedOutsidePlays));
+    }
+
+    private async Task<Guid> RiseChart(bool isGhost = false)
+    {
+        var chartId = await _seed.SeedChartAsync(20);
+        await _seed.AddToMixAsync(chartId, MixIds.For(MixEnum.Rise), 20, isGhost);
+        return chartId;
+    }
+
+    private Task Record(Guid userId, Guid chartId, int? score, bool isBroken = false, MixEnum mix = MixEnum.Rise,
+        SeasonId season = default)
+    {
+        return Records().UpdateBestAttempt(mix, userId,
+            new RecordedPhoenixScore(chartId, score, null, isBroken, Played), season);
+    }
+
+    private async Task<IReadOnlyDictionary<Guid, (int Firsts, int Played, int ThatCount)>> Firsts(MixEnum mix = MixEnum.Rise)
+    {
+        return (await Reader().GetChartFirsts(mix, CancellationToken.None))
+            .ToDictionary(p => p.UserId, p => (p.Firsts, p.ChartsPlayed, p.ChartsThatCount));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-015")]
+    public async Task ATieCountsForEverybodyInItAndAChartTwoPlayersShareForNobody()
+    {
+        var sixteen = await _seed.SeedUserAsync();
+        var seventeen = await _seed.SeedUserAsync();
+        var eighteen = await _seed.SeedUserAsync();
+        var shared = await RiseChart();
+        var won = await RiseChart();
+        var uncontested = await RiseChart();
+        await Record(sixteen, shared, 998_120);
+        await Record(seventeen, shared, 998_120);
+        await Record(eighteen, shared, 998_119);
+        await Record(sixteen, won, 951_000);
+        await Record(seventeen, won, 950_999);
+        await Record(eighteen, won, 700_000);
+        await Record(eighteen, uncontested, 1_000_000);
+        await Record(seventeen, uncontested, 940_000);
+
+        Assert.Equal(new Dictionary<Guid, (int, int, int)>
+            { [sixteen] = (2, 2, 2), [seventeen] = (1, 3, 2), [eighteen] = (0, 3, 2) }, await Firsts());
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-015")]
+    public async Task ABrokenRecordIsAScoreOnTheChartAndIsNeverFirst()
+    {
+        var passed = await _seed.SeedUserAsync();
+        var alsoPassed = await _seed.SeedUserAsync();
+        var broke = await _seed.SeedUserAsync();
+        var noScore = await _seed.SeedUserAsync();
+        var chartId = await RiseChart();
+        var nobodyPassed = await RiseChart();
+        var twoScores = await RiseChart();
+        await Record(passed, chartId, 910_000);
+        await Record(alsoPassed, chartId, 905_000);
+        await Record(broke, chartId, 990_000, isBroken: true);
+        foreach (var player in new[] { passed, alsoPassed, broke }) await Record(player, nobodyPassed, 800_000, isBroken: true);
+        await Record(passed, twoScores, 910_000);
+        await Record(alsoPassed, twoScores, 905_000);
+        await Record(noScore, twoScores, null);
+
+        Assert.Equal(new Dictionary<Guid, (int, int, int)>
+            { [passed] = (1, 3, 2), [alsoPassed] = (0, 3, 2), [broke] = (0, 2, 2) }, await Firsts());
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-015")]
+    public async Task APrivatePlayerHasFirstsOfTheirOwnAndTakesNobodyElses()
+    {
+        var best = await _seed.SeedUserAsync();
+        var second = await _seed.SeedUserAsync();
+        var third = await _seed.SeedUserAsync();
+        var hidden = await _seed.SeedUserAsync(isPublic: false);
+        var beaten = await RiseChart();
+        var tied = await RiseChart();
+        var lost = await RiseChart();
+        var needsTheirScoreToCount = await RiseChart();
+        foreach (var (chartId, score) in new[] { (beaten, 960_000), (tied, 950_000), (lost, 940_000) })
+        {
+            await Record(best, chartId, 950_000);
+            await Record(second, chartId, 900_000);
+            await Record(third, chartId, 890_000);
+            await Record(hidden, chartId, score);
+        }
+
+        await Record(best, needsTheirScoreToCount, 950_000);
+        await Record(second, needsTheirScoreToCount, 900_000);
+        await Record(hidden, needsTheirScoreToCount, 990_000);
+
+        Assert.Equal(new Dictionary<Guid, (int, int, int)>
+            { [best] = (3, 4, 3), [second] = (0, 4, 3), [third] = (0, 3, 3), [hidden] = (2, 4, 3) }, await Firsts());
+
+        await SetPublic(hidden, true);
+        Assert.Equal(new Dictionary<Guid, (int, int, int)>
+            { [best] = (2, 4, 4), [second] = (0, 4, 4), [third] = (0, 3, 4), [hidden] = (3, 4, 4) }, await Firsts());
+
+        await SetPublic(best, false);
+        Assert.Equal(new Dictionary<Guid, (int, int, int)>
+            { [best] = (2, 4, 3), [second] = (0, 4, 3), [third] = (0, 3, 3), [hidden] = (3, 4, 3) }, await Firsts());
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-015")]
+    [Trait("Verifies", "GHOST-002")]
+    public async Task GhostChartsSeasonsAndOtherMixesAreLeftOut()
+    {
+        var first = await _seed.SeedUserAsync();
+        var second = await _seed.SeedUserAsync();
+        var third = await _seed.SeedUserAsync();
+        var chartId = await RiseChart();
+        var ghost = await RiseChart(isGhost: true);
+        await _seed.AddToMixAsync(chartId, TestDataSeeder.Phoenix2MixId, 20);
+        foreach (var (player, score) in new[] { (first, 990_000), (second, 980_000), (third, 970_000) })
+        {
+            await Record(player, chartId, score);
+            await Record(player, ghost, 1_960_000 - score);
+            await Record(player, chartId, 1_960_000 - score, mix: MixEnum.Phoenix2);
+            await Record(player, chartId, 1_960_000 - score, season: SeasonId.From(2026, 4));
+        }
+
+        Assert.Equal(new Dictionary<Guid, (int, int, int)>
+            { [first] = (1, 1, 1), [second] = (0, 1, 1), [third] = (0, 1, 1) }, await Firsts());
+        Assert.Empty(await Firsts(MixEnum.RiseArcade));
+    }
+
+    private async Task SetPublic(Guid userId, bool isPublic)
+    {
+        await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
+        await database.User.Where(u => u.Id == userId)
+            .ExecuteUpdateAsync(u => u.SetProperty(x => x.IsPublic, isPublic));
     }
 
     [Fact]
