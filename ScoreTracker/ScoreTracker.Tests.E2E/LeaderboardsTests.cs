@@ -112,7 +112,8 @@ public sealed class LeaderboardsTests : IAsyncLifetime
         await opened.Locator(".tier-chart-card").ClickAsync();
         await Expect(_page.Locator(".chart-details-dialog")).ToContainTextAsync("Napalm",
             new LocatorAssertionsToContainTextOptions { Timeout = 30_000 });
-        await _page.Keyboard.PressAsync("Escape");
+        await _page.Locator(".chart-details-dialog")
+            .GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Close" }).ClickAsync();
         await Expect(_page.Locator(".chart-details-dialog")).ToHaveCountAsync(0);
 
         await _page.Locator("[data-open-row]").Nth(1).ClickAsync();
