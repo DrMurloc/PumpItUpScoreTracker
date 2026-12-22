@@ -137,8 +137,8 @@ Above the cards the preview MUST count the songs that are Ready, that Will be sk
 "Ready: N", "Will be skipped: N" and "Has errors: N". Each card MUST head with the song's place in the file and its
 name, such as "1. District 1", the name reading "Song N" when the song gives none, and its chip. A song without errors
 MUST then show its jacket and its Song Name, Korean Name, Song Artist, Song Type (`Arcade`, `ShortCut`, `FullSong` or
-`Remix`), Channel by name or "—" (see CHANNEL-004), BPM, a BPM that changes written as its lowest BPM, `~`, its lowest
-BPM again, and Duration in minutes and seconds, with one chip per chart reading its type's shorthand, level and step
+`Remix`), Channel by name or "—" (see CHANNEL-004), BPM, a BPM that changes written as its lowest BPM, `~`, its highest
+BPM, and Duration in minutes and seconds, with one chip per chart reading its type's shorthand, level and step
 artist, such as "S22 · EXC" or "CoOp2 · EXC". Every card MUST end with its errors, then its warnings and notices. The
 errors and warnings the file's own rules raise (BULKADD-002 to BULKADD-005) MUST be written in English in every
 language.

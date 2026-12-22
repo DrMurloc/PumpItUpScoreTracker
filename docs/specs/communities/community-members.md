@@ -10,7 +10,7 @@ claims:
 
 Every community a player creates has one creator, any number of admins and its members. `/Community/Members` is the
 community's roster, and the place where its creator and admins run it: promoting and demoting admins and choosing what
-each may do, banning and unbanning, handing the creator seat to someone else, creating invite links, and - for the
+each may do, banning and unbanning, handing the creator seat to someone else, creating and revoking invite links, and - for the
 creator alone - the community's default admin permissions, its privacy, its notification language and deleting it.
 Anyone the community lets read its member list can open the page; the controls appear by the viewer's role. Who may
 read a community and how players join it belong to the communities spec (see CMTY-006, CMTY-007), the Discord title
@@ -60,7 +60,7 @@ the table says. The creator MUST hold all six.
 
 | Permission, as the page names it | What it lets an admin do |
 |---|---|
-| "Manage invite links" | create invite links (see MEMBERS-014) |
+| "Manage invite links" | create invite links and revoke any of the community's (see MEMBERS-014, MEMBERS-018) |
 | "Promote other admins" | promote members, edit admins' permissions and demote admins (see MEMBERS-006 to MEMBERS-008) |
 | "Manage users (ban/unban)" | ban and unban (see MEMBERS-009) |
 | "Manage channel subscriptions" | offered as a switch; how a Discord channel subscribes to a community is the Discord feeds spec's (see FEEDS-005) |
@@ -207,12 +207,12 @@ when a channel has no language of its own (see FEEDS-009).
 - **WHEN** its creator picks "한국어"
 - **THEN** Step Club's default notification language is Korean
 
-### Requirement: MEMBERS-014 Invite links are created on the page and never withdrawn
+### Requirement: MEMBERS-014 Invite links are created on the page
 On an "Invite Required" or "Private" community, the creator and every admin holding "Manage invite links" MUST see
 "Invite Links" with "Expires (optional)" and "New invite link", and the community's links, soonest expiry first and
 links that never expire last; a link MUST show the first eight characters of its code followed by "…", "Never expires"
-or "Expires {date}" in the page language's short date form, and a "Copy link" button that copies its invite address and
-says "Copied to clipboard!". With no link yet the section MUST say "No invite links yet — create one to bring people
+or "Expires {date}" in the page language's short date form, a "Copy link" button that copies its invite address and
+says "Copied to clipboard!", and a "Revoke" button (see MEMBERS-018). With no link yet the section MUST say "No invite links yet — create one to bring people
 in." Creating a link MUST be refused unless the actor holds "Manage invite links". A link then works as CMTY-010
 says.
 
@@ -261,8 +261,8 @@ Discord roles", opening `/Community/Discord` for the community.
 - **THEN** no Reported comments section and no "Mute" button is shown
 
 ### Requirement: MEMBERS-017 A refused or failed action changes nothing and says so
-After an action of MEMBERS-006 to MEMBERS-013 or a mute or unmute succeeds, the page MUST reload the community, and a
-new invite link MUST join the list; when an action is refused or fails, the community MUST be left as it was and
+After an action of MEMBERS-006 to MEMBERS-013 or a mute or unmute succeeds, the page MUST reload the community, a new
+invite link MUST join the list and a revoked one MUST leave it; when an action is refused or fails, the community MUST be left as it was and
 the page MUST say what the table gives for it, and the messages the table marks MUST read in English in every locale.
 
 | Action | Message | English in every locale |
@@ -277,6 +277,7 @@ the page MUST say what the table gives for it, and the messages the table marks 
 | Privacy | "Could not change privacy." | yes |
 | Default notification language | "Could not set the language." | yes |
 | New invite link | "Could not create the invite link." | no |
+| Revoke | "Could not revoke the invite link." | no |
 | Mute | "Could not mute this member." | no |
 | Unmute | "Could not lift the mute." | no |
 | Delete Community | "Could not delete the community." | no |
@@ -286,3 +287,16 @@ the page MUST say what the table gives for it, and the messages the table marks 
 - **WHEN** PlayerTwentyOne presses "Ban" on PlayerTwentyTwo's row
 - **THEN** the page says "Could not ban this member."
 - **AND** PlayerTwentyTwo is still an admin
+
+### Requirement: MEMBERS-018 An invite link can be revoked
+"Revoke" on one of the community's invite links MUST withdraw that link at once, without asking first, and MUST be
+refused unless the actor holds "Manage invite links". A revoked link MUST admit nobody from then on (see CMTY-010,
+CMTY-011). The members who joined by it MUST stay members, and a Discord channel registered with it (see FEEDS-005) MUST
+stay registered.
+
+#### Scenario: a link that got out
+- **GIVEN** Step Club is "Private", and PlayerThree joined it by its only invite link
+- **WHEN** its creator presses "Revoke" on that link
+- **THEN** the section says "No invite links yet — create one to bring people in."
+- **AND** a visitor who opens the link reads "This invite link isn't valid."
+- **AND** PlayerThree is still a member of Step Club

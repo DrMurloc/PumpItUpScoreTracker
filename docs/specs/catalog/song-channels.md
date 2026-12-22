@@ -214,9 +214,9 @@ there.
 
 ### Requirement: CHANNEL-013 The chart page and the chart details dialog name the channel
 The chart page MUST show a Channel fact, the song's channel by name, on the mix it shows the chart in (see CPAGE-010),
-and the chart details dialog's `Chart Stats` tab MUST show a Channel row whose chip names the channel and opens
-`/Charts?Channel=<token>`, which shows the mix in view. Neither MUST show anything for a song with no channel on that
-mix.
+and the chart details dialog MUST name it on its identity line (see DETAILS-004) and, on its `Chart Stats` tab, in a
+Channel row whose chip opens `/Charts?Channel=<token>`, which shows the mix in view. None of them MUST show anything
+for a song with no channel on that mix.
 
 #### Scenario: following the chip
 - **GIVEN** a chart's song sits in World Music on the mix the dialog shows

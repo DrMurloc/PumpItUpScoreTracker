@@ -65,7 +65,7 @@ none MUST be left with none. The maintainer MUST be able to run it by hand (see 
 |---|---|
 | Folder | the same Singles or Doubles folder on the mix (see CATALOG-008): a Single Performance chart is compared with the Singles, a Double Performance or Half-Double chart with the Doubles |
 | Level | at most 1 level apart, with no cost for the distance |
-| Scoring level | at most 1.25 apart when both charts have a kept scoring level on the mix (see SCLVL-001), a kept 0 included; not checked when either has none |
+| Scoring level | at most 1.25 apart when both charts have a kept scoring level on the mix (see SCLVL-001); not checked when either has none |
 
 #### Scenario: a chart two levels away
 - **GIVEN** a Phoenix D21 and a D23 that share nearly every badge
@@ -129,7 +129,7 @@ Each card on the shelf MUST show what the table says, and its video MUST behave 
 | Art | the song's jacket with the chart's difficulty bubble |
 | Title | the song name, the whole name in its tooltip, and a link icon, "Open chart details", to the chart's address on the mix (see CPAGE-001) |
 | Match | the score as a whole percentage, rounded |
-| Meta line | the step artist when one is known, then the mix the chart first appeared in, then "{0} BPM" with the song's BPM: one number, or for a song whose BPM changes its lowest BPM written twice (`150 ~ 150 BPM`) |
+| Meta line | the step artist when one is known, then the mix the chart first appeared in, then "{0} BPM" with the song's BPM: one number, or for a song whose BPM changes its lowest BPM and its highest (`150 ~ 200 BPM`) |
 | "Matched on" | up to three shared badges whose shared coverage is at least 15%, by their display name (see SKILLS-022) and percentage; then `NPS` as "10.7 → 11.9", `Sustain` and `Bursts` as "22% → 24%", the chart asked about first, each only when both charts have it; left out when there is no chip |
 
 #### Scenario: a trace of a badge

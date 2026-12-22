@@ -373,7 +373,7 @@ player.
 | Jacket, bubble and name | the song's jacket, the chart's difficulty bubble and the song name, with "Full Song", "Remix" or "Short Cut" for those song types |
 | Artists | the song artist, then " · " and the step artist when the chart has one |
 | Chips | PIU Center's own picks for the chart, by name in their family's color (see SKILLS-022, SKILLS-023), then "Community Vote · {rung}" when it has one, otherwise "Pass · {rung}" when it has one |
-| Facts | the printed sort value (see CHARTS-014), "NPS 7.3", "BPM 180" - a changing BPM printed as its slowest twice, "BPM 120 ~ 120" - the length as m:ss, and "{n} scores" when anyone has a score on it (see CSTATS-001) |
+| Facts | the printed sort value (see CHARTS-014), "NPS 7.3", "BPM 180" - a changing BPM printed as its slowest and its fastest, "BPM 120 ~ 200" - the length as m:ss, and "{n} scores" when anyone has a score on it (see CSTATS-001) |
 | My state | "Unplayed" with no best on the mix in view; otherwise the best's letter grade, plate shorthand and score |
 | Actions | Quick Record, Favorites and To Do |
 
@@ -381,6 +381,11 @@ player.
 - **GIVEN** PlayerFour is signed in with no score on Phoenix's Conflict S20
 - **WHEN** they open `/Charts` on Phoenix
 - **THEN** Conflict S20's card reads "Unplayed"
+
+#### Scenario: a song whose BPM changes
+- **GIVEN** a song's BPM runs from 100 to 440
+- **WHEN** a visitor sees one of its charts on a Comfortable card
+- **THEN** the card reads "BPM 100 ~ 440"
 
 ### Requirement: CHARTS-017 What a Compact jacket shows
 Each Compact result MUST show the song's jacket with the chart's difficulty bubble, a dot in the color of its Community

@@ -183,8 +183,8 @@ does. How roles are settled is the Discord title roles spec's (see ROLES-014).
 
 ### Requirement: CMTY-010 An invite link works through its expiry date
 An invite link MUST be the address `/Communities/Invite/<code>`, made on a community's Members page by the members
-MEMBERS-014 allows, with or without an expiry date. It MUST work through its expiry date, one created without a date
-MUST never expire, and links MUST NOT be withdrawn. A link MUST stop working when its community is deleted.
+MEMBERS-014 allows, with or without an expiry date. It MUST work through its expiry date, and one created without a
+date MUST never expire. A link MUST stop working when it is revoked (see MEMBERS-018) and when its community is deleted.
 
 #### Scenario: the day after the expiry date
 - **GIVEN** an invite link to the Invite Required community Example Crew has the expiry date 2026-11-20
