@@ -338,15 +338,17 @@ END
     kos = ', '.join(q(s['ko']) for s in songs)
     ens = ', '.join(q(s['name']) for s in songs)
     w(f"""-- ===================================================================== closing checks
+-- Of the ordinary charts alone: a half-double Phoenix 2 borrows from RISE is a ghost chart on the same song (GHOST-001),
+-- and has no video.
 SET @n = (SELECT COUNT(*) FROM [scores].[ChartMix] cm JOIN [scores].[Chart] c ON c.[Id] = cm.[ChartId]
-          WHERE cm.[MixId] = @Phoenix2 AND c.[SongId] IN ({song_ids}));
+          WHERE cm.[MixId] = @Phoenix2 AND cm.[IsGhost] = 0 AND c.[SongId] IN ({song_ids}));
 IF @n <> {total} BEGIN SET @msg = CONCAT(N'Expected {total} Phoenix 2 charts on the {len(songs)} songs, found ', @n); THROW 50010, @msg, 1; END
 SET @n = (SELECT COUNT(*) FROM [scores].[ChartMix] cm JOIN [scores].[Chart] c ON c.[Id] = cm.[ChartId]
           LEFT JOIN [scores].[ChartVideo] v ON v.[ChartId] = c.[Id]
-          WHERE cm.[MixId] = @Phoenix2 AND c.[SongId] IN ({song_ids}) AND v.[ChartId] IS NULL);
+          WHERE cm.[MixId] = @Phoenix2 AND cm.[IsGhost] = 0 AND c.[SongId] IN ({song_ids}) AND v.[ChartId] IS NULL);
 IF @n <> 0 BEGIN SET @msg = CONCAT(@n, N' of the Phoenix 2 charts have no video'); THROW 50011, @msg, 1; END
 SET @n = (SELECT COUNT(*) FROM (SELECT c.[SongId], c.[Type], cm.[Level] FROM [scores].[ChartMix] cm JOIN [scores].[Chart] c ON c.[Id] = cm.[ChartId]
-          WHERE cm.[MixId] = @Phoenix2 AND c.[SongId] IN ({song_ids}) GROUP BY c.[SongId], c.[Type], cm.[Level] HAVING COUNT(*) > 1) d);
+          WHERE cm.[MixId] = @Phoenix2 AND cm.[IsGhost] = 0 AND c.[SongId] IN ({song_ids}) GROUP BY c.[SongId], c.[Type], cm.[Level] HAVING COUNT(*) > 1) d);
 IF @n <> 0 BEGIN SET @msg = CONCAT(@n, N' song/type/level combinations hold two Phoenix 2 charts'); THROW 50012, @msg, 1; END
 SET @n = (SELECT COUNT(*) FROM (SELECT [SongName] FROM [scores].[SongNameLanguage] WHERE [CultureCode] = 'ko-KR' AND [SongName] IN ({kos})
           GROUP BY [SongName] HAVING COUNT(*) > 1) d);
@@ -367,7 +369,7 @@ LEFT JOIN [scores].[ChartMix] rm ON rm.[ChartId] = c.[Id] AND rm.[MixId] = @Rise
 LEFT JOIN [scores].[ChartVideo] v ON v.[ChartId] = c.[Id]
 LEFT JOIN [scores].[MixVersion] mv ON mv.[Id] = cm.[AddedInVersionId]
 LEFT JOIN [scores].[SongNameLanguage] k ON k.[EnglishSongName] = s.[Name] AND k.[CultureCode] = 'ko-KR'
-WHERE cm.[MixId] = @Phoenix2 AND c.[SongId] IN ({song_ids})
+WHERE cm.[MixId] = @Phoenix2 AND cm.[IsGhost] = 0 AND c.[SongId] IN ({song_ids})
 ORDER BY s.[Name], CASE c.[Type] WHEN 'Single' THEN 0 WHEN 'Double' THEN 1 ELSE 2 END, cm.[Level];
 
 SELECT [Name], [Artist], [Duration] / 10000000 AS DurationSeconds, [MinBpm], [MaxBpm] FROM [scores].[Song] WHERE [Id] IN ({song_ids}) ORDER BY [Name];
