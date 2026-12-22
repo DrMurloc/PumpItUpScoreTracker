@@ -4489,6 +4489,9 @@
   <data name="It will be able to read" xml:space="preserve">
     <value>読み取れる情報</value>
   </data>
+  <data name="It's on because you have a score on one of their doubles." xml:space="preserve">
+    <value>それらの曲のダブル譜面にスコアがあるため、オンになっています。</value>
+  </data>
   <data name="Its hardest {0} seconds are {1}, at the very end." xml:space="preserve">
     <value>最も難しい{0}秒は{1}で、終盤にあります。</value>
   </data>
@@ -8276,6 +8279,9 @@
   <data name="Right-click a channel → Copy Channel ID" xml:space="preserve">
     <value>チャンネルを右クリック → チャンネルIDをコピー</value>
   </data>
+  <data name="RISE linked" xml:space="preserve">
+    <value>RISE連携済み</value>
+  </data>
   <data name="Rival" xml:space="preserve">
     <value>ライバル</value>
   </data>
@@ -9155,6 +9161,9 @@
   </data>
   <data name="Some adjustments to account for typos or difference in naming conventions have been accounted for. Song Names are Case Insensitive. (Note that some of these look the same because they are whitespace adjustments)" xml:space="preserve">
 	  <value>タイプミスや命名規則の違いに対する調整が含まれています。曲名は大文字小文字を区別しません。（同じに見えるものもありますが、空白文字の調整です）</value>
+  </data>
+  <data name="Some Phoenix 2 songs open only with a linked RISE account. While this is off, tier lists and suggestions leave them out." xml:space="preserve">
+    <value>Phoenix 2の一部の曲は、RISEアカウントを連携しないと解放されません。オフの間は、ティアリストとおすすめに表示されません。</value>
   </data>
   <data name="Some players already maintain scores via Spreadsheets." xml:space="preserve">
 	  <value>一部のプレーヤーは既にスプレッドシートでスコアを管理しています。</value>

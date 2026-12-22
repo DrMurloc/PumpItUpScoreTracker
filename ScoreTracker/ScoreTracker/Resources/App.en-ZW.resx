@@ -4489,6 +4489,9 @@
   <data name="It will be able to read" xml:space="preserve">
     <value>Murp blurgl</value>
   </data>
+  <data name="It's on because you have a score on one of their doubles." xml:space="preserve">
+    <value>Ug arg gorb blubblubgrrgl blub mrglro a mrglrgl ap argl mrgl grglblarg groggl.</value>
+  </data>
   <data name="Its hardest {0} seconds are {1}, at the very end." xml:space="preserve">
     <value>Mrgl mrglmrgl {0} murgrog blub {1}, ro mrgl grorpmurm.</value>
   </data>
@@ -8276,6 +8279,9 @@
   <data name="Right-click a channel → Copy Channel ID" xml:space="preserve">
     <value>Rulurg-plagl a glmurmblarg → Grabl Glmurmblarg ID</value>
   </data>
+  <data name="RISE linked" xml:space="preserve">
+    <value>RISE grorpglgro</value>
+  </data>
   <data name="Rival" xml:space="preserve">
     <value>Murgmorp</value>
   </data>
@@ -9155,6 +9161,9 @@
   </data>
   <data name="Some adjustments to account for typos or difference in naming conventions have been accounted for. Song Names are Case Insensitive. (Note that some of these look the same because they are whitespace adjustments)" xml:space="preserve">
 	  <value>Mrgrgl blubglorgmaglurg grgl grgl ro murgmurm argl mrglurggro mrp blubmrp lurgarglgrogrorp mrglro murmmrp groglgrrgl ro. Mrgl Grglglorg mrp Murgmagl Murpgrourgmrgl. (Grogrgl blubgrrgl mrgrgl mrgl blgrlmrp glmurp mrp blubmurm grrglmurpurg maglgro mrp murmblubblarg blubglorgmaglurg)</value>
+  </data>
+  <data name="Some Phoenix 2 songs open only with a linked RISE account. While this is off, tier lists and suggestions leave them out." xml:space="preserve">
+    <value>Mrgrgl Phoenix 2 mrgl mrprgl argl mag a grorpglgro RISE grgl. Grglro blu arg morg, mrpgrrgl grog ap glrglmurpmrp murmrgl grglblarg mo.</value>
   </data>
   <data name="Some players already maintain scores via Spreadsheets." xml:space="preserve">
 	  <value>Mrgrgl morp glglgrrgl glorggrglmurg mgrlgmrg gro Maglgrglgromr.</value>

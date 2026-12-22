@@ -4488,6 +4488,9 @@
   <data name="It will be able to read" xml:space="preserve">
     <value>Il pourra lire</value>
   </data>
+  <data name="It's on because you have a score on one of their doubles." xml:space="preserve">
+    <value>Elle est activée parce que vous avez un score sur l'un de leurs doubles.</value>
+  </data>
   <data name="Its hardest {0} seconds are {1}, at the very end." xml:space="preserve">
     <value>Ses {0} secondes les plus dures sont {1}, tout à la fin.</value>
   </data>
@@ -8275,6 +8278,9 @@
   <data name="Right-click a channel → Copy Channel ID" xml:space="preserve">
     <value>Clic droit sur un salon → Copier l'identifiant du salon</value>
   </data>
+  <data name="RISE linked" xml:space="preserve">
+    <value>RISE lié</value>
+  </data>
   <data name="Rival" xml:space="preserve">
     <value>Rival</value>
   </data>
@@ -9154,6 +9160,9 @@
   </data>
   <data name="Some adjustments to account for typos or difference in naming conventions have been accounted for. Song Names are Case Insensitive. (Note that some of these look the same because they are whitespace adjustments)" xml:space="preserve">
     <value>Certains ajustements pour les fautes de frappe ou les différences de conventions de nommage ont été pris en compte. Les noms de chansons ne sont pas sensibles à la casse. (Notez que certains semblent identiques car ce sont des ajustements d'espaces blancs)</value>
+  </data>
+  <data name="Some Phoenix 2 songs open only with a linked RISE account. While this is off, tier lists and suggestions leave them out." xml:space="preserve">
+    <value>Certaines chansons de Phoenix 2 ne se débloquent qu'avec un compte RISE lié. Tant que cette option est désactivée, les tier lists et les suggestions ne les montrent pas.</value>
   </data>
   <data name="Some players already maintain scores via Spreadsheets." xml:space="preserve">
     <value>Certains joueurs maintiennent déjà leurs scores via des Spreadsheets.</value>
