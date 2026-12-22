@@ -7771,6 +7771,12 @@
   <data name="Reached {0}" xml:space="preserve">
     <value>Alcanzó {0}</value>
   </data>
+  <data name="reaches" xml:space="preserve">
+    <value>alcanza</value>
+  </data>
+  <data name="reaches no title yet" xml:space="preserve">
+    <value>aún no alcanza ningún título</value>
+  </data>
   <data name="Read from the official board, as of {0}. No account on PIU Scores." xml:space="preserve">
     <value>Leído del ranking oficial, con fecha del {0}. Sin cuenta en PIU Scores.</value>
   </data>
@@ -10309,6 +10315,9 @@
   <data name="To page" xml:space="preserve">
     <value>Hasta la página</value>
   </data>
+  <data name="to see the titles it reaches." xml:space="preserve">
+    <value>para ver los títulos que alcanza.</value>
+  </data>
   <data name="To use a different account, change it on your {0}." xml:space="preserve">
     <value>Para usar otra cuenta, cámbiala en tu {0}.</value>
   </data>
@@ -10765,6 +10774,9 @@
   <data name="Value" xml:space="preserve">
     <value>Valor</value>
   </data>
+  <data name="Values for" xml:space="preserve">
+    <value>Valores para</value>
+  </data>
   <data name="Vanished while still ranking" xml:space="preserve">
     <value>Desaparecieron sin salir del ranking</value>
   </data>
@@ -11118,6 +11130,9 @@
   </data>
   <data name="what your plates add" xml:space="preserve">
     <value>lo que añaden tus platos</value>
+  </data>
+  <data name="What your PUMBILITY would be with fifty charts at this value." xml:space="preserve">
+    <value>El PUMBILITY que tendrías con cincuenta charts de este valor.</value>
   </data>
   <data name="What your rivals are up to" xml:space="preserve">
     <value>Qué están haciendo tus rivales</value>

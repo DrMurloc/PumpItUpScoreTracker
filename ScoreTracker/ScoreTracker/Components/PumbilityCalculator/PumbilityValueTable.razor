@@ -1,4 +1,7 @@
 @using System.Globalization
+@using ScoreTracker.Domain.Models.Titles.Phoenix2
+@using ScoreTracker.Domain.Services
+@using ScoreTracker.Domain.Services.Contracts
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.SharedKernel.Models
 @using ScoreTracker.Web.Services.PumbilityCalculator
@@ -8,8 +11,12 @@
 
 <section class="pc-sec">
     <div class="pc-sec-head">
-        <h2 class="pc-h2">@L["Every level, every grade"]</h2>
-        <span class="pc-sub">@L["Base × grade at the lowest plate, rounded to the point."] <b>@L["Click any value"]</b> @L["to light up what equals it on every other level."]</span>
+        @(HasTitleLadders ? HeadingWithSwitch : Heading)
+        <span class="pc-sub" data-pc-charts="@(HasTitleLadders ? "1" : null)">@L["Base × grade at the lowest plate, rounded to the point."] <b>@L["Click any value"]</b> @L["to light up what equals it on every other level."]</span>
+        @if (HasTitleLadders)
+        {
+            <span class="pc-sub" data-pc-charts="50" hidden>@L["What your PUMBILITY would be with fifty charts at this value."] <b>@L["Click any value"]</b> @L["to see the titles it reaches."]</span>
+        }
     </div>
     <div class="pc-tablewrap">
         <table class="pc-vt" data-pc-table data-pc-prefix="@(Model.HasTypes ? Type.Type.GetShortHand() : "")">
@@ -31,8 +38,11 @@
                         {<sup title="@L["No pool on PIU Scores has held this level yet, so its base follows the curve rather than a reading."]">†</sup>}<small>@row.PricedBase.ToString("N0")</small></td>
                     @foreach (var cell in row.Cells)
                     {
+                        var fifty = FiftyChartsAt(cell.Value);
                         <td class="pc-v pc-ramp-@PumbilityCalculatorModel.RampStep(Type, cell.EquivalentLevel)"
                             data-v="@cell.Value.ToString("R", CultureInfo.InvariantCulture)" data-l="@row.Level" data-g="@cell.Grade.GetName()"
+                            data-fifty="@fifty?.Pumbility.ToString("N0")" data-fifty-exact="@fifty?.Pumbility.ToString("N2")"
+                            data-own-title="@fifty?.OwnTitle" data-combined-title="@fifty?.CombinedTitle"
                             title="@Name(row.Level) @cell.Grade.GetName() = @cell.Value.ToString("N2")">@cell.Value.ToString("N0")</td>
                     }
                     <td class="pc-n">@row.ChartCount.ToString("N0")</td>
@@ -54,7 +64,8 @@
     </div>
     <div class="pc-contour-cap" data-pc-contour-cap
          data-t-closest="@L["≈ the closest value on each other level:"]" data-t-none="@L["nothing within reach"]"
-         data-t-clear="@L["Clear"]" data-t-on="@L["{0} on {1}"]">
+         data-t-clear="@L["Clear"]" data-t-on="@L["{0} on {1}"]"
+         data-t-reaches="@(HasTitleLadders ? L["reaches"].Value : null)" data-t-untitled="@(HasTitleLadders ? L["reaches no title yet"].Value : null)">
         <span>@L["Nothing selected — click a value."]</span>
     </div>
     <div class="pc-table-foot">
@@ -79,6 +90,30 @@
 
     [Parameter, EditorRequired] public PumbilityCalculatorModel Model { get; set; } = default!;
     [Parameter, EditorRequired] public PumbilityCalculatorTypeView Type { get; set; } = default!;
+
+    private bool HasTitleLadders => Model.Mix.UsesPhoenix2Pumbility();
+
+    private RenderFragment Heading => @<h2 class="pc-h2">@L["Every level, every grade"]</h2>;
+
+    private RenderFragment HeadingWithSwitch => @<div class="pc-fifty-head">
+        @Heading
+        <div class="pc-typegroup" role="group" aria-label="@L["Values for"]">
+            <button type="button" data-pc-charts-button="1" aria-pressed="true">@L["1 chart"]</button>
+            <button type="button" data-pc-charts-button="50" aria-pressed="false">@L["{0} charts", 50]</button>
+        </div>
+    </div>;
+
+    private FiftyCharts? FiftyChartsAt(double value)
+    {
+        if (!HasTitleLadders) return null;
+        var pumbility = (decimal)value * PeerGroup.PumbilityPoolSize;
+        var ownPool = Type.Type == ChartType.Single ? PumbilityPool.Singles : PumbilityPool.Doubles;
+        return new FiftyCharts(pumbility,
+            PumbilityBand.LevelOf(Model.Mix, ownPool, (double)pumbility)?.Name.ToString(),
+            PumbilityBand.GemOf(Model.Mix, (double)pumbility)?.Name.ToString());
+    }
+
+    private sealed record FiftyCharts(decimal Pumbility, string? OwnTitle, string? CombinedTitle);
 
     private string Name(int level) => Model.HasTypes ? $"{Type.Type.GetShortHand()}{level}" : level.ToString();
 

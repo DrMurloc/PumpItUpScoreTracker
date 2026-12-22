@@ -7771,6 +7771,12 @@
   <data name="Reached {0}" xml:space="preserve">
     <value>{0} 달성</value>
   </data>
+  <data name="reaches" xml:space="preserve">
+    <value>도달하는 칭호:</value>
+  </data>
+  <data name="reaches no title yet" xml:space="preserve">
+    <value>아직 도달하는 칭호 없음</value>
+  </data>
   <data name="Read from the official board, as of {0}. No account on PIU Scores." xml:space="preserve">
     <value>공식 랭킹에서 읽음 ({0} 기준). PIU Scores 계정 없음.</value>
   </data>
@@ -10309,6 +10315,9 @@
   <data name="To page" xml:space="preserve">
     <value>끝 페이지</value>
   </data>
+  <data name="to see the titles it reaches." xml:space="preserve">
+    <value>그 값이 도달하는 칭호를 볼 수 있습니다.</value>
+  </data>
   <data name="To use a different account, change it on your {0}." xml:space="preserve">
     <value>다른 계정을 쓰려면 {0}에서 바꾸세요.</value>
   </data>
@@ -10765,6 +10774,9 @@
   <data name="Value" xml:space="preserve">
     <value>값</value>
   </data>
+  <data name="Values for" xml:space="preserve">
+    <value>값 기준</value>
+  </data>
   <data name="Vanished while still ranking" xml:space="preserve">
     <value>랭킹에 남아야 하는데 사라짐</value>
   </data>
@@ -11118,6 +11130,9 @@
   </data>
   <data name="what your plates add" xml:space="preserve">
     <value>플레이트가 더하는 값</value>
+  </data>
+  <data name="What your PUMBILITY would be with fifty charts at this value." xml:space="preserve">
+    <value>채보 50개가 모두 이 값일 때의 PUMBILITY입니다.</value>
   </data>
   <data name="What your rivals are up to" xml:space="preserve">
     <value>라이벌의 최근 활동</value>

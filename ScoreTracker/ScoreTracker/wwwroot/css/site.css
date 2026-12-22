@@ -16115,6 +16115,17 @@ span.ct-console-pick { cursor: default; }
     outline-offset: -2px;
 }
 
+.pc-fifty-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.pc-fifty-head .pc-typegroup button {
+    min-width: 84px;
+}
+
 .pc-sec {
     display: flex;
     flex-direction: column;
@@ -16678,7 +16689,8 @@ span.ct-console-pick { cursor: default; }
     color: var(--mix-ink);
 }
 
-.pc-contour-cap .pc-eq {
+.pc-contour-cap .pc-eq,
+.pc-contour-cap .pc-reach {
     color: var(--mix-ink);
 }
 

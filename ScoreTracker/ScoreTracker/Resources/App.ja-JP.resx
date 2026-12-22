@@ -7810,6 +7810,12 @@
   <data name="Reached {0}" xml:space="preserve">
     <value>{0}に到達</value>
   </data>
+  <data name="reaches" xml:space="preserve">
+    <value>到達する称号：</value>
+  </data>
+  <data name="reaches no title yet" xml:space="preserve">
+    <value>到達する称号はまだありません</value>
+  </data>
   <data name="Read from the official board, as of {0}. No account on PIU Scores." xml:space="preserve">
     <value>公式ランキングから読み取り（{0}時点）。PIU Scoresのアカウントはありません。</value>
   </data>
@@ -10367,6 +10373,9 @@
   <data name="To page" xml:space="preserve">
     <value>終了ページ</value>
   </data>
+  <data name="to see the titles it reaches." xml:space="preserve">
+    <value>到達する称号が表示されます。</value>
+  </data>
   <data name="To use a different account, change it on your {0}." xml:space="preserve">
     <value>別のアカウントを使うには、{0}で変更してください。</value>
   </data>
@@ -10827,6 +10836,9 @@
   <data name="Value" xml:space="preserve">
     <value>値</value>
   </data>
+  <data name="Values for" xml:space="preserve">
+    <value>値の基準</value>
+  </data>
   <data name="Vanished while still ranking" xml:space="preserve">
     <value>ランキングに残るはずが消えた</value>
   </data>
@@ -11181,6 +11193,9 @@
   </data>
   <data name="what your plates add" xml:space="preserve">
     <value>プレートが加える分</value>
+  </data>
+  <data name="What your PUMBILITY would be with fifty charts at this value." xml:space="preserve">
+    <value>50譜面すべてがこの値のときのPUMBILITYです。</value>
   </data>
   <data name="What your rivals are up to" xml:space="preserve">
     <value>ライバルの最近の動き</value>

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Threading;
+using AngleSharp.Dom;
 using Bunit;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,6 +11,7 @@ using Moq;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.ChartIntelligence.Contracts;
 using ScoreTracker.ChartIntelligence.Contracts.Queries;
+using ScoreTracker.Domain.Models.Titles.Phoenix2;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
@@ -129,6 +131,115 @@ public sealed class PumbilityCalculatorPageTests : ComponentTestBase
                 Assert.Equal(Math.Round(expected).ToString("N0"), cell.TextContent.Trim());
             }
         }
+    }
+
+    private static IElement ValueCell(IRenderedComponent<PumbilityCalculator> page, ChartType type, int level, string grade)
+    {
+        return page.Find($"[data-pc-type='{type}'] td.pc-v[data-l='{level}'][data-g='{grade}']");
+    }
+
+    [Fact]
+    [Trait("Verifies", "PMBCALC-020")]
+    [Trait("Verifies", "PMBCALC-021")]
+    public void EveryCellAlsoHoldsFiftyTimesItsExactValueAndTheTitlesThatReaches()
+    {
+        var page = RenderPhoenix2();
+        var scoring = ScoringConfiguration.PumbilityScoring(MixEnum.Phoenix2, false);
+        var combined = PumbilityLadders.For(MixEnum.Phoenix2, PumbilityPool.Total);
+
+        foreach (var (type, pool) in new[]
+                     { (ChartType.Single, PumbilityPool.Singles), (ChartType.Double, PumbilityPool.Doubles) })
+        {
+            var own = PumbilityLadders.For(MixEnum.Phoenix2, pool);
+            var cells = page.FindAll($"[data-pc-type='{type}'] td.pc-v[data-v]");
+            Assert.NotEmpty(cells);
+            foreach (var cell in cells)
+            {
+                var level = int.Parse(cell.GetAttribute("data-l")!);
+                var grade = PhoenixLetterGradeHelperMethods.TryParse(cell.GetAttribute("data-g"))!.Value;
+                var fifty = 50 * ScoringConfiguration.Phoenix2PricedBase(type, level) *
+                            (decimal)scoring.LetterGradeModifierFor(grade, type);
+
+                Assert.Equal(Math.Round(fifty, MidpointRounding.AwayFromZero).ToString("N0"), cell.GetAttribute("data-fifty"));
+                Assert.Equal(fifty.ToString("N2"), cell.GetAttribute("data-fifty-exact"));
+                Assert.Equal(own.LastOrDefault(t => t.CompletionRequired <= fifty)?.Name.ToString(),
+                    cell.GetAttribute("data-own-title"));
+                Assert.Equal(combined.LastOrDefault(t => t.CompletionRequired <= fifty)?.Name.ToString(),
+                    cell.GetAttribute("data-combined-title"));
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(ChartType.Single, 20, "SS", "17,273", "17,272.50", "[S] ADVANCED LV.10", "[P.B] DIAMOND")]
+    [InlineData(ChartType.Single, 22, "AA+", "17,028", "17,027.50", "[S] ADVANCED LV.9", "[P.B] DIAMOND")]
+    [InlineData(ChartType.Single, 23, "AA", "17,000", "17,000.00", "[S] ADVANCED LV.9", "[P.B] DIAMOND")]
+    [InlineData(ChartType.Single, 24, "S+", "18,980", "18,980.00", "[S] EXPERT LV.10", "[P.B] RED BERYL")]
+    [InlineData(ChartType.Single, 10, "F", "8,325", "8,325.00", "[S] INTERMEDIATE LV.4", null)]
+    [InlineData(ChartType.Double, 24, "S", "18,125", "18,125.00", "[D] EXPERT LV.1", "[P.B] RED BERYL")]
+    [InlineData(ChartType.Double, 29, "SSS+", "22,500", "22,500.00", "DOUBLE MASTER", "ABYSS ABSOLUTE")]
+    [Trait("Verifies", "PMBCALC-021")]
+    public void FiftyChartsAtAValueReachTheHighestTitleOnEachLadder(ChartType type, int level, string grade, string whole,
+        string exact, string own, string? combined)
+    {
+        var cell = ValueCell(RenderPhoenix2(), type, level, grade);
+
+        Assert.Equal(whole, cell.GetAttribute("data-fifty"));
+        Assert.Equal(exact, cell.GetAttribute("data-fifty-exact"));
+        Assert.Equal(own, cell.GetAttribute("data-own-title"));
+        Assert.Equal(combined, cell.GetAttribute("data-combined-title"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PMBCALC-021")]
+    public void TheFiftyChartNumbersArriveInTheReadersOwnFormat()
+    {
+        var before = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = new CultureInfo("es-ES");
+            var cell = ValueCell(RenderPhoenix2(), ChartType.Single, 10, "F");
+
+            Assert.Equal("8.325", cell.GetAttribute("data-fifty"));
+            Assert.Equal("8.325,00", cell.GetAttribute("data-fifty-exact"));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = before;
+        }
+    }
+
+    [Fact]
+    [Trait("Verifies", "PMBCALC-021")]
+    public void BothPhoenix2TablesCarryTheSwitchOnTheirHeadAndOpenOnOneChart()
+    {
+        var page = RenderPhoenix2();
+
+        var heads = page.FindAll("table.pc-vt").Select(t => t.Closest("section")!.QuerySelector(".pc-sec-head")!).ToArray();
+        Assert.Equal(2, heads.Length);
+        foreach (var head in heads)
+        {
+            Assert.Equal(new[] { ("1 chart", "true"), ("50 charts", "false") },
+                head.QuerySelectorAll("[role='group'] button[type='button']")
+                    .Select(b => (b.TextContent, b.GetAttribute("aria-pressed")!)));
+            Assert.Equal("Base × grade at the lowest plate, rounded to the point. Click any value to light up what equals it on every other level.",
+                head.QuerySelector(".pc-sub:not([hidden])")!.TextContent);
+            Assert.Equal("What your PUMBILITY would be with fifty charts at this value. Click any value to see the titles it reaches.",
+                head.QuerySelector(".pc-sub[hidden]")!.TextContent);
+        }
+    }
+
+    [Fact]
+    [Trait("Verifies", "PMBCALC-021")]
+    public void PhoenixHasNoSwitchBecauseNoneOfItsTitlesIsPricedInPumbility()
+    {
+        var page = RenderPhoenix();
+
+        var section = page.Find("table.pc-vt").Closest("section")!;
+        Assert.Empty(section.QuerySelectorAll("button"));
+        Assert.Empty(section.QuerySelectorAll("[hidden]"));
+        Assert.DoesNotContain("fifty", section.OuterHtml);
+        Assert.DoesNotContain("reaches", section.OuterHtml);
     }
 
     [Fact]
