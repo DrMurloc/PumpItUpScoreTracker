@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Bunit;
 using Moq;
 using ScoreTracker.Catalog.Contracts.Queries;
@@ -59,18 +58,14 @@ public sealed class ChartEvidenceSectionTests : ComponentTestBase
                 new UserPhoenixScore(Guid.NewGuid(), chart.Id, "Player", 970_000, b.Plate, false))).ToArray());
         Mediator.Setup(m => m.Send(It.IsAny<GetPlayersStatsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<PlayerStatsRecord>());
-        var graphs = JSInterop.SetupModule(i => i.Identifier == "import").SetupModule("get_apexcharts", _ => true);
         this.RenderInteractive();
 
         var cut = RenderComponent<ChartEvidenceSection>(p => p
             .Add(c => c.ChartId, chart.Id)
             .Add(c => c.Mix, mix));
 
-        cut.WaitForAssertion(() => Assert.Single(graphs.Invocations["blazor_apexchart.renderChart"]));
-        using var drawn = JsonDocument.Parse(
-            (string)graphs.Invocations["blazor_apexchart.renderChart"].Single().Arguments[2]!);
-        return (drawn.RootElement.GetProperty("series")[0].GetProperty("data").EnumerateArray()
-                .Select(b => $"{b.GetProperty("x").GetString()} {b.GetProperty("y").GetDecimal():0}").ToArray(),
-            drawn.RootElement.GetProperty("colors").EnumerateArray().Select(c => c.GetString()!).ToArray());
+        var bars = cut.FindComponent<ApexCharts.ApexPointSeries<ChartEvidenceSection.PlatePoint>>().Instance;
+        var graph = cut.FindComponent<ApexCharts.ApexChart<ChartEvidenceSection.PlatePoint>>().Instance;
+        return (bars.Items.Select(p => $"{p.Label} {p.Count}").ToArray(), graph.Options.Colors.ToArray());
     }
 }
