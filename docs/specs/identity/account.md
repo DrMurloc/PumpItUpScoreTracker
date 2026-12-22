@@ -10,7 +10,7 @@ claims:
 ## Purpose
 
 `/Account` is a signed-in player's own page. Its Profile tab holds their username, country, Language, Site Theme,
-the Hardmode switch and the Public switch, the Your Data downloads, the deletion notice and the link to delete their
+the Hardmode, "RISE linked" and Public switches, the Your Data downloads, the deletion notice and the link to delete their
 data; its API tab holds their personal API token. The Language field is stated by the languages spec (see LANG-007),
 Site Theme by the themes spec (see THEME-003), the Hardmode switch by the Hardmode spec (see HARDMODE-014), the avatar
 at the top of the Profile tab by the avatar spec (see AVATAR-004), the Sign-In Methods tab by the sign-in methods spec
