@@ -252,7 +252,9 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
             seen.UnionWith(await Scoped(database.Set<OfficialLeaderboardPlacementEntity>(), scope)
                 .Where(p => chunk.Contains(p.PlayerId) && p.SnapshotId < beforeSnapshotId &&
                             database.Set<OfficialLeaderboardSnapshotEntity>()
-                                .Any(s => s.Id == p.SnapshotId && s.MixId == mixId && s.CompletedAt != null))
+                                .Any(s => s.Id == p.SnapshotId && s.MixId == mixId && s.CompletedAt != null) &&
+                            database.Set<OfficialLeaderboardEntity>()
+                                .Any(b => b.Id == p.LeaderboardId && b.LeaderboardType == LeaderboardTypes.Chart))
                 .Select(p => p.PlayerId)
                 .Distinct()
                 .ToArrayAsync(ct));

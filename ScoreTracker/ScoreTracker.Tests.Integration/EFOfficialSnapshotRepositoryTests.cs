@@ -133,6 +133,34 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-009")]
+    public async Task TheSeenCheckReadsChartBoardsAndNotTheRanking()
+    {
+        var snapshots = Snapshots();
+        var ct = CancellationToken.None;
+        var (weekId, _, alice, _) = await SeedSealedSnapshot(Week1);
+        var ranking = await snapshots.EnsureBoard(MixEnum.Phoenix2, LeaderboardTypes.Rating, "PUMBILITY", null, null,
+            null, ct);
+        var coOp = await snapshots.EnsureBoard(MixEnum.Phoenix2, LeaderboardTypes.Chart, "District 1 CO-OPx2",
+            Guid.NewGuid(), "CoOp", 2, ct);
+        var players = await snapshots.EnsurePlayers(MixEnum.Phoenix2,
+            new[] { ("carol", (Uri?)null), ("dave", (Uri?)null) }, Week1, ct);
+        var (carol, dave) = (players[0], players[1]);
+        await snapshots.WritePlacements(weekId, new[]
+        {
+            new PlacementRow(ranking.Id, alice.Id, 1, 15000m),
+            new PlacementRow(ranking.Id, carol.Id, 2, 14000m),
+            new PlacementRow(coOp.Id, dave.Id, 1, 990000m)
+        }, ct);
+        var currentId = await snapshots.CreateRun(MixEnum.Phoenix2, false, Week2, ct);
+
+        var seen = await snapshots.GetSeenPlayerIds(MixEnum.Phoenix2, currentId, PlacementScope.OfficialOnly,
+            new[] { alice.Id, carol.Id, dave.Id }, ct);
+
+        Assert.Equal(new[] { alice.Id, dave.Id }.Order(), seen.Order());
+    }
+
+    [Fact]
     public async Task ChartBoardDepthsCountOneSnapshotsRowsInTheirScopeBoardByBoard()
     {
         var snapshots = Snapshots();

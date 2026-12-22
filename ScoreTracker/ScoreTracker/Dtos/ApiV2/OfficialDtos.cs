@@ -417,7 +417,7 @@ public sealed class WeeklyHighlightsDto
     /// <summary>The players whose PUMBILITY grew the most this week.</summary>
     public OfficialGainerDto[] Gainers { get; set; }
 
-    /// <summary>A sample of the players who appeared on a board for the first time this week.</summary>
+    /// <summary>A sample of the players who appeared on a chart board for the first time this week.</summary>
     public OfficialDebutDto[] Debuts { get; set; }
 
     /// <summary>The players who climbed the most chart boards this week.</summary>
@@ -445,7 +445,7 @@ public sealed class WeeklyPulseDto
     /// <summary>How many distinct players are behind those rows.</summary>
     public int PlayersActive { get; set; }
 
-    /// <summary>How many players appeared on any board for the first time. <c>debuts</c> is a sample of them.</summary>
+    /// <summary>How many players appeared on any chart board for the first time. <c>debuts</c> is a sample of them.</summary>
     public int DebutCount { get; set; }
 }
 
@@ -482,12 +482,12 @@ public sealed class OfficialGainerDto
     public int NewRank { get; set; }
 }
 
-/// <summary>A player who appeared on a board for the first time this week.</summary>
+/// <summary>A player who appeared on a chart board for the first time this week.</summary>
 public sealed class OfficialDebutDto
 {
     public OfficialPlayerDto Player { get; set; } = null!;
 
-    /// <summary>The best place they landed on any board.</summary>
+    /// <summary>The best place they landed on any chart board.</summary>
     public int BestPlace { get; set; }
 }
 
