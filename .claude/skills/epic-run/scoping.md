@@ -4,7 +4,7 @@ Whatever is found out here can't surprise the run. Ask in the chat, numbered, ea
 
 ## 1. Product scoping
 
-What are we building, for whom, and what changes for them? It's never skipped; for a small fix it's one message.
+What are we building, for whom, and what changes for them? It's never skipped; for a small fix it's one message. Features aren't bugs here either ("Working software" in [SKILL.md](SKILL.md)).
 
 - **Ideas,** when there's only a direction: two or three real ones, with what each gives up.
 - **Today:** how it works now and what the data says, from the site, the specs and the local copy of production.

@@ -57,7 +57,8 @@ The commands are in [CLAUDE.md](../CLAUDE.md#commands).
 - Nothing is mocked. The PIU site is faked at the wire, from saved pages, and data goes in as SQL. Only file upload is a
   fake, so no browser test proves a real one.
 - Seed a chart before expecting the home page. On an empty database it opens, then moves on to the setup page a moment
-  later, so a check can pass here and fail in CI.
+  later, so a check can pass here and fail in CI. World and the country communities don't exist until a player's profile is
+  saved, either.
 - Don't measure anything that holds a jacket: jackets never load there, so its size is wrong.
 - A check for script errors names the ones it looks for, and prints the full text of what it caught.
 
