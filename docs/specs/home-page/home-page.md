@@ -170,7 +170,7 @@ size listed for a type is its default.
 | `weekly-challenge` | Weekly Charts | Compete | 1x1, 2x1, 1x2 | Phoenix, Phoenix 2, Rise, Rise Arcade | Weekly Charts |
 | `community-highlights` | Highlights feed | Compete | 2x2, 1x2, 2x1, 3x1, 4x1, 1x3 | Phoenix, Phoenix 2, Rise, Rise Arcade | Highlights feed, Rivals feed |
 | `daily-step` | Daily Step | Compete | 1x1, 1x2, 1x3 | Phoenix, Phoenix 2, Rise, Rise Arcade | Daily Step |
-| `suggested-charts` | Suggested Charts | Play | 1x2, 1x3, 2x1, 3x1, 4x1, 2x2 | Phoenix, Phoenix 2, Rise, Rise Arcade | Suggested · Title Hunt, Suggested · Score Push, Suggested · Fill Gaps, Suggested · Pumbility Push, Suggested · Hot Streak |
+| `suggested-charts` | Suggested Charts | Play | 1x2, 1x3, 2x1, 3x1, 4x1, 2x2 | Phoenix, Phoenix 2, Rise, Rise Arcade | Suggested · Title Hunt, Suggested · Score Push, Suggested · Fill Gaps, Suggested · Pumbility Push, Suggested · Hot Streak, To Do |
 | `quick-record` | Quick Record | Play | 1x1 | every mix | Quick Record |
 | `import-scores` | Import Scores | Utility | 1x1 | every mix | Import Scores |
 
