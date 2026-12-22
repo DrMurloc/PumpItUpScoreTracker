@@ -13,20 +13,3 @@ internal sealed record OfficialChartBoardResult(int BoardIndex, int BoardsTotal,
 
 internal sealed record MissingChartRow(int Id, string SongName, string ChartType, int? Level,
     DateTimeOffset FirstIdentified, DateTimeOffset LastIdentified);
-
-internal static class Placements
-{
-    public static IEnumerable<(T Item, int Place)> Olympic<T>(IEnumerable<T> items, Func<T, decimal> value)
-    {
-        var place = 1;
-        foreach (var group in items.GroupBy(value).OrderByDescending(g => g.Key))
-        {
-            var groupPlace = place;
-            foreach (var item in group)
-            {
-                yield return (item, groupPlace);
-                place++;
-            }
-        }
-    }
-}

@@ -297,8 +297,23 @@ internal sealed class EFPhoenixRecordsRepository : IPhoenixRecordRepository,
 
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
         var mixId = MixIds.For(mix);
-        var rows = await database.Set<BestAttemptEntity>()
-            .Where(b => b.MixId == mixId && ids.Contains(b.UserId))
+        return (await Totals(database.Set<BestAttemptEntity>()
+                .Where(b => b.MixId == mixId && ids.Contains(b.UserId)), cancellationToken))
+            .ToDictionary(t => t.UserId);
+    }
+
+    async Task<IReadOnlyList<LegacyScoreTotals>> IScoreReader.GetEveryonesLegacyTotals(MixEnum mix,
+        CancellationToken cancellationToken)
+    {
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        var mixId = MixIds.For(mix);
+        return await Totals(database.Set<BestAttemptEntity>().Where(b => b.MixId == mixId), cancellationToken);
+    }
+
+    private static async Task<LegacyScoreTotals[]> Totals(IQueryable<BestAttemptEntity> attempts,
+        CancellationToken cancellationToken)
+    {
+        var rows = await attempts
             .GroupBy(b => b.UserId)
             .Select(g => new
             {
@@ -314,9 +329,8 @@ internal sealed class EFPhoenixRecordsRepository : IPhoenixRecordRepository,
             })
             .ToArrayAsync(cancellationToken);
 
-        return rows.ToDictionary(r => r.UserId,
-            r => new LegacyScoreTotals(r.UserId, r.NetScore, r.Scored, r.Recorded, r.Passed,
-                r.TripleS, r.DoubleS, r.SingleS, r.A));
+        return rows.Select(r => new LegacyScoreTotals(r.UserId, r.NetScore, r.Scored, r.Recorded, r.Passed,
+            r.TripleS, r.DoubleS, r.SingleS, r.A)).ToArray();
     }
 
     async Task<IEnumerable<RecordedPhoenixScore>> IScoreReader.GetBestScores(MixEnum mix, Guid userId,

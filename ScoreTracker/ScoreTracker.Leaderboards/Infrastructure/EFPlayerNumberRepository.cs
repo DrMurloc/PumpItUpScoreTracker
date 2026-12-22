@@ -46,4 +46,19 @@ internal sealed class EFPlayerNumberRepository(IDbContextFactory<ChartAttemptDbC
             .Distinct()
             .ToArrayAsync(cancellationToken);
     }
+
+    public async Task<ILookup<Guid, PlayerNumber>> GetNumbers(MixEnum mix,
+        IReadOnlyCollection<PlayerNumberKind> kinds, CancellationToken cancellationToken)
+    {
+        if (kinds.Count == 0) return Array.Empty<PlayerNumber>().ToLookup(_ => Guid.Empty);
+
+        var mixId = MixIds.For(mix);
+        var names = kinds.Select(k => k.ToString()).ToArray();
+        await using var database = await factory.CreateDbContextAsync(cancellationToken);
+        return (await database.Set<PlayerNumberEntity>().AsNoTracking()
+                .Where(n => n.MixId == mixId && names.Contains(n.Number))
+                .ToArrayAsync(cancellationToken))
+            .ToLookup(n => n.UserId,
+                n => new PlayerNumber(Enum.Parse<PlayerNumberKind>(n.Number), n.Value, n.Count, n.ChartId));
+    }
 }

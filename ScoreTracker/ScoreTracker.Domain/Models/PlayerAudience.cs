@@ -11,6 +11,8 @@ public sealed record PlayerAudience(
     public static PlayerAudience Anonymous { get; } = new(null,
         new Dictionary<Guid, IReadOnlyList<Name>>(), new HashSet<Guid>());
 
+    public IReadOnlyList<Name> Communities { get; init; } = Array.Empty<Name>();
+
     public IReadOnlySet<Guid> VisibleUserIds { get; } = Build(ViewerId, SharedCommunitiesByMember, RivalTargetIds);
 
     private static IReadOnlySet<Guid> Build(Guid? viewerId,

@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using ScoreTracker.Domain.Models.Titles.Phoenix2;
 ﻿using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -19,6 +20,17 @@ namespace ScoreTracker.PlayerProgress.Infrastructure
         IRequestHandler<GetPlayerStatsQuery, PlayerStatsRecord>,
         IRequestHandler<GetPlayersStatsQuery, IEnumerable<PlayerStatsRecord>>
     {
+        private static readonly Expression<Func<PlayerStatsEntity, PlayerStatsRecord>> AsRecord = entity =>
+            new PlayerStatsRecord(entity.UserId, entity.TotalRating, entity.HighestLevel, entity.ClearCount,
+                entity.CoOpRating,
+                entity.AverageCoOpScore, entity.SkillRating, entity.AverageSkillScore, entity.AverageSkillLevel,
+                entity.SinglesRating,
+                entity.AverageSinglesScore, entity.AverageSinglesLevel, entity.DoublesRating,
+                entity.AverageDoublesScore, entity.AverageDoublesLevel, entity.CompetitiveLevel,
+                entity.SinglesCompetitiveLevel, entity.DoublesCompetitiveLevel,
+                entity.EstimatedPumbilityRank, entity.EstimatedSinglesPumbilityRank,
+                entity.EstimatedDoublesPumbilityRank, entity.PumbilityBoardAsOf, entity.TotalPumbility);
+
         private readonly IMemoryCache _cache;
         private readonly IDbContextFactory<ChartAttemptDbContext> _factory;
 
@@ -176,16 +188,19 @@ namespace ScoreTracker.PlayerProgress.Infrastructure
             await using var database = await _factory.CreateDbContextAsync(cancellationToken);
             var mixId = MixIds.For(mix);
             return await Stats(database, season)
-                .Where(s => userIds.Contains(s.UserId) && s.MixId == mixId).Select(entity =>
-                    new PlayerStatsRecord(entity.UserId, entity.TotalRating, entity.HighestLevel, entity.ClearCount,
-                        entity.CoOpRating,
-                        entity.AverageCoOpScore, entity.SkillRating, entity.AverageSkillScore, entity.AverageSkillLevel,
-                        entity.SinglesRating,
-                        entity.AverageSinglesScore, entity.AverageSinglesLevel, entity.DoublesRating,
-                        entity.AverageDoublesScore, entity.AverageDoublesLevel, entity.CompetitiveLevel,
-                        entity.SinglesCompetitiveLevel, entity.DoublesCompetitiveLevel,
-                        entity.EstimatedPumbilityRank, entity.EstimatedSinglesPumbilityRank,
-                        entity.EstimatedDoublesPumbilityRank, entity.PumbilityBoardAsOf, entity.TotalPumbility))
+                .Where(s => userIds.Contains(s.UserId) && s.MixId == mixId)
+                .Select(AsRecord)
+                .ToArrayAsync(cancellationToken);
+        }
+
+        public async Task<IReadOnlyList<PlayerStatsRecord>> GetEveryonesStats(MixEnum mix,
+            CancellationToken cancellationToken)
+        {
+            await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+            var mixId = MixIds.For(mix);
+            return await Stats(database, SeasonId.AllTime)
+                .Where(s => s.MixId == mixId)
+                .Select(AsRecord)
                 .ToArrayAsync(cancellationToken);
         }
 

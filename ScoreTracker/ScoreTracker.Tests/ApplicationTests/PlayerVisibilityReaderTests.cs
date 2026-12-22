@@ -64,6 +64,24 @@ public sealed class PlayerVisibilityReaderTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOARDS-007")]
+    public async Task YourCommunitiesAreAllNamedTheOneYouAreAloneInIncluded()
+    {
+        _communities.Setup(c => c.GetUserCommunityMembers(_me, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<Name, IReadOnlyList<Guid>>
+            {
+                [Name.From("Seoul Pump")] = new[] { _me, Guid.NewGuid() },
+                [Name.From("Just Me")] = new[] { _me }
+            });
+
+        var audience = await Reader().GetAudience(_me, CancellationToken.None);
+
+        Assert.Equal(new[] { Name.From("Just Me"), Name.From("Seoul Pump") }, audience.Communities);
+        Assert.Single(audience.SharedCommunitiesByMember);
+        Assert.Empty((await Reader().GetAudience(null, CancellationToken.None)).Communities);
+    }
+
+    [Fact]
     [Trait("Verifies", "VISIBLE-002")]
     public async Task OnlySiteRivalsJoinTheRivalBasisNeverATag()
     {
