@@ -481,6 +481,21 @@ public sealed class LeaderboardHubSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-014")]
+    public async Task AMixWithoutAnOfficialRankingHasNoCutlines()
+    {
+        var f = Arrange(Run(2, Week2));
+        WithWeek(f, 2, PumbilityBoard(7000, 20000m));
+
+        var result = await f.Saga.Handle(new GetWhatItTakesQuery(MixEnum.Rise), CancellationToken.None);
+
+        Assert.False(result.BoardFull);
+        Assert.Null(result.Entry);
+        Assert.Empty(result.Tiers);
+        Assert.Empty(result.History);
+    }
+
+    [Fact]
     [Trait("Verifies", "RANKINGS-012")]
     public async Task WhatItTakesOnlyComparesBoardsTheMixPublishes()
     {
