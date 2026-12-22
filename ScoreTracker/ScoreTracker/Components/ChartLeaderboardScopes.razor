@@ -152,7 +152,7 @@ else
     };
 
     private IEnumerable<LeaderboardScope> VisibleScopes =>
-        Scopes.Where(s => s != LeaderboardScope.LowestPassing || _isLimboChart);
+        Scopes.Where(s => s is not (LeaderboardScope.Official or LeaderboardScope.LowestPassing) || IsAvailable(s));
 
     private static bool IsPeerScope(LeaderboardScope scope) =>
         scope is LeaderboardScope.CompetitivePeers or LeaderboardScope.PumbilityPeers;
@@ -451,7 +451,7 @@ else
                                              && (CurrentUser.IsLoggedIn || Subject != null),
         LeaderboardScope.PumbilityPeers => Mix.UsesPhoenix2Pumbility() && CurrentUser.IsLoggedIn &&
                                            _chart is { Type: not ScoreTracker.SharedKernel.Enums.ChartType.CoOp },
-        LeaderboardScope.Official => true,
+        LeaderboardScope.Official => Mix.HasOfficialBoards(),
         LeaderboardScope.LowestPassing => _isLimboChart,
         _ => true
     };

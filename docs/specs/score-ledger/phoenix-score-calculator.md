@@ -188,15 +188,16 @@ PSCALC-009) and, from Calories above 0, the arrows pressed (see PSCALC-010).
 - **AND** the line reads "On Phoenix this is AA."
 
 ### Requirement: PSCALC-008 How close the play was to the next letter
-Below a score short of SSS+, the calculator and the Score Breakdown Dialog MUST say "How close were you to the next
-letter? · {n} points", n being the next grade's floor on the mix less the score, followed by one way to get there. The
-way MUST be found by turning one non-Perfect into a Perfect at a time until the play's grade changes, each step
-picking a Great, Good, Bad or Miss in proportion to how many of each are left - a Great turned Perfect leaving the max
-combo as it was, a Good, Bad or Miss turned Perfect adding one to it - and the same play MUST always be given the same
-way. With nothing left to turn, each step MUST add one to the max combo instead, and when the max combo cannot rise
-far enough, or no way is found within 200,000 steps, only the first line MUST show. The way MUST read "Get a {grade}
-with" and the parts that apply, in the table's order, joined by commas and ending "!", where {grade} is the grade the
-walk reached. At SSS+ the line MUST read "This is the best grade there is."
+Below a score short of the mix's highest letter grade (see PSCALC-002), the calculator and the Score Breakdown Dialog
+MUST say "How close were you to the next letter? · {n} points", n being the next grade's floor on the mix less the
+score, followed by one way to get there. The way MUST be found by turning one non-Perfect into a Perfect at a time
+until the play's grade changes, each step picking a Great, Good, Bad or Miss in proportion to how many of each are
+left - a Great turned Perfect leaving the max combo as it was, a Good, Bad or Miss turned Perfect adding one to it -
+and the same play MUST always be given the same way. With nothing left to turn, each step MUST add one to the max
+combo instead, and when the max combo cannot rise far enough, or no way is found within 200,000 steps, only the first
+line MUST show. The way MUST read "Get a {grade} with" and the parts that apply, in the table's order, joined by
+commas and ending "!", where {grade} is the grade the walk reached. At the mix's highest letter grade the line MUST
+read "This is the best grade there is."
 
 | Part | Shown when the walk |
 |---|---|
@@ -457,13 +458,20 @@ On the Sessions page (see SESSION-019), a play's judgment strip MUST open the Sc
 a score and is not a stage break. The dialog MUST show the chart's difficulty bubble and song name, a line of the
 play's source and when it was played, the play's recorded score with its letter and plate, its judgment strip, the two
 bars of PSCALC-009 and the next letter of PSCALC-008, both worked from the recorded score on the session's mix. It
-MUST offer "Open in the Score Calculator", a link to `/PhoenixCalculator/{mix}` for the session's mix carrying the
-play's counts (see PSCALC-011), and "Close"; Escape MUST close it too.
+MUST offer "Close", which Escape does too, and, where the session's mix has a calculator page (see PSCALC-006), "Open
+in the Score Calculator", a link to `/PhoenixCalculator/{mix}` for that mix carrying the play's counts (see
+PSCALC-011).
 
 #### Scenario: from a session to the calculator
 - **GIVEN** PlayerSeven's Phoenix 2 session holds a pass of 731 Perfects, 74 Greats, 11 Goods, 4 Bads, 18 Misses and a max combo of 214
 - **WHEN** they open its breakdown and press "Open in the Score Calculator"
 - **THEN** `/PhoenixCalculator/phoenix-2` opens with those six counts filled in
+
+#### Scenario: a Rise play
+- **GIVEN** PlayerSeven's Rise session holds a pass at 962,400, an S, with its judgments
+- **WHEN** they open its breakdown
+- **THEN** the next letter, an SS, reads "How close were you to the next letter? · 7,600 points"
+- **AND** no "Open in the Score Calculator" is offered
 
 ### Requirement: PSCALC-023 `/PhoenixToXXCalculator` calculates nothing
 `/PhoenixToXXCalculator` MUST work nothing out, and once its live connection is up MUST send every visitor to a video

@@ -1,5 +1,7 @@
 using System.Text.RegularExpressions;
 using Microsoft.Playwright;
+using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Tests.E2E.Support;
 using static Microsoft.Playwright.Assertions;
 
@@ -76,6 +78,46 @@ public sealed class PlayerSessionsTests : IAsyncLifetime
         var plays = _page.Locator("[data-testid='session-all-plays']");
         await Expect(plays).ToBeVisibleAsync(timeout);
         await Expect(plays.GetByText("Session Anthem")).ToBeVisibleAsync();
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Rise, "SS")]
+    [InlineData(MixEnum.RiseArcade, "S")]
+    [Trait("Verifies", "PSCALC-008")]
+    [Trait("Verifies", "PSCALC-022")]
+    public async Task TappingAPlaysJudgmentsCountsToTheNextLetterOnTheMixesOwnCutoffs(MixEnum mix, string nextLetter)
+    {
+        var sessionId = Guid.NewGuid();
+        await SeedPlay("Rise Anthem", 962_400, null, new JudgementCounts(789, 29, 10, 3, 7, 367));
+        await SeedPlay("Rise Finale", 997_500, "Ultimate Game", new JudgementCounts(1266, 8, 0, 0, 0, 1274));
+        var timeout = new LocatorAssertionsToHaveTextOptions { Timeout = 60_000 };
+        await _page.GotoAsync($"/Player/{_publicUser}/Sessions");
+
+        await TapJudgmentsOf("Rise Anthem");
+        var dialog = _page.GetByTestId("score-breakdown-dialog");
+        await Expect(dialog.Locator(".sc-next-label"))
+            .ToHaveTextAsync("How close were you to the next letter? · 7,600 points", timeout);
+        await Expect(dialog.Locator(".sbdlg-next")).ToContainTextAsync($"Get a {nextLetter} with 8 more Perfects");
+        await Expect(_page.GetByText("Open in the Score Calculator")).ToHaveCountAsync(0);
+
+        await _page.Locator(".score-breakdown-dialog .mud-dialog-actions button").ClickAsync();
+        await Expect(dialog).ToHaveCountAsync(0);
+        await TapJudgmentsOf("Rise Finale");
+        await Expect(dialog.Locator(".sbdlg-next")).ToHaveTextAsync("This is the best grade there is.", timeout);
+
+        async Task SeedPlay(string song, int score, string? plate, JudgementCounts judgements)
+        {
+            var chart = await _fixture.Seed.SeedChartOnAsync(mix, song, 18, "Single");
+            await _fixture.Seed.SeedJudgedPlayAsync(mix, _publicUser, chart, sessionId, Now.AddHours(1), score, plate,
+                judgements);
+        }
+
+        Task TapJudgmentsOf(string song)
+        {
+            return _page.GetByTestId("session-all-plays").GetByTestId("session-score-row")
+                .Filter(new LocatorFilterOptions { HasTextString = song }).GetByTestId("judgement-strip")
+                .ClickAsync(new LocatorClickOptions { Timeout = 60_000 });
+        }
     }
 
     [Fact]

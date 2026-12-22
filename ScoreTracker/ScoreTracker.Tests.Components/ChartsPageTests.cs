@@ -449,6 +449,59 @@ public sealed class ChartsPageTests : ComponentTestBase
         Assert.Contains("Pass Difficulty", cut.Markup);
     }
 
+    [Theory]
+    [InlineData(MixEnum.Rise, "NM, FC, PG")]
+    [InlineData(MixEnum.RiseArcade, "RG, FG, TG, MG, SG, EG, UG, PG")]
+    [InlineData(MixEnum.Phoenix2, "RG, FG, TG, MG, SG, EG, UG, PG")]
+    [InlineData(MixEnum.Phoenix, "RG, FG, TG, MG, SG, EG, UG, PG")]
+    [Trait("Verifies", "CHARTS-006")]
+    public async Task ThePlateFilterOffersWhatTheMixHandsOut(MixEnum mix, string plates)
+    {
+        var cut = await OpenThePlateFilter(mix);
+
+        Assert.Equal(plates, string.Join(", ", PlateChips(cut).Select(c => c.TextContent.Trim())));
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHARTS-004")]
+    [Trait("Verifies", "CHARTS-018")]
+    public async Task AFullComboPickedOnRiseReadsThatWayInTheChipRowAndInTheTable()
+    {
+        _mediator.Setup(m => m.Send(It.IsAny<SearchChartsQuery>(), It.IsAny<CancellationToken>()))
+            .Callback<IRequest<ChartSearchResultPage>, CancellationToken>((q, _) => _lastQuery = (SearchChartsQuery)q)
+            .ReturnsAsync(() => new ChartSearchResultPage(new[]
+            {
+                MakeResult("District 1", 21, MixEnum.Rise, new ChartSearchMyState(997500, PhoenixLetterGrade.SSS,
+                    PhoenixPlate.UltimateGame, null, null, false, true, DateTimeOffset.Parse("2026-06-01T00:00:00Z")))
+            }, 1));
+        var cut = await OpenThePlateFilter(MixEnum.Rise);
+
+        await PlateChips(cut).Single(c => c.TextContent.Trim() == "FC").ClickAsync(new MouseEventArgs());
+
+        cut.WaitForAssertion(() => Assert.Equal(new[] { PhoenixPlate.UltimateGame }, _lastQuery!.PhoenixPlates));
+        Assert.Equal("FC", Assert.Single(cut.FindAll(".srp-chip-row .mud-chip")).TextContent.Trim());
+        await cut.Find("button[aria-label=Table]").ClickAsync(new MouseEventArgs());
+        Assert.Equal("FC", cut.Find("tbody tr td:last-child").TextContent.Trim());
+    }
+
+    private async Task<IRenderedComponent<Charts>> OpenThePlateFilter(MixEnum mix)
+    {
+        SignIn();
+        ShowEveryFilter();
+        _uiSettings.Setup(u => u.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(mix);
+        var cut = RenderComponent<Charts>();
+        cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".srp-card")));
+        await cut.Find("button[aria-label=Filters]").ClickAsync(new MouseEventArgs());
+        return cut;
+    }
+
+    private static IEnumerable<AngleSharp.Dom.IElement> PlateChips(IRenderedComponent<Charts> cut)
+    {
+        return cut.FindAll(".srp-facet")
+            .Single(f => f.QuerySelector(".srp-facet-head")?.TextContent.Trim() == "Phoenix plate")
+            .QuerySelectorAll(".srp-facet-chip");
+    }
+
     [Fact]
     [Trait("Verifies", "CHARTS-016")]
     public void TheStepArtistIsAlwaysOnTheCard()

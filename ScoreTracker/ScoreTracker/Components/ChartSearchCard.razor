@@ -94,7 +94,7 @@
                 }
                 @if (Result.My.PhoenixPlate != null)
                 {
-                    <span class="srp-card-plate" style="color:@ThemeScales.PlateColor(Result.My.PhoenixPlate.Value)">@Result.My.PhoenixPlate.Value.GetShorthand()</span>
+                    <span class="srp-card-plate" style="color:@ThemeScales.PlateColor(Result.My.PhoenixPlate.Value)">@Result.My.PhoenixPlate.Value.GetShorthand(Result.Chart.Mix)</span>
                 }
                 @if (Result.My.PhoenixScore != null)
                 {

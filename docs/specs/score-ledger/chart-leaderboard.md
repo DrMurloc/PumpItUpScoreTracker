@@ -21,8 +21,8 @@ RIVAL-017) and peers are (see RATING-009, PMBPLAY-007) and how a row is marked a
 
 ### Requirement: CHARTLB-001 The chips and when each can be chosen
 The leaderboard MUST show its chips in the order of the table, each under its label. A chip whose board is not
-available MUST be shown greyed and MUST NOT be choosable, except Lowest Passing, which MUST NOT be shown at all on a
-chart that is not flagged for it.
+available MUST be shown greyed and MUST NOT be choosable, except Lowest Passing and Official board, which MUST NOT be
+shown at all where they are not available.
 
 | Chip | Label | Available when |
 |---|---|---|
@@ -31,7 +31,7 @@ chart that is not flagged for it.
 | Community | "Community" | the viewer is signed in and belongs to at least one community other than World and the country communities |
 | Rivals | "Rivals" | the viewer is signed in and has at least one rival on the mix |
 | Peers | "Peers" where the PUMBILITY peers board is available (see CHARTLB-005), "Competitive Peers" everywhere else | the chart is not a co-op chart, and the viewer is signed in or the host names the player whose peers to show |
-| Official board | "Official board" | always |
+| Official board | "Official board" | the mix has official boards: Phoenix and Phoenix 2 |
 | Lowest Passing | "Lowest Passing" | the chart is flagged for Lowest Passing on the mix (see CHARTLB-016) |
 
 #### Scenario: a visitor not signed in
@@ -45,6 +45,11 @@ chart that is not flagged for it.
 - **GIVEN** PlayerOne is signed in
 - **WHEN** they open a 2-player co-op chart's leaderboard
 - **THEN** the Competitive Peers chip is greyed
+
+#### Scenario: a Rise chart
+- **GIVEN** a visitor is not signed in
+- **WHEN** they open a Rise chart's leaderboard
+- **THEN** there is no Official board chip
 
 ### Requirement: CHARTLB-002 What each board ranks
 Each board MUST rank, for the chart on the mix the leaderboard is shown on, the rows the table names, and MUST show

@@ -56,8 +56,11 @@
                        OnClick="@(() => SetType(LeaderboardType.Singles))">@L["Singles"]</MudButton>
             <MudButton Variant="@(_currentType == LeaderboardType.Doubles ? Variant.Filled : Variant.Outlined)" Color="Color.Primary" Size="Size.Small"
                        OnClick="@(() => SetType(LeaderboardType.Doubles))">@L["Doubles"]</MudButton>
-            <MudButton Variant="@(_currentType == LeaderboardType.CoOp ? Variant.Filled : Variant.Outlined)" Color="Color.Primary" Size="Size.Small"
-                       OnClick="@(() => SetType(LeaderboardType.CoOp))">@L["CoOp"]</MudButton>
+            @if (MixProfiles.For(_currentMix).ChartTypes.Contains(ChartType.CoOp))
+            {
+                <MudButton Variant="@(_currentType == LeaderboardType.CoOp ? Variant.Filled : Variant.Outlined)" Color="Color.Primary" Size="Size.Small"
+                           OnClick="@(() => SetType(LeaderboardType.CoOp))">@L["CoOp"]</MudButton>
+            }
         </MudButtonGroup>
     </MudStack>
 

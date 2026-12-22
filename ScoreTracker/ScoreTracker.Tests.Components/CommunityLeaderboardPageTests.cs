@@ -110,6 +110,21 @@ public sealed class CommunityLeaderboardPageTests : ComponentTestBase
         Assert.Contains("CoOp", toggles);
     }
 
+    [Theory]
+    [InlineData(MixEnum.Phoenix2, "Combined, Singles, Doubles, CoOp")]
+    [InlineData(MixEnum.Rise, "Combined, Singles, Doubles")]
+    [InlineData(MixEnum.RiseArcade, "Combined, Singles, Doubles")]
+    [Trait("Verifies", "CBOARD-003")]
+    public void OnlyAMixWithCoOpsOffersACoOpBoard(MixEnum mix, string boards)
+    {
+        _uiSettings.Setup(u => u.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(mix);
+
+        var cut = Render();
+
+        Assert.Equal(boards,
+            string.Join(", ", cut.FindAll(".mud-button-group-root button").Select(b => b.TextContent.Trim())));
+    }
+
     [Fact]
     [Trait("Verifies", "CBOARD-005")]
     public void RankingsRenderThePlayerRowWithPlayCount()

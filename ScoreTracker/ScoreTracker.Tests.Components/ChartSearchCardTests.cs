@@ -70,6 +70,24 @@ public sealed class ChartSearchCardTests : ComponentTestBase
         Assert.Contains("TG", playedCut.Markup);
     }
 
+    [Theory]
+    [InlineData(MixEnum.Rise, "FC")]
+    [InlineData(MixEnum.RiseArcade, "UG")]
+    [InlineData(MixEnum.Phoenix2, "UG")]
+    [Trait("Verifies", "CHARTS-016")]
+    [Trait("Verifies", "PSCALC-005")]
+    public void ThePlateReadsAsTheMixInViewWritesIt(MixEnum mix, string plate)
+    {
+        var result = ChartsPageTests.MakeResult("District 1", 21, mix,
+            my: new ChartSearchMyState(997500, PhoenixLetterGrade.SSS, PhoenixPlate.UltimateGame, null, null,
+                false, true, DateTimeOffset.Parse("2026-06-01T00:00:00Z")));
+
+        var cut = RenderComponent<ChartSearchCard>(p => p
+            .Add(x => x.Result, result).Add(x => x.ShowMyState, true));
+
+        Assert.Equal(plate, cut.Find(".srp-card-plate").TextContent);
+    }
+
     [Fact]
     [Trait("Verifies", "CHARTS-016")]
     public void ALegacyGradeRendersAsLetterArtNotBareText()

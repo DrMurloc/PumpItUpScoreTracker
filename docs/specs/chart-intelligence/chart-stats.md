@@ -108,14 +108,20 @@ percentile for, from AA up to PG in that order (see SCLVL-010), on a scale from 
 - **THEN** the points read AAA 20, S 45 and SS 85, in that order
 
 ### Requirement: CSTATS-007 Plates earned
-Plates earned MUST show one bar for each plate, Rough Game through Perfect Game in the ladder's order and each named by
-its shorthand, counting the passing bests on the mix that carry that plate, whatever their players' competitive
-levels, a plate nobody earned at 0, each bar in its plate's color (see THEME-011).
+Plates earned MUST show one bar for each award the mix hands out (see PSCALC-003), lowest first and each named by its
+shorthand on the mix - Rough Game through Perfect Game, or No Miss, Full Combo and Perfect Game on Rise - counting the
+passing bests on the mix that carry it, whatever their players' competitive levels, an award nobody earned at 0, each
+bar in the color of the plate it is kept as (see PSCALC-005, THEME-011).
 
 #### Scenario: plates nobody earned
 - **GIVEN** a Phoenix D18's passing bests carry 40 Talented Game and 12 Marvelous Game plates and no other plate
 - **WHEN** a visitor opens Plates earned on its Phoenix page
 - **THEN** the bars read RG 0, FG 0, TG 40, MG 12, SG 0, EG 0, UG 0 and PG 0
+
+#### Scenario: a Rise chart's marks
+- **GIVEN** a Rise S18's passing bests carry 6 Perfect Game and 2 Full Combo marks, and 4 carry none
+- **WHEN** a visitor opens Plates earned on its Rise page
+- **THEN** the bars read NM 0, FC 2 and PG 6, and no others
 
 ### Requirement: CSTATS-008 Each graph is led by its sentence or its own caption
 Each card MUST open with the sentence the table names where that sentence speaks for the chart, and with the card's

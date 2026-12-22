@@ -66,14 +66,20 @@ gives.
 - **THEN** they are sent to `/Pumbility`
 
 ### Requirement: PMBPLAY-003 The eyebrow names the mix and leads to its calculator
-Above the header every tab MUST print "{mix} · PUMBILITY" for the mix the section shows, and, once that mix is known,
-a "How it works →" link to that mix's PUMBILITY Calculator page, `/PumbilityCalculator/{MixSlug}`.
+Above the header every tab MUST print "{mix} · PUMBILITY" for the mix the section shows, and, once that mix is known
+and where it has a PUMBILITY Calculator page (see PMBCALC-005), a "How it works →" link to that page,
+`/PumbilityCalculator/{MixSlug}`.
 
 #### Scenario: Phoenix 2's eyebrow
 - **GIVEN** PlayerOne's mix in view is Phoenix 2
 - **WHEN** they open `/Pumbility/Breakdown`
 - **THEN** the eyebrow reads "Phoenix 2 · PUMBILITY"
 - **AND** "How it works →" leads to Phoenix 2's PUMBILITY Calculator page
+
+#### Scenario: Rise's eyebrow
+- **GIVEN** PlayerOne's mix in view is Rise
+- **WHEN** they open `/Pumbility/Breakdown`
+- **THEN** the eyebrow reads "Rise · PUMBILITY", with no "How it works →"
 
 ### Requirement: PMBPLAY-004 The header carries the number and the bar to beat
 The `Play`, `PUMBILITY Breakdown` and `Phoenix 1` tabs MUST open on one header band for the pool in view (see

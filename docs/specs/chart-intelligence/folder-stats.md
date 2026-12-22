@@ -44,17 +44,22 @@ says. A visitor who is not signed in MUST NOT find the button, and MUST instead 
 - **AND** it shows no Folder Levels section
 
 ### Requirement: FSTATS-002 The lamp strip counts the folder's charts at each lamp
-The lamp strip MUST show twelve lamps, in the order Pass, AA, AA+, AAA, AAA+, S, S+, SS, SS+, SSS, SSS+ and PG, each
-labelled in English in every language and reading its count over the number of the folder's charts on the mix in view,
-as "count/total", with a meter filled to that share rounded to a whole percent. A lamp whose count reaches the total
-MUST fill its meter in the success color. The counts MUST be read from the player's records on the folder's charts as
-the table says; a broken record MUST count toward a grade lamp whose grade its score reaches, so a grade lamp can read
-full on a folder that is not passed in full.
+The lamp strip MUST show Pass, a lamp for each letter grade the mix in view has from AA up (see PSCALC-002), and PG,
+in the order the first table gives, each labelled in English in every language and reading its count over the number
+of the folder's charts on the mix in view, as "count/total", with a meter filled to that share rounded to a whole
+percent. A lamp whose count reaches the total MUST fill its meter in the success color. The counts MUST be read from
+the player's records on the folder's charts as the table says; a broken record MUST count toward a grade lamp whose
+grade its score reaches, so a grade lamp can read full on a folder that is not passed in full.
+
+| Mix in view | Its lamps |
+|---|---|
+| Phoenix, Phoenix 2, Rise Arcade | Pass, AA, AA+, AAA, AAA+, S, S+, SS, SS+, SSS, SSS+, PG |
+| Rise | Pass, AA, S, SS, SSS, PG |
 
 | Lamp | Counts the folder's charts whose record |
 |---|---|
 | Pass | is not broken, with or without a score |
-| AA through SSS+ | has a score at that letter grade or better on the mix in view (see PSCALC-002), broken or not |
+| a letter grade's | has a score at that letter grade or better on the mix in view, broken or not |
 | PG | has a score of 1,000,000 |
 
 #### Scenario: a broken AAA+ still lights the AA lamp
@@ -62,6 +67,11 @@ full on a folder that is not passed in full.
 - **WHEN** they open Folder Stats on it
 - **THEN** the Pass lamp reads 1/2
 - **AND** the AA lamp reads 2/2, its meter full in the success color
+
+#### Scenario: a Rise folder
+- **GIVEN** PlayerTwo's Rise S18 folder holds two charts, passed at 972,000 and at 951,000
+- **WHEN** they open Folder Stats on it
+- **THEN** the lamps read Pass 2/2, AA 2/2, S 2/2, SS 1/2, SSS 0/2 and PG 0/2, and no others
 
 ### Requirement: FSTATS-003 Score in Folder is the player's average standing among their peers
 Score in Folder MUST be the average of the standings of the player's scores on the folder's charts (see PEERS-007),

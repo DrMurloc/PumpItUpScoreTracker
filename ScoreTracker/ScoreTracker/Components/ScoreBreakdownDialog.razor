@@ -32,7 +32,7 @@
         }
     </DialogContent>
     <DialogActions>
-        @if (Chart != null && Judgements != null)
+        @if (Chart != null && Judgements != null && ScoreCalculatorMixes.All.Contains(Mix))
         {
             <MudButton Variant="Variant.Text" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Calculate"
                        Href="@CalculatorLink">@L["Open in the Score Calculator"]</MudButton>
@@ -96,7 +96,7 @@
         if (_module == null) return;
         if (_engine != null) await _engine.DisposeAsync();
         _engine = await _module.InvokeAsync<IJSObjectReference>("createScoreBreakdown",
-            JsonSerializer.Deserialize<JsonElement>(ScoreCalculatorModel.EngineConstantsJson),
+            JsonSerializer.Deserialize<JsonElement>(ScoreCalculatorModel.EngineConstantsJsonFor(Mix)),
             Mix.ToString(), CultureInfo.CurrentCulture.Name);
         if (_engine == null) return;
 
