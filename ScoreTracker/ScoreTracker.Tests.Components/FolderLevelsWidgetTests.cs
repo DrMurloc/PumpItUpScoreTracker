@@ -27,6 +27,7 @@ public sealed class FolderLevelsWidgetTests : ComponentTestBase
     private readonly Guid _me = Guid.NewGuid();
     private readonly List<Chart> _charts = new();
     private readonly List<RecordedPhoenixScore> _scores = new();
+    private MixEnum _page = MixEnum.Phoenix;
 
     public FolderLevelsWidgetTests()
     {
@@ -47,13 +48,13 @@ public sealed class FolderLevelsWidgetTests : ComponentTestBase
 
     private void GivenFolder(ChartTypeCategory category, int level, int size, params int[] scores)
     {
-        var type = category.HeadType();
+        var type = category.TypeOn(_page);
         for (var i = 0; i < size; i++)
         {
-            var chart = new Chart(Guid.NewGuid(), MixEnum.Phoenix,
+            var chart = new Chart(Guid.NewGuid(), _page,
                 new Song(Name.From($"Song {type}{level}-{i}"), SongType.Arcade,
                     new Uri("https://piu.test/s.png"), TimeSpan.FromMinutes(2), Name.From("Artist"), null),
-                type, DifficultyLevel.From(level), MixEnum.Phoenix, null, null);
+                type, DifficultyLevel.From(level), _page, null, null);
             _charts.Add(chart);
             if (i < scores.Length)
                 _scores.Add(new RecordedPhoenixScore(chart.Id, PhoenixScore.From(scores[i]),
@@ -72,7 +73,20 @@ public sealed class FolderLevelsWidgetTests : ComponentTestBase
             WidgetConfigJson.Write(config), 1);
         return RenderComponent<FolderLevelsWidget>(p => p
             .Add(w => w.Widget, widget)
-            .Add(w => w.EffectiveMix, MixEnum.Phoenix));
+            .Add(w => w.EffectiveMix, _page));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PROGWID-013")]
+    public void ARiseFolderIsDrawnWithRisesBubbleAndRisesLetter()
+    {
+        _page = MixEnum.Rise;
+        GivenFolder(ChartTypeCategory.Double, 16, 4, 960000, 960000, 960000, 960000);
+
+        var cut = Render("2x2", (ChartTypeCategory.Double, 16));
+
+        Assert.EndsWith("/Phoenix2/hdb16.png", cut.Find(".dash-fl-row-name img").GetAttribute("src"));
+        Assert.Equal("S", cut.Find(".dash-fl-row-grade").TextContent);
     }
 
     [Fact]

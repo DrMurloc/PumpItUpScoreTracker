@@ -175,6 +175,42 @@ public sealed class TierListSagaTests
     }
 
     [Theory]
+    [InlineData(MixEnum.Phoenix2, ChartType.Double, 25, "Official Scores")]
+    [InlineData(MixEnum.Rise, ChartType.HalfDouble, 23, "Scores")]
+    [InlineData(MixEnum.Rise, ChartType.HalfDouble, 25, "Scores")]
+    [InlineData(MixEnum.Rise, ChartType.HalfDouble, 28, "Scores")]
+    [InlineData(MixEnum.RiseArcade, ChartType.Double, 25, "Scores")]
+    [Trait("Verifies", "SUGGEST-011")]
+    public async Task RelativeTierListReadsTheOfficialListOnlyWhereTheMixHasOfficialBoards(MixEnum mix,
+        ChartType type, int level, string listItReads)
+    {
+        var weak = new ChartBuilder().WithMix(mix).WithType(type).WithLevel(level).Build();
+        var strong = Enumerable.Range(0, 5)
+            .Select(_ => new ChartBuilder().WithMix(mix).WithType(type).WithLevel(level).Build()).ToArray();
+        var folder = strong.Append(weak).ToArray();
+        var charts = new Mock<IChartRepository>();
+        charts.Setup(c => c.GetCharts(mix, DifficultyLevel.From(level), type, It.IsAny<IEnumerable<Guid>>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(folder);
+        var scores = new Mock<IScoreReader>();
+        scores.Setup(s => s.GetBestScores(mix, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(folder.Select(c => new RecordedPhoenixScore(c.Id, c == weak ? 850_000 : 970_000,
+                PhoenixPlate.SuperbGame, false, new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero))).ToArray());
+        var tierLists = new Mock<ITierListRepository>();
+        tierLists.Setup(t => t.GetAllEntries(mix, It.IsAny<Name>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((MixEnum _, Name list, CancellationToken _) => (string)list == listItReads
+                ? folder.Select(c => new SongTierListEntry(list, c.Id, TierListCategory.Medium, 0)).ToArray()
+                : Array.Empty<SongTierListEntry>());
+        var saga = BuildSaga(charts: charts, scores: scores, tierLists: tierLists);
+
+        var result = await saga.Handle(
+            new GetMyRelativeTierListQuery(type, DifficultyLevel.From(level), Guid.NewGuid(), mix),
+            CancellationToken.None);
+
+        Assert.Equal(TierListCategory.Underrated, result.Single(e => e.ChartId == weak.Id).Category);
+    }
+
+    [Theory]
     [InlineData(10, true)]
     [InlineData(27, true)]
     [InlineData(28, true)]

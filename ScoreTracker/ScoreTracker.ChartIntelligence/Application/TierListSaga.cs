@@ -267,7 +267,8 @@ internal sealed class TierListSaga : IConsumer<ChartDifficultyUpdatedEvent>,
         if (!filteredCompareScoreArray.Any()) return Array.Empty<SongTierListEntry>();
 
         var officialScoreTierListEntries =
-            (await _tierLists.GetAllEntries(request.Mix, request.Level >= 24 ? "Official Scores" : "Scores",
+            (await _tierLists.GetAllEntries(request.Mix,
+                request.Level >= 24 && request.Mix.HasOfficialBoards() ? "Official Scores" : "Scores",
                 cancellationToken))
             .ToDictionary(e => e.ChartId);
         var standardDeviationCompare =

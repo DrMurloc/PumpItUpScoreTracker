@@ -7,7 +7,7 @@ prefix: PROGWID
 
 Three home page widgets show a signed-in player how they stand. `Account Stats` shows their PUMBILITY, its Singles
 and Doubles pools and their competitive levels, and from 1x2 up lists their peers nearest their own level.
-`Competitive Level` draws their Singles and Doubles competitive levels over time, on Phoenix, Phoenix 2 or both.
+`Competitive Level` draws their Singles and Doubles competitive levels over time, on the mixes they pick.
 `Folder Levels` shows how far through the folders they picked they are, and at what folder grade. The numbers are
 the ratings, history and folder levels their own specs define (see RATING-008, RATING-011, FOLDER-003); this spec
 says which ones each widget reads, how it draws them and how it is configured. How a home page is built, sized and
@@ -41,8 +41,8 @@ MUST show no pill.
 | Widget | Its setting | The mix it reads |
 |---|---|---|
 | `Account Stats` | `Mix`: "Follow current mix", Phoenix or Phoenix 2 | a pinned mix with PUMBILITY; otherwise the mix its page shows |
-| `Competitive Level` | the Phoenix and Phoenix 2 boxes | each ticked mix, the page's mix first; with none ticked, the mix its page shows |
-| `Folder Levels` | `Mix`: "Follow current mix", Phoenix or Phoenix 2 | a pinned mix; otherwise the mix its page shows |
+| `Competitive Level` | a box each for Phoenix, Phoenix 2, Rise and Rise Arcade | each ticked mix, the page's mix first; with none ticked, the mix its page shows |
+| `Folder Levels` | `Mix`: "Follow current mix", Phoenix, Phoenix 2, Rise or Rise Arcade | a pinned mix; otherwise the mix its page shows |
 
 #### Scenario: a pinned Phoenix 2 on a Phoenix page
 - **GIVEN** PlayerTwo's `Account Stats` is pinned to Phoenix 2 and their home page shows Phoenix
@@ -166,11 +166,11 @@ page." when the player has nothing ticked, and "No peers yet." otherwise.
 
 ### Requirement: PROGWID-009 The Competitive Level graph
 `Competitive Level` MUST draw, for each mix it reads (see PROGWID-002), a Singles line and a Doubles line of the
-player's competitive levels from their rating history on that mix (see RATING-011), each of the two only while its
-box is ticked, against time, with levels to two decimals on the vertical axis and no Combined line. Each line MUST be
+player's competitive levels from their rating history on that mix (see RATING-011), each of the two only while its box
+is ticked, against time, with levels to two decimals on the vertical axis and no Combined line. Each line MUST be
 named by its type and the mix as the Widget schema writes it (see HOME-018) - "Singles · Phoenix2" - and drawn in the
-singles or doubles color of the theme the page wears (see THEME-001). With two mixes the page's mix MUST draw solid
-and the other dashed; a graph whose lines are all solid MUST fill the area under each.
+singles or doubles color of the theme the page wears (see THEME-001). With more than one mix the page's mix MUST draw
+solid and every other dashed; a graph whose lines are all solid MUST fill the area under each.
 
 #### Scenario: two mixes
 - **GIVEN** PlayerSeventeen's `Competitive Level` ticks Phoenix and Phoenix 2 and their home page shows Phoenix 2
@@ -205,17 +205,22 @@ Scores` link to `/UploadPhoenixScores`, even when a level line would have been d
 - **THEN** a dashed level line labelled "Phoenix Singles 20.4" crosses the graph
 
 ### Requirement: PROGWID-011 Competitive Level settings
-The `Competitive Level` settings MUST offer a Phoenix and a Phoenix 2 box, `Range` - All, 3, 6 or 12 Months - and a
-Singles and a Doubles box. A widget never configured MUST follow its page's mix, show All and tick both types, and its
-settings MUST open with the box of the mix it draws ticked: Phoenix 2 when its page shows Phoenix 2, Phoenix
-otherwise. Saving MUST keep the mixes ticked, so saving such a widget's settings with that box left ticked keeps it on
-that mix whatever its page later shows; saving with neither mix ticked MUST make the widget follow its page's mix, and
-saving with neither type ticked MUST keep both.
+The `Competitive Level` settings MUST offer a box each for Phoenix, Phoenix 2, Rise and Rise Arcade, `Range` - All, 3,
+6 or 12 Months - and a Singles and a Doubles box. A widget never configured MUST follow its page's mix, show All and
+tick both types, and its settings MUST open with the box of the mix it draws ticked: its page's mix, or Phoenix when
+that is none of the four. Saving MUST keep the mixes ticked, so saving such a widget's settings with that box left
+ticked keeps it on that mix whatever its page later shows; saving with no mix ticked MUST make the widget follow its
+page's mix, and saving with neither type ticked MUST keep both.
 
 #### Scenario: both types unticked
 - **GIVEN** PlayerTwenty's `Competitive Level` settings are open
 - **WHEN** they untick Singles and Doubles and Save
 - **THEN** the graph draws both the Singles and the Doubles lines
+
+#### Scenario: settings opened on a Rise page
+- **GIVEN** PlayerTwenty's `Competitive Level` was never configured and their home page shows Rise
+- **WHEN** they open its settings
+- **THEN** the Rise box is ticked and the other three are not
 
 ### Requirement: PROGWID-012 The folders Folder Levels shows
 `Folder Levels` MUST show the folders saved in its settings, in their saved order, up to as many as its size holds;
@@ -264,18 +269,24 @@ grade MUST show "—" in place of a letter.
 - **THEN** the row reads "96 of 97 · 1 to Folder Lamp" and "98% complete"
 
 ### Requirement: PROGWID-014 Folder Levels settings
-The `Folder Levels` settings MUST offer `Mix` - "Follow current mix", Phoenix or Phoenix 2 - and the folders, headed
-"{picked} of {holds} folders" for the widget's size, with each picked folder as a chip that removes it, a `Reset`
-that replaces the picks with suggested folders (see PROGWID-012), and a `Select Folders` button opening the folder
-grid of singles, doubles and CO-OP folders. In the grid a tap MUST add an unpicked folder while there is room and
-remove a picked one, and once the size is full every unpicked folder MUST be greyed out and take no tap. Settings MUST
-open on the saved folders, as many as the size holds, or on the suggested folders when none is saved, and Save MUST
-keep the picks shown, so saving the suggested folders keeps them as the widget's own. The panel's suggestions MUST
-read the player's Phoenix competitive levels unless Phoenix 2 is pinned, and its chips and grid MUST name Phoenix's
-folders unless Phoenix 2 is pinned.
+The `Folder Levels` settings MUST offer `Mix` - "Follow current mix", Phoenix, Phoenix 2, Rise or Rise Arcade - and
+the folders, headed "{picked} of {holds} folders" for the widget's size, with each picked folder as a chip that
+removes it, a `Reset` that replaces the picks with suggested folders (see PROGWID-012), and a `Select Folders` button
+opening the folder grid of the mix's singles, doubles and, where it has any, CO-OP folders. In the grid a tap MUST add
+an unpicked folder while there is room and remove a picked one, and once the size is full every unpicked folder MUST
+be greyed out and take no tap. Settings MUST open on the saved folders, as many as the size holds, or on the suggested
+folders when none is saved, and Save MUST keep the picks shown, so saving the suggested folders keeps them as the
+widget's own. The panel's suggestions MUST read the player's competitive levels on the mix the widget reads (see
+PROGWID-002), and its chips and grid MUST name that mix's folders.
 
 #### Scenario: a full widget
 - **GIVEN** PlayerTwentyThree's 2x1 `Folder Levels` settings hold S20 and D22
 - **WHEN** they tap S24 in the folder grid
 - **THEN** S24 is greyed out and not picked
 - **AND** the heading still reads "2 of 2 folders"
+
+#### Scenario: suggested folders on a Rise page
+- **GIVEN** PlayerTwentyThree's 2x2 `Folder Levels` has no folder saved and follows their page, which shows Rise, where their Singles and Doubles competitive levels are 18.4 and 16.2
+- **WHEN** they open its settings
+- **THEN** the picked folders read S18, HD16, S19 and HD17
+- **AND** the folder grid holds no CO-OP folder

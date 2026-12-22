@@ -9,8 +9,10 @@
 
 <MudSelect T="MixEnum?" @bind-Value="_mix" Label="@L["Mix"]" Class="mb-3">
     <MudSelectItem T="MixEnum?" Value="null">@L["Follow current mix"]</MudSelectItem>
-    <MudSelectItem T="MixEnum?" Value="MixEnum.Phoenix">Phoenix</MudSelectItem>
-    <MudSelectItem T="MixEnum?" Value="MixEnum.Phoenix2">Phoenix 2</MudSelectItem>
+    @foreach (var mix in Supported)
+    {
+        <MudSelectItem T="MixEnum?" Value="@((MixEnum?)mix)">@mix.GetName()</MudSelectItem>
+    }
 </MudSelect>
 
 <div class="fl-cfg-head">
@@ -40,7 +42,7 @@
             @if (_open)
             {
                 <FolderGrid IsSelected="IsSelected" IsDisabled="IsAtCap" LevelPicked="Toggle"
-                            Mix="@(_mix ?? MixEnum.Phoenix)" ShowCoOp="true"></FolderGrid>
+                            Mix="ShownMix" ShowCoOp="true"></FolderGrid>
             }
         </div>
     </MudPopover>
@@ -58,13 +60,22 @@
     [Parameter] public EventCallback<(string ConfigJson, int ConfigVersion)> OnSave { get; set; }
     [Parameter] public EventCallback OnCancel { get; set; }
 
+    [CascadingParameter(Name = "EffectiveMix")]
+    public MixEnum? EffectiveMix { get; set; }
+
     [Inject] private IMediator Mediator { get; set; } = null!;
     [Inject] private ICurrentUserAccessor CurrentUser { get; set; } = null!;
+
+    private static readonly IReadOnlyList<MixEnum> Supported =
+        WidgetRegistry.TryGet("folder-levels")!.SupportedMixes;
 
     private bool _open;
     private MixEnum? _mix;
     private int _capacity = 4;
     private List<FolderLevelsTarget> _folders = new();
+
+    private MixEnum ShownMix =>
+        _mix ?? (EffectiveMix is { } page && Supported.Contains(page) ? page : MixEnum.Phoenix);
 
     protected override async Task OnParametersSetAsync()
     {
@@ -87,8 +98,7 @@
             return;
         }
 
-        var stats = await Mediator.Send(new GetPlayerStatsQuery(CurrentUser.User.Id,
-            _mix ?? MixEnum.Phoenix));
+        var stats = await Mediator.Send(new GetPlayerStatsQuery(CurrentUser.User.Id, ShownMix));
         _folders = FolderLevelsDefaults.Suggest(_capacity, stats.SinglesCompetitiveLevel,
             stats.DoublesCompetitiveLevel);
     }
@@ -116,7 +126,7 @@
 
     private string FolderName(FolderLevelsTarget folder) => folder.Type == ChartTypeCategory.CoOp
         ? L["CO-OP {0}", folder.Level].Value
-        : $"{FolderLabels.ShortHandFor(folder.Type, _mix ?? MixEnum.Phoenix)}{folder.Level}";
+        : $"{FolderLabels.ShortHandFor(folder.Type, ShownMix)}{folder.Level}";
 
     private async Task Save()
     {

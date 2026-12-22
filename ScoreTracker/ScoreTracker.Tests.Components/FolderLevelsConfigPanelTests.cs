@@ -2,10 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using Bunit;
 using MediatR;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using MudBlazor;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.HomePage.Contracts;
@@ -46,6 +50,83 @@ public sealed class FolderLevelsConfigPanelTests : ComponentTestBase
         var widget = new HomePageWidgetRecord(Guid.NewGuid(), "folder-levels", null, 0, sizePreset,
             WidgetConfigJson.Write(config), 1);
         return RenderComponent<FolderLevelsConfigPanel>(p => p.Add(c => c.Widget, widget));
+    }
+
+    private IRenderedFragment RenderOnAPageOf(MixEnum page, MixEnum? pinned = null)
+    {
+        var widget = new HomePageWidgetRecord(Guid.NewGuid(), "folder-levels", null, 0, "2x2",
+            WidgetConfigJson.Write(new FolderLevelsConfig { Mix = pinned }), 1);
+        RenderFragment panel = b =>
+        {
+            b.OpenComponent<FolderLevelsConfigPanel>(0);
+            b.AddAttribute(1, nameof(FolderLevelsConfigPanel.Widget), widget);
+            b.CloseComponent();
+        };
+        return base.Render(builder =>
+        {
+            builder.OpenComponent<MudPopoverProvider>(0);
+            builder.CloseComponent();
+            builder.OpenComponent<CascadingValue<MixEnum?>>(1);
+            builder.AddAttribute(2, "Name", "EffectiveMix");
+            builder.AddAttribute(3, "Value", (MixEnum?)page);
+            builder.AddAttribute(4, "ChildContent", panel);
+            builder.CloseComponent();
+        });
+    }
+
+    private void GivenLevelsOn(MixEnum mix, double singles, double doubles)
+    {
+        _mediator.Setup(m => m.Send(It.Is<GetPlayerStatsQuery>(q => q.Mix == mix), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PlayerStatsRecord(_me, 5000, 26, 100, 0, 0, 868, 900000, 21.5,
+                852, 900000, 21.3, 774, 880000, 19.9, singles, singles, doubles));
+    }
+
+    private static string[] Chips(IRenderedFragment cut)
+    {
+        return cut.FindAll(".fl-cfg-picks .mud-chip").Select(c => c.TextContent.Trim()).ToArray();
+    }
+
+    [Fact]
+    [Trait("Verifies", "PROGWID-014")]
+    public async Task SettingsOpenedOnARisePageSuggestAndNameRisesFolders()
+    {
+        GivenLevelsOn(MixEnum.Rise, 18.4, 16.2);
+
+        var cut = RenderOnAPageOf(MixEnum.Rise);
+        await cut.Find(".fl-cfg-anchor button").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(new[] { "S18", "HD16", "S19", "HD17" }, Chips(cut));
+        Assert.Equal(new[] { "Singles", "H. DOUBLE" },
+            cut.FindAll(".folder-picker-types button").Select(b => b.TextContent.Trim()));
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix, null, "S21 D19 S22 D20")]
+    [InlineData(MixEnum.Phoenix2, null, "S15 D14 S16 D15")]
+    [InlineData(MixEnum.RiseArcade, null, "S12 D11 S13 D12")]
+    [InlineData(MixEnum.XX, null, "S21 D19 S22 D20")]
+    [InlineData(MixEnum.Rise, MixEnum.Phoenix2, "S15 D14 S16 D15")]
+    [InlineData(MixEnum.Phoenix, MixEnum.Rise, "S18 HD16 S19 HD17")]
+    [Trait("Verifies", "PROGWID-002")]
+    [Trait("Verifies", "PROGWID-014")]
+    public void SuggestionsReadThePinnedMixOrElseThePages(MixEnum page, MixEnum? pinned, string suggested)
+    {
+        GivenLevelsOn(MixEnum.Phoenix2, 15.2, 14.1);
+        GivenLevelsOn(MixEnum.Rise, 18.4, 16.2);
+        GivenLevelsOn(MixEnum.RiseArcade, 12.9, 11.3);
+
+        Assert.Equal(suggested, string.Join(" ", Chips(RenderOnAPageOf(page, pinned))));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PROGWID-002")]
+    [Trait("Verifies", "PROGWID-014")]
+    public void TheMixSettingOffersFollowAndTheFourMixesTheWidgetRunsOn()
+    {
+        var cut = RenderOnAPageOf(MixEnum.Phoenix);
+
+        Assert.Equal(new MixEnum?[] { null, MixEnum.Phoenix, MixEnum.Phoenix2, MixEnum.Rise, MixEnum.RiseArcade },
+            cut.FindComponents<MudSelectItem<MixEnum?>>().Select(i => i.Instance.Value));
     }
 
     [Fact]

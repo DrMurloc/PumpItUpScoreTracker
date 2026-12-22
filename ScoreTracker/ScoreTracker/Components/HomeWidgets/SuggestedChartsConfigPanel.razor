@@ -102,8 +102,8 @@
         <MudCheckBox T="bool" @bind-Value="_personalized" Label="@L["Personalized"]"/>
     }
 }
-<MudCheckBox T="bool" @bind-Value="_hardmodeOnly" Disabled="!HardmodeAvailable"
-             Label="@L["Hardmode charts only"]"></MudCheckBox>
+<MudCheckBox T="bool" Value="HardmodeAvailable && _hardmodeOnly" ValueChanged="v => _hardmodeOnly = v"
+             Disabled="!HardmodeAvailable" Label="@L["Hardmode charts only"]"></MudCheckBox>
 <MudText Typo="Typo.caption" Class="dash-muted ml-8" Style="margin-top:-6px;display:block">
     @(HardmodeAvailable
         ? L["The rarest slice of every folder — the charts almost nobody holds in a top 50."]
@@ -111,8 +111,10 @@
 </MudText>
 <MudSelect T="MixEnum?" @bind-Value="_mix" Label="@L["Mix"]" Class="mb-3 mt-2">
     <MudSelectItem T="MixEnum?" Value="null">@L["Follow current mix"]</MudSelectItem>
-    <MudSelectItem T="MixEnum?" Value="MixEnum.Phoenix">Phoenix</MudSelectItem>
-    <MudSelectItem T="MixEnum?" Value="MixEnum.Phoenix2">Phoenix 2</MudSelectItem>
+    @foreach (var mix in WidgetRegistry.TryGet("suggested-charts")!.SupportedMixes)
+    {
+        <MudSelectItem T="MixEnum?" Value="@((MixEnum?)mix)">@mix.GetName()</MudSelectItem>
+    }
 </MudSelect>
 <div class="d-flex justify-end gap-2 mt-4">
     <MudButton OnClick="() => OnCancel.InvokeAsync()">@L["Cancel"]</MudButton>

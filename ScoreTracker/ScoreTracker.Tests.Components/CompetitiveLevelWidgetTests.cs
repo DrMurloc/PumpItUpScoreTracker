@@ -45,16 +45,59 @@ public sealed class CompetitiveLevelWidgetTests : ComponentTestBase
             .ReturnsAsync(rows);
     }
 
-    private IRenderedComponent<CompetitiveLevelWidget> Render()
+    private IRenderedComponent<CompetitiveLevelWidget> Render(MixEnum page = MixEnum.Phoenix,
+        params MixEnum[] ticked)
     {
-        var widget = new HomePageWidgetRecord(Guid.NewGuid(), "competitive-level", null, 0, "2x2", "{}", 1);
+        var config = new CompetitiveLevelConfig { Mixes = ticked.Length > 0 ? ticked.ToList() : null };
+        var widget = new HomePageWidgetRecord(Guid.NewGuid(), "competitive-level", null, 0, "2x2",
+            WidgetConfigJson.Write(config), 1);
         return base.Render(builder =>
         {
             builder.OpenComponent<CompetitiveLevelWidget>(0);
             builder.AddAttribute(1, nameof(CompetitiveLevelWidget.Widget), widget);
-            builder.AddAttribute(2, nameof(CompetitiveLevelWidget.EffectiveMix), MixEnum.Phoenix);
+            builder.AddAttribute(2, nameof(CompetitiveLevelWidget.EffectiveMix), page);
             builder.CloseComponent();
         }).FindComponent<CompetitiveLevelWidget>();
+    }
+
+    private static (string? Name, bool Dashed)[] Lines(IRenderedComponent<CompetitiveLevelWidget> cut)
+    {
+        var dashes = cut.FindComponent<ApexCharts.ApexChart<PlayerRatingRecord>>().Instance.Options.Stroke.DashArray;
+        return cut.FindComponents<ApexCharts.ApexPointSeries<PlayerRatingRecord>>()
+            .Select((line, i) => (line.Instance.Name, dashes[i] > 0)).ToArray();
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Rise)]
+    [InlineData(MixEnum.RiseArcade)]
+    [Trait("Verifies", "PROGWID-002")]
+    [Trait("Verifies", "PROGWID-009")]
+    public void AFollowingWidgetDrawsTheRiseMixItsPageShows(MixEnum page)
+    {
+        SetUpHistory((25.9, 27.4), (25.9, 27.6));
+
+        var cut = Render(page);
+
+        Assert.Equal(new (string?, bool)[] { ($"Singles · {page}", false), ($"Doubles · {page}", false) }, Lines(cut));
+        _mediator.Verify(m => m.Send(It.Is<GetPlayerHistoryQuery>(q => q.Mix == page), It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PROGWID-009")]
+    public void ThePagesOwnMixIsSolidAndEveryOtherTickedMixIsDashed()
+    {
+        SetUpHistory((25.9, 27.4), (25.9, 27.6));
+
+        var cut = Render(MixEnum.Rise, MixEnum.Phoenix, MixEnum.Phoenix2, MixEnum.Rise, MixEnum.RiseArcade);
+
+        Assert.Equal(new (string?, bool)[]
+        {
+            ("Singles · Rise", false), ("Doubles · Rise", false),
+            ("Singles · Phoenix", true), ("Doubles · Phoenix", true),
+            ("Singles · Phoenix2", true), ("Doubles · Phoenix2", true),
+            ("Singles · RiseArcade", true), ("Doubles · RiseArcade", true)
+        }, Lines(cut));
     }
 
     [Fact]
