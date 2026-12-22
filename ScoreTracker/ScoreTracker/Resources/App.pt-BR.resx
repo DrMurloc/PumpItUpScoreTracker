@@ -169,8 +169,14 @@
   <data name="(role deleted)" xml:space="preserve">
     <value>(cargo excluído)</value>
   </data>
+  <data name="* 1 R!SE Vol.1 chart isn't listed. It needs a linked RISE account." xml:space="preserve">
+    <value>* 1 chart de R!SE Vol.1 não aparece na lista. Ele precisa de uma conta do RISE vinculada.</value>
+  </data>
   <data name="* Official board data, as of {0}." xml:space="preserve">
     <value>* Dados do placar oficial, em {0}.</value>
+  </data>
+  <data name="* {0} R!SE Vol.1 charts aren't listed. They need a linked RISE account." xml:space="preserve">
+    <value>* {0} charts de R!SE Vol.1 não aparecem na lista. Eles precisam de uma conta do RISE vinculada.</value>
   </data>
   <data name="**#{0}** on {1} {2} Daily Step" xml:space="preserve">
     <value>**#{0}** em {1} {2} Passo Diário</value>
@@ -8889,6 +8895,9 @@
   </data>
   <data name="Show the least matching charts instead" xml:space="preserve">
     <value>Mostrar os charts menos parecidos</value>
+  </data>
+  <data name="Show them" xml:space="preserve">
+    <value>Mostrá-los</value>
   </data>
   <data name="Show translation" xml:space="preserve">
     <value>Ver tradução</value>

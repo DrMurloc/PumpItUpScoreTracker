@@ -1,4 +1,6 @@
+using System.Text.RegularExpressions;
 using Bunit;
+using Bunit.TestDoubles;
 using MediatR;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
@@ -13,6 +15,7 @@ using ScoreTracker.ChartIntelligence.Contracts.Queries;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.PlayerProgress.Contracts.Queries;
 using ScoreTracker.Rivals.Contracts;
 using ScoreTracker.Rivals.Contracts.Queries;
@@ -231,6 +234,198 @@ public sealed class TierListPageTests : ComponentTestBase
         Assert.Equal(pictured, await Pictured(cut));
     }
 
+    [Fact]
+    [Trait("Verifies", "TIERS-027")]
+    [Trait("Verifies", "CHANNEL-015")]
+    public void WithoutTheLinkTheUnplayedOnesAreNotListedAndTheFolderSaysHowManyAndWhy()
+    {
+        var charts = Phoenix2Folder();
+
+        var cut = RenderFolder(MixEnum.Phoenix2, charts, Pass(charts[2], 972_000), Pass(charts[3], 951_000));
+
+        Assert.Equal(new[] { "4NT", "Halcyon" }, Listed(cut));
+        Assert.Contains("50% complete*", cut.Find(".fl-header-line").TextContent);
+        Assert.Equal("* 2 R!SE Vol.1 charts aren't listed. They need a linked RISE account. Show them", Note(cut));
+        Assert.Empty(Chips(cut));
+        Assert.Empty(cut.FindAll(".mud-badge"));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Trait("Verifies", "TIERS-027")]
+    [Trait("Verifies", "CHANNEL-015")]
+    public void ASingleTheyPlayedStaysListedAndProvesNothing(bool broken)
+    {
+        var charts = Phoenix2Folder(ChartType.Single);
+
+        var cut = RenderFolder(MixEnum.Phoenix2, charts, Pass(charts[0], 902_000) with { IsBroken = broken });
+
+        Assert.Equal(new[] { "4NT", "Halcyon", "Skybound" }, Listed(cut));
+        Assert.Equal("* 1 R!SE Vol.1 chart isn't listed. It needs a linked RISE account. Show them", Note(cut));
+    }
+
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData(null, false)]
+    [InlineData("True", null)]
+    [Trait("Verifies", "TIERS-027")]
+    [Trait("Verifies", "CHANNEL-015")]
+    public void WithTheLinkByTheirScoresOrTheirSwitchEveryChartIsListed(string? saved, bool? brokenDouble)
+    {
+        SaveRiseSwitch(saved);
+        var charts = Phoenix2Folder();
+
+        var cut = RenderFolder(MixEnum.Phoenix2, charts,
+            brokenDouble is { } broken ? [Pass(charts[0], 702_000) with { IsBroken = broken }] : []);
+
+        Assert.Equal(4, Listed(cut).Length);
+        AssertNothingIsSaidAboutTheLink(cut);
+    }
+
+    [Fact]
+    [Trait("Verifies", "TIERS-027")]
+    [Trait("Verifies", "CHANNEL-015")]
+    public void ASwitchTurnedOffWinsOverADoubleAndStillHidesNoChartWithAScore()
+    {
+        SaveRiseSwitch("False");
+        var charts = Phoenix2Folder();
+
+        var cut = RenderFolder(MixEnum.Phoenix2, charts, Pass(charts[0], 961_000));
+
+        Assert.Equal(new[] { "4NT", "Halcyon", "Skybound" }, Listed(cut));
+        Assert.StartsWith("* 1 R!SE Vol.1 chart isn't listed.", Note(cut));
+    }
+
+    [Fact]
+    [Trait("Verifies", "TIERS-027")]
+    public async Task ShowThemTurnsTheSwitchOnAndListsThemWithoutLeavingThePage()
+    {
+        var charts = Phoenix2Folder();
+        var cut = RenderFolder(MixEnum.Phoenix2, charts, Pass(charts[2], 972_000));
+        var visited = Services.GetRequiredService<FakeNavigationManager>().History.Count;
+
+        await cut.Find(".fl-note button").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(4, Listed(cut).Length);
+        Assert.Equal(2, cut.FindAll(".rise-mark").Count);
+        AssertNothingIsSaidAboutTheLink(cut);
+        UiSettings.Verify(s => s.SetSetting(RiseLink.SettingKey, "True", It.IsAny<CancellationToken>()), Times.Once);
+        Assert.Equal(visited, Services.GetRequiredService<FakeNavigationManager>().History.Count);
+    }
+
+    [Theory]
+    [InlineData(true, new[] { "Skybound", "The Last Stand" })]
+    [InlineData(false, new[] { "4NT", "Halcyon" })]
+    [Trait("Verifies", "TIERS-027")]
+    [Trait("Verifies", "TIERS-011")]
+    public void TickedOrCrossedTheRiseFilterDecidesAlone(bool ticked, string[] listed)
+    {
+        SaveRiseSwitch("False");
+        RememberRiseFilter(ticked);
+
+        var cut = RenderFolder(MixEnum.Phoenix2, Phoenix2Folder());
+
+        Assert.Equal(listed, Listed(cut));
+        AssertNothingIsSaidAboutTheLink(cut);
+    }
+
+    [Fact]
+    [Trait("Verifies", "TIERS-027")]
+    [Trait("Verifies", "CHANNEL-015")]
+    [Trait("Verifies", "TIERS-019")]
+    public void ASignedOutVisitorIsShownEveryChartAndNoLine()
+    {
+        _signedIn = false;
+
+        var cut = RenderFolder(MixEnum.Phoenix2, Phoenix2Folder());
+
+        Assert.Equal(4, Listed(cut).Length);
+        Assert.Equal(2, cut.FindAll(".rise-mark").Count);
+        AssertNothingIsSaidAboutTheLink(cut);
+        AssertTheSwitchIsNotRead();
+    }
+
+    [Fact]
+    [Trait("Verifies", "TIERS-027")]
+    [Trait("Verifies", "CHANNEL-015")]
+    public async Task TheFolderIsCountedTheSameWhetherThoseChartsAreListedOrNot()
+    {
+        var charts = Phoenix2Folder();
+        var cut = RenderFolder(MixEnum.Phoenix2, charts, Pass(charts[2], 972_000));
+        var line = cut.Find(".fl-header-line").TextContent.Replace("*", string.Empty);
+        var bar = cut.Find(".fl-header .fl-spectrum").ToMarkup();
+        var stats = await FolderStats(cut);
+        Assert.Contains("25% complete", line);
+        Assert.Contains("Pass 1/4", stats);
+        Assert.Contains("You: 1 · similar players average 1.5", stats);
+
+        await cut.Find(".fl-note button").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(line, cut.Find(".fl-header-line").TextContent);
+        Assert.Equal(bar, cut.Find(".fl-header .fl-spectrum").ToMarkup());
+        Assert.Equal(stats, await FolderStats(cut));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DLIMG-013")]
+    [Trait("Verifies", "CHANNEL-015")]
+    public async Task ThePictureLeavesOutWhatThePageDoes()
+    {
+        var charts = Phoenix2Folder(ChartType.Single);
+        var cut = RenderFolder(MixEnum.Phoenix2, charts, Pass(charts[0], 902_000));
+
+        Assert.Equal(new[] { "4NT", "Halcyon", "Skybound" }, await Pictured(cut));
+
+        await cut.Find(".fl-note button").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(4, (await Pictured(cut)).Length);
+    }
+
+    [Fact]
+    [Trait("Verifies", "TIERS-027")]
+    public void TheLineOnlyCountsChartsThatShowThemWouldList()
+    {
+        UiSettings.Setup(s => s.GetSetting(FilterSettingsKey, It.IsAny<CancellationToken>(), It.IsAny<Guid?>()))
+            .ReturnsAsync("""{"Completion":true}""");
+        var charts = Phoenix2Folder();
+
+        var cut = RenderFolder(MixEnum.Phoenix2, charts, Pass(charts[2], 972_000));
+
+        Assert.Equal(new[] { "Halcyon" }, Listed(cut));
+        AssertNothingIsSaidAboutTheLink(cut);
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHANNEL-015")]
+    [Trait("Verifies", "TIERS-017")]
+    public async Task ABrokenRunRecordedOnADoubleBringsTheOthersInAtOnce()
+    {
+        var charts = Phoenix2Folder();
+        var cut = RenderFolder(MixEnum.Phoenix2, charts, Pass(charts[2], 972_000));
+        Assert.Equal(new[] { "4NT", "Halcyon" }, Listed(cut));
+
+        Mediator.Setup(m => m.Send(It.IsAny<GetPhoenixRecordsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { Pass(charts[2], 972_000), Pass(charts[0], 702_000) with { IsBroken = true } });
+        await cut.InvokeAsync(() => cut.FindComponent<ChartDetailsDialog>().Instance.OnScoreRecorded.InvokeAsync());
+
+        Assert.Equal(4, Listed(cut).Length);
+        AssertNothingIsSaidAboutTheLink(cut);
+    }
+
+    [Fact]
+    [Trait("Verifies", "TIERS-011")]
+    public void OnAMixWithoutTheChannelTheSwitchIsNotRead()
+    {
+        RenderFolder(MixEnum.Phoenix, new[]
+        {
+            ChartOn(MixEnum.Phoenix, ChartType.Double, "Halcyon", Channel.KPop),
+            ChartOn(MixEnum.Phoenix, ChartType.Double, "Altale")
+        });
+
+        AssertTheSwitchIsNotRead();
+    }
+
     private async Task<string[]> LampsOf(MixEnum mix, ChartType type)
     {
         var charts = new[] { ChartOn(mix, type, "First"), ChartOn(mix, type, "Second") };
@@ -245,15 +440,45 @@ public sealed class TierListPageTests : ComponentTestBase
             .Select(l => $"{l.Children[0].TextContent.Trim()} {l.Children[1].TextContent.Trim()}").ToArray();
     }
 
-    private static Chart[] Phoenix2Folder()
+    private static Chart[] Phoenix2Folder(ChartType type = ChartType.Double)
     {
         return new[]
         {
-            ChartOn(MixEnum.Phoenix2, ChartType.Double, "Skybound", Channel.RiseVol1),
-            ChartOn(MixEnum.Phoenix2, ChartType.Double, "The Last Stand", Channel.RiseVol1),
-            ChartOn(MixEnum.Phoenix2, ChartType.Double, "Halcyon", Channel.Original),
-            ChartOn(MixEnum.Phoenix2, ChartType.Double, "4NT")
+            ChartOn(MixEnum.Phoenix2, type, "Skybound", Channel.RiseVol1),
+            ChartOn(MixEnum.Phoenix2, type, "The Last Stand", Channel.RiseVol1),
+            ChartOn(MixEnum.Phoenix2, type, "Halcyon", Channel.Original),
+            ChartOn(MixEnum.Phoenix2, type, "4NT")
         };
+    }
+
+    private void SaveRiseSwitch(string? saved)
+    {
+        UiSettings.Setup(s => s.GetSetting(RiseLink.SettingKey, It.IsAny<CancellationToken>(), It.IsAny<Guid?>()))
+            .ReturnsAsync(saved);
+    }
+
+    private void AssertTheSwitchIsNotRead()
+    {
+        UiSettings.Verify(s => s.GetSetting(RiseLink.SettingKey, It.IsAny<CancellationToken>(), It.IsAny<Guid?>()),
+            Times.Never);
+    }
+
+    private static void AssertNothingIsSaidAboutTheLink(IRenderedComponent<ChartSkills> cut)
+    {
+        Assert.Empty(cut.FindAll(".fl-star"));
+        Assert.Empty(cut.FindAll(".fl-note"));
+    }
+
+    private static string Note(IRenderedComponent<ChartSkills> cut)
+    {
+        return Regex.Replace(cut.Find(".fl-note").TextContent, @"\s+", " ").Trim();
+    }
+
+    private static async Task<string> FolderStats(IRenderedComponent<ChartSkills> cut)
+    {
+        var lamps = string.Join(", ", await Lamps(cut));
+        var passes = string.Join(", ", cut.FindAll(".tier-cohort-bar").Select(b => b.TextContent.Trim()));
+        return $"{lamps} | {passes}";
     }
 
     private void RememberRiseFilter(bool? ticked)
@@ -351,9 +576,10 @@ public sealed class TierListPageTests : ComponentTestBase
             .ReturnsAsync(new HashSet<Guid>());
 
         this.RenderInteractive();
-        Services.GetRequiredService<NavigationManager>().NavigateTo("/TierLists/Double/24?TierListType=Score");
+        var folder = charts[0].Type.Category().ToString();
+        Services.GetRequiredService<NavigationManager>().NavigateTo($"/TierLists/{folder}/24?TierListType=Score");
         return RenderComponent<ChartSkills>(page => page
-            .Add(p => p.ChartTypeRoute, "Double")
+            .Add(p => p.ChartTypeRoute, folder)
             .Add(p => p.LevelRoute, 24));
     }
 

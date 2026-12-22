@@ -169,8 +169,14 @@
   <data name="(role deleted)" xml:space="preserve">
     <value>（ロール削除済み）</value>
   </data>
+  <data name="* 1 R!SE Vol.1 chart isn't listed. It needs a linked RISE account." xml:space="preserve">
+    <value>* R!SE Vol.1の譜面1件は表示されていません。RISEアカウントの連携が必要です。</value>
+  </data>
   <data name="* Official board data, as of {0}." xml:space="preserve">
     <value>* 公式ボードのデータ（{0} 時点）。</value>
+  </data>
+  <data name="* {0} R!SE Vol.1 charts aren't listed. They need a linked RISE account." xml:space="preserve">
+    <value>* R!SE Vol.1の譜面{0}件は表示されていません。RISEアカウントの連携が必要です。</value>
   </data>
   <data name="**#{0}** on {1} {2} Daily Step" xml:space="preserve">
     <value>デイリーステップ {1} {2} で **#{0}**</value>
@@ -8941,6 +8947,9 @@
   </data>
   <data name="Show the least matching charts instead" xml:space="preserve">
     <value>最も似ていない譜面を表示</value>
+  </data>
+  <data name="Show them" xml:space="preserve">
+    <value>表示する</value>
   </data>
   <data name="Show translation" xml:space="preserve">
     <value>翻訳を表示</value>

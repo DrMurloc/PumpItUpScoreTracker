@@ -260,6 +260,7 @@ else
     <TitleProgressPointer Show="_hasTitleProgress"></TitleProgressPointer>
     @if (_folderLevel is { Size: > 0 })
     {
+        var notListed = LeftOutWithoutRiseLink;
         <div class="fl-header">
             <div class="fl-header-line">
                 @if (_folderLevel.IsLamped)
@@ -268,7 +269,12 @@ else
                 }
                 else
                 {
-                    <span>@L["{0}% complete", _folderLevel.CompletionPercent]</span>
+                    <span>
+                        @L["{0}% complete", _folderLevel.CompletionPercent]@if (notListed > 0)
+                        {
+                            <span class="fl-star">*</span>
+                        }
+                    </span>
                 }
                 @if (_folderLevel.Grade != null)
                 {
@@ -281,6 +287,15 @@ else
             <FolderSpectrum GradesDescending="_folderGrades" Size="_folderLevel.Size"
                             Height="FolderSpectrumSize.Chunky"></FolderSpectrum>
         </div>
+        @if (notListed > 0)
+        {
+            <p class="fl-note">
+                @(notListed == 1
+                    ? L["* 1 R!SE Vol.1 chart isn't listed. It needs a linked RISE account."]
+                    : L["* {0} R!SE Vol.1 charts aren't listed. They need a linked RISE account.", notListed])
+                <button type="button" @onclick="ShowChartsThatNeedRiseLink">@L["Show them"]</button>
+            </p>
+        }
     }
     <div class="tier-content-bar">
         @if (CurrentUser.IsLoggedIn)
@@ -1482,7 +1497,27 @@ else
         }
     }
 
-    private bool ShouldChartShow(SongTierListEntry entry)
+    private bool? _riseLinkChoice;
+    private bool _lacksRiseLink;
+
+    private bool IsLeftOutWithoutRiseLink(Guid chartId) =>
+        _lacksRiseLink && RiseFilter == null && RiseLink.LeavesOut(_charts[chartId], _scores.ContainsKey(chartId));
+
+    private int LeftOutWithoutRiseLink => _isLoading
+        ? 0
+        : _finalEntries.Count(e => IsLeftOutWithoutRiseLink(e.ChartId) && PassesFilters(e));
+
+    private async Task ShowChartsThatNeedRiseLink()
+    {
+        _riseLinkChoice = true;
+        _lacksRiseLink = false;
+        await UiSettings.SetSetting(RiseLink.SettingKey, true.ToString());
+    }
+
+    private bool ShouldChartShow(SongTierListEntry entry) =>
+        PassesFilters(entry) && !IsLeftOutWithoutRiseLink(entry.ChartId);
+
+    private bool PassesFilters(SongTierListEntry entry)
     {
         var score = _scores.TryGetValue(entry.ChartId, out var scr) ? scr : null;
         if (_settings.MinLetterGrade != null && (score?.Score == null || score.Score.Value.LetterGradeFor(_currentMix) < _settings.MinLetterGrade))
@@ -1819,6 +1854,8 @@ else
             .Where(c => c.Level == _level && c.Type.Category() == _folder)
             .ToDictionary(c => c.Id);
         _folderScores = _scores.Where(kv => _charts.ContainsKey(kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value);
+        _lacksRiseLink = CurrentUser.IsLoggedIn && _offersRiseChannel &&
+                         !RiseLink.IsLinked(_riseLinkChoice, _scores.Values, _allCharts);
 
         _identity = await Mediator.Send(new GetChartIdentityQuery(_charts.Keys.ToArray(), _currentMix),
             cancellationToken);
@@ -2349,6 +2386,9 @@ else
 
         _allCharts = (await chartsTask).ToDictionary(c => c.Id);
         _offersRiseChannel = _allCharts.Values.Any(c => c.Song.Channel.NeedsRiseLink());
+        var riseLinkSettingTask = CurrentUser.IsLoggedIn && _offersRiseChannel
+            ? UiSettings.GetSetting(RiseLink.SettingKey)
+            : Task.FromResult<string?>(null);
         _scoringLevels = await scoringLevelsTask;
         _titleProgress = (await titleProgressTask).ToArray();
 
@@ -2358,6 +2398,7 @@ else
             _settings = JsonSerializer.Deserialize<FilterSettings>(settingsString) ?? new FilterSettings();
         }
 
+        _riseLinkChoice = RiseLink.Choice(await riseLinkSettingTask);
         _showAge = bool.TryParse(await showAgeSettingTask, out var showAge) && showAge;
         _density = Enum.TryParse<UiDensity>(await densitySettingTask, out var density) ? density :
             bool.TryParse(await legacyTextViewTask, out var legacyTextView) && legacyTextView

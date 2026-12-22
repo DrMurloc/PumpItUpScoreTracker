@@ -10620,6 +10620,29 @@ button.chart-card-art {
     margin: 0 4px;
 }
 
+.fl-star {
+    margin-left: 1px;
+    color: var(--mix-primary);
+    font-weight: 700;
+}
+
+.fl-note {
+    margin: -6px 0 8px;
+    color: var(--mix-ink-muted);
+    font-size: .875rem;
+}
+
+.fl-note button {
+    padding: 4px 6px;
+    border: 0;
+    background: none;
+    color: var(--mix-primary);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
 .dash-fl-hero {
     height: 100%;
     display: flex;

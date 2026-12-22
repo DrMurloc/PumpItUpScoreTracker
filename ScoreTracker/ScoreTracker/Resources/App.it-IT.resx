@@ -169,8 +169,14 @@
   <data name="(role deleted)" xml:space="preserve">
     <value>(ruolo eliminato)</value>
   </data>
+  <data name="* 1 R!SE Vol.1 chart isn't listed. It needs a linked RISE account." xml:space="preserve">
+    <value>* 1 chart di R!SE Vol.1 non è elencato. Richiede un account RISE collegato.</value>
+  </data>
   <data name="* Official board data, as of {0}." xml:space="preserve">
     <value>* Dati della classifica ufficiale, al {0}.</value>
+  </data>
+  <data name="* {0} R!SE Vol.1 charts aren't listed. They need a linked RISE account." xml:space="preserve">
+    <value>* {0} chart di R!SE Vol.1 non sono elencati. Richiedono un account RISE collegato.</value>
   </data>
   <data name="**#{0}** on {1} {2} Daily Step" xml:space="preserve">
     <value>**#{0}** su {1} {2} Passo Giornaliero</value>
@@ -8941,6 +8947,9 @@
   </data>
   <data name="Show the least matching charts instead" xml:space="preserve">
     <value>Mostra le chart meno somiglianti</value>
+  </data>
+  <data name="Show them" xml:space="preserve">
+    <value>Mostrali</value>
   </data>
   <data name="Show translation" xml:space="preserve">
     <value>Mostra traduzione</value>

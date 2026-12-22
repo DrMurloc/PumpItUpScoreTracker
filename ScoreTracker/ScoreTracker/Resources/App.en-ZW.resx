@@ -169,8 +169,14 @@
   <data name="(role deleted)" xml:space="preserve">
     <value>(roglub glubgrob)</value>
   </data>
+  <data name="* 1 R!SE Vol.1 chart isn't listed. It needs a linked RISE account." xml:space="preserve">
+    <value>* 1 R!SE Glr.1 murgl bo grog. Ug grolm a grorpglgro RISE grgl.</value>
+  </data>
   <data name="* Official board data, as of {0}." xml:space="preserve">
     <value>* Urgmrmurg mrglblarg glorgmurg, mrp {0}.</value>
+  </data>
+  <data name="* {0} R!SE Vol.1 charts aren't listed. They need a linked RISE account." xml:space="preserve">
+    <value>* {0} R!SE Glr.1 murgl bo grog. Gro grolm a grorpglgro RISE grgl.</value>
   </data>
   <data name="**#{0}** on {1} {2} Daily Step" xml:space="preserve">
     <value>**#{0}** lurg {1} {2} Gromorg Glorgmagl</value>
@@ -8941,6 +8947,9 @@
   </data>
   <data name="Show the least matching charts instead" xml:space="preserve">
     <value>Romorg mrp mggl grrglarglblarg murgl grrglmurpblgrl</value>
+  </data>
+  <data name="Show them" xml:space="preserve">
+    <value>Romorg grglblarg</value>
   </data>
   <data name="Show translation" xml:space="preserve">
     <value>Romorg blubmurm</value>

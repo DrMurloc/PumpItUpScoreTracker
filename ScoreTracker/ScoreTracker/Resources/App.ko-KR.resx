@@ -169,8 +169,14 @@
   <data name="(role deleted)" xml:space="preserve">
     <value>(역할 삭제됨)</value>
   </data>
+  <data name="* 1 R!SE Vol.1 chart isn't listed. It needs a linked RISE account." xml:space="preserve">
+    <value>* R!SE Vol.1 채보 1개가 표시되지 않습니다. 연결된 RISE 계정이 필요합니다.</value>
+  </data>
   <data name="* Official board data, as of {0}." xml:space="preserve">
     <value>* 공식 보드 데이터, {0} 기준.</value>
+  </data>
+  <data name="* {0} R!SE Vol.1 charts aren't listed. They need a linked RISE account." xml:space="preserve">
+    <value>* R!SE Vol.1 채보 {0}개가 표시되지 않습니다. 연결된 RISE 계정이 필요합니다.</value>
   </data>
   <data name="**#{0}** on {1} {2} Daily Step" xml:space="preserve">
     <value>데일리 스텝 {1} {2} **#{0}**</value>
@@ -8889,6 +8895,9 @@
   </data>
   <data name="Show the least matching charts instead" xml:space="preserve">
     <value>가장 안 닮은 채보 보기</value>
+  </data>
+  <data name="Show them" xml:space="preserve">
+    <value>표시하기</value>
   </data>
   <data name="Show translation" xml:space="preserve">
     <value>번역 보기</value>
