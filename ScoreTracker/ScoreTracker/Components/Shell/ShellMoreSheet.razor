@@ -1,7 +1,10 @@
 @namespace ScoreTracker.Web.Components
+@using ScoreTracker.Domain.Models
 @using ScoreTracker.PlayerProgress.Contracts
 @using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.Web.Components.Leaderboards
 @using ScoreTracker.Web.Services
+@inject FeatureGate Features
 
 <div class="more-sheet-scrim" data-sheet-scrim></div>
 <div class="more-sheet shell-mobile-only" data-more-sheet aria-hidden="true">
@@ -72,7 +75,7 @@
                 </div>
             </div>
 
-            @if (Model.CurrentMix.HasOfficialBoards())
+            @if (Features.IsOn(FeatureToggle.Leaderboards) || Model.CurrentMix.HasOfficialBoards())
             {
                 <div class="more-group" data-more-group>
                     <div class="more-group-head" data-more-group-head>
@@ -81,11 +84,18 @@
                         <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" Class="more-group-chevron"></MudIcon>
                     </div>
                     <div class="more-group-body">
-                        <ShellMenuItem Href="/OfficialLeaderboards" Icon="@Icons.Material.Filled.Whatshot">@L["This Week"]</ShellMenuItem>
-                        <ShellMenuItem Href="/OfficialLeaderboards/Rankings" Icon="@Icons.Material.Filled.Leaderboard">@L["Rankings"]</ShellMenuItem>
-                        <ShellMenuItem Href="/OfficialLeaderboards/Players" Icon="@Icons.Material.Filled.PersonSearch">@L["Players"]</ShellMenuItem>
-                        <ShellMenuItem Href="/OfficialLeaderboards/Popularity" Icon="@Icons.Material.Filled.TrendingUp">@L["Popularity"]</ShellMenuItem>
-                        <ShellMenuItem Href="/OfficialLeaderboards/WhatItTakes" Icon="@Icons.Material.Filled.Stairs">@L["What It Takes"]</ShellMenuItem>
+                        @if (Features.IsOn(FeatureToggle.Leaderboards))
+                        {
+                            <LeaderboardsMenu Mix="Model.CurrentMix"/>
+                        }
+                        @if (Model.CurrentMix.HasOfficialBoards())
+                        {
+                            <ShellMenuItem Href="/OfficialLeaderboards" Icon="@Icons.Material.Filled.Whatshot">@L["This Week"]</ShellMenuItem>
+                            <ShellMenuItem Href="/OfficialLeaderboards/Rankings" Icon="@Icons.Material.Filled.Leaderboard">@L["Rankings"]</ShellMenuItem>
+                            <ShellMenuItem Href="/OfficialLeaderboards/Players" Icon="@Icons.Material.Filled.PersonSearch">@L["Players"]</ShellMenuItem>
+                            <ShellMenuItem Href="/OfficialLeaderboards/Popularity" Icon="@Icons.Material.Filled.TrendingUp">@L["Popularity"]</ShellMenuItem>
+                            <ShellMenuItem Href="/OfficialLeaderboards/WhatItTakes" Icon="@Icons.Material.Filled.Stairs">@L["What It Takes"]</ShellMenuItem>
+                        }
                     </div>
                 </div>
             }

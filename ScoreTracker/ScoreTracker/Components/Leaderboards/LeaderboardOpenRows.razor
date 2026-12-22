@@ -1,0 +1,52 @@
+@namespace ScoreTracker.Web.Components.Leaderboards
+@using ScoreTracker.Leaderboards.Contracts
+@using ScoreTracker.SharedKernel.Enums
+@implements IDisposable
+@inject IJSRuntime JS
+
+@foreach (var userId in _open)
+{
+    <div class="olb-rank-expand lb-open" id="@($"open-{userId}")" @key="userId">
+        <LeaderboardTopCharts Mix="Mix" Board="Board" UserId="userId" OnOpenChart="OpenChart"/>
+    </div>
+}
+
+<ChartDetailsDialog @bind-Visible="_detailsOpen" Chart="_details" Mix="Mix"/>
+
+@code {
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] [EditorRequired] public LeaderboardKind Board { get; set; }
+
+    private readonly List<Guid> _open = new();
+    private DotNetObjectReference<LeaderboardOpenRows>? _self;
+    private Chart? _details;
+    private bool _detailsOpen;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _self = DotNetObjectReference.Create(this);
+        await JS.InvokeVoidAsync("openRows.register", _self);
+    }
+
+    [JSInvokable]
+    public bool Toggle(Guid userId)
+    {
+        var opens = !_open.Remove(userId);
+        if (opens) _open.Add(userId);
+        StateHasChanged();
+        return opens;
+    }
+
+    private void OpenChart(Chart chart)
+    {
+        _details = chart;
+        _detailsOpen = true;
+    }
+
+    public void Dispose()
+    {
+        _self?.Dispose();
+    }
+}

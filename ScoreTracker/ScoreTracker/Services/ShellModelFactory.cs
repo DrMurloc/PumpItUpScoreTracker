@@ -58,6 +58,7 @@ public sealed class ShellModelFactory
         var themeMix = loggedIn
             ? MixThemes.ResolveThemeMix(Setting(settings, MixThemes.OverrideSettingKey), currentMix)
             : currentMix;
+        _shell.ThemeMix = themeMix;
 
         return _built = new ShellViewModel(
             loggedIn,

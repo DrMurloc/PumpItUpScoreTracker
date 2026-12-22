@@ -1,6 +1,14 @@
 @namespace ScoreTracker.Web.Components
+@using ScoreTracker.Web.Services.Theming
 
-<b>@Rank</b>
+@if (FieldSize is { } field)
+{
+    <b style="@ThemeScales.PlaceStyle(Rank, field)">#@Rank</b>
+}
+else
+{
+    <b>@Rank</b>
+}
 @if (PreviousRank != null && PreviousRank != Rank)
 {
     var delta = PreviousRank.Value - Rank;
@@ -12,4 +20,6 @@
 @code {
     [Parameter] public int Rank { get; set; }
     [Parameter] public int? PreviousRank { get; set; }
+
+    [Parameter] public int? FieldSize { get; set; }
 }

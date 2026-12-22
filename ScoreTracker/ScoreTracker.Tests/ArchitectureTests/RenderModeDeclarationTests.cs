@@ -24,6 +24,7 @@ public sealed class RenderModeDeclarationTests
         "NotFound.razor",
         "NotFoundCatchAll.razor",
         "Competition/WeeklyCharts.razor",
+        "Leaderboards/Rankings.razor",
         "Tools/PumbilityCalculator.razor",
         "Tools/PhoenixCalculator.razor",
         "Competition/MarchOfMurlocs/Season.razor",

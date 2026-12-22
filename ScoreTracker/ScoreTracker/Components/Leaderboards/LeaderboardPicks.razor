@@ -1,0 +1,18 @@
+@namespace ScoreTracker.Web.Components.Leaderboards
+
+<div class="lb-seg" role="group" aria-label="@Label">
+    @foreach (var pick in Picks)
+    {
+        <MudButton Href="@pick.Href" Size="Size.Small" Color="Color.Primary"
+                   Variant="@(pick.IsPicked ? Variant.Filled : Variant.Outlined)"
+                   aria-current="@(pick.IsPicked ? "true" : null)">@pick.Name</MudButton>
+    }
+</div>
+
+@code {
+    public sealed record Pick(string Name, string Href, bool IsPicked);
+
+    [Parameter] [EditorRequired] public string Label { get; set; } = string.Empty;
+
+    [Parameter] [EditorRequired] public IReadOnlyList<Pick> Picks { get; set; } = Array.Empty<Pick>();
+}
