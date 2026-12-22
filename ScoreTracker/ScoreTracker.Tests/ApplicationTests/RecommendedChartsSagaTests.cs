@@ -80,6 +80,132 @@ public sealed class RecommendedChartsSagaTests
         Assert.DoesNotContain(result, r => r.ChartId == pgChart.Id);
     }
 
+    [Theory]
+    [InlineData(MixEnum.Phoenix, 995_000, 994_999)]
+    [InlineData(MixEnum.Phoenix2, 995_000, 994_999)]
+    [InlineData(MixEnum.Rise, 991_500, 989_900)]
+    [InlineData(MixEnum.RiseArcade, 995_000, 994_999)]
+    [Trait("Verifies", "SUGGEST-009")]
+    public async Task PushPGsTakesScoresAtTheMixsHighestGrade(MixEnum mix, int highestGrade, int gradeBelow)
+    {
+        var close = new ChartBuilder().WithMix(mix).WithType(ChartType.Single).WithLevel(20).Build();
+        var notYet = new ChartBuilder().WithMix(mix).WithType(ChartType.Single).WithLevel(20).Build();
+        var ctx = new RecommendedChartsContext(mix: mix)
+            .WithCharts(close, notYet)
+            .WithScores(Score(close.Id, highestGrade), Score(notYet.Id, gradeBelow));
+
+        var result = (await ctx.Saga.Handle(new GetRecommendedChartsQuery(ChartType: null, LevelOffset: 0, mix,
+                Categories: new HashSet<RecommendationCategory> { RecommendationCategory.PushPGs }),
+            CancellationToken.None)).ToArray();
+
+        Assert.Equal(close.Id, Assert.Single(result).ChartId);
+    }
+
+    [Theory]
+    [MemberData(nameof(OwnDoubles))]
+    [Trait("Verifies", "SUGGEST-005")]
+    [Trait("Verifies", "SUGGEST-011")]
+    [Trait("Verifies", "SUGGEST-016")]
+    public async Task DoublesAreTheMixsOwnDoublesInEveryCategory(MixEnum mix, ChartType doubles)
+    {
+        var ctx = PicksInEveryCategory(mix, doubles);
+
+        var all = await ctx.Picks(chartType: null);
+        var doublesOnly = await ctx.Picks(ChartType.Double);
+
+        Assert.All(EveryCategory, category =>
+        {
+            Assert.Equal(new[] { ChartType.Single, doubles }, all[category].Distinct().Order());
+            Assert.Equal(new[] { doubles }, doublesOnly[category].Distinct());
+        });
+    }
+
+    [Theory]
+    [MemberData(nameof(OwnDoubles))]
+    [Trait("Verifies", "SUGGEST-010")]
+    public async Task ImproveTop50DrawsThreeSinglesAndThreeOfTheMixsOwnDoubles(MixEnum mix, ChartType doubles)
+    {
+        var charts = Enumerable.Range(0, 5).SelectMany(_ => new[] { ChartType.Single, doubles })
+            .Select(type => new ChartBuilder().WithMix(mix).WithType(type).WithLevel(20).Build()).ToArray();
+        var ctx = new RecommendedChartsContext(mix: mix)
+            .WithCharts(charts)
+            .WithCompetitivePoolsOf(charts);
+
+        var all = await ctx.Picks(chartType: null);
+        var doublesOnly = await ctx.Picks(ChartType.Double);
+
+        Assert.Equal(new[] { ChartType.Single, ChartType.Single, ChartType.Single, doubles, doubles, doubles },
+            all[RecommendationCategories.ImproveTop50]);
+        Assert.Equal(Enumerable.Repeat(doubles, 5), doublesOnly[RecommendationCategories.ImproveTop50]);
+    }
+
+    [Theory]
+    [MemberData(nameof(OwnDoubles))]
+    [Trait("Verifies", "SUGGEST-014")]
+    public async Task HotStreakFallsBackToTheMixsOwnDoublesToo(MixEnum mix, ChartType doubles)
+    {
+        var seed = new ChartBuilder().WithMix(mix).WithType(doubles).WithLevel(20).Build();
+        var match = new ChartBuilder().WithMix(mix).WithType(doubles).WithLevel(20).Build();
+        var ctx = new RecommendedChartsContext(mix: mix)
+            .WithCharts(seed, match)
+            .WithCompetitivePoolsOf(seed)
+            .WithSimilar(seed.Id, Edge(match.Id, 0.8));
+
+        var result = (await ctx.Saga.Handle(new GetRecommendedChartsQuery(ChartType: null, LevelOffset: 0, mix,
+                Categories: HotStreakOnly, HotStreak: new HotStreakOptions(PeerPercentile: 0)),
+            CancellationToken.None)).ToArray();
+
+        var rec = Assert.Single(result);
+        Assert.Equal(match.Id, rec.ChartId);
+        Assert.True(rec.SeedIsFallback);
+    }
+
+    public static TheoryData<MixEnum, ChartType> OwnDoubles => new()
+    {
+        { MixEnum.Phoenix, ChartType.Double },
+        { MixEnum.Phoenix2, ChartType.Double },
+        { MixEnum.Rise, ChartType.HalfDouble },
+        { MixEnum.RiseArcade, ChartType.Double }
+    };
+
+    private static readonly string[] EveryCategory =
+    {
+        RecommendationCategories.PushPGs, RecommendationCategories.ImproveTop50,
+        RecommendationCategories.RevisitOldScores, RecommendationCategories.FillScores,
+        RecommendationCategories.PushPumbility, RecommendationCategories.HotStreak
+    };
+
+    private static RecommendedChartsContext PicksInEveryCategory(MixEnum mix, ChartType doubles)
+    {
+        var types = new[] { ChartType.Single, doubles };
+        Chart[] OneOfEach(int level) => types
+            .Select(type => new ChartBuilder().WithMix(mix).WithType(type).WithLevel(level).Build()).ToArray();
+        var nearlyPerfect = OneOfEach(20);
+        var weak = OneOfEach(18);
+        var unpassed = OneOfEach(19);
+        var ctx = new RecommendedChartsContext(mix: mix)
+            .WithCompetitiveLevel(20)
+            .WithCharts(nearlyPerfect.Concat(weak).Concat(unpassed).ToArray())
+            .WithScores(nearlyPerfect.Select(c => Score(c.Id, 999_000))
+                .Concat(weak.Select(c => Score(c.Id, 930_000))).ToArray())
+            .WithCompetitivePoolsOf(nearlyPerfect.Concat(weak).ToArray())
+            .WithPumbilityGains(unpassed.Select(c => (c.Id, 40.0)).ToArray())
+            .WithHighlights(nearlyPerfect.Select(c => Improver(c.Id, daysAgo: 2)).ToArray());
+        ctx.Mediator.Setup(m => m.Send(It.IsAny<GetTierListQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(unpassed.Select(c => new SongTierListEntry("Pass Count", c.Id, TierListCategory.Easy, 0)));
+        for (var i = 0; i < types.Length; i++)
+        {
+            var type = types[i];
+            ctx.WithSimilar(nearlyPerfect[i].Id, Edge(unpassed[i].Id, 0.8));
+            ctx.Mediator.Setup(m => m.Send(It.Is<GetMyRelativeTierListQuery>(q =>
+                        q.ChartType == type && (int)q.Level == 18 && q.Mix == mix), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new[]
+                    { new SongTierListEntry("My Relative Scores", weak[i].Id, TierListCategory.Underrated, 0) });
+        }
+
+        return ctx;
+    }
+
     [Fact]
     [Trait("Verifies", "SUGGEST-021")]
     public async Task GetRecommendedChartsExcludesPushPGsChartsThatHaveShouldHideFeedback()
@@ -780,15 +906,19 @@ public sealed class RecommendedChartsSagaTests
         public Mock<IHardmodeChartReader> HardmodeCharts { get; } = new();
         public RecommendedChartsSaga Saga { get; }
 
-        public RecommendedChartsContext(Guid? currentUserId = null)
+        private readonly MixEnum _mix;
+        private Chart[] _charts = Array.Empty<Chart>();
+
+        public RecommendedChartsContext(Guid? currentUserId = null, MixEnum mix = MixEnum.Phoenix)
         {
+            _mix = mix;
             var userId = currentUserId ?? Guid.NewGuid();
             CurrentUser.SetupGet(u => u.User).Returns(new UserBuilder().WithId(userId).Build());
-            Stats.Setup(s => s.GetStats(MixEnum.Phoenix, userId, It.IsAny<CancellationToken>())).ReturnsAsync(ZeroStats(userId));
+            Stats.Setup(s => s.GetStats(mix, userId, It.IsAny<CancellationToken>())).ReturnsAsync(ZeroStats(userId));
             Random.Setup(r => r.Next(It.IsAny<int>())).Returns(0);
             Mediator.Setup(m => m.Send(It.IsAny<GetTitleProgressQuery>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new[] { OneTitle() });
-            Scores.Setup(s => s.GetBestScores(MixEnum.Phoenix, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            Scores.Setup(s => s.GetBestScores(mix, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(Array.Empty<RecordedPhoenixScore>());
             Mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(Array.Empty<Chart>());
@@ -802,7 +932,7 @@ public sealed class RecommendedChartsSagaTests
                 .ReturnsAsync(EmptyProjection());
             Users.Setup(u => u.GetFeedback(userId, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(Array.Empty<SuggestionFeedbackRecord>());
-            Weekly.Setup(w => w.GetWeeklyCharts(MixEnum.Phoenix, It.IsAny<CancellationToken>()))
+            Weekly.Setup(w => w.GetWeeklyCharts(mix, It.IsAny<CancellationToken>()))
                 .ReturnsAsync(Array.Empty<WeeklyTournamentChart>());
             Highlights.Setup(h => h.GetNewestHighlights(It.IsAny<MixEnum>(), It.IsAny<Guid>(),
                     It.IsAny<HighlightFlags>(), It.IsAny<DateTimeOffset?>(), It.IsAny<int>(),
@@ -833,8 +963,18 @@ public sealed class RecommendedChartsSagaTests
             return this;
         }
 
+        public async Task<ILookup<string, ChartType>> Picks(ChartType? chartType)
+        {
+            var typeOf = _charts.ToDictionary(c => c.Id, c => c.Type);
+            var categories = Enum.GetValues<RecommendationCategory>().ToHashSet();
+            return (await Saga.Handle(new GetRecommendedChartsQuery(chartType, LevelOffset: 0, _mix, categories,
+                    HotStreak: new HotStreakOptions(PeerPercentile: 0)), CancellationToken.None))
+                .ToLookup(r => (string)r.Category, r => typeOf[r.ChartId]);
+        }
+
         public RecommendedChartsContext WithCharts(params Chart[] charts)
         {
+            _charts = charts;
             Mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(charts);
             return this;
@@ -842,7 +982,7 @@ public sealed class RecommendedChartsSagaTests
 
         public RecommendedChartsContext WithScores(params RecordedPhoenixScore[] scores)
         {
-            Scores.Setup(s => s.GetBestScores(MixEnum.Phoenix, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            Scores.Setup(s => s.GetBestScores(_mix, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(scores);
             return this;
         }
@@ -900,9 +1040,18 @@ public sealed class RecommendedChartsSagaTests
             return this;
         }
 
+        public RecommendedChartsContext WithCompetitivePoolsOf(params Chart[] charts)
+        {
+            foreach (var pool in charts.GroupBy(c => c.Type))
+                Mediator.Setup(m => m.Send(It.Is<GetTop50CompetitiveQuery>(q => q.ChartType == pool.Key),
+                        It.IsAny<CancellationToken>()))
+                    .ReturnsAsync(pool.Select(c => Score(c.Id, 960_000)).ToArray());
+            return this;
+        }
+
         public RecommendedChartsContext WithCompetitiveLevel(double level)
         {
-            Stats.Setup(s => s.GetStats(MixEnum.Phoenix, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            Stats.Setup(s => s.GetStats(_mix, It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(new PlayerStatsRecord(Guid.NewGuid(), TotalRating: 0, HighestLevel: 1,
                     ClearCount: 0, CoOpRating: 0, CoOpScore: 0, SkillRating: 0, SkillScore: 0,
                     SkillLevel: 0, SinglesRating: 0, SinglesScore: 0, SinglesLevel: 0,

@@ -1,9 +1,18 @@
+using MassTransit;
 using MediatR;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using ScoreTracker.Catalog.Infrastructure;
+using ScoreTracker.CompositionRoot;
+using ScoreTracker.Data.Configuration;
+using ScoreTracker.Data.Persistence;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.Domain.Services;
+using ScoreTracker.Domain.Services.Contracts;
+using ScoreTracker.PlayerProgress.Contracts;
+using ScoreTracker.PlayerProgress.Contracts.Queries;
 using ScoreTracker.ScoreLedger.Infrastructure;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.ValueTypes;
@@ -106,6 +115,42 @@ public sealed class GhostChartTests : IAsyncLifetime
         Assert.Equal(1, await scores.GetClearCount(MixEnum.Phoenix, _userId, ChartType.Single, 20, none));
         Assert.Equal(1, Assert.Single(await new EFScorePopulationRepository(_fixture.DbContextFactory)
             .GetPopulationByLevel(MixEnum.Phoenix, none)).Total);
+    }
+
+    [Fact]
+    [Trait("Verifies", "GHOST-002")]
+    public async Task AScoreOnAGhostIsNeverSuggestedAndStopsNoSuggestion()
+    {
+        await _seed.AddToMixAsync(_ordinary, MixIds.For(MixEnum.Rise), 20);
+        await _seed.AddToMixAsync(_ghost, MixIds.For(MixEnum.Rise), 23, isGhost: true);
+        foreach (var chartId in new[] { _ordinary, _ghost })
+            await Records().UpdateBestAttempt(MixEnum.Rise, _userId, new RecordedPhoenixScore(chartId,
+                PhoenixScore.From(991_500), null, IsBroken: false, RecordedAt));
+        await using var services = Services();
+
+        var suggested = (await services.GetRequiredService<IMediator>().Send(new GetRecommendedChartsQuery(
+            ChartType: null, LevelOffset: 0, MixEnum.Rise,
+            Enum.GetValues<RecommendationCategory>().ToHashSet()))).ToArray();
+
+        Assert.Contains(suggested, s => (string)s.Category == RecommendationCategories.PushPGs);
+        Assert.Contains(suggested, s => (string)s.Category == RecommendationCategories.ImproveTop50);
+        Assert.All(suggested, s => Assert.Equal(_ordinary, s.ChartId));
+    }
+
+    private ServiceProvider Services()
+    {
+        var player = new User(_userId, "PlayerOne", true, null, new Uri("https://example.invalid/avatar.png"), null);
+        var services = new ServiceCollection();
+        services.AddLogging().AddMemoryCache()
+            .AddMediatR(o => o.RegisterServicesFromAssemblies(VerticalAssemblies.All()))
+            .AddInfrastructure(new AzureBlobConfiguration(),
+                new SqlConfiguration { ConnectionString = _fixture.ConnectionString }, new SendGridConfiguration())
+            .AddTransient<IScoreProjector, ScoreProjector>()
+            .AddSingleton<IDateTimeOffsetAccessor>(new FixedClock(RecordedAt.AddDays(60)))
+            .AddSingleton(Mock.Of<ICurrentUserAccessor>(u => u.IsLoggedIn && u.User == player))
+            .AddSingleton(Mock.Of<IRandomNumberGenerator>())
+            .AddSingleton(Mock.Of<IBus>());
+        return services.BuildServiceProvider();
     }
 
     [Fact]
