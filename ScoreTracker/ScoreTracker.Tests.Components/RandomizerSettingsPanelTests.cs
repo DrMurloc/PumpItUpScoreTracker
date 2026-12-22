@@ -209,6 +209,76 @@ public sealed class RandomizerSettingsPanelTests : ComponentTestBase
         Assert.Empty(cut.FindAll(".rand-personal-segs"));
     }
 
+    private static AngleSharp.Dom.IElement[] LetterChips(IRenderedFragment cut)
+    {
+        return cut.FindAll(".rand-adv-section").Single(s => s.QuerySelector(".rand-personal-segs") != null)
+            .QuerySelectorAll(".rand-grade-chip").ToArray();
+    }
+
+    private const string PhoenixLetters = "A, A+, AA, AA+, AAA, AAA+, S, S+, SS, SS+, SSS, SSS+";
+
+    [Theory]
+    [InlineData(MixEnum.Rise, "A, AA, S, SS, SSS")]
+    [InlineData(MixEnum.RiseArcade, PhoenixLetters)]
+    [InlineData(MixEnum.Phoenix2, PhoenixLetters)]
+    [InlineData(MixEnum.Phoenix, PhoenixLetters)]
+    [Trait("Verifies", "DRAWSET-012")]
+    public async Task ThePersonalScoreFiltersOfferTheMixsOwnLettersFromAUp(MixEnum mix, string letters)
+    {
+        var settings = new RandomSettings();
+        var cut = Render(settings, mix);
+        await cut.Find(".rand-advanced-toggle").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(letters, string.Join(", ", LetterChips(cut).Select(c => c.TextContent.Trim())));
+        await LetterChips(cut).Single(c => c.TextContent.Trim() == "SS").ClickAsync(new MouseEventArgs());
+        await cut.FindAll(".rand-personal-segs .rand-seg").Single(s => s.TextContent.Trim() == "Passed")
+            .ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(new[] { PhoenixLetterGrade.SS }, settings.LetterGrades);
+        Assert.True(settings.ClearStatus);
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix2, MixEnum.Rise, "S")]
+    [InlineData(MixEnum.Phoenix2, MixEnum.RiseArcade, "AA+, S")]
+    [InlineData(MixEnum.Phoenix, MixEnum.Phoenix2, "AA+, S")]
+    [Trait("Verifies", "DRAWSET-012")]
+    public async Task ChangingTheMixDropsTheLettersTheNewOneDoesNotHave(MixEnum from, MixEnum to, string kept)
+    {
+        var settings = new RandomSettings { ClearStatus = true };
+        settings.LetterGrades.UnionWith(new[] { PhoenixLetterGrade.AAPlus, PhoenixLetterGrade.S });
+        var cut = Render(settings, from);
+
+        await PickMix(cut, to);
+
+        Assert.Equal(kept, string.Join(", ", settings.LetterGrades.Order().Select(g => g.GetName())));
+        Assert.Equal(kept, string.Join(", ",
+            LetterChips(cut).Where(c => c.ClassList.Contains("on")).Select(c => c.TextContent.Trim())));
+        Assert.True(settings.ClearStatus);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DRAWSET-002")]
+    [Trait("Verifies", "DRAWSET-012")]
+    public async Task ChangingToAMixWithLegacyScoringClearsThePersonalScoreFilters()
+    {
+        var settings = new RandomSettings { ClearStatus = true };
+        settings.LetterGrades.Add(PhoenixLetterGrade.S);
+        var cut = Render(settings, MixEnum.Rise);
+
+        await PickMix(cut, MixEnum.XX);
+
+        Assert.Empty(settings.LetterGrades);
+        Assert.Null(settings.ClearStatus);
+        Assert.NotEmpty(cut.FindAll(".rand-gated-reason"));
+    }
+
+    private static Task PickMix(IRenderedFragment cut, MixEnum mix)
+    {
+        var select = cut.FindComponent<MudSelect<MixEnum>>();
+        return select.InvokeAsync(() => select.Instance.ValueChanged.InvokeAsync(mix));
+    }
+
     [Fact]
     [Trait("Verifies", "DRAWSET-012")]
     public async Task LoggedOutHidesPersonalScoreFiltersEntirely()
