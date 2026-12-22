@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Linq;
 using System.Reflection;
+using MassTransit;
 using MediatR;
 using ScoreTracker.CompositionRoot;
 using Xunit;
@@ -19,6 +20,12 @@ public sealed class MediatRHandlerRegistrationTests
         return type is { IsClass: true, IsAbstract: false }
                && type.GetInterfaces().Any(i => i.IsGenericType
                                                 && HandlerInterfaces.Contains(i.GetGenericTypeDefinition()));
+    }
+
+    private static bool IsConsumer(Type type)
+    {
+        return type is { IsClass: true, IsAbstract: false }
+               && type.GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IConsumer<>));
     }
 
     private static Assembly[] VerticalAssembliesInSolution()
@@ -62,11 +69,12 @@ public sealed class MediatRHandlerRegistrationTests
     public void TheScanListCarriesNoDeadEntries()
     {
         var dead = VerticalAssemblies.All()
-            .Where(a => !a.GetTypes().Any(IsHandler))
+            .Where(a => !a.GetTypes().Any(t => IsHandler(t) || IsConsumer(t)))
             .Select(a => a.GetName().Name)
             .ToArray();
 
         Assert.True(dead.Length == 0,
-            $"VerticalAssemblies.All() names assemblies with no MediatR handlers: {string.Join(", ", dead)}");
+            "VerticalAssemblies.All() names assemblies that answer no request and listen to no message: " +
+            string.Join(", ", dead));
     }
 }
