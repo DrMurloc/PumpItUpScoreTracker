@@ -350,6 +350,10 @@ else
             {
                 <MudChip T="string" Size="Size.Small" OnClose="ClearCompletionFilter">@L["Stage Pass"]</MudChip>
             }
+            @if (RiseFilter != null)
+            {
+                <MudChip T="string" Size="Size.Small" OnClose="() => SetRiseFilter(null)">@L["Channel: R!SE Vol.1"]</MudChip>
+            }
             @if (_settings.MinLetterGrade != null || _settings.MaxLetterGrade != null)
             {
                 <MudChip T="string" Size="Size.Small" OnClose="ClearLetterGradeFilter">@L["Letter Grade"]</MudChip>
@@ -552,6 +556,13 @@ else
             {
                 <MudCheckBox T="bool?" Value="_settings.ToDo" ValueChanged="SetTodoFilter" TriState="true" Label=@L["To Do"]></MudCheckBox>
                 <MudCheckBox T="bool?" TriState="true" Value="_settings.Completion" ValueChanged="SetCompletionFilter" Label=@L["Stage Pass"]></MudCheckBox>
+            }
+            @if (_offersRiseChannel)
+            {
+                <MudCheckBox T="bool?" TriState="true" Value="_settings.NeedsRiseLink" ValueChanged="SetRiseFilter" Label=@L["Channel: R!SE Vol.1"]></MudCheckBox>
+            }
+            @if (CurrentUser.IsLoggedIn)
+            {
                 <MudSelect T="PhoenixLetterGrade?" Label=@L["Min Letter Grade"] Value="_settings.MinLetterGrade" ValueChanged="SetMinLetterGrade" Clearable="true">
                     @foreach (var letterGrade in Enum.GetValues<PhoenixLetterGrade>().Reverse())
                     {
@@ -944,6 +955,7 @@ else
         public HashSet<SongType> SongTypes { get; set; } = new HashSet<SongType>();
         public bool? ToDo { get; set; }
         public bool? Completion { get; set; }
+        public bool? NeedsRiseLink { get; set; }
         public PhoenixLetterGrade? MinLetterGrade { get; set; }
         public PhoenixLetterGrade? MaxLetterGrade { get; set; }
         public decimal? MinBpm { get; set; }
@@ -1047,6 +1059,16 @@ else
     private async Task SetCompletionFilter(bool? completion)
     {
         _settings.Completion = completion;
+        await SaveSettings();
+    }
+
+    private bool _offersRiseChannel;
+
+    private bool? RiseFilter => _offersRiseChannel ? _settings.NeedsRiseLink : null;
+
+    private async Task SetRiseFilter(bool? ticked)
+    {
+        _settings.NeedsRiseLink = ticked;
         await SaveSettings();
     }
 
@@ -1178,15 +1200,17 @@ else
 
     private bool HasActiveFilters =>
         !string.IsNullOrWhiteSpace(_songFilter) || _settings.SongTypes.Any() || _settings.ToDo != null ||
-        _settings.Completion != null || _settings.MinLetterGrade != null || _settings.MaxLetterGrade != null ||
-        _settings.MinBpm != null || _settings.MaxBpm != null || _settings.MinNoteCount != null ||
-        _settings.MaxNoteCount != null || _settings.StepArtists.Any() || _settings.SongArtists.Any();
+        _settings.Completion != null || RiseFilter != null || _settings.MinLetterGrade != null ||
+        _settings.MaxLetterGrade != null || _settings.MinBpm != null || _settings.MaxBpm != null ||
+        _settings.MinNoteCount != null || _settings.MaxNoteCount != null || _settings.StepArtists.Any() ||
+        _settings.SongArtists.Any();
 
     private int ActiveFilterCount =>
         (string.IsNullOrWhiteSpace(_songFilter) ? 0 : 1) +
         (_settings.SongTypes.Any() ? 1 : 0) +
         (_settings.ToDo != null ? 1 : 0) +
         (_settings.Completion != null ? 1 : 0) +
+        (RiseFilter != null ? 1 : 0) +
         (_settings.MinLetterGrade != null || _settings.MaxLetterGrade != null ? 1 : 0) +
         (_settings.MinBpm != null || _settings.MaxBpm != null ? 1 : 0) +
         (_settings.MinNoteCount != null || _settings.MaxNoteCount != null ? 1 : 0) +
@@ -1256,6 +1280,7 @@ else
         _settings.SongTypes.Clear();
         _settings.ToDo = null;
         _settings.Completion = null;
+        _settings.NeedsRiseLink = null;
         _settings.MinLetterGrade = null;
         _settings.MaxLetterGrade = null;
         _settings.MinBpm = null;
@@ -1477,6 +1502,10 @@ else
             return false;
         }
         var chart = _charts[entry.ChartId];
+        if (RiseFilter != null && RiseFilter != chart.Song.Channel.NeedsRiseLink())
+        {
+            return false;
+        }
         if (_settings.SongTypes.Any() && !_settings.SongTypes.Contains(chart.Song.Type))
         {
             return false;
@@ -2319,6 +2348,7 @@ else
         }
 
         _allCharts = (await chartsTask).ToDictionary(c => c.Id);
+        _offersRiseChannel = _allCharts.Values.Any(c => c.Song.Channel.NeedsRiseLink());
         _scoringLevels = await scoringLevelsTask;
         _titleProgress = (await titleProgressTask).ToArray();
 

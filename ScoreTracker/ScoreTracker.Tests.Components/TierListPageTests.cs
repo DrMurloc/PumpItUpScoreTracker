@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using MudBlazor;
+using ScoreTracker.Application.Queries;
 using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.ChartIntelligence.Contracts;
@@ -18,14 +20,19 @@ using ScoreTracker.ScoreLedger.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
+using ScoreTracker.Web.Components;
 using ScoreTracker.Web.Pages.TierLists;
+using ScoreTracker.Web.Services;
 using Xunit;
+using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
 
 namespace ScoreTracker.Tests.Components;
 
 public sealed class TierListPageTests : ComponentTestBase
 {
     private const string RiseName = "Channel: R!SE Vol.1";
+
+    private const string FilterSettingsKey = "ChartSkills__Settings";
 
     private static readonly Guid Me = Guid.NewGuid();
 
@@ -122,11 +129,116 @@ public sealed class TierListPageTests : ComponentTestBase
         Assert.Contains(marked, m => m.Contains("The Last Stand"));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [Trait("Verifies", "TIERS-011")]
+    [Trait("Verifies", "TIERS-025")]
+    public async Task TickedTheRiseFilterKeepsThoseChartsCrossedItDropsThemAndEmptyItLetsAllThrough(bool signedIn)
+    {
+        _signedIn = signedIn;
+        var charts = Phoenix2Folder();
+        var cut = RenderFolder(MixEnum.Phoenix2, charts, signedIn ? charts.Select(c => Pass(c, 961_000)).ToArray() : []);
+        await OpenFilters(cut);
+        Assert.Null(RiseFilter(cut).Value);
+        Assert.Equal(4, Listed(cut).Length);
+
+        await SetRiseFilter(cut, true);
+
+        Assert.Equal(new[] { "Skybound", "The Last Stand" }, Listed(cut));
+        Assert.Equal(new[] { RiseName }, Chips(cut));
+        Assert.Equal("1", cut.Find(".mud-badge").TextContent.Trim());
+        UiSettings.Verify(s => s.SetSetting(FilterSettingsKey,
+            It.Is<string>(saved => saved.Contains("\"NeedsRiseLink\":true")), It.IsAny<CancellationToken>()), Times.Once);
+
+        await SetRiseFilter(cut, false);
+
+        Assert.Equal(new[] { "4NT", "Halcyon" }, Listed(cut));
+        Assert.Equal(new[] { RiseName }, Chips(cut));
+
+        await cut.Find(".mud-chip-close-button").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(4, Listed(cut).Length);
+        Assert.Empty(Chips(cut));
+        Assert.Null(RiseFilter(cut).Value);
+    }
+
+    [Fact]
+    [Trait("Verifies", "TIERS-011")]
+    public async Task ClearFiltersClearsTheRiseFilterToo()
+    {
+        var charts = Phoenix2Folder();
+        RememberRiseFilter(true);
+        var cut = RenderFolder(MixEnum.Phoenix2, charts, charts.Select(c => Pass(c, 961_000)).ToArray());
+        Assert.Equal(new[] { "Skybound", "The Last Stand" }, Listed(cut));
+
+        await OpenFilters(cut);
+        await cut.FindAll("button").Single(b => b.TextContent.Trim() == "Clear Filters").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(4, Listed(cut).Length);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [Trait("Verifies", "TIERS-011")]
+    public async Task ARiseFilterRememberedFromPhoenix2IsNeitherShownNorAppliedOnPhoenix(bool remembered)
+    {
+        RememberRiseFilter(remembered);
+        var cut = RenderFolder(MixEnum.Phoenix, new[]
+        {
+            ChartOn(MixEnum.Phoenix, ChartType.Double, "Halcyon", Channel.KPop),
+            ChartOn(MixEnum.Phoenix, ChartType.Double, "Altale")
+        });
+
+        Assert.Equal(new[] { "Altale", "Halcyon" }, Listed(cut));
+        Assert.Empty(Chips(cut));
+        Assert.Empty(cut.FindAll(".mud-badge"));
+        await OpenFilters(cut);
+        Assert.DoesNotContain(cut.FindComponents<MudCheckBox<bool?>>(), c => c.Instance.Label == RiseName);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [Trait("Verifies", "TIERS-011")]
+    [Trait("Verifies", "FSTATS-002")]
+    public async Task TheRiseFilterMovesNothingTheFolderIsCountedBy(bool keep)
+    {
+        var charts = Phoenix2Folder();
+        var cut = RenderFolder(MixEnum.Phoenix2, charts, Pass(charts[0], 972_000), Pass(charts[2], 951_000));
+        var bar = cut.Find(".fl-header").ToMarkup();
+        await OpenFilters(cut);
+
+        await SetRiseFilter(cut, keep);
+
+        Assert.Equal(2, Listed(cut).Length);
+        Assert.Contains("50% complete", bar);
+        Assert.Equal(bar, cut.Find(".fl-header").ToMarkup());
+        Assert.Contains("Pass 2/4", await Lamps(cut));
+    }
+
+    [Theory]
+    [InlineData(true, new[] { "Skybound", "The Last Stand" })]
+    [InlineData(false, new[] { "4NT", "Halcyon" })]
+    [Trait("Verifies", "DLIMG-013")]
+    public async Task ThePictureHoldsTheChartsTheRiseFilterLeaves(bool keep, string[] pictured)
+    {
+        var charts = Phoenix2Folder();
+        RememberRiseFilter(keep);
+        var cut = RenderFolder(MixEnum.Phoenix2, charts, charts.Select(c => Pass(c, 961_000)).ToArray());
+
+        Assert.Equal(pictured, await Pictured(cut));
+    }
+
     private async Task<string[]> LampsOf(MixEnum mix, ChartType type)
     {
         var charts = new[] { ChartOn(mix, type, "First"), ChartOn(mix, type, "Second") };
-        var cut = RenderFolder(mix, charts, Pass(charts[0], 972_000), Pass(charts[1], 951_000));
+        return await Lamps(RenderFolder(mix, charts, Pass(charts[0], 972_000), Pass(charts[1], 951_000)));
+    }
 
+    private static async Task<string[]> Lamps(IRenderedComponent<ChartSkills> cut)
+    {
         await cut.Find("button[aria-label='Folder Stats']").ClickAsync(new MouseEventArgs());
 
         return cut.FindAll(".lamp-chip")
@@ -142,6 +254,58 @@ public sealed class TierListPageTests : ComponentTestBase
             ChartOn(MixEnum.Phoenix2, ChartType.Double, "Halcyon", Channel.Original),
             ChartOn(MixEnum.Phoenix2, ChartType.Double, "4NT")
         };
+    }
+
+    private void RememberRiseFilter(bool? ticked)
+    {
+        UiSettings.Setup(s => s.GetSetting(FilterSettingsKey, It.IsAny<CancellationToken>(), It.IsAny<Guid?>()))
+            .ReturnsAsync($"{{\"NeedsRiseLink\":{ticked?.ToString().ToLowerInvariant() ?? "null"}}}");
+    }
+
+    private static Task OpenFilters(IRenderedComponent<ChartSkills> cut)
+    {
+        return cut.Find("button[aria-label='Filters and Columns']").ClickAsync(new MouseEventArgs());
+    }
+
+    private static MudCheckBox<bool?> RiseFilter(IRenderedComponent<ChartSkills> cut)
+    {
+        return cut.FindComponents<MudCheckBox<bool?>>().Single(c => c.Instance.Label == RiseName).Instance;
+    }
+
+    private static Task SetRiseFilter(IRenderedComponent<ChartSkills> cut, bool? ticked)
+    {
+        return cut.InvokeAsync(() => RiseFilter(cut).ValueChanged.InvokeAsync(ticked));
+    }
+
+    private static string[] Listed(IRenderedComponent<ChartSkills> cut)
+    {
+        return cut.FindAll(".tier-chart-card-name").Select(n => n.TextContent.Trim())
+            .OrderBy(n => n, StringComparer.Ordinal).ToArray();
+    }
+
+    private static string[] Chips(IRenderedComponent<ChartSkills> cut)
+    {
+        return cut.FindAll(".tier-filter-chips .mud-chip").Select(c => c.TextContent.Trim()).ToArray();
+    }
+
+    private async Task<string[]> Pictured(IRenderedComponent<ChartSkills> cut)
+    {
+        var cards = new List<TierListShareCard>();
+        Mediator.Setup(m => m.Send(It.IsAny<GetTierListShareCardQuery>(), It.IsAny<CancellationToken>()))
+            .Callback((IRequest<byte[]> query, CancellationToken _) => cards.Add(((GetTierListShareCardQuery)query).Card))
+            .ReturnsAsync(new byte[] { 1 });
+        var dialog = cut.FindComponent<ShareCardSettingsDialog>().Instance;
+
+        cards.Add((await cut.InvokeAsync(() => dialog.SampleBuilder!(ShareCardOptions.Default)))!);
+        await cut.InvokeAsync(() => dialog.OnDownload.InvokeAsync(
+            new ShareCardDownloadRequest(ShareCardOptions.Default, _ => { }, CancellationToken.None)));
+
+        var pictures = cards.Select(card => card.Rows.SelectMany(row => row.Tiles)
+            .Select(tile => Uri.UnescapeDataString(Path.GetFileNameWithoutExtension(tile.JacketUrl)))
+            .OrderBy(song => song, StringComparer.Ordinal).ToArray()).ToArray();
+        Assert.Equal(2, pictures.Length);
+        Assert.Equal(pictures[0], pictures[1]);
+        return pictures[1];
     }
 
     private IRenderedComponent<ChartSkills> RenderRiseFolder(Chart[] charts)
