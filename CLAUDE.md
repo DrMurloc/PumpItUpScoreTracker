@@ -15,7 +15,7 @@ PIU Scores: a Blazor Server site and MVC API for tracking Pump It Up scores, lea
 
 ### Ticket skills
 
-`.claude/skills/epic-run/` is the owner's workflow, from idea to live. An outside contributor's session doesn't run it. Its tickets, mocks, logs and review findings live outside the repo, in the owner's notes: the repo is public, and a finding may be a security hole.
+`.claude/skills/epic-run/` is the owner's workflow, from idea to live. An outside contributor's session doesn't run it. Its tickets, mocks, logs and review findings live outside the repo, in the owner's Google Drive: the repo is public, and a finding may be a security hole.
 
 ## Commands
 

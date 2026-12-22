@@ -12,7 +12,7 @@ You're building **<T3, its title>** for PIU Scores, alone, as one pull request. 
 
 **The spec.** Your part is already written. Commit it as it stands, first, and put `[Trait("Verifies", "<ID>")]` on the test that proves each requirement. The first ticket commits the ADR too. Take the next free number if someone took yours. Where the mock or the ticket says otherwise, build that, leave the spec alone and say so: the final review brings it back in line.
 
-**Real data.** Build for the rows that exist. The local copy of production is the newest `PumpItUp-<date>` database in the SQL container on the `scoretracker-sql-data` volume (`docker ps --filter volume=scoretracker-sql-data` shows its port; the login is in the AppHost's `appsettings.json`). Read it, never write to it, and never start the AppHost. No names, emails, tokens or logins from it in anything you write down.
+**Real data.** Build for the rows that exist. The local copy of production is the newest `PumpItUp-<date>` database in the SQL container on the `scoretracker-sql-data` volume (`docker ps --filter volume=scoretracker-sql-data` shows its port; the login is in the AppHost's `appsettings.json`). Read it, never write to it, and never start the AppHost. No names, emails, tokens or logins from it in anything you write down. In the cloud there is no copy: use rows shaped like production's, and report each check that needs real ones as something to run after the deploy.
 
 **Allowed in this run:** <what the owner said yes to before it started, or "nothing">. Otherwise never touch production, spend money, post anything outside this repo, make a change to stored data that can't be undone, or edit `docs/ARCHITECTURE.md`, the architecture part of `CLAUDE.md` or the UX guidelines.
 

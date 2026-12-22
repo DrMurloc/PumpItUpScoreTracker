@@ -18,7 +18,9 @@ argument-hint: "[an idea, an epic, a ticket or a pull request]"
 
 Stages 1 to 3 are in [scoping.md](scoping.md), and the owner gates each one. From "send it" on, nothing waits for them.
 
-**Where it lives:** outside this repo, which is public: `notes/epics/<epic>/`, in the `notes` folder beside the main checkout, and `notes/done/` once it's finished. An epic's folder holds `epic.md`, a file per ticket, the approved mocks, the specs and the ADR until a ticket carries them in, `run-log.md` and `wrap-up.md`. Write a decision there when it's made; the chat gets compacted.
+**Where it lives:** outside this repo, which is public: in the owner's Google Drive until there's Jira, so a session in the cloud reaches it too. The folder `PIU Scores tickets` holds the `Tickets` sheet, a row per ticket with its state and pull request, and a folder per epic: the scope (`epic.md` in these files), the ADR, a Doc per ticket, the run log, the wrap-up, and each ticket's spec part as a `.patch`. The mock stays in its artifact, which the scope links. A finished epic's folder moves to `Done`. Write a decision there when it's made; the chat gets compacted. An epic that isn't there yet is in `notes/epics/`, beside the main checkout on the owner's computer.
+
+**Working from it:** the Docs are the originals, and builders and reviewers read files. So before a run, download the epic's folder to one outside the checkout, each Doc as `text/markdown`, with the mock's files beside it. During the run the log is a file, and Drive gets the ticket's row and the log once per ticket, in as few calls as it takes. If Drive edits ask the owner for permission, save them for the end: a run can't wait for an answer.
 
 **The toggle:** whatever players would see as new sits behind one: a member of `FeatureToggle` that the first ticket adds, three at most at a time ([feature-toggles.md](../../../docs/specs/shell/feature-toggles.md)). Dark is nobody, Semi-Dark is the owner, Live is everyone. It starts Semi-Dark, and only the owner flips it, on `/Admin/Toggles`. It hides what players see, at the page, the menu, the widget or the post. Imports and changes to data aren't hidden.
 
