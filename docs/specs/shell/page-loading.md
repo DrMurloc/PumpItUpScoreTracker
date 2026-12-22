@@ -39,6 +39,7 @@ page under the app bar MUST open a live connection, the pages in the table inclu
 |---|---|
 | The chart page | `/Charts/{MixSlug}/{SongSlug}/{DifficultySlug}` |
 | Weekly Charts | `/WeeklyCharts` |
+| PIU Scores Leaderboards | `/Leaderboards/Rankings` |
 | PUMBILITY Calculator | `/PumbilityCalculator`, `/PumbilityCalculator/{MixSlug}` (see PMBCALC-005) |
 | Phoenix Score Calculator | `/PhoenixCalculator`, `/PhoenixCalculator/{MixSlug}` (see PSCALC-006) |
 | March of Murlocs season | `/MarchOfMurlocs`, `/MarchOfMurlocs/{SeasonId}` |
