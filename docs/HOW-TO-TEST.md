@@ -80,3 +80,8 @@ costs money or posts.**
 | A title's song, type or level | `TitleChartResolutionProbe` | none | Reads a full database |
 | How a score is projected, who the peers are, or Phoenix 2's prices | `PumbilityProjection` | none | Reads a full database |
 | The translation prompts | `SmokeOneCommentOnSonnet`, then `SweepThreeArmsOverTheCorpus` | `translations` | A couple of cents, then about $1.50 |
+
+The probes that read a full database use the one in `CatalogProbe:ConnectionString`, or in
+`SCORETRACKER_CATALOG_CONNECTION` when that's set. **That's also the way to production SQL,** when the owner says so: put
+their read-only login (`AzureSql:ReadOnly*` in the AppHost's user-secrets) in the variable, inside the process that runs the
+probe, and never print it.
