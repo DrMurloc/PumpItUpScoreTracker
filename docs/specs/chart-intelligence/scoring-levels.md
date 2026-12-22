@@ -203,19 +203,14 @@ For each grade from AA to PG - AA, AA+, AAA, AAA+, S, S+, SS, SS+, SSS, SSS+ and
 sum, over the players whose pass on it scores at least that grade's lowest score on the mix (1,000,000 for PG), of
 1.25 raised to (L + 0.5 - the player's competitive level) for a folder at level L. The competitive level MUST be the
 player's Singles competitive level on Singles and their Doubles competitive level on every other chart type, co-op
-included (see RATING-008); a player whose competitive level is below 5, or who has no ratings on the mix, MUST NOT
-count. A grade nobody counted for MUST weigh 0.
+included (see RATING-008); a player whose competitive level is below 5 MUST NOT count. A grade nobody counted for
+MUST weigh 0.
 
 #### Scenario: a player below the folder counts for more
 - **GIVEN** PlayerThree, Doubles competitive level 20.5, holds an SS pass on a Phoenix D22, and PlayerFour, Doubles competitive level 4.0, holds one too
 - **WHEN** the D22 folder is worked out
 - **THEN** PlayerThree adds 1.5625 to that chart's SS weight
 - **AND** PlayerFour adds nothing
-
-#### Scenario: a player the mix has no ratings for
-- **GIVEN** PlayerFive holds an SS pass on a Phoenix D22, and Phoenix has no ratings for PlayerFive
-- **WHEN** the D22 folder is worked out
-- **THEN** PlayerFive adds nothing, and the folder is worked out from the other passes
 
 ### Requirement: SCLVL-011 Each grade's percentile in its folder
 For each grade, a chart's Difficulty By Letter MUST be its percentile in its folder: 100 times the number of the
