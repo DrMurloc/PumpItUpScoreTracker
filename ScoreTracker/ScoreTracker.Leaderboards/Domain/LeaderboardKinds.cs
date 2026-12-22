@@ -6,9 +6,13 @@ namespace ScoreTracker.Leaderboards.Domain;
 
 internal static class LeaderboardKinds
 {
-    public static IReadOnlyList<LeaderboardKind> On(MixEnum mix)
+    public static IReadOnlyList<LeaderboardKind> On(MixEnum mix, MixStandings standings)
     {
-        return Enum.GetValues<LeaderboardKind>().Where(board => board.IsOn(mix)).ToArray();
+        return Enum.GetValues<LeaderboardKind>()
+            .Where(board => board.IsOn(mix))
+            .Where(board => board != LeaderboardKind.ChartFirsts ||
+                            standings.Players.Any(p => board.FigureOf(p.Figures) > 0))
+            .ToArray();
     }
 
     public static double FigureOf(this LeaderboardKind board, PlayerFigures figures)
@@ -19,6 +23,11 @@ internal static class LeaderboardKinds
             LeaderboardKind.SinglesPumbility => figures.SinglesPumbility,
             LeaderboardKind.DoublesPumbility => figures.DoublesPumbility,
             LeaderboardKind.Completion => figures.Completion,
+            LeaderboardKind.Hardmode => figures.Hardmode,
+            LeaderboardKind.SinglesHardmode => figures.SinglesHardmode,
+            LeaderboardKind.DoublesHardmode => figures.DoublesHardmode,
+            LeaderboardKind.CoOp => figures.CoOpCompletion,
+            LeaderboardKind.ChartFirsts => figures.ChartFirsts,
             LeaderboardKind.NetScore => figures.Legacy?.NetScore ?? 0,
             _ => throw new ArgumentOutOfRangeException(nameof(board), board, null)
         };
@@ -35,7 +44,15 @@ internal static class LeaderboardKinds
 
     private static bool IsOn(this LeaderboardKind board, MixEnum mix)
     {
-        return board == LeaderboardKind.NetScore ? mix.UsesLegacyScoring() : mix.HasPumbility();
+        return board switch
+        {
+            LeaderboardKind.NetScore => mix.UsesLegacyScoring(),
+            LeaderboardKind.Hardmode or LeaderboardKind.SinglesHardmode or LeaderboardKind.DoublesHardmode =>
+                mix.HasHardmode(),
+            LeaderboardKind.CoOp => PlayerNumberKind.CoOpPasses.IsOn(mix),
+            LeaderboardKind.ChartFirsts => PlayerNumberKind.ChartFirsts.IsOn(mix),
+            _ => mix.HasPumbility()
+        };
     }
 
     private static int TieBreakOf(this LeaderboardKind board, PlayerFigures figures)

@@ -21,20 +21,16 @@ internal sealed class LeaderboardHandler(
         var mix = await standings.Read(request.Mix, cancellationToken);
         var seen = mix.SeenBy(audience);
 
-        var boards = LeaderboardKinds.On(request.Mix);
+        var boards = LeaderboardKinds.On(request.Mix, mix);
         var board = request.Board is { } asked && boards.Contains(asked) ? asked : boards[0];
         var filter = OfferedTo(viewer, audience, request.Filter);
         var ranked = board.Rank(seen.Where(p => Keeps(filter, viewer, p)));
 
-        var find = request.Find?.Trim();
-        var found = string.IsNullOrEmpty(find) ? ranked : ranked.Where(r => r.Player.Name.Contains(find)).ToArray();
-        var pages = PageOf(Math.Max(found.Count, 1) - 1);
-        var page = Math.Clamp(request.Page, 1, pages);
+        var found = FoundRows<LeaderboardRow>.In(ranked, r => r.Player.Name, request.Find, request.Page);
         return new LeaderboardPage(
             new LeaderboardsSummary(mix.ReadAt, seen.Count(p => boards.Any(b => b.FigureOf(p.Figures) > 0))),
-            boards, board, filter,
-            found.Skip((page - 1) * LeaderboardPage.Size).Take(LeaderboardPage.Size).ToArray(),
-            ranked.Count, page, pages, StandingIn(ranked), viewer?.Country, audience.Communities);
+            boards, board, filter, found.Rows, ranked.Count, found.Page, found.Pages, StandingIn(ranked),
+            viewer?.Country, audience.Communities);
     }
 
     private static LeaderboardFilter OfferedTo(User? viewer, PlayerAudience audience, LeaderboardFilter? asked)
@@ -64,13 +60,8 @@ internal sealed class LeaderboardHandler(
     {
         for (var i = 0; i < ranked.Count; i++)
             if (ranked[i].Seen.IsYou)
-                return new LeaderboardStanding(ranked[i].Place, PageOf(i));
+                return new LeaderboardStanding(ranked[i].Place, LeaderboardPage.PageOf(i));
 
         return null;
-    }
-
-    private static int PageOf(int index)
-    {
-        return index / LeaderboardPage.Size + 1;
     }
 }

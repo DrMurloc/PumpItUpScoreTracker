@@ -11,13 +11,18 @@ internal sealed class MixStandingsReader(
     IPlayerStatsReader ratings,
     IScoreReader scores,
     IPlayerNumberRepository numbers,
+    IChartRepository charts,
     IUserReader users,
     IMemoryCache cache,
     IDateTimeOffsetAccessor dateTime)
 {
     private static readonly TimeSpan KeptFor = TimeSpan.FromMinutes(1);
 
-    private static readonly PlayerNumberKind[] NumbersOnBoards = { PlayerNumberKind.CoOpPasses };
+    private static readonly PlayerNumberKind[] NumbersOnBoards =
+    {
+        PlayerNumberKind.CoOpPasses, PlayerNumberKind.ChartFirsts, PlayerNumberKind.ChartsPlayed,
+        PlayerNumberKind.ChartsThatCount
+    };
 
     public async Task<MixStandings> Read(MixEnum mix, CancellationToken cancellationToken)
     {
@@ -38,8 +43,11 @@ internal sealed class MixStandingsReader(
     {
         var kinds = NumbersOnBoards.Where(k => k.IsOn(mix)).ToArray();
         var counted = await numbers.GetNumbers(mix, kinds, cancellationToken);
+        var perfectGameOnEachCoOp = PlayerFiguresOf.PerfectGameOnEach(mix,
+            await charts.GetCoOpCharts(mix, cancellationToken));
         return (await ratings.GetEveryonesStats(mix, cancellationToken))
-            .ToDictionary(r => r.UserId, r => PlayerFiguresOf.Ratings(mix, r, counted[r.UserId]));
+            .ToDictionary(r => r.Ratings.UserId, r => PlayerFiguresOf.Ratings(mix, r.Ratings, r.Hardmode,
+                counted[r.Ratings.UserId], perfectGameOnEachCoOp));
     }
 
     private async Task<IReadOnlyDictionary<Guid, PlayerFigures>> FromLegacyScores(MixEnum mix,

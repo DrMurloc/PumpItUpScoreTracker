@@ -16,6 +16,7 @@ using ScoreTracker.Leaderboards.Domain;
 using ScoreTracker.Rivals.Application;
 using ScoreTracker.Rivals.Domain;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Tests.TestData;
 using Xunit;
@@ -27,6 +28,7 @@ public sealed class LeaderboardHandlerTests
     private static readonly DateTimeOffset Start = new(2026, 12, 22, 20, 0, 0, TimeSpan.Zero);
     private static readonly Name Crew = Name.From("Example Crew");
 
+    private readonly Mock<IChartRepository> _charts = new();
     private readonly Mock<ICommunityReader> _communities = new();
     private readonly Mock<ICurrentUserAccessor> _currentUser = new();
     private readonly Mock<IPlayerNumberRepository> _numbers = new();
@@ -38,7 +40,9 @@ public sealed class LeaderboardHandlerTests
     private readonly List<User> _players = new();
     private readonly List<PlayerStatsRecord> _rows = new();
     private readonly List<LegacyScoreTotals> _legacy = new();
-    private readonly Dictionary<Guid, int> _coOpPasses = new();
+    private readonly Dictionary<Guid, HardmodeTotals> _hardmode = new();
+    private readonly List<(Guid UserId, PlayerNumber Number)> _counted = new();
+    private readonly List<Chart> _coOps = new();
     private readonly LeaderboardHandler _handler;
     private DateTimeOffset _now = Start;
 
@@ -48,13 +52,16 @@ public sealed class LeaderboardHandlerTests
             .ReturnsAsync((IEnumerable<Guid> ids, CancellationToken _) =>
                 _players.Where(p => ids.Contains(p.Id)).ToArray());
         _ratings.Setup(r => r.GetEveryonesStats(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(() => _rows.ToArray());
+            .ReturnsAsync(() => _rows.Select(r =>
+                (r, _hardmode.GetValueOrDefault(r.UserId) ?? new HardmodeTotals(0, 0, 0, 0, 0, 0))).ToArray());
+        _charts.Setup(c => c.GetCoOpCharts(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() => _coOps.ToArray());
         _scores.Setup(s => s.GetEveryonesLegacyTotals(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(() => _legacy.ToArray());
         _numbers.Setup(n => n.GetNumbers(It.IsAny<MixEnum>(), It.IsAny<IReadOnlyCollection<PlayerNumberKind>>(),
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(() => _coOpPasses.ToLookup(c => c.Key,
-                c => new PlayerNumber(PlayerNumberKind.CoOpPasses, c.Value)));
+            .ReturnsAsync((MixEnum _, IReadOnlyCollection<PlayerNumberKind> kinds, CancellationToken _) => _counted
+                .Where(c => kinds.Contains(c.Number.Kind)).ToLookup(c => c.UserId, c => c.Number));
         _communities.Setup(c => c.GetUserCommunityMembers(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Name, IReadOnlyList<Guid>>());
         _rivals.Setup(r => r.GetRivalsOwnedBy(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
@@ -65,7 +72,7 @@ public sealed class LeaderboardHandlerTests
         var cacheClock = new Mock<ISystemClock>();
         cacheClock.SetupGet(c => c.UtcNow).Returns(() => _now);
         _handler = new LeaderboardHandler(
-            new MixStandingsReader(_ratings.Object, _scores.Object, _numbers.Object, _users.Object,
+            new MixStandingsReader(_ratings.Object, _scores.Object, _numbers.Object, _charts.Object, _users.Object,
                 new MemoryCache(new MemoryCacheOptions { Clock = cacheClock.Object }), clock.Object),
             new PlayerVisibilityReader(_communities.Object, _rivals.Object), _currentUser.Object);
     }
@@ -80,6 +87,18 @@ public sealed class LeaderboardHandlerTests
         var row = new PlayerStatsRecordBuilder().WithUserId(player.Id).WithPumbility(pumbility);
         _rows.Add((ratings == null ? row : ratings(row)).Build());
         return player;
+    }
+
+    private void Counted(User player, PlayerNumberKind kind, double value)
+    {
+        _counted.Add((player.Id, new PlayerNumber(kind, value)));
+    }
+
+    private void CountedFirsts(User player, int firsts, int played, int thatCount)
+    {
+        Counted(player, PlayerNumberKind.ChartFirsts, firsts);
+        Counted(player, PlayerNumberKind.ChartsPlayed, played);
+        Counted(player, PlayerNumberKind.ChartsThatCount, thatCount);
     }
 
     private User LegacyPlayer(string name, long netScore, int tripleS = 0)
@@ -217,21 +236,47 @@ public sealed class LeaderboardHandlerTests
     }
 
     [Theory]
-    [InlineData(MixEnum.Phoenix)]
-    [InlineData(MixEnum.Phoenix2)]
-    [InlineData(MixEnum.Rise)]
-    [InlineData(MixEnum.RiseArcade)]
-    [Trait("Verifies", "BOARDS-004")]
-    public async Task AMixWithPumbilityOffersPumbilityFirstAndThenCompletion(MixEnum mix)
+    [InlineData(MixEnum.Phoenix, new[] { LeaderboardKind.CoOp })]
+    [InlineData(MixEnum.Phoenix2, new[]
     {
+        LeaderboardKind.Hardmode, LeaderboardKind.SinglesHardmode, LeaderboardKind.DoublesHardmode, LeaderboardKind.CoOp
+    })]
+    [InlineData(MixEnum.Rise, new[] { LeaderboardKind.ChartFirsts })]
+    [InlineData(MixEnum.RiseArcade, new[] { LeaderboardKind.ChartFirsts })]
+    [Trait("Verifies", "BOARDS-004")]
+    public async Task AMixWithPumbilityOffersPumbilityFirstThenCompletionThenItsOwn(MixEnum mix, LeaderboardKind[] own)
+    {
+        CountedFirsts(Player("PlayerOne"), firsts: 1, played: 9, thatCount: 1);
+
         var page = await Board(LeaderboardKind.NetScore, mix: mix);
 
         Assert.Equal(new[]
         {
             LeaderboardKind.Pumbility, LeaderboardKind.SinglesPumbility, LeaderboardKind.DoublesPumbility,
             LeaderboardKind.Completion
-        }, page.Boards);
+        }.Concat(own), page.Boards);
         Assert.Equal(LeaderboardKind.Pumbility, page.Board);
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-004")]
+    public async Task ChartFirstsIsOfferedOnceAChartOnTheMixCounts()
+    {
+        var player = Player("PlayerOne", 500);
+        CountedFirsts(player, firsts: 0, played: 9, thatCount: 0);
+
+        var before = await Board(LeaderboardKind.ChartFirsts, mix: MixEnum.RiseArcade);
+
+        Assert.DoesNotContain(LeaderboardKind.ChartFirsts, before.Boards);
+        Assert.Equal(LeaderboardKind.Pumbility, before.Board);
+
+        _counted.Clear();
+        CountedFirsts(player, firsts: 1, played: 9, thatCount: 1);
+        _now = Start.AddMinutes(1);
+        var after = await Board(LeaderboardKind.ChartFirsts, mix: MixEnum.RiseArcade);
+
+        Assert.Equal(LeaderboardKind.ChartFirsts, after.Board);
+        Assert.Equal(new[] { (1, "PlayerOne") }, Places(after));
     }
 
     [Theory]
@@ -272,13 +317,102 @@ public sealed class LeaderboardHandlerTests
         Assert.Equal(figure, row.Figure);
     }
 
+    [Theory]
+    [InlineData(LeaderboardKind.Hardmode, 17_673.25, 50)]
+    [InlineData(LeaderboardKind.SinglesHardmode, 9_001.5, 44)]
+    [InlineData(LeaderboardKind.DoublesHardmode, 8_120.75, 12)]
+    [Trait("Verifies", "BOARDS-004")]
+    [Trait("Verifies", "BOARDS-005")]
+    public async Task EachHardmodeBoardRanksByItsPoolsStoredTotalAndTiesShareAPlace(LeaderboardKind board,
+        double figure, int held)
+    {
+        foreach (var name in new[] { "PlayerTen", "PlayerNine" })
+            _hardmode[Player(name).Id] = new HardmodeTotals(17_673.25, 9_001.5, 8_120.75, 50, 44, 12);
+        _hardmode[Player("PlayerEleven").Id] = new HardmodeTotals(100, 100, 100, 1, 1, 1);
+        Player("PlayerTwelve", 9_000);
+
+        var page = await Board(board);
+
+        Assert.Equal(new[] { (1, "PlayerNine"), (1, "PlayerTen"), (3, "PlayerEleven") }, Places(page));
+        var figures = page.Rows[0].Figures;
+        Assert.Equal(figure, page.Rows[0].Figure);
+        Assert.Equal(held, board switch
+        {
+            LeaderboardKind.SinglesHardmode => figures.SinglesHardmodeHeld,
+            LeaderboardKind.DoublesHardmode => figures.DoublesHardmodeHeld,
+            _ => figures.HardmodeHeld
+        });
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix2, 145, 1_763.20, 10.0)]
+    [InlineData(MixEnum.Phoenix2, 1, 121.60, 100.0)]
+    [InlineData(MixEnum.Phoenix, 145, 217_500, 50.0)]
+    [Trait("Verifies", "BOARDS-014")]
+    public async Task CoOpIsAShareOfAPerfectGameOnEveryCoOp(MixEnum mix, int coOps, double rating, double expected)
+    {
+        for (var i = 0; i < coOps; i++)
+            _coOps.Add(new ChartBuilder().WithType(ChartType.CoOp).WithLevel(2 + i % 4).WithMix(mix).Build());
+        var player = Player("PlayerFifteen", ratings: r => r.WithTotalRating((int)rating, coOps: rating));
+        Player("PlayerSixteen", 500);
+        Counted(player, PlayerNumberKind.CoOpPasses, 15);
+
+        var row = Assert.Single((await Board(LeaderboardKind.CoOp, mix: mix)).Rows);
+
+        Assert.Equal(expected, row.Figure, 9);
+        Assert.Equal((player.Id, 15), (row.Player.Id, row.Figures.CoOpsPassed));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-005")]
+    [Trait("Verifies", "BOARDS-015")]
+    public async Task ChartFirstsRanksByHowManyAndSharesThemOverTheChartsThatCount()
+    {
+        CountedFirsts(Player("PlayerSixteen"), firsts: 214, played: 326, thatCount: 446);
+        CountedFirsts(Player("PlayerSeventeen"), firsts: 214, played: 1_487, thatCount: 446);
+        CountedFirsts(Player("PlayerEighteen"), firsts: 0, played: 3_001, thatCount: 446);
+
+        var page = await Board(LeaderboardKind.ChartFirsts, mix: MixEnum.Rise);
+
+        Assert.Equal(new[] { (1, "PlayerSeventeen"), (1, "PlayerSixteen") }, Places(page));
+        Assert.Equal((214, 326, 100 * 214 / 446.0), (page.Rows[1].Figures.ChartFirsts,
+            page.Rows[1].Figures.ChartsPlayed, page.Rows[1].Figures.ChartFirstsShare));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-015")]
+    public async Task APrivatePlayersFirstsShowToWhoeverMaySeeThem()
+    {
+        var hidden = Player("PlayerOne", isPublic: false);
+        var viewer = Player("PlayerTwo");
+        CountedFirsts(hidden, firsts: 300, played: 400, thatCount: 446);
+        CountedFirsts(viewer, firsts: 12, played: 90, thatCount: 446);
+        SignIn(viewer);
+        Assert.Equal(new[] { (1, "PlayerTwo") }, Places(await Board(LeaderboardKind.ChartFirsts, mix: MixEnum.Rise)));
+
+        GivenRivals(viewer, hidden);
+
+        Assert.Equal(new[] { (1, "PlayerOne"), (2, "PlayerTwo") },
+            Places(await Board(LeaderboardKind.ChartFirsts, mix: MixEnum.Rise)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-001")]
+    public async Task TheHeaderAlsoCountsWhoIsOnTheNewBoardsAlone()
+    {
+        _hardmode[Player("PlayerOne").Id] = new HardmodeTotals(320, 0, 320, 1, 0, 1);
+        Player("PlayerTwo");
+
+        Assert.Equal(1, (await Board()).Summary.Players);
+    }
+
     [Fact]
     [Trait("Verifies", "BOARDS-005")]
     public async Task CompletionCountsSinglesAndDoublesAloneAndSharesTheTotalOverThem()
     {
         var counted = Player("PlayerTen", 1, ratings: r => r.WithTotalRating(91_240, 1_043).WithPasses(412));
         Player("PlayerEleven", 1, ratings: r => r.WithTotalRating(50_000).WithPasses(200));
-        _coOpPasses[counted.Id] = 12;
+        Counted(counted, PlayerNumberKind.CoOpPasses, 12);
 
         var rows = (await Board(LeaderboardKind.Completion)).Rows;
 

@@ -31,6 +31,8 @@ namespace ScoreTracker.PlayerProgress.Infrastructure
                 entity.EstimatedPumbilityRank, entity.EstimatedSinglesPumbilityRank,
                 entity.EstimatedDoublesPumbilityRank, entity.PumbilityBoardAsOf, entity.TotalPumbility);
 
+        private static readonly Func<PlayerStatsEntity, PlayerStatsRecord> ToRecord = AsRecord.Compile();
+
         private readonly IMemoryCache _cache;
         private readonly IDbContextFactory<ChartAttemptDbContext> _factory;
 
@@ -193,15 +195,18 @@ namespace ScoreTracker.PlayerProgress.Infrastructure
                 .ToArrayAsync(cancellationToken);
         }
 
-        public async Task<IReadOnlyList<PlayerStatsRecord>> GetEveryonesStats(MixEnum mix,
-            CancellationToken cancellationToken)
+        public async Task<IReadOnlyList<(PlayerStatsRecord Ratings, HardmodeTotals Hardmode)>> GetEveryonesStats(
+            MixEnum mix, CancellationToken cancellationToken)
         {
             await using var database = await _factory.CreateDbContextAsync(cancellationToken);
             var mixId = MixIds.For(mix);
-            return await Stats(database, SeasonId.AllTime)
-                .Where(s => s.MixId == mixId)
-                .Select(AsRecord)
-                .ToArrayAsync(cancellationToken);
+            return (await Stats(database, SeasonId.AllTime).AsNoTracking()
+                    .Where(s => s.MixId == mixId)
+                    .ToArrayAsync(cancellationToken))
+                .Select(s => (ToRecord(s), new HardmodeTotals(s.HardmodeRating, s.HardmodeSinglesRating,
+                    s.HardmodeDoublesRating, s.HardmodeChartsHeld, s.HardmodeSinglesChartsHeld,
+                    s.HardmodeDoublesChartsHeld)))
+                .ToArray();
         }
 
         public async Task<IEnumerable<Guid>> GetPlayersByCompetitiveRange(MixEnum mix, ChartType? chartType,

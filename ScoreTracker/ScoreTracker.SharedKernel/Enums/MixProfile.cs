@@ -45,7 +45,8 @@ public sealed record MixFeatures(
     bool WeeklyBoard,
     bool MarchOfMurlocs,
     bool PhoenixCalculators,
-    bool ScoresWatcher)
+    bool ScoresWatcher,
+    bool Hardmode = false)
 {
     public static readonly MixFeatures Phoenix = new(true, true, true, true, ScoresWatcher: false);
     public static readonly MixFeatures None = new(false, false, false, false, ScoresWatcher: false);
@@ -104,8 +105,8 @@ public static class MixProfiles
         all[MixEnum.Phoenix2] = new MixProfile(
             ScoringModel.Phoenix, GradeLadder.Phoenix2, AwardSet.PhoenixPlates, OfficialSite: MixEnum.Phoenix2,
             Platform.Pad, HasLifebarModel: true, SingleDoubleCoOp,
-            new MixArt("Phoenix2", null, HasHalfDoubleBubble: true), MixFeatures.Phoenix, QuarterHourSitting,
-            PumbilityRules.Phoenix2);
+            new MixArt("Phoenix2", null, HasHalfDoubleBubble: true), MixFeatures.Phoenix with { Hardmode = true },
+            QuarterHourSitting, PumbilityRules.Phoenix2);
         all[MixEnum.Rise] = new MixProfile(
             ScoringModel.Phoenix, GradeLadder.Rise, AwardSet.RiseMarks, OfficialSite: null, Platform.Keyboard,
             HasLifebarModel: false, new[] { ChartType.Single, ChartType.HalfDouble },

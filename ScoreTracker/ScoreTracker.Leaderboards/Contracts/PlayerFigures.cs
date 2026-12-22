@@ -28,5 +28,27 @@ public sealed record PlayerFigures
 
     public double? CompletionPerChart { get; init; }
 
+    public double Hardmode { get; init; }
+
+    public double SinglesHardmode { get; init; }
+
+    public double DoublesHardmode { get; init; }
+
+    public int HardmodeHeld { get; init; }
+
+    public int SinglesHardmodeHeld { get; init; }
+
+    public int DoublesHardmodeHeld { get; init; }
+
+    public int? CoOpsPassed { get; init; }
+
+    public double CoOpCompletion { get; init; }
+
+    public int ChartFirsts { get; init; }
+
+    public int ChartsPlayed { get; init; }
+
+    public double ChartFirstsShare { get; init; }
+
     public LegacyScoreTotals? Legacy { get; init; }
 }

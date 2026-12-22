@@ -29,4 +29,9 @@ public sealed record LeaderboardPage(
     IReadOnlyList<Name> Communities)
 {
     public const int Size = 50;
+
+    public static int PageOf(int index)
+    {
+        return index / Size + 1;
+    }
 }

@@ -6,5 +6,10 @@ public enum LeaderboardKind
     SinglesPumbility,
     DoublesPumbility,
     Completion,
+    Hardmode,
+    SinglesHardmode,
+    DoublesHardmode,
+    CoOp,
+    ChartFirsts,
     NetScore
 }
