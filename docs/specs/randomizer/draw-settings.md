@@ -37,8 +37,8 @@ this way; how each one builds its settings is its own spec's.
 ### Requirement: DRAWSET-002 The mix the settings panel draws from
 The settings panel's Mix MUST list every mix, newest first, and MUST start on the mix the table names. Picking another
 mix in the panel MUST NOT change the mix in view, MUST clear the panel's version and channel picks (see VERSION-008,
-CHANNEL-014), MUST clear the personal score filters when the new mix is neither Phoenix nor Phoenix 2, and MUST keep
-every other setting as it was.
+CHANNEL-014), MUST clear the personal score filters when the new mix has legacy scoring and otherwise drop only the
+picked letters the new mix does not have (see DRAWSET-012), and MUST keep every other setting as it was.
 
 | The page | The panel's Mix |
 |---|---|

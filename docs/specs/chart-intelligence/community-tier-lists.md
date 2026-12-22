@@ -145,7 +145,7 @@ not reach MUST keep their earlier places.
 
 | Stored list | The charts a rebuild reaches |
 |---|---|
-| Scores | each chart of the folder that a player has a record with a score on |
+| Scores | each chart of the folder that a player with ratings on the mix has a record with a score on (see CTIER-008); a chart only a player without ratings has scored keeps its earlier place |
 | Official Scores | each chart a board of the run was read for |
 | Pass, on a Singles or Doubles folder | every chart of the folder; a chart nobody's pass counts for is Not Rated |
 | Pass, on a CoOp folder | each chart with at least one counted pass |
