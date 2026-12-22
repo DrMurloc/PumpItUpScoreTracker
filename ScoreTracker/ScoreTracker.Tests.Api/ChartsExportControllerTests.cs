@@ -44,11 +44,12 @@ public sealed class ChartsExportControllerTests
             .ReturnsAsync(new ChartSearchResultPage(new[] { MakeResult() }, 1));
     }
 
-    private static ChartSearchResult MakeResult(Guid? chartId = null, string songName = "=SUM(A1), \"Danger\"")
+    private static ChartSearchResult MakeResult(Guid? chartId = null, string songName = "=SUM(A1), \"Danger\"",
+        Bpm? bpm = null)
     {
         var chart = new Chart(chartId ?? Guid.NewGuid(), MixEnum.Phoenix,
             new Song(songName, SongType.Arcade, new Uri("https://piu.test/a.png"),
-                TimeSpan.FromSeconds(125), "BanYa", Bpm.From(160, 160)),
+                TimeSpan.FromSeconds(125), "BanYa", bpm ?? Bpm.From(160, 160)),
             ChartType.Double, 19, MixEnum.Phoenix, null, 700);
         return new ChartSearchResult(chart, MixEnum.XX,
             Array.Empty<ChartBadge>(), 10.5m, TierListCategory.Hard, null, null, 19.6, null, 40, 1,
@@ -131,6 +132,19 @@ public sealed class ChartsExportControllerTests
         Assert.Equal("D", csv.GetField("Type"));
         Assert.Equal("19", csv.GetField("Level"));
         Assert.False(csv.Read());
+    }
+
+    [Fact]
+    [Trait("Verifies", "EXPORT-008")]
+    public async Task ABpmThatChangesIsWrittenAsItsLowestAndItsHighest()
+    {
+        _mediator.Setup(m => m.Send(It.IsAny<SearchChartsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ChartSearchResultPage(new[] { MakeResult(bpm: Bpm.From(100, 440)) }, 1));
+
+        var result = await BuildController("?Columns=BPM").Export(CancellationToken.None);
+
+        Assert.Equal(new[] { "BPM", "100 ~ 440" },
+            Content(result).TrimEnd().Split('\n').Select(l => l.TrimEnd()));
     }
 
     [Fact]

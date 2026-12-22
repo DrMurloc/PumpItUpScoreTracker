@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Bunit;
 using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Web.Components;
 using Xunit;
 
@@ -102,6 +104,17 @@ public sealed class ChartSearchCardTests : ComponentTestBase
         var src = cut.Find(".srp-card-my img").GetAttribute("src")!;
         Assert.Contains("/letters/d_broken.png", src);
         Assert.DoesNotContain("⨯", cut.Markup);
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHARTS-016")]
+    public void ABpmThatChangesReadsAsItsSlowestAndItsFastest()
+    {
+        var result = ChartsPageTests.MakeResult("District 1", 21, bpm: Bpm.From(100, 440));
+
+        var cut = RenderComponent<ChartSearchCard>(p => p.Add(x => x.Result, result));
+
+        Assert.Contains("BPM 100 ~ 440", cut.FindAll(".srp-card-facts span").Select(fact => fact.TextContent));
     }
 
     [Fact]

@@ -774,6 +774,26 @@ public sealed class BotCommandSagaTests
     }
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [Trait("Verifies", "BOT-013")]
+    [Trait("Verifies", "BOT-014")]
+    public async Task ABpmThatChangesReadsAsItsLowestAndItsHighestOnAChartsCardAndASongs(bool picked)
+    {
+        var chart = ChartOn(MixEnum.Phoenix2, "Ugly Dee", ChartType.Single, 20);
+        chart = chart with { Song = chart.Song with { Bpm = Bpm.From(100, 440) } };
+        SeedCatalog(chart);
+        _mediator.Setup(m => m.Send(It.IsAny<GetChartScoringLevelsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<Guid, double>());
+        _mediator.Setup(m => m.Send(It.IsAny<GetSimilarChartsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<ChartSimilarityRecord>());
+
+        var reply = await Run("chart", "Phoenix2", ("song", picked ? chart.Id.ToString() : "Ugly Dee"));
+
+        Assert.EndsWith("\n-# Test Artist · 100 ~ 440 BPM · Phoenix 2", reply.Card!.Header!.Markdown);
+    }
+
+    [Theory]
     [InlineData("Rise", MixEnum.Rise, ChartType.HalfDouble)]
     [InlineData("RiseArcade", MixEnum.RiseArcade, ChartType.Double)]
     [InlineData(null, MixEnum.Phoenix2, ChartType.Double)]
