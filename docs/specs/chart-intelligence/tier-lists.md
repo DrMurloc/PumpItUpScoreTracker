@@ -212,10 +212,10 @@ competitive level) your score is on a chart.".
 ### Requirement: TIERS-011 The filters, and how each one matches
 The "Filters" drawer, opened from the "Filters and Columns" button, MUST offer the filters below, a chart shown only
 while it passes every filter set, and every filter set MUST show as a removable chip after "Applied filters:", the
-button carrying their count. "Clear Filters" MUST clear them all, and when no chart of the folder passes them, or the
-folder holds no chart at all, the page MUST say "No charts match your filters" with a "Clear Filters" button. The song
-name filter MUST be forgotten with the page, the BPM and note count filters MUST be cleared every time a folder's list
-loads, and the others MUST be remembered (see TIERS-025).
+button carrying their count. "Clear Filters" MUST clear them all, and when the page lists no chart, the page MUST say "No
+charts match your filters" with a "Clear Filters" button. The song name filter MUST be forgotten with the page, the BPM and note count filters MUST be cleared every time a folder's list
+loads, and the others MUST be remembered (see TIERS-025). A filter that is not offered MUST NOT filter, whatever was
+remembered of it.
 
 | Filter | Offered | A chart passes when |
 |---|---|---|
@@ -223,6 +223,7 @@ loads, and the others MUST be remembered (see TIERS-025).
 | Song Type | always, several at once | its song is of a type picked |
 | To Do | to a signed-in player; ticked, crossed or neither | ticked: it is on their To Do list; crossed: it is not |
 | Stage Pass | to a signed-in player; ticked, crossed or neither | ticked: their best on it is a pass; crossed: it is not, unplayed included |
+| R!SE Vol.1 | on a mix that offers the channel (see CHANNEL-003); ticked, crossed or neither | ticked: its song sits in R!SE Vol.1 on the mix; crossed: it does not |
 | Min Letter Grade, Max Letter Grade | to a signed-in player, SSS+ first | their best on it has a score whose grade on the mix is at least the minimum and at most the maximum |
 | Min BPM, Max BPM | when the folder's songs do not all share one BPM | its song has a BPM, the slowest no lower than the minimum and the fastest no higher than the maximum |
 | Min Note Count, Max Note Count | when the folder's charts do not all share one note count | it has a note count within the range |
@@ -259,13 +260,20 @@ saying "Not available in Compact view".
 ### Requirement: TIERS-013 Three densities, remembered
 The page MUST offer the Comfortable, Compact and Table densities, Comfortable first, and remember the one picked for
 this page alone (see TIERS-025), and a viewer who once turned on the retired Text View and picked no density since
-MUST open in Table.
+MUST open in Table. In each of them a chart that needs a linked RISE account (see CHANNEL-015) MUST wear the RISE wordmark,
+named "R!SE Vol.1", where the last table says, and no other chart MUST wear it.
 
 | Density | Each chart shows |
 |---|---|
 | Comfortable | a card: the jacket with the difficulty bubble, the name, the player's score with its standing (see PEERS-011), the tier word when the view does not section by the list (see TIERS-014), what the Display switches add, and for a signed-in player a To Do bookmark |
-| Compact | the jacket with the difficulty bubble and the player's grade, a dot in the tier's color when the view does not section by the list, and a tooltip naming the song, the difficulty, the border's word, the tier word and the standing |
+| Compact | the jacket with the difficulty bubble and the player's grade, a dot in the tier's color when the view does not section by the list, and a tooltip naming the song, the difficulty, the border's word, the tier word, the standing and "R!SE Vol.1" where the wordmark shows |
 | Table | a row: the jacket, "Song Name", "Chart", the picked list's tier when the view does not section by it, "Step Artist" and "Skills" when switched on, and for a signed-in player "Age" when switched on, "My Score", "Better Than" with the standing, and the To Do and Details buttons |
+
+| Density | Where the RISE wordmark sits |
+|---|---|
+| Comfortable | the jacket's top right corner |
+| Compact | the jacket's bottom left corner |
+| Table | beside the song's name |
 
 #### Scenario: Table on My Scores
 - **GIVEN** PlayerEight picked Table, My Scores and Shown Difficulty on Score Difficulty
@@ -471,3 +479,24 @@ under PUMBILITY; a change to a list therefore shows on the page within six hours
 - **GIVEN** a visitor viewed Doubles 20 ranked by Pass Difficulty at 10:00 UTC, and the list was rebuilt at 10:30 UTC
 - **WHEN** they open Doubles 20 again at 16:30 UTC
 - **THEN** the sections show the rebuilt list
+
+### Requirement: TIERS-027 What a player without a linked RISE account is not shown
+For a signed-in player who does not count as linked (see CHANNEL-015), the page MUST leave out of its list each chart that
+needs a linked RISE account and that they have no score on, unless the R!SE Vol.1 filter is ticked or crossed (see
+TIERS-011), which then decides alone. While it leaves out any that the page's other filters would show, {n} of them, the
+folder's completion MUST carry an asterisk, and a line under the folder bar MUST read "* {n} R!SE Vol.1 charts aren't
+listed. They need a linked RISE account.", or "* 1 R!SE Vol.1 chart isn't listed. It needs a linked RISE account.", with a
+"Show them" button, which MUST turn on the player's "RISE linked" switch (see ACCOUNT-018) and list them. The folder bar,
+Folder Stats and every tier MUST be the same whether the charts are listed or not.
+
+#### Scenario: a folder that hides two
+- **GIVEN** PlayerNineteen does not count as linked, and Doubles 20 of Phoenix 2 holds Skybound and The Last Stand, two R!SE Vol.1 songs they have no score on
+- **WHEN** they open `/TierLists/Double/20` with Phoenix 2 in view
+- **THEN** neither is listed
+- **AND** the completion carries an asterisk and the line reads "* 2 R!SE Vol.1 charts aren't listed. They need a linked RISE account."
+
+#### Scenario: showing them
+- **GIVEN** PlayerNineteen reads that line
+- **WHEN** they press "Show them"
+- **THEN** both are listed, each wearing the RISE wordmark
+- **AND** their "RISE linked" switch reads on

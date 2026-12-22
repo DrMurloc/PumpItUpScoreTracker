@@ -87,4 +87,26 @@ public sealed class HomePageDocumentContractTests
         Assert.Equal(ThresholdKind.Score, breakdown.Thresholds[1].Kind);
         Assert.Equal("1000000", breakdown.Thresholds[1].Value);
     }
+
+    [Fact]
+    [Trait("Verifies", "HOME-016")]
+    [Trait("Verifies", "HOME-017")]
+    [Trait("Verifies", "SUGGEST-002")]
+    public void AToDoWidgetKeepsItsGoalAndIncludePassedThroughAnExportAndAnImport()
+    {
+        var config = WidgetConfigJson.Write(new SuggestedChartsConfig
+            { Goal = SuggestedGoal.ToDo, IncludePassed = true });
+        var page = new HomePageRecord(Guid.Empty, "Session Day", 0, true, null,
+            new[] { new HomePageWidgetRecord(Guid.Empty, "suggested-charts", null, 0, "4x1", config, 1) });
+
+        var exported = PageExportService.Export(page);
+        var result = PageExportService.Parse(exported);
+
+        Assert.Contains("\"goal\": \"ToDo\"", exported);
+        Assert.True(result.IsValid, string.Join("; ", result.Errors));
+        var widget = Assert.Single(result.Widgets);
+        Assert.Equal(("suggested-charts", "4x1"), (widget.WidgetType, widget.SizePreset));
+        var imported = WidgetConfigJson.Read<SuggestedChartsConfig>(widget.ConfigJson);
+        Assert.Equal((SuggestedGoal.ToDo, true), (imported.Goal, imported.IncludePassed));
+    }
 }

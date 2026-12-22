@@ -225,6 +225,57 @@ public sealed class HighlightsCalculatorTests
         Assert.Equal(1, gainers[0].NewValue);
     }
 
+    private static PlacementRow[] SevenThousandRows()
+    {
+        return Enumerable.Range(1, 7000)
+            .Select(place => new PlacementRow(PumbilityBoardId, place, place,
+                place < 1653 ? 20000m - place : 13000m + (7000 - place) * 0.5m))
+            .ToArray();
+    }
+
+    [Fact]
+    [Trait("Verifies", "OFFICIAL-006")]
+    [Trait("Verifies", "OFFICIAL-010")]
+    public void ANewcomerToASevenThousandRowBoardCountsFromBelowItsLastRow()
+    {
+        const int newcomer = 8001;
+        var lastWeek = SevenThousandRows();
+        var thisWeek = lastWeek.Take(1652)
+            .Append(new PlacementRow(PumbilityBoardId, newcomer, 1653, 15984.50m))
+            .Concat(lastWeek.Skip(1652).SkipLast(1).Select(p => p with { Place = p.Place + 1 }))
+            .ToArray();
+
+        var result = HighlightsCalculator.Calculate(Input(current: thisWeek, previous: lastWeek));
+
+        var mover = Assert.Single(result.Highlights, h => h.Kind == HighlightKinds.PumbilityMover);
+        Assert.Equal(newcomer, mover.PlayerId);
+        Assert.Equal(7001, mover.PrevValue);
+        Assert.Equal(1653, mover.NewValue);
+        var gainer = Assert.Single(result.Highlights, h => h.Kind == HighlightKinds.PumbilityGainer);
+        Assert.Equal(newcomer, gainer.PlayerId);
+        Assert.Equal(13000m, gainer.PrevValue);
+        Assert.Equal(15984.50m, gainer.Score);
+        Assert.Equal(7001, gainer.Level);
+        Assert.Equal(1653, gainer.NewValue);
+    }
+
+    [Fact]
+    [Trait("Verifies", "OFFICIAL-006")]
+    [Trait("Verifies", "OFFICIAL-010")]
+    public void ANewcomerBelowWhereASevenThousandRowBoardEndedIsNeitherAMoverNorAGainer()
+    {
+        var lastWeek = SevenThousandRows();
+        var thisWeek = lastWeek
+            .Concat(Enumerable.Range(7001, 100)
+                .Select(place => new PlacementRow(PumbilityBoardId, place, place, 20000m - place)))
+            .ToArray();
+
+        var result = HighlightsCalculator.Calculate(Input(current: thisWeek, previous: lastWeek));
+
+        Assert.DoesNotContain(result.Highlights,
+            h => h.Kind is HighlightKinds.PumbilityMover or HighlightKinds.PumbilityGainer);
+    }
+
     [Fact]
     [Trait("Verifies", "OFFICIAL-011")]
     public void FloorMarksCarryBothWeeksValuesAndFiftySsLevels()

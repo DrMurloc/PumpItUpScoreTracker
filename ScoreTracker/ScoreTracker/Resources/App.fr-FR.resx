@@ -169,8 +169,14 @@
   <data name="(role deleted)" xml:space="preserve">
     <value>(rôle supprimé)</value>
   </data>
+  <data name="* 1 R!SE Vol.1 chart isn't listed. It needs a linked RISE account." xml:space="preserve">
+    <value>* 1 chart de R!SE Vol.1 n'est pas listé. Il nécessite un compte RISE lié.</value>
+  </data>
   <data name="* Official board data, as of {0}." xml:space="preserve">
     <value>* Données du classement officiel, au {0}.</value>
+  </data>
+  <data name="* {0} R!SE Vol.1 charts aren't listed. They need a linked RISE account." xml:space="preserve">
+    <value>* {0} charts de R!SE Vol.1 ne sont pas listés. Ils nécessitent un compte RISE lié.</value>
   </data>
   <data name="**#{0}** on {1} {2} Daily Step" xml:space="preserve">
     <value>**#{0}** sur {1} {2} Pas du Jour</value>
@@ -1804,6 +1810,9 @@
   <data name="Charts covered" xml:space="preserve">
     <value>Charts couverts</value>
   </data>
+  <data name="Charts from your To Do list." xml:space="preserve">
+    <value>Les charts de votre liste À Faire.</value>
+  </data>
   <data name="charts held" xml:space="preserve">
     <value>charts détenus</value>
   </data>
@@ -2351,6 +2360,9 @@
   </data>
   <data name="Could not reach PIUGAME, try again later" xml:space="preserve">
     <value>Impossible de joindre PIUGAME, réessayez plus tard</value>
+  </data>
+  <data name="Could not revoke the invite link." xml:space="preserve">
+    <value>Impossible de révoquer le lien d'invitation.</value>
   </data>
   <data name="Could not save your password" xml:space="preserve">
     <value>Impossible d'enregistrer votre mot de passe</value>
@@ -4343,6 +4355,9 @@
   <data name="Include my rivals" xml:space="preserve">
     <value>Inclure mes rivaux</value>
   </data>
+  <data name="Include passed" xml:space="preserve">
+    <value>Inclure les charts passés</value>
+  </data>
   <data name="Include projected scores" xml:space="preserve">
     <value>Inclure les scores projetés</value>
   </data>
@@ -4472,6 +4487,9 @@
   </data>
   <data name="It will be able to read" xml:space="preserve">
     <value>Il pourra lire</value>
+  </data>
+  <data name="It's on because you have a score on one of their doubles." xml:space="preserve">
+    <value>Elle est activée parce que vous avez un score sur l'un de leurs doubles.</value>
   </data>
   <data name="Its hardest {0} seconds are {1}, at the very end." xml:space="preserve">
     <value>Ses {0} secondes les plus dures sont {1}, tout à la fin.</value>
@@ -7806,6 +7824,12 @@
   <data name="Reached {0}" xml:space="preserve">
     <value>A atteint {0}</value>
   </data>
+  <data name="reaches" xml:space="preserve">
+    <value>atteint</value>
+  </data>
+  <data name="reaches no title yet" xml:space="preserve">
+    <value>n'atteint encore aucun titre</value>
+  </data>
   <data name="Read from the official board, as of {0}. No account on PIU Scores." xml:space="preserve">
     <value>Lu sur le classement officiel, au {0}. Pas de compte sur PIU Scores.</value>
   </data>
@@ -8253,6 +8277,9 @@
   </data>
   <data name="Right-click a channel → Copy Channel ID" xml:space="preserve">
     <value>Clic droit sur un salon → Copier l'identifiant du salon</value>
+  </data>
+  <data name="RISE linked" xml:space="preserve">
+    <value>RISE lié</value>
   </data>
   <data name="Rival" xml:space="preserve">
     <value>Rival</value>
@@ -8926,6 +8953,9 @@
   <data name="Show the least matching charts instead" xml:space="preserve">
     <value>Afficher les charts les moins ressemblants</value>
   </data>
+  <data name="Show them" xml:space="preserve">
+    <value>Les afficher</value>
+  </data>
   <data name="Show translation" xml:space="preserve">
     <value>Voir la traduction</value>
   </data>
@@ -9130,6 +9160,9 @@
   </data>
   <data name="Some adjustments to account for typos or difference in naming conventions have been accounted for. Song Names are Case Insensitive. (Note that some of these look the same because they are whitespace adjustments)" xml:space="preserve">
     <value>Certains ajustements pour les fautes de frappe ou les différences de conventions de nommage ont été pris en compte. Les noms de chansons ne sont pas sensibles à la casse. (Notez que certains semblent identiques car ce sont des ajustements d'espaces blancs)</value>
+  </data>
+  <data name="Some Phoenix 2 songs open only with a linked RISE account. While this is off, tier lists and suggestions leave them out." xml:space="preserve">
+    <value>Certaines chansons de Phoenix 2 ne se débloquent qu'avec un compte RISE lié. Tant que cette option est désactivée, les tier lists et les suggestions ne les montrent pas.</value>
   </data>
   <data name="Some players already maintain scores via Spreadsheets." xml:space="preserve">
     <value>Certains joueurs maintiennent déjà leurs scores via des Spreadsheets.</value>
@@ -10363,6 +10396,9 @@
   <data name="To page" xml:space="preserve">
     <value>À la page</value>
   </data>
+  <data name="to see the titles it reaches." xml:space="preserve">
+    <value>pour voir les titres qu'elle atteint.</value>
+  </data>
   <data name="To use a different account, change it on your {0}." xml:space="preserve">
     <value>Pour utiliser un autre compte, changez-le sur votre {0}.</value>
   </data>
@@ -10823,6 +10859,9 @@
   <data name="Value" xml:space="preserve">
     <value>Valeur</value>
   </data>
+  <data name="Values for" xml:space="preserve">
+    <value>Valeurs pour</value>
+  </data>
   <data name="Vanished while still ranking" xml:space="preserve">
     <value>Disparus alors qu'ils étaient encore classés</value>
   </data>
@@ -11177,6 +11216,9 @@
   </data>
   <data name="what your plates add" xml:space="preserve">
     <value>ce qu'ajoutent vos plaques</value>
+  </data>
+  <data name="What your PUMBILITY would be with fifty charts at this value." xml:space="preserve">
+    <value>Le PUMBILITY que vous auriez avec cinquante charts à cette valeur.</value>
   </data>
   <data name="What your rivals are up to" xml:space="preserve">
     <value>Ce que font vos rivaux</value>

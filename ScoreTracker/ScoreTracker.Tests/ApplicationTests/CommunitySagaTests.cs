@@ -537,6 +537,93 @@ public sealed class CommunitySagaTests
                 CancellationToken.None));
     }
 
+    private static HandlerContext ContextOver(Community community, Guid viewer)
+    {
+        var ctx = new HandlerContext(currentUserId: viewer);
+        ctx.Communities.Setup(c => c.GetCommunityByName(community.Name, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(community);
+        return ctx;
+    }
+
+    private static Community InviteOnly(IEnumerable<CommunityMember> members, params Guid[] codes)
+    {
+        var everyone = members.ToArray();
+        var creator = everyone.FirstOrDefault(m => m.Role == CommunityRole.Creator)?.UserId ?? Guid.NewGuid();
+        return new Community(Name.From("Acme"), creator, CommunityPrivacyType.Private, everyone,
+            new[] { new Community.ChannelConfiguration(42) }, codes.ToDictionary(c => c, _ => (DateOnly?)null), false,
+            Community.DefaultAdminPermissionsSeed, null);
+    }
+
+    [Theory]
+    [InlineData(CommunityRole.Creator, CommunityPermission.All)]
+    [InlineData(CommunityRole.Admin, CommunityPermission.ManageInviteLinks)]
+    [Trait("Verifies", "CMTY-010")]
+    [Trait("Verifies", "MEMBERS-003")]
+    [Trait("Verifies", "MEMBERS-018")]
+    public async Task AHolderOfTheInvitePermissionRevokesOneLinkAndEverythingElseStays(CommunityRole role,
+        CommunityPermission permissions)
+    {
+        var holder = Guid.NewGuid();
+        var joinedByIt = Guid.NewGuid();
+        var revoked = Guid.NewGuid();
+        var other = Guid.NewGuid();
+        var community = InviteOnly(new[]
+        {
+            new CommunityMember(holder, role, permissions, null, null),
+            new CommunityMember(joinedByIt, CommunityRole.Member, CommunityPermission.None, null, null)
+        }, revoked, other);
+        var ctx = ContextOver(community, holder);
+
+        await ctx.Saga.Handle(new RevokeInviteLinkCommand(community.Name, revoked), CancellationToken.None);
+
+        ctx.Communities.Verify(c => c.SaveCommunity(community, It.IsAny<CancellationToken>()), Times.Once);
+        Assert.Equal(new[] { other }, community.InviteCodes.Keys);
+        Assert.Contains(joinedByIt, community.MemberIds);
+        Assert.Equal(42ul, Assert.Single(community.Channels).ChannelId);
+    }
+
+    [Theory]
+    [InlineData(CommunityRole.Member, CommunityPermission.None)]
+    [InlineData(CommunityRole.Admin, CommunityPermission.All & ~CommunityPermission.ManageInviteLinks)]
+    [InlineData(CommunityRole.Banned, CommunityPermission.None)]
+    [InlineData(null, CommunityPermission.None)]
+    [Trait("Verifies", "MEMBERS-003")]
+    [Trait("Verifies", "MEMBERS-018")]
+    public async Task RevokingALinkIsRefusedToAnyoneWithoutTheInvitePermission(CommunityRole? role,
+        CommunityPermission permissions)
+    {
+        var viewer = Guid.NewGuid();
+        var code = Guid.NewGuid();
+        var community = InviteOnly(role is { } held
+            ? new[] { new CommunityMember(viewer, held, permissions, null, null) }
+            : Array.Empty<CommunityMember>(), code);
+        var ctx = ContextOver(community, viewer);
+
+        await Assert.ThrowsAsync<DeniedFromCommunityException>(() =>
+            ctx.Saga.Handle(new RevokeInviteLinkCommand(community.Name, code), CancellationToken.None));
+
+        Assert.Equal(new[] { code }, community.InviteCodes.Keys);
+        ctx.Communities.Verify(c => c.SaveCommunity(It.IsAny<Community>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
+    [Fact]
+    [Trait("Verifies", "MEMBERS-018")]
+    public async Task RevokingALinkTheCommunityNoLongerHoldsChangesNothing()
+    {
+        var creator = Guid.NewGuid();
+        var code = Guid.NewGuid();
+        var community = InviteOnly(
+            new[] { new CommunityMember(creator, CommunityRole.Creator, CommunityPermission.All, null, null) }, code);
+        var ctx = ContextOver(community, creator);
+
+        await ctx.Saga.Handle(new RevokeInviteLinkCommand(community.Name, Guid.NewGuid()), CancellationToken.None);
+
+        Assert.Equal(new[] { code }, community.InviteCodes.Keys);
+        ctx.Communities.Verify(c => c.SaveCommunity(It.IsAny<Community>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -1648,6 +1735,48 @@ public sealed class CommunitySagaTests
                 && msgs.Single().Blocks.OfType<RichBotText>().All(t => !t.Markdown.Contains("#DIFFICULTY|S23# 1/"))),
             It.IsAny<IEnumerable<ulong>>(),
             It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix2, ChartType.Double, "HD26", "HD25", "HD18", "#DIFFICULTY|D21#")]
+    [InlineData(MixEnum.Rise, ChartType.Single, "#DIFFICULTY|HD26#", "#DIFFICULTY|HD25#", "#DIFFICULTY|HD18#",
+        "#DIFFICULTY|S21#")]
+    [Trait("Verifies", "BOT-018")]
+    [Trait("Verifies", "CARD-011")]
+    public async Task AHalfDoubleIsWrittenOutWhereTheMixHasDoublesTooAndWearsTheirBubbleWhereItHasNone(MixEnum mix,
+        ChartType besideType, string passed, string upscored, string compact, string beside)
+    {
+        var userId = Guid.NewGuid();
+        Chart On(ChartType type, int level) => new ChartBuilder().WithMix(mix).WithSongName("Conflict")
+            .WithType(type).WithLevel(level).Build();
+        var pass = On(ChartType.HalfDouble, 26);
+        var upscore = On(ChartType.HalfDouble, 25);
+        var more = On(ChartType.HalfDouble, 18);
+        var fillers = new[] { On(ChartType.Single, 24), On(ChartType.Single, 23), On(besideType, 21) };
+        var ctx = new HandlerContext();
+        ctx.GivenUser(userId, name: "alice");
+        ctx.GivenUserCommunitiesWithChannel(userId, communityName: "Acme", channelId: 12345);
+        ctx.GivenScoreAnnouncementLookups(mix, userId, fillers.Concat(new[] { pass, upscore, more }).ToArray(),
+            score: 950000);
+        var sent = new List<RichBotMessage>();
+        ctx.Bot.Setup(b => b.SendRichMessages(It.IsAny<IEnumerable<RichBotMessage>>(),
+                It.IsAny<IEnumerable<ulong>>(), It.IsAny<CancellationToken>()))
+            .Callback<IEnumerable<RichBotMessage>, IEnumerable<ulong>, CancellationToken>(
+                (msgs, _, _) => sent.AddRange(msgs))
+            .Returns(Task.CompletedTask);
+
+        await ctx.Saga.Consume(BuildContext(ScoreHighlightsCapturedEvent.Create(Now, userId, mix, null,
+            fillers.Append(pass).Append(more).Select(c => Change(c, null)).Append(Change(upscore, 945000))
+                .ToArray())));
+
+        var card = Assert.Single(sent);
+        var rows = card.Blocks.OfType<RichBotSection>().Select(s => s.Markdown).ToArray();
+        Assert.Equal(5, rows.Length);
+        Assert.StartsWith($"{passed} [Conflict]", rows[0]);
+        Assert.StartsWith($"{upscored} [Conflict]", rows[1]);
+        Assert.StartsWith($"{beside} [Conflict]", rows[4]);
+        Assert.Contains($"\n{compact} Conflict — ",
+            card.Blocks.OfType<RichBotText>().Single(t => t.Markdown.StartsWith("-# More scores")).Markdown);
     }
 
     [Fact]

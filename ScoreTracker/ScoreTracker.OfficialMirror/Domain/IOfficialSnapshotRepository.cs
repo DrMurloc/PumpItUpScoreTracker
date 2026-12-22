@@ -92,7 +92,7 @@ internal interface IOfficialSnapshotRepository
         int snapshots, CancellationToken ct);
 
     Task<IReadOnlyList<(int SnapshotId, DateTimeOffset CompletedAt, decimal MinScore, int Count)>>
-        GetBoardFloorHistory(MixEnum mix, string boardName, PlacementScope scope, CancellationToken ct);
+        GetBoardFloorHistory(MixEnum mix, string boardName, int depth, PlacementScope scope, CancellationToken ct);
 
     Task<IReadOnlyList<ChartBoardDepth>> GetChartBoardDepths(int snapshotId, PlacementScope scope,
         CancellationToken ct);

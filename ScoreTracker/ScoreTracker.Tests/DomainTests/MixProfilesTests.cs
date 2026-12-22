@@ -105,6 +105,22 @@ public sealed class MixProfilesTests
         Assert.Equal(mix is MixEnum.Rise or MixEnum.RiseArcade, mix.HasScoresWatcher());
     }
 
+    [Theory]
+    [MemberData(nameof(EveryMix))]
+    [Trait("Verifies", "RANKINGS-014")]
+    public void OnlyAMixWithOfficialBoardsHasARankingDepthAndEachItsOwn(MixEnum mix)
+    {
+        int? depth = mix switch
+        {
+            MixEnum.Phoenix2 => 7000,
+            MixEnum.Phoenix => 1000,
+            _ => null
+        };
+
+        Assert.Equal(depth, MixProfiles.For(mix).OfficialRankingDepth);
+        Assert.Equal(mix.HasOfficialBoards(), depth != null);
+    }
+
     [Fact]
     [Trait("Verifies", "PSCALC-003")]
     public void RiseGradesOnItsOwnLadderWithMarksAndItsOwnLetters()

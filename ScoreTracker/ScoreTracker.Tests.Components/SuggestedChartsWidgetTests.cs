@@ -7,6 +7,9 @@ using Bunit;
 using MediatR;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Moq;
 using MudBlazor;
 using ScoreTracker.Catalog.Contracts.Queries;
@@ -22,6 +25,7 @@ using ScoreTracker.ScoreLedger.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
+using ScoreTracker.Web.Accessors;
 using ScoreTracker.Web.Components.HomeWidgets;
 using ScoreTracker.Web.Services;
 using ScoreTracker.Web.Services.HomeDashboard;
@@ -86,7 +90,8 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
     }
 
     private IRenderedComponent<SuggestedChartsWidget> Render(SuggestedChartsConfig? config = null,
-        WidgetHeaderSlot? headerSlot = null, MixEnum mix = MixEnum.Phoenix, string size = "1x2")
+        WidgetHeaderSlot? headerSlot = null, MixEnum mix = MixEnum.Phoenix, string size = "1x2",
+        bool editMode = false)
     {
         config ??= new SuggestedChartsConfig { Goal = SuggestedGoal.HotStreak };
         var widget = new HomePageWidgetRecord(Guid.NewGuid(), "suggested-charts", null, 0, size,
@@ -98,6 +103,7 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
             builder.OpenComponent<SuggestedChartsWidget>(1);
             builder.AddAttribute(2, nameof(SuggestedChartsWidget.Widget), widget);
             builder.AddAttribute(3, nameof(SuggestedChartsWidget.EffectiveMix), mix);
+            builder.AddAttribute(4, nameof(SuggestedChartsWidget.EditMode), editMode);
             builder.CloseComponent();
         };
         return base.Render(builder =>
@@ -295,6 +301,90 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
         Assert.DoesNotContain("Import Scores", cut.Markup);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Trait("Verifies", "SUGGEST-003")]
+    [Trait("Verifies", "SUGGEST-025")]
+    public void AToDoWidgetPicksFromTheMarksWithThePassedOnesOnlyWhenItsSettingSaysSo(bool includePassed)
+    {
+        Render(new SuggestedChartsConfig { Goal = SuggestedGoal.ToDo, IncludePassed = includePassed },
+            mix: MixEnum.Rise);
+
+        _mediator.Verify(m => m.Send(It.Is<GetRecommendedChartsQuery>(q => q.Mix == MixEnum.Rise
+                && q.Categories != null && q.Categories.SetEquals(new[] { RecommendationCategory.ToDo })
+                && q.IncludePassed == includePassed), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Theory]
+    [InlineData("1x2", ".dash-target-score", MixEnum.Phoenix2, "/letters/aplus_broken.png")]
+    [InlineData("4x1", ".dash-card-score", MixEnum.Phoenix2, "/letters/aplus_broken.png")]
+    [InlineData("1x2", ".dash-target-score", MixEnum.Rise, "/letters/Rise/aa_broken.png")]
+    [InlineData("4x1", ".dash-card-score", MixEnum.Rise, "/letters/Rise/aa_broken.png")]
+    [Trait("Verifies", "SUGGEST-019")]
+    public void AToDoRowShowsTheBestGradeAndScoreOnTheMixOrADash(string size, string column, MixEnum mix,
+        string letter)
+    {
+        _mediator.Setup(m => m.Send(It.Is<GetPhoenixRecordsQuery>(q => q.Mix == mix), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { new RecordedPhoenixScore(_hardMatch.Id, 902_118, null, true, Now) });
+        SetUpRecommendations(new ChartRecommendation(RecommendationCategories.ToDo, _easyMatch.Id, string.Empty),
+            new ChartRecommendation(RecommendationCategories.ToDo, _hardMatch.Id, string.Empty));
+
+        var columns = Render(new SuggestedChartsConfig { Goal = SuggestedGoal.ToDo }, mix: mix, size: size)
+            .FindAll(column);
+
+        Assert.Equal(new[] { "—", "902,118" }, columns.Select(c => c.TextContent.Trim()));
+        Assert.Empty(columns[0].QuerySelectorAll("img"));
+        Assert.EndsWith(letter, columns[1].QuerySelector("img")!.GetAttribute("src"));
+    }
+
+    [Theory]
+    [InlineData(SuggestedGoal.ToDo, RecommendationCategories.ToDo, "1x2", 0)]
+    [InlineData(SuggestedGoal.ToDo, RecommendationCategories.ToDo, "4x1", 0)]
+    [InlineData(SuggestedGoal.PumbilityPush, RecommendationCategories.PushPumbility, "1x2", 1)]
+    [InlineData(SuggestedGoal.PumbilityPush, RecommendationCategories.PushPumbility, "4x1", 1)]
+    [Trait("Verifies", "SUGGEST-021")]
+    public void EditingThePageAsksWhetherARowIsAGoodSuggestionOnEveryGoalButToDo(SuggestedGoal goal,
+        string category, string size, int asked)
+    {
+        SetUpRecommendations(new ChartRecommendation(category, _easyMatch.Id, string.Empty));
+
+        var cut = Render(new SuggestedChartsConfig { Goal = goal }, size: size, editMode: true);
+
+        Assert.Contains("Achluoias", cut.Markup);
+        Assert.Equal(asked, cut.FindAll("button[title='Not a good suggestion?']").Count);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SUGGEST-023")]
+    public void AnEmptyToDoWidgetSaysHowToFillItAndLinksToTheCharts()
+    {
+        var cut = Render(new SuggestedChartsConfig { Goal = SuggestedGoal.ToDo });
+
+        Assert.Equal(new[] { "Nothing here yet.", "Add to ToDo List" },
+            cut.FindAll(".dash-widget-message p").Select(p => p.TextContent.Trim()));
+        Assert.Equal(Icons.Material.Outlined.BookmarkBorder, Assert.Single(cut.FindComponents<MudIcon>()).Instance.Icon);
+        var link = Assert.Single(cut.FindAll("a"));
+        Assert.Equal(("Charts", "/Charts"), (link.TextContent.Trim(), link.GetAttribute("href")));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SUGGEST-001")]
+    [Trait("Verifies", "SUGGEST-002")]
+    public void EveryLanguageNamesAndDescribesTheCardsAndTellsToDoFromTheGoalSetting()
+    {
+        var texts = new ResxLocalizedTextAccessor(new ResourceManagerStringLocalizerFactory(
+            Options.Create(new LocalizationOptions { ResourcesPath = "Resources" }), NullLoggerFactory.Instance));
+        var cards = WidgetRegistry.TryGet("suggested-charts")!.DrawerPresets!
+            .SelectMany(c => new[] { c.NameKey, c.DescriptionKey }).ToArray();
+
+        Assert.All(SupportedCultures.All.Select(c => c.Code).Where(c => c != SupportedCultures.Default), language =>
+        {
+            Assert.All(cards, text => Assert.NotEqual(text, texts.Get(language, text)));
+            Assert.NotEqual(texts.Get(language, "Goal"), texts.Get(language, "To Do"));
+        });
+    }
+
     private SuggestedChartsConfig? _saved;
 
     private IRenderedFragment RenderSettings(SuggestedChartsConfig config)
@@ -353,6 +443,49 @@ public sealed class SuggestedChartsWidgetTests : ComponentTestBase
         Assert.Contains("Treat very old scores as unplayed", cut.Markup);
         Assert.Contains("Group by seed chart", cut.Markup);
         Assert.DoesNotContain("Around my level", cut.Markup);
+    }
+
+    private static IEnumerable<IRenderedComponent<MudCheckBox<bool>>> IncludePassed(IRenderedFragment settings) =>
+        settings.FindComponents<MudCheckBox<bool>>().Where(b => b.Instance.Label == "Include passed");
+
+    private static Task PickGoal(IRenderedFragment settings, SuggestedGoal goal) => settings.InvokeAsync(() =>
+        settings.FindComponent<MudSelect<SuggestedGoal>>().Instance.ValueChanged.InvokeAsync(goal));
+
+    private static Task Save(IRenderedFragment settings) => settings.InvokeAsync(() =>
+        settings.FindComponents<MudButton>().Last().Instance.OnClick.InvokeAsync());
+
+    [Fact]
+    [Trait("Verifies", "SUGGEST-002")]
+    public async Task ToDoIsTheLastGoalAndBringsTheLevelsAndAnIncludePassedBoxThatStartsOff()
+    {
+        var cut = RenderSettings(new SuggestedChartsConfig());
+        Assert.Equal(Enum.GetValues<SuggestedGoal>(),
+            cut.FindComponents<MudSelectItem<SuggestedGoal>>().Select(i => i.Instance.Value));
+        Assert.Empty(IncludePassed(cut));
+
+        await PickGoal(cut, SuggestedGoal.ToDo);
+
+        Assert.Contains("To Do", cut.FindComponent<MudSelect<SuggestedGoal>>().Markup);
+        Assert.Single(cut.FindComponents<MudSelect<SuggestedLevelMode>>());
+        Assert.False(Assert.Single(IncludePassed(cut)).Instance.Value);
+    }
+
+    [Theory]
+    [InlineData(SuggestedGoal.ToDo, false, true)]
+    [InlineData(SuggestedGoal.ToDo, true, false)]
+    [InlineData(SuggestedGoal.FillGaps, true, true)]
+    [Trait("Verifies", "SUGGEST-002")]
+    public async Task IncludePassedIsKeptAndSavedWithToDoAlone(SuggestedGoal savedGoal, bool before, bool tick)
+    {
+        var cut = RenderSettings(new SuggestedChartsConfig { Goal = SuggestedGoal.ToDo, IncludePassed = before });
+        var box = Assert.Single(IncludePassed(cut)).Instance;
+        Assert.Equal(before, box.Value);
+        await cut.InvokeAsync(() => box.ValueChanged.InvokeAsync(tick));
+
+        await PickGoal(cut, savedGoal);
+        await Save(cut);
+
+        Assert.Equal((savedGoal, tick && savedGoal == SuggestedGoal.ToDo), (_saved!.Goal, _saved.IncludePassed));
     }
 
     [Fact]

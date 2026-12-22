@@ -30,7 +30,7 @@ shown at all where they are not available.
 | Region | "Region" | the viewer is signed in and belongs to a country community |
 | Community | "Community" | the viewer is signed in and belongs to at least one community other than World and the country communities |
 | Rivals | "Rivals" | the viewer is signed in and has at least one rival on the mix |
-| Peers | "Peers" where the PUMBILITY peers board is available (see CHARTLB-005), "Competitive Peers" everywhere else | the chart is not a co-op chart, and the viewer is signed in or the host names the player whose peers to show |
+| Peers | "Peers" where the PUMBILITY peers board is available (see CHARTLB-005), "Competitive Peers" everywhere else | the chart is of a type the mix keeps in Singles or Doubles (see CATALOG-008), and the viewer is signed in or the host names the player whose peers to show |
 | Official board | "Official board" | the mix has official boards: Phoenix and Phoenix 2 |
 | Lowest Passing | "Lowest Passing" | the chart is flagged for Lowest Passing on the mix (see CHARTLB-016) |
 
@@ -44,6 +44,11 @@ shown at all where they are not available.
 #### Scenario: a co-op chart
 - **GIVEN** PlayerOne is signed in
 - **WHEN** they open a 2-player co-op chart's leaderboard
+- **THEN** the Competitive Peers chip is greyed
+
+#### Scenario: a half-double on Phoenix 2
+- **GIVEN** PlayerOne is signed in, and Phoenix 2 holds Conflict HD21 as a ghost chart
+- **WHEN** they open its leaderboard on Phoenix 2
 - **THEN** the Competitive Peers chip is greyed
 
 #### Scenario: a Rise chart
@@ -104,8 +109,8 @@ the one the table gives for that source.
 - **THEN** the leaderboard shows the Community board on Night Owls
 
 ### Requirement: CHARTLB-005 One Peers chip over two boards
-On a mix that plays by Phoenix 2's PUMBILITY rules, for a signed-in viewer on a chart that is not a co-op chart, the
-Peers chip MUST open the Competitive Peers board, and a row under the chips MUST offer "Competitive" and "PUMBILITY"
+On a mix that plays by Phoenix 2's PUMBILITY rules, for a signed-in viewer on a chart of a type the mix keeps in Singles
+or Doubles (see CATALOG-008), the Peers chip MUST open the Competitive Peers board, and a row under the chips MUST offer "Competitive" and "PUMBILITY"
 to switch between the Competitive Peers and PUMBILITY peers boards, with the Peers chip lit on either; choosing the
 Peers chip while either is shown MUST change nothing. Anywhere else there MUST be no such row and no PUMBILITY peers
 board, and the chip MUST be the Competitive Peers board alone.

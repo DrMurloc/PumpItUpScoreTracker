@@ -177,6 +177,43 @@ public sealed class TierListTests : IAsyncLifetime
         Assert.Equal(new byte[] { 0x89, 0x50, 0x4E, 0x47 }, bytes.Take(4).ToArray());
     }
 
+    [Fact]
+    [Trait("Verifies", "TIERS-027")]
+    [Trait("Verifies", "CHANNEL-015")]
+    [Trait("Verifies", "ACCOUNT-018")]
+    public async Task APlayerWithNoRiseLinkIsToldWhatTheFolderLeavesOutAndCanShowIt()
+    {
+        foreach (var song in new[] { "Skybound", "The Last Stand" })
+            await _fixture.Seed.SeedSongChannelAsync(await _fixture.Seed.SeedPhoenix2ChartAsync(song, 20, "Double"),
+                E2ESeedData.Phoenix2MixId, "RiseVol1");
+        await _fixture.Seed.SeedPhoenix2ChartAsync("Halcyon", 20, "Double");
+        var player = await _fixture.Seed.SeedUserAsync("PLAYERNINETEEN");
+        await _page.GotoAsync("/Login");
+        await _page.EvaluateAsync(
+            "id => fetch('/Login/Dev', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'userId=' + id })",
+            player.ToString());
+
+        await _page.GotoAsync("/Mix/Set?mix=Phoenix2&redirectUrl=" + Uri.EscapeDataString("/TierLists/Double/20"));
+
+        var names = _page.Locator(".tier-chart-card-name");
+        await Expect(names).ToHaveTextAsync(new[] { "Halcyon" },
+            new LocatorAssertionsToHaveTextOptions { Timeout = 60_000 });
+        await Expect(_page.Locator(".fl-header-line")).ToContainTextAsync("0% complete*");
+        await Expect(_page.Locator(".fl-note")).ToContainTextAsync(
+            "* 2 R!SE Vol.1 charts aren't listed. They need a linked RISE account.");
+
+        await _page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Show them" }).ClickAsync();
+
+        await Expect(names).ToHaveCountAsync(3);
+        await Expect(_page.GetByAltText("R!SE Vol.1")).ToHaveCountAsync(2);
+        await Expect(_page.Locator(".fl-note")).ToHaveCountAsync(0);
+        await Expect(_page.Locator(".fl-header-line")).Not.ToContainTextAsync("*");
+
+        await _page.GotoAsync("/Account");
+        await Expect(_page.GetByLabel("RISE linked"))
+            .ToBeCheckedAsync(new LocatorAssertionsToBeCheckedOptions { Timeout = 60_000 });
+    }
+
     private ILocator Toolbar()
     {
         return _page.Locator(".tier-toolbar");

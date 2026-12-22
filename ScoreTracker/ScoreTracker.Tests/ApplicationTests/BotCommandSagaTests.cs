@@ -623,6 +623,26 @@ public sealed class BotCommandSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-018")]
+    public async Task APresetOnXXWritesOutTheHalfDoubleItDraws()
+    {
+        var drawn = ChartOn(MixEnum.XX, "Conflict", ChartType.HalfDouble, 12);
+        _mediator.Setup(m => m.Send(It.IsAny<GetUserByExternalLoginQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new UserBuilder().Build());
+        _mediator.Setup(m => m.Send(It.IsAny<GetRandomSettingsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new SavedRandomizerSettings(Name.From("Bracket Warmup"), new RandomSettings(), MixEnum.XX)
+            }.AsEnumerable());
+        _mediator.Setup(m => m.Send(It.Is<DrawRandomChartsQuery>(q => q.Mix == MixEnum.XX),
+            It.IsAny<CancellationToken>())).ReturnsAsync(new[] { drawn });
+
+        var reply = await Run("random", null, ("preset", "Bracket Warmup"));
+
+        Assert.StartsWith("HD12 [Conflict]", Assert.Single(reply.Card!.Blocks.OfType<RichBotSection>()).Markdown);
+    }
+
+    [Fact]
     [Trait("Verifies", "BOT-004")]
     [Trait("Verifies", "BOT-015")]
     public async Task SuggestNudgesAnUnlinkedUser()
@@ -771,6 +791,26 @@ public sealed class BotCommandSagaTests
         var text = CardText(reply.Card);
         Assert.Contains("(listed 21) · Pass **Overrated**", text);
         Assert.Contains("#DIFFICULTY|HD22# [Galactic Terminus]", text);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [Trait("Verifies", "BOT-013")]
+    [Trait("Verifies", "BOT-014")]
+    public async Task ABpmThatChangesReadsAsItsLowestAndItsHighestOnAChartsCardAndASongs(bool picked)
+    {
+        var chart = ChartOn(MixEnum.Phoenix2, "Ugly Dee", ChartType.Single, 20);
+        chart = chart with { Song = chart.Song with { Bpm = Bpm.From(100, 440) } };
+        SeedCatalog(chart);
+        _mediator.Setup(m => m.Send(It.IsAny<GetChartScoringLevelsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<Guid, double>());
+        _mediator.Setup(m => m.Send(It.IsAny<GetSimilarChartsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<ChartSimilarityRecord>());
+
+        var reply = await Run("chart", "Phoenix2", ("song", picked ? chart.Id.ToString() : "Ugly Dee"));
+
+        Assert.EndsWith("\n-# Test Artist · 100 ~ 440 BPM · Phoenix 2", reply.Card!.Header!.Markdown);
     }
 
     [Theory]

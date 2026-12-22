@@ -186,7 +186,7 @@ namespace ScoreTracker.ChartIntelligence.Application
                                             .5 * StdDev(group.Select(g => (double)(int)g.Value), false) :
                         group.Average(g => g.Value) - .5 * StdDev(group.Select(g => (double)(int)g.Value), false));
 
-                var calculatedLevels = new Dictionary<Guid, double>();
+                var calculatedLevels = new Dictionary<Guid, double?>();
                 if (!levelAverages.Any())
                 {
                     foreach (var kv in chartScores.Where(c => charts[c.Key].Level == level))
@@ -216,7 +216,7 @@ namespace ScoreTracker.ChartIntelligence.Application
 
                     if (kv.Value == 0)
                     {
-                        calculatedLevels[kv.Key] = 0;
+                        calculatedLevels[kv.Key] = null;
                         continue;
                     }
 

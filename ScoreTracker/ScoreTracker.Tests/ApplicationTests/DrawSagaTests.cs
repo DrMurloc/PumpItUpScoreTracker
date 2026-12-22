@@ -361,6 +361,39 @@ public sealed class DrawSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-018")]
+    public async Task AnXXDrawWritesOutItsHalfDoublesPlayedOrVetoed()
+    {
+        LogIn();
+        var tournamentId = Guid.NewGuid();
+        RolesAre(tournamentId, new UserTournamentRole(tournamentId, _user.Id, TournamentRole.Assistant));
+        var played = new ChartBuilder().WithMix(MixEnum.XX).WithSongName("Conflict").WithType(ChartType.HalfDouble)
+            .WithLevel(12).Build();
+        var vetoed = new ChartBuilder().WithMix(MixEnum.XX).WithSongName("Achluoias").WithType(ChartType.HalfDouble)
+            .WithLevel(10).Build();
+        var draw = new DrawDto(Guid.NewGuid(), Guid.NewGuid(), MixEnum.XX, tournamentId, new[]
+        {
+            new DrawCardDto(Guid.NewGuid(), played.Id, 1, DrawCardState.None),
+            new DrawCardDto(Guid.NewGuid(), vetoed.Id, 2, DrawCardState.Vetoed)
+        }, "R1 - Ada vs Kei");
+        _draws.Setup(d => d.GetDraw(draw.Id, It.IsAny<CancellationToken>())).ReturnsAsync(draw);
+        _mediator.Setup(m => m.Send(It.IsAny<GetTournamentDiscordChannelQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((ulong?)42);
+        _mediator.Setup(m => m.Send(It.IsAny<GetTournamentQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new TournamentConfiguration(new ScoringConfiguration()) { Name = "Bumble Bee Brawl" });
+        _charts.Setup(c => c.GetCharts(MixEnum.XX, null, null, It.IsAny<IEnumerable<Guid>>(),
+            It.IsAny<CancellationToken>())).ReturnsAsync(new[] { played, vetoed });
+
+        await BuildSaga().Handle(new PushDrawToDiscordCommand(draw.Id), CancellationToken.None);
+
+        _bot.Verify(b => b.SendRichMessages(It.Is<IEnumerable<RichBotMessage>>(messages =>
+                messages.Single().Blocks.OfType<RichBotSection>().Single().Markdown == "`1` HD12 **Conflict**"
+                && messages.Single().Blocks.OfType<RichBotText>()
+                    .Any(t => t.Markdown == "-# VETOED\nHD10 ~~Achluoias~~")),
+            It.IsAny<IEnumerable<ulong>>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
     public async Task PushWithoutAConfiguredChannelSendsNothing()
     {
         LogIn();

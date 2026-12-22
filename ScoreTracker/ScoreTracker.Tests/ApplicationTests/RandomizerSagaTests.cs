@@ -149,6 +149,35 @@ public sealed class RandomizerSagaTests
         Assert.Equal(new[] { withScoringLevel.Id }, result.Select(c => c.Id).ToArray());
     }
 
+    [Theory]
+    [InlineData(MixEnum.Phoenix)]
+    [InlineData(MixEnum.Phoenix2)]
+    [Trait("Verifies", "DRAWSET-009")]
+    [Trait("Verifies", "DRAWSET-011")]
+    public async Task AKeptScoringLevelWithNoFolderLeavesItsChartOutAndTheDrawGoesOn(MixEnum mix)
+    {
+        var (accessor, userId) = UserAccessor();
+        var inReach = new ChartBuilder().WithMix(mix).WithLevel(19).WithType(ChartType.Single).Build();
+        var atZero = new ChartBuilder().WithMix(mix).WithLevel(17).WithType(ChartType.Single).Build();
+        var belowOne = new ChartBuilder().WithMix(mix).WithLevel(2).WithType(ChartType.Single).Build();
+        var pastTheLast = new ChartBuilder().WithMix(mix).WithLevel(27).WithType(ChartType.Double).Build();
+        var stored = new Mock<IChartRepository>();
+        stored.Setup(r => r.GetCharts(mix, null, null, null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { atZero, belowOne, inReach, pastTheLast });
+        var saga = new RandomizerSaga(stored.Object, new Mock<IRandomizerRepository>().Object, accessor.Object,
+            ScoresReturning(userId, Array.Empty<RecordedPhoenixScore>()).Object, PicksTheFirst().Object,
+            ScoringLevelsReturning((inReach.Id, 20.5), (atZero.Id, 0), (belowOne.Id, 0.6), (pastTheLast.Id, 30.2))
+                .Object);
+        var settings = SinglesAtLevelTwenty(count: 1);
+        settings.UseScoringLevels = true;
+
+        var counted = await saga.Handle(new GetIncludedRandomChartsQuery(settings, mix), CancellationToken.None);
+        var drawn = await saga.Handle(new DrawRandomChartsQuery(settings, mix), CancellationToken.None);
+
+        Assert.Equal(new[] { inReach.Id }, counted.Select(c => c.Id));
+        Assert.Equal(new[] { inReach.Id }, drawn.Select(c => c.Id));
+    }
+
     [Fact]
     [Trait("Verifies", "DRAWSET-012")]
     public async Task GetIncludedRandomChartsAppliesLetterGradeFilterAgainstUserScores()

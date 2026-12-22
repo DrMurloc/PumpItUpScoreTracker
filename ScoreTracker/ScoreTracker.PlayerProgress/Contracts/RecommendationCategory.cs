@@ -12,7 +12,9 @@ public enum RecommendationCategory
 
     PushPumbility,
 
-    HotStreak
+    HotStreak,
+
+    ToDo
 }
 
 [ExcludeFromCodeCoverage]
@@ -26,4 +28,5 @@ public static class RecommendationCategories
     public const string WeeklyCharts = "Weekly Charts";
     public const string PushPumbility = "Pumbility Push";
     public const string HotStreak = "Hot Streak";
+    public const string ToDo = "To Do";
 }

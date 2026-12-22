@@ -126,7 +126,7 @@
 
     protected override void OnInitialized()
     {
-        _headerSlot = new WidgetHeaderSlot(() => InvokeAsync(StateHasChanged));
+        _headerSlot = new WidgetHeaderSlot(() => InvokeAsync(StateHasChanged), BumpRefresh);
     }
 
     private string TitleText => Widget.Title

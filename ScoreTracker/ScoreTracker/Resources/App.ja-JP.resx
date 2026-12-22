@@ -169,8 +169,14 @@
   <data name="(role deleted)" xml:space="preserve">
     <value>（ロール削除済み）</value>
   </data>
+  <data name="* 1 R!SE Vol.1 chart isn't listed. It needs a linked RISE account." xml:space="preserve">
+    <value>* R!SE Vol.1の譜面1件は表示されていません。RISEアカウントの連携が必要です。</value>
+  </data>
   <data name="* Official board data, as of {0}." xml:space="preserve">
     <value>* 公式ボードのデータ（{0} 時点）。</value>
+  </data>
+  <data name="* {0} R!SE Vol.1 charts aren't listed. They need a linked RISE account." xml:space="preserve">
+    <value>* R!SE Vol.1の譜面{0}件は表示されていません。RISEアカウントの連携が必要です。</value>
   </data>
   <data name="**#{0}** on {1} {2} Daily Step" xml:space="preserve">
     <value>デイリーステップ {1} {2} で **#{0}**</value>
@@ -1804,6 +1810,9 @@
   <data name="Charts covered" xml:space="preserve">
     <value>対象の譜面</value>
   </data>
+  <data name="Charts from your To Do list." xml:space="preserve">
+    <value>やることリストに入れた譜面。</value>
+  </data>
   <data name="charts held" xml:space="preserve">
     <value>保持している譜面</value>
   </data>
@@ -2352,6 +2361,9 @@
   </data>
   <data name="Could not reach PIUGAME, try again later" xml:space="preserve">
     <value>PIUGAMEに接続できません。後でもう一度お試しください</value>
+  </data>
+  <data name="Could not revoke the invite link." xml:space="preserve">
+    <value>招待リンクを取り消せませんでした。</value>
   </data>
   <data name="Could not save your password" xml:space="preserve">
     <value>パスワードを保存できませんでした</value>
@@ -4344,6 +4356,9 @@
   <data name="Include my rivals" xml:space="preserve">
     <value>ライバルを含める</value>
   </data>
+  <data name="Include passed" xml:space="preserve">
+    <value>クリア済みの譜面を含める</value>
+  </data>
   <data name="Include projected scores" xml:space="preserve">
     <value>予測スコアを含める</value>
   </data>
@@ -4473,6 +4488,9 @@
   </data>
   <data name="It will be able to read" xml:space="preserve">
     <value>読み取れる情報</value>
+  </data>
+  <data name="It's on because you have a score on one of their doubles." xml:space="preserve">
+    <value>それらの曲のダブル譜面にスコアがあるため、オンになっています。</value>
   </data>
   <data name="Its hardest {0} seconds are {1}, at the very end." xml:space="preserve">
     <value>最も難しい{0}秒は{1}で、終盤にあります。</value>
@@ -7807,6 +7825,12 @@
   <data name="Reached {0}" xml:space="preserve">
     <value>{0}に到達</value>
   </data>
+  <data name="reaches" xml:space="preserve">
+    <value>到達する称号：</value>
+  </data>
+  <data name="reaches no title yet" xml:space="preserve">
+    <value>到達する称号はまだありません</value>
+  </data>
   <data name="Read from the official board, as of {0}. No account on PIU Scores." xml:space="preserve">
     <value>公式ランキングから読み取り（{0}時点）。PIU Scoresのアカウントはありません。</value>
   </data>
@@ -8254,6 +8278,9 @@
   </data>
   <data name="Right-click a channel → Copy Channel ID" xml:space="preserve">
     <value>チャンネルを右クリック → チャンネルIDをコピー</value>
+  </data>
+  <data name="RISE linked" xml:space="preserve">
+    <value>RISE連携済み</value>
   </data>
   <data name="Rival" xml:space="preserve">
     <value>ライバル</value>
@@ -8927,6 +8954,9 @@
   <data name="Show the least matching charts instead" xml:space="preserve">
     <value>最も似ていない譜面を表示</value>
   </data>
+  <data name="Show them" xml:space="preserve">
+    <value>表示する</value>
+  </data>
   <data name="Show translation" xml:space="preserve">
     <value>翻訳を表示</value>
   </data>
@@ -9131,6 +9161,9 @@
   </data>
   <data name="Some adjustments to account for typos or difference in naming conventions have been accounted for. Song Names are Case Insensitive. (Note that some of these look the same because they are whitespace adjustments)" xml:space="preserve">
 	  <value>タイプミスや命名規則の違いに対する調整が含まれています。曲名は大文字小文字を区別しません。（同じに見えるものもありますが、空白文字の調整です）</value>
+  </data>
+  <data name="Some Phoenix 2 songs open only with a linked RISE account. While this is off, tier lists and suggestions leave them out." xml:space="preserve">
+    <value>Phoenix 2の一部の曲は、RISEアカウントを連携しないと解放されません。オフの間は、ティアリストとおすすめに表示されません。</value>
   </data>
   <data name="Some players already maintain scores via Spreadsheets." xml:space="preserve">
 	  <value>一部のプレーヤーは既にスプレッドシートでスコアを管理しています。</value>
@@ -10364,6 +10397,9 @@
   <data name="To page" xml:space="preserve">
     <value>終了ページ</value>
   </data>
+  <data name="to see the titles it reaches." xml:space="preserve">
+    <value>到達する称号が表示されます。</value>
+  </data>
   <data name="To use a different account, change it on your {0}." xml:space="preserve">
     <value>別のアカウントを使うには、{0}で変更してください。</value>
   </data>
@@ -10824,6 +10860,9 @@
   <data name="Value" xml:space="preserve">
     <value>値</value>
   </data>
+  <data name="Values for" xml:space="preserve">
+    <value>値の基準</value>
+  </data>
   <data name="Vanished while still ranking" xml:space="preserve">
     <value>ランキングに残るはずが消えた</value>
   </data>
@@ -11178,6 +11217,9 @@
   </data>
   <data name="what your plates add" xml:space="preserve">
     <value>プレートが加える分</value>
+  </data>
+  <data name="What your PUMBILITY would be with fifty charts at this value." xml:space="preserve">
+    <value>50譜面すべてがこの値のときのPUMBILITYです。</value>
   </data>
   <data name="What your rivals are up to" xml:space="preserve">
     <value>ライバルの最近の動き</value>

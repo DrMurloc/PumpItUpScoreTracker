@@ -16,7 +16,7 @@ namespace ScoreTracker.SharedKernel.ValueTypes
 
         public override string ToString()
         {
-            return Min == Max ? Min.ToString("##.###") : $"{Min:##.###} ~ {Min:##.###}";
+            return Min == Max ? Min.ToString("##.###") : $"{Min:##.###} ~ {Max:##.###}";
         }
 
         public static implicit operator Bpm(decimal levelInt)

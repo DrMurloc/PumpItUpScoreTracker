@@ -128,8 +128,8 @@ The `Edit` button MUST put the home page in edit mode and `Done` MUST leave it; 
 edit mode. Edit mode MUST show the controls in the table, and only there; outside it a widget's chart MUST open the
 chart details dialog with the To Do bookmark kept in step (see DETAILS-006), and in edit mode choosing a chart MUST
 open nothing. What a widget adds to its own title bar - a chart it holds, a mix pill, a warning mark, its own buttons -
-MUST show only outside edit mode; a refresh button a widget type carries, such as Suggested Charts' shuffle, MUST show
-in both. The `Not a good suggestion?` button, through which a player tells Suggested Charts a chart does not suit them,
+MUST show only outside edit mode; a refresh button a widget type carries, such as Suggested Charts' shuffle on every goal
+but To Do (see SUGGEST-024), MUST show in both. The `Not a good suggestion?` button, through which a player tells Suggested Charts a chart does not suit them,
 shows on a suggested chart only in edit mode (see SUGGEST-021).
 
 | Where | Controls in edit mode |
@@ -170,7 +170,7 @@ size listed for a type is its default.
 | `weekly-challenge` | Weekly Charts | Compete | 1x1, 2x1, 1x2 | Phoenix, Phoenix 2, Rise, Rise Arcade | Weekly Charts |
 | `community-highlights` | Highlights feed | Compete | 2x2, 1x2, 2x1, 3x1, 4x1, 1x3 | Phoenix, Phoenix 2, Rise, Rise Arcade | Highlights feed, Rivals feed |
 | `daily-step` | Daily Step | Compete | 1x1, 1x2, 1x3 | Phoenix, Phoenix 2, Rise, Rise Arcade | Daily Step |
-| `suggested-charts` | Suggested Charts | Play | 1x2, 1x3, 2x1, 3x1, 4x1, 2x2 | Phoenix, Phoenix 2, Rise, Rise Arcade | Suggested · Title Hunt, Suggested · Score Push, Suggested · Fill Gaps, Suggested · Pumbility Push, Suggested · Hot Streak |
+| `suggested-charts` | Suggested Charts | Play | 1x2, 1x3, 2x1, 3x1, 4x1, 2x2 | Phoenix, Phoenix 2, Rise, Rise Arcade | Suggested · Title Hunt, Suggested · Score Push, Suggested · Fill Gaps, Suggested · Pumbility Push, Suggested · Hot Streak, To Do |
 | `quick-record` | Quick Record | Play | 1x1 | every mix | Quick Record |
 | `import-scores` | Import Scores | Utility | 1x1 | every mix | Import Scores |
 

@@ -159,7 +159,8 @@ at the end of a search term (see SEARCH-004).
 A folder MUST be one group of chart types at one level: Singles MUST hold Single and Single Performance charts, Doubles
 MUST hold Double, Double Performance and Half-Double charts, and CoOp MUST hold co-op charts, its levels being player
 counts. A mix MUST offer the folders its chart types fill, as the table says, and a folder that holds exactly one of the
-mix's types MUST be called by that type when the type is not the one the folder is named for.
+mix's types MUST be called by that type when the type is not the one the folder is named for. A ghost chart MUST NOT add a
+type or a folder to a mix (see GHOST-002).
 
 | Mix | Its chart types | Its folders, in order |
 |---|---|---|

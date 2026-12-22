@@ -521,7 +521,8 @@
               "ScorePush",
               "FillGaps",
               "PumbilityPush",
-              "HotStreak"
+              "HotStreak",
+              "ToDo"
             ]
           },
           "mix": {
@@ -585,7 +586,8 @@
                 "FillScores",
                 "WeeklyCharts",
                 "PushPumbility",
-                "HotStreak"
+                "HotStreak",
+                "ToDo"
               ]
             },
             "nullable": true
@@ -642,6 +644,9 @@
             "type": "boolean"
           },
           "groupBySeed": {
+            "type": "boolean"
+          },
+          "includePassed": {
             "type": "boolean"
           },
           "hardmodeOnly": {

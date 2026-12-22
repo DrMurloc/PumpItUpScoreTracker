@@ -447,14 +447,15 @@ else
         LeaderboardScope.Region => _regionalCommunities.Count > 0,
         LeaderboardScope.Community => _myCommunities.Count > 0,
         LeaderboardScope.Rivals => _rivals.Count > 0,
-        LeaderboardScope.CompetitivePeers => _chart is { Type: not ScoreTracker.SharedKernel.Enums.ChartType.CoOp }
-                                             && (CurrentUser.IsLoggedIn || Subject != null),
-        LeaderboardScope.PumbilityPeers => Mix.UsesPhoenix2Pumbility() && CurrentUser.IsLoggedIn &&
-                                           _chart is { Type: not ScoreTracker.SharedKernel.Enums.ChartType.CoOp },
+        LeaderboardScope.CompetitivePeers => ChartHasPeers && (CurrentUser.IsLoggedIn || Subject != null),
+        LeaderboardScope.PumbilityPeers => ChartHasPeers && Mix.UsesPhoenix2Pumbility() && CurrentUser.IsLoggedIn,
         LeaderboardScope.Official => Mix.HasOfficialBoards(),
         LeaderboardScope.LowestPassing => _isLimboChart,
         _ => true
     };
+
+    private bool ChartHasPeers => _chart?.Type is { } type && type.Category() != ChartTypeCategory.CoOp &&
+                                  MixProfiles.For(Mix).ChartTypes.Contains(type);
 
     private string ScopeClass(LeaderboardScope scope) =>
         _scope == scope || (scope == LeaderboardScope.CompetitivePeers && IsPeerScope(_scope))

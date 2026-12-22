@@ -118,6 +118,23 @@ public sealed class BpmTests
     }
 
     [Theory]
+    [InlineData(160, 160, "160")]
+    [InlineData(100, 440, "100 ~ 440")]
+    public void TextIsOneNumberOrTheLowestAndTheHighest(decimal min, decimal max, string expected)
+    {
+        Assert.Equal(expected, Bpm.From(min, max).ToString());
+    }
+
+    [Fact]
+    public void ARangeReadsBackFromItsOwnText()
+    {
+        var bpm = Bpm.From(100m, 440m);
+
+        Assert.True(Bpm.TryParse(bpm.ToString(), out var result));
+        Assert.Equal(bpm, result);
+    }
+
+    [Theory]
     [InlineData("not-a-number")]
     [InlineData("120 - 200")]
     [InlineData("")]

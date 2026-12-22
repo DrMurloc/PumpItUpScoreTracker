@@ -90,11 +90,11 @@ public sealed class ChartsPageTests : ComponentTestBase
     internal static ChartSearchResult MakeResult(string song, int level,
         MixEnum mix = MixEnum.Phoenix, ChartSearchMyState? my = null,
         IReadOnlyList<ChartBadge>? badges = null, TierListCategory? communityVote = null,
-        TierListCategory? passDifficulty = null)
+        TierListCategory? passDifficulty = null, Bpm? bpm = null)
     {
         var chart = new Chart(Guid.NewGuid(), mix,
             new Song(song, SongType.Arcade, new Uri("https://piu.test/art.png"),
-                TimeSpan.FromSeconds(125), "BanYa", Bpm.From(160, 160)),
+                TimeSpan.FromSeconds(125), "BanYa", bpm ?? Bpm.From(160, 160)),
             ChartType.Double, level, mix, "SUNNY", 700);
         return new ChartSearchResult(chart, mix,
             badges ?? Array.Empty<ChartBadge>(), 11.2m,
@@ -646,6 +646,37 @@ public sealed class ChartsPageTests : ComponentTestBase
             Assert.StartsWith("NPS", sorted.TextContent.Trim());
         });
         Assert.DoesNotContain("⇅", cut.Find(".srp-chip-row").TextContent);
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHARTS-018")]
+    public async Task AChartWithNoScoringLevelLeavesItsCellBlankInTheTable()
+    {
+        _mediator.Setup(m => m.Send(It.IsAny<SearchChartsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ChartSearchResultPage(
+                new[] { MakeResult("Measured", 17), MakeResult("Nobody Near", 17) with { ScoringLevel = null } }, 2));
+        var cut = RenderComponent<Charts>();
+        cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll(".srp-card").Count));
+
+        await cut.Find("button[aria-label=Table]").ClickAsync(new MouseEventArgs());
+
+        var column = cut.FindAll(".srp-table th").ToList().FindIndex(h => h.TextContent.Trim() == "Scoring level");
+        Assert.Equal(new[] { "21.4", "" },
+            cut.FindAll(".srp-table tbody tr").Select(row => row.Children[column].TextContent.Trim()));
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHARTS-018")]
+    public async Task ABpmThatChangesReadsAsItsSlowestAndItsFastestInTheTable()
+    {
+        _mediator.Setup(m => m.Send(It.IsAny<SearchChartsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ChartSearchResultPage(new[] { MakeResult("District 1", 21, bpm: Bpm.From(100, 440)) }, 1));
+        var cut = RenderComponent<Charts>();
+        cut.WaitForAssertion(() => Assert.Single(cut.FindAll(".srp-card")));
+
+        await cut.Find("button[aria-label=Table]").ClickAsync(new MouseEventArgs());
+
+        Assert.Contains("100 ~ 440", cut.FindAll(".srp-table td").Select(cell => cell.TextContent));
     }
 
     [Fact]

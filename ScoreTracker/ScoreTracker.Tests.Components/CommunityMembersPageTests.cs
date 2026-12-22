@@ -10,9 +10,11 @@ using Microsoft.AspNetCore.Components.Web;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using MudBlazor;
 using ScoreTracker.Communities.Contracts;
 using ScoreTracker.Communities.Contracts.Commands;
 using ScoreTracker.Communities.Contracts.Queries;
+using ScoreTracker.Domain.Exceptions;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.ValueTypes;
@@ -29,10 +31,11 @@ public sealed class CommunityMembersPageTests : ComponentTestBase
     private static readonly Guid BannedId = Guid.NewGuid();
 
     private readonly Mock<IMediator> _mediator = new();
+    private readonly Community _community;
 
     public CommunityMembersPageTests()
     {
-        var community = new Community(Name.From("Acme"), CreatorId, CommunityPrivacyType.Private,
+        _community = new Community(Name.From("Acme"), CreatorId, CommunityPrivacyType.Private,
             new[]
             {
                 new CommunityMember(CreatorId, CommunityRole.Creator, CommunityPermission.All, null, null),
@@ -45,7 +48,7 @@ public sealed class CommunityMembersPageTests : ComponentTestBase
             Community.DefaultAdminPermissionsSeed, null);
 
         _mediator.Setup(m => m.Send(It.IsAny<GetCommunityQuery>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(community);
+            .ReturnsAsync(_community);
         _mediator.Setup(m => m.Send(It.IsAny<GetCommunityRosterQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
             {
@@ -163,6 +166,79 @@ public sealed class CommunityMembersPageTests : ComponentTestBase
                                  ((SetDefaultAdminPermissionsCommand)c).Permissions
                                  .HasFlag(CommunityPermission.ManageDiscord)),
             It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    private Guid GivenAnInviteLink(DateOnly? expires = null)
+    {
+        var code = Guid.NewGuid();
+        _community.InviteCodes[code] = expires;
+        return code;
+    }
+
+    private static IRefreshableElementCollection<IElement> RevokeButtons(IRenderedComponent<CommunityMembers> cut) =>
+        cut.FindAll("button[aria-label=Revoke]");
+
+    private void VerifyRevoked(Guid code) =>
+        _mediator.Verify(m => m.Send(new RevokeInviteLinkCommand(Name.From("Acme"), code),
+            It.IsAny<CancellationToken>()), Times.Once);
+
+    [Fact]
+    [Trait("Verifies", "MEMBERS-014")]
+    [Trait("Verifies", "MEMBERS-017")]
+    [Trait("Verifies", "MEMBERS-018")]
+    public async Task ARevokedLinkLeavesTheListAtOnce()
+    {
+        var neverExpires = GivenAnInviteLink();
+        var expiresFirst = GivenAnInviteLink(new DateOnly(2026, 12, 31));
+        GivenMyRole(CommunityRole.Admin, CommunityPermission.ManageInviteLinks);
+        var cut = Render();
+
+        await RevokeButtons(cut)[0].ClickAsync(new MouseEventArgs());
+
+        VerifyRevoked(expiresFirst);
+        Assert.DoesNotContain($"{expiresFirst.ToString()[..8]}…", cut.Markup);
+        Assert.Contains($"{neverExpires.ToString()[..8]}…", cut.Markup);
+
+        await Assert.Single(RevokeButtons(cut)).ClickAsync(new MouseEventArgs());
+
+        VerifyRevoked(neverExpires);
+        Assert.Contains("No invite links yet — create one to bring people in.", cut.Markup);
+    }
+
+    [Fact]
+    [Trait("Verifies", "MEMBERS-017")]
+    public async Task ARefusedRevokeSaysSoAndKeepsTheLink()
+    {
+        var code = GivenAnInviteLink();
+        GivenMyRole(CommunityRole.Creator, CommunityPermission.All);
+        _mediator.Setup(m => m.Send(It.IsAny<RevokeInviteLinkCommand>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new DeniedFromCommunityException("no longer an admin"));
+        var cut = Render();
+
+        await Assert.Single(RevokeButtons(cut)).ClickAsync(new MouseEventArgs());
+
+        Assert.Equal("Could not revoke the invite link.",
+            Assert.Single(Services.GetRequiredService<ISnackbar>().ShownSnackbars).Message);
+        Assert.Contains($"{code.ToString()[..8]}…", cut.Markup);
+        Assert.False(Assert.Single(RevokeButtons(cut)).HasAttribute("disabled"));
+    }
+
+    [Theory]
+    [InlineData(CommunityRole.Member, CommunityPermission.None)]
+    [InlineData(CommunityRole.Admin, CommunityPermission.All & ~CommunityPermission.ManageInviteLinks)]
+    [Trait("Verifies", "MEMBERS-014")]
+    [Trait("Verifies", "MEMBERS-018")]
+    public void NobodyWithoutTheInvitePermissionSeesALinkOrItsRevokeButton(CommunityRole role,
+        CommunityPermission permissions)
+    {
+        var code = GivenAnInviteLink();
+        GivenMyRole(role, permissions);
+
+        var cut = Render();
+
+        Assert.Contains("TheMember", cut.Markup);
+        Assert.Empty(RevokeButtons(cut));
+        Assert.DoesNotContain(code.ToString()[..8], cut.Markup);
     }
 
     private static string? Label(IElement input) => input.Closest("label")?.TextContent;

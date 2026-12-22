@@ -310,13 +310,18 @@ marks MUST render as the table's emoji, and a mark with no emoji MUST be left ou
 |---|---|
 | a letter grade | its Phoenix letter, F to SSS+, or its grey broken version when the play broke; when the mark names Rise's art, Rise's own nine letters, F to SSS, and their broken versions |
 | a plate | its Phoenix plate, Rough Game to Perfect Game; when the mark names Rise's art, Rise's Perfect Game, Full Combo (for an Ultimate Game) and No Miss (for a Superb Game) only |
-| a difficulty | its folder's difficulty bubble: S1 to S26, D1 to D29 and co-op for 2 to 5 players, a half-double wearing its level's Doubles bubble |
+| a difficulty | its folder's difficulty bubble: S1 to S26, D1 to D29 and co-op for 2 to 5 players, a half-double wearing its level's Doubles bubble on a mix with no doubles of its own. On a mix that has them it is written as text, "HD{level}" |
 | a mix | its logo: Phoenix, Phoenix 2, XX, and the Rise wordmark for both Rise mixes |
 
 #### Scenario: a half-double
 - **GIVEN** a Rise card lists an HD23 chart
 - **WHEN** it is posted
 - **THEN** the chart wears the D23 bubble
+
+#### Scenario: a half-double beside doubles
+- **GIVEN** a Phoenix 2 session holds a pass on Conflict HD21 and one on a D21
+- **WHEN** its card is posted
+- **THEN** the first row reads "HD21" as text and the second wears the D21 bubble
 
 ### Requirement: BOT-019 A card Discord refuses goes as plain text
 Where cards are sent as cards (`Discord:RichScoreMessages`), a card that Discord refuses for a channel or for a reply
