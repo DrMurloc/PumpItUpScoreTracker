@@ -61,8 +61,8 @@ listed by name. A place MUST be colored as THEME-007 says, and rows marked as VI
 
 ### Requirement: BOARDS-004 What each board ranks by
 Rankings MUST offer the boards the table gives for the mix in view, opening on the first, each under the line that
-says what it adds up. PUMBILITY MUST offer its three pools, All first. The board and the pool MUST be part of the
-address, so a link opens the same one.
+says what it adds up. PUMBILITY and Hardmode MUST offer their three pools, All first. The board and the pool MUST be
+part of the address, so a link opens the same one.
 
 | Board | On | Ranks by | Its line |
 |---|---|---|---|
@@ -70,6 +70,9 @@ address, so a link opens the same one.
 | PUMBILITY · Singles | the same | their Singles PUMBILITY | "Your best 50 singles, added up." |
 | PUMBILITY · Doubles, H. Doubles on Rise | the same | their Doubles PUMBILITY | "Your best 50 doubles, added up.", "half-doubles" on Rise |
 | Completion | the same | their Total Rating less their CO-OP Rating (see RATING-006, RATING-007) | "Every chart you've passed, singles and doubles, added up at its PUMBILITY." |
+| Hardmode · All, Singles and Doubles | Phoenix 2 | their stored Hardmode total for the pool (see HARDMODE-004) | "Your best 50 from this week's Hardmode charts." |
+| CO-OP | Phoenix and Phoenix 2 | their CO-OP Rating as a share of a Perfect Game on every co-op (see BOARDS-014) | "Your CO-OP Rating as a share of a Perfect Game on every co-op." |
+| Chart #1s | Rise, and Rise Arcade once a chart there counts (see BOARDS-015) | how many charts they have the best score on | "Charts where you have the best score on PIU Scores, counting only charts three or more players have a score on." |
 | Net Score | every other mix | their net score (see CBOARD-007), then their passes at SSS | "Every score you've recorded, added up." |
 
 #### Scenario: Completion leaves co-ops out
@@ -91,6 +94,9 @@ nothing is known for MUST read "—".
 |---|---|
 | PUMBILITY | "Playstyle", the archetype (see RATING-014); "Charts", how many charts the player has passed (see RATING-007); "Comp Lv", the competitive level that goes with the pool (see RATING-008), to two decimals; "PUMBILITY", the pool |
 | Completion | "Playstyle"; "Charts", how many singles and doubles they have passed; "Average", the total shared over those charts; "Total" |
+| Hardmode | "Playstyle"; "Held", the pool's held count as "{held} / 50"; "PUMBILITY", the stored total |
+| CO-OP | "Co-ops passed", how many co-op charts they have passed; "Completion", the share to one decimal, as "37.5%" |
+| Chart #1s | "Charts played", how many charts they have a score on; "Share", their #1s out of the charts that count, to one decimal; "#1s" |
 | Net Score | "SSS / SS / S / A", how many passes they have at each; "Net Score" |
 
 #### Scenario: a PUMBILITY row
@@ -107,7 +113,9 @@ NOT stack.
 |---|---|
 | PUMBILITY | "Charts" |
 | Completion | "Average" |
-| Net Score | none |
+| Hardmode | "Held" |
+| CO-OP, Net Score | none |
+| Chart #1s | "Share" |
 
 #### Scenario: a phone
 - **GIVEN** a visitor's screen is 390 pixels wide
@@ -145,7 +153,7 @@ and the page MUST be part of the address. When no name fits, the board MUST say 
 Above the board a signed-in viewer who has a row MUST read "#{place} of {n}", colored as the place is, with the
 board's name and "jump to your row"; pressing it MUST open the page of the board that holds the row, with the row in
 view. One who has no row MUST read "You're not on this board yet.", or on H. Doubles "You haven't scored a half-double
-yet.". A visitor who isn't signed in MUST see neither.
+yet." and on CO-OP "Pass a co-op and you'll be on this board.". A visitor who isn't signed in MUST see neither.
 
 #### Scenario: the row is on the second page
 - **GIVEN** PlayerTwelve is 59th of 93
@@ -177,12 +185,56 @@ therefore show at most 60 seconds after the player's ratings were worked out aga
 - **THEN** their row reads 17,828
 
 ### Requirement: BOARDS-012 The board says how many it ranks
-Over the board the page MUST name the mix and the board, a pool after its board as in "PUMBILITY · Singles", and MUST
-say "{n} players", with "so far" after it while "Everyone" is picked and there are fewer than 20, and " · 50 per page"
-when there are more than 50. The page MUST NOT turn a place into a percentage. A board that lists nobody MUST say
-"Nobody is on this board yet." in place of its rows.
+Over the board the page MUST name the mix and the board, a pool after its board as in "PUMBILITY · Singles", CO-OP as
+"CO-OP Completion", and MUST say "{n} players", with "so far" after it while "Everyone" is picked and there are fewer
+than 20, and " · 50 per page" when there are more than 50. The page MUST NOT turn a place into a percentage. A board
+that lists nobody MUST say "Nobody is on this board yet." in place of its rows.
 
 #### Scenario: thirteen players
 - **GIVEN** 13 players are listed on Rise's PUMBILITY board
 - **WHEN** a visitor opens it
 - **THEN** it says "13 players so far"
+
+### Requirement: BOARDS-013 Hardmode also ranks players with no account
+Hardmode MUST offer two lists, "PIU Scores", open first, and "Official Boards". Official Boards MUST list, over the
+pool picked, every board player not linked to a PIU Scores account at the last rebuild of the week's Hardmode charts
+whose Hardmode total on it is above zero, in places over those rows alone, with no chips and no place of the viewer's.
+A board player's pools MUST be built as HARDMODE-002 builds them, from their priced charts (see RANKINGS-021) that are
+on the week's Hardmode charts, and written again only when those are rebuilt. Each row MUST show the board player's
+tag and avatar in place of a player, the playstyle the official rankings give them (see RANKINGS-006), and the board's
+other columns, and a board player whose tag has since been linked MUST carry the linked mark only when that account is
+public. A rival's tag MUST mark its row as a rival's. The list MUST say "Official-board players. Their pools are
+rebuilt from the mirrored chart boards, which only exist at level 20 and up — so a board player's Hardmode pool is
+level-20-plus by construction.". A signed-in viewer MUST find "See the list →" beside either line, opening
+`/Pumbility/Hardmode` at "Which charts qualify" (see HARDMODE-012).
+
+#### Scenario: a board player who links between rebuilds
+- **GIVEN** board player TAGFIFTEEN is on Official Boards, and after the last rebuild TAGFIFTEEN was linked to a private account
+- **WHEN** a visitor opens Hardmode's Official Boards
+- **THEN** TAGFIFTEEN's row is still listed
+- **AND** it carries no linked mark
+
+### Requirement: BOARDS-014 CO-OP is a share of the most there is
+A player's CO-OP figure MUST be their CO-OP Rating (see RATING-006) divided by what a Perfect Game on every co-op
+chart of the mix would add up to, as a percentage.
+
+#### Scenario: a tenth of the way
+- **GIVEN** Phoenix 2 holds 145 co-op charts, a Perfect Game on each worth 121.60, and PlayerFifteen's CO-OP Rating is 1,763.20
+- **WHEN** a visitor opens the CO-OP board
+- **THEN** PlayerFifteen's Completion reads "10.0%"
+
+### Requirement: BOARDS-015 Chart #1s counts best scores that somebody contested
+A chart MUST count while three or more public players have a score on it on the mix, and each public player whose
+record on it has the highest score among them MUST have a #1 there, every player tied for it included. A private
+player's own figure, which only the viewers BOARDS-002 names see, MUST count the charts where their score is at least
+that high. A broken record MUST NOT hold a #1.
+
+#### Scenario: a shared #1
+- **GIVEN** PlayerSixteen and PlayerSeventeen both have 998,120 on a Rise S20, and five other public players have less
+- **WHEN** a visitor opens the Chart #1s board
+- **THEN** that chart counts for both
+
+#### Scenario: nobody to beat
+- **GIVEN** PlayerEighteen and one other public player are the only ones with a score on a Rise S24
+- **WHEN** a visitor opens the Chart #1s board
+- **THEN** that chart counts for neither
