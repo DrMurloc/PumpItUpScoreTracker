@@ -1,0 +1,12 @@
+@namespace ScoreTracker.Web.Components
+
+@if (Players > 0)
+{
+    <div class="leaderboard-gap @Class"><span>@L["{0} more", Players.ToString("N0")]</span></div>
+}
+
+@code {
+    [Parameter] [EditorRequired] public int Players { get; set; }
+
+    [Parameter] public string? Class { get; set; }
+}

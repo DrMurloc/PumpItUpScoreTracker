@@ -12342,6 +12342,9 @@
   <data name="{0} mixes" xml:space="preserve">
     <value>{0} mrgrgl</value>
   </data>
+  <data name="{0} more" xml:space="preserve">
+    <value>{0} mrrgl</value>
+  </data>
   <data name="{0} more charts" xml:space="preserve">
     <value>{0} mrrgl murgl</value>
   </data>

@@ -36,18 +36,18 @@
             }
             else
             {
+                var mine = slot.View.Rows.FirstOrDefault(r => UserId != null && r.Player?.Id == UserId);
                 <div class="challenge-lb">
                     @foreach (var row in slot.View.Rows.Take(TopCount))
                     {
                         @LbRow(row, slot.View.Rows.Count)
                     }
+                    @if (mine != null && mine.Place > TopCount)
+                    {
+                        <LeaderboardGap Players="mine.Place - 1 - TopCount"></LeaderboardGap>
+                        @LbRow(mine, slot.View.Rows.Count)
+                    }
                 </div>
-                var mine = slot.View.Rows.FirstOrDefault(r => UserId != null && r.Player?.Id == UserId);
-                @if (mine != null && mine.Place > TopCount)
-                {
-                    <div class="challenge-lb-divider">@L["Your standing"]</div>
-                    <div class="challenge-lb">@LbRow(mine, slot.View.Rows.Count)</div>
-                }
                 <div class="challenge-railfoot">
                     <span>@L["top {0} of {1}", Math.Min(TopCount, slot.View.Rows.Count), slot.View.Rows.Count]</span>
                     <span class="spacer"></span>

@@ -12274,6 +12274,9 @@
   <data name="{0} mixes" xml:space="preserve">
     <value>시리즈 {0}개</value>
   </data>
+  <data name="{0} more" xml:space="preserve">
+    <value>외 {0}명</value>
+  </data>
   <data name="{0} more charts" xml:space="preserve">
     <value>채보 {0}개 더</value>
   </data>
