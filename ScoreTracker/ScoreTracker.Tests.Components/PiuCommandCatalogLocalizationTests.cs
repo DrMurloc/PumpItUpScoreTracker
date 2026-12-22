@@ -49,6 +49,21 @@ public sealed class PiuCommandCatalogLocalizationTests
 
     [Fact]
     [Trait("Verifies", "BOT-009")]
+    public void EveryMixReadsTheSameInEveryLanguage()
+    {
+        var root = PiuCommandCatalog.Localized(Accessor()).Single();
+        var mixes = root.SubCommands.Concat(root.SubCommandGroups.SelectMany(g => g.SubCommands))
+            .SelectMany(s => s.Options)
+            .Where(o => o.Name == "mix")
+            .SelectMany(o => o.Choices!)
+            .ToArray();
+
+        Assert.Contains(mixes, c => c.Name == "Rise Arcade");
+        Assert.All(mixes, c => Assert.Null(c.NameLocalizations));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOT-009")]
     public void EverySubcommandDescriptionIsTranslatedInKorean()
     {
         var root = PiuCommandCatalog.Localized(Accessor()).Single();

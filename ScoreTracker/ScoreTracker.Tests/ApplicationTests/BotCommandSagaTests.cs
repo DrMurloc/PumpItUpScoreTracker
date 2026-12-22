@@ -7,6 +7,7 @@ using System.Linq;
 using MediatR;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using ScoreTracker.Catalog.Application;
 using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.ChartIntelligence.Contracts;
@@ -22,8 +23,10 @@ using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Identity.Contracts.Queries;
 using ScoreTracker.PlayerProgress.Contracts.Queries;
+using ScoreTracker.Randomizer.Application;
 using ScoreTracker.Randomizer.Contracts;
 using ScoreTracker.Randomizer.Contracts.Queries;
+using ScoreTracker.Randomizer.Domain;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
@@ -654,5 +657,199 @@ public sealed class BotCommandSagaTests
         Assert.NotNull(reply.Card);
         Assert.Contains("Suggested for you", reply.Card!.Header!.Markdown);
         Assert.Contains("District 1", reply.Card.Blocks.OfType<RichBotSection>().Single().Markdown);
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOT-016")]
+    public async Task SuggestReadsPhoenix2WhenNoMixIsChosen()
+    {
+        _mediator.Setup(m => m.Send(It.IsAny<GetUserByExternalLoginQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new UserBuilder().Build());
+
+        await Saga().Handle(Invoke(new[] { "suggest" }, new Dictionary<string, string>()), CancellationToken.None);
+
+        _mediator.Verify(m => m.Send(It.Is<GetRecommendedChartsQuery>(q => q.Mix == MixEnum.Phoenix2),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    private static Chart ChartOn(MixEnum mix, string song, ChartType type, int level) =>
+        new ChartBuilder().WithMix(mix).WithSongName(song).WithType(type).WithLevel(level);
+
+    private void SeedCatalog(params Chart[] charts)
+    {
+        var stored = new Mock<IChartRepository>();
+        stored.Setup(c => c.GetCharts(It.IsAny<MixEnum>(), null, null, null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((MixEnum mix, DifficultyLevel? _, ChartType? _, IEnumerable<Guid>? _, CancellationToken _) =>
+                charts.Where(c => c.Mix == mix && !c.IsGhost));
+        stored.Setup(c => c.GetChartsWithGhosts(It.IsAny<MixEnum>(), null, null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((MixEnum mix, DifficultyLevel? _, ChartType? _, CancellationToken _) =>
+                charts.Where(c => c.Mix == mix));
+        var scoringLevels = new Mock<IChartScoringLevelRepository>();
+        scoringLevels.Setup(s => s.GetScoringLevels(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<Guid, double>());
+
+        var catalog = new GetChartsHandler(stored.Object);
+        _mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
+            .Returns((IRequest<IEnumerable<Chart>> query, CancellationToken token) =>
+                catalog.Handle((GetChartsQuery)query, token));
+        var randomizer = new RandomizerSaga(stored.Object, Mock.Of<IRandomizerRepository>(), _currentUser.Object,
+            Mock.Of<IScoreReader>(), Mock.Of<IRandomNumberGenerator>(), scoringLevels.Object);
+        _mediator.Setup(m => m.Send(It.IsAny<DrawRandomChartsQuery>(), It.IsAny<CancellationToken>()))
+            .Returns((IRequest<IEnumerable<Chart>> query, CancellationToken token) =>
+                randomizer.Handle((DrawRandomChartsQuery)query, token));
+    }
+
+    private static Dictionary<string, string> Options(string? mix, params (string Name, string Value)[] others)
+    {
+        var options = others.ToDictionary(o => o.Name, o => o.Value);
+        if (mix != null) options["mix"] = mix;
+        return options;
+    }
+
+    private Task<IReadOnlyList<BotOptionChoice>> SongsOffered(string typed, string? mix) =>
+        Saga().Handle(new GetBotAutocompleteQuery(new BotAutocompleteRequest(new[] { "chart" }, "song", typed,
+            Options(mix), UserId: 1, ChannelId: 2, GuildId: 3)), CancellationToken.None);
+
+    private Task<BotReply> Run(string command, string? mix, params (string Name, string Value)[] options) =>
+        Saga().Handle(Invoke(new[] { command }, Options(mix, options)), CancellationToken.None);
+
+    private static IEnumerable<Chart> UglyDeeOn(MixEnum mix, params int[] doubles) =>
+        doubles.Select(level => ChartOn(mix, "Ugly Dee", ChartTypeCategory.Double.TypeOn(mix), level))
+            .Concat(new[] { 17, 10, 5, 3 }.Select(level => ChartOn(mix, "Ugly Dee", ChartType.Single, level)));
+
+    [Theory]
+    [InlineData("Rise", MixEnum.Rise, "S3, S5, S10, S17, HD4, HD21")]
+    [InlineData("RiseArcade", MixEnum.RiseArcade, "S3, S5, S10, S17, D17, D18")]
+    [InlineData(null, MixEnum.Phoenix2, "S3, S5, S10, S17, D17, D18")]
+    [Trait("Verifies", "BOT-012")]
+    public async Task ATypedSongOffersTheChosenMixsChartsAndPhoenix2sWhenNoneIsChosen(string? chosen, MixEnum mix,
+        string difficulties)
+    {
+        var charts = UglyDeeOn(MixEnum.Rise, 21, 4)
+            .Concat(UglyDeeOn(MixEnum.RiseArcade, 18, 17))
+            .Concat(UglyDeeOn(MixEnum.Phoenix2, 18, 17))
+            .Append(ChartOn(MixEnum.Rise, "Galactic Terminus", ChartType.HalfDouble, 22))
+            .ToArray();
+        SeedCatalog(charts);
+
+        var offered = await SongsOffered("ugly dee", chosen);
+
+        Assert.Equal(difficulties.Split(", ").Select(d => $"Ugly Dee {d}"), offered.Select(c => c.Name));
+        Assert.All(offered, c => Assert.Equal(mix, charts.Single(chart => chart.Id.ToString() == c.Value).Mix));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOT-013")]
+    public async Task APickedRiseHalfDoubleAnswersWithItsCard()
+    {
+        var picked = ChartOn(MixEnum.Rise, "Ugly Dee", ChartType.HalfDouble, 21);
+        var alike = ChartOn(MixEnum.Rise, "Galactic Terminus", ChartType.HalfDouble, 22);
+        SeedCatalog(picked, alike);
+        _mediator.Setup(m => m.Send(It.Is<GetChartScoringLevelsQuery>(q => q.Mix == MixEnum.Rise),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<Guid, double> { [picked.Id] = 21 });
+        _mediator.Setup(m => m.Send(It.Is<GetTierListQuery>(q => q.Mix == MixEnum.Rise),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new ScoreTracker.Domain.Records.SongTierListEntry(Name.From("Pass Count"), picked.Id,
+                    TierListCategory.Overrated, 0)
+            }.AsEnumerable());
+        _mediator.Setup(m => m.Send(It.Is<GetSimilarChartsQuery>(q => q.Mix == MixEnum.Rise),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new ChartSimilarityRecord(alike.Id, 0.82, 0.9, 0.6, Array.Empty<ChartSharedBadgeRecord>())
+            });
+
+        var reply = await Run("chart", "Rise", ("song", picked.Id.ToString()));
+
+        Assert.NotNull(reply.Card);
+        Assert.Equal("### Ugly Dee — HD21\n-# Test Artist · Rise", reply.Card!.Header!.Markdown);
+        Assert.Equal("#MIX|Rise# Rise · PIU Scores", reply.Card.Footer);
+        Assert.EndsWith($"/Chart/{picked.Id}", Assert.Single(reply.Card.Links).Url.ToString());
+        var text = CardText(reply.Card);
+        Assert.Contains("(listed 21) · Pass **Overrated**", text);
+        Assert.Contains("#DIFFICULTY|HD22# [Galactic Terminus]", text);
+    }
+
+    [Theory]
+    [InlineData("Rise", MixEnum.Rise, ChartType.HalfDouble)]
+    [InlineData("RiseArcade", MixEnum.RiseArcade, ChartType.Double)]
+    [InlineData(null, MixEnum.Phoenix2, ChartType.Double)]
+    [Trait("Verifies", "RANDAPI-009")]
+    [Trait("Verifies", "RANDAPI-010")]
+    public async Task DoublesAreDrawnFromTheChosenMixAndFromPhoenix2WhenNoneIsChosen(string? chosen, MixEnum mix,
+        ChartType type)
+    {
+        var charts = new[] { MixEnum.Phoenix2, MixEnum.Rise, MixEnum.RiseArcade }
+            .SelectMany(m => new[] { 13, 14, 14, 15, 16, 17 }
+                .Select(level => ChartOn(m, "Conflict", ChartTypeCategory.Double.TypeOn(m), level))
+                .Prepend(ChartOn(m, "Conflict", ChartType.Single, 15)))
+            .ToArray();
+        SeedCatalog(charts);
+
+        var reply = await Run("random", chosen, ("type", "Double"), ("min-level", "14"), ("max-level", "16"));
+
+        Assert.Equal($"### Drew 3 charts\n-# Doubles · levels 14–16 · {mix.GetName()}", reply.Card!.Header!.Markdown);
+        var text = CardText(reply.Card);
+        var drawn = charts.Where(c => text.Contains($"/Chart/{c.Id}")).ToArray();
+        Assert.Equal(3, drawn.Length);
+        Assert.All(drawn, c => Assert.Equal((mix, type), (c.Mix, c.Type)));
+        Assert.All(drawn, c => Assert.InRange((int)c.Level, 14, 16));
+    }
+
+    [Fact]
+    [Trait("Verifies", "RANDAPI-009")]
+    [Trait("Verifies", "RANDAPI-010")]
+    public async Task CoOpOnRiseMatchesNoChart()
+    {
+        SeedCatalog(UglyDeeOn(MixEnum.Rise, 21, 4)
+            .Append(ChartOn(MixEnum.Phoenix2, "Conflict", ChartType.CoOp, 2)).ToArray());
+
+        var reply = await Run("random", "Rise", ("type", "CoOp"));
+
+        Assert.Null(reply.Card);
+        Assert.Equal("No charts matched those settings.", reply.Text);
+    }
+
+    private Chart SeedASkillUpMixBesideTheSongItsNamedAfter()
+    {
+        Chart skillUp = new ChartBuilder().WithMix(MixEnum.Rise).WithSongName("Galactic Terminus")
+            .WithType(ChartType.Single).WithLevel(19).AsGhost();
+        SeedCatalog(ChartOn(MixEnum.Rise, "Galactic Terminus", ChartType.Single, 18), skillUp,
+            ChartOn(MixEnum.Rise, "Galactic Terminus", ChartType.Single, 20));
+        return skillUp;
+    }
+
+    [Fact]
+    [Trait("Verifies", "GHOST-002")]
+    [Trait("Verifies", "GHOST-003")]
+    public async Task ASkillUpMixIsNeitherOfferedNorFoundByChart()
+    {
+        var skillUp = SeedASkillUpMixBesideTheSongItsNamedAfter();
+
+        var offered = await SongsOffered("galactic", "Rise");
+        var picked = await Run("chart", "Rise", ("song", skillUp.Id.ToString()));
+        var typed = await Run("chart", "Rise", ("song", "Galactic Terminus"));
+
+        Assert.Equal(new[] { "Galactic Terminus S18", "Galactic Terminus S20" }, offered.Select(c => c.Name));
+        Assert.StartsWith("No chart found", picked.Text);
+        Assert.DoesNotContain("S19", CardText(typed.Card!));
+    }
+
+    [Fact]
+    [Trait("Verifies", "GHOST-002")]
+    [Trait("Verifies", "GHOST-003")]
+    public async Task ASkillUpMixIsNeverDrawnByRandom()
+    {
+        SeedASkillUpMixBesideTheSongItsNamedAfter();
+
+        var itsLevel = await Run("random", "Rise", ("min-level", "19"), ("max-level", "19"));
+        var everyLevel = await Run("random", "Rise");
+
+        Assert.Equal("No charts matched those settings.", itsLevel.Text);
+        Assert.Contains("Drew 2 charts", everyLevel.Card!.Header!.Markdown);
+        Assert.DoesNotContain("S19", CardText(everyLevel.Card));
     }
 }

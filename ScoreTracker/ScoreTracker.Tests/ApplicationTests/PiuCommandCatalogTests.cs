@@ -40,6 +40,23 @@ public sealed class PiuCommandCatalogTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-012")]
+    [Trait("Verifies", "BOT-016")]
+    [Trait("Verifies", "RANDAPI-009")]
+    public void ChartAndRandomOfferTheRiseMixesAndSuggestKeepsItsTwo()
+    {
+        BotCommandOption Mix(string command) => PiuCommandCatalog.Commands.Single().SubCommands
+            .Single(s => s.Name == command).Options.Single(o => o.Name == "mix");
+        string[] Choices(string command) => Mix(command).Choices!.Select(c => $"{c.Name}={c.Value}").ToArray();
+
+        var withRise = new[] { "Phoenix=Phoenix", "Phoenix 2=Phoenix2", "Rise=Rise", "Rise Arcade=RiseArcade" };
+        Assert.Equal(withRise, Choices("chart"));
+        Assert.Equal(withRise, Choices("random"));
+        Assert.Equal(new[] { "Phoenix=Phoenix", "Phoenix 2=Phoenix2" }, Choices("suggest"));
+        Assert.All(new[] { "chart", "random", "suggest" }, command => Assert.False(Mix(command).Required));
+    }
+
+    [Fact]
     [Trait("Verifies", "BOT-004")]
     public void TheRolesGroupHasTwoPrivateLeavesWithNoOptions()
     {
