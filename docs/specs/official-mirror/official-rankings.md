@@ -241,6 +241,7 @@ none when that week's board did not reach the rank.
 
 | Ranks on the ladder |
 |---|
+| 7000, 6000, 5000, 4000, 3000, 2000 |
 | 1000, 900, 800, 700, 600, 500, 400, 300, 200, 100 |
 | 90, 80, 70, 60, 50, 40, 30, 20, 10 |
 | 9, 8, 7, 6, 5, 4, 3, 2, 1 |
@@ -251,32 +252,44 @@ none when that week's board did not reach the rank.
 - **THEN** it takes D25 at AAA, D24 at S, D23 at SS and D23 at SSS
 
 ### Requirement: RANKINGS-014 The entry bar
-A board MUST be full when it holds 1,000 rows or more, and its entry bar MUST be its tier #1000 cutline. With the board
-full, the page MUST lead with "To get on the board · #1000", the entry bar to two decimals, its week change when it rose
+A board MUST be full when it holds every place its mix's ranking goes down to, 7,000 on Phoenix 2 and 1,000 on Phoenix,
+and its entry bar MUST be the cutline of the last of them. With the board full, the page MUST lead with "To get on the
+board · #7000", #1000 on Phoenix, the entry bar to two decimals, its week change when it rose
 (see RATING-015), the caption "50 charts at, SG plates assumed" and the level the bar takes at each of AAA, S, SS and
 SSS; with the board not full it MUST say "The board isn't full - any top 50 gets you on it." and the board's row count
-out of 1000. Beside the `Board` picker the page MUST list the "entry cutlines" of every board the week holds - All,
+out of its mix's 7000 or 1000. Beside the `Board` picker the page MUST list the "entry cutlines" of every board the week holds - All,
 Singles, Doubles - each as its entry bar to two decimals, or "not full", and its week change when it rose.
 
-#### Scenario: a board short of a thousand
-- **GIVEN** the last sealed Phoenix 2 Singles board holds 912 rows
+#### Scenario: a board short of its last place
+- **GIVEN** the last sealed Phoenix 2 Singles board holds 5,480 rows
 - **WHEN** a visitor picks `Singles` on What It Takes
-- **THEN** the page says "The board isn't full - any top 50 gets you on it. (912 / 1000)"
+- **THEN** the page says "The board isn't full - any top 50 gets you on it. (5480 / 7000)"
 - **AND** the entry cutlines read Singles "not full"
 
+#### Scenario: Phoenix's shorter ranking
+- **GIVEN** the last sealed Phoenix combined board holds 1,000 rows
+- **WHEN** a visitor opens What It Takes with Phoenix in view
+- **THEN** the page leads with "To get on the board · #1000"
+
 ### Requirement: RANKINGS-015 The ladder's two charts and its table
-What It Takes MUST draw "Level required, by ranking tier", one line per grade across the tiers from #1000 to #1, and
+What It Takes MUST draw "Level required, by ranking tier", one line per grade across the tiers the board reaches, down to #1, and
 "The entry bar over time", one line per grade across the sealed weeks in which the board was full, each week's bar its
-lowest row, oldest first; a chart MUST be drawn only when one of its lines has two points. "The exact numbers" MUST list
-the tiers #1000, #500, #100, #10 and #1 the board reaches, and every tier with `Full ladder` on, each as its rank, its
+entry bar (see RANKINGS-014), oldest first; a chart MUST be drawn only when one of its lines has two points. "The exact numbers" MUST list
+the tiers #7000, #1000, #500, #100, #10 and #1 the board reaches, and every tier with `Full ladder` on, each as its rank, its
 cutline to two decimals, `▲` and its week change when it rose (see RATING-015), and its level at AAA, S, SS and SSS,
 written with an `S` in front on the Singles board, a `D` on the Doubles board, nothing on `All`, and "—" where no level
 reaches it, under "All equivalents assume SG plates on all 50 - a dash means no single level clears it at that grade."
 
 #### Scenario: the landmark rows
-- **GIVEN** the last sealed Phoenix 2 combined board holds 1,000 rows
+- **GIVEN** the last sealed Phoenix 2 combined board holds 7,000 rows
 - **WHEN** a visitor reads "The exact numbers" with `Full ladder` off
-- **THEN** it lists the tiers #1000, #500, #100, #10 and #1
+- **THEN** it lists the tiers #7000, #1000, #500, #100, #10 and #1
+
+#### Scenario: the weeks before the ranking got deeper
+- **GIVEN** the Phoenix 2 combined board was sealed with 1,000 rows one week and with 7,000 in each of the two after it
+- **WHEN** a visitor reads "The entry bar over time"
+- **THEN** it draws those two weeks, each from the value in 7,000th place
+- **AND** the week of 1,000 rows is not on it
 
 ### Requirement: RANKINGS-016 `GET api/v2/official/what-it-takes`
 The endpoint MUST take a required `mix` (see APICONV-003) and a `type` - `Singles` or `Doubles` read as that board, and
@@ -287,8 +300,8 @@ table says.
 |---|---|
 | `snapshotAt` | when the last sealed week was sealed; null, with `boardFull` false, `boardCount` 0 and every list empty, before the mix has one |
 | `boardFull`, `boardCount` | whether the board is full, and its row count |
-| `entry` | the tier #1000, null until the board is full |
-| `tiers` | every tier the board reaches, from #1000 down to #1, each `rank`, `value`, `weekDelta` and `levelForAAA`, `levelForS`, `levelForSS`, `levelForSSS` |
+| `entry` | the tier of the mix's last place (see RANKINGS-014), null until the board is full |
+| `tiers` | every tier the board reaches, down to #1, each `rank`, `value`, `weekDelta` and `levelForAAA`, `levelForS`, `levelForSS`, `levelForSSS` |
 | `boards` | each board the week holds, in the order All, Singles, Doubles: `type`, `entryValue` (null until full), `weekDelta`, `boardFull` |
 | `history` | the entry bar of every sealed week in which the board was full, oldest first: `at`, `value` and the four levels |
 

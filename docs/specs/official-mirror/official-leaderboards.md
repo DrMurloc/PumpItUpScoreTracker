@@ -118,13 +118,13 @@ and their PUMBILITY to two decimals, the first row set larger, or "Nobody moved 
 when there are none.
 
 #### Scenario: arriving on the board
-- **GIVEN** last week's PUMBILITY board held 1,000 rows, and NOVA#2210 was not on it
-- **WHEN** this week's import finishes with NOVA#2210 at #42
-- **THEN** NOVA is a mover from #1001 to #42, a climb of 959 places
+- **GIVEN** last week's PUMBILITY board held 7,000 rows, and NOVA#2210 was not on it
+- **WHEN** this week's import finishes with NOVA#2210 at #1653
+- **THEN** NOVA is a mover from #7001 to #1653, a climb of 5,348 places
 
 #### Scenario: arriving below where the board ended
-- **GIVEN** last week's PUMBILITY board held 1,000 rows, and this week's holds 1,100
-- **WHEN** this week's import finishes with a newcomer at #1050
+- **GIVEN** last week's PUMBILITY board held 7,000 rows, and this week's holds 7,100
+- **WHEN** this week's import finishes with a newcomer at #7050
 - **THEN** that newcomer is not a mover
 
 ### Requirement: OFFICIAL-007 Board climbers rank by net places gained across chart boards
@@ -157,9 +157,9 @@ upscored entry MUST be the week's players active; an import with no previous one
 - **THEN** that row is neither new nor upscored
 - **AND** it does not make NOVA a player active
 
-### Requirement: OFFICIAL-009 A debut is a player's first appearance on any board
-A debut MUST be a player on a chart board in this import who holds no row on any board of the mix in any earlier
-finished import; the baseline MUST have none. Every debut MUST be kept, ordered by the best place they landed, and
+### Requirement: OFFICIAL-009 A debut is a player's first appearance on any chart board
+A debut MUST be a player on a chart board in this import who holds no row on any chart board of the mix in any earlier
+finished import, a row on a PUMBILITY board alone not counting as one; the baseline MUST have none. Every debut MUST be kept, ordered by the best place they landed, and
 the week's debut count MUST count them all.
 
 #### Scenario: a returning player
@@ -167,15 +167,20 @@ the week's debut count MUST count them all.
 - **WHEN** this week's import finishes with ORBIT back on a chart board
 - **THEN** ORBIT is not a debut
 
+#### Scenario: a ranked player's first chart board
+- **GIVEN** NOVA#2210 has been on the PUMBILITY board for three imports and never on a chart board
+- **WHEN** this week's import finishes with NOVA on a chart board
+- **THEN** NOVA is a debut
+
 ### Requirement: OFFICIAL-010 PUMBILITY gainers rank by value gained
 Where the mix's PUMBILITY board stands in both imports, the three players whose PUMBILITY rose the most MUST be the
 week's gainers, a tie going to the better place this week. A player who was not on last week's board MUST be
 measured from that board's lowest value and from one place below its last row, the way OFFICIAL-006 counts them.
 
 #### Scenario: a gainer new to the board
-- **GIVEN** last week's PUMBILITY board ended at 18,000.00 with 1,000 rows, and NOVA#2210 was not on it
-- **WHEN** this week's import finishes with NOVA at 18,450.50 and #700
-- **THEN** NOVA's gain is 450.50, from #1001 to #700
+- **GIVEN** last week's PUMBILITY board ended at 13,000.00 with 7,000 rows, and NOVA#2210 was not on it
+- **WHEN** this week's import finishes with NOVA at 15,984.50 and #1653
+- **THEN** NOVA's gain is 2,984.50, from #7001 to #1653
 
 ### Requirement: OFFICIAL-011 The floors are what holds #100 and #1000 on the PUMBILITY board
 For each of the ranks 100 and 1000 that the mix's PUMBILITY board reaches this import, the floor MUST be the value of
