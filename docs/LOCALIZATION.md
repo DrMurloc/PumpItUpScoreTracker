@@ -119,6 +119,15 @@ Chosen together, so a draw reads the same on every page that shows one.
 | TO | Organizador/a | Organizador | TO | Orga | TO | 주최자 | 主催者 | TO |
 | Assistant | Ayudante | Ayudante | Assistente | Assistant | Assistente | 진행 보조 | アシスタント | Braglmorp |
 
+## Editing the files
+
+- **Edit them as text.** Saving one through an XML library rewrites hundreds of lines nobody changed. Keep the BOM and the
+  Windows line endings.
+- **Before removing a key,** search for its text everywhere, not only in `L["..."]`. Discord commands, widget names and some
+  groupings look theirs up at run time.
+- **A wrong word may be the wrong key.** When a player reports one, check which key the page asks for before changing a
+  translation.
+
 ## A tenth language
 
 Add it to `SupportedCultures`, copy the English file, and find a player who speaks it. The form they answer is in the

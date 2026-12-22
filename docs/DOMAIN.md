@@ -19,7 +19,7 @@ spec, named where that helps.
 - **Song:** a title is unique within a mix, not across them.
 - **Chart:** one arrangement of a song to play: a type and a level, written S18 or D22. It keeps its id on every mix, and
   its level can differ.
-- **Folder:** every chart of one type at one level on a mix.
+- **Folder:** every chart of one type at one level on a mix. Folders don't lose charts.
 - **Half-Double:** the chart type played on six panels. It counts with the Doubles, and it is never a Double at another
   level.
 - **UCS:** a chart made by a player. This site doesn't track them, and they never count toward PUMBILITY.

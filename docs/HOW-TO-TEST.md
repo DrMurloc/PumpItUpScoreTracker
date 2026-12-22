@@ -57,7 +57,8 @@ The commands are in [CLAUDE.md](../CLAUDE.md#commands).
 - Nothing is mocked. The PIU site is faked at the wire, from saved pages, and data goes in as SQL. Only file upload is a
   fake, so no browser test proves a real one.
 - Seed a chart before expecting the home page. On an empty database it opens, then moves on to the setup page a moment
-  later, so a check can pass here and fail in CI.
+  later, so a check can pass here and fail in CI. World and the country communities don't exist until a player's profile is
+  saved, either.
 - Don't measure anything that holds a jacket: jackets never load there, so its size is wrong.
 - A check for script errors names the ones it looks for, and prints the full text of what it caught.
 
@@ -79,3 +80,8 @@ costs money or posts.**
 | A title's song, type or level | `TitleChartResolutionProbe` | none | Reads a full database |
 | How a score is projected, who the peers are, or Phoenix 2's prices | `PumbilityProjection` | none | Reads a full database |
 | The translation prompts | `SmokeOneCommentOnSonnet`, then `SweepThreeArmsOverTheCorpus` | `translations` | A couple of cents, then about $1.50 |
+
+The probes that read a full database use the one in `CatalogProbe:ConnectionString`, or in
+`SCORETRACKER_CATALOG_CONNECTION` when that's set. **That's also the way to production SQL,** when the owner says so: put
+their read-only login (`AzureSql:ReadOnly*` in the AppHost's user-secrets) in the variable, inside the process that runs the
+probe, and never print it.
