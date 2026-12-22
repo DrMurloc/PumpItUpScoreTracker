@@ -22,6 +22,17 @@ internal static class PlayerNumbers
             .ToArray();
     }
 
+    public static IReadOnlyList<(Guid UserId, PlayerNumber Number)> OfChartFirsts(IEnumerable<ChartFirsts> players)
+    {
+        return players.SelectMany(player => new[]
+            {
+                (player.UserId, new PlayerNumber(PlayerNumberKind.ChartFirsts, player.Firsts)),
+                (player.UserId, new PlayerNumber(PlayerNumberKind.ChartsPlayed, player.ChartsPlayed)),
+                (player.UserId, new PlayerNumber(PlayerNumberKind.ChartsThatCount, player.ChartsThatCount))
+            })
+            .ToArray();
+    }
+
     private static IEnumerable<PlayerNumber> FromJudgments(StoredScores stored, MixFacts mix)
     {
         var judged = stored.EarlierJudgedPlays.Concat(stored.Plays)

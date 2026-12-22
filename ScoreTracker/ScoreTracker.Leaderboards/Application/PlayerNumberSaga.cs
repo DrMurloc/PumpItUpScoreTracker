@@ -50,6 +50,7 @@ internal sealed class PlayerNumberSaga(
         }
 
         await Count(await FactsOf(mix, context.CancellationToken), userId, context.CancellationToken);
+        await CountChartFirsts(mix, context.CancellationToken);
     }
 
     public async Task Consume(ConsumeContext<RebuildLeaderboardsCommand> context)
@@ -75,6 +76,15 @@ internal sealed class PlayerNumberSaga(
 
             logger.LogInformation("Worked out the numbers of {Counted} of {Total} players on {Mix}", counted,
                 players.Length, mix);
+
+            try
+            {
+                await CountChartFirsts(mix, cancellationToken);
+            }
+            catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+            {
+                logger.LogError(ex, "Counting who is first on each chart of {Mix} failed", mix);
+            }
         }
     }
 
@@ -88,6 +98,14 @@ internal sealed class PlayerNumberSaga(
     {
         var stored = await storedScores.GetStoredScores(facts.Mix, userId, cancellationToken);
         await numbers.Save(facts.Mix, userId, PlayerNumbers.WorkOut(stored, facts), cancellationToken);
+    }
+
+    private async Task CountChartFirsts(MixEnum mix, CancellationToken cancellationToken)
+    {
+        if (!PlayerNumberKind.ChartFirsts.IsOn(mix)) return;
+
+        var players = await storedScores.GetChartFirsts(mix, cancellationToken);
+        await numbers.SaveForEveryone(mix, PlayerNumbers.OfChartFirsts(players), cancellationToken);
     }
 
     private async Task<MixFacts> FactsOf(MixEnum mix, CancellationToken cancellationToken)

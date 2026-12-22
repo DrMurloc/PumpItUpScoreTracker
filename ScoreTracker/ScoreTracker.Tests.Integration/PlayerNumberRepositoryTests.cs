@@ -32,6 +32,13 @@ public sealed class PlayerNumberRepositoryTests : IAsyncLifetime
             CancellationToken.None);
     }
 
+    private Task SaveForEveryone(MixEnum mix, params (Guid UserId, int Firsts)[] players)
+    {
+        return new EFPlayerNumberRepository(_fixture.DbContextFactory).SaveForEveryone(mix,
+            players.Select(p => (p.UserId, new PlayerNumber(PlayerNumberKind.ChartFirsts, p.Firsts))).ToArray(),
+            CancellationToken.None);
+    }
+
     private async Task<IReadOnlyList<(string Number, double Value, int? Count, Guid? ChartId)>> Stored(MixEnum mix,
         Guid userId)
     {
@@ -63,6 +70,40 @@ public sealed class PlayerNumberRepositoryTests : IAsyncLifetime
             await Stored(MixEnum.Phoenix, PlayerOne));
         Assert.Equal(new (string, double, int?, Guid?)[] { ("Plays", 9, 9, null) },
             await Stored(MixEnum.Phoenix2, PlayerTwo));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-015")]
+    [Trait("Verifies", "NUMBERS-008")]
+    public async Task WhatIsCountedForEveryoneAtOnceOutlivesACountOfOnePlayer()
+    {
+        await SaveForEveryone(MixEnum.Rise, (PlayerOne, 4), (PlayerTwo, 0));
+        await SaveForEveryone(MixEnum.RiseArcade, (PlayerOne, 7));
+        await Save(MixEnum.Rise, PlayerOne, new PlayerNumber(PlayerNumberKind.Plays, 5, 5),
+            new PlayerNumber(PlayerNumberKind.DaysPlayed, 1, 5));
+
+        await Save(MixEnum.Rise, PlayerOne, new PlayerNumber(PlayerNumberKind.Plays, 6, 6));
+
+        Assert.Equal(new (string, double, int?, Guid?)[] { ("ChartFirsts", 4, null, null), ("Plays", 6, 6, null) },
+            await Stored(MixEnum.Rise, PlayerOne));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-015")]
+    public async Task ACountOfEveryoneReplacesTheLastOneOnThatMixAndLeavesTheOtherNumbers()
+    {
+        var gone = Guid.NewGuid();
+        await SaveForEveryone(MixEnum.Rise, (PlayerOne, 4), (gone, 2));
+        await SaveForEveryone(MixEnum.RiseArcade, (gone, 7));
+        await Save(MixEnum.Rise, PlayerOne, new PlayerNumber(PlayerNumberKind.Plays, 5, 5));
+
+        await SaveForEveryone(MixEnum.Rise, (PlayerOne, 3), (PlayerTwo, 1));
+
+        Assert.Equal(new (string, double, int?, Guid?)[] { ("ChartFirsts", 3, null, null), ("Plays", 5, 5, null) },
+            await Stored(MixEnum.Rise, PlayerOne));
+        Assert.Equal(1, Assert.Single(await Stored(MixEnum.Rise, PlayerTwo)).Value);
+        Assert.Empty(await Stored(MixEnum.Rise, gone));
+        Assert.Equal(7, Assert.Single(await Stored(MixEnum.RiseArcade, gone)).Value);
     }
 
     [Fact]

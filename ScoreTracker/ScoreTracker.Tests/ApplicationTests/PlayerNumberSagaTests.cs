@@ -43,6 +43,7 @@ public sealed class PlayerNumberSagaTests
     private readonly Mock<IMediator> _mediator = new();
     private readonly Mock<IMessageScheduler> _scheduler = new();
     private readonly List<(MixEnum Mix, Guid UserId, IReadOnlyList<PlayerNumber> Numbers)> _saved = new();
+    private readonly List<(MixEnum Mix, IReadOnlyList<(Guid UserId, PlayerNumber Number)> Numbers)> _savedForEveryone = new();
 
     private readonly Chart _chart = new ChartBuilder().WithLevel(20).Build();
     private readonly PlayerNumberSaga _saga;
@@ -64,6 +65,12 @@ public sealed class PlayerNumberSagaTests
             .Callback<MixEnum, Guid, IReadOnlyList<PlayerNumber>, CancellationToken>((mix, userId, numbers, _) =>
                 _saved.Add((mix, userId, numbers)))
             .Returns(Task.CompletedTask);
+        _numbers.Setup(n => n.SaveForEveryone(It.IsAny<MixEnum>(),
+                It.IsAny<IReadOnlyList<(Guid UserId, PlayerNumber Number)>>(), It.IsAny<CancellationToken>()))
+            .Callback<MixEnum, IReadOnlyList<(Guid UserId, PlayerNumber Number)>, CancellationToken>(
+                (mix, numbers, _) => _savedForEveryone.Add((mix, numbers)))
+            .Returns(Task.CompletedTask);
+        foreach (var mix in Enum.GetValues<MixEnum>()) GivenChartFirsts(mix);
         GivenPlays(PlayerOne, 1);
         GivenPlays(PlayerTwo, 1);
         _saga = new PlayerNumberSaga(_stored.Object, _numbers.Object, _charts.Object, _dailySteps.Object,
@@ -85,6 +92,11 @@ public sealed class PlayerNumberSagaTests
                 Enumerable.Range(0, plays)
                     .Select(i => new PlayBuilder().On(_chart).At(Start.AddMinutes(3 * i)).Build()).ToArray(),
                 Array.Empty<ScoreJournalEntry>(), new HashSet<Guid>()));
+    }
+
+    private void GivenChartFirsts(MixEnum mix, params ChartFirsts[] players)
+    {
+        _stored.Setup(s => s.GetChartFirsts(mix, It.IsAny<CancellationToken>())).ReturnsAsync(players);
     }
 
     private void GivenPlayers(MixEnum mix, params Guid[] players)
@@ -196,6 +208,64 @@ public sealed class PlayerNumberSagaTests
         await Change(60);
         await Wake(90);
         Assert.Equal(12, Saved(PlayerNumberKind.Plays));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-015")]
+    public async Task AScoreThatTakesSomebodysFirstChangesBothPlayersOnceItsQuiet()
+    {
+        GivenChartFirsts(MixEnum.Rise, new ChartFirsts(PlayerOne, 4, 60, 900), new ChartFirsts(PlayerTwo, 0, 41, 900));
+        await Change(0, PlayerTwo, MixEnum.Rise);
+        GivenChartFirsts(MixEnum.Rise, new ChartFirsts(PlayerOne, 3, 60, 901), new ChartFirsts(PlayerTwo, 1, 42, 901));
+        Assert.Empty(_savedForEveryone);
+
+        await Wake(30, PlayerTwo, MixEnum.Rise);
+
+        var (mix, numbers) = Assert.Single(_savedForEveryone);
+        Assert.Equal(MixEnum.Rise, mix);
+        Assert.Equal(new[]
+        {
+            (PlayerOne, new PlayerNumber(PlayerNumberKind.ChartFirsts, 3)),
+            (PlayerOne, new PlayerNumber(PlayerNumberKind.ChartsPlayed, 60)),
+            (PlayerOne, new PlayerNumber(PlayerNumberKind.ChartsThatCount, 901)),
+            (PlayerTwo, new PlayerNumber(PlayerNumberKind.ChartFirsts, 1)),
+            (PlayerTwo, new PlayerNumber(PlayerNumberKind.ChartsPlayed, 42)),
+            (PlayerTwo, new PlayerNumber(PlayerNumberKind.ChartsThatCount, 901))
+        }, numbers);
+        Assert.Equal((MixEnum.Rise, PlayerTwo), (Assert.Single(_saved).Mix, _saved[0].UserId));
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix)]
+    [InlineData(MixEnum.Phoenix2)]
+    [Trait("Verifies", "BOARDS-004")]
+    public async Task NobodyIsCountedFirstOnAMixWithOfficialBoards(MixEnum mix)
+    {
+        GivenPlayers(mix, PlayerOne);
+        await Change(0, mix: mix);
+        await Wake(30, mix: mix);
+        await RunTheNight();
+
+        Assert.DoesNotContain(_savedForEveryone, s => s.Mix == mix);
+        _stored.Verify(s => s.GetChartFirsts(mix, It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-015")]
+    [Trait("Verifies", "NUMBERS-009")]
+    public async Task TheNightlyRunCountsWhoIsFirstOnBothRiseMixesAndOneFailingDoesNotStopTheOther()
+    {
+        GivenChartFirsts(MixEnum.Rise, new ChartFirsts(PlayerOne, 4, 60, 900));
+        GivenChartFirsts(MixEnum.RiseArcade, new ChartFirsts(PlayerTwo, 1, 9, 1));
+        await RunTheNight();
+        Assert.Equal(new[] { MixEnum.Rise, MixEnum.RiseArcade }, _savedForEveryone.Select(s => s.Mix));
+
+        _savedForEveryone.Clear();
+        _stored.Setup(s => s.GetChartFirsts(MixEnum.Rise, It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("no answer"));
+        await RunTheNight();
+
+        Assert.Equal(MixEnum.RiseArcade, Assert.Single(_savedForEveryone).Mix);
     }
 
     [Fact]
