@@ -208,15 +208,20 @@ the score, as a percentage to two decimals in the server's own number format, 0.
 - **THEN** the reply's lines run from the screen to the arrows, ending "- 1,000 Estimated Arrow Presses"
 
 ### Requirement: BOT-012 `/piu chart` finds a chart as it is typed
-`/piu chart` MUST take a required `song` and an optional `mix` of Phoenix or Phoenix 2, Phoenix 2 when none is
-chosen. While `song` is typed it MUST offer each chart of the mix chosen so far, written "{song} {difficulty}", whose
-text holds what has been typed in any letter case (every chart while nothing has), ordered by song name, then chart
-type, then level, the first 25; picking one MUST pick that chart.
+`/piu chart` MUST take a required `song` and an optional `mix` of Phoenix, Phoenix 2, Rise or Rise Arcade, Phoenix 2
+when none is chosen. While `song` is typed it MUST offer each chart of the mix chosen so far, written "{song}
+{difficulty}", whose text holds what has been typed in any letter case (every chart while nothing has), ordered by
+song name, then chart type, then level, the first 25; picking one MUST pick that chart.
 
 #### Scenario: typing part of a name
 - **GIVEN** Phoenix 2 holds Ugly Dee as S12, S17, S20 and D21, and no other chart whose name holds "ugly d"
 - **WHEN** a player types "ugly d" into `song` without choosing a mix
 - **THEN** the choices are "Ugly Dee S12", "Ugly Dee S17", "Ugly Dee S20" and "Ugly Dee D21", in that order
+
+#### Scenario: a Rise chart
+- **GIVEN** a player has chosen Rise as the `mix`, and Rise holds Ugly Dee as S10, S17 and HD21
+- **WHEN** they type "ugly dee" into `song`
+- **THEN** the choices are "Ugly Dee S10", "Ugly Dee S17" and "Ugly Dee HD21", in that order
 
 ### Requirement: BOT-013 A picked chart answers with its card
 When `/piu chart` names a chart picked from its choices and the mix holds it, the reply MUST be a card about that

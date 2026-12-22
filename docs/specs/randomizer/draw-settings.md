@@ -186,22 +186,28 @@ past the other.
 - **AND** a level-21 chart with no kept scoring level cannot
 
 ### Requirement: DRAWSET-012 Filter By Personal Scores
-Filter By Personal Scores MUST be shown only to a signed-in player and, on a mix other than Phoenix and Phoenix 2, MUST
-show "Score filters need Phoenix scoring — not available for this mix yet" in place of its controls. Its filters MUST
-read the player's own best on each chart on the draw's mix and leave charts out as the table says, the two together
-when both are set.
+Filter By Personal Scores MUST be shown only to a signed-in player and, on a mix with legacy scoring (see
+CATALOG-002), MUST show "Score filters need Phoenix scoring — not available for this mix yet" in place of its
+controls. Changing the draw's mix MUST drop every picked letter the new mix does not have. Its filters MUST read the
+player's own best on each chart on the draw's mix and leave charts out as the table says, the two together when both
+are set.
 
 | Control | Leaves out a chart when |
 |---|---|
 | `Any` | never |
 | `Not Passed` | the player has a best on it that is not broken |
 | `Passed` | the player has no best on it, or a broken one |
-| letter grade chips `A` to `SSS+`, any number picked | the player has no best score on it, or its letter on the chart's mix (see PSCALC-002) is not one picked |
+| a chip for each letter grade the mix has from `A` up, any number picked: `A` to `SSS+`, or `A`, `AA`, `S`, `SS` and `SSS` on Rise | the player has no best score on it, or its letter on the chart's mix (see PSCALC-002) is not one picked |
 
 #### Scenario: passed charts only
 - **GIVEN** PlayerTwo's panel is on Phoenix, whose four S20s they have passed two of and broken a third
 - **WHEN** they pick `Passed` and draw with Singles 20 to 20
 - **THEN** the cards come from the two they passed
+
+#### Scenario: a letter Rise does not have
+- **GIVEN** PlayerTwo's panel is on Phoenix 2 with the letters `AA+` and `S` picked
+- **WHEN** they change its mix to Rise
+- **THEN** `S` stays picked and `AA+` is dropped
 
 ### Requirement: DRAWSET-013 Allow Repeat Charts
 With Allow Repeat Charts on, each card MUST be picked from every drawable chart, so a chart can be dealt more than

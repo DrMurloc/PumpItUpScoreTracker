@@ -228,15 +228,20 @@ draw MUST take every song type, version and channel.
 | Option | Offers | Becomes |
 |---|---|---|
 | `count` | a whole number from 1 to 10 | how many charts to draw, held to 1 to 10; 3 when left out |
-| `type` | Singles, Doubles, Co-Op | Singles the Singles folder, Doubles the Doubles folder, Co-Op every co-op chart for 2 to 5 players; Singles when left out |
+| `type` | Singles, Doubles, Co-Op | Singles the Singles folder, Doubles the Doubles folder (half-doubles on Rise), Co-Op every co-op chart for 2 to 5 players; Singles when left out |
 | `min-level`, `max-level` | a level from 1 to 29 | the lowest and highest level drawn for Singles and Doubles, 1 and 29 when left out, swapped when the lowest is above the highest; Co-Op ignores them |
-| `mix` | Phoenix, Phoenix 2 | the mix drawn from; Phoenix 2 when left out |
+| `mix` | Phoenix, Phoenix 2, Rise, Rise Arcade | the mix drawn from; Phoenix 2 when left out |
 | `preset` | the invoker's saved settings, as RANDAPI-012 offers them | the saved settings to draw from instead (see RANDAPI-011) |
 
 #### Scenario: levels typed the wrong way round
 - **GIVEN** PlayerThree's Discord account is linked to no PIU Scores account
 - **WHEN** PlayerThree runs `/piu random` with `min-level` 22 and `max-level` 18
 - **THEN** the reply draws Phoenix 2 singles from level 18 to 22
+
+#### Scenario: doubles on Rise
+- **GIVEN** Rise holds more than three half-doubles from level 14 to 16
+- **WHEN** a player runs `/piu random` with `mix` Rise, `type` Doubles, `min-level` 14 and `max-level` 16
+- **THEN** the reply draws three Rise half-doubles from level 14 to 16
 
 ### Requirement: RANDAPI-010 What `/piu random` answers
 `/piu random` MUST answer the channel (see BOT-004), in the reply's language (see BOT-007), with a card as the table
