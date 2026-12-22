@@ -79,7 +79,7 @@ internal sealed class GetHoldTickProfileHandler(
             measured.OrderByDescending(m => m.Share).ThenByDescending(m => m.HoldTicks).Take(6).ToArray(),
             measured.Where(m => m.Level >= 15).OrderBy(m => m.Share).ThenBy(m => m.HoldTicks).Take(5)
                 .ToArray(),
-            measured.Count);
+            measured);
     }
 
     private static int? MetricValue(IReadOnlyList<ChartSkillMetric> chartMetrics, string name)

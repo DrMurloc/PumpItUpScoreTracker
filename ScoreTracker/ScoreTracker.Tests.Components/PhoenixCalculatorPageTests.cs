@@ -71,7 +71,7 @@ public sealed class PhoenixCalculatorPageTests : ComponentTestBase
                 {
                     new HoldTickChartStat(Guid.NewGuid(), "Bee", ChartType.Single, 17, 830, 50, .06)
                 },
-                41));
+                Array.Empty<HoldTickChartStat>()));
     }
 
     private IRenderedComponent<PhoenixCalculator> Render(MixEnum mix)

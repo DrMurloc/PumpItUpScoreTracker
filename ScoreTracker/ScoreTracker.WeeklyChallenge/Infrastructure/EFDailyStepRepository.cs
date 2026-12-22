@@ -6,6 +6,7 @@ using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.SharedKernel.Caching;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 
 namespace ScoreTracker.WeeklyChallenge.Infrastructure
@@ -42,6 +43,22 @@ namespace ScoreTracker.WeeklyChallenge.Infrastructure
             CancellationToken cancellationToken)
         {
             return (await GetBoards(mix, cancellationToken)).Select(b => b.ChartId).ToArray();
+        }
+
+        async Task<IReadOnlyList<LimboDay>> IDailyStepReader.GetLimboDays(MixEnum mix,
+            CancellationToken cancellationToken)
+        {
+            var mixId = MixIds.For(mix);
+            await using var database = await factory.CreateDbContextAsync(cancellationToken);
+            var finished = await database.Set<UserDailyStepPlacingEntity>()
+                .Where(p => p.MixId == mixId && p.IsLimbo)
+                .Select(p => new { p.ChartId, p.ForDate })
+                .Distinct()
+                .ToArrayAsync(cancellationToken);
+            return finished.Select(day => new LimboDay(day.ChartId, day.ForDate))
+                .Concat((await GetBoards(mix, cancellationToken)).Where(board => board.IsLimbo)
+                    .Select(board => new LimboDay(board.ChartId, board.ForDate)))
+                .ToArray();
         }
 
         public async Task RegisterDailyChart(MixEnum mix, DailyStepBoard board, CancellationToken cancellationToken)
