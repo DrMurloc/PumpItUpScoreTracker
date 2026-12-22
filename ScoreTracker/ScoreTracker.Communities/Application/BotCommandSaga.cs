@@ -15,6 +15,7 @@ using ScoreTracker.Domain.Exceptions;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.Domain.Services;
 using ScoreTracker.Identity.Contracts.Queries;
 using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.PlayerProgress.Contracts.Queries;
@@ -430,7 +431,7 @@ namespace ScoreTracker.Communities.Application
                     ? $" · [{_localizer.Get(culture, "Video")}]({url})"
                     : string.Empty;
                 blocks.Add(new RichBotSection(
-                    $"#DIFFICULTY|{chart.DifficultyString}# [{(string)chart.Song.Name}]({SiteBase}/Chart/{chart.Id}){video}\n-# {caption}",
+                    $"{EmojiTokens.Difficulty(chart)} [{(string)chart.Song.Name}]({SiteBase}/Chart/{chart.Id}){video}\n-# {caption}",
                     chart.Song.ImagePath));
             }
 
@@ -530,7 +531,7 @@ namespace ScoreTracker.Communities.Application
                     ? $" · [{_localizer.Get(culture, "Video")}]({url})"
                     : string.Empty;
                 blocks.Add(new RichBotSection(
-                    $"#DIFFICULTY|{chart.DifficultyString}# [{(string)chart.Song.Name}]({SiteBase}/Chart/{chart.Id}){video}",
+                    $"{EmojiTokens.Difficulty(chart)} [{(string)chart.Song.Name}]({SiteBase}/Chart/{chart.Id}){video}",
                     chart.Song.ImagePath));
             }
 
@@ -643,7 +644,7 @@ namespace ScoreTracker.Communities.Application
                 ? $"{(string)song.Artist} · {song.Bpm} BPM · {mix.GetName()}"
                 : $"{(string)song.Artist} · {mix.GetName()}";
             var rows = string.Join("\n", charts.Select(c =>
-                $"#DIFFICULTY|{c.DifficultyString}# [{c.DifficultyDisplay}]({SiteBase}/Chart/{c.Id})"));
+                $"{EmojiTokens.Difficulty(c)} [{c.DifficultyDisplay}]({SiteBase}/Chart/{c.Id})"));
 
             var card = new RichBotMessage(
                 new RichBotSection($"### {songName}\n-# {subtitle}", song.ImagePath),
@@ -701,7 +702,7 @@ namespace ScoreTracker.Communities.Application
                                            string.Join("\n", similar.Select(r =>
                 {
                     var neighbor = byId[r.ChartId];
-                    return $"#DIFFICULTY|{neighbor.DifficultyString}# [{(string)neighbor.Song.Name}]({SiteBase}/Chart/{neighbor.Id}) — {(int)Math.Round(r.Score * 100)}%";
+                    return $"{EmojiTokens.Difficulty(neighbor)} [{(string)neighbor.Song.Name}]({SiteBase}/Chart/{neighbor.Id}) — {(int)Math.Round(r.Score * 100)}%";
                 }))));
             }
 

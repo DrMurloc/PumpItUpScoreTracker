@@ -3,6 +3,7 @@ using MassTransit;
 using MediatR;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.Domain.Services;
 using ScoreTracker.OfficialMirror.Contracts;
 using ScoreTracker.OfficialMirror.Contracts.Events;
 using ScoreTracker.OfficialMirror.Contracts.Queries;
@@ -134,7 +135,7 @@ namespace ScoreTracker.OfficialMirror.Application
                 var lines = FirstsByLevel(highlights).Take(MaxWorldFirsts).Select(f =>
                 {
                     var chart = f.ChartId != null && charts.TryGetValue(f.ChartId.Value, out var c) ? c : null;
-                    var bubble = chart == null ? "" : $"#DIFFICULTY|{chart.DifficultyString}# ";
+                    var bubble = chart == null ? "" : $"{EmojiTokens.Difficulty(chart)} ";
                     var song = chart == null
                         ? _localizer.Get(culture, "a chart")
                         : (string)chart.Song.Name;

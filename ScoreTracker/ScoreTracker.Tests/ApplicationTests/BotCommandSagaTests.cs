@@ -623,6 +623,26 @@ public sealed class BotCommandSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOT-018")]
+    public async Task APresetOnXXWritesOutTheHalfDoubleItDraws()
+    {
+        var drawn = ChartOn(MixEnum.XX, "Conflict", ChartType.HalfDouble, 12);
+        _mediator.Setup(m => m.Send(It.IsAny<GetUserByExternalLoginQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new UserBuilder().Build());
+        _mediator.Setup(m => m.Send(It.IsAny<GetRandomSettingsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new SavedRandomizerSettings(Name.From("Bracket Warmup"), new RandomSettings(), MixEnum.XX)
+            }.AsEnumerable());
+        _mediator.Setup(m => m.Send(It.Is<DrawRandomChartsQuery>(q => q.Mix == MixEnum.XX),
+            It.IsAny<CancellationToken>())).ReturnsAsync(new[] { drawn });
+
+        var reply = await Run("random", null, ("preset", "Bracket Warmup"));
+
+        Assert.StartsWith("HD12 [Conflict]", Assert.Single(reply.Card!.Blocks.OfType<RichBotSection>()).Markdown);
+    }
+
+    [Fact]
     [Trait("Verifies", "BOT-004")]
     [Trait("Verifies", "BOT-015")]
     public async Task SuggestNudgesAnUnlinkedUser()

@@ -1737,6 +1737,48 @@ public sealed class CommunitySagaTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
+    [Theory]
+    [InlineData(MixEnum.Phoenix2, ChartType.Double, "HD26", "HD25", "HD18", "#DIFFICULTY|D21#")]
+    [InlineData(MixEnum.Rise, ChartType.Single, "#DIFFICULTY|HD26#", "#DIFFICULTY|HD25#", "#DIFFICULTY|HD18#",
+        "#DIFFICULTY|S21#")]
+    [Trait("Verifies", "BOT-018")]
+    [Trait("Verifies", "CARD-011")]
+    public async Task AHalfDoubleIsWrittenOutWhereTheMixHasDoublesTooAndWearsTheirBubbleWhereItHasNone(MixEnum mix,
+        ChartType besideType, string passed, string upscored, string compact, string beside)
+    {
+        var userId = Guid.NewGuid();
+        Chart On(ChartType type, int level) => new ChartBuilder().WithMix(mix).WithSongName("Conflict")
+            .WithType(type).WithLevel(level).Build();
+        var pass = On(ChartType.HalfDouble, 26);
+        var upscore = On(ChartType.HalfDouble, 25);
+        var more = On(ChartType.HalfDouble, 18);
+        var fillers = new[] { On(ChartType.Single, 24), On(ChartType.Single, 23), On(besideType, 21) };
+        var ctx = new HandlerContext();
+        ctx.GivenUser(userId, name: "alice");
+        ctx.GivenUserCommunitiesWithChannel(userId, communityName: "Acme", channelId: 12345);
+        ctx.GivenScoreAnnouncementLookups(mix, userId, fillers.Concat(new[] { pass, upscore, more }).ToArray(),
+            score: 950000);
+        var sent = new List<RichBotMessage>();
+        ctx.Bot.Setup(b => b.SendRichMessages(It.IsAny<IEnumerable<RichBotMessage>>(),
+                It.IsAny<IEnumerable<ulong>>(), It.IsAny<CancellationToken>()))
+            .Callback<IEnumerable<RichBotMessage>, IEnumerable<ulong>, CancellationToken>(
+                (msgs, _, _) => sent.AddRange(msgs))
+            .Returns(Task.CompletedTask);
+
+        await ctx.Saga.Consume(BuildContext(ScoreHighlightsCapturedEvent.Create(Now, userId, mix, null,
+            fillers.Append(pass).Append(more).Select(c => Change(c, null)).Append(Change(upscore, 945000))
+                .ToArray())));
+
+        var card = Assert.Single(sent);
+        var rows = card.Blocks.OfType<RichBotSection>().Select(s => s.Markdown).ToArray();
+        Assert.Equal(5, rows.Length);
+        Assert.StartsWith($"{passed} [Conflict]", rows[0]);
+        Assert.StartsWith($"{upscored} [Conflict]", rows[1]);
+        Assert.StartsWith($"{beside} [Conflict]", rows[4]);
+        Assert.Contains($"\n{compact} Conflict — ",
+            card.Blocks.OfType<RichBotText>().Single(t => t.Markdown.StartsWith("-# More scores")).Markdown);
+    }
+
     [Fact]
     [Trait("Verifies", "CARD-015")]
     public async Task ACrossMixReclearGetsAnAsteriskAndAFootnote()
