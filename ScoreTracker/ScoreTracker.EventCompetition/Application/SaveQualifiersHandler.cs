@@ -1,6 +1,7 @@
 ﻿using MediatR;
 using ScoreTracker.EventCompetition.Contracts.Commands;
 using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.Domain.Services;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.EventCompetition.Infrastructure;
 
@@ -56,7 +57,7 @@ namespace ScoreTracker.EventCompetition.Application
                         $"{user} has progressed to {newPlace} on the [Leaderboard](https://piuscores.arroweclip.se/Tournament/{request.TournamentId}/Qualifiers)!";
                     foreach (var best in request.Qualifiers.BestCharts())
                         message += $@"
-- {best.Chart.Song.Name} #DIFFICULTY|{best.Chart.DifficultyString}# - {best.Score} #LETTERGRADE|{best.Score.LetterGradeFor(best.Chart.Mix)}# ({best.Rating:0.##} rating)";
+- {best.Chart.Song.Name} {EmojiTokens.Difficulty(best.Chart)} - {best.Score} #LETTERGRADE|{best.Score.LetterGradeFor(best.Chart.Mix)}# ({best.Rating:0.##} rating)";
 
                     await _botClient.SendMessage(
                         message,

@@ -109,6 +109,14 @@
         </MudText>
     </MudItem>
     <MudItem xs="12">
+        <MudSwitch T="bool" Label=@L["RISE linked"] Value="_riseLinked"
+                   ValueChanged="UpdateRiseLinked" Color="Color.Primary" data-testid="profile-rise-linked"></MudSwitch>
+        <MudText Typo="Typo.body2" Style="opacity:.75;" Class="ml-11">
+            @L["Some Phoenix 2 songs open only with a linked RISE account. While this is off, tier lists and suggestions leave them out."]
+            @(_riseLinkedByScores ? L["It's on because you have a score on one of their doubles."] : null)
+        </MudText>
+    </MudItem>
+    <MudItem xs="12">
         <MudSwitch T="bool" Disabled="_isUpdatingUser" Label=@L["Public"] Value="_isPublic" ValueChanged="() => _showPublicConfirmDialog = true" Color="Color.Success"></MudSwitch>
     </MudItem>
     <MudItem xs="12">
@@ -312,6 +320,8 @@
     private PendingAccountDeletion? _pendingDeletion;
     private bool _shareWithAllTools;
     private bool _hardmodeOn;
+    private bool _riseLinked;
+    private bool _riseLinkedByScores;
     private int _connectedToolCount;
     protected override async Task OnInitializedAsync()
     {
@@ -322,6 +332,9 @@
         {
             [HardmodeOptIn.SettingKey] = await UiSettings.GetSetting(HardmodeOptIn.SettingKey) ?? string.Empty
         });
+        var riseLinkChoice = RiseLink.Choice(await UiSettings.GetSetting(RiseLink.SettingKey));
+        _riseLinkedByScores = riseLinkChoice == null && await HasScoreThatProvesTheRiseLink();
+        _riseLinked = riseLinkChoice ?? _riseLinkedByScores;
         _id = CurrentUser.User.Id.ToString();
         _name = CurrentUser.User.Name;
         _countryName = CurrentUser.User.Country;
@@ -355,6 +368,26 @@
         _hardmodeOn = on;
         if (on) await UiSettings.SetSetting(HardmodeOptIn.SettingKey, "true");
         else await UiSettings.ClearSetting(HardmodeOptIn.SettingKey);
+    }
+
+    private async Task<bool> HasScoreThatProvesTheRiseLink()
+    {
+        foreach (var mix in Enum.GetValues<MixEnum>().Where(m => !m.UsesLegacyScoring()))
+        {
+            var charts = (await Mediator.Send(new GetChartsQuery(mix))).ToDictionary(c => c.Id);
+            if (!charts.Values.Any(c => c.Song.Channel.NeedsRiseLink())) continue;
+            var scores = await Mediator.Send(new GetPhoenixRecordsQuery(CurrentUser.User.Id, mix));
+            if (RiseLink.IsLinked(null, scores, charts)) return true;
+        }
+
+        return false;
+    }
+
+    private async Task UpdateRiseLinked(bool on)
+    {
+        _riseLinked = on;
+        _riseLinkedByScores = false;
+        await UiSettings.SetSetting(RiseLink.SettingKey, on.ToString());
     }
 
     private async Task UpdateThemeOverride(string newValue)

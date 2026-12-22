@@ -75,9 +75,8 @@ apply to that player's scores on every chart of the window.
 ### Requirement: SCLVL-004 A chart's weighted score
 A run MUST work out each chart of the window as a weighted score: the average of its scores, then only the scores
 within 1.5 standard deviations of that average kept, then the weighted average of those kept scores using the weights
-of SCLVL-003. A chart below level 23 MUST instead get a weighted score of 0 when no player with a score on it has a
-weight of 0.5 or more for the folder being measured, that is a competitive level from L - 0.5 to L + 1.5 for a folder
-at level L.
+of SCLVL-003. A chart below level 23 MUST get no weighted score when no player with a score on it has a weight of 0.5
+or more for the folder being measured, that is a competitive level from L - 0.5 to L + 1.5 for a folder at level L.
 
 #### Scenario: an outlier is left out
 - **GIVEN** a D22 in the window holds ten scores near 950,000 and one of 610,000
@@ -87,13 +86,12 @@ at level L.
 #### Scenario: nobody near the level
 - **GIVEN** every player with a score on a Phoenix S14 has a Singles competitive level of 20 or more
 - **WHEN** the S14 folder is measured
-- **THEN** that S14's weighted score is 0
+- **THEN** that S14 has no weighted score
 
 ### Requirement: SCLVL-005 From weighted score to scoring level
 For the folder at level L, a run MUST take a level average for each level of the window that has a chart with a
-weighted score above 0, as the table says, and MUST then give each chart of the folder at level L a scoring level
-from its weighted score v as the second table says. The scoring level MUST NOT be rounded or bounded where it is
-kept.
+weighted score, as the table says, and MUST then give each chart of the folder at level L that has a weighted score v
+a scoring level as the second table says. The scoring level MUST NOT be rounded or bounded where it is kept.
 
 | Level of the window | Its level average |
 |---|---|
@@ -103,7 +101,6 @@ kept.
 
 | The chart's weighted score v | Its scoring level |
 |---|---|
-| 0 | 0 |
 | above the lowest level's average A(low) | low + 0.5 - (v - A(low)) / (8 x the standard deviation at that level); low + 0.5 when that deviation is 0 |
 | at or below the highest level's average A(high) | high + 0.5 + (A(high) - v) / (8 x the standard deviation at that level); high + 0.5 when that deviation is 0 |
 | at or below A(n) and above A(n + 1), for neighboring levels n and n + 1 | n + 0.5 + (v - A(n)) / (A(n + 1) - A(n)) |
@@ -130,10 +127,17 @@ keeps every level it saved before it stopped.
 
 | A chart of the folder being measured | Its kept scoring level |
 |---|---|
-| has a scoring level worked out this run (see SCLVL-005), 0 included | replaced by it, or added |
-| has scores, but no chart in its window has a weighted score above 0 | cleared |
+| has a scoring level worked out this run (see SCLVL-005) | replaced by it, or added |
+| has scores, but no weighted score (see SCLVL-004) | cleared |
 | has no score | left as it was |
-| has scores, but its scoring level is not worked out this run | left as it was |
+| has a weighted score, but its scoring level is not worked out this run | left as it was |
+
+#### Scenario: a chart whose players have moved on
+- **GIVEN** an earlier run gave a Phoenix 2 S17 a scoring level of 17.4, and every player with a score on it now has a Singles competitive level of 19 or more
+- **AND** the folder's other charts have scores from players near level 17
+- **WHEN** `calculate-scoring-difficulty` runs for Phoenix 2
+- **THEN** that S17 has no kept scoring level
+- **AND** the S17 tier list grouped by Scoring level shows it in the 17.0 section (see SCLVL-008)
 
 #### Scenario: a folder with nobody near it
 - **GIVEN** the Phoenix S3 folder's charts and every chart in their window have only scores from players far above level 4
@@ -148,11 +152,18 @@ keeps every level it saved before it stopped.
 ### Requirement: SCLVL-007 A co-op chart's scoring level is its lowest passer's level
 Each time `process-pass-tier-list` rebuilds a mix's CoOp folders for 2 to 6 players (see CTIER-012), every co-op
 chart with at least one pass that carries a score MUST be given the lowest Doubles competitive level among the players
-holding such a pass on it as its scoring level. A co-op chart with no such pass MUST keep the scoring level it had.
+holding such a pass on it as its scoring level, leaving out every player who has none because they have passed no
+Doubles chart on the mix (see RATING-008); when that leaves nobody, its scoring level MUST be cleared. A co-op chart
+with no such pass MUST keep the scoring level it had.
 
 #### Scenario: three passers
 - **GIVEN** a Phoenix 3-player co-op chart is passed by players with Doubles competitive levels 14.2, 16.8 and 19.0
 - **WHEN** the Phoenix co-op pass tier lists are rebuilt
+- **THEN** the chart's scoring level is 14.2
+
+#### Scenario: a passer who has passed no double
+- **GIVEN** a Phoenix 2 3-player co-op chart is passed by players with Doubles competitive levels 14.2 and 16.8, and by one who has passed no Doubles chart
+- **WHEN** the Phoenix 2 co-op pass tier lists are rebuilt
 - **THEN** the chart's scoring level is 14.2
 
 ### Requirement: SCLVL-008 An unmeasured chart reads as its listed level

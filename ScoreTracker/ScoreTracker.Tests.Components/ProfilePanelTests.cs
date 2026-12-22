@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using AngleSharp.Dom;
 using Bunit;
 using Bunit.TestDoubles;
 using MediatR;
@@ -165,6 +167,91 @@ public sealed class ProfilePanelTests : ComponentTestBase
             Times.Once);
         _uiSettings.Verify(u => u.ClearSetting(HardmodeOptIn.SettingKey, It.IsAny<CancellationToken>()), Times.Once);
         Assert.False(NavigatedTo("/Account"));
+    }
+
+    private const string RiseCaption = "Some Phoenix 2 songs open only with a linked RISE account. While this is off, " +
+                                       "tier lists and suggestions leave them out.";
+
+    private const string OnFromTheirScores = "It's on because you have a score on one of their doubles.";
+
+    private static string AsShown(IElement element) => Regex.Replace(element.TextContent, @"\s+", " ").Trim();
+
+    private void HoldsARiseChart(ChartType type, bool isBroken, string? saved = null)
+    {
+        var chart = ScoreFileRoundTrip.CatalogChart(MixEnum.Phoenix2, "Skybound", type, 20);
+        chart = chart with { Song = chart.Song with { Channel = Channel.RiseVol1 } };
+        _uiSettings.Setup(u => u.GetSelectedMix(It.IsAny<CancellationToken>())).ReturnsAsync(MixEnum.Phoenix);
+        _uiSettings.Setup(u => u.GetSetting(RiseLink.SettingKey, It.IsAny<CancellationToken>(), null))
+            .ReturnsAsync(saved);
+        _mediator.Setup(m => m.Send(It.Is<GetChartsQuery>(q => q.Mix == MixEnum.Phoenix2), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { chart });
+        _mediator.Setup(m => m.Send(new GetPhoenixRecordsQuery(UserId, MixEnum.Phoenix2, false),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { new RecordedPhoenixScore(chart.Id, 702_300, null, isBroken, Recorded) });
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [Trait("Verifies", "ACCOUNT-018")]
+    [Trait("Verifies", "CHANNEL-015")]
+    public void UntouchedTheRiseSwitchIsOnForAScoreOnADoubleWhateverMixIsInViewAndSaysWhy(bool isBroken)
+    {
+        HoldsARiseChart(ChartType.Double, isBroken);
+
+        var panel = RenderWithStoredLanguage(null);
+
+        Assert.True(Switch(panel, "RISE linked").Value);
+        Assert.Contains($"{RiseCaption} {OnFromTheirScores}", panel.FindAll("p").Select(AsShown));
+    }
+
+    [Fact]
+    [Trait("Verifies", "ACCOUNT-018")]
+    [Trait("Verifies", "CHANNEL-015")]
+    public void UntouchedTheRiseSwitchIsOffForAPlayerWithOnlyASingleThere()
+    {
+        HoldsARiseChart(ChartType.Single, isBroken: false);
+
+        var panel = RenderWithStoredLanguage(null);
+
+        Assert.False(Switch(panel, "RISE linked").Value);
+        Assert.Contains(RiseCaption, panel.FindAll("p").Select(AsShown));
+    }
+
+    [Fact]
+    [Trait("Verifies", "ACCOUNT-018")]
+    public async Task PressingTheRiseSwitchSavesTheChoiceEitherWayAndNoLongerPointsAtTheScores()
+    {
+        HoldsARiseChart(ChartType.Double, isBroken: false);
+        var panel = RenderWithStoredLanguage(null);
+
+        await panel.InvokeAsync(() => Switch(panel, "RISE linked").ValueChanged.InvokeAsync(false));
+
+        Assert.False(Switch(panel, "RISE linked").Value);
+        _uiSettings.Verify(u => u.SetSetting(RiseLink.SettingKey, "False", It.IsAny<CancellationToken>()), Times.Once);
+
+        await panel.InvokeAsync(() => Switch(panel, "RISE linked").ValueChanged.InvokeAsync(true));
+
+        Assert.True(Switch(panel, "RISE linked").Value);
+        Assert.DoesNotContain(OnFromTheirScores, panel.Markup);
+        _uiSettings.Verify(u => u.SetSetting(RiseLink.SettingKey, "True", It.IsAny<CancellationToken>()), Times.Once);
+        Assert.False(NavigatedTo("/Account"));
+    }
+
+    [Theory]
+    [InlineData("False", false)]
+    [InlineData("True", true)]
+    [Trait("Verifies", "ACCOUNT-018")]
+    [Trait("Verifies", "CHANNEL-015")]
+    public void ASavedChoiceWinsOverTheScoresWhichAreThenNotEvenRead(string saved, bool on)
+    {
+        HoldsARiseChart(ChartType.Double, isBroken: false, saved);
+
+        var panel = RenderWithStoredLanguage(null);
+
+        Assert.Equal(on, Switch(panel, "RISE linked").Value);
+        Assert.DoesNotContain(OnFromTheirScores, panel.Markup);
+        _mediator.Verify(m => m.Send(It.IsAny<GetPhoenixRecordsQuery>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     private static readonly DateTimeOffset Recorded = new(2026, 10, 18, 0, 0, 0, TimeSpan.Zero);

@@ -15,7 +15,9 @@ public enum SuggestedGoal
 
     PumbilityPush,
 
-    HotStreak
+    HotStreak,
+
+    ToDo
 }
 
 public enum SuggestedLookback
@@ -76,6 +78,8 @@ public sealed record SuggestedChartsConfig
 
     public bool GroupBySeed { get; set; } = true;
 
+    public bool IncludePassed { get; set; }
+
     public bool HardmodeOnly { get; set; }
 }
 
@@ -93,6 +97,7 @@ public static class SuggestedGoals
             SuggestedGoal.FillGaps => new[] { RecommendationCategory.FillScores },
             SuggestedGoal.PumbilityPush => new[] { RecommendationCategory.PushPumbility },
             SuggestedGoal.HotStreak => new[] { RecommendationCategory.HotStreak },
+            SuggestedGoal.ToDo => new[] { RecommendationCategory.ToDo },
             _ => new[] { RecommendationCategory.PushLevel, RecommendationCategory.SkillTitles }
         };
     }

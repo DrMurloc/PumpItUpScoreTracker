@@ -119,8 +119,9 @@ namespace ScoreTracker.Randomizer.Application
                     : (int)chart.Level;
                 var levelWeight = chart.Type.Category() switch
                 {
-                    ChartTypeCategory.Single => settings.LevelWeights[level],
-                    ChartTypeCategory.Double => settings.DoubleLevelWeights[level],
+                    ChartTypeCategory.Single => settings.LevelWeights.TryGetValue(level, out var singles) ? singles : 0,
+                    ChartTypeCategory.Double =>
+                        settings.DoubleLevelWeights.TryGetValue(level, out var doubles) ? doubles : 0,
                     _ => settings.PlayerCountWeights[chart.PlayerCount]
                 };
 

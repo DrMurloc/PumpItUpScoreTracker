@@ -256,6 +256,36 @@ public sealed class SupplementRollupSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "OFFICIAL-009")]
+    [Trait("Verifies", "OFFICIAL-017")]
+    public async Task APlayerKnownOnlyFromTheRankingDebutsInTheSupplementedReadingToo()
+    {
+        const int rankingId = BoardId + 1;
+        const int ranked = 90;
+        var f = Arrange(boards: new[]
+        {
+            new BoardDimension(BoardId, LeaderboardTypes.Chart, "Some Song S20", ChartId, "Single", 20),
+            new BoardDimension(rankingId, LeaderboardTypes.Rating, "PUMBILITY", null, null, null)
+        });
+        f.Snapshots.Setup(s => s.GetSealedBefore(MixEnum.Phoenix2, SnapshotId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new SnapshotRun(SnapshotId - 1, DateTimeOffset.Now, DateTimeOffset.Now, false, "Sealed", 1,
+                1, 0, null));
+        f.Snapshots.Setup(s => s.GetPlacements(SnapshotId - 1, PlacementScope.IncludingSupplemented,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { new PlacementRow(rankingId, ranked, 1, 15_000m) });
+        f.Snapshots.Setup(s => s.GetPlacements(SnapshotId, PlacementScope.IncludingSupplemented,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new PlacementRow(rankingId, ranked, 1, 15_000m), new PlacementRow(BoardId, ranked, 1, 990_000)
+            });
+
+        await f.Saga.Consume(Context());
+
+        Assert.Equal(ranked, Assert.Single(f.Highlights, h => h.Kind == HighlightKinds.Debut).PlayerId);
+    }
+
+    [Fact]
     [Trait("Verifies", "SUPPL-006")]
     public async Task AContestedGameTagGoesToTheMostRecentlyScoringAccount()
     {

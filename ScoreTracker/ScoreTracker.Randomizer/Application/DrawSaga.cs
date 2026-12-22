@@ -2,6 +2,7 @@ using MediatR;
 using ScoreTracker.Domain.Exceptions;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.Domain.Services;
 using ScoreTracker.EventCompetition.Contracts.Queries;
 using ScoreTracker.Randomizer.Contracts;
 using ScoreTracker.Randomizer.Contracts.Commands;
@@ -188,7 +189,7 @@ namespace ScoreTracker.Randomizer.Application
                 var chart = charts[card.ChartId];
                 var held = card.State == DrawCardState.Protected ? " · 🛡️ HELD" : string.Empty;
                 return (IRichBotBlock)new RichBotSection(
-                    $"`{card.Order}` #DIFFICULTY|{chart.DifficultyString}# **{chart.Song.Name}**{held}",
+                    $"`{card.Order}` {EmojiTokens.Difficulty(chart)} **{chart.Song.Name}**{held}",
                     chart.Song.ImagePath);
             }));
 
@@ -198,7 +199,7 @@ namespace ScoreTracker.Randomizer.Application
                 blocks.Add(new RichBotText("-# VETOED\n" + string.Join("\n", vetoed.Select(card =>
                 {
                     var chart = charts[card.ChartId];
-                    return $"#DIFFICULTY|{chart.DifficultyString}# ~~{chart.Song.Name}~~";
+                    return $"{EmojiTokens.Difficulty(chart)} ~~{chart.Song.Name}~~";
                 }))));
             }
 

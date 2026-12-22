@@ -290,6 +290,54 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
         Assert.NotEmpty(cut.FindAll(".mud-select"));
     }
 
+    private IRenderedComponent<HubWhatItTakes> RenderWhatItTakes(MixEnum mix, int rows, int? lastPlace)
+    {
+        static CutlineTierRecord Tier(int rank) => new(rank, 20000m - rank, null, 23, 22, 21, 20);
+        var entry = lastPlace == null ? null : Tier(lastPlace.Value);
+        _mediator.Setup(m => m.Send(It.Is<GetWhatItTakesQuery>(q => q.Mix == mix), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new WhatItTakesRecord(Week2, entry != null, rows, entry,
+                new[] { 7000, 6000, 5000, 2000, 1000, 900, 500, 200, 100, 90, 10, 9, 1 }.Where(rank => rank <= rows)
+                    .Select(Tier).ToArray(),
+                new[] { new BoardCutlineRecord("All", entry?.Value, null, entry != null) },
+                Array.Empty<CutlineHistoryPointRecord>()));
+        return RenderComponent<HubWhatItTakes>(p => p.Add(x => x.Mix, mix));
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix2, 7000)]
+    [InlineData(MixEnum.Phoenix, 1000)]
+    [Trait("Verifies", "RANKINGS-014")]
+    public void WhatItTakesLeadsWithTheLastPlaceOfTheMixesRanking(MixEnum mix, int lastPlace)
+    {
+        var cut = RenderWhatItTakes(mix, lastPlace, lastPlace);
+
+        Assert.Contains($"To get on the board · #{lastPlace}<", cut.Markup);
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix2, 5480, "(5480 / 7000)")]
+    [InlineData(MixEnum.Phoenix, 912, "(912 / 1000)")]
+    [Trait("Verifies", "RANKINGS-014")]
+    public void ABoardThatIsNotFullCountsItsRowsOutOfTheMixesLastPlace(MixEnum mix, int rows, string count)
+    {
+        var cut = RenderWhatItTakes(mix, rows, null);
+
+        Assert.Contains(count, cut.Find(".mud-alert").TextContent);
+        Assert.DoesNotContain("To get on the board", cut.Markup);
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix2, 7000, "#7000 #1000 #500 #100 #10 #1")]
+    [InlineData(MixEnum.Phoenix, 1000, "#1000 #500 #100 #10 #1")]
+    [Trait("Verifies", "RANKINGS-015")]
+    public void TheExactNumbersListTheLastPlaceAndTheLandmarksAboveIt(MixEnum mix, int lastPlace, string ranks)
+    {
+        var cut = RenderWhatItTakes(mix, lastPlace, lastPlace);
+
+        Assert.Equal(ranks, string.Join(' ', cut.FindAll(".olb-tier-table tbody tr td:first-child")
+            .Select(td => td.TextContent.Trim())));
+    }
+
     [Fact]
     [Trait("Verifies", "RANKINGS-003")]
     [Trait("Verifies", "RANKINGS-004")]

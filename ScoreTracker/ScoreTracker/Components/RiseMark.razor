@@ -1,0 +1,14 @@
+@using ScoreTracker.SharedKernel.Enums
+@namespace ScoreTracker.Web.Components
+
+@if (Channel is { } channel && Channel.NeedsRiseLink())
+{
+    <img class="rise-mark" src="/img/mixes/rise.png" alt="@L[channel.GetLabelKey()]" title="@L[channel.GetLabelKey()]"/>
+}
+
+@code {
+
+    [Parameter]
+    public Channel? Channel { get; set; }
+
+}

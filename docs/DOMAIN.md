@@ -23,7 +23,8 @@ spec, named where that helps.
 - **Half-Double:** the chart type played on six panels. It counts with the Doubles, and it is never a Double at another
   level.
 - **Ghost chart:** a chart that keeps scores and a leaderboard of its own and counts toward nothing else (GHOST-002). It's
-  a ghost on one mix at a time. Rise's Skill Up mixes are the first.
+  a ghost on one mix at a time: Rise's Skill Up mixes are ghosts on Rise, and the half-doubles Phoenix 2 borrows from Rise
+  are ghosts there and ordinary charts on Rise.
 - **UCS:** a chart made by a player. This site doesn't track them, and they never count toward PUMBILITY.
 
 ## A play
@@ -62,6 +63,9 @@ spec, named where that helps.
   on it are.
 - **Playstyle archetype:** one of five names for how someone plays, such as Pass Pusher. They are ways to play, never a
   ladder (RATING-014).
+- **RISE linked:** said of a player whose arcade account is linked to their Steam account for RISE. The machine opens the
+  songs of the R!SE Vol.1 channel to them alone. The site goes by the player's own switch, or else by their scores
+  (CHANNEL-015).
 - **Title:** an award the game gives. It's saved by its name, so renaming one loses every row under the old name.
 - **Session:** a player's imports on one mix, until eight hours pass without one. Each import is also a **stored session**
   of its own, because Undo works one import at a time.

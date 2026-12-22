@@ -186,8 +186,8 @@ internal sealed class LeaderboardSweepSaga : IConsumer<StartLeaderboardImportCom
 
         var seen = isBaseline
             ? null
-            : SeenPlayers.Combine(previousPlacements, await _snapshots.GetSeenPlayerIds(mix, snapshotId,
-                PlacementScope.OfficialOnly, SeenPlayers.ToCheck(current, previousPlacements), ct));
+            : SeenPlayers.Combine(boards, previousPlacements, await _snapshots.GetSeenPlayerIds(mix, snapshotId,
+                PlacementScope.OfficialOnly, SeenPlayers.ToCheck(boards, current, previousPlacements), ct));
         var input = new HighlightsInput(mix, snapshotId, isBaseline, boards, current, previousPlacements,
             await _records.GetBoardRecords(mix, ct),
             await _records.GetFolderRecords(mix, ct),
@@ -274,7 +274,7 @@ internal sealed class LeaderboardSweepSaga : IConsumer<StartLeaderboardImportCom
             await _records.WriteHighlights(run.Id, mix, result.Highlights, false, ct);
             await _records.UpsertBoardRecords(result.UpdatedBoardRecords, ct);
             await _records.UpsertFolderRecords(mix, result.UpdatedFolderRecords, ct);
-            foreach (var placement in current) seen.Add(placement.PlayerId);
+            seen.UnionWith(SeenPlayers.OnChartBoards(boards, current));
             previous = current;
             isFirst = false;
         }

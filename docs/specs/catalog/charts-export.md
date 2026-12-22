@@ -163,7 +163,7 @@ every number but the BPM written with a `.` for the decimal point, and blank whe
 | `LegacyDifficulty` | Legacy Difficulty | the chart's pre-Exceed slot name |
 | `SongType` | Song Type | the song's type (`Arcade`, `Remix`, `FullSong`, `ShortCut`) |
 | `Channel` | Channel | the song's channel on the file's mix (see CHANNEL-012) |
-| `BPM` | BPM | the song's BPM to at most three decimals, its decimal mark the page's language's (see LANG-010); a song whose BPM changes is written as its lowest BPM, ` ~ `, its lowest BPM again |
+| `BPM` | BPM | the song's BPM to at most three decimals, its decimal mark the page's language's (see LANG-010); a song whose BPM changes is written as its lowest BPM, ` ~ `, its highest BPM |
 | `DurationSeconds` | Duration (seconds) | the song's length in whole seconds, rounded down |
 | `NoteCount` | Note Count | the chart's note count on the file's mix, its own and never a borrowed one (see CATALOG-011) |
 | `NPS` | NPS | the chart's `nps` from its banked PIU Center analysis (see PIUC-010), to at most two decimals |

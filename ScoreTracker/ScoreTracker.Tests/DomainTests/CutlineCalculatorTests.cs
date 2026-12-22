@@ -15,18 +15,21 @@ public sealed class CutlineCalculatorTests
 
     [Fact]
     [Trait("Verifies", "RANKINGS-013")]
-    public void TheTierLadderIsEveryHundredThenEveryTenThenEverySeat()
+    public void TheTierLadderIsEveryThousandThenEveryHundredThenEveryTenThenEverySeat()
     {
-        Assert.Equal(28, CutlineCalculator.TierLadder.Length);
-        Assert.Equal(1000, CutlineCalculator.TierLadder.First());
-        Assert.Equal(1, CutlineCalculator.TierLadder.Last());
-        Assert.Contains(500, CutlineCalculator.TierLadder);
-        Assert.Contains(50, CutlineCalculator.TierLadder);
-        Assert.Contains(7, CutlineCalculator.TierLadder);
-        Assert.DoesNotContain(950, CutlineCalculator.TierLadder);
-        Assert.DoesNotContain(45, CutlineCalculator.TierLadder);
-        Assert.True(CutlineCalculator.TierLadder.Zip(CutlineCalculator.TierLadder.Skip(1))
-            .All(pair => pair.First > pair.Second));
+        var phoenix = new[]
+        {
+            1000, 900, 800, 700, 600, 500, 400, 300, 200, 100,
+            90, 80, 70, 60, 50, 40, 30, 20, 10,
+            9, 8, 7, 6, 5, 4, 3, 2, 1
+        };
+
+        Assert.Equal(phoenix, LadderOf(MixEnum.Phoenix));
+        Assert.Equal(new[] { 7000, 6000, 5000, 4000, 3000, 2000 }.Concat(phoenix), LadderOf(MixEnum.Phoenix2));
+        return;
+
+        static int[] LadderOf(MixEnum mix) =>
+            CutlineCalculator.TierLadder(MixProfiles.For(mix).OfficialRankingDepth!.Value);
     }
 
     [Fact]

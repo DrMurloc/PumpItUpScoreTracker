@@ -8,9 +8,9 @@ description: Check @PUMPITUPOfficial on YouTube for new Pump It Up chart videos 
 Automates the owner's most-hated maintenance task: finding newly released songs/charts and
 producing the upload blob for `/Admin/BulkAddCharts` (schema + tool behavior:
 [docs/specs/catalog/bulk-add-charts.md](../../../docs/specs/catalog/bulk-add-charts.md)). PowerShell 5.1
-scripts in `scripts/` (plus two standard-library Python emitters for the SQL paths), glued by
-durable state. **The watermark IS the diff** — no catalog sweep is needed to find new videos,
-only to refresh the oracle.
+scripts in `scripts/` (plus standard-library Python: the notice reader and three SQL emitters),
+glued by durable state. **The watermark IS the diff** — no catalog sweep is needed to find new
+videos, only to refresh the oracle.
 
 ## State (durable, outside the repo)
 
@@ -24,8 +24,9 @@ only to refresh the oracle.
 | `catalog.csv` (+`catalog-prev.csv`) | Last full site sweep (Name/Type/Level/Id); the diff baseline for oracle candidates |
 | `videos\<id>.json` | Watch-page cache (title/description/length). Accumulates forever — this is what lets a song complete across multiple runs |
 | `notice-<version>.json` | The patch's update notice on piugame.com (`fetch-notice.py`): each new song's Category → channel token (R!SE Vol.1 → `RiseVol1`; `null` for a Category PIU Scores has no value for), artist, BPM and step-chart list. `build-batch.ps1` and `channels-sql.py` take a song's channel from here first |
+| `rise-mix-<version>.txt` | The half-doubles the patch's notice adds to the arcade's RISE MIX (`fetch-notice.py`), as the list `rise-mix-sql.py` takes: `Conflict HD18, HD21`, or `Bamboo HD*` for every half-double RISE has on the song |
 | `channels.json` | Video id → channel token (`KPop`, `WorldMusic`, …) from the per-version playlists (`fetch-channels.ps1`). Accumulates like the video cache; the channel source where no notice names the song |
-| `rise-songs-<version>.json` | A patch's RISE-path spec for `rise-songs-sql.py`: version, release date, the RISE sheet, `riseSingles` for any RISE song newer than the sheet, `channels` (the batch dates whose channels the script also writes), and each RISE song's Korean title as the site served it — the record of what that SQL was built from |
+| `rise-songs-<version>.json` | A patch's RISE-path spec for `rise-songs-sql.py`: version, release date, the RISE sheet, `riseSingles` for any RISE song newer than the sheet, `channels` (the batch dates whose channels the script also writes), `riseMix` (the RISE MIX list it also writes), and each RISE song's Korean title as the site served it — the record of what that SQL was built from |
 
 If the state dir is missing, this is a first-run bootstrap: ask the owner for the newest
 already-processed video id, write `state.json` by hand (`channelId` is
@@ -36,10 +37,11 @@ is only a baseline, so seed `oracle.json` from whatever new-song list the owner 
 
 ```powershell
 & scripts\walk-and-fetch.ps1      # YouTube: walk newest -> watermark, cache watch pages
-python -I scripts\fetch-notice.py 1.03.0        # the patch's update notice -> notice-1.03.0.json (each song's channel, its chart list)
+python -I scripts\fetch-notice.py 1.03.0        # the patch's update notice -> notice-1.03.0.json (each song's channel, its chart list), rise-mix-1.03.0.txt (half-doubles for RISE MIX)
 & scripts\fetch-channels.ps1 -Version v1.03.0   # the patch's playlists -> channels.json (only where the notice is silent; often not up yet)
 & scripts\check-korean-names.ps1  # every unshipped oracle song's Korean title, off piugame's Korean session
 python -I scripts\rise-songs-sql.py <spec.json> Downloads\phoenix2-<ver>-rise-songs-<date>.sql   # only if RISE songs arrived (below)
+python -I scripts\rise-mix-sql.py rise-mix-<ver>.txt Downloads\phoenix2-<ver>-rise-mix-<date>.sql   # only if RISE MIX got half-doubles and no RISE songs arrived (below)
 & scripts\build-batch.ps1         # emit Downloads\phoenix2-batch-<date>.json + -report.txt
 & scripts\check-korean-names.ps1 -BatchJson "$env:USERPROFILE\Downloads\phoenix2-batch-<date>.json"   # koreanName vs the site; fix the blob to the site's
 ```
@@ -48,9 +50,10 @@ python -I scripts\rise-songs-sql.py <spec.json> Downloads\phoenix2-<ver>-rise-so
 (otherwise the builder emits them into the JSON too). Its spec names the version, release date,
 the RISE sheet and each song's Korean title as the site served it; v1.03.0's is
 `rise-songs-1.03.0.json` in the state dir. Its `channels` list folds `channels-sql.py`'s section
-into the same script — this batch's date, plus any earlier batch whose channels never went in — so
-**a batch is one JSON and at most one SQL file**. `channels-sql.py` runs on its own only for a
-catch-up after the batch went in (`channels-sql.py <date>[,<date>] <version> <out.sql>`).
+into the same script — this batch's date, plus any earlier batch whose channels never went in —
+and its `riseMix` folds `rise-mix-sql.py`'s in the same way, so **a batch is one JSON and at most
+one SQL file**. `channels-sql.py` runs on its own only for a catch-up after the batch went in
+(`channels-sql.py <date>[,<date>] <version> <out.sql>`).
 
 Run `rebuild-oracle.ps1` **first** when: the report shows `NO BLOB MATCH` entries (a song not
 in the oracle), the oracle is known-exhausted (everything shipped), or the owner asks to check
@@ -95,7 +98,8 @@ secret values**), rotates `catalog.csv`, and appends new-to-the-site songs to th
   songs exactly as the RISE catalog wrote them (their lines from `s1`–`s3` in
   `2026-09-22-catalog-sql\`). Then: the WhatIf run writes nothing, a commit writes what the
   closing checks expect, a second run changes nothing, and a sabotaged run (a second copy, a moved
-  RISE level, a taken Korean title) stops with nothing written.
+  RISE level, a taken Korean title) stops with nothing written. For a RISE MIX list, `@Undo = 1` must
+  leave `scores.ChartMix` as it was before.
 - **A site chart Andamiro never filmed** (Until Defined CO-OP x2, v1.02.0) takes a roster channel's
   video with that channel's canonical `channelName`. Add the
   song to the blob by hand and to `shipped.json` with every chart; the builder then lists it as
@@ -127,9 +131,18 @@ secret values**), rotates `catalog.csv`, and appends new-to-the-site songs to th
   channel, token `RiseVol1` (CHANNEL-001); `fetch-notice.py` maps it like any Category.
   v1.02.0's 15 and v1.03.0's 4 got it from the `SteamLinkSongsRiseVol1Channel` migration, because
   they shipped before the app knew the value. Until a release carrying the value is live, a JSON
-  that says `RiseVol1` imports with no channel and a warning. The notice's "Rise Charts Added … RISE MIX"
-  section is RISE's own charts on the arcade, which Phoenix 2 does not carry (CATALOG-008);
-  `fetch-notice.py` skips it.
+  that says `RiseVol1` imports with no channel and a warning.
+- **RISE MIX's half-doubles go in as ghost charts.** The notice's "Rise Charts Added … RISE MIX"
+  section is RISE's own charts on the arcade, for a player with a linked account. piugame keeps no
+  score of its half-doubles, so PIU Scores holds them as ghost charts (GHOST-001): scores are typed,
+  uploaded or sent by a tool, and nothing counts them. `fetch-notice.py` writes the section's songs to
+  `rise-mix-<version>.txt` and prints the section beside them. **Compare the two:** the parser was
+  written on 2026-12-22 without a notice to look at. A song named without its charts comes out as
+  `HD*`, every half-double RISE has on it. `rise-mix-sql.py` turns the list into SQL; it stops on a
+  name or a level RISE doesn't have, saying what RISE has instead, and on RISE's own Skill Up mixes.
+  The set RISE MIX launched with was in no notice: it goes through the same script, from a list made
+  at a cabinet. To take a list out again, run its SQL with `@Undo = 1`, which works until somebody has
+  a score on one of the charts.
 - **The notice's step-chart list is Andamiro's own list of the patch's charts.** `fetch-notice.py`
   checks it against `shipped.json` song by song (v1.02.0 and v1.03.0: every song matched). A
   mismatch is a missing or extra video — check it before handing over.

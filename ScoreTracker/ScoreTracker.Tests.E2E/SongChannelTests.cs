@@ -53,7 +53,7 @@ public sealed class SongChannelTests : IAsyncLifetime
         await _page.Locator(".srp-card-link").First.ClickAsync();
         await Expect(_page.Locator(".mud-dialog")).ToBeVisibleAsync(
             new LocatorAssertionsToBeVisibleOptions { Timeout = 30_000 });
-        await Expect(_page.Locator(".chart-details-sub")).ToContainTextAsync("song by");
+        await Expect(_page.Locator(".chart-details-sub")).ToContainTextAsync("Arcade · K-Pop · song by");
         await _page.Locator("[data-testid='cdt-tab-Stats']").ClickAsync();
 
         await Expect(_page.Locator(".chart-details-row-channel"))

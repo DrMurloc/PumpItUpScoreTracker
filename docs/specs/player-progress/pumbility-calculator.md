@@ -149,7 +149,7 @@ the table's order.
 | the formula | "The formula" | PMBCALC-006 |
 | the Singles and Doubles switch (Phoenix 2 only) | none | PMBCALC-007 |
 | the ruler | "What scoring buys, in levels" | PMBCALC-008 |
-| the value table | "Every level, every grade" | PMBCALC-009, PMBCALC-010 |
+| the value table | "Every level, every grade" | PMBCALC-009, PMBCALC-010, PMBCALC-021 |
 | the quick calculator | "Quick calculator" | PMBCALC-011 |
 | the constants | "The constants" | PMBCALC-012 |
 | the average pool | "Should I push levels or push scores?" | PMBCALC-015, PMBCALC-016 |
@@ -234,7 +234,8 @@ the game. The levels bought MUST be as the table says, and the legend MUST name 
 The value table MUST hold a row for each level from the highest the mix's catalog holds - on Phoenix 2 the highest of
 the chosen type - down to 10, and a column for each grade F to SSS+ headed with its score floor in thousands ("920k",
 F "—"). Each cell MUST be the value of PMBCALC-001 at that grade's floor with a Rough Game, printed as a whole number
-with its two-decimal value on hover, and shaded by the level whose 900,000 it equals. Each row MUST show its level, the
+with its two-decimal value on hover, or fifty times it as PMBCALC-021 says, and shaded by the level whose 900,000 it
+equals. Each row MUST show its level, the
 base it is priced on - a Phoenix 2 Single's "priced base", one level up - and a last column counting the catalog's
 charts at that level: of the chosen type on Phoenix 2, Singles and Doubles together on Phoenix.
 
@@ -254,7 +255,8 @@ Clicking a value in the table MUST mark it and, on every other level, the closes
 values all sit more than 1.5% away; the caption under the table MUST then read the clicked level, grade and value to
 two decimals, "≈ the closest value on each other level:" and up to five of the marked values that sit within two
 levels or within 0.4% of it, highest level first, each as "{grade} on {level}" with its whole value, or "nothing within
-reach", and a Clear button that returns the table to "Nothing selected — click a value."
+reach", and a Clear button that returns the table to "Nothing selected — click a value." With fifty charts chosen the
+caption MUST read as PMBCALC-021 says.
 
 #### Scenario: a click on D20 S
 - **GIVEN** a visitor views the Doubles table on `/PumbilityCalculator/phoenix-2`
@@ -427,9 +429,9 @@ most once a minute while the mix has never been rebuilt, so a rebuild can take u
 
 ### Requirement: PMBCALC-020 Every fact arrives with the page
 The page MUST arrive whole in its first response (see PAGE-002), both chart types' sections included on Phoenix 2,
-and the switch, the table's click, the quick calculator's changes and its "Worth about the same" list MUST be worked
-in the browser from the same constants the page prints. Without the browser working them, the page MUST still show
-every section, Phoenix 2's Doubles ones staying in the page hidden, and the quick calculator MUST stay on its opening
+and the switch, the table's click, its fifty-chart reading and the titles it names (see PMBCALC-021), the quick
+calculator's changes and its "Worth about the same" list MUST be worked in the browser from what the page itself holds. Without the browser working them, the page MUST still show
+every section, Phoenix 2's Doubles ones staying in the page hidden, the value table stays on one chart, and the quick calculator MUST stay on its opening
 pick with nothing under "Worth about the same".
 
 #### Scenario: a reader that runs no script
@@ -437,3 +439,29 @@ pick with nothing under "Worth about the same".
 - **WHEN** they open `/PumbilityCalculator/phoenix-2`
 - **THEN** the formula, the Singles ruler and table and the constants all show
 - **AND** the quick calculator shows its opening pick, S24, S and Marvelous Game, as 378.56
+
+### Requirement: PMBCALC-021 Fifty charts at a value, and the titles it reaches
+On a page whose mix has PUMBILITY title ladders (see TITLE-004) the value table's heading MUST carry a switch of two
+buttons, "1 chart" and "50 charts", set to "1 chart" whenever the page opens and shared by the Singles and Doubles tables.
+With "50 charts" on, every cell MUST print fifty times its exact value, rounded to a whole number, and the line beside the
+heading MUST read as the table says. A clicked value's caption (see PMBCALC-010) MUST then open "{level} {grade} × 50 =
+{value}", to two decimals, followed by "reaches" and the highest title that value reaches on the table's own ladder and on
+the combined one, each by its name, or by "reaches no title yet", and MUST print the closest values on the other levels
+fifty times over as well. Changing the switch MUST keep the value clicked and rewrite its caption. A cell's hover, its
+shading, the ruler, the quick calculator and every other section MUST stay as they are for one chart.
+
+| Switch | The line beside the heading |
+|---|---|
+| 1 chart | "Base × grade at the lowest plate, rounded to the point. Click any value to light up what equals it on every other level." |
+| 50 charts | "What your PUMBILITY would be with fifty charts at this value. Click any value to see the titles it reaches." |
+
+#### Scenario: fifty S20s at SS
+- **GIVEN** a visitor views the Singles table on `/PumbilityCalculator/phoenix-2` with "50 charts" on
+- **WHEN** they click the S20 SS value
+- **THEN** the cell reads 17,273
+- **AND** the caption begins "S20 SS × 50 = 17,272.50", then "reaches", `[S] ADVANCED LV.10` and `[P.B] DIAMOND`
+
+#### Scenario: a mix whose titles are not priced in PUMBILITY
+- **GIVEN** Phoenix has no PUMBILITY title ladder
+- **WHEN** a visitor opens `/PumbilityCalculator/phoenix`
+- **THEN** its value table has no such switch

@@ -534,6 +534,19 @@ public sealed class SimilarChartsShelfTests : TestContext
     }
 
     [Fact]
+    [Trait("Verifies", "SIMILAR-007")]
+    public void ABpmThatChangesReadsAsItsLowestAndItsHighest()
+    {
+        var record = Edge(0.8, Badge("bracket", 0.5));
+        var chart = ChartSlugsTests.BuildChart(record.ChartId, song: "Neighbour");
+        chart = chart with { Song = chart.Song with { Bpm = SharedKernel.ValueTypes.Bpm.From(100, 440) } };
+
+        var cut = RenderComponent<SimilarChartCard>(p => p.Add(c => c.Chart, chart).Add(c => c.Record, record));
+
+        Assert.EndsWith("100 ~ 440 BPM", cut.Find(".chart-card-meta").TextContent.Trim());
+    }
+
+    [Fact]
     [Trait("Verifies", "VIDEO-003")]
     public void TheJacketPlaysAndTheLinkIsNowhereNearIt()
     {

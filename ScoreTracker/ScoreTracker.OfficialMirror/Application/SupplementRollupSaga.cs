@@ -96,8 +96,8 @@ internal sealed class SupplementRollupSaga : IConsumer<RollUpSupplementedLeaderb
             : SupplementMerge.MergedBoards(await _snapshots.GetPlacements(previous.Id, scope, ct));
         var seen = isBaseline
             ? null
-            : SeenPlayers.Combine(previousPlacements, await _snapshots.GetSeenPlayerIds(mix, snapshotId, scope,
-                SeenPlayers.ToCheck(current, previousPlacements), ct));
+            : SeenPlayers.Combine(boards, previousPlacements, await _snapshots.GetSeenPlayerIds(mix, snapshotId, scope,
+                SeenPlayers.ToCheck(boards, current, previousPlacements), ct));
 
         var input = new HighlightsInput(mix, snapshotId, isBaseline, boards, current, previousPlacements,
             Array.Empty<BoardRecordRow>(),

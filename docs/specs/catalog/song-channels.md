@@ -214,9 +214,9 @@ there.
 
 ### Requirement: CHANNEL-013 The chart page and the chart details dialog name the channel
 The chart page MUST show a Channel fact, the song's channel by name, on the mix it shows the chart in (see CPAGE-010),
-and the chart details dialog's `Chart Stats` tab MUST show a Channel row whose chip names the channel and opens
-`/Charts?Channel=<token>`, which shows the mix in view. Neither MUST show anything for a song with no channel on that
-mix.
+and the chart details dialog MUST name it on its identity line (see DETAILS-004) and, on its `Chart Stats` tab, in a
+Channel row whose chip opens `/Charts?Channel=<token>`, which shows the mix in view. None of them MUST show anything
+for a song with no channel on that mix.
 
 #### Scenario: following the chip
 - **GIVEN** a chart's song sits in World Music on the mix the dialog shows
@@ -241,3 +241,33 @@ the panel's Mix clears the picks (see DRAWSET-002). The row's hint MUST read as 
 - **WHEN** they draw charts
 - **THEN** every chart drawn is a K-Pop or Xross song's
 - **AND** the hint reads "Draws from K-Pop, Xross only."
+
+### Requirement: CHANNEL-015 R!SE Vol.1 needs a linked RISE account
+A chart whose song sits in R!SE Vol.1 on the mix, a single as much as a double, MUST be read as one that needs a linked
+RISE account. A signed-in player MUST count as linked as the first table says; a visitor who is not signed in counts as
+neither, and MUST be shown every chart. For a player who does not count as linked, the surfaces in the second table MUST
+leave such charts out as the requirement named there says, and never, for want of the link, one they have a score on.
+Everywhere else MUST list, count and draw them for everyone alike: a folder's size, completion, lamps and level, every
+tier, PUMBILITY and its peers, Hardmode, similar charts, the weekly and daily draws, the chart list and every address.
+
+| The player's "RISE linked" switch (see ACCOUNT-018) | They count as linked |
+|---|---|
+| turned on by them | always |
+| turned off by them | never |
+| never touched | when they have a score, broken or not, on a double that needs the link |
+
+| Surface | Says how |
+|---|---|
+| `/TierLists` and its folder pages, and the picture of them (see DLIMG-013) | TIERS-027 |
+| Suggested Charts, and `/piu suggest` | SUGGEST-027 |
+
+#### Scenario: a single proves nothing
+- **GIVEN** PlayerFour has never touched their "RISE linked" switch, and their one score on an R!SE Vol.1 song is a pass on Skybound S18
+- **WHEN** they open a Phoenix 2 tier list
+- **THEN** they do not count as linked
+- **AND** Skybound S18 is still listed in its own folder
+
+#### Scenario: a double does
+- **GIVEN** PlayerFive has never touched their "RISE linked" switch
+- **WHEN** a broken run of theirs on Skybound D20 is recorded on Phoenix 2
+- **THEN** they count as linked

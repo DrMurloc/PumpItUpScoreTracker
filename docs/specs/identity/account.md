@@ -10,7 +10,7 @@ claims:
 ## Purpose
 
 `/Account` is a signed-in player's own page. Its Profile tab holds their username, country, Language, Site Theme,
-the Hardmode switch and the Public switch, the Your Data downloads, the deletion notice and the link to delete their
+the Hardmode, "RISE linked" and Public switches, the Your Data downloads, the deletion notice and the link to delete their
 data; its API tab holds their personal API token. The Language field is stated by the languages spec (see LANG-007),
 Site Theme by the themes spec (see THEME-003), the Hardmode switch by the Hardmode spec (see HARDMODE-014), the avatar
 at the top of the Profile tab by the avatar spec (see AVATAR-004), the Sign-In Methods tab by the sign-in methods spec
@@ -273,3 +273,20 @@ MUST leave the name as it is.
 - **GIVEN** PlayerFifteen was renamed STEPKID by a lock
 - **WHEN** the maintainer unlocks the account
 - **THEN** the account is still named STEPKID
+
+### Requirement: ACCOUNT-018 The Profile tab carries the RISE linked switch
+Under the Hardmode switch the Profile tab MUST carry a "RISE linked" switch that shows whether the player counts as linked
+(see CHANNEL-015), with the caption "Some Phoenix 2 songs open only with a linked RISE account. While this is off, tier
+lists and suggestions leave them out.", followed, while it is on because of their scores alone, by "It's on because you
+have a score on one of their doubles." Pressing it MUST save the choice on the account (`Universal__RiseLinked`, see
+ACCOUNT-014) without reloading the page, and a saved choice, on or off, MUST win over their scores from then on.
+
+#### Scenario: on by itself
+- **GIVEN** PlayerSix has never touched the switch and has a score on Skybound D20 on Phoenix 2
+- **WHEN** they open the Profile tab
+- **THEN** the switch reads on, and its caption ends "It's on because you have a score on one of their doubles."
+
+#### Scenario: turned off by hand
+- **GIVEN** PlayerSix's switch is on because of that score
+- **WHEN** they turn it off and open the Profile tab again
+- **THEN** it reads off

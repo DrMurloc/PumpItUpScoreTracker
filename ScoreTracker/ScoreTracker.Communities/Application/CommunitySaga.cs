@@ -34,6 +34,7 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
     IRequestHandler<GetCommunityLeaderboardQuery, IEnumerable<CommunityLeaderboardRecord>>,
     IRequestHandler<GetCommunityCompetitiveRangesQuery, IEnumerable<Contracts.CommunityCompetitiveRangeRecord>>,
     IRequestHandler<CreateInviteLinkCommand, Guid>,
+    IRequestHandler<RevokeInviteLinkCommand>,
     IRequestHandler<GetMyCommunitiesQuery, IEnumerable<CommunityOverviewRecord>>,
     IRequestHandler<GetPublicCommunitiesQuery, IEnumerable<CommunityOverviewRecord>>,
     IRequestHandler<GetCommunityCountQuery, int>,
@@ -420,7 +421,7 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
     private static string CompactRow(ScoreHighlightsCapturedEvent.HighlightedChange change, Chart chart,
         RecordedPhoenixScore best, string reclearMark)
     {
-        return $"#DIFFICULTY|{chart.DifficultyString}# {chart.Song.Name}{reclearMark} — **{(int)best.Score!.Value:N0}**" +
+        return $"{EmojiTokens.Difficulty(chart)} {chart.Song.Name}{reclearMark} — **{(int)best.Score!.Value:N0}**" +
                UpscoreDelta(change, chart, best) + " " + GradeAndAward(chart, best);
     }
 
@@ -592,13 +593,13 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
         lines.AddRange(weekly.Select(w =>
             "🏆 " + _localizer.Get(culture, "**#{0}** on {1} {2} weekly",
                 w.Place, charts[w.ChartId].Song.Name,
-                $"#DIFFICULTY|{charts[w.ChartId].DifficultyString}#")));
+                EmojiTokens.Difficulty(charts[w.ChartId]))));
 
         if (daily != null && charts.ContainsKey(dailyChartId))
             lines.Add("🏆 " + _localizer.Get(culture,
                 daily.IsLimbo ? "**#{0}** on {1} {2} Daily Step (Limbo)" : "**#{0}** on {1} {2} Daily Step",
                 daily.Place, charts[dailyChartId].Song.Name,
-                $"#DIFFICULTY|{charts[dailyChartId].DifficultyString}#"));
+                EmojiTokens.Difficulty(charts[dailyChartId])));
 
         lines.AddRange(e.TitleProgress.Take(ProgressDeltaCap).Select(d =>
             "🏅 " + _localizer.Get(culture, "{0} {1}% → **{2}%**",
@@ -663,8 +664,7 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
             var clears = await _scores.GetClearCount(mix, userId, group.Key.Type, group.Key.Level,
                 cancellationToken);
             if (total > 0)
-                parts.Add(
-                    $"#DIFFICULTY|{group.Key.Type.GetShortHand()}{group.Key.Level}# {clears}/{total}");
+                parts.Add($"{EmojiTokens.Difficulty(group.First())} {clears}/{total}");
         }
 
         return string.Join(" · ", parts);
@@ -689,7 +689,7 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
     private string PassRow(ScoreHighlightsCapturedEvent.HighlightedChange change, Chart chart,
         RecordedPhoenixScore best, bool bigGain, string reclearMark, string? culture)
     {
-        return $"#DIFFICULTY|{chart.DifficultyString}# {SongLink(change, chart, bigGain)}{reclearMark}\n" +
+        return $"{EmojiTokens.Difficulty(chart)} {SongLink(change, chart, bigGain)}{reclearMark}\n" +
                $"**{(int)best.Score!.Value:N0}** " + GradeAndAward(chart, best) +
                FlagCaption(change, chart, best, bigGain, culture);
     }
@@ -697,7 +697,7 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
     private string UpscoreRow(ScoreHighlightsCapturedEvent.HighlightedChange change, Chart chart,
         RecordedPhoenixScore best, bool bigGain, string? culture)
     {
-        return $"#DIFFICULTY|{chart.DifficultyString}# {SongLink(change, chart, bigGain)} " +
+        return $"{EmojiTokens.Difficulty(chart)} {SongLink(change, chart, bigGain)} " +
                $"**{(int)best.Score!.Value:N0}**" + UpscoreDelta(change, chart, best) +
                " " + GradeAndAward(chart, best) +
                FlagCaption(change, chart, best, bigGain, culture);
@@ -835,15 +835,30 @@ internal sealed class CommunitySaga : IRequestHandler<CreateCommunityCommand>, I
 
     public async Task<Guid> Handle(CreateInviteLinkCommand request, CancellationToken cancellationToken)
     {
-        var community = await GetCommunity(request.CommunityName, cancellationToken);
-        if (!community.HasPermission(_currentUser.User.Id, CommunityPermission.ManageInviteLinks))
-            throw new DeniedFromCommunityException(
-                "You must have the invite-links permission to create invite links for this community");
+        var community = await GetCommunityToManageInvites(request.CommunityName, cancellationToken);
 
         var newCode = Guid.NewGuid();
         community.InviteCodes[newCode] = request.ExpirationDate;
         await _communities.SaveCommunity(community, cancellationToken);
         return newCode;
+    }
+
+    public async Task Handle(RevokeInviteLinkCommand request, CancellationToken cancellationToken)
+    {
+        var community = await GetCommunityToManageInvites(request.CommunityName, cancellationToken);
+
+        if (community.InviteCodes.Remove(request.InviteCode))
+            await _communities.SaveCommunity(community, cancellationToken);
+    }
+
+    private async Task<Community> GetCommunityToManageInvites(Name name, CancellationToken cancellationToken)
+    {
+        var community = await GetCommunity(name, cancellationToken);
+        if (!community.HasPermission(_currentUser.User.Id, CommunityPermission.ManageInviteLinks))
+            throw new DeniedFromCommunityException(
+                "You must have the invite-links permission to manage invite links for this community");
+
+        return community;
     }
 
     public async Task<IEnumerable<CommunityLeaderboardRecord>> Handle(GetCommunityLeaderboardQuery request,

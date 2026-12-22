@@ -6,15 +6,7 @@ namespace ScoreTracker.OfficialMirror.Domain;
 
 internal static class CutlineCalculator
 {
-    public const int BoardCapacity = 1000;
-
     public const int ChartsCounted = 50;
-
-    public static readonly int[] TierLadder =
-        Enumerable.Range(1, 10).Select(i => i * 100).Reverse()
-            .Concat(Enumerable.Range(1, 9).Select(i => i * 10).Reverse())
-            .Concat(Enumerable.Range(1, 9).Reverse())
-            .ToArray();
 
     public static readonly (string Label, PhoenixLetterGrade Grade)[] Grades =
     {
@@ -23,6 +15,14 @@ internal static class CutlineCalculator
         ("SS", PhoenixLetterGrade.SS),
         ("SSS", PhoenixLetterGrade.SSS)
     };
+
+    public static int[] TierLadder(int depth)
+    {
+        return Enumerable.Range(1, depth)
+            .Where(rank => rank % (rank switch { <= 10 => 1, <= 100 => 10, <= 1000 => 100, _ => 1000 }) == 0)
+            .Reverse()
+            .ToArray();
+    }
 
     public static decimal? ValueAtRank(IReadOnlyList<PlacementRow> orderedBoard, int rank)
     {

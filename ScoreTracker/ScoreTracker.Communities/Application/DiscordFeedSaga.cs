@@ -122,7 +122,7 @@ namespace ScoreTracker.Communities.Application
             var weekLabel = week.ToString("m", FormatCulture(culture));
             return new RichBotMessage(
                 new RichBotSection(
-                    $"### {_localizer.Get(culture, "Weekly Charts — final board")}\n-# {MixTag(mix)}{(string)chart.Song.Name} #DIFFICULTY|{chart.DifficultyString}# · {_localizer.Get(culture, "{0} players · week of {1}", board.PlayerCount, weekLabel)}",
+                    $"### {_localizer.Get(culture, "Weekly Charts — final board")}\n-# {MixTag(mix)}{(string)chart.Song.Name} {EmojiTokens.Difficulty(chart)} · {_localizer.Get(culture, "{0} players · week of {1}", board.PlayerCount, weekLabel)}",
                     chart.Song.ImagePath),
                 new IRichBotBlock[] { new RichBotDivider(), new RichBotText(rows) },
                 footer,
@@ -144,7 +144,7 @@ namespace ScoreTracker.Communities.Application
                 var video = videos.TryGetValue(c.Id, out var url)
                     ? $" - [{_localizer.Get(culture, "Video")}]({url})"
                     : string.Empty;
-                return $"#DIFFICULTY|{c.DifficultyString}# [{(string)c.Song.Name}]({SiteBase}/Chart/{c.Id}){video}";
+                return $"{EmojiTokens.Difficulty(c)} [{(string)c.Song.Name}]({SiteBase}/Chart/{c.Id}){video}";
             }));
 
             return new RichBotMessage(
@@ -176,7 +176,7 @@ namespace ScoreTracker.Communities.Application
             if (finished.Count > 0 && charts.TryGetValue(msg.FinishedChartId, out var finishedChart))
             {
                 blocks.Add(new RichBotText(
-                    $"**{_localizer.Get(culture, "Yesterday")} — {(string)finishedChart.Song.Name} #DIFFICULTY|{finishedChart.DifficultyString}#**" +
+                    $"**{_localizer.Get(culture, "Yesterday")} — {(string)finishedChart.Song.Name} {EmojiTokens.Difficulty(finishedChart)}**" +
                     (msg.FinishedIsLimbo ? " · 🕯 " + _localizer.Get(culture, "Limbo (lowest passing won)") : "")));
                 blocks.Add(new RichBotText(string.Join("\n", finished.Select(p =>
                     LeaderRow(msg.Mix, p.Place, PlayerName(names, p.UserId), p.Score, p.Plate, p.IsBroken,
@@ -190,7 +190,7 @@ namespace ScoreTracker.Communities.Application
                     ? "🕯 " + _localizer.Get(culture, "**Limbo Day** — lowest passing score wins. No breaking.")
                     : _localizer.Get(culture, "Highest score wins.");
                 blocks.Add(new RichBotSection(
-                    $"**{_localizer.Get(culture, "Today")} — [{(string)todayChart.Song.Name}]({SiteBase}/Chart/{todayChart.Id}) #DIFFICULTY|{todayChart.DifficultyString}#**\n-# {banner}",
+                    $"**{_localizer.Get(culture, "Today")} — [{(string)todayChart.Song.Name}]({SiteBase}/Chart/{todayChart.Id}) {EmojiTokens.Difficulty(todayChart)}**\n-# {banner}",
                     todayChart.Song.ImagePath));
             }
 

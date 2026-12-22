@@ -98,4 +98,22 @@ public sealed class SearchVocabularyHandlerTests
         Assert.Equal(new[] { "EXC", "SPHAM" }, stepArtists.Select(s => s.Value).OrderBy(s => s));
         Assert.All(stepArtists, s => Assert.True(s.ChartCount > 0));
     }
+
+    [Fact]
+    [Trait("Verifies", "CHARTS-012")]
+    public async Task TheScoringLevelTrackRunsOverTheLevelsChartsHaveWhateverOthersLack()
+    {
+        var easiest = MakeChart("A", "BanYa", null, MixEnum.Phoenix);
+        var hardest = MakeChart("B", "BanYa", null, MixEnum.Phoenix);
+        var unmeasured = MakeChart("C", "BanYa", null, MixEnum.Phoenix);
+        _charts.Setup(c => c.GetCharts(MixEnum.Phoenix, null, null, null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { easiest, hardest, unmeasured });
+        _scoringLevels.Setup(s => s.GetScoringLevels(MixEnum.Phoenix, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<Guid, double> { [easiest.Id] = 4.3, [hardest.Id] = 22.6 });
+
+        var ranges = await BuildHandler().Handle(new GetSearchRangesQuery(MixEnum.Phoenix), CancellationToken.None);
+
+        Assert.Equal(4, ranges.ScoringLevelMin);
+        Assert.Equal(23, ranges.ScoringLevelMax);
+    }
 }

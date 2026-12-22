@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -9,12 +10,15 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Moq;
 using MudBlazor;
+using ScoreTracker.Application.Commands;
+using ScoreTracker.Application.Queries;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Communities.Contracts.Queries;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.HomePage.Contracts;
+using ScoreTracker.HomePage.Contracts.Commands;
 using ScoreTracker.HomePage.Contracts.Queries;
 using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.PlayerProgress.Contracts.Queries;
@@ -162,5 +166,205 @@ public sealed class HomeDashboardPageTests : ComponentTestBase
 
         Assert.Equal(new[] { MixEnum.RiseArcade, MixEnum.Phoenix2 }, MixesSavedTo(shared));
         Assert.Equal(MixEnum.Phoenix2, page.FindComponent<ChartDetailsDialog>().Instance.Mix);
+    }
+
+    private readonly List<Guid> _marks = new();
+    private int _hands;
+
+    private static HomePageWidgetRecord ToDo(string size) =>
+        Widget("suggested-charts", new SuggestedChartsConfig { Goal = SuggestedGoal.ToDo }) with { SizePreset = size };
+
+    private Chart[] GivenChartsOnPhoenix2(int count, int marked, int handSize = 12)
+    {
+        var charts = Enumerable.Range(0, count).Select(i => new Chart(Guid.NewGuid(), MixEnum.Phoenix2,
+            new Song($"Song {i:00}", SongType.Arcade, new Uri("https://piu.test/art.png"), TimeSpan.FromMinutes(2),
+                "Artist", null), ChartType.Single, 20, MixEnum.Phoenix2, null, 1200)).ToArray();
+        _marks.AddRange(charts.Take(marked).Select(c => c.Id));
+        Mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(charts);
+        Mediator.Setup(m => m.Send(It.IsAny<GetSavedChartsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() => _marks.Select(id => new SavedChartRecord(ChartListType.ToDo, id)).ToArray());
+        Mediator.Setup(m => m.Send(It.IsAny<SaveChartToListCommand>(), It.IsAny<CancellationToken>()))
+            .Callback((IRequest c, CancellationToken _) => _marks.Add(((SaveChartToListCommand)c).ChartId))
+            .Returns(Task.CompletedTask);
+        Mediator.Setup(m => m.Send(It.IsAny<RemoveChartFromListCommand>(), It.IsAny<CancellationToken>()))
+            .Callback((IRequest c, CancellationToken _) => _marks.Remove(((RemoveChartFromListCommand)c).ChartId))
+            .Returns(Task.CompletedTask);
+        Mediator.Setup(m => m.Send(It.Is<GetRecommendedChartsQuery>(q =>
+                q.Categories!.Contains(RecommendationCategory.ToDo)), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() =>
+            {
+                var hand = _marks.Count > handSize ? _marks.Skip(_hands).Take(handSize) : _marks;
+                _hands++;
+                return hand.Select(id => new ChartRecommendation(RecommendationCategories.ToDo, id, string.Empty,
+                    DrawnFromMore: _marks.Count > handSize)).ToArray();
+            });
+        return charts;
+    }
+
+    private static string[] Listed(IRenderedFragment page, string names = ".dash-target-name") =>
+        page.FindAll(names).Select(n => n.TextContent.Trim()).ToArray();
+
+    private static Task PressTheBookmark(IRenderedFragment page) =>
+        page.Find(".chart-details-title button[aria-label='To Do']").ClickAsync(new MouseEventArgs());
+
+    [Theory]
+    [InlineData("1x2", ".dash-target-row", ".dash-target-name")]
+    [InlineData("4x1", ".dash-chart-card", ".dash-card-name")]
+    [Trait("Verifies", "SUGGEST-026")]
+    public async Task TakingTheBookmarkOffLeavesTheOtherElevenAndPuttingItBackReturnsItsRow(string size, string row,
+        string name)
+    {
+        var charts = GivenChartsOnPhoenix2(count: 40, marked: 40);
+        GivenAPageOnPhoenix2Holding(ToDo(size));
+        var page = RenderPage();
+        var hand = Listed(page, name);
+        Assert.Equal(12, hand.Length);
+
+        await page.FindAll(row)[3].ClickAsync(new MouseEventArgs());
+        await PressTheBookmark(page);
+
+        Assert.DoesNotContain(charts[3].Id, _marks);
+        Assert.Equal(hand.Where(n => n != hand[3]), Listed(page, name));
+        Assert.True(page.FindComponent<ChartDetailsDialog>().Instance is { Visible: true, IsToDo: false });
+
+        await PressTheBookmark(page);
+
+        Assert.Contains(charts[3].Id, _marks);
+        Assert.Equal(hand, Listed(page, name));
+        Assert.Equal(1, _hands);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SUGGEST-026")]
+    public async Task AChartMarkedFromAnotherWidgetsDetailsJoinsTheListAndTheOtherWidgetIsLeftAlone()
+    {
+        var charts = GivenChartsOnPhoenix2(count: 3, marked: 2);
+        Mediator.Setup(m => m.Send(It.Is<GetRecommendedChartsQuery>(q =>
+                !q.Categories!.Contains(RecommendationCategory.ToDo)), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { new ChartRecommendation(RecommendationCategories.PushPGs, charts[2].Id, string.Empty) });
+        GivenAPageOnPhoenix2Holding(SuggestedCharts(null), ToDo("1x2"));
+        var page = RenderPage();
+        Assert.Equal(new[] { "Song 02", "Song 00", "Song 01" }, Listed(page));
+
+        await page.FindAll(".dash-target-row")[0].ClickAsync(new MouseEventArgs());
+        await PressTheBookmark(page);
+
+        Assert.Equal(new[] { "Song 02", "Song 00", "Song 01", "Song 02" }, Listed(page));
+        Mediator.Verify(m => m.Send(It.Is<GetRecommendedChartsQuery>(q =>
+            !q.Categories!.Contains(RecommendationCategory.ToDo)), It.IsAny<CancellationToken>()), Times.Once);
+
+        await PressTheBookmark(page);
+
+        Assert.Equal(new[] { "Song 02", "Song 00", "Song 01" }, Listed(page));
+        Assert.Equal(2, _hands);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SUGGEST-026")]
+    public async Task AChartUnmarkedBeforeThePickItsMarkStartedIsDoneNeverShows()
+    {
+        var charts = GivenChartsOnPhoenix2(count: 3, marked: 2);
+        Mediator.Setup(m => m.Send(It.Is<GetRecommendedChartsQuery>(q =>
+                !q.Categories!.Contains(RecommendationCategory.ToDo)), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { new ChartRecommendation(RecommendationCategories.PushPGs, charts[2].Id, string.Empty) });
+        GivenAPageOnPhoenix2Holding(SuggestedCharts(null), ToDo("1x2"));
+        var page = RenderPage();
+        var pick = new TaskCompletionSource<IEnumerable<ChartRecommendation>>();
+        Mediator.Setup(m => m.Send(It.Is<GetRecommendedChartsQuery>(q =>
+            q.Categories!.Contains(RecommendationCategory.ToDo)), It.IsAny<CancellationToken>())).Returns(pick.Task);
+
+        await page.FindAll(".dash-target-row")[0].ClickAsync(new MouseEventArgs());
+        await PressTheBookmark(page);
+        await PressTheBookmark(page);
+        pick.SetResult(charts.Select(c =>
+            new ChartRecommendation(RecommendationCategories.ToDo, c.Id, string.Empty)).ToArray());
+
+        page.WaitForAssertion(() => Assert.Empty(page.FindAll(".dash-stale")));
+        Assert.Equal(new[] { "Song 02", "Song 00", "Song 01" }, Listed(page));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SUGGEST-026")]
+    public async Task AMarkMadeOnOnePageDealsNoSecondHandOnTheNext()
+    {
+        var charts = GivenChartsOnPhoenix2(count: 4, marked: 3, handSize: 1);
+        Mediator.Setup(m => m.Send(It.Is<GetRecommendedChartsQuery>(q =>
+                !q.Categories!.Contains(RecommendationCategory.ToDo)), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { new ChartRecommendation(RecommendationCategories.PushPGs, charts[3].Id, string.Empty) });
+        Mediator.Setup(m => m.Send(It.IsAny<GetMyHomePagesQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new HomePageRecord(Guid.NewGuid(), "Push", 0, true, MixEnum.Phoenix2, new[] { SuggestedCharts(null) }),
+                new HomePageRecord(Guid.NewGuid(), "Plan", 1, false, MixEnum.Phoenix2, new[] { ToDo("1x2") })
+            });
+        var page = RenderPage();
+        await page.Find(".dash-target-row").ClickAsync(new MouseEventArgs());
+        await PressTheBookmark(page);
+
+        await page.FindAll(".dash-pagetab").Single(t => t.TextContent.Trim() == "Plan").ClickAsync(new MouseEventArgs());
+        Assert.Equal(new[] { "Song 00" }, Listed(page));
+        await page.Find(".dash-target-row").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(new[] { "Song 00" }, Listed(page));
+        Assert.Equal(1, _hands);
+    }
+
+    [Theory]
+    [InlineData(1, "Nothing here yet.", 1)]
+    [InlineData(3, "Song 02", 2)]
+    [Trait("Verifies", "SUGGEST-023")]
+    [Trait("Verifies", "SUGGEST-025")]
+    public async Task TakingOffTheLastRowSaysNothingIsLeftOnlyWhenNothingIs(int marked, string left, int hands)
+    {
+        GivenChartsOnPhoenix2(count: 3, marked: marked, handSize: 1);
+        GivenAPageOnPhoenix2Holding(ToDo("1x2"));
+        var page = RenderPage();
+        Assert.Equal(new[] { "Song 00" }, Listed(page));
+
+        await page.Find(".dash-target-row").ClickAsync(new MouseEventArgs());
+        await PressTheBookmark(page);
+
+        Assert.Contains(left, page.Find(".dash-widget-body").TextContent);
+        Assert.Equal(hands, _hands);
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix)]
+    [InlineData(MixEnum.Phoenix2)]
+    [InlineData(MixEnum.Rise)]
+    [InlineData(MixEnum.RiseArcade)]
+    [Trait("Verifies", "HOME-009")]
+    [Trait("Verifies", "SUGGEST-001")]
+    public async Task AddWidgetsOffersToDoBesideTheOtherSuggestedChartsCardsAndTheWidgetItAddsIsTitledToDo(MixEnum mix)
+    {
+        var held = new List<HomePageWidgetRecord> { WeeklyCharts(null) };
+        Mediator.Setup(m => m.Send(It.IsAny<GetMyHomePagesQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() => new[] { new HomePageRecord(Guid.NewGuid(), "Home", 0, true, mix, held.ToArray()) });
+        Mediator.Setup(m => m.Send(It.IsAny<AddHomePageWidgetCommand>(), It.IsAny<CancellationToken>()))
+            .Callback((IRequest<HomePageWidgetRecord> c, CancellationToken _) =>
+            {
+                var added = (AddHomePageWidgetCommand)c;
+                held.Add(new HomePageWidgetRecord(Guid.NewGuid(), added.WidgetType, added.Title, 1, added.SizePreset,
+                    added.ConfigJson, added.ConfigVersion));
+            })
+            .ReturnsAsync(() => held[^1]);
+        var page = RenderPage();
+        await page.Find("button[title='Edit']").ClickAsync(new MouseEventArgs());
+        await page.FindAll("button").Single(b => b.TextContent.Trim() == "Add Widgets").ClickAsync(new MouseEventArgs());
+
+        var cards = page.FindAll(".dash-drawer-item").Where(c => c.TextContent.Contains("Suggested ·")
+                                                                 || c.TextContent.Contains("To Do")).ToArray();
+        Assert.Equal(new[]
+        {
+            "Suggested · Title Hunt", "Suggested · Score Push", "Suggested · Fill Gaps", "Suggested · Pumbility Push",
+            "Suggested · Hot Streak", "To Do"
+        }, cards.Select(c => c.QuerySelector("p")!.TextContent.Trim()));
+        Assert.Contains("Charts from your To Do list.", cards[^1].TextContent);
+
+        await cards[^1].ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(("suggested-charts", "1x2"), (held[^1].WidgetType, held[^1].SizePreset));
+        Assert.Equal(WidgetConfigJson.Write(new SuggestedChartsConfig { Goal = SuggestedGoal.ToDo }), held[^1].ConfigJson);
+        Assert.Equal("To Do", page.FindAll(".dash-widget-title").Last().TextContent.Trim());
     }
 }

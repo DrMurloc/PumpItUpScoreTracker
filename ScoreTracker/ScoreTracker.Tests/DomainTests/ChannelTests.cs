@@ -63,6 +63,20 @@ public sealed class ChannelTests
         Assert.False(ChannelHelperMethods.TryParse(value, out _));
     }
 
+    [Theory]
+    [InlineData(Channel.Original, false)]
+    [InlineData(Channel.KPop, false)]
+    [InlineData(Channel.WorldMusic, false)]
+    [InlineData(Channel.JMusic, false)]
+    [InlineData(Channel.Xross, false)]
+    [InlineData(Channel.RiseVol1, true)]
+    [InlineData(null, false)]
+    [Trait("Verifies", "CHANNEL-015")]
+    public void OnlyASongInRiseVol1NeedsALinkedRiseAccount(Channel? channel, bool needed)
+    {
+        Assert.Equal(needed, channel.NeedsRiseLink());
+    }
+
     [Fact]
     public void RandomSettingsDrawFromEveryChannelUntilOneIsPicked()
     {

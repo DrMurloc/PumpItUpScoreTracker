@@ -88,18 +88,19 @@ each piece shown only when its condition holds, in the page's language.
 | Piece | Shown | Reads |
 |---|---|---|
 | Song type | always | "Arcade", "Short Cut", "Full Song" or "Remix" |
+| Channel | when the song has a channel on the mix the dialog shows (see CHANNEL-002) | the channel's name, such as "World Music" |
 | Song artist | always | "song by {artist}" |
 | Step artist | when the catalog names one other than "Unknown" | "steps by {step artist}" |
 | BPM | when the catalog has the song's BPM | "{bpm} BPM": one number, or the lowest and highest joined by an en dash, each to at most two decimals |
 | Notes | when the catalog has a note count above zero | "{count} notes", the count grouped by thousands |
 
 #### Scenario: a chart the catalog knows in full
-- **GIVEN** a Full Song chart by msgoon, stepped by SPHAM, at 173 BPM with 1,111 notes
+- **GIVEN** a Full Song chart by msgoon in World Music, stepped by SPHAM, at 173 BPM with 1,111 notes
 - **WHEN** a visitor opens its details
-- **THEN** the identity line reads "Full Song · song by msgoon · steps by SPHAM · 173 BPM · 1,111 notes"
+- **THEN** the identity line reads "Full Song · World Music · song by msgoon · steps by SPHAM · 173 BPM · 1,111 notes"
 
 #### Scenario: a chart the catalog knows less about
-- **GIVEN** a Full Song chart by msgoon with no step artist, BPM or note count
+- **GIVEN** a Full Song chart by msgoon with no channel, step artist, BPM or note count
 - **WHEN** a visitor opens its details
 - **THEN** the identity line reads "Full Song · song by msgoon"
 

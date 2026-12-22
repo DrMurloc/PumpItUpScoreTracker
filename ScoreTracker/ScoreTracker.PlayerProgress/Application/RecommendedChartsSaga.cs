@@ -6,6 +6,7 @@ using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.ChartIntelligence.Contracts;
 using ScoreTracker.ChartIntelligence.Contracts.Queries;
 using ScoreTracker.PlayerProgress.Contracts.Queries;
+using ScoreTracker.Identity.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.SharedKernel.Models;
@@ -90,12 +91,23 @@ namespace ScoreTracker.PlayerProgress.Application
                 ? (await _hardmodeCharts.GetQualifyingCharts(mix, cancellationToken))
                     .Select(c => c.ChartId).ToHashSet()
                 : null;
-            Func<Chart, bool>? eligible = hardmodeOnly == null ? null : c => hardmodeOnly.Contains(c.Id);
+            Func<Chart, bool>? onHardmodeList = hardmodeOnly == null ? null : c => hardmodeOnly.Contains(c.Id);
+
+            var hotStreak = request.Categories?.Contains(RecommendationCategory.HotStreak) == true;
+            var picksUnplayedCharts = hotStreak || Include(RecommendationCategory.PushLevel) ||
+                                      Include(RecommendationCategory.FillScores) ||
+                                      Include(RecommendationCategory.PushPumbility);
+            var closed = picksUnplayedCharts
+                ? await GetChartsClosedWithoutRiseLink(scores, charts, cancellationToken)
+                : new HashSet<Guid>();
+            Func<Chart, bool>? eligible = closed.Count == 0
+                ? onHardmodeList
+                : c => !closed.Contains(c.Id) && (onHardmodeList == null || onHardmodeList(c));
 
             var result = Enumerable.Empty<ChartRecommendation>();
             if (Include(RecommendationCategory.PushLevel))
                 result = result.Concat(await GetPushLevels(mix, feedback, cancellationToken, titles, scores,
-                    chartType, charts));
+                    chartType, charts, closed));
             if (Include(RecommendationCategory.WeeklyCharts))
                 result = result.Concat(await GetWeeklyCharts(mix, cancellationToken,
                     playerStats.SinglesCompetitiveLevel,
@@ -121,17 +133,63 @@ namespace ScoreTracker.PlayerProgress.Application
                 result = result.Concat(
                     await GetPumbilityPushes(mix, feedback, chartType, cancellationToken, charts, window,
                         eligible));
-            if (request.Categories?.Contains(RecommendationCategory.HotStreak) == true)
+            if (hotStreak)
                 result = result.Concat(await GetHotStreakCharts(mix, feedback, chartType, charts,
-                    request.HotStreak ?? new HotStreakOptions(), scores, cancellationToken));
+                    request.HotStreak ?? new HotStreakOptions(), scores, closed, cancellationToken));
+            if (request.Categories?.Contains(RecommendationCategory.ToDo) == true)
+                result = result.Concat(await GetToDoCharts(chartType, scores, charts, window, onHardmodeList,
+                    request.IncludePassed, cancellationToken));
             if (hardmodeOnly != null) result = result.Where(r => hardmodeOnly.Contains(r.ChartId));
             return result.ToArray();
+        }
+
+        private async Task<IReadOnlySet<Guid>> GetChartsClosedWithoutRiseLink(RecordedPhoenixScore[] scores,
+            IDictionary<Guid, Chart> charts, CancellationToken cancellationToken)
+        {
+            var scored = scores.Select(s => s.ChartId).ToHashSet();
+            var closed = charts.Values.Where(c => RiseLink.LeavesOut(c, scored.Contains(c.Id)))
+                .Select(c => c.Id).ToHashSet();
+            if (closed.Count == 0) return closed;
+
+            var settings = await _mediator.Send(new GetUserUiSettingsQuery(_currentUser.User.Id), cancellationToken);
+            settings.TryGetValue(RiseLink.SettingKey, out var saved);
+            return RiseLink.IsLinked(RiseLink.Choice(saved), scores, charts) ? new HashSet<Guid>() : closed;
+        }
+
+        private const int ToDoShown = 12;
+
+        private async Task<IEnumerable<ChartRecommendation>> GetToDoCharts(ChartType? chartType,
+            RecordedPhoenixScore[] scores, IDictionary<Guid, Chart> charts, Func<Chart, bool>? window,
+            Func<Chart, bool>? eligible, bool includePassed, CancellationToken cancellationToken)
+        {
+            var passed = scores.Where(s => !s.IsBroken).Select(s => s.ChartId).ToHashSet();
+            var pool = (await _chartList.GetSavedChartsByUser(_currentUser.User.Id, cancellationToken))
+                .Where(s => s.ListType == ChartListType.ToDo)
+                .Select(s => s.ChartId)
+                .Distinct()
+                .Where(charts.ContainsKey)
+                .Select(id => charts[id])
+                .Where(c => includePassed || !passed.Contains(c.Id))
+                .Where(c => chartType == null || c.Type == chartType)
+                .Where(c => window == null || window(c))
+                .Where(c => eligible == null || eligible(c))
+                .ToArray();
+            return pool
+                .OrderBy(c => passed.Contains(c.Id))
+                .ThenBy(_ => _random.Next(int.MaxValue))
+                .Take(ToDoShown)
+                .OrderBy(c => passed.Contains(c.Id))
+                .ThenByDescending(c => (int)c.Level)
+                .ThenBy(c => c.Song.Name.ToString(), StringComparer.OrdinalIgnoreCase)
+                .ThenBy(c => c.Type)
+                .Select(c => new ChartRecommendation(RecommendationCategories.ToDo, c.Id,
+                    "Charts from your To Do list.", DrawnFromMore: pool.Length > ToDoShown));
         }
 
         private async Task<IEnumerable<ChartRecommendation>> GetHotStreakCharts(MixEnum mix,
             IDictionary<string, ISet<Guid>> ignoredChartIds, ChartType? chartType,
             IDictionary<Guid, Chart> charts, HotStreakOptions options, RecordedPhoenixScore[] scores,
-            CancellationToken cancellationToken)
+            IReadOnlySet<Guid> closed, CancellationToken cancellationToken)
         {
             var skipped = ignoredChartIds.TryGetValue(RecommendationCategories.HotStreak, out var s)
                 ? s
@@ -226,7 +284,7 @@ namespace ScoreTracker.PlayerProgress.Application
                                 && (chartType == null || chart.Type == chartType)
                                 && floors.TryGetValue(chart.Type, out var floor) && (int)chart.Level >= floor)
                     .Where(e => !skipped.Contains(e.ChartId) && !claimed.Contains(e.ChartId) &&
-                                Unexplored(e.ChartId))
+                                !closed.Contains(e.ChartId) && Unexplored(e.ChartId))
                     .Take(HotStreakPolicy.TargetsPerSeed)
                     .ToArray();
                 if (!targets.Any()) continue;
@@ -535,7 +593,7 @@ namespace ScoreTracker.PlayerProgress.Application
         private async Task<IEnumerable<ChartRecommendation>> GetPushLevels(MixEnum mix,
             IDictionary<string, ISet<Guid>> ignoredChartIds, CancellationToken cancellationToken,
             TitleProgress[] allTitles, RecordedPhoenixScore[] scores, ChartType? chartType,
-            IDictionary<Guid, Chart> chartDict)
+            IDictionary<Guid, Chart> chartDict, IReadOnlySet<Guid> closed)
         {
             var titles = allTitles
                 .Where(title => title.Title is PhoenixDifficultyTitle)
@@ -563,7 +621,7 @@ namespace ScoreTracker.PlayerProgress.Application
             var result = new List<Guid>();
             var random = _random;
             var reduction = chartOrder.Where(c => !myScores.TryGetValue(c, out var score) || score.IsBroken)
-                .Where(c => !skippedCharts.Contains(c) && charts.ContainsKey(c))
+                .Where(c => !skippedCharts.Contains(c) && !closed.Contains(c) && charts.ContainsKey(c))
                 .ToArray();
             var missingSingles = 3 - reduction.Where(c => charts[c].Type == ChartType.Single).Take(3).Count();
             var missingDoubles = 3 - reduction.Where(c => charts[c].Type == ChartType.Double).Take(3).Count();

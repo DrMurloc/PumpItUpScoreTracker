@@ -11,6 +11,7 @@ using ScoreTracker.ChartIntelligence.Contracts;
 using ScoreTracker.ChartIntelligence.Contracts.Commands;
 using ScoreTracker.ChartIntelligence.Contracts.Queries;
 using ScoreTracker.Application.Queries;
+using ScoreTracker.Identity.Contracts.Queries;
 using ScoreTracker.ScoreLedger.Contracts.Queries;
 using ScoreTracker.PlayerProgress.Application;
 using ScoreTracker.PlayerProgress.Domain;
@@ -891,6 +892,312 @@ public sealed class RecommendedChartsSagaTests
             Times.Never);
     }
 
+    private static readonly HashSet<RecommendationCategory> ToDoOnly = new() { RecommendationCategory.ToDo };
+
+    private static Chart Marked(string song, ChartType type, int level, MixEnum mix = MixEnum.Phoenix2) =>
+        new ChartBuilder().WithMix(mix).WithSongName(song).WithType(type).WithLevel(level).Build();
+
+    private static Chart[] ManyMarked(int count, string song = "Song") => Enumerable.Range(0, count)
+        .Select(i => Marked($"{song} {i:00}", ChartType.Single, 20)).ToArray();
+
+    [Fact]
+    [Trait("Verifies", "SUGGEST-025")]
+    public async Task ToDoListsTheMarkedChartsTheMixHoldsHighestLevelFirstThenByName()
+    {
+        var conflict = Marked("Conflict", ChartType.Single, 21);
+        var altale = Marked("altale", ChartType.Double, 21);
+        var kugutsu = Marked("Kugutsu", ChartType.Single, 25);
+        var fourNtDouble = Marked("4NT", ChartType.Double, 19);
+        var fourNtSingle = Marked("4NT", ChartType.Single, 19);
+        var elsewhere = Marked("Uh-Heung", ChartType.Double, 22);
+        var favorite = Marked("Halcyon", ChartType.Double, 20);
+        var ctx = new RecommendedChartsContext(mix: MixEnum.Phoenix2)
+            .WithCharts(favorite, conflict, altale, kugutsu, fourNtDouble, fourNtSingle)
+            .WithToDo(conflict, elsewhere, fourNtDouble, altale, conflict, kugutsu, fourNtSingle)
+            .WithFavorite(favorite);
+
+        var result = await ctx.ToDo();
+
+        Assert.Equal(new[] { kugutsu.Id, altale.Id, conflict.Id, fourNtSingle.Id, fourNtDouble.Id },
+            result.Select(r => r.ChartId));
+        Assert.All(result, r => Assert.Equal(RecommendationCategories.ToDo, (string)r.Category));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SUGGEST-025")]
+    public async Task ToDoLeavesOutAPassedChartAndKeepsABrokenOne()
+    {
+        var passed = Marked("Halcyon", ChartType.Double, 20);
+        var broken = Marked("Uh-Heung", ChartType.Double, 22);
+        var unplayed = Marked("Altale", ChartType.Double, 21);
+        var ctx = new RecommendedChartsContext(mix: MixEnum.Phoenix2)
+            .WithCharts(passed, broken, unplayed)
+            .WithToDo(passed, broken, unplayed)
+            .WithScores(Score(passed.Id, 981_770), Score(broken.Id, 871_204) with { IsBroken = true });
+
+        Assert.Equal(new[] { broken.Id, unplayed.Id }, (await ctx.ToDo()).Select(r => r.ChartId));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SUGGEST-025")]
+    public async Task WithIncludePassedToDoListsThePassedOnesAfterTheOthers()
+    {
+        var single = Marked("Conflict", ChartType.Single, 21);
+        var passed = Marked("Achluoias", ChartType.Single, 22);
+        var passedLower = Marked("Baroque Virus", ChartType.Single, 21);
+        var doubles = Marked("Wire Shock", ChartType.Double, 20);
+        var ctx = new RecommendedChartsContext(mix: MixEnum.Phoenix2)
+            .WithCharts(single, passed, passedLower, doubles)
+            .WithToDo(passedLower, single, passed, doubles)
+            .WithScores(Score(passed.Id, 981_770), Score(passedLower.Id, 941_112));
+
+        Assert.Equal(new[] { single.Id, doubles.Id, passed.Id, passedLower.Id },
+            (await ctx.ToDo(includePassed: true)).Select(r => r.ChartId));
+    }
+
+    [Theory]
+    [InlineData(12, 12, false)]
+    [InlineData(13, 12, true)]
+    [InlineData(40, 12, true)]
+    [Trait("Verifies", "SUGGEST-024")]
+    [Trait("Verifies", "SUGGEST-025")]
+    public async Task ToDoListsTwelveAndSaysWhenTheyWereDrawnFromMore(int marked, int listed, bool drawnFromMore)
+    {
+        var charts = ManyMarked(marked);
+        var ctx = new RecommendedChartsContext(mix: MixEnum.Phoenix2).WithCharts(charts).WithToDo(charts);
+
+        var result = await ctx.ToDo();
+
+        Assert.Equal(listed, result.Length);
+        Assert.All(result, r => Assert.Equal(drawnFromMore, r.DrawnFromMore));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SUGGEST-024")]
+    [Trait("Verifies", "SUGGEST-025")]
+    public async Task EachPickOfMoreThanTwelveDealsAFreshHandInTheSameOrder()
+    {
+        var charts = ManyMarked(40);
+        var ctx = new RecommendedChartsContext(mix: MixEnum.Phoenix2).WithCharts(charts).WithToDo(charts);
+        var (key, step) = (1000, 1);
+        ctx.Random.Setup(r => r.Next(It.IsAny<int>())).Returns(() => key += step);
+
+        var first = await ctx.ToDo();
+        step = -1;
+        var second = await ctx.ToDo();
+
+        Assert.Equal(charts.Take(12).Select(c => c.Id), first.Select(r => r.ChartId));
+        Assert.Equal(charts.TakeLast(12).Select(c => c.Id), second.Select(r => r.ChartId));
+    }
+
+    [Theory]
+    [InlineData(30, 10, 12)]
+    [InlineData(5, 20, 5)]
+    [Trait("Verifies", "SUGGEST-025")]
+    public async Task APassedChartOnlyTakesAPlaceTheOthersLeave(int unpassed, int passed, int unpassedListed)
+    {
+        var toPass = ManyMarked(unpassed, "To pass");
+        var done = ManyMarked(passed, "Done");
+        var ctx = new RecommendedChartsContext(mix: MixEnum.Phoenix2)
+            .WithCharts(done.Concat(toPass).ToArray())
+            .WithToDo(done.Concat(toPass).ToArray())
+            .WithScores(done.Select(c => Score(c.Id, 981_770)).ToArray());
+
+        var result = (await ctx.ToDo(includePassed: true)).Select(r => r.ChartId).ToArray();
+
+        Assert.Equal(12, result.Length);
+        Assert.All(result.Take(unpassedListed), id => Assert.Contains(toPass, c => c.Id == id));
+        Assert.All(result.Skip(unpassedListed), id => Assert.Contains(done, c => c.Id == id));
+    }
+
+    [Theory]
+    [MemberData(nameof(OwnDoubles))]
+    [Trait("Verifies", "SUGGEST-005")]
+    [Trait("Verifies", "SUGGEST-025")]
+    public async Task ToDoOnDoublesListsTheMarksOnTheMixsOwnDoubles(MixEnum mix, ChartType doubles)
+    {
+        var single = Marked("Conflict", ChartType.Single, 21, mix);
+        var ownDouble = Marked("Altale", doubles, 21, mix);
+        var ctx = new RecommendedChartsContext(mix: mix).WithCharts(single, ownDouble).WithToDo(single, ownDouble);
+
+        Assert.Equal(new[] { ownDouble.Id, single.Id }, (await ctx.ToDo()).Select(r => r.ChartId));
+        Assert.Equal(ownDouble.Id, Assert.Single(await ctx.ToDo(chartType: ChartType.Double)).ChartId);
+        Assert.Equal(single.Id, Assert.Single(await ctx.ToDo(chartType: ChartType.Single)).ChartId);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SUGGEST-006")]
+    [Trait("Verifies", "SUGGEST-018")]
+    [Trait("Verifies", "SUGGEST-025")]
+    public async Task ToDoDrawsItsTwelveFromInsideTheLevelWindowAndTheHardmodeList()
+    {
+        var inside = ManyMarked(3);
+        var ordinary = ManyMarked(20, "Ordinary");
+        var tooHard = Enumerable.Range(0, 20).Select(i => Marked($"Too hard {i}", ChartType.Single, 24)).ToArray();
+        var all = tooHard.Concat(ordinary).Concat(inside).ToArray();
+        var ctx = new RecommendedChartsContext(mix: MixEnum.Phoenix2)
+            .WithCharts(all)
+            .WithToDo(all)
+            .WithHardmodeCharts(tooHard.Concat(inside).ToArray());
+
+        var result = await ctx.ToDo(window: RecommendationLevelWindow.Static(19, 21), hardmodeOnly: true);
+
+        Assert.Equal(inside.Select(c => c.Id), result.Select(r => r.ChartId));
+        Assert.All(result, r => Assert.False(r.DrawnFromMore));
+    }
+
+    [Fact]
+    [Trait("Verifies", "GHOST-002")]
+    [Trait("Verifies", "SUGGEST-025")]
+    public async Task ToDoNeverAsksForAMarkedChartByItsIdWhichWouldBringAGhostBack()
+    {
+        var ordinary = Marked("Conflict", ChartType.Single, 21);
+        Chart ghost = new ChartBuilder().WithMix(MixEnum.Phoenix2).WithLevel(23).AsGhost();
+        var ctx = new RecommendedChartsContext(mix: MixEnum.Phoenix2).WithCharts(ordinary).WithToDo(ordinary, ghost);
+        ctx.Mediator.Setup(m => m.Send(It.Is<GetChartsQuery>(q => q.ChartIds != null || q.IncludeGhosts),
+            It.IsAny<CancellationToken>())).ReturnsAsync(new[] { ordinary, ghost });
+
+        Assert.Equal(ordinary.Id, Assert.Single(await ctx.ToDo()).ChartId);
+    }
+
+    private static Chart NeedsTheLink(ChartType type, int level) => new ChartBuilder().WithMix(MixEnum.Phoenix2)
+        .WithSongName("Skybound").WithChannel(Channel.RiseVol1).WithType(type).WithLevel(level);
+
+    private static Chart[] OpenToAll(int count, int level) => Enumerable.Range(0, count)
+        .Select(i => new ChartBuilder().WithMix(MixEnum.Phoenix2).WithSongName($"Song {i}")
+            .WithChannel(Channel.Original).WithType(ChartType.Single).WithLevel(level).Build()).ToArray();
+
+    private static RecommendedChartsContext FillGapsBesideAChartThatNeedsTheLink(Chart needsLink, Chart[] others)
+    {
+        var ctx = new RecommendedChartsContext(mix: MixEnum.Phoenix2)
+            .WithCompetitiveLevel(20)
+            .WithCharts(others.Prepend(needsLink).ToArray());
+        ctx.Mediator.Setup(m => m.Send(It.IsAny<GetTierListQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(others.Select(c => new SongTierListEntry("Pass Count", c.Id, TierListCategory.Easy, 0))
+                .Prepend(new SongTierListEntry("Pass Count", needsLink.Id, TierListCategory.Overrated, 0)));
+        return ctx;
+    }
+
+    [Fact]
+    [Trait("Verifies", "SUGGEST-027")]
+    public async Task WithoutTheLinkFillScoresTakesTheNextMostApproachableChartInstead()
+    {
+        var needsLink = NeedsTheLink(ChartType.Single, 18);
+        var others = OpenToAll(6, 18);
+        var ctx = FillGapsBesideAChartThatNeedsTheLink(needsLink, others);
+        var key = 1000;
+        ctx.Random.Setup(r => r.Next(It.IsAny<int>())).Returns(() => key--);
+
+        Assert.Equal(new[] { others[5].Id, others[4].Id }, await ctx.PicksOf(RecommendationCategory.FillScores));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SUGGEST-027")]
+    public async Task WithoutTheLinkPumbilityPushDrawsItsTwelveFromTheOthers()
+    {
+        var needsLink = NeedsTheLink(ChartType.Single, 20);
+        var others = OpenToAll(12, 20);
+        var ctx = new RecommendedChartsContext(mix: MixEnum.Phoenix2)
+            .WithCharts(others.Prepend(needsLink).ToArray())
+            .WithPumbilityGains(others.Select((c, i) => (c.Id, 12.0 - i)).Prepend((needsLink.Id, 100)).ToArray());
+
+        Assert.Equal(others.Select(c => c.Id), await ctx.PicksOf(RecommendationCategory.PushPumbility));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SUGGEST-027")]
+    public async Task WithoutTheLinkHotStreaksTargetsAreTheSeedsOtherMatches()
+    {
+        var needsLink = NeedsTheLink(ChartType.Single, 20);
+        var charts = OpenToAll(5, 20);
+        var ctx = new RecommendedChartsContext(mix: MixEnum.Phoenix2)
+            .WithCharts(charts.Prepend(needsLink).ToArray())
+            .WithHighlights(Improver(charts[0].Id, daysAgo: 2))
+            .WithSimilar(charts[0].Id, charts.Skip(1).Select(c => Edge(c.Id, 0.8))
+                .Prepend(Edge(needsLink.Id, 0.95)).ToArray());
+
+        Assert.Equal(charts.Skip(1).Select(c => c.Id), await ctx.PicksOf(RecommendationCategory.HotStreak));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SUGGEST-027")]
+    public async Task WithoutTheLinkPushingTitleChartsPicksTheOthersAtTheTitlesLevel()
+    {
+        var needsLink = NeedsTheLink(ChartType.Single, 28);
+        var others = OpenToAll(6, 28);
+        var ctx = FillGapsBesideAChartThatNeedsTheLink(needsLink, others);
+
+        Assert.Equal(others.Select(c => c.Id), await ctx.PicksOf(RecommendationCategory.PushLevel));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SUGGEST-027")]
+    public async Task WithoutTheLinkAnSssPlusOnOneOfThoseChartsIsStillAPushAndNothingFails()
+    {
+        var needsLink = NeedsTheLink(ChartType.Single, 18);
+        var ctx = FillGapsBesideAChartThatNeedsTheLink(needsLink, OpenToAll(6, 18))
+            .WithScores(Score(needsLink.Id, 997_000));
+
+        var picks = await ctx.PicksOf(RecommendationCategory.PushPGs, RecommendationCategory.FillScores);
+
+        Assert.Contains(needsLink.Id, picks);
+        Assert.Equal(3, picks.Length);
+    }
+
+    [Theory]
+    [InlineData("True", false, true)]
+    [InlineData(null, true, true)]
+    [InlineData("False", true, false)]
+    [InlineData(null, false, false)]
+    [Trait("Verifies", "SUGGEST-027")]
+    [Trait("Verifies", "CHANNEL-015")]
+    public async Task TheSwitchThenADoubleInTheirScoresDecidesWhetherThoseChartsAreSuggested(string? saved,
+        bool playedADouble, bool suggested)
+    {
+        var needsLink = NeedsTheLink(ChartType.Single, 18);
+        var playedDouble = NeedsTheLink(ChartType.Double, 20);
+        var ctx = FillGapsBesideAChartThatNeedsTheLink(needsLink, OpenToAll(6, 18).Append(playedDouble).ToArray());
+        if (saved != null) ctx.WithSetting(RiseLink.SettingKey, saved);
+        if (playedADouble) ctx.WithScores(Score(playedDouble.Id, 702_000) with { IsBroken = true });
+
+        var picks = await ctx.PicksOf(RecommendationCategory.FillScores);
+
+        Assert.Equal(suggested, picks.Contains(needsLink.Id));
+        Assert.Equal(2, picks.Length);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SUGGEST-027")]
+    public async Task ToDoKeepsAChartThatNeedsTheLinkBecauseThePlayerMarkedIt()
+    {
+        var needsLink = NeedsTheLink(ChartType.Double, 22);
+        var other = OpenToAll(1, 20)[0];
+        var ctx = new RecommendedChartsContext(mix: MixEnum.Phoenix2)
+            .WithCharts(needsLink, other)
+            .WithToDo(needsLink, other);
+
+        Assert.Equal(new[] { needsLink.Id, other.Id }, await ctx.PicksOf(RecommendationCategory.ToDo));
+        Assert.Equal(new[] { needsLink.Id, other.Id },
+            await ctx.PicksOf(RecommendationCategory.ToDo, RecommendationCategory.FillScores));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SUGGEST-027")]
+    public async Task TheSwitchIsOnlyReadWhereItCouldLeaveAChartOut()
+    {
+        var onPhoenix = new RecommendedChartsContext()
+            .WithCharts(new ChartBuilder().WithChannel(Channel.KPop).WithType(ChartType.Single).WithLevel(18));
+        await onPhoenix.PicksOf(RecommendationCategory.FillScores);
+        var ownScores = FillGapsBesideAChartThatNeedsTheLink(NeedsTheLink(ChartType.Single, 18), OpenToAll(6, 18));
+        await ownScores.PicksOf(RecommendationCategory.PushPGs, RecommendationCategory.ImproveTop50,
+            RecommendationCategory.RevisitOldScores);
+        await ownScores.PicksOf(RecommendationCategory.ToDo);
+
+        foreach (var ctx in new[] { onPhoenix, ownScores })
+            ctx.Mediator.Verify(m => m.Send(It.IsAny<GetUserUiSettingsQuery>(), It.IsAny<CancellationToken>()),
+                Times.Never);
+    }
+
     private sealed class RecommendedChartsContext
     {
         public Mock<IMediator> Mediator { get; } = new();
@@ -907,6 +1214,7 @@ public sealed class RecommendedChartsSagaTests
         public RecommendedChartsSaga Saga { get; }
 
         private readonly MixEnum _mix;
+        private readonly List<SavedChartRecord> _marks = new();
         private Chart[] _charts = Array.Empty<Chart>();
 
         public RecommendedChartsContext(Guid? currentUserId = null, MixEnum mix = MixEnum.Phoenix)
@@ -922,6 +1230,8 @@ public sealed class RecommendedChartsSagaTests
                 .ReturnsAsync(Array.Empty<RecordedPhoenixScore>());
             Mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(Array.Empty<Chart>());
+            Mediator.Setup(m => m.Send(It.IsAny<GetUserUiSettingsQuery>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new Dictionary<string, string>());
             Mediator.Setup(m => m.Send(It.IsAny<GetMyRelativeTierListQuery>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(Array.Empty<SongTierListEntry>());
             Mediator.Setup(m => m.Send(It.IsAny<GetTierListQuery>(), It.IsAny<CancellationToken>()))
@@ -972,6 +1282,21 @@ public sealed class RecommendedChartsSagaTests
                 .ToLookup(r => (string)r.Category, r => typeOf[r.ChartId]);
         }
 
+        public async Task<Guid[]> PicksOf(params RecommendationCategory[] categories)
+        {
+            return (await Saga.Handle(new GetRecommendedChartsQuery(ChartType: null, LevelOffset: 0, _mix,
+                    categories.ToHashSet(), HotStreak: new HotStreakOptions(PeerPercentile: 0)), CancellationToken.None))
+                .Select(r => r.ChartId).ToArray();
+        }
+
+        public RecommendedChartsContext WithSetting(string key, string value)
+        {
+            Mediator.Setup(m => m.Send(new GetUserUiSettingsQuery(CurrentUser.Object.User.Id),
+                    It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new Dictionary<string, string> { [key] = value });
+            return this;
+        }
+
         public RecommendedChartsContext WithCharts(params Chart[] charts)
         {
             _charts = charts;
@@ -986,6 +1311,24 @@ public sealed class RecommendedChartsSagaTests
                 .ReturnsAsync(scores);
             return this;
         }
+
+        public RecommendedChartsContext WithToDo(params Chart[] charts) => WithMarks(ChartListType.ToDo, charts);
+
+        public RecommendedChartsContext WithFavorite(params Chart[] charts) =>
+            WithMarks(ChartListType.Favorite, charts);
+
+        private RecommendedChartsContext WithMarks(ChartListType list, Chart[] charts)
+        {
+            _marks.AddRange(charts.Select(c => new SavedChartRecord(list, c.Id)));
+            ChartList.Setup(l => l.GetSavedChartsByUser(CurrentUser.Object.User.Id, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(_marks);
+            return this;
+        }
+
+        public async Task<ChartRecommendation[]> ToDo(bool includePassed = false, ChartType? chartType = null,
+            RecommendationLevelWindow? window = null, bool hardmodeOnly = false) =>
+            (await Saga.Handle(new GetRecommendedChartsQuery(chartType, LevelOffset: 0, _mix, ToDoOnly, window,
+                HardmodeOnly: hardmodeOnly, IncludePassed: includePassed), CancellationToken.None)).ToArray();
 
         public RecommendedChartsContext WithFeedback(params SuggestionFeedbackRecord[] feedback)
         {

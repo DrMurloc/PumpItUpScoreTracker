@@ -18,6 +18,10 @@
                 <div class="tier-chart-card-bubble">
                     <DifficultyBubble Chart="Chart" Height="18"></DifficultyBubble>
                 </div>
+                @if (ShowRiseMark)
+                {
+                    <RiseMark Channel="Chart.Song.Channel"></RiseMark>
+                }
                 @if (TierLabel != null)
                 {
                     <span class="tier-chart-card-lens-dot" style="background:@TierColor"></span>
@@ -55,6 +59,10 @@ else
         <div class="tier-chart-card-bubble">
             <DifficultyBubble Chart="Chart" Small="true"></DifficultyBubble>
         </div>
+        @if (ShowRiseMark)
+        {
+            <RiseMark Channel="Chart.Song.Channel"></RiseMark>
+        }
     </div>
     <div class="tier-chart-card-head" @onclick="() => OnOpen.InvokeAsync(Chart.Id)">
     <div class="tier-chart-card-headlines">
@@ -188,6 +196,13 @@ else
 
     [Parameter] public bool ShowToDo { get; set; } = true;
 
+    [Parameter] public bool ShowRiseMark { get; set; }
+
+    private string? RiseMarkName =>
+        ShowRiseMark && Chart.Song.Channel is { } channel && Chart.Song.Channel.NeedsRiseLink()
+            ? L[channel.GetLabelKey()].Value
+            : null;
+
     [Parameter] public UiDensity Density { get; set; } = UiDensity.Comfortable;
 
     [Parameter] public string? TierLabel { get; set; }
@@ -253,7 +268,8 @@ else
     {
         get
         {
-            var suffix = string.Join(" — ", new[] { StateTitle, TierLabel, StandingText, TooltipNote }.Where(p => p != null));
+            var suffix = string.Join(" — ",
+                new[] { StateTitle, TierLabel, StandingText, TooltipNote, RiseMarkName }.Where(p => p != null));
             return suffix.Length == 0
                 ? $"{Chart.Song.Name} {Chart.DifficultyString}"
                 : $"{Chart.Song.Name} {Chart.DifficultyString} — {suffix}";

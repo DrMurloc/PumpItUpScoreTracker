@@ -336,6 +336,89 @@ public sealed class LeaderboardSweepSagaTests
         f.Snapshots.Verify(s => s.Seal(SnapshotId, Now, It.IsAny<CancellationToken>()), Times.Once);
     }
 
+    private const int OnEveryBoard = 11;
+    private const int OnTheRanking = 22;
+    private const int BrandNew = 33;
+    private const int BackAgain = 44;
+
+    private static Fixture ArrangeDebuts(out List<HighlightRow> written)
+    {
+        var f = Arrange();
+        PlacementRow Ranked(int playerId, int place) => new(1, playerId, place, 18000m - place);
+        PlacementRow Charted(int playerId, int place) => new(2, playerId, place, 990000 - place);
+        void Week(int snapshotId, params PlacementRow[] rows) => f.Snapshots.Setup(s => s.GetPlacements(snapshotId,
+            PlacementScope.OfficialOnly, It.IsAny<CancellationToken>())).ReturnsAsync(rows);
+        SnapshotRun Finished(int snapshotId, int weeksAgo) => new(snapshotId, Now.AddDays(-7 * weeksAgo),
+            Now.AddDays(-7 * weeksAgo).AddMinutes(55), false, "Sealed", 0, 0, 0, null);
+
+        f.Snapshots.Setup(s => s.GetBoards(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new BoardDimension(1, LeaderboardTypes.Rating, "PUMBILITY", null, null, null),
+                new BoardDimension(2, LeaderboardTypes.Chart, "Board 2", Guid.NewGuid(), "Single", 24)
+            });
+        Week(PreviousSnapshotId - 1, Charted(OnEveryBoard, 1), Charted(BackAgain, 2), Ranked(OnTheRanking, 1));
+        Week(PreviousSnapshotId, Charted(OnEveryBoard, 1), Ranked(OnTheRanking, 1));
+        Week(SnapshotId, Charted(OnEveryBoard, 1), Charted(OnTheRanking, 2), Charted(BrandNew, 3),
+            Charted(BackAgain, 4), Ranked(OnTheRanking, 1));
+
+        var lastWeek = Finished(PreviousSnapshotId, 1);
+        f.Snapshots.Setup(s => s.GetSealedBefore(MixEnum.Phoenix2, SnapshotId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(lastWeek);
+        f.Snapshots.Setup(s => s.GetSealedAscending(MixEnum.Phoenix2, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { Finished(PreviousSnapshotId - 1, 2), lastWeek, Finished(SnapshotId, 0) });
+        f.Snapshots.Setup(s => s.GetSeenPlayerIds(MixEnum.Phoenix2, SnapshotId, PlacementScope.OfficialOnly,
+                It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((MixEnum _, int _, PlacementScope _, IReadOnlyCollection<int> asked, CancellationToken _) =>
+                asked.Where(id => id is OnEveryBoard or BackAgain).ToHashSet());
+        f.Identity.Setup(i => i.WriteFindings(It.IsAny<MixEnum>(),
+                It.IsAny<IReadOnlyCollection<RenameProposal>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<RenameProposal>());
+        f.Identity.Setup(i => i.GetFindings(It.IsAny<MixEnum>(), true, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<RenameProposal>());
+
+        var rows = written = new List<HighlightRow>();
+        f.Records.Setup(r => r.WriteHighlights(SnapshotId, MixEnum.Phoenix2,
+                It.IsAny<IReadOnlyCollection<HighlightRow>>(), false, It.IsAny<CancellationToken>()))
+            .Callback<int, MixEnum, IReadOnlyCollection<HighlightRow>, bool, CancellationToken>(
+                (_, _, highlights, _, _) => rows.AddRange(highlights))
+            .Returns(Task.CompletedTask);
+        return f;
+    }
+
+    private static void AssertTheRankedAndTheBrandNewDebuted(IReadOnlyCollection<HighlightRow> written)
+    {
+        Assert.Equal(new int?[] { OnTheRanking, BrandNew },
+            written.Where(h => h.Kind == HighlightKinds.Debut).OrderBy(h => h.SortOrder).Select(h => h.PlayerId));
+        Assert.Equal(2, Assert.Single(written, h => h.Kind == HighlightKinds.WeeklyPulse).Level);
+    }
+
+    [Fact]
+    [Trait("Verifies", "OFFICIAL-009")]
+    public async Task APlayerKnownOnlyFromTheRankingDebutsOnTheirFirstChartBoard()
+    {
+        var f = ArrangeDebuts(out var written);
+
+        await f.Saga.Consume(Context());
+
+        AssertTheRankedAndTheBrandNewDebuted(written);
+    }
+
+    [Fact]
+    [Trait("Verifies", "OFFICIAL-009")]
+    [Trait("Verifies", "OFFICIAL-018")]
+    public async Task TheRebuildCallsTheDebutsTheImportCalled()
+    {
+        var f = ArrangeDebuts(out var written);
+        var rebuild = new Mock<ConsumeContext<RebuildWeeklyHighlightsCommand>>();
+        rebuild.SetupGet(c => c.Message).Returns(new RebuildWeeklyHighlightsCommand(MixEnum.Phoenix2));
+        rebuild.SetupGet(c => c.CancellationToken).Returns(CancellationToken.None);
+
+        await f.Saga.Consume(rebuild.Object);
+
+        AssertTheRankedAndTheBrandNewDebuted(written);
+    }
+
     [Fact]
     public async Task ABaselineSweepJudgesNoDebuts()
     {

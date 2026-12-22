@@ -7,7 +7,8 @@ prefix: SUGGEST
 
 Suggested Charts is a home page widget that picks charts for a signed-in player to play next, from their own records
 on Phoenix, Phoenix 2, Rise or Rise Arcade. Each widget follows one goal - Title Hunt, Score Push, Fill Gaps,
-Pumbility Push or Hot Streak - and each goal is a bundle of categories, each category its own way of picking charts. A
+Pumbility Push, Hot Streak or To Do, the charts the player marked themselves - and each goal is a bundle of categories,
+each category its own way of picking charts. A
 player can narrow a widget to singles or doubles, to a band of levels and to the week's Hardmode charts, and can tell
 it a chart is not a good suggestion so the category stops offering it. This spec owns which charts each goal picks;
 `/piu suggest` makes its picks the same way and has its own spec (see BOT-016), as do the home page that holds the
@@ -16,11 +17,11 @@ DETAILS-001) and every rule a pick reads, each cited where it is used.
 
 ## Requirements
 
-### Requirement: SUGGEST-001 One widget type, five goal presets
+### Requirement: SUGGEST-001 One widget type, six goal presets
 Suggested Charts MUST be one widget type, offered in the Add Widgets panel as one card per goal (see HOME-008, and
 HOME-009 for its mixes and sizes), each card adding the widget with its goal set and every other setting at its
-default except where the table says. A widget MUST be titled after its goal, "Suggested · {goal}", whatever goal its
-settings hold, until the player renames it (see HOME-013).
+default except where the table says. A widget MUST be titled after its goal, "Suggested · {goal}", or "To Do" alone for To
+Do, whatever goal its settings hold, until the player renames it (see HOME-013).
 
 | Card | Its description | Set besides the goal |
 |---|---|---|
@@ -29,6 +30,7 @@ settings hold, until the player renames it (see HOME-013).
 | Suggested · Fill Gaps | "Approachable unpassed charts around your level." | Levels "Around my level", 3 levels below and 0 above |
 | Suggested · Pumbility Push | "The biggest Pumbility gains available to you right now." | nothing |
 | Suggested · Hot Streak | "More charts like the recent plays you crushed against your Peers." | nothing |
+| To Do | "Charts from your To Do list." | nothing |
 
 #### Scenario: two presets added back to back
 - **GIVEN** PlayerOne's home page holds a widget added from the Suggested · Score Push card
@@ -38,17 +40,17 @@ settings hold, until the player renames it (see HOME-013).
 ### Requirement: SUGGEST-002 The settings and their defaults
 A widget's settings MUST be the controls in the table, each shown only for the goals it names and saved with the
 widget, except that Title Hunt MUST be saved with Levels "Any level", every goal but Fill Gaps with Tier list
-difficulty None and Personalized off, every goal but Hot Streak with Hot Streak's four settings at their defaults, and
-"Hardmode charts only" off while Mix is pinned to a mix other than Phoenix 2. Switching the Goal MUST switch every
+difficulty None and Personalized off, every goal but Hot Streak with Hot Streak's four settings at their defaults, every
+goal but To Do with "Include passed" off, and "Hardmode charts only" off while Mix is pinned to a mix other than Phoenix 2. Switching the Goal MUST switch every
 category of the new goal back on. A goal's last category switched on MUST NOT be switched off, and a saved setting
 that switches every category off MUST be read as all of them on.
 
 | Control | Choices | Default | Shown for |
 |---|---|---|---|
-| Goal | Title Hunt, Score Push, Fill Gaps, Pumbility Push, Hot Streak | Title Hunt | every goal |
+| Goal | Title Hunt, Score Push, Fill Gaps, Pumbility Push, Hot Streak, To Do | Title Hunt | every goal |
 | one checkbox per category (see SUGGEST-003) | on, off | on | a goal of more than one category: Title Hunt, Score Push |
 | Chart Type | All, Singles, Doubles | All | every goal |
-| Levels | Any level, Around my level, Pinned range | Any level | Score Push, Fill Gaps, Pumbility Push |
+| Levels | Any level, Around my level, Pinned range | Any level | Score Push, Fill Gaps, Pumbility Push, To Do |
 | Levels below, Levels above | 0 to 5 each | 2 and 2 | Around my level |
 | Min, Max | 1 to 29 each | 1 and 29 | Pinned range |
 | Level basis | Chart level ("The level printed on the chart."), Scoring level ("Community-calibrated difficulty — a chart that scores like a 21 counts as a 21.") | Chart level | Around my level, Pinned range |
@@ -58,6 +60,7 @@ that switches every category off MUST be read as all of them on.
 | Group by seed chart | on, off | on | Hot Streak |
 | Tier list difficulty | None, Pass Difficulty, Score Difficulty | None | Fill Gaps |
 | Personalized | on, off | off | Fill Gaps, with a Tier list difficulty picked |
+| Include passed | on, off | off | To Do |
 | Hardmode charts only | on, off | off | every goal; greyed with "Hardmode is Phoenix 2 only." while Mix is pinned to a mix other than Phoenix 2 |
 | Mix | Follow current mix, Phoenix, Phoenix 2, Rise, Rise Arcade | Follow current mix | every goal |
 
@@ -79,6 +82,7 @@ settings keep showing Title Hunt's own categories.
 | Fill Gaps | Fill Scores (SUGGEST-012) | "Fill Scores" |
 | Pumbility Push | Pumbility Push (SUGGEST-013) | "Pumbility Push" |
 | Hot Streak | Hot Streak (SUGGEST-014 to SUGGEST-016) | "Hot Streak", or one caption per seed (SUGGEST-019) |
+| To Do | To Do (SUGGEST-025) | "To Do" |
 
 #### Scenario: Title Hunt on Phoenix 2
 - **GIVEN** PlayerTwo's Title Hunt widget follows the current mix
@@ -112,7 +116,7 @@ Doubles, here and in every category, MUST be the mix's own doubles type: half-do
 ### Requirement: SUGGEST-006 Levels replace a category's own band
 With Levels "Any level" no window MUST apply: Revisit Old Scores and Fill Scores keep their own bands (SUGGEST-011,
 SUGGEST-012) and every other category picks at every level its own requirement reaches. With "Around my level" or "Pinned range", Push PGs, Improve Your Top 50, Revisit
-Old Scores, Fill Scores and Pumbility Push MUST pick only charts whose level lies in the window the table gives,
+Old Scores, Fill Scores, Pumbility Push and To Do MUST pick only charts whose level lies in the window the table gives,
 both ends included, in place of any band of their own; Pushing Title Charts, Skill Title Charts and Hot Streak MUST
 NOT take a window. Under Level basis "Scoring level" a chart's level MUST be its scoring level as the scoring-level
 read gives it, its listed level standing in (see SCLVL-008), rounded to the nearest level. Every rounding to a level
@@ -283,7 +287,7 @@ on none of the three MUST NOT be picked.
 
 ### Requirement: SUGGEST-018 Hardmode charts only narrows the goal
 With "Hardmode charts only" on, every category MUST list only charts on the mix's Hardmode list for the week (see
-HMLIST-004): Push PGs, Improve Your Top 50, Revisit Old Scores, Fill Scores and Pumbility Push MUST pick from those
+HMLIST-004): Push PGs, Improve Your Top 50, Revisit Old Scores, Fill Scores, Pumbility Push and To Do MUST pick from those
 charts alone, keeping their own bands and windows, while Pushing Title Charts, Skill Title Charts and Hot Streak MUST
 pick as they would without it and then drop every chart not on the list. On a mix with no Hardmode list the widget
 MUST pick nothing.
@@ -311,7 +315,7 @@ matching recent highlights — suggesting charts similar to your all-time best i
 | Push PGs | the letter grade and score, and "{points} to PG" |
 | Revisit Old Scores | the letter grade and score, and "{days} days old" |
 | Pumbility Push | the letter grade and score, or "—", and "+{gain}" (SUGGEST-013) |
-| Pushing Title Charts, Skill Title Charts, Improve Your Top 50 | the letter grade and score, or "—" with no record |
+| Pushing Title Charts, Skill Title Charts, Improve Your Top 50, To Do | the letter grade and score, or "—" with no record |
 | Fill Scores | the chart's tier under Tier list difficulty (SUGGEST-020), or nothing |
 | Hot Streak, a chart with a passing record | the letter grade and score, and "{days} days old" |
 | Hot Streak, any other chart | the chart's tier on the player's personalized PUMBILITY list (see PMBTL-010), named and colored as that list's tiers are (see PMBTL-004, THEME-010) |
@@ -338,7 +342,7 @@ named and colored as the tier scale's (see TIERS-006, THEME-009), and the person
 - **THEN** the row reads "Staple"
 
 ### Requirement: SUGGEST-021 Not a good suggestion?
-While the home page is being edited, every row MUST carry a ✕, "Not a good suggestion?", that opens a dialog of that
+While the home page is being edited, every row but To Do's MUST carry a ✕, "Not a good suggestion?", that opens a dialog of that
 title showing the chart, with a Reason - "Doesn't Match My Personal Skills" (the default), "I Don't Like The Chart",
 "Not Relevant to Category", "I Just Want to Hide The Chart", "The Category Isn't Interesting to Me" or "Other" -,
 Additional Comments of up to 250 characters and "Hide Chart for this Category", ticked by default. Submit MUST keep
@@ -368,7 +372,8 @@ A widget MUST list its categories' rows in sections in its goal's order, caption
 has rows (Hot Streak as SUGGEST-019 says), as text rows in a scrolling list, or, in the sizes one row tall and more
 than one column wide (2x1, 3x1, 4x1), as one strip of chart cards with "Scroll left" and "Scroll right" arrows, a slim
 label opening each section while captions show. A widget with no row MUST say "No matching standouts yet, go push
-yourself to start getting suggestions!" on Hot Streak, and on every other goal "Nothing to suggest yet — play and
+yourself to start getting suggestions!" on Hot Streak, "Nothing here yet." on To Do, over the bookmark's icon and "Add to
+ToDo List" and a link, "Charts", to `/Charts`, and on every other goal "Nothing to suggest yet — play and
 import some scores first." with a link, "Import Scores", to `/UploadPhoenixScores`.
 
 #### Scenario: nothing to fill
@@ -377,8 +382,8 @@ import some scores first." with a link, "Import Scores", to `/UploadPhoenixScore
 - **THEN** it reads "Nothing to suggest yet — play and import some scores first." with the "Import Scores" link
 
 ### Requirement: SUGGEST-024 Shuffle and picking again
-A widget MUST offer "Shuffle suggestions" in its title bar on every goal but Hot Streak, in and outside edit mode, and
-shuffling MUST pick the widget's charts again, a shuffle cancelling any reload waiting to happen. Every load MUST pick
+A widget MUST offer "Shuffle suggestions" in its title bar on every goal but Hot Streak, in and outside edit mode - on To
+Do only outside it, and only while more charts compete for its twelve places than it can list - and shuffling MUST pick the widget's charts again, a shuffle cancelling any reload waiting to happen. Every load MUST pick
 afresh - after a shuffle, after the reloads HOME-019 gives the widget once an official import finishes saving or the
 player's ratings are worked out again (see RATING-002), and when its settings change - so the categories that draw at
 random draw a new hand each time. A row's chart opens as HOME-007 says.
@@ -387,3 +392,41 @@ random draw a new hand each time. A row's chart opens as HOME-007 says.
 - **GIVEN** PlayerFour's Pumbility Push widget lists twelve charts
 - **WHEN** they press "Shuffle suggestions"
 - **THEN** a fresh twelve, drawn from the same fifty biggest gains, replace them
+
+### Requirement: SUGGEST-025 To Do lists what the player marked
+To Do MUST pick from the charts on the player's To Do list (see CHARTS-021) that the mix holds, its ghost charts left out
+(see GHOST-002), and only those the player has not passed on the mix - no record there, or a broken one - unless "Include
+passed" is on. It MUST list all of them when there are twelve or fewer, and twelve at random when there are more, a chart
+not passed always taken before a passed one; first the charts not passed and then the passed ones, each from the highest
+level down and then by song name.
+
+#### Scenario: more than fit
+- **GIVEN** PlayerSix's To Do list holds forty Phoenix 2 charts, ten of which they have passed there
+- **WHEN** their To Do widget loads on Phoenix 2
+- **THEN** it lists twelve of the thirty they have not passed
+
+#### Scenario: with the passed ones
+- **GIVEN** PlayerSix's To Do list holds an S21, an S22 and a D20 on Phoenix 2, they have passed the S22 at 981,770, and "Include passed" is on
+- **WHEN** their To Do widget loads
+- **THEN** it lists the S21, the D20 and then the S22, with 981,770 beside it
+
+### Requirement: SUGGEST-026 To Do follows the bookmark at once
+When the bookmark in a chart details dialog on the home page (see DETAILS-006) takes a chart off the player's To Do list, a
+To Do widget MUST drop its row at once and keep every other row where it is, and putting that chart back on the list MUST
+return it to its place. A chart marked there that the widget does not hold MUST make the widget pick again, and so MUST
+taking off the last row of a hand drawn from more charts than it lists.
+
+#### Scenario: one off a full hand
+- **GIVEN** PlayerSix's To Do widget lists twelve of forty charts
+- **WHEN** they open the fourth and take its bookmark off
+- **THEN** its row is gone and the other eleven stay as they were
+
+### Requirement: SUGGEST-027 Charts that need a linked RISE account
+For a player who does not count as linked (see CHANNEL-015), every category but To Do MUST pick as if the charts that need
+a linked RISE account and that the player has no score on were not there, others taking their places. To Do MUST keep them:
+the player marked those charts themselves.
+
+#### Scenario: filling gaps without the link
+- **GIVEN** PlayerFour does not count as linked, and an R!SE Vol.1 S18 they have not played is the most approachable chart of its folder
+- **WHEN** their Fill Gaps widget loads on Phoenix 2
+- **THEN** the S18 is not among its picks

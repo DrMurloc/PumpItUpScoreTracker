@@ -252,7 +252,9 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
             seen.UnionWith(await Scoped(database.Set<OfficialLeaderboardPlacementEntity>(), scope)
                 .Where(p => chunk.Contains(p.PlayerId) && p.SnapshotId < beforeSnapshotId &&
                             database.Set<OfficialLeaderboardSnapshotEntity>()
-                                .Any(s => s.Id == p.SnapshotId && s.MixId == mixId && s.CompletedAt != null))
+                                .Any(s => s.Id == p.SnapshotId && s.MixId == mixId && s.CompletedAt != null) &&
+                            database.Set<OfficialLeaderboardEntity>()
+                                .Any(b => b.Id == p.LeaderboardId && b.LeaderboardType == LeaderboardTypes.Chart))
                 .Select(p => p.PlayerId)
                 .Distinct()
                 .ToArrayAsync(ct));
@@ -648,11 +650,12 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
     }
 
     public async Task<IReadOnlyList<(int SnapshotId, DateTimeOffset CompletedAt, decimal MinScore, int Count)>>
-        GetBoardFloorHistory(MixEnum mix, string boardName, PlacementScope scope, CancellationToken ct)
+        GetBoardFloorHistory(MixEnum mix, string boardName, int depth, PlacementScope scope, CancellationToken ct)
     {
         await using var database = await _factory.CreateDbContextAsync(ct);
         var mixId = MixIds.For(mix);
         return (await Scoped(database.Set<OfficialLeaderboardPlacementEntity>(), scope)
+                .Where(p => p.Place <= depth)
                 .Join(database.Set<OfficialLeaderboardEntity>()
                         .Where(b => b.MixId == mixId && b.LeaderboardType == LeaderboardTypes.Rating &&
                                     b.Name == boardName),

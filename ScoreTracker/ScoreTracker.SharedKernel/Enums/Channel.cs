@@ -32,6 +32,11 @@ public static class ChannelHelperMethods
         return $"Channel: {channel.GetName()}";
     }
 
+    public static bool NeedsRiseLink(this Channel? channel)
+    {
+        return channel is Channel.RiseVol1;
+    }
+
     public static bool TryParse(string? value, out Channel channel)
     {
         var trimmed = value?.Trim();

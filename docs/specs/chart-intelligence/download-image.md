@@ -234,7 +234,7 @@ MUST end the download as Cancel does (see DLIMG-007), with no file saved and no 
 - **THEN** the image is saved with that card's jacket blank
 
 ### Requirement: DLIMG-013 The tier list's picture names its view
-A tier list's image MUST hold the sections the page shows, each with the charts the page's filters leave, a section
+A tier list's image MUST hold the sections the page shows, each with the charts the page lists, a section
 left with none being dropped. Its header, link and file MUST read as the table says, where {folder} is the folder's
 name and level ("Singles 20", or "CoOp ×{level}"), {lens} the Ranked-by name ("Pass Difficulty", "Score Difficulty",
 "Community Rating", and otherwise `PUMBILITY`, `Chabala` or `PG`), {tag} the player's game tag, or their name when they

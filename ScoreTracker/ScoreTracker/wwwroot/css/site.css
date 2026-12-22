@@ -2145,6 +2145,29 @@ html.sheet-open .more-sheet-scrim {
     box-shadow: 0 0 0 1px rgba(0, 0, 0, .45);
 }
 
+.tier-chart-card .rise-mark {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    z-index: 2;
+    height: 20px;
+    filter: drop-shadow(0 1px 3px color-mix(in srgb, var(--mix-bg) 85%, transparent));
+}
+
+.tier-chart-card-compact .rise-mark {
+    top: auto;
+    right: auto;
+    bottom: 3px;
+    left: 3px;
+    height: 14px;
+}
+
+.tier-table .rise-mark {
+    height: 16px;
+    margin-left: 6px;
+    vertical-align: -3px;
+}
+
 .tier-chart-card-tier {
     display: block;
 }
@@ -10812,6 +10835,29 @@ button.chart-card-art {
     margin: 0 4px;
 }
 
+.fl-star {
+    margin-left: 1px;
+    color: var(--mix-primary);
+    font-weight: 700;
+}
+
+.fl-note {
+    margin: -6px 0 8px;
+    color: var(--mix-ink-muted);
+    font-size: .875rem;
+}
+
+.fl-note button {
+    padding: 4px 6px;
+    border: 0;
+    background: none;
+    color: var(--mix-primary);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
 .dash-fl-hero {
     height: 100%;
     display: flex;
@@ -16332,6 +16378,17 @@ span.ct-console-pick { cursor: default; }
     outline-offset: -2px;
 }
 
+.pc-fifty-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.pc-fifty-head .pc-typegroup button {
+    min-width: 84px;
+}
+
 .pc-sec {
     display: flex;
     flex-direction: column;
@@ -16895,7 +16952,8 @@ span.ct-console-pick { cursor: default; }
     color: var(--mix-ink);
 }
 
-.pc-contour-cap .pc-eq {
+.pc-contour-cap .pc-eq,
+.pc-contour-cap .pc-reach {
     color: var(--mix-ink);
 }
 

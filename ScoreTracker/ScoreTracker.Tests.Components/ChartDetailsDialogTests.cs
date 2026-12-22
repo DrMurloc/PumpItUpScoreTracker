@@ -527,18 +527,23 @@ public sealed class ChartDetailsDialogTests : TestContext
         Assert.Equal("span", cut.Find($"[data-testid=anchor-{comment.Id}]").TagName.ToLowerInvariant());
     }
 
-    [Fact]
+    [Theory]
+    [InlineData(ChartDetailsDialog.DetailsTab.Comments)]
+    [InlineData(ChartDetailsDialog.DetailsTab.Leaderboard)]
+    [InlineData(ChartDetailsDialog.DetailsTab.Stats)]
     [Trait("Verifies", "DETAILS-003")]
     [Trait("Verifies", "DETAILS-004")]
-    public void TheHeaderCarriesTheIdentityLineOnEveryTab()
+    [Trait("Verifies", "CHANNEL-013")]
+    public void TheHeaderCarriesTheIdentityLineOnEveryTab(ChartDetailsDialog.DetailsTab tab)
     {
         var chart = SetupChart(null) with { StepArtist = Name.From("SPHAM"), NoteCount = 1111 };
-        chart = chart with { Song = chart.Song with { Bpm = Bpm.From(173, 173) } };
+        chart = chart with { Song = chart.Song with { Bpm = Bpm.From(173, 173), Channel = Channel.WorldMusic } };
 
-        var cut = RenderDialog(chart, ChartDetailsDialog.DetailsTab.Leaderboard);
+        var cut = RenderDialog(chart, tab);
 
         cut.WaitForAssertion(() => Assert.NotEmpty(cut.FindAll(".chart-details-sub")));
-        Assert.Equal("Full Song · song by msgoon · steps by SPHAM · 173 BPM · 1,111 notes",
+        Assert.Equal(
+            "Full Song · Channel: World Music · song by msgoon · steps by SPHAM · 173 BPM · 1,111 notes",
             cut.Find(".chart-details-sub").TextContent);
     }
 
