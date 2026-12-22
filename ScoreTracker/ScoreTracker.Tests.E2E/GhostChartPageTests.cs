@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Playwright;
 using ScoreTracker.Tests.E2E.Support;
 using static Microsoft.Playwright.Assertions;
@@ -73,5 +74,38 @@ public sealed class GhostChartPageTests : IAsyncLifetime
         await Expect(_page.Locator(".chart-hero-siblings a")).ToHaveCountAsync(1);
         await Expect(_page.Locator(".chart-hero-siblings a")).ToHaveAttributeAsync("href",
             "/Charts/rise/galactic-terminus/s20");
+    }
+
+    [Theory]
+    [InlineData("/Charts/rise/conflict/hd21", "/Charts/phoenix-2/conflict/hd18")]
+    [InlineData("/Charts/phoenix-2/conflict/s20", "/Charts/phoenix-2/conflict/d24")]
+    [Trait("Verifies", "GHOST-003")]
+    [Trait("Verifies", "CPAGE-009")]
+    public async Task WhereOneSongHoldsBothKindsAPageLinksToItsOwnKindOnly(string page, string onlyLink)
+    {
+        await SeedConflictOnPhoenix2WithRisesHalfDoubles();
+
+        await _page.GotoAsync("/Mix/Set?mix=Phoenix2&redirectUrl=" + Uri.EscapeDataString(page));
+
+        await Expect(_page.Locator(".chart-hero-title")).ToHaveTextAsync("Conflict");
+        await Expect(_page.Locator(".chart-hero-siblings a")).ToHaveCountAsync(1);
+        await Expect(_page.Locator(".chart-hero-siblings a")).ToHaveAttributeAsync("href", onlyLink);
+    }
+
+    private async Task SeedConflictOnPhoenix2WithRisesHalfDoubles()
+    {
+        var single = await _fixture.Seed.SeedPhoenix2ChartAsync("Conflict", 20, "Single");
+        await _fixture.Seed.SeedPhoenix2ChartAsync("Conflict", 24, "Double");
+        await _fixture.Seed.SeedRiseChartAsync("Conflict", 21, "HalfDouble");
+        await _fixture.Seed.SeedRiseChartAsync("Conflict", 18, "HalfDouble");
+        await using var context = await _fixture.DbContextFactory.CreateDbContextAsync();
+        await context.Database.ExecuteSqlInterpolatedAsync($"""
+            UPDATE c SET [SongId] = (SELECT [SongId] FROM [scores].[Chart] WHERE [Id] = {single})
+            FROM [scores].[Chart] c JOIN [scores].[Song] s ON s.[Id] = c.[SongId] WHERE s.[Name] = 'Conflict';
+            INSERT INTO [scores].[ChartMix] ([Id], [ChartId], [MixId], [Level], [IsGhost])
+            SELECT NEWID(), r.[ChartId], {E2ESeedData.Phoenix2MixId}, r.[Level], 1
+            FROM [scores].[ChartMix] r JOIN [scores].[Chart] c ON c.[Id] = r.[ChartId]
+            WHERE r.[MixId] = {E2ESeedData.RiseMixId} AND c.[Type] = 'HalfDouble';
+            """);
     }
 }

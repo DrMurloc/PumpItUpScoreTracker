@@ -1,5 +1,6 @@
 using MassTransit;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
@@ -191,5 +192,51 @@ public sealed class GhostChartTests : IAsyncLifetime
         Assert.Equal(_userId, onChart.UserId);
         Assert.Equal(_ghost, amongPlayers.ChartId);
         Assert.Equal(1_000_000, (int)leaderboard.Score);
+    }
+
+    [Fact]
+    [Trait("Verifies", "GHOST-001")]
+    [Trait("Verifies", "GHOST-002")]
+    [Trait("Verifies", "GHOST-003")]
+    [Trait("Verifies", "GHOST-004")]
+    [Trait("Verifies", "CATALOG-008")]
+    public async Task ARiseHalfDoubleOnItsSongsPhoenix2ChartsKeepsItsScoreAndFillsNoFolder()
+    {
+        var phoenix2 = MixIds.For(MixEnum.Phoenix2);
+        var rise = MixIds.For(MixEnum.Rise);
+        var d21 = await _seed.SeedPhoenixChartAsync(21, "Double");
+        var hd21 = await _seed.SeedPhoenixChartAsync(21, "HalfDouble");
+        await _seed.AddToMixAsync(d21, phoenix2, 21);
+        await _seed.AddToMixAsync(hd21, phoenix2, 21, isGhost: true);
+        await _seed.AddToMixAsync(hd21, rise, 21);
+        await using (var context = await _fixture.DbContextFactory.CreateDbContextAsync())
+        {
+            await context.Database.ExecuteSqlInterpolatedAsync($"""
+                DELETE FROM [scores].[ChartMix] WHERE [ChartId] = {hd21} AND [MixId] = {MixIds.For(MixEnum.Phoenix)};
+                UPDATE [scores].[Chart] SET [OriginalMixId] = {rise},
+                    [SongId] = (SELECT [SongId] FROM [scores].[Chart] WHERE [Id] = {d21}) WHERE [Id] = {hd21};
+                """);
+        }
+
+        foreach (var chartId in new[] { d21, hd21 })
+            await Records().UpdateBestAttempt(MixEnum.Phoenix2, _userId, new RecordedPhoenixScore(chartId,
+                PhoenixScore.From(990_000), PhoenixPlate.SuperbGame, IsBroken: false, RecordedAt));
+        var charts = Charts();
+        IScoreReader scores = Records();
+        var none = CancellationToken.None;
+
+        var borrowed = await charts.GetChart(MixEnum.Phoenix2, hd21);
+        var onSong = await charts.GetChartsForSong(MixEnum.Phoenix2, borrowed.Song.Name);
+
+        Assert.True(borrowed.IsGhost);
+        Assert.False((await charts.GetChart(MixEnum.Rise, hd21)).IsGhost);
+        Assert.Equal(new[] { (d21, false), (hd21, true) }.Order(), onSong.Select(c => (c.Id, c.IsGhost)).Order());
+        Assert.Equal(d21, Assert.Single(await charts.GetCharts(MixEnum.Phoenix2)).Id);
+        Assert.Empty(await charts.GetCharts(MixEnum.Phoenix2, type: ChartType.HalfDouble));
+        Assert.Equal(d21, Assert.Single(await scores.GetBestScores(MixEnum.Phoenix2, _userId, none)).ChartId);
+        Assert.Equal(1, await scores.GetClearCount(MixEnum.Phoenix2, _userId, ChartType.Double, 21, none));
+        Assert.Equal(0, await scores.GetClearCount(MixEnum.Phoenix2, _userId, ChartType.HalfDouble, 21, none));
+        Assert.Equal(_userId, Assert.Single(await scores.GetChartScores(MixEnum.Phoenix2, hd21, none)).UserId);
+        Assert.Empty(await scores.GetChartScores(MixEnum.Rise, hd21, none));
     }
 }
