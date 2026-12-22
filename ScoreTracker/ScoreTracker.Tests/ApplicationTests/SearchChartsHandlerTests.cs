@@ -124,6 +124,33 @@ public sealed class SearchChartsHandlerTests
         Assert.Null(result.Results[0].ScoringLevel);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [Trait("Verifies", "CHARTS-013")]
+    public async Task AChartWithNoScoringLevelComesLastByScoringLevelInEitherDirection(bool descending)
+    {
+        var unmeasured = Guid.NewGuid();
+        var lower = Guid.NewGuid();
+        var higher = Guid.NewGuid();
+        SeedMix(MixEnum.Phoenix,
+            MakeChart(unmeasured, MixEnum.Phoenix, "Nobody Near", 17),
+            MakeChart(lower, MixEnum.Phoenix, "Lower", 17),
+            MakeChart(higher, MixEnum.Phoenix, "Higher", 17));
+        _scoringLevels.Setup(s => s.GetScoringLevels(MixEnum.Phoenix, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<Guid, double> { [lower] = 16.4, [higher] = 17.9 });
+
+        var result = await BuildHandler().Handle(new SearchChartsQuery
+        {
+            Mix = MixEnum.Phoenix,
+            Sort = ChartSearchSort.ScoringLevel,
+            SortDescending = descending
+        }, CancellationToken.None);
+
+        Assert.Equal(descending ? new[] { higher, lower, unmeasured } : new[] { lower, higher, unmeasured },
+            result.Results.Select(r => r.Chart.Id));
+    }
+
     [Fact]
     [Trait("Verifies", "CHARTS-010")]
     public async Task TierSourceSplitsByScoringFamily()

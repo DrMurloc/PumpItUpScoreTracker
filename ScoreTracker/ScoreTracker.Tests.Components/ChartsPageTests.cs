@@ -650,6 +650,23 @@ public sealed class ChartsPageTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "CHARTS-018")]
+    public async Task AChartWithNoScoringLevelLeavesItsCellBlankInTheTable()
+    {
+        _mediator.Setup(m => m.Send(It.IsAny<SearchChartsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ChartSearchResultPage(
+                new[] { MakeResult("Measured", 17), MakeResult("Nobody Near", 17) with { ScoringLevel = null } }, 2));
+        var cut = RenderComponent<Charts>();
+        cut.WaitForAssertion(() => Assert.Equal(2, cut.FindAll(".srp-card").Count));
+
+        await cut.Find("button[aria-label=Table]").ClickAsync(new MouseEventArgs());
+
+        var column = cut.FindAll(".srp-table th").ToList().FindIndex(h => h.TextContent.Trim() == "Scoring level");
+        Assert.Equal(new[] { "21.4", "" },
+            cut.FindAll(".srp-table tbody tr").Select(row => row.Children[column].TextContent.Trim()));
+    }
+
+    [Fact]
+    [Trait("Verifies", "CHARTS-018")]
     public async Task ABpmThatChangesReadsAsItsSlowestAndItsFastestInTheTable()
     {
         _mediator.Setup(m => m.Send(It.IsAny<SearchChartsQuery>(), It.IsAny<CancellationToken>()))

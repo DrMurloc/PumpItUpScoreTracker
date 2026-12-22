@@ -71,6 +71,29 @@ public sealed class TierListPageTests : ComponentTestBase
         }, await LampsOf(mix, ChartType.Double));
     }
 
+    [Fact]
+    [Trait("Verifies", "TIERS-010")]
+    [Trait("Verifies", "SCLVL-008")]
+    public void GroupedByScoringLevelAChartReadAtItsListedLevelSitsUnderIt()
+    {
+        var charts = new[]
+        {
+            ChartOn(MixEnum.Phoenix2, ChartType.Double, "Nobody Near"),
+            ChartOn(MixEnum.Phoenix2, ChartType.Double, "Measured")
+        };
+        UiSettings.Setup(s => s.GetSetting("TierLists__GroupBy", It.IsAny<CancellationToken>(), It.IsAny<Guid?>()))
+            .ReturnsAsync("Scoring Level");
+        Mediator.Setup(m => m.Send(new GetChartScoringLevelsQuery(MixEnum.Phoenix2), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<Guid, double> { [charts[0].Id] = 24, [charts[1].Id] = 22.6 });
+
+        var cut = RenderFolder(MixEnum.Phoenix2, charts);
+
+        var sections = cut.FindAll(".tier-section").Select(s => s.TextContent).ToArray();
+        Assert.Equal(2, sections.Length);
+        Assert.Contains("22.6", sections[0]);
+        Assert.Contains("24.0", sections[1]);
+    }
+
     private async Task<string[]> LampsOf(MixEnum mix, ChartType type)
     {
         var charts = new[] { ChartOn(mix, type, "First"), ChartOn(mix, type, "Second") };
