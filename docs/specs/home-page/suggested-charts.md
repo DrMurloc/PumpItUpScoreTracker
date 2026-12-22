@@ -6,13 +6,13 @@ prefix: SUGGEST
 ## Purpose
 
 Suggested Charts is a home page widget that picks charts for a signed-in player to play next, from their own records
-on Phoenix or Phoenix 2. Each widget follows one goal - Title Hunt, Score Push, Fill Gaps, Pumbility Push or Hot
-Streak - and each goal is a bundle of categories, each category its own way of picking charts. A player can narrow a
-widget to singles or doubles, to a band of levels and to the week's Hardmode charts, and can tell it a chart is not a
-good suggestion so the category stops offering it. This spec owns which charts each goal picks; `/piu suggest` makes
-its picks the same way and has its own spec (see BOT-016), as do the home page that holds the widget - its sizes, its
-mixes and when it reloads (see HOME-009, HOME-019) - the chart details dialog a row opens (see DETAILS-001) and every
-rule a pick reads, each cited where it is used.
+on Phoenix, Phoenix 2, Rise or Rise Arcade. Each widget follows one goal - Title Hunt, Score Push, Fill Gaps,
+Pumbility Push or Hot Streak - and each goal is a bundle of categories, each category its own way of picking charts. A
+player can narrow a widget to singles or doubles, to a band of levels and to the week's Hardmode charts, and can tell
+it a chart is not a good suggestion so the category stops offering it. This spec owns which charts each goal picks;
+`/piu suggest` makes its picks the same way and has its own spec (see BOT-016), as do the home page that holds the
+widget - its sizes, its mixes and when it reloads (see HOME-009, HOME-019) - the chart details dialog a row opens (see
+DETAILS-001) and every rule a pick reads, each cited where it is used.
 
 ## Requirements
 
@@ -39,7 +39,7 @@ settings hold, until the player renames it (see HOME-013).
 A widget's settings MUST be the controls in the table, each shown only for the goals it names and saved with the
 widget, except that Title Hunt MUST be saved with Levels "Any level", every goal but Fill Gaps with Tier list
 difficulty None and Personalized off, every goal but Hot Streak with Hot Streak's four settings at their defaults, and
-"Hardmode charts only" off while Mix is Phoenix. Switching the Goal MUST switch every
+"Hardmode charts only" off while Mix is pinned to a mix other than Phoenix 2. Switching the Goal MUST switch every
 category of the new goal back on. A goal's last category switched on MUST NOT be switched off, and a saved setting
 that switches every category off MUST be read as all of them on.
 
@@ -58,8 +58,8 @@ that switches every category off MUST be read as all of them on.
 | Group by seed chart | on, off | on | Hot Streak |
 | Tier list difficulty | None, Pass Difficulty, Score Difficulty | None | Fill Gaps |
 | Personalized | on, off | off | Fill Gaps, with a Tier list difficulty picked |
-| Hardmode charts only | on, off | off | every goal; greyed with "Hardmode is Phoenix 2 only." while Mix is Phoenix |
-| Mix | Follow current mix, Phoenix, Phoenix 2 | Follow current mix | every goal |
+| Hardmode charts only | on, off | off | every goal; greyed with "Hardmode is Phoenix 2 only." while Mix is pinned to a mix other than Phoenix 2 |
+| Mix | Follow current mix, Phoenix, Phoenix 2, Rise, Rise Arcade | Follow current mix | every goal |
 
 #### Scenario: the last category stays on
 - **GIVEN** PlayerOne's Score Push widget has Push PGs and Revisit Old Scores switched off
@@ -68,9 +68,9 @@ that switches every category off MUST be read as all of them on.
 
 ### Requirement: SUGGEST-003 Each goal and the categories it bundles
 A widget MUST pick charts through its goal's categories in the order of the table, each under the caption the table
-gives it, leaving out the categories the player switched off. On a mix with no difficulty titles (see TITLE-002),
-which Phoenix 2 is, Title Hunt MUST pick through Pumbility Push's category instead, while its settings keep showing
-Title Hunt's own categories.
+gives it, leaving out the categories the player switched off. On a mix with no difficulty titles (see TITLE-002), as
+Phoenix 2, Rise and Rise Arcade are, Title Hunt MUST pick through Pumbility Push's category instead, while its
+settings keep showing Title Hunt's own categories.
 
 | Goal | Its categories, in order | Caption of each |
 |---|---|---|
@@ -97,11 +97,17 @@ A widget MUST suggest for the mix its Mix setting pins, or, following the curren
 ### Requirement: SUGGEST-005 Chart Type narrows every category
 With Chart Type Singles or Doubles, every category MUST pick charts of that type alone, with the counts its own
 requirement gives a chosen type; with All, every category MUST pick from every type its own requirement reaches.
+Doubles, here and in every category, MUST be the mix's own doubles type: half-doubles on Rise.
 
 #### Scenario: Score Push on doubles only
 - **GIVEN** PlayerOne's Score Push widget has Chart Type Doubles
 - **WHEN** it loads
 - **THEN** every chart it lists is a doubles chart
+
+#### Scenario: doubles on Rise
+- **GIVEN** PlayerOne's Score Push widget has Chart Type Doubles and their home page shows Rise
+- **WHEN** it loads
+- **THEN** every chart it lists is a half-double
 
 ### Requirement: SUGGEST-006 Levels replace a category's own band
 With Levels "Any level" no window MUST apply: Revisit Old Scores and Fill Scores keep their own bands (SUGGEST-011,
@@ -147,13 +153,18 @@ below the 990,000 the rung asks for.
 - **THEN** that chart is listed under "Skill Title Charts"
 
 ### Requirement: SUGGEST-009 Push PGs
-Push PGs MUST pick up to six of the player's records, of any chart type, whose score is SSS+ (see PSCALC-002) and
-below 1,000,000, broken or not, highest level first, then closest to 1,000,000.
+Push PGs MUST pick up to six of the player's records, of any chart type, whose score holds the mix's highest letter
+grade (see PSCALC-002) and is below 1,000,000, broken or not, highest level first, then closest to 1,000,000.
 
 #### Scenario: a Perfect Game is not a push
 - **GIVEN** PlayerOne holds an S22 at 1,000,000 and an S22 at 997,000, both SSS+
 - **WHEN** their Score Push widget loads
 - **THEN** Push PGs lists the 997,000 and not the 1,000,000
+
+#### Scenario: a push on Rise
+- **GIVEN** PlayerOne holds a Rise S20 at 991,500, an SSS, and a Rise S20 at 989,900, an SS
+- **WHEN** their Score Push widget loads on Rise
+- **THEN** Push PGs lists the 991,500 and not the 989,900
 
 ### Requirement: SUGGEST-010 Improve Your Top 50
 Improve Your Top 50 MUST pick at random three charts from the 50 Single records the player's Singles competitive level
@@ -174,7 +185,7 @@ player's level, that level being as "Around my level" reads it, and with a windo
 | Step | The relative list |
 |---|---|
 | the player's tier | the player's score on the chart, placed at the cut points of TIERS-007's table - a zero placed like any other score - but against the mean and the sample standard deviation of their scores on the folder's charts, broken ones included |
-| the folder's tier | the chart's tier on the stored Scores list, or on the Official Scores list at level 24 and above (see CTIER-001); a chart with no tier there is left off the relative list |
+| the folder's tier | the chart's tier on the stored Scores list, or, on Phoenix and Phoenix 2, on the Official Scores list at level 24 and above (see CTIER-001); a chart with no tier there is left off the relative list |
 | Very Hard | the player's tier two tiers harder than the folder's |
 | 1+ Level Harder | the player's tier three or more tiers harder than the folder's |
 

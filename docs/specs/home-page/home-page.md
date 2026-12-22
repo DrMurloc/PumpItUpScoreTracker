@@ -68,7 +68,7 @@ pressed (see HOME-009).
 #### Scenario: a first page on Rise
 - **GIVEN** PlayerTwo is signed in with no pages and Rise is the mix in view
 - **WHEN** they press `Create`
-- **THEN** the page holds Account Stats, Import Scores, Daily Step, Highlights feed, By-Level Breakdown and Weekly Charts, in that order
+- **THEN** the page holds all eight widgets, in the table's order
 
 #### Scenario: a first page on XX
 - **GIVEN** PlayerThree is signed in with no pages and XX is the mix in view
@@ -162,14 +162,14 @@ size listed for a type is its default.
 
 | Type | Name | Heading | Sizes | Mixes | Add Widgets cards |
 |---|---|---|---|---|---|
-| `competitive-level` | Competitive Level | Progress | 2x2, 3x2, 3x3 | Phoenix, Phoenix 2 | Competitive Level |
+| `competitive-level` | Competitive Level | Progress | 2x2, 3x2, 3x3 | Phoenix, Phoenix 2, Rise, Rise Arcade | Competitive Level |
 | `pumbility` | Account Stats | Progress | 1x2, 1x1, 1x3 | every mix with PUMBILITY: Phoenix, Phoenix 2, Rise, Rise Arcade | Account Stats |
-| `folder-levels` | Folder Levels | Progress | 2x2, 1x1, 2x1, 2x3 | Phoenix, Phoenix 2 | Folder Levels |
+| `folder-levels` | Folder Levels | Progress | 2x2, 1x1, 2x1, 2x3 | Phoenix, Phoenix 2, Rise, Rise Arcade | Folder Levels |
 | `by-level-breakdown` | By-Level Breakdown | Progress | 2x2, 3x2, 4x2 | every mix | Score Distribution, Singles vs Doubles, Grade Distribution, Plate Distribution, Clear Progress, Clear Progress by Grade, Co-Op Completion |
 | `weekly-challenge` | Weekly Charts | Compete | 1x1, 2x1, 1x2 | Phoenix, Phoenix 2, Rise, Rise Arcade | Weekly Charts |
 | `community-highlights` | Highlights feed | Compete | 2x2, 1x2, 2x1, 3x1, 4x1, 1x3 | Phoenix, Phoenix 2, Rise, Rise Arcade | Highlights feed, Rivals feed |
 | `daily-step` | Daily Step | Compete | 1x1, 1x2, 1x3 | Phoenix, Phoenix 2, Rise, Rise Arcade | Daily Step |
-| `suggested-charts` | Suggested Charts | Play | 1x2, 1x3, 2x1, 3x1, 4x1, 2x2 | Phoenix, Phoenix 2 | Suggested · Title Hunt, Suggested · Score Push, Suggested · Fill Gaps, Suggested · Pumbility Push, Suggested · Hot Streak |
+| `suggested-charts` | Suggested Charts | Play | 1x2, 1x3, 2x1, 3x1, 4x1, 2x2 | Phoenix, Phoenix 2, Rise, Rise Arcade | Suggested · Title Hunt, Suggested · Score Push, Suggested · Fill Gaps, Suggested · Pumbility Push, Suggested · Hot Streak |
 | `quick-record` | Quick Record | Play | 1x1 | every mix | Quick Record |
 | `import-scores` | Import Scores | Utility | 1x1 | every mix | Import Scores |
 
