@@ -113,9 +113,10 @@ MUST become the default, and the default page MUST then be shown.
 
 ### Requirement: HOME-006 The mix a page shows
 A page MUST show the mix its settings name, or the mix in view when it follows the current mix (see CURMIX-005), for
-every widget on it, for the widgets the Add Widgets panel offers, for each widget's settings and for the chart details
-dialog a widget opens (see DETAILS-002); a widget whose own settings name a mix MUST show that mix instead, as its own
-spec says, and the page's mix MUST still decide whether the widget can render (see HOME-012).
+every widget on it, for the widgets the Add Widgets panel offers and for each widget's settings; a widget whose own
+settings name a mix MUST show that mix instead, as its own spec says, and the page's mix MUST still decide whether the
+widget can render (see HOME-012). The chart details dialog a widget opens MUST show the chart on the chart's own mix,
+which is the widget's pinned mix when it has one (see DETAILS-002).
 
 #### Scenario: a page pinned to Phoenix 2
 - **GIVEN** PlayerOne's "Doubles" page names Phoenix 2 as its mix and holds a Weekly Charts widget naming no mix of its own, and Phoenix is the mix in view
