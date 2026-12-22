@@ -18,7 +18,8 @@ mode is not described here.
 ### Requirement: GHOST-001 A chart is a ghost on one mix at a time
 The catalog MUST say, for each mix that holds a chart, whether the chart is a ghost there, and a chart that is a ghost
 on one mix MUST NOT be one on another unless that mix says so too. In every other way a ghost chart MUST be a chart of
-its mix like any other: it has a song, a type, a level, a note count and the version it was added in (see CATALOG-005).
+its mix like any other: it has a song, a type and a level, and a note count and the version it was added in where the
+catalog knows them (see CATALOG-005).
 
 #### Scenario: a ghost on one mix, ordinary on another
 - **GIVEN** a half-double that Rise holds as an ordinary chart and another mix holds as a ghost

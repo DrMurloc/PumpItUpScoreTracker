@@ -185,9 +185,9 @@ reading every part MUST count the rows that reading adds (see SUPPL-002).
 - **THEN** the rank change is 15
 
 #### Scenario: a debut on the PUMBILITY board
-- **GIVEN** last week's combined Phoenix 2 PUMBILITY board held 1,000 rows without BOARDNEW#3, who is 900th this week
+- **GIVEN** last week's combined Phoenix 2 PUMBILITY board held 7,000 rows without BOARDNEW#3, who is 900th this week
 - **WHEN** their profile on Phoenix 2 is read
-- **THEN** the rank change is 101
+- **THEN** the rank change is 6101
 
 ### Requirement: OPLAYER-009 Who the Players page opens on, and the player search
 `/OfficialLeaderboards/Players` MUST open on the tag its `player` parameter names; with none, on the tag linked to a

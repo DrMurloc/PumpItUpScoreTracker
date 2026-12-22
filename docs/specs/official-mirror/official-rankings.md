@@ -77,9 +77,9 @@ nothing when the place did not change or there is no earlier place.
 | no earlier sealed week, or a board with no rows that week | none |
 
 #### Scenario: arriving on the board
-- **GIVEN** last week's Phoenix 2 combined board held 1,000 rows and BoardPlayerOne was not among them
+- **GIVEN** last week's Phoenix 2 combined board held 7,000 rows and BoardPlayerOne was not among them
 - **WHEN** this week's board places BoardPlayerOne 42nd
-- **THEN** their row reads 42 with ▲959
+- **THEN** their row reads 42 with ▲6959
 
 ### Requirement: RANKINGS-005 The CO-OP board is computed from the co-op chart boards
 The `CoOp` board MUST rank the players of the mirrored co-op chart boards in the last sealed week by the sum, over every
