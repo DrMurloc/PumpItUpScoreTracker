@@ -725,7 +725,7 @@
     <value>좋아요</value>
   </data>
   <data name="Add to ToDo" xml:space="preserve">
-    <value>목표 목록에 추가</value>
+    <value>ToDo 목록에 추가</value>
   </data>
   <data name="Add to ToDo List" xml:space="preserve">
     <value>ToDo 목록에 추가</value>
@@ -767,7 +767,7 @@
     <value>베이스를 곱하기 전에 등급 배율에 더해집니다. Perfect Game은 1,000,000이 필요합니다.</value>
   </data>
   <data name="Added to ToDo List!" xml:space="preserve">
-    <value>목표 목록에 추가됨!</value>
+    <value>ToDo 목록에 추가됨!</value>
   </data>
   <data name="added to your PUMBILITY" xml:space="preserve">
     <value>PUMBILITY에 추가</value>
@@ -8024,7 +8024,7 @@
     <value>댓글 삭제</value>
   </data>
   <data name="Remove from ToDo" xml:space="preserve">
-    <value>목표 목록에서 빼기</value>
+    <value>ToDo 목록에서 빼기</value>
   </data>
   <data name="Remove from ToDo List" xml:space="preserve">
     <value>ToDo 목록에서 제거</value>
@@ -8057,7 +8057,7 @@
     <value>즐겨찾기에서 제거됨!</value>
   </data>
   <data name="Removed from ToDo List!" xml:space="preserve">
-    <value>목표 목록에서 제거됨!</value>
+    <value>ToDo 목록에서 제거됨!</value>
   </data>
   <data name="Removed the {0} community feed from this channel." xml:space="preserve">
     <value>이 채널에서 {0} 커뮤니티 피드를 해제했습니다.</value>
