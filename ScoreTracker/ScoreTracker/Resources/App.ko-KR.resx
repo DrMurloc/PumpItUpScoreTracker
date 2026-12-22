@@ -10646,7 +10646,7 @@
     <value>미클리어</value>
   </data>
   <data name="Unpassed ToDos" xml:space="preserve">
-    <value>{0}레벨 {1}채보에 '목표'로 표시된 것 중 아직 브레이크 오프가 있습니다.</value>
+    <value>레벨 {1} 채보 중 ToDo로 표시했지만 아직 클리어하지 못한 채보가 {0}개 있습니다.</value>
   </data>
   <data name="Unplayed" xml:space="preserve">
     <value>미플레이</value>
