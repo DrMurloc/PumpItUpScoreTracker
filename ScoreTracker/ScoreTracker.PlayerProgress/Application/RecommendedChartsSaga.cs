@@ -124,8 +124,41 @@ namespace ScoreTracker.PlayerProgress.Application
             if (request.Categories?.Contains(RecommendationCategory.HotStreak) == true)
                 result = result.Concat(await GetHotStreakCharts(mix, feedback, chartType, charts,
                     request.HotStreak ?? new HotStreakOptions(), scores, cancellationToken));
+            if (request.Categories?.Contains(RecommendationCategory.ToDo) == true)
+                result = result.Concat(await GetToDoCharts(chartType, scores, charts, window, eligible,
+                    request.IncludePassed, cancellationToken));
             if (hardmodeOnly != null) result = result.Where(r => hardmodeOnly.Contains(r.ChartId));
             return result.ToArray();
+        }
+
+        private const int ToDoShown = 12;
+
+        private async Task<IEnumerable<ChartRecommendation>> GetToDoCharts(ChartType? chartType,
+            RecordedPhoenixScore[] scores, IDictionary<Guid, Chart> charts, Func<Chart, bool>? window,
+            Func<Chart, bool>? eligible, bool includePassed, CancellationToken cancellationToken)
+        {
+            var passed = scores.Where(s => !s.IsBroken).Select(s => s.ChartId).ToHashSet();
+            var pool = (await _chartList.GetSavedChartsByUser(_currentUser.User.Id, cancellationToken))
+                .Where(s => s.ListType == ChartListType.ToDo)
+                .Select(s => s.ChartId)
+                .Distinct()
+                .Where(charts.ContainsKey)
+                .Select(id => charts[id])
+                .Where(c => includePassed || !passed.Contains(c.Id))
+                .Where(c => chartType == null || c.Type == chartType)
+                .Where(c => window == null || window(c))
+                .Where(c => eligible == null || eligible(c))
+                .ToArray();
+            return pool
+                .OrderBy(c => passed.Contains(c.Id))
+                .ThenBy(_ => _random.Next(int.MaxValue))
+                .Take(ToDoShown)
+                .OrderBy(c => passed.Contains(c.Id))
+                .ThenByDescending(c => (int)c.Level)
+                .ThenBy(c => c.Song.Name.ToString(), StringComparer.OrdinalIgnoreCase)
+                .ThenBy(c => c.Type)
+                .Select(c => new ChartRecommendation(RecommendationCategories.ToDo, c.Id,
+                    "Charts from your To Do list.", DrawnFromMore: pool.Length > ToDoShown));
         }
 
         private async Task<IEnumerable<ChartRecommendation>> GetHotStreakCharts(MixEnum mix,

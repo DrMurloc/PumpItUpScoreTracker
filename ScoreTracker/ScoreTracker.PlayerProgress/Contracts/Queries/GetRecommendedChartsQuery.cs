@@ -10,7 +10,8 @@ namespace ScoreTracker.PlayerProgress.Contracts.Queries
             IReadOnlySet<RecommendationCategory>? Categories = null,
             RecommendationLevelWindow? LevelWindow = null,
             HotStreakOptions? HotStreak = null,
-            bool HardmodeOnly = false)
+            bool HardmodeOnly = false,
+            bool IncludePassed = false)
         : IQuery<IEnumerable<ChartRecommendation>>
     {
     }

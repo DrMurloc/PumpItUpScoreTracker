@@ -137,6 +137,27 @@ public sealed class GhostChartTests : IAsyncLifetime
         Assert.All(suggested, s => Assert.Equal(_ordinary, s.ChartId));
     }
 
+    [Fact]
+    [Trait("Verifies", "GHOST-002")]
+    [Trait("Verifies", "SUGGEST-025")]
+    public async Task AMarkedChartIsToDoOnTheMixThatHoldsItUntilPassedThereAndNeverWhereItIsAGhost()
+    {
+        await _seed.AddToMixAsync(_ghost, MixIds.For(MixEnum.Rise), 23);
+        await using var services = Services();
+        foreach (var chartId in new[] { _ordinary, _ghost })
+            await services.GetRequiredService<IChartListRepository>()
+                .SaveChart(_userId, ChartListType.ToDo, chartId, CancellationToken.None);
+
+        async Task<IEnumerable<Guid>> ToDo(MixEnum mix, bool includePassed) =>
+            (await services.GetRequiredService<IMediator>().Send(new GetRecommendedChartsQuery(ChartType: null,
+                LevelOffset: 0, mix, new HashSet<RecommendationCategory> { RecommendationCategory.ToDo },
+                IncludePassed: includePassed))).Select(s => s.ChartId);
+
+        Assert.Empty(await ToDo(MixEnum.Phoenix, includePassed: false));
+        Assert.Equal(new[] { _ordinary }, await ToDo(MixEnum.Phoenix, includePassed: true));
+        Assert.Equal(new[] { _ghost }, await ToDo(MixEnum.Rise, includePassed: false));
+    }
+
     private ServiceProvider Services()
     {
         var player = new User(_userId, "PlayerOne", true, null, new Uri("https://example.invalid/avatar.png"), null);

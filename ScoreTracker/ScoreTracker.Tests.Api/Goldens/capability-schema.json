@@ -585,7 +585,8 @@
                 "FillScores",
                 "WeeklyCharts",
                 "PushPumbility",
-                "HotStreak"
+                "HotStreak",
+                "ToDo"
               ]
             },
             "nullable": true
