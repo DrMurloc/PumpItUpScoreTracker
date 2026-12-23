@@ -133,8 +133,8 @@ public sealed class PlayerFactsTests
     [Trait("Verifies", "NUMBERS-015")]
     public void TheRarestPassIsTheChartFewestHaveAndTheHigherLevelOnATie()
     {
+        Record(S20, 900_000, day: 1);
         Record(D22, 900_000);
-        Record(S20, 900_000);
         Record(S18, 990_000, isBroken: true);
         _publicPasses[D22.Id] = 3;
         _publicPasses[S20.Id] = 3;
