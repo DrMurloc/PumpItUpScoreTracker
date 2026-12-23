@@ -1,5 +1,6 @@
 using System.Net;
 using System.Xml.Linq;
+using Microsoft.AspNetCore.WebUtilities;
 using ScoreTracker.Tests.E2E.Support;
 
 namespace ScoreTracker.Tests.E2E;
@@ -220,6 +221,36 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
         Assert.Contains("\"name\":\"PIU Scores\"", body);
         Assert.Contains("property=\"og:site_name\"", body);
         Assert.Contains("data-nosnippet", body);
+    }
+
+    [Theory]
+    [InlineData("Discord", "access_denied", "Cancelled", "You're not signed in.")]
+    [InlineData("Google", "access_denied", "Cancelled", "You're not signed in.")]
+    [InlineData("Facebook", "access_denied", "Cancelled", "You're not signed in.")]
+    [InlineData("Google", "server_error", "Failed", "That sign-in didn't work. Try again.")]
+    [Trait("Verifies", "SIGNIN-013")]
+    [Trait("Verifies", "WELCOME-004")]
+    public async Task ASignInThatEndsAtTheProviderComesBackToTheSignInCardSayingSo(string provider, string error,
+        string result, string message)
+    {
+        using var handler = new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false };
+        using var client = new HttpClient(handler) { BaseAddress = new Uri(_fixture.BaseUrl) };
+
+        var sent = await client.GetAsync($"/Login/{provider}?returnUrl=%2FCommunityTools");
+        var asked = QueryHelpers.ParseQuery(sent.Headers.Location!.Query);
+        using var answer = new HttpRequestMessage(HttpMethod.Get,
+            $"{asked["redirect_uri"]}?error={error}&state={Uri.EscapeDataString(asked["state"].ToString())}");
+        answer.Headers.Add("Cookie", Assert.Single(sent.Headers.GetValues("Set-Cookie")).Split(';')[0]);
+
+        var back = await client.SendAsync(answer);
+
+        Assert.Equal(HttpStatusCode.Redirect, back.StatusCode);
+        Assert.Equal($"/Login?signInResult={result}&returnUrl=%2FCommunityTools", back.Headers.Location!.ToString());
+        Assert.DoesNotContain(back.Headers.GetValues("Set-Cookie"), c => c.Contains("Authentication="));
+
+        var body = WebUtility.HtmlDecode(await client.GetStringAsync(back.Headers.Location));
+        Assert.Contains(message, body);
+        Assert.Contains("href=\"/Login/Discord?returnUrl=%2FCommunityTools\"", body);
     }
 
     [Theory]

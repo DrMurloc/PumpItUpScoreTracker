@@ -9656,6 +9656,9 @@
   <data name="That session was undone, so it no longer exists. Showing your most recent one instead." xml:space="preserve">
     <value>Orgab blub allo. Murlo bulo orgab.</value>
   </data>
+  <data name="That sign-in didn't work. Try again." xml:space="preserve">
+    <value>Blubgrrgl mrpmurp-mrp mrglblgrl murmgl. Lurg morgro.</value>
+  </data>
   <data name="The arc" xml:space="preserve">
     <value>Mrp gl</value>
   </data>
@@ -11648,6 +11651,9 @@
   </data>
   <data name="You're in! This tournament is now available on the randomizer." xml:space="preserve">
     <value>Blub arg gropmur! Blu mrllrlrlrlgl arg bam blargromrp ap gl rmrgmrml.</value>
+  </data>
+  <data name="You're not signed in." xml:space="preserve">
+    <value>Grglargl murm blarggrorp mrp.</value>
   </data>
   <data name="You're set up" xml:space="preserve">
     <value>Bloop am olo</value>

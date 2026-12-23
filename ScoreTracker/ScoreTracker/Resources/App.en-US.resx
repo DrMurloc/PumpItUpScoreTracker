@@ -9656,6 +9656,9 @@
   <data name="That session was undone, so it no longer exists. Showing your most recent one instead." xml:space="preserve">
     <value>That session was undone, so it no longer exists. Showing your most recent one instead.</value>
   </data>
+  <data name="That sign-in didn't work. Try again." xml:space="preserve">
+    <value>That sign-in didn't work. Try again.</value>
+  </data>
   <data name="The arc" xml:space="preserve">
     <value>The arc</value>
   </data>
@@ -11648,6 +11651,9 @@
   </data>
   <data name="You're in! This tournament is now available on the randomizer." xml:space="preserve">
     <value>You're in! This tournament is now available on the randomizer.</value>
+  </data>
+  <data name="You're not signed in." xml:space="preserve">
+    <value>You're not signed in.</value>
   </data>
   <data name="You're set up" xml:space="preserve">
     <value>You're set up</value>

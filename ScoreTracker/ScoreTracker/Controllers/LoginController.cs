@@ -73,13 +73,6 @@ public sealed class LoginController : Controller
         return properties;
     }
 
-    private string? ReturnUrlOf(AuthenticateResult result)
-    {
-        string? returnUrl = null;
-        result.Ticket?.Properties.Items.TryGetValue(SignInReturnUrl.QueryKey, out returnUrl);
-        return SignInReturnUrl.Sanitize(returnUrl);
-    }
-
     [HttpGet("{providerName}/Callback")]
     public async Task<IActionResult> ExternalCallback([FromRoute] string providerName)
     {
@@ -89,7 +82,7 @@ public sealed class LoginController : Controller
 
         if (authenticateResult.Principal == null) return BadRequest("Principal was missing");
 
-        var returnUrl = ReturnUrlOf(authenticateResult);
+        var returnUrl = SignInReturnUrl.Of(authenticateResult.Ticket?.Properties);
 
         var principal = authenticateResult.Principal;
 
@@ -216,7 +209,7 @@ public sealed class LoginController : Controller
         if (authenticateResult.Principal == null) return BadRequest("Principal was missing");
 
         var id = authenticateResult.Principal.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "";
-        var returnUrl = ReturnUrlOf(authenticateResult);
+        var returnUrl = SignInReturnUrl.Of(authenticateResult.Ticket?.Properties);
 
         await HttpContext.SignOutAsync("ExternalAuthentication");
 

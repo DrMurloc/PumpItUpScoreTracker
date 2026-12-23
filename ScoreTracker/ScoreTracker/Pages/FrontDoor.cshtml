@@ -2,6 +2,7 @@
 @using System.Globalization
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.Web.Pages
+@using ScoreTracker.Web.Security
 @using ScoreTracker.Web.Services.Theming
 @model ScoreTracker.Web.Pages.FrontDoorModel
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
@@ -84,6 +85,14 @@
     <div class="hero-signin" id="signin" data-nosnippet>
         <div class="signin">
             <h2>@L["Sign in"]</h2>
+            @if (Model.ExternalSignInResult == ExternalSignIn.Cancelled)
+            {
+                <p class="signin-note" role="status">@L["You're not signed in."]</p>
+            }
+            else if (Model.ExternalSignInResult == ExternalSignIn.Failed)
+            {
+                <p class="signin-note" role="alert">@L["That sign-in didn't work. Try again."]</p>
+            }
             <p class="new-here">@L["New here? Signing in creates your account automatically — no forms, no site password."]</p>
 
             <div class="provider-stack">

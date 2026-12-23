@@ -9655,6 +9655,9 @@
   <data name="That session was undone, so it no longer exists. Showing your most recent one instead." xml:space="preserve">
     <value>Cette session a été annulée et n'existe plus. Voici la plus récente à la place.</value>
   </data>
+  <data name="That sign-in didn't work. Try again." xml:space="preserve">
+    <value>Cette connexion n'a pas abouti. Réessayez.</value>
+  </data>
   <data name="The arc" xml:space="preserve">
     <value>L&apos;arc</value>
   </data>
@@ -11647,6 +11650,9 @@
   </data>
   <data name="You're in! This tournament is now available on the randomizer." xml:space="preserve">
     <value>Vous y êtes ! Ce tournoi est maintenant disponible dans le Randomizer de Chart.</value>
+  </data>
+  <data name="You're not signed in." xml:space="preserve">
+    <value>Vous n'êtes pas connecté.</value>
   </data>
   <data name="You're set up" xml:space="preserve">
     <value>Tout est prêt</value>

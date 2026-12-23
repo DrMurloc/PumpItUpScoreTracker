@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authentication;
+
 namespace ScoreTracker.Web.Services;
 
 public static class SignInReturnUrl
@@ -15,6 +17,13 @@ public static class SignInReturnUrl
                                     || path.StartsWith(p + "/", StringComparison.OrdinalIgnoreCase))
             ? null
             : url;
+    }
+
+    public static string? Of(AuthenticationProperties? properties)
+    {
+        string? url = null;
+        properties?.Items.TryGetValue(QueryKey, out url);
+        return Sanitize(url);
     }
 
     public static string Append(string path, string? returnUrl)

@@ -148,24 +148,7 @@ builder.Services.AddAuthentication("DefaultAuthentication")
         o.SlidingExpiration = false;
         o.ExpireTimeSpan = TimeSpan.FromMinutes(15);
     })
-    .AddDiscord("Discord", o =>
-    {
-        o.ClientId = discordConfig.ClientId;
-        o.ClientSecret = discordConfig.ClientSecret;
-        o.SignInScheme = "ExternalAuthentication";
-    })
-    .AddGoogle("Google", o =>
-    {
-        o.ClientId = googleConfig.ClientId;
-        o.ClientSecret = googleConfig.ClientSecret;
-        o.SignInScheme = "ExternalAuthentication";
-    })
-    .AddFacebook("Facebook", o =>
-    {
-        o.AppId = facebookConfig.AppId;
-        o.AppSecret = facebookConfig.AppSecret;
-        o.SignInScheme = "ExternalAuthentication";
-    })
+    .AddExternalSignIn(discordConfig!, googleConfig!, facebookConfig!)
     .AddScheme<AuthenticationSchemeOptions, ApiTokenAuthenticationScheme>("ApiToken", o => { })
     .AddScheme<AuthenticationSchemeOptions, ToolKeyAuthenticationScheme>(
         ToolKeyAuthenticationScheme.SchemeName, o => { });

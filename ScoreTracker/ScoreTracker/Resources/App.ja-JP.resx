@@ -9656,6 +9656,9 @@
   <data name="That session was undone, so it no longer exists. Showing your most recent one instead." xml:space="preserve">
     <value>そのセッションは取り消され、存在しません。最新のセッションを表示しています。</value>
   </data>
+  <data name="That sign-in didn't work. Try again." xml:space="preserve">
+    <value>ログインできませんでした。もう一度お試しください。</value>
+  </data>
   <data name="The arc" xml:space="preserve">
     <value>あなたの軌跡</value>
   </data>
@@ -11648,6 +11651,9 @@
   </data>
   <data name="You're in! This tournament is now available on the randomizer." xml:space="preserve">
     <value>参加しました！譜面くじ引きでこの大会を使えるようになりました。</value>
+  </data>
+  <data name="You're not signed in." xml:space="preserve">
+    <value>ログインしていません。</value>
   </data>
   <data name="You're set up" xml:space="preserve">
     <value>準備できました</value>

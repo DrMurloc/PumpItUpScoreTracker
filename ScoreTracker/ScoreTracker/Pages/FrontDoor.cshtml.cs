@@ -14,6 +14,7 @@ using ScoreTracker.ScoreLedger.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Web.Configuration;
+using ScoreTracker.Web.Security;
 using ScoreTracker.Web.Services;
 using ScoreTracker.WeeklyChallenge.Contracts.Queries;
 
@@ -56,6 +57,8 @@ public sealed class FrontDoorModel : PageModel
 
     public string? ReturnUrl { get; private set; }
 
+    public string? ExternalSignInResult { get; private set; }
+
     public string SignInHref(string path)
     {
         return SignInReturnUrl.Append(path, ReturnUrl);
@@ -69,6 +72,8 @@ public sealed class FrontDoorModel : PageModel
     {
         ReturnUrl = SignInReturnUrl.Sanitize(Request.Query[SignInReturnUrl.QueryKey]);
         if (User.Identity?.IsAuthenticated == true) return LocalRedirect(ReturnUrl ?? "/");
+
+        ExternalSignInResult = Request.Query[ExternalSignIn.ResultKey];
 
         if (_devAuth.Value.Enabled &&
             !(await _mediator.Send(new GetChartsQuery(MixEnum.Phoenix), cancellationToken)).Any())

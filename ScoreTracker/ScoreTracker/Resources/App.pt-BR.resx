@@ -9598,6 +9598,9 @@
   <data name="That session was undone, so it no longer exists. Showing your most recent one instead." xml:space="preserve">
     <value>Essa sessão foi desfeita e não existe mais. Mostrando a mais recente.</value>
   </data>
+  <data name="That sign-in didn't work. Try again." xml:space="preserve">
+    <value>Esse login não funcionou. Tente novamente.</value>
+  </data>
   <data name="The arc" xml:space="preserve">
     <value>O arco</value>
   </data>
@@ -11580,6 +11583,9 @@
   </data>
   <data name="You're in! This tournament is now available on the randomizer." xml:space="preserve">
     <value>Você entrou! Este campeonato já está disponível no Sorteador de charts.</value>
+  </data>
+  <data name="You're not signed in." xml:space="preserve">
+    <value>Você não fez login.</value>
   </data>
   <data name="You're set up" xml:space="preserve">
     <value>Tudo pronto</value>

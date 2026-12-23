@@ -126,6 +126,13 @@ body.front-door {
 .front-door .signin .new-here {
     font-size: 14px; color: var(--mix-ink-muted); margin: 0 0 20px;
 }
+.front-door .signin-note {
+    border-left: 3px solid var(--mix-primary);
+    background: var(--mix-surface-muted);
+    border-radius: 6px; padding: 9px 12px;
+    font-size: 14.5px; font-weight: 600;
+    margin: 10px 0 14px;
+}
 .front-door .provider-stack { display: flex; flex-direction: column; gap: 10px; }
 .front-door .btn {
     display: flex; align-items: center; gap: 12px;
