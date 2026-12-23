@@ -587,6 +587,31 @@ public sealed class LeaderboardHubSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RANKINGS-013")]
+    [Trait("Verifies", "RANKINGS-014")]
+    [Trait("Verifies", "RANKINGS-015")]
+    public async Task ABoardAFewNamesShortIsFullEverywhereItIsAskedAbout()
+    {
+        var f = Arrange(Run(2, Week2), Run(1, Week1));
+        WithWeek(f, 1, PumbilityBoard(6990, 19900m), PumbilityBoard(7000, 17900m, "PUMBILITY Singles"));
+        WithWeek(f, 2, PumbilityBoard(6998, 20000m), PumbilityBoard(6997, 18000m, "PUMBILITY Singles"),
+            PumbilityBoard(6989, 17000m, "PUMBILITY Doubles"));
+        WithEntryBars(f, MixEnum.Phoenix2, "PUMBILITY", 7000, (1, Week1, 12910m, 6990), (2, Week2, 13002m, 6998));
+
+        var result = await f.Saga.Handle(new GetWhatItTakesQuery(MixEnum.Phoenix2), CancellationToken.None);
+
+        Assert.True(result.BoardFull);
+        Assert.Equal(6998, result.BoardCount);
+        Assert.Equal((7000, 13002m, 92m), (result.Entry!.Rank, result.Entry.Value, result.Entry.WeekDelta));
+        Assert.Equal(result.Entry, result.Tiers[0]);
+        Assert.Equal(new (string, bool, decimal?, decimal?)[]
+        {
+            ("All", true, 13002m, 92m), ("Singles", true, 11003m, 103m), ("Doubles", false, null, null)
+        }, result.Boards.Select(b => (b.Type, b.BoardFull, b.EntryValue, b.WeekDelta)));
+        Assert.Equal(new[] { 12910m, 13002m }, result.History.Select(h => h.Value));
+    }
+
+    [Fact]
     [Trait("Verifies", "RANKINGS-014")]
     [Trait("Verifies", "RANKINGS-016")]
     public async Task WhatItTakesOnAnUnfullBoardHasNoEntryButStillLaddersWhatExists()

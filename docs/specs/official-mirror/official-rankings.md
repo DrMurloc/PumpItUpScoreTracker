@@ -240,11 +240,12 @@ order, only the boards the last sealed week holds, and only when it holds more t
 ### Requirement: RANKINGS-013 A tier's cutline, and the level of charts it takes
 A tier MUST be a rank on the ladder in the table, its cutline the PUMBILITY of the board's row at that position, rows
 counted in place order so tied places still fill one position each. A tier MUST exist only where the board reaches its
-rank. For each of the grades AAA, S, SS and SSS the tier MUST give the lowest level at which fifty charts, each scored
-at the lowest score of that grade on the mix (see PSCALC-002) with a Superb Game, are worth the cutline between them,
-priced as singles on the `All` and `Singles` boards and as doubles on `Doubles`; where no level reaches it, the tier
-MUST give none. A tier's week change MUST be its cutline less the same rank's cutline in the sealed week before, and
-none when that week's board did not reach the rank.
+rank, except the first, the mix's last place: it MUST exist where the board is full, with the entry bar as its cutline
+(see RANKINGS-014). For each of the grades AAA, S, SS and SSS the tier MUST give the lowest level at which fifty charts,
+each scored at the lowest score of that grade on the mix (see PSCALC-002) with a Superb Game, are worth the cutline
+between them, priced as singles on the `All` and `Singles` boards and as doubles on `Doubles`; where no level reaches
+it, the tier MUST give none. A tier's week change MUST be its cutline less the same rank's cutline in the sealed week
+before, and none when that week had no such tier.
 
 | Ranks on the ladder |
 |---|
@@ -260,18 +261,26 @@ none when that week's board did not reach the rank.
 
 ### Requirement: RANKINGS-014 The entry bar
 A board MUST be full when it holds every place its mix's ranking goes down to, 7,000 on Phoenix 2 and 1,000 on Phoenix,
-and its entry bar MUST be the cutline of the last of them. With the board full, the page MUST lead with "To get on the
-board · #7000", #1000 on Phoenix, the entry bar to two decimals, its week change when it rose
-(see RATING-015), the caption "50 charts at, SG plates assumed" and the level the bar takes at each of AAA, S, SS and
-SSS; with the board not full it MUST say "The board isn't full - any top 50 gets you on it." and the board's row count
-out of its mix's 7000 or 1000. Beside the `Board` picker the page MUST list the "entry cutlines" of every board the week holds - All,
-Singles, Doubles - each as its entry bar to two decimals, or "not full", and its week change when it rose.
+or is at most ten rows short of them, because the ranking moves while the weekly import reads it and a name or two can
+be missed. Its entry bar MUST be the PUMBILITY of the row in the last of those places, or of the board's last row when
+it is short of it. With the board full, the page MUST lead with "To get on the board · #7000", #1000 on Phoenix, the
+entry bar to two decimals, its week change when it rose (see RATING-015), the caption "50 charts at, SG plates assumed"
+and the level the bar takes at each of AAA, S, SS and SSS; with the board not full it MUST say "The board isn't full -
+any top 50 gets you on it." and the board's row count out of its mix's 7000 or 1000. Beside the `Board` picker the page
+MUST list the "entry cutlines" of every board the week holds - All, Singles, Doubles - each as its entry bar to two
+decimals, or "not full", and its week change when it rose.
 
 #### Scenario: a board short of its last place
 - **GIVEN** the last sealed Phoenix 2 Singles board holds 5,480 rows
 - **WHEN** a visitor picks `Singles` on What It Takes
 - **THEN** the page says "The board isn't full - any top 50 gets you on it. (5480 / 7000)"
 - **AND** the entry cutlines read Singles "not full"
+
+#### Scenario: a full ranking with two names missing
+- **GIVEN** the last sealed Phoenix 2 combined board holds 6,998 rows, the last of them at 13,002.00
+- **WHEN** a visitor opens What It Takes with Phoenix 2 in view
+- **THEN** the page leads with "To get on the board · #7000" and 13,002.00
+- **AND** the entry cutlines read All 13,002.00
 
 #### Scenario: Phoenix's shorter ranking
 - **GIVEN** the last sealed Phoenix combined board holds 1,000 rows
