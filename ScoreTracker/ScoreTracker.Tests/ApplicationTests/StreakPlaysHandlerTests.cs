@@ -63,7 +63,7 @@ public sealed class StreakPlaysHandlerTests
     }
 
     private StoredScores Stored => new(Array.Empty<RecordedPhoenixScore>(), _plays, Array.Empty<ScoreJournalEntry>(),
-        new HashSet<Guid>());
+        Array.Empty<PassOutsidePlays>());
 
     private void SignIn(User viewer)
     {
@@ -86,7 +86,7 @@ public sealed class StreakPlaysHandlerTests
         Assert.Equal(Enumerable.Range(997_000, 12).Concat(Enumerable.Range(998_000, 3)), plays.Select(p => (int)p.Score));
         Assert.All(plays, p => Assert.Equal(D22.Id, p.ChartId));
         var counted = PlayerNumbers.WorkOut(Stored, new ChallengeEntries(Array.Empty<WeekEntry>(), Array.Empty<DayEntry>()),
-            new MixFacts(MixEnum.Phoenix2, new[] { D22, S12 }, Array.Empty<HoldTickChartStat>(), new[] { Limbo }));
+            Array.Empty<RecordedPhoenixScore>(), new MixFacts(MixEnum.Phoenix2, new[] { D22, S12 }, Array.Empty<HoldTickChartStat>(), new[] { Limbo }));
         Assert.Equal(plays.Count, counted.Single(n => n.Kind == PlayerNumberKind.LongestStreak).Value);
     }
 

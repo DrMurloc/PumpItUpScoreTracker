@@ -61,7 +61,7 @@ internal sealed class MixStandingsReader(
             .ToDictionary(r => r.Ratings.UserId, r => PlayerFiguresOf.Ratings(mix, r.Ratings, r.Hardmode,
                 counted[r.Ratings.UserId], perfectGameOnEachCoOp));
         return rated.Keys.Union(counted.Select(player => player.Key))
-            .ToDictionary(id => id, id => rated.GetValueOrDefault(id) ?? PlayerFiguresOf.NumbersAlone(counted[id]));
+            .ToDictionary(id => id, id => rated.GetValueOrDefault(id) ?? PlayerFiguresOf.NumbersAlone(mix, counted[id]));
     }
 
     private async Task<IReadOnlyDictionary<Guid, PlayerFigures>> FromLegacyScores(MixEnum mix,

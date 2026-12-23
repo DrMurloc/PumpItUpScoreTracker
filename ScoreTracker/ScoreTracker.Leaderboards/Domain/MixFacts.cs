@@ -13,12 +13,14 @@ internal sealed class MixFacts
     private readonly double _averageShare;
     private readonly IReadOnlyDictionary<int, double> _levelShares;
     private readonly IReadOnlySet<(Guid ChartId, DateOnly Day)> _limboCharts;
+    private readonly IReadOnlyDictionary<Guid, int>? _publicPasses;
     private readonly IReadOnlyDictionary<Guid, double> _shares;
 
     public MixFacts(MixEnum mix, IEnumerable<Chart> charts, IReadOnlyCollection<HoldTickChartStat> holdTicks,
-        IEnumerable<LimboDay> limboDays)
+        IEnumerable<LimboDay> limboDays, IReadOnlyDictionary<Guid, int>? publicPasses = null)
     {
         Mix = mix;
+        _publicPasses = publicPasses;
         Charts = charts.ToDictionary(c => c.Id);
         _shares = holdTicks.ToDictionary(c => c.ChartId, c => c.Share);
         _levelShares = holdTicks.GroupBy(c => c.Level)
@@ -45,6 +47,11 @@ internal sealed class MixFacts
         return chart.Type != ChartType.CoOp && _levelShares.TryGetValue(chart.Level, out var average)
             ? average
             : _averageShare;
+    }
+
+    public int PublicPassesOn(Guid chartId)
+    {
+        return _publicPasses?.GetValueOrDefault(chartId) ?? 0;
     }
 
     public bool IsOnItsLimboDay(ScoreJournalEntry play)

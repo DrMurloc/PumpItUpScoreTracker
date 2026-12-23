@@ -23,7 +23,7 @@ public sealed class PlayerNumbersTests
     private readonly List<ScoreJournalEntry> _plays = new();
     private readonly List<ScoreJournalEntry> _earlierJudgedPlays = new();
     private readonly List<RecordedPhoenixScore> _records = new();
-    private readonly HashSet<Guid> _passedOutsidePlays = new();
+    private readonly List<PassOutsidePlays> _passedOutsidePlays = new();
     private readonly List<HoldTickChartStat> _holdTicks = new();
     private readonly List<LimboDay> _limboDays = new();
     private readonly List<WeekEntry> _weekly = new();
@@ -44,7 +44,8 @@ public sealed class PlayerNumbersTests
     private IReadOnlyList<PlayerNumber> WorkOut(MixEnum mix, params Chart[] charts)
     {
         return PlayerNumbers.WorkOut(new StoredScores(_records, _plays, _earlierJudgedPlays, _passedOutsidePlays),
-            new ChallengeEntries(_weekly, _daily), new MixFacts(mix, charts, _holdTicks, _limboDays));
+            new ChallengeEntries(_weekly, _daily), Array.Empty<RecordedPhoenixScore>(),
+            new MixFacts(mix, charts, _holdTicks, _limboDays));
     }
 
     private PlayerNumber WorkOut(PlayerNumberKind kind, params Chart[] charts)
@@ -72,7 +73,7 @@ public sealed class PlayerNumbersTests
         var numbers = PlayerNumbers.WorkOut(
             PlayPolicy.Classify(Array.Empty<RecordedPhoenixScore>(), undated.Concat(recent),
                 charts.ToDictionary(c => c.Id)),
-            new ChallengeEntries(_weekly, _daily),
+            new ChallengeEntries(_weekly, _daily), Array.Empty<RecordedPhoenixScore>(),
             new MixFacts(MixEnum.Phoenix, charts, _holdTicks, _limboDays)).ToDictionary(n => n.Kind, n => n.Value);
 
         Assert.Equal(38, numbers[PlayerNumberKind.Plays]);
@@ -239,7 +240,7 @@ public sealed class PlayerNumbersTests
     {
         var neverPassed = Chart(25);
         var passedBefore = Chart(21);
-        _passedOutsidePlays.Add(passedBefore.Id);
+        _passedOutsidePlays.Add(new PassOutsidePlays(passedBefore.Id, 950_000));
         for (var i = 0; i < 12; i++)
         {
             _plays.Add(Play(neverPassed, i * 6).Broken());
@@ -415,15 +416,16 @@ public sealed class PlayerNumbersTests
         {
             "ArrowsPressed", "Steps", "Perfects", "Bads", "TimePlayed", "Plays", "JudgedPlays", "DaysPlayed",
             "MostTries", "LongestStreak", "StreakLowestLevel", "StreakHighestLevel", "PerfectGames", "WeeklyCharts",
-            "BestWeek", "DailyStep"
+            "BestWeek", "DailyStep", "MostPlayedChart", "ClosestCall", "BiggestJump", "BiggestDay"
         };
-        var official = everywhere.Concat(new[] { "RoughGames", "StageBreaks", "CoOpPasses", "FullImports" }).ToArray();
+        var official = everywhere
+            .Concat(new[] { "RoughGames", "StageBreaks", "CoOpPasses", "FullImports", "RarestPass" }).ToArray();
         return new TheoryData<MixEnum, string[]>
         {
             { MixEnum.Phoenix, official },
             { MixEnum.Phoenix2, official },
             { MixEnum.Rise, everywhere.Concat(new[] { "Misses", "FullCombos" }).ToArray() },
-            { MixEnum.RiseArcade, everywhere.Append("Misses").ToArray() },
+            { MixEnum.RiseArcade, everywhere.Append("Misses").Append("PadAndKeyboard").ToArray() },
             { MixEnum.XX, Array.Empty<string>() }
         };
     }
@@ -433,9 +435,16 @@ public sealed class PlayerNumbersTests
     [MemberData(nameof(NumbersOfEachMix))]
     public void EachMixHasItsOwnNumbers(MixEnum mix, string[] expected)
     {
-        _plays.Add(Play(D22).Scoring(1_000_000).Judged());
+        _plays.Add(Play(D22).Scoring(940_000).Judged());
+        _plays.Add(Play(D22, 5).Scoring(1_000_000).Judged());
+        _records.Add(new RecordedPhoenixScore(D22.Id, 940_000, PhoenixPlate.FairGame, false, Evening));
+        var onPad = new[] { new RecordedPhoenixScore(D22.Id, 930_000, PhoenixPlate.FairGame, false, Evening) };
 
-        Assert.Equal(expected.Order(), WorkOut(mix, D22).Select(n => n.Kind.ToString()).Order());
+        var numbers = PlayerNumbers.WorkOut(
+            new StoredScores(_records, _plays, _earlierJudgedPlays, _passedOutsidePlays),
+            new ChallengeEntries(_weekly, _daily), onPad, new MixFacts(mix, new[] { D22 }, _holdTicks, _limboDays));
+
+        Assert.Equal(expected.Order(), numbers.Select(n => n.Kind.ToString()).Order());
     }
 
     private static double Worth(int score, PhoenixPlate plate = PhoenixPlate.RoughGame, bool isBroken = false)

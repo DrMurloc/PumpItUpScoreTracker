@@ -39,6 +39,7 @@ public sealed class PlayerNumberSagaTests
 
     private readonly Mock<IDateTimeOffsetAccessor> _clock = FakeDateTime.At(Start);
     private readonly Mock<IStoredScoreReader> _stored = new();
+    private readonly Mock<IScoreReader> _scores = new();
     private readonly Mock<IChallengeEntryReader> _entries = new();
     private readonly Mock<ILeaderboardMondayRepository> _mondays = new();
     private readonly Mock<IPlayerStatsReader> _ratings = new();
@@ -79,6 +80,8 @@ public sealed class PlayerNumberSagaTests
                 (mix, numbers, _) => _savedForEveryone.Add((mix, numbers)))
             .Returns(Task.CompletedTask);
         foreach (var mix in Enum.GetValues<MixEnum>()) GivenChartFirsts(mix);
+        _stored.Setup(s => s.GetBestPlacements(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<ChartPlacement>());
         _entries.Setup(e => e.GetPlayers(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<Guid>());
         _entries.Setup(e => e.GetWeeklyEntries(It.IsAny<MixEnum>(), It.IsAny<IReadOnlyCollection<Guid>>(),
@@ -114,7 +117,7 @@ public sealed class PlayerNumberSagaTests
             _clock.Object);
         GivenPlays(PlayerOne, 1);
         GivenPlays(PlayerTwo, 1);
-        _saga = new PlayerNumberSaga(_stored.Object, _entries.Object, _numbers.Object,
+        _saga = new PlayerNumberSaga(_stored.Object, _scores.Object, _entries.Object, _numbers.Object,
             new MondayKeeper(standings, _mondays.Object, _clock.Object), _charts.Object,
             _dailySteps.Object, _mediator.Object, new BusyPlayers(), _scheduler.Object, _clock.Object,
             NullLogger<PlayerNumberSaga>.Instance);
@@ -133,7 +136,7 @@ public sealed class PlayerNumberSagaTests
             .ReturnsAsync(new StoredScores(Array.Empty<RecordedPhoenixScore>(),
                 Enumerable.Range(0, plays)
                     .Select(i => new PlayBuilder().On(_chart).At(Start.AddMinutes(3 * i)).Build()).ToArray(),
-                Array.Empty<ScoreJournalEntry>(), new HashSet<Guid>()));
+                Array.Empty<ScoreJournalEntry>(), Array.Empty<PassOutsidePlays>()));
     }
 
     private void GivenChartFirsts(MixEnum mix, params ChartFirsts[] players)
@@ -354,6 +357,74 @@ public sealed class PlayerNumberSagaTests
         await RunTheNight();
 
         Assert.Equal(MixEnum.RiseArcade, Assert.Single(_savedForEveryone).Mix);
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-015")]
+    public async Task HowManyPassedEachChartIsReadOnceForAWholeMixAndOnlyWhereItIsAFact()
+    {
+        var pass = new RecordedPhoenixScore(_chart.Id, 950_000, PhoenixPlate.FairGame, false, Start);
+        foreach (var player in new[] { PlayerOne, PlayerTwo })
+            _stored.Setup(s => s.GetStoredScores(It.IsAny<MixEnum>(), player, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new StoredScores(new[] { pass }, Array.Empty<ScoreJournalEntry>(),
+                    Array.Empty<ScoreJournalEntry>(), Array.Empty<PassOutsidePlays>(), true));
+        _stored.Setup(s => s.GetPublicPasses(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<Guid, int> { [_chart.Id] = 12 });
+        foreach (var mix in MixesWithNumbers) GivenPlayers(mix, PlayerOne, PlayerTwo);
+
+        await RunTheNight();
+
+        var rarest = _saved.SelectMany(s => s.Numbers.Select(n => (s.Mix, s.UserId, Number: n)))
+            .Where(n => n.Number.Kind == PlayerNumberKind.RarestPass).ToArray();
+        Assert.Equal(new[]
+        {
+            (MixEnum.Phoenix, PlayerOne), (MixEnum.Phoenix, PlayerTwo), (MixEnum.Phoenix2, PlayerOne),
+            (MixEnum.Phoenix2, PlayerTwo)
+        }, rarest.Select(n => (n.Mix, n.UserId)));
+        Assert.All(rarest, n => Assert.Equal((12, _chart.Id), (n.Number.Value, n.Number.ChartId)));
+        _stored.Verify(s => s.GetPublicPasses(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-015")]
+    public async Task AScoreOnRisePlacesEveryoneAgainOnceItsQuiet()
+    {
+        _stored.Setup(s => s.GetBestPlacements(MixEnum.Rise, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { new ChartPlacement(PlayerOne, _chart.Id, 1, 7), new ChartPlacement(PlayerTwo, _chart.Id, 2, 7) });
+
+        await Change(0, PlayerOne, MixEnum.Rise);
+        await Wake(30, PlayerOne, MixEnum.Rise);
+        await Change(60, PlayerOne, MixEnum.RiseArcade);
+        await Wake(90, PlayerOne, MixEnum.RiseArcade);
+
+        var placed = _savedForEveryone.SelectMany(s => s.Numbers.Select(n => (s.Mix, n.UserId, n.Number)))
+            .Where(n => n.Number.Kind == PlayerNumberKind.BestChartPlacement);
+        Assert.Equal(new[]
+        {
+            (MixEnum.Rise, PlayerOne, new PlayerNumber(PlayerNumberKind.BestChartPlacement, 1, 7, _chart.Id)),
+            (MixEnum.Rise, PlayerTwo, new PlayerNumber(PlayerNumberKind.BestChartPlacement, 2, 7, _chart.Id))
+        }, placed);
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-015")]
+    public async Task ThePadBestsAreTheirPhoenix2RecordsAndAreReadForRiseArcadeAlone()
+    {
+        _stored.Setup(s => s.GetStoredScores(It.IsAny<MixEnum>(), PlayerOne, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new StoredScores(new[] { new RecordedPhoenixScore(_chart.Id, 960_000, null, false, Start) },
+                Array.Empty<ScoreJournalEntry>(), Array.Empty<ScoreJournalEntry>(), Array.Empty<PassOutsidePlays>()));
+        _scores.Setup(s => s.GetBestScores(MixEnum.Phoenix2, PlayerOne, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { new RecordedPhoenixScore(_chart.Id, 930_667, null, false, Start) });
+        foreach (var mix in MixesWithNumbers) GivenPlayers(mix, PlayerOne);
+
+        await RunTheNight();
+
+        var (arcade, above) = Assert.Single(_saved.SelectMany(s => s.Numbers.Select(n => (s.Mix, Number: n))),
+            n => n.Number.Kind == PlayerNumberKind.PadAndKeyboard);
+        Assert.Equal(MixEnum.RiseArcade, arcade);
+        Assert.Equal((29_333, _chart.Id), (above.Value, above.ChartId));
+        _scores.Verify(s => s.GetBestScores(It.IsAny<MixEnum>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()),
+            Times.Once);
     }
 
     [Fact]

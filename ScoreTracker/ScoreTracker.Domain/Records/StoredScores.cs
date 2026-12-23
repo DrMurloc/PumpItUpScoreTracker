@@ -7,4 +7,9 @@ public sealed record StoredScores(
     IReadOnlyList<RecordedPhoenixScore> Records,
     IReadOnlyList<ScoreJournalEntry> Plays,
     IReadOnlyList<ScoreJournalEntry> EarlierJudgedPlays,
-    IReadOnlySet<Guid> ChartsPassedOutsidePlays);
+    IReadOnlyList<PassOutsidePlays> PassesOutsidePlays,
+    bool AreRecordsPublic = false)
+{
+    public IReadOnlySet<Guid> ChartsPassedOutsidePlays { get; } =
+        PassesOutsidePlays.Select(pass => pass.ChartId).ToHashSet();
+}

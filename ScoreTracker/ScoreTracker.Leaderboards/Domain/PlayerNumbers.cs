@@ -11,7 +11,8 @@ internal static class PlayerNumbers
 {
     private const int PlaysTheOfficialSiteLists = 50;
 
-    public static IReadOnlyList<PlayerNumber> WorkOut(StoredScores stored, ChallengeEntries entries, MixFacts mix)
+    public static IReadOnlyList<PlayerNumber> WorkOut(StoredScores stored, ChallengeEntries entries,
+        IReadOnlyCollection<RecordedPhoenixScore> onPad, MixFacts mix)
     {
         if (stored is { Records.Count: 0, Plays.Count: 0, EarlierJudgedPlays.Count: 0 }
             && entries is { Weekly.Count: 0, Daily.Count: 0 })
@@ -24,11 +25,13 @@ internal static class PlayerNumbers
             .Concat(LongestStreak(stored.Plays, mix))
             .Concat(FromRecords(stored.Records, mix))
             .Concat(FromEntries(entries, mix))
+            .Concat(PlayerFacts.WorkOut(stored, onPad, mix))
             .Where(number => number.Kind.IsOn(mix.Mix))
             .ToArray();
     }
 
-    public static IReadOnlyList<(Guid UserId, PlayerNumber Number)> OfChartFirsts(IEnumerable<ChartFirsts> players)
+    public static IReadOnlyList<(Guid UserId, PlayerNumber Number)> OfEveryone(IEnumerable<ChartFirsts> players,
+        IEnumerable<ChartPlacement> bestPlacements)
     {
         return players.SelectMany(player => new[]
             {
@@ -36,6 +39,7 @@ internal static class PlayerNumbers
                 (player.UserId, new PlayerNumber(PlayerNumberKind.ChartsPlayed, player.ChartsPlayed)),
                 (player.UserId, new PlayerNumber(PlayerNumberKind.ChartsThatCount, player.ChartsThatCount))
             })
+            .Concat(bestPlacements.Select(best => (best.UserId, PlayerFacts.BestChartPlacement(best))))
             .ToArray();
     }
 

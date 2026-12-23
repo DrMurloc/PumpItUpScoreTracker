@@ -1240,4 +1240,206 @@ public sealed class LeaderboardHandlerTests
         Assert.Equal(byTheOverviewAfterIt, Asked());
         Assert.True(byTheOverviewAfterIt.Length < byTheOverview.Length);
     }
+
+    private Task<PlayerStandings> Standings(User player, MixEnum mix = MixEnum.Phoenix2)
+    {
+        return _handler.Handle(new GetPlayerStandingsQuery(mix, player.Id), CancellationToken.None);
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix2, new[] { LeaderboardKind.Hardmode, LeaderboardKind.CoOp })]
+    [InlineData(MixEnum.Phoenix, new[] { LeaderboardKind.CoOp })]
+    [InlineData(MixEnum.Rise, new[] { LeaderboardKind.ChartFirsts })]
+    [InlineData(MixEnum.RiseArcade, new[] { LeaderboardKind.ChartFirsts })]
+    [Trait("Verifies", "PLAYER-015")]
+    public async Task APlayersPageHasTheOverviewsBoardsThatTheyAreOn(MixEnum mix, LeaderboardKind[] own)
+    {
+        _coOps.Add(new ChartBuilder().WithType(ChartType.CoOp).WithLevel(3).Build());
+        var player = OnEveryBoard("PlayerOne", 900);
+        var onOneBoard = Player("PlayerTwo", 700);
+        OnEveryBoard("PlayerThree", 800);
+
+        var expected = new[] { LeaderboardKind.Pumbility, LeaderboardKind.Completion }.Concat(own)
+            .Concat(new[] { LeaderboardKind.WeeklyCharts, LeaderboardKind.DailyStep });
+        Assert.Equal(expected, (await Standings(player, mix)).Boards.Select(b => b.Board));
+        Assert.Equal(new[] { new PlayerPlace(LeaderboardKind.Pumbility, 3, 3, 700) },
+            (await Standings(onOneBoard, mix)).Boards);
+        Assert.Empty((await Standings(Player("PlayerFour"), mix)).Boards);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PLAYER-015")]
+    [Trait("Verifies", "PLAYER-016")]
+    public async Task APlaceOnAPlayersPageIsTheOneTheViewersOwnBoardGives()
+    {
+        var hidden = OnEveryBoard("PlayerSix", 900, isPublic: false);
+        var player = OnEveryBoard("PlayerSeven", 800);
+        var rival = OnEveryBoard("PlayerEight", 700);
+        foreach (var (counted, plays) in new[] { (hidden, 90), (player, 80), (rival, 70) })
+            Counted(counted, PlayerNumberKind.Plays, plays);
+        GivenRivals(rival, hidden);
+
+        foreach (var (viewer, place) in new[] { ((User?)null, 1), (rival, 2), (hidden, 2) })
+        {
+            SignIn(viewer);
+            var standings = await Standings(player);
+            var ofThoseSeen = (await Board()).Players;
+
+            Assert.All(standings.Boards, b => Assert.Equal((place, ofThoseSeen), (b.Place, b.Players)));
+            Assert.Equal((await Board(LeaderboardKind.Plays)).Rows.Single(r => r.Player.Id == player.Id).Place,
+                standings.InNumbers!.Numbers.Single(n => n.Board == LeaderboardKind.Plays).Place);
+        }
+    }
+
+    [Theory]
+    [InlineData("visitor", false, false)]
+    [InlineData("stranger", false, false)]
+    [InlineData("the player who rivals them", true, false)]
+    [InlineData("a member of their community", true, false)]
+    [InlineData("themselves", true, true)]
+    [Trait("Verifies", "PLAYER-015")]
+    [Trait("Verifies", "PLAYER-016")]
+    [Trait("Verifies", "VISIBLE-003")]
+    public async Task APrivatePlayersPlacesShowToWhoeverMaySeeThemAndTheirNumbersToNobodyElse(string who, bool places,
+        bool numbers)
+    {
+        var hidden = Player("PlayerTwentyTwo", 900, isPublic: false);
+        CountedAlot(hidden);
+        var viewer = who switch
+        {
+            "visitor" => null,
+            "themselves" => hidden,
+            _ => Player("PlayerTwentyThree")
+        };
+        if (who == "the player who rivals them") GivenRivals(viewer!, hidden);
+        if (who == "a member of their community") GivenCommunity(Crew, hidden, viewer!);
+        SignIn(viewer);
+
+        var standings = await Standings(hidden);
+
+        Assert.Equal(places, standings.Boards.Count > 0);
+        Assert.Equal(numbers, standings.InNumbers != null);
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix)]
+    [InlineData(MixEnum.Phoenix2)]
+    [InlineData(MixEnum.Rise)]
+    [InlineData(MixEnum.RiseArcade)]
+    [Trait("Verifies", "PLAYER-001")]
+    [Trait("Verifies", "PLAYER-017")]
+    public async Task WithNoPlayOnlyYourOwnPageHasTheNumbersEvenWhenNothingOfYoursIsStored(MixEnum mix)
+    {
+        var withRecordsAlone = Player("PlayerTwentySix", 900);
+        Counted(withRecordsAlone, PlayerNumberKind.PerfectGames, 2);
+        Counted(withRecordsAlone, PlayerNumberKind.Plays, 0);
+        var withNothing = new UserBuilder().WithName("PlayerNothing").Build();
+
+        SignIn(Player("PlayerElse"));
+        Assert.Null((await Standings(withRecordsAlone, mix)).InNumbers);
+        Assert.Null((await Standings(withNothing, mix)).InNumbers);
+
+        SignIn(withRecordsAlone);
+        var numbers = (await Standings(withRecordsAlone, mix)).InNumbers!.Numbers;
+        Assert.Equal(new PlayerPlace(LeaderboardKind.PerfectGames, 1, 1, 2),
+            numbers.Single(n => n.Board == LeaderboardKind.PerfectGames));
+        Assert.Equal(LeaderboardKinds.NumbersOn(mix), numbers.Select(n => n.Board));
+
+        SignIn(withNothing);
+        var nothing = (await Standings(withNothing, mix)).InNumbers!;
+        Assert.All(nothing.Numbers, n => Assert.Equal(((int?)null, 0d), (n.Place, n.Figure)));
+        Assert.Equal(new NumberFigures(), nothing.Figures);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PLAYER-016")]
+    public async Task YourOwnFigureStandsBesideTheirsOnSomebodyElsesPageAlone()
+    {
+        var you = Player("PlayerTwentyFour");
+        var them = Player("PlayerTwentyFive");
+        Counted(you, PlayerNumberKind.Plays, 1_204);
+        Counted(them, PlayerNumberKind.Plays, 2_427);
+
+        async Task<(double, double?)> PlaysOf(User player) =>
+            (await Standings(player)).InNumbers!.Numbers.Where(n => n.Board == LeaderboardKind.Plays)
+            .Select(n => (n.Figure, n.Yours)).Single();
+
+        SignIn(you);
+        Assert.Equal((2_427, 1_204), await PlaysOf(them));
+        Assert.Equal((1_204, null), await PlaysOf(you));
+
+        SignIn(Player("PlayerWithNothing"));
+        Assert.Equal((2_427, 0), await PlaysOf(them));
+
+        SignIn(null);
+        Assert.Equal((2_427, null), await PlaysOf(them));
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix2, 984_698, 302, PhoenixLetterGrade.SSPlus)]
+    [InlineData(MixEnum.Rise, 969_435, 565, PhoenixLetterGrade.SS)]
+    [Trait("Verifies", "NUMBERS-015")]
+    public async Task EachFactNamesItsChartOrItsDay(MixEnum mix, int score, int pointsShort, PhoenixLetterGrade grade)
+    {
+        var player = Player("PlayerTwentyOne");
+        var charts = Enumerable.Range(0, 5).Select(_ => Guid.NewGuid()).ToArray();
+        Counted(player, PlayerNumberKind.Plays, 100);
+        Counted(player, PlayerNumberKind.MostPlayedChart, 38, 38, charts[0]);
+        Counted(player, PlayerNumberKind.RarestPass, 3, null, charts[1]);
+        Counted(player, PlayerNumberKind.BestChartPlacement, 3, 7, charts[1]);
+        Counted(player, PlayerNumberKind.PadAndKeyboard, 29_333, null, charts[2]);
+        Counted(player, PlayerNumberKind.ClosestCall, score, null, charts[3]);
+        Counted(player, PlayerNumberKind.BiggestJump, 84_210, null, charts[4]);
+        Counted(player, PlayerNumberKind.BiggestDay, new DateOnly(2026, 10, 17).DayNumber, 43);
+
+        var figures = (await Standings(player, mix)).InNumbers!.Figures;
+
+        Assert.Equal(new ChartFact(charts[0], 38), figures.MostPlayedChart);
+        Assert.Equal(mix == MixEnum.Rise ? null : new ChartFact(charts[1], 3), figures.RarestPass);
+        Assert.Equal(mix == MixEnum.Rise ? new PlacementFact(charts[1], 3, 7) : null, figures.BestChartPlacement);
+        Assert.Null(figures.PadAndKeyboard);
+        Assert.Equal(new GradeFact(charts[3], pointsShort, grade), figures.ClosestCall);
+        Assert.Equal(new ChartFact(charts[4], 84_210), figures.BiggestJump);
+        Assert.Equal(new DayFact(new DateOnly(2026, 10, 17), 43), figures.BiggestDay);
+        Assert.Equal(new ChartFact(charts[2], 29_333),
+            (await Standings(player, MixEnum.RiseArcade)).InNumbers!.Figures.PadAndKeyboard);
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-015")]
+    public async Task AFactHasNoBoardAndAPlayerWithNoneNamesNothing()
+    {
+        var player = Player("PlayerOne");
+        Counted(player, PlayerNumberKind.Plays, 1);
+        Counted(player, PlayerNumberKind.BiggestJump, 84_210, null, Guid.NewGuid());
+
+        var standings = await Standings(player);
+
+        Assert.Empty(standings.Boards);
+        Assert.Equal(1, (await Board(LeaderboardKind.Plays)).Players);
+        Assert.Null(standings.InNumbers!.Figures.MostPlayedChart);
+        Assert.Null(standings.InNumbers.Figures.ClosestCall);
+        Assert.Null(standings.InNumbers.Figures.BiggestDay);
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix2)]
+    [InlineData(MixEnum.Rise)]
+    [Trait("Verifies", "PLAYER-015")]
+    public async Task APlayersPageAsksForExactlyWhatOneBoardDoes(MixEnum mix)
+    {
+        var player = OnEveryBoard("PlayerOne", 900);
+        SignIn(player);
+        var ports = new Mock[] { _charts, _communities, _numbers, _mondays, _entries, _ratings, _rivals, _scores, _users };
+        await Board(mix: mix);
+        foreach (var port in ports) port.Invocations.Clear();
+
+        await Board(mix: mix);
+        var byABoardReadThisMinute = ports.Select(p => p.Invocations.Count).ToArray();
+        foreach (var port in ports) port.Invocations.Clear();
+        await Standings(player, mix);
+
+        Assert.Equal(byABoardReadThisMinute, ports.Select(p => p.Invocations.Count));
+        Assert.All(new[] { _numbers.Invocations, _ratings.Invocations, _users.Invocations }, Assert.Empty);
+    }
 }

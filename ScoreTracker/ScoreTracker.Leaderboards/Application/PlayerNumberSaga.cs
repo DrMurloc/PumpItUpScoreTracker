@@ -3,6 +3,8 @@ using MediatR;
 using Microsoft.Extensions.Logging;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Domain.Events;
+using ScoreTracker.Domain.Models;
+using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Leaderboards.Contracts.Messages;
 using ScoreTracker.Leaderboards.Domain;
@@ -12,6 +14,7 @@ namespace ScoreTracker.Leaderboards.Application;
 
 internal sealed class PlayerNumberSaga(
         IStoredScoreReader storedScores,
+        IScoreReader scores,
         IChallengeEntryReader entries,
         IPlayerNumberRepository numbers,
         MondayKeeper mondays,
@@ -28,6 +31,7 @@ internal sealed class PlayerNumberSaga(
         IConsumer<RebuildLeaderboardsCommand>
 {
     private const int PlayersReadTogether = 50;
+    private const MixEnum Pad = MixEnum.Phoenix2;
 
     private static readonly TimeSpan QuietTime = TimeSpan.FromSeconds(30);
 
@@ -56,7 +60,7 @@ internal sealed class PlayerNumberSaga(
 
         var boards = await EntriesOf(mix, new[] { userId }, context.CancellationToken);
         await Count(await FactsOf(mix, context.CancellationToken), userId, boards[userId], context.CancellationToken);
-        await CountChartFirsts(mix, context.CancellationToken);
+        await CountForEveryone(mix, context.CancellationToken);
     }
 
     public async Task Consume(ConsumeContext<RebuildLeaderboardsCommand> context)
@@ -78,7 +82,7 @@ internal sealed class PlayerNumberSaga(
 
             try
             {
-                await CountChartFirsts(mix, cancellationToken);
+                await CountForEveryone(mix, cancellationToken);
             }
             catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
             {
@@ -141,7 +145,10 @@ internal sealed class PlayerNumberSaga(
         CancellationToken cancellationToken)
     {
         var stored = await storedScores.GetStoredScores(facts.Mix, userId, cancellationToken);
-        await numbers.Save(facts.Mix, userId, PlayerNumbers.WorkOut(stored, boards, facts), cancellationToken);
+        var onPad = PlayerNumberKind.PadAndKeyboard.IsOn(facts.Mix)
+            ? (await scores.GetBestScores(Pad, userId, cancellationToken)).ToArray()
+            : Array.Empty<RecordedPhoenixScore>();
+        await numbers.Save(facts.Mix, userId, PlayerNumbers.WorkOut(stored, boards, onPad, facts), cancellationToken);
     }
 
     private async Task<IReadOnlyDictionary<Guid, ChallengeEntries>> EntriesOf(MixEnum mix,
@@ -152,18 +159,22 @@ internal sealed class PlayerNumberSaga(
         return players.ToDictionary(id => id, id => new ChallengeEntries(weekly[id].ToArray(), daily[id].ToArray()));
     }
 
-    private async Task CountChartFirsts(MixEnum mix, CancellationToken cancellationToken)
+    private async Task CountForEveryone(MixEnum mix, CancellationToken cancellationToken)
     {
         if (!PlayerNumberKind.ChartFirsts.IsOn(mix)) return;
 
-        var players = await storedScores.GetChartFirsts(mix, cancellationToken);
-        await numbers.SaveForEveryone(mix, PlayerNumbers.OfChartFirsts(players), cancellationToken);
+        var firsts = await storedScores.GetChartFirsts(mix, cancellationToken);
+        var bestPlacements = PlayerNumberKind.BestChartPlacement.IsOn(mix)
+            ? await storedScores.GetBestPlacements(mix, cancellationToken)
+            : Array.Empty<ChartPlacement>();
+        await numbers.SaveForEveryone(mix, PlayerNumbers.OfEveryone(firsts, bestPlacements), cancellationToken);
     }
 
     private async Task<MixFacts> FactsOf(MixEnum mix, CancellationToken cancellationToken)
     {
         return new MixFacts(mix, await charts.GetCharts(mix, cancellationToken: cancellationToken),
             (await mediator.Send(new GetHoldTickProfileQuery(mix), cancellationToken)).Charts,
-            await dailySteps.GetLimboDays(mix, cancellationToken));
+            await dailySteps.GetLimboDays(mix, cancellationToken),
+            PlayerNumberKind.RarestPass.IsOn(mix) ? await storedScores.GetPublicPasses(mix, cancellationToken) : null);
     }
 }
