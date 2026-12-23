@@ -69,7 +69,7 @@ stages:
           code=$(grep '^ScoreTracker/' <<< "$files" || true)
           slow_tests=$(grep -E '^ScoreTracker/ScoreTracker\.Tests\.(Integration|E2E)/' <<< "$files" || true)
           shipped=$(grep '.' <<< "$code" | grep -vE '^ScoreTracker/ScoreTracker\.(Tests|ExplorationTests|AppHost)' || true)
-          behind_the_web=$(grep '.' <<< "$shipped" | grep -v '^ScoreTracker/ScoreTracker/' || true)
+          behind_the_web=$(grep '.' <<< "$shipped" | grep -vE '^ScoreTracker/(ScoreTracker|ScoreTracker\.Components)/' || true)
           if [[ -z "$pipeline$code" ]]; then deploy=false; fi
           if [[ -z "$pipeline$slow_tests$shipped" ]]; then e2e=false; fi
           if [[ -z "$pipeline$slow_tests$behind_the_web" ]]; then integration=false; fi
@@ -140,7 +140,7 @@ stages:
           # the real-DB integration and E2E suites, whose coverage never reaches this
           # Windows analysis), and composition wiring are excluded from the metric —
           # they are still fully analyzed for issues.
-          sonar.coverage.exclusions=**/*.razor,ScoreTracker/ScoreTracker/**,**/Infrastructure/**,**/Wiring/**,ScoreTracker/ScoreTracker.Data/**,ScoreTracker/ScoreTracker.CompositionRoot/**,ScoreTracker/ScoreTracker.AppHost/**,ScoreTracker/ScoreTracker.ServiceDefaults/**
+          sonar.coverage.exclusions=**/*.razor,ScoreTracker/ScoreTracker/**,ScoreTracker/ScoreTracker.Components/**,**/Infrastructure/**,**/Wiring/**,ScoreTracker/ScoreTracker.Data/**,ScoreTracker/ScoreTracker.CompositionRoot/**,ScoreTracker/ScoreTracker.AppHost/**,ScoreTracker/ScoreTracker.ServiceDefaults/**
 
     - script: dotnet restore $(solution)
       displayName: 'Restore'
