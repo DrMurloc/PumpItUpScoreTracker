@@ -264,6 +264,28 @@ public sealed class E2ESeedData
             cancellationToken);
     }
 
+    public async Task SeedFinishedWeeklyEntryAsync(Guid userId, Guid chartId, DateTimeOffset rotatedOn, int score,
+        CancellationToken cancellationToken = default)
+    {
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"INSERT INTO [scores].[UserWeeklyPlacing] ([UserId], [ChartId], [MixId], [Place], [ObtainedDate], [WasWithinRange], [Score], [IsBroken], [CompetitiveLevel]) VALUES ({userId}, {chartId}, {PhoenixMixId}, {1}, {rotatedOn}, {true}, {score}, {false}, {20.0})",
+            cancellationToken);
+    }
+
+    public async Task SeedNumberAsync(Guid userId, string number, double value, int? count = null, double? onMonday = null,
+        CancellationToken cancellationToken = default)
+    {
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"INSERT INTO [scores].[PlayerNumber] ([MixId], [Number], [UserId], [Value], [Count]) VALUES ({PhoenixMixId}, {number}, {userId}, {value}, {count})",
+            cancellationToken);
+        if (onMonday is { } figure)
+            await context.Database.ExecuteSqlInterpolatedAsync(
+                $"INSERT INTO [scores].[LeaderboardMonday] ([MixId], [Board], [UserId], [Value], [Monday]) VALUES ({PhoenixMixId}, {number}, {userId}, {figure}, {new DateOnly(2026, 12, 21)})",
+                cancellationToken);
+    }
+
     public async Task<Guid> SeedTournamentAsync(string name, CancellationToken cancellationToken = default)
     {
         var id = Guid.NewGuid();

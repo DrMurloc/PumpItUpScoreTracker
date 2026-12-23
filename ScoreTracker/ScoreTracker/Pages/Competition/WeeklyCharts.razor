@@ -243,7 +243,7 @@ else
         if (_daily != null)
         {
             _dailyChart = _charts.GetValueOrDefault(_daily.Board.ChartId);
-            _dailyResetsIn = ResetsIn(_daily.Board.ExpirationDate);
+            _dailyResetsIn = DailyStepReset.In(_daily.Board.ExpirationDate, _now, L);
         }
 
         if (_board.IsLive && _userId != null)
@@ -300,13 +300,4 @@ else
 
     private string WeekLabel(DateTimeOffset rotationDate) =>
         (rotationDate - TimeSpan.FromDays(7)).ToString("MMM d");
-
-    private string? ResetsIn(DateTimeOffset expiration)
-    {
-        var span = expiration - _now;
-        if (span <= TimeSpan.Zero) return null;
-        if (span.TotalDays >= 1) return L["{0}d {1}h", (int)span.TotalDays, span.Hours];
-        if (span.TotalHours >= 1) return L["{0}h {1}m", (int)span.TotalHours, span.Minutes];
-        return L["{0}m", Math.Max(1, span.Minutes)];
-    }
 }

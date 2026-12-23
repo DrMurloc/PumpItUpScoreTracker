@@ -21,6 +21,8 @@ public sealed class ShellNavTests : ComponentTestBase
 
     private static readonly string[] Ours = { "[PIU Scores]", "Rankings /Leaderboards/Rankings" };
 
+    private static readonly string[] OursWithBoards = Ours.Append("Weekly & Daily /Leaderboards/Challenges").ToArray();
+
     private static ShellViewModel Model(MixEnum mix) => new(IsLoggedIn: true, UserId: Guid.NewGuid(), DisplayName: "alice",
         AvatarUrl: "https://example.com/avatar.png", CurrentMix: mix, ThemeMix: mix, HasRecap: false,
         HighlightedEvents: Array.Empty<TournamentRecord>(), ActivePath: "/", ReturnUrl: "/");
@@ -57,26 +59,26 @@ public sealed class ShellNavTests : ComponentTestBase
     {
         Toggles.Set(FeatureToggle.Leaderboards, FeatureState.Live);
 
-        var expected = Ours.Append("[Official]").Concat(Official);
+        var expected = OursWithBoards.Append("[Official]").Concat(Official);
 
         Assert.Equal(expected, Menu(mix));
         Assert.Equal(expected, Sheet(mix));
     }
 
     [Theory]
-    [InlineData(MixEnum.Rise)]
-    [InlineData(MixEnum.RiseArcade)]
-    [InlineData(MixEnum.XX)]
-    [InlineData(MixEnum.Prime2)]
+    [InlineData(MixEnum.Rise, true)]
+    [InlineData(MixEnum.RiseArcade, true)]
+    [InlineData(MixEnum.XX, false)]
+    [InlineData(MixEnum.Prime2, false)]
     [Trait("Verifies", "NAV-002")]
     [Trait("Verifies", "NAV-004")]
     [Trait("Verifies", "NAV-013")]
-    public void EveryOtherMixHasThePiuScoresPartAlone(MixEnum mix)
+    public void EveryOtherMixHasThePiuScoresPartAlone(MixEnum mix, bool hasWeeklyBoard)
     {
         Toggles.Set(FeatureToggle.Leaderboards, FeatureState.Live);
 
-        Assert.Equal(Ours, Menu(mix));
-        Assert.Equal(Ours, Sheet(mix));
+        Assert.Equal(hasWeeklyBoard ? OursWithBoards : Ours, Menu(mix));
+        Assert.Equal(hasWeeklyBoard ? OursWithBoards : Ours, Sheet(mix));
     }
 
     [Theory]

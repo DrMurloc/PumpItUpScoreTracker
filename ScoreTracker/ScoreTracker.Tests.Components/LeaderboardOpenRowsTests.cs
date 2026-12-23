@@ -7,9 +7,11 @@ using Bunit;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Identity.Contracts.Queries;
 using ScoreTracker.Leaderboards.Contracts;
+using ScoreTracker.Leaderboards.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
@@ -50,6 +52,29 @@ public sealed class LeaderboardOpenRowsTests : ComponentTestBase
         Assert.False(await cut.InvokeAsync(() => cut.Instance.Toggle(first)));
 
         Assert.Equal(new[] { $"open-{second}" }, cut.FindAll(".lb-open").Select(r => r.Id));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-010")]
+    public async Task ARowOfTheTwoSumsOpensToItsWeeksOrItsDays()
+    {
+        var player = Guid.NewGuid();
+        Mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(Array.Empty<Chart>());
+        Mediator.Setup(m => m.Send(It.IsAny<GetCountedWeeksQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<CountedWeek>());
+        Mediator.Setup(m => m.Send(It.IsAny<GetCountedDaysQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<CountedDay>());
+        var weekly = RenderComponent<LeaderboardOpenRows>(p => p.Add(c => c.Mix, MixEnum.Rise).Add(c => c.Board, LeaderboardKind.WeeklyCharts));
+        var daily = RenderComponent<LeaderboardOpenRows>(p => p.Add(c => c.Mix, MixEnum.Rise).Add(c => c.Board, LeaderboardKind.DailyStep));
+
+        await weekly.InvokeAsync(() => weekly.Instance.Toggle(player));
+        await daily.InvokeAsync(() => daily.Instance.Toggle(player));
+
+        var weeks = weekly.FindComponent<LeaderboardWeeks>().Instance;
+        var days = daily.FindComponent<LeaderboardDays>().Instance;
+        Assert.Equal((MixEnum.Rise, player, MixEnum.Rise, player), (weeks.Mix, weeks.UserId, days.Mix, days.UserId));
+        Assert.Empty(weekly.FindComponents<LeaderboardTopCharts>());
+        Assert.Empty(daily.FindComponents<LeaderboardTopCharts>());
     }
 
     [Fact]

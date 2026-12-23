@@ -6,7 +6,6 @@
 @using ScoreTracker.ScoreLedger.Contracts.Queries
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.SharedKernel.Models
-@using ScoreTracker.Web.Enums
 @using ScoreTracker.Web.Services.HomeDashboard
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 @inject IMediator Mediator
@@ -27,9 +26,7 @@ else
     <div class="lb-stickers">
         @foreach (var chart in _charts)
         {
-            <TierListChartCard Chart="chart.Chart" Density="UiDensity.Compact" ShowToDo="false" ShowStateBorder="false"
-                               CornerBadgeStart="chart.Grade" CornerBadge="@chart.Value" CornerBadgeClass="pmb-corner-gain"
-                               OnOpen="() => OnOpenChart.InvokeAsync(chart.Chart)"/>
+            <LeaderboardSticker Chart="chart.Chart" Grade="chart.Grade" Value="@chart.Value" OnOpen="OnOpenChart"/>
         }
     </div>
     @if (_held is { } held)

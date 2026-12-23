@@ -23,7 +23,7 @@
 
 @if (_board != null)
 {
-    <LeaderboardsFrame Active="@LeaderboardsFrame.Rankings" Summary="_board.Summary">
+    <LeaderboardsFrame Active="@LeaderboardsFrame.Rankings" Mix="_mix" Summary="_board.Summary">
         <div class="lb-bar">
             <LeaderboardPicks Label="@L["Board"]" Picks="Boards"/>
             @if (IsPumbility || IsHardmode)

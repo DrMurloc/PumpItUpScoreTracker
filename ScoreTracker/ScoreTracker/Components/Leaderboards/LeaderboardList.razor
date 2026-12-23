@@ -43,7 +43,7 @@
     @foreach (var line in Found.Rows)
     {
         <div class="olb-grid-row @line.Mark" title="@NoteOf(line)" id="@(line.Mark == YourMark ? YourRow : null)">
-            <span class="lb-place"><RankDelta Rank="line.Place" FieldSize="Players"/></span>
+            <span class="lb-place"><RankDelta Rank="line.Place" PreviousRank="line.PlaceOnMonday" FieldSize="Players"/></span>
             <span class="lb-who">@line.Player</span>
             @foreach (var column in Columns)
             {
@@ -89,6 +89,8 @@
     public const string YourRow = "you";
     public const string YourMark = "weekly-lb-me";
     private const string Head = "board";
+    private const int DigitsThatFit = 4;
+    private const int PixelsADigit = 8;
 
     [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
 
@@ -128,10 +130,17 @@
             var all = string.Join(' ', Columns.Select(_ => "1fr"));
             var narrow = string.Join(' ', Columns.Where(c => !c.IsLeftOutWhenNarrow).Select(_ => "1fr"));
             var opener = OpensTo == null ? ("4px", "2px", "2px") : ("40px", "36px", "28px");
-            return $"--olb-grid-cols:66px minmax(150px,1.7fr) {all} {opener.Item1};" +
-                   $"--olb-grid-cols-600:60px minmax(120px,1.6fr) {narrow} {opener.Item2};" +
-                   $"--olb-grid-cols-500:56px minmax(0,1fr) auto {opener.Item3}";
+            var extra = PixelsADigit * Math.Max(0, Found.Rows.Select(DigitsBesideTheName).DefaultIfEmpty().Max() - DigitsThatFit);
+            return $"--olb-grid-cols:{66 + extra}px minmax(150px,1.7fr) {all} {opener.Item1};" +
+                   $"--olb-grid-cols-600:{60 + extra}px minmax(120px,1.6fr) {narrow} {opener.Item2};" +
+                   $"--olb-grid-cols-500:{56 + extra}px minmax(0,1fr) auto {opener.Item3}";
         }
+    }
+
+    private static int DigitsBesideTheName(LeaderboardLine line)
+    {
+        var moved = Math.Abs((line.PlaceOnMonday ?? line.Place) - line.Place);
+        return line.Place.ToString().Length + (moved == 0 ? 0 : moved.ToString().Length);
     }
 
     private string ClassOf(LeaderboardColumn column)

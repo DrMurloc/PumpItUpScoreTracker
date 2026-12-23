@@ -1,0 +1,20 @@
+@namespace ScoreTracker.Web.Components.Leaderboards
+@using System.Text.RegularExpressions
+
+@foreach (var part in Regex.Split(Text, @"(\{\d\})"))
+{
+    @if (Regex.IsMatch(part, @"^\{\d\}$"))
+    {
+        <b>@Figures[part[1] - '0']</b>
+    }
+    else
+    {
+        @part
+    }
+}
+
+@code {
+    [Parameter] [EditorRequired] public string Text { get; set; } = string.Empty;
+
+    [Parameter] [EditorRequired] public IReadOnlyList<string> Figures { get; set; } = Array.Empty<string>();
+}

@@ -62,10 +62,10 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
         new Uri("https://example.com/p.png"), country == null ? null : (Name?)Name.From(country));
 
     private static LeaderboardRow Row(int place, string name, double figure, PlayerFigures? figures = null,
-        bool isYou = false, bool isRival = false, bool isClubmate = false, User? player = null)
+        bool isYou = false, bool isRival = false, bool isClubmate = false, User? player = null, int? onMonday = null)
     {
         return new LeaderboardRow(place, player ?? Player(name), new PlayerVisibility(true, isYou, true, isRival,
-            isClubmate ? new[] { Name.From("Example Crew") } : Array.Empty<Name>()), figure, figures ?? new PlayerFigures());
+            isClubmate ? new[] { Name.From("Example Crew") } : Array.Empty<Name>()), figure, figures ?? new PlayerFigures(), onMonday);
     }
 
     private static LeaderboardPage Board(LeaderboardKind board, int players, params LeaderboardRow[] rows)
@@ -113,11 +113,54 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
 
         Assert.Equal("PIU Scores Leaderboards", cut.Find("h4").TextContent);
         Assert.Equal($"Last Updated · {ReadAt.ToLocalTime():g} · {expected}", cut.Find(".olb-subtitle").TextContent);
-        var page = Assert.Single(cut.FindAll(".olb-section-nav a"));
-        Assert.Equal((Path, "Rankings", "page"),
-            (page.GetAttribute("href"), page.TextContent.Trim(), page.GetAttribute("aria-current")));
-        Assert.Contains("mud-button-filled", page.ClassName);
+        var pages = cut.FindAll(".olb-section-nav a");
+        Assert.Equal(new[] { (Path, "Rankings", "page"), ("/Leaderboards/Challenges", "Weekly & Daily", null) },
+            pages.Select(p => (p.GetAttribute("href")!, p.TextContent.Trim(), p.GetAttribute("aria-current"))));
+        Assert.Contains("mud-button-filled", pages[0].ClassName);
+        Assert.Contains("mud-button-outlined", pages[1].ClassName);
         Assert.Equal("Rankings", cut.FindComponent<LeaderboardsTabTitle>().Instance.Page);
+    }
+
+    [Theory]
+    [InlineData(MixEnum.XX)]
+    [InlineData(MixEnum.Prime2)]
+    [Trait("Verifies", "BOARDS-001")]
+    public void AnOlderMixHasRankingsAlone(MixEnum mix)
+    {
+        var page = Assert.Single(Open(Board(LeaderboardKind.NetScore, 30), mix).FindAll(".olb-section-nav a"));
+
+        Assert.Equal((Path, "Rankings"), (page.GetAttribute("href"), page.TextContent.Trim()));
+    }
+
+    [Theory]
+    [InlineData(LeaderboardKind.Pumbility)]
+    [InlineData(LeaderboardKind.Completion)]
+    [InlineData(LeaderboardKind.Hardmode)]
+    [InlineData(LeaderboardKind.CoOp)]
+    [InlineData(LeaderboardKind.ChartFirsts)]
+    [Trait("Verifies", "BOARDS-019")]
+    public void ARowSaysHowManyPlacesItsPlayerMoved(LeaderboardKind board)
+    {
+        var cut = Open(Board(board, 30, Row(1, "PlayerOne", 900, onMonday: 1), Row(2, "PlayerTwo", 800, onMonday: 6),
+            Row(3, "PlayerThree", 700, onMonday: 2), Row(4, "PlayerNew", 600)));
+
+        Assert.Equal(new[] { "#1", "#2 ▲4", "#3 ▼1", "#4" },
+            cut.FindAll(".lb-place").Select(p => string.Join(' ', p.Children.Select(c => c.TextContent.Trim()))));
+        Assert.Equal(new[] { "olb-delta-up", "olb-delta-down" }, cut.FindAll(".lb-place span").Select(s => s.ClassName));
+    }
+
+    [Theory]
+    [InlineData(27, 31, 56)]
+    [InlineData(104, 105, 56)]
+    [InlineData(256, 214, 64)]
+    [InlineData(256, 101, 72)]
+    [InlineData(1204, 1204, 56)]
+    [Trait("Verifies", "BOARDS-019")]
+    public void TheNameMakesRoomForALongArrowOnAPhone(int place, int onMonday, int width)
+    {
+        var cut = Open(Board(LeaderboardKind.Pumbility, 1300, Row(1, "PlayerOne", 900), Row(place, "PlayerTwo", 800, onMonday: onMonday)));
+
+        Assert.StartsWith($"--olb-grid-cols-500:{width}px ", cut.Find(".lb-rows").GetAttribute("style")!.Split(';')[2]);
     }
 
     [Theory]
@@ -609,6 +652,7 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
         Assert.Equal(new[] { "Pass Pusher PP", "50 / 50", "16,912" }, Cells(rows[0]));
         Assert.Equal(new[] { "—", "41 / 50", "9,000" }, Cells(rows[2]));
         Assert.All(rows, r => Assert.Empty(r.QuerySelectorAll("a, button")));
+        Assert.Empty(cut.FindAll(".olb-delta-up, .olb-delta-down"));
         Assert.Equal("https://example.com/1.png", rows[0].QuerySelector("img")!.GetAttribute("src"));
         Assert.Empty(cut.FindAll(".cld-chip"));
         Assert.Empty(cut.FindAll(".cld-standing"));

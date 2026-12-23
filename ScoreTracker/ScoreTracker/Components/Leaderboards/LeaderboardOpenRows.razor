@@ -7,7 +7,18 @@
 @foreach (var userId in _open)
 {
     <div class="olb-rank-expand lb-open" id="@($"open-{userId}")" @key="userId">
-        <LeaderboardTopCharts Mix="Mix" Board="Board" UserId="userId" OnOpenChart="OpenChart"/>
+        @switch (Board)
+        {
+            case LeaderboardKind.WeeklyCharts:
+                <LeaderboardWeeks Mix="Mix" UserId="userId" OnOpenChart="OpenChart"/>
+                break;
+            case LeaderboardKind.DailyStep:
+                <LeaderboardDays Mix="Mix" UserId="userId" OnOpenChart="OpenChart"/>
+                break;
+            default:
+                <LeaderboardTopCharts Mix="Mix" Board="Board" UserId="userId" OnOpenChart="OpenChart"/>
+                break;
+        }
     </div>
 }
 
