@@ -661,6 +661,18 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "BOARDS-013")]
+    [Trait("Verifies", "BOARDS-003")]
+    public void OfficialTotalsThatDifferOnlyInTheLastBitShareAPlace()
+    {
+        GivenOfficial(Official(1, "TAGTWO#02", 387.18 + (372.32 + 356.64)), Official(2, "TAGONE#01", 387.18 + 372.32 + 356.64),
+            Official(3, "TAGTHREE#03", 900));
+
+        Assert.Equal(new[] { "#1 TAGONE", "#1 TAGTWO", "#3 TAGTHREE" }, OpenOfficial().FindAll(".olb-grid-row")
+            .Select(r => $"{r.QuerySelector(".lb-place")!.TextContent.Trim()} {r.QuerySelector(".olb-player-name")!.TextContent.Trim()}"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-013")]
     public void ALinkedTagIsMarkedWhenItsAccountShowsAndARivalsTagIsMarkedAsARivals()
     {
         SignIn();

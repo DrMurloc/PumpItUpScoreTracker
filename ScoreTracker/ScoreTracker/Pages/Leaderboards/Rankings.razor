@@ -116,7 +116,7 @@
             _ => null
         });
         return Placements.Olympic(players.OrderBy(p => p.Row.Player.Username, StringComparer.OrdinalIgnoreCase),
-                p => p.Row.Hardmode)
+                p => LeaderboardPlaces.Compared(p.Row.Hardmode))
             .Select(p => LineOf(p.Item, p.Place, board))
             .ToArray();
     }

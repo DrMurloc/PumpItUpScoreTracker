@@ -668,6 +668,21 @@ public sealed class LeaderboardHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "BOARDS-003")]
+    [Trait("Verifies", "BOARDS-019")]
+    public async Task SumsThatDifferOnlyInTheLastBitShareAPlaceNowAndOnMonday()
+    {
+        const double oneWay = 387.18 + 372.32 + 356.64;
+        const double theOther = 387.18 + (372.32 + 356.64);
+        Assert.NotEqual(oneWay, theOther);
+        OnMonday(Player("PlayerSix", oneWay), theOther);
+        OnMonday(Player("PlayerSeven", theOther), oneWay);
+        OnMonday(Player("PlayerEight", oneWay - .000_1), oneWay - .000_1);
+
+        Assert.Equal(new[] { ("PlayerSeven", 1, (int?)1), ("PlayerSix", 1, 1), ("PlayerEight", 3, 3) }, Moves(await Board()));
+    }
+
+    [Fact]
     [Trait("Verifies", "BOARDS-019")]
     public async Task EachBoardComparesWithItsOwnMonday()
     {

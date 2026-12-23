@@ -38,9 +38,11 @@ internal static class LeaderboardKinds
     public static IReadOnlyList<LeaderboardRow> Rank(this LeaderboardKind board, IEnumerable<SeenPlayer> players)
     {
         var listed = players.Where(p => board.FigureOf(p.Figures) > 0).OrderBy(p => p.User.Name).ToArray();
-        var onMonday = Placements.Olympic(listed.Where(p => p.OnMonday.ContainsKey(board)), p => p.OnMonday[board])
+        var onMonday = Placements.Olympic(listed.Where(p => p.OnMonday.ContainsKey(board)),
+                p => LeaderboardPlaces.Compared(p.OnMonday[board]))
             .ToDictionary(p => p.Item.User.Id, p => p.Place);
-        return Placements.Olympic(listed, p => (board.FigureOf(p.Figures), board.TieBreakOf(p.Figures)))
+        return Placements.Olympic(listed,
+                p => (LeaderboardPlaces.Compared(board.FigureOf(p.Figures)), board.TieBreakOf(p.Figures)))
             .Select(p => new LeaderboardRow(p.Place, p.Item.User, p.Item.Seen, board.FigureOf(p.Item.Figures),
                 p.Item.Figures, onMonday.TryGetValue(p.Item.User.Id, out var place) ? place : null))
             .ToArray();
