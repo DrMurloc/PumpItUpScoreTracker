@@ -8,12 +8,13 @@ claims:
 ## Purpose
 
 `/Player/{id}` is the one page for looking at a player: their PUMBILITY, competitive levels and ratings, their
-standing on the official boards when their account is linked to a board tag, how much of each Singles and Doubles
-folder they have passed, and links to their sessions and Phoenix Recap. A signed-in player looking at someone else
-also gets the You vs comparison against them. The page shows the mix in view, and hides the numbers a mix does not
-have rather than printing zeros. Only viewers allowed to see the player see the page; who that is (see VISIBLE-002),
-the ratings themselves, the official standing (see OPLAYER-007), the comparison (see H2H-001) and the Sessions and
-Phoenix Recap pages have their own specs.
+standing on the official boards when their account is linked to a board tag, their places on the PIU Scores
+Leaderboards, how they play in numbers, how much of each Singles and Doubles folder they have passed, and links to
+their sessions and Phoenix Recap. A signed-in player looking at someone else also gets the You vs comparison against
+them. The page shows the mix in view, and hides the numbers a mix does not have rather than printing zeros. Only
+viewers allowed to see the player see the page; who that is (see VISIBLE-002), the ratings themselves, the official
+standing (see OPLAYER-007), the comparison (see H2H-001) and the Sessions and Phoenix Recap pages have their own
+specs.
 
 ## Requirements
 
@@ -27,9 +28,11 @@ player's name.
 |---|---|---|
 | 1 | the top card: the player's PUMBILITY, identity, competitive levels and rating tiles | always (see PLAYER-004, PLAYER-005) |
 | 2 | `Official Boards` | for an account linked to a board tag, on a mix with official boards (see PLAYER-007) |
-| 3 | `Folder Completion` | always (see PLAYER-009) |
-| 4 | the You vs comparison | to a signed-in player looking at someone else (see PLAYER-012) |
-| 5 | the `Sessions` and `Phoenix Recap` links | for a public player, or your own page (see PLAYER-014) |
+| 3 | `PIU Scores Boards` | for a player on one of the mix's boards (see PLAYER-015) |
+| 4 | `In Numbers` | for a public player with a play on the mix (see NUMBERS-001), and on your own page on every mix that has numbers (see PLAYER-016) |
+| 5 | `Folder Completion` | always (see PLAYER-009) |
+| 6 | the You vs comparison | to a signed-in player looking at someone else (see PLAYER-012) |
+| 7 | the `Sessions` and `Phoenix Recap` links | for a public player, or your own page (see PLAYER-014) |
 
 #### Scenario: a page loads
 - **GIVEN** PlayerOne is public, and a visitor's mix in view is Phoenix 2
@@ -261,3 +264,52 @@ player or their owner (see SESSION-001, RECAP-004).
 - **GIVEN** PlayerTwenty is public, and a visitor's mix in view is Phoenix 2
 - **WHEN** the visitor opens PlayerTwenty's player page
 - **THEN** there is a `Sessions` link and no `Phoenix Recap` link
+
+### Requirement: PLAYER-015 PIU Scores Boards says where the player stands on each board
+The card MUST show, for each board the overview lists for the mix in view (see BOARDS-020) that the player is on, a
+tile with the board's name, the player's place as the viewer's own board numbers it (see BOARDS-003), and "of {n} ·
+{figure}"; a tile MUST open its board. The card MUST carry "All boards →", which opens `/Leaderboards`. A player on no
+board, and every mix without PUMBILITY, MUST have no card.
+
+#### Scenario: a player who never passed a co-op
+- **GIVEN** PlayerTwentyOne is on every Phoenix 2 board but CO-OP
+- **WHEN** a visitor with Phoenix 2 in view opens their player page
+- **THEN** the card has a tile for each board but CO-OP
+
+### Requirement: PLAYER-016 In Numbers tells how the player plays
+The card MUST show the player's numbers on the mix in view, each with its sign (see NUMBERS-012) and "#{place} of {n}"
+on its board, and opening it (see NUMBERS-011), then the charts and the day of NUMBERS-015: Arrows Pressed, Time
+Played and Plays first and largest, each over the line the table gives, then the mix's other numbers but Most Tries,
+which MUST stand with its chart among the facts. A chart MUST open the chart details dialog (see DETAILS-001), and the
+day the player's Sessions page. A signed-in viewer on someone else's page MUST read their own figure beside each
+number, as "you {figure}". The card MUST carry "How it's counted →".
+
+| Number | The line under it |
+|---|---|
+| Arrows Pressed | "≈ {n} of them steps, the rest hold ticks" (see NUMBERS-006) |
+| Time Played | "about {time} each day played" |
+| Plays | "{n} ended in a stage break" on a mix with an official site, "about {n} each day played" on Rise and Rise Arcade |
+
+#### Scenario: a private rival
+- **GIVEN** PlayerTwentyTwo's profile is private, and PlayerTwentyThree holds them as a rival
+- **WHEN** PlayerTwentyThree opens PlayerTwentyTwo's player page
+- **THEN** there is no `In Numbers` card
+
+#### Scenario: beside your own
+- **GIVEN** PlayerTwentyFour is signed in with 1,204 plays, and public PlayerTwentyFive has 2,427
+- **WHEN** PlayerTwentyFour opens PlayerTwentyFive's player page
+- **THEN** Plays reads "2,427+" with "you 1,204"
+
+### Requirement: PLAYER-017 Your own In Numbers says what fills it
+On the viewer's own page the card MUST end with the line the table gives, its {n} and {m} counted as NUMBERS-012
+counts them. With no play there, the card MUST show only the numbers that are exact (see NUMBERS-012) and the line.
+
+| Mix | With a play there | With none |
+|---|---|---|
+| with an official site | "{n} of your {m} plays came with judgments. Import at least every 50 plays so none are missed." | "Import your scores to start counting.", with a link to Import Scores |
+| Rise, Rise Arcade | "Counted while the PIU Scores Watcher was open." | "The PIU Scores Watcher fills this in while you play.", with a link to Community Tools |
+
+#### Scenario: a new Rise player
+- **GIVEN** PlayerTwentySix has typed scores on Rise and no play there
+- **WHEN** they open their own player page with Rise in view
+- **THEN** the card reads "The PIU Scores Watcher fills this in while you play."

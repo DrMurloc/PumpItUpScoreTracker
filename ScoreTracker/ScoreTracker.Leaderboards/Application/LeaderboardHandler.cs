@@ -15,7 +15,8 @@ internal sealed class LeaderboardHandler(
         ICurrentUserAccessor currentUser)
     : IRequestHandler<GetLeaderboardQuery, LeaderboardPage>,
         IRequestHandler<GetLeaderboardsOverviewQuery, LeaderboardsOverview>,
-        IRequestHandler<GetNumberCardsQuery, NumberCards>
+        IRequestHandler<GetNumberCardsQuery, NumberCards>,
+        IRequestHandler<GetPlayerStandingsQuery, PlayerStandings>
 {
     private const int PlayersOnACard = 3;
 
@@ -64,6 +65,39 @@ internal sealed class LeaderboardHandler(
         var (mix, seen) = await ReadAsSeen(request.Mix, cancellationToken);
         return new NumberCards(SummaryOf(request.Mix, mix, seen),
             LeaderboardKinds.NumbersOn(request.Mix).Select(number => CardOf(number, number.Rank(seen))).ToArray());
+    }
+
+    public async Task<PlayerStandings> Handle(GetPlayerStandingsQuery request, CancellationToken cancellationToken)
+    {
+        var (mix, seen) = await ReadAsSeen(request.Mix, cancellationToken);
+        return new PlayerStandings(
+            LeaderboardKinds.WithoutPoolsOn(request.Mix, mix)
+                .Select(board => PlaceOf(request.UserId, board, seen))
+                .Where(place => place.Place != null)
+                .ToArray(),
+            InNumbers(request, seen));
+    }
+
+    private PlayerInNumbers? InNumbers(GetPlayerStandingsQuery request, IReadOnlyList<SeenPlayer> seen)
+    {
+        var isYou = currentUser.IsLoggedIn && currentUser.User.Id == request.UserId;
+        var figures = seen.FirstOrDefault(p => p.User.Id == request.UserId)?.Figures.Numbers;
+        if (!isYou && figures is not { Plays: > 0 }) return null;
+
+        var you = seen.FirstOrDefault(p => p.Seen.IsYou)?.Figures ?? new PlayerFigures();
+        return new PlayerInNumbers(figures ?? new NumberFigures(), LeaderboardKinds.NumbersOn(request.Mix)
+            .Select(number => PlaceOf(request.UserId, number, seen) with
+            {
+                Yours = isYou || !currentUser.IsLoggedIn ? null : number.FigureOf(you)
+            })
+            .ToArray());
+    }
+
+    private static PlayerPlace PlaceOf(Guid userId, LeaderboardKind board, IReadOnlyList<SeenPlayer> seen)
+    {
+        var ranked = board.Rank(seen);
+        var row = ranked.FirstOrDefault(r => r.Player.Id == userId);
+        return new PlayerPlace(board, row?.Place, ranked.Count, row?.Figure ?? 0);
     }
 
     private async Task<(MixStandings Mix, IReadOnlyList<SeenPlayer> Seen)> ReadAsSeen(MixEnum mix,

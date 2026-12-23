@@ -21,7 +21,7 @@ internal static class PlayerFiguresOf
         var coOpPasses = CoOpPasses(mix, counted);
         var completion = ratings.TotalRating - ratings.CoOpRating;
         var singlesAndDoubles = ratings.ClearCount - coOpPasses;
-        return Counted(counted) with
+        return Counted(mix, counted) with
         {
             Pumbility = ratings.SkillRating,
             SinglesPumbility = ratings.SinglesRating,
@@ -47,9 +47,9 @@ internal static class PlayerFiguresOf
         };
     }
 
-    public static PlayerFigures NumbersAlone(IEnumerable<PlayerNumber> numbers)
+    public static PlayerFigures NumbersAlone(MixEnum mix, IEnumerable<PlayerNumber> numbers)
     {
-        return Counted(numbers.ToDictionary(n => n.Kind));
+        return Counted(mix, numbers.ToDictionary(n => n.Kind));
     }
 
     public static PlayerFigures LegacyScores(LegacyScoreTotals totals)
@@ -57,7 +57,7 @@ internal static class PlayerFiguresOf
         return new PlayerFigures { ChartsPassed = totals.Passed, Legacy = totals };
     }
 
-    private static PlayerFigures Counted(IReadOnlyDictionary<PlayerNumberKind, PlayerNumber> counted)
+    private static PlayerFigures Counted(MixEnum mix, IReadOnlyDictionary<PlayerNumberKind, PlayerNumber> counted)
     {
         double ValueOf(PlayerNumberKind kind) => counted.GetValueOrDefault(kind)?.Value ?? 0;
         int CountOf(PlayerNumberKind kind) => counted.GetValueOrDefault(kind)?.Count ?? 0;
@@ -74,13 +74,15 @@ internal static class PlayerFiguresOf
             DailyStep = ValueOf(PlayerNumberKind.DailyStep),
             DaysCounted = days,
             DailyStepAverage = days > 0 ? ValueOf(PlayerNumberKind.DailyStep) / days : 0,
-            Numbers = Numbers(counted)
+            Numbers = Numbers(mix, counted)
         };
     }
 
-    private static NumberFigures Numbers(IReadOnlyDictionary<PlayerNumberKind, PlayerNumber> counted)
+    private static NumberFigures Numbers(MixEnum mix, IReadOnlyDictionary<PlayerNumberKind, PlayerNumber> counted)
     {
         double ValueOf(PlayerNumberKind kind) => counted.GetValueOrDefault(kind)?.Value ?? 0;
+        ChartFact? ChartOf(PlayerNumberKind kind) =>
+            counted.GetValueOrDefault(kind) is { ChartId: { } chart } fact ? new ChartFact(chart, (int)fact.Value) : null;
 
         var arrows = ValueOf(PlayerNumberKind.ArrowsPressed);
         var judged = counted.GetValueOrDefault(PlayerNumberKind.ArrowsPressed)?.Count ?? 0;
@@ -117,8 +119,26 @@ internal static class PlayerFiguresOf
             StreakLowestLevel = (int)ValueOf(PlayerNumberKind.StreakLowestLevel),
             StreakHighestLevel = (int)ValueOf(PlayerNumberKind.StreakHighestLevel),
             PerfectGames = (int)ValueOf(PlayerNumberKind.PerfectGames),
-            FullCombos = (int)ValueOf(PlayerNumberKind.FullCombos)
+            FullCombos = (int)ValueOf(PlayerNumberKind.FullCombos),
+            MostPlayedChart = ChartOf(PlayerNumberKind.MostPlayedChart),
+            RarestPass = ChartOf(PlayerNumberKind.RarestPass),
+            BestChartPlacement = counted.GetValueOrDefault(PlayerNumberKind.BestChartPlacement) is
+                { ChartId: { } placedOn, Count: { } players } best
+                ? new PlacementFact(placedOn, (int)best.Value, players)
+                : null,
+            PadAndKeyboard = ChartOf(PlayerNumberKind.PadAndKeyboard),
+            ClosestCall = ChartOf(PlayerNumberKind.ClosestCall) is { } record ? ShortOfTheNextGrade(mix, record) : null,
+            BiggestJump = ChartOf(PlayerNumberKind.BiggestJump),
+            BiggestDay = counted.GetValueOrDefault(PlayerNumberKind.BiggestDay) is { Count: { } onThatDay } day
+                ? new DayFact(DateOnly.FromDayNumber((int)day.Value), onThatDay)
+                : null
         };
+    }
+
+    private static GradeFact? ShortOfTheNextGrade(MixEnum mix, ChartFact record)
+    {
+        var progress = GradeProgress.Of(record.Figure, mix);
+        return progress.NextGrade is { } next ? new GradeFact(record.ChartId, progress.PointsToNext, next) : null;
     }
 
     private static int? CoOpPasses(MixEnum mix, IReadOnlyDictionary<PlayerNumberKind, PlayerNumber> counted)

@@ -1,0 +1,179 @@
+@namespace ScoreTracker.Web.Components.Leaderboards
+@using ScoreTracker.Leaderboards.Contracts
+@using ScoreTracker.SharedKernel.Enums
+
+<MudPaper Class="pa-4 mb-4" data-testid="player-numbers">
+    <div class="ph-card-head">
+        <MudText Typo="Typo.h6">@L["In Numbers"]</MudText>
+        <a class="lb-link" href="@LeaderboardsFrame.HowItsCounted">@L["How it's counted →"]</a>
+    </div>
+    @if (HasPlays)
+    {
+        <div class="lb-big">
+            @foreach (var number in InNumbers.Numbers.Where(n => Largest.Contains(n.Board)))
+            {
+                @Tile(number, LineUnder(number.Board))
+            }
+        </div>
+    }
+    <div class="cmp-tiles lb-tiles">
+        @foreach (var number in InNumbers.Numbers.Where(n => HasPlays ? !Largest.Append(LeaderboardKind.MostTries).Contains(n.Board) : n.Board.HowSure() == Certainty.Exact))
+        {
+            @Tile(number, null)
+        }
+    </div>
+    @if (HasPlays)
+    {
+        <div class="lb-moments">
+            @foreach (var fact in Facts)
+            {
+                @if (Charts.TryGetValue(fact.ChartId, out var chart))
+                {
+                    <button type="button" class="lb-moment" @onclick="() => OnOpenChart.InvokeAsync(chart)">
+                        <DifficultyBubble Chart="chart" Height="29"/>
+                        <i style="background-image:url('@chart.Song.ImagePath')"></i>
+                        <span class="lb-moment-what">
+                            <small>
+                                @fact.Name
+                                @if (fact.Place is { } place)
+                                {
+                                    <text> · </text><RankDelta Rank="place" FieldSize="fact.Players"/>
+                                }
+                            </small>
+                            <span title="@chart.Song.Name">@chart.Song.Name</span>
+                        </span>
+                        <span class="lb-moment-figure"><BoldFigures Text="@fact.Text" Figures="new[] { fact.Figure }"/></span>
+                    </button>
+                }
+            }
+            @if (Figures.BiggestDay is { } day)
+            {
+                <a class="lb-moment lb-moment-day" href="@($"/Player/{UserId}/Sessions")">
+                    <i><MudIcon Icon="@Icons.Material.Filled.CalendarMonth"/></i>
+                    <span class="lb-moment-what">
+                        <small>@L["Biggest Day"]</small>
+                        <span>@day.Day.ToString("d MMMM yyyy")</span>
+                    </span>
+                    <span class="lb-moment-figure"><BoldFigures Text="@L["{0} plays"]" Figures="new[] { Plays(day.Plays) }"/></span>
+                </a>
+            }
+        </div>
+    }
+    @if (IsYou)
+    {
+        <p class="lb-foot">
+            @WhatFillsIt
+            @if (!HasPlays)
+            {
+                @(" ")<a class="lb-link" href="@(HasImports ? "/UploadPhoenixScores" : "/CommunityTools")">@(HasImports ? L["Import Scores"] : L["Community Tools"]) →</a>
+            }
+        </p>
+    }
+</MudPaper>
+
+@code {
+    private const string ItsFigure = "{0}";
+
+    private static readonly LeaderboardKind[] Largest =
+        { LeaderboardKind.ArrowsPressed, LeaderboardKind.TimePlayed, LeaderboardKind.Plays };
+
+    private sealed record Fact(string Name, Guid ChartId, string Text, string Figure, int? Place = null, int Players = 0);
+
+    [Parameter] [EditorRequired] public PlayerInNumbers InNumbers { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] [EditorRequired] public Guid UserId { get; set; }
+
+    [Parameter] [EditorRequired] public bool IsYou { get; set; }
+
+    [Parameter] [EditorRequired] public IReadOnlyDictionary<Guid, Chart> Charts { get; set; } = null!;
+
+    [Parameter] public EventCallback<Chart> OnOpenChart { get; set; }
+
+    private NumberFigures Figures => InNumbers.Figures;
+
+    private bool HasPlays => Figures.Plays > 0;
+
+    private bool HasImports => Mix.HasOfficialSite();
+
+    private RenderFragment Tile(PlayerPlace number, string? lineUnder) =>
+        @<a class="cmp-tile" href="@NumberBoards.AddressOf(number.Board)">
+            <div class="cmp-tile-label">@NameOf(number.Board)</div>
+            <div class="cmp-tile-num">@NumberText.Of(number.Board, number.Figure, L)</div>
+            <div class="lb-tile-at">
+                @if (number.Place is { } place)
+                {
+                    <RankDelta Rank="place" FieldSize="number.Players"/>
+                    @($" {L["of {0}", number.Players]}")
+                }
+                else
+                {
+                    @L["Not on it yet"]
+                }
+                @if (number.Yours is { } yours)
+                {
+                    <span class="lb-tile-you">@L["you {0}", NumberText.WithoutItsSign(number.Board, yours, L)]</span>
+                }
+            </div>
+            @if (lineUnder != null)
+            {
+                <div class="lb-big-line">@lineUnder</div>
+            }
+        </a>;
+
+    private string NameOf(LeaderboardKind number) => number == LeaderboardKind.LongestStreak
+        ? L["{0} Streak", NumberBoards.TopGradeOn(Mix)]
+        : NumberBoards.NameOf(number, Mix, L);
+
+    private string? LineUnder(LeaderboardKind number) => number switch
+    {
+        LeaderboardKind.ArrowsPressed => NumberText.ToTheThousand(Figures.Steps) > 0
+            ? L["{0} of them steps, the rest hold ticks", NumberText.Steps(Figures.Steps)]
+            : null,
+        LeaderboardKind.TimePlayed => L["about {0} each day played", NumberText.Time(Figures.TimePerDay, L)],
+        _ => HasImports
+            ? L["{0} ended in a stage break", Figures.StageBreaks.ToString("N0")]
+            : L["about {0} each day played", Figures.PlaysPerDay.ToString("N0")]
+    };
+
+    private string Plays(int plays) => NumberText.Of(LeaderboardKind.Plays, plays, L);
+
+    private IEnumerable<Fact> Facts
+    {
+        get
+        {
+            if (Figures.MostPlayedChart is { } played)
+                yield return new Fact(L["Most Played Chart"], played.ChartId, L["{0} plays"], Plays(played.Figure));
+            if (Figures.MostTriesChartId is { } tried)
+            {
+                var tries = InNumbers.Numbers.Single(n => n.Board == LeaderboardKind.MostTries);
+                yield return new Fact(NameOf(tries.Board), tried, L["{0} before a pass"],
+                    NumberText.Of(tries.Board, tries.Figure, L), tries.Place, tries.Players);
+            }
+
+            if (Figures.RarestPass is { } rarest)
+                yield return new Fact(L["Rarest Pass"], rarest.ChartId,
+                    rarest.Figure == 1 ? L["{0} has passed it"] : L["{0} have passed it"], rarest.Figure.ToString("N0"));
+            if (Figures.BestChartPlacement is { } best)
+                yield return new Fact(L["Best chart placement"], best.ChartId, L["{0} of {1}", ItsFigure, best.Players],
+                    $"#{best.Place}");
+            if (Figures.PadAndKeyboard is { } above)
+                yield return new Fact(L["Pad and Keyboard"], above.ChartId, L["{0} over pad best"], $"+{above.Figure:N0}");
+            if (Figures.ClosestCall is { } call)
+                yield return new Fact(L["Closest Call"], call.ChartId, L["{0} short of {1}", ItsFigure, call.Grade.GetName()],
+                    call.PointsShort.ToString("N0"));
+            if (Figures.BiggestJump is { } jump)
+                yield return new Fact(L["Biggest Jump"], jump.ChartId, L["{0} in one play"], $"+{jump.Figure:N0}");
+        }
+    }
+
+    private string WhatFillsIt => (HasPlays, HasImports) switch
+    {
+        (true, true) => L["{0} of your {1} plays came with judgments. Import at least every 50 plays so none are missed.",
+            Figures.PlaysWithJudgments.ToString("N0"), Figures.Plays.ToString("N0")],
+        (true, false) => L["Counted while the PIU Scores Watcher was open."],
+        (false, true) => L["Import your scores to start counting."],
+        _ => L["The PIU Scores Watcher fills this in while you play."]
+    };
+}

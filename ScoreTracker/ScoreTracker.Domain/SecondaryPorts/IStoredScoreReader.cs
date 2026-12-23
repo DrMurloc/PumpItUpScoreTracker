@@ -10,4 +10,8 @@ public interface IStoredScoreReader
     Task<IReadOnlyList<Guid>> GetPlayers(MixEnum mix, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<ChartFirsts>> GetChartFirsts(MixEnum mix, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<ChartPlacement>> GetBestPlacements(MixEnum mix, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyDictionary<Guid, int>> GetPublicPasses(MixEnum mix, CancellationToken cancellationToken = default);
 }

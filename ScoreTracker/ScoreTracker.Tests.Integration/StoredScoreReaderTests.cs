@@ -169,6 +169,28 @@ public sealed class StoredScoreReaderTests : IAsyncLifetime
         Assert.Equal(passedLongAgo, Assert.Single(stored.ChartsPassedOutsidePlays));
     }
 
+    [Fact]
+    [Trait("Verifies", "NUMBERS-015")]
+    public async Task TheBestScoreOfThePassesFromBeforeIsRememberedWithThem()
+    {
+        var userId = await _seed.SeedUserAsync();
+        var scored = await _seed.SeedPhoenixChartAsync(21);
+        var withNoScore = await _seed.SeedPhoenixChartAsync(22);
+        var longAgo = new DateTimeOffset(2025, 3, 1, 12, 0, 0, TimeSpan.Zero);
+        var old = Pass(userId, scored, longAgo, ScoreJournalEntry.BackfillSource, null);
+        await KeepRecord(old with { Score = 870_000 });
+        await KeepRecord(old with { Score = 910_000, OccurredAt = longAgo.AddDays(1) });
+        await KeepRecord(old with { Score = 950_000, OccurredAt = longAgo.AddDays(2), IsBroken = true });
+        await KeepRecord(old with { ChartId = withNoScore, Score = null });
+        await KeepPlays(Pass(userId, scored, Played, Tool, null, Judged), Pass(userId, scored, Played.AddMinutes(4), Tool, null, Judged),
+            Pass(userId, withNoScore, Played.AddMinutes(8), Tool, null, Judged));
+
+        var stored = await Reader().GetStoredScores(MixEnum.Phoenix, userId, CancellationToken.None);
+
+        Assert.Equal(new[] { new PassOutsidePlays(scored, 910_000), new PassOutsidePlays(withNoScore, null) },
+            stored.PassesOutsidePlays);
+    }
+
     private async Task<Guid> RiseChart(bool isGhost = false)
     {
         var chartId = await _seed.SeedChartAsync(20);
@@ -293,6 +315,79 @@ public sealed class StoredScoreReaderTests : IAsyncLifetime
         Assert.Equal(new Dictionary<Guid, (int, int, int)>
             { [first] = (1, 1, 1), [second] = (0, 1, 1), [third] = (0, 1, 1) }, await Firsts());
         Assert.Empty(await Firsts(MixEnum.RiseArcade));
+    }
+
+    private async Task<(Guid, int, int)> BestPlaceOf(Guid userId)
+    {
+        return (await Reader().GetBestPlacements(MixEnum.Rise, CancellationToken.None))
+            .Where(p => p.UserId == userId).Select(p => (p.ChartId, p.Place, p.Players)).SingleOrDefault();
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-015")]
+    public async Task TheBestPlacementIsAmongThePublicPlayersAndTheChartWithMoreOfThemWinsATie()
+    {
+        var player = await _seed.SeedUserAsync();
+        var hidden = await _seed.SeedUserAsync();
+        var others = new[] { await _seed.SeedUserAsync(), await _seed.SeedUserAsync(), await _seed.SeedUserAsync() };
+        await SetPublic(hidden, false);
+        var third = await RiseChart();
+        var secondOfThree = await RiseChart();
+        var secondOfFour = await RiseChart();
+        await Record(player, third, 950_000);
+        await Record(others[0], third, 960_000);
+        await Record(others[1], third, 960_000);
+        foreach (var chart in new[] { secondOfThree, secondOfFour })
+        {
+            await Record(player, chart, 980_000);
+            await Record(others[0], chart, 990_000);
+            await Record(others[1], chart, 980_000);
+        }
+
+        await Record(others[2], secondOfFour, 999_000, isBroken: true);
+        await Record(hidden, secondOfFour, 1_000_000);
+
+        Assert.Equal((secondOfFour, 2, 4), await BestPlaceOf(player));
+        Assert.Equal((secondOfFour, 1, 5), await BestPlaceOf(hidden));
+        Assert.Equal(default, await BestPlaceOf(others[2]));
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-015")]
+    public async Task AGhostChartASeasonAndAnotherMixGiveNoPlacement()
+    {
+        var player = await _seed.SeedUserAsync();
+        var ghost = await RiseChart(isGhost: true);
+        var chart = await RiseChart();
+        await Record(player, ghost, 990_000);
+        await Record(player, chart, 990_000, season: SeasonId.From(2026, 4));
+        await Record(player, chart, 990_000, mix: MixEnum.RiseArcade);
+
+        Assert.Equal(default, await BestPlaceOf(player));
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-015")]
+    public async Task HowManyPassedAChartCountsPublicPlayersPassesOnTheMixAllTime()
+    {
+        var players = new[] { await _seed.SeedUserAsync(), await _seed.SeedUserAsync(), await _seed.SeedUserAsync(), await _seed.SeedUserAsync() };
+        await SetPublic(players[3], false);
+        var chart = await _seed.SeedChartAsync(22);
+        var onlyHidden = await _seed.SeedChartAsync(23);
+        await Record(players[0], chart, 910_000, mix: MixEnum.Phoenix2);
+        await Record(players[1], chart, null, mix: MixEnum.Phoenix2);
+        await Record(players[2], chart, 890_000, isBroken: true, mix: MixEnum.Phoenix2);
+        await Record(players[3], chart, 990_000, mix: MixEnum.Phoenix2);
+        await Record(players[3], onlyHidden, 990_000, mix: MixEnum.Phoenix2);
+        await Record(players[2], chart, 990_000, mix: MixEnum.Phoenix2, season: SeasonId.From(2026, 4));
+        await Record(players[2], chart, 990_000, mix: MixEnum.Phoenix);
+
+        var passes = await Reader().GetPublicPasses(MixEnum.Phoenix2, CancellationToken.None);
+
+        Assert.Equal(2, passes[chart]);
+        Assert.False(passes.ContainsKey(onlyHidden));
+        Assert.True((await Reader().GetStoredScores(MixEnum.Phoenix2, players[0], CancellationToken.None)).AreRecordsPublic);
+        Assert.False((await Reader().GetStoredScores(MixEnum.Phoenix2, players[3], CancellationToken.None)).AreRecordsPublic);
     }
 
     private async Task SetPublic(Guid userId, bool isPublic)

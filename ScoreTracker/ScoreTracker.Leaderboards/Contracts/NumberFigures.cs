@@ -58,4 +58,18 @@ public sealed record NumberFigures
     public int PerfectGames { get; init; }
 
     public int FullCombos { get; init; }
+
+    public ChartFact? MostPlayedChart { get; init; }
+
+    public ChartFact? RarestPass { get; init; }
+
+    public PlacementFact? BestChartPlacement { get; init; }
+
+    public ChartFact? PadAndKeyboard { get; init; }
+
+    public GradeFact? ClosestCall { get; init; }
+
+    public ChartFact? BiggestJump { get; init; }
+
+    public DayFact? BiggestDay { get; init; }
 }

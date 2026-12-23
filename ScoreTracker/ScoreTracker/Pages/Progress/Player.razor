@@ -2,7 +2,10 @@
 @rendermode RenderModes.Interactive
 @using MediatR
 @using ScoreTracker.Domain.Models.Titles.Phoenix2
+@using ScoreTracker.Domain.Models
 @using ScoreTracker.Domain.SecondaryPorts
+@using ScoreTracker.Leaderboards.Contracts
+@using ScoreTracker.Leaderboards.Contracts.Queries
 @using ScoreTracker.OfficialMirror.Contracts
 @using ScoreTracker.OfficialMirror.Contracts.Queries
 @using ScoreTracker.PlayerProgress.Contracts
@@ -13,6 +16,7 @@
 @using ScoreTracker.SharedKernel.Models
 @using ScoreTracker.SharedKernel.ValueTypes
 @using ScoreTracker.Web.Components
+@using ScoreTracker.Web.Components.Leaderboards
 @using ScoreTracker.Web.Components.Players
 @using Chart = ScoreTracker.SharedKernel.Models.Chart
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
@@ -124,6 +128,17 @@ else if (_profile != null)
         </MudPaper>
     }
 
+    @if (Features.IsOn(FeatureToggle.Leaderboards) && _standings is { Boards.Count: > 0 })
+    {
+        <PlayerBoardsCard Boards="_standings.Boards"></PlayerBoardsCard>
+    }
+
+    @if (Features.IsOn(FeatureToggle.Leaderboards) && _standings?.InNumbers is { } inNumbers)
+    {
+        <PlayerNumbersCard InNumbers="inNumbers" Mix="_currentMix" UserId="UserIdParam" IsYou="_profile.Visibility.IsYou"
+                           Charts="_charts" OnOpenChart="OpenChart"></PlayerNumbersCard>
+    }
+
     <MudPaper Class="pa-4 mb-4">
         <MudText Typo="Typo.h6" Class="mb-1">@L["Folder Completion"]</MudText>
         <div class="cmp-folder-pair">
@@ -139,6 +154,10 @@ else if (_profile != null)
                         Folder="_compareFolder" FolderLevel="_compareLevel"
                         FolderChanged="OnFolderChanged" OnOpenChart="OpenChart"></HeadToHead>
         </MudPaper>
+    }
+
+    @if (ShowsHeadToHead || _standings?.InNumbers != null)
+    {
         <ChartDetailsDialog @bind-Visible="_detailsOpen" Chart="_detailsChart" Mix="_currentMix"></ChartDetailsDialog>
     }
 
@@ -162,12 +181,14 @@ else if (_profile != null)
 @inject NavigationManager NavManager
 @inject ScoreTracker.Web.Services.HomeDashboard.ChartCatalogCache ChartCatalog
 @inject ScoreTracker.Web.Services.Contracts.IUiSettingsAccessor UiSettings
+@inject FeatureGate Features
 @code {
     [Parameter] public Guid UserIdParam { get; set; }
 
     private bool _loading = true;
     private PlayerProfileRecord? _profile;
     private OfficialPlayerStandingRecord? _standing;
+    private PlayerStandings? _standings;
     private IReadOnlyDictionary<Guid, Chart> _charts = new Dictionary<Guid, Chart>();
     private MixEnum _currentMix = MixEnum.Phoenix;
 
@@ -239,6 +260,9 @@ else if (_profile != null)
 
         _standing = _currentMix.HasOfficialBoards()
             ? await Mediator.Send(new GetOfficialPlayerStandingQuery(_currentMix, UserIdParam))
+            : null;
+        _standings = HasRatings && Features.IsOn(FeatureToggle.Leaderboards)
+            ? await Mediator.Send(new GetPlayerStandingsQuery(_currentMix, UserIdParam))
             : null;
         _charts = await ChartCatalog.GetCharts(_currentMix);
         _loading = false;

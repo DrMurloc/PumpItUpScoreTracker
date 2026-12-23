@@ -1,6 +1,7 @@
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.ScoreLedger.Domain;
 
@@ -15,16 +16,18 @@ internal static class PlayPolicy
     private const string SongListSource = ScoreJournalEntry.PlaysApiSourcePrefix + "watcher-songlist";
 
     public static StoredScores Classify(IEnumerable<RecordedPhoenixScore> records, IEnumerable<KeptRow> rows,
-        IReadOnlyDictionary<Guid, Chart> charts)
+        IReadOnlyDictionary<Guid, Chart> charts, bool areRecordsPublic = false)
     {
         var plays = new List<ScoreJournalEntry>();
         var earlierJudgedPlays = new List<ScoreJournalEntry>();
-        var passedOutsidePlays = new HashSet<Guid>();
+        var passesOutsidePlays = new List<PassOutsidePlays>();
+        var chartsWithAnOlderPass = new HashSet<Guid>();
         foreach (var row in rows.Where(r => charts.ContainsKey(r.Entry.ChartId))
                      .OrderBy(r => r.Entry.OccurredAt).ThenBy(r => r.Entry.ChartId))
         {
             var kept = row.Entry;
-            if (row.HasOlderPass) passedOutsidePlays.Add(kept.ChartId);
+            if (row.HasOlderPass && chartsWithAnOlderPass.Add(kept.ChartId))
+                passesOutsidePlays.Add(new PassOutsidePlays(kept.ChartId, row.BestOlderPass));
 
             var hasOwnTime = HasATimeOfItsOwn(kept, row.SessionStartedAt);
             if (hasOwnTime && kept.OccurredAt >= EveryPlayKeptSince)
@@ -34,11 +37,12 @@ internal static class PlayPolicy
             }
 
             if (hasOwnTime && kept.Judgements != null) earlierJudgedPlays.Add(kept);
-            if (!kept.IsBroken) passedOutsidePlays.Add(kept.ChartId);
+            if (!kept.IsBroken)
+                passesOutsidePlays.Add(new PassOutsidePlays(kept.ChartId, kept.Score, kept.OccurredAt));
         }
 
         return new StoredScores(records.Where(r => charts.ContainsKey(r.ChartId)).ToArray(), plays,
-            earlierJudgedPlays, passedOutsidePlays);
+            earlierJudgedPlays, passesOutsidePlays, areRecordsPublic);
     }
 
     private static bool HasATimeOfItsOwn(ScoreJournalEntry kept, DateTimeOffset? sessionStartedAt)
@@ -59,4 +63,4 @@ internal static class PlayPolicy
 }
 
 internal sealed record KeptRow(ScoreJournalEntry Entry, DateTimeOffset? SessionStartedAt = null,
-    bool HasOlderPass = false);
+    bool HasOlderPass = false, PhoenixScore? BestOlderPass = null);

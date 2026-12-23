@@ -1,0 +1,24 @@
+@namespace ScoreTracker.Web.Components.Leaderboards
+@using ScoreTracker.Leaderboards.Contracts
+@using ScoreTracker.Web.Services.Theming
+
+<MudPaper Class="pa-4 mb-4" data-testid="player-boards">
+    <div class="ph-card-head">
+        <MudText Typo="Typo.h6">@L["PIU Scores Boards"]</MudText>
+        <a class="lb-link" href="@LeaderboardsFrame.Overview">@L["All boards"] →</a>
+    </div>
+    <div class="cmp-tiles lb-tiles">
+        @foreach (var board in Boards)
+        {
+            <a class="cmp-tile" href="@RankingBoards.AddressOf(board.Board)">
+                <div class="cmp-tile-label">@RankingBoards.NameOf(board.Board, L)</div>
+                <div class="cmp-tile-num" style="@ThemeScales.PlaceStyle(board.Place!.Value, board.Players)">#@board.Place</div>
+                <div class="lb-tile-at">@L["of {0}", board.Players] · @NumberText.Of(board.Board, board.Figure, L)</div>
+            </a>
+        }
+    </div>
+</MudPaper>
+
+@code {
+    [Parameter] [EditorRequired] public IReadOnlyList<PlayerPlace> Boards { get; set; } = Array.Empty<PlayerPlace>();
+}
