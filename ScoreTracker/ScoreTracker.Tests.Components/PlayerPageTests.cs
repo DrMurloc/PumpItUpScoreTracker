@@ -1,15 +1,20 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using Bunit;
 using Bunit.TestDoubles;
 using MediatR;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.Leaderboards.Contracts;
+using ScoreTracker.Leaderboards.Contracts.Queries;
 using ScoreTracker.OfficialMirror.Contracts;
 using ScoreTracker.OfficialMirror.Contracts.Queries;
 using ScoreTracker.PlayerProgress.Contracts;
@@ -51,6 +56,125 @@ public sealed class PlayerPageTests : ComponentTestBase
             .ReturnsAsync(new RivalHeadToHeadRecord(new HeadToHeadSubject(TargetId, "Reno", null), 0, 0, 0,
                 Array.Empty<RivalHeadToHeadRow>()));
         Services.AddSingleton(new Mock<IRandomNumberGenerator>().Object);
+        ComponentFactories.AddStub<ChartDetailsDialog>();
+        GivenStandings(new PlayerInNumbers(new NumberFigures { Plays = 12, MostPlayedChart = new ChartFact(PlayedChart.Id, 4) },
+            Array.Empty<PlayerPlace>()));
+    }
+
+    private static readonly Chart PlayedChart = new(Guid.NewGuid(), MixEnum.Phoenix2, new Song("Paradoxx", SongType.Arcade,
+        new Uri("https://piu.test/paradoxx.png"), TimeSpan.FromMinutes(2), "Artist", null), ChartType.Single, 26, MixEnum.Phoenix2, null, 900);
+
+    private void GivenStandings(PlayerInNumbers? inNumbers, params PlayerPlace[] boards)
+    {
+        Mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(new[] { PlayedChart });
+        Mediator.Setup(m => m.Send(It.IsAny<GetPlayerStandingsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PlayerStandings(boards.Length == 0
+                ? new[] { new PlayerPlace(LeaderboardKind.Pumbility, 40, 104, 17_412) }
+                : boards, inNumbers));
+    }
+
+    private void GivenYourOwnPage()
+    {
+        GivenViewer(TargetId);
+        Mediator.Setup(m => m.Send(It.IsAny<GetPlayerProfileQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Profile(new PlayerVisibility(true, true, true, false, Array.Empty<Name>())));
+    }
+
+    private static string[] Sections(IRenderedComponent<Player> page)
+    {
+        return page.FindAll(".ph-page > .mud-paper").Select(p => p.GetAttribute("data-testid") ?? p.QuerySelector("h6")?.TextContent ?? "links")
+            .ToArray();
+    }
+
+    [Theory]
+    [Trait("Verifies", "PLAYER-001")]
+    [InlineData(MixEnum.Phoenix)]
+    [InlineData(MixEnum.Phoenix2)]
+    [InlineData(MixEnum.Rise)]
+    [InlineData(MixEnum.RiseArcade)]
+    [InlineData(MixEnum.XX)]
+    public void WhileTheToggleIsOffNothingIsAskedAndThePageIsAsItWas(MixEnum mix)
+    {
+        _settings.Setup(u => u.GetSelectedMix()).ReturnsAsync(mix);
+        GivenViewer(Guid.NewGuid());
+        var somebodyElses = Render();
+        GivenYourOwnPage();
+        var yours = Render();
+
+        Assert.Equal(new[] { "player-hero", "Folder Completion", "head-to-head", "links" }, Sections(somebodyElses));
+        Assert.Single(somebodyElses.FindComponents<Bunit.TestDoubles.Stub<ChartDetailsDialog>>());
+        Assert.Equal(new[] { "player-hero", "Folder Completion", "links" }, Sections(yours));
+        Assert.Empty(yours.FindComponents<Bunit.TestDoubles.Stub<ChartDetailsDialog>>());
+        Mediator.Verify(m => m.Send(It.IsAny<GetPlayerStandingsQuery>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Theory]
+    [Trait("Verifies", "PLAYER-001")]
+    [Trait("Verifies", "PLAYER-015")]
+    [Trait("Verifies", "PLAYER-016")]
+    [InlineData(MixEnum.Phoenix)]
+    [InlineData(MixEnum.Phoenix2)]
+    [InlineData(MixEnum.Rise)]
+    [InlineData(MixEnum.RiseArcade)]
+    public void TheTwoCardsStandBetweenOfficialBoardsAndFolderCompletion(MixEnum mix)
+    {
+        Toggles.Set(FeatureToggle.Leaderboards, FeatureState.Live);
+        _settings.Setup(u => u.GetSelectedMix()).ReturnsAsync(mix);
+        GivenViewer(Guid.NewGuid());
+        Mediator.Setup(m => m.Send(It.IsAny<GetOfficialPlayerStandingQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new OfficialPlayerStandingRecord("RENO", 88, 61, 2, 4, 90, 85, null));
+
+        var official = mix.HasOfficialBoards() ? new[] { "official-boards" } : Array.Empty<string>();
+        Assert.Equal(new[] { "player-hero" }.Concat(official)
+            .Concat(new[] { "player-boards", "player-numbers", "Folder Completion", "head-to-head", "links" }), Sections(Render()));
+        Mediator.Verify(m => m.Send(new GetPlayerStandingsQuery(mix, TargetId), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PLAYER-015")]
+    [Trait("Verifies", "PLAYER-016")]
+    public void AnOlderMixHasNeitherCardAndAsksForNothing()
+    {
+        Toggles.Set(FeatureToggle.Leaderboards, FeatureState.Live);
+        _settings.Setup(u => u.GetSelectedMix()).ReturnsAsync(MixEnum.XX);
+        GivenYourOwnPage();
+
+        Assert.Equal(new[] { "player-hero", "Folder Completion", "links" }, Sections(Render()));
+        Mediator.Verify(m => m.Send(It.IsAny<GetPlayerStandingsQuery>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PLAYER-015")]
+    [Trait("Verifies", "PLAYER-016")]
+    public void APlayerOnNoBoardOrWhoseNumbersYouMayNotSeeHasNoSuchCard()
+    {
+        Toggles.Set(FeatureToggle.Leaderboards, FeatureState.Live);
+        GivenViewer(Guid.NewGuid());
+        GivenStandings(null);
+        Assert.Equal(new[] { "player-hero", "player-boards", "Folder Completion", "head-to-head", "links" }, Sections(Render()));
+
+        Mediator.Setup(m => m.Send(It.IsAny<GetPlayerStandingsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PlayerStandings(Array.Empty<PlayerPlace>(), null));
+        Assert.Equal(new[] { "player-hero", "Folder Completion", "head-to-head", "links" }, Sections(Render()));
+    }
+
+    [Theory]
+    [Trait("Verifies", "PLAYER-016")]
+    [InlineData("your own page")]
+    [InlineData("somebody else's")]
+    [InlineData("signed out")]
+    public async Task AChartOpensItsDetailsOnEveryPage(string whose)
+    {
+        Toggles.Set(FeatureToggle.Leaderboards, FeatureState.Live);
+        if (whose == "your own page") GivenYourOwnPage();
+        if (whose == "somebody else's") GivenViewer(Guid.NewGuid());
+        var page = Render();
+
+        await page.Find("button.lb-moment").ClickAsync(new MouseEventArgs());
+
+        var dialog = page.FindComponent<Bunit.TestDoubles.Stub<ChartDetailsDialog>>().Instance.Parameters;
+        Assert.True(dialog.Get(d => d.Visible));
+        Assert.Equal(PlayedChart, dialog.Get(d => d.Chart));
     }
 
     private static PlayerProfileRecord Profile(PlayerVisibility visibility) => new(TargetId, Name.From("Reno"),

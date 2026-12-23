@@ -9,12 +9,17 @@ public static class NumberText
 
     public static string Of(LeaderboardKind board, double value, IStringLocalizer<App> l)
     {
-        return Signed(board switch
+        return Signed(WithoutItsSign(board, value, l), board.HowSure());
+    }
+
+    public static string WithoutItsSign(LeaderboardKind board, double value, IStringLocalizer<App> l)
+    {
+        return board switch
         {
             LeaderboardKind.CoOp => Percent(value),
             LeaderboardKind.TimePlayed => Time(TimeSpan.FromSeconds(value), l),
             _ => value.ToString("N0")
-        }, board.HowSure());
+        };
     }
 
     public static string Percent(double share)
