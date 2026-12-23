@@ -30,10 +30,10 @@ public sealed class MixThemesGoldenTests : ComponentTestBase
         Assert.Equal(File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, golden)), printed);
     }
 
-    private string PrintedByMudBlazor(MixEnum mix, bool deviceIsDark)
+    private string PrintedByMudBlazor(MixEnum mix, bool dark)
     {
         return RenderComponent<MudThemeProvider>(p => p
             .Add(t => t.Theme, MixThemes.ThemeFor(mix))
-            .Add(t => t.IsDarkMode, deviceIsDark)).Find("style.mud-theme-provider").TextContent;
+            .Add(t => t.IsDarkMode, dark)).Find("style.mud-theme-provider").TextContent;
     }
 }
