@@ -28,6 +28,8 @@ up, the browser tab MUST read the page's name, then " · PIU Scores Leaderboards
 |---|---|
 | Rankings | `/Leaderboards/Rankings` |
 | Weekly & Daily | `/Leaderboards/Challenges` |
+| By the Numbers | `/Leaderboards/Numbers` (see NUMBERS-010) |
+| How It's Counted | `/Leaderboards/HowItsCounted` (see NUMBERS-013) |
 
 #### Scenario: a young mix
 - **GIVEN** 13 public players have a row on some Rise board, and a visitor's mix in view is Rise
@@ -302,7 +304,8 @@ or "Today's board →".
 While "Everyone" is picked each row MUST show, beside its place, "▲" and the places gained or "▼" and the places lost
 since Monday, and nothing when the place is the same or the player had no figure on the board on Monday. Monday's
 places MUST be worked out over the players the board lists now, from the figures `rebuild-leaderboards` keeps each
-Monday (see NUMBERS-009). A board under any other chip, Hardmode's Official Boards and Net Score MUST NOT show them.
+Monday (see NUMBERS-009). A board under any other chip, Hardmode's Official Boards, Net Score and the boards of By the
+Numbers (see NUMBERS-011) MUST NOT show them.
 
 #### Scenario: a climb
 - **GIVEN** by Monday's figures PlayerTwentyThree was 31st, and they are 27th now

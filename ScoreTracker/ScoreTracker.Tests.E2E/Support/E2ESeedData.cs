@@ -274,11 +274,11 @@ public sealed class E2ESeedData
     }
 
     public async Task SeedNumberAsync(Guid userId, string number, double value, int? count = null, double? onMonday = null,
-        CancellationToken cancellationToken = default)
+        Guid? chartId = null, CancellationToken cancellationToken = default)
     {
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
         await context.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO [scores].[PlayerNumber] ([MixId], [Number], [UserId], [Value], [Count]) VALUES ({PhoenixMixId}, {number}, {userId}, {value}, {count})",
+            $"INSERT INTO [scores].[PlayerNumber] ([MixId], [Number], [UserId], [Value], [Count], [ChartId]) VALUES ({PhoenixMixId}, {number}, {userId}, {value}, {count}, {chartId})",
             cancellationToken);
         if (onMonday is { } figure)
             await context.Database.ExecuteSqlInterpolatedAsync(

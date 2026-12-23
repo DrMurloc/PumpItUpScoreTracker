@@ -1,0 +1,44 @@
+@namespace ScoreTracker.Web.Components.Leaderboards
+@using ScoreTracker.Leaderboards.Contracts
+@using ScoreTracker.SharedKernel.Enums
+
+<a class="challenge-railcard lb-card" href="@NumberBoards.AddressOf(Card.Number)">
+    <div class="lb-card-head"><b>@NumberBoards.NameOf(Card.Number, Mix, L)</b></div>
+    <div class="challenge-lb">
+        @foreach (var row in Card.First)
+        {
+            @Line(row)
+        }
+        @if (Card.You is { } you)
+        {
+            <LeaderboardGap Players="Card.LeftOut"/>
+            @Line(you)
+        }
+    </div>
+</a>
+
+@code {
+    [Parameter] [EditorRequired] public NumberCard Card { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] [EditorRequired] public IReadOnlyDictionary<Guid, Chart> Charts { get; set; } = null!;
+
+    private RenderFragment Line(LeaderboardRow row)
+    {
+        var chart = Card.Number == LeaderboardKind.MostTries && row.Figures.Numbers?.MostTriesChartId is { } id
+            ? Charts.GetValueOrDefault(id)
+            : null;
+        return @<div class="challenge-lb-row @(row.Seen.IsYou ? "mine" : null)">
+            <span class="challenge-lb-place">#@row.Place</span>
+            <span class="challenge-lb-name @(chart == null ? null : "lb-two")">
+                <UserLabel User="row.Player" ShowAvatar="true"/>
+                @if (chart != null)
+                {
+                    <LeaderboardChart Chart="chart"/>
+                }
+            </span>
+            <span class="lb-card-figure">@NumberText.Of(Card.Number, row.Figure, L)</span>
+        </div>;
+    }
+}

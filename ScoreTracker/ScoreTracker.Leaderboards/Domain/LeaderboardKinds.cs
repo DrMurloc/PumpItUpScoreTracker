@@ -6,13 +6,26 @@ namespace ScoreTracker.Leaderboards.Domain;
 
 internal static class LeaderboardKinds
 {
+    private static readonly LeaderboardKind[] Numbers =
+    {
+        LeaderboardKind.ArrowsPressed, LeaderboardKind.TimePlayed, LeaderboardKind.Plays, LeaderboardKind.DaysPlayed,
+        LeaderboardKind.Perfects, LeaderboardKind.LongestStreak, LeaderboardKind.PerfectGames,
+        LeaderboardKind.ChartsPassed, LeaderboardKind.FullCombos, LeaderboardKind.Bads, LeaderboardKind.Misses,
+        LeaderboardKind.RoughGames, LeaderboardKind.StageBreaks, LeaderboardKind.MostTries
+    };
+
     public static IReadOnlyList<LeaderboardKind> On(MixEnum mix, MixStandings standings)
     {
-        return Enum.GetValues<LeaderboardKind>()
+        return Enum.GetValues<LeaderboardKind>().Except(Numbers)
             .Where(board => board.IsOn(mix))
             .Where(board => board != LeaderboardKind.ChartFirsts ||
                             standings.Players.Any(p => board.FigureOf(p.Figures) > 0))
             .ToArray();
+    }
+
+    public static IReadOnlyList<LeaderboardKind> NumbersOn(MixEnum mix)
+    {
+        return Numbers.Where(number => number.IsOn(mix)).ToArray();
     }
 
     public static double FigureOf(this LeaderboardKind board, PlayerFigures figures)
@@ -31,7 +44,7 @@ internal static class LeaderboardKinds
             LeaderboardKind.WeeklyCharts => figures.WeeklyCharts,
             LeaderboardKind.DailyStep => figures.DailyStep,
             LeaderboardKind.NetScore => figures.Legacy?.NetScore ?? 0,
-            _ => throw new ArgumentOutOfRangeException(nameof(board), board, null)
+            _ => figures.Numbers is { } numbers ? board.NumberOf(figures, numbers) : 0
         };
     }
 
@@ -58,7 +71,34 @@ internal static class LeaderboardKinds
             LeaderboardKind.CoOp => PlayerNumberKind.CoOpPasses.IsOn(mix),
             LeaderboardKind.ChartFirsts => PlayerNumberKind.ChartFirsts.IsOn(mix),
             LeaderboardKind.WeeklyCharts or LeaderboardKind.DailyStep => mix.HasWeeklyBoard(),
+            LeaderboardKind.FullCombos => PlayerNumberKind.FullCombos.IsOn(mix),
+            LeaderboardKind.ChartsPassed => mix.HasPumbility() && !PlayerNumberKind.FullCombos.IsOn(mix),
+            LeaderboardKind.Misses => PlayerNumberKind.Misses.IsOn(mix),
+            LeaderboardKind.RoughGames => PlayerNumberKind.RoughGames.IsOn(mix),
+            LeaderboardKind.StageBreaks => PlayerNumberKind.StageBreaks.IsOn(mix),
             _ => mix.HasPumbility()
+        };
+    }
+
+    private static double NumberOf(this LeaderboardKind board, PlayerFigures figures, NumberFigures numbers)
+    {
+        return board switch
+        {
+            LeaderboardKind.ArrowsPressed => numbers.ArrowsPressed,
+            LeaderboardKind.TimePlayed => numbers.TimePlayed.TotalSeconds,
+            LeaderboardKind.Plays => numbers.Plays,
+            LeaderboardKind.DaysPlayed => numbers.DaysPlayed,
+            LeaderboardKind.Perfects => numbers.Perfects,
+            LeaderboardKind.LongestStreak => numbers.LongestStreak,
+            LeaderboardKind.PerfectGames => numbers.PerfectGames,
+            LeaderboardKind.ChartsPassed => figures.ChartsPassed,
+            LeaderboardKind.FullCombos => numbers.FullCombos,
+            LeaderboardKind.Bads => numbers.Bads,
+            LeaderboardKind.Misses => numbers.Misses,
+            LeaderboardKind.RoughGames => numbers.RoughGames,
+            LeaderboardKind.StageBreaks => numbers.StageBreaks,
+            LeaderboardKind.MostTries => numbers.MostTries,
+            _ => throw new ArgumentOutOfRangeException(nameof(board), board, null)
         };
     }
 

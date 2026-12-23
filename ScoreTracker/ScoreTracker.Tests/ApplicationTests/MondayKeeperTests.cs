@@ -166,4 +166,18 @@ public sealed class MondayKeeperTests
 
         Assert.Equal(950, Assert.Single(_kept).Figures.Single(f => f.Board == LeaderboardKind.Pumbility).Value);
     }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-009")]
+    [Trait("Verifies", "NUMBERS-011")]
+    public async Task TheNumbersHaveNoArrowsSoMondayKeepsNoneOfThem()
+    {
+        var player = Player("PlayerOne", 900);
+        foreach (var kind in Enum.GetValues<PlayerNumberKind>()) _numbers.Add((player.Id, new PlayerNumber(kind, 1_000, 10)));
+
+        await _keeper.Keep(MixEnum.Phoenix2, CancellationToken.None);
+
+        Assert.Equal(new[] { LeaderboardKind.Pumbility, LeaderboardKind.WeeklyCharts, LeaderboardKind.DailyStep },
+            Assert.Single(_kept).Figures.Select(f => f.Board).Order());
+    }
 }

@@ -12,6 +12,13 @@
     };
 
     document.addEventListener('click', function (e) {
+        var chart = e.target.closest('[data-open-chart]');
+        if (chart && rows) {
+            e.preventDefault();
+            rows.invokeMethodAsync('ShowChart', chart.getAttribute('data-open-chart'));
+            return;
+        }
+
         var opener = e.target.closest('[data-open-row]');
         if (!opener || !rows) return;
         var id = opener.getAttribute('data-open-row');

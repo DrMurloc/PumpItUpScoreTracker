@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Tests.E2E.Support;
 using static Microsoft.Playwright.Assertions;
 
@@ -12,6 +13,8 @@ public sealed class LeaderboardsTests : IAsyncLifetime
 {
     private const string Rankings = "/Leaderboards/Rankings";
     private const string Challenges = "/Leaderboards/Challenges";
+    private const string Numbers = "/Leaderboards/Numbers";
+    private const string HowItsCounted = "/Leaderboards/HowItsCounted";
 
     private readonly E2EAppFixture _fixture;
     private readonly List<Guid> _players = new();
@@ -75,11 +78,9 @@ public sealed class LeaderboardsTests : IAsyncLifetime
     public async Task WhileItIsHiddenNobodyButTheOwnerMeetsIt()
     {
         await SignInAs(_players[0]);
-        var hidden = new[]
-        {
-            await _page.APIRequest.GetAsync(_fixture.BaseUrl + Rankings),
-            await _page.APIRequest.GetAsync(_fixture.BaseUrl + Challenges)
-        };
+        var addresses = new[] { Numbers + "/Arrows", Numbers, HowItsCounted, Rankings, Challenges };
+        var hidden = new List<IAPIResponse>();
+        foreach (var address in addresses) hidden.Add(await _page.APIRequest.GetAsync(_fixture.BaseUrl + address));
         var missing = await _page.APIRequest.GetAsync(_fixture.BaseUrl + "/this-route-does-not-exist");
 
         foreach (var page in hidden)
@@ -90,16 +91,17 @@ public sealed class LeaderboardsTests : IAsyncLifetime
 
         foreach (var page in hidden.Append(missing).Append(await _page.APIRequest.GetAsync(_fixture.BaseUrl + "/TierLists")))
             Assert.DoesNotMatch("(?i)PIU Scores Leaderboards|[\"'(/]Leaderboards/",
-                (await page.TextAsync()).Replace(Rankings, "").Replace(Challenges, ""));
+                addresses.Aggregate(await page.TextAsync(), (text, address) => text.Replace(address, "")));
         Assert.DoesNotContain("/Leaderboards/", await (await _page.APIRequest.GetAsync(_fixture.BaseUrl + "/sitemap.xml")).TextAsync());
 
         await SignInAs(await _fixture.Seed.SeedOwnerAsync());
 
-        foreach (var address in new[] { Rankings, Challenges })
+        foreach (var address in addresses)
             Assert.Equal((int)HttpStatusCode.OK, (await _page.APIRequest.GetAsync(_fixture.BaseUrl + address)).Status);
         await _page.GotoAsync("/TierLists");
         await Expect(_page.Locator($".top-nav a[href='{Rankings}']")).ToHaveCountAsync(1);
         await Expect(_page.Locator($".top-nav a[href='{Challenges}']")).ToHaveCountAsync(1);
+        await Expect(_page.Locator($".top-nav a[href='{Numbers}']")).ToHaveCountAsync(1);
     }
 
     [Fact]
@@ -242,5 +244,95 @@ public sealed class LeaderboardsTests : IAsyncLifetime
         await _page.GotoAsync(Rankings);
         await Expect(_page.Locator(".cld-standing-place")).ToHaveTextAsync("#2 of 60");
         Assert.DoesNotContain("HiddenOne", await _page.ContentAsync());
+    }
+
+    private async Task SeedStreakAsync(Guid userId, int plays)
+    {
+        await _fixture.Seed.SeedNumberAsync(userId, "Plays", plays, plays);
+        await _fixture.Seed.SeedNumberAsync(userId, "LongestStreak", plays, plays);
+        await _fixture.Seed.SeedNumberAsync(userId, "StreakLowestLevel", 22, plays);
+        await _fixture.Seed.SeedNumberAsync(userId, "StreakHighestLevel", 22, plays);
+        for (var i = 0; i < plays; i++)
+            await _fixture.Seed.SeedJudgedPlayAsync(MixEnum.Phoenix, userId, _chartId, Guid.NewGuid(),
+                new DateTimeOffset(2026, 12, 4, 20, 0, 0, TimeSpan.Zero).AddMinutes(3 * i), 996_000 + i, "SuperbGame",
+                new JudgementCounts(990, 10, 0, 0, 0));
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-010")]
+    [Trait("Verifies", "NUMBERS-011")]
+    [Trait("Verifies", "VISIBLE-003")]
+    [Trait("Verifies", "PAGE-002")]
+    public async Task AStreaksRowOpensToItsPlaysAndAPrivateRivalsNumbersCantBeAskedForEither()
+    {
+        await _fixture.Seed.SeedToggleAsync("Leaderboards", "Live");
+        var hidden = await _fixture.Seed.SeedUserAsync("HiddenOne", isPublic: false);
+        await _fixture.Seed.SeedRivalAsync(_players[1], hidden);
+        await SeedStreakAsync(_players[0], 14);
+        await SeedStreakAsync(hidden, 5);
+        await SignInAs(_players[1]);
+
+        var html = await (await _page.APIRequest.GetAsync(_fixture.BaseUrl + Numbers)).TextAsync();
+        Assert.Contains("≈ 14", WebUtility.HtmlDecode(html));
+        Assert.DoesNotContain("HiddenOne", html);
+
+        await _page.GotoAsync(Numbers);
+        await _page.Locator("a.lb-card", new PageLocatorOptions { HasText = "Longest SSS+ Streak" }).ClickAsync();
+        await Expect(_page).ToHaveURLAsync(_fixture.BaseUrl + Numbers + "/Streak");
+        await Expect(_page.Locator(".olb-grid-row")).ToHaveCountAsync(1);
+        await Expect(_page.Locator("html[data-open-rows-ready]")).ToHaveCountAsync(1,
+            new LocatorAssertionsToHaveCountOptions { Timeout = 60_000 });
+        var opener = _page.Locator("[data-open-row]");
+
+        await opener.ClickAsync();
+
+        var plays = _page.Locator(".olb-grid-row:has-text('Player01') + .lb-open .tier-chart-card");
+        await Expect(plays).ToHaveCountAsync(12, new LocatorAssertionsToHaveCountOptions { Timeout = 30_000 });
+        await Expect(plays.First).ToContainTextAsync("996,000");
+        await _page.Locator(".lb-more button").ClickAsync();
+        await Expect(plays).ToHaveCountAsync(14);
+
+        await opener.EvaluateAsync("(button, id) => button.setAttribute('data-open-row', id)", hidden.ToString());
+        await opener.ClickAsync();
+        var forged = _page.Locator($"#open-{hidden}");
+        await Expect(forged.Locator(".lb-stickers")).ToHaveCountAsync(1);
+        await Expect(forged.Locator(".mud-skeleton")).ToHaveCountAsync(0);
+        await Expect(forged.Locator(".tier-chart-card")).ToHaveCountAsync(0);
+
+        await _page.Locator(".lb-pick").SelectOptionAsync(new SelectOptionValue { Label = "Most Tries" });
+        await Expect(_page).ToHaveURLAsync(_fixture.BaseUrl + Numbers + "/Tries");
+        await _page.GoBackAsync();
+        await Expect(_page.Locator(".lb-pick")).ToHaveValueAsync(Numbers + "/Streak");
+    }
+
+    [Theory]
+    [InlineData(1180, 844)]
+    [InlineData(390, 844)]
+    [Trait("Verifies", "NUMBERS-011")]
+    [Trait("Verifies", "NUMBERS-013")]
+    public async Task MostTriesNamesItsChartAtEveryWidthAndPressingItOpensTheDialog(int width, int height)
+    {
+        await _fixture.Seed.SeedToggleAsync("Leaderboards", "Live");
+        await _page.SetViewportSizeAsync(width, height);
+        await _fixture.Seed.SeedNumberAsync(_players[0], "Plays", 311, 311);
+        await _fixture.Seed.SeedNumberAsync(_players[0], "MostTries", 64, 64, chartId: _chartId);
+        var phone = width < 500;
+
+        await _page.GotoAsync(Numbers + "/Tries");
+
+        await Expect(_page.Locator(".olb-grid-row .lb-sub")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = phone });
+        await Expect(_page.Locator(".olb-grid-row .lb-chart")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = !phone });
+        await Expect(_page.Locator("html[data-open-rows-ready]")).ToHaveCountAsync(1,
+            new LocatorAssertionsToHaveCountOptions { Timeout = 60_000 });
+        await _page.Locator(phone ? ".lb-sub [data-open-chart]" : ".lb-chart").ClickAsync();
+        await Expect(_page.Locator(".chart-details-dialog")).ToContainTextAsync("Napalm",
+            new LocatorAssertionsToContainTextOptions { Timeout = 30_000 });
+        await Expect(_page).ToHaveURLAsync(_fixture.BaseUrl + Numbers + "/Tries");
+
+        foreach (var address in new[] { Numbers + "/Tries", Numbers, HowItsCounted })
+        {
+            await _page.GotoAsync(address);
+            Assert.Equal(width, await _page.EvaluateAsync<int>("document.documentElement.scrollWidth"));
+        }
     }
 }

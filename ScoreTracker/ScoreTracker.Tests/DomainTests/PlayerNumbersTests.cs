@@ -269,6 +269,31 @@ public sealed class PlayerNumbersTests
         Assert.Equal(passedLast.Id, WorkOut(PlayerNumberKind.MostTries, passedFirst, passedLast).ChartId);
     }
 
+    [Fact]
+    [Trait("Verifies", "NUMBERS-014")]
+    public void AnImportArrivedFullWhenItKeptFiftyJudgedPlays()
+    {
+        IEnumerable<ScoreJournalEntry> Kept(int count, bool judged = true, string source = ScoreJournalEntry.OfficialImportSource,
+            Guid? session = null)
+        {
+            var id = session ?? Guid.NewGuid();
+            for (var i = 0; i < count; i++)
+            {
+                var play = Play(D22, i * 3).From(source).In(id);
+                yield return judged ? play.Judged() : play;
+            }
+        }
+
+        var almostFull = Guid.NewGuid();
+        _earlierJudgedPlays.AddRange(Kept(50));
+        _plays.AddRange(Kept(64));
+        _plays.AddRange(Kept(49, session: almostFull));
+        _plays.AddRange(Kept(20, judged: false, session: almostFull));
+        _plays.AddRange(Kept(60, source: "api:some-tool"));
+
+        Assert.Equal(new PlayerNumber(PlayerNumberKind.FullImports, 2), WorkOut(PlayerNumberKind.FullImports, D22));
+    }
+
     private void GivenPlaysAtTheTopGrade(Chart chart, int count)
     {
         for (var i = 0; i < count; i++) _plays.Add(Play(chart, _plays.Count * 3).Scoring(TopGrade).Judged());
@@ -392,7 +417,7 @@ public sealed class PlayerNumbersTests
             "MostTries", "LongestStreak", "StreakLowestLevel", "StreakHighestLevel", "PerfectGames", "WeeklyCharts",
             "BestWeek", "DailyStep"
         };
-        var official = everywhere.Concat(new[] { "RoughGames", "StageBreaks", "CoOpPasses" }).ToArray();
+        var official = everywhere.Concat(new[] { "RoughGames", "StageBreaks", "CoOpPasses", "FullImports" }).ToArray();
         return new TheoryData<MixEnum, string[]>
         {
             { MixEnum.Phoenix, official },

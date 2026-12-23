@@ -1,6 +1,7 @@
 ---
 prefix: NUMBERS
 claims:
+  routes: [/Leaderboards/Numbers, "/Leaderboards/Numbers/{Number}", /Leaderboards/HowItsCounted]
   jobs: [rebuild-leaderboards]
 ---
 # Player numbers - what PIU Scores counts about how someone plays
@@ -182,3 +183,113 @@ arrows ranks by, in place of the Monday's before (see BOARDS-019).
 - **GIVEN** a song PlayerFourteen has passed ten times has its length corrected from 1:50 to 2:00
 - **WHEN** `rebuild-leaderboards` runs
 - **THEN** their Time Played is 100 seconds longer
+
+### Requirement: NUMBERS-010 By the Numbers shows every board at a glance
+`/Leaderboards/Numbers`, a page of the PIU Scores Leaderboards (see BOARDS-001), MUST show a card for each number the
+mix in view has (see NUMBERS-007), in the table's groups and order, under "Counted from every play that reaches PIU
+Scores. + means at least that many, ≈ means about." with "How it's counted →". A card MUST show the number's first
+three players and then, for a signed-in viewer who isn't one of them, their own row under the dotted line a weekly
+chart's card draws (see WEEKLY-010), and MUST open the number's board (see NUMBERS-011). A signed-in viewer MUST also
+find "All of yours on one page →", which opens their own player page.
+
+| Group | Its numbers, in order |
+|---|---|
+| "How Much" | Arrows Pressed, Time Played, Plays, Days Played |
+| "How Well" | Perfects, the longest streak, Perfect Games, then Charts Passed or Full Combos |
+| "The Rough Side" | Bads, then Misses or Rough Games and Stage Breaks, then Most Tries |
+
+#### Scenario: a player outside the top three
+- **GIVEN** PlayerFifteen is 25th of 88 on Arrows Pressed, no two of them tied
+- **WHEN** they open `/Leaderboards/Numbers`
+- **THEN** the Arrows Pressed card shows places 1 to 3, a dotted line reading "21 more", then their row
+
+### Requirement: NUMBERS-011 A number's own board
+`/Leaderboards/Numbers/{Number}` MUST rank the public players whose number is above zero, and the viewer when theirs
+is, and no other private player (see SESSION-001), with the places, chips, search, pages and way to your row the
+section's other boards have (see BOARDS-003, BOARDS-007, BOARDS-008, BOARDS-009, BOARDS-012), and no arrows. It MUST
+offer a picker of the mix's numbers, the line the table gives, how sure the number is (see NUMBERS-012), and columns
+of the player's Plays, left out on the Plays board, the table's second figure and the number, in that order but for
+Most Tries, where the chart comes before the Plays. An address naming no number the mix has MUST open
+`/Leaderboards/Numbers`. On a screen at most 600 pixels wide "Plays" MUST be left out, and on one at most 500 pixels
+wide the second figure too.
+
+| Number | Its line | The second figure |
+|---|---|---|
+| Arrows Pressed | "Every Perfect, Great, Good and Bad on plays that came with judgments. Hold ticks count, as they do in the game. Misses don't." | "Perfects", their share of the arrows |
+| Time Played | "The length of every song you played. A stage break counts up to where it ended." | "Per day played" |
+| Plays | "Every play PIU Scores has seen, passed or not. Walk-offs aren't kept." | "Per day played" |
+| Days Played | "Days with at least one play." | none |
+| Perfects | "Every Perfect on plays that came with judgments." | "Of arrows" |
+| Longest SSS+ Streak, SSS on Rise | "The most plays in a row at SSS+, on charts from level 10 up. A lower grade or a stage break ends it, unless it was a Limbo Day's chart. Open a row to see the plays in it." | "Levels", the lowest and highest in it |
+| Perfect Games | "Charts where your best score is 1,000,000." | "Passed", their Charts Passed |
+| Charts Passed | "Different charts you have passed." | "Comp Lv", their competitive level |
+| Full Combos | "Charts where your best has the Full Combo or Perfect Game mark." | "Passed" |
+| Bads, Misses | "Every Bad on plays that came with judgments.", or "Every Miss …" | "Per play" |
+| Rough Games | "Passes with more than 20 Misses." | "Of plays" |
+| Stage Breaks | "Plays that ended before the song did." | "Of plays" |
+| Most Tries | "The most plays it took you to pass one chart, and which chart." | "Chart", the chart, which opens its details (see DETAILS-001); at 500 pixels and under it goes under the player's name |
+
+#### Scenario: a private rival's hours
+- **GIVEN** PlayerSixteen's profile is private, and PlayerSeventeen holds them as a rival
+- **WHEN** PlayerSeventeen opens Time Played
+- **THEN** PlayerSixteen has no row on it
+
+#### Scenario: opening a streak
+- **GIVEN** PlayerEighteen's longest streak is 15 plays
+- **WHEN** a visitor opens PlayerEighteen's row on the streak's board
+- **THEN** the first 12 of its plays open beneath it, with "Show all 15 plays"
+
+### Requirement: NUMBERS-012 Every number says how sure it is
+A number MUST carry the sign the table gives wherever the site shows it, and on its own board MUST say what the last
+column does. On a mix with an official site Arrows Pressed, Perfects and Bads MUST say "At least this many. Only plays
+that came with judgments can be counted." instead, or, to a signed-in viewer whose Plays there didn't all come with
+judgments, "At least this many. {n} of your {m} plays came with judgments.", {m} being their Plays and {n} how many of
+those have judgments. Arrows Pressed MUST end that line with "; the other {k} would add about {x}.", {x} being their
+own arrows per judged play over those {k}, to the nearest thousand.
+
+| How sure | The numbers | Its sign | On its board |
+|---|---|---|---|
+| exact | Perfect Games, Full Combos, Charts Passed | none | "Exact. It comes from best scores, so nothing is missing once they are imported." |
+| at least | every other number but the streak | "+" after it | "At least this many.", then "Plays beyond your last 50 are missed when you import late." on a mix with an official site, "Plays made while the PIU Scores Watcher was closed are missed." on Rise and Rise Arcade |
+| about | the longest streak, and the estimate of steps (see NUMBERS-006), which MUST be rounded to the nearest thousand | "≈" before it | "About this many. A play that never reached PIU Scores could have ended the streak, or made it longer." |
+
+#### Scenario: a streak's sign
+- **GIVEN** PlayerNineteen's longest streak is 15 and they have 1,204 plays
+- **WHEN** a visitor opens the streak's board
+- **THEN** PlayerNineteen's row reads "1,204+" and "≈ 15"
+
+### Requirement: NUMBERS-013 How It's Counted explains every number and board
+`/Leaderboards/HowItsCounted`, a page of the PIU Scores Leaderboards, MUST show the three signs with an example of
+each: the viewer's own PUMBILITY, Arrows Pressed and estimate of steps when they have all three, and "16,420",
+"245,300+" and "≈ 131,000" for anyone else. Then "Each Number" MUST list every board and number of the mix in view,
+under "Exact", "At least" and "About", with what it counts, since when, and what it misses. Since MUST read as the
+table says. On Phoenix the plays' line MUST add, to what it misses, "and scores PIUGAME gives no date for".
+
+| What is counted from | Since, on a mix with an official site | Since, on Rise and Rise Arcade |
+|---|---|---|
+| records | "The start" | "The start" |
+| weekly entries | "13 July 2026", on Phoenix "June 2024" | "29 November 2026" |
+| Daily Step entries | "13 July 2026" | "29 November 2026" |
+| plays, the streak included | "30 July 2026" | "You started" |
+| judgments | "17 July 2026" | "You started" |
+
+#### Scenario: a visitor on Phoenix 2
+- **GIVEN** a visitor's mix in view is Phoenix 2
+- **WHEN** they open `/Leaderboards/HowItsCounted`
+- **THEN** Arrows Pressed is under "At least", since "17 July 2026", missing "Plays that came without judgments."
+
+### Requirement: NUMBERS-014 How It's Counted tells you what is missing of yours
+A signed-in viewer with a play on the mix in view MUST find "Your Play History" on How It's Counted: how many plays of
+theirs are counted and since when, how many of those came with judgments and how many without, and what would keep
+more of them, as the table says. A viewer with no play there MUST find only the table's first line, and a visitor who
+isn't signed in MUST NOT see the section.
+
+| Mix | It says | And |
+|---|---|---|
+| with an official site | "Import at least once every 50 plays. PIUGAME only lists your last 50, so older ones are gone by the next import." with a link to Import Scores | "{n} of your imports arrived with all 50 plays new, so a few plays before them are probably missing.", when any did: an import that kept 50 or more judged plays of theirs |
+| Rise, Rise Arcade | "Keep the PIU Scores Watcher open while you play. It sends every play with its judgments." with a link to Community Tools | "Scores you type or upload count on every board, but they bring no plays, so they add nothing here." |
+
+#### Scenario: a full import
+- **GIVEN** PlayerTwenty has made 14 imports on Phoenix 2, and two of them each kept 50 new judged plays
+- **WHEN** they open `/Leaderboards/HowItsCounted`
+- **THEN** it says "2 of your imports arrived with all 50 plays new, so a few plays before them are probably missing."

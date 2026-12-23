@@ -20,13 +20,6 @@ internal sealed class MixStandingsReader(
 {
     private static readonly TimeSpan KeptFor = TimeSpan.FromMinutes(1);
 
-    private static readonly PlayerNumberKind[] NumbersOnBoards =
-    {
-        PlayerNumberKind.CoOpPasses, PlayerNumberKind.ChartFirsts, PlayerNumberKind.ChartsPlayed,
-        PlayerNumberKind.ChartsThatCount, PlayerNumberKind.WeeklyCharts, PlayerNumberKind.BestWeek,
-        PlayerNumberKind.DailyStep
-    };
-
     public async Task<MixStandings> Read(MixEnum mix, CancellationToken cancellationToken)
     {
         return (await cache.GetOrCreateAsync(CacheKeys.Mix(nameof(MixStandingsReader), mix), entry =>
@@ -60,7 +53,7 @@ internal sealed class MixStandingsReader(
     private async Task<IReadOnlyDictionary<Guid, PlayerFigures>> FromRatings(MixEnum mix,
         CancellationToken cancellationToken)
     {
-        var kinds = NumbersOnBoards.Where(k => k.IsOn(mix)).ToArray();
+        var kinds = Enum.GetValues<PlayerNumberKind>().Where(k => k.IsOn(mix)).ToArray();
         var counted = await numbers.GetNumbers(mix, kinds, cancellationToken);
         var perfectGameOnEachCoOp = PlayerFiguresOf.PerfectGameOnEach(mix,
             await charts.GetCoOpCharts(mix, cancellationToken));

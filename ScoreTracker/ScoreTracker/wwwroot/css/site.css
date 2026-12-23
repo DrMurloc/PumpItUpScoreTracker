@@ -8953,6 +8953,287 @@ button.chart-card-art {
 
 .lb-pager .mud-icon-root { font-size: 14px; }
 
+.lb-sub {
+    display: none;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.lb-on,
+.lb-who .lb-on {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    max-width: 100%;
+    font-size: .76rem;
+    font-weight: 400;
+    line-height: 1.3;
+    color: var(--mix-ink-muted);
+}
+
+.lb-chart {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    max-width: 100%;
+    color: var(--mix-ink);
+    text-decoration: none;
+}
+
+.lb-chart i {
+    width: 46px;
+    height: 26px;
+    border-radius: 4px;
+    flex: none;
+    background-size: cover;
+    background-position: center;
+}
+
+.lb-on .difficulty-bubble,
+.lb-chart .difficulty-bubble { flex: none; }
+
+.lb-on > :last-child,
+.lb-chart > :last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.lb-h {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 0 0 6px;
+}
+
+.lb-h a {
+    margin-left: auto;
+    font-size: .82rem;
+}
+
+.lb-page .lb-group { margin: 22px 0 10px; }
+
+.lb-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(262px, 1fr));
+    gap: 12px;
+}
+
+.lb-card {
+    display: flex;
+    flex-direction: column;
+    padding: 11px 10px 8px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.lb-card:hover { border-color: color-mix(in srgb, var(--mix-primary) 55%, transparent); }
+
+.lb-card-head { padding: 0 6px 6px; }
+
+.lb-card-head b {
+    font-family: var(--font-display);
+    font-size: 1.12rem;
+    font-weight: 600;
+}
+
+.lb-card .challenge-lb {
+    flex: 1;
+    justify-content: space-between;
+}
+
+.lb-card .challenge-lb-row {
+    grid-template-columns: 26px minmax(0, 1fr) auto;
+    padding-block: 5px;
+}
+
+.lb-card .challenge-lb-place {
+    min-width: 0;
+    text-align: left;
+    font-size: .8rem;
+    color: var(--mix-ink-muted);
+}
+
+.lb-card .challenge-lb-name { font-weight: 500; }
+
+.lb-card .lb-two {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding-block: 4px 2px;
+}
+
+.lb-two .lb-on {
+    padding-left: 25px;
+    box-sizing: border-box;
+}
+
+.lb-card-figure {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.lb-pick {
+    appearance: none;
+    padding: 7px 30px 7px 10px;
+    border: 1px solid var(--mud-palette-lines-inputs);
+    border-radius: 4px;
+    background-color: var(--mix-surface);
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-size: 5px 5px;
+    background-position: right 14px center, right 9px center;
+    background-repeat: no-repeat;
+    color: var(--mix-ink);
+    font: 400 14px/1.4 var(--font-body);
+}
+
+.lb-foot.lb-sure { margin: 0; }
+
+.lb-kinds {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.lb-kinds .cmp-tile p {
+    margin: 6px 0 0;
+    font-size: .84rem;
+    line-height: 1.45;
+    color: var(--mix-ink-muted);
+}
+
+.lb-kinds .cmp-tile p b {
+    color: var(--mix-ink);
+    font-weight: 500;
+}
+
+.lb-panel {
+    margin: 18px 0;
+    padding: 16px;
+    border-radius: 4px;
+    background: var(--mix-surface);
+}
+
+.lb-panel p {
+    margin: 8px 0 0;
+    font-size: .875rem;
+    line-height: 1.5;
+}
+
+.lb-cover {
+    display: flex;
+    height: 26px;
+    margin: 12px 0 6px;
+    border-radius: 6px;
+    overflow: hidden;
+    font-size: .78rem;
+    font-weight: 600;
+}
+
+.lb-cover span {
+    display: flex;
+    align-items: center;
+    padding: 0 9px;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.lb-cover .yes {
+    background: var(--mix-primary);
+    color: var(--mix-primary-contrast);
+}
+
+.lb-cover .no {
+    flex: 1 0 auto;
+    background: color-mix(in srgb, var(--mix-ink) 16%, transparent);
+    color: var(--mix-ink);
+}
+
+.lb-tips {
+    display: grid;
+    gap: 7px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: .875rem;
+    line-height: 1.45;
+}
+
+.lb-tips li {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 8px;
+    align-items: start;
+}
+
+.lb-tips .mud-icon-root {
+    margin-top: 1px;
+    font-size: 14px;
+    color: var(--mix-ink-muted);
+}
+
+.lb-tips a { white-space: nowrap; }
+
+.lb-explained { margin-top: 22px; }
+
+.lb-how {
+    display: grid;
+    grid-template-columns: minmax(150px, .9fr) minmax(0, 1.5fr) 108px minmax(0, 1.4fr);
+    gap: 4px 16px;
+    align-items: start;
+    padding: 9px 8px;
+    border-bottom: 1px solid color-mix(in srgb, var(--mix-ink) 12%, transparent);
+    font-size: .86rem;
+    line-height: 1.45;
+}
+
+.lb-how b { font-weight: 600; }
+
+.lb-how-head {
+    margin-top: 6px;
+    padding-block: 4px;
+    font-size: 11.5px;
+    letter-spacing: .4px;
+    text-transform: uppercase;
+    color: var(--mix-ink-muted);
+}
+
+.lb-how-kind {
+    margin: 16px 8px 0;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+@media (max-width: 760px) {
+    .lb-kinds { grid-template-columns: minmax(0, 1fr); }
+
+    .lb-how {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 2px 12px;
+        padding-inline: 2px;
+    }
+
+    .lb-how-head { display: none; }
+
+    .lb-how > :nth-child(2),
+    .lb-how > :nth-child(4) { grid-column: 1 / 3; }
+
+    .lb-how > :nth-child(3) {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .lb-how > :nth-child(3),
+    .lb-how > :nth-child(4) { color: var(--mix-ink-muted); }
+
+    .lb-how-kind { margin-inline: 2px; }
+}
+
 @media (max-width: 620px) {
     .lb-stickers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
@@ -8991,6 +9272,21 @@ button.chart-card-art {
     .lb-find { margin-left: 0; }
 
     .lb-rows .olb-player-name { max-width: 17ch; }
+
+    .lb-h > p + a { margin-left: 0; }
+
+    .lb-cards {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+}
+
+@media (max-width: 500px) {
+    .lb-sub {
+        display: block;
+        padding: 6px 0 3px 31px;
+        box-sizing: border-box;
+    }
 }
 
 .lc-head {

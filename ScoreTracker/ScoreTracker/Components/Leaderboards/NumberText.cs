@@ -1,0 +1,42 @@
+using Microsoft.Extensions.Localization;
+using ScoreTracker.Leaderboards.Contracts;
+
+namespace ScoreTracker.Web.Components.Leaderboards;
+
+public static class NumberText
+{
+    private const int Thousand = 1000;
+
+    public static string Of(LeaderboardKind number, double value, IStringLocalizer<App> l)
+    {
+        return Signed(number == LeaderboardKind.TimePlayed ? Time(TimeSpan.FromSeconds(value), l) : value.ToString("N0"),
+            number.HowSure());
+    }
+
+    public static string Steps(double estimate)
+    {
+        return Signed(ToTheThousand(estimate).ToString("N0"), Certainty.About);
+    }
+
+    public static string Time(TimeSpan time, IStringLocalizer<App> l)
+    {
+        return time.TotalHours < 1
+            ? l["{0}m", time.Minutes]
+            : l["{0}h {1}m", Math.Floor(time.TotalHours).ToString("N0"), time.Minutes];
+    }
+
+    public static double ToTheThousand(double value)
+    {
+        return Math.Round(value / Thousand, MidpointRounding.AwayFromZero) * Thousand;
+    }
+
+    private static string Signed(string written, Certainty sure)
+    {
+        return sure switch
+        {
+            Certainty.AtLeast => $"{written}+",
+            Certainty.About => $"≈ {written}",
+            _ => written
+        };
+    }
+}

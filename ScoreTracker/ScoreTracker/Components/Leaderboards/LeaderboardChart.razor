@@ -1,0 +1,29 @@
+@namespace ScoreTracker.Web.Components.Leaderboards
+
+@if (Opens)
+{
+    <a class="@Class" href="@Chart.CanonicalPath()" data-open-chart="@Chart.Id">@Content</a>
+}
+else
+{
+    <span class="@Class">@Content</span>
+}
+
+@code {
+    [Parameter] [EditorRequired] public Chart Chart { get; set; } = null!;
+
+    [Parameter] public bool ShowsJacket { get; set; }
+
+    [Parameter] public bool Opens { get; set; }
+
+    private string Class => ShowsJacket ? "lb-chart" : "lb-on";
+
+    private RenderFragment Content => @<text>
+        <DifficultyBubble Chart="Chart" Height="@(ShowsJacket ? 24 : 19)"/>
+        @if (ShowsJacket)
+        {
+            <i style="background-image:url('@Chart.Song.ImagePath')"></i>
+        }
+        <span title="@Chart.Song.Name">@Chart.Song.Name</span>
+    </text>;
+}

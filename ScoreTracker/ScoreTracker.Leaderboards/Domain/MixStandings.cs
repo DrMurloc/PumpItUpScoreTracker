@@ -17,8 +17,14 @@ internal sealed record MixStandings(DateTimeOffset ReadAt, IReadOnlyList<RankedP
     public IReadOnlyList<SeenPlayer> SeenBy(PlayerAudience viewer)
     {
         return Players
-            .Select(p => new SeenPlayer(p.User, p.Figures, p.OnMonday, viewer.Describe(p.User.Id, p.User.IsPublic)))
+            .Select(p => new SeenPlayer(p.User, FiguresFor(viewer, p), p.OnMonday,
+                viewer.Describe(p.User.Id, p.User.IsPublic)))
             .Where(p => p.Seen.CanView)
             .ToArray();
+    }
+
+    private static PlayerFigures FiguresFor(PlayerAudience viewer, RankedPlayer player)
+    {
+        return player.User.ShowsNumbersTo(viewer.ViewerId) ? player.Figures : player.Figures with { Numbers = null };
     }
 }
