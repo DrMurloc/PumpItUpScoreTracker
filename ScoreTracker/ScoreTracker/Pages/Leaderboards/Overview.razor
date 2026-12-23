@@ -1,0 +1,143 @@
+@page "/Leaderboards"
+@namespace ScoreTracker.Web.Pages.Leaderboards
+@attribute [BehindToggle(FeatureToggle.Leaderboards)]
+@using MediatR
+@using ScoreTracker.Domain.Models
+@using ScoreTracker.Domain.SecondaryPorts
+@using ScoreTracker.Leaderboards.Contracts
+@using ScoreTracker.Leaderboards.Contracts.Queries
+@using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.Web.Components
+@using ScoreTracker.Web.Components.Leaderboards
+@using ScoreTracker.Web.Services
+@using ScoreTracker.Web.Services.Contracts
+@inject IMediator Mediator
+@inject IUiSettingsAccessor UiSettings
+@inject ICurrentUserAccessor CurrentUser
+@inject NavigationManager Nav
+
+@if (_overview != null)
+{
+    <LeaderboardsFrame Active="@LeaderboardsFrame.Overview" Mix="_mix" Summary="_overview.Summary">
+        <div class="lb-cols">
+            <section>
+                <div class="lb-h">
+                    <MudText Typo="Typo.h6">@(CurrentUser.IsLoggedIn ? L["Where You Stand"] : L["Who Leads"])</MudText>
+                </div>
+                <div class="lb-lead-head @WithoutYou">
+                    <span>@L["Board"]</span>
+                    <span>@L["leader"]</span>
+                    @if (CurrentUser.IsLoggedIn)
+                    {
+                        <span class="lb-lead-you">@L["You"]</span>
+                    }
+                    <span></span>
+                </div>
+                @foreach (var board in _overview.Boards)
+                {
+                    <a class="lb-lead @WithoutYou" href="@RankingBoards.AddressOf(board.Board)">
+                        <span class="lb-lead-name">
+                            <b>@RankingBoards.NameOf(board.Board, L)</b>
+                            <small>@InShort(board.Board)</small>
+                        </span>
+                        <span class="lb-lead-top">
+                            <RankDelta Rank="board.Leader.Place" FieldSize="board.Players"/>
+                            <UserLabel User="board.Leader.Player" ShowAvatar="true" AvatarSize="26"/>
+                            <span class="lb-lead-figure">@NumberText.Of(board.Board, board.Leader.Figure, L)</span>
+                        </span>
+                        @if (CurrentUser.IsLoggedIn)
+                        {
+                            <span class="lb-lead-you">
+                                @if (board.You is { } you)
+                                {
+                                    <RankDelta Rank="you.Place" PreviousRank="you.PlaceOnMonday" FieldSize="board.Players"/>
+                                    <small>@NumberText.Of(board.Board, you.Figure, L)</small>
+                                }
+                                else
+                                {
+                                    <small>@L["Not on it yet"]</small>
+                                }
+                            </span>
+                        }
+                        <MudIcon Icon="@Icons.Material.Filled.ChevronRight"/>
+                    </a>
+                }
+            </section>
+            <section>
+                <div class="lb-h">
+                    <MudText Typo="Typo.h6">@L["Climbing This Week"]</MudText>
+                </div>
+                @foreach (var climb in _overview.Climbing)
+                {
+                    <div class="lb-climb @LeaderboardList.MarkOf(climb.Row.Seen)">
+                        <span class="olb-delta-up">▲@climb.PlacesGained</span>
+                        <a href="@($"/Player/{climb.Row.Player.Id}")"><UserLabel User="climb.Row.Player" ShowAvatar="true" AvatarSize="24"/></a>
+                        <span class="lb-climb-where"><b>#@climb.Row.Place</b> @RankingBoards.NameOf(climb.Board, L)</span>
+                    </div>
+                }
+                @if (_overview.Climbing.Count == 0)
+                {
+                    <p class="lb-foot">@L["Nobody has moved up this week."]</p>
+                }
+            </section>
+        </div>
+        <section class="lb-everyone">
+            <div class="lb-h">
+                <MudText Typo="Typo.h6">@L["Everyone Together"]</MudText>
+                <a class="lb-link" href="@LeaderboardsFrame.Numbers">@L["By the Numbers"] →</a>
+            </div>
+            <div class="lb-together">
+                @foreach (var (number, sum) in Together)
+                {
+                    <div class="cmp-tile">
+                        <div class="cmp-tile-label">@NumberBoards.NameOf(number, _mix, L)</div>
+                        <div class="cmp-tile-num">@sum</div>
+                    </div>
+                }
+            </div>
+        </section>
+    </LeaderboardsFrame>
+}
+
+@code {
+    private MixEnum _mix;
+    private LeaderboardsOverview _overview = null!;
+
+    private string? WithoutYou => CurrentUser.IsLoggedIn ? null : "lb-lead-alone";
+
+    protected override async Task OnInitializedAsync()
+    {
+        _mix = await UiSettings.GetSelectedMix();
+        if (!_mix.HasPumbility())
+        {
+            Nav.NavigateTo(LeaderboardsFrame.Rankings, forceLoad: true);
+            return;
+        }
+
+        _overview = await Mediator.Send(new GetLeaderboardsOverviewQuery(_mix));
+    }
+
+    private string InShort(LeaderboardKind board) => board switch
+    {
+        LeaderboardKind.Pumbility => L["Best 50 charts"],
+        LeaderboardKind.Completion => L["Every chart passed"],
+        LeaderboardKind.Hardmode => L["Charts few players keep"],
+        LeaderboardKind.CoOp => L["Completion, every co-op"],
+        LeaderboardKind.ChartFirsts => L["Best score here on a chart"],
+        LeaderboardKind.WeeklyCharts => L["Best 4 each week"],
+        LeaderboardKind.DailyStep => L["Every day's chart"],
+        _ => throw new ArgumentOutOfRangeException(nameof(board), board, null)
+    };
+
+    private IEnumerable<(LeaderboardKind Number, string Sum)> Together
+    {
+        get
+        {
+            var sums = _overview.Together;
+            yield return (LeaderboardKind.ArrowsPressed, NumberText.Of(LeaderboardKind.ArrowsPressed, sums.ArrowsPressed, L));
+            yield return (LeaderboardKind.TimePlayed, NumberText.Hours(sums.TimePlayed, L));
+            yield return (LeaderboardKind.Plays, NumberText.Of(LeaderboardKind.Plays, sums.Plays, L));
+            yield return (LeaderboardKind.PerfectGames, NumberText.Of(LeaderboardKind.PerfectGames, sums.PerfectGames, L));
+        }
+    }
+}

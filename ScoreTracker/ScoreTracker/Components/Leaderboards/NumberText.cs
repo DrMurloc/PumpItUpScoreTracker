@@ -34,6 +34,11 @@ public static class NumberText
             : l["{0}h {1}m", Math.Floor(time.TotalHours).ToString("N0"), time.Minutes];
     }
 
+    public static string Hours(TimeSpan time, IStringLocalizer<App> l)
+    {
+        return Signed(l["{0}h", Math.Floor(time.TotalHours).ToString("N0")], LeaderboardKind.TimePlayed.HowSure());
+    }
+
     public static double ToTheThousand(double value)
     {
         return Math.Round(value / Thousand, MidpointRounding.AwayFromZero) * Thousand;
