@@ -33,7 +33,7 @@ table is worked out from, drawn from or lists.
 
 | Of | Left out of |
 |---|---|
-| a player's numbers | PUMBILITY and its pools, competitive level, total rating, clears, highest level and every average |
+| a player's numbers | PUMBILITY and its pools, competitive level, total rating, clears, highest level and every average, and every number NUMBERS-002 counts |
 | folders | a folder's size, its passes, its completion and level, its lamps and its debuts |
 | a chart's place among others | tier lists, scoring levels and similar charts |
 | picks and draws | suggested charts, weekly boards, the Daily Step, random charts and the Chart Randomizer |

@@ -466,7 +466,7 @@ internal sealed class EFScoreJournalRepository : IScoreJournalRepository
         await database.SaveChangesAsync(cancellationToken);
     }
 
-    private static ScoreJournalEntry Map(ScoreEventJournalEntity e)
+    internal static ScoreJournalEntry Map(ScoreEventJournalEntity e)
     {
         var mix = MixIds.ToEnum(e.MixId);
         var isLegacy = mix.UsesLegacyScoring();

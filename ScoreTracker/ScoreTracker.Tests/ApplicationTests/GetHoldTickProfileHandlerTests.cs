@@ -60,6 +60,8 @@ public sealed class GetHoldTickProfileHandlerTests
             CancellationToken.None);
 
         Assert.Equal(6, profile.ChartsMeasured);
+        Assert.Equal(charts.Select((c, i) => (c.Id, 18, i / 10.0)).OrderBy(c => c.Id),
+            profile.Charts.Select(c => (c.ChartId, c.Level, c.Share)).OrderBy(c => c.ChartId));
         var level = Assert.Single(profile.Levels);
         Assert.Equal(18, level.Level);
         Assert.Equal(6, level.Charts);

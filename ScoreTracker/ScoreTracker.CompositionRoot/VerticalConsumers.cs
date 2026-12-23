@@ -7,6 +7,7 @@ using ScoreTracker.CommunityTools.Wiring;
 using ScoreTracker.EventCompetition.Wiring;
 using ScoreTracker.HomePage.Wiring;
 using ScoreTracker.Identity.Wiring;
+using ScoreTracker.Leaderboards.Wiring;
 using ScoreTracker.OfficialMirror.Wiring;
 using ScoreTracker.PlayerProgress.Wiring;
 using ScoreTracker.Randomizer.Wiring;
@@ -38,5 +39,6 @@ public static class VerticalConsumers
         configurator.AddHomePageConsumers();
         configurator.AddRivalsConsumers();
         configurator.AddSeasonsConsumers();
+        configurator.AddLeaderboardsConsumers();
     }
 }

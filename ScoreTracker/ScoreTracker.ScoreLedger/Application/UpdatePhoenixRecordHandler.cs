@@ -68,6 +68,7 @@ internal sealed class UpdatePhoenixRecordHandler(IPhoenixRecordRepository record
                         false, IsStageBroken: true,
                         Cause: NoteCountWatch.CauseFor(true, request.Judgements, breakFacts, request.Mix))
                 }, cancellationToken);
+                await bus.Publish(new StoredScoresChangedEvent(user.User.Id, request.Mix), cancellationToken);
 
                 if (request.Judgements != null)
                     await SessionStageBreaks.Resolve(journal, user.User.Id, request.Mix, sessionId,
@@ -104,6 +105,7 @@ internal sealed class UpdatePhoenixRecordHandler(IPhoenixRecordRepository record
             request.ChartId, request.Score, plate, request.IsBroken, request.Mix, sessionId, judgements);
         if (await journal.Append(entry, cancellationToken) == JournalAppend.TimeHeldByAnotherPlay)
             await journal.Append(entry with { OccurredAt = dateTimeOffset.Now }, cancellationToken);
+        await bus.Publish(new StoredScoresChangedEvent(user.User.Id, request.Mix), cancellationToken);
         cache.Remove(LedgerCacheKeys.LimboBoard(request.Mix, request.ChartId));
         var isNewScore = (existing?.IsBroken ?? true) && !request.IsBroken;
         var isUpscore = existing?.Score != null && request.Score != null && existing.Score < request.Score;

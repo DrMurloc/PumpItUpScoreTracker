@@ -259,6 +259,20 @@ public sealed class UndoScoreSessionHandlerTests
     }
 
     [Fact]
+    [Trait("Verifies", "NUMBERS-008")]
+    public async Task AnUndoSaysTheStoredScoresChangedOnTheSessionsMix()
+    {
+        GivenSession(Session(AfterFloor, MixEnum.Phoenix2));
+        GivenPlays(new[] { PlayIn(MixEnum.Phoenix2, ChartA, 950_000, SessionId, 10) },
+            Array.Empty<ScoreJournalEntry>());
+
+        await Build().Handle(new UndoScoreSessionCommand(UserId, SessionId), CancellationToken.None);
+
+        _bus.Verify(b => b.Publish(new StoredScoresChangedEvent(UserId, MixEnum.Phoenix2),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
     [Trait("Verifies", "UNDO-007")]
     public async Task ASessionBelongingToSomebodyElseIsNotFound()
     {

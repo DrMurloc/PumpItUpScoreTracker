@@ -3,6 +3,7 @@ using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.Data.Persistence.Entities;
 using ScoreTracker.Data.Repositories;
 using ScoreTracker.Domain.Models;
+using ScoreTracker.Domain.Records;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Tests.Integration.Fixtures;
 
@@ -32,6 +33,9 @@ public sealed class EFFeatureToggleRepositoryTests : IAsyncLifetime
 
     private EFFeatureToggleRepository AfterAStart() => new(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()));
 
+    private static async Task<FeatureToggleRecord> Seasons(EFFeatureToggleRepository toggles) =>
+        (await toggles.GetAll(CancellationToken.None)).Single(t => t.Toggle == FeatureToggle.Seasons);
+
     [Fact]
     [Trait("Verifies", "TOGGLE-001")]
     public async Task AToggleNobodyFlippedIsSemiDark()
@@ -40,7 +44,7 @@ public sealed class EFFeatureToggleRepositoryTests : IAsyncLifetime
 
         Assert.True(toggles.IsOnFor(FeatureToggle.Seasons, Owner));
         Assert.False(toggles.IsOnFor(FeatureToggle.Seasons, Player));
-        var record = Assert.Single(await toggles.GetAll(CancellationToken.None));
+        var record = await Seasons(toggles);
         Assert.Equal(FeatureState.SemiDark, record.State);
         Assert.Null(record.ChangedAt);
     }
@@ -57,7 +61,7 @@ public sealed class EFFeatureToggleRepositoryTests : IAsyncLifetime
         Assert.True(toggles.IsOnFor(FeatureToggle.Seasons, Player));
         var restarted = AfterAStart();
         Assert.True(restarted.IsOnFor(FeatureToggle.Seasons, null));
-        Assert.Equal(Now, Assert.Single(await restarted.GetAll(CancellationToken.None)).ChangedAt);
+        Assert.Equal(Now, (await Seasons(restarted)).ChangedAt);
     }
 
     [Fact]

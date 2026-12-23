@@ -5,7 +5,10 @@ namespace ScoreTracker.Domain.Models;
 public enum FeatureToggle
 {
     [FeatureToggleInfo("Phoenix 2 seasons")]
-    Seasons
+    Seasons,
+
+    [FeatureToggleInfo("PIU Scores Leaderboards", Adr = "ADR-002-piu-scores-leaderboards.md")]
+    Leaderboards
 }
 
 [AttributeUsage(AttributeTargets.Field)]

@@ -7,6 +7,7 @@ using ScoreTracker.Data.Persistence;
 using ScoreTracker.EventCompetition.Wiring;
 using ScoreTracker.HomePage.Wiring;
 using ScoreTracker.Identity.Wiring;
+using ScoreTracker.Leaderboards.Wiring;
 using ScoreTracker.OfficialMirror.Wiring;
 using ScoreTracker.PlayerProgress.Wiring;
 using ScoreTracker.Randomizer.Wiring;
@@ -33,6 +34,7 @@ public sealed class ModelContributionRegistrationTests
             typeof(RandomizerModelContribution).Assembly,
             typeof(HomePageModelContribution).Assembly,
             typeof(IdentityModelContribution).Assembly,
+            typeof(LeaderboardsModelContribution).Assembly,
             typeof(CatalogModelContribution).Assembly,
             typeof(OfficialMirrorModelContribution).Assembly
         }.Distinct();

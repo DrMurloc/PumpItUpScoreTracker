@@ -65,6 +65,37 @@ public sealed class WipeUserScoresHandlerTests
             It.IsAny<CancellationToken>()), Times.Never);
     }
 
+    [Theory]
+    [Trait("Verifies", "NUMBERS-008")]
+    [InlineData(ScoreDeletionItems.PlayHistory)]
+    [InlineData(ScoreDeletionItems.BestScores)]
+    [InlineData(ScoreDeletionItems.Everything)]
+    public async Task DeletingScoresOrPlaysSaysTheStoredScoresChangedOncePerMix(ScoreDeletionItems items)
+    {
+        var (handler, ctx) = Build();
+        var userId = Guid.NewGuid();
+
+        await handler.Handle(new WipeUserScoresCommand(userId, BothParallel, items), CancellationToken.None);
+
+        foreach (var mix in BothParallel)
+            ctx.Bus.Verify(b => b.Publish(new StoredScoresChangedEvent(userId, mix), It.IsAny<CancellationToken>()),
+                Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-008")]
+    public async Task DeletingNeitherScoresNorPlaysSaysNothingAboutThem()
+    {
+        var (handler, ctx) = Build();
+
+        await handler.Handle(new WipeUserScoresCommand(Guid.NewGuid(), BothParallel,
+            ScoreDeletionItems.RatingHistory | ScoreDeletionItems.Highlights | ScoreDeletionItems.Milestones),
+            CancellationToken.None);
+
+        ctx.Bus.Verify(b => b.Publish(It.IsAny<StoredScoresChangedEvent>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
     [Fact]
     [Trait("Verifies", "BEST-013")]
     [Trait("Verifies", "RATING-018")]

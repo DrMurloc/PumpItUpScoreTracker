@@ -35,6 +35,7 @@ internal sealed class BrokenRecordCleanupSaga : IRequestHandler<GetBrokenRecordC
             if (count == 0) continue;
 
             removed += count;
+            await _bus.Publish(new StoredScoresChangedEvent(request.UserId, mix), cancellationToken);
             await _bus.Publish(
                 PlayerScoresUpdatedEvent.Create(_dateTime.Now, request.UserId, mix,
                     Array.Empty<PlayerScoresUpdatedEvent.ScoreChange>()),

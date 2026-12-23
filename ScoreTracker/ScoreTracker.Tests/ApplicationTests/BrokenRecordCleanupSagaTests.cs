@@ -77,6 +77,22 @@ public sealed class BrokenRecordCleanupSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "NUMBERS-008")]
+    public async Task WithdrawnRecordsSayTheStoredScoresChangedOnTheMixesThatLostSome()
+    {
+        var (saga, records, bus) = Build();
+        records.Setup(r => r.DeleteBrokenRecords(MixEnum.Phoenix2, UserId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(5);
+
+        await saga.Handle(new DeleteBrokenRecordsCommand(UserId, new[] { MixEnum.Phoenix, MixEnum.Phoenix2 }),
+            CancellationToken.None);
+
+        bus.Verify(b => b.Publish(new StoredScoresChangedEvent(UserId, MixEnum.Phoenix2),
+            It.IsAny<CancellationToken>()), Times.Once);
+        bus.Verify(b => b.Publish(It.IsAny<StoredScoresChangedEvent>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
     [Trait("Verifies", "BEST-012")]
     public async Task EachMixThatLostRowsAnnouncesItSoDerivedStateRecomputes()
     {

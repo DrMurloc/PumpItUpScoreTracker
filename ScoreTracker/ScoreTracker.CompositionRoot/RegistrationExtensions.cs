@@ -14,6 +14,7 @@ using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.EventCompetition.Wiring;
 using ScoreTracker.HomePage.Wiring;
 using ScoreTracker.Identity.Wiring;
+using ScoreTracker.Leaderboards.Wiring;
 using ScoreTracker.PlayerProgress.Wiring;
 using ScoreTracker.OfficialMirror.Wiring;
 using ScoreTracker.Randomizer.Wiring;
@@ -53,6 +54,7 @@ public static class RegistrationExtensions
         builder.AddEventCompetition();
         builder.AddHomePage();
         builder.AddIdentity();
+        builder.AddLeaderboards();
         builder.AddOfficialMirror();
         builder.AddPlayerProgress();
         builder.AddRandomizer();

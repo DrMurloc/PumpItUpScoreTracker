@@ -1,0 +1,6 @@
+namespace ScoreTracker.Leaderboards.Domain;
+
+internal interface IAccountPurgeRepository
+{
+    Task DeleteAllForUser(Guid userId, CancellationToken cancellationToken = default);
+}

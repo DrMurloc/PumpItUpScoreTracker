@@ -7,7 +7,10 @@ public sealed record HoldTickProfile(
     IReadOnlyList<HoldTickLevelStat> Levels,
     IReadOnlyList<HoldTickChartStat> MostTicks,
     IReadOnlyList<HoldTickChartStat> FewestTicksFifteenPlus,
-    int ChartsMeasured);
+    IReadOnlyList<HoldTickChartStat> Charts)
+{
+    public int ChartsMeasured => Charts.Count;
+}
 
 [ExcludeFromCodeCoverage]
 public sealed record HoldTickLevelStat(int Level, int Charts, double MedianShare, double P10Share,

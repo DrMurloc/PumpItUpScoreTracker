@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using MassTransit;
 using MediatR;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -105,7 +106,7 @@ public sealed class LimboLeaderboardTests
         cache.Set(key, new[] { Row("STALE", 999_999) });
 
         var handler = new RecordObservedPlaysHandler(Mock.Of<IScoreJournalRepository>(), cache, Mock.Of<IChartRepository>(),
-            SeasonalBests.Inert(), NullLogger<RecordObservedPlaysHandler>.Instance);
+            SeasonalBests.Inert(), Mock.Of<IBus>(), NullLogger<RecordObservedPlaysHandler>.Instance);
         await handler.Handle(new RecordObservedPlaysCommand(Guid.NewGuid(), MixEnum.Phoenix2, "officialImport",
             Guid.NewGuid(), new[] { Play(Gargoyle, 312_004) }), CancellationToken.None);
 
@@ -121,7 +122,7 @@ public sealed class LimboLeaderboardTests
         cache.Set(untouched, new[] { Row("KEEP", 180_000) });
 
         var handler = new RecordObservedPlaysHandler(Mock.Of<IScoreJournalRepository>(), cache, Mock.Of<IChartRepository>(),
-            SeasonalBests.Inert(), NullLogger<RecordObservedPlaysHandler>.Instance);
+            SeasonalBests.Inert(), Mock.Of<IBus>(), NullLogger<RecordObservedPlaysHandler>.Instance);
         await handler.Handle(new RecordObservedPlaysCommand(Guid.NewGuid(), MixEnum.Phoenix2, "officialImport",
             Guid.NewGuid(), new[] { Play(Gargoyle, 312_004) }), CancellationToken.None);
 
@@ -136,7 +137,7 @@ public sealed class LimboLeaderboardTests
         cache.Set(key, new[] { Row("KEEP", 312_004) });
 
         var handler = new RecordObservedPlaysHandler(Mock.Of<IScoreJournalRepository>(), cache, Mock.Of<IChartRepository>(),
-            SeasonalBests.Inert(), NullLogger<RecordObservedPlaysHandler>.Instance);
+            SeasonalBests.Inert(), Mock.Of<IBus>(), NullLogger<RecordObservedPlaysHandler>.Instance);
         await handler.Handle(new RecordObservedPlaysCommand(Guid.NewGuid(), MixEnum.Phoenix2, "officialImport",
                 Guid.NewGuid(),
                 new[]

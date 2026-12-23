@@ -7,6 +7,7 @@ using ScoreTracker.Data.Persistence;
 using ScoreTracker.EventCompetition.Wiring;
 using ScoreTracker.HomePage.Wiring;
 using ScoreTracker.Identity.Wiring;
+using ScoreTracker.Leaderboards.Wiring;
 using ScoreTracker.OfficialMirror.Wiring;
 using ScoreTracker.PlayerProgress.Wiring;
 using ScoreTracker.Randomizer.Wiring;
@@ -24,7 +25,7 @@ public static class VerticalModelContributions
     {
         return new IDbModelContribution[]
         {
-            new CatalogModelContribution(), new ChartCommentsModelContribution(), new ChartIntelligenceModelContribution(), new CommunitiesModelContribution(), new CommunityToolsModelContribution(), new EventCompetitionModelContribution(), new HomePageModelContribution(), new IdentityModelContribution(), new OfficialMirrorModelContribution(), new PlayerProgressModelContribution(), new RandomizerModelContribution(), new RivalsModelContribution(), new ScoreLedgerModelContribution(), new SeasonsModelContribution(), new TranslationsModelContribution(), new WeeklyChallengeModelContribution()
+            new CatalogModelContribution(), new ChartCommentsModelContribution(), new ChartIntelligenceModelContribution(), new CommunitiesModelContribution(), new CommunityToolsModelContribution(), new EventCompetitionModelContribution(), new HomePageModelContribution(), new IdentityModelContribution(), new LeaderboardsModelContribution(), new OfficialMirrorModelContribution(), new PlayerProgressModelContribution(), new RandomizerModelContribution(), new RivalsModelContribution(), new ScoreLedgerModelContribution(), new SeasonsModelContribution(), new TranslationsModelContribution(), new WeeklyChallengeModelContribution()
         };
     }
 }

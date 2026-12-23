@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using MassTransit;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Moq;
+using ScoreTracker.Domain.Events;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
@@ -179,6 +181,39 @@ public sealed class RecordObservedPlaysHandlerTests
             It.IsAny<Exception?>(), It.IsAny<Func<It.IsAnyType, Exception?, string>>()), Times.Never);
     }
 
+    [Fact]
+    [Trait("Verifies", "NUMBERS-008")]
+    public async Task KeptPlaysSayTheStoredScoresChangedOnceTheyAreStored()
+    {
+        var ctx = new HandlerContext();
+        var keptWhenTold = 0;
+        ctx.Bus.Setup(b => b.Publish(It.IsAny<StoredScoresChangedEvent>(), It.IsAny<CancellationToken>()))
+            .Callback(() => keptWhenTold = ctx.Written.Count)
+            .Returns(Task.CompletedTask);
+
+        await ctx.Handler.Handle(Command(
+            new RecordObservedPlaysCommand.ObservedPlay(ChartId, 905000, PhoenixPlate.FairGame, false, PlayedAt, null),
+            new RecordObservedPlaysCommand.ObservedPlay(ChartId, 903000, PhoenixPlate.FairGame, false,
+                PlayedAt.AddMinutes(4), null)), CancellationToken.None);
+
+        Assert.Equal(2, keptWhenTold);
+        ctx.Bus.Verify(b => b.Publish(new StoredScoresChangedEvent(UserId, MixEnum.Phoenix2),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-008")]
+    public async Task AWalkOffKeepsNothingAndSaysNothing()
+    {
+        var ctx = new HandlerContext();
+
+        await ctx.Handler.Handle(Command(new RecordObservedPlaysCommand.ObservedPlay(ChartId, null, null, true,
+            PlayedAt, new JudgementCounts(0, 0, 0, 0, 51), IsStageBroken: true)), CancellationToken.None);
+
+        ctx.Bus.Verify(b => b.Publish(It.IsAny<StoredScoresChangedEvent>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
     private static readonly SeasonId Season = SeasonId.From(PlayedAt.Year, (PlayedAt.Month - 1) / 3 + 1);
 
     [Fact]
@@ -347,6 +382,7 @@ public sealed class RecordObservedPlaysHandlerTests
     {
         public Mock<IScoreJournalRepository> Journal { get; } = new();
         public Mock<IChartRepository> Charts { get; } = new();
+        public Mock<IBus> Bus { get; } = new();
         public Mock<ILogger<RecordObservedPlaysHandler>> Logger { get; } = new();
         public List<ScoreJournalEntry> Written { get; } = new();
 
@@ -371,11 +407,11 @@ public sealed class RecordObservedPlaysHandlerTests
                     CancellationToken>((_, _, causes, _) => Resolved.AddRange(causes))
                 .Returns(Task.CompletedTask);
             Handler = new RecordObservedPlaysHandler(Journal.Object, new MemoryCache(new MemoryCacheOptions()),
-                Charts.Object, SeasonalBests.Inert(), Logger.Object);
+                Charts.Object, SeasonalBests.Inert(), Bus.Object, Logger.Object);
             SeasonalHandler = new RecordObservedPlaysHandler(Journal.Object,
                 new MemoryCache(new MemoryCacheOptions()), Charts.Object,
                 SeasonalBests.Over(SeasonRecords, new[] { FakeSeasons.Quarter(Season) }, PlayedAt),
-                Logger.Object);
+                Bus.Object, Logger.Object);
         }
 
         public RecordObservedPlaysHandler SeasonalHandler { get; }

@@ -24,6 +24,7 @@ public sealed class RequirementCoverageTests
         "docs/specs/event-competition/march-of-murlocs-breakdown.md",
         "docs/specs/event-competition/tournaments.md",
         "docs/specs/identity/setup.md",
+        "docs/specs/leaderboards/player-numbers.md",
         "docs/specs/official-mirror/score-check.md",
         "docs/specs/official-mirror/tag-renames.md",
         "docs/specs/player-progress/pumbility-calculator.md",

@@ -35,6 +35,7 @@
     <ProjectReference Include="..\ScoreTracker.ChartComments\ScoreTracker.ChartComments.csproj" />
     <ProjectReference Include="..\ScoreTracker.Translations\ScoreTracker.Translations.csproj" />
     <ProjectReference Include="..\ScoreTracker.Seasons\ScoreTracker.Seasons.csproj" />
+    <ProjectReference Include="..\ScoreTracker.Leaderboards\ScoreTracker.Leaderboards.csproj" />
   </ItemGroup>
 
 </Project>

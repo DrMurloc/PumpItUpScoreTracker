@@ -86,6 +86,7 @@ relationships it deletes from both ends, and what other players left on the acco
 | Area | What is deleted |
 |---|---|
 | Scores | every record on every mix and season, its per-score stats, every legacy record, the whole play history and every stored session |
+| Player numbers | every number kept for the account (see NUMBERS-002) |
 | Ratings and titles | rating history, ratings and stats on every mix, titles earned, the highest title, folder levels, the stored Phoenix Recap and feedback on Suggested Charts |
 | Highlights | every session highlight and milestone (see HILITE-020), and every big win in the highlight feeds |
 | Weekly Charts and Daily Step | every entry and placement (see WEEKLY-023) |
