@@ -12,11 +12,16 @@ using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Leaderboards.Contracts;
 using ScoreTracker.Leaderboards.Contracts.Queries;
+using ScoreTracker.OfficialMirror.Contracts;
+using ScoreTracker.OfficialMirror.Contracts.Queries;
+using ScoreTracker.Rivals.Contracts;
+using ScoreTracker.Rivals.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Web.Components.Leaderboards;
 using ScoreTracker.Web.Pages.Leaderboards;
 using ScoreTracker.Web.Services;
+using ScoreTracker.Web.Services.HomeDashboard;
 using Xunit;
 
 namespace ScoreTracker.Tests.Components;
@@ -33,6 +38,11 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
         LeaderboardKind.Completion
     };
 
+    private static readonly LeaderboardKind[] OnPhoenix2 = WithPumbility.Concat(new[]
+    {
+        LeaderboardKind.Hardmode, LeaderboardKind.SinglesHardmode, LeaderboardKind.DoublesHardmode, LeaderboardKind.CoOp
+    }).ToArray();
+
     private readonly User _viewer = Player("PlayerTwelve", "Chile");
     private GetLeaderboardQuery? _asked;
 
@@ -43,6 +53,7 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
             .ReturnsAsync(new Uri("https://example.com/chile.png"));
         Services.AddSingleton(users.Object);
         Services.AddScoped<ShellContext>();
+        Services.AddScoped<CommunityGlowReader>();
         ComponentFactories.AddStub<LeaderboardOpenRows>();
         SetRendererInfo(new RendererInfo("Static", false));
     }
@@ -116,6 +127,13 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
     [InlineData(MixEnum.Rise, LeaderboardKind.DoublesPumbility, "PUMBILITY · H. Doubles", "Your best 50 half-doubles, added up.")]
     [InlineData(MixEnum.Rise, LeaderboardKind.Completion, "Completion",
         "Every chart you've passed, singles and doubles, added up at its PUMBILITY.")]
+    [InlineData(MixEnum.Phoenix2, LeaderboardKind.Hardmode, "Hardmode · All", "Your best 50 from this week's Hardmode charts.")]
+    [InlineData(MixEnum.Phoenix2, LeaderboardKind.SinglesHardmode, "Hardmode · Singles", "Your best 50 from this week's Hardmode charts.")]
+    [InlineData(MixEnum.Phoenix2, LeaderboardKind.DoublesHardmode, "Hardmode · Doubles", "Your best 50 from this week's Hardmode charts.")]
+    [InlineData(MixEnum.Phoenix, LeaderboardKind.CoOp, "Co-Op Completion",
+        "Your CO-OP Rating as a share of a Perfect Game on every co-op.")]
+    [InlineData(MixEnum.Rise, LeaderboardKind.ChartFirsts, "Chart #1s",
+        "Charts where you have the best score on PIU Scores, counting only charts three or more players have a score on.")]
     [InlineData(MixEnum.XX, LeaderboardKind.NetScore, "Net Score", "Every score you've recorded, added up.")]
     [Trait("Verifies", "BOARDS-004")]
     [Trait("Verifies", "BOARDS-012")]
@@ -124,7 +142,7 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
         var cut = Open(Board(board, 30), mix);
 
         Assert.Equal($"{mix.GetName()} · {title}", cut.Find(".sbd-eyebrow").TextContent);
-        Assert.Equal(line, cut.Find(".lb-say").TextContent);
+        Assert.Equal(line, cut.Find(".lb-say").TextContent.Trim());
     }
 
     [Fact]
@@ -151,6 +169,11 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
 
     [Theory]
     [InlineData("?b=comp", LeaderboardKind.Completion)]
+    [InlineData("?b=hard", LeaderboardKind.Hardmode)]
+    [InlineData("?b=hard&t=sng", LeaderboardKind.SinglesHardmode)]
+    [InlineData("?b=hard&t=dbl", LeaderboardKind.DoublesHardmode)]
+    [InlineData("?b=coop&t=sng", LeaderboardKind.CoOp)]
+    [InlineData("?b=firsts", LeaderboardKind.ChartFirsts)]
     [InlineData("?t=dbl", LeaderboardKind.DoublesPumbility)]
     [InlineData("?b=nothing", LeaderboardKind.Pumbility)]
     [InlineData("", LeaderboardKind.Pumbility)]
@@ -236,6 +259,9 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
     [Theory]
     [InlineData(LeaderboardKind.Pumbility, new[] { "olb-hide-phone", "olb-hide-narrow", "olb-hide-phone", "" }, 4, 3)]
     [InlineData(LeaderboardKind.Completion, new[] { "olb-hide-phone", "olb-hide-phone", "olb-hide-narrow", "" }, 4, 3)]
+    [InlineData(LeaderboardKind.Hardmode, new[] { "olb-hide-phone", "olb-hide-narrow", "" }, 3, 2)]
+    [InlineData(LeaderboardKind.CoOp, new[] { "olb-hide-phone", "" }, 2, 2)]
+    [InlineData(LeaderboardKind.ChartFirsts, new[] { "olb-hide-phone", "olb-hide-narrow", "" }, 3, 2)]
     [InlineData(LeaderboardKind.NetScore, new[] { "olb-hide-phone", "" }, 2, 2)]
     [Trait("Verifies", "BOARDS-006")]
     public void ANarrowScreenLosesTheSameColumnsInTheHeadAndInTheRows(LeaderboardKind board, string[] hidden, int wide,
@@ -370,6 +396,9 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
     [InlineData(MixEnum.Rise, LeaderboardKind.DoublesPumbility, "You haven't scored a half-double yet.")]
     [InlineData(MixEnum.Rise, LeaderboardKind.SinglesPumbility, "You're not on this board yet.")]
     [InlineData(MixEnum.Phoenix2, LeaderboardKind.DoublesPumbility, "You're not on this board yet.")]
+    [InlineData(MixEnum.Phoenix2, LeaderboardKind.Hardmode, "You're not on this board yet.")]
+    [InlineData(MixEnum.Phoenix, LeaderboardKind.CoOp, "Pass a co-op and you'll be on this board.")]
+    [InlineData(MixEnum.Rise, LeaderboardKind.ChartFirsts, "You're not on this board yet.")]
     [Trait("Verifies", "BOARDS-009")]
     public void AViewerWithNoRowIsToldSo(MixEnum mix, LeaderboardKind board, string expected)
     {
@@ -421,11 +450,245 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
     [InlineData(LeaderboardKind.Pumbility, true)]
     [InlineData(LeaderboardKind.SinglesPumbility, true)]
     [InlineData(LeaderboardKind.Completion, false)]
+    [InlineData(LeaderboardKind.SinglesHardmode, false)]
+    [InlineData(LeaderboardKind.CoOp, false)]
+    [InlineData(LeaderboardKind.ChartFirsts, false)]
     [Trait("Verifies", "BOARDS-010")]
-    public void APumbilityRowCarriesAButtonAndACompletionRowDoesNot(LeaderboardKind board, bool opens)
+    public void OnlyAPumbilityRowCarriesAButton(LeaderboardKind board, bool opens)
     {
         var cut = Open(Board(board, 30, Row(1, "PlayerTen", 900)));
 
         Assert.Equal(opens ? 1 : 0, cut.FindAll("button[data-open-row][aria-expanded=false][aria-label='Top charts']").Count);
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-004")]
+    public void Phoenix2OffersHardmodeAndCoOpAndAPickKeepsTheCrowdAlone()
+    {
+        SignIn();
+
+        var cut = Open(Board(LeaderboardKind.SinglesHardmode, 93) with
+        {
+            Boards = OnPhoenix2, Filter = new LeaderboardFilter(LeaderboardCrowd.Rivals)
+        }, query: "?b=hard&t=sng&who=rivals&find=neon&page=2");
+
+        Assert.Equal(new[]
+            {
+                ("PUMBILITY", Path + "?who=rivals", null), ("Completion", Path + "?b=comp&who=rivals", null),
+                ("Hardmode", Path + "?b=hard&who=rivals", "true"), ("CO-OP", Path + "?b=coop&who=rivals", null)
+            }, Picks(cut, 0));
+        Assert.Equal(new[]
+            {
+                ("All", Path + "?b=hard&who=rivals", null), ("Singles", Path + "?b=hard&t=sng&who=rivals", "true"),
+                ("Doubles", Path + "?b=hard&t=dbl&who=rivals", null)
+            }, Picks(cut, 1));
+        Assert.Equal(new[]
+            {
+                ("PIU Scores", Path + "?b=hard&t=sng&who=rivals", "true"),
+                ("Official Boards", Path + "?b=hard&t=sng&l=official&who=rivals", null)
+            }, Picks(cut, 2));
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Rise, LeaderboardKind.ChartFirsts, "Chart #1s", "?b=firsts")]
+    [InlineData(MixEnum.Phoenix, LeaderboardKind.CoOp, "CO-OP", "?b=coop")]
+    [Trait("Verifies", "BOARDS-004")]
+    public void AnotherMixsOwnBoardStandsAfterCompletionWithNoPools(MixEnum mix, LeaderboardKind own, string name,
+        string query)
+    {
+        var cut = Open(Board(own, 30) with { Boards = WithPumbility.Append(own).ToArray() }, mix, query);
+
+        Assert.Single(cut.FindAll(".lb-seg"));
+        Assert.Equal(new[] { ("PUMBILITY", Path, null), ("Completion", Path + "?b=comp", null), (name, Path + query, "true") },
+            Picks(cut, 0));
+    }
+
+    private static (string, string, string?)[] Picks(IRenderedComponent<Rankings> cut, int group)
+    {
+        return cut.FindAll(".lb-seg")[group].Children
+            .Select(a => (a.TextContent.Trim(), a.GetAttribute("href")!, a.GetAttribute("aria-current"))).ToArray();
+    }
+
+    [Theory]
+    [InlineData(LeaderboardKind.Hardmode, "11 / 50", "16,912")]
+    [InlineData(LeaderboardKind.SinglesHardmode, "7 / 50", "9,001")]
+    [InlineData(LeaderboardKind.DoublesHardmode, "4 / 50", "8,120")]
+    [Trait("Verifies", "BOARDS-005")]
+    [Trait("Verifies", "RATING-014")]
+    public void AHardmodeRowShowsPlaystyleWhatThePoolHoldsAndItsTotal(LeaderboardKind board, string held, string total)
+    {
+        var figures = new PlayerFigures
+        {
+            Playstyle = RecapPlayerType.PassRefiner, HardmodeHeld = 11, SinglesHardmodeHeld = 7, DoublesHardmodeHeld = 4
+        };
+        var figure = board switch
+        {
+            LeaderboardKind.SinglesHardmode => 9_001.25, LeaderboardKind.DoublesHardmode => 8_120.4, _ => 16_911.75
+        };
+
+        var cut = Open(Board(board, 30, Row(1, "PlayerTen", figure, figures), Row(2, "PlayerNew", 300)));
+
+        Assert.Equal(new[] { "#", "Player", "Playstyle", "held", "PUMBILITY", "" }, Texts(cut.Find(".olb-grid-head").Children));
+        var rows = cut.FindAll(".olb-grid-row");
+        Assert.Equal(new[] { "Pass Refiner PR", held, total }, Cells(rows[0]));
+        Assert.Equal(new[] { "—", "0 / 50", "300" }, Cells(rows[1]));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-005")]
+    [Trait("Verifies", "BOARDS-014")]
+    public void ACoOpRowShowsTheCoOpsPassedAndTheShareToOneDecimal()
+    {
+        var cut = Open(Board(LeaderboardKind.CoOp, 30, Row(1, "PlayerFifteen", 37.5, new PlayerFigures { CoOpsPassed = 51 }),
+            Row(2, "PlayerNew", 10.0)));
+
+        Assert.Equal(new[] { "#", "Player", "Co-ops passed", "Completion", "" }, Texts(cut.Find(".olb-grid-head").Children));
+        var rows = cut.FindAll(".olb-grid-row");
+        Assert.Equal(new[] { "51", "37.5%" }, Cells(rows[0]));
+        Assert.Equal(new[] { "—", "10.0%" }, Cells(rows[1]));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-005")]
+    public void AChartFirstsRowShowsTheChartsPlayedTheShareAndHowMany()
+    {
+        var figures = new PlayerFigures { ChartFirsts = 214, ChartsPlayed = 1_326, ChartFirstsShare = 100 * 214 / 446.0 };
+
+        var cut = Open(Board(LeaderboardKind.ChartFirsts, 30, Row(1, "PlayerSixteen", 214, figures)), MixEnum.Rise);
+
+        Assert.Equal(new[] { "#", "Player", "Charts Played", "share", "#1s", "" }, Texts(cut.Find(".olb-grid-head").Children));
+        Assert.Equal(new[] { "1,326", "48.0%", "214" }, Cells(cut.Find(".olb-grid-row")));
+    }
+
+    private void GivenOfficial(params OfficialHardmodeRow[] rows)
+    {
+        Mediator.Setup(m => m.Send(It.IsAny<GetOfficialHardmodeBoardQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(rows);
+        Mediator.Setup(m => m.Send(It.IsAny<GetOfficialRankingsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new OfficialRankingsRecord(ReadAt, true, rows.Take(1).Select(r =>
+                new OfficialRankingRecord(1, null, r.Player, 0, 0, RecapPlayerType.PassPusher)).ToArray()));
+        Mediator.Setup(m => m.Send(It.IsAny<GetMyRivalsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new RivalSubject(Guid.NewGuid(), null, "tagfifteen#02", "TAGFIFTEEN", null, true, default, ReadAt)
+            });
+    }
+
+    private static OfficialHardmodeRow Official(int place, string tag, double hardmode, int held = 50, Guid? account = null)
+    {
+        return new OfficialHardmodeRow(place,
+            new OfficialPlayerRecord(place, tag, new Uri($"https://example.com/{place}.png"), account), hardmode, held);
+    }
+
+    private IRenderedComponent<Rankings> OpenOfficial(string query = "?b=hard&l=official",
+        LeaderboardKind board = LeaderboardKind.Hardmode)
+    {
+        return Open(Board(board, 93, Row(1, "PlayerTen", 900)) with
+        {
+            Boards = OnPhoenix2, Standing = new LeaderboardStanding(59, 2)
+        }, query: query);
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-013")]
+    [Trait("Verifies", "BOARDS-003")]
+    public void OfficialBoardsRanksTheBoardPlayersAloneByTagAndTiesShareAPlace()
+    {
+        SignIn();
+        GivenOfficial(Official(1, "TAGONE#01", 16_911.6), Official(2, "TAGFIFTEEN#02", 9_000, 41), Official(3, "TAGEIGHT#03", 9_000, 40),
+            Official(4, "TAGFOUR#04", 512.5, 3, Guid.NewGuid()));
+
+        var cut = OpenOfficial();
+
+        Assert.Equal("Phoenix 2 · Hardmode · All · Official Boards", cut.Find(".sbd-eyebrow").TextContent);
+        Assert.Equal("4 players", cut.Find(".mom-board-count").TextContent);
+        Assert.Equal(new[] { "#", "Player", "Playstyle", "held", "PUMBILITY", "" }, Texts(cut.Find(".olb-grid-head").Children));
+        var rows = cut.FindAll(".olb-grid-row");
+        Assert.Equal(new[] { "#1 TAGONE", "#2 TAGEIGHT", "#2 TAGFIFTEEN", "#4 TAGFOUR" },
+            rows.Select(r => $"{r.QuerySelector(".lb-place")!.TextContent.Trim()} {r.QuerySelector(".olb-player-name")!.TextContent.Trim()}"));
+        Assert.Equal(new[] { "Pass Pusher PP", "50 / 50", "16,912" }, Cells(rows[0]));
+        Assert.Equal(new[] { "—", "41 / 50", "9,000" }, Cells(rows[2]));
+        Assert.All(rows, r => Assert.Empty(r.QuerySelectorAll("a, button")));
+        Assert.Equal("https://example.com/1.png", rows[0].QuerySelector("img")!.GetAttribute("src"));
+        Assert.Empty(cut.FindAll(".cld-chip"));
+        Assert.Empty(cut.FindAll(".cld-standing"));
+        Assert.Empty(cut.FindAll(".mud-tooltip-root"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-013")]
+    public void ALinkedTagIsMarkedWhenItsAccountShowsAndARivalsTagIsMarkedAsARivals()
+    {
+        SignIn();
+        GivenOfficial(Official(1, "TAGONE#01", 900), Official(2, "TAGFIFTEEN#02", 800), Official(3, "TAGFOUR#04", 700, account: Guid.NewGuid()));
+
+        var cut = OpenOfficial();
+
+        var rows = cut.FindAll(".olb-grid-row");
+        Assert.Equal(new[] { "", "is-rival", "" }, rows.Select(r => r.ClassName!.Replace("olb-grid-row", "").Trim()));
+        Assert.Equal("TAGFIFTEEN#02 — your rival", rows[1].GetAttribute("title"));
+        Assert.Equal(new[] { "Rival" }, Texts(cut.Find(".mom-legend").Children));
+        Assert.Equal(new[] { false, false, true }, rows.Select(r => r.TextContent.Contains("Linked to a site account")));
+    }
+
+    [Theory]
+    [InlineData("?b=hard&l=official", LeaderboardKind.Hardmode, null, "All")]
+    [InlineData("?b=hard&t=sng&l=official", LeaderboardKind.SinglesHardmode, ChartType.Single, "Singles")]
+    [InlineData("?b=hard&t=dbl&l=official", LeaderboardKind.DoublesHardmode, ChartType.Double, "Doubles")]
+    [Trait("Verifies", "BOARDS-013")]
+    public void TheOfficialListFollowsThePoolAndIsReadAsTheHardmodePageReadsIt(string query, LeaderboardKind board,
+        ChartType? pool, string rankings)
+    {
+        GivenOfficial(Official(1, "TAGONE#01", 900, 22));
+
+        var cut = OpenOfficial(query, board);
+
+        Assert.Equal(board, _asked!.Board);
+        Mediator.Verify(m => m.Send(new GetOfficialHardmodeBoardQuery(MixEnum.Phoenix2, pool), It.IsAny<CancellationToken>()), Times.Once);
+        Mediator.Verify(m => m.Send(new GetOfficialRankingsQuery(MixEnum.Phoenix2, rankings), It.IsAny<CancellationToken>()), Times.Once);
+        Assert.Equal(new[] { "Pass Pusher PP", "22 / 50", "900" }, Cells(cut.Find(".olb-grid-row")));
+        Assert.Equal(new[] { null, "true" }, Picks(cut, 2).Select(p => p.Item3));
+        Assert.All(Picks(cut, 1), p => Assert.EndsWith("&l=official", p.Item2));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-013")]
+    [Trait("Verifies", "BOARDS-008")]
+    public void TheOfficialListIsFiftyRowsAPageAndIsSearchedWhole()
+    {
+        GivenOfficial(Enumerable.Range(1, 104).Select(i => Official(i, i == 71 ? "TAGFIFTEEN#02" : $"BOARD{i:000}#9", 10_000 - i)).ToArray());
+
+        var third = OpenOfficial("?b=hard&l=official&page=3");
+        Assert.Equal(new[] { "#101", "#102", "#103", "#104" }, third.FindAll(".lb-place").Select(p => p.TextContent.Trim()));
+        Assert.Equal("104 players · 50 per page", third.Find(".mom-board-count").TextContent);
+        Assert.Equal(Path + "?b=hard&l=official&page=2#board", third.FindAll(".lb-pager a")[0].GetAttribute("href"));
+
+        var found = OpenOfficial("?b=hard&l=official&find=fifteen");
+        Assert.Equal("#71", Assert.Single(found.FindAll(".lb-place")).TextContent.Trim());
+        Assert.Equal(new[] { ("b", "hard"), ("l", "official"), ("find", "fifteen") },
+            found.FindAll("form.lb-find input").Select(i => (i.GetAttribute("name")!, i.GetAttribute("value")!)));
+        Assert.Equal("No player here matches \"nobody\".",
+            OpenOfficial("?b=hard&l=official&find=nobody").Find(".lb-rows p").TextContent);
+    }
+
+    [Theory]
+    [InlineData("?b=hard", true)]
+    [InlineData("?b=hard&l=official", true)]
+    [InlineData("?b=hard", false)]
+    [InlineData("?b=hard&l=official", false)]
+    [Trait("Verifies", "BOARDS-013")]
+    public void TheWayToTheHardmodeListIsThereOnlyForSomebodySignedIn(string query, bool isSignedIn)
+    {
+        if (isSignedIn) SignIn();
+        GivenOfficial(Official(1, "TAGONE#01", 900));
+
+        var line = OpenOfficial(query).Find(".lb-say");
+
+        Assert.StartsWith(query.Contains("official")
+            ? "Official-board players. Their pools are rebuilt from the mirrored chart boards, which only exist at level 20 and up — so a board player's Hardmode pool is level-20-plus by construction."
+            : "Your best 50 from this week's Hardmode charts.", line.TextContent);
+        Assert.Equal(isSignedIn ? new[] { ("See the list →", "/Pumbility/Hardmode#qualifying") } : Array.Empty<(string, string)>(),
+            line.QuerySelectorAll("a").Select(a => (a.TextContent, a.GetAttribute("href")!)));
+        if (isSignedIn) Assert.EndsWith(". See the list →", line.TextContent.Trim());
     }
 }

@@ -21,7 +21,10 @@ internal enum PlayerNumberKind
     StreakHighestLevel,
     PerfectGames,
     FullCombos,
-    CoOpPasses
+    CoOpPasses,
+    ChartFirsts,
+    ChartsPlayed,
+    ChartsThatCount
 }
 
 internal static class PlayerNumberKinds
@@ -34,7 +37,14 @@ internal static class PlayerNumberKinds
             PlayerNumberKind.Misses => !mix.HasOfficialSite(),
             PlayerNumberKind.FullCombos => MixProfiles.For(mix).Awards == AwardSet.RiseMarks,
             PlayerNumberKind.CoOpPasses => MixProfiles.For(mix).ChartTypes.Contains(ChartType.CoOp),
+            _ when kind.IsCountedForEveryoneAtOnce() => !mix.HasOfficialBoards(),
             _ => true
         };
+    }
+
+    public static bool IsCountedForEveryoneAtOnce(this PlayerNumberKind kind)
+    {
+        return kind is PlayerNumberKind.ChartFirsts or PlayerNumberKind.ChartsPlayed
+            or PlayerNumberKind.ChartsThatCount;
     }
 }

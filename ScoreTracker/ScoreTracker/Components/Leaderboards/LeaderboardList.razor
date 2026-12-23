@@ -1,0 +1,165 @@
+@namespace ScoreTracker.Web.Components.Leaderboards
+@using ScoreTracker.Leaderboards.Contracts
+@using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.Web.Services.HomeDashboard
+
+<div class="lb-bar @(Chips == null ? "lb-bar-alone" : null)">
+    @Chips
+    <form class="lb-find" role="search" method="get" action="@Address.Path">
+        @foreach (var (key, value) in (Address with { Find = null, Page = 1 }).Query())
+        {
+            <input type="hidden" name="@key" value="@value"/>
+        }
+        <MudIcon Icon="@Icons.Material.Filled.Search" Size="Size.Small"/>
+        <input type="search" name="@LeaderboardAddress.FindKey" value="@Address.Find" placeholder="@L["Find a player"]"
+               aria-label="@L["Find a player"]" autocomplete="off" enterkeyhint="search"/>
+    </form>
+</div>
+
+<div class="mom-board-head lb-head" id="@Head">
+    <span class="sbd-eyebrow">@Mix.GetName() · @Title</span>
+    <span class="mom-board-count">@Count</span>
+    @if (Marks.Any())
+    {
+        <span class="mom-legend">
+            @foreach (var (swatch, name) in Marks)
+            {
+                <span><i class="@swatch"></i>@name</span>
+            }
+        </span>
+    }
+</div>
+
+<div class="olb-rank-cards lb-rows" style="@GridColumns">
+    <div class="olb-grid-head">
+        <span>#</span>
+        <span>@L["Player"]</span>
+        @foreach (var column in Columns)
+        {
+            <span class="@ClassOf(column)">@column.Head</span>
+        }
+        <span></span>
+    </div>
+    @foreach (var line in Found.Rows)
+    {
+        <div class="olb-grid-row @line.Mark" title="@NoteOf(line)" id="@(line.Mark == YourMark ? YourRow : null)">
+            <span class="lb-place"><RankDelta Rank="line.Place" FieldSize="Players"/></span>
+            <span class="lb-who">@line.Player</span>
+            @foreach (var column in Columns)
+            {
+                @if (column == Columns[^1])
+                {
+                    <span class="@ClassOf(column)"><b>@column.Cell(line)</b></span>
+                }
+                else
+                {
+                    <span class="@ClassOf(column) mud-text-secondary">@column.Cell(line)</span>
+                }
+            }
+            <span>
+                @if (OpensTo != null)
+                {
+                    <button type="button" class="mud-button-root mud-icon-button mud-icon-button-size-small lb-opener"
+                            data-open-row="@line.PlayerId" aria-expanded="false" aria-label="@OpensTo" title="@OpensTo">
+                        <MudIcon Icon="@Icons.Material.Filled.ExpandMore" Size="Size.Small"/>
+                    </button>
+                }
+            </span>
+        </div>
+    }
+    @if (Found.Rows.Count == 0)
+    {
+        <p class="lb-foot lb-nobody">@(Address.Find == null ? L["Nobody is on this board yet."] : L["No player here matches \"{0}\".", Address.Find])</p>
+    }
+</div>
+
+@if (Found.Pages > 1)
+{
+    <nav class="lb-pager">
+        @PageStep(Found.Page - 1, Icons.Material.Filled.ChevronLeft, L["Previous page"])
+        @for (var i = 1; i <= Found.Pages; i++)
+        {
+            <a class="@(i == Found.Page ? "on" : null)" aria-current="@(i == Found.Page ? "page" : null)" href="@PageHref(i)">@i</a>
+        }
+        @PageStep(Found.Page + 1, Icons.Material.Filled.ChevronRight, L["Next page"])
+    </nav>
+}
+
+@code {
+    public const string YourRow = "you";
+    public const string YourMark = "weekly-lb-me";
+    private const string Head = "board";
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] [EditorRequired] public string Title { get; set; } = string.Empty;
+
+    [Parameter] [EditorRequired] public IReadOnlyList<LeaderboardColumn> Columns { get; set; } = Array.Empty<LeaderboardColumn>();
+
+    [Parameter] [EditorRequired] public LeaderboardAddress Address { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public FoundRows<LeaderboardLine> Found { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public int Players { get; set; }
+
+    [Parameter] public bool SaysSoFar { get; set; }
+
+    [Parameter] public string? OpensTo { get; set; }
+
+    [Parameter] public RenderFragment? Chips { get; set; }
+
+    private string Count
+    {
+        get
+        {
+            var soFar = SaysSoFar && Players < LeaderboardsFrame.FewPlayers;
+            if (Players == 1) return soFar ? L["1 player so far"] : L["1 player"];
+            if (soFar) return L["{0} players so far", Players];
+            return Players > LeaderboardPage.Size
+                ? L["{0} players · {1} per page", Players, LeaderboardPage.Size]
+                : L["{0} players", Players];
+        }
+    }
+
+    private string GridColumns
+    {
+        get
+        {
+            var all = string.Join(' ', Columns.Select(_ => "1fr"));
+            var narrow = string.Join(' ', Columns.Where(c => !c.IsLeftOutWhenNarrow).Select(_ => "1fr"));
+            var opener = OpensTo == null ? ("4px", "2px", "2px") : ("40px", "36px", "28px");
+            return $"--olb-grid-cols:66px minmax(150px,1.7fr) {all} {opener.Item1};" +
+                   $"--olb-grid-cols-600:60px minmax(120px,1.6fr) {narrow} {opener.Item2};" +
+                   $"--olb-grid-cols-500:56px minmax(0,1fr) auto {opener.Item3}";
+        }
+    }
+
+    private string ClassOf(LeaderboardColumn column)
+    {
+        var hidden = column == Columns[^1] ? null : column.IsLeftOutWhenNarrow ? "olb-hide-narrow" : "olb-hide-phone";
+        return column.IsText ? $"{hidden}" : $"olb-grid-num {hidden}".TrimEnd();
+    }
+
+    private IEnumerable<(string Swatch, string Name)> Marks => new (string Mark, string Swatch, string Name)[]
+        {
+            (YourMark, "you", L["You"]), (CommunityGlowReader.BothClass, "both", L["Both"]),
+            (CommunityGlowReader.RivalClass, "rival", L["Rival"]),
+            (CommunityGlowReader.CommunityClass, "community", L["Your Communities"])
+        }
+        .Where(m => Found.Rows.Any(line => line.Mark == m.Mark))
+        .Select(m => (m.Swatch, m.Name));
+
+    private string NoteOf(LeaderboardLine line) => line.Mark switch
+    {
+        CommunityGlowReader.BothClass => $"{line.Name} — {L["your rival, and in your communities"]}",
+        CommunityGlowReader.RivalClass => $"{line.Name} — {L["your rival"]}",
+        CommunityGlowReader.CommunityClass => $"{line.Name} — {L["in your communities"]}",
+        _ => line.Name
+    };
+
+    private string PageHref(int page) => $"{Address with { Page = page }}#{Head}";
+
+    private RenderFragment PageStep(int page, string icon, string label) => page >= 1 && page <= Found.Pages
+        ? @<a href="@PageHref(page)" aria-label="@label"><MudIcon Icon="@icon"/></a>
+        : @<span class="off" aria-hidden="true"><MudIcon Icon="@icon"/></span>;
+}

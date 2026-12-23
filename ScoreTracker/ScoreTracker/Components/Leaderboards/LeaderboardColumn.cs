@@ -1,9 +1,8 @@
 using Microsoft.AspNetCore.Components;
-using ScoreTracker.Leaderboards.Contracts;
 
 namespace ScoreTracker.Web.Components.Leaderboards;
 
-public sealed record LeaderboardColumn(string Head, RenderFragment<LeaderboardRow> Cell)
+public sealed record LeaderboardColumn(string Head, RenderFragment<LeaderboardLine> Cell)
 {
     public const string Unknown = "—";
 
@@ -11,8 +10,8 @@ public sealed record LeaderboardColumn(string Head, RenderFragment<LeaderboardRo
 
     public bool IsLeftOutWhenNarrow { get; init; }
 
-    public static LeaderboardColumn Figure(string head, Func<LeaderboardRow, string?> figure)
+    public static LeaderboardColumn Figure(string head, Func<LeaderboardLine, string?> figure)
     {
-        return new LeaderboardColumn(head, row => builder => builder.AddContent(0, figure(row) ?? Unknown));
+        return new LeaderboardColumn(head, line => builder => builder.AddContent(0, figure(line) ?? Unknown));
     }
 }

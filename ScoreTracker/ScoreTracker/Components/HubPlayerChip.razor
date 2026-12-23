@@ -6,11 +6,16 @@
     </MudAvatar>
     <MudText Typo="@(Dense ? Typo.body2 : Typo.body1)" Class="olb-player-name"
              Style="font-weight:700" title="@Player.Username">@Display</MudText>
-    @if (Player.UserId != null)
+    @if (Player.UserId != null && RendererInfo.IsInteractive)
     {
         <MudTooltip Text="@L["Linked to a site account"]">
             <MudIcon Icon="@Icons.Material.Filled.Verified" Size="Size.Small" Color="Color.Primary"/>
         </MudTooltip>
+    }
+    else if (Player.UserId != null)
+    {
+        <MudIcon Icon="@Icons.Material.Filled.Verified" Size="Size.Small" Color="Color.Primary"
+                 Title="@L["Linked to a site account"]"/>
     }
     @if (Player.IsSupplemented)
     {

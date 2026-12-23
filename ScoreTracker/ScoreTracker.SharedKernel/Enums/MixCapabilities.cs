@@ -47,6 +47,11 @@ public static class MixCapabilities
         return MixProfiles.For(mix).Features.ScoresWatcher;
     }
 
+    public static bool HasHardmode(this MixEnum mix)
+    {
+        return MixProfiles.For(mix).Features.Hardmode;
+    }
+
     public static bool HasSeasons(this MixEnum mix)
     {
         return mix == MixEnum.Phoenix2;

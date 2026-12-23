@@ -8747,6 +8747,13 @@ button.chart-card-art {
     color: var(--mix-ink);
 }
 
+.lb-link {
+    color: var(--mix-primary);
+    text-decoration: none;
+}
+
+.lb-link:hover { text-decoration: underline; }
+
 .lb-jump { text-decoration: none; }
 
 .lb-jump .cld-standing-place { white-space: nowrap; }
@@ -8813,6 +8820,15 @@ button.chart-card-art {
 }
 
 .lb-rows .olb-player-name { max-width: 26ch; }
+
+.lb-who > .d-flex { gap: 7px; }
+
+.lb-who .mud-avatar {
+    width: 26px;
+    height: 26px;
+}
+
+.lb-who .mud-avatar + .olb-player-name { font-weight: 400 !important; }
 
 .lb-opener .mud-icon-root {
     font-size: 18px;
@@ -14273,6 +14289,8 @@ span.ct-console-pick { cursor: default; }
     border-top: 1px solid color-mix(in srgb, var(--mix-ink) 10%, transparent);
     font-size: 13px;
 }
+
+#qualifying { scroll-margin-top: 64px; }
 
 .pmb-block {
     margin-top: 28px;

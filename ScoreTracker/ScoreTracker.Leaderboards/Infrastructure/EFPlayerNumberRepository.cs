@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Leaderboards.Domain;
@@ -9,19 +10,35 @@ namespace ScoreTracker.Leaderboards.Infrastructure;
 internal sealed class EFPlayerNumberRepository(IDbContextFactory<ChartAttemptDbContext> factory)
     : IPlayerNumberRepository
 {
-    public async Task Save(MixEnum mix, Guid userId, IReadOnlyList<PlayerNumber> numbers,
+    private static readonly string[] CountedForEveryoneAtOnce = Enum.GetValues<PlayerNumberKind>()
+        .Where(k => k.IsCountedForEveryoneAtOnce()).Select(k => k.ToString()).ToArray();
+
+    public Task Save(MixEnum mix, Guid userId, IReadOnlyList<PlayerNumber> numbers,
         CancellationToken cancellationToken)
+    {
+        return Replace(mix, n => n.UserId == userId && !CountedForEveryoneAtOnce.Contains(n.Number),
+            numbers.Select(n => (userId, n)), cancellationToken);
+    }
+
+    public Task SaveForEveryone(MixEnum mix, IReadOnlyList<(Guid UserId, PlayerNumber Number)> numbers,
+        CancellationToken cancellationToken)
+    {
+        return Replace(mix, n => CountedForEveryoneAtOnce.Contains(n.Number), numbers, cancellationToken);
+    }
+
+    private async Task Replace(MixEnum mix, Expression<Func<PlayerNumberEntity, bool>> outdatedRows,
+        IEnumerable<(Guid UserId, PlayerNumber Number)> numbers, CancellationToken cancellationToken)
     {
         var mixId = MixIds.For(mix);
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
         var outdated = await database.Set<PlayerNumberEntity>()
-            .Where(n => n.UserId == userId && n.MixId == mixId)
-            .ToDictionaryAsync(n => n.Number, cancellationToken);
+            .Where(n => n.MixId == mixId).Where(outdatedRows)
+            .ToDictionaryAsync(n => (n.UserId, n.Number), cancellationToken);
 
-        foreach (var number in numbers)
+        foreach (var (userId, number) in numbers)
         {
             var name = number.Kind.ToString();
-            if (!outdated.Remove(name, out var row))
+            if (!outdated.Remove((userId, name), out var row))
             {
                 row = new PlayerNumberEntity { MixId = mixId, Number = name, UserId = userId };
                 database.Add(row);

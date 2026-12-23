@@ -3,7 +3,9 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using ScoreTracker.Catalog.Infrastructure;
 using ScoreTracker.CompositionRoot;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Data.Repositories;
@@ -12,6 +14,7 @@ using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Leaderboards.Application;
 using ScoreTracker.Leaderboards.Domain;
 using ScoreTracker.Leaderboards.Infrastructure;
+using ScoreTracker.PlayerProgress.Domain;
 using ScoreTracker.PlayerProgress.Infrastructure;
 using ScoreTracker.ScoreLedger.Infrastructure;
 using ScoreTracker.ScoreLedger.Infrastructure.Entities;
@@ -28,6 +31,7 @@ public sealed class MixStandingsReaderTests : IAsyncLifetime
 {
     private readonly SqlServerFixture _fixture;
     private readonly TestDataSeeder _seed;
+    private EFChartRepository _charts = null!;
     private CountedFactory _database = null!;
     private MixStandingsReader _reader = null!;
 
@@ -41,7 +45,8 @@ public sealed class MixStandingsReaderTests : IAsyncLifetime
     {
         await _fixture.ResetAsync();
         _database = new CountedFactory(_fixture.ConnectionString);
-        _reader = new MixStandingsReader(Ratings(), Scores(), new EFPlayerNumberRepository(_database),
+        _charts = new EFChartRepository(NewCache(), _database);
+        _reader = new MixStandingsReader(Ratings(), Scores(), new EFPlayerNumberRepository(_database), _charts,
             new EFUserRepository(_database, NewCache()), NewCache(), new FixedClock(DateTimeOffset.UtcNow));
     }
 
@@ -105,6 +110,29 @@ public sealed class MixStandingsReaderTests : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "BOARDS-004")]
+    [Trait("Verifies", "BOARDS-014")]
+    public async Task HardmodeComesFromTheAllTimeRowAndCoOpIsAShareOfTheMixsOrdinaryCoOps()
+    {
+        var player = await _seed.SeedUserAsync("PlayerOne");
+        await GivenRatings(MixEnum.Phoenix2, player, 17_828.4, coOps: 60.8);
+        await GivenRatings(MixEnum.Phoenix2, player, 99, season: SeasonId.From(2026, 4));
+        await new EFHardmodeRatingRepository(_database, NullLogger<EFHardmodeRatingRepository>.Instance).Save(
+            MixEnum.Phoenix2, new[] { new HardmodeRatingRow(player, 9_100.5, 6_200.25, 5_300.125, 50, 31, 28) },
+            CancellationToken.None);
+        await _seed.AddToMixAsync(await _seed.SeedPhoenixChartAsync(2, "CoOp"), TestDataSeeder.Phoenix2MixId, 2);
+        await _seed.AddToMixAsync(await _seed.SeedPhoenixChartAsync(3, "CoOp"), TestDataSeeder.Phoenix2MixId, 3, isGhost: true);
+        await _seed.AddToMixAsync(await _seed.SeedPhoenixChartAsync(20), TestDataSeeder.Phoenix2MixId, 20);
+
+        var figures = Assert.Single((await _reader.Read(MixEnum.Phoenix2, CancellationToken.None)).Players).Figures;
+
+        Assert.Equal((9_100.5, 6_200.25, 5_300.125),
+            (figures.Hardmode, figures.SinglesHardmode, figures.DoublesHardmode));
+        Assert.Equal((50, 31, 28), (figures.HardmodeHeld, figures.SinglesHardmodeHeld, figures.DoublesHardmodeHeld));
+        Assert.Equal(50, figures.CoOpCompletion, 9);
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-004")]
     [Trait("Verifies", "BOARDS-005")]
     public async Task AnOlderMixAddsUpEveryScoreAndTalliesThePasses()
     {
@@ -124,7 +152,7 @@ public sealed class MixStandingsReaderTests : IAsyncLifetime
     [Theory]
     [InlineData(MixEnum.Phoenix, 3)]
     [InlineData(MixEnum.Phoenix2, 3)]
-    [InlineData(MixEnum.Rise, 2)]
+    [InlineData(MixEnum.Rise, 3)]
     [InlineData(MixEnum.XX, 2)]
     [Trait("Verifies", "BOARDS-011")]
     public async Task TheFirstLookAtAMixCostsAFewStatementsAndTheNextWithinAMinuteNone(MixEnum mix, int statements)
@@ -134,6 +162,7 @@ public sealed class MixStandingsReaderTests : IAsyncLifetime
         foreach (var player in players)
             if (mix.HasPumbility()) await GivenRatings(mix, player, 1_000);
             else await GivenAttempts(mix, player, ("A", 900_000, false));
+        await _charts.GetCharts(mix);
         _database.Statements = 0;
 
         var first = await _reader.Read(mix, CancellationToken.None);
