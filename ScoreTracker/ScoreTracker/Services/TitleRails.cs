@@ -1,3 +1,4 @@
+using ScoreTracker.Components.Theming;
 using ScoreTracker.Domain.Models.Titles;
 using ScoreTracker.Domain.Models.Titles.Phoenix;
 using ScoreTracker.Domain.Models.Titles.Phoenix2;

@@ -2,6 +2,7 @@ using Bunit;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using ScoreTracker.Components.Theming;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Models.Titles.Phoenix2;
 using ScoreTracker.PlayerProgress.Contracts;

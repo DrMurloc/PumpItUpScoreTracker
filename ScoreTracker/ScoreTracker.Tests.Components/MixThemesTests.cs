@@ -1,4 +1,7 @@
+using ScoreTracker.Catalog.Contracts;
+using ScoreTracker.Components.Theming;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.Web.Services;
 using ScoreTracker.Web.Services.Theming;
 using Xunit;
 
@@ -34,5 +37,40 @@ public sealed class MixThemesTests
     {
         Assert.Same(MixThemes.PaletteFor(MixEnum.Phoenix), MixThemes.PaletteFor(MixEnum.Prime2));
         Assert.Equal("theme-phoenix", MixThemes.CssClassFor(MixEnum.Prime2));
+    }
+
+    [Fact]
+    [Trait("Verifies", "THEME-016")]
+    public void EverySkillFamilyHasAColorInTheLibrary()
+    {
+        Assert.All(Enum.GetValues<BadgeCategory>(),
+            family => Assert.NotNull(MixThemes.SkillClassHex(BadgeCategoryClasses.For(family))));
+    }
+
+    [Fact]
+    public void TheWordsOnXXsPinkAreDarkInTheLibraryAndWhiteOnTodaysPages()
+    {
+        Assert.Equal([("--mix-primary-contrast: #0B0714;", "--mix-primary-contrast: #FFFFFF;")], Differences(MixEnum.XX));
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix)]
+    [InlineData(MixEnum.Phoenix2)]
+    [InlineData(MixEnum.Rise)]
+    [InlineData(MixEnum.RiseArcade)]
+    public void NoOtherMixLooksDifferentInTheLibrary(MixEnum mix)
+    {
+        Assert.Empty(Differences(mix));
+    }
+
+    private static IEnumerable<(string Library, string TodaysPages)> Differences(MixEnum mix)
+    {
+        return Lines(Palettes.CssVariablesFor(mix)).Zip(Lines(MixThemes.CssVariablesFor(mix)))
+            .Where(line => line.First != line.Second);
+    }
+
+    private static string[] Lines(string css)
+    {
+        return css.ReplaceLineEndings("\n").Split('\n', StringSplitOptions.TrimEntries);
     }
 }
