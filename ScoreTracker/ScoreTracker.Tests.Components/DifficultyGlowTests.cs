@@ -74,12 +74,17 @@ public sealed class DifficultyGlowTests
     [Trait("Verifies", "HMLIST-009")]
     public async Task TheSettingAndBothListsAreReadOnceHoweverManyBubblesAsk()
     {
-        var settings = Settings(null);
+        var answer = new TaskCompletionSource<string?>();
+        var settings = new Mock<IUiSettingsAccessor>();
+        settings.Setup(s => s.GetSetting(It.IsAny<string>(), It.IsAny<CancellationToken>(), It.IsAny<Guid?>()))
+            .Returns(answer.Task);
         var reader = Reader();
         var glow = Build(settings, loggedIn: true, reader);
 
-        await Task.WhenAll(Enumerable.Range(0, 40)
-            .Select(i => glow.GlowFor(MixEnum.Phoenix2, i % 2 == 0 ? Hard : Easy)));
+        var bubbles = Enumerable.Range(0, 40)
+            .Select(i => glow.GlowFor(MixEnum.Phoenix2, i % 2 == 0 ? Hard : Easy)).ToArray();
+        answer.SetResult(null);
+        await Task.WhenAll(bubbles);
 
         settings.Verify(s => s.GetSetting(It.IsAny<string>(), It.IsAny<CancellationToken>(), It.IsAny<Guid?>()),
             Times.Once);

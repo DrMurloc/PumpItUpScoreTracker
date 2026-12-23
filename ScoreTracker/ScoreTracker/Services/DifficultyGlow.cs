@@ -32,16 +32,24 @@ public sealed class DifficultyGlow
         _currentUser = currentUser;
     }
 
-    public async Task<bool> IsEnabled()
+    public async Task<bool> IsEnabled(CancellationToken cancellationToken = default)
     {
         if (!_currentUser.IsLoggedIn) return true;
-        return _enabled ??= await _settings.GetSetting(SettingKey) is null;
+        await _lock.WaitAsync(cancellationToken);
+        try
+        {
+            return _enabled ??= await _settings.GetSetting(SettingKey, cancellationToken) is null;
+        }
+        finally
+        {
+            _lock.Release();
+        }
     }
 
     public async Task<DifficultyGlowKind> GlowFor(MixEnum mix, Guid chartId,
         CancellationToken cancellationToken = default)
     {
-        if (!await IsEnabled()) return DifficultyGlowKind.None;
+        if (!await IsEnabled(cancellationToken)) return DifficultyGlowKind.None;
         var ends = await EndsFor(mix, cancellationToken);
         return ends.Hard.Contains(chartId) ? DifficultyGlowKind.Hard
             : ends.Easy.Contains(chartId) ? DifficultyGlowKind.Easy
