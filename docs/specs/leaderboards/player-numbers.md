@@ -293,3 +293,22 @@ isn't signed in MUST NOT see the section.
 - **GIVEN** PlayerTwenty has made 14 imports on Phoenix 2, and two of them each kept 50 new judged plays
 - **WHEN** they open `/Leaderboards/HowItsCounted`
 - **THEN** it says "2 of your imports arrived with all 50 plays new, so a few plays before them are probably missing."
+
+### Requirement: NUMBERS-015 The charts and the day a player's page names
+With a player's numbers (see NUMBERS-008) PIU Scores MUST keep the facts the table gives for the mix, each naming its
+chart, or its day. A fact with nothing to name MUST NOT be kept, and a fact MUST NOT have a board of its own.
+
+| Fact | On | What it names | Its figure |
+|---|---|---|---|
+| Most Played Chart | every mix | the chart with the most plays | how many |
+| Rarest Pass | Phoenix, Phoenix 2 | of the charts they have passed, the one the fewest public players have, the higher level on a tie | how many have |
+| Best Chart Placement | Rise | the chart they place best on among public players' records, the one with more players on a tie | the place, and of how many |
+| Pad and Keyboard | Rise Arcade | the chart where their record is furthest above their own Phoenix 2 record | the points |
+| Closest Call | every mix | the record that is a pass and fewest points short of the next letter grade (see PSCALC-002) | the points, and the grade |
+| Biggest Jump | every mix | the play that beat the pass it replaced as their record by the most points | the points |
+| Biggest Day | every mix | the day with the most plays, days running as in NUMBERS-002 | how many |
+
+#### Scenario: a near miss
+- **GIVEN** PlayerTwentyOne's Phoenix 2 records include a passing 984,698 on Hi Bi D22, and no other is as close under a grade
+- **WHEN** their numbers are worked out
+- **THEN** their Closest Call is Hi Bi D22, 302 short of SS+
