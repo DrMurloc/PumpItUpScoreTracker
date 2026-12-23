@@ -54,12 +54,7 @@ public sealed class WeeklyChartsTests : IAsyncLifetime
     [Trait("Verifies", "WEEKLY-005")]
     public async Task RecordingThroughTheIslandLandsOnTheBoard()
     {
-        await _page.GotoAsync("/Login");
-        await _page.EvaluateAsync(
-            "id => fetch('/Login/Dev', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'userId=' + id })",
-            _userId.ToString());
-
-        await _page.GotoAsync("/WeeklyCharts");
+        await OpenSignedInAsync();
 
         var record = _page.Locator("[data-challenge-record]").First;
         await Expect(record).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 });
@@ -88,19 +83,13 @@ public sealed class WeeklyChartsTests : IAsyncLifetime
         var inBand = await _fixture.Seed.SeedUserAsync("INBAND");
         await _fixture.Seed.SeedWeeklyEntryAsync(inBand, _chartId, 970_000, competitiveLevel: 22.0);
 
-        await _page.GotoAsync("/Login");
-        await _page.EvaluateAsync(
-            "id => fetch('/Login/Dev', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'userId=' + id })",
-            _userId.ToString());
-        await _page.GotoAsync("/WeeklyCharts");
+        await OpenSignedInAsync();
 
         var sandbagRow = _page.Locator(".challenge-card-line[data-inrange=\"false\"]").First;
         await Expect(sandbagRow).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 });
         await Expect(sandbagRow).ToContainTextAsync("995,000");
 
-        await _page.RunAndWaitForResponseAsync(
-            () => _page.Locator(".challenge-switch").First.ClickAsync(),
-            r => r.Url.Contains("/Preferences/Set"));
+        await PickAsync(".challenge-switch");
         await Expect(sandbagRow).Not.ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 10_000 });
         var inBandRow = _page.Locator(".challenge-card-line[data-inrange=\"true\"]:visible").First;
         await Expect(inBandRow).ToContainTextAsync("970,000");
@@ -112,4 +101,49 @@ public sealed class WeeklyChartsTests : IAsyncLifetime
         await Expect(_page.Locator(".challenge-card-line[data-inrange=\"false\"]").First)
             .Not.ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 10_000 });
     }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-010")]
+    public async Task TheLineBeforeYouCountsWhoIsInViewAndShowsAtComfortableOnly()
+    {
+        for (var place = 2; place <= 9; place++)
+        {
+            var above = await _fixture.Seed.SeedUserAsync($"ABOVE{place}");
+            await _fixture.Seed.SeedWeeklyEntryAsync(above, _chartId, 990_000 - place * 1_000,
+                competitiveLevel: place is 4 or 6 ? 25.0 : 22.0);
+        }
+
+        await _fixture.Seed.SeedWeeklyEntryAsync(_userId, _chartId, 970_000, competitiveLevel: 22.0);
+        await OpenSignedInAsync();
+
+        var line = _page.Locator(".challenge-card .leaderboard-gap:visible");
+        await Expect(line).ToHaveTextAsync("6 more", new LocatorAssertionsToHaveTextOptions { Timeout = 60_000 });
+
+        await PickAsync(".challenge-switch");
+        await Expect(line).ToHaveTextAsync("3 more");
+        await Expect(line).ToHaveCSSAsync("display", "flex");
+
+        await PickAsync("[data-den=\"Table\"]");
+        await Expect(line).ToHaveCountAsync(0);
+        await PickAsync(".challenge-switch");
+        await Expect(line).ToHaveCountAsync(0);
+        await PickAsync("[data-den=\"Compact\"]");
+        await Expect(line).ToHaveCountAsync(0);
+
+        await PickAsync("[data-den=\"Comfortable\"]");
+        await Expect(line).ToHaveTextAsync("6 more");
+    }
+
+    private async Task OpenSignedInAsync()
+    {
+        await _page.GotoAsync("/Login");
+        await _page.EvaluateAsync(
+            "id => fetch('/Login/Dev', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'userId=' + id })",
+            _userId.ToString());
+        await _page.GotoAsync("/WeeklyCharts");
+    }
+
+    private Task PickAsync(string control) => _page.RunAndWaitForResponseAsync(
+        () => _page.Locator(control).First.ClickAsync(),
+        r => r.Url.Contains("/Preferences/Set"));
 }

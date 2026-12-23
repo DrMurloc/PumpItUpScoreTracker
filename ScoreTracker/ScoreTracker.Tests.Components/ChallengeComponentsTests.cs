@@ -5,6 +5,7 @@ using MudBlazor;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.Domain.Services;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
@@ -70,24 +71,35 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
         new(place, player ?? MakeUser(), new DailyStepEntry((player ?? MakeUser()).Id, chartId, score,
             PhoenixPlate.SuperbGame, false, 18, ChallengeEntrySource.Official));
 
-    [Fact]
+    private static string[] RailLines(IRenderedFragment card) => card
+        .FindAll(".challenge-lb > .challenge-lb-row, .challenge-lb > .leaderboard-gap")
+        .Select(e => e.QuerySelector(".challenge-lb-place") is { } place
+            ? (e.ClassList.Contains("mine") ? "you " : "") + place.TextContent.Trim()
+            : e.TextContent.Trim())
+        .ToArray();
+
+    [Theory]
+    [InlineData(new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 }, 7, new[] { "1", "2", "3", "4", "5", "1 more", "you 7" })]
+    [InlineData(new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 }, 6, new[] { "1", "2", "3", "4", "5", "you 6" })]
+    [InlineData(new[] { 1, 2, 3, 4, 5, 5, 7, 8, 9 }, 7, new[] { "1", "2", "3", "4", "5", "1 more", "you 7" })]
+    [InlineData(new[] { 1, 1, 1, 1, 1, 6, 7, 8, 9 }, 6, new[] { "1", "1", "1", "1", "1", "you 6" })]
+    [InlineData(new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9 }, 3, new[] { "1", "2", "you 3", "4", "5" })]
     [Trait("Verifies", "DAILY-009")]
-    public void DailyRailCardShowsTopFiveAndPinsYourStandingPastThem()
+    public void DailyRailCardSaysHowManyStandBetweenFifthAndYou(int[] places, int mine, string[] lines)
     {
         var chart = MakeChart();
         var me = MakeUser("ME");
         var board = new DailyStepBoard(chart.Id, DateTimeOffset.UtcNow, false, DateTimeOffset.UtcNow.AddHours(6));
-        var rows = Enumerable.Range(1, 7).Select(p => DailyRow(p, chart.Id, 999_000 - p * 1000)).ToArray();
-        var mine = new DailyStepBoardRow(7, me, rows[6].Entry);
-        var view = new DailyStepBoardView(board, rows, mine);
+        var rows = places.Select(p => DailyRow(p, chart.Id, 999_000 - p * 1000, p == mine ? me : null)).ToArray();
+        var view = new DailyStepBoardView(board, rows, rows.Single(r => r.Player == me));
 
         var cut = RenderComponent<DailyStepRailCard>(p => p
             .Add(x => x.View, view).Add(x => x.Chart, chart)
             .Add(x => x.IsLoggedIn, true).Add(x => x.UserId, me.Id));
 
-        Assert.Equal(6, cut.FindAll(".challenge-lb-row").Count);
-        Assert.Contains("Your standing", cut.Markup);
-        Assert.Single(cut.FindAll(".challenge-lb-row.mine"));
+        Assert.Equal(lines, RailLines(cut));
+        Assert.Contains("9 on board", cut.Find(".challenge-railfoot").TextContent);
+        Assert.DoesNotContain("Your standing", cut.Markup);
     }
 
     [Fact]
@@ -184,6 +196,26 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
         Assert.Contains("21.86", cut.Markup);
         Assert.Contains("3,137", cut.Markup);
         Assert.Single(cut.FindAll(".challenge-lb-row.mine"));
+    }
+
+    [Theory]
+    [InlineData(34, "13 more")]
+    [InlineData(22, "1 more")]
+    [InlineData(21, null)]
+    [Trait("Verifies", "WEEKLY-015")]
+    public void MonthlyRailCardSaysHowManyStandBetweenTwentiethAndYou(int mine, string? line)
+    {
+        var me = MakeUser("ME");
+        var view = new MonthlyLeaderboardView(Enumerable.Range(1, 40)
+            .Select(p => MonthlyRow(p, p == mine ? me : MakeUser(), 5000 - p * 10)).ToArray(), 2, 8, null, null);
+
+        var cut = RenderComponent<MonthlyRailCard>(p => p
+            .Add(x => x.Boards, new[] { new MonthlyRailBoard(null, view) })
+            .Add(x => x.UserId, me.Id));
+
+        var topTwenty = Enumerable.Range(1, 20).Select(p => p.ToString());
+        Assert.Equal(topTwenty.Concat(line == null ? [] : [line]).Append($"you {mine}"), RailLines(cut));
+        Assert.DoesNotContain("Your standing", cut.Markup);
     }
 
     [Fact]
@@ -293,6 +325,114 @@ public sealed class ChallengeComponentsTests : ComponentTestBase
         Assert.Equal("#1", real.QuerySelector(".challenge-lb-place.cr")!.TextContent.Trim());
         Assert.Equal(3, cut.FindAll(RowFaces(".challenge-card-line")).Count);
         Assert.Single(cut.FindAll(".challenge-card-foot .challenge-iconbtn.tro[data-challenge-board]"));
+    }
+
+    private const double InTheBand = 20.6;
+    private const double AboveTheBand = 24.1;
+
+    private IRenderedFragment WeeklyCard(int mine, params (int Score, double Level)[] board)
+    {
+        var chart = MakeChart(level: 20);
+        var entries = board.Select(e =>
+            new WeeklyTournamentEntry(Guid.NewGuid(), chart.Id, e.Score, null, false, null, e.Level)).ToArray();
+        var everyone = WeeklyChartSuggestionPolicy.ProcessIntoPlaces(entries).ToArray();
+        var band = WeeklyChartSuggestionPolicy.ProcessIntoPlaces(entries.Where(e =>
+            WeeklyChartSuggestionPolicy.IsWithinRange(chart, e.CompetitiveLevel))).ToArray();
+        var rows = everyone.Select(r => new WeeklyBoardRow(r.Item1, MakeUser(), r.Item2,
+            ChallengeEntrySource.Official, band.Any(b => b.Item2 == r.Item2),
+            band.Where(b => b.Item2 == r.Item2).Select(b => (int?)b.Item1).FirstOrDefault())).ToArray();
+        var summary = new WeeklyBoardChartSummary(chart.Id, DateTimeOffset.UtcNow.AddDays(3), rows.Length,
+            rows.Take(3).ToArray(), rows[mine], false,
+            rows.Where(r => r.WasWithinRange).Take(3).ToArray(), band.Length);
+
+        return RenderComponent<WeeklyBoardGrid>(p => p
+            .Add(x => x.Summaries, new[] { summary })
+            .Add(x => x.Charts, new Dictionary<Guid, Chart> { [chart.Id] = chart })
+            .Add(x => x.IsLoggedIn, true).Add(x => x.UserId, rows[mine].Entry.UserId));
+    }
+
+    private static string[] WeeklyLines(IRenderedFragment card, bool relevantPlayers)
+    {
+        var (row, mode) = relevantPlayers ? ("w-r", "cr") : ("w-o", "co");
+        return card.FindAll($".challenge-card-line.{row}, .leaderboard-gap.{mode}")
+            .Select(e => e.QuerySelector($".challenge-lb-place.{mode}") is { } place
+                ? (e.ClassList.Contains("mine") ? "you " : "") + place.TextContent.Trim()
+                : e.TextContent.Trim())
+            .ToArray();
+    }
+
+    private static (int Score, double Level)[] FourteenApart(params int[] aboveTheBand) => Enumerable.Range(1, 14)
+        .Select(p => (995_000 - p * 4_000, aboveTheBand.Contains(p) ? AboveTheBand : InTheBand)).ToArray();
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-010")]
+    public void WeeklyCardSaysHowManyStandBetweenThirdAndTenth()
+    {
+        var cut = WeeklyCard(mine: 9, FourteenApart());
+
+        Assert.Equal(new[] { "#1", "#2", "#3", "6 more", "you #10" }, WeeklyLines(cut, relevantPlayers: false));
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-010")]
+    public void WeeklyCardPutsFourthStraightUnderThird()
+    {
+        var cut = WeeklyCard(mine: 3, FourteenApart());
+
+        Assert.Equal(new[] { "#1", "#2", "#3", "you #4" }, WeeklyLines(cut, relevantPlayers: false));
+        Assert.Empty(cut.FindAll(".leaderboard-gap"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-010")]
+    public void SharingThirdPlaceLeavesNobodyOut()
+    {
+        var cut = WeeklyCard(mine: 3, (1_000_000, InTheBand), (992_080, InTheBand), (987_289, InTheBand),
+            (987_289, InTheBand), (980_352, InTheBand));
+
+        Assert.Equal(new[] { "#1", "#2", "#3", "you #3" }, WeeklyLines(cut, relevantPlayers: false));
+        Assert.Empty(cut.FindAll(".leaderboard-gap"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-010")]
+    public void ASecondThirdPlaceAlreadyOnTheCardIsNotLeftOut()
+    {
+        var cut = WeeklyCard(mine: 4, (994_997, AboveTheBand), (994_627, AboveTheBand), (994_024, InTheBand),
+            (994_024, InTheBand), (991_136, InTheBand));
+
+        Assert.Equal(new[] { "#1", "#2", "#3", "#3", "you #5" }, WeeklyLines(cut, relevantPlayers: false));
+        Assert.Empty(cut.FindAll(".leaderboard-gap"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-010")]
+    public void ASecondThirdPlaceMissingFromTheCardIsCounted()
+    {
+        var cut = WeeklyCard(mine: 4, (965_444, InTheBand), (952_525, InTheBand), (930_523, AboveTheBand),
+            (930_523, AboveTheBand), (918_757, AboveTheBand));
+
+        Assert.Equal(new[] { "#1", "#2", "#3", "1 more", "you #5" }, WeeklyLines(cut, relevantPlayers: false));
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-010")]
+    public void WithRelevantPlayersTheLineCountsOnlyTheBand()
+    {
+        var cut = WeeklyCard(mine: 9, FourteenApart(aboveTheBand: [1, 3, 7]));
+
+        Assert.Equal(new[] { "#1", "#2", "#3", "3 more", "you #7" }, WeeklyLines(cut, relevantPlayers: true));
+        Assert.Equal(new[] { "#1", "#2", "#3", "6 more", "you #10" }, WeeklyLines(cut, relevantPlayers: false));
+    }
+
+    [Fact]
+    [Trait("Verifies", "WEEKLY-010")]
+    public void OutsideTheBandRelevantPlayersDrawsNoLine()
+    {
+        var cut = WeeklyCard(mine: 9, FourteenApart(aboveTheBand: [1, 10]));
+
+        Assert.Equal(new[] { "#1", "#2", "#3", "you —" }, WeeklyLines(cut, relevantPlayers: true));
+        Assert.Equal(new[] { "#1", "#2", "#3", "6 more", "you #10" }, WeeklyLines(cut, relevantPlayers: false));
     }
 
     [Fact]
