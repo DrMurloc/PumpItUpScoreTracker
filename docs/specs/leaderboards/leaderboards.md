@@ -1,7 +1,7 @@
 ---
 prefix: BOARDS
 claims:
-  routes: [/Leaderboards/Rankings, /Leaderboards/Challenges]
+  routes: [/Leaderboards, /Leaderboards/Rankings, /Leaderboards/Challenges]
 ---
 # PIU Scores Leaderboards - everyone who records scores here, ranked
 
@@ -26,6 +26,7 @@ up, the browser tab MUST read the page's name, then " · PIU Scores Leaderboards
 
 | Page | Address |
 |---|---|
+| Overview | `/Leaderboards` |
 | Rankings | `/Leaderboards/Rankings` |
 | Weekly & Daily | `/Leaderboards/Challenges` |
 | By the Numbers | `/Leaderboards/Numbers` (see NUMBERS-010) |
@@ -316,3 +317,51 @@ Numbers (see NUMBERS-011) MUST NOT show them.
 - **GIVEN** no figure has changed since Monday, and the player in first place has just made their profile private
 - **WHEN** a visitor opens the board
 - **THEN** no row shows an arrow
+
+### Requirement: BOARDS-020 The overview says who leads and where you stand
+`/Leaderboards` MUST list the mix's boards in the table's order, pools other than All left out, headed "Where You
+Stand" for a signed-in viewer and "Who Leads" for a visitor. Each line MUST show the board's name and short line, the
+first player on it with their figure, and for a signed-in viewer their own place, arrow (see BOARDS-019) and figure,
+or "Not on it yet". A line MUST open its board, and a board nobody is on MUST be left out.
+
+| Board | Its short line |
+|---|---|
+| PUMBILITY | "Best 50 charts" |
+| Completion | "Every chart passed" |
+| Hardmode | "Charts few players keep" |
+| CO-OP | "Completion, every co-op" |
+| Chart #1s | "Best score here on a chart" |
+| Weekly Charts | "Best 4 each week" |
+| Daily Step | "Every day's chart" |
+
+#### Scenario: a player with no co-op passed
+- **GIVEN** PlayerTwentyFour is 40th on PUMBILITY and has never passed a co-op, on Phoenix 2
+- **WHEN** they open `/Leaderboards`
+- **THEN** the PUMBILITY line shows their place 40
+- **AND** the CO-OP line reads "Not on it yet"
+
+### Requirement: BOARDS-021 Climbing This Week names who rose most
+The overview MUST list up to six players who have gained places since Monday (see BOARDS-019) on one of its boards,
+under "Climbing This Week". They MUST be the ones who gained the most places for the number of players on that board,
+each player once and at most two from one board, listed by places gained, each with "▲{n}", the player, and their
+place and the board's name. When nobody has, it MUST say "Nobody has moved up this week.".
+
+#### Scenario: a small board and a big one
+- **GIVEN** PlayerTwentyFive gained 3 places on a board of 30, and PlayerTwentySix 5 on a board of 100, and nobody else moved
+- **WHEN** a visitor opens `/Leaderboards`
+- **THEN** both are listed, PlayerTwentySix first
+
+#### Scenario: a Monday morning
+- **GIVEN** no figure has changed since this Monday's were kept
+- **WHEN** a visitor opens `/Leaderboards`
+- **THEN** it says "Nobody has moved up this week."
+
+### Requirement: BOARDS-022 Everyone Together adds up what the public players did
+The overview MUST show, under "Everyone Together", the sums over the mix's public players of their Arrows Pressed,
+their Time Played in whole hours, their Plays and their Perfect Games (see NUMBERS-002), each with its sign (see
+NUMBERS-012), and "By the Numbers →". They MUST be the same for every viewer.
+
+#### Scenario: a private player's hours
+- **GIVEN** a mix's public players have 1,900 hours between them, and private PlayerTwentySeven has 40
+- **WHEN** PlayerTwentySeven opens `/Leaderboards`
+- **THEN** Time Played reads "1,900h+"
