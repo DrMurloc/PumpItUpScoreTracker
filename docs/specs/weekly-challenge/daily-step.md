@@ -211,7 +211,7 @@ NOT carry it; the page's mobile dock MUST show the same "resets in" time.
 | The head | "Daily Step", Record for a signed-in player (see DAILY-007), and a trophy that opens the full board (see DAILY-010) for anyone |
 | The chart | its jacket and name, each linking to the chart's page, its difficulty bubble, and "resets in …" |
 | On Limbo Day | "Limbo — lowest pass wins" |
-| The rows | the first five rows of the board's places (see DAILY-005), each with player, score and plate, then the signed-in player's own row under "Your standing" when its place is below fifth |
+| The rows | the first five rows of the board's places (see DAILY-005), each with player, score and plate, then the signed-in player's own row when its place is below fifth, under the dotted line a weekly chart's card draws (see WEEKLY-010) |
 | The foot | "{n} on board" and "Full board" |
 | No entries | "No entries yet." |
 | No board | "Today's Step posts at midnight.", with no chart, rows or Record |
@@ -226,7 +226,7 @@ NOT carry it; the page's mobile dock MUST show the same "resets in" time.
 #### Scenario: a player below the top five
 - **GIVEN** PlayerFive is signed in and places 7th of 9 on today's board
 - **WHEN** they open `/WeeklyCharts`
-- **THEN** the card shows places 1 to 5, then PlayerFive's row under "Your standing"
+- **THEN** the card shows places 1 to 5, a dotted line reading "1 more", then PlayerFive's row
 - **AND** its foot reads "9 on board"
 
 ### Requirement: DAILY-010 The full board

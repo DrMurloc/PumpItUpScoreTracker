@@ -53,6 +53,7 @@ else
         {
             var chart = Charts.GetValueOrDefault(summary.ChartId);
             if (chart == null) continue;
+            var rows = MergedTop(summary);
             <div class="challenge-card" data-suggested="@summary.IsSuggested.ToString().ToLowerInvariant()">
                 <a class="challenge-card-jacket" href="@chart.CanonicalPath()" data-challenge-chart="@chart.Id"
                    style="background-image:url('@chart.Song.ImagePath')" aria-label="@chart.Song.Name"></a>
@@ -62,8 +63,13 @@ else
                 </button>
                 <div class="challenge-card-body">
                     <a class="challenge-card-name" href="@chart.CanonicalPath()" data-challenge-chart="@chart.Id">@chart.Song.Name</a>
-                    @foreach (var row in MergedTop(summary))
+                    @foreach (var row in rows)
                     {
+                        @if (IsMine(row))
+                        {
+                            <LeaderboardGap Players="LeftOut(rows, row, r => r.Place)" Class="co"></LeaderboardGap>
+                            <LeaderboardGap Players="LeftOut(rows, row, r => r.InRangePlace)" Class="cr"></LeaderboardGap>
+                        }
                         <div class="challenge-card-line @WorldClasses(row) @RowClass(row)"
                              data-inrange="@row.WasWithinRange.ToString().ToLowerInvariant()">
                             <span class="challenge-lb-place co">#@row.Place</span>
@@ -147,15 +153,21 @@ else
 
     private string PlayerCount(int count) => count == 1 ? L["1 Player"] : L["{0} Players", count];
 
-    private IEnumerable<WeeklyBoardRow> MergedTop(WeeklyBoardChartSummary summary)
+    private IReadOnlyList<WeeklyBoardRow> MergedTop(WeeklyBoardChartSummary summary)
     {
         var overallTop = summary.TopPlaces.Take(TopCount).ToArray();
         var inRangeTop = summary.InRangeTopPlaces.Take(TopCount).ToArray();
         var rows = overallTop.Concat(inRangeTop).ToList();
         if (summary.MyRow != null) rows.Add(summary.MyRow);
         return rows.GroupBy(r => r.Entry.UserId).Select(g => g.First())
-            .OrderBy(r => r.Place);
+            .OrderBy(r => r.Place).ToArray();
     }
+
+    private static int LeftOut(IReadOnlyList<WeeklyBoardRow> rows, WeeklyBoardRow mine,
+        Func<WeeklyBoardRow, int?> placeOf) =>
+        placeOf(mine) is { } place
+            ? place - 1 - rows.Count(r => placeOf(r) <= TopCount && placeOf(r) < place)
+            : 0;
 
     private string WorldClasses(WeeklyBoardRow row)
     {
