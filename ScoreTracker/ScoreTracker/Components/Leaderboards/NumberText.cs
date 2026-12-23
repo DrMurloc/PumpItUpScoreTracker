@@ -7,10 +7,19 @@ public static class NumberText
 {
     private const int Thousand = 1000;
 
-    public static string Of(LeaderboardKind number, double value, IStringLocalizer<App> l)
+    public static string Of(LeaderboardKind board, double value, IStringLocalizer<App> l)
     {
-        return Signed(number == LeaderboardKind.TimePlayed ? Time(TimeSpan.FromSeconds(value), l) : value.ToString("N0"),
-            number.HowSure());
+        return Signed(board switch
+        {
+            LeaderboardKind.CoOp => Percent(value),
+            LeaderboardKind.TimePlayed => Time(TimeSpan.FromSeconds(value), l),
+            _ => value.ToString("N0")
+        }, board.HowSure());
+    }
+
+    public static string Percent(double share)
+    {
+        return $"{share:0.0}%";
     }
 
     public static string Steps(double estimate)
@@ -23,6 +32,11 @@ public static class NumberText
         return time.TotalHours < 1
             ? l["{0}m", time.Minutes]
             : l["{0}h {1}m", Math.Floor(time.TotalHours).ToString("N0"), time.Minutes];
+    }
+
+    public static string Hours(TimeSpan time, IStringLocalizer<App> l)
+    {
+        return Signed(l["{0}h", Math.Floor(time.TotalHours).ToString("N0")], LeaderboardKind.TimePlayed.HowSure());
     }
 
     public static double ToTheThousand(double value)

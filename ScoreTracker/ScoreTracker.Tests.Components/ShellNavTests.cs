@@ -19,7 +19,7 @@ public sealed class ShellNavTests : ComponentTestBase
         "Popularity /OfficialLeaderboards/Popularity", "What It Takes /OfficialLeaderboards/WhatItTakes"
     };
 
-    private static readonly string[] Ours = { "[PIU Scores]", "Rankings /Leaderboards/Rankings" };
+    private static readonly string[] Ours = { "[PIU Scores]", "Overview /Leaderboards" };
 
     private static readonly string[] OursWithBoards =
         Ours.Append("Weekly & Daily /Leaderboards/Challenges").Append("By the Numbers /Leaderboards/Numbers").ToArray();

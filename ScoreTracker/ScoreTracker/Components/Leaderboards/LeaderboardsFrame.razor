@@ -21,6 +21,7 @@
 </div>
 
 @code {
+    public const string Overview = "/Leaderboards";
     public const string Rankings = "/Leaderboards/Rankings";
     public const string Challenges = "/Leaderboards/Challenges";
     public const string Numbers = "/Leaderboards/Numbers";
@@ -38,6 +39,7 @@
 
     private IReadOnlyList<(string Href, string Name)> Pages => new (string Href, string Name, bool IsOnMix)[]
         {
+            (Overview, L["Overview"], Mix.HasPumbility()),
             (Rankings, L["Rankings"], true),
             (Challenges, L["Weekly & Daily"], Mix.HasWeeklyBoard()),
             (Numbers, L["By the Numbers"], Mix.HasPumbility()),

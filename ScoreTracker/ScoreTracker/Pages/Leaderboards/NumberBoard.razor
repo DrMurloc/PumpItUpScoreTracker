@@ -134,18 +134,18 @@
 
     private LeaderboardColumn SecondFigure => _board.Board switch
     {
-        LeaderboardKind.ArrowsPressed => Counted(L["Perfects"], n => Percent(n.PerfectsShare)),
+        LeaderboardKind.ArrowsPressed => Counted(L["Perfects"], n => NumberText.Percent(n.PerfectsShare)),
         LeaderboardKind.TimePlayed => Counted(L["Per day played"], n => NumberText.Time(n.TimePerDay, L)),
         LeaderboardKind.Plays => Counted(L["Per day played"], n => n.PlaysPerDay.ToString("N1")),
-        LeaderboardKind.Perfects => Counted(L["Of arrows"], n => Percent(n.PerfectsShare)),
+        LeaderboardKind.Perfects => Counted(L["Of arrows"], n => NumberText.Percent(n.PerfectsShare)),
         LeaderboardKind.LongestStreak => Counted(L["Levels"], n => n.StreakLowestLevel == n.StreakHighestLevel
             ? n.StreakLowestLevel.ToString()
             : $"{n.StreakLowestLevel}–{n.StreakHighestLevel}"),
         LeaderboardKind.ChartsPassed => LeaderboardColumn.Figure(L["Comp Lv"], r => r.Figures.CompetitiveLevel.ToString("0.00")),
         LeaderboardKind.Bads => Counted(L["Per play"], n => n.BadsPerPlay.ToString("N1")),
         LeaderboardKind.Misses => Counted(L["Per play"], n => n.MissesPerPlay.ToString("N1")),
-        LeaderboardKind.RoughGames => Counted(L["Of plays"], n => Percent(n.RoughGamesShare)),
-        LeaderboardKind.StageBreaks => Counted(L["Of plays"], n => Percent(n.StageBreaksShare)),
+        LeaderboardKind.RoughGames => Counted(L["Of plays"], n => NumberText.Percent(n.RoughGamesShare)),
+        LeaderboardKind.StageBreaks => Counted(L["Of plays"], n => NumberText.Percent(n.StageBreaksShare)),
         _ => LeaderboardColumn.Figure(L["Passed"], r => r.Figures.ChartsPassed.ToString("N0"))
     };
 
@@ -169,6 +169,4 @@
 
     private static LeaderboardColumn Counted(string head, Func<NumberFigures, string> figure) =>
         LeaderboardColumn.Figure(head, r => r.Figures.Numbers is { } numbers ? figure(numbers) : null);
-
-    private static string Percent(double share) => $"{share:0.0}%";
 }

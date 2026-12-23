@@ -187,9 +187,9 @@
             yield return Explain(L["Your best score on each chart."], L["The start"],
                 HasMarks ? L["A mark you never typed in, when the Watcher didn't see the play."] : everythingIsIn,
                 LeaderboardKind.ChartsPassed, LeaderboardKind.PerfectGames, LeaderboardKind.FullCombos);
-            yield return new Explanation(LeaderboardKind.WeeklyCharts.HowSure(), L["Weekly Charts"],
+            yield return new Explanation(LeaderboardKind.WeeklyCharts.HowSure(), RankingBoards.NameOf(LeaderboardKind.WeeklyCharts, L),
                 L["Your best 4 charts each week, at their PUMBILITY."], WeeklySince, typedCountsToo);
-            yield return new Explanation(LeaderboardKind.DailyStep.HowSure(), L["Daily Step"],
+            yield return new Explanation(LeaderboardKind.DailyStep.HowSure(), RankingBoards.NameOf(LeaderboardKind.DailyStep, L),
                 L["Each day's chart, at its PUMBILITY. Limbo Days don't count."],
                 Day(HasImports ? PhoenixBoardsSince : RiseBoardsSince), typedCountsToo);
             yield return Explain(HasImports
@@ -225,13 +225,13 @@
         ? WeeklyOnPhoenixSince.ToString("MMMM yyyy")
         : Day(HasImports ? PhoenixBoardsSince : RiseBoardsSince);
 
-    private string Boards => string.Join(", ", new (LeaderboardKind Board, string Name)[]
+    private string Boards => string.Join(", ", new[]
         {
-            (LeaderboardKind.Pumbility, "PUMBILITY"), (LeaderboardKind.Completion, L["Completion"]),
-            (LeaderboardKind.Hardmode, L["Hardmode"]), (LeaderboardKind.CoOp, "CO-OP"), (LeaderboardKind.ChartFirsts, L["Chart #1s"])
+            LeaderboardKind.Pumbility, LeaderboardKind.Completion, LeaderboardKind.Hardmode, LeaderboardKind.CoOp,
+            LeaderboardKind.ChartFirsts
         }
-        .Where(b => _boards.Boards.Contains(b.Board))
-        .Select(b => b.Name));
+        .Where(_boards.Boards.Contains)
+        .Select(board => RankingBoards.NameOf(board, L)));
 
     private static string Day(DateOnly day) => day.ToString("d MMMM yyyy");
 }

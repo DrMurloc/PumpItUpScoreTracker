@@ -57,10 +57,6 @@
 }
 
 @code {
-    private const string Completion = "comp";
-    private const string Hardmode = "hard";
-    private const string CoOp = "coop";
-    private const string ChartFirsts = "firsts";
     private const string Singles = "sng";
     private const string Doubles = "dbl";
     private const string OfficialBoards = "official";
@@ -96,12 +92,12 @@
 
     private LeaderboardKind Asked => (_address.Board, _address.Pool) switch
     {
-        (Completion, _) => LeaderboardKind.Completion,
-        (Hardmode, Singles) => LeaderboardKind.SinglesHardmode,
-        (Hardmode, Doubles) => LeaderboardKind.DoublesHardmode,
-        (Hardmode, _) => LeaderboardKind.Hardmode,
-        (CoOp, _) => LeaderboardKind.CoOp,
-        (ChartFirsts, _) => LeaderboardKind.ChartFirsts,
+        (RankingBoards.Completion, _) => LeaderboardKind.Completion,
+        (RankingBoards.Hardmode, Singles) => LeaderboardKind.SinglesHardmode,
+        (RankingBoards.Hardmode, Doubles) => LeaderboardKind.DoublesHardmode,
+        (RankingBoards.Hardmode, _) => LeaderboardKind.Hardmode,
+        (RankingBoards.CoOp, _) => LeaderboardKind.CoOp,
+        (RankingBoards.ChartFirsts, _) => LeaderboardKind.ChartFirsts,
         (_, Singles) => LeaderboardKind.SinglesPumbility,
         (_, Doubles) => LeaderboardKind.DoublesPumbility,
         _ => LeaderboardKind.Pumbility
@@ -131,22 +127,23 @@
             _ => new PlayerFigures { Playstyle = player.Playstyle, HardmodeHeld = player.Row.Held }
         });
 
-    private IReadOnlyList<LeaderboardPicks.Pick> Boards => new (LeaderboardKind Board, string Name, string? Key, bool IsPicked)[]
+    private IReadOnlyList<LeaderboardPicks.Pick> Boards => new (LeaderboardKind Board, bool IsPicked)[]
         {
-            (LeaderboardKind.Pumbility, "PUMBILITY", null, IsPumbility),
-            (LeaderboardKind.Completion, L["Completion"], Completion, _board.Board == LeaderboardKind.Completion),
-            (LeaderboardKind.Hardmode, L["Hardmode"], Hardmode, IsHardmode),
-            (LeaderboardKind.CoOp, "CO-OP", CoOp, _board.Board == LeaderboardKind.CoOp),
-            (LeaderboardKind.ChartFirsts, L["Chart #1s"], ChartFirsts, _board.Board == LeaderboardKind.ChartFirsts),
-            (LeaderboardKind.NetScore, L["Net Score"], null, _board.Board == LeaderboardKind.NetScore)
+            (LeaderboardKind.Pumbility, IsPumbility),
+            (LeaderboardKind.Completion, _board.Board == LeaderboardKind.Completion),
+            (LeaderboardKind.Hardmode, IsHardmode),
+            (LeaderboardKind.CoOp, _board.Board == LeaderboardKind.CoOp),
+            (LeaderboardKind.ChartFirsts, _board.Board == LeaderboardKind.ChartFirsts),
+            (LeaderboardKind.NetScore, _board.Board == LeaderboardKind.NetScore)
         }
         .Where(b => _board.Boards.Contains(b.Board))
-        .Select(b => Pick(b.Name, b.IsPicked, _address with { Board = b.Key, Pool = null, List = null }))
+        .Select(b => Pick(RankingBoards.NameOf(b.Board, L), b.IsPicked,
+            _address with { Board = RankingBoards.KeyOf(b.Board), Pool = null, List = null }))
         .ToArray();
 
     private IReadOnlyList<LeaderboardPicks.Pick> Pools => (IsHardmode ? HardmodePoolBoards : PumbilityPoolBoards)
         .Zip(new[] { null, Singles, Doubles }, (board, pool) => Pick(PoolName(board), _board.Board == board,
-            _address with { Board = IsHardmode ? Hardmode : null, Pool = pool }))
+            _address with { Board = IsHardmode ? RankingBoards.Hardmode : null, Pool = pool }))
         .ToArray();
 
     private IReadOnlyList<LeaderboardPicks.Pick> Lists => new[]
@@ -169,13 +166,11 @@
 
     private string Title => _board.Board switch
     {
-        LeaderboardKind.Completion => L["Completion"],
         LeaderboardKind.CoOp => L["Co-Op Completion"],
-        LeaderboardKind.ChartFirsts => L["Chart #1s"],
-        LeaderboardKind.NetScore => L["Net Score"],
         _ when _official != null => $"{L["Hardmode"]} · {PoolName(_board.Board)} · {L["Official Boards"]}",
         _ when IsHardmode => $"{L["Hardmode"]} · {PoolName(_board.Board)}",
-        _ => $"PUMBILITY · {PoolName(_board.Board)}"
+        _ when IsPumbility => $"PUMBILITY · {PoolName(_board.Board)}",
+        _ => RankingBoards.NameOf(_board.Board, L)
     };
 
     private string WhatItAddsUp => _board.Board switch
@@ -220,12 +215,12 @@
         LeaderboardKind.CoOp => new[]
         {
             LeaderboardColumn.Figure(L["Co-ops passed"], r => r.Figures.CoOpsPassed?.ToString("N0")),
-            LeaderboardColumn.Figure(L["Completion"], r => Percent(r.Figure))
+            LeaderboardColumn.Figure(L["Completion"], r => NumberText.Percent(r.Figure))
         },
         LeaderboardKind.ChartFirsts => new[]
         {
             LeaderboardColumn.Figure(L["Charts Played"], r => r.Figures.ChartsPlayed.ToString("N0")),
-            LeaderboardColumn.Figure(L["share"], r => Percent(r.Figures.ChartFirstsShare)) with { IsLeftOutWhenNarrow = true },
+            LeaderboardColumn.Figure(L["share"], r => NumberText.Percent(r.Figures.ChartFirstsShare)) with { IsLeftOutWhenNarrow = true },
             LeaderboardColumn.Figure(L["#1s"], r => r.Figure.ToString("N0"))
         },
         LeaderboardKind.NetScore => new[]
@@ -270,6 +265,4 @@
         LeaderboardKind.DoublesHardmode => figures.DoublesHardmodeHeld,
         _ => figures.HardmodeHeld
     };
-
-    private static string Percent(double share) => $"{share:0.0}%";
 }

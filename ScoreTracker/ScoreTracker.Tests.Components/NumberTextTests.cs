@@ -1,3 +1,4 @@
+using System;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
 using ScoreTracker.Leaderboards.Contracts;
@@ -30,10 +31,21 @@ public sealed class NumberTextTests : ComponentTestBase
     [InlineData(LeaderboardKind.ChartsPassed, 544, "544")]
     [InlineData(LeaderboardKind.FullCombos, 201, "201")]
     [InlineData(LeaderboardKind.Pumbility, 17_828.4, "17,828")]
+    [InlineData(LeaderboardKind.CoOp, 90.34, "90.3%")]
     [Trait("Verifies", "NUMBERS-012")]
     public void ANumberCarriesItsSign(LeaderboardKind number, double value, string expected)
     {
         Assert.Equal(expected, NumberText.Of(number, value, Texts));
+    }
+
+    [Theory]
+    [InlineData(6_840_000, "1,900h+")]
+    [InlineData(6_843_599, "1,900h+")]
+    [InlineData(2_400, "0h+")]
+    [Trait("Verifies", "BOARDS-022")]
+    public void WholeHoursAreNeverMoreThanWerePlayed(double seconds, string expected)
+    {
+        Assert.Equal(expected, NumberText.Hours(TimeSpan.FromSeconds(seconds), Texts));
     }
 
     [Theory]

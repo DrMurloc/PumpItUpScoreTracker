@@ -28,6 +28,7 @@ public sealed class RenderModeDeclarationTests
         "Leaderboards/HowItsCounted.razor",
         "Leaderboards/NumberBoard.razor",
         "Leaderboards/Numbers.razor",
+        "Leaderboards/Overview.razor",
         "Leaderboards/Rankings.razor",
         "Tools/PumbilityCalculator.razor",
         "Tools/PhoenixCalculator.razor",

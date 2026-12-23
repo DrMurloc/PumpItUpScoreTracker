@@ -11,6 +11,7 @@ namespace ScoreTracker.Tests.E2E;
 [Collection("E2E")]
 public sealed class LeaderboardsTests : IAsyncLifetime
 {
+    private const string Overview = "/Leaderboards";
     private const string Rankings = "/Leaderboards/Rankings";
     private const string Challenges = "/Leaderboards/Challenges";
     private const string Numbers = "/Leaderboards/Numbers";
@@ -78,7 +79,7 @@ public sealed class LeaderboardsTests : IAsyncLifetime
     public async Task WhileItIsHiddenNobodyButTheOwnerMeetsIt()
     {
         await SignInAs(_players[0]);
-        var addresses = new[] { Numbers + "/Arrows", Numbers, HowItsCounted, Rankings, Challenges };
+        var addresses = new[] { Numbers + "/Arrows", Numbers, HowItsCounted, Rankings, Challenges, Overview };
         var hidden = new List<IAPIResponse>();
         foreach (var address in addresses) hidden.Add(await _page.APIRequest.GetAsync(_fixture.BaseUrl + address));
         var missing = await _page.APIRequest.GetAsync(_fixture.BaseUrl + "/this-route-does-not-exist");
@@ -90,8 +91,13 @@ public sealed class LeaderboardsTests : IAsyncLifetime
         }
 
         foreach (var page in hidden.Append(missing).Append(await _page.APIRequest.GetAsync(_fixture.BaseUrl + "/TierLists")))
+        {
+            var html = await page.TextAsync();
             Assert.DoesNotMatch("(?i)PIU Scores Leaderboards|[\"'(/]Leaderboards/",
-                addresses.Aggregate(await page.TextAsync(), (text, address) => text.Replace(address, "")));
+                addresses.Aggregate(html, (text, address) => text.Replace(address, "")));
+            Assert.DoesNotContain("href=\"/Leaderboards", html);
+        }
+
         Assert.DoesNotContain("/Leaderboards/", await (await _page.APIRequest.GetAsync(_fixture.BaseUrl + "/sitemap.xml")).TextAsync());
 
         await SignInAs(await _fixture.Seed.SeedOwnerAsync());
@@ -99,9 +105,51 @@ public sealed class LeaderboardsTests : IAsyncLifetime
         foreach (var address in addresses)
             Assert.Equal((int)HttpStatusCode.OK, (await _page.APIRequest.GetAsync(_fixture.BaseUrl + address)).Status);
         await _page.GotoAsync("/TierLists");
-        await Expect(_page.Locator($".top-nav a[href='{Rankings}']")).ToHaveCountAsync(1);
+        await Expect(_page.Locator($".top-nav a[href='{Overview}']")).ToHaveCountAsync(1);
         await Expect(_page.Locator($".top-nav a[href='{Challenges}']")).ToHaveCountAsync(1);
         await Expect(_page.Locator($".top-nav a[href='{Numbers}']")).ToHaveCountAsync(1);
+    }
+
+    [Theory]
+    [InlineData(1180, 844)]
+    [InlineData(390, 844)]
+    [Trait("Verifies", "BOARDS-001")]
+    [Trait("Verifies", "BOARDS-020")]
+    [Trait("Verifies", "BOARDS-021")]
+    [Trait("Verifies", "BOARDS-022")]
+    [Trait("Verifies", "PAGE-002")]
+    public async Task TheOverviewArrivesFinishedAndALineOpensItsBoard(int width, int height)
+    {
+        await _fixture.Seed.SeedToggleAsync("Leaderboards", "Live");
+        await _fixture.Seed.SeedNumberAsync(_players[0], "WeeklyCharts", 2_182.4, 2, onMonday: 968);
+        await _fixture.Seed.SeedNumberAsync(_players[1], "WeeklyCharts", 1_500, 2, onMonday: 1_500);
+        await _fixture.Seed.SeedNumberAsync(_players[0], "TimePlayed", 90 * 60);
+        await _page.SetViewportSizeAsync(width, height);
+
+        var html = WebUtility.HtmlDecode(await (await _page.APIRequest.GetAsync(_fixture.BaseUrl + Overview)).TextAsync());
+        Assert.Contains("Who Leads", html);
+        Assert.Equal(new[] { Rankings, Rankings + "?b=comp", Challenges },
+            Regex.Matches(html, "<a class=\"lb-lead [^>]*href=\"([^\"]+)\"").Select(m => m.Groups[1].Value));
+        Assert.Single(Regex.Matches(html, "class=\"lb-climb "));
+        Assert.Contains("1h+", html);
+
+        await SignInAs(_players[54]);
+        await _page.GotoAsync(Overview);
+        await Expect(_page).ToHaveTitleAsync("Overview · PIU Scores Leaderboards",
+            new PageAssertionsToHaveTitleOptions { Timeout = 60_000 });
+        var lines = _page.Locator("a.lb-lead");
+        await Expect(lines.Nth(0).Locator(".lb-lead-you b")).ToHaveTextAsync("#55");
+        await Expect(lines.Nth(2).Locator(".lb-lead-you")).ToHaveTextAsync("Not on it yet");
+        await Expect(_page.Locator(".lb-climb")).ToContainTextAsync("Player01");
+        await Expect(_page.Locator(".lb-lead-head")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = width > 620 });
+        Assert.Equal(width, await _page.EvaluateAsync<int>("document.documentElement.scrollWidth"));
+
+        await lines.Nth(1).ClickAsync();
+        await Expect(_page).ToHaveURLAsync(_fixture.BaseUrl + Rankings + "?b=comp");
+        await Expect(_page.Locator(".cld-standing-place")).ToHaveTextAsync("#55 of 60");
+
+        await _page.GotoAsync("/Mix/Set?mix=XX&redirectUrl=" + Uri.EscapeDataString(Overview));
+        await Expect(_page).ToHaveURLAsync(_fixture.BaseUrl + Rankings);
     }
 
     [Fact]

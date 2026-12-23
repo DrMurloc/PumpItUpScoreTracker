@@ -14,6 +14,7 @@ internal sealed class LeaderboardHandler(
         IPlayerVisibilityReader visibility,
         ICurrentUserAccessor currentUser)
     : IRequestHandler<GetLeaderboardQuery, LeaderboardPage>,
+        IRequestHandler<GetLeaderboardsOverviewQuery, LeaderboardsOverview>,
         IRequestHandler<GetNumberCardsQuery, NumberCards>
 {
     private const int PlayersOnACard = 3;
@@ -44,14 +45,34 @@ internal sealed class LeaderboardHandler(
         };
     }
 
+    public async Task<LeaderboardsOverview> Handle(GetLeaderboardsOverviewQuery request,
+        CancellationToken cancellationToken)
+    {
+        var (mix, seen) = await ReadAsSeen(request.Mix, cancellationToken);
+        var boards = LeaderboardKinds.WithoutPoolsOn(request.Mix, mix)
+            .Select(board => new RankedBoard(board, board.Rank(seen)))
+            .Where(board => board.Rows.Count > 0)
+            .ToArray();
+        return new LeaderboardsOverview(SummaryOf(request.Mix, mix, seen),
+            boards.Select(b => new BoardInBrief(b.Board, b.Rows.Count, b.Rows[0], b.Rows.FirstOrDefault(r => r.Seen.IsYou)))
+                .ToArray(),
+            Climbing.SinceMonday(boards), mix.PublicPlayersTogether());
+    }
+
     public async Task<NumberCards> Handle(GetNumberCardsQuery request, CancellationToken cancellationToken)
+    {
+        var (mix, seen) = await ReadAsSeen(request.Mix, cancellationToken);
+        return new NumberCards(SummaryOf(request.Mix, mix, seen),
+            LeaderboardKinds.NumbersOn(request.Mix).Select(number => CardOf(number, number.Rank(seen))).ToArray());
+    }
+
+    private async Task<(MixStandings Mix, IReadOnlyList<SeenPlayer> Seen)> ReadAsSeen(MixEnum mix,
+        CancellationToken cancellationToken)
     {
         var audience = await visibility.GetAudience(currentUser.IsLoggedIn ? currentUser.User.Id : null,
             cancellationToken);
-        var mix = await standings.Read(request.Mix, cancellationToken);
-        var seen = mix.SeenBy(audience);
-        return new NumberCards(SummaryOf(request.Mix, mix, seen),
-            LeaderboardKinds.NumbersOn(request.Mix).Select(number => CardOf(number, number.Rank(seen))).ToArray());
+        var read = await standings.Read(mix, cancellationToken);
+        return (read, read.SeenBy(audience));
     }
 
     private static LeaderboardsSummary SummaryOf(MixEnum mix, MixStandings standings, IReadOnlyList<SeenPlayer> seen)

@@ -116,12 +116,12 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
         var pages = cut.FindAll(".olb-section-nav a");
         Assert.Equal(new[]
             {
-                (Path, "Rankings", "page"), ("/Leaderboards/Challenges", "Weekly & Daily", null),
+                ("/Leaderboards", "Overview", null), (Path, "Rankings", "page"), ("/Leaderboards/Challenges", "Weekly & Daily", null),
                 ("/Leaderboards/Numbers", "By the Numbers", null), ("/Leaderboards/HowItsCounted", "How It's Counted", null)
             },
             pages.Select(p => (p.GetAttribute("href")!, p.TextContent.Trim(), p.GetAttribute("aria-current"))));
-        Assert.Contains("mud-button-filled", pages[0].ClassName);
-        Assert.Contains("mud-button-outlined", pages[1].ClassName);
+        Assert.Contains("mud-button-outlined", pages[0].ClassName);
+        Assert.Contains("mud-button-filled", pages[1].ClassName);
         Assert.Equal("Rankings", cut.FindComponent<LeaderboardsTabTitle>().Instance.Page);
     }
 

@@ -1073,4 +1073,171 @@ public sealed class LeaderboardHandlerTests
             It.IsAny<CancellationToken>()), Times.Once);
         _ratings.Verify(r => r.GetEveryonesStats(MixEnum.Phoenix2, It.IsAny<CancellationToken>()), Times.Once);
     }
+
+    private Task<LeaderboardsOverview> Overview(MixEnum mix = MixEnum.Phoenix2)
+    {
+        return _handler.Handle(new GetLeaderboardsOverviewQuery(mix), CancellationToken.None);
+    }
+
+    private User OnEveryBoard(string name, double figure, bool isPublic = true)
+    {
+        var player = Player(name, isPublic: isPublic,
+            ratings: r => r.WithPumbility(figure, figure + 1, figure + 2).WithTotalRating((int)figure + 500, coOps: 100));
+        _hardmode[player.Id] = new HardmodeTotals(figure, figure, figure, 1, 1, 1);
+        foreach (var kind in new[] { PlayerNumberKind.WeeklyCharts, PlayerNumberKind.DailyStep, PlayerNumberKind.ChartFirsts })
+            Counted(player, kind, figure);
+        return player;
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix2, new[] { LeaderboardKind.Hardmode, LeaderboardKind.CoOp })]
+    [InlineData(MixEnum.Phoenix, new[] { LeaderboardKind.CoOp })]
+    [InlineData(MixEnum.Rise, new[] { LeaderboardKind.ChartFirsts })]
+    [InlineData(MixEnum.RiseArcade, new[] { LeaderboardKind.ChartFirsts })]
+    [Trait("Verifies", "BOARDS-020")]
+    public async Task TheOverviewHasEachBoardOfTheMixInOrderWithoutItsPools(MixEnum mix, LeaderboardKind[] own)
+    {
+        _coOps.Add(new ChartBuilder().WithType(ChartType.CoOp).WithLevel(2).Build());
+        OnEveryBoard("PlayerOne", 900);
+
+        var overview = await Overview(mix);
+
+        Assert.Equal(new[] { LeaderboardKind.Pumbility, LeaderboardKind.Completion }.Concat(own)
+            .Append(LeaderboardKind.WeeklyCharts).Append(LeaderboardKind.DailyStep), overview.Boards.Select(b => b.Board));
+        Assert.Equal((Start, 1), (overview.Summary.ReadAt, overview.Summary.Players));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-020")]
+    public async Task EachBoardSaysWhoLeadsItAndWhereYouAreOrThatYouAreNotOnIt()
+    {
+        _coOps.Add(new ChartBuilder().WithType(ChartType.CoOp).WithLevel(2).Build());
+        for (var i = 1; i <= 39; i++) OnMonday(Player($"Someone {i:00}", 20_000 - i), 20_000 - i);
+        var viewer = Player("PlayerTwentyFour", 17_828.40);
+        OnMonday(viewer, 19_998.5);
+        var coOps = Player("PlayerCoOps", ratings: r => r.WithTotalRating(110, coOps: 110));
+        SignIn(viewer);
+
+        var boards = (await Overview()).Boards;
+
+        var pumbility = boards.Single(b => b.Board == LeaderboardKind.Pumbility);
+        Assert.Equal((40, "Someone 01", 1, 19_999), (pumbility.Players, pumbility.Leader.Player.Name.ToString(),
+            pumbility.Leader.Place, pumbility.Leader.Figure));
+        Assert.Equal((viewer.Id, 40, 2, 17_828.40), (pumbility.You!.Player.Id, pumbility.You.Place,
+            pumbility.You.PlaceOnMonday, pumbility.You.Figure));
+        var coOp = boards.Single(b => b.Board == LeaderboardKind.CoOp);
+        Assert.Equal((1, coOps.Id), (coOp.Players, coOp.Leader.Player.Id));
+        Assert.Null(coOp.You);
+
+        SignIn(null);
+        Assert.All((await Overview()).Boards, b => Assert.Null(b.You));
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix2)]
+    [InlineData(MixEnum.RiseArcade)]
+    [Trait("Verifies", "BOARDS-020")]
+    public async Task ABoardNobodyIsOnIsLeftOut(MixEnum mix)
+    {
+        var player = Player("PlayerOne", 500, ratings: r => r.WithPumbility(500).WithTotalRating(500));
+        CountedFirsts(player, firsts: 0, played: 9, thatCount: 0);
+        Counted(player, PlayerNumberKind.WeeklyCharts, 0, 0);
+        Counted(Player("PlayerOnlyRivalsSee", isPublic: false), PlayerNumberKind.DailyStep, 340, 1);
+
+        Assert.Equal(new[] { LeaderboardKind.Pumbility, LeaderboardKind.Completion }, (await Overview(mix)).Boards.Select(b => b.Board));
+    }
+
+    [Theory]
+    [InlineData("visitor", false)]
+    [InlineData("stranger", false)]
+    [InlineData("the player who rivals them", true)]
+    [InlineData("a member of their community", true)]
+    [InlineData("themselves", true)]
+    [Trait("Verifies", "BOARDS-020")]
+    [Trait("Verifies", "BOARDS-021")]
+    [Trait("Verifies", "BOARDS-022")]
+    [Trait("Verifies", "VISIBLE-003")]
+    public async Task APrivatePlayerLeadsAndClimbsForWhoeverMaySeeThemAndTheirNumbersAddToNobodysSums(string who, bool seen)
+    {
+        var hidden = OnEveryBoard("PlayerTwentySeven", 900, isPublic: false);
+        var open = OnEveryBoard("PlayerFive", 800);
+        OnMonday(hidden, 700);
+        OnMonday(open, 750);
+        foreach (var (player, hours) in new[] { (hidden, 40), (open, 1_200), (OnEveryBoard("PlayerSix", 600), 700) })
+        {
+            Counted(player, PlayerNumberKind.ArrowsPressed, 1_000 * hours, 10);
+            Counted(player, PlayerNumberKind.TimePlayed, 3_600 * hours);
+            Counted(player, PlayerNumberKind.Plays, 10 * hours);
+            Counted(player, PlayerNumberKind.PerfectGames, hours);
+        }
+
+        var viewer = who switch { "visitor" => null, "themselves" => hidden, _ => Player("PlayerTwo") };
+        if (who == "the player who rivals them") GivenRivals(viewer!, hidden);
+        if (who == "a member of their community") GivenCommunity(Crew, hidden, viewer!);
+        SignIn(viewer);
+
+        var overview = await Overview();
+
+        Assert.All(overview.Boards, b => Assert.Equal((seen ? hidden.Id : open.Id, seen ? 3 : 2), (b.Leader.Player.Id, b.Players)));
+        Assert.Equal(seen ? new[] { (hidden.Id, 1, 1) } : Array.Empty<(Guid, int, int)>(),
+            overview.Climbing.Select(c => (c.Row.Player.Id, c.Row.Place, c.PlacesGained)));
+        Assert.Equal(new EveryoneTogether(1_900_000, TimeSpan.FromHours(1_900), 19_000, 1_900), overview.Together);
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-021")]
+    public async Task TheClimbersComeFromTheBoardsOnTheOverviewAndNotFromTheirPools()
+    {
+        OnMonday(Player("PlayerOne", ratings: r => r.WithPumbility(900, singles: 500)), 500, LeaderboardKind.SinglesPumbility);
+        OnMonday(Player("PlayerTwo", ratings: r => r.WithPumbility(800, singles: 600)), 400, LeaderboardKind.SinglesPumbility);
+
+        Assert.Equal(2, (await Board(LeaderboardKind.SinglesPumbility)).Rows[0].PlaceOnMonday);
+        Assert.Empty((await Overview()).Climbing);
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-021")]
+    public async Task NobodyHasClimbedOnAMondayMorningOrBeforeTheFirstMonday()
+    {
+        var players = Enumerable.Range(1, 12).Select(i => OnEveryBoard($"Player {i:00}", 900 - i)).ToArray();
+        Assert.Empty((await Overview()).Climbing);
+
+        foreach (var player in players)
+        foreach (var board in new[] { LeaderboardKind.Pumbility, LeaderboardKind.Hardmode, LeaderboardKind.WeeklyCharts, LeaderboardKind.DailyStep })
+            OnMonday(player, _hardmode[player.Id].All, board);
+        _now = Start.AddMinutes(1);
+
+        Assert.Empty((await Overview()).Climbing);
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix2)]
+    [InlineData(MixEnum.Rise)]
+    [Trait("Verifies", "BOARDS-011")]
+    [Trait("Verifies", "BOARDS-020")]
+    public async Task TheOverviewAsksForExactlyWhatOneBoardDoes(MixEnum mix)
+    {
+        SignIn(OnEveryBoard("PlayerOne", 900));
+        var ports = new Mock[] { _charts, _communities, _numbers, _mondays, _entries, _ratings, _rivals, _scores, _users };
+
+        string[] Asked()
+        {
+            var asked = ports.SelectMany(p => p.Invocations.Select(i => i.Method.Name)).ToArray();
+            foreach (var port in ports) port.Invocations.Clear();
+            return asked;
+        }
+
+        await Board(mix: mix);
+        var byOneBoard = Asked();
+        await Overview(mix);
+        var byTheOverviewAfterIt = Asked();
+        _now = Start.AddMinutes(1);
+        await Overview(mix);
+        var byTheOverview = Asked();
+        await Board(mix: mix);
+
+        Assert.Equal(byOneBoard, byTheOverview);
+        Assert.Equal(byTheOverviewAfterIt, Asked());
+        Assert.True(byTheOverviewAfterIt.Length < byTheOverview.Length);
+    }
 }
