@@ -295,6 +295,34 @@ public sealed class LeaderboardsTests : IAsyncLifetime
         Assert.DoesNotContain("HiddenOne", await _page.ContentAsync());
     }
 
+    [Fact]
+    [Trait("Verifies", "CBOARD-001")]
+    [Trait("Verifies", "CMTY-003")]
+    public async Task WorldsAddressAndItsCardLeadHereOnceForWhoeverTheSectionIsOnFor()
+    {
+        const string world = "/Community/Leaderboard?CommunityName=World";
+        await _fixture.Seed.SeedWorldAsync(_players);
+        await SignInAs(_players[0]);
+        await _page.GotoAsync(world);
+        await Expect(_page.Locator(".olb-grid-row")).ToHaveCountAsync(50,
+            new LocatorAssertionsToHaveCountOptions { Timeout = 60_000 });
+        await Expect(_page).ToHaveURLAsync(_fixture.BaseUrl + world);
+
+        await SignInAs(await _fixture.Seed.SeedOwnerAsync());
+        await _page.GotoAsync("/Communities");
+        await _page.Locator(".communities-world button").ClickAsync(new LocatorClickOptions { Timeout = 60_000 });
+        await Expect(_page.Locator(".lb-rows .olb-grid-row")).ToHaveCountAsync(50);
+        await Expect(_page).ToHaveURLAsync(_fixture.BaseUrl + Rankings);
+
+        await _page.GotoAsync("/About");
+        await _page.GotoAsync("/community/leaderboard?communityname=world&type=Singles");
+        await Expect(_page).ToHaveURLAsync(_fixture.BaseUrl + Rankings,
+            new PageAssertionsToHaveURLOptions { Timeout = 60_000 });
+        await Expect(_page.Locator(".lb-rows .olb-grid-row")).ToHaveCountAsync(50);
+        await _page.GoBackAsync();
+        await Expect(_page).ToHaveURLAsync(_fixture.BaseUrl + "/About");
+    }
+
     private async Task SeedStreakAsync(Guid userId, int plays)
     {
         await _fixture.Seed.SeedNumberAsync(userId, "Plays", plays, plays);

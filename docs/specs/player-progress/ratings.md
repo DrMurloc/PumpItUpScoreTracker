@@ -238,7 +238,6 @@ surface MUST call one better than another, or put one above another.
 |---|---|---|
 | a community's leaderboard (see CBOARD-005) | the row's PUMBILITY average score | the player holds 10 or more passes and a PUMBILITY of at least 1 |
 | the PIU Scores Leaderboards (see BOARDS-005) | the average score of the row's PUMBILITY | the player holds 10 or more passes and a PUMBILITY of at least 1 |
-| the Hardmode leaderboard (see HARDMODE-005) | the row's PUMBILITY average score | the player holds 10 or more passes and an average above zero |
 | the season recap (see RECAP-011), a board player on the official rankings (see RANKINGS-006) | the scores of the pool's charts that are worth something | the pool holds 10 or more such charts |
 
 #### Scenario: an S+ fifty on Phoenix 2

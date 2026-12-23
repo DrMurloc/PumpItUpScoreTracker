@@ -11,6 +11,7 @@
 @using ScoreTracker.PlayerProgress.Contracts.Queries
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.SharedKernel.ValueTypes
+@using ScoreTracker.Web.Components.Leaderboards
 @using ScoreTracker.Web.Services.Contracts
 @using System.Web
 @using Microsoft.Extensions.Options
@@ -340,7 +341,7 @@
             @if (_world != null)
             {
                 <MudButton Variant="Variant.Outlined" Size="Size.Small" Class="mt-3" FullWidth="true"
-                           OnClick="@(() => GoToLeaderboard(_world.CommunityName))">@L["Rankings"]</MudButton>
+                           OnClick="@(() => GoToWorld(_world.CommunityName))">@L["Rankings"]</MudButton>
             }
             @if (_currentUser is { IsPublic: false })
             {
@@ -504,6 +505,7 @@
 @inject NavigationManager NavManager
 @inject IUserRepository Users;
 @inject IUiSettingsAccessor UiSettings;
+@inject FeatureGate Features;
 @code {
 
     private string BotInviteUrl => DiscordBotInvite.UrlFor(DiscordConfig.Value.ClientId);
@@ -595,6 +597,12 @@
     private void GoToLeaderboard(Name communityName)
     {
         NavManager.NavigateTo($"/Community/Leaderboard?CommunityName={HttpUtility.UrlEncode(communityName)}");
+    }
+
+    private void GoToWorld(Name world)
+    {
+        if (Features.IsOn(FeatureToggle.Leaderboards)) NavManager.NavigateTo(LeaderboardsFrame.Rankings, forceLoad: true);
+        else GoToLeaderboard(world);
     }
 
     private async Task Join(Name communityName)

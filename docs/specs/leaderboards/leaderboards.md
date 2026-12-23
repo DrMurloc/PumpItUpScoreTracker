@@ -55,7 +55,7 @@ recorded.
 - **THEN** PlayerFour is listed
 
 ### Requirement: BOARDS-003 Places run over the rows listed
-Places MUST run over the rows the board lists for its viewer, the highest figure first, compared before any rounding.
+Places MUST run over the rows the board lists for its viewer, the highest figure first, compared to six decimals.
 Equal figures MUST share a place, the next place skipping one for each player tied, and players sharing one MUST be
 listed by name. A place MUST be colored as THEME-007 says, and rows marked as VISIBLE-005 says.
 
@@ -78,7 +78,7 @@ a link opens the same one.
 | Completion | the same | their Total Rating less their CO-OP Rating (see RATING-006, RATING-007) | "Every chart you've passed, singles and doubles, added up at its PUMBILITY." |
 | Hardmode · All, Singles and Doubles | Phoenix 2 | their stored Hardmode total for the pool (see HARDMODE-004) | "Your best 50 from this week's Hardmode charts." |
 | CO-OP | Phoenix and Phoenix 2 | their CO-OP Rating as a share of a Perfect Game on every co-op (see BOARDS-014) | "Your CO-OP Rating as a share of a Perfect Game on every co-op." |
-| Chart #1s | Rise, and Rise Arcade once a chart there counts (see BOARDS-015) | how many charts they have the best score on | "Charts where you have the best score on PIU Scores, counting only charts three or more players have a score on." |
+| Chart #1s | Rise and Rise Arcade, once a chart there counts (see BOARDS-015) | how many charts they have the best score on | "Charts where you have the best score on PIU Scores, counting only charts three or more players have a score on." |
 | Net Score | every other mix | their net score (see CBOARD-007), then their passes at SSS | "Every score you've recorded, added up." |
 
 #### Scenario: Completion leaves co-ops out
@@ -140,7 +140,7 @@ the pick MUST be part of the address. A visitor who isn't signed in MUST NOT see
 | Chip | Keeps | Offered |
 |---|---|---|
 | "Rivals" | the players the viewer holds as rivals | always |
-| the viewer's country | the players whose account has the same country | while the viewer has a country set |
+| the viewer's country, "United States" for the United States of America | the players whose account has the same country | while the viewer has a country set |
 | a community's name, one chip each | the community's members | for every user-created community the viewer belongs to |
 
 #### Scenario: second among rivals
@@ -150,9 +150,10 @@ the pick MUST be part of the address. A visitor who isn't signed in MUST NOT see
 
 ### Requirement: BOARDS-008 Find a player, fifty rows a page
 A board MUST show 50 rows a page, with a pager when it has more. Pressing Enter in the "Find a player" box MUST keep
-only the rows, from the whole board, whose shown name contains what was typed, ignoring letter case, each keeping its
-place, and MUST open the first page of them; emptying the box and pressing Enter MUST bring every row back. The search
-and the page MUST be part of the address. When no name fits, the board MUST say "No player here matches "{typed}".".
+only the rows, from the whole board, whose shown name contains what was typed, or on Official Boards whose whole tag
+does, ignoring letter case, each keeping its place, and MUST open the first page of them; emptying the box and
+pressing Enter MUST bring every row back. The search and the page MUST be part of the address. When no name fits, the
+board MUST say "No player here matches "{typed}".".
 
 #### Scenario: finding a rival
 - **GIVEN** a board lists 104 players, RivalTwelve among them in place 71
@@ -161,11 +162,11 @@ and the page MUST be part of the address. When no name fits, the board MUST say 
 
 ### Requirement: BOARDS-009 Your place, and the way to your row
 Above the board a signed-in viewer who has a row MUST read "#{place} of {n}", colored as the place is, with the
-board's name and "jump to your row"; pressing it MUST open the page of the board that holds the row, with the row in
-view. One who has no row MUST read "You're not on this board yet.", or on H. Doubles "You haven't scored a half-double
-yet.", on CO-OP "Pass a co-op and you'll be on this board.", on Weekly Charts "Play one of this week's charts and
-you'll be on this board." and on Daily Step, except on a Limbo Day, "Play today's chart and you'll be on this board.".
-A visitor who isn't signed in MUST see neither.
+board's name, left out on a screen at most 500 pixels wide, and "jump to your row"; pressing it MUST open the page of
+the board that holds the row, with the row in view. One who has no row MUST read "You're not on this board yet.", or
+on H. Doubles "You haven't scored a half-double yet.", on CO-OP "Pass a co-op and you'll be on this board.", on Weekly
+Charts "Play one of this week's charts and you'll be on this board." and on Daily Step, except on a Limbo Day or while
+no chart is drawn, "Play today's chart and you'll be on this board.". A visitor who isn't signed in MUST see neither.
 
 #### Scenario: the row is on the second page
 - **GIVEN** PlayerTwelve is 59th of 93
@@ -173,16 +174,16 @@ A visitor who isn't signed in MUST see neither.
 - **THEN** the board shows places 51 to 93, with their row in view
 
 ### Requirement: BOARDS-010 A row opens to the player's top charts
-Each row of a board in the table MUST carry a button that opens the charts it gives beneath the row, the most valuable
-first unless it says otherwise, and a second press MUST close them. Choosing a chart MUST open the chart details
-dialog (see DETAILS-001).
+Each row of a board in the table MUST carry a button that, once the page's live connection is up (see PAGE-002), opens
+the charts it gives beneath the row, the most valuable first unless it says otherwise, and a second press MUST close
+them. Choosing a chart MUST open the chart details dialog (see DETAILS-001).
 
 | Board | The charts | Each shows |
 |---|---|---|
 | PUMBILITY | the 12 most valuable charts of the pool, over the line "Their top {12} of {held}, by what each adds.", "Your" on the viewer's own row | the jacket, the difficulty, the grade and the chart's value to two decimals |
 | Net Score | the 12 records with the highest scores, one with no score last | the jacket, the difficulty, the letter grade and the score |
-| Weekly Charts | the entries counted, a line for each week, the newest four weeks first with "Show all {n} weeks" under them; each line says "Week of {date}", "live now" or "{n} played", and what the week adds | the jacket, the difficulty, the grade and the entry's value to two decimals |
-| Daily Step | the days counted, the newest 12 first with "Show all {n} days" under them | the same, and the date |
+| Weekly Charts | the entries counted, a line for each week, the newest four weeks first with "Show all {n} weeks" under them; each line says "Week of {date}", "live now" or "{n} played", and what the week adds | the jacket, the difficulty, the grade, left out on a screen at most 620 pixels wide, and the entry's value to two decimals |
+| Daily Step | the days counted, the newest 12 first with "Show all {n} days" under them | the jacket, the difficulty, the grade, the entry's value to two decimals and the date |
 
 #### Scenario: a full pool
 - **GIVEN** PlayerThirteen's Singles pool holds 50 charts
@@ -239,10 +240,10 @@ chart of the mix would add up to, as a percentage.
 - **THEN** PlayerFifteen's Completion reads "10.0%"
 
 ### Requirement: BOARDS-015 Chart #1s counts best scores that somebody contested
-A chart MUST count while three or more public players have a score on it on the mix, and each public player whose
-record on it has the highest score among them MUST have a #1 there, every player tied for it included. A private
-player's own figure, which only the viewers BOARDS-002 names see, MUST count the charts where their score is at least
-that high. A broken record MUST NOT hold a #1.
+A chart MUST count while three or more public players have a score on it on the mix, and each public player with the
+highest score among the public players' passes on it MUST have a #1 there, every player tied for it included,
+whatever a broken record scored. A private player's own figure, which only the viewers BOARDS-002 names see, MUST
+count the charts where their pass scores at least that. A broken record MUST NOT hold a #1.
 
 #### Scenario: a shared #1
 - **GIVEN** PlayerSixteen and PlayerSeventeen both have 998,120 on a Rise S20, and five other public players have less
@@ -295,6 +296,7 @@ or "Today's board →".
 | Daily Step | has no entry today | "Today: {song} {difficulty} · you haven't played it" |
 | Daily Step | has one | "Today: {song} {difficulty} · {value}" |
 | Daily Step, on a Limbo Day (see DAILY-004) | anyone signed in | "Today is Limbo Day, so it doesn't count here." |
+| Daily Step, while no chart is drawn (see DAILY-002) | anyone signed in | no line |
 
 #### Scenario: four are in
 - **GIVEN** PlayerTwentyTwo's counted entries this week are worth 340.10, 335.00, 331.20 and 328.40
@@ -306,7 +308,9 @@ While "Everyone" is picked each row MUST show, beside its place, "▲" and the p
 since Monday, and nothing when the place is the same or the player had no figure on the board on Monday. Monday's
 places MUST be worked out over the players the board lists now, from the figures `rebuild-leaderboards` keeps each
 Monday (see NUMBERS-009). A board under any other chip, Hardmode's Official Boards, Net Score and the boards of By the
-Numbers (see NUMBERS-011) MUST NOT show them.
+Numbers (see NUMBERS-011) MUST NOT show them. On Chart #1s a player going private or public can move others from the
+next count on, because only the public players' scores decide which charts count and who holds the #1 (see
+BOARDS-015).
 
 #### Scenario: a climb
 - **GIVEN** by Monday's figures PlayerTwentyThree was 31st, and they are 27th now
@@ -321,8 +325,9 @@ Numbers (see NUMBERS-011) MUST NOT show them.
 ### Requirement: BOARDS-020 The overview says who leads and where you stand
 `/Leaderboards` MUST list the mix's boards in the table's order, pools other than All left out, headed "Where You
 Stand" for a signed-in viewer and "Who Leads" for a visitor. Each line MUST show the board's name and short line, the
-first player on it with their figure, and for a signed-in viewer their own place, arrow (see BOARDS-019) and figure,
-or "Not on it yet". A line MUST open its board, and a board nobody is on MUST be left out.
+short line left out on a screen at most 620 pixels wide, the first player on it with their figure, and for a
+signed-in viewer their own place, arrow (see BOARDS-019) and figure, or "Not on it yet". A line MUST open its board,
+and a board nobody is on MUST be left out.
 
 | Board | Its short line |
 |---|---|
@@ -344,7 +349,9 @@ or "Not on it yet". A line MUST open its board, and a board nobody is on MUST be
 The overview MUST list up to six players who have gained places since Monday (see BOARDS-019) on one of its boards,
 under "Climbing This Week". They MUST be the ones who gained the most places for the number of players on that board,
 each player once and at most two from one board, listed by places gained, each with "▲{n}", the player, and their
-place and the board's name. When nobody has, it MUST say "Nobody has moved up this week.".
+place and the board's name. A player whose steepest climb is on a board with two already MUST be listed for their
+next steepest on another, and of two climbs as steep the one to the higher place comes first. When nobody has, it
+MUST say "Nobody has moved up this week.".
 
 #### Scenario: a small board and a big one
 - **GIVEN** PlayerTwentyFive gained 3 places on a board of 30, and PlayerTwentySix 5 on a board of 100, and nobody else moved

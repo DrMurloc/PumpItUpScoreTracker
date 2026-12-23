@@ -84,12 +84,78 @@ public sealed class CommunityLeaderboardPageTests : ComponentTestBase
         Services.AddSingleton(_uiSettings.Object);
     }
 
-    private IRenderedComponent<CommunityLeaderboard> Render()
+    private FakeNavigationManager Nav => Services.GetRequiredService<FakeNavigationManager>();
+
+    private IRenderedComponent<CommunityLeaderboard> Render(string query = "CommunityName=Acme")
     {
         this.RenderInteractive();
-        Services.GetRequiredService<FakeNavigationManager>()
-            .NavigateTo("/Community/Leaderboard?CommunityName=Acme");
+        Nav.NavigateTo("/Community/Leaderboard?" + query);
         return RenderComponent<CommunityLeaderboard>();
+    }
+
+    private void GivenCommunity(string name, bool isRegional)
+    {
+        _mediator.Setup(m => m.Send(It.Is<GetCommunityQuery>(q => q.CommunityName == name), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Community(Name.From(name), Guid.Empty, CommunityPrivacyType.Public, new[] { PlayerId },
+                Array.Empty<Community.ChannelConfiguration>(), new Dictionary<Guid, DateOnly?>(), isRegional));
+    }
+
+    [Theory]
+    [InlineData("CommunityName=World")]
+    [InlineData("communityname=world")]
+    [InlineData("CommunityName=WORLD&type=Singles&tab=2")]
+    [InlineData("CommunityName=%20World%20")]
+    [InlineData("CommunityName=%2557orld")]
+    [Trait("Verifies", "CBOARD-001")]
+    public void WorldsAddressSendsItsViewerToTheSectionOnceAndBackSkipsIt(string query)
+    {
+        Toggles.Set(FeatureToggle.Leaderboards, FeatureState.Live);
+        CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(false);
+
+        var cut = Render(query);
+
+        var sent = Assert.Single(Nav.History);
+        Assert.Equal("/Leaderboards/Rankings", sent.Uri);
+        Assert.True(sent.Options.ForceLoad);
+        Assert.Empty(cut.FindAll(".olb-grid-row"));
+        _mediator.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData(FeatureState.Dark)]
+    [InlineData(FeatureState.SemiDark)]
+    public void WhileTheSectionIsHiddenFromThemAViewerKeepsWorldsBoard(FeatureState state)
+    {
+        Toggles.Set(FeatureToggle.Leaderboards, state);
+        GivenCommunity("World", isRegional: false);
+
+        var cut = Render("CommunityName=World");
+
+        Assert.Single(Nav.History);
+        Assert.Single(cut.FindAll(".olb-grid-row"));
+        Assert.Contains("2 members", cut.Markup);
+        Assert.Contains("No scores in this mix yet", cut.Markup);
+    }
+
+    [Theory]
+    [InlineData("Acme", false)]
+    [InlineData("World Warriors", false)]
+    [InlineData("Peru", true)]
+    [Trait("Verifies", "CBOARD-001")]
+    [Trait("Verifies", "CBOARD-009")]
+    [Trait("Verifies", "CBOARD-010")]
+    public void EveryOtherCommunityKeepsItsBoard(string name, bool isRegional)
+    {
+        Toggles.Set(FeatureToggle.Leaderboards, FeatureState.Live);
+        GivenCommunity(name, isRegional);
+
+        var cut = Render("CommunityName=" + Uri.EscapeDataString(name));
+
+        Assert.Single(Nav.History);
+        Assert.Equal(name, cut.Find("h4").TextContent);
+        Assert.Equal(isRegional, cut.Markup.Contains("Show Regional Guests"));
+        Assert.Equal(!isRegional, cut.Markup.Contains("No scores in this mix yet"));
+        Assert.Equal(isRegional ? 0 : 1, cut.FindAll(".olb-grid-row").Count);
     }
 
     [Fact]

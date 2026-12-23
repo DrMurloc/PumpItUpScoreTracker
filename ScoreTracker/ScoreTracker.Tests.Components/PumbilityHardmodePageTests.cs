@@ -4,12 +4,16 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Bunit;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using MediatR;
 using Moq;
 using ScoreTracker.Domain.Models;
+using ScoreTracker.Domain.Models.Titles.Phoenix2;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.Leaderboards.Contracts;
+using ScoreTracker.Leaderboards.Contracts.Queries;
 using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.PlayerProgress.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
@@ -63,7 +67,7 @@ public sealed class PumbilityHardmodePageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "HARDMODE-005")]
+    [Trait("Verifies", "BOARDS-002")]
     public async Task TheBoardIsAskedForTheViewerAndSaysNothingAboutWhoIsMissing()
     {
         var cut = Render(pool: null, board: new HardmodeBoardRecord(
@@ -75,6 +79,114 @@ public sealed class PumbilityHardmodePageTests : ComponentTestBase
         Assert.DoesNotContain("hardmode-private", cut.Markup);
     }
 
+    [Theory]
+    [InlineData(FeatureState.Dark)]
+    [InlineData(FeatureState.SemiDark)]
+    public async Task WhileTheSectionIsHiddenFromThemAPlayerKeepsTheTabsOwnBoard(FeatureState state)
+    {
+        Toggles.Set(FeatureToggle.Leaderboards, state);
+
+        var cut = Render(pool: null);
+        await WaitForLoad(cut);
+
+        Assert.Contains("Hardmode leaderboard", cut.Markup);
+        Assert.Equal("#4 of 30", cut.Find(".cld-standing-place").TextContent.Trim());
+        Assert.Empty(cut.FindAll("[data-testid=hardmode-standing]"));
+        Mediator.Verify(m => m.Send(It.IsAny<GetLeaderboardQuery>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData(null, "#5 of 38 PIU Scores · All · 12 of 50 held", "/Leaderboards/Rankings?b=hard")]
+    [InlineData(ChartType.Single, "#6 of 27 PIU Scores · Singles · 8 of 50 held", "/Leaderboards/Rankings?b=hard&t=sng")]
+    [InlineData(ChartType.Double, "#7 of 16 PIU Scores · Doubles · 4 of 50 held", "/Leaderboards/Rankings?b=hard&t=dbl")]
+    [Trait("Verifies", "HARDMODE-006")]
+    public async Task TheLineSaysWhereTheViewerStandsOnTheirOwnBoardAndOpensIt(ChartType? pool, string line, string address)
+    {
+        GivenTheSectionIsLive();
+
+        var cut = Render(pool);
+        await WaitForLoad(cut);
+
+        AssertTheLine(cut, line, address);
+        Mediator.Verify(m => m.Send(It.IsAny<GetHardmodeBoardQuery>(), It.IsAny<CancellationToken>()), Times.Never);
+        Mediator.Verify(m => m.Send(It.IsAny<GetOfficialHardmodeBoardQuery>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    [Trait("Verifies", "HARDMODE-006")]
+    public async Task WithNothingOnThePoolTheLineOnlyLeadsToItsBoard()
+    {
+        GivenTheSectionIsLive(isOnTheBoards: false);
+
+        var cut = Render(ChartType.Double);
+        await WaitForLoad(cut);
+
+        AssertTheLine(cut, "See the leaderboard →", "/Leaderboards/Rankings?b=hard&t=dbl");
+    }
+
+    [Fact]
+    [Trait("Verifies", "HARDMODE-006")]
+    public async Task PickingAnotherPoolMovesTheLineToItsBoard()
+    {
+        GivenTheSectionIsLive();
+        var cut = Render(pool: null);
+        await WaitForLoad(cut);
+
+        await cut.FindAll(".pmb-poolsplit button").Single(b => b.TextContent.Contains("Singles"))
+            .ClickAsync(new MouseEventArgs());
+
+        AssertTheLine(cut, "#6 of 27 PIU Scores · Singles · 8 of 50 held", "/Leaderboards/Rankings?b=hard&t=sng");
+        Mediator.Verify(m => m.Send(It.IsAny<GetLeaderboardQuery>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
+    }
+
+    [Fact]
+    [Trait("Verifies", "HARDMODE-001")]
+    public async Task TheLineStandsWhereTheBoardWas()
+    {
+        GivenTheSectionIsLive();
+
+        var cut = Render(pool: null, rails: new TitleRail(PumbilityPool.Total, 1200, null, 0, "[P.B] BRONZE", 10_000, 200,
+            100, null, Array.Empty<AskExample>(), null));
+        await WaitForLoad(cut);
+        cut.WaitForElement("[data-testid=hardmode-standing]");
+
+        var parts = new[]
+        {
+            "pmb-hero-value", "hardmode-optin-off", "hardmode-standing", ">Titles, on Hardmode</h2>",
+            ">Your Hardmode pool</h2>", ">Which charts qualify</h2>"
+        }.Select(part => cut.Markup.IndexOf(part, StringComparison.Ordinal)).ToArray();
+        Assert.DoesNotContain(-1, parts);
+        Assert.Equal(parts.Order(), parts);
+        Assert.DoesNotContain("Hardmode leaderboard", cut.Markup);
+        Assert.DoesNotContain("Find a player", cut.Markup);
+    }
+
+    private void GivenTheSectionIsLive(bool isOnTheBoards = true)
+    {
+        Toggles.Set(FeatureToggle.Leaderboards, FeatureState.Live);
+        Mediator.Setup(m => m.Send(It.Is<GetLeaderboardQuery>(q => q.Mix == MixEnum.Phoenix2), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((GetLeaderboardQuery q, CancellationToken _) =>
+            {
+                var (place, players) = q.Board switch
+                {
+                    LeaderboardKind.SinglesHardmode => (6, 27),
+                    LeaderboardKind.DoublesHardmode => (7, 16),
+                    _ => (5, 38)
+                };
+                return HardmodeBoardPage.Of(q.Board!.Value, isOnTheBoards ? place : null, players);
+            });
+    }
+
+    private static void AssertTheLine(IRenderedFragment cut, string expected, string address)
+    {
+        cut.WaitForAssertion(() =>
+        {
+            var line = cut.Find("a[data-testid=hardmode-standing]");
+            Assert.Equal(expected, string.Join(' ', line.TextContent.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)));
+            Assert.Equal(address, line.GetAttribute("href"));
+        });
+    }
+
     private static async Task WaitForLoad(IRenderedFragment cut)
     {
         cut.WaitForState(() => !cut.Markup.Contains("pmb-frame-waiting"), TimeSpan.FromSeconds(5));
@@ -82,7 +194,7 @@ public sealed class PumbilityHardmodePageTests : ComponentTestBase
     }
 
     private IRenderedComponent<PumbilityHardmode> Render(ChartType? pool,
-        HardmodeBoardRecord? board = null)
+        HardmodeBoardRecord? board = null, params TitleRail[] rails)
     {
         CurrentUser.SetupGet(u => u.IsLoggedIn).Returns(true);
         CurrentUser.SetupGet(u => u.User).Returns(new User(Me, "Probe", true, null, new Uri("https://piu.test/me.png"), null));
@@ -98,7 +210,7 @@ public sealed class PumbilityHardmodePageTests : ComponentTestBase
             .ReturnsAsync(new PumbilityPageRecord(MixEnum.Phoenix2, null, 0, null, null,
                 Array.Empty<PoolEntry>(), Array.Empty<PoolEntry>(), Array.Empty<PumbilityTarget>()));
         Mediator.Setup(m => m.Send(It.IsAny<GetHardmodePageQuery>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((GetHardmodePageQuery q, CancellationToken _) => HardmodePage(q.Pool));
+            .ReturnsAsync((GetHardmodePageQuery q, CancellationToken _) => HardmodePage(q.Pool) with { Rails = rails });
 
         Mediator.Setup(m => m.Send(It.IsAny<GetMyCommunitiesQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<CommunityOverviewRecord>());

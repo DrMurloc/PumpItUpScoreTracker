@@ -13,5 +13,8 @@ ending `Replaced by <ID>.` when another replaces it. A retired prefix gets `- <P
 - COMMENT-005 The maintainer is told the tab is a preview (removed 2026-12-20): chart comments have no switch any more.
 - CPAGE-016 Where chart comments are off, only the maintainer sees them (removed 2026-12-20): chart comments have no switch any more.
 - DETAILS-009 Comments for the maintainer alone when comments are switched off (removed 2026-12-20): chart comments have no switch any more.
+- HARDMODE-005 The PIU Scores leaderboard lists the players the viewer may see (removed 2026-12-23): Hardmode is ranked with the other PIU Scores boards. Replaced by BOARDS-002.
+- HARDMODE-007 The Official Boards tab lists board players (removed 2026-12-23): the list moved with the board. Replaced by BOARDS-013.
+- HARDMODE-008 Find a player, ten rows a page (removed 2026-12-23): the board has the section's own search and pages. Replaced by BOARDS-008.
 - RAND-015 Most of the Chart Randomizer reads in English in every locale (removed 2026-12-20): its words are translated. Replaced by RAND-017.
 - SPECTATE-009 The page's words are in English in every language (removed 2026-12-20): they are translated. Replaced by SPECTATE-010.

@@ -14,6 +14,7 @@ internal sealed class EFStoredScoreReader(IDbContextFactory<ChartAttemptDbContex
 {
     private const int PlayersThatMakeAChartCount = 3;
     private const int NoScore = 0;
+    private const int SecondsForAWholeMix = 180;
 
     public async Task<StoredScores> GetStoredScores(MixEnum mix, Guid userId, CancellationToken cancellationToken)
     {
@@ -53,6 +54,7 @@ internal sealed class EFStoredScoreReader(IDbContextFactory<ChartAttemptDbContex
     {
         var mixId = MixIds.For(mix);
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
+        database.Database.SetCommandTimeout(SecondsForAWholeMix);
         return await database.Set<PhoenixRecordEntity>()
             .Where(r => r.MixId == mixId)
             .Select(r => r.UserId)
@@ -112,6 +114,7 @@ internal sealed class EFStoredScoreReader(IDbContextFactory<ChartAttemptDbContex
     {
         var mixId = MixIds.For(mix);
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
+        database.Database.SetCommandTimeout(SecondsForAWholeMix);
         return await (from record in database.Set<PhoenixRecordEntity>()
                 join player in database.User on record.UserId equals player.Id
                 where record.MixId == mixId && !record.IsBroken && player.IsPublic

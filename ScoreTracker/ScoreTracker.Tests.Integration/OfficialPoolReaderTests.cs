@@ -55,7 +55,7 @@ public sealed class OfficialPoolReaderTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "HARDMODE-007")]
+    [Trait("Verifies", "BOARDS-013")]
     [Trait("Verifies", "RANKINGS-021")]
     public async Task BoardPlayersArePricedFromTheLatestSealedWeekAlone()
     {
@@ -101,7 +101,7 @@ public sealed class OfficialPoolReaderTests : IAsyncLifetime
     }
 
     [Fact]
-    [Trait("Verifies", "HARDMODE-007")]
+    [Trait("Verifies", "BOARDS-013")]
     [Trait("Verifies", "RANKINGS-021")]
     public async Task APlayerLinkedToAnAccountIsLeftToTheirOwnRecords()
     {

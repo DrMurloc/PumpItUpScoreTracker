@@ -246,6 +246,19 @@ public sealed class E2ESeedData
             cancellationToken);
     }
 
+    public async Task SeedWorldAsync(IEnumerable<Guid> members, CancellationToken cancellationToken = default)
+    {
+        var world = Guid.NewGuid();
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"INSERT INTO [scores].[Community] ([Id], [Name], [OwningUserId], [PrivacyType], [IsRegional], [DefaultAdminPermissions]) VALUES ({world}, {"World"}, {Guid.Empty}, {"Public"}, {false}, {0})",
+            cancellationToken);
+        foreach (var member in members)
+            await context.Database.ExecuteSqlInterpolatedAsync(
+                $"INSERT INTO [scores].[CommunityMembership] ([Id], [CommunityId], [UserId], [Role], [Permissions]) VALUES ({Guid.NewGuid()}, {world}, {member}, {"Member"}, {0})",
+                cancellationToken);
+    }
+
     public async Task SeedWeeklyChartAsync(Guid chartId, DateTimeOffset expiration,
         CancellationToken cancellationToken = default)
     {

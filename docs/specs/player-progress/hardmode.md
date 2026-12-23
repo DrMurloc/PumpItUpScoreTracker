@@ -8,30 +8,29 @@ claims:
 ## Purpose
 
 Hardmode is a second PUMBILITY number on Phoenix 2: the same per-chart formula, summed over a player's best scores on
-the week's Hardmode charts - the rarest slice of every folder, rebuilt each Sunday (see HMLIST-001) -
-instead of over the whole record book. Every signed-in player has three Hardmode pools (All, Singles and Doubles), a
-place on the Hardmode leaderboard beside the other PIU Scores players, and a list of which charts qualify, all on the
-Hardmode tab of the PUMBILITY section at `/Pumbility/Hardmode`. The leaderboard has a second tab for players on the
-official boards, priced from the mirrored chart boards. A per-player Hardmode switch, off for every account until the
-player turns it on, decides whether Hardmode also shows on their sessions, their Discord session cards and the
-highlight feeds; the number and the place are kept either way, and the Sessions page advertises Hardmode to a player
-who has it off. The PUMBILITY section's header and tabs (see PMBPLAY-001), the week's chart list (see HMLIST-004),
-the Discord card's lines (see CARD-018) and the highlights a session carries (see HILITE-014) each have their own spec.
+the week's Hardmode charts - the rarest slice of every folder, rebuilt each Sunday (see HMLIST-001) - instead of over
+the whole record book. Every signed-in player has three Hardmode pools (All, Singles and Doubles), a place on the PIU
+Scores Leaderboards' Hardmode board (see BOARDS-013), and a list of which charts qualify, all on the Hardmode tab of
+the PUMBILITY section at `/Pumbility/Hardmode`. A per-player Hardmode switch, off for every account until the player
+turns it on, decides whether Hardmode also shows on their sessions, their Discord session cards and the highlight
+feeds; the number and the place are kept either way, and the Sessions page advertises Hardmode to a player who has it
+off. The PUMBILITY section's header and tabs (see PMBPLAY-001), the week's chart list (see HMLIST-004), the Discord
+card's lines (see CARD-018) and the highlights a session carries (see HILITE-014) each have their own spec.
 
 ## Requirements
 
 ### Requirement: HARDMODE-001 The Hardmode tab is a signed-in Phoenix 2 page
-`/Pumbility/Hardmode` is the PUMBILITY section's `Hardmode` tab, a signed-in player's own and offered only while
-their mix in view is Phoenix 2 (see PMBPLAY-001, PMBPLAY-002). It MUST show, in this order: the number (see
-HARDMODE-003), the Hardmode switch row (see HARDMODE-014), the Hardmode leaderboard (see HARDMODE-005), "Titles, on
-Hardmode" (see HARDMODE-009), "Your Hardmode pool" (see HARDMODE-010) and "Which charts qualify" (see HARDMODE-012).
-Until the player's Hardmode record is priced the tab MUST show "Pricing your records against this week's Hardmode
-charts." in their place.
+`/Pumbility/Hardmode` is the PUMBILITY section's `Hardmode` tab, a signed-in player's own and offered only while their
+mix in view is Phoenix 2 (see PMBPLAY-001, PMBPLAY-002). It MUST show, in this order: the number (see HARDMODE-003),
+the Hardmode switch row (see HARDMODE-014), the standing line (see HARDMODE-006), "Titles, on Hardmode" (see
+HARDMODE-009), "Your Hardmode pool" (see HARDMODE-010) and "Which charts qualify" (see HARDMODE-012). Until the
+player's Hardmode record is priced the tab MUST show "Pricing your records against this week's Hardmode charts." in
+their place.
 
 #### Scenario: the tab's order
 - **GIVEN** PlayerOne is signed in, their mix in view is Phoenix 2, and the week's Hardmode charts are built
 - **WHEN** their Hardmode tab has been priced
-- **THEN** it reads, top to bottom, the number, the Hardmode switch row, the Hardmode leaderboard, "Titles, on Hardmode", "Your Hardmode pool" and "Which charts qualify"
+- **THEN** it reads, top to bottom, the number, the Hardmode switch row, the standing line, "Titles, on Hardmode", "Your Hardmode pool" and "Which charts qualify"
 
 ### Requirement: HARDMODE-002 A Hardmode pool is the best fifty qualifying charts
 A player's three Hardmode pools on a mix MUST each be the sum of the fifty highest values among the player's personal
@@ -74,7 +73,7 @@ the tab again for it. Under the number one line MUST say how full the selected p
 
 ### Requirement: HARDMODE-004 The stored totals follow every capture and every rebuild of the list
 Every account's three Hardmode totals and held counts MUST be stored, priced as HARDMODE-002 says, and MUST change
-only as the table says; the PIU Scores leaderboard and every place on it MUST read these stored totals.
+only as the table says; the Hardmode board (see BOARDS-004) and every place on it MUST read these stored totals.
 
 | When | What happens to the stored totals |
 |---|---|
@@ -88,70 +87,18 @@ only as the table says; the PIU Scores leaderboard and every place on it MUST re
 - **GIVEN** PlayerFour's only qualifying pass was taken back after their last capture, and their stored All total is 820.00
 - **WHEN** the week's Hardmode charts are rebuilt
 - **THEN** PlayerFour's stored All total is 0
-- **AND** they are no longer on the PIU Scores leaderboard
-
-### Requirement: HARDMODE-005 The PIU Scores leaderboard lists the players the viewer may see
-The Hardmode leaderboard MUST open on its PIU Scores tab, over the pool selected on the tab, and MUST list every account
-whose stored total on that pool is above zero, highest first, among public accounts and the viewer's own account,
-whether or not the viewer's is public. Places MUST be numbered over the rows listed, from 1, and MUST be colored as a
-place on a board is (see THEME-007). Each row MUST read as the table says, and the rows MUST mark the viewer, their
-rivals and members of their communities the way every leaderboard row does (see VISIBLE-005). The board MUST NOT show a
-player's ordinary PUMBILITY.
-
-| Column | What it shows |
-|---|---|
-| # | the place |
-| Player | the player's game tag, or their name when they have none, linking to their `/Player/{id}` page |
-| Playstyle | the player's playstyle archetype, only when they have enough scores to have one (see RATING-014); hidden on screens 500 pixels wide or narrower |
-| held | "{held} / 50", that pool's held count; hidden on screens 600 pixels wide or narrower |
-| PUMBILITY | the stored total for that pool, with two decimals |
-
-#### Scenario: a private account on its own board
-- **GIVEN** the Phoenix 2 All pool stores 17,000 for public PlayerFive, 16,500 for private PlayerSix and 16,000 for private PlayerSeven
-- **WHEN** PlayerSix opens the Hardmode tab
-- **THEN** the PIU Scores tab lists PlayerFive in place 1 and PlayerSix in place 2
-- **AND** PlayerSeven is not listed
+- **AND** they are no longer on the Hardmode board
 
 ### Requirement: HARDMODE-006 The standing line says where the viewer stands
-Above the leaderboard a standing line MUST read "#{place} of {field}" and "PIU Scores · {pool} · {held} of 50 held",
-where the field is the number of rows the viewer's own PIU Scores tab lists for that pool (see HARDMODE-005), the
-place is one more than the number of those rows with a higher stored total, so equal totals share a place, and the
-pool reads All, Singles or Doubles. The line MUST NOT show while the viewer has no stored total above zero on that
-pool.
+The tab MUST read "#{place} of {field}" and "PIU Scores · {pool} · {held} of 50 held", the place and the field being
+those of the viewer's own row on the Hardmode board for that pool (see BOARDS-003), the pool reading All, Singles or
+Doubles, and MUST open that board. While the viewer has no stored total above zero on the pool the line MUST read "See
+the leaderboard →" alone.
 
 #### Scenario: no Hardmode number yet
 - **GIVEN** PlayerEight holds no pass on a qualifying double
 - **WHEN** they open the Hardmode tab with Doubles picked
-- **THEN** no standing line is shown above the leaderboard
-
-### Requirement: HARDMODE-007 The Official Boards tab lists board players
-The Official Boards tab MUST list, over the selected pool, every board player not linked to a PIU Scores account at the
-last rebuild of the week's Hardmode charts whose Hardmode total on that pool is above zero, highest first, with places
-numbered from 1. A board player's three pools MUST be built as HARDMODE-002 builds them, from the board player's priced
-charts (see RANKINGS-021) that are on the week's Hardmode charts, and MUST be written again, all at once, only when the
-week's Hardmode charts are rebuilt. Each row MUST show the board player's tag in place of a player, the playstyle the
-official rankings give them (see RANKINGS-006), and the same held and PUMBILITY columns as the PIU Scores tab, and a
-board player whose tag has since been linked to an account MUST carry the linked mark only when that account is public.
-A rival's tag MUST mark its row as a rival's. The tab MUST say "Official-board players. Their pools are rebuilt from the
-mirrored chart boards, which only exist at level 20 and up — so a board player's Hardmode pool is level-20-plus by
-construction."
-
-#### Scenario: a board player who links between rebuilds
-- **GIVEN** board player TAGNINE is on the Official Boards tab, and after the last rebuild TAGNINE was linked to private account PlayerNine
-- **WHEN** a player opens the Official Boards tab
-- **THEN** TAGNINE's row is still listed
-- **AND** it carries no linked mark
-
-### Requirement: HARDMODE-008 Find a player, ten rows a page
-Either tab MUST list ten rows a page, with page buttons when there is more than one page. The "Find a player" box
-MUST keep only the rows whose shown name or tag contains what was typed, ignoring letter case, keeping each row's
-place, and typing or clearing it, or switching tabs, MUST return to the first page. A tab with no rows MUST say
-"Nobody is on this board yet — it fills in after the first weekly rebuild."
-
-#### Scenario: finding a rival
-- **GIVEN** the PIU Scores tab lists 42 rows, one of them RivalTen in place 27
-- **WHEN** the viewer types "rivalt" in "Find a player"
-- **THEN** one row is listed, RivalTen in place 27
+- **THEN** the line reads "See the leaderboard →", which opens Hardmode · Doubles
 
 ### Requirement: HARDMODE-009 Titles, on Hardmode asks the ladder of the Hardmode pool
 Once the week's Hardmode charts have been built, the tab MUST show "Titles, on Hardmode" with the line "The same
@@ -307,11 +254,11 @@ sessions and Discord cards. Your Hardmode scores are counted either way.", with 
 
 | The owner | Facts |
 |---|---|
-| holds a stored All total above zero | the total as a whole number, "Hardmode PUMBILITY"; "{held} of 50", "charts held"; "#{place} of {field}", "on the board": the place their row is numbered on their own All leaderboard and the rows it lists (see HARDMODE-005), so a tie is numbered as the leaderboard numbers it rather than shared as in HARDMODE-006 |
-| holds none | the week's qualifying chart count, "charts qualify this week"; the number of rows their All leaderboard lists, "players on the board" |
+| holds a stored All total above zero | the total as a whole number, "Hardmode PUMBILITY"; "{held} of 50", "charts held"; "#{place} of {field}", "on the board": the place their row is numbered on their own Hardmode · All board and the rows it lists (see BOARDS-003) |
+| holds none | the week's qualifying chart count, "charts qualify this week"; the number of rows their Hardmode · All board lists, "players on the board" |
 
 #### Scenario: an owner on the board
-- **GIVEN** PlayerTwenty has Hardmode off, a stored All total of 3,412.75 over 18 charts, and stands in place 57 of 240 on their All leaderboard
+- **GIVEN** PlayerTwenty has Hardmode off, a stored All total of 3,412.75 over 18 charts, and stands in place 57 of 240 on their Hardmode · All board
 - **WHEN** they open their own Sessions page on Phoenix 2
 - **THEN** the banner reads 3,413 Hardmode PUMBILITY, 18 of 50 charts held, and place 57 of 240 on the board
 

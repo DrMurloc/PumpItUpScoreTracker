@@ -1,10 +1,15 @@
 using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Bunit;
 using Microsoft.AspNetCore.Components.Web;
 using Moq;
+using ScoreTracker.ChartIntelligence.Contracts;
+using ScoreTracker.ChartIntelligence.Contracts.Queries;
 using ScoreTracker.Domain.Models;
+using ScoreTracker.Leaderboards.Contracts;
+using ScoreTracker.Leaderboards.Contracts.Queries;
 using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.PlayerProgress.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
@@ -44,6 +49,18 @@ public sealed class HardmodeBannerTests : ComponentTestBase
             .ReturnsAsync(standing);
     }
 
+    private void GivenTheSectionIsLive(int? place, int players, PlayerFigures? yours = null)
+    {
+        Toggles.Set(FeatureToggle.Leaderboards, FeatureState.Live);
+        Mediator.Setup(m => m.Send(new GetLeaderboardQuery(MixEnum.Phoenix2, LeaderboardKind.Hardmode),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(HardmodeBoardPage.Of(LeaderboardKind.Hardmode, place, players, yours));
+        Mediator.Setup(m => m.Send(new GetHardmodeChartsQuery(MixEnum.Phoenix2), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { Chart(), Chart(), Chart() });
+    }
+
+    private static HardmodeChartRecord Chart() => new(Guid.NewGuid(), ChartType.Single, 21, 1, 1, 40, 8);
+
     private IRenderedComponent<HardmodeBanner> Render(Guid? owner = null) =>
         RenderComponent<HardmodeBanner>(p => p.Add(c => c.OwnerId, owner ?? Owner));
 
@@ -77,6 +94,51 @@ public sealed class HardmodeBannerTests : ComponentTestBase
             Assert.Contains("810", cut.Find("[data-testid=hardmode-banner-list]").TextContent);
             Assert.Empty(cut.FindAll("[data-testid=hardmode-banner-standing]"));
         });
+    }
+
+    [Fact]
+    [Trait("Verifies", "HARDMODE-016")]
+    public void ThePlaceAndTheTotalAreTheOwnersRowOnTheirOwnBoard()
+    {
+        GivenTheSectionIsLive(57, 240, new PlayerFigures { Hardmode = 3_412.75, HardmodeHeld = 18 });
+
+        var cut = Render();
+
+        cut.WaitForAssertion(() =>
+        {
+            var facts = cut.FindAll("[data-testid=hardmode-banner] .fact").Select(f => f.TextContent.Trim());
+            Assert.Equal(new[] { "3,413Hardmode PUMBILITY", "18 of 50charts held", "#57 of 240on the board" }, facts);
+        });
+        Mediator.Verify(m => m.Send(It.IsAny<GetHardmodeStandingQuery>(), It.IsAny<CancellationToken>()), Times.Never);
+        Mediator.Verify(m => m.Send(It.IsAny<GetHardmodeChartsQuery>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    [Trait("Verifies", "HARDMODE-016")]
+    public void AnOwnerWhoIsNotOnTheirBoardGetsTheListAndHowManyAre()
+    {
+        GivenTheSectionIsLive(null, 240, new PlayerFigures());
+
+        var cut = Render();
+
+        cut.WaitForAssertion(() =>
+        {
+            var facts = cut.FindAll("[data-testid=hardmode-banner] .fact").Select(f => f.TextContent.Trim());
+            Assert.Equal(new[] { "3charts qualify this week", "240players on the board" }, facts);
+        });
+    }
+
+    [Theory]
+    [InlineData(FeatureState.Dark)]
+    [InlineData(FeatureState.SemiDark)]
+    public void WhileTheSectionIsHiddenFromTheOwnerTheBannerGivesTheTabsOwnPlace(FeatureState state)
+    {
+        Toggles.Set(FeatureToggle.Leaderboards, state);
+
+        var cut = Render();
+
+        cut.WaitForAssertion(() => Assert.Contains("#26 of 235", cut.Find("[data-testid=hardmode-banner]").TextContent));
+        Mediator.Verify(m => m.Send(It.IsAny<GetLeaderboardQuery>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]

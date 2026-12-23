@@ -14,6 +14,7 @@
 @using ScoreTracker.SharedKernel.Models
 @using ScoreTracker.SharedKernel.ValueTypes
 @using ScoreTracker.Web.Components
+@using ScoreTracker.Web.Components.Leaderboards
 @using ScoreTracker.Web.Services.Theming
 @using System.Web
 @using Chart = ScoreTracker.SharedKernel.Models.Chart
@@ -224,7 +225,10 @@
 @inject NavigationManager NavManager;
 @inject IUserRepository Users;
 @inject ScoreTracker.Web.Services.Contracts.IUiSettingsAccessor UiSettings;
+@inject FeatureGate Features;
 @code {
+    private const string World = "World";
+
     private MixEnum _currentMix = MixEnum.Phoenix;
 
     private Community? _community;
@@ -273,6 +277,13 @@
     protected override async Task OnInitializedAsync()
     {
         var communityName = HttpUtility.UrlDecode(CommunityName);
+        if (string.Equals(communityName?.Trim(), World, StringComparison.OrdinalIgnoreCase) &&
+            Features.IsOn(FeatureToggle.Leaderboards))
+        {
+            NavManager.NavigateTo(LeaderboardsFrame.Rankings, forceLoad: true, replace: true);
+            return;
+        }
+
         _currentMix = await UiSettings.GetSelectedMix();
         var community = await Mediator.Send(new GetCommunityQuery(communityName));
         _community = community;

@@ -35,6 +35,7 @@ left.
 | `/Player/{UserIdParam:guid}` and `/Player/{UserIdParam:guid}/Sessions` | a player's charts and session rows |
 | `/Rivals` | the rivals page's charts |
 | `/OfficialLeaderboards`, `/OfficialLeaderboards/Players`, `/OfficialLeaderboards/Rankings`, `/PlayerRankings` and `/OfficialLeaderboards/Popularity` | the Official Leaderboards' charts |
+| `/Leaderboards/Rankings`, `/Leaderboards/Challenges` and `/Leaderboards/Numbers/{Number}` | the charts a row opens to, and the chart a Most Tries row names |
 | `/ChartRandomizer` and `/Randomizer/Live/{Slug:guid}` | a drawn chart |
 | `/Tournament/{TournamentId:guid}/Qualifiers` | the qualifier board's charts |
 | `/MarchOfMurlocs/Planner`, `/MarchOfMurlocs/Planner/{BoardId:guid}` and `/MarchOfMurlocs/Session/{SessionId:guid}` | the planner's and the session breakdown's charts |

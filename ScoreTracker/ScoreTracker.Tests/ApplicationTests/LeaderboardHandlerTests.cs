@@ -341,6 +341,7 @@ public sealed class LeaderboardHandlerTests
     [InlineData(LeaderboardKind.DoublesHardmode, 8_120.75, 12)]
     [Trait("Verifies", "BOARDS-004")]
     [Trait("Verifies", "BOARDS-005")]
+    [Trait("Verifies", "HARDMODE-004")]
     public async Task EachHardmodeBoardRanksByItsPoolsStoredTotalAndTiesShareAPlace(LeaderboardKind board,
         double figure, int held)
     {
@@ -360,6 +361,37 @@ public sealed class LeaderboardHandlerTests
             LeaderboardKind.DoublesHardmode => figures.DoublesHardmodeHeld,
             _ => figures.HardmodeHeld
         });
+    }
+
+    [Theory]
+    [InlineData(LeaderboardKind.Hardmode)]
+    [InlineData(LeaderboardKind.SinglesHardmode)]
+    [InlineData(LeaderboardKind.DoublesHardmode)]
+    [Trait("Verifies", "HARDMODE-006")]
+    [Trait("Verifies", "HARDMODE-016")]
+    public async Task YourPlaceOnAHardmodeBoardCountsThePrivatePlayersYouMaySee(LeaderboardKind board)
+    {
+        User OnHardmode(string name, double total, bool isPublic = true)
+        {
+            var player = Player(name, isPublic: isPublic);
+            _hardmode[player.Id] = new HardmodeTotals(total, total, total, 5, 5, 5);
+            return player;
+        }
+
+        var rival = OnHardmode("PlayerOne", 900, isPublic: false);
+        var clubmate = OnHardmode("PlayerTwo", 800, isPublic: false);
+        OnHardmode("PlayerThree", 700, isPublic: false);
+        OnHardmode("PlayerFour", 600);
+        var you = OnHardmode("PlayerFive", 500, isPublic: false);
+        OnHardmode("PlayerSix", 400);
+        GivenRivals(you, rival);
+        GivenCommunity(Crew, clubmate, you);
+        SignIn(you);
+
+        var page = await Board(board);
+
+        Assert.Equal((4, 5), (page.Standing!.Place, page.Players));
+        Assert.Equal((500, 5), (page.Yours!.Hardmode, page.Yours.HardmodeHeld));
     }
 
     [Theory]

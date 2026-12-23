@@ -123,11 +123,11 @@ and Prism MUST be bold, so the bands read in order whatever the hue.
 - **THEN** it is colored Sapphire
 
 ### Requirement: THEME-007 A place on a board is colored by its share of the field
-A printed place on a board - the weekly and Daily Step boards, their monthly standings, the Hardmode board, the PIU
-Scores Leaderboards (see BOARDS-003) and a chart's leaderboard (see CHARTLB-008) - MUST be colored on the rarity scale
-(see THEME-006) by the share of the field at or below it: (field size - place + 1) / field size. First place MUST be
-Prism on a board of any size, tied rows sharing a place MUST share a color, and a place outside the field or on an
-empty board MUST be Common.
+A printed place on a board - the weekly and Daily Step boards, their monthly standings, the PIU Scores Leaderboards
+(see BOARDS-003) and a chart's leaderboard (see CHARTLB-008) - MUST be colored on the rarity scale (see THEME-006) by
+the share of the field at or below it: (field size - place + 1) / field size. First place MUST be Prism on a board of
+any size, tied rows sharing a place MUST share a color, and a place outside the field or on an empty board MUST be
+Common.
 
 #### Scenario: fifth of twenty
 - **GIVEN** a board holds 20 entries

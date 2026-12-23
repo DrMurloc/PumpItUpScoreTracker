@@ -139,7 +139,7 @@ totals are equal; the wizard MUST NOT choose for the player.
 | Row | Shows |
 |---|---|
 | Phoenix Scores | the account's Phoenix records |
-| XX Scores | the account's XX charts with a best score; for the other account, 0 while it is private |
+| XX Scores | the account's XX charts with a best score; for the other account, 0 while the player may not see it (see VISIBLE-002) |
 | Oldest Score | the date of its earliest Phoenix record, or "-" when it has none |
 | Newest Score | the date of its latest Phoenix record, or "-" when it has none |
 | Total Rating | its Phoenix Total Rating |

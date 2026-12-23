@@ -376,7 +376,7 @@ mix with no sealed week MUST have no answer at all.
 - **THEN** BoardPlayerNine is not among them
 
 ### Requirement: RANKINGS-021 Board players' priced charts, for Hardmode
-The board players' priced charts that the week's Hardmode charts and Hardmode's Official Boards tab read MUST be built from the official chart rows
+The board players' priced charts that the week's Hardmode charts and Hardmode's Official Boards list (see BOARDS-013) read MUST be built from the official chart rows
 of the mix's last sealed week as the table says. A board player's three full pools MUST be the fifty most valuable of
 their charts, of their singles and of their doubles, each only where they hold fifty.
 

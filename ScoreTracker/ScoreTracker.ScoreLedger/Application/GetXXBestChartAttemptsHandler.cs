@@ -1,7 +1,7 @@
 ﻿using MediatR;
 using ScoreTracker.Domain.Models;
+using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.SharedKernel.Models;
-using ScoreTracker.Domain.Services.Contracts;
 using ScoreTracker.ScoreLedger.Contracts.Queries;
 using ScoreTracker.ScoreLedger.Domain;
 
@@ -12,20 +12,34 @@ internal sealed class
         IEnumerable<BestXXChartAttempt>>
 {
     private readonly IXXChartAttemptRepository _chartAttemptRepository;
-    private readonly IUserAccessService _userAccess;
+    private readonly ICurrentUserAccessor _currentUser;
+    private readonly IUserReader _users;
+    private readonly IPlayerVisibilityReader _visibility;
 
-    public GetXXBestChartAttemptsHandler(IXXChartAttemptRepository chartAttemptRepository,
-        IUserAccessService userAccess)
+    public GetXXBestChartAttemptsHandler(IXXChartAttemptRepository chartAttemptRepository, IUserReader users,
+        IPlayerVisibilityReader visibility, ICurrentUserAccessor currentUser)
     {
         _chartAttemptRepository = chartAttemptRepository;
-        _userAccess = userAccess;
+        _users = users;
+        _visibility = visibility;
+        _currentUser = currentUser;
     }
 
     public async Task<IEnumerable<BestXXChartAttempt>> Handle(GetXXBestChartAttemptsQuery request,
         CancellationToken cancellationToken)
     {
-        if (!await _userAccess.HasAccessTo(request.UserId, cancellationToken)) return Array.Empty<BestXXChartAttempt>();
+        if (!await MaySee(request.UserId, cancellationToken)) return Array.Empty<BestXXChartAttempt>();
 
         return await _chartAttemptRepository.GetBestAttempts(request.UserId, request.Mix, cancellationToken);
+    }
+
+    private async Task<bool> MaySee(Guid userId, CancellationToken cancellationToken)
+    {
+        var viewer = _currentUser.IsLoggedIn ? _currentUser.User.Id : (Guid?)null;
+        if (userId == viewer) return true;
+
+        var player = await _users.GetUser(userId, cancellationToken);
+        return player != null && (await _visibility.GetAudience(viewer, cancellationToken))
+            .Describe(player.Id, player.IsPublic).CanView;
     }
 }

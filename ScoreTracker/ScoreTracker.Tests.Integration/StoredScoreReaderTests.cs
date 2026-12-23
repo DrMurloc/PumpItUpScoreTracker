@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Moq;
 using ScoreTracker.Catalog.Infrastructure;
+using ScoreTracker.CompositionRoot;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
@@ -418,5 +419,36 @@ public sealed class StoredScoreReaderTests : IAsyncLifetime
         var players = await Reader().GetPlayers(MixEnum.Phoenix, CancellationToken.None);
 
         Assert.Equal(new[] { recorded, played, both }.Order(), players.Order());
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-009")]
+    public async Task TheReadsOfAWholeMixOutlastTheUsualTimeLimit()
+    {
+        var player = await _seed.SeedUserAsync();
+        var chart = await _seed.SeedPhoenixChartAsync(20);
+        await Record(player, chart, 950_000, mix: MixEnum.Phoenix);
+        var reader = new EFStoredScoreReader(new OneSecondLimit(_fixture.ConnectionString), Charts());
+        await using var writer = await _fixture.DbContextFactory.CreateDbContextAsync();
+        await using var writing = await writer.Database.BeginTransactionAsync();
+        await writer.Database.ExecuteSqlRawAsync("SELECT TOP (1) 1 FROM scores.PhoenixRecord WITH (TABLOCKX, HOLDLOCK)");
+
+        var players = reader.GetPlayers(MixEnum.Phoenix, CancellationToken.None);
+        var passes = reader.GetPublicPasses(MixEnum.Phoenix, CancellationToken.None);
+        await Task.Delay(TimeSpan.FromSeconds(2));
+        Assert.False(players.IsCompletedSuccessfully || passes.IsCompletedSuccessfully);
+        await writing.RollbackAsync();
+
+        Assert.Equal(player, Assert.Single(await players));
+        Assert.Equal(1, (await passes)[chart]);
+    }
+
+    private sealed class OneSecondLimit(string connectionString) : IDbContextFactory<ChartAttemptDbContext>
+    {
+        public ChartAttemptDbContext CreateDbContext()
+        {
+            return new ChartAttemptDbContext(new DbContextOptionsBuilder<ChartAttemptDbContext>()
+                .UseSqlServer(connectionString, sql => sql.CommandTimeout(1)).Options, VerticalModelContributions.All());
+        }
     }
 }

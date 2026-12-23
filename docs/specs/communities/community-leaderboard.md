@@ -7,31 +7,39 @@ claims:
 
 ## Purpose
 
-Every community has a leaderboard page, the one each directory card's "Rankings" button opens. It ranks the
-community's members on the mix in view, from the site's own scores: on a Phoenix-scored mix a Combined, a Singles, a
-Doubles and, where the mix has co-ops, a CoOp board, each on the rating the game would rank it by, and on a legacy mix
-one board on net score, the way the old arcade boards added scores up. A row opens onto the player's top charts, a
-player community lists the members who have no scores on the mix yet, and a country community can show or hide its
-regional guests. Who may open a community's rankings is the communities spec's (see CMTY-006); the ratings the boards
-read are the ratings spec's, and how a rating is colored the themes spec's.
+Every community but World has a leaderboard page, the one its directory card's "Rankings" button opens; World, which
+is everyone public, is ranked on the PIU Scores Leaderboards (see BOARDS-001). It ranks the community's members on the
+mix in view, from the site's own scores: on a Phoenix-scored mix a Combined, a Singles, a Doubles and, where the mix
+has co-ops, a CoOp board, each on the rating the game would rank it by, and on a legacy mix one board on net score,
+the way the old arcade boards added scores up. A row opens onto the player's top charts, a player community lists the
+members who have no scores on the mix yet, and a country community can show or hide its regional guests. Who may open
+a community's rankings is the communities spec's (see CMTY-006); the ratings the boards read are the ratings spec's,
+and how a rating is colored the themes spec's.
 
 ## Requirements
 
 ### Requirement: CBOARD-001 The page names its community in the address
-The page MUST open at `/Community/Leaderboard?CommunityName=<the community's name>`, with "Communities" as its title,
-and MUST show a trail of "Communities", which opens `/Communities`, then the community's name, and under it the name
-as the heading with "{0} members". A name no community has, and a community the viewer may not read (see CMTY-006),
-MUST fail as a failure inside the live connection does (see PAGE-008). The count MUST be the one the table gives.
+World's address MUST send its viewer to the PIU Scores Leaderboards' Rankings (see BOARDS-004), where everyone public
+is ranked. For every other community the page MUST open at `/Community/Leaderboard?CommunityName=<the community's
+name>`, with "Communities" as its title, and MUST show a trail of "Communities", which opens `/Communities`, then the
+community's name, and under it the name as the heading with "{0} members". A name no community has, and a community
+the viewer may not read (see CMTY-006), MUST fail as a failure inside the live connection does (see PAGE-008). The
+count MUST be the one the table gives.
 
 | Community | "{0} members" counts |
 |---|---|
-| World, and every community players create | the members on its member list as the viewer may read it (see CMTY-006), banned members left out |
+| every community players create | the members on its member list as the viewer may read it (see CMTY-006), banned members left out |
 | a country community | the players its board can rank on the mix in view (see CBOARD-004), whether or not "Show Regional Guests" is on |
 
 #### Scenario: a club with a banned member
 - **GIVEN** Example Crew is Public, and its members are PlayerOne and PlayerTwo, both public, and PlayerThree, who is banned
 - **WHEN** a visitor opens `/Community/Leaderboard?CommunityName=Example%20Crew`
 - **THEN** the heading reads "Example Crew" with "2 members"
+
+#### Scenario: World's old address
+- **GIVEN** a visitor follows an old link to `/Community/Leaderboard?CommunityName=World`
+- **WHEN** the page opens
+- **THEN** they are on `/Leaderboards/Rankings`
 
 ### Requirement: CBOARD-002 The creator and admins get Manage
 A signed-in player who is the community's creator or one of its admins MUST find a "Manage" button beside the
@@ -134,10 +142,10 @@ never stack.
 - **THEN** each row shows the place, the player, the fourth figure and the rating, with no "Charts" or "Playstyle" column
 
 ### Requirement: CBOARD-009 Members with no scores yet are named below the board
-On World and on every community players create, a member on the member list as the viewer may read it (see CMTY-006),
-banned members left out, MUST be left off the board and named under "No scores in this mix yet", below the board,
-when they hold no row on the mix in view or their row has no pass, a PUMBILITY below 1 and a Total Rating below 1
-(see RATING-007). The names MUST be in alphabetical order, letter case aside, and MUST NOT open anything. A country
+On every community players create, a member on the member list as the viewer may read it (see CMTY-006), banned
+members left out, MUST be left off the board and named under "No scores in this mix yet", below the board, when they
+hold no row on the mix in view or their row has no pass, a PUMBILITY below 1 and a Total Rating below 1 (see
+RATING-007). The names MUST be in alphabetical order, letter case aside, and MUST NOT open anything. A country
 community MUST NOT show the list.
 
 #### Scenario: a newcomer
