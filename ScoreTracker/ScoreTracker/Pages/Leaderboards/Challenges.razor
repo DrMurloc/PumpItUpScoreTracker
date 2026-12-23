@@ -128,9 +128,15 @@
         }
     }
 
-    private string? NotListed => IsDaily
-        ? _today is { IsLimbo: false } ? L["Play today's chart and you'll be on this board."].Value : null
-        : L["Play one of this week's charts and you'll be on this board."];
+    private string? NotListed
+    {
+        get
+        {
+            if (!IsDaily) return L["Play one of this week's charts and you'll be on this board."];
+
+            return _today is { IsLimbo: false } ? L["Play today's chart and you'll be on this board."].Value : null;
+        }
+    }
 
     private IReadOnlyList<LeaderboardPicks.Pick> Boards => new[]
     {

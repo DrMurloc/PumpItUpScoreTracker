@@ -11,7 +11,7 @@ namespace ScoreTracker.WeeklyChallenge.Infrastructure;
 internal sealed class EFChallengeEntryReader(IDbContextFactory<ChartAttemptDbContext> factory) : IChallengeEntryReader
 {
     public async Task<IReadOnlyList<WeekEntry>> GetWeeklyEntries(MixEnum mix, IReadOnlyCollection<Guid> userIds,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken = default)
     {
         var mixId = MixIds.For(mix);
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
@@ -41,7 +41,7 @@ internal sealed class EFChallengeEntryReader(IDbContextFactory<ChartAttemptDbCon
     }
 
     public async Task<IReadOnlyList<DayEntry>> GetDailyEntries(MixEnum mix, IReadOnlyCollection<Guid> userIds,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken = default)
     {
         var mixId = MixIds.For(mix);
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
@@ -65,7 +65,7 @@ internal sealed class EFChallengeEntryReader(IDbContextFactory<ChartAttemptDbCon
             .ToArray();
     }
 
-    public async Task<IReadOnlyList<Guid>> GetPlayers(MixEnum mix, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<Guid>> GetPlayers(MixEnum mix, CancellationToken cancellationToken = default)
     {
         var mixId = MixIds.For(mix);
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
@@ -76,7 +76,7 @@ internal sealed class EFChallengeEntryReader(IDbContextFactory<ChartAttemptDbCon
             .ToArrayAsync(cancellationToken);
     }
 
-    public async Task<FirstBoards> GetFirstBoards(MixEnum mix, CancellationToken cancellationToken)
+    public async Task<FirstBoards> GetFirstBoards(MixEnum mix, CancellationToken cancellationToken = default)
     {
         var mixId = MixIds.For(mix);
         await using var database = await factory.CreateDbContextAsync(cancellationToken);

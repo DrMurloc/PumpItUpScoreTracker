@@ -1,15 +1,14 @@
 @namespace ScoreTracker.Web.Components.Leaderboards
-@using System.Text.RegularExpressions
 
-@foreach (var part in Regex.Split(Text, @"(\{\d\})"))
+@for (var i = 0; i < Parts.Length; i++)
 {
-    @if (Regex.IsMatch(part, @"^\{\d\}$"))
+    @if (i % 2 == 1)
     {
-        <b>@Figures[part[1] - '0']</b>
+        <b>@Figures[int.Parse(Parts[i])]</b>
     }
     else
     {
-        @part
+        @Parts[i]
     }
 }
 
@@ -17,4 +16,11 @@
     [Parameter] [EditorRequired] public string Text { get; set; } = string.Empty;
 
     [Parameter] [EditorRequired] public IReadOnlyList<string> Figures { get; set; } = Array.Empty<string>();
+
+    private string[] Parts { get; set; } = Array.Empty<string>();
+
+    protected override void OnParametersSet()
+    {
+        Parts = Text.Split('{', '}');
+    }
 }
