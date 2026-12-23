@@ -76,6 +76,7 @@ community's members or that rival there from the next time.
 | Surface | A public player, to | A private player, to | Its rule |
 |---|---|---|---|
 | the player page `/Player/{id}` | everyone | the viewers VISIBLE-002 names | PLAYER-002 |
+| the PIU Scores Leaderboards' boards | everyone | the viewers VISIBLE-002 names | BOARDS-002 |
 | the site search's `Players` section | everyone | the viewers VISIBLE-002 names | SEARCH-007 |
 | the You vs comparison on a player page | every signed-in player but themselves | the signed-in viewers VISIBLE-002 names, but themselves | H2H-001 |
 | the player search under the add form on `/Rivals` | every signed-in player but themselves | the signed-in viewers VISIBLE-002 names, but themselves | RIVAL-006 |

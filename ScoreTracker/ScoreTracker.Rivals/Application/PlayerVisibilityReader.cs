@@ -37,6 +37,9 @@ internal sealed class PlayerVisibilityReader : IPlayerVisibilityReader
 
         return new PlayerAudience(viewer,
             byMember.ToDictionary(kv => kv.Key, kv => (IReadOnlyList<Name>)kv.Value.OrderBy(n => n).ToArray()),
-            rivalTargets);
+            rivalTargets)
+        {
+            Communities = byCommunity.Keys.Order().ToArray()
+        };
     }
 }

@@ -8,6 +8,10 @@ namespace ScoreTracker.Web.Services.HomeDashboard;
 
 public sealed class CommunityGlowReader(IMediator mediator, ICurrentUserAccessor currentUser)
 {
+    public const string BothClass = "is-both";
+    public const string RivalClass = "is-rival";
+    public const string CommunityClass = "is-community";
+
     private static readonly IReadOnlySet<Guid> None = new HashSet<Guid>();
     private static readonly IReadOnlySet<string> NoTags = new HashSet<string>();
     private IReadOnlySet<Guid>? _cached;
@@ -59,18 +63,18 @@ public sealed class CommunityGlowReader(IMediator mediator, ICurrentUserAccessor
     }
 
     public static string RowClass(Guid userId, Guid? me, IReadOnlySet<Guid>? rivals,
-        IReadOnlySet<Guid>? clubmates, string youClass, string communityClass = "is-community") =>
+        IReadOnlySet<Guid>? clubmates, string youClass, string communityClass = CommunityClass) =>
         RowClass(userId == me, rivals?.Contains(userId) == true, clubmates?.Contains(userId) == true,
             youClass, communityClass);
 
     public static string RowClass(bool isMe, bool isRival, bool isClubmate, string youClass,
-        string communityClass = "is-community")
+        string communityClass = CommunityClass)
     {
         if (isMe) return youClass;
         return (isRival, isClubmate) switch
         {
-            (true, true) => "is-both",
-            (true, false) => "is-rival",
+            (true, true) => BothClass,
+            (true, false) => RivalClass,
             (false, true) => communityClass,
             _ => string.Empty
         };

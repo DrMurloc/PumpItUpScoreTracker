@@ -45,8 +45,9 @@ search sheet in their place. The three pages without the app bar carry no bottom
 The app bar's menus MUST hold the entries below, in this order, each shown to the viewers and on the mixes the table
 names; a menu entry MUST link to its page, and a page's own spec says who may use it once there. A visitor who has not
 signed in MUST be offered every entry shown to everyone - every entry but Home, Import Scores, PUMBILITY, My Recap and
-My Sessions. The Leaderboards menu MUST NOT be shown at all on a mix without official boards, and the other menus
-MUST always be shown, even when the viewer and the mix leave one of them with no entries.
+My Sessions. The Leaderboards menu MUST hold two parts, headed "PIU Scores" and "Official", the second only on a mix
+with official boards. Every menu MUST always be shown, even when the viewer and the mix leave one of them with no
+entries.
 
 | Menu | Entry | Goes to | Shown to | On the mix in view |
 |---|---|---|---|---|
@@ -64,11 +65,12 @@ MUST always be shown, even when the viewer and the mix leave one of them with no
 | Compete | Chart Randomizer | `/ChartRandomizer` | everyone | every mix |
 | Compete | March of Murlocs | `/MarchOfMurlocs` | everyone | a mix with March of Murlocs |
 | Compete | each highlighted tournament (see NAV-006) | that tournament's page | everyone | every mix |
-| Leaderboards | This Week | `/OfficialLeaderboards` | everyone | a mix with official boards |
-| Leaderboards | Rankings | `/OfficialLeaderboards/Rankings` | everyone | a mix with official boards |
-| Leaderboards | Players | `/OfficialLeaderboards/Players` | everyone | a mix with official boards |
-| Leaderboards | Popularity | `/OfficialLeaderboards/Popularity` | everyone | a mix with official boards |
-| Leaderboards | What It Takes | `/OfficialLeaderboards/WhatItTakes` | everyone | a mix with official boards |
+| Leaderboards, PIU Scores | Rankings | `/Leaderboards/Rankings` | everyone | every mix |
+| Leaderboards, Official | This Week | `/OfficialLeaderboards` | everyone | a mix with official boards |
+| Leaderboards, Official | Rankings | `/OfficialLeaderboards/Rankings` | everyone | a mix with official boards |
+| Leaderboards, Official | Players | `/OfficialLeaderboards/Players` | everyone | a mix with official boards |
+| Leaderboards, Official | Popularity | `/OfficialLeaderboards/Popularity` | everyone | a mix with official boards |
+| Leaderboards, Official | What It Takes | `/OfficialLeaderboards/WhatItTakes` | everyone | a mix with official boards |
 | Community | Communities | `/Communities` | everyone | every mix |
 | Community | Community Tools | `/CommunityTools` | everyone | every mix |
 | Community | Discord | the site's Discord server, in a new tab | everyone | every mix |
@@ -106,7 +108,7 @@ Leaving an entry out MUST NOT stop its page from opening by address: which mix s
 says for a mix that cannot answer it, is stated by the current mix spec (see CURMIX-007, CURMIX-008). The same table
 MUST hold for the More sheet and the bottom nav (see NAV-011, NAV-013).
 
-| Mix in view | PUMBILITY | My Recap | Titles | Weekly Charts | March of Murlocs | Leaderboards | Phoenix Score Calculator, PUMBILITY Calculator | Import Scores goes to |
+| Mix in view | PUMBILITY | My Recap | Titles | Weekly Charts | March of Murlocs | Leaderboards, Official | Phoenix Score Calculator, PUMBILITY Calculator | Import Scores goes to |
 |---|---|---|---|---|---|---|---|---|
 | Phoenix | yes | yes | yes | yes | yes | yes | yes | `/UploadPhoenixScores` |
 | Phoenix 2 | yes | no | yes | yes | yes | yes | yes | `/UploadPhoenixScores` |
@@ -117,8 +119,8 @@ MUST hold for the More sheet and the bottom nav (see NAV-011, NAV-013).
 #### Scenario: a player on Rise
 - **GIVEN** PlayerTwo is signed in and viewing Rise
 - **WHEN** they look over the menus
-- **THEN** PUMBILITY, My Sessions, Titles and Weekly Charts are offered
-- **AND** March of Murlocs, the Leaderboards menu and the two Phoenix calculators are not
+- **THEN** PUMBILITY, My Sessions, Titles, Weekly Charts and the PIU Scores part of Leaderboards are offered
+- **AND** March of Murlocs, the Official part of Leaderboards and the two Phoenix calculators are not
 
 #### Scenario: a player on Prime 2
 - **GIVEN** PlayerThree is signed in and viewing Prime 2
@@ -238,8 +240,8 @@ pages and goes back and forward.
 ### Requirement: NAV-013 The More sheet holds the menus' entries in groups
 The More sheet MUST hold the groups My Progress, Compete, Leaderboards, Community and Tools, in that order, then About
 on its own after them, holding the same entries as the menus of the same name for the same viewers and mixes (see
-NAV-002, NAV-004), except as the table says. Every entry MUST appear in the sheet once. The Leaderboards group MUST
-NOT be shown on a mix without official boards, and the other groups MUST always be shown.
+NAV-002, NAV-004), except as the table says. Every entry MUST appear in the sheet once, and every group MUST always be
+shown.
 
 | Entry | In the menus | In the More sheet |
 |---|---|---|

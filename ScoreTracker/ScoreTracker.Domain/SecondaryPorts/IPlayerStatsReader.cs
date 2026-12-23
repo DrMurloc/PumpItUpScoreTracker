@@ -11,6 +11,8 @@ public interface IPlayerStatsReader
     Task<IEnumerable<PlayerStatsRecord>> GetStats(MixEnum mix, IEnumerable<Guid> userIds,
         CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<PlayerStatsRecord>> GetEveryonesStats(MixEnum mix, CancellationToken cancellationToken);
+
     Task<IEnumerable<Guid>> GetPlayersByCompetitiveRange(MixEnum mix, ChartType? chartType, double competitiveLevel,
         double range, CancellationToken cancellationToken);
 

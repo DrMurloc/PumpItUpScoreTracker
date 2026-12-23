@@ -1,0 +1,103 @@
+@namespace ScoreTracker.Web.Components.Leaderboards
+@using MediatR
+@using ScoreTracker.Domain.SecondaryPorts
+@using ScoreTracker.Leaderboards.Contracts
+@using ScoreTracker.PlayerProgress.Contracts.Queries
+@using ScoreTracker.ScoreLedger.Contracts.Queries
+@using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.SharedKernel.Models
+@using ScoreTracker.Web.Enums
+@using ScoreTracker.Web.Services.HomeDashboard
+@using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
+@inject IMediator Mediator
+@inject ICurrentUserAccessor CurrentUser
+@inject ChartCatalogCache ChartCatalog
+
+@if (_charts == null)
+{
+    <div class="lb-stickers">
+        @for (var i = 0; i < Shown; i++)
+        {
+            <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="76px"/>
+        }
+    </div>
+}
+else
+{
+    <div class="lb-stickers">
+        @foreach (var chart in _charts)
+        {
+            <TierListChartCard Chart="chart.Chart" Density="UiDensity.Compact" ShowToDo="false" ShowStateBorder="false"
+                               CornerBadgeStart="chart.Grade" CornerBadge="@chart.Value" CornerBadgeClass="pmb-corner-gain"
+                               OnOpen="() => OnOpenChart.InvokeAsync(chart.Chart)"/>
+        }
+    </div>
+    @if (_held is { } held)
+    {
+        <p class="lb-foot">@(IsYours ? L["Your top {0} of {1}, by what each adds.", _charts.Count, held] : L["Their top {0} of {1}, by what each adds.", _charts.Count, held])</p>
+    }
+}
+
+@code {
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] [EditorRequired] public LeaderboardKind Board { get; set; }
+
+    [Parameter] [EditorRequired] public Guid UserId { get; set; }
+
+    [Parameter] public EventCallback<Chart> OnOpenChart { get; set; }
+
+    private const int Shown = 12;
+    private const int PoolSize = 50;
+
+    private sealed record TopChart(Chart Chart, RenderFragment Grade, string? Value);
+
+    private IReadOnlyList<TopChart>? _charts;
+    private int? _held;
+
+    private bool IsYours => CurrentUser.IsLoggedIn && CurrentUser.User.Id == UserId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var players = await Mediator.Send(new GetPlayersVisibilityQuery(new[] { UserId }));
+        if (!players.TryGetValue(UserId, out var player) || !player.CanView)
+        {
+            _charts = Array.Empty<TopChart>();
+            return;
+        }
+
+        _charts = Board == LeaderboardKind.NetScore ? await HighestScores() : await MostValuable();
+    }
+
+    private async Task<IReadOnlyList<TopChart>> MostValuable()
+    {
+        var charts = await ChartCatalog.GetCharts(Mix);
+        var scoring = ScoringConfiguration.PumbilityScoring(Mix, false);
+        ChartType? type = Board switch
+        {
+            LeaderboardKind.SinglesPumbility => PumbilityPools.SinglesOn(Mix),
+            LeaderboardKind.DoublesPumbility => PumbilityPools.DoublesOn(Mix),
+            _ => null
+        };
+        var pool = (await Mediator.Send(new GetTop50ForPlayerQuery(UserId, type, PoolSize, Mix))).ToArray();
+        _held = pool.Length;
+        return pool.Take(Shown)
+            .Select(s => new TopChart(charts[s.ChartId],
+                @<LetterGradeIcon Grade="s.Score!.Value.LetterGradeFor(Mix)" Mix="Mix" Height="15"/>,
+                scoring.GetScore(charts[s.ChartId], s.Score!.Value, s.Plate ?? PhoenixPlate.RoughGame, s.IsBroken).ToString("N2")))
+            .ToArray();
+    }
+
+    private async Task<IReadOnlyList<TopChart>> HighestScores()
+    {
+        return (await Mediator.Send(new GetXXBestChartAttemptsQuery(UserId, Mix)))
+            .Where(b => b.BestAttempt != null)
+            .OrderByDescending(b => b.BestAttempt!.Score == null ? -1 : (int)b.BestAttempt.Score.Value)
+            .ThenByDescending(b => b.BestAttempt!.LetterGrade)
+            .Take(Shown)
+            .Select(b => new TopChart(b.Chart,
+                @<LetterGradeIcon LegacyGrade="b.BestAttempt!.LetterGrade" IsBroken="b.BestAttempt.IsBroken" Mix="Mix" Height="15"/>,
+                b.BestAttempt!.Score is { } score ? ((int)score).ToString("N0") : null))
+            .ToArray();
+    }
+}

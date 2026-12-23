@@ -13,6 +13,7 @@ public static class LeaderboardsRegistrationExtensions
     {
         services.AddTransient<IPlayerNumberRepository, EFPlayerNumberRepository>();
         services.AddTransient<IAccountPurgeRepository, EFAccountPurgeRepository>();
+        services.AddTransient<MixStandingsReader>();
         services.AddSingleton<BusyPlayers>();
         services.AddSingleton<IDbModelContribution, LeaderboardsModelContribution>();
         return services;

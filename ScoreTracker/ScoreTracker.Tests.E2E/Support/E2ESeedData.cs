@@ -229,6 +229,23 @@ public sealed class E2ESeedData
             cancellationToken);
     }
 
+    public async Task SeedRatingsAsync(MixEnum mix, Guid userId, double pumbility,
+        CancellationToken cancellationToken = default)
+    {
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"INSERT INTO [scores].[PlayerStats] ([UserId], [MixId], [TotalRating], [SkillRating], [SinglesRating], [DoublesRating], [CoOpRating], [AverageSkillScore], [ClearCount], [HighestLevel], [CompetitiveLevel], [SinglesCompetitiveLevel], [DoublesCompetitiveLevel]) VALUES ({userId}, {MixIds.For(mix)}, {(int)pumbility}, {pumbility}, {pumbility}, {0}, {0}, {985_000}, {20}, {22}, {21.5}, {21.5}, {0})",
+            cancellationToken);
+    }
+
+    public async Task SeedRivalAsync(Guid ownerId, Guid targetId, CancellationToken cancellationToken = default)
+    {
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"INSERT INTO [scores].[Rival] ([Id], [OwnerUserId], [TargetUserId], [AddedAt]) VALUES ({Guid.NewGuid()}, {ownerId}, {targetId}, {new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero)})",
+            cancellationToken);
+    }
+
     public async Task SeedWeeklyChartAsync(Guid chartId, DateTimeOffset expiration,
         CancellationToken cancellationToken = default)
     {

@@ -1,0 +1,101 @@
+using System;
+using System.Linq;
+using AngleSharp.Dom;
+using Bunit;
+using ScoreTracker.Domain.Models;
+using ScoreTracker.Domain.Records;
+using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.Web.Components;
+using ScoreTracker.Web.Services;
+using Xunit;
+
+namespace ScoreTracker.Tests.Components;
+
+public sealed class ShellNavTests : ComponentTestBase
+{
+    private static readonly string[] Official =
+    {
+        "This Week /OfficialLeaderboards", "Rankings /OfficialLeaderboards/Rankings", "Players /OfficialLeaderboards/Players",
+        "Popularity /OfficialLeaderboards/Popularity", "What It Takes /OfficialLeaderboards/WhatItTakes"
+    };
+
+    private static readonly string[] Ours = { "[PIU Scores]", "Rankings /Leaderboards/Rankings" };
+
+    private static ShellViewModel Model(MixEnum mix) => new(IsLoggedIn: true, UserId: Guid.NewGuid(), DisplayName: "alice",
+        AvatarUrl: "https://example.com/avatar.png", CurrentMix: mix, ThemeMix: mix, HasRecap: false,
+        HighlightedEvents: Array.Empty<TournamentRecord>(), ActivePath: "/", ReturnUrl: "/");
+
+    private static string[] Entries(IElement within)
+    {
+        return within.QuerySelectorAll(".shell-menu-caption, a.shell-menu-item").Select(e =>
+            e.ClassList.Contains("shell-menu-caption")
+                ? $"[{e.TextContent.Trim()}]"
+                : $"{e.TextContent.Trim()} {e.GetAttribute("href")}").ToArray();
+    }
+
+    private string[]? Menu(MixEnum mix)
+    {
+        var menu = RenderComponent<ShellNav>(p => p.Add(c => c.Model, Model(mix))).FindAll(".shell-menu")
+            .SingleOrDefault(m => m.QuerySelector("button")!.TextContent.Trim() == "Leaderboards");
+        return menu == null ? null : Entries(menu);
+    }
+
+    private string[]? Sheet(MixEnum mix)
+    {
+        var group = RenderComponent<ShellMoreSheet>(p => p.Add(c => c.Model, Model(mix))).FindAll("[data-more-group]")
+            .SingleOrDefault(g => g.QuerySelector("[data-more-group-head] span")!.TextContent.Trim() == "Leaderboards");
+        return group == null ? null : Entries(group);
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix)]
+    [InlineData(MixEnum.Phoenix2)]
+    [Trait("Verifies", "NAV-002")]
+    [Trait("Verifies", "NAV-004")]
+    [Trait("Verifies", "NAV-013")]
+    public void AMixWithOfficialBoardsHasPiuScoresFirstThenOfficial(MixEnum mix)
+    {
+        Toggles.Set(FeatureToggle.Leaderboards, FeatureState.Live);
+
+        var expected = Ours.Append("[Official]").Concat(Official);
+
+        Assert.Equal(expected, Menu(mix));
+        Assert.Equal(expected, Sheet(mix));
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Rise)]
+    [InlineData(MixEnum.RiseArcade)]
+    [InlineData(MixEnum.XX)]
+    [InlineData(MixEnum.Prime2)]
+    [Trait("Verifies", "NAV-002")]
+    [Trait("Verifies", "NAV-004")]
+    [Trait("Verifies", "NAV-013")]
+    public void EveryOtherMixHasThePiuScoresPartAlone(MixEnum mix)
+    {
+        Toggles.Set(FeatureToggle.Leaderboards, FeatureState.Live);
+
+        Assert.Equal(Ours, Menu(mix));
+        Assert.Equal(Ours, Sheet(mix));
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Phoenix, true)]
+    [InlineData(MixEnum.Phoenix2, true)]
+    [InlineData(MixEnum.Rise, false)]
+    [InlineData(MixEnum.XX, false)]
+    [Trait("Verifies", "TOGGLE-003")]
+    public void WhileItIsHiddenTheMenuIsAsItWasForEverybodyButTheOwner(MixEnum mix, bool hasOfficialBoards)
+    {
+        Toggles.Set(FeatureToggle.Leaderboards, FeatureState.SemiDark);
+
+        Assert.Equal(hasOfficialBoards ? Official : null, Menu(mix));
+        Assert.Equal(hasOfficialBoards ? Official : null, Sheet(mix));
+
+        CurrentUser.SetupGet(c => c.IsLoggedIn).Returns(true);
+        CurrentUser.SetupGet(c => c.User).Returns(Owner);
+
+        Assert.Equal(Ours, Menu(mix)!.Take(2));
+        Assert.Equal(Ours, Sheet(mix)!.Take(2));
+    }
+}

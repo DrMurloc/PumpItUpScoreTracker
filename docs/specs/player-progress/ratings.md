@@ -237,6 +237,7 @@ surface MUST call one better than another, or put one above another.
 | Surface | The average | Shown when |
 |---|---|---|
 | a community's leaderboard (see CBOARD-005) | the row's PUMBILITY average score | the player holds 10 or more passes and a PUMBILITY of at least 1 |
+| the PIU Scores Leaderboards (see BOARDS-005) | the average score of the row's PUMBILITY | the player holds 10 or more passes and a PUMBILITY of at least 1 |
 | the Hardmode leaderboard (see HARDMODE-005) | the row's PUMBILITY average score | the player holds 10 or more passes and an average above zero |
 | the season recap (see RECAP-011), a board player on the official rankings (see RANKINGS-006) | the scores of the pool's charts that are worth something | the pool holds 10 or more such charts |
 
@@ -253,7 +254,7 @@ written larger than it was.
 | Figure | Where | Written as |
 |---|---|---|
 | a pool total, and each chart's value in a pool list | the PUMBILITY section's pages | two decimals |
-| a pool total, and the CO-OP Rating on a community's leaderboard | the player page, the home page's Account Stats widget (see PROGWID-004), a community's leaderboard and the Communities directory's World card | rounded to a whole number |
+| a pool total, and the CO-OP Rating on a community's leaderboard | the player page, the home page's Account Stats widget (see PROGWID-004), a community's leaderboard, the PIU Scores Leaderboards (see BOARDS-005) and the Communities directory's World card | rounded to a whole number |
 | a gain of 10 or more | wherever a gain is shown but the Discord session card (see CARD-005) | whole, cut, never rounded up |
 | a gain from 1 to under 10 | wherever a gain is shown but the Discord session card and Suggested Charts' Pumbility Push stamp, which writes every gain whole and cut (see SUGGEST-013) | one decimal, cut |
 | a gain under 1 | wherever a gain is shown but the Discord session card and the Pumbility Push stamp | two decimals, cut |

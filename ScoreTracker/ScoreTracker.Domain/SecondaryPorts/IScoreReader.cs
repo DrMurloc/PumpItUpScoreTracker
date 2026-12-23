@@ -78,6 +78,9 @@ public interface IScoreReader
     Task<IReadOnlyDictionary<Guid, LegacyScoreTotals>> GetLegacyTotals(MixEnum mix,
         IEnumerable<Guid> userIds, CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<LegacyScoreTotals>> GetEveryonesLegacyTotals(MixEnum mix,
+        CancellationToken cancellationToken = default);
+
     Task<IEnumerable<UserLegacyScore>> GetPlayerLegacyScores(MixEnum mix, IEnumerable<Guid> userIds,
         IEnumerable<Guid> chartIds, CancellationToken cancellationToken = default);
 

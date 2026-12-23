@@ -1,0 +1,46 @@
+@namespace ScoreTracker.Web.Components.Leaderboards
+@using ScoreTracker.Leaderboards.Contracts
+@using ScoreTracker.Web.Services.Theming
+@inject ShellContext Shell
+
+<MudThemeProvider Theme="@MixThemes.ThemeFor(Shell.ThemeMix)"/>
+<div class="lb-page">
+    <MudText Typo="Typo.h4">@L["PIU Scores Leaderboards"]</MudText>
+    <MudText Typo="Typo.body2" Class="olb-subtitle">@Updated</MudText>
+    <nav class="olb-section-nav" aria-label="@L["PIU Scores Leaderboards"]">
+        @foreach (var (href, name) in Pages)
+        {
+            <MudButton Href="@href" Size="Size.Small" Color="Color.Primary"
+                       Variant="@(href == Active ? Variant.Filled : Variant.Outlined)"
+                       aria-current="@(href == Active ? "page" : null)">@name</MudButton>
+        }
+    </nav>
+    <div class="pt-4">@ChildContent</div>
+    <LeaderboardsTabTitle @rendermode="RenderModes.Interactive" Page="@Pages.Single(p => p.Href == Active).Name"/>
+</div>
+
+@code {
+    public const string Rankings = "/Leaderboards/Rankings";
+
+    public const int FewPlayers = 20;
+
+    [Parameter] [EditorRequired] public string Active { get; set; } = string.Empty;
+
+    [Parameter] [EditorRequired] public LeaderboardsSummary Summary { get; set; } = null!;
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private (string Href, string Name)[] Pages => new[] { (Rankings, L["Rankings"].Value) };
+
+    private string Updated
+    {
+        get
+        {
+            var time = Summary.ReadAt.ToLocalTime().ToString("g");
+            if (Summary.Players == 1) return L["Last Updated · {0} · 1 player so far", time];
+            return Summary.Players < FewPlayers
+                ? L["Last Updated · {0} · {1} players so far", time, Summary.Players]
+                : L["Last Updated · {0} · {1} players", time, Summary.Players];
+        }
+    }
+}
