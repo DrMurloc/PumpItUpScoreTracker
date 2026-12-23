@@ -14,10 +14,10 @@ Scores checks against the official PIU site. There is no sign-up form and no sit
 method no account holds creates a private account and takes the new player to `/Setup`. A sign-in lasts 30 days in
 that browser and is renewed by later visits; signing out ends it. A page that needs a signed-in player can send a
 visitor to sign in and bring them back to it afterwards. Facebook sign-in still works at its address, but no page
-offers it. This spec says what PIU Scores sends to and keeps from each sign-in, what happens when one fails, how long
-a sign-in lasts and what ends it. How Discord, Google, Facebook and the official PIU site run their own sign-in is not
-described here; the Welcome page that shows the sign-in buttons (see WELCOME-004), the setup step (see SETUP-001),
-the sign-in methods on `/Account`, merging accounts and deleting an account have their own specs.
+offers it. This spec says what PIU Scores sends to and keeps from each sign-in, what happens when one is cancelled or
+fails, how long a sign-in lasts and what ends it. How Discord, Google, Facebook and the official PIU site run their
+own sign-in is not described here; the Welcome page that shows the sign-in buttons (see WELCOME-004), the setup step
+(see SETUP-001), the sign-in methods on `/Account`, merging accounts and deleting an account have their own specs.
 
 ## Requirements
 
@@ -41,12 +41,12 @@ sign no one in either.
 - **AND** no one is signed in
 
 ### Requirement: SIGNIN-002 A Discord, Google or Facebook sign-in, and what PIU Scores keeps from it
-Starting a Discord, Google or Facebook sign-in MUST hand the visitor to that provider, and the provider's answer MUST
-come back to `GET Login/{providerName}/Callback`, which MUST read it as the table says. An answer that carries a
-provider identity an account holds MUST sign the visitor in to that account and send them to their return address
-(see SIGNIN-008), or to the home page when there is none; one no account holds MUST create an account (see
-SIGNIN-005). A callback reached with no answer from the provider - opened directly, say - MUST be answered `400` and
-sign no one in.
+Starting a Discord, Google or Facebook sign-in MUST hand the visitor to that provider, and the provider's answer,
+unless the sign-in was cancelled or failed (see SIGNIN-013), MUST come back to `GET Login/{providerName}/Callback`,
+which MUST read it as the table says. An answer that carries a provider identity an account holds MUST sign the
+visitor in to that account and send them to their return address (see SIGNIN-008), or to the home page when there is
+none; one no account holds MUST create an account (see SIGNIN-005). A callback reached with no answer from the
+provider - opened directly, say - MUST be answered `400` and sign no one in.
 
 | The provider's answer | What PIU Scores does with it |
 |---|---|
@@ -141,10 +141,10 @@ browser was signed in to before. Signing in also forgets the language the browse
 The pages in the first table MUST send a visitor who is not signed in to `/Login` with their return address
 (`returnUrl`); every other page's sign-in link MUST go to `/Login` with none, and a visitor who follows it lands on
 the home page once signed in, or on `/Setup` when the sign-in made their account (see SIGNIN-005). A return address
-MUST be kept only when the second table keeps it, and a kept one MUST travel through every sign-in method, a failed
-PIUGAME attempt and `/Setup` (see SIGNIN-005, SIGNIN-006), and the visitor MUST land on it once signed in;
-`GET Login/PiuGame` MUST carry none to the form. A visitor who opens `/Login` or `/Welcome` while already signed in
-MUST be sent straight to its return address, or to the home page when there is none.
+MUST be kept only when the second table keeps it, and a kept one MUST travel through every sign-in method, a
+cancelled or failed attempt and `/Setup` (see SIGNIN-005, SIGNIN-006, SIGNIN-013), and the visitor MUST land on it
+once signed in; `GET Login/PiuGame` MUST carry none to the form. A visitor who opens `/Login` or `/Welcome` while
+already signed in MUST be sent straight to its return address, or to the home page when there is none.
 
 | Page | Return address it sends |
 |---|---|
@@ -220,3 +220,36 @@ its older copy until it signs in again or makes one of those saves itself.
 - **WHEN** they change their username to "StepQueen" on `/Account` on the laptop
 - **THEN** on the next page the laptop loads, the chart comment box says it posts as "StepQueen"
 - **AND** on the phone the chart comment box still says it posts as "PlayerOne"
+
+### Requirement: SIGNIN-013 A cancelled or failed Discord, Google or Facebook sign-in goes back to `/Login`
+A Discord, Google or Facebook sign-in that the visitor cancels, that the provider refuses, or that fails in any other
+way MUST send the visitor back to `/Login` with the table's message on the sign-in card (see WELCOME-004), keeping
+their return address (see SIGNIN-008) unless the provider's answer has lost it, and MUST sign no one in and create no
+account. A signed-in player who was connecting a method (see SIGNMETH-004) or proving an account (see MERGE-005) MUST
+stay signed in as they were, with nothing connected or proven, and MUST be sent on from `/Login`, with no message, to
+their return address, or to the Sign-In Methods tab when a connection carried none.
+
+| What happened | The message |
+|---|---|
+| the visitor cancelled, or the provider refused them | "You're not signed in." |
+| anything else went wrong: the provider could not be reached, say | "That sign-in didn't work. Try again." |
+
+#### Scenario: cancelling at Discord
+- **GIVEN** a visitor on `/Login?returnUrl=/CommunityTools` pressed Log In With Discord
+- **WHEN** they cancel on Discord's page
+- **THEN** they are back on `/Login`, still carrying `/CommunityTools` as their return address
+- **AND** the sign-in card says "You're not signed in."
+- **AND** no one is signed in and no account is created
+
+#### Scenario: Google cannot be reached
+- **GIVEN** a visitor on `/Login?returnUrl=/Developers` pressed Log In With Google and agreed on Google's page
+- **WHEN** PIU Scores cannot reach Google to finish the sign-in
+- **THEN** they are back on `/Login`, still carrying `/Developers` as their return address
+- **AND** the sign-in card says "That sign-in didn't work. Try again."
+- **AND** no one is signed in and no account is created
+
+#### Scenario: cancelling a connection
+- **GIVEN** PlayerOne pressed Connect Discord on the Sign-In Methods tab
+- **WHEN** they cancel on Discord's page
+- **THEN** they are back on the Sign-In Methods tab, still signed in to PlayerOne's account
+- **AND** no Discord sign-in is connected

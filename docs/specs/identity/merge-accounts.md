@@ -93,9 +93,9 @@ under "Sign in with one of that account's methods to prove it's yours"; with it,
 - **THEN** the wizard shows Prove
 
 ### Requirement: MERGE-005 A provider sign-in for the Prove step keeps the player signed in as they are
-The Prove step's Discord, Google and Facebook sign-ins MUST start at `GET Login/{providerName}/Verify` and come back
-to `GET Login/{providerName}/Verify/Callback`, and neither MUST change which account the browser is signed in to.
-Both MUST answer as the table says.
+The Prove step's Discord, Google and Facebook sign-ins MUST start at `GET Login/{providerName}/Verify` and, unless
+cancelled or failed (see SIGNIN-013), come back to `GET Login/{providerName}/Verify/Callback`, and neither MUST
+change which account the browser is signed in to. Both MUST answer as the table says.
 
 | The request | Answer |
 |---|---|

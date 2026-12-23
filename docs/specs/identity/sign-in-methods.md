@@ -67,10 +67,11 @@ is opened directly (see SIGNMETH-004).
 - **THEN** the buttons read `Connect Google`, `Connect PIUGAME` and `Merge another account`
 
 ### Requirement: SIGNMETH-004 Connecting Discord, Google or Facebook keeps the player signed in
-`GET Login/{providerName}/Link` MUST hand a signed-in player to that provider and bring its answer back to
-`GET Login/{providerName}/Link/Callback`, and the player MUST stay signed in to their own account throughout: a
-connection never signs the browser in to another account. Both addresses MUST make the checks in the table, in the
-table's order, before anything is connected, and MUST answer as it says when one fails.
+`GET Login/{providerName}/Link` MUST hand a signed-in player to that provider and, unless the connection is cancelled
+or fails (see SIGNIN-013), bring its answer back to `GET Login/{providerName}/Link/Callback`, and the player MUST
+stay signed in to their own account throughout: a connection never signs the browser in to another account. Both
+addresses MUST make the checks in the table, in the table's order, before anything is connected, and MUST answer as
+it says when one fails.
 
 | Check | When it fails |
 |---|---|
