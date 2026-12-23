@@ -66,6 +66,7 @@ entries.
 | Compete | March of Murlocs | `/MarchOfMurlocs` | everyone | a mix with March of Murlocs |
 | Compete | each highlighted tournament (see NAV-006) | that tournament's page | everyone | every mix |
 | Leaderboards, PIU Scores | Rankings | `/Leaderboards/Rankings` | everyone | every mix |
+| Leaderboards, PIU Scores | Weekly & Daily | `/Leaderboards/Challenges` | everyone | a mix with a weekly board |
 | Leaderboards, Official | This Week | `/OfficialLeaderboards` | everyone | a mix with official boards |
 | Leaderboards, Official | Rankings | `/OfficialLeaderboards/Rankings` | everyone | a mix with official boards |
 | Leaderboards, Official | Players | `/OfficialLeaderboards/Players` | everyone | a mix with official boards |

@@ -1,7 +1,7 @@
 ---
 prefix: BOARDS
 claims:
-  routes: [/Leaderboards/Rankings]
+  routes: [/Leaderboards/Rankings, /Leaderboards/Challenges]
 ---
 # PIU Scores Leaderboards - everyone who records scores here, ranked
 
@@ -18,14 +18,16 @@ PIU site are a section of their own (see OFFICIAL-001).
 
 ### Requirement: BOARDS-001 Every page of the section wears one header
 Every page of the section MUST open with the title "PIU Scores Leaderboards", the line "Last Updated · {time} · {n}
-players", and one row of the pages below, in this order, the page's own filled and the rest outlined. The time MUST be
-when the boards were last read (see BOARDS-011), and the players those the viewer finds on at least one board of the
-mix in view, with "so far" after them while there are fewer than 20. Once the page's live connection is up, the
-browser tab MUST read the page's name, then " · PIU Scores Leaderboards".
+players", and one row of the pages below, in this order, the page's own filled and the rest outlined. An older mix
+(see CATALOG-002) MUST have Rankings alone, and every other address of the section MUST send its viewer there. The
+time MUST be when the boards were last read (see BOARDS-011), and the players those the viewer finds on at least one
+board of the mix in view, with "so far" after them while there are fewer than 20. Once the page's live connection is
+up, the browser tab MUST read the page's name, then " · PIU Scores Leaderboards".
 
 | Page | Address |
 |---|---|
 | Rankings | `/Leaderboards/Rankings` |
+| Weekly & Daily | `/Leaderboards/Challenges` |
 
 #### Scenario: a young mix
 - **GIVEN** 13 public players have a row on some Rise board, and a visitor's mix in view is Rise
@@ -60,9 +62,10 @@ listed by name. A place MUST be colored as THEME-007 says, and rows marked as VI
 - **THEN** the places read 1, 2, 2 and 4
 
 ### Requirement: BOARDS-004 What each board ranks by
-Rankings MUST offer the boards the table gives for the mix in view, opening on the first, each under the line that
-says what it adds up. PUMBILITY and Hardmode MUST offer their three pools, All first. The board and the pool MUST be
-part of the address, so a link opens the same one.
+Rankings MUST offer the boards the table gives for the mix in view, opening on the first, and Weekly & Daily its own
+two, Weekly Charts (see BOARDS-016) then Daily Step (see BOARDS-017), each under the line that says what it adds up.
+PUMBILITY and Hardmode MUST offer their three pools, All first. The board and the pool MUST be part of the address, so
+a link opens the same one.
 
 | Board | On | Ranks by | Its line |
 |---|---|---|---|
@@ -97,6 +100,8 @@ nothing is known for MUST read "—".
 | Hardmode | "Playstyle"; "Held", the pool's held count as "{held} / 50"; "PUMBILITY", the stored total |
 | CO-OP | "Co-ops passed", how many co-op charts they have passed; "Completion", the share to one decimal, as "37.5%" |
 | Chart #1s | "Charts played", how many charts they have a score on; "Share", their #1s out of the charts that count, to one decimal; "#1s" |
+| Weekly Charts | "Weeks", the weeks they have a counted entry in out of the weeks the mix has had, as "{n} of {m}", those counted by the calendar from its first finished week to the live one; "Best week", what their best week adds; "PUMBILITY" |
+| Daily Step | "Days", the days they have an entry on out of the days the mix has had, as "{n} of {m}", those counted by the calendar from its first finished day to today, Limbo Days in neither; "Average", the sum shared over their days; "PUMBILITY" |
 | Net Score | "SSS / SS / S / A", how many passes they have at each; "Net Score" |
 
 #### Scenario: a PUMBILITY row
@@ -116,6 +121,8 @@ NOT stack.
 | Hardmode | "Held" |
 | CO-OP, Net Score | none |
 | Chart #1s | "Share" |
+| Weekly Charts | "Best week" |
+| Daily Step | "Average" |
 
 #### Scenario: a phone
 - **GIVEN** a visitor's screen is 390 pixels wide
@@ -153,7 +160,9 @@ and the page MUST be part of the address. When no name fits, the board MUST say 
 Above the board a signed-in viewer who has a row MUST read "#{place} of {n}", colored as the place is, with the
 board's name and "jump to your row"; pressing it MUST open the page of the board that holds the row, with the row in
 view. One who has no row MUST read "You're not on this board yet.", or on H. Doubles "You haven't scored a half-double
-yet." and on CO-OP "Pass a co-op and you'll be on this board.". A visitor who isn't signed in MUST see neither.
+yet.", on CO-OP "Pass a co-op and you'll be on this board.", on Weekly Charts "Play one of this week's charts and
+you'll be on this board." and on Daily Step, except on a Limbo Day, "Play today's chart and you'll be on this board.".
+A visitor who isn't signed in MUST see neither.
 
 #### Scenario: the row is on the second page
 - **GIVEN** PlayerTwelve is 59th of 93
@@ -161,14 +170,16 @@ yet." and on CO-OP "Pass a co-op and you'll be on this board.". A visitor who is
 - **THEN** the board shows places 51 to 93, with their row in view
 
 ### Requirement: BOARDS-010 A row opens to the player's top charts
-Each row of a PUMBILITY board and of Net Score MUST carry a button that opens the charts the table gives beneath it,
-the most valuable first, and a second press MUST close them. Choosing a chart MUST open the chart details dialog (see
-DETAILS-001).
+Each row of a board in the table MUST carry a button that opens the charts it gives beneath the row, the most valuable
+first unless it says otherwise, and a second press MUST close them. Choosing a chart MUST open the chart details
+dialog (see DETAILS-001).
 
 | Board | The charts | Each shows |
 |---|---|---|
 | PUMBILITY | the 12 most valuable charts of the pool, over the line "Their top {12} of {held}, by what each adds.", "Your" on the viewer's own row | the jacket, the difficulty, the grade and the chart's value to two decimals |
 | Net Score | the 12 records with the highest scores, one with no score last | the jacket, the difficulty, the letter grade and the score |
+| Weekly Charts | the entries counted, a line for each week, the newest four weeks first with "Show all {n} weeks" under them; each line says "Week of {date}", "live now" or "{n} played", and what the week adds | the jacket, the difficulty, the grade and the entry's value to two decimals |
+| Daily Step | the days counted, the newest 12 first with "Show all {n} days" under them | the same, and the date |
 
 #### Scenario: a full pool
 - **GIVEN** PlayerThirteen's Singles pool holds 50 charts
@@ -176,8 +187,9 @@ DETAILS-001).
 - **THEN** 12 singles open beneath it, over "Their top 12 of 50, by what each adds."
 
 ### Requirement: BOARDS-011 A board is at most a minute old
-A board MUST show every player's figure as it stood no more than 60 seconds before the page was opened. A score MUST
-therefore show at most 60 seconds after the player's ratings were worked out again (see RATING-002).
+A board MUST show every player's figure as it stood no more than 60 seconds before the page was opened, the figures
+`rebuild-leaderboards` keeps (see NUMBERS-008) as they were last worked out. A score MUST therefore show at most 60
+seconds after the player's ratings were worked out again (see RATING-002).
 
 #### Scenario: right after an import
 - **GIVEN** PlayerFourteen's PUMBILITY went from 17,801 to 17,828 at 20:00:00 UTC
@@ -238,3 +250,66 @@ that high. A broken record MUST NOT hold a #1.
 - **GIVEN** PlayerEighteen and one other public player are the only ones with a score on a Rise S24
 - **WHEN** a visitor opens the Chart #1s board
 - **THEN** that chart counts for neither
+
+### Requirement: BOARDS-016 Weekly Charts adds up the best four of each week
+On every mix with a weekly board (see WEEKLY-001), Weekly Charts MUST rank players by the sum, over every finished
+week and the live one, of their four most valuable entries of that week. An entry MUST be worth what the Combined
+monthly board gives it (see WEEKLY-014): its PUMBILITY on the mix, one with no plate priced as a Rough Game. A broken
+entry, a co-op, and an entry worth nothing MUST NOT be counted. The board MUST say "Your best 4 charts each week,
+added up. A fifth chart only counts if it beats one of them, so you don't have to play them all.".
+
+#### Scenario: a fifth chart
+- **GIVEN** PlayerNineteen's entries this week are worth 340.10, 335.00, 331.20, 328.40 and 312.00
+- **WHEN** their week is added up
+- **THEN** it adds 1,334.70
+
+#### Scenario: a quiet week doesn't carry over
+- **GIVEN** PlayerTwenty enters seven charts one week and one the next
+- **WHEN** both weeks are added up
+- **THEN** four entries of the first week count, and one of the second
+
+### Requirement: BOARDS-017 Daily Step adds up every day but Limbo Days
+On every mix with a Daily Step board (see DAILY-001), Daily Step MUST rank players by the sum of their entries on
+every finished day and today, each worth its PUMBILITY on the mix as BOARDS-016 prices one, and a broken entry worth
+nothing. A Limbo Day's entries MUST NOT be counted (see DAILY-004). The board MUST say "Every day's chart, added up.
+Limbo Days don't count, because a low pass wins those.".
+
+#### Scenario: a week with a Limbo Day
+- **GIVEN** PlayerTwentyOne has a passing entry on each of the seven days of a week
+- **WHEN** the week is added up
+- **THEN** six entries count
+
+### Requirement: BOARDS-018 What today and this week still offer you
+Above the board a signed-in viewer MUST read the line the table gives, whichever chip is picked, beside when the board
+turns, worded as its own page words it (see WEEKLY-002, DAILY-009), and a link to `/WeeklyCharts`, "Play this week →"
+or "Today's board →".
+
+| Board | The viewer | The line |
+|---|---|---|
+| Weekly Charts | has no counted entry this week | "This week: 0 of 4 counted" |
+| Weekly Charts | has one to three | "This week: {n} of 4 counted · {sum}" |
+| Weekly Charts | has four | "This week: 4 of 4 counted · {sum} · beat {lowest counted} to add more" |
+| Daily Step | has no entry today | "Today: {song} {difficulty} · you haven't played it" |
+| Daily Step | has one | "Today: {song} {difficulty} · {value}" |
+| Daily Step, on a Limbo Day (see DAILY-004) | anyone signed in | "Today is Limbo Day, so it doesn't count here." |
+
+#### Scenario: four are in
+- **GIVEN** PlayerTwentyTwo's counted entries this week are worth 340.10, 335.00, 331.20 and 328.40
+- **WHEN** they open Weekly Charts
+- **THEN** the line reads "This week: 4 of 4 counted · 1,334.70 · beat 328.40 to add more"
+
+### Requirement: BOARDS-019 The arrows say how far each player moved since Monday
+While "Everyone" is picked each row MUST show, beside its place, "▲" and the places gained or "▼" and the places lost
+since Monday, and nothing when the place is the same or the player had no figure on the board on Monday. Monday's
+places MUST be worked out over the players the board lists now, from the figures `rebuild-leaderboards` keeps each
+Monday (see NUMBERS-009). A board under any other chip, Hardmode's Official Boards and Net Score MUST NOT show them.
+
+#### Scenario: a climb
+- **GIVEN** by Monday's figures PlayerTwentyThree was 31st, and they are 27th now
+- **WHEN** a visitor opens the board on Thursday
+- **THEN** their row reads 27 with ▲4
+
+#### Scenario: somebody above goes private
+- **GIVEN** no figure has changed since Monday, and the player in first place has just made their profile private
+- **WHEN** a visitor opens the board
+- **THEN** no row shows an arrow

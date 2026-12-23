@@ -148,9 +148,9 @@ Each mix MUST have the numbers the table gives, and every other mix MUST have no
 - **THEN** they have Full Combos and no Rough Games
 
 ### Requirement: NUMBERS-008 Numbers are worked out again whole, once the player goes quiet
-A player's numbers on a mix MUST always be worked out again from everything stored for them there, never added to.
-That MUST happen when 30 seconds have passed since the last thing in the table for that player and mix, once, however
-many there were.
+A player's numbers on a mix, their Weekly Charts and Daily Step sums among them (see BOARDS-016, BOARDS-017), MUST
+always be worked out again from everything stored for them there, never added to. That MUST happen when 30 seconds
+have passed since the last thing in the table for that player and mix, once, however many there were.
 
 | What sets it off | Its rule |
 |---|---|
@@ -158,6 +158,8 @@ many there were.
 | a record is saved, changed or withdrawn | BEST-001, BEST-012 |
 | a stored session is undone | UNDO-010 |
 | "Best scores" or "Play history" is deleted | BEST-013 |
+| a Weekly Charts or Daily Step entry is saved | WEEKLY-008, DAILY-008 |
+| "Weekly & Daily Step entries" are deleted | WEEKLY-023 |
 
 #### Scenario: an import that beats nothing
 - **GIVEN** PlayerTwelve's official import keeps 12 new plays and changes no record
@@ -173,7 +175,8 @@ many there were.
 Where recurring jobs are not parked (`PreventRecurringJobs`), `rebuild-leaderboards` MUST run every day at 05:20 UTC,
 after the day's boards have turned (see WEEKLY-002, DAILY-002), and MUST work out again the numbers of every player
 with a play or a record on Phoenix, Phoenix 2, Rise or Rise Arcade. A player whose numbers can't be worked out MUST
-keep their last ones, and the rest MUST still be done.
+keep their last ones, and the rest MUST still be done. On a Monday the run MUST then keep every figure a board with
+arrows ranks by, in place of the Monday's before (see BOARDS-019).
 
 #### Scenario: a song's length is corrected
 - **GIVEN** a song PlayerFourteen has passed ten times has its length corrected from 1:50 to 2:00
