@@ -251,7 +251,7 @@ public sealed class E2ESeedData
         var world = Guid.NewGuid();
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
         await context.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO [scores].[Community] ([Id], [Name], [OwningUserId], [PrivacyType], [IsRegional], [DefaultAdminPermissions]) VALUES ({world}, {"World"}, {Guid.Empty}, {"Public"}, {true}, {0})",
+            $"INSERT INTO [scores].[Community] ([Id], [Name], [OwningUserId], [PrivacyType], [IsRegional], [DefaultAdminPermissions]) VALUES ({world}, {"World"}, {Guid.Empty}, {"Public"}, {false}, {0})",
             cancellationToken);
         foreach (var member in members)
             await context.Database.ExecuteSqlInterpolatedAsync(
