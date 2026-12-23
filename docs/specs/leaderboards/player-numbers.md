@@ -28,7 +28,7 @@ A play MUST be a kept play (see HISTORY-001) that the table lets count, on a cha
 | an official import, from the recent plays | yes |
 | an official import, from the best list, kept at its card's date | yes |
 | an official import, from the best list, kept at the time it was saved, because its card has no date (see BEST-011) or a different play already holds that time (see HISTORY-002) | no |
-| `POST api/v2/players/me/plays` | yes |
+| `POST api/v2/players/me/plays` | yes, but not what the PIU Scores Watcher read off Rise's song list (`watcher-songlist`), which has only the time it was read |
 | the Record Score form, `POST api/phoenixScores` or a spreadsheet upload | no |
 
 #### Scenario: a first Phoenix import
@@ -75,7 +75,8 @@ A player's numbers MUST be kept for each mix apart, each counting what the table
 Time Played MUST add the whole length of its song for a play that reached the last note, passed or not. For a stage
 break it MUST add the share of that length that the play's judged notes are of the chart's note count on the mix,
 never more than all of it. A stage break with no judgments or on a chart with no note count, and any play of a song
-with no length, MUST add nothing.
+with no length, MUST add nothing. A broken play from before 2026-08-17 whose judged notes fall short of the chart's
+note count MUST count as a stage break.
 
 #### Scenario: halfway
 - **GIVEN** a song lasts two minutes, and its D23 has 1,000 notes on Phoenix 2
@@ -108,7 +109,8 @@ The streak MUST be the most plays in a row, by the time they were played, at the
 PSCALC-002), SSS on Rise and SSS+ on the other mixes, counted over the plays made on or after 2026-07-30, those with
 judgments and the stage breaks, on charts of level 10 and above. A play at a lower grade, a broken run and a stage
 break MUST end it. A play of a co-op, of a chart below level 10, and of a Limbo Day's chart on that day (see
-DAILY-004) MUST neither count nor end it.
+DAILY-004) MUST neither count nor end it. A past Limbo Day's chart is known from its finished board, so on one
+nobody passed, the day's chart counts like any other.
 
 #### Scenario: Limbo in the middle
 - **GIVEN** PlayerEight makes 12 plays at SSS+ in a row, then on Limbo Day a passing 310,000 on the day's S12, then three more plays at SSS+
@@ -151,7 +153,9 @@ Each mix MUST have the numbers the table gives, and every other mix MUST have no
 ### Requirement: NUMBERS-008 Numbers are worked out again whole, once the player goes quiet
 A player's numbers on a mix, their Weekly Charts and Daily Step sums among them (see BOARDS-016, BOARDS-017), MUST
 always be worked out again from everything stored for them there, never added to. That MUST happen when 30 seconds
-have passed since the last thing in the table for that player and mix, once, however many there were.
+have passed since the last thing in the table for that player and mix, once, however many there were. Chart #1s
+and Best Chart Placement MUST be worked out for everyone on the mix at once, after any one player's numbers. A
+profile going private or public changes them from the next time that happens.
 
 | What sets it off | Its rule |
 |---|---|
@@ -175,9 +179,10 @@ have passed since the last thing in the table for that player and mix, once, how
 ### Requirement: NUMBERS-009 `rebuild-leaderboards` works everyone out again every night
 Where recurring jobs are not parked (`PreventRecurringJobs`), `rebuild-leaderboards` MUST run every day at 05:20 UTC,
 after the day's boards have turned (see WEEKLY-002, DAILY-002), and MUST work out again the numbers of every player
-with a play or a record on Phoenix, Phoenix 2, Rise or Rise Arcade. A player whose numbers can't be worked out MUST
-keep their last ones, and the rest MUST still be done. On a Monday the run MUST then keep every figure a board with
-arrows ranks by, in place of the Monday's before (see BOARDS-019).
+with a play, a record, a weekly or Daily Step entry, or a number already kept, on Phoenix, Phoenix 2, Rise or Rise
+Arcade. A player whose numbers can't be worked out MUST keep their last ones, and the rest MUST still be done. On a
+Monday the run MUST then keep every figure a board with arrows ranks by, in place of the Monday's before (see
+BOARDS-019); a missed Monday MUST be made up by the next run, once a first Monday has been kept.
 
 #### Scenario: a song's length is corrected
 - **GIVEN** a song PlayerFourteen has passed ten times has its length corrected from 1:50 to 2:00
@@ -188,9 +193,10 @@ arrows ranks by, in place of the Monday's before (see BOARDS-019).
 `/Leaderboards/Numbers`, a page of the PIU Scores Leaderboards (see BOARDS-001), MUST show a card for each number the
 mix in view has (see NUMBERS-007), in the table's groups and order, under "Counted from every play that reaches PIU
 Scores. + means at least that many, ≈ means about." with "How it's counted →". A card MUST show the number's first
-three players and then, for a signed-in viewer who isn't one of them, their own row under the dotted line a weekly
-chart's card draws (see WEEKLY-010), and MUST open the number's board (see NUMBERS-011). A signed-in viewer MUST also
-find "All of yours on one page →", which opens their own player page.
+three players and then, for a signed-in viewer who isn't one of them, their own row, under a dotted line like a
+weekly card's (see WEEKLY-010) that counts every row between, players tied with them included, and MUST open the
+number's board (see NUMBERS-011). A signed-in viewer MUST also find "All of yours on one page →", which opens their
+own player page.
 
 | Group | Its numbers, in order |
 |---|---|
@@ -245,7 +251,7 @@ column does. On a mix with an official site Arrows Pressed, Perfects and Bads MU
 that came with judgments can be counted." instead, or, to a signed-in viewer whose Plays there didn't all come with
 judgments, "At least this many. {n} of your {m} plays came with judgments.", {m} being their Plays and {n} how many of
 those have judgments. Arrows Pressed MUST end that line with "; the other {k} would add about {x}.", {x} being their
-own arrows per judged play over those {k}, to the nearest thousand.
+own arrows per judged play over those {k}, to the nearest thousand; that clause MUST be left out when {x} would be 0.
 
 | How sure | The numbers | Its sign | On its board |
 |---|---|---|---|
@@ -263,7 +269,8 @@ own arrows per judged play over those {k}, to the nearest thousand.
 each: the viewer's own PUMBILITY, Arrows Pressed and estimate of steps when they have all three, and "16,420",
 "245,300+" and "≈ 131,000" for anyone else. Then "Each Number" MUST list every board and number of the mix in view,
 under "Exact", "At least" and "About", with what it counts, since when, and what it misses. Since MUST read as the
-table says. On Phoenix the plays' line MUST add, to what it misses, "and scores PIUGAME gives no date for".
+table says. On Phoenix the plays' line MUST read, for what it misses, "Plays beyond your last 50 when you import,
+walk-offs, and scores PIUGAME gives no date for.".
 
 | What is counted from | Since, on a mix with an official site | Since, on Rise and Rise Arcade |
 |---|---|---|
@@ -286,7 +293,7 @@ isn't signed in MUST NOT see the section.
 
 | Mix | It says | And |
 |---|---|---|
-| with an official site | "Import at least once every 50 plays. PIUGAME only lists your last 50, so older ones are gone by the next import." with a link to Import Scores | "{n} of your imports arrived with all 50 plays new, so a few plays before them are probably missing.", when any did: an import that kept 50 or more judged plays of theirs |
+| with an official site | "Import at least once every 50 plays. PIUGAME only lists your last 50, so older ones are gone by the next import." with a link to Import Scores | "{n} of your imports arrived with all 50 plays new, so a few plays before them are probably missing.", when any did: an import that kept 50 or more judged plays of theirs made on or after 2026-07-17 |
 | Rise, Rise Arcade | "Keep the PIU Scores Watcher open while you play. It sends every play with its judgments." with a link to Community Tools | "Scores you type or upload count on every board, but they bring no plays, so they add nothing here." |
 
 #### Scenario: a full import
@@ -296,16 +303,17 @@ isn't signed in MUST NOT see the section.
 
 ### Requirement: NUMBERS-015 The charts and the day a player's page names
 With a player's numbers (see NUMBERS-008) PIU Scores MUST keep the facts the table gives for the mix, each naming its
-chart, or its day. A fact with nothing to name MUST NOT be kept, and a fact MUST NOT have a board of its own.
+chart, or its day. A fact with nothing to name MUST NOT be kept, and a fact MUST NOT have a board of its own. A tie
+the table doesn't settle goes to the later one.
 
 | Fact | On | What it names | Its figure |
 |---|---|---|---|
 | Most Played Chart | every mix | the chart with the most plays | how many |
-| Rarest Pass | Phoenix, Phoenix 2 | of the charts they have passed, the one the fewest public players have, the higher level on a tie | how many have |
-| Best Chart Placement | Rise | the chart they place best on among public players' records, the one with more players on a tie | the place, and of how many |
-| Pad and Keyboard | Rise Arcade | the chart where their record is furthest above their own Phoenix 2 record | the points |
+| Rarest Pass | Phoenix, Phoenix 2 | of the charts they have passed, the one the fewest public players have, the higher level on a tie | how many have, the player counted in |
+| Best Chart Placement | Rise | of their passes, the chart they place best on among public players' records, the one with more players on a tie, then the higher level | the place, and of how many |
+| Pad and Keyboard | Rise Arcade | the chart where their record is furthest above their own Phoenix 2 record, a broken one included; a broken record of theirs is never above a pass | the points |
 | Closest Call | every mix | the record that is a pass and fewest points short of the next letter grade (see PSCALC-002) | the points, and the grade |
-| Biggest Jump | every mix | the play that beat the pass it replaced as their record by the most points | the points |
+| Biggest Jump | every mix | the play that beat the best pass they had before it by the most points | the points |
 | Biggest Day | every mix | the day with the most plays, days running as in NUMBERS-002 | how many |
 
 #### Scenario: a near miss

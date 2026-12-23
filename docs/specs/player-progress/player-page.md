@@ -278,11 +278,11 @@ board, and every mix without PUMBILITY, MUST have no card.
 
 ### Requirement: PLAYER-016 In Numbers tells how the player plays
 The card MUST show the player's numbers on the mix in view, each with its sign (see NUMBERS-012) and "#{place} of {n}"
-on its board, and opening it (see NUMBERS-011), then the charts and the day of NUMBERS-015: Arrows Pressed, Time
-Played and Plays first and largest, each over the line the table gives, then the mix's other numbers but Most Tries,
-which MUST stand with its chart among the facts. A chart MUST open the chart details dialog (see DETAILS-001), and the
-day the player's Sessions page. A signed-in viewer on someone else's page MUST read their own figure beside each
-number, as "you {figure}". The card MUST carry "How it's counted →".
+on its board, or "Not on it yet" when it is zero, and opening it (see NUMBERS-011), then the charts and the day of
+NUMBERS-015: Arrows Pressed, Time Played and Plays first and largest, each over the line the table gives, then the
+mix's other numbers but Most Tries, which MUST stand with its chart among the facts. A chart MUST open the chart
+details dialog (see DETAILS-001), and the day the player's Sessions page. A signed-in viewer on someone else's page
+MUST read their own figure beside each number, as "you {figure}". The card MUST carry "How it's counted →".
 
 | Number | The line under it |
 |---|---|

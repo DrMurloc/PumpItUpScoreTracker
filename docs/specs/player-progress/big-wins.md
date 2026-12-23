@@ -158,7 +158,7 @@ one gem MUST NOT be one, and no other mix MUST yield a Hardmode big win.
 
 | Big win | When | What it keeps |
 |---|---|---|
-| Hardmode board | the player's place on the Hardmode board is 10 or better | the place and the combined Hardmode pool |
+| Hardmode board | the player's place among the public players' Hardmode totals and their own is 10 or better | the place and the combined Hardmode pool |
 | Hardmode title | the combined Hardmode pool crossed one of the [P.B] rungs (see TITLE-004) | the highest rung crossed and the combined Hardmode pool |
 
 #### Scenario: Hardmode switched off

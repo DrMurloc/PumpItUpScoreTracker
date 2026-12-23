@@ -87,7 +87,7 @@ only as the table says; the Hardmode board (see BOARDS-004) and every place on i
 - **GIVEN** PlayerFour's only qualifying pass was taken back after their last capture, and their stored All total is 820.00
 - **WHEN** the week's Hardmode charts are rebuilt
 - **THEN** PlayerFour's stored All total is 0
-- **AND** they are no longer on the PIU Scores leaderboard
+- **AND** they are no longer on the Hardmode board
 
 ### Requirement: HARDMODE-006 The standing line says where the viewer stands
 The tab MUST read "#{place} of {field}" and "PIU Scores · {pool} · {held} of 50 held", the place and the field being
@@ -258,7 +258,7 @@ sessions and Discord cards. Your Hardmode scores are counted either way.", with 
 | holds none | the week's qualifying chart count, "charts qualify this week"; the number of rows their Hardmode · All board lists, "players on the board" |
 
 #### Scenario: an owner on the board
-- **GIVEN** PlayerTwenty has Hardmode off, a stored All total of 3,412.75 over 18 charts, and stands in place 57 of 240 on their All leaderboard
+- **GIVEN** PlayerTwenty has Hardmode off, a stored All total of 3,412.75 over 18 charts, and stands in place 57 of 240 on their Hardmode · All board
 - **WHEN** they open their own Sessions page on Phoenix 2
 - **THEN** the banner reads 3,413 Hardmode PUMBILITY, 18 of 50 charts held, and place 57 of 240 on the board
 

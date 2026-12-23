@@ -254,7 +254,7 @@ recorded.
 | Title completed ("Title") | a batch completed a title (HILITE-021), or an official import that changed no score reported a title with no requirement the player did not hold (see TITLE-014) | the title |
 | Title progress (no chip; drawn as a progress bar) | HILITE-021 | the title, its percent before and after, and its level or pool with the current and required amounts |
 | the three Folder Lamps, every chart passed, at a grade, at a plate ("Folder Lamp"); Folder milestone ("Folder") | as FOLDER-009 and FOLDER-010 say | the folder, and the grade, plate or folder level reached |
-| Hardmode, Hardmode Singles, Hardmode Doubles ("Hardmode") | that Hardmode pool rose and was stored (see HARDMODE-004) | the pool before and after, and the place on the Hardmode leaderboard and its field when the pool ranks |
+| Hardmode, Hardmode Singles, Hardmode Doubles ("Hardmode") | that Hardmode pool rose and was stored (see HARDMODE-004) | the pool before and after, and, when the pool ranks, its place among the public players' and the player's own, and how many those are |
 | Weekly placement (no session shows it, HILITE-018) | HILITE-017 | the place, the song and the chart's difficulty |
 
 #### Scenario: an import's milestones
