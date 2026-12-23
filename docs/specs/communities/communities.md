@@ -68,11 +68,11 @@ show its country's flag beside its name.
 - **THEN** Sample Club's card shows no range
 
 ### Requirement: CMTY-003 The World card
-The World card MUST be headed "World" with "Everyone who has gone public", and MUST show "Members" with World's
-count, counted as CMTY-002 counts, 0 while the directory does not list World, its competitive range when it has one,
-and, while World is listed, "Rankings". For a signed-in player whose PUMBILITY is above 0 on the mix CMTY-002 reads,
-it MUST also show "Your PUMBILITY" as a whole number, and for a signed-in player whose sign-in carries a private
-profile (see SIGNIN-012) it MUST offer "Join by going public", which opens `/Account`.
+The World card MUST be headed "World" with "Everyone who has gone public", and MUST show "Members" with World's count,
+counted as CMTY-002 counts, 0 while the directory does not list World, its competitive range when it has one, and,
+while World is listed, "Rankings", which opens `/Leaderboards/Rankings`. For a signed-in player whose PUMBILITY is
+above 0 on the mix CMTY-002 reads, it MUST also show "Your PUMBILITY" as a whole number, and for a signed-in player
+whose sign-in carries a private profile (see SIGNIN-012) it MUST offer "Join by going public", which opens `/Account`.
 
 #### Scenario: a private player is shown the way in
 - **GIVEN** PlayerTwo is signed in, and their sign-in carries a private profile

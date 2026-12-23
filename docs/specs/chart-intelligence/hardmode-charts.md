@@ -144,8 +144,8 @@ most-held charts MUST feed the difficulty glow alone: nothing is priced against 
 A rebuild that has anything to count (see HMLIST-008) MUST replace the mix's Hardmode charts and most-held charts
 together, both or neither, so the two ends always come from the same count, and only then publish
 `HardmodeChartsRebuiltEvent`, carrying the mix, how many Hardmode charts it wrote and how many voting pools it
-counted. That event MUST reprice every Hardmode pool against the new list (see HARDMODE-004, HARDMODE-007). Each
-listed chart MUST keep what the table names, which the Hardmode tab reads (see HARDMODE-012, HARDMODE-013).
+counted. That event MUST reprice every Hardmode pool against the new list (see HARDMODE-004, BOARDS-013). Each listed
+chart MUST keep what the table names, which the Hardmode tab reads (see HARDMODE-012, HARDMODE-013).
 
 | Kept for each chart | What it is |
 |---|---|
