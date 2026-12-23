@@ -2,8 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using Bunit;
+using Bunit.TestDoubles;
 using MediatR;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using ScoreTracker.Communities.Contracts;
@@ -70,6 +73,42 @@ public sealed class CommunitiesDirectoryPageTests : ComponentTestBase
         new(Name.From(name), privacy, members, regional, Guid.NewGuid());
 
     private IRenderedComponent<CommunitiesPage> Render() => RenderComponent<CommunitiesPage>();
+
+    [Theory]
+    [InlineData(FeatureState.Live, "/Leaderboards/Rankings", true)]
+    [InlineData(FeatureState.SemiDark, "/Community/Leaderboard?CommunityName=World", false)]
+    [InlineData(FeatureState.Dark, "/Community/Leaderboard?CommunityName=World", false)]
+    [Trait("Verifies", "CMTY-003")]
+    public async Task WorldsRankingsAreTheSectionsForWhoeverItIsOnFor(FeatureState state, string address, bool fullLoad)
+    {
+        Toggles.Set(FeatureToggle.Leaderboards, state);
+        GivenPublicCommunities(Overview("World", members: 1066));
+
+        await Render().Find(".communities-world button").ClickAsync(new MouseEventArgs());
+
+        var opened = Assert.Single(Services.GetRequiredService<FakeNavigationManager>().History);
+        Assert.Equal((address, fullLoad), (opened.Uri, opened.Options.ForceLoad));
+    }
+
+    [Theory]
+    [InlineData(".communities-your button", "Mine")]
+    [InlineData(".communities-explore button", "Storm Crew")]
+    [InlineData(".communities-regions button", "Spain")]
+    [InlineData(".communities-region-row .mud-link", "Korea")]
+    [Trait("Verifies", "CMTY-002")]
+    public async Task EveryOtherCardKeepsItsCommunitysOwnRankings(string control, string community)
+    {
+        Toggles.Set(FeatureToggle.Leaderboards, FeatureState.Live);
+        GivenLoggedIn();
+        GivenPublicCommunities(Overview("World"), Overview("Spain", regional: true), Overview("Korea", regional: true),
+            Overview("Mine"), Overview("Storm Crew"));
+        GivenMyCommunities(Overview("Mine"));
+
+        await Render().Find(control).ClickAsync(new MouseEventArgs());
+
+        var opened = Assert.Single(Services.GetRequiredService<FakeNavigationManager>().History);
+        Assert.Equal($"/Community/Leaderboard?CommunityName={community.Replace(' ', '+')}", opened.Uri);
+    }
 
     [Fact]
     [Trait("Verifies", "CMTY-001")]
