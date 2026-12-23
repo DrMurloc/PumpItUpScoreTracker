@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text;
 using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using ScoreTracker.SharedKernel.Enums;
@@ -382,5 +383,50 @@ public sealed class LeaderboardsTests : IAsyncLifetime
             await _page.GotoAsync(address);
             Assert.Equal(width, await _page.EvaluateAsync<int>("document.documentElement.scrollWidth"));
         }
+    }
+
+    [Theory]
+    [InlineData(1180, 844)]
+    [InlineData(390, 844)]
+    [Trait("Verifies", "PLAYER-015")]
+    [Trait("Verifies", "PLAYER-016")]
+    public async Task APrivatePlayersPageShowsYouTheirPlacesAndOnlyThemTheirNumbers(int width, int height)
+    {
+        await _fixture.Seed.SeedToggleAsync("Leaderboards", "Live");
+        await _page.SetViewportSizeAsync(width, height);
+        var hidden = await _fixture.Seed.SeedUserAsync("HiddenOne", isPublic: false);
+        await _fixture.Seed.SeedRatingsAsync(MixEnum.Phoenix, hidden, 20_000);
+        await _fixture.Seed.SeedRivalAsync(_players[0], hidden);
+        await _fixture.Seed.SeedNumberAsync(hidden, "Plays", 31_104, 31_104);
+        await _fixture.Seed.SeedNumberAsync(hidden, "MostPlayedChart", 27_381, 27_381, chartId: _chartId);
+        var received = new List<string>();
+        _page.WebSocket += (_, socket) => socket.FrameReceived += (_, frame) =>
+            received.Add(frame.Text ?? Encoding.UTF8.GetString(frame.Binary ?? Array.Empty<byte>()));
+
+        async Task Open()
+        {
+            await _page.GotoAsync($"/Player/{hidden}");
+            await Expect(_page.Locator("[data-testid=player-boards] .cmp-tile-num").First).ToHaveTextAsync("#1",
+                new LocatorAssertionsToHaveTextOptions { Timeout = 60_000 });
+            Assert.Equal(width, await _page.EvaluateAsync<int>("document.documentElement.scrollWidth"));
+        }
+
+        bool Sent(string figure) => received.Any(frame => frame.Contains(figure, StringComparison.Ordinal));
+
+        await SignInAs(_players[0]);
+        await Open();
+        await Expect(_page.GetByText("Folder Completion")).ToBeVisibleAsync();
+        await Expect(_page.Locator("[data-testid=player-numbers]")).ToHaveCountAsync(0);
+        Assert.True(Sent("20,000"));
+        Assert.False(Sent("31,104"));
+        Assert.False(Sent("27,381"));
+
+        await SignInAs(hidden);
+        await Open();
+        await Expect(_page.Locator("[data-testid=player-numbers]")).ToContainTextAsync("31,104+");
+        Assert.True(Sent("31,104"));
+        await _page.Locator("button.lb-moment").ClickAsync();
+        await Expect(_page.Locator(".chart-details-dialog")).ToContainTextAsync("Napalm",
+            new LocatorAssertionsToContainTextOptions { Timeout = 30_000 });
     }
 }
