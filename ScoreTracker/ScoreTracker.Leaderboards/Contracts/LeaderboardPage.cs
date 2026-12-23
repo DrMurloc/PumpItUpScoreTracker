@@ -31,6 +31,10 @@ public sealed record LeaderboardPage(
 {
     public const int Size = 50;
 
+    public IReadOnlyList<LeaderboardKind> Numbers { get; init; } = Array.Empty<LeaderboardKind>();
+
+    public PlayerFigures? Yours { get; init; }
+
     public static int PageOf(int index)
     {
         return index / Size + 1;

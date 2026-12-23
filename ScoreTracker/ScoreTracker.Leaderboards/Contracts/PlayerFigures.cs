@@ -63,4 +63,6 @@ public sealed record PlayerFigures
     public double DailyStepAverage { get; init; }
 
     public LegacyScoreTotals? Legacy { get; init; }
+
+    public NumberFigures? Numbers { get; init; }
 }

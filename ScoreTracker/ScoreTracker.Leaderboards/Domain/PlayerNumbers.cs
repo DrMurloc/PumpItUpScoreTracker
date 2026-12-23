@@ -9,6 +9,8 @@ namespace ScoreTracker.Leaderboards.Domain;
 
 internal static class PlayerNumbers
 {
+    private const int PlaysTheOfficialSiteLists = 50;
+
     public static IReadOnlyList<PlayerNumber> WorkOut(StoredScores stored, ChallengeEntries entries, MixFacts mix)
     {
         if (stored is { Records.Count: 0, Plays.Count: 0, EarlierJudgedPlays.Count: 0 }
@@ -17,6 +19,7 @@ internal static class PlayerNumbers
 
         return FromJudgments(stored, mix)
             .Concat(FromPlays(stored.Plays, mix))
+            .Append(FullImports(stored))
             .Append(MostTries(stored))
             .Concat(LongestStreak(stored.Plays, mix))
             .Concat(FromRecords(stored.Records, mix))
@@ -72,6 +75,17 @@ internal static class PlayerNumbers
         yield return HowMany(PlayerNumberKind.StageBreaks, plays.Count(p => p.IsStageBroken));
         yield return HowMany(PlayerNumberKind.RoughGames,
             plays.Count(p => p is { IsBroken: false, Plate: PhoenixPlate.RoughGame }));
+    }
+
+    private static PlayerNumber FullImports(StoredScores stored)
+    {
+        return new PlayerNumber(PlayerNumberKind.FullImports, stored.EarlierJudgedPlays.Concat(stored.Plays)
+            .Where(p => p is
+            {
+                Source: ScoreJournalEntry.OfficialImportSource, SessionId: not null, Judgements: not null
+            })
+            .GroupBy(p => p.SessionId)
+            .Count(import => import.Count() >= PlaysTheOfficialSiteLists));
     }
 
     private static PlayerNumber HowMany(PlayerNumberKind kind, int plays)

@@ -4,6 +4,7 @@ using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Leaderboards.Contracts;
 using ScoreTracker.Leaderboards.Contracts.Queries;
 using ScoreTracker.Leaderboards.Domain;
+using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Leaderboards.Application;
@@ -12,8 +13,11 @@ internal sealed class LeaderboardHandler(
         MixStandingsReader standings,
         IPlayerVisibilityReader visibility,
         ICurrentUserAccessor currentUser)
-    : IRequestHandler<GetLeaderboardQuery, LeaderboardPage>
+    : IRequestHandler<GetLeaderboardQuery, LeaderboardPage>,
+        IRequestHandler<GetNumberCardsQuery, NumberCards>
 {
+    private const int PlayersOnACard = 3;
+
     public async Task<LeaderboardPage> Handle(GetLeaderboardQuery request, CancellationToken cancellationToken)
     {
         var viewer = currentUser.IsLoggedIn ? currentUser.User : null;
@@ -22,7 +26,8 @@ internal sealed class LeaderboardHandler(
         var seen = mix.SeenBy(audience);
 
         var boards = LeaderboardKinds.On(request.Mix, mix);
-        var board = request.Board is { } asked && boards.Contains(asked) ? asked : boards[0];
+        var numbers = LeaderboardKinds.NumbersOn(request.Mix);
+        var board = request.Board is { } asked && boards.Concat(numbers).Contains(asked) ? asked : boards[0];
         var filter = OfferedTo(viewer, audience, request.Filter);
         var ranked = board.Rank(seen.Where(p => Keeps(filter, viewer, p)));
         if (filter != LeaderboardFilter.Everyone)
@@ -30,9 +35,37 @@ internal sealed class LeaderboardHandler(
 
         var found = FoundRows<LeaderboardRow>.In(ranked, r => r.Player.Name, request.Find, request.Page);
         return new LeaderboardPage(
-            new LeaderboardsSummary(mix.ReadAt, seen.Count(p => boards.Any(b => b.FigureOf(p.Figures) > 0))),
+            SummaryOf(request.Mix, mix, seen),
             boards, board, filter, found.Rows, ranked.Count, found.Page, found.Pages, StandingIn(ranked),
-            viewer?.Country, audience.Communities, mix.SoFar);
+            viewer?.Country, audience.Communities, mix.SoFar)
+        {
+            Numbers = numbers,
+            Yours = seen.FirstOrDefault(p => p.Seen.IsYou)?.Figures
+        };
+    }
+
+    public async Task<NumberCards> Handle(GetNumberCardsQuery request, CancellationToken cancellationToken)
+    {
+        var audience = await visibility.GetAudience(currentUser.IsLoggedIn ? currentUser.User.Id : null,
+            cancellationToken);
+        var mix = await standings.Read(request.Mix, cancellationToken);
+        var seen = mix.SeenBy(audience);
+        return new NumberCards(SummaryOf(request.Mix, mix, seen),
+            LeaderboardKinds.NumbersOn(request.Mix).Select(number => CardOf(number, number.Rank(seen))).ToArray());
+    }
+
+    private static LeaderboardsSummary SummaryOf(MixEnum mix, MixStandings standings, IReadOnlyList<SeenPlayer> seen)
+    {
+        var boards = LeaderboardKinds.On(mix, standings).Concat(LeaderboardKinds.NumbersOn(mix)).ToArray();
+        return new LeaderboardsSummary(standings.ReadAt, seen.Count(p => boards.Any(b => b.FigureOf(p.Figures) > 0)));
+    }
+
+    private static NumberCard CardOf(LeaderboardKind number, IReadOnlyList<LeaderboardRow> ranked)
+    {
+        var further = ranked.Skip(PlayersOnACard).ToArray();
+        var leftOut = Array.FindIndex(further, r => r.Seen.IsYou);
+        return new NumberCard(number, ranked.Take(PlayersOnACard).ToArray(), Math.Max(0, leftOut),
+            leftOut < 0 ? null : further[leftOut]);
     }
 
     private static LeaderboardFilter OfferedTo(User? viewer, PlayerAudience audience, LeaderboardFilter? asked)

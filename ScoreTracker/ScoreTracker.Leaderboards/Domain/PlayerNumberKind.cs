@@ -12,6 +12,7 @@ internal enum PlayerNumberKind
     TimePlayed,
     Plays,
     JudgedPlays,
+    FullImports,
     DaysPlayed,
     StageBreaks,
     RoughGames,
@@ -36,7 +37,8 @@ internal static class PlayerNumberKinds
     {
         return mix.HasPumbility() && kind switch
         {
-            PlayerNumberKind.RoughGames or PlayerNumberKind.StageBreaks => mix.HasOfficialSite(),
+            PlayerNumberKind.RoughGames or PlayerNumberKind.StageBreaks or PlayerNumberKind.FullImports =>
+                mix.HasOfficialSite(),
             PlayerNumberKind.Misses => !mix.HasOfficialSite(),
             PlayerNumberKind.FullCombos => MixProfiles.For(mix).Awards == AwardSet.RiseMarks,
             PlayerNumberKind.CoOpPasses => MixProfiles.For(mix).ChartTypes.Contains(ChartType.CoOp),

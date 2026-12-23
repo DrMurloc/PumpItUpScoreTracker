@@ -73,7 +73,51 @@ internal static class PlayerFiguresOf
             BestWeek = ValueOf(PlayerNumberKind.BestWeek),
             DailyStep = ValueOf(PlayerNumberKind.DailyStep),
             DaysCounted = days,
-            DailyStepAverage = days > 0 ? ValueOf(PlayerNumberKind.DailyStep) / days : 0
+            DailyStepAverage = days > 0 ? ValueOf(PlayerNumberKind.DailyStep) / days : 0,
+            Numbers = Numbers(counted)
+        };
+    }
+
+    private static NumberFigures Numbers(IReadOnlyDictionary<PlayerNumberKind, PlayerNumber> counted)
+    {
+        double ValueOf(PlayerNumberKind kind) => counted.GetValueOrDefault(kind)?.Value ?? 0;
+
+        var arrows = ValueOf(PlayerNumberKind.ArrowsPressed);
+        var judged = counted.GetValueOrDefault(PlayerNumberKind.ArrowsPressed)?.Count ?? 0;
+        var seconds = ValueOf(PlayerNumberKind.TimePlayed);
+        var plays = ValueOf(PlayerNumberKind.Plays);
+        var days = ValueOf(PlayerNumberKind.DaysPlayed);
+        var withJudgments = ValueOf(PlayerNumberKind.JudgedPlays);
+        return new NumberFigures
+        {
+            ArrowsPressed = arrows,
+            Steps = ValueOf(PlayerNumberKind.Steps),
+            Perfects = ValueOf(PlayerNumberKind.Perfects),
+            PerfectsShare = PercentOf(arrows, ValueOf(PlayerNumberKind.Perfects)),
+            Bads = ValueOf(PlayerNumberKind.Bads),
+            BadsPerPlay = PerEach(judged, ValueOf(PlayerNumberKind.Bads)),
+            Misses = ValueOf(PlayerNumberKind.Misses),
+            MissesPerPlay = PerEach(judged, ValueOf(PlayerNumberKind.Misses)),
+            TimePlayed = TimeSpan.FromSeconds(seconds),
+            TimePerDay = TimeSpan.FromSeconds(PerEach(days, seconds)),
+            Plays = (int)plays,
+            PlaysPerDay = PerEach(days, plays),
+            PlaysWithJudgments = (int)withJudgments,
+            PlaysWithoutJudgments = (int)(plays - withJudgments),
+            ArrowsWithoutJudgments = PerEach(judged, arrows) * (plays - withJudgments),
+            FullImports = (int)ValueOf(PlayerNumberKind.FullImports),
+            DaysPlayed = (int)days,
+            StageBreaks = (int)ValueOf(PlayerNumberKind.StageBreaks),
+            StageBreaksShare = PercentOf(plays, ValueOf(PlayerNumberKind.StageBreaks)),
+            RoughGames = (int)ValueOf(PlayerNumberKind.RoughGames),
+            RoughGamesShare = PercentOf(plays, ValueOf(PlayerNumberKind.RoughGames)),
+            MostTries = (int)ValueOf(PlayerNumberKind.MostTries),
+            MostTriesChartId = counted.GetValueOrDefault(PlayerNumberKind.MostTries)?.ChartId,
+            LongestStreak = (int)ValueOf(PlayerNumberKind.LongestStreak),
+            StreakLowestLevel = (int)ValueOf(PlayerNumberKind.StreakLowestLevel),
+            StreakHighestLevel = (int)ValueOf(PlayerNumberKind.StreakHighestLevel),
+            PerfectGames = (int)ValueOf(PlayerNumberKind.PerfectGames),
+            FullCombos = (int)ValueOf(PlayerNumberKind.FullCombos)
         };
     }
 
@@ -87,5 +131,10 @@ internal static class PlayerFiguresOf
     private static double PercentOf(double whole, double part)
     {
         return whole > 0 ? 100 * part / whole : 0;
+    }
+
+    private static double PerEach(double count, double value)
+    {
+        return count > 0 ? value / count : 0;
     }
 }

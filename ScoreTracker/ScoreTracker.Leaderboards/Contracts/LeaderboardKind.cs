@@ -13,5 +13,19 @@ public enum LeaderboardKind
     ChartFirsts,
     WeeklyCharts,
     DailyStep,
-    NetScore
+    NetScore,
+    ArrowsPressed,
+    TimePlayed,
+    Plays,
+    DaysPlayed,
+    Perfects,
+    LongestStreak,
+    PerfectGames,
+    ChartsPassed,
+    FullCombos,
+    Bads,
+    Misses,
+    RoughGames,
+    StageBreaks,
+    MostTries
 }

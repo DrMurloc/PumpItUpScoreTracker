@@ -92,14 +92,14 @@ public sealed class LeaderboardHandlerTests
         if (country != null) user = user.WithCountry(country);
         var player = user.Build();
         _players.Add(player);
-        var row = new PlayerStatsRecordBuilder().WithUserId(player.Id).WithPumbility(pumbility);
+        var row = new PlayerStatsRecordBuilder().WithUserId(player.Id).WithPumbility(pumbility).WithPasses(0);
         _rows.Add((ratings == null ? row : ratings(row)).Build());
         return player;
     }
 
-    private void Counted(User player, PlayerNumberKind kind, double value, int? count = null)
+    private void Counted(User player, PlayerNumberKind kind, double value, int? count = null, Guid? chart = null)
     {
-        _counted.Add((player.Id, new PlayerNumber(kind, value, count)));
+        _counted.Add((player.Id, new PlayerNumber(kind, value, count, chart)));
     }
 
     private void OnMonday(User player, double value, LeaderboardKind board = LeaderboardKind.Pumbility)
@@ -792,5 +792,285 @@ public sealed class LeaderboardHandlerTests
         GivenRivals(viewer, hidden);
 
         Assert.Equal(new[] { (1, "PlayerOne"), (2, "PlayerTwo") }, Places(await Board()));
+    }
+
+    private Task<NumberCards> Cards(MixEnum mix = MixEnum.Phoenix2)
+    {
+        return _handler.Handle(new GetNumberCardsQuery(mix), CancellationToken.None);
+    }
+
+    private void CountedAlot(User player)
+    {
+        foreach (var kind in Enum.GetValues<PlayerNumberKind>()) Counted(player, kind, 1_000, 10);
+    }
+
+    public static TheoryData<MixEnum, LeaderboardKind[]> NumbersOfEachMix()
+    {
+        LeaderboardKind[] How(LeaderboardKind passes, params LeaderboardKind[] rough) => new[]
+        {
+            LeaderboardKind.ArrowsPressed, LeaderboardKind.TimePlayed, LeaderboardKind.Plays, LeaderboardKind.DaysPlayed,
+            LeaderboardKind.Perfects, LeaderboardKind.LongestStreak, LeaderboardKind.PerfectGames, passes, LeaderboardKind.Bads
+        }.Concat(rough).Append(LeaderboardKind.MostTries).ToArray();
+
+        return new TheoryData<MixEnum, LeaderboardKind[]>
+        {
+            { MixEnum.Phoenix, How(LeaderboardKind.ChartsPassed, LeaderboardKind.RoughGames, LeaderboardKind.StageBreaks) },
+            { MixEnum.Phoenix2, How(LeaderboardKind.ChartsPassed, LeaderboardKind.RoughGames, LeaderboardKind.StageBreaks) },
+            { MixEnum.Rise, How(LeaderboardKind.FullCombos, LeaderboardKind.Misses) },
+            { MixEnum.RiseArcade, How(LeaderboardKind.ChartsPassed, LeaderboardKind.Misses) }
+        };
+    }
+
+    [Theory]
+    [MemberData(nameof(NumbersOfEachMix))]
+    [Trait("Verifies", "NUMBERS-007")]
+    [Trait("Verifies", "NUMBERS-010")]
+    public async Task EachMixHasACardAndABoardForItsOwnNumbersInOrder(MixEnum mix, LeaderboardKind[] expected)
+    {
+        CountedAlot(Player("PlayerOne", ratings: r => r.WithPasses(7)));
+
+        Assert.Equal(expected, (await Cards(mix)).Cards.Select(c => c.Number));
+        Assert.Equal(expected, (await Board(mix: mix)).Numbers);
+        foreach (var number in Enum.GetValues<LeaderboardKind>().Where(k => k >= LeaderboardKind.ArrowsPressed))
+            Assert.Equal(expected.Contains(number) ? number : LeaderboardKind.Pumbility, (await Board(number, mix: mix)).Board);
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-007")]
+    public async Task AnOlderMixHasNoNumbers()
+    {
+        LegacyPlayer("PlayerOne", 5_000_000);
+
+        var page = await Board(LeaderboardKind.Plays, mix: MixEnum.XX);
+
+        Assert.Empty(page.Numbers);
+        Assert.Equal(LeaderboardKind.NetScore, page.Board);
+    }
+
+    [Theory]
+    [InlineData("visitor", false)]
+    [InlineData("stranger", false)]
+    [InlineData("the player who rivals them", false)]
+    [InlineData("the player they rival", false)]
+    [InlineData("a member of their community", false)]
+    [InlineData("themselves", true)]
+    [Trait("Verifies", "NUMBERS-010")]
+    [Trait("Verifies", "NUMBERS-011")]
+    [Trait("Verifies", "VISIBLE-003")]
+    public async Task APrivatePlayersNumbersAreTheirsAlone(string who, bool seen)
+    {
+        var hidden = Player("PlayerSixteen", isPublic: false, country: "Chile", ratings: r => r.WithPasses(900));
+        CountedAlot(hidden);
+        for (var i = 1; i <= 4; i++)
+        {
+            var open = Player($"PlayerOpen{i}", country: "Chile", ratings: r => r.WithPasses(901 + i));
+            foreach (var kind in Enum.GetValues<PlayerNumberKind>()) Counted(open, kind, 1_000 + i, 10);
+        }
+
+        var viewer = who switch
+        {
+            "visitor" => null,
+            "themselves" => hidden,
+            _ => Player("PlayerSeventeen", country: "Chile")
+        };
+        if (who == "the player who rivals them") GivenRivals(viewer!, hidden);
+        if (who == "the player they rival") GivenRivals(hidden, viewer!);
+        if (who == "a member of their community") GivenCommunity(Crew, hidden, viewer!);
+        SignIn(viewer);
+
+        foreach (var mix in new[] { MixEnum.Phoenix2, MixEnum.Rise })
+        foreach (var card in (await Cards(mix)).Cards)
+        {
+            Assert.DoesNotContain(card.First, r => r.Player.Id == hidden.Id);
+            Assert.Equal(seen ? (hidden.Id, 5, 1) : ((Guid, int, int)?)null,
+                card.You is { } you ? (you.Player.Id, you.Place, card.LeftOut) : null);
+
+            var boards = new[]
+            {
+                await Board(card.Number, mix: mix),
+                await Board(card.Number, find: "PlayerSixteen", mix: mix),
+                await Board(card.Number, new LeaderboardFilter(LeaderboardCrowd.Rivals), mix: mix),
+                await Board(card.Number, new LeaderboardFilter(LeaderboardCrowd.Country), mix: mix),
+                await Board(card.Number, new LeaderboardFilter(LeaderboardCrowd.Community, Crew), mix: mix)
+            };
+            Assert.All(boards, b => Assert.Equal(card.Number, b.Board));
+            Assert.All(boards, b => Assert.Equal(seen, b.Rows.Any(r => r.Player.Id == hidden.Id)));
+            Assert.Equal(seen ? 5 : 4, boards[0].Players);
+            Assert.Equal(seen ? new LeaderboardStanding(5, 1) : null, boards[0].Standing);
+            Assert.Equal(viewer?.Id == hidden.Id ? 1_000 : 0, boards[0].Yours?.Numbers?.Plays ?? 0);
+        }
+    }
+
+    [Theory]
+    [InlineData(false, 1)]
+    [InlineData(true, 2)]
+    [Trait("Verifies", "BOARDS-001")]
+    [Trait("Verifies", "NUMBERS-011")]
+    public async Task ThePlayersInTheHeaderDontGiveAwayAPrivateRivalWhoHasNothingButNumbers(bool isPublic, int players)
+    {
+        var rival = Player("PlayerSixteen", isPublic: isPublic);
+        CountedAlot(rival);
+        _counted.RemoveAll(c => c.Number.Kind is PlayerNumberKind.WeeklyCharts or PlayerNumberKind.DailyStep);
+        var viewer = Player("PlayerSeventeen", 900);
+        GivenRivals(viewer, rival);
+        SignIn(viewer);
+
+        Assert.Equal(players, (await Board()).Summary.Players);
+        Assert.Equal(players, (await Board(LeaderboardKind.Plays)).Summary.Players);
+        Assert.Equal(players, (await Cards()).Summary.Players);
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-011")]
+    public async Task AnotherBoardsRowOfAPrivateRivalCarriesNoNumbers()
+    {
+        var hidden = Player("PlayerSixteen", 900, isPublic: false);
+        var viewer = Player("PlayerSeventeen", 800);
+        CountedAlot(hidden);
+        CountedAlot(viewer);
+        GivenRivals(viewer, hidden);
+        SignIn(viewer);
+
+        var rows = (await Board()).Rows;
+
+        Assert.Equal(new[] { hidden.Id, viewer.Id }, rows.Select(r => r.Player.Id));
+        Assert.Null(rows[0].Figures.Numbers);
+        Assert.Equal(1_000, rows[1].Figures.Numbers!.Plays);
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-011")]
+    public async Task EachNumberRanksByItsOwnFigureAndBringsTheSecondOne()
+    {
+        var chart = Guid.NewGuid();
+        var player = Player("PlayerNineteen", ratings: r => r.WithPasses(412).WithCompetitiveLevels(21.63, 21, 22));
+        var values = new Dictionary<PlayerNumberKind, double>
+        {
+            [PlayerNumberKind.ArrowsPressed] = 1_131_468, [PlayerNumberKind.Perfects] = 1_020_584, [PlayerNumberKind.Bads] = 6_204,
+            [PlayerNumberKind.Misses] = 22_480, [PlayerNumberKind.TimePlayed] = 177_120.75, [PlayerNumberKind.Plays] = 1_590,
+            [PlayerNumberKind.JudgedPlays] = 1_284, [PlayerNumberKind.DaysPlayed] = 71, [PlayerNumberKind.StageBreaks] = 211,
+            [PlayerNumberKind.RoughGames] = 88, [PlayerNumberKind.LongestStreak] = 9, [PlayerNumberKind.StreakLowestLevel] = 17,
+            [PlayerNumberKind.StreakHighestLevel] = 22, [PlayerNumberKind.PerfectGames] = 5, [PlayerNumberKind.FullCombos] = 6,
+            [PlayerNumberKind.Steps] = 604_203.9, [PlayerNumberKind.FullImports] = 6
+        };
+        foreach (var (kind, value) in values) Counted(player, kind, value, 1_300);
+        Counted(player, PlayerNumberKind.MostTries, 41, 41, chart);
+
+        async Task<double> Figure(LeaderboardKind number, MixEnum mix = MixEnum.Phoenix2) =>
+            Assert.Single((await Board(number, mix: mix)).Rows).Figure;
+
+        Assert.Equal(1_131_468, await Figure(LeaderboardKind.ArrowsPressed));
+        Assert.Equal(177_120.75, await Figure(LeaderboardKind.TimePlayed));
+        Assert.Equal(1_590, await Figure(LeaderboardKind.Plays));
+        Assert.Equal(71, await Figure(LeaderboardKind.DaysPlayed));
+        Assert.Equal(1_020_584, await Figure(LeaderboardKind.Perfects));
+        Assert.Equal(9, await Figure(LeaderboardKind.LongestStreak));
+        Assert.Equal(5, await Figure(LeaderboardKind.PerfectGames));
+        Assert.Equal(412, await Figure(LeaderboardKind.ChartsPassed));
+        Assert.Equal(6, await Figure(LeaderboardKind.FullCombos, MixEnum.Rise));
+        Assert.Equal(6_204, await Figure(LeaderboardKind.Bads));
+        Assert.Equal(22_480, await Figure(LeaderboardKind.Misses, MixEnum.Rise));
+        Assert.Equal(88, await Figure(LeaderboardKind.RoughGames));
+        Assert.Equal(211, await Figure(LeaderboardKind.StageBreaks));
+        Assert.Equal(41, await Figure(LeaderboardKind.MostTries));
+
+        var numbers = (await Board(LeaderboardKind.MostTries)).Rows[0].Figures.Numbers!;
+        Assert.Equal(chart, numbers.MostTriesChartId);
+        Assert.Equal(100 * 1_020_584 / 1_131_468.0, numbers.PerfectsShare);
+        Assert.Equal(177_120.75 / 71, numbers.TimePerDay.TotalSeconds, 6);
+        Assert.Equal(1_590 / 71.0, numbers.PlaysPerDay);
+        Assert.Equal(6_204 / 1_300.0, numbers.BadsPerPlay);
+        Assert.Equal(22_480 / 1_300.0, (await Board(LeaderboardKind.Misses, mix: MixEnum.Rise)).Rows[0].Figures.Numbers!.MissesPerPlay);
+        Assert.Equal((100 * 88 / 1_590.0, 100 * 211 / 1_590.0), (numbers.RoughGamesShare, numbers.StageBreaksShare));
+        Assert.Equal((17, 22), (numbers.StreakLowestLevel, numbers.StreakHighestLevel));
+        Assert.Equal((1_284, 306, 6), (numbers.PlaysWithJudgments, numbers.PlaysWithoutJudgments, numbers.FullImports));
+        Assert.Equal(1_131_468 / 1_300.0 * 306, numbers.ArrowsWithoutJudgments, 6);
+        Assert.Equal(604_203.9, numbers.Steps);
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-011")]
+    public async Task APlayerAtZeroIsOnNoNumbersBoard()
+    {
+        var player = Player("PlayerOne", 500);
+        foreach (var kind in Enum.GetValues<PlayerNumberKind>()) Counted(player, kind, 0, 0);
+
+        Assert.All((await Cards()).Cards, c => Assert.Empty(c.First));
+        var numbers = (await Board()).Rows[0].Figures.Numbers!;
+        Assert.Equal((0, 0, 0, 0), (numbers.PerfectsShare, numbers.BadsPerPlay, numbers.PlaysPerDay, numbers.ArrowsWithoutJudgments));
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-010")]
+    public async Task ACardShowsTheFirstThreeThenHowManyAreLeftOutThenYou()
+    {
+        User? viewer = null;
+        for (var i = 1; i <= 88; i++)
+        {
+            var player = Player($"Someone {i:00}");
+            Counted(player, PlayerNumberKind.ArrowsPressed, 100_000 - i);
+            if (i == 25) viewer = player;
+        }
+
+        SignIn(viewer);
+
+        var card = (await Cards()).Cards.Single(c => c.Number == LeaderboardKind.ArrowsPressed);
+
+        Assert.Equal(new[] { (1, "Someone 01"), (2, "Someone 02"), (3, "Someone 03") },
+            card.First.Select(r => (r.Place, r.Player.Name.ToString())));
+        Assert.Equal((21, 25, viewer!.Id), (card.LeftOut, card.You!.Place, card.You.Player.Id));
+        Assert.Null((await Cards()).Cards.Single(c => c.Number == LeaderboardKind.Plays).You);
+
+        SignIn(null);
+        Assert.Null((await Cards()).Cards.Single(c => c.Number == LeaderboardKind.ArrowsPressed).You);
+    }
+
+    [Theory]
+    [InlineData("PlayerA", null, 0)]
+    [InlineData("PlayerC", null, 0)]
+    [InlineData("PlayerD", 3, 0)]
+    [InlineData("PlayerE", 5, 1)]
+    [Trait("Verifies", "NUMBERS-010")]
+    public async Task WhoeverIsOnTheCardAlreadyHasNoSecondRowAndATieKeepsItsPlace(string viewer, int? place, int leftOut)
+    {
+        foreach (var (name, days) in new[] { ("PlayerA", 90), ("PlayerB", 80), ("PlayerC", 70), ("PlayerD", 70), ("PlayerE", 60) })
+            Counted(Player(name), PlayerNumberKind.DaysPlayed, days);
+        SignIn(_players.Single(p => p.Name == Name.From(viewer)));
+
+        var card = (await Cards()).Cards.Single(c => c.Number == LeaderboardKind.DaysPlayed);
+
+        Assert.Equal(new[] { "PlayerA", "PlayerB", "PlayerC" }, card.First.Select(r => r.Player.Name.ToString()));
+        Assert.Equal((place, leftOut), (card.You?.Place, card.LeftOut));
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-011")]
+    [Trait("Verifies", "BOARDS-019")]
+    public async Task ANumbersBoardHasNoMonday()
+    {
+        var player = Player("PlayerOne", 900);
+        CountedAlot(player);
+        OnMonday(player, 800);
+
+        var page = await Board();
+
+        Assert.Equal(1, page.Rows[0].PlaceOnMonday);
+        foreach (var number in page.Numbers.Where(n => n != LeaderboardKind.ChartsPassed))
+            Assert.Null(Assert.Single((await Board(number)).Rows).PlaceOnMonday);
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-011")]
+    public async Task EveryNumberComesWithTheOneReadOfTheMix()
+    {
+        CountedAlot(Player("PlayerOne", 900));
+
+        await Board();
+        await Cards();
+        await Board(LeaderboardKind.Plays);
+
+        _numbers.Verify(n => n.GetNumbers(MixEnum.Phoenix2, It.IsAny<IReadOnlyCollection<PlayerNumberKind>>(),
+            It.IsAny<CancellationToken>()), Times.Once);
+        _ratings.Verify(r => r.GetEveryonesStats(MixEnum.Phoenix2, It.IsAny<CancellationToken>()), Times.Once);
     }
 }
