@@ -22,10 +22,10 @@ else if (CurrentUser.IsLoggedIn)
 
 <LeaderboardList Mix="Mix" Title="@Title" Columns="Columns" Address="Address" Players="Board.Players"
                  Found="new FoundRows<LeaderboardLine>(Board.Rows.Select(LineOf).ToArray(), Board.Page, Board.Pages)"
-                 SaysSoFar="Board.Filter == LeaderboardFilter.Everyone" OpensTo="@OpensTo"
+                 SaysSoFar="Board.Filter == LeaderboardFilter.Everyone" OpensTo="@OpensTo" UnderTheName="UnderTheName"
                  Chips="@(CurrentUser.IsLoggedIn ? CrowdChips : null)"/>
 
-@if (OpensTo != null)
+@if (OpensTo != null || OpensCharts)
 {
     <LeaderboardOpenRows @rendermode="RenderModes.Interactive" Mix="Mix" Board="Board.Board"/>
     <script src="@Assets["js/open-rows.js"]"></script>
@@ -45,6 +45,10 @@ else if (CurrentUser.IsLoggedIn)
     [Parameter] public string? NotListed { get; set; }
 
     [Parameter] public string? OpensTo { get; set; }
+
+    [Parameter] public bool OpensCharts { get; set; }
+
+    [Parameter] public RenderFragment<LeaderboardLine>? UnderTheName { get; set; }
 
     private RenderFragment CrowdChips => @<div class="lb-chips">
         @foreach (var (name, filter) in Crowds)

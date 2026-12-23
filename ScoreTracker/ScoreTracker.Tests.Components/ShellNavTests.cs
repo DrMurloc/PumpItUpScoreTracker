@@ -21,7 +21,8 @@ public sealed class ShellNavTests : ComponentTestBase
 
     private static readonly string[] Ours = { "[PIU Scores]", "Rankings /Leaderboards/Rankings" };
 
-    private static readonly string[] OursWithBoards = Ours.Append("Weekly & Daily /Leaderboards/Challenges").ToArray();
+    private static readonly string[] OursWithBoards =
+        Ours.Append("Weekly & Daily /Leaderboards/Challenges").Append("By the Numbers /Leaderboards/Numbers").ToArray();
 
     private static ShellViewModel Model(MixEnum mix) => new(IsLoggedIn: true, UserId: Guid.NewGuid(), DisplayName: "alice",
         AvatarUrl: "https://example.com/avatar.png", CurrentMix: mix, ThemeMix: mix, HasRecap: false,

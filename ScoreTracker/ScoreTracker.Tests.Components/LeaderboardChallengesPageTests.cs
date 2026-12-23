@@ -143,7 +143,7 @@ public sealed class LeaderboardChallengesPageTests : ComponentTestBase
         var cut = Open();
 
         Assert.Equal("PIU Scores Leaderboards", cut.Find("h4").TextContent);
-        Assert.Equal(new[] { ("Rankings", null), ("Weekly & Daily", "page") },
+        Assert.Equal(new[] { ("Rankings", null), ("Weekly & Daily", "page"), ("By the Numbers", null), ("How It's Counted", null) },
             cut.FindAll(".olb-section-nav a").Select(a => (a.TextContent.Trim(), a.GetAttribute("aria-current"))));
         Assert.Equal("Weekly & Daily", cut.FindComponent<LeaderboardsTabTitle>().Instance.Page);
     }

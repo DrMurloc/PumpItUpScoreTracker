@@ -78,6 +78,44 @@ public sealed class LeaderboardOpenRowsTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "NUMBERS-011")]
+    public async Task ARowOfTheStreaksBoardOpensToItsPlaysAndThoseOfAPlayerYouMayNotSeeToNothing()
+    {
+        var player = Guid.NewGuid();
+        Mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(Array.Empty<Chart>());
+        Mediator.Setup(m => m.Send(new GetStreakPlaysQuery(MixEnum.Phoenix2, player), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<StreakPlay>());
+        var cut = RenderComponent<LeaderboardOpenRows>(p => p.Add(c => c.Mix, MixEnum.Phoenix2)
+            .Add(c => c.Board, LeaderboardKind.LongestStreak));
+
+        await cut.InvokeAsync(() => cut.Instance.Toggle(player));
+
+        var streak = cut.FindComponent<LeaderboardStreak>();
+        Assert.Equal((MixEnum.Phoenix2, player), (streak.Instance.Mix, streak.Instance.UserId));
+        Assert.Empty(streak.Find(".lb-stickers").Children);
+        Assert.Empty(cut.FindComponents<LeaderboardTopCharts>());
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-011")]
+    public async Task AChartNamedOnTheBoardOpensInTheDetailsDialogAndAnUnknownOneOpensNothing()
+    {
+        var chart = new Chart(Guid.NewGuid(), MixEnum.Phoenix2, new Song("Paradoxx", SongType.Arcade, new Uri("https://example.com/art.png"),
+            TimeSpan.FromMinutes(2), "Artist", Bpm.From(160, 160)), SharedKernel.Enums.ChartType.Single, 26, MixEnum.Phoenix2, null, 900);
+        Mediator.Setup(m => m.Send(It.IsAny<GetChartsQuery>(), It.IsAny<CancellationToken>())).ReturnsAsync(new[] { chart });
+        var cut = RenderComponent<LeaderboardOpenRows>(p => p.Add(c => c.Mix, MixEnum.Phoenix2)
+            .Add(c => c.Board, LeaderboardKind.MostTries));
+        var dialog = cut.FindComponent<Bunit.TestDoubles.Stub<ChartDetailsDialog>>().Instance;
+
+        await cut.InvokeAsync(() => cut.Instance.ShowChart(Guid.NewGuid()));
+        Assert.False(dialog.Parameters.Get(d => d.Visible));
+
+        await cut.InvokeAsync(() => cut.Instance.ShowChart(chart.Id));
+        Assert.True(dialog.Parameters.Get(d => d.Visible));
+        Assert.Equal(chart, dialog.Parameters.Get(d => d.Chart));
+    }
+
+    [Fact]
     [Trait("Verifies", "BOARDS-010")]
     public async Task AChosenChartOpensInTheDetailsDialog()
     {

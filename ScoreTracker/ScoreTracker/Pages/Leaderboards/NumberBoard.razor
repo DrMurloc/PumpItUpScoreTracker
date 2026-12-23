@@ -1,0 +1,174 @@
+@page "/Leaderboards/Numbers/{Number}"
+@namespace ScoreTracker.Web.Pages.Leaderboards
+@attribute [BehindToggle(FeatureToggle.Leaderboards)]
+@using MediatR
+@using ScoreTracker.Domain.Models
+@using ScoreTracker.Leaderboards.Contracts
+@using ScoreTracker.Leaderboards.Contracts.Queries
+@using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.Web.Components.Leaderboards
+@using ScoreTracker.Web.Services
+@using ScoreTracker.Web.Services.Contracts
+@using ScoreTracker.Web.Services.HomeDashboard
+@inject IMediator Mediator
+@inject IUiSettingsAccessor UiSettings
+@inject ChartCatalogCache ChartCatalog
+@inject NavigationManager Nav
+
+@if (_board != null)
+{
+    <LeaderboardsFrame Active="@LeaderboardsFrame.Numbers" Mix="_mix" Summary="_board.Summary">
+        <div class="lb-bar">
+            <select class="lb-pick" aria-label="@L["Number"]"
+                    onchange="const picked = this.value; this.value = this.querySelector('[selected]').value; location.href = picked;">
+                @foreach (var number in _board.Numbers)
+                {
+                    <option value="@AddressOf(number)" selected="@(number == _board.Board)">@NumberBoards.NameOf(number, _mix, L)</option>
+                }
+            </select>
+            <a class="lb-link" href="@LeaderboardsFrame.Numbers">← @L["All numbers"]</a>
+        </div>
+        <p class="lb-say">@WhatItCounts</p>
+        <p class="lb-foot lb-sure">@HowSure <a class="lb-link" href="@LeaderboardsFrame.HowItsCounted">@L["How it's counted →"]</a></p>
+        <LeaderboardBoard Board="_board" Mix="_mix" Title="@NumberBoards.NameOf(_board.Board, _mix, L)" Columns="Columns"
+                          Address="_address" OpensTo="@(_board.Board == LeaderboardKind.LongestStreak ? L["Plays in the streak"].Value : null)"
+                          OpensCharts="NamesAChart" UnderTheName="@(NamesAChart ? ChartUnderTheName : null)"/>
+    </LeaderboardsFrame>
+}
+
+@code {
+    [Parameter] public string Number { get; set; } = string.Empty;
+
+    private MixEnum _mix;
+    private LeaderboardAddress _address = null!;
+    private LeaderboardPage _board = null!;
+    private IReadOnlyDictionary<Guid, Chart> _charts = new Dictionary<Guid, Chart>();
+
+    private bool NamesAChart => _board.Board == LeaderboardKind.MostTries;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _mix = await UiSettings.GetSelectedMix();
+        if (!_mix.HasPumbility())
+        {
+            Nav.NavigateTo(LeaderboardsFrame.Rankings, forceLoad: true);
+            return;
+        }
+
+        _address = LeaderboardAddress.Of(Nav.Uri);
+        var asked = NumberBoards.Find(Number);
+        var board = await Mediator.Send(new GetLeaderboardQuery(_mix, asked, _address.Filter, _address.Find, _address.Page));
+        if (board.Board != asked)
+        {
+            Nav.NavigateTo(LeaderboardsFrame.Numbers, forceLoad: true);
+            return;
+        }
+
+        _charts = await ChartCatalog.GetCharts(_mix);
+        _address = _address with { Filter = board.Filter };
+        _board = board;
+    }
+
+    private string AddressOf(LeaderboardKind number) =>
+        (_address with { Path = NumberBoards.AddressOf(number), Find = null, Page = 1 }).ToString();
+
+    private string WhatItCounts => _board.Board switch
+    {
+        LeaderboardKind.ArrowsPressed =>
+            L["Every Perfect, Great, Good and Bad on plays that came with judgments. Hold ticks count, as they do in the game. Misses don't."],
+        LeaderboardKind.TimePlayed => L["The length of every song you played. A stage break counts up to where it ended."],
+        LeaderboardKind.Plays => L["Every play PIU Scores has seen, passed or not. Walk-offs aren't kept."],
+        LeaderboardKind.DaysPlayed => L["Days with at least one play."],
+        LeaderboardKind.Perfects => L["Every Perfect on plays that came with judgments."],
+        LeaderboardKind.LongestStreak =>
+            L["The most plays in a row at {0}, on charts from level 10 up. A lower grade or a stage break ends it, unless it was a Limbo Day's chart. Open a row to see the plays in it.", NumberBoards.TopGradeOn(_mix)],
+        LeaderboardKind.PerfectGames => L["Charts where your best score is 1,000,000."],
+        LeaderboardKind.ChartsPassed => L["Different charts you have passed."],
+        LeaderboardKind.FullCombos => L["Charts where your best has the Full Combo or Perfect Game mark."],
+        LeaderboardKind.Bads => L["Every Bad on plays that came with judgments."],
+        LeaderboardKind.Misses => L["Every Miss on plays that came with judgments."],
+        LeaderboardKind.RoughGames => L["Passes with more than 20 Misses."],
+        LeaderboardKind.StageBreaks => L["Plays that ended before the song did."],
+        _ => L["The most plays it took you to pass one chart, and which chart."]
+    };
+
+    private string HowSure => _board.Board.HowSure() switch
+    {
+        Certainty.About => L["About this many. A play that never reached PIU Scores could have ended the streak, or made it longer."],
+        Certainty.Exact => L["Exact. It comes from best scores, so nothing is missing once they are imported."],
+        _ when !_mix.HasOfficialSite() => L["At least this many. Plays made while the PIU Scores Watcher was closed are missed."],
+        _ when _board.Board is LeaderboardKind.ArrowsPressed or LeaderboardKind.Perfects or LeaderboardKind.Bads => HowManyWereJudged,
+        _ => L["At least this many. Plays beyond your last 50 are missed when you import late."]
+    };
+
+    private string HowManyWereJudged
+    {
+        get
+        {
+            if (_board.Yours?.Numbers is not { PlaysWithoutJudgments: > 0 } yours)
+                return L["At least this many. Only plays that came with judgments can be counted."];
+
+            var judged = yours.PlaysWithJudgments.ToString("N0");
+            var plays = yours.Plays.ToString("N0");
+            var theRestWouldAdd = NumberText.ToTheThousand(yours.ArrowsWithoutJudgments);
+            return _board.Board == LeaderboardKind.ArrowsPressed && theRestWouldAdd > 0
+                ? L["At least this many. {0} of your {1} plays came with judgments; the other {2} would add about {3}.", judged, plays,
+                    yours.PlaysWithoutJudgments.ToString("N0"), theRestWouldAdd.ToString("N0")]
+                : L["At least this many. {0} of your {1} plays came with judgments.", judged, plays];
+        }
+    }
+
+    private LeaderboardColumn[] Columns => _board.Board switch
+    {
+        LeaderboardKind.Plays => new[] { SecondFigure, Ranked },
+        LeaderboardKind.DaysPlayed => new[] { Plays, Ranked },
+        LeaderboardKind.MostTries => new[] { ChartTried, Plays, Ranked },
+        _ => new[] { Plays, SecondFigure, Ranked }
+    };
+
+    private LeaderboardColumn Plays =>
+        Counted(L["Plays"], n => NumberText.Of(LeaderboardKind.Plays, n.Plays, L)) with { IsLeftOutWhenNarrow = true };
+
+    private LeaderboardColumn Ranked => LeaderboardColumn.Figure(NumberBoards.NameOf(_board.Board, _mix, L),
+        r => NumberText.Of(_board.Board, r.Figure, L));
+
+    private LeaderboardColumn SecondFigure => _board.Board switch
+    {
+        LeaderboardKind.ArrowsPressed => Counted(L["Perfects"], n => Percent(n.PerfectsShare)),
+        LeaderboardKind.TimePlayed => Counted(L["Per day played"], n => NumberText.Time(n.TimePerDay, L)),
+        LeaderboardKind.Plays => Counted(L["Per day played"], n => n.PlaysPerDay.ToString("N1")),
+        LeaderboardKind.Perfects => Counted(L["Of arrows"], n => Percent(n.PerfectsShare)),
+        LeaderboardKind.LongestStreak => Counted(L["Levels"], n => n.StreakLowestLevel == n.StreakHighestLevel
+            ? n.StreakLowestLevel.ToString()
+            : $"{n.StreakLowestLevel}–{n.StreakHighestLevel}"),
+        LeaderboardKind.ChartsPassed => LeaderboardColumn.Figure(L["Comp Lv"], r => r.Figures.CompetitiveLevel.ToString("0.00")),
+        LeaderboardKind.Bads => Counted(L["Per play"], n => n.BadsPerPlay.ToString("N1")),
+        LeaderboardKind.Misses => Counted(L["Per play"], n => n.MissesPerPlay.ToString("N1")),
+        LeaderboardKind.RoughGames => Counted(L["Of plays"], n => Percent(n.RoughGamesShare)),
+        LeaderboardKind.StageBreaks => Counted(L["Of plays"], n => Percent(n.StageBreaksShare)),
+        _ => LeaderboardColumn.Figure(L["Passed"], r => r.Figures.ChartsPassed.ToString("N0"))
+    };
+
+    private LeaderboardColumn ChartTried => new(L["Chart"], r =>
+        @<text>@if (ChartOf(r) is { } chart)
+        {
+            <LeaderboardChart Chart="chart" ShowsJacket="true" Opens="true"/>
+        }</text>)
+    {
+        IsText = true, Width = "minmax(0,1.7fr)"
+    };
+
+    private RenderFragment<LeaderboardLine> ChartUnderTheName => r =>
+        @<text>@if (ChartOf(r) is { } chart)
+        {
+            <LeaderboardChart Chart="chart" Opens="true"/>
+        }</text>;
+
+    private Chart? ChartOf(LeaderboardLine line) =>
+        line.Figures.Numbers?.MostTriesChartId is { } id ? _charts.GetValueOrDefault(id) : null;
+
+    private static LeaderboardColumn Counted(string head, Func<NumberFigures, string> figure) =>
+        LeaderboardColumn.Figure(head, r => r.Figures.Numbers is { } numbers ? figure(numbers) : null);
+
+    private static string Percent(double share) => $"{share:0.0}%";
+}

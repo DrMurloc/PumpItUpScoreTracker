@@ -1,0 +1,85 @@
+@page "/Leaderboards/Numbers"
+@namespace ScoreTracker.Web.Pages.Leaderboards
+@attribute [BehindToggle(FeatureToggle.Leaderboards)]
+@using MediatR
+@using ScoreTracker.Domain.Models
+@using ScoreTracker.Domain.SecondaryPorts
+@using ScoreTracker.Leaderboards.Contracts
+@using ScoreTracker.Leaderboards.Contracts.Queries
+@using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.Web.Components.Leaderboards
+@using ScoreTracker.Web.Services
+@using ScoreTracker.Web.Services.Contracts
+@using ScoreTracker.Web.Services.HomeDashboard
+@inject IMediator Mediator
+@inject IUiSettingsAccessor UiSettings
+@inject ICurrentUserAccessor CurrentUser
+@inject ChartCatalogCache ChartCatalog
+@inject NavigationManager Nav
+
+@if (_numbers != null)
+{
+    <LeaderboardsFrame Active="@LeaderboardsFrame.Numbers" Mix="_mix" Summary="_numbers.Summary">
+        <div class="lb-h">
+            <p class="lb-say">
+                <BoldFigures Text="@L["Counted from every play that reaches PIU Scores. {0} means at least that many, {1} means about."]" Figures="Signs"/>
+                <a class="lb-link" href="@LeaderboardsFrame.HowItsCounted">@L["How it's counted →"]</a>
+            </p>
+            @if (CurrentUser.IsLoggedIn)
+            {
+                <a class="lb-link" href="@($"/Player/{CurrentUser.User.Id}")">@L["All of yours on one page"] →</a>
+            }
+        </div>
+        @foreach (var (title, numbers) in Groups)
+        {
+            <section>
+                <MudText Typo="Typo.h6" Class="lb-group">@title</MudText>
+                <div class="lb-cards">
+                    @foreach (var card in _numbers.Cards.Where(c => numbers.Contains(c.Number)))
+                    {
+                        <LeaderboardNumberCard Card="card" Mix="_mix" Charts="_charts"/>
+                    }
+                </div>
+            </section>
+        }
+    </LeaderboardsFrame>
+}
+
+@code {
+    private static readonly string[] Signs = { "+", "≈" };
+
+    private MixEnum _mix;
+    private NumberCards _numbers = null!;
+    private IReadOnlyDictionary<Guid, Chart> _charts = new Dictionary<Guid, Chart>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        _mix = await UiSettings.GetSelectedMix();
+        if (!_mix.HasPumbility())
+        {
+            Nav.NavigateTo(LeaderboardsFrame.Rankings, forceLoad: true);
+            return;
+        }
+
+        _charts = await ChartCatalog.GetCharts(_mix);
+        _numbers = await Mediator.Send(new GetNumberCardsQuery(_mix));
+    }
+
+    private IEnumerable<(string Title, LeaderboardKind[] Numbers)> Groups => new (string, LeaderboardKind[])[]
+    {
+        (L["How Much"], new[]
+        {
+            LeaderboardKind.ArrowsPressed, LeaderboardKind.TimePlayed, LeaderboardKind.Plays, LeaderboardKind.DaysPlayed
+        }),
+        (L["How Well"], new[]
+        {
+            LeaderboardKind.Perfects, LeaderboardKind.LongestStreak, LeaderboardKind.PerfectGames,
+            LeaderboardKind.ChartsPassed, LeaderboardKind.FullCombos
+        }),
+        (L["The Rough Side"], new[]
+        {
+            LeaderboardKind.Bads, LeaderboardKind.Misses, LeaderboardKind.RoughGames, LeaderboardKind.StageBreaks,
+            LeaderboardKind.MostTries
+        })
+    };
+}

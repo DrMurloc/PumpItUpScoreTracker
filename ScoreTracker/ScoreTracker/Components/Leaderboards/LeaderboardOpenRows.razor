@@ -1,8 +1,10 @@
 @namespace ScoreTracker.Web.Components.Leaderboards
 @using ScoreTracker.Leaderboards.Contracts
 @using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.Web.Services.HomeDashboard
 @implements IDisposable
 @inject IJSRuntime JS
+@inject ChartCatalogCache ChartCatalog
 
 @foreach (var userId in _open)
 {
@@ -14,6 +16,9 @@
                 break;
             case LeaderboardKind.DailyStep:
                 <LeaderboardDays Mix="Mix" UserId="userId" OnOpenChart="OpenChart"/>
+                break;
+            case LeaderboardKind.LongestStreak:
+                <LeaderboardStreak Mix="Mix" UserId="userId" OnOpenChart="OpenChart"/>
                 break;
             default:
                 <LeaderboardTopCharts Mix="Mix" Board="Board" UserId="userId" OnOpenChart="OpenChart"/>
@@ -48,6 +53,13 @@
         if (opens) _open.Add(userId);
         StateHasChanged();
         return opens;
+    }
+
+    [JSInvokable]
+    public async Task ShowChart(Guid chartId)
+    {
+        if ((await ChartCatalog.GetCharts(Mix)).TryGetValue(chartId, out var chart)) OpenChart(chart);
+        StateHasChanged();
     }
 
     private void OpenChart(Chart chart)

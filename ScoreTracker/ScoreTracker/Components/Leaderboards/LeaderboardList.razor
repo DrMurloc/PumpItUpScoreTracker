@@ -44,7 +44,13 @@
     {
         <div class="olb-grid-row @line.Mark" title="@NoteOf(line)" id="@(line.Mark == YourMark ? YourRow : null)">
             <span class="lb-place"><RankDelta Rank="line.Place" PreviousRank="line.PlaceOnMonday" FieldSize="Players"/></span>
-            <span class="lb-who">@line.Player</span>
+            <span class="lb-who">
+                @line.Player
+                @if (UnderTheName != null)
+                {
+                    <span class="lb-sub">@UnderTheName(line)</span>
+                }
+            </span>
             @foreach (var column in Columns)
             {
                 @if (column == Columns[^1])
@@ -110,6 +116,8 @@
 
     [Parameter] public RenderFragment? Chips { get; set; }
 
+    [Parameter] public RenderFragment<LeaderboardLine>? UnderTheName { get; set; }
+
     private string Count
     {
         get
@@ -127,8 +135,8 @@
     {
         get
         {
-            var all = string.Join(' ', Columns.Select(_ => "1fr"));
-            var narrow = string.Join(' ', Columns.Where(c => !c.IsLeftOutWhenNarrow).Select(_ => "1fr"));
+            var all = string.Join(' ', Columns.Select(c => c.Width));
+            var narrow = string.Join(' ', Columns.Where(c => !c.IsLeftOutWhenNarrow).Select(c => c.Width));
             var opener = OpensTo == null ? ("4px", "2px", "2px") : ("40px", "36px", "28px");
             var extra = PixelsADigit * Math.Max(0, Found.Rows.Select(DigitsBesideTheName).DefaultIfEmpty().Max() - DigitsThatFit);
             return $"--olb-grid-cols:{66 + extra}px minmax(150px,1.7fr) {all} {opener.Item1};" +

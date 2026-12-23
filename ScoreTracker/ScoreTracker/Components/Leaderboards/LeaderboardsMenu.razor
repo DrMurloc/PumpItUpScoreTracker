@@ -7,6 +7,10 @@
 {
     <ShellMenuItem Href="@LeaderboardsFrame.Challenges" Icon="@Icons.Material.Filled.ViewWeek">@L["Weekly & Daily"]</ShellMenuItem>
 }
+@if (Mix.HasPumbility())
+{
+    <ShellMenuItem Href="@LeaderboardsFrame.Numbers" Icon="@Icons.Material.Filled.BarChart">@L["By the Numbers"]</ShellMenuItem>
+}
 @if (Mix.HasOfficialBoards())
 {
     <div class="shell-menu-divider"></div>

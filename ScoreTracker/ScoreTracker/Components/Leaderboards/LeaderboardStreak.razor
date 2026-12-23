@@ -1,0 +1,56 @@
+@namespace ScoreTracker.Web.Components.Leaderboards
+@using MediatR
+@using ScoreTracker.Leaderboards.Contracts
+@using ScoreTracker.Leaderboards.Contracts.Queries
+@using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.Web.Services.HomeDashboard
+@inject IMediator Mediator
+@inject ChartCatalogCache ChartCatalog
+
+@if (_plays == null)
+{
+    <div class="lb-stickers">
+        @for (var i = 0; i < First; i++)
+        {
+            <MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="76px"/>
+        }
+    </div>
+}
+else
+{
+    <div class="lb-stickers">
+        @foreach (var play in _showsAll ? _plays : _plays.Take(First))
+        {
+            <LeaderboardSticker Chart="_charts[play.ChartId]" Value="@(((int)play.Score).ToString("N0"))" OnOpen="OnOpenChart">
+                <Grade><LetterGradeIcon Grade="play.Score.LetterGradeFor(Mix)" Mix="Mix" Height="15"/></Grade>
+            </LeaderboardSticker>
+        }
+    </div>
+    @if (!_showsAll && _plays.Count > First)
+    {
+        <div class="lb-more">
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary"
+                       OnClick="() => _showsAll = true">@L["Show all {0} plays", _plays.Count]</MudButton>
+        </div>
+    }
+}
+
+@code {
+    private const int First = 12;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] [EditorRequired] public Guid UserId { get; set; }
+
+    [Parameter] public EventCallback<Chart> OnOpenChart { get; set; }
+
+    private IReadOnlyDictionary<Guid, Chart> _charts = new Dictionary<Guid, Chart>();
+    private IReadOnlyList<StreakPlay>? _plays;
+    private bool _showsAll;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _charts = await ChartCatalog.GetCharts(Mix);
+        _plays = await Mediator.Send(new GetStreakPlaysQuery(Mix, UserId));
+    }
+}
