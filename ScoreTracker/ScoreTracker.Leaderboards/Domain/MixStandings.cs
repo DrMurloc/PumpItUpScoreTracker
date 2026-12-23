@@ -23,6 +23,13 @@ internal sealed record MixStandings(DateTimeOffset ReadAt, IReadOnlyList<RankedP
             .ToArray();
     }
 
+    public EveryoneTogether PublicPlayersTogether()
+    {
+        var numbers = Players.Where(p => p.User.IsPublic).Select(p => p.Figures.Numbers).OfType<NumberFigures>().ToArray();
+        return new EveryoneTogether(numbers.Sum(n => n.ArrowsPressed), new TimeSpan(numbers.Sum(n => n.TimePlayed.Ticks)),
+            numbers.Sum(n => n.Plays), numbers.Sum(n => n.PerfectGames));
+    }
+
     private static PlayerFigures FiguresFor(PlayerAudience viewer, RankedPlayer player)
     {
         return player.User.ShowsNumbersTo(viewer.ViewerId) ? player.Figures : player.Figures with { Numbers = null };

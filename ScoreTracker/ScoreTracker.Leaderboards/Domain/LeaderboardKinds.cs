@@ -14,6 +14,12 @@ internal static class LeaderboardKinds
         LeaderboardKind.RoughGames, LeaderboardKind.StageBreaks, LeaderboardKind.MostTries
     };
 
+    private static readonly LeaderboardKind[] PoolsOfABoard =
+    {
+        LeaderboardKind.SinglesPumbility, LeaderboardKind.DoublesPumbility, LeaderboardKind.SinglesHardmode,
+        LeaderboardKind.DoublesHardmode
+    };
+
     public static IReadOnlyList<LeaderboardKind> On(MixEnum mix, MixStandings standings)
     {
         return Enum.GetValues<LeaderboardKind>().Except(Numbers)
@@ -21,6 +27,11 @@ internal static class LeaderboardKinds
             .Where(board => board != LeaderboardKind.ChartFirsts ||
                             standings.Players.Any(p => board.FigureOf(p.Figures) > 0))
             .ToArray();
+    }
+
+    public static IReadOnlyList<LeaderboardKind> WithoutPoolsOn(MixEnum mix, MixStandings standings)
+    {
+        return On(mix, standings).Except(PoolsOfABoard).ToArray();
     }
 
     public static IReadOnlyList<LeaderboardKind> NumbersOn(MixEnum mix)
