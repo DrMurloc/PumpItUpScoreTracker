@@ -9,7 +9,7 @@ public sealed record LeaderboardsSummary(DateTimeOffset ReadAt, int Players);
 
 [ExcludeFromCodeCoverage]
 public sealed record LeaderboardRow(int Place, User Player, PlayerVisibility Seen, double Figure,
-    PlayerFigures Figures);
+    PlayerFigures Figures, int? PlaceOnMonday = null);
 
 [ExcludeFromCodeCoverage]
 public sealed record LeaderboardStanding(int Place, int Page);
@@ -26,7 +26,8 @@ public sealed record LeaderboardPage(
     int Pages,
     LeaderboardStanding? Standing,
     Name? Country,
-    IReadOnlyList<Name> Communities)
+    IReadOnlyList<Name> Communities,
+    BoardsSoFar SoFar)
 {
     public const int Size = 50;
 

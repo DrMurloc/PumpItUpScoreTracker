@@ -8,7 +8,7 @@ namespace ScoreTracker.Leaderboards.Infrastructure;
 internal sealed class EFAccountPurgeRepository(IDbContextFactory<ChartAttemptDbContext> factory)
     : IAccountPurgeRepository
 {
-    internal static readonly Type[] UserOwned = { typeof(PlayerNumberEntity) };
+    internal static readonly Type[] UserOwned = { typeof(PlayerNumberEntity), typeof(LeaderboardMondayEntity) };
 
     public Task DeleteAllForUser(Guid userId, CancellationToken cancellationToken = default)
     {

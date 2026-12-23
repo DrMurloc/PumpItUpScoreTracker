@@ -1,5 +1,6 @@
 @namespace ScoreTracker.Web.Components.Leaderboards
 @using ScoreTracker.Leaderboards.Contracts
+@using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.Web.Services.Theming
 @inject ShellContext Shell
 
@@ -21,16 +22,26 @@
 
 @code {
     public const string Rankings = "/Leaderboards/Rankings";
+    public const string Challenges = "/Leaderboards/Challenges";
 
     public const int FewPlayers = 20;
 
     [Parameter] [EditorRequired] public string Active { get; set; } = string.Empty;
 
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
     [Parameter] [EditorRequired] public LeaderboardsSummary Summary { get; set; } = null!;
 
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
-    private (string Href, string Name)[] Pages => new[] { (Rankings, L["Rankings"].Value) };
+    private IReadOnlyList<(string Href, string Name)> Pages => new (string Href, string Name, bool IsOnMix)[]
+        {
+            (Rankings, L["Rankings"], true),
+            (Challenges, L["Weekly & Daily"], Mix.HasWeeklyBoard())
+        }
+        .Where(page => page.IsOnMix)
+        .Select(page => (page.Href, page.Name))
+        .ToArray();
 
     private string Updated
     {

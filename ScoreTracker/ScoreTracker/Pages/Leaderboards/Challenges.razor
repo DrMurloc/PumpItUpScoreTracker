@@ -1,0 +1,165 @@
+@page "/Leaderboards/Challenges"
+@namespace ScoreTracker.Web.Pages.Leaderboards
+@attribute [BehindToggle(FeatureToggle.Leaderboards)]
+@using MediatR
+@using ScoreTracker.Domain.Models
+@using ScoreTracker.Domain.SecondaryPorts
+@using ScoreTracker.Leaderboards.Contracts
+@using ScoreTracker.Leaderboards.Contracts.Queries
+@using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.WeeklyChallenge.Contracts
+@using ScoreTracker.WeeklyChallenge.Contracts.Queries
+@using ScoreTracker.Web.Components.Leaderboards
+@using ScoreTracker.Web.Services
+@using ScoreTracker.Web.Services.Contracts
+@using ScoreTracker.Web.Services.HomeDashboard
+@inject IMediator Mediator
+@inject IUiSettingsAccessor UiSettings
+@inject ICurrentUserAccessor CurrentUser
+@inject IDateTimeOffsetAccessor Clock
+@inject ChartCatalogCache ChartCatalog
+@inject NavigationManager Nav
+
+@if (_board != null)
+{
+    <LeaderboardsFrame Active="@LeaderboardsFrame.Challenges" Mix="_mix" Summary="_board.Summary">
+        <div class="lb-bar">
+            <LeaderboardPicks Label="@L["Board"]" Picks="Boards"/>
+        </div>
+        <p class="lb-say">
+            @(IsDaily
+                ? L["Every day's chart, added up. Limbo Days don't count, because a low pass wins those."]
+                : L["Your best 4 charts each week, added up. A fifth chart only counts if it beats one of them, so you don't have to play them all."])
+        </p>
+        @if (_today != null)
+        {
+            <div class="lb-now">
+                <span>@Today</span>
+                @if (DailyStepReset.In(_today.ExpirationDate, Clock.Now, L) is { } left)
+                {
+                    <span class="lb-now-turns">@L["resets in {0}", left]</span>
+                }
+                <a class="lb-link" href="/WeeklyCharts">@L["Today's board"] →</a>
+            </div>
+        }
+        else if (CurrentUser.IsLoggedIn && !IsDaily)
+        {
+            <div class="lb-now">
+                <span>@ThisWeek</span>
+                <span class="lb-now-turns">@L["rotates Monday midnight ET"]</span>
+                <a class="lb-link" href="/WeeklyCharts">@L["Play this week"] →</a>
+            </div>
+        }
+        <LeaderboardBoard Board="_board" Mix="_mix" Title="@Title" Columns="Columns" Address="_address"
+                          OpensTo="@(IsDaily ? L["Days"] : L["Weeks"])" NotListed="@NotListed"/>
+    </LeaderboardsFrame>
+}
+
+@code {
+    private const string Daily = "daily";
+
+    private MixEnum _mix;
+    private LeaderboardAddress _address = null!;
+    private LeaderboardPage _board = null!;
+    private CountedWeek? _thisWeek;
+    private DailyStepBoard? _today;
+    private CountedDay? _playedToday;
+    private Chart? _todaysChart;
+
+    private bool IsDaily => _address.Board == Daily;
+
+    private string Title => IsDaily ? L["Daily Step"] : L["Weekly Charts"];
+
+    protected override async Task OnInitializedAsync()
+    {
+        _mix = await UiSettings.GetSelectedMix();
+        if (!_mix.HasWeeklyBoard())
+        {
+            Nav.NavigateTo(LeaderboardsFrame.Rankings, forceLoad: true);
+            return;
+        }
+
+        _address = LeaderboardAddress.Of(Nav.Uri);
+        var board = await Mediator.Send(new GetLeaderboardQuery(_mix,
+            IsDaily ? LeaderboardKind.DailyStep : LeaderboardKind.WeeklyCharts, _address.Filter, _address.Find,
+            _address.Page));
+        _address = _address with { Filter = board.Filter };
+        if (CurrentUser.IsLoggedIn) await ReadYours(CurrentUser.User.Id);
+        _board = board;
+    }
+
+    private async Task ReadYours(Guid you)
+    {
+        if (!IsDaily)
+        {
+            _thisWeek = (await Mediator.Send(new GetCountedWeeksQuery(_mix, you))).FirstOrDefault(w => w.IsLive);
+            return;
+        }
+
+        _today = await Mediator.Send(new GetDailyStepQuery(_mix));
+        if (_today is not { IsLimbo: false }) return;
+
+        _todaysChart = (await ChartCatalog.GetCharts(_mix)).GetValueOrDefault(_today.ChartId);
+        _playedToday = (await Mediator.Send(new GetCountedDaysQuery(_mix, you))).FirstOrDefault(d => d.IsLive);
+    }
+
+    private RenderFragment ThisWeek => _thisWeek switch
+    {
+        null => Bold(L["This week: {0} counted"], Counted(0)),
+        { Counted.Count: CountedWeek.CountedEachWeek } week => Bold(L["This week: {0} counted · {1} · beat {2} to add more"],
+            Counted(week.Counted.Count), week.Sum.ToString("N2"), week.Counted[^1].Value.ToString("N2")),
+        { } week => Bold(L["This week: {0} counted · {1}"], Counted(week.Counted.Count), week.Sum.ToString("N2"))
+    };
+
+    private string Counted(int entries) => L["{0} of {1}", entries, CountedWeek.CountedEachWeek];
+
+    private static RenderFragment Bold(string text, params string[] figures) =>
+        @<BoldFigures Text="@text" Figures="figures"/>;
+
+    private string Today
+    {
+        get
+        {
+            if (_today!.IsLimbo) return L["Today is Limbo Day, so it doesn't count here."];
+
+            return _playedToday == null
+                ? L["Today: {0} {1} · you haven't played it", _todaysChart!.Song.Name, _todaysChart.DifficultyString]
+                : L["Today: {0} {1} · {2}", _todaysChart!.Song.Name, _todaysChart.DifficultyString, _playedToday.Entry.Value.ToString("N2")];
+        }
+    }
+
+    private string? NotListed
+    {
+        get
+        {
+            if (!IsDaily) return L["Play one of this week's charts and you'll be on this board."];
+
+            return _today is { IsLimbo: false } ? L["Play today's chart and you'll be on this board."].Value : null;
+        }
+    }
+
+    private IReadOnlyList<LeaderboardPicks.Pick> Boards => new[]
+    {
+        Pick(L["Weekly Charts"], null, !IsDaily),
+        Pick(L["Daily Step"], Daily, IsDaily)
+    };
+
+    private LeaderboardPicks.Pick Pick(string name, string? board, bool isPicked)
+    {
+        return new LeaderboardPicks.Pick(name, (_address with { Board = board, Find = null, Page = 1 }).ToString(), isPicked);
+    }
+
+    private LeaderboardColumn[] Columns => IsDaily
+        ? new[]
+        {
+            LeaderboardColumn.Figure(L["Days"], r => L["{0} of {1}", r.Figures.DaysCounted, _board.SoFar.Days]),
+            LeaderboardColumn.Figure(L["Average"], r => r.Figures.DailyStepAverage.ToString("N0")) with { IsLeftOutWhenNarrow = true },
+            LeaderboardColumn.Figure("PUMBILITY", r => r.Figure.ToString("N0"))
+        }
+        : new[]
+        {
+            LeaderboardColumn.Figure(L["Weeks"], r => L["{0} of {1}", r.Figures.WeeksCounted, _board.SoFar.Weeks]),
+            LeaderboardColumn.Figure(L["Best week"], r => r.Figures.BestWeek.ToString("N0")) with { IsLeftOutWhenNarrow = true },
+            LeaderboardColumn.Figure("PUMBILITY", r => r.Figure.ToString("N0"))
+        };
+}

@@ -185,6 +185,7 @@ internal sealed class DailyStepSaga(
 
         await dailySteps.SaveEntry(mix,
             new DailyStepEntry(userId, board.ChartId, score, plate, isBroken, competitiveLevel, source), ct);
+        await bus.Publish(new ChallengeEntriesChangedEvent(userId, mix), ct);
     }
 
     public async Task<DailyStepBoard?> Handle(GetDailyStepQuery request, CancellationToken cancellationToken)

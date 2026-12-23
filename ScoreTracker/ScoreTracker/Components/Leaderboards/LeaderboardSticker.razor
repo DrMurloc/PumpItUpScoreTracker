@@ -1,0 +1,16 @@
+@namespace ScoreTracker.Web.Components.Leaderboards
+@using ScoreTracker.Web.Enums
+
+<TierListChartCard Chart="Chart" Density="UiDensity.Compact" ShowToDo="false" ShowStateBorder="false"
+                   CornerBadgeStart="Grade" CornerBadge="@Value" CornerBadgeClass="pmb-corner-gain"
+                   OnOpen="() => OnOpen.InvokeAsync(Chart)"/>
+
+@code {
+    [Parameter] [EditorRequired] public Chart Chart { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public RenderFragment Grade { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public string? Value { get; set; }
+
+    [Parameter] public EventCallback<Chart> OnOpen { get; set; }
+}

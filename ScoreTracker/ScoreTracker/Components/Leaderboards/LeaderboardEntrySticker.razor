@@ -1,0 +1,17 @@
+@namespace ScoreTracker.Web.Components.Leaderboards
+@using ScoreTracker.Leaderboards.Contracts
+@using ScoreTracker.SharedKernel.Enums
+
+<LeaderboardSticker Chart="Chart" Value="@Entry.Value.ToString("N2")" OnOpen="OnOpen">
+    <Grade><LetterGradeIcon Grade="Entry.Score.LetterGradeFor(Mix)" IsBroken="Entry.IsBroken" Mix="Mix" Height="15"/></Grade>
+</LeaderboardSticker>
+
+@code {
+    [Parameter] [EditorRequired] public CountedEntry Entry { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public Chart Chart { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] public EventCallback<Chart> OnOpen { get; set; }
+}

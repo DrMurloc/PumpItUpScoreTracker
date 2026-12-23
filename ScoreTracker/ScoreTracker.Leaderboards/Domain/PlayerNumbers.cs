@@ -1,5 +1,6 @@
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
+using ScoreTracker.Domain.Services;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
@@ -8,9 +9,10 @@ namespace ScoreTracker.Leaderboards.Domain;
 
 internal static class PlayerNumbers
 {
-    public static IReadOnlyList<PlayerNumber> WorkOut(StoredScores stored, MixFacts mix)
+    public static IReadOnlyList<PlayerNumber> WorkOut(StoredScores stored, ChallengeEntries entries, MixFacts mix)
     {
-        if (stored is { Records.Count: 0, Plays.Count: 0, EarlierJudgedPlays.Count: 0 })
+        if (stored is { Records.Count: 0, Plays.Count: 0, EarlierJudgedPlays.Count: 0 }
+            && entries is { Weekly.Count: 0, Daily.Count: 0 })
             return Array.Empty<PlayerNumber>();
 
         return FromJudgments(stored, mix)
@@ -18,6 +20,7 @@ internal static class PlayerNumbers
             .Append(MostTries(stored))
             .Concat(LongestStreak(stored.Plays, mix))
             .Concat(FromRecords(stored.Records, mix))
+            .Concat(FromEntries(entries, mix))
             .Where(number => number.Kind.IsOn(mix.Mix))
             .ToArray();
     }
@@ -119,5 +122,16 @@ internal static class PlayerNumbers
             records.Count(r => r.Plate is PhoenixPlate.UltimateGame or PhoenixPlate.PerfectGame));
         yield return new PlayerNumber(PlayerNumberKind.CoOpPasses,
             records.Count(r => !r.IsBroken && mix.ChartOf(r.ChartId).Type == ChartType.CoOp));
+    }
+
+    private static IEnumerable<PlayerNumber> FromEntries(ChallengeEntries entries, MixFacts mix)
+    {
+        if (!mix.Mix.HasWeeklyBoard()) yield break;
+
+        var weeks = CountedBoards.Weeks(mix.Mix, entries.Weekly, mix.Charts);
+        var days = CountedBoards.Days(mix.Mix, entries.Daily, mix.Charts);
+        yield return new PlayerNumber(PlayerNumberKind.WeeklyCharts, weeks.Sum(w => w.Sum), weeks.Count);
+        yield return new PlayerNumber(PlayerNumberKind.BestWeek, weeks.Select(w => w.Sum).DefaultIfEmpty().Max());
+        yield return new PlayerNumber(PlayerNumberKind.DailyStep, days.Sum(d => d.Entry.Value), days.Count);
     }
 }

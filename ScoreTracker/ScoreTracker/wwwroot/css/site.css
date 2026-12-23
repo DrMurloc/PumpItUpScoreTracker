@@ -8804,6 +8804,9 @@ button.chart-card-art {
 
 .lb-place { white-space: nowrap; }
 
+.lb-place .olb-delta-up,
+.lb-place .olb-delta-down { margin-left: 4px; }
+
 .lb-who {
     display: flex;
     flex-direction: column;
@@ -8844,6 +8847,73 @@ button.chart-card-art {
     grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
     gap: 8px;
 }
+
+.lb-sticker { min-width: 0; }
+
+.lb-sticker .mud-tooltip-root { display: block; }
+
+.lb-sticker-cap {
+    display: block;
+    padding: 3px 2px 0;
+    font-size: .72rem;
+    text-align: center;
+    color: var(--mix-ink-muted);
+}
+
+.lb-week {
+    display: grid;
+    grid-template-columns: 118px minmax(0, 1fr) 92px;
+    gap: 12px;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px dashed color-mix(in srgb, var(--mix-ink) 12%, transparent);
+}
+
+.lb-week:last-child { border-bottom: 0; }
+
+.lb-week-loading { grid-column: 1 / -1; }
+
+.lb-week-when { line-height: 1.3; }
+
+.lb-week-when small {
+    display: block;
+    font-size: .74rem;
+    color: var(--mix-ink-muted);
+}
+
+.lb-week-charts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 104px));
+    gap: 6px;
+}
+
+.lb-week-charts .tier-chart-card-compact-jacket { height: 58px; }
+
+.lb-week-sum {
+    text-align: right;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.lb-more { margin-top: 8px; }
+
+.lb-now {
+    display: flex;
+    gap: 6px 18px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 10px 0 2px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: .86rem;
+    background: color-mix(in srgb, var(--daily-you) 10%, transparent);
+}
+
+.lb-now b { font-variant-numeric: tabular-nums; }
+
+.lb-now-turns { color: var(--mix-ink-muted); }
+
+.lb-now a { margin-left: auto; }
 
 .lb-foot {
     margin: 12px 0 0;
@@ -8887,6 +8957,21 @@ button.chart-card-art {
     .lb-stickers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
     .lb-open { padding-inline: 2px; }
+
+    .lb-week {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 6px 10px;
+    }
+
+    .lb-week-charts {
+        grid-column: 1 / 3;
+        grid-row: 2;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .lb-week-charts .tier-chart-card-compact-jacket { height: 48px; }
+
+    .lb-week-charts .tier-chart-card-corner-start { display: none; }
 }
 
 @media (max-width: 600px) {

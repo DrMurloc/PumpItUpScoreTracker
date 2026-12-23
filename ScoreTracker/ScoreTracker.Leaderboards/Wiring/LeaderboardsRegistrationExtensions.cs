@@ -12,8 +12,10 @@ public static class LeaderboardsRegistrationExtensions
     public static IServiceCollection AddLeaderboards(this IServiceCollection services)
     {
         services.AddTransient<IPlayerNumberRepository, EFPlayerNumberRepository>();
+        services.AddTransient<ILeaderboardMondayRepository, EFLeaderboardMondayRepository>();
         services.AddTransient<IAccountPurgeRepository, EFAccountPurgeRepository>();
         services.AddTransient<MixStandingsReader>();
+        services.AddTransient<MondayKeeper>();
         services.AddSingleton<BusyPlayers>();
         services.AddSingleton<IDbModelContribution, LeaderboardsModelContribution>();
         return services;

@@ -12,6 +12,7 @@ using ScoreTracker.Data.Repositories;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Leaderboards.Application;
+using ScoreTracker.Leaderboards.Contracts;
 using ScoreTracker.Leaderboards.Domain;
 using ScoreTracker.Leaderboards.Infrastructure;
 using ScoreTracker.PlayerProgress.Domain;
@@ -22,6 +23,7 @@ using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Tests.Integration.Fixtures;
 using ScoreTracker.Tests.Integration.TestData;
+using ScoreTracker.WeeklyChallenge.Infrastructure;
 
 namespace ScoreTracker.Tests.Integration;
 
@@ -46,7 +48,8 @@ public sealed class MixStandingsReaderTests : IAsyncLifetime
         await _fixture.ResetAsync();
         _database = new CountedFactory(_fixture.ConnectionString);
         _charts = new EFChartRepository(NewCache(), _database);
-        _reader = new MixStandingsReader(Ratings(), Scores(), new EFPlayerNumberRepository(_database), _charts,
+        _reader = new MixStandingsReader(Ratings(), Scores(), new EFPlayerNumberRepository(_database),
+            new EFLeaderboardMondayRepository(_database), new EFChallengeEntryReader(_database), _charts,
             new EFUserRepository(_database, NewCache()), NewCache(), new FixedClock(DateTimeOffset.UtcNow));
     }
 
@@ -109,6 +112,33 @@ public sealed class MixStandingsReaderTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "BOARDS-002")]
+    [Trait("Verifies", "BOARDS-019")]
+    public async Task APlayerWithSumsAndNoRatingsIsReadToo()
+    {
+        var rated = await _seed.SeedUserAsync("PlayerOne");
+        var typedOnly = await _seed.SeedUserAsync("PlayerTwo");
+        await GivenRatings(MixEnum.Phoenix2, rated, 17_828.4);
+        await new EFPlayerNumberRepository(_database).Save(MixEnum.Phoenix2, typedOnly,
+            new[]
+            {
+                new PlayerNumber(PlayerNumberKind.WeeklyCharts, 1_334.70, 3), new PlayerNumber(PlayerNumberKind.BestWeek, 700.25),
+                new PlayerNumber(PlayerNumberKind.DailyStep, 690, 2)
+            }, CancellationToken.None);
+        await new EFLeaderboardMondayRepository(_database).Replace(MixEnum.Phoenix2, new DateOnly(2026, 12, 21),
+            new[] { new MondayFigure(typedOnly, LeaderboardKind.WeeklyCharts, 990.5) }, CancellationToken.None);
+
+        var players = (await _reader.Read(MixEnum.Phoenix2, CancellationToken.None)).Players.ToDictionary(p => p.User.Id);
+
+        var figures = players[typedOnly].Figures;
+        Assert.Equal((1_334.70, 3, 700.25), (figures.WeeklyCharts, figures.WeeksCounted, figures.BestWeek));
+        Assert.Equal((690, 2, 345), (figures.DailyStep, figures.DaysCounted, figures.DailyStepAverage));
+        Assert.Equal(0, figures.Pumbility);
+        Assert.Equal(990.5, players[typedOnly].OnMonday[LeaderboardKind.WeeklyCharts]);
+        Assert.Empty(players[rated].OnMonday);
+    }
+
+    [Fact]
     [Trait("Verifies", "BOARDS-004")]
     [Trait("Verifies", "BOARDS-014")]
     public async Task HardmodeComesFromTheAllTimeRowAndCoOpIsAShareOfTheMixsOrdinaryCoOps()
@@ -150,9 +180,9 @@ public sealed class MixStandingsReaderTests : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData(MixEnum.Phoenix, 3)]
-    [InlineData(MixEnum.Phoenix2, 3)]
-    [InlineData(MixEnum.Rise, 3)]
+    [InlineData(MixEnum.Phoenix, 5)]
+    [InlineData(MixEnum.Phoenix2, 5)]
+    [InlineData(MixEnum.Rise, 5)]
     [InlineData(MixEnum.XX, 2)]
     [Trait("Verifies", "BOARDS-011")]
     public async Task TheFirstLookAtAMixCostsAFewStatementsAndTheNextWithinAMinuteNone(MixEnum mix, int statements)

@@ -1,0 +1,62 @@
+@namespace ScoreTracker.Web.Components.Leaderboards
+@using MediatR
+@using ScoreTracker.Leaderboards.Contracts
+@using ScoreTracker.Leaderboards.Contracts.Queries
+@using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.Web.Services.HomeDashboard
+@inject IMediator Mediator
+@inject ChartCatalogCache ChartCatalog
+
+@if (_weeks == null)
+{
+    @for (var i = 0; i < Newest; i++)
+    {
+        <div class="lb-week"><MudSkeleton SkeletonType="SkeletonType.Rectangle" Height="58px" Class="lb-week-loading"/></div>
+    }
+}
+else
+{
+    @foreach (var week in _showsAll ? _weeks : _weeks.Take(Newest))
+    {
+        <div class="lb-week">
+            <span class="lb-week-when">
+                @L["Week of {0}", week.Week.ToString("d MMM")]
+                <small>@(week.IsLive ? L["live now"] : L["{0} played", week.Played])</small>
+            </span>
+            <span class="lb-week-charts">
+                @foreach (var entry in week.Counted)
+                {
+                    <LeaderboardEntrySticker Entry="entry" Chart="_charts[entry.ChartId]" Mix="Mix" OnOpen="OnOpenChart"/>
+                }
+            </span>
+            <span class="lb-week-sum">@week.Sum.ToString("N2")</span>
+        </div>
+    }
+    @if (!_showsAll && _weeks.Count > Newest)
+    {
+        <div class="lb-more">
+            <MudButton Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary"
+                       OnClick="() => _showsAll = true">@L["Show all {0} weeks", _weeks.Count]</MudButton>
+        </div>
+    }
+}
+
+@code {
+    private const int Newest = 4;
+
+    [Parameter] [EditorRequired] public MixEnum Mix { get; set; }
+
+    [Parameter] [EditorRequired] public Guid UserId { get; set; }
+
+    [Parameter] public EventCallback<Chart> OnOpenChart { get; set; }
+
+    private IReadOnlyDictionary<Guid, Chart> _charts = new Dictionary<Guid, Chart>();
+    private IReadOnlyList<CountedWeek>? _weeks;
+    private bool _showsAll;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _charts = await ChartCatalog.GetCharts(Mix);
+        _weeks = await Mediator.Send(new GetCountedWeeksQuery(Mix, UserId));
+    }
+}

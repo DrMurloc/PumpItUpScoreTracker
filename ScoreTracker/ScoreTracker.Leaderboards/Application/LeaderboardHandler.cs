@@ -25,12 +25,14 @@ internal sealed class LeaderboardHandler(
         var board = request.Board is { } asked && boards.Contains(asked) ? asked : boards[0];
         var filter = OfferedTo(viewer, audience, request.Filter);
         var ranked = board.Rank(seen.Where(p => Keeps(filter, viewer, p)));
+        if (filter != LeaderboardFilter.Everyone)
+            ranked = ranked.Select(r => r with { PlaceOnMonday = null }).ToArray();
 
         var found = FoundRows<LeaderboardRow>.In(ranked, r => r.Player.Name, request.Find, request.Page);
         return new LeaderboardPage(
             new LeaderboardsSummary(mix.ReadAt, seen.Count(p => boards.Any(b => b.FigureOf(p.Figures) > 0))),
             boards, board, filter, found.Rows, ranked.Count, found.Page, found.Pages, StandingIn(ranked),
-            viewer?.Country, audience.Communities);
+            viewer?.Country, audience.Communities, mix.SoFar);
     }
 
     private static LeaderboardFilter OfferedTo(User? viewer, PlayerAudience audience, LeaderboardFilter? asked)

@@ -74,7 +74,8 @@ else if (CurrentUser.IsLoggedIn)
     {
         var mark = CommunityGlowReader.RowClass(row.Seen.IsYou, row.Seen.IsYourRival,
             row.Seen.SharedCommunities.Count > 0, LeaderboardList.YourMark);
-        return new LeaderboardLine(row.Place, row.Player.Name, PlayerLink(row.Player), mark, row.Figure, row.Figures, row.Player.Id);
+        return new LeaderboardLine(row.Place, row.Player.Name, PlayerLink(row.Player), mark, row.Figure, row.Figures,
+            row.Player.Id, row.PlaceOnMonday);
     }
 
     private static RenderFragment PlayerLink(User player) =>

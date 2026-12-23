@@ -1,0 +1,26 @@
+@namespace ScoreTracker.Web.Components.Leaderboards
+
+@for (var i = 0; i < Parts.Length; i++)
+{
+    @if (i % 2 == 1)
+    {
+        <b>@Figures[int.Parse(Parts[i])]</b>
+    }
+    else
+    {
+        @Parts[i]
+    }
+}
+
+@code {
+    [Parameter] [EditorRequired] public string Text { get; set; } = string.Empty;
+
+    [Parameter] [EditorRequired] public IReadOnlyList<string> Figures { get; set; } = Array.Empty<string>();
+
+    private string[] Parts { get; set; } = Array.Empty<string>();
+
+    protected override void OnParametersSet()
+    {
+        Parts = Text.Split('{', '}');
+    }
+}

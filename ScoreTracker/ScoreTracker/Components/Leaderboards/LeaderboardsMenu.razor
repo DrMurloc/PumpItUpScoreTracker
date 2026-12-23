@@ -3,6 +3,10 @@
 
 <div class="shell-menu-caption">@L["PIU Scores"]</div>
 <ShellMenuItem Href="@LeaderboardsFrame.Rankings" Icon="@Icons.Material.Filled.EmojiEvents">@L["Rankings"]</ShellMenuItem>
+@if (Mix.HasWeeklyBoard())
+{
+    <ShellMenuItem Href="@LeaderboardsFrame.Challenges" Icon="@Icons.Material.Filled.ViewWeek">@L["Weekly & Daily"]</ShellMenuItem>
+}
 @if (Mix.HasOfficialBoards())
 {
     <div class="shell-menu-divider"></div>

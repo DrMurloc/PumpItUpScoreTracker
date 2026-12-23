@@ -9,5 +9,6 @@ public sealed class LeaderboardsModelContribution : IDbModelContribution
     public void Contribute(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<PlayerNumberEntity>().ToTable("PlayerNumber");
+        modelBuilder.Entity<LeaderboardMondayEntity>().ToTable("LeaderboardMonday");
     }
 }

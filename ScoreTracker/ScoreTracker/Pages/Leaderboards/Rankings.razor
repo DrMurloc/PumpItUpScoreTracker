@@ -23,7 +23,7 @@
 
 @if (_board != null)
 {
-    <LeaderboardsFrame Active="@LeaderboardsFrame.Rankings" Summary="_board.Summary">
+    <LeaderboardsFrame Active="@LeaderboardsFrame.Rankings" Mix="_mix" Summary="_board.Summary">
         <div class="lb-bar">
             <LeaderboardPicks Label="@L["Board"]" Picks="Boards"/>
             @if (IsPumbility || IsHardmode)
@@ -116,7 +116,7 @@
             _ => null
         });
         return Placements.Olympic(players.OrderBy(p => p.Row.Player.Username, StringComparer.OrdinalIgnoreCase),
-                p => p.Row.Hardmode)
+                p => LeaderboardPlaces.Compared(p.Row.Hardmode))
             .Select(p => LineOf(p.Item, p.Place, board))
             .ToArray();
     }

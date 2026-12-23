@@ -26,7 +26,11 @@ public static class DailyStepLimboPolicy
 
     public static bool IsLimboDay(DateTimeOffset date)
     {
-        var day = date.Date;
+        return IsLimboDay(DateOnly.FromDateTime(date.Date));
+    }
+
+    public static bool IsLimboDay(DateOnly day)
+    {
         return day.DayOfWeek == LimboDayOfWeek(ISOWeek.GetYear(day), ISOWeek.GetWeekOfYear(day));
     }
 }

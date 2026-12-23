@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using MassTransit;
 using MediatR;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using ScoreTracker.Catalog.Contracts;
@@ -14,6 +15,7 @@ using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Leaderboards.Application;
+using ScoreTracker.Leaderboards.Contracts;
 using ScoreTracker.Leaderboards.Contracts.Messages;
 using ScoreTracker.Leaderboards.Domain;
 using ScoreTracker.SharedKernel.Enums;
@@ -37,6 +39,12 @@ public sealed class PlayerNumberSagaTests
 
     private readonly Mock<IDateTimeOffsetAccessor> _clock = FakeDateTime.At(Start);
     private readonly Mock<IStoredScoreReader> _stored = new();
+    private readonly Mock<IChallengeEntryReader> _entries = new();
+    private readonly Mock<ILeaderboardMondayRepository> _mondays = new();
+    private readonly Mock<IPlayerStatsReader> _ratings = new();
+    private readonly List<(MixEnum Mix, DateOnly Monday, IReadOnlyList<MondayFigure> Figures)> _kept = new();
+    private readonly List<WeekEntry> _weekly = new();
+    private readonly List<DayEntry> _daily = new();
     private readonly Mock<IPlayerNumberRepository> _numbers = new();
     private readonly Mock<IChartRepository> _charts = new();
     private readonly Mock<IDailyStepReader> _dailySteps = new();
@@ -71,10 +79,44 @@ public sealed class PlayerNumberSagaTests
                 (mix, numbers, _) => _savedForEveryone.Add((mix, numbers)))
             .Returns(Task.CompletedTask);
         foreach (var mix in Enum.GetValues<MixEnum>()) GivenChartFirsts(mix);
+        _entries.Setup(e => e.GetPlayers(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<Guid>());
+        _entries.Setup(e => e.GetWeeklyEntries(It.IsAny<MixEnum>(), It.IsAny<IReadOnlyCollection<Guid>>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((MixEnum _, IReadOnlyCollection<Guid> players, CancellationToken _) =>
+                _weekly.Where(e => players.Contains(e.UserId)).ToArray());
+        _entries.Setup(e => e.GetDailyEntries(It.IsAny<MixEnum>(), It.IsAny<IReadOnlyCollection<Guid>>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((MixEnum _, IReadOnlyCollection<Guid> players, CancellationToken _) =>
+                _daily.Where(e => players.Contains(e.UserId)).ToArray());
+        _entries.Setup(e => e.GetFirstBoards(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new FirstBoards(null, null));
+        _numbers.Setup(n => n.GetNumbers(It.IsAny<MixEnum>(), It.IsAny<IReadOnlyCollection<PlayerNumberKind>>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((MixEnum mix, IReadOnlyCollection<PlayerNumberKind> kinds, CancellationToken _) => _saved
+                .Where(s => s.Mix == mix).SelectMany(s => s.Numbers.Select(n => (s.UserId, Number: n)))
+                .Where(n => kinds.Contains(n.Number.Kind)).ToLookup(n => n.UserId, n => n.Number));
+        _ratings.Setup(r => r.GetEveryonesStats(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<(PlayerStatsRecord, HardmodeTotals)>());
+        _mondays.Setup(m => m.GetFigures(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<MondayFigure>().ToLookup(f => f.UserId));
+        _mondays.Setup(m => m.Replace(It.IsAny<MixEnum>(), It.IsAny<DateOnly>(),
+                It.IsAny<IReadOnlyList<MondayFigure>>(), It.IsAny<CancellationToken>()))
+            .Callback<MixEnum, DateOnly, IReadOnlyList<MondayFigure>, CancellationToken>((mix, monday, figures, _) =>
+                _kept.Add((mix, monday, figures)))
+            .Returns(Task.CompletedTask);
+        var users = new Mock<IUserReader>();
+        users.Setup(u => u.GetUsers(It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((IEnumerable<Guid> ids, CancellationToken _) =>
+                ids.Select(id => new UserBuilder().WithId(id).Build()).ToArray());
+        var standings = new MixStandingsReader(_ratings.Object, Mock.Of<IScoreReader>(), _numbers.Object,
+            _mondays.Object, _entries.Object, _charts.Object, users.Object, new MemoryCache(new MemoryCacheOptions()),
+            _clock.Object);
         GivenPlays(PlayerOne, 1);
         GivenPlays(PlayerTwo, 1);
-        _saga = new PlayerNumberSaga(_stored.Object, _numbers.Object, _charts.Object, _dailySteps.Object,
-            _mediator.Object, new BusyPlayers(), _scheduler.Object, _clock.Object,
+        _saga = new PlayerNumberSaga(_stored.Object, _entries.Object, _numbers.Object,
+            new MondayKeeper(standings, _mondays.Object, _clock.Object), _charts.Object,
+            _dailySteps.Object, _mediator.Object, new BusyPlayers(), _scheduler.Object, _clock.Object,
             NullLogger<PlayerNumberSaga>.Instance);
     }
 
@@ -116,6 +158,17 @@ public sealed class PlayerNumberSagaTests
     {
         _clock.SetupGet(c => c.Now).Returns(Start.AddSeconds(second));
         return _saga.Consume(Message(new StoredScoresChangedEvent(userId ?? PlayerOne, mix)));
+    }
+
+    private Task Enter(int second, Guid? userId = null, MixEnum mix = MixEnum.Phoenix2)
+    {
+        _clock.SetupGet(c => c.Now).Returns(Start.AddSeconds(second));
+        return _saga.Consume(Message(new ChallengeEntriesChangedEvent(userId ?? PlayerOne, mix)));
+    }
+
+    private void GivenAWeeklyEntry(Guid userId, int score = 990_000)
+    {
+        _weekly.Add(new WeekEntry(userId, new DateOnly(2026, 11, 30), true, _chart.Id, score, null, false));
     }
 
     private Task Wake(int second, Guid? userId = null, MixEnum mix = MixEnum.Phoenix2)
@@ -168,6 +221,41 @@ public sealed class PlayerNumberSagaTests
         VerifyWakeUps(75, PlayerOne, MixEnum.Phoenix2, Times.Once());
         await Wake(75);
         Assert.Equal(2, _saved.Count);
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-008")]
+    public async Task AWeeklyOrDailyEntryChangesTheSumsThirtySecondsAfterTheLastOne()
+    {
+        await Enter(0);
+        GivenAWeeklyEntry(PlayerOne);
+        _daily.Add(new DayEntry(PlayerOne, new DateOnly(2026, 12, 4), true, false, _chart.Id, 950_000, null, false));
+        await Enter(12);
+
+        VerifyWakeUps(30, PlayerOne, MixEnum.Phoenix2, Times.Once());
+        await Wake(30);
+        Assert.Empty(_saved);
+        await Wake(42);
+
+        Assert.Equal(PlayerOne, Assert.Single(_saved).UserId);
+        Assert.True(Saved(PlayerNumberKind.WeeklyCharts) > 0);
+        Assert.True(Saved(PlayerNumberKind.DailyStep) > 0);
+        Assert.Equal(1, Saved(PlayerNumberKind.Plays));
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-008")]
+    public async Task AnImportThatSavesEntriesAndScoresIsCountedOnce()
+    {
+        await Enter(0);
+        await Enter(1);
+        await Change(4);
+        await Wake(30);
+        await Wake(34);
+
+        Assert.Single(_saved);
+        _scheduler.Verify(s => s.SchedulePublish(It.IsAny<DateTime>(),
+            It.IsAny<PlayerNumberSaga.CountOnceQuietCommand>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
     }
 
     [Fact]
@@ -278,6 +366,69 @@ public sealed class PlayerNumberSagaTests
 
         Assert.Equal(MixesWithNumbers.SelectMany(mix => new[] { (mix, PlayerOne), (mix, PlayerTwo) }).Order(),
             _saved.Select(s => (s.Mix, s.UserId)).Order());
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-009")]
+    [Trait("Verifies", "BOARDS-016")]
+    public async Task TheNightlyRunAlsoCountsWhoeverOnlyHasEntries()
+    {
+        var typedOnly = Guid.NewGuid();
+        GivenPlays(typedOnly, 0);
+        GivenAWeeklyEntry(typedOnly);
+        _entries.Setup(e => e.GetPlayers(MixEnum.Phoenix2, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { typedOnly });
+
+        await RunTheNight();
+
+        Assert.Equal((MixEnum.Phoenix2, typedOnly), (Assert.Single(_saved).Mix, _saved[0].UserId));
+        Assert.True(Saved(PlayerNumberKind.WeeklyCharts) > 0);
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-009")]
+    public async Task TheNightlyRunReadsTheEntriesOfFiftyPlayersTogetherAndAFailedReadCostsOnlyThoseFifty()
+    {
+        var players = Enumerable.Range(0, 120).Select(_ => Guid.NewGuid()).ToArray();
+        foreach (var player in players)
+        {
+            GivenPlays(player, 1);
+            GivenAWeeklyEntry(player);
+        }
+
+        GivenPlayers(MixEnum.Phoenix2, players);
+        _entries.Setup(e => e.GetWeeklyEntries(MixEnum.Phoenix2,
+                It.Is<IReadOnlyCollection<Guid>>(asked => asked.Contains(players[60])), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("no answer"));
+
+        await RunTheNight();
+
+        _entries.Verify(e => e.GetWeeklyEntries(MixEnum.Phoenix2, It.IsAny<IReadOnlyCollection<Guid>>(),
+            It.IsAny<CancellationToken>()), Times.Exactly(3));
+        Assert.Equal(players[..50].Concat(players[100..]), _saved.Select(s => s.UserId));
+        Assert.All(_saved, s => Assert.True(s.Numbers.Single(n => n.Kind == PlayerNumberKind.WeeklyCharts).Value > 0));
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-009")]
+    [Trait("Verifies", "BOARDS-019")]
+    public async Task OnAMondayTheRunKeepsWhatItHasJustWorkedOutAndOneMixFailingDoesNotStopTheNext()
+    {
+        var monday = new DateOnly(2026, 12, 7);
+        _clock.SetupGet(c => c.Now).Returns(new DateTimeOffset(2026, 12, 7, 5, 20, 0, TimeSpan.Zero));
+        GivenPlayers(MixEnum.Phoenix, PlayerOne);
+        GivenPlayers(MixEnum.Phoenix2, PlayerOne);
+        GivenAWeeklyEntry(PlayerOne);
+        _mondays.Setup(m => m.GetMonday(MixEnum.Phoenix, It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("no answer"));
+
+        await RunTheNight();
+
+        var kept = _kept.Single(k => k.Mix == MixEnum.Phoenix2);
+        Assert.Equal(monday, kept.Monday);
+        Assert.Equal(new[] { new MondayFigure(PlayerOne, LeaderboardKind.WeeklyCharts, Saved(PlayerNumberKind.WeeklyCharts)) },
+            kept.Figures);
+        Assert.Equal(new[] { MixEnum.Phoenix2, MixEnum.Rise, MixEnum.RiseArcade }, _kept.Select(k => k.Mix));
     }
 
     [Fact]

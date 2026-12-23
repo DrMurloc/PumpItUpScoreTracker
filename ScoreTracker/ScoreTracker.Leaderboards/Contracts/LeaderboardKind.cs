@@ -11,5 +11,7 @@ public enum LeaderboardKind
     DoublesHardmode,
     CoOp,
     ChartFirsts,
+    WeeklyCharts,
+    DailyStep,
     NetScore
 }

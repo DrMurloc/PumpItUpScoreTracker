@@ -24,7 +24,10 @@ internal enum PlayerNumberKind
     CoOpPasses,
     ChartFirsts,
     ChartsPlayed,
-    ChartsThatCount
+    ChartsThatCount,
+    WeeklyCharts,
+    BestWeek,
+    DailyStep
 }
 
 internal static class PlayerNumberKinds
@@ -37,6 +40,8 @@ internal static class PlayerNumberKinds
             PlayerNumberKind.Misses => !mix.HasOfficialSite(),
             PlayerNumberKind.FullCombos => MixProfiles.For(mix).Awards == AwardSet.RiseMarks,
             PlayerNumberKind.CoOpPasses => MixProfiles.For(mix).ChartTypes.Contains(ChartType.CoOp),
+            PlayerNumberKind.WeeklyCharts or PlayerNumberKind.BestWeek or PlayerNumberKind.DailyStep =>
+                mix.HasWeeklyBoard(),
             _ when kind.IsCountedForEveryoneAtOnce() => !mix.HasOfficialBoards(),
             _ => true
         };

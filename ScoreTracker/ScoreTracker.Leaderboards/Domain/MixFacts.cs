@@ -1,5 +1,6 @@
 using ScoreTracker.Catalog.Contracts;
 using ScoreTracker.Domain.Records;
+using ScoreTracker.Domain.Services;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 
@@ -10,7 +11,6 @@ internal sealed class MixFacts
     private const int ChartsForALevelsAverage = 5;
 
     private readonly double _averageShare;
-    private readonly IReadOnlyDictionary<Guid, Chart> _charts;
     private readonly IReadOnlyDictionary<int, double> _levelShares;
     private readonly IReadOnlySet<(Guid ChartId, DateOnly Day)> _limboCharts;
     private readonly IReadOnlyDictionary<Guid, double> _shares;
@@ -19,7 +19,7 @@ internal sealed class MixFacts
         IEnumerable<LimboDay> limboDays)
     {
         Mix = mix;
-        _charts = charts.ToDictionary(c => c.Id);
+        Charts = charts.ToDictionary(c => c.Id);
         _shares = holdTicks.ToDictionary(c => c.ChartId, c => c.Share);
         _levelShares = holdTicks.GroupBy(c => c.Level)
             .Where(level => level.Count() >= ChartsForALevelsAverage)
@@ -30,16 +30,18 @@ internal sealed class MixFacts
 
     public MixEnum Mix { get; }
 
+    public IReadOnlyDictionary<Guid, Chart> Charts { get; }
+
     public Chart ChartOf(Guid chartId)
     {
-        return _charts[chartId];
+        return Charts[chartId];
     }
 
     public double HoldTickShareOf(Guid chartId)
     {
         if (_shares.TryGetValue(chartId, out var share)) return share;
 
-        var chart = _charts[chartId];
+        var chart = Charts[chartId];
         return chart.Type != ChartType.CoOp && _levelShares.TryGetValue(chart.Level, out var average)
             ? average
             : _averageShare;

@@ -1,6 +1,6 @@
-namespace ScoreTracker.Leaderboards.Domain;
+namespace ScoreTracker.Domain.Services;
 
-internal static class PlayDay
+public static class PlayDay
 {
     private static readonly TimeSpan StartsAt = TimeSpan.FromHours(5);
 
