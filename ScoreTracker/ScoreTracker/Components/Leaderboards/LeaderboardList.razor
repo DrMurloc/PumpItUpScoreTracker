@@ -1,4 +1,5 @@
 @namespace ScoreTracker.Web.Components.Leaderboards
+@using ScoreTracker.Domain.Records
 @using ScoreTracker.Leaderboards.Contracts
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.Web.Services.HomeDashboard
@@ -117,6 +118,9 @@
     [Parameter] public RenderFragment? Chips { get; set; }
 
     [Parameter] public RenderFragment<LeaderboardLine>? UnderTheName { get; set; }
+
+    public static string MarkOf(PlayerVisibility seen) =>
+        CommunityGlowReader.RowClass(seen.IsYou, seen.IsYourRival, seen.SharedCommunities.Count > 0, YourMark);
 
     private string Count
     {

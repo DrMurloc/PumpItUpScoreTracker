@@ -50,14 +50,12 @@
                 <a class="lb-link" href="/WeeklyCharts">@L["Play this week"] →</a>
             </div>
         }
-        <LeaderboardBoard Board="_board" Mix="_mix" Title="@Title" Columns="Columns" Address="_address"
+        <LeaderboardBoard Board="_board" Mix="_mix" Title="@RankingBoards.NameOf(Board, L)" Columns="Columns" Address="_address"
                           OpensTo="@(IsDaily ? L["Days"] : L["Weeks"])" NotListed="@NotListed"/>
     </LeaderboardsFrame>
 }
 
 @code {
-    private const string Daily = "daily";
-
     private MixEnum _mix;
     private LeaderboardAddress _address = null!;
     private LeaderboardPage _board = null!;
@@ -66,9 +64,9 @@
     private CountedDay? _playedToday;
     private Chart? _todaysChart;
 
-    private bool IsDaily => _address.Board == Daily;
+    private bool IsDaily => _address.Board == RankingBoards.DailyStep;
 
-    private string Title => IsDaily ? L["Daily Step"] : L["Weekly Charts"];
+    private LeaderboardKind Board => IsDaily ? LeaderboardKind.DailyStep : LeaderboardKind.WeeklyCharts;
 
     protected override async Task OnInitializedAsync()
     {
@@ -80,9 +78,7 @@
         }
 
         _address = LeaderboardAddress.Of(Nav.Uri);
-        var board = await Mediator.Send(new GetLeaderboardQuery(_mix,
-            IsDaily ? LeaderboardKind.DailyStep : LeaderboardKind.WeeklyCharts, _address.Filter, _address.Find,
-            _address.Page));
+        var board = await Mediator.Send(new GetLeaderboardQuery(_mix, Board, _address.Filter, _address.Find, _address.Page));
         _address = _address with { Filter = board.Filter };
         if (CurrentUser.IsLoggedIn) await ReadYours(CurrentUser.User.Id);
         _board = board;
@@ -138,16 +134,10 @@
         }
     }
 
-    private IReadOnlyList<LeaderboardPicks.Pick> Boards => new[]
-    {
-        Pick(L["Weekly Charts"], null, !IsDaily),
-        Pick(L["Daily Step"], Daily, IsDaily)
-    };
-
-    private LeaderboardPicks.Pick Pick(string name, string? board, bool isPicked)
-    {
-        return new LeaderboardPicks.Pick(name, (_address with { Board = board, Find = null, Page = 1 }).ToString(), isPicked);
-    }
+    private IReadOnlyList<LeaderboardPicks.Pick> Boards => new[] { LeaderboardKind.WeeklyCharts, LeaderboardKind.DailyStep }
+        .Select(board => new LeaderboardPicks.Pick(RankingBoards.NameOf(board, L),
+            (_address with { Board = RankingBoards.KeyOf(board), Find = null, Page = 1 }).ToString(), board == Board))
+        .ToArray();
 
     private LeaderboardColumn[] Columns => IsDaily
         ? new[]
