@@ -48,7 +48,8 @@ public sealed class OfficialRankingDto
 
     /// <summary>
     ///     The player's place last week. A player who was not on last week's ranking counts as one
-    ///     place below its last row, so the climb is real; null only when there was no last week.
+    ///     place below its last row, so the climb is real. Null when there was no last week, and for a
+    ///     player who was not on that ranking and is placed below where it ended.
     /// </summary>
     public int? PreviousRank { get; set; }
 

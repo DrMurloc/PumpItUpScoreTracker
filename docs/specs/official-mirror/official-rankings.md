@@ -73,13 +73,20 @@ nothing when the place did not change or there is no earlier place.
 | The player, in the week before | Their earlier place |
 |---|---|
 | on the same board | their place on it |
-| not on it, where it held rows | one below its last row |
+| not on it, and now placed above one below its last row | one below its last row |
+| not on it, and now placed there or lower | none |
 | no earlier sealed week, or a board with no rows that week | none |
 
 #### Scenario: arriving on the board
 - **GIVEN** last week's Phoenix 2 combined board held 7,000 rows and BoardPlayerOne was not among them
 - **WHEN** this week's board places BoardPlayerOne 42nd
 - **THEN** their row reads 42 with ▲6959
+
+#### Scenario: arriving below where the board ended
+- **GIVEN** last week's Phoenix 2 combined board held 1,000 rows and BoardPlayerEight was not among them
+- **WHEN** this week's board holds 7,000 rows and places BoardPlayerEight 4,412th
+- **THEN** their row reads 4412 with no arrow
+- **AND** `previousRank` is null for them in the API
 
 ### Requirement: RANKINGS-005 The CO-OP board is computed from the co-op chart boards
 The `CoOp` board MUST rank the players of the mirrored co-op chart boards in the last sealed week by the sum, over every

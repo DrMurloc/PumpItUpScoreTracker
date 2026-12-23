@@ -171,7 +171,7 @@ reading every part MUST count the rows that reading adds (see SUPPL-002).
 |---|---|
 | player | the board tag and its avatar |
 | PUMBILITY and its rank | the tag's value and place on the combined PUMBILITY board this week, none when it is not on it |
-| rank change | the place last week less the place this week, a week it was not on that board counting as one place below the board's last row; none when either week has no place to read |
+| rank change | the earlier place, worked out as a ranking row's is (see RANKINGS-004), less the place this week; none when either week has no place to read |
 | chart boards | how many chart boards the tag is on this week, co-op and performance charts included |
 | chart board #1s, top tens, best place | how many of those boards it is 1st on, how many in the top 10, and its best place, 0 when it is on none |
 | placements | each chart board row, best place first, a tie in place by higher score; each with its place, its place last week less this week (none when it was not on that chart's board last week), the score and the row's price (see RANKINGS-010; a co-op row's, RANKINGS-005) |
@@ -188,6 +188,11 @@ reading every part MUST count the rows that reading adds (see SUPPL-002).
 - **GIVEN** last week's combined Phoenix 2 PUMBILITY board held 7,000 rows without BOARDNEW#3, who is 900th this week
 - **WHEN** their profile on Phoenix 2 is read
 - **THEN** the rank change is 6101
+
+#### Scenario: a debut below where last week's board ended
+- **GIVEN** last week's combined Phoenix 2 PUMBILITY board held 1,000 rows without BOARDDEEP#4, who is 4,473rd this week
+- **WHEN** their profile on Phoenix 2 is read
+- **THEN** there is no rank change
 
 ### Requirement: OPLAYER-009 Who the Players page opens on, and the player search
 `/OfficialLeaderboards/Players` MUST open on the tag its `player` parameter names; with none, on the tag linked to a
