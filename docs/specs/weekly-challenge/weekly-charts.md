@@ -241,11 +241,12 @@ the signed-in player's own row as "You" wherever it ranks, and how many players 
 dialog. Each card MUST open, for anyone, the full leaderboard of the chart's current-week entries - from a finished
 week's card too - which says "No entries yet." when there are none and gives each row the trust mark of its entry,
 under the legend "✔ Imported · 📷 Photo proof". A board with no charts MUST say "This week's charts post Monday at
-midnight ET.", and the density MUST be remembered for a signed-in player.
+midnight ET.", and the density MUST be remembered for a signed-in player. While Relevant players is on (see
+WEEKLY-011) the dotted line MUST count only players in the chart's band, and a player outside the band MUST get none.
 
 | Density | Each card shows |
 |---|---|
-| Comfortable, the default | the top three, and your row or, with no entry of yours, a dim "—" |
+| Comfortable, the default | the top three, then your row when it isn't one of them, under a dotted line reading "{n} more" when {n} players place above you and aren't shown; or, with no entry of yours, a dim "—" |
 | Compact | the jacket and the player count, which opens the leaderboard |
 | Table | the best entry that is not yours, and your row; with no entry of yours, the dim "—" only when the card shows no other row |
 
@@ -254,6 +255,16 @@ midnight ET.", and the density MUST be remembered for a signed-in player.
 | its score came from an official import | ✔ ("Verified from official import") |
 | otherwise, it has a photo attached | 📷, which opens the photo |
 | neither | none |
+
+#### Scenario: tenth is not fourth
+- **GIVEN** S22 has 14 entries, no two of them tied, and PlayerFour's places 10th
+- **WHEN** PlayerFour opens this week's board at Comfortable
+- **THEN** S22's card shows places 1 to 3, a dotted line reading "6 more", then PlayerFour's row
+
+#### Scenario: fourth needs no line
+- **GIVEN** S22 has 14 entries, no two of them tied, and PlayerFive's places 4th
+- **WHEN** PlayerFive opens this week's board at Comfortable
+- **THEN** S22's card shows places 1 to 4 with no line between them
 
 #### Scenario: a photo-backed row
 - **GIVEN** PlayerThree recorded their S22 entry by hand with a photo
@@ -343,9 +354,9 @@ in the month its board began, and the live week in the month of the day the lead
 ### Requirement: WEEKLY-015 Where the monthly standings show
 The page MUST show each monthly board's top 20, every row with the player's avatar, their competitive level to two
 decimals (the highest stored on their entries of that board) and their total as a whole number, then the signed-in
-player's own row under "Your standing" when it sits below 20th, or "Scores land here as boards close." when the board
-is empty; the mix's tabs in the table MUST switch between the boards, on the page and in the full board's dialog. The
-page MUST open the current month's full board in a dialog whichever week it shows, each row there adding the player's
+player's own row when it sits below 20th, under the dotted line a chart's card draws (see WEEKLY-010), or "Scores land
+here as boards close." when the board is empty; the mix's tabs in the table MUST switch between the boards, on the page
+and in the full board's dialog. The page MUST open the current month's full board in a dialog whichever week it shows, each row there adding the player's
 top four entries and every counted one; a signed-in player viewing the current week MUST see their own place as
 "Monthly #N" on the board the page opens on (Combined, or the tab `?type=Single`, `Double` or `CoOp` names when the mix
 has it, `Double` naming H. DOUBLE on Rise) when they hold one. On Phoenix the page MUST explain how entries are priced
@@ -361,6 +372,11 @@ under "How Scoring Works", and on every other mix it MUST NOT.
 - **GIVEN** it is November's second week
 - **WHEN** a visitor opens the full Combined board
 - **THEN** its subtitle reads "Week 2 — best 8 count · PUMBILITY"
+
+#### Scenario: a player below the top 20
+- **GIVEN** PlayerSix is signed in and stands 34th on the Combined board
+- **WHEN** they open `/WeeklyCharts`
+- **THEN** the board shows places 1 to 20, a dotted line reading "13 more", then PlayerSix's row
 
 #### Scenario: Rise's tabs
 - **GIVEN** a visitor's mix in view is Rise

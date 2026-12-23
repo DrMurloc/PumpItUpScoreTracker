@@ -61,12 +61,12 @@
                 {
                     @LbRow(row)
                 }
+                @if (View.MyRow != null && View.MyRow.Place > TopCount)
+                {
+                    <LeaderboardGap Players="View.MyRow.Place - 1 - TopCount"></LeaderboardGap>
+                    @LbRow(View.MyRow)
+                }
             </div>
-            @if (View.MyRow != null && View.MyRow.Place > TopCount)
-            {
-                <div class="challenge-lb-divider">@L["Your standing"]</div>
-                <div class="challenge-lb">@LbRow(View.MyRow)</div>
-            }
         }
 
         <div class="challenge-railfoot">

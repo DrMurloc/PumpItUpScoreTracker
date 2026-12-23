@@ -12316,6 +12316,9 @@
   <data name="{0} mixes" xml:space="preserve">
     <value>{0} versões</value>
   </data>
+  <data name="{0} more" xml:space="preserve">
+    <value>Mais {0}</value>
+  </data>
   <data name="{0} more charts" xml:space="preserve">
     <value>{0} charts a mais</value>
   </data>
