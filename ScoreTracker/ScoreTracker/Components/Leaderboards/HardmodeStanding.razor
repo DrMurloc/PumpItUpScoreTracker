@@ -1,0 +1,58 @@
+@namespace ScoreTracker.Web.Components.Leaderboards
+@using MediatR
+@using ScoreTracker.Leaderboards.Contracts
+@using ScoreTracker.Leaderboards.Contracts.Queries
+@using ScoreTracker.PlayerProgress.Contracts
+@using ScoreTracker.Web.Services.Theming
+@using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
+@inject IMediator Mediator
+
+@if (_board is { } board)
+{
+    <a class="cld-standing lb-jump" href="@RankingBoards.AddressOf(board.Board)" data-testid="hardmode-standing">
+        @if (board.Standing is { } standing)
+        {
+            var (pool, held) = InPool(board.Board);
+            <span class="cld-standing-place" style="@ThemeScales.PlaceStyle(standing.Place, board.Players)">@L["#{0} of {1}", standing.Place, board.Players]</span>
+            <span class="cld-standing-scope">@L["PIU Scores"] · @pool · @L["{0} of 50 held", held]</span>
+        }
+        else
+        {
+            <span class="lb-link">@L["See the leaderboard"] →</span>
+        }
+    </a>
+}
+else
+{
+    <MudSkeleton Width="280px" Height="49px"/>
+}
+
+@code {
+    [Parameter] [EditorRequired] public HardmodePageRecord Page { get; set; } = null!;
+
+    [Parameter] public ChartType? Pool { get; set; }
+
+    private LeaderboardKind? _asked;
+    private LeaderboardPage? _board;
+
+    private LeaderboardKind Board => Pool switch
+    {
+        ChartType.Single => LeaderboardKind.SinglesHardmode,
+        ChartType.Double => LeaderboardKind.DoublesHardmode,
+        _ => LeaderboardKind.Hardmode
+    };
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_asked == Board) return;
+        _asked = Board;
+        _board = await Mediator.Send(new GetLeaderboardQuery(Page.Mix, Board));
+    }
+
+    private (string Name, int Held) InPool(LeaderboardKind board) => board switch
+    {
+        LeaderboardKind.SinglesHardmode => (L["Singles"], Page.Singles.Held),
+        LeaderboardKind.DoublesHardmode => (L["Doubles"], Page.Doubles.Held),
+        _ => (L["All"], Page.Combined.Held)
+    };
+}

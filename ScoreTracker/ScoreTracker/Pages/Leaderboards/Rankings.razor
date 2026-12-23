@@ -57,8 +57,6 @@
 }
 
 @code {
-    private const string Singles = "sng";
-    private const string Doubles = "dbl";
     private const string OfficialBoards = "official";
 
     private static readonly LeaderboardKind[] PumbilityPoolBoards =
@@ -93,13 +91,13 @@
     private LeaderboardKind Asked => (_address.Board, _address.Pool) switch
     {
         (RankingBoards.Completion, _) => LeaderboardKind.Completion,
-        (RankingBoards.Hardmode, Singles) => LeaderboardKind.SinglesHardmode,
-        (RankingBoards.Hardmode, Doubles) => LeaderboardKind.DoublesHardmode,
+        (RankingBoards.Hardmode, RankingBoards.Singles) => LeaderboardKind.SinglesHardmode,
+        (RankingBoards.Hardmode, RankingBoards.Doubles) => LeaderboardKind.DoublesHardmode,
         (RankingBoards.Hardmode, _) => LeaderboardKind.Hardmode,
         (RankingBoards.CoOp, _) => LeaderboardKind.CoOp,
         (RankingBoards.ChartFirsts, _) => LeaderboardKind.ChartFirsts,
-        (_, Singles) => LeaderboardKind.SinglesPumbility,
-        (_, Doubles) => LeaderboardKind.DoublesPumbility,
+        (_, RankingBoards.Singles) => LeaderboardKind.SinglesPumbility,
+        (_, RankingBoards.Doubles) => LeaderboardKind.DoublesPumbility,
         _ => LeaderboardKind.Pumbility
     };
 
@@ -142,7 +140,7 @@
         .ToArray();
 
     private IReadOnlyList<LeaderboardPicks.Pick> Pools => (IsHardmode ? HardmodePoolBoards : PumbilityPoolBoards)
-        .Zip(new[] { null, Singles, Doubles }, (board, pool) => Pick(PoolName(board), _board.Board == board,
+        .Zip(new[] { null, RankingBoards.Singles, RankingBoards.Doubles }, (board, pool) => Pick(PoolName(board), _board.Board == board,
             _address with { Board = IsHardmode ? RankingBoards.Hardmode : null, Pool = pool }))
         .ToArray();
 

@@ -10,13 +10,15 @@ public static class RankingBoards
     public const string CoOp = "coop";
     public const string ChartFirsts = "firsts";
     public const string DailyStep = "daily";
+    public const string Singles = "sng";
+    public const string Doubles = "dbl";
 
     public static string? KeyOf(LeaderboardKind board)
     {
         return board switch
         {
             LeaderboardKind.Completion => Completion,
-            LeaderboardKind.Hardmode => Hardmode,
+            LeaderboardKind.Hardmode or LeaderboardKind.SinglesHardmode or LeaderboardKind.DoublesHardmode => Hardmode,
             LeaderboardKind.CoOp => CoOp,
             LeaderboardKind.ChartFirsts => ChartFirsts,
             LeaderboardKind.DailyStep => DailyStep,
@@ -29,7 +31,7 @@ public static class RankingBoards
         var page = board is LeaderboardKind.WeeklyCharts or LeaderboardKind.DailyStep
             ? LeaderboardsFrame.Challenges
             : LeaderboardsFrame.Rankings;
-        return new LeaderboardAddress(page) { Board = KeyOf(board) }.ToString();
+        return new LeaderboardAddress(page) { Board = KeyOf(board), Pool = PoolOf(board) }.ToString();
     }
 
     public static string NameOf(LeaderboardKind board, IStringLocalizer<App> l)
@@ -45,6 +47,16 @@ public static class RankingBoards
             LeaderboardKind.DailyStep => l["Daily Step"],
             LeaderboardKind.NetScore => l["Net Score"],
             _ => throw new ArgumentOutOfRangeException(nameof(board), board, null)
+        };
+    }
+
+    private static string? PoolOf(LeaderboardKind board)
+    {
+        return board switch
+        {
+            LeaderboardKind.SinglesPumbility or LeaderboardKind.SinglesHardmode => Singles,
+            LeaderboardKind.DoublesPumbility or LeaderboardKind.DoublesHardmode => Doubles,
+            _ => null
         };
     }
 }

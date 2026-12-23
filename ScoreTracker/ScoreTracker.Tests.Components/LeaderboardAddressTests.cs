@@ -42,6 +42,19 @@ public sealed class LeaderboardAddressTests
     }
 
     [Theory]
+    [InlineData(LeaderboardKind.Pumbility, Rankings)]
+    [InlineData(LeaderboardKind.SinglesPumbility, Rankings + "?t=sng")]
+    [InlineData(LeaderboardKind.DoublesPumbility, Rankings + "?t=dbl")]
+    [InlineData(LeaderboardKind.Hardmode, Rankings + "?b=hard")]
+    [InlineData(LeaderboardKind.SinglesHardmode, Rankings + "?b=hard&t=sng")]
+    [InlineData(LeaderboardKind.DoublesHardmode, Rankings + "?b=hard&t=dbl")]
+    [Trait("Verifies", "BOARDS-004")]
+    public void EachPoolsBoardHasAnAddressOfItsOwn(LeaderboardKind board, string address)
+    {
+        Assert.Equal(address, RankingBoards.AddressOf(board));
+    }
+
+    [Theory]
     [InlineData("?find=")]
     [InlineData("?find=%20&page=first&who=nobody&community=")]
     [InlineData("?page=1&who=everyone")]

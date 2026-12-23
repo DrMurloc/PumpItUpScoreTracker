@@ -1,6 +1,9 @@
 @namespace ScoreTracker.Web.Components
 @using MediatR
+@using ScoreTracker.Domain.Models
 @using ScoreTracker.Domain.SecondaryPorts
+@using ScoreTracker.Leaderboards.Contracts
+@using ScoreTracker.Leaderboards.Contracts.Queries
 @using ScoreTracker.PlayerProgress.Contracts
 @using ScoreTracker.PlayerProgress.Contracts.Queries
 @using ScoreTracker.SharedKernel.Enums
@@ -8,6 +11,7 @@
 @inject IMediator Mediator
 @inject ICurrentUserAccessor CurrentUser
 @inject IUiSettingsAccessor UiSettings
+@inject FeatureGate Features
 
 @if (_standing != null)
 {
@@ -69,7 +73,19 @@
         if (await UiSettings.GetSelectedMix() != MixEnum.Phoenix2) return;
         if (await UiSettings.GetSetting(DismissedKey) is not null) return;
         if (!string.IsNullOrWhiteSpace(await UiSettings.GetSetting(HardmodeOptIn.SettingKey))) return;
-        _standing = await Mediator.Send(new GetHardmodeStandingQuery(MixEnum.Phoenix2, OwnerId));
+        _standing = Features.IsOn(FeatureToggle.Leaderboards)
+            ? await OnTheBoard()
+            : await Mediator.Send(new GetHardmodeStandingQuery(MixEnum.Phoenix2, OwnerId));
+    }
+
+    private async Task<HardmodeStandingRecord> OnTheBoard()
+    {
+        var board = await Mediator.Send(new GetLeaderboardQuery(MixEnum.Phoenix2, LeaderboardKind.Hardmode));
+        if (board is { Standing: { } standing, Yours: { } yours })
+            return new HardmodeStandingRecord(yours.Hardmode, yours.HardmodeHeld, standing.Place, board.Players, 0);
+
+        var qualifying = await Mediator.Send(new GetHardmodeChartsQuery(MixEnum.Phoenix2));
+        return new HardmodeStandingRecord(0, 0, null, board.Players, qualifying.Count);
     }
 
     private async Task Dismiss()
