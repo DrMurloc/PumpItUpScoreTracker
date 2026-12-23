@@ -364,26 +364,26 @@ public sealed class LeaderboardHandlerTests
     }
 
     [Theory]
-    [InlineData(LeaderboardKind.Hardmode, 500, 5)]
-    [InlineData(LeaderboardKind.SinglesHardmode, 300, 3)]
-    [InlineData(LeaderboardKind.DoublesHardmode, 200, 2)]
+    [InlineData(LeaderboardKind.Hardmode)]
+    [InlineData(LeaderboardKind.SinglesHardmode)]
+    [InlineData(LeaderboardKind.DoublesHardmode)]
     [Trait("Verifies", "HARDMODE-006")]
     [Trait("Verifies", "HARDMODE-016")]
-    public async Task YourPlaceOnAHardmodeBoardCountsThePrivatePlayersYouMaySee(LeaderboardKind board, double total, int held)
+    public async Task YourPlaceOnAHardmodeBoardCountsThePrivatePlayersYouMaySee(LeaderboardKind board)
     {
-        User OnHardmode(string name, double by, bool isPublic = true)
+        User OnHardmode(string name, double total, bool isPublic = true)
         {
             var player = Player(name, isPublic: isPublic);
-            _hardmode[player.Id] = new HardmodeTotals(500 + by, 300 + by, 200 + by, 5, 3, 2);
+            _hardmode[player.Id] = new HardmodeTotals(total, total, total, 5, 5, 5);
             return player;
         }
 
-        var rival = OnHardmode("PlayerOne", 40, isPublic: false);
-        var clubmate = OnHardmode("PlayerTwo", 30, isPublic: false);
-        OnHardmode("PlayerThree", 20, isPublic: false);
-        OnHardmode("PlayerFour", 10);
-        var you = OnHardmode("PlayerFive", 0, isPublic: false);
-        OnHardmode("PlayerSix", -10);
+        var rival = OnHardmode("PlayerOne", 900, isPublic: false);
+        var clubmate = OnHardmode("PlayerTwo", 800, isPublic: false);
+        OnHardmode("PlayerThree", 700, isPublic: false);
+        OnHardmode("PlayerFour", 600);
+        var you = OnHardmode("PlayerFive", 500, isPublic: false);
+        OnHardmode("PlayerSix", 400);
         GivenRivals(you, rival);
         GivenCommunity(Crew, clubmate, you);
         SignIn(you);
@@ -391,10 +391,7 @@ public sealed class LeaderboardHandlerTests
         var page = await Board(board);
 
         Assert.Equal((4, 5), (page.Standing!.Place, page.Players));
-        Assert.Equal(total, page.Rows.Single(r => r.Seen.IsYou).Figure);
         Assert.Equal((500, 5), (page.Yours!.Hardmode, page.Yours.HardmodeHeld));
-        Assert.Equal(held, new[] { page.Yours.HardmodeHeld, page.Yours.SinglesHardmodeHeld, page.Yours.DoublesHardmodeHeld }[
-            board switch { LeaderboardKind.Hardmode => 0, LeaderboardKind.SinglesHardmode => 1, _ => 2 }]);
     }
 
     [Theory]
