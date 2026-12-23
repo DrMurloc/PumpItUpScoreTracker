@@ -11,6 +11,8 @@ internal sealed class MixStandingsReader(
     IPlayerStatsReader ratings,
     IScoreReader scores,
     IPlayerNumberRepository numbers,
+    ILeaderboardMondayRepository mondays,
+    IChallengeEntryReader entries,
     IChartRepository charts,
     IUserReader users,
     IMemoryCache cache,
@@ -21,21 +23,38 @@ internal sealed class MixStandingsReader(
     private static readonly PlayerNumberKind[] NumbersOnBoards =
     {
         PlayerNumberKind.CoOpPasses, PlayerNumberKind.ChartFirsts, PlayerNumberKind.ChartsPlayed,
-        PlayerNumberKind.ChartsThatCount
+        PlayerNumberKind.ChartsThatCount, PlayerNumberKind.WeeklyCharts, PlayerNumberKind.BestWeek,
+        PlayerNumberKind.DailyStep
     };
 
     public async Task<MixStandings> Read(MixEnum mix, CancellationToken cancellationToken)
     {
-        return (await cache.GetOrCreateAsync(CacheKeys.Mix(nameof(MixStandingsReader), mix), async entry =>
+        return (await cache.GetOrCreateAsync(CacheKeys.Mix(nameof(MixStandingsReader), mix), entry =>
         {
-            var readAt = dateTime.Now;
-            entry.AbsoluteExpiration = readAt + KeptFor;
-            var figures = mix.HasPumbility()
-                ? await FromRatings(mix, cancellationToken)
-                : await FromLegacyScores(mix, cancellationToken);
-            var players = await users.GetUsers(figures.Keys, cancellationToken);
-            return new MixStandings(readAt, players.Select(u => new RankedPlayer(u, figures[u.Id])).ToArray());
+            entry.AbsoluteExpiration = dateTime.Now + KeptFor;
+            return ReadNow(mix, cancellationToken);
         }))!;
+    }
+
+    public async Task<MixStandings> ReadNow(MixEnum mix, CancellationToken cancellationToken)
+    {
+        var readAt = dateTime.Now;
+        if (!mix.HasPumbility())
+            return await Standings(readAt, await FromLegacyScores(mix, cancellationToken),
+                Array.Empty<MondayFigure>().ToLookup(f => f.UserId), new BoardsSoFar(0, 0), cancellationToken);
+
+        return await Standings(readAt, await FromRatings(mix, cancellationToken),
+            await mondays.GetFigures(mix, cancellationToken),
+            CountedBoards.SoFar(await entries.GetFirstBoards(mix, cancellationToken), readAt), cancellationToken);
+    }
+
+    private async Task<MixStandings> Standings(DateTimeOffset readAt,
+        IReadOnlyDictionary<Guid, PlayerFigures> figures, ILookup<Guid, MondayFigure> onMonday, BoardsSoFar soFar,
+        CancellationToken cancellationToken)
+    {
+        var players = await users.GetUsers(figures.Keys, cancellationToken);
+        return new MixStandings(readAt, players.Select(u => new RankedPlayer(u, figures[u.Id],
+            onMonday[u.Id].ToDictionary(f => f.Board, f => f.Value))).ToArray(), soFar);
     }
 
     private async Task<IReadOnlyDictionary<Guid, PlayerFigures>> FromRatings(MixEnum mix,
@@ -45,9 +64,11 @@ internal sealed class MixStandingsReader(
         var counted = await numbers.GetNumbers(mix, kinds, cancellationToken);
         var perfectGameOnEachCoOp = PlayerFiguresOf.PerfectGameOnEach(mix,
             await charts.GetCoOpCharts(mix, cancellationToken));
-        return (await ratings.GetEveryonesStats(mix, cancellationToken))
+        var rated = (await ratings.GetEveryonesStats(mix, cancellationToken))
             .ToDictionary(r => r.Ratings.UserId, r => PlayerFiguresOf.Ratings(mix, r.Ratings, r.Hardmode,
                 counted[r.Ratings.UserId], perfectGameOnEachCoOp));
+        return rated.Keys.Union(counted.Select(player => player.Key))
+            .ToDictionary(id => id, id => rated.GetValueOrDefault(id) ?? PlayerFiguresOf.NumbersAlone(counted[id]));
     }
 
     private async Task<IReadOnlyDictionary<Guid, PlayerFigures>> FromLegacyScores(MixEnum mix,

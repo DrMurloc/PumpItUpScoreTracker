@@ -73,7 +73,7 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
         return new LeaderboardPage(new LeaderboardsSummary(ReadAt, players),
             board == LeaderboardKind.NetScore ? new[] { LeaderboardKind.NetScore } : WithPumbility, board,
             LeaderboardFilter.Everyone, rows, players, 1, Math.Max(1, (players + 49) / 50), null, null,
-            Array.Empty<Name>());
+            Array.Empty<Name>(), new BoardsSoFar(24, 130));
     }
 
     private void SignIn()

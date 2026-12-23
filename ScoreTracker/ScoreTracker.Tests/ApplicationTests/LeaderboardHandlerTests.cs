@@ -32,6 +32,8 @@ public sealed class LeaderboardHandlerTests
     private readonly Mock<ICommunityReader> _communities = new();
     private readonly Mock<ICurrentUserAccessor> _currentUser = new();
     private readonly Mock<IPlayerNumberRepository> _numbers = new();
+    private readonly Mock<ILeaderboardMondayRepository> _mondays = new();
+    private readonly Mock<IChallengeEntryReader> _entries = new();
     private readonly Mock<IPlayerStatsReader> _ratings = new();
     private readonly Mock<IRivalRepository> _rivals = new();
     private readonly Mock<IScoreReader> _scores = new();
@@ -43,6 +45,7 @@ public sealed class LeaderboardHandlerTests
     private readonly Dictionary<Guid, HardmodeTotals> _hardmode = new();
     private readonly List<(Guid UserId, PlayerNumber Number)> _counted = new();
     private readonly List<Chart> _coOps = new();
+    private readonly List<MondayFigure> _onMonday = new();
     private readonly LeaderboardHandler _handler;
     private DateTimeOffset _now = Start;
 
@@ -62,6 +65,10 @@ public sealed class LeaderboardHandlerTests
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync((MixEnum _, IReadOnlyCollection<PlayerNumberKind> kinds, CancellationToken _) => _counted
                 .Where(c => kinds.Contains(c.Number.Kind)).ToLookup(c => c.UserId, c => c.Number));
+        _mondays.Setup(m => m.GetFigures(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() => _onMonday.ToLookup(f => f.UserId));
+        _entries.Setup(e => e.GetFirstBoards(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new FirstBoards(null, null));
         _communities.Setup(c => c.GetUserCommunityMembers(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Name, IReadOnlyList<Guid>>());
         _rivals.Setup(r => r.GetRivalsOwnedBy(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
@@ -72,8 +79,9 @@ public sealed class LeaderboardHandlerTests
         var cacheClock = new Mock<ISystemClock>();
         cacheClock.SetupGet(c => c.UtcNow).Returns(() => _now);
         _handler = new LeaderboardHandler(
-            new MixStandingsReader(_ratings.Object, _scores.Object, _numbers.Object, _charts.Object, _users.Object,
-                new MemoryCache(new MemoryCacheOptions { Clock = cacheClock.Object }), clock.Object),
+            new MixStandingsReader(_ratings.Object, _scores.Object, _numbers.Object, _mondays.Object, _entries.Object,
+                _charts.Object, _users.Object, new MemoryCache(new MemoryCacheOptions { Clock = cacheClock.Object }),
+                clock.Object),
             new PlayerVisibilityReader(_communities.Object, _rivals.Object), _currentUser.Object);
     }
 
@@ -89,9 +97,19 @@ public sealed class LeaderboardHandlerTests
         return player;
     }
 
-    private void Counted(User player, PlayerNumberKind kind, double value)
+    private void Counted(User player, PlayerNumberKind kind, double value, int? count = null)
     {
-        _counted.Add((player.Id, new PlayerNumber(kind, value)));
+        _counted.Add((player.Id, new PlayerNumber(kind, value, count)));
+    }
+
+    private void OnMonday(User player, double value, LeaderboardKind board = LeaderboardKind.Pumbility)
+    {
+        _onMonday.Add(new MondayFigure(player.Id, board, value));
+    }
+
+    private static (string, int, int?)[] Moves(LeaderboardPage page)
+    {
+        return page.Rows.Select(r => (r.Player.Name.ToString(), r.Place, r.PlaceOnMonday)).ToArray();
     }
 
     private void CountedFirsts(User player, int firsts, int played, int thatCount)
@@ -254,7 +272,7 @@ public sealed class LeaderboardHandlerTests
         {
             LeaderboardKind.Pumbility, LeaderboardKind.SinglesPumbility, LeaderboardKind.DoublesPumbility,
             LeaderboardKind.Completion
-        }.Concat(own), page.Boards);
+        }.Concat(own).Append(LeaderboardKind.WeeklyCharts).Append(LeaderboardKind.DailyStep), page.Boards);
         Assert.Equal(LeaderboardKind.Pumbility, page.Board);
     }
 
@@ -602,6 +620,149 @@ public sealed class LeaderboardHandlerTests
 
         Assert.Equal(17_828, page.Rows[0].Figure);
         Assert.Equal(_now, page.Summary.ReadAt);
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-019")]
+    public async Task ARowSaysWhereItsPlayerWasOnMonday()
+    {
+        for (var i = 1; i <= 30; i++) OnMonday(Player($"Someone {i:00}", i <= 26 ? 10_000 - i : 9_000 - i), 10_000 - i);
+        OnMonday(Player("PlayerTwentyThree", 9_500), 9_000);
+
+        var row = (await Board()).Rows.Single(r => r.Player.Name == Name.From("PlayerTwentyThree"));
+
+        Assert.Equal((27, 31), (row.Place, row.PlaceOnMonday));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-019")]
+    public async Task SomebodyGoingPrivateMovesNobodyAndShowsNoArrowToWhoeverStillSeesThem()
+    {
+        var hidden = Player("PlayerOne", 900, isPublic: false);
+        var viewer = Player("PlayerTwo", 800);
+        var third = Player("PlayerThree", 700);
+        OnMonday(hidden, 900);
+        OnMonday(viewer, 800);
+        OnMonday(third, 700);
+        SignIn(null);
+
+        Assert.Equal(new[] { ("PlayerTwo", 1, (int?)1), ("PlayerThree", 2, 2) }, Moves(await Board()));
+
+        GivenRivals(viewer, hidden);
+        SignIn(viewer);
+        Assert.Equal(new[] { ("PlayerOne", 1, (int?)1), ("PlayerTwo", 2, 2), ("PlayerThree", 3, 3) }, Moves(await Board()));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-019")]
+    public async Task WhoeverHadNoFigureOnMondayHasNoPlaceThenAndPushesNobodyDownInMondaysPlaces()
+    {
+        Player("PlayerNew", 950);
+        OnMonday(Player("PlayerOne", 900), 850);
+        OnMonday(Player("PlayerTwo", 880), 880);
+        OnMonday(Player("PlayerThree", 850), 850);
+        OnMonday(Player("PlayerGone"), 990);
+
+        Assert.Equal(new[] { ("PlayerNew", 1, (int?)null), ("PlayerOne", 2, 2), ("PlayerTwo", 3, 1), ("PlayerThree", 4, 2) },
+            Moves(await Board()));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-019")]
+    public async Task EachBoardComparesWithItsOwnMonday()
+    {
+        var player = Player("PlayerOne", ratings: r => r.WithPumbility(900, singles: 500));
+        var other = Player("PlayerTwo", ratings: r => r.WithPumbility(800, singles: 600));
+        OnMonday(player, 900);
+        OnMonday(other, 800);
+        OnMonday(player, 500, LeaderboardKind.SinglesPumbility);
+        OnMonday(other, 400, LeaderboardKind.SinglesPumbility);
+
+        Assert.Equal(new[] { ("PlayerOne", 1, (int?)1), ("PlayerTwo", 2, 2) }, Moves(await Board()));
+        Assert.Equal(new[] { ("PlayerTwo", 1, (int?)2), ("PlayerOne", 2, 1) },
+            Moves(await Board(LeaderboardKind.SinglesPumbility)));
+    }
+
+    [Theory]
+    [InlineData(LeaderboardCrowd.Rivals)]
+    [InlineData(LeaderboardCrowd.Country)]
+    [InlineData(LeaderboardCrowd.Community)]
+    [Trait("Verifies", "BOARDS-019")]
+    public async Task OnlyEveryoneComparesWithMonday(LeaderboardCrowd crowd)
+    {
+        var viewer = Player("PlayerOne", 900, country: "Chile");
+        var other = Player("PlayerTwo", 800, country: "Chile");
+        OnMonday(viewer, 700);
+        OnMonday(other, 750);
+        GivenRivals(viewer, other);
+        GivenCommunity(Crew, viewer, other);
+        SignIn(viewer);
+
+        var page = await Board(filter: new LeaderboardFilter(crowd, crowd == LeaderboardCrowd.Community ? Crew : (Name?)null));
+
+        Assert.Equal(crowd, page.Filter.Crowd);
+        Assert.Equal(new[] { ("PlayerOne", 1, (int?)null), ("PlayerTwo", 2, null) }, Moves(page));
+        Assert.Equal(new[] { ("PlayerOne", 1, (int?)2), ("PlayerTwo", 2, 1) }, Moves(await Board()));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-019")]
+    [Trait("Verifies", "BOARDS-008")]
+    public async Task ASearchKeepsWhereTheFoundPlayerWas()
+    {
+        OnMonday(Player("PlayerOne", 900), 700);
+        OnMonday(Player("RivalTwelve", 800), 750);
+
+        Assert.Equal(new[] { ("RivalTwelve", 2, (int?)1) }, Moves(await Board(find: "rivalt")));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-019")]
+    public async Task NetScoreHasNoMonday()
+    {
+        LegacyPlayer("PlayerOne", 5_000_000);
+
+        var page = await Board(mix: MixEnum.XX);
+
+        Assert.Equal(new[] { ("PlayerOne", 1, (int?)null) }, Moves(page));
+        _mondays.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-002")]
+    [Trait("Verifies", "BOARDS-016")]
+    [Trait("Verifies", "BOARDS-017")]
+    public async Task APlayerWithEntriesAndNoRatingsIsOnTheTwoBoardsAndInTheHeadersCount()
+    {
+        Player("PlayerOne", 500);
+        var typedOnly = new UserBuilder().WithName("PlayerTwo").Build();
+        _players.Add(typedOnly);
+        Counted(typedOnly, PlayerNumberKind.WeeklyCharts, 1_334.70, 3);
+        Counted(typedOnly, PlayerNumberKind.BestWeek, 700.25);
+        Counted(typedOnly, PlayerNumberKind.DailyStep, 690, 2);
+
+        var weekly = await Board(LeaderboardKind.WeeklyCharts);
+        var daily = await Board(LeaderboardKind.DailyStep);
+
+        var row = Assert.Single(weekly.Rows);
+        Assert.Equal((typedOnly.Id, 1_334.70, 3, 700.25),
+            (row.Player.Id, row.Figure, row.Figures.WeeksCounted, row.Figures.BestWeek));
+        row = Assert.Single(daily.Rows);
+        Assert.Equal((690, 2, 345), (row.Figure, row.Figures.DaysCounted, row.Figures.DailyStepAverage));
+        Assert.Equal(2, weekly.Summary.Players);
+        Assert.Equal(new[] { (1, "PlayerOne") }, Places(await Board()));
+    }
+
+    [Fact]
+    [Trait("Verifies", "BOARDS-005")]
+    public async Task ABoardSaysHowManyWeeksAndDaysTheMixHasHad()
+    {
+        _entries.Setup(e => e.GetFirstBoards(MixEnum.Phoenix2, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new FirstBoards(new DateOnly(2026, 7, 13), new DateOnly(2026, 7, 24)));
+        Player("PlayerOne", 500);
+
+        Assert.Equal(new BoardsSoFar(24, 130), (await Board(LeaderboardKind.WeeklyCharts)).SoFar);
+        Assert.Equal(new BoardsSoFar(1, 1), (await Board(LeaderboardKind.WeeklyCharts, mix: MixEnum.RiseArcade)).SoFar);
     }
 
     [Fact]

@@ -5,17 +5,19 @@ using ScoreTracker.Leaderboards.Contracts;
 namespace ScoreTracker.Leaderboards.Domain;
 
 [ExcludeFromCodeCoverage]
-internal sealed record RankedPlayer(User User, PlayerFigures Figures);
+internal sealed record RankedPlayer(User User, PlayerFigures Figures,
+    IReadOnlyDictionary<LeaderboardKind, double> OnMonday);
 
 [ExcludeFromCodeCoverage]
-internal sealed record SeenPlayer(User User, PlayerFigures Figures, PlayerVisibility Seen);
+internal sealed record SeenPlayer(User User, PlayerFigures Figures,
+    IReadOnlyDictionary<LeaderboardKind, double> OnMonday, PlayerVisibility Seen);
 
-internal sealed record MixStandings(DateTimeOffset ReadAt, IReadOnlyList<RankedPlayer> Players)
+internal sealed record MixStandings(DateTimeOffset ReadAt, IReadOnlyList<RankedPlayer> Players, BoardsSoFar SoFar)
 {
     public IReadOnlyList<SeenPlayer> SeenBy(PlayerAudience viewer)
     {
         return Players
-            .Select(p => new SeenPlayer(p.User, p.Figures, viewer.Describe(p.User.Id, p.User.IsPublic)))
+            .Select(p => new SeenPlayer(p.User, p.Figures, p.OnMonday, viewer.Describe(p.User.Id, p.User.IsPublic)))
             .Where(p => p.Seen.CanView)
             .ToArray();
     }

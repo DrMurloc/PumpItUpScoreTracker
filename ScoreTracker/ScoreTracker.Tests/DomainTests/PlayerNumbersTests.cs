@@ -26,6 +26,8 @@ public sealed class PlayerNumbersTests
     private readonly HashSet<Guid> _passedOutsidePlays = new();
     private readonly List<HoldTickChartStat> _holdTicks = new();
     private readonly List<LimboDay> _limboDays = new();
+    private readonly List<WeekEntry> _weekly = new();
+    private readonly List<DayEntry> _daily = new();
 
     private static Chart Chart(int level, ChartType type = ChartType.Single, int? noteCount = null,
         int seconds = 120)
@@ -42,7 +44,7 @@ public sealed class PlayerNumbersTests
     private IReadOnlyList<PlayerNumber> WorkOut(MixEnum mix, params Chart[] charts)
     {
         return PlayerNumbers.WorkOut(new StoredScores(_records, _plays, _earlierJudgedPlays, _passedOutsidePlays),
-            new MixFacts(mix, charts, _holdTicks, _limboDays));
+            new ChallengeEntries(_weekly, _daily), new MixFacts(mix, charts, _holdTicks, _limboDays));
     }
 
     private PlayerNumber WorkOut(PlayerNumberKind kind, params Chart[] charts)
@@ -70,6 +72,7 @@ public sealed class PlayerNumbersTests
         var numbers = PlayerNumbers.WorkOut(
             PlayPolicy.Classify(Array.Empty<RecordedPhoenixScore>(), undated.Concat(recent),
                 charts.ToDictionary(c => c.Id)),
+            new ChallengeEntries(_weekly, _daily),
             new MixFacts(MixEnum.Phoenix, charts, _holdTicks, _limboDays)).ToDictionary(n => n.Kind, n => n.Value);
 
         Assert.Equal(38, numbers[PlayerNumberKind.Plays]);
@@ -386,7 +389,8 @@ public sealed class PlayerNumbersTests
         var everywhere = new[]
         {
             "ArrowsPressed", "Steps", "Perfects", "Bads", "TimePlayed", "Plays", "JudgedPlays", "DaysPlayed",
-            "MostTries", "LongestStreak", "StreakLowestLevel", "StreakHighestLevel", "PerfectGames"
+            "MostTries", "LongestStreak", "StreakLowestLevel", "StreakHighestLevel", "PerfectGames", "WeeklyCharts",
+            "BestWeek", "DailyStep"
         };
         var official = everywhere.Concat(new[] { "RoughGames", "StageBreaks", "CoOpPasses" }).ToArray();
         return new TheoryData<MixEnum, string[]>
@@ -407,6 +411,34 @@ public sealed class PlayerNumbersTests
         _plays.Add(Play(D22).Scoring(1_000_000).Judged());
 
         Assert.Equal(expected.Order(), WorkOut(mix, D22).Select(n => n.Kind.ToString()).Order());
+    }
+
+    private static double Worth(int score, PhoenixPlate plate = PhoenixPlate.RoughGame, bool isBroken = false)
+    {
+        return ScoringConfiguration.PumbilityScoring(MixEnum.Phoenix2, false)
+            .GetScore(D22.Type, D22.Level, score, plate, isBroken);
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-008")]
+    [Trait("Verifies", "BOARDS-016")]
+    [Trait("Verifies", "BOARDS-017")]
+    public void TheTwoSumsAreNumbersEvenForAPlayerWithNoPlayAndNoRecord()
+    {
+        var player = Guid.NewGuid();
+        var monday = new DateOnly(2026, 12, 14);
+        _weekly.Add(new WeekEntry(player, monday, false, D22.Id, 950_000, PhoenixPlate.FairGame, false));
+        _weekly.Add(new WeekEntry(player, monday.AddDays(7), true, D22.Id, 990_000, null, false));
+        _daily.Add(new DayEntry(player, monday, false, false, D22.Id, 940_000, null, false));
+        _daily.Add(new DayEntry(player, monday.AddDays(1), false, false, D22.Id, 880_000, null, true));
+
+        var numbers = WorkOut(MixEnum.Phoenix2, D22).ToDictionary(n => n.Kind);
+
+        Assert.Equal(new PlayerNumber(PlayerNumberKind.WeeklyCharts,
+            Worth(990_000) + Worth(950_000, PhoenixPlate.FairGame), 2), numbers[PlayerNumberKind.WeeklyCharts]);
+        Assert.Equal(new PlayerNumber(PlayerNumberKind.BestWeek, Worth(990_000)), numbers[PlayerNumberKind.BestWeek]);
+        Assert.Equal(new PlayerNumber(PlayerNumberKind.DailyStep, Worth(940_000), 2), numbers[PlayerNumberKind.DailyStep]);
+        Assert.Equal(0, numbers[PlayerNumberKind.Plays].Value);
     }
 
     [Fact]

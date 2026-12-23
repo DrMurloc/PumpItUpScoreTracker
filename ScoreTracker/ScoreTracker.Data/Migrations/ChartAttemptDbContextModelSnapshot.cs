@@ -2942,6 +2942,31 @@ namespace ScoreTracker.Data.Migrations
                     b.ToTable("UserImportCredentialKey", "scores");
                 });
 
+            modelBuilder.Entity("ScoreTracker.Leaderboards.Infrastructure.Entities.LeaderboardMondayEntity", b =>
+                {
+                    b.Property<Guid>("MixId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Board")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("Monday")
+                        .HasColumnType("date");
+
+                    b.Property<double>("Value")
+                        .HasColumnType("float");
+
+                    b.HasKey("MixId", "Board", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("LeaderboardMonday", "scores");
+                });
+
             modelBuilder.Entity("ScoreTracker.Leaderboards.Infrastructure.Entities.PlayerNumberEntity", b =>
                 {
                     b.Property<Guid>("MixId")

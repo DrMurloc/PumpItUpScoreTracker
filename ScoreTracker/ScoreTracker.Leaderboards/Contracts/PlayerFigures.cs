@@ -50,5 +50,17 @@ public sealed record PlayerFigures
 
     public double ChartFirstsShare { get; init; }
 
+    public double WeeklyCharts { get; init; }
+
+    public int WeeksCounted { get; init; }
+
+    public double BestWeek { get; init; }
+
+    public double DailyStep { get; init; }
+
+    public int DaysCounted { get; init; }
+
+    public double DailyStepAverage { get; init; }
+
     public LegacyScoreTotals? Legacy { get; init; }
 }

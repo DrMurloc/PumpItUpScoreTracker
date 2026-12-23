@@ -17,12 +17,11 @@ internal static class PlayerFiguresOf
     public static PlayerFigures Ratings(MixEnum mix, PlayerStatsRecord ratings, HardmodeTotals hardmode,
         IEnumerable<PlayerNumber> numbers, double perfectGameOnEachCoOp)
     {
-        var counted = numbers.ToDictionary(n => n.Kind, n => n.Value);
+        var counted = numbers.ToDictionary(n => n.Kind);
         var coOpPasses = CoOpPasses(mix, counted);
         var completion = ratings.TotalRating - ratings.CoOpRating;
         var singlesAndDoubles = ratings.ClearCount - coOpPasses;
-        var chartFirsts = counted.GetValueOrDefault(PlayerNumberKind.ChartFirsts);
-        return new PlayerFigures
+        return Counted(counted) with
         {
             Pumbility = ratings.SkillRating,
             SinglesPumbility = ratings.SinglesRating,
@@ -44,11 +43,13 @@ internal static class PlayerFiguresOf
             SinglesHardmodeHeld = hardmode.SinglesHeld,
             DoublesHardmodeHeld = hardmode.DoublesHeld,
             CoOpsPassed = coOpPasses,
-            CoOpCompletion = PercentOf(perfectGameOnEachCoOp, ratings.CoOpRating),
-            ChartFirsts = (int)chartFirsts,
-            ChartsPlayed = (int)counted.GetValueOrDefault(PlayerNumberKind.ChartsPlayed),
-            ChartFirstsShare = PercentOf(counted.GetValueOrDefault(PlayerNumberKind.ChartsThatCount), chartFirsts)
+            CoOpCompletion = PercentOf(perfectGameOnEachCoOp, ratings.CoOpRating)
         };
+    }
+
+    public static PlayerFigures NumbersAlone(IEnumerable<PlayerNumber> numbers)
+    {
+        return Counted(numbers.ToDictionary(n => n.Kind));
     }
 
     public static PlayerFigures LegacyScores(LegacyScoreTotals totals)
@@ -56,11 +57,31 @@ internal static class PlayerFiguresOf
         return new PlayerFigures { ChartsPassed = totals.Passed, Legacy = totals };
     }
 
-    private static int? CoOpPasses(MixEnum mix, IReadOnlyDictionary<PlayerNumberKind, double> counted)
+    private static PlayerFigures Counted(IReadOnlyDictionary<PlayerNumberKind, PlayerNumber> counted)
+    {
+        double ValueOf(PlayerNumberKind kind) => counted.GetValueOrDefault(kind)?.Value ?? 0;
+        int CountOf(PlayerNumberKind kind) => counted.GetValueOrDefault(kind)?.Count ?? 0;
+
+        var days = CountOf(PlayerNumberKind.DailyStep);
+        return new PlayerFigures
+        {
+            ChartFirsts = (int)ValueOf(PlayerNumberKind.ChartFirsts),
+            ChartsPlayed = (int)ValueOf(PlayerNumberKind.ChartsPlayed),
+            ChartFirstsShare = PercentOf(ValueOf(PlayerNumberKind.ChartsThatCount), ValueOf(PlayerNumberKind.ChartFirsts)),
+            WeeklyCharts = ValueOf(PlayerNumberKind.WeeklyCharts),
+            WeeksCounted = CountOf(PlayerNumberKind.WeeklyCharts),
+            BestWeek = ValueOf(PlayerNumberKind.BestWeek),
+            DailyStep = ValueOf(PlayerNumberKind.DailyStep),
+            DaysCounted = days,
+            DailyStepAverage = days > 0 ? ValueOf(PlayerNumberKind.DailyStep) / days : 0
+        };
+    }
+
+    private static int? CoOpPasses(MixEnum mix, IReadOnlyDictionary<PlayerNumberKind, PlayerNumber> counted)
     {
         if (!PlayerNumberKind.CoOpPasses.IsOn(mix)) return 0;
 
-        return counted.TryGetValue(PlayerNumberKind.CoOpPasses, out var passes) ? (int)passes : null;
+        return counted.TryGetValue(PlayerNumberKind.CoOpPasses, out var passes) ? (int)passes.Value : null;
     }
 
     private static double PercentOf(double whole, double part)

@@ -12,7 +12,9 @@ namespace ScoreTracker.Leaderboards.Application;
 
 internal sealed class PlayerNumberSaga(
         IStoredScoreReader storedScores,
+        IChallengeEntryReader entries,
         IPlayerNumberRepository numbers,
+        MondayKeeper mondays,
         IChartRepository charts,
         IDailyStepReader dailySteps,
         IMediator mediator,
@@ -21,23 +23,26 @@ internal sealed class PlayerNumberSaga(
         IDateTimeOffsetAccessor dateTime,
         ILogger<PlayerNumberSaga> logger)
     : IConsumer<StoredScoresChangedEvent>,
+        IConsumer<ChallengeEntriesChangedEvent>,
         IConsumer<PlayerNumberSaga.CountOnceQuietCommand>,
         IConsumer<RebuildLeaderboardsCommand>
 {
+    private const int PlayersReadTogether = 50;
+
     private static readonly TimeSpan QuietTime = TimeSpan.FromSeconds(30);
 
     private static readonly MixEnum[] Mixes = Enum.GetValues<MixEnum>().Where(m => m.HasPumbility()).ToArray();
 
     public sealed record CountOnceQuietCommand(Guid UserId, MixEnum Mix);
 
-    public async Task Consume(ConsumeContext<StoredScoresChangedEvent> context)
+    public Task Consume(ConsumeContext<StoredScoresChangedEvent> context)
     {
-        var (userId, mix) = context.Message;
-        if (!Mixes.Contains(mix)) return;
+        return WaitForQuiet(context.Message.UserId, context.Message.Mix, context.CancellationToken);
+    }
 
-        var quietAt = dateTime.Now + QuietTime;
-        if (busyPlayers.StartWaiting(userId, mix, quietAt))
-            await CountAt(quietAt, userId, mix, context.CancellationToken);
+    public Task Consume(ConsumeContext<ChallengeEntriesChangedEvent> context)
+    {
+        return WaitForQuiet(context.Message.UserId, context.Message.Mix, context.CancellationToken);
     }
 
     public async Task Consume(ConsumeContext<CountOnceQuietCommand> context)
@@ -49,7 +54,8 @@ internal sealed class PlayerNumberSaga(
             return;
         }
 
-        await Count(await FactsOf(mix, context.CancellationToken), userId, context.CancellationToken);
+        var boards = await EntriesOf(mix, new[] { userId }, context.CancellationToken);
+        await Count(await FactsOf(mix, context.CancellationToken), userId, boards[userId], context.CancellationToken);
         await CountChartFirsts(mix, context.CancellationToken);
     }
 
@@ -60,19 +66,12 @@ internal sealed class PlayerNumberSaga(
         {
             var facts = await FactsOf(mix, cancellationToken);
             var players = (await storedScores.GetPlayers(mix, cancellationToken))
+                .Union(await entries.GetPlayers(mix, cancellationToken))
                 .Union(await numbers.GetPlayers(mix, cancellationToken))
                 .ToArray();
             var counted = 0;
-            foreach (var userId in players)
-                try
-                {
-                    await Count(facts, userId, cancellationToken);
-                    counted++;
-                }
-                catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
-                {
-                    logger.LogError(ex, "Working out the numbers of {UserId} on {Mix} failed", userId, mix);
-                }
+            foreach (var together in players.Chunk(PlayersReadTogether))
+                counted += await CountEach(facts, together, cancellationToken);
 
             logger.LogInformation("Worked out the numbers of {Counted} of {Total} players on {Mix}", counted,
                 players.Length, mix);
@@ -85,7 +84,24 @@ internal sealed class PlayerNumberSaga(
             {
                 logger.LogError(ex, "Counting who is first on each chart of {Mix} failed", mix);
             }
+
+            try
+            {
+                await mondays.Keep(mix, cancellationToken);
+            }
+            catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+            {
+                logger.LogError(ex, "Keeping what the boards of {Mix} say on Monday failed", mix);
+            }
         }
+    }
+
+    private async Task WaitForQuiet(Guid userId, MixEnum mix, CancellationToken cancellationToken)
+    {
+        if (!Mixes.Contains(mix)) return;
+
+        var quietAt = dateTime.Now + QuietTime;
+        if (busyPlayers.StartWaiting(userId, mix, quietAt)) await CountAt(quietAt, userId, mix, cancellationToken);
     }
 
     private Task CountAt(DateTimeOffset quietAt, Guid userId, MixEnum mix, CancellationToken cancellationToken)
@@ -94,10 +110,46 @@ internal sealed class PlayerNumberSaga(
             cancellationToken);
     }
 
-    private async Task Count(MixFacts facts, Guid userId, CancellationToken cancellationToken)
+    private async Task<int> CountEach(MixFacts facts, IReadOnlyCollection<Guid> players,
+        CancellationToken cancellationToken)
+    {
+        var counted = 0;
+        try
+        {
+            var boards = await EntriesOf(facts.Mix, players, cancellationToken);
+            foreach (var userId in players)
+                try
+                {
+                    await Count(facts, userId, boards[userId], cancellationToken);
+                    counted++;
+                }
+                catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+                {
+                    logger.LogError(ex, "Working out the numbers of {UserId} on {Mix} failed", userId, facts.Mix);
+                }
+        }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            logger.LogError(ex, "Reading the weekly and daily entries of {Players} players on {Mix} failed",
+                players.Count, facts.Mix);
+        }
+
+        return counted;
+    }
+
+    private async Task Count(MixFacts facts, Guid userId, ChallengeEntries boards,
+        CancellationToken cancellationToken)
     {
         var stored = await storedScores.GetStoredScores(facts.Mix, userId, cancellationToken);
-        await numbers.Save(facts.Mix, userId, PlayerNumbers.WorkOut(stored, facts), cancellationToken);
+        await numbers.Save(facts.Mix, userId, PlayerNumbers.WorkOut(stored, boards, facts), cancellationToken);
+    }
+
+    private async Task<IReadOnlyDictionary<Guid, ChallengeEntries>> EntriesOf(MixEnum mix,
+        IReadOnlyCollection<Guid> players, CancellationToken cancellationToken)
+    {
+        var weekly = (await entries.GetWeeklyEntries(mix, players, cancellationToken)).ToLookup(e => e.UserId);
+        var daily = (await entries.GetDailyEntries(mix, players, cancellationToken)).ToLookup(e => e.UserId);
+        return players.ToDictionary(id => id, id => new ChallengeEntries(weekly[id].ToArray(), daily[id].ToArray()));
     }
 
     private async Task CountChartFirsts(MixEnum mix, CancellationToken cancellationToken)
