@@ -16,6 +16,7 @@ public static class WeeklyChallengeRegistrationExtensions
         services.AddTransient<IWeeklyPlacingReader, EFWeeklyTourneyRepository>();
         services.AddTransient<IDailyStepRepository, EFDailyStepRepository>();
         services.AddTransient<IDailyStepReader, EFDailyStepRepository>();
+        services.AddTransient<IChallengeEntryReader, EFChallengeEntryReader>();
         services.AddTransient<IAccountPurgeRepository, EFAccountPurgeRepository>();
         services.AddTransient<IContributionDeletionRepository, EFContributionDeletionRepository>();
         services.AddSingleton<IDbModelContribution, WeeklyChallengeModelContribution>();

@@ -229,14 +229,13 @@ namespace ScoreTracker.WeeklyChallenge.Application
                                              : chart.Type == request.Type)).ToList();
 
             var isLegacy = request.Mix.UsesLegacyScoring();
-            var scoring = isLegacy ? null : ScoringConfiguration.PumbilityScoring(request.Mix, false);
+            var pricing = isLegacy ? null : new ChallengeEntryPricing(request.Mix);
             double Price(WeeklyTournamentEntry entry)
             {
                 var chart = chartDict[entry.ChartId];
                 return request.Type == ChartType.CoOp || isLegacy
                     ? (int)entry.Score
-                    : scoring!.GetScore(chart.Type, chart.Level, entry.Score,
-                        entry.Plate ?? PhoenixPlate.RoughGame, entry.IsBroken);
+                    : pricing!.ValueOf(chart, entry.Score, entry.Plate, entry.IsBroken);
             }
 
             var totals = entries.GroupBy(e => e.UserId).Select(g =>
@@ -494,6 +493,8 @@ namespace ScoreTracker.WeeklyChallenge.Application
                 existingEntry = request.Entry with { CompetitiveLevel = competitiveLevel };
                 await weeklyTournies.SaveEntry(mix, existingEntry, request.Source, wasWithinRange, cancellationToken);
             }
+
+            await bus.Publish(new ChallengeEntriesChangedEvent(request.Entry.UserId, mix), cancellationToken);
 
             var newPlace = WeeklyChartSuggestionPolicy.ProcessIntoPlaces(existingEntries.Where(u => u.UserId != request.Entry.UserId)
                 .Append(existingEntry)).First(e => e.Item2.UserId == request.Entry.UserId).Item1;
