@@ -63,7 +63,7 @@ public sealed class PumbilityHardmodePageTests : ComponentTestBase
     }
 
     [Fact]
-    [Trait("Verifies", "HARDMODE-005")]
+    [Trait("Verifies", "BOARDS-002")]
     public async Task TheBoardIsAskedForTheViewerAndSaysNothingAboutWhoIsMissing()
     {
         var cut = Render(pool: null, board: new HardmodeBoardRecord(
