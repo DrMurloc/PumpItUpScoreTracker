@@ -62,4 +62,28 @@ public sealed class GetPlayersVisibilityHandlerTests
         Assert.Empty(described);
         _visibility.Verify(v => v.GetAudience(It.IsAny<Guid?>(), It.IsAny<CancellationToken>()), Times.Never);
     }
+
+    [Fact]
+    public async Task TheAudienceAndThePlayersAreReadAtOnce()
+    {
+        var player = new UserBuilder().WithIsPublic(true).Build();
+        var users = new TaskCompletionSource<IEnumerable<User>>();
+        _visibility.Setup(v => v.GetAudience(_me, It.IsAny<CancellationToken>()))
+            .Returns(async () =>
+            {
+                await users.Task;
+                return PlayerAudience.Anonymous;
+            });
+        _users.Setup(u => u.GetUsers(It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
+            .Returns(() =>
+            {
+                users.SetResult(new[] { player });
+                return users.Task;
+            });
+
+        var described = await Handler().Handle(new GetPlayersVisibilityQuery(new[] { player.Id }), CancellationToken.None)
+            .WaitAsync(TimeSpan.FromSeconds(10));
+
+        Assert.True(described[player.Id].CanView);
+    }
 }

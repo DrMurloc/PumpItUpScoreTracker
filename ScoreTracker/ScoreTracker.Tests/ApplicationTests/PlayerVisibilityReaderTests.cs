@@ -98,4 +98,26 @@ public sealed class PlayerVisibilityReaderTests
         Assert.Equal(new HashSet<Guid> { rival }, audience.RivalTargetIds);
         Assert.True(audience.Describe(rival, targetIsPublic: false).IsYourRival);
     }
+
+    [Fact]
+    public async Task CommunitiesAndRivalsAreReadAtOnce()
+    {
+        var rivals = new TaskCompletionSource<IReadOnlyList<RivalEdge>>();
+        _communities.Setup(c => c.GetUserCommunityMembers(_me, It.IsAny<CancellationToken>()))
+            .Returns(async () =>
+            {
+                await rivals.Task;
+                return new Dictionary<Name, IReadOnlyList<Guid>>();
+            });
+        _rivals.Setup(r => r.GetRivalsOwnedBy(_me, It.IsAny<CancellationToken>()))
+            .Returns(() =>
+            {
+                rivals.SetResult(Array.Empty<RivalEdge>());
+                return rivals.Task;
+            });
+
+        var audience = await Reader().GetAudience(_me, CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(10));
+
+        Assert.Equal(_me, audience.ViewerId);
+    }
 }

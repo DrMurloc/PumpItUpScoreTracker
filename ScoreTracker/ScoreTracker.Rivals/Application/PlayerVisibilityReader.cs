@@ -20,7 +20,11 @@ internal sealed class PlayerVisibilityReader : IPlayerVisibilityReader
     {
         if (viewerId is not { } viewer) return PlayerAudience.Anonymous;
 
-        var byCommunity = await _communities.GetUserCommunityMembers(viewer, cancellationToken);
+        var membersRead = _communities.GetUserCommunityMembers(viewer, cancellationToken);
+        var rivalsRead = _rivals.GetRivalsOwnedBy(viewer, cancellationToken);
+        await Task.WhenAll(membersRead, rivalsRead);
+
+        var byCommunity = await membersRead;
         var byMember = new Dictionary<Guid, List<Name>>();
         foreach (var (community, members) in byCommunity)
         foreach (var member in members)
@@ -30,7 +34,7 @@ internal sealed class PlayerVisibilityReader : IPlayerVisibilityReader
             names.Add(community);
         }
 
-        var rivalTargets = (await _rivals.GetRivalsOwnedBy(viewer, cancellationToken))
+        var rivalTargets = (await rivalsRead)
             .Where(e => e.TargetUserId != null)
             .Select(e => e.TargetUserId!.Value)
             .ToHashSet();
