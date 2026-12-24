@@ -59,7 +59,9 @@ internal sealed class ScoreBook(RecapEdition edition,
 
     private bool IsFromAfterTheTime(KeptRecord record)
     {
-        return MixProfiles.For(record.Mix).Platform == Platform.Pad && record.RecordedAt >= edition.Until;
+        return record.RecordedAt >= edition.Until
+               && (record.Mix == MixEnum.Phoenix2 || (record.Mix == MixEnum.Phoenix
+                   && ScoreJournalEntry.IsOnTheOfficialSitesClock(record.RecordedAt)));
     }
 
     private static bool IsATypingMistake(bool isBroken, int? score)
