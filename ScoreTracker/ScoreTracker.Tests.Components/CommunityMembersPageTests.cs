@@ -176,7 +176,7 @@ public sealed class CommunityMembersPageTests : ComponentTestBase
     }
 
     private static IRefreshableElementCollection<IElement> RevokeButtons(IRenderedComponent<CommunityMembers> cut) =>
-        cut.FindAll("button[aria-label=Revoke]");
+        cut.FindAll("button[aria-label='Revoke invite link']");
 
     private void VerifyRevoked(Guid code) =>
         _mediator.Verify(m => m.Send(new RevokeInviteLinkCommand(Name.From("Acme"), code),

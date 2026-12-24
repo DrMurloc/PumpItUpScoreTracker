@@ -461,6 +461,31 @@ public sealed class E2ESeedData
         return champion.Username;
     }
 
+    public async Task SeedRestOfOfficialRankingAsync(int rows, CancellationToken cancellationToken = default)
+    {
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        var held = await context.Set<OfficialLeaderboardPlacementEntity>()
+            .Join(context.Set<OfficialLeaderboardEntity>().Where(b => b.LeaderboardType == "Rating"),
+                p => p.LeaderboardId, b => b.Id, (p, _) => p)
+            .OrderBy(p => p.Place)
+            .ToArrayAsync(cancellationToken);
+        var last = held[^1];
+        var players = Enumerable.Range(held.Length + 1, rows - held.Length)
+            .Select(place => new OfficialPlayerEntity
+                { MixId = PhoenixMixId, Username = $"RANKED#{place}", LastSeenAt = DateTimeOffset.UtcNow })
+            .ToArray();
+        context.Set<OfficialPlayerEntity>().AddRange(players);
+        await context.SaveChangesAsync(cancellationToken);
+
+        context.Set<OfficialLeaderboardPlacementEntity>().AddRange(players.Select((player, below) =>
+            new OfficialLeaderboardPlacementEntity
+            {
+                SnapshotId = last.SnapshotId, LeaderboardId = last.LeaderboardId, PlayerId = player.Id,
+                Place = last.Place + below + 1, Score = last.Score - below - 1
+            }));
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task SeedTierListEntryAsync(string tierListName, Guid chartId, string category, int order,
         CancellationToken cancellationToken = default)
     {

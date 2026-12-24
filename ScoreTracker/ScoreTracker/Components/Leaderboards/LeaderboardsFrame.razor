@@ -57,7 +57,7 @@
             if (Summary.Players == 1) return L["Last Updated · {0} · 1 player so far", time];
             return Summary.Players < FewPlayers
                 ? L["Last Updated · {0} · {1} players so far", time, Summary.Players]
-                : L["Last Updated · {0} · {1} players", time, Summary.Players];
+                : L["Last Updated · {0} · {1} players", time, Summary.Players.ToString("N0")];
         }
     }
 }

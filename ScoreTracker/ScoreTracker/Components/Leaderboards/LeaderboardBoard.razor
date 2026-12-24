@@ -10,7 +10,7 @@
 @if (Board.Standing is { } standing)
 {
     <a class="cld-standing lb-jump" href="@($"{Address with { Find = null, Page = standing.Page }}#{LeaderboardList.YourRow}")">
-        <span class="cld-standing-place" style="@ThemeScales.PlaceStyle(standing.Place, Board.Players)">@L["#{0} of {1}", standing.Place, Board.Players]</span>
+        <span class="cld-standing-place" style="@ThemeScales.PlaceStyle(standing.Place, Board.Players)">@L["#{0} of {1}", standing.Place, Board.Players.ToString("N0")]</span>
         <span class="cld-standing-scope"><span class="olb-hide-phone">@Title · </span>@L["jump to your row"]</span>
     </a>
 }

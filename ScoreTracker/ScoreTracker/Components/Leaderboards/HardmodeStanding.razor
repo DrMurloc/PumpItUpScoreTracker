@@ -13,7 +13,7 @@
         @if (board.Standing is { } standing)
         {
             var (pool, held) = InPool(board.Board);
-            <span class="cld-standing-place" style="@ThemeScales.PlaceStyle(standing.Place, board.Players)">@L["#{0} of {1}", standing.Place, board.Players]</span>
+            <span class="cld-standing-place" style="@ThemeScales.PlaceStyle(standing.Place, board.Players)">@L["#{0} of {1}", standing.Place, board.Players.ToString("N0")]</span>
             <span class="cld-standing-scope">@L["PIU Scores"] · @pool · @L["{0} of 50 held", held]</span>
         }
         else

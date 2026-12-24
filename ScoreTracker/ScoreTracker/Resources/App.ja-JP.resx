@@ -732,10 +732,10 @@
     <value>お気に入りを追加</value>
   </data>
   <data name="Add to ToDo" xml:space="preserve">
-    <value>やることリストを追加</value>
+    <value>やることリストに追加</value>
   </data>
   <data name="Add to ToDo List" xml:space="preserve">
-    <value>ToDoリストに追加</value>
+    <value>やることリストに追加</value>
   </data>
   <data name="Add Weighted Levels" xml:space="preserve">
     <value>重み付きレベルを追加</value>
@@ -1924,6 +1924,9 @@
   </data>
   <data name="Clear Progress" xml:space="preserve">
     <value>クリア進捗</value>
+  </data>
+  <data name="Clear Progress by Grade" xml:space="preserve">
+    <value>ランク別クリア進捗</value>
   </data>
   <data name="Clear vetoed" xml:space="preserve">
     <value>拒否済みを消去</value>
@@ -3969,6 +3972,9 @@
   <data name="Highlights" xml:space="preserve">
     <value>ハイライト</value>
   </data>
+  <data name="Highlights feed" xml:space="preserve">
+    <value>ハイライトフィード</value>
+  </data>
   <data name="History" xml:space="preserve">
     <value>履歴</value>
   </data>
@@ -4032,6 +4038,9 @@
   <data name="How each skill runs against your own average" xml:space="preserve">
     <value>各スキルが自分の平均に対してどう出ているか</value>
   </data>
+  <data name="How far through your folders you are, and how well." xml:space="preserve">
+    <value>フォルダの進み具合と、その出来ばえ。</value>
+  </data>
   <data name="How hard to push" xml:space="preserve">
     <value>どこまで攻めるか</value>
   </data>
@@ -4083,8 +4092,11 @@
   <data name="How much do plates matter?" xml:space="preserve">
     <value>プレートはどれくらい重要？</value>
   </data>
+  <data name="How much of every folder you've cleared, coloured by the grades you hold." xml:space="preserve">
+    <value>各フォルダをどれだけクリアしたかを、獲得したランクの色で表示。</value>
+  </data>
   <data name="How much of every folder you've cleared, per level." xml:space="preserve">
-    <value>How much of every folder you've cleared, per level.</value>
+    <value>各フォルダをどれだけクリアしたかを、レベル別に表示。</value>
   </data>
   <data name="How rare" xml:space="preserve">
     <value>レア度</value>
@@ -4253,6 +4265,9 @@
   </data>
   <data name="Import Your Phoenix Scores" xml:space="preserve">
 	  <value>Phoenixスコアをインポート</value>
+  </data>
+  <data name="Import your scores from piugame.com — remembered, one tap, in the background." xml:space="preserve">
+    <value>piugame.comのスコアをワンタップでインポート。ログイン情報は記憶され、バックグラウンドで完了します。</value>
   </data>
   <data name="Import your scores to light this folder up" xml:space="preserve">
     <value>スコアをインポートしてこのフォルダーを輝かせよう</value>
@@ -5956,6 +5971,15 @@
   <data name="Not a good suggestion?" xml:space="preserve">
     <value>良くない提案ですか？</value>
   </data>
+  <data name="Not All BPMS Labeled Yet" xml:space="preserve">
+    <value>BPMが未登録の譜面もあります</value>
+  </data>
+  <data name="Not All Note Counts Labeled Yet" xml:space="preserve">
+    <value>ノーツ数が未登録の譜面もあります</value>
+  </data>
+  <data name="Not All Step Artists Labeled Yet" xml:space="preserve">
+    <value>作者が未登録の譜面もあります</value>
+  </data>
   <data name="not an input" xml:space="preserve">
     <value>入力ではない</value>
   </data>
@@ -6402,7 +6426,7 @@
     <value>このページの内容</value>
   </data>
   <data name="On ToDo List" xml:space="preserve">
-    <value>ToDoリスト登録済み</value>
+    <value>やることリストに登録済み</value>
   </data>
   <data name="On your rivals roster" xml:space="preserve">
     <value>ライバル名簿にいます</value>
@@ -7915,6 +7939,9 @@
   <data name="Recent big wins from the communities you pick." xml:space="preserve">
     <value>選んだコミュニティの最近の大きな記録。</value>
   </data>
+  <data name="Recent big wins from the players you rival." xml:space="preserve">
+    <value>ライバルの最近の大きな記録。</value>
+  </data>
   <data name="Recent deliveries" xml:space="preserve">
     <value>最近の配信</value>
   </data>
@@ -8078,7 +8105,7 @@
     <value>やることリストから解除</value>
   </data>
   <data name="Remove from ToDo List" xml:space="preserve">
-    <value>ToDoリストから削除</value>
+    <value>やることリストから削除</value>
   </data>
   <data name="Remove one with /piu unregister" xml:space="preserve">
     <value>/piu unregister で解除できます</value>
@@ -8264,6 +8291,9 @@
   <data name="Revoke" xml:space="preserve">
     <value>取り消す</value>
   </data>
+  <data name="Revoke invite link" xml:space="preserve">
+    <value>取り消す</value>
+  </data>
   <data name="Revoke key" xml:space="preserve">
     <value>キーを無効にする</value>
   </data>
@@ -8293,6 +8323,9 @@
   </data>
   <data name="Rivals" xml:space="preserve">
     <value>ライバル</value>
+  </data>
+  <data name="Rivals feed" xml:space="preserve">
+    <value>ライバルフィード</value>
   </data>
   <data name="Rivals of you" xml:space="preserve">
     <value>あなたをライバルにしている人</value>
@@ -10723,9 +10756,8 @@
 	  <value>未クリア</value>
   </data>
   <data name="Unpassed ToDos" xml:space="preserve">
-    <value>やることリストの中のレベル{1}で譜面まだ{0}曲が残してる（クリアしてない）</value>
-    
-  <comment>例：レベル２４の中でまだ９譜面が残してる</comment></data>
+    <value>やることリストに、まだクリアしていないレベル{1}の譜面が{0}件あります。</value>
+  </data>
   <data name="Unplayed" xml:space="preserve">
     <value>未プレイ</value>
   </data>
@@ -10856,6 +10888,9 @@
   </data>
   <data name="Username saved" xml:space="preserve">
     <value>ユーザー名を保存しました</value>
+  </data>
+  <data name="Utility" xml:space="preserve">
+    <value>ユーティリティ</value>
   </data>
   <data name="Value" xml:space="preserve">
     <value>値</value>

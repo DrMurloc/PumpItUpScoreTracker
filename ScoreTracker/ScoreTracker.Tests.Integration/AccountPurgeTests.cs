@@ -131,6 +131,36 @@ public sealed class AccountPurgeTests : IAsyncLifetime
             $"data it was promised would go: {string.Join(", ", remaining)}");
     }
 
+    [Fact]
+    [Trait("Verifies", "PURGE-004")]
+    public async Task APurgeLeavesTheRowsOfASecondPlayerInEveryTable()
+    {
+        var seeder = new TestDataSeeder(_fixture.DbContextFactory);
+        var leaver = await seeder.SeedUserAsync();
+        var stayer = await seeder.SeedUserAsync();
+        var bystander = await seeder.SeedUserAsync();
+        var chartId = await seeder.SeedPhoenixChartAsync();
+        var boardId = await seeder.SeedMoMBoardAsync();
+
+        var manifest = ManifestTypes();
+        var unplantable = new List<string>();
+        foreach (var type in manifest)
+        foreach (var (owner, text) in new[] { (leaver, "t"), (stayer, "s") })
+        {
+            var failure = await TryPlant(type, owner, bystander, chartId, boardId, text: text);
+            if (failure is not null) unplantable.Add(failure);
+        }
+
+        Assert.Empty(unplantable);
+        var before = await RowsOf(stayer, manifest);
+        Assert.DoesNotContain(before, table => table.Value.Rows == 0);
+
+        Assert.Empty(await RunEveryPurge(leaver));
+
+        Assert.Equal(before, await RowsOf(stayer, manifest));
+        Assert.DoesNotContain(await RowsOf(leaver, manifest), table => table.Value.Rows > 0);
+    }
+
     private static IReadOnlyList<Type> ManifestTypes()
     {
         var declared = new List<Type>();
@@ -146,7 +176,7 @@ public sealed class AccountPurgeTests : IAsyncLifetime
     }
 
     private async Task<string?> TryPlant(Type type, Guid ownerId, Guid bystanderId, Guid chartId, Guid boardId,
-        short season = 0)
+        short season = 0, string text = "t")
     {
         try
         {
@@ -172,11 +202,12 @@ public sealed class AccountPurgeTests : IAsyncLifetime
                 else if (property.IsPrimaryKey() && clr == typeof(Guid) &&
                          property.ValueGenerated == ValueGenerated.Never)
                     slot.SetValue(instance, Guid.NewGuid());
+                else if (clr == typeof(Guid) && property.IsUniqueIndex()) slot.SetValue(instance, Guid.NewGuid());
                 else if (clr == typeof(TimeSpan) && current is not null) slot.SetValue(instance, TimeSpan.Zero);
                 else if (clr == typeof(DateTime) && current is not null) slot.SetValue(instance, Now.UtcDateTime);
                 else if (clr == typeof(DateTimeOffset) && current is not null) slot.SetValue(instance, Now);
                 else if (property.IsNullable || current is not null) continue;
-                else if (clr == typeof(string)) slot.SetValue(instance, "t");
+                else if (clr == typeof(string)) slot.SetValue(instance, text);
                 else if (clr == typeof(byte[])) slot.SetValue(instance, new byte[] { 1 });
             }
 
@@ -212,6 +243,24 @@ public sealed class AccountPurgeTests : IAsyncLifetime
         }
 
         return counts;
+    }
+
+    private async Task<Dictionary<string, (int Rows, int Checksum)>> RowsOf(Guid owner, IEnumerable<Type> types)
+    {
+        await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
+        var rows = new Dictionary<string, (int, int)>();
+        foreach (var type in types)
+        {
+            var mapped = database.Model.FindEntityType(type)!;
+            var owned = $"FROM [{mapped.GetSchema()}].[{mapped.GetTableName()}] " +
+                        $"WHERE [{mapped.FindProperty(OwningColumn(type, mapped))!.GetColumnName()}] = {{0}}";
+            rows[type.Name] = (
+                await database.Database.SqlQueryRaw<int>($"SELECT COUNT(*) AS Value {owned}", owner).SingleAsync(),
+                await database.Database.SqlQueryRaw<int>(
+                    $"SELECT ISNULL(CHECKSUM_AGG(BINARY_CHECKSUM(*)), 0) AS Value {owned}", owner).SingleAsync());
+        }
+
+        return rows;
     }
 
     private async Task<List<string>> RunEveryPurge(Guid userId)

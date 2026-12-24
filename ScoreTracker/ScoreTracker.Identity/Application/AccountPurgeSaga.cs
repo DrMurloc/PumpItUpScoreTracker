@@ -16,13 +16,16 @@ internal sealed class AccountPurgeSaga : IConsumer<ProcessAccountPurgesCommand>
     private readonly IMergeRequestRepository _merges;
     private readonly IAccountDeletionRepository _deletions;
     private readonly IAccountPurgeRepository _purge;
+    private readonly IScoreLeftoverReader _scores;
 
     public AccountPurgeSaga(IMergeRequestRepository merges, IAccountDeletionRepository deletions,
-        IAccountPurgeRepository purge, IDateTimeOffsetAccessor dateTime, ILogger<AccountPurgeSaga> logger)
+        IAccountPurgeRepository purge, IScoreLeftoverReader scores, IDateTimeOffsetAccessor dateTime,
+        ILogger<AccountPurgeSaga> logger)
     {
         _merges = merges;
         _deletions = deletions;
         _purge = purge;
+        _scores = scores;
         _dateTime = dateTime;
         _logger = logger;
     }
@@ -38,40 +41,70 @@ internal sealed class AccountPurgeSaga : IConsumer<ProcessAccountPurgesCommand>
         DateTimeOffset now)
     {
         foreach (var deletion in await _deletions.GetPurgeable(now, context.CancellationToken))
-        {
-            _logger.LogInformation("Purging deleted account {UserId} (request {RequestId})",
-                deletion.UserId, deletion.Id);
-            await context.Publish(new AccountPurgeStartedEvent(deletion.UserId), context.CancellationToken);
-            await _purge.DeleteIdentityData(deletion.UserId, context.CancellationToken);
-
-            if (now < deletion.PurgeAfter + RefireWindow) continue;
-
-            await _purge.DeleteUser(deletion.UserId, context.CancellationToken);
-            await _deletions.Save(deletion with { PurgedAt = now, GameTag = null },
+            await OnItsOwn(deletion.UserId, () => PurgeSelfServeDeletion(context, deletion, now),
                 context.CancellationToken);
-        }
+    }
+
+    private async Task PurgeSelfServeDeletion(ConsumeContext<ProcessAccountPurgesCommand> context,
+        AccountDeletionRequest deletion, DateTimeOffset now)
+    {
+        _logger.LogInformation("Purging deleted account {UserId} (request {RequestId})",
+            deletion.UserId, deletion.Id);
+        await context.Publish(new AccountPurgeStartedEvent(deletion.UserId), context.CancellationToken);
+        await _purge.DeleteIdentityData(deletion.UserId, context.CancellationToken);
+
+        if (now < deletion.PurgeAfter + RefireWindow) return;
+        if (!await TryRemove(deletion.UserId, context.CancellationToken)) return;
+
+        await _deletions.Save(deletion with { PurgedAt = now, GameTag = null }, context.CancellationToken);
     }
 
     private async Task PurgeMerges(ConsumeContext<ProcessAccountPurgesCommand> context, DateTimeOffset now)
     {
         foreach (var merge in await _merges.GetPurgeable(now, context.CancellationToken))
-        {
-            _logger.LogInformation("Purging retired account {RetiredUserId} (merge {MergeId})",
-                merge.RetiredUserId, merge.Id);
-            await context.Publish(new AccountPurgeStartedEvent(merge.RetiredUserId), context.CancellationToken);
-            await _purge.DeleteIdentityData(merge.RetiredUserId, context.CancellationToken);
+            await OnItsOwn(merge.RetiredUserId, () => PurgeMerge(context, merge, now), context.CancellationToken);
+    }
 
-            if (now >= merge.PurgeAfter + RefireWindow)
-            {
-                await _purge.DeleteUser(merge.RetiredUserId, context.CancellationToken);
-                await _merges.Save(merge with { State = MergeState.Purged, PurgedAt = now },
-                    context.CancellationToken);
-            }
-            else if (merge.State == MergeState.Active)
-            {
-                await _merges.Save(merge with { State = MergeState.Purging, PurgedAt = merge.PurgedAt ?? now },
-                    context.CancellationToken);
-            }
+    private async Task PurgeMerge(ConsumeContext<ProcessAccountPurgesCommand> context, MergeRequest merge,
+        DateTimeOffset now)
+    {
+        _logger.LogInformation("Purging retired account {RetiredUserId} (merge {MergeId})",
+            merge.RetiredUserId, merge.Id);
+        await context.Publish(new AccountPurgeStartedEvent(merge.RetiredUserId), context.CancellationToken);
+        await _purge.DeleteIdentityData(merge.RetiredUserId, context.CancellationToken);
+
+        if (now >= merge.PurgeAfter + RefireWindow && await TryRemove(merge.RetiredUserId, context.CancellationToken))
+        {
+            await _merges.Save(merge with { State = MergeState.Purged, PurgedAt = now }, context.CancellationToken);
+        }
+        else if (merge.State == MergeState.Active)
+        {
+            await _merges.Save(merge with { State = MergeState.Purging, PurgedAt = merge.PurgedAt ?? now },
+                context.CancellationToken);
+        }
+    }
+
+    private async Task<bool> TryRemove(Guid userId, CancellationToken cancellationToken)
+    {
+        if (await _scores.HasScores(userId, cancellationToken))
+        {
+            _logger.LogInformation("Account {UserId} stays for another pass: it still has scores", userId);
+            return false;
+        }
+
+        await _purge.DeleteUser(userId, cancellationToken);
+        return true;
+    }
+
+    private async Task OnItsOwn(Guid userId, Func<Task> purge, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await purge();
+        }
+        catch (Exception e) when (!cancellationToken.IsCancellationRequested)
+        {
+            _logger.LogError(e, "Purging account {UserId} failed; the next run tries again", userId);
         }
     }
 }

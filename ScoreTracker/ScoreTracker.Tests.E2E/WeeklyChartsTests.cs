@@ -134,6 +134,30 @@ public sealed class WeeklyChartsTests : IAsyncLifetime
         await Expect(line).ToHaveTextAsync("6 more");
     }
 
+    [Theory]
+    [InlineData(390)]
+    [InlineData(640)]
+    [Trait("Verifies", "WEEKLY-010")]
+    public async Task AtTableARowFitsTheScreenWithEachScoreClearOfTheCountAndTheButtons(int width)
+    {
+        await _fixture.Seed.SeedWeeklyEntryAsync(_userId, _chartId, 970_000, competitiveLevel: 22.0);
+        await _page.SetViewportSizeAsync(width, 844);
+        await OpenSignedInAsync();
+
+        await PickAsync("[data-den=\"Table\"]");
+
+        await Expect(_page.Locator(".challenge-card-line:visible")).ToHaveCountAsync(2);
+        Assert.Equal(width, await _page.EvaluateAsync<int>("document.documentElement.scrollWidth"));
+        Assert.True(await _page.EvaluateAsync<bool>("""
+            () => {
+                const boxes = parts => [...document.querySelectorAll(parts)].map(part => part.getBoundingClientRect());
+                const others = boxes('.challenge-card .count, .challenge-card .challenge-iconbtn');
+                return boxes('.challenge-card-line .score').every(score => others.every(other =>
+                    score.right <= other.left || other.right <= score.left || score.bottom <= other.top || other.bottom <= score.top));
+            }
+            """));
+    }
+
     private async Task OpenSignedInAsync()
     {
         await _page.GotoAsync("/Login");

@@ -593,15 +593,15 @@ else
             }
             @if (_lowestBpm != _highestBpm)
             {
-                <MudNumericField T="decimal?" Clearable="true" Value="_settings.MinBpm" ValueChanged="SetSelectedMinBpm" Label=@L["Min BPM"] Min="_lowestBpm" Max="_highestBpm" HelperText="Not All BPMS Labeled Yet" HideSpinButtons="true"></MudNumericField>
-                <MudNumericField T="decimal?" Clearable="true" Value="_settings.MaxBpm" ValueChanged="SetSelectedMaxBpm" Label=@L["Max BPM"] Min="_lowestBpm" Max="_highestBpm" HelperText="Not All BPMS Labeled Yet" HideSpinButtons="true"></MudNumericField>
+                <MudNumericField T="decimal?" Clearable="true" Value="_settings.MinBpm" ValueChanged="SetSelectedMinBpm" Label=@L["Min BPM"] Min="_lowestBpm" Max="_highestBpm" HelperText=@L["Not All BPMS Labeled Yet"] HideSpinButtons="true"></MudNumericField>
+                <MudNumericField T="decimal?" Clearable="true" Value="_settings.MaxBpm" ValueChanged="SetSelectedMaxBpm" Label=@L["Max BPM"] Min="_lowestBpm" Max="_highestBpm" HelperText=@L["Not All BPMS Labeled Yet"] HideSpinButtons="true"></MudNumericField>
             }
             @if (_lowestNoteCount != _highestNoteCount)
             {
-                <MudNumericField T="int?" Clearable="true" Value="_settings.MinNoteCount" ValueChanged="SetMinNoteCount" Label=@L["Min Note Count"] Min="_lowestNoteCount" Max="_highestNoteCount" HelperText="Not All Note Counts Labeled Yet" HideSpinButtons="true"></MudNumericField>
-                <MudNumericField T="int?" Clearable="true" Value="_settings.MaxNoteCount" ValueChanged="SetMaxNoteCount" Label=@L["Max Note Count"] Min="_lowestNoteCount" Max="_highestNoteCount" HelperText="Not All Note Counts Labeled Yet" HideSpinButtons="true"></MudNumericField>
+                <MudNumericField T="int?" Clearable="true" Value="_settings.MinNoteCount" ValueChanged="SetMinNoteCount" Label=@L["Min Note Count"] Min="_lowestNoteCount" Max="_highestNoteCount" HelperText=@L["Not All Note Counts Labeled Yet"] HideSpinButtons="true"></MudNumericField>
+                <MudNumericField T="int?" Clearable="true" Value="_settings.MaxNoteCount" ValueChanged="SetMaxNoteCount" Label=@L["Max Note Count"] Min="_lowestNoteCount" Max="_highestNoteCount" HelperText=@L["Not All Note Counts Labeled Yet"] HideSpinButtons="true"></MudNumericField>
             }
-            <MudSelect T="string" SelectedValues="_settings.StepArtists" SelectedValuesChanged="SetSelectedStepArtists" Label=@L["Step Artist"] HelperText="Not All Step Artists Labeled Yet" MultiSelection="true" Clearable="true">
+            <MudSelect T="string" SelectedValues="_settings.StepArtists" SelectedValuesChanged="SetSelectedStepArtists" Label=@L["Step Artist"] HelperText=@L["Not All Step Artists Labeled Yet"] MultiSelection="true" Clearable="true">
                 @foreach (var artist in _availableStepArtists)
                 {
                     <MudSelectItem T="string" Value="@artist">@artist</MudSelectItem>

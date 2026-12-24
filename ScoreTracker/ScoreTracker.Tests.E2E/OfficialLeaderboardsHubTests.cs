@@ -60,4 +60,22 @@ public sealed class OfficialLeaderboardsHubTests : IAsyncLifetime
         var rows = _page.Locator(".olb-rank-card", new PageLocatorOptions { HasTextString = "E2E" });
         await Expect(rows).ToHaveCountAsync(2);
     }
+
+    [Fact]
+    [Trait("Verifies", "RANKINGS-015")]
+    public async Task OnAPhoneTheLaddersTiersAreNamedClearOfEachOtherTheFirstAndTheLastAmongThem()
+    {
+        await _fixture.Seed.SeedRestOfOfficialRankingAsync(1_000);
+        await _page.SetViewportSizeAsync(390, 844);
+
+        await _page.GotoAsync("/OfficialLeaderboards/WhatItTakes");
+
+        await Expect(_page.Locator(".apexcharts-xaxis-label").First)
+            .ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Timeout = 60_000 });
+        const string named = "[...document.querySelectorAll('.apexcharts-xaxis-label tspan')].filter(tier => tier.textContent)";
+        Assert.Equal(new[] { "#1000", "#500", "#100", "#10", "#1" },
+            await _page.EvaluateAsync<string[]>($"() => {named}.map(tier => tier.textContent)"));
+        Assert.True(await _page.EvaluateAsync<bool>(
+            $"() => {named}.map(tier => tier.getBoundingClientRect()).every((tier, i, all) => i === 0 || all[i - 1].right < tier.left)"));
+    }
 }
