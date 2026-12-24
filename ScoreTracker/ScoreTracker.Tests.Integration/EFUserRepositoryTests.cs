@@ -204,6 +204,25 @@ public sealed class EFUserRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task OneSettingIsReadForEverybodyWhoHasIt()
+    {
+        var on = await _seed.SeedUserAsync();
+        var alsoOn = await _seed.SeedUserAsync();
+        var another = await _seed.SeedUserAsync();
+        await BuildRepository().SaveUserUiSettings(on, new Dictionary<string, string>
+            { ["Universal__HardmodeOptIn"] = "true", ["theme"] = "dark" });
+        await BuildRepository().SaveUserUiSettings(alsoOn, new Dictionary<string, string>
+            { ["Universal__HardmodeOptIn"] = "yes" });
+        await BuildRepository().SaveUserUiSettings(another, new Dictionary<string, string>
+            { ["UniversalXXHardmodeOptIn"] = "true", ["note"] = "Universal__HardmodeOptIn" });
+
+        Assert.Equal(new Dictionary<Guid, string> { [on] = "true", [alsoOn] = "yes" },
+            await BuildRepository().GetUiSetting("Universal__HardmodeOptIn"));
+        Assert.Equal(new Dictionary<Guid, string> { [alsoOn] = "yes" },
+            await BuildRepository().GetUiSetting("Universal__HardmodeOptIn", alsoOn));
+    }
+
+    [Fact]
     public async Task GetUserByApiTokenReturnsTheLinkedUser()
     {
         var userId = await _seed.SeedUserAsync(name: "TokenUser");

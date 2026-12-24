@@ -61,7 +61,7 @@ public sealed class DataDeletionConsumerTests
         var consumer = new ScoreTracker.PlayerProgress.Application.PlayerScoreDataDeletedConsumer(data.Object);
 
         await consumer.Consume(Context(new PlayerScoreDataDeletedEvent(UserId, MixEnum.Phoenix,
-            RatingHistory: false, Highlights: true, Milestones: false)).Object);
+            BestScores: true, PlayHistory: true, RatingHistory: false, Highlights: true, Milestones: false)).Object);
 
         data.Verify(d => d.DeleteHighlights(UserId, MixEnum.Phoenix, It.IsAny<CancellationToken>()), Times.Once);
         data.Verify(d => d.DeleteHistory(It.IsAny<Guid>(), It.IsAny<MixEnum?>(),

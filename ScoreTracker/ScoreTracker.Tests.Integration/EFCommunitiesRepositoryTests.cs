@@ -328,6 +328,35 @@ public sealed class EFCommunitiesRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task EveryCommunityAPlayerMadeIsReadWithItsMembersAndNeitherBansNorWorldNorACountrys()
+    {
+        var me = Guid.NewGuid();
+        var mate = Guid.NewGuid();
+        var banned = Guid.NewGuid();
+        var stranger = Guid.NewGuid();
+        var repository = BuildRepository();
+        var crew = new Community("Example Crew", me, CommunityPrivacyType.Private, new[] { me, mate, banned },
+            Array.Empty<Community.ChannelConfiguration>(), new Dictionary<Guid, DateOnly?>(), false);
+        crew.Ban(me, banned);
+        await repository.SaveCommunity(crew, CancellationToken.None);
+        foreach (var (name, isRegional) in new[] { ("Elsewhere", false), ("World", false), ("Narnia", true) })
+            await repository.SaveCommunity(new Community(name, stranger, CommunityPrivacyType.Public,
+                new[] { stranger, banned }, Array.Empty<Community.ChannelConfiguration>(),
+                new Dictionary<Guid, DateOnly?>(), isRegional), CancellationToken.None);
+
+        var communities = await ((ICommunityReader)BuildRepository()).GetPlayerMadeCommunities(null,
+            CancellationToken.None);
+        var mine = await ((ICommunityReader)BuildRepository()).GetPlayerMadeCommunities(mate, CancellationToken.None);
+
+        Assert.Equal(new[] { new[] { me, mate }.Order(), new[] { stranger, banned }.Order() }.OrderBy(m => m.First()),
+            communities.Select(c => c.Members.Order()).OrderBy(m => m.First()));
+        Assert.Equal(new[] { me, mate }.Order(), Assert.Single(mine).Members.Order());
+        Assert.Contains(communities, c => c.Id == mine[0].Id);
+        Assert.Empty(await ((ICommunityReader)BuildRepository()).GetPlayerMadeCommunities(Guid.NewGuid(),
+            CancellationToken.None));
+    }
+
+    [Fact]
     [Trait("Verifies", "CMTY-007")]
     [Trait("Verifies", "MEMBERS-009")]
     public async Task AddMembershipIsANoOpForAnExistingMemberOrABannedUser()

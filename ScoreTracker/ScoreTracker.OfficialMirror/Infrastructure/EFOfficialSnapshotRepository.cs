@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using ScoreTracker.Data.Persistence;
+using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.OfficialMirror.Contracts;
 using ScoreTracker.OfficialMirror.Domain;
 using ScoreTracker.Data.Persistence.Entities;
@@ -272,6 +273,8 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
     }
 
     private const int WriteBatch = 2000;
+
+    private const int SecondsForEveryWeek = 180;
 
     public async Task WritePlacements(int snapshotId, IReadOnlyCollection<PlacementRow> rows, CancellationToken ct)
     {
@@ -625,6 +628,69 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
             .Select(r => new PlayerTimelineRow(r.SnapshotId, r.CompletedAt, r.LeaderboardType, r.Name, r.ChartId,
                 r.Place, r.Score, r.IsSupplemented))
             .ToArray();
+    }
+
+    public async Task<IReadOnlyList<AccountPlacement>> GetAccountPlacements(MixEnum mix, DateTimeOffset from,
+        DateTimeOffset until, int minimumNames, Guid? userId, PlacementScope scope, CancellationToken ct)
+    {
+        await using var database = await _factory.CreateDbContextAsync(ct);
+        database.Database.SetCommandTimeout(SecondsForEveryWeek);
+        var mixId = MixIds.For(mix);
+        var weeks = database.Set<OfficialLeaderboardSnapshotEntity>()
+            .Where(s => s.MixId == mixId && s.CompletedAt >= from && s.CompletedAt < until);
+        var tags = database.Set<OfficialPlayerEntity>().Where(p => p.MixId == mixId && p.UserId != null);
+        if (userId != null) tags = tags.Where(p => p.UserId == userId);
+        var placements = Scoped(database.Set<OfficialLeaderboardPlacementEntity>(), scope);
+        var bigEnough = from p in placements
+            join week in weeks on p.SnapshotId equals week.Id
+            group p by new { p.SnapshotId, p.LeaderboardId }
+            into board
+            where board.Count() >= minimumNames
+            select new
+            {
+                board.Key.SnapshotId, board.Key.LeaderboardId, Names = board.Count(),
+                NamesInFirst = board.Count(p => p.Place == 1)
+            };
+        var held = from p in placements
+            join tag in tags on p.PlayerId equals tag.Id
+            join week in weeks on p.SnapshotId equals week.Id
+            join board in database.Set<OfficialLeaderboardEntity>()
+                    .Where(b => b.LeaderboardType == LeaderboardTypes.Chart && b.ChartId != null)
+                on p.LeaderboardId equals board.Id
+            join names in bigEnough on new { p.SnapshotId, p.LeaderboardId }
+                equals new { names.SnapshotId, names.LeaderboardId }
+            select new
+            {
+                UserId = tag.UserId!.Value, ChartId = board.ChartId!.Value, p.Place, names.Names, names.NamesInFirst,
+                CompletedAt = week.CompletedAt!.Value
+            };
+
+        var best = new Dictionary<(Guid, Guid), (AccountPlacement Placement, DateTimeOffset Week)>();
+        await foreach (var h in held.AsAsyncEnumerable().WithCancellation(ct))
+        {
+            var isKept = best.TryGetValue((h.UserId, h.ChartId), out var kept);
+            if (isKept && (h.Place > kept.Placement.Place
+                           || (h.Place == kept.Placement.Place && h.CompletedAt < kept.Week))) continue;
+
+            best[(h.UserId, h.ChartId)] =
+                (new AccountPlacement(h.UserId, h.ChartId, h.Place, h.Names, h.NamesInFirst), h.CompletedAt);
+        }
+
+        return best.Values.Select(b => b.Placement).ToArray();
+    }
+
+    public async Task<IReadOnlyDictionary<Guid, double>> GetAveragePopularity(MixEnum mix, CancellationToken ct)
+    {
+        await using var database = await _factory.CreateDbContextAsync(ct);
+        var mixId = MixIds.For(mix);
+        return await (from p in database.Set<OfficialChartPopularityEntity>()
+                join week in database.Set<OfficialLeaderboardSnapshotEntity>()
+                        .Where(s => s.MixId == mixId && s.CompletedAt != null)
+                    on p.SnapshotId equals week.Id
+                group p by p.ChartId
+                into chart
+                select new { ChartId = chart.Key, Place = chart.Average(p => p.Place) })
+            .ToDictionaryAsync(chart => chart.ChartId, chart => chart.Place, ct);
     }
 
     public async Task<IReadOnlyList<(int SnapshotId, Guid ChartId, int Place)>> GetPopularityHistory(MixEnum mix,

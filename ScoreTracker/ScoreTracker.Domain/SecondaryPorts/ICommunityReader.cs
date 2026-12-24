@@ -15,4 +15,7 @@ public interface ICommunityReader
 
     Task<IEnumerable<OwnedCommunityRecord>> GetOwnedCommunities(Guid userId,
         CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<PlayerMadeCommunity>> GetPlayerMadeCommunities(Guid? userId = null,
+        CancellationToken cancellationToken = default);
 }

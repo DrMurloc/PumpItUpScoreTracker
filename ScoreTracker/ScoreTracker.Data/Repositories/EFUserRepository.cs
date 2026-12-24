@@ -302,6 +302,20 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
         return result;
     }
 
+    public async Task<IReadOnlyDictionary<Guid, string>> GetUiSetting(string setting, Guid? userId = null,
+        CancellationToken cancellationToken = default)
+    {
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        var settings = database.UserSettings.Where(us => us.UiSettings.Contains("\"" + setting + "\""));
+        if (userId != null) settings = settings.Where(us => us.UserId == userId);
+
+        return (await settings.Select(us => new { us.UserId, us.UiSettings }).ToArrayAsync(cancellationToken))
+            .Select(us => (us.UserId,
+                Value: JsonSerializer.Deserialize<Dictionary<string, string>>(us.UiSettings)!.GetValueOrDefault(setting)))
+            .Where(us => us.Value != null)
+            .ToDictionary(us => us.UserId, us => us.Value!);
+    }
+
     public async Task SaveUserUiSettings(Guid userId, IDictionary<string, string> settings,
         CancellationToken cancellationToken = default)
     {

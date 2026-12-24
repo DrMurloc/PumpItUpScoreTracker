@@ -1,0 +1,86 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using ScoreTracker.Domain.Records;
+using ScoreTracker.Recaps.Domain;
+using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.Tests.TestData;
+using Xunit;
+
+namespace ScoreTracker.Tests.DomainTests;
+
+public sealed class SecondAccountsTests
+{
+    private static readonly DateTimeOffset Evening = new(2026, 10, 3, 19, 0, 0, TimeSpan.Zero);
+    private static readonly Guid Old = Guid.NewGuid();
+    private static readonly Guid New = Guid.NewGuid();
+    private static readonly Chart Chart = new ChartBuilder().Build();
+
+    private static RecapPlay APlay(int minute, int? score = 950_000, int perfects = 900, bool hasADate = true)
+    {
+        return new RecapPlay(Chart, Evening.AddMinutes(minute), hasADate, score, null, score == null, score == null,
+            false, false, new JudgementCounts(perfects, 40, 5, 2, 3));
+    }
+
+    private static IReadOnlySet<Guid> Among(IEnumerable<RecapPlay> old, IEnumerable<RecapPlay> renewed,
+        MixEnum mix = MixEnum.Phoenix2)
+    {
+        return SecondAccounts.Among(new Dictionary<Guid, PlayerScores> { [Old] = On(mix, old), [New] = On(mix, renewed) });
+    }
+
+    private static PlayerScores On(MixEnum mix, IEnumerable<RecapPlay> plays)
+    {
+        return new PlayerScores(new Dictionary<MixEnum, PlayerOnMix>
+        {
+            [mix] = new(mix, plays, new Dictionary<Guid, PassedChart>())
+        }, Array.Empty<KeptRecord>(), new Dictionary<Guid, int?>(), true);
+    }
+
+    private static IEnumerable<RecapPlay> Plays(int count)
+    {
+        return Enumerable.Range(0, count).Select(i => APlay(3 * i));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-010")]
+    public void TheOneWithFewerPlaysIsTheSecondAccount()
+    {
+        Assert.Equal(New, Assert.Single(Among(Plays(9), Plays(5))));
+        Assert.Equal(Old, Assert.Single(Among(Plays(5), Plays(9))));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-010")]
+    public void FourSharedPlaysAreNotEnough()
+    {
+        Assert.Empty(Among(Plays(9), Plays(4)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-010")]
+    public void TheSameChartAndMomentWithAnotherScoreOrOtherPerfectsIsSomebodyElse()
+    {
+        Assert.Empty(Among(Plays(9), Enumerable.Range(0, 5).Select(i => APlay(3 * i, score: 940_000))));
+        Assert.Empty(Among(Plays(9), Enumerable.Range(0, 5).Select(i => APlay(3 * i, perfects: 899))));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-010")]
+    public void StageBreaksAreComparedToo()
+    {
+        var stageBreaks = Enumerable.Range(0, 5).Select(i => APlay(3 * i, score: null)).ToArray();
+
+        Assert.Single(Among(stageBreaks.Append(APlay(60)), stageBreaks));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-010")]
+    public void PlaysWithoutADateAndPlaysOnAnotherMixSayNothing()
+    {
+        var undated = Enumerable.Range(0, 9).Select(i => APlay(3 * i, hasADate: false)).ToArray();
+
+        Assert.Empty(Among(undated, undated));
+        Assert.Empty(Among(Plays(9), Plays(9), MixEnum.Phoenix));
+    }
+}

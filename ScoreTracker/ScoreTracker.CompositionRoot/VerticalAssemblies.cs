@@ -11,6 +11,7 @@ using ScoreTracker.Leaderboards.Wiring;
 using ScoreTracker.OfficialMirror.Wiring;
 using ScoreTracker.PlayerProgress.Wiring;
 using ScoreTracker.Randomizer.Wiring;
+using ScoreTracker.Recaps.Wiring;
 using ScoreTracker.Rivals.Wiring;
 using ScoreTracker.ScoreLedger.Wiring;
 using ScoreTracker.Seasons.Wiring;
@@ -37,6 +38,7 @@ public static class VerticalAssemblies
             typeof(OfficialMirrorRegistrationExtensions).Assembly,
             typeof(PlayerProgressRegistrationExtensions).Assembly,
             typeof(RandomizerRegistrationExtensions).Assembly,
+            typeof(RecapsRegistrationExtensions).Assembly,
             typeof(RivalsRegistrationExtensions).Assembly,
             typeof(ScoreLedgerRegistrationExtensions).Assembly,
             typeof(SeasonsRegistrationExtensions).Assembly,

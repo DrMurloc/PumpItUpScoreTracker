@@ -247,24 +247,24 @@ from the records left, and the card MUST read its counts again.
 A delete on Your Data: Delete (see DELDATA-009) MUST remove, for each mix the player chose and nothing else, what the
 table gives for each item they ticked, and with no mix or no item chosen MUST remove nothing. On a mix with PUMBILITY,
 deleting "Best scores" MUST also clear the player's stats and highest title there and publish an announcement with no
-score changes (see BATCH-001), so they are worked out again from what is left. For each chosen mix where any of the
-last three items is ticked, `PlayerScoreDataDeletedEvent` MUST be published once, as the second table says.
+score changes (see BATCH-001), so they are worked out again from what is left. Whichever item is ticked,
+`PlayerScoreDataDeletedEvent` MUST be published once for each chosen mix, as the second table says.
 
 | Item | What goes, on each chosen mix |
 |---|---|
-| "Best scores" | every record, on every season, and its per-score stats; on a legacy mix, the legacy records |
-| "Play history" | every play in the player's history |
+| "Best scores" | every record, on every season, and its per-score stats; on a legacy mix, the legacy records; and a recap, as DECK-009 says |
+| "Play history" | every play in the player's history; and a recap, as DECK-009 says |
 | "Rating history", "Session roundups & highlights", "Milestones" | told through the event below (see RATING-018, HILITE-020) |
 
 | `PlayerScoreDataDeletedEvent` field | Value |
 |---|---|
 | `UserId` | the player |
 | `Mix` | the chosen mix |
-| `RatingHistory`, `Highlights`, `Milestones` | whether that item was ticked |
+| `BestScores`, `PlayHistory`, `RatingHistory`, `Highlights`, `Milestones` | whether that item was ticked |
 
 #### Scenario: best scores without play history
 - **GIVEN** PlayerTwelve holds Phoenix and Phoenix 2 records and plays
 - **WHEN** they delete "Best scores" alone with Phoenix 2 chosen
 - **THEN** their Phoenix 2 records are gone, and their Phoenix 2 plays remain in their play history
 - **AND** their Phoenix records are untouched
-- **AND** no `PlayerScoreDataDeletedEvent` is published
+- **AND** one `PlayerScoreDataDeletedEvent` goes out, for Phoenix 2, with `BestScores` alone
