@@ -16,13 +16,16 @@ internal sealed class AccountPurgeSaga : IConsumer<ProcessAccountPurgesCommand>
     private readonly IMergeRequestRepository _merges;
     private readonly IAccountDeletionRepository _deletions;
     private readonly IAccountPurgeRepository _purge;
+    private readonly IScoreLeftoverReader _scores;
 
     public AccountPurgeSaga(IMergeRequestRepository merges, IAccountDeletionRepository deletions,
-        IAccountPurgeRepository purge, IDateTimeOffsetAccessor dateTime, ILogger<AccountPurgeSaga> logger)
+        IAccountPurgeRepository purge, IScoreLeftoverReader scores, IDateTimeOffsetAccessor dateTime,
+        ILogger<AccountPurgeSaga> logger)
     {
         _merges = merges;
         _deletions = deletions;
         _purge = purge;
+        _scores = scores;
         _dateTime = dateTime;
         _logger = logger;
     }
@@ -55,8 +58,8 @@ internal sealed class AccountPurgeSaga : IConsumer<ProcessAccountPurgesCommand>
         await _purge.DeleteIdentityData(deletion.UserId, context.CancellationToken);
 
         if (now < deletion.PurgeAfter + RefireWindow) return;
+        if (!await TryRemove(deletion.UserId, context.CancellationToken)) return;
 
-        await _purge.DeleteUser(deletion.UserId, context.CancellationToken);
         await _deletions.Save(deletion with { PurgedAt = now, GameTag = null }, context.CancellationToken);
     }
 
@@ -78,9 +81,22 @@ internal sealed class AccountPurgeSaga : IConsumer<ProcessAccountPurgesCommand>
         await _purge.DeleteIdentityData(merge.RetiredUserId, context.CancellationToken);
 
         if (now < merge.PurgeAfter + RefireWindow) return;
+        if (!await TryRemove(merge.RetiredUserId, context.CancellationToken)) return;
 
-        await _purge.DeleteUser(merge.RetiredUserId, context.CancellationToken);
         await _merges.Save(merge with { State = MergeState.Purged, PurgedAt = now }, context.CancellationToken);
+    }
+
+    private async Task<bool> TryRemove(Guid userId, CancellationToken cancellationToken)
+    {
+        var withScores = await _scores.GetAccountsWithScores(new[] { userId }, cancellationToken);
+        if (withScores.Contains(userId))
+        {
+            _logger.LogInformation("Account {UserId} stays for another pass: it still has scores", userId);
+            return false;
+        }
+
+        await _purge.DeleteUser(userId, cancellationToken);
+        return true;
     }
 
     private async Task OnItsOwn(Guid userId, Func<Task> purge, CancellationToken cancellationToken)

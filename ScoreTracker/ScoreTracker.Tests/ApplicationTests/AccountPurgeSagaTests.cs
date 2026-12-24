@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging;
 using Moq;
 using ScoreTracker.Domain.Events;
 using ScoreTracker.Domain.Records;
+using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Identity.Application;
 using ScoreTracker.Identity.Contracts.Messages;
 using ScoreTracker.Identity.Domain;
@@ -23,6 +24,8 @@ public sealed class AccountPurgeSagaTests
     private readonly Mock<IMergeRequestRepository> _merges = new();
     private readonly Mock<IAccountDeletionRepository> _deletions = new();
     private readonly Mock<IAccountPurgeRepository> _purge = new();
+    private readonly Mock<IScoreLeftoverReader> _scores = new();
+    private readonly HashSet<Guid> _withScores = new();
     private readonly Mock<ConsumeContext<ProcessAccountPurgesCommand>> _context = new();
     private readonly Mock<ILogger<AccountPurgeSaga>> _logger = new();
     private readonly List<string> _steps = new();
@@ -37,10 +40,18 @@ public sealed class AccountPurgeSagaTests
         _purge.Setup(p => p.DeleteIdentityData(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .Callback((Guid userId, CancellationToken _) => _steps.Add($"delete {userId}"))
             .Returns(Task.CompletedTask);
+        _purge.Setup(p => p.DeleteUser(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .Callback((Guid userId, CancellationToken _) => _steps.Add($"remove {userId}"))
+            .Returns(Task.CompletedTask);
+        _scores.Setup(s => s.GetAccountsWithScores(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
+            .Callback((IReadOnlyCollection<Guid> asked, CancellationToken _) =>
+                _steps.AddRange(asked.Select(userId => $"ask about {userId}")))
+            .ReturnsAsync((IReadOnlyCollection<Guid> asked, CancellationToken _) =>
+                asked.Where(_withScores.Contains).ToHashSet());
         _merges.Setup(m => m.TryStartPurge(It.IsAny<Guid>(), Now, It.IsAny<CancellationToken>()))
             .Callback((Guid id, DateTimeOffset _, CancellationToken _) => _steps.Add($"mark {id}"))
             .ReturnsAsync(true);
-        _saga = new AccountPurgeSaga(_merges.Object, _deletions.Object, _purge.Object,
+        _saga = new AccountPurgeSaga(_merges.Object, _deletions.Object, _purge.Object, _scores.Object,
             FakeDateTime.At(Now).Object, _logger.Object);
     }
 
@@ -180,6 +191,45 @@ public sealed class AccountPurgeSagaTests
         _merges.Verify(m => m.Save(It.Is<MergeRequest>(saved =>
                 saved.State == MergeState.Purged && saved.PurgedAt == Now),
             It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PURGE-008")]
+    public async Task OnceTheWeekIsOverTheAccountIsRemovedAfterItsPassIfNoneOfItsScoresAreLeft()
+    {
+        var asked = DeletionDueSince(Now.AddDays(-7)) with { GameTag = "SIXTEEN" };
+        var done = asked with { PurgedAt = Now, GameTag = null };
+        Due(new[] { asked }, Array.Empty<MergeRequest>());
+
+        await _saga.Consume(_context.Object);
+
+        Assert.Equal(new[]
+        {
+            $"announce {asked.UserId}", $"delete {asked.UserId}", $"ask about {asked.UserId}", $"remove {asked.UserId}"
+        }, _steps);
+        _deletions.Verify(d => d.Save(done, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PURGE-008")]
+    public async Task AnAccountWithScoresLeftHasItsPassAndStaysHoweverLongItsWeekHasBeenOver()
+    {
+        var asked = DeletionDueSince(Now.AddDays(-7));
+        var merged = MergeDueSince(Now.AddDays(-60), MergeState.Purging);
+        Due(new[] { asked }, new[] { merged });
+        _withScores.UnionWith(new[] { asked.UserId, merged.RetiredUserId });
+
+        await _saga.Consume(_context.Object);
+
+        foreach (var userId in new[] { asked.UserId, merged.RetiredUserId })
+        {
+            Assert.Contains($"announce {userId}", _steps);
+            Assert.Contains($"delete {userId}", _steps);
+        }
+
+        _purge.Verify(p => p.DeleteUser(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
+        _deletions.Verify(d => d.Save(It.IsAny<AccountDeletionRequest>(), It.IsAny<CancellationToken>()), Times.Never);
+        _merges.Verify(m => m.Save(It.IsAny<MergeRequest>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     private void NothingIsDeletedOf(Guid userId)
