@@ -10,8 +10,8 @@ public sealed class Rows : ComponentBase
     {
         foreach (var name in new[] { "odin", "altale" })
             builder.AddContent(0, Draw.All(Draw.Part<Button>(("data-asks", name), ("ChildContent", Draw.Words($"Details of {name}"))), Draw.Html($"""<div data-slot="{name}" hidden><i class="wait">On its way</i></div>""")));
-        builder.AddContent(1, Draw.Part<Button>(("data-asks", "paradoxx"), ("Opens", "details"), ("ChildContent", Draw.Words("Open paradoxx"))));
-        builder.AddContent(2, Draw.Part<Dialog>(("Id", "details"), ("Title", "Paradoxx"), ("ChildContent", Draw.Html("""<div data-slot="paradoxx"><i class="wait">On its way</i></div>"""))));
+        builder.AddContent(1, Draw.Part<Button>(("data-asks", "paradoxx"), ("Opens", "paradoxx"), ("ChildContent", Draw.Words("Open paradoxx"))));
+        builder.AddContent(2, Draw.Part<Dialog>(("Id", "paradoxx"), ("Title", "Paradoxx"), ("ChildContent", Draw.Html("""<div data-slot="paradoxx"><i class="wait">On its way</i></div>"""))));
         builder.AddContent(3, Draw.Live<Pieces>());
     }
 }

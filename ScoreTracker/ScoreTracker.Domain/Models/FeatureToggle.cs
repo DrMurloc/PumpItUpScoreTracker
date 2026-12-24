@@ -11,7 +11,10 @@ public enum FeatureToggle
     Leaderboards,
 
     [FeatureToggleInfo("Component library", Adr = "ADR-003-component-library.md")]
-    ComponentLibrary
+    ComponentLibrary,
+
+    [FeatureToggleInfo("2026 recap", Adr = "ADR-004-recaps.md")]
+    Recap2026
 }
 
 [AttributeUsage(AttributeTargets.Field)]

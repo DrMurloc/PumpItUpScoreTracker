@@ -28,5 +28,13 @@ public sealed record ScoreJournalEntry(
 
     public const string PlaysApiSourcePrefix = "api:";
 
+    public const string SongListSource = PlaysApiSourcePrefix + "watcher-songlist";
+
     public const string BackfillSource = "backfill";
+
+    private static readonly TimeSpan OfficialSiteOffset = TimeSpan.FromHours(9);
+
+    public bool HasADate => Source.StartsWith(PlaysApiSourcePrefix, StringComparison.Ordinal)
+        ? Source != SongListSource
+        : Source == OfficialImportSource && OccurredAt.Offset == OfficialSiteOffset;
 }

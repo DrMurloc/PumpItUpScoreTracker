@@ -2,6 +2,7 @@ using MassTransit;
 using Moq;
 using ScoreTracker.ChartIntelligence.Contracts.Messages;
 using ScoreTracker.Leaderboards.Contracts.Messages;
+using ScoreTracker.Recaps.Contracts.Messages;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.WeeklyChallenge.Contracts.Messages;
 using ScoreTracker.Web.HostedServices;
@@ -53,6 +54,17 @@ public sealed class RecurringJobRunnerTests
         await new RecurringJobRunner(bus.Object).PublishRebuildLeaderboards();
 
         bus.Verify(b => b.Publish(It.IsAny<RebuildLeaderboardsCommand>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-005")]
+    public async Task TheDailyRunAsksForEverybodysRecapsOnce()
+    {
+        var bus = new Mock<IBus>();
+
+        await new RecurringJobRunner(bus.Object).PublishRebuildRecaps();
+
+        bus.Verify(b => b.Publish(It.IsAny<RebuildRecapsCommand>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]

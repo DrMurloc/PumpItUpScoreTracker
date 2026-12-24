@@ -1,0 +1,433 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using MassTransit;
+using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
+using ScoreTracker.Domain.Events;
+using ScoreTracker.Domain.Models;
+using ScoreTracker.Domain.Records;
+using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.Recaps.Application;
+using ScoreTracker.Recaps.Contracts;
+using ScoreTracker.Recaps.Contracts.Messages;
+using ScoreTracker.Recaps.Domain;
+using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.SharedKernel.ValueTypes;
+using ScoreTracker.Tests.ArchitectureTests;
+using ScoreTracker.Tests.TestData;
+using ScoreTracker.Tests.TestHelpers;
+using Xunit;
+
+namespace ScoreTracker.Tests.ApplicationTests;
+
+public sealed class RebuildRecapsTests
+{
+    private static readonly DateTimeOffset December = new(2026, 12, 14, 11, 45, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset Closed = new(2027, 2, 1, 12, 0, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset Played = new(2026, 10, 3, 21, 15, 0, TimeSpan.FromHours(9));
+    private static readonly Guid PlayerOne = Guid.NewGuid();
+    private static readonly Guid PlayerTwo = Guid.NewGuid();
+
+    private readonly Mock<IDateTimeOffsetAccessor> _clock = FakeDateTime.At(December);
+    private readonly Mock<IStoredScoreReader> _scores = new();
+    private readonly Mock<IChartRepository> _charts = new();
+    private readonly Mock<IRecapRepository> _recaps = new();
+    private readonly Mock<IAccountPurgeRepository> _purge = new();
+    private readonly List<ScoreJournalEntry> _plays = new();
+    private readonly List<KeptRecord> _records = new();
+    private readonly Dictionary<Guid, (DateTimeOffset At, Recap Recap)> _saved = new();
+    private readonly RecapGate _gate = new();
+    private readonly PurgedAccounts _purged = new();
+    private readonly HashSet<Guid> _removed = new();
+    private readonly Dictionary<Guid, Name?> _countries = new();
+    private readonly RecapSaga _saga;
+
+    private Chart _chart = new ChartBuilder().WithLevel(21).Build();
+    private RecapShared? _shared;
+
+    public RebuildRecapsTests()
+    {
+        _charts.Setup(c => c.GetCharts(It.IsAny<MixEnum>(), It.IsAny<DifficultyLevel?>(), It.IsAny<ChartType?>(),
+                It.IsAny<IEnumerable<Guid>?>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() => new[] { _chart });
+        _scores.Setup(s => s.GetPlays(RecapEditions.Year2026.Mixes, RecapEditions.Year2026.From,
+                RecapEditions.Year2026.Until, null, It.IsAny<CancellationToken>()))
+            .Returns(() => Streamed(_plays));
+        _scores.Setup(s => s.GetRecords(null, It.IsAny<CancellationToken>()))
+            .Returns(() => Streamed(_records));
+        _scores.Setup(s => s.GetPassesBefore(MixEnum.Phoenix, RecapEditions.Year2026.From, null,
+                It.IsAny<CancellationToken>()))
+            .Returns(Streamed(Array.Empty<EarlierPass>()));
+        _scores.Setup(s => s.GetLastDatedPlaysBefore(It.IsAny<MixEnum>(), It.IsAny<DateTimeOffset>(), null,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<ScoreJournalEntry>());
+        _scores.Setup(s => s.GetOfficialImports(It.IsAny<MixEnum>(), null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<OfficialImportRun>());
+        _recaps.Setup(r => r.Save("2026", It.IsAny<DateTimeOffset>(), It.IsAny<IReadOnlyCollection<Recap>>(),
+                It.IsAny<CancellationToken>()))
+            .Callback<string, DateTimeOffset, IReadOnlyCollection<Recap>, CancellationToken>((_, at, recaps, _) =>
+            {
+                foreach (var recap in recaps) _saved[recap.UserId] = (at, recap);
+            })
+            .Returns(Task.CompletedTask);
+        _recaps.Setup(r => r.SaveShared("2026", December, It.IsAny<RecapShared>(), It.IsAny<CancellationToken>()))
+            .Callback<string, DateTimeOffset, RecapShared, CancellationToken>((_, _, shared, _) => _shared = shared)
+            .Returns(Task.CompletedTask);
+
+        _saga = new RecapSaga(Reader(), _recaps.Object, _gate, _clock.Object, NullLogger<RecapSaga>.Instance);
+        GivenAPass(PlayerOne);
+        GivenAPass(PlayerTwo);
+    }
+
+    private EverybodyReader Reader()
+    {
+        var boards = new Mock<IOfficialPlacementReader>();
+        boards.Setup(b => b.GetAccountPlacements(It.IsAny<MixEnum>(), RecapEditions.Year2026.From,
+                RecapEditions.Year2026.Until, 100, null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<AccountPlacement>());
+        boards.Setup(b => b.GetAveragePopularity(MixEnum.Phoenix2, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<Guid, double>());
+        var challenges = new Mock<IChallengeEntryReader>();
+        challenges.Setup(c => c.GetDailyEntries(MixEnum.Phoenix2, It.IsAny<IReadOnlyCollection<Guid>>(),
+            It.IsAny<CancellationToken>())).ReturnsAsync(Array.Empty<DayEntry>());
+        challenges.Setup(c => c.GetWeeklyCharts(MixEnum.Phoenix2, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<WeeklyBoardChart>());
+        var communities = new Mock<ICommunityReader>();
+        communities.Setup(c => c.GetPlayerMadeCommunities(null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<PlayerMadeCommunity>());
+        var hardmode = new Mock<IHardmodeChartReader>();
+        hardmode.Setup(h => h.GetQualifyingCharts(MixEnum.Phoenix2, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<HardmodeChartEntry>());
+        var ratings = new Mock<IPlayerStatsReader>();
+        ratings.Setup(r => r.GetEveryonesStats(MixEnum.Phoenix2, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<(PlayerStatsRecord, HardmodeTotals)>());
+        var users = new Mock<IUserReader>();
+        users.Setup(u => u.GetUsers(It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((IEnumerable<Guid> ids, CancellationToken _) => ids.Where(id => !_removed.Contains(id))
+                .Select(id => new UserBuilder().WithId(id).Build() with { Country = _countries.GetValueOrDefault(id) })
+                .ToArray());
+        users.Setup(u => u.GetUiSetting(It.IsAny<string>(), null, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<Guid, string>());
+        return new EverybodyReader(_scores.Object, _charts.Object, boards.Object, challenges.Object,
+            communities.Object, hardmode.Object, ratings.Object, users.Object, _purged);
+    }
+
+    private static async IAsyncEnumerable<T> Streamed<T>(IEnumerable<T> rows, Task? isReady = null)
+    {
+        await (isReady ?? Task.CompletedTask);
+        foreach (var row in rows.ToArray()) yield return row;
+    }
+
+    private void GivenAPass(Guid userId, Guid? chartId = null)
+    {
+        _plays.Add(new PlayBuilder().By(userId).On(chartId ?? _chart.Id).At(Played.AddMinutes(4 * _plays.Count)));
+    }
+
+    private static ConsumeContext<T> Message<T>(T message) where T : class
+    {
+        var context = new Mock<ConsumeContext<T>>();
+        context.SetupGet(c => c.Message).Returns(message);
+        context.SetupGet(c => c.CancellationToken).Returns(CancellationToken.None);
+        return context.Object;
+    }
+
+    private Task WorkEverybodyOut()
+    {
+        return _saga.Consume(Message(new RebuildRecapsCommand()));
+    }
+
+    private Task Delete(bool bestScores = true, bool playHistory = false, MixEnum mix = MixEnum.Phoenix2)
+    {
+        return _saga.Consume(Message(new PlayerScoreDataDeletedEvent(PlayerOne, mix, bestScores, playHistory, true,
+            true, true)));
+    }
+
+    private Task Purge(Guid userId)
+    {
+        return new AccountPurgeConsumer(_purge.Object, _gate, _purged).Consume(
+            Message(new AccountPurgeStartedEvent(userId)));
+    }
+
+    private void VerifyDeleted(Times times)
+    {
+        _recaps.Verify(r => r.Delete("2026", PlayerOne, It.IsAny<CancellationToken>()), times);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-005")]
+    public async Task EverybodyWhoShouldHaveARecapIsWorkedOutAndNobodyElseKeepsOne()
+    {
+        var neverPassed = Guid.NewGuid();
+        _plays.Add(new PlayBuilder().By(neverPassed).On(_chart).At(Played).Broken());
+
+        await WorkEverybodyOut();
+
+        Assert.Equal(new[] { PlayerOne, PlayerTwo }.ToHashSet(), _saved.Keys.ToHashSet());
+        _recaps.Verify(r => r.DeleteAllBut("2026", December,
+            It.Is<IReadOnlySet<Guid>>(p => p.SetEquals(new[] { PlayerOne, PlayerTwo })),
+            It.IsAny<CancellationToken>()), Times.Once);
+        Assert.Equal(2, _shared!.Players);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-005")]
+    public async Task ACorrectedLevelShowsFromTheNextRun()
+    {
+        await WorkEverybodyOut();
+        Assert.Equal(21, HardestPassOf(PlayerOne).Level);
+
+        _chart = _chart with { Level = 22 };
+        await WorkEverybodyOut();
+
+        Assert.Equal(22, HardestPassOf(PlayerOne).Level);
+    }
+
+    private HardestPass HardestPassOf(Guid player)
+    {
+        return Assert.Single(_saved[player].Recap.Deck.Facts).HardestPass!;
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-005")]
+    public void TheDailyRunIsAtAQuarterToNoonAfterThePurgesAndIsParkedWithTheOthers()
+    {
+        var host = SourceTree.ReadAllText("ScoreTracker/ScoreTracker/Program.cs");
+        var jobs = host[host.IndexOf("var recurringJobs =", StringComparison.Ordinal)..];
+        var listed = jobs[..jobs.IndexOf("};", StringComparison.Ordinal)];
+
+        Assert.Matches(@"\(""rebuild-recaps"",\s+r => r\.PublishRebuildRecaps\(\),\s+""45 11 \* \* \*""\)", listed);
+        Assert.Matches(@"\(""process-account-purges"",\s+r => r\.PublishProcessAccountPurges\(\),\s+""30 11 \* \* \*""\)",
+            listed);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-006")]
+    public async Task ASecondRunWaitsUntilTheFirstIsDone()
+    {
+        var reading = new TaskCompletionSource();
+        var runsReading = 0;
+        _scores.Setup(s => s.GetRecords(null, It.IsAny<CancellationToken>())).Returns(() =>
+        {
+            Interlocked.Increment(ref runsReading);
+            return Streamed(_records, reading.Task);
+        });
+
+        var first = WorkEverybodyOut();
+        var second = WorkEverybodyOut();
+
+        Assert.Equal(1, runsReading);
+        reading.SetResult();
+        await Task.WhenAll(first, second);
+        Assert.Equal(2, runsReading);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-006")]
+    public async Task ARecapIsAsOldAsTheScoresItWasWorkedOutFrom()
+    {
+        _scores.Setup(s => s.GetRecords(null, It.IsAny<CancellationToken>())).Returns(() =>
+        {
+            _clock.SetupGet(c => c.Now).Returns(December.AddSeconds(40));
+            return Streamed(_records);
+        });
+
+        await WorkEverybodyOut();
+
+        Assert.Equal(December, _saved[PlayerOne].At);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-007")]
+    public async Task ARecapThatCantBeWorkedOutStaysAndEverybodyElsesGoesOn()
+    {
+        var broken = new ChartBuilder().Build() with { Song = null! };
+        _charts.Setup(c => c.GetCharts(MixEnum.Phoenix, It.IsAny<DifficultyLevel?>(), It.IsAny<ChartType?>(),
+            It.IsAny<IEnumerable<Guid>?>(), It.IsAny<CancellationToken>())).ReturnsAsync(new[] { _chart, broken });
+        _plays.Add(new PlayBuilder().By(PlayerOne).Playing(MixEnum.Phoenix).On(broken).At(Played));
+
+        await WorkEverybodyOut();
+
+        VerifyOnlyPlayerTwoIsWorkedOutAndPlayerOneKeepsTheirs();
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-007")]
+    public async Task BadgesThatCantBeMeasuredStopNobodyElses()
+    {
+        _countries[PlayerOne] = default(Name);
+
+        await WorkEverybodyOut();
+
+        VerifyOnlyPlayerTwoIsWorkedOutAndPlayerOneKeepsTheirs();
+    }
+
+    private void VerifyOnlyPlayerTwoIsWorkedOutAndPlayerOneKeepsTheirs()
+    {
+        Assert.Equal(PlayerTwo, Assert.Single(_saved.Keys));
+        _recaps.Verify(r => r.DeleteAllBut("2026", December,
+            It.Is<IReadOnlySet<Guid>>(p => p.Contains(PlayerOne) && p.Contains(PlayerTwo)),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-007")]
+    public async Task RecapsThatCantBeSavedStopNobodyElses()
+    {
+        for (var i = 0; i < 100; i++) GivenAPass(Guid.NewGuid());
+        var calls = 0;
+        _recaps.Setup(r => r.Save("2026", It.IsAny<DateTimeOffset>(), It.IsAny<IReadOnlyCollection<Recap>>(),
+                It.IsAny<CancellationToken>()))
+            .Returns(() => ++calls == 1 ? Task.FromException(new TimeoutException()) : Task.CompletedTask);
+
+        await WorkEverybodyOut();
+
+        Assert.Equal(2, calls);
+        _recaps.Verify(r => r.SaveShared("2026", December, It.IsAny<RecapShared>(), It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-008")]
+    public async Task FromNoonOnTheFirstOfFebruaryARunChangesNothing()
+    {
+        _clock.SetupGet(c => c.Now).Returns(Closed);
+
+        await WorkEverybodyOut();
+
+        _recaps.VerifyNoOtherCalls();
+        _scores.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [Trait("Verifies", "DECK-008")]
+    [Trait("Verifies", "DECK-009")]
+    [InlineData(true, false, MixEnum.Phoenix2)]
+    [InlineData(false, true, MixEnum.Phoenix)]
+    [InlineData(true, true, MixEnum.Rise)]
+    public async Task OnceItsFinalADeletionOfScoresOrPlaysTakesTheWholeRecap(bool bestScores, bool playHistory,
+        MixEnum mix)
+    {
+        _clock.SetupGet(c => c.Now).Returns(Closed.AddDays(40));
+
+        await Delete(bestScores, playHistory, mix);
+
+        VerifyDeleted(Times.Once());
+    }
+
+    [Theory]
+    [Trait("Verifies", "DECK-009")]
+    [InlineData(false, MixEnum.Phoenix2)]
+    [InlineData(true, MixEnum.XX)]
+    public async Task ADeletionOfSomethingElseOrOnAnotherMixLeavesAFinalRecapAlone(bool bestScores, MixEnum mix)
+    {
+        _clock.SetupGet(c => c.Now).Returns(Closed);
+
+        await Delete(bestScores, false, mix);
+
+        VerifyDeleted(Times.Never());
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-009")]
+    public async Task BeforeItsFinalADeletionWaitsForTheNextRunWhichTakesWhatIsLeft()
+    {
+        await WorkEverybodyOut();
+
+        await Delete();
+        VerifyDeleted(Times.Never());
+
+        _plays.RemoveAll(p => p.UserId == PlayerOne);
+        await WorkEverybodyOut();
+        _recaps.Verify(r => r.DeleteAllBut("2026", December, It.Is<IReadOnlySet<Guid>>(p => !p.Contains(PlayerOne)),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-009")]
+    public async Task APurgeWaitsForARunSoTheRunCantBringTheRecapBack()
+    {
+        var run = await _gate.Enter(CancellationToken.None);
+
+        var purging = Purge(PlayerOne);
+        _purge.Verify(p => p.DeleteAllForUser(PlayerOne, It.IsAny<CancellationToken>()), Times.Never);
+
+        run.Dispose();
+        await purging;
+        _purge.Verify(p => p.DeleteAllForUser(PlayerOne, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-009")]
+    [Trait("Verifies", "PURGE-010")]
+    public async Task APurgedAccountGetsNoNewRecapWhileItsScoresAreStillBeingDeleted()
+    {
+        _plays.Add(new PlayBuilder().By(PlayerTwo).On(_chart).Scoring(990_000).At(Played.AddDays(8)));
+        await Purge(PlayerOne);
+
+        await WorkEverybodyOut();
+
+        Assert.Equal(PlayerTwo, Assert.Single(_saved.Keys));
+        Assert.Null(Assert.Single(_saved[PlayerTwo].Recap.Deck.Facts).AheadOf);
+        _recaps.Verify(r => r.DeleteAllBut("2026", December,
+            It.Is<IReadOnlySet<Guid>>(p => !p.Contains(PlayerOne)), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-009")]
+    public async Task ScoresARemovedAccountLeftBehindMakeNoRecapAndCountInNobodyElses()
+    {
+        var removed = Guid.NewGuid();
+        _removed.Add(removed);
+        GivenAPass(removed);
+        _plays.Add(new PlayBuilder().By(PlayerTwo).On(_chart).Scoring(990_000).At(Played.AddDays(8)));
+
+        await WorkEverybodyOut();
+
+        Assert.Equal(new[] { PlayerOne, PlayerTwo }.ToHashSet(), _saved.Keys.ToHashSet());
+        Assert.Equal(1, Assert.Single(_saved[PlayerTwo].Recap.Deck.Facts).AheadOf!.People);
+        _recaps.Verify(r => r.DeleteAllBut("2026", December, It.Is<IReadOnlySet<Guid>>(p => !p.Contains(removed)),
+            It.IsAny<CancellationToken>()), Times.Once);
+        Assert.Equal(2, _shared!.Players);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-010")]
+    public async Task ASecondAccountGetsARecapOfItsOwnAndIsCountedInNobodyElses()
+    {
+        var second = Guid.NewGuid();
+        for (var i = 0; i < 5; i++)
+            foreach (var userId in new[] { PlayerOne, second })
+                _plays.Add(new PlayBuilder().By(userId).On(_chart).Judged().At(Played.AddDays(7).AddMinutes(4 * i)));
+        _plays.Add(new PlayBuilder().By(PlayerTwo).On(_chart).Scoring(990_000).At(Played.AddDays(8)));
+
+        await WorkEverybodyOut();
+
+        Assert.True(_saved[second].Recap.Summary.IsSecondAccount);
+        Assert.False(_saved[PlayerOne].Recap.Summary.IsSecondAccount);
+        Assert.Equal(1, Assert.Single(_saved[PlayerTwo].Recap.Deck.Facts).AheadOf!.People);
+        Assert.Equal(2, _shared!.Players);
+    }
+    [Fact]
+    [Trait("Verifies", "Y26BADGE-001")]
+    [Trait("Verifies", "DECK-010")]
+    public async Task WhoHoldsABadgeIsSavedAndCountedAndASecondAccountIsNot()
+    {
+        var second = Guid.NewGuid();
+        for (var i = 0; i < 50; i++)
+            foreach (var userId in new[] { PlayerOne, second })
+                _plays.Add(new PlayBuilder().By(userId).On(_chart).At(Played.AddDays(7).AddMinutes(4 * i)));
+
+        await WorkEverybodyOut();
+
+        Assert.Contains(Badge2026.WhatsTheOtherPadFor, _saved[PlayerOne].Recap.Summary.Badges);
+        Assert.Contains(Badge2026.WhatsTheOtherPadFor, _saved[second].Recap.Summary.Badges);
+        Assert.DoesNotContain(Badge2026.JoinedAtTheBar, _saved[second].Recap.Summary.Badges);
+        Assert.Empty(_saved[PlayerTwo].Recap.Summary.Badges);
+        Assert.Equal(1, _shared!.BadgeHolders[Badge2026.WhatsTheOtherPadFor]);
+        Assert.Equal(0, _shared.BadgeHolders[Badge2026.IPaidForTheWholeStage]);
+    }
+}

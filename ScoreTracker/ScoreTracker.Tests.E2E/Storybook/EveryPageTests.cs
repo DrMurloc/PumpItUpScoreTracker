@@ -16,6 +16,23 @@ public sealed class EveryPageTests(EveryPage pages) : IClassFixture<EveryPage>
         return all;
     }
 
+    public static TheoryData<string, string, string, int, Engine> WhatOpens()
+    {
+        var all = new TheoryData<string, string, string, int, Engine>();
+        foreach (var (box, page, button) in new[]
+                 {
+                     ("a dialog", "Dialog", "[commandfor=leave][command=show-modal]"),
+                     ("a dialog that only its button closes", "Dialog", "[data-opens=broke] >> nth=0"),
+                     ("a dialog with one thing to do", "Dialog", "[data-opens=recap]"),
+                     ("a menu", "Popover", "[popovertarget][aria-label^=More]"),
+                     ("a menu with one row picked", "Icon", ".pg-places [popovertarget]")
+                 })
+        foreach (var width in new[] { 1280, 390 })
+        foreach (var engine in Enum.GetValues<Engine>())
+            all.Add(box, page, button, width, engine);
+        return all;
+    }
+
     [Theory]
     [Trait("Verifies", "LIB-003")]
     [MemberData(nameof(Openings))]
@@ -27,15 +44,24 @@ public sealed class EveryPageTests(EveryPage pages) : IClassFixture<EveryPage>
     }
 
     [Theory]
-    [InlineData("the hard cases", "#hard-btn", 1280, Engine.Chrome)]
-    [InlineData("the hard cases", "#hard-btn", 390, Engine.Safari)]
-    [InlineData("the search", "#find-btn", 1280, Engine.Chrome)]
-    [InlineData("the search", "#find-btn", 390, Engine.Safari)]
-    public async Task NothingIsWrongWithABoxOfTheBarOnceItIsOpen(string box, string button, int width, Engine engine)
+    [InlineData("the hard cases", "Button", "#hard-btn", 1280, Engine.Chrome)]
+    [InlineData("the hard cases", "Button", "#hard-btn", 390, Engine.Safari)]
+    [InlineData("the search", "Button", "#find-btn", 1280, Engine.Chrome)]
+    [InlineData("the search", "Button", "#find-btn", 390, Engine.Safari)]
+    [InlineData("a help box", "HelpTip", ".pg-two figure:last-child .piu-term", 1280, Engine.Chrome)]
+    [InlineData("a help box", "HelpTip", ".pg-two figure:last-child .piu-term", 390, Engine.Safari)]
+    [MemberData(nameof(WhatOpens))]
+    public async Task NothingIsWrongWithABoxOnceItIsOpen(string box, string page, string button, int width, Engine engine)
     {
-        var opening = new Opening("Button", width, engine);
+        var opening = new Opening(page, width, engine);
 
-        AssertNothing($"{box} on {opening}", await pages.LookAtAsync(opening, page => page.Locator(button).ClickAsync()));
+        var wrong = await pages.LookAtAsync(opening, async window =>
+        {
+            await window.Locator(button).ClickAsync();
+            await window.WaitForFunctionAsync("document.querySelector(':modal, :popover-open')");
+        });
+
+        AssertNothing($"{box} on {opening}", wrong);
     }
 
     private static void AssertNothing(string about, IReadOnlyList<string> wrong)

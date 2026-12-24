@@ -74,15 +74,28 @@ public abstract class LabTest(StorybookFixture storybook) : IAsyncLifetime
     protected static Task StillAsync(ILocator box) => box.EvaluateAsync(
         "async box => { await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))); await Promise.allSettled(box.getAnimations().map(each => each.finished)); }");
 
-    protected Task ExpectOpenAsync(string id) => Expect(Page.Locator($"#{id}:modal")).ToHaveCountAsync(1);
+    protected static Task FromAnotherPageAsync(IPage page) => page.GotoAsync("/Lab/Rows");
+
+    protected Task ExpectOpenAsync(string id) => Expect(Page.Locator($"#{id}:modal")).ToBeVisibleAsync();
 
     protected Task ExpectClosedAsync(string id) => Expect(Page.Locator($"#{id}:modal")).ToHaveCountAsync(0);
 
     protected Task ExpectFocusAsync(string on) => Page.WaitForFunctionAsync(
         "on => { const at = document.activeElement; return (at.id || at.getAttribute('aria-label') || at.textContent).trim().startsWith(on); }", on, new PageWaitForFunctionOptions { Timeout = 5_000 });
 
-    protected Task ExpectStepAsync(bool there) => Page.WaitForFunctionAsync(
-        "there => (history.state?.piuDialog !== undefined) === there", there, new PageWaitForFunctionOptions { Timeout = 5_000 });
+    protected Task ExpectStepAsync() => Page.WaitForFunctionAsync("history.state?.piuDialog !== undefined", null, new PageWaitForFunctionOptions { Timeout = 5_000 });
+
+    protected async Task ExpectOneBackToLeaveAsync()
+    {
+        await Page.GoBackAsync();
+        await Expect(Page).ToHaveURLAsync($"{Line.Address}Lab/Rows");
+    }
+
+    protected async Task ExpectThePageAnswersAsync()
+    {
+        await PressAsync("word");
+        await ExpectFocusAsync("word");
+    }
 
     protected Task BackAsync() => Page.EvaluateAsync("() => new Promise(done => { window.wentBack = done; history.back(); })");
 

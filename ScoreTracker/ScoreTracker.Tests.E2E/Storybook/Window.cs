@@ -45,6 +45,11 @@ internal sealed class Window : IAsyncDisposable
 
     public Task LeaveAsync() => Page.GotoAsync("about:blank");
 
+    public void Add(params string[] found)
+    {
+        foreach (var each in found) _wrong.Enqueue(each);
+    }
+
     public async Task CheckAsync(string script, object? given = null)
     {
         Add(await Page.EvaluateAsync<string[]>(script, given));
@@ -57,11 +62,6 @@ internal sealed class Window : IAsyncDisposable
     }
 
     public async ValueTask DisposeAsync() => await Page.CloseAsync();
-
-    private void Add(params string[] found)
-    {
-        foreach (var each in found) _wrong.Enqueue(each);
-    }
 
     private sealed class Seen
     {

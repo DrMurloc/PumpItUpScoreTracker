@@ -58,11 +58,12 @@ internal sealed class WipeUserScoresHandler : IRequestHandler<WipeUserScoresComm
             if (items.HasFlag(ScoreDeletionItems.BestScores) || items.HasFlag(ScoreDeletionItems.PlayHistory))
                 await _bus.Publish(new StoredScoresChangedEvent(request.UserId, mix), cancellationToken);
 
-            var progression = new PlayerScoreDataDeletedEvent(request.UserId, mix,
+            await _bus.Publish(new PlayerScoreDataDeletedEvent(request.UserId, mix,
+                items.HasFlag(ScoreDeletionItems.BestScores),
+                items.HasFlag(ScoreDeletionItems.PlayHistory),
                 items.HasFlag(ScoreDeletionItems.RatingHistory),
                 items.HasFlag(ScoreDeletionItems.Highlights),
-                items.HasFlag(ScoreDeletionItems.Milestones));
-            if (progression.AnythingToDo) await _bus.Publish(progression, cancellationToken);
+                items.HasFlag(ScoreDeletionItems.Milestones)), cancellationToken);
 
             if (!items.HasFlag(ScoreDeletionItems.BestScores) || !ParallelMixes.Contains(mix)) continue;
 

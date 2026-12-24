@@ -1,4 +1,6 @@
 (() => {
+  Element.prototype.checkVisibility ??= function (o) { return this.getClientRects().length > 0 && (!o?.visibilityProperty || getComputedStyle(this).visibility !== 'hidden'); };
+
   const can = 'commandForElement' in HTMLButtonElement.prototype;
   document.addEventListener('click', e => {
     const b = e.target.closest?.('[command]'); if (!b || b.disabled) return;
@@ -53,7 +55,7 @@
   const EVENTS = ['openchanged'], said = new Map();
   document.addEventListener('DOMContentLoaded', () => EVENTS.forEach(name => window.Blazor?.registerCustomEventType(name, { createEventArgs: e => e.detail })));
   const say = ({ to, id, open }) => to.dispatchEvent(new CustomEvent('openchanged', { bubbles: true, detail: { id, open } }));
-  const tell = (to, id, open) => { const last = { to, id, open }; said.set(id, last); say(last); };
+  const tell = (to, id, open) => { const last = { to, id, open }; said.set(`${to.id}/${id}`, last); say(last); };
   document.addEventListener('components-reconnect-state-changed', e => { if (e.detail.state === 'hide') said.forEach(last => { if (last.to.isConnected) say(last); }); }, true);
 
   const asked = new Set(), slotOf = name => document.querySelector(`[data-slot="${CSS.escape(name)}"]`);
