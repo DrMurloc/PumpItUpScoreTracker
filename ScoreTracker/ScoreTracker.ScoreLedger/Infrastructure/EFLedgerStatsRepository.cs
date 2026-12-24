@@ -11,7 +11,6 @@ namespace ScoreTracker.ScoreLedger.Infrastructure;
 internal sealed class EFLedgerStatsRepository(IMemoryCache cache, IDbContextFactory<ChartAttemptDbContext> factory)
     : ILedgerStatsRepository
 {
-    private const int Slices = 128;
     private const string CacheKey = $"{nameof(EFLedgerStatsRepository)}_LastCount";
     private static readonly TimeSpan CacheFor = TimeSpan.FromHours(6);
 
@@ -31,7 +30,7 @@ internal sealed class EFLedgerStatsRepository(IMemoryCache cache, IDbContextFact
     {
         var records = 0L;
         var days = new SortedDictionary<DateOnly, int>();
-        for (var slice = 0; slice < Slices; slice++)
+        for (var slice = 0; slice < IdSlices.Count; slice++)
         {
             var part = slice;
             records += await SmallPieces.ThenRest(() => CountRecords(part, cancellationToken), cancellationToken);
@@ -62,31 +61,18 @@ internal sealed class EFLedgerStatsRepository(IMemoryCache cache, IDbContextFact
     private async Task<long> CountRecords(int slice, CancellationToken cancellationToken)
     {
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
-        return await Slice<PhoenixRecordEntity>(database, slice).LongCountAsync(cancellationToken);
+        return await database.Set<PhoenixRecordEntity>().Slice(r => r.UserId, slice).LongCountAsync(cancellationToken);
     }
 
     private async Task<LedgerDayVolume[]> CountPlays(int slice, DateTimeOffset sinceUtc,
         CancellationToken cancellationToken)
     {
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
-        var days = await Slice<ScoreEventJournalEntity>(database, slice)
+        var days = await database.Set<ScoreEventJournalEntity>().Slice(e => e.UserId, slice)
             .Where(e => e.OccurredAt >= sinceUtc)
             .GroupBy(e => e.OccurredAt.Date)
             .Select(g => new { Day = g.Key, Count = g.Count() })
             .ToArrayAsync(cancellationToken);
         return days.Select(d => new LedgerDayVolume(DateOnly.FromDateTime(d.Day), d.Count)).ToArray();
     }
-
-    private static IQueryable<TRow> Slice<TRow>(ChartAttemptDbContext database, int slice)
-        where TRow : class, IJudgedRow
-    {
-        var from = StartOf(slice);
-        var rows = database.Set<TRow>().Where(r => r.UserId >= from);
-        if (slice == Slices - 1) return rows;
-
-        var until = StartOf(slice + 1);
-        return rows.Where(r => r.UserId < until);
-    }
-
-    private static Guid StartOf(int slice) => new($"00000000-0000-0000-0000-{slice * 256 / Slices:x2}0000000000");
 }

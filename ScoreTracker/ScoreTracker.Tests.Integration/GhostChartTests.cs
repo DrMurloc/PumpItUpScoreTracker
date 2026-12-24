@@ -114,8 +114,8 @@ public sealed class GhostChartTests : IAsyncLifetime
         Assert.Equal(_ordinary,
             Assert.Single(await scores.GetChartScoreAggregates(MixEnum.Phoenix, none)).ChartId);
         Assert.Equal(1, await scores.GetClearCount(MixEnum.Phoenix, _userId, ChartType.Single, 20, none));
-        Assert.Equal(1, Assert.Single(await new EFScorePopulationRepository(_fixture.DbContextFactory)
-            .GetPopulationByLevel(MixEnum.Phoenix, none)).Total);
+        Assert.Equal(1, Assert.Single((await new EFScorePopulationRepository(new MemoryCache(new MemoryCacheOptions()),
+            _fixture.DbContextFactory).ReadBests(MixEnum.Phoenix, none)).ByLevel).Total);
     }
 
     [Fact]
