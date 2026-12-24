@@ -41,6 +41,7 @@ public sealed class RebuildRecapsTests
     private readonly List<KeptRecord> _records = new();
     private readonly Dictionary<Guid, (DateTimeOffset At, Recap Recap)> _saved = new();
     private readonly RecapGate _gate = new();
+    private readonly PurgedAccounts _purged = new();
     private readonly RecapSaga _saga;
 
     private Chart _chart = new ChartBuilder().WithLevel(21).Build();
@@ -104,7 +105,7 @@ public sealed class RebuildRecapsTests
         users.Setup(u => u.GetUiSetting(It.IsAny<string>(), null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, string>());
         return new EverybodyReader(_scores.Object, _charts.Object, boards.Object, challenges.Object,
-            communities.Object, hardmode.Object, ratings.Object, users.Object);
+            communities.Object, hardmode.Object, ratings.Object, users.Object, _purged);
     }
 
     private static async IAsyncEnumerable<T> Streamed<T>(IEnumerable<T> rows, Task? isReady = null)
@@ -135,6 +136,12 @@ public sealed class RebuildRecapsTests
     {
         return _saga.Consume(Message(new PlayerScoreDataDeletedEvent(PlayerOne, mix, bestScores, playHistory, true,
             true, true)));
+    }
+
+    private Task Purge(Guid userId)
+    {
+        return new AccountPurgeConsumer(_purge.Object, _gate, _purged).Consume(
+            Message(new AccountPurgeStartedEvent(userId)));
     }
 
     private void VerifyDeleted(Times times)
@@ -320,15 +327,30 @@ public sealed class RebuildRecapsTests
     [Trait("Verifies", "DECK-009")]
     public async Task APurgeWaitsForARunSoTheRunCantBringTheRecapBack()
     {
-        var consumer = new AccountPurgeConsumer(_purge.Object, _gate);
         var run = await _gate.Enter(CancellationToken.None);
 
-        var purging = consumer.Consume(Message(new AccountPurgeStartedEvent(PlayerOne)));
+        var purging = Purge(PlayerOne);
         _purge.Verify(p => p.DeleteAllForUser(PlayerOne, It.IsAny<CancellationToken>()), Times.Never);
 
         run.Dispose();
         await purging;
         _purge.Verify(p => p.DeleteAllForUser(PlayerOne, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-009")]
+    [Trait("Verifies", "PURGE-010")]
+    public async Task APurgedAccountGetsNoNewRecapWhileItsScoresAreStillBeingDeleted()
+    {
+        _plays.Add(new PlayBuilder().By(PlayerTwo).On(_chart).Scoring(990_000).At(Played.AddDays(8)));
+        await Purge(PlayerOne);
+
+        await WorkEverybodyOut();
+
+        Assert.Equal(PlayerTwo, Assert.Single(_saved.Keys));
+        Assert.Null(Assert.Single(_saved[PlayerTwo].Recap.Deck.Facts).AheadOf);
+        _recaps.Verify(r => r.DeleteAllBut("2026", December,
+            It.Is<IReadOnlySet<Guid>>(p => !p.Contains(PlayerOne)), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]

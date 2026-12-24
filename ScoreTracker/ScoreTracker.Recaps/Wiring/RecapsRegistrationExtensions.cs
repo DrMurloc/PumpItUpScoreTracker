@@ -15,6 +15,7 @@ public static class RecapsRegistrationExtensions
         services.AddTransient<IAccountPurgeRepository, EFAccountPurgeRepository>();
         services.AddTransient<EverybodyReader>();
         services.AddSingleton<RecapGate>();
+        services.AddSingleton<PurgedAccounts>();
         services.AddSingleton<IDbModelContribution, RecapsModelContribution>();
         return services;
     }

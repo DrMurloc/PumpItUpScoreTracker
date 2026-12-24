@@ -15,7 +15,8 @@ internal sealed class EverybodyReader(
     ICommunityReader communities,
     IHardmodeChartReader hardmode,
     IPlayerStatsReader ratings,
-    IUserReader users)
+    IUserReader users,
+    PurgedAccounts purged)
 {
     private const int NamesOnAWorldBoard = 100;
 
@@ -52,7 +53,7 @@ internal sealed class EverybodyReader(
         await foreach (var pass in scores.GetPassesBefore(MixEnum.Phoenix, edition.From,
                            cancellationToken: cancellationToken))
             book.Add(pass);
-        return book.Read();
+        return book.Read().Where(player => !purged.Contains(player.Key)).ToDictionary();
     }
 
     private async Task<IReadOnlyList<RecapPlayer>> ReadPlayers(RecapEdition edition,
