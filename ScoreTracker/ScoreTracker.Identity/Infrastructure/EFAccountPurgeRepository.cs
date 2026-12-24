@@ -34,4 +34,13 @@ internal sealed class EFAccountPurgeRepository : IAccountPurgeRepository
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
         await database.User.Where(u => u.Id == userId).ExecuteDeleteAsync(cancellationToken);
     }
+
+    public async Task<IReadOnlyList<Guid>> GetRemovedAccounts(CancellationToken cancellationToken = default)
+    {
+        var purged = MergeState.Purged.ToString();
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        return await database.Set<MergeRequestEntity>().Where(m => m.State == purged).Select(m => m.RetiredUserId)
+            .Union(database.Set<AccountDeletionRequestEntity>().Where(d => d.PurgedAt != null).Select(d => d.UserId))
+            .ToArrayAsync(cancellationToken);
+    }
 }

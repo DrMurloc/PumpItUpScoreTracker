@@ -17,15 +17,17 @@ internal sealed class AccountPurgeSaga : IConsumer<ProcessAccountPurgesCommand>
     private readonly IAccountDeletionRepository _deletions;
     private readonly IAccountPurgeRepository _purge;
     private readonly IScoreLeftoverReader _scores;
+    private readonly IUserRepository _users;
 
     public AccountPurgeSaga(IMergeRequestRepository merges, IAccountDeletionRepository deletions,
-        IAccountPurgeRepository purge, IScoreLeftoverReader scores, IDateTimeOffsetAccessor dateTime,
-        ILogger<AccountPurgeSaga> logger)
+        IAccountPurgeRepository purge, IScoreLeftoverReader scores, IUserRepository users,
+        IDateTimeOffsetAccessor dateTime, ILogger<AccountPurgeSaga> logger)
     {
         _merges = merges;
         _deletions = deletions;
         _purge = purge;
         _scores = scores;
+        _users = users;
         _dateTime = dateTime;
         _logger = logger;
     }
@@ -35,6 +37,7 @@ internal sealed class AccountPurgeSaga : IConsumer<ProcessAccountPurgesCommand>
         var now = _dateTime.Now;
         await PurgeSelfServeDeletions(context, now);
         await PurgeMerges(context, now);
+        await PurgeLeftovers(context);
     }
 
     private async Task PurgeSelfServeDeletions(ConsumeContext<ProcessAccountPurgesCommand> context,
@@ -84,6 +87,21 @@ internal sealed class AccountPurgeSaga : IConsumer<ProcessAccountPurgesCommand>
         if (!await TryRemove(merge.RetiredUserId, context.CancellationToken)) return;
 
         await _merges.Save(merge with { State = MergeState.Purged, PurgedAt = now }, context.CancellationToken);
+    }
+
+    private async Task PurgeLeftovers(ConsumeContext<ProcessAccountPurgesCommand> context)
+    {
+        var removed = await _purge.GetRemovedAccounts(context.CancellationToken);
+        foreach (var userId in await _scores.GetAccountsWithScores(removed, context.CancellationToken))
+            await OnItsOwn(userId, () => PurgeLeftover(context, userId), context.CancellationToken);
+    }
+
+    private async Task PurgeLeftover(ConsumeContext<ProcessAccountPurgesCommand> context, Guid userId)
+    {
+        if (await _users.GetUser(userId, context.CancellationToken) != null) return;
+
+        _logger.LogInformation("Purging the scores that removed account {UserId} left behind", userId);
+        await context.Publish(new AccountPurgeStartedEvent(userId), context.CancellationToken);
     }
 
     private async Task<bool> TryRemove(Guid userId, CancellationToken cancellationToken)

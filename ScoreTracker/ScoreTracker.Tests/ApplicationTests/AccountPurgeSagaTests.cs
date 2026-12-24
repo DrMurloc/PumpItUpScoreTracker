@@ -12,6 +12,7 @@ using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Identity.Application;
 using ScoreTracker.Identity.Contracts.Messages;
 using ScoreTracker.Identity.Domain;
+using ScoreTracker.Tests.TestData;
 using ScoreTracker.Tests.TestHelpers;
 using Xunit;
 
@@ -25,6 +26,7 @@ public sealed class AccountPurgeSagaTests
     private readonly Mock<IAccountDeletionRepository> _deletions = new();
     private readonly Mock<IAccountPurgeRepository> _purge = new();
     private readonly Mock<IScoreLeftoverReader> _scores = new();
+    private readonly Mock<IUserRepository> _users = new();
     private readonly HashSet<Guid> _withScores = new();
     private readonly Mock<ConsumeContext<ProcessAccountPurgesCommand>> _context = new();
     private readonly Mock<ILogger<AccountPurgeSaga>> _logger = new();
@@ -51,7 +53,8 @@ public sealed class AccountPurgeSagaTests
         _merges.Setup(m => m.TryStartPurge(It.IsAny<Guid>(), Now, It.IsAny<CancellationToken>()))
             .Callback((Guid id, DateTimeOffset _, CancellationToken _) => _steps.Add($"mark {id}"))
             .ReturnsAsync(true);
-        _saga = new AccountPurgeSaga(_merges.Object, _deletions.Object, _purge.Object, _scores.Object,
+        RemovedBefore();
+        _saga = new AccountPurgeSaga(_merges.Object, _deletions.Object, _purge.Object, _scores.Object, _users.Object,
             FakeDateTime.At(Now).Object, _logger.Object);
     }
 
@@ -230,6 +233,54 @@ public sealed class AccountPurgeSagaTests
         _purge.Verify(p => p.DeleteUser(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
         _deletions.Verify(d => d.Save(It.IsAny<AccountDeletionRequest>(), It.IsAny<CancellationToken>()), Times.Never);
         _merges.Verify(m => m.Save(It.IsAny<MergeRequest>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PURGE-011")]
+    public async Task AnAccountRemovedBeforeThatLeftScoresBehindIsAnnouncedAgain()
+    {
+        Guid leftPlays = Guid.NewGuid(), leftNothing = Guid.NewGuid();
+        RemovedBefore(leftNothing, leftPlays);
+        _withScores.Add(leftPlays);
+
+        await _saga.Consume(_context.Object);
+
+        Assert.Equal(new[] { $"announce {leftPlays}" }, _steps.Where(s => s.StartsWith("announce")));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PURGE-011")]
+    public async Task AnAccountThatExistsIsNeverTakenForWhatARemovedOneLeftBehind()
+    {
+        var thereAgain = Guid.NewGuid();
+        RemovedBefore(thereAgain);
+        _withScores.Add(thereAgain);
+        _users.Setup(u => u.GetUser(thereAgain, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new UserBuilder().WithId(thereAgain).Build());
+
+        await _saga.Consume(_context.Object);
+
+        NothingIsDeletedOf(thereAgain);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PURGE-011")]
+    public async Task WhatOneRemovedAccountLeftIsAnnouncedEvenWhenAnotherCannotBeLookedUp()
+    {
+        Guid unreadable = Guid.NewGuid(), leftPlays = Guid.NewGuid();
+        RemovedBefore(unreadable, leftPlays);
+        _withScores.UnionWith(new[] { unreadable, leftPlays });
+        _users.Setup(u => u.GetUser(unreadable, It.IsAny<CancellationToken>())).ThrowsAsync(new TimeoutException());
+
+        await _saga.Consume(_context.Object);
+
+        NothingIsDeletedOf(unreadable);
+        Assert.Contains($"announce {leftPlays}", _steps);
+    }
+
+    private void RemovedBefore(params Guid[] userIds)
+    {
+        _purge.Setup(p => p.GetRemovedAccounts(It.IsAny<CancellationToken>())).ReturnsAsync(userIds);
     }
 
     private void NothingIsDeletedOf(Guid userId)

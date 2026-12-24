@@ -9,6 +9,7 @@ using ScoreTracker.Communities.Wiring;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.EventCompetition.Wiring;
 using ScoreTracker.HomePage.Wiring;
+using ScoreTracker.Identity.Infrastructure.Entities;
 using ScoreTracker.Identity.Wiring;
 using ScoreTracker.Leaderboards.Wiring;
 using ScoreTracker.OfficialMirror.Wiring;
@@ -19,6 +20,7 @@ using ScoreTracker.Tests.Integration.Fixtures;
 using ScoreTracker.Tests.Integration.TestData;
 using ScoreTracker.WeeklyChallenge.Wiring;
 using CommunitiesPurge = ScoreTracker.Communities.Infrastructure.EFAccountPurgeRepository;
+using IdentityPurge = ScoreTracker.Identity.Infrastructure.EFAccountPurgeRepository;
 
 namespace ScoreTracker.Tests.Integration;
 
@@ -348,6 +350,38 @@ public sealed class AccountPurgeTests : IAsyncLifetime
         await using var after = await _fixture.DbContextFactory.CreateDbContextAsync();
         var kept = Assert.Single(await after.Set<CommunityMembershipEntity>().ToListAsync());
         Assert.Equal(granter, kept.GrantedByUserId);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PURGE-011")]
+    public async Task TheAccountsAPurgeRemovedAreTheOnesWhoseMergeOrRequestIsDone()
+    {
+        Guid merged = Guid.NewGuid(), asked = Guid.NewGuid(), both = Guid.NewGuid();
+        await using (var seed = await _fixture.DbContextFactory.CreateDbContextAsync())
+        {
+            seed.AddRange(Merge(merged, "Purged"), Merge(both, "Purged"), Merge(Guid.NewGuid(), "Active"),
+                Merge(Guid.NewGuid(), "Purging"), Merge(Guid.NewGuid(), "Undone"));
+            seed.AddRange(Request(asked, purgedAt: Now), Request(both, purgedAt: Now), Request(Guid.NewGuid()),
+                Request(Guid.NewGuid(), cancelledAt: Now));
+            await seed.SaveChangesAsync();
+        }
+
+        var removed = await new IdentityPurge(_fixture.DbContextFactory).GetRemovedAccounts();
+
+        Assert.Equal(new[] { merged, asked, both }.Order(), removed.Order());
+
+        static MergeRequestEntity Merge(Guid retired, string state) => new()
+        {
+            Id = Guid.NewGuid(), SurvivorUserId = Guid.NewGuid(), RetiredUserId = retired, State = state,
+            CreatedAt = Now, PurgeAfter = Now
+        };
+
+        static AccountDeletionRequestEntity Request(Guid userId, DateTimeOffset? purgedAt = null,
+            DateTimeOffset? cancelledAt = null) => new()
+        {
+            Id = Guid.NewGuid(), UserId = userId, RequestedAt = Now, PurgeAfter = Now, PurgedAt = purgedAt,
+            CancelledAt = cancelledAt
+        };
     }
 
     private static IEnumerable<MethodInfo> PurgeMethods(Type repositoryType)
