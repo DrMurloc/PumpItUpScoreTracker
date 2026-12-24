@@ -384,6 +384,7 @@ var recurringJobs = new (string Id, System.Linq.Expressions.Expression<Func<Recu
     ("roll-season",                      r => r.PublishRollSeason(),                      "15 11 * * *"),
     ("rollup-season-stats",              r => r.PublishRollupSeasonStats(),               "45 10 * * *"),
     ("process-account-purges",           r => r.PublishProcessAccountPurges(),            "30 11 * * *"),
+    ("rebuild-recaps",                   r => r.PublishRebuildRecaps(),                   "45 11 * * *"),
     ("crawl-piucenter",                  r => r.PublishCrawlPiuCenter(),                  "0 6 * * 1"),
     ("purge-player-highlights",          r => r.PublishPurgePlayerHighlights(),           "0 9 * * 0"),
     ("retry-webhook-deliveries",         r => r.PublishRetryDueWebhookDeliveries(),       "*/5 * * * *"),

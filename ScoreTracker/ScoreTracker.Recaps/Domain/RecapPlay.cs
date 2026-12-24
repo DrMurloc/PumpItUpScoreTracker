@@ -1,0 +1,16 @@
+using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
+
+namespace ScoreTracker.Recaps.Domain;
+
+internal sealed record RecapPlay(
+    Chart Chart,
+    DateTimeOffset At,
+    bool HasADate,
+    int? Score,
+    PhoenixPlate? Plate,
+    bool IsBroken,
+    bool IsStageBroken,
+    bool IsWalkOff,
+    bool IsNonLifebarBreak,
+    JudgementCounts? Judgements);

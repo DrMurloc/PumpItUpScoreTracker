@@ -18,6 +18,7 @@ using ScoreTracker.Leaderboards.Wiring;
 using ScoreTracker.PlayerProgress.Wiring;
 using ScoreTracker.OfficialMirror.Wiring;
 using ScoreTracker.Randomizer.Wiring;
+using ScoreTracker.Recaps.Wiring;
 using ScoreTracker.Rivals.Wiring;
 using ScoreTracker.ScoreLedger.Wiring;
 using ScoreTracker.Seasons.Wiring;
@@ -58,6 +59,7 @@ public static class RegistrationExtensions
         builder.AddOfficialMirror();
         builder.AddPlayerProgress();
         builder.AddRandomizer();
+        builder.AddRecaps();
         builder.AddRivals();
         builder.AddScoreLedger();
         builder.AddSeasons();
