@@ -26,4 +26,8 @@
     <ProjectReference Include="..\ScoreTracker\ScoreTracker.Web.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="Goldens\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

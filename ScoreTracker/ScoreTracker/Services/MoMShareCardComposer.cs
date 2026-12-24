@@ -1,5 +1,6 @@
 using System.Text;
 using Microsoft.Extensions.Localization;
+using ScoreTracker.Components.Theming;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.EventCompetition.Contracts;
 using ScoreTracker.SharedKernel.Enums;

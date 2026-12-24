@@ -133,7 +133,8 @@ an error page.
 |---|---|
 | a code of LANG-001, in any letter case | that language, its region kept (`es-MX` stays Español (México)) |
 | `en`, or `en` with any other region (`en-GB`, `en-AU`) | English (`en-US`) |
-| `es`, or `es` with any other region (`es-CL`, `es-419`) | Español (España) |
+| `es` with a region in Latin America, or the United States (`es-PE`, `es-419`, `es-US`) | Español (México) |
+| `es`, or `es` with any other region (`es-GQ`) | Español (España) |
 | `pt`, or `pt` with any other region (`pt-PT`) | Português |
 | `ko`, `ja`, `fr` or `it`, bare or with any other region (`fr-CA`, `ja-Latn-JP`) | 한국어, 日本語, Français or Italiano |
 | any other language (`de`, `zh-CN`), `*`, or a tag that is not a language | skipped |
@@ -142,7 +143,7 @@ an error page.
 #### Scenario: a region with no catalogue of its own
 - **GIVEN** a visitor who is not signed in, with no remembered language, whose browser asks for `es-PE, es;q=0.9, en;q=0.8`
 - **WHEN** they open `/Welcome`
-- **THEN** the page is in Español (España)
+- **THEN** the page is in Español (México)
 
 #### Scenario: an exact language ranked lower still wins
 - **GIVEN** a visitor who is not signed in, with no remembered language, whose browser asks for `fr, es-MX;q=0.5`

@@ -59,6 +59,10 @@ public sealed class LocalizationKeyTests
         {
             "ScoreTracker/ScoreTracker/Pages/Leaderboards/",
             "ScoreTracker/ScoreTracker/Components/Leaderboards/"
+        },
+        [FeatureToggle.ComponentLibrary] = new[]
+        {
+            "ScoreTracker/ScoreTracker.Components/"
         }
     };
 

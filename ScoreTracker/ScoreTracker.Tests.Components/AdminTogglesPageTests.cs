@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Bunit;
@@ -48,6 +49,19 @@ public sealed class AdminTogglesPageTests : ComponentTestBase
         Assert.Contains("Phoenix 2 seasons", row.TextContent);
         Assert.Contains("Never flipped", row.TextContent);
         Assert.Contains("mud-button-filled", page.Find("[data-testid=toggle-Seasons-SemiDark]").ClassName);
+    }
+
+    [Fact]
+    [Trait("Verifies", "TOGGLE-004")]
+    public void TheComponentLibraryIsOneOfThem()
+    {
+        Mediator.Setup(m => m.Send(It.IsAny<GetFeatureTogglesQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Enum.GetValues<FeatureToggle>()
+                .Select(t => new FeatureToggleRecord(t, FeatureState.SemiDark, null)).ToList());
+
+        var page = RenderComponent<TogglesPage>();
+
+        Assert.Contains("Component library", page.Find("[data-testid=toggle-ComponentLibrary]").TextContent);
     }
 
     [Fact]

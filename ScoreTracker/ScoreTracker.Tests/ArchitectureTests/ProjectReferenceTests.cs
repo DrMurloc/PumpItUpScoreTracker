@@ -29,6 +29,12 @@ public sealed class ProjectReferenceTests
         ["ScoreTracker.CommunityTools"] = new[] { "Microsoft.Extensions.Http" }
     };
 
+    /// <summary>The projects each library the site is drawn with may reference. None of them takes a package.</summary>
+    private static readonly IReadOnlyDictionary<string, string[]> LibraryReferences = new Dictionary<string, string[]>
+    {
+        ["ScoreTracker.Components"] = new[] { "ScoreTracker.SharedKernel" }
+    };
+
     private const string Web = "ScoreTracker/ScoreTracker/";
 
     private static readonly string[] ReferencesApplication =
@@ -65,6 +71,16 @@ public sealed class ProjectReferenceTests
         AssertNone(Projects.Value["ScoreTracker.Data"].Packages
             .Where(p => p.StartsWith("Microsoft.AspNetCore", StringComparison.Ordinal) || p == "Microsoft.Extensions.Http")
             .Select(package => $"ScoreTracker.Data takes {package}"));
+    }
+
+    [Fact]
+    public void ALibraryTheSiteIsDrawnWithTakesNoPackageAndKnowsOnlyTheProjectsListed()
+    {
+        AssertNone(UiSource.Libraries.Select(folder => Projects.Value[Path.GetFileName(folder.TrimEnd('/'))])
+            .SelectMany(library => library.Packages.Where(p => p != "Microsoft.AspNetCore.App")
+                .Select(package => $"{library.Name} takes {package}")
+                .Concat(library.References.Except(LibraryReferences.GetValueOrDefault(library.Name, Array.Empty<string>()))
+                    .Select(reference => $"{library.Name} references {reference}"))));
     }
 
     [Fact]
