@@ -8,6 +8,7 @@
 @code {
     private const string Month = "MMM";
     private const string Weekday = "dddd";
+    private const string InEnglish = "d MMM yyyy";
 
     [Parameter]
     [EditorRequired]
@@ -58,9 +59,9 @@
     {
         var day = As == TimeStyle.Day ? at.DateTime : at.UtcDateTime;
         var reader = CultureInfo.CurrentUICulture;
-        if (reader.TwoLetterISOLanguageName == "en") return day.ToString("d MMM yyyy", CultureInfo.InvariantCulture);
+        if (reader.TwoLetterISOLanguageName == "en") return day.ToString(InEnglish, CultureInfo.InvariantCulture);
         var pattern = reader.DateTimeFormat.GetAllDateTimePatterns('d').FirstOrDefault(each => each.Contains(Month))
-            ?? reader.DateTimeFormat.GetAllDateTimePatterns('D').First(each => !each.Contains(Weekday));
+            ?? reader.DateTimeFormat.GetAllDateTimePatterns('D').FirstOrDefault(each => !each.Contains(Weekday)) ?? InEnglish;
         return day.ToString(pattern, reader);
     }
 }

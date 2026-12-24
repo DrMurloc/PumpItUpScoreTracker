@@ -20,6 +20,7 @@ public sealed class TimeTests : ComponentTestBase
     [InlineData("ja-JP", "2026年10月20日 UTC")]
     [InlineData("ko-KR", "2026년 10월 20일 UTC")]
     [InlineData("pt-BR", "20 de out. de 2026 UTC")]
+    [InlineData("", "20 Oct 2026 UTC")]
     public void WhereTheReaderIsNobodyKnowsYetSoTheFirstAnswerSaysWhoseDayItIs(string language, string said)
     {
         Assert.Equal(said, In(language, () => Draw(AlreadyTomorrowInSeoul).TextContent));

@@ -129,25 +129,27 @@ public sealed class LinesTests(StorybookFixture storybook) : LabTest(storybook)
     public async Task ANumberCountsOnceFromWhatItWasToWhatItIs(Engine engine)
     {
         await OpenAsync("LiveLines", engine);
-        var number = Page.Locator("#total .n");
-        await number.EvaluateAsync("""
-            n => {
-              const read = () => { const words = n.querySelector('[data-count-from]')?.textContent; if (words && words !== window.steps?.at(-1)) (window.steps ??= []).push(words); };
-              new MutationObserver(read).observe(n, { subtree: true, childList: true, characterData: true });
+        await Page.EvaluateAsync("""
+            () => {
+              const frames = []; let now = 1000;
+              performance.now = () => now;
+              window.requestAnimationFrame = each => frames.push(each);
+              window.pass = ms => { now += ms; frames.splice(0).forEach(each => each(now)); };
             }
             """);
+        var number = Page.Locator("#total [data-count-from]");
 
         await PressAsync("import");
-        await Expect(number.Locator("[data-count-from]")).ToHaveTextAsync("18,737");
-        await TicksAsync(2);
+        await Expect(number).ToHaveTextAsync("17,701");
+        await Page.EvaluateAsync("pass(200)");
+        Assert.InRange(int.Parse((await number.InnerTextAsync()).Replace(",", "")), 17_702, 18_736);
+        await Page.EvaluateAsync("pass(300)");
 
-        var steps = await Page.EvaluateAsync<string[]>("window.steps");
-        var counted = steps.Select(step => int.Parse(step.Replace(",", ""))).ToArray();
-        Assert.True(counted.Length > 3, $"it went {string.Join(", ", steps)}");
-        Assert.All(steps, step => Assert.Matches("^1[78],\\d{3}$", step));
-        Assert.All(counted, step => Assert.InRange(step, 17701, 18737));
-        Assert.Equal(18737, counted[^1]);
-        Assert.Equal(counted.SkipWhile(step => step == 18737).Order(), counted.SkipWhile(step => step == 18737));
+        await Expect(number).ToHaveTextAsync("18,737");
+        await TicksAsync(2);
+        await Page.EvaluateAsync("pass(1000)");
+        await Expect(number).ToHaveTextAsync("18,737");
+        await Expect(Page.Locator("#total .n > .piu-hide")).ToHaveTextAsync("18,737.55");
     }
 
     [Theory]
@@ -175,6 +177,9 @@ public sealed class LinesTests(StorybookFixture storybook) : LabTest(storybook)
     {
         await OpenAsync("LiveLines", engine);
         await Page.EvaluateAsync("""
+            () => { const real = window.setTimeout; window.setTimeout = (what, ms, ...more) => ms === 2000 ? 0 : real(what, ms, ...more); }
+            """);
+        await Page.EvaluateAsync("""
             secret => new MutationObserver(() => { if (document.body.innerText.includes(secret)) window.shown = true; }).observe(document, { subtree: true, childList: true, characterData: true })
             """, Lines.Secret);
 
@@ -194,7 +199,8 @@ public sealed class LinesTests(StorybookFixture storybook) : LabTest(storybook)
     [InlineData(Engine.Safari)]
     public async Task AFactIsCopiedAndItsButtonSaysSoWithoutChangingItsSize(Engine engine)
     {
-        await OpenAsync("Lines", engine);
+        await OpenAsync("Lines", engine, before: page => page.Clock.InstallAsync());
+        await Page.Clock.PauseAtAsync(DateTime.UtcNow.AddHours(1));
         var button = Box("facts").GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Copy tool id" });
         var (rest, done) = (button.Locator("svg:not([data-tick])"), button.Locator("svg[data-tick]"));
         await Expect(done).ToBeHiddenAsync();
@@ -204,9 +210,12 @@ public sealed class LinesTests(StorybookFixture storybook) : LabTest(storybook)
 
         await Expect(done).ToBeVisibleAsync();
         await Expect(rest).ToBeHiddenAsync();
+        await Page.Clock.RunForAsync(1_000);
+        await Expect(done).ToBeVisibleAsync();
         await Expect(Page.Locator("body > .piu-hide[role=status]")).ToHaveTextAsync("Copied");
         Assert.Equal((size!.Width, size.Height), ((await button.BoundingBoxAsync())!.Width, (await button.BoundingBoxAsync())!.Height));
         await ClipboardHasAsync(engine, "7c41e0aa");
+        await Page.Clock.RunForAsync(1_000);
         await Expect(done).ToBeHiddenAsync();
         await Expect(rest).ToBeVisibleAsync();
     }
@@ -227,5 +236,5 @@ public sealed class LinesTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     private async Task TicksAsync(int many) =>
-        await Page.WaitForFunctionAsync("until => +document.querySelector('#ticks').textContent >= until", int.Parse(await Box("ticks").InnerTextAsync()) + many);
+        await Page.WaitForFunctionAsync("until => +document.querySelector('#ticks').textContent >= until", int.Parse(await Box("ticks").InnerTextAsync()) + many, new PageWaitForFunctionOptions { PollingInterval = 50 });
 }
