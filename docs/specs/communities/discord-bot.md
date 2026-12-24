@@ -123,6 +123,7 @@ whatever the language, and song, chart, artist, community, player and mix names 
 |---|---|
 | exactly one of the nine languages' codes | that language |
 | any other English | English |
+| Spanish (Latin America) | Español (México) |
 | any other Spanish | Español (España) |
 | any other Portuguese | Português |
 | any other Korean, Japanese, French or Italian | that language |
@@ -137,7 +138,7 @@ whatever the language, and song, chart, artist, community, player and mix names 
 #### Scenario: a player on Automatic
 - **GIVEN** PlayerTwo's Discord account is linked, their Language is Automatic, and their Discord is set to Spanish (Latin America)
 - **WHEN** PlayerTwo runs `/piu chart` with no song name
-- **THEN** the reply is in Español (España)
+- **THEN** the reply is in Español (México)
 
 #### Scenario: a German Discord
 - **GIVEN** PlayerThree has no linked account and their Discord is set to German
