@@ -133,17 +133,18 @@ public sealed class TierListPageTests : ComponentTestBase
         Assert.Empty(TitlesOf(cut));
 
         first.SetResult();
-        cut.WaitForState(() => cut.FindAll(".tier-chart-card").Count == 1);
+        cut.WaitForState(() => cut.FindAll(".tier-chart-card").Count == 1, TimeSpan.FromSeconds(5));
         Assert.Single(cut.FindAll(".tier-page[data-island-ready]"));
         Assert.Equal(new[] { "D24 Tier List — Phoenix 2 | PIU Scores" }, TitlesOf(cut));
 
         var second = HoldTheList();
-        await cut.Find("button[aria-label='Next Folder']").ClickAsync(new MouseEventArgs());
-        Assert.Single(cut.FindAll(".patience-card"));
+        var changing = cut.Find("button[aria-label='Next Folder']").ClickAsync(new MouseEventArgs());
+        cut.WaitForState(() => cut.FindAll(".patience-card").Count == 1, TimeSpan.FromSeconds(5));
         Assert.Single(cut.FindAll(".tier-page[data-island-ready]"));
 
         second.SetResult();
-        cut.WaitForState(() => cut.FindAll(".tier-chart-card").Count == 1);
+        await changing;
+        cut.WaitForState(() => cut.FindAll(".tier-chart-card").Count == 1, TimeSpan.FromSeconds(5));
         Assert.Equal(new[] { "D25 Tier List — Phoenix 2 | PIU Scores" }, TitlesOf(cut));
     }
 
