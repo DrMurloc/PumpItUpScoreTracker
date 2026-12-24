@@ -1,0 +1,134 @@
+@namespace ScoreTracker.Components
+@attribute [Says("The browser’s own `<dialog>`, so the page behind can’t be reached and the focus comes back to what opened it.")]
+@attribute [AnswersKey("Tab", "Stays inside.")]
+@attribute [AnswersKey("Escape", "Closes it, or asks. Pressed again while it asks, goes back to writing.")]
+@attribute [AnswersKey("Back", "Closes it, or asks. You stay on the page.")]
+@inject IStringLocalizer L
+
+<dialog @attributes="More" class="piu-dialog" id="@Name" data-width="@Size.Word()" data-side="@(AtSide ? "right" : null)"
+        data-asks-first="@Asks.When()" data-only="@OnlyByButton.When()" closedby="@(OnlyByButton ? "none" : null)" aria-labelledby="@($"{Name}-t")"
+        data-wish="@_wish" @onopenchanged="Heard" @onopenchanged:stopPropagation="true">
+    <span class="grab" aria-hidden="true"></span>
+    <div class="head">
+        @if (OnBack.HasDelegate)
+        {
+            <IconButton Icon="IconName.Back" Label="@L["Back"]" ShowsName="false" OnClick="OnBack" data-back data-local />
+        }
+        @Lead
+        <div class="titles">@if (Eyebrow != null) {<p class="piu-eyebrow">@Eyebrow</p>}<h2 class="piu-h2" id="@($"{Name}-t")" tabindex="-1">@Title</h2></div>
+        @End
+        <button type="button" class="piu-iconbtn" aria-label="@L["Close"]" commandfor="@Name" command="close">@IconArt.Draw(IconName.Close)</button>
+    </div>
+    <div class="body" data-flush="@Flush.When()">@(Load == Load.First ? Shapes : ChildContent)</div>
+    @if (Foot != null || Asks)
+    {
+        <div class="foot">@Foot@if (Asks) {@Question}</div>
+    }
+</dialog>
+
+@code {
+    private readonly string _name = $"dialog-{Guid.NewGuid():N}"[..15];
+
+    private bool _wanted;
+    private bool _open;
+    private int _wishes;
+    private string? _wish;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The heading, and its name to a screen reader.")]
+    public string Title { get; set; } = "";
+
+    [Parameter]
+    [Says("What a button’s `Opens` points at. The browser opens it at once, before the server hears of it.")]
+    public string? Id { get; set; }
+
+    [Parameter]
+    [Says("The same from code: shown or not.")]
+    public bool Open { get; set; }
+
+    [Parameter]
+    [Says("One small line above the title: where this came from.")]
+    public string? Eyebrow { get; set; }
+
+    [Parameter]
+    [Says("`Small` 420, `Medium` 560, `Large` 760.")]
+    public Size Size { get; set; }
+
+    [Parameter]
+    [Says("At the right edge, 420 wide, as tall as the window.")]
+    public bool AtSide { get; set; }
+
+    [Parameter]
+    [Says("`Freely`, `AskFirst` when something was typed, `OnlyByButton`.")]
+    public CloseRule Closes { get; set; }
+
+    [Parameter]
+    [Says("The question for `AskFirst`. Its answers are always “Keep editing” and “Discard”.")]
+    public string? Ask { get; set; }
+
+    [Parameter]
+    [Says("`First` shows grey shapes in the body. The title and the way out are there already.")]
+    public Load Load { get; set; }
+
+    [Parameter]
+    [Says("No padding in the body, for a list or a board.")]
+    public bool Flush { get; set; }
+
+    [Parameter]
+    [Says("The body. Only this scrolls. For typing one thing, give its field `data-focus`: the dialog opens in it, not on its title.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    [Says("Before the title: a bubble, a face.")]
+    public RenderFragment? Lead { get; set; }
+
+    [Parameter]
+    [Says("After the title: Previous and Next.")]
+    public RenderFragment? End { get; set; }
+
+    [Parameter]
+    [Says("Buttons, the main one last. A count, or how far something is, goes at its start. A form with its own button has none.")]
+    public RenderFragment? Foot { get; set; }
+
+    [Parameter]
+    [Says("Opened, or closed by any way out.")]
+    public EventCallback<bool> OpenChanged { get; set; }
+
+    [Parameter]
+    [Says("The arrow was pressed. Set it, and the arrow is before the title.")]
+    public EventCallback OnBack { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private string Name => Id ?? _name;
+
+    private bool Asks => Closes == CloseRule.AskFirst;
+
+    private bool OnlyByButton => Closes == CloseRule.OnlyByButton;
+
+    protected override void OnParametersSet()
+    {
+        if (Open == _wanted) return;
+        _wanted = Open;
+        if (Open == _open) return;
+        _open = Open;
+        _wish = $"{(Open ? "open" : "close")} {++_wishes}";
+    }
+
+    private Task Heard(OpenChangedEventArgs e)
+    {
+        if (e.Open == _open) return Task.CompletedTask;
+        _open = e.Open;
+        return OpenChanged.InvokeAsync(e.Open);
+    }
+
+    private RenderFragment Question => @<div class="ask" role="group" aria-labelledby="@($"{Name}-q")"><span class="words"><b id="@($"{Name}-q")">@(Ask ?? L["Leave without saving?"])</b></span><span class="answers"><Button data-keep data-local>@L["Keep editing"]</Button><Button Kind="Kind.Primary" Tone="Tone.Danger" data-discard data-local>@L["Discard"]</Button></span></div>;
+
+    private RenderFragment Shapes => Flush
+        ? @<Loading Skeleton="SkeletonShape.BoardRow" Count="5" />
+        : @<div class="piu-loading" data-load="first" aria-busy="true"><span class="piu-hide" role="status">@L["Loading"]</span><div class="shapes" aria-hidden="true"><div class="piu-stack">@Field("8rem")@Field("10rem")</div></div></div>;
+
+    private static RenderFragment Field(string label) => @<div class="piu-stack" data-gap="8"><span class="piu-skel" style="width:@label;height:1rem"></span><span class="piu-skel" style="width:100%;height:2.5rem"></span></div>;
+}

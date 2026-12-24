@@ -1,0 +1,79 @@
+@namespace ScoreTracker.Components
+@attribute [Says("The browser’s own `popover`. One is open at a time, and a press beside it closes it.")]
+@attribute [AnswersKey("Enter, Space", "Open and close it, on the opener.")]
+@attribute [AnswersKey("Tab", "Goes from the opener into the box, then on, and the box closes.")]
+@attribute [AnswersKey("Escape", "Closes it. The focus goes back to the opener.")]
+@inject IStringLocalizer L
+
+<CascadingValue Value="_box" IsFixed="true">@Opener</CascadingValue>
+<div @attributes="More" class="piu-float piu-pop" popover id="@_box.Id" role="group" aria-label="@Label" data-wide="@Wide.When()" aria-busy="@(Waits ? "true" : null)"
+     @onopenchanged="Heard" @onopenchanged:stopPropagation="true">
+    <div class="head" data-quiet="@((Title == null).When())">
+        <div class="titles"><b>@(Title ?? Label)</b>@if (Note != null) {<small>@Note</small>}</div>
+        <button type="button" class="piu-iconbtn" aria-label="@L["Close"]" data-shut data-local>@IconArt.Draw(IconName.Close)</button>
+    </div>
+    <div class="in" data-flush="@((Flush && !Waits).When())">@if (Waits) {<Loading Skeleton="SkeletonShape.Text" />} else {@ChildContent}</div>
+    @if (Foot != null && !Waits)
+    {
+        <div class="foot">@Foot</div>
+    }
+</div>
+
+@code {
+    private readonly BoxBeside _box = new($"pop-{Guid.NewGuid():N}"[..12]);
+
+    private bool _open;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Names the box to a screen reader, and is at the top when it comes from the bottom.")]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    [Says("One line at the top. Leave it out when the opener already says it.")]
+    public string? Title { get; set; }
+
+    [Parameter]
+    [Says("A quiet line under the title.")]
+    public string? Note { get; set; }
+
+    [Parameter]
+    [Says("360 instead of 280. On a phone it comes up from the bottom.")]
+    public bool Wide { get; set; }
+
+    [Parameter]
+    [Says("No padding, for rows that are pressed from edge to edge.")]
+    public bool Flush { get; set; }
+
+    [Parameter]
+    [Says("`First` shows three grey lines after a second.")]
+    public Load Load { get; set; }
+
+    [Parameter]
+    [Says("What opens it: a button, a score, a chip. It stays lit while the box is open, and a Button gets its arrow by itself.")]
+    public RenderFragment? Opener { get; set; }
+
+    [Parameter]
+    [Says("What it says.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    [Says("One small line under a rule: where it’s from, or as of when.")]
+    public RenderFragment? Foot { get; set; }
+
+    [Parameter]
+    [Says("It opened. Fetch what it needs here.")]
+    public EventCallback OnOpened { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool Waits => Load == Load.First;
+
+    private Task Heard(OpenChangedEventArgs e)
+    {
+        if (e.Open == _open) return Task.CompletedTask;
+        _open = e.Open;
+        return _open ? OnOpened.InvokeAsync() : Task.CompletedTask;
+    }
+}

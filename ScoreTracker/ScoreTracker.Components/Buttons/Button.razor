@@ -16,6 +16,9 @@ else
 @code {
     private readonly string _why = $"why-{Guid.NewGuid():N}"[..12];
 
+    [CascadingParameter]
+    private BoxBeside? Box { get; set; }
+
     [Parameter]
     [Says("`Secondary` outlined, `Primary` solid, `Quiet` words only.")]
     public Kind Kind { get; set; }
@@ -84,7 +87,7 @@ else
     private Task Press() => Busy || Disabled ? Task.CompletedTask : OnClick.InvokeAsync();
 
     private RenderFragment Drawn => Href == null
-        ? @<button type="button" @attributes="More" class="piu-btn" data-kind="@Kind.Name()" data-tone="@Tone.Word()" data-size="@Size.Word()"
+        ? @<button type="button" @attributes="@(Box?.OpenedBy(More) ?? More)" class="piu-btn" data-kind="@Kind.Name()" data-tone="@Tone.Word()" data-size="@Size.Word()"
                    data-block="@Block.When()" disabled="@Disabled" aria-busy="@(Busy ? "true" : null)" commandfor="@Opens"
                    command="@(Opens != null ? "show-modal" : ClosesDialog ? "close" : null)" data-bare="@Bare.When()"
                    aria-describedby="@DescribedBy" @onclick="Pressed">@Inside</button>
@@ -92,5 +95,5 @@ else
               data-size="@Size.Word()" data-block="@Block.When()" aria-disabled="@(Disabled ? "true" : null)" aria-busy="@(Busy ? "true" : null)"
               data-bare="@Bare.When()" aria-describedby="@DescribedBy">@Inside</a>;
 
-    private RenderFragment Inside => @<text>@(Busy ? WaitingMark.OnAButton : Icon is { } icon ? IconArt.Draw(icon, Count > 0) : default)<span class="label">@ChildContent</span>@if (Count > 0) {<span class="piu-count" data-on="@((Icon == IconName.Filter).When())">@Count.Value.ToString("N0")</span>}</text>;
+    private RenderFragment Inside => @<text>@(Busy ? WaitingMark.OnAButton : Icon is { } icon ? IconArt.Draw(icon, Count > 0) : default)<span class="label">@ChildContent</span>@if (Count > 0) {<span class="piu-count" data-on="@((Icon == IconName.Filter).When())">@Count.Value.ToString("N0")</span>}@if (Box != null) {@IconArt.Draw(IconName.Expand, mark: "data-end")}</text>;
 }

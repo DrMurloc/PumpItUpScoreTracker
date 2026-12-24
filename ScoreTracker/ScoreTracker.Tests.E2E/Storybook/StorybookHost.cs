@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Endpoints;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -9,6 +10,7 @@ using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using ScoreTracker.Storybook;
 using ScoreTracker.Storybook.Frame;
+using ScoreTracker.Tests.E2E.Storybook.Lab;
 
 namespace ScoreTracker.Tests.E2E.Storybook;
 
@@ -33,7 +35,7 @@ public static class StorybookHost
         app.UseRequestLocalization("en-US");
         app.UseAntiforgery();
         app.MapStaticAssets(Assets);
-        app.MapRazorComponents<StorybookAlone>().AddInteractiveServerRenderMode().WithStaticAssets(Assets);
+        app.MapRazorComponents<WhateverIsAsked>().AddInteractiveServerRenderMode().WithStaticAssets(Assets);
         return app;
     }
 
@@ -44,6 +46,19 @@ public static class StorybookHost
         public LocalizedString this[string name, params object[] arguments] => new(name, string.Format(name, arguments));
 
         public IEnumerable<LocalizedString> GetAllStrings(bool includeParentCultures) => [];
+    }
+}
+
+internal sealed class WhateverIsAsked : ComponentBase
+{
+    [CascadingParameter]
+    private HttpContext Http { get; set; } = null!;
+
+    protected override void BuildRenderTree(RenderTreeBuilder builder)
+    {
+        builder.OpenComponent(0, Http.GetEndpoint()!.Metadata.GetRequiredMetadata<ComponentTypeMetadata>().Type);
+        builder.AddMultipleAttributes(1, Http.Request.RouteValues.Where(value => value.Key == nameof(LabPage.What))!);
+        builder.CloseComponent();
     }
 }
 

@@ -1,0 +1,22 @@
+@namespace ScoreTracker.Components
+@attribute [Says("Some rows of a `Menu`, apart from the rest.")]
+
+<hr @attributes="More" />
+@if (Label != null)
+{
+    <p class="piu-eyebrow">@Label</p>
+}
+@ChildContent
+
+@code {
+    [Parameter]
+    [Says("A small heading over them.")]
+    public string? Label { get; set; }
+
+    [Parameter]
+    [Says("`MenuItem`s.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+}

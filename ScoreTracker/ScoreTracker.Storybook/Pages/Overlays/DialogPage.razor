@@ -1,0 +1,57 @@
+<style>
+.pg-mini{position:relative;display:block;width:104px;height:64px;border:1px solid var(--line-strong);border-radius:var(--round-1);background:var(--mix-bg);overflow:hidden}
+.pg-mini::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:var(--fill-3)}
+.pg-mini>i{position:absolute;top:50%;left:50%;translate:-50% -50%;width:var(--pg-w);height:var(--pg-h,34px);border-radius:var(--round-1);background:var(--on);box-shadow:inset 0 0 0 1px var(--on-line)}
+.pg-mini[data-side]>i{left:auto;right:0;top:0;bottom:0;translate:none;height:auto;border-radius:0}
+.pg-mini[data-phone]{width:34px;height:64px;border-radius:var(--round-2);margin-left:35px}
+.pg-mini[data-phone]>i{top:auto;bottom:0;left:0;translate:none;width:100%;border-radius:var(--round-1) var(--round-1) 0 0}
+.pg-widths{list-style:none;margin:2px 0 0;padding:0;container:widths/inline-size}
+.pg-widths>li{display:grid;grid-template-columns:104px minmax(0,1fr) auto;align-items:center;gap:.5rem 1rem;padding:.875rem 0;border-top:1px solid var(--line)}
+.pg-widths>li:last-child{border-bottom:1px solid var(--line)}
+.pg-widths .acts{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:flex-end}
+.pg-widths b{display:block;font:600 var(--type-lead)/1.3 var(--font-display)}
+.pg-widths li>div>span{display:block;color:var(--mix-ink-muted);font-size:var(--type-dense);line-height:1.45}
+@@container widths (max-width:30rem){.pg-widths>li{grid-template-columns:104px minmax(0,1fr)}.pg-widths>li>.pg-mini{grid-row:span 2;align-self:start;margin-top:.25rem}.pg-widths>li>:is(.piu-btn,.acts){grid-column:2;justify-self:start}.pg-widths .acts{justify-content:flex-start}}
+.pg-ways td:not(:first-child),.pg-ways th:not(:first-child){text-align:center}
+.scroll:has(>.pg-ways)+p{margin-top:1rem}
+.pg-ways .piu-icon{width:1.25rem;height:1.25rem;color:var(--ok);vertical-align:-4px}
+</style>
+
+<Section Title="Three widths">
+    <p>Each is a third wider than the last. A dialog is as tall as what’s in it, and never wider or taller than the window.</p>
+    <Example Of="typeof(Examples.Dialog.ThreeWidths)" Plain="true" NoCode="true" />
+</Section>
+
+<Section Title="Ways out">
+    <div class="scroll"><table class="map pg-ways">
+        <thead><tr><th></th><th>Freely</th><th>Asks first</th><th>Only by its button</th></tr></thead>
+        <tbody>
+        <tr><td>The X</td><td>@Closes</td><td>asks</td><td>no X</td></tr>
+        <tr><td>Escape</td><td>@Closes</td><td>asks</td><td>nothing</td></tr>
+        <tr><td>A press beside it</td><td>@Closes</td><td>asks</td><td>nothing</td></tr>
+        <tr><td>A pull down</td><td>@Closes</td><td>asks</td><td>nothing</td></tr>
+        <tr><td>Use it for</td><td>nearly everything</td><td>typed words</td><td>a new API key, or what’s said <TextLink Href="#" data-opens="broke">only once</TextLink></td></tr>
+        </tbody>
+    </table></div>
+    <p>When the site itself has something to ask, it’s one thing each time a page opens: first an account about to be deleted, on every page, then <TextLink Href="#" data-opens="broke">an import that broke off</TextLink>, then <TextLink Href="#" data-opens="recap">a new recap</TextLink>.</p>
+</Section>
+
+<div lang="@Reader.Language">
+    <Dialog Id="broke" Title="Your import didn’t finish" Size="Size.Small" Closes="CloseRule.OnlyByButton">
+        <ChildContent><div class="piu-text">PIU Scores restarted while your last import was running. Everything it saved is already in — but anything it hadn’t reached yet is still missing.</div></ChildContent>
+        <Foot><Button Kind="Kind.Quiet" ClosesDialog="true">Not now</Button><Button Kind="Kind.Primary" ClosesDialog="true">Import again</Button></Foot>
+    </Dialog>
+    <Dialog Id="recap" Title="Your 2026 is ready" Size="Size.Small">
+        <ChildContent><div class="piu-text">A year of Pump, on every mix, in one recap. Go see yours, and screenshot the good parts.</div></ChildContent>
+        <Foot><Button Kind="Kind.Quiet" ClosesDialog="true">Close</Button><Button Kind="Kind.Primary" ClosesDialog="true">Open</Button></Foot>
+    </Dialog>
+</div>
+
+@code {
+    private static readonly RenderFragment Closes = @<Icon Name="IconName.Done" Label="Closes" />;
+
+    internal static readonly RenderFragment Picture = @<div data-drawn><Dialog Title="Your 2026 is ready" Size="Size.Small">
+        <ChildContent><div class="piu-text">A year of Pump, on every mix, in one recap.</div></ChildContent>
+        <Foot><Button Kind="Kind.Quiet">Close</Button><Button Kind="Kind.Primary">Open</Button></Foot>
+    </Dialog></div>;
+}

@@ -1,0 +1,33 @@
+<style>
+.pg-states{--min:9.375rem}
+.state-part>[data-drawn]{width:100%;text-align:start}
+:is(.state-part,.hang) .piu-menu{width:100%;min-width:0}
+.hang{display:grid;grid-template-columns:minmax(0,1fr);gap:.375rem;justify-items:start;width:12.5rem;max-width:100cqw}
+</style>
+
+<Section Title="Every row">
+    <p>What can’t be done right now stays in its place and says why.</p>
+    <div class="pg-states"><States>
+        <State Label="At rest"><div data-drawn="alone"><Menu Label="A row at rest"><MenuItem Icon="IconName.Edit">Edit</MenuItem></Menu></div></State>
+        <State Label="Under a mouse"><div data-drawn="alone"><Menu Label="A row under a mouse"><MenuItem Icon="IconName.Edit" data-force="hover">Edit</MenuItem></Menu></div></State>
+        <State Label="Under a finger"><div data-drawn="alone"><Menu Label="A row under a finger"><MenuItem Icon="IconName.Edit" data-force="active hover">Edit</MenuItem></Menu></div></State>
+        <State Label="Reached by keyboard"><div data-drawn="alone"><Menu Label="A row with the focus"><MenuItem Icon="IconName.Edit" data-force="focus">Edit</MenuItem></Menu></div></State>
+        <State Label="Picked"><div data-drawn="alone"><Menu Label="A picked row"><MenuItem Checked="true">Newest</MenuItem></Menu></div></State>
+        <State Label="The page you’re on"><div data-drawn="alone"><Menu Label="The page you’re on"><MenuItem Href="#" Icon="IconName.Rivals" aria-current="page">Rivals</MenuItem></Menu></div></State>
+        <State Label="With a second line"><div data-drawn="alone"><Menu Label="A row with a second line"><MenuItem Note="They see the draw as you make it">Copy spectate link</MenuItem></Menu></div></State>
+        <State Label="Off, and why"><div data-drawn="alone"><Menu Label="A row that’s off"><MenuItem Disabled="true" Why="Nothing is drawn yet">Copy draw results</MenuItem></Menu></div></State>
+        <State Label="Dangerous" Note="always last"><div data-drawn="alone"><Menu Label="A dangerous row"><MenuItem Icon="IconName.Delete" Tone="Tone.Danger">Delete</MenuItem></Menu></div></State>
+        <State Label="Under a heading"><div data-drawn="alone"><Menu Label="Rows under a heading"><MenuItem>Copy link</MenuItem><MenuGroup Label="Copy the draw"><MenuItem>As text</MenuItem></MenuGroup></Menu></div></State>
+    </States></div>
+</Section>
+
+<Section Title="Not a menu">
+    <Duo>
+        <Do Title="What people press often: a button" Note="Helpful and Reply are outside."><div class="piu-row" data-gap="4"><Button Kind="Kind.Quiet" Size="Size.Small" Icon="IconName.Helpful" Count="7">Helpful</Button><Button Kind="Kind.Quiet" Size="Size.Small">Reply</Button><IconButton Icon="IconName.More" Label="More" ShowsName="false" /></div></Do>
+        <Dont Title="Not everything behind three dots" Note="Nobody looks in there for Reply."><div class="hang" data-drawn inert><Menu Label="More"><MenuItem>Helpful</MenuItem><MenuItem>Reply</MenuItem><MenuItem>Report</MenuItem></Menu></div></Dont>
+    </Duo>
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<div data-drawn="alone"><Menu Label="Your draw"><MenuItem Icon="IconName.Edit">Edit</MenuItem><MenuItem Icon="IconName.Link">Copy link</MenuItem><MenuItem Icon="IconName.Delete" Tone="Tone.Danger">Delete</MenuItem></Menu></div>;
+}

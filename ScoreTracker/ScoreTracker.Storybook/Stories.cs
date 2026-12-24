@@ -3,6 +3,7 @@ using ScoreTracker.Storybook.Pages.Buttons;
 using ScoreTracker.Storybook.Pages.Feedback;
 using ScoreTracker.Storybook.Pages.GettingStarted;
 using ScoreTracker.Storybook.Pages.Layout;
+using ScoreTracker.Storybook.Pages.Overlays;
 using ScoreTracker.Storybook.Pages.Text;
 
 namespace ScoreTracker.Storybook;
@@ -24,7 +25,9 @@ public static class Stories
         new("Usage", "Using a component", typeof(UsagePage), GettingStarted)
         {
             Lede = "Names, parameters and the handful of words every part shares.",
-            OtherWords = "razor how to parameters enum kind tone size namespace imports conventions"
+            OtherWords = "razor how to parameters enum kind tone size namespace imports conventions",
+            Components = [typeof(OnDemand)],
+            WorksWith = WorksWith.TheConnection
         },
         new("Layout", "Layout", typeof(LayoutPage), Components, "Layout")
         {
@@ -88,6 +91,31 @@ public static class Stories
             Playground = IconButtonPage.Playground,
             Picture = IconButtonPage.Picture,
             PictureWidth = 220
+        },
+        new("Dialog", "Dialog", typeof(DialogPage), Components, "Overlays")
+        {
+            Lede = "A box on top of the page for one job, which you finish or close.",
+            OtherWords = "modal drawer sheet bottom sheet overlay popup window side panel message box",
+            Components = [typeof(Dialog)],
+            WorksWith = WorksWith.TheScript,
+            Picture = DialogPage.Picture
+        },
+        new("Popover", "Popover", typeof(PopoverPage), Components, "Overlays")
+        {
+            Lede = "A small box that opens beside what you pressed, with a little more about it.",
+            OtherWords = "flyout floating panel anchor bubble click away",
+            Components = [typeof(Popover)],
+            WorksWith = WorksWith.TheScript,
+            Picture = PopoverPage.Picture
+        },
+        new("Menu", "Menu", typeof(MenuPage), Components, "Overlays")
+        {
+            Lede = "A short list of things to do, behind one button.",
+            OtherWords = "dropdown context actions more kebab overflow sort",
+            Components = [typeof(Menu), typeof(MenuItem), typeof(MenuGroup)],
+            WorksWith = WorksWith.TheScript,
+            Picture = MenuPage.Picture,
+            PictureWidth = 240
         },
         new("Loading", "Loading", typeof(LoadingPage), Components, "Feedback")
         {

@@ -1,0 +1,82 @@
+@namespace ScoreTracker.Components
+@attribute [Says("It shuts the menu first, then acts. A row that opens a dialog gives the focus back to the menu’s button when the dialog closes.")]
+@inject IStringLocalizer L
+
+@if (Href == null)
+{
+    <button type="button" @attributes="More" role="@Role" aria-checked="@Picked" aria-disabled="@(SaysWhy ? "true" : null)" disabled="@(Disabled && !SaysWhy)" data-tone="@Tone.Word()"
+            commandfor="@Opens" command="@(Opens == null ? null : "show-modal")" data-copy="@Copies" data-said="@(Copies == null ? null : Said == Unnamed ? L["Copied"] : Said)" @onclick="Pressed">@Inside</button>
+}
+else
+{
+    <a @attributes="More" href="@(Disabled ? null : Href)" role="@Role" aria-checked="@Picked" aria-disabled="@(Disabled ? "true" : null)" data-tone="@Tone.Word()">@Inside</a>
+}
+
+@code {
+    private const string Unnamed = "Copied";
+
+    [Parameter]
+    [Says("In front of the words. All rows have one, or none does.")]
+    public IconName? Icon { get; set; }
+
+    [Parameter]
+    [Says("Makes it a real link.")]
+    public string? Href { get; set; }
+
+    [Parameter]
+    [Says("One thing to pick: `true` has the tick. In a form that’s a `Select`.")]
+    public bool? Checked { get; set; }
+
+    [Parameter]
+    [Says("`Danger` is red, comes last and gets a line above it.")]
+    public Tone Tone { get; set; }
+
+    [Parameter]
+    [Says("The `Id` of a `Dialog`, or of the `ConfirmButton` that asks. A dangerous row needs one, unless it can be undone.")]
+    public string? Opens { get; set; }
+
+    [Parameter]
+    [Says("A quiet second line.")]
+    public string? Note { get; set; }
+
+    [Parameter]
+    [Says("Off, but it stays in its place.")]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    [Says("The reason it’s off, as its second line. An off row needs one.")]
+    public string? Why { get; set; }
+
+    [Parameter]
+    [Says("Copies this, and the menu’s button shows the check.")]
+    public string? Copies { get; set; }
+
+    [Parameter]
+    [Says("What that button says.")]
+    public string Said { get; set; } = Unnamed;
+
+    [Parameter]
+    [Says("The words, a verb first. They wrap before they’re cut.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    [Says("Pressed. Not sent while it’s off.")]
+    public EventCallback OnClick { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private string Role => Checked == null ? "menuitem" : "menuitemradio";
+
+    private string? Picked => Checked?.ToString().ToLowerInvariant();
+
+    private bool SaysWhy => Disabled && Why != null;
+
+    private string? SecondLine => SaysWhy ? Why : Note;
+
+    private EventCallback Pressed => OnClick.HasDelegate ? EventCallback.Factory.Create(this, Press) : default;
+
+    private Task Press() => Disabled ? Task.CompletedTask : OnClick.InvokeAsync();
+
+    private RenderFragment Inside => @<text>@if (Icon is { } icon) {@IconArt.Draw(icon)}<span>@ChildContent@if (SecondLine != null) {<small>@SecondLine</small>}</span>@if (Checked == true || Copies != null) {@IconArt.Draw(IconName.Done, mark: Checked == true ? "data-check" : "data-tick")}</text>;
+}
