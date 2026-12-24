@@ -1,0 +1,189 @@
+@page "/MixChanges"
+@page "/MixChanges/{FromSlug}/{ToSlug}"
+@using MediatR
+@using ScoreTracker.Catalog.Contracts
+@using ScoreTracker.Catalog.Contracts.Queries
+@using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.SharedKernel.Models
+@using ScoreTracker.Web.Components
+@using ScoreTracker.Web.Services
+@using ScoreTracker.Web.Services.Contracts
+
+@if (_diff != null)
+{
+    <div class="mc">
+        <div class="mc-head">
+            <h1 class="mc-title">@L["Mix Changes"]</h1>
+            <p class="mc-sub">
+                @L["Every chart that moved, arrived, or left between {0} and {1}.", _diff.From.GetName(), _diff.To.GetName()]
+            </p>
+        </div>
+
+        <div class="mc-lists" data-plain-list>
+            @if (_diff.From == _diff.To)
+            {
+                <div class="mc-empty">@L["Pick two different mixes."]</div>
+            }
+            else if (_diff.IsEmpty)
+            {
+                <div class="mc-empty">@L["Nothing changed between these two mixes."]</div>
+            }
+            else
+            {
+                @if (_diff.Rerated.Count > 0)
+                {
+                    <section class="mc-list">
+                        <h2 class="mc-list-title">@L["Re-rated"]</h2>
+                        @foreach (var folder in OldFolders(_diff))
+                        {
+                            <section class="mc-fgroup">
+                                <h3 class="mc-fhead mc-ftitle">
+                                    @L["{0} folder", FolderLabels.WithLevel(L, folder.Key.Category, _diff.To, folder.Key.Level)]
+                                </h3>
+                                <ul>
+                                    @foreach (var move in folder)
+                                    {
+                                        <li>
+                                            <a class="mc-row" href="@move.After.CanonicalPath()">
+                                                <span class="mc-name">@move.After.Song.Name</span>
+                                                <span class="mc-tail">
+                                                    <span>@move.Before.DifficultyDisplay</span>
+                                                    <span class="mc-arrow">→</span>
+                                                    <span>@move.After.DifficultyDisplay</span>
+                                                </span>
+                                            </a>
+                                        </li>
+                                    }
+                                </ul>
+                            </section>
+                        }
+                    </section>
+                }
+                @if (_diff.ArrivedSongs.Count > 0 || _diff.AddedCharts.Count > 0)
+                {
+                    <section class="mc-list">
+                        <h2 class="mc-list-title">@L["Arrived"]</h2>
+                        @SongList(_diff.ArrivedSongs)
+                        @if (_diff.AddedCharts.Count > 0)
+                        {
+                            <h3 class="mc-loose-title">
+                                @L["{0} charts added to songs that were already here", _diff.AddedCharts.Count]
+                            </h3>
+                            @ChartList(_diff.AddedCharts)
+                        }
+                    </section>
+                }
+                @if (_diff.DepartedSongs.Count > 0 || _diff.RemovedCharts.Count > 0)
+                {
+                    <section class="mc-list">
+                        <h2 class="mc-list-title">@L["Left"]</h2>
+                        @SongList(_diff.DepartedSongs)
+                        @if (_diff.RemovedCharts.Count > 0)
+                        {
+                            <h3 class="mc-loose-title">
+                                @L["{0} charts removed from songs that stayed", _diff.RemovedCharts.Count]
+                            </h3>
+                            @ChartList(_diff.RemovedCharts)
+                        }
+                    </section>
+                }
+                @if (_diff.Restepped.Count > 0)
+                {
+                    <section class="mc-list">
+                        <h2 class="mc-list-title">@L["Note Counts"]</h2>
+                        <ul>
+                            @foreach (var move in _diff.Restepped)
+                            {
+                                <li>
+                                    <a class="mc-row" href="@move.After.CanonicalPath()">
+                                        <span class="mc-name">@move.After.Song.Name</span>
+                                        <span class="mc-tail">
+                                            <span>@move.After.DifficultyDisplay</span>
+                                            <span class="mc-notes">
+                                                @move.Before.NoteCount?.ToString("N0") <span class="mc-arrow">→</span>
+                                                @move.After.NoteCount?.ToString("N0")
+                                            </span>
+                                        </span>
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </section>
+                }
+            }
+        </div>
+        <script src="@Assets["js/plain-list.js"]"></script>
+
+        <MixChanges @rendermode="RenderModes.Interactive" From="_diff.From" To="_diff.To"></MixChanges>
+    </div>
+}
+
+@inject IMediator Mediator
+@inject IUiSettingsAccessor UiSettings
+
+@code {
+    [Parameter] public string? FromSlug { get; set; }
+    [Parameter] public string? ToSlug { get; set; }
+
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
+
+    private MixDiffRecord? _diff;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var (from, to) = await ResolvePair();
+        _diff = await Mediator.Send(new GetMixDiffQuery(from, to), HttpContext?.RequestAborted ?? default);
+    }
+
+    private async Task<(MixEnum From, MixEnum To)> ResolvePair()
+    {
+        if (ChartSlugs.TryParseMixSlug(FromSlug, out var urlFrom) &&
+            ChartSlugs.TryParseMixSlug(ToSlug, out var urlTo))
+            return (urlFrom, urlTo);
+
+        var mixes = Enum.GetValues<MixEnum>().OrderByDescending(m => m.DisplayOrder()).ToArray();
+        var selected = await UiSettings.GetSelectedMix();
+        var index = Math.Max(0, Array.IndexOf(mixes, selected));
+        if (index + 1 < mixes.Length) return (mixes[index + 1], selected);
+
+        return (selected, mixes[Math.Max(0, index - 1)]);
+    }
+
+    private static IEnumerable<IGrouping<(ChartTypeCategory Category, int Level), MixDiffMoveRecord>> OldFolders(
+        MixDiffRecord diff)
+    {
+        return diff.Rerated
+            .GroupBy(m => (Category: m.After.Type.Category(), Level: (int)m.Before.Level))
+            .OrderBy(g => g.Key.Category)
+            .ThenBy(g => g.Key.Level);
+    }
+
+    private static RenderFragment SongList(IReadOnlyList<MixDiffSongRecord> songs) =>
+        @<ul>
+            @foreach (var song in songs)
+            {
+                <li class="mc-row mc-song">
+                    <span class="mc-name">@song.Song.Name</span>
+                    <ul class="mc-tail">
+                        @foreach (var chart in song.Charts)
+                        {
+                            <li><a class="mc-linkish" href="@chart.CanonicalPath()">@chart.DifficultyDisplay</a></li>
+                        }
+                    </ul>
+                </li>
+            }
+        </ul>;
+
+    private static RenderFragment ChartList(IReadOnlyList<Chart> charts) =>
+        @<ul>
+            @foreach (var chart in charts)
+            {
+                <li>
+                    <a class="mc-row" href="@chart.CanonicalPath()">
+                        <span class="mc-name">@chart.Song.Name</span>
+                        <span class="mc-tail">@chart.DifficultyDisplay</span>
+                    </a>
+                </li>
+            }
+        </ul>;
+}

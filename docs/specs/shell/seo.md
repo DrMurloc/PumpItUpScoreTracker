@@ -294,7 +294,7 @@ CATALOG-001).
 | 5 | `/MarchOfMurlocs` and `/MarchOfMurlocs/Rules` |
 | 6 | `/MarchOfMurlocs/{season id}` for every season that is not live and has a board on Phoenix, the latest to start first |
 | 7 | `/TierLists/Single/{level}` for each of Phoenix's Singles folders, lowest level first, then `/TierLists/Double/{level}` for each of its Doubles folders |
-| 8 | `/MixChanges/{from}/{to}` for each mix and the one after it on the timeline, oldest pair first |
+| 8 | `/MixChanges/{from}/{to}` for each mix and the one after it on the timeline, oldest pair first, then `/MixChanges/phoenix/phoenix-2` |
 | 9 | `/ChartRandomizer` |
 | 10 | `/PhoenixCalculator/phoenix-2`, `/PhoenixCalculator/phoenix` |
 | 11 | `/PumbilityCalculator/phoenix-2`, `/PumbilityCalculator/phoenix` |
@@ -309,7 +309,7 @@ CATALOG-001).
 - **GIVEN** Rise Arcade and Rise sit between Phoenix and Phoenix 2 on the timeline
 - **WHEN** a crawler reads `sitemap.xml`
 - **THEN** it lists `https://example.com/MixChanges/phoenix/rise-arcade`, `https://example.com/MixChanges/rise-arcade/rise` and `https://example.com/MixChanges/rise/phoenix-2`
-- **AND** it does not list `https://example.com/MixChanges/phoenix/phoenix-2`
+- **AND** it lists `https://example.com/MixChanges/phoenix/phoenix-2` once, after them
 
 ### Requirement: SEO-015 The sitemap lists every chart once, at its canonical address
 The sitemap MUST list every chart in Phoenix's catalog at its Phoenix address, and every other chart at the address of
