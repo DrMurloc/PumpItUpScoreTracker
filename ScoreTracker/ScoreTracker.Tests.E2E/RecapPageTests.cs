@@ -82,16 +82,28 @@ public sealed class RecapPageTests : IAsyncLifetime
             await openedAnew.EvaluateAsync<string>(sizeOfTheTitle));
     }
 
-    private async Task ExpectSlide(string slide)
+    private Task ExpectSlide(string slide)
     {
-        await _page.WaitForFunctionAsync(
-            "slide => Math.abs(document.querySelector('.s.' + slide).getBoundingClientRect().top) < 3", slide);
+        return ExpectToRest(slide, "Math.abs(slide.getBoundingClientRect().top) < 3");
     }
 
-    private async Task ExpectTheFootOf(string slide)
+    private Task ExpectTheFootOf(string slide)
     {
-        await _page.WaitForFunctionAsync(
-            "slide => Math.abs(document.querySelector('.s.' + slide).getBoundingClientRect().bottom - innerHeight) < 3", slide);
+        return ExpectToRest(slide, "Math.abs(slide.getBoundingClientRect().bottom - innerHeight) < 3");
+    }
+
+    private async Task ExpectToRest(string name, string isInPlace)
+    {
+        const string marked = "[...document.querySelectorAll('.s')][[...document.querySelectorAll('.life i')].findIndex(bar => bar.className === 'at')]";
+        try
+        {
+            await _page.WaitForFunctionAsync(
+                $$"""name => { const slide = document.querySelector('.s.' + name); return slide === {{marked}} && {{isInPlace}}; }""", name);
+        }
+        catch (TimeoutException)
+        {
+            Assert.Fail($"expected to rest on {name}, but the page says it is on \"{await _page.EvaluateAsync<string>($"{marked}?.className")}\", {await _page.EvaluateAsync<double>("document.querySelector('.deck').scrollTop / innerHeight")} screens down");
+        }
     }
 
     private Task GivenMoreSlides(int more, string last = "")
@@ -255,7 +267,7 @@ public sealed class RecapPageTests : IAsyncLifetime
     {
         await Open(await ARecap());
         await _page.Keyboard.PressAsync("End");
-        await Expect(_page.Locator(".life i").Nth(1)).ToHaveClassAsync("at");
+        await ExpectSlide("bye");
 
         await _page.EvaluateAsync("""
             () => {
