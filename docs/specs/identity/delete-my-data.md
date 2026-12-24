@@ -14,10 +14,10 @@ stays inert until they say they really want to delete. The form deletes chosen s
 contributions on every mix, at once and for good. Below it, every player but the maintainer can schedule their whole
 account for deletion: the account is hidden and signed out at once, and the deletion can be cancelled from the Account
 page. The account purge takes the account at the first run of `process-account-purges` at or after its seven days are
-up, deleting its data from then on and removing the account a week later, once its scores are gone, and never takes
-one cancelled before that first run (see PURGE-001, PURGE-008). A player who created a community hands it on, or
-deletes it, before they can ask. This spec owns what being scheduled for deletion means; what each score item removes
-is the personal bests spec's (see BEST-013), and what the purge deletes is the account purge spec's (see PURGE-004).
+up, deleting its data then and removing the account a week later, once its scores are gone, and never takes one
+cancelled before that first run (see PURGE-001, PURGE-008). A player who created a community hands it on, or deletes
+it, before they can ask. This spec owns what being scheduled for deletion means; what each score item removes is the
+personal bests spec's (see BEST-013), and what the purge deletes is the account purge spec's (see PURGE-004).
 
 ## Requirements
 

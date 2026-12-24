@@ -38,34 +38,14 @@ public sealed class EFScoreLeftoverReaderTests : IAsyncLifetime
         var chart = await _seed.SeedPhoenixChartAsync();
         var withOneRow = await _seed.SeedUserAsync();
         var withNone = await _seed.SeedUserAsync();
-        var notAskedAbout = await _seed.SeedUserAsync();
-        await Plant(table, chart, withOneRow, notAskedAbout);
+        await using (var database = await _fixture.DbContextFactory.CreateDbContextAsync())
+        {
+            database.Add(Row(table, chart, withOneRow));
+            await database.SaveChangesAsync();
+        }
 
-        var withScores = await _reader.GetAccountsWithScores(new[] { withNone, withOneRow });
-
-        Assert.Equal(new[] { withOneRow }, withScores);
-    }
-
-    [Fact]
-    [Trait("Verifies", "PURGE-011")]
-    public async Task HoweverManyAccountsAreAskedAboutTheOneWithScoresIsFound()
-    {
-        var chart = await _seed.SeedPhoenixChartAsync();
-        var withPlays = await _seed.SeedUserAsync();
-        await Plant(nameof(ScoreEventJournalEntity), chart, withPlays);
-
-        var withScores = await _reader.GetAccountsWithScores(
-            Enumerable.Range(0, 3000).Select(_ => Guid.NewGuid()).Append(withPlays).ToArray());
-
-        Assert.Equal(new[] { withPlays }, withScores);
-        Assert.Empty(await _reader.GetAccountsWithScores(Array.Empty<Guid>()));
-    }
-
-    private async Task Plant(string table, Guid chart, params Guid[] players)
-    {
-        await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
-        database.AddRange(players.Select(player => Row(table, chart, player)));
-        await database.SaveChangesAsync();
+        Assert.True(await _reader.HasScores(withOneRow));
+        Assert.False(await _reader.HasScores(withNone));
     }
 
     private static object Row(string table, Guid chart, Guid player)

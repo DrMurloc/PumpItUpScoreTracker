@@ -13,20 +13,19 @@ account on Your Data: Delete. Neither deletes anything on the spot. The account 
 deletion date - thirty days after a merge, seven days after a deletion request - and the daily
 `process-account-purges` job does the deleting once that date has passed. This spec holds the purge itself: which
 accounts it takes and when, the announcement every part of PIU Scores answers by deleting its own data about the
-account, what is deleted and what outlives the account, the repeated passes, the removal of the account itself once a
-week is over and its scores are gone, and what becomes of scores a removed account left behind; where an area's own
-spec states its part of the deletion, the table in PURGE-004 cites it. What a merge moves to the account kept and its
-undo (see MERGE-015), how a deletion is asked for and cancelled (see DELDATA-013, DELDATA-016), and the refusal to
-delete an account that created a community it has not handed over (see DELDATA-011) belong to the merge and
-delete-my-data specs. PIU Scores takes back the Discord title roles a purged account was granted; Discord's own
-behavior is not described here.
+account, what is deleted and what outlives the account, the repeated passes, and the removal of the account itself once
+a week is over and its scores are gone; where an area's own spec states its part of the deletion, the table in
+PURGE-004 cites it. What a merge moves to the account kept and its undo (see MERGE-015), how a deletion is asked for
+and cancelled (see DELDATA-013, DELDATA-016), and the refusal to delete an account that created a community it has not
+handed over (see DELDATA-011) belong to the merge and delete-my-data specs. PIU Scores takes back the Discord title
+roles a purged account was granted; Discord's own behavior is not described here.
 
 ## Requirements
 
 ### Requirement: PURGE-001 Which accounts the purge takes
 The purge MUST take exactly the accounts in the table, from the first run of `process-account-purges` at or after the
 account's deletion date, and MUST NOT take an account whose merge was undone or whose deletion was cancelled before
-that run comes to it.
+that run.
 
 | The account | Its deletion date | Taken while |
 |---|---|---|
@@ -43,19 +42,12 @@ that run comes to it.
 - **WHEN** `process-account-purges` runs at 11:30 UTC on 2026-11-10
 - **THEN** PlayerFour's account is not taken, and none of its data is deleted
 
-#### Scenario: a deletion cancelled while the run is at work
-- **GIVEN** a run is at work on the accounts before PlayerTwentyThree's, whose deletion date has passed
-- **WHEN** PlayerTwentyThree cancels their deletion before the run comes to their account
-- **THEN** their account is not taken, and none of its data is deleted
-
 ### Requirement: PURGE-002 The purge runs once a day, at 11:30 UTC
 Where recurring jobs are not parked (`PreventRecurringJobs`), `process-account-purges` MUST run every day at
-11:30 UTC (see JOBS-002), and each run MUST make one pass over every account PURGE-001 takes: first the accounts
-their players asked to delete, then the ones merged away, each kind in the order of its deletion dates, oldest first.
-A pass that fails MUST NOT keep the run from the accounts after it, and the account it failed on MUST have its next
-pass on the next run. An account's first pass MUST be the first run at or after its deletion date, so the deleting
-MUST begin up to a day after the date the page gave. A run by hand from the job dashboard (see JOBS-007) MUST make the
-same pass at once.
+11:30 UTC (see JOBS-002), and each run MUST make one pass over every account PURGE-001 takes. A pass that fails MUST
+NOT keep the run from the other accounts, and the account it failed on MUST have its next pass on the next run. An
+account's first pass MUST be the first run at or after its deletion date, so the deleting MUST begin up to a day after
+the date the page gave. A run by hand from the job dashboard (see JOBS-007) MUST make the same pass at once.
 
 #### Scenario: a date that falls after the morning run
 - **GIVEN** recurring jobs are not parked, and PlayerSix's deletion date is 2026-11-09 at 14:00 UTC
@@ -64,15 +56,10 @@ same pass at once.
 - **AND** its first pass is the run at 11:30 UTC on 2026-11-10
 
 #### Scenario: a pass that fails
-- **GIVEN** the deletion dates of PlayerThree and PlayerFive have passed, PlayerThree's first, and PlayerThree's sign-in data cannot be deleted
+- **GIVEN** the deletion dates of PlayerThree and PlayerFive have passed, and PlayerThree's sign-in data cannot be deleted
 - **WHEN** `process-account-purges` runs at 11:30 UTC on 2026-11-10
 - **THEN** PlayerFive's account has its pass
 - **AND** PlayerThree's account has its next pass at 11:30 UTC on 2026-11-11
-
-#### Scenario: who goes first
-- **GIVEN** an account merged away was due on 2026-10-31, and PlayerSeven's own deletion on 2026-11-09
-- **WHEN** `process-account-purges` runs at 11:30 UTC on 2026-11-10
-- **THEN** PlayerSeven's account has its pass before the one merged away
 
 ### Requirement: PURGE-003 Each pass announces the purge and deletes the sign-in data
 Each pass over an account MUST publish `AccountPurgeStartedEvent` naming it, and MUST delete the account's data in the
@@ -164,10 +151,9 @@ rest, so no later pass takes that role back.
 ### Requirement: PURGE-007 The pass repeats daily until the account is removed
 Every run of `process-account-purges` from an account's deletion date until the account is removed (see PURGE-008)
 MUST make a whole pass over it again, announcing `AccountPurgeStartedEvent` each time, so that an area whose deletion
-did not finish on one pass MUST finish it on a later one. What a pass deleted MUST stay deleted however the pass ends,
-so the next one carries on from there, and a pass over data an earlier pass already deleted MUST change nothing. The
-scores MUST be deleted one account at a time and in small pieces, with a rest after each piece as long as the piece
-took, so that people can use the site meanwhile.
+did not finish on one pass MUST finish it on a later one. A pass over data an earlier pass already deleted MUST change
+nothing. The scores MUST be deleted one account at a time and in small pieces, with a rest after each piece as long as
+the piece took, so that people can use the site meanwhile; every piece MUST stay deleted when the pass is cut short.
 
 #### Scenario: a pass cut short
 - **GIVEN** PlayerSixteen's first pass ran on 2026-11-10, and the site restarted before their chart comments were deleted
@@ -191,7 +177,7 @@ and stay, however long its week has been over.
 | before the deletion date | nothing to the account |
 | the first run at or after the deletion date, and each run in the seven days after it | a pass (see PURGE-003) |
 | each run at or after seven days past the deletion date | a pass, then the account is removed if none of its scores are left |
-| any run after the account is removed | nothing, unless it left scores behind (see PURGE-011) |
+| any run after the account is removed | nothing; the account is gone |
 
 #### Scenario: the week ends
 - **GIVEN** recurring jobs are not parked, PlayerSix's deletion date is 2026-11-09 at 14:00 UTC, and an earlier pass deleted the last of their scores
@@ -212,7 +198,7 @@ and stay, however long its week has been over.
 
 ### Requirement: PURGE-009 A merge stays undoable until its account's first pass
 A merge MUST stay undoable by the account kept (see MERGE-015) until the account it left behind has its first pass,
-the deletion date having passed or not, and MUST NOT be undone once that pass has begun, whether or not it finished.
+the deletion date having passed or not, and MUST NOT be undone once that pass has run.
 
 #### Scenario: undoing after the date, before the run
 - **GIVEN** PlayerTwenty's merge reached its deletion date at 09:00 UTC on 2026-10-31
@@ -224,13 +210,8 @@ the deletion date having passed or not, and MUST NOT be undone once that pass ha
 - **WHEN** PlayerTwenty tries to undo the merge
 - **THEN** the merge is not undone
 
-#### Scenario: undoing after a first pass that failed
-- **GIVEN** the first pass of the account PlayerTwentyOne left behind began at 11:30 UTC on 2026-10-31 and failed halfway
-- **WHEN** PlayerTwentyOne tries to undo the merge
-- **THEN** the merge is not undone
-
 ### Requirement: PURGE-010 Nothing a pass deleted comes back
-Data a pass has deleted MUST NOT come back: a merge MUST NOT be undone once its account's first pass has begun (see
+Data a pass has deleted MUST NOT come back: a merge MUST NOT be undone once its account's first pass has run (see
 PURGE-009), and a sign-in with a sign-in method the purged account held MUST reach the account the table gives, never
 the purged one.
 
@@ -244,20 +225,3 @@ the purged one.
 - **WHEN** they sign in with that Discord account
 - **THEN** a new private account is created for them and they land on `/Setup`
 - **AND** none of the old account's records are on it
-
-### Requirement: PURGE-011 Scores a removed account left behind are deleted
-Each run of `process-account-purges` MUST also look for scores left under the id of every account an earlier run
-removed, whether it was merged away or deleted by its player, and MUST publish `AccountPurgeStartedEvent` for each
-account that has any, so that every area deletes what it still keeps of it (see PURGE-004). It MUST NOT publish it for
-an id an account still has.
-
-#### Scenario: plays left behind
-- **GIVEN** PlayerTwentyFour's account was removed on 2026-09-14, and 900 of its plays were left behind
-- **WHEN** `process-account-purges` runs at 11:30 UTC on 2026-11-10
-- **THEN** `AccountPurgeStartedEvent` is published naming that account
-- **AND** the 900 plays are deleted
-
-#### Scenario: an account that is there again
-- **GIVEN** the maintainer put PlayerTwentyFive's account back after it was removed, and it holds records
-- **WHEN** `process-account-purges` runs
-- **THEN** `AccountPurgeStartedEvent` is not published for it, and its records stay

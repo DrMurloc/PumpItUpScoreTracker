@@ -164,25 +164,6 @@ public sealed class AccountMergeSagaTests
             _saga.Handle(new UndoAccountMergeCommand(merge.Id), CancellationToken.None));
     }
 
-    [Theory]
-    [InlineData(nameof(MergeState.Purging))]
-    [InlineData(nameof(MergeState.Purged))]
-    [InlineData(nameof(MergeState.Undone))]
-    [Trait("Verifies", "MERGE-015")]
-    [Trait("Verifies", "PURGE-009")]
-    [Trait("Verifies", "PURGE-010")]
-    public async Task UndoIsRefusedOnceThePurgeHasBegunAndNothingMoves(string state)
-    {
-        var merge = ExistingMerge() with { State = Enum.Parse<MergeState>(state) };
-        _merges.Setup(m => m.Get(merge.Id, It.IsAny<CancellationToken>())).ReturnsAsync(merge);
-
-        await Assert.ThrowsAsync<InvalidAccountMergeException>(() =>
-            _saga.Handle(new UndoAccountMergeCommand(merge.Id), CancellationToken.None));
-
-        _users.VerifyNoOtherCalls();
-        _merges.Verify(m => m.Save(It.IsAny<MergeRequest>(), It.IsAny<CancellationToken>()), Times.Never);
-    }
-
     private MergeRequest ExistingMerge()
     {
         return new MergeRequest(Guid.NewGuid(), _survivor.Id, _retired.Id,

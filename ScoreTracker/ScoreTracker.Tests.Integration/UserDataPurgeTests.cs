@@ -87,7 +87,10 @@ public sealed class UserDataPurgeTests : IAsyncLifetime
     [Trait("Verifies", "PURGE-007")]
     public async Task EveryPieceIsFollowedByARestAsLongAsItTook()
     {
-        var leaver = await PlayerWithScores(await _seed.SeedPhoenixChartAsync());
+        var chart = await _seed.SeedPhoenixChartAsync();
+        var leaver = await PlayerWithScores(chart);
+        var stayer = await PlayerWithScores(chart);
+        var kept = await RowsOf(stayer);
         var watch = new DeleteWatch { SlowBy = TimeSpan.FromMilliseconds(400) };
 
         await UserDataPurge.DeleteAll(Watched(watch), new[] { typeof(ScoreEventJournalEntity) }, leaver);
@@ -96,6 +99,7 @@ public sealed class UserDataPurgeTests : IAsyncLifetime
         Assert.All(watch.Deletes.Zip(watch.Deletes.Skip(1)), pair =>
             Assert.True(Stopwatch.GetElapsedTime(pair.First.Ended, pair.Second.Started) >= 0.8 * watch.SlowBy,
                 "A piece started before the one before it had been rested for."));
+        Assert.Equal(kept, await RowsOf(stayer));
     }
 
     private EFAccountPurgeRepository Ledger(DeleteWatch? watch = null, int secondsPerStatement = 30)
