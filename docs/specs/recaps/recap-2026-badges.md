@@ -125,8 +125,8 @@ more.
 
 ### Requirement: Y26BADGE-008 How runs end, since August 20
 The three badges in the table MUST be measured over the plays with judgments made from 00:00 UTC on 20 August 2026 on,
-on every chart. A play that is the same as an earlier one of the player's, in chart, score and judgments, MUST be left
-out here and in Y26BADGE-005 to Y26BADGE-007.
+on every chart. A play with a score that is the same as an earlier one of the player's, in chart, score and judgments,
+MUST be left out here and in Y26BADGE-005 to Y26BADGE-007.
 
 | Badge | What's measured | Least to judge it | Earned at |
 |---|---|---|---|
@@ -154,8 +154,8 @@ session began on it.
 
 ### Requirement: Y26BADGE-010 Which days they play
 The three badges in the table MUST go by the player's own days (see Y26BADGE-009), from their first dated play on
-Phoenix 2 to their last import, or their last play when that's later. Days played on Phoenix in that time MUST count
-too. {Name} is the player's name.
+Phoenix 2 to their last import, or their last play when that's later, and never past the time the recap covers. Days
+played on Phoenix in that time MUST count too. {Name} is the player's name.
 
 | Badge | What's measured | Least to judge it | Earned at |
 |---|---|---|---|
@@ -322,7 +322,7 @@ one of that week's Phoenix 2 Weekly Charts (see WEEKLY-001) in half or more of t
 more; a dated play is enough, an entry on the board isn't needed, and a walk-off doesn't count. The other is an entry
 on the Phoenix 2 Daily Step (see DAILY-008) on five different days. A week MUST start on Monday at 05:00 UTC, and the
 player's weeks MUST run from the first with a dated play, that of 20 July 2026 at the earliest, to the latest there
-is, those without a play counting too.
+is, those without a play counting too. Weeks and days that begin after the time the recap covers MUST NOT count.
 
 #### Scenario: weeks away count
 - **GIVEN** PlayerTwentyOne's first dated play was 16 weeks ago; they played a weekly chart in seven of those weeks, and have no Daily Step entry
