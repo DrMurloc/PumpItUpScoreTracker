@@ -71,3 +71,45 @@ press beside it and Escape MUST close it.
 - **GIVEN** a heading with a "?" after it
 - **WHEN** a mouse rests on the "?" without pressing
 - **THEN** nothing opens
+
+### Requirement: LIB-006 A dialog opens at once, and stays through whatever the page does
+A dialog MUST open on the press itself, without waiting for the server and also while the connection is down. It MUST
+stay open, with what was typed in it, while the page behind it changes.
+
+#### Scenario: the page behind is updated
+- **GIVEN** PlayerThree has typed half a comment in a dialog
+- **WHEN** the list behind it gets a new row
+- **THEN** the dialog is still open and the half comment is still there
+
+### Requirement: LIB-007 A dialog lets you out, and asks when words would be lost
+A dialog MUST close by its X, by Escape, by a press beside it and by the browser's Back, which MUST leave the reader on
+the page, and on a phone by pulling it down. When something typed in it isn't saved, each of these MUST ask first, in
+the dialog's own foot.
+
+#### Scenario: nothing typed
+- **GIVEN** a dialog with an empty box
+- **WHEN** the reader presses Escape
+- **THEN** the dialog closes
+
+#### Scenario: a stray press
+- **GIVEN** a dialog with a typed word that isn't saved
+- **WHEN** the reader presses beside it
+- **THEN** the dialog stays and asks at its foot
+- **AND** another Escape goes back to writing
+
+### Requirement: LIB-008 A menu answers the keyboard, and a link in it is a link
+A menu MUST open under its button on one press, one at a time, and MUST answer the keys in the table. An entry that goes
+somewhere MUST be a real link, so it works before the live connection is up and opens a new tab when asked to.
+
+| Key | What it does |
+|---|---|
+| Down, Enter or Space, on the button | opens it, with the focus on the first entry or on the picked one |
+| Up and Down | the next entry, around the ends |
+| Home and End | the first and the last entry |
+| a letter | the next entry that starts with it |
+| Escape | closes it, with the focus back on the button |
+
+#### Scenario: a menu by keyboard
+- **GIVEN** a menu with Edit, Copy and Delete, closed, and its button has the focus
+- **WHEN** someone presses Down and then D
+- **THEN** the menu is open and Delete has the focus
