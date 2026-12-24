@@ -12,6 +12,7 @@ public sealed class StorybookFixture : IAsyncLifetime
     private readonly ConcurrentDictionary<Engine, Lazy<Task<IBrowser>>> _browsers = new();
     private WebApplication? _app;
     private IPlaywright? _playwright;
+    private IPage? _open;
 
     public HttpClient Http { get; private set; } = null!;
 
@@ -29,9 +30,10 @@ public sealed class StorybookFixture : IAsyncLifetime
 
     public async Task<IPage> OpenAsync(string address, int width = 1280, Engine engine = Engine.Chrome)
     {
-        var page = await BlankAsync(engine, new BrowserNewPageOptions { ViewportSize = new ViewportSize { Width = width, Height = 800 } }, _ => { });
-        await page.GotoAsync(address);
-        return page;
+        if (_open is not null) await _open.CloseAsync();
+        _open = await BlankAsync(engine, new BrowserNewPageOptions { ViewportSize = new ViewportSize { Width = width, Height = 800 } }, _ => { });
+        await _open.GotoAsync(address);
+        return _open;
     }
 
     public async Task<IPage> BlankAsync(Engine engine, BrowserNewPageOptions options, Action<string> asksTheInternet)
