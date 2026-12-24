@@ -13,4 +13,13 @@ internal sealed record RecapPlay(
     bool IsStageBroken,
     bool IsWalkOff,
     bool IsNonLifebarBreak,
-    JudgementCounts? Judgements);
+    JudgementCounts? Judgements)
+{
+    public bool HasJudgments => HasADate && Judgements != null;
+
+    public bool IsAStop => IsBroken && IsNonLifebarBreak;
+
+    public bool IsAFail => IsBroken && !IsNonLifebarBreak;
+
+    public bool IsALostRun => IsAFail && !IsWalkOff;
+}

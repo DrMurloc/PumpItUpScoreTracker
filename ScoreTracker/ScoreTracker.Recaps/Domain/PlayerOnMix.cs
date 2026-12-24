@@ -25,7 +25,7 @@ internal sealed class PlayerOnMix
 
     public IReadOnlyDictionary<Guid, PassedChart> PassedCharts { get; }
 
-    private static IReadOnlyList<IReadOnlyList<RecapPlay>> SessionsOf(IEnumerable<RecapPlay> datedPlays)
+    public static IReadOnlyList<IReadOnlyList<RecapPlay>> SessionsOf(IEnumerable<RecapPlay> datedPlays)
     {
         var sessions = new List<List<RecapPlay>>();
         foreach (var play in datedPlays)

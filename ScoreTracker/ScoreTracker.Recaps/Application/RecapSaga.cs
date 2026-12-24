@@ -5,6 +5,7 @@ using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Recaps.Contracts;
 using ScoreTracker.Recaps.Contracts.Messages;
 using ScoreTracker.Recaps.Domain;
+using ScoreTracker.Recaps.Domain.Year2026;
 
 namespace ScoreTracker.Recaps.Application;
 
@@ -41,28 +42,44 @@ internal sealed class RecapSaga(
     {
         var readAt = dateTime.Now;
         var everybody = await reader.Read(edition, cancellationToken);
+        var badges = BadgesOf(everybody);
         var saved = 0;
-        foreach (var together in everybody.Players.Chunk(RecapsSavedTogether))
-            saved += await Save(edition, readAt, together.Select(player => WorkOut(player, everybody)).OfType<Recap>()
-                .ToArray(), cancellationToken);
+        foreach (var together in everybody.Players.Where(player => badges.ContainsKey(player.Id))
+                     .Chunk(RecapsSavedTogether))
+            saved += await Save(edition, readAt, together.Select(player => Try(player, edition,
+                () => RecapWriter.Write(player, everybody, badges[player.Id]))).OfType<Recap>().ToArray(),
+                cancellationToken);
 
         await recaps.DeleteAllBut(edition.Key, readAt, everybody.Players.Select(p => p.Id).ToHashSet(),
             cancellationToken);
-        await recaps.SaveShared(edition.Key, readAt,
-            new RecapShared(everybody.Players.Count(p => !p.IsSecondAccount)), cancellationToken);
+        await recaps.SaveShared(edition.Key, readAt, new RecapShared(everybody.Players.Count(p => !p.IsSecondAccount))
+        {
+            BadgeHolders = Badges.HoldersAmong(everybody.Players
+                .Where(player => !player.IsSecondAccount && badges.ContainsKey(player.Id))
+                .Select(player => badges[player.Id]).ToArray())
+        }, cancellationToken);
         logger.LogInformation("Worked out the {Edition} recaps of {Saved} of {Total} players", edition.Key, saved,
             everybody.Players.Count);
     }
 
-    private Recap? WorkOut(RecapPlayer player, Everybody everybody)
+    private IReadOnlyDictionary<Guid, IReadOnlyDictionary<Badge2026, MeasuredBadge>> BadgesOf(Everybody everybody)
+    {
+        var crowd = new Crowd(everybody);
+        return everybody.Players
+            .Select(player => (player.Id, Badges: Try(player, everybody.Edition, () => Badges.Of(player, crowd))))
+            .Where(player => player.Badges != null)
+            .ToDictionary(player => player.Id, player => player.Badges!);
+    }
+
+    private T? Try<T>(RecapPlayer player, RecapEdition edition, Func<T> workOut) where T : class
     {
         try
         {
-            return RecapWriter.Write(player, everybody);
+            return workOut();
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Working out the {Edition} recap of {UserId} failed", everybody.Edition.Key, player.Id);
+            logger.LogError(ex, "Working out the {Edition} recap of {UserId} failed", edition.Key, player.Id);
             return null;
         }
     }

@@ -7,7 +7,7 @@ namespace ScoreTracker.Recaps.Domain;
 
 internal sealed record RecapPlayer(
     Guid Id,
-    bool IsSecondAccount,
+    Guid? SecondAccountOf,
     PlayerScores Scores,
     ScoreJournalEntry? LastDatedPhoenixPlayBefore,
     IReadOnlyList<DateTimeOffset> Imports,
@@ -15,4 +15,7 @@ internal sealed record RecapPlayer(
     IReadOnlyList<DayEntry> DailySteps,
     PlayerStatsRecord? Ratings,
     Name? Country,
-    bool ShowsHardmode);
+    bool ShowsHardmode)
+{
+    public bool IsSecondAccount => SecondAccountOf != null;
+}

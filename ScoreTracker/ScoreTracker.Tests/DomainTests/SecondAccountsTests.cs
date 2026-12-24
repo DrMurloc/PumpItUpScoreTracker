@@ -23,7 +23,7 @@ public sealed class SecondAccountsTests
             false, false, new JudgementCounts(perfects, 40, 5, 2, 3));
     }
 
-    private static IReadOnlySet<Guid> Among(IEnumerable<RecapPlay> old, IEnumerable<RecapPlay> renewed,
+    private static IReadOnlyDictionary<Guid, Guid> Among(IEnumerable<RecapPlay> old, IEnumerable<RecapPlay> renewed,
         MixEnum mix = MixEnum.Phoenix2)
     {
         return SecondAccounts.Among(new Dictionary<Guid, PlayerScores> { [Old] = On(mix, old), [New] = On(mix, renewed) });
@@ -46,8 +46,23 @@ public sealed class SecondAccountsTests
     [Trait("Verifies", "DECK-010")]
     public void TheOneWithFewerPlaysIsTheSecondAccount()
     {
-        Assert.Equal(New, Assert.Single(Among(Plays(9), Plays(5))));
-        Assert.Equal(Old, Assert.Single(Among(Plays(5), Plays(9))));
+        Assert.Equal(new KeyValuePair<Guid, Guid>(New, Old), Assert.Single(Among(Plays(9), Plays(5))));
+        Assert.Equal(new KeyValuePair<Guid, Guid>(Old, New), Assert.Single(Among(Plays(5), Plays(9))));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-010")]
+    public void OfThreeAccountsOnOneCardTheOneWithTheMostPlaysIsThePlayers()
+    {
+        var oldest = Guid.NewGuid();
+
+        var second = SecondAccounts.Among(new Dictionary<Guid, PlayerScores>
+        {
+            [oldest] = On(MixEnum.Phoenix2, Plays(5)), [Old] = On(MixEnum.Phoenix2, Plays(7)),
+            [New] = On(MixEnum.Phoenix2, Plays(9))
+        });
+
+        Assert.Equal(new Dictionary<Guid, Guid> { [oldest] = New, [Old] = New }, second);
     }
 
     [Fact]

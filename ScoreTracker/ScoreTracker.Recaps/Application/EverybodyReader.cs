@@ -34,7 +34,7 @@ internal sealed class EverybodyReader(
             await ReadPlayers(edition, onRecord, countries, secondAccounts, cancellationToken),
             chartsOn,
             edition.Mixes.ToDictionary(mix => mix, mix => new BestPasses(onRecord
-                .Where(p => !secondAccounts.Contains(p.Key))
+                .Where(p => !secondAccounts.ContainsKey(p.Key))
                 .Select(p => p.Value.Mixes.GetValueOrDefault(mix)).OfType<PlayerOnMix>())),
             await communities.GetPlayerMadeCommunities(cancellationToken: cancellationToken),
             await officialBoards.GetAveragePopularity(MixEnum.Phoenix2, cancellationToken),
@@ -65,7 +65,7 @@ internal sealed class EverybodyReader(
 
     private async Task<IReadOnlyList<RecapPlayer>> ReadPlayers(RecapEdition edition,
         IReadOnlyDictionary<Guid, PlayerScores> onRecord, IReadOnlyDictionary<Guid, Name?> countries,
-        IReadOnlySet<Guid> secondAccounts, CancellationToken cancellationToken)
+        IReadOnlyDictionary<Guid, Guid> secondAccounts, CancellationToken cancellationToken)
     {
         var players = onRecord.Where(p => p.Value.HasARecap).ToArray();
         var ids = players.Select(p => p.Key).ToArray();
@@ -84,7 +84,8 @@ internal sealed class EverybodyReader(
             worldPlaces[mix] = (await officialBoards.GetAccountPlacements(mix, edition.From, edition.Until,
                 NamesOnAWorldBoard, cancellationToken: cancellationToken)).ToLookup(p => p.UserId);
 
-        return players.Select(player => new RecapPlayer(player.Key, secondAccounts.Contains(player.Key), player.Value,
+        return players.Select(player => new RecapPlayer(player.Key,
+                secondAccounts.TryGetValue(player.Key, out var first) ? first : null, player.Value,
                 lastPhoenixPlays.GetValueOrDefault(player.Key),
                 imports[player.Key].Order().ToArray(),
                 worldPlaces.ToDictionary(mix => mix.Key,
