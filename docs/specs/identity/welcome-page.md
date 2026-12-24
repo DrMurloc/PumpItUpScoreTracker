@@ -2,6 +2,7 @@
 prefix: WELCOME
 claims:
   routes: [/Welcome, /Login, /Privacy, /About]
+  jobs: [count-scores]
 ---
 # Welcome, About and Privacy - what visitors read before they sign in
 
@@ -86,9 +87,10 @@ treats the PIUGAME password as an import does (see IMPORT-014).
 
 ### Requirement: WELCOME-005 The live numbers
 The hero MUST show the four numbers in the table, each counted as the table says and written whole with digit
-grouping in the page's language (see LANG-010). Each number MUST be held for up to six hours before it is counted
-again, so a new score, account or community can take up to six hours to show, except that a deleted community MUST
-leave the Communities count from the next time it is read.
+grouping in the page's language (see LANG-010). Scores tracked MUST be the last count of `count-scores` (see
+WELCOME-016). The others MUST be held for up to six hours before they are counted again, so a new account or community
+can take up to six hours to show, except that a deleted community MUST leave the Communities count from the next time it
+is read.
 
 | Label | What it counts |
 |---|---|
@@ -110,8 +112,8 @@ plays kept that day in every player's play history (see HISTORY-001), leaving ou
 when the play history began, and a day with none MUST draw an empty bar. Every bar MUST be drawn against a cap - the
 daily count nine-tenths of the way up the window's counts, sorted lowest to highest and rounded down to a day, and
 never below 1 - so a day at or above the cap draws a full bar. The caption MUST read "Scores recorded, last {0} days"
-with the number of bars, beside the exact total of the bars' counts. The bars MUST be held for up to six hours before
-they are counted again.
+with the number of bars, beside the exact total of the bars' counts. The counts MUST be the last ones of `count-scores`
+(see WELCOME-016).
 
 #### Scenario: a spike draws a full bar without flattening the rest
 - **GIVEN** the last 30 days each recorded 1,500 scores except one day that recorded 33,700
@@ -286,3 +288,23 @@ request form for reviewing, updating or deleting data.
 - **GIVEN** a visitor whose page language is Français is on `/Welcome`
 - **WHEN** they choose "Full Privacy Policy" in the footer
 - **THEN** `/Privacy` opens in a new tab, in English, dated "Last updated May 04, 2022"
+
+### Requirement: WELCOME-016 `count-scores` counts the scores, never a visitor
+Where recurring jobs are not parked (`PreventRecurringJobs`), `count-scores` MUST run at 00:10, 06:10, 12:10 and 18:10
+UTC every day and count, over every mix together, Scores tracked (see WELCOME-005) and the plays of each day in the
+pulse (see WELCOME-006). It MUST keep both for the page, replacing the count before it in one step. A request for the
+Welcome page MUST NOT count either: it shows the last count, however old, and while there has never been one it leaves
+out Scores tracked, the pulse and the tier list card's "From {0} scores" tag. The job MUST read a small part of the
+scores at a time and rest after each as long as the part took, so that other work gets through, and one that fails or
+that a restart cuts off MUST leave the last count as it was.
+
+#### Scenario: scores recorded since the last count
+- **GIVEN** `count-scores` counted 1,500,000 scores at 18:10 UTC, and 2,000 more have been recorded since
+- **WHEN** a visitor opens `/Welcome` at 20:00 UTC
+- **THEN** Scores tracked reads 1,500,000
+
+#### Scenario: a site that has never counted
+- **GIVEN** `count-scores` has never run
+- **WHEN** a visitor opens `/Welcome`
+- **THEN** the hero shows Players, Countries and Communities
+- **AND** it shows neither Scores tracked nor the pulse
