@@ -26,8 +26,11 @@ internal sealed class GetPlayersVisibilityHandler
         if (request.UserIds.Count == 0) return new Dictionary<Guid, PlayerVisibility>();
 
         var viewer = _currentUser.IsLoggedIn ? _currentUser.User.Id : (Guid?)null;
-        var audience = await _visibility.GetAudience(viewer, cancellationToken);
-        var users = await _users.GetUsers(request.UserIds.Distinct(), cancellationToken);
-        return users.ToDictionary(u => u.Id, u => audience.Describe(u.Id, u.IsPublic));
+        var audienceRead = _visibility.GetAudience(viewer, cancellationToken);
+        var usersRead = _users.GetUsers(request.UserIds.Distinct(), cancellationToken);
+        await Task.WhenAll(audienceRead, usersRead);
+
+        var audience = await audienceRead;
+        return (await usersRead).ToDictionary(u => u.Id, u => audience.Describe(u.Id, u.IsPublic));
     }
 }

@@ -44,6 +44,7 @@ using ScoreTracker.Web.Security;
 using ScoreTracker.Web.Services;
 using ScoreTracker.Web.Services.Contracts;
 using ScoreTracker.Web.Services.Localization;
+using ScoreTracker.Web.Services.Search;
 using ScoreTracker.Web.Services.UiNotifications;
 using ScoreTracker.Web.Shared;
 using ScoreTracker.Web.Swagger;
@@ -170,7 +171,7 @@ builder.Services.AddAuthentication("DefaultAuthentication")
     .AddScheme<AuthenticationSchemeOptions, ToolKeyAuthenticationScheme>(
         ToolKeyAuthenticationScheme.SchemeName, o => { });
 
-builder.Services.AddRateLimiter(o => o.AddApiV2Policy());
+builder.Services.AddRateLimiter(o => o.AddApiV2Policy().AddPolicy<string, SearchLimit>(SearchLimit.PolicyName));
 builder.Services.AddSwaggerExamplesFromAssemblyOf<RecordPhoenixScoreDtoExample>();
 builder.Services.AddSwaggerGen(o =>
 {
@@ -261,6 +262,8 @@ builder.Services.AddScoped<StorybookAddress>();
 builder.Services.AddScoped<PageDockService>();
 builder.Services.AddScoped<ShellContext>();
 builder.Services.AddScoped<ShellModelFactory>();
+builder.Services.AddScoped<SearchFiles>();
+builder.Services.AddScoped<SearchPeople>();
 builder.Services.AddScoped<ScoreTracker.Web.Services.SessionBreakdownBuilder>();
 builder.Services.AddScoped<ChartUrlResolver>();
 builder.Services.AddScoped<StaticHeadResolver>();

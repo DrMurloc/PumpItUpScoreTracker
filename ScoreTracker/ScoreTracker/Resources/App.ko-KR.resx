@@ -3157,6 +3157,9 @@
   <data name="Doubles table; a Single reads AA and below a notch lower (AA {0}, A+ {1} …). Full ladder below." xml:space="preserve">
     <value>더블 표입니다; 싱글은 AA 이하를 한 칸씩 낮게 읽습니다 (AA {0}, A+ {1} …). 전체 사다리는 아래에.</value>
   </data>
+  <data name="Doubles {0}" xml:space="preserve">
+    <value>더블 {0}</value>
+  </data>
   <data name="Doubles: {0}/{1} charts" xml:space="preserve">
     <value>더블: {0}/{1}곡</value>
   </data>
@@ -5949,6 +5952,9 @@
   </data>
   <data name="Members of the communities you tick. Your country and World are communities too." xml:space="preserve">
     <value>체크한 커뮤니티의 멤버입니다. 내 국가와 World도 커뮤니티입니다.</value>
+  </data>
+  <data name="Menu: Community" xml:space="preserve">
+    <value>기타</value>
   </data>
   <data name="Merge Accounts" xml:space="preserve">
     <value>계정 병합</value>
@@ -9964,11 +9970,17 @@
   <data name="Search words: community-tools-who-can-read-your-scores" xml:space="preserve">
     <value>권한, 접근, 공유, 연동 해제</value>
   </data>
+  <data name="Search words: coop" xml:space="preserve">
+    <value>코옵, 코업</value>
+  </data>
   <data name="Search words: developers-api-docs" xml:space="preserve">
     <value>스웨거, 개발 문서, 명세</value>
   </data>
   <data name="Search words: discord" xml:space="preserve">
     <value>디스코드, 디코, 문의, 건의, 채팅</value>
+  </data>
+  <data name="Search words: doubles" xml:space="preserve">
+    <value>더블, 더</value>
   </data>
   <data name="Search words: hardmode-which-charts-qualify" xml:space="preserve">
     <value>하드모드 목록, 대상 채보, 희귀 채보</value>
@@ -10045,8 +10057,14 @@
   <data name="Search words: official-leaderboards-what-it-takes" xml:space="preserve">
     <value>커트라인, 컷, 100위, 1000위, 몇 점</value>
   </data>
+  <data name="Search words: phoenix" xml:space="preserve">
+    <value>피닉스, 피닉스 1</value>
+  </data>
   <data name="Search words: phoenix-score-calculator" xml:space="preserve">
     <value>피닉스, 판정, 몇 점, 감점, 공식</value>
+  </data>
+  <data name="Search words: phoenix2" xml:space="preserve">
+    <value>피닉스 2</value>
   </data>
   <data name="Search words: piu-scores-leaderboards-by-the-numbers" xml:space="preserve">
     <value>기록 순위, 판수, 플탐, 화살표 수</value>
@@ -10090,8 +10108,17 @@
   <data name="Search words: rankings-hardmode" xml:space="preserve">
     <value>하드모드 랭킹, 희귀 채보</value>
   </data>
+  <data name="Search words: rise" xml:space="preserve">
+    <value>라이즈</value>
+  </data>
+  <data name="Search words: risearcade" xml:space="preserve">
+    <value>라이즈 아케이드</value>
+  </data>
   <data name="Search words: rivals" xml:space="preserve">
     <value>친구, 비교, 경쟁자, 대결, 팔로우, 차단</value>
+  </data>
+  <data name="Search words: singles" xml:space="preserve">
+    <value>싱글, 싱</value>
   </data>
   <data name="Search words: tier-lists" xml:space="preserve">
     <value>서열표, 티어리스트, 난이도, 물렙, 불렙, 체감</value>
@@ -10123,6 +10150,9 @@
   <data name="Search words: tier-lists-speed" xml:space="preserve">
     <value>폭타, 연타, 빠른 채보, 느린 채보, 체력</value>
   </data>
+  <data name="Search words: tierlist" xml:space="preserve">
+    <value>서열표, 티어리스트, 티어표, 티어</value>
+  </data>
   <data name="Search words: titles" xml:space="preserve">
     <value>타이틀, 업적, 배지, 칭호작, 익스퍼트, 보스 브레이커</value>
   </data>
@@ -10143,6 +10173,9 @@
   </data>
   <data name="Search words: weekly-charts-your-daily-step-history" xml:space="preserve">
     <value>데일리 기록, 지난 데일리, 연속, 림보</value>
+  </data>
+  <data name="Search words: xx" xml:space="preserve">
+    <value>더블엑스, 엑스엑스</value>
   </data>
   <data name="Search words: your-data-delete" xml:space="preserve">
     <value>회원 탈퇴, 탈퇴, 초기화, 지우기</value>
@@ -10648,6 +10681,9 @@
   <data name="Singles vs Doubles" xml:space="preserve">
     <value>싱글 vs 더블</value>
   </data>
+  <data name="Singles {0}" xml:space="preserve">
+    <value>싱글 {0}</value>
+  </data>
   <data name="Singles: {0}/{1} charts" xml:space="preserve">
     <value>싱글: {0}/{1}곡</value>
   </data>
@@ -10776,6 +10812,9 @@
   </data>
   <data name="Songs" xml:space="preserve">
     <value>곡</value>
+  </data>
+  <data name="Songs &amp; Charts" xml:space="preserve">
+    <value>곡·채보</value>
   </data>
   <data name="Sort" xml:space="preserve">
     <value>정렬</value>

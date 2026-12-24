@@ -28,10 +28,13 @@
 
   <ItemGroup>
     <Compile Include="..\ScoreTracker.Tests\ArchitectureTests\SourceTree.cs" Link="SourceTree.cs" />
+    <Compile Include="..\ScoreTracker.Tests.E2E\Storybook\Search\PhoenixTwoSongs.cs" Link="Search\PhoenixTwoSongs.cs" />
   </ItemGroup>
 
   <ItemGroup>
     <None Include="Goldens\**" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\ScoreTracker.Tests.E2E\Storybook\Search\songs.json" Link="Storybook\Search\songs.json"
+          CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

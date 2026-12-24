@@ -276,17 +276,36 @@ public sealed class E2ESeedData
             cancellationToken);
     }
 
-    public async Task SeedWorldAsync(IEnumerable<Guid> members, CancellationToken cancellationToken = default)
+    public Task SeedWorldAsync(IEnumerable<Guid> members, CancellationToken cancellationToken = default)
     {
-        var world = Guid.NewGuid();
+        return SeedCommunityAsync("World", "Public", Guid.Empty, members, cancellationToken);
+    }
+
+    public Task SeedCommunityAsync(string name, string privacy, Guid owner,
+        CancellationToken cancellationToken = default)
+    {
+        return SeedCommunityAsync(name, privacy, owner, new[] { owner }, cancellationToken);
+    }
+
+    private async Task SeedCommunityAsync(string name, string privacy, Guid owner, IEnumerable<Guid> members,
+        CancellationToken cancellationToken)
+    {
+        var community = Guid.NewGuid();
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
         await context.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO [scores].[Community] ([Id], [Name], [OwningUserId], [PrivacyType], [IsRegional], [DefaultAdminPermissions]) VALUES ({world}, {"World"}, {Guid.Empty}, {"Public"}, {false}, {0})",
+            $"INSERT INTO [scores].[Community] ([Id], [Name], [OwningUserId], [PrivacyType], [IsRegional], [DefaultAdminPermissions]) VALUES ({community}, {name}, {owner}, {privacy}, {false}, {0})",
             cancellationToken);
         foreach (var member in members)
             await context.Database.ExecuteSqlInterpolatedAsync(
-                $"INSERT INTO [scores].[CommunityMembership] ([Id], [CommunityId], [UserId], [Role], [Permissions]) VALUES ({Guid.NewGuid()}, {world}, {member}, {"Member"}, {0})",
+                $"INSERT INTO [scores].[CommunityMembership] ([Id], [CommunityId], [UserId], [Role], [Permissions]) VALUES ({Guid.NewGuid()}, {community}, {member}, {"Member"}, {0})",
                 cancellationToken);
+    }
+
+    public async Task LinkBoardPlayersAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"UPDATE [scores].[OfficialPlayer] SET [UserId] = {userId}", cancellationToken);
     }
 
     public async Task SeedWeeklyChartAsync(Guid chartId, DateTimeOffset expiration,

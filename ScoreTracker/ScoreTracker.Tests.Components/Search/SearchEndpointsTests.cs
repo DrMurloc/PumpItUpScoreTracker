@@ -1,0 +1,310 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Security.Claims;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using MediatR;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.ApplicationParts;
+using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Moq;
+using ScoreTracker.Catalog.Contracts.Queries;
+using ScoreTracker.Communities.Contracts.Queries;
+using ScoreTracker.Domain.Models;
+using ScoreTracker.Domain.Records;
+using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.Identity.Contracts;
+using ScoreTracker.Identity.Contracts.Queries;
+using ScoreTracker.OfficialMirror.Contracts;
+using ScoreTracker.OfficialMirror.Contracts.Queries;
+using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.ValueTypes;
+using ScoreTracker.Web.Controllers;
+using ScoreTracker.Web.Security;
+using ScoreTracker.Web.Services;
+using ScoreTracker.Web.Services.Search;
+using Xunit;
+
+namespace ScoreTracker.Tests.Components.Search;
+
+public sealed class SearchEndpointsTests : IAsyncLifetime
+{
+    private const string Kept = "max-age=31536000, immutable";
+
+    private static readonly User Owner = new(Guid.Parse("E38954C4-B1B1-418A-93F6-C4B25C98B713"), "Owner", true,
+        null, new Uri("https://piu.test/owner.png"), null);
+
+    private static readonly User PlayerOne = new(Guid.NewGuid(), "PlayerOne", false, null,
+        new Uri("https://piu.test/one.png"), null);
+
+    private readonly WebApplication _app;
+    private readonly Mock<ICurrentUserAccessor> _currentUser = new();
+    private readonly Mock<IMediator> _mediator = new();
+    private readonly List<string> _logged = new();
+    private readonly FakeFeatureToggles _toggles = new();
+    private HttpClient _client = null!;
+    private User? _viewer;
+
+    public SearchEndpointsTests()
+    {
+        _currentUser.Setup(c => c.IsLoggedIn).Returns(() => _viewer != null);
+        _currentUser.Setup(c => c.User).Returns(() => _viewer!);
+        _mediator.Setup(m => m.Send(It.Is<GetChartsQuery>(q => q.IncludeGhosts), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((GetChartsQuery q, CancellationToken _) =>
+                new[] { ChartSlugsTests.BuildChart(song: "Gargoyle", mix: q.Mix) });
+        _mediator.Setup(m => m.Send(It.Is<GetTranslatedSongNamesQuery>(q => q.CultureCode == "ko-KR"),
+            It.IsAny<CancellationToken>())).ReturnsAsync(new Dictionary<Name, Name> { ["Gargoyle"] = "가고일" });
+        GivenCommunities("World", "Brazil");
+        _mediator.Setup(m => m.Send(It.IsAny<SearchPlayersQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new PlayerSearchHit(Owner.Id, "Roxy", null, new Uri("https://piu.test/roxy.png"), null,
+                    PlayerVisibility.PublicOnly)
+            });
+        _mediator.Setup(m => m.Send(It.IsAny<SearchOfficialBoardTagsQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<OfficialPlayerRecord>());
+
+        var builder = WebApplication.CreateSlimBuilder();
+        builder.WebHost.UseUrls("http://127.0.0.1:0");
+        builder.Logging.ClearProviders().SetMinimumLevel(LogLevel.Debug).AddProvider(new Written(_logged));
+        builder.Services.AddControllers().ConfigureApplicationPartManager(parts =>
+        {
+            parts.ApplicationParts.Clear();
+            parts.ApplicationParts.Add(new AssemblyPart(typeof(SearchController).Assembly));
+        });
+        builder.Services.AddMemoryCache();
+        builder.Services.AddSingleton(_mediator.Object).AddSingleton(_currentUser.Object)
+            .AddSingleton<IFeatureToggleReader>(_toggles).AddSingleton(SearchDestinationsBuilderTests.Texts)
+            .AddScoped<FeatureGate>().AddScoped<SearchFiles>().AddScoped<SearchPeople>();
+        builder.Services.AddRateLimiter(o =>
+        {
+            o.AddPolicy<string, SearchLimit>(SearchLimit.PolicyName);
+            o.OnRejected = (_, _) => throw new InvalidOperationException("The API's refusal ran.");
+        });
+        _app = builder.Build();
+        _app.Use((context, next) =>
+        {
+            if (_viewer != null)
+                context.User = new ClaimsPrincipal(new ClaimsIdentity(
+                    new[] { new Claim(ClaimTypes.NameIdentifier, _viewer.Id.ToString()) }, "Test"));
+            return next(context);
+        });
+        _app.UseRouting();
+        _app.UseRateLimiter();
+        _app.MapControllerRoute("search", "{controller}/{action}");
+    }
+
+    public async Task InitializeAsync()
+    {
+        await _app.StartAsync();
+        _client = new HttpClient { BaseAddress = new Uri(_app.Urls.First()) };
+    }
+
+    public async Task DisposeAsync()
+    {
+        _client.Dispose();
+        await _app.DisposeAsync();
+    }
+
+    private void GivenCommunities(params string[] names)
+    {
+        _mediator.Setup(m => m.Send(It.IsAny<GetPublicCommunitiesQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(names.Select(n =>
+                new CommunityOverviewRecord(n, CommunityPrivacyType.Public, 2, false, Guid.NewGuid())));
+    }
+
+    private async Task<string> Address(Func<SearchFiles, Task<string>> of)
+    {
+        await using var scope = _app.Services.CreateAsyncScope();
+        return await of(scope.ServiceProvider.GetRequiredService<SearchFiles>());
+    }
+
+    private Task<string> SongsAddress(MixEnum mix = MixEnum.Phoenix2)
+    {
+        return Address(files => files.SongsAddress(mix));
+    }
+
+    private Task<string> DestinationsAddress(string language = "en-US", MixEnum mix = MixEnum.Phoenix2)
+    {
+        return Address(files => files.DestinationsAddress(mix, language));
+    }
+
+    private async Task<(string? Kept, string Body)> Get(string address)
+    {
+        var response = await _client.GetAsync(address);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("application/json", response.Content.Headers.ContentType!.MediaType);
+        return (response.Headers.NonValidated["Cache-Control"].ToString(), await response.Content.ReadAsStringAsync());
+    }
+
+    private Task<HttpResponseMessage> Ask(string name, string mix = "phoenix-2", string? origin = null)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, $"/Search/People/{mix}")
+        {
+            Content = new FormUrlEncodedContent(new Dictionary<string, string> { ["name"] = name })
+        };
+        request.Headers.Add("Origin", origin ?? _client.BaseAddress!.GetLeftPart(UriPartial.Authority));
+        return _client.SendAsync(request);
+    }
+
+    [Fact]
+    public async Task TheSongsOfAnyMixComeAsOneFileKeptUnderTheHashOfWhatIsInIt()
+    {
+        foreach (var mix in Enum.GetValues<MixEnum>())
+        {
+            var address = await SongsAddress(mix);
+            var (kept, body) = await Get(address);
+
+            Assert.Equal($"public, {Kept}", kept);
+            Assert.StartsWith($"/Search/Songs/{ChartSlugs.MixSlug(mix)}/", address);
+            var song = JsonDocument.Parse(body).RootElement[0];
+            Assert.Equal(("Gargoyle", "가고일", $"/Charts/{ChartSlugs.MixSlug(mix)}/gargoyle"),
+                (song.GetProperty("name").GetString(), song.GetProperty("korean").GetString(),
+                    song.GetProperty("to").GetString()));
+        }
+    }
+
+    [Fact]
+    public async Task AChangedListGetsANewAddressAndTheOldOneAnswersWithTodaysAndIsNotKept()
+    {
+        var old = await DestinationsAddress();
+        Assert.Equal($"private, {Kept}", (await Get(old)).Kept);
+
+        GivenCommunities("World", "Brazil", "Sample Club");
+        var (kept, body) = await Get(old);
+
+        Assert.Equal("no-store", kept);
+        Assert.Contains("Sample Club", body);
+        ((MemoryCache)_app.Services.GetRequiredService<IMemoryCache>()).Clear();
+        var today = await DestinationsAddress();
+        Assert.NotEqual(old, today);
+        Assert.Equal(($"private, {Kept}", body), await Get(today));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEARCH-012")]
+    public async Task WhatAToggleHidesReachesOnlyWhoSeesItEvenWithTheAddressOfSomebodyWhoDoes()
+    {
+        _toggles.Set(FeatureToggle.Leaderboards, FeatureState.SemiDark);
+        _viewer = Owner;
+        var owners = await DestinationsAddress();
+        Assert.Contains("/Leaderboards/Rankings", (await Get(owners)).Body);
+
+        foreach (var outsider in new[] { PlayerOne, null })
+        {
+            _viewer = outsider;
+            var (kept, body) = await Get(owners);
+
+            Assert.Equal("no-store", kept);
+            Assert.DoesNotContain("\"/Leaderboards/", body);
+            Assert.DoesNotContain("By the Numbers", body);
+            Assert.NotEqual(owners, await DestinationsAddress());
+            Assert.Equal($"private, {Kept}", (await Get(await DestinationsAddress())).Kept);
+        }
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEARCH-012")]
+    public async Task NeitherFileSaysAnythingAboutWhoIsLooking()
+    {
+        _viewer = PlayerOne;
+        var (songs, destinations) = (await Get(await SongsAddress()), await Get(await DestinationsAddress()));
+
+        foreach (var body in new[] { songs.Body, destinations.Body })
+        {
+            Assert.DoesNotContain("PlayerOne", body);
+            Assert.DoesNotContain(PlayerOne.Id.ToString(), body);
+        }
+
+        Assert.Contains("/Player/{me}/Sessions", destinations.Body);
+        _viewer = Owner;
+        Assert.Equal(destinations.Body, (await Get(await DestinationsAddress())).Body);
+    }
+
+    [Theory]
+    [InlineData("/Search/Songs/phoenix2/x")]
+    [InlineData("/Search/Songs/2/x")]
+    [InlineData("/Search/Destinations/Phoenix%202/en-US/x")]
+    [InlineData("/Search/Destinations/phoenix-2/en/x")]
+    [InlineData("/Search/Destinations/phoenix-2/EN-us/x")]
+    [InlineData("/Search/Destinations/phoenix-2/de-DE/x")]
+    public async Task AMixOrALanguageTheSiteDoesNotHaveIsAnsweredWithoutReadingAnything(string address)
+    {
+        var response = await _client.GetAsync(address);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        _mediator.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task PeopleAreAnsweredToThisSiteAloneAndNeverKept()
+    {
+        var response = await Ask(" roxy ");
+
+        Assert.Equal("no-store", response.Headers.CacheControl!.ToString().Split(',')[0]);
+        var person = Assert.Single((await response.Content.ReadFromJsonAsync<SearchPerson[]>())!);
+        Assert.Equal(("Roxy", $"/Player/{Owner.Id}"), (person.Name, person.To));
+        _mediator.Verify(m => m.Send(It.Is<SearchPlayersQuery>(q => q.Term == "roxy"), It.IsAny<CancellationToken>()));
+        _mediator.Invocations.Clear();
+
+        Assert.Equal(HttpStatusCode.BadRequest, (await Ask("roxy", origin: "https://elsewhere.example")).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Ask("roxy", "phoenix2")).StatusCode);
+        Assert.Equal("[]", await (await Ask("  ")).Content.ReadAsStringAsync());
+        Assert.False((await Ask(new string('x', 5000))).IsSuccessStatusCode);
+        Assert.Empty(_mediator.Invocations);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEARCH-012")]
+    public async Task WhatWasTypedIsInNoLog()
+    {
+        await Ask("SecretName");
+        _mediator.Setup(m => m.Send(It.IsAny<SearchPlayersQuery>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("The database is away."));
+        Assert.Equal(HttpStatusCode.InternalServerError, (await Ask("SecretName")).StatusCode);
+
+        Assert.NotEmpty(_logged);
+        Assert.DoesNotContain(_logged, line => line.Contains("SecretName", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEARCH-012")]
+    public async Task MoreThanAPersonCanTypeIsRefusedForThatOneAlone()
+    {
+        for (var ask = 0; ask < SearchLimit.AsksPerMinute; ask++)
+            Assert.Equal(HttpStatusCode.OK, (await Ask("roxy")).StatusCode);
+        Assert.Equal(HttpStatusCode.TooManyRequests, (await Ask("roxy")).StatusCode);
+
+        _viewer = PlayerOne;
+        Assert.Equal(HttpStatusCode.OK, (await Ask("roxy")).StatusCode);
+    }
+
+    private sealed class Written(List<string> lines) : ILoggerProvider, ILogger
+    {
+        public ILogger CreateLogger(string categoryName) => this;
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
+            Func<TState, Exception?, string> formatter)
+        {
+            lock (lines) lines.Add($"{formatter(state, exception)} {exception}");
+        }
+
+        public void Dispose()
+        {
+        }
+    }
+}
