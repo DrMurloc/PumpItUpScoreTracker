@@ -107,6 +107,37 @@ public sealed class ScoreBookTests
         Assert.False(Scores().Mixes.ContainsKey(MixEnum.Phoenix));
     }
 
+    [Theory]
+    [Trait("Verifies", "DECK-001")]
+    [Trait("Verifies", "Y26FEAT-001")]
+    [InlineData(MixEnum.Phoenix2, "2027-01-01T04:59:59Z", true)]
+    [InlineData(MixEnum.Phoenix2, "2027-01-01T05:00:00Z", false)]
+    [InlineData(MixEnum.Phoenix, "2027-01-12T20:00:00Z", false)]
+    [InlineData(MixEnum.Rise, "2027-01-12T20:00:00Z", true)]
+    public void ARecordFromAfterTheYearIsNoPassOfItUnlessASongListOnRiseBroughtIt(MixEnum mix, string recordedAt,
+        bool isAPass)
+    {
+        _book.Add(APlay(_harder).Playing(mix));
+        _book.Add(ARecord(_chart.Id, mix, at: DateTimeOffset.Parse(recordedAt)));
+
+        Assert.Equal(isAPass, Scores().Mixes[mix].PassedCharts.ContainsKey(_chart.Id));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-001")]
+    public void APassBetteredAfterTheYearCountsAsItStoodInIt()
+    {
+        var january = new DateTimeOffset(2027, 1, 12, 20, 0, 0, TimeSpan.Zero);
+        _book.Add(APlay().Scoring(910_000));
+        _book.Add(ARecord(_chart.Id, score: 990_000, at: january));
+        _book.Add(ARecord(_chart.Id, MixEnum.Phoenix, 990_000, at: january));
+        _book.Add(ARecord(_harder.Id, MixEnum.Phoenix, 990_000, at: january));
+        _book.Add(new EarlierPass(Player, _chart.Id, 930_000));
+
+        Assert.Equal(910_000, Scores().Mixes[MixEnum.Phoenix2].PassedCharts[_chart.Id].BestScore);
+        Assert.Equal(930_000, Assert.Single(Scores().Mixes[MixEnum.Phoenix].PassedCharts).Value.BestScore);
+    }
+
     [Fact]
     [Trait("Verifies", "DECK-002")]
     public void APassWithNoScoreGivenIsStillAPass()

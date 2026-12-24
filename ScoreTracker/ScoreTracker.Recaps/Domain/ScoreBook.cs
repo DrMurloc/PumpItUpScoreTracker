@@ -38,7 +38,12 @@ internal sealed class ScoreBook(RecapEdition edition,
 
         var page = PageOf(record.UserId);
         page.HasAScoreInTheTime |= record.Score != null && edition.Covers(record.RecordedAt);
-        if (!record.IsBroken) page.On(record.Mix).Pass(new PassedChart(chart, record.Score, record.Plate));
+        if (record.IsBroken) return;
+
+        if (!IsFromAfterTheTime(record))
+            page.On(record.Mix).Pass(new PassedChart(chart, record.Score, record.Plate));
+        else if (record.Mix == MixEnum.Phoenix)
+            page.BetteredOnPhoenixSince.Add(chart);
     }
 
     public void Add(EarlierPass pass)
@@ -50,6 +55,11 @@ internal sealed class ScoreBook(RecapEdition edition,
     public IReadOnlyDictionary<Guid, PlayerScores> Read()
     {
         return _pages.ToDictionary(page => page.Key, page => page.Value.Read());
+    }
+
+    private bool IsFromAfterTheTime(KeptRecord record)
+    {
+        return MixProfiles.For(record.Mix).Platform == Platform.Pad && record.RecordedAt >= edition.Until;
     }
 
     private static bool IsATypingMistake(bool isBroken, int? score)
@@ -71,6 +81,8 @@ internal sealed class ScoreBook(RecapEdition edition,
 
         public Dictionary<Guid, int?> PassedOnPhoenixBefore { get; } = new();
 
+        public List<Chart> BetteredOnPhoenixSince { get; } = new();
+
         public bool HasAScoreInTheTime { get; set; }
 
         public MixPage On(MixEnum mix)
@@ -81,6 +93,9 @@ internal sealed class ScoreBook(RecapEdition edition,
 
         public PlayerScores Read()
         {
+            foreach (var chart in BetteredOnPhoenixSince.Where(chart => PassedOnPhoenixBefore.ContainsKey(chart.Id)))
+                On(MixEnum.Phoenix).Pass(new PassedChart(chart, PassedOnPhoenixBefore[chart.Id], null));
+
             return new PlayerScores(
                 _mixes.ToDictionary(m => m.Key, m => new PlayerOnMix(m.Key, m.Value.Plays, m.Value.PassedCharts)),
                 OlderMixes, PassedOnPhoenixBefore, HasAScoreInTheTime);
