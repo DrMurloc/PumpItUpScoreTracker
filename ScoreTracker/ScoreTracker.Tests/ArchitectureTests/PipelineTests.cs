@@ -6,10 +6,12 @@ using Xunit;
 namespace ScoreTracker.Tests.ArchitectureTests;
 
 /// <summary>
-///     Two rules in azure-pipelines.yml go by a project's folder, and leaving a project out of either gives no
-///     error. What only draws the site (<see cref="UiSource" />) stays out of the coverage number: component and
-///     browser tests cover it, and only the unit suite is measured, so its lines would read as covered by nothing.
-///     And a change to it alone doesn't start the integration suite, because it never reaches a database.
+///     Three rules in azure-pipelines.yml that give no error when they stop holding. What only draws the site
+///     (<see cref="UiSource" />) stays out of the coverage number: component and browser tests cover it, and only the
+///     unit suite is measured, so its lines would read as covered by nothing. A change to it alone doesn't start the
+///     integration suite, because it never reaches a database. And the storybook's browser tests run in a job of
+///     their own with the engines of Chrome and Safari, whenever the other browser tests do: the two jobs split one
+///     project by namespace, so a filter that no longer matches would leave tests that run nowhere.
 /// </summary>
 public sealed class PipelineTests
 {
@@ -36,5 +38,28 @@ public sealed class PipelineTests
         Assert.DoesNotMatch(pattern, "ScoreTracker/ScoreTracker.SharedKernel/Enums/MixEnum.cs");
         Assert.DoesNotMatch(pattern, "ScoreTracker/ScoreTracker.Data/Persistence/ChartAttemptDbContext.cs");
         Assert.DoesNotMatch(pattern, "ScoreTracker/ScoreTracker.sln");
+    }
+
+    [Fact]
+    public void TheStorybookIsOpenedInTwoBrowsersWheneverABrowserTestRuns()
+    {
+        const string storybook = "ScoreTracker.Tests.E2E.Storybook";
+        var (site, itself) = (Job("E2ETests"), Job("StorybookTests"));
+
+        Assert.Contains("playwright.ps1 install --with-deps chromium webkit", itself);
+        Assert.Equal(ConditionOf(site), ConditionOf(itself));
+        Assert.Contains($"--filter \"FullyQualifiedName~{storybook}\"", itself);
+        Assert.Contains($"--filter \"FullyQualifiedName!~{storybook}\"", site);
+        Assert.Contains($"namespace {storybook};", SourceTree.ReadAllText("ScoreTracker/ScoreTracker.Tests.E2E/Storybook/EveryPageTests.cs"));
+    }
+
+    private static string Job(string name)
+    {
+        return Assert.Single(Pipeline.ReplaceLineEndings("\n").Split("\n  - job: "), job => job.StartsWith($"{name}\n", StringComparison.Ordinal));
+    }
+
+    private static string ConditionOf(string job)
+    {
+        return job.Split('\n').First(line => line.StartsWith("    condition: ", StringComparison.Ordinal));
     }
 }
