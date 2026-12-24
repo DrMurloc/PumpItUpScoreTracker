@@ -272,6 +272,7 @@ public sealed class TierListTests : IAsyncLifetime
     [Trait("Verifies", "TIERS-026")]
     public async Task ThePageTakesThePlainListsPlaceWithNothingInBetweenAndForGood(string address, int width, int height)
     {
+        await _fixture.Seed.SeedPhoenixChartAsync("Where A First Visit Opens", 18, "Double");
         await _page.SetViewportSizeAsync(width, height);
         await _page.AddInitScriptAsync(WhatShows);
         await _page.GotoAsync(address);
@@ -381,6 +382,7 @@ public sealed class TierListTests : IAsyncLifetime
 
     private ILocator SectionNamed(string name)
     {
-        return _page.GetByRole(AriaRole.Heading, new PageGetByRoleOptions { Name = name, Exact = true });
+        return _page.Locator(".tier-page")
+            .GetByRole(AriaRole.Heading, new LocatorGetByRoleOptions { Name = name, Exact = true });
     }
 }
