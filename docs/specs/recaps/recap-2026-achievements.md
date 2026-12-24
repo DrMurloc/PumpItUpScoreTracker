@@ -15,15 +15,21 @@ the recaps spec's (see DECK-002, DECK-003); fails, stopped runs and walk-offs ar
 
 ### Requirement: Y26FEAT-001 What an achievement is earned with
 An achievement MUST be earned with any play or record of the player's on Phoenix 2 in the time the 2026 recap covers,
-dated or not, co-ops included, unless its rule says otherwise. Walk-offs MUST count as fails, and a run stopped on
-purpose as neither a fail nor a pass. "Others" are everybody else with a play on Phoenix 2, second accounts left out
-(see DECK-010). Where several charts, sessions or days fit, the achievement MUST be told with the one its table gives,
-then with the one at the higher level, then with the earlier one. One with "-" there names nothing.
+dated or not, co-ops included, unless its rule says otherwise. Where a rule counts the charts or songs there are, those
+added to Phoenix 2 after that time MUST NOT be among them. Walk-offs MUST count as fails, and a run stopped on purpose
+as neither a fail nor a pass. "Others" are everybody else with a play on Phoenix 2, second accounts left out (see
+DECK-010). Where several charts, sessions or days fit, the achievement MUST be told with the one its table gives, then
+with the one at the higher level, then with the earlier one. One with "-" there names nothing.
 
 #### Scenario: a tie
 - **GIVEN** PlayerOne passed two charts after nine fails each, Papasito (feat. KuTiNA) D16 in August and Skybound D22 in October
 - **WHEN** And Stay Down is told
 - **THEN** it names Skybound D22
+
+#### Scenario: new charts in January
+- **GIVEN** PlayerOne passed all 23 charts of a folder in 2026, and a version of 7 January 2027 adds two to it
+- **WHEN** their recap is worked out on 8 January
+- **THEN** they still have You Know Pump It Up Doesn't Do Lamps, Right?
 
 ### Requirement: Y26FEAT-002 An achievement can be lost to somebody else
 Achievements MUST be decided anew each time the recap is worked out. One that rests on what others have done MUST go
@@ -93,9 +99,10 @@ These MUST be earned as the table says, on plays with judgments.
 
 ### Requirement: Y26FEAT-006 How similar two runs are
 For How Is That a Pass? the 100 most similar runs MUST be the nearest among the finished runs, passed or broken, that
-others made on singles and doubles at level 10 and up with a judgment for every note, both types together. How far
-apart two runs are MUST be the square root of the added squares of the four differences in the table, so that one
-level weighs as much as 16% more notes, 16% more Misses or 42% more Bads.
+others made on singles and doubles at level 10 and up with a judgment for every note, both types together. A run that
+is the same as an earlier one of the same player's (see Y26BADGE-008) MUST count once. How far apart two runs are MUST
+be the square root of the added squares of the four differences in the table, so that one level weighs as much as 16%
+more notes, 16% more Misses or 42% more Bads.
 
 | Difference in | Measured as |
 |---|---|
@@ -115,7 +122,7 @@ CATALOG-008).
 
 | Achievement | What it takes | Told with |
 |---|---|---|
-| Full Discography | every song by one artist with four songs or more in the game played at least once, passed or not, on dated plays when they have any, with 50 plays or more in all. A cut is the same song, a song by several artists counts for each, and the spellings of a name are one artist | the artist with the most songs, then the first by name |
+| Full Discography | every song by one artist with four songs or more in the game played at least once, passed or not, on dated plays when they have any, with 50 plays or more in all. A cut is the same song, a song by several artists counts for each, the spellings of a name are one artist, and a song the catalog has no artist for counts for the one who made it | the artist with the most songs, then the first by name |
 | The Whole Song and Dance | every chart of a song that has six or more passed, co-ops included, a cut being a song of its own | the most charts, then the first by name |
 | Completionist | 90% or more of a folder passed | the fullest folder, then the bigger one |
 | You Know Pump It Up Doesn't Do Lamps, Right? | a whole folder passed | the biggest folder |
@@ -188,8 +195,9 @@ DECK-011 picks.
 ### Requirement: Y26FEAT-012 For the flag and the community
 These MUST be earned as the table says. A community MUST be one players made themselves, never World or a country's
 (see CMTY-001), and its people and a flag's are those with a play on Phoenix 2. Days MUST be each player's own (see
-Y26BADGE-009), a run MUST be days one after the other with a dated play by somebody there, and for a flag plays on
-Phoenix since 1 July 2026 MUST count too.
+Y26BADGE-009), and a run MUST be days one after the other with a dated play by somebody there. On a flag's days plays
+on Phoenix since 1 July 2026 MUST count too, also those of somebody who only plays Phoenix, whose own days go by them.
+A play on Phoenix 2 dated before it opened (see Y26BADGE-010) MUST NOT count here.
 
 | Achievement | What it takes | Told with |
 |---|---|---|
@@ -203,6 +211,11 @@ Phoenix since 1 July 2026 MUST count too.
 - **GIVEN** somebody in Example Crew, a community of five, has had a play every day from 3 October to 20 November 2026, and on 9 November only PlayerThirteen did
 - **WHEN** PlayerThirteen's recap is worked out
 - **THEN** they have Just Hold On (To All Fighters)
+
+#### Scenario: a flag held up from Phoenix
+- **GIVEN** somebody under PlayerFourteen's flag, of five players, played on each of 20 days, but on the ninth only somebody who only plays Phoenix did, and on the eleventh only PlayerFourteen
+- **WHEN** PlayerFourteen's recap is worked out five weeks later
+- **THEN** they have Not on My Watch, for the eleventh, in a run of 20 days
 
 #### Scenario: a country that isn't a community
 - **GIVEN** PlayerFourteen is in the country community of Peru and in no other, and is the only one there who has passed a D25 that six others tried
