@@ -72,6 +72,7 @@
 
     protected override void OnParametersSet()
     {
+        if (Waits) (_was, _from) = (null, null);
         if (Waits || Value == _was) return;
         _from = Figure.CountOf(Value) == null ? null : Figure.CountOf(_was);
         _was = Value;

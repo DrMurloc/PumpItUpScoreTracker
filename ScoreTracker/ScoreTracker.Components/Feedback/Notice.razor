@@ -2,7 +2,7 @@
 @attribute [Says("The icon and the words say the tone, never the color alone. It leaves when its reason does: only one with RememberAs has an X.")]
 @inject IStringLocalizer L
 
-<div @attributes="More" class="piu-notice" data-tone="@Tone.Sign()" role="@(!Live ? "note" : Tone == Tone.Danger ? "alert" : "status")" data-remember="@RememberAs" hidden="@(RememberAs != null)">
+<div @attributes="More" @key="RememberAs" class="piu-notice" data-tone="@Tone.Sign()" role="@(!Live ? "note" : Tone == Tone.Danger ? "alert" : "status")" data-remember="@RememberAs" hidden="@(RememberAs != null)">
     <svg class="piu-icon" viewBox="0 0 24 24" aria-hidden="true">@IconArt.Of(Picture)</svg>
     <div class="text">
         @if (Title != null)

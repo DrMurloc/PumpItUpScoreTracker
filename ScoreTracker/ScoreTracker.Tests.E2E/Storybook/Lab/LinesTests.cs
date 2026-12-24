@@ -109,6 +109,25 @@ public sealed class LinesTests(StorybookFixture storybook) : LabTest(storybook)
     }
 
     [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task AnotherFoldAndAnotherNoticeUnderTheSameTagAreAsTheyThemselvesWereLeft(Engine engine)
+    {
+        await OpenAsync("LiveLines", engine);
+        await PressFoldAsync("group");
+        await Box("folder-news").GetByRole(AriaRole.Button).ClickAsync();
+        await FolderAsync("S21", open: false, news: false);
+
+        await PressAsync("other-folder");
+        await FolderAsync("S22", open: true, news: true);
+
+        await PressAsync("other-folder");
+        await FolderAsync("S21", open: false, news: false);
+        await TicksAsync(2);
+        await FolderAsync("S21", open: false, news: false);
+    }
+
+    [Theory]
     [Trait("Verifies", "LIB-009")]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
@@ -253,6 +272,14 @@ public sealed class LinesTests(StorybookFixture storybook) : LabTest(storybook)
     {
         await Expect(Box("imports")).ToHaveJSPropertyAsync("open", imports);
         await Expect(Box("what")).ToHaveJSPropertyAsync("open", what);
+    }
+
+    private async Task FolderAsync(string folder, bool open, bool news)
+    {
+        await Expect(Page.Locator("#group > summary")).ToHaveTextAsync($"{folder} Hard");
+        await Expect(Box("group")).ToHaveJSPropertyAsync("open", open);
+        await Expect(Box("folder-news")).ToContainTextAsync($"{folder} has a new chart.");
+        await Expect(Box("folder-news")).ToBeVisibleAsync(new LocatorAssertionsToBeVisibleOptions { Visible = news });
     }
 
     private async Task TicksAsync(int many) =>

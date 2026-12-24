@@ -91,6 +91,28 @@ public sealed class LibraryTests(StorybookFixture storybook)
     [Theory]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
+    public async Task EverySecretOnThePageOfCodeBlockIsShownAndCopied(Engine engine)
+    {
+        var page = await storybook.OpenAsync("/Components/CodeBlock", engine: engine);
+        await Expect(page.Locator(".live[aria-busy]")).ToHaveCountAsync(0);
+        var secrets = page.Locator("#examples .piu-code:has([aria-expanded])");
+        await Expect(secrets).ToHaveCountAsync(4);
+
+        foreach (var secret in await secrets.AllAsync())
+        {
+            var (press, copy) = (secret.Locator("figcaption button").First, secret.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Copy", Exact = true }));
+            await copy.ClickAsync();
+            await Expect(copy).ToHaveAttributeAsync("data-done", "yes");
+
+            var before = await press.InnerTextAsync();
+            await press.ClickAsync();
+            await Expect(press).ToHaveTextAsync(before == "Show" ? "Hide" : "Show");
+        }
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
     public async Task ANoticeThatWasClosedForGoodComesBackInTheStorybookWithAPress(Engine engine)
     {
         var page = await storybook.OpenAsync("/Components/Notice", engine: engine);
