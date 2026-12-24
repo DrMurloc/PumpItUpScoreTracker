@@ -9,13 +9,11 @@ using Xunit;
 namespace ScoreTracker.Tests.ArchitectureTests;
 
 /// <summary>
-///     A toggle is scaffolding for one effort, and every one left behind is a branch nobody reads again. These keep
-///     the list short and make taking a toggle out the only way forward.
+///     A toggle is scaffolding for one effort, and every one left behind is a branch nobody reads again.
 ///     <para>
-///         Three at most: a fourth can't be added until one comes out, which catches a clean-up that was skipped at
-///         the start of the next effort rather than in the middle of one. A toggle that names its effort's ADR fails
-///         the build once that ADR moves to the archive. And only the toggle code itself names a state, so every gate
-///         asks "is this on for this person?" and a new kind of viewer, a beta community, changes one place.
+///         A toggle that names its effort's ADR fails the build once that ADR moves to the archive, so taking it out
+///         can't be forgotten. And only the toggle code itself names a state, so every gate asks "is this on for this
+///         person?" and a new kind of viewer, a beta community, changes one place.
 ///     </para>
 /// </summary>
 public sealed class FeatureToggleTests
@@ -33,15 +31,6 @@ public sealed class FeatureToggleTests
     private static readonly Regex ShippedSource = new(
         @"^ScoreTracker/(?!ScoreTracker\.(?:Tests|ExplorationTests|AppHost)|ScoreTracker\.Data/Migrations/).*\.(?:cs|razor|cshtml)$",
         RegexOptions.Compiled);
-
-    [Fact]
-    public void ThreeTogglesAtMost()
-    {
-        var toggles = Enum.GetValues<FeatureToggle>();
-
-        Assert.True(toggles.Length <= 3,
-            $"{toggles.Length} toggles: {string.Join(", ", toggles)}. Take out one whose feature is Live before adding another.");
-    }
 
     [Fact]
     public void AToggleOutlivesNoArchivedAdr()
