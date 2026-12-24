@@ -250,6 +250,8 @@ html[data-calm] :is(*,*::before,*::after){transition-duration:.01ms!important;an
 .gal-in{position:absolute;left:50%;top:50%;translate:-50% -50%;display:grid;justify-items:center;align-content:center;gap:10px;transform-origin:50% 50%;opacity:0;transition:opacity .25s;font-size:1rem}
 .gal-in>*{max-width:100%}
 .gal-in>:is(.piu-chart,.piu-panel,.piu-loading,.piu-field,.piu-range,.piu-notice,.piu-toast,.piu-boardbox,.piu-rowsbox,.piu-band,.piu-dialog,.piu-stats,.piu-meter,.piu-gauge,.piu-tabs,.piu-head,.piu-pagehead,.piu-sectionhead,.piu-scroll){width:100%}
+.gal-in>[data-drawn]{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.5rem}
+.gal-in>[data-drawn]>.piu-float{grid-column:1/-1}
 [data-ready]>.gal-in{opacity:1}
 .gal-card>b{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:12px 14px 13px;font:600 18px/1.2 var(--font-display)}
 @media(hover:hover){.gal-card:hover{border-color:color-mix(in srgb,var(--mix-primary) 60%,transparent)}}

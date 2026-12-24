@@ -42,5 +42,5 @@
 
     private static RenderFragment Both(string? held) => @<span class="pg-both"><span>Gain <HelpTip Label="Gain" Text="@Gain" data-force="@held" /></span><HelpTip Text="HelpText.Peers" Word="peers" data-force="@held" /></span>;
 
-    internal static readonly RenderFragment Picture = @<div data-drawn style="display:grid;gap:.5rem;justify-items:start"><span style="font:600 1.5rem/1.2 var(--font-display)">Competitive level</span><HelpTip Label="Competitive level" Text="@("The level you play at: the average of your 100 best passes.")" /></div>;
+    internal static readonly RenderFragment Picture = @<div data-drawn><span style="font:600 1.5rem/1.2 var(--font-display);white-space:nowrap">Competitive level</span><HelpTip Label="Competitive level" Text="@("The level you play at: the average of your 100 best passes.")" /></div>;
 }

@@ -91,7 +91,7 @@
             new Setting("data-show", "narrow, wide, docked, undocked", "always", "Only under 700, from 700, under 960 or from 960."))
     ];
 
-    internal static readonly RenderFragment Picture = @<div style="display:grid;gap:10px;padding:10px;border-radius:10px;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--mix-accent) 80%,transparent) 0 1px,transparent 1px 5px) color-mix(in srgb,var(--mix-accent) 22%,transparent)">
+    internal static readonly RenderFragment Picture = @<div style="display:grid;width:100%;gap:10px;padding:10px;border-radius:10px;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--mix-accent) 80%,transparent) 0 1px,transparent 1px 5px) color-mix(in srgb,var(--mix-accent) 22%,transparent)">
         <div style="display:grid;grid-template-columns:minmax(0,1fr) 86px;gap:10px">@Cell<div style="display:grid;gap:10px;align-content:space-between">@Cell@Cell</div></div>
         <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">@Cell@Cell@Cell</div>
     </div>;
