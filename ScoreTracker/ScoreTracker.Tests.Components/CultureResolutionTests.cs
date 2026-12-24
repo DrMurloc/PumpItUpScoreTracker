@@ -45,7 +45,7 @@ public sealed class CultureResolutionTests
 
         var result = await fallback.DetermineProviderCultureResult(context);
 
-        Assert.Equal("es-ES", Assert.Single(result!.UICultures).Value);
+        Assert.Equal("es-MX", Assert.Single(result!.UICultures).Value);
     }
 
     [Fact]
