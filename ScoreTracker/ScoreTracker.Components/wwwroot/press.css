@@ -64,4 +64,7 @@ tr[data-asked] [data-through]>.ask{position:absolute;inset:0 0 auto;min-height:1
 .piu-tabs .piu-count.piu-skel{height:1.25rem;border-radius:var(--round-full)}
 .piu-pagehead .piu-actions>.piu-seg[data-figures]{min-width:min(100%,17.75rem)}
 .piu-tabline>.piu-tabs:has(+:not(.end)){flex:0 1 auto}.piu-tabline>.end{margin-inline-start:auto}
+.piu-btn:not([data-bare])>.piu-pad{margin-inline:-.1875rem .0625rem}
+.piu-btn[data-size=small]:not([data-bare])>.piu-pad{margin-inline:-.25rem 0}
+.piu-btn[data-size=large]:not([data-bare])>.piu-pad{margin-inline:-.0625rem .1875rem}
 .piu-todo{--pressed:var(--todo)}
