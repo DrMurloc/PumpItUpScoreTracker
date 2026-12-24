@@ -37,7 +37,7 @@ else
         {
             <div class="mom-standing" data-testid="mom-standing">
                 <span class="k">@L["Your standing"] · @typeName</span>
-                <span class="place">@MoMText.Ordinal(standing.Place, L) <span class="of">@L["of {0}", standing.Of]</span></span>
+                <span class="place">@PlaceText.Ordinal(standing.Place, L) <span class="of">@L["of {0}", standing.Of]</span></span>
                 <span class="total">@standing.TotalScore.ToString("N0")</span>
                 <span class="sub">@L["{0} charts", standing.ChartsPlayed] · @L["{0} downtime", MoMText.MinutesSeconds(standing.Downtime)] · @(standing.SessionCount > 1 ? L["your best of {0} sessions", standing.SessionCount] : L["your only session this season"])</span>
                 <div class="cta">
@@ -60,7 +60,7 @@ else
                     @if (b.Viewer is { } mine)
                     {
                         <strong>@mine.TotalScore.ToString("N0")</strong>
-                        <span class="sub">@MoMText.Ordinal(mine.Place, L) @L["of {0}", mine.Of]@(mine.SessionCount > 1 ? $" · {L["{0} sessions", mine.SessionCount]}" : string.Empty)</span>
+                        <span class="sub">@PlaceText.Ordinal(mine.Place, L) @L["of {0}", mine.Of]@(mine.SessionCount > 1 ? $" · {L["{0} sessions", mine.SessionCount]}" : string.Empty)</span>
                     }
                     else
                     {
