@@ -98,6 +98,11 @@ public sealed class RecurringJobRunner
     public Task PublishStartPhoenix2LeaderboardImport() =>
         _bus.Publish(new StartLeaderboardImportCommand(MixEnum.Phoenix2));
 
+    public Task PublishFinishSupplementedRollUp() =>
+        Task.WhenAll(
+            _bus.Publish(new FinishSupplementedRollUpCommand(MixEnum.Phoenix)),
+            _bus.Publish(new FinishSupplementedRollUpCommand(MixEnum.Phoenix2)));
+
     public Task PublishTryScheduleMoM() =>
         _bus.Publish(new TryScheduleMoMCommand());
 

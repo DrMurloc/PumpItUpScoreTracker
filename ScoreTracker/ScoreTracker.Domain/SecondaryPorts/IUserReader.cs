@@ -8,6 +8,8 @@ public interface IUserReader
     Task<User?> GetUser(Guid userId, CancellationToken cancellationToken = default);
     Task<IEnumerable<User>> GetUsers(IEnumerable<Guid> userIds, CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<User>> GetPublicUsersWithGameTag(CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<User>> GetUsersByGameTags(IReadOnlyCollection<string> gameTags,
         CancellationToken cancellationToken = default);
 

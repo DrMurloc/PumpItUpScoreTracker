@@ -186,35 +186,65 @@ internal sealed class EFOfficialPlayerIdentityRepository : IOfficialPlayerIdenti
             .ExecuteUpdateAsync(u => u.SetProperty(p => p.Status, status), ct);
     }
 
+    private const int RowsAtOnce = 100;
+
     public async Task<MergeOutcome> MergePlayers(int oldPlayerId, int newPlayerId, CancellationToken ct)
     {
-        await using var database = await _factory.CreateDbContextAsync(ct);
-        await using var transaction = await database.Database.BeginTransactionAsync(ct);
+        MergeOutcome? outcome;
+        do
+        {
+            outcome = await SmallPieces.ThenRest(() => MergeNewestRows(oldPlayerId, newPlayerId, ct), ct);
+        } while (outcome == null);
 
-        var old = await database.Set<OfficialPlayerEntity>().FirstOrDefaultAsync(p => p.Id == oldPlayerId, ct);
-        var target = await database.Set<OfficialPlayerEntity>()
-            .FirstOrDefaultAsync(p => p.Id == newPlayerId, ct);
-        if (target == null || old == null) return MergeOutcome.PlayerGone;
+        return outcome.Value;
+    }
+
+    private async Task<MergeOutcome?> MergeNewestRows(int oldPlayerId, int newPlayerId, CancellationToken ct)
+    {
+        await using var database = await _factory.CreateDbContextAsync(ct);
+        var placements = database.Set<OfficialLeaderboardPlacementEntity>();
+        var last = await placements
+            .Where(p => p.PlayerId == oldPlayerId)
+            .OrderByDescending(p => p.SnapshotId).ThenByDescending(p => p.LeaderboardId)
+            .Select(p => new { p.SnapshotId, p.LeaderboardId })
+            .Skip(RowsAtOnce - 1)
+            .FirstOrDefaultAsync(ct);
+        var piece = last == null
+            ? placements
+            : placements.Where(p => p.SnapshotId > last.SnapshotId ||
+                                    (p.SnapshotId == last.SnapshotId && p.LeaderboardId >= last.LeaderboardId));
+
+        await using var transaction = await database.Database.BeginTransactionAsync(ct);
+        var players = await database.Set<OfficialPlayerEntity>()
+            .Where(p => p.Id == oldPlayerId || p.Id == newPlayerId)
+            .ToDictionaryAsync(p => p.Id, ct);
+        if (!players.TryGetValue(oldPlayerId, out var old) || !players.TryGetValue(newPlayerId, out var target))
+            return MergeOutcome.PlayerGone;
 
         if (old.UserId != null && target.UserId != null && old.UserId != target.UserId)
             return MergeOutcome.DifferentAccounts;
 
-        await database.Set<OfficialLeaderboardPlacementEntity>()
+        await piece
             .Where(p => p.PlayerId == newPlayerId && p.IsSupplemented &&
-                        database.Set<OfficialLeaderboardPlacementEntity>().Any(o =>
+                        placements.Any(o =>
                             o.PlayerId == oldPlayerId && o.SnapshotId == p.SnapshotId &&
                             o.LeaderboardId == p.LeaderboardId && !o.IsSupplemented))
             .ExecuteDeleteAsync(ct);
-
-        await database.Set<OfficialLeaderboardPlacementEntity>()
+        await piece
             .Where(p => p.PlayerId == oldPlayerId &&
-                        database.Set<OfficialLeaderboardPlacementEntity>().Any(n =>
+                        placements.Any(n =>
                             n.PlayerId == newPlayerId && n.SnapshotId == p.SnapshotId &&
                             n.LeaderboardId == p.LeaderboardId))
             .ExecuteDeleteAsync(ct);
-        await database.Set<OfficialLeaderboardPlacementEntity>()
+        await piece
             .Where(p => p.PlayerId == oldPlayerId)
             .ExecuteUpdateAsync(u => u.SetProperty(p => p.PlayerId, newPlayerId), ct);
+
+        if (last != null)
+        {
+            await transaction.CommitAsync(ct);
+            return null;
+        }
 
         await database.Set<OfficialWeeklyHighlightEntity>()
             .Where(h => h.PlayerId == oldPlayerId)

@@ -2,7 +2,7 @@
 
 namespace ScoreTracker.ScoreLedger.Infrastructure.Entities;
 
-internal sealed class PhoenixRecordEntity
+internal sealed class PhoenixRecordEntity : IJudgedRow
 {
     [Key] public Guid Id { get; set; }
     [Required] public Guid UserId { get; set; }

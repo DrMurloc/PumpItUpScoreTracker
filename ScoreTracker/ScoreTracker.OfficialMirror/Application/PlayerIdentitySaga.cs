@@ -16,6 +16,8 @@ internal sealed class PlayerIdentitySaga :
     IRequestHandler<GetRenameProposalsQuery, IReadOnlyList<RenameProposalRecord>>,
     IConsumer<AccountsMergedEvent>
 {
+    private static readonly SemaphoreSlim MergeGate = new(1, 1);
+
     private readonly IBus _bus;
     private readonly IOfficialPlayerIdentityRepository _identity;
     private readonly ILogger _logger;
@@ -35,14 +37,39 @@ internal sealed class PlayerIdentitySaga :
 
     private async Task Merge(int proposalId, string resolution, CancellationToken cancellationToken)
     {
-        var proposal = await _identity.GetProposal(proposalId, cancellationToken);
-        if (proposal is not { Status: ProposalStatuses.Pending, NewPlayerId: { } newPlayerId })
+        await MergeGate.WaitAsync(cancellationToken);
+        try
         {
-            _logger.LogWarning("Rename finding {ProposalId} is not a pending pair; nothing merged", proposalId);
-            return;
+            var proposal = await _identity.GetProposal(proposalId, cancellationToken);
+            if (proposal is { Status: ProposalStatuses.Pending, NewPlayerId: { } newPlayerId })
+                await Merge(proposal, newPlayerId, resolution, cancellationToken);
+            else
+                _logger.LogWarning("Rename finding {ProposalId} is not a pending pair; nothing merged", proposalId);
+        }
+        finally
+        {
+            MergeGate.Release();
+        }
+    }
+
+    private async Task Merge(RenameProposal proposal, int newPlayerId, string resolution,
+        CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("Merging {Old} into {New} (finding {ProposalId})", proposal.OldUsername,
+            proposal.NewUsername, proposal.Id);
+        MergeOutcome outcome;
+        try
+        {
+            outcome = await _identity.MergePlayers(proposal.OldPlayerId, newPlayerId, cancellationToken);
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            _logger.LogError(e,
+                "Merging {Old} into {New} failed; the weeks that moved stay, and finding {ProposalId} still waits",
+                proposal.OldUsername, proposal.NewUsername, proposal.Id);
+            throw;
         }
 
-        var outcome = await _identity.MergePlayers(proposal.OldPlayerId, newPlayerId, cancellationToken);
         if (outcome != MergeOutcome.Merged)
         {
             _logger.LogWarning("Refused to merge {Old} into {New} ({Outcome}); finding {ProposalId} dismissed",

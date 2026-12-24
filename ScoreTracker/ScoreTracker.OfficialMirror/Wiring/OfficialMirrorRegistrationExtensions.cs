@@ -41,7 +41,7 @@ public static class OfficialMirrorRegistrationExtensions
     public static void AddOfficialMirrorConsumers(this IRegistrationConfigurator configurator)
     {
         configurator.AddConsumer<LeaderboardSweepSaga>();
-        configurator.AddConsumer<SupplementRollupSaga>();
+        configurator.AddConsumer<SupplementRollupSaga>(rollUp => rollUp.ConcurrentMessageLimit = 1);
         configurator.AddConsumer<OfficialDigestFeedSaga>();
         configurator.AddConsumer<PlayerIdentitySaga>();
         configurator.AddConsumer<RunOfficialImportConsumer>();

@@ -239,7 +239,7 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
         return result;
     }
 
-    private const int SeenChunk = 500;
+    private const int SeenChunk = 50;
 
     public async Task<IReadOnlySet<int>> GetSeenPlayerIds(MixEnum mix, int beforeSnapshotId, PlacementScope scope,
         IReadOnlyCollection<int> playerIds, CancellationToken ct)
@@ -250,15 +250,16 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
         await using var database = await _factory.CreateDbContextAsync(ct);
         var mixId = MixIds.For(mix);
         foreach (var chunk in playerIds.Chunk(SeenChunk))
-            seen.UnionWith(await Scoped(database.Set<OfficialLeaderboardPlacementEntity>(), scope)
-                .Where(p => chunk.Contains(p.PlayerId) && p.SnapshotId < beforeSnapshotId &&
-                            database.Set<OfficialLeaderboardSnapshotEntity>()
-                                .Any(s => s.Id == p.SnapshotId && s.MixId == mixId && s.CompletedAt != null) &&
-                            database.Set<OfficialLeaderboardEntity>()
-                                .Any(b => b.Id == p.LeaderboardId && b.LeaderboardType == LeaderboardTypes.Chart))
-                .Select(p => p.PlayerId)
-                .Distinct()
-                .ToArrayAsync(ct));
+            seen.UnionWith(await SmallPieces.ThenRest(() =>
+                Scoped(database.Set<OfficialLeaderboardPlacementEntity>(), scope)
+                    .Where(p => chunk.Contains(p.PlayerId) && p.SnapshotId < beforeSnapshotId &&
+                                database.Set<OfficialLeaderboardSnapshotEntity>()
+                                    .Any(s => s.Id == p.SnapshotId && s.MixId == mixId && s.CompletedAt != null) &&
+                                database.Set<OfficialLeaderboardEntity>()
+                                    .Any(b => b.Id == p.LeaderboardId && b.LeaderboardType == LeaderboardTypes.Chart))
+                    .Select(p => p.PlayerId)
+                    .Distinct()
+                    .ToArrayAsync(ct), ct));
         return seen;
     }
 
@@ -283,18 +284,24 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
         foreach (var batch in rows.Chunk(WriteBatch))
         {
             await using var database = await _factory.CreateDbContextAsync(ct);
-            await database.Set<OfficialLeaderboardPlacementEntity>().AddRangeAsync(batch.Select(r =>
-                new OfficialLeaderboardPlacementEntity
-                {
-                    SnapshotId = snapshotId,
-                    LeaderboardId = r.LeaderboardId,
-                    PlayerId = r.PlayerId,
-                    Place = r.Place,
-                    Score = r.Score,
-                    IsSupplemented = r.IsSupplemented
-                }), ct);
-            await database.SaveChangesAsync(ct);
+            await AddPlacements(database, snapshotId, batch, ct);
         }
+    }
+
+    private static async Task AddPlacements(ChartAttemptDbContext database, int snapshotId,
+        IEnumerable<PlacementRow> rows, CancellationToken ct)
+    {
+        await database.Set<OfficialLeaderboardPlacementEntity>().AddRangeAsync(rows.Select(r =>
+            new OfficialLeaderboardPlacementEntity
+            {
+                SnapshotId = snapshotId,
+                LeaderboardId = r.LeaderboardId,
+                PlayerId = r.PlayerId,
+                Place = r.Place,
+                Score = r.Score,
+                IsSupplemented = r.IsSupplemented
+            }), ct);
+        await database.SaveChangesAsync(ct);
     }
 
     private static IQueryable<OfficialLeaderboardPlacementEntity> Scoped(
@@ -333,12 +340,62 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
             .ToArrayAsync(ct);
     }
 
-    public async Task DeleteSupplementedPlacements(int snapshotId, CancellationToken ct)
+    private const int BoardsReadAtOnce = 100;
+
+    public async Task<IReadOnlyList<PlacementRow>> GetPlacementsInPieces(int snapshotId,
+        IReadOnlyCollection<int> leaderboardIds, PlacementScope scope, CancellationToken ct)
+    {
+        var rows = new List<PlacementRow>();
+        foreach (var few in leaderboardIds.Order().Chunk(BoardsReadAtOnce))
+            rows.AddRange(await SmallPieces.ThenRest(() => GetBoardPlacements(snapshotId, few, scope, ct), ct));
+        return rows;
+    }
+
+    private const int RowsSwappedAtOnce = 200;
+
+    public async Task<int> ReplaceSupplemented(int snapshotId, IReadOnlyCollection<PlacementRow> stored,
+        IReadOnlyCollection<PlacementRow> wanted, CancellationToken ct)
+    {
+        var before = stored.Where(r => r.IsSupplemented).ToLookup(r => r.LeaderboardId);
+        var after = wanted.ToLookup(r => r.LeaderboardId);
+        var changed = before.Select(b => b.Key).Union(after.Select(b => b.Key)).Order()
+            .Where(board => !before[board].ToHashSet().SetEquals(after[board].Select(AsStored)))
+            .ToArray();
+        var next = 0;
+        while (next < changed.Length)
+        {
+            var boards = new List<int>();
+            var rows = 0;
+            do
+            {
+                rows += Size(changed[next]);
+                boards.Add(changed[next]);
+                next++;
+            } while (next < changed.Length && rows + Size(changed[next]) <= RowsSwappedAtOnce);
+
+            await SmallPieces.ThenRest(() => SwapSupplemented(snapshotId, boards,
+                boards.SelectMany(board => after[board]), ct), ct);
+        }
+
+        return changed.Length;
+
+        int Size(int board) => before[board].Count() + after[board].Count();
+    }
+
+    private static PlacementRow AsStored(PlacementRow row) =>
+        row with { Score = decimal.Round(row.Score, 2, MidpointRounding.AwayFromZero) };
+
+    private async Task<int> SwapSupplemented(int snapshotId, IReadOnlyCollection<int> boards,
+        IEnumerable<PlacementRow> rows, CancellationToken ct)
     {
         await using var database = await _factory.CreateDbContextAsync(ct);
-        await database.Set<OfficialLeaderboardPlacementEntity>()
-            .Where(p => p.SnapshotId == snapshotId && p.IsSupplemented)
+        await using var transaction = await database.Database.BeginTransactionAsync(ct);
+        var removed = await database.Set<OfficialLeaderboardPlacementEntity>()
+            .Where(p => p.SnapshotId == snapshotId && boards.Contains(p.LeaderboardId) && p.IsSupplemented)
             .ExecuteDeleteAsync(ct);
+        await AddPlacements(database, snapshotId, rows, ct);
+        await transaction.CommitAsync(ct);
+        return removed;
     }
 
     public async Task<(int Players, int Rows)> CountSupplemented(int snapshotId, CancellationToken ct)
@@ -349,16 +406,17 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
         return (await rows.Select(p => p.PlayerId).Distinct().CountAsync(ct), await rows.CountAsync(ct));
     }
 
-    public async Task<bool> AnySupplemented(MixEnum mix, CancellationToken ct)
+    public async Task<bool> AnySupplementedBefore(MixEnum mix, int snapshotId, CancellationToken ct)
     {
         await using var database = await _factory.CreateDbContextAsync(ct);
         var mixId = MixIds.For(mix);
-        return await database.Set<OfficialLeaderboardPlacementEntity>()
-            .Where(p => p.IsSupplemented)
-            .Join(database.Set<OfficialLeaderboardSnapshotEntity>()
-                    .Where(s => s.MixId == mixId && s.CompletedAt != null),
-                p => p.SnapshotId, s => s.Id, (p, _) => p)
-            .AnyAsync(ct);
+        return await database.Set<OfficialLeaderboardSnapshotEntity>()
+            .Where(s => s.MixId == mixId && s.CompletedAt != null && s.Id != snapshotId &&
+                        database.Set<OfficialLeaderboardPlacementEntity>()
+                            .Any(p => p.SnapshotId == s.Id && p.IsSupplemented))
+            .OrderByDescending(s => s.CompletedAt)
+            .Select(s => (int?)s.Id)
+            .FirstOrDefaultAsync(ct) != null;
     }
 
     public async Task WritePopularity(int snapshotId, IReadOnlyCollection<(Guid ChartId, int Place)> rows,

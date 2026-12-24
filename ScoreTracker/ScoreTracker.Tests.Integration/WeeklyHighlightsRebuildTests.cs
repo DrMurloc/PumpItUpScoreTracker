@@ -62,7 +62,8 @@ public sealed class WeeklyHighlightsRebuildTests : IAsyncLifetime
         var user = new User(Guid.NewGuid(), Name.From("Player"), true, Name.From(tag),
             new Uri("https://example.invalid/player.png"), null);
         var scores = new Mock<IScoreReader>();
-        scores.Setup(s => s.GetVerifiedRecordActivity(MixEnum.Phoenix2, It.IsAny<CancellationToken>()))
+        scores.Setup(s => s.GetVerifiedRecordActivity(MixEnum.Phoenix2, It.IsAny<IReadOnlyCollection<Guid>>(),
+                It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { (user.Id, Week2) });
         scores.Setup(s => s.GetVerifiedBests(MixEnum.Phoenix2, It.IsAny<IReadOnlyCollection<Guid>>(),
                 It.IsAny<CancellationToken>()))
@@ -75,7 +76,7 @@ public sealed class WeeklyHighlightsRebuildTests : IAsyncLifetime
         stats.Setup(s => s.GetStats(MixEnum.Phoenix2, It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<PlayerStatsRecord>());
         var users = new Mock<IUserReader>();
-        users.Setup(u => u.GetUsers(It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
+        users.Setup(u => u.GetPublicUsersWithGameTag(It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { user });
         return new SupplementRollupSaga(Snapshots(), Records(), Identity(), scores.Object, stats.Object,
                 users.Object, new MemoryCache(new MemoryCacheOptions()), Clock(),

@@ -64,7 +64,7 @@ public sealed class SupplementedPlacementScopeTests
 
         var placementReads = new[]
         {
-            "GetPlacements", "GetBoardPlacements", "GetPlacementDetails", "GetPlayerTimeline",
+            "GetPlacements", "GetPlacementsInPieces", "GetBoardPlacements", "GetPlacementDetails", "GetPlayerTimeline",
             "GetSeenPlayerIds", "GetBoardFloorHistory",
             "GetChartPlacementsFor", "GetChartScoresIn", "GetChartBoardDepths", "GetChartBoardScoresIn",
             "GetAccountPlacements"
