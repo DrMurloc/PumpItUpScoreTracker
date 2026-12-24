@@ -1,0 +1,20 @@
+@if (Contents.Sections.Count > 1)
+{
+    <div class="of-examples">
+        <h2>Contents</h2>
+        @foreach (var section in Contents.Sections)
+        {
+            <a href="@section.Href" data-to="@section.Id">@section.Title</a>
+        }
+    </div>
+}
+
+@code {
+    [CascadingParameter]
+    private PageContents Contents { get; set; } = null!;
+
+    protected override void OnInitialized()
+    {
+        Contents.Changed += StateHasChanged;
+    }
+}

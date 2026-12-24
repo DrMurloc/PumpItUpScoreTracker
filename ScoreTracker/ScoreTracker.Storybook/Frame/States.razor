@@ -1,0 +1,20 @@
+<figure class="ex states">
+    @if (Title != null)
+    {
+        <figcaption>@Title</figcaption>
+    }
+    <div class="ex-frame">
+        <div class="ex-stage states-row" lang="@Reader.Language" style="@(Min == null ? null : FormattableString.Invariant($"--min:{Min / 16d}rem"))">@ChildContent</div>
+    </div>
+</figure>
+
+@code {
+    [Parameter]
+    public string? Title { get; set; }
+
+    [Parameter]
+    public int? Min { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

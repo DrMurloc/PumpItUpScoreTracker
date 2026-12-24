@@ -1,0 +1,25 @@
+@namespace ScoreTracker.Components
+<svg @attributes="More" class="piu-icon" viewBox="0 0 24 24" data-size="@Size.Name()" data-tone="@Tone.Word()"
+     role="@(Label == null ? null : "img")" aria-label="@Label" aria-hidden="@(Label == null ? "true" : null)">@IconArt.Of(Name)</svg>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    [Says("The idea: `ToDo`, `Download`, `Close`. A page can’t pass a drawing of its own.")]
+    public IconName Name { get; set; }
+
+    [Parameter]
+    [Says("16, 20 or 24 px. They grow with the reader’s text.")]
+    public Size Size { get; set; }
+
+    [Parameter]
+    [Says("`Plain` is the color of the words around it.")]
+    public Tone Tone { get; set; }
+
+    [Parameter]
+    [Says("What a screen reader says for an icon that stands alone. Without one it’s left out, since the words beside it say it already.")]
+    public string? Label { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+}

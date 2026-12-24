@@ -2227,6 +2227,9 @@
   <data name="Completionist Ultra" xml:space="preserve">
     <value>Completista Ultra</value>
   </data>
+  <data name="Components" xml:space="preserve">
+    <value>Componentes</value>
+  </data>
   <data name="Conclusive, but not merged yet" xml:space="preserve">
     <value>Concluyente, pero aún sin fusionar</value>
   </data>

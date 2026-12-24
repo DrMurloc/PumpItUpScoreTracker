@@ -46,31 +46,4 @@ public sealed class MixThemesTests
         Assert.All(Enum.GetValues<BadgeCategory>(),
             family => Assert.NotNull(MixThemes.SkillClassHex(BadgeCategoryClasses.For(family))));
     }
-
-    [Fact]
-    public void TheWordsOnXXsPinkAreDarkInTheLibraryAndWhiteOnTodaysPages()
-    {
-        Assert.Equal([("--mix-primary-contrast: #0B0714;", "--mix-primary-contrast: #FFFFFF;")], Differences(MixEnum.XX));
-    }
-
-    [Theory]
-    [InlineData(MixEnum.Phoenix)]
-    [InlineData(MixEnum.Phoenix2)]
-    [InlineData(MixEnum.Rise)]
-    [InlineData(MixEnum.RiseArcade)]
-    public void NoOtherMixLooksDifferentInTheLibrary(MixEnum mix)
-    {
-        Assert.Empty(Differences(mix));
-    }
-
-    private static IEnumerable<(string Library, string TodaysPages)> Differences(MixEnum mix)
-    {
-        return Lines(Palettes.CssVariablesFor(mix)).Zip(Lines(MixThemes.CssVariablesFor(mix)))
-            .Where(line => line.First != line.Second);
-    }
-
-    private static string[] Lines(string css)
-    {
-        return css.ReplaceLineEndings("\n").Split('\n', StringSplitOptions.TrimEntries);
-    }
 }

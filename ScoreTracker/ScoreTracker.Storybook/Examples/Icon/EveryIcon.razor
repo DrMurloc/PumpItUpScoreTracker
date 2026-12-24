@@ -1,0 +1,15 @@
+<div data-cut>
+    <div class="pg-all">
+        @foreach (var (title, icons) in IconList.Groups)
+        {
+            <h3 class="piu-eyebrow">@title</h3>
+            <div class="pg-icons">
+                @foreach (var icon in icons)
+                {
+                    <div class="pg-icon"><Icon Name="icon.Name" Size="Size.Large" /><span><b translate="no">@icon.Name</b><small>@icon.For</small></span></div>
+                }
+            </div>
+        }
+    </div>
+    <div class="pg-more"><Button Block="true" data-more>Show all @IconList.Groups.Sum(g => g.Icons.Count) icons</Button></div>
+</div>

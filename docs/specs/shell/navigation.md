@@ -24,11 +24,11 @@ stated by the recurring jobs spec (see JOBS-003, JOBS-007).
 ## Requirements
 
 ### Requirement: NAV-001 Desktop widths get the menus, narrower widths the bottom nav
-Every page except the Welcome page (`/Welcome`, also served at `/Login`), `/Privacy` and the error page MUST carry
-the app bar, holding in order the PIU SCORES wordmark linking to `/`, the menus, the search box, the mix pill, and
+Every page except the Welcome page (`/Welcome`, also served at `/Login`), `/Privacy`, the error page and the
+storybook (see STORY-004) MUST carry the app bar, holding in order the PIU SCORES wordmark linking to `/`, the menus, the search box, the mix pill, and
 the avatar menu for a signed-in player or a sign-in link for a visitor, with the menus and the search box shown only
 at the widths the table gives. Below 960 pixels wide the page MUST carry the bottom nav, its More sheet and its
-search sheet in their place. The three pages without the app bar carry no bottom nav either.
+search sheet in their place. The pages without the app bar carry no bottom nav either.
 
 | Viewport width | Menus and search box in the app bar | Bottom nav, More sheet and search sheet |
 |---|---|---|

@@ -933,7 +933,7 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "POPULAR-012")]
-    public void PopularityHighlightsOnlyRenderOnTheUnfilteredChartsView()
+    public async Task PopularityHighlightsOnlyRenderOnTheUnfilteredChartsView()
     {
         var s20 = MakeChart("Papasito", ChartType.Single, 20);
         _mediator.Setup(m => m.Send(It.IsAny<GetOfficialPopularityQuery>(), It.IsAny<CancellationToken>()))
@@ -943,11 +943,11 @@ public sealed class OfficialLeaderboardsHubTests : ComponentTestBase
             .Add(x => x.Charts, new Dictionary<Guid, Chart> { [s20.Id] = s20 }));
         Assert.Contains("Hottest Charts", cut.Markup);
 
-        cut.InvokeAsync(() => cut.Instance.SetFolder((ChartTypeCategory.Single, 20)));
+        await cut.InvokeAsync(() => cut.Instance.SetFolder((ChartTypeCategory.Single, 20)));
         Assert.DoesNotContain("Hottest Charts", cut.Markup);
 
-        cut.InvokeAsync(() => cut.Instance.ClearFolder());
-        cut.FindAll("button").First(b => b.TextContent.Contains("Songs")).Click();
+        await cut.InvokeAsync(() => cut.Instance.ClearFolder());
+        await cut.FindAll("button").First(b => b.TextContent.Contains("Songs")).ClickAsync(new MouseEventArgs());
         Assert.DoesNotContain("Hottest Charts", cut.Markup);
         Assert.DoesNotContain("charts ranked", cut.Markup);
     }
