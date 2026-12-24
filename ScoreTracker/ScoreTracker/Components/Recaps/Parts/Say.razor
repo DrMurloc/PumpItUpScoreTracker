@@ -1,0 +1,51 @@
+@if (_said.EndsLinesWhereMarked)
+{
+    <bdi class="kp">@Words</bdi>
+}
+else
+{
+    @Words
+}
+
+@code {
+    private Said _said = null!;
+
+    [Parameter] [EditorRequired] public string Text { get; set; } = string.Empty;
+
+    [Parameter] public IReadOnlyList<SaidValue> With { get; set; } = Array.Empty<SaidValue>();
+
+    protected override void OnParametersSet()
+    {
+        _said = Recap.Words.Say(Text, With);
+    }
+
+    private RenderFragment Words => __builder =>
+    {
+        foreach (var stretch in _said.Stretches)
+        {
+            if (stretch.IsGold)
+            {
+                <em>@Stretch(stretch)</em>
+            }
+            else
+            {
+                @Stretch(stretch)
+            }
+        }
+    };
+
+    private static RenderFragment Stretch(SaidStretch stretch) => __builder =>
+    {
+        foreach (var piece in stretch.Pieces)
+        {
+            if (piece.Kind == null)
+            {
+                @piece.Text
+            }
+            else
+            {
+                <b class="v p@(piece.Place) v-@(piece.Kind)">@piece.Text</b>
+            }
+        }
+    };
+}

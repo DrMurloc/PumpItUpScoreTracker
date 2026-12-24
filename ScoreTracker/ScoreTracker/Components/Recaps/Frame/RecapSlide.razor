@@ -1,0 +1,17 @@
+<section class="@(IsFirst ? $"s {Name} in" : $"s {Name}")" data-s="@Name" aria-labelledby="t-@Name">
+    @if (HasNameplate)
+    {
+        <Nameplate />
+    }
+    @ChildContent
+</section>
+
+@code {
+    [Parameter] [EditorRequired] public string Name { get; set; } = string.Empty;
+
+    [Parameter] public bool IsFirst { get; set; }
+
+    [Parameter] public bool HasNameplate { get; set; } = true;
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

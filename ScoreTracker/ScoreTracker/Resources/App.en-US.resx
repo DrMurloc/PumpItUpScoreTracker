@@ -1259,6 +1259,9 @@
   <data name="Back to {0}" xml:space="preserve">
     <value>Back to {0}</value>
   </data>
+  <data name="Back to {0}'s page" xml:space="preserve">
+    <value>Back to {0}'s page</value>
+  </data>
   <data name="Backfill" xml:space="preserve">
     <value>Backfill</value>
   </data>
@@ -3722,6 +3725,9 @@
   </data>
   <data name="Good count" xml:space="preserve">
     <value>Good count</value>
+  </data>
+  <data name="Goodbye, Phoenix" xml:space="preserve">
+    <value>Goodbye, Phoenix</value>
   </data>
   <data name="Goods" xml:space="preserve">
     <value>Goods</value>
@@ -6943,6 +6949,9 @@
   <data name="Phoenix 2 runs an electric effect along the bar once the overflow is completely full — the one moment the game admits the hidden life is there." xml:space="preserve">
     <value>Phoenix 2 runs an electric effect along the bar once the overflow is completely full — the one moment the game admits the hidden life is there.</value>
   </data>
+  <data name="Phoenix 2 started you at zero." xml:space="preserve">
+    <value>Phoenix 2 started you at zero.</value>
+  </data>
   <data name="Phoenix 2 · same scores, repriced" xml:space="preserve">
     <value>Phoenix 2 · same scores, repriced</value>
   </data>
@@ -7082,6 +7091,9 @@
   </data>
   <data name="PIU Scores official mirror" xml:space="preserve">
     <value>PIU Scores official mirror</value>
+  </data>
+  <data name="PIU Scores presents" xml:space="preserve">
+    <value>PIU Scores presents</value>
   </data>
   <data name="PIU Scores restarted while your last import was running." xml:space="preserve">
     <value>PIU Scores restarted while your last import was running.</value>
@@ -7404,6 +7416,9 @@
   </data>
   <data name="Presets, level ranges, and filters — new matches draw from a preset." xml:space="preserve">
     <value>Presets, level ranges, and filters — new matches draw from a preset.</value>
+  </data>
+  <data name="Press on" xml:space="preserve">
+    <value>Press on</value>
   </data>
   <data name="Prevalence" xml:space="preserve">
     <value>Prevalence</value>
@@ -12582,6 +12597,9 @@
   <data name="{0} pass in this folder" xml:space="preserve">
     <value>{0} pass in this folder</value>
   </data>
+  <data name="{0} passed charts left behind." xml:space="preserve">
+    <value>{0} passed charts left behind.</value>
+  </data>
   <data name="{0} peers are from the official board, as of {1}." xml:space="preserve">
     <value>{0} peers are from the official board, as of {1}.</value>
   </data>
@@ -12818,6 +12836,12 @@
   </data>
   <data name="{0}'s Scores by {1}" xml:space="preserve">
     <value>{0}'s Scores by {1}</value>
+  </data>
+  <data name="{0}." xml:space="preserve">
+    <value>{0}.</value>
+  </data>
+  <data name="{0}. Your last song on Phoenix: {1}." xml:space="preserve">
+    <value>{0}. Your last song on Phoenix: {1}.</value>
   </data>
   <data name="{0}/s" xml:space="preserve">
     <value>{0}/s</value>

@@ -1,0 +1,133 @@
+<svg class="pad" viewBox="0 0 @Lens.Width @Lens.Height" preserveAspectRatio="none" aria-hidden="true">
+    @Fill(Square(-9, 309), "tile")
+    @Fill(Square(-4, 304), "pit")
+    @foreach (var (key, turn) in Arrows.OrderBy(a => a.Key))
+    {
+        <g class="p" style="--n:@turn">
+            <Halo Points="@Seen.Points(Square(6, 94).Select(s => At(key, s)))" Color="@(key == Middle ? "gold" : "acid")" Reach="@(key == Middle ? 34 : 26)" Strength="@(key == Middle ? .5 : .36)" />
+        </g>
+    }
+    @for (var i = 0; i < Letters.Length; i++)
+    {
+        var key = i;
+        var isLit = Arrows.TryGetValue(key, out var turn);
+        @if (isLit)
+        {
+            <g class="p@(key == Middle ? " c" : "")" style="--n:@turn">
+                @Cap(key, key == Middle ? Golden : Green)
+                @if (key == Middle)
+                {
+                    @foreach (var (words, line) in _lines.Select((words, line) => (words, line)))
+                    {
+                        <PanelText Words="@words" Size="_size" Transform="@PlaceOf(line)" />
+                    }
+                    <g class="f">@Fill(OnTop(key, Corners), "cream")</g>
+                }
+                else
+                {
+                    var (lit, dim) = key < 3 ? ("", "-lo") : ("-lo", "");
+                    <Halo Points="@Seen.Points(ArrowOn(key, PanelShapes.Arrow))" Color="acid" Reach="12" Strength=".34" />
+                    @Fill(ArrowOn(key, PanelShapes.HalfAnArrow), $"acid{lit}")
+                    @Fill(ArrowOn(key, PanelShapes.OtherHalf(PanelShapes.HalfAnArrow)), $"acid{dim}")
+                    @Fill(ArrowOn(key, Inside), $"leaf{lit}")
+                    @Fill(ArrowOn(key, PanelShapes.OtherHalf(Inside)), $"leaf{dim}")
+                    <g class="f">
+                        @Fill(ArrowOn(key, PanelShapes.HalfAnArrow), "acid-pale")
+                        @Fill(ArrowOn(key, PanelShapes.OtherHalf(PanelShapes.HalfAnArrow)), "acid-pale")
+                    </g>
+                }
+            </g>
+        }
+        else
+        {
+            @Cap(key, Dark)
+            @if (key == Above)
+            {
+                @foreach (var (top, order, color) in new[] { (14, 0, "gold-hi"), (48, 1, "gold") })
+                {
+                    <polygon points="@Seen.Points(OnTop(key, PanelShapes.Chevron(top).Select(s => new Spot(s.X - 100, s.Y + 4))))" fill="var(--@color)" class="ch" style="--n:@order" />
+                }
+            }
+            else
+            {
+                <PanelText Words="@Letters[key].ToString()" Size="36" Transform="@Seen.LyingAt(At(key, new Spot(49, 58, Raised)), 1)" Color="steel" />
+            }
+        }
+    }
+</svg>
+
+@code {
+    private const string Letters = "QWEASDZXC";
+    private const int Above = 1;
+    private const int Middle = 4;
+    private const int Raised = 30;
+
+    private static readonly Lens Seen = new(raisedBy: Raised);
+    private static readonly IReadOnlyDictionary<int, int> Arrows = new Dictionary<int, int> { [6] = 0, [0] = 1, [2] = 2, [8] = 3, [4] = 4 };
+    private static readonly IReadOnlyList<Spot> Corners = PanelShapes.Octagon(0, 7);
+    private static readonly IReadOnlyList<Spot> Inside = PanelShapes.HalfAnArrowInside(8);
+    private static readonly KeyColors Golden = new("bronze", "gold-deep", "gold", "gold-hi");
+    private static readonly KeyColors Green = new("leaf-lo", "leaf", "well", "leaf");
+    private static readonly KeyColors Dark = new("pit", "well", "quiet", "tile");
+
+    private IReadOnlyList<string> _lines = Array.Empty<string>();
+    private double _size;
+
+    [Parameter] [EditorRequired] public string Text { get; set; } = string.Empty;
+
+    protected override void OnParametersSet()
+    {
+        _lines = TitleFace.InOneLineOrTwo(Recap.Words.Say(Text).ToString(), SizeOf);
+        _size = SizeOf(_lines);
+    }
+
+    private static double SizeOf(IReadOnlyList<string> lines)
+    {
+        return Math.Min(lines.Count > 1 ? 22 : 32, 72 / (lines.Max(TitleFace.WidthOf) / 100 * 1.07));
+    }
+
+    private string PlaceOf(int line)
+    {
+        var foot = 47 + _size * .47 + (line - (_lines.Count - 1) / 2d) * _size * 1.2;
+        return Seen.LyingAt(At(Middle, new Spot(49, foot, Raised)), 1.3);
+    }
+
+    private static Spot At(int key, Spot spot)
+    {
+        return spot with { X = spot.X + key % 3 * 100, Y = spot.Y + key / 3 * 100 };
+    }
+
+    private static IEnumerable<Spot> OnTop(int key, IEnumerable<Spot> shape)
+    {
+        return shape.Select(s => At(key, new Spot(50 + (s.X - 50) * .84, 46 + (s.Y - 50) * .84, Raised)));
+    }
+
+    private static IEnumerable<Spot> ArrowOn(int key, IEnumerable<Spot> shape)
+    {
+        return OnTop(key, shape.Select(s => new Spot(12 + s.X * .76, 12 + s.Y * .76))
+            .Select(s => new Spot(key % 3 == 0 ? s.X : 100 - s.X, key > 5 ? 100 - s.Y : s.Y)));
+    }
+
+    private static Spot[] Square(double from, double to)
+    {
+        return [new(from, from), new(to, from), new(to, to), new(from, to)];
+    }
+
+    private static RenderFragment Cap(int key, KeyColors colors)
+    {
+        return @<text>
+            @Fill([At(key, new Spot(3, 6)), At(key, new Spot(3, 97)), .. OnTop(key, [new(0, 94), new(0, 6)])], colors.Side)
+            @Fill([At(key, new Spot(97, 6)), At(key, new Spot(97, 97)), .. OnTop(key, [new(100, 94), new(100, 6)])], colors.Side)
+            @Fill([At(key, new Spot(5, 99)), At(key, new Spot(95, 99)), .. OnTop(key, [new(94, 100), new(6, 100)])], colors.Front)
+            @Fill(OnTop(key, Corners), colors.Rim)
+            @Fill(OnTop(key, Corners.Select(s => new Spot(50 + (s.X - 50) * .93, 48.5 + (s.Y - 50) * .91))), colors.Face)
+        </text>;
+    }
+
+    private static RenderFragment Fill(IEnumerable<Spot> shape, string color)
+    {
+        return @<polygon points="@Seen.Points(shape)" fill="var(--@color)" />;
+    }
+
+    private sealed record KeyColors(string Side, string Front, string Face, string Rim);
+}

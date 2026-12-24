@@ -1252,6 +1252,9 @@
   <data name="Back to {0}" xml:space="preserve">
     <value>Voltar para {0}</value>
   </data>
+  <data name="Back to {0}'s page" xml:space="preserve">
+    <value>Voltar para a página de {0}</value>
+  </data>
   <data name="Backfill" xml:space="preserve">
     <value>Retroativo</value>
   </data>
@@ -3705,6 +3708,9 @@
   </data>
   <data name="Good count" xml:space="preserve">
     <value>Quantidade de Goods</value>
+  </data>
+  <data name="Goodbye, Phoenix" xml:space="preserve">
+    <value>Adeus, Phoenix</value>
   </data>
   <data name="Goods" xml:space="preserve">
     <value>Goods</value>
@@ -6910,6 +6916,9 @@
   <data name="Phoenix 2 runs an electric effect along the bar once the overflow is completely full — the one moment the game admits the hidden life is there." xml:space="preserve">
     <value>O Phoenix 2 passa um efeito elétrico pela barra quando o transbordo fica completamente cheio: o único momento em que o jogo admite que aquela vida escondida existe.</value>
   </data>
+  <data name="Phoenix 2 started you at zero." xml:space="preserve">
+    <value>O Phoenix 2 zerou tudo.</value>
+  </data>
   <data name="Phoenix 2 · same scores, repriced" xml:space="preserve">
     <value>Phoenix 2 · as mesmas pontuações, revalorizadas</value>
   </data>
@@ -7047,6 +7056,9 @@
   </data>
   <data name="PIU Scores official mirror" xml:space="preserve">
     <value>espelho oficial do PIU Scores</value>
+  </data>
+  <data name="PIU Scores presents" xml:space="preserve">
+    <value>PIU Scores apresenta</value>
   </data>
   <data name="PIU Scores restarted while your last import was running." xml:space="preserve">
     <value>O PIU Scores reiniciou enquanto sua última importação estava em execução.</value>
@@ -7368,6 +7380,9 @@
   </data>
   <data name="Presets, level ranges, and filters — new matches draw from a preset." xml:space="preserve">
     <value>Presets, intervalos de níveis e filtros — o sorteio de cada nova partida usa um preset.</value>
+  </data>
+  <data name="Press on" xml:space="preserve">
+    <value>Aperta o passo</value>
   </data>
   <data name="Prevalence" xml:space="preserve">
     <value>Prevalência</value>
@@ -12514,6 +12529,9 @@
   <data name="{0} pass in this folder" xml:space="preserve">
     <value>{0} passe neste folder</value>
   </data>
+  <data name="{0} passed charts left behind." xml:space="preserve">
+    <value>{0} charts com pass ficaram para trás.</value>
+  </data>
   <data name="{0} peers are from the official board, as of {1}." xml:space="preserve">
     <value>{0} pares são do ranking oficial, em {1}.</value>
   </data>
@@ -12750,6 +12768,12 @@
   </data>
   <data name="{0}'s Scores by {1}" xml:space="preserve">
     <value>Pontuações de {0} por {1}</value>
+  </data>
+  <data name="{0}." xml:space="preserve">
+    <value>{0}.</value>
+  </data>
+  <data name="{0}. Your last song on Phoenix: {1}." xml:space="preserve">
+    <value>{0}. Sua última música no Phoenix: {1}.</value>
   </data>
   <data name="{0}/s" xml:space="preserve">
     <value>{0}/s</value>

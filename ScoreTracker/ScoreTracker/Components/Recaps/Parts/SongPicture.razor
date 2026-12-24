@@ -1,0 +1,55 @@
+@using System.Text.RegularExpressions
+<span class="pic">
+    @if (Of.Song.ImagePath.OriginalString.Length > 0)
+    {
+        <Picture Address="Of.Song.ImagePath" Alt="@Name" />
+    }
+    else
+    {
+        <span class="nopic" style="--z:@Invariant($"{NameSize:0.0}")">
+            <svg viewBox="0 0 100 100" aria-hidden="true"><path d="@PanelShapes.ArrowPath" /></svg>
+            <b>@RecapWords.LongWordsMayBreak(Name)</b>
+        </span>
+    }
+</span>
+
+@code {
+    private const double Biggest = 22;
+    private const double Smallest = 5;
+
+    [Parameter] [EditorRequired] public Chart Of { get; set; } = null!;
+
+    [Parameter] public (double Width, double Height) RoomForTheName { get; set; } = (88, 46);
+
+    private string Name => RecapWords.SongOf(Of);
+
+    private double NameSize
+    {
+        get
+        {
+            var words = Regex.Split(RecapWords.LongWordsMayBreak(Name), @"[\s\u00ad]+").Where(w => w.Length > 0)
+                .Select(w => TitleFace.WidthOf(w) / 100 + .14).ToArray();
+            var size = Biggest;
+            while (size > Smallest && !Fits(words, size)) size -= .5;
+            return size;
+        }
+    }
+
+    private bool Fits(IReadOnlyCollection<double> words, double size)
+    {
+        var lines = 1;
+        var used = 0d;
+        foreach (var width in words.Select(w => w * size))
+        {
+            if (used > 0 && used + width > RoomForTheName.Width)
+            {
+                lines++;
+                used = 0;
+            }
+
+            used += width;
+        }
+
+        return words.Max() * size <= RoomForTheName.Width && lines * size * .94 <= RoomForTheName.Height;
+    }
+}
