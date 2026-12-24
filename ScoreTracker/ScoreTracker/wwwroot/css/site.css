@@ -8889,7 +8889,7 @@ button.chart-card-art {
 
 .lb-stickers {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
     gap: 8px;
 }
 
@@ -9625,6 +9625,11 @@ a.cmp-tile:hover { background: color-mix(in srgb, var(--mix-surface-muted) 82%, 
         display: block;
         padding: 6px 0 3px 31px;
         box-sizing: border-box;
+    }
+
+    .lb-stickers .tier-chart-card-corner {
+        padding-inline: 3px;
+        font-size: 10.5px;
     }
 }
 
