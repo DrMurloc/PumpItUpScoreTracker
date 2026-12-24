@@ -1,0 +1,13 @@
+@namespace ScoreTracker.Components
+@attribute [Says("A row of buttons that wraps, with the site’s one gap between them.")]
+
+<div @attributes="More" class="piu-actions">@ChildContent</div>
+
+@code {
+    [Parameter]
+    [Says("Buttons, least important first.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+}

@@ -1,0 +1,150 @@
+using ScoreTracker.Components;
+
+namespace ScoreTracker.Storybook.Examples.Icon;
+
+internal sealed record IconUse(IconName Name, string For);
+
+internal static class IconList
+{
+    public static readonly IReadOnlyList<(string Title, IReadOnlyList<IconUse> Icons)> Groups =
+    [
+        ("Do something",
+        [
+            new(IconName.Add, "A score, or one more in a list"),
+            new(IconName.Less, "One fewer"),
+            new(IconName.Edit, "Change what’s there"),
+            new(IconName.Save, "Keep what you changed"),
+            new(IconName.Copy, "A link, a key, an ID"),
+            new(IconName.Share, "Send a page or a picture"),
+            new(IconName.Download, "Take it with you as a file"),
+            new(IconName.Upload, "Import scores, send a file"),
+            new(IconName.Delete, "Gone for good"),
+            new(IconName.Undo, "Put it back"),
+            new(IconName.Search, "Find a chart or a player"),
+            new(IconName.Filter, "Show fewer"),
+            new(IconName.Sort, "Another order"),
+            new(IconName.Settings, "How this part is set up"),
+            new(IconName.Shuffle, "Draw again"),
+            new(IconName.Refresh, "Load it again, tries it took"),
+            new(IconName.Restart, "Start over"),
+            new(IconName.Swap, "Trade the two sides"),
+            new(IconName.Photo, "Add a picture"),
+            new(IconName.Link, "An address to send"),
+            new(IconName.Unlink, "Take it apart again"),
+            new(IconName.Protect, "Safe from a veto, moderating"),
+            new(IconName.Veto, "Vetoed, or not in this mix")
+        ]),
+        ("Find your way",
+        [
+            new(IconName.Back, "The page before"),
+            new(IconName.On, "All of it"),
+            new(IconName.Previous, "One back"),
+            new(IconName.Next, "One on, a row that opens"),
+            new(IconName.Expand, "Shows what’s folded"),
+            new(IconName.Collapse, "Folds it again"),
+            new(IconName.Close, "Closes it, clears a box"),
+            new(IconName.More, "What else you can do"),
+            new(IconName.NewTab, "Leaves the site"),
+            new(IconName.Up, "Smallest first"),
+            new(IconName.Down, "Largest first"),
+            new(IconName.Drag, "Take hold and move it"),
+            new(IconName.Size, "How big a widget is"),
+            new(IconName.FullScreen, "For a screen on a wall"),
+            new(IconName.ExitFullScreen, "Back to the page")
+        ]),
+        ("The site’s pages",
+        [
+            new(IconName.Home, "Your home page"),
+            new(IconName.Charts, "Every chart"),
+            new(IconName.TierLists, "How hard a folder’s charts are"),
+            new(IconName.WeeklyCharts, "The week’s boards"),
+            new(IconName.Pumbility, "Your top 50, and what counts"),
+            new(IconName.Titles, "Those you have, those to get"),
+            new(IconName.Sessions, "What you played, an older mix"),
+            new(IconName.Recap, "Your year, looked back on"),
+            new(IconName.Rankings, "The top of the official boards"),
+            new(IconName.Players, "Look someone up"),
+            new(IconName.Rivals, "Those you follow"),
+            new(IconName.Communities, "Players who belong together"),
+            new(IconName.ThisWeek, "What’s new on the boards"),
+            new(IconName.Popularity, "What gets played, what it rates"),
+            new(IconName.WhatItTakes, "What a place takes"),
+            new(IconName.MixChanges, "What changed between mixes"),
+            new(IconName.Compete, "A full board, a winner"),
+            new(IconName.MarchOfMurlocs, "A season and its sessions"),
+            new(IconName.Event, "A tournament, a date"),
+            new(IconName.Randomizer, "Draw charts"),
+            new(IconName.Calculator, "What a score is worth"),
+            new(IconName.LifeBar, "The life bar: its calculator, and a run it ended"),
+            new(IconName.Tools, "All the calculators"),
+            new(IconName.CommunityTools, "Tools other players made"),
+            new(IconName.Rules, "How it works"),
+            new(IconName.Account, "Your account"),
+            new(IconName.SignIn, "Into your account"),
+            new(IconName.SignOut, "Out of your account"),
+            new(IconName.Privacy, "The privacy policy")
+        ]),
+        ("On a chart and a play",
+        [
+            new(IconName.ToDo, "On your To Do list"),
+            new(IconName.Favorite, "One you love"),
+            new(IconName.Top50, "In your top 50"),
+            new(IconName.Hardmode, "In your Hardmode fifty"),
+            new(IconName.First, "Among your first in a folder"),
+            new(IconName.Folder, "A folder, one nearly done"),
+            new(IconName.OfficialPlace, "Estimated official place"),
+            new(IconName.Graph, "How everyone scored"),
+            new(IconName.Watch, "The video"),
+            new(IconName.WalkedOff, "A run somebody walked off"),
+            new(IconName.StagePass, "A run a Stage Pass ended"),
+            new(IconName.Music, "A song without its picture"),
+            new(IconName.Helpful, "A comment that helped"),
+            new(IconName.Suggest, "Charts picked for you"),
+            new(IconName.Progress, "Your progress, a level gained")
+        ]),
+        ("How it is",
+        [
+            new(IconName.Done, "Saved, picked"),
+            new(IconName.Good, "It worked"),
+            new(IconName.NotYet, "A step still to do"),
+            new(IconName.Careful, "Look before you go on"),
+            new(IconName.Wrong, "It didn’t work"),
+            new(IconName.Info, "More about it"),
+            new(IconName.Private, "Only you can see it, kept safe"),
+            new(IconName.Visible, "Hidden, or shown"),
+            new(IconName.Pin, "Stays on top"),
+            new(IconName.Official, "A name from the official boards"),
+            new(IconName.Live, "Happening now"),
+            new(IconName.Timer, "Rest between charts"),
+            new(IconName.Waiting, "Hasn’t started yet"),
+            new(IconName.Paused, "The page went to sleep"),
+            new(IconName.Offline, "No connection"),
+            new(IconName.ThisDevice, "Kept on this device only"),
+            new(IconName.NotBuilt, "Not built yet")
+        ]),
+        ("How a list looks",
+        [
+            new(IconName.Comfortable, "Cards with room"),
+            new(IconName.Compact, "Small tiles"),
+            new(IconName.Table, "One row each")
+        ]),
+        ("Other people’s marks",
+        [
+            new(IconName.Discord, "Sign in, the server, the bot"),
+            new(IconName.Google, "Sign in"),
+            new(IconName.Facebook, "Sign in"),
+            new(IconName.GitHub, "Where the site’s code is"),
+            new(IconName.Game, "Your PIUGAME account")
+        ]),
+        ("For makers and admins",
+        [
+            new(IconName.Code, "The API, a widget’s schema"),
+            new(IconName.Key, "An API key"),
+            new(IconName.Bot, "The Discord bot"),
+            new(IconName.Review, "Waiting to be checked"),
+            new(IconName.Admin, "Only admins see it"),
+            new(IconName.Translate, "Translations"),
+            new(IconName.Merge, "Two accounts into one")
+        ])
+    ];
+}

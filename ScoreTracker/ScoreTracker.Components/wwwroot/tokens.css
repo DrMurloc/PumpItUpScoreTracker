@@ -1,0 +1,77 @@
+@font-face{font-family:'Barlow Condensed';font-weight:500;font-display:swap;src:url('fonts/barlow-condensed-500.woff2') format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:600;font-display:swap;src:url('fonts/barlow-condensed-600.woff2') format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-weight:700;font-display:swap;src:url('fonts/barlow-condensed-700.woff2') format('woff2')}
+
+:root{
+  --font-display:'Barlow Condensed','Malgun Gothic','Yu Gothic UI','Apple SD Gothic Neo','Hiragino Sans',sans-serif;
+  --font-body:Roboto,Helvetica,Arial,sans-serif;
+  --font-code:ui-monospace,'Cascadia Mono','SF Mono',Menlo,Consolas,monospace;
+  --type-micro:.6875rem;
+  --type-small:.75rem;
+  --type-note:.8125rem;
+  --type-dense:.875rem;
+  --type-body:1rem;
+  --type-lead:1.125rem;
+  --type-title:1.375rem;
+  --type-head:1.75rem;
+  --type-page:2.5rem;
+  --type-hero:3.625rem;
+
+  --space-05:2px;
+  --space-1:4px;
+  --space-15:6px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-6:24px;
+  --space-8:32px;
+  --space-12:48px;
+
+  --round-1:4px;
+  --round-2:6px;
+  --round-3:10px;
+  --round-full:999px;
+
+  --control-small:2rem;
+  --control:2.5rem;
+  --control-large:3rem;
+  --touch:44px;
+
+  --shadow-raised:0 4px 14px -4px rgba(0,0,0,.55);
+  --shadow-float:0 18px 50px -14px rgba(0,0,0,.85),0 2px 10px rgba(0,0,0,.4);
+
+  --fast:.12s;
+  --base:.22s;
+  --slow:.42s;
+  --light:1s;
+  --ease:cubic-bezier(.2,.8,.2,1);
+
+  --layer-raised:1;
+  --layer-sticky:10;
+  --layer-dock:20;
+  --layer-bar:30;
+}
+
+@media (prefers-reduced-motion:reduce){:root{--fast:.01ms;--base:.01ms;--slow:.01ms}}
+
+:root,[data-mix]{
+  --line:color-mix(in srgb,var(--mix-ink) 11%,transparent);
+  --line-strong:color-mix(in srgb,var(--mix-ink) 24%,transparent);
+  --field-edge:color-mix(in srgb,var(--mix-ink) 42%,transparent);
+  --fill-1:color-mix(in srgb,var(--mix-ink) 5%,transparent);
+  --fill-2:color-mix(in srgb,var(--mix-ink) 9%,transparent);
+  --fill-3:color-mix(in srgb,var(--mix-ink) 16%,transparent);
+  --on:color-mix(in srgb,var(--mix-primary) 15%,transparent);
+  --on-line:color-mix(in srgb,var(--mix-primary) 58%,transparent);
+  --ring:var(--mix-primary);
+  --press:color-mix(in srgb,var(--mix-primary) 20%,transparent);
+  --ink-on-tint:color-mix(in srgb,var(--mix-ink-muted) 70%,var(--mix-ink));
+  --scrim:color-mix(in srgb,var(--mix-bg) 40%,rgba(0,0,0,.7));
+  --chip-back:color-mix(in srgb,var(--mix-bg) 84%,transparent);
+}
+
+[data-mix=phoenix2]{--page:radial-gradient(1200px 700px at 70% -15%,color-mix(in srgb,var(--mix-primary) 10%,transparent),transparent 58%),radial-gradient(1000px 800px at 15% 115%,color-mix(in srgb,var(--mix-secondary) 7%,transparent),transparent 60%),var(--mix-bg)}
+[data-mix=phoenix]{--page:radial-gradient(1200px 700px at 85% -10%,color-mix(in srgb,var(--mix-secondary) 10%,transparent),transparent 58%),radial-gradient(1000px 800px at 10% 110%,color-mix(in srgb,var(--mix-primary) 7%,transparent),transparent 60%),var(--mix-bg)}
+[data-mix=xx]{--page:radial-gradient(1200px 700px at 80% -10%,color-mix(in srgb,var(--mix-primary) 10%,transparent),transparent 58%),radial-gradient(1000px 800px at 5% 105%,color-mix(in srgb,var(--mix-secondary) 7%,transparent),transparent 60%),var(--mix-bg)}
+[data-mix=rise]{--page:radial-gradient(1200px 700px at 75% -15%,color-mix(in srgb,var(--mix-primary) 10%,transparent),transparent 58%),radial-gradient(1000px 800px at 10% 115%,color-mix(in srgb,var(--mix-secondary) 7%,transparent),transparent 60%),var(--mix-bg)}
+[data-mix=rise-arcade]{--page:radial-gradient(1200px 700px at 70% -15%,color-mix(in srgb,var(--mix-primary) 10%,transparent),transparent 58%),radial-gradient(1000px 800px at 15% 115%,color-mix(in srgb,var(--mix-accent) 7%,transparent),transparent 60%),var(--mix-bg)}

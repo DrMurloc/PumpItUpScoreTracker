@@ -265,6 +265,46 @@ public static class Palettes
             [MixEnum.RiseArcade] = new[] { "#4A6E7A", "#5D93A6", "#5AC5DE", "#8CD9EA", "#BDEAF3", "#E8F8FC" }
         };
 
+    private static readonly IReadOnlyDictionary<MixEnum, string[]> ReadableHues =
+        new Dictionary<MixEnum, string[]>
+        {
+            [MixEnum.XX] = new[] { "#8C7890", "#9E6FA1" },
+            [MixEnum.Phoenix] = new[] { "#798796" },
+            [MixEnum.Phoenix2] = new[] { "#738C77" },
+            [MixEnum.Rise] = new[] { "#91845C" },
+            [MixEnum.RiseArcade] = new[] { "#688690" }
+        };
+
+    private static readonly IReadOnlyDictionary<string, string> LibraryColors =
+        new Dictionary<string, string>
+        {
+            ["ok"] = MixPalette.Success,
+            ["info"] = "#6DB6FF",
+            ["warn"] = MixPalette.Warning,
+            ["warn-ink"] = MixPalette.WarningContrast,
+            ["warn-over"] = "#FFD468",
+            ["warn-press"] = "#FFE5A3",
+            ["danger"] = "#FF8A80",
+            ["danger-fill"] = MixPalette.Error,
+            ["danger-ink"] = "#FFFFFF",
+            ["danger-over"] = "#DB2F2F",
+            ["danger-press"] = "#A51515",
+            ["white"] = "#FFFFFF",
+            ["todo"] = "#3299FF",
+            ["harder"] = "#FB8C00",
+            ["easier"] = "#26C0D3",
+            ["you"] = "#4BB8FF",
+            ["rival"] = "#FF3B5C",
+            ["community"] = "#43DC86",
+            ["mono-1"] = "#42A5F5",
+            ["mono-2"] = "#FB8C00",
+            ["mono-3"] = "#00ACC1",
+            ["mono-4"] = "#FF7BAC",
+            ["mono-5"] = "#FDD835",
+            ["mono-6"] = "#B18CFF",
+            ["brand-facebook"] = "#1877F2"
+        };
+
     public static string ClassicHex(int rung) =>
         ClassicRampColors[Math.Clamp(rung, 0, ClassicRampColors.Length - 1)];
 
@@ -365,9 +405,58 @@ public static class Palettes
     public static string SeriesHex(int index) =>
         SeriesPalette[((index % SeriesPalette.Length) + SeriesPalette.Length) % SeriesPalette.Length];
 
-    public static string CssVariablesFor(MixEnum mix) => CssVariablesFor(mix, PaletteFor(mix));
-
     public static string CssVariablesFor(MixEnum mix, MixPalette palette)
+    {
+        var hues = HueRampColors.TryGetValue(mix, out var found) ? found : HueRampColors[MixEnum.Phoenix];
+        return $@":root {{
+{MixColors(palette)}
+{SharedColors() + "\n" + Hues(hues)}
+{StepChartColors()}
+}}";
+    }
+
+    private static readonly Lazy<string> ForTheLibrary = new(() =>
+        $":root {{\n{SharedColors()}\n{StepChartColors()}\n{Lines(LibraryColors)}\n}}\n" + string.Join("\n", ThemedMixes.Select(mix =>
+            $"[data-mix={SlugFor(mix)}] {{\n{MixColors(PaletteFor(mix))}\n{Hues(ReadableHues[mix].Concat(HueRampColors[mix].Skip(ReadableHues[mix].Length)))}\n}}")));
+
+    public static string LibraryVariables => ForTheLibrary.Value.ReplaceLineEndings("\n");
+
+    public static string SlugFor(MixEnum mix) => mix switch
+    {
+        MixEnum.XX => "xx",
+        MixEnum.Phoenix2 => "phoenix2",
+        MixEnum.Rise => "rise",
+        MixEnum.RiseArcade => "rise-arcade",
+        _ => "phoenix"
+    };
+
+    private static string MixColors(MixPalette palette) => $@"    --mix-bg: {palette.Background};
+    --mix-surface: {palette.Surface};
+    --mix-surface-muted: {palette.SurfaceMuted};
+    --mix-nav: {palette.Nav};
+    --mix-primary: {palette.Primary};
+    --mix-primary-contrast: {palette.PrimaryContrast};
+    --mix-secondary: {palette.Secondary};
+    --mix-accent: {palette.Accent};
+    --mix-ink: {palette.Ink};
+    --mix-ink-muted: {palette.InkMuted};
+    --mix-glow: {palette.Glow};
+    --chart-singles: {palette.ChartSingles};
+    --chart-doubles: {palette.ChartDoubles};
+    --rarity-common: {palette.Rarity.Common};
+    --rarity-silver: {palette.Rarity.Silver};
+    --rarity-emerald: {palette.Rarity.Emerald};
+    --rarity-gold: {palette.Rarity.Gold};
+    --rarity-sapphire: {palette.Rarity.Sapphire};
+    --rarity-prism: {palette.Rarity.Prism};";
+
+    private static string Hues(IEnumerable<string> ramp) =>
+        string.Join("\n", ramp.Select((hex, i) => $"    --hue-{i + 1}: {hex};"));
+
+    private static string Lines(IReadOnlyDictionary<string, string> colors) =>
+        string.Join("\n", colors.Select(color => $"    --{color.Key}: {color.Value};"));
+
+    private static string SharedColors()
     {
         var difficulty = string.Join("\n", DifficultyColors.Select(kv =>
             $"    --diff-{ThemeScales.DifficultySlug(kv.Key)}: {kv.Value};"));
@@ -402,44 +491,8 @@ public static class Palettes
                    $"    --life-overflow: {LifeOverflowHex};\n" +
                    $"    --life-danger: {JudgmentColors[Judgment.Miss]};";
         var speed = string.Join("\n", SpeedBandColors.Select((hex, i) => $"    --speed-{i + 1}: {hex};"));
-        var hueRamp = HueRampColors.TryGetValue(mix, out var hue) ? hue : HueRampColors[MixEnum.Phoenix];
-        var scoreLadders = string.Join("\n", ClassicRampColors.Select((hex, i) => $"    --classic-{i + 1}: {hex};"))
-                           + "\n" + string.Join("\n", hueRamp.Select((hex, i) => $"    --hue-{i + 1}: {hex};"));
-        var stepChart =
-            $"    --panel-upper: {StepPanelUpperHex};\n" +
-            $"    --panel-lower: {StepPanelLowerHex};\n" +
-            $"    --panel-center: {StepPanelCenterHex};\n" +
-            $"    --foot-l: {StepFootLeftHex};\n" +
-            $"    --foot-r: {StepFootRightHex};\n" +
-            $"    --quant-4: {StepQuant4Hex};\n" +
-            $"    --quant-8: {StepQuant8Hex};\n" +
-            $"    --quant-12: {StepQuant12Hex};\n" +
-            $"    --quant-16: {StepQuant16Hex};\n" +
-            $"    --quant-other: {StepQuantOtherHex};\n" +
-            $"    --step-pass: {StepPassPinHex};\n" +
-            $"    --step-walkoff: {StepWalkOffHex};\n" +
-            $"    --step-you: {StepYouHex};";
-        return $@":root {{
-    --mix-bg: {palette.Background};
-    --mix-surface: {palette.Surface};
-    --mix-surface-muted: {palette.SurfaceMuted};
-    --mix-nav: {palette.Nav};
-    --mix-primary: {palette.Primary};
-    --mix-primary-contrast: {palette.PrimaryContrast};
-    --mix-secondary: {palette.Secondary};
-    --mix-accent: {palette.Accent};
-    --mix-ink: {palette.Ink};
-    --mix-ink-muted: {palette.InkMuted};
-    --mix-glow: {palette.Glow};
-    --chart-singles: {palette.ChartSingles};
-    --chart-doubles: {palette.ChartDoubles};
-    --rarity-common: {palette.Rarity.Common};
-    --rarity-silver: {palette.Rarity.Silver};
-    --rarity-emerald: {palette.Rarity.Emerald};
-    --rarity-gold: {palette.Rarity.Gold};
-    --rarity-sapphire: {palette.Rarity.Sapphire};
-    --rarity-prism: {palette.Rarity.Prism};
-{difficulty}
+        var classic = string.Join("\n", ClassicRampColors.Select((hex, i) => $"    --classic-{i + 1}: {hex};"));
+        return $@"{difficulty}
 {plates}
 {archetypes}
 {badgeCategories}
@@ -450,9 +503,24 @@ public static class Palettes
 {judgments}
 {life}
 {speed}
-{scoreLadders}
-{stepChart}
-}}";
+{classic}";
+    }
+
+    private static string StepChartColors()
+    {
+        return $"    --panel-upper: {StepPanelUpperHex};\n" +
+               $"    --panel-lower: {StepPanelLowerHex};\n" +
+               $"    --panel-center: {StepPanelCenterHex};\n" +
+               $"    --foot-l: {StepFootLeftHex};\n" +
+               $"    --foot-r: {StepFootRightHex};\n" +
+               $"    --quant-4: {StepQuant4Hex};\n" +
+               $"    --quant-8: {StepQuant8Hex};\n" +
+               $"    --quant-12: {StepQuant12Hex};\n" +
+               $"    --quant-16: {StepQuant16Hex};\n" +
+               $"    --quant-other: {StepQuantOtherHex};\n" +
+               $"    --step-pass: {StepPassPinHex};\n" +
+               $"    --step-walkoff: {StepWalkOffHex};\n" +
+               $"    --step-you: {StepYouHex};";
     }
 
     private static int RainbowStopPercent(int index) =>

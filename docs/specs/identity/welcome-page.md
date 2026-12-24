@@ -237,13 +237,14 @@ MUST fail as a server failure does (see PAGE-013) rather than answer with a part
 
 ### Requirement: WELCOME-014 The About page
 `/About`, open to everyone, signed in or not, MUST be headed "About The Site" and hold what the table lists, in that
-order. Its own links MUST open as the table says. The heading, Source Code, Privacy Policy and the two credit lines
-above the Pumpout credit MUST be in the page's language; the Pumpout credit and the contact line MUST read in English
+order. Its own links MUST open as the table says. The heading, Source Code, Components, Privacy Policy and the two credit
+lines above the Pumpout credit MUST be in the page's language; the Pumpout credit and the contact line MUST read in English
 in every language.
 
 | On the page | What it is | Opens |
 |---|---|---|
 | Source Code | a link to the site's public source repository | a new tab |
+| Components | a link to the storybook (see STORY-001) | the same tab |
 | Privacy Policy | a link to `/Privacy` | a new tab |
 | "Site constructed and maintained by …" | names the maintainer, who built the site and maintains it | not a link |
 | "Original Concept (excel score tracking) Constructed by …" | credits the person who built the spreadsheet tracker the site grew from | not a link |

@@ -1,0 +1,112 @@
+<style>
+.pg-enums{display:grid;margin:0}
+.pg-enums>div{display:grid;grid-template-columns:minmax(8.5rem,10.5rem) minmax(0,1fr);gap:.25rem 1.5rem;padding:1.25rem 0;border-top:1px solid var(--line);align-items:start}
+.pg-enums dt{display:grid;gap:.25rem}
+.pg-enums dt code{font:600 var(--type-lead)/1.2 var(--font-display);background:none;padding:0;color:var(--mix-ink)}
+.pg-enums dt span{font-size:var(--type-note);line-height:1.45;color:var(--mix-ink-muted)}
+.pg-enums dd{margin:0;display:flex;flex-wrap:wrap;gap:1rem 1.25rem;align-items:end;min-width:0}
+.pg-v{display:grid;gap:.5rem;justify-items:start;min-width:0}
+.pg-enums .pg-v>code{font-size:.75rem;background:none;padding:0;color:var(--mix-ink-muted)}
+.pg-enums .pg-words{font-size:.75rem;background:none;padding:0}
+.pg-no{display:flex;flex-wrap:wrap;gap:.5rem .625rem;margin:0 0 1rem;padding:0;list-style:none}
+.pg-no li{font:500 .8125rem/1.4 var(--font-code);padding:.25rem .5rem;border:1px solid var(--line);border-radius:var(--round-1);color:var(--mix-ink-muted);text-decoration:line-through;text-decoration-color:var(--danger);text-decoration-thickness:1.5px}
+@@media(max-width:620px){.pg-enums>div{grid-template-columns:minmax(0,1fr);gap:.75rem}}
+</style>
+
+<Section Title="One page, start to finish">
+    <p>The S21 tier list as markup. The page says what is on it and in which order. Every size, gap, color, border, empty state and phone layout is the parts' own business.</p>
+    <Snippet Of="Usage/OnePage" />
+    <p>No class, no color, no spacing, no <code>if (phone)</code>. If a page needs one of these, a part is missing a parameter. Ask before you work around it.</p>
+</Section>
+
+<Section Title="Eight words, the same everywhere">
+    <p>These are enums. A part that needs one of these ideas uses this word and no other. The first value is the default.</p>
+    <dl class="pg-enums">
+        <div><dt><code>Kind</code><span>How loud a press is. One Primary on a screen.</span></dt>
+            <dd lang="@Reader.Language"><span class="pg-v"><Button>Share</Button><code>Secondary</code></span><span class="pg-v"><Button Kind="Kind.Primary">Record a score</Button><code>Primary</code></span><span class="pg-v"><Button Kind="Kind.Quiet">Cancel</Button><code>Quiet</code></span></dd></div>
+        <div><dt><code>Tone</code><span>What a thing means, never what it looks like.</span></dt>
+            <dd><code class="pg-words">Plain, Good, Info, Caution, Danger</code></dd></div>
+        <div><dt><code>Size</code><span>One step down or one step up. Each part’s page says what that is in pixels.</span></dt>
+            <dd lang="@Reader.Language"><span class="pg-v"><Button>Filters</Button><code>Medium</code></span><span class="pg-v"><Button Size="Size.Small">Filters</Button><code>Small</code></span><span class="pg-v"><Button Size="Size.Large">Filters</Button><code>Large</code></span></dd></div>
+        <div><dt><code>Load</code><span>What a list does while the server works.</span></dt>
+            <dd><code class="pg-words">Ready, First, Refreshing, Replacing</code></dd></div>
+        <div><dt><code>ChartState</code><span>The border around a chart. When two are true, the first in this order wins.</span></dt>
+            <dd><code class="pg-words">None, ToDo, Top50, Passed, PassedElsewhere, Played</code></dd></div>
+        <div><dt><code>PlayerMark</code><span>Whose row or name it is: a tint, a bar at both ends, and a word or a sign.</span></dt>
+            <dd><code class="pg-words">None, You, Rival, Community, Both</code></dd></div>
+        <div><dt><code>CloseRule</code><span>How a dialog may be left.</span></dt>
+            <dd style="display:grid;gap:.375rem;font-size:var(--type-body);line-height:1.45"><span><code>Freely</code> Escape, the X, or a press beside it</span><span><code>AskFirst</code> the same, but typed work is asked about in its foot</span><span><code>OnlyByButton</code> an answer is needed; there is no X</span></dd></div>
+        <div><dt><code>ArtSize</code><span>How big a picture is, named after the place it’s in.</span></dt>
+            <dd><code class="pg-words">Row, Tile, Card, Page</code></dd></div>
+    </dl>
+</Section>
+
+<Section Title="Parameters that mean one thing">
+    <p>One name, one idea, one type. A test reads every part and fails when two of them disagree.</p>
+    <div class="scroll"><table class="map">
+        <thead><tr><th>Name</th><th>Means</th></tr></thead>
+        <tbody>
+        <tr><td><code>Title</code>, <code>Label</code>, <code>Note</code>, <code>Help</code></td><td>The heading of a box. The name of a control, always read aloud. One muted line. What’s behind the “?”</td></tr>
+        <tr><td><code>Items</code></td><td>The choices or the rows, as one list. Never child tags</td></tr>
+        <tr><td><code>Value</code>, <code>ValueChanged</code></td><td>What is picked or typed, so <code>@@bind-Value</code> works on every part. Several: <code>Values</code></td></tr>
+        <tr><td><code>Mix</code></td><td>Required wherever a score, a grade, a plate or a bubble is drawn. No default, so a forgotten mix doesn’t compile</td></tr>
+        <tr><td><code>Load</code>, <code>Busy</code>, <code>Progress</code></td><td>A region is loading. A button is working. How far, from 0 to 1</td></tr>
+        <tr><td><code>Disabled</code>, <code>Why</code></td><td>It can’t be pressed, and the reason in words under it</td></tr>
+        <tr><td><code>Off</code></td><td>Drawn grey because it doesn’t count. You can still press it</td></tr>
+        <tr><td><code>Picked</code></td><td>An outline and a check. The others are never dimmed</td></tr>
+        <tr><td><code>Empty</code>, <code>NoneWords</code></td><td>The words when a list has nothing in it. The words for “no choice”, such as “Any”</td></tr>
+        <tr><td><code>Error</code>, <code>Optional</code></td><td>What’s wrong, said in the part itself. The word “optional”; required fields carry no mark</td></tr>
+        <tr><td><code>RememberAs</code></td><td>A settings key. What you picked is kept under it</td></tr>
+        <tr><td><code>Href</code>, <code>OnClick</code></td><td>Where it goes, or what it does. Never both</td></tr>
+        <tr><td><code>OnOpen</code>, <code>OnPick</code>, <code>OnSave</code>, <code>OnConfirm</code></td><td>The one thing the part is for</td></tr>
+        </tbody>
+    </table></div>
+    <p>Slots have fixed names too: <code>ChildContent</code> is the body, <code>Actions</code> the buttons, <code>Foot</code> the ruled-off end, <code>Lead</code> before the name, <code>End</code> at the far end, <code>Corner</code> top right of a picture, <code>Under</code> what belongs to one row or one card, below it.</p>
+</Section>
+
+<Section Title="Never a parameter">
+    <ul class="pg-no" aria-label="Not parameters"><li>Color</li><li>Variant</li><li>Elevation</li><li>Class</li><li>Style</li><li>Width</li><li>Margin</li><li>Dense</li><li>Placement</li><li>Delay</li><li>ZIndex</li><li>Typo</li></ul>
+    <p>Each of these is a way for two pages to look different. A test also stops a part at twelve parameters: the thirteenth means it is two parts.</p>
+</Section>
+
+<Section Title="A state is an attribute">
+    <p>The same attribute that a screen reader hears is the one the stylesheet reads. So a part can’t look picked without being picked, and a test can ask for it by name.</p>
+    <div class="scroll"><table class="map">
+        <thead><tr><th>State</th><th>In the page</th></tr></thead>
+        <tbody>
+        <tr><td>Picked, in a choice</td><td>a real radio or checkbox, <code>:checked</code></td></tr>
+        <tr><td>The page or tab you’re on</td><td><code>aria-current="page"</code>, <code>aria-selected="true"</code></td></tr>
+        <tr><td>A button that stays down</td><td><code>aria-pressed="true"</code></td></tr>
+        <tr><td>Open</td><td><code>&lt;details open&gt;</code>, <code>&lt;dialog open&gt;</code>, <code>aria-expanded="true"</code></td></tr>
+        <tr><td>Working</td><td><code>aria-busy="true"</code></td></tr>
+        <tr><td>Wrong</td><td><code>aria-invalid="true"</code>, with the words tied to it</td></tr>
+        <tr><td>A chart’s border</td><td><code>data-state="todo"</code></td></tr>
+        <tr><td>No connection</td><td><code>data-offline</code> on the page, once</td></tr>
+        </tbody>
+    </table></div>
+</Section>
+
+<Section Title="On a static page">
+    <p>The chart page, the weekly charts and the calculators are plain HTML, so search engines read them and they’re there at once. The parts know how to live on such a page.</p>
+    <div class="scroll"><table class="map">
+        <thead><tr><th>Part</th><th>There</th></tr></thead>
+        <tbody>
+        <tr><td>Cards, boards, tables, graphs, numbers</td><td>Complete on arrival. Links, menus, tabs, folds and dialogs work without a connection</td></tr>
+        <tr><td>Boxes for a score or a number</td><td>Each has a <code>Name</code>, and the page’s own script reads it. That’s how the calculators answer without the server</td></tr>
+        <tr><td>ChartDetails, ScoreForm, comments, what opens behind your score</td><td>A live piece of its own, with <code>@@rendermode="RenderModes.Interactive"</code> on that one part. The page doesn’t wait for it</td></tr>
+        <tr><td>What’s only needed once someone opens a row or a dialog</td><td>One live piece for the whole page, with an <code>OnDemand</code> in it. It draws what was opened, where it was opened, and no sooner. A press made before the connection was up isn’t lost</td></tr>
+        </tbody>
+    </table></div>
+    <Snippet Of="Usage/OnDemand" />
+    <p>A plain page can hand a live piece an id, a number or a word, and nothing else. That’s why the piece is a component of the page’s own, with the parts inside it.</p>
+</Section>
+
+<Section Title="Where it lives">
+    <Snippet Of="Usage/WhereItLives" />
+    <p>The names are plain: <code>Button</code>, <code>Dialog</code>, <code>Table</code>.</p>
+</Section>
+
+<Section Title="Reading this storybook">
+    <p>Most examples have a <b>Razor</b> tab, what a page writes, and an <b>HTML</b> tab, what comes out.</p>
+    <p>The songs, their artists and levels are real. The players, their scores, the steps, the badges and the counts are made up.</p>
+</Section>

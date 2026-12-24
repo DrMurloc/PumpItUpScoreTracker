@@ -1,0 +1,74 @@
+<figure class="ex">
+    @if (Title != null)
+    {
+        <figcaption>@Title</figcaption>
+    }
+    <div class="ex-frame">
+        <div class="@Look" lang="@Reader.Language">
+            @if (Live)
+            {
+                <LiveExample Name="@Of.FullName" @rendermode="RenderMode.InteractiveServer" />
+            }
+            else
+            {
+                <DynamicComponent Type="Of" />
+            }
+        </div>
+    </div>
+    @if (!NoCode)
+    {
+        <div class="ex-bar">
+            <button type="button" data-code="razor" aria-pressed="false">Razor</button>
+            <button type="button" data-code="html" aria-pressed="false">HTML</button>
+        </div>
+        <div class="code" hidden>
+            <CodePane Language="razor" Text="@ExampleFile.TextOf(Of)" />
+            <CodePane Language="html" Text="" />
+        </div>
+    }
+</figure>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public Type Of { get; set; } = null!;
+
+    [Parameter]
+    public string? Title { get; set; }
+
+    [Parameter]
+    public bool Live { get; set; }
+
+    [Parameter]
+    public bool NoCode { get; set; }
+
+    [Parameter]
+    public bool Center { get; set; }
+
+    [Parameter]
+    public bool Row { get; set; }
+
+    [Parameter]
+    public bool Grid { get; set; }
+
+    [Parameter]
+    public bool Flush { get; set; }
+
+    [Parameter]
+    public bool Plain { get; set; }
+
+    [Parameter]
+    public bool Narrow { get; set; }
+
+    [Parameter]
+    public bool Phone { get; set; }
+
+    [Parameter]
+    public bool Tall { get; set; }
+
+    private string Look => string.Join(" ", new[]
+    {
+        "ex-stage", Center ? "ex-center" : null, Row ? "ex-row" : null, Grid ? "ex-grid" : null, Flush ? "ex-flush" : null,
+        Plain ? "ex-plain" : null, Narrow ? "ex-narrow" : null, Phone ? "ex-phone" : null, Tall ? "ex-tall" : null
+    }.Where(name => name != null));
+}

@@ -1,5 +1,7 @@
 @using System.Globalization
 @using Microsoft.AspNetCore.Localization
+@using ScoreTracker.Storybook
+@using ScoreTracker.Storybook.Frame
 @using ScoreTracker.Web.Components
 @using ScoreTracker.Web.Services
 @using ScoreTracker.Web.Services.Localization
@@ -7,6 +9,13 @@
 @inject ShellModelFactory ShellFactory
 @inject StaticHeadResolver HeadResolver
 @inject IWebHostEnvironment Env
+@inject StorybookAddress StoryAddress
+
+@if (_story != null)
+{
+    <StoryDocument Story="_story"><Routes /></StoryDocument>
+    return;
+}
 
 <!DOCTYPE html>
 <html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">
@@ -55,7 +64,7 @@
             @((MarkupString)$"<script type=\"application/ld+json\">{CalculatorJsonLd(_head, _head.ScoreCalculator.MixName, "https://piuscores.arroweclip.se/PhoenixCalculator")}</script>")
         }
     }
-    <ImportMap />
+    <ImportMap ImportMapDefinition="Modules" />
     <HeadOutlet @rendermode="RenderModes.Interactive" />
     <script type="text/javascript">
         (function(c,l,a,r,i,t,y){
@@ -180,8 +189,14 @@
 @code {
     [CascadingParameter] private HttpContext HttpContext { get; set; } = null!;
 
+    private static ImportMapDefinition? _modules;
+
     private ShellViewModel _shell = null!;
     private StaticHeadModel? _head;
+    private Story? _story;
+
+    private ImportMapDefinition Modules => _modules ??= ImportMapDefinition.FromResourceCollection(new ResourceAssetCollection(
+        Assets.Where(asset => !asset.Url.StartsWith("_content/ScoreTracker.", StringComparison.Ordinal)).ToArray()));
 
     private static string JsonLd(StaticHeadModel head)
     {
@@ -354,7 +369,8 @@
     public override async Task SetParametersAsync(ParameterView parameters)
     {
         parameters.SetParameterProperties(this);
-        await Resolve();
+        _story = StoryAddress.StoryAt(HttpContext);
+        if (_story == null) await Resolve();
         await base.SetParametersAsync(ParameterView.Empty);
     }
 

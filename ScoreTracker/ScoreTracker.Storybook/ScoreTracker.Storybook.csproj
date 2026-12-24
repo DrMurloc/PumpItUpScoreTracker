@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- RZ10012 is "unknown component name". Razor only warns, and draws the tag as an element that does
+         nothing. ScoreTracker.Web makes it an error for the same reason. -->
+    <WarningsAsErrors>$(WarningsAsErrors);RZ10012</WarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- An example is drawn and printed from the same file, so its text goes into the assembly as well. -->
+    <EmbeddedResource Include="Examples\**\*.razor;Examples\**\*.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ScoreTracker.Components\ScoreTracker.Components.csproj" />
+  </ItemGroup>
+
+</Project>

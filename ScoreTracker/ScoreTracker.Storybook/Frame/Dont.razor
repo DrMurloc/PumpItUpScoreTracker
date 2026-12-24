@@ -1,0 +1,17 @@
+<div class="dont">
+    <div class="duo-stage" lang="@Reader.Language">@ChildContent</div>
+    <p><b>@Title</b>@Note</p>
+</div>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public string Title { get; set; } = "";
+
+    [Parameter]
+    [EditorRequired]
+    public string Note { get; set; } = "";
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

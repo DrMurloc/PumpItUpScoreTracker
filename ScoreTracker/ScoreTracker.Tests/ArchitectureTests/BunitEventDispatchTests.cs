@@ -58,7 +58,7 @@ public sealed class BunitEventDispatchTests
         ["LeaderboardDialogTests.cs"] = 1,
         ["LifeCalculatorPageTests.cs"] = 4,
         ["MixChangesPageTests.cs"] = 8,
-        ["OfficialLeaderboardsHubTests.cs"] = 5,
+        ["OfficialLeaderboardsHubTests.cs"] = 4,
         ["QualifiersAdminPageTests.cs"] = 5,
         ["RivalsOfMeListTests.cs"] = 1,
         ["ScoreCheckPanelTests.cs"] = 2,

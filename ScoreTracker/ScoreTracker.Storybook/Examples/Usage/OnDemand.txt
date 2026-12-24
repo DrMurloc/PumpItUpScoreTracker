@@ -1,0 +1,10 @@
+@* The page: a row that asks, and one live piece for all of them *@
+<Button data-asks="odin">Details</Button>
+<div data-slot="odin"></div>
+
+<WeeklyDetails Mix="Phoenix2" @rendermode="RenderModes.Interactive" />
+
+@* WeeklyDetails.razor, a small component of the page's own *@
+<OnDemand Context="name">
+    <ChartHead Chart="@Find(name)" />
+</OnDemand>

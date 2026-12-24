@@ -32,7 +32,8 @@ public sealed class ProjectReferenceTests
     /// <summary>The projects each library the site is drawn with may reference. None of them takes a package.</summary>
     private static readonly IReadOnlyDictionary<string, string[]> LibraryReferences = new Dictionary<string, string[]>
     {
-        ["ScoreTracker.Components"] = new[] { "ScoreTracker.SharedKernel" }
+        ["ScoreTracker.Components"] = new[] { "ScoreTracker.SharedKernel" },
+        ["ScoreTracker.Storybook"] = new[] { "ScoreTracker.Components" }
     };
 
     private const string Web = "ScoreTracker/ScoreTracker/";

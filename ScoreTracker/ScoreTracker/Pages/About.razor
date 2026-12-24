@@ -1,5 +1,7 @@
 ﻿@page "/About"
+@using ScoreTracker.Domain.Models
 @rendermode RenderModes.Interactive
+@inject FeatureGate Features
 
 <PageTitle>@L["About"]</PageTitle>
 
@@ -13,6 +15,11 @@
         <MudCardContent>
             <MudButton StartIcon="@Icons.Custom.Brands.GitHub" Href="https://github.com/DrMurloc/PumpItUpScoreTracker" Target="_blank">@L["Source Code"]</MudButton>
             <br/>
+            @if (Features.IsOn(FeatureToggle.ComponentLibrary))
+            {
+                <MudButton StartIcon="@Icons.Material.Filled.Widgets" Href="/Components">@L["Components"]</MudButton>
+                <br/>
+            }
             <MudButton StartIcon="@Icons.Material.Filled.PrivacyTip" Href="/Privacy" Target="_blank">@L["Privacy Policy"]</MudButton>
             <br/>
             <MudText Typo="Typo.body1">@L["Site constructed and maintained by DrMurloc"]</MudText>

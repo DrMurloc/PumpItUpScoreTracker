@@ -1,0 +1,13 @@
+<div class="live@(Waits ? " piu-skel" : null)" aria-busy="@(Waits ? "true" : null)" inert="@Waits">
+    <DynamicComponent Type="Example" />
+</div>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public string Name { get; set; } = "";
+
+    private bool Waits => !RendererInfo.IsInteractive;
+
+    private Type Example => typeof(LiveExample).Assembly.GetType(Name, true)!;
+}

@@ -1,0 +1,20 @@
+<section id="@_section.Id"><h2>@Title<a href="@_section.Href" aria-label="Link to @Title">#</a></h2>@ChildContent</section>
+
+@code {
+    private PageSection _section = null!;
+
+    [CascadingParameter]
+    private PageContents Contents { get; set; } = null!;
+
+    [Parameter]
+    [EditorRequired]
+    public string Title { get; set; } = "";
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    protected override void OnInitialized()
+    {
+        _section = Contents.Add(Title);
+    }
+}

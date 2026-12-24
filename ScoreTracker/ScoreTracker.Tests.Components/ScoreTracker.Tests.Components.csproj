@@ -27,6 +27,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\ScoreTracker.Tests\ArchitectureTests\SourceTree.cs" Link="SourceTree.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Include="Goldens\**" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
