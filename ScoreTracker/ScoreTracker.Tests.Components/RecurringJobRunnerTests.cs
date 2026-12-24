@@ -74,6 +74,20 @@ public sealed class RecurringJobRunnerTests
     }
 
     [Fact]
+    [Trait("Verifies", "PSCALC-024")]
+    public async Task TheCalculatorsScoresAreMeasuredForBothMixesEachByItself()
+    {
+        var bus = new Mock<IBus>();
+
+        await new RecurringJobRunner(bus.Object).PublishMeasureCalculatorScores();
+
+        foreach (var mix in new[] { MixEnum.Phoenix2, MixEnum.Phoenix })
+            bus.Verify(b => b.Publish(new MeasureCalculatorScoresCommand(mix), It.IsAny<CancellationToken>()),
+                Times.Once);
+        bus.VerifyNoOtherCalls();
+    }
+
+    [Fact]
     [Trait("Verifies", "NUMBERS-009")]
     public async Task TheNightlyRunAsksForEveryonesNumbersOnce()
     {

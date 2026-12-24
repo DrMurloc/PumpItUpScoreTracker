@@ -66,6 +66,11 @@ public sealed class RecurringJobRunner
     public Task PublishCountScores() =>
         _bus.Publish(new CountScoresCommand());
 
+    public Task PublishMeasureCalculatorScores() =>
+        Task.WhenAll(
+            _bus.Publish(new MeasureCalculatorScoresCommand(MixEnum.Phoenix2)),
+            _bus.Publish(new MeasureCalculatorScoresCommand(MixEnum.Phoenix)));
+
     public Task PublishRebuildLeaderboards() =>
         _bus.Publish(new RebuildLeaderboardsCommand());
 

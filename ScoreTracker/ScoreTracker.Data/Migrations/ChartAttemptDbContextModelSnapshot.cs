@@ -4232,6 +4232,27 @@ namespace ScoreTracker.Data.Migrations
                     b.ToTable("BestAttempt", "scores");
                 });
 
+            modelBuilder.Entity("ScoreTracker.ScoreLedger.Infrastructure.Entities.CalculatorScoresEntity", b =>
+                {
+                    b.Property<Guid>("MixId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("MeasuredAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Population")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Spreads")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("MixId");
+
+                    b.ToTable("CalculatorScores", "scores");
+                });
+
             modelBuilder.Entity("ScoreTracker.ScoreLedger.Infrastructure.Entities.LedgerCountEntity", b =>
                 {
                     b.Property<int>("Id")
