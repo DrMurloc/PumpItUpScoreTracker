@@ -126,7 +126,7 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
         var body = await response.Content.ReadAsStringAsync();
         Assert.Contains("<title>Conflict S20 | PIU Scores</title>", body);
         Assert.Contains("name=\"description\"", body);
-        Assert.Contains("1 score tracked, 100% pass rate.", body);
+        Assert.Contains("100% pass rate over 1 score. Difficulty, stats and leaderboard for Conflict S20 by ", body);
         Assert.Contains("property=\"og:image\"", body);
         Assert.Contains("property=\"og:site_name\"", body);
         Assert.Contains("name=\"twitter:card\"", body);
