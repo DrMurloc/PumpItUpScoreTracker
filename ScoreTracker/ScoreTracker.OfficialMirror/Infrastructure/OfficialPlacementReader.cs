@@ -13,14 +13,14 @@ internal sealed class OfficialPlacementReader(IMediator mediator, BoardPeerReade
     : IOfficialPlacementReader
 {
     public Task<IReadOnlyList<AccountPlacement>> GetAccountPlacements(MixEnum mix, DateTimeOffset from,
-        DateTimeOffset until, int minimumNames, Guid? userId, CancellationToken cancellationToken)
+        DateTimeOffset until, int minimumNames, Guid? userId = null, CancellationToken cancellationToken = default)
     {
         return snapshots.GetAccountPlacements(mix, from, until, minimumNames, userId, PlacementScope.OfficialOnly,
             cancellationToken);
     }
 
     public Task<IReadOnlyDictionary<Guid, double>> GetAveragePopularity(MixEnum mix,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken = default)
     {
         return snapshots.GetAveragePopularity(mix, cancellationToken);
     }

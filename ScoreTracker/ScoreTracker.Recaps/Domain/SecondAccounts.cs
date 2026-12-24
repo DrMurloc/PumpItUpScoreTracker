@@ -27,7 +27,7 @@ internal static class SecondAccounts
     private static IEnumerable<(Guid One, Guid Other)> PairsOf(IReadOnlyList<Guid> accounts)
     {
         for (var i = 0; i < accounts.Count; i++)
-        for (var j = i + 1; j < accounts.Count; j++)
-            yield return (accounts[i], accounts[j]);
+            for (var j = i + 1; j < accounts.Count; j++)
+                yield return (accounts[i], accounts[j]);
     }
 }

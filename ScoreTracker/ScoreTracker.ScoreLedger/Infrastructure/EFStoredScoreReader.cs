@@ -125,8 +125,8 @@ internal sealed class EFStoredScoreReader(IDbContextFactory<ChartAttemptDbContex
     }
 
     public async IAsyncEnumerable<ScoreJournalEntry> GetPlays(IReadOnlyCollection<MixEnum> mixes,
-        DateTimeOffset from, DateTimeOffset until, Guid? userId,
-        [EnumeratorCancellation] CancellationToken cancellationToken)
+        DateTimeOffset from, DateTimeOffset until, Guid? userId = null,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         var mixIds = mixes.Select(MixIds.For).ToArray();
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
@@ -137,8 +137,8 @@ internal sealed class EFStoredScoreReader(IDbContextFactory<ChartAttemptDbContex
             yield return EFScoreJournalRepository.Map(play);
     }
 
-    public async IAsyncEnumerable<KeptRecord> GetRecords(Guid? userId,
-        [EnumeratorCancellation] CancellationToken cancellationToken)
+    public async IAsyncEnumerable<KeptRecord> GetRecords(Guid? userId = null,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
         database.Database.SetCommandTimeout(SecondsForAWholeMix);
@@ -164,8 +164,8 @@ internal sealed class EFStoredScoreReader(IDbContextFactory<ChartAttemptDbContex
                 r.RecordedDate);
     }
 
-    public async IAsyncEnumerable<EarlierPass> GetPassesBefore(MixEnum mix, DateTimeOffset moment, Guid? userId,
-        [EnumeratorCancellation] CancellationToken cancellationToken)
+    public async IAsyncEnumerable<EarlierPass> GetPassesBefore(MixEnum mix, DateTimeOffset moment, Guid? userId = null,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         var mixId = MixIds.For(mix);
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
@@ -181,7 +181,7 @@ internal sealed class EFStoredScoreReader(IDbContextFactory<ChartAttemptDbContex
     }
 
     public async Task<IReadOnlyList<ScoreJournalEntry>> GetLastDatedPlaysBefore(MixEnum mix, DateTimeOffset moment,
-        Guid? userId, CancellationToken cancellationToken)
+        Guid? userId = null, CancellationToken cancellationToken = default)
     {
         var mixId = MixIds.For(mix);
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
@@ -198,8 +198,8 @@ internal sealed class EFStoredScoreReader(IDbContextFactory<ChartAttemptDbContex
             .ToArray();
     }
 
-    public async Task<IReadOnlyList<OfficialImportRun>> GetOfficialImports(MixEnum mix, Guid? userId,
-        CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<OfficialImportRun>> GetOfficialImports(MixEnum mix, Guid? userId = null,
+        CancellationToken cancellationToken = default)
     {
         var mixId = MixIds.For(mix);
         await using var database = await factory.CreateDbContextAsync(cancellationToken);
