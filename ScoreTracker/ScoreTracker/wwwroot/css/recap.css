@@ -412,8 +412,7 @@ b.v{font-weight:inherit}
 .sh-type .bg h4{font-size:2.9rem;line-height:.98;font-stretch:74%;text-wrap:balance}
 .sh-type .mn{grid-column:1/3;font-size:2rem;line-height:1.16;color:var(--soft);margin-top:1.3rem}
 .sh-type .pr{font-size:2.7rem;line-height:1.14;margin-top:1.1rem}
-.sh-type .pr .v{white-space:nowrap}
-.sh-type .pr .v{color:var(--gold);font-weight:700}
+.sh-type .pr .v{white-space:nowrap;color:var(--gold);font-weight:700}
 .sh-type .vs .v:last-of-type{color:var(--mist)}
 .sh-type .brs{margin-top:1.2rem}
 .sh-type .br span{display:block;font:italic 900 2.2rem/1 var(--T);font-stretch:78%;margin:1rem 0 .1rem}
@@ -463,8 +462,7 @@ b.v{font-weight:inherit}
 .sh-type .too .and{width:auto}
 .sh-type .all{margin-top:4rem}
 .sh-type .all ol{columns:2;column-gap:4.6rem}
-.sh-type .all li{break-inside:avoid}
-.sh-type .all li{position:relative;border-bottom:.3rem solid var(--tile)}
+.sh-type .all li{break-inside:avoid;position:relative;border-bottom:.3rem solid var(--tile)}
 .sh-type .all li::after{content:"";position:absolute;left:0;bottom:-.3rem;height:.3rem;width:var(--v);background:var(--line)}
 .sh-type .all .row{display:grid;grid-template-columns:4.4rem minmax(0,1fr);column-gap:1.4rem;align-items:center;width:100%;padding:.62rem 0 .8rem;text-align:left;color:var(--mist)}
 .sh-type .all .em{width:4.4rem;height:4.4rem;--k:var(--ground)}

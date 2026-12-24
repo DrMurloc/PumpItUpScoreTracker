@@ -17,12 +17,13 @@ public static class RebuildShape
         var x = foot + 31 * u;
         var word = Row(s.Main, x, floor - 16 * u, s.SizeOf(s.Main, s.Board.Right - x));
         var steps = WithStepsBehind(word, Steps, 62 * u, s.Width);
-        var up = Grown(wonBack, steps.Count).Select(share => Rounded(share * 10) * 12 * u).ToArray();
+        var tenths = Grown(wonBack, steps.Count).Select(share => (int)Rounded(share * 10)).ToArray();
+        var up = tenths.Select(tenth => tenth * 12 * u).ToArray();
         var stairs = new List<Spot> { new(foot, floor) };
         for (var i = 0; i < steps.Count; i++)
         {
             steps[i].Y -= up[i];
-            if (i > 0 && !up[i].Equals(up[i - 1])) stairs.AddRange(Rise(steps[i].X - 3 * u, floor - up[i - 1], floor - up[i]));
+            if (i > 0 && tenths[i] != tenths[i - 1]) stairs.AddRange(Rise(steps[i].X - 3 * u, floor - up[i - 1], floor - up[i]));
         }
 
         var end = floor - up[^1];
