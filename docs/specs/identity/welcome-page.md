@@ -133,9 +133,9 @@ The showcase's first card MUST be headed "Tier lists, backed by data" beside an 
 computed from the community's real pass and score data — recalculated as scores come in, not argued into a wiki."
 It MUST show Phoenix 2's Singles 21 charts as `/TierLists` ranks them by Pass Difficulty for everyone (see TIERS-005), in
 the bands Easy, Medium, Hard and Very Hard in that order, leaving out a band with no chart and every other band of the
-list; each band MUST show its first two charts in the list's own order (see TIERS-008), with their jackets and song
-names, then "+ {0} more" when it holds more. The card MUST end with "Every level, Singles and Doubles" linking to
-`/TierLists`, and MUST be held for up to an hour before it is read again.
+list; each band MUST show its first two charts in the order `/TierLists` shows them (see TIERS-008), with their jackets
+and song names, then "+ {0} more" when it holds more. The card MUST end with "Every level, Singles and Doubles" linking
+to `/TierLists`, and MUST be held for up to an hour before it is read again.
 
 | Scores tracked | The tag shows |
 |---|---|
