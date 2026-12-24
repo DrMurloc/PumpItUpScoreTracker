@@ -155,7 +155,8 @@ session began on it.
 ### Requirement: Y26BADGE-010 Which days they play
 The three badges in the table MUST go by the player's own days (see Y26BADGE-009), from their first dated play on
 Phoenix 2 to their last import, or their last play when that's later, and never past the time the recap covers. Days
-played on Phoenix in that time MUST count too. {Name} is the player's name.
+played on Phoenix in that time MUST count too. A play on Phoenix 2 dated before Phoenix 2 opened, on 9 July 2026, MUST
+count for no day. {Name} is the player's name.
 
 | Badge | What's measured | Least to judge it | Earned at |
 |---|---|---|---|

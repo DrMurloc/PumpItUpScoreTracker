@@ -6,11 +6,13 @@ namespace ScoreTracker.Recaps.Domain.Year2026;
 internal sealed record OwnDays(IReadOnlyList<DateOnly> Played, int All)
 {
     private static readonly OwnDays None = new(Array.Empty<DateOnly>(), 0);
+    private static readonly DateTimeOffset Phoenix2Opened = new(2026, 7, 9, 0, 0, 0, TimeSpan.Zero);
     private static readonly DateTimeOffset TheEnd = RecapEditions.Year2026.Until.AddTicks(-1);
 
     public static OwnDays Of(RecapPlayer player)
     {
-        if (player.Scores.Mixes.GetValueOrDefault(MixEnum.Phoenix2)?.DatedPlays is not { Count: > 0 } onPhoenix2)
+        if (player.Scores.Mixes.GetValueOrDefault(MixEnum.Phoenix2)?.DatedPlays
+                .Where(play => play.At >= Phoenix2Opened).ToArray() is not { Length: > 0 } onPhoenix2)
             return None;
 
         var first = onPhoenix2[0].At;

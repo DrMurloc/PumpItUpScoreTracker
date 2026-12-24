@@ -72,6 +72,21 @@ public sealed class WhenTheyPlayTests
         Assert.Equal(new MeasuredBadge(10 / 32.0, false), Badge2026.DoYouWorkHere.Measured(player));
     }
 
+    [Theory]
+    [Trait("Verifies", "Y26BADGE-010")]
+    [InlineData(-1, 8, 28)]
+    [InlineData(0, 9, 33)]
+    public void APlayOnPhoenix2DatedBeforeItOpenedIsOnNoDay(int secondsSinceItOpened, int played, int all)
+    {
+        var opened = new DateTimeOffset(2026, 7, 9, 0, 0, 0, TimeSpan.Zero);
+        var player = PlayingOn(0, 2, 4, 6, 8, 10, 12, 27).Played(new[]
+            { new RecapPlayBuilder().On(Chart).At(opened.AddSeconds(secondsSinceItOpened)).Build() });
+
+        var days = OwnDays.Of(player);
+
+        Assert.Equal((played, all), (days.Played.Count, days.All));
+    }
+
     [Fact]
     [Trait("Verifies", "Y26BADGE-010")]
     public void EachOfTheThreeNeedsItsDaysOverItsTime()
