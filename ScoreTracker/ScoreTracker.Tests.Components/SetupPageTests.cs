@@ -254,6 +254,25 @@ public sealed class SetupPageTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "SETUP-006")]
+    public async Task AMixPickedWhileThePageStillLoadsStaysPicked()
+    {
+        var saved = new TaskCompletionSource<string?>();
+        _uiSettings.Setup(u => u.GetSetting(IUiSettingsAccessor.MixSettingKey, It.IsAny<CancellationToken>(), null))
+            .Returns(saved.Task);
+        var page = Render();
+
+        await page.FindAll("button.setup-gbtn")
+            .Single(b => b.TextContent.Trim() == "Phoenix")
+            .ClickAsync(new());
+        await page.InvokeAsync(() => saved.SetResult(null));
+
+        page.WaitForAssertion(() => _users.Verify(u => u.GetCountries(It.IsAny<CancellationToken>()), Times.Once));
+        Assert.Equal("Phoenix",
+            page.Find("button.setup-gbtn[aria-pressed='true']").TextContent.Trim());
+    }
+
+    [Fact]
     [Trait("Verifies", "SETUP-008")]
     public void AGameTagAnotherAccountCarriesOffersTheMerge()
     {

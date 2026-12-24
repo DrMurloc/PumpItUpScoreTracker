@@ -160,9 +160,15 @@ BATCH-007).
 - **THEN** the import goes on and saves their scores
 
 ### Requirement: IMPORT-009 A failed PIUGAME sign-in goes no further
-A PIUGAME sign-in that fails - at Import, at Change Card or at Remember my password - MUST show a message and MUST
-go no further: nothing is imported, no card is listed and nothing is remembered, and the username and password the
-player typed MUST stay in their fields.
+A PIUGAME sign-in that fails MUST show a message and MUST go no further, wherever the table says it is made: nothing is
+imported, no card is listed and nothing is remembered, and the username and password the player typed MUST stay in
+their fields.
+
+| Where | Pressed |
+|---|---|
+| the Import Scores page | Import, Change Card, Remember my password on this device, Import and check, Deep scan (see CHECK-004) |
+| the Import Scores widget (see QUICKREC-010) | Import |
+| the Import Scores widget's settings (see QUICKREC-014) | Store |
 
 #### Scenario: a mistyped password
 - **GIVEN** PlayerEight types a password their PIUGAME account does not take
