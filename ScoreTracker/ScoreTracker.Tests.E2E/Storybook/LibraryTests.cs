@@ -1,0 +1,133 @@
+using Microsoft.Playwright;
+using static Microsoft.Playwright.Assertions;
+
+namespace ScoreTracker.Tests.E2E.Storybook;
+
+[Collection("Storybook")]
+public sealed class LibraryTests(StorybookFixture storybook)
+{
+    [Theory]
+    [Trait("Verifies", "LIB-005")]
+    [InlineData(1280, Engine.Chrome)]
+    [InlineData(390, Engine.Chrome)]
+    [InlineData(1280, Engine.Safari)]
+    [InlineData(390, Engine.Safari)]
+    public async Task AHelpMarkOpensOnAPressAndClosesOnTheNextBesideItOrWithEscape(int width, Engine engine)
+    {
+        var page = await storybook.OpenAsync("/Components/HelpTip", width, engine);
+        var mark = page.Locator(".pg-two > figure:last-child .piu-term");
+        var box = page.Locator(".piu-help:popover-open");
+
+        await mark.HoverAsync();
+        await page.WaitForTimeoutAsync(500);
+        await Expect(box).ToHaveCountAsync(0);
+
+        foreach (var close in new Func<Task>[] { () => mark.ClickAsync(), () => page.Mouse.ClickAsync(2, 400), () => page.Keyboard.PressAsync("Escape") })
+        {
+            await mark.ClickAsync();
+            await Expect(box).ToContainTextAsync("at most 500 below yours");
+            await Expect(mark).ToHaveAttributeAsync("aria-expanded", "true");
+            var (at, its) = ((await mark.BoundingBoxAsync())!, (await box.BoundingBoxAsync())!);
+            Assert.InRange(Math.Max(its.Y - at.Y - at.Height, at.Y - its.Y - its.Height), 0, 10);
+            Assert.InRange(its.X, 0, width - its.Width);
+
+            await close();
+            await Expect(box).ToHaveCountAsync(0);
+            await Expect(mark).ToHaveAttributeAsync("aria-expanded", "false");
+        }
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task CutWordsUnfoldOnAPressAndWithEnter(Engine engine)
+    {
+        var page = await storybook.OpenAsync("/Components/Text", engine: engine);
+        var comment = page.Locator(".piu-text[data-unfold]");
+        var end = "e => e.scrollHeight - e.clientHeight";
+        await Expect(comment).ToHaveAttributeAsync("aria-expanded", "false");
+        Assert.True(await comment.EvaluateAsync<int>(end) > 1);
+
+        await comment.ClickAsync();
+        await Expect(comment).ToHaveAttributeAsync("aria-expanded", "true");
+        Assert.InRange(await comment.EvaluateAsync<int>(end), 0, 1);
+
+        await comment.PressAsync("Enter");
+        await Expect(comment).ToHaveAttributeAsync("aria-expanded", "false");
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task ALineOfWorkingThatIsTooLongScrollsWithTheArrowKeys(Engine engine)
+    {
+        var page = await storybook.OpenAsync("/Components/Text", engine: engine);
+        var (fits, tooLong) = (page.Locator(".piu-formula").First, page.Locator(".piu-formula").Last);
+        await Expect(tooLong).ToHaveAttributeAsync("tabindex", "0");
+        Assert.Null(await fits.GetAttributeAsync("tabindex"));
+
+        await tooLong.FocusAsync();
+        await page.Keyboard.PressAsync("ArrowRight");
+
+        await Expect(tooLong).Not.ToHaveJSPropertyAsync("scrollLeft", 0);
+    }
+
+    [Theory]
+    [InlineData(1280, Engine.Chrome)]
+    [InlineData(390, Engine.Chrome)]
+    [InlineData(390, Engine.Safari)]
+    public async Task ARailStartsAtTheOneThatIsPickedAndStaysWhereItIsOnTheNextPress(int width, Engine engine)
+    {
+        var page = await storybook.OpenAsync("/Components/Layout", width, engine);
+        var rail = page.Locator(".live:not([aria-busy]) .piu-rail");
+        var picked = rail.Locator("[aria-current]");
+        const string inside = "e => { const rail = e.closest('.piu-rail').getBoundingClientRect(), own = e.getBoundingClientRect(); return own.left >= rail.left && own.right <= rail.right; }";
+        Assert.True(await picked.EvaluateAsync<bool>(inside));
+
+        await rail.GetByRole(AriaRole.Button, new LocatorGetByRoleOptions { Name = "Jul 2026" }).ClickAsync();
+
+        await Expect(picked).ToContainTextAsync("Jul");
+        Assert.True(await picked.EvaluateAsync<bool>(inside));
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-004")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task GreyShapesHoldTheirRoomFromTheStartAndShowAfterHalfASecond(Engine engine)
+    {
+        var page = await storybook.OpenAsync("/Components/Loading", engine: engine);
+
+        var seen = await page.Locator(".shapes").First.EvaluateAsync<string[]>("""
+            shapes => [0, 400, 1000].map(ms => {
+              for (const each of shapes.getAnimations()) { each.pause(); each.currentTime = ms; }
+              return `${Math.round(shapes.offsetHeight)} high, ${getComputedStyle(shapes).opacity === '0' ? 'nothing shows' : 'shapes show'}`;
+            })
+            """);
+
+        var height = seen[0].Split(' ')[0];
+        Assert.True(int.Parse(height) > 200);
+        Assert.Equal([$"{height} high, nothing shows", $"{height} high, nothing shows", $"{height} high, shapes show"], seen);
+    }
+
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task WithoutAConnectionTheMainButtonSaysSoAndTakesNoPressAndALinkStillWorks(Engine engine)
+    {
+        var page = await storybook.OpenAsync("/Components/Button", engine: engine);
+        var button = page.Locator(".live:not([aria-busy]) .play-stage .piu-btn");
+        await button.EvaluateAsync("b => { b.taps = 0; b.addEventListener('click', () => b.taps++); }");
+
+        await page.EvaluateAsync("document.documentElement.toggleAttribute('data-offline', true)");
+        await Expect(button).ToHaveTextAsync("Record a scoreWaiting for the connection");
+        await Expect(button.GetByText("Record a score")).ToBeHiddenAsync();
+        await button.ClickAsync(new LocatorClickOptions { Force = true });
+        await Expect(page.Locator("a.piu-btn").First).Not.ToHaveAttributeAsync("aria-disabled", "true");
+
+        await page.EvaluateAsync("document.documentElement.toggleAttribute('data-offline', false)");
+        await Expect(button).ToHaveTextAsync("Record a score");
+        await button.ClickAsync();
+        Assert.Equal(1, await button.EvaluateAsync<int>("b => b.taps"));
+    }
+}
