@@ -17,7 +17,9 @@ public sealed class StoryFrameTests : StorybookTestBase
     [InlineData("IconButton", "IconButton")]
     [InlineData("iconbutton", "IconButton")]
     [InlineData("Actions", "Button")]
-    public void APageIsFoundAtTheNameTheCodeUses(string? name, string page)
+    [InlineData("TextLink", "TextLink")]
+    [InlineData("link", "TextLink")]
+    public void APageIsFoundAtTheNameTheCodeUsesAndAtItsTitle(string? name, string page)
     {
         Assert.Equal(page, Stories.Find(name)?.Name);
     }
@@ -25,7 +27,7 @@ public sealed class StoryFrameTests : StorybookTestBase
     [Theory]
     [Trait("Verifies", "STORY-002")]
     [InlineData("BigRedButton")]
-    [InlineData("Icon button")]
+    [InlineData("Butto")]
     public void ANameNothingHasFindsNothing(string name)
     {
         Assert.Null(Stories.Find(name));
@@ -136,10 +138,10 @@ public sealed class StoryFrameTests : StorybookTestBase
         try
         {
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("ko-KR");
-            var document = RenderComponent<StoryDocument>(p => p.Add(d => d.Story, Stories.Find("Link")!));
+            var document = RenderComponent<StoryDocument>(p => p.Add(d => d.Story, Stories.Find("TextLink")!));
 
             Assert.Contains("<html lang=\"en\"", document.Markup);
-            Assert.All(Open("Link").FindAll(".ex-stage, .duo-stage"), stage => Assert.Equal("ko", stage.GetAttribute("lang")));
+            Assert.All(Open("TextLink").FindAll(".ex-stage, .duo-stage"), stage => Assert.Equal("ko", stage.GetAttribute("lang")));
         }
         finally
         {

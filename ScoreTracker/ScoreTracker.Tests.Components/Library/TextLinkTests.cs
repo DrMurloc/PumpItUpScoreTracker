@@ -4,12 +4,12 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components.Library;
 
-public sealed class LinkTests : ComponentTestBase
+public sealed class TextLinkTests : ComponentTestBase
 {
     [Fact]
     public void TheArrowStaysWithTheLastWord()
     {
-        var link = RenderComponent<Link>(p => p
+        var link = RenderComponent<TextLink>(p => p
             .Add(l => l.Href, "/Scores").Add(l => l.Arrow, Arrow.On).AddChildContent("See all 90 scores"));
 
         Assert.Equal("See all 90 scores", link.Find("a").TextContent);
@@ -20,7 +20,7 @@ public sealed class LinkTests : ComponentTestBase
     [Fact]
     public void TheWayBackHasItsArrowInFront()
     {
-        var link = RenderComponent<Link>(p => p
+        var link = RenderComponent<TextLink>(p => p
             .Add(l => l.Href, "/Rankings").Add(l => l.Arrow, Arrow.Back).AddChildContent("Rankings"));
 
         Assert.Equal("svg", link.Find("a").FirstElementChild!.LocalName);
@@ -30,7 +30,7 @@ public sealed class LinkTests : ComponentTestBase
     [Fact]
     public void ANewTabSaysSoToAScreenReader()
     {
-        var link = RenderComponent<Link>(p => p
+        var link = RenderComponent<TextLink>(p => p
             .Add(l => l.Href, "https://example.com").Add(l => l.NewTab, true).AddChildContent("Watch on YouTube"));
 
         Assert.Equal("Watch on YouTube (opens a new tab)", link.Find("a").TextContent);
@@ -40,7 +40,7 @@ public sealed class LinkTests : ComponentTestBase
     [Fact]
     public void WordsWithMarkupInThemKeepIt()
     {
-        var link = RenderComponent<Link>(p => p
+        var link = RenderComponent<TextLink>(p => p
             .Add(l => l.Href, "/Odin").Add(l => l.Arrow, Arrow.On).AddChildContent("<b>Odin</b> <i>D23</i>"));
 
         Assert.Equal("Odin", link.Find("b").TextContent);
@@ -52,7 +52,7 @@ public sealed class LinkTests : ComponentTestBase
     [InlineData("/Charts/odin/", "/Charts/<wbr>odin/")]
     public void WithoutWordsItPrintsItsAddressWhichBreaksAfterItsSlashes(string address, string printed)
     {
-        var link = RenderComponent<Link>(p => p.Add(l => l.Href, address)).Find("a");
+        var link = RenderComponent<TextLink>(p => p.Add(l => l.Href, address)).Find("a");
 
         Assert.Equal(printed, link.InnerHtml);
         Assert.NotNull(link.GetAttribute("data-address"));
@@ -61,7 +61,7 @@ public sealed class LinkTests : ComponentTestBase
     [Fact]
     public void ThePageYouAreOnIsHeardToo()
     {
-        var link = RenderComponent<Link>(p => p.Add(l => l.Href, "/Rules").Add(l => l.IsCurrent, true).AddChildContent("Rules"));
+        var link = RenderComponent<TextLink>(p => p.Add(l => l.Href, "/Rules").Add(l => l.IsCurrent, true).AddChildContent("Rules"));
 
         Assert.Equal("page", link.Find("a").GetAttribute("aria-current"));
     }

@@ -82,7 +82,7 @@ public sealed class ComponentsTests : IAsyncLifetime
         await using var korean = await _fixture.Browser.NewContextAsync(new BrowserNewContextOptions
             { BaseURL = _fixture.BaseUrl, Locale = "ko-KR" });
 
-        var response = await (await korean.NewPageAsync()).GotoAsync("/Components/Link");
+        var response = await (await korean.NewPageAsync()).GotoAsync("/Components/TextLink");
 
         var html = await response!.TextAsync();
         Assert.Equal(200, response.Status);

@@ -45,7 +45,7 @@ Then an agent that hadn't seen the work checked this plan against the code. What
 
 **D9. The components' own words live in the site's language files,** so they land in all nine languages like any text. A component asks for a plain `IStringLocalizer`, which Web points at `App`'s.
 
-**D10. The names are the mock's, with no prefix.** No component has a MudBlazor name. `Size` is MudBlazor's word on every page today, so before the first page moves the old pages say `MudSize`, in 518 lines, by search and replace. Seven components have the name of one the site already has, such as `DifficultyBubble`. Such a name changes hands on every page in one pull request.
+**D10. The names are the mock's, with no prefix.** The mock's `Link` is `TextLink` in the code, because `<link>` is an HTML element that can't hold anything. No component has a MudBlazor name. `Size` is MudBlazor's word on every page today, so before the first page moves the old pages say `MudSize`, in 518 lines, by search and replace. Seven components have the name of one the site already has, such as `DifficultyBubble`. Such a name changes hands on every page in one pull request.
 
 **D11. The page decides what's live, never the component.** None of them sets a render mode, so the same one is plain on one page and live on another. 73 of the 99 never need the connection. The others work as islands, in both shapes the site has today. A planned island is a small component of the page's own, around the ones it needs, and it gets plain values. An island on demand is drawn when someone opens a row or a dialog. For that the library brings one component, `OnDemand`, in place of a script for each page. It has no look of its own, so the mock doesn't show it.
 

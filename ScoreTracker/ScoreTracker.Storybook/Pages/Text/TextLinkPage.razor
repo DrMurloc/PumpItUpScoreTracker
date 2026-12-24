@@ -1,0 +1,47 @@
+<style>
+.pg-kinds{display:grid;margin:0;font-size:var(--type-body);line-height:1.5}
+.pg-kinds>div{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:.25rem 1.5rem;align-items:baseline;padding:.9375rem 1.5rem}
+.pg-kinds>div+div{border-top:1px solid var(--line)}
+.pg-kinds .how{min-width:0;margin:0;font-size:var(--type-dense);color:var(--mix-ink-muted)}
+.pg-kinds .how b{display:block;font:500 var(--type-note)/1.5 var(--font-code);color:var(--mix-ink);overflow-wrap:anywhere}
+.pg-row{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem}
+@@container stage (max-width:30rem){.pg-kinds>div{grid-template-columns:minmax(0,1fr);padding:.875rem 1rem}}
+.pg-pair>div{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0}
+.pg-pair>div>.duo-stage{min-height:7rem}
+.pg-pair .duo-stage p{margin:0;font-size:var(--type-body)}
+.pg-tight{display:grid;grid-template-columns:minmax(0,1fr);width:max-content;max-width:100%;font-size:var(--type-body);line-height:1.5}
+.pg-tight>i{height:0;white-space:nowrap;visibility:hidden;font-style:normal;font-weight:500}
+.pg-tight>a{width:0;min-width:100%}
+.pg-say{width:100%}.pg-say .piu-link{overflow-wrap:anywhere}
+</style>
+
+<Example Of="typeof(Examples.TextLink.Kinds)" Flush="true" />
+
+<Section Title="Every state">
+    <p>With no connection a link still works: the browser follows it by itself.</p>
+    <States Min="132">
+        <State Label="At rest"><span class="pg-say"><TextLink Href="#">See all scores</TextLink></span></State>
+        <State Label="Under a mouse"><span class="pg-say"><TextLink Href="#" data-force="hover">See all scores</TextLink></span></State>
+        <State Label="Pressed"><span class="pg-say"><TextLink Href="#" data-force="active">See all scores</TextLink></span></State>
+        <State Label="Reached by keyboard"><span class="pg-say"><TextLink Href="#" data-force="focus">See all scores</TextLink></span></State>
+        <State Label="Quiet"><span class="pg-say"><TextLink Href="#" Quiet="true">sakuzyo</TextLink></span></State>
+        <State Label="Quiet, hover"><span class="pg-say"><TextLink Href="#" Quiet="true" data-force="hover">sakuzyo</TextLink></span></State>
+        <State Label="Arrow, hover"><span class="pg-say"><TextLink Href="#" Arrow="Arrow.On" data-force="hover">See all</TextLink></span></State>
+        <State Label="Current"><span class="pg-say"><TextLink Href="#" Quiet="true" IsCurrent="true">Rules</TextLink></span></State>
+    </States>
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo Class="pg-pair">
+        <Do Title="Say where it goes" Note="The words make sense on their own."><p><TextLink Href="#">See who passed Odin</TextLink></p></Do>
+        <Dont Title="Not “click here”" Note="A list of a page’s links would say it five times."><p>To see who passed Odin, <TextLink Href="#">click here</TextLink></p></Dont>
+    </Duo>
+    <Duo Class="pg-pair">
+        <Do Title="Arrow.On" Note="The arrow stays with the last word."><span class="pg-tight"><i aria-hidden="true">See all 90 scores</i><TextLink Href="#" Arrow="Arrow.On">See all 90 scores</TextLink></span></Do>
+        <Dont Title="Not a typed arrow" Note="It ends up alone, and gets read out."><span class="pg-tight"><i aria-hidden="true">See all 90 scores</i><a class="piu-link" href="#" style="font-weight:500">See all 90 scores →</a></span></Dont>
+    </Duo>
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<div style="display:grid;gap:.75rem;justify-items:start"><TextLink Href="#" Arrow="Arrow.On">See all 90 scores</TextLink><TextLink Href="#" NewTab="true">Watch on YouTube</TextLink></div>;
+}

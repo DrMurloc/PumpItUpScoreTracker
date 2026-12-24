@@ -79,7 +79,7 @@ public sealed class StorybookTests(StorybookFixture storybook)
     [Trait("Verifies", "STORY-005")]
     public async Task ATitleThatStartsWithWhatWasTypedComesFirstAndASlashInABoxIsASlash()
     {
-        var page = await storybook.OpenAsync("/Components/Link");
+        var page = await storybook.OpenAsync("/Components/TextLink");
 
         await page.Keyboard.PressAsync("/");
         await page.Keyboard.TypeAsync("ico");
@@ -144,7 +144,7 @@ public sealed class StorybookTests(StorybookFixture storybook)
         var rings = new List<string>();
         foreach (var (address, part) in new[]
                  {
-                     ("/Components/Link", ".piu-link"), ("/Components/Button", ".ex .piu-btn"), ("/Components/IconButton", ".ex .piu-iconbtn")
+                     ("/Components/TextLink", ".piu-link"), ("/Components/Button", ".ex .piu-btn"), ("/Components/IconButton", ".ex .piu-iconbtn")
                  })
         {
             var page = await storybook.OpenAsync(address);

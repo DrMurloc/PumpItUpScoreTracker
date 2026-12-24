@@ -24,12 +24,12 @@ public static class Stories
             Lede = "Names, parameters and the handful of words every part shares.",
             OtherWords = "razor how to parameters enum kind tone size namespace imports conventions"
         },
-        new("Link", "Link", typeof(LinkPage), Components, "Text")
+        new("TextLink", "Link", typeof(TextLinkPage), Components, "Text")
         {
             Lede = "Words that take you somewhere.",
             OtherWords = "anchor href external new tab back arrow text button",
-            Components = [typeof(Link)],
-            Picture = LinkPage.Picture
+            Components = [typeof(TextLink)],
+            Picture = TextLinkPage.Picture
         },
         new("Icon", "Icon", typeof(IconPage), Components, "Text")
         {
@@ -58,7 +58,8 @@ public static class Stories
 
     public static Story? Find(string? name)
     {
-        return All.FirstOrDefault(story => Same(story.Name, name ?? "") || story.Components.Any(c => Same(c.Name, name)));
+        return All.FirstOrDefault(story => Same(story.Name, name ?? "") || Same(story.Title, name) ||
+                                           story.Components.Any(c => Same(c.Name, name)));
     }
 
     private static bool Same(string one, string? other)
