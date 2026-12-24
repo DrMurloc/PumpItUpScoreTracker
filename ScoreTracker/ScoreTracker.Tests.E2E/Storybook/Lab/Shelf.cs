@@ -30,10 +30,8 @@ public sealed class Shelf : ComponentBase, IDisposable
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
         builder.AddContent(0, Draw.Box("p id=count", Draw.Words($"made {_born}, pressed {_pressed}")));
-        builder.AddContent(1, Draw.Box("b id=ticks", Draw.Words(_ticks)));
-        builder.AddContent(2, Draw.Box("b id=heard", Draw.Words(_heard)));
-        builder.AddContent(3, Draw.Box("b id=typed", Draw.Words(_typed)));
-        builder.AddContent(4, Draw.Box("b id=done", Draw.Words($"{_filled} filled, {_done} done")));
+        builder.AddContent(1, Draw.Box("div style=height:6rem;overflow:hidden", Draw.All(Draw.Box("b id=ticks", Draw.Words(_ticks)), Draw.Box("b id=heard", Draw.Words(_heard)),
+            Draw.Box("b id=typed", Draw.Words(_typed)), Draw.Box("b id=done", Draw.Words($"{_filled} filled, {_done} done")))));
         builder.AddMarkupContent(5, """<p><input id="word" aria-label="A word" /></p><details id="fold"><summary>More</summary>Inside</details>""");
         builder.AddContent(6, Press("press", "Press", () => _pressed++));
         builder.AddContent(7, Press("load", "Load, then open", LoadThenOpenAsync));
@@ -42,7 +40,7 @@ public sealed class Shelf : ComponentBase, IDisposable
             builder.AddContent(9, Draw.Part<Button>(("Opens", name), ("id", $"open-{name}"), ("ChildContent", Draw.Words($"Open {name}"))));
 
         builder.AddContent(10, Dialog("words", "Words", Draw.All(Typing("typing", "input"),
-            Draw.Box("ul id=rows", Draw.All(Enumerable.Range(1, 3 + _ticks % 4).Select(row => Draw.Box("li", Draw.Words($"row {row}"))).ToArray()))), ("Size", Size.Small), ("Foot", Closing("Cancel"))));
+            Draw.Box("ul id=rows style=height:12rem;overflow:hidden", Draw.All(Enumerable.Range(1, 3 + _ticks % 4).Select(row => Draw.Box("li", Draw.Words($"row {row}"))).ToArray()))), ("Size", Size.Small), ("Foot", Closing("Cancel"))));
         builder.AddContent(11, Dialog("asks", "Asks", Draw.All(Typing("comment", "textarea"), Draw.Html("""<p id="beneath">Beneath</p>""")),
             ("Closes", CloseRule.AskFirst), ("Ask", "Discard this comment?"), ("Foot", Closing("Cancel"))));
         builder.AddContent(12, Dialog("only", "Only", Draw.Words("Said once."), ("Closes", CloseRule.OnlyByButton), ("Foot", Closing("Got it"))));
