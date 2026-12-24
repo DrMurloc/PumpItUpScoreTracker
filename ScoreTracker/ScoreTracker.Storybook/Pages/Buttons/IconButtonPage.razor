@@ -1,0 +1,44 @@
+<style>
+.pg-known{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:1.125rem .25rem}
+.pg-known span{display:grid;align-content:start;justify-items:center;gap:.125rem;font-size:var(--type-note);line-height:1.35;color:var(--mix-ink-muted);text-align:center}
+table.pg-sizes.map td{vertical-align:middle}
+.pg-sizes td:first-child{white-space:nowrap}
+.pg-named{position:relative;display:inline-block;margin-top:2.25rem}
+.pg-named>.piu-tip{position:absolute;bottom:calc(100% + 7px);left:50%;translate:-50% 0;white-space:nowrap}
+@@container stage (max-width:36rem){.pg-known{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@@container stage (max-width:18rem){.pg-known{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@@container stage (max-width:14rem){.pg-known{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+
+<Section Title="What stands alone">
+    <p class="rule">A phone can’t show an icon’s name, so it stands alone only when everyone knows it.</p>
+    <Example Of="typeof(Examples.IconButton.Known)" Title="These twenty do. Under a mouse or the keyboard, each one says its name." />
+</Section>
+
+<Section Title="Sizes">
+    <p>Whatever its size, a finger has 44 to land on.</p>
+    <table class="map pg-sizes">
+        <thead><tr><th>Size</th><th></th><th>Use it for</th></tr></thead>
+        <tbody>
+        <tr><td>Small, 32</td><td><IconButton Kind="Kind.Secondary" Size="Size.Small" Icon="IconName.Edit" Label="Edit" /></td><td>Fields, rows and cards</td></tr>
+        <tr><td>Medium, 40</td><td><IconButton Kind="Kind.Secondary" Icon="IconName.Edit" Label="Edit" /></td><td>Heads, bars and beside a field</td></tr>
+        <tr><td>Large, 48</td><td><IconButton Kind="Kind.Secondary" Size="Size.Large" Icon="IconName.Edit" Label="Edit" /></td><td>Beside a large button</td></tr>
+        </tbody>
+    </table>
+</Section>
+
+<Section Title="Every state">
+    <States Min="132">
+        <State Label="At rest"><span class="pg-named"><IconButton Icon="IconName.Share" Label="Share" ShowsName="false" /></span></State>
+        <State Label="Under a mouse"><span class="pg-named"><span class="piu-tip">Share</span><IconButton Icon="IconName.Share" Label="Share" ShowsName="false" data-force="hover" /></span></State>
+        <State Label="Under a finger"><span class="pg-named"><IconButton Icon="IconName.Share" Label="Share" ShowsName="false" data-force="active hover" /></span></State>
+        <State Label="Reached by keyboard"><span class="pg-named"><span class="piu-tip">Share</span><IconButton Icon="IconName.Share" Label="Share" ShowsName="false" data-force="focus" /></span></State>
+        <State Label="On"><IconButton Icon="IconName.ToDo" Label="To Do" Pressed="true" /></State>
+        <State Label="Working"><IconButton Icon="IconName.Download" Label="Download" Busy="true" /></State>
+        <State Label="Off"><IconButton Icon="IconName.Download" Label="Download" Disabled="true" /></State>
+    </States>
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<Actions><IconButton Kind="Kind.Secondary" Icon="IconName.Share" Label="Share" /><IconButton Kind="Kind.Secondary" Icon="IconName.ToDo" Label="To Do" Pressed="true" /><IconButton Kind="Kind.Secondary" Icon="IconName.More" Label="More" /></Actions>;
+}

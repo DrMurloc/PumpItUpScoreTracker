@@ -1,0 +1,44 @@
+<style>
+.pg-open{display:grid;gap:.5rem;margin:.5rem 0 1.75rem}
+.pg-open h1{font:700 clamp(2.5rem,6vw,4rem)/1 var(--font-display);letter-spacing:-.005em;margin:0;text-wrap:balance}
+.pg-count{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.25rem 1.5rem;margin:0 0 3.5rem;padding:0}
+.pg-count>div{border-top:2px solid var(--line-strong);padding:.75rem 0 0}
+.pg-count b{display:block;font:700 min(var(--type-page),13vw)/1 var(--font-display);font-variant-numeric:tabular-nums}
+.pg-count span{color:var(--mix-ink-muted);line-height:1.45;display:block;margin-top:.25rem;font-size:var(--type-body)}
+</style>
+
+<header class="pg-open">
+    <h1>Every part of the site, once</h1>
+</header>
+
+<div class="pg-count">
+    <div><b>@CountIn(Stories.Components, Stories.GameComponents)</b><span>parts</span></div>
+    @if (CountIn(Stories.Patterns) is > 0 and var patterns)
+    {
+        <div><b>@patterns</b><span>patterns: one way for each thing people do</span></div>
+    }
+</div>
+
+@foreach (var group in Stories.All.Where(s => s.Group != Stories.GettingStarted).GroupBy(s => s.Group))
+{
+    <h2 class="gal-of">@group.Key@if (group.First().Sub == null) {<i>@group.Count()</i>}</h2>
+    @foreach (var sub in group.GroupBy(s => s.Sub))
+    {
+        <section class="gal">
+            @if (sub.Key != null)
+            {
+                <h3>@sub.Key<i>@sub.Count()</i></h3>
+            }
+            <div class="gal-grid">
+                @foreach (var story in sub)
+                {
+                    <div class="gal-card"><span class="gal-pic" inert aria-hidden="true"><span class="gal-in" style="width:@(story.PictureWidth)px">@story.Picture</span></span><b><a href="@story.Href">@story.Title</a></b></div>
+                }
+            </div>
+        </section>
+    }
+}
+
+@code {
+    private static int CountIn(params string[] groups) => Stories.All.Count(s => groups.Contains(s.Group));
+}

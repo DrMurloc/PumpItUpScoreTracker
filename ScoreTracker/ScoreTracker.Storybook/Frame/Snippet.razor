@@ -1,0 +1,7 @@
+<div class="code code-read"><CodePane Language="razor" Text="@ExampleFile.TextOf(Of)" /></div>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public string Of { get; set; } = "";
+}

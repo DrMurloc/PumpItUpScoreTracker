@@ -1,0 +1,11 @@
+<div class="code-pane" data-pane="@Language"><button type="button" class="code-copy" data-copy-code>Copy</button><pre><code>@Text</code></pre></div>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public string Language { get; set; } = "";
+
+    [Parameter]
+    [EditorRequired]
+    public string Text { get; set; } = "";
+}

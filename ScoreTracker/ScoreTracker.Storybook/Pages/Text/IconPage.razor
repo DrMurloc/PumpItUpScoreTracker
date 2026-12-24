@@ -1,0 +1,86 @@
+<style>
+.pg-all{padding:.25rem .5rem .75rem}
+.pg-all h3{margin:0;padding:1rem .5rem .375rem}
+.pg-icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,9.5rem),1fr));gap:.125rem}
+.pg-icon{display:grid;grid-template-columns:1.5rem minmax(0,1fr);align-items:start;gap:0 .75rem;min-width:0;padding:.5rem}
+.pg-icon>.piu-icon{margin-top:.375rem}
+.pg-icon b{display:block;font:600 var(--type-body)/1.25 var(--font-display);letter-spacing:.01em}
+.pg-icon small{display:block;text-wrap:balance;font-size:var(--type-note);line-height:1.35;color:var(--mix-ink-muted)}
+.pg-more{display:none}
+@@container stage (max-width:26rem){
+  [data-cut]>.pg-all{max-height:35rem;overflow:clip;mask-image:linear-gradient(black calc(100% - 5rem),transparent)}
+  [data-cut]>.pg-more{display:block;padding:0 1rem 1rem}
+}
+.pg-pairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.25rem .5rem;width:100%;max-width:30rem;margin-inline:auto}
+.pg-pairs>span{display:grid;justify-items:center;align-content:start;gap:.25rem;min-width:0;text-align:center;font-size:var(--type-note);line-height:1.35;color:var(--mix-ink-muted)}
+.pg-pairs b{display:block;font:600 var(--type-body)/1.25 var(--font-display);color:var(--mix-ink)}
+@@container stage (max-width:22rem){.pg-pairs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pg-sizes{display:grid;margin:0;padding:0;list-style:none}
+.pg-sizes>li{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;gap:.375rem 1.25rem;padding:.9375rem 1.5rem}
+.pg-sizes>li+li{border-top:1px solid var(--line)}
+.pg-sizes p{margin:0;min-width:0}
+.pg-sizes .with{display:grid;grid-template-columns:1.5rem minmax(0,1fr);align-items:center;gap:.75rem}
+.pg-sizes .with>.piu-icon{justify-self:center;outline:1px dashed var(--mix-ink-muted)}
+.pg-sizes .how{font-size:var(--type-dense);line-height:1.45;color:var(--mix-ink-muted)}
+.pg-sizes .how b{display:block;overflow-wrap:anywhere;font:500 var(--type-note)/1.5 var(--font-code);color:var(--mix-ink)}
+@@container stage (max-width:26rem){.pg-sizes>li{grid-template-columns:minmax(0,1fr);padding:.875rem 1rem}.pg-sizes .how{margin-inline-start:2.25rem}}
+.pg-places{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.25rem),1fr));gap:1.75rem 1rem}
+.pg-places>div{display:grid;justify-items:center;align-content:space-between;gap:.75rem;min-width:0}
+.pg-places p{margin:0;font-size:var(--type-note);line-height:1.4;color:var(--mix-ink-muted);text-align:center}
+.pg-alone{display:inline-flex;align-items:center;min-height:var(--control);gap:.375rem;font:600 var(--type-lead)/1.2 var(--font-display)}
+.pg-alone>.piu-icon{color:var(--mix-ink-muted)}
+.pg-one>div{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0}
+.pg-say{display:grid;gap:.75rem;margin:0}
+.pg-say>span{display:flex;align-items:center;gap:.625rem;font-size:var(--type-body);line-height:1.4}
+.pg-say .dot{width:.75rem;height:.75rem;margin:.25rem;flex:none;border-radius:50%;background:var(--c)}
+.pg-facts{display:grid;width:100%;max-width:17rem;margin:0}
+.pg-facts>div{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem;padding:.5rem 0}
+.pg-facts>div+div{border-top:1px solid var(--line)}
+.pg-facts dt{display:flex;align-items:center;gap:.5rem;color:var(--mix-ink-muted)}
+.pg-facts dd{margin:0 0 0 auto;font:700 var(--type-lead)/1.2 var(--font-display);font-variant-numeric:tabular-nums}
+</style>
+
+<Example Of="typeof(Examples.Icon.EveryIcon)" Flush="true" NoCode="true" />
+
+<Section Title="Turned on">
+    <p>The outline fills in, so it reads without its color.</p>
+    <Example Of="typeof(Examples.Icon.TurnedOn)" Live="true" />
+</Section>
+
+<Section Title="Three sizes">
+    <Example Of="typeof(Examples.Icon.Sizes)" Flush="true" />
+</Section>
+
+<Section Title="In place">
+    <Example Of="typeof(Examples.Icon.InPlace)" />
+</Section>
+
+<Section Title="One idea, one picture">
+    <p class="rule">You name the idea, and the list picks its picture.</p>
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo Class="pg-one">
+        <Do Title="A shape for each" Note="It reads in grey too."><div class="pg-say"><span><Icon Name="IconName.Good" Tone="Tone.Good" />Saved</span><span><Icon Name="IconName.Careful" Tone="Tone.Caution" />Not ranked yet</span><span><Icon Name="IconName.Wrong" Tone="Tone.Danger" />Import failed</span></div></Do>
+        <Dont Title="Not a dot in three colors" Note="In grey they’re one and the same."><div class="pg-say"><span><i class="dot" style="--c:var(--ok)"></i>Saved</span><span><i class="dot" style="--c:var(--warn)"></i>Not ranked yet</span><span><i class="dot" style="--c:var(--danger)"></i>Import failed</span></div></Dont>
+    </Duo>
+    <Duo Class="pg-one">
+        <Do Title="Words alone" Note="The numbers come first."><dl class="pg-facts"><div><dt>PUMBILITY</dt><dd>17,737.55</dd></div><div><dt>Singles</dt><dd>17,650.95</dd></div><div><dt>Doubles</dt><dd>17,388.67</dd></div></dl></Do>
+        <Dont Title="Not one on every line" Note="They say nothing the words don’t."><dl class="pg-facts"><div><dt><Icon Name="IconName.Pumbility" />PUMBILITY</dt><dd>17,737.55</dd></div><div><dt><Icon Name="IconName.Account" />Singles</dt><dd>17,650.95</dd></div><div><dt><Icon Name="IconName.Communities" />Doubles</dt><dd>17,388.67</dd></div></dl></Dont>
+    </Duo>
+</Section>
+
+@code {
+    private static readonly IconName[] InThePicture =
+    [
+        IconName.ToDo, IconName.Share, IconName.Filter, IconName.Titles, IconName.Randomizer, IconName.Rankings, IconName.Rivals,
+        IconName.Communities, IconName.Sessions, IconName.Settings
+    ];
+
+    internal static readonly RenderFragment Picture = @<div style="display:grid;grid-template-columns:repeat(5,2.25rem);gap:1.5rem 1.25rem;justify-content:center">
+        @foreach (var name in InThePicture)
+        {
+            <Icon Name="name" style="width:2.25rem;height:2.25rem" />
+        }
+    </div>;
+}

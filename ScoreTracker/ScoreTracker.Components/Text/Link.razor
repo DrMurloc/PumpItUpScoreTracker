@@ -1,0 +1,98 @@
+@namespace ScoreTracker.Components
+@using System.Text.RegularExpressions
+@using Microsoft.AspNetCore.Components.Rendering
+@attribute [AnswersKey("Enter", "Follows it.")]
+@inject IStringLocalizer L
+
+<a @attributes="More" class="piu-link" href="@Href" data-quiet="@Quiet.When()" data-arrow="@Arrow.Word()" data-address="@(_address != null).When()"
+   aria-current="@(IsCurrent ? "page" : null)" target="@(NewTab ? "_blank" : null)" rel="@(NewTab ? "noopener" : null)">@Inside</a>
+
+@code {
+    private const int LongestTiedWord = 23;
+    private const int ShortestAddress = 40;
+
+    private string? _words;
+    private string? _address;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Where it goes. Anything with `OnClick` and no address is a quiet `Button`.")]
+    public string Href { get; set; } = "";
+
+    [Parameter]
+    [Says("`Back` is before the words, `On` after them.")]
+    public Arrow Arrow { get; set; }
+
+    [Parameter]
+    [Says("Opens a new tab, shows the mark for it, and says so to a screen reader.")]
+    public bool NewTab { get; set; }
+
+    [Parameter]
+    [Says("The color of the words around it, with a faint line.")]
+    public bool Quiet { get; set; }
+
+    [Parameter]
+    [Says("This is the page you’re on. A screen reader hears it too.")]
+    public bool IsCurrent { get; set; }
+
+    [Parameter]
+    [Says("The words. Without any it prints the address, which breaks after its slashes.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _words = PlainWords.Of(ChildContent);
+        _address = ChildContent == null ? Href
+            : _words is { Length: >= ShortestAddress } && !_words.Any(char.IsWhiteSpace) ? _words
+            : null;
+    }
+
+    private string? LastWord
+    {
+        get
+        {
+            var last = _address == null ? _words?[(_words.LastIndexOf(' ') + 1)..] : null;
+            return last is { Length: > 0 and <= LongestTiedWord } ? last : null;
+        }
+    }
+
+    private RenderFragment Inside => builder =>
+    {
+        if (Arrow == Arrow.Back) builder.AddContent(0, IconArt.Draw(IconName.Back));
+        var tied = NewTab || Arrow == Arrow.On ? LastWord : null;
+        if (tied != null) builder.AddContent(1, _words![..^tied.Length]);
+        else if (_address != null) Break(builder, _address);
+        else builder.AddContent(3, ChildContent);
+        if (!NewTab && Arrow != Arrow.On) return;
+        builder.OpenElement(4, "span");
+        builder.AddAttribute(5, "class", "keep");
+        builder.AddContent(6, tied);
+        builder.AddContent(7, IconArt.Draw(NewTab ? IconName.NewTab : IconName.On));
+        if (NewTab)
+        {
+            builder.OpenElement(8, "span");
+            builder.AddAttribute(9, "class", "piu-hide");
+            builder.AddContent(10, $" {L["(opens a new tab)"]}");
+            builder.CloseElement();
+        }
+
+        builder.CloseElement();
+    };
+
+    private static void Break(RenderTreeBuilder builder, string address)
+    {
+        builder.OpenRegion(2);
+        var after = false;
+        foreach (var part in Regex.Split(address, "(?<=[^:/]/)(?=[^/])"))
+        {
+            if (after) builder.AddMarkupContent(0, "<wbr>");
+            builder.AddContent(1, part);
+            after = true;
+        }
+
+        builder.CloseRegion();
+    }
+}

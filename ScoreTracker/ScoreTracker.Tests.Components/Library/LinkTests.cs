@@ -1,0 +1,66 @@
+using Bunit;
+using ScoreTracker.Components;
+using Xunit;
+
+namespace ScoreTracker.Tests.Components.Library;
+
+public sealed class LinkTests : ComponentTestBase
+{
+    [Fact]
+    public void TheArrowStaysWithTheLastWord()
+    {
+        var link = RenderComponent<Link>(p => p
+            .Add(l => l.Href, "/Scores").Add(l => l.Arrow, Arrow.On).AddChildContent("See all 90 scores"));
+
+        Assert.Equal("See all 90 scores", link.Find("a").TextContent);
+        Assert.Equal("scores", link.Find(".keep").TextContent);
+        Assert.Single(link.FindAll(".keep > svg"));
+    }
+
+    [Fact]
+    public void TheWayBackHasItsArrowInFront()
+    {
+        var link = RenderComponent<Link>(p => p
+            .Add(l => l.Href, "/Rankings").Add(l => l.Arrow, Arrow.Back).AddChildContent("Rankings"));
+
+        Assert.Equal("svg", link.Find("a").FirstElementChild!.LocalName);
+        Assert.Empty(link.FindAll(".keep"));
+    }
+
+    [Fact]
+    public void ANewTabSaysSoToAScreenReader()
+    {
+        var link = RenderComponent<Link>(p => p
+            .Add(l => l.Href, "https://example.com").Add(l => l.NewTab, true).AddChildContent("Watch on YouTube"));
+
+        Assert.Equal("Watch on YouTube (opens a new tab)", link.Find("a").TextContent);
+        Assert.Equal(("_blank", "noopener"), (link.Find("a").GetAttribute("target"), link.Find("a").GetAttribute("rel")));
+    }
+
+    [Fact]
+    public void WordsWithMarkupInThemKeepIt()
+    {
+        var link = RenderComponent<Link>(p => p
+            .Add(l => l.Href, "/Odin").Add(l => l.Arrow, Arrow.On).AddChildContent("<b>Odin</b> <i>D23</i>"));
+
+        Assert.Equal("Odin", link.Find("b").TextContent);
+        Assert.Equal("Odin D23", link.Find("a").TextContent.Trim());
+    }
+
+    [Fact]
+    public void WithoutWordsItPrintsItsAddressWhichBreaksAfterItsSlashes()
+    {
+        var link = RenderComponent<Link>(p => p.Add(l => l.Href, "https://example.com/Communities/Invite/7c1f")).Find("a");
+
+        Assert.Equal("https://example.com/<wbr>Communities/<wbr>Invite/<wbr>7c1f", link.InnerHtml);
+        Assert.NotNull(link.GetAttribute("data-address"));
+    }
+
+    [Fact]
+    public void ThePageYouAreOnIsHeardToo()
+    {
+        var link = RenderComponent<Link>(p => p.Add(l => l.Href, "/Rules").Add(l => l.IsCurrent, true).AddChildContent("Rules"));
+
+        Assert.Equal("page", link.Find("a").GetAttribute("aria-current"));
+    }
+}

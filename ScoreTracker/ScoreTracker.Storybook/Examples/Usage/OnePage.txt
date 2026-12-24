@@ -1,0 +1,33 @@
+@page "/TierLists/{ChartTypeRoute}/{LevelRoute:int}"
+
+<PageFrame>
+  <PageHead Eyebrow="@L["Tier list"]" Title="@_folder.Name"
+            Note="@L["{0} of {1} passed", _passed, _charts.Count]" />
+
+  <FolderPicker Mix="Mix" Value="_folder" ValueChanged="Open"
+                ProgressOf="PassedShare" />
+
+  <ListBar CountWords="@_count"
+           Filters="_filters" OnClear="ClearFilters"
+           Sorts="_sorts" Sort="_sort" SortChanged="SortBy">
+    <View>
+      <DensitySwitch RememberAs="TierLists" @bind-Value="_density" />
+    </View>
+    <ChildContent>
+      <FilterPanel CountWords="@_count" OnClear="ClearFilters">
+        <Fields>
+          <Switch Label="@L["Only my To Do"]" @bind-Value="_toDo" />
+          <RangeSlider Label="BPM" Min="60" Max="260"
+                       @bind-Value="_bpm" />
+        </Fields>
+      </FilterPanel>
+    </ChildContent>
+  </ListBar>
+
+  <ChartList Groups="_tiers" Density="_density" Load="_load"
+             OnToDo="ToggleToDo" OnOpen="c => _open = c"
+             Empty="@L["No charts match these filters."]" />
+</PageFrame>
+
+<ChartDetails @bind-Chart="_open" Mix="Mix" List="_order"
+              OnChanged="Reload" />

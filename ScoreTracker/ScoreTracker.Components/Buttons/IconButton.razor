@@ -1,0 +1,87 @@
+@namespace ScoreTracker.Components
+@attribute [Says("A `<button>`, or an `<a>` when it has an `Href`. Its name shows on hover and on keyboard focus, and slides along so it never leaves the screen.")]
+@attribute [AnswersKey("Enter, Space", "Presses it. A link answers Enter only.")]
+@attribute [ReadsVariable("--pressed", "", "Its color when it’s on. To Do sets its own blue.")]
+
+@if (Href == null)
+{
+    <button type="button" @attributes="More" class="@Look" aria-label="@Named" data-tip="@(ShowsName ? Label : null)" aria-busy="@(Busy ? "true" : null)"
+            data-size="@Size.Word()" data-kind="@(Kind == Kind.Quiet ? null : Kind.Name())" data-tone="@Tone.Word()" aria-pressed="@Pressed?.ToString().ToLowerInvariant()"
+            disabled="@Disabled" commandfor="@Opens" command="@(Opens == null ? null : "show-modal")" @onclick="PressedCallback">@Inside</button>
+}
+else
+{
+    <a @attributes="More" class="@Look" href="@(Disabled ? null : Href)" aria-label="@Named" data-tip="@(ShowsName ? Label : null)" aria-busy="@(Busy ? "true" : null)"
+       data-size="@Size.Word()" data-kind="@(Kind == Kind.Quiet ? null : Kind.Name())" data-tone="@Tone.Word()" aria-disabled="@(Disabled ? "true" : null)">@Inside</a>
+}
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    [Says("The picture.")]
+    public IconName Icon { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Its name: read aloud, and shown.")]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    [Says("False where the name is printed beside it, or where the focus lands by itself, as on a dialog’s Close.")]
+    public bool ShowsName { get; set; } = true;
+
+    [Parameter]
+    [Says("Set it and it’s an on and off button. The icon fills when it’s on.")]
+    public bool? Pressed { get; set; }
+
+    [Parameter]
+    [Says("`Secondary` draws a line around it.")]
+    public Kind Kind { get; set; } = Kind.Quiet;
+
+    [Parameter]
+    [Says("`Danger` for a delete that stands apart. In a row of them it stays plain.")]
+    public Tone Tone { get; set; }
+
+    [Parameter]
+    [Says("`Small` 32, `Medium` 40, `Large` 48.")]
+    public Size Size { get; set; }
+
+    [Parameter]
+    [Says("A small number on its corner, read after the name. Zero hides it.")]
+    public int? Count { get; set; }
+
+    [Parameter]
+    [Says("The waiting mark in the icon’s place. It takes no presses.")]
+    public bool Busy { get; set; }
+
+    [Parameter]
+    [Says("Off. There’s no room for a reason, so when people need one it’s a `Button`.")]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    [Says("Makes it a real link.")]
+    public string? Href { get; set; }
+
+    [Parameter]
+    [Says("The `Id` of a Dialog or a ConfirmButton. The browser opens it at once.")]
+    public string? Opens { get; set; }
+
+    [Parameter]
+    [Says("Pressed. Not sent while it’s busy or off.")]
+    public EventCallback OnClick { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private string Look => Icon == IconName.ToDo ? "piu-iconbtn piu-todo" : "piu-iconbtn";
+
+    private string? Counted => Count > 0 ? Count.Value.ToString("N0") : null;
+
+    private string Named => Counted == null ? Label : $"{Label}, {Counted}";
+
+    private EventCallback PressedCallback => OnClick.HasDelegate ? EventCallback.Factory.Create(this, Press) : default;
+
+    private Task Press() => Busy || Disabled ? Task.CompletedTask : OnClick.InvokeAsync();
+
+    private RenderFragment Inside => @<text>@(Busy ? WaitingMark.OnAButton : IconArt.Draw(Icon, Pressed == true))@if (Counted != null) {<span class="piu-count" data-on>@Counted</span>}</text>;
+}

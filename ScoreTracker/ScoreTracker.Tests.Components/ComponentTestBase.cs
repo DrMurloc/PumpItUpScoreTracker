@@ -63,5 +63,6 @@ public abstract class ComponentTestBase : TestContext
         localizer.Setup(l => l[It.IsAny<string>(), It.IsAny<object[]>()])
             .Returns((string key, object[] args) => new LocalizedString(key, string.Format(key, args)));
         Services.AddSingleton(localizer.Object);
+        Services.AddSingleton<IStringLocalizer>(localizer.Object);
     }
 }

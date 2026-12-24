@@ -1,0 +1,12 @@
+<Button Kind="Kind.Primary" Icon="IconName.Upload" Busy="_importing" OnClick="Import">Import scores</Button>
+
+@code {
+    private bool _importing;
+
+    private async Task Import()
+    {
+        _importing = true;
+        await Task.Delay(1500);
+        _importing = false;
+    }
+}

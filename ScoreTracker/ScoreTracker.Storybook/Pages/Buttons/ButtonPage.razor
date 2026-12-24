@@ -1,0 +1,73 @@
+<Section Title="Three kinds">
+    <p class="rule">One solid button on a screen: the thing people came to do.</p>
+    <Example Of="typeof(Examples.Button.ThreeKinds)" Title="A chart’s dialog. Record is the reason it opened, so it’s the only solid one." Center="true" />
+    <table class="map">
+        <thead><tr><th>Kind</th><th>Use it for</th></tr></thead>
+        <tbody>
+        <tr><td><Button Kind="Kind.Primary" Size="Size.Small">Primary</Button></td><td>The one thing this screen is for.</td></tr>
+        <tr><td><Button Size="Size.Small">Secondary</Button></td><td>Anything else worth a button. The default.</td></tr>
+        <tr><td><Button Kind="Kind.Quiet" Size="Size.Small">Quiet</Button></td><td>Cancel, Close, Show more.</td></tr>
+        </tbody>
+    </table>
+</Section>
+
+<Section Title="Danger and caution">
+    <p>Red is for what can’t be put back, amber for what costs something. The button that only opens the question stays outlined; the one that does it is solid.</p>
+    <Example Of="typeof(Examples.Button.DangerAndCaution)" Row="true" />
+</Section>
+
+<Section Title="Sizes">
+    <p>32, 40 and 48 high. Large is for a phone’s main action. Small is for rows and filter bars, and still answers a finger 44 high.</p>
+    <Example Of="typeof(Examples.Button.Sizes)" Row="true" />
+    <Example Of="typeof(Examples.Button.FullWidth)" Title="Full width, for the foot of a sheet or a narrow panel." Narrow="true" />
+</Section>
+
+<Section Title="Icons and counts">
+    <p>An icon goes in front when it helps people find the button again. The number is how many: filters that are on, charts on a list.</p>
+    <Example Of="typeof(Examples.Button.IconsAndCounts)" Row="true" />
+</Section>
+
+<Section Title="Every state">
+    <States>
+        <State Label="At rest"><Button Kind="Kind.Primary">Save score</Button></State>
+        <State Label="Under a mouse"><Button Kind="Kind.Primary" data-force="hover">Save score</Button></State>
+        <State Label="Under a finger"><Button Kind="Kind.Primary" data-force="active hover">Save score</Button></State>
+        <State Label="Reached by keyboard"><Button Kind="Kind.Primary" data-force="focus">Save score</Button></State>
+        <State Label="At rest"><Button>Compare</Button></State>
+        <State Label="Under a mouse"><Button data-force="hover">Compare</Button></State>
+        <State Label="Under a finger"><Button data-force="active hover">Compare</Button></State>
+        <State Label="Reached by keyboard"><Button data-force="focus">Compare</Button></State>
+        <State Label="Working" Note="same width"><Button Kind="Kind.Primary" Busy="true">Save score</Button></State>
+        <State Label="Off"><Button Kind="Kind.Primary" Disabled="true">Save score</Button></State>
+        <State Label="Working"><Button Busy="true">Compare</Button></State>
+        <State Label="Off"><Button Disabled="true">Compare</Button></State>
+    </States>
+</Section>
+
+<Section Title="Working">
+    <p>It says so where the finger is, keeps its width, and a second press does nothing. Press it.</p>
+    <Example Of="typeof(Examples.Button.Working)" Live="true" Center="true" />
+</Section>
+
+<Section Title="Off, and why">
+    <p>A button that can’t be pressed says what’s missing, in words anyone can see.</p>
+    <Example Of="typeof(Examples.Button.OffAndWhy)" Row="true" />
+</Section>
+
+<Section Title="Long words">
+    <p>A label wraps before it’s cut. These are the site’s own, in Spanish and French, at phone width.</p>
+    <Example Of="typeof(Examples.Button.LongWords)" Phone="true" NoCode="true" />
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="Name what it does" Note="The label is the last thing read before the press."><Button Kind="Kind.Primary" Tone="Tone.Danger">Delete 2,310 scores</Button></Do>
+        <Dont Title="Not the answer to a question" Note="“Yes” makes people read the title again."><Button Kind="Kind.Primary" Tone="Tone.Danger">Yes</Button></Dont>
+        <Do Title="One solid button" Note="The eye lands on what to do next."><Actions><Button>Export</Button><Button Kind="Kind.Primary">Start draw</Button></Actions></Do>
+        <Dont Title="Not two" Note="Then neither is the main one."><Actions><Button Kind="Kind.Primary">Export</Button><Button Kind="Kind.Primary">Start draw</Button></Actions></Dont>
+    </Duo>
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<Actions><Button>Compare</Button><Button Kind="Kind.Primary" Icon="IconName.Add">Record a score</Button></Actions>;
+}

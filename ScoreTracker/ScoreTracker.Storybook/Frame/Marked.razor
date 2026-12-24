@@ -1,0 +1,17 @@
+@foreach (var (part, i) in Text.Split('`').Select((part, i) => (part, i)))
+{
+    if (i % 2 == 1)
+    {
+        <code>@part</code>
+    }
+    else
+    {
+        @part
+    }
+}
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public string Text { get; set; } = "";
+}

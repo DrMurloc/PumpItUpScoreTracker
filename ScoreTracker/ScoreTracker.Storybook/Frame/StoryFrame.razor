@@ -1,0 +1,131 @@
+<header class="bar">
+    <button type="button" id="nav-btn" aria-label="Menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button>
+    <a class="brand" href="@Stories.All[0].Href"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="var(--mix-primary)"><rect x="9" y="9" width="6" height="6" rx="1" /><path d="M2 2h6v6H2zM16 2h6v6h-6zM2 16h6v6H2zM16 16h6v6h-6z" opacity=".55" /></g></svg>PIU Scores <span>components</span></a>
+    <span class="bar-gap"></span>
+    <button type="button" id="find-btn" aria-label="Search the library"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg><span>Search</span><kbd>/</kbd></button>
+</header>
+<nav class="nav" id="nav" aria-label="Library">
+    @foreach (var group in Stories.All.GroupBy(s => s.Group))
+    {
+        <section class="nav-group">
+            <h2>@group.Key</h2>
+            @foreach (var sub in group.GroupBy(s => s.Sub))
+            {
+                if (sub.Key == null)
+                {
+                    @Links(sub)
+                }
+                else
+                {
+                    <details class="nav-sub" open="@sub.Contains(Story)"><summary>@sub.Key<i>@sub.Count()</i></summary>@Links(sub)</details>
+                }
+            }
+        </section>
+    }
+    <a class="nav-link nav-back" href="/"><span>Back to PIU Scores</span></a>
+</nav>
+<button type="button" id="nav-scrim" aria-label="Close the menu"></button>
+<div class="wrap" data-wide="@IsFront">
+    <CascadingValue Value="_contents" IsFixed="true">
+        <main class="doc" id="main">
+            @if (!IsFront)
+            {
+                <header class="page-head">
+                    <p class="crumbs">@Story.Group @if (Story.Sub != null) {<i>/</i> @Story.Sub}</p>
+                    <h1>@Story.Title</h1>
+                    <p class="lede"><Marked Text="@Story.Lede" /></p>
+                    @if (HasSettings)
+                    {
+                        <nav class="page-tabs" aria-label="Page parts">
+                            <a href="@Story.Href#examples" aria-current="page">Examples</a>
+                            <a href="@Story.Href#api">API</a>
+                            <span class="razor">@foreach (var component in Story.Components) {<code>@component.Name</code>}</span>
+                        </nav>
+                    }
+                </header>
+            }
+            <div class="page-body" id="examples"><DynamicComponent Type="Story.Page" /></div>
+            @if (HasSettings)
+            {
+                <div class="page-body" id="api">
+                    @foreach (var component in Story.Components)
+                    {
+                        <SettingsPart Component="component" />
+                    }
+                </div>
+                <div class="about">@Facts</div>
+            }
+            <nav class="pager" aria-label="More pages">
+                @if (Before is { } before)
+                {
+                    <a href="@before.Href"><span>Previous</span>@before.Title</a>
+                }
+                else
+                {
+                    <i></i>
+                }
+                @if (After is { } after)
+                {
+                    <a class="next" href="@after.Href"><span>Next</span>@after.Title</a>
+                }
+            </nav>
+        </main>
+        <aside class="toc" id="toc" aria-label="On this page">
+            <ContentsList />
+            @if (HasSettings)
+            {
+                <div class="of-api">
+                    <h2>Contents</h2>
+                    @foreach (var component in Story.Components)
+                    {
+                        <a href="@Story.Href#api-@component.Name">@component.Name</a>
+                    }
+                </div>
+                @Facts
+            }
+        </aside>
+    </CascadingValue>
+</div>
+<dialog id="find" aria-label="Search the library"><input id="find-box" type="text" placeholder="Search components" aria-label="Search" autocomplete="off" /><div id="find-list" role="listbox"></div></dialog>
+
+@code {
+    private PageContents _contents = null!;
+
+    [Parameter]
+    [EditorRequired]
+    public Story Story { get; set; } = null!;
+
+    private bool IsFront => Story == Stories.All[0];
+
+    private bool HasSettings => Story.Components.Count > 0;
+
+    private int At => Stories.All.TakeWhile(s => s != Story).Count();
+
+    private Story? Before => Stories.All.ElementAtOrDefault(At - 1);
+
+    private Story? After => Stories.All.ElementAtOrDefault(At + 1);
+
+    protected override void OnInitialized()
+    {
+        _contents = new PageContents(Story);
+    }
+
+    private RenderFragment Links(IEnumerable<Story> stories) => @<text>
+        @foreach (var story in stories)
+        {
+            <a class="nav-link" href="@story.Href" aria-current="@(story == Story ? "page" : null)" data-of="@(story.Sub ?? story.Group)"
+               data-names="@string.Join(" ", story.Components.Select(c => c.Name).Append(story.OtherWords))"
+               data-about="@story.Lede @story.Group"><span>@story.Title</span></a>
+        }
+    </text>;
+
+    private RenderFragment Facts => @<dl class="doc-facts"><div><dt>Works with</dt><dd><Marked Text="@WorksWithWords" /></dd></div></dl>;
+
+    private string WorksWithWords => Story.WorksWith switch
+    {
+        WorksWith.TheBrowser => "The browser, no script",
+        WorksWith.TheScript => "`piu.js`",
+        WorksWith.TheConnection => "The live connection",
+        _ => "Plain HTML"
+    };
+}
