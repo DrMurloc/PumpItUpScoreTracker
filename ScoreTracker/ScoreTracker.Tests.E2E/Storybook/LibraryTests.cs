@@ -99,10 +99,16 @@ public sealed class LibraryTests(StorybookFixture storybook)
         var page = await storybook.OpenAsync("/Components/Loading", engine: engine);
 
         var seen = await page.Locator(".shapes").First.EvaluateAsync<string[]>("""
-            shapes => [0, 400, 1000].map(ms => {
-              for (const each of shapes.getAnimations()) { each.pause(); each.currentTime = ms; }
-              return `${Math.round(shapes.offsetHeight)} high, ${getComputedStyle(shapes).opacity === '0' ? 'nothing shows' : 'shapes show'}`;
-            })
+            shapes => {
+              shapes.style.animation = 'none';
+              shapes.getBoundingClientRect();
+              shapes.style.animation = '';
+              const fades = shapes.getAnimations();
+              return [0, 400, 1000].map(ms => {
+                for (const each of fades) { each.pause(); each.currentTime = ms; }
+                return `${Math.round(shapes.offsetHeight)} high, ${getComputedStyle(shapes).opacity === '0' ? 'nothing shows' : 'shapes show'}`;
+              });
+            }
             """);
 
         var height = seen[0].Split(' ')[0];
@@ -124,6 +130,9 @@ public sealed class LibraryTests(StorybookFixture storybook)
         await Expect(button.GetByText("Record a score")).ToBeHiddenAsync();
         await button.ClickAsync(new LocatorClickOptions { Force = true });
         await Expect(page.Locator("a.piu-btn").First).Not.ToHaveAttributeAsync("aria-disabled", "true");
+        await page.GetByRole(AriaRole.Radio, new PageGetByRoleOptions { Name = "secondary" }).CheckAsync();
+        await Expect(button.GetByText("Record a score")).ToBeVisibleAsync();
+        await Expect(button.GetByText("Waiting for the connection")).ToBeHiddenAsync();
 
         await page.EvaluateAsync("document.documentElement.toggleAttribute('data-offline', false)");
         await Expect(button).ToHaveTextAsync("Record a score");
