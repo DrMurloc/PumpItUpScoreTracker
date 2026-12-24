@@ -4,6 +4,7 @@ using ScoreTracker.Recaps.Contracts;
 using ScoreTracker.Recaps.Domain;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Recaps.Application;
 
@@ -27,10 +28,10 @@ internal sealed class EverybodyReader(
             chartsOn[mix] = (await charts.GetCharts(mix, cancellationToken: cancellationToken))
                 .ToDictionary(c => c.Id);
 
-        var onRecord = await ReadScores(edition, chartsOn, cancellationToken);
+        var (onRecord, countries) = await ReadScores(edition, chartsOn, cancellationToken);
         var secondAccounts = SecondAccounts.Among(onRecord);
         return new Everybody(edition,
-            await ReadPlayers(edition, onRecord, secondAccounts, cancellationToken),
+            await ReadPlayers(edition, onRecord, countries, secondAccounts, cancellationToken),
             chartsOn,
             edition.Mixes.ToDictionary(mix => mix, mix => new BestPasses(onRecord
                 .Where(p => !secondAccounts.Contains(p.Key))
@@ -41,8 +42,9 @@ internal sealed class EverybodyReader(
             (await challenges.GetWeeklyCharts(MixEnum.Phoenix2, cancellationToken)).ToHashSet());
     }
 
-    private async Task<IReadOnlyDictionary<Guid, PlayerScores>> ReadScores(RecapEdition edition,
-        IReadOnlyDictionary<MixEnum, IReadOnlyDictionary<Guid, Chart>> chartsOn, CancellationToken cancellationToken)
+    private async Task<(IReadOnlyDictionary<Guid, PlayerScores> Scores, IReadOnlyDictionary<Guid, Name?> Countries)>
+        ReadScores(RecapEdition edition, IReadOnlyDictionary<MixEnum, IReadOnlyDictionary<Guid, Chart>> chartsOn,
+            CancellationToken cancellationToken)
     {
         var book = new ScoreBook(edition, chartsOn);
         await foreach (var play in scores.GetPlays(edition.Mixes, edition.From, edition.Until,
@@ -53,12 +55,17 @@ internal sealed class EverybodyReader(
         await foreach (var pass in scores.GetPassesBefore(MixEnum.Phoenix, edition.From,
                            cancellationToken: cancellationToken))
             book.Add(pass);
-        return book.Read().Where(player => !purged.Contains(player.Key)).ToDictionary();
+
+        var onRecord = book.Read();
+        var countries = (await users.GetUsers(onRecord.Keys.ToArray(), cancellationToken))
+            .ToDictionary(u => u.Id, u => u.Country);
+        return (onRecord.Where(player => countries.ContainsKey(player.Key) && !purged.Contains(player.Key))
+            .ToDictionary(), countries);
     }
 
     private async Task<IReadOnlyList<RecapPlayer>> ReadPlayers(RecapEdition edition,
-        IReadOnlyDictionary<Guid, PlayerScores> onRecord, IReadOnlySet<Guid> secondAccounts,
-        CancellationToken cancellationToken)
+        IReadOnlyDictionary<Guid, PlayerScores> onRecord, IReadOnlyDictionary<Guid, Name?> countries,
+        IReadOnlySet<Guid> secondAccounts, CancellationToken cancellationToken)
     {
         var players = onRecord.Where(p => p.Value.HasARecap).ToArray();
         var ids = players.Select(p => p.Key).ToArray();
@@ -71,7 +78,6 @@ internal sealed class EverybodyReader(
             .ToLookup(e => e.UserId);
         var rated = (await ratings.GetEveryonesStats(MixEnum.Phoenix2, cancellationToken))
             .ToDictionary(r => r.Ratings.UserId, r => r.Ratings);
-        var countries = (await users.GetUsers(ids, cancellationToken)).ToDictionary(u => u.Id, u => u.Country);
         var hardmodeSwitches = await users.GetUiSetting(HardmodeOptIn.SettingKey, cancellationToken: cancellationToken);
         var worldPlaces = new Dictionary<MixEnum, ILookup<Guid, AccountPlacement>>();
         foreach (var mix in edition.Mixes.Where(m => m.HasOfficialBoards()))
