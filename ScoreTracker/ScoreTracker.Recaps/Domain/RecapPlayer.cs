@@ -1,0 +1,21 @@
+using ScoreTracker.Domain.Records;
+using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.ValueTypes;
+
+namespace ScoreTracker.Recaps.Domain;
+
+internal sealed record RecapPlayer(
+    Guid Id,
+    Guid? SecondAccountOf,
+    PlayerScores Scores,
+    ScoreJournalEntry? LastDatedPhoenixPlayBefore,
+    IReadOnlyList<DateTimeOffset> Imports,
+    IReadOnlyDictionary<MixEnum, IReadOnlyList<AccountPlacement>> WorldPlaces,
+    IReadOnlyList<DayEntry> DailySteps,
+    PlayerStatsRecord? Ratings,
+    Name? Country,
+    bool ShowsHardmode)
+{
+    public bool IsSecondAccount => SecondAccountOf != null;
+}

@@ -76,6 +76,25 @@ internal sealed class EFChallengeEntryReader(IDbContextFactory<ChartAttemptDbCon
             .ToArrayAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<WeeklyBoardChart>> GetWeeklyCharts(MixEnum mix,
+        CancellationToken cancellationToken = default)
+    {
+        var mixId = MixIds.For(mix);
+        await using var database = await factory.CreateDbContextAsync(cancellationToken);
+        var drawn = database.Set<PastTourneyChartsEntity>().Where(c => c.MixId == mixId)
+            .Select(c => new { c.ChartId, At = c.PlayedOn, IsTheEnd = false });
+        var entered = database.Set<UserWeeklyPlacingEntity>().Where(e => e.MixId == mixId)
+            .Select(e => new { e.ChartId, At = e.ObtainedDate, IsTheEnd = true });
+        var live = database.Set<WeeklyTournamentChartEntity>().Where(c => c.MixId == mixId)
+            .Select(c => new { c.ChartId, At = c.ExpirationDate, IsTheEnd = true });
+        return (await drawn.Union(entered).Union(live).ToArrayAsync(cancellationToken))
+            .Select(c => new WeeklyBoardChart(c.IsTheEnd
+                ? PlayWeek.OfTheBoardThatEnds(c.At)
+                : PlayWeek.Of(PlayDay.Of(c.At)), c.ChartId))
+            .Distinct()
+            .ToArray();
+    }
+
     public async Task<FirstBoards> GetFirstBoards(MixEnum mix, CancellationToken cancellationToken = default)
     {
         var mixId = MixIds.For(mix);

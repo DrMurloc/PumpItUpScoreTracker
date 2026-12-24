@@ -11,6 +11,7 @@ using ScoreTracker.Leaderboards.Wiring;
 using ScoreTracker.OfficialMirror.Wiring;
 using ScoreTracker.PlayerProgress.Wiring;
 using ScoreTracker.Randomizer.Wiring;
+using ScoreTracker.Recaps.Wiring;
 using ScoreTracker.Rivals.Wiring;
 using ScoreTracker.ScoreLedger.Wiring;
 using ScoreTracker.Seasons.Wiring;
@@ -40,5 +41,6 @@ public static class VerticalConsumers
         configurator.AddRivalsConsumers();
         configurator.AddSeasonsConsumers();
         configurator.AddLeaderboardsConsumers();
+        configurator.AddRecapsConsumers();
     }
 }

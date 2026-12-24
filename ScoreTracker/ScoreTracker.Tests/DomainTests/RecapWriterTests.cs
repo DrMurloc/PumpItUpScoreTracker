@@ -1,0 +1,221 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using ScoreTracker.Recaps.Contracts;
+using ScoreTracker.Recaps.Domain;
+using ScoreTracker.Recaps.Domain.Year2026;
+using ScoreTracker.Recaps.Infrastructure;
+using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.Tests.TestData;
+using Xunit;
+
+namespace ScoreTracker.Tests.DomainTests;
+
+public sealed class RecapWriterTests
+{
+    private static readonly DateTimeOffset Evening = new(2026, 10, 3, 19, 0, 0, TimeSpan.Zero);
+
+    private readonly Chart _coOp = new ChartBuilder().WithSongName("Canon D").WithType(ChartType.CoOp).WithLevel(5).Build();
+    private readonly Chart _d23 = new ChartBuilder().WithSongName("Napalm").WithType(ChartType.Double).WithLevel(23).Build();
+    private readonly Chart _s17 = new ChartBuilder().WithSongName("Conflict").WithLevel(17).Build();
+    private readonly Chart _s18 = new ChartBuilder().WithSongName("Slam").WithLevel(18).Build();
+
+    private Everybody Everybody(params RecapPlayer[] players)
+    {
+        return new EverybodyBuilder().WithCharts(_coOp, _d23, _s17, _s18).With(players).Build();
+    }
+
+    private static Recap Write(RecapPlayer player, Everybody everybody, params (Badge2026 Badge, bool IsEarned)[] badges)
+    {
+        return RecapWriter.Write(player, everybody,
+            badges.ToDictionary(badge => badge.Badge, badge => new MeasuredBadge(.5, badge.IsEarned)));
+    }
+
+    private PlainFacts FactsOf(RecapPlayer player, params RecapPlayer[] others)
+    {
+        return Assert.Single(Write(player, Everybody(others.Append(player).ToArray())).Deck.Facts);
+    }
+
+    private static IEnumerable<RecapPlayer> Others(int count, Chart passed, int best, MixEnum mix = MixEnum.Phoenix2)
+    {
+        return Enumerable.Range(0, count).Select(_ => new RecapPlayerBuilder().Passed(passed, best, mix).Build());
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-002")]
+    [Trait("Verifies", "DECK-003")]
+    public void TheYearIsCountedInPlaysSessionsDaysAndHours()
+    {
+        var facts = FactsOf(new RecapPlayerBuilder()
+            .Played(_s17, Evening).Played(_s18, Evening.AddMinutes(90)).Played(_s18, Evening.AddHours(6))
+            .Played(_d23, Evening.AddDays(3)).Played(_d23, Evening.AddDays(5), false)
+            .Passed(_s17).Passed(_s18));
+
+        Assert.Equal(MixEnum.Phoenix2, facts.Mix);
+        Assert.Equal((5, 2, 2, 3), (facts.Plays, facts.ChartsPassed, facts.Sessions, facts.Days));
+        Assert.Equal((6 * 3600 + 150 + 150) / 3600.0, facts.HoursInSessions, 9);
+        Assert.Equal(5 * 2 / 60.0, facts.HoursOfSongs, 9);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-003")]
+    public void ADayIsTheDateInUtcWhateverTheOfficialSitesClockSaid()
+    {
+        var facts = FactsOf(new RecapPlayerBuilder().Passed(_s17)
+            .Played(_s17, DateTimeOffset.Parse("2026-10-04T08:30:00+09:00"))
+            .Played(_s17, DateTimeOffset.Parse("2026-10-04T09:30:00+09:00")));
+
+        Assert.Equal((1, 2), (facts.Sessions, facts.Days));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-002")]
+    public void EachMixIsCountedApart()
+    {
+        var player = new RecapPlayerBuilder().Played(_s17, Evening).Passed(_s17)
+            .Played(_s18, Evening.AddMinutes(4), mix: MixEnum.Phoenix).Passed(_s18, mix: MixEnum.Phoenix)
+            .Passed(_d23, mix: MixEnum.Phoenix).Build();
+
+        var facts = Write(player, Everybody(player)).Deck.Facts;
+
+        Assert.Equal(new[] { (MixEnum.Phoenix2, 1, 1), (MixEnum.Phoenix, 1, 2) },
+            facts.Select(f => (f.Mix, f.Plays, f.ChartsPassed)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-002")]
+    public void TheHardestPassIsTheHighestLevelThenTheBestScoreAndNeverACoOp()
+    {
+        var easierLevel = new ChartBuilder().WithSongName("Hyperion").WithType(ChartType.Double).WithLevel(23).Build();
+
+        var hardest = FactsOf(new RecapPlayerBuilder().Passed(_coOp, 1_000_000).Passed(_s18, 1_000_000)
+            .Passed(_d23, 910_000).Passed(easierLevel, 905_000)).HardestPass;
+
+        Assert.Equal(new HardestPass(_d23.Id, 23, 910_000), hardest);
+        Assert.Null(FactsOf(new RecapPlayerBuilder().Passed(_coOp)).HardestPass);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-011")]
+    public void OfTwoFirstPlacesTheOneTheFewestShareIsTold()
+    {
+        var place = FactsOf(new RecapPlayerBuilder().Passed(_s17).Placed(_d23, 1, 314, 24).Placed(_s18, 1)
+            .Placed(_s17, 2, 900)).WorldPlace;
+
+        Assert.Equal(new WorldPlace(_s18.Id, 1, 300, 1), place);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-011")]
+    public void OfFirstPlacesSharedAlikeTheBoardWithTheMostNamesIsTold()
+    {
+        var place = FactsOf(new RecapPlayerBuilder().Passed(_s17).Placed(_d23, 1, 250, 3).Placed(_s18, 1, 300, 3))
+            .WorldPlace;
+
+        Assert.Equal(_s18.Id, place!.ChartId);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-011")]
+    public void ABetterPlaceComesBeforeABiggerBoard()
+    {
+        var place = FactsOf(new RecapPlayerBuilder().Passed(_s17).Placed(_d23, 12, 314, 40).Placed(_s18, 11, 100))
+            .WorldPlace;
+
+        Assert.Equal((_s18.Id, 11), (place!.ChartId, place.Place));
+        Assert.Null(FactsOf(new RecapPlayerBuilder().Passed(_s17)).WorldPlace);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-012")]
+    public void TheChartThatBeatsTheMostPeopleIsTold()
+    {
+        var ahead = FactsOf(new RecapPlayerBuilder().Passed(_d23, 960_000).Passed(_s17, 980_000),
+            Others(12, _d23, 940_000).Concat(Others(85, _s17, 979_999)).ToArray()).AheadOf;
+
+        Assert.Equal(new AheadOf(_s17.Id, 980_000, 85), ahead);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-012")]
+    public void OnlyALowerPassOnTheSameMixIsBehind()
+    {
+        var ahead = FactsOf(new RecapPlayerBuilder().Passed(_s17, 980_000), Others(3, _s17, 980_000)
+            .Concat(Others(2, _s17, 990_000)).Concat(Others(4, _s17, 900_000, MixEnum.Phoenix)).ToArray()).AheadOf;
+
+        Assert.Null(ahead);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-010")]
+    public void ASecondAccountHasARecapAndIsBehindNobody()
+    {
+        var first = new RecapPlayerBuilder().Passed(_s17, 980_000).Build();
+        var second = new RecapPlayerBuilder().Passed(_s17, 900_000).AsSecondAccountOf(first.Id).Build();
+        var other = new RecapPlayerBuilder().Passed(_s17, 890_000).Build();
+        var everybody = Everybody(second, first, other);
+
+        Assert.True(Write(second, everybody).Summary.IsSecondAccount);
+        Assert.Equal(1, Assert.Single(Write(second, everybody).Deck.Facts).AheadOf!.People);
+        Assert.Equal(1, Assert.Single(Write(first, everybody).Deck.Facts).AheadOf!.People);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-012")]
+    public void WhereTwoFitAlikeItIsAlwaysTheFirstByName()
+    {
+        var player = new RecapPlayerBuilder().Passed(_s18, 980_000).Passed(_s17, 980_000).Placed(_s18, 7).Placed(_s17, 7);
+
+        var facts = FactsOf(player, Others(3, _s18, 900_000).Concat(Others(3, _s17, 900_000)).ToArray());
+
+        Assert.Equal((_s17.Id, _s17.Id), (facts.AheadOf!.ChartId, facts.WorldPlace!.ChartId));
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26BADGE-001")]
+    public void OthersSeeTheBadgesAPlayerHoldsAndNotTheOnesTheyWereOnlyMeasuredFor()
+    {
+        var player = new RecapPlayerBuilder().Passed(_s17).Build();
+
+        var summary = Write(player, Everybody(player), (Badge2026.MainDancer, true), (Badge2026.PlacesToBe, false),
+            (Badge2026.FeetFirst, true)).Summary;
+
+        Assert.Equal(new[] { Badge2026.MainDancer, Badge2026.FeetFirst }, summary.Badges);
+    }
+
+    [Fact]
+    public void ASavedRecapHoldsIdsNumbersAndLevelsAndNeverANameAPictureOrASentence()
+    {
+        var player = new RecapPlayerBuilder()
+            .Played(_d23, Evening).Passed(_d23, 960_000).Placed(_d23, 1)
+            .Played(_s17, Evening, mix: MixEnum.Phoenix).Passed(_s17, null, MixEnum.Phoenix).Build();
+
+        var recap = Write(player, Everybody(Others(4, _d23, 900_000).Append(player).ToArray()),
+            (Badge2026.AWildNameAppeared, true));
+        var shared = new RecapShared(5)
+        {
+            BadgeHolders = new Dictionary<Badge2026, int> { [Badge2026.AWildNameAppeared] = 1 }
+        };
+
+        var saved = new[] { RecapJson.Write(recap.Summary), RecapJson.Write(recap.Deck), RecapJson.Write(shared) };
+        var words = saved.SelectMany(json => WordsIn(JsonDocument.Parse(json).RootElement)).ToArray();
+        Assert.Contains(_d23.Id.ToString(), words);
+        Assert.All(words, word => Assert.True(Guid.TryParse(word, out _) || Enum.TryParse<MixEnum>(word, out _)
+            || Enum.TryParse<Badge2026>(word, out _), $"\"{word}\" is no id"));
+        Assert.Contains("\"badges\":[\"AWildNameAppeared\"]", saved[0]);
+        Assert.Contains("\"badgeHolders\":{\"AWildNameAppeared\":1}", saved[2]);
+    }
+
+    private static IEnumerable<string> WordsIn(JsonElement json)
+    {
+        return json.ValueKind switch
+        {
+            JsonValueKind.Object => json.EnumerateObject().SelectMany(p => WordsIn(p.Value)),
+            JsonValueKind.Array => json.EnumerateArray().SelectMany(WordsIn),
+            JsonValueKind.String => new[] { json.GetString()! },
+            _ => Array.Empty<string>()
+        };
+    }
+}

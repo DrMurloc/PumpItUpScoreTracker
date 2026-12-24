@@ -4071,6 +4071,52 @@ namespace ScoreTracker.Data.Migrations
                     b.ToTable("UserRandomSettings", "scores");
                 });
 
+            modelBuilder.Entity("ScoreTracker.Recaps.Infrastructure.Entities.RecapEditionEntity", b =>
+                {
+                    b.Property<string>("Edition")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("Shared")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset>("WorkedOutAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Edition");
+
+                    b.ToTable("RecapEdition", "scores");
+                });
+
+            modelBuilder.Entity("ScoreTracker.Recaps.Infrastructure.Entities.RecapEntity", b =>
+                {
+                    b.Property<string>("Edition")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Deck")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Summary")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<DateTimeOffset>("WorkedOutAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.HasKey("Edition", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Recap", "scores");
+                });
+
             modelBuilder.Entity("ScoreTracker.Rivals.Infrastructure.Entities.RivalBlockEntity", b =>
                 {
                     b.Property<Guid>("UserId")

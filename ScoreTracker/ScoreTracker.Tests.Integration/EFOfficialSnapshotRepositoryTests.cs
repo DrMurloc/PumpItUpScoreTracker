@@ -585,6 +585,28 @@ public sealed class EFOfficialSnapshotRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task AveragePopularityIsOverEveryFinishedWeekThatRankedTheChart()
+    {
+        var snapshots = Snapshots();
+        var always = Guid.NewGuid();
+        var once = Guid.NewGuid();
+        foreach (var (at, isFinished, places) in new[]
+                 {
+                     (Week1, true, new[] { (always, 4), (once, 9) }), (Week2, true, new[] { (always, 1) }),
+                     (Week2.AddDays(7), false, new[] { (always, 300), (once, 300) })
+                 })
+        {
+            var week = await snapshots.CreateRun(MixEnum.Phoenix2, false, at, CancellationToken.None);
+            await snapshots.WritePopularity(week, places, CancellationToken.None);
+            if (isFinished) await snapshots.Seal(week, at.AddMinutes(41), CancellationToken.None);
+        }
+
+        Assert.Equal(new Dictionary<Guid, double> { [always] = 2.5, [once] = 9 },
+            await snapshots.GetAveragePopularity(MixEnum.Phoenix2, CancellationToken.None));
+        Assert.Empty(await snapshots.GetAveragePopularity(MixEnum.Phoenix, CancellationToken.None));
+    }
+
+    [Fact]
     [Trait("Verifies", "OPLAYER-004")]
     public async Task TagSearchMatchesPartOfATagAndCapsWhatItReturns()
     {

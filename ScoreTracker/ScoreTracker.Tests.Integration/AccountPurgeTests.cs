@@ -14,6 +14,7 @@ using ScoreTracker.Leaderboards.Wiring;
 using ScoreTracker.OfficialMirror.Wiring;
 using ScoreTracker.PlayerProgress.Wiring;
 using ScoreTracker.Randomizer.Wiring;
+using ScoreTracker.Recaps.Wiring;
 using ScoreTracker.ScoreLedger.Wiring;
 using ScoreTracker.Tests.Integration.Fixtures;
 using ScoreTracker.Tests.Integration.TestData;
@@ -40,6 +41,7 @@ public sealed class AccountPurgeTests : IAsyncLifetime
         ("HomePage", typeof(HomePageModelContribution).Assembly),
         ("Identity", typeof(IdentityModelContribution).Assembly),
         ("Leaderboards", typeof(LeaderboardsModelContribution).Assembly),
+        ("Recaps", typeof(RecapsModelContribution).Assembly),
         ("Catalog", typeof(CatalogModelContribution).Assembly),
         ("OfficialMirror", typeof(OfficialMirrorModelContribution).Assembly)
     };

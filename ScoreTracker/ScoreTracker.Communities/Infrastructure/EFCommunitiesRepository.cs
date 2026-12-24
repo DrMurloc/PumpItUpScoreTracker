@@ -273,6 +273,25 @@ namespace ScoreTracker.Communities.Infrastructure
                         .Count(m => m.CommunityId == c.Id && m.Role == adminRole))).ToArrayAsync(cancellationToken);
         }
 
+        async Task<IReadOnlyList<PlayerMadeCommunity>> ICommunityReader.GetPlayerMadeCommunities(Guid? userId,
+            CancellationToken cancellationToken)
+        {
+            var banned = nameof(CommunityRole.Banned);
+            await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+            var members = database.Set<CommunityMembershipEntity>().Where(m => m.Role != banned);
+            var communities = database.Set<CommunityEntity>()
+                .Where(c => !c.IsRegional && c.Name != SystemCommunityName);
+            if (userId != null)
+                communities = communities.Where(c => members.Any(m => m.CommunityId == c.Id && m.UserId == userId));
+
+            var rows = await (from c in communities
+                join m in members on c.Id equals m.CommunityId
+                select new { c.Id, m.UserId }).ToArrayAsync(cancellationToken);
+            return rows.GroupBy(r => r.Id)
+                .Select(c => new PlayerMadeCommunity(c.Key, c.Select(r => r.UserId).ToArray()))
+                .ToArray();
+        }
+
         async Task<IReadOnlyDictionary<Name, IReadOnlyList<Guid>>> ICommunityReader.GetUserCommunityMembers(
             Guid userId, CancellationToken cancellationToken)
         {

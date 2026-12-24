@@ -5,6 +5,29 @@ namespace ScoreTracker.Tests.E2E.Storybook;
 [Collection("Storybook")]
 public sealed class BrokenPageTests(EveryPage pages) : IClassFixture<EveryPage>
 {
+    private const string Line = "A line of words that is longer than any example is wide, so that it runs out of the one it stands in on a phone, on a laptop and on the widest screen there is";
+
+    private static readonly string Tints = """<style>[data-tint="6"] { color: var(--mix-bg) }</style>""" + string.Concat(Enumerable.Range(0, 7).Select(tint => $"""<b data-tint="{tint}">Tint {tint}</b> """));
+
+    private static readonly string[] Fine =
+    [
+        """<p style="width: 90px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Ends in dots, as it should</p>""",
+        """<p style="width: 90px; white-space: nowrap; overflow: hidden; mask-image: linear-gradient(90deg, #000, transparent)">Fades out, as it should</p>""",
+        """<div style="width: 100%"><p style="position: relative; width: 60px; height: 24px; border: 1px solid"><b style="position: absolute; left: 40px; white-space: nowrap">Placed there</b></p></div>""",
+        """<label style="padding: 12px"><input type="checkbox"><img alt="Perfect Game" src="https://piuimages.example/plates/pg.png"></label>""",
+        """<button style="padding: 8px"><svg width="16" height="16"><title>Save</title></svg></button>""",
+        """<p style="cursor: pointer"><a href="#sizes">NIGHTJAR</a></p>""",
+        """<span role="group" aria-label="Levels" onkeydown="if (event.key === 'ArrowRight') event.target.nextElementSibling.focus()"><button style="padding: 8px">S20</button><button tabindex="-1" style="padding: 8px">S21</button></span>""",
+        """<span><input aria-label="Level" value="23" style="height: 32px"><button type="button" tabindex="-1" aria-label="More" style="padding: 8px" onclick="this.previousElementSibling.value = 24">+</button></span>""",
+        """
+        <span>
+          <input role="combobox" aria-label="Song" aria-expanded="true" aria-controls="songs" aria-activedescendant="odin" style="height: 32px" onkeydown="if (event.key === 'ArrowDown') this.setAttribute('aria-activedescendant', 'altale')">
+          <span role="listbox" id="songs" aria-label="Songs"><i role="option" id="odin" aria-selected="true" style="cursor: pointer">Odin</i> <i role="option" id="altale" aria-selected="false" style="cursor: pointer">Altale</i></span>
+        </span>
+        """,
+        """<span aria-hidden="true"><button type="button" tabindex="-1" style="padding: 8px">7</button></span>"""
+    ];
+
     private static readonly Break[] Breaks =
     [
         new("console.warn('Half a page')", "the console says: Half a page"),
@@ -14,19 +37,41 @@ public sealed class BrokenPageTests(EveryPage pages) : IClassFixture<EveryPage>
         Beside("""<hr style="width: 5000px">""", """sticks out of the window: <hr style="width: 5000px">"""),
         Inside("""<p style="flex: none; width: 600px">Wide</p>""", """sticks out of its example: <p style="flex: none; width: 600px"> “Wide”, under “Sizes”""") with { Only = opening => opening.OnAPhone },
         Inside("""<p style="flex: none; width: 600px">Wide</p>""", """sticks out of its example when it is as wide as a phone: <p style="flex: none; width: 600px"> “Wide”, under “Sizes”""") with { Only = opening => opening.IsWhole },
+        Put("#three-kinds .ex-stage", $"""<p style="width: 90px; white-space: nowrap">{Line}</p>""", """sticks out of its example: <p style="width: 90px; white-space: nowrap"> “A line of words that is longer than any …”, under “Three kinds”"""),
+        Inside("""<p style="width: 40px; white-space: nowrap; border: 1px solid">Too long</p>""", """its words run out of their box: <p style="width: 40px; white-space: nowrap; border: 1px solid"> “Too long”, under “Sizes”"""),
+        Inside("""<p style="width: 90px; white-space: nowrap; overflow: hidden">Cut off before it ends</p>""", """its words are cut off: <p style="width: 90px; white-space: nowrap; overflow: hidden"> “Cut off before it ends”, under “Sizes”"""),
+        new("document.querySelector('#icons-and-counts .ex-stage').replaceChildren()", """an example shows nothing: <div class="ex-stage ex-row" lang="en">, under “Icons and counts”"""),
         Inside("""<img alt="Odin" src="data:image/png;base64,AAAA">""", """a picture is missing: <img alt="Odin" src="data:image/png;base64,AAAA">, under “Sizes”"""),
         Inside("""<i id="nav">Twice</i>""", """its id “nav” is on something else too: <i id="nav"> “Twice”, under “Sizes”"""),
         Inside("""<i style="font-size: 8px">Tiny</i>""", """its words are 8 pixels high, and 11 is the least: <i style="font-size: 8px"> “Tiny”, under “Sizes”"""),
         Inside("""<button style="width: 20px; height: 30px">x</button>""", """a finger has only 20 by 30 pixels: <button style="width: 20px; height: 30px"> “x”, under “Sizes”""") with { Only = opening => opening.OnAPhone },
         Inside("""<i style="cursor: pointer">Press</i>""", """can be pressed, and the keyboard never gets to it: <i style="cursor: pointer"> “Press”, under “Sizes”"""),
-        Inside("""<button tabindex="-1">Skipped</button>""", """the Tab key skips it: <button tabindex="-1"> “Skipped”, under “Sizes”"""),
-        Inside("""<button class="shy" onfocus="this.blur()">Shy</button>""", """the Tab key goes past it: <button class="shy" onfocus="this.blur()"> “Shy”, under “Sizes”""") with { Only = opening => opening.PressesTab },
+        Inside("""<p tabindex="0" role="group" aria-label="Songs"><i style="cursor: pointer">Open</i></p>""", """can be pressed, and the keyboard never gets to it: <i style="cursor: pointer"> “Open”, under “Sizes”"""),
+        Inside("""<i role="button" style="padding: 24px; cursor: pointer">Press me</i>""", """the Tab key skips it, and no arrow key gets to it: <i role="button" style="padding: 24px; cursor: pointer"> “Press me”, under “Sizes”""") with { Only = opening => opening.PressesKeys },
+        Inside("""<button tabindex="-1">Skipped</button>""", """the Tab key skips it, and no arrow key gets to it: <button tabindex="-1"> “Skipped”, under “Sizes”""") with { Only = opening => opening.PressesKeys },
+        Inside("""<button class="shy" onfocus="this.blur()">Shy</button>""", """the Tab key goes past it: <button class="shy" onfocus="this.blur()"> “Shy”, under “Sizes”""") with { Only = opening => opening.PressesKeys },
         Inside("""<button class="mute" style="padding: 24px"></button>""", """a screen reader has no name for it: <button class="mute" style="padding: 24px">, under “Sizes”"""),
         Inside("""<button class="mute" style="padding: 24px"></button>""", """Buttons must have discernible text: <button class="mute" style="padding: 24px">, under “Sizes”""") with { Only = opening => opening.IsWhole },
+        Inside("""<button class="mute" style="padding: 24px"><span style="display: none">Save</span></button>""", """a screen reader has no name for it: <button class="mute" style="padding: 24px"> “Save”, under “Sizes”"""),
+        Inside("""<button class="mute" style="padding: 24px"><span style="display: none">Save</span></button>""", """Buttons must have discernible text: <button class="mute" style="padding: 24px"> “Save”, under “Sizes”""") with { Only = opening => opening.IsWhole },
         Inside("""<select style="height: 48px"><option>Singles</option></select>""", """a screen reader has no name for it: <select style="height: 48px"> “Singles”, under “Sizes”"""),
         Inside("""<select style="height: 48px"><option>Singles</option></select>""", """Select element must have an accessible name: <select style="height: 48px"> “Singles”, under “Sizes”""") with { Only = opening => opening.IsWhole },
         Inside("""<i role="slider" tabindex="0" aria-label="Speed">Fast</i>""", """Required ARIA attributes must be provided: <i role="slider" tabindex="0" aria-label="Speed"> “Fast”, under “Sizes”""") with { Only = opening => opening.IsWhole },
-        Inside("""<i style="color: var(--mix-bg)">Faint</i>""", "its words have a contrast of ", " in phoenix2", " in rise ", " in rise-arcade", " in phoenix ", " in xx", """, and need 4.5: <i style="color: var(--mix-bg)"> “Faint”, under “Sizes”""") with { Only = opening => opening.ReadsWords }
+        Inside("""<i style="color: var(--mix-bg)">Faint</i>""", "its words have a contrast of ", " in phoenix2", " in rise ", " in rise-arcade", " in phoenix ", " in xx", """, and need 4.5: <i style="color: var(--mix-bg)"> “Faint”, under “Sizes”""") with { Only = opening => opening.ReadsWords },
+        Inside("""<select aria-label="Type" style="height: 48px; color: var(--mix-bg)"><option>Doubles</option></select>""", "its words have a contrast of ", """<select aria-label="Type" style="height: 48px; color: var(--mix-bg)"> “Doubles”, under “Sizes”""") with { Only = opening => opening.ReadsWords },
+        Inside("""<div tabindex="0" role="group" aria-label="Charts" style="height: 40px; overflow-y: auto"><p style="height: 90px">Odin</p><p style="color: var(--mix-bg)">Out of sight</p></div>""", "its words have a contrast of ", """<p style="color: var(--mix-bg)"> “Out of sight”, under “Sizes”""") with { Only = opening => opening.ReadsWords },
+        Inside(Tints, "its words have a contrast of ", """<b data-tint="6"> “Tint 6”, under “Sizes”""") with { Only = opening => opening.ReadsWords },
+        Put("#long-words .ex-stage", """<p style="color: var(--mix-bg); content-visibility: auto">Far down</p>""", "its words have a contrast of ", """<p style="color: var(--mix-bg); content-visibility: auto"> “Far down”, under “Long words”""") with { Only = opening => opening.ReadsWords },
+        Inside("""<i style="pointer-events: none !important">Ghost</i>""", """nobody can tell what its words stand on: <i style="pointer-events: none !important"> “Ghost”, under “Sizes”""") with { Only = opening => opening.ReadsWords }
+    ];
+
+    private static readonly Break[] BreaksInABox =
+    [
+        new("", """sticks out of the window: <dialog aria-label="Broken" style="width: 2000px; max-width: none" open="">"""),
+        new("", """sticks out of the box that is open: <p style="width: 2100px"> “Wide”"""),
+        new("", """its words are 8 pixels high, and 11 is the least: <i style="font-size: 8px"> “Tiny”"""),
+        new("", """the Tab key goes past it: <button class="shy" style="padding: 8px" onfocus="this.blur()"> “Shy”""") { Only = opening => opening.PressesKeys },
+        new("", "its words have a contrast of ", """<p style="color: var(--mix-bg)"> “Faint”""") { Only = opening => opening.ReadsWords }
     ];
 
     [Theory]
@@ -41,19 +86,81 @@ public sealed class BrokenPageTests(EveryPage pages) : IClassFixture<EveryPage>
 
         var wrong = await pages.LookAtAsync(opening, async page =>
         {
-            foreach (var script in breaks.Select(each => each.Script).Distinct()) await page.EvaluateAsync($"() => {{ {script}; }}");
+            foreach (var script in breaks.Concat(Fine.Select(html => Inside(html))).Select(each => each.Script).Distinct()) await page.EvaluateAsync($"() => {{ {script}; }}");
         });
 
-        var unsaid = breaks.Where(each => wrong.Count(each.IsSaidBy) != 1).Select(each => string.Join(" … ", each.Says));
-        var unasked = wrong.Where(said => !breaks.Any(each => each.IsSaidBy(said)));
-        AssertEmpty(string.Join('\n', unsaid.Select(each => $"Not said once: {each}").Concat(unasked.Select(said => $"Nobody broke this: {said}"))));
+        AssertSaid(breaks, wrong);
+    }
+
+    [Theory]
+    [InlineData(1280, Engine.Chrome)]
+    [InlineData(390, Engine.Safari)]
+    public async Task ABoxThatIsOpenIsHeldToTheSameRules(int width, Engine engine)
+    {
+        var opening = new Opening("Button", width, engine);
+
+        var wrong = await LookIntoAsync(opening, """
+                                                 <dialog aria-label="Broken" style="width: 2000px; max-width: none">
+                                                   <p style="width: 2100px">Wide</p>
+                                                   <button class="shy" style="padding: 8px" onfocus="this.blur()">Shy</button>
+                                                   <p style="color: var(--mix-bg)">Faint</p>
+                                                   <i style="font-size: 8px">Tiny</i>
+                                                   <button style="padding: 8px">Fine</button>
+                                                 </dialog>
+                                                 """, "document.querySelector('[aria-label=Broken]').showModal()");
+
+        AssertSaid(BreaksInABox.Where(each => each.Only(opening)).ToArray(), wrong);
+    }
+
+    [Theory]
+    [InlineData(1280, Engine.Chrome)]
+    [InlineData(1280, Engine.Safari)]
+    public async Task AGoodBoxIsNotHeldToTheExampleItWasOpenedFrom(int width, Engine engine)
+    {
+        var lines = string.Concat(Enumerable.Repeat("<p>NIGHTJAR</p>", 25));
+
+        Assert.Empty(await LookIntoAsync(new Opening("Button", width, engine), $"""<dialog aria-label="At the side" style="margin: auto 0 auto auto; padding: 0; overflow: clip">{lines}<button style="padding: 8px">Close</button></dialog>""",
+            "document.querySelector('#sizes .ex-stage').scrollIntoView({ block: 'center' }); document.querySelector('[aria-label^=At]').showModal()"));
+    }
+
+    [Theory]
+    [InlineData(1280, Engine.Chrome)]
+    [InlineData(390, Engine.Safari)]
+    public async Task ABoxIsLookedAtOnceItStandsInItsPlace(int width, Engine engine)
+    {
+        const string late = "const late = document.querySelector('[aria-label=Late]'); late.showModal(); requestAnimationFrame(() => { late.style.translate = 'none'; late.animate([{ translate: '3000px' }, { translate: '0px' }], 400); })";
+
+        Assert.Empty(await LookIntoAsync(new Opening("Button", width, engine), """<dialog aria-label="Late" style="translate: 3000px"><button style="padding: 8px">Close</button></dialog>""", late));
+    }
+
+    [Theory]
+    [InlineData(1280, Engine.Chrome)]
+    [InlineData(390, Engine.Safari)]
+    public async Task AMenuIsWalkedByTheArrowKeysAndTabMayCloseIt(int width, Engine engine)
+    {
+        var opening = new Opening("Button", width, engine);
+
+        Assert.Empty(await LookIntoAsync(opening, Menu("event.target.nextElementSibling?.focus()"), "document.querySelector('[popovertarget=menu]').click()"));
+        Assert.Equal(["the Tab key skips it, and no arrow key gets to it: <button type=\"button\" role=\"menuitem\"> “Copy”, under “Sizes”"],
+            await LookIntoAsync(opening, Menu("0"), "document.querySelector('[popovertarget=menu]').click()"));
+    }
+
+    [Fact]
+    public async Task AKindThatWorkedOnOnePageIsTriedAgainOnTheNext()
+    {
+        await pages.LookAtAsync(new Opening("Button", 1280, Engine.Chrome), _ => Task.CompletedTask);
+
+        var wrong = await pages.LookAtAsync(new Opening("Panel", 1280, Engine.Chrome),
+            page => page.EvaluateAsync("document.querySelectorAll('.piu-btn').forEach(button => button.addEventListener('focus', () => button.blur()))"));
+
+        Assert.StartsWith("the Tab key goes past it: <button type=\"button\" class=\"piu-btn\"", Assert.Single(wrong));
     }
 
     [Fact]
     public async Task ALiveExampleThatNeverComesUpIsNamed()
     {
-        var wrong = await pages.LookAtAsync(new Opening("Icon", 1280, Engine.Safari),
-            page => page.EvaluateAsync("document.querySelector('main').insertAdjacentHTML('beforeend', '<p class=\"live\" aria-busy=\"true\">Late</p>')"), 1_000);
+        var wrong = await pages.LookAtAsync(new Opening("Text", 1280, Engine.Safari),
+            page => page.EvaluateAsync("document.querySelector('main').insertAdjacentHTML('beforeend', '<p class=\"live\" aria-busy=\"true\">Late</p>')"), 100);
 
         Assert.Equal(["a live example never came up: <p class=\"live\" aria-busy=\"true\"> “Late”"], wrong);
     }
@@ -92,13 +199,31 @@ public sealed class BrokenPageTests(EveryPage pages) : IClassFixture<EveryPage>
         Assert.Equal("320 by 180", size);
     }
 
-    private static void AssertEmpty(string said) => Assert.True(said.Length == 0, said);
+    private Task<IReadOnlyList<string>> LookIntoAsync(Opening opening, string html, string open)
+    {
+        return pages.LookAtAsync(opening, page => page.EvaluateAsync($"() => {{ {Inside(html).Script}; {open}; }}"));
+    }
+
+    private static string Menu(string onArrowDown) => $"""
+                                                       <button type="button" popovertarget="menu">More</button>
+                                                       <div popover id="menu" role="menu" aria-label="More" onkeydown="if (event.key === 'Tab') this.hidePopover(); if (event.key === 'ArrowDown') {onArrowDown}">
+                                                         <button type="button" role="menuitem">Edit</button><button type="button" role="menuitem">Copy</button>
+                                                       </div>
+                                                       """;
+
+    private static void AssertSaid(IReadOnlyList<Break> breaks, IReadOnlyList<string> wrong)
+    {
+        var unsaid = breaks.Where(each => wrong.Count(each.IsSaidBy) != 1).Select(each => string.Join(" … ", each.Says));
+        var unasked = wrong.Where(said => !breaks.Any(each => each.IsSaidBy(said)));
+        var said = string.Join('\n', unsaid.Select(each => $"Not said once: {each}").Concat(unasked.Select(each => $"Nobody broke this: {each}")));
+        Assert.True(said.Length == 0, said);
+    }
 
     private static Break Inside(string html, params string[] says) => Put("#sizes .ex-stage", html, says);
 
     private static Break Beside(string html, params string[] says) => Put("main", html, says);
 
-    private static Break Put(string where, string html, string[] says) => new($"document.querySelector('{where}').insertAdjacentHTML('beforeend', `{html}`)", says);
+    private static Break Put(string where, string html, params string[] says) => new($"document.querySelector('{where}').insertAdjacentHTML('beforeend', `{html}`)", says);
 
     private sealed record Break(string Script, params string[] Says)
     {

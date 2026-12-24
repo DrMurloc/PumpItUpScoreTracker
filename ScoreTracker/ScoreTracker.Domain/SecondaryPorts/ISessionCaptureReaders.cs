@@ -35,7 +35,17 @@ namespace ScoreTracker.Domain.SecondaryPorts
 
         Task<IReadOnlyDictionary<Guid, OfficialChartRanking>> GetChartRankings(MixEnum mix,
             CancellationToken cancellationToken);
+
+        Task<IReadOnlyList<AccountPlacement>> GetAccountPlacements(MixEnum mix, DateTimeOffset from,
+            DateTimeOffset until, int minimumNames, Guid? userId = null,
+            CancellationToken cancellationToken = default);
+
+        Task<IReadOnlyDictionary<Guid, double>> GetAveragePopularity(MixEnum mix,
+            CancellationToken cancellationToken = default);
     }
+
+    [ExcludeFromCodeCoverage]
+    public sealed record AccountPlacement(Guid UserId, Guid ChartId, int Place, int Names, int NamesInFirst);
 
     [ExcludeFromCodeCoverage]
     public sealed record OfficialChartRanking(int Places, int LowestScore);
