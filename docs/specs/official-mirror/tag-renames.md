@@ -266,8 +266,8 @@ together with the rows it removes, and MUST rest after each as long as the piece
 The weekly highlights, the link and the board player MUST change with the last piece. A merge that a restart or an error
 cuts off MUST keep the pieces that landed, so the candidate holds the newest part of the history and the vanished tag
 still holds the older part; the vanished tag MUST go on waiting for the maintainer, and merging it again MUST carry on
-from there. Only one merge MUST work at a time across the site: another waits for it, and does nothing when the tag it was
-asked for has been settled meanwhile.
+from there. Only one merge MUST work at a time across the site, and none while a supplemented roll-up works (see
+SUPPL-013): another waits, and does nothing when the tag it was asked for has been settled meanwhile.
 
 #### Scenario: a merge cut off halfway
 - **GIVEN** BOARDONE#1234 held rows in fourteen weeks, and a restart cut its merge onto BOARDTWO#5678 off when the newest nine had moved

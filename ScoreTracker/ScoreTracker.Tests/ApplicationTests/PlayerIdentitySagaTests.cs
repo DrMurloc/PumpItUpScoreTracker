@@ -80,6 +80,23 @@ public sealed class PlayerIdentitySagaTests
 
     [Fact]
     [Trait("Verifies", "RENAME-014")]
+    [Trait("Verifies", "SUPPL-013")]
+    public async Task AMergeWaitsForARollUpThatIsWorking()
+    {
+        var (identity, saga) = Arrange(Pending);
+        var rollUpIsDone = new TaskCompletionSource();
+        var rollUp = BoardHistoryGate.OneAtATime(() => rollUpIsDone.Task, CancellationToken.None);
+
+        var merge = saga.Handle(new AcceptRenameProposalCommand(Pending.Id), CancellationToken.None);
+        identity.VerifyNoOtherCalls();
+        rollUpIsDone.SetResult();
+        await Task.WhenAll(rollUp, merge);
+
+        identity.Verify(i => i.MergePlayers(11, 22, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "RENAME-014")]
     public async Task AMergeThatFailsLeavesTheTagWaitingAndTheNextOneFree()
     {
         var (identity, saga) = Arrange(Pending);

@@ -373,7 +373,7 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
                 next++;
             } while (next < changed.Length && rows + Size(changed[next]) <= RowsSwappedAtOnce);
 
-            await SmallPieces.ThenRest(() => SwapSupplemented(snapshotId, boards,
+            await SmallPieces.ThenRest(() => SwapSupplemented(snapshotId, boards.Where(before.Contains).ToArray(),
                 boards.SelectMany(board => after[board]), ct), ct);
         }
 
@@ -385,14 +385,16 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
     private static PlacementRow AsStored(PlacementRow row) =>
         row with { Score = decimal.Round(row.Score, 2, MidpointRounding.AwayFromZero) };
 
-    private async Task<int> SwapSupplemented(int snapshotId, IReadOnlyCollection<int> boards,
+    private async Task<int> SwapSupplemented(int snapshotId, IReadOnlyCollection<int> boardsToClear,
         IEnumerable<PlacementRow> rows, CancellationToken ct)
     {
         await using var database = await _factory.CreateDbContextAsync(ct);
         await using var transaction = await database.Database.BeginTransactionAsync(ct);
-        var removed = await database.Set<OfficialLeaderboardPlacementEntity>()
-            .Where(p => p.SnapshotId == snapshotId && boards.Contains(p.LeaderboardId) && p.IsSupplemented)
-            .ExecuteDeleteAsync(ct);
+        var removed = boardsToClear.Count == 0
+            ? 0
+            : await database.Set<OfficialLeaderboardPlacementEntity>()
+                .Where(p => p.SnapshotId == snapshotId && boardsToClear.Contains(p.LeaderboardId) && p.IsSupplemented)
+                .ExecuteDeleteAsync(ct);
         await AddPlacements(database, snapshotId, rows, ct);
         await transaction.CommitAsync(ct);
         return removed;

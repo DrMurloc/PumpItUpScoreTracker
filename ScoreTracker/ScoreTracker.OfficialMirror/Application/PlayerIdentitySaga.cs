@@ -16,8 +16,6 @@ internal sealed class PlayerIdentitySaga :
     IRequestHandler<GetRenameProposalsQuery, IReadOnlyList<RenameProposalRecord>>,
     IConsumer<AccountsMergedEvent>
 {
-    private static readonly SemaphoreSlim MergeGate = new(1, 1);
-
     private readonly IBus _bus;
     private readonly IOfficialPlayerIdentityRepository _identity;
     private readonly ILogger _logger;
@@ -31,30 +29,19 @@ internal sealed class PlayerIdentitySaga :
     }
 
     public Task Handle(AcceptRenameProposalCommand request, CancellationToken cancellationToken) =>
-        Merge(request.ProposalId,
+        BoardHistoryGate.OneAtATime(() => Merge(request.ProposalId,
             request.Unattended ? ProposalStatuses.AutoAccepted : ProposalStatuses.Accepted,
-            cancellationToken);
+            cancellationToken), cancellationToken);
 
     private async Task Merge(int proposalId, string resolution, CancellationToken cancellationToken)
     {
-        await MergeGate.WaitAsync(cancellationToken);
-        try
+        var proposal = await _identity.GetProposal(proposalId, cancellationToken);
+        if (proposal is not { Status: ProposalStatuses.Pending, NewPlayerId: { } newPlayerId })
         {
-            var proposal = await _identity.GetProposal(proposalId, cancellationToken);
-            if (proposal is { Status: ProposalStatuses.Pending, NewPlayerId: { } newPlayerId })
-                await Merge(proposal, newPlayerId, resolution, cancellationToken);
-            else
-                _logger.LogWarning("Rename finding {ProposalId} is not a pending pair; nothing merged", proposalId);
+            _logger.LogWarning("Rename finding {ProposalId} is not a pending pair; nothing merged", proposalId);
+            return;
         }
-        finally
-        {
-            MergeGate.Release();
-        }
-    }
 
-    private async Task Merge(RenameProposal proposal, int newPlayerId, string resolution,
-        CancellationToken cancellationToken)
-    {
         _logger.LogInformation("Merging {Old} into {New} (finding {ProposalId})", proposal.OldUsername,
             proposal.NewUsername, proposal.Id);
         MergeOutcome outcome;

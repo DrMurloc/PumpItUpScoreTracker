@@ -44,14 +44,19 @@ internal sealed class SupplementRollupSaga : IConsumer<RollUpSupplementedLeaderb
     }
 
     public Task Consume(ConsumeContext<RollUpSupplementedLeaderboardsCommand> context) =>
-        RollUp(context.Message.Mix, context.CancellationToken);
+        BoardHistoryGate.OneAtATime(() => RollUp(context.Message.Mix, context.CancellationToken),
+            context.CancellationToken);
 
     public Task Consume(ConsumeContext<OfficialSnapshotSealedEvent> context) =>
-        RollUp(context.Message.Mix, context.CancellationToken);
+        BoardHistoryGate.OneAtATime(() => RollUp(context.Message.Mix, context.CancellationToken),
+            context.CancellationToken);
 
-    public async Task Consume(ConsumeContext<FinishSupplementedRollUpCommand> context)
+    public Task Consume(ConsumeContext<FinishSupplementedRollUpCommand> context) =>
+        BoardHistoryGate.OneAtATime(() => RollUpIfUnfinished(context.Message.Mix, context.CancellationToken),
+            context.CancellationToken);
+
+    private async Task RollUpIfUnfinished(MixEnum mix, CancellationToken ct)
     {
-        var (mix, ct) = (context.Message.Mix, context.CancellationToken);
         var latest = await _snapshots.GetLatestSealed(mix, ct);
         if (latest == null || (await _records.GetHighlights(latest.Id, true, ct)).Count > 0 ||
             !await _snapshots.AnySupplementedBefore(mix, latest.Id, ct)) return;
