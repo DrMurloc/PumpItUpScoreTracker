@@ -70,7 +70,7 @@ public sealed class UserDataPurgeTests : IAsyncLifetime
                 "UPDATE TOP (1) scores.ScoreEventJournal SET Score = Score WHERE UserId = {0} AND OccurredAt = {1}",
                 leaver, Now.AddMinutes(MoreThanTwoPieces - 1));
 
-            await Assert.ThrowsAsync<SqlException>(() => Ledger(secondsPerStatement: 1).DeleteAllForUser(leaver));
+            await Assert.ThrowsAsync<SqlException>(() => Ledger(secondsPerStatement: 5).DeleteAllForUser(leaver));
         }
 
         var left = await RowsOf(leaver);
