@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Diagnostics;
+using Microsoft.EntityFrameworkCore;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.OfficialMirror.Domain;
 using ScoreTracker.OfficialMirror.Infrastructure.Entities;
@@ -190,16 +191,32 @@ internal sealed class EFOfficialPlayerIdentityRepository : IOfficialPlayerIdenti
 
     public async Task<MergeOutcome> MergePlayers(int oldPlayerId, int newPlayerId, CancellationToken ct)
     {
-        MergeOutcome? outcome;
-        do
-        {
-            outcome = await SmallPieces.ThenRest(() => MergeNewestRows(oldPlayerId, newPlayerId, ct), ct);
-        } while (outcome == null);
+        if (await Refusal(oldPlayerId, newPlayerId, ct) is { } refusal) return refusal;
 
-        return outcome.Value;
+        while (true)
+        {
+            var started = Stopwatch.GetTimestamp();
+            if (await MoveNewestRows(oldPlayerId, newPlayerId, ct)) return MergeOutcome.Merged;
+
+            await SmallPieces.RestSince(started, ct);
+        }
     }
 
-    private async Task<MergeOutcome?> MergeNewestRows(int oldPlayerId, int newPlayerId, CancellationToken ct)
+    private async Task<MergeOutcome?> Refusal(int oldPlayerId, int newPlayerId, CancellationToken ct)
+    {
+        await using var database = await _factory.CreateDbContextAsync(ct);
+        var accounts = await database.Set<OfficialPlayerEntity>()
+            .Where(p => p.Id == oldPlayerId || p.Id == newPlayerId)
+            .Select(p => new { p.Id, p.UserId })
+            .ToArrayAsync(ct);
+        if (accounts.Length < 2) return MergeOutcome.PlayerGone;
+
+        return accounts.Where(p => p.UserId != null).DistinctBy(p => p.UserId).Count() > 1
+            ? MergeOutcome.DifferentAccounts
+            : null;
+    }
+
+    private async Task<bool> MoveNewestRows(int oldPlayerId, int newPlayerId, CancellationToken ct)
     {
         await using var database = await _factory.CreateDbContextAsync(ct);
         var placements = database.Set<OfficialLeaderboardPlacementEntity>();
@@ -215,15 +232,6 @@ internal sealed class EFOfficialPlayerIdentityRepository : IOfficialPlayerIdenti
                                     (p.SnapshotId == last.SnapshotId && p.LeaderboardId >= last.LeaderboardId));
 
         await using var transaction = await database.Database.BeginTransactionAsync(ct);
-        var players = await database.Set<OfficialPlayerEntity>()
-            .Where(p => p.Id == oldPlayerId || p.Id == newPlayerId)
-            .ToDictionaryAsync(p => p.Id, ct);
-        if (!players.TryGetValue(oldPlayerId, out var old) || !players.TryGetValue(newPlayerId, out var target))
-            return MergeOutcome.PlayerGone;
-
-        if (old.UserId != null && target.UserId != null && old.UserId != target.UserId)
-            return MergeOutcome.DifferentAccounts;
-
         await piece
             .Where(p => p.PlayerId == newPlayerId && p.IsSupplemented &&
                         placements.Any(o =>
@@ -243,7 +251,7 @@ internal sealed class EFOfficialPlayerIdentityRepository : IOfficialPlayerIdenti
         if (last != null)
         {
             await transaction.CommitAsync(ct);
-            return null;
+            return false;
         }
 
         await database.Set<OfficialWeeklyHighlightEntity>()
@@ -253,6 +261,8 @@ internal sealed class EFOfficialPlayerIdentityRepository : IOfficialPlayerIdenti
             .Where(h => h.DethronedPlayerId == oldPlayerId)
             .ExecuteUpdateAsync(u => u.SetProperty(h => h.DethronedPlayerId, newPlayerId), ct);
 
+        var old = await database.Set<OfficialPlayerEntity>().SingleAsync(p => p.Id == oldPlayerId, ct);
+        var target = await database.Set<OfficialPlayerEntity>().SingleAsync(p => p.Id == newPlayerId, ct);
         if (old.UserId != null && target.UserId == null)
         {
             target.UserId = old.UserId;
@@ -262,6 +272,6 @@ internal sealed class EFOfficialPlayerIdentityRepository : IOfficialPlayerIdenti
         database.Set<OfficialPlayerEntity>().Remove(old);
         await database.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
-        return MergeOutcome.Merged;
+        return true;
     }
 }

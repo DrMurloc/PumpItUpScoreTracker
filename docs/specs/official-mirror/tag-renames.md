@@ -171,7 +171,8 @@ under `Tags that left the boards`, both tags named.
 
 ### Requirement: RENAME-009 A merge that cannot stand is refused
 A merge MUST be refused, moving nothing, when either tag's board player is gone or the two are linked to
-different PIU Scores accounts, and the vanished tag MUST then be marked dismissed and announce nothing.
+different PIU Scores accounts as it starts, and the vanished tag MUST then be marked dismissed and announce nothing. A
+link made while a merge works MUST NOT stop it: the candidate keeps its own.
 
 #### Scenario: the candidate was merged away first
 - **GIVEN** BOARDONE#1234 waits with BOARDTWO#5678 as its candidate

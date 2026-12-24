@@ -104,8 +104,40 @@ public sealed class PlayerMergeTests : IAsyncLifetime
         Assert.DoesNotContain(await Rows(), r => r.PlayerId == old);
     }
 
-    private Task<MergeOutcome> Merge(SqlWatch watch, int old, int candidate) =>
-        new EFOfficialPlayerIdentityRepository(watch.On(_fixture)).MergePlayers(old, candidate, CancellationToken.None);
+    [Fact]
+    [Trait("Verifies", "RENAME-009")]
+    public async Task AnAccountLinkedToTheCandidateMeanwhileDoesNotLeaveTheHistoryInHalves()
+    {
+        var (old, candidate, _) = await Seed(weeks: 3, boards: 90);
+        var newcomer = Guid.NewGuid();
+        var watch = new SqlWatch();
+        watch.AfterCommit = async () =>
+        {
+            if (watch.Commits == 1)
+                await new EFOfficialPlayerIdentityRepository(_fixture.DbContextFactory)
+                    .LinkPlayer(MixEnum.Phoenix2, "NEW#2", newcomer, FirstWeek, CancellationToken.None);
+        };
+
+        Assert.Equal(MergeOutcome.Merged, await Merge(watch, old, candidate));
+
+        Assert.All(await Rows(), r => Assert.Equal(candidate, r.PlayerId));
+        await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
+        Assert.Equal(newcomer, (await database.Set<OfficialPlayerEntity>().SingleAsync()).UserId);
+    }
+
+    [Fact]
+    [Trait("Verifies", "RENAME-010")]
+    public async Task AMergeWhoseLastPieceLandedSaysSoAtOnce()
+    {
+        var (old, candidate, _) = await Seed(weeks: 1, boards: 90);
+        using var stop = new CancellationTokenSource();
+        var watch = new SqlWatch { AfterCommit = stop.CancelAsync };
+
+        Assert.Equal(MergeOutcome.Merged, await Merge(watch, old, candidate, stop.Token));
+    }
+
+    private Task<MergeOutcome> Merge(SqlWatch watch, int old, int candidate, CancellationToken ct = default) =>
+        new EFOfficialPlayerIdentityRepository(watch.On(_fixture)).MergePlayers(old, candidate, ct);
 
     private async Task<(int Old, int Candidate, int[] Weeks)> Seed(int weeks, int boards)
     {

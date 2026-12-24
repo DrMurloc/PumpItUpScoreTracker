@@ -8,7 +8,12 @@ public static class SmallPieces
     {
         var started = Stopwatch.GetTimestamp();
         var result = await piece();
-        await Task.Delay(Stopwatch.GetElapsedTime(started), cancellationToken);
+        await RestSince(started, cancellationToken);
         return result;
+    }
+
+    public static Task RestSince(long started, CancellationToken cancellationToken = default)
+    {
+        return Task.Delay(Stopwatch.GetElapsedTime(started), cancellationToken);
     }
 }
