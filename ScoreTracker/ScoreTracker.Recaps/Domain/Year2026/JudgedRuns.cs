@@ -18,9 +18,7 @@ internal static class JudgedRuns
     public static IReadOnlyList<RecapPlay> HardFirstPassesOf(PlayerOnMix player)
     {
         return player.Plays.Where(play => !play.IsBroken).DistinctBy(pass => pass.Chart.Id)
-            .Where(pass => pass.Chart.IsASingleOrDouble() && pass.Chart.Level >= LowestLevelCompared
-                && pass is { HasJudgments: true, Score: not null }
-                && pass.Judgements!.NoteCount == pass.Chart.NoteCount)
+            .Where(HasAJudgmentForEveryNote)
             .GroupBy(pass => pass.Chart.Type)
             .Where(type => type.Count() >= FewestFirstPassesOfAType)
             .SelectMany(type => HardestThirdOf(type.ToArray()))
@@ -32,6 +30,18 @@ internal static class JudgedRuns
         return Of(player).Where(run => run.IsALostRun && run.Chart.IsASingleOrDouble()
                 && run.Chart.Level >= LowestLevelCompared && run.Judgements!.NoteCount >= FewestNotesOfALostRun)
             .ToArray();
+    }
+
+    public static IEnumerable<RecapPlay> FinishedOf(PlayerOnMix player)
+    {
+        return Of(player).Where(HasAJudgmentForEveryNote);
+    }
+
+    private static bool HasAJudgmentForEveryNote(RecapPlay run)
+    {
+        return run.Chart.IsASingleOrDouble() && run.Chart.Level >= LowestLevelCompared
+            && run is { HasJudgments: true, Score: not null }
+            && run.Judgements!.NoteCount == run.Chart.NoteCount;
     }
 
     private static IEnumerable<RecapPlay> HardestThirdOf(IReadOnlyCollection<RecapPlay> firstPasses)

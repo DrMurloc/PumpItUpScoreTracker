@@ -125,8 +125,8 @@ internal static class IconArt
 
     public static MarkupString Of(IconName name, bool on = false) => new(Drawings[on ? Pictures[name].On : Pictures[name].Off]);
 
-    public static MarkupString Draw(IconName name, bool on = false) =>
-        new($"<svg class=\"piu-icon\" viewBox=\"0 0 24 24\" aria-hidden=\"true\">{Of(name, on)}</svg>");
+    public static MarkupString Draw(IconName name, bool on = false, string mark = "") =>
+        new($"<svg class=\"piu-icon\" {mark} viewBox=\"0 0 24 24\" aria-hidden=\"true\">{Of(name, on)}</svg>");
 
     private static readonly IReadOnlyDictionary<string, string> Drawings = new Dictionary<string, string>
     {

@@ -13,4 +13,5 @@ internal sealed record Everybody(
     IReadOnlyList<PlayerMadeCommunity> Communities,
     IReadOnlyDictionary<Guid, double> Popularity,
     IReadOnlySet<Guid> HardmodeCharts,
-    IReadOnlySet<WeeklyBoardChart> WeeklyCharts);
+    IReadOnlySet<WeeklyBoardChart> WeeklyCharts,
+    IReadOnlyDictionary<Guid, decimal> BracketShares);

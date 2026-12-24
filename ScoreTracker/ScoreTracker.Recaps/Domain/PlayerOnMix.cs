@@ -1,4 +1,5 @@
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
 
 namespace ScoreTracker.Recaps.Domain;
 
@@ -24,6 +25,11 @@ internal sealed class PlayerOnMix
     public IReadOnlyList<IReadOnlyList<RecapPlay>> Sessions { get; }
 
     public IReadOnlyDictionary<Guid, PassedChart> PassedCharts { get; }
+
+    public bool HasPassed(Chart chart)
+    {
+        return PassedCharts.ContainsKey(chart.Id);
+    }
 
     public static IReadOnlyList<IReadOnlyList<RecapPlay>> SessionsOf(IEnumerable<RecapPlay> datedPlays)
     {

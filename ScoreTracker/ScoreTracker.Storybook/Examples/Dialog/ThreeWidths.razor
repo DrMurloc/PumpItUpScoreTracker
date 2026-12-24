@@ -1,0 +1,15 @@
+<ul class="pg-widths">
+    <li><span class="pg-mini"><i style="--pg-w:33%;--pg-h:22px"></i></span><div><b>Small, 420</b><span>One field, a question that wants a reason, or a link that leaves the site.</span></div><div class="acts"><Button Size="Size.Small" Icon="IconName.NewTab" Opens="leave">Follow a link</Button></div></li>
+    <li><span class="pg-mini"><i style="--pg-w:44%"></i></span><div><b>Medium, 560</b><span>A form, or one chart. The default.</span></div></li>
+    <li><span class="pg-mini"><i style="--pg-w:59%;--pg-h:46px"></i></span><div><b>Large, 760</b><span>Something with columns, or a photo at full size.</span></div></li>
+    <li><span class="pg-mini" data-side><i style="--pg-w:33%"></i></span><div><b>At the side, 420</b><span>What you look at together with the page.</span></div></li>
+    <li><span class="pg-mini" data-phone><i style="--pg-h:38px"></i></span><div><b>On a phone</b><span>All four, from the bottom, as wide as the screen.</span></div></li>
+</ul>
+
+<Dialog Id="leave" Title="Leave PIU Scores?" Size="Size.Small">
+    <ChildContent><div class="piu-text">This link goes to a site I don’t know anything about: <b translate="no">stepcharts.example</b>. Make sure you trust it before you go.</div></ChildContent>
+    <Foot>
+        <Button Kind="Kind.Quiet" ClosesDialog="true">Stay here</Button>
+        <Button ClosesDialog="true">Open anyway</Button>
+    </Foot>
+</Dialog>

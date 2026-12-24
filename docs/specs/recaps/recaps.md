@@ -142,15 +142,22 @@ anybody else's from the next time theirs is worked out.
 - **THEN** they have no 2026 recap
 
 ### Requirement: DECK-010 A second account on the same card counts in nobody else's recap
-Two accounts MUST be read as one player's when five or more of their dated plays on Phoenix 2 are the same: the same
-chart, moment, score and Perfects. The one with fewer plays MUST get a recap of its own like any other, and MUST NOT
-be counted, compared with or named in anybody else's: no average, place, partner, board or count takes it in.
+Two accounts MUST be read as one player's when ten or more of their dated plays on Phoenix 2 are the same: the same
+chart, moment, score and Perfects. Where one of the two plays has no judgments, the same score MUST be enough. A
+Perfect Game MUST NOT count here, because friends who play together can both have one on the same song. The one with
+fewer plays MUST get a recap of its own like any other, and MUST NOT be counted, compared with or named in anybody
+else's: no average, place, partner, board or count takes it in.
 
 #### Scenario: an old account that still gets imports
 - **GIVEN** PlayerTwelve's old and new account both hold the same 300 plays from one card, and the new one 200 more
 - **WHEN** the recaps are worked out
 - **THEN** both accounts have a recap
 - **AND** the old account is nobody's partner, not even PlayerTwelve's own
+
+#### Scenario: friends with the same Perfect Games
+- **GIVEN** PlayerTwentyNine and PlayerThirty finished 80 songs in the same second, seven of them with a Perfect Game each and the rest with different scores
+- **WHEN** the recaps are worked out
+- **THEN** they count as two players
 
 ### Requirement: DECK-011 A place in the world comes from the official boards alone
 A player's place in the world MUST be their best place on an official chart board, held by a board tag linked to their

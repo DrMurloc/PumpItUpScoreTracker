@@ -10,5 +10,5 @@ public static class LibraryFiles
         "charts.css", "players.css"
     ];
 
-    public static readonly IReadOnlyList<string> Scripts = ["piu.js", "text.js", "layout.js", "overlays.js", "feedback.js"];
+    public static readonly IReadOnlyList<string> Scripts = ["piu.js", "text.js", "layout.js", "press.js", "overlays.js", "feedback.js"];
 }

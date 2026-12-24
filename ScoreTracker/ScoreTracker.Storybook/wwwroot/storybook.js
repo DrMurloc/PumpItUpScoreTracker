@@ -35,7 +35,7 @@
   $('#hard').addEventListener('change', () => { pick('hard', new Set($$('[data-hard]:checked').map(box => box.dataset.hard))); hardCases(); });
   hardCases();
 
-  main.addEventListener('click', e => { if (e.target.closest('a[href="#"]')) e.preventDefault(); });
+  main.addEventListener('click', e => { const a = e.target.closest('a[href="#"]'); if (!a) return; e.preventDefault(); if (a.dataset.opens) document.getElementById(a.dataset.opens).showModal(); });
 
   const drawer = open => { root.toggleAttribute('data-nav-open', open); $('#nav-btn').setAttribute('aria-expanded', open); };
   $('#nav-btn').onclick = () => drawer(!root.hasAttribute('data-nav-open'));
@@ -89,13 +89,17 @@
   document.addEventListener('click', e => e.target.closest('[data-more]')?.closest('[data-cut]').removeAttribute('data-cut'));
 
   $$('[data-drawn] [popover]').forEach(box => {
-    const by = $(`[popovertarget="${box.id}"]`); by.removeAttribute('popovertarget'); by.dataset.opened = ''; box.removeAttribute('popover'); box.dataset.inline = '';
+    const by = $(`[popovertarget="${box.id}"]`); box.removeAttribute('popover'); box.dataset.inline = ''; if (!by) return; by.removeAttribute('popovertarget'); by.dataset.opened = '';
     const scene = by.closest('.pg-scene'); if (!scene) return;
     const hang = () => {
       box.style.left = box.style.top = '0'; const o = box.getBoundingClientRect(), at = by.getBoundingClientRect(), room = scene.getBoundingClientRect(), top = at.bottom - room.top + 6;
       box.style.left = `${Math.max(0, Math.min(at.left - room.left, room.width - o.width))}px`; box.style.top = `${top}px`; scene.style.minHeight = `${top + o.height}px`;
     };
     new ResizeObserver(() => requestAnimationFrame(hang)).observe(scene);
+  });
+  $$('[data-drawn] dialog').forEach(d => {
+    const box = Object.assign(document.createElement('div'), { id: d.id, className: d.className }); Object.assign(box.dataset, d.dataset, { inline: '' }, d.closest('.ex-phone') && { shape: 'sheet' });
+    box.setAttribute('role', 'group'); box.setAttribute('aria-labelledby', d.getAttribute('aria-labelledby')); box.append(...d.childNodes); d.replaceWith(box);
   });
   const scaled = new ResizeObserver(all => all.forEach(({ target }) => { const page = target.firstElementChild; page.style.scale = target.clientWidth / page.dataset.scaled; }));
   $$('[data-scaled]').forEach(page => scaled.observe(page.parentElement));

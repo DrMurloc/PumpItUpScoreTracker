@@ -1,0 +1,27 @@
+@namespace ScoreTracker.Components
+@attribute [Says("Draws a live piece when someone opens it, in the row or the dialog they opened, and no sooner. One for the whole page, in a small live component of the page’s own. A press made before the connection was up isn’t lost.")]
+
+<div @attributes="More" class="piu-ondemand" hidden @onopenchanged="Heard">
+    @foreach (var name in _asked)
+    {
+        <div data-for="@name" @key="name">@ChildContent(name)</div>
+    }
+</div>
+
+@code {
+    private readonly List<string> _asked = [];
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What to draw for the name a button carries in `data-asks`. It lands in the `data-slot` with the same name.")]
+    public RenderFragment<string> ChildContent { get; set; } = null!;
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private void Heard(OpenChangedEventArgs e)
+    {
+        if (!e.Open) _asked.Remove(e.Id);
+        else if (!_asked.Contains(e.Id)) _asked.Add(e.Id);
+    }
+}

@@ -140,12 +140,12 @@ MUST be left out here and in Y26BADGE-005 to Y26BADGE-007.
 - **THEN** they have Eyes Bigger Than Your Feet, with 15 of 30, and If at First You Don't SSS
 
 ### Requirement: Y26BADGE-009 A player's own day
-Where a badge goes by a player's days, a day MUST start in the middle of their quietest hours and not at midnight: the
-middle of the longest stretch of the clock that holds no more than 2% of their dated plays, every session weighing the
-same, over Phoenix 2 and, from their first dated play there on, Phoenix. That moment MUST read 06:00 on the player's
-own clock, which gives each day its date and weekday. The clock MUST be the one nearest the time of the country on
-their account, and without a country one at most 13 and a half hours ahead of UTC. A day MUST count as played when a
-session began on it.
+Where a badge or an achievement goes by a player's days, a day MUST start in the middle of their quietest hours and
+not at midnight: the middle of the longest stretch of the clock that holds no more than 2% of their dated plays, every
+session weighing the same, over Phoenix 2 and, from their first dated play there on, Phoenix. That moment MUST read
+06:00 on the player's own clock, which gives each day its date and weekday. The clock MUST be the one nearest the time
+of the country on their account, and without a country one at most 13 and a half hours ahead of UTC. A day MUST count
+as played when a session began on it.
 
 #### Scenario: a song after midnight
 - **GIVEN** PlayerTen plays between 19:00 and 02:00 by their own clock, and never in the morning
@@ -344,8 +344,9 @@ sessions of the artist, and 50 plays in all, and MUST be earned at 4 times or mo
 
 ### Requirement: Y26BADGE-022 Playing together
 Two people MUST count as having played together each time both finished the same song at most one second apart, on
-dated plays on Phoenix 2, on the same chart or on two different ones. What a recap says about it MUST read "together"
-and MUST NOT say that they stood side by side, because two players matched online leave the same trace.
+dated plays on Phoenix 2, on the same chart or on two different ones. Somebody finishes a song once in a second: of
+several plays of it in one, the first MUST count. What a recap says about it MUST read "together" and MUST NOT say
+that they stood side by side, because two players matched online leave the same trace.
 
 | Badge | What's measured | Least to judge it | Earned at |
 |---|---|---|---|
