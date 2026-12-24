@@ -614,7 +614,7 @@
     private string _country = string.Empty;
     private string _culture = SupportedCultures.Automatic;
     private bool _isPublic;
-    private MixEnum _mix = MixEnum.Phoenix2;
+    private MixEnum _mix = IUiSettingsAccessor.DefaultMix;
     private bool _mixPicked;
     private IReadOnlyList<CountryRecord> _countries = Array.Empty<CountryRecord>();
 
@@ -646,10 +646,8 @@
         _culture = SupportedCultures.ResolveClosest(await UiSettings.GetSetting("Culture"))
                    ?? SupportedCultures.Automatic;
         var savedMix = await UiSettings.GetSetting(IUiSettingsAccessor.MixSettingKey);
-        if (!_mixPicked)
-            _mix = Enum.TryParse<MixEnum>(savedMix, out var chosen) && MixThemes.ThemedMixes.Contains(chosen)
-                ? chosen
-                : IUiSettingsAccessor.DefaultMix;
+        if (!_mixPicked && Enum.TryParse<MixEnum>(savedMix, out var chosen) && MixThemes.ThemedMixes.Contains(chosen))
+            _mix = chosen;
 
         _countries = (await Users.GetCountries()).OrderBy(c => c.Name).ToArray();
 
