@@ -47,10 +47,8 @@ public sealed class SupportedCulturesTests
     }
 
     [Theory]
-    [InlineData("es-CL", "es-ES")]
-    [InlineData("es-PE", "es-ES")]
-    [InlineData("es-AR", "es-ES")]
-    [InlineData("es-419", "es-ES")]
+    [InlineData("es-GQ", "es-ES")]
+    [InlineData("es-PH", "es-ES")]
     [InlineData("pt-PT", "pt-BR")]
     [InlineData("fr-CA", "fr-FR")]
     [InlineData("en-GB", "en-US")]
@@ -61,6 +59,23 @@ public sealed class SupportedCulturesTests
     public void UnlistedRegionsResolveToTheirLanguagesCatalogue(string tag, string expected)
     {
         Assert.Equal(expected, SupportedCultures.ResolveClosest(tag));
+    }
+
+    [Theory]
+    [InlineData("es-CL")]
+    [InlineData("es-PE")]
+    [InlineData("es-AR")]
+    [InlineData("es-CO")]
+    [InlineData("es-BO")]
+    [InlineData("es-US")]
+    [InlineData("es-419")]
+    [InlineData("ES-pe")]
+    [InlineData("es-Latn-PE")]
+    [Trait("Verifies", "LANG-006")]
+    [Trait("Verifies", "BOT-007")]
+    public void SpanishFromLatinAmericaResolvesToMexicos(string tag)
+    {
+        Assert.Equal("es-MX", SupportedCultures.ResolveClosest(tag));
     }
 
     [Theory]

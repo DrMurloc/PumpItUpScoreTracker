@@ -38,6 +38,7 @@ From a form that Errlena, of PiuSpain, filled in during July 2026. Her answers w
 
 ## Spanish (Mexico), es-MX
 
+- All of Latin America reads this one by default, not only Mexico. A word only Mexico knows loses the others.
 - *Tú*. The few lines that say *usted* are left over from the first version.
 - *Puntaje*, though many lines say *puntuación*. Eliminar, subir, descargar, iniciar sesión.
 - Both marks on questions and exclamations.
