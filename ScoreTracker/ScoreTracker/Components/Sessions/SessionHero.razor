@@ -25,7 +25,7 @@
                     <MudIcon Icon="@Icons.Material.Filled.EmojiEvents" Size="Size.Small"/>
                     <span>@L["March of Murlocs session"]</span>
                     <span class="l2">
-                        <b>@L["{0} on {1}", MoMText.Ordinal(recorded.Place, L), TypeName(recorded.ChartType)]</b>
+                        <b>@L["{0} on {1}", PlaceText.Ordinal(recorded.Place, L), TypeName(recorded.ChartType)]</b>
                         · @L["{0} points", recorded.TotalScore.ToString("N0")] →
                     </span>
                 </a>

@@ -13,6 +13,7 @@ using ScoreTracker.ChartIntelligence.Contracts;
 using ScoreTracker.ChartIntelligence.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Web;
 using ScoreTracker.Web.Services;
 using Xunit;
@@ -223,26 +224,72 @@ public sealed class StaticHeadResolverTests
         Assert.DoesNotContain("Rerated", head.Description);
     }
 
-    [Fact]
-    [Trait("Verifies", "SEO-006")]
-    public async Task TheRerateClauseSitsBeforeThePopulationStatsSoASnippetKeepsIt()
+    private async Task<string> DescriptionOfPopTheTrack(Bpm? bpm, int? notes, params ChartVerdictFacet[] facets)
     {
         EmptyCatalogs();
-        Catalog(MixEnum.Phoenix2, Chart(_chartId, MixEnum.Phoenix2, 21));
-        Verdicts(
+        Catalog(MixEnum.Phoenix2, new Chart(_chartId, MixEnum.Phoenix,
+            new Song("Pop The Track", SongType.Arcade, new Uri("https://example.invalid/x.png"),
+                TimeSpan.FromMinutes(2), "J-Mi & Midi-D Ft. Hanna Stockzell", bpm),
+            ChartType.Double, 20, MixEnum.Phoenix2, null, notes));
+        Verdicts(facets);
+
+        return (await Resolve(MixEnum.Phoenix2, "/Charts/phoenix-2/pop-the-track/d20"))!.Description;
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEO-006")]
+    public async Task TheDescriptionLeadsWithTheChartsNumbers()
+    {
+        var description = await DescriptionOfPopTheTrack(Bpm.From(160), 924, new PopulationVerdict(147, 0.94));
+
+        Assert.Equal(
+            "160 BPM, 924 notes, 94% pass rate over 147 scores. Difficulty, stats and leaderboard for Pop The Track D20 by J-Mi & Midi-D Ft. Hanna Stockzell.",
+            description);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEO-006")]
+    public async Task ARerateIsNamedBetweenTheNumbersAndTheChart()
+    {
+        var description = await DescriptionOfPopTheTrack(Bpm.From(160), 924,
             new HistoryVerdict(MixEnum.Phoenix, new[]
             {
-                new MixLevelRecord(MixEnum.Phoenix, 20),
-                new MixLevelRecord(MixEnum.Phoenix2, 21)
+                new MixLevelRecord(MixEnum.Phoenix, 21),
+                new MixLevelRecord(MixEnum.Phoenix2, 20)
             }),
             new PopulationVerdict(1204, 0.71));
 
-        var head = await Resolve(MixEnum.Phoenix2, "/Charts/phoenix-2/iolite-sky/d21");
+        Assert.Equal(
+            "160 BPM, 924 notes, 71% pass rate over 1,204 scores. Rerated from D21 in Phoenix. Difficulty, stats and leaderboard for Pop The Track D20 by J-Mi & Midi-D Ft. Hanna Stockzell.",
+            description);
+    }
 
-        var description = head!.Description;
-        Assert.Contains("Rerated from D20 in Phoenix.", description);
-        Assert.Contains("1,204 scores tracked, 71% pass rate.", description);
-        Assert.True(description.IndexOf("Rerated", StringComparison.Ordinal)
-                    < description.IndexOf("1,204", StringComparison.Ordinal));
+    [Theory]
+    [InlineData(null, null, null, "")]
+    [InlineData(null, 0, 0, "")]
+    [InlineData(140, null, null, "140 BPM. ")]
+    [InlineData(null, 1204, null, "1,204 notes. ")]
+    [InlineData(null, null, 1, "94% pass rate over 1 score. ")]
+    [InlineData(140, 924, null, "140 BPM, 924 notes. ")]
+    [InlineData(140, null, 147, "140 BPM, 94% pass rate over 147 scores. ")]
+    [InlineData(null, 924, 147, "924 notes, 94% pass rate over 147 scores. ")]
+    [Trait("Verifies", "SEO-006")]
+    public async Task WhatAChartDoesNotHaveIsLeftOutOfItsDescription(int? bpm, int? notes, int? scores, string numbers)
+    {
+        var description = await DescriptionOfPopTheTrack(bpm is { } tempo ? Bpm.From(tempo) : (Bpm?)null, notes,
+            scores is { } count ? new ChartVerdictFacet[] { new PopulationVerdict(count, 0.94) } : Array.Empty<ChartVerdictFacet>());
+
+        Assert.Equal(
+            $"{numbers}Difficulty, stats and leaderboard for Pop The Track D20 by J-Mi & Midi-D Ft. Hanna Stockzell.",
+            description);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEO-006")]
+    public async Task ABpmThatVariesReadsAsItsSlowestAndItsFastest()
+    {
+        var description = await DescriptionOfPopTheTrack(Bpm.From(87.5m, 175), null);
+
+        Assert.StartsWith("87.5–175 BPM. Difficulty, stats", description);
     }
 }

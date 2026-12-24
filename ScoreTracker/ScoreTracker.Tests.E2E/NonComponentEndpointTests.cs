@@ -127,7 +127,7 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
         var body = await response.Content.ReadAsStringAsync();
         Assert.Contains("<title>Conflict S20 | PIU Scores</title>", body);
         Assert.Contains("name=\"description\"", body);
-        Assert.Contains("1 score tracked, 100% pass rate.", body);
+        Assert.Contains("100% pass rate over 1 score. Difficulty, stats and leaderboard for Conflict S20 by ", body);
         Assert.Contains("property=\"og:image\"", body);
         Assert.Contains("property=\"og:site_name\"", body);
         Assert.Contains("name=\"twitter:card\"", body);
@@ -171,6 +171,7 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
     [Trait("Verifies", "SEO-008")]
     [Trait("Verifies", "SEO-010")]
     [Trait("Verifies", "PSCALC-006")]
+    [Trait("Verifies", "PSCALC-024")]
     public async Task ThePhoenixScorePageServesItsFormulaLadderAndHeadWithoutACircuit(string path,
         string mixName, string aaFloor)
     {
@@ -187,6 +188,8 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
         Assert.Contains(aaFloor, body);
         Assert.Contains("data-sc-calc", body);
         Assert.Contains("How many notes is a level?", body);
+        Assert.DoesNotContain("What a grade looks like", body);
+        Assert.DoesNotContain("What personal bests look like", body);
         Assert.Contains("data-sc-constants", body);
         Assert.Contains("\"floor\":920000", body);
         Assert.Contains("\"floor\":925000", body);
