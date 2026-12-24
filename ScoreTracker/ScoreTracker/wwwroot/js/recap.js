@@ -14,7 +14,7 @@ const whenIdle = window.requestIdleCallback ?? (run => setTimeout(run, 50));
 const nextFrame = () => new Promise(done => requestAnimationFrame(done));
 const openSheets = () => [...document.querySelectorAll('dialog[open]')];
 const wantedSheets = () => history.state?.sheets ?? [];
-const templateOf = name => document.querySelector(`template[data-behind="${name}"]`);
+const templateOf = address => document.querySelector(`template[data-behind="${address.split('#')[0]}"]`);
 
 function largest(low, high, tries, fits) {
     for (let i = 0; i < tries; i++) {
@@ -145,9 +145,15 @@ function scrollsItself(element, step) {
     return false;
 }
 
-function show(name) {
-    const sheet = templateOf(name)?.content.firstElementChild.cloneNode(true);
+function show(address) {
+    const sheet = templateOf(address)?.content.firstElementChild.cloneNode(true);
     if (!sheet) return;
+    for (const place of sheet.querySelectorAll('[data-copy]')) {
+        place.append(document.querySelector(`template[data-part="${place.dataset.copy}"]`).content.cloneNode(true));
+    }
+    const [, choice] = address.split('#');
+    const chosen = choice && sheet.querySelector(`input[value="${choice}"]`);
+    if (chosen) chosen.checked = true;
     sheet.addEventListener('close', () => {
         sheet.remove();
         if (openSheets().length < wantedSheets().length) history.back();

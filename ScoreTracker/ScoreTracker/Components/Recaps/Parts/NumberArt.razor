@@ -1,21 +1,20 @@
-<svg class="num" viewBox="0 0 @Invariant($"{_width:0.0}") @MachineDigits.Height" style="--a:@Invariant($"{_width / MachineDigits.Height:0.000}")" role="img" aria-label="@($"{Text}{Counter}")">
+<svg class="@(Class == null ? "num" : $"num {Class}")" viewBox="0 0 @Invariant($"{_width:0.0}") @MachineDigits.Height" style="--a:@Invariant($"{_width / MachineDigits.Height:0.000}")" role="img" aria-label="@($"{Text}{Counter}")">
     <g transform="translate(@Invariant($"{Slant:0.00}") 0) skewX(-@Lean)">
-        <g fill="var(--pit)" stroke="var(--pit)" stroke-width="@Invariant($"{Line * 2}")" stroke-linejoin="round">
-            @foreach (var (digit, x) in _digits)
-            {
-                <use href="#@digit.Id" x="@x" />
-            }
-        </g>
-        @foreach (var (digit, x) in _digits)
+        @Row(_number.Digits, Line)
+        @if (_number.Ending is { } ending)
         {
-            <use href="#@digit.Id-@Skin" x="@x" />
+            <g transform="translate(@Invariant($"{ending.From}") 0) scale(.5)">@Row(ending.Digits, Line * 2)</g>
         }
-        @if (Counter.Length > 0)
+        @foreach (var words in _number.Words)
         {
-            <g transform="translate(@_counterFrom @CounterFoot) scale(@Invariant($"{CounterSize}"))">
-                @foreach (var letter in TitleFace.LettersOf(Counter))
+            <g transform="translate(@Invariant($"{words.X} {words.Foot}")) scale(@Invariant($"{words.Size}"))">
+                @if (words.Dot is { } dot)
                 {
-                    <g transform="translate(@Invariant($"{letter.X}") 0)"><Glyph Of="letter" Skin="GlyphSkin.Gold" Edge="Line / CounterSize" /></g>
+                    @Row([new PlacedDigit(dot, 0)], Line / words.Size)
+                }
+                @foreach (var letter in words.Letters)
+                {
+                    <g transform="translate(@Invariant($"{letter.X}") 0)"><Glyph Of="letter" Skin="@(Skin == Ink ? GlyphSkin.Ink : GlyphSkin.Gold)" Edge="Line / words.Size" /></g>
                 }
             </g>
         }
@@ -23,45 +22,48 @@
 </svg>
 
 @code {
-    public static readonly IReadOnlyList<string> Skins = new[] { "gold" };
+    public const string Gold = "gold";
+    public const string Ink = "ink";
 
-    private const int Lean = 7;
-    private const int Gap = 8;
-    private const int Space = 20;
-    private const int CounterFoot = MachineDigits.Height - 3;
-    private const double CounterSize = .56;
+    public static readonly IReadOnlyList<string> Skins = new[] { Gold, Ink };
 
-    private static readonly double Slant = Math.Tan(Lean * Math.PI / 180) * MachineDigits.Height;
-
-    private readonly List<(MachineDigit Digit, int X)> _digits = new();
-    private int _counterFrom;
+    private DrawnNumber _number = null!;
     private double _width;
 
     [Parameter] [EditorRequired] public string Text { get; set; } = string.Empty;
 
     [Parameter] public string Counter { get; set; } = string.Empty;
 
-    [Parameter] public string Skin { get; set; } = Skins[0];
+    [Parameter] public string Skin { get; set; } = Gold;
 
     [Parameter] public double Line { get; set; } = 4.5;
 
+    [Parameter] public int Lean { get; set; } = 7;
+
+    [Parameter] public string? Class { get; set; }
+
+    private double Slant => Math.Tan(Lean * Math.PI / 180) * MachineDigits.Height;
+
     protected override void OnParametersSet()
     {
-        _digits.Clear();
-        var x = 0;
-        foreach (var letter in Text)
-        {
-            if (MachineDigits.Of(letter) is not { } digit)
-            {
-                x += Space;
-                continue;
-            }
-
-            _digits.Add((digit, x));
-            x += digit.Width + Gap;
-        }
-
-        _counterFrom = x + 2;
-        _width = (Counter.Length > 0 ? _counterFrom + TitleFace.WidthOf(Counter) * CounterSize : x - Gap) + Slant;
+        _number = DrawnNumber.Of(Text + Counter);
+        _width = _number.Width + Slant;
     }
+
+    private RenderFragment Row(IReadOnlyList<PlacedDigit> digits, double line) => __builder =>
+    {
+        if (line > 0)
+        {
+            <g fill="var(--pit)" stroke="var(--pit)" stroke-width="@Invariant($"{line * 2:0.##}")" stroke-linejoin="round">
+                @foreach (var placed in digits)
+                {
+                    <use href="#@placed.Digit.Id" x="@Invariant($"{placed.X}")" />
+                }
+            </g>
+        }
+        foreach (var placed in digits)
+        {
+            <use href="#@placed.Digit.Id-@Skin" x="@Invariant($"{placed.X}")" />
+        }
+    };
 }

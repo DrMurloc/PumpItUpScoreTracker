@@ -1,0 +1,42 @@
+<div class="@($"st {(IsLeft ? "lft" : "rgt")} {(On == Standing.OnTheirHands ? "hands" : On == Standing.OnTheirFeet ? "feet" : null)}")" aria-hidden="true">
+    <i class="sf"></i>
+    <div class="fr">@Front</div>
+    @if (On == Standing.OnTheirHands)
+    {
+        <KeysOnAStep />
+        <div class="you"><Figure As="Poses.OnTheirHands" /><Figure As="Poses.OnTheirHands" Of="Who" Class="@Gold" /></div>
+    }
+    else if (On == Standing.OnTheirFeet)
+    {
+        var pose = IsWaving ? Poses.Waving : Poses.Cheering;
+        <Pad LiesOnAStep="true" />
+        <div class="you"><Figure As="pose" /><Figure As="pose" Of="Who" Class="@Gold" /></div>
+    }
+    else
+    {
+        @ChildContent
+    }
+</div>
+
+@code {
+    public enum Standing
+    {
+        Nobody,
+        OnTheirFeet,
+        OnTheirHands
+    }
+
+    [Parameter] public bool IsLeft { get; set; }
+
+    [Parameter] public Standing On { get; set; }
+
+    [Parameter] public bool IsWaving { get; set; }
+
+    [Parameter] public RecapPerson? Who { get; set; }
+
+    [Parameter] public RenderFragment? Front { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string? Gold => Who == null ? null : "me";
+}

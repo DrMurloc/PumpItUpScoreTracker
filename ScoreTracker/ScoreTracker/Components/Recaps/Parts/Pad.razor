@@ -1,4 +1,4 @@
-<svg class="pad" viewBox="0 0 @Lens.Width @Lens.Height" preserveAspectRatio="none" aria-hidden="true">
+<svg class="@(LiesOnAStep ? "pad tp" : "pad")" viewBox="0 0 @Seen.Width @Seen.Height" preserveAspectRatio="none" aria-hidden="true">
     @Fill(Square(-9), "tile")
     @Fill(Square(-4), "pit")
     @foreach (var panel in Enumerable.Range(0, 9))
@@ -32,9 +32,12 @@
         }
         <g class="f">@Fill(InTheMiddle(Button), "cream")</g>
     </g>
-    @foreach (var (top, turn, color) in new[] { (14, 0, "gold-hi"), (48, 1, "gold") })
+    @if (!LiesOnAStep)
     {
-        <polygon points="@Seen.Points(PanelShapes.Chevron(top))" fill="var(--@color)" class="ch" style="--n:@turn" />
+        @foreach (var (top, turn, color) in new[] { (14, 0, "gold-hi"), (48, 1, "gold") })
+        {
+            <polygon points="@Seen.Points(PanelShapes.Chevron(top))" fill="var(--@color)" class="ch" style="--n:@turn" />
+        }
     }
 </svg>
 
@@ -42,7 +45,7 @@
     private const int FaceSize = 62;
     private const int WordsAt = 152;
 
-    private static readonly Lens Seen = new();
+    private static readonly Lens InFrontOfYou = new();
     private static readonly IReadOnlyList<Spot> Button = PanelShapes.Octagon(6, 12);
     private static readonly IReadOnlyList<Spot> Inside = PanelShapes.HalfAnArrowInside(7);
     private static readonly (int Panel, int Turn)[] Arrows =
@@ -51,15 +54,21 @@
     private IReadOnlyList<string> _lines = Array.Empty<string>();
     private double _size;
 
-    [Parameter] [EditorRequired] public string Text { get; set; } = string.Empty;
+    [Parameter] public string Text { get; set; } = string.Empty;
+
+    [Parameter] public bool LiesOnAStep { get; set; }
+
+    private Lens Seen => LiesOnAStep ? Lens.OnAStep : InFrontOfYou;
 
     protected override void OnParametersSet()
     {
+        if (LiesOnAStep) return;
+
         _lines = TitleFace.InOneLineOrTwo(Recap.Words.Say(Text).ToString(), SizeOf);
         _size = SizeOf(_lines);
     }
 
-    private static double SizeOf(IReadOnlyList<string> lines)
+    private double SizeOf(IReadOnlyList<string> lines)
     {
         var scale = Seen.ScaleAt(WordsAt);
         return Math.Min(scale * (lines.Count > 1 ? 27 : 32), scale * 70 / (lines.Max(TitleFace.WidthOf) / 100 * 1.07));
@@ -95,7 +104,7 @@
         return [new(from, from), new(size - from, from), new(size - from, size - from), new(from, size - from)];
     }
 
-    private static RenderFragment Fill(IEnumerable<Spot> shape, string color)
+    private RenderFragment Fill(IEnumerable<Spot> shape, string color)
     {
         return @<polygon points="@Seen.Points(shape)" fill="var(--@color)" />;
     }

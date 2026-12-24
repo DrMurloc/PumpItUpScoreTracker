@@ -76,7 +76,7 @@ public static class YearWords
                 new Sentence(year.WasHereBefore
                     ? L["This is the year you really got going."]
                     : L["Your story here starts this year."]),
-                year.FirstPlay is { } first && recap.ChartOf(first.ChartId) is { } chart
+                year.FirstPlay is { } first && recap.ChartOn(MixEnum.Phoenix2, first.ChartId) is { } chart
                     ? new Sentence(L["First song on record: {0}, {1}."], chart, first.Day)
                     : null,
                 year.PlaceAmongRisePlayers is { } place
@@ -187,7 +187,7 @@ public static class YearWords
         OpenedRecap recap)
     {
         var (before, now) = (Level(year.Type, year.Before), Level(year.Type, year.Now));
-        if (recap.ChartOf(year.FirstChartId) is not { } chart)
+        if (recap.ChartOn(MixEnum.Phoenix2, year.FirstChartId) is not { } chart)
             return new Sentence(L["Your hardest pass was {0}. Now it's {1}."], before, now);
 
         return new Sentence(year.Type == ChartType.Single
@@ -197,7 +197,7 @@ public static class YearWords
 
     private static Sentence? Fought(IStringLocalizer<App> L, WhatHappened.TheGrudgeMatch year, OpenedRecap recap)
     {
-        if (recap.ChartOf(year.ChartId) is not { } chart) return null;
+        if (recap.ChartOn(MixEnum.Phoenix2, year.ChartId) is not { } chart) return null;
 
         var passes = year.Passes.Count(isPassed => isPassed);
         return new Sentence(passes == 1 ? L["{0}: {1} fails, {2} pass."] : L["{0}: {1} fails, {2} passes."], chart,

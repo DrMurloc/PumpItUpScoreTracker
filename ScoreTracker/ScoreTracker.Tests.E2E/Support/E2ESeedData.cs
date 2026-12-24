@@ -199,12 +199,36 @@ public sealed class E2ESeedData
         await context.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task SeedRecapAsync(Guid userId, string deck, CancellationToken cancellationToken = default)
+    public async Task SeedRecapAsync(Guid userId, string deck, string summary = "{}",
+        CancellationToken cancellationToken = default)
     {
         await using var context = await _factory.CreateDbContextAsync(cancellationToken);
         await context.Database.ExecuteSqlInterpolatedAsync(
-            $"INSERT INTO [scores].[Recap] ([Edition], [UserId], [Summary], [Deck], [WorkedOutAt]) VALUES ({"2026"}, {userId}, {"{}"}, {deck}, {new DateTimeOffset(2026, 12, 14, 11, 45, 0, TimeSpan.Zero)})",
+            $"INSERT INTO [scores].[Recap] ([Edition], [UserId], [Summary], [Deck], [WorkedOutAt]) VALUES ({"2026"}, {userId}, {summary}, {deck}, {new DateTimeOffset(2026, 12, 14, 11, 45, 0, TimeSpan.Zero)})",
             cancellationToken);
+    }
+
+    public async Task SeedWhatRecapsShareAsync(string shared, CancellationToken cancellationToken = default)
+    {
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"INSERT INTO [scores].[RecapEdition] ([Edition], [Shared], [WorkedOutAt]) VALUES ({"2026"}, {shared}, {new DateTimeOffset(2026, 12, 14, 11, 45, 0, TimeSpan.Zero)})",
+            cancellationToken);
+    }
+
+    public async Task<Guid> SeedPrivateCommunityAsync(string name, IReadOnlyList<Guid> members,
+        CancellationToken cancellationToken = default)
+    {
+        var community = Guid.NewGuid();
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"INSERT INTO [scores].[Community] ([Id], [Name], [OwningUserId], [PrivacyType], [IsRegional], [DefaultAdminPermissions]) VALUES ({community}, {name}, {members[0]}, {"Private"}, {false}, {0})",
+            cancellationToken);
+        foreach (var member in members)
+            await context.Database.ExecuteSqlInterpolatedAsync(
+                $"INSERT INTO [scores].[CommunityMembership] ([Id], [CommunityId], [UserId], [Role], [Permissions]) VALUES ({Guid.NewGuid()}, {community}, {member}, {"Member"}, {0})",
+                cancellationToken);
+        return community;
     }
 
     private const string SeenAnnouncements = """{"CommunityToolsAnnouncementSeen":"true"}""";
