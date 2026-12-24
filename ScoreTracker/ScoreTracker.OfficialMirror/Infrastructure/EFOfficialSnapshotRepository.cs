@@ -340,7 +340,7 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
             .ToArrayAsync(ct);
     }
 
-    private const int BoardsReadAtOnce = 100;
+    private const int BoardsReadAtOnce = 50;
 
     public async Task<IReadOnlyList<PlacementRow>> GetPlacementsInPieces(int snapshotId,
         IReadOnlyCollection<int> leaderboardIds, PlacementScope scope, CancellationToken ct)

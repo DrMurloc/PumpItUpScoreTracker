@@ -200,21 +200,19 @@ internal sealed class EFPhoenixRecordsRepository : IPhoenixRecordRepository,
             .ToArray();
     }
 
-    private const int PlayersAtOnce = 5;
-
     private async Task<IReadOnlyList<T>> ReadVerified<T>(MixEnum mix, IReadOnlyCollection<Guid> userIds,
         SeasonId season, Func<IQueryable<PhoenixRecordEntity>, IQueryable<T>> read,
         CancellationToken cancellationToken)
     {
         var mixId = MixIds.For(mix);
         var rows = new List<T>();
-        foreach (var few in userIds.Chunk(PlayersAtOnce))
+        foreach (var userId in userIds)
             rows.AddRange(await SmallPieces.ThenRest(async () =>
             {
                 await using var database = await _factory.CreateDbContextAsync(cancellationToken);
                 return await read(Records(database, season)
                         .Where(pba => pba.MixId == mixId
-                                      && few.Contains(pba.UserId)
+                                      && pba.UserId == userId
                                       && !pba.IsBroken
                                       && pba.Score != null
                                       && (pba.Source == null || pba.Source == ScoreJournalEntry.OfficialImportSource)))
