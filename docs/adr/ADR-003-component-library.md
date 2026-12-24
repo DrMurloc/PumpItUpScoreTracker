@@ -69,7 +69,6 @@ Nothing.
 
 - 97 components are built before a page uses them, so some will change when the first page does. The mock's eleven screens are drawn with them, which makes that less likely.
 - The mock's styles weigh 95 KB and its script 73, compressed. MudBlazor weighs 81. From the first moved page on, a first visit loads both, and it evens out only as MudBlazor goes and `site.css` shrinks.
-- It's the third toggle, and three at a time is the most.
 
 ## Not now
 
