@@ -3659,7 +3659,7 @@
     <value>Pasta concluída</value>
   </data>
   <data name="Folder Completion" xml:space="preserve">
-    <value>Conclusão por folder</value>
+    <value>Conclusão por pasta</value>
   </data>
   <data name="Folder debut" xml:space="preserve">
     <value>Estreia na pasta</value>
@@ -4250,10 +4250,10 @@
     <value>Como funciona</value>
   </data>
   <data name="How It's Counted" xml:space="preserve">
-    <value>Como contamos</value>
+    <value>Como é contado</value>
   </data>
   <data name="How it's counted →" xml:space="preserve">
-    <value>Como contamos →</value>
+    <value>Como é contado →</value>
   </data>
   <data name="How long you survive" xml:space="preserve">
     <value>Quanto tempo você sobrevive</value>
@@ -4850,7 +4850,7 @@
     <value>LAMP</value>
   </data>
   <data name="Language" xml:space="preserve">
-    <value>Linguagem</value>
+    <value>Idioma</value>
   </data>
   <data name="Language for this channel's posts (default English)" xml:space="preserve">
     <value>Idioma das publicações deste canal (padrão inglês)</value>
@@ -7607,7 +7607,7 @@
     <value>Jogue o chart de hoje e você entra nesta classificação.</value>
   </data>
   <data name="Play today's Step to start your streak." xml:space="preserve">
-    <value>Jogue o Daily Step de hoje para começar sua sequência.</value>
+    <value>Jogue o Passo Diário de hoje para começar sua sequência.</value>
   </data>
   <data name="Played" xml:space="preserve">
     <value>Jogado</value>
@@ -8165,7 +8165,7 @@
     <value>Ordenado pelo que cada um somaria se você jogasse no padrão que jogadores do seu nível alcançam. Tudo aqui supera sua marca.</value>
   </data>
   <data name="Rankings" xml:space="preserve">
-    <value>Classificações</value>
+    <value>Rankings</value>
   </data>
   <data name="Rare patterns" xml:space="preserve">
     <value>Padrões raros</value>
@@ -9467,7 +9467,7 @@
     <value>Entre para planejar uma sessão com suas próprias pontuações.</value>
   </data>
   <data name="Sign in to record scores, track your standings and keep your Daily Step history." xml:space="preserve">
-    <value>Entre para registrar pontuações, acompanhar sua colocação e guardar seu histórico do Daily Step.</value>
+    <value>Entre para registrar pontuações, acompanhar sua colocação e guardar seu histórico do Passo Diário.</value>
   </data>
   <data name="Sign in to record." xml:space="preserve">
     <value>Entre para registrar.</value>
@@ -12272,7 +12272,7 @@
     <value>Suas ferramentas da comunidade param de funcionar</value>
   </data>
   <data name="Your Daily Step History" xml:space="preserve">
-    <value>Seu histórico do Daily Step</value>
+    <value>Seu histórico do Passo Diário</value>
   </data>
   <data name="Your Data" xml:space="preserve">
     <value>Seus dados</value>
@@ -12845,7 +12845,7 @@
     <value>primeiro da pasta {0}</value>
   </data>
   <data name="{0} folders at 90% or better" xml:space="preserve">
-    <value>{0} folders com 90% ou mais</value>
+    <value>{0} pastas com 90% ou mais</value>
   </data>
   <data name="{0} from the official board*" xml:space="preserve">
     <value>{0} do placar oficial*</value>
@@ -13118,7 +13118,7 @@
     <value>{0} paragons</value>
   </data>
   <data name="{0} pass in this folder" xml:space="preserve">
-    <value>{0} passe neste folder</value>
+    <value>{0} pass nesta pasta</value>
   </data>
   <data name="{0} passed charts left behind." xml:space="preserve">
     <value>{0} charts com pass ficaram para trás.</value>
