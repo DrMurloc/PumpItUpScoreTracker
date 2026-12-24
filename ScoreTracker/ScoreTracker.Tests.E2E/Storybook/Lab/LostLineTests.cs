@@ -42,7 +42,7 @@ public sealed class LostLineTests(StorybookFixture storybook) : LabTest(storyboo
     [Theory]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
-    public async Task WhatWaitsInADialogComesOnceTheLineIsBack(Engine engine)
+    public async Task WhatWaitsInADialogOfTheSameNameComesOnceTheLineIsBack(Engine engine)
     {
         await OpenAsync("Rows", engine);
         await Expect(Page.Locator(".piu-ondemand")).ToHaveCountAsync(1);
@@ -53,7 +53,7 @@ public sealed class LostLineTests(StorybookFixture storybook) : LabTest(storyboo
         await Expect(Lost).ToHaveCountAsync(1);
         await Button("Details of odin").ClickAsync();
         await Button("Open paradoxx").ClickAsync();
-        await ExpectOpenAsync("details");
+        await ExpectOpenAsync("paradoxx");
         await Expect(Page.Locator("[data-slot=paradoxx] .wait")).ToBeVisibleAsync();
 
         Line.Restore();

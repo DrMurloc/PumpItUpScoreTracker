@@ -6,6 +6,7 @@ namespace ScoreTracker.Tests.E2E.Storybook.Lab;
 
 public sealed class Shelf : ComponentBase, IDisposable
 {
+    private static readonly string[] Names = ["odin", "altale"];
     private static int _made;
 
     private readonly string _born = $"{Interlocked.Increment(ref _made)}";
@@ -17,8 +18,13 @@ public sealed class Shelf : ComponentBase, IDisposable
     private bool _loaded;
     private bool _next;
     private bool _there;
+    private bool _turned;
+    private string _row = "";
     private string _heard = "";
     private string _typed = "";
+
+    [Inject]
+    private NavigationManager Site { get; set; } = null!;
 
     protected override void OnAfterRender(bool firstRender)
     {
@@ -36,7 +42,7 @@ public sealed class Shelf : ComponentBase, IDisposable
         builder.AddContent(6, Press("press", "Press", () => _pressed++));
         builder.AddContent(7, Press("load", "Load, then open", LoadThenOpenAsync));
         builder.AddContent(8, Press("show", "Show one that goes", () => _there = true));
-        foreach (var name in new[] { "words", "asks", "only", "long", "side", "one" })
+        foreach (var name in new[] { "words", "asks", "only", "long", "side", "one", "outer" })
             builder.AddContent(9, Draw.Part<Button>(("Opens", name), ("id", $"open-{name}"), ("ChildContent", Draw.Words($"Open {name}"))));
 
         builder.AddContent(10, Dialog("words", "Words", Draw.All(Typing("typing", "input"),
@@ -48,7 +54,9 @@ public sealed class Shelf : ComponentBase, IDisposable
         builder.AddContent(14, Dialog("side", "Side", Draw.All(Draw.Words("Beside the list."), Orders("In here")), ("AtSide", true)));
         builder.AddContent(15, Dialog("one", "One", Draw.All(Lines(40), Draw.Part<Button>(("Opens", "two"), ("id", "open-two"), ("ChildContent", Draw.Words("Open two"))))));
         builder.AddContent(16, Dialog("two", "Two", Draw.Words("It came from One."), ("OnBack", Does(() => _heard += "back. "))));
-        builder.AddContent(17, FromCode("loaded", _loaded, open => _loaded = open, Draw.All(Press("save", "Save", () => _loaded = false), Press("go-on", "Go on", () => (_loaded, _next) = (false, true)))));
+        builder.AddContent(17, FromCode("loaded", _loaded, open => _loaded = open, Draw.All(Press("save", "Save", () => _loaded = false), Press("go-on", "Go on", () => (_loaded, _next) = (false, true)),
+            Press("leave", "Save and leave", () => { _loaded = false; Leave(); }), Press("again", "Save and load again", () => { _loaded = false; Site.Refresh(true); }),
+            Press("leave-later", "Save, then leave", SaveThenLeaveAsync))));
         builder.AddContent(18, FromCode("next", _next, open => _next = open, Draw.Words("It came from code."), ("OnBack", Does(() => (_loaded, _next) = (true, false)))));
         if (_there) builder.AddContent(19, FromCode("gone", true, _ => { }, Press("go", "Go", () => _there = false)));
 
@@ -59,7 +67,12 @@ public sealed class Shelf : ComponentBase, IDisposable
             Row("Edit", ("OnClick", Does(() => _done++))), Row("Copy link", ("Copies", "https://example.com/odin")), Row("Report", ("Disabled", true), ("Why", "You did already")), Row("Delete", ("Tone", Tone.Danger), ("Opens", "words"))))));
         builder.AddContent(23, Draw.Part<Menu>(("Label", "Compete"), ("Opener", Opener("compete", "Compete")), ("ChildContent", Draw.All(Row("Rivals", ("Href", "/Lab/Plain?rivals")), Row("Weekly Charts", ("Href", "/Lab/Plain?weekly"))))));
         builder.AddContent(24, Orders("Sort by", ("Opener", Opener("sort", "Sort"))));
-        builder.AddMarkupContent(25, """<div style="height: 3000px"></div>""");
+        builder.AddContent(25, Dialog("outer", "Outer", Draw.Part<Nest>(("Name", "deep"))));
+        builder.AddContent(26, Draw.Part<Popover>(("Label", "A box with more"), ("Opener", Opener("box", "Box")), ("ChildContent", Draw.Part<Nest>(("Name", "boxed")))));
+        builder.AddContent(27, Draw.Part<Menu>(("Label", "A menu with more"), ("Opener", Opener("menu", "Menu")), ("ChildContent", Draw.Part<Nest>(("Name", "rowed"), ("InAMenu", true)))));
+        builder.AddContent(28, Press("turn", "Turn the rows round", () => _turned = !_turned));
+        builder.AddContent(29, Songs());
+        builder.AddMarkupContent(30, """<div style="height: 3000px"></div>""");
     }
 
     private void Tick()
@@ -67,6 +80,28 @@ public sealed class Shelf : ComponentBase, IDisposable
         _ticks++;
         StateHasChanged();
     }
+
+    private async Task SaveThenLeaveAsync()
+    {
+        _loaded = false;
+        StateHasChanged();
+        await Task.Delay(1);
+        Leave();
+    }
+
+    private void Leave() => Site.NavigateTo("/Lab/Rows", true);
+
+    private RenderFragment Songs() => builder =>
+    {
+        foreach (var name in _turned ? Names.Reverse() : Names)
+        {
+            builder.OpenElement(0, "p");
+            builder.SetKey(name);
+            builder.AddContent(1, Press($"load-{name}", $"Load {name}", () => _row = name));
+            builder.AddContent(2, FromCode($"row-{name}", _row == name, open => _row = open ? name : "", Typing($"type-{name}", "input")));
+            builder.CloseElement();
+        }
+    };
 
     private async Task LoadThenOpenAsync()
     {

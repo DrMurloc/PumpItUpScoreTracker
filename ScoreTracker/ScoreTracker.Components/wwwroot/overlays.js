@@ -3,17 +3,18 @@
   const DIALOG = 'dialog.piu-dialog', ASKS = `${DIALOG}[data-asks-first]`, LOCKED = '[data-only]', FIELD = ':is(input:not([type=hidden]), textarea, select)';
   const FLOAT = '.piu-float[popover]', SHEET = `${FLOAT}[data-sheet]`, ROW = ':scope > [role^=menuitem]';
   const all = (what, within = document) => [...within.querySelectorAll(what)], part = (box, name) => box.querySelector(`:scope > ${name}`);
-  const openDialog = () => document.querySelector(`${DIALOG}:modal`), openFloats = () => all(`${FLOAT}:popover-open`);
+  const openDialogs = () => all(`${DIALOG}:modal`), openDialog = () => openDialogs().at(-1), openFloats = () => all(`${FLOAT}:popover-open`);
   const stop = e => { e.preventDefault(); e.stopImmediatePropagation(); };
   const lasts = () => parseFloat(getComputedStyle(root).getPropertyValue('--base')) * 1000;
 
   const first = new WeakMap(), wrote = new WeakSet(); let writing = null;
   const valueOf = field => /^(checkbox|radio)$/.test(field.type) ? field.checked : field.value;
-  const remember = d => all(FIELD, d).forEach(field => { if (!wrote.has(d) || !first.has(field)) first.set(field, valueOf(field)); });
-  const changed = d => all(FIELD, d).filter(field => first.has(field) && first.get(field) !== valueOf(field));
+  const fieldsOf = d => all(FIELD, d).filter(field => field.closest(DIALOG) === d), writesIn = d => writing?.closest(DIALOG) === d;
+  const remember = d => fieldsOf(d).forEach(field => { if (!wrote.has(d) || !first.has(field)) first.set(field, valueOf(field)); });
+  const changed = d => fieldsOf(d).filter(field => first.has(field) && first.get(field) !== valueOf(field));
   const unsaved = d => d.matches(ASKS) && wrote.has(d) && changed(d).length > 0;
   const ask = d => { d.dataset.asking = ''; d.querySelector('[data-keep]').focus(); };
-  const goOn = d => { d.removeAttribute('data-asking'); (d.contains(writing) ? writing : d.querySelector(FIELD)).focus(); };
+  const goOn = d => { d.removeAttribute('data-asking'); (writesIn(d) ? writing : fieldsOf(d)[0]).focus(); };
   const leave = d => { if (d.matches(LOCKED)) return; if (unsaved(d)) ask(d); else d.close(); };
   const discard = d => {
     for (const field of changed(d)) {
@@ -23,15 +24,16 @@
     d.close();
   };
   for (const type of ['pointerdown', 'focusin']) document.addEventListener(type, e => {
-    const d = e.target.closest?.(ASKS); if (!d) return;
-    remember(d); if (e.target.matches(FIELD)) writing = e.target;
+    const d = e.target.closest?.(DIALOG); if (!d) return;
+    if (e.target.matches(FIELD)) writing = e.target; if (d.matches(ASKS)) remember(d);
   }, true);
-  document.addEventListener('input', e => { const d = e.target.closest?.(ASKS); if (d) wrote.add(d); }, true);
+  document.addEventListener('input', e => { const d = e.target.closest?.(DIALOG); if (d) wrote.add(d); }, true);
 
-  const came = new WeakMap();
+  const came = new WeakMap(), granted = new WeakMap(), inTheWayOf = d => openDialogs().find(each => !each.contains(d));
+  const show = d => { const menu = d.closest('.piu-menu'); if (menu && !menu.matches(':popover-open')) menu.showPopover(); d.showModal(); };
   const swap = (from, to, way) => {
     for (const d of [from, to]) d.dataset.way = way;
-    from.close(); to.showModal();
+    from.close(); show(to);
     setTimeout(() => { for (const d of [from, to]) d.removeAttribute('data-way'); }, lasts() + 40);
   };
   const lead = (from, to, by) => { came.set(to, { from, by, at: part(from, '.body').scrollTop }); swap(from, to, 'in'); };
@@ -40,30 +42,36 @@
     swap(d, from, 'back'); part(from, '.body').scrollTop = at; by?.focus({ preventScroll: true });
   };
   const press = (by, e) => {
-    const to = document.getElementById(by.getAttribute('commandfor')), from = openDialog(); if (!to?.matches(DIALOG) || to === from) return;
-    const float = by.closest(FLOAT), near = float ? PIU.openerOf(float) : by; near?.focus({ preventScroll: true });
+    const to = document.getElementById(by.getAttribute('commandfor')); if (!to?.matches(DIALOG) || to.open) return;
+    const from = inTheWayOf(to), float = by.closest(FLOAT), near = float && !float.contains(to) ? PIU.openerOf(float) : by; near?.focus({ preventScroll: true });
     to.toggleAttribute('data-led', !!from); if (!from) { came.delete(to); return; }
     e.preventDefault(); lead(from, to, near);
   };
   const grant = d => {
-    const open = d.dataset.wish.startsWith('open'), from = openDialog(); if (open === d.open) return;
-    if (!open) { d.close(); return; }
-    d.dataset.led = ''; if (from) lead(from, d, document.activeElement); else { came.delete(d); d.showModal(); }
+    const wish = d.dataset.wish, open = wish.startsWith('open'); if (granted.get(d) === wish) return;
+    granted.set(d, wish); if (open === d.open) return; if (!open) { d.close(); return; }
+    const from = inTheWayOf(d); d.dataset.led = ''; if (from) lead(from, d, document.activeElement); else { came.delete(d); show(d); }
   };
 
   const opened = d => {
+    if (!d.checkVisibility()) { d.close(); return; }
     PIU.tell(d, d.id, true); pullable(d); keys(); if (d.dataset.way === 'back') return;
     wrote.delete(d); if (d.matches(ASKS)) remember(d);
-    const field = d.querySelector(`${FIELD}:is([data-focus], [data-focus] *)`), at = document.activeElement;
+    const field = fieldsOf(d).find(each => each.closest('[data-focus]')), at = document.activeElement;
     if (field) field.focus(); else if (!d.contains(at) || at === d || at.closest('.head') || d.matches(LOCKED)) d.querySelector('.head .piu-h2').focus({ preventScroll: true });
   };
-  const closed = d => { PIU.tell(d, d.id, false); d.removeAttribute('data-asking'); d.removeAttribute('data-keys'); };
-  const turned = new Set(); let soon = 0;
-  const settle = () => { turned.forEach(d => (d.open ? opened : closed)(d)); turned.clear(); step(); if (!openDialog()) PIU.forget(); };
+  const closed = d => {
+    PIU.tell(d, d.id, false); d.removeAttribute('data-asking'); d.removeAttribute('data-keys');
+    all(`${DIALOG}:modal`, d).forEach(inner => inner.close()); const menu = d.closest('.piu-menu'); if (menu?.matches(':popover-open')) menu.hidePopover();
+  };
+  const turned = new Set(), up = new WeakMap(), named = d => `${location.pathname} ${d.id}`; let soon = 0;
+  const turn = d => { if (d.open && up.has(d)) return; if (d.open) { up.set(d, named(d)); opened(d); } else { up.delete(d); closed(d); } };
+  const settle = () => { turned.forEach(turn); turned.clear(); step(); if (!openDialog()) PIU.forget(); };
+  const stay = d => { d.setAttribute('open', ''); if (up.get(d) !== named(d)) d.close(); };
   new MutationObserver(seen => {
     const wishes = seen.filter(x => x.attributeName === 'data-wish').map(x => x.target);
     wishes.sort((a, b) => b.dataset.wish.localeCompare(a.dataset.wish)).forEach(grant);
-    seen.forEach(x => { if (x.attributeName === 'open' && x.target.matches(DIALOG)) turned.add(x.target); });
+    seen.forEach(({ attributeName, target }) => { if (attributeName !== 'open' || !target.matches(DIALOG)) return; if (!target.open && target.matches(':modal')) stay(target); else turned.add(target); });
     if (turned.size || stepped && !openDialog()) { clearTimeout(soon); soon = setTimeout(settle); }
   }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['open', 'data-wish'] });
 
@@ -72,11 +80,13 @@
   for (const name of ['pushState', 'replaceState']) { const go = history[name]; history[name] = (...given) => { go.apply(history, given); look(); }; }
   const step = () => {
     const on = !!openDialog(); if (on === stepped) return; stepped = on;
-    try { if (on && !own) history.pushState({ ...history.state, piuDialog: here }, ''); else if (!on && own) history.back(); } catch { }
+    if (on && !own) { history.scrollRestoration = 'manual'; try { history.pushState({ ...history.state, piuDialog: here }, ''); } catch { } history.scrollRestoration = 'auto'; }
+    else if (!on && own && own !== here) history.replaceState(history.state, '', own);
   };
   addEventListener('popstate', e => {
     const from = here, was = own; look(); if (was === here || own && own === from) e.stopImmediatePropagation();
-    if (!stepped || own) return;
+    if (own) return; setTimeout(() => { if (!beneath()) history.scrollRestoration = 'auto'; });
+    if (!stepped) { if (was === here) history.back(); return; }
     stepped = false; const d = openDialog(); if (!d) return; leave(d); if (d.open) step();
   });
 
@@ -95,7 +105,7 @@
   };
   document.addEventListener('pointerdown', e => {
     const at = e.target, sheet = document.querySelector(`${SHEET}:popover-open`); if (!at.closest) return;
-    only = !!sheet && !sheet.contains(at); began = at.matches(DIALOG) && !openFloats().length && beside(at, e) ? at : null; take(e);
+    only = !!sheet && !sheet.contains(at); began = at.matches(DIALOG) && !openFloats().some(box => !box.contains(at)) && beside(at, e) ? at : null; take(e);
   }, true);
   document.addEventListener('pointermove', e => { if (!pull) return; pull.by = Math.max(0, e.clientY - pull.from); pull.box.style.translate = `0 ${pull.by}px`; });
   document.addEventListener('pointerup', () => letGo(90));
@@ -116,18 +126,22 @@
     if (d.matches(LOCKED)) e.preventDefault(); else if (unsaved(d)) { e.preventDefault(); ask(d); }
   }, true);
   document.addEventListener('keydown', e => {
-    const d = e.key === 'Escape' && !e.isComposing ? openDialog() : null, float = openFloats().at(-1), asking = d?.matches('[data-asking]'); if (!d) return;
-    if (float || asking || d.matches(LOCKED) || unsaved(d)) e.preventDefault(); else return;
-    if (float) float.hidePopover(); else if (asking) goOn(d); else if (!d.matches(LOCKED)) ask(d);
+    const d = e.key === 'Escape' && !e.isComposing ? openDialog() : null; if (!d) return;
+    const floats = openFloats(), over = floats.filter(box => !box.contains(d)).at(-1), asking = d.matches('[data-asking]');
+    if (floats.length || asking || d.matches(LOCKED) || unsaved(d)) e.preventDefault(); else return;
+    if (over) over.hidePopover(); else if (asking) goOn(d); else leave(d);
   }, true);
 
   const rowsOf = menu => all(`${ROW}:not(:disabled)`, menu);
   const enter = menu => { if (!menu.contains(document.activeElement)) (part(menu, '[aria-checked=true]') ?? rowsOf(menu)[0])?.focus({ preventScroll: true }); };
-  document.addEventListener('click', e => { const menu = e.target.closest?.('.piu-menu > [role^=menuitem]')?.parentElement; if (menu?.matches(':popover-open')) menu.hidePopover(); });
+  document.addEventListener('click', e => {
+    const row = e.target.closest?.('.piu-menu > [role^=menuitem]'), menu = row?.parentElement; if (!menu?.matches(':popover-open')) return;
+    if (!menu.contains(document.getElementById(row.getAttribute('commandfor')))) menu.hidePopover();
+  });
   document.addEventListener('keydown', e => {
     const by = e.key === 'ArrowDown' ? e.target.closest?.('[popovertarget]') : null, its = by && document.getElementById(by.getAttribute('popovertarget'));
     if (its?.matches('.piu-menu:not(:popover-open)')) { e.preventDefault(); by.click(); enter(its); return; }
-    const menu = e.target.closest?.('.piu-menu:popover-open'); if (!menu) return; if (e.key === 'Tab') { menu.hidePopover(); return; }
+    const menu = e.target.closest?.('.piu-menu:popover-open'); if (!menu || e.target.closest(DIALOG) !== menu.closest(DIALOG)) return; if (e.key === 'Tab') { menu.hidePopover(); return; }
     const rows = rowsOf(menu), at = rows.indexOf(e.target.closest('[role^=menuitem]')), last = rows.length - 1;
     const letter = e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey ? e.key.toLowerCase() : null;
     const to = letter ? [...rows.slice(at + 1), ...rows.slice(0, at + 1)].find(row => row.textContent.trim().toLowerCase().startsWith(letter))
@@ -188,4 +202,5 @@
   new ResizeObserver(() => { if (!openDialog()) root.toggleAttribute('data-bar', innerWidth > root.clientWidth); }).observe(root);
 
   PIU.arrives(`${DIALOG}[data-wish]`, grant);
+  PIU.arrives(`${DIALOG}[open]`, d => { if (d.matches(':modal')) return; d.removeAttribute('open'); d.showModal(); if (writesIn(d)) writing.focus(); });
 })();

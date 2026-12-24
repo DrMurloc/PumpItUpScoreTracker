@@ -54,7 +54,7 @@ public sealed class OnDemandTests(StorybookFixture storybook) : LabTest(storyboo
         await Row("altale").ClickAsync();
         await Row("altale").ClickAsync();
         await Button("Open paradoxx").ClickAsync();
-        await ExpectOpenAsync("details");
+        await ExpectOpenAsync("paradoxx");
         await Expect(Page.Locator(".piu-ondemand")).ToHaveCountAsync(0);
 
         connected.SetResult();

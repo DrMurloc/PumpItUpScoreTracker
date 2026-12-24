@@ -37,7 +37,7 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
     [InlineData("Live", Engine.Safari)]
     public async Task WhateverClosesItThePageBehindIsAsItWas(string page, Engine engine)
     {
-        await OpenAsync(page, engine);
+        await OpenAsync(page, engine, before: FromAnotherPageAsync);
         if (page == "Live")
         {
             await PressAsync("press");
@@ -48,20 +48,21 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
         foreach (var (way, go) in WaysOut)
         {
             await OpenDialogAsync("words");
-            await ExpectStepAsync(true);
+            await ExpectStepAsync();
             await go("words");
             await ExpectClosedAsync("words");
-            await ExpectStepAsync(false);
             Assert.Equal($"{way}: {before}", $"{way}: {await BehindAsync()}");
         }
 
+        await OpenDialogAsync("words");
+        await BackAsync();
+        await ExpectClosedAsync("words");
         await Page.EvaluateAsync("history.forward()");
-        await ExpectStepAsync(true);
-        await Page.EvaluateAsync("history.back()");
-        await ExpectStepAsync(false);
+        await ExpectStepAsync();
         await Page.WaitForTimeoutAsync(300);
         Assert.Equal(before, await BehindAsync());
         Assert.Empty(Asked);
+        await ExpectOneBackToLeaveAsync();
     }
 
     [Theory]
@@ -77,7 +78,6 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
             await ExpectFocusAsync("comment");
             await go("asks");
             await ExpectClosedAsync("asks");
-            await ExpectStepAsync(false);
         }
 
         await OpenDialogAsync("asks");
@@ -88,7 +88,7 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
             await ExpectFocusAsync("Keep editing");
             await Expect(Page.Locator("#asks .ask")).ToContainTextAsync("Discard this comment?");
             await ExpectOpenAsync("asks");
-            await ExpectStepAsync(true);
+            await ExpectStepAsync();
             if (way == "Escape") await Page.Keyboard.PressAsync("Escape");
             else if (way == "Back") await Page.Locator("#beneath").ClickAsync();
             else await Button("Keep editing").ClickAsync();
@@ -100,7 +100,6 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
         await Page.Keyboard.PressAsync("Escape");
         await Button("Discard").ClickAsync();
         await ExpectClosedAsync("asks");
-        await ExpectStepAsync(false);
         await Expect(Box("typed")).ToHaveTextAsync("");
         await OpenDialogAsync("asks");
         await Expect(Box("comment")).ToHaveValueAsync("");
@@ -130,7 +129,6 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
 
         await Button("Got it").ClickAsync();
         await ExpectClosedAsync("only");
-        await ExpectStepAsync(false);
         Assert.Equal(before, await BehindAsync());
         Assert.Empty(Asked);
     }
@@ -178,7 +176,6 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
         await Page.Keyboard.PressAsync("Escape");
         await ExpectClosedAsync("two");
         await ExpectClosedAsync("one");
-        await ExpectStepAsync(false);
     }
 
     [Theory]
@@ -205,23 +202,38 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
         await ExpectClosedAsync("next");
         await PressAsync("save");
         await ExpectClosedAsync("loaded");
-        await ExpectStepAsync(false);
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-006")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task OneThatClosesInTheMomentItOpensCanBeOpenedAgain(Engine engine)
+    {
+        await OpenAsync("Live", engine);
+        await Box("loaded").EvaluateAsync("box => new MutationObserver((_, watch) => { watch.disconnect(); box.close(); }).observe(box, { attributes: true, attributeFilter: ['open'] })");
+
+        await PressAsync("load");
+        await Expect(Box("heard")).ToHaveTextAsync("loaded closed.");
+
+        await PressAsync("load");
+        await ExpectOpenAsync("loaded");
     }
 
     [Theory]
     [InlineData(Engine.Chrome)]
     [InlineData(Engine.Safari)]
-    public async Task OneThePageTakesAwayLeavesNoStepBehind(Engine engine)
+    public async Task AfterOneThePageTookAwayOneBackLeavesThePage(Engine engine)
     {
-        await OpenAsync("Live", engine);
+        await OpenAsync("Live", engine, before: FromAnotherPageAsync);
         await PressAsync("show");
         await ExpectOpenAsync("gone");
-        await ExpectStepAsync(true);
+        await ExpectStepAsync();
 
         await PressAsync("go");
 
         await Expect(Box("gone")).ToHaveCountAsync(0);
-        await ExpectStepAsync(false);
+        await ExpectOneBackToLeaveAsync();
     }
 
     [Theory]
@@ -232,7 +244,7 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
         await OpenAsync("Live", engine);
         await Page.EvaluateAsync("window.heard = []; addEventListener('popstate', () => { heard.push(location.search); })");
         await OpenDialogAsync("side");
-        await ExpectStepAsync(true);
+        await ExpectStepAsync();
         await Page.EvaluateAsync("history.pushState(null, '', '/Lab/Live?type=d')");
         await Page.Keyboard.PressAsync("Escape");
         await ExpectClosedAsync("side");
@@ -261,7 +273,6 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
 
             await PullAsync(id, id == "one" ? 40 : 5, 150);
             await ExpectClosedAsync(id);
-            await ExpectStepAsync(false);
         }
 
         await OpenDialogAsync("only");
@@ -269,6 +280,20 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
         await FramesAsync(5);
         await ExpectOpenAsync("only");
         Assert.Empty(Asked);
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-007")]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task OnAPhoneTooOldToSayWhatIsDrawnAPullClosesItToo(Engine engine)
+    {
+        await OpenAsync("Plain", engine, phone: true, page => page.AddInitScriptAsync("delete Element.prototype.checkVisibility"));
+        await OpenDialogAsync("side");
+
+        await PullAsync("side", 40, 150);
+
+        await ExpectClosedAsync("side");
     }
 
     [Theory]

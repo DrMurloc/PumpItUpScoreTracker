@@ -28,7 +28,7 @@ public sealed class LabPage : ComponentBase
                                      """);
         builder.AddContent(1, Draw.Box("main class=piu-page", What switch
         {
-            "Plain" => Draw.Part<Shelf>(),
+            "Plain" or "Twin" => Draw.Part<Shelf>(),
             "Live" => Draw.Live<Shelf>(),
             _ => Draw.Part<Rows>()
         }));
