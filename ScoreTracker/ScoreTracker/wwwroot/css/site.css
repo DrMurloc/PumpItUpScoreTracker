@@ -3360,14 +3360,8 @@ html.sheet-open .more-sheet-scrim {
 
 .cmp-folder-pair {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 500px), 1fr));
     gap: clamp(14px, 3vw, 30px);
-}
-
-@media (max-width: 700px) {
-    .cmp-folder-pair {
-        grid-template-columns: 1fr;
-    }
 }
 
 .cmp-folder-head {
