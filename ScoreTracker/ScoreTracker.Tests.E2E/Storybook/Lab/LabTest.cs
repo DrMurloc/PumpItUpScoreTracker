@@ -19,7 +19,7 @@ public abstract class LabTest(StorybookFixture storybook) : IAsyncLifetime
         ("the X", id => Page.Locator($"#{id} > .head > .piu-iconbtn:last-child").ClickAsync()),
         ("Escape", _ => Page.Keyboard.PressAsync("Escape")),
         ("a press beside it", _ => Page.Mouse.ClickAsync(5, 300)),
-        ("Back", _ => Page.EvaluateAsync("history.back()")),
+        ("Back", _ => BackAsync()),
         ("its own button", id => Page.Locator($"#{id} > .foot > .piu-btn").ClickAsync())
     ];
 
@@ -46,6 +46,7 @@ public abstract class LabTest(StorybookFixture storybook) : IAsyncLifetime
         {
             if (error.Contains("ScoreTracker.Components", StringComparison.Ordinal)) _broken.Add(error);
         };
+        await Page.AddInitScriptAsync("addEventListener('popstate', () => setTimeout(() => window.wentBack?.()))");
         if (before != null) await before(Page);
         await Page.GotoAsync($"/Lab/{what}");
         if (what == "Live") await Expect(Box("ticks")).Not.ToHaveTextAsync("0");
@@ -82,6 +83,8 @@ public abstract class LabTest(StorybookFixture storybook) : IAsyncLifetime
 
     protected Task ExpectStepAsync(bool there) => Page.WaitForFunctionAsync(
         "there => (history.state?.piuDialog !== undefined) === there", there, new PageWaitForFunctionOptions { Timeout = 5_000 });
+
+    protected Task BackAsync() => Page.EvaluateAsync("() => new Promise(done => { window.wentBack = done; history.back(); })");
 
     protected Task FramesAsync(int many) => Page.EvaluateAsync("async many => { while (many--) await new Promise(requestAnimationFrame); }", many);
 

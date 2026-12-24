@@ -14,7 +14,7 @@
   const unsaved = d => d.matches(ASKS) && wrote.has(d) && changed(d).length > 0;
   const ask = d => { d.dataset.asking = ''; d.querySelector('[data-keep]').focus(); };
   const goOn = d => { d.removeAttribute('data-asking'); (d.contains(writing) ? writing : d.querySelector(FIELD)).focus(); };
-  const leave = d => { if (unsaved(d)) ask(d); else d.close(); };
+  const leave = d => { if (d.matches(LOCKED)) return; if (unsaved(d)) ask(d); else d.close(); };
   const discard = d => {
     for (const field of changed(d)) {
       const was = first.get(field); if (typeof was === 'boolean') field.checked = was; else field.value = was;
@@ -71,7 +71,7 @@
   const look = () => { here = location.href; own = beneath(); };
   for (const name of ['pushState', 'replaceState']) { const go = history[name]; history[name] = (...given) => { go.apply(history, given); look(); }; }
   const step = () => {
-    const on = !!document.querySelector(`${DIALOG}:modal:not(${LOCKED})`); if (on === stepped) return; stepped = on;
+    const on = !!openDialog(); if (on === stepped) return; stepped = on;
     try { if (on && !own) history.pushState({ ...history.state, piuDialog: here }, ''); else if (!on && own) history.back(); } catch { }
   };
   addEventListener('popstate', e => {
@@ -95,7 +95,7 @@
   };
   document.addEventListener('pointerdown', e => {
     const at = e.target, sheet = document.querySelector(`${SHEET}:popover-open`); if (!at.closest) return;
-    only = !!sheet && !sheet.contains(at); began = at.matches(`${DIALOG}:not(${LOCKED})`) && !openFloats().length && beside(at, e) ? at : null; take(e);
+    only = !!sheet && !sheet.contains(at); began = at.matches(DIALOG) && !openFloats().length && beside(at, e) ? at : null; take(e);
   }, true);
   document.addEventListener('pointermove', e => { if (!pull) return; pull.by = Math.max(0, e.clientY - pull.from); pull.box.style.translate = `0 ${pull.by}px`; });
   document.addEventListener('pointerup', () => letGo(90));

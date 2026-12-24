@@ -44,12 +44,7 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
             await Expect(Box("count")).ToContainTextAsync("pressed 1");
         }
 
-        await Box("word").FillAsync("typed here");
-        await Page.Locator("#fold summary").ClickAsync();
-        await Page.EvaluateAsync("window.stepsHeard = 0; addEventListener('popstate', () => { stepsHeard++; })");
-        var before = await BehindAsync();
-        Assert.Contains("typed here, open, 0 steps heard", before);
-
+        var before = await LeaveSomethingBehindAsync();
         foreach (var (way, go) in WaysOut)
         {
             await OpenDialogAsync("words");
@@ -115,22 +110,29 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
 
     [Theory]
     [Trait("Verifies", "LIB-007")]
-    [InlineData(Engine.Chrome)]
-    [InlineData(Engine.Safari)]
-    public async Task OneThatOnlyItsButtonClosesHasNoOtherWayOut(Engine engine)
+    [InlineData("Plain", Engine.Chrome)]
+    [InlineData("Live", Engine.Chrome)]
+    [InlineData("Plain", Engine.Safari)]
+    [InlineData("Live", Engine.Safari)]
+    public async Task OneThatOnlyItsButtonClosesStaysAndBackStaysOnThePage(string page, Engine engine)
     {
-        await OpenAsync("Live", engine);
+        await OpenAsync(page, engine);
+        var before = await LeaveSomethingBehindAsync();
         await OpenDialogAsync("only");
         await Expect(Page.Locator("#only > .head > .piu-iconbtn")).ToBeHiddenAsync();
 
         for (var i = 0; i < 3; i++) await Page.Keyboard.PressAsync("Escape");
         await Page.Mouse.ClickAsync(5, 300);
+        for (var i = 0; i < 3; i++) await BackAsync();
         await FramesAsync(5);
         await ExpectOpenAsync("only");
-        await ExpectStepAsync(false);
+        Assert.Equal(before, await BehindAsync());
 
         await Button("Got it").ClickAsync();
         await ExpectClosedAsync("only");
+        await ExpectStepAsync(false);
+        Assert.Equal(before, await BehindAsync());
+        Assert.Empty(Asked);
     }
 
     [Theory]
@@ -355,6 +357,16 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
           document.getElementById(`open-${id}`).click();
         })
         """, id);
+
+    private async Task<string> LeaveSomethingBehindAsync()
+    {
+        await Box("word").FillAsync("typed here");
+        await Page.Locator("#fold summary").ClickAsync();
+        await Page.EvaluateAsync("window.stepsHeard = 0; addEventListener('popstate', () => { stepsHeard++; })");
+        var behind = await BehindAsync();
+        Assert.Contains("typed here, open, 0 steps heard", behind);
+        return behind;
+    }
 
     private Task<string> BehindAsync() => Page.EvaluateAsync<string>("""
         () => `${document.querySelector('#count').textContent}, ${document.querySelector('#word').value}, ${document.querySelector('#fold').open ? 'open' : 'shut'}, ${stepsHeard} steps heard, ${location.href}`
