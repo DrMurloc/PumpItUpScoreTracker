@@ -59,7 +59,7 @@ public sealed class StoryFrameTests : StorybookTestBase
     [Trait("Verifies", "STORY-004")]
     public void TheNeighboursAreUnderThePage()
     {
-        Assert.Equal(["/Components/Icon", "/Components/IconButton"],
+        Assert.Equal(["/Components/HelpTip", "/Components/IconButton"],
             Open("Button").FindAll(".pager a").Select(a => a.GetAttribute("href")));
         Assert.Equal(["/Components/Usage"], Open("").FindAll(".pager a").Select(a => a.GetAttribute("href")));
     }
@@ -81,7 +81,8 @@ public sealed class StoryFrameTests : StorybookTestBase
     [Fact]
     public void EveryExampleFileIsOnAPage()
     {
-        var shown = Stories.All.SelectMany(story => Open(story.Name).FindComponents<Example>()).Select(example => example.Instance.Of);
+        var shown = Stories.All.SelectMany(story => Open(story.Name).FindComponents<Example>()).Select(example => example.Instance.Of)
+            .Concat(Stories.All.Where(story => story.Playground != null).SelectMany(story => InPlayground(story.Playground!)));
 
         Assert.Equal(typeof(Stories).Assembly.GetTypes().Where(type => type.Namespace?.StartsWith("ScoreTracker.Storybook.Examples.", StringComparison.Ordinal) == true
                 && typeof(Microsoft.AspNetCore.Components.ComponentBase).IsAssignableFrom(type)).OrderBy(type => type.FullName),
@@ -92,7 +93,7 @@ public sealed class StoryFrameTests : StorybookTestBase
     [Trait("Verifies", "STORY-003")]
     public void ALiveExampleShowsHowItLoadsUntilTheConnectionIsUp()
     {
-        var waits = Open("Button").Find(".live");
+        var waits = Open("Button").Find(".ex .live");
 
         Assert.Equal("true", waits.GetAttribute("aria-busy"));
         Assert.True(waits.HasAttribute("inert"));
@@ -156,9 +157,18 @@ public sealed class StoryFrameTests : StorybookTestBase
 
         Assert.Equal(LibraryFiles.Styles.Select(file => LibraryFiles.Folder + file).Append("_content/ScoreTracker.Storybook/storybook.css"),
             document.FindAll("link[rel=stylesheet]").Select(link => link.GetAttribute("href")!).Where(href => !href.StartsWith("https:", StringComparison.Ordinal)));
-        Assert.Equal(LibraryFiles.Scripts.Select(file => LibraryFiles.Folder + file)
+        Assert.Equal(LibraryFiles.Scripts.Select(file => LibraryFiles.Folder + file).Prepend("_content/ScoreTracker.Storybook/picked.js")
                 .Append("_content/ScoreTracker.Storybook/storybook.js").Append("_framework/blazor.web.js"),
             document.FindAll("script").Select(script => script.GetAttribute("src")));
         Assert.Contains("<title>Button · PIU Scores components</title>", document.Markup);
+    }
+
+    private static IEnumerable<Type> InPlayground(Playground playground)
+    {
+        return playground.Knobs.SelectMany(knob => knob.Options.DefaultIfEmpty(knob.Start).Select(option =>
+            {
+                var turned = new Turned(playground.Knobs) { [knob.Name] = option };
+                return playground.Shown(turned).Values.OfType<Type>();
+            })).SelectMany(files => files).Distinct();
     }
 }

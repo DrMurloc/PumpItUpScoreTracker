@@ -1,0 +1,46 @@
+<style>
+.pg-scene{position:relative;isolation:isolate;min-width:0}
+.pg-two>figure{margin:0;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:.75rem;min-width:0}
+.pg-two figcaption{order:-1;margin:0;font-size:13.5px;color:var(--mix-ink-muted)}
+.pg-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem}
+@@container stage (max-width:36rem){.pg-two{grid-template-columns:minmax(0,1fr)}}
+.pg-say{margin:0;font:400 var(--type-body)/1.6 var(--font-body);text-wrap:pretty}
+.pg-states{--min:7rem}
+.pg-both{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem 1rem;font:600 var(--type-lead)/1.4 var(--font-display)}
+.pg-both>.piu-term{font:400 var(--type-body)/1.4 var(--font-body)}
+.pg-ask{display:grid;justify-items:start;gap:.875rem;width:100%;max-width:18rem;font:400 var(--type-body)/1.5 var(--font-body)}
+.pg-ask>span{display:flex;align-items:center;gap:.375rem}
+.pg-high .duo-stage{min-height:150px}
+</style>
+
+<Section Title="Where it stands">
+    <Example Of="typeof(Examples.HelpTip.OneWord)" Title="On one word of a sentence." />
+</Section>
+
+<Section Title="Every state">
+    <p>Nothing opens on hover. The same press, a press beside it or Escape closes it.</p>
+    <div class="pg-states">
+        <States>
+            <State Label="At rest">@Both(null)</State>
+            <State Label="Under a mouse">@Both("hover")</State>
+            <State Label="Under a finger">@Both("active")</State>
+            <State Label="Reached by keyboard">@Both("focus")</State>
+            <State Label="Open"><span class="pg-both"><span>Gain <HelpTip Label="Gain" Text="@Gain" data-opened /></span><HelpTip Text="HelpText.Peers" Word="peers" data-opened /></span></State>
+        </States>
+    </div>
+</Section>
+
+<Section Title="Where it doesn’t go">
+    <Duo Class="pg-high">
+        <Do Title="Printed, when it decides" Note="It’s read on the way to the button."><div class="pg-ask"><div>This deletes your Phoenix scores. It can’t be undone.</div><Button Kind="Kind.Primary" Tone="Tone.Danger">Delete my scores</Button></div></Do>
+        <Dont Title="Behind a mark" Note="What it does is only said to those who ask."><div class="pg-ask"><span><Button Kind="Kind.Primary" Tone="Tone.Danger">Delete my scores</Button><HelpTip Label="Delete my scores" Text="@("This deletes your Phoenix scores. It can’t be undone.")" /></span></div></Dont>
+    </Duo>
+</Section>
+
+@code {
+    private const string Gain = "What it would add to your PUMBILITY.";
+
+    private static RenderFragment Both(string? held) => @<span class="pg-both"><span>Gain <HelpTip Label="Gain" Text="@Gain" data-force="@held" /></span><HelpTip Text="HelpText.Peers" Word="peers" data-force="@held" /></span>;
+
+    internal static readonly RenderFragment Picture = @<div data-drawn style="display:grid;gap:.5rem;justify-items:start"><span style="font:600 1.5rem/1.2 var(--font-display)">Competitive level</span><HelpTip Label="Competitive level" Text="@("The level you play at: the average of your 100 best passes.")" /></div>;
+}

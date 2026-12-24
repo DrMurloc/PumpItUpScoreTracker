@@ -19,11 +19,17 @@
     {
         <div class="ex-bar">
             <button type="button" data-code="razor" aria-pressed="false">Razor</button>
-            <button type="button" data-code="html" aria-pressed="false">HTML</button>
+            @if (!NoHtml)
+            {
+                <button type="button" data-code="html" aria-pressed="false">HTML</button>
+            }
         </div>
         <div class="code" hidden>
             <CodePane Language="razor" Text="@ExampleFile.TextOf(Of)" />
-            <CodePane Language="html" Text="" />
+            @if (!NoHtml)
+            {
+                <CodePane Language="html" Text="" />
+            }
         </div>
     }
 </figure>
@@ -41,6 +47,9 @@
 
     [Parameter]
     public bool NoCode { get; set; }
+
+    [Parameter]
+    public bool NoHtml { get; set; }
 
     [Parameter]
     public bool Center { get; set; }

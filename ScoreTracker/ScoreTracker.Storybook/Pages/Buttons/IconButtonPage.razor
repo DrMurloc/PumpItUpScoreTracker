@@ -1,4 +1,5 @@
 <style>
+.pg-place{width:100%;max-width:22rem}
 .pg-known{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:1.125rem .25rem}
 .pg-known span{display:grid;align-content:start;justify-items:center;gap:.125rem;font-size:var(--type-note);line-height:1.35;color:var(--mix-ink-muted);text-align:center}
 table.pg-sizes.map td{vertical-align:middle}
@@ -9,6 +10,8 @@ table.pg-sizes.map td{vertical-align:middle}
 @@container stage (max-width:18rem){.pg-known{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @@container stage (max-width:14rem){.pg-known{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
+
+<Play />
 
 <Section Title="What stands alone">
     <p class="rule">A phone can’t show an icon’s name, so it stands alone only when everyone knows it.</p>
@@ -40,5 +43,16 @@ table.pg-sizes.map td{vertical-align:middle}
 </Section>
 
 @code {
+    internal static readonly Playground Playground = new(typeof(IconButton),
+        new("Icon", "close", "copy", "download", "share", "edit", "delete", "more") { Start = "share" },
+        new("Kind", "quiet", "secondary"), new("Tone", "none", "danger"), new("Size", "small", "medium", "large") { Start = "medium" },
+        new("Busy"), new("Disabled"))
+    {
+        Sets = turned => [("Label", NameOf(turned)), ("OnClick", new Named(NameOf(turned)))],
+        Around = (button, turned) => @<div class="pg-place"><Panel><div class="piu-row" data-gap="12" data-nowrap><span class="piu-text" data-size="lead" data-weight="600" translate="no">Odin</span><span class="piu-tail" style="@(turned["Kind"] == "quiet" ? "margin-right:-.5625rem" : null)">@button</span></div></Panel></div>
+    };
+
+    private static string NameOf(Turned turned) => $"{turned["Icon"][..1].ToUpperInvariant()}{turned["Icon"][1..]}";
+
     internal static readonly RenderFragment Picture = @<Actions><IconButton Kind="Kind.Secondary" Icon="IconName.Share" Label="Share" /><IconButton Kind="Kind.Secondary" Icon="IconName.ToDo" Label="To Do" Pressed="true" /><IconButton Kind="Kind.Secondary" Icon="IconName.More" Label="More" /></Actions>;
 }

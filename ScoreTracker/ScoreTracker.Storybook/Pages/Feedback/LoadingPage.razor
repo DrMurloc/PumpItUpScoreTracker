@@ -1,0 +1,46 @@
+<style>
+.pg-shape{width:100%;text-align:start}
+.state-part:has(>.pg-shape){align-self:start}
+.pg-tall .duo-stage{min-height:17.5rem}
+</style>
+
+<Example Of="typeof(Examples.Loading.SixCharts)" Title="Six charts from S22." />
+
+<Section Title="How long is it?">
+    <p class="rule">The longer the wait, the more it says. A short one says nothing.</p>
+    <div class="scroll"><table class="map">
+        <thead><tr><th>The wait</th><th>What you see</th><th>Where</th></tr></thead>
+        <tbody>
+        <tr><td>Under a second</td><td>Nothing. The room is held, so nothing jumps.</td><td>Most of the site, most of the time.</td></tr>
+        <tr><td>A second or more, first time</td><td>Grey shapes, the size of what’s coming.</td><td>Folders, boards, a player’s page.</td></tr>
+        <tr><td>Again, with something on screen</td><td>What’s there stays and steps back.</td><td>A new filter, another folder, after an import.</td></tr>
+        <tr><td>A button you pressed</td><td><Button Kind="Kind.Primary" Size="Size.Small" Busy="true">Save</Button></td><td>In the button, and nowhere else.</td></tr>
+        <tr><td>Ten seconds or more</td><td>Words: what’s happening, and how far it is.</td><td>An import, your projections.</td></tr>
+        </tbody>
+    </table></div>
+</Section>
+
+<Section Title="The shapes">
+    <p>Each shape is the frame of a real part.</p>
+    <States Min="280">
+        <State Label="Card" Note="A folder, a search, a To Do list."><div class="pg-shape"><Loading Skeleton="SkeletonShape.Card" Count="2" /></div></State>
+        <State Label="Tile" Note="The same, compact."><div class="pg-shape"><Loading Skeleton="SkeletonShape.Tile" /></div></State>
+        <State Label="Chart row" Note="The same, as a table."><div class="pg-shape"><Loading Count="3" /></div></State>
+        <State Label="Board row" Note="Rankings, a chart’s board."><div class="pg-shape"><Loading Skeleton="SkeletonShape.BoardRow" Count="4" /></div></State>
+        <State Label="Number" Note="A tile with one number in it."><div class="pg-shape"><Loading Skeleton="SkeletonShape.Number" Count="2" /></div></State>
+        <State Label="Text" Note="A comment, the line under a title."><div class="pg-shape"><Loading Skeleton="SkeletonShape.Text" /></div></State>
+        <State Label="Block" Note="A graph or a picture, in three heights."><div class="pg-shape"><Loading Skeleton="SkeletonShape.Block" Size="Size.Small" /></div></State>
+        <State Label="In a widget" Note="Its frame and its title are there at once."><div class="pg-shape"><Panel Title="Suggested charts" Flush="true"><Loading Count="2" /></Panel></div></State>
+    </States>
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo Class="pg-tall">
+        <Do Title="Show what is coming" Note="You know it’s a board, and how tall, before it’s there."><div class="pg-shape"><Loading Skeleton="SkeletonShape.BoardRow" Count="4" Label="Loading the board" /></div></Do>
+        <Dont Title="A mark alone on a page" Note="You can’t tell what is coming, or if it’s stuck."><span class="piu-pad" style="--pad:2.5rem" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></Dont>
+    </Duo>
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<Loading Skeleton="SkeletonShape.Card" Count="2" />;
+}

@@ -1,0 +1,100 @@
+<style>
+.pg-hatch{--pg-c:var(--mix-accent);background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--pg-c) 80%,transparent) 0 1px,transparent 1px 5px) color-mix(in srgb,var(--pg-c) 22%,transparent)}
+.pg-month{display:grid;gap:.125rem;justify-items:center;padding:.5rem;border:1px solid var(--line);border-radius:var(--round-2);background:var(--mix-surface);color:var(--mix-ink-muted);font:500 var(--type-note)/1.3 var(--font-display);font-variant-numeric:tabular-nums;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pg-month>b{font:600 var(--type-lead)/1.1 var(--font-display);color:var(--mix-ink)}
+@@media(hover:hover){.pg-month:hover:not([aria-current]){border-color:var(--line-strong)}}
+.pg-month:active{background:var(--press)}
+.pg-month:focus-visible{outline:2px solid var(--mix-primary);outline-offset:-2px}
+.pg-month[aria-current]{background:color-mix(in srgb,var(--mix-primary) 15%,var(--mix-surface));border-color:var(--on-line)}
+.pg-steps{margin:-.625rem 0;padding:0;list-style:none}
+.pg-steps>li{display:grid;grid-template-columns:5.5rem 1.375rem minmax(0,1fr) auto;align-items:center;column-gap:.75rem;min-height:2.25rem;font-size:var(--type-dense);line-height:1.35}
+.pg-steps>li+li{border-top:1px solid var(--line)}
+.pg-steps .bars{display:flex;height:1rem}
+.pg-steps .bars>i{width:1.125rem;background-color:var(--fill-3)}
+.pg-steps .bars>.pg-hatch{width:var(--pg-g);background-color:color-mix(in srgb,var(--mix-accent) 22%,transparent)}
+.pg-steps b{font:700 var(--type-lead)/1 var(--font-display);font-variant-numeric:tabular-nums;text-align:right}
+.pg-steps li>span{text-wrap:pretty;overflow-wrap:break-word}
+.pg-steps small{font-size:var(--type-note);color:var(--mix-ink-muted)}
+@@container stage (max-width:26rem){.pg-steps>li{padding-block:.5rem}.pg-steps small{grid-column:3}}
+@@container stage (max-width:15rem){.pg-steps>li{grid-template-columns:1.375rem minmax(0,1fr);row-gap:.375rem}.pg-steps .bars{grid-column:1/-1}.pg-steps small{grid-column:2}}
+.pg-when td:not(:last-child){white-space:nowrap}
+.pg-wins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem 1.25rem;margin:0;padding:0;list-style:none}
+.pg-wins>li{display:grid;align-content:start;gap:.625rem;min-width:0}
+.pg-win{position:relative;background-clip:padding-box;aspect-ratio:16/11;overflow:hidden;border:1px solid var(--line-strong);border-radius:var(--round-2)}
+.pg-win>div{position:absolute;inset:0 auto auto 0;width:1600px;height:1100px;overflow:hidden;transform-origin:0 0}
+.pg-win .piu-page>.in{min-height:1100px;background:var(--mix-bg)}
+.pg-wins li>b{display:flex;justify-content:space-between;gap:.5rem;font:600 var(--type-lead)/1.1 var(--font-display)}
+.pg-wins li>b>i{font-style:normal;font-weight:500;color:var(--mix-ink-muted);font-variant-numeric:tabular-nums}
+.pg-wins li>span{margin-top:-.25rem;font-size:var(--type-note);line-height:1.4;color:var(--mix-ink-muted)}
+@@container stage (max-width:30rem){.pg-wins{grid-template-columns:minmax(0,1fr)}}
+@@container stage (min-width:18rem) and (max-width:30rem){.pg-wins{gap:.875rem}.pg-wins>li{grid-template-columns:minmax(0,11rem) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:1rem;row-gap:.25rem}.pg-win{grid-row:1/-1}.pg-wins li>b{grid-row:2;display:grid;gap:.25rem}.pg-wins li>span{grid-row:3;margin:0}}
+.pg-align{display:grid;margin:-.5rem 0}
+.pg-align>div{display:grid;grid-template-columns:minmax(0,1fr) 13rem;align-items:center;gap:.5rem 1.5rem;padding-block:.875rem}
+.pg-align>div+div{border-top:1px solid var(--line)}
+.pg-align>div>span{font-size:var(--type-dense);line-height:1.4;color:var(--mix-ink-muted)}
+.pg-align>div>span>code{display:block;width:max-content;margin-bottom:.25rem;color:var(--mix-ink)}
+.pg-align .piu-num{font-size:var(--type-head);line-height:1}
+@@container stage (max-width:30rem){.pg-align>div{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<Section Title="Row">
+    <Example Of="typeof(Examples.Layout.HowTheyLineUp)" Title="How things of different heights line up." NoHtml="true" />
+</Section>
+
+<Section Title="Gaps">
+    <p>Nine gaps and no margins.</p>
+    <Example Of="typeof(Examples.Layout.Gaps)" Title="True to size, and where each one goes." NoHtml="true" />
+</Section>
+
+<Section Title="Rail">
+    <Example Of="typeof(Examples.Layout.Months)" Title="40 months. It starts at the one that’s picked, and a mouse gets a thin bar to push." Live="true" NoHtml="true" />
+</Section>
+
+<Section Title="Page width">
+    <Example Of="typeof(Examples.Layout.PageWidths)" Title="Three pages in a window of 1600." Plain="true" NoHtml="true" />
+    <p><code>data-show</code> is for the few things a page has only on a phone, or only on a desktop.</p>
+    <div class="scroll"><table class="map pg-when">
+        <thead><tr><th>data-show</th><th>Shown</th><th>For example</th></tr></thead>
+        <tbody>
+        <tr><td><code>narrow</code></td><td>Under 700</td><td>“Full screen” on the card draw</td></tr>
+        <tr><td><code>wide</code></td><td>From 700</td><td>The handle that moves a widget</td></tr>
+        <tr><td><code>docked</code></td><td>Under 960</td><td>“Import” in the Dock</td></tr>
+        <tr><td><code>undocked</code></td><td>From 960</td><td>“Import” in the page</td></tr>
+        </tbody>
+    </table></div>
+</Section>
+
+@code {
+    private const string EveryGap = "2 4 6 8 12 16 24 32 48";
+    private const string ThreeCells = "compact, normal, wide";
+
+    internal static readonly IReadOnlyList<Settings> Classes =
+    [
+        new Settings("piu-row", "div", "Side by side. What doesn’t fit goes to the next line. These are classes and not components, so they cost the server nothing.",
+            new Setting("data-gap", EveryGap, "8", "The space between things, and between lines."),
+            new Setting("data-align", "center, baseline, start", "center", "How things of different heights line up."),
+            new Setting("data-nowrap", "on or off", "", "Keeps everything on one line."),
+            new Setting("piu-tail", "class of a child", "", "This one and what follows are at the far end.")),
+        new Settings("piu-stack", "div", "One under another.",
+            new Setting("data-gap", EveryGap, "12", "The space between things.")),
+        new Settings("piu-grid", "div", "Equal cells, as many as fit.",
+            new Setting("data-min", ThreeCells, "normal", "The narrowest a cell gets: 96, 170 or 280."),
+            new Setting("data-gap", EveryGap, "12", "The space between cells, both ways.")),
+        new Settings("piu-split", "div", "A main part, and a side that is 320 wide. The main part is written first, so it’s first on a phone and for a screen reader.",
+            new Setting("data-side", "start, end", "end", "Where the side is. On a page under 900 it’s below."),
+            new Setting("data-gap", EveryGap, "24", "The space between the two.")),
+        new Settings("piu-rail", "div", "One line that scrolls sideways and starts at its `aria-current`. It needs a `role`, a label and `tabindex=\"0\"`, so a keyboard can scroll it and a screen reader can name it.",
+            new Setting("data-min", ThreeCells, "normal", "How wide each thing is: 96, 170 or 280."),
+            new Setting("data-gap", EveryGap, "12", "The space between things.")),
+        new Settings("piu-rule", "hr", "A line, for where a gap isn’t enough."),
+        new Settings("data-show", null, "On anything. It’s decided in CSS, so a phone that unfolds is right at once.",
+            new Setting("data-show", "narrow, wide, docked, undocked", "always", "Only under 700, from 700, under 960 or from 960."))
+    ];
+
+    internal static readonly RenderFragment Picture = @<div style="display:grid;gap:10px;padding:10px;border-radius:10px;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--mix-accent) 80%,transparent) 0 1px,transparent 1px 5px) color-mix(in srgb,var(--mix-accent) 22%,transparent)">
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) 86px;gap:10px">@Cell<div style="display:grid;gap:10px;align-content:space-between">@Cell@Cell</div></div>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">@Cell@Cell@Cell</div>
+    </div>;
+
+    private static RenderFragment Cell => @<span style="display:block;aspect-ratio:16/9;border-radius:4px;background:var(--mix-surface-muted)"></span>;
+}

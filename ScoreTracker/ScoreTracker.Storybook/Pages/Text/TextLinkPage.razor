@@ -6,6 +6,8 @@
 .pg-kinds .how b{display:block;font:500 var(--type-note)/1.5 var(--font-code);color:var(--mix-ink);overflow-wrap:anywhere}
 .pg-row{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem}
 @@container stage (max-width:30rem){.pg-kinds>div{grid-template-columns:minmax(0,1fr);padding:.875rem 1rem}}
+.pg-slim{display:grid;grid-template-columns:minmax(0,1fr);gap:1.25rem;width:20rem;max-width:100%;margin-inline:auto}
+.pg-slim p{margin:0;line-height:1.5}
 .pg-pair>div{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0}
 .pg-pair>div>.duo-stage{min-height:7rem}
 .pg-pair .duo-stage p{margin:0;font-size:var(--type-body)}
@@ -16,6 +18,10 @@
 </style>
 
 <Example Of="typeof(Examples.TextLink.Kinds)" Flush="true" />
+
+<Section Title="Long and awkward">
+    <Example Of="typeof(Examples.TextLink.LongAndAwkward)" Plain="true" />
+</Section>
 
 <Section Title="Every state">
     <p>With no connection a link still works: the browser follows it by itself.</p>
