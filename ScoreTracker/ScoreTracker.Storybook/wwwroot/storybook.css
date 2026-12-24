@@ -182,7 +182,7 @@ table.map td:first-child code{white-space:nowrap}
 [data-ready]>.gal-in{opacity:1}
 .gal-card>b{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:12px 14px 13px;font:600 18px/1.2 var(--font-display)}
 @media(hover:hover){.gal-card:hover{border-color:color-mix(in srgb,var(--mix-primary) 60%,transparent)}}
-.gal-card a{color:inherit;text-decoration:none}.gal-card a::after{content:"";position:absolute;inset:0}
-.gal-card a:focus-visible{outline:0}.gal-card:has(a:focus-visible){outline:2px solid var(--ring);outline-offset:2px}
+.gal-card>b>a{color:inherit;text-decoration:none}.gal-card>b>a::after{content:"";position:absolute;inset:0}
+.gal-card>b>a:focus-visible{outline:0}.gal-card:has(>b>a:focus-visible){outline:2px solid var(--ring);outline-offset:2px}
 @media(max-width:560px){.gal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gal-pic{height:124px}.gal-card>b{padding:10px 11px 11px;font-size:16.5px}}
 @media(max-width:380px){.bar .brand span{display:none}}
