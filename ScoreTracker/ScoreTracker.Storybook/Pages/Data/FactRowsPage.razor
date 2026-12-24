@@ -1,0 +1,44 @@
+<style>
+.pg-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:1rem}
+.pg-wide{width:100%;text-align:start}
+.pg-few{width:100%;max-width:13rem;text-align:start}
+</style>
+
+<Example Of="typeof(Examples.FactRows.TwoAccounts)" Title="Two accounts before they become one. Same facts, same order, so the difference shows." />
+
+<Section Title="What a value can be">
+    <Example Of="typeof(Examples.FactRows.RestOfAChart)" Title="The rest of what’s known about that chart." />
+</Section>
+
+<Section Title="To copy">
+    <Example Of="typeof(Examples.FactRows.ToCopy)" Title="What you’d have to type somewhere else has a button. Press one." />
+</Section>
+
+<Section Title="Every state">
+    <States Min="230">
+        <State Label="At rest">@Few(new Fact("Song by", "Doin"), new Fact("Length", "2:01"))</State>
+        <State Label="With a link">@Few(new Fact("Song by", "Doin"), new Fact("Video", "Watch on YouTube") { Href = "#" })</State>
+        <State Label="With a copy button">@Few(new Fact("Your ID", "b07d44e1") { Copy = "b07d44e1" }, new Fact("Joined", "12 Mar"))</State>
+        <State Label="Unknown">@Few(new Fact("Song by", "Doin"), new Fact("Steps by"))</State>
+        <State Label="With an explanation">@Few(new Fact("BPM", "140 to 200"), new Fact("Notes", "1,189") { Help = "Every arrow counts, and so does every hold." })</State>
+        <State Label="Coming"><div class="pg-few"><FactRows Load="Load.First" Items="@([new("Song by"), new("Length")])" /></div></State>
+    </States>
+</Section>
+
+<Section Title="On a phone">
+    <Example Of="typeof(Examples.FactRows.OneToALine)" Title="One to a line. A value too long to fit beside its name goes under it." Phone="true" />
+    <Example Of="typeof(Examples.FactRows.NamesAbove)" Title="All the names above, when the values are sentences." Phone="true" />
+</Section>
+
+<Section Title="Do and don’t">
+    <Duo>
+        <Do Title="A word for what’s missing" Note="Or no row, when nobody would look for it. And a date names its month."><div class="pg-wide"><Panel><FactRows Items="@([new("First score", "11 Jul 2026"), new("Steps by")])" /></Panel></div></Do>
+        <Dont Title="A dash" Note="None, unknown or still loading? And that date is November to half the world."><div class="pg-wide"><Panel><FactRows Items="@([new("First score", "7/11/2026"), new("Steps by", "-")])" /></Panel></div></Dont>
+    </Duo>
+</Section>
+
+@code {
+    private static RenderFragment Few(params Fact[] facts) => @<div class="pg-few"><FactRows Items="facts" /></div>;
+
+    internal static readonly RenderFragment Picture = @<div style="width:300px"><Panel><FactRows Items="@([new("Song by", "Doin"), new("Length", "2:01"), new("Debut", "Phoenix, 4 Jul 2023")])" /></Panel></div>;
+}

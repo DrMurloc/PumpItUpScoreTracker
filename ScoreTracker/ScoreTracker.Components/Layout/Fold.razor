@@ -1,0 +1,55 @@
+@namespace ScoreTracker.Components
+@attribute [Says("A real `<details>`: it opens before the page is connected, and the browser’s own search finds what’s inside. On paper every fold is open.")]
+@attribute [AnswersKey("Enter, Space", "Opens or shuts it.")]
+
+<details @attributes="More" class="piu-fold" open="@Open" name="@OneOpen" data-plain="@((!Boxed).When())" data-remember="@RememberAs" data-tells="@(OnOpened.HasDelegate ? _name : null)"
+         @onopenchanged="Heard" @onopenchanged:stopPropagation="true"><summary>@IconArt.Draw(IconName.Next)<span class="words"><span>@Title</span>@if (Note != null) {<small>@Note</small>}</span></summary><div class="inside">@ChildContent</div></details>
+
+@code {
+    private readonly string _name = $"fold-{Guid.NewGuid():N}"[..13];
+
+    private bool _opened;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("The words you press.")]
+    public string Title { get; set; } = "";
+
+    [Parameter]
+    [Says("Muted words at the end of the line: “3 of 12”, “Optional”.")]
+    public string? Note { get; set; }
+
+    [Parameter]
+    [Says("Starts open.")]
+    public bool Open { get; set; }
+
+    [Parameter]
+    [Says("A settings key. Open or shut is kept under it, with the account.")]
+    public string? RememberAs { get; set; }
+
+    [Parameter]
+    [Says("Folds that share this name take turns.")]
+    public string? OneOpen { get; set; }
+
+    [Parameter]
+    [Says("Drawn as a panel. Without it, a line under it.")]
+    public bool Boxed { get; set; }
+
+    [Parameter]
+    [Says("What’s inside.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    [Says("The first time it opens, for what is fetched late.")]
+    public EventCallback OnOpened { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private Task Heard(OpenChangedEventArgs e)
+    {
+        if (_opened || !e.Open || e.Id != _name) return Task.CompletedTask;
+        _opened = true;
+        return OnOpened.InvokeAsync();
+    }
+}

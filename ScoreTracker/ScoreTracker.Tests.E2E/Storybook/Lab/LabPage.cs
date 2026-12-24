@@ -30,6 +30,9 @@ public sealed class LabPage : ComponentBase
         {
             "Plain" => Draw.Part<Shelf>(),
             "Live" => Draw.Live<Shelf>(),
+            "Lines" => Draw.Part<Lines>(),
+            "LiveLines" => Draw.Live<Lines>(),
+            "Times" => Draw.Part<Times>(),
             _ => Draw.Part<Rows>()
         }));
         builder.AddMarkupContent(2, $"""<div id="components-reconnect-modal"></div>{string.Concat(LibraryFiles.Scripts.Select(file => $"<script src=\"{LibraryFiles.Folder}{file}\"></script>"))}{LikeTheSite}""");

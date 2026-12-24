@@ -1,0 +1,43 @@
+@namespace ScoreTracker.Components
+@attribute [Says("Stands inside the list, where the first row would be. It’s drawn only after the answer is in: until then the place belongs to Loading.")]
+
+<div @attributes="More" class="piu-empty" data-line="@Small.When()">
+    @if (Small)
+    {
+        <p>@Words</p>
+    }
+    else
+    {
+        <b>@Words</b>
+    }
+    @if (Note != null)
+    {
+        <p>@Note</p>
+    }
+    @if (Actions != null)
+    {
+        <div class="piu-actions">@Actions</div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    [Says("What is missing, in one line.")]
+    public string Words { get; set; } = "";
+
+    [Parameter]
+    [Says("Why, or what would bring it, when the first line doesn’t say it already.")]
+    public string? Note { get; set; }
+
+    [Parameter]
+    [Says("One muted line, for a widget or a panel.")]
+    public bool Small { get; set; }
+
+    [Parameter]
+    [Says("One button at most, and only when it helps. The site’s main button stays the page’s own, so this one is outlined.")]
+    public RenderFragment? Actions { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+}

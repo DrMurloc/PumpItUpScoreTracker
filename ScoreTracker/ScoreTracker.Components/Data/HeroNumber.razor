@@ -1,0 +1,92 @@
+@namespace ScoreTracker.Components
+@attribute [Says("One a page. Numbers you compare are `StatTiles`.")]
+@attribute [ReadsVariable("--glow", "--rarity-gold", "The color of the glow.")]
+
+<div @attributes="More" class="piu-hero" data-size="@Size.Word()" data-ink="@(Figure.IsNone(Value) ? HeroInk.Muted.Word() : Ink.Word())" data-crossed="@Crossed.When()" aria-busy="@(Waits ? "true" : null)">
+    @if (Lead != null)
+    {
+        <span class="lead">@Lead</span>
+    }
+    <div class="say">
+        <div class="piu-eyebrow">@Label</div>
+        <div class="figure" style="@Shape"><span class="n piu-num">@Number</span>@if (Change != null && !Waits) {<span class="change">@Change</span>}</div>
+        @if (Note != null)
+        {
+            <div class="note">@if (Waits) {<span class="piu-skel"></span>} else {@Note}</div>
+        }
+    </div>
+</div>
+
+@code {
+    private const string LikeAPumbility = "00,000.00";
+
+    private string? _was;
+    private int? _from;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("Already written for the reader: `17,737.55`. Null is nothing yet: a muted dash.")]
+    public string? Value { get; set; }
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What it is, above it. In a PageHead the page’s own small capitals say it.")]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    [Says("One line under it, the answer in words.")]
+    public string? Note { get; set; }
+
+    [Parameter]
+    [Says("`Plain`, `Gold`, `Prism` or `Muted`.")]
+    public HeroInk Ink { get; set; }
+
+    [Parameter]
+    [Says("28, 40 or 58 px, and never larger than its room.")]
+    public Size Size { get; set; }
+
+    [Parameter]
+    [Says("It glows: a title or a level was reached just now.")]
+    public bool Crossed { get; set; }
+
+    [Parameter]
+    [Says("`First` draws the label and a grey number of the right width.")]
+    public Load Load { get; set; }
+
+    [Parameter]
+    [Says("A Change beside it, on the same line.")]
+    public RenderFragment? Change { get; set; }
+
+    [Parameter]
+    [Says("A TitleBadge or a PlayerFace before it.")]
+    public RenderFragment? Lead { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool Waits => Load == Load.First;
+
+    private string Shape => Waits
+        ? FormattableString.Invariant($"--em:{Figure.WidthOf(Figure.IsNone(Value) ? LikeAPumbility : Value)};--lean:0")
+        : FormattableString.Invariant($"--em:{Figure.WidthOf(Value)};--lean:{Figure.LeanOf(Value)}");
+
+    protected override void OnParametersSet()
+    {
+        if (Waits || Value == _was) return;
+        _from = Figure.CountOf(Value) == null ? null : Figure.CountOf(_was);
+        _was = Value;
+    }
+
+    private RenderFragment Number => builder =>
+    {
+        if (Waits) builder.AddMarkupContent(0, "<span class=\"piu-skel\"></span>");
+        else if (_from is { } from) builder.AddContent(1, Counting(from));
+        else builder.AddContent(2, Figure.WithQuietCents(Value));
+    };
+
+    private RenderFragment Counting(int from)
+    {
+        var (whole, cents) = Figure.Split(Value!);
+        return @<text><span class="piu-hide">@Value</span><span aria-hidden="true"><span data-count-from="@from" @key="Value">@whole</span>@if (cents.Length > 0) {<i>@cents</i>}</span></text>;
+    }
+}

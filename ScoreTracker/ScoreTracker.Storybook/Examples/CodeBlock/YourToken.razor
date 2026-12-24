@@ -1,0 +1,14 @@
+<Panel Title="API token" Note="For a script that reads your own scores">
+    <div class="pg-stack">
+        <CodeBlock Label="Your token" Text="piu_example_not_a_key" Secret="true" />
+        <CodeBlock Label="Your Phoenix 2 scores" Text="@Request" />
+    </div>
+</Panel>
+
+@code {
+    private const string Request = """
+        curl "https://piuscores.arroweclip.se/api/v2/players/me/scores?mix=Phoenix2" \
+          --user ":$PIU_TOKEN" \
+          --header "Accept: application/json"
+        """;
+}

@@ -1,0 +1,24 @@
+<style>
+.pg-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem;width:100%}
+.pg-gone{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .75rem;min-height:3.5rem;color:var(--mix-ink-muted);font-size:var(--type-dense)}
+</style>
+
+<Example Of="typeof(Examples.Notice.FiveTones)" Title="Quiet to loud: Plain, Info, Good, Caution, Danger." />
+
+<Section Title="Two at once">
+    <p>The louder one goes first. Three on a page means that one of them belongs somewhere else.</p>
+    <Example Of="typeof(Examples.Notice.TwoAtOnce)" Title="The import page. Press Not mine: it goes, and the site doesn’t ask about that account again." Live="true" />
+</Section>
+
+<Section Title="Closed for good">
+    <p>Something to know once has an X. Close it, and it stays away on your phone too.</p>
+    <Example Of="typeof(Examples.Notice.ClosedForGood)" />
+</Section>
+
+<Section Title="On a phone">
+    <Example Of="typeof(Examples.Notice.InFrench)" Title="The site’s own words, in French. Nothing is cut." Phone="true" NoCode="true" />
+</Section>
+
+@code {
+    internal static readonly RenderFragment Picture = @<div class="piu-stack" data-gap="8"><Notice>Rankings are being updated.</Notice><Notice Tone="Tone.Danger" Title="Your last import didn’t finish">What it had saved is in.</Notice></div>;
+}
