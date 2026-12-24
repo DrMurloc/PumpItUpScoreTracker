@@ -106,14 +106,14 @@ is read.
 - **AND** Countries counts Peru
 
 ### Requirement: WELCOME-006 The 30-day pulse
-Under the numbers the hero MUST draw one bar per UTC day, oldest first and today last, from the first of the last 30
-days, today included, on which a score was recorded, or from the first of the 30 when none was. A bar MUST count the
-plays kept that day in every player's play history (see HISTORY-001), leaving out the history seeded from records
-when the play history began, and a day with none MUST draw an empty bar. Every bar MUST be drawn against a cap - the
-daily count nine-tenths of the way up the window's counts, sorted lowest to highest and rounded down to a day, and
-never below 1 - so a day at or above the cap draws a full bar. The caption MUST read "Scores recorded, last {0} days"
-with the number of bars, beside the exact total of the bars' counts. The counts MUST be the last ones of `count-scores`
-(see WELCOME-016).
+Under the numbers the hero MUST draw one bar per day, oldest first and today, in UTC, last, from the first of the last
+30 days, today included, on which a score was recorded, or from the first of the 30 when none was. A bar MUST count the
+plays kept that day in every player's play history (see HISTORY-001), each on the date its own time gives, whatever its
+time zone, leaving out the history seeded from records when the play history began, and a day with none MUST draw an
+empty bar. Every bar MUST be drawn against a cap - the daily count nine-tenths of the way up the window's counts, sorted
+lowest to highest and rounded down to a day, and never below 1 - so a day at or above the cap draws a full bar. The
+caption MUST read "Scores recorded, last {0} days" with the number of bars, beside the exact total of the bars' counts.
+The counts MUST be the last ones of `count-scores` (see WELCOME-016).
 
 #### Scenario: a spike draws a full bar without flattening the rest
 - **GIVEN** the last 30 days each recorded 1,500 scores except one day that recorded 33,700
