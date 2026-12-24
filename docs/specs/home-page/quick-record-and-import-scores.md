@@ -26,7 +26,7 @@ at the one size and on every mix, XX and the older mixes included, as HOME-009 l
 | Widget | Its card |
 |---|---|
 | Quick Record | "Quick Record", "Record a score by hand for any chart." |
-| Import Scores | "Import Scores", "Import your scores from piugame.com — remembered, one tap, in the background." |
+| Import Scores | "Import Scores", and one line saying that it imports the player's scores from the official site, remembered, in one tap and in the background |
 
 #### Scenario: the Import Scores card in Spanish
 - **GIVEN** PlayerOne's page is written in Spanish and shows Prime 2
