@@ -224,6 +224,7 @@ public sealed class RecapWriterTests
                         + "\"FullDiscography\":{\"number\":12},\"SpecialSnowflake\":{\"number\":5,\"of\":710}}", saved[0]);
         Assert.Contains("\"badgeHolders\":{\"AWildNameAppeared\":1}", saved[2]);
         Assert.Contains("\"achievementHolders\":{\"AnyDayNow\":1}", saved[2]);
+        Assert.Equal(recap.Summary.Achievements, RecapJson.Read<RecapSummary>(saved[0])!.Achievements);
     }
 
     [Fact]
