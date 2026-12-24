@@ -7,8 +7,8 @@ claims:
 
 ## Purpose
 
-Every page drawn under the app bar - every page except the Welcome page (`/Welcome`, also at `/Login`), `/Privacy`
-and the error page (see NAV-001) - arrives in two steps. The first response is real HTML: the app bar, its menus,
+Every page drawn under the app bar - every page except the Welcome page (`/Welcome`, also at `/Login`), `/Privacy`,
+the error page and the storybook (see NAV-001) - arrives in two steps. The first response is real HTML: the app bar, its menus,
 the bottom nav and the More sheet, and, on a handful of pages, the page's whole content. A live connection to the
 server then opens, and brings to life what needs it: the search box and the buttons inside the pages that run on it.
 This spec says what works before that connection is up and while it is down, what the reconnect card says, what an

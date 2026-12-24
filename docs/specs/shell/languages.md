@@ -196,9 +196,9 @@ remembered language. Both MUST leave a saved Language unchanged.
 - **AND** they land on `/`
 
 ### Requirement: LANG-009 A page names its language
-Every page but `/Privacy` and the error page MUST declare its language as the two-letter code of the language it
+Every page but `/Privacy`, the error page and the storybook MUST declare its language as the two-letter code of the language it
 is written in: `en` for English and for Murloc, and `es`, `pt`, `ko`, `ja`, `fr` or `it` for the others. The error
-page MUST declare `en` whatever the language, and `/Privacy` MUST declare none.
+page and the storybook (see STORY-009) MUST declare `en` whatever the language, and `/Privacy` MUST declare none.
 
 #### Scenario: a Korean page
 - **GIVEN** PlayerNine's saved Language is 한국어
