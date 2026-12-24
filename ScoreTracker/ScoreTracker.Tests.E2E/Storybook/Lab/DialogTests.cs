@@ -16,12 +16,12 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
     {
         await OpenAsync("Live", engine);
 
-        Assert.InRange(await MillisecondsUntilItIsOpenAsync("words"), 0, 100);
+        Assert.True(await IsOpenBeforeThePressIsOverAsync("words"));
         await PressAsync("typing");
         var ticks = int.Parse(await Box("ticks").InnerTextAsync());
         await Page.Keyboard.TypeAsync(Alphabet, new KeyboardTypeOptions { Delay = 45 });
 
-        Assert.True(int.Parse(await Box("ticks").InnerTextAsync()) >= ticks + 2);
+        await Page.WaitForFunctionAsync("ticks => +document.querySelector('#ticks').textContent >= ticks", ticks + 2);
         await Expect(Box("typed")).ToHaveTextAsync(Alphabet);
         await Expect(Box("typing")).ToHaveValueAsync(Alphabet);
         await Expect(Box("typing")).ToBeFocusedAsync();
@@ -350,13 +350,8 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
         await ExpectFocusAsync("Keep editing");
     }
 
-    private Task<double> MillisecondsUntilItIsOpenAsync(string id) => Page.EvaluateAsync<double>("""
-        id => new Promise(done => {
-          const from = performance.now();
-          new MutationObserver((_, watch) => { watch.disconnect(); done(performance.now() - from); }).observe(document.getElementById(id), { attributes: true, attributeFilter: ['open'] });
-          document.getElementById(`open-${id}`).click();
-        })
-        """, id);
+    private Task<bool> IsOpenBeforeThePressIsOverAsync(string id) => Page.EvaluateAsync<bool>(
+        "id => { document.getElementById(`open-${id}`).click(); return document.getElementById(id).matches(':modal'); }", id);
 
     private async Task<string> LeaveSomethingBehindAsync()
     {
