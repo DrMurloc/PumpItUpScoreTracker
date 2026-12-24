@@ -264,16 +264,13 @@ public sealed class BoardCutlineDto
     /// <summary>Which PUMBILITY board the cutline is for.</summary>
     public string Type { get; set; } = string.Empty;
 
-    /// <summary>The PUMBILITY of the board's last row — the number to beat to get on; null until the board is full.</summary>
+    /// <summary>The PUMBILITY of the board's last row — the number to beat to get on; null when the board is not mirrored.</summary>
     public decimal? EntryValue { get; set; }
 
     /// <summary>How much the entry number moved since last week; null when there was no last week.</summary>
     public decimal? WeekDelta { get; set; }
 
-    /// <summary>
-    ///     True when the board has every row piugame publishes filled, give or take ten the weekly mirror
-    ///     can miss, so the entry number is a real cut.
-    /// </summary>
+    /// <summary>True when the board has every row piugame publishes filled, so the entry number is a real cut.</summary>
     public bool BoardFull { get; set; }
 }
 
@@ -322,10 +319,7 @@ public sealed class WhatItTakesDto
     /// <summary>When the weekly snapshot these cutlines come from was taken; null when the mix has none yet.</summary>
     public DateTimeOffset? SnapshotAt { get; set; }
 
-    /// <summary>
-    ///     True when the PUMBILITY ranking has every row piugame publishes filled, give or take ten the
-    ///     weekly mirror can miss, so the entry cutline is a real cut.
-    /// </summary>
+    /// <summary>True when the PUMBILITY ranking has every row piugame publishes filled, so the entry cutline is a real cut.</summary>
     public bool BoardFull { get; set; }
 
     /// <summary>How many rows the PUMBILITY ranking holds this week.</summary>

@@ -8,8 +8,6 @@ internal static class CutlineCalculator
 {
     public const int ChartsCounted = 50;
 
-    private const int RowsAFullBoardMayMiss = 10;
-
     public static readonly (string Label, PhoenixLetterGrade Grade)[] Grades =
     {
         ("AAA", PhoenixLetterGrade.AAA),
@@ -29,18 +27,6 @@ internal static class CutlineCalculator
     public static decimal? ValueAtRank(IReadOnlyList<PlacementRow> orderedBoard, int rank)
     {
         return orderedBoard.Count >= rank ? orderedBoard[rank - 1].Score : null;
-    }
-
-    public static bool IsFull(int rows, int depth)
-    {
-        return rows >= depth - RowsAFullBoardMayMiss;
-    }
-
-    public static decimal? EntryBar(IReadOnlyList<PlacementRow> orderedBoard, int depth)
-    {
-        return IsFull(orderedBoard.Count, depth)
-            ? ValueAtRank(orderedBoard, Math.Min(orderedBoard.Count, depth))
-            : null;
     }
 
     public static int? LevelFor(ScoringConfiguration scoring, ChartType chartType, PhoenixLetterGrade grade,

@@ -49,23 +49,6 @@ public sealed class CutlineCalculatorTests
         Assert.Null(CutlineCalculator.ValueAtRank(board, 4));
     }
 
-    [Theory]
-    [InlineData(6989, null)]
-    [InlineData(6990, 6990)]
-    [InlineData(6999, 6999)]
-    [InlineData(7000, 7000)]
-    [InlineData(7003, 7000)]
-    [Trait("Verifies", "RANKINGS-014")]
-    public void ABoardTenRowsShortIsStillFullAndItsLastRowIsTheEntryBar(int rows, int? entryPosition)
-    {
-        var board = Enumerable.Range(1, rows)
-            .Select(place => new PlacementRow(1, place, place, 20000m - place))
-            .ToArray();
-
-        Assert.Equal(entryPosition != null, CutlineCalculator.IsFull(rows, 7000));
-        Assert.Equal(20000m - entryPosition, CutlineCalculator.EntryBar(board, 7000));
-    }
-
     [Fact]
     [Trait("Verifies", "RANKINGS-013")]
     public void LevelForMatchesTheGoldenFormulaExactly()
