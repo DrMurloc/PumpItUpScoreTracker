@@ -1,0 +1,6 @@
+@page "/Player/{UserId:guid}/Recap/{Edition}"
+@model ScoreTracker.Web.Pages.RecapModel
+@{
+    Layout = null;
+}
+@await Html.PartialAsync("_RecapDocument", Model.Recap)

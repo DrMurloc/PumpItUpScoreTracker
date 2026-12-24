@@ -1,0 +1,12 @@
+@if (Recap.Words.NamesGoWithoutTheTitleFace)
+{
+    <span class="na">@Of.Name</span>
+}
+else
+{
+    @Of.Name
+}
+
+@code {
+    [Parameter] [EditorRequired] public RecapPerson Of { get; set; } = null!;
+}

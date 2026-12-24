@@ -1322,6 +1322,9 @@
   <data name="Back to {0}" xml:space="preserve">
     <value>{0}に戻る</value>
   </data>
+  <data name="Back to {0}'s page" xml:space="preserve">
+    <value>{0}さんのページに戻る</value>
+  </data>
   <data name="Backfill" xml:space="preserve">
     <value>バックフィル</value>
   </data>
@@ -3923,6 +3926,9 @@
   </data>
   <data name="Good count" xml:space="preserve">
     <value>Good 数</value>
+  </data>
+  <data name="Goodbye, Phoenix" xml:space="preserve">
+    <value>さらば、​Phoenix</value>
   </data>
   <data name="Goods" xml:space="preserve">
     <value>Good数</value>
@@ -7330,6 +7336,9 @@
   <data name="Phoenix 2 runs an electric effect along the bar once the overflow is completely full — the one moment the game admits the hidden life is there." xml:space="preserve">
     <value>Phoenix 2 ではオーバーフローが完全に満タンになるとバーに電撃エフェクトが走ります。ゲームが隠れた体力の存在を認める唯一の瞬間です。</value>
   </data>
+  <data name="Phoenix 2 started you at zero." xml:space="preserve">
+    <value>Phoenix 2は、またゼロからです。</value>
+  </data>
   <data name="Phoenix 2 · same scores, repriced" xml:space="preserve">
     <value>Phoenix 2 · 同じスコアを再計算</value>
   </data>
@@ -7475,6 +7484,9 @@
   </data>
   <data name="PIU Scores official mirror" xml:space="preserve">
     <value>PIU Scores 公式ミラー</value>
+  </data>
+  <data name="PIU Scores presents" xml:space="preserve">
+    <value>PIU Scoresプレゼンツ</value>
   </data>
   <data name="PIU Scores restarted while your last import was running." xml:space="preserve">
     <value>前回のインポート中に PIU Scores が再起動しました。</value>
@@ -7827,6 +7839,9 @@
   </data>
   <data name="Presets, level ranges, and filters — new matches draw from a preset." xml:space="preserve">
     <value>プリセット、レベル範囲、フィルター — 新しい試合のカードはプリセットから抽選されます。</value>
+  </data>
+  <data name="Press on" xml:space="preserve">
+    <value>押して​進む</value>
   </data>
   <data name="Prevalence" xml:space="preserve">
     <value>普及度</value>
@@ -13172,6 +13187,9 @@
   <data name="{0} pass in this folder" xml:space="preserve">
     <value>このフォルダ {0} 通過</value>
   </data>
+  <data name="{0} passed charts left behind." xml:space="preserve">
+    <value>クリアした{0}譜面は、置いてきました。</value>
+  </data>
   <data name="{0} peers are from the official board, as of {1}." xml:space="preserve">
     <value>ピア {0} 人は公式ランキングからです（{1}時点）。</value>
   </data>
@@ -13438,6 +13456,12 @@
   </data>
   <data name="{0}'s Scores by {1}" xml:space="preserve">
     <value>{0}のスコア（{1}別）</value>
+  </data>
+  <data name="{0}." xml:space="preserve">
+    <value>{0}。</value>
+  </data>
+  <data name="{0}. Your last song on Phoenix: {1}." xml:space="preserve">
+    <value>{0}。Phoenixで最後に踏んだのは、{1}です。</value>
   </data>
   <data name="{0}/s" xml:space="preserve">
     <value>{0}/秒</value>

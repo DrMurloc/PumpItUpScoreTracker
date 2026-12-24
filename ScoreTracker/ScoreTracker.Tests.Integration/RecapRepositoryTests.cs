@@ -129,6 +129,41 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
     }
 
     [Fact]
+    [Trait("Verifies", "DECK-013")]
+    public async Task ADeckComesBackAsItWasSaved()
+    {
+        var saved = new RecapDeck(Array.Empty<PlainFacts>())
+        {
+            Cover = new CoverSlide(new[] { MixEnum.RiseArcade, MixEnum.Prime2 }, true),
+            Goodbye = new GoodbyeSlide(2_853, new LastSong(new DateOnly(2025, 12, 10), Chart))
+        };
+        await _recaps.Save("2026", Monday, new[] { new Recap(PlayerOne, new RecapSummary(false), saved) },
+            CancellationToken.None);
+        await Save("winter-2027", Monday, (PlayerOne, 9));
+
+        var read = await _recaps.GetDeck("2026", PlayerOne, CancellationToken.None);
+
+        Assert.NotNull(read);
+        Assert.Equal(saved.Cover.Mixes, read.Cover!.Mixes);
+        Assert.True(read.Cover.IsOnKeyboard);
+        Assert.Equal(saved.Goodbye, read.Goodbye);
+        Assert.Null(await _recaps.GetDeck("2026", PlayerTwo, CancellationToken.None));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-008")]
+    public async Task ADeckSavedBeforeASlideExistedStillOpens()
+    {
+        await Save(Monday, (PlayerOne, 441));
+
+        var read = await _recaps.GetDeck("2026", PlayerOne, CancellationToken.None);
+
+        Assert.Equal(441, Assert.Single(read!.Facts).Plays);
+        Assert.Null(read.Cover);
+        Assert.Null(read.Goodbye);
+    }
+
+    [Fact]
     [Trait("Verifies", "PURGE-004")]
     [Trait("Verifies", "DECK-009")]
     public async Task APurgedAccountHasNoRecapLeft()

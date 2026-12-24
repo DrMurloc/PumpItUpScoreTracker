@@ -44,8 +44,8 @@ characters falling back to the system's own Korean or Japanese face.
 ### Requirement: THEME-002 The theme follows the mix in view
 Unless Site Theme pins one (see THEME-003), a page MUST wear the theme of the mix in view (see CURMIX-005),
 read when the page loads - also on a page that shows another mix's content (see CURMIX-007) - and a visitor who
-is not signed in MUST always wear it; the Phoenix recap's deck alone covers its page in its own palette whatever
-the theme (see RECAP-006). Switching the mix reloads the page, and the reloaded page MUST wear the new
+is not signed in MUST always wear it; the Phoenix recap's deck (see RECAP-006) and a recap (see DECK-016) alone wear
+colors of their own whatever the theme. Switching the mix reloads the page, and the reloaded page MUST wear the new
 mix's theme.
 
 #### Scenario: switching from Phoenix to Phoenix 2

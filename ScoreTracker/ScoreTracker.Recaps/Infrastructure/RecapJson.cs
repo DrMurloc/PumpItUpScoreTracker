@@ -15,4 +15,9 @@ internal static class RecapJson
     {
         return JsonSerializer.Serialize(value, Options);
     }
+
+    public static T? Read<T>(string json)
+    {
+        return JsonSerializer.Deserialize<T>(json, Options);
+    }
 }

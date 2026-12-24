@@ -1322,6 +1322,9 @@
   <data name="Back to {0}" xml:space="preserve">
     <value>Arglblgrl ro {0}</value>
   </data>
+  <data name="Back to {0}'s page" xml:space="preserve">
+    <value>Arglblgrl grgl {0}'a urggrgl</value>
+  </data>
   <data name="Backfill" xml:space="preserve">
     <value>Mrglrglmrp</value>
   </data>
@@ -3923,6 +3926,9 @@
   </data>
   <data name="Good count" xml:space="preserve">
     <value>Lurggrgl glorgmurp</value>
+  </data>
+  <data name="Goodbye, Phoenix" xml:space="preserve">
+    <value>Glubblub, Phoenix</value>
   </data>
   <data name="Goods" xml:space="preserve">
     <value>Lurggrglrgl</value>
@@ -7330,6 +7336,9 @@
   <data name="Phoenix 2 runs an electric effect along the bar once the overflow is completely full — the one moment the game admits the hidden life is there." xml:space="preserve">
     <value>Phoenix 2 morgplgl blgrl glorgblubgl grglmagl blgrlgrorp mrp mr mrmurm mrp magllurgmurg urg arglmrglmurp mrglmr — mrp argl rglblgrl mrp glorgargl blgrlurg mrp mrpmr glorgrgl urg blgrlgrrgl.</value>
   </data>
+  <data name="Phoenix 2 started you at zero." xml:space="preserve">
+    <value>Phoenix 2 mrgloru blub og romurg.</value>
+  </data>
   <data name="Phoenix 2 · same scores, repriced" xml:space="preserve">
     <value>Phoenix 2 · morgl Mrglrgl, mrglrgo</value>
   </data>
@@ -7475,6 +7484,9 @@
   </data>
   <data name="PIU Scores official mirror" xml:space="preserve">
     <value>PIU Mgrlgmrg urgmrmurg maglblarg</value>
+  </data>
+  <data name="PIU Scores presents" xml:space="preserve">
+    <value>PIU Mgrlgmrg glmrpro</value>
   </data>
   <data name="PIU Scores restarted while your last import was running." xml:space="preserve">
     <value>Murgl Mgrlgmrg Mrglrlgrlgl murm gro morg murlg blub gurgmrgl.</value>
@@ -7827,6 +7839,9 @@
   </data>
   <data name="Presets, level ranges, and filters — new matches draw from a preset." xml:space="preserve">
     <value>Gromurgmurm, grorpmurm blubmrgl, ap glrglmurg — rogl blurgur blubrgl blarg a gromurgmurm.</value>
+  </data>
+  <data name="Press on" xml:space="preserve">
+    <value>Urgglorg ap</value>
   </data>
   <data name="Prevalence" xml:space="preserve">
     <value>Murgroblarg</value>
@@ -13173,6 +13188,9 @@
   <data name="{0} pass in this folder" xml:space="preserve">
     <value>{0} maglplgl mrp grglmrp grrgllurg</value>
   </data>
+  <data name="{0} passed charts left behind." xml:space="preserve">
+    <value>{0} rglplgl murgl rolurg rorglglub.</value>
+  </data>
   <data name="{0} peers are from the official board, as of {1}." xml:space="preserve">
     <value>{0} maglmurp blurgab urgmrmurg mrglblarg, mrp {1}.</value>
   </data>
@@ -13439,6 +13457,12 @@
   </data>
   <data name="{0}'s Scores by {1}" xml:space="preserve">
     <value>{0} Mgrlgmrg bu {1}</value>
+  </data>
+  <data name="{0}." xml:space="preserve">
+    <value>{0}.</value>
+  </data>
+  <data name="{0}. Your last song on Phoenix: {1}." xml:space="preserve">
+    <value>{0}. Gromurp blgrlmrgl mrgl ap Phoenix: {1}.</value>
   </data>
   <data name="{0}/s" xml:space="preserve">
     <value>{0}/rogro</value>

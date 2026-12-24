@@ -1,6 +1,7 @@
 ---
 prefix: DECK
 claims:
+  routes: ["/Player/{UserId:guid}/Recap/{Edition}"]
   jobs: [rebuild-recaps]
 ---
 # Recaps - a stretch of a player's Pump It Up, worked out and told back to them
@@ -8,10 +9,11 @@ claims:
 ## Purpose
 
 A recap tells a player how a stretch of time went for them: the plays, charts, places and people of it, worked out
-from everything PIU Scores holds and kept. The 2026 recap is one, and a later one needs only its own time, rules and
-words. This spec holds what every recap shares: the time it covers, what counts as a play in it, who has one, when
-it's worked out and when it's final. Which plays are kept at all is the score history's spec (see HISTORY-001), and
-the official PIU site's behavior is not described here.
+from everything PIU Scores holds and kept as a deck of slides at an address of its own. The 2026 recap is one, and a
+later one needs only its own time, rules and words. This spec holds what every recap shares: the time it covers, what
+counts as a play in it, who has one, when it's worked out and when it's final, who may open it, and how the deck
+behaves. What the 2026 recap says on its slides is a spec of its own (see Y26-001). Which plays are kept at all is the
+score history's spec (see HISTORY-001), and the official PIU site's behavior is not described here.
 
 ## Requirements
 
@@ -117,7 +119,7 @@ announcement or anything else that set it off.
 ### Requirement: DECK-008 A final recap never changes again
 From the moment DECK-001 gives, a recap MUST NOT be worked out again and MUST NOT be made for a player who has none,
 whatever sets it off: an import, a typed score, an undo, or `rebuild-recaps`, run by hand or not. Only a deletion MUST
-reach it (see DECK-009).
+reach it (see DECK-009). It MUST keep opening.
 
 #### Scenario: an import in February
 - **GIVEN** PlayerTen's 2026 recap was last worked out on 31 January 2027
@@ -174,3 +176,66 @@ below the player's. A recap MUST tell the number for the chart where it's highes
 - **GIVEN** PlayerFifteen's best pass beats 12 players' on Napalm D23 and 85 players' on Conflict S17
 - **WHEN** their recap is worked out
 - **THEN** it tells the 85, on Conflict S17
+
+### Requirement: DECK-013 Who may open a recap
+`/Player/{UserId:guid}/Recap/{Edition}` MUST show the recap its address names as the table says, whatever the mix in
+view, and MUST NOT tell a private player from an address that names nobody. An address naming a recap there isn't,
+such as `2031`, MUST answer as PAGE-012 says.
+
+| Player | Visitor | Outcome |
+|---|---|---|
+| public | anyone, signed in or not | the recap |
+| private | the player, signed in | the recap |
+| private | anyone else, a rival or a community mate included | sent to `/` |
+| no such account | anyone | sent to `/` |
+
+#### Scenario: a private community mate
+- **GIVEN** PlayerSixteen's profile is private, and PlayerSeventeen shares the community Example Crew with them
+- **WHEN** PlayerSeventeen opens PlayerSixteen's recap
+- **THEN** they are sent to `/`
+
+#### Scenario: a public player
+- **GIVEN** PlayerEighteen's profile is public
+- **WHEN** a visitor who isn't signed in opens PlayerEighteen's recap
+- **THEN** the recap is shown
+
+### Requirement: DECK-015 A recap talks to its player, whoever is looking
+"You" MUST stay the player for every viewer, and the page MUST say whose recap it is: over the slides stand "PIU
+Scores · 2026", the player's picture and their name, which lead back to the player's page.
+
+#### Scenario: a friend looks in
+- **GIVEN** a visitor opens public PlayerTwentyFour's recap
+- **WHEN** they choose the name over the slides
+- **THEN** they are on PlayerTwentyFour's page
+
+### Requirement: DECK-016 The page arrives whole, outside the app
+A recap MUST arrive whole in its first response and MUST NOT open a live connection: with no script running, every
+slide MUST be there from top to bottom, finished and still. It MUST carry no app bar and no bottom nav (see NAV-001),
+MUST wear colors of its own whatever the theme (see THEME-002), MUST be titled "{name} · PIU Scores 2026", and MUST
+ask search engines to leave it out of their results.
+
+#### Scenario: a reader that runs no script
+- **GIVEN** a reader that runs no script requests public PlayerTwentyFive's recap
+- **WHEN** the first response arrives
+- **THEN** every slide's words and numbers are in the HTML
+
+### Requirement: DECK-017 One slide at a time, on any screen
+The page MUST come to rest on one slide at a time. A swipe, the wheel, the arrow keys, the space bar, Page Up and Page
+Down MUST go to the next or the one before, and Home and End to the first and the last; a slide taller than the screen
+MUST be read to its end first. Folding, unfolding and turning the screen MUST keep the slide. The slides MUST fit
+every screen from a phone 360 pixels wide to a big monitor, a phone on its side included, and a title too long for its
+place in the page's language MUST get smaller and MUST NOT be cut.
+
+#### Scenario: unfolding a phone
+- **GIVEN** PlayerTwentySix reads the fifth slide on a folded phone
+- **WHEN** they unfold it
+- **THEN** the fifth slide is still the one on screen
+
+### Requirement: DECK-019 With less motion everything stands still and complete
+A slide MUST arrive with movement once, the first time it's on screen, and MUST then stand still. For a viewer whose
+device asks for less motion nothing MUST move: every slide MUST stand complete at once.
+
+#### Scenario: less motion
+- **GIVEN** a visitor's device asks for less motion
+- **WHEN** they go to a slide they haven't seen
+- **THEN** it stands there complete, and nothing moves
