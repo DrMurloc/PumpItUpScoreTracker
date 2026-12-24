@@ -15,6 +15,7 @@ public sealed class TextLinkTests : ComponentTestBase
         Assert.Equal("See all 90 scores", link.Find("a").TextContent);
         Assert.Equal("scores", link.Find(".keep").TextContent);
         Assert.Single(link.FindAll(".keep > svg"));
+        Assert.Null(link.Find("a").GetAttribute("data-address"));
     }
 
     [Fact]
