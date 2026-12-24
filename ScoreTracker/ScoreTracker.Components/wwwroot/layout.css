@@ -64,7 +64,7 @@
 .piu-stat>.piu-eyebrow>.piu-icon{width:1rem;height:1rem;margin:-.125rem -.25rem -.125rem auto;letter-spacing:0}
 .piu-stats:has(>:is([aria-current],[aria-pressed])) .piu-eyebrow>.piu-icon{display:none}
 .piu-stat .key{width:.625rem;height:.625rem;flex:none;border-radius:calc(var(--round-1)/2);background:var(--key)}
-.piu-stats[data-n]>.piu-stat>.value{font-size:clamp(var(--type-body),calc((100cqi/var(--n) - 2*var(--x) - .625rem)/var(--em,4)),var(--num));align-items:baseline;gap:.25rem .4em;margin-left:calc(var(--lean,0)*-1em + .03rem);line-height:.95}
+.piu-stats[data-n]>.piu-stat>.value{font-size:clamp(var(--type-body),calc((100cqi/var(--n) - 2 * var(--x) - .625rem)/var(--em,4)),var(--num));align-items:baseline;gap:.25rem .4em;margin-left:calc(var(--lean,0)*-1em + .03rem);line-height:.95}
 .piu-stat .n>:is(.piu-grade,.piu-plate){height:.95em}
 .piu-stat .n:has(>:is(.piu-grade,.piu-plate)){display:flex;align-items:center;gap:.25em;align-self:center}
 .piu-stat .n>.piu-skel{width:3em;height:.72em;margin-block:.14em .09em}

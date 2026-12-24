@@ -10,5 +10,5 @@
   document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('[data-unfold][aria-expanded]')) { e.preventDefault(); flip(e.target); } });
   new MutationObserver(all => all.forEach(({ target }) => { const t = target.parentElement?.closest(OPENS); if (t) measure(t); })).observe(document, { subtree: true, characterData: true });
   PIU.arrives(OPENS, t => { measure(t); fit.observe(t); });
-  document.fonts.ready.then(() => document.querySelectorAll(OPENS).forEach(measure));
+  void document.fonts.ready.then(() => document.querySelectorAll(OPENS).forEach(measure));
 })();
