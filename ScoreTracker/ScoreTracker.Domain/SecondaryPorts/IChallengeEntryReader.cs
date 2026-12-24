@@ -14,4 +14,6 @@ public interface IChallengeEntryReader
     Task<IReadOnlyList<Guid>> GetPlayers(MixEnum mix, CancellationToken cancellationToken = default);
 
     Task<FirstBoards> GetFirstBoards(MixEnum mix, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<WeeklyBoardChart>> GetWeeklyCharts(MixEnum mix, CancellationToken cancellationToken = default);
 }

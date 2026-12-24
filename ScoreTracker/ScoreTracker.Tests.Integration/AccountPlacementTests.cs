@@ -1,0 +1,115 @@
+using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.OfficialMirror.Domain;
+using ScoreTracker.OfficialMirror.Infrastructure;
+using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.Tests.Integration.Fixtures;
+
+namespace ScoreTracker.Tests.Integration;
+
+[Collection(IntegrationTestCollection.Name)]
+[ExcludeFromCodeCoverage]
+public sealed class AccountPlacementTests : IAsyncLifetime
+{
+    private const int NamesOnABoard = 100;
+
+    private static readonly DateTimeOffset September = new(2026, 9, 6, 16, 30, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset YearStarts = new(2026, 1, 1, 5, 0, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset YearEnds = YearStarts.AddYears(1);
+    private static readonly Guid Account = Guid.NewGuid();
+    private static readonly Guid Skybound = Guid.NewGuid();
+    private static readonly Guid Slam = Guid.NewGuid();
+
+    private readonly SqlServerFixture _fixture;
+    private readonly EFOfficialSnapshotRepository _snapshots;
+    private int[] _crowd = Array.Empty<int>();
+    private int _tag;
+
+    public AccountPlacementTests(SqlServerFixture fixture)
+    {
+        _fixture = fixture;
+        _snapshots = new EFOfficialSnapshotRepository(fixture.DbContextFactory);
+    }
+
+    public async Task InitializeAsync()
+    {
+        await _fixture.ResetAsync();
+        var tags = await _snapshots.EnsurePlayers(MixEnum.Phoenix2, Enumerable.Range(0, 150)
+            .Select(i => ($"CROWD#{i}", (Uri?)null)).Append(("OURS#1", null)).ToArray(), September, CancellationToken.None);
+        _crowd = tags.Where(t => t.Username != "OURS#1").Select(t => t.Id).ToArray();
+        _tag = tags.Single(t => t.Username == "OURS#1").Id;
+        await new EFOfficialPlayerIdentityRepository(_fixture.DbContextFactory).LinkPlayer(MixEnum.Phoenix2, "OURS#1",
+            Account, September, CancellationToken.None);
+    }
+
+    public Task DisposeAsync() => Task.CompletedTask;
+
+    private async Task AWeek(DateTimeOffset at, bool isFinished, params (Guid Chart, int Place, int Names, int InFirst)[] boards)
+    {
+        await AWeek(at, isFinished, false, LeaderboardTypes.Chart, boards);
+    }
+
+    private async Task AWeek(DateTimeOffset at, bool isFinished, bool isSupplemented, string type,
+        params (Guid Chart, int Place, int Names, int InFirst)[] boards)
+    {
+        var week = await _snapshots.CreateRun(MixEnum.Phoenix2, false, at, CancellationToken.None);
+        foreach (var (chart, place, names, inFirst) in boards)
+        {
+            var board = await _snapshots.EnsureBoard(MixEnum.Phoenix2, type, $"{type} {chart}", chart, "Single", 18,
+                CancellationToken.None);
+            var others = _crowd.Take(names - 1).Select((tag, i) => new PlacementRow(board.Id, tag,
+                i < (place == 1 ? inFirst - 1 : inFirst) ? 1 : 200 + i, 900_000));
+            await _snapshots.WritePlacements(week,
+                others.Append(new PlacementRow(board.Id, _tag, place, 990_000, isSupplemented)).ToArray(),
+                CancellationToken.None);
+        }
+
+        if (isFinished) await _snapshots.Seal(week, at.AddMinutes(41), CancellationToken.None);
+    }
+
+    private Task<IReadOnlyList<AccountPlacement>> Read(Guid? userId = null)
+    {
+        return _snapshots.GetAccountPlacements(MixEnum.Phoenix2, YearStarts, YearEnds, NamesOnABoard, userId,
+            PlacementScope.OfficialOnly, CancellationToken.None);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-011")]
+    public async Task EachBoardGivesItsBestPlaceAsItWasInTheLastWeekThePlayerHeldIt()
+    {
+        await AWeek(September, true, (Skybound, 1, 110, 24), (Slam, 40, 120, 1));
+        await AWeek(September.AddDays(7), true, (Skybound, 1, 130, 3), (Slam, 12, 140, 2));
+        await AWeek(September.AddDays(14), true, (Skybound, 7, 150, 5));
+
+        var placements = await Read();
+
+        Assert.Equal(new[]
+        {
+            new AccountPlacement(Account, Skybound, 1, 130, 3), new AccountPlacement(Account, Slam, 12, 140, 2)
+        }, placements.OrderBy(p => p.Place));
+        Assert.Equal(2, (await Read(Account)).Count);
+        Assert.Empty(await Read(Guid.NewGuid()));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-011")]
+    public async Task OnlyFinishedWeeksOfTheTimeOnBoardsOfAHundredNamesCount()
+    {
+        await AWeek(YearStarts.AddDays(-7), true, (Skybound, 1, 120, 1));
+        await AWeek(September, true, (Skybound, 1, 99, 1), (Slam, 30, 100, 1));
+        await AWeek(September.AddDays(7), false, (Slam, 1, 120, 1));
+        await AWeek(YearEnds.AddDays(2), true, (Slam, 2, 120, 1));
+
+        Assert.Equal(new AccountPlacement(Account, Slam, 30, 100, 1), Assert.Single(await Read()));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-011")]
+    [Trait("Verifies", "SUPPL-011")]
+    public async Task ARowPiuScoresAddedAndARatingBoardAreNoPlaceInTheWorld()
+    {
+        await AWeek(September, true, true, LeaderboardTypes.Chart, (Skybound, 1, 120, 1));
+        await AWeek(September.AddDays(7), true, false, LeaderboardTypes.Rating, (Slam, 1, 120, 1));
+
+        Assert.Empty(await Read());
+    }
+}

@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Microsoft.EntityFrameworkCore;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Domain.Models;
@@ -121,6 +122,109 @@ internal sealed class EFStoredScoreReader(IDbContextFactory<ChartAttemptDbContex
                 group record by record.ChartId)
             .Select(chart => new { ChartId = chart.Key, Passes = chart.Count() })
             .ToDictionaryAsync(chart => chart.ChartId, chart => chart.Passes, cancellationToken);
+    }
+
+    public async IAsyncEnumerable<ScoreJournalEntry> GetPlays(IReadOnlyCollection<MixEnum> mixes,
+        DateTimeOffset from, DateTimeOffset until, Guid? userId,
+        [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        var mixIds = mixes.Select(MixIds.For).ToArray();
+        await using var database = await factory.CreateDbContextAsync(cancellationToken);
+        database.Database.SetCommandTimeout(SecondsForAWholeMix);
+        var plays = Journal(database, userId)
+            .Where(e => mixIds.Contains(e.MixId) && e.OccurredAt >= from && e.OccurredAt < until);
+        await foreach (var play in AsKept(plays).AsAsyncEnumerable().WithCancellation(cancellationToken))
+            yield return EFScoreJournalRepository.Map(play);
+    }
+
+    public async IAsyncEnumerable<KeptRecord> GetRecords(Guid? userId,
+        [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        await using var database = await factory.CreateDbContextAsync(cancellationToken);
+        database.Database.SetCommandTimeout(SecondsForAWholeMix);
+        var records = database.Set<PhoenixRecordEntity>().AsQueryable();
+        var olderMixes = database.Set<BestAttemptEntity>().AsQueryable();
+        if (userId != null)
+        {
+            records = records.Where(r => r.UserId == userId);
+            olderMixes = olderMixes.Where(r => r.UserId == userId);
+        }
+
+        await foreach (var r in records
+                           .Select(r => new
+                               { r.UserId, r.MixId, r.ChartId, r.Score, r.Plate, r.IsBroken, r.RecordedDate })
+                           .AsAsyncEnumerable().WithCancellation(cancellationToken))
+            yield return new KeptRecord(r.UserId, MixIds.ToEnum(r.MixId), r.ChartId, r.Score,
+                PhoenixPlateHelperMethods.TryParse(r.Plate), r.IsBroken, r.RecordedDate);
+
+        await foreach (var r in olderMixes
+                           .Select(r => new { r.UserId, r.MixId, r.ChartId, r.Score, r.IsBroken, r.RecordedDate })
+                           .AsAsyncEnumerable().WithCancellation(cancellationToken))
+            yield return new KeptRecord(r.UserId, MixIds.ToEnum(r.MixId), r.ChartId, r.Score, null, r.IsBroken,
+                r.RecordedDate);
+    }
+
+    public async IAsyncEnumerable<EarlierPass> GetPassesBefore(MixEnum mix, DateTimeOffset moment, Guid? userId,
+        [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        var mixId = MixIds.For(mix);
+        await using var database = await factory.CreateDbContextAsync(cancellationToken);
+        database.Database.SetCommandTimeout(SecondsForAWholeMix);
+        var journal = Journal(database, userId).Where(e => e.MixId == mixId);
+        var playersSince = journal.Where(e => e.OccurredAt >= moment).Select(e => e.UserId);
+        await foreach (var pass in journal
+                           .Where(e => !e.IsBroken && e.OccurredAt < moment && playersSince.Contains(e.UserId))
+                           .GroupBy(e => new { e.UserId, e.ChartId })
+                           .Select(e => new { e.Key.UserId, e.Key.ChartId, BestScore = e.Max(p => p.Score) })
+                           .AsAsyncEnumerable().WithCancellation(cancellationToken))
+            yield return new EarlierPass(pass.UserId, pass.ChartId, pass.BestScore);
+    }
+
+    public async Task<IReadOnlyList<ScoreJournalEntry>> GetLastDatedPlaysBefore(MixEnum mix, DateTimeOffset moment,
+        Guid? userId, CancellationToken cancellationToken)
+    {
+        var mixId = MixIds.For(mix);
+        await using var database = await factory.CreateDbContextAsync(cancellationToken);
+        database.Database.SetCommandTimeout(SecondsForAWholeMix);
+        var mayHaveADate = await AsKept(Journal(database, userId)
+                .Where(e => e.MixId == mixId && e.OccurredAt < moment
+                                             && (e.Source == ScoreJournalEntry.OfficialImportSource
+                                                 || e.Source.StartsWith(ScoreJournalEntry.PlaysApiSourcePrefix))))
+            .ToArrayAsync(cancellationToken);
+        return mayHaveADate.Select(EFScoreJournalRepository.Map)
+            .Where(play => play.HasADate)
+            .GroupBy(play => play.UserId)
+            .Select(player => player.OrderByDescending(play => play.OccurredAt).ThenBy(play => play.ChartId).First())
+            .ToArray();
+    }
+
+    public async Task<IReadOnlyList<OfficialImportRun>> GetOfficialImports(MixEnum mix, Guid? userId,
+        CancellationToken cancellationToken)
+    {
+        var mixId = MixIds.For(mix);
+        await using var database = await factory.CreateDbContextAsync(cancellationToken);
+        var imports = database.Set<ScoreSessionEntity>()
+            .Where(s => s.MixId == mixId && s.Source == ScoreJournalEntry.OfficialImportSource);
+        if (userId != null) imports = imports.Where(s => s.UserId == userId);
+        return await imports.Select(s => new OfficialImportRun(s.UserId, s.StartedAt)).ToArrayAsync(cancellationToken);
+    }
+
+    private static IQueryable<ScoreEventJournalEntity> Journal(ChartAttemptDbContext database, Guid? userId)
+    {
+        var journal = database.Set<ScoreEventJournalEntity>().AsNoTracking();
+        return userId == null ? journal : journal.Where(e => e.UserId == userId);
+    }
+
+    private static IQueryable<ScoreEventJournalEntity> AsKept(IQueryable<ScoreEventJournalEntity> plays)
+    {
+        return plays.Select(e => new ScoreEventJournalEntity
+        {
+            OccurredAt = e.OccurredAt, Source = e.Source, MixId = e.MixId, UserId = e.UserId, ChartId = e.ChartId,
+            Score = e.Score, Plate = e.Plate, IsBroken = e.IsBroken, IsStageBroken = e.IsStageBroken,
+            IsNonLifebarBreak = e.IsNonLifebarBreak, IsWalkOff = e.IsWalkOff, PassPlate = e.PassPlate,
+            PassGrade = e.PassGrade, IsBest = e.IsBest, SessionId = e.SessionId, Perfects = e.Perfects,
+            Greats = e.Greats, Goods = e.Goods, Bads = e.Bads, Misses = e.Misses, MaxCombo = e.MaxCombo
+        });
     }
 
     private static IQueryable<ScoreOnAChart> ScoresOnItsCharts(ChartAttemptDbContext database, Guid mixId)

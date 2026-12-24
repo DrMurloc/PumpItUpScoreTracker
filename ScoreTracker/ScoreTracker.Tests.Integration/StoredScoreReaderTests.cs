@@ -192,6 +192,142 @@ public sealed class StoredScoreReaderTests : IAsyncLifetime
             stored.PassesOutsidePlays);
     }
 
+    private static readonly DateTimeOffset YearStarts = new(2026, 1, 1, 5, 0, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset YearEnds = YearStarts.AddYears(1);
+    private static readonly DateTimeOffset OnTheOfficialSite = new(2026, 7, 12, 21, 40, 0, TimeSpan.FromHours(9));
+
+    private static async Task<IReadOnlyList<T>> All<T>(IAsyncEnumerable<T> rows)
+    {
+        var all = new List<T>();
+        await foreach (var row in rows) all.Add(row);
+        return all;
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-001")]
+    [Trait("Verifies", "DECK-002")]
+    public async Task EveryPlayOfAStretchOfTimeIsReadDatedOrNotOnTheMixesAskedFor()
+    {
+        var userId = await _seed.SeedUserAsync();
+        var somebodyElse = await _seed.SeedUserAsync();
+        var chartId = await _seed.SeedPhoenixChartAsync(20);
+        var session = await OpenSession(userId, ScoreJournalEntry.OfficialImportSource, ImportStarted);
+        var stopped = new StageBreakCause(true, PhoenixPlate.PerfectGame, null);
+        var walkedOff = Pass(userId, chartId, OnTheOfficialSite, ScoreJournalEntry.OfficialImportSource, session,
+            Judged) with
+        {
+            Score = null, Plate = null, IsBroken = true, IsStageBroken = true, IsBest = false, Cause = stopped
+        };
+        await KeepPlays(Pass(userId, chartId, YearStarts.AddTicks(-1), Tool, null),
+            Pass(userId, chartId, YearStarts, Tool, null), walkedOff,
+            Pass(userId, chartId, YearEnds.AddTicks(-1), ScoreJournalEntry.CsvSource, null, mix: MixEnum.Phoenix2),
+            Pass(userId, chartId, YearEnds, Tool, null, mix: MixEnum.Phoenix2),
+            Pass(userId, chartId, Played, Tool, null, mix: MixEnum.XX));
+        await KeepPlays(Pass(somebodyElse, chartId, Played, Tool, null));
+        var mixes = new[] { MixEnum.Phoenix, MixEnum.Phoenix2 };
+
+        var plays = await All(Reader().GetPlays(mixes, YearStarts, YearEnds, null, CancellationToken.None));
+        var theirs = await All(Reader().GetPlays(mixes, YearStarts, YearEnds, userId, CancellationToken.None));
+
+        Assert.Equal(4, plays.Count);
+        Assert.Equal(new[] { YearStarts, OnTheOfficialSite, YearEnds.AddTicks(-1) },
+            theirs.Select(p => p.OccurredAt).Order());
+        Assert.Equal(walkedOff, theirs.Single(p => p.OccurredAt == OnTheOfficialSite));
+        Assert.Equal(new[] { true, true, false }, theirs.OrderBy(p => p.OccurredAt).Select(p => p.HasADate));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-002")]
+    public async Task EverybodysRecordsAreReadOnEveryMixAndASeasonsAreNot()
+    {
+        var userId = await _seed.SeedUserAsync();
+        var somebodyElse = await _seed.SeedUserAsync();
+        var chartId = await _seed.SeedPhoenixChartAsync(20);
+        await Record(userId, chartId, 950_000, mix: MixEnum.Phoenix2);
+        await Record(userId, chartId, 990_000, mix: MixEnum.Phoenix2, season: SeasonId.From(2026, 4));
+        await Record(userId, chartId, null, isBroken: true, mix: MixEnum.Phoenix);
+        await Record(somebodyElse, chartId, 900_000);
+        await new EFXXChartAttemptRepository(_fixture.DbContextFactory).SetBestAttempt(userId,
+            await Charts().GetChart(MixEnum.Phoenix, chartId) with { Mix = MixEnum.XX },
+            new XXChartAttempt(XXLetterGrade.S, false, 1_250_000, Played), Played);
+
+        var records = await All(Reader().GetRecords(userId, CancellationToken.None));
+
+        Assert.Equal(new[]
+        {
+            new KeptRecord(userId, MixEnum.XX, chartId, 1_250_000, null, false, Played),
+            new KeptRecord(userId, MixEnum.Phoenix, chartId, null, null, true, Played),
+            new KeptRecord(userId, MixEnum.Phoenix2, chartId, 950_000, null, false, Played)
+        }, records.OrderBy(r => r.Mix));
+        Assert.Equal(4, (await All(Reader().GetRecords(null, CancellationToken.None))).Count);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-002")]
+    public async Task ThePassesFromBeforeAreAddedUpByChartForWhoHasPlayedTheMixSince()
+    {
+        var stillPlays = await _seed.SeedUserAsync();
+        var stoppedPlaying = await _seed.SeedUserAsync();
+        var scored = await _seed.SeedPhoenixChartAsync(21);
+        var withNoScore = await _seed.SeedPhoenixChartAsync(22);
+        var broken = await _seed.SeedPhoenixChartAsync(23);
+        var before = YearStarts.AddMonths(-3);
+        foreach (var userId in new[] { stillPlays, stoppedPlaying })
+            await KeepPlays(Pass(userId, scored, before, ScoreJournalEntry.BackfillSource, null) with { Score = 870_000 },
+                Pass(userId, scored, before.AddDays(1), ScoreJournalEntry.BackfillSource, null) with { Score = 910_000 },
+                Pass(userId, withNoScore, before, ScoreJournalEntry.BackfillSource, null) with { Score = null },
+                Pass(userId, broken, before, ScoreJournalEntry.BackfillSource, null) with { IsBroken = true });
+        await KeepPlays(Pass(stillPlays, scored, YearStarts, Tool, null));
+
+        var passes = await All(Reader().GetPassesBefore(MixEnum.Phoenix, YearStarts, null, CancellationToken.None));
+
+        Assert.Equal(new[] { new EarlierPass(stillPlays, scored, 910_000), new EarlierPass(stillPlays, withNoScore, null) },
+            passes.OrderByDescending(p => p.BestScore));
+        Assert.Equal(2, (await All(Reader().GetPassesBefore(MixEnum.Phoenix, YearStarts, stillPlays,
+            CancellationToken.None))).Count);
+        Assert.Empty(await All(Reader().GetPassesBefore(MixEnum.Phoenix2, YearStarts, null, CancellationToken.None)));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-002")]
+    public async Task TheLastPlayBeforeAMomentIsTheLastOneWithADate()
+    {
+        var userId = await _seed.SeedUserAsync();
+        var onlyUndated = await _seed.SeedUserAsync();
+        var chartId = await _seed.SeedPhoenixChartAsync(20);
+        const string import = ScoreJournalEntry.OfficialImportSource;
+        await KeepPlays(Pass(userId, chartId, OnTheOfficialSite.AddDays(-9), import, null, Judged),
+            Pass(userId, chartId, OnTheOfficialSite, import, null, Judged),
+            Pass(userId, chartId, Played.AddDays(-1), import, null),
+            Pass(userId, chartId, Played, import, null, Judged) with { OccurredAt = Played.ToOffset(TimeSpan.FromHours(9)) });
+        await KeepPlays(Pass(onlyUndated, chartId, OnTheOfficialSite, ScoreJournalEntry.ManualSource, null));
+
+        var last = await Reader().GetLastDatedPlaysBefore(MixEnum.Phoenix, Played, null, CancellationToken.None);
+
+        var play = Assert.Single(last);
+        Assert.Equal((userId, OnTheOfficialSite), (play.UserId, play.OccurredAt));
+        Assert.Empty(await Reader().GetLastDatedPlaysBefore(MixEnum.Phoenix, Played, onlyUndated, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task OnlyAnOfficialImportOnTheMixIsAnOfficialImportRun()
+    {
+        var userId = await _seed.SeedUserAsync();
+        var somebodyElse = await _seed.SeedUserAsync();
+        await OpenSession(userId, ScoreJournalEntry.OfficialImportSource, ImportStarted);
+        await OpenSession(userId, ScoreJournalEntry.CsvSource, ImportStarted.AddDays(1));
+        await OpenSession(somebodyElse, ScoreJournalEntry.OfficialImportSource, ImportStarted.AddDays(2));
+
+        var imports = await Reader().GetOfficialImports(MixEnum.Phoenix, null, CancellationToken.None);
+
+        Assert.Equal(new[]
+        {
+            new OfficialImportRun(userId, ImportStarted), new OfficialImportRun(somebodyElse, ImportStarted.AddDays(2))
+        }, imports.OrderBy(i => i.StartedAt));
+        Assert.Single(await Reader().GetOfficialImports(MixEnum.Phoenix, userId, CancellationToken.None));
+        Assert.Empty(await Reader().GetOfficialImports(MixEnum.Phoenix2, null, CancellationToken.None));
+    }
+
     private async Task<Guid> RiseChart(bool isGhost = false)
     {
         var chartId = await _seed.SeedChartAsync(20);

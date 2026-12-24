@@ -13,8 +13,6 @@ internal static class PlayPolicy
 
     private static readonly DateTimeOffset StageBreaksMarkedSince = new(2026, 8, 17, 0, 0, 0, TimeSpan.Zero);
 
-    private const string SongListSource = ScoreJournalEntry.PlaysApiSourcePrefix + "watcher-songlist";
-
     public static StoredScores Classify(IEnumerable<RecordedPhoenixScore> records, IEnumerable<KeptRow> rows,
         IReadOnlyDictionary<Guid, Chart> charts, bool areRecordsPublic = false)
     {
@@ -48,7 +46,7 @@ internal static class PlayPolicy
     private static bool HasATimeOfItsOwn(ScoreJournalEntry kept, DateTimeOffset? sessionStartedAt)
     {
         if (kept.Source.StartsWith(ScoreJournalEntry.PlaysApiSourcePrefix, StringComparison.Ordinal))
-            return kept.Source != SongListSource;
+            return kept.Source != ScoreJournalEntry.SongListSource;
 
         return kept.Source == ScoreJournalEntry.OfficialImportSource
                && (kept.Judgements != null || kept.IsStageBroken || kept.OccurredAt < sessionStartedAt);
