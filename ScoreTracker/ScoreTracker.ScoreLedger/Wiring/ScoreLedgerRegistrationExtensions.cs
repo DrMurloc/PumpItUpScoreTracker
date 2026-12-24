@@ -18,6 +18,7 @@ public static class ScoreLedgerRegistrationExtensions
         services.AddTransient<IXXChartAttemptRepository, EFXXChartAttemptRepository>();
         services.AddTransient<IScoreReader, EFPhoenixRecordsRepository>();
         services.AddTransient<IStoredScoreReader, EFStoredScoreReader>();
+        services.AddTransient<IScoreLeftoverReader, EFScoreLeftoverReader>();
         services.AddTransient<IScoreAttemptReader, SessionAttemptReader>();
         services.AddTransient<IPhoenixRecordStatsRepository, EFPhoenixRecordStatsRepository>();
         services.AddTransient<IAccountPurgeRepository, EFAccountPurgeRepository>();
@@ -35,7 +36,7 @@ public static class ScoreLedgerRegistrationExtensions
     public static void AddScoreLedgerConsumers(this IRegistrationConfigurator configurator)
     {
         configurator.AddConsumer<UpdatePhoenixRecordHandler>();
-        configurator.AddConsumer<AccountPurgeConsumer>();
+        configurator.AddConsumer<AccountPurgeConsumer>(purge => purge.ConcurrentMessageLimit = 1);
         configurator.AddConsumer<RebuildLatestSessionsConsumer>();
         configurator.AddConsumer<BackfillMaxCombosConsumer>();
         configurator.AddConsumer<BackfillStageBreakCausesConsumer>();
