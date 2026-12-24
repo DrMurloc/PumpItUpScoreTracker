@@ -1626,7 +1626,7 @@ else
 
     private bool ShowLensAnnotation => !IsTierView;
 
-    private bool ChabalaAvailable => _currentMix == MixEnum.Phoenix && _chabalaLinks.ContainsKey((_folder.HeadType(), _level));
+    private bool ChabalaAvailable => _currentMix.HasChabalaTierList() && _chabalaLinks.ContainsKey((_folder.HeadType(), _level));
 
     private bool PumbilityAvailable => _folder != ChartTypeCategory.CoOp && _currentMix.HasPumbility();
 

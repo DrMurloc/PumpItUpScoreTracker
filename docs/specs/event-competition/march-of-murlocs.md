@@ -25,14 +25,21 @@ their live connection is up (see PAGE-002) and the March of Murlocs entry in the
 ### Requirement: MOM-001 Phoenix and Phoenix 2 run March of Murlocs, and every other mix sees Phoenix
 Phoenix and Phoenix 2 MUST be the only mixes with March of Murlocs boards. The season page and the Rules page, and the
 Past seasons dialog either of them opens, MUST show the mix in view when it is Phoenix or Phoenix 2, and Phoenix
-otherwise, and the season page and the Rules page MUST open with the eyebrow "{mix} · March of Murlocs", naming
-"Phoenix" or "Phoenix 2".
+otherwise, except that the page of an ended season with no Phoenix 2 board, and the dialog opened from it, MUST show
+Phoenix on Phoenix 2 too when the season has a Phoenix board. The season page and the Rules page MUST open with the
+eyebrow "{mix} · March of Murlocs", naming the mix shown, "Phoenix" or "Phoenix 2".
 
 #### Scenario: a Rise visitor
 - **GIVEN** a visitor's mix in view is Rise
 - **WHEN** they open `/MarchOfMurlocs`
 - **THEN** the eyebrow reads "Phoenix · March of Murlocs"
 - **AND** the page shows the season's Phoenix boards
+
+#### Scenario: an ended season that only Phoenix played
+- **GIVEN** Winter 2025 has ended and holds Phoenix boards only, 11 sessions on Doubles and 5 on Singles
+- **WHEN** a Phoenix 2 visitor opens Winter 2025 by its id
+- **THEN** the eyebrow reads "Phoenix · March of Murlocs"
+- **AND** the Doubles board lists its 11 sessions
 
 ### Requirement: MOM-002 A season is a calendar quarter on UTC−5
 Every March of Murlocs season the daily run opens (see MOM-003) MUST be one calendar quarter, read on UTC−5, named for
@@ -334,9 +341,9 @@ screen 700 pixels wide or narrower; an ended season's page MUST NOT offer it.
 - **THEN** no "Record a session" or "Record another" button is shown
 
 ### Requirement: MOM-021 Previous and next seasons
-The season page MUST end with a link to the season of the mix that started just before it, when there is one, and to
-the one that started just after it, the live season by the bare route, or "This is the current season" when there is
-none after it. Only seasons holding a board of the mix MUST count.
+The season page MUST end with a link to the season of the mix it shows (see MOM-001) that started just before it, when
+there is one, and to the one that started just after it, the live season by the bare route, or "This is the current
+season" when there is none after it. Only seasons holding a board of that mix MUST count.
 
 #### Scenario: the first Phoenix 2 season
 - **GIVEN** Phoenix 2's first boards were seated in Fall 2025, and Summer 2025 holds Phoenix boards only
@@ -346,7 +353,7 @@ none after it. Only seasons holding a board of the mix MUST count.
 ### Requirement: MOM-022 A season page with nothing to show
 The season page MUST say "The first season is being set up. Check back shortly." when no season exists or the id names
 no season, and "This season's boards are being set up." with "Check back shortly." when the season has no board of the
-mix.
+mix, unless it has ended and shows Phoenix's in their place (see MOM-001).
 
 #### Scenario: a season seated before its Phoenix 2 boards
 - **GIVEN** the live season holds Phoenix boards only

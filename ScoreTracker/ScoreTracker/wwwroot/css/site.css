@@ -27,6 +27,16 @@
     --font-body: Roboto, Helvetica, Arial, sans-serif;
 }
 
+:root:lang(ja) {
+    --font-display: 'Barlow Condensed', 'Yu Gothic UI', 'Hiragino Sans', 'Meiryo', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    --mud-typography-h1-family: var(--font-display);
+    --mud-typography-h2-family: var(--font-display);
+    --mud-typography-h3-family: var(--font-display);
+    --mud-typography-h4-family: var(--font-display);
+    --mud-typography-h5-family: var(--font-display);
+    --mud-typography-h6-family: var(--font-display);
+}
+
 body {
     background: var(--mix-bg);
     color: var(--mix-ink);
