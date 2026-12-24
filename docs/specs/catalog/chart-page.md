@@ -217,6 +217,11 @@ are Medium, Overrated written "1+ Level Easier" and Underrated "1+ Level Harder"
 - **WHEN** a visitor opens its page
 - **THEN** the hero shows neither a Pass Difficulty nor a Score Difficulty chip
 
+#### Scenario: a new chart with nothing to say yet
+- **GIVEN** a chart with 6 tracked scores, on no tier list, with no skill chip and in no top 50
+- **WHEN** a visitor opens its page
+- **THEN** the hero goes from its fact tiles to the PIU Center link with nothing drawn between them
+
 #### Scenario: an Underrated pass tier
 - **GIVEN** a chart whose pass tier is Underrated and whose score tier is Hard
 - **WHEN** a visitor opens its page
