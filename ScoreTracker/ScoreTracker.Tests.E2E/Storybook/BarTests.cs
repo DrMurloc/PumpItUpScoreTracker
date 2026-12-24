@@ -39,7 +39,7 @@ public sealed class BarTests(StorybookFixture storybook)
     [InlineData(Engine.Safari)]
     public async Task AsWideAsAPhoneIsTheRoomOfAnExampleAndNotTheWindow(Engine engine)
     {
-        var page = await storybook.OpenAsync("/Components/Panel", engine: engine);
+        var page = await storybook.OpenAsync("/Components/ListRow", engine: engine);
         var around = await WidthOfAsync(page, "main");
         var padding = await PaddingAsync(page);
 
@@ -64,7 +64,7 @@ public sealed class BarTests(StorybookFixture storybook)
     public async Task LongWordsShowOnEveryPageUntilTheyAreTurnedOff(Engine engine)
     {
         var page = await storybook.OpenAsync("/Components/Panel", engine: engine);
-        var heading = page.Locator("#waiting-and-nothing .piu-panel h2");
+        var heading = page.Locator("#waiting-and-nothing .piu-panel h2").First;
         await Expect(heading).ToHaveTextAsync("Peers");
 
         await TurnAsync(page, "Long words");
