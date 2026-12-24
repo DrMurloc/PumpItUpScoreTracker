@@ -3228,6 +3228,9 @@
   <data name="Doubles table; a Single reads AA and below a notch lower (AA {0}, A+ {1} …). Full ladder below." xml:space="preserve">
     <value>Groggl mrpblarg; a Mrglrlgl grumbo AA ur bloblo a grop bloblo (AA {0}, A+ {1} …). Plurb gropla bloblo.</value>
   </data>
+  <data name="Doubles {0}" xml:space="preserve">
+    <value>Groggl {0}</value>
+  </data>
   <data name="Doubles: {0}/{1} charts" xml:space="preserve">
     <value>Groggl: {0}/{1} murgl</value>
   </data>
@@ -6094,6 +6097,9 @@
   </data>
   <data name="Members of the communities you tick. Your country and World are communities too." xml:space="preserve">
     <value>Urgurglorg ob ur grglrglplglblub murg grrglrorg. Morp glubmrpbrgl opa Grolurg ur grglrglplglblub plgl.</value>
+  </data>
+  <data name="Menu: Community" xml:space="preserve">
+    <value>Plglmurgblub</value>
   </data>
   <data name="Merge Accounts" xml:space="preserve">
     <value>Murmplgl Grglrgl</value>
@@ -10272,10 +10278,16 @@
   <data name="Search words: community-tools-who-can-read-your-scores" xml:space="preserve">
     <value></value>
   </data>
+  <data name="Search words: coop" xml:space="preserve">
+    <value></value>
+  </data>
   <data name="Search words: developers-api-docs" xml:space="preserve">
     <value></value>
   </data>
   <data name="Search words: discord" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="Search words: doubles" xml:space="preserve">
     <value></value>
   </data>
   <data name="Search words: hardmode-which-charts-qualify" xml:space="preserve">
@@ -10353,7 +10365,13 @@
   <data name="Search words: official-leaderboards-what-it-takes" xml:space="preserve">
     <value></value>
   </data>
+  <data name="Search words: phoenix" xml:space="preserve">
+    <value></value>
+  </data>
   <data name="Search words: phoenix-score-calculator" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="Search words: phoenix2" xml:space="preserve">
     <value></value>
   </data>
   <data name="Search words: piu-scores-leaderboards-by-the-numbers" xml:space="preserve">
@@ -10398,7 +10416,16 @@
   <data name="Search words: rankings-hardmode" xml:space="preserve">
     <value></value>
   </data>
+  <data name="Search words: rise" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="Search words: risearcade" xml:space="preserve">
+    <value></value>
+  </data>
   <data name="Search words: rivals" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="Search words: singles" xml:space="preserve">
     <value></value>
   </data>
   <data name="Search words: tier-lists" xml:space="preserve">
@@ -10431,6 +10458,9 @@
   <data name="Search words: tier-lists-speed" xml:space="preserve">
     <value></value>
   </data>
+  <data name="Search words: tierlist" xml:space="preserve">
+    <value></value>
+  </data>
   <data name="Search words: titles" xml:space="preserve">
     <value></value>
   </data>
@@ -10450,6 +10480,9 @@
     <value></value>
   </data>
   <data name="Search words: weekly-charts-your-daily-step-history" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="Search words: xx" xml:space="preserve">
     <value></value>
   </data>
   <data name="Search words: your-data-delete" xml:space="preserve">
@@ -10964,6 +10997,9 @@
   <data name="Singles vs Doubles" xml:space="preserve">
 	  <value>Mrglrlgl grrgl Groggl</value>
   </data>
+  <data name="Singles {0}" xml:space="preserve">
+    <value>Mrglrlgl {0}</value>
+  </data>
   <data name="Singles: {0}/{1} charts" xml:space="preserve">
     <value>Mrglrlgl: {0}/{1} murgl</value>
   </data>
@@ -11097,6 +11133,9 @@
   </data>
   <data name="Songs" xml:space="preserve">
     <value>Mrgl</value>
+  </data>
+  <data name="Songs &amp; Charts" xml:space="preserve">
+    <value>Mrgl &amp; Murgl</value>
   </data>
   <data name="Songs danced with somebody else here." xml:space="preserve">
     <value>Mrgl rglgrorp glgrgl grogmurgl ugmorg blubmorg.</value>

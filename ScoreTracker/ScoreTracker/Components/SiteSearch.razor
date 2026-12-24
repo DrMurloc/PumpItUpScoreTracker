@@ -51,9 +51,9 @@
         else if (context.Board is { } board)
         {
             <span class="site-search-row @RowClass(context.Visibility)" data-testid="site-search-board">
-                <MudAvatar Size="Size.Small"><MudImage Src="@(board.AvatarUrl?.ToString() ?? DefaultAvatar)" Alt=""></MudImage></MudAvatar>
+                <MudAvatar Size="Size.Small"><MudImage Src="@(board.AvatarUrl?.ToString() ?? ShellModelFactory.DefaultAvatar)" Alt=""></MudImage></MudAvatar>
                 <span class="site-search-label">@OfficialPlayerNames.Human(board.Username)</span>
-                @if (Discriminator(board.Username) is { Length: > 0 } discriminator)
+                @if (OfficialPlayerNames.Discriminator(board.Username) is { Length: > 0 } discriminator)
                 {
                     <span class="site-search-sub">@discriminator</span>
                 }
@@ -79,7 +79,6 @@
     private const int ChartCap = 8;
     private const int PlayerCap = 4;
     private const int BoardCap = 4;
-    private const string DefaultAvatar = "https://piuimages.arroweclip.se/avatars/4f617606e7751b2dc2559d80f09c40bf.png";
 
     private MudAutocomplete<SearchHit>? _autocomplete;
     private SearchHit? _selected;
@@ -179,10 +178,4 @@
         ? string.Empty
         : CommunityGlowReader.RowClass(visibility.IsYou, visibility.IsYourRival,
             visibility.SharedCommunities.Count > 0, youClass: string.Empty);
-
-    private static string Discriminator(string username)
-    {
-        var hash = username.IndexOf('#');
-        return hash > 0 ? username[hash..] : string.Empty;
-    }
 }

@@ -41,9 +41,14 @@ public static class ChartSlugs
         return Slugify(chart.Slot != null ? chart.DifficultyDisplay : chart.DifficultyString);
     }
 
+    public static string SongPath(this Chart chart)
+    {
+        return $"/Charts/{MixSlug(chart.Mix)}/{SlugifySong(chart.Song.Name)}";
+    }
+
     public static string CanonicalPath(this Chart chart)
     {
-        return $"/Charts/{MixSlug(chart.Mix)}/{SlugifySong(chart.Song.Name)}/{DifficultySlug(chart)}";
+        return $"{chart.SongPath()}/{DifficultySlug(chart)}";
     }
 
     private static string Slugify(string value)

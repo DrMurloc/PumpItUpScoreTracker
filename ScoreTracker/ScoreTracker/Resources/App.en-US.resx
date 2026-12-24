@@ -3228,6 +3228,9 @@
   <data name="Doubles table; a Single reads AA and below a notch lower (AA {0}, A+ {1} …). Full ladder below." xml:space="preserve">
     <value>Doubles table; a Single reads AA and below a notch lower (AA {0}, A+ {1} …). Full ladder below.</value>
   </data>
+  <data name="Doubles {0}" xml:space="preserve">
+    <value>Doubles {0}</value>
+  </data>
   <data name="Doubles: {0}/{1} charts" xml:space="preserve">
     <value>Doubles: {0}/{1} charts</value>
   </data>
@@ -6094,6 +6097,9 @@
   </data>
   <data name="Members of the communities you tick. Your country and World are communities too." xml:space="preserve">
     <value>Members of the communities you tick. Your country and World are communities too.</value>
+  </data>
+  <data name="Menu: Community" xml:space="preserve">
+    <value>Community</value>
   </data>
   <data name="Merge Accounts" xml:space="preserve">
     <value>Merge Accounts</value>
@@ -10272,11 +10278,17 @@
   <data name="Search words: community-tools-who-can-read-your-scores" xml:space="preserve">
     <value>access, permission, privacy, disconnect, sharing, revoke</value>
   </data>
+  <data name="Search words: coop" xml:space="preserve">
+    <value>coop</value>
+  </data>
   <data name="Search words: developers-api-docs" xml:space="preserve">
     <value>swagger, endpoints, rest, json, documentation, developer</value>
   </data>
   <data name="Search words: discord" xml:space="preserve">
     <value>help, support, contact, bug, chat, feedback</value>
+  </data>
+  <data name="Search words: doubles" xml:space="preserve">
+    <value>double</value>
   </data>
   <data name="Search words: hardmode-which-charts-qualify" xml:space="preserve">
     <value>hardmode list, rare charts, sunday, eligible, folder</value>
@@ -10353,8 +10365,14 @@
   <data name="Search words: official-leaderboards-what-it-takes" xml:space="preserve">
     <value>cutoff, top 100, top 1000, requirement, how good, entry</value>
   </data>
+  <data name="Search words: phoenix" xml:space="preserve">
+    <value>p1, phoenix 1</value>
+  </data>
   <data name="Search words: phoenix-score-calculator" xml:space="preserve">
     <value>calc, perfects, greats, sss, accuracy, plate, formula</value>
+  </data>
+  <data name="Search words: phoenix2" xml:space="preserve">
+    <value>p2, px2</value>
   </data>
   <data name="Search words: piu-scores-leaderboards-by-the-numbers" xml:space="preserve">
     <value>stats, arrows, play time, grind, most plays, steps</value>
@@ -10398,8 +10416,17 @@
   <data name="Search words: rankings-hardmode" xml:space="preserve">
     <value>rare charts, hardmode ranking, rarest</value>
   </data>
+  <data name="Search words: rise" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="Search words: risearcade" xml:space="preserve">
+    <value>arcade</value>
+  </data>
   <data name="Search words: rivals" xml:space="preserve">
     <value>friends, versus, head to head, compare, rival code, follow, block</value>
+  </data>
+  <data name="Search words: singles" xml:space="preserve">
+    <value>single</value>
   </data>
   <data name="Search words: tier-lists" xml:space="preserve">
     <value>tierlist, difficulty, hard, easy, folder, underrated, overrated, skill</value>
@@ -10431,6 +10458,9 @@
   <data name="Search words: tier-lists-speed" xml:space="preserve">
     <value>fast, slow, nps, notes per second, stamina</value>
   </data>
+  <data name="Search words: tierlist" xml:space="preserve">
+    <value>tier, tiers, tier list</value>
+  </data>
   <data name="Search words: titles" xml:space="preserve">
     <value>badges, achievements, expert, boss breaker, skill, master, paragon</value>
   </data>
@@ -10451,6 +10481,9 @@
   </data>
   <data name="Search words: weekly-charts-your-daily-step-history" xml:space="preserve">
     <value>past days, limbo, my dailies, streak</value>
+  </data>
+  <data name="Search words: xx" xml:space="preserve">
+    <value>20th</value>
   </data>
   <data name="Search words: your-data-delete" xml:space="preserve">
     <value>delete account, remove scores, wipe, reset, close account, erase</value>
@@ -10964,6 +10997,9 @@
   <data name="Singles vs Doubles" xml:space="preserve">
 	  <value>Singles vs Doubles</value>
   </data>
+  <data name="Singles {0}" xml:space="preserve">
+    <value>Singles {0}</value>
+  </data>
   <data name="Singles: {0}/{1} charts" xml:space="preserve">
     <value>Singles: {0}/{1} charts</value>
   </data>
@@ -11097,6 +11133,9 @@
   </data>
   <data name="Songs" xml:space="preserve">
     <value>Songs</value>
+  </data>
+  <data name="Songs &amp; Charts" xml:space="preserve">
+    <value>Songs &amp; Charts</value>
   </data>
   <data name="Songs danced with somebody else here." xml:space="preserve">
     <value>Songs danced with somebody else here.</value>

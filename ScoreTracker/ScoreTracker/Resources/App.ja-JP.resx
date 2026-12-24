@@ -3228,6 +3228,9 @@
   <data name="Doubles table; a Single reads AA and below a notch lower (AA {0}, A+ {1} …). Full ladder below." xml:space="preserve">
     <value>Doublesの表です。SinglesはAA以下が一段低くなります（AA {0}、A+ {1} …）。全段は下に。</value>
   </data>
+  <data name="Doubles {0}" xml:space="preserve">
+    <value>Doubles {0}</value>
+  </data>
   <data name="Doubles: {0}/{1} charts" xml:space="preserve">
     <value>Doubles: {0}/{1} 譜面</value>
   </data>
@@ -6094,6 +6097,9 @@
   </data>
   <data name="Members of the communities you tick. Your country and World are communities too." xml:space="preserve">
     <value>チェックしたコミュニティのメンバーです。あなたの国とWorldもコミュニティです。</value>
+  </data>
+  <data name="Menu: Community" xml:space="preserve">
+    <value>その他</value>
   </data>
   <data name="Merge Accounts" xml:space="preserve">
     <value>アカウント統合</value>
@@ -10272,11 +10278,17 @@
   <data name="Search words: community-tools-who-can-read-your-scores" xml:space="preserve">
     <value>アクセス権, 権限, 共有, 連携解除, プライバシー</value>
   </data>
+  <data name="Search words: coop" xml:space="preserve">
+    <value>コープ, こーぷ, 協力, 協力プレイ</value>
+  </data>
   <data name="Search words: developers-api-docs" xml:space="preserve">
     <value>仕様書, api仕様, リファレンス, エンドポイント</value>
   </data>
   <data name="Search words: discord" xml:space="preserve">
     <value>ディスコード, でぃすこーど, 問い合わせ, 質問, バグ報告, 不具合</value>
+  </data>
+  <data name="Search words: doubles" xml:space="preserve">
+    <value>ダブル, だぶる, dp</value>
   </data>
   <data name="Search words: hardmode-which-charts-qualify" xml:space="preserve">
     <value>ハードモード対象, 対象譜面, レア譜面</value>
@@ -10353,8 +10365,14 @@
   <data name="Search words: official-leaderboards-what-it-takes" xml:space="preserve">
     <value>ボーダー, ランクイン, 目安, 必要レベル, 何位</value>
   </data>
+  <data name="Search words: phoenix" xml:space="preserve">
+    <value>フェニックス, ふぇにっくす, フェニックス1</value>
+  </data>
   <data name="Search words: phoenix-score-calculator" xml:space="preserve">
     <value>スコア計算機, 計算, けいさん, 精度計算, フェニックス</value>
+  </data>
+  <data name="Search words: phoenix2" xml:space="preserve">
+    <value>フェニックス2, ふぇにっくす2</value>
   </data>
   <data name="Search words: piu-scores-leaderboards-by-the-numbers" xml:space="preserve">
     <value>統計, やり込み, やりこみ, プレイ量</value>
@@ -10398,8 +10416,17 @@
   <data name="Search words: rankings-hardmode" xml:space="preserve">
     <value>ハードモード順位, はーどもーど, レア譜面</value>
   </data>
+  <data name="Search words: rise" xml:space="preserve">
+    <value>ライズ, らいず</value>
+  </data>
+  <data name="Search words: risearcade" xml:space="preserve">
+    <value>ライズアーケード, らいずあーけーど</value>
+  </data>
   <data name="Search words: rivals" xml:space="preserve">
     <value>らいばる, フレンド, 友達, 対戦, 比較</value>
+  </data>
+  <data name="Search words: singles" xml:space="preserve">
+    <value>シングル, しんぐる, sp</value>
   </data>
   <data name="Search words: tier-lists" xml:space="preserve">
     <value>難易度表, なんいどひょう, nanidohyou, てぃありすと, 地力表, 詐称</value>
@@ -10431,6 +10458,9 @@
   <data name="Search words: tier-lists-speed" xml:space="preserve">
     <value>スピード, 速い譜面, 高速, 密度, 物量</value>
   </data>
+  <data name="Search words: tierlist" xml:space="preserve">
+    <value>ティアリスト, てぃありすと, ティア表, ティア, 難易度表</value>
+  </data>
   <data name="Search words: titles" xml:space="preserve">
     <value>称号, しょうごう, shougou, 段位, 実績</value>
   </data>
@@ -10451,6 +10481,9 @@
   </data>
   <data name="Search words: weekly-charts-your-daily-step-history" xml:space="preserve">
     <value>デイリー履歴, 過去のデイリー, 連続記録</value>
+  </data>
+  <data name="Search words: xx" xml:space="preserve">
+    <value>ダブルエックス, エックスエックス, 20周年</value>
   </data>
   <data name="Search words: your-data-delete" xml:space="preserve">
     <value>退会, 消す, さくじょ, アカウント削除, スコア削除, リセット</value>
@@ -10964,6 +10997,9 @@
   <data name="Singles vs Doubles" xml:space="preserve">
 	  <value>Singles対Doubles</value>
   </data>
+  <data name="Singles {0}" xml:space="preserve">
+    <value>Singles {0}</value>
+  </data>
   <data name="Singles: {0}/{1} charts" xml:space="preserve">
     <value>Singles: {0}/{1} 譜面</value>
   </data>
@@ -11097,6 +11133,9 @@
   </data>
   <data name="Songs" xml:space="preserve">
     <value>曲</value>
+  </data>
+  <data name="Songs &amp; Charts" xml:space="preserve">
+    <value>曲・譜面</value>
   </data>
   <data name="Songs danced with somebody else here." xml:space="preserve">
     <value>ここの誰かと一緒に踏んだ曲の割合です。</value>

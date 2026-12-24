@@ -19,7 +19,7 @@ public sealed class ShellModelFactory
     private const string GameTagKey = "GameTag";
     private const string ProfileImageKey = "ProfileImage";
 
-    private const string DefaultAvatar =
+    public const string DefaultAvatar =
         "https://piuimages.arroweclip.se/avatars/4f617606e7751b2dc2559d80f09c40bf.png";
 
     public static readonly TimeSpan SettingsTtl = TimeSpan.FromMinutes(5);
