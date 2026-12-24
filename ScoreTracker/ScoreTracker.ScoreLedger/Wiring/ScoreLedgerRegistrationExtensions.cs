@@ -41,6 +41,7 @@ public static class ScoreLedgerRegistrationExtensions
         configurator.AddConsumer<RebuildLatestSessionsConsumer>();
         configurator.AddConsumer<BackfillMaxCombosConsumer>(backfill => backfill.ConcurrentMessageLimit = 1);
         configurator.AddConsumer<BackfillStageBreakCausesConsumer>();
+        configurator.AddConsumer<CountScoresConsumer>(count => count.ConcurrentMessageLimit = 1);
         configurator.AddConsumer<SessionRecoverySaga>();
         configurator.AddConsumer<PeerScoreCacheConsumer>();
         configurator.AddConsumer<SeasonalBestBackfillConsumer>();

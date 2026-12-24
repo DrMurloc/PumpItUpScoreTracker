@@ -1,5 +1,6 @@
 using System.Net;
 using System.Xml.Linq;
+using Microsoft.Data.SqlClient;
 using ScoreTracker.Tests.E2E.Support;
 
 namespace ScoreTracker.Tests.E2E;
@@ -220,6 +221,33 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
         Assert.Contains("\"name\":\"PIU Scores\"", body);
         Assert.Contains("property=\"og:site_name\"", body);
         Assert.Contains("data-nosnippet", body);
+    }
+
+    [Fact]
+    [Trait("Verifies", "WELCOME-005")]
+    [Trait("Verifies", "WELCOME-006")]
+    [Trait("Verifies", "WELCOME-016")]
+    public async Task TheFrontDoorShowsTheLastCountAndNothingInItsPlaceBeforeTheFirst()
+    {
+        var before = await _client.GetStringAsync("/Welcome");
+        Assert.Contains(">Players<", before);
+        Assert.DoesNotContain("Scores tracked", before);
+        Assert.DoesNotContain("Scores recorded, last", before);
+        Assert.DoesNotContain("class=\"pulse\"", before);
+
+        await using var connection = new SqlConnection(_fixture.ConnectionString);
+        await connection.OpenAsync();
+        await using var count = new SqlCommand(
+            "INSERT scores.LedgerCount (Id, PhoenixRecords, LegacyAttempts, Days, CountedAt) " +
+            "VALUES (1, 1500000, 17000, @days, SYSDATETIMEOFFSET())", connection);
+        count.Parameters.AddWithValue("@days", $"[{{\"Day\":\"{DateTime.UtcNow:yyyy-MM-dd}\",\"Count\":2345}}]");
+        await count.ExecuteNonQueryAsync();
+
+        var after = await _client.GetStringAsync("/Welcome");
+        Assert.Contains(">1,517,000</div>", after);
+        Assert.Contains("Scores recorded, last 1 days", after);
+        Assert.Contains("<b>2,345</b>", after);
+        Assert.Contains("From 1.5M&#x2B; scores", after);
     }
 
     [Theory]

@@ -39,7 +39,7 @@ public sealed class FrontDoorModel : PageModel
         _clock = clock;
     }
 
-    public LedgerActivityStats Ledger { get; private set; } = null!;
+    public LedgerActivityStats? Ledger { get; private set; }
     public PlayerbaseCounts Playerbase { get; private set; } = null!;
     public int CommunityCount { get; private set; }
 
@@ -61,9 +61,9 @@ public sealed class FrontDoorModel : PageModel
         return SignInReturnUrl.Append(path, ReturnUrl);
     }
 
-    public string ScoreBasisShort => Ledger.TotalRecords >= 1_000_000
-        ? $"{Ledger.TotalRecords / 1_000_000d:0.#}M+"
-        : Ledger.TotalRecords.ToString("N0");
+    public static string ScoreBasisShort(long records) => records >= 1_000_000
+        ? $"{records / 1_000_000d:0.#}M+"
+        : records.ToString("N0");
 
     public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
     {
@@ -78,8 +78,11 @@ public sealed class FrontDoorModel : PageModel
         Playerbase = await _mediator.Send(new GetPlayerbaseStatsQuery(), cancellationToken);
         CommunityCount = await _mediator.Send(new GetCommunityCountQuery(), cancellationToken);
 
-        var counts = Ledger.DailyVolumes.Select(v => v.Count).OrderBy(c => c).ToArray();
-        PulseCap = Math.Max(counts[(int)Math.Floor((counts.Length - 1) * 0.9)], 1);
+        if (Ledger != null)
+        {
+            var counts = Ledger.DailyVolumes.Select(v => v.Count).OrderBy(c => c).ToArray();
+            PulseCap = Math.Max(counts[(int)Math.Floor((counts.Length - 1) * 0.9)], 1);
+        }
 
         var showcase = (await _cache.GetOrCreateAsync(ShowcaseCacheKey, async entry =>
         {

@@ -63,6 +63,9 @@ public sealed class RecurringJobRunner
         Task.WhenAll(Enum.GetValues<MixEnum>().Where(m => m.HasWeeklyBoard())
             .Select(m => _bus.Publish(new RotateDailyStepCommand(m))));
 
+    public Task PublishCountScores() =>
+        _bus.Publish(new CountScoresCommand());
+
     public Task PublishRebuildLeaderboards() =>
         _bus.Publish(new RebuildLeaderboardsCommand());
 
