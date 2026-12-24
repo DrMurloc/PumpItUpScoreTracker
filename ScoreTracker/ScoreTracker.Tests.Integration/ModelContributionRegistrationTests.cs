@@ -11,6 +11,7 @@ using ScoreTracker.Leaderboards.Wiring;
 using ScoreTracker.OfficialMirror.Wiring;
 using ScoreTracker.PlayerProgress.Wiring;
 using ScoreTracker.Randomizer.Wiring;
+using ScoreTracker.Recaps.Wiring;
 using ScoreTracker.ScoreLedger.Wiring;
 using ScoreTracker.WeeklyChallenge.Wiring;
 using Xunit;
@@ -35,6 +36,7 @@ public sealed class ModelContributionRegistrationTests
             typeof(HomePageModelContribution).Assembly,
             typeof(IdentityModelContribution).Assembly,
             typeof(LeaderboardsModelContribution).Assembly,
+            typeof(RecapsModelContribution).Assembly,
             typeof(CatalogModelContribution).Assembly,
             typeof(OfficialMirrorModelContribution).Assembly
         }.Distinct();

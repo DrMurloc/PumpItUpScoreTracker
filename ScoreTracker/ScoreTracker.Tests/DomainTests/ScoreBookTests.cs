@@ -1,0 +1,201 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using ScoreTracker.Domain.Records;
+using ScoreTracker.Recaps.Contracts;
+using ScoreTracker.Recaps.Domain;
+using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.Tests.TestData;
+using Xunit;
+
+namespace ScoreTracker.Tests.DomainTests;
+
+public sealed class ScoreBookTests
+{
+    private const string Import = ScoreJournalEntry.OfficialImportSource;
+
+    private static readonly Guid Player = Guid.NewGuid();
+    private static readonly DateTimeOffset OnTheOfficialSite = new(2026, 10, 3, 21, 15, 0, TimeSpan.FromHours(9));
+    private static readonly DateTimeOffset AsItWasSaved = new(2026, 10, 3, 12, 40, 0, TimeSpan.Zero);
+
+    private readonly Chart _chart = new ChartBuilder().WithLevel(20).Build();
+    private readonly Chart _harder = new ChartBuilder().WithLevel(24).Build();
+    private readonly ScoreBook _book;
+
+    public ScoreBookTests()
+    {
+        var charts = new[] { _chart, _harder }.ToDictionary(c => c.Id);
+        _book = new ScoreBook(RecapEditions.Year2026,
+            RecapEditions.Year2026.Mixes.ToDictionary(mix => mix, _ => (IReadOnlyDictionary<Guid, Chart>)charts));
+    }
+
+    private PlayBuilder APlay(Chart? on = null)
+    {
+        return new PlayBuilder().By(Player).On(on ?? _chart).From(Import).At(OnTheOfficialSite);
+    }
+
+    private static KeptRecord ARecord(Guid chartId, MixEnum mix = MixEnum.Phoenix2, int? score = 950_000,
+        bool isBroken = false, DateTimeOffset? at = null)
+    {
+        return new KeptRecord(Player, mix, chartId, score, null, isBroken, at ?? AsItWasSaved);
+    }
+
+    private PlayerScores Scores()
+    {
+        return _book.Read()[Player];
+    }
+
+    [Theory]
+    [Trait("Verifies", "DECK-002")]
+    [InlineData(Import, 9, true)]
+    [InlineData(Import, 0, false)]
+    [InlineData("api:capture-tool", 0, true)]
+    [InlineData("api:watcher-grab", -5, true)]
+    [InlineData("api:watcher-songlist", 9, false)]
+    [InlineData(ScoreJournalEntry.ManualSource, 0, false)]
+    [InlineData(ScoreJournalEntry.CsvSource, 0, false)]
+    [InlineData(ScoreJournalEntry.BackfillSource, 0, false)]
+    public void WhereAPlayCameFromSaysWhetherItHasADate(string source, int hoursAheadOfUtc, bool hasADate)
+    {
+        _book.Add(APlay().From(source).At(AsItWasSaved.ToOffset(TimeSpan.FromHours(hoursAheadOfUtc))));
+
+        var play = Assert.Single(Scores().Mixes[MixEnum.Phoenix2].Plays);
+        Assert.Equal(hasADate, play.HasADate);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-002")]
+    public void AFirstImportsOldRecordsArePassedChartsAndPlaysWithoutADate()
+    {
+        _book.Add(APlay().Playing(MixEnum.Phoenix).At(OnTheOfficialSite));
+        _book.Add(APlay(_harder).Playing(MixEnum.Phoenix).At(AsItWasSaved));
+        _book.Add(ARecord(_chart.Id, MixEnum.Phoenix));
+        _book.Add(ARecord(_harder.Id, MixEnum.Phoenix));
+
+        var onPhoenix = Scores().Mixes[MixEnum.Phoenix];
+        Assert.Equal(2, onPhoenix.Plays.Count);
+        Assert.Equal(_chart.Id, Assert.Single(onPhoenix.DatedPlays).Chart.Id);
+        Assert.Equal(2, onPhoenix.PassedCharts.Count);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-002")]
+    public void APassUnderAHundredThousandIsLeftOutAndAFailThatLowCounts()
+    {
+        _book.Add(APlay().Scoring(990));
+        _book.Add(ARecord(_chart.Id, score: 990));
+        _book.Add(APlay(_harder).Scoring(64_000).Broken());
+
+        var onPhoenix2 = Scores().Mixes[MixEnum.Phoenix2];
+        Assert.Equal(_harder.Id, Assert.Single(onPhoenix2.Plays).Chart.Id);
+        Assert.Empty(onPhoenix2.PassedCharts);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-002")]
+    public void AChartIsPassedByAPlayOrByARecordAndKeepsItsBestScore()
+    {
+        _book.Add(APlay().Scoring(970_000));
+        _book.Add(ARecord(_chart.Id, score: 940_000));
+        _book.Add(ARecord(_harder.Id, score: 910_000));
+        _book.Add(ARecord(_harder.Id, MixEnum.Phoenix, isBroken: true));
+
+        var passed = Scores().Mixes[MixEnum.Phoenix2].PassedCharts;
+        Assert.Equal(970_000, passed[_chart.Id].BestScore);
+        Assert.Equal(910_000, passed[_harder.Id].BestScore);
+        Assert.False(Scores().Mixes.ContainsKey(MixEnum.Phoenix));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-002")]
+    public void APassWithNoScoreGivenIsStillAPass()
+    {
+        _book.Add(ARecord(_chart.Id, MixEnum.Phoenix, score: null));
+
+        Assert.Null(Scores().Mixes[MixEnum.Phoenix].PassedCharts[_chart.Id].BestScore);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-002")]
+    [Trait("Verifies", "GHOST-002")]
+    public void AGhostChartCountsForNothing()
+    {
+        var ghost = Guid.NewGuid();
+        _book.Add(new PlayBuilder().By(Player).On(ghost).From(Import).At(OnTheOfficialSite));
+        _book.Add(ARecord(ghost));
+        _book.Add(new EarlierPass(Player, ghost, 950_000));
+
+        Assert.False(_book.Read().ContainsKey(Player));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-004")]
+    public void SomebodyWhoPassedAChartAndScoredInTheYearHasARecap()
+    {
+        _book.Add(APlay());
+
+        Assert.True(Scores().HasARecap);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-004")]
+    public void SomebodyWhoNeverPassedAChartHasNone()
+    {
+        for (var i = 0; i < 12; i++) _book.Add(APlay().At(OnTheOfficialSite.AddMinutes(3 * i)).Broken());
+
+        Assert.False(Scores().HasARecap);
+    }
+
+    [Theory]
+    [Trait("Verifies", "DECK-004")]
+    [InlineData(MixEnum.XX)]
+    [InlineData(MixEnum.Fiesta2)]
+    public void APassOnAnOlderMixIsEnoughToHaveOne(MixEnum olderMix)
+    {
+        _book.Add(APlay().Broken());
+        _book.Add(ARecord(Guid.NewGuid(), olderMix, at: new DateTimeOffset(2019, 5, 1, 0, 0, 0, TimeSpan.Zero)));
+
+        Assert.True(Scores().HasARecap);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-004")]
+    public void SomebodyWhoOnlyScoredOnAnOlderMixThisYearHasNone()
+    {
+        _book.Add(ARecord(_chart.Id, MixEnum.XX));
+
+        Assert.False(Scores().HasARecap);
+    }
+
+    [Theory]
+    [Trait("Verifies", "DECK-004")]
+    [InlineData("2025-12-31T20:00:00Z", false)]
+    [InlineData("2026-03-01T20:00:00Z", true)]
+    public void ARecordFromTheYearIsAScoreOfItWhenItsPlayIsGone(string recordedAt, bool hasARecap)
+    {
+        _book.Add(ARecord(_chart.Id, at: DateTimeOffset.Parse(recordedAt)));
+
+        Assert.Equal(hasARecap, Scores().HasARecap);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-004")]
+    public void APassWithNeitherADateNorAScoreIsNoScoreOfTheYear()
+    {
+        _book.Add(APlay().From(ScoreJournalEntry.BackfillSource).At(AsItWasSaved).WithNoScore());
+
+        Assert.False(Scores().HasARecap);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-002")]
+    public void PassesFromBeforeTheYearStandApart()
+    {
+        _book.Add(new EarlierPass(Player, _chart.Id, 930_000));
+        _book.Add(new EarlierPass(Player, _harder.Id, 990));
+
+        Assert.Equal(new Dictionary<Guid, int?> { [_chart.Id] = 930_000 }, Scores().PassedOnPhoenixBefore);
+        Assert.False(Scores().HasARecap);
+    }
+}

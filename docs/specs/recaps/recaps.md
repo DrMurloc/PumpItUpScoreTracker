@@ -1,0 +1,176 @@
+---
+prefix: DECK
+claims:
+  jobs: [rebuild-recaps]
+---
+# Recaps - a stretch of a player's Pump It Up, worked out and told back to them
+
+## Purpose
+
+A recap tells a player how a stretch of time went for them: the plays, charts, places and people of it, worked out
+from everything PIU Scores holds and kept. The 2026 recap is one, and a later one needs only its own time, rules and
+words. This spec holds what every recap shares: the time it covers, what counts as a play in it, who has one, when
+it's worked out and when it's final. Which plays are kept at all is the score history's spec (see HISTORY-001), and
+the official PIU site's behavior is not described here.
+
+## Requirements
+
+### Requirement: DECK-001 A recap covers one stretch of time
+A recap MUST cover the time the table gives, its first moment included and its last not, on the mixes it names, and
+MUST be final from the moment it gives (see DECK-008). What a player holds on the older mixes MUST be read beside them
+only where a rule says so.
+
+| Recap | The time it covers | Its mixes | Final from |
+|---|---|---|---|
+| `2026` | from 05:00 UTC on 1 January 2026 to 05:00 UTC on 1 January 2027, the moment Fall 2026 ends (see SEASON-001) | Phoenix 2, Phoenix, Rise and Rise Arcade | 12:00 UTC on 1 February 2027 |
+
+#### Scenario: the last night of the year
+- **GIVEN** PlayerOne passes Slam S18 on Phoenix 2 at 04:30 UTC on 2027-01-01, and another chart at 05:10 UTC
+- **WHEN** their 2026 recap is worked out
+- **THEN** the pass on Slam S18 is in it
+- **AND** the other is not
+
+### Requirement: DECK-002 What counts as a play, and which plays have a date
+A play MUST be a play kept on one of the recap's mixes (see HISTORY-001), passed or not, on a chart that isn't a ghost
+chart there (see GHOST-002), and MUST be a dated play or one without a date, as the table says. A play with judgments
+MUST be a dated play that came with them (see HISTORY-005). A chart MUST count as passed when a play of it, or the
+player's record on it (see BEST-001), is a pass. A pass under 100,000 MUST be left out of everything as a typing
+mistake, and a fail that low MUST count. Plays MUST be read back to the first day the recap covers, so a number here
+can be higher than the same number on the player's page, which starts later (see NUMBERS-001).
+
+| A play that came from | It is |
+|---|---|
+| an official import, from the recent plays | a dated play: the time it was played |
+| an official import, from the best list, kept at the date of its card (see BEST-011) | a dated play: that date |
+| `POST api/v2/players/me/plays` | a dated play: its `playedAt`, except what the PIU Scores Watcher read off Rise's song list, which has only the time it was sent |
+| an official import, from the best list, kept at the time it was saved, because its card has no date | a play without a date |
+| the Record Score form, `POST api/phoenixScores` or a spreadsheet upload | a play without a date |
+
+#### Scenario: a first Phoenix import
+- **GIVEN** PlayerTwo's first Phoenix import saves 400 records from cards with no date, and keeps 38 plays from their recent plays
+- **WHEN** their recap is worked out
+- **THEN** they have 38 dated plays on Phoenix
+- **AND** the 400 charts count as passed
+
+#### Scenario: a typing mistake
+- **GIVEN** PlayerThree typed a passing 990 on a D20, and an import brought their broken 64,000 on an S24
+- **WHEN** their recap is worked out
+- **THEN** the D20 is not among the charts they passed
+- **AND** the S24 counts as a fail
+
+### Requirement: DECK-003 A session ends after eight hours without a play
+A session MUST be a player's dated plays, in the order they were played, until more than eight hours pass between one
+and the next. A play without a date MUST belong to no session. A recap goes by when a play was made, so its sessions
+can differ from the Sessions page's, which go by when scores arrived (see UNDO-004). A day MUST be the date in UTC,
+except where a rule says otherwise.
+
+#### Scenario: a long night
+- **GIVEN** PlayerFour's dated plays are at 19:00 and 23:30 UTC on 2026-10-03, at 06:45 UTC the next morning, and at 15:00 UTC that afternoon
+- **WHEN** their recap is worked out
+- **THEN** the first three are one session
+- **AND** the fourth starts another, because more than eight hours passed
+
+### Requirement: DECK-004 Who has a recap
+A recap MUST be worked out for every player who has passed a chart on any mix and has a score on one of the recap's
+mixes from the time it covers: a dated play made in it, or a score without a date that was saved in it. No other
+player SHALL have one, and each player MUST have at most one of each recap, which every working-out replaces whole.
+
+#### Scenario: not one pass
+- **GIVEN** PlayerFive has twelve plays on Phoenix 2 this year, every one a fail, and has never passed a chart on any mix
+- **WHEN** the 2026 recaps are worked out
+- **THEN** PlayerFive has none
+
+#### Scenario: only an older mix
+- **GIVEN** PlayerSix uploaded their old XX scores in March 2026 and holds nothing else
+- **WHEN** the 2026 recaps are worked out
+- **THEN** PlayerSix has none
+
+### Requirement: DECK-005 `rebuild-recaps` works everybody out every day
+Where recurring jobs are not parked (`PreventRecurringJobs`), `rebuild-recaps` MUST run every day at 11:45 UTC, after
+the day's account purge (see PURGE-002), and MUST work out again, from everything stored, the recap of every player
+DECK-004 names, for every recap that isn't final. A player it no longer names MUST lose theirs.
+
+#### Scenario: a corrected level
+- **GIVEN** a chart PlayerSeven passed has had its level corrected from 21 to 22, and PlayerSeven has played nothing since
+- **WHEN** `rebuild-recaps` runs
+- **THEN** their recap counts that pass at level 22
+
+### Requirement: DECK-006 One run at a time, and never an older recap over a newer one
+Recaps MUST be worked out one run at a time: while one works, the next MUST wait until it's done. A run MUST NOT save
+a player's recap over one that was worked out from newer scores.
+
+#### Scenario: an import during the daily run
+- **GIVEN** `rebuild-recaps` read everybody's scores at 11:45 UTC, and PlayerEight's import saves three new passes at 11:46
+- **WHEN** both have finished
+- **THEN** PlayerEight's recap holds the three passes
+
+### Requirement: DECK-007 A recap that can't be worked out keeps the one before
+A player's recap that can't be worked out MUST stay as it was, and MUST NOT stop anybody else's, nor the import, the
+announcement or anything else that set it off.
+
+#### Scenario: a failure in the daily run
+- **GIVEN** PlayerNine has a recap from Monday, and theirs fails in Tuesday's run
+- **WHEN** Tuesday's run ends
+- **THEN** PlayerNine's recap reads as it did on Monday
+- **AND** everybody else's is Tuesday's
+
+### Requirement: DECK-008 A final recap never changes again
+From the moment DECK-001 gives, a recap MUST NOT be worked out again and MUST NOT be made for a player who has none,
+whatever sets it off: an import, a typed score, an undo, or `rebuild-recaps`, run by hand or not. Only a deletion MUST
+reach it (see DECK-009).
+
+#### Scenario: an import in February
+- **GIVEN** PlayerTen's 2026 recap was last worked out on 31 January 2027
+- **WHEN** their import on 3 February brings plays from December 2026
+- **THEN** their 2026 recap is as it was
+
+### Requirement: DECK-009 A deletion takes the recap with it
+What a player deletes MUST leave their recap as the table says. A recap that's gone MUST NOT be counted or named in
+anybody else's from the next time theirs is worked out.
+
+| What happens | Before the recap is final | Once it's final |
+|---|---|---|
+| the player deletes "Best scores" or "Play history" on one of the recap's mixes (see BEST-013) | it's worked out again from what is left, and goes when DECK-004 no longer names them | the whole recap goes |
+| the account is purged | it goes (see PURGE-004) | it goes |
+
+#### Scenario: a deletion after the year is closed
+- **GIVEN** PlayerEleven's 2026 recap is final
+- **WHEN** they delete their Phoenix 2 "Best scores" in March 2027
+- **THEN** they have no 2026 recap
+
+### Requirement: DECK-010 A second account on the same card counts in nobody else's recap
+Two accounts MUST be read as one player's when five or more of their dated plays on Phoenix 2 are the same: the same
+chart, moment, score and Perfects. The one with fewer plays MUST get a recap of its own like any other, and MUST NOT
+be counted, compared with or named in anybody else's: no average, place, partner, board or count takes it in.
+
+#### Scenario: an old account that still gets imports
+- **GIVEN** PlayerTwelve's old and new account both hold the same 300 plays from one card, and the new one 200 more
+- **WHEN** the recaps are worked out
+- **THEN** both accounts have a recap
+- **AND** the old account is nobody's partner, not even PlayerTwelve's own
+
+### Requirement: DECK-011 A place in the world comes from the official boards alone
+A player's place in the world MUST be their best place on an official chart board, held by a board tag linked to their
+account (see IMPMAP-005), in any finished weekly import of the time the recap covers (see SWEEP-011), on a board that
+had 100 names or more that week. A row PIU Scores added itself (see SUPPL-007) and the PUMBILITY boards MUST NOT
+count. Of several first places it MUST be the one the fewest players share, then the one on the board with the most
+names, both as they were in the last week the player held it.
+
+#### Scenario: two first places
+- **GIVEN** PlayerThirteen shared first place on Skybound D20 with 23 others in September, and in October held it alone on Slam S18, a board of 300 names
+- **WHEN** their recap is worked out
+- **THEN** their place in the world is 1st, on Slam S18
+
+#### Scenario: a row PIU Scores added
+- **GIVEN** the only board with PlayerFourteen's name on it has it as a supplemented row
+- **WHEN** their recap is worked out
+- **THEN** they have no place in the world
+
+### Requirement: DECK-012 How many people a player is ahead of
+The people a player is ahead of on a chart MUST be the other players whose best pass on it, on the same mix, scores
+below the player's. A recap MUST tell the number for the chart where it's highest.
+
+#### Scenario: the chart that says most
+- **GIVEN** PlayerFifteen's best pass beats 12 players' on Napalm D23 and 85 players' on Conflict S17
+- **WHEN** their recap is worked out
+- **THEN** it tells the 85, on Conflict S17

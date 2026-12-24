@@ -3,13 +3,28 @@ using MediatR;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.OfficialMirror.Application;
 using ScoreTracker.OfficialMirror.Contracts.Queries;
+using ScoreTracker.OfficialMirror.Domain;
 using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.OfficialMirror.Infrastructure;
 
-internal sealed class OfficialPlacementReader(IMediator mediator, BoardPeerReader boardPeers)
+internal sealed class OfficialPlacementReader(IMediator mediator, BoardPeerReader boardPeers,
+        IOfficialSnapshotRepository snapshots)
     : IOfficialPlacementReader
 {
+    public Task<IReadOnlyList<AccountPlacement>> GetAccountPlacements(MixEnum mix, DateTimeOffset from,
+        DateTimeOffset until, int minimumNames, Guid? userId = null, CancellationToken cancellationToken = default)
+    {
+        return snapshots.GetAccountPlacements(mix, from, until, minimumNames, userId, PlacementScope.OfficialOnly,
+            cancellationToken);
+    }
+
+    public Task<IReadOnlyDictionary<Guid, double>> GetAveragePopularity(MixEnum mix,
+        CancellationToken cancellationToken = default)
+    {
+        return snapshots.GetAveragePopularity(mix, cancellationToken);
+    }
+
     public Task<BoardPeerGroupReading?> GetBoardPeers(MixEnum mix, ChartType chartType, double minimumPool,
         double maximumPool, Guid? viewerAccountId, CancellationToken cancellationToken)
     {

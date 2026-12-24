@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.Data.Persistence;
 using ScoreTracker.Domain.Records;
@@ -8,6 +9,7 @@ using ScoreTracker.Tests.Integration.TestData;
 using ScoreTracker.WeeklyChallenge.Contracts;
 using ScoreTracker.WeeklyChallenge.Domain;
 using ScoreTracker.WeeklyChallenge.Infrastructure;
+using ScoreTracker.WeeklyChallenge.Infrastructure.Entities;
 
 namespace ScoreTracker.Tests.Integration;
 
@@ -70,6 +72,37 @@ public sealed class ChallengeEntryReaderTests : IAsyncLifetime
     {
         return (await _reader.GetWeeklyEntries(MixEnum.Phoenix2, players, CancellationToken.None))
             .Select(e => (e.ChartId, e.Week, e.IsLive)).OrderBy(e => e.Week).ToArray();
+    }
+
+    [Fact]
+    public async Task AWeeksChartsAreTheOnesDrawnForItTheOnesEnteredInItAndTheOnesOnTheBoardNow()
+    {
+        var drawn = Guid.NewGuid();
+        var drawnAgainSince = Guid.NewGuid();
+        var live = Guid.NewGuid();
+        await _weekly.WriteAlreadyPlayedCharts(MixEnum.Phoenix2, new[] { drawn }, CancellationToken.None);
+        await _weekly.WriteAlreadyPlayedCharts(MixEnum.Phoenix, new[] { Guid.NewGuid() }, CancellationToken.None);
+        await SetDrawnOn(drawn, new DateTimeOffset(2026, 12, 14, 5, 0, 9, TimeSpan.Zero));
+        await GivenAFinishedEntry(PlayerOne, drawn, Rotated);
+        await GivenAFinishedEntry(PlayerOne, drawnAgainSince, Rotated);
+        await GivenAFinishedEntry(PlayerTwo, drawnAgainSince, Rotated);
+        await GivenALiveEntry(PlayerOne, live, Expired.AddDays(7));
+
+        var charts = await _reader.GetWeeklyCharts(MixEnum.Phoenix2, CancellationToken.None);
+
+        Assert.Equal(3, charts.Count);
+        Assert.Equal(new[]
+        {
+            new WeeklyBoardChart(LastWeek, drawn), new WeeklyBoardChart(LastWeek, drawnAgainSince),
+            new WeeklyBoardChart(ThisWeek, live)
+        }.ToHashSet(), charts.ToHashSet());
+    }
+
+    private async Task SetDrawnOn(Guid chart, DateTimeOffset at)
+    {
+        await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
+        await database.Set<PastTourneyChartsEntity>().Where(c => c.ChartId == chart)
+            .ExecuteUpdateAsync(c => c.SetProperty(p => p.PlayedOn, at));
     }
 
     [Fact]

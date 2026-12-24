@@ -1,4 +1,5 @@
-﻿using ScoreTracker.OfficialMirror.Contracts;
+﻿using ScoreTracker.Domain.SecondaryPorts;
+using ScoreTracker.OfficialMirror.Contracts;
 using ScoreTracker.SharedKernel.Enums;
 
 namespace ScoreTracker.OfficialMirror.Domain;
@@ -88,8 +89,13 @@ internal interface IOfficialSnapshotRepository
     Task<IReadOnlyList<PlayerTimelineRow>> GetPlayerTimeline(int playerId, PlacementScope scope,
         CancellationToken ct);
 
+    Task<IReadOnlyList<AccountPlacement>> GetAccountPlacements(MixEnum mix, DateTimeOffset from,
+        DateTimeOffset until, int minimumNames, Guid? userId, PlacementScope scope, CancellationToken ct);
+
     Task<IReadOnlyList<(int SnapshotId, Guid ChartId, int Place)>> GetPopularityHistory(MixEnum mix,
         int snapshots, CancellationToken ct);
+
+    Task<IReadOnlyDictionary<Guid, double>> GetAveragePopularity(MixEnum mix, CancellationToken ct);
 
     Task<IReadOnlyList<(int SnapshotId, DateTimeOffset CompletedAt, decimal MinScore, int Count)>>
         GetBoardFloorHistory(MixEnum mix, string boardName, int depth, PlacementScope scope, CancellationToken ct);

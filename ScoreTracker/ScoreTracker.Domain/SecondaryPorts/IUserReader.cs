@@ -13,4 +13,7 @@ public interface IUserReader
 
     Task<IReadOnlyDictionary<Guid, string>> GetExternalLogins(IEnumerable<Guid> userIds,
         string loginProviderName, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyDictionary<Guid, string>> GetUiSetting(string setting, Guid? userId = null,
+        CancellationToken cancellationToken = default);
 }

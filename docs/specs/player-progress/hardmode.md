@@ -230,6 +230,7 @@ whichever way it is set.
 | The player's Sessions page, `/Player/{id}/Sessions` - the latest session in full and the cards of every one before it (see SESSION-020) | each time the page is shown | changes sessions already there, both ways |
 | Their Discord session card (see CARD-018) | when the card is posted | leaves cards already posted as they went |
 | The highlight feeds (see BIGWIN-006) | when the session's wins are kept | leaves wins already kept as they were |
+| The 2026 recap's badge Easy Mode Is Right There (see Y26BADGE-019) | each time the recap is worked out | gives or takes the badge from the next time on, until the recap is final |
 | The Hardmode tab, the leaderboard, Suggested Charts' Hardmode filter (see SUGGEST-018), the difficulty glow | never | - |
 
 #### Scenario: a visitor sees what the owner chose

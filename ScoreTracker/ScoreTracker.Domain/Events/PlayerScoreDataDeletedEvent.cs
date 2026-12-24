@@ -6,9 +6,8 @@ namespace ScoreTracker.Domain.Events;
 public sealed record PlayerScoreDataDeletedEvent(
     Guid UserId,
     MixEnum? Mix,
+    bool BestScores,
+    bool PlayHistory,
     bool RatingHistory,
     bool Highlights,
-    bool Milestones)
-{
-    public bool AnythingToDo => RatingHistory || Highlights || Milestones;
-}
+    bool Milestones);
