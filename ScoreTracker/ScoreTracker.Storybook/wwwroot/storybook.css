@@ -175,7 +175,7 @@ table.api,table.map{border-collapse:collapse;width:100%;font-size:14.5px;line-he
 table.api td:first-child code{color:var(--mix-primary);white-space:nowrap}
 table.api td:nth-child(-n+3) code{overflow-wrap:normal}
 table.api td:nth-child(3) code,.ty[data-one]{white-space:nowrap}
-.ty{color:var(--mix-secondary)}
+.ty{color:color-mix(in srgb,var(--mix-secondary) 90%,var(--mix-ink))}
 table.map td:first-child code{white-space:nowrap}
 .api-part{margin-bottom:46px}
 .api-part h2{font:700 26px/1.2 var(--font-display);margin:0 0 6px}

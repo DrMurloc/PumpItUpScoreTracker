@@ -93,3 +93,4 @@
 :is(.piu-range,.piu-box):has([data-waits]:not(button)){opacity:.5}
 :is(select,input[type=range])[data-waits]{pointer-events:none}
 .piu-reconnect .tries{white-space:nowrap}
+.piu-loading>.shapes{pointer-events:none}

@@ -95,7 +95,7 @@
       box.style.left = box.style.top = '0'; const o = box.getBoundingClientRect(), at = by.getBoundingClientRect(), room = scene.getBoundingClientRect(), top = at.bottom - room.top + 6;
       box.style.left = `${Math.max(0, Math.min(at.left - room.left, room.width - o.width))}px`; box.style.top = `${top}px`; scene.style.minHeight = `${top + o.height}px`;
     };
-    new ResizeObserver(hang).observe(scene); document.fonts.ready.then(hang);
+    new ResizeObserver(() => requestAnimationFrame(hang)).observe(scene);
   });
   const scaled = new ResizeObserver(all => all.forEach(({ target }) => { const page = target.firstElementChild; page.style.scale = target.clientWidth / page.dataset.scaled; }));
   $$('[data-scaled]').forEach(page => scaled.observe(page.parentElement));

@@ -11,7 +11,7 @@
                         <label class="knob knob-bool"><span>@knob.Label</span><input type="checkbox" checked="@_turned.Is(knob.Name)" @onchange="e => _turned[knob.Name] = e.Value is true ? On : Off" /><i></i></label>
                         break;
                     case KnobLook.Slider:
-                        <label class="knob"><span>@knob.Label <output>@_turned[knob.Name]</output></span><input type="range" min="@knob.From" max="@knob.To" @bind="_turned[knob.Name]" @bind:event="oninput" /></label>
+                        <label class="knob"><span>@knob.Label <output>@_turned[knob.Name]</output></span><input type="range" aria-label="@knob.Label" min="@knob.From" max="@knob.To" @bind="_turned[knob.Name]" @bind:event="oninput" /></label>
                         break;
                     case KnobLook.Segments:
                         <div class="knob"><span>@knob.Label</span><div class="knob-seg" role="radiogroup" aria-label="@knob.Label">
