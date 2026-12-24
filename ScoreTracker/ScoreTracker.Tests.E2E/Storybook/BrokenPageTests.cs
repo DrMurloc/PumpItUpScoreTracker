@@ -23,6 +23,8 @@ public sealed class BrokenPageTests(EveryPage pages) : IClassFixture<EveryPage>
         Inside("""<button class="shy" onfocus="this.blur()">Shy</button>""", """the Tab key goes past it: <button class="shy" onfocus="this.blur()"> “Shy”, under “Sizes”""") with { Only = opening => opening.PressesTab },
         Inside("""<button class="mute" style="padding: 24px"></button>""", """a screen reader has no name for it: <button class="mute" style="padding: 24px">, under “Sizes”"""),
         Inside("""<button class="mute" style="padding: 24px"></button>""", """Buttons must have discernible text: <button class="mute" style="padding: 24px">, under “Sizes”""") with { Only = opening => opening.IsWhole },
+        Inside("""<select style="height: 48px"><option>Singles</option></select>""", """a screen reader has no name for it: <select style="height: 48px"> “Singles”, under “Sizes”"""),
+        Inside("""<select style="height: 48px"><option>Singles</option></select>""", """Select element must have an accessible name: <select style="height: 48px"> “Singles”, under “Sizes”""") with { Only = opening => opening.IsWhole },
         Inside("""<i role="slider" tabindex="0" aria-label="Speed">Fast</i>""", """Required ARIA attributes must be provided: <i role="slider" tabindex="0" aria-label="Speed"> “Fast”, under “Sizes”""") with { Only = opening => opening.IsWhole },
         Inside("""<i style="color: var(--mix-bg)">Faint</i>""", "its words have a contrast of ", " in phoenix2", " in rise ", " in rise-arcade", " in phoenix ", " in xx", """, and need 4.5: <i style="color: var(--mix-bg)"> “Faint”, under “Sizes”""") with { Only = opening => opening.ReadsWords }
     ];

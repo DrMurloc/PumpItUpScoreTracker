@@ -126,15 +126,17 @@ window.look = (() => {
   const spoken = element => {
     const words = [element.getAttribute('aria-label'), element.title, element.alt, element.placeholder, ...[...element.labels ?? []].map(label => label.textContent)];
     for (const id of (element.getAttribute('aria-labelledby') ?? '').split(/\s+/)) words.push(document.getElementById(id)?.textContent);
-    const walk = document.createTreeWalker(element, NodeFilter.SHOW_ALL, node => node.nodeType === 1 && node.matches('[aria-hidden=true]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT);
-    while (walk.nextNode()) words.push(walk.currentNode.nodeType === 3 ? walk.currentNode.data : walk.currentNode.getAttribute?.('aria-label') ?? walk.currentNode.getAttribute?.('alt'));
+    if (!element.matches('input, select, textarea')) {
+      const walk = document.createTreeWalker(element, NodeFilter.SHOW_ALL, node => node.nodeType === 1 && node.matches('[aria-hidden=true]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT);
+      while (walk.nextNode()) words.push(walk.currentNode.nodeType === 3 ? walk.currentNode.data : walk.currentNode.getAttribute?.('aria-label') ?? walk.currentNode.getAttribute?.('alt'));
+    }
     return words.some(each => each?.trim());
   };
   const nameless = () => all(PRESSED).filter(element => shown(element) && !element.closest('[aria-hidden=true]') && element.tabIndex >= 0 && !spoken(element)).map(element => `a screen reader has no name for it: ${name(element)}`);
 
   const accessible = async () => {
     const { violations } = await axe.run(document, {
-      elementRef: true, preload: false, resultTypes: ['violations'], runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'], 
+      elementRef: true, preload: false, resultTypes: ['violations'], runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'],
       rules: Object.fromEntries(['color-contrast', 'link-in-text-block', 'avoid-inline-spacing'].map(rule => [rule, { enabled: false }]))
     });
     return violations.flatMap(({ help, nodes }) => nodes.map(node => `${help}: ${name(node.element)}`));
