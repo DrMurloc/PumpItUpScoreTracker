@@ -590,7 +590,12 @@ internal sealed class PiuGameApi : IPiuGameApi
         var sid = cookieContainer
             .GetCookies(new Uri(baseUrl))
             .FirstOrDefault(v => v.Name.StartsWith("sid", StringComparison.OrdinalIgnoreCase))?.Value;
-        if (sid == null) throw new InvalidCredentialException("Could not log in user to PIUgame");
+        if (sid == null)
+            throw new InvalidCredentialException("Could not log in user to PIUgame",
+                result.StatusCode >= HttpStatusCode.InternalServerError
+                    ? new HttpRequestException($"The login page answered {(int)result.StatusCode}", null,
+                        result.StatusCode)
+                    : null);
         await WithRetries(() => client.GetAsync(_urls.AmPassUrl, cancellationToken), _urls.AmPassUrl,
             cancellationToken);
         return (client, sid);

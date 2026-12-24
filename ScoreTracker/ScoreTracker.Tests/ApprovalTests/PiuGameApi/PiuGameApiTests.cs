@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Security.Authentication;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
@@ -869,13 +870,77 @@ public sealed class PiuGameApiTests
         Assert.Contains("page=2", requests[1].ToString());
     }
 
-    private static PiuGameApi BuildApi(string responseHtml)
+    [Theory]
+    [InlineData(HttpStatusCode.InternalServerError)]
+    [InlineData(HttpStatusCode.ServiceUnavailable)]
+    [Trait("Verifies", "QUICKREC-014")]
+    public async Task ASignInTheSiteIsTooBrokenToAnswerCarriesTheSitesError(HttpStatusCode answer)
+    {
+        using var site = SiteAnswering(answer);
+
+        var thrown = await Assert.ThrowsAsync<InvalidCredentialException>(() => SignInAt(site));
+
+        Assert.Equal(answer, Assert.IsType<HttpRequestException>(thrown.InnerException).StatusCode);
+    }
+
+    [Fact]
+    [Trait("Verifies", "QUICKREC-014")]
+    public async Task ASignInTheSiteAnswersWithoutASessionIsARefusalAndNothingElse()
+    {
+        using var site = SiteAnswering(HttpStatusCode.OK);
+
+        var thrown = await Assert.ThrowsAsync<InvalidCredentialException>(() => SignInAt(site));
+
+        Assert.Null(thrown.InnerException);
+    }
+
+    private static Task SignInAt(HttpListener site)
+    {
+        var address = site.Prefixes.Single().TrimEnd('/');
+        var api = BuildApi("", new PiuGameConfiguration
+        {
+            Phoenix2BaseUrl = address, AmPassUrl = address, RetryBaseDelayMilliseconds = 0
+        });
+        return api.GetSessionId(MixEnum.Phoenix2, "player", "hunter2", CancellationToken.None);
+    }
+
+    private static HttpListener SiteAnswering(HttpStatusCode status)
+    {
+        for (var port = 50100;; port++)
+        {
+            var site = new HttpListener();
+            site.Prefixes.Add($"http://127.0.0.1:{port}/");
+            try
+            {
+                site.Start();
+            }
+            catch (HttpListenerException)
+            {
+                continue;
+            }
+
+            _ = AnswerEveryVisit(site, status);
+            return site;
+        }
+    }
+
+    private static async Task AnswerEveryVisit(HttpListener site, HttpStatusCode status)
+    {
+        while (true)
+        {
+            var visit = await site.GetContextAsync();
+            visit.Response.StatusCode = (int)status;
+            visit.Response.Close();
+        }
+    }
+
+    private static PiuGameApi BuildApi(string responseHtml, PiuGameConfiguration? configuration = null)
     {
         return new PiuGameApi(
             HttpClientReturning(responseHtml),
             NullLogger<PiuGameApi>.Instance,
             Mock.Of<ICurrentUserAccessor>(),
-            Options.Create(new PiuGameConfiguration { RetryBaseDelayMilliseconds = 0 }));
+            Options.Create(configuration ?? new PiuGameConfiguration { RetryBaseDelayMilliseconds = 0 }));
     }
 
     private static HttpClient HttpClientReturning(string html)
