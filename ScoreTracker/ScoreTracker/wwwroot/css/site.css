@@ -9105,6 +9105,7 @@ button.chart-card-art {
 .lb-card .challenge-lb-name { font-weight: 500; }
 
 .lb-card .lb-two {
+    overflow: visible;
     flex-direction: column;
     align-items: flex-start;
     gap: 6px;

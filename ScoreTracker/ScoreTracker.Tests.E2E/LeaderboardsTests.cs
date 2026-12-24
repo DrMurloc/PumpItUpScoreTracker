@@ -413,11 +413,13 @@ public sealed class LeaderboardsTests : IAsyncLifetime
             new LocatorAssertionsToContainTextOptions { Timeout = 30_000 });
         await Expect(_page).ToHaveURLAsync(_fixture.BaseUrl + Numbers + "/Tries");
 
-        foreach (var address in new[] { Numbers + "/Tries", Numbers, HowItsCounted })
+        foreach (var address in new[] { Numbers + "/Tries", HowItsCounted, Numbers })
         {
             await _page.GotoAsync(address);
             Assert.Equal(width, await _page.EvaluateAsync<int>("document.documentElement.scrollWidth"));
         }
+
+        await Expect(_page.Locator(".lb-card .lb-two")).ToHaveCSSAsync("overflow", "visible");
     }
 
     [Theory]
