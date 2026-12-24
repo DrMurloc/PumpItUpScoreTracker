@@ -228,10 +228,10 @@ the parameter.
 
 ### Requirement: SUPPL-013 A roll-up works a little at a time, and an unfinished one is tried again
 A roll-up MUST read and write a little at a time and rest after each piece as long as the piece took, so that other work
-gets through. It MUST swap each board's supplemented rows for the new ones in one step, a board that is already right
-left alone, and MUST replace the week's supplemented highlights last, in one step: until its step comes, a board keeps
-the rows it had, so a week that was rolled up before is never without them. A roll-up that fails or that a restart cuts
-off MUST keep the boards it finished, and the next one carries on with the rest. Roll-ups, and the merges of renamed
+gets through. It MUST swap a player's row on a board for the new one in one step, a row that is already right left alone,
+and MUST replace the week's supplemented highlights last, in one step: until its step comes, the board keeps the row it
+had, so a week that was rolled up before is never without them. A roll-up that fails or that a restart cuts off MUST keep
+what it changed, and the next one carries on with the rest. Roll-ups, and the merges of renamed
 tags (see RENAME-014), MUST work one at a time. `finish-supplemented-roll-up` MUST run
 at 50 minutes past every hour for Phoenix and for Phoenix 2, and MUST start a roll-up of the mix when its latest sealed
 week carries no supplemented highlights and an earlier week was rolled up; otherwise it MUST change nothing.

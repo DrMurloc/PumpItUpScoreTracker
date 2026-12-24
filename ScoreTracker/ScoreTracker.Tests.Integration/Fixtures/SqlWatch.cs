@@ -28,6 +28,13 @@ internal sealed class SqlWatch : DbCommandInterceptor, IDbTransactionInterceptor
         return result;
     }
 
+    public override async ValueTask<DbDataReader> ReaderExecutedAsync(DbCommand command,
+        CommandExecutedEventData eventData, DbDataReader result, CancellationToken cancellationToken = default)
+    {
+        if (eventData.CommandSource == CommandSource.SaveChanges) await AfterChange(command.CommandText);
+        return result;
+    }
+
     public async Task TransactionCommittedAsync(DbTransaction transaction, TransactionEndEventData eventData,
         CancellationToken cancellationToken = default)
     {

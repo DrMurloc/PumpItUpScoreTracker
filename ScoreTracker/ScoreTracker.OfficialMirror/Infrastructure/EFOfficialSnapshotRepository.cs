@@ -291,18 +291,21 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
     private static async Task AddPlacements(ChartAttemptDbContext database, int snapshotId,
         IEnumerable<PlacementRow> rows, CancellationToken ct)
     {
-        await database.Set<OfficialLeaderboardPlacementEntity>().AddRangeAsync(rows.Select(r =>
-            new OfficialLeaderboardPlacementEntity
-            {
-                SnapshotId = snapshotId,
-                LeaderboardId = r.LeaderboardId,
-                PlayerId = r.PlayerId,
-                Place = r.Place,
-                Score = r.Score,
-                IsSupplemented = r.IsSupplemented
-            }), ct);
+        await database.Set<OfficialLeaderboardPlacementEntity>()
+            .AddRangeAsync(rows.Select(r => ToEntity(snapshotId, r)), ct);
         await database.SaveChangesAsync(ct);
     }
+
+    private static OfficialLeaderboardPlacementEntity ToEntity(int snapshotId, PlacementRow row) =>
+        new()
+        {
+            SnapshotId = snapshotId,
+            LeaderboardId = row.LeaderboardId,
+            PlayerId = row.PlayerId,
+            Place = row.Place,
+            Score = row.Score,
+            IsSupplemented = row.IsSupplemented
+        };
 
     private static IQueryable<OfficialLeaderboardPlacementEntity> Scoped(
         IQueryable<OfficialLeaderboardPlacementEntity> placements, PlacementScope scope) =>
@@ -340,7 +343,7 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
             .ToArrayAsync(ct);
     }
 
-    private const int BoardsReadAtOnce = 50;
+    private const int BoardsReadAtOnce = 25;
 
     public async Task<IReadOnlyList<PlacementRow>> GetPlacementsInPieces(int snapshotId,
         IReadOnlyCollection<int> leaderboardIds, PlacementScope scope, CancellationToken ct)
@@ -351,53 +354,48 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
         return rows;
     }
 
-    private const int RowsSwappedAtOnce = 200;
+    private const int RowsSwappedAtOnce = 100;
 
     public async Task<int> ReplaceSupplemented(int snapshotId, IReadOnlyCollection<PlacementRow> stored,
         IReadOnlyCollection<PlacementRow> wanted, CancellationToken ct)
     {
-        var before = stored.Where(r => r.IsSupplemented).ToLookup(r => r.LeaderboardId);
-        var after = wanted.ToLookup(r => r.LeaderboardId);
-        var changed = before.Select(b => b.Key).Union(after.Select(b => b.Key)).Order()
-            .Where(board => !before[board].ToHashSet().SetEquals(after[board].Select(AsStored)))
+        var before = stored.Where(r => r.IsSupplemented).ToHashSet();
+        var after = wanted.Select(AsStored).ToHashSet();
+        var swaps = before.Except(after).Concat(after.Except(before))
+            .GroupBy(r => (r.LeaderboardId, r.PlayerId))
+            .OrderBy(r => r.Key)
             .ToArray();
         var next = 0;
-        while (next < changed.Length)
+        while (next < swaps.Length)
         {
-            var boards = new List<int>();
-            var rows = 0;
+            var piece = new List<PlacementRow>();
             do
             {
-                rows += Size(changed[next]);
-                boards.Add(changed[next]);
+                piece.AddRange(swaps[next]);
                 next++;
-            } while (next < changed.Length && rows + Size(changed[next]) <= RowsSwappedAtOnce);
+            } while (next < swaps.Length && piece.Count + swaps[next].Count() <= RowsSwappedAtOnce);
 
-            await SmallPieces.ThenRest(() => SwapSupplemented(snapshotId, boards.Where(before.Contains).ToArray(),
-                boards.SelectMany(board => after[board]), ct), ct);
+            await SmallPieces.ThenRest(() => Swap(snapshotId, piece.Where(before.Contains).ToArray(),
+                piece.Where(after.Contains).ToArray(), ct), ct);
         }
 
-        return changed.Length;
-
-        int Size(int board) => before[board].Count() + after[board].Count();
+        return swaps.Length;
     }
 
     private static PlacementRow AsStored(PlacementRow row) =>
         row with { Score = decimal.Round(row.Score, 2, MidpointRounding.AwayFromZero) };
 
-    private async Task<int> SwapSupplemented(int snapshotId, IReadOnlyCollection<int> boardsToClear,
-        IEnumerable<PlacementRow> rows, CancellationToken ct)
+    private async Task<int> Swap(int snapshotId, IReadOnlyCollection<PlacementRow> old,
+        IReadOnlyCollection<PlacementRow> added, CancellationToken ct)
     {
         await using var database = await _factory.CreateDbContextAsync(ct);
         await using var transaction = await database.Database.BeginTransactionAsync(ct);
-        var removed = boardsToClear.Count == 0
-            ? 0
-            : await database.Set<OfficialLeaderboardPlacementEntity>()
-                .Where(p => p.SnapshotId == snapshotId && boardsToClear.Contains(p.LeaderboardId) && p.IsSupplemented)
-                .ExecuteDeleteAsync(ct);
-        await AddPlacements(database, snapshotId, rows, ct);
+        database.RemoveRange(old.Select(r => ToEntity(snapshotId, r)));
+        await database.SaveChangesAsync(ct);
+        database.ChangeTracker.Clear();
+        await AddPlacements(database, snapshotId, added, ct);
         await transaction.CommitAsync(ct);
-        return removed;
+        return old.Count + added.Count;
     }
 
     public async Task<(int Players, int Rows)> CountSupplemented(int snapshotId, CancellationToken ct)

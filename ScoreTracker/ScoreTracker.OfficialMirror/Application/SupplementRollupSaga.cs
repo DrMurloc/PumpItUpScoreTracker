@@ -73,7 +73,7 @@ internal sealed class SupplementRollupSaga : IConsumer<RollUpSupplementedLeaderb
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {
-            _logger.LogError(e, "{Mix} supplemented roll-up failed; the boards it finished stay", mix);
+            _logger.LogError(e, "{Mix} supplemented roll-up failed; what it changed stays", mix);
             throw;
         }
     }
@@ -110,7 +110,7 @@ internal sealed class SupplementRollupSaga : IConsumer<RollUpSupplementedLeaderb
         EvictSnapshotCaches(mix, latest.Id);
 
         _logger.LogInformation(
-            "{Mix} snapshot {SnapshotId}: {Rows} supplemented rows from {Players} linked public players, {Boards} boards changed",
+            "{Mix} snapshot {SnapshotId}: {Rows} supplemented rows from {Players} linked public players, {Changed} of them changed",
             mix, latest.Id, wanted.Count, cohort.Count, changed);
     }
 

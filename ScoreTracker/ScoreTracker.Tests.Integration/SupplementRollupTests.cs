@@ -27,7 +27,7 @@ public sealed class SupplementRollupTests : IAsyncLifetime
 {
     private const int ChartBoards = 110;
     private const int StalePlayers = 46;
-    private const int RowsSwappedAtOnce = 200;
+    private const int RowsSwappedAtOnce = 100;
 
     private static readonly DateTimeOffset LastWeek = new(2026, 12, 13, 16, 30, 0, TimeSpan.Zero);
     private static readonly DateTimeOffset ThisWeek = LastWeek.AddDays(7);
@@ -52,19 +52,22 @@ public sealed class SupplementRollupTests : IAsyncLifetime
     [Trait("Verifies", "SUPPL-008")]
     [Trait("Verifies", "SUPPL-009")]
     [Trait("Verifies", "SUPPL-013")]
-    public async Task ManySmallPiecesEndAsTheOldRollUpDidAndNoBoardIsEverWithoutItsRows()
+    public async Task ManySmallPiecesEndAsTheOldRollUpDidAndNoPlayerIsEverOffABoardMeanwhile()
     {
         var week = await Seed();
-        var boardsWithRows = (await Supplemented(week.Id)).Select(r => r.LeaderboardId).ToHashSet();
+        var before = (await Supplemented(week.Id)).ToHashSet();
         var watch = new SqlWatch();
-        watch.AfterCommit = async () => Assert.Superset(boardsWithRows,
-            (await Supplemented(week.Id)).Select(r => r.LeaderboardId).ToHashSet());
+        watch.AfterCommit = async () =>
+        {
+            var now = await Supplemented(week.Id);
+            Assert.Equal(ChartBoardsOf(week.Regular, before), ChartBoardsOf(week.Regular, now));
+            Assert.InRange(before.Except(now).Count() + now.Except(before).Count(), 0, watch.Commits * RowsSwappedAtOnce);
+        };
 
         await RollUp(watch);
 
         Assert.Equal(week.Expected, await Supplemented(week.Id));
         Assert.Equal(week.Official, await Rows(week.Id, PlacementScope.OfficialOnly));
-        Assert.All(watch.Changes, change => Assert.InRange(change.Rows, 0, RowsSwappedAtOnce));
         Assert.Null(await Snapshots().GetPlayerByUsername(MixEnum.Phoenix2, "MANUAL#1", None));
         Assert.Contains(await Highlights(week.Id), h => h.Kind == HighlightKinds.WeeklyPulse && h.Level != StalePlayers);
 
@@ -77,7 +80,7 @@ public sealed class SupplementRollupTests : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "SUPPL-013")]
-    public async Task ARollUpCutOffInTheMiddleLeavesEveryBoardWholeAndTheNextOneCarriesOn()
+    public async Task ARollUpCutOffInTheMiddleLeavesEveryRowOldOrNewAndTheNextOneCarriesOn()
     {
         const int managed = 10;
         var week = await Seed();
@@ -88,11 +91,11 @@ public sealed class SupplementRollupTests : IAsyncLifetime
 
         await Assert.ThrowsAsync<CutOffException>(() => RollUp(cutOff));
 
-        var halfway = (await Supplemented(week.Id)).ToLookup(r => r.LeaderboardId);
-        var finished = halfway.Count(board => board.SequenceEqual(week.Expected.Where(r => r.LeaderboardId == board.Key)));
-        Assert.InRange(finished, managed, ChartBoards - managed);
-        Assert.All(halfway.Skip(finished), board =>
-            Assert.Equal(before.Where(r => r.LeaderboardId == board.Key), board));
+        var halfway = await Supplemented(week.Id);
+        Assert.Empty(halfway.Except(before).Except(week.Expected));
+        Assert.InRange(before.Except(halfway).Count() + halfway.Except(before).Count(),
+            (managed - 2) * RowsSwappedAtOnce, managed * RowsSwappedAtOnce);
+        Assert.Equal(ChartBoardsOf(week.Regular, before), ChartBoardsOf(week.Regular, halfway));
         Assert.Equal(highlights, await Highlights(week.Id));
 
         var next = new SqlWatch();
@@ -100,7 +103,7 @@ public sealed class SupplementRollupTests : IAsyncLifetime
 
         Assert.Equal(week.Expected, await Supplemented(week.Id));
         Assert.NotEqual(highlights, await Highlights(week.Id));
-        Assert.InRange(next.Commits, managed, 2 * ChartBoards / 3 - managed);
+        Assert.InRange(next.Commits, managed, TotalPieces - managed + 1);
     }
 
     [Fact]
@@ -132,7 +135,12 @@ public sealed class SupplementRollupTests : IAsyncLifetime
         Assert.Equal(week.Expected, await Supplemented(week.Id));
     }
 
-    private sealed record Week(int Id, PlacementRow[] Official, PlacementRow[] Expected);
+    private static int[] ChartBoardsOf(int player, IEnumerable<PlacementRow> rows) =>
+        rows.Where(r => r.PlayerId == player && r.Score > 100_000).Select(r => r.LeaderboardId).Order().ToArray();
+
+    private static int TotalPieces => ChartBoards * (StalePlayers + 1 + 8) / RowsSwappedAtOnce + 2;
+
+    private sealed record Week(int Id, PlacementRow[] Official, PlacementRow[] Expected, int Regular);
 
     private async Task<Week> Seed()
     {
@@ -177,6 +185,9 @@ public sealed class SupplementRollupTests : IAsyncLifetime
                 """, week);
         }
 
+        var regular = (await Players("PLAYER1#1"))[0];
+        await snapshots.WritePlacements(week,
+            boards.Select(board => new PlacementRow(board, regular, 9, 800_000, true)).ToArray(), None);
         await new EFOfficialRecordRepository(_fixture.DbContextFactory).WriteHighlights(week, MixEnum.Phoenix2, new[]
         {
             new HighlightRow(HighlightKinds.WeeklyPulse, 1, null, null, null, null, null, StalePlayers, null, 1, 2, 3)
@@ -205,7 +216,7 @@ public sealed class SupplementRollupTests : IAsyncLifetime
             .Concat(SupplementMerge.RowsToStore(ranking, official.Where(r => r.LeaderboardId == ranking).ToArray(),
                     Enumerable.Range(1, 6).Select(i => (folded[i - 1], (decimal)(14_999.123 + i))).ToArray())
                 .Select(r => r with { Score = decimal.Round(r.Score, 2) }));
-        return new Week(week, Ordered(official), Ordered(expected));
+        return new Week(week, Ordered(official), Ordered(expected), regular);
 
         (Guid, int)[] Scores(int first) => charts.Select((chart, i) => (chart, first + i)).ToArray();
     }
