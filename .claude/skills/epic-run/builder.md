@@ -18,7 +18,9 @@ You're building **<T3, its title>** for PIU Scores, alone, as one pull request. 
 
 **Tests.** Each "Done when" line has one, at the lowest level that can catch it, on data shaped like those rows. Run the fast suites before every push. Of the slow ones, run only what your change touches: integration classes that name a class you changed, browser classes that open a page you changed, and with a migration, `MigrationSmokeTests` and `AccountPurgeTests`. None touched, none run. A flaky test is broken: when you meet one, find the cause, fix it in a commit of its own, and prove it by forcing the failure.
 
-**Languages wait.** New text behind the toggle is `L["the words players read"]` with no language entry, in the folders the epic lists in `WaitingForLanguages` (a new Discord command still needs its Korean). Text players can already see lands in all nine. Other docs wait too, unless this is a fix to something live: that corrects the ones it makes untrue.
+**Languages, as your last commit.** Every text you add is `L["the words players read"]` and lands in all nine language files with this pull request, hidden or not. An epic has them ready in `<epic's folder>/languages/`: copy them, and change no wording. A text that isn't there, or any text in a one-off job, you translate yourself once the English has settled: by `docs/LOCALIZATION.md`, looked at on the page on a phone, and listed in the pull request. Until then `LocalizationKeyTests` is the one test that may fail.
+
+**Other docs wait,** unless this is a fix to something live: that corrects the ones it makes untrue.
 
 **Git.** Start at <sha>: <`main` | the pull request you build on>. Push every commit with `git push origin HEAD:refs/heads/<branch>`, never force, and check first that the pull request isn't merged. When your slow tests are green, open it against `main`, as a draft: what a player gets, what's hidden, the calls you made, what to run after the deploy, and "Builds on #<number>" when it does. Never merge. The repo is public: no ticket text, no private paths, nothing about a security hole.
 
