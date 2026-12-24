@@ -18,7 +18,6 @@ public sealed class EveryPage(StorybookFixture storybook) : IAsyncLifetime
 
     private readonly ConcurrentDictionary<Opening, TaskCompletionSource<IReadOnlyList<string>>> _answers = new();
     private readonly ConcurrentDictionary<Engine, Lazy<Task<bool>>> _tabsToLinks = new();
-    private readonly ConcurrentDictionary<(Engine, string), bool> _tabbedTo = new();
     private string _mudBlazor = "";
 
     public async Task InitializeAsync() => _mudBlazor = await MudBlazorBeside.StylesAsync();
@@ -72,7 +71,6 @@ public sealed class EveryPage(StorybookFixture storybook) : IAsyncLifetime
         await window.Page.EvaluateAsync(Look);
         await window.CheckAsync("patience => look.ready(patience)", patience);
         await window.LookAsync("on => look.plain(on)", new { phone = opening.OnAPhone, narrowed = opening.IsWhole }, "nothing on it can be pressed");
-        if (opening.PressesTab) await PressTabAsync(window, opening.Engine);
         if (opening.ReadsWords) await window.LookAsync("mixes => look.readable(mixes)", Mixes, "no words were found on it");
         if (opening.IsWhole)
         {
@@ -81,19 +79,25 @@ public sealed class EveryPage(StorybookFixture storybook) : IAsyncLifetime
             await window.LookAsync("mudBlazor => look.beside(mudBlazor)", _mudBlazor, "nothing of the library is on it");
         }
 
+        if (opening.PressesKeys) await PressKeysAsync(window, opening.Engine);
         await window.LeaveAsync();
         return window.Wrong;
     }
 
-    private async Task PressTabAsync(Window window, Engine engine)
+    private async Task PressKeysAsync(Window window, Engine engine)
     {
         var links = await _tabsToLinks.GetOrAdd(engine, _ => new Lazy<Task<bool>>(() => TabsToLinksAsync(engine))).Value;
-        var kinds = await window.Page.EvaluateAsync<string[]>("links => look.kindsOfPart(links)", links);
-        foreach (var kind in kinds.Where(kind => _tabbedTo.TryAdd((engine, kind), true)))
+        foreach (var part in await window.Page.EvaluateAsync<string[]>("links => look.partsToReach(links)", links))
         {
-            await window.Page.EvaluateAsync("kind => look.standBefore(kind)", kind);
-            await window.Page.Keyboard.PressAsync("Tab");
-            await window.CheckAsync("kind => look.tabbedTo(kind)", kind);
+            string[] passedBy = [];
+            foreach (var key in await window.Page.EvaluateAsync<string[]>("part => look.standBefore(part)", part))
+            {
+                await window.Page.Keyboard.PressAsync(key);
+                passedBy = await window.Page.EvaluateAsync<string[]>("look.passedBy()");
+                if (passedBy.Length == 0) break;
+            }
+
+            window.Add(passedBy);
         }
     }
 

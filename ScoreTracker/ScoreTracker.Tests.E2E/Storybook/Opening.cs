@@ -10,7 +10,7 @@ public sealed record Opening(string Page, int Width, Engine Engine)
 {
     public bool OnAPhone => Width < 700;
 
-    public bool PressesTab => OnAPhone == (Engine == Engine.Safari);
+    public bool PressesKeys => OnAPhone == (Engine == Engine.Safari);
 
     public bool ReadsWords => Engine == Engine.Chrome;
 

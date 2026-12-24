@@ -1,5 +1,5 @@
 Object.assign(window.look, (() => {
-  const { all, shown, off, put, name } = window.look;
+  const { all, openBox, framesOf, scrolls, off, put, linesOf, name } = window.look;
   const NOTHING = [0, 0, 0, 0], BLACK = [0, 0, 0, 1], ENOUGH = 4.5, VEIL = .3, OF_A_KIND = 6;
 
   const pen = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
@@ -61,7 +61,7 @@ Object.assign(window.look, (() => {
   const marksOf = element => {
     if (!marks.has(element)) marks.set(element, [element.localName, ...element.getAttributeNames().filter(name => !/^(id|href|src|alt|title|aria-label)$/.test(name)).map(name => {
       const value = element.getAttribute(name);
-      return /^(class|style)$/.test(name) || /^[a-z-]*$/.test(value) ? `${name}=${value}` : name;
+      return /^(class|style)$/.test(name) || /^[a-z-]*\d?$/.test(value) ? `${name}=${value}` : name;
     })].join(' '));
     return marks.get(element);
   };
@@ -71,58 +71,64 @@ Object.assign(window.look, (() => {
     return kind.join(' < ');
   };
 
-  const frames = new Map();
-  const framesOf = element => {
-    if (!element || element.matches('body, [popover], dialog')) return [];
-    if (!frames.has(element)) frames.set(element, [...getComputedStyle(element).overflow === 'visible' ? [] : [element], ...framesOf(element.parentElement)]);
-    return frames.get(element);
-  };
-  const isCut = (element, x, y) => framesOf(element.parentElement).some(frame => {
+  const cutBy = (element, [x, y]) => framesOf(element).find(frame => {
     const box = frame.getBoundingClientRect();
     return x < box.left || x > box.right || y < box.top || y > box.bottom;
   });
 
-  const written = () => {
-    const found = new Map(), many = new Map(), range = document.createRange(), walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const middleOf = ({ element, text }) => {
+    if (!text) {
+      const box = element.getBoundingClientRect();
+      return [box.left + 12, box.top + box.height / 2];
+    }
+    const [line] = linesOf(text);
+    return line && [line.left + line.width / 2, line.top + line.height / 2];
+  };
+  const written = root => {
+    const found = new Map(), many = new Map(), walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     const seen = element => element.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !off(element);
-    const add = (element, kind, x, y, pseudo) => {
-      if (isCut(element, x, y)) return;
+    const add = (kind, words) => {
+      const middle = middleOf(words), frame = middle && cutBy(words.element, middle);
+      if (!middle || (frame && !scrolls(frame))) return;
       many.set(kind, (many.get(kind) ?? 0) + 1);
-      found.set(element, { element, pseudo, x, y: y + scrollY });
+      found.set(words.element, { ...words, y: frame ? Infinity : middle[1] + scrollY });
     };
     while (walk.nextNode()) {
       const text = walk.currentNode, element = text.parentElement;
-      if (found.has(element) || !/[\p{L}\p{N}?]/u.test(text.data) || element.closest('script, style, template, noscript, option')) continue;
+      if (found.has(element) || !/[\p{L}\p{N}?]/u.test(text.data) || element.closest('script, style, template, noscript, select')) continue;
       const kind = kindOf(element);
-      if (many.get(kind) >= OF_A_KIND || !seen(element)) continue;
-      range.selectNodeContents(text);
-      const line = [...range.getClientRects()].find(box => box.width > 1 && box.height > 1);
-      if (line) add(element, kind, line.left + line.width / 2, line.top + line.height / 2);
+      if ((many.get(kind) ?? 0) < OF_A_KIND && seen(element)) add(kind, { element, text });
     }
-    for (const element of all('input:not([type=hidden], [type=checkbox], [type=radio], [type=range], [type=color], [type=file]), textarea')) {
-      const box = element.getBoundingClientRect();
-      if (box.width && seen(element) && (element.value || element.placeholder)) add(element, kindOf(element), box.left + 12, box.top + box.height / 2, element.value ? undefined : '::placeholder');
+    for (const element of all('input:not([type=hidden], [type=checkbox], [type=radio], [type=range], [type=color], [type=file]), textarea, select', root)) {
+      if (element.getBoundingClientRect().width && seen(element) && (element.value || element.placeholder)) add(kindOf(element), { element, pseudo: element.value ? undefined : '::placeholder' });
     }
-    return [...found.values()].sort((one, two) => one.y - two.y);
+    return [...found.values()].sort((one, two) => one.y === two.y ? 0 : one.y - two.y);
   };
-  const standsOn = (words, y) => {
-    const stack = document.elementsFromPoint(words.x, y).reverse().filter((element, i, list) => list.indexOf(element) === i);
-    if (!stack.includes(words.element)) return [];
-    const layers = stack.flatMap(element => [{ element }, ...extrasOf(element).filter(extra => covers(extra, words.x, y))]).map(layer => ({ ...layer, fades: fadesOf(layer.element) }));
+  const lost = [];
+  const isClipped = element => element !== document.body && (getComputedStyle(element).clipPath !== 'none' || isClipped(element.parentElement));
+  const standsOn = words => {
+    const middle = middleOf(words) ?? [0, 0], [x, y] = middle, stack = document.elementsFromPoint(x, y).reverse().filter((element, i, list) => list.indexOf(element) === i);
+    if (!stack.includes(words.element)) {
+      if (x >= 0 && x < innerWidth && !isClipped(words.element) && !cutBy(words.element, middle)) lost.push(words.element);
+      return [];
+    }
+    const layers = stack.flatMap(element => [{ element }, ...extrasOf(element).filter(extra => covers(extra, x, y))]).map(layer => ({ ...layer, fades: fadesOf(layer.element) }));
     const own = layers.findLastIndex(layer => layer.element === words.element) + 1;
     return [{ ...words, fades: fadesOf(words.element), under: layers.slice(0, own), above: layers.slice(own) }];
   };
   const onTheirGround = () => {
-    const found = [];
-    let top = null;
-    for (const words of written()) {
-      if (top === null || words.y > top + innerHeight - 20) {
+    const found = [], box = openBox();
+    let top = box ? Infinity : null;
+    for (const words of written(box ?? document.body)) {
+      if (words.y === Infinity) {
+        words.element.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
+      } else if (top === null || words.y > top + innerHeight - 20) {
         scrollTo({ top: words.y - 140, behavior: 'instant' });
         top = scrollY;
       }
-      found.push(...standsOn(words, words.y - top));
+      found.push(...standsOn(words));
     }
-    scrollTo({ top: 0, behavior: 'instant' });
+    if (!box) scrollTo({ top: 0, behavior: 'instant' });
     return found;
   };
 
@@ -183,7 +189,7 @@ Object.assign(window.look, (() => {
     page.dataset.mix = was;
     inert.forEach(element => element.setAttribute('inert', ''));
     still.remove();
-    return { looked: looked.size, found: [...low].map(([{ element }, has]) => `its words have a contrast of ${has.join(' and ')}, and need ${ENOUGH}: ${name(element)}`) };
+    return { looked: looked.size, found: [...lost.map(element => `nobody can tell what its words stand on: ${name(element)}`), ...[...low].map(([{ element }, has]) => `its words have a contrast of ${has.join(' and ')}, and need ${ENOUGH}: ${name(element)}`)] };
   };
 
   return { readable };
