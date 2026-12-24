@@ -102,7 +102,7 @@
         if (board.SessionCount == 0) return L["you have not played it"];
         if (board.ViewerPlace == null) return L["you sat this one out"];
         if (board.ViewerPlace == 1) return L["you won it"];
-        return L["you were {0} — {1}", MoMText.Ordinal(board.ViewerPlace.Value, L), board.ViewerScore?.ToString("N0")];
+        return L["you were {0} — {1}", PlaceText.Ordinal(board.ViewerPlace.Value, L), board.ViewerScore?.ToString("N0")];
     }
 
     public void Dispose()

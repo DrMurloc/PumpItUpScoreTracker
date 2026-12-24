@@ -20,7 +20,8 @@ painted against their chosen peers is not described here (see PEERS-014).
 XX, Phoenix, Phoenix 2, Rise and Rise Arcade MUST each wear a theme of their own, as the table says, and
 every other mix MUST wear Phoenix's theme. Every theme MUST be dark, whatever the device's own light or
 dark preference, and MUST set its headings in the same condensed display face, with Korean and Japanese
-characters falling back to the system's own Korean or Japanese face.
+characters falling back to the system's own Korean or Japanese face. A page in Japanese (see LANG-009) MUST draw
+its headings and its text in a Japanese face, also on a system that has a Korean one.
 
 | Mix | Its theme | Singles and Doubles in its graphs |
 |---|---|---|
@@ -40,6 +41,11 @@ characters falling back to the system's own Korean or Japanese face.
 - **GIVEN** a visitor's mix in view is Rise
 - **WHEN** they open `/Charts`
 - **THEN** the page wears the Rise yellow theme, not Phoenix's
+
+#### Scenario: a Japanese page on a system with both faces
+- **GIVEN** a visitor's computer has a Korean and a Japanese face, and their page is in 日本語
+- **WHEN** they open `/Charts`
+- **THEN** the kana and kanji of its headings and its text are drawn in the Japanese face
 
 ### Requirement: THEME-002 The theme follows the mix in view
 Unless Site Theme pins one (see THEME-003), a page MUST wear the theme of the mix in view (see CURMIX-005),

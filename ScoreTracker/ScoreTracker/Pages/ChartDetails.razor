@@ -30,7 +30,7 @@
             <ChartRecordPanel @rendermode="RenderModes.Interactive" ChartId="_chart.Id" Mix="_chart.Mix" @key="(_chart.Id, nameof(ChartRecordPanel))"></ChartRecordPanel>
         </div>
         <div class="chart-hero-id">
-            <h1 class="chart-hero-title">@_chart.Song.Name</h1>
+            <h1 class="chart-hero-title">@_chart.Song.Name @_chart.DifficultyDisplay</h1>
             <div class="chart-hero-sub">
                 <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@L[SongTypeText.Name(_chart.Song.Type)]</MudChip>
                 <span>@L["song by {0}", _chart.Song.Artist]</span>
@@ -56,10 +56,10 @@
                 </div>
             }
             <div class="chart-hero-facts" data-nosnippet>
-                @if (_chart.Song.Bpm != null)
+                @if (_chart.Song.Bpm is { } bpm)
                 {
                     <div>
-                        <span class="chart-fact-value">@BpmDisplay</span>
+                        <span class="chart-fact-value">@BpmText.Of(bpm)</span>
                         <span class="chart-fact-label">@L["BPM"]</span>
                     </div>
                 }
@@ -127,7 +127,7 @@
 
     <section class="chart-section">
         <div class="chart-section-head">
-            <MudText Typo="Typo.h5">@L["Chart Stats"]</MudText>
+            <MudText Typo="Typo.h5" HtmlTag="h2">@L["Chart Stats"]</MudText>
         </div>
         <ChartEvidenceSection @rendermode="RenderModes.Interactive" ChartId="_chart.Id" Mix="_chart.Mix" @key="_chart.Id"></ChartEvidenceSection>
     </section>
@@ -136,7 +136,7 @@
     {
         <section class="chart-section" id="step-chart">
             <div class="chart-section-head">
-                <MudText Typo="Typo.h5">@L["Step chart"]</MudText>
+                <MudText Typo="Typo.h5" HtmlTag="h2">@L["Step chart"]</MudText>
                 <MudText Typo="Typo.caption" Class="chart-section-sub">@L["Time runs downward — arrows colored by panel, feet, or timing."]</MudText>
             </div>
             <div data-stepchart data-chart-id="@_chart.Id" data-mix="@_chart.Mix"
@@ -173,7 +173,7 @@
     {
         <section class="chart-section">
             <div class="chart-section-head">
-                <MudText Typo="Typo.h5">@L["History"]</MudText>
+                <MudText Typo="Typo.h5" HtmlTag="h2">@L["History"]</MudText>
                 <MudText Typo="Typo.caption" Class="chart-section-sub">@L["Level changes across mixes, from the catalog record."]</MudText>
             </div>
             <ChartHistoryTimeline History="History" Type="_chart.Type"></ChartHistoryTimeline>
@@ -182,7 +182,7 @@
 
     <section class="chart-section">
         <div class="chart-section-head">
-            <MudText Typo="Typo.h5">@L["Leaderboard"]</MudText>
+            <MudText Typo="Typo.h5" HtmlTag="h2">@L["Leaderboard"]</MudText>
         </div>
         <ChartLeaderboardScopes @rendermode="RenderModes.Interactive" ChartId="_chart.Id" Mix="_chart.Mix"
                                 InitialScope="ChartLeaderboardScopes.LeaderboardScope.World"
@@ -191,7 +191,7 @@
 
     <section class="chart-section">
         <div class="chart-section-head">
-            <MudText Typo="Typo.h5">@L["Charts like this"]</MudText>
+            <MudText Typo="Typo.h5" HtmlTag="h2">@L["Charts like this"]</MudText>
             <MudText Typo="Typo.caption" Class="chart-section-sub">@L["From the similarity graph — evidence-weighted, rebuilt nightly."]</MudText>
         </div>
         <div class="chart-shelf-wrap">
@@ -240,9 +240,6 @@
 
     private PopulationVerdict? Population => _facets.OfType<PopulationVerdict>().FirstOrDefault();
     private HistoryVerdict? History => _facets.OfType<HistoryVerdict>().FirstOrDefault();
-
-    private string BpmDisplay => _chart?.Song.Bpm is not { } bpm ? "" :
-        bpm.Min == bpm.Max ? bpm.Min.ToString("0.##") : $"{bpm.Min:0.##}–{bpm.Max:0.##}";
 
     private string PiuCenterUrl => _analysis?.ExternalKey == null
         ? "https://www.piucenter.com"

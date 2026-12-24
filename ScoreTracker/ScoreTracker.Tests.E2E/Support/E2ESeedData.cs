@@ -106,6 +106,21 @@ public sealed class E2ESeedData
         return await SeedChartAsync(MixIds.For(mix), songName, level, type, cancellationToken);
     }
 
+    public async Task SeedChartCopyAsync(MixEnum mix, Guid chartId, int level,
+        CancellationToken cancellationToken = default)
+    {
+        await EnsureMixAsync(MixIds.For(mix), mix.ToString(), cancellationToken);
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        context.ChartMix.Add(new ChartMixEntity
+        {
+            Id = Guid.NewGuid(),
+            ChartId = chartId,
+            MixId = MixIds.For(mix),
+            Level = level
+        });
+        await context.SaveChangesAsync(cancellationToken);
+    }
+
     private async Task<Guid> SeedChartAsync(Guid mixId, string songName, int level, string type,
         CancellationToken cancellationToken = default)
     {

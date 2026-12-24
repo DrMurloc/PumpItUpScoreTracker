@@ -1705,7 +1705,7 @@
     <value>Par compétence</value>
   </data>
   <data name="By the Numbers" xml:space="preserve">
-    <value>En chiffres</value>
+    <value>Stats des joueurs</value>
   </data>
   <data name="by {0}" xml:space="preserve">
     <value>par {0}</value>
@@ -1894,7 +1894,7 @@
     <value>Niveau du chart</value>
   </data>
   <data name="Chart Randomizer" xml:space="preserve">
-    <value>Randomizer de Chart</value>
+    <value>Randomizer de charts</value>
   </data>
   <data name="Chart saved" xml:space="preserve">
     <value>Chart sauvegardée</value>
@@ -3771,7 +3771,7 @@
     <value>Dossier terminé</value>
   </data>
   <data name="Folder Completion" xml:space="preserve">
-    <value>Complétion par folder</value>
+    <value>Complétion par dossier</value>
   </data>
   <data name="Folder debut" xml:space="preserve">
     <value>Début dans le dossier</value>
@@ -4482,7 +4482,7 @@
     <value>J'ai compris — rejoindre</value>
   </data>
   <data name="I understand — remember it" xml:space="preserve">
-    <value>J'ai compris — la mémoriser</value>
+    <value>J'ai compris — le mémoriser</value>
   </data>
   <data name="I would far rather build features for you than investigate community drama. We play this game because it's fun. Keep it fun." xml:space="preserve">
     <value>Je préfère de loin vous construire des fonctionnalités qu’enquêter sur des drames de communauté. On joue à ce jeu parce que c’est amusant. Que ça le reste.</value>
@@ -5795,7 +5795,7 @@
     <value>Plus d'infos</value>
   </data>
   <data name="More Mixes" xml:space="preserve">
-    <value>Plus de Mix</value>
+    <value>Autres Mix</value>
   </data>
   <data name="More scores" xml:space="preserve">
     <value>Autres scores</value>
@@ -7317,7 +7317,7 @@
     <value>IQR des pairs</value>
   </data>
   <data name="peers:" xml:space="preserve">
-    <value>ton niveau :</value>
+    <value>pairs :</value>
   </data>
   <data name="Pending" xml:space="preserve">
     <value>En attente</value>
@@ -7417,7 +7417,7 @@
     <value>PUMBILITY personnalisée</value>
   </data>
   <data name="Personalized Score" xml:space="preserve">
-    <value>Scores personnalisé</value>
+    <value>Score personnalisé</value>
   </data>
   <data name="PF" xml:space="preserve">
     <value>PF</value>
@@ -11495,7 +11495,7 @@
     <value>Vers</value>
   </data>
   <data name="To Do" xml:space="preserve">
-    <value>À Faire</value>
+    <value>À faire</value>
   </data>
   <data name="To get on the board" xml:space="preserve">
     <value>Pour entrer au classement</value>
@@ -11920,28 +11920,28 @@
     <value>Téléversez un fichier JSON pour créer les chansons et charts Phoenix 2 en masse.</value>
   </data>
   <data name="Upload a spreadsheet" xml:space="preserve">
-    <value>Téléverser un tableur</value>
+    <value>Uploader un tableur</value>
   </data>
   <data name="Upload CSV" xml:space="preserve">
     <value>Uploader le CSV</value>
   </data>
   <data name="Upload file" xml:space="preserve">
-    <value>Téléverser un fichier</value>
+    <value>Uploader un fichier</value>
   </data>
   <data name="Upload Image" xml:space="preserve">
     <value>Uploader l'image</value>
   </data>
   <data name="Upload JSON" xml:space="preserve">
-    <value>Téléverser le JSON</value>
+    <value>Uploader le JSON</value>
   </data>
   <data name="Upload PIU Center Snapshot" xml:space="preserve">
-    <value>Téléverser un snapshot PIU Center</value>
+    <value>Uploader un snapshot PIU Center</value>
   </data>
   <data name="Upload Scores" xml:space="preserve">
-    <value>Téléverser les scores</value>
+    <value>Uploader les scores</value>
   </data>
   <data name="Upload XX Scores" xml:space="preserve">
-    <value>Téléverser les scores XX</value>
+    <value>Uploader les scores XX</value>
   </data>
   <data name="Uploaded Result Screen" xml:space="preserve">
     <value>Écran de résultats envoyé</value>
@@ -12875,7 +12875,7 @@
     <value>Vous modifiez l'outil de {0} en tant qu'administrateur.</value>
   </data>
   <data name="You're in! This tournament is now available on the randomizer." xml:space="preserve">
-    <value>Vous y êtes ! Ce tournoi est maintenant disponible dans le Randomizer de Chart.</value>
+    <value>Vous y êtes ! Ce tournoi est maintenant disponible dans le Randomizer de charts.</value>
   </data>
   <data name="You're not on this board yet." xml:space="preserve">
     <value>Vous n'êtes pas encore dans ce classement.</value>
@@ -12899,7 +12899,7 @@
     <value>Vous avez été invité à rejoindre cette communauté.</value>
   </data>
   <data name="you:" xml:space="preserve">
-    <value>toi :</value>
+    <value>vous :</value>
   </data>
   <data name="You: {0} in your top 50" xml:space="preserve">
     <value>Vous : rang {0} de votre top 50</value>
@@ -12977,7 +12977,7 @@
     <value>La valeur actuelle de votre chart, en bas à droite.</value>
   </data>
   <data name="Your charts average" xml:space="preserve">
-    <value>Moyenne de vos graphiques</value>
+    <value>Moyenne de vos charts</value>
   </data>
   <data name="Your closest matches show at 1×2 and taller." xml:space="preserve">
     <value>Tes rivaux les plus proches apparaissent en 1×2 et plus grand.</value>
@@ -12995,7 +12995,7 @@
     <value>Vos outils communautaires cesseront de fonctionner</value>
   </data>
   <data name="Your Daily Step History" xml:space="preserve">
-    <value>Ton historique Daily Step</value>
+    <value>Votre historique du Pas du Jour</value>
   </data>
   <data name="Your Data" xml:space="preserve">
     <value>Vos données</value>
@@ -13604,7 +13604,7 @@
     <value>premier du dossier {0}</value>
   </data>
   <data name="{0} folders at 90% or better" xml:space="preserve">
-    <value>{0} folders à 90% ou plus</value>
+    <value>{0} dossiers à 90% ou plus</value>
   </data>
   <data name="{0} from the official board*" xml:space="preserve">
     <value>{0} du classement officiel*</value>
@@ -13877,7 +13877,7 @@
     <value>{0} paragons</value>
   </data>
   <data name="{0} pass in this folder" xml:space="preserve">
-    <value>{0} passe dans ce folder</value>
+    <value>{0} pass dans ce dossier</value>
   </data>
   <data name="{0} passed charts left behind." xml:space="preserve">
     <value>Vous y laissez {0} charts passés.</value>
