@@ -1,17 +1,38 @@
+using System.Globalization;
 using Bunit;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using ScoreTracker.Recaps.Contracts;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
+using ScoreTracker.Web;
 using ScoreTracker.Web.Components.Recaps;
 using ScoreTracker.Web.Components.Recaps.Year2026;
 
 namespace ScoreTracker.Tests.Components;
 
-public abstract class RecapTestBase : LanguageTestBase
+public abstract class RecapTestBase : ComponentTestBase
 {
     protected static readonly Guid PlayerOne = Guid.Parse("11111111-1111-1111-1111-111111111111");
     protected static readonly Chart LogIn = ChartOf("Log In", ChartType.Single, 20);
+
+    private readonly CultureInfo _language = CultureInfo.CurrentUICulture;
+    private readonly CultureInfo _numbers = CultureInfo.CurrentCulture;
+
+    protected RecapTestBase()
+    {
+        Services.AddSingleton<IStringLocalizer<App>>(new StringLocalizer<App>(new ResourceManagerStringLocalizerFactory(
+            Options.Create(new LocalizationOptions { ResourcesPath = "Resources" }), NullLoggerFactory.Instance)));
+        In("en-US");
+    }
+
+    protected static void In(string language)
+    {
+        CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = new CultureInfo(language);
+    }
 
     protected static Chart ChartOf(string song, ChartType type, int level, string? picture = null)
     {
@@ -36,5 +57,12 @@ public abstract class RecapTestBase : LanguageTestBase
     protected IRenderedComponent<Deck> Draw(OpenedRecap recap)
     {
         return RenderComponent<Deck>(p => p.Add(d => d.Recap, recap));
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        CultureInfo.CurrentUICulture = _language;
+        CultureInfo.CurrentCulture = _numbers;
+        base.Dispose(disposing);
     }
 }

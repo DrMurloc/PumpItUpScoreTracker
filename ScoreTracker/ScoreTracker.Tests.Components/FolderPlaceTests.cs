@@ -9,7 +9,6 @@ using ScoreTracker.HomePage.Contracts;
 using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
-using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Web.Components.HomeWidgets;
 using ScoreTracker.Web.Components.Rivals;
 using ScoreTracker.Web.Services.HomeDashboard;
@@ -17,11 +16,9 @@ using Xunit;
 
 namespace ScoreTracker.Tests.Components;
 
-public sealed class FolderPlaceTests : LanguageTestBase
+public sealed class FolderPlaceTests : RecapTestBase
 {
-    private static readonly Chart Conflict = new(Guid.NewGuid(), MixEnum.Phoenix2,
-        new Song("Conflict", SongType.Arcade, new Uri("https://piu.test/art.png"), TimeSpan.FromMinutes(2), "Artist", null),
-        ChartType.Single, 22, MixEnum.Phoenix2, null, null);
+    private static readonly Chart Conflict = ChartOf("Conflict", ChartType.Single, 22);
 
     private static readonly PlayerHighlightRecord FirstPass = new(Guid.NewGuid(), Guid.NewGuid(), "PLAYERTWENTY",
         new Uri("https://example.test/avatar.png"), IsPublic: true, MixEnum.Phoenix2,
