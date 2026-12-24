@@ -2,8 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using Bunit;
+using Bunit.TestDoubles;
 using MediatR;
+using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using ScoreTracker.Catalog.Contracts;
@@ -15,7 +18,6 @@ using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Web.Components;
 using ScoreTracker.Web.Pages.Tools;
-using ScoreTracker.Web.Services.Contracts;
 using Xunit;
 using Chart = ScoreTracker.SharedKernel.Models.Chart;
 using ChartType = ScoreTracker.SharedKernel.Enums.ChartType;
@@ -32,9 +34,6 @@ public sealed class MixChangesPageTests : ComponentTestBase
     {
         _mediator.Setup(m => m.Send(It.IsAny<GetChartScoringLevelsQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, double>());
-        var settings = new Mock<IUiSettingsAccessor>();
-        settings.Setup(s => s.GetSelectedMix()).ReturnsAsync(MixEnum.Phoenix2);
-        Services.AddSingleton(settings.Object);
         Services.AddSingleton(_mediator.Object);
         Services.AddSingleton(Mock.Of<IAdminNotificationClient>());
         this.RenderInteractive();
@@ -78,8 +77,8 @@ public sealed class MixChangesPageTests : ComponentTestBase
     private IRenderedComponent<MixChanges> RenderPage()
     {
         return RenderComponent<MixChanges>(p => p
-            .Add(c => c.FromSlug, "phoenix")
-            .Add(c => c.ToSlug, "phoenix-2"));
+            .Add(c => c.From, MixEnum.Phoenix)
+            .Add(c => c.To, MixEnum.Phoenix2));
     }
 
     [Fact]
@@ -229,14 +228,54 @@ public sealed class MixChangesPageTests : ComponentTestBase
 
     [Fact]
     [Trait("Verifies", "MIXDIFF-004")]
+    [Trait("Verifies", "MIXDIFF-016")]
+    public async Task NothingShowsUntilTheTabsAndTheSongLookupHaveTheirData()
+    {
+        SetupIoliteSky();
+        var moved = Make(_moved, "Iolite Sky", ChartType.Double, 20, MixEnum.Phoenix);
+        var diff = new TaskCompletionSource<MixDiffRecord>();
+        _mediator.Setup(m => m.Send(It.IsAny<GetMixDiffQuery>(), It.IsAny<CancellationToken>())).Returns(diff.Task);
+
+        var page = RenderPage();
+        Assert.Equal(string.Empty, page.Markup.Trim());
+
+        diff.SetResult(new MixDiffRecord(MixEnum.Phoenix, MixEnum.Phoenix2,
+            new[] { new MixDiffMoveRecord(moved, moved with { Level = 21, Mix = MixEnum.Phoenix2 }) },
+            Array.Empty<MixDiffSongRecord>(), Array.Empty<MixDiffSongRecord>(),
+            Array.Empty<Chart>(), Array.Empty<Chart>(), Array.Empty<MixDiffMoveRecord>()));
+        await page.InvokeAsync(() => Task.CompletedTask);
+
+        page.WaitForAssertion(() =>
+        {
+            Assert.Single(page.FindAll("[data-island-ready] .mc-tabs"));
+            Assert.Single(page.FindComponent<SongSelector>().Instance.Songs);
+        });
+    }
+
+    [Fact]
+    [Trait("Verifies", "MIXDIFF-003")]
+    public async Task SwappingLoadsTheOtherDirectionAsANewPage()
+    {
+        SetupIoliteSky();
+
+        var page = RenderPage();
+        await page.Find("button[aria-label='Swap direction']").ClickAsync(new MouseEventArgs());
+
+        var opened = Assert.Single(Services.GetRequiredService<FakeNavigationManager>().History);
+        Assert.Equal("/MixChanges/phoenix-2/phoenix", opened.Uri);
+        Assert.True(opened.Options.ForceLoad);
+    }
+
+    [Fact]
+    [Trait("Verifies", "MIXDIFF-004")]
     public void ComparingAMixWithItselfSaysSoInsteadOfRenderingAnEmptyBoard()
     {
         Catalog(MixEnum.Phoenix2);
         Diff(MixDiffRecord.Empty(MixEnum.Phoenix2, MixEnum.Phoenix2));
 
         var page = RenderComponent<MixChanges>(p => p
-            .Add(c => c.FromSlug, "phoenix-2")
-            .Add(c => c.ToSlug, "phoenix-2"));
+            .Add(c => c.From, MixEnum.Phoenix2)
+            .Add(c => c.To, MixEnum.Phoenix2));
 
         Assert.Contains("Pick two different mixes.", page.Find(".mc-empty").TextContent);
     }
