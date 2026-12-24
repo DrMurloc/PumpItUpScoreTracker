@@ -169,9 +169,11 @@ public static class ProofWords
                 One(L["Holds {0}. {1} of players do."], Title(p.Title), Percent(p.Players, 1))),
             AchievementProof.TheWholeSongAndDance p => (new Sentence(L["The Whole Song and Dance"]),
                 On(recap, p.ChartOfTheSongId, song => One(L["All {0} charts of {1}."], Few(p.Charts), SongOf(song)))),
-            AchievementProof.IPlayed1948D29 => (new Sentence(L["I Played 1948 D29 and All I Got Was This Lousy Badge"]),
+            AchievementProof.IPlayed1948D29AndAllIGotWasThisLousyBadge => (
+                new Sentence(L["I Played 1948 D29 and All I Got Was This Lousy Badge"]),
                 One(L["Pressed start on 1948 D29."])),
-            AchievementProof.YouKnowPumpItUpDoesntDoLamps p => (new Sentence(L["You Know Pump It Up Doesn't Do Lamps, Right?"]),
+            AchievementProof.YouKnowPumpItUpDoesntDoLampsRight p => (
+                new Sentence(L["You Know Pump It Up Doesn't Do Lamps, Right?"]),
                 One(L["Every {0} there is: {1} of {2}."], Level(p.Type, p.Level), p.Passed, p.Charts)),
             AchievementProof.NoArrowLeftBehind p => (new Sentence(L["No Arrow Left Behind"]),
                 On(recap, p.ChartId, chart => One(L["{0}: {1} Bads, not one Miss."], chart, p.Bads))),

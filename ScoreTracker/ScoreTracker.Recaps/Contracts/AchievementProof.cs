@@ -41,9 +41,9 @@ public abstract record AchievementProof : Proof
 
     public sealed record TheWholeSongAndDance(int Charts, Guid ChartOfTheSongId) : AchievementProof;
 
-    public sealed record IPlayed1948D29 : AchievementProof;
+    public sealed record IPlayed1948D29AndAllIGotWasThisLousyBadge : AchievementProof;
 
-    public sealed record YouKnowPumpItUpDoesntDoLamps(ChartType Type, int Level, int Passed, int Charts)
+    public sealed record YouKnowPumpItUpDoesntDoLampsRight(ChartType Type, int Level, int Passed, int Charts)
         : AchievementProof;
 
     public sealed record NoArrowLeftBehind(Guid ChartId, int Bads) : AchievementProof;

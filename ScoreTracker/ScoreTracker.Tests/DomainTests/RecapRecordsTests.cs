@@ -68,6 +68,16 @@ public sealed class RecapRecordsTests
     }
 
     [Fact]
+    public void AnAchievementOnACardIsCalledWhatTheAchievementIsCalled()
+    {
+        var proofs = typeof(AchievementProof).GetNestedTypes().Where(type => type.IsSubclassOf(typeof(AchievementProof)))
+            .Select(type => type.Name).ToArray();
+
+        Assert.Equal(30, proofs.Length);
+        Assert.Empty(proofs.Except(Enum.GetNames<Achievement2026>()));
+    }
+
+    [Fact]
     public void EveryKindOfYearHasItsStory()
     {
         var kinds = typeof(WhatHappened).GetNestedTypes().Select(type => ((WhatHappened)Made(type)).Kind);
