@@ -4232,6 +4232,29 @@ namespace ScoreTracker.Data.Migrations
                     b.ToTable("BestAttempt", "scores");
                 });
 
+            modelBuilder.Entity("ScoreTracker.ScoreLedger.Infrastructure.Entities.LedgerCountEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CountedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Days")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("LegacyAttempts")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("PhoenixRecords")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("LedgerCount", "scores");
+                });
+
             modelBuilder.Entity("ScoreTracker.ScoreLedger.Infrastructure.Entities.LimboChartEntity", b =>
                 {
                     b.Property<Guid>("MixId")

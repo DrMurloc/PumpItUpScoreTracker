@@ -11757,14 +11757,19 @@ a.cmp-tile:hover { background: color-mix(in srgb, var(--mix-surface-muted) 82%, 
     gap: 18px;
 }
 
-.mc-head {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
+.mc-live {
+    display: contents;
+}
+
+.mc:has([data-island-ready]) .mc-lists:not([data-reading]),
+.mc:has(.mc-lists[data-reading]) .mc-live {
+    display: none;
 }
 
 .mc-title {
+    margin: 0;
     font-family: var(--font-display);
+    font-size: 2.125rem;
     font-weight: 700;
     line-height: 1;
     letter-spacing: .01em;
@@ -11773,7 +11778,10 @@ a.cmp-tile:hover { background: color-mix(in srgb, var(--mix-surface-muted) 82%, 
 .mc-sub {
     color: var(--mix-ink-muted);
     max-width: 52ch;
-    margin-top: 5px;
+    margin: 5px 0 0;
+    font-size: .875rem;
+    line-height: 1.43;
+    letter-spacing: .01071em;
 }
 
 .mc-mixpair {
@@ -11781,6 +11789,7 @@ a.cmp-tile:hover { background: color-mix(in srgb, var(--mix-surface-muted) 82%, 
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
+    margin-top: -4px;
 }
 
 .mc-mixsel {
@@ -12296,12 +12305,86 @@ a.cmp-tile:hover { background: color-mix(in srgb, var(--mix-surface-muted) 82%, 
     border-radius: 5px;
 }
 
+.mc-lists {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+    font-size: .875rem;
+    line-height: 1.43;
+    letter-spacing: .01071em;
+}
+
+.mc-lists ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.mc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.mc-list-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.4rem;
+    line-height: 1.1;
+}
+
+.mc-lists .mc-fhead {
+    margin: 0;
+    position: static;
+}
+
+.mc-lists .mc-loose-title {
+    margin-bottom: -8px;
+}
+
+.mc-lists .mc-name {
+    white-space: normal;
+}
+
+.mc-song,
+.mc-song:hover {
+    cursor: default;
+    box-shadow: none;
+}
+
+.mc-song:hover .mc-name {
+    color: inherit;
+}
+
+.mc-song .mc-name {
+    flex: 1 1 40%;
+}
+
+.mc-song .mc-tail {
+    flex: 0 1 60%;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
 @media (min-width: 820px) {
-    .mc-head {
-        flex-direction: row;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 24px;
+    .mc {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: 24px;
+    }
+
+    .mc-lists,
+    .mc-live > * {
+        grid-column: 1 / -1;
+        min-width: 0;
+    }
+
+    .mc-live > .mc-mixpair {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: end;
+        margin-top: 0;
     }
 }
 

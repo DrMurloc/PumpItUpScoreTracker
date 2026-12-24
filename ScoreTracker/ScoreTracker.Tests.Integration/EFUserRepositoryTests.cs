@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.Data.Repositories;
 using ScoreTracker.Domain.Models;
@@ -18,6 +19,29 @@ public sealed class EFUserRepositoryTests : IAsyncLifetime
     {
         _fixture = fixture;
         _seed = new TestDataSeeder(_fixture.DbContextFactory);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SUPPL-006")]
+    public async Task OnlyPublicAccountsWithAGameTagAreReadForTheRollUp()
+    {
+        var tagged = await Account("MURLOC#1", true);
+        await Account("SECRET#1", false);
+        await Account("  ", true);
+        await Account(null, true);
+
+        var users = await new EFUserRepository(_fixture.DbContextFactory, new MemoryCache(new MemoryCacheOptions()))
+            .GetPublicUsersWithGameTag();
+
+        Assert.Equal(tagged, Assert.Single(users).Id);
+
+        async Task<Guid> Account(string? tag, bool isPublic)
+        {
+            var id = await _seed.SeedUserAsync(isPublic: isPublic);
+            await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
+            await database.User.Where(u => u.Id == id).ExecuteUpdateAsync(u => u.SetProperty(x => x.GameTag, tag));
+            return id;
+        }
     }
 
     public Task InitializeAsync() => _fixture.ResetAsync();

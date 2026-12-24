@@ -6,7 +6,7 @@ namespace ScoreTracker.ScoreLedger.Infrastructure.Entities;
 [Index(nameof(UserId), nameof(ChartId), nameof(OccurredAt))]
 [Index(nameof(UserId), nameof(MixId), nameof(OccurredAt))]
 [Index(nameof(UserId), nameof(MixId), nameof(ChartId), nameof(OccurredAt), IsUnique = true)]
-internal sealed class ScoreEventJournalEntity
+internal sealed class ScoreEventJournalEntity : IJudgedRow
 {
     [Key] public Guid Id { get; set; }
 

@@ -121,24 +121,30 @@
 
     <div class="hero-stats">
         <div class="stat-row">
-            <div class="stat"><div class="n">@Model.Ledger.TotalRecords.ToString("N0")</div><div class="l">@L["Scores tracked"]</div></div>
+            @if (Model.Ledger != null)
+            {
+                <div class="stat"><div class="n">@Model.Ledger.TotalRecords.ToString("N0")</div><div class="l">@L["Scores tracked"]</div></div>
+            }
             <div class="stat"><div class="n">@Model.Playerbase.Players.ToString("N0")</div><div class="l">@L["Players"]</div></div>
             <div class="stat"><div class="n">@Model.Playerbase.Countries.ToString("N0")</div><div class="l">@L["Countries"]</div></div>
             <div class="stat"><div class="n">@Model.CommunityCount.ToString("N0")</div><div class="l">@L["Communities"]</div></div>
         </div>
-        <div class="pulse">
-            <div class="bars" aria-hidden="true">
-                @foreach (var day in Model.Ledger.DailyVolumes)
-                {
-                    var pct = Math.Min(day.Count, Model.PulseCap) * 100.0 / Model.PulseCap;
-                    <i style="height:@(pct.ToString("0", CultureInfo.InvariantCulture))%"></i>
-                }
+        @if (Model.Ledger != null)
+        {
+            <div class="pulse">
+                <div class="bars" aria-hidden="true">
+                    @foreach (var day in Model.Ledger.DailyVolumes)
+                    {
+                        var pct = Math.Min(day.Count, Model.PulseCap) * 100.0 / Model.PulseCap;
+                        <i style="height:@(pct.ToString("0", CultureInfo.InvariantCulture))%"></i>
+                    }
+                </div>
+                <div class="cap">
+                    <span>@L["Scores recorded, last {0} days", Model.Ledger.DailyVolumes.Count]</span>
+                    <b>@Model.Ledger.DailyVolumes.Sum(v => (long)v.Count).ToString("N0")</b>
+                </div>
             </div>
-            <div class="cap">
-                <span>@L["Scores recorded, last {0} days", Model.Ledger.DailyVolumes.Count]</span>
-                <b>@Model.Ledger.DailyVolumes.Sum(v => (long)v.Count).ToString("N0")</b>
-            </div>
-        </div>
+        }
     </div>
 </section>
 
@@ -153,7 +159,10 @@
             <h3>
                 <img class="bubble" src="https://piuimages.arroweclip.se/difficulty/Phoenix/s@(FrontDoorModel.ShowcaseLevel).png" alt="S@(FrontDoorModel.ShowcaseLevel)" height="30" loading="lazy" />
                 @L["Tier lists, backed by data"]
-                <span class="tag">@L["From {0} scores", Model.ScoreBasisShort]</span>
+                @if (Model.Ledger != null)
+                {
+                    <span class="tag">@L["From {0} scores", FrontDoorModel.ScoreBasisShort(Model.Ledger.TotalRecords)]</span>
+                }
             </h3>
             <p class="blurb">@L["Difficulty bands computed from the community's real pass and score data — recalculated as scores come in, not argued into a wiki."]</p>
             @foreach (var band in Model.TierBands)

@@ -237,6 +237,16 @@ public sealed class EFUserRepository : IUserRepository, IUserReader
     }
 
 
+    public async Task<IReadOnlyList<User>> GetPublicUsersWithGameTag(CancellationToken cancellationToken = default)
+    {
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        return await database.User.Where(u => u.IsPublic && u.GameTag != null && u.GameTag.Trim() != "")
+            .Select(u => new User(u.Id, u.Name, u.IsPublic, u.GameTag, new Uri(u.ProfileImage), u.CountryName,
+                u.IsContentLocked, u.ClaimsInvalidatedAt,
+                u.ImportedProfileImage == null ? null : new Uri(u.ImportedProfileImage), u.AvatarIsPinned))
+            .ToArrayAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<User>> GetUsersByGameTags(IReadOnlyCollection<string> gameTags,
         CancellationToken cancellationToken = default)
     {

@@ -59,7 +59,7 @@ public interface IScoreReader
         IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<(Guid UserId, DateTimeOffset LastRecordedAt)>> GetVerifiedRecordActivity(MixEnum mix,
-        CancellationToken cancellationToken = default);
+        IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken = default);
 
     Task<int> GetPlayDayCount(MixEnum mix, Guid userId, CancellationToken cancellationToken = default);
 

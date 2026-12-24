@@ -481,6 +481,33 @@ public sealed class LeaderboardSweepSagaTests
 
     [Fact]
     [Trait("Verifies", "SWEEP-016")]
+    public async Task AFinishPressedWhileTheRunStillWorksOutItsWeekWaitsAndDoesNothing()
+    {
+        var f = Arrange();
+        var isWorking = new TaskCompletionSource();
+        var letItSeal = new TaskCompletionSource();
+        f.Snapshots.Setup(s => s.GetUnfinishedRuns(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<SnapshotRun>());
+        f.Snapshots.Setup(s => s.Seal(SnapshotId, It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()))
+            .Returns(async () =>
+            {
+                isWorking.SetResult();
+                await letItSeal.Task;
+            });
+
+        var run = f.Saga.Consume(Context());
+        await isWorking.Task;
+        var press = f.Saga.Consume(FinishContext());
+        f.Snapshots.Verify(s => s.GetUnfinishedRuns(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()), Times.Never);
+        letItSeal.SetResult();
+        await Task.WhenAll(run, press);
+
+        f.Snapshots.Verify(s => s.Seal(SnapshotId, It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()),
+            Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SWEEP-016")]
     public async Task AFinishThatFailsLeavesTheRunUnsealedWithTheNewError()
     {
         var f = ArrangeFinish(FailedRun());

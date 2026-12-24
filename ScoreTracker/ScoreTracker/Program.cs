@@ -376,6 +376,7 @@ var recurringJobs = new (string Id, System.Linq.Expressions.Expression<Func<Recu
     ("update-weekly-charts",             r => r.PublishUpdateWeeklyCharts(),              "0 5 * * *"),
     ("rotate-daily-step",                r => r.PublishRotateDailyStep(),                 "0 5 * * *"),
     ("rebuild-leaderboards",             r => r.PublishRebuildLeaderboards(),             "20 5 * * *"),
+    ("count-scores",                     r => r.PublishCountScores(),                     "10 */6 * * *"),
     ("process-pass-tier-list",           r => r.PublishProcessPassTierList(),             "30 9 * * *"),
     ("process-pumbility-tier-list",      r => r.PublishProcessPumbilityTierList(),        "30 10 * * *"),
     ("calculate-chart-letter-difficulties", r => r.PublishCalculateChartLetterDifficulties(), "0 10 * * *"),
@@ -383,6 +384,7 @@ var recurringJobs = new (string Id, System.Linq.Expressions.Expression<Func<Recu
     ("rebuild-chart-pumbility-presence", r => r.PublishRebuildChartPresence(),            "30 12 * * *"),
 
     ("start-phoenix2-leaderboard-import", r => r.PublishStartPhoenix2LeaderboardImport(),  "30 16 * * 0"),
+    ("finish-supplemented-roll-up",      r => r.PublishFinishSupplementedRollUp(),        "50 * * * *"),
     ("rebuild-hardmode-charts",          r => r.PublishRebuildHardmodeCharts(),           "0 18 * * 0"),
     ("try-schedule-mom",                 r => r.PublishTryScheduleMoM(),                  "0 11 * * *"),
     ("roll-season",                      r => r.PublishRollSeason(),                      "15 11 * * *"),

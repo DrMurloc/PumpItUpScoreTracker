@@ -112,8 +112,8 @@ public sealed class SupplementedPlacementTests : IAsyncLifetime
         var snapshots = Snapshots();
         var ct = CancellationToken.None;
 
-        await snapshots.DeleteSupplementedPlacements(s.SnapshotId, ct);
-        await snapshots.WritePlacements(s.SnapshotId,
+        await snapshots.ReplaceSupplemented(s.SnapshotId,
+            await snapshots.GetPlacements(s.SnapshotId, PlacementScope.IncludingSupplemented, ct),
             new[] { new PlacementRow(s.Board.Id, s.Ours.Id, 2, 975_000, true) }, ct);
 
         var rows = await snapshots.GetPlacements(s.SnapshotId, PlacementScope.IncludingSupplemented, ct);
@@ -200,15 +200,16 @@ public sealed class SupplementedPlacementTests : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "SUPPL-010")]
-    public async Task AnySupplementedAnswersTheBaselineQuestion()
+    public async Task OnlyAnotherSealedWeekOfTheMixAnswersTheBaselineQuestion()
     {
         var ct = CancellationToken.None;
         var snapshots = Snapshots();
-        Assert.False(await snapshots.AnySupplemented(MixEnum.Phoenix2, ct));
-
         var s = await SeedBothReadings();
-        Assert.True(await snapshots.AnySupplemented(MixEnum.Phoenix2, ct));
-        Assert.False(await snapshots.AnySupplemented(MixEnum.Phoenix, ct));
+        var next = await snapshots.CreateRun(MixEnum.Phoenix2, false, Week1.AddDays(7), ct);
+
+        Assert.False(await snapshots.AnySupplementedBefore(MixEnum.Phoenix2, s.SnapshotId, ct));
+        Assert.True(await snapshots.AnySupplementedBefore(MixEnum.Phoenix2, next, ct));
+        Assert.False(await snapshots.AnySupplementedBefore(MixEnum.Phoenix, next, ct));
 
         var (players, rows) = await snapshots.CountSupplemented(s.SnapshotId, ct);
         Assert.Equal(1, players);

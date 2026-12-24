@@ -127,26 +127,26 @@ copy the head was read from.
 - **WHEN** that visitor's request for the chart's page is answered
 - **THEN** the head names the chart at D21, read from Phoenix 2
 
-### Requirement: SEO-006 A chart page's description carries the chart's numbers
-A chart page's description MUST be the parts below, in this order, written in English in every language, for the
-mix the head was read from (see SEO-005): its count of tracked scores grouped in thousands the way the page's language
-writes numbers (see LANG-010), its pass rate written as CSTATS-001 writes it, and its rerate read against the chart's
-level on the mix just before that one among the mixes that carry the chart, in the order of its levels across mixes
-(see CSTATS-016).
+### Requirement: SEO-006 A chart page's description leads with the chart's numbers
+A chart page's description MUST be the parts below, in this order, a space between them, written in English in every
+language, for the mix the head was read from (see SEO-005): its BPM and note count written as the fact tiles write them
+(see CPAGE-010), its pass rate written as CSTATS-001 writes it, its count of tracked scores grouped in thousands the way
+the page's language writes numbers (see LANG-010), and its rerate read against the chart's level on the mix just before
+that one among the mixes that carry the chart, in the order of its levels across mixes (see CSTATS-016).
 
 | Part | Text | When |
 |---|---|---|
-| 1 | "Statistics and leaderboards for {song} {difficulty} by {artist}." | always, {difficulty} as SEO-005 writes it |
-| 2 | " Rerated from {type}{level} in {mix}." - the chart's type letters, its level on that earlier mix, and that mix | the chart's level differs from its level on the mix just before |
-| 3 | " {n} scores tracked, {p}% pass rate.", "score" when {n} is 1 | the chart has at least one tracked score on the mix |
-| 4 | " Difficulty verdict, skill breakdown, and the full leaderboard on PIU Scores." | always |
+| 1 | those of "{bpm} BPM", "{n} notes" and "{p}% pass rate over {s} scores" the chart has, in that order, a comma and a space between them and a full stop at the end; "score" when {s} is 1 | the song has a BPM, the chart's note count is above 0, or the chart has at least one tracked score on the mix |
+| 2 | "Rerated from {type}{level} in {mix}." - the chart's type letters, its level on that earlier mix, and that mix | the chart's level differs from its level on the mix just before |
+| 3 | "Difficulty, stats and leaderboard for {song} {difficulty} by {artist}." | always, {difficulty} as SEO-005 writes it |
 
 #### Scenario: a chart that moved twice
 - **GIVEN** a chart is D19 on XX, D21 on Phoenix and D22 on Phoenix 2, no other mix carries it, and on Phoenix 2 it has 1,204 tracked scores and a 71% pass rate
+- **AND** its song runs at 160 BPM and it has 924 notes on Phoenix 2
 - **AND** a visitor's mix in view is Phoenix 2 and their page is in English
 - **WHEN** that visitor's request for the chart's page is answered
-- **THEN** the description carries " Rerated from D21 in Phoenix." and not D19
-- **AND** " 1,204 scores tracked, 71% pass rate." follows that clause
+- **THEN** the description opens "160 BPM, 924 notes, 71% pass rate over 1,204 scores. Rerated from D21 in Phoenix."
+- **AND** it does not name D19
 
 #### Scenario: a chart Rise Arcade carries at Phoenix 2's level
 - **GIVEN** a chart is D20 on Phoenix and D21 on both Rise Arcade and Phoenix 2, and Rise does not carry it
@@ -155,9 +155,9 @@ level on the mix just before that one among the mixes that carry the chart, in t
 - **THEN** the description names no rerate
 
 #### Scenario: a chart nobody has scored
-- **GIVEN** a chart that has held its level on every mix and has no tracked scores
+- **GIVEN** a chart that has held its level on every mix, with a BPM of 140, no note count and no tracked scores
 - **WHEN** a crawler requests its page
-- **THEN** the description is the opening sentence followed straight by the closing one
+- **THEN** the description is "140 BPM." followed straight by the closing sentence
 
 ### Requirement: SEO-007 Mix Changes carries its pair's counts
 A Mix Changes head MUST be for the pair the path names, and on the bare `/MixChanges` for the pair MIXDIFF-002 gives.
@@ -294,7 +294,7 @@ CATALOG-001).
 | 5 | `/MarchOfMurlocs` and `/MarchOfMurlocs/Rules` |
 | 6 | `/MarchOfMurlocs/{season id}` for every season that is not live and has a board on Phoenix, the latest to start first |
 | 7 | `/TierLists/Single/{level}` for each of Phoenix's Singles folders, lowest level first, then `/TierLists/Double/{level}` for each of its Doubles folders |
-| 8 | `/MixChanges/{from}/{to}` for each mix and the one after it on the timeline, oldest pair first |
+| 8 | `/MixChanges/{from}/{to}` for each mix and the one after it on the timeline, oldest pair first, then `/MixChanges/phoenix/phoenix-2` |
 | 9 | `/ChartRandomizer` |
 | 10 | `/PhoenixCalculator/phoenix-2`, `/PhoenixCalculator/phoenix` |
 | 11 | `/PumbilityCalculator/phoenix-2`, `/PumbilityCalculator/phoenix` |
@@ -309,7 +309,7 @@ CATALOG-001).
 - **GIVEN** Rise Arcade and Rise sit between Phoenix and Phoenix 2 on the timeline
 - **WHEN** a crawler reads `sitemap.xml`
 - **THEN** it lists `https://example.com/MixChanges/phoenix/rise-arcade`, `https://example.com/MixChanges/rise-arcade/rise` and `https://example.com/MixChanges/rise/phoenix-2`
-- **AND** it does not list `https://example.com/MixChanges/phoenix/phoenix-2`
+- **AND** it lists `https://example.com/MixChanges/phoenix/phoenix-2` once, after them
 
 ### Requirement: SEO-015 The sitemap lists every chart once, at its canonical address
 The sitemap MUST list every chart in Phoenix's catalog at its Phoenix address, and every other chart at the address of

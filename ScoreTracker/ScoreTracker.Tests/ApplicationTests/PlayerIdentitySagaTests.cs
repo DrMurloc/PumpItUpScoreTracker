@@ -53,6 +53,68 @@ public sealed class PlayerIdentitySagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "RENAME-014")]
+    public async Task AMergeWaitsForTheOneBeforeItAndThenFindsTheTagSettled()
+    {
+        var (identity, saga) = Arrange(Pending);
+        var firstIsMoving = new TaskCompletionSource();
+        var letItFinish = new TaskCompletionSource();
+        identity.Setup(i => i.MergePlayers(11, 22, It.IsAny<CancellationToken>())).Returns(async () =>
+        {
+            firstIsMoving.SetResult();
+            await letItFinish.Task;
+            identity.Setup(i => i.GetProposal(Pending.Id, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(Pending with { Status = ProposalStatuses.Accepted });
+            return MergeOutcome.Merged;
+        });
+
+        var first = saga.Handle(new AcceptRenameProposalCommand(Pending.Id), CancellationToken.None);
+        await firstIsMoving.Task;
+        var second = saga.Handle(new AcceptRenameProposalCommand(Pending.Id), CancellationToken.None);
+        identity.Verify(i => i.GetProposal(Pending.Id, It.IsAny<CancellationToken>()), Times.Once);
+        letItFinish.SetResult();
+        await Task.WhenAll(first, second);
+
+        identity.Verify(i => i.MergePlayers(11, 22, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "RENAME-014")]
+    [Trait("Verifies", "SUPPL-013")]
+    public async Task AMergeWaitsForARollUpThatIsWorking()
+    {
+        var (identity, saga) = Arrange(Pending);
+        var rollUpIsDone = new TaskCompletionSource();
+        var rollUp = BoardHistoryGate.OneAtATime(() => rollUpIsDone.Task, CancellationToken.None);
+
+        var merge = saga.Handle(new AcceptRenameProposalCommand(Pending.Id), CancellationToken.None);
+        identity.VerifyNoOtherCalls();
+        rollUpIsDone.SetResult();
+        await Task.WhenAll(rollUp, merge);
+
+        identity.Verify(i => i.MergePlayers(11, 22, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "RENAME-014")]
+    public async Task AMergeThatFailsLeavesTheTagWaitingAndTheNextOneFree()
+    {
+        var (identity, saga) = Arrange(Pending);
+        identity.SetupSequence(i => i.MergePlayers(11, 22, It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new TimeoutException())
+            .ReturnsAsync(MergeOutcome.Merged);
+
+        await Assert.ThrowsAsync<TimeoutException>(() =>
+            saga.Handle(new AcceptRenameProposalCommand(Pending.Id), CancellationToken.None));
+        identity.Verify(i => i.SetProposalStatus(It.IsAny<int>(), It.IsAny<string>(),
+            It.IsAny<CancellationToken>()), Times.Never);
+
+        await saga.Handle(new AcceptRenameProposalCommand(Pending.Id), CancellationToken.None);
+        identity.Verify(i => i.SetProposalStatus(Pending.Id, ProposalStatuses.Accepted,
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
     [Trait("Verifies", "RENAME-010")]
     public async Task DismissAnnouncesNoRename()
     {

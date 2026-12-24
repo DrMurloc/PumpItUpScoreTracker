@@ -3559,6 +3559,9 @@
   <data name="filled in from {0}" xml:space="preserve">
     <value>{0}에서 가져옴</value>
   </data>
+  <data name="Filling in the max combos that are missing. Nothing is announced." xml:space="preserve">
+    <value>누락된 최대 콤보를 채웁니다. 아무것도 알리지 않습니다.</value>
+  </data>
   <data name="Filter" xml:space="preserve">
     <value>필터</value>
   </data>
@@ -8235,9 +8238,6 @@
   </data>
   <data name="Re-running step-chart enrichment from the archived corpus." xml:space="preserve">
 	  <value>보관된 코퍼스에서 채보 분석을 다시 실행합니다.</value>
-  </data>
-  <data name="Re-solving max combos from every judged score. Nothing is announced." xml:space="preserve">
-    <value>판정이 기록된 모든 점수에서 최대 콤보를 다시 계산합니다. 아무것도 알리지 않습니다.</value>
   </data>
   <data name="Re-solving what ended every judged stage break. Nothing is announced." xml:space="preserve">
     <value>판정이 기록된 모든 스테이지 브레이크의 원인을 다시 계산합니다. 아무것도 알리지 않습니다.</value>

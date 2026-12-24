@@ -261,9 +261,9 @@ table. Finishing it MUST remove whatever highlights its failed attempt wrote, th
 - **THEN** no run offers Finish run
 
 ### Requirement: SWEEP-016 Finishing is one at a time
-Only one finish MUST work at a time across the site; a request to finish MUST wait for the one before it, then do
-nothing unless its run is still the one SWEEP-015 offers. A finish that fails MUST leave the run unsealed, recording
-the new error in place of the old one.
+Only one finish MUST work at a time across the site, a run that works out its own week included (see SWEEP-003); a
+request to finish MUST wait for the one before it, then do nothing unless its run is still the one SWEEP-015 offers. A
+finish that fails MUST leave the run unsealed, recording the new error in place of the old one.
 
 #### Scenario: two presses on one run
 - **GIVEN** the maintainer chose Finish run on the run of 2026-11-15 in two windows at once
