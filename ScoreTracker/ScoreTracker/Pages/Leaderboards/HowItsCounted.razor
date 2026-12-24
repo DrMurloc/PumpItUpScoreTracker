@@ -61,8 +61,9 @@
                     }
                     @if (HasImports && Yours.FullImports > 0)
                     {
-                        @Tip(Icons.Material.Filled.HelpOutline,
-                            L["{0} of your imports arrived with all 50 plays new, so a few plays before them are probably missing.", Yours.FullImports.ToString("N0")])
+                        @Tip(Icons.Material.Filled.HelpOutline, Yours.FullImports == 1
+                            ? L["1 of your imports arrived with all 50 plays new, so a few plays before it are probably missing."]
+                            : L["{0} of your imports arrived with all 50 plays new, so a few plays before them are probably missing.", Yours.FullImports.ToString("N0")])
                     }
                     else if (!HasImports && Yours.Plays > 0)
                     {

@@ -293,7 +293,7 @@ isn't signed in MUST NOT see the section.
 
 | Mix | It says | And |
 |---|---|---|
-| with an official site | "Import at least once every 50 plays. PIUGAME only lists your last 50, so older ones are gone by the next import." with a link to Import Scores | "{n} of your imports arrived with all 50 plays new, so a few plays before them are probably missing.", when any did: an import that kept 50 or more judged plays of theirs made on or after 2026-07-17 |
+| with an official site | "Import at least once every 50 plays. PIUGAME only lists your last 50, so older ones are gone by the next import." with a link to Import Scores | "{n} of your imports arrived with all 50 plays new, so a few plays before them are probably missing.", "before it" when it was just one, when any did: an import that kept 50 or more judged plays of theirs made on or after 2026-07-17 |
 | Rise, Rise Arcade | "Keep the PIU Scores Watcher open while you play. It sends every play with its judgments." with a link to Community Tools | "Scores you type or upload count on every board, but they bring no plays, so they add nothing here." |
 
 #### Scenario: a full import

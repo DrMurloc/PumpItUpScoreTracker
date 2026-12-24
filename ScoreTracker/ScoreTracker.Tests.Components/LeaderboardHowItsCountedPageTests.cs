@@ -224,6 +224,16 @@ public sealed class LeaderboardHowItsCountedPageTests : LeaderboardNumbersTestBa
         Assert.Equal("/UploadPhoenixScores", cut.Find(".lb-tips a").GetAttribute("href"));
     }
 
+    [Fact]
+    [Trait("Verifies", "NUMBERS-014")]
+    public void OneFullImportIsSpokenOfAsOne()
+    {
+        SignIn();
+
+        Assert.Equal("1 of your imports arrived with all 50 plays new, so a few plays before it are probably missing.",
+            History(Open(yours: Yours(305, 209, fullImports: 1)))[^1]);
+    }
+
     [Theory]
     [InlineData(118, 118, new[] { "118 plays since your first Watcher play.", "118 with judgments" })]
     [InlineData(1, 1, new[] { "1 play since your first Watcher play.", "1 with judgments" })]
