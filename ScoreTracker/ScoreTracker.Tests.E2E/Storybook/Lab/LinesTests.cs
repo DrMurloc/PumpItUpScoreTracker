@@ -220,6 +220,26 @@ public sealed class LinesTests(StorybookFixture storybook) : LabTest(storybook)
         await Expect(rest).ToBeVisibleAsync();
     }
 
+    [Theory]
+    [InlineData(Engine.Chrome)]
+    [InlineData(Engine.Safari)]
+    public async Task ALineMakesRoomWhenItsWordsGetLonger(Engine engine)
+    {
+        await OpenAsync("LiveLines", engine);
+
+        await PressAsync("longer");
+
+        await Expect(Box("facts").Locator("dt")).ToHaveTextAsync("The number of your tool");
+        await Expect(Box("head").Locator(".no")).ToHaveTextAsync("1204");
+        Assert.Empty(await Page.EvaluateAsync<string[]>("""
+            () => {
+              const parts = [...document.querySelectorAll('#facts *, #head *')], sizes = () => parts.map(part => { const at = part.getBoundingClientRect(); return `${at.width.toFixed()} by ${at.height.toFixed()}`; });
+              const now = sizes(); document.body.style.display = 'none'; document.body.getBoundingClientRect(); document.body.style.display = '';
+              const afresh = sizes(); return parts.map((part, i) => now[i] === afresh[i] ? '' : `${now[i]}, and ${afresh[i]} drawn afresh: ${part.outerHTML}`).filter(Boolean);
+            }
+            """));
+    }
+
     private async Task ClipboardHasAsync(Engine engine, string words)
     {
         if (engine != Engine.Chrome) return;

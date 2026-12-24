@@ -13,7 +13,7 @@
   void document.fonts.ready.then(() => document.querySelectorAll(OPENS).forEach(measure));
 })();
 (() => {
-  const TIME = 'time[data-as]', MINUTE = 6e4, QUARTER = 15 * MINUTE, HOUR = 36e5, DAY = 864e5, WEEK = 7;
+  const TIME = 'time[data-as]', MINUTE = 6e4, QUARTER = 15 * MINUTE, HOUR = 36e5, DAY = 864e5, WEEK = 7, IN_KOREAN = { AM: '오전', PM: '오후' };
   const made = {}, intl = (kind, language, how) => made[`${kind} ${language} ${JSON.stringify(how)}`] ??= new Intl[kind](language, how), two = n => String(n).padStart(2, '0');
   const twelve = new Intl.DateTimeFormat([], { hour: 'numeric' }).resolvedOptions().hour12;
   const startsWithZero = language => intl('DateTimeFormat', language, { timeStyle: 'short', timeZone: 'UTC' }).format(5 * HOUR)[0] === '0';
@@ -23,7 +23,8 @@
     const from = Date.parse(at), to = until ? Date.parse(until) : from, now = Date.now(); if (Number.isNaN(from)) return null;
     const english = language.startsWith('en'), code = english ? 'en-GB' : language, own = as === 'day' ? 'UTC' : zone;
     const asTheSiteDoes = text => text.replace(/\bhrs?\b\.?/, 'h').replace(/\bmins?\b\.?/, 'min').replace(/\bSept\b/g, 'Sep').split('–').map(part => part.trim()).join(' to ');
-    const tidy = text => (english ? asTheSiteDoes(text) : text).split(/(\s(?:to|–|~)\s)/).map((part, i) => i % 2 ? part : part.replace(/ /g, '\u00a0')).join('');
+    const allKorean = text => text.replace(/\b[AP]M\b/g, half => IN_KOREAN[half]);
+    const tidy = text => (english ? asTheSiteDoes(text) : language.startsWith('ko') ? allKorean(text) : text).split(/(\s(?:to|–|~)\s)/).map((part, i) => i % 2 ? part : part.replace(/ /g, '\u00a0')).join('');
     const date = how => { const written = intl('DateTimeFormat', code, { timeZone: own, ...how }); return tidy(until ? written.formatRange(from, to) : written.format(from)).replace(/\u00a0((?:오[전후]\u00a0)?\d{1,2}:\d{2})/, ' $1'); };
     const ago = (n, unit) => tidy(intl('RelativeTimeFormat', code, { numeric: 'auto', style: 'short' }).format(-n, unit));
     const still = (n, unit) => tidy(words.replace('{0}', unit ? intl('NumberFormat', code, { style: 'unit', unit, unitDisplay: unit === 'day' ? 'long' : 'short' }).format(n) : n));

@@ -19,9 +19,9 @@
 .pg-count .piu-time{font:600 var(--type-title)/1.2 var(--font-display)}
 .pg-where>li{align-items:baseline}
 .pg-where small{margin-inline-start:.5rem;font:500 var(--type-dense)/1.25 var(--font-display)}
-.pg-where .at{display:grid;grid-template-columns:auto 7.5rem;gap:1rem;align-items:baseline;text-align:end}
-.pg-where .at>.piu-time:last-child{color:var(--mix-ink-muted);font-size:var(--type-dense)}
-@@container stage (max-width:36rem){.pg-where .at{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 1rem;width:100%;text-align:start}}
+.pg-where .at{display:flex;gap:1rem;align-items:baseline;text-align:end}
+.pg-where .at>.piu-time:last-child{flex:none;width:7.5rem;color:var(--mix-ink-muted);font-size:var(--type-dense)}
+@@container stage (max-width:36rem){.pg-where .at{flex-wrap:wrap;justify-content:space-between;gap:0 1rem;width:100%;text-align:start}.pg-where .at>.piu-time:last-child{width:auto}}
 .pg-page{display:grid;gap:1rem;padding:1rem}
 </style>
 

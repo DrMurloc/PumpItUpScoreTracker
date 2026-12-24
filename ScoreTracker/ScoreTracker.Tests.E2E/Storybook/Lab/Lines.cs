@@ -14,6 +14,7 @@ public sealed class Lines : ComponentBase, IDisposable
     private int _ticks;
     private int _asked;
     private int _total = 17701;
+    private bool _longer;
     private DateTimeOffset _at = Played;
 
     protected override void OnAfterRender(bool firstRender)
@@ -38,7 +39,9 @@ public sealed class Lines : ComponentBase, IDisposable
         builder.AddContent(8, Draw.Part<HeroNumber>(("Label", "PUMBILITY"), ("Value", FormattableString.Invariant($"{_total:N0}.55")), ("id", "total")));
         builder.AddContent(9, Press("import", "Import scores", () => _total += 1036));
         builder.AddContent(10, Draw.Part<CodeBlock>(("Label", "Your token"), ("Text", Secret), ("Secret", true), ("id", "token")));
-        builder.AddContent(11, Draw.Part<FactRows>(("Items", new Fact[] { new("Tool ID", "7c41e0aa") { Copy = "7c41e0aa" } }), ("id", "facts")));
+        builder.AddContent(11, Draw.Part<FactRows>(("Items", new Fact[] { new(_longer ? "The number of your tool" : "Tool ID", "7c41e0aa") { Copy = "7c41e0aa" } }), ("id", "facts")));
+        builder.AddContent(12, Draw.Part<SectionHead>(("Title", "The session"), ("Number", _longer ? "1204" : "1"), ("id", "head")));
+        builder.AddContent(13, Press("longer", "Longer words", () => _longer = true));
     }
 
     private void Tick()
