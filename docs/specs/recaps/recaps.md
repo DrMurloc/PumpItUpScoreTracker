@@ -141,7 +141,7 @@ anybody else's from the next time theirs is worked out.
 - **THEN** they have no 2026 recap
 
 ### Requirement: DECK-010 A second account on the same card counts in nobody else's recap
-Two accounts MUST be read as one player's when five or more of their dated plays on Phoenix 2 are the same: the same
+Two accounts MUST be read as one player's when ten or more of their dated plays on Phoenix 2 are the same: the same
 chart, moment, score and Perfects. Where one of the two plays has no judgments, the same score MUST be enough. A
 Perfect Game MUST NOT count here, because friends who play together can both have one on the same song. The one with
 fewer plays MUST get a recap of its own like any other, and MUST NOT be counted, compared with or named in anybody

@@ -4,7 +4,7 @@ namespace ScoreTracker.Recaps.Domain;
 
 internal static class SecondAccounts
 {
-    private const int SharedPlaysOfOneCard = 5;
+    private const int SharedPlaysOfOneCard = 10;
 
     public static IReadOnlyDictionary<Guid, Guid> Among(IReadOnlyDictionary<Guid, PlayerScores> everybody)
     {

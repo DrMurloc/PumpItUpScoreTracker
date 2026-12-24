@@ -419,7 +419,7 @@ public sealed class RebuildRecapsTests
     public async Task ASecondAccountGetsARecapOfItsOwnAndIsCountedInNobodyElses()
     {
         var second = Guid.NewGuid();
-        for (var i = 0; i < 5; i++)
+        for (var i = 0; i < 10; i++)
             foreach (var userId in new[] { PlayerOne, second })
                 _plays.Add(new PlayBuilder().By(userId).On(_chart).Judged().At(Played.AddDays(7).AddMinutes(4 * i)));
         _plays.Add(new PlayBuilder().By(PlayerTwo).On(_chart).Scoring(990_000).At(Played.AddDays(8)));
@@ -456,9 +456,9 @@ public sealed class RebuildRecapsTests
     public async Task WhoHoldsAnAchievementIsSavedWithWhatTheyDidAndCountedAndASecondAccountIsNot()
     {
         var second = Guid.NewGuid();
-        for (var i = 0; i < 6; i++)
+        for (var i = 0; i < 11; i++)
             foreach (var userId in new[] { PlayerOne, second })
-                _plays.Add(new PlayBuilder().By(userId).On(_chart).Scoring(i < 5 ? 950_000 : 1_000_000).Judged()
+                _plays.Add(new PlayBuilder().By(userId).On(_chart).Scoring(i < 10 ? 950_000 : 1_000_000).Judged()
                     .At(Played.AddDays(7).AddMinutes(4 * i)));
 
         await WorkEverybodyOut();

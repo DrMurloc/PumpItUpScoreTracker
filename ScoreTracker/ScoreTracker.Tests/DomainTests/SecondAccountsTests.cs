@@ -46,8 +46,8 @@ public sealed class SecondAccountsTests
     [Trait("Verifies", "DECK-010")]
     public void TheOneWithFewerPlaysIsTheSecondAccount()
     {
-        Assert.Equal(new KeyValuePair<Guid, Guid>(New, Old), Assert.Single(Among(Plays(9), Plays(5))));
-        Assert.Equal(new KeyValuePair<Guid, Guid>(Old, New), Assert.Single(Among(Plays(5), Plays(9))));
+        Assert.Equal(new KeyValuePair<Guid, Guid>(New, Old), Assert.Single(Among(Plays(14), Plays(10))));
+        Assert.Equal(new KeyValuePair<Guid, Guid>(Old, New), Assert.Single(Among(Plays(10), Plays(14))));
     }
 
     [Fact]
@@ -58,8 +58,8 @@ public sealed class SecondAccountsTests
 
         var second = SecondAccounts.Among(new Dictionary<Guid, PlayerScores>
         {
-            [oldest] = On(MixEnum.Phoenix2, Plays(5)), [Old] = On(MixEnum.Phoenix2, Plays(7)),
-            [New] = On(MixEnum.Phoenix2, Plays(9))
+            [oldest] = On(MixEnum.Phoenix2, Plays(10)), [Old] = On(MixEnum.Phoenix2, Plays(12)),
+            [New] = On(MixEnum.Phoenix2, Plays(14))
         });
 
         Assert.Equal(new Dictionary<Guid, Guid> { [oldest] = New, [Old] = New }, second);
@@ -67,17 +67,17 @@ public sealed class SecondAccountsTests
 
     [Fact]
     [Trait("Verifies", "DECK-010")]
-    public void FourSharedPlaysAreNotEnough()
+    public void NineSharedPlaysAreNotEnough()
     {
-        Assert.Empty(Among(Plays(9), Plays(4)));
+        Assert.Empty(Among(Plays(14), Plays(9)));
     }
 
     [Fact]
     [Trait("Verifies", "DECK-010")]
     public void TheSameChartAndMomentWithAnotherScoreOrOtherPerfectsIsSomebodyElse()
     {
-        Assert.Empty(Among(Plays(9), Enumerable.Range(0, 5).Select(i => APlay(3 * i, score: 940_000))));
-        Assert.Empty(Among(Plays(9), Enumerable.Range(0, 5).Select(i => APlay(3 * i, perfects: 899))));
+        Assert.Empty(Among(Plays(14), Enumerable.Range(0, 10).Select(i => APlay(3 * i, score: 940_000))));
+        Assert.Empty(Among(Plays(14), Enumerable.Range(0, 10).Select(i => APlay(3 * i, perfects: 899))));
     }
 
     [Theory]
@@ -98,8 +98,8 @@ public sealed class SecondAccountsTests
     [InlineData(null, false)]
     public void WhereOneCopyHasNoJudgmentsTheSameScoreIsEnough(int? score, bool areOnePerson)
     {
-        var judged = Enumerable.Range(0, 9).Select(i => APlay(3 * i, score == null ? null : 950_000));
-        var unjudged = Enumerable.Range(0, 5).Select(i => APlay(3 * i, score, perfects: null)).ToArray();
+        var judged = Enumerable.Range(0, 14).Select(i => APlay(3 * i, score == null ? null : 950_000));
+        var unjudged = Enumerable.Range(0, 10).Select(i => APlay(3 * i, score, perfects: null)).ToArray();
 
         Assert.Equal(areOnePerson, Among(judged, unjudged).Any());
         Assert.Equal(areOnePerson, Among(unjudged, judged).Any());
@@ -109,8 +109,8 @@ public sealed class SecondAccountsTests
     [Trait("Verifies", "DECK-010")]
     public void StageBreaksAreComparedToo()
     {
-        var stageBreaks = Enumerable.Range(0, 5).Select(i => APlay(3 * i, score: null)).ToArray();
-        var others = Enumerable.Range(0, 5).Select(i => APlay(3 * i, score: null, perfects: 700));
+        var stageBreaks = Enumerable.Range(0, 10).Select(i => APlay(3 * i, score: null)).ToArray();
+        var others = Enumerable.Range(0, 10).Select(i => APlay(3 * i, score: null, perfects: 700));
 
         Assert.Single(Among(stageBreaks.Append(APlay(60)), stageBreaks));
         Assert.Empty(Among(stageBreaks.Append(APlay(60)), others));
@@ -120,9 +120,9 @@ public sealed class SecondAccountsTests
     [Trait("Verifies", "DECK-010")]
     public void PlaysWithoutADateAndPlaysOnAnotherMixSayNothing()
     {
-        var undated = Enumerable.Range(0, 9).Select(i => APlay(3 * i, hasADate: false)).ToArray();
+        var undated = Enumerable.Range(0, 14).Select(i => APlay(3 * i, hasADate: false)).ToArray();
 
         Assert.Empty(Among(undated, undated));
-        Assert.Empty(Among(Plays(9), Plays(9), MixEnum.Phoenix));
+        Assert.Empty(Among(Plays(14), Plays(14), MixEnum.Phoenix));
     }
 }
