@@ -1,0 +1,24 @@
+<Limb Along="Of.Trunk" Width="Of.TrunkWidth" Class="t" />
+@for (var i = 0; i < Of.Legs.Count; i++)
+{
+    <Limb Along="Of.Legs[i]" Width="4.2" Class="@($"l{i}")" />
+}
+@for (var i = 0; i < Of.Arms.Count; i++)
+{
+    <Limb Along="Of.Arms[i]" Width="3.4" Class="@($"a{i}")" />
+}
+@foreach (var boot in Of.Boots)
+{
+    <Limb Along="boot" Width="4" Class="b" />
+}
+@if (Of.Holds != null)
+{
+    <path d="@Of.Holds" fill="currentColor" stroke-width="1" />
+}
+<circle class="h" cx="@Invariant($"{Of.Head.X}")" cy="@Invariant($"{Of.Head.Y}")" r="@Invariant($"{HeadRadius}")" fill="currentColor" stroke="none" />
+
+@code {
+    [Parameter] [EditorRequired] public Pose Of { get; set; } = null!;
+
+    [Parameter] public double HeadRadius { get; set; } = 9;
+}

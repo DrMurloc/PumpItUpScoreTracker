@@ -1383,6 +1383,17 @@ public sealed class LeaderboardHandlerTests
         Assert.Equal(new NumberFigures(), nothing.Figures);
     }
 
+    [Theory]
+    [InlineData(MixEnum.Phoenix2, true)]
+    [InlineData(MixEnum.Phoenix, true)]
+    [InlineData(MixEnum.Rise, false)]
+    [InlineData(MixEnum.RiseArcade, false)]
+    [InlineData(MixEnum.XX, false)]
+    public void AMixSaysWhetherItHasTheCoOpBoard(MixEnum mix, bool has)
+    {
+        Assert.Equal(has, mix.HasBoard(LeaderboardKind.CoOp));
+    }
+
     [Fact]
     [Trait("Verifies", "PLAYER-016")]
     public async Task YourOwnFigureStandsBesideTheirsOnSomebodyElsesPageAlone()

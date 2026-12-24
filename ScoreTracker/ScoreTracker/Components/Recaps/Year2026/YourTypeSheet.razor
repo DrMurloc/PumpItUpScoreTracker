@@ -1,0 +1,81 @@
+<RecapSheet Name="sh-type">
+    <div class="bk">
+        <h2 id="t-sh-type" data-fit="2"><Label Text="@L.NameOf(Slide.Type)" /></h2>
+        <div class="@(Slide.Habits.Count > 1 ? "why" : "why one")">
+            <h3><Say Text="@L["Why you"]" /></h3>
+            @foreach (var habit in Slide.Habits)
+            {
+                <HabitBehindTheType Of="habit" Type="Slide.Type" />
+            }
+            @if (Slide is { Habits.Count: 0, WithoutAHabit: { } played })
+            {
+                <NoHabitBehindTheType Played="played" Type="Slide.Type" Others="_types.Where(type => type != Slide.Type).ToArray()" />
+            }
+        </div>
+        @if (_named.Count > 0)
+        {
+            <div class="too">
+                <h3><Say Text="@_heading.Text" With="_heading.With" Plainly="true" /></h3>
+                <ul class="@_room">
+                    @foreach (var person in _named)
+                    {
+                        <li><span class="mate"><Figure As="Poses.Of(Slide.Type)" Of="person" /><PersonName Of="person" /></span></li>
+                    }
+                    @if (_more > 0)
+                    {
+                        <li class="and"><Say Text="@L["and {0} more"]" With="[_more]" Plainly="true" /></li>
+                    }
+                </ul>
+            </div>
+        }
+        <div class="all">
+            <h3><Say Text="@L["All sixteen"]" /></h3>
+            <ol>
+                @foreach (var type in _types)
+                {
+                    var players = Slide.Players.GetValueOrDefault(type);
+                    <li class="@(type == Slide.Type ? "me" : null)" style="--v:@Bars.Long(players, _most)">
+                        <span class="row"><Emblem Of="SignArt.Types[type]" Skin="SignSkin.Flat" /><span><b><Say
+                            Text="@L.NameOf(type)" /><small>@players</small></b><span><Say Text="@L.MeaningOf(type)" /></span></span></span>
+                    </li>
+                }
+            </ol>
+        </div>
+    </div>
+</RecapSheet>
+
+@code {
+    private const int NamesAtMost = 12;
+    private const int ALongWord = 9;
+    private const int AVeryLongWord = 11;
+
+    private Sentence _heading = null!;
+    private int _more;
+    private int _most;
+    private IReadOnlyList<RecapPerson> _named = Array.Empty<RecapPerson>();
+    private string? _room;
+    private IReadOnlyList<PlayerType2026> _types = Array.Empty<PlayerType2026>();
+
+    [Parameter] [EditorRequired] public TypeSlide Slide { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _types = Slide.EveryType().OrderByDescending(type => Slide.Players.GetValueOrDefault(type)).ToArray();
+        _most = Math.Max(1, Slide.Players.GetValueOrDefault(_types[0]));
+        _named = Slide.Known.Select(Recap.PersonOf).OfType<RecapPerson>().Take(NamesAtMost).ToArray();
+        _more = (Recap.IsYours ? Slide.Known.Count : Slide.Players.GetValueOrDefault(Slide.Type) - 1) - _named.Count;
+        _heading = (Recap.IsYours, Slide.Known.Count) switch
+        {
+            (true, 1) => new Sentence(L["You know one of them."]),
+            (true, var known) => new Sentence(L["You know {0} of them."], known),
+            _ => new Sentence(L["You're not the only one."])
+        };
+        _room = _named.SelectMany(person => person.Name.Split((char[]?)null))
+                .Select(word => word.EnumerateRunes().Count()).DefaultIfEmpty().Max() switch
+            {
+                > AVeryLongWord => "wide wider",
+                > ALongWord => "wide",
+                _ => null
+            };
+    }
+}

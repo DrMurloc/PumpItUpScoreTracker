@@ -6,8 +6,8 @@ namespace ScoreTracker.Tests.Components;
 internal static class PatientWaits
 {
     [ModuleInitializer]
-    internal static void OutlastABusyMachine()
+    internal static void GiveABusyMachineTime()
     {
-        TestContextBase.DefaultWaitTimeout = TimeSpan.FromSeconds(30);
+        TestContext.DefaultWaitTimeout = TimeSpan.FromSeconds(30);
     }
 }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Moq;
@@ -10,14 +11,19 @@ using ScoreTracker.Recaps.Contracts;
 using ScoreTracker.Recaps.Contracts.Queries;
 using ScoreTracker.Recaps.Domain;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Tests.TestData;
+using ScoreTracker.Tests.TestHelpers;
 using Xunit;
 
 namespace ScoreTracker.Tests.ApplicationTests;
 
 public sealed class GetRecapHandlerTests
 {
+    private static readonly DateTimeOffset InJanuary = new(2027, 1, 14, 23, 30, 0, TimeSpan.Zero);
     private static readonly Guid PlayerOne = Guid.NewGuid();
+    private static readonly Guid Visitor = Guid.NewGuid();
     private static readonly RecapDeck Deck = new(Array.Empty<PlainFacts>())
     {
         Cover = new CoverSlide(new[] { MixEnum.Phoenix2, MixEnum.Phoenix }, false)
@@ -26,10 +32,50 @@ public sealed class GetRecapHandlerTests
     private readonly Mock<ICurrentUserAccessor> _currentUser = new();
     private readonly Mock<IRecapRepository> _recaps = new();
     private readonly Mock<IUserReader> _users = new();
+    private readonly Mock<IPlayerVisibilityReader> _visibility = new();
+    private DateTimeOffset _now = InJanuary;
 
     public GetRecapHandlerTests()
     {
-        _recaps.Setup(r => r.GetDeck("2026", PlayerOne, It.IsAny<CancellationToken>())).ReturnsAsync(Deck);
+        GivenTheDeck(Deck);
+        _visibility.Setup(v => v.GetAudience(null, It.IsAny<CancellationToken>())).ReturnsAsync(PlayerAudience.Anonymous);
+    }
+
+    private void GivenTheDeck(RecapDeck deck)
+    {
+        _recaps.Setup(r => r.GetDeck("2026", PlayerOne, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new KeptDeck(deck, InJanuary));
+    }
+
+    private static RecapDeck DeckThatNames(IReadOnlyList<Guid> ofTheYear, IReadOnlyList<Guid> ofTheType)
+    {
+        return Deck with
+        {
+            Year = new YearSlide(new WhatHappened.TheRebuild(61, 0, Array.Empty<SoFar>()),
+                new Dictionary<KindOfYear2026, int> { [KindOfYear2026.TheRebuild] = 103 }, ofTheYear),
+            Type = new TypeSlide(PlayerType2026.PumpMashter,
+                new[] { new Habit(new BadgeProof.PumpMashter(1.6, .7), .9) },
+                new Dictionary<PlayerType2026, int> { [PlayerType2026.PumpMashter] = 57 }, ofTheType)
+        };
+    }
+
+    private static User Somebody(Guid id, bool isPublic)
+    {
+        return new UserBuilder().WithId(id).WithName($"NAME {id}").WithIsPublic(isPublic).Build();
+    }
+
+    private void GivenPeople(params User[] people)
+    {
+        _users.Setup(u => u.GetUsers(It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((IEnumerable<Guid> ids, CancellationToken _) => people.Where(p => ids.Contains(p.Id)).ToArray());
+    }
+
+    private void TheVisitorKnows(Guid? fromACommunity = null, Guid? asARival = null)
+    {
+        SignedInAs(Visitor);
+        _visibility.Setup(v => v.GetAudience(Visitor, It.IsAny<CancellationToken>())).ReturnsAsync(new PlayerAudience(Visitor,
+            new[] { fromACommunity }.OfType<Guid>().ToDictionary(id => id, _ => (IReadOnlyList<Name>)new[] { Name.From("Example Crew") }),
+            new[] { asARival }.OfType<Guid>().ToHashSet()));
     }
 
     private void GivenPlayerOne(bool isPublic, string name = "PLAYERONE")
@@ -47,7 +93,8 @@ public sealed class GetRecapHandlerTests
 
     private Task<SeenRecap?> Open(string edition = "2026")
     {
-        return new GetRecapHandler(_users.Object, _currentUser.Object, _recaps.Object)
+        return new GetRecapHandler(_users.Object, _visibility.Object, _currentUser.Object, _recaps.Object,
+                FakeDateTime.At(_now).Object)
             .Handle(new GetRecapQuery(edition, PlayerOne), CancellationToken.None);
     }
 
@@ -127,5 +174,105 @@ public sealed class GetRecapHandlerTests
         GivenPlayerOne(isPublic: true, name);
 
         Assert.Equal(shown, (await Open())!.People[PlayerOne].Name);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-014")]
+    [Trait("Verifies", "VISIBLE-003")]
+    public async Task AVisitorWhoIsNotSignedInReadsPublicNamesAlone()
+    {
+        var (inTheOpen, hidden) = (Guid.NewGuid(), Guid.NewGuid());
+        GivenPlayerOne(isPublic: true);
+        GivenTheDeck(DeckThatNames(new[] { hidden }, new[] { inTheOpen, hidden }));
+        GivenPeople(Somebody(inTheOpen, true), Somebody(hidden, false));
+
+        var recap = await Open();
+
+        Assert.Equal(new[] { PlayerOne, inTheOpen }.ToHashSet(), recap!.People.Keys.ToHashSet());
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-014")]
+    [Trait("Verifies", "VISIBLE-003")]
+    public async Task WhoSharesACommunityOrIsHeldAsARivalIsNamedToThatViewer()
+    {
+        var (mate, rival, neither) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        GivenPlayerOne(isPublic: true);
+        GivenTheDeck(DeckThatNames(new[] { mate, neither }, new[] { rival }));
+        GivenPeople(Somebody(mate, false), Somebody(rival, false), Somebody(neither, false));
+        TheVisitorKnows(mate, rival);
+
+        var recap = await Open();
+
+        Assert.Equal(new[] { PlayerOne, mate, rival }.ToHashSet(), recap!.People.Keys.ToHashSet());
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-014")]
+    [Trait("Verifies", "DECK-008")]
+    public async Task SomebodyWhoTurnsPrivateIsGoneFromTheNextViewAFinalRecapToo()
+    {
+        var partner = Guid.NewGuid();
+        GivenPlayerOne(isPublic: true);
+        SignedInAs(PlayerOne);
+        _visibility.Setup(v => v.GetAudience(PlayerOne, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(PlayerAudience.Anonymous with { ViewerId = PlayerOne });
+        GivenTheDeck(DeckThatNames(new[] { partner }, Array.Empty<Guid>()));
+        _now = RecapEditions.Year2026.FinalFrom.AddDays(90);
+
+        GivenPeople(Somebody(partner, true));
+        var before = await Open();
+        GivenPeople(Somebody(partner, false));
+        var after = await Open();
+
+        Assert.Equal($"NAME {partner}", before!.People[partner].Name);
+        Assert.False(after!.People.ContainsKey(partner));
+        Assert.Same(before.Deck, after.Deck);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-014")]
+    public async Task EverybodyOnThePageIsAskedForAtOnce()
+    {
+        var community = Enumerable.Range(0, 96).Select(_ => Guid.NewGuid()).ToArray();
+        GivenPlayerOne(isPublic: true);
+        GivenTheDeck(DeckThatNames(community.Append(PlayerOne).ToArray(), community));
+        GivenPeople(community.Select(id => Somebody(id, true)).ToArray());
+        TheVisitorKnows();
+
+        var recap = await Open();
+
+        Assert.Equal(97, recap!.People.Count);
+        _users.Verify(u => u.GetUsers(It.Is<IEnumerable<Guid>>(ids => ids.Count() == 96), It.IsAny<CancellationToken>()),
+            Times.Once);
+        _users.Verify(u => u.GetUser(PlayerOne, It.IsAny<CancellationToken>()), Times.Once);
+        _users.VerifyNoOtherCalls();
+        _visibility.Verify(v => v.GetAudience(Visitor, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-014")]
+    public async Task ARecapWithNobodyElseInItAsksForNobody()
+    {
+        GivenPlayerOne(isPublic: true);
+
+        Assert.Equal(PlayerOne, Assert.Single((await Open())!.People).Key);
+
+        _visibility.VerifyNoOtherCalls();
+    }
+
+    [Theory]
+    [InlineData("2027-01-14T23:30:00Z", false)]
+    [InlineData("2027-02-01T11:59:00Z", false)]
+    [InlineData("2027-02-01T12:00:00Z", true)]
+    [Trait("Verifies", "DECK-020")]
+    public async Task ItSaysWhichDayItWasWorkedOutAndWhetherItIsFinal(string now, bool isFinal)
+    {
+        GivenPlayerOne(isPublic: true);
+        _now = DateTimeOffset.Parse(now);
+
+        var recap = await Open();
+
+        Assert.Equal((new DateOnly(2027, 1, 14), isFinal), (recap!.WorkedOutOn, recap.IsFinal));
     }
 }

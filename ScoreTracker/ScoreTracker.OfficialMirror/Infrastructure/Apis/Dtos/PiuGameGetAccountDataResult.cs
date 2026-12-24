@@ -10,6 +10,8 @@ namespace ScoreTracker.OfficialMirror.Infrastructure.Apis.Dtos
 
         public bool RequiresLogin { get; set; }
 
+        public bool OffersLogOut { get; set; }
+
         public sealed class TitleEntry
         {
             public string Name { get; set; }

@@ -256,11 +256,9 @@ else
         WinKind.PeerElite => win.Rank == 1
             ? $"📊 {L["#1 of all peers"]}"
             : $"📊 {L["top {0}% of peers", PeerPct(win)]}",
-        WinKind.FolderFirst => $"🆕 {L["{0} pass in this folder", Ordinal(win.Rank ?? 0)]}",
+        WinKind.FolderFirst => $"🆕 {L["{0} pass in this folder", PlaceText.Ordinal(win.Rank ?? 0, L)]}",
         _ => string.Empty
     };
-
-    private static string Ordinal(int n) => n switch { 1 => "1st", 2 => "2nd", 3 => "3rd", _ => $"{n}th" };
 
     private static int PeerPct(SignificantWin win) => Math.Max(1, (int)Math.Ceiling((win.RarityShare ?? 0) * 100));
 
@@ -314,7 +312,7 @@ else
         WinKind.HardmodeBoard => $"💀 #{win.Rank ?? 0} {L["Hardmode"]}",
         WinKind.HardmodeTitle => $"💀 {Bracket(win.TitleName ?? "")}",
         WinKind.PeerElite => win.Rank == 1 ? "📊 #1" : $"📊 {L["Top {0}%", PeerPct(win)]}",
-        WinKind.FolderFirst => $"🆕 {Ordinal(win.Rank ?? 0)} · {win.Difficulty}",
+        WinKind.FolderFirst => $"🆕 {PlaceText.Ordinal(win.Rank ?? 0, L)} · {win.Difficulty}",
         _ => string.Empty
     };
 

@@ -103,8 +103,7 @@
     .setup-eyebrow,
     .setup-step-n,
     .setup-continue {
-        font-family: "Barlow Condensed", "Malgun Gothic", "Yu Gothic UI", "Apple SD Gothic Neo",
-                     "Hiragino Sans", "Arial Narrow", sans-serif;
+        font-family: var(--font-display);
     }
 
     .setup-eyebrow {
@@ -616,6 +615,7 @@
     private string _culture = SupportedCultures.Automatic;
     private bool _isPublic;
     private MixEnum _mix = MixEnum.Phoenix2;
+    private bool _mixPicked;
     private IReadOnlyList<CountryRecord> _countries = Array.Empty<CountryRecord>();
 
     private bool _isSaving;
@@ -646,9 +646,8 @@
         _culture = SupportedCultures.ResolveClosest(await UiSettings.GetSetting("Culture"))
                    ?? SupportedCultures.Automatic;
         var savedMix = await UiSettings.GetSetting(IUiSettingsAccessor.MixSettingKey);
-        _mix = Enum.TryParse<MixEnum>(savedMix, out var chosen) && MixThemes.ThemedMixes.Contains(chosen)
-            ? chosen
-            : MixEnum.Phoenix2;
+        if (!_mixPicked && Enum.TryParse<MixEnum>(savedMix, out var chosen) && MixThemes.ThemedMixes.Contains(chosen))
+            _mix = chosen;
 
         _countries = (await Users.GetCountries()).OrderBy(c => c.Name).ToArray();
 
@@ -760,6 +759,7 @@
         if (mix == _mix) return;
 
         _mix = mix;
+        _mixPicked = true;
         await UiSettings.SetSelectedMix(mix);
 
         var module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/helpers.js");

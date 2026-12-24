@@ -46,4 +46,11 @@
     <None Include="Storybook\Look\*.js" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The search's matching runs in a page without the site: the script itself, and what it has to answer. -->
+    <None Include="Storybook\Search\*.js;Storybook\Search\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\ScoreTracker\wwwroot\js\site-search.js" Link="Storybook\Search\site-search.js"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

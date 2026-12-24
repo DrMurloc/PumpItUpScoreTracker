@@ -1,0 +1,128 @@
+<RecapSlide Name="card" HasNameplate="false">
+    <div class="@($"pg{(_other != null ? null : _proofs.Count < 3 ? " solo two" : " solo")}")" style="--k:@_proofs.Count">
+        <div class="au">
+            <i class="ray"></i>
+            @if (_isTheDebut)
+            {
+                <svg class="spot" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M66-2H76L98 102H46Z" fill="var(--cream)" opacity=".5" /></svg>
+                <Curtain Side="l" />
+                <Curtain Side="r" />
+                <h2 id="t-card" class="deb" data-sheet="@_leadsTo">
+                    <OnTheirOwnLabel Class="sq" Rows="[_words]" />
+                    <OnTheirOwnLabel Class="up" Rows="@(_words.Length > 1 ? [_words[..1], _words[1..]] : [_words])" />
+                </h2>
+            }
+            else
+            {
+                <h2 id="t-card" class="@_title.Class" style="@_title.Style" data-fit="@_title.Lines.Count" data-sheet="@_leadsTo">
+                    @foreach (var line in _title.Lines)
+                    {
+                        <span class="ln">@line</span>@(" ")
+                    }
+                    <Emblem Of="_sign" Skin="SignSkin.Dark" EndsWhereItsSignEnds="true" />
+                </h2>
+            }
+            <a class="who" href="@Recap.Home" aria-label="@Recap.Words.Plain(L["Back to {0}'s page"], Recap.Player)">
+                <span class="av"><Face Of="Recap.Player" /></span>
+                <span class="t">
+                    <small>PIU Scores · <em>@Recap.Edition.Key</em></small>
+                    <b><i data-fit="1"><PersonName Of="Recap.Player" /></i></b>
+                </span>
+            </a>
+            <div class="foot">
+                <p class="say"><span data-fit="3"><Say Text="@_line.Text" With="_line.With" /></span></p>
+                <ShareButton />
+            </div>
+        </div>
+        @if (_other is { } year)
+        {
+            <button class="yr" data-sheet="sh-year">
+                <Emblem Of="SignArt.KindsOfYear[year.Kind]" EndsWhereItsSignEnds="true" />
+                <span class="tt" data-fit="1"
+                          style="--wide:@Invariant($"{WidthOf(L.NameOf(year.Kind)):0.00}")"><Say Text="@L.NameOf(year.Kind)" /></span>
+                <span class="p"><Say Sentences="[L.OnTheCard(year)]" /></span>
+            </button>
+        }
+        <ol class="pf">
+            @for (var i = 0; i < _proofs.Count; i++)
+            {
+                var proof = _proofs[i];
+                <li class="@($"{proof.Kind}{(IsLong(proof) ? " long" : null)}")" style="--n:@i">
+                    <span class="row">
+                        <span class="art">
+                            @if (proof.Badge is { } badge)
+                            {
+                                <BadgeArt Of="badge" />
+                            }
+                            else if (proof.Sign is { } sign)
+                            {
+                                <Emblem Of="sign" />
+                            }
+                            else if (proof.Chart is { } chart)
+                            {
+                                <SongPicture Of="chart" WithItsBall="true" />
+                            }
+                            else if (proof.Count is { } count)
+                            {
+                                <NumberArt Text="@Recap.Words.Count(count)" />
+                            }
+                        </span>
+                        <span class="w" data-fit="box"><span class="tt"><Say Text="@proof.Name.Text" With="proof.Name.With" /></span><span
+                                class="p"><Say Sentences="proof.Line" /></span></span>
+                    </span>
+                </li>
+            }
+        </ol>
+        <p class="url">piuscores.arroweclip.se</p>
+    </div>
+</RecapSlide>
+
+@code {
+    private const int ManyLetters = 28;
+    private const double BetweenWords = .22;
+
+    private bool _isTheDebut;
+    private string _leadsTo = string.Empty;
+    private Sentence _line = null!;
+    private WhatHappened? _other;
+    private IReadOnlyList<ProofOnTheCard> _proofs = Array.Empty<ProofOnTheCard>();
+    private Sign _sign = null!;
+    private CardTitle _title = null!;
+    private string[] _words = Array.Empty<string>();
+
+    [Parameter] [EditorRequired] public CardSlide Slide { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public YearSlide Year { get; set; } = null!;
+
+    [Parameter] public TypeSlide? Type { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _proofs = Slide.Proofs.Select(proof => ProofOnTheCard.Of(proof, L, Recap)).OfType<ProofOnTheCard>().ToArray();
+        if (Type is { Habits: [var habit, ..] } type && type.Type != PlayerType2026.WildCard)
+            LeadBy(L.NameOf(type.Type), SignArt.Types[type.Type], new Sentence(L.BehindTheTypeOnTheCard(habit.Proof.Badge)), "sh-type", Year.What);
+        else
+            LeadBy(L.NameOf(Year.What.Kind), SignArt.KindsOfYear[Year.What.Kind], L.OnTheCard(Year.What), "sh-year", null);
+        _isTheDebut = _other == null && Year.What.Kind == KindOfYear2026.TheDebut;
+    }
+
+    private void LeadBy(string name, Sign sign, Sentence line, string sheet, WhatHappened? other)
+    {
+        var typeset = RecapWords.Typeset(name).Replace(RecapWords.WordMayBreak.ToString(), string.Empty);
+        (_sign, _line, _leadsTo, _other) = (sign, line, sheet, other);
+        _title = CardTitle.Of(typeset, sign, Recap.Words.IsEnglish);
+        _words = typeset.Split([' ', '\u00a0'], StringSplitOptions.RemoveEmptyEntries);
+    }
+
+    private bool IsLong(ProofOnTheCard proof)
+    {
+        var name = Recap.Words.Plain(proof.Name.Text, proof.Name.With);
+        return name.Length > ManyLetters
+            || WidthOf(name) > (TitleFace.IsInSquareLetters(name) ? 9.6 : 12);
+    }
+
+    private static double WidthOf(string name)
+    {
+        return TitleFace.WidthOf(name.Split([' ', '\u00a0']), BetweenWords);
+    }
+}

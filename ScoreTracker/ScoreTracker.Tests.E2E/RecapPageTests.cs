@@ -7,23 +7,13 @@ using static Microsoft.Playwright.Assertions;
 namespace ScoreTracker.Tests.E2E;
 
 [Collection("E2E")]
-public sealed class RecapPageTests : IAsyncLifetime
+public sealed class RecapPageTests(E2EAppFixture fixture) : RecapBrowserTestBase(fixture)
 {
-    private readonly E2EAppFixture _fixture;
-    private IBrowserContext _browser = null!;
-    private HttpClient _client = null!;
-    private IPage _page = null!;
     private string _deck = null!;
 
-    public RecapPageTests(E2EAppFixture fixture)
+    protected override async Task SeedAsync()
     {
-        _fixture = fixture;
-    }
-
-    public async Task InitializeAsync()
-    {
-        await _fixture.ResetDatabaseAsync();
-        var lastSong = await _fixture.Seed.SeedPhoenix2ChartAsync("Log In", 20, "Single");
+        var lastSong = await Fixture.Seed.SeedPhoenix2ChartAsync("Log In", 20, "Single");
         _deck = $$"""
                   {
                     "facts": [],
@@ -31,43 +21,11 @@ public sealed class RecapPageTests : IAsyncLifetime
                     "goodbye": { "passedCharts": 415, "lastSong": { "day": "2026-08-01", "chartId": "{{lastSong}}" } }
                   }
                   """;
-        _client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false })
-            { BaseAddress = new Uri(_fixture.BaseUrl) };
-        _browser = await _fixture.NewBrowserContextAsync();
-        _page = await _browser.NewPageAsync();
     }
 
-    public async Task DisposeAsync()
+    private Task<string> ARecap(bool isPublic = true, string name = "PLAYERONE", bool isLive = true)
     {
-        _client.Dispose();
-        await _browser.DisposeAsync();
-    }
-
-    private async Task<string> ARecap(bool isPublic = true, string name = "PLAYERONE", bool isLive = true)
-    {
-        if (isLive) await _fixture.Seed.SeedToggleAsync("Recap2026", "Live");
-        var player = await _fixture.Seed.SeedUserAsync(name, isPublic);
-        await _fixture.Seed.SeedRecapAsync(player, _deck);
-        return $"/Player/{player}/Recap/2026";
-    }
-
-    private async Task SignInAs(Guid userId)
-    {
-        using var answer = await _client.PostAsync("/Login/Dev",
-            new FormUrlEncodedContent(new Dictionary<string, string> { ["userId"] = userId.ToString() }));
-    }
-
-    private Task Open(string recap, int width = 1440, int height = 900)
-    {
-        return OpenIn(_page, recap, width, height);
-    }
-
-    private static async Task OpenIn(IPage page, string recap, int width, int height)
-    {
-        await page.SetViewportSizeAsync(width, height);
-        await page.GotoAsync(recap);
-        await page.WaitForFunctionAsync(
-            "[...document.querySelectorAll('.s')].every(s => s.style.contentVisibility === 'visible' && !s.classList.contains('in'))");
+        return ARecapOf(_deck, isPublic, name, isLive);
     }
 
     private static async Task ExpectTheTitleOf(IPage page, IPage openedAnew)
@@ -82,33 +40,9 @@ public sealed class RecapPageTests : IAsyncLifetime
             await openedAnew.EvaluateAsync<string>(sizeOfTheTitle));
     }
 
-    private Task ExpectSlide(string slide)
-    {
-        return ExpectToRest(slide, "Math.abs(slide.getBoundingClientRect().top) < 3");
-    }
-
-    private Task ExpectTheFootOf(string slide)
-    {
-        return ExpectToRest(slide, "Math.abs(slide.getBoundingClientRect().bottom - innerHeight) < 3");
-    }
-
-    private async Task ExpectToRest(string name, string isInPlace)
-    {
-        const string marked = "[...document.querySelectorAll('.s')][[...document.querySelectorAll('.life i')].findIndex(bar => bar.className === 'at')]";
-        try
-        {
-            await _page.WaitForFunctionAsync(
-                $$"""name => { const slide = document.querySelector('.s.' + name); return slide === {{marked}} && {{isInPlace}}; }""", name);
-        }
-        catch (TimeoutException)
-        {
-            Assert.Fail($"expected to rest on {name}, but the page says it is on \"{await _page.EvaluateAsync<string>($"{marked}?.className")}\", {await _page.EvaluateAsync<double>("document.querySelector('.deck').scrollTop / innerHeight")} screens down");
-        }
-    }
-
     private Task GivenMoreSlides(int more, string last = "")
     {
-        return _page.RouteAsync("**/Recap/2026", async route =>
+        return Page.RouteAsync("**/Recap/2026", async route =>
         {
             var answer = await route.FetchAsync();
             var page = await answer.TextAsync();
@@ -121,13 +55,6 @@ public sealed class RecapPageTests : IAsyncLifetime
         });
     }
 
-    private Task GoTo(string slide)
-    {
-        return _page.EvaluateAsync(
-            "slide => document.querySelector('.deck').scrollTo({ top: document.querySelector('.s.' + slide).offsetTop, behavior: 'instant' })",
-            slide);
-    }
-
     private async Task PushTheTrackpad(int way)
     {
         const int peak = 140;
@@ -135,7 +62,7 @@ public sealed class RecapPageTests : IAsyncLifetime
         var sizes = new[] { .15, .4, .7, .9 }.Concat(Enumerable.Range(0, 180).Select(i => Math.Exp(-i / 36.0)))
             .Select(share => way * Math.Max(1, Math.Round(peak * share))).ToArray();
         sizes[twoArriveAsOne] *= 2;
-        await _page.EvaluateAsync("""
+        await Page.EvaluateAsync("""
             async sizes => {
                 const began = performance.now();
                 for (const [i, size] of sizes.entries()) {
@@ -157,10 +84,10 @@ public sealed class RecapPageTests : IAsyncLifetime
 
         foreach (var isSignedIn in new[] { false, true })
         {
-            if (isSignedIn) await SignInAs(await _fixture.Seed.SeedUserAsync("PLAYERTWO"));
+            if (isSignedIn) await SignInAs(await Fixture.Seed.SeedUserAsync("PLAYERTWO"));
             foreach (var address in new[] { recap, $"/Player/{Guid.NewGuid()}/Recap/2026", recap.Replace("2026", "2031") })
             {
-                using var answer = await _client.GetAsync(address);
+                using var answer = await Client.GetAsync(address);
                 var page = await answer.Content.ReadAsStringAsync();
                 Assert.Equal(HttpStatusCode.NotFound, answer.StatusCode);
                 Assert.Contains("nf-miss", page);
@@ -168,8 +95,8 @@ public sealed class RecapPageTests : IAsyncLifetime
             }
         }
 
-        await SignInAs(await _fixture.Seed.SeedOwnerAsync());
-        using var forTheOwner = await _client.GetAsync(recap);
+        await SignInAs(await Fixture.Seed.SeedOwnerAsync());
+        using var forTheOwner = await Client.GetAsync(recap);
         Assert.Equal(HttpStatusCode.OK, forTheOwner.StatusCode);
     }
 
@@ -183,7 +110,7 @@ public sealed class RecapPageTests : IAsyncLifetime
     {
         var recap = await ARecap();
 
-        using var answer = await _client.GetAsync(recap);
+        using var answer = await Client.GetAsync(recap);
         var page = await answer.Content.ReadAsStringAsync();
 
         Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
@@ -196,8 +123,8 @@ public sealed class RecapPageTests : IAsyncLifetime
             Assert.DoesNotContain(ofTheApp, page);
         Assert.False(answer.Headers.Contains("Set-Cookie"), "a recap writes no cookie");
 
-        using var switched = await _client.GetAsync("/Mix/Set?mix=Rise&redirectUrl=/");
-        Assert.Equal(page, await _client.GetStringAsync(recap));
+        using var switched = await Client.GetAsync("/Mix/Set?mix=Rise&redirectUrl=/");
+        Assert.Equal(page, await Client.GetStringAsync(recap));
     }
 
     [Fact]
@@ -210,16 +137,16 @@ public sealed class RecapPageTests : IAsyncLifetime
 
         foreach (var isSignedIn in new[] { false, true })
         {
-            if (isSignedIn) await SignInAs(await _fixture.Seed.SeedUserAsync("PLAYERTWO"));
+            if (isSignedIn) await SignInAs(await Fixture.Seed.SeedUserAsync("PLAYERTWO"));
             foreach (var address in new[] { recap, nobodys })
             {
-                using var answer = await _client.GetAsync(address);
+                using var answer = await Client.GetAsync(address);
                 Assert.Equal((HttpStatusCode.Redirect, "/"), (answer.StatusCode, answer.Headers.Location?.ToString()));
             }
         }
 
         await SignInAs(Guid.Parse(recap.Split('/')[2]));
-        using var theirOwn = await _client.GetAsync(recap);
+        using var theirOwn = await Client.GetAsync(recap);
         Assert.Equal(HttpStatusCode.OK, theirOwn.StatusCode);
         Assert.True(theirOwn.Headers.CacheControl?.NoStore, "the browser keeps no copy");
     }
@@ -230,12 +157,12 @@ public sealed class RecapPageTests : IAsyncLifetime
     {
         var recap = await ARecap();
         await Open(recap);
-        await _page.Keyboard.PressAsync("End");
+        await Page.Keyboard.PressAsync("End");
         await ExpectSlide("bye");
 
-        await _page.Locator(".bye .np").ClickAsync();
+        await Page.Locator(".bye .np").ClickAsync();
 
-        await Expect(_page).ToHaveURLAsync(_fixture.BaseUrl + recap.Replace("/Recap/2026", string.Empty));
+        await Expect(Page).ToHaveURLAsync(Fixture.BaseUrl + recap.Replace("/Recap/2026", string.Empty));
     }
 
     [Fact]
@@ -243,20 +170,20 @@ public sealed class RecapPageTests : IAsyncLifetime
     public async Task TheWheelTheKeysAndTheButtonGoOneSlideOnOrBack()
     {
         await Open(await ARecap());
-        await _page.Mouse.MoveAsync(700, 450);
+        await Page.Mouse.MoveAsync(700, 450);
 
-        await _page.Mouse.WheelAsync(0, 100);
+        await Page.Mouse.WheelAsync(0, 100);
         await ExpectSlide("bye");
-        await _page.WaitForTimeoutAsync(200);
-        await _page.Mouse.WheelAsync(0, -100);
+        await Page.WaitForTimeoutAsync(200);
+        await Page.Mouse.WheelAsync(0, -100);
         await ExpectSlide("cover");
-        await _page.Locator(".step").ClickAsync();
+        await Page.Locator(".step").ClickAsync();
         await ExpectSlide("bye");
         foreach (var (back, on) in new[] { ("ArrowUp", "ArrowDown"), ("PageUp", "PageDown"), ("ArrowLeft", "ArrowRight"), ("Home", "End"), ("Home", "Space") })
         {
-            await _page.Keyboard.PressAsync(back);
+            await Page.Keyboard.PressAsync(back);
             await ExpectSlide("cover");
-            await _page.Keyboard.PressAsync(on);
+            await Page.Keyboard.PressAsync(on);
             await ExpectSlide("bye");
         }
     }
@@ -266,10 +193,10 @@ public sealed class RecapPageTests : IAsyncLifetime
     public async Task AStepRightAfterAJumpStartsFromWhereItWent()
     {
         await Open(await ARecap());
-        await _page.Keyboard.PressAsync("End");
+        await Page.Keyboard.PressAsync("End");
         await ExpectSlide("bye");
 
-        await _page.EvaluateAsync("""
+        await Page.EvaluateAsync("""
             () => {
                 dispatchEvent(new KeyboardEvent('keydown', { key: 'Home' }));
                 document.querySelector('.step').click();
@@ -319,19 +246,19 @@ public sealed class RecapPageTests : IAsyncLifetime
             <div class="inside" style="position:absolute;inset:0;overflow-y:scroll"><div style="height:3000px"></div></div></section>
             """);
         await Open(await ARecap());
-        await _page.Mouse.MoveAsync(700, 450);
-        await _page.Keyboard.PressAsync("End");
+        await Page.Mouse.MoveAsync(700, 450);
+        await Page.Keyboard.PressAsync("End");
         await ExpectSlide("long");
 
-        await _page.Mouse.WheelAsync(0, 100);
-        await _page.WaitForFunctionAsync("document.querySelector('.inside').scrollTop === 100");
+        await Page.Mouse.WheelAsync(0, 100);
+        await Page.WaitForFunctionAsync("document.querySelector('.inside').scrollTop === 100");
         await ExpectSlide("long");
-        await _page.WaitForTimeoutAsync(200);
-        await _page.Mouse.WheelAsync(0, -100);
-        await _page.WaitForFunctionAsync("document.querySelector('.inside').scrollTop === 0");
+        await Page.WaitForTimeoutAsync(200);
+        await Page.Mouse.WheelAsync(0, -100);
+        await Page.WaitForFunctionAsync("document.querySelector('.inside').scrollTop === 0");
         await ExpectSlide("long");
-        await _page.WaitForTimeoutAsync(200);
-        await _page.Mouse.WheelAsync(0, -100);
+        await Page.WaitForTimeoutAsync(200);
+        await Page.Mouse.WheelAsync(0, -100);
         await ExpectSlide("more1");
     }
 
@@ -340,17 +267,17 @@ public sealed class RecapPageTests : IAsyncLifetime
     public async Task PastTheFootOfTheLastSlideThereIsNowhereToGo()
     {
         await Open(await ARecap(), 1200, 500);
-        await _page.Mouse.MoveAsync(600, 250);
-        await _page.Keyboard.PressAsync("End");
+        await Page.Mouse.MoveAsync(600, 250);
+        await Page.Keyboard.PressAsync("End");
         await ExpectSlide("bye");
-        await _page.Keyboard.PressAsync("ArrowDown");
+        await Page.Keyboard.PressAsync("ArrowDown");
         await ExpectTheFootOf("bye");
 
-        await _page.Mouse.WheelAsync(0, 100);
-        await _page.WaitForTimeoutAsync(400);
+        await Page.Mouse.WheelAsync(0, 100);
+        await Page.WaitForTimeoutAsync(400);
         await ExpectTheFootOf("bye");
-        await _page.Keyboard.PressAsync("ArrowDown");
-        await _page.WaitForTimeoutAsync(400);
+        await Page.Keyboard.PressAsync("ArrowDown");
+        await Page.WaitForTimeoutAsync(400);
         await ExpectTheFootOf("bye");
     }
 
@@ -360,7 +287,7 @@ public sealed class RecapPageTests : IAsyncLifetime
     {
         await Open(await ARecap(), 844, 390);
 
-        await _page.EvaluateAsync("document.querySelector('.deck').scrollBy({ top: innerHeight * 1.2, behavior: 'instant' })");
+        await Page.EvaluateAsync("document.querySelector('.deck').scrollBy({ top: innerHeight * 1.2, behavior: 'instant' })");
 
         await ExpectTheFootOf("cover");
     }
@@ -371,7 +298,7 @@ public sealed class RecapPageTests : IAsyncLifetime
     {
         await Open(await ARecap(), 390, 844);
 
-        await _page.EvaluateAsync("document.querySelector('.deck').scrollBy({ top: innerHeight * .6, behavior: 'instant' })");
+        await Page.EvaluateAsync("document.querySelector('.deck').scrollBy({ top: innerHeight * .6, behavior: 'instant' })");
 
         await ExpectSlide("bye");
     }
@@ -381,16 +308,16 @@ public sealed class RecapPageTests : IAsyncLifetime
     public async Task FoldingUnfoldingAndTurningKeepTheSlideAndFitItToTheNewScreen()
     {
         var recap = await ARecap();
-        var openedAnew = await _browser.NewPageAsync();
+        var openedAnew = await Browser.NewPageAsync();
         await Open(recap, 411, 860);
-        await _page.Keyboard.PressAsync("ArrowDown");
+        await Page.Keyboard.PressAsync("ArrowDown");
         await ExpectSlide("bye");
 
         foreach (var (width, height) in new[] { (750, 740), (844, 390), (390, 844), (984, 970) })
         {
             await OpenIn(openedAnew, recap, width, height);
-            await _page.SetViewportSizeAsync(width, height);
-            await ExpectTheTitleOf(_page, openedAnew);
+            await Page.SetViewportSizeAsync(width, height);
+            await ExpectTheTitleOf(Page, openedAnew);
             await ExpectSlide("bye");
         }
     }
@@ -401,9 +328,9 @@ public sealed class RecapPageTests : IAsyncLifetime
     {
         await Open(await ARecap(), 844, 390);
 
-        await _page.Keyboard.PressAsync("ArrowDown");
+        await Page.Keyboard.PressAsync("ArrowDown");
         await ExpectTheFootOf("cover");
-        await _page.Keyboard.PressAsync("ArrowDown");
+        await Page.Keyboard.PressAsync("ArrowDown");
         await ExpectSlide("bye");
     }
 
@@ -417,7 +344,7 @@ public sealed class RecapPageTests : IAsyncLifetime
     {
         await Open(await ARecap(name: "Somebody Who Typed A Very Long Name In Here") + "?culture=fr-FR", width, height);
 
-        var cut = await _page.EvaluateAsync<string[]>("""
+        var cut = await Page.EvaluateAsync<string[]>("""
             () => [...document.querySelectorAll('[data-fit]')].filter(title => {
                 const words = document.createRange();
                 words.selectNodeContents(title);
@@ -434,31 +361,31 @@ public sealed class RecapPageTests : IAsyncLifetime
     public async Task ASlideArrivesOnceAndThenStandsStill()
     {
         await Open(await ARecap());
-        await Expect(_page.Locator(".s.bye")).ToHaveClassAsync("s bye wait");
+        await Expect(Page.Locator(".s.bye")).ToHaveClassAsync("s bye wait");
 
-        await _page.Keyboard.PressAsync("ArrowDown");
-        await Expect(_page.Locator(".s.bye")).ToHaveClassAsync("s bye");
-        await _page.Keyboard.PressAsync("ArrowUp");
+        await Page.Keyboard.PressAsync("ArrowDown");
+        await Expect(Page.Locator(".s.bye")).ToHaveClassAsync("s bye");
+        await Page.Keyboard.PressAsync("ArrowUp");
         await ExpectSlide("cover");
-        await _page.Keyboard.PressAsync("ArrowDown");
+        await Page.Keyboard.PressAsync("ArrowDown");
         await ExpectSlide("bye");
 
-        Assert.Equal(0, await _page.EvaluateAsync<int>("document.getAnimations().length"));
+        Assert.Equal(0, await Page.EvaluateAsync<int>("document.getAnimations().length"));
     }
 
     [Fact]
     [Trait("Verifies", "DECK-019")]
     public async Task WithLessMotionNothingMoves()
     {
-        await _page.EmulateMediaAsync(new PageEmulateMediaOptions { ReducedMotion = ReducedMotion.Reduce });
-        await _page.GotoAsync(await ARecap());
+        await Page.EmulateMediaAsync(new PageEmulateMediaOptions { ReducedMotion = ReducedMotion.Reduce });
+        await Page.GotoAsync(await ARecap());
 
-        Assert.Equal(0, await _page.EvaluateAsync<int>("document.getAnimations().length"));
-        await _page.WaitForFunctionAsync("document.querySelectorAll('.life i').length === 2");
-        await _page.Keyboard.PressAsync("ArrowDown");
+        Assert.Equal(0, await Page.EvaluateAsync<int>("document.getAnimations().length"));
+        await Page.WaitForFunctionAsync("document.querySelectorAll('.life i').length === 2");
+        await Page.Keyboard.PressAsync("ArrowDown");
         await ExpectSlide("bye");
-        Assert.Equal(0, await _page.EvaluateAsync<int>("document.getAnimations().length"));
-        Assert.Equal(0, await _page.EvaluateAsync<int>("document.querySelectorAll('.wait, .in').length"));
+        Assert.Equal(0, await Page.EvaluateAsync<int>("document.getAnimations().length"));
+        Assert.Equal(0, await Page.EvaluateAsync<int>("document.querySelectorAll('.wait, .in').length"));
     }
 
     [Theory]
@@ -469,8 +396,8 @@ public sealed class RecapPageTests : IAsyncLifetime
     public async Task WithoutScriptsTheSlidesStandFinishedOneUnderTheOther(string language, int width, int height)
     {
         var recap = await ARecap(name: "Somebody Who Typed A Very Long Name In Here");
-        await using var browser = await _fixture.Browser.NewContextAsync(new BrowserNewContextOptions
-            { BaseURL = _fixture.BaseUrl, JavaScriptEnabled = false, ViewportSize = new ViewportSize { Width = width, Height = height } });
+        await using var browser = await Fixture.Browser.NewContextAsync(new BrowserNewContextOptions
+            { BaseURL = Fixture.BaseUrl, JavaScriptEnabled = false, ViewportSize = new ViewportSize { Width = width, Height = height } });
         var page = await browser.NewPageAsync();
 
         await page.GotoAsync($"{recap}?culture={language}");

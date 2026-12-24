@@ -11,9 +11,9 @@ claims:
 A recap tells a player how a stretch of time went for them: the plays, charts, places and people of it, worked out
 from everything PIU Scores holds and kept as a deck of slides at an address of its own. The 2026 recap is one, and a
 later one needs only its own time, rules and words. This spec holds what every recap shares: the time it covers, what
-counts as a play in it, who has one, when it's worked out and when it's final, who may open it, and how the deck
-behaves. What the 2026 recap says on its slides is a spec of its own (see Y26-001). Which plays are kept at all is the
-score history's spec (see HISTORY-001), and the official PIU site's behavior is not described here.
+counts as a play in it, who has one, when it's worked out and when it's final, who may open it, whose names it shows,
+and how the deck behaves. What the 2026 recap says on its slides is a spec of its own (see Y26-001). Which plays are
+kept at all is the score history's spec (see HISTORY-001), and the official PIU site's behavior is not described here.
 
 ## Requirements
 
@@ -119,7 +119,8 @@ announcement or anything else that set it off.
 ### Requirement: DECK-008 A final recap never changes again
 From the moment DECK-001 gives, a recap MUST NOT be worked out again and MUST NOT be made for a player who has none,
 whatever sets it off: an import, a typed score, an undo, or `rebuild-recaps`, run by hand or not. Only a deletion MUST
-reach it (see DECK-009). It MUST keep opening.
+reach it (see DECK-009). Whose names it shows MUST still follow who may see whom (see DECK-014), and it MUST keep
+opening.
 
 #### Scenario: an import in February
 - **GIVEN** PlayerTen's 2026 recap was last worked out on 31 January 2027
@@ -206,14 +207,42 @@ such as `2031`, MUST answer as PAGE-012 says.
 - **WHEN** a visitor who isn't signed in opens PlayerEighteen's recap
 - **THEN** the recap is shown
 
+### Requirement: DECK-014 Whose names a recap shows
+A recap MUST name another player, with their picture, only to a viewer who may see them (see VISIBLE-002), asked again
+each time the page is opened, once it's final too. Everybody else MUST be counted and never named, as in "and 12
+more", and the page MUST NOT say why. The name and the picture MUST be the ones the player has now.
+
+#### Scenario: a partner goes private
+- **GIVEN** PlayerNineteen's recap names public PlayerTwenty, whom they share no community with and don't hold as a rival
+- **WHEN** PlayerTwenty makes their profile private and PlayerNineteen opens their recap again
+- **THEN** PlayerTwenty's name and picture are not in it
+- **AND** nothing says that somebody is private
+
+#### Scenario: two viewers
+- **GIVEN** private PlayerTwentyOne is one of the people in PlayerTwentyTwo's recap, and PlayerTwentyThree shares Example Crew with both
+- **WHEN** PlayerTwentyThree and a visitor who isn't signed in each open PlayerTwentyTwo's recap
+- **THEN** PlayerTwentyThree reads PlayerTwentyOne's name
+- **AND** the visitor reads one more in the number of the others
+
 ### Requirement: DECK-015 A recap talks to its player, whoever is looking
 "You" MUST stay the player for every viewer, and the page MUST say whose recap it is: over the slides stand "PIU
-Scores · 2026", the player's picture and their name, which lead back to the player's page.
+Scores · 2026", the player's picture and their name, which lead back to the player's page. What the table lists MUST
+show to the player alone, and a line that rests on it MUST be left out for anybody else.
+
+| Only the player reads | Because |
+|---|---|
+| a weekday or a clock time | it says when somebody is out |
+| how many of the people in it they know, as in "You know four of them." | it's about their own communities; anybody else reads the plain number |
 
 #### Scenario: a friend looks in
 - **GIVEN** a visitor opens public PlayerTwentyFour's recap
 - **WHEN** they choose the name over the slides
 - **THEN** they are on PlayerTwentyFour's page
+
+#### Scenario: a set of weekdays
+- **GIVEN** public PlayerTwentyFour's type slide reads "On a pad 8 of 11 Saturdays and 5 of 11 Tuesdays."
+- **WHEN** a visitor opens their recap
+- **THEN** the slide names the type, without that line
 
 ### Requirement: DECK-016 The page arrives whole, outside the app
 A recap MUST arrive whole in its first response and MUST NOT open a live connection: with no script running, every
@@ -238,11 +267,30 @@ place in the page's language MUST get smaller and MUST NOT be cut.
 - **WHEN** they unfold it
 - **THEN** the fifth slide is still the one on screen
 
+### Requirement: DECK-018 A page behind a slide opens over it and closes three ways
+What a slide leads to MUST open over the deck and cover it, and MUST close with its X, Escape and the browser's back
+button, each leaving the viewer on the slide they came from. Its pictures MUST NOT be loaded before it's opened.
+
+#### Scenario: the back button
+- **GIVEN** PlayerTwentySeven has opened the page behind their kind of year
+- **WHEN** they press their phone's back button
+- **THEN** that page closes and the slide is there
+- **AND** they haven't left the recap
+
 ### Requirement: DECK-019 With less motion everything stands still and complete
 A slide MUST arrive with movement once, the first time it's on screen, and MUST then stand still. For a viewer whose
-device asks for less motion nothing MUST move: every slide MUST stand complete at once.
+device asks for less motion nothing MUST move: every slide and every page behind one MUST stand complete at once.
 
 #### Scenario: less motion
 - **GIVEN** a visitor's device asks for less motion
 - **WHEN** they go to a slide they haven't seen
 - **THEN** it stands there complete, and nothing moves
+
+### Requirement: DECK-020 The last slide says how fresh the numbers are
+The last slide MUST say, in small print, when the recap was last worked out: "Updated {day}", and once it's final
+"Final. Worked out {day}.".
+
+#### Scenario: the middle of January
+- **GIVEN** PlayerTwentyEight's 2026 recap was last worked out on 14 January 2027
+- **WHEN** they reach the last slide
+- **THEN** it reads "Updated January 14"
