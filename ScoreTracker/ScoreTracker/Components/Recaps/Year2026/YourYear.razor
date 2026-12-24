@@ -1,0 +1,57 @@
+<RecapSlide Name="year">
+    <p class="k"><Say Text="@L["Your year"]" /></p>
+    <h2 id="t-year" class="lab" data-sheet="sh-year" aria-label="@Recap.Words.Plain(_name)">
+        @foreach (var board in Board.All)
+        {
+            <YearBoard Of="board" Drawing="DrawnOn(board)" />
+        }
+    </h2>
+    <div class="@($"tx {SignArt.KindsOfYear[Slide.What.Kind].Id}{(_lines.Count < 2 ? " one" : null)}")" data-fit="box">
+        @foreach (var line in _lines)
+        {
+            <p><Say Text="@line.Text" With="line.With" /></p>
+        }
+    </div>
+    <div class="crowd" data-sheet="sh-year">
+        <div>
+            <p><Say Text="@_howRare.Text" With="_howRare.With" Plainly="true" /></p>
+            <div class="strip" aria-hidden="true">
+                @foreach (var kind in Enum.GetValues<KindOfYear2026>())
+                {
+                    <i class="@(kind == Slide.What.Kind ? "me" : null)" style="--n:@Slide.Players.GetValueOrDefault(kind)"></i>
+                }
+            </div>
+        </div>
+        <Door To="sh-year" Says="@Recap.Words.Plain(_name)" />
+    </div>
+</RecapSlide>
+<YourYearSheet Slide="Slide" />
+
+@code {
+    private const int SoFewThatTheyAreCounted = 20;
+
+    private string _name = string.Empty;
+    private Sentence _howRare = null!;
+    private IReadOnlyList<Sentence> _lines = Array.Empty<Sentence>();
+
+    [Parameter] [EditorRequired] public YearSlide Slide { get; set; } = null!;
+
+    private YearDrawing DrawnOn(Board board)
+    {
+        return Shapes.Of(Slide.What, new Stage(board, RecapWords.Typeset(_name), L["Your year"]));
+    }
+
+    protected override void OnParametersSet()
+    {
+        _name = L.NameOf(Slide.What.Kind);
+        _lines = L.LinesOf(Slide.What, Recap);
+        var players = Slide.Players.GetValueOrDefault(Slide.What.Kind);
+        _howRare = players switch
+        {
+            <= 1 => new Sentence(L["Nobody else had this kind of year."]),
+            < SoFewThatTheyAreCounted => new Sentence(L["Only {0} players had this kind of year."], SaidValue.Few(players)),
+            _ => new Sentence(L["One in {0} players had this kind of year."],
+                SaidValue.Few((int)Strokes.Rounded((double)Slide.Players.Values.Sum() / players)))
+        };
+    }
+}

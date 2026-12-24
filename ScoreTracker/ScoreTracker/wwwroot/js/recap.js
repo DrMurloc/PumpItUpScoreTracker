@@ -12,6 +12,9 @@ let turning = 0;
 const isCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const whenIdle = window.requestIdleCallback ?? (run => setTimeout(run, 50));
 const nextFrame = () => new Promise(done => requestAnimationFrame(done));
+const openSheets = () => [...document.querySelectorAll('dialog[open]')];
+const wantedSheets = () => history.state?.sheets ?? [];
+const templateOf = name => document.querySelector(`template[data-behind="${name}"]`);
 
 function largest(low, high, tries, fits) {
     for (let i = 0; i < tries; i++) {
@@ -76,14 +79,18 @@ function fitTitle(title) {
     title.style.height = title.style.maxHeight = '';
 }
 
+function fit(place) {
+    for (const words of place.querySelectorAll('[data-fit]')) {
+        if (words.dataset.fit === 'box') fitBlock(words);
+        else fitTitle(words);
+    }
+}
+
 function prepare(slide) {
     if (ready.has(slide)) return;
     ready.add(slide);
     slide.style.contentVisibility = 'visible';
-    for (const words of slide.querySelectorAll('[data-fit]')) {
-        if (words.dataset.fit === 'box') fitBlock(words);
-        else fitTitle(words);
-    }
+    fit(slide);
 }
 
 function prepareTheRest() {
@@ -137,6 +144,58 @@ function scrollsItself(element, step) {
     return false;
 }
 
+function show(name) {
+    const sheet = templateOf(name)?.content.firstElementChild.cloneNode(true);
+    if (!sheet) return;
+    sheet.addEventListener('close', () => {
+        sheet.remove();
+        if (openSheets().length < wantedSheets().length) history.back();
+    });
+    document.body.append(sheet);
+    sheet.showModal();
+    sheet.focus({ preventScroll: true });
+    fit(sheet);
+    if (isCalm()) return;
+    sheet.classList.add('in');
+    void rest(sheet);
+}
+
+function openTheWantedSheets() {
+    const wanted = wantedSheets();
+    const open = openSheets();
+    open.slice(wanted.length).reverse().forEach(sheet => sheet.close());
+    wanted.slice(open.length).forEach(show);
+}
+
+async function copy(words, button) {
+    try {
+        await navigator.clipboard.writeText(words);
+    } catch {
+        const field = document.createElement('textarea');
+        field.value = words;
+        field.style.cssText = 'position:fixed;opacity:0';
+        button.after(field);
+        field.select();
+        document.execCommand('copy');
+        field.remove();
+    }
+}
+
+async function share(button) {
+    const url = new URL(button.dataset.url, location).href;
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+        try {
+            await navigator.share({ title: button.dataset.share, url });
+            return;
+        } catch (e) {
+            if (e.name === 'AbortError') return;
+        }
+    }
+    await copy(url, button);
+    button.classList.add('did');
+    setTimeout(() => button.classList.remove('did'), 2200);
+}
+
 function goOn(step) {
     const left = unread(step);
     if (!left) goTo(at + step);
@@ -144,7 +203,7 @@ function goOn(step) {
 }
 
 addEventListener('keydown', e => {
-    if (e.altKey || e.ctrlKey || e.metaKey || (e.key === ' ' && e.target.closest('button, a'))) return;
+    if (openSheets().length || e.altKey || e.ctrlKey || e.metaKey || (e.key === ' ' && e.target.closest('button, a'))) return;
     if (e.key === 'Home') goTo(0, true);
     else if (e.key === 'End') goTo(slides.length - 1, true);
     else if (e.key in steps) goOn(steps[e.key]);
@@ -153,8 +212,18 @@ addEventListener('keydown', e => {
 });
 
 document.addEventListener('click', e => {
-    if (e.target.closest('[data-go="next"]')) goTo(at + 1);
+    const pressed = e.target.closest('[data-go="next"], [data-sheet], [data-close], [data-share]');
+    if (!pressed) return;
+    if ('close' in pressed.dataset) pressed.closest('dialog').close();
+    else if ('share' in pressed.dataset) void share(pressed);
+    else if ('go' in pressed.dataset) goTo(at + 1);
+    else if (templateOf(pressed.dataset.sheet)) {
+        history.pushState({ sheets: [...wantedSheets(), pressed.dataset.sheet] }, '');
+        show(pressed.dataset.sheet);
+    }
 });
+
+addEventListener('popstate', openTheWantedSheets);
 
 function isAnotherPush(now, size) {
     if (now - wheel.at > 150) return true;
@@ -186,6 +255,7 @@ document.addEventListener('touchstart', () => {}, { passive: true });
 
 addEventListener('resize', async () => {
     turning++;
+    openSheets().forEach(fit);
     ready.clear();
     prepare(slides[at]);
     goTo(at, true);
@@ -219,4 +289,5 @@ observe('-49.5%', slide => {
     if (!turning) land(slide);
 });
 slides.filter(slide => slide.classList.contains('in')).forEach(rest);
+openTheWantedSheets();
 prepareTheRest();

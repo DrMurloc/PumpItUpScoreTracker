@@ -1,0 +1,18 @@
+<svg class="@($"folk {Class}")" viewBox="0 0 @(Count * Apart) 40" aria-hidden="true">
+    @for (var i = 0; i < Count; i++)
+    {
+        <g transform="translate(@(i * Apart) 0)"><Body Of="Poses.OfOneAmongMany(Of, i + From)" HeadRadius="4.1" /></g>
+    }
+</svg>
+
+@code {
+    private const int Apart = 24;
+
+    [Parameter] [EditorRequired] public PlayerType2026 Of { get; set; }
+
+    [Parameter] [EditorRequired] public int Count { get; set; }
+
+    [Parameter] public int From { get; set; }
+
+    [Parameter] public string? Class { get; set; }
+}

@@ -1,0 +1,25 @@
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+        <Bevel Id="rc-bevel-gold" Light="0.9" Shade="bronze" Strength="0.85" />
+        <Bevel Id="rc-bevel-ink" Light="1" Shade="moss" Strength="0.9" />
+        <path id="rc-coin" d="@SignArt.Coin" />
+        @foreach (var (id, art) in SignArt.Masks)
+        {
+            <mask id="@id" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">@((MarkupString)art)</mask>
+        }
+        @foreach (var sign in Signs.On(Recap.Deck))
+        {
+            <symbol id="rc-s-@sign.Id" viewBox="0 0 64 64" overflow="visible">
+                @if (sign.LiesOnACoin)
+                {
+                    <use href="#rc-coin" />
+                    <g style="fill:var(--k)" transform="translate(15.2 15.2) scale(1.05)">@((MarkupString)sign.Art)</g>
+                }
+                else
+                {
+                    @((MarkupString)sign.Art)
+                }
+            </symbol>
+        }
+    </defs>
+</svg>

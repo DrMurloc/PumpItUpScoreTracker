@@ -1,0 +1,41 @@
+<g class="neon @Class" style="@Style">
+    <g class="g" stroke="var(--@Color)">
+        @foreach (var (width, opacity) in Glow.Strokes(Width, Width * Reach, Strength, Layers))
+        {
+            <path d="@($"{Path}{Beyond}")" stroke-width="@Invariant($"{width:0.0}")" opacity="@Invariant($"{opacity:0.000}")" />
+        }
+    </g>
+    <g stroke="var(--@Color)" stroke-width="@Invariant($"{Width:0.0}")" opacity="1">
+        <path class="t" pathLength="1" d="@Path" />
+        @if (Beyond.Length > 0)
+        {
+            <path class="g" d="@Beyond" />
+        }
+    </g>
+    <g stroke="var(--white)" stroke-width="@Invariant($"{Width * .3:0.0}")" opacity="0.75">
+        <path class="t" pathLength="1" d="@Path" />
+        @if (Beyond.Length > 0)
+        {
+            <path class="g" d="@Beyond" />
+        }
+    </g>
+</g>
+
+@code {
+    private const double Reach = 3.3;
+    private const double Strength = .62;
+
+    [Parameter] [EditorRequired] public string Path { get; set; } = string.Empty;
+
+    [Parameter] [EditorRequired] public string Color { get; set; } = string.Empty;
+
+    [Parameter] [EditorRequired] public double Width { get; set; }
+
+    [Parameter] [EditorRequired] public int Layers { get; set; }
+
+    [Parameter] public string Beyond { get; set; } = string.Empty;
+
+    [Parameter] public string? Class { get; set; }
+
+    [Parameter] public string? Style { get; set; }
+}

@@ -4,10 +4,15 @@ public sealed record Said(IReadOnlyList<SaidStretch> Stretches, bool EndsLinesWh
 {
     public override string ToString()
     {
-        return string.Concat(Stretches.SelectMany(s => s.Pieces).Select(p => p.Text));
+        return string.Concat(Stretches.SelectMany(s => s.Pieces).Select(p => p.Whole));
     }
 }
 
 public sealed record SaidStretch(bool IsGold, IList<SaidPiece> Pieces);
 
-public sealed record SaidPiece(string Text, int? Place = null, string? Kind = null);
+public sealed record SaidPiece(string Text, int? Place = null, string? Kind = null)
+{
+    public string Counter { get; init; } = string.Empty;
+
+    public string Whole => Text + Counter;
+}

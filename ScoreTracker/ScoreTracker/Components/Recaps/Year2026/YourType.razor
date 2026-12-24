@@ -1,0 +1,89 @@
+<RecapSlide Name="type">
+    <div class="all" style="--high:@Invariant($"{_upright.High:0.0}");--kf:@_flat.ClearBefore(15.8);--kp:@_upright.ClearBefore(11)">
+        <p class="k tt" data-fit="1"><Say Text="@L["Your type"]" /></p>
+        <h2 id="t-type" class="logo" data-sheet="sh-type">
+            @for (var i = 0; i < _flat.Lines.Count; i++)
+            {
+                var line = i;
+                <span class="ln" style="@StyleOf(_flat.Lines[i], _upright.Lines[i])"><Label
+                    Text="@string.Join(' ', _flat.Lines[i].Words)" LetterStyle="letter => _flat.StyleOf(line, letter)" /></span>@(" ")
+            }
+            <span class="sg" style="@StyleOf(_flat.Emblem, _upright.Emblem)"><Emblem Of="SignArt.Types[Slide.Type]" /></span>
+            <span class="you" style="@StyleOf(_flat.Player, _upright.Player);--up:@(_flat.Lines.Count > 1 ? "0.9" : "3.4")"><Figure
+                As="Poses.Of(Slide.Type)" Of="Recap.Player" Class="me" /></span>
+        </h2>
+        <div class="tx" data-fit="box">
+            <p class="how"><Say Text="@_how" /></p>
+            @if (_proof != null)
+            {
+                <p class="proof"><Say Sentences="_proof" /></p>
+            }
+            <p class="cap"><Say Text="@L["{0} of {1} players are one."]"
+                                With="[Slide.Players.GetValueOrDefault(Slide.Type), Slide.Players.Values.Sum()]" /></p>
+            <Door To="sh-type" Says="@Recap.Words.Plain(L.NameOf(Slide.Type))" />
+        </div>
+    </div>
+    <ol class="map" style="--rf:@_flatRows;--rp:@_uprightRows">
+        @foreach (var (type, flat, upright) in _tiles)
+        {
+            <li class="@(type == Slide.Type ? "me" : null)" style="--f:@flat.Place;--p:@upright.Place;--d:@Invariant($"{flat.Far:0.00}")">
+                @if (type == Slide.Type)
+                {
+                    <button data-sheet="sh-type"><Say Text="@L.NameOf(type)" /></button>
+                }
+                else
+                {
+                    <span><Say Text="@L.NameOf(type)" /></span>
+                }
+            </li>
+        }
+    </ol>
+</RecapSlide>
+<YourTypeSheet Slide="Slide" />
+
+@code {
+    private const double TileLetters = 1.6;
+
+    private static readonly TypeLogo.Room OnAFlatScreen = new(66.6, 3.6, 10.5, 41, 22);
+    private static readonly TypeLogo.Room OnAnUprightScreen = new(76, 2.5, 11.5, 48, 27);
+
+    private TypeLogo _flat = null!;
+    private int _flatRows;
+    private string _how = string.Empty;
+    private IReadOnlyList<Sentence>? _proof;
+    private IReadOnlyList<(PlayerType2026 Type, TypeTile Flat, TypeTile Upright)> _tiles = Array.Empty<(PlayerType2026, TypeTile, TypeTile)>();
+    private TypeLogo _upright = null!;
+    private int _uprightRows;
+
+    [Parameter] [EditorRequired] public TypeSlide Slide { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        var name = RecapWords.Typeset(L.NameOf(Slide.Type));
+        _flat = TypeLogo.Of(Slide.Type, name, OnAFlatScreen, Recap.Words.IsEnglish);
+        _upright = TypeLogo.Of(Slide.Type, name, OnAnUprightScreen, Recap.Words.IsEnglish);
+        (_how, _proof) = Slide switch
+        {
+            { Habits: [var habit, ..] } => (L.BehindTheType(habit.Proof.Badge), L.LineOf(habit.Proof, Recap)),
+            { WithoutAHabit: { } played } => (L["No pattern anyone could name."], L.LineOf(played)),
+            _ => (L["No pattern anyone could name."], null)
+        };
+
+        var names = Slide.EveryType().ToDictionary(type => type, type => Recap.Words.Plain(L.NameOf(type)));
+        var padding = Recap.Words.IsEnglish ? 3.1 : 4.1;
+        (_flatRows, var flat) = TypeTiles.InRows(names, Slide.Players, 2, 76.6, TileLetters, padding);
+        (_uprightRows, var upright) = TypeTiles.InRows(names, Slide.Players, 5, 40.6, TileLetters, padding);
+        _tiles = names.Keys.Select(type => (type, flat[type], upright[type])).ToArray();
+    }
+
+    private static string StyleOf(LogoLine flat, LogoLine upright)
+    {
+        return Invariant($"--x:{flat.X:0.00};--y:{flat.Foot:0.00};--Y:{upright.Foot:0.00};--f:{flat.Size:0.00}");
+    }
+
+    private static string StyleOf(Placed flat, Placed upright)
+    {
+        return Invariant($"--x:{flat.X:0.00};--X:{upright.X:0.00};--y:{flat.Y:0.00};--Y:{upright.Y:0.00};")
+            + Invariant($"--s:{flat.Width:0.00};--S:{upright.Width:0.00}");
+    }
+}

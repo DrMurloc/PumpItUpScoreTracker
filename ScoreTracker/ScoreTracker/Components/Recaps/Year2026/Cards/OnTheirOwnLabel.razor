@@ -1,0 +1,42 @@
+<span class="@Class">
+    @for (var i = 0; i < Rows.Count; i++)
+    {
+        <span class="ln"
+              style="@Invariant($"--x:{(i > 0 || Rows.Count < 2 ? 0 : 6)};--y:{(Rows.Count - 1 - i) * .76 * _size:0.00};--f:{_size:0.00}")"><Label Text="@string.Join(' ', Rows[i])" Skin="GlyphSkin.Dark" /></span>@(" ")
+    }
+    <span class="you" style="@_you"><Figure As="Poses.Waving" Class="me rim" /><Figure As="Poses.Waving" Of="Recap.Player" Class="me" /></span>
+</span>
+
+@code {
+    private const double Lean = .2126;
+
+    private double _size;
+    private string _you = string.Empty;
+
+    [Parameter] [EditorRequired] public string Class { get; set; } = string.Empty;
+
+    [Parameter] [EditorRequired] public IReadOnlyList<IReadOnlyList<string>> Rows { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _size = Math.Min(Rows.Count > 1 ? 43 : 30, 100 / Rows.Max(CardTitle.WidthOf));
+        var (seat, up) = SeatOn(Rows[^1]);
+        var player = Rows.Count > 1 ? 41 : 25;
+        _you = Invariant($"--x:{Math.Min(100 - player * .84, seat * _size - player * .5):0.00};--y:{up * _size - .3:0.00};--s:{player}");
+    }
+
+    private static (double Seat, double Up) SeatOn(IReadOnlyList<string> row)
+    {
+        var letters = new List<(string Letter, double X, double Width)>();
+        var along = 0d;
+        foreach (var word in row)
+        {
+            letters.AddRange(TitleFace.LettersOf(word).Select(l => (l.Text, along + l.X / 100, l.Width / 100)));
+            along += TitleFace.WidthOf(word) / 100 + .2;
+        }
+
+        var (letter, x, width) = letters[Math.Max(0, letters.Count - 2)];
+        var up = letter.Any("bdfhkl".Contains) ? .73 : letter == "t" ? .65 : .51;
+        return (x + width * .5 + Lean * up, up);
+    }
+}

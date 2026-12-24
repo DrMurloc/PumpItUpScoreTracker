@@ -1,4 +1,4 @@
-<svg class="num" viewBox="0 0 @Invariant($"{_width:0.0}") @MachineDigits.Height" style="--a:@Invariant($"{_width / MachineDigits.Height:0.000}")" role="img" aria-label="@Text">
+<svg class="num" viewBox="0 0 @Invariant($"{_width:0.0}") @MachineDigits.Height" style="--a:@Invariant($"{_width / MachineDigits.Height:0.000}")" role="img" aria-label="@($"{Text}{Counter}")">
     <g transform="translate(@Invariant($"{Slant:0.00}") 0) skewX(-@Lean)">
         <g fill="var(--pit)" stroke="var(--pit)" stroke-width="@Invariant($"{Line * 2}")" stroke-linejoin="round">
             @foreach (var (digit, x) in _digits)
@@ -10,6 +10,15 @@
         {
             <use href="#@digit.Id-@Skin" x="@x" />
         }
+        @if (Counter.Length > 0)
+        {
+            <g transform="translate(@_counterFrom @CounterFoot) scale(@Invariant($"{CounterSize}"))">
+                @foreach (var letter in TitleFace.LettersOf(Counter))
+                {
+                    <g transform="translate(@Invariant($"{letter.X}") 0)"><Glyph Of="letter" Skin="GlyphSkin.Gold" Edge="Line / CounterSize" /></g>
+                }
+            </g>
+        }
     </g>
 </svg>
 
@@ -19,13 +28,18 @@
     private const int Lean = 7;
     private const int Gap = 8;
     private const int Space = 20;
+    private const int CounterFoot = MachineDigits.Height - 3;
+    private const double CounterSize = .56;
 
     private static readonly double Slant = Math.Tan(Lean * Math.PI / 180) * MachineDigits.Height;
 
     private readonly List<(MachineDigit Digit, int X)> _digits = new();
+    private int _counterFrom;
     private double _width;
 
     [Parameter] [EditorRequired] public string Text { get; set; } = string.Empty;
+
+    [Parameter] public string Counter { get; set; } = string.Empty;
 
     [Parameter] public string Skin { get; set; } = Skins[0];
 
@@ -47,6 +61,7 @@
             x += digit.Width + Gap;
         }
 
-        _width = x - Gap + Slant;
+        _counterFrom = x + 2;
+        _width = (Counter.Length > 0 ? _counterFrom + TitleFace.WidthOf(Counter) * CounterSize : x - Gap) + Slant;
     }
 }

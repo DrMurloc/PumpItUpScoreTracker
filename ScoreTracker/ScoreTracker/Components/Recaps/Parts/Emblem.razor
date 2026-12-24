@@ -1,0 +1,47 @@
+<svg class="@_class" viewBox="@_box" style="@_size" aria-hidden="true">
+    @if (IsMetal)
+    {
+        <use href="#rc-s-@Of.Id" width="@_side" height="@_side"
+             style="fill:var(--pit);stroke:var(--pit);stroke-width:5.4;stroke-linejoin:round;--sh:var(--pit);--k:var(--pit);--c:var(--pit);--one:var(--pit)" />
+        <g filter="url(#rc-bevel-@_skin)" style="--c:url(#rc-e-@_skin);--sh:url(#rc-e-@(_skin)2);--k:var(--black);--one:var(--miss)">
+            <use href="#rc-s-@Of.Id" width="@_side" height="@_side" fill="url(#rc-e-@_skin)" />
+        </g>
+    }
+    else
+    {
+        <use href="#rc-s-@Of.Id" width="@_side" height="@_side" />
+    }
+</svg>
+
+@code {
+    private string _class = string.Empty;
+    private string _box = string.Empty;
+    private string? _side;
+    private string? _size;
+    private string _skin = string.Empty;
+
+    [Parameter] [EditorRequired] public Sign Of { get; set; } = null!;
+
+    [Parameter] public SignSkin Skin { get; set; }
+
+    [Parameter] public bool EndsWhereItsSignEnds { get; set; }
+
+    private bool IsMetal => Skin is SignSkin.Gold or SignSkin.Ink;
+
+    protected override void OnParametersSet()
+    {
+        _skin = Skin == SignSkin.Ink ? "ink" : "gold";
+        _class = string.Join(' ', new[]
+        {
+            "em", Skin == SignSkin.Flat ? "em-flat" : null, Skin == SignSkin.Dark ? "em-dark" : null,
+            EndsWhereItsSignEnds ? "sign" : null
+        }.OfType<string>());
+        _side = EndsWhereItsSignEnds ? Invariant($"{Sign.Side}") : null;
+        _box = EndsWhereItsSignEnds
+            ? Invariant($"{Of.Reach.Left} {Of.Reach.Top} {Of.Width:0.#} {Of.Height:0.#}")
+            : Invariant($"0 0 {Sign.Side} {Sign.Side}");
+        _size = EndsWhereItsSignEnds
+            ? Invariant($"--rw:{Of.Width / Of.LongerSide:0.000};--rh:{Of.Height / Of.LongerSide:0.000}")
+            : null;
+    }
+}
