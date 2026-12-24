@@ -46,6 +46,9 @@ internal sealed class AccountPurgeSaga : IConsumer<ProcessAccountPurgesCommand>
     private async Task PurgeSelfServeDeletion(ConsumeContext<ProcessAccountPurgesCommand> context,
         AccountDeletionRequest deletion, DateTimeOffset now)
     {
+        var standing = await _deletions.GetPending(deletion.UserId, context.CancellationToken);
+        if (standing?.Id != deletion.Id) return;
+
         _logger.LogInformation("Purging deleted account {UserId} (request {RequestId})",
             deletion.UserId, deletion.Id);
         await context.Publish(new AccountPurgeStartedEvent(deletion.UserId), context.CancellationToken);
@@ -67,21 +70,17 @@ internal sealed class AccountPurgeSaga : IConsumer<ProcessAccountPurgesCommand>
     private async Task PurgeMerge(ConsumeContext<ProcessAccountPurgesCommand> context, MergeRequest merge,
         DateTimeOffset now)
     {
+        if (!await _merges.TryStartPurge(merge.Id, now, context.CancellationToken)) return;
+
         _logger.LogInformation("Purging retired account {RetiredUserId} (merge {MergeId})",
             merge.RetiredUserId, merge.Id);
         await context.Publish(new AccountPurgeStartedEvent(merge.RetiredUserId), context.CancellationToken);
         await _purge.DeleteIdentityData(merge.RetiredUserId, context.CancellationToken);
 
-        if (now >= merge.PurgeAfter + RefireWindow)
-        {
-            await _purge.DeleteUser(merge.RetiredUserId, context.CancellationToken);
-            await _merges.Save(merge with { State = MergeState.Purged, PurgedAt = now }, context.CancellationToken);
-        }
-        else if (merge.State == MergeState.Active)
-        {
-            await _merges.Save(merge with { State = MergeState.Purging, PurgedAt = merge.PurgedAt ?? now },
-                context.CancellationToken);
-        }
+        if (now < merge.PurgeAfter + RefireWindow) return;
+
+        await _purge.DeleteUser(merge.RetiredUserId, context.CancellationToken);
+        await _merges.Save(merge with { State = MergeState.Purged, PurgedAt = now }, context.CancellationToken);
     }
 
     private async Task OnItsOwn(Guid userId, Func<Task> purge, CancellationToken cancellationToken)

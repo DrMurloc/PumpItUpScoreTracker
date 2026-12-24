@@ -37,9 +37,9 @@ public sealed class AccountPurgeSagaTests
         _purge.Setup(p => p.DeleteIdentityData(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .Callback((Guid userId, CancellationToken _) => _steps.Add($"delete {userId}"))
             .Returns(Task.CompletedTask);
-        _merges.Setup(m => m.Save(It.IsAny<MergeRequest>(), It.IsAny<CancellationToken>()))
-            .Callback((MergeRequest merge, CancellationToken _) => _steps.Add($"{merge.State} {merge.RetiredUserId}"))
-            .Returns(Task.CompletedTask);
+        _merges.Setup(m => m.TryStartPurge(It.IsAny<Guid>(), Now, It.IsAny<CancellationToken>()))
+            .Callback((Guid id, DateTimeOffset _, CancellationToken _) => _steps.Add($"mark {id}"))
+            .ReturnsAsync(true);
         _saga = new AccountPurgeSaga(_merges.Object, _deletions.Object, _purge.Object,
             FakeDateTime.At(Now).Object, _logger.Object);
     }
@@ -62,7 +62,7 @@ public sealed class AccountPurgeSagaTests
         Assert.Contains($"delete {asked.UserId}", _steps);
         Assert.Contains($"delete {merged.RetiredUserId}", _steps);
         _deletions.Verify(d => d.Save(It.IsAny<AccountDeletionRequest>(), It.IsAny<CancellationToken>()), Times.Never);
-        Assert.DoesNotContain($"{MergeState.Purged} {alsoStuck.RetiredUserId}", _steps);
+        _merges.Verify(m => m.Save(It.IsAny<MergeRequest>(), It.IsAny<CancellationToken>()), Times.Never);
         foreach (var userId in new[] { stuck.UserId, alsoStuck.RetiredUserId })
             _logger.Verify(l => l.Log(LogLevel.Error, It.IsAny<EventId>(),
                 It.Is<It.IsAnyType>((said, _) => said.ToString()!.Contains(userId.ToString())), tooSlow,
@@ -104,6 +104,50 @@ public sealed class AccountPurgeSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PURGE-009")]
+    public async Task AMergeIsMarkedAsPurgingBeforeAnythingOfItsAccountIsDeleted()
+    {
+        var merge = MergeDueSince(Now.AddDays(-1), MergeState.Active);
+        Due(Array.Empty<AccountDeletionRequest>(), new[] { merge });
+
+        await _saga.Consume(_context.Object);
+
+        Assert.Equal(new[] { $"mark {merge.Id}", $"announce {merge.RetiredUserId}", $"delete {merge.RetiredUserId}" },
+            _steps);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PURGE-001")]
+    public async Task AMergeUndoneWhileTheRunWasAtWorkIsLeftAlone()
+    {
+        var undone = MergeDueSince(Now.AddDays(-8), MergeState.Active);
+        Due(Array.Empty<AccountDeletionRequest>(), new[] { undone });
+        _merges.Setup(m => m.TryStartPurge(undone.Id, Now, It.IsAny<CancellationToken>())).ReturnsAsync(false);
+
+        await _saga.Consume(_context.Object);
+
+        NothingIsDeletedOf(undone.RetiredUserId);
+        _merges.Verify(m => m.Save(It.IsAny<MergeRequest>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [Trait("Verifies", "PURGE-001")]
+    public async Task ADeletionCancelledWhileTheRunWasAtWorkIsLeftAlone(bool askedForAgain)
+    {
+        var cancelled = DeletionDueSince(Now.AddDays(-8));
+        Due(new[] { cancelled }, Array.Empty<MergeRequest>());
+        _deletions.Setup(d => d.GetPending(cancelled.UserId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(askedForAgain ? cancelled with { Id = Guid.NewGuid(), PurgeAfter = Now.AddDays(7) } : null);
+
+        await _saga.Consume(_context.Object);
+
+        NothingIsDeletedOf(cancelled.UserId);
+        _deletions.Verify(d => d.Save(It.IsAny<AccountDeletionRequest>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     [Trait("Verifies", "MERGE-013")]
     [Trait("Verifies", "PURGE-003")]
     public async Task FirstFirePublishesPurgeEventDeletesIdentityDataAndKeepsTheUserRow()
@@ -117,8 +161,8 @@ public sealed class AccountPurgeSagaTests
             e.RetiredUserId == merge.RetiredUserId), It.IsAny<CancellationToken>()), Times.Once);
         _purge.Verify(p => p.DeleteIdentityData(merge.RetiredUserId, It.IsAny<CancellationToken>()), Times.Once);
         _purge.Verify(p => p.DeleteUser(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
-        _merges.Verify(m => m.Save(It.Is<MergeRequest>(saved => saved.State == MergeState.Purging),
-            It.IsAny<CancellationToken>()), Times.Once);
+        _merges.Verify(m => m.TryStartPurge(merge.Id, Now, It.IsAny<CancellationToken>()), Times.Once);
+        _merges.Verify(m => m.Save(It.IsAny<MergeRequest>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -138,8 +182,17 @@ public sealed class AccountPurgeSagaTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    private void Due(IEnumerable<AccountDeletionRequest> asked, IEnumerable<MergeRequest> merged)
+    private void NothingIsDeletedOf(Guid userId)
     {
+        Assert.DoesNotContain($"announce {userId}", _steps);
+        Assert.DoesNotContain($"delete {userId}", _steps);
+        _purge.Verify(p => p.DeleteUser(userId, It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    private void Due(IReadOnlyCollection<AccountDeletionRequest> asked, IReadOnlyCollection<MergeRequest> merged)
+    {
+        foreach (var deletion in asked)
+            _deletions.Setup(d => d.GetPending(deletion.UserId, It.IsAny<CancellationToken>())).ReturnsAsync(deletion);
         _deletions.Setup(d => d.GetPurgeable(Now, It.IsAny<CancellationToken>())).ReturnsAsync(asked);
         _merges.Setup(m => m.GetPurgeable(Now, It.IsAny<CancellationToken>())).ReturnsAsync(merged);
     }

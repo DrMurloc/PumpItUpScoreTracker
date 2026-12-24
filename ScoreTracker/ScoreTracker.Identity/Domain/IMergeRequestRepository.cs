@@ -8,4 +8,6 @@ internal interface IMergeRequestRepository
     Task<IEnumerable<MergeRequest>> GetActiveInvolving(Guid userId, CancellationToken cancellationToken = default);
 
     Task<IEnumerable<MergeRequest>> GetPurgeable(DateTimeOffset asOf, CancellationToken cancellationToken = default);
+
+    Task<bool> TryStartPurge(Guid id, DateTimeOffset now, CancellationToken cancellationToken = default);
 }

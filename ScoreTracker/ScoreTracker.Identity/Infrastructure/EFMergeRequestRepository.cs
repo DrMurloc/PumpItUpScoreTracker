@@ -9,6 +9,8 @@ namespace ScoreTracker.Identity.Infrastructure;
 
 internal sealed class EFMergeRequestRepository : IMergeRequestRepository
 {
+    private static readonly string[] PurgeableStates = { MergeState.Active.ToString(), MergeState.Purging.ToString() };
+
     private readonly IDbContextFactory<ChartAttemptDbContext> _factory;
 
     public EFMergeRequestRepository(IDbContextFactory<ChartAttemptDbContext> factory)
@@ -61,13 +63,27 @@ internal sealed class EFMergeRequestRepository : IMergeRequestRepository
     public async Task<IEnumerable<MergeRequest>> GetPurgeable(DateTimeOffset asOf,
         CancellationToken cancellationToken = default)
     {
-        var purgeableStates = new[] { MergeState.Active.ToString(), MergeState.Purging.ToString() };
         await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        return (await database.Set<MergeRequestEntity>()
-                .Where(m => purgeableStates.Contains(m.State) && m.PurgeAfter <= asOf)
-                .ToArrayAsync(cancellationToken))
+        return (await Purgeable(database, asOf).ToArrayAsync(cancellationToken))
             .Select(ToModel)
             .ToArray();
+    }
+
+    public async Task<bool> TryStartPurge(Guid id, DateTimeOffset now, CancellationToken cancellationToken = default)
+    {
+        var purging = MergeState.Purging.ToString();
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        return await Purgeable(database, now)
+            .Where(m => m.Id == id)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(m => m.State, purging)
+                .SetProperty(m => m.PurgedAt, m => m.PurgedAt ?? now), cancellationToken) > 0;
+    }
+
+    private static IQueryable<MergeRequestEntity> Purgeable(ChartAttemptDbContext database, DateTimeOffset asOf)
+    {
+        return database.Set<MergeRequestEntity>()
+            .Where(m => PurgeableStates.Contains(m.State) && m.PurgeAfter <= asOf);
     }
 
     private static MergeRequest ToModel(MergeRequestEntity entity)
