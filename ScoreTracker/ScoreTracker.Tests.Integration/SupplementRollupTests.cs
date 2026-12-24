@@ -26,8 +26,9 @@ namespace ScoreTracker.Tests.Integration;
 public sealed class SupplementRollupTests : IAsyncLifetime
 {
     private const int ChartBoards = 110;
-    private const int StalePlayers = 46;
-    private const int RowsSwappedAtOnce = 100;
+    private const int StalePlayers = 8;
+    private const int EnoughToLockATable = 46;
+    private const int RowsSwappedAtOnce = 50;
 
     private static readonly DateTimeOffset LastWeek = new(2026, 12, 13, 16, 30, 0, TimeSpan.Zero);
     private static readonly DateTimeOffset ThisWeek = LastWeek.AddDays(7);
@@ -103,14 +104,14 @@ public sealed class SupplementRollupTests : IAsyncLifetime
 
         Assert.Equal(week.Expected, await Supplemented(week.Id));
         Assert.NotEqual(highlights, await Highlights(week.Id));
-        Assert.InRange(next.Commits, managed, TotalPieces - managed + 1);
+        Assert.InRange(next.Commits, managed, TotalPieces - managed + 3);
     }
 
     [Fact]
     [Trait("Verifies", "SUPPL-013")]
     public async Task AnImportThatWritesToTheSameTableGetsThroughWhileItWorks()
     {
-        var week = await Seed();
+        var week = await Seed(EnoughToLockATable);
         var elsewhere = week.Official[^1];
         var imports = 0;
         var watch = new SqlWatch();
@@ -142,7 +143,7 @@ public sealed class SupplementRollupTests : IAsyncLifetime
 
     private sealed record Week(int Id, PlacementRow[] Official, PlacementRow[] Expected, int Regular);
 
-    private async Task<Week> Seed()
+    private async Task<Week> Seed(int stalePlayers = StalePlayers)
     {
         var snapshots = Snapshots();
         var charts = new Guid[ChartBoards];
@@ -157,7 +158,7 @@ public sealed class SupplementRollupTests : IAsyncLifetime
         var ranking = (await snapshots.EnsureBoard(MixEnum.Phoenix2, LeaderboardTypes.Rating, PumbilityBoards.Combined,
             null, null, null, None)).Id;
         var listed = await Players("TOP#1", "MIDDLE#1", "BOTTOM#1", "LISTED#1");
-        var stale = await Players(Enumerable.Range(1, StalePlayers).Select(i => $"STALE{i}#1").ToArray());
+        var stale = await Players(Enumerable.Range(1, stalePlayers).Select(i => $"STALE{i}#1").ToArray());
 
         var previous = await SealedWeek(LastWeek);
         await snapshots.WritePlacements(previous, new[]

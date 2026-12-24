@@ -354,7 +354,7 @@ internal sealed class EFOfficialSnapshotRepository : IOfficialSnapshotRepository
         return rows;
     }
 
-    private const int RowsSwappedAtOnce = 100;
+    private const int RowsSwappedAtOnce = 50;
 
     public async Task<int> ReplaceSupplemented(int snapshotId, IReadOnlyCollection<PlacementRow> stored,
         IReadOnlyCollection<PlacementRow> wanted, CancellationToken ct)
