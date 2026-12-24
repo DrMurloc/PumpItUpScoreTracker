@@ -23,7 +23,10 @@
 html{font-size:max(6.5px,min(calc(100vw / 75),calc(100dvh / 74)))}
 @media (max-aspect-ratio:3/4){html{font-size:max(7.6px,min(calc(100vw / 39),calc(100dvh / 80)))}:root{--tall:80rem;--side:1.8rem;--m:0px}}
 @media (min-aspect-ratio:5/4){html{font-size:calc(100dvh / 74)}:root{--side:4rem;--m:max(0px,calc((100vw - 140rem) / 2))}}
-@media (min-aspect-ratio:5/4) and (max-height:559px){html{font-size:min(9px,calc(100vw / 96))}}
+@media (min-aspect-ratio:5/4) and (max-height:559px){
+html{font-size:min(9px,calc(100vw / 96))}
+.s::after{content:"";position:absolute;left:0;bottom:0;width:1px;height:1px;scroll-snap-align:end;scroll-snap-stop:always}
+}
 
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--ground);color:var(--ink);font:600 2.2rem/1.2 var(--B);-webkit-font-smoothing:antialiased;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:none;text-size-adjust:none}

@@ -88,6 +88,12 @@ public sealed class RecapPageTests : IAsyncLifetime
             "slide => Math.abs(document.querySelector('.s.' + slide).getBoundingClientRect().top) < 3", slide);
     }
 
+    private async Task ExpectTheFootOf(string slide)
+    {
+        await _page.WaitForFunctionAsync(
+            "slide => Math.abs(document.querySelector('.s.' + slide).getBoundingClientRect().bottom - innerHeight) < 3", slide);
+    }
+
     [Fact]
     [Trait("Verifies", "DECK-013")]
     [Trait("Verifies", "TOGGLE-002")]
@@ -203,6 +209,17 @@ public sealed class RecapPageTests : IAsyncLifetime
 
     [Fact]
     [Trait("Verifies", "DECK-017")]
+    public async Task OnAPhoneOnItsSideASwipeStopsAtTheFootBeforeTheNextSlide()
+    {
+        await Open(await ARecap(), 844, 390);
+
+        await _page.EvaluateAsync("document.querySelector('.deck').scrollBy({ top: innerHeight * 1.2, behavior: 'instant' })");
+
+        await ExpectTheFootOf("cover");
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-017")]
     public async Task AScrollThatStopsBetweenTwoSlidesComesToRestOnOne()
     {
         await Open(await ARecap(), 390, 844);
@@ -238,8 +255,7 @@ public sealed class RecapPageTests : IAsyncLifetime
         await Open(await ARecap(), 844, 390);
 
         await _page.Keyboard.PressAsync("ArrowDown");
-        await _page.WaitForFunctionAsync(
-            "Math.abs(document.querySelector('.s.cover').getBoundingClientRect().bottom - innerHeight) < 3");
+        await ExpectTheFootOf("cover");
         await _page.Keyboard.PressAsync("ArrowDown");
         await ExpectSlide("bye");
     }
