@@ -3193,6 +3193,9 @@
   <data name="Easiest to score first, from your Score tier list" xml:space="preserve">
     <value>점수 내기 쉬운 순 — 내 점수 티어 리스트 기준</value>
   </data>
+  <data name="Easiest: {0}, {1}, {2}. Hardest: {3}, {4}, {5}." xml:space="preserve">
+    <value>가장 쉬운 채보: {0}, {1}, {2}. 가장 어려운 채보: {3}, {4}, {5}.</value>
+  </data>
   <data name="Easy" xml:space="preserve">
     <value>쉬움</value>
   </data>
@@ -3321,6 +3324,9 @@
   </data>
   <data name="Every grade stacked per folder, with a broken / unplayed cap for the folder count." xml:space="preserve">
     <value>폴더별로 모든 등급을 쌓고, 실패 / 미플레이 구간으로 폴더 전체 수까지 표시.</value>
+  </data>
+  <data name="Every level on {0}, its charts sorted from the easiest to the hardest." xml:space="preserve">
+    <value>{0}의 모든 레벨, 채보를 가장 쉬운 것부터 가장 어려운 것까지 정렬했습니다.</value>
   </data>
   <data name="Every level, every grade" xml:space="preserve">
     <value>모든 레벨, 모든 등급</value>
@@ -13992,6 +13998,9 @@
   </data>
   <data name="{0} without" xml:space="preserve">
     <value>없음 {0}</value>
+  </data>
+  <data name="{0} {1} charts on {2}, sorted by how hard they are to pass." xml:space="preserve">
+    <value>{2}의 {1} 채보 {0}개를 클리어하기 어려운 정도에 따라 정렬했습니다.</value>
   </data>
   <data name="{0} {1}% → **{2}%**" xml:space="preserve">
     <value>{0} {1}% → **{2}%**</value>
