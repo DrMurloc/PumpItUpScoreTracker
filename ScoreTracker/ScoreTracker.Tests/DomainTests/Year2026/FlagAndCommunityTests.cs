@@ -251,6 +251,7 @@ public sealed class FlagAndCommunityTests
             On(91).From(Peru)));
         Assert.Null(Achievement2026.FullHouse.DoneBy(onPhoenix, On(7).From(Peru), On(7).From(Peru)));
         Assert.Null(Achievement2026.FullHouse.DoneBy(player, ACommunityOf(player, On(7), onPhoenix)));
+        Assert.Equal(3, Achievement2026.FullHouse.DoneBy(player, ACommunityOf(player, On(7), On(7), onPhoenix))!.Number);
     }
 
     [Fact]

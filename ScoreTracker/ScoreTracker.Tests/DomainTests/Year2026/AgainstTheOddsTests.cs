@@ -203,7 +203,7 @@ public sealed class AgainstTheOddsTests
     [Trait("Verifies", "Y26FEAT-006")]
     public void OnlyFinishedRunsWithAJudgmentForEveryNoteAreComparedWithEachOnce()
     {
-        var player = Doing(ARun(_s21, 31), ARun(_s21, 31), ARun(_d26, 40).Failed(), Cut(_s21, 900),
+        var player = Doing(ARun(_s21, 31), ARun(_s21, 31), ARun(_d26, 40).Failed(), Cut(_s21, 900), Cut(_s21, 1000),
             ARun(_s21, 31).Judged(100, 0, 0, 5, 31), new RecapPlayBuilder().On(_s21),
             ARun(new ChartBuilder().WithLevel(9).WithNoteCount(1000).Build(), 31));
 
