@@ -64,12 +64,39 @@ public sealed class LibraryTests(StorybookFixture storybook)
         var page = await storybook.OpenAsync("/Components/Text", engine: engine);
         var (fits, tooLong) = (page.Locator(".piu-formula").First, page.Locator(".piu-formula").Last);
         await Expect(tooLong).ToHaveAttributeAsync("tabindex", "0");
-        Assert.Null(await fits.GetAttributeAsync("tabindex"));
+        await Expect(fits).Not.ToHaveAttributeAsync("tabindex", "0");
 
         await tooLong.FocusAsync();
         await page.Keyboard.PressAsync("ArrowRight");
 
         await Expect(tooLong).Not.ToHaveJSPropertyAsync("scrollLeft", 0);
+    }
+
+    [Fact]
+    public async Task ALineThatFitsInItsOwnFontStopsScrollingOnceTheFontIsThere()
+    {
+        var page = await storybook.BlankAsync(Engine.Safari, new BrowserNewPageOptions(), _ => { });
+        var fonts = new TaskCompletionSource();
+        await page.RouteAsync("**/*.woff2", async route =>
+        {
+            await fonts.Task;
+            await route.ContinueAsync();
+        });
+        await page.AddInitScriptAsync("""
+            new MutationObserver((_, watch) => {
+              if (!document.head) return;
+              document.head.insertAdjacentHTML('beforeend', `<style>:root { --font-display: 'Barlow Condensed', Verdana, 'DejaVu Sans' !important }</style>`);
+              watch.disconnect();
+            }).observe(document, { childList: true, subtree: true });
+            """);
+        await page.GotoAsync("/Components/Text", new PageGotoOptions { WaitUntil = WaitUntilState.DOMContentLoaded });
+        var fits = page.Locator(".piu-formula").First;
+        await Expect(fits).ToHaveAttributeAsync("tabindex", "0");
+
+        fonts.SetResult();
+
+        await Expect(fits).Not.ToHaveAttributeAsync("tabindex", "0");
+        await page.CloseAsync();
     }
 
     [Theory]
