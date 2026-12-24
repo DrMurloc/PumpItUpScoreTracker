@@ -251,6 +251,7 @@ public sealed class DialogTests(StorybookFixture storybook) : LabTest(storybook)
             await OpenDialogAsync(id);
             var box = (await Box(id).BoundingBoxAsync())!;
             Assert.Equal((0, 390, 800), (box.X, box.Width, Math.Round(box.Y + box.Height)));
+            Assert.Equal(390, await Box(id).EvaluateAsync<int>("box => box.scrollWidth"));
 
             await PullAsync(id, 40, 30);
             await FramesAsync(20);

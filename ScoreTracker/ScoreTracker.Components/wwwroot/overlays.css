@@ -127,8 +127,6 @@ dialog.piu-dialog[data-way]::backdrop{transition:none}
 .piu-dialog:is([data-only],[closedby=none])>.grab{display:none}
 @media(max-width:699.98px),(max-height:520px){dialog.piu-dialog:is([data-only],[closedby=none]){grid-template-rows:auto minmax(0,1fr) auto}}
 .piu-dialog>.head .piu-h2:focus{outline:0}
-.piu-dialog>.grab{position:relative}
-.piu-dialog>.grab::after{content:"";position:absolute;inset:-9px -50vw 0}
 .piu-menu .piu-icon[data-tick]{display:none}
 :is(.piu-btn,.piu-iconbtn):has(>[data-tick])>.piu-icon:not([data-tick]){display:none}
 [data-slot]:has(>[data-for])>:not([data-for]){display:none}
