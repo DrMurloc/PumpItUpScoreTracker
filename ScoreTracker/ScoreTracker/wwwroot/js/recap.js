@@ -2,7 +2,7 @@ const deck = document.querySelector('.deck');
 const slides = [...deck.querySelectorAll('.s')];
 const life = document.querySelector('.life');
 const steps = { ArrowDown: 1, PageDown: 1, ArrowRight: 1, ' ': 1, ArrowUp: -1, PageUp: -1, ArrowLeft: -1 };
-const wheel = { at: 0, wentAt: 0, size: 0, way: 0 };
+const wheel = { at: 0, wentAt: 0, size: 0, most: 0, rises: 0, way: 0, isInside: false };
 const ready = new Set();
 const arrive = {};
 
@@ -114,8 +114,11 @@ function land(slide) {
 }
 
 function goTo(index, isJump) {
-    const slide = slides[Math.min(slides.length - 1, Math.max(0, index))];
-    deck.scrollTo({ top: slide.offsetTop, behavior: isJump || isCalm() ? 'instant' : 'smooth' });
+    const slide = slides[index];
+    if (!slide) return;
+    const isAtOnce = isJump || isCalm();
+    if (isAtOnce) at = index;
+    deck.scrollTo({ top: slide.offsetTop, behavior: isAtOnce ? 'instant' : 'smooth' });
 }
 
 function unread(step) {
@@ -124,6 +127,14 @@ function unread(step) {
         ? slide.offsetTop + slide.offsetHeight - deck.scrollTop - deck.clientHeight
         : deck.scrollTop - slide.offsetTop;
     return left > 4 ? left : 0;
+}
+
+function scrollsItself(element, step) {
+    for (let e = element; e && e !== deck; e = e.parentElement) {
+        const left = step > 0 ? e.scrollHeight - e.clientHeight - e.scrollTop : e.scrollTop;
+        if (left > 4 && /auto|scroll/.test(getComputedStyle(e).overflowY)) return true;
+    }
+    return false;
 }
 
 function goOn(step) {
@@ -145,19 +156,30 @@ document.addEventListener('click', e => {
     if (e.target.closest('[data-go="next"]')) goTo(at + 1);
 });
 
+function isAnotherPush(now, size) {
+    if (now - wheel.at > 150) return true;
+    if (!wheel.wentAt || now - wheel.wentAt < 600) return false;
+    return wheel.rises > 2 || (size >= 30 && size === wheel.most);
+}
+
 deck.addEventListener('wheel', e => {
     const size = Math.abs(e.deltaY);
-    if (e.ctrlKey || !size || unread(Math.sign(e.deltaY))) return;
-    e.preventDefault();
-    const isAnotherPush = e.timeStamp - wheel.at > 150
-        || (e.timeStamp - wheel.wentAt > 600 && size >= 30 && size >= wheel.size);
-    if (isAnotherPush) wheel.way = wheel.wentAt = 0;
+    if (e.ctrlKey || !size) return;
+    wheel.rises = size > wheel.size ? wheel.rises + 1 : 0;
+    if (isAnotherPush(e.timeStamp, size)) {
+        wheel.way = wheel.most = 0;
+        wheel.isInside = scrollsItself(e.target, Math.sign(e.deltaY));
+        wheel.wentAt = wheel.isInside ? e.timeStamp : 0;
+    }
     wheel.at = e.timeStamp;
     wheel.size = size;
+    wheel.most = Math.max(wheel.most, size);
+    if (wheel.isInside) return;
+    e.preventDefault();
     wheel.way += e.deltaY;
     if (wheel.wentAt || Math.abs(wheel.way) < 30) return;
     wheel.wentAt = e.timeStamp;
-    goTo(at + Math.sign(wheel.way));
+    goOn(Math.sign(wheel.way));
 }, { passive: false });
 
 document.addEventListener('touchstart', () => {}, { passive: true });

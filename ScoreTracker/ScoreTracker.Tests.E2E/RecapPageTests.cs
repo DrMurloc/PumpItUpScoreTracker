@@ -94,6 +94,48 @@ public sealed class RecapPageTests : IAsyncLifetime
             "slide => Math.abs(document.querySelector('.s.' + slide).getBoundingClientRect().bottom - innerHeight) < 3", slide);
     }
 
+    private Task GivenMoreSlides(int more, string last = "")
+    {
+        return _page.RouteAsync("**/Recap/2026", async route =>
+        {
+            var answer = await route.FetchAsync();
+            var page = await answer.TextAsync();
+            var from = page.IndexOf("<section class=\"s bye\"", StringComparison.Ordinal);
+            var to = page.IndexOf("</section>", from, StringComparison.Ordinal) + "</section>".Length;
+            var copies = Enumerable.Range(1, more)
+                .Select(n => page[from..to].Replace("s bye", $"s bye more{n}").Replace("t-bye", $"t-more{n}"));
+            await route.FulfillAsync(new RouteFulfillOptions
+                { Response = answer, Body = page.Insert(to, string.Concat(copies) + last) });
+        });
+    }
+
+    private Task GoTo(string slide)
+    {
+        return _page.EvaluateAsync(
+            "slide => document.querySelector('.deck').scrollTo({ top: document.querySelector('.s.' + slide).offsetTop, behavior: 'instant' })",
+            slide);
+    }
+
+    private async Task PushTheTrackpad(int way)
+    {
+        const int peak = 140;
+        const int twoArriveAsOne = 45;
+        var sizes = new[] { .15, .4, .7, .9 }.Concat(Enumerable.Range(0, 180).Select(i => Math.Exp(-i / 36.0)))
+            .Select(share => way * Math.Max(1, Math.Round(peak * share))).ToArray();
+        sizes[twoArriveAsOne] *= 2;
+        await _page.EvaluateAsync("""
+            async sizes => {
+                const began = performance.now();
+                for (const [i, size] of sizes.entries()) {
+                    while (performance.now() - began < i * 16) await new Promise(requestAnimationFrame);
+                    const wheel = new WheelEvent('wheel', { deltaY: size, bubbles: true, cancelable: true });
+                    Object.defineProperty(wheel, 'timeStamp', { value: began + i * 16 });
+                    document.elementFromPoint(innerWidth / 2, innerHeight / 2).dispatchEvent(wheel);
+                }
+            }
+            """, sizes);
+    }
+
     [Fact]
     [Trait("Verifies", "DECK-013")]
     [Trait("Verifies", "TOGGLE-002")]
@@ -205,6 +247,99 @@ public sealed class RecapPageTests : IAsyncLifetime
             await _page.Keyboard.PressAsync(on);
             await ExpectSlide("bye");
         }
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-017")]
+    public async Task AStepRightAfterAJumpStartsFromWhereItWent()
+    {
+        await Open(await ARecap());
+        await _page.Keyboard.PressAsync("End");
+        await Expect(_page.Locator(".life i").Nth(1)).ToHaveClassAsync("at");
+
+        await _page.EvaluateAsync("""
+            () => {
+                dispatchEvent(new KeyboardEvent('keydown', { key: 'Home' }));
+                document.querySelector('.step').click();
+            }
+            """);
+
+        await ExpectSlide("bye");
+    }
+
+    [Theory]
+    [InlineData(1, "more4")]
+    [InlineData(-1, "more2")]
+    [Trait("Verifies", "DECK-017")]
+    public async Task OnePushOfATrackpadGoesOneSlideHoweverLongItRunsOut(int way, string next)
+    {
+        await GivenMoreSlides(6);
+        await Open(await ARecap());
+        await GoTo("more3");
+        await ExpectSlide("more3");
+
+        await PushTheTrackpad(way);
+
+        await ExpectSlide(next);
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-017")]
+    public async Task APushInALowWindowReadsTheSlideToItsFootFirst()
+    {
+        await GivenMoreSlides(3);
+        await Open(await ARecap(), 1200, 500);
+        await GoTo("more1");
+        await ExpectSlide("more1");
+
+        await PushTheTrackpad(1);
+        await ExpectTheFootOf("more1");
+        await PushTheTrackpad(1);
+        await ExpectSlide("more2");
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-017")]
+    public async Task ASlideThatScrollsInsideItselfHasTheWheelUntilItsEnd()
+    {
+        await GivenMoreSlides(1, """
+            <section class="s long" data-s="long" aria-labelledby="t-long"><h2 id="t-long">Long</h2>
+            <div class="inside" style="position:absolute;inset:0;overflow-y:scroll"><div style="height:3000px"></div></div></section>
+            """);
+        await Open(await ARecap());
+        await _page.Mouse.MoveAsync(700, 450);
+        await _page.Keyboard.PressAsync("End");
+        await ExpectSlide("long");
+
+        await _page.Mouse.WheelAsync(0, 100);
+        await _page.WaitForFunctionAsync("document.querySelector('.inside').scrollTop === 100");
+        await ExpectSlide("long");
+        await _page.WaitForTimeoutAsync(200);
+        await _page.Mouse.WheelAsync(0, -100);
+        await _page.WaitForFunctionAsync("document.querySelector('.inside').scrollTop === 0");
+        await ExpectSlide("long");
+        await _page.WaitForTimeoutAsync(200);
+        await _page.Mouse.WheelAsync(0, -100);
+        await ExpectSlide("more1");
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-017")]
+    public async Task PastTheFootOfTheLastSlideThereIsNowhereToGo()
+    {
+        await Open(await ARecap(), 1200, 500);
+        await _page.Mouse.MoveAsync(600, 250);
+        await _page.Keyboard.PressAsync("End");
+        await ExpectSlide("bye");
+        await _page.Keyboard.PressAsync("ArrowDown");
+        await ExpectTheFootOf("bye");
+
+        await _page.Mouse.WheelAsync(0, 100);
+        await _page.WaitForTimeoutAsync(400);
+        await ExpectTheFootOf("bye");
+        await _page.Keyboard.PressAsync("ArrowDown");
+        await _page.WaitForTimeoutAsync(400);
+        await ExpectTheFootOf("bye");
     }
 
     [Fact]
