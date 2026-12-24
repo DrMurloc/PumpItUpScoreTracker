@@ -1,5 +1,7 @@
 @using System.Globalization
 @using Microsoft.AspNetCore.Localization
+@using ScoreTracker.Storybook
+@using ScoreTracker.Storybook.Frame
 @using ScoreTracker.Web.Components
 @using ScoreTracker.Web.Services
 @using ScoreTracker.Web.Services.Localization
@@ -7,6 +9,13 @@
 @inject ShellModelFactory ShellFactory
 @inject StaticHeadResolver HeadResolver
 @inject IWebHostEnvironment Env
+@inject StorybookAddress StoryAddress
+
+@if (_story != null)
+{
+    <StoryDocument Story="_story"><Routes /></StoryDocument>
+    return;
+}
 
 <!DOCTYPE html>
 <html lang="@CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">
@@ -182,6 +191,7 @@
 
     private ShellViewModel _shell = null!;
     private StaticHeadModel? _head;
+    private Story? _story;
 
     private static string JsonLd(StaticHeadModel head)
     {
@@ -354,7 +364,8 @@
     public override async Task SetParametersAsync(ParameterView parameters)
     {
         parameters.SetParameterProperties(this);
-        await Resolve();
+        _story = StoryAddress.StoryAt(HttpContext);
+        if (_story == null) await Resolve();
         await base.SetParametersAsync(ParameterView.Empty);
     }
 

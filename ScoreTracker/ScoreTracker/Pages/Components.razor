@@ -1,0 +1,26 @@
+@page "/Components"
+@page "/Components/{Name}"
+@using ScoreTracker.Domain.Models
+@using ScoreTracker.Storybook
+@using ScoreTracker.Storybook.Frame
+@layout StoryLayout
+@attribute [BehindToggle(FeatureToggle.ComponentLibrary)]
+@inject NavigationManager Nav
+
+@if (_story != null)
+{
+    <StoryFrame Story="_story" />
+}
+
+@code {
+    private Story? _story;
+
+    [Parameter]
+    public string? Name { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        _story = Stories.Find(Name);
+        if (_story == null) Nav.NotFound();
+    }
+}
