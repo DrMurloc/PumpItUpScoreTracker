@@ -20,18 +20,21 @@
   const color = code => esc(code).replace(/(&lt;!--[\s\S]*?--&gt;|@\*[\s\S]*?\*@)/g, '<i class="c-c">$1</i>')
     .replace(/(&lt;\/?)([A-Za-z][\w.-]*)/g, '$1<i class="c-t">$2</i>')
     .replace(/ ([@A-Za-z][\w:.-]*)=(&quot;(?:@L\[&quot;[\s\S]*?\]|[\s\S]*?)&quot;)/g, ' <i class="c-a">$1</i>=<i class="c-s">$2</i>');
+  const withoutComments = el => {
+    const copy = el.cloneNode(true), walk = document.createTreeWalker(copy, NodeFilter.SHOW_COMMENT), comments = []; while (walk.nextNode()) comments.push(walk.currentNode);
+    comments.forEach(c => c.remove()); return copy.innerHTML;
+  };
   const pretty = html => {
     const out = [], EMPTY = /^(img|input|br|hr|path|use|circle|rect|line|polyline|polygon|source|col)$/; let deep = 0;
-    html.replace(/<!--[\s\S]*?-->/g, '').replace(/>\s+</g, '><').replace(/(<\/?[^>]+>|[^<]+)/g, t => {
-      const shut = /^<\/([\w-]+)/.exec(t), open = /^<([\w-]+)/.exec(t), last = out.at(-1); t = t.trim(); if (!t) return '';
+    for (const [part] of html.replace(/>\s+</g, '><').matchAll(/<\/?[^>]+>|[^<]+/g)) {
+      const t = part.trim(), shut = /^<\/([\w-]+)/.exec(t), open = /^<([\w-]+)/.exec(t), last = out.at(-1); if (!t) continue;
       if (shut) {
-        if (EMPTY.test(shut[1])) return ''; deep = Math.max(0, deep - 1);
+        if (EMPTY.test(shut[1])) continue; deep = Math.max(0, deep - 1);
         if (last?.open === shut[1]) { last.text += t; last.open = null; } else out.push({ text: '  '.repeat(deep) + t });
       } else if (open) {
         const alone = EMPTY.test(open[1]) || t.endsWith('/>'); out.push({ text: '  '.repeat(deep) + t, open: alone ? null : open[1] }); if (!alone) deep++;
       } else if (last?.open && t.length < 80) last.text += t; else out.push({ text: '  '.repeat(deep) + t });
-      return '';
-    });
+    }
     return out.map(l => l.text).join('\n');
   };
   $$('.code-pane code').forEach(code => { code.innerHTML = color(code.textContent); });
@@ -41,7 +44,7 @@
       const ex = b.closest('.ex'), code = $('.code', ex), on = b.getAttribute('aria-pressed') !== 'true', pane = $(`[data-pane="${b.dataset.code}"]`, code);
       $$('.ex-bar button', ex).forEach(x => x.setAttribute('aria-pressed', x === b && on)); code.hidden = !on;
       $$('.code-pane', code).forEach(p => { p.hidden = p !== pane; });
-      if (on && b.dataset.code === 'html') $('code', pane).innerHTML = color(pretty(($('.live', ex) || $('.ex-stage', ex)).innerHTML));
+      if (on && b.dataset.code === 'html') $('code', pane).innerHTML = color(pretty(withoutComments($('.live', ex) || $('.ex-stage', ex))));
     }
     const c = e.target.closest('[data-copy-code]'); if (!c) return;
     try { await navigator.clipboard.writeText($('code', c.parentElement).textContent); c.textContent = 'Copied'; } catch { c.textContent = 'Select and copy'; }
@@ -54,7 +57,7 @@
     const KINDS = [[':hover', 'hover'], [':active', 'active'], [':focus-visible', 'focus'], [':focus-within', 'focus']], out = [];
     const held = selector => KINDS.filter(([pseudo]) => selector.includes(pseudo)).flatMap(([pseudo, kind]) => {
       const mark = `[data-force~=${kind}]`, within = new RegExp(`:has\\((?:[^()]|\\([^()]*\\))*${pseudo}(?:[^()]|\\([^()]*\\))*\\)`, 'g');
-      const first = /^((?::is\((?:[^()]|\([^()]*\))*\)|[^\s>+~(]|\((?:[^()]|\([^()]*\))*\))+)([\s>+~].*)$/.exec(selector);
+      const first = /^((?:[^\s>+~(]|\((?:[^()]|\([^()]*\))*\))+)([\s>+~].*)$/.exec(selector);
       return [selector.replace(within, mark).split(pseudo).join(mark), ...first?.[2].includes(pseudo) ? [first[1] + mark + first[2].replace(within, '').split(pseudo).join('')] : []];
     });
     const split = text => { const all = ['']; let deep = 0; for (const c of text) { if (c === '(') deep++; if (c === ')') deep--; if (c === ',' && !deep) all.push(''); else all[all.length - 1] += c; } return all.map(s => s.trim()); };
