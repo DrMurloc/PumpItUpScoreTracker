@@ -34,7 +34,7 @@ public sealed class MarchOfMurlocsTests : IAsyncLifetime
         _phoenix2Board = await _fixture.Seed.SeedMoMBoardAsync(seasonId, "Winter 2099", MixIds.Phoenix2);
         _kimSession = await _fixture.Seed.SeedMoMSessionAsync(_boardId, kim, slam, 976489, 59319, now.AddDays(-7));
         await _fixture.Seed.SeedMoMSessionAsync(_boardId, rival, slam, 983047, 57325, now.AddDays(-5));
-        _browser = await _fixture.NewBrowserContextAsync();
+        _browser = await _fixture.NewBrowserContextAsync(MixEnum.Phoenix);
         _page = await _browser.NewPageAsync();
     }
 

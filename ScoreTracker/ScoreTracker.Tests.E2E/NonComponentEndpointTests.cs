@@ -1,6 +1,7 @@
 using System.Net;
 using System.Xml.Linq;
 using Microsoft.Data.SqlClient;
+using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.Tests.E2E.Support;
 
 namespace ScoreTracker.Tests.E2E;
@@ -248,6 +249,28 @@ public sealed class NonComponentEndpointTests : IAsyncLifetime
         Assert.Contains("Scores recorded, last 1 days", after);
         Assert.Contains("<b>2,345</b>", after);
         Assert.Contains("From 1.5M&#x2B; scores", after);
+    }
+
+    [Fact]
+    [Trait("Verifies", "WELCOME-007")]
+    [Trait("Verifies", "WELCOME-008")]
+    public async Task TheFrontDoorsCardsReadPhoenix2sPassListAndWeeklyBoard()
+    {
+        var gargoyle = await _fixture.Seed.SeedPhoenix2ChartAsync("Gargoyle", 21, "Single");
+        await _fixture.Seed.SeedTierListEntryAsync("Pass Count", gargoyle, "Hard", 0, MixEnum.Phoenix2);
+        var napalm = await _fixture.Seed.SeedPhoenix2ChartAsync("Napalm", 24, "Double");
+        await _fixture.Seed.SeedWeeklyChartAsync(napalm, DateTimeOffset.UtcNow.AddDays(3), MixEnum.Phoenix2);
+        var onPhoenix = await _fixture.Seed.SeedPhoenixChartAsync("Bad Apple", 21, "Single");
+        await _fixture.Seed.SeedTierListEntryAsync("Pass Count", onPhoenix, "Hard", 0);
+        await _fixture.Seed.SeedWeeklyChartAsync(onPhoenix, DateTimeOffset.UtcNow.AddDays(3));
+
+        var body = await _client.GetStringAsync("/Welcome");
+
+        Assert.Contains("alt=\"Gargoyle\"", body);
+        Assert.Contains("difficulty/Phoenix2/s21.png", body);
+        Assert.Contains("difficulty/Phoenix2/d24.png", body);
+        Assert.Contains("Napalm", body);
+        Assert.DoesNotContain("Bad Apple", body);
     }
 
     [Theory]

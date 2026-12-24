@@ -41,7 +41,7 @@ public sealed class LeaderboardsTests : IAsyncLifetime
         }
 
         await _fixture.Seed.SeedPhoenixScoreAsync(_players[0], _chartId, 985_000);
-        _browser = await _fixture.NewBrowserContextAsync();
+        _browser = await _fixture.NewBrowserContextAsync(MixEnum.Phoenix);
         _page = await _browser.NewPageAsync();
     }
 
