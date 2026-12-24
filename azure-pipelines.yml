@@ -268,12 +268,19 @@ stages:
         testRunTitle: 'E2E Tests (Playwright)'
         failTaskOnFailedTests: true
 
-  # The storybook's part of the same project, on a machine of its own: it opens pages side by side
+  # The storybook's part of the same project, on machines of its own: it opens pages side by side
   # and keeps every core busy, which the E2E tests above would feel.
   - job: StorybookTests
-    displayName: 'Storybook (Linux, every page in two browsers)'
+    displayName: 'Storybook (Linux, every page)'
     dependsOn: Touched
     condition: and(succeeded(), ne(dependencies.Touched.outputs['scope.e2e'], 'false'))
+    # A machine for each engine, or a hundred pages take ten minutes.
+    strategy:
+      matrix:
+        Chrome:
+          engine: 'DisplayName!~Safari'
+        Safari:
+          engine: 'DisplayName~Safari'
     pool:
       vmImage: 'ubuntu-latest'
     steps:
@@ -289,7 +296,7 @@ stages:
     - script: pwsh ScoreTracker/ScoreTracker.Tests.E2E/bin/$(buildConfiguration)/net10.0/playwright.ps1 install --with-deps chromium webkit
       displayName: 'Install the engines of Chrome and Safari'
 
-    - script: dotnet test ScoreTracker/ScoreTracker.Tests.E2E/ScoreTracker.Tests.E2E.csproj -c $(buildConfiguration) --no-build --filter "FullyQualifiedName~ScoreTracker.Tests.E2E.Storybook" --logger "console;verbosity=normal" --logger "trx;LogFileName=storybook.trx" --results-directory $(Agent.TempDirectory)
+    - script: dotnet test ScoreTracker/ScoreTracker.Tests.E2E/ScoreTracker.Tests.E2E.csproj -c $(buildConfiguration) --no-build --filter "FullyQualifiedName~ScoreTracker.Tests.E2E.Storybook&$(engine)" --logger "console;verbosity=normal" --logger "trx;LogFileName=storybook.trx" --results-directory $(Agent.TempDirectory)
       displayName: 'Open every page of the storybook'
 
     - task: PublishTestResults@2
@@ -298,7 +305,7 @@ stages:
       inputs:
         testResultsFormat: 'VSTest'
         testResultsFiles: '$(Agent.TempDirectory)/**/storybook.trx'
-        testRunTitle: 'Storybook (two browsers)'
+        testRunTitle: 'Storybook ($(Agent.JobName))'
         failTaskOnFailedTests: true
 
 # Compile-time gate: the stage only exists in main-branch runs, so PR builds stop after
