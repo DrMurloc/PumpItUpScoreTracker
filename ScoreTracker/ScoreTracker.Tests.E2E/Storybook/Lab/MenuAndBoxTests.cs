@@ -65,6 +65,7 @@ public sealed class MenuAndBoxTests(StorybookFixture storybook) : LabTest(storyb
     {
         await OpenAsync("Live", engine);
         await Button("Your comment").ClickAsync();
+        await StillAsync(Open);
         await Row("Report").ClickAsync(new LocatorClickOptions { Force = true });
         await FramesAsync(5);
         await Expect(Open).ToHaveCountAsync(1);
@@ -139,7 +140,7 @@ public sealed class MenuAndBoxTests(StorybookFixture storybook) : LabTest(storyb
         await OpenAsync("Plain", engine);
         await Page.EvaluateAsync("scrollTo(0, 0); document.querySelector('main').style.paddingTop = `${innerHeight - document.querySelector('#more').getBoundingClientRect().bottom - 130}px`");
         await PressAsync("more");
-        await Expect(Open).ToHaveCountAsync(1);
+        await StillAsync(Open);
         var button = (await Box("more").BoundingBoxAsync())!;
         Assert.True((await Open.BoundingBoxAsync())!.Y > button.Y);
 
@@ -171,7 +172,7 @@ public sealed class MenuAndBoxTests(StorybookFixture storybook) : LabTest(storyb
         }
 
         await PressAsync("compete");
-        await Expect(Open).ToHaveCountAsync(1);
+        await StillAsync(Open);
         Assert.InRange((await Open.BoundingBoxAsync())!.Width, 100, 300);
         await Page.Keyboard.PressAsync("Escape");
         await PressAsync("press");

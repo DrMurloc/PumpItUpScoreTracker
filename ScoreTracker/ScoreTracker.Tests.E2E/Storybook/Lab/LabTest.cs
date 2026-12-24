@@ -70,7 +70,8 @@ public abstract class LabTest(StorybookFixture storybook) : IAsyncLifetime
         await StillAsync(Box(id));
     }
 
-    protected static Task StillAsync(ILocator box) => box.EvaluateAsync("async box => { await Promise.allSettled(box.getAnimations().map(each => each.finished)); }");
+    protected static Task StillAsync(ILocator box) => box.EvaluateAsync(
+        "async box => { await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))); await Promise.allSettled(box.getAnimations().map(each => each.finished)); }");
 
     protected Task ExpectOpenAsync(string id) => Expect(Page.Locator($"#{id}:modal")).ToHaveCountAsync(1);
 
