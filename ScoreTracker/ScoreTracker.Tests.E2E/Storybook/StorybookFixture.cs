@@ -40,7 +40,7 @@ public sealed class StorybookFixture : IAsyncLifetime
     {
         var browser = await _browsers.GetOrAdd(engine, _ => new Lazy<Task<IBrowser>>(() =>
             (engine == Engine.Safari ? _playwright!.Webkit : _playwright!.Chromium).LaunchAsync())).Value;
-        options.BaseURL = Http.BaseAddress!.ToString();
+        options.BaseURL ??= Http.BaseAddress!.ToString();
         var page = await browser.NewPageAsync(options);
         await page.RouteAsync(new Regex($"^(?!{Regex.Escape(options.BaseURL)}|data:|blob:)", RegexOptions.None, TimeSpan.FromSeconds(1)),
             route => AnswerAsync(route, asksTheInternet));

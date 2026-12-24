@@ -1,0 +1,37 @@
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Rendering;
+using ScoreTracker.Components;
+using ScoreTracker.Components.Theming;
+
+namespace ScoreTracker.Tests.E2E.Storybook.Lab;
+
+[Route("/Lab/{What}")]
+public sealed class LabPage : ComponentBase
+{
+    private const string LikeTheSite = """
+                                       <script src="_framework/blazor.web.js" autostart="false"></script>
+                                       <script>Blazor.start({ circuit: { reconnectionOptions: { maxRetries: 200, retryIntervalMilliseconds: 150 } } });</script>
+                                       </body></html>
+                                       """;
+
+    [Parameter]
+    public string What { get; set; } = "";
+
+    protected override void BuildRenderTree(RenderTreeBuilder builder)
+    {
+        builder.AddMarkupContent(0, $"""
+                                     <!DOCTYPE html>
+                                     <html lang="en" data-mix="phoenix2"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><base href="/" />
+                                     <title>{What}</title><style>{Palettes.LibraryVariables} body { "{ margin: 0; background: var(--mix-bg) }" } main { "{ padding: 1rem }" }</style>
+                                     {string.Concat(LibraryFiles.Styles.Select(file => $"<link rel=\"stylesheet\" href=\"{LibraryFiles.Folder}{file}\" />"))}
+                                     </head><body data-enhance-nav="false">
+                                     """);
+        builder.AddContent(1, Draw.Box("main class=piu-page", What switch
+        {
+            "Plain" => Draw.Part<Shelf>(),
+            "Live" => Draw.Live<Shelf>(),
+            _ => Draw.Part<Rows>()
+        }));
+        builder.AddMarkupContent(2, $"""<div id="components-reconnect-modal"></div>{string.Concat(LibraryFiles.Scripts.Select(file => $"<script src=\"{LibraryFiles.Folder}{file}\"></script>"))}{LikeTheSite}""");
+    }
+}

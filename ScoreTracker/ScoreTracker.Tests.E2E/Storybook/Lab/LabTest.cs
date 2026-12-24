@@ -1,0 +1,116 @@
+using Microsoft.Playwright;
+using static Microsoft.Playwright.Assertions;
+
+namespace ScoreTracker.Tests.E2E.Storybook.Lab;
+
+public abstract class LabTest(StorybookFixture storybook) : IAsyncLifetime
+{
+    private readonly List<string> _asked = [];
+    private readonly List<string> _broken = [];
+
+    private protected Relay Line { get; private set; } = null!;
+
+    protected IPage Page { get; private set; } = null!;
+
+    protected IReadOnlyList<string> Asked => _asked;
+
+    protected IReadOnlyList<(string Name, Func<string, Task> Go)> WaysOut =>
+    [
+        ("the X", id => Page.Locator($"#{id} > .head > .piu-iconbtn:last-child").ClickAsync()),
+        ("Escape", _ => Page.Keyboard.PressAsync("Escape")),
+        ("a press beside it", _ => Page.Mouse.ClickAsync(5, 300)),
+        ("Back", _ => Page.EvaluateAsync("history.back()")),
+        ("its own button", id => Page.Locator($"#{id} > .foot > .piu-btn").ClickAsync())
+    ];
+
+    public Task InitializeAsync()
+    {
+        Line = new Relay(storybook.Http.BaseAddress!);
+        return Task.CompletedTask;
+    }
+
+    public async Task DisposeAsync()
+    {
+        await Page.CloseAsync();
+        await Line.DisposeAsync();
+        Assert.Empty(_broken);
+    }
+
+    protected async Task OpenAsync(string what, Engine engine, bool phone = false, Func<IPage, Task>? before = null)
+    {
+        Page = await storybook.BlankAsync(engine, new BrowserNewPageOptions
+        {
+            BaseURL = Line.Address.ToString(), ViewportSize = new ViewportSize { Width = phone ? 390 : 1280, Height = 800 }, IsMobile = phone, HasTouch = phone
+        }, _ => { });
+        Page.PageError += (_, error) =>
+        {
+            if (error.Contains("ScoreTracker.Components", StringComparison.Ordinal)) _broken.Add(error);
+        };
+        if (before != null) await before(Page);
+        await Page.GotoAsync($"/Lab/{what}");
+        if (what == "Live") await Expect(Box("ticks")).Not.ToHaveTextAsync("0");
+        Line.EachWay = TimeSpan.FromMilliseconds(75);
+        Page.Request += (_, request) =>
+        {
+            if (!new Uri(request.Url).AbsolutePath.StartsWith("/_", StringComparison.Ordinal)) _asked.Add(request.Url);
+        };
+    }
+
+    protected ILocator Box(string id) => Page.Locator($"#{id}");
+
+    protected ILocator Button(string name) => Page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = name, Exact = true });
+
+    protected Task PressAsync(string id) => Box(id).ClickAsync();
+
+    protected async Task OpenDialogAsync(string id)
+    {
+        await PressAsync($"open-{id}");
+        await ExpectOpenAsync(id);
+        await Page.WaitForFunctionAsync("id => document.getElementById(id).contains(document.activeElement)", id);
+        await StillAsync(Box(id));
+    }
+
+    protected static Task StillAsync(ILocator box) => box.EvaluateAsync("async box => { await Promise.allSettled(box.getAnimations().map(each => each.finished)); }");
+
+    protected Task ExpectOpenAsync(string id) => Expect(Page.Locator($"#{id}:modal")).ToHaveCountAsync(1);
+
+    protected Task ExpectClosedAsync(string id) => Expect(Page.Locator($"#{id}:modal")).ToHaveCountAsync(0);
+
+    protected Task ExpectFocusAsync(string on) => Page.WaitForFunctionAsync(
+        "on => { const at = document.activeElement; return (at.id || at.getAttribute('aria-label') || at.textContent).trim().startsWith(on); }", on, new PageWaitForFunctionOptions { Timeout = 5_000 });
+
+    protected Task ExpectStepAsync(bool there) => Page.WaitForFunctionAsync(
+        "there => (history.state?.piuDialog !== undefined) === there", there, new PageWaitForFunctionOptions { Timeout = 5_000 });
+
+    protected Task FramesAsync(int many) => Page.EvaluateAsync("async many => { while (many--) await new Promise(requestAnimationFrame); }", many);
+
+    protected async Task PullAsync(string id, float from, float by) => await PullDownFromAsync((await Box(id).BoundingBoxAsync())!.Y + from, by);
+
+    protected async Task PullDownFromAsync(float y, float by)
+    {
+        const int steps = 10;
+        const float x = 60;
+        if (Page.Context.Browser!.BrowserType.Name != "chromium")
+        {
+            await Page.Mouse.MoveAsync(x, y);
+            await Page.Mouse.DownAsync();
+            await Page.Mouse.MoveAsync(x, y + by, new MouseMoveOptions { Steps = steps });
+            await Page.Mouse.UpAsync();
+            return;
+        }
+
+        var hand = await Page.Context.NewCDPSessionAsync(Page);
+        await TouchAsync("touchStart", y);
+        for (var i = 1; i <= steps; i++) await TouchAsync("touchMove", y + by * i / steps);
+        await FramesAsync(10);
+        await TouchAsync("touchMove", y + by);
+        await TouchAsync("touchEnd");
+        await hand.DetachAsync();
+        return;
+
+        Task TouchAsync(string type, float? at = null) => hand.SendAsync("Input.dispatchTouchEvent", new Dictionary<string, object>
+        {
+            ["type"] = type, ["touchPoints"] = at == null ? Array.Empty<object>() : [new Dictionary<string, object> { ["x"] = x, ["y"] = at.Value }]
+        });
+    }
+}
