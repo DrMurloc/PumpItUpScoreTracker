@@ -51,6 +51,7 @@ public sealed class PlayerCardsTests : LeaderboardNumbersTestBase
             LeaderboardKind.LongestStreak => Place(n, 36, 88, 9, yours),
             LeaderboardKind.PerfectGames => Place(n, null, 85, 0, yours),
             LeaderboardKind.MostTries => Place(n, 11, 104, figures.MostTries, yours),
+            LeaderboardKind.Perfects => Place(n, 1_037, 1_204, 264, yours),
             _ => Place(n, 37, 104, 264, yours)
         }).ToArray();
         return RenderComponent<PlayerNumbersCard>(p => p
@@ -69,10 +70,10 @@ public sealed class PlayerCardsTests : LeaderboardNumbersTestBase
         var card = RenderComponent<PlayerBoardsCard>(p => p.Add(c => c.Boards, new[]
         {
             Place(LeaderboardKind.Pumbility, 40, 104, 17_828.4), Place(LeaderboardKind.CoOp, 3, 41, 37.52),
-            Place(LeaderboardKind.DailyStep, 41, 101, 16_935)
+            Place(LeaderboardKind.DailyStep, 1_041, 3_101, 16_935)
         }));
 
-        Assert.Equal(new[] { "PUMBILITY #40 of 104 · 17,828", "CO-OP #3 of 41 · 37.5%", "Daily Step #41 of 101 · 16,935" },
+        Assert.Equal(new[] { "PUMBILITY #40 of 104 · 17,828", "CO-OP #3 of 41 · 37.5%", "Daily Step #1041 of 3,101 · 16,935" },
             Texts(card.FindAll("a.cmp-tile")));
         Assert.Equal(new[] { "/Leaderboards/Rankings", "/Leaderboards/Rankings?b=coop", "/Leaderboards/Challenges?b=daily" },
             card.FindAll("a.cmp-tile").Select(t => t.GetAttribute("href")));
@@ -99,6 +100,7 @@ public sealed class PlayerCardsTests : LeaderboardNumbersTestBase
         Assert.Equal(NumbersOn(mix).Count - 4, smaller.Length);
         Assert.Contains($"{streak} ≈ 9 #36 of 88", smaller);
         Assert.Contains("Perfect Games 0 Not on it yet", smaller);
+        Assert.Contains("Perfects 264+ #1037 of 1,204", smaller);
         Assert.Contains("/Leaderboards/Numbers/Streak", card.FindAll(".lb-tiles a").Select(a => a.GetAttribute("href")));
         Assert.Equal("How it's counted →", Text(card.Find("a[href='/Leaderboards/HowItsCounted']")));
     }
@@ -130,7 +132,7 @@ public sealed class PlayerCardsTests : LeaderboardNumbersTestBase
     [Trait("Verifies", "NUMBERS-015")]
     [Trait("Verifies", "PLAYER-016")]
     [InlineData(MixEnum.Phoenix2, "Rarest Pass Full Moon 3 have passed it")]
-    [InlineData(MixEnum.Rise, "Best chart placement Full Moon #3 of 7")]
+    [InlineData(MixEnum.Rise, "Best chart placement Full Moon #1003 of 1,007")]
     [InlineData(MixEnum.RiseArcade, "Pad and Keyboard Full Moon +29,333 over pad best")]
     public async Task TheFactsNameTheirChartsWhichOpenAndTheDayWhichOpensSessions(MixEnum mix, string itsOwn)
     {
@@ -142,7 +144,7 @@ public sealed class PlayerCardsTests : LeaderboardNumbersTestBase
             MostPlayedChart = new ChartFact(cleaner.Id, 38), ClosestCall = new GradeFact(hiBi.Id, 302, PhoenixLetterGrade.SSPlus),
             BiggestJump = new ChartFact(cleaner.Id, 84_210), BiggestDay = new DayFact(new DateOnly(2026, 10, 17), 43),
             RarestPass = mix == MixEnum.Phoenix2 ? new ChartFact(fullMoon.Id, 3) : null,
-            BestChartPlacement = mix == MixEnum.Rise ? new PlacementFact(fullMoon.Id, 3, 7) : null,
+            BestChartPlacement = mix == MixEnum.Rise ? new PlacementFact(fullMoon.Id, 1_003, 1_007) : null,
             PadAndKeyboard = mix == MixEnum.RiseArcade ? new ChartFact(fullMoon.Id, 29_333) : null
         };
 

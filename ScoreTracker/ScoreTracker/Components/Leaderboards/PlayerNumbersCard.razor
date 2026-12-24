@@ -105,7 +105,7 @@
                 @if (number.Place is { } place)
                 {
                     <RankDelta Rank="place" FieldSize="number.Players"/>
-                    @($" {L["of {0}", number.Players]}")
+                    @($" {L["of {0}", number.Players.ToString("N0")]}")
                 }
                 else
                 {
@@ -156,7 +156,7 @@
                 yield return new Fact(L["Rarest Pass"], rarest.ChartId,
                     rarest.Figure == 1 ? L["{0} has passed it"] : L["{0} have passed it"], rarest.Figure.ToString("N0"));
             if (Figures.BestChartPlacement is { } best)
-                yield return new Fact(L["Best chart placement"], best.ChartId, L["{0} of {1}", ItsFigure, best.Players],
+                yield return new Fact(L["Best chart placement"], best.ChartId, L["{0} of {1}", ItsFigure, best.Players.ToString("N0")],
                     $"#{best.Place}");
             if (Figures.PadAndKeyboard is { } above)
                 yield return new Fact(L["Pad and Keyboard"], above.ChartId, L["{0} over pad best"], $"+{above.Figure:N0}");
