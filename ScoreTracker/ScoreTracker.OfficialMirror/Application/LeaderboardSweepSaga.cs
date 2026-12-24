@@ -154,7 +154,15 @@ internal sealed class LeaderboardSweepSaga : IConsumer<StartLeaderboardImportCom
         await PopulateOfficialScoresTierList(mix, chartScores, ct);
 
         await _snapshots.UpdateProgress(snapshotId, SweepRuns.HighlightsStage, 0, 0, 0, _dateTime.Now, ct);
-        await FinishRun(snapshotId, mix, isBaseline, null, ct);
+        await FinishGate.WaitAsync(ct);
+        try
+        {
+            await FinishRun(snapshotId, mix, isBaseline, null, ct);
+        }
+        finally
+        {
+            FinishGate.Release();
+        }
     }
 
     private async Task FinishRun(int snapshotId, MixEnum mix, bool isBaseline, DateTimeOffset? sealedAt,

@@ -358,7 +358,7 @@ keys, the content lock and Update Chart MUST finish their work before the page a
 | Rebuild Latest Sessions | "Rebuilding the latest session for every player." | each player's latest session again, as BATCH-014 says, which is not quite how it was first announced: its session card in their communities' Discord channels, and a delivery to each tool that receives their scores | no job | BATCH-014 |
 | Flush Stuck Score Batches | "Announcing score batches that never fired, and replaying sessions whose batch is gone." | each score batch, sitting and import session it finds unannounced, as it would have been | `flush-overdue-score-batches` | BATCH-013 |
 | Backfill Highlights | "Copying existing highlights into the new feed store." | nothing | no job | BIGWIN-014 |
-| Backfill max combos | "Re-solving max combos from every judged score. Nothing is announced." | nothing | no job | HISTORY-013 |
+| Backfill max combos | "Filling in the max combos that are missing. Nothing is announced." | nothing | no job | HISTORY-015 |
 | Backfill stage break causes | "Re-solving what ended every judged stage break. Nothing is announced." | nothing | no job | HISTORY-014 |
 | Reprocess step files | "Re-running step-chart enrichment from the archived corpus." | nothing | no job | STEPS-007 |
 | Re-price {mix} ratings, one button per mix with PUMBILITY: Phoenix, Phoenix 2, Rise, Rise Arcade | "Re-pricing stored {mix} ratings. Nothing is announced." | nothing | no job | RATING-012 |

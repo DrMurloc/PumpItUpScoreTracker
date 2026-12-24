@@ -3575,6 +3575,9 @@
   <data name="filled in from {0}" xml:space="preserve">
     <value>{0} から取得</value>
   </data>
+  <data name="Filling in the max combos that are missing. Nothing is announced." xml:space="preserve">
+    <value>記録されていない最大コンボを補完します。通知は行いません。</value>
+  </data>
   <data name="Filter" xml:space="preserve">
     <value>フィルター</value>
   </data>
@@ -8274,9 +8277,6 @@
   </data>
   <data name="Re-running step-chart enrichment from the archived corpus." xml:space="preserve">
 	  <value>保存済みコーパスから譜面の分析を再実行します。</value>
-  </data>
-  <data name="Re-solving max combos from every judged score. Nothing is announced." xml:space="preserve">
-    <value>判定が記録されたすべてのスコアから最大コンボを再計算します。通知は行いません。</value>
   </data>
   <data name="Re-solving what ended every judged stage break. Nothing is announced." xml:space="preserve">
     <value>判定が記録されたすべての Stage Break の原因を再計算します。通知は行いません。</value>

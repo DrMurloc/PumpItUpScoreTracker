@@ -12,6 +12,7 @@ using ScoreTracker.SharedKernel.Models;
 namespace ScoreTracker.OfficialMirror.Application;
 
 internal sealed class SupplementRollupSaga : IConsumer<RollUpSupplementedLeaderboardsCommand>,
+    IConsumer<FinishSupplementedRollUpCommand>,
     IConsumer<OfficialSnapshotSealedEvent>
 {
     private const int UserChunk = 50;
@@ -43,12 +44,41 @@ internal sealed class SupplementRollupSaga : IConsumer<RollUpSupplementedLeaderb
     }
 
     public Task Consume(ConsumeContext<RollUpSupplementedLeaderboardsCommand> context) =>
-        RollUp(context.Message.Mix, context.CancellationToken);
+        BoardHistoryGate.OneAtATime(() => RollUp(context.Message.Mix, context.CancellationToken),
+            context.CancellationToken);
 
     public Task Consume(ConsumeContext<OfficialSnapshotSealedEvent> context) =>
-        RollUp(context.Message.Mix, context.CancellationToken);
+        BoardHistoryGate.OneAtATime(() => RollUp(context.Message.Mix, context.CancellationToken),
+            context.CancellationToken);
+
+    public Task Consume(ConsumeContext<FinishSupplementedRollUpCommand> context) =>
+        BoardHistoryGate.OneAtATime(() => RollUpIfUnfinished(context.Message.Mix, context.CancellationToken),
+            context.CancellationToken);
+
+    private async Task RollUpIfUnfinished(MixEnum mix, CancellationToken ct)
+    {
+        var latest = await _snapshots.GetLatestSealed(mix, ct);
+        if (latest == null || (await _records.GetHighlights(latest.Id, true, ct)).Count > 0 ||
+            !await _snapshots.AnySupplementedBefore(mix, latest.Id, ct)) return;
+
+        await RollUp(mix, ct);
+    }
 
     private async Task RollUp(MixEnum mix, CancellationToken ct)
+    {
+        _logger.LogInformation("{Mix} supplemented roll-up started", mix);
+        try
+        {
+            await RollUpLatest(mix, ct);
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            _logger.LogError(e, "{Mix} supplemented roll-up failed; what it changed stays", mix);
+            throw;
+        }
+    }
+
+    private async Task RollUpLatest(MixEnum mix, CancellationToken ct)
     {
         var latest = await _snapshots.GetLatestSealed(mix, ct);
         if (latest == null)
@@ -64,36 +94,40 @@ internal sealed class SupplementRollupSaga : IConsumer<RollUpSupplementedLeaderb
             return;
         }
 
-        var isBaseline = !await _snapshots.AnySupplemented(mix, ct);
-
-        await _snapshots.DeleteSupplementedPlacements(latest.Id, ct);
-        await _records.DeleteHighlights(latest.Id, true, ct);
-
         var boards = await _snapshots.GetBoards(mix, ct);
-        var written = new List<PlacementRow>();
-        written.AddRange(await ChartBoardRows(latest.Id, mix, boards, cohort, ct));
-        written.AddRange(await RatingBoardRows(latest.Id, mix, boards, cohort, ct));
+        var boardIds = boards.Select(b => b.Id).ToArray();
+        var stored = await _snapshots.GetPlacementsInPieces(latest.Id, boardIds, PlacementScope.IncludingSupplemented,
+            ct);
+        var official = stored.Where(p => !p.IsSupplemented).ToLookup(p => p.LeaderboardId);
+        var wanted = new List<PlacementRow>();
+        wanted.AddRange(await ChartBoardRows(latest.Id, mix, boards, cohort, official, ct));
+        wanted.AddRange(await RatingBoardRows(mix, boards, cohort, official, ct));
 
         _logger.LogInformation("{Mix} snapshot {SnapshotId}: writing {Rows} supplemented rows", mix, latest.Id,
-            written.Count);
-        await _snapshots.WritePlacements(latest.Id, written, ct);
-        await ComputeHighlights(latest.Id, mix, boards, isBaseline, ct);
+            wanted.Count);
+        var changed = await _snapshots.ReplaceSupplemented(latest.Id, stored, wanted, ct);
+        await ComputeHighlights(latest.Id, mix, boards, ct);
         EvictSnapshotCaches(mix, latest.Id);
 
         _logger.LogInformation(
-            "{Mix} snapshot {SnapshotId}: {Rows} supplemented rows from {Players} linked public players",
-            mix, latest.Id, written.Count, cohort.Count);
+            "{Mix} snapshot {SnapshotId}: {Rows} supplemented rows from {Players} linked public players, {Changed} of them changed",
+            mix, latest.Id, wanted.Count, cohort.Count, changed);
     }
 
     private async Task ComputeHighlights(int snapshotId, MixEnum mix, IReadOnlyList<BoardDimension> boards,
-        bool isBaseline, CancellationToken ct)
+        CancellationToken ct)
     {
         const PlacementScope scope = PlacementScope.IncludingSupplemented;
+        var boardIds = boards.Select(b => b.Id).ToArray();
         var previous = await _snapshots.GetSealedBefore(mix, snapshotId, ct);
-        var current = SupplementMerge.MergedBoards(await _snapshots.GetPlacements(snapshotId, scope, ct));
+        var current =
+            SupplementMerge.MergedBoards(await _snapshots.GetPlacementsInPieces(snapshotId, boardIds, scope, ct));
         var previousPlacements = previous == null
             ? null
-            : SupplementMerge.MergedBoards(await _snapshots.GetPlacements(previous.Id, scope, ct));
+            : SupplementMerge.MergedBoards(
+                await _snapshots.GetPlacementsInPieces(previous.Id, boardIds, scope, ct));
+        var isBaseline = previousPlacements?.Any(p => p.IsSupplemented) != true &&
+                         !await _snapshots.AnySupplementedBefore(mix, snapshotId, ct);
         var seen = isBaseline
             ? null
             : SeenPlayers.Combine(boards, previousPlacements, await _snapshots.GetSeenPlayerIds(mix, snapshotId, scope,
@@ -108,19 +142,20 @@ internal sealed class SupplementRollupSaga : IConsumer<RollUpSupplementedLeaderb
             false);
 
         var result = HighlightsCalculator.Calculate(input);
-        await _records.WriteHighlights(snapshotId, mix, result.Highlights, true, ct);
+        await _records.ReplaceHighlights(snapshotId, mix, result.Highlights, true, ct);
         _logger.LogInformation("{Mix} snapshot {SnapshotId}: {Count} supplemented highlights", mix, snapshotId,
             result.Highlights.Count);
     }
 
     private async Task<IReadOnlyDictionary<int, Guid>> Cohort(MixEnum mix, CancellationToken ct)
     {
-        var activity = await _scores.GetVerifiedRecordActivity(mix, ct);
-        if (activity.Count == 0) return new Dictionary<int, Guid>();
-
-        var lastScored = activity.ToDictionary(a => a.UserId, a => a.LastRecordedAt);
-        var claims = (await _users.GetUsers(lastScored.Keys, ct))
+        var candidates = (await _users.GetPublicUsersWithGameTag(ct))
             .Where(u => u.IsPublic && u.GameTag != null && u.GameTag.Value.ToString().Trim().Length > 0)
+            .ToArray();
+        var lastScored = (await _scores.GetVerifiedRecordActivity(mix, candidates.Select(u => u.Id).ToArray(), ct))
+            .ToDictionary(a => a.UserId, a => a.LastRecordedAt);
+        var claims = candidates
+            .Where(u => lastScored.ContainsKey(u.Id))
             .Select(u => (Tag: u.GameTag!.Value.ToString(), UserId: u.Id))
             .GroupBy(c => c.Tag.Replace(" ", string.Empty), StringComparer.OrdinalIgnoreCase)
             .Select(g => g.OrderByDescending(c => lastScored[c.UserId]).ThenBy(c => c.UserId).First())
@@ -135,7 +170,8 @@ internal sealed class SupplementRollupSaga : IConsumer<RollUpSupplementedLeaderb
     }
 
     private async Task<IReadOnlyList<PlacementRow>> ChartBoardRows(int snapshotId, MixEnum mix,
-        IReadOnlyList<BoardDimension> boards, IReadOnlyDictionary<int, Guid> cohort, CancellationToken ct)
+        IReadOnlyList<BoardDimension> boards, IReadOnlyDictionary<int, Guid> cohort,
+        ILookup<int, PlacementRow> official, CancellationToken ct)
     {
         var chartBoards = boards
             .Where(b => b.LeaderboardType == LeaderboardTypes.Chart && b.ChartId != null)
@@ -158,10 +194,6 @@ internal sealed class SupplementRollupSaga : IConsumer<RollUpSupplementedLeaderb
             rows.Add((playerId, score));
         }
 
-        var boardIds = byChart.Keys.Select(c => chartBoards[c].Id).ToArray();
-        var official = (await _snapshots.GetBoardPlacements(snapshotId, boardIds, PlacementScope.OfficialOnly, ct))
-            .ToLookup(p => p.LeaderboardId);
-
         var results = new List<PlacementRow>();
         var shortBoards = 0;
         foreach (var (chartId, ledger) in byChart)
@@ -183,8 +215,9 @@ internal sealed class SupplementRollupSaga : IConsumer<RollUpSupplementedLeaderb
         return results;
     }
 
-    private async Task<IReadOnlyList<PlacementRow>> RatingBoardRows(int snapshotId, MixEnum mix,
-        IReadOnlyList<BoardDimension> boards, IReadOnlyDictionary<int, Guid> cohort, CancellationToken ct)
+    private async Task<IReadOnlyList<PlacementRow>> RatingBoardRows(MixEnum mix,
+        IReadOnlyList<BoardDimension> boards, IReadOnlyDictionary<int, Guid> cohort,
+        ILookup<int, PlacementRow> official, CancellationToken ct)
     {
         var stats = new Dictionary<Guid, PlayerRatings>();
         foreach (var chunk in cohort.Values.Distinct().Chunk(UserChunk))
@@ -206,8 +239,7 @@ internal sealed class SupplementRollupSaga : IConsumer<RollUpSupplementedLeaderb
                 .ToArray();
             if (ledger.Length == 0) continue;
 
-            var official = await _snapshots.GetBoardPlacements(snapshotId, board.Id, PlacementScope.OfficialOnly, ct);
-            results.AddRange(SupplementMerge.RowsToStore(board.Id, official, ledger));
+            results.AddRange(SupplementMerge.RowsToStore(board.Id, official[board.Id].ToArray(), ledger));
         }
 
         return results;
