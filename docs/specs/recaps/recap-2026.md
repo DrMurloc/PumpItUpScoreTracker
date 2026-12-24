@@ -6,10 +6,10 @@ prefix: Y26
 ## Purpose
 
 The 2026 recap tells a player their own year of Pump It Up, on every mix, in a deck of slides and one card to share:
-what kind of year it was and what type of player they are. A slide is there only for the players it's true for. The
-words are fun and exaggerate on purpose; the numbers in them are right. This spec says which slides there are and what
-decides what each says. What every recap shares, from when it's worked out to who may open it, is the recaps spec's
-(see DECK-001).
+what kind of year it was and what type of player they are, the chart that beat them, the older mixes, their co-ops,
+their flag and their community. A slide is there only for the players it's true for. The words are fun and exaggerate
+on purpose; the numbers in them are right. This spec says which slides there are and what decides what each says. What
+every recap shares, from when it's worked out to who may open it, is the recaps spec's (see DECK-001).
 
 ## Requirements
 
@@ -25,6 +25,13 @@ rule picks one of several songs, charts, artists or types and two fit it alike, 
 | their kind of year (see Y26-004) | everybody |
 | their type (see Y26-005) | a player with 50 plays or more |
 | "Too early to call." (see Y26-006) | a player with 1 to 49 plays |
+| "The chart that would not die" (see Y26-008) | a player with five fails or more on one single or double |
+| on Rise (see Y26-011) | a player with five charts or more passed on Rise |
+| the older mixes (see Y26-009) | a player whose songs come from enough of them |
+| their co-ops (see Y26-010) | a player with a [CO-OP] title, or five co-ops passed |
+| their flag, and who's under it (see Y26FLAG-001 to Y26FLAG-003) | a player with a country on their account; who's under it when enough others are |
+| their community (see Y26FLAG-004) | a player in a community players made where somebody else plays Phoenix 2 |
+| "Pick a flag, find your people." (see Y26FLAG-006) | a player with no flag, no such community, or neither |
 | the card (see Y26-007) | everybody |
 
 #### Scenario: fifty plays and no more
@@ -130,3 +137,80 @@ each other. A line with a page behind it MUST open it.
 - **WHEN** they reach the card
 - **THEN** it leads with The Grudge Match and "One chart took over."
 - **AND** doesn't say Wild Card
+
+### Requirement: Y26-008 The chart that would not die
+The slide MUST be shown to a player with five fails or more on one single or double, except when their year is The
+Grudge Match, which tells it already. It MUST name the chart with the most fails, how many there were and how many
+times the player has passed it, and "It's still waiting." when they never have. Here and for The Grudge Match, a run
+the player stopped on purpose MUST NOT count as a fail, and neither MUST one where 5% of the notes or fewer were a
+Perfect, a Great or a Good.
+
+#### Scenario: nobody on the pad
+- **GIVEN** PlayerTen has four fails on Vector S22 and a fifth run on it where 12 of 1,050 notes were hit
+- **WHEN** their recap is worked out
+- **THEN** that run isn't a fail, and there is no "The chart that would not die" for it
+
+### Requirement: Y26-009 The older mixes, in one of three forms
+The slide MUST take the first form in the table that fits. The older mixes are those before Phoenix that Phoenix 2
+still has a song from, The 1st Dance Floor to XX, and a song MUST count for the mix it first appeared in. The pair of
+songs MUST come from one UTC day on Phoenix 2: the day's first song from the oldest mix and its first from the newest,
+on the day where those lie most years apart, then where they were played closest together. The first and the last form
+MUST tell such a pair too, from eight years apart; how many minutes lay between MUST be told when it was 90 or fewer.
+
+| Form | When | It says |
+|---|---|---|
+| "Every Pump Since 1999" | songs played this year on Phoenix or Phoenix 2 come from all the older mixes but three at most, The 1st Dance Floor's among them | how many of how many, and which ones are missing |
+| "Time Machine" | two songs 15 years or more apart, played on one day | the two songs and their years |
+| "Songs from {0} older Pumps" | the songs come from ten older mixes or more | how many older mixes are still in the game |
+
+#### Scenario: three missing
+- **GIVEN** PlayerEleven played songs from 19 of the 22 older mixes this year, all but The Rebirth, Exceed 2 and Zero
+- **WHEN** they open their recap
+- **THEN** the slide is "Every Pump Since 1999" and reads "The Rebirth, Exceed 2 and Zero would finish the set."
+
+#### Scenario: a year without dates
+- **GIVEN** PlayerTwelve's scores have no dates, and their songs come from 14 older mixes
+- **WHEN** they open their recap
+- **THEN** the slide is "Songs from 14 older Pumps", with no pair of songs
+
+### Requirement: Y26-010 Their co-ops
+The slide MUST be shown to a player who holds a [CO-OP] title on Phoenix 2 (see TITLE-002) or has passed five co-ops
+or more there. With a title it MUST name the highest, how many of the mix's co-ops they've passed, and how many of the
+players with a [CO-OP] title got that far, or how many there are when it's the first. Without one it MUST say how many
+co-ops they've passed, how many there are, and how many points of CO-OP Rating the first title is away (see
+RATING-006). It MUST show every rung of the ladder with how many players reached it, and how many co-ops for two,
+three, four and five people the player has passed.
+
+#### Scenario: before the first title
+- **GIVEN** PlayerThirteen has passed five co-ops on Phoenix 2, holds no [CO-OP] title, and their CO-OP Rating is 640
+- **WHEN** they open their recap
+- **THEN** the slide reads "Five co-ops passed" and "The first [CO-OP] title is 360 points away."
+
+### Requirement: Y26-011 On Rise, in one of three forms
+The slide MUST be shown to a player with five charts or more passed on Rise or Rise Arcade, both counting together, in
+the first form of the table that fits. A chart played both ways is one they've passed on a pad, on Phoenix or Phoenix
+2, and on Rise, the better score of each side against the other's. A top score is one on a Rise chart, each of the two
+modes apart, that nobody here has beaten, ties included, where three people or more have a score. In the first two
+forms how many charts they've passed on Rise MUST be left out for a player whose year is The Crossover or who only
+played Rise this year: another slide says it.
+
+| Form | When | It says |
+|---|---|---|
+| "Your hands won.", "Your feet won." or "Too close to call." | five charts or more played both ways | how many each side won, on how many charts, with how many ties; the chart won by the most, among those where both scores are 800,000 or more when there are any; and on how many charts nobody here beats them, or how many they've passed on Rise when there are none |
+| "Top score here on {0} charts.", or on the one, by its name | a top score | that nobody on PIU Scores has a better one, and how many charts they've passed on Rise |
+| "Shoes off." | otherwise | how many charts they've passed on Rise, and the hardest of them with its score |
+
+#### Scenario: four each
+- **GIVEN** of PlayerFourteen's eight charts played both ways the feet win four and the hands four
+- **WHEN** they open their recap
+- **THEN** the slide reads "Too close to call." and names no chart
+
+### Requirement: Y26-012 The page behind the Rise slide
+"You on Rise" MUST list the charts played both ways with both scores, the winning side's first and its widest win on
+top; the player's top scores, with how many others have a score on each; and how far they got: the charts passed, the
+Perfect Games and the hardest chart. Each list MUST show up to 24 charts and say how many more there are.
+
+#### Scenario: a long list
+- **GIVEN** PlayerFifteen's hands won 130 charts and their feet two
+- **WHEN** they open "You on Rise"
+- **THEN** 24 of the hands' charts are listed, with "and 106 more"
