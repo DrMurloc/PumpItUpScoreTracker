@@ -233,13 +233,16 @@ remembering or forgetting a password MUST take effect at once, whatever is press
 - **AND** the widget shows "Saved credentials loaded"
 
 ### Requirement: QUICKREC-014 Remembering a password from the settings
-Ticking "Remember my password on this device" in the Import Scores settings MUST first show the explanation the
-Import Scores page shows, "Before we remember your password", whenever the account has not accepted it on the page or
-in any widget's settings (see IMPORT-015); Cancel there MUST leave the box unticked and remember nothing. Once
-accepted, while the device holds no remembered password, the settings MUST show a username field, a password field
-and Store, which MUST stay off until both are typed. Store MUST keep the login on that device in a form only PIU Scores
-can unlock, for that account alone, without signing in to the official site first, and MUST say "Password saved on
-this device", or "Could not save your password" when it cannot. While the device holds a remembered password the
+Ticking "Remember my password on this device" in the Import Scores settings MUST first show the explanation the Import
+Scores page shows, "Before we remember your password", whenever the account has not accepted it on the page or in any
+widget's settings (see IMPORT-015); Cancel there MUST leave the box unticked and remember nothing. Once accepted, while
+the device holds no remembered password, the settings MUST show a username field, a password field and Store, which
+MUST stay off until both are typed. Store MUST first sign in to the official site of the mix the widget works on, or
+Phoenix 2's when that mix has none, with the login typed, and MUST be off while it does. Only when the site takes the
+login MUST Store keep it on that device, in a form only PIU Scores can unlock, for that account alone, and say
+"Password saved on this device". When the site does not take it the settings MUST say "Invalid username or password.",
+and when it cannot be asked, or the login cannot be kept, "Could not save your password"; either way it MUST keep
+nothing and leave what was typed in the fields (see IMPORT-009). While the device holds a remembered password the
 settings MUST show "Saved on this device" with Forget here and Forget everywhere (see IMPORT-017), and the widget
 beneath MUST show the change as soon as it is made. Unticking the box MUST forget nothing.
 
@@ -249,11 +252,11 @@ beneath MUST show the change as soon as it is made. Unticking the box MUST forge
 - **THEN** the settings say "Password saved on this device" and show "Saved on this device"
 - **AND** the widget shows "Saved credentials loaded"
 
-#### Scenario: a mistyped password is stored as typed
-- **GIVEN** PlayerFourteen stored a password their PIUGAME account does not take
-- **WHEN** they press Import Scores in the widget
-- **THEN** the widget shows a message under the form
-- **AND** nothing is imported
+#### Scenario: a mistyped password isn't kept
+- **GIVEN** PlayerFourteen has accepted the explanation before, and their device holds no remembered password
+- **WHEN** they type a password their PIUGAME account does not take and press Store
+- **THEN** the settings say "Invalid username or password.", and the fields still hold what was typed
+- **AND** the device holds no remembered password
 
 ### Requirement: QUICKREC-015 Nothing in either widget acts while the home page is arranged
 While the player is arranging their home page, Quick Record's mix picker, chart search and Record Score form, and
