@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using Bunit;
@@ -159,6 +160,29 @@ public sealed class LeaderboardHowItsCountedPageTests : LeaderboardNumbersTestBa
             .Select(row => row.ClassList.Contains("lb-how") ? Texts(row.Children) : new[] { Text(row) }));
         Assert.Equal("How It's Counted", cut.Find(".olb-section-nav a[aria-current=page]").TextContent.Trim());
         Assert.Equal("How It's Counted", cut.FindComponent<LeaderboardsTabTitle>().Instance.Page);
+    }
+
+    [Theory]
+    [InlineData("ko-KR", "2026년 7월 30일", "2024년 6월")]
+    [InlineData("es-MX", "30 de julio de 2026", "junio de 2024")]
+    [Trait("Verifies", "NUMBERS-013")]
+    [Trait("Verifies", "LANG-010")]
+    public void TheDatesAreWrittenAsThePagesLanguageWritesThem(string culture, string playsSince, string weeklySince)
+    {
+        var before = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = new CultureInfo(culture);
+
+            var rows = Open(MixEnum.Phoenix).FindAll(".lb-how:not(.lb-how-head)").Select(row => Texts(row.Children)).ToArray();
+
+            Assert.Equal(playsSince, rows.Single(row => row[0].StartsWith("Plays,", StringComparison.Ordinal))[2]);
+            Assert.Equal(weeklySince, rows.Single(row => row[0] == "Weekly Charts")[2]);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = before;
+        }
     }
 
     private static string[] Signs(IRenderedComponent<HowItsCounted> cut) => Texts(cut.FindAll(".lb-kinds .cmp-tile"));

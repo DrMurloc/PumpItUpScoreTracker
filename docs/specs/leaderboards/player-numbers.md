@@ -269,8 +269,8 @@ own arrows per judged play over those {k}, to the nearest thousand; that clause 
 each: the viewer's own PUMBILITY, Arrows Pressed and estimate of steps when they have all three, and "16,420",
 "245,300+" and "≈ 131,000" for anyone else. Then "Each Number" MUST list every board and number of the mix in view,
 under "Exact", "At least" and "About", with what it counts, since when, and what it misses. Since MUST read as the
-table says. On Phoenix the plays' line MUST read, for what it misses, "Plays beyond your last 50 when you import,
-walk-offs, and scores PIUGAME gives no date for.".
+table says, its dates written out the way the page's language does (see LANG-010). On Phoenix the plays' line MUST read,
+for what it misses, "Plays beyond your last 50 when you import, walk-offs, and scores PIUGAME gives no date for.".
 
 | What is counted from | Since, on a mix with an official site | Since, on Rise and Rise Arcade |
 |---|---|---|
@@ -284,6 +284,11 @@ walk-offs, and scores PIUGAME gives no date for.".
 - **GIVEN** a visitor's mix in view is Phoenix 2
 - **WHEN** they open `/Leaderboards/HowItsCounted`
 - **THEN** Arrows Pressed is under "At least", since "17 July 2026", missing "Plays that came without judgments."
+
+#### Scenario: a date in Korean
+- **GIVEN** a visitor reads the site in Korean, with Phoenix 2 in view
+- **WHEN** they open `/Leaderboards/HowItsCounted`
+- **THEN** the plays are counted since "2026년 7월 30일"
 
 ### Requirement: NUMBERS-014 How It's Counted tells you what is missing of yours
 A signed-in viewer with a play on the mix in view MUST find "Your Play History" on How It's Counted: how many plays of

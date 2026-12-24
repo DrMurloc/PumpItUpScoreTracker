@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using AngleSharp.Dom;
@@ -126,6 +127,26 @@ public sealed class PlayerCardsTests : LeaderboardNumbersTestBase
         var card = Card(MixEnum.Phoenix2, Played with { ArrowsPressed = 450, Steps = steps });
 
         Assert.Equal("Arrows Pressed 450+ #25 of 104", Text(card.Find(".lb-big .cmp-tile")));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PLAYER-016")]
+    [Trait("Verifies", "LANG-010")]
+    public void TheBiggestDayIsWrittenAsThePagesLanguageWritesADate()
+    {
+        var before = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = new CultureInfo("ja-JP");
+
+            var card = Card(MixEnum.Phoenix2, Played with { BiggestDay = new DayFact(new DateOnly(2026, 10, 17), 43) });
+
+            Assert.Equal("Biggest Day 2026年10月17日 43+ plays", Text(card.Find("a.lb-moment")));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = before;
+        }
     }
 
     [Theory]

@@ -1,6 +1,7 @@
 @namespace ScoreTracker.Web.Components.Leaderboards
 @using ScoreTracker.Leaderboards.Contracts
 @using ScoreTracker.SharedKernel.Enums
+@using ScoreTracker.Web.Services.Localization
 
 <MudPaper Class="pa-4 mb-4" data-testid="player-numbers">
     <div class="ph-card-head">
@@ -52,7 +53,7 @@
                     <i><MudIcon Icon="@Icons.Material.Filled.CalendarMonth"/></i>
                     <span class="lb-moment-what">
                         <small>@L["Biggest Day"]</small>
-                        <span>@day.Day.ToString("d MMMM yyyy")</span>
+                        <span>@LongDate.Of(day.Day)</span>
                     </span>
                     <span class="lb-moment-figure"><BoldFigures Text="@L["{0} plays"]" Figures="new[] { Plays(day.Plays) }"/></span>
                 </a>
