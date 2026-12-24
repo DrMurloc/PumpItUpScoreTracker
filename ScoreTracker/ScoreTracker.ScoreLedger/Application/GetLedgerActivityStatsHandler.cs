@@ -7,7 +7,7 @@ using ScoreTracker.ScoreLedger.Domain;
 namespace ScoreTracker.ScoreLedger.Application;
 
 internal sealed class GetLedgerActivityStatsHandler
-    : IRequestHandler<GetLedgerActivityStatsQuery, LedgerActivityStats>
+    : IRequestHandler<GetLedgerActivityStatsQuery, LedgerActivityStats?>
 {
     public const int PulseDays = 30;
 
@@ -20,16 +20,14 @@ internal sealed class GetLedgerActivityStatsHandler
         _clock = clock;
     }
 
-    public async Task<LedgerActivityStats> Handle(GetLedgerActivityStatsQuery request,
+    public async Task<LedgerActivityStats?> Handle(GetLedgerActivityStatsQuery request,
         CancellationToken cancellationToken)
     {
-        var today = DateOnly.FromDateTime(_clock.Now.UtcDateTime);
-        var windowStart = today.AddDays(-(PulseDays - 1));
-        var sinceUtc = new DateTimeOffset(windowStart.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero);
+        if (await _stats.GetLastCount(cancellationToken) is not { } last) return null;
 
-        var totals = await _stats.GetTotals(cancellationToken);
-        var sparse = (await _stats.GetDailyVolumes(sinceUtc, cancellationToken))
-            .ToDictionary(v => v.Day, v => v.Count);
+        var today = DateOnly.FromDateTime(_clock.Now.UtcDateTime);
+        var windowStart = WindowStart(_clock.Now);
+        var sparse = last.Days.ToDictionary(v => v.Day, v => v.Count);
 
         var firstDay = sparse.Count > 0 && sparse.Keys.Min() > windowStart
             ? sparse.Keys.Min()
@@ -41,6 +39,11 @@ internal sealed class GetLedgerActivityStatsHandler
             .Select(day => new LedgerDayVolume(day, sparse.GetValueOrDefault(day)))
             .ToArray();
 
-        return new LedgerActivityStats(totals.PhoenixRecords, totals.LegacyAttempts, days);
+        return new LedgerActivityStats(last.PhoenixRecords, last.LegacyAttempts, days);
+    }
+
+    public static DateOnly WindowStart(DateTimeOffset now)
+    {
+        return DateOnly.FromDateTime(now.UtcDateTime).AddDays(-(PulseDays - 1));
     }
 }
