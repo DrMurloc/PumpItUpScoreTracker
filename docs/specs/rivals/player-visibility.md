@@ -86,6 +86,7 @@ community's members or that rival there from the next time.
 | the player's `Sessions` page | everyone | the player themselves | SESSION-001 |
 | the player's `Phoenix Recap` | everyone | the player themselves, signed in | RECAP-004 |
 | the player's recap | everyone | the player themselves, signed in | DECK-013 |
+| their name and picture in somebody else's recap | whoever may open that recap | those of them VISIBLE-002 names | DECK-014 |
 | `GET api/v2/players/{playerId}/sessions` | every credential that may address the player | the player's own personal token | SCOREAPI-009 |
 
 #### Scenario: a private community member's sessions
