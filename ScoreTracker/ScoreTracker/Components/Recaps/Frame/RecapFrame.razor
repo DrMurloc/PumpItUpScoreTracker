@@ -1,7 +1,20 @@
 <RecapPaint />
-<main class="deck" tabindex="-1">
-    <CascadingValue Value="Of" IsFixed="true">@ChildContent</CascadingValue>
-</main>
+<CascadingValue Value="Of" IsFixed="true">
+    <main class="deck" tabindex="-1">
+        @ChildContent
+        <p class="stamp">
+            @if (Of.IsFinal)
+            {
+                <Say Text="@L["Final. Worked out {0}."]" With="[Of.WorkedOutOn]" />
+            }
+            else
+            {
+                <Say Text="@L["Updated {0}"]" With="[Of.WorkedOutOn]" />
+            }
+        </p>
+    </main>
+    <SignPaint />
+</CascadingValue>
 <div class="life" aria-hidden="true"></div>
 
 @code {

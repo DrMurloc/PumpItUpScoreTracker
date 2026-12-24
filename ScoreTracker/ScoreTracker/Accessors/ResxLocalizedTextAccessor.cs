@@ -24,7 +24,7 @@ public sealed class ResxLocalizedTextAccessor : ILocalizedTextAccessor
         return WithCulture(culture, () => _localizer[key, args].Value);
     }
 
-    private static string WithCulture(string? culture, Func<string> read)
+    public static T WithCulture<T>(string? culture, Func<T> read)
     {
         var target = CultureInfo.GetCultureInfo(SupportedCultures.Normalize(culture));
         var originalUi = CultureInfo.CurrentUICulture;

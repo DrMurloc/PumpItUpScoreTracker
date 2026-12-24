@@ -15,5 +15,5 @@ internal interface IRecapRepository
 
     Task Delete(string edition, Guid userId, CancellationToken cancellationToken);
 
-    Task<RecapDeck?> GetDeck(string edition, Guid userId, CancellationToken cancellationToken);
+    Task<KeptDeck?> GetDeck(string edition, Guid userId, CancellationToken cancellationToken);
 }

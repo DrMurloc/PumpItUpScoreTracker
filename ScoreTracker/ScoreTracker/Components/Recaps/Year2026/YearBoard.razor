@@ -1,0 +1,61 @@
+<svg class="@($"st {Of.Shape.ToString().ToLowerInvariant()}")" viewBox="0 0 @Of.Width @Of.Height" preserveAspectRatio="xMinYMid meet" aria-hidden="true">
+    @foreach (var light in Drawing.Light)
+    {
+        switch (light)
+        {
+            case Tube tube:
+                <Neon Path="@tube.Path" Color="@tube.Color" Width="tube.Width" Layers="tube.Layers" Beyond="@tube.Beyond"
+                      Class="@(tube.IsARoad ? "tb road" : "tb")" Style="@Invariant($"--t:{tube.From:0.###}s;--d:{tube.Takes:0.###}s")" />
+                break;
+            case DarkTube dark:
+                <path class="dk" d="@dark.Path" fill="none" stroke="var(--rail)" stroke-width="@Strokes.N(dark.Width)"
+                      stroke-linecap="round" stroke-linejoin="round" />
+                break;
+            case Dashes dashes:
+                <path class="days" d="@dashes.Path" pathLength="@dashes.Days" stroke-dasharray="@dashes.Pattern" stroke-width="@Strokes.N(dashes.Width)" />
+                break;
+            case Dot dot:
+                <circle class="dot" style="@Invariant($"--t:{dot.From:0.###}s")"
+                        cx="@Strokes.N(dot.X)" cy="@Strokes.N(dot.Y)" r="@Strokes.N(dot.Radius)" fill="var(--@dot.Color)" />
+                break;
+            case Wall wall:
+                <g class="@(wall.IsRubble ? "wl bits" : "wl")">
+                    @foreach (var (color, width) in wall.Layers)
+                    {
+                        <path d="@wall.Path" stroke="var(--@color)" stroke-width="@Invariant($"{width:0.###}")" />
+                    }
+                </g>
+                break;
+        }
+    }
+    @for (var i = 0; i < Drawing.Letters.Count; i++)
+    {
+        var letter = Drawing.Letters[i];
+        <g class="@(letter.ThrownFrom > 0 ? "fly" : letter.IsOff ? "off" : null)"
+           style="@(letter.ThrownFrom > 0 ? $"--y:{Strokes.N(letter.ThrownFrom)}px;--i:{i}" : null)" transform="@TurnOf(letter)">
+            <g transform="@Invariant($"translate({letter.X:0.0} {FootOf(letter):0.0}) scale({letter.Size / 100:0.#####})")">
+                <g class="l up" style="@Invariant($"--i:{i};--t:{letter.StandsUpAt:0.000}s")"><Glyph Of="letter.Glyph" Skin="GlyphSkin.Ink" /></g>
+            </g>
+        </g>
+    }
+</svg>
+
+@code {
+    private const double SquareLettersReachLower = .09;
+
+    [Parameter] [EditorRequired] public Board Of { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public YearDrawing Drawing { get; set; } = null!;
+
+    private static double FootOf(StandingLetter letter)
+    {
+        return letter.Y - (TitleFace.IsInSquareLetters(letter.Text) ? letter.Size * SquareLettersReachLower : 0);
+    }
+
+    private static string? TurnOf(StandingLetter letter)
+    {
+        return letter.Turn.Equals(0)
+            ? null
+            : Invariant($"rotate({letter.Turn:0.0} {letter.X + letter.Width / 2:0.0} {letter.Y:0.0})");
+    }
+}

@@ -1,0 +1,52 @@
+<RecapSlide Name="early">
+    <ol class="ring">
+        @for (var i = 0; i < Ring.Count; i++)
+        {
+            <li style="--n:@i;--f:@OnASquareScreen[i];--p:@OnAnUprightScreen[i];--w:@OnAWideScreen[i]">
+                <span class="as"><Say Text="@L.NameOf(Ring[i])" /><span class="st"><Figure As="Poses.Of(Ring[i])" Of="Recap.Player" Class="me" /></span></span>
+            </li>
+        }
+    </ol>
+    <div class="mid">
+        <p class="k tt" data-fit="1"><Say Text="@L["Your type"]" /></p>
+        <h2 id="t-early" data-fit="4"><Label Text="@L["Too early to call."]" Skin="GlyphSkin.Ink" /></h2>
+        <p class="go"><Say Text="@_toGo" With="[_plays]" /></p>
+    </div>
+</RecapSlide>
+
+@code {
+    private static readonly IReadOnlyList<PlayerType2026> Ring =
+    [
+        PlayerType2026.Regular, PlayerType2026.PartyPlayer, PlayerType2026.PumpMashter, PlayerType2026.WildCard,
+        PlayerType2026.Collector, PlayerType2026.Trendsetter, PlayerType2026.Hipster, PlayerType2026.Specialist,
+        PlayerType2026.Perfectionist, PlayerType2026.Grinder, PlayerType2026.CoolHead, PlayerType2026.QuickStop,
+        PlayerType2026.Explorer, PlayerType2026.PassPusher, PlayerType2026.Marathoner, PlayerType2026.Loyalist
+    ];
+
+    private static readonly IReadOnlyList<string> OnASquareScreen = Around(5, 5);
+    private static readonly IReadOnlyList<string> OnAnUprightScreen = Around(4, 6);
+    private static readonly IReadOnlyList<string> OnAWideScreen = Around(6, 4);
+
+    private SaidValue _plays = null!;
+    private string _toGo = string.Empty;
+
+    [Parameter] [EditorRequired] public EarlySlide Slide { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _plays = Recap.Words.IsEnglish && Slide.PlaysToGo < RecapWords.WrittenOut.Count
+            ? SaidValue.Few(Slide.PlaysToGo)
+            : SaidValue.Drawn(Slide.PlaysToGo);
+        _toGo = Slide.PlaysToGo == 1
+            ? L["{0} more play and you'll have one."]
+            : L["{0} more plays and you'll have one."];
+    }
+
+    private static IReadOnlyList<string> Around(int columns, int rows)
+    {
+        return Enumerable.Range(1, columns).Select(x => $"1/{x}")
+            .Concat(Enumerable.Range(2, rows - 1).Select(y => $"{y}/{columns}"))
+            .Concat(Enumerable.Range(1, columns - 1).Reverse().Select(x => $"{rows}/{x}"))
+            .Concat(Enumerable.Range(2, rows - 2).Reverse().Select(y => $"{y}/1")).ToArray();
+    }
+}

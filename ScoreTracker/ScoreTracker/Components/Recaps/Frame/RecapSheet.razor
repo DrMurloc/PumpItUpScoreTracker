@@ -1,0 +1,12 @@
+<template data-behind="@Name">
+    <dialog class="@($"sheet {Name}")" tabindex="-1" aria-labelledby="t-@Name">
+        <button class="x" data-close aria-label="@L["Close"]"></button>
+        @ChildContent
+    </dialog>
+</template>
+
+@code {
+    [Parameter] [EditorRequired] public string Name { get; set; } = string.Empty;
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

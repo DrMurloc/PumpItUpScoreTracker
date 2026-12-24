@@ -1,0 +1,34 @@
+namespace ScoreTracker.Web.Services.Search;
+
+public sealed record SearchDestinations(
+    string Language,
+    IReadOnlyList<SearchPage> Pages,
+    IReadOnlyList<SearchFolders> Folders,
+    IReadOnlyList<string> TierListWords,
+    IReadOnlyList<SearchMix> Mixes,
+    IReadOnlyList<string> Communities);
+
+public sealed record SearchTexts(string Name, string? Line, IReadOnlyList<string> Words);
+
+public sealed record SearchPage(
+    string Id,
+    string To,
+    string Icon,
+    string Name,
+    string Line,
+    IReadOnlyList<string> Words,
+    string? Where,
+    string? Under,
+    bool InMenu,
+    bool SignIn,
+    SearchTexts? English);
+
+public sealed record SearchFolders(
+    string Side,
+    string To,
+    IReadOnlyList<int> Levels,
+    string Name,
+    IReadOnlyList<string> Words,
+    SearchTexts English);
+
+public sealed record SearchMix(string Id, string Name, IReadOnlyList<string> Words);
