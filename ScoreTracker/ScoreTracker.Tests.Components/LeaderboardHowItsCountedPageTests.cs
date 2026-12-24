@@ -74,74 +74,74 @@ public sealed class LeaderboardHowItsCountedPageTests : LeaderboardNumbersTestBa
                 MixEnum.Phoenix2, new[]
                 {
                     Row("Exact"),
-                    Row("PUMBILITY, Completion, Hardmode, CO-OP", BestScore, "The start", EverythingIsIn),
+                    Row("PUMBILITY, Leaderboards: Completion, Hardmode, CO-OP", BestScore, "The start", EverythingIsIn),
                     Row("Charts Passed, Perfect Games", "Your best score on each chart.", "The start", EverythingIsIn),
                     Row("Weekly Charts", Weekly, "13 July 2026", TypedCountsToo),
                     Row("Daily Step", Daily, "13 July 2026", TypedCountsToo),
-                    Row("At least"),
-                    Row("Plays, Days Played, Most Tries, Stage Breaks, Rough Games", Imported, "30 July 2026",
+                    Row("Leaderboards: At least"),
+                    Row("Leaderboards: Plays, Days Played, Most Tries, Leaderboards: Stage Breaks, Rough Games", Imported, "30 July 2026",
                         "Plays beyond your last 50 when you import, and walk-offs."),
                     Row("Time Played", Song, "30 July 2026", NoLength),
                     Row("Arrows Pressed, Perfects, Bads", Judgments, "17 July 2026", "Plays that came without judgments."),
-                    Row("About"),
+                    Row("Leaderboards: About"),
                     Row("Longest SSS+ Streak", Streak, "30 July 2026", NeverArrived),
-                    Row("Steps", StepFile, "17 July 2026", LevelAverage)
+                    Row("Leaderboards: Steps", StepFile, "17 July 2026", LevelAverage)
                 }
             },
             {
                 MixEnum.Phoenix, new[]
                 {
                     Row("Exact"),
-                    Row("PUMBILITY, Completion, CO-OP", BestScore, "The start", EverythingIsIn),
+                    Row("PUMBILITY, Leaderboards: Completion, CO-OP", BestScore, "The start", EverythingIsIn),
                     Row("Charts Passed, Perfect Games", "Your best score on each chart.", "The start", EverythingIsIn),
                     Row("Weekly Charts", Weekly, "June 2024", TypedCountsToo),
                     Row("Daily Step", Daily, "13 July 2026", TypedCountsToo),
-                    Row("At least"),
-                    Row("Plays, Days Played, Most Tries, Stage Breaks, Rough Games", Imported, "30 July 2026",
+                    Row("Leaderboards: At least"),
+                    Row("Leaderboards: Plays, Days Played, Most Tries, Leaderboards: Stage Breaks, Rough Games", Imported, "30 July 2026",
                         "Plays beyond your last 50 when you import, walk-offs, and scores PIUGAME gives no date for."),
                     Row("Time Played", Song, "30 July 2026", NoLength),
                     Row("Arrows Pressed, Perfects, Bads", Judgments, "17 July 2026", "Plays that came without judgments."),
-                    Row("About"),
+                    Row("Leaderboards: About"),
                     Row("Longest SSS+ Streak", Streak, "30 July 2026", NeverArrived),
-                    Row("Steps", StepFile, "17 July 2026", LevelAverage)
+                    Row("Leaderboards: Steps", StepFile, "17 July 2026", LevelAverage)
                 }
             },
             {
                 MixEnum.Rise, new[]
                 {
                     Row("Exact"),
-                    Row("PUMBILITY, Completion, Chart #1s", BestScore, "The start", EverythingIsIn),
+                    Row("PUMBILITY, Leaderboards: Completion, Chart #1s", BestScore, "The start", EverythingIsIn),
                     Row("Perfect Games, Full Combos", "Your best score on each chart.", "The start",
                         "A mark you never typed in, when the Watcher didn't see the play."),
                     Row("Weekly Charts", Weekly, "29 November 2026", TypedCountsToo),
                     Row("Daily Step", Daily, "29 November 2026", TypedCountsToo),
-                    Row("At least"),
-                    Row("Plays, Days Played, Most Tries", Sent, "You started", "Plays made while the Watcher was closed."),
+                    Row("Leaderboards: At least"),
+                    Row("Leaderboards: Plays, Days Played, Most Tries", Sent, "You started", "Plays made while the Watcher was closed."),
                     Row("Time Played", Song, "You started", NoLength),
                     Row("Arrows Pressed, Perfects, Bads, Misses", Judgments, "You started",
                         "The same plays. Everything the Watcher sends has judgments."),
-                    Row("About"),
+                    Row("Leaderboards: About"),
                     Row("Longest SSS Streak", "Plays in a row at SSS, from level 10 up. A Limbo Day's chart never ends it.", "You started",
                         NeverArrived),
-                    Row("Steps", StepFile, "You started", LevelAverage)
+                    Row("Leaderboards: Steps", StepFile, "You started", LevelAverage)
                 }
             },
             {
                 MixEnum.RiseArcade, new[]
                 {
                     Row("Exact"),
-                    Row("PUMBILITY, Completion", BestScore, "The start", EverythingIsIn),
+                    Row("PUMBILITY, Leaderboards: Completion", BestScore, "The start", EverythingIsIn),
                     Row("Charts Passed, Perfect Games", "Your best score on each chart.", "The start", EverythingIsIn),
                     Row("Weekly Charts", Weekly, "29 November 2026", TypedCountsToo),
                     Row("Daily Step", Daily, "29 November 2026", TypedCountsToo),
-                    Row("At least"),
-                    Row("Plays, Days Played, Most Tries", Sent, "You started", "Plays made while the Watcher was closed."),
+                    Row("Leaderboards: At least"),
+                    Row("Leaderboards: Plays, Days Played, Most Tries", Sent, "You started", "Plays made while the Watcher was closed."),
                     Row("Time Played", Song, "You started", NoLength),
                     Row("Arrows Pressed, Perfects, Bads, Misses", Judgments, "You started",
                         "The same plays. Everything the Watcher sends has judgments."),
-                    Row("About"),
+                    Row("Leaderboards: About"),
                     Row("Longest SSS+ Streak", Streak, "You started", NeverArrived),
-                    Row("Steps", StepFile, "You started", LevelAverage)
+                    Row("Leaderboards: Steps", StepFile, "You started", LevelAverage)
                 }
             }
         };
@@ -176,7 +176,7 @@ public sealed class LeaderboardHowItsCountedPageTests : LeaderboardNumbersTestBa
 
             var rows = Open(MixEnum.Phoenix).FindAll(".lb-how:not(.lb-how-head)").Select(row => Texts(row.Children)).ToArray();
 
-            Assert.Equal(playsSince, rows.Single(row => row[0].StartsWith("Plays,", StringComparison.Ordinal))[2]);
+            Assert.Equal(playsSince, rows.Single(row => row[0].StartsWith("Leaderboards: Plays,", StringComparison.Ordinal))[2]);
             Assert.Equal(weeklySince, rows.Single(row => row[0] == "Weekly Charts")[2]);
         }
         finally
@@ -197,8 +197,8 @@ public sealed class LeaderboardHowItsCountedPageTests : LeaderboardNumbersTestBa
         Assert.Equal(new[]
         {
             "Exact 16,420 Nothing after the number. It comes from best scores or from boards that were kept in full.",
-            "At least 245,300+ A plus sign. Every one of these was counted, but some plays never reach PIU Scores.",
-            "About ≈ 131,000 A wavy sign. Close, but it can be off either way."
+            "Leaderboards: At least 245,300+ A plus sign. Every one of these was counted, but some plays never reach PIU Scores.",
+            "Leaderboards: About ≈ 131,000 A wavy sign. Close, but it can be off either way."
         }, Signs(cut));
         Assert.Empty(cut.FindAll(".lb-panel"));
     }

@@ -70,7 +70,8 @@ public sealed class LeaderboardWeeksAndDaysTests : ComponentTestBase
     {
         var cut = OpenWeeks(24);
 
-        Assert.Equal(new[] { "Week of 21 Dec live now", "Week of 14 Dec 6 played", "Week of 7 Dec 5 played", "Week of 30 Nov 7 played" },
+        Assert.Equal(new[] { "Leaderboards: Week of 21 Dec live now", "Leaderboards: Week of 14 Dec 6 played",
+                "Leaderboards: Week of 7 Dec 5 played", "Leaderboards: Week of 30 Nov 7 played" },
             cut.FindAll(".lb-week-when").Select(Text));
         Assert.Equal(new[] { "759.50", "759.50", "759.50", "759.50" }, cut.FindAll(".lb-week-sum").Select(Text));
         var cards = cut.FindComponents<TierListChartCard>();

@@ -49,7 +49,7 @@ public static class NumberBoards
         {
             LeaderboardKind.ArrowsPressed => l["Arrows Pressed"],
             LeaderboardKind.TimePlayed => l["Time Played"],
-            LeaderboardKind.Plays => l["Plays"],
+            LeaderboardKind.Plays => l["Leaderboards: Plays"],
             LeaderboardKind.DaysPlayed => l["Days Played"],
             LeaderboardKind.Perfects => l["Perfects"],
             LeaderboardKind.LongestStreak => l["Longest {0} Streak", TopGradeOn(mix)],
@@ -59,7 +59,7 @@ public static class NumberBoards
             LeaderboardKind.Bads => l["Bads"],
             LeaderboardKind.Misses => l["Misses"],
             LeaderboardKind.RoughGames => l["Rough Games"],
-            LeaderboardKind.StageBreaks => l["Stage Breaks"],
+            LeaderboardKind.StageBreaks => l["Leaderboards: Stage Breaks"],
             LeaderboardKind.MostTries => l["Most Tries"],
             _ => throw new ArgumentOutOfRangeException(nameof(number), number, null)
         };

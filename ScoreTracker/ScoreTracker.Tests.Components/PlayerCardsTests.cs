@@ -95,7 +95,7 @@ public sealed class PlayerCardsTests : LeaderboardNumbersTestBase
         Assert.Equal(new[]
         {
             "Arrows Pressed 1,131,468+ #25 of 104 ≈ 604,000 of them steps, the rest hold ticks",
-            "Time Played 49h 12m+ #15 of 104 about 41m each day played", $"Plays 1,590+ #18 of 104 {underPlays}"
+            "Time Played 49h 12m+ #15 of 104 about 41m each day played", $"Leaderboards: Plays 1,590+ #18 of 104 {underPlays}"
         }, card.FindAll(".lb-big .cmp-tile").Select(tile => string.Join(' ', Texts(tile.Children))));
         var smaller = Texts(card.FindAll(".lb-tiles .cmp-tile"));
         Assert.Equal(NumbersOn(mix).Count - 4, smaller.Length);
@@ -141,7 +141,7 @@ public sealed class PlayerCardsTests : LeaderboardNumbersTestBase
 
             var card = Card(MixEnum.Phoenix2, Played with { BiggestDay = new DayFact(new DateOnly(2026, 10, 17), 43) });
 
-            Assert.Equal("Biggest Day 2026年10月17日 43+ plays", Text(card.Find("a.lb-moment")));
+            Assert.Equal("Biggest Day 2026年10月17日 Leaderboards: 43+ plays", Text(card.Find("a.lb-moment")));
         }
         finally
         {
@@ -153,7 +153,7 @@ public sealed class PlayerCardsTests : LeaderboardNumbersTestBase
     [Trait("Verifies", "NUMBERS-015")]
     [Trait("Verifies", "PLAYER-016")]
     [InlineData(MixEnum.Phoenix2, "Rarest Pass Full Moon 3 have passed it")]
-    [InlineData(MixEnum.Rise, "Best chart placement Full Moon #1003 of 1,007")]
+    [InlineData(MixEnum.Rise, "Best chart placement Full Moon Leaderboards: #1003 of 1,007")]
     [InlineData(MixEnum.RiseArcade, "Pad and Keyboard Full Moon +29,333 over pad best")]
     public async Task TheFactsNameTheirChartsWhichOpenAndTheDayWhichOpensSessions(MixEnum mix, string itsOwn)
     {
@@ -173,9 +173,9 @@ public sealed class PlayerCardsTests : LeaderboardNumbersTestBase
 
         Assert.Equal(new[]
         {
-            "Most Played Chart Cleaner 38+ plays", "Most Tries · #11 Paradoxx 41+ before a pass", itsOwn,
+            "Most Played Chart Cleaner Leaderboards: 38+ plays", "Most Tries · #11 Paradoxx 41+ before a pass", itsOwn,
             "Closest Call Hi Bi 302 short of SS+", "Biggest Jump Cleaner +84,210 in one play",
-            "Biggest Day 17 October 2026 43+ plays"
+            "Biggest Day 17 October 2026 Leaderboards: 43+ plays"
         }, Texts(card.FindAll(".lb-moment")));
         Assert.Equal($"/Player/{Them}/Sessions", card.Find("a.lb-moment").GetAttribute("href"));
 
