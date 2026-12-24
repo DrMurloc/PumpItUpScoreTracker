@@ -1310,7 +1310,7 @@
     <value>Volver a la Tier List</value>
   </data>
   <data name="Back to Weekly Charts" xml:space="preserve">
-    <value>Volver a Weekly Charts</value>
+    <value>Volver a los charts semanales</value>
   </data>
   <data name="Back to {0}" xml:space="preserve">
     <value>Volver a {0}</value>
@@ -1910,7 +1910,7 @@
     <value>charts coinciden</value>
   </data>
   <data name="Charts not yet featured" xml:space="preserve">
-    <value>Charts aún no destacados</value>
+    <value>Charts que aún no han salido</value>
   </data>
   <data name="Charts Passed" xml:space="preserve">
     <value>Charts pasados</value>
@@ -2711,7 +2711,7 @@
     <value>Idioma de notificaciones predeterminado</value>
   </data>
   <data name="Delete" xml:space="preserve">
-    <value>Borrar</value>
+    <value>Eliminar</value>
   </data>
   <data name="Delete all my scores" xml:space="preserve">
     <value>Eliminar todas mis puntuaciones</value>
@@ -2747,7 +2747,7 @@
     <value>Eliminar los datos seleccionados</value>
   </data>
   <data name="Delete this comment?" xml:space="preserve">
-    <value>¿Borrar este comentario?</value>
+    <value>¿Eliminar este comentario?</value>
   </data>
   <data name="Delete this community and everything in it? This cannot be undone." xml:space="preserve">
     <value>¿Borrar esta comunidad y todo su contenido? Esto no se puede deshacer.</value>
@@ -3239,7 +3239,7 @@
     <value>La suma del chart de cada día. Los Días Limbo no cuentan, porque esos días gana el pase más bajo.</value>
   </data>
   <data name="Every eligible chart has been featured." xml:space="preserve">
-    <value>Ya se han destacado todos los charts elegibles.</value>
+    <value>Ya salieron todos los charts elegibles.</value>
   </data>
   <data name="Every feed can post in its own language — pick one when registering; replies to commands follow each player's account language." xml:space="preserve">
     <value>Cada feed puede publicar en su propio idioma — elíjalo al registrar; las respuestas a comandos siguen el idioma de la cuenta de cada jugador.</value>
@@ -3659,7 +3659,7 @@
     <value>Carpeta completada</value>
   </data>
   <data name="Folder Completion" xml:space="preserve">
-    <value>Completitud por folder</value>
+    <value>Completitud por carpeta</value>
   </data>
   <data name="Folder debut" xml:space="preserve">
     <value>Debut en la carpeta</value>
@@ -4496,13 +4496,13 @@
     <value>Los puntajes importados aparecerán aquí a medida que lleguen.</value>
   </data>
   <data name="Imported {0} new scores" xml:space="preserve">
-    <value>Se importaron {0} puntuaciones nuevas</value>
+    <value>Se importaron {0} puntajes nuevos</value>
   </data>
   <data name="Importing again will bring these scores straight back." xml:space="preserve">
     <value>Si vuelves a importar, estas puntuaciones volverán tal cual.</value>
   </data>
   <data name="Importing scores…" xml:space="preserve">
-    <value>Importando puntuaciones…</value>
+    <value>Importando puntajes…</value>
   </data>
   <data name="Importing with your PIUGAME login records scores automatically — manual entry is the fallback." xml:space="preserve">
     <value>Al importar con tu login de PIUGAME las puntuaciones se registran solas — la entrada manual es el respaldo.</value>
@@ -4526,7 +4526,7 @@
     <value>En curso</value>
   </data>
   <data name="In Numbers" xml:space="preserve">
-    <value>En números</value>
+    <value>En cifras</value>
   </data>
   <data name="in our database, locked so it can't be opened alone." xml:space="preserve">
     <value>en nuestra base de datos, bloqueada para que no pueda abrirse por sí sola.</value>
@@ -6056,7 +6056,7 @@
     <value>No hubo nuevas primeras calificaciones esta semana.</value>
   </data>
   <data name="No new scores found" xml:space="preserve">
-    <value>No se encontraron puntuaciones nuevas</value>
+    <value>No se encontraron puntajes nuevos</value>
   </data>
   <data name="No note counts observed on this mix yet." xml:space="preserve">
     <value>Aún no hay conteos de notas observados en esta versión.</value>
@@ -6110,7 +6110,7 @@
     <value>No se encontraron partidas recientes en tu registro de puntuaciones. Usa primero Importar puntajes y luego regresa.</value>
   </data>
   <data name="No recent plays to import. Run Import Scores first, then come back." xml:space="preserve">
-    <value>No hay jugadas recientes que importar. Ejecuta Importar puntuaciones y vuelve.</value>
+    <value>No hay jugadas recientes que importar. Ejecuta Importar puntajes y vuelve.</value>
   </data>
   <data name="No Recorded Scores" xml:space="preserve">
     <value>Sin puntajes registrados</value>
@@ -7607,7 +7607,7 @@
     <value>Juega el chart de hoy y aparecerás en este tablero.</value>
   </data>
   <data name="Play today's Step to start your streak." xml:space="preserve">
-    <value>Juega el Daily Step de hoy para iniciar tu racha.</value>
+    <value>Juega el Paso Diario de hoy para iniciar tu racha.</value>
   </data>
   <data name="Played" xml:space="preserve">
     <value>Jugado</value>
@@ -8165,7 +8165,7 @@
     <value>Ordenado por lo que sumaría cada uno si lo jugaras al nivel que alcanzan los jugadores de tu nivel. Todo lo de aquí supera tu límite.</value>
   </data>
   <data name="Rankings" xml:space="preserve">
-    <value>Clasificaciones</value>
+    <value>Rankings</value>
   </data>
   <data name="Rare patterns" xml:space="preserve">
     <value>Patrones raros</value>
@@ -8789,7 +8789,7 @@
     <value>Ejecutar importación ahora</value>
   </data>
   <data name="Run Import Scores" xml:space="preserve">
-    <value>Ejecuta Importar puntuaciones</value>
+    <value>Ejecuta Importar puntajes</value>
   </data>
   <data name="Run PIU Center Crawl" xml:space="preserve">
     <value>Ejecutar rastreo de PIU Center</value>
@@ -9467,7 +9467,7 @@
     <value>Inicia sesión para planear con tus propias puntuaciones.</value>
   </data>
   <data name="Sign in to record scores, track your standings and keep your Daily Step history." xml:space="preserve">
-    <value>Inicia sesión para registrar puntuaciones, seguir tu posición y guardar tu historial de Daily Step.</value>
+    <value>Inicia sesión para registrar puntajes, seguir tu posición y guardar tu historial del Paso Diario.</value>
   </data>
   <data name="Sign in to record." xml:space="preserve">
     <value>Inicia sesión para registrar.</value>
@@ -10028,7 +10028,7 @@
     <value>Toca otra vez para borrar los pesos</value>
   </data>
   <data name="Tap again to delete" xml:space="preserve">
-    <value>Toca otra vez para borrar</value>
+    <value>Toca otra vez para eliminar</value>
   </data>
   <data name="Team Infinitesimal" xml:space="preserve">
     <value>Team Infinitesimal</value>
@@ -12272,7 +12272,7 @@
     <value>Tus herramientas de la comunidad dejarán de funcionar</value>
   </data>
   <data name="Your Daily Step History" xml:space="preserve">
-    <value>Tu historial de Daily Step</value>
+    <value>Tu historial del Paso Diario</value>
   </data>
   <data name="Your Data" xml:space="preserve">
     <value>Tus datos</value>
@@ -12845,7 +12845,7 @@
     <value>primero de la carpeta {0}</value>
   </data>
   <data name="{0} folders at 90% or better" xml:space="preserve">
-    <value>{0} folders al 90% o más</value>
+    <value>{0} carpetas al 90% o más</value>
   </data>
   <data name="{0} from the official board*" xml:space="preserve">
     <value>{0} del marcador oficial*</value>
@@ -13118,7 +13118,7 @@
     <value>{0} paragons</value>
   </data>
   <data name="{0} pass in this folder" xml:space="preserve">
-    <value>{0} paso en este folder</value>
+    <value>{0} pase en esta carpeta</value>
   </data>
   <data name="{0} passed charts left behind." xml:space="preserve">
     <value>Atrás quedan {0} charts pasados.</value>
@@ -13247,7 +13247,7 @@
     <value>{0} puntajes</value>
   </data>
   <data name="{0} scores import from a spreadsheet." xml:space="preserve">
-    <value>Las puntuaciones de {0} se importan desde una hoja de cálculo.</value>
+    <value>Los puntajes de {0} se importan desde una hoja de cálculo.</value>
   </data>
   <data name="{0} scores imported from PIUGAME" xml:space="preserve">
     <value>{0} puntuaciones importadas de PIUGAME</value>

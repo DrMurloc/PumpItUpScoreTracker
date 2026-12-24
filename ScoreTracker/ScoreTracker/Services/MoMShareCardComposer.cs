@@ -70,7 +70,7 @@ public static class MoMShareCardComposer
         var player = view.Player?.Name.ToString() ?? localizer["Unknown player"];
         var stamp = view.IsDraft
             ? localizer["Draft"].Value
-            : $"{MoMText.Ordinal(view.Place, localizer)} {localizer["of {0}", view.Of]}";
+            : $"{PlaceText.Ordinal(view.Place, localizer)} {localizer["of {0}", view.Of]}";
         return new TierListShareCard(
             $"March of Murlocs {view.Season.Name} — {type}",
             $"{player} · {localizer["{0} points", view.TotalScore.ToString("N0")]} · {localizer["{0} charts", view.Levers.ChartsPlayed]} · {mixName} · {date}",

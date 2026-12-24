@@ -635,7 +635,7 @@
     <value>AAA は {0}× ではなく 1×、AA は {1}× から {2}× に下がり、A より下は何も払いません。梯子の上の方は同じで、パーフェクトゲームは {3}× です。</value>
   </data>
   <data name="About" xml:space="preserve">
-    <value>概要</value>
+    <value>このサイトについて</value>
   </data>
   <data name="About 1.5 real seconds per in-game second. Plan with a stopwatch." xml:space="preserve">
     <value>ゲーム内の1秒は実時間で約1.5秒。ストップウォッチで計画しましょう。</value>
@@ -801,7 +801,7 @@
     <value>追加日</value>
   </data>
   <data name="Added to Favorites!" xml:space="preserve">
-    <value>気に入れに追加しました！</value>
+    <value>お気に入りに追加しました！</value>
   </data>
   <data name="Added to the grade multiplier before the base multiplies it. Perfect Game needs a 1,000,000." xml:space="preserve">
     <value>ベースを掛ける前にランク倍率へ足されます。Perfect Gameには1,000,000が必要です。</value>
@@ -1678,7 +1678,7 @@
     <value>スキル別</value>
   </data>
   <data name="By the Numbers" xml:space="preserve">
-    <value>プレイ統計</value>
+    <value>統計ランキング</value>
   </data>
   <data name="by {0}" xml:space="preserve">
     <value>作者: {0}</value>
@@ -1861,7 +1861,7 @@
     <value>譜面レベル</value>
   </data>
   <data name="Chart Randomizer" xml:space="preserve">
-    <value>譜面くじ引き（抽選機）</value>
+    <value>譜面抽選</value>
   </data>
   <data name="Chart saved" xml:space="preserve">
 	  <value>譜面保存しました</value>
@@ -2194,7 +2194,7 @@
     <value>コメント</value>
   </data>
   <data name="Communities" xml:space="preserve">
-    <value>地域ランキング</value>
+    <value>コミュニティ</value>
   </data>
   <data name="Communities to include" xml:space="preserve">
     <value>含めるコミュニティ</value>
@@ -3507,7 +3507,7 @@
     <value>速い</value>
   </data>
   <data name="Favorites" xml:space="preserve">
-    <value>気に入れ</value>
+    <value>お気に入り</value>
   </data>
   <data name="Features" xml:space="preserve">
     <value>特徴</value>
@@ -3676,7 +3676,7 @@
     <value>フォルダクリア</value>
   </data>
   <data name="Folder Completion" xml:space="preserve">
-    <value>フォルダークリア率</value>
+    <value>フォルダクリア率</value>
   </data>
   <data name="Folder debut" xml:space="preserve">
     <value>フォルダ初挑戦</value>
@@ -3691,7 +3691,7 @@
     <value>フォルダーレベル</value>
   </data>
   <data name="Folder Stats" xml:space="preserve">
-    <value>フォルダー統計</value>
+    <value>フォルダ統計</value>
   </data>
   <data name="Follow current mix" xml:space="preserve">
     <value>現在のバージョンに従う</value>
@@ -6813,7 +6813,7 @@
     <value>{0}では{1}です。</value>
   </data>
   <data name="On — your scores show on leaderboards and in communities" xml:space="preserve">
-    <value>オン — スコアがランキングと地域ランキングに表示されます</value>
+    <value>オン — スコアがランキングとコミュニティに表示されます</value>
   </data>
   <data name="one board per session" xml:space="preserve">
     <value>1セッションに1ボード</value>
@@ -8576,7 +8576,7 @@
     <value>サイト管理者によって削除されました</value>
   </data>
   <data name="Removed from Favorites!" xml:space="preserve">
-    <value>気に入れから削除しました！</value>
+    <value>お気に入りから削除しました！</value>
   </data>
   <data name="Removed from ToDo List!" xml:space="preserve">
 	  <value>やることリストから削除しました！</value>
@@ -9356,7 +9356,7 @@
     <value>共通のチャート</value>
   </data>
   <data name="Shared Randomizer Settings" xml:space="preserve">
-    <value>共有された譜面くじ引き設定</value>
+    <value>共有された抽選設定</value>
   </data>
   <data name="shared top-50 charts" xml:space="preserve">
     <value>トップ50共通譜面</value>
@@ -10680,7 +10680,7 @@
     <value>これが現在のシーズンです</value>
   </data>
   <data name="This is the name other players see — on leaderboards, in communities, and on tier lists. Most people use their game tag." xml:space="preserve">
-    <value>他のプレイヤーに表示される名前です。ランキング、地域ランキング、ティアリストに表示されます。多くの人はゲーム内のニックネームを使います。</value>
+    <value>他のプレイヤーに表示される名前です。ランキング、コミュニティ、ティアリストに表示されます。多くの人はゲーム内のニックネームを使います。</value>
   </data>
   <data name="This is the only time you'll see it." xml:space="preserve">
     <value>キーを表示するのはこの一度だけです。</value>
@@ -11161,7 +11161,7 @@
     <value>2種類</value>
   </data>
   <data name="Two views of the same skills. The left one feeds the blend above; the right one is this folder as Folder Stats shows it." xml:space="preserve">
-    <value>同じスキルのふたつの表示。左は上のブレンドに使われ、右はフォルダー統計と同じこのフォルダの数値です。</value>
+    <value>同じスキルのふたつの表示。左は上のブレンドに使われ、右はフォルダ統計と同じこのフォルダの数値です。</value>
   </data>
   <data name="Type" xml:space="preserve">
 	  <value>種類</value>
@@ -12222,7 +12222,7 @@
     <value>{0} さんのツールを管理者として編集しています。</value>
   </data>
   <data name="You're in! This tournament is now available on the randomizer." xml:space="preserve">
-    <value>参加しました！譜面くじ引きでこの大会を使えるようになりました。</value>
+    <value>参加しました！譜面抽選でこの大会を使えるようになりました。</value>
   </data>
   <data name="You're not on this board yet." xml:space="preserve">
     <value>まだこのランキングに載っていません。</value>
@@ -12255,7 +12255,7 @@
     <value>あなた: {0} · 同レベルの平均: {1}</value>
   </data>
   <data name="Your ability on the charts you've played here — the same numbers as Folder Stats" xml:space="preserve">
-    <value>ここでプレイした譜面でのあなたの実力 — フォルダー統計と同じ数値</value>
+    <value>ここでプレイした譜面でのあなたの実力 — フォルダ統計と同じ数値</value>
   </data>
   <data name="Your account is content-locked. Message an admin if you have questions." xml:space="preserve">
 	  <value>アカウントはコンテンツロック中です。質問があれば管理者へご連絡ください。</value>

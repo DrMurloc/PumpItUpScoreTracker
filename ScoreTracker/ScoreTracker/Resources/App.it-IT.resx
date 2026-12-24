@@ -392,7 +392,7 @@
     <value>Scale da 5</value>
   </data>
   <data name="50 charts at, SG plates assumed" xml:space="preserve">
-    <value>50 chart a, piastre SG presunte</value>
+    <value>50 chart a, plate SG presunti</value>
   </data>
   <data name="50% -> 75%" xml:space="preserve">
     <value>50% -> 75%</value>
@@ -557,10 +557,10 @@
     <value>Un Perfect con il moltiplicatore al tetto.</value>
   </data>
   <data name="A perfect plate on every chart in your pool would add nothing. Not a rounding argument — every plate here carries a modifier of exactly 1.0, so the plate you walked away with never entered the number." xml:space="preserve">
-    <value>Una piastra perfetta su ogni tracciato del tuo gruppo non aggiungerebbe nulla. Non è una questione di arrotondamento: in questo Mix tutti i modificatori di piastra valgono esattamente 1.0, quindi la piastra che hai ottenuto non è mai entrata nel numero.</value>
+    <value>Un plate perfetto su ogni chart del tuo gruppo non aggiungerebbe nulla. Non è una questione di arrotondamento: in questo Mix tutti i modificatori dei plate valgono esattamente 1,0, quindi il plate che hai ottenuto non è mai entrato nel numero.</value>
   </data>
   <data name="A perfect plate on every chart in your pool would add {0} — {1} of it." xml:space="preserve">
-    <value>Una piastra perfetta su ogni tracciato del tuo gruppo aggiungerebbe {0} — il {1} del totale.</value>
+    <value>Un plate perfetto su ogni chart del tuo gruppo aggiungerebbe {0} — il {1} del totale.</value>
   </data>
   <data name="A play that never arrived could have ended it, or made it longer." xml:space="preserve">
     <value>Un tentativo mai arrivato potrebbe averla interrotta, o allungata.</value>
@@ -877,7 +877,7 @@
     <value>Tutti i chart che hai caricato sono stati aggiornati con successo!</value>
   </data>
   <data name="All equivalents assume SG plates on all 50 - a dash means no single level clears it at that grade." xml:space="preserve">
-    <value>Tutte le equivalenze presumono piastre SG su tutti i 50 - un trattino significa che nessun livello ci arriva con quel grado.</value>
+    <value>Tutte le equivalenze presumono plate SG su tutti i 50 - un trattino significa che nessun livello ci arriva con quel grado.</value>
   </data>
   <data name="All Folders" xml:space="preserve">
     <value>Tutte le cartelle</value>
@@ -3106,7 +3106,7 @@
     <value>Ogni riga è un livello. La barra parte da un 900.000 su quel livello — un pass pulito — e sale attraverso i gradi; l'asse è</value>
   </data>
   <data name="Each rung asks a flat value of every one of your fifty charts. Switch pools above to see the other ladders." xml:space="preserve">
-    <value>Ogni gradino chiede un valore fisso a ciascuno dei tuoi cinquanta tracciati. Cambia gruppo sopra per vedere le altre scale.</value>
+    <value>Ogni gradino chiede un valore fisso a ciascuno dei tuoi cinquanta chart. Cambia gruppo sopra per vedere le altre scale.</value>
   </data>
   <data name="Each song's length. A stage break counts up to where it ended." xml:space="preserve">
     <value>La durata di ogni canzone. Uno stage break conta fino al punto in cui finisce.</value>
@@ -3297,7 +3297,7 @@
     <value>ogni plate</value>
   </data>
   <data name="every plate at once, end to end, is worth {0}" xml:space="preserve">
-    <value>tutte le piastre insieme, da un estremo all'altro, valgono {0}</value>
+    <value>tutti i plate insieme, da un estremo all'altro, valgono {0}</value>
   </data>
   <data name="Every plate carried ×1.0. Not a rounding argument — the plate never entered the number." xml:space="preserve">
     <value>Ogni plate valeva ×1,0. Non è questione di arrotondamento — il plate non è mai entrato nel numero.</value>
@@ -3306,7 +3306,7 @@
     <value>Ogni plate su Phoenix aveva un modificatore di esattamente ×1,0, quindi il plate con cui uscivi non entrava mai nel numero. Non è questione di arrotondamento — un SSS+ Rough Game e un SSS+ Perfect Game valevano lo stesso PUMBILITY. È su Phoenix 2 che i plate iniziano a contare, e anche lì sono uno spareggio.</value>
   </data>
   <data name="Every plate stacked per folder, with a broken / unplayed cap for the folder count." xml:space="preserve">
-    <value>Ogni piatto impilato per cartella, con un segmento rotto / non giocato per il totale della cartella.</value>
+    <value>Ogni plate impilato per cartella, con un segmento rotto / non giocato per il totale della cartella.</value>
   </data>
   <data name="Every play an import brought in, passed or not, Limbo Days included." xml:space="preserve">
     <value>Ogni tentativo portato da un'importazione, con o senza pass, Giorni Limbo compresi.</value>
@@ -3676,7 +3676,7 @@
     <value>Cartella completata</value>
   </data>
   <data name="Folder Completion" xml:space="preserve">
-    <value>Completamento per folder</value>
+    <value>Completamento delle cartelle</value>
   </data>
   <data name="Folder debut" xml:space="preserve">
     <value>Debutto nella cartella</value>
@@ -4979,7 +4979,7 @@
     <value>Stile di gioco</value>
   </data>
   <data name="Leaderboards: Rankings" xml:space="preserve">
-    <value>Classifiche</value>
+    <value>Classifica generale</value>
   </data>
   <data name="Leaderboards: Show all {0} plays" xml:space="preserve">
     <value>Mostra tutti i {0} tentativi</value>
@@ -6110,7 +6110,7 @@
     <value>Nessuna chart in Phoenix 2</value>
   </data>
   <data name="no plate bonus" xml:space="preserve">
-    <value>nessun bonus placca</value>
+    <value>nessun bonus plate</value>
   </data>
   <data name="No player here matches &quot;{0}&quot;." xml:space="preserve">
     <value>Qui nessun giocatore corrisponde a "{0}".</value>
@@ -7292,7 +7292,7 @@
     <value>PUMBILITY personalizzata</value>
   </data>
   <data name="Personalized Score" xml:space="preserve">
-    <value>Punteggio personalizzata</value>
+    <value>Punteggio personalizzato</value>
   </data>
   <data name="PF" xml:space="preserve">
     <value>PF</value>
@@ -7528,7 +7528,7 @@
     <value>Gli accessi PIUGAME dipendono dalla raggiungibilità di piugame.com, collega un metodo di accesso di riserva</value>
   </data>
   <data name="PIUGAME publishes no CO-OP ranking - this board prices the mirrored co-op leaderboards with the CO-OP Rating formula, plates inferred from score (SG, UG from 995,000, PG at 1,000,000); a chart board lists only its top 300, so a real rating can run higher." xml:space="preserve">
-	  <value>PIUGAME non pubblica una classifica CO-OP - questa classifica calcola le classifiche CO-OP replicate con la formula del Rating CO-OP, con piastre dedotte dal punteggio (SG, UG da 995.000, PG a 1.000.000); una classifica di chart elenca solo la sua top 300, quindi un rating reale può essere più alto.</value>
+	  <value>PIUGAME non pubblica una classifica CO-OP - questa classifica calcola le classifiche CO-OP replicate con la formula del Rating CO-OP, con plate dedotti dal punteggio (SG, UG da 995.000, PG a 1.000.000); una classifica di chart elenca solo la sua top 300, quindi un rating reale può essere più alto.</value>
   </data>
   <data name="PIUGame session" xml:space="preserve">
     <value>Sessione PIUGame</value>
@@ -7574,7 +7574,7 @@
     <comment>I.E MG, PG, UG</comment>
   </data>
   <data name="Plate bonuses" xml:space="preserve">
-    <value>Bonus targa</value>
+    <value>Bonus plate</value>
   </data>
   <data name="Plate cabinet" xml:space="preserve">
     <value>Bacheca delle plate</value>
@@ -7589,7 +7589,7 @@
     <value>Plate</value>
   </data>
   <data name="Plates change nothing." xml:space="preserve">
-    <value>Le placche non cambiano nulla.</value>
+    <value>I plate non cambiano nulla.</value>
   </data>
   <data name="Plates earned" xml:space="preserve">
     <value>Plate ottenuti</value>
@@ -7754,7 +7754,7 @@
     <value>podi nel tuo range</value>
   </data>
   <data name="Point it at your PIUGAME account once — grades, plates, and history land intact." xml:space="preserve">
-    <value>Puntala una volta al tuo account PIUGAME — voti, targhe e cronologia arrivano intatti.</value>
+    <value>Puntala una volta al tuo account PIUGAME — voti, plate e cronologia arrivano intatti.</value>
   </data>
   <data name="Point your community's channel at the bot and placements, milestones, and session highlights land in your server the moment scores come in." xml:space="preserve">
     <value>Collega il canale della tua community al bot e piazzamenti, traguardi e highlight di sessione arrivano sul tuo server appena entrano i punteggi.</value>
@@ -8052,10 +8052,10 @@
     <value>PUMBILITY — combinata</value>
   </data>
   <data name="PUMBILITY — doubles" xml:space="preserve">
-    <value>PUMBILITY — doppi</value>
+    <value>PUMBILITY — doubles</value>
   </data>
   <data name="PUMBILITY — singles" xml:space="preserve">
-    <value>PUMBILITY — singoli</value>
+    <value>PUMBILITY — singles</value>
   </data>
   <data name="PUMBILITY+ by score" xml:space="preserve">
     <value>PUMBILITY+ per punteggio</value>
@@ -9250,10 +9250,10 @@
     <value>Punti sessione</value>
   </data>
   <data name="Session roundup captured on the way in — a new UG plate, 2 PBs, one folder lamp." xml:space="preserve">
-    <value>Riepilogo di sessione catturato all'importazione — una nuova targa UG, 2 record personali, una lampada di cartella.</value>
+    <value>Riepilogo di sessione catturato all'importazione — un nuovo plate UG, 2 record personali, una lampada di cartella.</value>
   </data>
   <data name="Session roundup — 3 highlights: new UG plate, 2 PBs. Weekly board: up to 2nd place." xml:space="preserve">
-    <value>Riepilogo sessione — 3 highlight: nuova targa UG, 2 record personali. Classifica settimanale: salito al 2º posto.</value>
+    <value>Riepilogo sessione — 3 highlight: nuovo plate UG, 2 record personali. Classifica settimanale: salito al 2º posto.</value>
   </data>
   <data name="Session Score" xml:space="preserve">
     <value>Punteggio della sessione</value>
@@ -9767,7 +9767,7 @@
     <value>Posto nella top 50</value>
   </data>
   <data name="Spreadsheet Import Columns" xml:space="preserve">
-    <value>Colonne: Song, Difficulty (S16, HD23, D20), Score, Plate (PG, FC o NM; il codice della targa su un Mix arcade), IsBroken.</value>
+    <value>Colonne: Song, Difficulty (S16, HD23, D20), Score, Plate (PG, FC o NM; il codice del plate su un Mix arcade), IsBroken.</value>
   </data>
   <data name="Spreadsheet is uploading and being processed..." xml:space="preserve">
     <value>Lo Spreadsheet è in fase di caricamento ed elaborazione...</value>
@@ -10218,7 +10218,7 @@
     <value>I chart che quasi nessuno tiene in un pool PUMBILITY, valutati allo stesso modo. La lista viene ricostruita ogni domenica; le classifiche si aggiornano a ogni importazione.</value>
   </data>
   <data name="the charts themselves" xml:space="preserve">
-    <value>i tracciati stessi</value>
+    <value>i chart stessi</value>
   </data>
   <data name="The charts your Hardmode number is the sum of, banded by what each is worth to you." xml:space="preserve">
     <value>I chart di cui il tuo numero Hardmode è la somma, raggruppati per quanto vale ciascuno per te.</value>
@@ -10389,7 +10389,7 @@
     <value>Il plate con cui uscivi non è mai entrato nel numero.</value>
   </data>
   <data name="The plate, magnified" xml:space="preserve">
-    <value>La piastra, ingrandita</value>
+    <value>Il plate, ingrandito</value>
   </data>
   <data name="The plate, magnified — Rough Game to Perfect Game, priced on a {0}" xml:space="preserve">
     <value>Il plate, ingrandito — da Rough Game a Perfect Game, valutato su un {0}</value>
@@ -10707,7 +10707,7 @@
     <value>solo questo Mix</value>
   </data>
   <data name="this mix's formula has no plate term" xml:space="preserve">
-    <value>la formula di questo Mix non ha un termine di piastra</value>
+    <value>la formula di questo Mix non ha un termine per il plate</value>
   </data>
   <data name="This one is different." xml:space="preserve">
     <value>Questa è diversa.</value>
@@ -10854,7 +10854,7 @@
     <value>Difficoltà da tier list</value>
   </data>
   <data name="Tier Lists" xml:space="preserve">
-    <value>Tier Lists</value>
+    <value>Tier List</value>
   </data>
   <data name="Tier lists for XX and older coming soon" xml:space="preserve">
     <value>Tier list per XX e Mix precedenti in arrivo</value>
@@ -11022,7 +11022,7 @@
     <value>Migliori chart per rating calcolato - i totali della classifica sono ufficiali; il valore di ogni chart è stimato dal punteggio, con il plate dedotto.</value>
   </data>
   <data name="Top co-op charts by estimated rating - plates inferred from score." xml:space="preserve">
-    <value>Migliori chart CO-OP per rating stimato - piastre dedotte dal punteggio.</value>
+    <value>Migliori chart CO-OP per rating stimato - plate dedotti dal punteggio.</value>
   </data>
   <data name="Top of my game" xml:space="preserve">
     <value>Al massimo della forma</value>
@@ -11783,7 +11783,7 @@
     <value>Di cosa è fatta la tua lista</value>
   </data>
   <data name="what your plates add" xml:space="preserve">
-    <value>quanto aggiungono le tue piastre</value>
+    <value>quanto aggiungono i tuoi plate</value>
   </data>
   <data name="What your PUMBILITY would be with fifty charts at this value." xml:space="preserve">
     <value>Il PUMBILITY che avresti con cinquanta chart di questo valore.</value>
@@ -11870,7 +11870,7 @@
     <value>Quali chart sono onesti per il loro livello — e quali mentono.</value>
   </data>
   <data name="Which charts qualify" xml:space="preserve">
-    <value>Quali chart qualificano</value>
+    <value>Quali chart contano</value>
   </data>
   <data name="which level’s 900,000 is worth the same" xml:space="preserve">
     <value>il 900.000 di quale livello vale lo stesso</value>
@@ -12322,7 +12322,7 @@
     <value>Il valore attuale del tuo chart, in basso a destra.</value>
   </data>
   <data name="Your charts average" xml:space="preserve">
-    <value>Media dei tuoi tracciati</value>
+    <value>Media dei tuoi chart</value>
   </data>
   <data name="Your closest matches show at 1×2 and taller." xml:space="preserve">
     <value>I tuoi rivali più vicini compaiono in 1×2 e formati più grandi.</value>
@@ -12682,7 +12682,7 @@
     <value>{0} / {1} completati</value>
   </data>
   <data name="{0} a chart is:" xml:space="preserve">
-    <value>{0} per tracciato è:</value>
+    <value>{0} per chart è:</value>
   </data>
   <data name="{0} added" xml:space="preserve">
     <value>{0} aggiunti</value>
@@ -12913,7 +12913,7 @@
     <value>primo della cartella {0}</value>
   </data>
   <data name="{0} folders at 90% or better" xml:space="preserve">
-    <value>{0} folder al 90% o più</value>
+    <value>{0} cartelle al 90% o più</value>
   </data>
   <data name="{0} from the official board*" xml:space="preserve">
     <value>{0} dalla classifica ufficiale*</value>
@@ -13186,7 +13186,7 @@
     <value>{0} paragon</value>
   </data>
   <data name="{0} pass in this folder" xml:space="preserve">
-    <value>{0} passaggio in questo folder</value>
+    <value>{0} pass in questa cartella</value>
   </data>
   <data name="{0} passed charts left behind." xml:space="preserve">
     <value>{0} pass lasciati indietro.</value>
@@ -13390,7 +13390,7 @@
     <value>{0} strumenti stanno leggendo</value>
   </data>
   <data name="{0} total · {1} charts" xml:space="preserve">
-    <value>{0} in totale · {1} tracciati</value>
+    <value>{0} in totale · {1} chart</value>
   </data>
   <data name="{0} tracked here, {1} from the official import" xml:space="preserve">
     <value>{0} tracciati qui, {1} dall'import ufficiale</value>
