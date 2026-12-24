@@ -159,8 +159,8 @@ public sealed class BrokenPageTests(EveryPage pages) : IClassFixture<EveryPage>
     [Fact]
     public async Task ALiveExampleThatNeverComesUpIsNamed()
     {
-        var wrong = await pages.LookAtAsync(new Opening("Icon", 1280, Engine.Safari),
-            page => page.EvaluateAsync("document.querySelector('main').insertAdjacentHTML('beforeend', '<p class=\"live\" aria-busy=\"true\">Late</p>')"), 1_000);
+        var wrong = await pages.LookAtAsync(new Opening("Text", 1280, Engine.Safari),
+            page => page.EvaluateAsync("document.querySelector('main').insertAdjacentHTML('beforeend', '<p class=\"live\" aria-busy=\"true\">Late</p>')"), 100);
 
         Assert.Equal(["a live example never came up: <p class=\"live\" aria-busy=\"true\"> “Late”"], wrong);
     }
