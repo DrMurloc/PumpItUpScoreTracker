@@ -1136,7 +1136,9 @@ internal sealed class PiuGameApi : IPiuGameApi
                 AccountName = "INVALID",
                 ImageUrl = new Uri("/notset", UriKind.Relative),
                 RequiresLogin =
-                    document.DocumentNode.SelectSingleNode(".//div[contains(@class,'login_wrap')]") != null
+                    document.DocumentNode.SelectSingleNode(".//div[contains(@class,'login_wrap')]") != null,
+                OffersLogOut =
+                    document.DocumentNode.SelectSingleNode(".//a[contains(@href,'logout.php')]") != null
             };
 
         var titles = (from li in document.DocumentNode.SelectNodes(".//ul[contains(@class,'data_titleList2')]/li")

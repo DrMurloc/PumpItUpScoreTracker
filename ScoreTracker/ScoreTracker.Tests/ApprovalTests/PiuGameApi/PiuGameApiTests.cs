@@ -9,13 +9,17 @@ using System.Security.Authentication;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using MassTransit;
+using MediatR;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Moq;
 using Moq.Protected;
+using ScoreTracker.OfficialMirror.Infrastructure;
 using ScoreTracker.OfficialMirror.Infrastructure.Apis;
 using ScoreTracker.OfficialMirror.Wiring;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.Domain.Exceptions;
 using ScoreTracker.Domain.SecondaryPorts;
 using Xunit;
 
@@ -894,18 +898,56 @@ public sealed class PiuGameApiTests
         Assert.Null(thrown.InnerException);
     }
 
-    private static Task SignInAt(HttpListener site)
+    [Fact]
+    [Trait("Verifies", "QUICKREC-014")]
+    public async Task ASignedInPageWithNoGameProfileSaysTheLoginWasTaken()
     {
-        var address = site.Prefixes.Single().TrimEnd('/');
-        var api = BuildApi("", new PiuGameConfiguration
-        {
-            Phoenix2BaseUrl = address, AmPassUrl = address, RetryBaseDelayMilliseconds = 0
-        });
-        return api.GetSessionId(MixEnum.Phoenix2, "player", "hunter2", CancellationToken.None);
+        using var site = SiteAnswering(HttpStatusCode.OK, "GetAccountData_NoProfileUnderTheHeader.html");
+
+        var thrown = await Assert.ThrowsAsync<InvalidCredentialException>(() => ReadCardsAt(site));
+
+        Assert.IsType<NoGameAccountAssociatedException>(thrown.InnerException);
     }
 
-    private static HttpListener SiteAnswering(HttpStatusCode status)
+    [Fact]
+    [Trait("Verifies", "QUICKREC-014")]
+    public async Task TheSitesLoginPageSaysNothingButARefusal()
     {
+        using var site = SiteAnswering(HttpStatusCode.OK, "GetAccountData_LoginPage.html");
+
+        var thrown = await Assert.ThrowsAsync<InvalidCredentialException>(() => ReadCardsAt(site));
+
+        Assert.Null(thrown.InnerException);
+    }
+
+    private static Task SignInAt(HttpListener site)
+    {
+        return BuildApi("", ConfigurationFor(site))
+            .GetSessionId(MixEnum.Phoenix2, "player", "hunter2", CancellationToken.None);
+    }
+
+    private static Task ReadCardsAt(HttpListener site)
+    {
+        var configuration = ConfigurationFor(site);
+        var client = new OfficialSiteClient(BuildApi("", configuration), Mock.Of<IChartRepository>(),
+            NullLogger<OfficialSiteClient>.Instance, Mock.Of<IMediator>(), Mock.Of<ICurrentUserAccessor>(),
+            Mock.Of<IScoreReader>(), Mock.Of<IFileUploadClient>(), Mock.Of<IBus>(),
+            Mock.Of<IDateTimeOffsetAccessor>(), Mock.Of<IDailyStepReader>(), Options.Create(configuration));
+        return client.GetGameCards(MixEnum.Phoenix2, "sid123", CancellationToken.None);
+    }
+
+    private static PiuGameConfiguration ConfigurationFor(HttpListener site)
+    {
+        var address = site.Prefixes.Single().TrimEnd('/');
+        return new PiuGameConfiguration
+        {
+            Phoenix2BaseUrl = address, AmPassUrl = address, RetryBaseDelayMilliseconds = 0
+        };
+    }
+
+    private static HttpListener SiteAnswering(HttpStatusCode status, string? page = null)
+    {
+        var body = page == null ? Array.Empty<byte>() : File.ReadAllBytes(Path.Combine(FixtureRoot, page));
         for (var port = 50100;; port++)
         {
             var site = new HttpListener();
@@ -919,18 +961,18 @@ public sealed class PiuGameApiTests
                 continue;
             }
 
-            _ = AnswerEveryVisit(site, status);
+            _ = AnswerEveryVisit(site, status, body);
             return site;
         }
     }
 
-    private static async Task AnswerEveryVisit(HttpListener site, HttpStatusCode status)
+    private static async Task AnswerEveryVisit(HttpListener site, HttpStatusCode status, byte[] body)
     {
         while (true)
         {
             var visit = await site.GetContextAsync();
             visit.Response.StatusCode = (int)status;
-            visit.Response.Close();
+            visit.Response.Close(body, false);
         }
     }
 

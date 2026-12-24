@@ -198,7 +198,7 @@ else if (_hasStoredCredential)
         }
         catch (InvalidCredentialException e) when (e.InnerException is not HttpRequestException)
         {
-            return false;
+            return e.InnerException is NoGameAccountAssociatedException;
         }
     }
 
@@ -207,6 +207,7 @@ else if (_hasStoredCredential)
         if (_storing) return;
         _storing = true;
         var (username, password) = (_username, _password);
+        var signedIn = false;
         try
         {
             if (!await SiteTakesLogin(username, password))
@@ -215,6 +216,7 @@ else if (_hasStoredCredential)
                 return;
             }
 
+            signedIn = true;
             var stored = await Mediator.Send(new StoreImportCredentialCommand(username, password));
             await ClientStore.Write(new StoredCredentialBlob(stored.KeyId, stored.Ciphertext, 0));
             _hasStoredCredential = true;
@@ -226,7 +228,11 @@ else if (_hasStoredCredential)
         }
         catch (Exception e)
         {
-            Logger.LogError(e, "Failed to store an import credential for the current user");
+            if (signedIn)
+                Logger.LogError(e, "Failed to store an import credential for the current user");
+            else
+                Logger.LogError("Signing in to store an import credential failed: {Kind}",
+                    e.GetBaseException().GetType().Name);
             Snackbar.Add(L["Could not save your password"].Value, Severity.Error);
         }
         finally

@@ -8,6 +8,7 @@ using Bunit;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Moq;
 using MudBlazor;
 using ScoreTracker.Domain.Exceptions;
@@ -30,6 +31,7 @@ public sealed class ImportScoresConfigPanelTests : ComponentTestBase
 {
     private readonly Mock<ISnackbar> _snackbar = new();
     private readonly Mock<IImportCredentialClientStore> _clientStore = new();
+    private readonly Mock<ILogger<ImportScoresConfigPanel>> _log = new();
 
     public ImportScoresConfigPanelTests()
     {
@@ -46,6 +48,7 @@ public sealed class ImportScoresConfigPanelTests : ComponentTestBase
         Services.AddSingleton<IUiNotificationHub>(new UiNotificationHub());
         Services.AddScoped<BrokenScorePreference>();
         Services.AddSingleton(_snackbar.Object);
+        Services.AddSingleton(_log.Object);
     }
 
     [Fact]
@@ -89,6 +92,22 @@ public sealed class ImportScoresConfigPanelTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "IMPORT-014")]
+    public async Task ASignInThatFailsIsLoggedByItsKindAndNeverItsText()
+    {
+        TheSignInEndsIn(new HttpRequestException("Bounced to https://am-pass.test/ssoc?ticket=secret"));
+        var cut = await SettingsWithTheLoginTyped();
+
+        await StoreButton(cut).ClickAsync(new MouseEventArgs());
+
+        var entry = Assert.Single(_log.Invocations, i => i.Method.Name == nameof(ILogger.Log));
+        Assert.Equal(LogLevel.Error, entry.Arguments[0]);
+        Assert.Contains(nameof(HttpRequestException), entry.Arguments[2].ToString());
+        Assert.DoesNotContain("am-pass", entry.Arguments[2].ToString());
+        Assert.Null(entry.Arguments[3]);
+    }
+
+    [Fact]
     [Trait("Verifies", "QUICKREC-014")]
     public async Task ALoginTheSiteTakesIsKeptOnTheDevice()
     {
@@ -101,11 +120,21 @@ public sealed class ImportScoresConfigPanelTests : ComponentTestBase
         TheLoginIsKept();
     }
 
-    [Fact]
-    [Trait("Verifies", "QUICKREC-014")]
-    public async Task ALoginTheSiteTakesIsKeptWithoutAGameProfileThere()
+    public static TheoryData<Exception> WaysTheSiteSaysThereIsNoGameProfile()
     {
-        TheSignInEndsIn(new NoGameAccountAssociatedException());
+        return new TheoryData<Exception>
+        {
+            new NoGameAccountAssociatedException(),
+            new InvalidCredentialException("no title list", new NoGameAccountAssociatedException())
+        };
+    }
+
+    [Theory]
+    [MemberData(nameof(WaysTheSiteSaysThereIsNoGameProfile))]
+    [Trait("Verifies", "QUICKREC-014")]
+    public async Task ALoginTheSiteTakesIsKeptWithoutAGameProfileThere(Exception noProfile)
+    {
+        TheSignInEndsIn(noProfile);
         var cut = await SettingsWithTheLoginTyped();
 
         await StoreButton(cut).ClickAsync(new MouseEventArgs());
