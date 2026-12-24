@@ -7,6 +7,7 @@ using Bunit;
 using MediatR;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
 using Moq;
 using MudBlazor;
@@ -30,6 +31,7 @@ using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.WeeklyChallenge.Contracts.Queries;
+using ScoreTracker.Web;
 using ScoreTracker.Web.Components;
 using ScoreTracker.Web.Components.HomeWidgets;
 using ScoreTracker.Web.Configuration;
@@ -326,6 +328,22 @@ public sealed class HomeDashboardPageTests : ComponentTestBase
 
         Assert.Contains(left, page.Find(".dash-widget-body").TextContent);
         Assert.Equal(hands, _hands);
+    }
+
+    [Fact]
+    [Trait("Verifies", "HOME-008")]
+    public async Task EveryTextOfTheAddWidgetsPanelIsReadFromThePagesLanguage()
+    {
+        Mock.Get(Services.GetRequiredService<IStringLocalizer<App>>()).Setup(l => l[It.IsAny<string>()])
+            .Returns((string key) => new LocalizedString(key, $"<{key}>"));
+        GivenAPageOnPhoenix2Holding();
+        var page = RenderPage();
+        await page.Find("button[title='<Edit>']").ClickAsync(new MouseEventArgs());
+        await page.FindAll("button").First(b => b.TextContent.Trim() == "<Add Widgets>").ClickAsync(new MouseEventArgs());
+
+        Assert.Equal(new[] { "<Progress>", "<Compete>", "<Play>", "<Utility>" },
+            Listed(page, ".dash-drawer-body .mud-typography-overline"));
+        Assert.All(Listed(page, ".dash-drawer-body .mud-typography"), text => Assert.Matches("^<.+>$", text));
     }
 
     [Theory]

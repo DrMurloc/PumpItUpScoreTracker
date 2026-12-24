@@ -18,6 +18,8 @@ public sealed class LanguageCatalogueTests
 
     [Fact]
     [Trait("Verifies", "HOME-008")]
+    [Trait("Verifies", "COMPWID-001")]
+    [Trait("Verifies", "PROGWID-001")]
     public void EveryTextOfTheAddWidgetsPanelHasAnEntry()
     {
         var english = Catalogues.Create(typeof(App));
