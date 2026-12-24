@@ -1,5 +1,7 @@
 ---
 prefix: SUPPL
+claims:
+  jobs: [finish-supplemented-roll-up]
 ---
 # PIU Scores Supplemented - the official boards with PIU Scores players folded in
 
@@ -8,8 +10,8 @@ prefix: SUPPL
 The Official Leaderboards copy the official PIU site's boards once a week into a sealed week (see SWEEP-001). The
 `PIU Scores Supplemented` switch shows a second reading of the same week: the verified scores of public PIU Scores
 accounts folded into the boards, so a player the official boards do not list appears where their scores would stand.
-The reading is built by a roll-up after each week seals, or when the maintainer asks for one, and it stays weekly: a
-score saved between seals waits for the next roll-up. Anyone can turn the switch on, signed in or not, and partner
+The reading is built by a roll-up after each week seals, or when the maintainer asks for one, and one that did not
+finish is tried again; it stays weekly: a score saved between seals waits for the next roll-up. Anyone can turn the switch on, signed in or not, and partner
 tools ask for the same reading through the API. This spec says where supplemented rows appear and where they never
 do; the weekly import, the section's header and tabs, This Week's highlights, who may see a player, and the account
 purge have specs of their own. The official PIU site's own boards are not described here.
@@ -77,8 +79,8 @@ official board." MUST be shown with the rows whenever one of them is marked, and
 
 ### Requirement: SUPPL-005 A roll-up builds the reading after each seal, or when the maintainer asks
 A roll-up MUST build the supplemented reading of a mix's latest sealed week each time a week of that mix is sealed
-(see SWEEP-012), after the seal, so the official week is visible whether or not its roll-up succeeds. The maintainer
-MUST be able to start one for the page's mix with `Roll up supplemented leaderboards` on `/Admin/OfficialLeaderboards`
+(see SWEEP-012), after the seal, so the official week is visible whether or not its roll-up succeeds; one that did not
+finish is tried again (see SUPPL-013). The maintainer MUST be able to start one for the page's mix with `Roll up supplemented leaderboards` on `/Admin/OfficialLeaderboards`
 (see SWEEP-017). A roll-up for a mix with no sealed week MUST change nothing.
 
 #### Scenario: the maintainer rolls up between Sundays
@@ -147,9 +149,8 @@ supplemented.
 - **THEN** `ACE#1` is first, PlayerOne second and `DEUCE#2` third
 
 ### Requirement: SUPPL-009 A roll-up replaces its own reading of the latest week
-A roll-up MUST write only the mix's latest sealed week, first deleting the supplemented rows and supplemented
-highlights an earlier roll-up wrote on that week, so a second roll-up replaces the first rather than adding to it,
-and MUST leave every official row, the official highlights and the record books as they were. A roll-up's reading MUST
+A roll-up MUST write only the mix's latest sealed week, replacing the supplemented rows and supplemented highlights an
+earlier roll-up wrote on that week, so a second roll-up replaces the first rather than adding to it, and MUST leave every official row, the official highlights and the record books as they were. A roll-up's reading MUST
 show from the next read of the section after it finishes.
 
 #### Scenario: a second press
@@ -160,8 +161,8 @@ show from the next read of the section after it finishes.
 
 ### Requirement: SUPPL-010 Only a roll-up works out This Week's supplemented highlights
 Each roll-up MUST replace the latest week's supplemented highlights with ones worked out, as OFFICIAL-017 says, over
-the boards it has just built, against the previous sealed week's supplemented reading; the first roll-up a mix has
-ever had MUST work out none. They MUST NOT be worked out anywhere else: `Rebuild weekly highlights` removes them with
+the boards it has just built, against the previous sealed week's supplemented reading; a mix none of whose earlier
+weeks was ever rolled up MUST get none. They MUST NOT be worked out anywhere else: `Rebuild weekly highlights` removes them with
 the official ones (see OFFICIAL-018) and rebuilds the official ones alone, so This Week with the switch on reads "This
 week's snapshot is the baseline - week-over-week highlights begin next import." until the next roll-up.
 
@@ -224,3 +225,22 @@ the parameter.
 - **WHEN** a tool calls `GET api/v2/official/players/NEWBIE%237?mix=Phoenix2&supplemented=true`
 - **THEN** the profile lists `NEWBIE#7`'s placements, each with `isSupplemented` true
 - **AND** its `player.isSupplemented` is true
+
+### Requirement: SUPPL-013 A roll-up works a little at a time, and an unfinished one is tried again
+A roll-up MUST read and write a little at a time and rest after each piece as long as the piece took, so that other work
+gets through. It MUST swap each board's supplemented rows for the new ones in one step, a board that is already right
+left alone, and MUST replace the week's supplemented highlights last, in one step: until its step comes, a board keeps
+the rows it had, so a week that was rolled up before is never without them. A roll-up that fails or that a restart cuts
+off MUST keep the boards it finished, and the next one carries on with the rest. `finish-supplemented-roll-up` MUST run
+at 50 minutes past every hour for Phoenix and for Phoenix 2, and MUST start a roll-up of the mix when its latest sealed
+week carries no supplemented highlights and an earlier week was rolled up; otherwise it MUST change nothing.
+
+#### Scenario: a Sunday whose roll-up failed
+- **GIVEN** Phoenix 2's week was sealed at 17:33 UTC on a Sunday, and its roll-up failed at 17:36 UTC
+- **WHEN** `finish-supplemented-roll-up` runs at 17:50 UTC
+- **THEN** the week is rolled up
+
+#### Scenario: a second roll-up cut off halfway
+- **GIVEN** Phoenix 2's latest sealed week carries a roll-up's rows, and a restart cut a second roll-up off when half its boards were done
+- **WHEN** a visitor opens a chart's Official board from Rankings with the switch on
+- **THEN** the board lists its supplemented rows, whichever half it is in
