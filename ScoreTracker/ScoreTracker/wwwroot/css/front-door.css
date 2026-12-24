@@ -1,5 +1,13 @@
 * { box-sizing: border-box; }
 
+:root {
+    --font-display: "Barlow Condensed", "Malgun Gothic", "Yu Gothic UI", "Apple SD Gothic Neo", "Hiragino Sans", "Arial Narrow", sans-serif;
+}
+
+:root:lang(ja) {
+    --font-display: "Barlow Condensed", "Yu Gothic UI", "Hiragino Sans", "Meiryo", "Malgun Gothic", "Apple SD Gothic Neo", "Arial Narrow", sans-serif;
+}
+
 body.front-door {
     margin: 0;
     background:
@@ -24,7 +32,7 @@ body.front-door {
 
 .front-door h1, .front-door h2, .front-door .eyebrow, .front-door .wordmark,
 .front-door .stat .n {
-    font-family: "Barlow Condensed", "Malgun Gothic", "Yu Gothic UI", "Apple SD Gothic Neo", "Hiragino Sans", "Arial Narrow", sans-serif;
+    font-family: var(--font-display);
 }
 
 .front-door .topbar {
@@ -170,7 +178,7 @@ body.front-door {
 
 .front-door .showcase { max-width: 1200px; margin: 0 auto; padding: 36px 28px 8px; }
 .front-door .sec-head h2 {
-    font-family: "Barlow Condensed", "Malgun Gothic", "Yu Gothic UI", "Apple SD Gothic Neo", "Hiragino Sans", "Arial Narrow", sans-serif;
+    font-family: var(--font-display);
     font-weight: 700; font-size: 30px;
     letter-spacing: .04em; text-transform: uppercase; margin: 0 0 4px;
 }
@@ -185,7 +193,7 @@ body.front-door {
     display: flex; flex-direction: column; gap: 13px;
 }
 .front-door .card h3 {
-    font-family: "Barlow Condensed", "Malgun Gothic", "Yu Gothic UI", "Apple SD Gothic Neo", "Hiragino Sans", "Arial Narrow", sans-serif;
+    font-family: var(--font-display);
     font-size: 20px; font-weight: 600;
     letter-spacing: .05em; text-transform: uppercase; margin: 0;
     display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
@@ -297,7 +305,7 @@ body.front-door {
 }
 .front-door .soon .eyebrow { color: var(--mix-accent); font-size: 12px; margin: 0; }
 .front-door .soon h3 {
-    font-family: "Barlow Condensed", "Malgun Gothic", "Yu Gothic UI", "Apple SD Gothic Neo", "Hiragino Sans", "Arial Narrow", sans-serif;
+    font-family: var(--font-display);
     font-size: 22px; font-weight: 700;
     letter-spacing: .04em; text-transform: uppercase; margin: 0;
     display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
@@ -399,7 +407,7 @@ body.front-door {
     border-radius: 12px; padding: 18px 20px;
 }
 .front-door .steward-tile h3 {
-    font-family: "Barlow Condensed", "Malgun Gothic", "Yu Gothic UI", "Apple SD Gothic Neo", "Hiragino Sans", "Arial Narrow", sans-serif;
+    font-family: var(--font-display);
     font-size: 19px; font-weight: 600;
     letter-spacing: .05em; text-transform: uppercase; margin: 0 0 6px;
 }
@@ -419,7 +427,7 @@ body.front-door {
 }
 .front-door .browse-card .t {
     display: block;
-    font-family: "Barlow Condensed", "Malgun Gothic", "Yu Gothic UI", "Apple SD Gothic Neo", "Hiragino Sans", "Arial Narrow", sans-serif;
+    font-family: var(--font-display);
     font-size: 18px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
 }
 .front-door .browse-card .d { display: block; font-size: 13.5px; color: var(--mix-ink-muted); margin-top: 2px; }

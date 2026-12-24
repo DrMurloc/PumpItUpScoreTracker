@@ -38,6 +38,8 @@ public sealed class ScoreCalculatorModel
 
     public IReadOnlyList<GradeRung> Ladder { get; }
 
+    public bool IsMeasured { get; private init; }
+
     public IReadOnlyList<GradeJudgementSpread> Spreads { get; }
 
     public IReadOnlyList<PopulationLevel> Population { get; }
@@ -51,8 +53,8 @@ public sealed class ScoreCalculatorModel
     public string ConstantsJson { get; }
 
     public static ScoreCalculatorModel For(MixEnum mix, IEnumerable<Chart> charts,
-        IEnumerable<Chart> phoenixFallbackCharts, IReadOnlyList<LevelScorePopulation> population,
-        IReadOnlyList<GradeJudgementSpread> spreads, HoldTickProfile holds)
+        IEnumerable<Chart> phoenixFallbackCharts, IReadOnlyList<LevelScorePopulation>? population,
+        IReadOnlyList<GradeJudgementSpread>? spreads, HoldTickProfile holds)
     {
         var chartArray = charts.Where(c => c.Type is ChartType.Single or ChartType.Double).ToArray();
         var fallbackCounts = mix == MixEnum.Phoenix
@@ -63,12 +65,15 @@ public sealed class ScoreCalculatorModel
         return new ScoreCalculatorModel(
             mix,
             BuildLadder(mix),
-            spreads.Where(s => s.Plays >= MinSpreadPlays).ToArray(),
-            BuildPopulation(mix, population),
-            population.Sum(p => (long)p.Total),
+            (spreads ?? []).Where(s => s.Plays >= MinSpreadPlays).ToArray(),
+            BuildPopulation(mix, population ?? []),
+            (population ?? []).Sum(p => (long)p.Total),
             BuildNoteCounts(chartArray, fallbackCounts),
             holds,
-            BuildConstantsJson(mix, MixEnum.Phoenix, MixEnum.Phoenix2));
+            BuildConstantsJson(mix, MixEnum.Phoenix, MixEnum.Phoenix2))
+        {
+            IsMeasured = population != null && spreads != null
+        };
     }
 
     public sealed record GradeRung(PhoenixLetterGrade Grade, int Floor, int Top, int OtherFloor);

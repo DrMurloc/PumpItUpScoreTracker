@@ -764,7 +764,9 @@ internal sealed class OfficialSiteClient : IOfficialSiteClient
     private static void ThrowIfAccountInvalid(PiuGameGetAccountDataResult account)
     {
         if (account.AccountName != "INVALID") return;
-        if (account.RequiresLogin) throw new InvalidCredentialException("Invalid username or password");
+        if (account.RequiresLogin)
+            throw new InvalidCredentialException("Invalid username or password",
+                account.OffersLogOut ? new NoGameAccountAssociatedException() : null);
         throw new NoGameAccountAssociatedException();
     }
 

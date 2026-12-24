@@ -22,7 +22,7 @@
                        Class="mom-cmp-select" data-testid="mom-cmp-target">
                 @foreach (var s in Others)
                 {
-                    <MudSelectItem T="Guid?" Value="@((Guid?)s.SessionId)">@(s.Player?.Name.ToString() ?? L["Unknown player"]) · @MoMText.Ordinal(s.Place, L)</MudSelectItem>
+                    <MudSelectItem T="Guid?" Value="@((Guid?)s.SessionId)">@(s.Player?.Name.ToString() ?? L["Unknown player"]) · @PlaceText.Ordinal(s.Place, L)</MudSelectItem>
                 }
             </MudSelect>
         }

@@ -19,20 +19,6 @@ internal static class LedgerCacheKeys
 
     public static readonly TimeSpan LimboBoardTtl = TimeSpan.FromHours(24);
 
-    public static string ScorePopulation(MixEnum mix)
-    {
-        return CacheKeys.Mix("ScorePopulation", mix);
-    }
-
-    public static readonly TimeSpan ScorePopulationTtl = TimeSpan.FromHours(6);
-
-    public static string JudgementSpreads(MixEnum mix)
-    {
-        return CacheKeys.Mix("JudgementSpreads", mix);
-    }
-
-    public static readonly TimeSpan JudgementSpreadsTtl = TimeSpan.FromHours(6);
-
     public static string StageBreaks(MixEnum mix, Guid chartId)
     {
         return CacheKeys.Mix("StageBreaks", mix, chartId);

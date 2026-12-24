@@ -86,7 +86,7 @@ public sealed partial class RecapWords(CultureInfo language, int year)
 
     public string Place(int place)
     {
-        return IsEnglish ? Count(place) + MoMText.OrdinalSuffix(place) : Count(place);
+        return IsEnglish ? Count(place) + PlaceText.OrdinalSuffix(place) : Count(place);
     }
 
     public string Month(DateOnly day)

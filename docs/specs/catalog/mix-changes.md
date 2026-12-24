@@ -75,7 +75,7 @@ Below the song lookup the page MUST show the first case of the table that applie
 
 | Case | What shows |
 |---|---|
-| the two catalogs are still loading | loading placeholders |
+| the tabs and the song lookup are not ready yet | the plain lists of MIXDIFF-016 |
 | `From` and `To` are the same mix | "Pick two different mixes.", and the song lookup offers no songs |
 | no chart was re-rated and no song or chart arrived or left (see MIXDIFF-005), whatever happened to note counts | "Nothing changed between these two mixes.", and no tabs |
 | anything else | the tabs (see MIXDIFF-006) |
@@ -280,3 +280,28 @@ A request for `GET ChartCompare` MUST be answered with a permanent redirect (301
 - **GIVEN** a visitor kept a bookmark to `/ChartCompare`
 - **WHEN** they open it
 - **THEN** they are permanently redirected to `/MixChanges`
+
+### Requirement: MIXDIFF-016 The first response lists every change
+The page's first response MUST carry its heading, its line naming the pair, and every change between the two mixes, as
+plain lists under the headings the tabs use (see MIXDIFF-006), in the table's order, leaving out a list with nothing in
+it. Each chart MUST be a link to its page (see CPAGE-001) on the mix the table names. The lists MUST stay until the tabs
+and the song lookup are ready, which then take their place without the page moving to another scroll position. Where
+MIXDIFF-004 shows a sentence in place of the tabs, the first response MUST carry that sentence and no list.
+
+| List | Holds | Links to |
+|---|---|---|
+| `Re-rated` | every re-rated chart, under a heading for each folder of its `From` level, Singles first, then Doubles, then any other, lowest level first; its song's name and its difficulty on `From` and on `To` | the chart on `To` |
+| `Arrived` | every song that arrived with the difficulty of each of its charts, then every chart added to a song that was already here | the chart on `To` |
+| `Left` | every song that left with the difficulty of each of its charts, then every chart removed from a song that stayed | the chart on `From` |
+| `Note Counts` | every chart whose note count changed, with its count on `From` and on `To` | the chart on `To` |
+
+#### Scenario: a reader that runs no script
+- **GIVEN** Iolite Sky D20 on Phoenix is D21 on Phoenix 2, and a song named Nxde is on Phoenix alone
+- **WHEN** a reader that runs no script requests `/MixChanges/phoenix/phoenix-2`
+- **THEN** under `Re-rated`, the "D20 folder" list holds Iolite Sky with D20 and D21, linking to its chart page
+- **AND** `Left` holds Nxde with its charts
+
+#### Scenario: a pair with nothing between them
+- **GIVEN** no chart was re-rated and no song or chart arrived or left between two mixes
+- **WHEN** a reader that runs no script requests their page
+- **THEN** the answer reads "Nothing changed between these two mixes."

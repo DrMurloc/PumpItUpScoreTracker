@@ -45,8 +45,11 @@
         <ScoreFormulaCard Model="_model" />
         <ScoreJudgementCosts Model="_model" />
         <ScoreGradeLadder Model="_model" />
-        <ScoreGradeSpreads Model="_model" />
-        <ScorePopulationChart Model="_model" />
+        @if (_model.IsMeasured)
+        {
+            <ScoreGradeSpreads Model="_model" />
+            <ScorePopulationChart Model="_model" />
+        }
         <ScoreNoteCountChart Model="_model" />
         <ScoreHoldTicksCard Model="_model" />
     </div>

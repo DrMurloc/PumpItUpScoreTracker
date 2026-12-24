@@ -116,7 +116,7 @@ else
         WinKind.PeerElite => win.Rank == 1
             ? "📊 #1"
             : $"📊 {L["Top {0}%", Math.Max(1, (int)Math.Ceiling((win.RarityShare ?? 0) * 100))]}",
-        WinKind.FolderFirst => $"🆕 {Ordinal(win.Rank ?? 0)} · {win.Difficulty}",
+        WinKind.FolderFirst => $"🆕 {PlaceText.Ordinal(win.Rank ?? 0, L)} · {win.Difficulty}",
         WinKind.FolderComplete => $"🎉 {L["Cleared {0}", win.Difficulty ?? ""]}",
         WinKind.FolderProgress => $"📈 {L["{0}% of {1}", win.Rank ?? 0, win.Difficulty ?? ""]}",
         WinKind.PumbilityLevelUp => $"🆙 {LevelName(win)}",
@@ -134,7 +134,7 @@ else
         WinKind.PeerElite => win.Rank == 1
             ? $"📊 {L["#1 of all peers"]}"
             : $"📊 {L["top {0}% of peers", Math.Max(1, (int)Math.Ceiling((win.RarityShare ?? 0) * 100))]}",
-        WinKind.FolderFirst => $"🆕 {L["{0} pass in this folder", Ordinal(win.Rank ?? 0)]}",
+        WinKind.FolderFirst => $"🆕 {L["{0} pass in this folder", PlaceText.Ordinal(win.Rank ?? 0, L)]}",
         WinKind.PumbilityLevelUp => $"🆙 {L["Reached {0}", LevelName(win)]}{PoolSuffix(win)}",
         WinKind.HardmodeBoard => $"💀 {L["#{0} on the Hardmode board", win.Rank ?? 0]}{PoolSuffix(win)}",
         WinKind.HardmodeTitle => $"💀 {L["Hardmode {0}", Bracket(win.TitleName)]}{PoolSuffix(win)}",
@@ -154,8 +154,6 @@ else
 
     private static string PoolSuffix(SignificantWin win) =>
         win.PoolValue is { } pool ? $" · {pool.ToString("N0")}" : string.Empty;
-
-    private static string Ordinal(int n) => n switch { 1 => "1st", 2 => "2nd", 3 => "3rd", _ => $"{n}th" };
 
     private static string Pct(double? share) =>
         share == null ? "" : (share.Value * 100).ToString("0.#", CultureInfo.InvariantCulture) + "%";
