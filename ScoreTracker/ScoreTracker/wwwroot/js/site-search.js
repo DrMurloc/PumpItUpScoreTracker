@@ -8,7 +8,7 @@ window.siteSearch = (() => {
 
     const KOREAN_ENDINGS = 'ᄀ ᄁ ᄀᄉ ᄂ ᄂᄌ ᄂᄒ ᄃ ᄅ ᄅᄀ ᄅᄆ ᄅᄇ ᄅᄉ ᄅᄐ ᄅᄑ ᄅᄒ ᄆ ᄇ ᄇᄉ ᄉ ᄊ ᄋ ᄌ ᄎ ᄏ ᄐ ᄑ ᄒ'.split(' ');
     const JAPANESE_OR_CHINESE = /[\u30a1-\u30fa\u3400-\u9fff]/;
-    const ENDS_IN_A_LEVEL = /(?:^|\s)([sdc])\s?(\d{1,2})$/i;
+    const ENDS_IN_A_LEVEL = /(?:^|\s)(hd|sp|dp|[sdc])\s?(\d{1,2})$/i;
 
     const SIDES = { s: 's', sp: 's', d: 'd', dp: 'd', hd: 'd', coop: 'c' };
     const TYPES = { s: 'Single', sp: 'SinglePerformance', d: 'Double', dp: 'DoublePerformance', hd: 'HalfDouble', coop: 'CoOp' };
@@ -46,13 +46,14 @@ window.siteSearch = (() => {
                 start = false;
             }
         }
-        return { letters, startsAWord };
+        return { letters, startsAWord, asTyped: text.trim().toLowerCase() };
     }
 
     function read(text) {
-        const { letters } = fold(text);
+        const { letters, asTyped } = fold(text);
         return {
             letters,
+            asTyped,
             words: text.trim().split(/\s+/).map(word => fold(word).letters),
             enoughInsideAWord: JAPANESE_OR_CHINESE.test(letters) ? 2 : 3
         };
@@ -67,8 +68,13 @@ window.siteSearch = (() => {
         return best;
     }
 
+    function matchSigns(typed, name) {
+        if (!typed.asTyped || !name.asTyped.includes(typed.asTyped)) return NO_MATCH;
+        return typed.asTyped === name.asTyped ? WHOLE : INSIDE_A_WORD;
+    }
+
     function match(typed, name) {
-        if (!typed.letters) return NO_MATCH;
+        if (!typed.letters) return matchSigns(typed, name);
         if (typed.letters === name.letters) return WHOLE;
         const found = find(typed.letters, name);
         if (found < INSIDE_A_WORD) return found;
@@ -84,32 +90,36 @@ window.siteSearch = (() => {
         return found <= START ? found : NO_MATCH;
     };
 
+    const countedRows = [[], [], []];
+
     function lettersOff(typed, name) {
         const length = typed.letters.length;
-        if (length < 4) return NO_MATCH;
         const most = length > 6 ? 2 : 1;
-        const letters = name.letters.slice(0, length + 2);
-        let beforeLast = [];
-        let last = Array.from({ length: letters.length + 1 }, (_, column) => column);
+        const width = Math.min(name.letters.length, length + 2);
+        if (length < 4 || length - width > most) return NO_MATCH;
+        let [beforeLast, last, current] = countedRows;
+        for (let column = 0; column <= width; column++) last[column] = column;
         let leastBefore = 0;
         for (let row = 1; row <= length; row++) {
-            const current = [row];
+            const letter = typed.letters[row - 1];
             let least = row;
-            for (let column = 1; column <= letters.length; column++) {
-                const same = typed.letters[row - 1] === letters[column - 1];
-                current[column] = Math.min(last[column] + 1, current[column - 1] + 1, last[column - 1] + (same ? 0 : 1));
-                const swapped = row > 1 && column > 1
-                    && typed.letters[row - 1] === letters[column - 2] && typed.letters[row - 2] === letters[column - 1];
-                if (swapped) current[column] = Math.min(current[column], beforeLast[column - 2] + 1);
-                least = Math.min(least, current[column]);
+            current[0] = row;
+            for (let column = 1; column <= width; column++) {
+                const other = name.letters[column - 1];
+                let off = Math.min(last[column], current[column - 1]) + 1;
+                off = Math.min(off, last[column - 1] + (letter === other ? 0 : 1));
+                const isSwapped = row > 1 && column > 1
+                    && letter === name.letters[column - 2] && typed.letters[row - 2] === other;
+                if (isSwapped) off = Math.min(off, beforeLast[column - 2] + 1);
+                current[column] = off;
+                least = Math.min(least, off);
             }
             if (least > most && leastBefore > most) return NO_MATCH;
             leastBefore = least;
-            beforeLast = last;
-            last = current;
+            [beforeLast, last, current] = [last, current, beforeLast];
         }
-        const ends = [length - 1, length, length + 1].map(end => Math.min(end, letters.length));
-        if (letters.length === name.letters.length) ends.push(letters.length);
+        const ends = [length - 1, length, length + 1].map(end => Math.min(end, width));
+        if (width === name.letters.length) ends.push(width);
         const off = Math.min(...ends.map(end => last[end]));
         return off <= most ? off : NO_MATCH;
     }
@@ -119,9 +129,13 @@ window.siteSearch = (() => {
 
     function readSong(song) {
         const charts = song.charts.split(' ').map(chart => {
-            const [code, address = code] = chart.split(':');
+            const isGhost = chart.startsWith('~');
+            const [code, address = code] = chart.slice(isGhost ? 1 : 0).split(':');
             const [, type, level] = /^([a-z]+)(\d+)$/.exec(code);
-            return { code, type, side: SIDES[type], level: Number(level), to: `${song.to}/${address}` };
+            return {
+                code, type, side: SIDES[type], level: Number(level), isGhost,
+                shown: address.replaceAll('-', ' '), to: `${song.to}/${address}`
+            };
         });
         return {
             row: { ...song, kind: 'song', charts },
@@ -142,14 +156,15 @@ window.siteSearch = (() => {
         };
     }
 
-    function readFolders(folders, tierListWords) {
+    function readFolders(folders, tierListWords, types) {
         return folders.flatMap(({ side, to, levels, name, words, english }) => levels.map(level => {
             const code = `${side}${level}`;
+            const codes = types.filter(type => SIDES[type] === side).map(type => `${type}${level}`);
             const at = text => text.replace('{0}', level);
             return {
                 row: { kind: 'folder', code, side, level, name: at(name), to: at(to) },
                 englishName: fold(at(english.name)),
-                starts: [code, at(name), ...words.map(word => `${word} ${level}`)].map(fold),
+                starts: [code, ...codes, at(name), ...words.map(word => `${word} ${level}`)].map(fold),
                 exact: [
                     ...tierListWords.map(word => `${word} ${code}`), `${code} tier`, `${code} tier list`,
                     ...english.words.map(word => `${word} ${level}`)
@@ -200,8 +215,10 @@ window.siteSearch = (() => {
 
     function over({ songs, destinations, ownCommunities = [], levels = {} }) {
         const allSongs = songs.map(readSong);
+        const allDifficulties = [...new Map(allSongs.flatMap(({ row }) => row.charts).map(chart => [chart.shown, chart])).values()];
+        const allTypes = [...new Set(allDifficulties.map(chart => chart.type))];
         const allPages = destinations.pages.map(readPage);
-        const allFolders = readFolders(destinations.folders, destinations.tierListWords);
+        const allFolders = readFolders(destinations.folders, destinations.tierListWords, allTypes);
         const allCommunities = readCommunities(destinations.communities, ownCommunities, destinations.language);
         const allMixes = destinations.mixes.map(mix => ({
             row: { ...mix, kind: 'mix' },
@@ -238,16 +255,46 @@ window.siteSearch = (() => {
                 .sort((a, b) => a.match - b.match || nearest(a.entry) - nearest(b.entry) || a.entry.row.level - b.entry.row.level);
         }
 
-        const chartAt = (level, { row }) => level && row.charts.find(chart => chart.side === level.side && chart.level === level.level);
+        function readLevel(text) {
+            const ending = ENDS_IN_A_LEVEL.exec(text);
+            const type = ending?.[1].toLowerCase();
+            if (!ending || type.length > 1 && !allTypes.includes(type)) return null;
+            const level = Number(ending[2]);
+            return {
+                rest: text.slice(0, ending.index).trim(),
+                called: `${type}${level}`.toUpperCase(),
+                isIt: chart => chart.level === level && (type.length > 1 ? chart.type : chart.side) === type
+            };
+        }
+
+        const chartAt = (level, { row }) => level && row.charts.find(level.isIt);
+
+        const bestThenShortestName = (a, b) => a.match - b.match
+            || a.entry.row.name.length - b.entry.row.name.length
+            || alphabetical.compare(a.entry.row.name, b.entry.row.name);
+
+        function songsByDifficulty(text) {
+            const words = text.toLowerCase().split(/\s+/);
+            const found = words.flatMap((_, at) => {
+                const name = words.slice(0, at).join(' ');
+                const difficulty = words.slice(at).join(' ');
+                const isCalledSo = /^\d+$/.test(difficulty)
+                    ? chart => !name && String(chart.level).includes(difficulty)
+                    : chart => ` ${chart.shown}`.includes(` ${difficulty}`);
+                if (!allDifficulties.some(isCalledSo)) return [];
+                const typed = read(name);
+                return matches(allSongs, song => name ? best(typed, song.names) : ANY_ORDER)
+                    .map(({ entry, match }) => ({ entry, match: Math.max(match, ANY_ORDER), chart: entry.row.charts.find(isCalledSo) }))
+                    .filter(({ chart }) => chart);
+            });
+            return found.sort(bestThenShortestName);
+        }
 
         function songsFor(typed, level) {
             if (!typed) {
                 return allSongs.filter(song => chartAt(level, song)).map(entry => ({ entry, match: ANY_ORDER }));
             }
-            const found = matches(allSongs, song => best(typed, song.names))
-                .sort((a, b) => a.match - b.match
-                    || a.entry.row.name.length - b.entry.row.name.length
-                    || alphabetical.compare(a.entry.row.name, b.entry.row.name));
+            const found = matches(allSongs, song => best(typed, song.names)).sort(bestThenShortestName);
             const having = found.filter(({ entry }) => chartAt(level, entry));
             if (having.length === 0) return found;
             const lacking = found.filter(({ entry }) => !chartAt(level, entry))
@@ -277,26 +324,38 @@ window.siteSearch = (() => {
         }
 
         function allOnCharts(rest, level, found) {
+            const listed = found.map(({ entry }) => entry.row.charts.filter(chart => !chart.isGhost));
             if (!rest) {
-                const types = new Set(found.map(({ entry }) => TYPES[chartAt(level, entry).type]));
-                return { count: found.length, to: `/Charts?Type=${[...types].join(',')}&LevelMin=${level.level}&LevelMax=${level.level}` };
+                const charts = listed.map(each => each.find(level.isIt)).filter(Boolean);
+                if (charts.length === 0 || !found.every(({ entry }) => chartAt(level, entry))) return null;
+                const types = [...new Set(charts.map(chart => TYPES[chart.type]))].join(',');
+                return { count: charts.length, to: `/Charts?Type=${types}&LevelMin=${charts[0].level}&LevelMax=${charts[0].level}` };
             }
+            const count = listed.filter(charts => charts.length > 0).length;
             const findsThemAll = found.every(({ entry }) => entry.row.name.toLowerCase().includes(rest.toLowerCase()));
-            return found.length > 5 && findsThemAll
-                ? { count: found.length, to: `/Charts?Song=${encodeURIComponent(rest)}` }
-                : null;
+            return count > 5 && findsThemAll ? { count, to: `/Charts?Song=${encodeURIComponent(rest)}` } : null;
+        }
+
+        function songsAndDifficultiesFor(text, rest, level) {
+            if (!text) return [];
+            const found = songsFor(rest && read(rest), level);
+            const shown = new Set(found.map(({ entry }) => entry));
+            for (const song of songsByDifficulty(text)) {
+                if (!shown.has(song.entry)) found.push(song);
+                shown.add(song.entry);
+            }
+            return level ? found : found.sort((a, b) => a.match - b.match);
         }
 
         function ask(text, people) {
             const wanted = text.trim();
             const typed = read(wanted);
-            const ending = ENDS_IN_A_LEVEL.exec(wanted);
-            const level = ending && { side: ending[1].toLowerCase(), level: Number(ending[2]) };
-            const rest = ending ? wanted.slice(0, ending.index).trim() : wanted;
+            const level = readLevel(wanted);
+            const rest = level ? level.rest : wanted;
 
             let pages = pagesFor(typed);
             const folders = foldersFor(wanted, typed);
-            let songsFound = rest || level ? songsFor(rest && read(rest), level) : [];
+            let songsFound = folders.length > 0 ? songsFor(rest && read(rest), level) : songsAndDifficultiesFor(wanted, rest, level);
             const all = songsFound.length > 0 ? allOnCharts(rest, level, songsFound) : null;
             const communities = communitiesFor(typed, pages);
             const mixes = allMixes.filter(mix => match(typed, mix.name) <= START || isOneOf(typed, mix.words));
@@ -316,11 +375,11 @@ window.siteSearch = (() => {
             const answer = candidates.reduce((first, next) => !first || next.match < first.match ? next : first, null);
             const person = foundNothing && !isClosest && mixes.length === 0 ? people?.[0] : null;
 
-            const dress = ({ entry, word }) => {
+            const dress = ({ entry, word, chart: called }) => {
                 if (entry.row.kind === 'page') return { ...entry.row, word };
                 if (entry.row.kind !== 'song') return entry.row;
-                const chart = chartAt(level, entry) ?? null;
-                return { ...entry.row, chart, without: level && rest && !chart ? `${level.side}${level.level}`.toUpperCase() : null };
+                const chart = called ?? chartAt(level, entry) ?? null;
+                return { ...entry.row, chart, without: level && rest && !chart ? level.called : null };
             };
             const section = (kind, found, most, more = null) => {
                 const isWeak = !isClosest && found[0]?.match > ANY_ORDER;

@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -8,6 +7,8 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Microsoft.Playwright;
 using ScoreTracker.SharedKernel.Enums;
+using ScoreTracker.SharedKernel.Models;
+using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Web;
 using ScoreTracker.Web.Services;
 using ScoreTracker.Web.Services.Navigation;
@@ -28,9 +29,9 @@ public sealed class SiteSearchTests(StorybookFixture storybook)
     private static readonly MadeUpPerson[] People = Read<MadeUpPerson[]>("people.json");
     private static readonly JsonObject[] Answers = Read<JsonObject[]>("answers.json");
 
-    private static readonly IStringLocalizer<App> Texts = new TextsOfTheTable(new StringLocalizer<App>(
+    private static readonly IStringLocalizer<App> Texts = new StringLocalizer<App>(
         new ResourceManagerStringLocalizerFactory(
-            Options.Create(new LocalizationOptions { ResourcesPath = "Resources" }), NullLoggerFactory.Instance)));
+            Options.Create(new LocalizationOptions { ResourcesPath = "Resources" }), NullLoggerFactory.Instance));
 
     [Theory]
     [InlineData(Engine.Chrome)]
@@ -95,6 +96,133 @@ public sealed class SiteSearchTests(StorybookFixture storybook)
 
         Assert.Equal(["true /Charts?Song=love", "none"], links);
         await page.CloseAsync();
+    }
+
+    [Theory]
+    [InlineData(MixEnum.Rise, "conflict hd18", "Conflict hd18", "")]
+    [InlineData(MixEnum.Rise, "conflict d18", "Conflict hd18", "")]
+    [InlineData(MixEnum.Rise, "conflict hd25", "Conflict No HD25", "")]
+    [InlineData(MixEnum.Rise, "hd18", "d18", "Conflict hd18")]
+    [InlineData(MixEnum.XX, "conflict dp10", "Conflict dp10", "")]
+    [InlineData(MixEnum.XX, "sp5", "Canon-D sp5", "")]
+    [InlineData(MixEnum.XX, "conflict d", "Conflict d18", "")]
+    [InlineData(MixEnum.Prex3, "csikos hard", "Csikos Post s8", "")]
+    [InlineData(MixEnum.Prex3, "csikos post hard 8", "Csikos Post s8", "")]
+    [InlineData(MixEnum.Prex3, "crazy", "Csikos Post s9", "")]
+    [InlineData(MixEnum.Prex3, "!", "! s6", "")]
+    [InlineData(MixEnum.Prex3, "! normal", "! s6", "")]
+    public async Task ADifficultyIsReadTheWayTheMixShowsIt(MixEnum mix, string typed, string answer, string below)
+    {
+        var found = Assert.Single(await AskAsync(mix, SmallCatalogs[mix], typed));
+
+        Assert.Equal((answer, below), (found.Answer, string.Join(", ", found.Below)));
+    }
+
+    [Theory]
+    [Trait("Verifies", "SEARCH-004")]
+    [InlineData(MixEnum.Rise)]
+    [InlineData(MixEnum.XX)]
+    [InlineData(MixEnum.Prex3)]
+    public async Task WhatTodaysSearchFindsByADifficultyIsFoundHereToo(MixEnum mix)
+    {
+        var charts = SmallCatalogs[mix];
+        var today = ChartSearchIndex.Build(charts);
+        var typed = charts.SelectMany(chart => Enumerable.Range(1, chart.DifficultyDisplay.Length)
+                .Select(length => chart.DifficultyDisplay[..length].Trim().ToLowerInvariant())
+                .SelectMany(difficulty => new[] { difficulty, $"{chart.Song.Name} {difficulty}" })
+                .Append(chart.Level.ToString()))
+            .Distinct().ToArray();
+
+        var answers = await AskAsync(mix, charts, typed);
+
+        var missing = typed.Zip(answers).Where(asked => !asked.Second.HasAFolder)
+            .SelectMany(asked => today.Search(asked.First).Where(chart => IsNoMiddleOfAWord(asked.First, chart))
+                .Select(chart => chart.Song.Name.ToString()).Distinct()
+                .Where(song => !asked.Second.Songs.Contains(song)).Select(song => $"\"{asked.First}\" misses {song}"))
+            .ToArray();
+        Assert.True(missing.Length == 0, string.Join('\n', missing));
+        Assert.True(typed.Length > 20);
+    }
+
+    private static bool IsNoMiddleOfAWord(string typed, Chart chart)
+    {
+        return char.IsDigit(typed[0]) || $" {ChartSearchIndex.NameOf(chart)}".Contains($" {typed}", StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    [Trait("Verifies", "GHOST-002")]
+    public async Task WhatSeeAllPromisesLeavesOutTheGhostChartsTheChartsPageDoesNotList()
+    {
+        var charts = Enumerable.Range(1, 8).Select(song => ChartOn(MixEnum.Rise, $"Love {song}", ChartType.Single, 19) with { IsGhost = song > 6 })
+            .Append(ChartOn(MixEnum.Rise, "Love 1", ChartType.HalfDouble, 22) with { IsGhost = true }).ToArray();
+
+        var answers = await AskAsync(MixEnum.Rise, charts, "s19", "love", "love 7", "d22");
+
+        Assert.Equal(["6 /Charts?Type=Single&LevelMin=19&LevelMax=19", "6 /Charts?Song=love", "", ""], answers.Select(found => found.All));
+        Assert.Equal("Love 7", answers[2].Answer.Split(" s")[0]);
+        Assert.Equal(["Love 1 hd22"], answers[3].Below);
+    }
+
+    private static readonly IReadOnlyDictionary<MixEnum, Chart[]> SmallCatalogs = new Dictionary<MixEnum, Chart[]>
+    {
+        [MixEnum.Rise] =
+        [
+            ChartOn(MixEnum.Rise, "Conflict", ChartType.Single, 20), ChartOn(MixEnum.Rise, "Conflict", ChartType.HalfDouble, 18),
+            ChartOn(MixEnum.Rise, "Gargoyle", ChartType.HalfDouble, 21)
+        ],
+        [MixEnum.XX] =
+        [
+            ChartOn(MixEnum.XX, "Conflict", ChartType.Double, 18), ChartOn(MixEnum.XX, "Conflict", ChartType.DoublePerformance, 10),
+            ChartOn(MixEnum.XX, "Canon-D", ChartType.SinglePerformance, 5), ChartOn(MixEnum.XX, "Canon-D", ChartType.CoOp, 2),
+            ChartOn(MixEnum.XX, "Gargoyle", ChartType.Single, 21)
+        ],
+        [MixEnum.Prex3] =
+        [
+            ChartOn(MixEnum.Prex3, "Csikos Post", ChartType.Single, 6, LegacySlot.Normal),
+            ChartOn(MixEnum.Prex3, "Csikos Post", ChartType.Single, 8, LegacySlot.Hard),
+            ChartOn(MixEnum.Prex3, "Csikos Post", ChartType.Single, 9, LegacySlot.Crazy),
+            ChartOn(MixEnum.Prex3, "!", ChartType.Single, 6, LegacySlot.Normal),
+            ChartOn(MixEnum.Prex3, "Bee", ChartType.Single, 5, LegacySlot.AnotherHard),
+            ChartOn(MixEnum.Prex3, "Bee", ChartType.HalfDouble, 7)
+        ]
+    };
+
+    private static Chart ChartOn(MixEnum mix, string song, ChartType type, int level, LegacySlot? slot = null)
+    {
+        return new Chart(Guid.NewGuid(), mix, new Song(song, SongType.Arcade, new Uri("https://piu.test/jacket.png"),
+            TimeSpan.FromMinutes(2), "Artist", null), type, level, mix, null, null, slot);
+    }
+
+    private async Task<IReadOnlyList<Found>> AskAsync(MixEnum mix, IReadOnlyList<Chart> charts, params string[] typed)
+    {
+        var page = await OpenAsync(Engine.Chrome);
+        var found = await page.EvaluateAsync<JsonElement>("""
+            ({ songs, destinations, typed }) => {
+                const search = siteSearch.over({ songs: JSON.parse(songs), destinations: JSON.parse(destinations) });
+                const say = row => row.kind === 'folder' ? row.code
+                    : `${row.name} ${row.without ? `No ${row.without}` : (row.chart ?? row.charts[0]).code}`;
+                return typed.map(text => {
+                    const { answer, sections } = search.ask(text);
+                    const songsFound = sections.find(({ kind }) => kind === 'songs');
+                    const rows = [answer, ...sections.flatMap(section => section.rows)].filter(Boolean);
+                    return {
+                        answer: answer ? say(answer) : '',
+                        below: (songsFound?.rows ?? []).map(say),
+                        all: songsFound?.all ? `${songsFound.all.count} ${songsFound.all.to}` : '',
+                        songs: rows.filter(({ kind }) => kind === 'song').map(({ name }) => name),
+                        hasAFolder: rows.some(({ kind }) => kind === 'folder')
+                    };
+                });
+            }
+            """, new
+        {
+            songs = Encoding.UTF8.GetString(SearchFile.Holding(SearchSong.From(charts, new Dictionary<Name, Name>())).Content),
+            destinations = Encoding.UTF8.GetString(SearchFile.Holding(new SearchDestinationsBuilder(Texts, mix, "en-US")
+                .Build([], false, charts, [])).Content),
+            typed
+        });
+        await page.CloseAsync();
+        return found.Deserialize<Found[]>(Readable)!;
     }
 
     private async Task<IReadOnlyList<Asked>> AskAllAsync(Engine engine)
@@ -166,22 +294,9 @@ public sealed class SiteSearchTests(StorybookFixture storybook)
 
     private sealed record MadeUpPerson(string Name, string Tag);
 
+    private sealed record Found(string Answer, string[] Below, string All, string[] Songs, bool HasAFolder);
+
     private sealed record Got(double Milliseconds, string Answer);
 
     private sealed record Asked(string Question, JsonObject Expected, Got Got);
-
-    private sealed class TextsOfTheTable(IStringLocalizer<App> texts) : IStringLocalizer<App>
-    {
-        private const string SameInPortuguese = "Rankings";
-
-        public LocalizedString this[string name] =>
-            name == SameInPortuguese && CultureInfo.CurrentUICulture.Name == "pt-BR" ? new LocalizedString(name, name) : texts[name];
-
-        public LocalizedString this[string name, params object[] arguments] => texts[name, arguments];
-
-        public IEnumerable<LocalizedString> GetAllStrings(bool includeParentCultures)
-        {
-            return texts.GetAllStrings(includeParentCultures);
-        }
-    }
 }

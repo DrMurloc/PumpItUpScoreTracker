@@ -58,6 +58,20 @@ public sealed class SearchSongTests
     }
 
     [Fact]
+    [Trait("Verifies", "GHOST-002")]
+    public void AGhostChartIsMarkedUnlessTheSongHasTheSameOneForReal()
+    {
+        Assert.Equal("~s19 s21 hd22", Assert.Single(SearchSong.From(new[]
+        {
+            Chart(MixEnum.Rise, ChartType.HalfDouble, 22) with { IsGhost = true }, Chart(MixEnum.Rise, ChartType.HalfDouble, 22),
+            Chart(MixEnum.Rise, ChartType.Single, 21), Chart(MixEnum.Rise, ChartType.Single, 19) with { IsGhost = true }
+        }, NoKoreanNames)).Charts);
+        Assert.Equal("~s6:hard-6", Assert.Single(SearchSong.From(
+            new[] { Chart(MixEnum.Extra, ChartType.Single, 6, LegacySlot.Hard) with { IsGhost = true } },
+            NoKoreanNames)).Charts);
+    }
+
+    [Fact]
     public void AllOfPhoenixTwoIsUnder35KilobytesCompressedAndNoTwoSongsShareAnAddress()
     {
         var songs = SearchSong.From(PhoenixTwoSongs.ChartsOn(MixEnum.Phoenix2), PhoenixTwoSongs.KoreanNames);

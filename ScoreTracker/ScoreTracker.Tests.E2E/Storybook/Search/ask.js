@@ -16,7 +16,7 @@ window.askAll = ({ songs, destinations, ownCommunities, questions }) => {
     };
     const sayRow = row => say[row.kind](row);
     return questions.map(({ typed, people }) => {
-        const times = [1, 2, 3].map(() => {
+        const times = Array.from({ length: 10 }, () => {
             const start = performance.now();
             search.ask(typed, people);
             return performance.now() - start;

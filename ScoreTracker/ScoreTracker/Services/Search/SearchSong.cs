@@ -23,14 +23,16 @@ public sealed record SearchSong(string Name, string? Korean, string Artist, stri
                 : null,
             song.Artist, song.ImagePath.ToString(), charts[0].SongPath(),
             string.Join(' ', charts
-                .OrderBy(c => c.Type.Category()).ThenBy(c => c.Type).ThenBy(c => (int)c.Level)
-                .Select(CodeOf).Distinct()));
+                .OrderBy(c => c.Type.Category()).ThenBy(c => c.Type).ThenBy(c => (int)c.Level).ThenBy(c => c.IsGhost)
+                .DistinctBy(c => (c.DifficultyString, ChartSlugs.DifficultySlug(c)))
+                .Select(CodeOf)));
     }
 
     private static string CodeOf(Chart chart)
     {
+        var ghost = chart.IsGhost ? "~" : "";
         var code = chart.DifficultyString.ToLowerInvariant();
         var address = ChartSlugs.DifficultySlug(chart);
-        return address == code ? code : $"{code}:{address}";
+        return ghost + (address == code ? code : $"{code}:{address}");
     }
 }
