@@ -10,7 +10,7 @@ claims:
 PIU Scores covers every Pump It Up mix, and every page shows one of them at a time: the mix in view. The mix pill in
 the app bar names it, and picking another mix from the pill reloads the page under the new one. A signed-in player's
 pick is saved on their account and follows them to every device; everyone's pick is also remembered in the browser.
-A visitor who has never picked sees Phoenix. The site's colors change with the mix because the theme a page wears
+Anyone who has never picked sees Phoenix 2. The site's colors change with the mix because the theme a page wears
 follows the mix in view, unless a signed-in player chose a Site Theme on `/Account` (see THEME-002, THEME-003).
 Which mixes exist and how each is scored (see CATALOG-001, CATALOG-002) and which menu links a mix shows (see
 NAV-004) are stated elsewhere. A few pages show another mix than the one in view, and a page that cannot answer for
@@ -94,12 +94,12 @@ Every page load MUST take as the mix in view the first mix the table below finds
 |---|---|
 | 1 | the mix saved on a signed-in player's account |
 | 2 | the mix last picked in this browser, within its 30 days |
-| 3 | Phoenix |
+| 3 | Phoenix 2 |
 
 #### Scenario: a first visit
 - **GIVEN** a visitor has never picked a mix in this browser
 - **WHEN** they open `/Charts`
-- **THEN** Phoenix is the mix in view
+- **THEN** Phoenix 2 is the mix in view
 
 #### Scenario: signing in on a browser that picked another mix
 - **GIVEN** a player's account has Phoenix 2 saved, and this browser last picked XX while signed out
