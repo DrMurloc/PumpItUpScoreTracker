@@ -590,7 +590,12 @@ internal sealed class PiuGameApi : IPiuGameApi
         var sid = cookieContainer
             .GetCookies(new Uri(baseUrl))
             .FirstOrDefault(v => v.Name.StartsWith("sid", StringComparison.OrdinalIgnoreCase))?.Value;
-        if (sid == null) throw new InvalidCredentialException("Could not log in user to PIUgame");
+        if (sid == null)
+            throw new InvalidCredentialException("Could not log in user to PIUgame",
+                result.StatusCode >= HttpStatusCode.InternalServerError
+                    ? new HttpRequestException($"The login page answered {(int)result.StatusCode}", null,
+                        result.StatusCode)
+                    : null);
         await WithRetries(() => client.GetAsync(_urls.AmPassUrl, cancellationToken), _urls.AmPassUrl,
             cancellationToken);
         return (client, sid);
@@ -1131,7 +1136,9 @@ internal sealed class PiuGameApi : IPiuGameApi
                 AccountName = "INVALID",
                 ImageUrl = new Uri("/notset", UriKind.Relative),
                 RequiresLogin =
-                    document.DocumentNode.SelectSingleNode(".//div[contains(@class,'login_wrap')]") != null
+                    document.DocumentNode.SelectSingleNode(".//div[contains(@class,'login_wrap')]") != null,
+                OffersLogOut =
+                    document.DocumentNode.SelectSingleNode(".//a[contains(@href,'logout.php')]") != null
             };
 
         var titles = (from li in document.DocumentNode.SelectNodes(".//ul[contains(@class,'data_titleList2')]/li")

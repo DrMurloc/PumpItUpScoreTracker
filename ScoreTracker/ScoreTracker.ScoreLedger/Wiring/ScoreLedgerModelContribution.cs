@@ -53,6 +53,8 @@ public sealed class ScoreLedgerModelContribution : IDbModelContribution
         modelBuilder.Entity<LimboChartEntity>().ToTable("LimboChart")
             .HasKey(e => new { e.MixId, e.ChartId });
         modelBuilder.Entity<PhoenixRecordStatsEntity>().ToTable("PhoenixRecordStats");
+        modelBuilder.Entity<LedgerCountEntity>().ToTable("LedgerCount");
+        modelBuilder.Entity<CalculatorScoresEntity>().ToTable("CalculatorScores");
 
         modelBuilder.Entity<BestAttemptEntity>().ToTable("BestAttempt")
             .HasOne<ChartEntity>()

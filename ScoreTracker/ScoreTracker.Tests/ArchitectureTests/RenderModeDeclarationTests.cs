@@ -33,6 +33,7 @@ public sealed class RenderModeDeclarationTests
         "Leaderboards/Rankings.razor",
         "Tools/PumbilityCalculator.razor",
         "Tools/PhoenixCalculator.razor",
+        "Tools/MixChangesPage.razor",
         "Competition/MarchOfMurlocs/Season.razor",
         "Competition/MarchOfMurlocs/Rules.razor"
     };

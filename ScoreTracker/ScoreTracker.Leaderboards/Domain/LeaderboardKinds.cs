@@ -72,7 +72,7 @@ internal static class LeaderboardKinds
             .ToArray();
     }
 
-    private static bool IsOn(this LeaderboardKind board, MixEnum mix)
+    public static bool IsOn(this LeaderboardKind board, MixEnum mix)
     {
         return board switch
         {

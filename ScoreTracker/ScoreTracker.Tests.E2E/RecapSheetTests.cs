@@ -66,6 +66,13 @@ public sealed class RecapSheetTests(E2EAppFixture fixture) : RecapBrowserTestBas
         await Expect(Page.Locator($"dialog.sh-{slide}")).ToBeVisibleAsync();
     }
 
+    private async Task CloseItBy(string way)
+    {
+        if (way == "its X") await Page.Locator("dialog .x").ClickAsync();
+        else if (way == "Escape") await Page.Keyboard.PressAsync("Escape");
+        else await Page.GoBackAsync();
+    }
+
     [Theory]
     [InlineData("its X", "year")]
     [InlineData("Escape", "year")]
@@ -86,9 +93,7 @@ public sealed class RecapSheetTests(E2EAppFixture fixture) : RecapBrowserTestBas
             }
             """);
         await Page.Keyboard.PressAsync("ArrowDown");
-        if (closedBy == "its X") await Page.Locator("dialog .x").ClickAsync();
-        else if (closedBy == "Escape") await Page.Keyboard.PressAsync("Escape");
-        else await Page.GoBackAsync();
+        await CloseItBy(closedBy);
 
         await Expect(Page.Locator("dialog")).ToHaveCountAsync(0);
         await ExpectSlide(slide);
@@ -98,18 +103,21 @@ public sealed class RecapSheetTests(E2EAppFixture fixture) : RecapBrowserTestBas
         await Expect(Page).ToHaveURLAsync(Fixture.BaseUrl + "/Privacy");
     }
 
-    [Fact]
+    [Theory]
+    [InlineData("its X")]
+    [InlineData("the back button")]
     [Trait("Verifies", "DECK-018")]
-    public async Task AfterAReloadThePageIsStillOpenAndTheBackButtonClosesIt()
+    public async Task AfterAReloadThePageIsStillOpenAndClosesToTheSlideItCameFrom(string closedBy)
     {
-        await OpenOn("year");
-        await OpenThePageBehind("year");
+        await OpenOn("type");
+        await OpenThePageBehind("type");
 
         await Page.ReloadAsync();
-        await Expect(Page.Locator(BehindTheirKindOfYear)).ToBeVisibleAsync();
-        await Page.GoBackAsync();
+        await Expect(Page.Locator(BehindTheirType)).ToBeVisibleAsync();
+        await CloseItBy(closedBy);
 
         await Expect(Page.Locator("dialog")).ToHaveCountAsync(0);
+        await ExpectSlide("type");
         await Expect(Page).ToHaveURLAsync(Fixture.BaseUrl + _recap);
     }
 

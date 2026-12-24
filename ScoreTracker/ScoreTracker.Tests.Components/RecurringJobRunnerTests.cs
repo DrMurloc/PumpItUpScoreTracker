@@ -4,6 +4,7 @@ using ScoreTracker.ChartIntelligence.Contracts.Messages;
 using ScoreTracker.Leaderboards.Contracts.Messages;
 using ScoreTracker.OfficialMirror.Contracts.Messages;
 using ScoreTracker.Recaps.Contracts.Messages;
+using ScoreTracker.ScoreLedger.Contracts.Messages;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.WeeklyChallenge.Contracts.Messages;
 using ScoreTracker.Web.HostedServices;
@@ -59,6 +60,31 @@ public sealed class RecurringJobRunnerTests
                 It.IsAny<CancellationToken>()), Times.Once);
         bus.Verify(b => b.Publish(It.IsAny<FinishSupplementedRollUpCommand>(), It.IsAny<CancellationToken>()),
             Times.Exactly(2));
+    }
+
+    [Fact]
+    [Trait("Verifies", "WELCOME-016")]
+    public async Task TheScoreCountIsAskedForOnce()
+    {
+        var bus = new Mock<IBus>();
+
+        await new RecurringJobRunner(bus.Object).PublishCountScores();
+
+        bus.Verify(b => b.Publish(It.IsAny<CountScoresCommand>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    [Trait("Verifies", "PSCALC-024")]
+    public async Task TheCalculatorsScoresAreMeasuredForBothMixesEachByItself()
+    {
+        var bus = new Mock<IBus>();
+
+        await new RecurringJobRunner(bus.Object).PublishMeasureCalculatorScores();
+
+        foreach (var mix in new[] { MixEnum.Phoenix2, MixEnum.Phoenix })
+            bus.Verify(b => b.Publish(new MeasureCalculatorScoresCommand(mix), It.IsAny<CancellationToken>()),
+                Times.Once);
+        bus.VerifyNoOtherCalls();
     }
 
     [Fact]

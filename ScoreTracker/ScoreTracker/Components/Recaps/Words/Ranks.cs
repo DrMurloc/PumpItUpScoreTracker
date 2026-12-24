@@ -16,7 +16,7 @@ public static class Ranks
     public static string RankOf(this IStringLocalizer<App> L, int place, RankedAmong among)
     {
         var language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-        var rank = MoMText.Ordinal(place, L);
+        var rank = PlaceText.Ordinal(place, L);
         return (among, language) switch
         {
             (RankedAmong.Players, "fr") => $"N°\u00a0{place}",

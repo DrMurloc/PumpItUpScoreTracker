@@ -102,7 +102,14 @@ else if (_mixKnown)
     private string Title => Active == BreakdownKey ? L[ActiveLabel] : $"{L[ActiveLabel]} · {L["PUMBILITY"]}";
 
     private IEnumerable<(string Key, string Href, string Label)> Links =>
-        AllLinks.Where(l => l.Key is not (Phoenix1Key or HardmodeKey) || _currentMix == MixEnum.Phoenix2);
+        AllLinks.Where(l => IsOnMix(l.Key));
+
+    private bool IsOnMix(string key) => key switch
+    {
+        Phoenix1Key => _currentMix.HasPhoenix1Carryover(),
+        HardmodeKey => _currentMix.HasHardmode(),
+        _ => true
+    };
 
     protected override async Task OnInitializedAsync()
     {
@@ -115,7 +122,7 @@ else if (_mixKnown)
         var selected = await UiSettings.GetSelectedMix();
         _currentMix = selected.HasPumbility() ? selected : MixEnum.Phoenix;
 
-        if (Active is Phoenix1Key or HardmodeKey && _currentMix != MixEnum.Phoenix2)
+        if (!IsOnMix(Active))
         {
             NavManager.NavigateTo("/Pumbility");
             return;

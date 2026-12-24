@@ -107,6 +107,21 @@ public sealed class MixProfilesTests
 
     [Theory]
     [MemberData(nameof(EveryMix))]
+    public void OnlyPhoenixKeepsTheChabalaTierList(MixEnum mix)
+    {
+        Assert.Equal(mix == MixEnum.Phoenix, mix.HasChabalaTierList());
+    }
+
+    [Theory]
+    [MemberData(nameof(EveryMix))]
+    public void OnlyPhoenix2ComparesWithPhoenix1AndHasSongsThatNeedALinkedRiseAccount(MixEnum mix)
+    {
+        Assert.Equal(mix == MixEnum.Phoenix2, mix.HasPhoenix1Carryover());
+        Assert.Equal(mix == MixEnum.Phoenix2, mix.HasRiseLink());
+    }
+
+    [Theory]
+    [MemberData(nameof(EveryMix))]
     [Trait("Verifies", "RANKINGS-014")]
     public void OnlyAMixWithOfficialBoardsHasARankingDepthAndEachItsOwn(MixEnum mix)
     {

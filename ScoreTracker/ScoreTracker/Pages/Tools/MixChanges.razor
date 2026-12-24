@@ -1,7 +1,4 @@
-﻿@page "/MixChanges"
-@page "/MixChanges/{FromSlug}/{ToSlug}"
-@rendermode RenderModes.Interactive
-@using MediatR
+﻿@using MediatR
 @using ScoreTracker.Catalog.Contracts
 @using ScoreTracker.Catalog.Contracts.Queries
 @using ScoreTracker.SharedKernel.Enums
@@ -9,38 +6,34 @@
 @using ScoreTracker.SharedKernel.ValueTypes
 @using ScoreTracker.Web.Components
 @using ScoreTracker.Web.Services
-@using ScoreTracker.Web.Services.Contracts
 @using ChartType = ScoreTracker.SharedKernel.Enums.ChartType
 
 <PageTitle>@L["Mix Changes"]</PageTitle>
 
-<div class="mc">
-    <div class="mc-head">
-        <div>
-            <MudText Typo="Typo.h4" Class="mc-title">@L["Mix Changes"]</MudText>
-            <MudText Typo="Typo.body2" Class="mc-sub">
-                @L["Every chart that moved, arrived, or left between {0} and {1}.", _from.GetName(), _to.GetName()]
-            </MudText>
-        </div>
-        <div class="mc-mixpair">
-            <MudSelect T="MixEnum" Value="_from" ValueChanged="SetFrom" Label="@L["From"]" Dense="true"
-                       Variant="Variant.Outlined" Margin="Margin.Dense" Class="mc-mixsel">
-                @foreach (var mix in Mixes)
-                {
-                    <MudSelectItem T="MixEnum" Value="@mix">@mix.GetName()</MudSelectItem>
-                }
-            </MudSelect>
-            <MudIcon Icon="@Icons.Material.Filled.ArrowForward" Class="mc-tween"></MudIcon>
-            <MudSelect T="MixEnum" Value="_to" ValueChanged="SetTo" Label="@L["To"]" Dense="true"
-                       Variant="Variant.Outlined" Margin="Margin.Dense" Class="mc-mixsel mc-mixsel-to">
-                @foreach (var mix in Mixes)
-                {
-                    <MudSelectItem T="MixEnum" Value="@mix">@mix.GetName()</MudSelectItem>
-                }
-            </MudSelect>
-            <MudIconButton Icon="@Icons.Material.Filled.SwapHoriz" OnClick="Swap" Size="Size.Small"
-                           Title="@L["Swap direction"]" aria-label="@L["Swap direction"]"></MudIconButton>
-        </div>
+@if (!_loaded)
+{
+    return;
+}
+
+<div class="mc-live" data-island-ready>
+    <div class="mc-mixpair">
+        <MudSelect T="MixEnum" Value="From" ValueChanged="SetFrom" Label="@L["From"]" Dense="true"
+                   Variant="Variant.Outlined" Margin="Margin.Dense" Class="mc-mixsel">
+            @foreach (var mix in Mixes)
+            {
+                <MudSelectItem T="MixEnum" Value="@mix">@mix.GetName()</MudSelectItem>
+            }
+        </MudSelect>
+        <MudIcon Icon="@Icons.Material.Filled.ArrowForward" Class="mc-tween"></MudIcon>
+        <MudSelect T="MixEnum" Value="To" ValueChanged="SetTo" Label="@L["To"]" Dense="true"
+                   Variant="Variant.Outlined" Margin="Margin.Dense" Class="mc-mixsel mc-mixsel-to">
+            @foreach (var mix in Mixes)
+            {
+                <MudSelectItem T="MixEnum" Value="@mix">@mix.GetName()</MudSelectItem>
+            }
+        </MudSelect>
+        <MudIconButton Icon="@Icons.Material.Filled.SwapHoriz" OnClick="Swap" Size="Size.Small"
+                       Title="@L["Swap direction"]" aria-label="@L["Swap direction"]"></MudIconButton>
     </div>
 
     <div class="mc-lookup">
@@ -49,7 +42,7 @@
                       SongSelected="AnswerForSong"></SongSelector>
         @if (_answer != null)
         {
-            <MixChangesAnswer Answer="_answer" From="_from" To="_to"></MixChangesAnswer>
+            <MixChangesAnswer Answer="_answer" From="From" To="To"></MixChangesAnswer>
         }
         else
         {
@@ -57,12 +50,7 @@
         }
     </div>
 
-    @if (_loading)
-    {
-        <MudSkeleton Height="52px" SkeletonType="SkeletonType.Rectangle"></MudSkeleton>
-        <MudSkeleton Height="320px" SkeletonType="SkeletonType.Rectangle"></MudSkeleton>
-    }
-    else if (_from == _to)
+    @if (From == To)
     {
         <div class="mc-empty">@L["Pick two different mixes."]</div>
     }
@@ -98,7 +86,7 @@
             @if (_tab == Tab.Rerated)
             {
                 <div class="mc-filters">
-                    <FolderPicker Category="_folder.Category" Mix="_to" Level="_folder.Level" ShowCoOp="false"
+                    <FolderPicker Category="_folder.Category" Mix="To" Level="_folder.Level" ShowCoOp="false"
                                   IsMissing="(c, l) => !HasChanges(c, l)" FolderChanged="SetFolder"></FolderPicker>
                     <span class="mc-filter-sep"></span>
                     @foreach (var (dir, text) in DirectionFilters)
@@ -119,9 +107,9 @@
 
                 <section class="mc-fgroup">
                     <div class="mc-fhead">
-                        <DifficultyBubble Type="_folder.Category.TypeOn(_to)" Level="DifficultyLevel.From(_folder.Level)"
-                                          Mix="_groupByDestination ? _to : _from" Small="true"></DifficultyBubble>
-                        <span class="mc-ftitle">@L["{0} folder", _folder.Label(_to)]</span>
+                        <DifficultyBubble Type="_folder.Category.TypeOn(To)" Level="DifficultyLevel.From(_folder.Level)"
+                                          Mix="_groupByDestination ? To : From" Small="true"></DifficultyBubble>
+                        <span class="mc-ftitle">@L["{0} folder", _folder.Label(To)]</span>
                         <span class="mc-fcount">
                             @(_groupByDestination
                                 ? L["{0} arrived", FolderMoves.Count()]
@@ -157,12 +145,12 @@
             else if (_tab == Tab.Arrived)
             {
                 <MixChangesSongSheet Songs="_diff.ArrivedSongs" LooseCharts="_diff.AddedCharts"
-                                     Departed="false" Mix="_to"></MixChangesSongSheet>
+                                     Departed="false" Mix="To"></MixChangesSongSheet>
             }
             else if (_tab == Tab.Left)
             {
                 <MixChangesSongSheet Songs="_diff.DepartedSongs" LooseCharts="_diff.RemovedCharts"
-                                     Departed="true" Mix="_from"></MixChangesSongSheet>
+                                     Departed="true" Mix="From"></MixChangesSongSheet>
             }
             else
             {
@@ -171,11 +159,11 @@
                         @if (_diff.Restepped.Any())
                         {
                             @L["{0} charts have a different note count in {1} — the steps changed, not just the rating.",
-                                _diff.Restepped.Count, _to.GetName()]
+                                _diff.Restepped.Count, To.GetName()]
                         }
                         else
                         {
-                            @L["No chart's note count changed between {0} and {1}.", _from.GetName(), _to.GetName()]
+                            @L["No chart's note count changed between {0} and {1}.", From.GetName(), To.GetName()]
                         }
                         @if (_diff.NoteCountsUnknown > 0)
                         {
@@ -208,7 +196,6 @@
 </div>
 
 @inject IMediator Mediator
-@inject IUiSettingsAccessor UiSettings
 @inject NavigationManager Nav
 
 @code
@@ -224,12 +211,10 @@
     private static readonly MixEnum[] Mixes =
         Enum.GetValues<MixEnum>().OrderByDescending(m => m.DisplayOrder()).ToArray();
 
-    [Parameter] public string? FromSlug { get; set; }
-    [Parameter] public string? ToSlug { get; set; }
+    [Parameter] [EditorRequired] public MixEnum From { get; set; }
+    [Parameter] [EditorRequired] public MixEnum To { get; set; }
 
-    private MixEnum _from = MixEnum.Phoenix;
-    private MixEnum _to = MixEnum.Phoenix2;
-    private bool _loading = true;
+    private bool _loaded;
     private Tab _tab = Tab.Rerated;
 
     private MixDiffRecord _diff = MixDiffRecord.Empty(MixEnum.Phoenix, MixEnum.Phoenix2);
@@ -252,44 +237,17 @@
         return on ? "true" : "false";
     }
 
-    protected override async Task OnParametersSetAsync()
+    protected override async Task OnInitializedAsync()
     {
-        var (from, to) = await ResolvePair();
-        if (from == _from && to == _to && !_loading) return;
-        _from = from;
-        _to = to;
-        await Load();
-    }
-
-    private async Task<(MixEnum From, MixEnum To)> ResolvePair()
-    {
-        if (ChartSlugs.TryParseMixSlug(FromSlug, out var urlFrom) &&
-            ChartSlugs.TryParseMixSlug(ToSlug, out var urlTo))
-            return (urlFrom, urlTo);
-
-        var selected = await UiSettings.GetSelectedMix();
-        var index = Math.Max(0, Array.IndexOf(Mixes, selected));
-        if (index + 1 < Mixes.Length) return (Mixes[index + 1], selected);
-
-        return (selected, Mixes[Math.Max(0, index - 1)]);
+        if (From != To) await Load();
+        _loaded = true;
     }
 
     private async Task Load()
     {
-        _loading = true;
-        _answer = null;
-
-        if (_from == _to)
-        {
-            _diff = MixDiffRecord.Empty(_from, _to);
-            _lookupSongs = Array.Empty<Song>();
-            _loading = false;
-            return;
-        }
-
-        var before = (await Mediator.Send(new GetChartsQuery(_from))).ToArray();
-        var after = (await Mediator.Send(new GetChartsQuery(_to))).ToArray();
-        _diff = await Mediator.Send(new GetMixDiffQuery(_from, _to));
+        var before = (await Mediator.Send(new GetChartsQuery(From))).ToArray();
+        var after = (await Mediator.Send(new GetChartsQuery(To))).ToArray();
+        _diff = await Mediator.Send(new GetMixDiffQuery(From, To));
 
         var touched = _diff.Rerated.Select(m => m.After)
             .Concat(_diff.Restepped.Select(m => m.After))
@@ -311,27 +269,26 @@
             .GroupBy(c => c.Song.Name).ToDictionary(g => g.Key, g => g.ToArray());
 
         _folder = DefaultFolder();
-        _loading = false;
     }
 
     private void SetFrom(MixEnum mix)
     {
-        Go(mix, _to);
+        Go(mix, To);
     }
 
     private void SetTo(MixEnum mix)
     {
-        Go(_from, mix);
+        Go(From, mix);
     }
 
     private void Swap()
     {
-        Go(_to, _from);
+        Go(To, From);
     }
 
     private void Go(MixEnum from, MixEnum to)
     {
-        Nav.NavigateTo($"/MixChanges/{ChartSlugs.MixSlug(from)}/{ChartSlugs.MixSlug(to)}");
+        Nav.NavigateTo($"/MixChanges/{ChartSlugs.MixSlug(from)}/{ChartSlugs.MixSlug(to)}", forceLoad: true);
     }
 
     private void SetTab(Tab tab)

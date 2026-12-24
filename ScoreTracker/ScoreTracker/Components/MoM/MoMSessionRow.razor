@@ -4,7 +4,7 @@
 <a class="olb-rank-card mom-row @RelationshipClass" href="@MoMText.SessionPath(Row.SessionId)"
    title="@Title" aria-label="@AriaLabel" data-testid="mom-board-row">
     <span class="olb-rank-rankbox">
-        <span class="mom-place @PlaceClass">@Row.Place<small>@MoMText.OrdinalSuffix(Row.Place)</small></span>
+        <span class="mom-place @PlaceClass">@Row.Place<small>@PlaceText.OrdinalSuffix(Row.Place)</small></span>
     </span>
     <span class="mom-row-player">
         @if (Row.Player != null)
@@ -18,7 +18,7 @@
     </span>
     @if (Row.SessionNumber > 1)
     {
-        <span class="mom-runchip">@L["{0} session", MoMText.Ordinal(Row.SessionNumber, L)]</span>
+        <span class="mom-runchip">@L["{0} session", PlaceText.Ordinal(Row.SessionNumber, L)]</span>
     }
     <span class="olb-rank-tail mom-row-tail">
         <span class="mom-total">@Row.TotalScore.ToString("N0")</span>
@@ -54,5 +54,5 @@
     private string Note => RelationshipNote.Length == 0 ? string.Empty : $" — {RelationshipNote}";
 
     private string Title => $"{PlayerName}{Note} — {L["{0} points, {1} charts", Row.TotalScore.ToString("N0"), Row.ChartsPlayed]}";
-    private string AriaLabel => $"{MoMText.Ordinal(Row.Place, L)}, {PlayerName}{Note}";
+    private string AriaLabel => $"{PlaceText.Ordinal(Row.Place, L)}, {PlayerName}{Note}";
 }

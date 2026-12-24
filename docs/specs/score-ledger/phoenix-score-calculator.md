@@ -3,6 +3,7 @@ prefix: PSCALC
 claims:
   routes: [/PhoenixCalculator, "/PhoenixCalculator/{MixSlug}", /PhoenixToXXCalculator]
   api: [GET PhoenixCalculator/MyPlays]
+  jobs: [measure-calculator-scores]
 ---
 # Phoenix Score Calculator - the score formula, grades and awards, and what real scores look like
 
@@ -444,7 +445,7 @@ The measured sections MUST be read as the table says, so a new score can take th
 
 | Section | Read |
 |---|---|
-| "What a grade looks like", "What personal bests look like" | at most every 6 hours per mix |
+| "What a grade looks like", "What personal bests look like" | as `measure-calculator-scores` last measured them (see PSCALC-024) |
 | "Half the chart is holds" | at most every 24 hours per mix once any chart has been read; while none has, on every page load |
 | "How many notes is a level?" | from the mix's charts as the catalog keeps them (see CATALOG-012) |
 
@@ -481,3 +482,23 @@ on YouTube.
 - **GIVEN** a visitor opens `/PhoenixToXXCalculator`
 - **WHEN** the page's live connection is up
 - **THEN** the visitor is sent to the video on YouTube
+
+### Requirement: PSCALC-024 `measure-calculator-scores` measures the bests, never a visitor
+Where recurring jobs are not parked (`PreventRecurringJobs`), `measure-calculator-scores` MUST run at 03:10 UTC every day
+and measure, for Phoenix 2 and for Phoenix, what "What a grade looks like" (see PSCALC-016) and "What personal bests look
+like" (see PSCALC-017) show. It MUST keep both for the page, replacing a mix's figures before them in one step. A request
+for the calculator MUST NOT measure either: it shows the last figures, however old, and while a mix has never been
+measured its page leaves both sections out. The job MUST read a small part of the scores at a time and rest after each as
+long as the part took, so that other work gets through, and one that fails or that a restart cuts off MUST leave the last
+figures of each mix it did not finish as they were.
+
+#### Scenario: a site that has never measured
+- **GIVEN** `measure-calculator-scores` has never run
+- **WHEN** a visitor opens `/PhoenixCalculator/phoenix`
+- **THEN** the page opens with the calculator, the formula and the letter grades
+- **AND** it shows neither "What a grade looks like" nor "What personal bests look like"
+
+#### Scenario: a run cut off between the mixes
+- **GIVEN** both mixes were measured yesterday, and a restart cuts today's run off after Phoenix 2 and before Phoenix
+- **WHEN** a visitor opens `/PhoenixCalculator/phoenix`
+- **THEN** both sections show yesterday's figures
