@@ -20,8 +20,8 @@ HOME-009) and when it reloads (see HOME-019), belong to the home page's own spec
 ### Requirement: COMPWID-001 The four cards under Compete, and the feed's two names
 The Add Widgets panel MUST list under Compete the cards in the table, in its order, each adding the widget the table
 names, on the mixes and in the sizes HOME-009 gives it. Unless the player renamed it, a highlights feed MUST carry the
-title Rivals feed while its community half is off and its rivals half on, and Highlights feed otherwise; those two
-names and the Rivals feed card's description MUST read in English in every language (see LANG-011).
+title Rivals feed while its community half is off and its rivals half on, and Highlights feed otherwise, in the page's
+language.
 
 | Card | Its description | The widget it adds |
 |---|---|---|
@@ -33,7 +33,7 @@ names and the Rivals feed card's description MUST read in English in every langu
 #### Scenario: a Rivals feed in Spanish
 - **GIVEN** PlayerOne added a Rivals feed, never renamed it, and their page is written in Spanish
 - **WHEN** they open the home page
-- **THEN** the widget's title reads "Rivals feed"
+- **THEN** the widget's title reads "Feed de rivales"
 
 ### Requirement: COMPWID-002 The mix each widget reads
 Each widget's `Mix` setting MUST offer "Follow current mix" and the mixes the table gives it, and a widget MUST read

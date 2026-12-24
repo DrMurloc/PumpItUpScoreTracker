@@ -18,8 +18,7 @@ reloads (see HOME-019), belong to the home page's own spec.
 
 ### Requirement: PROGWID-001 The three widgets in the Add Widgets panel
 The Add Widgets panel MUST list the three widgets under Progress, on the mixes and in the sizes HOME-009 gives them,
-each card carrying the description the table gives; the Folder Levels description MUST read in English in every
-language (see LANG-011).
+each card carrying the description the table gives, in the page's language.
 
 | Widget | Its card's description |
 |---|---|
@@ -28,9 +27,9 @@ language (see LANG-011).
 | `Folder Levels` | "How far through your folders you are, and how well." |
 
 #### Scenario: the Folder Levels card in Spanish
-- **GIVEN** PlayerOne's page is written in Spanish and shows Phoenix 2
+- **GIVEN** PlayerOne's page is written in Español (España) and shows Phoenix 2
 - **WHEN** they open the Add Widgets panel
-- **THEN** the Folder Levels card reads "How far through your folders you are, and how well."
+- **THEN** the Folder Levels card reads "Cuánto has avanzado en tus folders, y lo bien que te ha ido."
 
 ### Requirement: PROGWID-002 The mix each widget reads
 Each widget MUST read the mix the table gives, the page's mix still deciding whether it renders (see HOME-006,

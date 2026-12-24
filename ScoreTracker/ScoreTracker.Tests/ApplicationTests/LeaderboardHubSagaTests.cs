@@ -84,6 +84,18 @@ public sealed class LeaderboardHubSagaTests
             It.IsAny<CancellationToken>())).ReturnsAsync(boards.SelectMany(b => b).ToArray());
     }
 
+    private static PlacementDetail[] BoardOf(string type, params int[] playersBestFirst)
+    {
+        return type == "CoOp"
+            ? playersBestFirst
+                .SelectMany((player, better) => Enumerable.Range(better, playersBestFirst.Length - better)
+                    .Select(_ => CoOpChart(player, Guid.NewGuid(), 1, 1_000_000)))
+                .ToArray()
+            : playersBestFirst
+                .Select((player, better) => Pumbility(player, better + 1, 19000m - better))
+                .ToArray();
+    }
+
     private static void WithEntryBars(Fixture f, MixEnum mix, string board, int depth,
         params (int SnapshotId, DateTimeOffset At, decimal Value, int Rows)[] weeks)
     {
@@ -229,6 +241,51 @@ public sealed class LeaderboardHubSagaTests
         Assert.Equal("PLAYER11", top.Player.Username);
         Assert.Equal(19412.88m, top.Rating);
         Assert.Equal(2, top.BoardsInTop);
+    }
+
+    [Theory]
+    [InlineData("All")]
+    [InlineData("CoOp")]
+    [Trait("Verifies", "RANKINGS-004")]
+    [Trait("Verifies", "RANKINGS-005")]
+    public async Task ANewcomerHasAnEarlierPlaceOnlyAboveWhereLastWeeksBoardEnded(string type)
+    {
+        var f = Arrange(Run(2, Week2), Run(1, Week1));
+        WithWeek(f, 1, BoardOf(type, 1, 2, 3, 4));
+        WithWeek(f, 2, BoardOf(type, 1, 11, 2, 12, 13, 4, 14));
+
+        var result = await f.Saga.Handle(new GetOfficialRankingsQuery(MixEnum.Phoenix2, type),
+            CancellationToken.None);
+
+        Assert.Equal(new (string, int, int?)[]
+        {
+            ("PLAYER1", 1, 1), ("PLAYER11", 2, 5), ("PLAYER2", 3, 2), ("PLAYER12", 4, 5), ("PLAYER13", 5, null),
+            ("PLAYER4", 6, 4), ("PLAYER14", 7, null)
+        }, result.Rankings.Select(r => (r.Player.Username, r.Rank, r.PreviousRank)));
+    }
+
+    [Theory]
+    [InlineData(4, 1)]
+    [InlineData(5, null)]
+    [InlineData(6, null)]
+    [Trait("Verifies", "OPLAYER-008")]
+    public async Task AProfileOfANewcomerShowsAClimbOrNoChangeAndNeverAFall(int place, int? change)
+    {
+        var f = Arrange(Run(2, Week2), Run(1, Week1));
+        WithWeek(f, 1, BoardOf("All", 1, 2, 3, 4));
+        f.Snapshots.Setup(s => s.GetPlayerByUsername(MixEnum.Phoenix2, "NIMBUS9", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new PlayerDimension(11, "NIMBUS9", null, null));
+        f.Snapshots.Setup(s => s.GetPlayerTimeline(11, It.IsAny<PlacementScope>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new PlayerTimelineRow(2, Week2, LeaderboardTypes.Rating, "PUMBILITY", null, place, 15000m)
+            });
+
+        var profile = await f.Saga.Handle(new GetOfficialPlayerProfileQuery(MixEnum.Phoenix2, "NIMBUS9"),
+            CancellationToken.None);
+
+        Assert.Equal(place, profile!.PumbilityRank);
+        Assert.Equal(change, profile.PumbilityRankDelta);
     }
 
     [Fact]

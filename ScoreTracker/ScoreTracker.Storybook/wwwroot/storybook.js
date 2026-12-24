@@ -46,6 +46,9 @@
   const parts = $$('.page-tabs a');
   const part = () => { const api = !!document.getElementById(location.hash.slice(1))?.closest('#api'); parts.forEach((a, i) => i === +api ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); };
   addEventListener('hashchange', part); part();
+  let step = location.hash;
+  addEventListener('hashchange', () => { step = location.hash; });
+  addEventListener('popstate', e => { if (location.hash !== step) e.stopImmediatePropagation(); step = location.hash; });
   const seen = new IntersectionObserver(all => all.forEach(x => { if (x.isIntersecting) $$('a', toc).forEach(a => a.toggleAttribute('aria-current', a.dataset.to === x.target.id)); }), { rootMargin: '-80px 0px -70% 0px' });
   $$('#examples > section[id]').forEach(s => seen.observe(s));
 

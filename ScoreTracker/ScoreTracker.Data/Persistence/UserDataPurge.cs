@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 
@@ -6,6 +7,8 @@ namespace ScoreTracker.Data.Persistence;
 
 public static class UserDataPurge
 {
+    private const int RowsAtOnce = 200;
+
     private static readonly MethodInfo DeleteForMethod =
         typeof(UserDataPurge).GetMethod(nameof(DeleteFor), BindingFlags.Public | BindingFlags.Static)!;
 
@@ -21,22 +24,29 @@ public static class UserDataPurge
         foreach (var entityType in userOwned)
         {
             var (bound, column) = Plans.GetOrAdd(entityType, t => PlanFor(database, t));
-            await (Task)bound.Invoke(null, new object[] { database, column, userId, cancellationToken })!;
+            int deleted;
+            do
+            {
+                var started = Stopwatch.GetTimestamp();
+                deleted = await (Task<int>)bound.Invoke(null,
+                    new object[] { database, column, userId, cancellationToken })!;
+                await Task.Delay(Stopwatch.GetElapsedTime(started), cancellationToken);
+            } while (deleted == RowsAtOnce);
         }
     }
 
-    public static Task DeleteFor<TEntity>(ChartAttemptDbContext database, string column, Guid userId,
+    public static Task<int> DeleteFor<TEntity>(ChartAttemptDbContext database, string column, Guid userId,
         CancellationToken cancellationToken) where TEntity : class
     {
         return database.Set<TEntity>().IgnoreQueryFilters().Where(e => EF.Property<Guid>(e, column) == userId)
-            .ExecuteDeleteAsync(cancellationToken);
+            .Take(RowsAtOnce).ExecuteDeleteAsync(cancellationToken);
     }
 
-    public static Task DeleteForNullable<TEntity>(ChartAttemptDbContext database, string column, Guid userId,
+    public static Task<int> DeleteForNullable<TEntity>(ChartAttemptDbContext database, string column, Guid userId,
         CancellationToken cancellationToken) where TEntity : class
     {
         return database.Set<TEntity>().IgnoreQueryFilters().Where(e => EF.Property<Guid?>(e, column) == userId)
-            .ExecuteDeleteAsync(cancellationToken);
+            .Take(RowsAtOnce).ExecuteDeleteAsync(cancellationToken);
     }
 
     private static (MethodInfo Bound, string Column) PlanFor(ChartAttemptDbContext database, Type entityType)

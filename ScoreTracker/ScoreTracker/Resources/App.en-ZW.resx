@@ -1925,6 +1925,9 @@
   <data name="Clear Progress" xml:space="preserve">
     <value>Mrpmurg Mrglrlgl</value>
   </data>
+  <data name="Clear Progress by Grade" xml:space="preserve">
+    <value>Mrpmurg Mrglrlgl bu Rorgl</value>
+  </data>
   <data name="Clear vetoed" xml:space="preserve">
     <value>Mrpmurg momogro</value>
   </data>
@@ -3972,6 +3975,9 @@
   <data name="Highlights" xml:space="preserve">
     <value>Murmmurmgro</value>
   </data>
+  <data name="Highlights feed" xml:space="preserve">
+    <value>Murmmurmgro grglgrrgl</value>
+  </data>
   <data name="History" xml:space="preserve">
     <value>Lurgmrmorg</value>
   </data>
@@ -4035,6 +4041,9 @@
   <data name="How each skill runs against your own average" xml:space="preserve">
     <value>Gro blubmurp morgmurm morgplgl murmlurgmurp gromurp grrgl rorg</value>
   </data>
+  <data name="How far through your folders you are, and how well." xml:space="preserve">
+    <value>Gro blub urgrogl gromurp blargblgrlmurp blub mrp, ro gro glorgmo.</value>
+  </data>
   <data name="How hard to push" xml:space="preserve">
     <value>Murm brglgro</value>
   </data>
@@ -4085,6 +4094,9 @@
   </data>
   <data name="How much do plates matter?" xml:space="preserve">
     <value>Gam grrg gab murp morpur?</value>
+  </data>
+  <data name="How much of every folder you've cleared, coloured by the grades you hold." xml:space="preserve">
+    <value>Gro grrglmrp mrgl murgglorg grrgllurg plglgrrgl blarggrrglglorg, grolorgro bu mrp urglurg blub mrgloru.</value>
   </data>
   <data name="How much of every folder you've cleared, per level." xml:space="preserve">
     <value>Gro grrglmrp mrgl murgglorg grrgllurg plglgrrgl blarggrrglglorg, morg grorpmurm.</value>
@@ -4256,6 +4268,9 @@
   </data>
   <data name="Import Your Phoenix Scores" xml:space="preserve">
 	  <value>Glorggl Gromurp Phoenix Mgrlgmrg</value>
+  </data>
+  <data name="Import your scores from piugame.com — remembered, one tap, in the background." xml:space="preserve">
+    <value>Glorggl gromurp mgrlgmrg romurg piugame.com — mromblgr, argl prub, mrp mrp glmurgmurm.</value>
   </data>
   <data name="Import your scores to light this folder up" xml:space="preserve">
     <value>Glorggl gromurp mgrlgmrg grgl urgmurg grglmrp grrgllurg morg</value>
@@ -5958,6 +5973,15 @@
   </data>
   <data name="Not a good suggestion?" xml:space="preserve">
     <value>Murm gro lurggrgl maglgllurg?</value>
+  </data>
+  <data name="Not All BPMS Labeled Yet" xml:space="preserve">
+    <value>Murm Rgl BPMS Rglblarg Larg</value>
+  </data>
+  <data name="Not All Note Counts Labeled Yet" xml:space="preserve">
+    <value>Murm Rgl Grogrgl Glorgmurp Rglblarg Larg</value>
+  </data>
+  <data name="Not All Step Artists Labeled Yet" xml:space="preserve">
+    <value>Murm Rgl Glorgmagl Maglrgl Rglblarg Larg</value>
   </data>
   <data name="not an input" xml:space="preserve">
     <value>mrp urgglblgrl</value>
@@ -7918,6 +7942,9 @@
   <data name="Recent big wins from the communities you pick." xml:space="preserve">
     <value>Blarggrrgl grgl blgrlblarg romurg mrp grglrglplglblub blub rglgro.</value>
   </data>
+  <data name="Recent big wins from the players you rival." xml:space="preserve">
+    <value>Blarggrrgl grgl blgrlblarg romurg mrp morp blub murgmorp.</value>
+  </data>
   <data name="Recent deliveries" xml:space="preserve">
     <value>Murgm murpo</value>
   </data>
@@ -8267,6 +8294,9 @@
   <data name="Revoke" xml:space="preserve">
     <value>Murgloo</value>
   </data>
+  <data name="Revoke invite link" xml:space="preserve">
+    <value>Murgloo</value>
+  </data>
   <data name="Revoke key" xml:space="preserve">
     <value>Golba grumb</value>
   </data>
@@ -8296,6 +8326,9 @@
   </data>
   <data name="Rivals" xml:space="preserve">
     <value>Murgmorp</value>
+  </data>
+  <data name="Rivals feed" xml:space="preserve">
+    <value>Murgmorp grglgrrgl</value>
   </data>
   <data name="Rivals of you" xml:space="preserve">
     <value>Murgmorp mrp blub</value>
@@ -10859,6 +10892,9 @@
   </data>
   <data name="Username saved" xml:space="preserve">
     <value>Grrmrrgl glmurp</value>
+  </data>
+  <data name="Utility" xml:space="preserve">
+    <value>Glubmorg</value>
   </data>
   <data name="Value" xml:space="preserve">
     <value>Grumb</value>

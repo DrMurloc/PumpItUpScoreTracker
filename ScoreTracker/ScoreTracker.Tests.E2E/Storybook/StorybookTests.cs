@@ -117,6 +117,24 @@ public sealed class StorybookTests(StorybookFixture storybook)
         await Expect(page.Locator(".page-tabs [aria-current]")).ToHaveTextAsync("API");
     }
 
+    [Fact]
+    public async Task BackLeavesAHeldStateHeld()
+    {
+        const string look = "async b => { await Promise.all(b.getAnimations().map(fade => fade.finished)); return getComputedStyle(b).backgroundColor; }";
+        var page = await storybook.OpenAsync("/Components/Button");
+        var underAMouse = page.Locator(".state [data-force=hover]").First;
+        var held = await underAMouse.EvaluateAsync<string>(look);
+        Assert.NotEqual(await page.Locator(".state .piu-btn").First.EvaluateAsync<string>(look), held);
+
+        await page.GetByRole(AriaRole.Link, new PageGetByRoleOptions { Name = "API" }).ClickAsync();
+        await Expect(page.Locator("#api")).ToBeVisibleAsync();
+        await page.GoBackAsync();
+        await Expect(page.Locator("#examples")).ToBeVisibleAsync();
+        await page.EvaluateAsync("fetch(location.href).then(r => r.text()).then(() => new Promise(done => setTimeout(done, 300)))");
+
+        Assert.Equal(held, await underAMouse.EvaluateAsync<string>(look));
+    }
+
     [Theory]
     [Trait("Verifies", "LIB-002")]
     [InlineData("/Components/Button", ".piu-btn[data-size=small]")]

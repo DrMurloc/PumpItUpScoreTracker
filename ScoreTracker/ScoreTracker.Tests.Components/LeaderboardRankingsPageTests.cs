@@ -106,6 +106,7 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
     [InlineData(19, "19 players so far")]
     [InlineData(20, "20 players")]
     [InlineData(523, "523 players")]
+    [InlineData(1_204, "1,204 players")]
     [Trait("Verifies", "BOARDS-001")]
     public void TheHeaderSaysWhenTheBoardsWereReadAndHowManyPlayersAreOnThem(int players, string expected)
     {
@@ -293,13 +294,13 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
     [Trait("Verifies", "BOARDS-010")]
     public void ANetScoreRowShowsTheGradesAndTheScoreAndOpens()
     {
-        var figures = new PlayerFigures { Legacy = new LegacyScoreTotals(Guid.NewGuid(), 12_345_678, 9, 9, 9, 4, 3, 2, 1) };
+        var figures = new PlayerFigures { Legacy = new LegacyScoreTotals(Guid.NewGuid(), 12_345_678, 9, 9, 9, 4, 1_001, 2, 1_585) };
         var row = Row(1, "PlayerTen", 12_345_678, figures);
 
         var cut = Open(Board(LeaderboardKind.NetScore, 30, row), MixEnum.XX);
 
         Assert.Equal(new[] { "#", "Player", "SSS / SS / S / A", "Net Score", "" }, Texts(cut.Find(".olb-grid-head").Children));
-        Assert.Equal(new[] { "4 / 3 / 2 / 1", "12,345,678" }, Cells(cut.Find(".olb-grid-row")));
+        Assert.Equal(new[] { "4 / 1,001 / 2 / 1,585", "12,345,678" }, Cells(cut.Find(".olb-grid-row")));
         Assert.Equal(row.Player.Id.ToString(), cut.Find("[data-open-row]").GetAttribute("data-open-row"));
     }
 
@@ -439,6 +440,21 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
             (rows[0].QuerySelector("b")!.TextContent, rows[0].QuerySelector("b")!.GetAttribute("style")));
     }
 
+    [Fact]
+    [Trait("Verifies", "BOARDS-003")]
+    [Trait("Verifies", "BOARDS-009")]
+    public void ACountOfPlayersIsGroupedAndAPlaceIsNot()
+    {
+        SignIn();
+        var page = Board(LeaderboardKind.Pumbility, 3_019, Row(2_988, "", 800, isYou: true, player: _viewer, onMonday: 4_100))
+            with { Standing = new LeaderboardStanding(2_988, 60) };
+
+        var cut = Open(page);
+
+        Assert.Equal("#2988 of 3,019", cut.Find(".cld-standing-place").TextContent);
+        Assert.Equal("#2988▲1112", Assert.Single(Texts(cut.FindAll(".lb-place"))));
+    }
+
     [Theory]
     [InlineData(MixEnum.Rise, LeaderboardKind.DoublesPumbility, "You haven't scored a half-double yet.")]
     [InlineData(MixEnum.Rise, LeaderboardKind.SinglesPumbility, "You're not on this board yet.")]
@@ -482,6 +498,7 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
     [InlineData(20, LeaderboardCrowd.Everyone, "20 players")]
     [InlineData(50, LeaderboardCrowd.Everyone, "50 players")]
     [InlineData(51, LeaderboardCrowd.Everyone, "51 players · 50 per page")]
+    [InlineData(3_019, LeaderboardCrowd.Everyone, "3,019 players · 50 per page")]
     [InlineData(7, LeaderboardCrowd.Rivals, "7 players")]
     [InlineData(1, LeaderboardCrowd.Rivals, "1 player")]
     [Trait("Verifies", "BOARDS-012")]

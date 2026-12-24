@@ -224,7 +224,7 @@
         LeaderboardKind.NetScore => new[]
         {
             LeaderboardColumn.Figure("SSS / SS / S / A", r => r.Figures.Legacy is { } passes
-                ? $"{passes.TripleS} / {passes.DoubleS} / {passes.SingleS} / {passes.A}"
+                ? $"{passes.TripleS:N0} / {passes.DoubleS:N0} / {passes.SingleS:N0} / {passes.A:N0}"
                 : null),
             LeaderboardColumn.Figure(L["Net Score"], r => r.Figure.ToString("N0"))
         },

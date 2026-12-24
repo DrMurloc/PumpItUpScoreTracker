@@ -130,7 +130,7 @@
             if (Players == 1) return soFar ? L["1 player so far"] : L["1 player"];
             if (soFar) return L["{0} players so far", Players];
             return Players > LeaderboardPage.Size
-                ? L["{0} players · {1} per page", Players, LeaderboardPage.Size]
+                ? L["{0} players · {1} per page", Players.ToString("N0"), LeaderboardPage.Size]
                 : L["{0} players", Players];
         }
     }

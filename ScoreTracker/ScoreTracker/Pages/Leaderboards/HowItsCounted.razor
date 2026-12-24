@@ -10,6 +10,7 @@
 @using ScoreTracker.Web.Components.Leaderboards
 @using ScoreTracker.Web.Services
 @using ScoreTracker.Web.Services.Contracts
+@using ScoreTracker.Web.Services.Localization
 @inject IMediator Mediator
 @inject IUiSettingsAccessor UiSettings
 @inject ICurrentUserAccessor CurrentUser
@@ -61,8 +62,9 @@
                     }
                     @if (HasImports && Yours.FullImports > 0)
                     {
-                        @Tip(Icons.Material.Filled.HelpOutline,
-                            L["{0} of your imports arrived with all 50 plays new, so a few plays before them are probably missing.", Yours.FullImports.ToString("N0")])
+                        @Tip(Icons.Material.Filled.HelpOutline, Yours.FullImports == 1
+                            ? L["1 of your imports arrived with all 50 plays new, so a few plays before it are probably missing."]
+                            : L["{0} of your imports arrived with all 50 plays new, so a few plays before them are probably missing.", Yours.FullImports.ToString("N0")])
                     }
                     else if (!HasImports && Yours.Plays > 0)
                     {
@@ -154,8 +156,8 @@
 
     private string YourPlays => (HasImports, Yours.Plays) switch
     {
-        (true, 1) => L["1 play since {0}.", Day(PlaysKeptSince)],
-        (true, _) => L["{0} plays since {1}.", Yours.Plays.ToString("N0"), Day(PlaysKeptSince)],
+        (true, 1) => L["1 play since {0}.", LongDate.Of(PlaysKeptSince)],
+        (true, _) => L["{0} plays since {1}.", Yours.Plays.ToString("N0"), LongDate.Of(PlaysKeptSince)],
         (false, 1) => L["1 play since your first Watcher play."],
         _ => L["{0} plays since your first Watcher play.", Yours.Plays.ToString("N0")]
     };
@@ -180,8 +182,8 @@
         {
             var everythingIsIn = L["Nothing, once your scores are in."];
             var typedCountsToo = L["Nothing. Scores you record yourself count too."];
-            var plays = HasImports ? Day(PlaysKeptSince) : L["You started"];
-            var judgments = HasImports ? Day(JudgmentsKeptSince) : L["You started"];
+            var plays = HasImports ? LongDate.Of(PlaysKeptSince) : L["You started"];
+            var judgments = HasImports ? LongDate.Of(JudgmentsKeptSince) : L["You started"];
             yield return new Explanation(LeaderboardKind.Pumbility.HowSure(), Boards,
                 L["Your best score on each chart, however it was recorded."], L["The start"], everythingIsIn);
             yield return Explain(L["Your best score on each chart."], L["The start"],
@@ -191,7 +193,7 @@
                 L["Your best 4 charts each week, at their PUMBILITY."], WeeklySince, typedCountsToo);
             yield return new Explanation(LeaderboardKind.DailyStep.HowSure(), RankingBoards.NameOf(LeaderboardKind.DailyStep, L),
                 L["Each day's chart, at its PUMBILITY. Limbo Days don't count."],
-                Day(HasImports ? PhoenixBoardsSince : RiseBoardsSince), typedCountsToo);
+                LongDate.Of(HasImports ? PhoenixBoardsSince : RiseBoardsSince), typedCountsToo);
             yield return Explain(HasImports
                     ? L["Every play an import brought in, passed or not, Limbo Days included."]
                     : L["Every play the Watcher or another tool sent, Limbo Days included."],
@@ -222,8 +224,8 @@
     };
 
     private string WeeklySince => _mix == MixEnum.Phoenix
-        ? WeeklyOnPhoenixSince.ToString("MMMM yyyy")
-        : Day(HasImports ? PhoenixBoardsSince : RiseBoardsSince);
+        ? LongDate.MonthOf(WeeklyOnPhoenixSince)
+        : LongDate.Of(HasImports ? PhoenixBoardsSince : RiseBoardsSince);
 
     private string Boards => string.Join(", ", new[]
         {
@@ -232,6 +234,4 @@
         }
         .Where(_boards.Boards.Contains)
         .Select(board => RankingBoards.NameOf(board, L)));
-
-    private static string Day(DateOnly day) => day.ToString("d MMMM yyyy");
 }

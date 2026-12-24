@@ -3,7 +3,7 @@
 @using ScoreTracker.Web.Services.Theming
 @namespace ScoreTracker.Web.Components
 
-@if (Facets is { Count: > 0 } || Identity is { Count: > 0 })
+@if (Headlines.Count > 0 || PlateResidual != null || Identity is { Count: > 0 })
 {
     <div class="chart-verdict">
         @if (Headlines.Count > 0)
