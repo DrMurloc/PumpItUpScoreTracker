@@ -93,7 +93,7 @@
     private GradeProgress? Progress => IsBroken || Score == null ? null : GradeProgress.Of(Score.Value, Mix);
 
     private ScoreStyle Style => Progress is { } progress
-        ? ThemeScales.ScoreStyleFor(Standing, progress, Settings ?? _settings)
+        ? ScoreStyle.For(Standing, progress, Settings ?? _settings)
         : ScoreStyle.Plain;
 
     private string? StandingText => IsBroken ? null : PeerStandingText.Standing(Standing, IsPerfectGame, L);

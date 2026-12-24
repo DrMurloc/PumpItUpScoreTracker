@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using Xunit;
 
@@ -23,9 +22,7 @@ public sealed class DiagnosticExposureTests
         "ImportRunRecord"
     };
 
-    private static readonly string[] ScannedFolders = { "Pages", "Components", "Shared" };
-
-    private const string AdminFolder = "Pages/Admin/";
+    private const string AdminFolder = UiSource.Host + "Pages/Admin/";
 
     [Fact]
     public void DiagnosticSurfacesAreReferencedOnlyByAdminPages()
@@ -57,24 +54,6 @@ public sealed class DiagnosticExposureTests
 
     private static IReadOnlyList<(string Path, string Text)> UiFiles()
     {
-        var webRoot = Path.Combine(FindSolutionRoot(), "ScoreTracker");
-        return ScannedFolders
-            .Select(f => Path.Combine(webRoot, f))
-            .Where(Directory.Exists)
-            .SelectMany(dir => Directory.EnumerateFiles(dir, "*.*", SearchOption.AllDirectories))
-            .Where(f => f.EndsWith(".razor", StringComparison.OrdinalIgnoreCase)
-                        || f.EndsWith(".cshtml", StringComparison.OrdinalIgnoreCase)
-                        || f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
-            .Select(f => (Path: Path.GetRelativePath(webRoot, f).Replace('\\', '/'), Text: File.ReadAllText(f)))
-            .ToArray();
-    }
-
-    private static string FindSolutionRoot()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "ScoreTracker.sln")))
-            dir = dir.Parent;
-        return dir?.FullName
-               ?? throw new InvalidOperationException("ScoreTracker.sln not found above test bin directory");
+        return UiSource.Files(".razor", ".cshtml", ".cs").Select(f => (Path: f, Text: SourceTree.ReadAllText(f))).ToArray();
     }
 }

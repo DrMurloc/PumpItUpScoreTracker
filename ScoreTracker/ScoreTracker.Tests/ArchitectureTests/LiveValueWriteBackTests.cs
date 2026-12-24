@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Xunit;
@@ -28,8 +27,6 @@ namespace ScoreTracker.Tests.ArchitectureTests;
 /// </summary>
 public sealed class LiveValueWriteBackTests
 {
-    private static readonly string[] ScannedFolders = { "Pages", "Components", "Shared" };
-
     private static readonly Regex HandRolledValue = new(@"\svalue\s*=\s*""?@", RegexOptions.Compiled);
 
     private static readonly IReadOnlyDictionary<string, int> Allowance = new Dictionary<string, int>();
@@ -37,22 +34,17 @@ public sealed class LiveValueWriteBackTests
     [Fact]
     public void LiveInputsNeverWriteTheirOwnValueBack()
     {
-        var webRoot = Path.Combine(FindSolutionRoot(), "ScoreTracker");
         var found = new Dictionary<string, List<int>>();
 
-        foreach (var file in ScannedFolders
-                     .Select(f => Path.Combine(webRoot, f))
-                     .Where(Directory.Exists)
-                     .SelectMany(dir => Directory.EnumerateFiles(dir, "*.razor", SearchOption.AllDirectories)))
+        foreach (var file in UiSource.Files(".razor"))
         {
-            var text = File.ReadAllText(file);
-            foreach (var (tag, line) in OpenTags(text, "<input").Concat(OpenTags(text, "<textarea")))
+            var text = SourceTree.ReadAllText(file);
+            foreach (var (tag, line) in UiSource.OpenTags(text, "<input").Concat(UiSource.OpenTags(text, "<textarea")))
             {
                 if (!tag.Contains("@oninput", StringComparison.Ordinal)) continue;
                 if (!HandRolledValue.IsMatch(tag)) continue;
 
-                var relative = Path.GetRelativePath(webRoot, file).Replace('\\', '/');
-                if (!found.TryGetValue(relative, out var lines)) found[relative] = lines = new List<int>();
+                if (!found.TryGetValue(file, out var lines)) found[file] = lines = new List<int>();
                 lines.Add(line);
             }
         }
@@ -77,47 +69,5 @@ public sealed class LiveValueWriteBackTests
         }
 
         Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
-    }
-
-    /// <summary>
-    ///     Each open tag of the given element with the line it starts on. The tag ends at the first
-    ///     <c>&gt;</c> outside a quoted attribute value — values legitimately carry <c>&gt;</c>
-    ///     inside quotes (lambdas), so a bare IndexOf would cut tags short.
-    /// </summary>
-    private static IEnumerable<(string Tag, int Line)> OpenTags(string text, string open)
-    {
-        var searchFrom = 0;
-        while (true)
-        {
-            var start = text.IndexOf(open, searchFrom, StringComparison.Ordinal);
-            if (start < 0) yield break;
-
-            var end = start + open.Length;
-            if (end < text.Length && !char.IsWhiteSpace(text[end]) && text[end] != '>' && text[end] != '/')
-            {
-                searchFrom = end;
-                continue;
-            }
-
-            var inQuotes = false;
-            while (end < text.Length && (inQuotes || text[end] != '>'))
-            {
-                if (text[end] == '"') inQuotes = !inQuotes;
-                end++;
-            }
-
-            var line = text.AsSpan(0, start).Count('\n') + 1;
-            yield return (text[start..(end < text.Length ? end + 1 : end)], line);
-            searchFrom = end;
-        }
-    }
-
-    private static string FindSolutionRoot()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "ScoreTracker.sln")))
-            dir = dir.Parent;
-        return dir?.FullName
-               ?? throw new InvalidOperationException("ScoreTracker.sln not found above test bin directory");
     }
 }

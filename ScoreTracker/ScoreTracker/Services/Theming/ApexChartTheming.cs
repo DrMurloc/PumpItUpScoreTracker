@@ -1,4 +1,5 @@
 using ApexCharts;
+using ScoreTracker.Components.Theming;
 
 namespace ScoreTracker.Web.Services.Theming;
 

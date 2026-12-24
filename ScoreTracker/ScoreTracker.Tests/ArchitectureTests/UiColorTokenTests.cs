@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Xunit;
@@ -9,7 +8,8 @@ namespace ScoreTracker.Tests.ArchitectureTests;
 
 /// <summary>
 ///     Color-token ratchet (theme overhaul, 2026-07-10): UI code never hardcodes colors.
-///     Pages, components, and shared layout read theme tokens — the --mix-*/--rarity-*/
+///     Pages, components, shared layout and the libraries the site is drawn with
+///     (<see cref="UiSource" />) read theme tokens — the --mix-*/--rarity-*/
 ///     --diff-*/--plate-* CSS custom properties emitted per mix, via ThemeScales or var(…)
 ///     references — so every mix theme (XX / Phoenix / Phoenix 2) re-skins the whole site
 ///     from one palette record. docs/UX-GUIDELINES.md is the philosophy; this test is the
@@ -24,25 +24,21 @@ public sealed class UiColorTokenTests
     private static readonly Regex ColorsConstant =
         new(@"\bColors\.\w+\.\w+", RegexOptions.Compiled);
 
-    private static readonly string[] ScannedFolders = { "Pages", "Components", "Shared" };
+    /// <summary>The palette: the one place in a library that writes a color down.</summary>
+    private const string Palette = "ScoreTracker/ScoreTracker.Components/Theming/";
 
     private static readonly IReadOnlyDictionary<string, int> Allowance = new Dictionary<string, int>
     {
-        ["Pages/Dev/Populate.razor"] = 4,
-        ["Pages/Progress/PhoenixRecap.razor"] = 22,
+        [UiSource.Host + "Pages/Dev/Populate.razor"] = 4,
+        [UiSource.Host + "Pages/Progress/PhoenixRecap.razor"] = 22,
     };
 
     [Fact]
     public void UiCodeReadsThemeTokensNotColorLiterals()
     {
-        var webRoot = Path.Combine(FindSolutionRoot(), "ScoreTracker");
-        var counts = ScannedFolders
-            .Select(f => Path.Combine(webRoot, f))
-            .Where(Directory.Exists)
-            .SelectMany(dir => Directory.EnumerateFiles(dir, "*.*", SearchOption.AllDirectories))
-            .Where(f => f.EndsWith(".razor", StringComparison.OrdinalIgnoreCase)
-                        || f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase))
-            .Select(f => (Path: Path.GetRelativePath(webRoot, f).Replace('\\', '/'), Count: CountLiterals(f)))
+        var counts = UiSource.Files(".razor", ".cs")
+            .Where(f => !f.StartsWith(Palette, StringComparison.Ordinal))
+            .Select(f => (Path: f, Count: CountLiterals(f)))
             .Where(x => x.Count > 0 || Allowance.ContainsKey(x.Path))
             .ToArray();
 
@@ -67,16 +63,7 @@ public sealed class UiColorTokenTests
 
     private static int CountLiterals(string file)
     {
-        var text = File.ReadAllText(file);
+        var text = SourceTree.ReadAllText(file);
         return HexLiteral.Matches(text).Count + ColorsConstant.Matches(text).Count;
-    }
-
-    private static string FindSolutionRoot()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "ScoreTracker.sln")))
-            dir = dir.Parent;
-        return dir?.FullName
-               ?? throw new InvalidOperationException("ScoreTracker.sln not found above test bin directory");
     }
 }

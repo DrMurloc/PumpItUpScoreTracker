@@ -8,7 +8,10 @@ public enum FeatureToggle
     Seasons,
 
     [FeatureToggleInfo("PIU Scores Leaderboards", Adr = "ADR-002-piu-scores-leaderboards.md")]
-    Leaderboards
+    Leaderboards,
+
+    [FeatureToggleInfo("Component library", Adr = "ADR-003-component-library.md")]
+    ComponentLibrary
 }
 
 [AttributeUsage(AttributeTargets.Field)]

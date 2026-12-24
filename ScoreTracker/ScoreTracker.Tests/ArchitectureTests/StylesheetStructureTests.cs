@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using Xunit;
 
@@ -31,15 +30,14 @@ public sealed class StylesheetStructureTests
 
         foreach (var file in Stylesheets())
         {
-            var relative = Path.GetRelativePath(WebProjectRoot(), file).Replace('\\', '/');
-            var (depth, unterminatedComment, openedAt, strayClose) = Scan(File.ReadAllText(file));
+            var (depth, unterminatedComment, openedAt, strayClose) = Scan(SourceTree.ReadAllText(file));
 
             if (unterminatedComment)
-                failures.Add($"{relative}: a comment is never closed — every rule after it is dead.");
+                failures.Add($"{file}: a comment is never closed — every rule after it is dead.");
             if (strayClose > 0)
-                failures.Add($"{relative}: {strayClose} closing brace(s) with nothing open, first at line {strayClose}.");
+                failures.Add($"{file}: {strayClose} closing brace(s) with nothing open, first at line {strayClose}.");
             if (depth > 0)
-                failures.Add($"{relative}: {depth} unclosed brace(s), opened at line(s) " +
+                failures.Add($"{file}: {depth} unclosed brace(s), opened at line(s) " +
                              $"{string.Join(", ", openedAt.Take(5))} — every rule after that point is dead.");
         }
 
@@ -114,20 +112,8 @@ public sealed class StylesheetStructureTests
 
     private static IEnumerable<string> Stylesheets()
     {
-        var css = Path.Combine(WebProjectRoot(), "wwwroot", "css");
-        return Directory.Exists(css)
-            ? Directory.EnumerateFiles(css, "*.css", SearchOption.AllDirectories)
-                .Where(f => !f.EndsWith(".min.css", StringComparison.OrdinalIgnoreCase))
-            : Enumerable.Empty<string>();
-    }
-
-    private static string WebProjectRoot()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "ScoreTracker.sln")))
-            dir = dir.Parent;
-        if (dir == null)
-            throw new InvalidOperationException("ScoreTracker.sln not found above test bin directory");
-        return Path.Combine(dir.FullName, "ScoreTracker");
+        return UiSource.FilesAnywhere(".css")
+            .Where(f => UiSource.Projects.Any(p => f.StartsWith(p + "wwwroot/", StringComparison.Ordinal)))
+            .Where(f => !f.EndsWith(".min.css", StringComparison.OrdinalIgnoreCase));
     }
 }
