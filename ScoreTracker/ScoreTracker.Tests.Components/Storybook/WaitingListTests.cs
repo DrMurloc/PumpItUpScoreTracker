@@ -31,7 +31,7 @@ public sealed class WaitingListTests : StorybookTestBase
         new("IconButton", "the picture takes a moment to draw", "Panel", "ShareButton", "ChartRow"),
         new("IconButton", "Secondary has a line around it", "TextField"),
         new("IconButton", "Press a bookmark.", "ChartCard"),
-        new("IconButton", "See how far each one reaches", "Sizes"),
+        new("IconButton", "See how far each one reaches", "Phones and desktops"),
         new("IconButton", "On a picture", "ChartVideo"),
         new("IconButton", "Protect and Veto only exist in a draw.", "ChartName")
     ];
