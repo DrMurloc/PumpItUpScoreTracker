@@ -1,0 +1,66 @@
+<div class="live@(Waits ? " piu-skel" : null)" aria-busy="@(Waits ? "true" : null)" inert="@Waits">
+    <div class="@(_play.Wide ? "play play-wide" : "play")">
+        <div class="@(_play.Wide ? "play-stage ex-stage" : "play-stage ex-stage ex-center")" lang="@Language">@_play.Draw(_turned)</div>
+        <div class="play-knobs" role="group" aria-label="Controls">
+            <h3>Controls</h3>
+            @foreach (var knob in _play.Knobs)
+            {
+                @switch (_play.LookOf(knob))
+                {
+                    case KnobLook.Switch:
+                        <label class="knob knob-bool"><span>@knob.Label</span><input type="checkbox" checked="@_turned.Is(knob.Name)" @onchange="e => _turned[knob.Name] = e.Value is true ? On : Off" /><i></i></label>
+                        break;
+                    case KnobLook.Slider:
+                        <label class="knob"><span>@knob.Label <output>@_turned[knob.Name]</output></span><input type="range" aria-label="@knob.Label" min="@knob.From" max="@knob.To" @bind="_turned[knob.Name]" @bind:event="oninput" /></label>
+                        break;
+                    case KnobLook.Segments:
+                        <div class="knob"><span>@knob.Label</span><div class="knob-seg" role="radiogroup" aria-label="@knob.Label">
+                            @foreach (var option in knob.Options)
+                            {
+                                <label><input type="radio" name="@($"{_id}-{knob.Name}")" checked="@(_turned[knob.Name] == option)" @onchange="() => _turned[knob.Name] = option" /><b>@option</b></label>
+                            }
+                        </div></div>
+                        break;
+                    case KnobLook.List:
+                        <label class="knob"><span>@knob.Label</span><select @bind="_turned[knob.Name]">
+                            @foreach (var option in knob.Options)
+                            {
+                                <option>@option</option>
+                            }
+                        </select></label>
+                        break;
+                    default:
+                        <label class="knob"><span>@knob.Label</span><input type="text" autocomplete="off" @bind="_turned[knob.Name]" @bind:event="oninput" /></label>
+                        break;
+                }
+            }
+        </div>
+        <div class="code play-code"><div class="code-pane"><button type="button" class="code-copy" data-copy-code>Copy</button><pre tabindex="0"><code>@foreach (var (text, look) in CodeText.Of(_play.Write(_turned))) {if (look == null) {@text} else {<i class="@look">@text</i>}}</code></pre></div></div>
+    </div>
+</div>
+
+@code {
+    private const string On = "true";
+    private const string Off = "false";
+
+    private readonly string _id = $"play-{Guid.NewGuid():N}"[..13];
+
+    private Playground _play = null!;
+    private Turned _turned = null!;
+
+    [Parameter]
+    [EditorRequired]
+    public string Name { get; set; } = "";
+
+    [Parameter]
+    [EditorRequired]
+    public string Language { get; set; } = "";
+
+    private bool Waits => !RendererInfo.IsInteractive;
+
+    protected override void OnInitialized()
+    {
+        _play = Stories.Find(Name)!.Playground!;
+        _turned = new Turned(_play.Knobs);
+    }
+}

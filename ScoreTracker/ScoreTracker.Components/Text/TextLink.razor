@@ -3,7 +3,7 @@
 @attribute [AnswersKey("Enter", "Follows it.")]
 @inject IStringLocalizer L
 
-<a @attributes="More" class="piu-link" href="@Href" data-quiet="@Quiet.When()" data-arrow="@Arrow.Word()" data-address="@(_address != null).When()"
+<a @attributes="More" class="piu-link" href="@Href" data-quiet="@Quiet.When()" data-arrow="@Arrow.Word()" data-address="@((_address != null).When())"
    aria-current="@(IsCurrent ? "page" : null)" target="@(NewTab ? "_blank" : null)" rel="@(NewTab ? "noopener" : null)">@Inside</a>
 
 @code {

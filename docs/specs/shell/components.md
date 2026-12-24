@@ -37,3 +37,37 @@ is drawn.
 - **GIVEN** a page with a link, a button and an icon button
 - **WHEN** someone presses Tab three times
 - **THEN** each had the ring in turn, and it looked the same on all three
+
+### Requirement: LIB-003 Words can be read in every mix
+Text in a component MUST have a contrast of at least 4.5 to 1 against what it stands on, in each of the five palettes.
+
+#### Scenario: quiet words on a panel
+- **GIVEN** a panel with a muted line under its heading
+- **WHEN** it is shown in each of the five mixes
+- **THEN** the muted line has at least 4.5 to 1 in all of them
+
+### Requirement: LIB-004 What is loading keeps its room, and what was there stays
+A component that waits for its content MUST hold the room the content will take, so nothing moves when it comes. It MUST
+say more the longer it takes, as the table says, and MUST NOT empty what was already on the screen.
+
+| The wait | What shows |
+|---|---|
+| under a second | nothing |
+| a second or more, the first time | grey shapes, the size of what is coming |
+| any time, with something there already | what was there, a little dimmer |
+| what was there is not what was asked for | what was there, dimmer, and it takes no press |
+
+#### Scenario: another folder
+- **GIVEN** a list shows the charts of S21
+- **WHEN** the reader picks S22, and its charts take two seconds
+- **THEN** the charts of S21 stay, dimmer, and can't be pressed
+- **AND** those of S22 take their place when they come
+
+### Requirement: LIB-005 A help mark opens on a press
+A "?" beside a word or a number MUST open its explanation on a press and MUST NOT open it on hover. Another press, a
+press beside it and Escape MUST close it.
+
+#### Scenario: a mouse passes over
+- **GIVEN** a heading with a "?" after it
+- **WHEN** a mouse rests on the "?" without pressing
+- **THEN** nothing opens

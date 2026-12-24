@@ -37,13 +37,13 @@ public sealed class StorybookTests(StorybookFixture storybook)
     public async Task AButtonKeepsItsWidthWhileItWorks()
     {
         var page = await storybook.OpenAsync("/Components/Button");
-        var button = page.Locator(".live:not([aria-busy]) .piu-btn");
+        var button = page.Locator("#working .live:not([aria-busy]) .piu-btn");
         await button.EvaluateAsync(
             "b => { const width = () => b.getBoundingClientRect().width; b.widths = [width()]; new MutationObserver(() => b.widths.push(width())).observe(b, { attributes: true, attributeFilter: ['aria-busy'] }); }");
 
         await button.ClickAsync();
 
-        await page.WaitForFunctionAsync("document.querySelector('.live .piu-btn').widths.length === 3");
+        await page.WaitForFunctionAsync("document.querySelector('#working .piu-btn').widths.length === 3");
         Assert.Single((await button.EvaluateAsync<double[]>("b => b.widths")).Distinct());
     }
 
@@ -69,10 +69,10 @@ public sealed class StorybookTests(StorybookFixture storybook)
 
         await page.Keyboard.PressAsync("/");
         await page.Keyboard.TypeAsync("tooltip");
-        await Expect(page.Locator("#find-list [aria-selected=true] b")).ToHaveTextAsync("Icon button");
+        await Expect(page.Locator("#find-list [aria-selected=true] b")).ToHaveTextAsync("Help tip");
         await page.Keyboard.PressAsync("Enter");
 
-        await Expect(page).ToHaveURLAsync($"{storybook.Http.BaseAddress}Components/IconButton");
+        await Expect(page).ToHaveURLAsync($"{storybook.Http.BaseAddress}Components/HelpTip");
     }
 
     [Fact]

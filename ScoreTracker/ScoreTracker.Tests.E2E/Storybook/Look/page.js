@@ -1,0 +1,262 @@
+window.look = (() => {
+  const STAGE = '.ex-stage, .duo-stage, .play-stage, [data-stage]';
+  const OPEN = ':modal, :popover-open';
+  const CONTROL = 'a[href], button, input:not([type=hidden]), select, textarea, summary, [role=button], [role=link], [role=slider], [role=switch], [role=option]';
+  const PRESSED = `${CONTROL}, [tabindex]`;
+  const LETTER = 10.9, FINGER = 24;
+
+  const all = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const frames = async many => { while (many--) await new Promise(requestAnimationFrame); };
+  const cut = (text, most) => text.length > most ? `${text.slice(0, most)}…` : text;
+  const shown = element => element.checkVisibility({ visibilityProperty: true });
+  const off = element => element.closest(':disabled, [aria-disabled=true], [inert][aria-busy=true]') || element.closest('label')?.control?.disabled;
+  const put = css => { const style = document.createElement('style'); style.textContent = css; document.head.append(style); return style; };
+  const openBox = () => all(':modal, :popover-open:not([popover=manual])').at(-1);
+  const range = document.createRange();
+  const linesOf = text => { range.selectNodeContents(text); return [...range.getClientRects()].filter(line => line.width > 1 && line.height > 1); };
+  const wordsOf = element => [...element.childNodes].filter(node => node.nodeType === 3 && node.data.trim());
+
+  const name = element => {
+    const tag = cut(element.cloneNode(false).outerHTML.replace(/\s+/g, ' ').replace(/<\/[\w-]+>$/, ''), 160);
+    const words = cut((element.textContent ?? '').replace(/\s+/g, ' ').trim(), 40);
+    const under = element.closest('section[id]')?.querySelector('h2')?.firstChild.textContent;
+    return tag + (words && ` “${words}”`) + (under ? `, under “${under}”` : '');
+  };
+
+  const settled = async () => {
+    const box = openBox();
+    all('[popovertarget]').find(button => button.popoverTargetElement === box)?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    await frames(3);
+    await Promise.race([frames(60), Promise.allSettled(all(OPEN).flatMap(open => open.getAnimations({ subtree: true })).map(move => move.finished))]);
+  };
+  const ready = async patience => {
+    put('*, *::before, *::after { transition: none !important; animation: none !important; content-visibility: visible !important } #examples, #api, .code[hidden] { display: block !important } .code-pane:has(code:empty) { display: none }');
+    const until = performance.now() + patience;
+    while (document.querySelector('.live[aria-busy]') && performance.now() < until) await frames(1);
+    await document.fonts.ready;
+    if (document.querySelector(OPEN)) await settled();
+    return all('.live[aria-busy]').map(live => `a live example never came up: ${name(live)}`);
+  };
+
+  const told = new Set();
+  const cuts = element => getComputedStyle(element).overflowX !== 'visible';
+  const scrolls = element => /auto|scroll/.test(getComputedStyle(element).overflowX);
+  const framesOf = element => {
+    const found = [];
+    for (let up = element; up !== document.body; up = up.parentElement) {
+      if (getComputedStyle(up).overflow !== 'visible') found.push(up);
+      if (up.matches(OPEN)) break;
+    }
+    return found;
+  };
+  const isCutIn = (root, element) => {
+    for (let up = element.parentElement; up !== root; up = up.parentElement) if (cuts(up)) return true;
+    return false;
+  };
+  const beyond = (root, left, right) => {
+    let most = 0, who = null;
+    for (const element of all('*', root)) {
+      const box = element.getBoundingClientRect(), words = wordsOf(element), lines = words.length && !cuts(element) ? words.flatMap(linesOf) : [];
+      const by = Math.max(...[box, ...lines].map(each => Math.max(each.right - right, left - each.left)));
+      if ((!box.width && !lines.length) || by <= most || told.has(element) || !shown(element) || element.closest('svg *, .piu-hide, [data-bleeds]')) continue;
+      const open = element.closest(OPEN);
+      if ((open && open !== root && root.contains(open)) || isCutIn(root, element)) continue;
+      most = by;
+      who = element;
+    }
+    told.add(who);
+    return who ? [name(who)] : [];
+  };
+  const outsideItsBox = (box, as) => {
+    const { left, right, top, bottom } = box.getBoundingClientRect(), tooHigh = box.matches(':modal') && (top < -1 || bottom > innerHeight + 1);
+    const out = !told.has(box) && (tooHigh || left < -1 || right > document.documentElement.clientWidth + 1);
+    if (out) told.add(box);
+    const panes = [box, ...all('*', box).filter(pane => scrolls(pane) && (pane.tabIndex < 0 || pane.scrollHeight > pane.clientHeight + 1))];
+    return [...out ? [`sticks out of the window${as}: ${name(box)}`] : [], ...panes.flatMap(pane => {
+      const edge = pane.getBoundingClientRect();
+      return beyond(pane, edge.left - 2, edge.right + 2).map(who => `sticks out of the box that is open${as}: ${who}`);
+    })];
+  };
+
+  const endsSoftly = (frame, element) => {
+    const { textOverflow, display, maskImage } = getComputedStyle(frame);
+    if (maskImage !== 'none') return true;
+    if (textOverflow !== 'ellipsis' || /flex|grid/.test(display)) return false;
+    for (let up = element; up !== frame; up = up.parentElement) if (!getComputedStyle(up).display.startsWith('inline')) return false;
+    return true;
+  };
+  const hasGround = (element, pseudo) => {
+    const { backgroundColor, backgroundImage, boxShadow, borderWidth } = getComputedStyle(element, pseudo);
+    return backgroundColor !== 'rgba(0, 0, 0, 0)' || backgroundImage !== 'none' || boxShadow !== 'none' || /[1-9]/.test(borderWidth);
+  };
+  const howTheyEnd = (element, lines) => {
+    let seen = lines, placed = false;
+    for (let box = element; seen.length && box !== document.body; box = box.parentElement) {
+      const edge = box.getBoundingClientRect(), { overflowX, position } = getComputedStyle(box), isOut = line => line.right > edge.right + 2 || line.left < edge.left - 2;
+      if (overflowX !== 'visible') {
+        if (scrolls(box) || edge.width < 4) return null;
+        seen = seen.filter(line => line.bottom > edge.top && line.top < edge.bottom);
+        if (seen.some(isOut) && !endsSoftly(box, element)) return 'are cut off';
+        seen = seen.map(({ left, right, top, bottom }) => ({ left: Math.max(left, edge.left), right: Math.min(right, edge.right), top, bottom }));
+      } else if (!placed && seen.some(isOut) && hasGround(box)) {
+        return 'run out of their box';
+      }
+      if (box.matches(OPEN)) return null;
+      placed ||= /absolute|fixed/.test(position);
+    }
+    return null;
+  };
+  const wordsOutOfPlace = as => all('body *').flatMap(element => {
+    const words = wordsOf(element);
+    if (!words.length || told.has(element) || !shown(element) || element.closest('.piu-hide, [data-bleeds], [inert][aria-hidden=true]')) return [];
+    const end = howTheyEnd(element, words.flatMap(linesOf));
+    if (end) told.add(element);
+    return end ? [`its words ${end}${as}: ${name(element)}`] : [];
+  });
+
+  const outside = as => [
+    ...all(STAGE).flatMap(stage => {
+      const { left, right } = stage.getBoundingClientRect();
+      return beyond(stage, left - 2, right + 2).map(who => `sticks out of its example${as}: ${who}`);
+    }),
+    ...all(OPEN).flatMap(box => outsideItsBox(box, as)),
+    ...beyond(document.body, -Infinity, document.documentElement.clientWidth + 1).map(who => `sticks out of the window${as}: ${who}`),
+    ...wordsOutOfPlace(as)
+  ];
+  const widths = async narrowed => {
+    const found = outside('');
+    if (!narrowed) return found;
+    const page = document.documentElement, was = page.dataset.view;
+    page.dataset.view = 'phone';
+    await frames(2);
+    found.push(...outside(' when it is as wide as a phone'));
+    page.dataset.view = was;
+    return found;
+  };
+
+  const isDrawn = element => {
+    const { width, height } = element.getBoundingClientRect();
+    if (width < 1 || height < 1) return false;
+    return element.matches('img, svg, canvas, video, input, select, textarea, progress, meter') || hasGround(element)
+      || ['::before', '::after'].some(pseudo => !/^(none|normal)$/.test(getComputedStyle(element, pseudo).content) && hasGround(element, pseudo));
+  };
+  const showsNothing = stage => shown(stage) && !wordsOf(stage).length && !all('*', stage).some(element => shown(element) && !element.closest('.piu-hide') && (wordsOf(element).length || isDrawn(element)));
+
+  const room = element => {
+    const box = (element.closest('label') ?? element).getBoundingClientRect(), after = getComputedStyle(element, '::after');
+    const grown = after.content !== 'none' && after.position === 'absolute' ? [parseFloat(after.width) || 0, parseFloat(after.height) || 0] : [0, 0];
+    return [Math.max(box.width, grown[0]), Math.max(box.height, grown[1])];
+  };
+  const drawn = phone => {
+    const found = all(STAGE).filter(showsNothing).map(stage => `an example shows nothing: ${name(stage)}`), ids = new Set();
+    for (const picture of all('img')) if (picture.complete && !picture.naturalWidth) found.push(`a picture is missing: ${name(picture)}`);
+    for (const element of all('[id]')) {
+      if (ids.has(element.id)) found.push(`its id “${element.id}” is on something else too: ${name(element)}`);
+      ids.add(element.id);
+    }
+    for (const element of new Set(all(`${STAGE}, ${OPEN}`).flatMap(place => all('*', place)))) {
+      if (!shown(element)) continue;
+      const style = getComputedStyle(element), size = parseFloat(style.fontSize);
+      if (size < LETTER && !element.closest('svg') && wordsOf(element).length) found.push(`its words are ${size} pixels high, and 11 is the least: ${name(element)}`);
+      if (!phone || !element.matches(PRESSED) || element.tabIndex < 0 || element.closest('[inert]') || style.display === 'inline' || element.matches('[tabindex]:not(a, button, input, select, textarea, summary)')) continue;
+      const [across, down] = room(element);
+      if (across < FINGER || down < FINGER) found.push(`a finger has only ${Math.round(across)} by ${Math.round(down)} pixels: ${name(element)}`);
+    }
+    return found;
+  };
+
+  const hasHand = element => { const { cursor, pointerEvents } = getComputedStyle(element); return cursor === 'pointer' && pointerEvents !== 'none'; };
+  const isStop = element => element.tabIndex >= 0 && shown(element) && !off(element) && !element.closest('[inert]');
+  const holdsAWayIn = element => all('*', element).some(part => part.matches(CONTROL) || part.tabIndex >= 0 || part.control);
+  const outOfReach = () => all('body *').filter(element => shown(element) && !element.matches(PRESSED) && hasHand(element) && !hasHand(element.parentElement)
+    && !element.closest(`${CONTROL}, [inert], [aria-hidden=true]`) && !element.closest('label')?.control && !holdsAWayIn(element)).map(element => `can be pressed, and the keyboard never gets to it: ${name(element)}`);
+
+  const parts = new Map(), stop = document.createElement('button');
+  let who, from, entry, missed;
+  const kindOf = element => [element.localName, element.type, element.classList[0], element.getAttribute('role')].filter(Boolean).join(' ');
+  const kindIn = element => `${kindOf(element)} in ${kindOf(element.parentElement)}`;
+  const partsToReach = links => {
+    const box = openBox(), inMenu = box?.matches('[role=menu]');
+    const able = all(PRESSED, box ?? document.body).filter(element => shown(element) && !off(element) && !element.closest('[inert]'));
+    for (const element of able.filter(isStop)) {
+      if ((!box && !element.closest(`${STAGE}, :popover-open`)) || (element.type === 'radio' && !element.checked) || (element.localName === 'a' && !links && !inMenu)) continue;
+      const kind = `Tab ${kindOf(element)}`;
+      if (inMenu || !parts.has(kind)) parts.set(kind, element);
+    }
+    for (const element of able) if (element.tabIndex < 0 && (element.matches(CONTROL) || hasHand(element)) && !element.closest('[aria-hidden=true]') && !holdsAWayIn(element)) parts.set(`arrows ${kindIn(element)}`, element);
+    return [...parts.keys()];
+  };
+  const typesIntoItsField = async around => {
+    const field = around.querySelector('input:not([type=radio], [type=checkbox]), textarea');
+    if (!field || !who.matches('button[type=button]')) return false;
+    const was = field.value;
+    who.click();
+    for (let i = 0; i < 10 && field.value === was; i++) await frames(1);
+    return field.value !== was;
+  };
+  const held = () => document.getElementById(document.activeElement.getAttribute('aria-activedescendant')) ?? document.activeElement;
+  const standBefore = async part => {
+    who = parts.get(part);
+    from = entry = null;
+    if (!shown(who)) return [];
+    const menu = who.closest('[role=menu]:popover-open');
+    missed = menu || who.tabIndex < 0 ? 'the Tab key skips it, and no arrow key gets to it' : 'the Tab key goes past it';
+    if (menu) {
+      const items = all('[role^=menuitem]', menu), at = items.indexOf(who), before = at && items.at(at - 1);
+      (before || who).focus({ preventScroll: true });
+      return document.activeElement === who ? [] : ['ArrowDown', 'Tab'];
+    }
+    if (who.tabIndex < 0) {
+      who.scrollIntoView({ block: 'center', behavior: 'instant' });
+      await frames(3);
+    }
+    if (who.tabIndex >= 0) {
+      for (let at = who.matches('summary') ? who.parentElement : who; document.activeElement !== stop && at !== document.body; at = at.parentElement) {
+        at.before(stop);
+        stop.focus({ preventScroll: true });
+      }
+      return ['Tab'];
+    }
+    let around = who, stops = [];
+    while (!stops.length && around !== document.body) stops = all(PRESSED, around = around.parentElement).filter(isStop);
+    if (await typesIntoItsField(around)) return [];
+    const field = all('[role=combobox]').find(box => document.getElementById(box.getAttribute('aria-controls'))?.contains(who));
+    entry = field ?? stops.find(other => kindIn(other) === kindIn(who)) ?? stops[0];
+    entry?.focus();
+    from = held();
+    return ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'];
+  };
+  const passedBy = async () => {
+    const there = () => [document.activeElement, held()].includes(who) || (from && held() !== from && kindIn(held()) === kindIn(who));
+    for (let i = 0; i < 5 && !there(); i++) await frames(1);
+    stop.remove();
+    if (there()) return [];
+    entry?.focus();
+    return [`${missed}: ${name(who)}`];
+  };
+
+  const spoken = element => {
+    const words = [element.getAttribute('aria-label'), element.title, element.alt, element.placeholder, ...(element.getAttribute('aria-labelledby') ?? '').split(/\s+/).map(id => document.getElementById(id)?.textContent)];
+    for (const part of [...element.labels ?? [], ...element.matches('input, select, textarea') ? [] : [element]]) {
+      const walk = document.createTreeWalker(part, NodeFilter.SHOW_ALL, node => node === element || (node.nodeType === 1 && (node.matches('[aria-hidden=true]') || !(node.localName === 'title' || shown(node)))) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT);
+      while (walk.nextNode()) words.push(walk.currentNode.nodeType === 3 ? walk.currentNode.data : walk.currentNode.getAttribute?.('aria-label') ?? walk.currentNode.getAttribute?.('alt'));
+    }
+    return words.some(each => each?.trim());
+  };
+  const nameless = () => all(PRESSED).filter(element => shown(element) && !element.closest('[aria-hidden=true]') && (element.tabIndex >= 0 || element.matches(CONTROL)) && !spoken(element)).map(element => `a screen reader has no name for it: ${name(element)}`);
+
+  const accessible = async () => {
+    const { violations } = await axe.run(document, {
+      elementRef: true, preload: false, resultTypes: ['violations'], runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'],
+      rules: Object.fromEntries(['color-contrast', 'link-in-text-block', 'avoid-inline-spacing'].map(rule => [rule, { enabled: false }]))
+    });
+    return violations.flatMap(({ help, nodes }) => nodes.map(node => `${help}: ${name(node.element)}`));
+  };
+
+  const plain = async ({ phone, narrowed }) => ({
+    found: [...drawn(phone), ...outOfReach(), ...nameless(), ...await widths(narrowed)],
+    looked: Math.min(document.querySelector('.page-body').childElementCount, all(PRESSED).filter(shown).length)
+  });
+
+  return { all, openBox, frames, framesOf, scrolls, cut, shown, off, put, linesOf, name, ready, plain, partsToReach, standBefore, passedBy, accessible };
+})();
