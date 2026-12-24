@@ -1,0 +1,15 @@
+<button class="step" data-go="next" aria-label="@Recap.Words.Plain(Text)"></button>
+@if (IsOnKeyboard)
+{
+    <Keyboard Text="@Text" />
+}
+else
+{
+    <Pad Text="@Text" />
+}
+
+@code {
+    [Parameter] [EditorRequired] public bool IsOnKeyboard { get; set; }
+
+    private string Text => IsOnKeyboard ? L["Press on"] : L["Step on"];
+}

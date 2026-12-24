@@ -134,8 +134,8 @@
     private string NameOf(Certainty sure) => sure switch
     {
         Certainty.Exact => L["Exact"],
-        Certainty.AtLeast => L["At least"],
-        _ => L["About"]
+        Certainty.AtLeast => L["Leaderboards: At least"],
+        _ => L["Leaderboards: About"]
     };
 
     private IEnumerable<(Certainty Sure, string Example, string Sign, string Meaning)> Signs
@@ -206,7 +206,7 @@
                 LeaderboardKind.ArrowsPressed, LeaderboardKind.Perfects, LeaderboardKind.Bads, LeaderboardKind.Misses);
             yield return Explain(L["Plays in a row at {0}, from level 10 up. A Limbo Day's chart never ends it.", NumberBoards.TopGradeOn(_mix)],
                 plays, L["A play that never arrived could have ended it, or made it longer."], LeaderboardKind.LongestStreak);
-            yield return new Explanation(Certainty.About, L["Steps"],
+            yield return new Explanation(Certainty.About, L["Leaderboards: Steps"],
                 L["Arrows Pressed without the hold ticks, from each chart's step file."], judgments,
                 L["Charts with no step file use the average for their level."]);
         }

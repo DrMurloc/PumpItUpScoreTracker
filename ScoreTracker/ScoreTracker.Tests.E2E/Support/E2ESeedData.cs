@@ -192,6 +192,14 @@ public sealed class E2ESeedData
         await context.SaveChangesAsync(cancellationToken);
     }
 
+    public async Task SeedRecapAsync(Guid userId, string deck, CancellationToken cancellationToken = default)
+    {
+        await using var context = await _factory.CreateDbContextAsync(cancellationToken);
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"INSERT INTO [scores].[Recap] ([Edition], [UserId], [Summary], [Deck], [WorkedOutAt]) VALUES ({"2026"}, {userId}, {"{}"}, {deck}, {new DateTimeOffset(2026, 12, 14, 11, 45, 0, TimeSpan.Zero)})",
+            cancellationToken);
+    }
+
     private const string SeenAnnouncements = """{"CommunityToolsAnnouncementSeen":"true"}""";
 
     public async Task SeedCultureAsync(Guid userId, string culture, CancellationToken cancellationToken = default)

@@ -58,18 +58,18 @@ public sealed class LeaderboardNumberBoardPageTests : LeaderboardNumbersTestBase
         Texts(cut.Find(".olb-grid-row").Children.Skip(2).SkipLast(1));
 
     [Theory]
-    [InlineData("Arrows", 1_131_468, new[] { "Plays", "Perfects", "Arrows Pressed" }, new[] { "1,204+", "94.8%", "1,131,468+" })]
-    [InlineData("Time", 177_120, new[] { "Plays", "Per day played", "Time Played" }, new[] { "1,204+", "41m", "49h 12m+" })]
-    [InlineData("Plays", 1_204, new[] { "Per day played", "Plays" }, new[] { "22.4", "1,204+" })]
-    [InlineData("Days", 71, new[] { "Plays", "Days Played" }, new[] { "1,204+", "71+" })]
-    [InlineData("Perfects", 1_020_584, new[] { "Plays", "Of arrows", "Perfects" }, new[] { "1,204+", "94.8%", "1,020,584+" })]
-    [InlineData("Streak", 15, new[] { "Plays", "Levels", "Longest SSS+ Streak" }, new[] { "1,204+", "17–22", "≈ 15" })]
-    [InlineData("PerfectGames", 46, new[] { "Plays", "Passed", "Perfect Games" }, new[] { "1,204+", "1,412", "46" })]
-    [InlineData("Passed", 1_412, new[] { "Plays", "Comp Lv", "Charts Passed" }, new[] { "1,204+", "21.63", "1,412" })]
-    [InlineData("Bads", 6_204, new[] { "Plays", "Per play", "Bads" }, new[] { "1,204+", "4.8", "6,204+" })]
-    [InlineData("RoughGames", 88, new[] { "Plays", "Of plays", "Rough Games" }, new[] { "1,204+", "5.5%", "88+" })]
-    [InlineData("StageBreaks", 211, new[] { "Plays", "Of plays", "Stage Breaks" }, new[] { "1,204+", "13.3%", "211+" })]
-    [InlineData("Tries", 41, new[] { "Chart", "Plays", "Most Tries" }, new[] { "Paradoxx", "1,204+", "41+" })]
+    [InlineData("Arrows", 1_131_468, new[] { "Leaderboards: Plays", "Leaderboards: Perfects share", "Arrows Pressed" }, new[] { "1,204+", "94.8%", "1,131,468+" })]
+    [InlineData("Time", 177_120, new[] { "Leaderboards: Plays", "Per day played", "Time Played" }, new[] { "1,204+", "41m", "49h 12m+" })]
+    [InlineData("Plays", 1_204, new[] { "Per day played", "Leaderboards: Plays" }, new[] { "22.4", "1,204+" })]
+    [InlineData("Days", 71, new[] { "Leaderboards: Plays", "Days Played" }, new[] { "1,204+", "71+" })]
+    [InlineData("Perfects", 1_020_584, new[] { "Leaderboards: Plays", "Of arrows", "Perfects" }, new[] { "1,204+", "94.8%", "1,020,584+" })]
+    [InlineData("Streak", 15, new[] { "Leaderboards: Plays", "Levels", "Longest SSS+ Streak" }, new[] { "1,204+", "17–22", "≈ 15" })]
+    [InlineData("PerfectGames", 46, new[] { "Leaderboards: Plays", "Leaderboards: Passed", "Perfect Games" }, new[] { "1,204+", "1,412", "46" })]
+    [InlineData("Passed", 1_412, new[] { "Leaderboards: Plays", "Comp Lv", "Charts Passed" }, new[] { "1,204+", "21.63", "1,412" })]
+    [InlineData("Bads", 6_204, new[] { "Leaderboards: Plays", "Per play", "Bads" }, new[] { "1,204+", "4.8", "6,204+" })]
+    [InlineData("RoughGames", 88, new[] { "Leaderboards: Plays", "Of plays", "Rough Games" }, new[] { "1,204+", "5.5%", "88+" })]
+    [InlineData("StageBreaks", 211, new[] { "Leaderboards: Plays", "Of plays", "Leaderboards: Stage Breaks" }, new[] { "1,204+", "13.3%", "211+" })]
+    [InlineData("Tries", 41, new[] { "Chart", "Leaderboards: Plays", "Most Tries" }, new[] { "Paradoxx", "1,204+", "41+" })]
     [Trait("Verifies", "NUMBERS-011")]
     [Trait("Verifies", "NUMBERS-012")]
     public void EachBoardShowsThePlaysTheSecondFigureAndTheNumber(string number, double figure, string[] columns, string[] cells)
@@ -83,9 +83,9 @@ public sealed class LeaderboardNumberBoardPageTests : LeaderboardNumbersTestBase
     }
 
     [Theory]
-    [InlineData("Misses", 3_023, new[] { "Plays", "Per play", "Misses" }, new[] { "1,204+", "17.5", "3,023+" })]
-    [InlineData("FullCombos", 201, new[] { "Plays", "Passed", "Full Combos" }, new[] { "1,204+", "1,412", "201" })]
-    [InlineData("Streak", 143, new[] { "Plays", "Levels", "Longest SSS Streak" }, new[] { "1,204+", "17–22", "≈ 143" })]
+    [InlineData("Misses", 3_023, new[] { "Leaderboards: Plays", "Per play", "Misses" }, new[] { "1,204+", "17.5", "3,023+" })]
+    [InlineData("FullCombos", 201, new[] { "Leaderboards: Plays", "Leaderboards: Passed", "Full Combos" }, new[] { "1,204+", "1,412", "201" })]
+    [InlineData("Streak", 143, new[] { "Leaderboards: Plays", "Levels", "Longest SSS Streak" }, new[] { "1,204+", "17–22", "≈ 143" })]
     [Trait("Verifies", "NUMBERS-011")]
     [Trait("Verifies", "NUMBERS-012")]
     public void RisesOwnNumbersHaveTheirsToo(string number, double figure, string[] columns, string[] cells)
@@ -220,12 +220,12 @@ public sealed class LeaderboardNumberBoardPageTests : LeaderboardNumbersTestBase
     [Theory]
     [InlineData(MixEnum.Phoenix2, new[]
     {
-        "Arrows Pressed", "Time Played", "Plays", "Days Played", "Perfects", "Longest SSS+ Streak", "Perfect Games", "Charts Passed", "Bads",
-        "Rough Games", "Stage Breaks", "Most Tries"
+        "Arrows Pressed", "Time Played", "Leaderboards: Plays", "Days Played", "Perfects", "Longest SSS+ Streak", "Perfect Games", "Charts Passed", "Bads",
+        "Rough Games", "Leaderboards: Stage Breaks", "Most Tries"
     })]
     [InlineData(MixEnum.Rise, new[]
     {
-        "Arrows Pressed", "Time Played", "Plays", "Days Played", "Perfects", "Longest SSS Streak", "Perfect Games", "Full Combos", "Bads",
+        "Arrows Pressed", "Time Played", "Leaderboards: Plays", "Days Played", "Perfects", "Longest SSS Streak", "Perfect Games", "Full Combos", "Bads",
         "Misses", "Most Tries"
     })]
     [Trait("Verifies", "NUMBERS-011")]

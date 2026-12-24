@@ -55,11 +55,6 @@ public sealed class LocalizationKeyTests
     /// </summary>
     private static readonly Dictionary<FeatureToggle, string[]> WaitingForLanguages = new()
     {
-        [FeatureToggle.Leaderboards] = new[]
-        {
-            "ScoreTracker/ScoreTracker/Pages/Leaderboards/",
-            "ScoreTracker/ScoreTracker/Components/Leaderboards/"
-        },
         [FeatureToggle.ComponentLibrary] = new[]
         {
             "ScoreTracker/ScoreTracker.Components/"

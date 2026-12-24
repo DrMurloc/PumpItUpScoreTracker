@@ -60,7 +60,7 @@ public sealed class ShellNavTests : ComponentTestBase
     {
         Toggles.Set(FeatureToggle.Leaderboards, FeatureState.Live);
 
-        var expected = OursWithBoards.Append("[Official]").Concat(Official);
+        var expected = OursWithBoards.Append("[Leaderboards: Official]").Concat(Official);
 
         Assert.Equal(expected, Menu(mix));
         Assert.Equal(expected, Sheet(mix));

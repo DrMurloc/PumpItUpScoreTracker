@@ -143,7 +143,7 @@ public sealed class LeaderboardChallengesPageTests : ComponentTestBase
         var cut = Open();
 
         Assert.Equal("PIU Scores Leaderboards", cut.Find("h4").TextContent);
-        Assert.Equal(new[] { ("Overview", null), ("Rankings", null), ("Weekly & Daily", "page"), ("By the Numbers", null), ("How It's Counted", null) },
+        Assert.Equal(new[] { ("Overview", null), ("Leaderboards: Rankings", null), ("Weekly & Daily", "page"), ("By the Numbers", null), ("How It's Counted", null) },
             cut.FindAll(".olb-section-nav a").Select(a => (a.TextContent.Trim(), a.GetAttribute("aria-current"))));
         Assert.Equal("Weekly & Daily", cut.FindComponent<LeaderboardsTabTitle>().Instance.Page);
     }
@@ -168,11 +168,11 @@ public sealed class LeaderboardChallengesPageTests : ComponentTestBase
     {
         var cut = Open(rows: Row(1, "PlayerNineteen", 20_374.6, new PlayerFigures { WeeksCounted = 17, BestWeek = 1_421.5 }));
 
-        Assert.Equal(new[] { "#", "Player", "Weeks", "Best week", "PUMBILITY", "" }, Texts(cut.Find(".olb-grid-head").Children));
-        Assert.Equal(new[] { "17 of 24", "1,422", "20,375" }, Texts(cut.Find(".olb-grid-row").Children.Skip(2).SkipLast(1)));
+        Assert.Equal(new[] { "#", "Player", "Leaderboards: Weeks", "Best week", "PUMBILITY", "" }, Texts(cut.Find(".olb-grid-head").Children));
+        Assert.Equal(new[] { "Leaderboards: 17 of 24", "1,422", "20,375" }, Texts(cut.Find(".olb-grid-row").Children.Skip(2).SkipLast(1)));
         Assert.Equal(new[] { "olb-hide-phone", "olb-hide-narrow", "" }, cut.Find(".olb-grid-head").Children.Skip(2).SkipLast(1)
             .Select(c => c.ClassList.FirstOrDefault(name => name.StartsWith("olb-hide-")) ?? ""));
-        Assert.Equal("Weeks", cut.Find("[data-open-row]").GetAttribute("aria-label"));
+        Assert.Equal("Leaderboards: Weeks", cut.Find("[data-open-row]").GetAttribute("aria-label"));
     }
 
     [Fact]
@@ -182,18 +182,18 @@ public sealed class LeaderboardChallengesPageTests : ComponentTestBase
     {
         var cut = Open("?b=daily", rows: Row(1, "PlayerTwentyOne", 37_440.2, new PlayerFigures { DaysCounted = 108, DailyStepAverage = 346.67 }));
 
-        Assert.Equal(new[] { "#", "Player", "Days", "Average", "PUMBILITY", "" }, Texts(cut.Find(".olb-grid-head").Children));
-        Assert.Equal(new[] { "108 of 130", "347", "37,440" }, Texts(cut.Find(".olb-grid-row").Children.Skip(2).SkipLast(1)));
+        Assert.Equal(new[] { "#", "Player", "Days", "Leaderboards: Average", "PUMBILITY", "" }, Texts(cut.Find(".olb-grid-head").Children));
+        Assert.Equal(new[] { "Leaderboards: 108 of 130", "347", "37,440" }, Texts(cut.Find(".olb-grid-row").Children.Skip(2).SkipLast(1)));
         Assert.Equal(new[] { "olb-hide-phone", "olb-hide-narrow", "" }, cut.Find(".olb-grid-head").Children.Skip(2).SkipLast(1)
             .Select(c => c.ClassList.FirstOrDefault(name => name.StartsWith("olb-hide-")) ?? ""));
         Assert.Equal("Days", cut.Find("[data-open-row]").GetAttribute("aria-label"));
     }
 
     [Theory]
-    [InlineData(new double[0], "This week: 0 of 4 counted")]
-    [InlineData(new[] { 340.1 }, "This week: 1 of 4 counted · 340.10")]
-    [InlineData(new[] { 340.1, 335, 331.2 }, "This week: 3 of 4 counted · 1,006.30")]
-    [InlineData(new[] { 340.1, 335, 331.2, 328.4 }, "This week: 4 of 4 counted · 1,334.70 · beat 328.40 to add more")]
+    [InlineData(new double[0], "This week: Leaderboards: 0 of 4 counted")]
+    [InlineData(new[] { 340.1 }, "This week: Leaderboards: 1 of 4 counted · 340.10")]
+    [InlineData(new[] { 340.1, 335, 331.2 }, "This week: Leaderboards: 3 of 4 counted · 1,006.30")]
+    [InlineData(new[] { 340.1, 335, 331.2, 328.4 }, "This week: Leaderboards: 4 of 4 counted · 1,334.70 · beat 328.40 to add more")]
     [Trait("Verifies", "BOARDS-018")]
     public void ThisWeekSaysHowManyCountAndWhatToBeat(double[] values, string expected)
     {
@@ -204,7 +204,7 @@ public sealed class LeaderboardChallengesPageTests : ComponentTestBase
 
         Assert.Equal(new[] { expected, "rotates Monday midnight ET", "Play this week →" }, NowLine(cut));
         Assert.Equal("/WeeklyCharts", cut.Find(".lb-now a").GetAttribute("href"));
-        Assert.Equal($"{values.Length} of 4", cut.Find(".lb-now b").TextContent);
+        Assert.Equal($"Leaderboards: {values.Length} of 4", cut.Find(".lb-now b").TextContent);
     }
 
     [Theory]

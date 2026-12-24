@@ -13,6 +13,7 @@ namespace ScoreTracker.Tests.TestHelpers;
 internal static class AMadeUpYear
 {
     public static readonly DateTimeOffset AMondayEvening = new(2026, 9, 21, 19, 0, 0, TimeSpan.Zero);
+    public static readonly DateTimeOffset InDecember = new(2026, 12, 14, 11, 45, 0, TimeSpan.Zero);
 
     public static MeasuredBadge? Measured(this Badge2026 badge, RecapPlayer player, params RecapPlayer[] others)
     {
@@ -28,6 +29,26 @@ internal static class AMadeUpYear
     public static bool IsHeldBy(this Badge2026 badge, RecapPlayer player, params RecapPlayer[] others)
     {
         return badge.Measured(player, others) is { IsEarned: true };
+    }
+
+    public static Deed? DoneBy(this Achievement2026 achievement, RecapPlayer player, params RecapPlayer[] others)
+    {
+        return achievement.DoneBy(player, new EverybodyBuilder().With(others));
+    }
+
+    public static Deed? DoneBy(this Achievement2026 achievement, RecapPlayer player, EverybodyBuilder everybody,
+        DateTimeOffset? now = null)
+    {
+        return AchievementsOf(player, everybody, now).GetValueOrDefault(achievement);
+    }
+
+    public static IReadOnlyDictionary<Achievement2026, Deed> AchievementsOf(RecapPlayer player,
+        EverybodyBuilder? everybody = null, DateTimeOffset? now = null)
+    {
+        var all = (everybody ?? new EverybodyBuilder()).With(player).Build();
+        var crowd = new Crowd(all);
+        var badges = all.Players.ToDictionary(other => other.Id, other => Badges.Of(other, crowd));
+        return Achievements.Of(player, badges[player.Id], new Others(all, crowd, badges, now ?? InDecember));
     }
 
     public static Chart[] Charts(int count, int level, ChartType type = ChartType.Single, string song = "Song")

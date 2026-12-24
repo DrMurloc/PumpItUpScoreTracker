@@ -1,0 +1,15 @@
+@inherits ComponentBase
+<RecapFrame Of="Recap">
+    @if (Recap.Deck.Cover is { } cover)
+    {
+        <Cover Slide="cover" />
+    }
+    @if (Recap.Deck.Goodbye is { } goodbye)
+    {
+        <Goodbye Slide="goodbye" />
+    }
+</RecapFrame>
+
+@code {
+    [Parameter] [EditorRequired] public OpenedRecap Recap { get; set; } = null!;
+}

@@ -1,0 +1,6 @@
+@using ScoreTracker.Web.Services
+<img class="ball" src="@ShareCardImages.DifficultyBubble(Of)" alt="@RecapWords.LevelOf(Of)" loading="lazy" />
+
+@code {
+    [Parameter] [EditorRequired] public Chart Of { get; set; } = null!;
+}

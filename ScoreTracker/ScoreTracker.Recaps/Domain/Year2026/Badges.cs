@@ -4,11 +4,6 @@ namespace ScoreTracker.Recaps.Domain.Year2026;
 
 internal static class Badges
 {
-    private static readonly IReadOnlySet<Badge2026> NotLookedAtByNoneOfTheAbove = new HashSet<Badge2026>
-    {
-        Badge2026.NoneOfTheAbove, Badge2026.FeetFirst, Badge2026.LookNoFeet
-    };
-
     public static readonly IReadOnlyDictionary<Badge2026, Badge> All = new Badge[]
     {
         new(Badge2026.PumpMashter, Bar.AtLeast(1.5), HowTheyHit.BadsForEveryMiss),
@@ -60,6 +55,9 @@ internal static class Badges
         new(Badge2026.NoneOfTheAbove, Bar.AtMost(0), OtherBadges)
     }.ToDictionary(badge => badge.Key);
 
+    public static readonly IReadOnlyList<Badge2026> AboutPhoenix2 = All.Keys
+        .Except(new[] { Badge2026.NoneOfTheAbove, Badge2026.FeetFirst, Badge2026.LookNoFeet }).ToArray();
+
     public static IReadOnlyDictionary<Badge2026, MeasuredBadge> Of(RecapPlayer player, Crowd crowd)
     {
         var year = new PlayersYear(player, crowd);
@@ -78,7 +76,7 @@ internal static class Badges
     private static Measure? OtherBadges(PlayersYear year)
     {
         return year.HasFiftyPlays
-            ? new Measure(All.Keys.Count(key => !NotLookedAtByNoneOfTheAbove.Contains(key) && year.Holds(key)))
+            ? new Measure(AboutPhoenix2.Count(year.Holds))
             : null;
     }
 }

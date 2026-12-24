@@ -1,0 +1,11 @@
+<RecapPaint />
+<main class="deck" tabindex="-1">
+    <CascadingValue Value="Of" IsFixed="true">@ChildContent</CascadingValue>
+</main>
+<div class="life" aria-hidden="true"></div>
+
+@code {
+    [Parameter] [EditorRequired] public OpenedRecap Of { get; set; } = null!;
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

@@ -10,11 +10,18 @@ namespace ScoreTracker.Recaps.Domain.Year2026;
 
 internal sealed class ChartsOfTheYear
 {
+    private const int ChartsOfAWholeSong = 6;
+    private const int ChartsOfAFolder = 5;
+    private const int SongsOfAWholeArtist = 4;
+    private const int LowestBracketWall = 21;
+    private const decimal BracketsOfAWall = .7m;
+
     private readonly IReadOnlyDictionary<Name, IReadOnlyList<Name>> _artists;
 
     public ChartsOfTheYear(Everybody everybody)
     {
-        var charts = everybody.Charts[MixEnum.Phoenix2].Values.ToArray();
+        All = everybody.Charts[MixEnum.Phoenix2];
+        var charts = All.Values.ToArray();
         var ages = charts.GroupBy(chart => chart.Song.Name)
             .SelectMany(song =>
             {
@@ -39,7 +46,36 @@ internal sealed class ChartsOfTheYear
         Hardmode = everybody.HardmodeCharts;
         OnTheWeeklyBoards = everybody.WeeklyCharts
             .Where(board => board.Week < PlayDay.Of(everybody.Edition.Until)).ToHashSet();
+
+        ThereByTheEndOfIt = charts
+            .Where(chart => !(chart.AddedIn?.ReleaseDate >= PlayDay.Of(everybody.Edition.Until))).ToArray();
+        BigSongs = ThereByTheEndOfIt.GroupBy(chart => chart.Song.Name)
+            .Where(song => song.Count() >= ChartsOfAWholeSong)
+            .Select(song => (IReadOnlyList<Chart>)song.ToArray()).ToArray();
+        Folders = ThereByTheEndOfIt.Where(chart => chart.IsASingleOrDouble()).GroupBy(chart => chart.Folder())
+            .Where(folder => folder.Count() >= ChartsOfAFolder)
+            .ToDictionary(folder => folder.Key, folder => (IReadOnlyList<Chart>)folder.ToArray());
+        SongsOfArtists = ThereByTheEndOfIt.Select(chart => chart.Song).DistinctBy(song => song.Name)
+            .SelectMany(song => Artists.WhoMade(song).Select(artist => (Artist: artist, Song: song.WithoutItsCut())))
+            .Distinct().GroupBy(song => song.Artist, song => song.Song)
+            .Where(artist => artist.Count() >= SongsOfAWholeArtist)
+            .ToDictionary(artist => artist.Key, artist => (IReadOnlyList<Name>)artist.ToArray());
+        BracketWalls = charts.Where(chart => chart.Type == ChartType.Single && chart.Level >= LowestBracketWall
+                && everybody.BracketShares.GetValueOrDefault(chart.Id) >= BracketsOfAWall)
+            .Select(chart => chart.Id).ToHashSet();
     }
+
+    public IReadOnlyDictionary<Guid, Chart> All { get; }
+
+    public IReadOnlyList<Chart> ThereByTheEndOfIt { get; }
+
+    public IReadOnlyList<IReadOnlyList<Chart>> BigSongs { get; }
+
+    public IReadOnlyDictionary<Folder, IReadOnlyList<Chart>> Folders { get; }
+
+    public IReadOnlyDictionary<Name, IReadOnlyList<Name>> SongsOfArtists { get; }
+
+    public IReadOnlySet<Guid> BracketWalls { get; }
 
     public IReadOnlySet<Guid> OfNewSongs { get; }
 

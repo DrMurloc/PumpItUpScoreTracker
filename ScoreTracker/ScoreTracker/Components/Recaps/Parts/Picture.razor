@@ -1,0 +1,15 @@
+@{ var (small, full) = (SmallCopies.Of(Address), Address.ToString()); }
+@if (small == null)
+{
+    <img src="@full" alt="@Alt" loading="lazy" />
+}
+else
+{
+    <img src="@small" data-full="@full" onerror="this.onerror=null;this.src=this.dataset.full" alt="@Alt" loading="lazy" />
+}
+
+@code {
+    [Parameter] [EditorRequired] public Uri Address { get; set; } = null!;
+
+    [Parameter] public string Alt { get; set; } = string.Empty;
+}

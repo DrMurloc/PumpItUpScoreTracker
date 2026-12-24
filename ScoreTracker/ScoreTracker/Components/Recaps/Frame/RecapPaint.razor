@@ -1,0 +1,28 @@
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+        @foreach (var skin in NumberArt.Skins)
+        {
+            <linearGradient id="rc-n-@skin" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="@MachineDigits.Height">
+                <stop offset="0" stop-color="var(--@skin-1)" />
+                <stop offset="0.5" stop-color="var(--@skin-2)" />
+                <stop offset="0.5" stop-color="var(--@skin-3)" />
+                <stop offset="1" stop-color="var(--@skin-4)" />
+            </linearGradient>
+        }
+        @foreach (var digit in MachineDigits.All)
+        {
+            <path id="@digit.Id" fill-rule="evenodd" d="@digit.Path" />
+            <clipPath id="@(digit.Id)c"><path clip-rule="evenodd" d="@digit.Path" /></clipPath>
+            @foreach (var skin in NumberArt.Skins)
+            {
+                <g id="@digit.Id-@skin" fill-rule="evenodd">
+                    <path d="@digit.Path" fill="url(#rc-n-@skin)" />
+                    <g clip-path="url(#@(digit.Id)c)" fill="none">
+                        <path d="@digit.Path" stroke="var(--@skin-edge)" stroke-width="2.6" transform="translate(-1.1 -1.1)" opacity=".75" />
+                        <path d="@digit.Path" stroke="var(--white)" stroke-width="2.2" transform="translate(1 1)" opacity=".85" />
+                    </g>
+                </g>
+            }
+        }
+    </defs>
+</svg>

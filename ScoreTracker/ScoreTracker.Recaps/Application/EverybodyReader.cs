@@ -1,3 +1,4 @@
+using ScoreTracker.Domain.Models.Titles.Phoenix2;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.PlayerProgress.Contracts;
 using ScoreTracker.Recaps.Contracts;
@@ -16,6 +17,8 @@ internal sealed class EverybodyReader(
     ICommunityReader communities,
     IHardmodeChartReader hardmode,
     IPlayerStatsReader ratings,
+    ITitleRepository titles,
+    IChartSkillReader skills,
     IUserReader users,
     PurgedAccounts purged)
 {
@@ -39,7 +42,8 @@ internal sealed class EverybodyReader(
             await communities.GetPlayerMadeCommunities(cancellationToken: cancellationToken),
             await officialBoards.GetAveragePopularity(MixEnum.Phoenix2, cancellationToken),
             (await hardmode.GetQualifyingCharts(MixEnum.Phoenix2, cancellationToken)).Select(c => c.ChartId).ToHashSet(),
-            (await challenges.GetWeeklyCharts(MixEnum.Phoenix2, cancellationToken)).ToHashSet());
+            (await challenges.GetWeeklyCharts(MixEnum.Phoenix2, cancellationToken)).ToHashSet(),
+            await skills.GetBracketShares(cancellationToken));
     }
 
     private async Task<(IReadOnlyDictionary<Guid, PlayerScores> Scores, IReadOnlyDictionary<Guid, Name?> Countries)>
@@ -78,6 +82,9 @@ internal sealed class EverybodyReader(
             .ToLookup(e => e.UserId);
         var rated = (await ratings.GetEveryonesStats(MixEnum.Phoenix2, cancellationToken))
             .ToDictionary(r => r.Ratings.UserId, r => r.Ratings);
+        var titlesHeld = (await titles.GetUsersWithTitles(MixEnum.Phoenix2,
+                Phoenix2TitleList.BuildList().Select(title => title.Name), cancellationToken))
+            .ToLookup(held => held.UserId, held => held.Title);
         var hardmodeSwitches = await users.GetUiSetting(HardmodeOptIn.SettingKey, cancellationToken: cancellationToken);
         var worldPlaces = new Dictionary<MixEnum, ILookup<Guid, AccountPlacement>>();
         foreach (var mix in edition.Mixes.Where(m => m.HasOfficialBoards()))
@@ -93,7 +100,8 @@ internal sealed class EverybodyReader(
                 dailySteps[player.Key].ToArray(),
                 rated.GetValueOrDefault(player.Key),
                 countries.GetValueOrDefault(player.Key),
-                !string.IsNullOrWhiteSpace(hardmodeSwitches.GetValueOrDefault(player.Key))))
+                !string.IsNullOrWhiteSpace(hardmodeSwitches.GetValueOrDefault(player.Key)),
+                titlesHeld[player.Key].ToArray()))
             .ToArray();
     }
 }

@@ -85,6 +85,7 @@ community's members or that rival there from the next time.
 | the peer list of the `Account Stats` home widget | the signed-in player whose peer they are | the signed-in player whose peer they are, when VISIBLE-002 names them | PROGWID-006 |
 | the player's `Sessions` page | everyone | the player themselves | SESSION-001 |
 | the player's `Phoenix Recap` | everyone | the player themselves, signed in | RECAP-004 |
+| the player's recap | everyone | the player themselves, signed in | DECK-013 |
 | `GET api/v2/players/{playerId}/sessions` | every credential that may address the player | the player's own personal token | SCOREAPI-009 |
 
 #### Scenario: a private community member's sessions

@@ -1,0 +1,20 @@
+<RecapSlide Name="cover" IsFirst="true" HasNameplate="false">
+    <Underfoot IsOnKeyboard="Slide.IsOnKeyboard" />
+    <div class="top">
+        <p class="by"><Say Text="@L["PIU Scores presents"]" /></p>
+        <h1 id="t-cover"><NumberArt Text="@Recap.Edition.Key" Line="4" /></h1>
+        <div class="row">
+            <a class="who" data-fit="1" href="@Recap.Home" aria-label="@Recap.Words.Plain(L["Back to {0}'s page"], Recap.Player)"><PersonName Of="Recap.Player" /></a>
+            <p class="mix">
+                @foreach (var mix in Slide.Mixes)
+                {
+                    <Say Text="@L["{0}."]" With="[mix]" />@Recap.Words.BetweenSentences
+                }
+            </p>
+        </div>
+    </div>
+</RecapSlide>
+
+@code {
+    [Parameter] [EditorRequired] public CoverSlide Slide { get; set; } = null!;
+}

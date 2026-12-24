@@ -1,0 +1,6 @@
+@page "/Dev/Recap/{Who}"
+@model ScoreTracker.Web.Pages.Dev.MockedRecapModel
+@{
+    Layout = null;
+}
+@await Html.PartialAsync("_RecapDocument", Model.Recap)
