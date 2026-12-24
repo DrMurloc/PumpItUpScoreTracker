@@ -96,17 +96,17 @@ request: the remembered and browser languages decide the language instead.
 - **THEN** the page is in 日本語
 
 ### Requirement: LANG-005 The browser remembers a visitor's language for 400 days
-When a page other than `/Welcome`, `/Login`, `/Privacy` and the error page is served to a visitor who is not
-signed in, and not under a `?culture=` preview, the language it was written in MUST be remembered in their browser
-(see ACCOUNT-014) whenever the browser remembers none or a different one, and those four pages MUST NOT write it; the
-remembered language MUST last 400 days from when it was last written, renewed by nothing, and while it lasts it
-MUST outrank the browser's own languages (see LANG-002). A page served to a signed-in player MUST NOT write it.
-Signing in and signing out (see SIGNIN-007, SIGNIN-011) MUST each forget it.
+When a page other than `/Welcome`, `/Login`, a recap (see DECK-016), `/Privacy` and the error page is served to a
+visitor who is not signed in, and not under a `?culture=` preview, the language it was written in MUST be remembered
+in their browser (see ACCOUNT-014) whenever the browser remembers none or a different one, and those pages MUST NOT
+write it; the remembered language MUST last 400 days from when it was last written, renewed by nothing, and while it
+lasts it MUST outrank the browser's own languages (see LANG-002). A page served to a signed-in player MUST NOT write
+it. Signing in and signing out (see SIGNIN-007, SIGNIN-011) MUST each forget it.
 
 | Event | The remembered language |
 |---|---|
 | a page served to a visitor who is not signed in, with none remembered | written: the page's language |
-| `/Welcome`, `/Login`, `/Privacy` or the error page served | untouched |
+| `/Welcome`, `/Login`, a recap, `/Privacy` or the error page served | untouched |
 | a page served under a `?culture=` preview | untouched |
 | a page served to a signed-in player | untouched |
 | `GET Culture/Set` with a language (see LANG-008) | written: that language |

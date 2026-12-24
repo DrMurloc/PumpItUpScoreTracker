@@ -7,15 +7,15 @@ claims:
 
 ## Purpose
 
-Every page drawn under the app bar - every page except the Welcome page (`/Welcome`, also at `/Login`), `/Privacy`
-and the error page (see NAV-001) - arrives in two steps. The first response is real HTML: the app bar, its menus,
-the bottom nav and the More sheet, and, on a handful of pages, the page's whole content. A live connection to the
-server then opens, and brings to life what needs it: the search box and the buttons inside the pages that run on it.
-This spec says what works before that connection is up and while it is down, what the reconnect card says, what an
-address no page answers gets back, and what a player sees when the server fails. It also covers the assets and
-headers every response carries. The theme a page wears (see THEME-002), its head (see SEO-001), the search itself
-(see SEARCH-002) and the menus' contents (see NAV-002) have specs of their own. Two outside services are loaded on
-every page under the app bar, Google Fonts and Microsoft Clarity; their behavior is not described here.
+Every page drawn under the app bar - every page except the Welcome page (`/Welcome`, also at `/Login`), a recap (see
+DECK-016), `/Privacy` and the error page (see NAV-001) - arrives in two steps. The first response is real HTML: the
+app bar, its menus, the bottom nav and the More sheet, and, on a handful of pages, the page's whole content. A live
+connection to the server then opens, and brings to life what needs it: the search box and the buttons inside the pages
+that run on it. This spec says what works before that connection is up and while it is down, what the reconnect card
+says, what an address no page answers gets back, and what a player sees when the server fails. It also covers the
+assets and headers every response carries. The theme a page wears (see THEME-002), its head (see SEO-001), the search
+itself (see SEARCH-002) and the menus' contents (see NAV-002) have specs of their own. Two outside services are loaded
+on every page under the app bar, Google Fonts and Microsoft Clarity; their behavior is not described here.
 
 ## Requirements
 
