@@ -3037,6 +3037,9 @@
   <data name="Doubles table; a Single reads AA and below a notch lower (AA {0}, A+ {1} …). Full ladder below." xml:space="preserve">
     <value>Tabela de Doubles; um Single lê AA e abaixo um entalhe mais baixo (AA {0}, A+ {1} …). Escada completa abaixo.</value>
   </data>
+  <data name="Doubles {0}" xml:space="preserve">
+    <value>Doubles {0}</value>
+  </data>
   <data name="Doubles: {0}/{1} charts" xml:space="preserve">
     <value>Doubles: {0}/{1} charts</value>
   </data>
@@ -5601,6 +5604,9 @@
   </data>
   <data name="Members of the communities you tick. Your country and World are communities too." xml:space="preserve">
     <value>Membros das comunidades marcadas. Seu país e World também são comunidades.</value>
+  </data>
+  <data name="Menu: Community" xml:space="preserve">
+    <value>Ajuda e ferramentas</value>
   </data>
   <data name="Merge Accounts" xml:space="preserve">
     <value>Mesclar contas</value>
@@ -9349,11 +9355,17 @@
   <data name="Search words: community-tools-who-can-read-your-scores" xml:space="preserve">
     <value>acesso, permissões, privacidade, desconectar, revogar</value>
   </data>
+  <data name="Search words: coop" xml:space="preserve">
+    <value>cooperativo</value>
+  </data>
   <data name="Search words: developers-api-docs" xml:space="preserve">
     <value>como usar a api, programador, referência</value>
   </data>
   <data name="Search words: discord" xml:space="preserve">
     <value>ajuda, suporte, contato, problema, dúvidas</value>
+  </data>
+  <data name="Search words: doubles" xml:space="preserve">
+    <value>duplo</value>
   </data>
   <data name="Search words: hardmode-which-charts-qualify" xml:space="preserve">
     <value>lista do hardmode, charts raros, quais valem, domingo</value>
@@ -9430,8 +9442,14 @@
   <data name="Search words: official-leaderboards-what-it-takes" xml:space="preserve">
     <value>nota de corte, corte, entrar no top 100, requisitos, quanto precisa</value>
   </data>
+  <data name="Search words: phoenix" xml:space="preserve">
+    <value>fênix</value>
+  </data>
   <data name="Search words: phoenix-score-calculator" xml:space="preserve">
     <value>calcular pontuação, calcular nota, simular, precisão, letra</value>
+  </data>
+  <data name="Search words: phoenix2" xml:space="preserve">
+    <value>fênix 2</value>
   </data>
   <data name="Search words: piu-scores-leaderboards-by-the-numbers" xml:space="preserve">
     <value>estatísticas, setas, quem joga mais, tempo de jogo</value>
@@ -9475,8 +9493,17 @@
   <data name="Search words: rankings-hardmode" xml:space="preserve">
     <value>ranking hardmode, charts raros, modo difícil</value>
   </data>
+  <data name="Search words: rise" xml:space="preserve">
+    <value></value>
+  </data>
+  <data name="Search words: risearcade" xml:space="preserve">
+    <value></value>
+  </data>
   <data name="Search words: rivals" xml:space="preserve">
     <value>amigos, comparar, x1, contra, seguir, bloquear</value>
+  </data>
+  <data name="Search words: singles" xml:space="preserve">
+    <value>simples</value>
   </data>
   <data name="Search words: tier-lists" xml:space="preserve">
     <value>dificuldade, fácil, fáceis, difícil, difíceis, pasta</value>
@@ -9508,6 +9535,9 @@
   <data name="Search words: tier-lists-speed" xml:space="preserve">
     <value>rápido, lento, mais rápidos, notas por segundo, resistência</value>
   </data>
+  <data name="Search words: tierlist" xml:space="preserve">
+    <value>faixa, faixas, lista</value>
+  </data>
   <data name="Search words: titles" xml:space="preserve">
     <value>conquistas, medalhas, troféus, próximo título, especialista</value>
   </data>
@@ -9528,6 +9558,9 @@
   </data>
   <data name="Search words: weekly-charts-your-daily-step-history" xml:space="preserve">
     <value>histórico diário, dias anteriores, meus dias, sequência</value>
+  </data>
+  <data name="Search words: xx" xml:space="preserve">
+    <value></value>
   </data>
   <data name="Search words: your-data-delete" xml:space="preserve">
     <value>apagar, deletar, apagar conta, remover pontuações, zerar, encerrar conta</value>
@@ -10030,6 +10063,9 @@
   <data name="Singles vs Doubles" xml:space="preserve">
     <value>Singles vs Doubles</value>
   </data>
+  <data name="Singles {0}" xml:space="preserve">
+    <value>Singles {0}</value>
+  </data>
   <data name="Singles: {0}/{1} charts" xml:space="preserve">
     <value>Singles: {0}/{1} charts</value>
   </data>
@@ -10155,6 +10191,9 @@
   </data>
   <data name="Songs" xml:space="preserve">
     <value>Músicas</value>
+  </data>
+  <data name="Songs &amp; Charts" xml:space="preserve">
+    <value>Músicas e charts</value>
   </data>
   <data name="Sort" xml:space="preserve">
     <value>Ordenar</value>
