@@ -1,5 +1,5 @@
 Object.assign(window.look, (() => {
-  const { all, cut, name } = window.look;
+  const { all, cut, shown, name } = window.look;
   const LOOKS = `display position min-width min-height margin-top margin-right margin-bottom margin-left padding-top padding-right padding-bottom
     padding-left border-top-width border-right-width border-bottom-width border-left-width border-top-color border-top-left-radius background-color
     background-image color font-family font-size font-weight font-style line-height letter-spacing text-transform text-align text-decoration-line
@@ -16,7 +16,7 @@ Object.assign(window.look, (() => {
     const kinds = new Map();
     for (const element of all('.page-body [class*="piu-"], .page-body [class*="piu-"] *')) {
       const kind = kindOf(element);
-      if (!kinds.has(kind)) kinds.set(kind, element);
+      if (!kinds.has(kind) && shown(element)) kinds.set(kind, element);
     }
     const parts = [...kinds.values()], worn = () => parts.map(element => { const style = getComputedStyle(element); return LOOKS.map(look => style.getPropertyValue(look)); });
     const without = worn();
