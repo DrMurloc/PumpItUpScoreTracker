@@ -1,14 +1,21 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
-        @foreach (var skin in NumberArt.Skins)
+        @foreach (var (id, skin, from, to) in Metals)
         {
-            <linearGradient id="rc-n-@skin" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="@MachineDigits.Height">
-                <stop offset="0" stop-color="var(--@skin-1)" />
-                <stop offset="0.5" stop-color="var(--@skin-2)" />
-                <stop offset="0.5" stop-color="var(--@skin-3)" />
-                <stop offset="1" stop-color="var(--@skin-4)" />
+            <linearGradient id="@id" gradientUnits="userSpaceOnUse" x1="0" y1="@from" x2="0" y2="@to">
+                <stop offset="0" stop-color="var(--@(skin)1)" />
+                <stop offset="0.5" stop-color="var(--@(skin)2)" />
+                <stop offset="0.5" stop-color="var(--@(skin)3)" />
+                <stop offset="1" stop-color="var(--@(skin)4)" />
             </linearGradient>
         }
+        <linearGradient id="rc-rim" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="var(--rim-1)" />
+            <stop offset="0.5" stop-color="var(--rim-2)" />
+            <stop offset="0.5" stop-color="var(--rim-3)" />
+            <stop offset="1" stop-color="var(--rim-4)" />
+        </linearGradient>
+        <clipPath id="rc-hex"><path d="M19 7H101L112 35L101 63H19L8 35Z" /></clipPath>
         @foreach (var digit in MachineDigits.All)
         {
             <path id="@digit.Id" fill-rule="evenodd" d="@digit.Path" />
@@ -26,3 +33,12 @@
         }
     </defs>
 </svg>
+
+@code {
+    private static readonly IReadOnlyList<(string Id, string Skin, int From, int To)> Metals = NumberArt.Skins
+        .Select(skin => ($"rc-n-{skin}", $"{skin}-", 0, MachineDigits.Height)).Concat(
+        [
+            ("rc-t-gold", "gold-", -69, 0), ("rc-t-ink", "ink-", -69, 0), ("rc-e-gold", "gold-", 2, 62),
+            ("rc-e-gold2", "gold-s", 2, 62), ("rc-e-ink", "ink-", 2, 62), ("rc-e-ink2", "ink-s", 2, 62)
+        ]).ToArray();
+}

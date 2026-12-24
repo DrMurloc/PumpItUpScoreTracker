@@ -1,0 +1,11 @@
+<polyline points="@Points" stroke-width="@Invariant($"{Width}")" class="@Class" />
+
+@code {
+    [Parameter] [EditorRequired] public IReadOnlyList<Spot> Along { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public double Width { get; set; }
+
+    [Parameter] [EditorRequired] public string Class { get; set; } = string.Empty;
+
+    private string Points => string.Join(' ', Along.Select(spot => Invariant($"{spot.X},{spot.Y}")));
+}

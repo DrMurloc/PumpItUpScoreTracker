@@ -1,0 +1,92 @@
+<RecapSheet Name="sh-year">
+    <div class="book">
+        <div>
+            <h2 id="t-sh-year" data-fit="2"><Label Text="@L.NameOf(_kind)" Skin="GlyphSkin.Ink" /></h2>
+            <div class="what"><Emblem Of="SignArt.KindsOfYear[_kind]" Skin="SignSkin.Ink" /><p class="means"><Say Text="@L.MeaningOf(_kind)" /></p></div>
+            <p class="how"><Say Text="@L["*{0}* of {1} players had this kind of year."]" With="[_players, _all]" Plainly="true" /></p>
+            <svg class="all" viewBox="0 0 @Strokes.N(PlayersInARow * 10 + _lean) @_high" aria-hidden="true">
+                <g transform="translate(@Strokes.N(_lean) 0) skewX(-12)">
+                    @foreach (var (kind, path) in _everybody)
+                    {
+                        <path class="@(kind == _kind ? "me" : (int)kind % 2 == 1 ? "b" : "a")" d="@path" />
+                    }
+                </g>
+            </svg>
+            @if (_named.Count > 0)
+            {
+                @if (Recap.IsYours)
+                {
+                    <h3><Say Text="@(Slide.Known.Count == 1 ? L["You know one of them"] : L["You know {0} of them"])"
+                             With="[SaidValue.Few(Slide.Known.Count)]" Plainly="true" /></h3>
+                }
+                <div class="mates">
+                    @foreach (var person in _named)
+                    {
+                        <span class="mate"><Face Of="person" /><span><PersonName Of="person" /></span></span>
+                    }
+                    @if (_more > 0)
+                    {
+                        <span class="rest"><Say Text="@L["and {0} more"]" With="[_more]" Plainly="true" /></span>
+                    }
+                </div>
+            }
+        </div>
+        <ol>
+            @foreach (var kind in Enum.GetValues<KindOfYear2026>())
+            {
+                var players = Slide.Players.GetValueOrDefault(kind);
+                <li class="@(kind == _kind ? "me" : null)" aria-current="@(kind == _kind ? "true" : null)"
+                    style="--n:@Invariant($"{(double)players / _most:0.000}")">
+                    <Emblem Of="SignArt.KindsOfYear[kind]" Skin="SignSkin.Flat" /><b><Say Text="@L.NameOf(kind)" /></b><i>@Recap.Words.Count(players)</i><span><Say
+                        Text="@L.MeaningOf(kind)" /></span>
+                </li>
+            }
+        </ol>
+    </div>
+</RecapSheet>
+
+@code {
+    private const int PlayersInARow = 48;
+    private const int NamesAtMost = 9;
+
+    private readonly List<(KindOfYear2026 Kind, string Path)> _everybody = new();
+    private int _all;
+    private int _high;
+    private KindOfYear2026 _kind;
+    private double _lean;
+    private int _more;
+    private int _most;
+    private IReadOnlyList<RecapPerson> _named = Array.Empty<RecapPerson>();
+    private int _players;
+
+    [Parameter] [EditorRequired] public YearSlide Slide { get; set; } = null!;
+
+    protected override void OnParametersSet()
+    {
+        _kind = Slide.What.Kind;
+        _players = Slide.Players.GetValueOrDefault(_kind);
+        _all = Slide.Players.Values.Sum();
+        _most = Math.Max(1, Slide.Players.Values.DefaultIfEmpty().Max());
+        _high = (int)Math.Ceiling(_all / (double)PlayersInARow) * 12;
+        _lean = _high * Strokes.Slant;
+        _named = Slide.Known.Select(Recap.PersonOf).OfType<RecapPerson>().Take(NamesAtMost).ToArray();
+        _more = (Recap.IsYours ? Slide.Known.Count : _players - 1) - _named.Count;
+
+        _everybody.Clear();
+        var from = 0;
+        foreach (var kind in Enum.GetValues<KindOfYear2026>())
+        {
+            var to = from + Slide.Players.GetValueOrDefault(kind);
+            _everybody.Add((kind, RowsOf(from, to)));
+            from = to;
+        }
+    }
+
+    private static string RowsOf(int from, int to)
+    {
+        var firstRow = from / PlayersInARow;
+        var rows = Math.Max(0, (to + PlayersInARow - 1) / PlayersInARow - firstRow);
+        return string.Concat(Enumerable.Range(firstRow, rows).Select(row =>
+            $"M{Math.Max(from - row * PlayersInARow, 0) * 10} {row * 12 + 6}H{Math.Min(to - row * PlayersInARow, PlayersInARow) * 10}"));
+    }
+}

@@ -1,0 +1,15 @@
+<span class="@($"fig {Class}")" style="--x:@Invariant($"{(As.Head.X + 4) / .32:0.00}")%;--y:@Invariant($"{As.HeadAboveGround / As.Height * 100:0.00}")%">
+    <svg viewBox="-4 @Invariant($"{As.HighestPoint - .4:0.0}") 32 @Invariant($"{As.Height:0.0}")" aria-hidden="true"><Body Of="As" /></svg>
+    @if (Of != null)
+    {
+        <Face Of="Of" />
+    }
+</span>
+
+@code {
+    [Parameter] [EditorRequired] public Pose As { get; set; } = null!;
+
+    [Parameter] public RecapPerson? Of { get; set; }
+
+    [Parameter] public string? Class { get; set; }
+}

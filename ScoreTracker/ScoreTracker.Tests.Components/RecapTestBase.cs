@@ -1,4 +1,6 @@
 using System.Globalization;
+using AngleSharp.Dom;
+using AngleSharp.Html.Dom;
 using Bunit;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Localization;
@@ -10,6 +12,7 @@ using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Web;
 using ScoreTracker.Web.Components.Recaps;
+using ScoreTracker.Web.Components.Recaps.Words;
 using ScoreTracker.Web.Components.Recaps.Year2026;
 
 namespace ScoreTracker.Tests.Components;
@@ -18,6 +21,8 @@ public abstract class RecapTestBase : ComponentTestBase
 {
     protected static readonly Guid PlayerOne = Guid.Parse("11111111-1111-1111-1111-111111111111");
     protected static readonly Chart LogIn = ChartOf("Log In", ChartType.Single, 20);
+    protected static readonly RecapPerson PlayerTwo = new(Guid.Parse("22222222-2222-2222-2222-222222222222"),
+        "PLAYERTWO", new Uri("https://piuimages.arroweclip.se/avatars/two.png"));
 
     private readonly CultureInfo _language = CultureInfo.CurrentUICulture;
     private readonly CultureInfo _numbers = CultureInfo.CurrentCulture;
@@ -45,13 +50,87 @@ public abstract class RecapTestBase : ComponentTestBase
         params Chart[] charts)
     {
         var player = new RecapPerson(PlayerOne, name, picture == null ? null : new Uri(picture));
-        return new OpenedRecap(RecapEditions.Year2026,
-            new SeenRecap(PlayerOne, false, new Dictionary<Guid, RecapPerson> { [PlayerOne] = player }, deck), deck, charts);
+        return Seen(new SeenRecap(PlayerOne, false, new Dictionary<Guid, RecapPerson> { [PlayerOne] = player }, deck), charts);
+    }
+
+    protected static OpenedRecap Seen(RecapDeck deck, bool isYours, params RecapPerson[] others)
+    {
+        return Seen(new SeenRecap(PlayerOne, isYours,
+            others.Append(new RecapPerson(PlayerOne, "PLAYERONE", null)).ToDictionary(p => p.Id), deck), LogIn);
+    }
+
+    private static OpenedRecap Seen(SeenRecap seen, params Chart[] charts)
+    {
+        return new OpenedRecap(RecapEditions.Year2026, seen, seen.Deck!, charts);
     }
 
     protected static RecapDeck DeckOf(CoverSlide? cover = null, GoodbyeSlide? goodbye = null)
     {
         return new RecapDeck(Array.Empty<PlainFacts>()) { Cover = cover, Goodbye = goodbye };
+    }
+
+    protected static YearSlide AYear(WhatHappened what, int players = 103, params Guid[] known)
+    {
+        return new YearSlide(what, Enum.GetValues<KindOfYear2026>().ToDictionary(kind => kind,
+            kind => kind == what.Kind ? players : 50), known);
+    }
+
+    protected static TypeSlide AType(PlayerType2026 type, BadgeProof? proof = null, double aheadOf = .95,
+        params Guid[] known)
+    {
+        return new TypeSlide(type, proof == null ? Array.Empty<Habit>() : new[] { new Habit(proof, aheadOf) },
+            Enum.GetValues<PlayerType2026>().ToDictionary(one => one, one => one == type ? 12 : 14), known);
+    }
+
+    protected static IEnumerable<string> NamesIn(IElement page)
+    {
+        foreach (var face in page.QuerySelectorAll(".mate .face")) face.Remove();
+        return page.QuerySelectorAll(".mate").Select(Words);
+    }
+
+    protected static IEnumerable<T> EveryRecord<T>() where T : class
+    {
+        return typeof(T).Assembly.GetTypes().Where(type => !type.IsAbstract && type.IsSubclassOf(typeof(T))).Select(type =>
+        {
+            var constructor = type.GetConstructors().Single(c => c.GetParameters().FirstOrDefault()?.ParameterType != type);
+            return (T)constructor.Invoke(constructor.GetParameters().Select(p => SampleOf(p.ParameterType)).ToArray());
+        });
+    }
+
+    private static object? SampleOf(Type type)
+    {
+        if (Nullable.GetUnderlyingType(type) is { } told) return SampleOf(told);
+
+        if (type == typeof(Guid)) return LogIn.Id;
+
+        if (type == typeof(string)) return "BanYa";
+
+        if (type == typeof(double)) return .25;
+
+        if (type == typeof(int)) return 7;
+
+        if (type == typeof(DateOnly)) return new DateOnly(2026, 8, 1);
+
+        if (type == typeof(PlaysSince)) return new PlaysSince(176, 7);
+
+        if (type == typeof(IReadOnlyList<SetDay>)) return new[] { new SetDay(8, 11, DayOfWeek.Saturday) };
+
+        if (type == typeof(IReadOnlyList<bool>)) return new[] { false, true };
+
+        if (type == typeof(IReadOnlyList<DateOnly>)) return new[] { new DateOnly(2026, 7, 9), new DateOnly(2026, 8, 1) };
+
+        return type.IsValueType ? Activator.CreateInstance(type) : Array.CreateInstance(type.GetGenericArguments()[0], 0);
+    }
+
+    protected static string Words(IElement element)
+    {
+        return string.Join(' ', RecapWords.WithoutMarks(element.TextContent).Replace('\u00a0', ' ')
+            .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+    }
+
+    protected static IElement Behind(IRenderedComponent<Deck> deck, string sheet)
+    {
+        return ((IHtmlTemplateElement)deck.Find($"template[data-behind={sheet}]")).Content.QuerySelector("dialog")!;
     }
 
     protected IRenderedComponent<Deck> Draw(OpenedRecap recap)

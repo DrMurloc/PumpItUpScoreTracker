@@ -1,9 +1,10 @@
 using System.Globalization;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace ScoreTracker.Web.Components.Recaps.Words;
 
-public static class TitleFace
+public static partial class TitleFace
 {
     private static readonly IReadOnlyDictionary<double, string> LettersByWidth = new Dictionary<double, string>
     {
@@ -44,11 +45,38 @@ public static class TitleFace
             or (>= '\uac00' and <= '\ud7af') or (>= '\uff00' and <= '\uffef'));
     }
 
-    public static double WidthOf(string word)
+    public static IReadOnlyList<string> WordsOf(string text)
+    {
+        return BetweenWords().Split(text).Where(word => word.Length > 0).ToArray();
+    }
+
+    public static IReadOnlyList<TitleLetter> LettersOf(string word)
     {
         var letters = RecapWords.WithoutMarks(word).EnumerateRunes().ToArray();
-        var widths = letters.Sum(letter => Widths.TryGetValue(letter, out var width) ? width : Guess(letter));
-        return letters.All(Widths.ContainsKey) ? widths + Kerned(letters) : widths;
+        var isKnown = letters.All(Widths.ContainsKey);
+        if (!isKnown && !IsInSquareLetters(word))
+            return new[] { new TitleLetter(RecapWords.WithoutMarks(word), 0, letters.Sum(WidthOf), true) };
+
+        var x = 0d;
+        var placed = new List<TitleLetter>();
+        foreach (var (letter, i) in letters.Select((letter, i) => (letter, i)))
+        {
+            if (isKnown && i > 0) x += Kerned(letters[i - 1], letter);
+            placed.Add(new TitleLetter(letter.ToString(), x, WidthOf(letter), !Widths.ContainsKey(letter)));
+            x += WidthOf(letter);
+        }
+
+        return placed;
+    }
+
+    public static double WidthOf(string word)
+    {
+        return LettersOf(word) is [.., var last] ? last.X + last.Width : 0;
+    }
+
+    public static double WidthOf(IEnumerable<string> words, double gap)
+    {
+        return words.Sum(word => WidthOf(word) / 100 + gap) - gap;
     }
 
     public static IReadOnlyList<string> InOneLineOrTwo(string words, Func<IReadOnlyList<string>, double> sizeOf,
@@ -67,9 +95,14 @@ public static class TitleFace
         return best;
     }
 
-    private static double Kerned(IReadOnlyList<Rune> letters)
+    private static double WidthOf(Rune letter)
     {
-        return letters.Skip(1).Zip(letters, (second, first) => Kerning.GetValueOrDefault($"{first}{second}")).Sum();
+        return Widths.TryGetValue(letter, out var width) ? width : Guess(letter);
+    }
+
+    private static double Kerned(Rune first, Rune second)
+    {
+        return Kerning.GetValueOrDefault($"{first}{second}");
     }
 
     private static double Guess(Rune letter)
@@ -90,4 +123,9 @@ public static class TitleFace
         return Rune.GetUnicodeCategory(letter) is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark
             or UnicodeCategory.EnclosingMark;
     }
+
+    [GeneratedRegex(@"[^\S\u00a0]+|(?<=\u200b)", RegexOptions.None, 1_000)]
+    private static partial Regex BetweenWords();
 }
+
+public sealed record TitleLetter(string Text, double X, double Width, bool IsForeign);

@@ -137,7 +137,13 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
         var saved = new RecapDeck(Array.Empty<PlainFacts>())
         {
             Cover = new CoverSlide(new[] { MixEnum.RiseArcade, MixEnum.Prime2 }, true),
-            Goodbye = new GoodbyeSlide(2_853, new LastSong(new DateOnly(2025, 12, 10), Chart))
+            Goodbye = new GoodbyeSlide(2_853, new LastSong(new DateOnly(2025, 12, 10), Chart)),
+            Year = new YearSlide(new WhatHappened.TheGrudgeMatch(Chart, new[] { false, true }),
+                new Dictionary<KindOfYear2026, int> { [KindOfYear2026.TheGrudgeMatch] = 53 }, new[] { PlayerTwo }),
+            Type = new TypeSlide(PlayerType2026.Regular,
+                new[] { new Habit(new BadgeProof.CantItsThursday(new[] { new SetDay(8, 11, DayOfWeek.Saturday) }), .97) },
+                new Dictionary<PlayerType2026, int> { [PlayerType2026.Regular] = 64 }, Array.Empty<Guid>()),
+            Card = new CardSlide(new Proof[] { new PlainProof.PlaceInTheWorld(1, Chart), new AchievementProof.HandHolders() })
         };
         await _recaps.Save("2026", Monday, new[] { new Recap(PlayerOne, new RecapSummary(false), saved) },
             CancellationToken.None);
@@ -146,9 +152,16 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
         var read = await _recaps.GetDeck("2026", PlayerOne, CancellationToken.None);
 
         Assert.NotNull(read);
-        Assert.Equal(saved.Cover.Mixes, read.Cover!.Mixes);
-        Assert.True(read.Cover.IsOnKeyboard);
-        Assert.Equal(saved.Goodbye, read.Goodbye);
+        Assert.Equal(Monday, read.WorkedOutAt);
+        Assert.Equal(saved.Cover.Mixes, read.Deck.Cover!.Mixes);
+        Assert.True(read.Deck.Cover.IsOnKeyboard);
+        Assert.Equal(saved.Goodbye, read.Deck.Goodbye);
+        Assert.Equal(new[] { false, true }, Assert.IsType<WhatHappened.TheGrudgeMatch>(read.Deck.Year!.What).Passes);
+        Assert.Equal(53, read.Deck.Year.Players[KindOfYear2026.TheGrudgeMatch]);
+        Assert.Equal(new[] { PlayerTwo }, read.Deck.EverybodyInIt());
+        Assert.Equal(new SetDay(8, 11, DayOfWeek.Saturday),
+            Assert.Single(Assert.IsType<BadgeProof.CantItsThursday>(Assert.Single(read.Deck.Type!.Habits).Proof).Days));
+        Assert.Equal(saved.Card.Proofs, read.Deck.Card!.Proofs);
         Assert.Null(await _recaps.GetDeck("2026", PlayerTwo, CancellationToken.None));
     }
 
@@ -160,9 +173,10 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
 
         var read = await _recaps.GetDeck("2026", PlayerOne, CancellationToken.None);
 
-        Assert.Equal(441, Assert.Single(read!.Facts).Plays);
-        Assert.Null(read.Cover);
-        Assert.Null(read.Goodbye);
+        Assert.Equal(441, Assert.Single(read!.Deck.Facts).Plays);
+        Assert.Null(read.Deck.Cover);
+        Assert.Null(read.Deck.Card);
+        Assert.Empty(read.Deck.EverybodyInIt());
     }
 
     [Fact]

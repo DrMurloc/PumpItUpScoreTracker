@@ -1,7 +1,7 @@
 <g fill="none" stroke="var(--@Color)" stroke-linejoin="round">
-    @foreach (var (width, opacity) in Strokes())
+    @foreach (var (width, opacity) in Glow.Strokes(2, Reach, Strength, Layers))
     {
-        <polygon points="@Points" stroke-width="@width" opacity="@opacity" />
+        <polygon points="@Points" stroke-width="@Invariant($"{width:0.0}")" opacity="@Invariant($"{opacity:0.000}")" />
     }
 </g>
 
@@ -15,16 +15,4 @@
     [Parameter] [EditorRequired] public double Reach { get; set; }
 
     [Parameter] [EditorRequired] public double Strength { get; set; }
-
-    private IEnumerable<(string Width, string Opacity)> Strokes()
-    {
-        var before = 0d;
-        for (var i = 0; i < Layers; i++)
-        {
-            var away = 1 + (Reach - 1) * (1 - i / (Layers - 1d));
-            var strength = Strength * Math.Exp(-Math.Pow(away / (Reach * .44), 2));
-            yield return (Invariant($"{away * 2:0.0}"), Invariant($"{1 - (1 - strength) / (1 - before):0.000}"));
-            before = strength;
-        }
-    }
 }

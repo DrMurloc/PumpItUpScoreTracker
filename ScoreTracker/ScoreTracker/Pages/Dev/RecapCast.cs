@@ -13,13 +13,20 @@ public sealed partial class RecapCast(string folder)
 {
     public const string Self = "self";
     private const string Player = "0";
+    private const int NobodyInTheMocks = 1_000_000;
+
+    private static readonly IReadOnlySet<string> KindsOfYear = new HashSet<string>
+    {
+        "The Debut", "New Ground", "The Rebuild", "The Holdout", "The Breakthrough", "The Last Dance", "The Climb", "The Comeback",
+        "The Upgrade", "The Grudge Match", "The Marathon", "The Cameo", "The Crossover"
+    };
 
     private readonly Dictionary<Guid, Chart> _charts = new();
     private readonly Lazy<IReadOnlyDictionary<string, string>> _jackets = new(() => JacketsIn(folder));
 
-    public OpenedRecap? Open(string who, string viewer)
+    public OpenedRecap? Open(string who, string viewer, bool isFinal = false)
     {
-        return Seen(who, viewer) is { } seen
+        return Seen(who, viewer) is { } told && told with { IsFinal = isFinal } is { } seen
             ? new OpenedRecap(RecapEditions.Year2026, seen, seen.Deck!, _charts.Values)
             : null;
     }
@@ -29,7 +36,11 @@ public sealed partial class RecapCast(string folder)
         using var cast = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "cast.json")));
         return cast.RootElement.TryGetProperty(who, out var told)
             ? new SeenRecap(IdOf(Player), viewer == Self, PeopleSeenBy(viewer, told),
-                new RecapDeck(Array.Empty<PlainFacts>()) { Cover = CoverOf(told), Goodbye = GoodbyeOf(told) })
+                new RecapDeck(Array.Empty<PlainFacts>())
+                {
+                    Cover = CoverOf(told), Goodbye = GoodbyeOf(told), Year = YearOf(told), Type = TypeOf(told),
+                    Early = EarlyOf(told), Card = CardOf(told)
+                }) { WorkedOutOn = new DateOnly(2027, 1, 14) }
             : null;
     }
 
@@ -55,6 +66,75 @@ public sealed partial class RecapCast(string folder)
                 .GetProperty("v").GetString()!, CultureInfo.InvariantCulture), ChartOf(song)));
     }
 
+    private YearSlide? YearOf(JsonElement told)
+    {
+        if (SlideOf(told, "year") is not { } slide) return null;
+
+        var what = new MockedYear(told.GetProperty("facts").GetProperty("year"), slide.GetProperty("say"), ChartCalled).Read();
+        var name = slide.GetProperty("say").GetProperty("title").GetProperty("k").GetString();
+        return new YearSlide(what, HoldersOf<KindOfYear2026>("year"), told.GetProperty("people").EnumerateObject()
+            .Where(person => person.Name != Player && person.Value.TryGetProperty("year", out var year) && year.GetString() == name)
+            .Select(person => IdOf(person.Name)).ToArray());
+    }
+
+    private TypeSlide? TypeOf(JsonElement told)
+    {
+        if (!told.GetProperty("facts").TryGetProperty("type", out var facts) || !facts.TryGetProperty("type", out var type)
+                                                                              || type.ValueKind == JsonValueKind.Null) return null;
+
+        var habits = (facts.TryGetProperty("behind", out var behind) ? behind.EnumerateArray() : []).Select(habit => new Habit(
+            (BadgeProof)new MockedProofs(ChartCalled).Read(habit.GetProperty("name").GetString()!, habit.GetProperty("say"), MostPeopleAt(habit)),
+            habit.GetProperty("ahead").GetDouble() / 100)).ToArray();
+        var played = SlideOf(told, "type")!.Value.GetProperty("say").GetProperty("lines")[1].GetProperty("a").EnumerateArray()
+            .Select(value => value.TryGetProperty("v", out var number) && number.ValueKind == JsonValueKind.Number ? (int)number.GetDouble() : 0)
+            .ToArray();
+        return new TypeSlide(Named<PlayerType2026>(type.GetString()!), habits,
+            facts.GetProperty("counts").EnumerateObject().ToDictionary(count => Named<PlayerType2026>(count.Name), count => count.Value.GetInt32()),
+            KnownOf(facts)) { WithoutAHabit = habits.Length == 0 ? new WhatTheyPlayed(played[0], played[1], played[2], played[3]) : null };
+    }
+
+    private static EarlySlide? EarlyOf(JsonElement told)
+    {
+        return SlideOf(told, "type") is { } slide && slide.GetProperty("say").GetProperty("lines") is var lines && lines.GetArrayLength() == 1
+            ? new EarlySlide(lines[0].GetProperty("a")[0].GetProperty("v").GetInt32())
+            : null;
+    }
+
+    private CardSlide? CardOf(JsonElement told)
+    {
+        return SlideOf(told, "card") is { } slide
+            ? new CardSlide(slide.GetProperty("say").GetProperty("lines").EnumerateArray().Skip(1)
+                .Where(line => !KindsOfYear.Contains(line.GetProperty("name").GetProperty("k").GetString()!))
+                .Select(line => new MockedProofs(ChartCalled).Read(line.GetProperty("name").GetProperty("k").GetString()!, line)).ToArray())
+            : null;
+    }
+
+    private static Guid[] KnownOf(JsonElement facts)
+    {
+        var named = facts.GetProperty("same").EnumerateArray().Select(person => IdOf(person.GetRawText())).ToArray();
+        return named.Concat(Enumerable.Range(NobodyInTheMocks, facts.GetProperty("known").GetInt32() - named.Length)
+            .Select(id => IdOf($"{id}"))).ToArray();
+    }
+
+    private static double? MostPeopleAt(JsonElement habit)
+    {
+        return habit.GetProperty("bar") is { ValueKind: JsonValueKind.Object } bar && bar.TryGetProperty("most", out var most)
+            ? most.GetDouble()
+            : null;
+    }
+
+    private Dictionary<T, int> HoldersOf<T>(string kind) where T : struct, Enum
+    {
+        using var things = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "things.json")));
+        return things.RootElement.GetProperty("things").EnumerateArray().Where(thing => thing.GetProperty("kind").GetString() == kind)
+            .ToDictionary(thing => Named<T>(thing.GetProperty("name").GetString()!), thing => thing.GetProperty("holders").GetInt32());
+    }
+
+    private static T Named<T>(string name) where T : struct, Enum
+    {
+        return Enum.Parse<T>(name.Replace(" ", string.Empty), true);
+    }
+
     private static JsonElement? SlideOf(JsonElement told, string id)
     {
         return told.GetProperty("slides").EnumerateArray().Select(slide => (JsonElement?)slide)
@@ -74,13 +154,31 @@ public sealed partial class RecapCast(string folder)
 
     private Guid ChartOf(JsonElement chart)
     {
+        return Chart(chart.GetProperty("name").GetString()!, Enum.Parse<ChartType>(chart.GetProperty("type").GetString()!),
+            chart.GetProperty("level").GetInt32());
+    }
+
+    private Guid ChartCalled(string label)
+    {
+        var said = Label().Match(label);
+        return !said.Success ? Chart(label, ChartType.Single, 1)
+            : said.Groups["players"].Success ? Chart(said.Groups["song"].Value, ChartType.CoOp, int.Parse(said.Groups["players"].Value))
+            : Chart(said.Groups["song"].Value, said.Groups["type"].Value switch
+            {
+                "S" => ChartType.Single,
+                "HD" => ChartType.HalfDouble,
+                _ => ChartType.Double
+            }, int.Parse(said.Groups["level"].Value));
+    }
+
+    private Guid Chart(string name, ChartType type, int level)
+    {
         var id = new Guid(_charts.Count + 1, 0, 0, new byte[8]);
-        var name = chart.GetProperty("name").GetString()!;
         var jacket = _jackets.Value.GetValueOrDefault(Bare(name));
-        _charts[id] = new Chart(id, MixEnum.Phoenix2,
+        var mix = type == ChartType.HalfDouble ? MixEnum.Rise : MixEnum.Phoenix2;
+        _charts[id] = new Chart(id, mix,
             new Song(name, SongType.Arcade, jacket == null ? new Uri(string.Empty, UriKind.Relative) : InTheKit($"jackets/{jacket}.jpg"),
-                TimeSpan.Zero, name, null), Enum.Parse<ChartType>(chart.GetProperty("type").GetString()!),
-            DifficultyLevel.From(chart.GetProperty("level").GetInt32()), MixEnum.Phoenix2, null, null);
+                TimeSpan.Zero, name, null), type, DifficultyLevel.From(level), mix, null, null);
         return id;
     }
 
@@ -116,6 +214,9 @@ public sealed partial class RecapCast(string folder)
 
     [GeneratedRegex(@" \(?(?:feat|ft)\.? .*?(?=\)| - |$)\)?", RegexOptions.IgnoreCase, 1_000)]
     private static partial Regex Guests();
+
+    [GeneratedRegex(@"^(?<song>.*?) (?:(?<type>S|HD|D)(?<level>\d{1,2})|Co-?op [×x](?<players>\d))$", RegexOptions.IgnoreCase, 1_000)]
+    private static partial Regex Label();
 
     [GeneratedRegex(" - (short cut|full song|remix) -", RegexOptions.None, 1_000)]
     private static partial Regex KindOfCut();

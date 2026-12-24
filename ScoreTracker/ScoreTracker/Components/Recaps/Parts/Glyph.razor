@@ -1,0 +1,59 @@
+@if (Skin == GlyphSkin.Dark)
+{
+    <GlyphText Letter="@Of.Text" SqueezedTo="_squeezedTo" Fill="var(--black)" />
+}
+else
+{
+    @if (Edge > 0)
+    {
+        <GlyphText Letter="@Of.Text" SqueezedTo="_squeezedTo" Fill="var(--pit)" Stroke="var(--pit)" StrokeWidth="@Invariant($"{Edge * 2:0.0}")" StrokeLineJoin="round" />
+    }
+    <clipPath id="@_id"><GlyphText Letter="@Of.Text" SqueezedTo="_squeezedTo" /></clipPath>
+    <GlyphText Letter="@Of.Text" SqueezedTo="_squeezedTo" Fill="@_metal" />
+    <g clip-path="url(#@_id)" fill="none">
+        <GlyphText Letter="@Of.Text" SqueezedTo="_squeezedTo" Transform="translate(-.8 -.8)" Stroke="@_rim" StrokeWidth="2" Opacity=".8" />
+        <GlyphText Letter="@Of.Text" SqueezedTo="_squeezedTo" Transform="translate(.7 .7)" Stroke="var(--white)" StrokeWidth="1.6" Opacity=".9" />
+        @if (Seams.GetValueOrDefault(Of.Text) is { Face: not null } seam)
+        {
+            <path fill="@_metal" d="@seam.Face" />
+            <path fill="@_rim" opacity=".8" d="@seam.Rim" />
+        }
+    </g>
+}
+
+@code {
+    private static readonly IReadOnlyDictionary<string, (string Face, string Rim)> Seams =
+        new Dictionary<string, (string, string)>
+        {
+            ["Q"] = ("M12-5H29.3L31.9-5.3 29.8-2.3 30.2-.9V.3H29.1L29.85 2.4H17.6L17 .75H15L14.4-1.13H13.4z",
+                "M29.3-4.9 31.9-5.3 29.8-2.3 30.2-.9V.3H29.1L27.94-2.8zM14.3-1.15 15.5-1.05 15.9 .2 15.7 .75H14.9z"),
+            ["ç"] = ("M8.7 -3.5 20.4 -3.5 20.2 -1.7 19.2 -0.2 18.4 1.6 17.3 3.3 8.4 3.3 10.0 -0.3 8.9 -1.1z",
+                "M18.2 -1.0 20.6 -1.6 20.4 0.3 18.5 0.9 17.6 3.6 15.9 3.3 16.7 0.9z"),
+            ["Ç"] = ("M10.2 -3.5 21.9 -3.5 21.7 -1.7 20.7 -0.2 19.9 1.6 18.8 3.3 9.9 3.3 11.5 -0.3 10.4 -1.1z",
+                "M19.7 -1.0 22.1 -1.6 21.9 0.3 20.0 0.9 19.1 3.6 17.4 3.3 18.2 0.9z")
+        };
+
+    private string _id = string.Empty;
+    private string _metal = string.Empty;
+    private string _rim = string.Empty;
+    private double? _squeezedTo;
+
+    [Parameter] [EditorRequired] public TitleLetter Of { get; set; } = null!;
+
+    [Parameter] [EditorRequired] public GlyphSkin Skin { get; set; }
+
+    [Parameter] public double Edge { get; set; }
+
+    protected override void OnInitialized()
+    {
+        _id = Recap.NewId();
+    }
+
+    protected override void OnParametersSet()
+    {
+        _squeezedTo = Of.IsForeign ? Of.Width : null;
+        (_metal, _rim) = Skin == GlyphSkin.Ink
+            ? ("url(#rc-t-ink)", "var(--ink-edge)")
+            : ("url(#rc-t-gold)", "var(--gold-edge)");
+    }
+}
