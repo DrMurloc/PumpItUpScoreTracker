@@ -35,6 +35,13 @@ public static class SupportedCultures
             ["it"] = "it-IT"
         };
 
+    private static readonly IReadOnlySet<string> RegionsReadingMexicosSpanish =
+        new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "419", "AR", "BO", "BR", "BZ", "CL", "CO", "CR", "CU", "DO", "EC", "GT", "HN", "MX", "NI", "PA", "PE",
+            "PR", "PY", "SV", "US", "UY", "VE"
+        };
+
     public static string[] Codes()
     {
         return All.Select(c => c.Code).ToArray();
@@ -49,10 +56,12 @@ public static class SupportedCultures
         var exact = NormalizeOrNull(tag);
         if (exact != null) return exact;
 
-        var separator = tag.IndexOf('-');
-        var primary = separator < 0 ? tag : tag[..separator];
+        var subtags = tag.Split('-');
+        if (string.Equals(subtags[0], "es", StringComparison.OrdinalIgnoreCase)
+            && subtags.Skip(1).Any(RegionsReadingMexicosSpanish.Contains))
+            return "es-MX";
 
-        return PrimaryLanguageDefaults.TryGetValue(primary, out var code) ? code : null;
+        return PrimaryLanguageDefaults.TryGetValue(subtags[0], out var code) ? code : null;
     }
 
     public static bool IsSupported(string? code)
