@@ -3,6 +3,38 @@
   const root = document.documentElement, main = $('#main'), nav = $('#nav'), toc = $('#toc');
   const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+  const { picked, pick } = window.Storybook;
+
+  const press = (what, value) => { pick(what, value); $$(`[data-set-${what}]`).forEach(b => b.setAttribute('aria-pressed', String(b.getAttribute(`data-set-${what}`) === value))); };
+  for (const what of ['mix', 'view']) {
+    const offered = $$(`[data-set-${what}]`).map(b => b.getAttribute(`data-set-${what}`)); press(what, offered.includes(picked[what]) ? picked[what] : offered[0]);
+    document.addEventListener('click', e => { const b = e.target.closest(`[data-set-${what}]`); if (b) press(what, b.getAttribute(`data-set-${what}`)); });
+  }
+
+  const STAGE = '.ex-stage, .duo-stage, [data-stage]', KEEP = 'style, script, svg, code, kbd, textarea, option, [translate=no], .piu-player, .piu-chart .name, .piu-chartrow .name';
+  const ENDS = ['ación', 'mente', 'idades', 'ando', 'ciones', 'amiento'], written = new Map();
+  const longer = text => {
+    let i = text.length;
+    return text.replace(/\p{L}{3,}/gu, word => { if (word.length < 5 && word === word.toUpperCase()) return word; const end = ENDS[i++ % ENDS.length]; return word.length < 4 ? word + end.slice(0, 2) : word.replace(/[aeiouy]$/, '') + end; });
+  };
+  const lengthen = text => {
+    if (written.get(text)?.now === text.data || !text.data.trim() || !text.parentElement?.closest(STAGE) || text.parentElement.closest(KEEP)) return;
+    const was = text.data, now = longer(was); written.set(text, { was, now }); text.data = now;
+  };
+  const lengthenIn = node => { if (node.nodeType === 3) lengthen(node); if (node.nodeType !== 1) return; const walk = document.createTreeWalker(node, NodeFilter.SHOW_TEXT), all = []; while (walk.nextNode()) all.push(walk.currentNode); all.forEach(lengthen); };
+  const arriving = new MutationObserver(all => all.forEach(({ type, target, addedNodes }) => { if (type === 'characterData') lengthen(target); else addedNodes.forEach(lengthenIn); }));
+  const longWords = on => {
+    arriving.disconnect();
+    if (on) { lengthenIn(main); arriving.observe(main, { subtree: true, childList: true, characterData: true }); return; }
+    written.forEach(({ was, now }, text) => { if (text.data === now) text.data = was; }); written.clear();
+  };
+  const hardCases = () => {
+    const on = picked.hard, count = $('#hard-btn b'); count.hidden = !on.size; count.textContent = on.size;
+    $$('[data-hard]').forEach(box => { box.checked = on.has(box.dataset.hard); }); longWords(on.has('long'));
+  };
+  $('#hard').addEventListener('change', () => { pick('hard', new Set($$('[data-hard]:checked').map(box => box.dataset.hard))); hardCases(); });
+  hardCases();
+
   main.addEventListener('click', e => { if (e.target.closest('a[href="#"]')) e.preventDefault(); });
 
   const drawer = open => { root.toggleAttribute('data-nav-open', open); $('#nav-btn').setAttribute('aria-expanded', open); };
@@ -40,7 +72,7 @@
     }
     return out.map(l => l.text).join('\n');
   };
-  $$('.code-pane code').forEach(code => { code.innerHTML = color(code.textContent); });
+  $$('.code:not(.play-code) code').forEach(code => { code.innerHTML = color(code.textContent); });
   document.addEventListener('click', async e => {
     const b = e.target.closest('.ex-bar button');
     if (b) {
@@ -55,6 +87,29 @@
   });
 
   document.addEventListener('click', e => e.target.closest('[data-more]')?.closest('[data-cut]').removeAttribute('data-cut'));
+
+  $$('[data-drawn] [popover]').forEach(box => {
+    const by = $(`[popovertarget="${box.id}"]`); by.removeAttribute('popovertarget'); by.dataset.opened = ''; box.removeAttribute('popover'); box.dataset.inline = '';
+    const scene = by.closest('.pg-scene'); if (!scene) return;
+    const hang = () => {
+      box.style.left = box.style.top = '0'; const o = box.getBoundingClientRect(), at = by.getBoundingClientRect(), room = scene.getBoundingClientRect(), top = at.bottom - room.top + 6;
+      box.style.left = `${Math.max(0, Math.min(at.left - room.left, room.width - o.width))}px`; box.style.top = `${top}px`; scene.style.minHeight = `${top + o.height}px`;
+    };
+    new ResizeObserver(() => requestAnimationFrame(hang)).observe(scene);
+  });
+  const scaled = new ResizeObserver(all => all.forEach(({ target }) => { const page = target.firstElementChild; page.style.scale = target.clientWidth / page.dataset.scaled; }));
+  $$('[data-scaled]').forEach(page => scaled.observe(page.parentElement));
+
+  const pen = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+  const light = colors => {
+    pen.fillStyle = 'black'; pen.fillRect(0, 0, 1, 1); for (const c of colors) { pen.fillStyle = c; pen.fillRect(0, 0, 1, 1); }
+    const [r, g, b] = [...pen.getImageData(0, 0, 1, 1).data].map(v => v / 255 <= .04045 ? v / 255 / 12.92 : ((v / 255 + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b;
+  };
+  const measure = () => $$('[data-contrast]').forEach(out => {
+    const words = out.previousElementSibling, under = []; for (let e = words; e; e = e.parentElement) under.unshift(getComputedStyle(e).backgroundColor);
+    const both = [light(under), light([...under, getComputedStyle(words).color])]; out.textContent = ((Math.max(...both) + .05) / (Math.min(...both) + .05)).toFixed(1);
+  });
+  measure(); new MutationObserver(measure).observe(root, { attributes: true, attributeFilter: ['data-mix'] });
 
   const holdStill = () => {
     const KINDS = [[':hover', 'hover'], [':active', 'active'], [':focus-visible', 'focus'], [':focus-within', 'focus']], out = [];

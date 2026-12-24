@@ -1,0 +1,6 @@
+<LivePlay Name="@Contents.Story.Name" Language="@Reader.Language" @rendermode="RenderMode.InteractiveServer" />
+
+@code {
+    [CascadingParameter]
+    private PageContents Contents { get; set; } = null!;
+}

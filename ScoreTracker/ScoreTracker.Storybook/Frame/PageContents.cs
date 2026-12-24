@@ -6,6 +6,8 @@ public sealed class PageContents(Story story)
 
     public event Action? Changed;
 
+    public Story Story => story;
+
     public IReadOnlyList<PageSection> Sections => _sections;
 
     public PageSection Add(string title)

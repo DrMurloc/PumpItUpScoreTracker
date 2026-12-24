@@ -1,0 +1,49 @@
+<style>
+.pg-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17.5rem),1fr));gap:1.25rem;align-items:start}
+.pg-two>*{min-width:0}
+.pg-two[data-even]{align-items:stretch}
+.pg-pair .duo-stage{align-content:start}
+.pg-pair .piu-panel{width:100%}
+.pg-box{border:1px solid var(--line-strong);border-radius:var(--round-3);padding:.75rem;background:var(--mix-surface-muted);display:grid;gap:.75rem}
+.pg-box .pg-box{background:var(--mix-surface)}
+</style>
+
+<Play />
+
+<Section Title="Waiting, and nothing">
+    <p>The heading is there from the start, so the page keeps its shape.</p>
+    <Example Of="typeof(Examples.Panel.Peers)" NoCode="true" />
+</Section>
+
+<Section Title="A long heading">
+    <Example Of="typeof(Examples.Panel.LongHeading)" Title="Buttons that don’t fit beside it go under it." Phone="true" NoCode="true" />
+</Section>
+
+<Section Title="No box in a box">
+    <Duo Class="pg-pair">
+        <Do Title="A heading and a gap" Note="That’s enough to set two things apart.">
+            <Panel Title="Charts"><div class="piu-stack" data-gap="16"><div class="piu-text">Any song type, every level from 1 to 29. Co-op is out.</div><div class="piu-stack" data-gap="4"><h4 class="piu-h3">Each chart once</h4><div class="piu-text">Play it twice and only your better score counts.</div></div></div></Panel>
+        </Do>
+        <Dont Title="Two lines, two paddings" Note="On a phone the words lose 26 px a side.">
+            <div class="pg-box"><h4 class="piu-h2">Charts</h4><div class="piu-text">Any song type, every level from 1 to 29. Co-op is out.</div><div class="pg-box"><h4 class="piu-h3">Each chart once</h4><div class="piu-text">Play it twice and only your better score counts.</div></div></div>
+        </Dont>
+    </Duo>
+</Section>
+
+@code {
+    internal static readonly Playground Playground = new(typeof(Panel),
+        new("Title") { Start = "October" }, new("Note") { Start = "Best 12 charts count" }, new("Heading", "title", "eyebrow"),
+        new("Body", "words", "loading"), new("Foot") { Start = "true" }, new("Width") { From = 240, To = 620, Start = "420" })
+    {
+        Wide = true,
+        Sets = turned =>
+        [
+            ("Title", turned["Heading"] == "title" ? turned["Title"] : null), ("Eyebrow", turned["Heading"] == "eyebrow" ? turned["Title"] : null),
+            ("Flush", turned["Body"] == "loading"), ("ChildContent", turned["Body"] == "loading" ? typeof(Examples.Panel.Waiting) : typeof(Examples.Panel.Words)),
+            ("Foot", turned.Is("Foot") ? typeof(Examples.Panel.SeeAll) : null)
+        ],
+        Around = (panel, turned) => @<div style="width:@(turned["Width"])px;max-width:100%;margin:auto">@panel</div>
+    };
+
+    internal static readonly RenderFragment Picture = @<Panel Title="October" Note="Best 12 charts count"><p class="piu-text">What you play on them counts at its PUMBILITY, best first.</p></Panel>;
+}

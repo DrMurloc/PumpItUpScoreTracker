@@ -1,0 +1,21 @@
+<ul class="pg-steps">
+    @foreach (var (size, token, goes, note) in Sizes)
+    {
+        <li><span class="bars" style="--pg-g:var(@token)" aria-hidden="true"><i></i><i class="pg-hatch"></i><i></i></span><b>@size</b><span>@goes</span>@if (note != null) {<small>@note</small>}</li>
+    }
+</ul>
+
+@code {
+    private static readonly IReadOnlyList<(int Size, string Token, string Goes, string? Note)> Sizes =
+    [
+        (2, "--space-05", "A name and its note", null),
+        (4, "--space-1", "An icon and its word", null),
+        (6, "--space-15", "A label and its box, and small pictures", null),
+        (8, "--space-2", "Buttons, tags and fields beside each other", "A row’s default"),
+        (12, "--space-3", "Cards, and a heading with what’s under it", "A stack’s and a grid’s default"),
+        (16, "--space-4", "Inside a panel, and the fields of a form", null),
+        (24, "--space-6", "Two columns, and the parts of a page", "A split’s default"),
+        (32, "--space-8", "The groups of a list", null),
+        (48, "--space-12", "Under the last thing on a page", null)
+    ];
+}

@@ -4,6 +4,7 @@
 @using ScoreTracker.Leaderboards.Contracts.Queries
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.Web.Services.HomeDashboard
+@using ScoreTracker.Web.Services.Localization
 @inject IMediator Mediator
 @inject ChartCatalogCache ChartCatalog
 
@@ -20,7 +21,7 @@ else
     {
         <div class="lb-week">
             <span class="lb-week-when">
-                @L["Week of {0}", week.Week.ToString("d MMM")]
+                @L["Leaderboards: Week of {0}", ShortDate.Of(week.Week)]
                 <small>@(week.IsLive ? L["live now"] : L["{0} played", week.Played])</small>
             </span>
             <span class="lb-week-charts">

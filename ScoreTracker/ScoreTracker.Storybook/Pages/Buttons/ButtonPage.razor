@@ -1,3 +1,5 @@
+<Play />
+
 <Section Title="Three kinds">
     <p class="rule">One solid button on a screen: the thing people came to do.</p>
     <Example Of="typeof(Examples.Button.ThreeKinds)" Title="A chart’s dialog. Record is the reason it opened, so it’s the only solid one." Center="true" />
@@ -41,6 +43,7 @@
         <State Label="Off"><Button Kind="Kind.Primary" Disabled="true">Save score</Button></State>
         <State Label="Working"><Button Busy="true">Compare</Button></State>
         <State Label="Off"><Button Disabled="true">Compare</Button></State>
+        <State Label="No connection" Note="a link still works"><span data-offline><Button>Compare</Button></span></State>
     </States>
 </Section>
 
@@ -50,7 +53,7 @@
 </Section>
 
 <Section Title="Off, and why">
-    <p>A button that can’t be pressed says what’s missing, in words anyone can see.</p>
+    <p>A button that can’t be pressed says what’s missing, in words anyone can see. Without a connection the main one says that by itself.</p>
     <Example Of="typeof(Examples.Button.OffAndWhy)" Row="true" />
 </Section>
 
@@ -69,5 +72,16 @@
 </Section>
 
 @code {
+    internal static readonly Playground Playground = new(typeof(Button),
+        new("ChildContent") { Label = "Label", Start = "Record a score" },
+        new("Kind", "primary", "secondary", "quiet"),
+        new("Tone", "none", "danger", "caution"),
+        new("Size", "small", "medium", "large") { Start = "medium" },
+        new("Icon", "none", "add", "edit", "share", "download", "delete", "save") { Start = "add" },
+        new("Count"), new("Busy"), new("Disabled"), new("Block") { Label = "Full width" })
+    {
+        Sets = _ => [("OnClick", new Named("Save"))]
+    };
+
     internal static readonly RenderFragment Picture = @<Actions><Button>Compare</Button><Button Kind="Kind.Primary" Icon="IconName.Add">Record a score</Button></Actions>;
 }

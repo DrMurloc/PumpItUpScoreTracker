@@ -1,0 +1,17 @@
+<div class="pg-inks">
+    @foreach (var (on, name) in new[] { ("ground", "On the page"), ("surface", "On a panel") })
+    {
+        <div data-on="@on">
+            <h3>@name<span>Contrast</span></h3>
+            <ul>
+                <li><span class="piu-text">You passed 3 new charts</span><span data-contrast></span></li>
+                <li><span class="piu-text" data-tone="muted">Last import this morning</span><span data-contrast></span></li>
+                <li><span class="piu-text" data-tone="faint">Not played yet</span><span data-contrast></span></li>
+                <li><span class="piu-text" data-tone="good">Up 55 places</span><span data-contrast></span></li>
+                <li><span class="piu-text" data-tone="info">From the official boards</span><span data-contrast></span></li>
+                <li><span class="piu-text" data-tone="caution">Closes in 38 min</span><span data-contrast></span></li>
+                <li><span class="piu-text" data-tone="danger">Couldn’t save your score</span><span data-contrast></span></li>
+            </ul>
+        </div>
+    }
+</div>

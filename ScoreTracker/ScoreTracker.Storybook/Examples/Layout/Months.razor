@@ -1,0 +1,13 @@
+<div class="piu-rail" data-min="compact" data-gap="8" role="group" aria-label="Months" tabindex="0">
+    @foreach (var month in All)
+    {
+        <button type="button" class="pg-month" aria-current="@(month == _picked ? "true" : null)" @onclick="() => _picked = month"><b>@month.ToString("MMM", CultureInfo.InvariantCulture)</b>@month.Year</button>
+    }
+</div>
+
+@code {
+    private static readonly DateOnly First = new(2023, 7, 1);
+    private static readonly IReadOnlyList<DateOnly> All = Enumerable.Range(0, 40).Select(First.AddMonths).ToArray();
+
+    private DateOnly _picked = new(2026, 8, 1);
+}

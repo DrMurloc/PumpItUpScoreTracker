@@ -1,0 +1,53 @@
+using ScoreTracker.Storybook;
+
+namespace ScoreTracker.Tests.E2E.Storybook;
+
+[Collection("Storybook")]
+[TestCaseOrderer("ScoreTracker.Tests.E2E.Storybook.SelectedPages", "ScoreTracker.Tests.E2E")]
+public sealed class EveryPageTests(EveryPage pages) : IClassFixture<EveryPage>
+{
+    public static TheoryData<string, int, Engine> Openings()
+    {
+        var all = new TheoryData<string, int, Engine>();
+        foreach (var story in Stories.All)
+        foreach (var width in new[] { 1280, 390 })
+        foreach (var engine in Enum.GetValues<Engine>())
+            all.Add(story.Name.Length > 0 ? story.Name : story.Title, width, engine);
+        return all;
+    }
+
+    [Theory]
+    [Trait("Verifies", "LIB-003")]
+    [MemberData(nameof(Openings))]
+    public async Task NothingIsWrongWithAPage(string page, int width, Engine engine)
+    {
+        var opening = new Opening(page, width, engine);
+
+        AssertNothing(opening.ToString(), await pages.WrongWithAsync(opening));
+    }
+
+    [Theory]
+    [InlineData("the hard cases", "Button", "#hard-btn", 1280, Engine.Chrome)]
+    [InlineData("the hard cases", "Button", "#hard-btn", 390, Engine.Safari)]
+    [InlineData("the search", "Button", "#find-btn", 1280, Engine.Chrome)]
+    [InlineData("the search", "Button", "#find-btn", 390, Engine.Safari)]
+    [InlineData("a help box", "HelpTip", ".pg-two figure:last-child .piu-term", 1280, Engine.Chrome)]
+    [InlineData("a help box", "HelpTip", ".pg-two figure:last-child .piu-term", 390, Engine.Safari)]
+    public async Task NothingIsWrongWithABoxOnceItIsOpen(string box, string page, string button, int width, Engine engine)
+    {
+        var opening = new Opening(page, width, engine);
+
+        var wrong = await pages.LookAtAsync(opening, async window =>
+        {
+            await window.Locator(button).ClickAsync();
+            await window.WaitForFunctionAsync("document.querySelector(':modal, :popover-open')");
+        });
+
+        AssertNothing($"{box} on {opening}", wrong);
+    }
+
+    private static void AssertNothing(string about, IReadOnlyList<string> wrong)
+    {
+        Assert.True(wrong.Count == 0, $"{about}:{string.Concat(wrong.Select(each => $"\n  - {each}"))}");
+    }
+}

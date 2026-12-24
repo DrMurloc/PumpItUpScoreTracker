@@ -1,0 +1,10 @@
+:where(.piu-page,.piu-dialog,.piu-float,.piu-toasts,.piu-tip){font:400 1rem/1.5 var(--font-body);letter-spacing:normal;color:var(--mix-ink)}
+:where([class*="piu-"],[class*="piu-"] *){box-sizing:border-box}
+body :is(button,input,select,textarea):where([class*="piu-"],[class*="piu-"] *){margin:0;font-family:inherit;font-size:inherit;line-height:inherit;letter-spacing:inherit}
+body button:where([class*="piu-"],[class*="piu-"] *){appearance:button;color:inherit;border:0;padding:0;position:static;user-select:inherit;vertical-align:baseline;display:inline-block;align-items:normal;justify-content:normal;cursor:pointer}
+body :is(b,strong):where([class*="piu-"] *){font-weight:700}
+body a:where([class*="piu-"],[class*="piu-"] [class]){color:inherit;text-decoration:none}
+body a:where([class*="piu-"] *):where(:not([class])){color:var(--mix-primary);text-decoration:underline}
+body p:where([class*="piu-"] *){margin:1em 0}
+body label:where([class*="piu-"],[class*="piu-"] *){display:inline-block}
+body select.piu-select>button{display:contents}

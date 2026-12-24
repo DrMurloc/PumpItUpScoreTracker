@@ -55,7 +55,7 @@ public sealed class LeaderboardOverviewPageTests : LeaderboardNumbersTestBase
         foreach (var signedIn in new[] { true, false })
         {
             data.Add(signedIn, LeaderboardKind.Pumbility, "PUMBILITY", "Best 50 charts", "/Leaderboards/Rankings");
-            data.Add(signedIn, LeaderboardKind.Completion, "Completion", "Every chart passed", "/Leaderboards/Rankings?b=comp");
+            data.Add(signedIn, LeaderboardKind.Completion, "Leaderboards: Completion", "Every chart passed", "/Leaderboards/Rankings?b=comp");
             data.Add(signedIn, LeaderboardKind.Hardmode, "Hardmode", "Charts few players keep", "/Leaderboards/Rankings?b=hard");
             data.Add(signedIn, LeaderboardKind.CoOp, "CO-OP", "Completion, every co-op", "/Leaderboards/Rankings?b=coop");
             data.Add(signedIn, LeaderboardKind.ChartFirsts, "Chart #1s", "Best score here on a chart", "/Leaderboards/Rankings?b=firsts");
@@ -92,8 +92,8 @@ public sealed class LeaderboardOverviewPageTests : LeaderboardNumbersTestBase
 
         var cut = Open();
 
-        Assert.Equal("Where You Stand", Text(cut.Find("h6")));
-        Assert.Equal(new[] { "Board", "leader", "You", "" }, Texts(cut.Find(".lb-lead-head").Children));
+        Assert.Equal("Leaderboards: Where You Stand", Text(cut.Find("h6")));
+        Assert.Equal(new[] { "Leaderboards: Board", "Leaderboards: leader", "You", "" }, Texts(cut.Find(".lb-lead-head").Children));
         Assert.Equal(new[] { "#1 PlayerOne 19,669", "#1 PlayerTwo 90.3%", "#1 PlayerThree 32,137", "#1 PlayerThree 37,440" },
             cut.FindAll(".lb-lead-top").Select(l => string.Join(' ', Texts(l.Children))));
         Assert.Equal(new[] { "#40 17,828", "Not on it yet", "#27 ▼1 20,375", "#41 ▲4 16,935" },
@@ -113,7 +113,7 @@ public sealed class LeaderboardOverviewPageTests : LeaderboardNumbersTestBase
         var cut = Open();
 
         Assert.Equal("Who Leads", Text(cut.Find("h6")));
-        Assert.Equal(new[] { "Board", "leader", "" }, Texts(cut.Find(".lb-lead-head").Children));
+        Assert.Equal(new[] { "Leaderboards: Board", "Leaderboards: leader", "" }, Texts(cut.Find(".lb-lead-head").Children));
         Assert.Equal("#1 PlayerOne 19,669", string.Join(' ', Texts(cut.Find(".lb-lead-top").Children)));
         Assert.Empty(cut.FindAll(".lb-lead-you"));
         Assert.Equal(2, cut.FindAll(".lb-lead-alone").Count);
@@ -136,7 +136,7 @@ public sealed class LeaderboardOverviewPageTests : LeaderboardNumbersTestBase
 
         Assert.Equal(new[]
         {
-            "▲6 PlayerOne #15 Completion", "▲5 PlayerTwo #51 PUMBILITY", "▲5 PlayerThree #4 Hardmode", "▲4 PlayerFour #37 CO-OP",
+            "▲6 PlayerOne #15 Leaderboards: Completion", "▲5 PlayerTwo #51 PUMBILITY", "▲5 PlayerThree #4 Hardmode", "▲4 PlayerFour #37 CO-OP",
             "▲1 PlayerFifteen #6 Daily Step"
         }, climbs.Select(c => string.Join(' ', Texts(c.Children))));
         Assert.Equal(new[] { "", "is-community", "is-rival", "is-both", "weekly-lb-me" },
@@ -165,7 +165,7 @@ public sealed class LeaderboardOverviewPageTests : LeaderboardNumbersTestBase
         var cut = Open();
 
         var section = cut.Find(".lb-everyone");
-        Assert.Equal(new[] { "Arrows Pressed 159,695,335+", "Time Played 6,606h+", "Plays 217,779+", "Perfect Games 10,752" },
+        Assert.Equal(new[] { "Arrows Pressed 159,695,335+", "Time Played 6,606h+", "Leaderboards: Plays 217,779+", "Perfect Games 10,752" },
             section.QuerySelectorAll(".cmp-tile").Select(t => string.Join(' ', Texts(t.Children))));
         Assert.Equal(("Everyone Together", "By the Numbers →", "/Leaderboards/Numbers"), (Text(section.QuerySelector("h6")!),
             Text(section.QuerySelector("a")!), section.QuerySelector("a")!.GetAttribute("href")));
@@ -186,7 +186,7 @@ public sealed class LeaderboardOverviewPageTests : LeaderboardNumbersTestBase
         var cut = Open(mix, players);
 
         var pages = cut.FindAll(".olb-section-nav a");
-        Assert.Equal(new[] { "Overview", "Rankings", "Weekly & Daily", "By the Numbers", "How It's Counted" }, Texts(pages));
+        Assert.Equal(new[] { "Overview", "Leaderboards: Rankings", "Weekly & Daily", "By the Numbers", "How It's Counted" }, Texts(pages));
         Assert.Equal((Path, "page"), (pages[0].GetAttribute("href"), pages[0].GetAttribute("aria-current")));
         Assert.Equal("Overview", cut.FindComponent<LeaderboardsTabTitle>().Instance.Page);
         Assert.EndsWith($" · {counted}", cut.Find(".olb-subtitle").TextContent);
