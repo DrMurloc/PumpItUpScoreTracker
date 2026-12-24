@@ -138,32 +138,29 @@ public sealed class WipeUserScoresHandlerTests
         }
     }
 
-    [Fact]
+    [Theory]
     [Trait("Verifies", "BEST-013")]
-    public async Task ProgressionStoresAreToldOnlyWhenSomethingOfTheirsWasChosen()
+    [InlineData(ScoreDeletionItems.BestScores)]
+    [InlineData(ScoreDeletionItems.PlayHistory)]
+    [InlineData(ScoreDeletionItems.RatingHistory)]
+    [InlineData(ScoreDeletionItems.Highlights)]
+    [InlineData(ScoreDeletionItems.Milestones)]
+    [InlineData(ScoreDeletionItems.Milestones | ScoreDeletionItems.Highlights)]
+    [InlineData(ScoreDeletionItems.Everything)]
+    public async Task WhicheverItemWasTickedItsDeletionIsToldOncePerMix(ScoreDeletionItems items)
     {
         var (handler, ctx) = Build();
         var userId = Guid.NewGuid();
 
-        await handler.Handle(new WipeUserScoresCommand(userId, new[] { MixEnum.Phoenix },
-            ScoreDeletionItems.Milestones | ScoreDeletionItems.Highlights), CancellationToken.None);
+        await handler.Handle(new WipeUserScoresCommand(userId, BothParallel, items), CancellationToken.None);
 
-        ctx.Bus.Verify(b => b.Publish(It.Is<PlayerScoreDataDeletedEvent>(e =>
-            e.UserId == userId && e.Mix == MixEnum.Phoenix && e.Milestones && e.Highlights &&
-            !e.RatingHistory), It.IsAny<CancellationToken>()), Times.Once);
-    }
-
-    [Fact]
-    [Trait("Verifies", "BEST-013")]
-    public async Task ScoreOnlyWipesDoNotDisturbProgressionStores()
-    {
-        var (handler, ctx) = Build();
-
-        await handler.Handle(new WipeUserScoresCommand(Guid.NewGuid(), BothParallel, ScoreDeletionItems.BestScores),
-            CancellationToken.None);
-
+        foreach (var mix in BothParallel)
+            ctx.Bus.Verify(b => b.Publish(new PlayerScoreDataDeletedEvent(userId, mix,
+                    items.HasFlag(ScoreDeletionItems.BestScores), items.HasFlag(ScoreDeletionItems.PlayHistory),
+                    items.HasFlag(ScoreDeletionItems.RatingHistory), items.HasFlag(ScoreDeletionItems.Highlights),
+                    items.HasFlag(ScoreDeletionItems.Milestones)), It.IsAny<CancellationToken>()), Times.Once);
         ctx.Bus.Verify(b => b.Publish(It.IsAny<PlayerScoreDataDeletedEvent>(), It.IsAny<CancellationToken>()),
-            Times.Never);
+            Times.Exactly(BothParallel.Length));
     }
 
     [Fact]
