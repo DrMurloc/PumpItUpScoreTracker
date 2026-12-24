@@ -1,12 +1,10 @@
+using System.Globalization;
 using System.Text;
-using System.Text.RegularExpressions;
 
 namespace ScoreTracker.Web.Components.Recaps.Words;
 
 public static class TitleFace
 {
-    private const double UnknownLetter = 44;
-
     private static readonly IReadOnlyDictionary<double, string> LettersByWidth = new Dictionary<double, string>
     {
         [14] = " ", [20.4] = "ijlíìîïı", [21.1] = "ł", [21.5] = "'", [22.2] = "IÍÌÎÏİ", [23.8] = "’", [24.3] = ".,:;",
@@ -40,21 +38,10 @@ public static class TitleFace
     private static readonly IReadOnlyDictionary<string, double> Kerning = PairsByKerning
         .SelectMany(k => k.Value.Split(' ').Select(pair => (pair, k.Key))).ToDictionary(k => k.pair, k => k.Key);
 
-    private static readonly (double Width, Regex Letters)[] Guesses =
-    {
-        (80, new Regex("[\uac00-\ud7af]")),
-        (86, new Regex("[\u3040-\u30ff\u3400-\u9fff\uff00-\uffef]")),
-        (50, new Regex("[\u0410-\u042f\u0391-\u03a9]")),
-        (42, new Regex("[\u0430-\u045f\u03b1-\u03c9]")),
-        (0, new Regex(@"\p{M}|[\u200b-\u200f\u00ad]"))
-    };
-
-    private static readonly Regex SquareLetters =
-        new("[\u1100-\u11ff\u2e80-\ua4cf\uac00-\ud7af\uff00-\uffef]", RegexOptions.Compiled);
-
     public static bool IsInSquareLetters(string text)
     {
-        return SquareLetters.IsMatch(text);
+        return text.Any(letter => letter is (>= '\u1100' and <= '\u11ff') or (>= '\u2e80' and <= '\ua4cf')
+            or (>= '\uac00' and <= '\ud7af') or (>= '\uff00' and <= '\uffef'));
     }
 
     public static double WidthOf(string word)
@@ -87,7 +74,20 @@ public static class TitleFace
 
     private static double Guess(Rune letter)
     {
-        var text = letter.ToString();
-        return Guesses.Where(g => g.Letters.IsMatch(text)).Select(g => (double?)g.Width).FirstOrDefault() ?? UnknownLetter;
+        return letter.Value switch
+        {
+            >= '\uac00' and <= '\ud7af' => 80,
+            (>= '\u3040' and <= '\u30ff') or (>= '\u3400' and <= '\u9fff') or (>= '\uff00' and <= '\uffef') => 86,
+            (>= '\u0410' and <= '\u042f') or (>= '\u0391' and <= '\u03a9') => 50,
+            (>= '\u0430' and <= '\u045f') or (>= '\u03b1' and <= '\u03c9') => 42,
+            >= '\u200b' and <= '\u200f' => 0,
+            _ => IsAnAccent(letter) ? 0 : 44
+        };
+    }
+
+    private static bool IsAnAccent(Rune letter)
+    {
+        return Rune.GetUnicodeCategory(letter) is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark
+            or UnicodeCategory.EnclosingMark;
     }
 }

@@ -90,6 +90,7 @@ public sealed class RecapWordsTests : RecapTestBase
         Assert.Equal("Danced with Mr.", words.Say("Danced with {0}.", new Recaps.Contracts.RecapPerson(PlayerOne, "Mr.", null))
             .ToString());
         Assert.Equal("Phoenix.", words.Say("{0}.", MixEnum.Phoenix).ToString());
+        Assert.Equal("Mr.", WordsIn("ja-JP").Say("{0}。", new Recaps.Contracts.RecapPerson(PlayerOne, "Mr.", null)).ToString());
     }
 
     [Fact]

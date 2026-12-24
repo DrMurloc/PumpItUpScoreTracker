@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using ScoreTracker.Recaps.Contracts;
@@ -8,7 +9,7 @@ using ScoreTracker.Web.Components.Recaps;
 
 namespace ScoreTracker.Web.Pages.Dev;
 
-public sealed class RecapCast(string folder)
+public sealed partial class RecapCast(string folder)
 {
     public const string Self = "self";
     private const string Player = "0";
@@ -51,7 +52,7 @@ public sealed class RecapCast(string folder)
         return new GoodbyeSlide(facts.GetProperty("passes").GetInt32(), song.ValueKind == JsonValueKind.Null
             ? null
             : new LastSong(DateOnly.Parse(slide.GetProperty("say").GetProperty("lines")[0].GetProperty("a")[0]
-                .GetProperty("v").GetString()!), ChartOf(song)));
+                .GetProperty("v").GetString()!, CultureInfo.InvariantCulture), ChartOf(song)));
     }
 
     private static JsonElement? SlideOf(JsonElement told, string id)
@@ -109,8 +110,13 @@ public sealed class RecapCast(string folder)
 
     private static string Bare(string song)
     {
-        var name = Regex.Replace(song, @" \(?(?:feat|ft)\.? .*?(?=\)| - |$)\)?", string.Empty, RegexOptions.IgnoreCase);
-        name = Regex.Replace(name.ToLowerInvariant(), " - (short cut|full song|remix) -", "$1");
-        return Regex.Replace(name, "[^a-z0-9\u3040-\uffff]", string.Empty);
+        var name = KindOfCut().Replace(Guests().Replace(song, string.Empty).ToLowerInvariant(), "$1");
+        return string.Concat(name.Where(letter => letter is (>= 'a' and <= 'z') or (>= '0' and <= '9') or >= '\u3040'));
     }
+
+    [GeneratedRegex(@" \(?(?:feat|ft)\.? .*?(?=\)| - |$)\)?", RegexOptions.IgnoreCase, 1_000)]
+    private static partial Regex Guests();
+
+    [GeneratedRegex(" - (short cut|full song|remix) -", RegexOptions.None, 1_000)]
+    private static partial Regex KindOfCut();
 }

@@ -25,8 +25,8 @@ function largest(low, high, tries, fits) {
 function fitBlock(block) {
     block.style.fontSize = '';
     const style = getComputedStyle(block);
-    const biggest = parseFloat(style.fontSize);
-    const room = block.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+    const biggest = Number.parseFloat(style.fontSize);
+    const room = block.clientHeight - Number.parseFloat(style.paddingTop) - Number.parseFloat(style.paddingBottom);
     const fits = size => {
         block.style.fontSize = size + 'px';
         const parts = [...block.children].map(part => part.getBoundingClientRect());
@@ -37,7 +37,7 @@ function fitBlock(block) {
 }
 
 function heightAllowed(title, style) {
-    if (!style.maxHeight.endsWith('%')) return parseFloat(style.maxHeight) || Infinity;
+    if (!style.maxHeight.endsWith('%')) return Number.parseFloat(style.maxHeight) || Infinity;
     title.style.height = '1e5px';
     const height = title.clientHeight;
     title.style.height = '';
@@ -48,11 +48,11 @@ function fitTitle(title) {
     title.style.fontSize = title.style.fontStretch = '';
     const style = getComputedStyle(title);
     const lines = Number(title.dataset.fit);
-    const biggest = parseFloat(style.fontSize);
-    const widest = parseFloat(style.fontStretch);
-    const narrowest = Math.min(widest, parseFloat(style.getPropertyValue('--narrow')) || 62);
-    const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-    const leading = parseFloat(style.lineHeight) / biggest;
+    const biggest = Number.parseFloat(style.fontSize);
+    const widest = Number.parseFloat(style.fontStretch);
+    const narrowest = Math.min(widest, Number.parseFloat(style.getPropertyValue('--narrow')) || 62);
+    const padding = Number.parseFloat(style.paddingTop) + Number.parseFloat(style.paddingBottom);
+    const leading = Number.parseFloat(style.lineHeight) / biggest;
 
     title.style.fontSize = '1px';
     const height = title.clientHeight - padding;
@@ -110,7 +110,7 @@ function land(slide) {
     if (!slide.classList.contains('wait')) return;
     slide.classList.replace('wait', 'in');
     arrive[slide.dataset.s]?.(slide);
-    rest(slide);
+    void rest(slide);
 }
 
 function goTo(index, isJump) {

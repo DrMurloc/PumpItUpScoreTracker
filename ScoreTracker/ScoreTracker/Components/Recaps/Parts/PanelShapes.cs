@@ -55,7 +55,7 @@ public static class PanelShapes
 
     public static IReadOnlyList<Spot> OtherHalf(IReadOnlyList<Spot> half)
     {
-        return half.Select(s => new Spot(s.Y, s.X)).ToArray();
+        return half.Select(s => new Spot(X: s.Y, Y: s.X)).ToArray();
     }
 
     public static IReadOnlyList<Spot> Turned(IEnumerable<Spot> shape, int panel)

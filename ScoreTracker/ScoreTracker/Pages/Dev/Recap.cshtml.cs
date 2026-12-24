@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.StaticFiles;
+using Microsoft.Extensions.FileProviders;
 using ScoreTracker.Web.Components.Recaps;
 
 namespace ScoreTracker.Web.Pages.Dev;
@@ -29,11 +30,10 @@ public sealed class MockedRecapModel(IWebHostEnvironment environment, IConfigura
 
     public IActionResult OnGetPicture(string file)
     {
-        var folder = Path.GetFullPath(configuration[Setting]!) + Path.DirectorySeparatorChar;
-        var path = Path.GetFullPath(Path.Combine(folder, file));
-        return path.StartsWith(folder, StringComparison.OrdinalIgnoreCase) && System.IO.File.Exists(path)
-               && new FileExtensionContentTypeProvider().TryGetContentType(path, out var type)
-            ? PhysicalFile(path, type)
+        using var folder = new PhysicalFileProvider(configuration[Setting]!);
+        var picture = folder.GetFileInfo(file);
+        return picture.Exists && new FileExtensionContentTypeProvider().TryGetContentType(picture.Name, out var type)
+            ? File(picture.CreateReadStream(), type)
             : NotFound();
     }
 }

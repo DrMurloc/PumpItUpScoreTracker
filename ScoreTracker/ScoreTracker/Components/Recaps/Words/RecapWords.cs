@@ -6,24 +6,14 @@ using Chart = ScoreTracker.SharedKernel.Models.Chart;
 
 namespace ScoreTracker.Web.Components.Recaps.Words;
 
-public sealed class RecapWords(CultureInfo language, int year)
+public sealed partial class RecapWords(CultureInfo language, int year)
 {
     public const char LineMayEnd = '\u200b';
     private const char WordMayBreak = '\u00ad';
     private const char StaysTogether = '\u2060';
     private const char SpaceThatHolds = '\u00a0';
     private const string Star = "*";
-
-    private static readonly Regex PlaceOrStar = new(@"(\{\d+\}|\*)", RegexOptions.Compiled);
-    private static readonly Regex MixAndItsNumber = new(@"(Ph\p{L}+) 2(?!\d)", RegexOptions.Compiled);
-    private static readonly Regex CoOpAndItsNumber = new(@"Co-op ×(\d)", RegexOptions.Compiled);
-    private static readonly Regex CoOp = new(@"\b(co)-(op)", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-    private static readonly Regex SpaceBesideAMark = new("(?<=«) | (?=[?!:»])", RegexOptions.Compiled);
-    private static readonly Regex EndOfASentence = new("[.!?。！？][\"”’)」』]*$", RegexOptions.Compiled);
-    private static readonly Regex JapaneseLetterFirst = new("^[\u3040-\u9fff]", RegexOptions.Compiled);
-    private static readonly Regex DayBeforeItsMonth = new(@"^(\S+) (?:(de) )?", RegexOptions.Compiled);
-    private static readonly Regex FirstOfTheMonth = new("^1(?= )", RegexOptions.Compiled);
-    private static readonly Regex Marks = new("[\u200b\u00ad\u2060]", RegexOptions.Compiled);
+    private const int GivesUpAfter = 1_000;
 
     public bool NamesGoWithoutTheTitleFace => IsJapanese || language.TwoLetterISOLanguageName == "ko";
 
@@ -37,7 +27,7 @@ public sealed class RecapWords(CultureInfo language, int year)
     {
         var stretches = new List<SaidStretch> { new(false, new List<SaidPiece>()) };
         SaidPiece? value = null;
-        foreach (var part in PlaceOrStar.Split(text.Replace(WordMayBreak.ToString(), string.Empty)).Where(p => p.Length > 0))
+        foreach (var part in PlaceOrStar().Split(text.Replace(WordMayBreak.ToString(), string.Empty)).Where(p => p.Length > 0))
         {
             if (part == Star)
             {
@@ -71,8 +61,8 @@ public sealed class RecapWords(CultureInfo language, int year)
         return language.TwoLetterISOLanguageName switch
         {
             "ko" => written.Replace(' ', SpaceThatHolds),
-            "fr" => WithItsMonth(FirstOfTheMonth.Replace(written, "1er")),
-            "pt" => WithItsMonth(FirstOfTheMonth.Replace(written, "1º")),
+            "fr" => WithItsMonth(FirstAs("1er", written)),
+            "pt" => WithItsMonth(FirstAs("1º", written)),
             _ => WithItsMonth(written)
         };
     }
@@ -102,15 +92,15 @@ public sealed class RecapWords(CultureInfo language, int year)
     public static string Typeset(string text)
     {
         var typeset = text.Replace('\'', '’');
-        typeset = MixAndItsNumber.Replace(typeset, $"$1{SpaceThatHolds}2");
-        typeset = CoOpAndItsNumber.Replace(typeset, $"Co-op{SpaceThatHolds}×$1");
-        typeset = CoOp.Replace(typeset, $"$1-{StaysTogether}$2");
-        return SpaceBesideAMark.Replace(typeset, SpaceThatHolds.ToString());
+        typeset = MixAndItsNumber().Replace(typeset, $"$1{SpaceThatHolds}2");
+        typeset = CoOpAndItsNumber().Replace(typeset, $"Co-op{SpaceThatHolds}×$1");
+        typeset = CoOp().Replace(typeset, $"$1-{StaysTogether}$2");
+        return SpaceBesideAMark().Replace(typeset, SpaceThatHolds.ToString());
     }
 
     public static string WithoutMarks(string text)
     {
-        return Marks.Replace(text, string.Empty);
+        return string.Concat(text.Where(letter => letter is not (LineMayEnd or WordMayBreak or StaysTogether)));
     }
 
     private SaidPiece Valued(string place, IReadOnlyList<SaidValue> values)
@@ -124,13 +114,39 @@ public sealed class RecapWords(CultureInfo language, int year)
         var typeset = Typeset(text);
         if (value == null) return typeset;
 
-        if (typeset[0] is '.' or '。' && EndOfASentence.IsMatch(value.Text)) typeset = typeset[1..];
-        return IsJapanese && JapaneseLetterFirst.IsMatch(typeset) ? StaysTogether + typeset : typeset;
+        if (typeset[0] is '.' or '。' && EndOfASentence().IsMatch(value.Text)) typeset = typeset[1..];
+        return IsJapanese && typeset is [>= '\u3040' and <= '\u9fff', ..] ? StaysTogether + typeset : typeset;
+    }
+
+    private static string FirstAs(string first, string day)
+    {
+        return day.StartsWith("1 ", StringComparison.Ordinal) ? first + day[1..] : day;
     }
 
     private static string WithItsMonth(string day)
     {
-        return DayBeforeItsMonth.Replace(day,
+        return DayBeforeItsMonth().Replace(day,
             m => m.Groups[1].Value + SpaceThatHolds + (m.Groups[2].Success ? $"de{SpaceThatHolds}" : string.Empty));
     }
+
+    [GeneratedRegex(@"(\{\d+\}|\*)", RegexOptions.None, GivesUpAfter)]
+    private static partial Regex PlaceOrStar();
+
+    [GeneratedRegex(@"(Ph\p{L}+) 2(?!\d)", RegexOptions.None, GivesUpAfter)]
+    private static partial Regex MixAndItsNumber();
+
+    [GeneratedRegex(@"Co-op ×(\d)", RegexOptions.None, GivesUpAfter)]
+    private static partial Regex CoOpAndItsNumber();
+
+    [GeneratedRegex(@"\b(co)-(op)", RegexOptions.IgnoreCase, GivesUpAfter)]
+    private static partial Regex CoOp();
+
+    [GeneratedRegex("(?<=«) | (?=[?!:»])", RegexOptions.None, GivesUpAfter)]
+    private static partial Regex SpaceBesideAMark();
+
+    [GeneratedRegex("[.!?。！？][\"”’)」』]*$", RegexOptions.None, GivesUpAfter)]
+    private static partial Regex EndOfASentence();
+
+    [GeneratedRegex(@"^(\S+) (?:(de) )?", RegexOptions.None, GivesUpAfter)]
+    private static partial Regex DayBeforeItsMonth();
 }

@@ -1,4 +1,3 @@
-@using System.Text.RegularExpressions
 <span class="pic">
     @if (Of.Song.ImagePath.OriginalString.Length > 0)
     {
@@ -27,7 +26,7 @@
     {
         get
         {
-            var words = Regex.Split(RecapWords.LongWordsMayBreak(Name), @"[\s\u00ad]+").Where(w => w.Length > 0)
+            var words = RecapWords.LongWordsMayBreak(Name).Split([' ', '\u00a0', '\u00ad'], StringSplitOptions.RemoveEmptyEntries)
                 .Select(w => TitleFace.WidthOf(w) / 100 + .14).ToArray();
             var size = Biggest;
             while (size > Smallest && !Fits(words, size)) size -= .5;

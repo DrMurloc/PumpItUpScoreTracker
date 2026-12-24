@@ -1,11 +1,12 @@
-@font-face{font-family:BC;font-weight:500;src:url(/fonts/barlow-condensed-500.woff2)}
-@font-face{font-family:BC;font-weight:600;src:url(/fonts/barlow-condensed-600.woff2)}
-@font-face{font-family:BC;font-weight:700;src:url(/fonts/barlow-condensed-700.woff2)}
-@font-face{font-family:Saira;font-style:italic;font-weight:900;font-stretch:50% 118%;src:url(/fonts/saira-900i.woff2)}
-@font-face{font-family:"Recap KO";font-style:italic;font-weight:900;src:url(/fonts/recap-ko.woff2)}
-@font-face{font-family:"Recap JA";font-style:italic;font-weight:900;src:url(/fonts/recap-ja.woff2)}
+@font-face{font-family:BC;font-weight:500;font-display:block;src:url(/fonts/barlow-condensed-500.woff2)}
+@font-face{font-family:BC;font-weight:600;font-display:block;src:url(/fonts/barlow-condensed-600.woff2)}
+@font-face{font-family:BC;font-weight:700;font-display:block;src:url(/fonts/barlow-condensed-700.woff2)}
+@font-face{font-family:Saira;font-style:italic;font-weight:900;font-stretch:50% 118%;font-display:block;src:url(/fonts/saira-900i.woff2)}
+@font-face{font-family:"Recap KO";font-style:italic;font-weight:900;font-display:block;src:url(/fonts/recap-ko.woff2)}
+@font-face{font-family:"Recap JA";font-style:italic;font-weight:900;font-display:block;src:url(/fonts/recap-ja.woff2)}
 
 :root{color-scheme:dark;
+--tall:74rem;--side:3rem;--m:max(0px,calc((100vw - 75rem) / 2));--c:calc(50% + 2.1rem);--screen:max(100dvh,var(--tall));
 --ground:#060D08;--pit:#030604;--well:#0B1710;--quiet:#0F1C15;--panel:#14201A;--tile:#14241B;--tile-hi:#1D3527;--rail:#2A3F33;--line:#35523F;--steel:#3A4F44;--moss:#4C6156;--sage:#7E9387;--mist:#8FA497;
 --dim:#A6BBAE;--soft:#BDD0C3;--ink:#EAF5EC;--white:#fff;
 --acid:#4FE33F;--acid-hi:#8FF083;--acid-pale:#D8FFCF;--acid-lo:#2C9A33;--leaf:#17451F;--leaf-lo:#0F3016;--cloth-hi:#37A053;--cloth:#2F8A47;--cloth-lo:#1C5C2E;--glow:#3F7A54;
@@ -20,11 +21,9 @@
 --T:Saira,"Barlow Condensed",sans-serif;--N:Saira,"Barlow Condensed",sans-serif;--B:BC,"Barlow Condensed","Segoe UI",sans-serif}
 
 html{font-size:max(6.5px,min(calc(100vw / 75),calc(100dvh / 74)))}
-:root{--tall:74rem;--side:3rem;--m:max(0px,calc((100vw - 75rem) / 2));--c:calc(50% + 2.1rem)}
 @media (max-aspect-ratio:3/4){html{font-size:max(7.6px,min(calc(100vw / 39),calc(100dvh / 80)))}:root{--tall:80rem;--side:1.8rem;--m:0px}}
 @media (min-aspect-ratio:5/4){html{font-size:calc(100dvh / 74)}:root{--side:4rem;--m:max(0px,calc((100vw - 140rem) / 2))}}
 @media (min-aspect-ratio:5/4) and (max-height:559px){html{font-size:min(9px,calc(100vw / 96))}}
-:root{--screen:max(100dvh,var(--tall))}
 
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--ground);color:var(--ink);font:600 2.2rem/1.2 var(--B);-webkit-font-smoothing:antialiased;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:none;text-size-adjust:none}

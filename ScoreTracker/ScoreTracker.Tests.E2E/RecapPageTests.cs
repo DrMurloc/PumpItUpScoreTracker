@@ -70,7 +70,7 @@ public sealed class RecapPageTests : IAsyncLifetime
             "[...document.querySelectorAll('.s')].every(s => s.style.contentVisibility === 'visible' && !s.classList.contains('in'))");
     }
 
-    private static async Task HasTheTitleOf(IPage page, IPage openedAnew)
+    private static async Task ExpectTheTitleOf(IPage page, IPage openedAnew)
     {
         const string sizeOfTheTitle = """
             (() => {
@@ -82,7 +82,7 @@ public sealed class RecapPageTests : IAsyncLifetime
             await openedAnew.EvaluateAsync<string>(sizeOfTheTitle));
     }
 
-    private async Task IsOn(string slide)
+    private async Task ExpectSlide(string slide)
     {
         await _page.WaitForFunctionAsync(
             "slide => Math.abs(document.querySelector('.s.' + slide).getBoundingClientRect().top) < 3", slide);
@@ -170,7 +170,7 @@ public sealed class RecapPageTests : IAsyncLifetime
         var recap = await ARecap();
         await Open(recap);
         await _page.Keyboard.PressAsync("End");
-        await IsOn("bye");
+        await ExpectSlide("bye");
 
         await _page.Locator(".bye .np").ClickAsync();
 
@@ -185,18 +185,18 @@ public sealed class RecapPageTests : IAsyncLifetime
         await _page.Mouse.MoveAsync(700, 450);
 
         await _page.Mouse.WheelAsync(0, 100);
-        await IsOn("bye");
+        await ExpectSlide("bye");
         await _page.WaitForTimeoutAsync(200);
         await _page.Mouse.WheelAsync(0, -100);
-        await IsOn("cover");
+        await ExpectSlide("cover");
         await _page.Locator(".step").ClickAsync();
-        await IsOn("bye");
+        await ExpectSlide("bye");
         foreach (var (back, on) in new[] { ("ArrowUp", "ArrowDown"), ("PageUp", "PageDown"), ("ArrowLeft", "ArrowRight"), ("Home", "End"), ("Home", "Space") })
         {
             await _page.Keyboard.PressAsync(back);
-            await IsOn("cover");
+            await ExpectSlide("cover");
             await _page.Keyboard.PressAsync(on);
-            await IsOn("bye");
+            await ExpectSlide("bye");
         }
     }
 
@@ -208,7 +208,7 @@ public sealed class RecapPageTests : IAsyncLifetime
 
         await _page.EvaluateAsync("document.querySelector('.deck').scrollBy({ top: innerHeight * .6, behavior: 'instant' })");
 
-        await IsOn("bye");
+        await ExpectSlide("bye");
     }
 
     [Fact]
@@ -219,14 +219,14 @@ public sealed class RecapPageTests : IAsyncLifetime
         var openedAnew = await _browser.NewPageAsync();
         await Open(recap, 411, 860);
         await _page.Keyboard.PressAsync("ArrowDown");
-        await IsOn("bye");
+        await ExpectSlide("bye");
 
         foreach (var (width, height) in new[] { (750, 740), (844, 390), (390, 844), (984, 970) })
         {
             await OpenIn(openedAnew, recap, width, height);
             await _page.SetViewportSizeAsync(width, height);
-            await HasTheTitleOf(_page, openedAnew);
-            await IsOn("bye");
+            await ExpectTheTitleOf(_page, openedAnew);
+            await ExpectSlide("bye");
         }
     }
 
@@ -240,7 +240,7 @@ public sealed class RecapPageTests : IAsyncLifetime
         await _page.WaitForFunctionAsync(
             "Math.abs(document.querySelector('.s.cover').getBoundingClientRect().bottom - innerHeight) < 3");
         await _page.Keyboard.PressAsync("ArrowDown");
-        await IsOn("bye");
+        await ExpectSlide("bye");
     }
 
     [Theory]
@@ -275,9 +275,9 @@ public sealed class RecapPageTests : IAsyncLifetime
         await _page.Keyboard.PressAsync("ArrowDown");
         await Expect(_page.Locator(".s.bye")).ToHaveClassAsync("s bye");
         await _page.Keyboard.PressAsync("ArrowUp");
-        await IsOn("cover");
+        await ExpectSlide("cover");
         await _page.Keyboard.PressAsync("ArrowDown");
-        await IsOn("bye");
+        await ExpectSlide("bye");
 
         Assert.Equal(0, await _page.EvaluateAsync<int>("document.getAnimations().length"));
     }
@@ -292,7 +292,7 @@ public sealed class RecapPageTests : IAsyncLifetime
         Assert.Equal(0, await _page.EvaluateAsync<int>("document.getAnimations().length"));
         await _page.WaitForFunctionAsync("document.querySelectorAll('.life i').length === 2");
         await _page.Keyboard.PressAsync("ArrowDown");
-        await IsOn("bye");
+        await ExpectSlide("bye");
         Assert.Equal(0, await _page.EvaluateAsync<int>("document.getAnimations().length"));
         Assert.Equal(0, await _page.EvaluateAsync<int>("document.querySelectorAll('.wait, .in').length"));
     }

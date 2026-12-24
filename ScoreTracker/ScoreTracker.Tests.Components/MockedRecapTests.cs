@@ -39,7 +39,7 @@ public sealed class MockedRecapTests : IDisposable
         Directory.Delete(_folder, true);
     }
 
-    private MockedRecapModel In(string environment, string? folder)
+    private static MockedRecapModel In(string environment, string? folder)
     {
         return new MockedRecapModel(Mock.Of<IWebHostEnvironment>(e => e.EnvironmentName == environment),
             new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?> { ["RecapMocks:Folder"] = folder })
@@ -103,7 +103,9 @@ public sealed class MockedRecapTests : IDisposable
     {
         var page = In("Development", _folder);
 
-        Assert.Equal("image/webp", Assert.IsType<PhysicalFileResult>(page.OnGetPicture("faces/12.webp")).ContentType);
+        var face = Assert.IsType<FileStreamResult>(page.OnGetPicture("faces/12.webp"));
+        using (var picture = new StreamReader(face.FileStream)) Assert.Equal("a face", picture.ReadToEnd());
+        Assert.Equal("image/webp", face.ContentType);
         Assert.IsType<NotFoundResult>(page.OnGetPicture("faces/13.webp"));
         File.WriteAllText(_folder + ".webp", "outside");
         try
