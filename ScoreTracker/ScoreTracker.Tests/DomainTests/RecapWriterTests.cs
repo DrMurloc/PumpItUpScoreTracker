@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
+using System.Reflection;
 using System.Text.Json;
 using ScoreTracker.Recaps.Contracts;
 using ScoreTracker.Recaps.Domain;
 using ScoreTracker.Recaps.Domain.Year2026;
 using ScoreTracker.Recaps.Infrastructure;
+using ScoreTracker.Recaps.Infrastructure.Entities;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.Tests.TestData;
@@ -29,8 +32,14 @@ public sealed class RecapWriterTests
 
     private static Recap Write(RecapPlayer player, Everybody everybody, params (Badge2026 Badge, bool IsEarned)[] badges)
     {
+        return Write(player, everybody, new Dictionary<Achievement2026, Deed>(), badges);
+    }
+
+    private static Recap Write(RecapPlayer player, Everybody everybody,
+        IReadOnlyDictionary<Achievement2026, Deed> achievements, params (Badge2026 Badge, bool IsEarned)[] badges)
+    {
         return RecapWriter.Write(player, everybody,
-            badges.ToDictionary(badge => badge.Badge, badge => new MeasuredBadge(.5, badge.IsEarned)));
+            badges.ToDictionary(badge => badge.Badge, badge => new MeasuredBadge(.5, badge.IsEarned)), achievements);
     }
 
     private PlainFacts FactsOf(RecapPlayer player, params RecapPlayer[] others)
@@ -193,10 +202,16 @@ public sealed class RecapWriterTests
             .Played(_s17, Evening, mix: MixEnum.Phoenix).Passed(_s17, null, MixEnum.Phoenix).Build();
 
         var recap = Write(player, Everybody(Others(4, _d23, 900_000).Append(player).ToArray()),
-            (Badge2026.AWildNameAppeared, true));
+            new Dictionary<Achievement2026, Deed>
+            {
+                [Achievement2026.AnyDayNow] = new() { Chart = _s17, Number = 6, Score = 998_100 },
+                [Achievement2026.FullDiscography] = new() { Artist = "Doin", Number = 12, Day = new DateOnly(2026, 8, 9) },
+                [Achievement2026.SpecialSnowflake] = new() { Title = "[DRILL] EXPERT", Number = 5, Of = 710 }
+            }, (Badge2026.AWildNameAppeared, true));
         var shared = new RecapShared(5)
         {
-            BadgeHolders = new Dictionary<Badge2026, int> { [Badge2026.AWildNameAppeared] = 1 }
+            BadgeHolders = new Dictionary<Badge2026, int> { [Badge2026.AWildNameAppeared] = 1 },
+            AchievementHolders = new Dictionary<Achievement2026, int> { [Achievement2026.AnyDayNow] = 1 }
         };
 
         var saved = new[] { RecapJson.Write(recap.Summary), RecapJson.Write(recap.Deck), RecapJson.Write(shared) };
@@ -205,7 +220,60 @@ public sealed class RecapWriterTests
         Assert.All(words, word => Assert.True(Guid.TryParse(word, out _) || Enum.TryParse<MixEnum>(word, out _)
             || Enum.TryParse<Badge2026>(word, out _), $"\"{word}\" is no id"));
         Assert.Contains("\"badges\":[\"AWildNameAppeared\"]", saved[0]);
+        Assert.Contains($"\"achievements\":{{\"AnyDayNow\":{{\"chartId\":\"{_s17.Id}\",\"number\":6,\"score\":998100}},"
+                        + "\"FullDiscography\":{\"number\":12},\"SpecialSnowflake\":{\"number\":5,\"of\":710}}", saved[0]);
         Assert.Contains("\"badgeHolders\":{\"AWildNameAppeared\":1}", saved[2]);
+        Assert.Contains("\"achievementHolders\":{\"AnyDayNow\":1}", saved[2]);
+    }
+
+    [Fact]
+    public void ASummaryWithEveryBadgeAndEveryAchievementFitsItsColumn()
+    {
+        var player = new RecapPlayerBuilder().Passed(_d23).Build();
+
+        var summary = Write(player, Everybody(player),
+            Enum.GetValues<Achievement2026>().ToDictionary(achievement => achievement, AsLongAsItGets),
+            Enum.GetValues<Badge2026>().Select(badge => (badge, true)).ToArray()).Summary;
+
+        var column = typeof(RecapEntity).GetProperty(nameof(RecapEntity.Summary))!
+            .GetCustomAttribute<MaxLengthAttribute>()!.Length;
+        Assert.InRange(RecapJson.Write(summary).Length, 0, column);
+    }
+
+    private Deed AsLongAsItGets(Achievement2026 achievement)
+    {
+        return new Deed
+        {
+            Chart = achievement is Achievement2026.DinnerForEight or Achievement2026.TheFullReportCard
+                or Achievement2026.OneOfOne or Achievement2026.FullDiscography or Achievement2026.Completionist
+                or Achievement2026.YouKnowPumpItUpDoesntDoLampsRight or Achievement2026.ClearlyHasFriends
+                or Achievement2026.FriendshipIsMagic or Achievement2026.TitleHunter
+                or Achievement2026.SeriouslyLeaveSomeTitlesForTheRestOfUs or Achievement2026.SpecialSnowflake
+                or Achievement2026.GrandMashter or Achievement2026.NewShoes or Achievement2026.FullHouse
+                or Achievement2026.NotOnMyWatch or Achievement2026.JustHoldOnToAllFighters
+                ? null
+                : _d23,
+            Number = achievement is Achievement2026.DinnerForEight or Achievement2026.TheFullReportCard
+                or Achievement2026.OneOfOne or Achievement2026.ACoolMillion or Achievement2026.OneSingleGreat
+                or Achievement2026.TacoCat or Achievement2026.HowLowCanYouGo or Achievement2026.BigFeetOrInjuredBack
+                or Achievement2026.Twinsies or Achievement2026.PerfectCouple or Achievement2026.NowYouCanPlayTheGame
+                or Achievement2026.HandHolders or Achievement2026.IPlayed1948D29AndAllIGotWasThisLousyBadge
+                or Achievement2026.OneSmallStep
+                ? null
+                : 9_999,
+            Of = achievement is Achievement2026.WhatsEveryoneComplainingAbout
+                or Achievement2026.TechnicallyNumberOneInTheWorld or Achievement2026.Completionist
+                or Achievement2026.YouKnowPumpItUpDoesntDoLampsRight or Achievement2026.ClearlyHasFriends
+                or Achievement2026.FriendshipIsMagic or Achievement2026.TitleHunter
+                or Achievement2026.SeriouslyLeaveSomeTitlesForTheRestOfUs or Achievement2026.SpecialSnowflake
+                or Achievement2026.GrandMashter
+                ? 9_999
+                : null,
+            Score = achievement is Achievement2026.AnyDayNow or Achievement2026.TacoCat
+                or Achievement2026.HowLowCanYouGo or Achievement2026.BigFeetOrInjuredBack or Achievement2026.Twinsies
+                ? 999_999
+                : null
+        };
     }
 
     private static IEnumerable<string> WordsIn(JsonElement json)

@@ -15,6 +15,8 @@ internal sealed record RecapPlay(
     bool IsNonLifebarBreak,
     JudgementCounts? Judgements)
 {
+    public const int PerfectScore = 1_000_000;
+
     public bool HasJudgments => HasADate && Judgements != null;
 
     public bool IsAStop => IsBroken && IsNonLifebarBreak;
@@ -22,4 +24,6 @@ internal sealed record RecapPlay(
     public bool IsAFail => IsBroken && !IsNonLifebarBreak;
 
     public bool IsALostRun => IsAFail && !IsWalkOff;
+
+    public bool IsAPerfectGame => !IsBroken && Score == PerfectScore;
 }

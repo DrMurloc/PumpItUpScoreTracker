@@ -3,11 +3,14 @@ using Microsoft.Extensions.Caching.Memory;
 using ScoreTracker.Catalog.Domain;
 using ScoreTracker.Catalog.Infrastructure.Entities;
 using ScoreTracker.Data.Persistence;
+using ScoreTracker.Domain.SecondaryPorts;
 
 namespace ScoreTracker.Catalog.Infrastructure;
 
-internal sealed class EFChartSkillMetricRepository : IChartSkillMetricRepository
+internal sealed class EFChartSkillMetricRepository : IChartSkillMetricRepository, IChartSkillReader
 {
+    private const string BracketShare = PiuCenterMetrics.BadgeFractionPrefix + "bracket";
+
     private readonly IMemoryCache _cache;
     private readonly IDbContextFactory<ChartAttemptDbContext> _factory;
 
@@ -90,6 +93,14 @@ internal sealed class EFChartSkillMetricRepository : IChartSkillMetricRepository
         CancellationToken cancellationToken = default)
     {
         return await GetAllMetrics(source, cancellationToken);
+    }
+
+    public async Task<IReadOnlyDictionary<Guid, decimal>> GetBracketShares(CancellationToken cancellationToken = default)
+    {
+        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+        return await database.Set<ChartSkillMetricEntity>()
+            .Where(e => e.Source == PiuCenterMetrics.Source && e.MetricName == BracketShare)
+            .ToDictionaryAsync(e => e.ChartId, e => e.Value, cancellationToken);
     }
 
     private async Task<IReadOnlyDictionary<Guid, IReadOnlyList<ChartSkillMetric>>> GetAllMetrics(string source,

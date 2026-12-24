@@ -178,4 +178,21 @@ public sealed class EFChartSkillMetricRepositoryTests : IAsyncLifetime
         Assert.Equal("top3:twist_over90", Assert.Single(byChart[second]).MetricName);
         Assert.DoesNotContain(foreign, byChart.Keys);
     }
+
+    [Fact]
+    [Trait("Verifies", "Y26FEAT-008")]
+    public async Task TheShareOfAChartThatIsBracketsIsPiuCentersAndNoOtherBadges()
+    {
+        var wall = await _seed.SeedChartAsync();
+        var twisty = await _seed.SeedChartAsync();
+        var repository = BuildRepository();
+        await repository.ReplaceChartMetrics(wall, PiuCenterMetrics.Source,
+            new[] { Metric(wall, "badge_fraction:bracket", 0.7143m), Metric(wall, "badge_fraction:bracket_run", 0.9m) });
+        await repository.ReplaceChartMetrics(twisty, PiuCenterMetrics.Source,
+            new[] { Metric(twisty, "badge_fraction:twist_90", 1m) });
+        await repository.ReplaceChartMetrics(twisty, OtherSource,
+            new[] { Metric(twisty, "badge_fraction:bracket", 1m) });
+
+        Assert.Equal(new Dictionary<Guid, decimal> { [wall] = 0.7143m }, await repository.GetBracketShares());
+    }
 }

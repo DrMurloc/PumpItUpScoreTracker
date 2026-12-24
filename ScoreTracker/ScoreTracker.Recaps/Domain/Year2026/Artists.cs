@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Recaps.Domain.Year2026;
@@ -11,6 +12,17 @@ internal sealed partial class Artists
 
     public static readonly Artists OfSteps = new("step-artist-aliases.csv");
 
+    private static readonly Name NoCredit = "Unknown";
+
+    private static readonly IReadOnlyDictionary<Name, Name> CreditsTheCatalogLacks = new Dictionary<Name, Name>
+    {
+        ["Destr0yer"] = "sakuzyo",
+        ["Le Nozze di Figaro ~Celebrazione Remix~"] = "Sr. Lan Belmont",
+        ["Lucid Dream"] = "Cosmograph",
+        ["PRiMA MATERiA"] = "xi",
+        ["Solfeggietto"] = "Fiverwater"
+    };
+
     private readonly ILookup<Name, Name?> _aliases;
 
     private Artists(string file)
@@ -20,6 +32,13 @@ internal sealed partial class Artists
         _aliases = reader.ReadToEnd().Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
             .Skip(1).Select(line => line.Split(','))
             .ToLookup(row => Name.From(row[0]), row => row[1].Length == 0 ? null : (Name?)Name.From(row[1]));
+    }
+
+    public static IReadOnlyList<Name> WhoMade(Song song)
+    {
+        return OfSongs.Credited(song.Artist == NoCredit && CreditsTheCatalogLacks.TryGetValue(song.Name, out var artist)
+            ? artist
+            : song.Artist);
     }
 
     public IReadOnlyList<Name> Credited(Name credit)

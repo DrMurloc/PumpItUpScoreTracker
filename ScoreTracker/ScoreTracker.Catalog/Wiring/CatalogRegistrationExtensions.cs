@@ -15,6 +15,7 @@ public static class CatalogRegistrationExtensions
         services.AddTransient<IChartRepository, EFChartRepository>();
         services.AddTransient<IExternalChartAliasRepository, EFExternalChartAliasRepository>();
         services.AddTransient<IChartSkillMetricRepository, EFChartSkillMetricRepository>();
+        services.AddTransient<IChartSkillReader, EFChartSkillMetricRepository>();
         services.AddTransient<IChartFolderBaselineRepository, EFChartFolderBaselineRepository>();
         services.AddTransient<IArchivedSkillTagRepository, EFArchivedSkillTagRepository>();
         services.AddTransient<IChartStepChartRepository, EFChartStepChartRepository>();
