@@ -14,6 +14,21 @@ internal static partial class ChartKinds
         return chart.Type is ChartType.Single or ChartType.Double;
     }
 
+    public static bool IsACoOpForTwo(this Chart chart)
+    {
+        return chart is { Type: ChartType.CoOp, PlayerCount: 2 };
+    }
+
+    public static Folder Folder(this Chart chart)
+    {
+        return new Folder(chart.Type, chart.Level);
+    }
+
+    public static string FullName(this Chart chart)
+    {
+        return $"{chart.Song.Name} {chart.DifficultyString}";
+    }
+
     public static Name WithoutItsCut(this Song song)
     {
         return TheCut().Replace(song.Name, string.Empty);

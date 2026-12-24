@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using ScoreTracker.Domain.Events;
 using ScoreTracker.Domain.Models;
+using ScoreTracker.Domain.Models.Titles.Phoenix2;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Recaps.Application;
@@ -44,9 +45,13 @@ public sealed class RebuildRecapsTests
     private readonly PurgedAccounts _purged = new();
     private readonly HashSet<Guid> _removed = new();
     private readonly Dictionary<Guid, Name?> _countries = new();
+    private readonly Mock<ITitleRepository> _titles = new();
+    private readonly List<TitleAchievedRecord> _titlesHeld = new();
+    private readonly Mock<IChartSkillReader> _skills = new();
     private readonly RecapSaga _saga;
 
     private Chart _chart = new ChartBuilder().WithLevel(21).Build();
+    private decimal _brackets;
     private RecapShared? _shared;
 
     public RebuildRecapsTests()
@@ -112,8 +117,12 @@ public sealed class RebuildRecapsTests
                 .ToArray());
         users.Setup(u => u.GetUiSetting(It.IsAny<string>(), null, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Dictionary<Guid, string>());
+        _titles.Setup(t => t.GetUsersWithTitles(MixEnum.Phoenix2, It.IsAny<IEnumerable<Name>>(),
+            It.IsAny<CancellationToken>())).ReturnsAsync(() => _titlesHeld);
+        _skills.Setup(s => s.GetBracketShares(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() => new Dictionary<Guid, decimal> { [_chart.Id] = _brackets });
         return new EverybodyReader(_scores.Object, _charts.Object, boards.Object, challenges.Object,
-            communities.Object, hardmode.Object, ratings.Object, users.Object, _purged);
+            communities.Object, hardmode.Object, ratings.Object, _titles.Object, _skills.Object, users.Object, _purged);
     }
 
     private static async IAsyncEnumerable<T> Streamed<T>(IEnumerable<T> rows, Task? isReady = null)
@@ -265,6 +274,17 @@ public sealed class RebuildRecapsTests
         VerifyOnlyPlayerTwoIsWorkedOutAndPlayerOneKeepsTheirs();
     }
 
+    [Fact]
+    [Trait("Verifies", "DECK-007")]
+    public async Task AchievementsThatCantBeWorkedOutStopNobodyElses()
+    {
+        _records.Add(new KeptRecord(PlayerOne, MixEnum.Phoenix2, _chart.Id, 1_000_001, null, false, Played));
+
+        await WorkEverybodyOut();
+
+        VerifyOnlyPlayerTwoIsWorkedOutAndPlayerOneKeepsTheirs();
+    }
+
     private void VerifyOnlyPlayerTwoIsWorkedOutAndPlayerOneKeepsTheirs()
     {
         Assert.Equal(PlayerTwo, Assert.Single(_saved.Keys));
@@ -399,7 +419,7 @@ public sealed class RebuildRecapsTests
     public async Task ASecondAccountGetsARecapOfItsOwnAndIsCountedInNobodyElses()
     {
         var second = Guid.NewGuid();
-        for (var i = 0; i < 5; i++)
+        for (var i = 0; i < 10; i++)
             foreach (var userId in new[] { PlayerOne, second })
                 _plays.Add(new PlayBuilder().By(userId).On(_chart).Judged().At(Played.AddDays(7).AddMinutes(4 * i)));
         _plays.Add(new PlayBuilder().By(PlayerTwo).On(_chart).Scoring(990_000).At(Played.AddDays(8)));
@@ -429,5 +449,65 @@ public sealed class RebuildRecapsTests
         Assert.Empty(_saved[PlayerTwo].Recap.Summary.Badges);
         Assert.Equal(1, _shared!.BadgeHolders[Badge2026.WhatsTheOtherPadFor]);
         Assert.Equal(0, _shared.BadgeHolders[Badge2026.IPaidForTheWholeStage]);
+    }
+    [Fact]
+    [Trait("Verifies", "Y26FEAT-001")]
+    [Trait("Verifies", "DECK-010")]
+    public async Task WhoHoldsAnAchievementIsSavedWithWhatTheyDidAndCountedAndASecondAccountIsNot()
+    {
+        var second = Guid.NewGuid();
+        for (var i = 0; i < 11; i++)
+            foreach (var userId in new[] { PlayerOne, second })
+                _plays.Add(new PlayBuilder().By(userId).On(_chart).Scoring(i < 10 ? 950_000 : 1_000_000).Judged()
+                    .At(Played.AddDays(7).AddMinutes(4 * i)));
+
+        await WorkEverybodyOut();
+
+        var million = new Achieved(_chart.Id, null, null, null);
+        Assert.Equal(million, _saved[PlayerOne].Recap.Summary.Achievements[Achievement2026.ACoolMillion]);
+        Assert.Equal(million, _saved[second].Recap.Summary.Achievements[Achievement2026.ACoolMillion]);
+        Assert.DoesNotContain(Achievement2026.PerfectCouple, _saved[PlayerOne].Recap.Summary.Achievements.Keys);
+        Assert.Empty(_saved[PlayerTwo].Recap.Summary.Achievements);
+        Assert.Equal(1, _shared!.AchievementHolders[Achievement2026.ACoolMillion]);
+        Assert.Equal(0, _shared.AchievementHolders[Achievement2026.TacoCat]);
+    }
+
+    [Fact]
+    [Trait("Verifies", "Y26FEAT-007")]
+    [Trait("Verifies", "Y26FEAT-008")]
+    public async Task TitlesAndTheChartsPiuCenterCallsBracketsAreReadForThem()
+    {
+        var titles = Phoenix2TitleList.BuildList().Select(title => title.Name).ToArray();
+        _titlesHeld.AddRange(titles.Take(68).Select(title => new TitleAchievedRecord(PlayerOne, title, ParagonLevel.None)));
+        _brackets = .75m;
+        _plays.Add(new PlayBuilder().By(PlayerOne).On(_chart).Scoring(995_400).At(Played.AddDays(1)));
+
+        await WorkEverybodyOut();
+
+        var achieved = _saved[PlayerOne].Recap.Summary.Achievements;
+        Assert.Equal(new Achieved(null, 68, 272, null), achieved[Achievement2026.TitleHunter]);
+        Assert.Equal(new Achieved(_chart.Id, null, null, 995_400), achieved[Achievement2026.BigFeetOrInjuredBack]);
+        _titles.Verify(t => t.GetUsersWithTitles(MixEnum.Phoenix2,
+            It.Is<IEnumerable<Name>>(asked => asked.ToHashSet().SetEquals(titles)), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Theory]
+    [Trait("Verifies", "Y26FEAT-012")]
+    [InlineData(28, true)]
+    [InlineData(27, false)]
+    public async Task ADayAloneIsSettledFourWeeksBeforeTheRun(int daysAgo, bool isHeld)
+    {
+        var alone = DateOnly.FromDateTime(December.UtcDateTime).AddDays(-daysAgo);
+        var others = Guid.NewGuid();
+        foreach (var userId in new[] { PlayerOne, PlayerTwo, others }) _countries[userId] = "Peru";
+        _plays.Clear();
+        for (var day = -9; day <= 9; day++)
+            _plays.Add(new PlayBuilder().By(day == 0 ? PlayerOne : PlayerTwo).On(_chart)
+                .At(new DateTimeOffset(alone.AddDays(day), new TimeOnly(19, 0), TimeSpan.Zero).ToOffset(TimeSpan.FromHours(9))));
+        _plays.Add(new PlayBuilder().By(others).On(_chart).At(Played));
+
+        await WorkEverybodyOut();
+
+        Assert.Equal(isHeld, _saved[PlayerOne].Recap.Summary.Achievements.ContainsKey(Achievement2026.NotOnMyWatch));
     }
 }

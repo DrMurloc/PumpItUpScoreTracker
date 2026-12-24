@@ -118,13 +118,15 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
         await _recaps.SaveShared("2026", Monday, new RecapShared(1_146), CancellationToken.None);
         await _recaps.SaveShared("2026", Tuesday, new RecapShared(1_147)
         {
-            BadgeHolders = new Dictionary<Badge2026, int> { [Badge2026.PumpMashter] = 49 }
+            BadgeHolders = new Dictionary<Badge2026, int> { [Badge2026.PumpMashter] = 49 },
+            AchievementHolders = new Dictionary<Achievement2026, int> { [Achievement2026.TacoCat] = 152 }
         }, CancellationToken.None);
         await _recaps.SaveShared("2026", Monday, new RecapShared(3), CancellationToken.None);
 
         await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
         var row = Assert.Single(await database.Set<RecapEditionEntity>().ToArrayAsync());
-        Assert.Equal(("2026", "{\"players\":1147,\"badgeHolders\":{\"PumpMashter\":49}}", Tuesday),
+        Assert.Equal(("2026",
+                "{\"players\":1147,\"badgeHolders\":{\"PumpMashter\":49},\"achievementHolders\":{\"TacoCat\":152}}", Tuesday),
             (row.Edition, row.Shared, row.WorkedOutAt));
     }
 

@@ -36,5 +36,10 @@ public sealed record ScoreJournalEntry(
 
     public bool HasADate => Source.StartsWith(PlaysApiSourcePrefix, StringComparison.Ordinal)
         ? Source != SongListSource
-        : Source == OfficialImportSource && OccurredAt.Offset == OfficialSiteOffset;
+        : Source == OfficialImportSource && IsOnTheOfficialSitesClock(OccurredAt);
+
+    public static bool IsOnTheOfficialSitesClock(DateTimeOffset moment)
+    {
+        return moment.Offset == OfficialSiteOffset;
+    }
 }

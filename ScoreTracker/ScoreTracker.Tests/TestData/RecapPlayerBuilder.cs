@@ -17,6 +17,7 @@ internal sealed class RecapPlayerBuilder
     private readonly Dictionary<MixEnum, List<RecapPlay>> _plays = new();
     private readonly List<DateTimeOffset> _imports = new();
     private readonly List<DayEntry> _dailySteps = new();
+    private readonly List<Name> _titles = new();
     private Guid _id = Guid.NewGuid();
     private Guid? _secondAccountOf;
     private PlayerStatsRecord? _ratings;
@@ -30,6 +31,8 @@ internal sealed class RecapPlayerBuilder
     public RecapPlayerBuilder From(Name country) { _country = country; return this; }
 
     public RecapPlayerBuilder ShowingHardmode() { _showsHardmode = true; return this; }
+
+    public RecapPlayerBuilder Holding(IEnumerable<Name> titles) { _titles.AddRange(titles); return this; }
 
     public RecapPlayerBuilder AtLevel(double level)
     {
@@ -59,11 +62,17 @@ internal sealed class RecapPlayerBuilder
         return this;
     }
 
-    public RecapPlayerBuilder Passed(Chart chart, int? best = 950_000, MixEnum mix = MixEnum.Phoenix2)
+    public RecapPlayerBuilder Passed(Chart chart, int? best = 950_000, MixEnum mix = MixEnum.Phoenix2,
+        PhoenixPlate? plate = null)
     {
         if (!_passed.TryGetValue(mix, out var passed)) _passed[mix] = passed = new Dictionary<Guid, PassedChart>();
-        passed[chart.Id] = new PassedChart(chart, best, null);
+        passed[chart.Id] = new PassedChart(chart, best, plate);
         return this;
+    }
+
+    public RecapPlayerBuilder Passed(IEnumerable<Chart> charts, int? best = 950_000)
+    {
+        return charts.Aggregate(this, (builder, chart) => builder.Passed(chart, best));
     }
 
     public RecapPlayerBuilder Placed(Chart chart, int place, int names = 300, int namesInFirst = 1,
@@ -82,7 +91,7 @@ internal sealed class RecapPlayerBuilder
                 Array.Empty<KeptRecord>(), new Dictionary<Guid, int?>(), true),
             null, _imports,
             _places.ToDictionary(mix => mix.Key, mix => (IReadOnlyList<AccountPlacement>)mix.Value),
-            _dailySteps, _ratings, _country, _showsHardmode);
+            _dailySteps, _ratings, _country, _showsHardmode, _titles);
     }
 
     public static implicit operator RecapPlayer(RecapPlayerBuilder b) => b.Build();

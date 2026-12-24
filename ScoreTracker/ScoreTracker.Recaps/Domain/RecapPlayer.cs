@@ -15,7 +15,8 @@ internal sealed record RecapPlayer(
     IReadOnlyList<DayEntry> DailySteps,
     PlayerStatsRecord? Ratings,
     Name? Country,
-    bool ShowsHardmode)
+    bool ShowsHardmode,
+    IReadOnlyList<Name> Titles)
 {
     public bool IsSecondAccount => SecondAccountOf != null;
 }

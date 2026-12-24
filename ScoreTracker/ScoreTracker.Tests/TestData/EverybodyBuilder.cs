@@ -10,7 +10,9 @@ namespace ScoreTracker.Tests.TestData;
 
 internal sealed class EverybodyBuilder
 {
+    private readonly Dictionary<Guid, decimal> _brackets = new();
     private readonly List<Chart> _charts = new();
+    private readonly List<PlayerMadeCommunity> _communities = new();
     private readonly HashSet<Guid> _hardmodeCharts = new();
     private readonly List<RecapPlayer> _players = new();
     private readonly Dictionary<Guid, double> _popularity = new();
@@ -43,6 +45,19 @@ internal sealed class EverybodyBuilder
         return this;
     }
 
+    public EverybodyBuilder WithBrackets(Chart chart, decimal share)
+    {
+        _charts.Add(chart);
+        _brackets[chart.Id] = share;
+        return this;
+    }
+
+    public EverybodyBuilder WithACommunityOf(params RecapPlayer[] members)
+    {
+        _communities.Add(new PlayerMadeCommunity(Guid.NewGuid(), members.Select(member => member.Id).ToArray()));
+        return this;
+    }
+
     public Everybody Build()
     {
         var charts = _charts.Concat(_players.SelectMany(player => player.Scores.Mixes.Values)
@@ -54,6 +69,6 @@ internal sealed class EverybodyBuilder
             mixes.ToDictionary(mix => mix, _ => (IReadOnlyDictionary<Guid, Chart>)charts),
             mixes.ToDictionary(mix => mix, mix => new BestPasses(_players.Where(player => !player.IsSecondAccount)
                 .Select(player => player.Scores.Mixes.GetValueOrDefault(mix)).OfType<PlayerOnMix>())),
-            Array.Empty<PlayerMadeCommunity>(), _popularity, _hardmodeCharts, _weeklyCharts);
+            _communities, _popularity, _hardmodeCharts, _weeklyCharts, _brackets);
     }
 }
