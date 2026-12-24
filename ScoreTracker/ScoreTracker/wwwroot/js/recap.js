@@ -219,7 +219,7 @@ document.addEventListener('click', e => {
     else if ('share' in pressed.dataset) void share(pressed);
     else if ('go' in pressed.dataset) goTo(at + 1);
     else if (templateOf(pressed.dataset.sheet)) {
-        history.pushState({ sheets: [...wantedSheets(), pressed.dataset.sheet] }, '');
+        history.pushState({ sheets: [...wantedSheets(), pressed.dataset.sheet], from: slides[at].dataset.s }, '');
         show(pressed.dataset.sheet);
     }
 });
@@ -291,5 +291,7 @@ observe('-49.5%', slide => {
     if (!turning) land(slide);
 });
 slides.filter(slide => slide.classList.contains('in')).forEach(rest);
+const cameFrom = slides.findIndex(slide => slide.dataset.s === history.state?.from);
+if (cameFrom > 0) goTo(cameFrom, true);
 openTheWantedSheets();
 prepareTheRest();
