@@ -46,17 +46,10 @@ internal interface IScoreJournalRepository
     Task<IReadOnlyList<ScoreJournalEntry>> GetPlaysInWindow(Guid userId, MixEnum mix, DateTimeOffset from,
         DateTimeOffset to, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<ScoreJournalEntry>> GetJudgedEntries(Guid userId, MixEnum mix,
-        CancellationToken cancellationToken);
-
     Task<IReadOnlyList<ScoreJournalEntry>> GetJudgedStageBreaks(Guid userId, MixEnum mix,
         CancellationToken cancellationToken);
 
     Task<ChartStageBreaksRead> GetChartStageBreaks(MixEnum mix, Guid chartId,
-        CancellationToken cancellationToken);
-
-    Task SetMaxCombos(Guid userId, MixEnum mix,
-        IReadOnlyList<(Guid ChartId, DateTimeOffset OccurredAt, int? MaxCombo)> combos,
         CancellationToken cancellationToken);
 
     Task SetStageBreakCauses(Guid userId, MixEnum mix,

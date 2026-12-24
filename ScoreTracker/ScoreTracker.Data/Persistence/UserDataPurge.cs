@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using System.Diagnostics;
 using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 
@@ -27,10 +26,8 @@ public static class UserDataPurge
             int deleted;
             do
             {
-                var started = Stopwatch.GetTimestamp();
-                deleted = await (Task<int>)bound.Invoke(null,
-                    new object[] { database, column, userId, cancellationToken })!;
-                await Task.Delay(Stopwatch.GetElapsedTime(started), cancellationToken);
+                deleted = await SmallPieces.ThenRest(() => (Task<int>)bound.Invoke(null,
+                    new object[] { database, column, userId, cancellationToken })!, cancellationToken);
             } while (deleted == RowsAtOnce);
         }
     }

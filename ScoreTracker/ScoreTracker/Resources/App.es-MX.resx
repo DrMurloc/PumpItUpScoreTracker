@@ -3721,6 +3721,9 @@
   <data name="filled in from {0}" xml:space="preserve">
     <value>llenado desde {0}</value>
   </data>
+  <data name="Filling in the max combos that are missing. Nothing is announced." xml:space="preserve">
+    <value>Completando los combos máximos que faltan. No se anuncia nada.</value>
+  </data>
   <data name="Filter" xml:space="preserve">
     <value>Filtrar</value>
   </data>
@@ -8823,9 +8826,6 @@
   </data>
   <data name="Re-running step-chart enrichment from the archived corpus." xml:space="preserve">
 	  <value>Reejecutando el análisis de secuencias desde el corpus archivado.</value>
-  </data>
-  <data name="Re-solving max combos from every judged score. Nothing is announced." xml:space="preserve">
-    <value>Recalculando los combos máximos de cada score con juicios. No se anuncia nada.</value>
   </data>
   <data name="Re-solving what ended every judged stage break. Nothing is announced." xml:space="preserve">
     <value>Recalculando qué terminó cada Stage Break con juicios. No se anuncia nada.</value>

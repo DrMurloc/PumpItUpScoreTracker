@@ -173,20 +173,11 @@ internal sealed class EFPhoenixRecordsRepository : IPhoenixRecordRepository,
     {
         if (userIds.Count == 0) return Array.Empty<(Guid, RecordedPhoenixScore)>();
 
-        var mixId = MixIds.For(mix);
         var ghosts = await GhostCharts(mix, cancellationToken);
-        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        return (await Records(database, season)
-                .Where(pba => pba.MixId == mixId
-                              && userIds.Contains(pba.UserId)
-                              && !pba.IsBroken
-                              && pba.Score != null
-                              && (pba.Source == null || pba.Source == ScoreJournalEntry.OfficialImportSource))
-                .Select(pba => new
-                {
-                    pba.UserId, pba.ChartId, pba.Score, pba.Plate, pba.IsBroken, pba.RecordedDate, pba.Source
-                })
-                .ToArrayAsync(cancellationToken))
+        return (await ReadVerified(mix, userIds, season, verified => verified.Select(pba => new
+            {
+                pba.UserId, pba.ChartId, pba.Score, pba.Plate, pba.IsBroken, pba.RecordedDate, pba.Source
+            }), cancellationToken))
             .Where(pba => !ghosts.Contains(pba.ChartId))
             .Select(pba => (pba.UserId, new RecordedPhoenixScore(pba.ChartId, pba.Score,
                 PhoenixPlateHelperMethods.TryParse(pba.Plate), pba.IsBroken, pba.RecordedDate, pba.Source)))
@@ -200,20 +191,34 @@ internal sealed class EFPhoenixRecordsRepository : IPhoenixRecordRepository,
     }
 
     async Task<IReadOnlyList<(Guid UserId, DateTimeOffset LastRecordedAt)>> IScoreReader.GetVerifiedRecordActivity(
-        MixEnum mix, CancellationToken cancellationToken)
+        MixEnum mix, IReadOnlyCollection<Guid> userIds, CancellationToken cancellationToken)
     {
-        var mixId = MixIds.For(mix);
-        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        return (await database.Set<PhoenixRecordEntity>()
-                .Where(pba => pba.MixId == mixId
-                              && !pba.IsBroken
-                              && pba.Score != null
-                              && (pba.Source == null || pba.Source == ScoreJournalEntry.OfficialImportSource))
+        return (await ReadVerified(mix, userIds, SeasonId.AllTime, verified => verified
                 .GroupBy(pba => pba.UserId)
-                .Select(g => new { UserId = g.Key, Last = g.Max(pba => pba.RecordedDate) })
-                .ToArrayAsync(cancellationToken))
+                .Select(g => new { UserId = g.Key, Last = g.Max(pba => pba.RecordedDate) }), cancellationToken))
             .Select(x => (x.UserId, x.Last))
             .ToArray();
+    }
+
+    private async Task<IReadOnlyList<T>> ReadVerified<T>(MixEnum mix, IReadOnlyCollection<Guid> userIds,
+        SeasonId season, Func<IQueryable<PhoenixRecordEntity>, IQueryable<T>> read,
+        CancellationToken cancellationToken)
+    {
+        var mixId = MixIds.For(mix);
+        var rows = new List<T>();
+        foreach (var userId in userIds)
+            rows.AddRange(await SmallPieces.ThenRest(async () =>
+            {
+                await using var database = await _factory.CreateDbContextAsync(cancellationToken);
+                return await read(Records(database, season)
+                        .Where(pba => pba.MixId == mixId
+                                      && pba.UserId == userId
+                                      && !pba.IsBroken
+                                      && pba.Score != null
+                                      && (pba.Source == null || pba.Source == ScoreJournalEntry.OfficialImportSource)))
+                    .ToArrayAsync(cancellationToken);
+            }, cancellationToken));
+        return rows;
     }
 
     Task<IEnumerable<ChartScoreAggregate>> IScoreReader.GetChartScoreAggregates(MixEnum mix,
@@ -964,37 +969,6 @@ internal sealed class EFPhoenixRecordsRepository : IPhoenixRecordRepository,
             .Select(p => p.UserId)
             .Distinct()
             .ToArrayAsync(cancellationToken);
-    }
-
-    public async Task<IReadOnlyList<Guid>> GetUsersWithJudgedRecords(MixEnum mix,
-        CancellationToken cancellationToken = default)
-    {
-        var mixId = MixIds.For(mix);
-        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        return await database.Set<PhoenixRecordEntity>()
-            .Where(p => p.MixId == mixId && p.Perfects != null)
-            .Select(p => p.UserId)
-            .Distinct()
-            .ToArrayAsync(cancellationToken);
-    }
-
-    public async Task SetMaxCombos(MixEnum mix, Guid userId, IReadOnlyList<(Guid ChartId, int? MaxCombo)> combos,
-        CancellationToken cancellationToken = default)
-    {
-        if (combos.Count == 0) return;
-
-        var mixId = MixIds.For(mix);
-        await using var database = await _factory.CreateDbContextAsync(cancellationToken);
-        var rows = await database.Set<PhoenixRecordEntity>()
-            .Where(p => p.UserId == userId && p.MixId == mixId && p.Perfects != null)
-            .ToArrayAsync(cancellationToken);
-        var byChart = rows.ToDictionary(r => r.ChartId);
-        foreach (var (chartId, maxCombo) in combos)
-            if (byChart.TryGetValue(chartId, out var row))
-                row.MaxCombo = maxCombo;
-
-        await database.SaveChangesAsync(cancellationToken);
-        _cache.Remove(ScoreCache(userId, mix, SeasonId.AllTime));
     }
 
     public async Task DeleteAllForUser(Guid userId, MixEnum? mix = null,

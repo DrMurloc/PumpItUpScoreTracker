@@ -383,6 +383,7 @@ var recurringJobs = new (string Id, System.Linq.Expressions.Expression<Func<Recu
     ("rebuild-chart-pumbility-presence", r => r.PublishRebuildChartPresence(),            "30 12 * * *"),
 
     ("start-phoenix2-leaderboard-import", r => r.PublishStartPhoenix2LeaderboardImport(),  "30 16 * * 0"),
+    ("finish-supplemented-roll-up",      r => r.PublishFinishSupplementedRollUp(),        "50 * * * *"),
     ("rebuild-hardmode-charts",          r => r.PublishRebuildHardmodeCharts(),           "0 18 * * 0"),
     ("try-schedule-mom",                 r => r.PublishTryScheduleMoM(),                  "0 11 * * *"),
     ("roll-season",                      r => r.PublishRollSeason(),                      "15 11 * * *"),

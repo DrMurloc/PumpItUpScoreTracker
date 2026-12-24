@@ -5,14 +5,17 @@ using System.Threading;
 using System.Threading.Tasks;
 using MassTransit;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.OfficialMirror.Application;
+using ScoreTracker.OfficialMirror.Contracts.Events;
 using ScoreTracker.OfficialMirror.Contracts.Messages;
 using ScoreTracker.OfficialMirror.Domain;
+using ScoreTracker.OfficialMirror.Wiring;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.ValueTypes;
 using ScoreTracker.Tests.TestHelpers;
@@ -36,6 +39,7 @@ public sealed class SupplementRollupSagaTests
         SupplementRollupSaga Saga)
     {
         public List<PlacementRow> Written { get; } = new();
+        public List<PlacementRow> Stored { get; } = new();
         public List<HighlightRow> Highlights { get; } = new();
     }
 
@@ -60,21 +64,16 @@ public sealed class SupplementRollupSagaTests
             {
                 new BoardDimension(BoardId, LeaderboardTypes.Chart, "Some Song S20", ChartId, "Single", 20)
             }).ToArray());
-        snapshots.Setup(s => s.GetBoardPlacements(It.IsAny<int>(), It.IsAny<IReadOnlyCollection<int>>(),
+        snapshots.Setup(s => s.GetPlacementsInPieces(It.IsAny<int>(), It.IsAny<IReadOnlyCollection<int>>(),
                 It.IsAny<PlacementScope>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((official ?? Array.Empty<PlacementRow>()).ToArray());
-        snapshots.Setup(s => s.GetBoardPlacements(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<PlacementScope>(),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<PlacementRow>());
-        snapshots.Setup(s => s.GetPlacements(It.IsAny<int>(), It.IsAny<PlacementScope>(),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<PlacementRow>());
         snapshots.Setup(s => s.GetSeenPlayerIds(It.IsAny<MixEnum>(), It.IsAny<int>(), It.IsAny<PlacementScope>(),
                 It.IsAny<IReadOnlyCollection<int>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new HashSet<int>());
         snapshots.Setup(s => s.GetSealedBefore(It.IsAny<MixEnum>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((SnapshotRun?)null);
-        snapshots.Setup(s => s.AnySupplemented(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
+        snapshots.Setup(s => s.AnySupplementedBefore(It.IsAny<MixEnum>(), It.IsAny<int>(),
+                It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
 
         var identity = new Mock<IOfficialPlayerIdentityRepository>();
@@ -86,9 +85,11 @@ public sealed class SupplementRollupSagaTests
                 (players ?? pairs.Select((p, i) => Linked(i + 1, p.UserId)).ToArray()).ToArray());
 
         var scores = new Mock<IScoreReader>();
-        scores.Setup(s => s.GetVerifiedRecordActivity(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((activity ?? new[] { (PublicUser, DateTimeOffset.Now) })
-                .Select(a => (a.Item1, a.Item2)).ToArray());
+        scores.Setup(s => s.GetVerifiedRecordActivity(It.IsAny<MixEnum>(), It.IsAny<IReadOnlyCollection<Guid>>(),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync((MixEnum _, IReadOnlyCollection<Guid> ids, CancellationToken _) =>
+                (activity ?? new[] { (PublicUser, DateTimeOffset.Now) })
+                .Where(a => ids.Contains(a.Item1)).Select(a => (a.Item1, a.Item2)).ToArray());
         scores.Setup(s => s.GetVerifiedBests(It.IsAny<MixEnum>(), It.IsAny<IReadOnlyCollection<Guid>>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync((MixEnum _, IReadOnlyCollection<Guid> ids, CancellationToken _) =>
@@ -99,24 +100,28 @@ public sealed class SupplementRollupSagaTests
             .ReturnsAsync(Array.Empty<PlayerStatsRecord>());
 
         var userReader = new Mock<IUserReader>();
-        userReader.Setup(u => u.GetUsers(It.IsAny<IEnumerable<Guid>>(), It.IsAny<CancellationToken>()))
+        userReader.Setup(u => u.GetPublicUsersWithGameTag(It.IsAny<CancellationToken>()))
             .ReturnsAsync((users ?? new[] { Person(PublicUser, true) }).ToArray());
 
         var records = new Mock<IOfficialRecordRepository>();
-        records.Setup(r => r.DeleteHighlights(It.IsAny<int>(), true, It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
+        records.Setup(r => r.GetHighlights(It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<HighlightRow>());
 
         var fixture = new Fixture(snapshots, scores, records, identity, new SupplementRollupSaga(snapshots.Object,
             records.Object, identity.Object, scores.Object, stats.Object, userReader.Object,
             new MemoryCache(new MemoryCacheOptions()), FakeDateTime.At(DateTimeOffset.Now).Object,
             NullLogger<SupplementRollupSaga>.Instance));
 
-        snapshots.Setup(s => s.WritePlacements(It.IsAny<int>(), It.IsAny<IReadOnlyCollection<PlacementRow>>(),
-                It.IsAny<CancellationToken>()))
-            .Callback((int _, IReadOnlyCollection<PlacementRow> rows, CancellationToken _) =>
-                fixture.Written.AddRange(rows))
-            .Returns(Task.CompletedTask);
-        records.Setup(r => r.WriteHighlights(It.IsAny<int>(), It.IsAny<MixEnum>(),
+        snapshots.Setup(s => s.ReplaceSupplemented(It.IsAny<int>(), It.IsAny<IReadOnlyCollection<PlacementRow>>(),
+                It.IsAny<IReadOnlyCollection<PlacementRow>>(), It.IsAny<CancellationToken>()))
+            .Callback((int _, IReadOnlyCollection<PlacementRow> stored, IReadOnlyCollection<PlacementRow> wanted,
+                CancellationToken _) =>
+            {
+                fixture.Stored.AddRange(stored);
+                fixture.Written.AddRange(wanted);
+            })
+            .ReturnsAsync(1);
+        records.Setup(r => r.ReplaceHighlights(It.IsAny<int>(), It.IsAny<MixEnum>(),
                 It.IsAny<IReadOnlyCollection<HighlightRow>>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
             .Callback((int _, MixEnum _, IReadOnlyCollection<HighlightRow> rows, bool _, CancellationToken _) =>
                 fixture.Highlights.AddRange(rows))
@@ -202,14 +207,18 @@ public sealed class SupplementRollupSagaTests
 
     [Fact]
     [Trait("Verifies", "SUPPL-009")]
-    public async Task TheRunClearsItsOwnPreviousOutputBeforeWritingAgain()
+    public async Task ARollUpReplacesTheRowsAnEarlierOneLeftOnTheWeek()
     {
-        var f = Arrange();
+        var earlier = new PlacementRow(BoardId, 77, 2, 960_000, true);
+        var f = Arrange(official: new[] { new PlacementRow(BoardId, 90, 1, 990_000), earlier });
 
         await f.Saga.Consume(Context());
 
-        f.Snapshots.Verify(s => s.DeleteSupplementedPlacements(SnapshotId, It.IsAny<CancellationToken>()),
-            Times.Once);
+        f.Snapshots.Verify(s => s.ReplaceSupplemented(SnapshotId, It.IsAny<IReadOnlyCollection<PlacementRow>>(),
+            It.IsAny<IReadOnlyCollection<PlacementRow>>(), It.IsAny<CancellationToken>()), Times.Once);
+        Assert.Contains(earlier, f.Stored);
+        var row = Assert.Single(f.Written);
+        Assert.Equal((1, 2), (row.PlayerId, row.Place));
     }
 
     [Fact]
@@ -221,8 +230,8 @@ public sealed class SupplementRollupSagaTests
         await f.Saga.Consume(Context());
 
         Assert.Empty(f.Written);
-        f.Snapshots.Verify(s => s.DeleteSupplementedPlacements(It.IsAny<int>(), It.IsAny<CancellationToken>()),
-            Times.Never);
+        f.Snapshots.Verify(s => s.ReplaceSupplemented(It.IsAny<int>(), It.IsAny<IReadOnlyCollection<PlacementRow>>(),
+            It.IsAny<IReadOnlyCollection<PlacementRow>>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -233,7 +242,7 @@ public sealed class SupplementRollupSagaTests
 
         await f.Saga.Consume(Context());
 
-        f.Records.Verify(r => r.WriteHighlights(SnapshotId, It.IsAny<MixEnum>(),
+        f.Records.Verify(r => r.ReplaceHighlights(SnapshotId, It.IsAny<MixEnum>(),
             It.IsAny<IReadOnlyCollection<HighlightRow>>(), true, It.IsAny<CancellationToken>()), Times.Once);
         f.Records.Verify(r => r.UpsertBoardRecords(It.IsAny<IReadOnlyCollection<BoardRecordRow>>(),
             It.IsAny<CancellationToken>()), Times.Never);
@@ -246,7 +255,8 @@ public sealed class SupplementRollupSagaTests
     public async Task TheFirstEverRollUpIsItsOwnBaselineAndStaysSilent()
     {
         var f = Arrange(official: new[] { new PlacementRow(BoardId, 90, 1, 990_000) });
-        f.Snapshots.Setup(s => s.AnySupplemented(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>()))
+        f.Snapshots.Setup(s => s.AnySupplementedBefore(It.IsAny<MixEnum>(), It.IsAny<int>(),
+                It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);
 
         await f.Saga.Consume(Context());
@@ -270,11 +280,11 @@ public sealed class SupplementRollupSagaTests
         f.Snapshots.Setup(s => s.GetSealedBefore(MixEnum.Phoenix2, SnapshotId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new SnapshotRun(SnapshotId - 1, DateTimeOffset.Now, DateTimeOffset.Now, false, "Sealed", 1,
                 1, 0, null));
-        f.Snapshots.Setup(s => s.GetPlacements(SnapshotId - 1, PlacementScope.IncludingSupplemented,
-                It.IsAny<CancellationToken>()))
+        f.Snapshots.Setup(s => s.GetPlacementsInPieces(SnapshotId - 1, It.IsAny<IReadOnlyCollection<int>>(),
+                PlacementScope.IncludingSupplemented, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { new PlacementRow(rankingId, ranked, 1, 15_000m) });
-        f.Snapshots.Setup(s => s.GetPlacements(SnapshotId, PlacementScope.IncludingSupplemented,
-                It.IsAny<CancellationToken>()))
+        f.Snapshots.Setup(s => s.GetPlacementsInPieces(SnapshotId, It.IsAny<IReadOnlyCollection<int>>(),
+                PlacementScope.IncludingSupplemented, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[]
             {
                 new PlacementRow(rankingId, ranked, 1, 15_000m), new PlacementRow(BoardId, ranked, 1, 990_000)
@@ -360,5 +370,116 @@ public sealed class SupplementRollupSagaTests
         await f.Saga.Consume(Context());
 
         Assert.Empty(f.Written);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SUPPL-013")]
+    public async Task TheHourlyLookRollsUpAWeekThatIsMissingItsHighlights()
+    {
+        var f = Arrange();
+
+        await f.Saga.Consume(HourlyLook());
+
+        Assert.Single(f.Written);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SUPPL-013")]
+    public async Task TheHourlyLookLeavesAFinishedWeekAlone()
+    {
+        var f = Arrange();
+        f.Records.Setup(r => r.GetHighlights(SnapshotId, true, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[]
+            {
+                new HighlightRow(HighlightKinds.WeeklyPulse, 1, null, null, null, null, null, 0, null, 1, 2, 3)
+            });
+
+        await f.Saga.Consume(HourlyLook());
+
+        VerifyNothingRolledUp(f);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SUPPL-013")]
+    public async Task TheHourlyLookLeavesAMixThatWasNeverRolledUpAlone()
+    {
+        var f = Arrange();
+        f.Snapshots.Setup(s => s.AnySupplementedBefore(It.IsAny<MixEnum>(), SnapshotId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(false);
+
+        await f.Saga.Consume(HourlyLook());
+
+        VerifyNothingRolledUp(f);
+    }
+
+    [Fact]
+    public async Task ARollUpThatFailsPassesTheErrorOnAndKeepsTheHighlights()
+    {
+        var f = Arrange();
+        f.Snapshots.Setup(s => s.ReplaceSupplemented(It.IsAny<int>(), It.IsAny<IReadOnlyCollection<PlacementRow>>(),
+                It.IsAny<IReadOnlyCollection<PlacementRow>>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new TimeoutException());
+
+        await Assert.ThrowsAsync<TimeoutException>(() => f.Saga.Consume(Context()));
+
+        f.Records.Verify(r => r.ReplaceHighlights(It.IsAny<int>(), It.IsAny<MixEnum>(),
+            It.IsAny<IReadOnlyCollection<HighlightRow>>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SUPPL-013")]
+    public async Task ThePressTheSealAndTheHourlyLookWaitForEachOther()
+    {
+        var busy = 0;
+        var mostAtOnce = 0;
+        using var finished = new CountdownEvent(3);
+        var snapshots = new Mock<IOfficialSnapshotRepository>();
+        snapshots.Setup(s => s.GetLatestSealed(It.IsAny<MixEnum>(), It.IsAny<CancellationToken>())).Returns(async () =>
+        {
+            mostAtOnce = Math.Max(mostAtOnce, Interlocked.Increment(ref busy));
+            await Task.Delay(TimeSpan.FromMilliseconds(100));
+            Interlocked.Decrement(ref busy);
+            finished.Signal();
+            return null;
+        });
+        await using var provider = new ServiceCollection()
+            .AddLogging()
+            .AddMemoryCache()
+            .AddTransient(_ => snapshots.Object)
+            .AddTransient(_ => Mock.Of<IOfficialRecordRepository>())
+            .AddTransient(_ => Mock.Of<IOfficialPlayerIdentityRepository>())
+            .AddTransient(_ => Mock.Of<IScoreReader>())
+            .AddTransient(_ => Mock.Of<IPlayerStatsReader>())
+            .AddTransient(_ => Mock.Of<IUserReader>())
+            .AddTransient(_ => Mock.Of<IDateTimeOffsetAccessor>())
+            .AddMassTransit(x =>
+            {
+                x.AddOfficialMirrorConsumers();
+                x.UsingInMemory((context, cfg) => cfg.ConfigureEndpoints(context,
+                    new KebabCaseEndpointNameFormatter(false)));
+            })
+            .BuildServiceProvider();
+        var bus = provider.GetRequiredService<IBusControl>();
+        await bus.StartAsync();
+
+        await Task.WhenAll(bus.Publish(new RollUpSupplementedLeaderboardsCommand(MixEnum.Phoenix2)),
+            bus.Publish(new OfficialSnapshotSealedEvent(MixEnum.Phoenix2, false)),
+            bus.Publish(new FinishSupplementedRollUpCommand(MixEnum.Phoenix2)));
+
+        Assert.True(await Task.Run(() => finished.Wait(TimeSpan.FromSeconds(30))), "Not every message was picked up.");
+        await bus.StopAsync();
+        Assert.Equal(1, mostAtOnce);
+    }
+
+    private static void VerifyNothingRolledUp(Fixture f) =>
+        f.Snapshots.Verify(s => s.ReplaceSupplemented(It.IsAny<int>(), It.IsAny<IReadOnlyCollection<PlacementRow>>(),
+            It.IsAny<IReadOnlyCollection<PlacementRow>>(), It.IsAny<CancellationToken>()), Times.Never);
+
+    private static ConsumeContext<FinishSupplementedRollUpCommand> HourlyLook()
+    {
+        var context = new Mock<ConsumeContext<FinishSupplementedRollUpCommand>>();
+        context.SetupGet(c => c.Message).Returns(new FinishSupplementedRollUpCommand(MixEnum.Phoenix2));
+        context.SetupGet(c => c.CancellationToken).Returns(CancellationToken.None);
+        return context.Object;
     }
 }
