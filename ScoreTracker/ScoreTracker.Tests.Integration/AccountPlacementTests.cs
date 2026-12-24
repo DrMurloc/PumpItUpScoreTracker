@@ -1,3 +1,5 @@
+using MediatR;
+using Moq;
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.OfficialMirror.Domain;
 using ScoreTracker.OfficialMirror.Infrastructure;
@@ -21,6 +23,7 @@ public sealed class AccountPlacementTests : IAsyncLifetime
 
     private readonly SqlServerFixture _fixture;
     private readonly EFOfficialSnapshotRepository _snapshots;
+    private readonly IOfficialPlacementReader _boards;
     private int[] _crowd = Array.Empty<int>();
     private int _tag;
 
@@ -28,6 +31,7 @@ public sealed class AccountPlacementTests : IAsyncLifetime
     {
         _fixture = fixture;
         _snapshots = new EFOfficialSnapshotRepository(fixture.DbContextFactory);
+        _boards = new OfficialPlacementReader(Mock.Of<IMediator>(), null!, _snapshots);
     }
 
     public async Task InitializeAsync()
@@ -68,8 +72,8 @@ public sealed class AccountPlacementTests : IAsyncLifetime
 
     private Task<IReadOnlyList<AccountPlacement>> Read(Guid? userId = null)
     {
-        return _snapshots.GetAccountPlacements(MixEnum.Phoenix2, YearStarts, YearEnds, NamesOnABoard, userId,
-            PlacementScope.OfficialOnly, CancellationToken.None);
+        return _boards.GetAccountPlacements(MixEnum.Phoenix2, YearStarts, YearEnds, NamesOnABoard, userId,
+            CancellationToken.None);
     }
 
     [Fact]

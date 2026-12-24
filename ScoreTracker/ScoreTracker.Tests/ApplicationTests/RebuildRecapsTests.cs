@@ -339,11 +339,13 @@ public sealed class RebuildRecapsTests
         for (var i = 0; i < 5; i++)
             foreach (var userId in new[] { PlayerOne, second })
                 _plays.Add(new PlayBuilder().By(userId).On(_chart).Judged().At(Played.AddDays(7).AddMinutes(4 * i)));
+        _plays.Add(new PlayBuilder().By(PlayerTwo).On(_chart).Scoring(990_000).At(Played.AddDays(8)));
 
         await WorkEverybodyOut();
 
         Assert.True(_saved[second].Recap.Summary.IsSecondAccount);
         Assert.False(_saved[PlayerOne].Recap.Summary.IsSecondAccount);
+        Assert.Equal(1, Assert.Single(_saved[PlayerTwo].Recap.Deck.Facts).AheadOf!.People);
         _recaps.Verify(r => r.SaveShared("2026", December, new RecapShared(2), It.IsAny<CancellationToken>()),
             Times.Once);
     }

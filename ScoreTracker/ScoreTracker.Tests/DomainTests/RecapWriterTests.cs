@@ -61,6 +61,17 @@ public sealed class RecapWriterTests
     }
 
     [Fact]
+    [Trait("Verifies", "DECK-003")]
+    public void ADayIsTheDateInUtcWhateverTheOfficialSitesClockSaid()
+    {
+        var facts = FactsOf(new RecapPlayerBuilder().Passed(_s17)
+            .Played(_s17, DateTimeOffset.Parse("2026-10-04T08:30:00+09:00"))
+            .Played(_s17, DateTimeOffset.Parse("2026-10-04T09:30:00+09:00")));
+
+        Assert.Equal((1, 2), (facts.Sessions, facts.Days));
+    }
+
+    [Fact]
     [Trait("Verifies", "DECK-002")]
     public void EachMixIsCountedApart()
     {
