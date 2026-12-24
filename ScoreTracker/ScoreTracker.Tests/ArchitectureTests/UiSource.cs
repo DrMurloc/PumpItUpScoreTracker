@@ -15,7 +15,8 @@ internal static class UiSource
 
     public static readonly string[] Libraries =
     {
-        "ScoreTracker/ScoreTracker.Components/"
+        "ScoreTracker/ScoreTracker.Components/",
+        "ScoreTracker/ScoreTracker.Storybook/"
     };
 
     /// <summary>The host's project and every library's.</summary>

@@ -1,5 +1,6 @@
 using ScoreTracker.Domain.SecondaryPorts;
 using ScoreTracker.Recaps.Contracts;
+using ScoreTracker.Recaps.Domain.Year2026;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 
@@ -9,12 +10,18 @@ internal static class RecapWriter
 {
     private static readonly TimeSpan TheLastSong = TimeSpan.FromSeconds(150);
 
-    public static Recap Write(RecapPlayer player, Everybody everybody)
+    public static Recap Write(RecapPlayer player, Everybody everybody,
+        IReadOnlyDictionary<Badge2026, MeasuredBadge> badges)
     {
-        return new Recap(player.Id, new RecapSummary(player.IsSecondAccount), new RecapDeck(everybody.Edition.Mixes
-            .Where(player.Scores.Mixes.ContainsKey)
-            .Select(mix => FactsOf(player.Scores.Mixes[mix], player.WorldPlaces.GetValueOrDefault(mix), everybody))
-            .ToArray()));
+        return new Recap(player.Id,
+            new RecapSummary(player.IsSecondAccount)
+            {
+                Badges = badges.Where(badge => badge.Value.IsEarned).Select(badge => badge.Key).ToArray()
+            },
+            new RecapDeck(everybody.Edition.Mixes
+                .Where(player.Scores.Mixes.ContainsKey)
+                .Select(mix => FactsOf(player.Scores.Mixes[mix], player.WorldPlaces.GetValueOrDefault(mix), everybody))
+                .ToArray()));
     }
 
     private static PlainFacts FactsOf(PlayerOnMix player, IReadOnlyList<AccountPlacement>? worldPlaces,

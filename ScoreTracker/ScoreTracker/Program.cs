@@ -253,9 +253,11 @@ builder.Services.AddBlazorApplicationInsights()
 builder.Services.Configure<KeyVaultConfiguration>(builder.Configuration.GetSection("KeyVault"));
 builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 builder.Services.AddScoped<IStringLocalizer<App>, StringLocalizer<App>>();
+builder.Services.AddScoped<IStringLocalizer>(services => services.GetRequiredService<IStringLocalizer<App>>());
 builder.Services.AddScoped<ChartScoringLevels>();
 builder.Services.AddScoped<DifficultyGlow>();
 builder.Services.AddScoped<FeatureGate>();
+builder.Services.AddScoped<StorybookAddress>();
 builder.Services.AddScoped<PageDockService>();
 builder.Services.AddScoped<ShellContext>();
 builder.Services.AddScoped<ShellModelFactory>();

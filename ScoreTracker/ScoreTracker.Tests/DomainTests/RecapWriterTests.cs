@@ -2,9 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
-using ScoreTracker.Domain.Records;
 using ScoreTracker.Recaps.Contracts;
 using ScoreTracker.Recaps.Domain;
+using ScoreTracker.Recaps.Domain.Year2026;
 using ScoreTracker.Recaps.Infrastructure;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
@@ -24,19 +24,18 @@ public sealed class RecapWriterTests
 
     private Everybody Everybody(params RecapPlayer[] players)
     {
-        var charts = new[] { _coOp, _d23, _s17, _s18 }.ToDictionary(c => c.Id);
-        var mixes = RecapEditions.Year2026.Mixes;
-        return new Everybody(RecapEditions.Year2026, players,
-            mixes.ToDictionary(mix => mix, _ => (IReadOnlyDictionary<Guid, Chart>)charts),
-            mixes.ToDictionary(mix => mix, mix => new BestPasses(players.Where(p => !p.IsSecondAccount)
-                .Select(p => p.Scores.Mixes.GetValueOrDefault(mix)).OfType<PlayerOnMix>())),
-            Array.Empty<PlayerMadeCommunity>(), new Dictionary<Guid, double>(), new HashSet<Guid>(),
-            new HashSet<WeeklyBoardChart>());
+        return new EverybodyBuilder().WithCharts(_coOp, _d23, _s17, _s18).With(players).Build();
+    }
+
+    private static Recap Write(RecapPlayer player, Everybody everybody, params (Badge2026 Badge, bool IsEarned)[] badges)
+    {
+        return RecapWriter.Write(player, everybody,
+            badges.ToDictionary(badge => badge.Badge, badge => new MeasuredBadge(.5, badge.IsEarned)));
     }
 
     private PlainFacts FactsOf(RecapPlayer player, params RecapPlayer[] others)
     {
-        return Assert.Single(RecapWriter.Write(player, Everybody(others.Append(player).ToArray())).Deck.Facts);
+        return Assert.Single(Write(player, Everybody(others.Append(player).ToArray())).Deck.Facts);
     }
 
     private static IEnumerable<RecapPlayer> Others(int count, Chart passed, int best, MixEnum mix = MixEnum.Phoenix2)
@@ -79,7 +78,7 @@ public sealed class RecapWriterTests
             .Played(_s18, Evening.AddMinutes(4), mix: MixEnum.Phoenix).Passed(_s18, mix: MixEnum.Phoenix)
             .Passed(_d23, mix: MixEnum.Phoenix).Build();
 
-        var facts = RecapWriter.Write(player, Everybody(player)).Deck.Facts;
+        var facts = Write(player, Everybody(player)).Deck.Facts;
 
         Assert.Equal(new[] { (MixEnum.Phoenix2, 1, 1), (MixEnum.Phoenix, 1, 2) },
             facts.Select(f => (f.Mix, f.Plays, f.ChartsPassed)));
@@ -153,14 +152,14 @@ public sealed class RecapWriterTests
     [Trait("Verifies", "DECK-010")]
     public void ASecondAccountHasARecapAndIsBehindNobody()
     {
-        var second = new RecapPlayerBuilder().Passed(_s17, 900_000).AsSecondAccount().Build();
         var first = new RecapPlayerBuilder().Passed(_s17, 980_000).Build();
+        var second = new RecapPlayerBuilder().Passed(_s17, 900_000).AsSecondAccountOf(first.Id).Build();
         var other = new RecapPlayerBuilder().Passed(_s17, 890_000).Build();
         var everybody = Everybody(second, first, other);
 
-        Assert.True(RecapWriter.Write(second, everybody).Summary.IsSecondAccount);
-        Assert.Equal(1, Assert.Single(RecapWriter.Write(second, everybody).Deck.Facts).AheadOf!.People);
-        Assert.Equal(1, Assert.Single(RecapWriter.Write(first, everybody).Deck.Facts).AheadOf!.People);
+        Assert.True(Write(second, everybody).Summary.IsSecondAccount);
+        Assert.Equal(1, Assert.Single(Write(second, everybody).Deck.Facts).AheadOf!.People);
+        Assert.Equal(1, Assert.Single(Write(first, everybody).Deck.Facts).AheadOf!.People);
     }
 
     [Fact]
@@ -175,19 +174,38 @@ public sealed class RecapWriterTests
     }
 
     [Fact]
+    [Trait("Verifies", "Y26BADGE-001")]
+    public void OthersSeeTheBadgesAPlayerHoldsAndNotTheOnesTheyWereOnlyMeasuredFor()
+    {
+        var player = new RecapPlayerBuilder().Passed(_s17).Build();
+
+        var summary = Write(player, Everybody(player), (Badge2026.MainDancer, true), (Badge2026.PlacesToBe, false),
+            (Badge2026.FeetFirst, true)).Summary;
+
+        Assert.Equal(new[] { Badge2026.MainDancer, Badge2026.FeetFirst }, summary.Badges);
+    }
+
+    [Fact]
     public void ASavedRecapHoldsIdsNumbersAndLevelsAndNeverANameAPictureOrASentence()
     {
         var player = new RecapPlayerBuilder()
             .Played(_d23, Evening).Passed(_d23, 960_000).Placed(_d23, 1)
             .Played(_s17, Evening, mix: MixEnum.Phoenix).Passed(_s17, null, MixEnum.Phoenix).Build();
 
-        var recap = RecapWriter.Write(player, Everybody(Others(4, _d23, 900_000).Append(player).ToArray()));
+        var recap = Write(player, Everybody(Others(4, _d23, 900_000).Append(player).ToArray()),
+            (Badge2026.AWildNameAppeared, true));
+        var shared = new RecapShared(5)
+        {
+            BadgeHolders = new Dictionary<Badge2026, int> { [Badge2026.AWildNameAppeared] = 1 }
+        };
 
-        var saved = new[] { RecapJson.Write(recap.Summary), RecapJson.Write(recap.Deck), RecapJson.Write(new RecapShared(5)) };
+        var saved = new[] { RecapJson.Write(recap.Summary), RecapJson.Write(recap.Deck), RecapJson.Write(shared) };
         var words = saved.SelectMany(json => WordsIn(JsonDocument.Parse(json).RootElement)).ToArray();
         Assert.Contains(_d23.Id.ToString(), words);
-        Assert.All(words, word => Assert.True(Guid.TryParse(word, out _) || Enum.TryParse<MixEnum>(word, out _),
-            $"\"{word}\" is no id"));
+        Assert.All(words, word => Assert.True(Guid.TryParse(word, out _) || Enum.TryParse<MixEnum>(word, out _)
+            || Enum.TryParse<Badge2026>(word, out _), $"\"{word}\" is no id"));
+        Assert.Contains("\"badges\":[\"AWildNameAppeared\"]", saved[0]);
+        Assert.Contains("\"badgeHolders\":{\"AWildNameAppeared\":1}", saved[2]);
     }
 
     private static IEnumerable<string> WordsIn(JsonElement json)

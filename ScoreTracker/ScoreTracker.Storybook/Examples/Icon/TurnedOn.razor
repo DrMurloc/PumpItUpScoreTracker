@@ -1,0 +1,13 @@
+<div class="pg-pairs">
+    <span><IconButton Icon="IconName.ToDo" Label="To Do" Pressed="_toDo" OnClick="() => _toDo = !_toDo" /><b>To Do</b>@(_toDo ? "On your list" : "Not on your list")</span>
+    <span><IconButton Icon="IconName.Favorite" Label="Favorite" Pressed="_favorite" OnClick="() => _favorite = !_favorite" /><b>Favorite</b>@(_favorite ? "A favorite" : "Not a favorite")</span>
+    <span><IconButton Icon="IconName.Pin" Label="Pin" Pressed="_pin" OnClick="() => _pin = !_pin" /><b>Pin</b>@(_pin ? "On top" : "Not on top")</span>
+    <span><IconButton Icon="IconName.Visible" Label="Visible" Pressed="_visible" OnClick="() => _visible = !_visible" /><b>Visible</b>@(_visible ? "Shown" : "Hidden")</span>
+</div>
+
+@code {
+    private bool _toDo = true;
+    private bool _favorite;
+    private bool _pin = true;
+    private bool _visible;
+}

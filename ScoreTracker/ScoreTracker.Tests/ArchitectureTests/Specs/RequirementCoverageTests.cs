@@ -30,13 +30,16 @@ public sealed class RequirementCoverageTests
         "docs/specs/official-mirror/tag-renames.md",
         "docs/specs/player-progress/pumbility-calculator.md",
         "docs/specs/player-progress/ratings.md",
+        "docs/specs/recaps/recap-2026-badges.md",
         "docs/specs/recaps/recap-2026.md",
         "docs/specs/recaps/recaps.md",
         "docs/specs/score-ledger/personal-bests.md",
         "docs/specs/score-ledger/plays-api.md",
         "docs/specs/score-ledger/score-history.md",
         "docs/specs/score-ledger/scores-api.md",
+        "docs/specs/shell/components.md",
         "docs/specs/shell/feature-toggles.md",
+        "docs/specs/shell/storybook.md",
     };
 
     [Fact]

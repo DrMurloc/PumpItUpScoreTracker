@@ -1,0 +1,16 @@
+<div class="state">
+    <div class="state-part">@ChildContent</div>
+    <p>@Label@if (Note != null) {<small>@Note</small>}</p>
+</div>
+
+@code {
+    [Parameter]
+    [EditorRequired]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    public string? Note { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

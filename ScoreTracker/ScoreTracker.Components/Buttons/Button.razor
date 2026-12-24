@@ -1,0 +1,96 @@
+@namespace ScoreTracker.Components
+@attribute [Says("A `<button>`, or an `<a>` when it has an `Href`. Anything extra you put on it (`id`, `data-*`, `aria-*`) lands on the element.")]
+@attribute [AnswersKey("Enter, Space", "Presses it. A link answers Enter only.")]
+@attribute [ReadsVariable("--control", "2.5rem", "Height of a medium button.")]
+@attribute [ReadsVariable("--round-2", "6px", "Its corners, shared with every field.")]
+
+@if (Disabled && Why != null)
+{
+    <span class="piu-why">@Drawn<small id="@_why">@Why</small></span>
+}
+else
+{
+    @Drawn
+}
+
+@code {
+    private readonly string _why = $"why-{Guid.NewGuid():N}"[..12];
+
+    [Parameter]
+    [Says("`Secondary` outlined, `Primary` solid, `Quiet` words only.")]
+    public Kind Kind { get; set; }
+
+    [Parameter]
+    [Says("`Danger` for what can’t be put back, `Caution` for what costs something.")]
+    public Tone Tone { get; set; }
+
+    [Parameter]
+    [Says("`Small` 32, `Medium` 40, `Large` 48 high. Always 44 to a finger.")]
+    public Size Size { get; set; }
+
+    [Parameter]
+    [Says("In front of the words. The waiting mark takes its place, so nothing jumps.")]
+    public IconName? Icon { get; set; }
+
+    [Parameter]
+    [Says("A number after the words. Zero hides it.")]
+    public int? Count { get; set; }
+
+    [Parameter]
+    [Says("The waiting mark in the icon’s place. Keeps its width and takes no presses.")]
+    public bool Busy { get; set; }
+
+    [Parameter]
+    [Says("Off. Say why with `Why`.")]
+    public bool Disabled { get; set; }
+
+    [Parameter]
+    [Says("The reason it’s off, printed under it and read with it.")]
+    public string? Why { get; set; }
+
+    [Parameter]
+    [Says("Makes it a real link.")]
+    public string? Href { get; set; }
+
+    [Parameter]
+    [Says("As wide as its box.")]
+    public bool Block { get; set; }
+
+    [Parameter]
+    [Says("The `Id` of a Dialog or a ConfirmButton. The browser opens it at once, before the server hears of it.")]
+    public string? Opens { get; set; }
+
+    [Parameter]
+    [Says("Shuts the dialog it’s in, without the server.")]
+    public bool ClosesDialog { get; set; }
+
+    [Parameter]
+    [Says("The words. Sentence case, a verb first.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    [Says("Pressed. Not sent while it’s busy or off.")]
+    public EventCallback OnClick { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private bool Bare => Busy && Icon == null;
+
+    private string? DescribedBy => Disabled && Why != null ? _why : null;
+
+    private EventCallback Pressed => OnClick.HasDelegate ? EventCallback.Factory.Create(this, Press) : default;
+
+    private Task Press() => Busy || Disabled ? Task.CompletedTask : OnClick.InvokeAsync();
+
+    private RenderFragment Drawn => Href == null
+        ? @<button type="button" @attributes="More" class="piu-btn" data-kind="@Kind.Name()" data-tone="@Tone.Word()" data-size="@Size.Word()"
+                   data-block="@Block.When()" disabled="@Disabled" aria-busy="@(Busy ? "true" : null)" commandfor="@Opens"
+                   command="@(Opens != null ? "show-modal" : ClosesDialog ? "close" : null)" data-bare="@Bare.When()"
+                   aria-describedby="@DescribedBy" @onclick="Pressed">@Inside</button>
+        : @<a @attributes="More" class="piu-btn" href="@(Disabled ? null : Href)" data-kind="@Kind.Name()" data-tone="@Tone.Word()"
+              data-size="@Size.Word()" data-block="@Block.When()" aria-disabled="@(Disabled ? "true" : null)" aria-busy="@(Busy ? "true" : null)"
+              data-bare="@Bare.When()" aria-describedby="@DescribedBy">@Inside</a>;
+
+    private RenderFragment Inside => @<text>@(Busy ? WaitingMark.OnAButton : Icon is { } icon ? IconArt.Draw(icon, Count > 0) : default)<span class="label">@ChildContent</span>@if (Count > 0) {<span class="piu-count" data-on="@((Icon == IconName.Filter).When())">@Count.Value.ToString("N0")</span>}</text>;
+}
