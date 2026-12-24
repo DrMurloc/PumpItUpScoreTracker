@@ -1,7 +1,10 @@
-﻿@using MediatR
+﻿@using System.Security.Authentication
+@using MediatR
+@using ScoreTracker.Domain.Exceptions
 @using ScoreTracker.Domain.SecondaryPorts
 @using ScoreTracker.HomePage.Contracts
 @using ScoreTracker.Identity.Contracts.Commands
+@using ScoreTracker.OfficialMirror.Contracts.Queries
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.Web.Components
 @using ScoreTracker.Web.Services
@@ -104,6 +107,9 @@ else if (_hasStoredCredential)
     [Parameter] public EventCallback<(string ConfigJson, int ConfigVersion)> OnSave { get; set; }
     [Parameter] public EventCallback OnCancel { get; set; }
 
+    [CascadingParameter(Name = "EffectiveMix")]
+    public MixEnum? EffectiveMix { get; set; }
+
     private const string ConsentKey = "RememberPasswordConsent";
     private const string ConsentVersion = "1";
 
@@ -111,6 +117,13 @@ else if (_hasStoredCredential)
         "Sending your scores to {0} or another community tool is managed from {1}.",
         CommunityToolLinks.Anchor(CommunityToolLinks.PiuTracker, "PIU Tracker"),
         CommunityToolLinks.InternalAnchor("/CommunityTools", L["Community Tools"].Value)].Value;
+
+    private MixEnum SignInMix => _mode switch
+    {
+        MixMode.Phoenix => MixEnum.Phoenix,
+        MixMode.Phoenix2 => MixEnum.Phoenix2,
+        _ => EffectiveMix is { } mix && mix.HasOfficialSite() ? mix : MixEnum.Phoenix2
+    };
 
     private MixMode _mode;
     private bool _skipGameTag = true;
@@ -172,12 +185,39 @@ else if (_hasStoredCredential)
         _showStoreForm = !_hasStoredCredential;
     }
 
-    private async Task Store()
+    private async Task<bool> SiteTakesLogin(string username, string password)
     {
-        _storing = true;
         try
         {
-            var stored = await Mediator.Send(new StoreImportCredentialCommand(_username, _password));
+            await Mediator.Send(new GetGameCardsQuery(username, password, SignInMix));
+            return true;
+        }
+        catch (NoGameAccountAssociatedException)
+        {
+            return true;
+        }
+        catch (InvalidCredentialException e) when (e.InnerException is not HttpRequestException)
+        {
+            return e.InnerException is NoGameAccountAssociatedException;
+        }
+    }
+
+    private async Task Store()
+    {
+        if (_storing) return;
+        _storing = true;
+        var (username, password) = (_username, _password);
+        var signedIn = false;
+        try
+        {
+            if (!await SiteTakesLogin(username, password))
+            {
+                Snackbar.Add(L["Invalid username or password."].Value, Severity.Error);
+                return;
+            }
+
+            signedIn = true;
+            var stored = await Mediator.Send(new StoreImportCredentialCommand(username, password));
             await ClientStore.Write(new StoredCredentialBlob(stored.KeyId, stored.Ciphertext, 0));
             _hasStoredCredential = true;
             _showStoreForm = false;
@@ -188,11 +228,17 @@ else if (_hasStoredCredential)
         }
         catch (Exception e)
         {
-            Logger.LogError(e, "Failed to store an import credential for the current user");
+            if (signedIn)
+                Logger.LogError(e, "Failed to store an import credential for the current user");
+            else
+                Logger.LogError("Signing in to store an import credential failed: {Kind}",
+                    e.GetBaseException().GetType().Name);
             Snackbar.Add(L["Could not save your password"].Value, Severity.Error);
         }
-
-        _storing = false;
+        finally
+        {
+            _storing = false;
+        }
     }
 
     private async Task ForgetHere()
