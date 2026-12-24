@@ -105,15 +105,17 @@ public sealed class InTheSameSecondTests
     }
 
     [Fact]
-    [Trait("Verifies", "Y26FEAT-010")]
-    public void SomebodysOwnPlaysOfTheSameMomentHideNobodyElses()
+    [Trait("Verifies", "Y26BADGE-022")]
+    public void SomebodyFinishesASongOnceInASecond()
     {
-        var me = Guid.NewGuid();
-        var finishes = Enumerable.Range(0, 9).Select(i => (Person: i is 3 or 7 ? Guid.NewGuid() : me,
-            Play: A(_airplaneS17, 900_000 + i, i / 10.0).Build())).ToArray();
+        var (me, one, other) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        var finishes = new FinishedTogether(new[]
+        {
+            (me, A(_airplaneS17, 900_001)), (one, A(_airplaneS17, 900_002, .1)), (one, A(_airplaneD18, 900_003, .2)),
+            (other, A(_airplaneD18, 900_004, .3)), (me, A(_airplaneS17, 900_005, .4)), (one, A(_airplaneS17, 900_006, 1))
+        }.Select(finish => (finish.Item1, finish.Item2.Build())));
 
-        var others = new FinishedTogether(finishes).OthersAtTheSameMoment(me, finishes[0].Play);
-
-        Assert.Equal(new int?[] { 900_003, 900_007 }, others.Select(other => other.Score));
+        Assert.Equal(new int?[] { 900_002, 900_004, 900_006 },
+            finishes.OthersAtTheSameMoment(me, A(_airplaneS17, 900_001)).Select(finish => finish.Score));
     }
 }

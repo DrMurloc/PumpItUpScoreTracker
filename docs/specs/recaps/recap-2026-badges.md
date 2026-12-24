@@ -344,8 +344,9 @@ sessions of the artist, and 50 plays in all, and MUST be earned at 4 times or mo
 
 ### Requirement: Y26BADGE-022 Playing together
 Two people MUST count as having played together each time both finished the same song at most one second apart, on
-dated plays on Phoenix 2, on the same chart or on two different ones. What a recap says about it MUST read "together"
-and MUST NOT say that they stood side by side, because two players matched online leave the same trace.
+dated plays on Phoenix 2, on the same chart or on two different ones. Somebody finishes a song once in a second: of
+several plays of it in one, the first MUST count. What a recap says about it MUST read "together" and MUST NOT say
+that they stood side by side, because two players matched online leave the same trace.
 
 | Badge | What's measured | Least to judge it | Earned at |
 |---|---|---|---|
