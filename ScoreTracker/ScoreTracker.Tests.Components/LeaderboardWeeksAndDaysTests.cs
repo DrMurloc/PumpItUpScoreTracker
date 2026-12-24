@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -105,6 +106,28 @@ public sealed class LeaderboardWeeksAndDaysTests : ComponentTestBase
 
         Assert.Equal(13, cut.FindAll(".lb-sticker").Count);
         Assert.Empty(cut.FindAll(".lb-more"));
+    }
+
+    [Theory]
+    [InlineData("en-US", "21 Dec")]
+    [InlineData("it-IT", "21 dic")]
+    [InlineData("ja-JP", "12月21日")]
+    [InlineData("ko-KR", "12월 21일")]
+    [Trait("Verifies", "LANG-010")]
+    public void AWeekAndADayAreDatedAsThePagesLanguageWritesADayOfTheYear(string culture, string date)
+    {
+        var before = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = new CultureInfo(culture);
+
+            Assert.Equal($"Leaderboards: Week of {date} live now", Text(OpenWeeks(1).Find(".lb-week-when")));
+            Assert.Equal(date, Text(OpenDays(1).Find(".lb-sticker-cap")));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = before;
+        }
     }
 
     [Fact]
