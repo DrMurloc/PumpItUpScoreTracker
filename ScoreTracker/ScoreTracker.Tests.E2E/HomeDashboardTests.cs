@@ -54,6 +54,8 @@ public sealed class HomeDashboardTests : IAsyncLifetime
         var second = (await titles.Nth(1).TextContentAsync() ?? string.Empty).Trim();
 
         await _page.Locator("button[title='Edit']").ClickAsync(new LocatorClickOptions { Timeout = 60_000 });
+        await _page.WaitForFunctionAsync("() => window.dashboardGrid._state !== null",
+            null, new PageWaitForFunctionOptions { Timeout = 60_000 });
         var handle = _page.Locator(".dash-cell").Nth(0).Locator(".dash-drag-handle");
         var handleBox = await handle.BoundingBoxAsync()
                         ?? throw new InvalidOperationException("Drag handle not visible");

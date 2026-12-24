@@ -6,7 +6,7 @@ internal static class SecondAccounts
 {
     private const int SharedPlaysOfOneCard = 5;
 
-    public static IReadOnlySet<Guid> Among(IReadOnlyDictionary<Guid, PlayerScores> everybody)
+    public static IReadOnlyDictionary<Guid, Guid> Among(IReadOnlyDictionary<Guid, PlayerScores> everybody)
     {
         var players = everybody.Where(p => p.Value.Mixes.ContainsKey(MixEnum.Phoenix2))
             .ToDictionary(p => p.Key, p => p.Value.Mixes[MixEnum.Phoenix2]);
@@ -19,9 +19,10 @@ internal static class SecondAccounts
 
         return shared.Where(pair => pair.Value >= SharedPlaysOfOneCard)
             .Select(pair => players[pair.Key.One].Plays.Count <= players[pair.Key.Other].Plays.Count
-                ? pair.Key.One
-                : pair.Key.Other)
-            .ToHashSet();
+                ? (Second: pair.Key.One, First: pair.Key.Other)
+                : (Second: pair.Key.Other, First: pair.Key.One))
+            .GroupBy(pair => pair.Second, pair => pair.First)
+            .ToDictionary(second => second.Key, second => second.MaxBy(first => players[first].Plays.Count));
     }
 
     private static IEnumerable<(Guid One, Guid Other)> PairsOf(IReadOnlyList<Guid> accounts)

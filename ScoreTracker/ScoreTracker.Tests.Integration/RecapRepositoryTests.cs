@@ -116,12 +116,16 @@ public sealed class RecapRepositoryTests : IAsyncLifetime
     public async Task WhatEveryDeckSharesIsOneRowThatAnOlderRunLeavesAlone()
     {
         await _recaps.SaveShared("2026", Monday, new RecapShared(1_146), CancellationToken.None);
-        await _recaps.SaveShared("2026", Tuesday, new RecapShared(1_147), CancellationToken.None);
+        await _recaps.SaveShared("2026", Tuesday, new RecapShared(1_147)
+        {
+            BadgeHolders = new Dictionary<Badge2026, int> { [Badge2026.PumpMashter] = 49 }
+        }, CancellationToken.None);
         await _recaps.SaveShared("2026", Monday, new RecapShared(3), CancellationToken.None);
 
         await using var database = await _fixture.DbContextFactory.CreateDbContextAsync();
         var row = Assert.Single(await database.Set<RecapEditionEntity>().ToArrayAsync());
-        Assert.Equal(("2026", "{\"players\":1147}", Tuesday), (row.Edition, row.Shared, row.WorkedOutAt));
+        Assert.Equal(("2026", "{\"players\":1147,\"badgeHolders\":{\"PumpMashter\":49}}", Tuesday),
+            (row.Edition, row.Shared, row.WorkedOutAt));
     }
 
     [Fact]
