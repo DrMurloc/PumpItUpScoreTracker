@@ -1,5 +1,3 @@
-using System.Text.RegularExpressions;
-
 namespace ScoreTracker.Storybook.Frame;
 
 public sealed class PageContents(Story story)
@@ -12,7 +10,8 @@ public sealed class PageContents(Story story)
 
     public PageSection Add(string title)
     {
-        var id = Regex.Replace(title.ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-');
+        var words = new string(title.ToLowerInvariant().Select(c => char.IsAsciiLetterOrDigit(c) ? c : ' ').ToArray());
+        var id = string.Join('-', words.Split(' ', StringSplitOptions.RemoveEmptyEntries));
         var section = new PageSection(title, id, $"{story.Href}#{id}");
         _sections.Add(section);
         Changed?.Invoke();

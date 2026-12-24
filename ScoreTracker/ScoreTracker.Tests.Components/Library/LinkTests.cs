@@ -47,12 +47,14 @@ public sealed class LinkTests : ComponentTestBase
         Assert.Equal("Odin D23", link.Find("a").TextContent.Trim());
     }
 
-    [Fact]
-    public void WithoutWordsItPrintsItsAddressWhichBreaksAfterItsSlashes()
+    [Theory]
+    [InlineData("https://example.com/Communities/Invite/7c1f", "https://example.com/<wbr>Communities/<wbr>Invite/<wbr>7c1f")]
+    [InlineData("/Charts/odin/", "/Charts/<wbr>odin/")]
+    public void WithoutWordsItPrintsItsAddressWhichBreaksAfterItsSlashes(string address, string printed)
     {
-        var link = RenderComponent<Link>(p => p.Add(l => l.Href, "https://example.com/Communities/Invite/7c1f")).Find("a");
+        var link = RenderComponent<Link>(p => p.Add(l => l.Href, address)).Find("a");
 
-        Assert.Equal("https://example.com/<wbr>Communities/<wbr>Invite/<wbr>7c1f", link.InnerHtml);
+        Assert.Equal(printed, link.InnerHtml);
         Assert.NotNull(link.GetAttribute("data-address"));
     }
 
