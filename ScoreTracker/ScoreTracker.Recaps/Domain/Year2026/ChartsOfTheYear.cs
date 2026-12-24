@@ -66,8 +66,8 @@ internal sealed class ChartsOfTheYear
         return places.Where(chart =>
             {
                 var morePlayed = places.Count(other => other.Place < chart.Place);
-                var asMuchPlayed = places.Count(other => other.Place == chart.Place);
-                return 2 * morePlayed + asMuchPlayed + 1 > places.Length;
+                var asMuchOrMorePlayed = places.Count(other => other.Place <= chart.Place);
+                return morePlayed + asMuchOrMorePlayed + 1 > places.Length;
             })
             .Select(chart => chart.Id);
     }

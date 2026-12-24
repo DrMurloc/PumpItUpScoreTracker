@@ -3,17 +3,13 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Recaps.Domain.Year2026;
 
-internal sealed class Artists
+internal sealed partial class Artists
 {
+    private const int LongestMatchInMilliseconds = 1_000;
+
     public static readonly Artists OfSongs = new("song-artist-aliases.csv");
 
     public static readonly Artists OfSteps = new("step-artist-aliases.csv");
-
-    private static readonly Regex Aside = new(@"\s+\((?!\s*(?:feat|ft)\b)[^()]*\)", RegexOptions.IgnoreCase);
-
-    private static readonly Regex Between = new(
-        @"\s+(?:&|x|×|\+|/|vs\.?)\s+|＆|\s*\(?\b(?:feat|ft|featuring|remixed by|produced\s?by)(?:\.|\b)\s*|\)\s*$",
-        RegexOptions.IgnoreCase);
 
     private readonly ILookup<Name, Name?> _aliases;
 
@@ -35,7 +31,15 @@ internal sealed class Artists
 
     private static IEnumerable<Name> Parts(Name credit)
     {
-        return Between.Split(Aside.Replace(credit, string.Empty))
+        return Between().Split(Aside().Replace(credit, string.Empty))
             .Where(part => !string.IsNullOrWhiteSpace(part)).Select(Name.From);
     }
+
+    [GeneratedRegex(@"\s+\((?!\s*(?:feat|ft)\b)[^()]*\)", RegexOptions.IgnoreCase, LongestMatchInMilliseconds)]
+    private static partial Regex Aside();
+
+    [GeneratedRegex(
+        @"\s+(?:&|x|×|\+|/|vs\.?)\s+|＆|\s*\(?\b(?:feat|ft|featuring|remixed by|produced\s?by)(?:\.|\b)\s*|\)\s*$",
+        RegexOptions.IgnoreCase, LongestMatchInMilliseconds)]
+    private static partial Regex Between();
 }

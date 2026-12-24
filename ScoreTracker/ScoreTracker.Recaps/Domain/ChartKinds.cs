@@ -5,12 +5,9 @@ using ScoreTracker.SharedKernel.ValueTypes;
 
 namespace ScoreTracker.Recaps.Domain;
 
-internal static class ChartKinds
+internal static partial class ChartKinds
 {
-    private static readonly Regex TheCut = new(@"\s*-\s*(SHORT CUT|FULL SONG)\s*-\s*$",
-        RegexOptions.Compiled | RegexOptions.IgnoreCase);
-
-    private static readonly Regex Spaces = new(@"\s+", RegexOptions.Compiled);
+    private const int LongestMatchInMilliseconds = 1_000;
 
     public static bool IsASingleOrDouble(this Chart chart)
     {
@@ -19,6 +16,9 @@ internal static class ChartKinds
 
     public static Name WithoutItsCut(this Song song)
     {
-        return Spaces.Replace(TheCut.Replace(song.Name, string.Empty), " ");
+        return TheCut().Replace(song.Name, string.Empty);
     }
+
+    [GeneratedRegex(@"\s*-\s*(SHORT CUT|FULL SONG)\s*-\s*$", RegexOptions.IgnoreCase, LongestMatchInMilliseconds)]
+    private static partial Regex TheCut();
 }
