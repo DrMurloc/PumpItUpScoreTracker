@@ -1,6 +1,6 @@
 Object.assign(window.look, (() => {
   const { all, shown, off, put, name } = window.look;
-  const NOTHING = [0, 0, 0, 0], BLACK = [0, 0, 0, 1], ENOUGH = 4.5, VEIL = .3;
+  const NOTHING = [0, 0, 0, 0], BLACK = [0, 0, 0, 1], ENOUGH = 4.5, VEIL = .3, OF_A_KIND = 6;
 
   const pen = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
   const inks = new Map();
@@ -57,19 +57,51 @@ Object.assign(window.look, (() => {
     return across >= 0 && across <= width && down >= 0 && down <= height;
   };
 
+  const marks = new Map();
+  const marksOf = element => {
+    if (!marks.has(element)) marks.set(element, [element.localName, ...element.getAttributeNames().filter(name => !/^(id|href|src|alt|title|aria-label)$/.test(name)).map(name => {
+      const value = element.getAttribute(name);
+      return /^(class|style)$/.test(name) || /^[a-z-]*$/.test(value) ? `${name}=${value}` : name;
+    })].join(' '));
+    return marks.get(element);
+  };
+  const kindOf = element => {
+    const kind = [];
+    for (let up = element; up && kind.length < 5; up = up.parentElement) kind.push(marksOf(up));
+    return kind.join(' < ');
+  };
+
+  const frames = new Map();
+  const framesOf = element => {
+    if (!element || element.matches('body, [popover], dialog')) return [];
+    if (!frames.has(element)) frames.set(element, [...getComputedStyle(element).overflow === 'visible' ? [] : [element], ...framesOf(element.parentElement)]);
+    return frames.get(element);
+  };
+  const isCut = (element, x, y) => framesOf(element.parentElement).some(frame => {
+    const box = frame.getBoundingClientRect();
+    return x < box.left || x > box.right || y < box.top || y > box.bottom;
+  });
+
   const written = () => {
-    const found = new Map(), range = document.createRange(), walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const found = new Map(), many = new Map(), range = document.createRange(), walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     const seen = element => element.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && !off(element);
+    const add = (element, kind, x, y, pseudo) => {
+      if (isCut(element, x, y)) return;
+      many.set(kind, (many.get(kind) ?? 0) + 1);
+      found.set(element, { element, pseudo, x, y: y + scrollY });
+    };
     while (walk.nextNode()) {
       const text = walk.currentNode, element = text.parentElement;
-      if (found.has(element) || !/[\p{L}\p{N}?]/u.test(text.data) || element.closest('script, style, template, noscript, option') || !seen(element)) continue;
+      if (found.has(element) || !/[\p{L}\p{N}?]/u.test(text.data) || element.closest('script, style, template, noscript, option')) continue;
+      const kind = kindOf(element);
+      if (many.get(kind) >= OF_A_KIND || !seen(element)) continue;
       range.selectNodeContents(text);
       const line = [...range.getClientRects()].find(box => box.width > 1 && box.height > 1);
-      if (line) found.set(element, { element, x: line.left + line.width / 2, y: line.top + line.height / 2 + scrollY });
+      if (line) add(element, kind, line.left + line.width / 2, line.top + line.height / 2);
     }
     for (const element of all('input:not([type=hidden], [type=checkbox], [type=radio], [type=range], [type=color], [type=file]), textarea')) {
       const box = element.getBoundingClientRect();
-      if (box.width && seen(element) && (element.value || element.placeholder)) found.set(element, { element, pseudo: element.value ? undefined : '::placeholder', x: box.left + 12, y: box.top + box.height / 2 + scrollY });
+      if (box.width && seen(element) && (element.value || element.placeholder)) add(element, kindOf(element), box.left + 12, box.top + box.height / 2, element.value ? undefined : '::placeholder');
     }
     return [...found.values()].sort((one, two) => one.y - two.y);
   };

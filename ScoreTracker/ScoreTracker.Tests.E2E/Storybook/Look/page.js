@@ -49,9 +49,9 @@ window.look = (() => {
     }),
     ...beyond(document.body, -Infinity, document.documentElement.clientWidth + 1).map(who => `sticks out of the window${as}: ${who}`)
   ];
-  const widths = async phone => {
+  const widths = async narrowed => {
     const found = outside('');
-    if (phone) return found;
+    if (!narrowed) return found;
     const page = document.documentElement, was = page.dataset.view;
     page.dataset.view = 'phone';
     await frames(2);
@@ -140,8 +140,8 @@ window.look = (() => {
     return violations.flatMap(({ help, nodes }) => nodes.map(node => `${help}: ${name(node.element)}`));
   };
 
-  const plain = async phone => ({
-    found: [...drawn(phone), ...reached(), ...nameless(), ...await widths(phone)],
+  const plain = async ({ phone, narrowed }) => ({
+    found: [...drawn(phone), ...reached(), ...nameless(), ...await widths(narrowed)],
     looked: Math.min(document.querySelector('.page-body').childElementCount, all(PRESSED).filter(shown).length)
   });
 

@@ -12,18 +12,18 @@ public sealed class BrokenPageTests(EveryPage pages) : IClassFixture<EveryPage>
         new("fetch('/nothing.json')", "/nothing.json answered 404"),
         new("fetch('https://example.com/scores').catch(() => { })", "asks the internet for https://example.com/scores"),
         Beside("""<hr style="width: 5000px">""", """sticks out of the window: <hr style="width: 5000px">"""),
-        Inside("""<p style="flex: none; width: 600px">Wide</p>""", """sticks out of its example: <p style="flex: none; width: 600px"> “Wide”, under “Sizes”""") with { Only = Phone },
-        Inside("""<p style="flex: none; width: 600px">Wide</p>""", """sticks out of its example when it is as wide as a phone: <p style="flex: none; width: 600px"> “Wide”, under “Sizes”""") with { Only = Desktop },
+        Inside("""<p style="flex: none; width: 600px">Wide</p>""", """sticks out of its example: <p style="flex: none; width: 600px"> “Wide”, under “Sizes”""") with { Only = opening => opening.OnAPhone },
+        Inside("""<p style="flex: none; width: 600px">Wide</p>""", """sticks out of its example when it is as wide as a phone: <p style="flex: none; width: 600px"> “Wide”, under “Sizes”""") with { Only = opening => opening.IsWhole },
         Inside("""<img alt="Odin" src="data:image/png;base64,AAAA">""", """a picture is missing: <img alt="Odin" src="data:image/png;base64,AAAA">, under “Sizes”"""),
         Inside("""<i id="nav">Twice</i>""", """its id “nav” is on something else too: <i id="nav"> “Twice”, under “Sizes”"""),
         Inside("""<i style="font-size: 8px">Tiny</i>""", """its words are 8 pixels high, and 11 is the least: <i style="font-size: 8px"> “Tiny”, under “Sizes”"""),
-        Inside("""<button style="width: 20px; height: 30px">x</button>""", """a finger has only 20 by 30 pixels: <button style="width: 20px; height: 30px"> “x”, under “Sizes”""") with { Only = Phone },
+        Inside("""<button style="width: 20px; height: 30px">x</button>""", """a finger has only 20 by 30 pixels: <button style="width: 20px; height: 30px"> “x”, under “Sizes”""") with { Only = opening => opening.OnAPhone },
         Inside("""<i style="cursor: pointer">Press</i>""", """can be pressed, and the keyboard never gets to it: <i style="cursor: pointer"> “Press”, under “Sizes”"""),
         Inside("""<button tabindex="-1">Skipped</button>""", """the Tab key skips it: <button tabindex="-1"> “Skipped”, under “Sizes”"""),
         Inside("""<button class="shy" onfocus="this.blur()">Shy</button>""", """the Tab key goes past it: <button class="shy" onfocus="this.blur()"> “Shy”, under “Sizes”""") with { Only = opening => opening.PressesTab },
         Inside("""<button class="mute" style="padding: 24px"></button>""", """a screen reader has no name for it: <button class="mute" style="padding: 24px">, under “Sizes”"""),
-        Inside("""<button class="mute" style="padding: 24px"></button>""", """Buttons must have discernible text: <button class="mute" style="padding: 24px">, under “Sizes”""") with { Only = opening => opening.RunsAxe },
-        Inside("""<i role="slider" tabindex="0" aria-label="Speed">Fast</i>""", """Required ARIA attributes must be provided: <i role="slider" tabindex="0" aria-label="Speed"> “Fast”, under “Sizes”""") with { Only = opening => opening.RunsAxe },
+        Inside("""<button class="mute" style="padding: 24px"></button>""", """Buttons must have discernible text: <button class="mute" style="padding: 24px">, under “Sizes”""") with { Only = opening => opening.IsWhole },
+        Inside("""<i role="slider" tabindex="0" aria-label="Speed">Fast</i>""", """Required ARIA attributes must be provided: <i role="slider" tabindex="0" aria-label="Speed"> “Fast”, under “Sizes”""") with { Only = opening => opening.IsWhole },
         Inside("""<i style="color: var(--mix-bg)">Faint</i>""", "its words have a contrast of ", " in phoenix2", " in rise ", " in rise-arcade", " in phoenix ", " in xx", """, and need 4.5: <i style="color: var(--mix-bg)"> “Faint”, under “Sizes”""") with { Only = opening => opening.ReadsWords }
     ];
 
@@ -91,10 +91,6 @@ public sealed class BrokenPageTests(EveryPage pages) : IClassFixture<EveryPage>
     }
 
     private static void AssertEmpty(string said) => Assert.True(said.Length == 0, said);
-
-    private static bool Desktop(Opening opening) => !opening.OnAPhone;
-
-    private static bool Phone(Opening opening) => opening.OnAPhone;
 
     private static Break Inside(string html, params string[] says) => Put("#sizes .ex-stage", html, says);
 

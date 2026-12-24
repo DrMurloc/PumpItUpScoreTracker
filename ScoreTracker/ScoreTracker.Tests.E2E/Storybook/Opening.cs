@@ -14,7 +14,7 @@ public sealed record Opening(string Page, int Width, Engine Engine)
 
     public bool ReadsWords => Engine == Engine.Chrome;
 
-    public bool RunsAxe => Engine == Engine.Chrome && !OnAPhone;
+    public bool IsWhole => Engine == Engine.Chrome && !OnAPhone;
 
     public override string ToString() => $"{Page} at {Width} pixels in {Engine}'s engine";
 }

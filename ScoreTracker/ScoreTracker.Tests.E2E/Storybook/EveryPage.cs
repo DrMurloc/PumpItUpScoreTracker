@@ -71,10 +71,10 @@ public sealed class EveryPage(StorybookFixture storybook) : IAsyncLifetime
         await alter(window.Page);
         await window.Page.EvaluateAsync(Look);
         await window.CheckAsync("patience => look.ready(patience)", patience);
-        await window.LookAsync("phone => look.plain(phone)", opening.OnAPhone, "nothing on it can be pressed");
+        await window.LookAsync("on => look.plain(on)", new { phone = opening.OnAPhone, narrowed = opening.IsWhole }, "nothing on it can be pressed");
         if (opening.PressesTab) await PressTabAsync(window, opening.Engine);
         if (opening.ReadsWords) await window.LookAsync("mixes => look.readable(mixes)", Mixes, "no words were found on it");
-        if (opening.RunsAxe)
+        if (opening.IsWhole)
         {
             await window.Page.EvaluateAsync(Axe);
             await window.CheckAsync("look.accessible()");
