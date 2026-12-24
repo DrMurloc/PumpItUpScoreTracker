@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Moq;
@@ -33,7 +34,8 @@ public sealed class RecapPageModelTests : RecapTestBase
 
     private async Task<(IActionResult Answer, RecapModel Page)> Open(string edition = "2026")
     {
-        var page = new RecapModel(Mediator.Object, new FeatureGate(Toggles, CurrentUser.Object));
+        var page = new RecapModel(Mediator.Object, new FeatureGate(Toggles, CurrentUser.Object))
+            { PageContext = new PageContext { HttpContext = new DefaultHttpContext() } };
         return (await page.OnGetAsync(PlayerOne, edition, CancellationToken.None), page);
     }
 
@@ -87,6 +89,16 @@ public sealed class RecapPageModelTests : RecapTestBase
         Assert.Same(Told, page.Recap.Deck);
         Assert.Equal("PLAYERONE", page.Recap.Player.Name);
         Assert.Same(LogIn, page.Recap.ChartOf(LogIn.Id));
+    }
+
+    [Fact]
+    [Trait("Verifies", "DECK-013")]
+    public async Task TheBrowserKeepsNoCopyOfARecap()
+    {
+        Toggles.Set(FeatureToggle.Recap2026, FeatureState.Live);
+        GivenARecap(Told);
+
+        Assert.Equal("no-store", (await Open()).Page.Response.Headers.CacheControl);
     }
 
     [Theory]

@@ -25,6 +25,7 @@ public sealed class RecapModel(IMediator mediator, FeatureGate features) : PageM
 
         Recap = new OpenedRecap(asked, seen, deck,
             await mediator.Send(new GetChartsQuery(MixEnum.Phoenix2), cancellationToken));
+        Response.Headers.CacheControl = "no-store";
         return Page();
     }
 }

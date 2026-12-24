@@ -161,6 +161,7 @@ public sealed class RecapPageTests : IAsyncLifetime
         await SignInAs(Guid.Parse(recap.Split('/')[2]));
         using var theirOwn = await _client.GetAsync(recap);
         Assert.Equal(HttpStatusCode.OK, theirOwn.StatusCode);
+        Assert.True(theirOwn.Headers.CacheControl?.NoStore, "the browser keeps no copy");
     }
 
     [Fact]
