@@ -103,6 +103,28 @@ public sealed class PlaygroundTests : StorybookTestBase
         }
     }
 
+    [Fact]
+    public void EveryKnobTurnsSomething()
+    {
+        Problems.None(Stories.All.Where(story => story.Playground != null).SelectMany(story => story.Playground!.Knobs
+            .Where(knob => !TurnsSomething(story.Playground, knob)).Select(knob => $"{knob.Label} turns nothing on {story.Title}")));
+        Assert.False(TurnsSomething(new Playground(typeof(Button), new Knob("Knd", "primary", "quiet")), new Knob("Knd", "primary", "quiet")));
+    }
+
+    private bool TurnsSomething(Playground playground, Knob knob)
+    {
+        var start = new Turned(playground.Knobs);
+        var others = playground.LookOf(knob) switch
+        {
+            KnobLook.Switch => [start.Is(knob.Name) ? "false" : "true"],
+            KnobLook.Slider => [$"{knob.To}"],
+            KnobLook.Box => ["12"],
+            _ => knob.Options
+        };
+        return others.Select(other => new Turned(playground.Knobs) { [knob.Name] = other })
+            .Any(turned => playground.Write(turned) != playground.Write(start) || Render(playground.Draw(turned)).Markup != Render(playground.Draw(start)).Markup);
+    }
+
     private static string CodeOf(IRenderedFragment play) => play.Find(".play-code code").TextContent;
 
     private static AngleSharp.Dom.IElement Knob(IRenderedFragment play, string label) =>

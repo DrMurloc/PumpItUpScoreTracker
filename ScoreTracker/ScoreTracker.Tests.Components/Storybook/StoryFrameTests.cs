@@ -131,6 +131,20 @@ public sealed class StoryFrameTests : StorybookTestBase
     }
 
     [Fact]
+    public void WhatAClassDoesStandsInTheSameTables()
+    {
+        var page = Open("Layout");
+
+        Assert.Equal(["<PageFrame>", "<div class=\"piu-row\">", "<div class=\"piu-stack\">", "<div class=\"piu-grid\">", "<div class=\"piu-split\">",
+                "<div class=\"piu-rail\">", "<hr class=\"piu-rule\">", "data-show"],
+            page.FindAll("#api h2").Select(heading => heading.TextContent));
+        Assert.Equal(["data-align", "center, baseline, start", "center", "How things of different heights line up."],
+            page.FindAll("#api-piu-row tbody tr")[1].Children.Select(cell => cell.TextContent));
+        Assert.Equal(page.FindAll("#api .api-part").Select(part => $"/Components/Layout#{part.Id}"),
+            page.FindAll(".toc .of-api a").Select(a => a.GetAttribute("href")));
+    }
+
+    [Fact]
     [Trait("Verifies", "STORY-009")]
     [Trait("Verifies", "LANG-009")]
     public void ThePageIsInEnglishAndAnExampleDeclaresTheReadersLanguage()

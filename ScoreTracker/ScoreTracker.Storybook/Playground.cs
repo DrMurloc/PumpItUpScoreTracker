@@ -100,14 +100,14 @@ public sealed class Playground
         return tag.Append($"\n</{Component.Name}>").ToString();
     }
 
-    private static string Indented(string text) => string.Concat(text.Split('\n').Select(line => line.Length == 0 ? "\n" : $"\n    {line}"));
-
     public IReadOnlyDictionary<string, object?> Shown(Turned turned)
     {
         var shown = Knobs.Where(knob => Setting(knob.Name) != null).ToDictionary(knob => knob.Name, knob => ValueOf(knob, turned[knob.Name]));
         foreach (var (setting, value) in Sets(turned)) shown[setting] = value;
         return shown;
     }
+
+    private static string Indented(string text) => string.Concat(text.Split('\n').Select(line => line.Length == 0 ? "\n" : $"\n    {line}"));
 
     private object? ValueOf(Knob knob, string word)
     {
