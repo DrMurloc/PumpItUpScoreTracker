@@ -222,11 +222,9 @@ internal sealed class LeaderboardHubSaga :
                         : null;
             var previousPlaces = previousBoard?.ToDictionary(p => p.PlayerId, p => p.Place)
                                  ?? new Dictionary<int, int>();
-            var enteredFrom = previousBoard is { Count: > 0 } ? previousBoard.Count + 1 : (int?)null;
             rankings = pumbilityBoard
                 .OrderBy(p => p.Place)
-                .Select(p => BuildRanking(p.Place,
-                    previousPlaces.TryGetValue(p.PlayerId, out var prev) ? prev : enteredFrom,
+                .Select(p => BuildRanking(p.Place, EarlierPlace(previousPlaces, p.PlayerId, p.Place),
                     p.PlayerId, p.Score, stats, request.Type, p.IsSupplemented))
                 .ToArray();
         }
@@ -237,11 +235,9 @@ internal sealed class LeaderboardHubSaga :
                 : ComputedRanks(await GetSnapshotStats(request.Mix, previous.Id, request.Supplemented, cancellationToken),
                     request.Type);
             var currentRanks = ComputedRanks(stats, request.Type);
-            var enteredFrom = previousRanks.Count > 0 ? previousRanks.Count + 1 : (int?)null;
             rankings = currentRanks
                 .OrderBy(kv => kv.Value)
-                .Select(kv => BuildRanking(kv.Value,
-                    previousRanks.TryGetValue(kv.Key, out var prev) ? prev : enteredFrom,
+                .Select(kv => BuildRanking(kv.Value, EarlierPlace(previousRanks, kv.Key, kv.Value),
                     kv.Key, stats.ByPlayer[kv.Key].RatingFor(request.Type), stats, request.Type,
                     stats.ByPlayer[kv.Key].IsSupplementedFor(request.Type)))
                 .ToArray();
@@ -264,6 +260,16 @@ internal sealed class LeaderboardHubSaga :
         return new OfficialRankingRecord(rank, previousRank,
             new OfficialPlayerRecord(playerId, string.Empty, null, null, isSupplemented), rating,
             playerStats?.BoardsFor(type) ?? 0, playerStats?.PlayerType);
+    }
+
+    private static int? EarlierPlace(IReadOnlyDictionary<int, int> previousPlaces, int playerId, int place)
+    {
+        return previousPlaces.TryGetValue(playerId, out var was) ? was : EnteredFrom(previousPlaces.Count, place);
+    }
+
+    private static int? EnteredFrom(int previousRows, int place)
+    {
+        return place <= previousRows ? previousRows + 1 : null;
     }
 
     private static Dictionary<int, int> ComputedRanks(SnapshotStats stats, string type)
@@ -324,6 +330,9 @@ internal sealed class LeaderboardHubSaga :
             })
             .ToArray();
 
+        var currentRows = timeline.Where(r => r.SnapshotId == latest.Id).ToArray();
+        var pumbilityRow = currentRows.FirstOrDefault(r =>
+            r.LeaderboardType == LeaderboardTypes.Rating && r.BoardName == PumbilityAll);
         var previous = await _snapshots.GetSealedBefore(request.Mix, latest.Id, cancellationToken);
         var previousPlaces = new Dictionary<Guid, int>();
         var previousPumbilityRank = (int?)null;
@@ -335,14 +344,12 @@ internal sealed class LeaderboardHubSaga :
                 .GroupBy(r => r.ChartId!.Value)
                 .ToDictionary(g => g.Key, g => g.First().Place);
             previousPumbilityRank = previousRows.FirstOrDefault(r =>
-                    r.LeaderboardType == LeaderboardTypes.Rating && r.BoardName == PumbilityAll)?.Place
-                ?? await RankBelowBoard(request.Mix, previous.Id, PumbilityAll, request.Supplemented,
-                    cancellationToken);
+                r.LeaderboardType == LeaderboardTypes.Rating && r.BoardName == PumbilityAll)?.Place;
+            if (previousPumbilityRank == null && pumbilityRow != null)
+                previousPumbilityRank = EnteredFrom(await RowsOn(request.Mix, previous.Id, PumbilityAll,
+                    request.Supplemented, cancellationToken), pumbilityRow.Place);
         }
 
-        var currentRows = timeline.Where(r => r.SnapshotId == latest.Id).ToArray();
-        var pumbilityRow = currentRows.FirstOrDefault(r =>
-            r.LeaderboardType == LeaderboardTypes.Rating && r.BoardName == PumbilityAll);
         var chartRows = currentRows.Where(r =>
                 r.LeaderboardType == LeaderboardTypes.Chart && r.ChartId != null)
             .ToArray();
@@ -671,13 +678,11 @@ internal sealed class LeaderboardHubSaga :
         IReadOnlyDictionary<int, PlayerSnapshotStats> ByPlayer,
         IReadOnlyDictionary<string, IReadOnlyList<PlacementRow>> RatingBoards);
 
-    private async Task<int?> RankBelowBoard(MixEnum mix, int snapshotId, string boardName, bool supplemented,
+    private async Task<int> RowsOn(MixEnum mix, int snapshotId, string boardName, bool supplemented,
         CancellationToken ct)
     {
         var stats = await GetSnapshotStats(mix, snapshotId, supplemented, ct);
-        return stats.RatingBoards.TryGetValue(boardName, out var board) && board.Count > 0
-            ? board.Count + 1
-            : null;
+        return stats.RatingBoards.TryGetValue(boardName, out var board) ? board.Count : 0;
     }
 
     private async Task<SnapshotStats> GetSnapshotStats(MixEnum mix, int snapshotId, bool supplemented,

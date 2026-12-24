@@ -203,8 +203,15 @@ seconds after the player's ratings were worked out again (see RATING-002).
 ### Requirement: BOARDS-012 The board says how many it ranks
 Over the board the page MUST name the mix and the board, a pool after its board as in "PUMBILITY · Singles", CO-OP as
 "CO-OP Completion", and MUST say "{n} players", with "so far" after it while "Everyone" is picked and there are fewer
-than 20, and " · 50 per page" when there are more than 50. The page MUST NOT turn a place into a percentage. A board
-that lists nobody MUST say "Nobody is on this board yet." in place of its rows.
+than 20, and " · 50 per page" when there are more than 50. A count of players MUST be grouped in thousands on every page
+of the section, and a place MUST NOT be. The page MUST NOT turn a place into a percentage. A board that lists nobody MUST
+say "Nobody is on this board yet." in place of its rows.
+
+#### Scenario: a count above a thousand
+- **GIVEN** 3,019 board players are on Hardmode's Official Boards, one of them in 2,988th place
+- **WHEN** a visitor opens the list at its sixtieth page
+- **THEN** it says "3,019 players · 50 per page"
+- **AND** that player's row reads #2988
 
 #### Scenario: thirteen players
 - **GIVEN** 13 players are listed on Rise's PUMBILITY board

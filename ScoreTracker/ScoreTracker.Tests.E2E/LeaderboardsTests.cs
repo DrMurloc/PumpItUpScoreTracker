@@ -17,6 +17,7 @@ public sealed class LeaderboardsTests : IAsyncLifetime
     private const string Challenges = "/Leaderboards/Challenges";
     private const string Numbers = "/Leaderboards/Numbers";
     private const string HowItsCounted = "/Leaderboards/HowItsCounted";
+    private const int RoomForAGradeAndAWholeScore = 112;
 
     private readonly E2EAppFixture _fixture;
     private readonly List<Guid> _players = new();
@@ -368,6 +369,12 @@ public sealed class LeaderboardsTests : IAsyncLifetime
         await Expect(plays.First).ToContainTextAsync("996,000");
         await _page.Locator(".lb-more button").ClickAsync();
         await Expect(plays).ToHaveCountAsync(14);
+        foreach (var width in new[] { 621, 1180 })
+        {
+            await _page.SetViewportSizeAsync(width, 844);
+            Assert.True(await plays.First.EvaluateAsync<double>("tile => tile.getBoundingClientRect().width")
+                        >= RoomForAGradeAndAWholeScore);
+        }
 
         await opener.EvaluateAsync("(button, id) => button.setAttribute('data-open-row', id)", hidden.ToString());
         await opener.ClickAsync();
@@ -406,11 +413,13 @@ public sealed class LeaderboardsTests : IAsyncLifetime
             new LocatorAssertionsToContainTextOptions { Timeout = 30_000 });
         await Expect(_page).ToHaveURLAsync(_fixture.BaseUrl + Numbers + "/Tries");
 
-        foreach (var address in new[] { Numbers + "/Tries", Numbers, HowItsCounted })
+        foreach (var address in new[] { Numbers + "/Tries", HowItsCounted, Numbers })
         {
             await _page.GotoAsync(address);
             Assert.Equal(width, await _page.EvaluateAsync<int>("document.documentElement.scrollWidth"));
         }
+
+        await Expect(_page.Locator(".lb-card .lb-two")).ToHaveCSSAsync("overflow", "visible");
     }
 
     [Theory]

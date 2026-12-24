@@ -171,6 +171,11 @@ NOT be drawn, and a level the mix holds no chart of that kind at MUST have no co
 - **WHEN** a viewer with Rise in view opens a player's page
 - **THEN** the `Doubles` graph has a level 18 column holding those half-doubles
 
+#### Scenario: a tablet held upright
+- **GIVEN** the mix in view holds singles at levels 6 to 26 and doubles at levels 6 to 28
+- **WHEN** a viewer opens a player's page on a screen 820 pixels wide
+- **THEN** both graphs fit it whole, `Doubles` under `Singles`
+
 #### Scenario: low folders
 - **GIVEN** the mix in view holds singles at levels 1 to 26
 - **WHEN** a viewer opens a player's page

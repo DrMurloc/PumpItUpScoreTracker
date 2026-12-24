@@ -73,13 +73,20 @@ nothing when the place did not change or there is no earlier place.
 | The player, in the week before | Their earlier place |
 |---|---|
 | on the same board | their place on it |
-| not on it, where it held rows | one below its last row |
+| not on it, and now placed above one below its last row | one below its last row |
+| not on it, and now placed there or lower | none |
 | no earlier sealed week, or a board with no rows that week | none |
 
 #### Scenario: arriving on the board
 - **GIVEN** last week's Phoenix 2 combined board held 7,000 rows and BoardPlayerOne was not among them
 - **WHEN** this week's board places BoardPlayerOne 42nd
 - **THEN** their row reads 42 with ▲6959
+
+#### Scenario: arriving below where the board ended
+- **GIVEN** last week's Phoenix 2 combined board held 1,000 rows and BoardPlayerEight was not among them
+- **WHEN** this week's board holds 7,000 rows and places BoardPlayerEight 4,412th
+- **THEN** their row reads 4412 with no arrow
+- **AND** `previousRank` is null for them in the API
 
 ### Requirement: RANKINGS-005 The CO-OP board is computed from the co-op chart boards
 The `CoOp` board MUST rank the players of the mirrored co-op chart boards in the last sealed week by the sum, over every
@@ -272,18 +279,25 @@ Singles, Doubles - each as its entry bar to two decimals, or "not full", and its
 - **THEN** the page leads with "To get on the board · #1000"
 
 ### Requirement: RANKINGS-015 The ladder's two charts and its table
-What It Takes MUST draw "Level required, by ranking tier", one line per grade across the tiers the board reaches, down to #1, and
-"The entry bar over time", one line per grade across the sealed weeks in which the board was full, each week's bar its
-entry bar (see RANKINGS-014), oldest first; a chart MUST be drawn only when one of its lines has two points. "The exact numbers" MUST list
-the tiers #7000, #1000, #500, #100, #10 and #1 the board reaches, and every tier with `Full ladder` on, each as its rank, its
-cutline to two decimals, `▲` and its week change when it rose (see RATING-015), and its level at AAA, S, SS and SSS,
-written with an `S` in front on the Singles board, a `D` on the Doubles board, nothing on `All`, and "—" where no level
-reaches it, under "All equivalents assume SG plates on all 50 - a dash means no single level clears it at that grade."
+What It Takes MUST draw "Level required, by ranking tier", one line per grade across the tiers the board reaches, down
+to #1, and "The entry bar over time", one line per grade across the sealed weeks in which the board was full, each
+week's bar its entry bar (see RANKINGS-014), oldest first; a chart MUST be drawn only when one of its lines has two
+points. On a screen under 700 pixels wide the tiers named under the first chart MUST be the first, the last and, between
+them, #1000, #500, #100 and #10 alone. "The exact numbers" MUST list the tiers #7000, #1000, #500, #100, #10 and #1 the
+board reaches, and every tier with `Full ladder` on, each as its rank, its cutline to two decimals, `▲` and its week
+change when it rose (see RATING-015), and its level at AAA, S, SS and SSS, written with an `S` in front on the Singles
+board, a `D` on the Doubles board, nothing on `All`, and "—" where no level reaches it, under "All equivalents assume SG
+plates on all 50 - a dash means no single level clears it at that grade."
 
 #### Scenario: the landmark rows
 - **GIVEN** the last sealed Phoenix 2 combined board holds 7,000 rows
 - **WHEN** a visitor reads "The exact numbers" with `Full ladder` off
 - **THEN** it lists the tiers #7000, #1000, #500, #100, #10 and #1
+
+#### Scenario: the ladder on a phone
+- **GIVEN** the last sealed Phoenix 2 combined board holds 7,000 rows
+- **WHEN** a visitor opens What It Takes on a screen 390 pixels wide
+- **THEN** the tiers named under "Level required, by ranking tier" are #7000, #1000, #500, #100, #10 and #1
 
 #### Scenario: the weeks before the ranking got deeper
 - **GIVEN** the Phoenix 2 combined board was sealed with 1,000 rows one week and with 7,000 in each of the two after it

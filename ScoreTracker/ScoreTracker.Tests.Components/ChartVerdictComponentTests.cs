@@ -74,6 +74,33 @@ public sealed class ChartVerdictComponentTests : ComponentTestBase
     }
 
     [Fact]
+    [Trait("Verifies", "CPAGE-011")]
+    public void AChartWithNothingToSayYetHasNoVerdictCard()
+    {
+        IReadOnlyList<ChartVerdictFacet> facets = new ChartVerdictFacet[]
+        {
+            new PopulationVerdict(6, 1),
+            new HistoryVerdict(MixEnum.Phoenix2, new[] { new MixLevelRecord(MixEnum.Phoenix2, 4) })
+        };
+
+        var cut = RenderComponent<ChartVerdictCard>(p => p
+            .Add(c => c.Facets, facets)
+            .Add(c => c.Identity, Array.Empty<TierListChartCard.CardSkillChip>()));
+
+        Assert.Empty(cut.Markup.Trim());
+    }
+
+    [Fact]
+    [Trait("Verifies", "CPAGE-011")]
+    public void PlatesAloneStillMakeAVerdictCard()
+    {
+        var cut = RenderComponent<ChartVerdictCard>(p => p
+            .Add(c => c.Facets, new ChartVerdictFacet[] { new PlateResidualVerdict(2) }));
+
+        Assert.Contains("Plates · smooth", cut.Find(".chart-verdict").TextContent);
+    }
+
+    [Fact]
     [Trait("Verifies", "CPAGE-017")]
     public void HistoryTimelineRendersDebutReratesAndDeltas()
     {

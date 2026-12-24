@@ -28,8 +28,7 @@ clears by level.", MUST show only in the Widget schema (see HOME-018). Each widg
 
 ### Requirement: BYLEVEL-002 The seven ready-made graphs
 The Add Widgets panel MUST offer the widget as the seven graphs below, each adding an ordinary widget with the settings shown;
-every setting not shown keeps its default (see BYLEVEL-016). The Clear Progress by Grade name and description MUST read
-in English in every language (see LANG-011).
+every setting not shown keeps its default (see BYLEVEL-016).
 
 | Graph | Its description | Metric | Aggregation | Charts | Range | Other settings |
 |---|---|---|---|---|---|---|

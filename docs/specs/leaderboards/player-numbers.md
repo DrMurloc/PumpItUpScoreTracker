@@ -269,8 +269,8 @@ own arrows per judged play over those {k}, to the nearest thousand; that clause 
 each: the viewer's own PUMBILITY, Arrows Pressed and estimate of steps when they have all three, and "16,420",
 "245,300+" and "≈ 131,000" for anyone else. Then "Each Number" MUST list every board and number of the mix in view,
 under "Exact", "At least" and "About", with what it counts, since when, and what it misses. Since MUST read as the
-table says. On Phoenix the plays' line MUST read, for what it misses, "Plays beyond your last 50 when you import,
-walk-offs, and scores PIUGAME gives no date for.".
+table says, its dates written out the way the page's language does (see LANG-010). On Phoenix the plays' line MUST read,
+for what it misses, "Plays beyond your last 50 when you import, walk-offs, and scores PIUGAME gives no date for.".
 
 | What is counted from | Since, on a mix with an official site | Since, on Rise and Rise Arcade |
 |---|---|---|
@@ -285,6 +285,11 @@ walk-offs, and scores PIUGAME gives no date for.".
 - **WHEN** they open `/Leaderboards/HowItsCounted`
 - **THEN** Arrows Pressed is under "At least", since "17 July 2026", missing "Plays that came without judgments."
 
+#### Scenario: a date in Korean
+- **GIVEN** a visitor reads the site in Korean, with Phoenix 2 in view
+- **WHEN** they open `/Leaderboards/HowItsCounted`
+- **THEN** the plays are counted since "2026년 7월 30일"
+
 ### Requirement: NUMBERS-014 How It's Counted tells you what is missing of yours
 A signed-in viewer with a play on the mix in view MUST find "Your Play History" on How It's Counted: how many plays of
 theirs are counted and since when, how many of those came with judgments and how many without, and what would keep
@@ -293,7 +298,7 @@ isn't signed in MUST NOT see the section.
 
 | Mix | It says | And |
 |---|---|---|
-| with an official site | "Import at least once every 50 plays. PIUGAME only lists your last 50, so older ones are gone by the next import." with a link to Import Scores | "{n} of your imports arrived with all 50 plays new, so a few plays before them are probably missing.", when any did: an import that kept 50 or more judged plays of theirs made on or after 2026-07-17 |
+| with an official site | "Import at least once every 50 plays. PIUGAME only lists your last 50, so older ones are gone by the next import." with a link to Import Scores | "{n} of your imports arrived with all 50 plays new, so a few plays before them are probably missing.", "before it" when it was just one, when any did: an import that kept 50 or more judged plays of theirs made on or after 2026-07-17 |
 | Rise, Rise Arcade | "Keep the PIU Scores Watcher open while you play. It sends every play with its judgments." with a link to Community Tools | "Scores you type or upload count on every board, but they bring no plays, so they add nothing here." |
 
 #### Scenario: a full import

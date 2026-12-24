@@ -96,7 +96,7 @@ public sealed class PumbilityHardmodePageTests : ComponentTestBase
     }
 
     [Theory]
-    [InlineData(null, "#5 of 38 PIU Scores · All · 12 of 50 held", "/Leaderboards/Rankings?b=hard")]
+    [InlineData(null, "#1005 of 3,038 PIU Scores · All · 12 of 50 held", "/Leaderboards/Rankings?b=hard")]
     [InlineData(ChartType.Single, "#6 of 27 PIU Scores · Singles · 8 of 50 held", "/Leaderboards/Rankings?b=hard&t=sng")]
     [InlineData(ChartType.Double, "#7 of 16 PIU Scores · Doubles · 4 of 50 held", "/Leaderboards/Rankings?b=hard&t=dbl")]
     [Trait("Verifies", "HARDMODE-006")]
@@ -171,7 +171,7 @@ public sealed class PumbilityHardmodePageTests : ComponentTestBase
                 {
                     LeaderboardKind.SinglesHardmode => (6, 27),
                     LeaderboardKind.DoublesHardmode => (7, 16),
-                    _ => (5, 38)
+                    _ => (1_005, 3_038)
                 };
                 return HardmodeBoardPage.Of(q.Board!.Value, isOnTheBoards ? place : null, players);
             });
