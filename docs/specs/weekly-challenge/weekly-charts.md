@@ -266,6 +266,11 @@ WEEKLY-011) the dotted line MUST count only players in the chart's band, and a p
 - **WHEN** PlayerFive opens this week's board at Comfortable
 - **THEN** S22's card shows places 1 to 4 with no line between them
 
+#### Scenario: Table on a phone
+- **GIVEN** PlayerSix is signed in with an entry on S22, which PlayerFour leads
+- **WHEN** they open this week's board at Table on a screen 390 pixels wide
+- **THEN** S22's row fits the screen, PlayerFour's entry and theirs each on a line under its name, count and buttons
+
 #### Scenario: a photo-backed row
 - **GIVEN** PlayerThree recorded their S22 entry by hand with a photo
 - **WHEN** a visitor opens S22's full leaderboard

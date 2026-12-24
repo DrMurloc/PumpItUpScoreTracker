@@ -139,7 +139,7 @@ else if (_loaded)
             }
             @foreach (var category in AddableWidgets.GroupBy(d => d.Category))
             {
-                <MudText Typo="Typo.overline" Class="mt-3">@category.Key</MudText>
+                <MudText Typo="Typo.overline" Class="mt-3">@L[category.Key.ToString()]</MudText>
                 @foreach (var descriptor in category)
                 {
                     var d = descriptor;

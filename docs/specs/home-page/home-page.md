@@ -145,10 +145,11 @@ shows on a suggested chart only in edit mode (see SUGGEST-021).
 
 ### Requirement: HOME-008 Adding a widget
 `Add Widgets` MUST open a panel listing, under the headings "Progress", "Compete", "Play" and "Utility" in that order -
-in English in every language, and each only when it has a card - one card for each widget type that can render the page's mix (see HOME-009), or one card for each of its presets when
-it has them, each with its name and description. Choosing a card MUST add that widget at the end of the page at its
-type's default size, with no title of its own and the card's settings. A page MUST hold at most 10 widgets; on a full
-page the panel MUST say "This page is full." and choosing a card MUST add nothing.
+each only when it has a card - one card for each widget type that can render the page's mix (see HOME-009), or one card
+for each of its presets when it has them, each with its name and description. Every heading, name and description MUST
+be in the page's language. Choosing a card MUST add that widget at the end of the page at its type's default size, with
+no title of its own and the card's settings. A page MUST hold at most 10 widgets; on a full page the panel MUST say
+"This page is full." and choosing a card MUST add nothing.
 
 #### Scenario: a Suggested Charts preset
 - **GIVEN** PlayerOne's page holds 9 widgets and follows Phoenix 2

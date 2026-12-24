@@ -732,10 +732,10 @@
     <value>Ajouter aux favoris</value>
   </data>
   <data name="Add to ToDo" xml:space="preserve">
-    <value>Ajouter à la ToDo List</value>
+    <value>Ajouter à la liste À Faire</value>
   </data>
   <data name="Add to ToDo List" xml:space="preserve">
-    <value>Ajouter à la liste ToDo</value>
+    <value>Ajouter à la liste À Faire</value>
   </data>
   <data name="Add Weighted Levels" xml:space="preserve">
     <value>Ajouter des niveaux</value>
@@ -774,7 +774,7 @@
     <value>Ajouté au multiplicateur de grade avant que la base ne le multiplie. Perfect Game exige un 1 000 000.</value>
   </data>
   <data name="Added to ToDo List!" xml:space="preserve">
-    <value>Ajouté à la ToDo List !</value>
+    <value>Ajouté à la liste À Faire !</value>
   </data>
   <data name="added to your PUMBILITY" xml:space="preserve">
     <value>ajouté à ton PUMBILITY</value>
@@ -1924,6 +1924,9 @@
   </data>
   <data name="Clear Progress" xml:space="preserve">
     <value>Progression des pass</value>
+  </data>
+  <data name="Clear Progress by Grade" xml:space="preserve">
+    <value>Progression des pass par note</value>
   </data>
   <data name="Clear vetoed" xml:space="preserve">
     <value>Ôter les bannies</value>
@@ -3971,6 +3974,9 @@
   <data name="Highlights" xml:space="preserve">
     <value>Points forts</value>
   </data>
+  <data name="Highlights feed" xml:space="preserve">
+    <value>Flux des faits marquants</value>
+  </data>
   <data name="History" xml:space="preserve">
     <value>Historique</value>
   </data>
@@ -4034,6 +4040,9 @@
   <data name="How each skill runs against your own average" xml:space="preserve">
     <value>Comment chaque compétence se situe par rapport à votre propre moyenne</value>
   </data>
+  <data name="How far through your folders you are, and how well." xml:space="preserve">
+    <value>Où vous en êtes dans vos dossiers, et avec quelle réussite.</value>
+  </data>
   <data name="How hard to push" xml:space="preserve">
     <value>Jusqu'où pousser</value>
   </data>
@@ -4085,8 +4094,11 @@
   <data name="How much do plates matter?" xml:space="preserve">
     <value>Les plaques comptent-elles beaucoup ?</value>
   </data>
+  <data name="How much of every folder you've cleared, coloured by the grades you hold." xml:space="preserve">
+    <value>Ce que vous avez réussi de chaque dossier, aux couleurs de vos notes.</value>
+  </data>
   <data name="How much of every folder you've cleared, per level." xml:space="preserve">
-    <value>How much of every folder you've cleared, per level.</value>
+    <value>Ce que vous avez réussi de chaque dossier, par niveau.</value>
   </data>
   <data name="How rare" xml:space="preserve">
     <value>Rareté</value>
@@ -4256,6 +4268,9 @@
   <data name="Import Your Phoenix Scores" xml:space="preserve">
     <value>Importer vos scores Phoenix</value>
   </data>
+  <data name="Import your scores from piugame.com — remembered, one tap, in the background." xml:space="preserve">
+    <value>Importez vos scores depuis piugame.com : connexion mémorisée, en un clic, en arrière-plan.</value>
+  </data>
   <data name="Import your scores to light this folder up" xml:space="preserve">
     <value>Importez vos scores pour illuminer ce dossier</value>
   </data>
@@ -4359,7 +4374,7 @@
     <value>Inclure mes rivaux</value>
   </data>
   <data name="Include passed" xml:space="preserve">
-    <value>Inclure les charts passés</value>
+    <value>Inclure les charts déjà réussis</value>
   </data>
   <data name="Include projected scores" xml:space="preserve">
     <value>Inclure les scores projetés</value>
@@ -5958,6 +5973,15 @@
   <data name="Not a good suggestion?" xml:space="preserve">
     <value>Mauvaise suggestion ?</value>
   </data>
+  <data name="Not All BPMS Labeled Yet" xml:space="preserve">
+    <value>Tous les charts n'ont pas encore leur BPM</value>
+  </data>
+  <data name="Not All Note Counts Labeled Yet" xml:space="preserve">
+    <value>Tous les charts n'ont pas encore leur nombre de notes</value>
+  </data>
+  <data name="Not All Step Artists Labeled Yet" xml:space="preserve">
+    <value>Tous les charts n'ont pas encore leur Step Artist</value>
+  </data>
   <data name="not an input" xml:space="preserve">
     <value>pas une entrée</value>
   </data>
@@ -6404,7 +6428,7 @@
     <value>Sur cette page</value>
   </data>
   <data name="On ToDo List" xml:space="preserve">
-    <value>Dans la liste ToDo</value>
+    <value>Dans la liste À Faire</value>
   </data>
   <data name="On your rivals roster" xml:space="preserve">
     <value>Dans ton roster de rivaux</value>
@@ -7917,6 +7941,9 @@
   <data name="Recent big wins from the communities you pick." xml:space="preserve">
     <value>Les grandes réussites récentes des communautés que vous choisissez.</value>
   </data>
+  <data name="Recent big wins from the players you rival." xml:space="preserve">
+    <value>Les grandes réussites récentes de vos rivaux.</value>
+  </data>
   <data name="Recent deliveries" xml:space="preserve">
     <value>Livraisons récentes</value>
   </data>
@@ -8077,10 +8104,10 @@
     <value>Supprimer le commentaire</value>
   </data>
   <data name="Remove from ToDo" xml:space="preserve">
-    <value>Enlever de la ToDo List</value>
+    <value>Enlever de la liste À Faire</value>
   </data>
   <data name="Remove from ToDo List" xml:space="preserve">
-    <value>Retirer de la liste ToDo</value>
+    <value>Retirer de la liste À Faire</value>
   </data>
   <data name="Remove one with /piu unregister" xml:space="preserve">
     <value>Supprimez-en une avec /piu unregister</value>
@@ -8110,7 +8137,7 @@
     <value>Retiré des Favoris !</value>
   </data>
   <data name="Removed from ToDo List!" xml:space="preserve">
-    <value>Retiré de la ToDo List !</value>
+    <value>Retiré de la liste À Faire !</value>
   </data>
   <data name="Removed the {0} community feed from this channel." xml:space="preserve">
     <value>Flux de la communauté {0} retiré de ce salon.</value>
@@ -8266,6 +8293,9 @@
   <data name="Revoke" xml:space="preserve">
     <value>Révoquer</value>
   </data>
+  <data name="Revoke invite link" xml:space="preserve">
+    <value>Révoquer</value>
+  </data>
   <data name="Revoke key" xml:space="preserve">
     <value>Révoquer la clé</value>
   </data>
@@ -8295,6 +8325,9 @@
   </data>
   <data name="Rivals" xml:space="preserve">
     <value>Rivaux</value>
+  </data>
+  <data name="Rivals feed" xml:space="preserve">
+    <value>Flux des rivaux</value>
   </data>
   <data name="Rivals of you" xml:space="preserve">
     <value>Vous ont en rival</value>
@@ -10725,8 +10758,7 @@
     <value>Non Passed</value>
   </data>
   <data name="Unpassed ToDos" xml:space="preserve">
-    <value>Vous avez {0} charts de niveau {1} dans votre ToDo list que vous n'avez pas Pass.</value>
-    <comment>par exemple, voius avez 19 charts de niveau 24 dans votre ToDo list que vous n'avez pas Pass</comment>
+    <value>Vous avez {0} charts de niveau {1} dans votre liste À Faire que vous n'avez pas encore réussis.</value>
   </data>
   <data name="Unplayed" xml:space="preserve">
     <value>Non joué</value>
@@ -10858,6 +10890,9 @@
   </data>
   <data name="Username saved" xml:space="preserve">
     <value>Nom d'utilisateur enregistré</value>
+  </data>
+  <data name="Utility" xml:space="preserve">
+    <value>Utilitaires</value>
   </data>
   <data name="Value" xml:space="preserve">
     <value>Valeur</value>
@@ -12387,7 +12422,7 @@
     <value>{0} mix</value>
   </data>
   <data name="{0} more" xml:space="preserve">
-    <value>{0} de plus</value>
+    <value>autres joueurs : {0}</value>
   </data>
   <data name="{0} more charts" xml:space="preserve">
     <value>{0} charts de plus</value>

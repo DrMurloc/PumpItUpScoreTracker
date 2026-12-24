@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using Bunit;
@@ -161,6 +162,29 @@ public sealed class LeaderboardHowItsCountedPageTests : LeaderboardNumbersTestBa
         Assert.Equal("How It's Counted", cut.FindComponent<LeaderboardsTabTitle>().Instance.Page);
     }
 
+    [Theory]
+    [InlineData("ko-KR", "2026년 7월 30일", "2024년 6월")]
+    [InlineData("es-MX", "30 de julio de 2026", "junio de 2024")]
+    [Trait("Verifies", "NUMBERS-013")]
+    [Trait("Verifies", "LANG-010")]
+    public void TheDatesAreWrittenAsThePagesLanguageWritesThem(string culture, string playsSince, string weeklySince)
+    {
+        var before = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = new CultureInfo(culture);
+
+            var rows = Open(MixEnum.Phoenix).FindAll(".lb-how:not(.lb-how-head)").Select(row => Texts(row.Children)).ToArray();
+
+            Assert.Equal(playsSince, rows.Single(row => row[0].StartsWith("Plays,", StringComparison.Ordinal))[2]);
+            Assert.Equal(weeklySince, rows.Single(row => row[0] == "Weekly Charts")[2]);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = before;
+        }
+    }
+
     private static string[] Signs(IRenderedComponent<HowItsCounted> cut) => Texts(cut.FindAll(".lb-kinds .cmp-tile"));
 
     [Fact]
@@ -222,6 +246,16 @@ public sealed class LeaderboardHowItsCountedPageTests : LeaderboardNumbersTestBa
         Assert.Equal("81% of your plays came with judgments", cut.Find(".lb-cover").GetAttribute("aria-label"));
         Assert.Equal("width:81%", cut.Find(".lb-cover .yes").GetAttribute("style"));
         Assert.Equal("/UploadPhoenixScores", cut.Find(".lb-tips a").GetAttribute("href"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "NUMBERS-014")]
+    public void OneFullImportIsSpokenOfAsOne()
+    {
+        SignIn();
+
+        Assert.Equal("1 of your imports arrived with all 50 plays new, so a few plays before it are probably missing.",
+            History(Open(yours: Yours(305, 209, fullImports: 1)))[^1]);
     }
 
     [Theory]

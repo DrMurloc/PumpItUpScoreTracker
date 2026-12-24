@@ -1925,6 +1925,9 @@
   <data name="Clear Progress" xml:space="preserve">
     <value>Clear Progress</value>
   </data>
+  <data name="Clear Progress by Grade" xml:space="preserve">
+    <value>Clear Progress by Grade</value>
+  </data>
   <data name="Clear vetoed" xml:space="preserve">
     <value>Clear vetoed</value>
   </data>
@@ -3972,6 +3975,9 @@
   <data name="Highlights" xml:space="preserve">
     <value>Highlights</value>
   </data>
+  <data name="Highlights feed" xml:space="preserve">
+    <value>Highlights feed</value>
+  </data>
   <data name="History" xml:space="preserve">
     <value>History</value>
   </data>
@@ -4035,6 +4041,9 @@
   <data name="How each skill runs against your own average" xml:space="preserve">
     <value>How each skill runs against your own average</value>
   </data>
+  <data name="How far through your folders you are, and how well." xml:space="preserve">
+    <value>How far through your folders you are, and how well.</value>
+  </data>
   <data name="How hard to push" xml:space="preserve">
     <value>How hard to push</value>
   </data>
@@ -4085,6 +4094,9 @@
   </data>
   <data name="How much do plates matter?" xml:space="preserve">
     <value>How much do plates matter?</value>
+  </data>
+  <data name="How much of every folder you've cleared, coloured by the grades you hold." xml:space="preserve">
+    <value>How much of every folder you've cleared, coloured by the grades you hold.</value>
   </data>
   <data name="How much of every folder you've cleared, per level." xml:space="preserve">
     <value>How much of every folder you've cleared, per level.</value>
@@ -4256,6 +4268,9 @@
   </data>
   <data name="Import Your Phoenix Scores" xml:space="preserve">
 	  <value>Import Your Phoenix Scores</value>
+  </data>
+  <data name="Import your scores from piugame.com — remembered, one tap, in the background." xml:space="preserve">
+    <value>Import your scores from piugame.com — remembered, one tap, in the background.</value>
   </data>
   <data name="Import your scores to light this folder up" xml:space="preserve">
     <value>Import your scores to light this folder up</value>
@@ -5958,6 +5973,15 @@
   </data>
   <data name="Not a good suggestion?" xml:space="preserve">
     <value>Not a good suggestion?</value>
+  </data>
+  <data name="Not All BPMS Labeled Yet" xml:space="preserve">
+    <value>Not All BPMS Labeled Yet</value>
+  </data>
+  <data name="Not All Note Counts Labeled Yet" xml:space="preserve">
+    <value>Not All Note Counts Labeled Yet</value>
+  </data>
+  <data name="Not All Step Artists Labeled Yet" xml:space="preserve">
+    <value>Not All Step Artists Labeled Yet</value>
   </data>
   <data name="not an input" xml:space="preserve">
     <value>not an input</value>
@@ -7918,6 +7942,9 @@
   <data name="Recent big wins from the communities you pick." xml:space="preserve">
     <value>Recent big wins from the communities you pick.</value>
   </data>
+  <data name="Recent big wins from the players you rival." xml:space="preserve">
+    <value>Recent big wins from the players you rival.</value>
+  </data>
   <data name="Recent deliveries" xml:space="preserve">
     <value>Recent deliveries</value>
   </data>
@@ -8267,6 +8294,9 @@
   <data name="Revoke" xml:space="preserve">
     <value>Revoke</value>
   </data>
+  <data name="Revoke invite link" xml:space="preserve">
+    <value>Revoke</value>
+  </data>
   <data name="Revoke key" xml:space="preserve">
     <value>Revoke key</value>
   </data>
@@ -8296,6 +8326,9 @@
   </data>
   <data name="Rivals" xml:space="preserve">
     <value>Rivals</value>
+  </data>
+  <data name="Rivals feed" xml:space="preserve">
+    <value>Rivals feed</value>
   </data>
   <data name="Rivals of you" xml:space="preserve">
     <value>Rivals of you</value>
@@ -10859,6 +10892,9 @@
   </data>
   <data name="Username saved" xml:space="preserve">
     <value>Username saved</value>
+  </data>
+  <data name="Utility" xml:space="preserve">
+    <value>Utility</value>
   </data>
   <data name="Value" xml:space="preserve">
     <value>Value</value>

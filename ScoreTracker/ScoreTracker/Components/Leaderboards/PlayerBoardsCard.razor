@@ -13,7 +13,7 @@
             <a class="cmp-tile" href="@RankingBoards.AddressOf(board.Board)">
                 <div class="cmp-tile-label">@RankingBoards.NameOf(board.Board, L)</div>
                 <div class="cmp-tile-num" style="@ThemeScales.PlaceStyle(board.Place!.Value, board.Players)">#@board.Place</div>
-                <div class="lb-tile-at">@L["of {0}", board.Players] · @NumberText.Of(board.Board, board.Figure, L)</div>
+                <div class="lb-tile-at">@L["of {0}", board.Players.ToString("N0")] · @NumberText.Of(board.Board, board.Figure, L)</div>
             </a>
         }
     </div>
