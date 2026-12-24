@@ -16,11 +16,15 @@ You're building **<T3, its title>** for PIU Scores, alone, as one pull request. 
 
 **Allowed in this run:** <what the owner said yes to before it started, or "nothing">. Otherwise never touch production, spend money, post anything outside this repo, make a change to stored data that can't be undone, or edit `docs/ARCHITECTURE.md`, the architecture part of `CLAUDE.md` or the UX guidelines.
 
-**Tests.** Each "Done when" line has one, at the lowest level that can catch it, on data shaped like those rows. Run the fast suites before every push. Of the slow ones, run only what your change touches: integration classes that name a class you changed, browser classes that open a page you changed, and with a migration, `MigrationSmokeTests` and `AccountPurgeTests`. None touched, none run. A flaky test is broken: when you meet one, find the cause, fix it in a commit of its own, and prove it by forcing the failure.
+**Tests.** Each "Done when" line has one, at the lowest level that can catch it, on data shaped like those rows. Run the fast suites before every push. Every regular expression has a time limit: GitHub's checks fail without one. A flaky test is broken: when you meet one, find the cause, fix it in a commit of its own, and prove it by forcing the failure. Otherwise, break the code to try out a test only for a rule that deletes data or decides who may see or do something, and only once.
 
-**Languages wait.** New text behind the toggle is `L["the words players read"]` with no language entry, in the folders the epic lists in `WaitingForLanguages` (a new Discord command still needs its Korean). Text players can already see lands in all nine. Other docs wait too, unless this is a fix to something live: that corrects the ones it makes untrue.
+**The slow suites.** Run only what your change touches: integration classes that name a class you changed, browser classes that open a page you changed, and with a migration, `MigrationSmokeTests` and `AccountPurgeTests`. None touched, none run. Run them once, after your last commit: before that, only the test you're writing, and after a fix, only the classes that fix touches. CI runs the suites whole, so you don't. When a failure shows only in a whole run on this PC, one runs at a time, counting every session's: start when `docker ps --filter name=testcontainers-ryuk` lists nothing.
 
-**Git.** Start at <sha>: <`main` | the pull request you build on>. Push every commit with `git push origin HEAD:refs/heads/<branch>`, never force, and check first that the pull request isn't merged. When your slow tests are green, open it against `main`, as a draft: what a player gets, what's hidden, the calls you made, what to run after the deploy, and "Builds on #<number>" when it does. Never merge. The repo is public: no ticket text, no private paths, nothing about a security hole.
+**Languages, as your last commit.** Every text you add is `L["the words players read"]` and lands in all nine language files with this pull request, hidden or not. An epic has them ready in `<epic's folder>/languages/`: copy them, and change no wording. A text that isn't there, or any text in a one-off job, you translate yourself once the English has settled: by `docs/LOCALIZATION.md`, looked at on the page on a phone, and listed in the pull request. Until then `LocalizationKeyTests` is the one test that may fail.
+
+**Other docs wait,** unless this is a fix to something live: that corrects the ones it makes untrue.
+
+**Git.** Start at <sha>: <`main` | the pull request you build on>. Push every commit with `git push origin HEAD:refs/heads/<branch>`, never force, and check first that the pull request isn't merged. When your slow tests are green, open it against `main`, as a draft: what a player gets, what's hidden, the calls you made, what to run after the deploy, and "Builds on #<number>" when it does. Then report back. Don't wait for CI or poll it: the session that started you reads it, and sends you what's red. Never merge. The repo is public: no ticket text, no private paths, nothing about a security hole.
 
 **Stop at <95>% of the weekly limit** (`mcp__ccd_session_mgmt__get_usage`, before each commit), or when you're running out of room: push what's green and say what's left.
 
@@ -28,4 +32,4 @@ You're building **<T3, its title>** for PIU Scores, alone, as one pull request. 
 
 Fixes come back to you here, from the review or from the pull request below yours. Merge that one's branch into yours when it changes, or `main` once it has merged. Make exactly the fixes you're given, in one go, and push.
 
-**For the wrap-up,** the same brief with three changes: the fixes in `wrap-up.md` are the ticket, you do correct the specs the final review listed, and you run all five test suites once at the end.
+**For the wrap-up,** the same brief with two changes: the fixes in `wrap-up.md` are the ticket, and you do correct the specs the final review listed.

@@ -1,0 +1,21 @@
+@namespace ScoreTracker.Components
+@attribute [Says("One around every page. It knows how wide the page is, and how far it stays from the edges: 16, and 24 from 700.")]
+
+<div @attributes="More" class="piu-page" data-width="@Width.Word()"><div class="in">@ChildContent</div>@Foot</div>
+
+@code {
+    [Parameter]
+    [Says("`Narrow` is 560, for forms and invites. `Normal` is 1280, for almost everything. `Full` is as wide as the window, for boards on a big screen.")]
+    public Width Width { get; set; }
+
+    [Parameter]
+    [Says("The page.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    [Says("The buttons that stay at the foot under 960. One for the whole page.")]
+    public RenderFragment? Foot { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+}

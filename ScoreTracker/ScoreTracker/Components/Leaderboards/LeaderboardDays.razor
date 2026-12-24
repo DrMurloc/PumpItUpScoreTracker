@@ -4,6 +4,7 @@
 @using ScoreTracker.Leaderboards.Contracts.Queries
 @using ScoreTracker.SharedKernel.Enums
 @using ScoreTracker.Web.Services.HomeDashboard
+@using ScoreTracker.Web.Services.Localization
 @inject IMediator Mediator
 @inject ChartCatalogCache ChartCatalog
 
@@ -23,7 +24,7 @@ else
         {
             <div class="lb-sticker">
                 <LeaderboardEntrySticker Entry="day.Entry" Chart="_charts[day.Entry.ChartId]" Mix="Mix" OnOpen="OnOpenChart"/>
-                <span class="lb-sticker-cap">@day.Day.ToString("d MMM")</span>
+                <span class="lb-sticker-cap">@ShortDate.Of(day.Day)</span>
             </div>
         }
     </div>

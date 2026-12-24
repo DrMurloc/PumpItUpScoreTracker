@@ -1,0 +1,17 @@
+@using System.Text
+@if (Of.Picture is { } picture)
+{
+    <span class="face"><Picture Address="picture" /></span>
+}
+else
+{
+    <span class="face" style="--h:@Hue" aria-hidden="true">@Initial</span>
+}
+
+@code {
+    [Parameter] [EditorRequired] public RecapPerson Of { get; set; } = null!;
+
+    private long Hue => (BitConverter.ToUInt32(Of.Id.ToByteArray()) * 47L + 95) % 360;
+
+    private string Initial => Of.Name.EnumerateRunes().Where(Rune.IsLetterOrDigit).Select(r => r.ToString()).FirstOrDefault() ?? "?";
+}

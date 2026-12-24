@@ -1,6 +1,8 @@
 using ScoreTracker.Components;
 using ScoreTracker.Storybook.Pages.Buttons;
+using ScoreTracker.Storybook.Pages.Feedback;
 using ScoreTracker.Storybook.Pages.GettingStarted;
+using ScoreTracker.Storybook.Pages.Layout;
 using ScoreTracker.Storybook.Pages.Text;
 
 namespace ScoreTracker.Storybook;
@@ -24,6 +26,29 @@ public static class Stories
             Lede = "Names, parameters and the handful of words every part shares.",
             OtherWords = "razor how to parameters enum kind tone size namespace imports conventions"
         },
+        new("Layout", "Layout", typeof(LayoutPage), Components, "Layout")
+        {
+            Lede = "How a page is laid out: one frame around it, and a handful of ways to put things next to or under each other.",
+            OtherWords = "container grid stack spacer divider hidden columns gap margin breakpoints fold responsive page row split rail",
+            Components = [typeof(PageFrame)],
+            Classes = LayoutPage.Classes,
+            Picture = LayoutPage.Picture
+        },
+        new("Panel", "Panel", typeof(PanelPage), Components, "Layout")
+        {
+            Lede = "A box that keeps related things together, with an optional heading and a line of buttons at its foot.",
+            OtherWords = "card paper box surface container elevation section",
+            Components = [typeof(Panel)],
+            Playground = PanelPage.Playground,
+            Picture = PanelPage.Picture
+        },
+        new("Text", "Text", typeof(TextPage), Components, "Text")
+        {
+            Lede = "The ten sizes and four weights every word on the site is written in.",
+            OtherWords = "typography typo font heading caption overline body size weight eyebrow muted truncate ellipsis numbers",
+            Classes = TextPage.Classes,
+            Picture = TextPage.Picture
+        },
         new("TextLink", "Link", typeof(TextLinkPage), Components, "Text")
         {
             Lede = "Words that take you somewhere.",
@@ -38,11 +63,20 @@ public static class Stories
             Components = [typeof(Icon)],
             Picture = IconPage.Picture
         },
+        new("HelpTip", "Help tip", typeof(HelpTipPage), Components, "Text")
+        {
+            Lede = "A small “?” you press to read what a word or a number means.",
+            OtherWords = "tooltip info question mark explain glossary hint title popover term",
+            Components = [typeof(HelpTip)],
+            WorksWith = WorksWith.TheBrowser,
+            Picture = HelpTipPage.Picture
+        },
         new("Button", "Button", typeof(ButtonPage), Components, "Buttons")
         {
             Lede = "What you press to make something happen.",
             OtherWords = "press primary secondary text outlined filled cta action loading spinner danger submit",
             Components = [typeof(Button), typeof(Actions)],
+            Playground = ButtonPage.Playground,
             Picture = ButtonPage.Picture,
             PictureWidth = 260
         },
@@ -51,8 +85,16 @@ public static class Stories
             Lede = "A button with only a picture on it, for things everyone knows: close, copy, download, bookmark.",
             OtherWords = "toggle close bookmark favorite tooltip aria-label pressed",
             Components = [typeof(IconButton)],
+            Playground = IconButtonPage.Playground,
             Picture = IconButtonPage.Picture,
             PictureWidth = 220
+        },
+        new("Loading", "Loading", typeof(LoadingPage), Components, "Feedback")
+        {
+            Lede = "What you see while something is on its way.",
+            OtherWords = "spinner skeleton progress placeholder shimmer busy wait pad patience",
+            Components = [typeof(Loading)],
+            Picture = LoadingPage.Picture
         }
     ];
 

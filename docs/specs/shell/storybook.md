@@ -109,3 +109,52 @@ a component brings itself MUST be in the reader's language, and the example they
 - **WHEN** they open `/Components/Loading`
 - **THEN** the page's text is in English and the page declares `en`
 - **AND** the words the component says by itself are in Korean, in an example that declares `ko`
+
+### Requirement: STORY-010 Another mix recolors the storybook and nothing else
+The bar MUST offer Phoenix 2, RISE, RISE Arcade, Phoenix and XX. Picking one MUST recolor the page at once and MUST be
+remembered on the device, and MUST NOT change the mix the reader has in view on the rest of the site.
+
+#### Scenario: a look at RISE
+- **GIVEN** PlayerTwo has Phoenix 2 in view
+- **WHEN** they pick RISE in the storybook's bar and then go back to the site
+- **THEN** the storybook wore RISE's colors
+- **AND** the site is still on Phoenix 2
+
+### Requirement: STORY-011 An example can be seen as wide as a phone
+The bar MUST offer three widths for the examples: all the room there is, a tablet's 768 pixels and a phone's 390. A
+component that changes with its width MUST change with the one that is picked.
+
+#### Scenario: a board on a phone
+- **GIVEN** a window 1280 pixels wide on `/Components/Panel`
+- **WHEN** someone picks the phone's width
+- **THEN** every example is at most 390 pixels wide
+- **AND** the page around them stays as it was
+
+### Requirement: STORY-012 The hard cases can be put on every example
+The bar MUST offer the cases in the table, and each one picked MUST show on every example of every page until it is
+turned off.
+
+| Case | What it does |
+|---|---|
+| Long words | every word gets about as long as in Spanish or French; names, songs and numbers stay |
+| Text at double size | the text of the page is twice as big |
+| No color | the examples are in grey |
+| No jackets | the songs' pictures are missing |
+| No connection | what needs the server goes quiet, as when the line drops |
+| Less motion | nothing moves that doesn't have to |
+
+#### Scenario: long words
+- **GIVEN** Long words is on
+- **WHEN** someone opens `/Components/Panel`, and then `/Components/Text`
+- **THEN** the words in the examples of both pages are longer
+- **AND** the bar says that one case is on
+
+### Requirement: STORY-013 A playground shows a component as its settings are turned
+Where a page has a playground, turning a setting MUST redraw the component, and the code under it MUST say how a page
+writes what is shown, without the settings that are as nobody sets them.
+
+#### Scenario: a disabled button
+- **GIVEN** the playground on `/Components/Button` shows a Secondary button, the kind it is when nobody sets one
+- **WHEN** someone turns Disabled on
+- **THEN** the button is off
+- **AND** the code names Disabled and not the kind

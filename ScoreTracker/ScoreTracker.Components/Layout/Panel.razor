@@ -1,0 +1,102 @@
+@namespace ScoreTracker.Components
+@attribute [Says("It has no tone: a warning in it is a `Notice`, and what can’t be undone is a `DangerForm`. A box that opens and shuts is a `Fold`.")]
+
+<section @attributes="More" class="piu-panel">
+    @if (Title != null || Eyebrow != null || Actions != null)
+    {
+        <div class="part head"><header class="piu-head">
+            @if (Title != null)
+            {
+                <div class="titles">
+                    @if (Eyebrow != null)
+                    {
+                        <p class="piu-eyebrow">@Eyebrow</p>
+                    }
+                    @Heading("piu-h2", Title)
+                    @if (Note != null)
+                    {
+                        <div class="note">@Note</div>
+                    }
+                </div>
+            }
+            else if (Eyebrow != null)
+            {
+                @Heading("piu-eyebrow", Eyebrow)
+            }
+            @if (NoteAtTheEnd != null || Actions != null)
+            {
+                <div class="piu-tail">@NoteAtTheEnd@Actions</div>
+            }
+        </header></div>
+    }
+    @if (ChildContent != null)
+    {
+        <div class="part" data-flush="@Flush.When()">@ChildContent</div>
+    }
+    @if (Foot != null)
+    {
+        <div class="part foot">@Foot</div>
+    }
+</section>
+
+@code {
+    [Parameter]
+    [Says("The heading of the box, as large as a section’s.")]
+    public string? Title { get; set; }
+
+    [Parameter]
+    [Says("The heading in small capitals instead, for what a form is about: “Altale S21”. A list or a board has a title.")]
+    public string? Eyebrow { get; set; }
+
+    [Parameter]
+    [Says("One muted line under the heading.")]
+    public string? Note { get; set; }
+
+    [Parameter]
+    [Says("A “?” after the title that opens a `HelpTip`.")]
+    public HelpText? Help { get; set; }
+
+    [Parameter]
+    [Says("For screen readers. The size stays the same.")]
+    public int HeadingLevel { get; set; } = 2;
+
+    [Parameter]
+    [Says("No padding, for rows that reach the edges.")]
+    public bool Flush { get; set; }
+
+    [Parameter]
+    [Says("The body.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    [Says("At the right end of the heading: at most two quiet buttons, or one Segmented.")]
+    public RenderFragment? Actions { get; set; }
+
+    [Parameter]
+    [Says("A ruled-off line at the bottom, for Save or “See the full board”.")]
+    public RenderFragment? Foot { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    private string? NoteAtTheEnd => Title == null && Eyebrow != null ? Note : null;
+
+    private RenderFragment Heading(string look, string words) => builder =>
+    {
+        var help = Title == null ? null : Help;
+        builder.OpenElement(0, $"h{HeadingLevel}");
+        builder.AddAttribute(1, "class", look);
+        builder.AddAttribute(2, "aria-label", help == null ? null : words);
+        builder.AddContent(3, words);
+        if (help != null)
+        {
+            builder.AddContent(4, " ");
+            builder.OpenComponent<HelpTip>(5);
+            builder.AddComponentParameter(6, nameof(HelpTip.Label), words);
+            builder.AddComponentParameter(7, nameof(HelpTip.Text), help);
+            builder.CloseComponent();
+        }
+
+        builder.CloseElement();
+    };
+}

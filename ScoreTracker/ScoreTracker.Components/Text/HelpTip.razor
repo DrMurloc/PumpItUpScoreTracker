@@ -1,0 +1,61 @@
+@namespace ScoreTracker.Components
+@attribute [Says("Every `Help` in the library takes what `Text` takes.")]
+@attribute [AnswersKey("Enter, Space", "Opens it, and closes it.")]
+@attribute [AnswersKey("Tab", "Goes on to its link, then on, and it closes.")]
+@attribute [AnswersKey("Escape", "Closes it, back on the mark.")]
+@inject IStringLocalizer L
+
+@if (Word == null)
+{
+    <button type="button" @attributes="More" class="piu-info piu-help-mark" popovertarget="@_id" aria-expanded="false" aria-label="@L["About {0}", _words.Label ?? ""]"><i aria-hidden="true">?</i></button>
+}
+else
+{
+    <button type="button" @attributes="More" class="piu-term piu-help-mark" popovertarget="@_id" aria-expanded="false">@Word</button>
+}
+<span class="piu-float piu-help" popover id="@_id" role="note" aria-label="@(Title ?? _words.Label ?? Word)"><span class="pad">
+    @if (Title != null) {<b>@Title</b>}
+    <span>@_words.Text</span>
+    @if (Picture != null) {<span class="art">@Picture</span>}
+    @if (_words.Href != null) {<a href="@_words.Href">@L["How it works"]@IconArt.Draw(IconName.Next)</a>}
+</span></span>
+
+@code {
+    private readonly string _id = $"help-{Guid.NewGuid():N}"[..13];
+
+    private HelpWords _words = null!;
+
+    [Parameter]
+    [EditorRequired]
+    [Says("A string of at most three short sentences, or one of the site’s own: `HelpText.Pumbility`, `CompetitiveLevel`, `ProjectedScore`, `Plates`, `Peers`. Those bring their picture and their link, in the player’s language and for the mix they’re on.")]
+    public HelpText Text { get; set; } = null!;
+
+    [Parameter]
+    [Says("What it explains: the button is called “About {Label}”. The site’s own bring one.")]
+    public string? Label { get; set; }
+
+    [Parameter]
+    [Says("Draws this word, dotted, in place of the “?”. Only inside a sentence.")]
+    public string? Word { get; set; }
+
+    [Parameter]
+    [Says("The word again, on top of the text. Only when it isn’t beside the mark.")]
+    public string? Title { get; set; }
+
+    [Parameter]
+    [Says("Where the long version is: “How it works”.")]
+    public string? Href { get; set; }
+
+    [Parameter]
+    [Says("One real picture of the thing, under the text.")]
+    public RenderFragment? Picture { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        var words = Text.In(L);
+        _words = words with { Label = Label ?? words.Label, Href = Href ?? words.Href };
+    }
+}

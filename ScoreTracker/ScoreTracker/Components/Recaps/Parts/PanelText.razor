@@ -1,0 +1,20 @@
+<text class="go" textLength="@_length" lengthAdjust="@(_length == null ? null : "spacingAndGlyphs")" text-anchor="middle" transform="@Transform" style="font-size:@(Invariant($"{Size:0.00}"))px" fill="var(--@Color)">@Words</text>
+
+@code {
+    private string? _length;
+
+    [Parameter] [EditorRequired] public string Words { get; set; } = string.Empty;
+
+    [Parameter] [EditorRequired] public double Size { get; set; }
+
+    [Parameter] [EditorRequired] public string Transform { get; set; } = string.Empty;
+
+    [Parameter] public string Color { get; set; } = "black";
+
+    protected override void OnParametersSet()
+    {
+        _length = TitleFace.IsInSquareLetters(Words)
+            ? Invariant($"{TitleFace.WidthOf(Words) / 100 * Size:0.0}")
+            : null;
+    }
+}

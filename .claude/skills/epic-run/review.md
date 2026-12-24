@@ -1,6 +1,6 @@
 # The reviews
 
-Reviewers read and report. They change nothing and post nothing. Give each one its section, "Working software" in [SKILL.md](SKILL.md), the tickets, the mocks, the specs, the ADR, the toggle's name and the commits to read.
+Reviewers read and report. They change nothing, post nothing, and never run a whole slow suite: CI does. Give each one its section, "Working software" in [SKILL.md](SKILL.md), the tickets, the mocks, the specs, the ADR, the toggle's name and the commits to read.
 
 **A finding is one line:** who hits it, doing what, with what data, and the smallest fix. "Might" isn't a finding. No ideas, polish, wording, docs or languages. Finding nothing is a good answer.
 

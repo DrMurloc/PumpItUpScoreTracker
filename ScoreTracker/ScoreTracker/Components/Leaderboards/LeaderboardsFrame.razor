@@ -40,7 +40,7 @@
     private IReadOnlyList<(string Href, string Name)> Pages => new (string Href, string Name, bool IsOnMix)[]
         {
             (Overview, L["Overview"], Mix.HasPumbility()),
-            (Rankings, L["Rankings"], true),
+            (Rankings, L["Leaderboards: Rankings"], true),
             (Challenges, L["Weekly & Daily"], Mix.HasWeeklyBoard()),
             (Numbers, L["By the Numbers"], Mix.HasPumbility()),
             (HowItsCounted, L["How It's Counted"], Mix.HasPumbility())

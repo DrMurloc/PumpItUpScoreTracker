@@ -39,7 +39,7 @@ public static class RankingBoards
         return board switch
         {
             LeaderboardKind.Pumbility => "PUMBILITY",
-            LeaderboardKind.Completion => l["Completion"],
+            LeaderboardKind.Completion => l["Leaderboards: Completion"],
             LeaderboardKind.Hardmode => l["Hardmode"],
             LeaderboardKind.CoOp => "CO-OP",
             LeaderboardKind.ChartFirsts => l["Chart #1s"],

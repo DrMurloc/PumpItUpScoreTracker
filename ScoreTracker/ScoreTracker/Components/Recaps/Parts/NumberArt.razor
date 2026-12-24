@@ -1,0 +1,52 @@
+<svg class="num" viewBox="0 0 @Invariant($"{_width:0.0}") @MachineDigits.Height" style="--a:@Invariant($"{_width / MachineDigits.Height:0.000}")" role="img" aria-label="@Text">
+    <g transform="translate(@Invariant($"{Slant:0.00}") 0) skewX(-@Lean)">
+        <g fill="var(--pit)" stroke="var(--pit)" stroke-width="@Invariant($"{Line * 2}")" stroke-linejoin="round">
+            @foreach (var (digit, x) in _digits)
+            {
+                <use href="#@digit.Id" x="@x" />
+            }
+        </g>
+        @foreach (var (digit, x) in _digits)
+        {
+            <use href="#@digit.Id-@Skin" x="@x" />
+        }
+    </g>
+</svg>
+
+@code {
+    public static readonly IReadOnlyList<string> Skins = new[] { "gold" };
+
+    private const int Lean = 7;
+    private const int Gap = 8;
+    private const int Space = 20;
+
+    private static readonly double Slant = Math.Tan(Lean * Math.PI / 180) * MachineDigits.Height;
+
+    private readonly List<(MachineDigit Digit, int X)> _digits = new();
+    private double _width;
+
+    [Parameter] [EditorRequired] public string Text { get; set; } = string.Empty;
+
+    [Parameter] public string Skin { get; set; } = Skins[0];
+
+    [Parameter] public double Line { get; set; } = 4.5;
+
+    protected override void OnParametersSet()
+    {
+        _digits.Clear();
+        var x = 0;
+        foreach (var letter in Text)
+        {
+            if (MachineDigits.Of(letter) is not { } digit)
+            {
+                x += Space;
+                continue;
+            }
+
+            _digits.Add((digit, x));
+            x += digit.Width + Gap;
+        }
+
+        _width = x - Gap + Slant;
+    }
+}

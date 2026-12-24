@@ -29,8 +29,8 @@ public sealed class LeaderboardNumbersPageTests : LeaderboardNumbersTestBase
     }
 
     [Theory]
-    [InlineData(MixEnum.Phoenix, "Longest SSS+ Streak", "Charts Passed", new[] { "Bads", "Rough Games", "Stage Breaks", "Most Tries" })]
-    [InlineData(MixEnum.Phoenix2, "Longest SSS+ Streak", "Charts Passed", new[] { "Bads", "Rough Games", "Stage Breaks", "Most Tries" })]
+    [InlineData(MixEnum.Phoenix, "Longest SSS+ Streak", "Charts Passed", new[] { "Bads", "Rough Games", "Leaderboards: Stage Breaks", "Most Tries" })]
+    [InlineData(MixEnum.Phoenix2, "Longest SSS+ Streak", "Charts Passed", new[] { "Bads", "Rough Games", "Leaderboards: Stage Breaks", "Most Tries" })]
     [InlineData(MixEnum.Rise, "Longest SSS Streak", "Full Combos", new[] { "Bads", "Misses", "Most Tries" })]
     [InlineData(MixEnum.RiseArcade, "Longest SSS+ Streak", "Charts Passed", new[] { "Bads", "Misses", "Most Tries" })]
     [Trait("Verifies", "NUMBERS-010")]
@@ -41,7 +41,7 @@ public sealed class LeaderboardNumbersPageTests : LeaderboardNumbersTestBase
         Assert.Equal(new[] { "How Much", "How Well", "The Rough Side" }, Texts(cut.FindAll("section h6")));
         Assert.Equal(new[]
         {
-            new[] { "Arrows Pressed", "Time Played", "Plays", "Days Played" },
+            new[] { "Arrows Pressed", "Time Played", "Leaderboards: Plays", "Days Played" },
             new[] { "Perfects", streak, "Perfect Games", passes }, rough
         }, cut.FindAll("section").Select(s => Texts(s.QuerySelectorAll(".lb-card-head"))));
         Assert.Equal(new[] { "Arrows", "Time", "Plays", "Days", "Perfects", "Streak", "PerfectGames" }.Select(n => $"{Path}/{n}"),

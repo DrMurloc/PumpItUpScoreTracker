@@ -9,17 +9,25 @@ public sealed record Setting(string Name, string Type, string Default, string? S
 
 public sealed class Settings
 {
+    public Settings(string name, string? tag, string says, params Setting[] parameters)
+    {
+        Name = name;
+        Heading = tag == null ? name : $"{tag} class=\"{name}\"";
+        IsTag = tag != null;
+        Says = says;
+        Parameters = parameters;
+    }
+
     private Settings(Type component)
     {
-        Name = component.Name;
+        Name = Heading = component.Name;
+        IsTag = true;
         Says = component.GetCustomAttribute<SaysAttribute>()?.Words;
         Keys = component.GetCustomAttributes<AnswersKeyAttribute>().ToArray();
         Variables = component.GetCustomAttributes<ReadsVariableAttribute>().ToArray();
 
         var untouched = Activator.CreateInstance(component);
-        var all = component.GetProperties()
-            .Where(p => p.GetCustomAttribute<ParameterAttribute>() is { CaptureUnmatchedValues: false })
-            .OrderBy(p => p.MetadataToken)
+        var all = PropertiesOf(component)
             .Select(p => (p.PropertyType, Setting: new Setting(p.Name, TypeName(p), Default(p, untouched),
                 p.GetCustomAttribute<SaysAttribute>()?.Words)))
             .ToArray();
@@ -30,21 +38,31 @@ public sealed class Settings
 
     public string Name { get; }
 
+    public string Heading { get; }
+
+    public bool IsTag { get; }
+
     public string? Says { get; }
 
     public IReadOnlyList<Setting> Parameters { get; }
 
-    public IReadOnlyList<Setting> Content { get; }
+    public IReadOnlyList<Setting> Content { get; } = [];
 
-    public IReadOnlyList<Setting> Events { get; }
+    public IReadOnlyList<Setting> Events { get; } = [];
 
-    public IReadOnlyList<AnswersKeyAttribute> Keys { get; }
+    public IReadOnlyList<AnswersKeyAttribute> Keys { get; init; } = [];
 
-    public IReadOnlyList<ReadsVariableAttribute> Variables { get; }
+    public IReadOnlyList<ReadsVariableAttribute> Variables { get; init; } = [];
 
     public static Settings Of(Type component)
     {
         return new Settings(component);
+    }
+
+    public static IReadOnlyList<PropertyInfo> PropertiesOf(Type component)
+    {
+        return component.GetProperties().Where(p => p.GetCustomAttribute<ParameterAttribute>() is { CaptureUnmatchedValues: false })
+            .OrderBy(p => p.MetadataToken).ToArray();
     }
 
     private static bool IsContent(Type type)

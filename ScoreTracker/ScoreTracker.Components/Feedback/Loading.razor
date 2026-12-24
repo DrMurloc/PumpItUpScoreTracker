@@ -1,0 +1,115 @@
+@namespace ScoreTracker.Components
+@attribute [Says("Goes around what it waits for. `aria-busy` is set while it waits, and a screen reader hears `Label` once. With motion turned down, nothing pulses and nothing fades in.")]
+@inject IStringLocalizer L
+
+<div @attributes="More" class="piu-loading" data-load="@Load.Name()" aria-busy="@(Load == Load.Ready ? null : "true")" inert="@(Load == Load.Replacing)">
+    @if (Load != Load.Ready)
+    {
+        <span class="piu-hide" role="status">@(Label == Unnamed ? L["Loading"] : Label)</span>
+    }
+    @if (Load == Load.First)
+    {
+        <div class="shapes" aria-hidden="true">@Shapes</div>
+        @if (Long != null)
+        {
+            <div class="long">@Long</div>
+        }
+    }
+    else
+    {
+        @ChildContent
+    }
+</div>
+
+@code {
+    private const string Unnamed = "Loading";
+
+    private static readonly int[] NameWidths = [64, 46, 74, 56, 61, 40, 69, 50, 59, 44];
+    private static readonly double[] PlayerWidths = [7.5, 5, 8.25, 6, 6.75, 4.5, 7, 5.5, 6.25, 5];
+    private static readonly int[] LineWidths = [100, 94, 98, 91];
+    private static readonly double[] LabelWidths = [4.5, 3.25, 4, 3.5];
+
+    private bool _counted;
+
+    [Parameter]
+    [Says("`First` draws the shapes. `Refreshing` keeps the old content, dimmer. `Replacing` does the same and stops presses. `Ready` shows the content.")]
+    public Load Load { get; set; } = Load.First;
+
+    [Parameter]
+    [Says("`Card`, `Tile`, `ChartRow`, `BoardRow`, `Text`, `Number` or `Block`.")]
+    public SkeletonShape Skeleton { get; set; }
+
+    [Parameter]
+    [Says("How many. 3 lines of `Text`, one `Number`, one `Block`.")]
+    public int Count { get; set; } = 6;
+
+    [Parameter]
+    [Says("For `Block` only: 160, 240 or 320 high, like the graph that comes.")]
+    public Size Size { get; set; }
+
+    [Parameter]
+    [Says("What is being fetched, for someone who can’t see the shapes.")]
+    public string Label { get; set; } = Unnamed;
+
+    [Parameter]
+    [Says("What it waits for.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter]
+    [Says("What’s there if nothing has come after ten seconds: a PatienceCard. Without it the shapes stay.")]
+    public RenderFragment? Long { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+
+    public override Task SetParametersAsync(ParameterView parameters)
+    {
+        _counted = parameters.TryGetValue<int>(nameof(Count), out _);
+        return base.SetParametersAsync(parameters);
+    }
+
+    private int HowMany => _counted ? Count : Skeleton switch
+    {
+        SkeletonShape.Text => 3,
+        SkeletonShape.Number or SkeletonShape.Block => 1,
+        _ => Count
+    };
+
+    private RenderFragment Shapes => Skeleton switch
+    {
+        SkeletonShape.Card => @<div class="piu-charts">@Each(Card)</div>,
+        SkeletonShape.Tile => @<div class="piu-tiles">@Each(Tile)</div>,
+        SkeletonShape.ChartRow => @<div class="piu-rowsbox"><div class="piu-rows" role="list" data-facts="0">@Each(ChartRow)</div></div>,
+        SkeletonShape.BoardRow => @<div class="piu-boardbox" data-load="first" aria-busy="true"><ol class="piu-board" style="--cols:1"><li class="head" aria-hidden="true" data-lone><span class="place"></span><span class="change"></span><span></span><span class="cell">@Bar("width:4.25rem;height:.625rem;margin-left:auto")</span></li>@Each(BoardRow)</ol></div>,
+        SkeletonShape.Text => @<div class="lines">@Each(Line)</div>,
+        SkeletonShape.Number => @<div class="piu-statbox" aria-busy="true"><div class="piu-stats" role="group" data-n="@HowMany" style="--em:3.96;--lines:3">@Each(Number)</div></div>,
+        _ => @<div class="blocks">@Each(Block)</div>
+    };
+
+    private RenderFragment Line(int at) => Bar($"width:{(at == HowMany - 1 ? 58 : LineWidths[at % LineWidths.Length])}%;height:.75rem");
+
+    private RenderFragment Block(int at) => Bar($"width:100%;height:{BlockHeight};border-radius:var(--round-3)");
+
+    private string BlockHeight => Size switch
+    {
+        Size.Small => "10rem",
+        Size.Large => "20rem",
+        _ => "15rem"
+    };
+
+    private static RenderFragment Card(int at) => @<article class="piu-chart" aria-hidden="true"><div class="cover piu-skel" style="border-radius:0"></div><div class="over">@Bar("width:78%;height:1rem;margin-top:.3rem")<div class="line">@Bar("width:6.5rem;height:1.25rem")</div></div><div class="foot"><span class="start">@Bar("width:4.5rem;height:.75rem")</span></div></article>;
+
+    private static RenderFragment Tile(int at) => @<span class="piu-tile piu-skel"></span>;
+
+    private static RenderFragment ChartRow(int at) => @<div class="piu-chartrow"><span class="piu-bubble piu-skel" style="width:1.75rem;height:1.75rem;border-radius:50%;margin-inline:.1875rem"></span><span class="piu-jacket piu-skel"></span><span class="who">@Bar($"width:{NameWidths[at % NameWidths.Length]}%;height:.875rem")</span><span class="none">@Bar("width:5.75rem;height:1.125rem")</span><span class="piu-value" style="visibility:hidden">000.00</span><span class="end">@Bar("width:1.125rem;height:1.125rem")</span></div>;
+
+    private static RenderFragment BoardRow(int at) => @<li class="row" aria-hidden="true"><span class="place"><i class="piu-skel" style="@Rem(at < 9 ? .625 : 1.125)"></i></span><span class="change"></span><span class="who"><i class="piu-skel piu-face"></i><i class="piu-skel" style="@Rem(PlayerWidths[at % PlayerWidths.Length])"></i></span><span class="cell"><i class="piu-skel" style="@Rem(4.5)"></i></span></li>;
+
+    private static RenderFragment Number(int at) => @<div class="piu-stat"><span class="piu-eyebrow"><span>@Bar($"{Rem(LabelWidths[at % LabelWidths.Length])};height:.625rem;display:block;margin-block:.15625rem")</span></span><span class="value piu-num"><span class="n"><span class="piu-skel"></span></span></span><span class="sub"><span class="piu-skel"></span></span></div>;
+
+    private static RenderFragment Bar(string style) => @<span class="piu-skel" style="@style"></span>;
+
+    private static string Rem(double width) => FormattableString.Invariant($"width:{width}rem");
+
+    private RenderFragment Each(Func<int, RenderFragment> shape) => @<text>@for (var i = 0; i < HowMany; i++) {@shape(i)}</text>;
+}

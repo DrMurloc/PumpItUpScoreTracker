@@ -73,4 +73,12 @@ internal sealed class EFRecapRepository(IDbContextFactory<ChartAttemptDbContext>
         await database.Set<RecapEntity>().Where(r => r.Edition == edition && r.UserId == userId)
             .ExecuteDeleteAsync(cancellationToken);
     }
+
+    public async Task<RecapDeck?> GetDeck(string edition, Guid userId, CancellationToken cancellationToken)
+    {
+        await using var database = await factory.CreateDbContextAsync(cancellationToken);
+        var deck = await database.Set<RecapEntity>().Where(r => r.Edition == edition && r.UserId == userId)
+            .Select(r => r.Deck).FirstOrDefaultAsync(cancellationToken);
+        return deck == null ? null : RecapJson.Read<RecapDeck>(deck);
+    }
 }

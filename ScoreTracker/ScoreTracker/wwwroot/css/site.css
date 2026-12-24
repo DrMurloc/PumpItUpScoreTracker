@@ -8750,6 +8750,10 @@ button.chart-card-art {
 
 .lb-page { padding: 16px 0 56px; }
 
+.lb-page:lang(ja) { word-break: auto-phrase; }
+
+.lb-page:lang(ko) { word-break: keep-all; }
+
 .lb-seg {
     display: inline-flex;
     flex-wrap: nowrap;
@@ -8793,6 +8797,7 @@ button.chart-card-art {
 .lb-link {
     color: var(--mix-primary);
     text-decoration: none;
+    white-space: nowrap;
 }
 
 .lb-link:hover { text-decoration: underline; }
@@ -8907,7 +8912,7 @@ button.chart-card-art {
 
 .lb-week {
     display: grid;
-    grid-template-columns: 118px minmax(0, 1fr) 92px;
+    grid-template-columns: 140px minmax(0, 1fr) 92px;
     gap: 12px;
     align-items: center;
     padding: 6px 0;
@@ -9482,6 +9487,8 @@ a.cmp-tile:hover { background: color-mix(in srgb, var(--mix-surface-muted) 82%, 
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
+.lb-moment-day .lb-moment-what > :last-child { white-space: normal; }
 
 .lb-moment-figure {
     font-size: .74rem;

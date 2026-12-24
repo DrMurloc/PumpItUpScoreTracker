@@ -1,70 +1,70 @@
-<section class="api-part" id="api-@_settings.Name">
-    <h2><code>&lt;@_settings.Name&gt;</code></h2>
-    @if (_settings.Says != null)
+<section class="api-part" id="api-@Of.Name">
+    <h2><code>@(Of.IsTag ? $"<{Of.Heading}>" : Of.Heading)</code></h2>
+    @if (Of.Says != null)
     {
-        <p><Marked Text="@_settings.Says" /></p>
+        <p><Marked Text="@Of.Says" /></p>
     }
-    @if (_settings.Parameters.Count > 0)
+    @if (Of.Parameters.Count > 0)
     {
         <h3>Parameters</h3>
         <div class="scroll"><table class="api">
             <thead><tr><th>Name</th><th>Type</th><th>Default</th><th>What it does</th></tr></thead>
             <tbody>
-            @foreach (var setting in _settings.Parameters)
+            @foreach (var setting in Of.Parameters)
             {
-                <tr><td><code>@setting.Name</code></td><td>@TypeOf(setting)</td><td><code>@setting.Default</code></td><td>@Words(setting.Says)</td></tr>
+                <tr><td><code>@setting.Name</code></td><td>@TypeOf(setting)</td><td>@OrNothing(setting.Default)</td><td>@Words(setting.Says)</td></tr>
             }
             </tbody>
         </table></div>
     }
-    @if (_settings.Content.Count > 0)
+    @if (Of.Content.Count > 0)
     {
         <h3>Content</h3>
         <div class="scroll"><table class="api">
             <thead><tr><th>Name</th><th>What goes in it</th></tr></thead>
             <tbody>
-            @foreach (var setting in _settings.Content)
+            @foreach (var setting in Of.Content)
             {
                 <tr><td><code>@setting.Name</code></td><td>@Words(setting.Says)</td></tr>
             }
             </tbody>
         </table></div>
     }
-    @if (_settings.Events.Count > 0)
+    @if (Of.Events.Count > 0)
     {
         <h3>Events</h3>
         <div class="scroll"><table class="api">
             <thead><tr><th>Name</th><th>Type</th><th>When</th></tr></thead>
             <tbody>
-            @foreach (var setting in _settings.Events)
+            @foreach (var setting in Of.Events)
             {
                 <tr><td><code>@setting.Name</code></td><td>@TypeOf(setting)</td><td>@Words(setting.Says)</td></tr>
             }
             </tbody>
         </table></div>
     }
-    @if (_settings.Keys.Count > 0)
+    @if (Of.Keys.Count > 0)
     {
         <h3>Keyboard</h3>
         <div class="scroll"><table class="api">
             <thead><tr><th>Key</th><th>What it does</th></tr></thead>
             <tbody>
-            @foreach (var key in _settings.Keys)
+            @foreach (var key in Of.Keys)
             {
                 <tr><td><kbd>@key.Key</kbd></td><td>@Words(key.Words)</td></tr>
             }
             </tbody>
         </table></div>
     }
-    @if (_settings.Variables.Count > 0)
+    @if (Of.Variables.Count > 0)
     {
         <h3>CSS variables</h3>
         <div class="scroll"><table class="api">
             <thead><tr><th>Name</th><th>Default</th><th>What it sets</th></tr></thead>
             <tbody>
-            @foreach (var variable in _settings.Variables)
+            @foreach (var variable in Of.Variables)
             {
-                <tr><td><code>@variable.Name</code></td><td>@if (variable.Default == "") {<text>–</text>} else {<code>@variable.Default</code>}</td><td>@Words(variable.Words)</td></tr>
+                <tr><td><code>@variable.Name</code></td><td>@OrNothing(variable.Default)</td><td>@Words(variable.Words)</td></tr>
             }
             </tbody>
         </table></div>
@@ -72,16 +72,11 @@
 </section>
 
 @code {
-    private Settings _settings = null!;
-
     [Parameter]
     [EditorRequired]
-    public Type Component { get; set; } = null!;
+    public Settings Of { get; set; } = null!;
 
-    protected override void OnParametersSet()
-    {
-        _settings = Settings.Of(Component);
-    }
+    private static RenderFragment OrNothing(string words) => @<text>@if (words == "") {<text>–</text>} else {<code>@words</code>}</text>;
 
     private static RenderFragment TypeOf(Setting setting) =>
         @<code class="ty" data-one="@(!setting.Type.Contains(' '))">@setting.Type</code>;

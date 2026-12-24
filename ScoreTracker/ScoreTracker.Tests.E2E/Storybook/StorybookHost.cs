@@ -30,6 +30,7 @@ public static class StorybookHost
         builder.Services.AddSingleton<IStringLocalizer, WordsAsWritten>();
 
         var app = builder.Build();
+        app.UseRequestLocalization("en-US");
         app.UseAntiforgery();
         app.MapStaticAssets(Assets);
         app.MapRazorComponents<StorybookAlone>().AddInteractiveServerRenderMode().WithStaticAssets(Assets);

@@ -1,0 +1,21 @@
+@using System.Globalization
+@using ScoreTracker.Web.Components.Recaps
+@using ScoreTracker.Web.Components.Recaps.Year2026
+@model OpenedRecap
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+<!DOCTYPE html>
+<html lang="@CultureInfo.CurrentUICulture.Name">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>@Model.Player.Name · PIU Scores @Model.Edition.Key</title>
+    <link rel="preload" href="/fonts/saira-900i.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/css/recap.css" asp-append-version="true" />
+    <script type="module" src="/js/recap.js" asp-append-version="true"></script>
+</head>
+<body>
+<component type="typeof(Deck)" render-mode="Static" param-Recap="Model" />
+</body>
+</html>

@@ -8,17 +8,17 @@ argument-hint: "[an idea, an epic, a ticket or a pull request]"
 
 | Stage | Who | What comes out | Before the next one |
 |---|---|---|---|
-| 1. Product scoping | the owner and you | `epic.md`, approved mocks | nothing open about what it does |
+| 1. Product scoping | the owner and you | `epic.md`, approved mocks, then their languages | nothing open about what it does |
 | 2. Architecture | you propose, the owner decides | an ADR when it's big; risky unknowns tried | the owner's yes |
 | 3. Epic shape | you propose, the owner decides | tickets in order, their specs; what could stop the run, settled | "send it" |
 | 4. The run | builders, a reviewer per pull request | each ticket built, hidden | every ticket built or skipped |
 | 5. Wrap-up | two reviewers, a builder | what must be fixed, fixed | the owner merges, and tests it in production |
 | 6. More rounds | the owner says what's missing | new tickets, same toggle: back to 3 | "make it live" |
-| 7. Going live | you, then the owner | languages and docs; later the clean-up | tickets closed |
+| 7. Going live | you, then the owner | docs; later the clean-up | tickets closed |
 
 Stages 1 to 3 are in [scoping.md](scoping.md), and the owner gates each one. From "send it" on, nothing waits for them.
 
-**Where it lives:** outside this repo, which is public: `notes/epics/<epic>/`, in the `notes` folder beside the main checkout, and `notes/done/` once it's finished. An epic's folder holds `epic.md`, a file per ticket, the approved mocks, the specs and the ADR until a ticket carries them in, `run-log.md` and `wrap-up.md`. Write a decision there when it's made; the chat gets compacted.
+**Where it lives:** outside this repo, which is public: `notes/epics/<epic>/`, in the `notes` folder beside the main checkout, and `notes/done/` once it's finished. An epic's folder holds `epic.md`, a file per ticket, the approved mocks and their languages, the specs and the ADR until a ticket carries them in, `run-log.md` and `wrap-up.md`. Write a decision there when it's made; the chat gets compacted.
 
 **The toggle:** whatever players would see as new sits behind one: a member of `FeatureToggle` that the first ticket adds, one for each effort ([feature-toggles.md](../../../docs/specs/shell/feature-toggles.md)). Dark is nobody, Semi-Dark is the owner, Live is everyone. It starts Semi-Dark, and only the owner flips it, on `/Admin/Toggles`. It hides what players see, at the page, the menu, the widget or the post. Imports and changes to data aren't hidden.
 
@@ -35,10 +35,11 @@ The contract is what we agreed: the ask, the acceptance criteria, the locked dec
 
 ## The run
 
-- **One builder per ticket** ([builder.md](builder.md)), in a worktree of its own, with one pull request into `main`. It plans its own work. The owner may ask for a second look at a plan; don't start one yourself.
+- **One builder per ticket** ([builder.md](builder.md)), in a worktree of its own, with one pull request into `main`. It plans its own work. The owner may ask for a second look at a plan; don't start one yourself. An epic's own brief or handbook adds what the epic needs, never more slow tests or a wait for CI.
 - **Two tickets in flight, never more.** A ticket is in flight from its builder's start until its review's fixes are pushed. The next one starts when there's room and the pull request it builds on is open.
 - **Each ticket builds on the one before,** so the last pull request holds them all. When one gets its fixes, wake the builder above it to merge them in before anything builds on that one.
 - **Only the owner merges,** when they like, and the run never waits for it. A pull request opens as a draft. Mark it ready when its fixes are in and GitHub's checks are green, so nothing merges half done. The last one stays a draft until the wrap-up's fixes are in. Once one has merged, build from `main`.
+- **You watch CI, the builder doesn't.** The review starts as soon as the pull request opens, whatever CI says. A minute after each push, run `gh pr checks <number> --watch` in the background: it wakes you when the checks are done. What's red goes to the builder with the review's fixes, or at once when there are none.
 - **One review per pull request** ([review.md](review.md), "Mid-run"). Pass on only what's on its send-back list, all at once, to the builder that built it, and check the fixes yourself. There's no second review. The last ticket goes straight to the final review.
 - **Nobody stops to ask.** In doubt, take the simplest way that keeps to the ticket. A question that has to be answered before it goes live is a line in `wrap-up.md`. A ticket that can't be built is skipped, with the ones that need it. Keep rolling forward.
 - **Never without a yes from before the run:** touching production, spending money, posting anything outside this repo, a change to stored data that can't be undone, an edit to `docs/ARCHITECTURE.md`, the architecture part of `CLAUDE.md` or the UX guidelines.
@@ -55,16 +56,16 @@ The contract is what we agreed: the ask, the acceptance criteria, the locked dec
 
 When the last ticket is built, the final review reads everything built in the epic. Then ask the working software question of each line under 1. Yes: the smallest fix. No: move the line to the end of the file, under "Dropped". Always fixed, without asking: security, lost data, what can't be undone, something live that got worse, and anything players would see that nobody asked for, which comes out.
 
-One builder makes every fix on the last ticket's pull request, brings the specs back in line where they drifted, and runs all the test suites once ([builder.md](builder.md), "For the wrap-up"). **A fix that would add a feature or change the architecture waits for the owner:** it moves to heading 2, and if it's a security hole, the feature can't go Live before it's answered. The security reviewer checks its findings are closed.
+One builder makes every fix on the last ticket's pull request, and brings the specs back in line where they drifted ([builder.md](builder.md), "For the wrap-up"). CI runs the test suites whole on that pull request, and it isn't ready before they're green. **A fix that would add a feature or change the architecture waits for the owner:** it moves to heading 2, and if it's a security hole, the feature can't go Live before it's answered. The security reviewer checks its findings are closed.
 
 **The report** opens with a numbered list of what the owner has to do: the pull requests, in the order to merge them, then what to run after the deploy. After that: what to try in production, once as the owner and once signed out, where nothing may look new; the calls the run made that a player would notice; how many lines were dropped; and any bug it came across that players already hit today. The questions come last, numbered, each with a recommendation. No ideas.
 
 ## Going live
 
-On "make it live", one pull request deletes the epic's line in `WaitingForLanguages` (`LocalizationKeyTests`), which makes the check list every text with no language entry, and adds those to all nine, and corrects the docs the work made untrue. The words stay as approved. `docs/ARCHITECTURE.md`, the architecture part of `CLAUDE.md` and the UX guidelines are the owner's: propose the words, don't change them. Once that's deployed, the owner flips the toggle.
+On "make it live", one pull request corrects the docs the work made untrue. The words stay as approved, and their languages came in with the tickets. An epic that still has a line in `WaitingForLanguages` (`LocalizationKeyTests`) gets them first, by [languages.md](languages.md), and the line goes. `docs/ARCHITECTURE.md`, the architecture part of `CLAUDE.md` and the UX guidelines are the owner's: propose the words, don't change them. Once that's deployed, the owner flips the toggle.
 
 When the owner says it's done: one pull request takes the toggle out and moves the ADR to `docs/adr/archive/`. Then close the tickets, file the epic's folder with the finished ones, and remove the worktrees after a look at each.
 
 ## A run of one
 
-An urgent fix, or any single ticket. Scope it in one message: what's wrong or wanted, what a player will see, what could stop it. Write its one ticket file. On "go", build it yourself, by [builder.md](builder.md). A fix to something live isn't hidden, so it brings its languages and its line in the spec; something new gets a toggle. One reviewer takes both final briefs. Fix what passes the question above, and report. No wrap-up ticket.
+An urgent fix, or any single ticket. Scope it in one message: what's wrong or wanted, what a player will see, what could stop it. Write its one ticket file. On "go", build it yourself, by [builder.md](builder.md). A fix to something live isn't hidden, so it brings its line in the spec; something new gets a toggle. The languages are the last commit. One reviewer takes both final briefs. Fix what passes the question above, and report. No wrap-up ticket.
