@@ -33,7 +33,7 @@ public sealed class EveryComponentTests : StorybookTestBase
             Open(story.Name).FindComponents<Example>().Select(e => ExampleFile.TextOf(e.Instance.Of)).ToArray());
 
         Assert.NotEmpty(Library);
-        Assert.Empty(Library.SelectMany(component =>
+        Problems.None(Library.SelectMany(component =>
         {
             var page = Stories.All.SingleOrDefault(story => story.Components.Contains(component));
             return Missing(component, page, page == null ? [] : examples[page]);
@@ -59,7 +59,7 @@ public sealed class EveryComponentTests : StorybookTestBase
     [Fact]
     public void ASettingNamedInTheTableMeansOneThingEverywhere()
     {
-        Assert.Empty(Library.SelectMany(component => Settings.Of(component).Parameters
+        Problems.None(Library.SelectMany(component => Settings.Of(component).Parameters
             .Where(setting => OneNameOneType.TryGetValue(setting.Name, out var type) && setting.Type.TrimEnd('?') != type)
             .Select(setting => $"{component.Name}.{setting.Name} is {setting.Type}, and everywhere else it's {OneNameOneType[setting.Name]}")));
     }

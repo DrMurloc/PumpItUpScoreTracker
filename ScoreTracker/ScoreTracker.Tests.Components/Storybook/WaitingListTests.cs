@@ -41,7 +41,7 @@ public sealed class WaitingListTests : StorybookTestBase
     [Fact]
     public void NothingWaitsForAComponentThatIsThere()
     {
-        Assert.Empty(List.Select(Problem).Where(problem => problem != null));
+        Problems.None(List.Select(Problem));
     }
 
     [Fact]

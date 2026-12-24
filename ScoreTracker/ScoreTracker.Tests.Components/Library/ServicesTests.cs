@@ -20,11 +20,9 @@ public sealed class ServicesTests
     [InlineData(typeof(Stories))]
     public void AComponentAsksOnlyForTheServicesOnTheList(Type inAssembly)
     {
-        var problems = inAssembly.Assembly.GetTypes().Where(typeof(IComponent).IsAssignableFrom)
+        Problems.None(inAssembly.Assembly.GetTypes().Where(typeof(IComponent).IsAssignableFrom)
             .SelectMany(component => AsksFor(component).Except(MayAskFor)
-                .Select(service => $"{component.Name} asks for {service.Name}: the page hands a component what it shows"));
-
-        Assert.Empty(problems);
+                .Select(service => $"{component.Name} asks for {service.Name}: the page hands a component what it shows")));
     }
 
     [Theory]

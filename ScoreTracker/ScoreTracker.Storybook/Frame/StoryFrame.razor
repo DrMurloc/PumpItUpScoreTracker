@@ -31,7 +31,7 @@
             @if (!IsFront)
             {
                 <header class="page-head">
-                    <p class="crumbs">@Story.Group @if (Story.Sub != null) {<i>/</i> @Story.Sub}</p>
+                    <p class="crumbs">@Story.Group@if (Story.Sub != null) {<text>@(" ")<i>/</i>@($" {Story.Sub}")</text>}</p>
                     <h1>@Story.Title</h1>
                     <p class="lede"><Marked Text="@Story.Lede" /></p>
                     @if (HasSettings)

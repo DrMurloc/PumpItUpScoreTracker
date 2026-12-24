@@ -44,10 +44,11 @@ public sealed class StoryFrameTests : StorybookTestBase
 
     [Fact]
     [Trait("Verifies", "STORY-004")]
-    public void ThePagesSectionsAreBesideIt()
+    public void ThePageSaysWhereItIsAndItsSectionsAreBesideIt()
     {
         var page = Open("Button");
 
+        Assert.Equal("Components / Buttons", page.Find(".crumbs").TextContent);
         Assert.Equal(page.FindAll("#examples > section").Select(section => $"/Components/Button#{section.Id}"),
             page.FindAll(".toc .of-examples a").Select(a => a.GetAttribute("href")));
     }
@@ -98,15 +99,17 @@ public sealed class StoryFrameTests : StorybookTestBase
 
     [Fact]
     [Trait("Verifies", "STORY-003")]
-    public async Task ALiveExampleAnswersOnceItIsUp()
+    public async Task ALiveExampleAnswersOnceItIsUpAndKeepsWhatWasPressed()
     {
         this.RenderInteractive();
         var pairs = Open("Icon").FindComponents<LiveExample>().Single();
 
         await pairs.Find("[aria-label=Favorite]").ClickAsync(new MouseEventArgs());
+        await pairs.Find("[aria-label=Pin]").ClickAsync(new MouseEventArgs());
 
         Assert.Null(pairs.Find(".live").GetAttribute("aria-busy"));
-        Assert.Equal("true", pairs.Find("[aria-label=Favorite]").GetAttribute("aria-pressed"));
+        Assert.Equal(["true", "true", "false", "false"],
+            pairs.FindAll("[aria-pressed]").Select(button => button.GetAttribute("aria-pressed")));
         Assert.Contains("A favorite", pairs.Markup);
     }
 
