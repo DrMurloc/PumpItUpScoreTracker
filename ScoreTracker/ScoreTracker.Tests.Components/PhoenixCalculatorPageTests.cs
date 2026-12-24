@@ -187,6 +187,43 @@ public sealed class PhoenixCalculatorPageTests : ComponentTestBase
         Assert.Empty(page.FindAll("svg[aria-label*='personal bests']"));
     }
 
+    [Theory]
+    [Trait("Verifies", "PSCALC-024")]
+    [InlineData(MixEnum.Phoenix)]
+    [InlineData(MixEnum.Phoenix2)]
+    public void AMixNeverMeasuredLeavesBothSectionsOutAndTheRestStands(MixEnum mix)
+    {
+        Setup(mix);
+        Mediator.Setup(m => m.Send(new GetScorePopulationQuery(mix), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((IReadOnlyList<LevelScorePopulation>?)null);
+        Mediator.Setup(m => m.Send(new GetJudgementSpreadsQuery(mix), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((IReadOnlyList<GradeJudgementSpread>?)null);
+
+        var page = RenderComponent<PhoenixCalculator>(p => p.Add(x => x.MixSlug, ChartSlugs.MixSlug(mix)));
+
+        Assert.Equal(new[]
+        {
+            "The calculator", "The formula", "What each judgement costs", $"Letter grades on {mix.GetName()}",
+            "How many notes is a level?", "Half the chart is holds"
+        }, page.FindAll("h2").Select(h => h.TextContent.Trim()));
+        Assert.NotEmpty(page.FindAll("[data-sc-calc]"));
+    }
+
+    [Fact]
+    [Trait("Verifies", "PSCALC-016")]
+    [Trait("Verifies", "PSCALC-017")]
+    [Trait("Verifies", "PSCALC-024")]
+    public void AMixMeasuredWithNoScoresKeepsBothSectionsAndSaysThereAreNotEnough()
+    {
+        Setup(MixEnum.Phoenix2, population: Array.Empty<LevelScorePopulation>(),
+            spreads: Array.Empty<GradeJudgementSpread>());
+
+        var page = RenderComponent<PhoenixCalculator>(p => p.Add(x => x.MixSlug, "phoenix-2"));
+
+        Assert.Contains("Not enough judged plays on this mix yet", page.Markup);
+        Assert.Contains("Not enough recorded bests on this mix yet.", page.Markup);
+    }
+
     [Fact]
     [Trait("Verifies", "PSCALC-012")]
     public void TheLoadButtonAndDialogAreSignedInOnly()
