@@ -30,14 +30,15 @@ internal sealed class AccountPurgeSaga : IConsumer<ProcessAccountPurgesCommand>
     public async Task Consume(ConsumeContext<ProcessAccountPurgesCommand> context)
     {
         var now = _dateTime.Now;
-        await PurgeMerges(context, now);
         await PurgeSelfServeDeletions(context, now);
+        await PurgeMerges(context, now);
     }
 
     private async Task PurgeSelfServeDeletions(ConsumeContext<ProcessAccountPurgesCommand> context,
         DateTimeOffset now)
     {
-        foreach (var deletion in await _deletions.GetPurgeable(now, context.CancellationToken))
+        var due = await _deletions.GetPurgeable(now, context.CancellationToken);
+        foreach (var deletion in due.OrderBy(d => d.PurgeAfter))
             await OnItsOwn(deletion.UserId, () => PurgeSelfServeDeletion(context, deletion, now),
                 context.CancellationToken);
     }
@@ -58,7 +59,8 @@ internal sealed class AccountPurgeSaga : IConsumer<ProcessAccountPurgesCommand>
 
     private async Task PurgeMerges(ConsumeContext<ProcessAccountPurgesCommand> context, DateTimeOffset now)
     {
-        foreach (var merge in await _merges.GetPurgeable(now, context.CancellationToken))
+        var due = await _merges.GetPurgeable(now, context.CancellationToken);
+        foreach (var merge in due.OrderBy(m => m.PurgeAfter))
             await OnItsOwn(merge.RetiredUserId, () => PurgeMerge(context, merge, now), context.CancellationToken);
     }
 

@@ -87,6 +87,23 @@ public sealed class AccountPurgeSagaTests
     }
 
     [Fact]
+    [Trait("Verifies", "PURGE-002")]
+    public async Task WhatPlayersAskedForGoesFirstThenMergesEachOldestDateFirst()
+    {
+        var asked = new[] { DeletionDueSince(Now.AddDays(-1)), DeletionDueSince(Now.AddDays(-5)) };
+        var merged = new[]
+        {
+            MergeDueSince(Now.AddDays(-2), MergeState.Active), MergeDueSince(Now.AddDays(-40), MergeState.Purging)
+        };
+        Due(asked, merged);
+
+        await _saga.Consume(_context.Object);
+
+        Assert.Equal(new[] { asked[1].UserId, asked[0].UserId, merged[1].RetiredUserId, merged[0].RetiredUserId }
+            .Select(userId => $"announce {userId}"), _steps.Where(s => s.StartsWith("announce")));
+    }
+
+    [Fact]
     [Trait("Verifies", "MERGE-013")]
     [Trait("Verifies", "PURGE-003")]
     public async Task FirstFirePublishesPurgeEventDeletesIdentityDataAndKeepsTheUserRow()
