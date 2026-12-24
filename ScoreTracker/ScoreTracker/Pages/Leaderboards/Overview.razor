@@ -22,11 +22,11 @@
         <div class="lb-cols">
             <section>
                 <div class="lb-h">
-                    <MudText Typo="Typo.h6">@(CurrentUser.IsLoggedIn ? L["Where You Stand"] : L["Who Leads"])</MudText>
+                    <MudText Typo="Typo.h6">@(CurrentUser.IsLoggedIn ? L["Leaderboards: Where You Stand"] : L["Who Leads"])</MudText>
                 </div>
                 <div class="lb-lead-head @WithoutYou">
-                    <span>@L["Board"]</span>
-                    <span>@L["leader"]</span>
+                    <span>@L["Leaderboards: Board"]</span>
+                    <span>@L["Leaderboards: leader"]</span>
                     @if (CurrentUser.IsLoggedIn)
                     {
                         <span class="lb-lead-you">@L["You"]</span>

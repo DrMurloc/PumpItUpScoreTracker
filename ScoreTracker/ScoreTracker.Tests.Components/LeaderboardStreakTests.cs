@@ -52,7 +52,7 @@ public sealed class LeaderboardStreakTests : ComponentTestBase
         Assert.Equal(PhoenixLetterGrade.SSSPlus, cut.FindComponents<LetterGradeIcon>()[0].Instance.Grade);
 
         var more = cut.Find(".lb-more button");
-        Assert.Equal("Show all 15 plays", more.TextContent.Trim());
+        Assert.Equal("Leaderboards: Show all 15 plays", more.TextContent.Trim());
         await more.ClickAsync(new MouseEventArgs());
 
         Assert.Equal(15, cut.FindComponents<TierListChartCard>().Count);

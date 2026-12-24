@@ -25,7 +25,7 @@
 {
     <LeaderboardsFrame Active="@LeaderboardsFrame.Rankings" Mix="_mix" Summary="_board.Summary">
         <div class="lb-bar">
-            <LeaderboardPicks Label="@L["Board"]" Picks="Boards"/>
+            <LeaderboardPicks Label="@L["Leaderboards: Board"]" Picks="Boards"/>
             @if (IsPumbility || IsHardmode)
             {
                 <LeaderboardPicks Label="PUMBILITY" Picks="Pools"/>
@@ -164,7 +164,7 @@
 
     private string Title => _board.Board switch
     {
-        LeaderboardKind.CoOp => L["Co-Op Completion"],
+        LeaderboardKind.CoOp => L["Leaderboards: Co-Op Completion"],
         _ when _official != null => $"{L["Hardmode"]} · {PoolName(_board.Board)} · {L["Official Boards"]}",
         _ when IsHardmode => $"{L["Hardmode"]} · {PoolName(_board.Board)}",
         _ when IsPumbility => $"PUMBILITY · {PoolName(_board.Board)}",
@@ -200,20 +200,20 @@
         LeaderboardKind.Completion => new[]
         {
             Playstyle,
-            LeaderboardColumn.Figure(L["Charts"], r => r.Figures.SinglesAndDoublesPassed?.ToString("N0")),
-            LeaderboardColumn.Figure(L["Average"], r => r.Figures.CompletionPerChart?.ToString("N0")) with { IsLeftOutWhenNarrow = true },
+            LeaderboardColumn.Figure(L["Leaderboards: Charts"], r => r.Figures.SinglesAndDoublesPassed?.ToString("N0")),
+            LeaderboardColumn.Figure(L["Leaderboards: Average"], r => r.Figures.CompletionPerChart?.ToString("N0")) with { IsLeftOutWhenNarrow = true },
             LeaderboardColumn.Figure(L["Total"], r => r.Figure.ToString("N0"))
         },
         LeaderboardKind.Hardmode or LeaderboardKind.SinglesHardmode or LeaderboardKind.DoublesHardmode => new[]
         {
             Playstyle,
-            LeaderboardColumn.Figure(L["held"], r => L["{0} / 50", HardmodeHeld(r.Figures)]) with { IsLeftOutWhenNarrow = true },
+            LeaderboardColumn.Figure(L["Leaderboards: held"], r => L["{0} / 50", HardmodeHeld(r.Figures)]) with { IsLeftOutWhenNarrow = true },
             LeaderboardColumn.Figure("PUMBILITY", r => r.Figure.ToString("N0"))
         },
         LeaderboardKind.CoOp => new[]
         {
             LeaderboardColumn.Figure(L["Co-ops passed"], r => r.Figures.CoOpsPassed?.ToString("N0")),
-            LeaderboardColumn.Figure(L["Completion"], r => NumberText.Percent(r.Figure))
+            LeaderboardColumn.Figure(L["Leaderboards: Completion"], r => NumberText.Percent(r.Figure))
         },
         LeaderboardKind.ChartFirsts => new[]
         {
@@ -231,13 +231,13 @@
         _ => new[]
         {
             Playstyle,
-            LeaderboardColumn.Figure(L["Charts"], r => r.Figures.ChartsPassed.ToString("N0")) with { IsLeftOutWhenNarrow = true },
+            LeaderboardColumn.Figure(L["Leaderboards: Charts"], r => r.Figures.ChartsPassed.ToString("N0")) with { IsLeftOutWhenNarrow = true },
             LeaderboardColumn.Figure(L["Comp Lv"], r => CompetitiveLevel(r.Figures).ToString("0.00")),
             LeaderboardColumn.Figure("PUMBILITY", r => r.Figure.ToString("N0"))
         }
     };
 
-    private LeaderboardColumn Playstyle => new(L["Playstyle"], r =>
+    private LeaderboardColumn Playstyle => new(L["Leaderboards: Playstyle"], r =>
         @<text>@if (r.Figures.Playstyle is { } type)
         {
             <PlayerTypeChip Type="type"/>

@@ -24,7 +24,7 @@
 {
     <LeaderboardsFrame Active="@LeaderboardsFrame.Challenges" Mix="_mix" Summary="_board.Summary">
         <div class="lb-bar">
-            <LeaderboardPicks Label="@L["Board"]" Picks="Boards"/>
+            <LeaderboardPicks Label="@L["Leaderboards: Board"]" Picks="Boards"/>
         </div>
         <p class="lb-say">
             @(IsDaily
@@ -51,7 +51,7 @@
             </div>
         }
         <LeaderboardBoard Board="_board" Mix="_mix" Title="@RankingBoards.NameOf(Board, L)" Columns="Columns" Address="_address"
-                          OpensTo="@(IsDaily ? L["Days"] : L["Weeks"])" NotListed="@NotListed"/>
+                          OpensTo="@(IsDaily ? L["Days"] : L["Leaderboards: Weeks"])" NotListed="@NotListed"/>
     </LeaderboardsFrame>
 }
 
@@ -107,7 +107,7 @@
         { } week => Bold(L["This week: {0} counted · {1}"], Counted(week.Counted.Count), week.Sum.ToString("N2"))
     };
 
-    private string Counted(int entries) => L["{0} of {1}", entries, CountedWeek.CountedEachWeek];
+    private string Counted(int entries) => L["Leaderboards: {0} of {1}", entries, CountedWeek.CountedEachWeek];
 
     private static RenderFragment Bold(string text, params string[] figures) =>
         @<BoldFigures Text="@text" Figures="figures"/>;
@@ -142,13 +142,13 @@
     private LeaderboardColumn[] Columns => IsDaily
         ? new[]
         {
-            LeaderboardColumn.Figure(L["Days"], r => L["{0} of {1}", r.Figures.DaysCounted, _board.SoFar.Days]),
-            LeaderboardColumn.Figure(L["Average"], r => r.Figures.DailyStepAverage.ToString("N0")) with { IsLeftOutWhenNarrow = true },
+            LeaderboardColumn.Figure(L["Days"], r => L["Leaderboards: {0} of {1}", r.Figures.DaysCounted, _board.SoFar.Days]),
+            LeaderboardColumn.Figure(L["Leaderboards: Average"], r => r.Figures.DailyStepAverage.ToString("N0")) with { IsLeftOutWhenNarrow = true },
             LeaderboardColumn.Figure("PUMBILITY", r => r.Figure.ToString("N0"))
         }
         : new[]
         {
-            LeaderboardColumn.Figure(L["Weeks"], r => L["{0} of {1}", r.Figures.WeeksCounted, _board.SoFar.Weeks]),
+            LeaderboardColumn.Figure(L["Leaderboards: Weeks"], r => L["Leaderboards: {0} of {1}", r.Figures.WeeksCounted, _board.SoFar.Weeks]),
             LeaderboardColumn.Figure(L["Best week"], r => r.Figures.BestWeek.ToString("N0")) with { IsLeftOutWhenNarrow = true },
             LeaderboardColumn.Figure("PUMBILITY", r => r.Figure.ToString("N0"))
         };

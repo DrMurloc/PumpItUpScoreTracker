@@ -127,11 +127,11 @@
         get
         {
             var soFar = SaysSoFar && Players < LeaderboardsFrame.FewPlayers;
-            if (Players == 1) return soFar ? L["1 player so far"] : L["1 player"];
+            if (Players == 1) return soFar ? L["1 player so far"] : L["Leaderboards: 1 player"];
             if (soFar) return L["{0} players so far", Players];
             return Players > LeaderboardPage.Size
                 ? L["{0} players · {1} per page", Players.ToString("N0"), LeaderboardPage.Size]
-                : L["{0} players", Players];
+                : L["Leaderboards: {0} players", Players];
         }
     }
 
@@ -163,7 +163,7 @@
 
     private IEnumerable<(string Swatch, string Name)> Marks => new (string Mark, string Swatch, string Name)[]
         {
-            (YourMark, "you", L["You"]), (CommunityGlowReader.BothClass, "both", L["Both"]),
+            (YourMark, "you", L["You"]), (CommunityGlowReader.BothClass, "both", L["Leaderboards: Both"]),
             (CommunityGlowReader.RivalClass, "rival", L["Rival"]),
             (CommunityGlowReader.CommunityClass, "community", L["Your Communities"])
         }

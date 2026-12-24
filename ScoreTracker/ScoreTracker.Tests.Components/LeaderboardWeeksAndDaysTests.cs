@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -70,7 +71,8 @@ public sealed class LeaderboardWeeksAndDaysTests : ComponentTestBase
     {
         var cut = OpenWeeks(24);
 
-        Assert.Equal(new[] { "Week of 21 Dec live now", "Week of 14 Dec 6 played", "Week of 7 Dec 5 played", "Week of 30 Nov 7 played" },
+        Assert.Equal(new[] { "Leaderboards: Week of 21 Dec live now", "Leaderboards: Week of 14 Dec 6 played",
+                "Leaderboards: Week of 7 Dec 5 played", "Leaderboards: Week of 30 Nov 7 played" },
             cut.FindAll(".lb-week-when").Select(Text));
         Assert.Equal(new[] { "759.50", "759.50", "759.50", "759.50" }, cut.FindAll(".lb-week-sum").Select(Text));
         var cards = cut.FindComponents<TierListChartCard>();
@@ -104,6 +106,28 @@ public sealed class LeaderboardWeeksAndDaysTests : ComponentTestBase
 
         Assert.Equal(13, cut.FindAll(".lb-sticker").Count);
         Assert.Empty(cut.FindAll(".lb-more"));
+    }
+
+    [Theory]
+    [InlineData("en-US", "21 Dec")]
+    [InlineData("it-IT", "21 dic")]
+    [InlineData("ja-JP", "12月21日")]
+    [InlineData("ko-KR", "12월 21일")]
+    [Trait("Verifies", "LANG-010")]
+    public void AWeekAndADayAreDatedAsThePagesLanguageWritesADayOfTheYear(string culture, string date)
+    {
+        var before = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = new CultureInfo(culture);
+
+            Assert.Equal($"Leaderboards: Week of {date} live now", Text(OpenWeeks(1).Find(".lb-week-when")));
+            Assert.Equal(date, Text(OpenDays(1).Find(".lb-sticker-cap")));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = before;
+        }
     }
 
     [Fact]

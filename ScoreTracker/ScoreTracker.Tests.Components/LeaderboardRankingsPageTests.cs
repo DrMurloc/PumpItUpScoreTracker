@@ -117,13 +117,13 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
         var pages = cut.FindAll(".olb-section-nav a");
         Assert.Equal(new[]
             {
-                ("/Leaderboards", "Overview", null), (Path, "Rankings", "page"), ("/Leaderboards/Challenges", "Weekly & Daily", null),
+                ("/Leaderboards", "Overview", null), (Path, "Leaderboards: Rankings", "page"), ("/Leaderboards/Challenges", "Weekly & Daily", null),
                 ("/Leaderboards/Numbers", "By the Numbers", null), ("/Leaderboards/HowItsCounted", "How It's Counted", null)
             },
             pages.Select(p => (p.GetAttribute("href")!, p.TextContent.Trim(), p.GetAttribute("aria-current"))));
         Assert.Contains("mud-button-outlined", pages[0].ClassName);
         Assert.Contains("mud-button-filled", pages[1].ClassName);
-        Assert.Equal("Rankings", cut.FindComponent<LeaderboardsTabTitle>().Instance.Page);
+        Assert.Equal("Leaderboards: Rankings", cut.FindComponent<LeaderboardsTabTitle>().Instance.Page);
     }
 
     [Theory]
@@ -134,7 +134,7 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
     {
         var page = Assert.Single(Open(Board(LeaderboardKind.NetScore, 30), mix).FindAll(".olb-section-nav a"));
 
-        Assert.Equal((Path, "Rankings"), (page.GetAttribute("href"), page.TextContent.Trim()));
+        Assert.Equal((Path, "Leaderboards: Rankings"), (page.GetAttribute("href"), page.TextContent.Trim()));
     }
 
     [Theory]
@@ -173,12 +173,12 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
     [InlineData(MixEnum.Phoenix, LeaderboardKind.SinglesPumbility, "PUMBILITY · Singles", "Your best 50 singles, added up.")]
     [InlineData(MixEnum.RiseArcade, LeaderboardKind.DoublesPumbility, "PUMBILITY · Doubles", "Your best 50 doubles, added up.")]
     [InlineData(MixEnum.Rise, LeaderboardKind.DoublesPumbility, "PUMBILITY · H. Doubles", "Your best 50 half-doubles, added up.")]
-    [InlineData(MixEnum.Rise, LeaderboardKind.Completion, "Completion",
+    [InlineData(MixEnum.Rise, LeaderboardKind.Completion, "Leaderboards: Completion",
         "Every chart you've passed, singles and doubles, added up at its PUMBILITY.")]
     [InlineData(MixEnum.Phoenix2, LeaderboardKind.Hardmode, "Hardmode · All", "Your best 50 from this week's Hardmode charts.")]
     [InlineData(MixEnum.Phoenix2, LeaderboardKind.SinglesHardmode, "Hardmode · Singles", "Your best 50 from this week's Hardmode charts.")]
     [InlineData(MixEnum.Phoenix2, LeaderboardKind.DoublesHardmode, "Hardmode · Doubles", "Your best 50 from this week's Hardmode charts.")]
-    [InlineData(MixEnum.Phoenix, LeaderboardKind.CoOp, "Co-Op Completion",
+    [InlineData(MixEnum.Phoenix, LeaderboardKind.CoOp, "Leaderboards: Co-Op Completion",
         "Your CO-OP Rating as a share of a Perfect Game on every co-op.")]
     [InlineData(MixEnum.Rise, LeaderboardKind.ChartFirsts, "Chart #1s",
         "Charts where you have the best score on PIU Scores, counting only charts three or more players have a score on.")]
@@ -203,7 +203,7 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
             MixEnum.Rise, "?t=sng&who=rivals&find=neon&page=2");
 
         var groups = cut.FindAll(".lb-seg");
-        Assert.Equal(new[] { ("PUMBILITY", Path + "?who=rivals", "true"), ("Completion", Path + "?b=comp&who=rivals", null) },
+        Assert.Equal(new[] { ("PUMBILITY", Path + "?who=rivals", "true"), ("Leaderboards: Completion", Path + "?b=comp&who=rivals", null) },
             groups[0].Children.Select(a => (a.TextContent.Trim(), a.GetAttribute("href")!, a.GetAttribute("aria-current"))));
         Assert.Equal(new[]
             {
@@ -264,7 +264,7 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
 
         var cut = Open(Board(board, 30, Row(1, "PlayerTen", figure, figures), Row(2, "PlayerNew", 300, new PlayerFigures { ChartsPassed = 3 })));
 
-        Assert.Equal(new[] { "#", "Player", "Playstyle", "Charts", "Comp Lv", "PUMBILITY", "" }, Texts(cut.Find(".olb-grid-head").Children));
+        Assert.Equal(new[] { "#", "Player", "Leaderboards: Playstyle", "Leaderboards: Charts", "Comp Lv", "PUMBILITY", "" }, Texts(cut.Find(".olb-grid-head").Children));
         var rows = cut.FindAll(".olb-grid-row");
         Assert.Equal(new[] { "Competitive CP", "1,412", level, pumbility }, Cells(rows[0]));
         Assert.Equal("—", Cells(rows[1])[0]);
@@ -282,7 +282,7 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
 
         var cut = Open(Board(LeaderboardKind.Completion, 30, Row(1, "PlayerNine", 90_197, known), Row(2, "PlayerNew", 50_000)));
 
-        Assert.Equal(new[] { "#", "Player", "Playstyle", "Charts", "Average", "Total", "" }, Texts(cut.Find(".olb-grid-head").Children));
+        Assert.Equal(new[] { "#", "Player", "Leaderboards: Playstyle", "Leaderboards: Charts", "Leaderboards: Average", "Total", "" }, Texts(cut.Find(".olb-grid-head").Children));
         var rows = cut.FindAll(".olb-grid-row");
         Assert.Equal(new[] { "Pass Pusher PP", "400", "225", "90,197" }, Cells(rows[0]));
         Assert.Equal(new[] { "—", "—", "—", "50,000" }, Cells(rows[1]));
@@ -489,18 +489,18 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
                 "PlayerOne — your rival, and in your communities", "PlayerTwelve", "PlayerTwo — in your communities", "PlayerThree"
             },
             cut.FindAll(".olb-grid-row").Select(r => r.GetAttribute("title")));
-        Assert.Equal(new[] { "You", "Both", "Your Communities" }, Texts(cut.Find(".mom-legend").Children));
+        Assert.Equal(new[] { "You", "Leaderboards: Both", "Your Communities" }, Texts(cut.Find(".mom-legend").Children));
     }
 
     [Theory]
     [InlineData(1, LeaderboardCrowd.Everyone, "1 player so far")]
     [InlineData(13, LeaderboardCrowd.Everyone, "13 players so far")]
-    [InlineData(20, LeaderboardCrowd.Everyone, "20 players")]
-    [InlineData(50, LeaderboardCrowd.Everyone, "50 players")]
+    [InlineData(20, LeaderboardCrowd.Everyone, "Leaderboards: 20 players")]
+    [InlineData(50, LeaderboardCrowd.Everyone, "Leaderboards: 50 players")]
     [InlineData(51, LeaderboardCrowd.Everyone, "51 players · 50 per page")]
     [InlineData(3_019, LeaderboardCrowd.Everyone, "3,019 players · 50 per page")]
-    [InlineData(7, LeaderboardCrowd.Rivals, "7 players")]
-    [InlineData(1, LeaderboardCrowd.Rivals, "1 player")]
+    [InlineData(7, LeaderboardCrowd.Rivals, "Leaderboards: 7 players")]
+    [InlineData(1, LeaderboardCrowd.Rivals, "Leaderboards: 1 player")]
     [Trait("Verifies", "BOARDS-012")]
     public void TheBoardSaysHowManyItRanks(int players, LeaderboardCrowd crowd, string expected)
     {
@@ -538,7 +538,7 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
 
         Assert.Equal(new[]
             {
-                ("PUMBILITY", Path + "?who=rivals", null), ("Completion", Path + "?b=comp&who=rivals", null),
+                ("PUMBILITY", Path + "?who=rivals", null), ("Leaderboards: Completion", Path + "?b=comp&who=rivals", null),
                 ("Hardmode", Path + "?b=hard&who=rivals", "true"), ("CO-OP", Path + "?b=coop&who=rivals", null)
             }, Picks(cut, 0));
         Assert.Equal(new[]
@@ -563,7 +563,7 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
         var cut = Open(Board(own, 30) with { Boards = WithPumbility.Append(own).ToArray() }, mix, query);
 
         Assert.Single(cut.FindAll(".lb-seg"));
-        Assert.Equal(new[] { ("PUMBILITY", Path, null), ("Completion", Path + "?b=comp", null), (name, Path + query, "true") },
+        Assert.Equal(new[] { ("PUMBILITY", Path, null), ("Leaderboards: Completion", Path + "?b=comp", null), (name, Path + query, "true") },
             Picks(cut, 0));
     }
 
@@ -592,7 +592,7 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
 
         var cut = Open(Board(board, 30, Row(1, "PlayerTen", figure, figures), Row(2, "PlayerNew", 300)));
 
-        Assert.Equal(new[] { "#", "Player", "Playstyle", "held", "PUMBILITY", "" }, Texts(cut.Find(".olb-grid-head").Children));
+        Assert.Equal(new[] { "#", "Player", "Leaderboards: Playstyle", "Leaderboards: held", "PUMBILITY", "" }, Texts(cut.Find(".olb-grid-head").Children));
         var rows = cut.FindAll(".olb-grid-row");
         Assert.Equal(new[] { "Pass Refiner PR", held, total }, Cells(rows[0]));
         Assert.Equal(new[] { "—", "0 / 50", "300" }, Cells(rows[1]));
@@ -606,7 +606,7 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
         var cut = Open(Board(LeaderboardKind.CoOp, 30, Row(1, "PlayerFifteen", 37.5, new PlayerFigures { CoOpsPassed = 51 }),
             Row(2, "PlayerNew", 10.0)));
 
-        Assert.Equal(new[] { "#", "Player", "Co-ops passed", "Completion", "" }, Texts(cut.Find(".olb-grid-head").Children));
+        Assert.Equal(new[] { "#", "Player", "Co-ops passed", "Leaderboards: Completion", "" }, Texts(cut.Find(".olb-grid-head").Children));
         var rows = cut.FindAll(".olb-grid-row");
         Assert.Equal(new[] { "51", "37.5%" }, Cells(rows[0]));
         Assert.Equal(new[] { "—", "10.0%" }, Cells(rows[1]));
@@ -665,8 +665,8 @@ public sealed class LeaderboardRankingsPageTests : ComponentTestBase
         var cut = OpenOfficial();
 
         Assert.Equal("Phoenix 2 · Hardmode · All · Official Boards", cut.Find(".sbd-eyebrow").TextContent);
-        Assert.Equal("4 players", cut.Find(".mom-board-count").TextContent);
-        Assert.Equal(new[] { "#", "Player", "Playstyle", "held", "PUMBILITY", "" }, Texts(cut.Find(".olb-grid-head").Children));
+        Assert.Equal("Leaderboards: 4 players", cut.Find(".mom-board-count").TextContent);
+        Assert.Equal(new[] { "#", "Player", "Leaderboards: Playstyle", "Leaderboards: held", "PUMBILITY", "" }, Texts(cut.Find(".olb-grid-head").Children));
         var rows = cut.FindAll(".olb-grid-row");
         Assert.Equal(new[] { "#1 TAGONE", "#2 TAGEIGHT", "#2 TAGFIFTEEN", "#4 TAGFOUR" },
             rows.Select(r => $"{r.QuerySelector(".lb-place")!.TextContent.Trim()} {r.QuerySelector(".olb-player-name")!.TextContent.Trim()}"));
