@@ -235,7 +235,7 @@ public sealed class LocalizationKeyTests
             "Pump It Up", "PIUGame.com", "PIUGAME.com", "piugame.com", "PIU Center", "piucenter",
             "Iolite Sky",
             "Start.GG", "SkillAttack", "DrMurloc", "PUMBILITY", "Pumbility", "piuscores", "PIUGAME",
-            "PIUGame", "YouTube", "Youtube", "Discord", "Phoenix", "Murloc", "BITE",
+            "PIUGame", "YouTube", "Youtube", "Discord", "Google", "Phoenix", "Murloc", "BITE",
             "Swagger",
             "PIU Tracker",
             "GitHub", "GitLab", "Codeberg",

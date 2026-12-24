@@ -14,7 +14,10 @@ public enum FeatureToggle
     ComponentLibrary,
 
     [FeatureToggleInfo("2026 recap", Adr = "ADR-004-recaps.md")]
-    Recap2026
+    Recap2026,
+
+    [FeatureToggleInfo("New menu and search", Adr = "ADR-005-menu-and-search.md")]
+    MenuPanel
 }
 
 [AttributeUsage(AttributeTargets.Field)]
