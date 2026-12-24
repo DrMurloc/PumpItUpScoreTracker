@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.Text.RegularExpressions;
+using ScoreTracker.Components.Theming;
 using ScoreTracker.Domain.Models;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
@@ -35,7 +36,7 @@ public sealed class ScoreStyleTests
     [Trait("Verifies", "PEERS-014")]
     public void TheJudgementSpectrumIsTheRarityRamp(int better, string token)
     {
-        var style = ThemeScales.ScoreStyleFor(Standing(better), null, With(ScoreColorSystem.JudgementSpectrum));
+        var style = ScoreStyle.For(Standing(better), null, With(ScoreColorSystem.JudgementSpectrum));
 
         Assert.Equal($"color:{token};", style.Style);
     }
@@ -51,7 +52,7 @@ public sealed class ScoreStyleTests
     [Trait("Verifies", "PEERS-014")]
     public void TheClassicLadderHasSevenRungsWithPinkOnTop(int better, string token)
     {
-        var style = ThemeScales.ScoreStyleFor(Standing(better), null, With(ScoreColorSystem.Classic));
+        var style = ScoreStyle.For(Standing(better), null, With(ScoreColorSystem.Classic));
 
         Assert.Contains(token, style.Style);
     }
@@ -66,7 +67,7 @@ public sealed class ScoreStyleTests
     [Trait("Verifies", "PEERS-014")]
     public void TheGradeMetalsClimbFromBelowAGreenToTheSssPlusIce(int better, string token)
     {
-        var style = ThemeScales.ScoreStyleFor(Standing(better), null, With(ScoreColorSystem.GradeMetals));
+        var style = ScoreStyle.For(Standing(better), null, With(ScoreColorSystem.GradeMetals));
 
         Assert.Contains(token, style.Style);
     }
@@ -78,7 +79,7 @@ public sealed class ScoreStyleTests
     [Trait("Verifies", "PEERS-014")]
     public void ThePodiumPaintsThreePlaces(int better, string token)
     {
-        var style = ThemeScales.ScoreStyleFor(Standing(better), null, With(ScoreColorSystem.Podium));
+        var style = ScoreStyle.For(Standing(better), null, With(ScoreColorSystem.Podium));
 
         Assert.Contains(token, style.Style);
     }
@@ -88,7 +89,7 @@ public sealed class ScoreStyleTests
     public void OffThePodiumIsPlainInk()
     {
         Assert.Equal(string.Empty,
-            ThemeScales.ScoreStyleFor(Standing(3), null, With(ScoreColorSystem.Podium)).Style);
+            ScoreStyle.For(Standing(3), null, With(ScoreColorSystem.Podium)).Style);
     }
 
     [Theory]
@@ -100,7 +101,7 @@ public sealed class ScoreStyleTests
     [Trait("Verifies", "PEERS-014")]
     public void TheResultScreenIsTheJudgementColorsLiterally(int better, string token)
     {
-        var style = ThemeScales.ScoreStyleFor(Standing(better), null, With(ScoreColorSystem.ResultScreen));
+        var style = ScoreStyle.For(Standing(better), null, With(ScoreColorSystem.ResultScreen));
 
         Assert.Contains(token, style.Style);
     }
@@ -113,15 +114,15 @@ public sealed class ScoreStyleTests
     public void ThreeStepsIsPlainGoldThenIce(int better, string expected)
     {
         Assert.Equal(expected,
-            ThemeScales.ScoreStyleFor(Standing(better), null, With(ScoreColorSystem.ThreeSteps)).Style);
+            ScoreStyle.For(Standing(better), null, With(ScoreColorSystem.ThreeSteps)).Style);
     }
 
     [Fact]
     [Trait("Verifies", "PEERS-014")]
     public void SingleHueClimbsSixLightnessSteps()
     {
-        Assert.Contains("--hue-1", ThemeScales.ScoreStyleFor(Standing(95), null, With(ScoreColorSystem.SingleHue)).Style);
-        Assert.Contains("--hue-6", ThemeScales.ScoreStyleFor(Standing(0), null, With(ScoreColorSystem.SingleHue)).Style);
+        Assert.Contains("--hue-1", ScoreStyle.For(Standing(95), null, With(ScoreColorSystem.SingleHue)).Style);
+        Assert.Contains("--hue-6", ScoreStyle.For(Standing(0), null, With(ScoreColorSystem.SingleHue)).Style);
     }
 
     public static TheoryData<ScoreColorSystem, string, int, int> FirstOfASmallCohort()
@@ -152,7 +153,7 @@ public sealed class ScoreStyleTests
     {
         var first = new PeerStanding(passed, passed, 0, perfectGames, 0, Array.Empty<PeerStandingSource>(), null);
 
-        var style = ThemeScales.ScoreStyleFor(first, Progress(perfectGames > 0 ? 1_000_000 : 990_000),
+        var style = ScoreStyle.For(first, Progress(perfectGames > 0 ? 1_000_000 : 990_000),
             With(system));
 
         Assert.Equal(1, first.Place);
@@ -166,9 +167,9 @@ public sealed class ScoreStyleTests
         var none = PeerStanding.NoCohort(12, 0, Array.Empty<PeerStandingSource>());
 
         Assert.Equal(string.Empty,
-            ThemeScales.ScoreStyleFor(none, Progress(992_000), With(ScoreColorSystem.JudgementSpectrum)).Style);
+            ScoreStyle.For(none, Progress(992_000), With(ScoreColorSystem.JudgementSpectrum)).Style);
         Assert.Equal(string.Empty,
-            ThemeScales.ScoreStyleFor(null, Progress(992_000), With(ScoreColorSystem.Podium)).Style);
+            ScoreStyle.For(null, Progress(992_000), With(ScoreColorSystem.Podium)).Style);
     }
 
     [Fact]
@@ -176,16 +177,16 @@ public sealed class ScoreStyleTests
     public void TheActualGradeIgnoresTheStandingAndNoneIgnoresEverything()
     {
         Assert.Equal("color:var(--plate-ug);",
-            ThemeScales.ScoreStyleFor(null, Progress(992_000), With(ScoreColorSystem.ActualGrade)).Style);
+            ScoreStyle.For(null, Progress(992_000), With(ScoreColorSystem.ActualGrade)).Style);
         Assert.Equal(string.Empty,
-            ThemeScales.ScoreStyleFor(Standing(0), Progress(1_000_000), With(ScoreColorSystem.None)).Style);
+            ScoreStyle.For(Standing(0), Progress(1_000_000), With(ScoreColorSystem.None)).Style);
     }
 
     [Fact]
     [Trait("Verifies", "PEERS-016")]
     public void OffSwitchesOffThePerfectGameGlowToo()
     {
-        var style = ThemeScales.ScoreStyleFor(Standing(0), Progress(1_000_000),
+        var style = ScoreStyle.For(Standing(0), Progress(1_000_000),
             new ScoreColorSettings(ScoreColorSystem.JudgementSpectrum, GlowRule.Off, 10));
 
         Assert.Equal(string.Empty, style.GlowClass);
@@ -197,8 +198,8 @@ public sealed class ScoreStyleTests
     {
         var settings = new ScoreColorSettings(ScoreColorSystem.JudgementSpectrum, GlowRule.PerfectGames, 10);
 
-        Assert.Equal(ThemeScales.ScoreGlowClass, ThemeScales.ScoreStyleFor(null, Progress(1_000_000), settings).GlowClass);
-        Assert.Equal(string.Empty, ThemeScales.ScoreStyleFor(Standing(0), Progress(992_000), settings).GlowClass);
+        Assert.Equal(ThemeScales.ScoreGlowClass, ScoreStyle.For(null, Progress(1_000_000), settings).GlowClass);
+        Assert.Equal(string.Empty, ScoreStyle.For(Standing(0), Progress(992_000), settings).GlowClass);
     }
 
     [Fact]
@@ -207,9 +208,9 @@ public sealed class ScoreStyleTests
     {
         var settings = new ScoreColorSettings(ScoreColorSystem.JudgementSpectrum, GlowRule.TopPlaces, 3);
 
-        Assert.Equal(ThemeScales.ScoreGlowClass, ThemeScales.ScoreStyleFor(Standing(2), null, settings).GlowClass);
-        Assert.Equal(string.Empty, ThemeScales.ScoreStyleFor(Standing(3), null, settings).GlowClass);
-        Assert.Equal(ThemeScales.ScoreGlowClass, ThemeScales.ScoreStyleFor(null, Progress(1_000_000), settings).GlowClass);
+        Assert.Equal(ThemeScales.ScoreGlowClass, ScoreStyle.For(Standing(2), null, settings).GlowClass);
+        Assert.Equal(string.Empty, ScoreStyle.For(Standing(3), null, settings).GlowClass);
+        Assert.Equal(ThemeScales.ScoreGlowClass, ScoreStyle.For(null, Progress(1_000_000), settings).GlowClass);
     }
 
     [Fact]
@@ -218,9 +219,9 @@ public sealed class ScoreStyleTests
     {
         var settings = new ScoreColorSettings(ScoreColorSystem.JudgementSpectrum, GlowRule.TopPercent, 10);
 
-        Assert.Equal(ThemeScales.ScoreGlowClass, ThemeScales.ScoreStyleFor(Standing(10), null, settings).GlowClass);
-        Assert.Equal(string.Empty, ThemeScales.ScoreStyleFor(Standing(11), null, settings).GlowClass);
-        Assert.Equal(ThemeScales.ScoreGlowClass, ThemeScales.ScoreStyleFor(Standing(0), null, settings).GlowClass);
+        Assert.Equal(ThemeScales.ScoreGlowClass, ScoreStyle.For(Standing(10), null, settings).GlowClass);
+        Assert.Equal(string.Empty, ScoreStyle.For(Standing(11), null, settings).GlowClass);
+        Assert.Equal(ThemeScales.ScoreGlowClass, ScoreStyle.For(Standing(0), null, settings).GlowClass);
     }
 
     [Fact]
@@ -229,7 +230,7 @@ public sealed class ScoreStyleTests
     {
         var settings = Glow(GlowRule.TopPercent, 10, GlowStrength.BrighterTheCloser);
 
-        var style = ThemeScales.ScoreStyleFor(Standing(0), Progress(994_850), settings);
+        var style = ScoreStyle.For(Standing(0), Progress(994_850), settings);
 
         Assert.Equal(ThemeScales.ScoreGlowClass, style.GlowClass);
         Assert.Equal(string.Empty, style.GlowStyle);
@@ -243,7 +244,7 @@ public sealed class ScoreStyleTests
     [Trait("Verifies", "PEERS-016")]
     public void UnderPointsLightsAScoreStrictlyUnderTheThresholdFromItsNextGrade(int score, bool lit)
     {
-        var style = ThemeScales.ScoreStyleFor(null, Progress(score), Glow(GlowRule.UnderPointsToNextGrade, 1000));
+        var style = ScoreStyle.For(null, Progress(score), Glow(GlowRule.UnderPointsToNextGrade, 1000));
 
         Assert.Equal(lit ? ThemeScales.ScoreGlowClass : string.Empty, style.GlowClass);
     }
@@ -257,7 +258,7 @@ public sealed class ScoreStyleTests
     [Trait("Verifies", "PEERS-016")]
     public void LastPercentLightsTheSameShareOfEveryGrade(int score, bool lit)
     {
-        var style = ThemeScales.ScoreStyleFor(null, Progress(score), Glow(GlowRule.LastPercentOfGrade, 20));
+        var style = ScoreStyle.For(null, Progress(score), Glow(GlowRule.LastPercentOfGrade, 20));
 
         Assert.Equal(lit ? ThemeScales.ScoreGlowClass : string.Empty, style.GlowClass);
     }
@@ -266,7 +267,7 @@ public sealed class ScoreStyleTests
     [Trait("Verifies", "PEERS-016")]
     public void AHundredPercentLightsAScoreSittingOnItsGradesFloor()
     {
-        var style = ThemeScales.ScoreStyleFor(null, Progress(970_000), Glow(GlowRule.LastPercentOfGrade, 100));
+        var style = ScoreStyle.For(null, Progress(970_000), Glow(GlowRule.LastPercentOfGrade, 100));
 
         Assert.Equal(ThemeScales.ScoreGlowClass, style.GlowClass);
     }
@@ -277,7 +278,7 @@ public sealed class ScoreStyleTests
     [Trait("Verifies", "PEERS-016")]
     public void APerfectGameGlowsUnderBothGradeRules(GlowRule rule, int threshold)
     {
-        var style = ThemeScales.ScoreStyleFor(null, Progress(1_000_000), Glow(rule, threshold));
+        var style = ScoreStyle.For(null, Progress(1_000_000), Glow(rule, threshold));
 
         Assert.Equal(ThemeScales.ScoreGlowClass, style.GlowClass);
     }
@@ -286,7 +287,7 @@ public sealed class ScoreStyleTests
     [Trait("Verifies", "PEERS-016")]
     public void AGradeRuleNeedsNoPeersAndLeavesTheColorToTheStanding()
     {
-        var unmeasured = ThemeScales.ScoreStyleFor(null, Progress(989_050), Glow(GlowRule.UnderPointsToNextGrade, 1000));
+        var unmeasured = ScoreStyle.For(null, Progress(989_050), Glow(GlowRule.UnderPointsToNextGrade, 1000));
 
         Assert.Equal(string.Empty, unmeasured.Style);
         Assert.Equal(ThemeScales.ScoreGlowClass, unmeasured.GlowClass);
@@ -298,9 +299,9 @@ public sealed class ScoreStyleTests
     {
         var settings = Glow(GlowRule.LastPercentOfGrade, 100, GlowStrength.BrighterTheCloser);
 
-        var far = ThemeScales.ScoreStyleFor(Standing(5), Progress(970_800), settings);
-        var near = ThemeScales.ScoreStyleFor(Standing(5), Progress(974_800), settings);
-        var perfect = ThemeScales.ScoreStyleFor(Standing(5), Progress(1_000_000), settings);
+        var far = ScoreStyle.For(Standing(5), Progress(970_800), settings);
+        var near = ScoreStyle.For(Standing(5), Progress(974_800), settings);
+        var perfect = ScoreStyle.For(Standing(5), Progress(1_000_000), settings);
 
         Assert.Equal(ThemeScales.ScoreGlowCloserClass, far.GlowClass);
         Assert.StartsWith("text-shadow:", far.GlowStyle);
@@ -317,7 +318,7 @@ public sealed class ScoreStyleTests
         {
             CultureInfo.CurrentCulture = new CultureInfo("fr-FR");
 
-            var style = ThemeScales.ScoreStyleFor(null, Progress(974_400),
+            var style = ScoreStyle.For(null, Progress(974_400),
                 Glow(GlowRule.UnderPointsToNextGrade, 1000, GlowStrength.BrighterTheCloser));
 
             Assert.DoesNotContain(",5px", style.GlowStyle);

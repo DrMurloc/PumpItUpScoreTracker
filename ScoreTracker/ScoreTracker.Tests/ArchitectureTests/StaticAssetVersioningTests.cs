@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
 using Xunit;
@@ -27,14 +26,12 @@ public sealed class StaticAssetVersioningTests
     [Trait("Verifies", "PAGE-015")]
     public void ShippedStylesheetsAndScriptsAreContentHashed()
     {
-        var web = WebProjectRoot();
         var violations = new List<string>();
 
-        foreach (var file in MarkupFiles(web))
+        foreach (var file in UiSource.FilesAnywhere(".razor", ".cshtml"))
         {
-            var relative = Path.GetRelativePath(web, file).Replace('\\', '/');
             var isRazorPage = file.EndsWith(".cshtml", StringComparison.OrdinalIgnoreCase);
-            foreach (Match match in AssetTag.Matches(File.ReadAllText(file)))
+            foreach (Match match in AssetTag.Matches(SourceTree.ReadAllText(file)))
             {
                 var url = match.Groups["url"].Value;
                 if (IsExternal(url) || FrameworkOwned.Any(f =>
@@ -43,8 +40,8 @@ public sealed class StaticAssetVersioningTests
                 if (isRazorPage && match.Value.Contains("asp-append-version=\"true\"", StringComparison.Ordinal))
                     continue;
                 violations.Add(isRazorPage
-                    ? $"""{relative}: "{url}" is served under its plain name with no version — add asp-append-version="true" so the URL changes when the file does."""
-                    : $"""{relative}: "{url}" is served under its plain name — a browser holding the previous release's copy has no way to know it changed. Use @Assets["{url.TrimStart('/').Split('?')[0]}"] instead.""");
+                    ? $"""{file}: "{url}" is served under its plain name with no version — add asp-append-version="true" so the URL changes when the file does."""
+                    : $"""{file}: "{url}" is served under its plain name — a browser holding the previous release's copy has no way to know it changed. Use @Assets["{url.TrimStart('/').Split('?')[0]}"] instead.""");
             }
         }
 
@@ -61,7 +58,7 @@ public sealed class StaticAssetVersioningTests
     [Trait("Verifies", "PAGE-015")]
     public void StaticAssetsAreServedFromTheBuildManifest()
     {
-        var program = File.ReadAllText(Path.Combine(WebProjectRoot(), "Program.cs"));
+        var program = SourceTree.ReadAllText(UiSource.Host + "Program.cs");
 
         Assert.True(program.Contains("app.MapStaticAssets()", StringComparison.Ordinal),
             "Program.cs no longer calls app.MapStaticAssets() — @Assets[...] lookups across the app fall back to unhashed paths and every release goes back to serving stale CSS.");
@@ -79,19 +76,10 @@ public sealed class StaticAssetVersioningTests
     [Trait("Verifies", "PAGE-015")]
     public void ModuleImportsResolveThroughAnImportMap()
     {
-        var app = File.ReadAllText(Path.Combine(WebProjectRoot(), "App.razor"));
+        var app = SourceTree.ReadAllText(UiSource.Host + "App.razor");
 
         Assert.True(app.Contains("<ImportMap", StringComparison.Ordinal),
             "App.razor has no <ImportMap /> — the JS modules loaded through JSRuntime \"import\" would resolve to their unhashed names and cache across releases.");
-    }
-
-    private static IEnumerable<string> MarkupFiles(string web)
-    {
-        return Directory.EnumerateFiles(web, "*.*", SearchOption.AllDirectories)
-            .Where(f => f.EndsWith(".razor", StringComparison.OrdinalIgnoreCase)
-                        || f.EndsWith(".cshtml", StringComparison.OrdinalIgnoreCase))
-            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
-                        && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"));
     }
 
     private static bool IsExternal(string url)
@@ -99,15 +87,5 @@ public sealed class StaticAssetVersioningTests
         return url.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
                || url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
                || url.StartsWith("//", StringComparison.Ordinal);
-    }
-
-    private static string WebProjectRoot()
-    {
-        var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "ScoreTracker.sln")))
-            dir = dir.Parent;
-        if (dir == null)
-            throw new InvalidOperationException("ScoreTracker.sln not found above test bin directory");
-        return Path.Combine(dir.FullName, "ScoreTracker");
     }
 }

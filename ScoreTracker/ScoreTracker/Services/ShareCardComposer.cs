@@ -1,3 +1,4 @@
+using ScoreTracker.Components.Theming;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;

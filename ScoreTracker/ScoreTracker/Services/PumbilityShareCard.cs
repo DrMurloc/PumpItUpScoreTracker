@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.JSInterop;
 using ScoreTracker.Application.Commands;
 using ScoreTracker.Application.Queries;
+using ScoreTracker.Components.Theming;
 using ScoreTracker.Domain.Records;
 using ScoreTracker.PlayerProgress.Contracts.Queries;
 using ScoreTracker.SharedKernel.Enums;
