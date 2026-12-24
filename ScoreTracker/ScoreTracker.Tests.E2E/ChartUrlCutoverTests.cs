@@ -46,8 +46,7 @@ public sealed class ChartUrlCutoverTests : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var body = await response.Content.ReadAsStringAsync();
-        Assert.Contains("chart-hero-title", body);
-        Assert.Contains("Conflict", body);
+        Assert.Contains("<h1 class=\"chart-hero-title\">Conflict S20</h1>", body);
     }
 
     [Fact]
