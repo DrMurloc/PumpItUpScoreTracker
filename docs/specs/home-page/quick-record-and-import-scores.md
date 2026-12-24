@@ -26,12 +26,12 @@ at the one size and on every mix, XX and the older mixes included, as HOME-009 l
 | Widget | Its card |
 |---|---|
 | Quick Record | "Quick Record", "Record a score by hand for any chart." |
-| Import Scores | "Import Scores", and a one-line description that reads in English in every language |
+| Import Scores | "Import Scores", "Import your scores from piugame.com — remembered, one tap, in the background." |
 
 #### Scenario: the Import Scores card in Spanish
 - **GIVEN** PlayerOne's page is written in Spanish and shows Prime 2
 - **WHEN** they open the Add Widgets panel
-- **THEN** the Import Scores card's description is in English
+- **THEN** the Import Scores card's name and description are in Spanish
 
 ### Requirement: QUICKREC-002 The mix each widget works on
 Each widget MUST work on the mix its Mix setting gives, as the table says; the setting MUST be saved with that widget

@@ -92,9 +92,9 @@ else
                             <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.ContentCopy"
                                            aria-label="@L["Copy link"]" OnClick="() => CopyCode(link.Key)"/>
                         </MudTooltip>
-                        <MudTooltip Text="@L["Revoke"]">
+                        <MudTooltip Text="@L["Revoke invite link"]">
                             <MudIconButton Size="Size.Small" Icon="@Icons.Material.Filled.Delete" Color="Color.Error"
-                                           Disabled="_isSaving" aria-label="@L["Revoke"]"
+                                           Disabled="_isSaving" aria-label="@L["Revoke invite link"]"
                                            OnClick="() => RevokeCode(link.Key)"/>
                         </MudTooltip>
                     </MudPaper>
