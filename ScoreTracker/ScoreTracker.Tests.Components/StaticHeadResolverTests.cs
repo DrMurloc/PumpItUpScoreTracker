@@ -11,6 +11,7 @@ using Moq;
 using ScoreTracker.Catalog.Contracts.Queries;
 using ScoreTracker.ChartIntelligence.Contracts;
 using ScoreTracker.ChartIntelligence.Contracts.Queries;
+using ScoreTracker.Domain.Records;
 using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.SharedKernel.ValueTypes;
@@ -29,7 +30,8 @@ public sealed class StaticHeadResolverTests
     private StaticHeadResolver Build()
     {
         var urls = new ChartUrlResolver(_mediator.Object, new MemoryCache(new MemoryCacheOptions()));
-        return new StaticHeadResolver(urls, _mediator.Object, PassThroughLocalizer());
+        return new StaticHeadResolver(urls, _mediator.Object, PassThroughLocalizer(),
+            new PlainTierLists(_mediator.Object, new MemoryCache(new MemoryCacheOptions())));
     }
 
     private static IStringLocalizer<App> PassThroughLocalizer()
@@ -107,6 +109,88 @@ public sealed class StaticHeadResolverTests
     public async Task AMixWithoutAFormulaOrAnUnknownSlugHasNoCalculatorHead(string path)
     {
         Assert.Null(await Build().Resolve(path, MixEnum.Phoenix2, CancellationToken.None));
+    }
+
+    private void TierLists(MixEnum mix, params (string Song, ChartType Type, int Level, TierListCategory Tier)[] folder)
+    {
+        var charts = folder.Select(f => ChartSlugsTests.BuildChart(Guid.NewGuid(), f.Song, mix, f.Level, f.Type)).ToArray();
+        Catalog(mix, charts);
+        _mediator.Setup(m => m.Send(new GetChartScoringLevelsQuery(mix), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Dictionary<Guid, double>());
+        _mediator.Setup(m => m.Send(It.Is<GetBlendedTierListQuery>(q => q.Mix == mix && q.Lens == "Pass" && !q.Personalized),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new TierListResult(charts
+                .Select((c, i) => new SongTierListEntry("Final", c.Id, folder[i].Tier, i)).ToArray(), false));
+    }
+
+    [Theory]
+    [InlineData("/TierLists/Single/20")]
+    [InlineData("/tierlists/single/20/")]
+    [Trait("Verifies", "SEO-017")]
+    [Trait("Verifies", "SEO-004")]
+    public async Task AFoldersHeadNamesItsThreeEasiestAndItsThreeHardest(string path)
+    {
+        TierLists(MixEnum.Phoenix2,
+            ("Vacuum", ChartType.Single, 20, TierListCategory.Unrecorded),
+            ("Loki", ChartType.Single, 20, TierListCategory.Underrated),
+            ("Altale", ChartType.Single, 20, TierListCategory.Overrated),
+            ("Digitalis", ChartType.Single, 20, TierListCategory.Overrated),
+            ("8 6", ChartType.Single, 20, TierListCategory.VeryEasy),
+            ("Conflict", ChartType.Single, 20, TierListCategory.Medium),
+            ("Log In", ChartType.Single, 20, TierListCategory.Hard),
+            ("Poseidon", ChartType.Single, 20, TierListCategory.VeryHard));
+
+        var head = (await Resolve(MixEnum.Phoenix2, path))!;
+
+        Assert.Equal("S20 Tier List — Phoenix 2", head.Title);
+        Assert.Equal(
+            "8 S20 charts on Phoenix 2, sorted by how hard they are to pass. Easiest: Altale, Digitalis, 8 6. Hardest: Loki, Poseidon, Log In.",
+            head.Description);
+        Assert.Equal("https://piuscores.arroweclip.se/TierLists/Single/20", head.Canonical);
+        Assert.Null(head.OgImage);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEO-017")]
+    public async Task AFolderWithFewerThanSixRatedChartsNamesNone()
+    {
+        TierLists(MixEnum.Phoenix2, Enumerable.Range(0, 5)
+            .Select(i => ($"Song {i}", ChartType.CoOp, 3, TierListCategory.Medium))
+            .Append(("Vacuum", ChartType.CoOp, 3, TierListCategory.Unrecorded)).ToArray());
+
+        var head = (await Resolve(MixEnum.Phoenix2, "/TierLists/CoOp/3"))!;
+
+        Assert.Equal("CoOp ×3 Tier List — Phoenix 2", head.Title);
+        Assert.Equal("6 CoOp ×3 charts on Phoenix 2, sorted by how hard they are to pass.", head.Description);
+    }
+
+    [Fact]
+    [Trait("Verifies", "SEO-017")]
+    public async Task TheFoldersOwnPageIsNamedForTheMixInView()
+    {
+        TierLists(MixEnum.Phoenix, ("Conflict", ChartType.Double, 22, TierListCategory.Medium));
+
+        var head = (await Resolve(MixEnum.Phoenix, "/TierLists"))!;
+
+        Assert.Equal("Tier Lists — Phoenix", head.Title);
+        Assert.Equal("Every level on Phoenix, its charts sorted from the easiest to the hardest.", head.Description);
+        Assert.Equal("https://piuscores.arroweclip.se/TierLists", head.Canonical);
+    }
+
+    [Theory]
+    [InlineData(MixEnum.XX, "/TierLists")]
+    [InlineData(MixEnum.XX, "/TierLists/Single/20")]
+    [InlineData(MixEnum.Phoenix2, "/TierLists/Single/21")]
+    [InlineData(MixEnum.Phoenix2, "/TierLists/Double/20")]
+    [InlineData(MixEnum.Phoenix2, "/TierLists/Banana/20")]
+    [InlineData(MixEnum.Phoenix2, "/TierLists/Single")]
+    [InlineData(MixEnum.Phoenix2, "/TierLists/Single/20/Breakdown")]
+    [Trait("Verifies", "SEO-004")]
+    public async Task WhereThereIsNoPlainListThereIsNoHeadOfItsOwn(MixEnum mix, string path)
+    {
+        TierLists(mix, ("Conflict", ChartType.Single, 20, TierListCategory.Medium));
+
+        Assert.Null(await Resolve(mix, path));
     }
 
     private void Catalog(MixEnum mix, params Chart[] charts)

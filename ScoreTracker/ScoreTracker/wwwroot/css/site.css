@@ -1926,6 +1926,113 @@ html.sheet-open .more-sheet-scrim {
     margin-top: 8px;
 }
 
+.tier-lists:has(.tier-plain:not([hidden])) .tier-page:not([data-island-ready]),
+.tier-lists:has(.tier-plain[data-reading]) .tier-page,
+.tier-lists:has([data-island-ready]) .tier-plain:not([data-reading]) {
+    display: none;
+}
+
+.tier-plain {
+    max-width: 1680px;
+    margin: 0 auto;
+    padding-top: 16px;
+    font-size: .875rem;
+    line-height: 1.43;
+    letter-spacing: .01071em;
+}
+
+.tier-plain-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 2.125rem;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: .01em;
+}
+
+.tier-plain-mix {
+    margin: 5px 0 0;
+    color: var(--mix-ink-muted);
+}
+
+.tier-plain .tier-section-name {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 400;
+    line-height: 1.334;
+    letter-spacing: 0;
+}
+
+.tier-plain .tier-section-count {
+    color: var(--mix-ink-muted);
+    font-size: .75rem;
+    font-weight: 400;
+    line-height: 1.66;
+    letter-spacing: .03333em;
+}
+
+.tier-plain-charts,
+.tier-plain-folders {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.tier-plain-charts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 0 10px;
+}
+
+.tier-plain-chart {
+    display: block;
+    height: 100%;
+    padding: 9px 6px;
+    border-bottom: 1px solid color-mix(in srgb, var(--mix-ink) 12%, transparent);
+    color: inherit;
+    overflow-wrap: anywhere;
+}
+
+.tier-plain-type {
+    margin: 18px 0 8px;
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.tier-plain-folders {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.tier-plain-next {
+    margin: 18px 0;
+}
+
+.tier-plain-folder {
+    display: block;
+    min-width: 46px;
+    padding: 8px 10px;
+    border: 1px solid color-mix(in srgb, var(--mix-ink) 14%, transparent);
+    border-radius: 5px;
+    background: var(--mix-surface);
+    color: inherit;
+    text-align: center;
+}
+
+.tier-plain-chart:hover,
+.tier-plain-folder:hover {
+    color: var(--mix-primary);
+}
+
+@media (max-width: 479.98px) {
+    .tier-plain-charts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 .tier-card-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));

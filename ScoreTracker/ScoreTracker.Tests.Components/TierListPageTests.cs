@@ -109,6 +109,58 @@ public sealed class TierListPageTests : ComponentTestBase
     }
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    [Trait("Verifies", "TIERS-028")]
+    [Trait("Verifies", "TIERS-026")]
+    public async Task ThePageSaysItHasOpenedWithItsFirstListAndTakesThatBackForNoLaterOne(bool signedIn)
+    {
+        _signedIn = signedIn;
+        var charts = new[]
+        {
+            ChartOn(MixEnum.Phoenix2, ChartType.Double, "Conflict"),
+            ChartOn(MixEnum.Phoenix2, ChartType.Double, "Digitalis") with { Level = 25 }
+        };
+        Mediator.Setup(m => m.Send(It.IsAny<GetBlendedTierListQuery>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new TierListResult(
+                new[] { new SongTierListEntry("Final", charts[1].Id, TierListCategory.Medium, 0) }, false));
+        var first = HoldTheList();
+
+        var cut = RenderFolder(MixEnum.Phoenix2, charts);
+
+        Assert.Single(cut.FindAll(".patience-card"));
+        Assert.Empty(cut.FindAll("[data-island-ready]"));
+        Assert.Empty(TitlesOf(cut));
+
+        first.SetResult();
+        cut.WaitForState(() => cut.FindAll(".tier-chart-card").Count == 1);
+        Assert.Single(cut.FindAll(".tier-page[data-island-ready]"));
+        Assert.Equal(new[] { "D24 Tier List — Phoenix 2 | PIU Scores" }, TitlesOf(cut));
+
+        var second = HoldTheList();
+        await cut.Find("button[aria-label='Next Folder']").ClickAsync(new MouseEventArgs());
+        Assert.Single(cut.FindAll(".patience-card"));
+        Assert.Single(cut.FindAll(".tier-page[data-island-ready]"));
+
+        second.SetResult();
+        cut.WaitForState(() => cut.FindAll(".tier-chart-card").Count == 1);
+        Assert.Equal(new[] { "D25 Tier List — Phoenix 2 | PIU Scores" }, TitlesOf(cut));
+    }
+
+    private TaskCompletionSource HoldTheList()
+    {
+        var held = new TaskCompletionSource();
+        UiSettings.Setup(s => s.SetSetting("TierLists__ListType", It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .Returns(held.Task);
+        return held;
+    }
+
+    private string[] TitlesOf(IRenderedFragment cut)
+    {
+        return cut.FindComponents<PageTitle>().Select(t => Render(t.Instance.ChildContent!).Markup).ToArray();
+    }
+
+    [Theory]
     [InlineData("Comfortable", ".tier-chart-card-jacket .rise-mark", ".tier-chart-card")]
     [InlineData("Compact", ".tier-chart-card-compact-jacket .rise-mark", ".tier-chart-card-compact")]
     [InlineData("Table", "td:nth-child(2) .rise-mark", ".tier-table tbody tr")]

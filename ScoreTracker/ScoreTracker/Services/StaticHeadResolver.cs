@@ -7,6 +7,7 @@ using ScoreTracker.SharedKernel.Enums;
 using ScoreTracker.SharedKernel.Models;
 using ScoreTracker.EventCompetition.Contracts.Queries;
 using ScoreTracker.WeeklyChallenge.Contracts.Queries;
+using ScoreTracker.Web.Components;
 using ScoreTracker.Web.Services.PumbilityCalculator;
 using ScoreTracker.Web.Services.ScoreCalculator;
 
@@ -28,10 +29,12 @@ public sealed class StaticHeadResolver
     private readonly ChartUrlResolver _charts;
     private readonly IStringLocalizer<App> _localizer;
     private readonly IMediator _mediator;
+    private readonly PlainTierLists _tierLists;
 
     public StaticHeadResolver(ChartUrlResolver charts, IMediator mediator,
-        IStringLocalizer<App> localizer)
+        IStringLocalizer<App> localizer, PlainTierLists tierLists)
     {
+        _tierLists = tierLists;
         _charts = charts;
         _mediator = mediator;
         _localizer = localizer;
@@ -49,6 +52,9 @@ public sealed class StaticHeadResolver
         if (path.StartsWithSegments(MoMText.SeasonRoute, out var momRest)
             && Guid.TryParse(momRest.Value?.Trim('/'), out var momSeason))
             return await ResolveMarchOfMurlocs(momSeason, currentMix, cancellationToken);
+
+        if (path.StartsWithSegments("/TierLists", out var folder))
+            return await ResolveTierLists(folder, currentMix, cancellationToken);
 
         if (path.StartsWithSegments(PumbilityCalculatorMixes.Root, out var calculatorRest))
             return ResolvePumbilityCalculator(calculatorRest, currentMix);
@@ -122,6 +128,36 @@ public sealed class StaticHeadResolver
         if (previous.Level == history.Levels[index].Level) return null;
 
         return $"Rerated from {chart.Type.GetShortHand()}{previous.Level} in {previous.Mix.GetName()}.";
+    }
+
+    private async Task<StaticHeadModel?> ResolveTierLists(PathString rest, MixEnum mix,
+        CancellationToken cancellationToken)
+    {
+        const string root = "https://piuscores.arroweclip.se/TierLists";
+        var segments = rest.Value?.Trim('/').Split('/', StringSplitOptions.RemoveEmptyEntries)
+                       ?? Array.Empty<string>();
+        if (segments.Length == 0)
+            return (await _tierLists.Folders(mix, cancellationToken)).Count == 0
+                ? null
+                : new StaticHeadModel(TierListText.Title(TierListText.Heading(_localizer), mix),
+                    _localizer["Every level on {0}, its charts sorted from the easiest to the hardest.", mix.GetName()],
+                    null, root);
+        if (segments.Length != 2 || !int.TryParse(segments[1], out var level)) return null;
+
+        var list = await _tierLists.Folder(mix, segments[0], level, cancellationToken);
+        if (list == null) return null;
+
+        var description = _localizer["{0} {1} charts on {2}, sorted by how hard they are to pass.",
+            list.Sections.Sum(s => s.Charts.Count), FolderLabels.WithLevel(_localizer, list.Folder, mix, level),
+            mix.GetName()].Value;
+        var rated = list.Sections.Where(s => s.Tier != TierListCategory.Unrecorded).SelectMany(s => s.Charts)
+            .Select(c => c.Song.Name.ToString()).ToArray();
+        if (rated.Length >= 6)
+            description += " " + _localizer["Easiest: {0}, {1}, {2}. Hardest: {3}, {4}, {5}.",
+                rated[0], rated[1], rated[2], rated[^1], rated[^2], rated[^3]];
+
+        return new StaticHeadModel(TierListText.Title(TierListText.Heading(_localizer, list.Folder, level, mix), mix),
+            description, null, $"{root}/{list.Folder}/{level}");
     }
 
     private async Task<StaticHeadModel?> ResolveMixChanges(PathString pair, MixEnum currentMix,
