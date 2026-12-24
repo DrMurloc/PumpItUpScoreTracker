@@ -37,6 +37,7 @@ public sealed class FolderPlaceTests : RecapTestBase
 
     [Theory]
     [InlineData("en-US", "🆕 1st · S22", "🆕 1st pass in this folder")]
+    [InlineData("es-ES", "🆕 1.º · S22", "🆕 1.º pass en este folder")]
     [InlineData("pt-BR", "🆕 1º · S22", "🆕 1º pass nesta pasta")]
     [InlineData("ko-KR", "🆕 1위 · S22", "🆕 이 폴더 1위 통과")]
     [InlineData("ja-JP", "🆕 1位 · S22", "🆕 このフォルダ 1位 通過")]
@@ -54,6 +55,7 @@ public sealed class FolderPlaceTests : RecapTestBase
 
     [Theory]
     [InlineData("en-US", "🆕 1st · S22", "🆕 1st pass in this folder")]
+    [InlineData("es-ES", "🆕 1.º · S22", "🆕 1.º pass en este folder")]
     [InlineData("pt-BR", "🆕 1º · S22", "🆕 1º pass nesta pasta")]
     [InlineData("ko-KR", "🆕 1위 · S22", "🆕 이 폴더 1위 통과")]
     [InlineData("ja-JP", "🆕 1位 · S22", "🆕 このフォルダ 1位 通過")]
