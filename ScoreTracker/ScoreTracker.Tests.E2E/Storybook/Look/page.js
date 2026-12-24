@@ -102,6 +102,7 @@ window.look = (() => {
   const kinds = new Map();
   const stop = document.createElement('button');
   const kindsOfPart = links => {
+    if (document.querySelector(':modal')) return [];
     for (const element of all(STAGE).flatMap(stage => all(PRESSED, stage))) {
       if (element.tabIndex < 0 || !shown(element) || off(element) || element.closest('[inert]')) continue;
       if ((element.localName === 'a' && !links) || (element.type === 'radio' && !element.checked)) continue;

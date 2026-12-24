@@ -43,6 +43,8 @@ public sealed class BarTests(StorybookFixture storybook)
         var around = await WidthOfAsync(page, "main");
         var padding = await PaddingAsync(page);
 
+        await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Tablet, 768" }).ClickAsync();
+        Assert.Equal("768px", await page.EvaluateAsync<string>("getComputedStyle(document.querySelector('.ex-stage')).maxWidth.replace('none', '')"));
         await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions { Name = "Phone, 390" }).ClickAsync();
 
         await page.WaitForFunctionAsync("[...document.querySelectorAll('.ex-stage')].every(stage => stage.getBoundingClientRect().width <= 390)");

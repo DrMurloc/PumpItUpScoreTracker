@@ -198,6 +198,7 @@ table.map td:first-child code{white-space:nowrap}
 #find{width:min(620px,calc(100vw - 24px));max-height:min(560px,80vh);margin:12vh auto auto;padding:0;border:1px solid var(--line-strong);border-radius:14px;background:var(--mix-surface);color:var(--mix-ink);box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden}
 #find::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(3px)}
 #find-box{width:100%;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;font:400 18px/1.4 var(--font-body);padding:17px 20px;outline:0}
+#find-box::placeholder{color:var(--mix-ink-muted);opacity:1}
 #find-list{overflow:auto;max-height:440px;padding:8px}
 #find-list a{display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:10px 12px;border-radius:8px;color:inherit;text-decoration:none}
 #find-list a[aria-selected="true"],#find-list a:hover{background:color-mix(in srgb,var(--mix-primary) 16%,transparent)}

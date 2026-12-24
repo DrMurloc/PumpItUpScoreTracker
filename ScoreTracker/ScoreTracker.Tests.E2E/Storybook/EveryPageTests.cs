@@ -22,8 +22,24 @@ public sealed class EveryPageTests(EveryPage pages) : IClassFixture<EveryPage>
     public async Task NothingIsWrongWithAPage(string page, int width, Engine engine)
     {
         var opening = new Opening(page, width, engine);
-        var wrong = await pages.WrongWithAsync(opening);
 
-        Assert.True(wrong.Count == 0, $"{opening}:{string.Concat(wrong.Select(each => $"\n  - {each}"))}");
+        AssertNothing(opening.ToString(), await pages.WrongWithAsync(opening));
+    }
+
+    [Theory]
+    [InlineData("the hard cases", "#hard-btn", 1280, Engine.Chrome)]
+    [InlineData("the hard cases", "#hard-btn", 390, Engine.Safari)]
+    [InlineData("the search", "#find-btn", 1280, Engine.Chrome)]
+    [InlineData("the search", "#find-btn", 390, Engine.Safari)]
+    public async Task NothingIsWrongWithABoxOfTheBarOnceItIsOpen(string box, string button, int width, Engine engine)
+    {
+        var opening = new Opening("Button", width, engine);
+
+        AssertNothing($"{box} on {opening}", await pages.LookAtAsync(opening, page => page.Locator(button).ClickAsync()));
+    }
+
+    private static void AssertNothing(string about, IReadOnlyList<string> wrong)
+    {
+        Assert.True(wrong.Count == 0, $"{about}:{string.Concat(wrong.Select(each => $"\n  - {each}"))}");
     }
 }
