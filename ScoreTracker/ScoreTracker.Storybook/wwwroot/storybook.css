@@ -123,6 +123,7 @@ html[data-double]{font-size:200%}
 :is([data-view="phone"],[data-view="tablet"]) .ex-frame:has(.ex-stage){background-image:repeating-linear-gradient(135deg,var(--line) 0 1px,transparent 1px 9px)}
 :is([data-view="phone"],[data-view="tablet"]) .ex-stage{background:var(--mix-bg)}
 [data-drawn].pg-scene .piu-float[data-inline]{position:absolute;z-index:3}
+[data-drawn=alone]>[data-opened]{display:none}
 .ex-stage>.live{display:inherit;flex-wrap:inherit;gap:inherit;place-items:inherit}
 .ex-grid>.live{grid-column:1/-1;grid-template-columns:inherit}
 .live[aria-busy]>*{visibility:hidden}
@@ -251,7 +252,7 @@ html[data-calm] :is(*,*::before,*::after){transition-duration:.01ms!important;an
 .gal-in>*{max-width:100%}
 .gal-in>:is(.piu-chart,.piu-panel,.piu-loading,.piu-field,.piu-range,.piu-notice,.piu-toast,.piu-boardbox,.piu-rowsbox,.piu-band,.piu-dialog,.piu-stats,.piu-meter,.piu-gauge,.piu-tabs,.piu-head,.piu-pagehead,.piu-sectionhead,.piu-scroll){width:100%}
 .gal-in>[data-drawn]{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:.5rem}
-.gal-in>[data-drawn]>.piu-float{grid-column:1/-1}
+.gal-in>[data-drawn]>:is(.piu-float,.piu-dialog){grid-column:1/-1}
 [data-ready]>.gal-in{opacity:1}
 .gal-card>b{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:12px 14px 13px;font:600 18px/1.2 var(--font-display)}
 @media(hover:hover){.gal-card:hover{border-color:color-mix(in srgb,var(--mix-primary) 60%,transparent)}}

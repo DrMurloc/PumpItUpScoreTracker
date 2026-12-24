@@ -5,7 +5,7 @@
 
 @if (Href == null)
 {
-    <button type="button" @attributes="More" class="@Look" aria-label="@Named" data-tip="@(ShowsName ? Label : null)" aria-busy="@(Busy ? "true" : null)"
+    <button type="button" @attributes="@(Box?.OpenedBy(More) ?? More)" class="@Look" aria-label="@Named" data-tip="@(ShowsName ? Label : null)" aria-busy="@(Busy ? "true" : null)"
             data-size="@Size.Word()" data-kind="@(Kind == Kind.Quiet ? null : Kind.Name())" data-tone="@Tone.Word()" aria-pressed="@Pressed?.ToString().ToLowerInvariant()"
             disabled="@Disabled" commandfor="@Opens" command="@(Opens == null ? null : "show-modal")" @onclick="PressedCallback">@Inside</button>
 }
@@ -16,6 +16,9 @@ else
 }
 
 @code {
+    [CascadingParameter]
+    private BoxBeside? Box { get; set; }
+
     [Parameter]
     [EditorRequired]
     [Says("The picture.")]

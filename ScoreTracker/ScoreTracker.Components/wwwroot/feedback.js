@@ -1,5 +1,5 @@
 (() => {
-  const ACTS = ':is(button, select, input:is([type=checkbox], [type=radio], [type=range])):is([class*="piu-"], [class*="piu-"] *)', HERE = '[commandfor], [popovertarget], [data-local], [data-local] *, [role=tab], [aria-busy=true], :disabled';
+  const ACTS = ':is(button, select, input:is([type=checkbox], [type=radio], [type=range])):is([class*="piu-"], [class*="piu-"] *)', HERE = '[command], [popovertarget], [data-copy], [data-local], [data-local] *, [role=tab], [aria-busy=true], :disabled';
   const quiet = el => {
     if (el.dataset.waits !== undefined || el.matches(HERE)) return;
     el.dataset.waits = el.getAttribute('aria-disabled') || ''; el.setAttribute('aria-disabled', 'true');

@@ -1,0 +1,32 @@
+@namespace ScoreTracker.Components
+@attribute [Says("The browser’s own `popover`, one at a time. It works before the page is connected.")]
+@attribute [AnswersKey("Enter, Space, ↓", "Opens it. The focus goes to the first row, or to the one that’s picked.")]
+@attribute [AnswersKey("↑ ↓", "The next row. From the last to the first.")]
+@attribute [AnswersKey("Home, End", "The first and the last row.")]
+@attribute [AnswersKey("A letter", "The next row that starts with it.")]
+@attribute [AnswersKey("Enter, Space", "Does it, and the menu shuts.")]
+@attribute [AnswersKey("Escape", "Shuts it. The focus goes back to the button.")]
+@attribute [AnswersKey("Tab", "Shuts it and goes on.")]
+
+<CascadingValue Value="_box" IsFixed="true">@if (Opener != null) {@Opener} else {<IconButton Icon="IconName.More" Label="@Label" ShowsName="false" />}</CascadingValue>
+<div @attributes="More" class="piu-float piu-menu" popover id="@_box.Id" role="menu" aria-label="@Label">@ChildContent</div>
+
+@code {
+    private readonly BoxBeside _box = new($"menu-{Guid.NewGuid():N}"[..13], "menu");
+
+    [Parameter]
+    [EditorRequired]
+    [Says("What it’s about: “Your comment”. It names the button when that’s only three dots, and is on top when the menu comes up from the bottom.")]
+    public string Label { get; set; } = "";
+
+    [Parameter]
+    [Says("What opens it, when it isn’t the three dots: a `Button`, which gets its arrow by itself. It stays lit while the menu is open.")]
+    public RenderFragment? Opener { get; set; }
+
+    [Parameter]
+    [Says("`MenuItem`s, most used first. `MenuGroup` puts a line, and a small heading if it has a `Label`, over some of them.")]
+    public RenderFragment? ChildContent { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)]
+    public IReadOnlyDictionary<string, object>? More { get; set; }
+}

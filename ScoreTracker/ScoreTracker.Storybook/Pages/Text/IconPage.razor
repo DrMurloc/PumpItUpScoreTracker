@@ -30,6 +30,7 @@
 .pg-alone{display:inline-flex;align-items:center;min-height:var(--control);gap:.375rem;font:600 var(--type-lead)/1.2 var(--font-display)}
 .pg-alone>.piu-icon{color:var(--mix-ink-muted)}
 .pg-one>div{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:0}
+.pg-one [data-drawn]{width:100%;max-width:17rem}.pg-one .piu-menu{width:100%}
 .pg-say{display:grid;gap:.75rem;margin:0}
 .pg-say>span{display:flex;align-items:center;gap:.625rem;font-size:var(--type-body);line-height:1.4}
 .pg-say .dot{width:.75rem;height:.75rem;margin:.25rem;flex:none;border-radius:50%;background:var(--c)}
@@ -57,6 +58,10 @@
 
 <Section Title="One idea, one picture">
     <p class="rule">You name the idea, and the list picks its picture.</p>
+    <Duo Class="pg-one">
+        <Do Title="One each" Note="Five pages, five pictures.">@FivePages("One each", IconName.Pumbility, IconName.Titles, IconName.Recap, IconName.Rivals, IconName.ThisWeek)</Do>
+        <Dont Title="Not one for two" Note="Two stars and three flames.">@FivePages("Shared", IconName.Pumbility, IconName.Pumbility, IconName.Rivals, IconName.Rivals, IconName.Rivals)</Dont>
+    </Duo>
 </Section>
 
 <Section Title="Do and don’t">
@@ -71,11 +76,15 @@
 </Section>
 
 @code {
+    private static readonly string[] FiveNames = ["PUMBILITY", "Titles", "My Recap", "Rivals", "This Week"];
+
     private static readonly IconName[] InThePicture =
     [
         IconName.ToDo, IconName.Share, IconName.Filter, IconName.Titles, IconName.Randomizer, IconName.Rankings, IconName.Rivals,
         IconName.Communities, IconName.Sessions, IconName.Settings
     ];
+
+    private static RenderFragment FivePages(string label, params IconName[] icons) => @<div data-drawn="alone"><Menu Label="@label">@foreach (var (name, icon) in FiveNames.Zip(icons)) {<MenuItem Href="#" Icon="icon">@name</MenuItem>}</Menu></div>;
 
     internal static readonly RenderFragment Picture = @<div style="display:grid;grid-template-columns:repeat(5,2.25rem);gap:1.5rem 1.25rem;justify-content:center">
         @foreach (var name in InThePicture)

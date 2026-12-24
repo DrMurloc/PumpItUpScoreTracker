@@ -30,9 +30,11 @@
   }).observe(document, { subtree: true, childList: true });
 
   let opener = null;
-  document.addEventListener('click', e => { opener = e.target.closest?.('[popovertarget]') || opener; }, true);
+  document.addEventListener('click', e => { const by = e.target.closest?.('[popovertarget]'); if (!by) return; opener = by; by.focus({ preventScroll: true }); }, true);
   const openerOf = box => opener?.isConnected && opener.getAttribute('popovertarget') === box.id ? opener : document.querySelector(`[popovertarget="${box.id}"]`);
   const place = (box, by) => {
+    if (box.dataset.sheet !== undefined) return;
+    box.style.left = box.style.top = '0';
     const at = by.getBoundingClientRect(), gap = 6, edge = 10, w = box.offsetWidth, h = box.offsetHeight, want = box.dataset.place || 'bottom start';
     const up = want.includes('top') || (at.bottom + gap + h > innerHeight - edge && at.top - gap - h > edge);
     const from = want.includes('end') ? at.right - w : want.includes('center') ? at.left + at.width / 2 - w / 2 : at.left;
@@ -48,5 +50,24 @@
     if (e.newState === 'open') place(box, by); by.setAttribute('aria-expanded', String(e.newState === 'open'));
   }, true);
 
-  window.PIU = { arrives, openerOf, place };
+  const EVENTS = ['openchanged'], said = new Map();
+  document.addEventListener('DOMContentLoaded', () => EVENTS.forEach(name => window.Blazor?.registerCustomEventType(name, { createEventArgs: e => e.detail })));
+  const say = ({ to, id, open }) => to.dispatchEvent(new CustomEvent('openchanged', { bubbles: true, detail: { id, open } }));
+  const tell = (to, id, open) => { const last = { to, id, open }; said.set(id, last); say(last); };
+  document.addEventListener('components-reconnect-state-changed', e => { if (e.detail.state === 'hide') said.forEach(last => { if (last.to.isConnected) say(last); }); }, true);
+
+  const asked = new Set(), slotOf = name => document.querySelector(`[data-slot="${CSS.escape(name)}"]`);
+  const ask = (name, open) => { if (open) asked.add(name); else asked.delete(name); const host = document.querySelector('.piu-ondemand'); if (host) tell(host, name, open); };
+  const forget = () => asked.forEach(name => { const d = slotOf(name)?.closest('dialog'); if (d && !d.open) ask(name, false); });
+  arrives('.piu-ondemand', host => asked.forEach(name => tell(host, name, true)));
+  arrives('.piu-ondemand > [data-for]', piece => slotOf(piece.dataset.for)?.append(piece));
+  arrives('button[data-asks]:not([command])', by => by.setAttribute('aria-expanded', 'false'));
+  document.addEventListener('click', e => {
+    const by = e.target.closest?.('button[data-asks]'), slot = by && slotOf(by.dataset.asks); if (!slot) return;
+    const row = !by.matches('[command]'), open = !row || by.getAttribute('aria-expanded') === 'false';
+    if (row) { by.setAttribute('aria-expanded', String(open)); slot.hidden = !open; }
+    ask(by.dataset.asks, open);
+  });
+
+  window.PIU = { arrives, openerOf, place, tell, forget };
 })();

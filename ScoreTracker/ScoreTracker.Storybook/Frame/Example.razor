@@ -4,7 +4,7 @@
         <figcaption>@Title</figcaption>
     }
     <div class="ex-frame">
-        <div class="@Look" lang="@Reader.Language">
+        <div class="@Look" lang="@Reader.Language" data-drawn="@(Drawn ? "" : null)">
             @if (Live)
             {
                 <LiveExample Name="@Of.FullName" @rendermode="RenderMode.InteractiveServer" />
@@ -74,6 +74,9 @@
 
     [Parameter]
     public bool Tall { get; set; }
+
+    [Parameter]
+    public bool Drawn { get; set; }
 
     private string Look => string.Join(" ", new[]
     {
