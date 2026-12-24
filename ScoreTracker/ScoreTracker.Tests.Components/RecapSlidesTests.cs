@@ -11,20 +11,24 @@ public sealed class RecapSlidesTests : RecapTestBase
     private static readonly CoverSlide OnThePad = new(new[] { MixEnum.Phoenix2, MixEnum.Phoenix }, false);
     private static readonly GoodbyeSlide WithoutASong = new(415, null);
 
-    private static string Words(IElement element)
-    {
-        return string.Join(' ', element.TextContent.Replace('\u00a0', ' ').Split((char[]?)null,
-            StringSplitOptions.RemoveEmptyEntries));
-    }
-
     [Fact]
     [Trait("Verifies", "Y26-001")]
     public void TheSlidesKeepTheirOrderAndOneThatIsNotTheirsLeavesNoGap()
     {
-        Assert.Equal(new[] { "cover", "bye" }, Draw(Opened(DeckOf(OnThePad, WithoutASong))).FindAll("main > .s")
-            .Select(s => s.GetAttribute("data-s")));
-        Assert.Equal(new[] { "cover" }, Draw(Opened(DeckOf(OnThePad))).FindAll("main > *")
-            .Select(s => s.GetAttribute("data-s")));
+        var year = AYear(new WhatHappened.TheRebuild(61, 0, Array.Empty<SoFar>()));
+        var type = AType(PlayerType2026.PumpMashter, new BadgeProof.PumpMashter(1.6, .7));
+        var card = new CardSlide(Array.Empty<Proof>());
+
+        Assert.Equal(new[] { "cover", "bye", "year", "type", "card" }, SlidesOf(DeckOf(OnThePad, WithoutASong) with
+            { Year = year, Type = type, Card = card }));
+        Assert.Equal(new[] { "cover", "year", "early", "card" },
+            SlidesOf(DeckOf(OnThePad) with { Year = year, Early = new EarlySlide(6), Card = card }));
+        Assert.Equal(new[] { "cover" }, SlidesOf(DeckOf(OnThePad)));
+
+        string?[] SlidesOf(RecapDeck deck)
+        {
+            return Draw(Opened(deck)).FindAll("main > :not(.stamp, template)").Select(s => s.GetAttribute("data-s")).ToArray();
+        }
     }
 
     [Fact]
